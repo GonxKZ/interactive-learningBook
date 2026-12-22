@@ -5,11 +5,11 @@ import { programaDe, VALORES } from './programas.ts';
 import type { NombreDePrograma } from './programas.ts';
 import type { Linea } from './tipos.ts';
 
-/** «NodoDeEnteros» → «nodo-de-enteros». */
+/** «BuzonDeCartas» → «buzon-de-cartas». */
 export const enId = (nombre: string): string =>
   nombre.replace(/(?<=[a-z])[A-Z]/gu, (letra) => `-${letra}`).toLowerCase();
 
-/** «void poner(T)». */
+/** «void echa(T)». */
 export const escribirMetodo = ({ nombre, parametros, devuelve }: MetodoGenerico): string =>
   `${escribirTipo(devuelve)} ${nombre}(${parametros.map(escribirTipo).join(', ')})`;
 
@@ -63,19 +63,19 @@ export function declaracionDe(programa: NombreDePrograma, linea: Linea): string 
   return `${tipo === null ? '?' : escribirTipo(tipo)} ${variable}`;
 }
 
-/** «nodo.poner(42)». */
+/** «buzon.echa(42)». */
 export function escribirLlamada(programa: NombreDePrograma, linea: Linea): string {
   const argumento = linea.metodo === 'dame' ? '' : VALORES[linea.argumento].escrito;
   return `${programaDe(programa).variable}.${linea.metodo}(${argumento})`;
 }
 
-/** La línea entera: «String dato = nodo.dame();». */
+/** La línea entera: «String dato = buzon.dame();». */
 export function escribirLinea(programa: NombreDePrograma, linea: Linea, recibe: TipoGenerico | null): string {
   const llamada = `${escribirLlamada(programa, linea)};`;
   return recibe === null ? llamada : `${escribirTipo(recibe)} dato = ${llamada}`;
 }
 
-/** «class NodoDeEnteros extends Nodo<Integer>». */
+/** «class Hucha extends Buzon<Integer>». */
 export function cabeceraDe({ nombre, variables, padre, interfaces }: ClaseGenerica): string {
   const pide = variables.map((una) =>
     una.cota === null ? una.nombre : `${una.nombre} extends ${escribirTipo(una.cota)}`,

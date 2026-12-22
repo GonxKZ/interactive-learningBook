@@ -13,7 +13,7 @@ const metodo = (
   abstracto = false,
 ): MetodoGenerico => ({ nombre, parametros, devuelve, abstracto });
 
-export type NombreDeMetodo = 'poner' | 'dame' | 'compareTo';
+export type NombreDeMetodo = 'echa' | 'dame' | 'compareTo';
 
 /** La de `java.lang`, que ya está compilada. */
 export const COMPARABLE: ClaseGenerica = {
@@ -34,22 +34,22 @@ const CAJA: ClaseGenerica = {
   metodos: [metodo('dame', [], T), metodo('compareTo', [clase('Caja', T)], INT)],
 };
 
-const NODO: ClaseGenerica = {
-  nombre: 'Nodo',
+const BUZON: ClaseGenerica = {
+  nombre: 'Buzon',
   esInterfaz: false,
   variables: [{ nombre: 'T', cota: null }],
   padre: null,
   interfaces: [],
-  metodos: [metodo('poner', [T], VOID), metodo('dame', [], T)],
+  metodos: [metodo('echa', [T], VOID), metodo('dame', [], T)],
 };
 
-const nodoDe = (nombre: string, tipo: TipoGenerico): ClaseGenerica => ({
+const buzonQue = (nombre: string, tipo: TipoGenerico): ClaseGenerica => ({
   nombre,
   esInterfaz: false,
   variables: [],
-  padre: clase('Nodo', tipo),
+  padre: clase('Buzon', tipo),
   interfaces: [],
-  metodos: [metodo('poner', [tipo], VOID)],
+  metodos: [metodo('echa', [tipo], VOID)],
 });
 
 /** El código que se ve en la mesa. Es el mismo que se compila para contrastarla. */
@@ -63,20 +63,20 @@ export const CODIGO: Readonly<
       compareTo: 'public int compareTo(Caja<T> otra) { return valor.compareTo(otra.valor); }',
     },
   },
-  Nodo: {
+  Buzon: {
     campos: ['private T valor;'],
     metodos: {
-      poner: 'public void poner(T valor) { this.valor = valor; }',
+      echa: 'public void echa(T valor) { this.valor = valor; }',
       dame: 'public T dame() { return valor; }',
     },
   },
-  NodoDeEnteros: {
-    campos: ['int suma;'],
-    metodos: { poner: 'public void poner(Integer valor) { suma += valor; super.poner(valor); }' },
+  Hucha: {
+    campos: ['int total;'],
+    metodos: { echa: 'public void echa(Integer valor) { total += valor; super.echa(valor); }' },
   },
-  NodoDeTextos: {
+  BuzonDeCartas: {
     campos: ['int letras;'],
-    metodos: { poner: 'public void poner(String valor) { letras += valor.length(); super.poner(valor); }' },
+    metodos: { echa: 'public void echa(String valor) { letras += valor.length(); super.echa(valor); }' },
   },
 };
 
@@ -128,32 +128,32 @@ export const PROGRAMAS = {
     dentro: 'entero',
     cuenta: null,
   },
-  nodo: {
-    titulo: 'Un nodo de textos',
-    variable: 'nodo',
-    clases: [NODO],
-    crea: clase('Nodo', STRING),
-    vistas: { propia: clase('Nodo', STRING), generica: null, cruda: clase('Nodo') },
+  buzon: {
+    titulo: 'Un buzón de textos',
+    variable: 'buzon',
+    clases: [BUZON],
+    crea: clase('Buzon', STRING),
+    vistas: { propia: clase('Buzon', STRING), generica: null, cruda: clase('Buzon') },
     promete: 'texto',
     dentro: null,
     cuenta: null,
   },
-  'nodo-de-enteros': {
-    titulo: 'Un nodo que además suma',
-    variable: 'nodo',
-    clases: [NODO, nodoDe('NodoDeEnteros', INTEGER)],
-    crea: clase('NodoDeEnteros'),
-    vistas: { propia: clase('NodoDeEnteros'), generica: clase('Nodo', INTEGER), cruda: clase('Nodo') },
+  hucha: {
+    titulo: 'Una hucha, que además suma',
+    variable: 'hucha',
+    clases: [BUZON, buzonQue('Hucha', INTEGER)],
+    crea: clase('Hucha'),
+    vistas: { propia: clase('Hucha'), generica: clase('Buzon', INTEGER), cruda: clase('Buzon') },
     promete: 'entero',
     dentro: null,
-    cuenta: 'suma',
+    cuenta: 'total',
   },
-  'nodo-de-textos': {
-    titulo: 'Un nodo que además cuenta letras',
-    variable: 'nodo',
-    clases: [NODO, nodoDe('NodoDeTextos', STRING)],
-    crea: clase('NodoDeTextos'),
-    vistas: { propia: clase('NodoDeTextos'), generica: clase('Nodo', STRING), cruda: clase('Nodo') },
+  'buzon-de-cartas': {
+    titulo: 'Un buzón de cartas, que cuenta las letras',
+    variable: 'buzon',
+    clases: [BUZON, buzonQue('BuzonDeCartas', STRING)],
+    crea: clase('BuzonDeCartas'),
+    vistas: { propia: clase('BuzonDeCartas'), generica: clase('Buzon', STRING), cruda: clase('Buzon') },
     promete: 'texto',
     dentro: null,
     cuenta: 'letras',
@@ -163,9 +163,9 @@ export const PROGRAMAS = {
 export type NombreDePrograma = keyof typeof PROGRAMAS;
 export const NOMBRES_DE_PROGRAMA = [
   'caja',
-  'nodo',
-  'nodo-de-enteros',
-  'nodo-de-textos',
+  'buzon',
+  'hucha',
+  'buzon-de-cartas',
 ] as const satisfies readonly NombreDePrograma[];
 
 export const programaDe = (nombre: NombreDePrograma): Programa => PROGRAMAS[nombre];

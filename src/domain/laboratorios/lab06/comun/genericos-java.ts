@@ -220,7 +220,8 @@ const heredaDe = (clases: readonly ClaseGenerica[], una: ClaseGenerica, otra: Cl
 /**
  * El puente que necesita una clase para que quien llame con el descriptor de un método heredado llegue al
  * que lo sobrescribe. Nulo si no hace falta. Son las condiciones de `TransTypes`, la parte de `javac` que
- * borra los tipos.
+ * borra los tipos, menos una: el puente que recibe una clase pública al heredar un método público de otra que
+ * no lo es. Las clases de aquí no llevan `public`.
  */
 function puenteHacia(
   clases: readonly ClaseGenerica[],

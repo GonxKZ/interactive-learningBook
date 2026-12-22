@@ -12,7 +12,7 @@ const linea: fc.Arbitrary<Linea> = fc.oneof(
   fc.record({ como: fc.constantFrom(...VISTAS), metodo: fc.constant('dame' as const) }),
   fc.record({
     como: fc.constantFrom(...VISTAS),
-    metodo: fc.constantFrom('poner' as const, 'compareTo' as const),
+    metodo: fc.constantFrom('echa' as const, 'compareTo' as const),
     argumento: fc.constantFrom(...NOMBRES_DE_VALOR),
   }),
 );

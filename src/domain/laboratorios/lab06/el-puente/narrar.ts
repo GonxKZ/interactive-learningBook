@@ -18,15 +18,17 @@ function narrarPuente({ clase, por, pedido, escrito, conversiones }: De<'puente'
   return `\`${por}\` tiene \`${pedido}\` y en \`${clase}\` ha quedado \`${escrito}\`. Para la máquina virtual son dos métodos distintos. \`javac\` añade a \`${clase}\` un puente, \`${pedido}\`, que ${convierte}.`;
 }
 
-function narrarLinea({ escrita, instruccion, alVolver, sinComprobar }: De<'compila'>): string {
-  const partes = [`La línea \`${escrita}\` se compila como \`${instruccion}\`.`];
+function narrarLinea({ variable, escrita, instruccion, alVolver, sinComprobar }: De<'compila'>): string {
+  const partes = [`Con \`${variable}\`, la línea \`${escrita}\` se compila como \`${instruccion}\`.`];
   if (alVolver !== null) {
     partes.push(
-      `Detrás va un \`checkcast ${alVolver}\`: el método ya no dice qué devuelve, y hay que mirarlo.`,
+      `Detrás va un \`checkcast ${alVolver}\`: el descriptor ya no dice de qué clase es lo que vuelve, y hay que mirarlo.`,
     );
   }
   if (sinComprobar) {
-    partes.push('La variable no dice de qué es, y `javac` avisa de que no puede comprobar el argumento.');
+    partes.push(
+      'La variable no dice de qué es, y `javac` no puede comprobar el argumento. Avisa de que en el archivo hay algo así, y con `-Xlint:unchecked` dice que es esta línea.',
+    );
   }
   return partes.join(' ');
 }
@@ -74,7 +76,7 @@ function contar(suceso: Exclude<Suceso, { tipo: 'sin-variable' | 'lleno' | 'acab
     case 'compila':
       return narrarLinea(suceso);
     case 'no-compila':
-      return `La línea \`${suceso.escrita}\` no compila. \`javac\` dice \`${suceso.error}\`.`;
+      return `Con \`${suceso.variable}\`, la línea \`${suceso.escrita}\` no compila. \`javac\` dice \`${suceso.error}\`.`;
     case 'encuentra':
       return narrarBusqueda(suceso);
     case 'no-encuentra':
@@ -84,7 +86,7 @@ function contar(suceso: Exclude<Suceso, { tipo: 'sin-variable' | 'lleno' | 'acab
     case 'guarda':
       return narrarGuardado(suceso);
     case 'devuelve':
-      return `\`${suceso.metodo}\` devuelve \`${suceso.valor}\`.${suceso.queda ? ' Falta mirar de qué clase es.' : ''}`;
+      return `\`${suceso.metodo}\` devuelve \`${suceso.valor}\`.${suceso.compara ? ' Las dos cajas llevan un 42: son iguales.' : ''}${suceso.queda ? ' Falta mirar de qué clase es.' : ''}`;
     case 'comprueba':
       return narrarComprobacion(suceso);
     case 'escribe':

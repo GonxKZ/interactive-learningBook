@@ -6,13 +6,13 @@ import { mesa } from './mesa.ts';
 import { motor } from './motor.ts';
 import type { Configuracion } from './tipos.ts';
 
-const NODO: Configuracion = {
-  programa: 'nodo-de-textos',
+const BUZON: Configuracion = {
+  programa: 'buzon-de-cartas',
   puentes: true,
   lineas: [
-    { como: 'propia', metodo: 'poner', argumento: 'texto' },
-    { como: 'cruda', metodo: 'poner', argumento: 'entero' },
-    { como: 'generica', metodo: 'poner', argumento: 'entero' },
+    { como: 'propia', metodo: 'echa', argumento: 'texto' },
+    { como: 'cruda', metodo: 'echa', argumento: 'entero' },
+    { como: 'generica', metodo: 'echa', argumento: 'entero' },
     { como: 'propia', metodo: 'dame' },
   ],
 };
@@ -34,7 +34,7 @@ describe('lo que lee el lector', () => {
   });
 
   it('cada pieza dice qué es, cuánto vale y a dónde lleva', async () => {
-    const hojas = [tras(NODO, 1), tras(NODO, 6), tras(NODO, 30), tras(CAJA, 30)].map((estado) => {
+    const hojas = [tras(BUZON, 1), tras(BUZON, 6), tras(BUZON, 30), tras(CAJA, 30)].map((estado) => {
       const examinar = (id: string): PiezaViva | null => motor.examinar(estado, id);
       const explicaciones = new Set<string>();
       const abrir = (id: string): void => {
@@ -56,11 +56,11 @@ describe('las piezas que no existen', () => {
   it.each([
     'nada',
     'codigo/caja',
-    'codigo/nodo/compare-to',
-    'codigo/nodo/poner/algo',
+    'codigo/buzon/compare-to',
+    'codigo/buzon/echa/algo',
     'clases/caja',
-    'clases/nodo/puente-poner',
-    'clases/nodo-de-textos/dame',
+    'clases/buzon/puente-echa',
+    'clases/buzon-de-cartas/dame',
     'objeto/nada',
     'objeto/dentro/algo',
     'lineas/linea-5',
@@ -69,13 +69,13 @@ describe('las piezas que no existen', () => {
     'lineas/linea-1/algo',
     'lineas/nada',
   ])('%s', (id) => {
-    expect(motor.examinar(tras(NODO, 30), id)).toBeNull();
+    expect(motor.examinar(tras(BUZON, 30), id)).toBeNull();
   });
 
   it('las clases aparecen según se compilan, y la cuenta solo está en las hijas', () => {
-    expect(motor.examinar(tras(NODO, 0), 'clases/nodo')).toBeNull();
-    expect(motor.examinar(tras(NODO, 1), 'clases/nodo')?.partes).toEqual(['clases/nodo/poner']);
-    expect(motor.examinar(tras(NODO, 1), 'clases/nodo/dame')).toBeNull();
+    expect(motor.examinar(tras(BUZON, 0), 'clases/buzon')).toBeNull();
+    expect(motor.examinar(tras(BUZON, 1), 'clases/buzon')?.partes).toEqual(['clases/buzon/echa']);
+    expect(motor.examinar(tras(BUZON, 1), 'clases/buzon/dame')).toBeNull();
     expect(motor.examinar(tras(CAJA, 0), 'objeto/cuenta')).toBeNull();
     expect(motor.examinar(tras(CAJA, 0), 'codigo/comparable')).toBeNull();
   });

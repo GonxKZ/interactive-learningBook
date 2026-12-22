@@ -2,11 +2,11 @@
 
 ## Qué se ve
 
-Una doble página. En la izquierda, el código como lo escribes, a tinta. En la derecha, lo mismo en papel carbón: lo que ha calcado `javac`. Los tipos genéricos están escritos con lápiz, y al calcar **no pasan**: en la copia queda `Object` donde decía `T`.
+Dos hojas, una sobre otra. En la de arriba, el código como lo escribes, a tinta. En la de debajo, lo mismo en papel carbón: lo que ha calcado `javac`. Los tipos genéricos están escritos con lápiz, y al calcar **no pasan**: en la copia queda `Object` donde decía `T`.
 
 En la copia hay un renglón que en el original no está. Va escrito con otra letra, la del compilador, y es una **pasarela de papel** doblada que une dos ranuras: la del nombre que pide quien llama y la del método que escribiste.
 
-Debajo cruza el objeto, una caja con la clase estampada en la tapa, y una línea de código que tira de él. La línea sale con su billete, `poner:(Object)`, y solo entra por una ranura que diga exactamente eso.
+Debajo cruza el objeto, una caja con la clase estampada en la tapa, y una línea de código que tira de él. La línea sale con su billete, `echa:(Object)`, y solo entra por una ranura que diga exactamente eso.
 
 Lo que tiene que quedarse en la cabeza: **para la máquina, el nombre de un método lleva sus tipos; el puente existe porque al borrar se han quedado con nombres distintos**.
 
@@ -32,7 +32,7 @@ Lo que tiene que quedarse en la cabeza: **para la máquina, el nombre de un mét
 ## Movimiento
 
 - **Borrar**: el lápiz se levanta como polvo de grafito y en el calco aparece el límite.
-- **Añadir el puente**: dos ranuras que en la izquierda eran una se separan en la derecha. La pasarela se pliega entre ellas.
+- **Añadir el puente**: dos ranuras que en el original eran una se separan en el calco. La pasarela se pliega entre ellas.
 - **Buscar**: el billete recorre los renglones del objeto de arriba abajo probando cada ranura. Si no entra en ninguna, pasa a la ficha del padre.
 - **Cruzar**: el argumento se para en la mirilla. Si su clase no es la que se espera, la pasarela se dobla y el argumento vuelve. El objeto no se ha tocado.
 - **El error que llega tarde**: el 42 entra en la caja sin pararse en ningún sitio. Un renglón más abajo, al salir, choca con la mirilla. Un hilo une los dos renglones, el culpable y el que ha fallado.
@@ -40,18 +40,20 @@ Lo que tiene que quedarse en la cabeza: **para la máquina, el nombre de un mét
 
 ## Medidas
 
-**1440 px, doble página.** Página útil de 620 × 760 px. Izquierda, original; derecha, calco, renglón con renglón a la misma altura.
+El dibujo va en una página, porque el libro todavía no pone un bloque a doble página. Son unos 516 px de ancho, y de alto `var(--alto-de-dibujo)`: unos 400 en la página ancha y 360 en el teléfono (`interfaces/laboratorios.md`). El alto no cambia de un paso a otro.
 
-- Código a 15 px, 74 caracteres por renglón. El más largo, el `poner` de `NodoDeTextos`, tiene 87 y se parte en dos.
-- Un renglón calcado mide 48 px de alto, con la ranura de 28 × 28 px al margen. `NodoDeTextos` con su padre, siete renglones, 336 px.
-- El objeto, 260 × 150 px, cruza el lomo a 560 px del borde de arriba. Las líneas van debajo, a 40 px cada una; las doce de la escena libre no caben y se pasa la hoja.
+**Página ancha, 516 × 400 px.** Original y calco no caben uno al lado de otro con el código entero: el renglón más largo, el `echa` de `BuzonDeCartas`, tiene 79 caracteres. Van uno encima del otro, y del original asoman 48 px por arriba, como una hoja levantada.
 
-**320 px, una página.** Ancho útil, 288 px. El original y el calco van uno encima del otro: al bajar el dedo se levanta el original y asoma el calco.
+- El calco ocupa 516 × 236 px. Cada renglón enseña la cabecera del método, a 13 px y 60 caracteres como mucho, y el cuerpo se abre al tocarlo, partido en dos. Un renglón mide 28 px, con la ranura de 24 × 24 al margen. `BuzonDeCartas` con su padre son siete: 196 px, más los dos rótulos de clase.
+- El objeto, 176 × 100 px, abajo a la izquierda. A su lado, en 324 px, la línea en marcha con su variable, la anterior y la siguiente. Las doce de la escena libre pasan por ahí de una en una.
+- El billete va del renglón de la línea a las ranuras del calco, siempre hacia arriba. Así no cruza el código.
 
-- Código a 13 px, 36 caracteres por renglón. Los métodos se parten antes de la llave.
-- Ranuras de 44 × 44 px. El objeto y la línea en marcha se quedan fijos al pie, en 132 px.
+**Teléfono, 310 × 360 px.** El mismo orden, con el original debajo del calco: al bajar el dedo se levanta el original.
 
-**Comparación.** Con el puente y sin él, dos calcos del mismo original. A 320 px, el segundo es una hoja que se levanta.
+- Código a 12 px, 40 caracteres por renglón. Se ve la clase del objeto, y la del padre se abre cuando el billete sube a ella.
+- Las ranuras miden 24 px y se tocan en 44 × 44. El objeto y la línea en marcha se quedan al pie, en 108 px.
+
+**Comparación.** Con el puente y sin él, dos calcos del mismo original, cada uno en la mitad del ancho. En cada mitad caben los nombres de los métodos y las ranuras, y el código se abre al tocarlo. En el teléfono, el segundo es una hoja que se levanta.
 
 ## Sin color y sin pantalla
 

@@ -25,15 +25,16 @@ describe('las escenas', () => {
     const { opcion, porque } = respuesta('java-borrado-y-puente');
     expect(opcion).toBe('Dos');
     expect(porque).toContain('Tiene dos.');
+    expect(porque).toContain('Con una variable de tipo `Caja<Integer>` no se usa');
   });
 
   it('sin el puente se guarda el número y no se suma', () => {
     const { opcion, porque } = respuesta('el-puente');
     expect(opcion).toBe('Guardar el 42 sin sumarlo');
-    expect(porque).toContain('`suma` acaba en 42; sin él, en 0');
+    expect(porque).toContain('`total` acaba en 42; sin él, en 0');
   });
 
-  it('el error salta al sacar el texto, y con `NodoDeTextos`, al meter el 42', () => {
+  it('el error salta al sacar el texto, y con `BuzonDeCartas`, al echar el 42', () => {
     const { opcion, porque } = respuesta('el-error-llega-tarde');
     expect(opcion).toBe('En la que saca el texto');
     expect(

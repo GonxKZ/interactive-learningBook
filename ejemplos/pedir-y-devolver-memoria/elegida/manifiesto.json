@@ -1,0 +1,40 @@
+{
+  "id": "pedir-y-devolver-memoria/elegida",
+  "titulo": "Un puntero que se queda en el sitio de antes",
+  "archivos": [
+    "elegida.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin pedir avisos",
+      "orden": "gcc -std=c23 elegida.c -o elegida && ./elegida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "caja[0].x = 3"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que sale con `-Wall`",
+      "orden": "gcc -std=c23 -Wall -c elegida.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuse-after-free]"
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address elegida.c -o elegida && ./elegida",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "pedir-y-devolver-memoria/dos-veces",
+  "huella": "d49089b0b649ba0376f68c98ae2afbd7133c74dd9f6919c36315b41a5a198c47",
+  "huellas": {
+    "manifiesto": "da0aa5a980a34d8b171615a4404c05707db9970d3be5f6670042e2f2a8836868",
+    "archivos": [
+      {
+        "nombre": "dos-veces.c",
+        "huella": "5da05fae3bff6d2b594ebc4baff904c2557e7f870368876d96f79380e182e30f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:56:02.946Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 dos-veces.c -o dos-veces && ./dos-veces",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wall -c dos-veces.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "dos-veces.c: In function ‘main’:\ndos-veces.c:8:3: warning: pointer ‘b’ used after ‘free’ [-Wuse-after-free]\n    8 |   free(b);\n      |   ^~~~~~~\ndos-veces.c:7:3: note: call to ‘free’ here\n    7 |   free(a);\n      |   ^~~~~~~\n"
+    }
+  ]
+}

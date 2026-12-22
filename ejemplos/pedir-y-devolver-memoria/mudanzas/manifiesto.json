@@ -1,0 +1,21 @@
+{
+  "id": "pedir-y-devolver-memoria/mudanzas",
+  "titulo": "Las mudanzas de un trozo que se duplica",
+  "archivos": [
+    "mudanzas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De 16 bytes a 16 MiB",
+      "orden": "gcc -std=c23 -Wall -Wextra mudanzas.c -o mudanzas && ./mudanzas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha mudado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

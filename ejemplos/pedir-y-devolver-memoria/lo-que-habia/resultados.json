@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/lo-que-habia",
+  "huella": "2afac9dd26705196b2f9263925d95031784c693632dd8bdb578e71fc29afc788",
+  "huellas": {
+    "manifiesto": "be9b807b4fe85a703db02c5a727151ee0e1e0ada248ebc3727854cab9949e7a9",
+    "archivos": [
+      {
+        "nombre": "lo-que-habia.c",
+        "huella": "d001035459618e93450f6fa4a509971429bf9c373888c133851a0d7492698202"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:53:20.169Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra lo-que-habia.c -o lo-que-habia && ./lo-que-habia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "o-verde-1984\n",
+      "errores": ""
+    }
+  ]
+}

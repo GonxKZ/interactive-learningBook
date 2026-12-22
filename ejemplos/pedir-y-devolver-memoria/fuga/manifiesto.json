@@ -1,0 +1,31 @@
+{
+  "id": "pedir-y-devolver-memoria/fuga",
+  "titulo": "Un aviso que no se libera",
+  "archivos": [
+    "fuga.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El programa parece correcto",
+      "orden": "gcc -std=c23 -Wall -Wextra fuga.c -o fuga && ./fuga",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "particula en la casilla 5"
+        }
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con LeakSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address fuga.c -o fuga && ./fuga",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "detected memory leaks"
+      }
+    }
+  ],
+  "determinista": true
+}

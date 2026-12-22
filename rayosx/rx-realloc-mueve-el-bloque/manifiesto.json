@@ -1,0 +1,31 @@
+{
+  "id": "rx-realloc-mueve-el-bloque",
+  "titulo": "Escribir por la dirección vieja y escribir por la nueva",
+  "archivo": "realloc.c",
+  "capas": [
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "x86-clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c23"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "caja[0] = 50;",
+      "contiene": "[rbx]",
+      "texto": "`rbx` guarda la dirección de antes de llamar a `realloc`. Si el trozo se ha mudado, se escribe en memoria que ya no es de este programa."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "pedir-y-devolver-memoria/dos-veces",
+  "titulo": "Dos dueños y dos llamadas a `free`",
+  "archivos": [
+    "dos-veces.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "glibc se da cuenta y para el programa",
+      "orden": "gcc -std=c23 dos-veces.c -o dos-veces && ./dos-veces",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que sale con `-Wall`",
+      "orden": "gcc -std=c23 -Wall -c dos-veces.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuse-after-free]"
+      }
+    }
+  ],
+  "determinista": true
+}

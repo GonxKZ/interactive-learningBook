@@ -1,0 +1,21 @@
+{
+  "id": "pedir-y-devolver-memoria/nacer",
+  "titulo": "Una partícula que dura más que la función que la crea",
+  "archivos": [
+    "nacer.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Crear, usar y liberar",
+      "orden": "gcc -std=c23 -Wall -Wextra nacer.c -o nacer && ./nacer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

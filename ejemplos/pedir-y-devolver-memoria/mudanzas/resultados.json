@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/mudanzas",
+  "huella": "bc5c6183abaad1c903f212ed78327d20e5d6628c146c37b1e3c15820d3243e46",
+  "huellas": {
+    "manifiesto": "fb4a0e1131b105ed32717214afe04a6077db4e4bbaceeaf50e45e59e7f7d90d0",
+    "archivos": [
+      {
+        "nombre": "mudanzas.c",
+        "huella": "b27f363f55344ef4adb6d1cced50865d97d49ea2fd7e97a33adf679a33de9765"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:57:46.706Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mudanzas.c -o mudanzas && ./mudanzas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      32 sigue ahi\n      64 se ha mudado\n     128 sigue ahi\n     256 sigue ahi\n     512 sigue ahi\n    1024 sigue ahi\n    2048 sigue ahi\n    4096 sigue ahi\n    8192 sigue ahi\n   16384 sigue ahi\n   32768 sigue ahi\n   65536 sigue ahi\n  131072 se ha mudado\n  262144 se ha mudado\n  524288 se ha mudado\n 1048576 se ha mudado\n 2097152 se ha mudado\n 4194304 se ha mudado\n 8388608 se ha mudado\n16777216 se ha mudado\n",
+      "errores": ""
+    }
+  ]
+}

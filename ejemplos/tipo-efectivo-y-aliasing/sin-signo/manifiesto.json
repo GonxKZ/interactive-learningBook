@@ -1,0 +1,41 @@
+{
+  "id": "tipo-efectivo-y-aliasing/sin-signo",
+  "titulo": "Una variable que GCC cree sin inicializar",
+  "archivos": [
+    "suma.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 suma.c -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 suma.c -o suma && ./suma",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "is used uninitialized"
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 suma.c -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

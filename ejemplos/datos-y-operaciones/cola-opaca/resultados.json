@@ -1,0 +1,70 @@
+{
+  "id": "datos-y-operaciones/cola-opaca",
+  "huella": "c85960dde407f3380f3ebbd38726925a56695c744251f0ac6582a1503aaea4e9",
+  "huellas": {
+    "manifiesto": "fb7ff41208472d0a99c958aaabc9d1c78678fd3466babf610385209c8bb9473d",
+    "archivos": [
+      {
+        "nombre": "cola.h",
+        "huella": "eebf89d6e7766983e8c77f3888bd10ee540eb412b24200c9da74a428a6768b00"
+      },
+      {
+        "nombre": "fija.c",
+        "huella": "5b3e5a7f9ea436804ec0f4580ea62259bd2b41b962fc528f25a82a69ea6c6c66"
+      },
+      {
+        "nombre": "enlazada.c",
+        "huella": "a37979b8da7f18d0c382516d2e31eb24233d9f8c3630a4a27ce2fefe783882e5"
+      },
+      {
+        "nombre": "usa.c",
+        "huella": "61f63af399cbfdf804991510d06d0934b65dec84b43bb52c8281a6b2ae9deb77"
+      },
+      {
+        "nombre": "fisgona.c",
+        "huella": "104dca012ebb18c849c9f2b7786dd46956c0a6ad73417172392ed12484d6b1a4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:01:06.536Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "primera",
+      "orden": "gcc -std=c23 -Wall -Wextra -shared -fPIC fija.c -o libcola.so && gcc -std=c23 -Wall -Wextra usa.c -L. -lcola -Wl,-rpath,'$ORIGIN' -o usa && sha256sum usa | cut -c1-16 && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "d47645ca80b2f44c\nhan entrado 4: 0 10 20 30\n",
+      "errores": ""
+    },
+    {
+      "id": "segunda",
+      "orden": "gcc -std=c23 -Wall -Wextra -shared -fPIC enlazada.c -o libcola.so && sha256sum usa | cut -c1-16 && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "d47645ca80b2f44c\nhan entrado 6: 0 10 20 30 40 50\n",
+      "errores": ""
+    },
+    {
+      "id": "fisgona",
+      "orden": "gcc -std=c23 -Wall -Wextra -c fisgona.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fisgona.c: In function ‘main’:\nfisgona.c:6:34: error: invalid use of undefined type ‘struct cola’\n    6 |     printf(\"%d de %zu bytes\\n\", c->cuantos, sizeof *c);\n      |                                  ^~\nfisgona.c:6:52: error: invalid application of ‘sizeof’ to incomplete type ‘struct cola’\n    6 |     printf(\"%d de %zu bytes\\n\", c->cuantos, sizeof *c);\n      |                                                    ^\n"
+    },
+    {
+      "id": "simbolos",
+      "orden": "gcc -std=c23 -Wall -Wextra -c fija.c && nm fija.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 U calloc\n0000000000000000 T cola_crear\n000000000000010b T cola_destruir\n000000000000003a T cola_poner\n000000000000009e T cola_sacar\n                 U free\n0000000000000019 t lugar\n",
+      "errores": ""
+    }
+  ]
+}

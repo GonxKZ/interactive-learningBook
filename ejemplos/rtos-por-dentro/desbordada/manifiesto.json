@@ -1,0 +1,20 @@
+{
+  "id": "rtos-por-dentro/desbordada",
+  "titulo": "Una tarea se sale de su pila y la que muere es su vecina",
+  "archivos": [
+    "desbordada.c",
+    "cambiar.s"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin optimizar, con pilas de 64 palabras",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 desbordada.c cambiar.s -o desbordada && ./desbordada",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

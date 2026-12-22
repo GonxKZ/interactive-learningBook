@@ -30,7 +30,14 @@ import {
   sinGirar,
   unidad,
 } from './geometria.ts';
-import { colorDeLetraEnCss, LINEA_BASE, tamanoDeLetra, TINTE_DE_LA_LUZ } from './letra.ts';
+import {
+  colorDeLetraEnCss,
+  colorDelHuecoEnCss,
+  LINEA_BASE,
+  LUZ_CON_HUECO,
+  tamanoDeLetra,
+  TINTE_DE_LA_LUZ,
+} from './letra.ts';
 import { capas } from './orden.ts';
 import type { Trozo } from './orden.ts';
 import {
@@ -359,7 +366,8 @@ const enTexto = (texto: string): string =>
 
 /**
  * Letra impresa en una superficie, con la inclinación que toma ahí. La de una cara que no se ve no se imprime. En una
- * pieza encendida cambia de color para que se lea; la blanca no, que va sobre el hueco que ella misma deja.
+ * pieza encendida cambia de color para que se lea, también la de acento, que sería del color de la pieza. El trazo es el
+ * hueco que deja en el rayado; la blanca lo lleva siempre del papel, y de eso se encarga la hoja de estilos.
  */
 function letrero(
   c: Camara,
@@ -376,11 +384,17 @@ function letrero(
   if (ventanas !== null && !ventanas.some((ventana) => estaDentro(ventana, o))) return '';
   const m = [x[0] - o[0], x[1] - o[1], z[0] - o[0], z[1] - o[1]].map((n) => Math.round(n * 1e4) / 1e4);
   if (Math.hypot(m[0] ?? 0, m[1] ?? 0) * 100 < 3) return '';
-  const clases = ['i', impreso.letra === 'codigo' ? 'codigo' : '', impreso.tinta ?? '']
+  const { tinta = 'tinta' } = impreso;
+  const deSuLuz = luz > 0 && (tinta === 'tinta' || (tinta === 'acento' && luz > LUZ_CON_HUECO));
+  const clases = [
+    'i',
+    impreso.letra === 'codigo' ? 'codigo' : '',
+    tinta === 'acento' && deSuLuz ? '' : (impreso.tinta ?? ''),
+  ]
     .filter(Boolean)
     .join(' ');
-  const color =
-    (impreso.tinta ?? 'tinta') === 'tinta' && luz > 0 ? ` style="fill:${colorDeLetraEnCss(luz)}"` : '';
+  const relleno = deSuLuz ? `fill:${colorDeLetraEnCss(luz)};` : '';
+  const color = tinta === 'claro' ? '' : ` style="${relleno}stroke:${colorDelHuecoEnCss(luz)}"`;
   return `<text class="${clases}"${color} transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${decima(tamanoDeLetra(100))}" dy="${decima(LINEA_BASE * 100)}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
 }
 

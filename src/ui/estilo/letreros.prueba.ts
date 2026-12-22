@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   colorDeLetra,
   colorDeLetraEnCss,
+  colorDelHuecoEnCss,
   CRUCE,
   tamanoDeLetra,
   TINTE_DE_LA_LUZ,
@@ -79,6 +80,12 @@ describe('la letra de una pieza encendida', () => {
     expect(colorDeLetraEnCss(0.7)).toBe(
       'light-dark(color-mix(in srgb, black 47%, var(--tinta)), color-mix(in srgb, black 6%, var(--sobre-acento)))',
     );
+  });
+
+  it('el hueco de la letra es del color liso de su cara, y sin luz solo hace falta en oscuro', () => {
+    expect(colorDelHuecoEnCss(0)).toBe('light-dark(transparent, var(--papel))');
+    expect(colorDelHuecoEnCss(0.5)).toBe('color-mix(in srgb, var(--acento) 46%, var(--papel))');
+    expect(colorDelHuecoEnCss(1)).toBe('color-mix(in srgb, var(--acento) 92%, var(--papel))');
   });
 
   it('cambia de bando una sola vez, en su cruce', () => {

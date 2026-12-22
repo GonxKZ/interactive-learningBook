@@ -8,9 +8,9 @@ export default definirTermino({
   necesidad:
     'Las instrucciones llevan dentro la dirección de las variables que usan, y esa tiene que ser la que tengan con el programa en marcha, aunque los bytes hayan viajado en otra memoria.',
   definicion:
-    'La dirección que tiene una sección cuando el programa se está ejecutando. Es la que usan las instrucciones y la que devuelve `&` en C.',
+    'La dirección que tiene una sección cuando el programa se está ejecutando. Es la que usan las instrucciones.',
   frontera:
-    'La decide el enlazador, y nadie comprueba después que los bytes hayan llegado ahí. Si el arranque no los copia, las instrucciones leen lo que hubiera.',
+    'La decide el enlazador, y nadie comprueba después que los bytes hayan llegado ahí. Si el arranque no los copia, las instrucciones leen lo que hubiera. En un chip, la de una variable es la que da `&` en C. En un ejecutable que vale en cualquier dirección, como casi todos los de Linux, el cargador les suma después a todas la dirección en la que lo ha puesto.',
   falsosAmigos: [
     {
       palabra: 'virtual',

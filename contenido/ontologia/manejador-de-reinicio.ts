@@ -16,7 +16,7 @@ export default definirTermino({
       palabra: 'arranque',
       idioma: 'es',
       aclaracion:
-        'En un ordenador, el arranque es el camino de varios programas hasta que Linux está en marcha. Este es solo el del propio programa, y dura unas decenas de instrucciones.',
+        'En un ordenador, el arranque es el camino de varios programas hasta que Linux está en marcha. Este es solo el del propio programa, y ocupa unas decenas de instrucciones.',
     },
     {
       palabra: 'cargador de arranque',

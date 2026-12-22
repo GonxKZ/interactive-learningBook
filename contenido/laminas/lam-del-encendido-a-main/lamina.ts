@@ -147,7 +147,7 @@ const lamina: Lamina = {
           nombre: 'Mide',
           valor: '8 KiB',
           categoria: 'implementacion',
-          matiz: 'en un STM32F100',
+          matiz: 'como un STM32F100, que lleva un Cortex-M3',
           cita: { recurso: 'brown-2016-discovering-stm32', lugar: 'cap. 2, p. 36' },
         },
       ],
@@ -174,7 +174,7 @@ const lamina: Lamina = {
       categoria: 'observacion',
       queEs: 'Las variables que empiezan en cero. El ejecutable solo dice cuánto miden.',
       porQue: 'Guardar ceros en la flash sería gastarla para nada.',
-      sinElla: '`main` creería que ya ha dado millones de pasos.',
+      sinElla: '`main` no sabría cuántos pasos ha dado.',
       cifras: [
         { nombre: 'Empiezan en', valor: '0x20000020', categoria: 'observacion', matiz: EN_EL_EJEMPLO },
         { nombre: 'Ocupan', valor: '8 bytes', categoria: 'observacion', matiz: EN_EL_EJEMPLO },

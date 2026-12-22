@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Archivo de texto que le dice al enlazador qué memorias hay, a cuál va cada sección y en qué orden, y qué nombres tiene que crear con las direcciones que resulten.',
   frontera:
-    'El enlazador se lo cree todo. Si el guion dice que hay 16 KiB de SRAM y hay 8, enlaza igual. Siempre se usa uno: si no se le da ninguno, el enlazador de GNU usa el que lleva dentro.',
+    'El enlazador se lo cree todo. Si el guion dice que hay 16 KiB de SRAM y hay 8, enlaza igual. El enlazador de GNU usa siempre uno: si no se le da, el que lleva dentro.',
   falsosAmigos: [
     {
       palabra: 'script',

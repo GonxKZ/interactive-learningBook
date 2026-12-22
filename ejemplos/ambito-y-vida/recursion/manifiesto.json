@@ -1,0 +1,47 @@
+{
+  "id": "ambito-y-vida/recursion",
+  "titulo": "Cuatro objetos con el mismo nombre",
+  "archivos": [
+    "bajar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bajar.c -o bajar && ./bajar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nivel 3: marca = 'd', 192 bytes por debajo de la primera"
+        }
+      }
+    },
+    {
+      "id": "otros-marcos",
+      "titulo": "Con Clang sin optimizar y con GCC optimizando",
+      "orden": "clang -std=c23 -O0 bajar.c -o con-clang && ./con-clang && gcc -std=c23 -O2 bajar.c -o con-o2 && ./con-o2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "nivel 1: marca = 'b', 32 bytes[\\s\\S]*nivel 1: marca = 'b', 48 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 bajar.c -o bajar",
+    "programa": "./bajar",
+    "comentarios": [
+      {
+        "en": "char marca = 'a' + nivel;",
+        "texto": "Cada llamada abre su propio marco y crea un nuevo objeto `marca` con la letra que le corresponde."
+      },
+      {
+        "en": "if (nivel < 3) bajar(nivel + 1);",
+        "texto": "Antes de terminar esta llamada se abre la siguiente, así que las `marca` anteriores siguen vivas en la pila."
+      }
+    ]
+  }
+}

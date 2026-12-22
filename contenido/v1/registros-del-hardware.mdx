@@ -282,7 +282,7 @@ Con la palabra puesta, el bucle es este.
 
 <Salida ejemplo="registros-del-hardware/espera" paso="con-o1" />
 
-La lectura está en la dirección `8` y el salto `bpl 0x8` vuelve a ella. Tres instrucciones y una lectura por vuelta. En el emulador, en unas mil instrucciones, la versión con `volatile` miró el registro 333 veces y la otra, una.
+La lectura está en la dirección `8` y el salto `bpl 0x8` vuelve a ella. Tres instrucciones y una lectura por vuelta. En el emulador va la de `-O2`, que lee cuatro veces en cada vuelta de trece instrucciones. En unas mil, la versión con `volatile` miró el registro 308 veces y la otra, una.
 
 <Salida ejemplo="registros-del-hardware/en-cortex-m4" paso="traza-esperar" />
 

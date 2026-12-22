@@ -24,7 +24,7 @@ const PALABRAS: Readonly<Record<string, Palabras>> = {
     nombre: 'La arena',
     termino: 'arena',
     queEs: 'Pone cada objeto detrás del anterior y no hace caso de las liberaciones.',
-    porQue: 'Pedir es sumar un número. Es la más rápida de las cinco y la que más memoria ocupa.',
+    porQue: 'Pedir es sumar un número y liberar es no hacer nada. A cambio es la que más memoria ocupa.',
     dentro: 'Lo que se añade para que cada objeto empiece en un múltiplo de 16.',
     fuera: 'Todos los objetos ya muertos. Nadie vacía la arena durante la lista, así que siguen ahí.',
     trato: 'Redondear cada objeto cuesta poco. No reutilizar los sitios cuesta casi todo lo demás.',
@@ -35,7 +35,7 @@ const PALABRAS: Readonly<Record<string, Palabras>> = {
     queEs: 'Da a cada objeto una casilla de 512 bytes, mida lo que mida.',
     porQue: 'Con todas las casillas iguales no hay nada que elegir, y los huecos se reutilizan todos.',
     dentro: 'Lo que le sobra a cada casilla. A un objeto de 24 bytes le sobran 488.',
-    fuera: 'Unas pocas casillas libres, seis en este momento.',
+    fuera: 'Las casillas libres y las que nadie ha estrenado en la última página, doce en total.',
     trato:
       'Con una sola medida de casilla fuera no queda casi nada, porque cualquier hueco sirve. Lo que sobra va dentro.',
   },
@@ -43,8 +43,8 @@ const PALABRAS: Readonly<Record<string, Palabras>> = {
     nombre: 'Los slabs, uno por tamaño',
     termino: 'slab',
     queEs: 'Tiene una caché de objetos para cada uno de los seis tamaños, con páginas de casillas a medida.',
-    porQue: 'Las casillas miden casi lo que se pide, y así se pierde muy poco en cada una.',
-    dentro: 'Unos pocos bytes por objeto, los que van de lo que pidió a su casilla.',
+    porQue: 'Las casillas miden casi lo que se pide, así que en cada una se pierde muy poco.',
+    dentro: 'Lo que va de cada tamaño a su casilla, que es el múltiplo de 16 siguiente.',
     fuera: 'Las casillas libres de las páginas a medio llenar, sus fichas y lo que no da para otra casilla.',
     trato: 'Las casillas a medida quitan de dentro y dejan más páginas a medio llenar.',
   },
@@ -54,7 +54,7 @@ const PALABRAS: Readonly<Record<string, Palabras>> = {
     queEs: 'Parte 64 KiB por la mitad hasta llegar a la potencia de dos en la que cabe cada objeto.',
     porQue: 'Encuentra al vecino con el que juntar cada hueco sin buscarlo.',
     dentro: 'Lo que va de cada tamaño a la potencia de dos siguiente.',
-    fuera: 'Los bloques libres que en este momento no usa nadie dentro de los 64 KiB.',
+    fuera: 'Los bloques libres que hay en páginas ya estrenadas.',
     trato:
       'Las potencias de dos desperdician dentro, y a cambio los huecos de fuera se juntan sin buscarlos.',
   },
@@ -89,7 +89,7 @@ function delAsignador({ id, vivo, dentro, fuera, ns }: (typeof ASIGNADORES)[numb
           nombre: 'Tarda',
           valor: `${ns.toFixed(1).replace('.', ',')} ns por paso`,
           categoria: 'observacion',
-          matiz: 'en un Ryzen 9 8945HS',
+          matiz: 'en un Ryzen 9 8945HS en modo de ahorro, a 1,4 GHz',
         },
       ],
     },
@@ -119,7 +119,7 @@ function delAsignador({ id, vivo, dentro, fuera, ns }: (typeof ASIGNADORES)[numb
       ingles: 'external fragmentation',
       categoria: 'observacion',
       queEs: palabras.fuera,
-      porQue: 'El asignador ya se la ha pedido al sistema operativo, y ningún otro programa puede usarla.',
+      porQue: 'Son páginas que ya tienen marco, y ningún otro programa puede usarlas.',
       ...bytes(fuera),
     },
   ];
@@ -199,12 +199,12 @@ const lamina: Lamina = {
         { pieza: 'slabs/fuera', texto: 'A cambio, cada tamaño tiene alguna página a medio llenar.' },
         {
           pieza: 'buddy/fuera',
-          texto: 'El buddy toma los 64 KiB de una vez, y casi la mitad está sin usar.',
+          texto: 'El buddy ha estrenado doce páginas, y casi la tercera parte de ellas está sin usar.',
         },
         {
           pieza: 'malloc',
           texto:
-            'Con listas por tamaños, cortes y uniones, `malloc` se queda en 35\u202F728 bytes. En tiempo es de los más lentos.',
+            'Con listas por tamaños, cortes y uniones, `malloc` se queda en nueve páginas, 36\u202F864 bytes. En tiempo es de los más lentos.',
         },
       ],
     },
@@ -212,6 +212,7 @@ const lamina: Lamina = {
   omite: [
     'Es un solo instante, el de más objetos vivos. Antes y después las torres miden otra cosa.',
     'Cada torre agrupa los bytes por lo que les pasa y no dice en qué dirección están.',
+    'Solo se cuentan las páginas con marco. `malloc` había pedido al sistema 132 KiB, y el buddy lleva aparte una tabla que no se ve.',
     'Con otra lista de peticiones el orden cambia. Si todos los objetos murieran a la vez, la arena no perdería casi nada.',
   ],
   fuentes: [HANSON, { recurso: '04-paper-1994-bonwick-slab-1994', lugar: '§5.2' }],

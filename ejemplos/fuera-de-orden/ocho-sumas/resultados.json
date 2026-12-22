@@ -1,6 +1,6 @@
 {
   "id": "fuera-de-orden/ocho-sumas",
-  "huella": "6dbc42860db9eca931947ee1fdb6ccb553b04a91084f39d8d193603e7fc7da76",
+  "huella": "35a421f91d9f6b9e3f3009884e1ecd4f9616e3d105acc98fc256a7f5485e3ecf",
   "huellas": {
     "manifiesto": "af7304335f5403be37cfeb7715a6d6c61928dd824c284f25f12833e5bec463ba",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "medir.c",
-        "huella": "d9c1e7130fdf23035dfa04bafbb4df6cdfa7e3ba05d021eb87a13bdaa3a46e9a"
+        "huella": "1ef8d9811de2223d12a5d0912110c7f5cf17ba1ebc73f592cfa35a6555260a6e"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:22:40.135Z",
+  "ejecutado": "2026-12-22T07:18:28.510Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,7 +26,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c sumas.s -o medir && ./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "una cadena               5.73 ns,  8.00 ciclos, 1.00 sumas por ciclo\ndos cadenas              2.87 ns,  4.01 ciclos, 2.00 sumas por ciclo\ncuatro cadenas           1.64 ns,  2.29 ciclos, 3.49 sumas por ciclo\nocho cadenas             1.62 ns,  2.26 ciclos, 3.54 sumas por ciclo\nocho cadenas, 48 sumas   8.78 ns, 12.25 ciclos, 3.92 sumas por ciclo\n",
+      "salida": "una cadena               8.00 ciclos, 1.00 sumas por ciclo\ndos cadenas              4.01 ciclos, 2.00 sumas por ciclo\ncuatro cadenas           2.27 ciclos, 3.53 sumas por ciclo\nocho cadenas             2.27 ciclos, 3.53 sumas por ciclo\nocho cadenas, 48 sumas  12.26 ciclos, 3.92 sumas por ciclo\n",
       "errores": ""
     }
   ]

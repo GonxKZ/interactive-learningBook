@@ -189,21 +189,29 @@ function costura(
 const cruza = (desde: number, suma: number, marca: number): boolean =>
   suma > 0 && (((marca - sinSigno(desde)) % MARCAS) + MARCAS - 1) % MARCAS < suma;
 
+/** Lo que se separan un número y su opuesto al doblar, y lo que se arriman al eje para no tapar a los de al lado. */
+const DOBLADO = {
+  medio: { separa: 0.35, arrima: [0, 0.15, 0.15, 0, 0, 0, 0.15, 0.15] },
+  dentro: { separa: 0.26, arrima: [0, 0, 0.35, 0, 0, 0, 0.35, 0] },
+} as const;
+
 /** Al doblar, las siete marcas de la izquierda saltan por encima del eje y caen delante de su opuesta. */
-function sitioDe(marca: number, radio: number, doblada: boolean): V3 {
-  if (doblada && marca > MARCAS / 2) {
-    const enfrente = MARCAS - marca;
-    const [x, z] = enElCirculo(radio, enfrente);
-    // Abajo a la derecha se arriman al eje, para no tapar los números del aro de fuera.
-    return [enfrente > MARCAS / 4 ? x - 0.3 : x, MESA + 0.3, z + 0.56];
+function sitioDe(marca: number, aroSuyo: keyof typeof DOBLADO, doblada: boolean): V3 {
+  const radio = aroSuyo === 'medio' ? MEDIO.letra : DENTRO.letra;
+  if (!doblada || marca % (MARCAS / 2) === 0) {
+    const [x, z] = enElCirculo(radio, marca);
+    return [x, MESA, z];
   }
-  const [x, z] = enElCirculo(radio, marca);
-  return [x, MESA, z];
+  const negativo = marca > MARCAS / 2;
+  const positivo = negativo ? MARCAS - marca : marca;
+  const { separa, arrima } = DOBLADO[aroSuyo];
+  const [x, z] = enElCirculo(radio, positivo);
+  return [x - (arrima[positivo] ?? 0), MESA, negativo ? z + separa : z - separa];
 }
 
 /** Una marca: su tira, el bit que pesa ±8, los otros tres y lo que vale con signo. */
 function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): readonly Solido[] {
-  const [x, y, z] = sitioDe(marca, MEDIO.letra, doblada);
+  const [x, y, z] = sitioDe(marca, 'medio', doblada);
   const senalada = marca === sinSigno(avance);
   const bits = marca.toString(2).padStart(4, '0');
   const suya = {
@@ -245,8 +253,8 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       pieza: 'con-signo',
       ejemplar: bits,
       forma: 'caja',
-      en: sitioDe(marca, DENTRO.letra, doblada),
-      mide: [0.72, 0.09, 0.56],
+      en: sitioDe(marca, 'dentro', doblada),
+      mide: [0.68, 0.09, 0.5],
       material: 'papel',
       tono: 0.35,
       luz: senalada ? 1 : 0,

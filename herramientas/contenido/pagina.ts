@@ -44,6 +44,7 @@ import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
 import { comprobarLeyenda, elegirTrozo, idDeEjemplo } from '#ui/evidencia/codigo/preparar.ts';
+import { prepararEjecucion } from '#ui/evidencia/ejecucion/preparar.ts';
 import { elegirPaso } from '#ui/evidencia/salida/preparar.ts';
 import { formulas } from '../../integraciones/formulas.ts';
 
@@ -78,6 +79,12 @@ function textoOpcional(atributos: Atributos, nombre: string): string | undefined
 function numeroOTexto(atributos: Atributos, nombre: string): number | string | undefined {
   const valor = atributos[nombre];
   return typeof valor === 'number' ? valor : textoOpcional(atributos, nombre);
+}
+
+function numeroOpcional(atributos: Atributos, nombre: string): number | undefined {
+  const valor = atributos[nombre];
+  if (valor !== undefined && typeof valor !== 'number') throw new NoSePuedeMirar();
+  return valor;
 }
 
 const enlace = (dentro: string): string => `<a>${dentro}</a>`;
@@ -192,6 +199,14 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
   Salida: async ({ atributos, evidencia }) => {
     const peticion = { ejemplo: texto(atributos, 'ejemplo'), paso: textoOpcional(atributos, 'paso') };
     elegirPaso(await evidencia.ejemplo(idDeEjemplo(peticion.ejemplo)), peticion);
+    return '<figure></figure>';
+  },
+  Ejecucion: async ({ atributos, evidencia }) => {
+    await prepararEjecucion(evidencia, {
+      id: texto(atributos, 'id'),
+      desde: numeroOpcional(atributos, 'desde'),
+      hasta: numeroOpcional(atributos, 'hasta'),
+    });
     return '<figure></figure>';
   },
 };

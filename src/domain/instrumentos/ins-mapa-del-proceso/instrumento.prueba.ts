@@ -77,7 +77,17 @@ describe('lo que se cuenta', () => {
 
   test.each<[string, RegExp]>([
     ['segmento-0', /555555554000/],
+    ['segmento-1', /segundo segmento lleva el código.+4 KiB/],
+    ['segmento-2', /tercero lleva las constantes, 4 KiB/],
+    ['segmento-3', /Empiezan en `555555557000`.+dos páginas/],
     ['interprete', /`INTERP`.+7ffff7fc0000/],
+    ['cache', /`\/etc\/ld\.so\.cache`, \d+ KiB/],
+    ['encima-1', /dirección fija.+KiB de código/],
+    ['encima-2', /también las constantes, \d+ KiB/],
+    ['encima-3', /^Y los datos, \d+ KiB/],
+    ['hilo', /12 KiB para el hilo principal.+`%fs`/],
+    ['cerrar-biblioteca', /^Las tablas de `libc\.so\.6`.+`mprotect`/],
+    ['soltar-cache', /`munmap`.+se llega a `main`/],
     ['pila', /132 KiB.+`execve` ha terminado.+enlazador dinámico/],
     ['trabajo', /8 KiB.+7ffff7fb6000/],
     ['reservar', /2180 KiB.+7ffff7c00000.+2 MiB/],

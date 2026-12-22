@@ -53,7 +53,22 @@ type Operacion =
 
 export type Quien = 'execve' | 'enlazador' | 'programa';
 
-export type Paso = Operacion & { readonly id: string; readonly quien: Quien };
+export type IdPaso =
+  | `segmento-${0 | 1 | 2 | 3}`
+  | 'interprete'
+  | 'prestado'
+  | 'pila'
+  | 'trabajo'
+  | 'cache'
+  | 'reservar'
+  | `encima-${1 | 2 | 3}`
+  | 'encima-ceros'
+  | 'hilo'
+  | `cerrar-${Cargable}`
+  | 'soltar-cache'
+  | 'monton';
+
+export type Paso = Operacion & { readonly id: IdPaso; readonly quien: Quien };
 
 export interface Situacion {
   readonly forma: Forma;
@@ -81,9 +96,9 @@ const VSYSCALL: Region = {
 /** Un espacio de direcciones recién estrenado. */
 export const enBlanco: readonly Region[] = [VSYSCALL];
 
-const paso = (id: string, quien: Quien, operacion: Operacion): Paso => ({ id, quien, ...operacion });
+const paso = (id: IdPaso, quien: Quien, operacion: Operacion): Paso => ({ id, quien, ...operacion });
 
-const DE_EXECVE: readonly Paso[] = [0, 1, 2, 3].map((carga) =>
+const DE_EXECVE: readonly Paso[] = ([0, 1, 2, 3] as const).map((carga) =>
   paso(`segmento-${carga}`, 'execve', { tipo: 'segmento', carga }),
 );
 const INTERPRETE = paso('interprete', 'execve', { tipo: 'interprete' });
@@ -109,7 +124,7 @@ const PREPARAR_LA_BIBLIOTECA: readonly Paso[] = [
     archivo: 'cache',
   }),
   paso('reservar', 'enlazador', { tipo: 'reservar' }),
-  ...[1, 2, 3].map((carga) => paso(`encima-${carga}`, 'enlazador', { tipo: 'encima', carga })),
+  ...([1, 2, 3] as const).map((carga) => paso(`encima-${carga}`, 'enlazador', { tipo: 'encima', carga })),
   paso('encima-ceros', 'enlazador', { tipo: 'encima-ceros' }),
   paso('hilo', 'enlazador', {
     tipo: 'pedir',

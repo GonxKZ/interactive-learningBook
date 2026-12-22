@@ -1941,7 +1941,7 @@ const formasDeLlegarAUnObjeto = planificar({
     {
       id: 'identidad-e-igualdad',
       compromiso:
-        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si valen 256 y dos objetos distintos si valen 257, un detalle de CPython que el lenguaje no promete.',
+        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si son pequeños y dos objetos distintos si no, con una frontera que cambia con la versión y que el lenguaje no promete.',
     },
     {
       id: 'objeto-en-otros-lenguajes',

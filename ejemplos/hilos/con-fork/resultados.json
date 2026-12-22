@@ -1,0 +1,29 @@
+{
+  "id": "hilos/con-fork",
+  "huella": "fdae86128ec0d0a2e028d1f11583343f738af9ca49a437484e80fab02d798302",
+  "huellas": {
+    "manifiesto": "4c080d26a523d61eae0b1505ac96b891f2a9f40af1b76471a05b494c04ae8ebf",
+    "archivos": [
+      {
+        "nombre": "tres.c",
+        "huella": "a0d1c3be9d89a93210a07b7e049d3c8018340cf3c3f994a135d6a6c81e63a7bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:03:40.980Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra tres.c -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el padre: 2 hilos\nel hijo: 1 hilo, y el cerrojo está cerrado\nantes de exec: 3 hilos\ndespués de exec: 1 hilo\n",
+      "errores": ""
+    }
+  ]
+}

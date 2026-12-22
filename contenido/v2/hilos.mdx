@@ -419,6 +419,20 @@ Con todo lo anterior se puede contestar cuándo conviene cada cosa. Quedan dos m
 
 El hilo se lleva por delante el programa entero. El proceso muere solo. Los navegadores reparten las páginas en procesos distintos por esto, y porque una página maliciosa que se haga con su proceso no tiene delante la memoria de las otras.
 
+### `fork` y `exec` son de cuando no había hilos
+
+Las llamadas del capítulo anterior se pensaron para procesos con una sola línea de ejecución. En este programa un hilo cierra un cerrojo y se duerme sin soltarlo. `main` llama a `fork`, y después otro hilo llama a `exec`.
+
+<Codigo ejemplo="hilos/con-fork" archivo="tres.c" region="tres" />
+
+<Salida ejemplo="hilos/con-fork" paso="ejecutar" />
+
+`fork` copia toda la memoria y un solo hilo, el que ha llamado. El cerrojo se ha copiado cerrado, y quien lo iba a abrir no existe en el hijo. <Epi c="implementacion">glibc se cuida de los suyos, entre ellos el de `malloc`</Epi>, pero no puede hacerlo con los de las demás bibliotecas que uses. Por eso, con hilos, lo prudente es que el hijo solo prepare sus descriptores y llame a `exec`.
+
+`exec` hace lo contrario. Se queda con el hilo que llama, le da el número del proceso y elimina a los demás <F id="03-especificacion-2025-man-man2_execve" en="«Effect on process attributes»" />. `wait` da menos problemas. Los hijos son del proceso, y puede recogerlos cualquiera de sus hilos.
+
+También `ps` arrastra aquella época. Si `main` termina con `pthread_exit` y otro hilo sigue, <Epi c="observacion">`/proc` enseña el proceso como zombi</Epi>, aunque el programa siga trabajando.
+
 La otra medida es lo que cuesta crearlos, con un programa pequeño y con otro que ya tiene 256 MiB en uso:
 
 <Salida ejemplo="hilos/crear" paso="medir" />

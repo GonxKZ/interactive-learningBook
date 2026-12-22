@@ -9,7 +9,7 @@
     grid-template: 'memoria' auto 'uno' auto 'dos' auto / minmax(0, 1fr);
   }
 
-  @container vista (min-width: 15rem) {
+  @container vista (min-width: 12rem) {
     .muestra-hilos {
       grid-template: 'memoria memoria' auto 'uno dos' auto / minmax(0, 1fr) minmax(0, 1fr);
     }
@@ -41,6 +41,15 @@
     justify-items: start;
     padding-block-start: var(--e2);
     border-block-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  /* Encima de los hilos, el gancho va al lado de la cuenta y no gasta un renglón. */
+  @container vista (max-width: 27.99rem) {
+    .muestra-memoria {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+    }
   }
 
   .muestra-hilos :is(p, ol) {
@@ -77,14 +86,14 @@
 
   .muestra-gancho {
     display: block;
-    min-block-size: 1.25rem;
+    min-block-size: 1.5rem;
   }
 
   .muestra-cerrojo {
     display: block;
     box-sizing: border-box;
     inline-size: 1.75rem;
-    block-size: 1.25rem;
+    block-size: 1.5rem;
     border: var(--trazo-firme) solid var(--tinta);
     border-radius: var(--radio);
     background: repeating-linear-gradient(45deg, var(--acento) 0 2px, var(--acento-suave) 2px 6px);

@@ -1,19 +1,30 @@
 {
   "id": "enteros/escribir-el-minimo",
   "titulo": "El tipo de -2147483648",
-  "archivos": ["minimo.c", "noventa.c"],
+  "archivos": [
+    "minimo.c",
+    "noventa.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra minimo.c -o minimo && ./minimo",
-      "espera": { "clase": "exito", "salida": { "contiene": "-2147483648 ocupa 8 bytes\nINT_MIN ocupa     4 bytes" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-2147483648 ocupa 8 bytes\nINT_MIN ocupa     4 bytes"
+        }
+      }
     },
     {
       "id": "noventa",
       "titulo": "En C de 1990 y con `long` de 32 bits",
-      "orden": "gcc -m32 -std=c90 -S -o - noventa.c | grep -A1 es_positivo:",
-      "espera": { "clase": "avisa", "diagnostico": "this decimal constant is unsigned only in ISO C90" }
+      "orden": "gcc -m32 -std=c90 -S -o - noventa.c | grep -A1 mitad:",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "this decimal constant is unsigned only in ISO C90"
+      }
     }
   ],
   "determinista": true

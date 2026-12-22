@@ -24,7 +24,7 @@ Con Clang y sin optimizar, el mismo archivo contesta otra cosa:
   </Respuesta>
 </Predice>
 
-El mismo archivo contesta una cosa u otra según quién lo compile y con qué opciones, y ningún compilador se ha equivocado, porque el error está en el programa. En 2007 alguien abrió en GCC un informe titulado «assert(int+100 > int) optimized away», ya que la comprobación que había escrito para detectar una suma que no cabe había desaparecido al optimizar, y aquello acabó en una discusión agria entre programadores de C y desarrolladores de GCC <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.2 y ref. 17" />.
+El mismo archivo contesta una cosa u otra según quién lo compile y con qué opciones, y ningún compilador se ha equivocado, porque el error está en el programa. Hace mucho que esto sorprende. En 2007 llegó a GCC un informe titulado «assert(int+100 > int) optimized away». A su autor le había desaparecido, al optimizar, la comprobación con la que quería detectar una suma que no cabe, y hubo bronca para decidir de quién era la culpa <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§2.2 y ref. 17" />.
 
 Para saber quién llevaba razón hacen falta dos cosas que suelen contarse mezcladas. Una es cómo guarda un número una máquina que solo dispone de ceros y unos, y qué le pasa entonces a una cuenta que no cabe. La otra es qué promete C sobre esa cuenta. Promete bastante menos de lo que hace la máquina.
 
@@ -77,9 +77,9 @@ Este programa hace esa tabla. Rellena por el final un texto de ocho ceros, y `'0
 
 <Desarrolla tema="bit" />
 
-Una cifra binaria se llama <Define id="bit">bit</Define>, de *binary digit*. La palabra la puso por escrito <Hito id="ms-1948-shannon-information-theory">Claude Shannon en 1948</Hito>, que se la atribuye a J. W. Tukey. Shannon buscaba con qué medir la información, y explicaba que un aparato que puede quedarse en dos posiciones, como un relé, guarda un bit, y que $N$ aparatos iguales guardan $N$ bits porque el conjunto puede quedar de $2^N$ maneras <F id="shannon-1948-mathematical-theory-communication" en="pág. 1" />.
+Una cifra binaria se llama <Define id="bit">bit</Define>, de *binary digit*. El nombre lo propuso J. W. Tukey y lo puso por escrito <Hito id="ms-1948-shannon-information-theory">Claude Shannon en 1948</Hito>, en el artículo en el que explicaba cómo se mide la información <F id="shannon-1948-mathematical-theory-communication" en="pág. 1" />. Para guardar uno sirve cualquier cosa que pueda estar de dos maneras y se quede como la dejas. Vale un interruptor de la pared, y vale una moneda encima de la mesa.
 
-Ese $2^N$ sale de una cuenta muy corta. Con un bit hay dos casos. Al añadir otro, cada caso que había se parte en dos, uno con el bit nuevo a 0 y otro con el bit nuevo a 1, de modo que el total se duplica:
+Con una moneda distingues dos casos. Pon otra al lado. Cada caso que había se parte en dos, uno con la moneda nueva de cara y otro con ella de cruz, de modo que el total se duplica. Con $n$ bits son $2^n$:
 
 | Bits | Casos distintos |
 |---|---|
@@ -200,19 +200,21 @@ Cuatro mil millones más mil millones han dado 705 millones, y el programa se en
 
 <Desarrolla tema="lo-que-no-cabe" />
 
-Dar la vuelta es una decisión, y hay otras. En 1969 Tony Hoare quería demostrar con axiomas que un programa hace lo que debe, tuvo que empezar por los enteros y se encontró con que los de un ordenador no son los de las matemáticas, porque se acaban. Distinguió tres formas de tratar una operación que se sale <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§2, págs. 576 y 577" />. En una interpretación estricta, no hay resultado y el programa no sigue. Con una frontera firme, el resultado se queda en el máximo. Y con aritmética modular, da la vuelta. Con números de 0 a 3, como los que usaba él en su tabla:
+Dar la vuelta es una decisión, y hay otras. Pide 12 + 9 con cuatro bits. Son 21, y el último número que hay es el 15, así que puedes seguir contando desde el 0, y sale 5, o quedarte en el 15, que es lo más cerca que se llega. O no contestar.
 
-<Comparativa titulo="Cuatro valores y tres maneras de sumar">
+Las tres salidas tienen nombre desde 1969. Tony Hoare buscaba reglas para demostrar que un programa hace lo que debe, y los enteros de una máquina no cumplen todas las de las matemáticas porque se acaban, así que tuvo que distinguir qué se hace en cada una cuando eso pasa <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§2, págs. 576 y 577" />. Con los nombres que les puso él, y en cuatro bits:
 
-| Tratamiento | 2 + 1 | 3 + 1 | 3 + 3 |
+<Comparativa titulo="Lo que da una suma de cuatro bits según qué se haga al pasarse del 15">
+
+| Tratamiento | 7 + 8 | 15 + 1 | 12 + 9 |
 |---|---|---|---|
-| Interpretación estricta | 3 | sin resultado | sin resultado |
-| Frontera firme | 3 | 3 | 3 |
-| Aritmética modular | 3 | 0 | 2 |
+| Aritmética modular | 15 | 0 | 5 |
+| Frontera firme | 15 | 15 | 15 |
+| Interpretación estricta | 15 | sin resultado | sin resultado |
 
 </Comparativa>
 
-Los procesadores eligieron la tercera para los enteros corrientes, pero muchos tienen aparte instrucciones que se quedan en el tope. Piensa en un punto de una imagen con brillo 250 al que le sumas 10 en ocho bits. La suma modular lo deja en 4, casi negro, y la otra, en 255, blanco. Intel las recomienda justo para eso, para que un color se quede en negro o en blanco puros y no se invierta <F id="intel-2026-sdm-vol1" en="§9.3" />.
+Los procesadores eligieron la primera para los enteros corrientes, pero muchos tienen aparte instrucciones que se quedan en el tope. Piensa en un punto de una imagen con brillo 250 al que le sumas 10 en ocho bits. La suma modular lo deja en 4, casi negro, y la otra, en 255, blanco. Entre los usos que Intel da para las suyas está justo este <F id="intel-2026-sdm-vol1" en="§9.3" />.
 
 Python toma otro camino y pide más memoria. Sus enteros tienen los bits que hagan falta <F id="09-2026-python-library-stdtypes" en="Numeric Types" />:
 
@@ -450,7 +452,7 @@ Compilado así no avisa nadie. Con `-Wall`, GCC sugiere los paréntesis:
 
 <Salida ejemplo="enteros/precedencia" paso="avisar" />
 
-Dennis Ritchie contó de dónde viene esta rareza. B, el lenguaje anterior a C, no tenía `&&` y usaba `&` para las dos cosas, y en `if (a==b & c)` convenía que el `==` fuera antes. Cuando C separó los dos operadores, dejó `&` donde estaba para que convertir los programas de B costara menos. Veinte años después, Ritchie reconocía que habría sido preferible moverlo <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="«Neonatal C»" />. Python sí lo hizo, y allí las comparaciones van detrás <F id="09-2026-python-library-stdtypes" en="Bitwise Operations on Integer Types" />.
+El orden viene de B, el lenguaje del que salió C. Allí `&` servía además para juntar preguntas, y entonces lo natural es contestar cada una, con su `==`, antes de juntarlas. C estrenó `&&` para ese trabajo y dejó a `&` en el puesto que tenía, así que los paréntesis los tienes que poner tú. Dennis Ritchie, el autor de C, escribió veinte años después que habría preferido cambiarlo de sitio <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="«Neonatal C»" />. En Python está cambiado, y allí las comparaciones van detrás <F id="09-2026-python-library-stdtypes" en="Bitwise Operations on Integer Types" />.
 
 ## Dividir enteros redondea hacia el cero, y una vez no cabe
 
@@ -494,7 +496,7 @@ La máquina ha matado el programa. La instrucción de dividir de x86 no usa las 
 
 En C, dividir entre cero y dividir `INT_MIN` entre −1 son comportamiento indefinido, y `INT_MIN % -1` también, aunque ese resto debería ser cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6 y 7" />.
 
-La base de datos PostgreSQL cayó en esto. Su división de 64 bits comprobaba si el cociente se había pasado, pero lo hacía después de dividir, y bastaba con pedirle `SELECT ((-9223372036854775808)::int8) / (-1);` para tirar el servidor. Sus autores lo habían probado en 2006 y les pareció que iba bien. Xi Wang y sus compañeros, que encontraron el error, creen que la prueba se hizo en un x86 de 32 bits, donde la división de 64 la hace una función que no protesta <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§6.2.1" />.
+Imagina que el programa que acaba de morir es una base de datos y que los dos números los escribe quien la consulta. Le pasó a PostgreSQL con los enteros de 64 bits. Su código miraba si el cociente se había pasado, y lo miraba después de dividir, cuando ya no queda programa que mire nada. El fallo lo encontraron Xi Wang y sus compañeros con una herramienta que busca las comprobaciones que un compilador tiene derecho a borrar <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§6.2.1" />. La pregunta, como verás con las sumas, se hace antes.
 
 ## Cuántos bits tiene un int depende de la máquina
 
@@ -591,13 +593,13 @@ Para comparar `-1` con `0u`, C convierte −1 en `unsigned`. Los bits no cambian
 
 `unsigned short` se promociona a `int` y ya no hay mezcla. En la tercera línea manda `long`, porque con 64 bits puede guardar cualquier `unsigned int`. En Windows, donde `long` tiene 32, se aplicaría la cuarta regla y la línea acabaría en 0. GCC avisa de la primera con `-Wextra`. En C no basta con `-Wall`.
 
-Esta conversión ha abierto agujeros de seguridad. La función siguiente va a leer partículas de un archivo y tiene sitio para 300, así que se queda con el menor de dos números, las que le piden y las que caben. Después lo guarda en un `size_t`, el tipo con el que `fread` recibe cuántas tiene que leer:
+La conversión se cuela también donde no hay ninguna comparación. Esta función quiere poner a cero los huecos que sobran en un array de 300 partículas. Resta las que ya hay y guarda la diferencia en un `size_t`, el tipo en el que las funciones de la biblioteca reciben un tamaño:
 
-<Codigo ejemplo="enteros/pide-menos" archivo="pide_menos.c" resalta="7,8" />
+<Codigo ejemplo="enteros/huecos-libres" archivo="huecos.c" resalta="7" />
 
-<Salida ejemplo="enteros/pide-menos" paso="ejecutar" />
+<Salida ejemplo="enteros/huecos-libres" paso="ejecutar" />
 
-Un −1 es lo que devuelven muchas funciones para decir que algo ha ido mal, y basta con que nadie lo compruebe para que acabe aquí. Es menor que 300, así que pasa el tope sin problemas, y al convertirse en `size_t` se vuelve un número de veinte cifras. En FreeBSD, la función `getpeername` tenía un código parecido, y quien pasaba un tamaño negativo podía llevarse una copia de la memoria del sistema operativo <F id="cmu-15213-2015-02-bits-ints" en="págs. 67 a 69" />. Aquí tampoco avisan `-Wall` ni `-Wextra`. Hay que pedir `-Wsign-conversion`.
+Con una partícula de más, la resta da −1. Es un `int` y es correcto, pero al guardarlo en `libres` se convierte en un número de veinte cifras, y quien borrase tanto se llevaría por delante el resto de la memoria del programa. No avisan ni `-Wall` ni `-Wextra`. Hay que pedir `-Wsign-conversion`. Los descuidos de esta familia abren agujeros de seguridad, y en FreeBSD hubo uno en la función `getpeername` <F id="cmu-15213-2015-02-bits-ints" en="pág. 67" />.
 
 ## Lo que C no promete cuando un int se pasa
 
@@ -607,39 +609,41 @@ Ya puedes volver al primer programa. El procesador suma uno a `0x7fffffff`, le q
 
 La norma de C dedica una sola frase a lo que pasa cuando el resultado de una operación no se puede representar en su tipo. <Epi c="norma">El comportamiento no está definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 5" />. Los enteros sin signo se libran porque para ellos la vuelta es el resultado. Para un `int` no hay vuelta que valga, haga lo que haga el procesador, y cuando un programa se mete en un comportamiento indefinido la norma ya no le exige nada al compilador <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3" />.
 
-Ponte en el lugar del compilador ante `x + 1 > x`, y razona por casos, como propone John Regehr con esta misma línea <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />. Si `x` es cualquier `int` menos el mayor, la respuesta es sí, y si es el mayor no hay respuesta mala, porque la norma no pide nada. Contestar que sí vale en los dos casos, y para eso no hace falta ni mirar `x`. La función `crece`, que solo contiene `return x + 1 > x;`, se queda en esto:
+Ponte en el lugar de GCC. Tiene que traducir la pregunta «¿es mayor?» una sola vez, y la traducción ha de servir para cualquier número que llegue. Al 41 hay que contestarle que sí, como a todos los que tienen siguiente. Queda uno, `INT_MAX`, por el que la norma no pide cuentas. Un «sí» fijo cumple con todos, y no hace falta ni mirar `x`.
 
-<Salida ejemplo="enteros/uno-mas" paso="ensamblador" />
+Se puede comprobar en el ensamblador, donde la palabra «no» se queda entre comillas si el programa puede llegar a escribirla. Aquí se cuenta en cuántas líneas aparece, en lo que sale de GCC optimizando y en lo que sale de Clang sin optimizar:
 
-Pone un 1 en el registro donde se devuelve el resultado y vuelve, sin sumar ni comparar. De ahí sale la contradicción del principio. GCC mandó hacer la suma, porque había que imprimirla, y contestó a la pregunta sin mirarla. <Epi c="observacion">GCC 15.2 lo hace incluso con `-O0`; Clang 21, solo cuando optimiza</Epi>, y por eso sin optimizar daba «no».
+<Salida ejemplo="enteros/uno-mas" paso="buscar-el-no" />
+
+En la traducción de GCC no está. La ha tirado, porque ya sabe que nunca la va a usar. De ahí sale la contradicción del principio. GCC mandó hacer la suma, porque había que imprimirla, y contestó a la pregunta sin mirarla. <Epi c="observacion">GCC 15.2 lo hace incluso con `-O0`; Clang 21, solo cuando optimiza</Epi>, y por eso sin optimizar daba «no». John Regehr recorre otros casos con este mismo razonamiento, el de repartir las entradas entre las que obligan al compilador y las que no <F id="04-guia_curso-2010-regehr-ub" en="«Type 2 Functions»" />.
 
 Si quieres que un `int` dé la vuelta, puedes pedirlo. Con la opción `-fwrapv` le prometes al compilador que los enteros con signo la dan al sumar, restar y multiplicar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18" />. El caso del máximo vuelve a contar, y el mismo archivo, otra vez con GCC y optimizando, contesta que no:
 
 <Salida ejemplo="enteros/uno-mas" paso="fwrapv" />
 
-Ahora `crece` tiene que mirar `x`. Le basta con compararlo con el máximo, porque es el único que no crece, y `setne` devuelve un 1 si son distintos:
+La palabra que faltaba ha vuelto a su ensamblador:
 
-<Salida ejemplo="enteros/uno-mas" paso="ensamblador-fwrapv" />
+<Salida ejemplo="enteros/uno-mas" paso="buscar-el-no-fwrapv" />
 
 Cuidado con acostumbrarse. Un programa que cuenta con esa opción se rompe el día que alguien lo compila sin ella, y el compilador no dice nada.
 
-Los compiladores aprovechan la libertad que les da la norma porque les sirve para algo. Si `n` es 0 o más, este bucle da `n + 1` vueltas, y si es negativo, ninguna:
+Los compiladores aprovechan la libertad que les da la norma porque les sirve para algo. Este bucle cuenta sus propias vueltas:
 
 <Codigo ejemplo="enteros/bucle" archivo="vueltas.c" resalta="3" />
 
-¿Seguro? Si `n` es `INT_MAX` y los enteros dan la vuelta, `i <= n` es cierto para cualquier `i` y el bucle no acaba nunca. Si desbordar es indefinido, ese caso no cuenta, y GCC puede tirar el bucle y calcular el resultado de una vez:
+GCC lo quita entero, porque puede calcular el resultado de una vez:
 
 <Salida ejemplo="enteros/bucle" paso="suponer" />
 
-`movsxd` ensancha `n` a 64 bits copiando el signo, que es lo que pide un `long`, y `add` le suma uno. Con eso ya está `n + 1` en `rax`, el registro donde se devuelve. Las otras tres instrucciones son para los negativos. `xor edx,edx` prepara un cero, `test` mira el signo de `n` y `cmovs` copia el cero encima del resultado solo si `n` era negativo.
+`movsxd` ensancha `n` a 64 bits copiando el signo, que es lo que pide un `long`, y `add` le suma uno. Con eso ya está `n + 1` en `rax`, el registro donde se devuelve. Las otras tres instrucciones son para los negativos, con los que el bucle no da ninguna vuelta. `xor edx,edx` prepara un cero, `test` mira el signo de `n` y `cmovs` copia el cero encima del resultado solo si `n` era negativo.
 
-Con `-fwrapv`, GCC tiene que contar con el caso de `INT_MAX` y no puede tirar el bucle. Son las tres líneas que van de `add rax,0x2` a `jge`, el salto que vuelve hacia arriba mientras la cuenta no se haya pasado de `n`:
+Compílalo con `-fwrapv` y el bucle vuelve. Son las tres líneas que van de `add rax,0x2` a `jge`, el salto que vuelve hacia arriba mientras la cuenta no se haya pasado de `n`:
 
 <Salida ejemplo="enteros/bucle" paso="fwrapv" />
 
-Suma de dos en dos porque GCC ha juntado dos vueltas en una. Lo que hay antes aparta los negativos y hace la primera vuelta, o las dos primeras, para que las que queden vayan por parejas.
+(Suma de dos en dos porque GCC ha juntado dos vueltas en una. Lo que hay antes aparta los negativos y hace la primera vuelta, o las dos primeras, para que las que queden vayan por parejas.)
 
-Chris Lattner, uno de los autores de LLVM, ponía este mismo bucle como ejemplo de lo que se gana al dejar sin definir el desbordamiento con signo <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
+¿Qué le preocupa ahora a GCC? Un solo número. Llama a la función con `INT_MAX`. `i` llega hasta ahí, da la vuelta, sigue siendo menor o igual que `n`, y el bucle no acaba nunca. Eso es lo que has pedido con la opción, y sustituirlo por una suma sería cambiar el programa. Sin ella, dar esa vuelta es indefinido y GCC no tiene que contar con ella. Chris Lattner, uno de los autores de LLVM, da más importancia a lo que se ahorra en los bucles que a quitar comparaciones sueltas <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
 
 ### Comprobar la suma antes de hacerla
 
@@ -722,17 +726,23 @@ Y sobre quién llevaba razón en 2007, el compilador cumplía la norma y el prog
 
 <Desarrolla tema="escribir-el-minimo" />
 
-Abre `limits.h` y busca `INT_MIN`. En esta máquina pone `(-INT_MAX - 1)`. Parece un rodeo para no escribir −2147483648, y lo es, porque en C ese número no se puede escribir de un tirón.
+Prueba a escribir el menor `int` con todas sus cifras y pregunta cuánto ocupa:
 
-C no tiene constantes negativas. `-2147483648` son dos cosas, el operador `-` y la constante `2147483648`. El compilador elige primero el tipo de la constante, que no cabe en un `int`, así que pasa a `long` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.2, párr. 6" />. Después le cambia el signo. El valor es el que querías, con otro tipo:
+<Codigo ejemplo="enteros/escribir-el-minimo" archivo="minimo.c" resalta="5-8" />
 
 <Salida ejemplo="enteros/escribir-el-minimo" paso="ejecutar" />
 
-`-INT_MAX - 1` se queda dentro de los `int` en cada paso. La última línea enseña la otra trampa. Las constantes hexadecimales prueban también los tipos sin signo, y `0x80000000`, que tiene los mismos bits que `INT_MIN`, es un `unsigned int` positivo.
+Vale lo mismo que `INT_MIN` y ocupa el doble. El signo menos tiene la culpa, porque en C no forma parte del número. Es un operador que se aplica después, como en `-x`, y lo que hay detrás es la constante `2147483648`, que necesita un tipo por su cuenta. En un `int` no cabe por uno, así que le toca un `long` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.4.2, párr. 6" />, y cambiarle el signo no la encoge.
 
-En C de 1990 el rodeo era más necesario. No existía `long long`, y con `long` de 32 bits la constante 2147483648 acababa siendo `unsigned long`. Al cambiarle el signo seguía sin tenerlo, y daba otra vez 2147483648. Bryant y O'Hallaron lo cuentan con `unsigned`, que en aquellas máquinas medía lo mismo, y lo llaman una interacción curiosa entre la asimetría del complemento a dos y las reglas de conversión de C <F id="csapp3e-2014-waside-tmin" en="págs. 1 y 2" />. GCC todavía sabe compilar aquel C. La línea es `int es_positivo = -2147483648 > 0;`, y el `.long 1` de la salida es el valor que ha calculado, o sea, cierto:
+Por eso `<limits.h>` da un rodeo. En esta máquina, `INT_MIN` está escrito `(-INT_MAX - 1)`, que en cada paso se queda dentro de los `int`.
+
+La última línea enseña otra trampa. Las constantes hexadecimales prueban también los tipos sin signo, y `0x80000000`, que tiene los mismos bits que `INT_MIN`, es un `unsigned int` positivo.
+
+Todavía puede salir peor. En el C de 1990 y con `long` de 32 bits, la constante tampoco cabía en un `long`, y el tipo que le tocaba no tenía signo. Entonces el menos no la hacía negativa, y la mitad de −2147483648 salía mayor que cero. GCC aún sabe compilar aquel C. Se le da `int mitad = -2147483648 / 2;`, avisa, y detrás de `.long` pone lo que va a guardar:
 
 <Salida ejemplo="enteros/escribir-el-minimo" paso="noventa" />
+
+Bryant y O'Hallaron dedican una nota entera a cómo se escribe este número <F id="csapp3e-2014-waside-tmin" en="págs. 1 a 3" />.
 
 ## Los mismos bits, leídos de todas las maneras
 
@@ -888,6 +898,6 @@ Para el identificador la cuenta es otra, porque se repite en cada partícula. Co
 
 ## De qué está hecho un bit
 
-Las cuentas de este capítulo salen igual con papel, con los relés de Shannon o con piedras blancas y negras, porque en ningún paso ha importado qué es un 0 y qué es un 1. Pero cuando el primer programa sumó uno a `INT_MAX`, algo dentro del procesador recogió 64 bits, los combinó columna a columna, se llevó las que tocaban y dejó 32 en un registro.
+Las cuentas de este capítulo salen igual con papel, con monedas o con interruptores de la pared, porque en ningún paso ha importado qué es un 0 y qué es un 1. Pero cuando el primer programa sumó uno a `INT_MAX`, algo dentro del procesador recogió 64 bits, los combinó columna a columna, se llevó las que tocaban y dejó 32 en un registro.
 
 Ese algo tiene que poder quedarse en una de dos posiciones y cambiar según cómo estén otros dos. Con qué se construye, y por qué dos posiciones y no diez, se cuenta en <C id="transistores-y-puertas">Del interruptor a la puerta</C>.

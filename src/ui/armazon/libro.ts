@@ -17,10 +17,12 @@ import {
   reposa,
 } from '#aplicacion/lectura/paginas.ts';
 import type { Caida, Hojas, Paso } from '#aplicacion/lectura/paginas.ts';
+import { escribirSitio, leerSitio } from '#aplicacion/lectura/sitio.ts';
 import { escribirPie, repartirNotas } from './adornos.ts';
 import { calcar, medirBloques } from './calco.ts';
 import type { Bloque } from './calco.ts';
 import { canal } from './canal.ts';
+import { llevarElTabulador } from './foco.ts';
 import { seguirElPuntero } from './gesto.ts';
 import type { QueHacer } from './gesto.ts';
 import { levantarHoja } from './hoja.ts';
@@ -49,8 +51,23 @@ interface Vuelo {
   cogida: boolean;
 }
 
+/** Un sitio del texto: una letra, o un elemento entero. */
+interface Marca {
+  readonly nodo: Node;
+  readonly lugar: number;
+}
+
 export interface DetalleAntesDePasar {
   readonly esperar: (promesa: Promise<unknown>) => void;
+}
+
+/** Una dirección escrita a mano, como `#100%`, puede no estar bien escapada: entonces se lee tal cual. */
+function sinEscapar(trozo: string): string {
+  try {
+    return decodeURIComponent(trozo);
+  } catch {
+    return trozo;
+  }
 }
 
 export function abrirLibro(libro: HTMLElement): void {
@@ -68,6 +85,7 @@ export function abrirLibro(libro: HTMLElement): void {
   const agarres = [...libro.querySelectorAll<HTMLButtonElement>('.agarre')];
   const aviso = document.querySelector('[data-aviso]');
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const enPapel = window.matchMedia('print');
   const capitulo = document.body.dataset['capitulo'];
 
   let hojas: Hojas = 1;
@@ -79,7 +97,7 @@ export function abrirLibro(libro: HTMLElement): void {
   let notas: ReturnType<typeof repartirNotas> = new Map();
   let vuelo: Vuelo | null = null;
   /** El principio de la página que se lee, para volver a él cuando se recompone el libro. */
-  let marca: { readonly nodo: Node; readonly lugar: number } | null = null;
+  let marca: Marca | null = null;
   let seccion: string | null = null;
   let pendiente = 0;
 
@@ -107,7 +125,7 @@ export function abrirLibro(libro: HTMLElement): void {
     total = cuantasPaginas(paginas.scrollWidth, ancho);
     libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
     bloques = medirBloques(paginas, ancho);
-    notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f'), paginaDe);
+    notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f:not([data-caja] *)'), paginaDe);
     for (const cifra of paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')) {
       const destino = document.getElementById(cifra.dataset['paginaDe'] ?? '');
       const suya = destino === null ? null : paginaDe(destino);
@@ -163,7 +181,23 @@ export function abrirLibro(libro: HTMLElement): void {
   }
 
   // — Quedarse en una página ————————————————————————————————————————————————
+  /** A dónde se ha llegado por un enlace o por la dirección. */
+  let buscado: Element | null = null;
+
+  function aLaVista(elemento: Element): boolean {
+    const suya = paginaDe(elemento);
+    return suya !== null && pliegoDe(suya, hojas) === pagina;
+  }
+
+  /** Por dónde se sigue si cambia la letra o la ventana: por lo que se ha buscado o, si no, por la primera línea. */
   function recordar(): void {
+    const aqui = [document.activeElement, buscado].find(
+      (uno) => uno !== null && uno !== paginas && paginas.contains(uno) && aLaVista(uno),
+    );
+    if (aqui instanceof Element) {
+      marca = { nodo: aqui, lugar: 0 };
+      return;
+    }
     const estilo = getComputedStyle(paginas);
     const marco = paginas.getBoundingClientRect();
     const x = marco.left + Number.parseFloat(estilo.paddingInlineStart) + 2;
@@ -179,13 +213,13 @@ export function abrirLibro(libro: HTMLElement): void {
     marca = bloque === undefined ? null : { nodo: bloque.elemento, lugar: 0 };
   }
 
-  function paginaDeLaMarca(): number | null {
-    if (marca === null || !paginas.contains(marca.nodo)) return null;
-    if (marca.nodo instanceof Element) return paginaDe(marca.nodo);
+  function paginaDeLaMarca({ nodo, lugar }: Marca): number | null {
+    if (!paginas.contains(nodo)) return null;
+    if (nodo instanceof Element) return paginaDe(nodo);
     const tramo = document.createRange();
-    const largo = marca.nodo.textContent?.length ?? 0;
-    tramo.setStart(marca.nodo, Math.min(marca.lugar, Math.max(0, largo - 1)));
-    tramo.setEnd(marca.nodo, Math.min(marca.lugar + 1, largo));
+    const largo = nodo.textContent?.length ?? 0;
+    tramo.setStart(nodo, Math.min(lugar, Math.max(0, largo - 1)));
+    tramo.setEnd(nodo, Math.min(lugar + 1, largo));
     return paginaDe(tramo);
   }
 
@@ -212,30 +246,57 @@ export function abrirLibro(libro: HTMLElement): void {
     libro.dispatchEvent(new CustomEvent('libro:pagina-quieta', { detail: { paginas: vistas } }));
   }
 
-  function quedarse(primera: number, { enDireccion = true } = {}): void {
+  function quedarse(primera: number, { enDireccion = true, enMarca = false } = {}): void {
     pagina = primera;
     mostrar(pagina);
-    recordar();
+    if (!enMarca) recordar();
     if (enDireccion) apuntarDireccion();
     anunciar();
   }
 
-  /** La dirección lleva a esta página: `#p12` es el bloque 12 del texto, esté en la página que esté. */
+  /** Cuántas letras de este bloque quedan antes de la primera línea de la página. */
+  function letrasAntes(bloque: Element): number {
+    if (marca === null || !bloque.contains(marca.nodo)) return 0;
+    const antes = document.createRange();
+    antes.setStart(bloque, 0);
+    antes.setEnd(marca.nodo, marca.lugar);
+    return antes.toString().length;
+  }
+
+  function marcaEn(bloque: Element, letra: number): Marca {
+    const textos = document.createTreeWalker(bloque, NodeFilter.SHOW_TEXT);
+    let quedan = letra;
+    while (letra > 0 && textos.nextNode() !== null) {
+      const nodo = textos.currentNode;
+      const largo = nodo.textContent?.length ?? 0;
+      if (quedan < largo) return { nodo, lugar: quedan };
+      quedan -= largo;
+    }
+    return { nodo: bloque, lugar: 0 };
+  }
+
+  /** La dirección lleva a esta página: al primer bloque que empieza en ella o, si no hay, a mitad del que sigue. */
   function apuntarDireccion(): void {
-    const lugar = bloques.findIndex(({ desde }) => desde >= pagina && desde < pagina + hojas);
-    const almohadilla = pagina === 1 || lugar === -1 ? '' : `#p${lugar + 1}`;
+    const empieza = bloques.findIndex(({ desde }) => desde >= pagina && desde < pagina + hojas);
+    const lugar = empieza === -1 ? bloques.findLastIndex(({ desde }) => desde < pagina) : empieza;
+    const bloque = bloques[lugar];
+    const almohadilla =
+      pagina === 1 || bloque === undefined
+        ? ''
+        : `#${escribirSitio({ bloque: lugar + 1, letra: empieza === -1 ? letrasAntes(bloque.elemento) : 0 })}`;
     if (almohadilla !== location.hash)
       history.replaceState(history.state, '', `${location.pathname}${location.search}${almohadilla}`);
   }
 
   function paginaDeLaDireccion(): number | null {
-    const nombre = decodeURIComponent(location.hash.slice(1));
+    const nombre = sinEscapar(location.hash.slice(1));
     if (nombre === '') return null;
     if (nombre === 'final') return pliegoFinal(total, hojas);
-    const destino = document.getElementById(nombre);
-    if (destino !== null) return paginaDe(destino);
-    const bloque = /^p(\d+)$/u.exec(nombre)?.[1];
-    return bloque === undefined ? null : (bloques[Number(bloque) - 1]?.desde ?? null);
+    buscado = document.getElementById(nombre);
+    if (buscado !== null) return paginaDe(buscado);
+    const sitio = leerSitio(nombre);
+    const bloque = bloques[(sitio?.bloque ?? 0) - 1]?.elemento;
+    return sitio === null || bloque === undefined ? null : paginaDeLaMarca(marcaEn(bloque, sitio.letra));
   }
 
   // — La hoja en el aire ————————————————————————————————————————————————————
@@ -362,7 +423,7 @@ export function abrirLibro(libro: HTMLElement): void {
   let movida = 0;
   let cogidaEn = 0;
   /** En la última hoja, o en la primera hacia atrás: el capítulo al que se va y hasta dónde ha llegado el dedo. */
-  let fuera: { readonly otro: string; x: number } | null = null;
+  let fuera: { readonly otro: string; readonly sentido: 1 | -1; x: number } | null = null;
   /** Hasta dónde tendría que llegar la hoja para que su borde esté bajo el dedo. Con una página, se va por la izquierda. */
   const hastaElDedo = (x: number): number => {
     const { right, width } = hojasDelLibro.getBoundingClientRect();
@@ -374,7 +435,7 @@ export function abrirLibro(libro: HTMLElement): void {
       cogidaEn = x;
       if (typeof destino === 'string') {
         const otro = vecino(destino);
-        fuera = otro === null ? null : { otro, x };
+        fuera = otro === null ? null : { otro, sentido: paso === 'siguiente' ? -1 : 1, x };
         return otro !== null;
       }
       vuelo?.acabar(cumplida(vuelo));
@@ -414,7 +475,8 @@ export function abrirLibro(libro: HTMLElement): void {
     soltar: (cuando) => {
       const salida = fuera;
       fuera = null;
-      if (salida !== null && Math.abs(salida.x - cogidaEn) > SALIR * ancho) location.assign(salida.otro);
+      if (salida !== null && (salida.x - cogidaEn) * salida.sentido > SALIR * ancho)
+        location.assign(salida.otro);
       if (vuelo === null) return;
       const { avance } = vuelo.caida;
       // Si el dedo se ha parado antes de levantarse, no hay impulso.
@@ -465,6 +527,13 @@ export function abrirLibro(libro: HTMLElement): void {
     (target instanceof Element && (target.closest(AJENOS) !== null || seDesplaza(target)));
   seguirElPuntero(paginas, { umbral: 10, ajeno }, conElDedo);
   atenderMandos(libro, pasar);
+  llevarElTabulador({
+    paginas,
+    siguiente: () => agarres.find((agarre) => agarre.dataset['paso'] === 'siguiente' && !agarre.hidden),
+    pagina: () => pagina,
+    paginaDe,
+    aLaVista,
+  });
 
   // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————
   /** Mientras el foco lo pone el libro: ya está yendo a esa página, y con su hoja. */
@@ -473,11 +542,12 @@ export function abrirLibro(libro: HTMLElement): void {
     if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey)
       return;
     const enlace = evento.target instanceof Element ? evento.target.closest('a[href^="#"]') : null;
-    const destino = document.getElementById(decodeURIComponent(enlace?.getAttribute('href')?.slice(1) ?? ''));
+    const destino = document.getElementById(sinEscapar(enlace?.getAttribute('href')?.slice(1) ?? ''));
     const suya = destino === null || !paginas.contains(destino) ? null : paginaDe(destino);
     if (destino === null || suya === null) return;
     evento.preventDefault();
     history.pushState(null, '', `#${destino.id}`);
+    buscado = destino;
     irA(pliegoDe(suya, hojas));
     if (!destino.hasAttribute('tabindex')) destino.tabIndex = -1;
     enfocando = true;
@@ -493,7 +563,8 @@ export function abrirLibro(libro: HTMLElement): void {
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });
   paginas.addEventListener('scroll', () => {
-    if (vuelo !== null) return;
+    // Si ha cambiado el tamaño, esto lo mueve el navegador al recolocar el texto, y no quien lee.
+    if (vuelo !== null || pendiente !== 0 || haCambiado()) return;
     if (Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) {
       if (paginas.scrollTop !== 0) mostrar(pagina);
       return;
@@ -506,16 +577,38 @@ export function abrirLibro(libro: HTMLElement): void {
   // — Volver a componer ————————————————————————————————————————————————————
   function recomponer(): void {
     pendiente = 0;
+    // Al imprimir no hay columnas que contar. Cuando acaba, el tamaño vuelve a cambiar y se pasa por aquí.
+    if (enPapel.matches) return;
     vuelo?.acabar(cumplida(vuelo));
     componer();
-    quedarse(pliegoDe(paginaDeLaMarca() ?? Math.min(pagina, total), hojas), { enDireccion: false });
+    // La marca se queda como está: si se moviera al principio de la página nueva, girar el teléfono y
+    // volver a girarlo iría llevando la lectura hacia atrás.
+    const suya = marca === null ? null : paginaDeLaMarca(marca);
+    quedarse(pliegoDe(suya ?? Math.min(pagina, total), hojas), {
+      enDireccion: false,
+      enMarca: suya !== null,
+    });
   }
   function pedirRecomponer(): void {
     pendiente ||= requestAnimationFrame(recomponer);
   }
-  new ResizeObserver(() => {
-    if (paginas.clientWidth !== ancho * hojas || paginas.clientHeight !== alto) pedirRecomponer();
-  }).observe(paginas);
+  // La hoja mide lo mismo con cualquier letra: para saber si ha cambiado hay que medir una.
+  const vara = document.createElement('i');
+  vara.className = 'vara';
+  hojasDelLibro.append(vara);
+  let letra = vara.offsetWidth;
+  function haCambiado(): boolean {
+    return (
+      paginas.clientWidth !== ancho * hojas || paginas.clientHeight !== alto || vara.offsetWidth !== letra
+    );
+  }
+  const medidor = new ResizeObserver(() => {
+    if (!haCambiado()) return;
+    letra = vara.offsetWidth;
+    pedirRecomponer();
+  });
+  medidor.observe(paginas);
+  medidor.observe(vara);
   vigia.observe(paginas, {
     subtree: true,
     childList: true,

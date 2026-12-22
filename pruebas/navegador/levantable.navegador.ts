@@ -13,13 +13,28 @@ const RAIZ = new URL('../../', import.meta.url);
 const PARRAFO =
   'El condensador guarda la carga, la puerta deja pasar la corriente y la línea de bit la lleva hasta el amplificador. ';
 const TEXTO = Array.from({ length: 14 }, () => PARRAFO.repeat(6)).join('\n\n');
+/** Un título, el párrafo que presenta un listado y el listado, que se parte entre dos páginas. */
+const LISTADO = `## El listado
+
+${PARRAFO}
+
+\`\`\`c
+${Array.from({ length: 34 }, (_, i) => `int linea_${String(i)} = ${String(i)};`).join('\n')}
+\`\`\``;
+const LAMINA = '<Lamina id="lam-celda-dram" />';
 
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(240_000);
   const { bien, avisos } = await construir('levantable', {
-    'v2/dram.mdx': `${TEXTO}\n\n<Lamina id="lam-celda-dram" />\n\n${TEXTO}\n`,
+    'v1/dram.mdx': `${TEXTO}\n\n${LAMINA}\n\n${TEXTO}\n`,
+    'v1/cache.mdx': `${TEXTO}\n\n${LISTADO}\n\n${LAMINA}\n\n${TEXTO}\n`,
+    // Detrás no hay texto que llene la página.
+    'v2/procesos.mdx': `${TEXTO}\n\n${LAMINA}\n`,
+    'v2/hilos.mdx': `${PARRAFO}\n\n${LAMINA}\n`,
+    // La que más tarda en dibujarse.
+    'v1/fuera-de-orden.mdx': `${PARRAFO}\n\n<Lamina id="lam-nucleo-superescalar-zen-4" />\n`,
   });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(fileURLToPath(new URL('.cache/construccion/levantable/dist/', RAIZ)));
@@ -108,3 +123,63 @@ for (const { donde, opciones } of SITIOS) {
     });
   });
 }
+
+/**
+ * Lo que mide la hoja decide en qué línea cae todo lo de delante. Con muchas alturas se pasa por todos los casos: que
+ * el listado acabe en una izquierda, en una derecha o justo al final.
+ */
+test('empiece donde empiece el texto, la lámina abre siempre un pliego', async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const capitulo of ['cache', 'procesos', 'hilos']) {
+    await page.setViewportSize({ width: 1366, height: 700 });
+    await page.goto(`${servidor.origen}/libro/${capitulo}/`);
+    const sitios: number[] = [];
+    for (let alto = 700; alto <= 960; alto += 20) {
+      await page.setViewportSize({ width: 1366, height: alto });
+      sitios.push(
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          for (let i = 0; i < 6; i += 1) await new Promise((listo) => requestAnimationFrame(listo));
+          const [paginas, lamina] = [
+            document.querySelector('.paginas'),
+            document.querySelector('.levantable'),
+          ];
+          if (paginas === null || lamina === null) throw new Error('No hay lámina en el libro');
+          const hasta = lamina.getBoundingClientRect().left - paginas.getBoundingClientRect().left;
+          return Math.floor((hasta + paginas.scrollLeft) / (paginas.clientWidth / 2)) + 1;
+        }),
+      );
+    }
+    expect(
+      sitios.filter((cual) => cual % 2 === 0),
+      `${capitulo}: ${sitios.join(' ')}`,
+    ).toEqual([]);
+  }
+});
+
+test('de cerca lleva siempre su filete, también si el equipo se para a mitad de camino', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`${servidor.origen}/libro/fuera-de-orden/#lam-nucleo-superescalar-zen-4`);
+  const lamina = page.locator('.levantable');
+  const estampa = lamina.locator('.vista.ancho');
+  await expect(estampa).toBeInViewport({ ratio: 0.99 });
+  const caja = await estampa.boundingBox();
+  if (caja === null) throw new Error('La estampa no se ve');
+  const capa = page.locator('.capa-de-lamina');
+  for (let vez = 1; vez <= 10; vez += 1) {
+    await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
+    await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 30_000 });
+    // Una vez de cada dos, el equipo se queda parado y se pierde casi todo el viaje de la cámara.
+    if (vez % 2 === 0)
+      await page.evaluate(() => {
+        const desde = performance.now();
+        while (performance.now() - desde < 2500);
+      });
+    await expect(capa, `la vez ${String(vez)}`).toHaveAttribute('style', /--cerca: 1\.000/u, {
+      timeout: 15_000,
+    });
+    await page.keyboard.press('Escape');
+    await expect(capa).toHaveCount(0, { timeout: 15_000 });
+  }
+});

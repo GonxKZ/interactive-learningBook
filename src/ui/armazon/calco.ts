@@ -129,7 +129,7 @@ function huecoDe(previo: Element | null): HTMLElement {
 }
 
 /** Un título va con lo que titula, y un listado, con la frase que lo presenta: el corte no cae entre los dos. */
-function vaConElSiguiente(elemento: Element): boolean {
+export function vaConElSiguiente(elemento: Element): boolean {
   if (getComputedStyle(elemento).breakAfter === 'avoid') return true;
   let sigue = elemento.nextElementSibling;
   while (sigue?.getClientRects().length === 0) sigue = sigue.nextElementSibling;

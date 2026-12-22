@@ -90,18 +90,21 @@ export function partirParrafo(parrafo: HTMLElement, pasa: (letra: Range) => bool
   return segunda;
 }
 
-/** Deja los párrafos como los escribió el autor. Los textos se quedan como estén: de ellos cuelga por dónde se lee. */
-export function juntarParrafos(paginas: HTMLElement): void {
-  for (const segunda of paginas.querySelectorAll<HTMLElement>(':scope > [data-sigue]')) {
-    const corte = cortes.get(segunda);
-    if (corte === undefined) continue;
-    for (const [original, continuacion] of [...corte.parejas].reverse()) {
-      original.append(...continuacion.childNodes);
-      continuacion.remove();
-    }
-    corte.primera.append(...segunda.childNodes);
-    delete corte.primera.dataset['partido'];
-    segundas.delete(corte.primera);
-    segunda.remove();
+/** Deja un párrafo como lo escribió el autor. Los textos se quedan como estén: de ellos cuelga por dónde se lee. */
+export function juntarParrafo(segunda: HTMLElement): void {
+  const corte = cortes.get(segunda);
+  if (corte === undefined) return;
+  for (const [original, continuacion] of [...corte.parejas].reverse()) {
+    original.append(...continuacion.childNodes);
+    continuacion.remove();
   }
+  corte.primera.append(...segunda.childNodes);
+  delete corte.primera.dataset['partido'];
+  segundas.delete(corte.primera);
+  segunda.remove();
+}
+
+export function juntarParrafos(paginas: HTMLElement): void {
+  for (const segunda of paginas.querySelectorAll<HTMLElement>(':scope > [data-sigue]'))
+    juntarParrafo(segunda);
 }

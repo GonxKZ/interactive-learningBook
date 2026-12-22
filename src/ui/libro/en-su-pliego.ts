@@ -2,18 +2,38 @@
  * Lleva cada lámina al principio de un pliego, como en un libro: el texto que la rodea sigue corriendo y llena las
  * páginas de antes. Va detrás del último bloque que cabe en una página derecha, a partir de donde la puso el autor, y si
  * lo que sigue es un párrafo, lo parte para que la página acabe en su última línea.
+ *
+ * Para buscar sitio se aparta: lo que va pegado al bloque siguiente, como el párrafo que presenta un listado, dejaría de
+ * estarlo con ella en medio y el texto caería en otra página. Y después de ponerla se mira dónde ha quedado.
  */
-import { medirBloques } from '../armazon/calco.ts';
+import { medirBloques, vaConElSiguiente } from '../armazon/calco.ts';
 import type { Bloque } from '../armazon/calco.ts';
-import { juntarParrafos, partirParrafo } from './partir.ts';
+import { juntarParrafo, juntarParrafos, partirParrafo } from './partir.ts';
 
 /** Donde la puso el autor. Al cambiar el tamaño de la ventana se vuelve a buscar sitio desde ahí. */
 const origenes = new WeakMap<HTMLElement, Comment>();
 
+/** Los sitios que se prueban delante de donde la puso el autor y, si ahí no hay ninguno bueno, detrás. */
+const PRUEBAS = { delante: 3, detras: 2 } as const;
+
+interface Pareja {
+  readonly lamina: HTMLElement;
+  readonly otraMitad: HTMLElement;
+  readonly origen: Comment;
+}
+
+/** Lo último que se lee antes de la lámina: un bloque entero y, si no cabe el párrafo de detrás, su primera mitad. */
+interface Sitio {
+  readonly bloque: Bloque;
+  readonly sigue?: HTMLElement;
+}
+
 const vieneDespues = (origen: Node, bloque: Node): boolean =>
   (origen.compareDocumentPosition(bloque) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
-const esTitulo = ({ tagName }: Element): boolean => /^H[1-6]$/u.test(tagName);
+/** Un título va con lo que titula, y un párrafo que presenta un listado, con él. */
+const seVaConLoSiguiente = (elemento: Element): boolean =>
+  /^H[1-6]$/u.test(elemento.tagName) || vaConElSiguiente(elemento);
 
 /** Viene detrás, aunque no siempre pegada: Astro escribe entre las dos el guion de la lámina. */
 function suOtraMitad(lamina: HTMLElement): HTMLElement | null {
@@ -22,61 +42,98 @@ function suOtraMitad(lamina: HTMLElement): HTMLElement | null {
   return null;
 }
 
-/** La página en la que cae una letra, contada desde 1. */
-function paginaDe(letra: Range, paginas: HTMLElement, ancho: number): number {
-  const { left } = letra.getBoundingClientRect();
+function origenDe(lamina: HTMLElement): Comment {
+  const suyo = origenes.get(lamina);
+  if (suyo !== undefined) return suyo;
+  const origen = document.createComment('lámina');
+  lamina.before(origen);
+  origenes.set(lamina, origen);
+  return origen;
+}
+
+/** La página en la que empieza algo, contada desde 1. */
+function paginaDe(algo: Range | Element, paginas: HTMLElement, ancho: number): number {
+  const { left } = algo.getBoundingClientRect();
   return Math.floor((left - paginas.getBoundingClientRect().left + paginas.scrollLeft) / ancho) + 1;
 }
 
-/** Lo último que se lee antes de la lámina: un bloque entero o la primera mitad del párrafo que no cabe. */
-function hastaDonde(
-  bloques: readonly Bloque[],
-  desde: number,
-  hojas: number,
-): { readonly bloque: Bloque; readonly sigue?: Bloque } | null {
-  for (const [i, bloque] of bloques.entries()) {
+/** Los finales de una página derecha: detrás de cada uno empieza un pliego. */
+function finales(bloques: readonly Bloque[], hojas: number): readonly (Sitio & { readonly lugar: number })[] {
+  return bloques.flatMap((bloque, lugar) => {
     const { elemento, hasta } = bloque;
-    if (i < desde - 1 || hasta % hojas !== 0 || esTitulo(elemento)) continue;
-    const [detras, otro] = [bloques[i + 1], bloques[i + 2]];
-    // El último que cabe en la página. Si detrás solo cabe un título, se va con lo que titula.
-    const ultimo = detras !== undefined && esTitulo(detras.elemento) ? otro : detras;
-    if (ultimo !== undefined && ultimo.hasta <= hasta) continue;
+    if (hasta % hojas !== 0) return [];
+    // El último que cabe en la página. Lo que va pegado a lo siguiente se va con ello.
+    const ultimo = bloques
+      .slice(lugar + 1)
+      .find((otro) => otro.hasta > hasta || !seVaConLoSiguiente(otro.elemento));
+    if ((ultimo !== undefined && ultimo.hasta <= hasta) || seVaConLoSiguiente(elemento)) return [];
+    const detras = bloques[lugar + 1];
     return detras?.elemento.tagName === 'P' && detras.desde === hasta
-      ? { bloque, sigue: detras }
-      : { bloque };
-  }
-  return null;
+      ? [{ bloque, lugar, sigue: detras.elemento }]
+      : [{ bloque, lugar }];
+  });
+}
+
+/** Del que más conviene al que menos. Delante de donde la puso el autor, para que no salga antes de que se la nombre. */
+function sitiosPara(origen: Comment, bloques: readonly Bloque[], hojas: number): readonly Sitio[] {
+  const siguiente = bloques.findIndex(({ elemento }) => vieneDespues(origen, elemento));
+  const desde = (siguiente === -1 ? bloques.length : siguiente) - 1;
+  const todos = finales(bloques, hojas);
+  return [
+    ...todos.filter(({ lugar }) => lugar >= desde).slice(0, PRUEBAS.delante),
+    ...todos
+      .filter(({ lugar }) => lugar < desde)
+      .slice(-PRUEBAS.detras)
+      .reverse(),
+  ];
 }
 
 export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: number): void {
+  const enfocado = document.activeElement;
   juntarParrafos(paginas);
-  for (const lamina of paginas.querySelectorAll<HTMLElement>(':scope > .levantable')) {
-    const otraMitad = suOtraMitad(lamina);
-    if (otraMitad === null) continue;
-    let origen = origenes.get(lamina);
-    if (origen === undefined) {
-      origen = document.createComment('lámina');
-      lamina.before(origen);
-      origenes.set(lamina, origen);
-    }
-    // Sin ella, para ver dónde caería el texto.
+  for (const hueco of paginas.querySelectorAll(':scope > [data-en-blanco]')) hueco.remove();
+  const parejas = [...paginas.querySelectorAll<HTMLElement>(':scope > .levantable')].flatMap(
+    (lamina): Pareja[] => {
+      const otraMitad = suOtraMitad(lamina);
+      return otraMitad === null ? [] : [{ lamina, otraMitad, origen: origenDe(lamina) }];
+    },
+  );
+  const apartar = ({ lamina, otraMitad }: Pareja): void => {
     for (const suyo of [lamina, otraMitad]) suyo.style.display = 'none';
-    const bloques = medirBloques(paginas, ancho);
-    const siguiente = bloques.findIndex(({ elemento }) => vieneDespues(origen, elemento));
-    const sitio = hastaDonde(bloques, siguiente === -1 ? bloques.length : siguiente, hojas);
-    const parrafo = sitio?.sigue?.elemento;
-    const segunda =
-      sitio === null || parrafo === undefined
-        ? null
-        : partirParrafo(parrafo, (letra) => paginaDe(letra, paginas, ancho) > sitio.bloque.hasta);
+    paginas.append(lamina, otraMitad);
+  };
+  const poner = ({ lamina, otraMitad }: Pareja, detrasDe: Element, sigue: HTMLElement | null): boolean => {
+    detrasDe.after(...[lamina, otraMitad, sigue].filter((uno) => uno !== null));
     for (const suyo of [lamina, otraMitad]) suyo.style.removeProperty('display');
+    return paginaDe(lamina, paginas, ancho) % hojas === 1 % hojas;
+  };
 
-    if (parrafo !== undefined && segunda !== null) {
-      parrafo.after(lamina, otraMitad, segunda);
-      continue;
-    }
-    const elemento = (sitio?.bloque ?? bloques.at(-1))?.elemento;
-    if (elemento !== undefined && lamina.previousElementSibling !== elemento)
-      elemento.after(lamina, otraMitad);
+  for (const pareja of parejas) apartar(pareja);
+  // En el orden en que se leen, que es el de sus orígenes: la que se movió ya no está donde estaba.
+  for (const pareja of parejas.toSorted((a, b) => (vieneDespues(a.origen, b.origen) ? -1 : 1))) {
+    const bloques = medirBloques(paginas, ancho);
+    const puesta = sitiosPara(pareja.origen, bloques, hojas).some(({ bloque, sigue }) => {
+      const segunda =
+        sigue === undefined
+          ? null
+          : partirParrafo(sigue, (letra) => paginaDe(letra, paginas, ancho) > bloque.hasta);
+      if (poner(pareja, segunda === null ? bloque.elemento : (sigue ?? bloque.elemento), segunda))
+        return true;
+      apartar(pareja);
+      if (segunda !== null) juntarParrafo(segunda);
+      return false;
+    });
+    if (puesta) continue;
+    // Un capítulo que no llega a llenar un pliego: se deja una página en blanco, como en cualquier libro.
+    const ultimo =
+      bloques.findLast(({ elemento }) => !vieneDespues(pareja.origen, elemento)) ?? bloques.at(-1);
+    if (ultimo === undefined || poner(pareja, ultimo.elemento, null)) continue;
+    const enBlanco = document.createElement('div');
+    enBlanco.className = 'otra-mitad';
+    enBlanco.dataset['enBlanco'] = '';
+    pareja.lamina.before(enBlanco);
   }
+  // Al cambiarla de sitio, el navegador quita el foco de lo que hubiera dentro.
+  if (enfocado instanceof HTMLElement && document.activeElement !== enfocado)
+    enfocado.focus({ preventScroll: true });
 }

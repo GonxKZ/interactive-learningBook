@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/mas-uno",
+  "huella": "17382062bfac1f308b0f8407106ac0a814d6efe4a030850408773141f888f7ad",
+  "huellas": {
+    "manifiesto": "289a654752eaf27a42d73402a8649770c73617e9915bb0c471a8f7b6ecffea1e",
+    "archivos": [
+      {
+        "nombre": "contador.c",
+        "huella": "b70b77d056f0a9e6ec9465a264f6bffe7dba74f9c66e8fa378363da57ec3fe94"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:13.066Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 contador.c -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16777216\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "punteros-y-arrays/misma-caja",
+  "titulo": "La misma dirección, 40 bytes en main y 8 dentro de la función",
+  "archivos": ["misma-caja.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 misma-caja.c -o misma-caja 2> avisos.txt; ./misma-caja",
+      "espera": { "clase": "exito", "salida": { "patron": "sizeof caja = 40\\n.*sizeof caja = 8$" } }
+    }
+  ],
+  "determinista": true
+}

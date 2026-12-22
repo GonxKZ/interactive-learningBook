@@ -58,8 +58,11 @@ describe('lo que sale en cada escena', () => {
     ],
     [
       'lo-que-sobrevive',
-      'Se ahorra memoria, y el suavizado mezcla la luz con restos de otra imagen',
-      ['Baja de 81,5 MiB a 65,6 MiB', 'en 15,9 MiB de su sitio ya se había escrito otra cosa'],
+      'Se ahorra memoria, y el suavizado mezcla la luz con restos de otra cosa',
+      [
+        'Baja de 81,5 MiB a 65,6 MiB',
+        'en 15,9 MiB de su sitio ya se habían escrito la profundidad y el color de las superficies',
+      ],
     ],
   ])('%s: %s', (id, opcion, dice) => {
     const respuesta = responderA(id);

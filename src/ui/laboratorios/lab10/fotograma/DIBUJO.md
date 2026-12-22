@@ -44,7 +44,7 @@ La luz es el dato que se escribe: entra en la tira cuando empieza el pase que la
 | Usa lo del vecino | El hilo entre los dos se tensa y no deja pasar |
 | Está en un extremo | No hay hueco al otro lado |
 | Lo ha quitado el grafo | Tumbado debajo de la fila. Al tocarlo se dice qué escribía y que no lo lee nadie |
-| No lee nada, o no escribe nada | El primero y el último: un solo lado con hilos |
+| No lee nada, o no escribe nada | Los dos primeros y el último: un solo lado con hilos |
 
 **Una tira de la memoria** enseña qué guarda, cuánto ocupa, desde cuándo y hasta cuándo. Se levanta y se ve quién estaba antes en ese sitio.
 

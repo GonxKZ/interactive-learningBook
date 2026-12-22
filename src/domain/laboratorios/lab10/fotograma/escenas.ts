@@ -5,7 +5,7 @@ import type { Plan } from './compilar.ts';
 import { planDe } from './estado.ts';
 import type { Accion, Configuracion, Estado } from './estado.ts';
 import type { IdPase, IdRecurso } from './grafo.ts';
-import { enMiB, enMs, NOMBRE_DE_PASE } from './palabras.ts';
+import { enMiB, enMs, NOMBRE_DE_PASE, recursos } from './palabras.ts';
 import { finDe } from './tarjeta.ts';
 
 type Escena = Escenario<Configuracion, Estado, Accion>;
@@ -44,7 +44,7 @@ const queNecesita: Escena = {
   horizonte: 30,
   fotogramas: [0, 4, 10, 12, 22],
   prediccion: {
-    pregunta: '¿Cuál es el último pase que necesita la profundidad, que la escribe el segundo?',
+    pregunta: '¿Cuál es el último pase que necesita la profundidad?',
     opciones: [
       '«Geometría», que la usa para no pintar lo que queda detrás',
       '«Iluminación», que junta todo lo apuntado',
@@ -166,7 +166,7 @@ const unaBarreraDeMenos: Escena = {
       const escrito = averia?.tipo === 'a-medias' ? Math.floor(averia.escrito * 100) : 0;
       return (
         `Acaba en ${enMs(finDe(sin.estado))} en vez de en ${enMs(finDe(con.estado))}. La oclusión empieza cuando solo está escrito el ${cifra(escrito)} % de las normales, y en el resto encuentra lo que hubiera antes en esa memoria. ` +
-        'Mandar los pases en orden solo dice en qué orden empiezan. Y no salta ningún error: el fotograma sale, con las sombras de los rincones mal puestas, y en otra tarjeta puede salir bien. ' +
+        'Mandar los pases en orden solo dice en qué orden empiezan. Y la tarjeta no da ningún error: el fotograma sale, con las sombras de los rincones mal puestas, y en otra puede salir bien. Vulkan tiene un comprobador que lo encuentra, y hay que encenderlo. ' +
         'Por eso conviene que las barreras las ponga el grafo, que sabe quién lee qué.'
       );
     },
@@ -222,7 +222,7 @@ const loQueSobrevive: Escena = {
     pregunta: '¿Qué pasa si la historia comparte memoria como cualquier otro recurso?',
     opciones: [
       'Se ahorra memoria y no pasa nada',
-      'Se ahorra memoria, y el suavizado mezcla la luz con restos de otra imagen',
+      'Se ahorra memoria, y el suavizado mezcla la luz con restos de otra cosa',
       'No se ahorra memoria',
     ],
     segun: 'las-dos-historias',
@@ -232,11 +232,11 @@ const loQueSobrevive: Escena = {
       return mal.estado.averias.length > 0 ? 1 : 0;
     },
     explicacion: ([bien, mal]) => {
-      const [averia] = mal.estado.averias;
+      const averia = mal.estado.averias.findLast(({ tipo }) => tipo === 'pisado');
       const total = (fin: Fin): number => plan(fin).pico + plan(fin).aparte;
       const que =
         averia?.tipo === 'pisado'
-          ? `en ${enMiB(averia.paginas)} de su sitio ya se había escrito otra cosa`
+          ? `en ${enMiB(averia.paginas)} de su sitio ya se habían escrito ${recursos(averia.encima)}`
           : 'todo sigue en su sitio';
       return (
         `Baja de ${enMiB(total(bien))} a ${enMiB(total(mal))}, y al ir a leerla, ${que}. ` +

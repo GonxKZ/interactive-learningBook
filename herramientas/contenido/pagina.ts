@@ -39,6 +39,7 @@ import {
 } from '#ui/editorial/comprobaciones.ts';
 import { nombrador } from '#ui/editorial/consultas.ts';
 import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
+import { prepararMito } from '#ui/editorial/mitos.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
 import { comprobarLeyenda, elegirTrozo, idDeEjemplo } from '#ui/evidencia/codigo/preparar.ts';
@@ -159,6 +160,12 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
       ...separarPiezas(pagina, dentro),
     });
     return '<x-ejercicio></x-ejercicio>';
+  },
+  Mito: async ({ atributos, alcance }) => {
+    const { n } = atributos;
+    if (typeof n !== 'number') throw new NoSePuedeMirar();
+    await prepararMito(alcance, n);
+    return '<x-mito></x-mito>';
   },
   Comparativa: ({ atributos, alcance, dentro }) => {
     comprobarComparativa(alcance, texto(atributos, 'titulo'), dentro);

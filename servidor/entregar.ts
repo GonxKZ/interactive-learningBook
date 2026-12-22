@@ -18,7 +18,8 @@ export const CABECERAS_DE_SEGURIDAD = {
   'referrer-policy': 'no-referrer',
   'cross-origin-opener-policy': 'same-origin',
   'cross-origin-resource-policy': 'same-origin',
-  // Sin esto, Chrome pregunta a la red por el nombre de cada enlace de la página antes de que se pulse.
+  // Que el navegador no pregunte a la red por el nombre de los enlaces antes de que se pulsen. Por si acaso: en la
+  // prueba, Chrome 159 no lo hacía.
   'x-dns-prefetch-control': 'off',
 } as const;
 

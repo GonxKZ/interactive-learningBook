@@ -289,8 +289,15 @@
     text-wrap: pretty;
   }
 
-  .papelito > :first-child {
+  .papelito__texto > :first-child {
     margin-block-start: 0;
+  }
+
+  /* Al partirlo en columnas, nunca queda una línea sola. */
+  .papelito__texto {
+    position: relative;
+    orphans: 2;
+    widows: 2;
   }
 
   .papelito b {
@@ -310,15 +317,20 @@
     font-weight: var(--peso-normal);
   }
 
+  .papelito__dentro {
+    margin-inline-start: 0.4em;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+    font-weight: var(--peso-normal);
+  }
+
   .papelito__vinculos {
-    display: grid;
-    gap: 0.45em;
     padding: 0;
     list-style: none;
   }
 
   .papelito__vinculos li {
-    margin: 0;
+    margin: 0 0 0.45em;
     padding-inline-start: 0.9em;
     border-inline-start: var(--trazo-firme) solid var(--acento-suave);
   }
@@ -349,11 +361,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--e4);
+    break-inside: avoid;
     color: var(--tinta-secundaria);
     font-size: var(--cuerpo-nota);
   }
 
-  .papelito__pie a:not(.parada) {
+  .papelito :is(.papelito__pie, .papelito__dentro) a {
     font-weight: var(--peso-normal);
   }
 
@@ -363,8 +376,6 @@
     inset: auto;
     box-sizing: border-box;
     padding: var(--e3) var(--e4) var(--e4);
-    overflow: hidden auto;
-    overscroll-behavior: contain;
     border: 0;
     border-block-start: var(--trazo-firme) solid var(--acento);
     background-color: var(--papel-elevado);
@@ -384,6 +395,33 @@
   .papelito[popover][data-modo='encima'] {
     border-block: 0 var(--trazo-firme) solid var(--acento);
     transform-origin: 50% 100%;
+  }
+
+  /* Lo que no cabe sigue en otra columna: al lado, si hay ancho, o a la vuelta. */
+  .papelito[popover] .papelito__texto {
+    /* Hay que decirlo: en el programa, `--columnas` son las letras que caben en una línea. */
+    --columnas: 1;
+    --medianil: var(--e5);
+    max-block-size: var(--alto, none);
+  }
+
+  .papelito[popover][data-columnas='2'] .papelito__texto {
+    --columnas: 2;
+    column-fill: balance;
+    column-rule: 1px solid var(--linea);
+  }
+
+  .papelito[popover][data-sigue] .papelito__texto {
+    max-block-size: calc(var(--alto) - 1.6em);
+  }
+
+  .papelito .vuelta {
+    inset-block-end: var(--e2);
+    inset-inline-end: var(--e4);
+    padding: 0.15em 0.4em;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
 
   .papelito[popover]:focus-visible {

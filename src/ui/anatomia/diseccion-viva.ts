@@ -7,13 +7,20 @@
  * papelitos se leen seguidos debajo del programa.
  */
 import type { Caja } from '../editorial/cliente/colocar.ts';
+import { ponerVuelta } from '../libro/vuelta.ts';
+import type { Vuelta } from '../libro/vuelta.ts';
 import { dondeCae } from './donde-cae.ts';
 
 const MARGEN = 8;
 const SEPARACION = 6;
+/** En `rem`: lo que mide de ancho una nota de una columna, y desde cuánto y hasta cuánto se abre en dos. */
+const UNA_COLUMNA = 36;
+const DOS_COLUMNAS = { desde: 42, hasta: 64 };
 
 interface Abierto {
   readonly nota: HTMLElement;
+  readonly texto: HTMLElement;
+  readonly vuelta: Vuelta;
   readonly pieza: string;
   /** El trozo que se ha tocado, o el primero de la pieza si se ha llegado a ella de otra manera. */
   readonly trozo: HTMLElement | undefined;
@@ -49,6 +56,7 @@ function cajaDe(elementos: readonly Element[]): Caja {
 export class DiseccionViva extends HTMLElement {
   #abierto: Abierto | null = null;
   #fin: AbortController | null = null;
+  readonly #vueltas = new WeakMap<HTMLElement, Vuelta>();
   /** Las piezas en el orden en que se leen, cada una una vez. */
   #orden: readonly HTMLElement[] = [];
 
@@ -136,8 +144,11 @@ export class DiseccionViva extends HTMLElement {
     this.#cerrar();
     const pieza = nota.dataset['nota'] ?? '';
     const trozo = this.#trozoDe(pieza);
+    const texto = nota.querySelector<HTMLElement>('.papelito__texto');
+    if (texto === null) return;
     const fin = new AbortController();
-    this.#abierto = { nota, pieza, trozo: tocado ?? trozo, parada, fin };
+    const vuelta = this.#vueltaDe(nota, texto);
+    this.#abierto = { nota, texto, vuelta, pieza, trozo: tocado ?? trozo, parada, fin };
     this.#decirDonde(nota, fin.signal);
     nota.popover = 'manual';
     const desde = parada ?? trozo;
@@ -155,10 +166,18 @@ export class DiseccionViva extends HTMLElement {
     parada?.setAttribute('aria-current', 'step');
 
     this.#colocar(this.closest('[data-libro]') === null);
+    // Al llegar con el tabulador a un enlace que está a la vuelta, se pasa a donde está.
+    texto.addEventListener(
+      'focusin',
+      ({ target }) => {
+        if (target instanceof HTMLElement) vuelta.irA(target);
+      },
+      { signal: fin.signal },
+    );
     let cuadro = 0;
     const seguir = ({ target }: Event): void => {
-      // Leer el papelito hasta el final no lo cambia de sitio.
-      if (target === nota) return;
+      // Pasar a la columna siguiente no lo cambia de sitio.
+      if (target === texto) return;
       cancelAnimationFrame(cuadro);
       cuadro = requestAnimationFrame(() => {
         this.#colocar(false);
@@ -183,12 +202,14 @@ export class DiseccionViva extends HTMLElement {
     const abierto = this.#abierto;
     if (abierto === null) return;
     this.#abierto = null;
-    const { nota, pieza, parada, fin } = abierto;
+    const { nota, texto, pieza, parada, fin } = abierto;
     const teniaFoco = nota.contains(document.activeElement);
     fin.abort();
     if (nota.matches(':popover-open')) nota.hidePopover();
     nota.popover = null;
     nota.removeAttribute('style');
+    texto.scrollLeft = 0;
+    texto.classList.remove('a-la-vuelta');
     this.#alcanzable(nota, false);
     for (const marca of ['data-elegida', 'data-unida', 'data-mirada']) this.#marcar(marca, []);
     const trozo = this.#trozoDe(pieza);
@@ -197,7 +218,22 @@ export class DiseccionViva extends HTMLElement {
     if (teniaFoco) (parada ?? trozo)?.focus({ preventScroll: true });
   }
 
-  /** Dice al pie del papelito qué pieza rodea a esta donde se ha tocado, y al cerrarlo lo deja como estaba. */
+  /** La palabra «sigue» de una nota, que se escribe la primera vez que se abre. */
+  #vueltaDe(nota: HTMLElement, texto: HTMLElement): Vuelta {
+    texto.classList.add('a-la-vuelta');
+    const hecha = this.#vueltas.get(nota);
+    if (hecha !== undefined) return hecha;
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'vuelta';
+    boton.hidden = true;
+    nota.append(boton);
+    const vuelta = ponerVuelta(nota, boton, () => texto);
+    this.#vueltas.set(nota, vuelta);
+    return vuelta;
+  }
+
+  /** Dice junto al nombre qué pieza rodea a esta donde se ha tocado, y al cerrarlo lo deja como estaba. */
   #decirDonde(nota: HTMLElement, signal: AbortSignal): void {
     const sitio = nota.querySelector<HTMLElement>('[data-dentro]');
     if (sitio === null) return;
@@ -215,7 +251,7 @@ export class DiseccionViva extends HTMLElement {
     enlace.href = `#${fuera.id}`;
     enlace.dataset['ir'] = pieza;
     enlace.append(...(fuera.querySelector('[data-nombre]')?.cloneNode(true).childNodes ?? []));
-    sitio.replaceChildren('Dentro de ', enlace);
+    sitio.replaceChildren('dentro de ', enlace);
   }
 
   /** Deja la marca puesta en esas piezas y en ninguna más. */
@@ -242,29 +278,43 @@ export class DiseccionViva extends HTMLElement {
 
   #colocar(desplazar: boolean): void {
     if (this.#abierto === null) return;
-    const { nota, pieza, trozo } = this.#abierto;
+    const { nota, texto, vuelta, pieza, trozo } = this.#abierto;
     const { width, bottom, top } = this.getBoundingClientRect();
     if (bottom < 0 || top > innerHeight) {
       this.#cerrar();
       return;
     }
     const reserva = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
-    const leidoHasta = nota.scrollTop;
-    nota.style.width = `${Math.min(width, rem(36), document.documentElement.clientWidth - 2 * MARGEN)}px`;
-    nota.style.maxHeight = 'none';
-    const { width: anchoPreferido, height: altoNatural } = nota.getBoundingClientRect();
     const reservaArriba = Number.isFinite(reserva) ? reserva : 0;
-    const sitio = dondeCae(
-      { bloque: cajaDe([this]), pieza: this.#sinTapar(pieza, trozo, reservaArriba + MARGEN) },
-      {
-        ventana: { ancho: document.documentElement.clientWidth, alto: innerHeight },
-        reservaArriba,
-        margen: MARGEN,
-        separacion: SEPARACION,
-      },
-      { anchoPreferido, altoNatural, altoMinimo: rem(12) },
-      { desplazar },
-    );
+    const ventana = { ancho: document.documentElement.clientWidth, alto: innerHeight };
+    const lugar = {
+      bloque: cajaDe([this]),
+      pieza: this.#sinTapar(pieza, trozo, reservaArriba + MARGEN),
+    };
+    const anchoAntes = texto.clientWidth;
+    const leido = texto.scrollLeft;
+    /** Dónde caería con ese número de columnas y si así cabe todo. */
+    const probar = (columnas: 1 | 2, ancho: number) => {
+      nota.dataset['columnas'] = String(columnas);
+      nota.toggleAttribute('data-sigue', false);
+      nota.style.width = `${ancho}px`;
+      nota.style.setProperty('--alto', 'none');
+      const { height: altoNatural } = nota.getBoundingClientRect();
+      const sitio = dondeCae(
+        lugar,
+        { ventana, reservaArriba, margen: MARGEN, separacion: SEPARACION },
+        { anchoPreferido: ancho, altoNatural, altoMinimo: rem(12) },
+        { desplazar },
+      );
+      const borde = altoNatural - texto.getBoundingClientRect().height;
+      return { sitio, borde, cabe: sitio.modo !== 'desplazar' && sitio.altoMaximo >= altoNatural };
+    };
+    const libre = ventana.ancho - 2 * MARGEN;
+    let prueba = probar(1, Math.min(width, rem(UNA_COLUMNA), libre));
+    if (prueba.sitio.modo !== 'desplazar' && !prueba.cabe && libre >= rem(DOS_COLUMNAS.desde)) {
+      prueba = probar(2, Math.min(rem(DOS_COLUMNAS.hasta), libre));
+    }
+    const { sitio, borde } = prueba;
     if (sitio.modo === 'desplazar') {
       scrollBy({ top: sitio.delta, behavior: 'instant' });
       this.#colocar(false);
@@ -273,8 +323,9 @@ export class DiseccionViva extends HTMLElement {
     nota.dataset['modo'] = sitio.modo;
     nota.style.left = `${sitio.x}px`;
     nota.style.top = `${sitio.y}px`;
-    nota.style.maxHeight = `${sitio.altoMaximo}px`;
-    nota.scrollTop = leidoHasta;
+    nota.style.setProperty('--alto', `${sitio.altoMaximo - borde}px`);
+    texto.scrollLeft = texto.clientWidth === anchoAntes ? leido : 0;
+    vuelta.medir();
   }
 
   // — Tocar, señalar y escribir ————————————————————————————————————————————————————————————

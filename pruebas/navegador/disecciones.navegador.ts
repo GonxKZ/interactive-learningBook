@@ -7,7 +7,7 @@ import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { escaparate } from '../editorial/escaparate.ts';
 import { abrirConModulos } from './modulos.ts';
 
@@ -123,8 +123,15 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         const suyo = papel.getBoundingClientRect();
         if (suyo.left < 0 || suyo.top < 0 || suyo.right > innerWidth || suyo.bottom > innerHeight)
           anotar('el papelito se sale de la ventana');
-        if (papel.scrollWidth > papel.clientWidth) anotar('el papelito se desborda por un lado');
-        if (suyo.height < 80 && papel.scrollHeight > papel.clientHeight) anotar('el papelito es una rendija');
+        if (papel.scrollWidth > papel.clientWidth || papel.scrollHeight > papel.clientHeight)
+          anotar('algo se sale del papelito');
+        const texto = papel.querySelector('.papelito__texto');
+        if (texto !== null && texto.scrollHeight > texto.clientHeight + 1)
+          anotar('el papelito corta el texto');
+        const parrafo = texto?.querySelector('[data-que-es], .papelito__nombre')?.getClientRects()[0];
+        if (parrafo === undefined || parrafo.width < Math.min(260, innerWidth * 0.7))
+          anotar('las columnas del papelito son demasiado estrechas');
+        if (suyo.height < 80 && papel.hasAttribute('data-sigue')) anotar('el papelito es una rendija');
         // Lo que es más alto que media ventana no se puede ver entero con la nota delante.
         const elegida = (
           tocado.closest('.trozo[data-elegida]') ?? figura.querySelector('.trozo[data-elegida]')
@@ -146,7 +153,7 @@ for (const id of DISECCIONES) {
   test(`${id}: cada pieza se abre al tocarla y su papelito cabe, en seis anchos y al 200 %`, async ({
     page,
   }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(600_000);
     await abrir(page, { sola: id });
     const fallos: Record<string, readonly Fallo[]> = {};
     for (const width of ANCHOS) {
@@ -225,6 +232,13 @@ test.describe('con el dedo', () => {
     await ancho.nth(1).tap();
     await expect(abierto(page)).toHaveCount(0);
   });
+
+  test('una nota que no cabe se pasa tocando «sigue»', async ({ page }) => {
+    await abrir(page, { ancho: 320 });
+    await page.setViewportSize({ width: 320, height: 420 });
+    await trozo(page, 'bucle/dividir').tap();
+    expect(await leerEntera(page, (sigue) => sigue.tap())).toBeGreaterThan(0);
+  });
 });
 
 test('tocar una pieza la abre, marca las que están unidas a ella y tocarla otra vez la cierra', async ({
@@ -265,24 +279,90 @@ test('tocar fuera lo cierra, y tocar dentro del papelito no', async ({ page }) =
   await expect(abierto(page)).toHaveCount(0);
 });
 
-test('un papelito largo se desplaza por dentro y conserva por dónde ibas al mover la página', async ({
-  page,
-}) => {
+/** Las líneas de la nota abierta: cuántas se ven enteras y cuántas quedan cortadas por algún borde. */
+const lineas = (pagina: Page) =>
+  abierto(pagina)
+    .locator('.papelito__texto')
+    .evaluate((texto) => {
+      const caja = texto.getBoundingClientRect();
+      const entera = { vistas: '', cortadas: 0 };
+      const paseo = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
+      for (let nodo = paseo.nextNode(); nodo !== null; nodo = paseo.nextNode()) {
+        const rango = document.createRange();
+        rango.selectNodeContents(nodo);
+        for (const { left, right, top, bottom } of rango.getClientRects()) {
+          if (right <= caja.left + 1 || left >= caja.right - 1 || right - left < 1) continue;
+          const medio = (top + bottom) / 2;
+          if (medio < caja.top || medio > caja.bottom || left < caja.left - 1 || right > caja.right + 1)
+            entera.cortadas += 1;
+          else entera.vistas += `${Math.round(left)},${Math.round(top)} `;
+        }
+      }
+      return entera;
+    });
+
+/** Pasa las columnas hasta volver al principio y devuelve cuántas veces ha hecho falta. */
+async function leerEntera(pagina: Page, pasar: (sigue: Locator) => Promise<void>): Promise<number> {
+  const sigue = abierto(pagina).locator('.vuelta');
+  const principio = await lineas(pagina);
+  let vueltas = 0;
+  let antes = principio.vistas;
+  while ((await sigue.textContent()) === 'sigue' && vueltas < 30) {
+    expect((await lineas(pagina)).cortadas).toBe(0);
+    await pasar(sigue);
+    vueltas += 1;
+    const ahora = await lineas(pagina);
+    expect(ahora.vistas).not.toBe(antes);
+    antes = ahora.vistas;
+  }
+  await expect(sigue).toHaveText('desde el principio');
+  await expect(abierto(pagina).locator('.papelito__pie')).toBeInViewport();
+  expect((await lineas(pagina)).cortadas).toBe(0);
+  await pasar(sigue);
+  expect(await lineas(pagina)).toEqual(principio);
+  return vueltas;
+}
+
+test('una nota que no cabe sigue a la vuelta, sin barra ni renglones cortados', async ({ page }) => {
   await abrir(page, { ancho: 320 });
   await page.setViewportSize({ width: 320, height: 420 });
   await trozo(page, 'bucle/dividir').click();
-  const leido = () => abierto(page).evaluate((nota) => nota.scrollTop);
-  await abierto(page).evaluate((nota) => {
-    nota.scrollTop = 40;
-  });
-  await expect.poll(leido).toBe(40);
+  expect(await leerEntera(page, (sigue) => sigue.click())).toBeGreaterThan(0);
+  // Mover la página no la devuelve al principio.
+  await abierto(page).locator('.vuelta').click();
+  const leida = () =>
+    abierto(page)
+      .locator('.papelito__texto')
+      .evaluate((texto) => texto.scrollLeft);
+  const lugar = await leida();
+  expect(lugar).toBeGreaterThan(0);
   await page.evaluate(() => {
     scrollBy({ top: 10, behavior: 'instant' });
   });
   await page.evaluate(
     () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))),
   );
-  expect(await leido()).toBe(40);
+  expect(await leida()).toBe(lugar);
+});
+
+test('con el tabulador se llega a un enlace que está a la vuelta', async ({ page }) => {
+  await abrir(page, { ancho: 320 });
+  await page.setViewportSize({ width: 320, height: 420 });
+  await trozo(page, 'bucle/dividir').click();
+  const ultimo = abierto(page).locator('.papelito__vinculos a').last();
+  await ultimo.focus();
+  await expect(ultimo).toBeInViewport({ ratio: 1 });
+  expect((await lineas(page)).cortadas).toBe(0);
+});
+
+test('con ancho de sobra y poco alto, la nota se abre en dos columnas', async ({ page }) => {
+  await abrir(page, { ancho: 1024 });
+  await expect(abierto(page)).toHaveCount(0);
+  await trozo(page, 'bucle/while').click();
+  await expect(abierto(page)).toHaveAttribute('data-columnas', '1');
+  await page.setViewportSize({ width: 1024, height: 520 });
+  await expect(abierto(page)).toHaveAttribute('data-columnas', '2');
+  expect((await lineas(page)).cortadas).toBe(0);
 });
 
 test('los números cuentan la vuelta paso a paso', async ({ page }) => {

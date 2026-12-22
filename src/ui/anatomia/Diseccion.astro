@@ -16,6 +16,7 @@ import EnObras from '../texto/EnObras.astro';
 import { Marcado } from '../texto/Marcado.tsx';
 import diseccionCss from './diseccion.css?inline';
 import { disecciones, diseccionesPrevistas, lenguajeDe, lugarDe, trozosDe } from './disecciones.ts';
+import vueltaCss from '../libro/vuelta.css?inline';
 import { enLlano } from './en-llano.ts';
 import { listadoHtml } from './listado.ts';
 import NotaDePieza from './NotaDePieza.astro';
@@ -62,7 +63,7 @@ const conHoja = diseccion !== undefined && reclamarHoja(Astro.locals);
 ---
 
 {conHoja && <style is:inline set:html={hojaDeEvidencia}></style>}
-{ponerEstilos && <style is:inline set:html={diseccionCss}></style>}
+{ponerEstilos && <style is:inline set:html={`${vueltaCss}\n${diseccionCss}`}></style>}
 {diseccion === undefined || indice === null ? (
   <EnObras
     frase="Aquí irá un programa para tocar pieza a pieza, que todavía se está preparando."
@@ -109,9 +110,11 @@ const conHoja = diseccion !== undefined && reclamarHoja(Astro.locals);
                   {i + 1}
                 </a>
                 <div class="papelito papelito--paso" data-nota={pieza} data-paso={i + 1}>
-                  <p>
-                    <Marcado texto={texto} />
-                  </p>
+                  <div class="papelito__texto">
+                    <p>
+                      <Marcado texto={texto} />
+                    </p>
+                  </div>
                 </div>
               </li>
             ))}

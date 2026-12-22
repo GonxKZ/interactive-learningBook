@@ -1,8 +1,8 @@
 {
   "id": "detectores-de-memoria/entrar",
-  "huella": "439472e64411d3f567439b9a93f13d274c091d69e217bf7e27abfc197519460a",
+  "huella": "c6203519dbef53935a35603a92b2c9c84037e60643541aab33866f85eadbeab9",
   "huellas": {
-    "manifiesto": "4a5a7d1c820eda91e60ca78ed6211f2f27c6d347bb35b156e66d4f78dfd98d19",
+    "manifiesto": "956fe113e9126846d212a9f87c12266ff0e851a6f285675a740f812cdff08e12",
     "archivos": [
       {
         "nombre": "entrar.c",
@@ -10,8 +10,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:24:26.317Z",
+  "ejecutado": "2026-12-22T05:52:36.442Z",
   "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -41,6 +42,14 @@
       "senal": null,
       "salida": "panel de administración\npanel de administración\npanel de administración\n",
       "errores": ""
+    },
+    {
+      "id": "con-fortify",
+      "orden": "clang -std=c23 -O2 -D_FORTIFY_SOURCE=2 entrar.c -o entrar && ./entrar \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** buffer overflow detected ***: terminated\n"
     }
   ]
 }

@@ -98,6 +98,11 @@ describe('cargar la biblioteca desde la instantánea', () => {
     expect(await problemasAlCargar(ruta)).toEqual([
       'datos/anadidas/libro-abierto.json: el archivo se tiene que llamar como la obra, «tesis-2014.json».',
     ]);
+    await escribir(
+      'datos/anadidas/libro-abierto.json',
+      JSON.stringify({ ...TESIS, opened: '2999-01-01', authors: [' '] }),
+    );
+    expect((await problemasAlCargar(ruta)).join()).toMatch(/blanco.*todavía no ha llegado/u);
     const { opened: _, ...sinFecha } = TESIS;
     await escribir('datos/anadidas/libro-abierto.json', JSON.stringify({ ...sinFecha, sha256: null }));
     const problemas = await problemasAlCargar(ruta);

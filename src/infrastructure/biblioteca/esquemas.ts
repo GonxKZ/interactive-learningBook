@@ -377,6 +377,14 @@ export const esquemaDeCorreccionesDelCatalogo = z
     ),
   ) satisfies z.ZodType<readonly CorreccionDeObra[]>;
 
+/** Un día que ya ha llegado en algún lugar del mundo: quien la abre puede ir por delante de quien la comprueba. */
+const diaPasado = z.iso
+  .date()
+  .refine(
+    (dia) => dia <= new Date(Date.now() + 14 * 3_600_000).toISOString().slice(0, 10),
+    'todavía no ha llegado',
+  );
+
 /**
  * `datos/anadidas/<id>.json`: una obra que el libro cita y la biblioteca no tiene. Son los campos del catálogo, con
  * sus mismas reglas, menos los que describen el documento guardado y su sitio en el grafo.
@@ -402,10 +410,10 @@ export const esquemaDeAnadida = esquemaDeObra
     web_ready_summary: true,
   })
   .extend({
-    authors: z.array(texto).min(1),
+    authors: z.array(texto.refine((autor) => autor.trim() !== '', 'está en blanco')).min(1),
     license_family: z.enum([...FAMILIAS_DE_LICENCIA, ...FAMILIAS_ANADIDAS]),
     edition: texto,
-    opened: z.iso.date(),
+    opened: diaPasado,
     chapters: z.array(z.string().regex(PATRON_DE_ID)),
   }) satisfies z.ZodType<ObraAnadida>;
 

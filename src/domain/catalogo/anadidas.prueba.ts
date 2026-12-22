@@ -61,14 +61,55 @@ describe('las obras añadidas', () => {
     expect(obras).toEqual([]);
   });
 
-  it('no pueden repetir con otro nombre un documento que ya está', () => {
-    expect(problemasDe({ canonical_url: DATOS.obras[0]?.canonical_url ?? '' })).toEqual([
-      expect.stringMatching(/^La añadida «tesis-2014»: ya está en la biblioteca, como «.+»\.$/u),
-    ]);
+  describe('no repiten un documento que ya está, se escriba como se escriba su dirección', () => {
+    const [primera, ...resto] = DATOS.obras;
+    const entra = (enLaBiblioteca: string, canonical_url: string): readonly string[] =>
+      comprobarAnadidas(
+        [{ ...TESIS, canonical_url, related_ids: [] }],
+        primera === undefined ? resto : [{ ...primera, id: 'la-otra', canonical_url: enLaBiblioteca }],
+      ).problemas;
+    const REPETIDA = ['La añadida «tesis-2014»: ya está, como «la-otra».'];
+
+    it.each([
+      ['idéntica', 'https://raft.github.io/raft.pdf', 'https://raft.github.io/raft.pdf'],
+      [
+        'con una página al final',
+        'https://raft.github.io/raft.pdf',
+        'https://raft.github.io/raft.pdf#page=2',
+      ],
+      ['con el servidor en mayúsculas', 'https://raft.github.io/raft.pdf', 'https://RAFT.github.io/raft.pdf'],
+      ['con https en lugar de http', 'http://cfbolz.de/tesis.pdf', 'https://cfbolz.de/tesis.pdf'],
+      ['con www y una barra final', 'https://ejemplo.org/obra', 'https://www.ejemplo.org/obra/'],
+      ['de arXiv, con versión', 'https://arxiv.org/pdf/1901.07257', 'https://arxiv.org/abs/1901.07257v1'],
+      ['de arXiv, con .pdf', 'https://arxiv.org/pdf/1901.07257.pdf', 'https://arxiv.org/html/1901.07257v2'],
+    ])('%s', (_, enLaBiblioteca, direccion) => {
+      expect(entra(enLaBiblioteca, direccion)).toEqual(REPETIDA);
+    });
+
+    it.each([
+      ['otro artículo de arXiv', 'https://arxiv.org/pdf/1901.07257', 'https://arxiv.org/abs/1901.07258v1'],
+      ['otra consulta', 'https://ejemplo.org/leer?id=1', 'https://ejemplo.org/leer?id=2'],
+      ['otro servidor', 'https://ejemplo.org/obra.pdf', 'https://example.com/obra.pdf'],
+    ])('%s no es la misma', (_, enLaBiblioteca, direccion) => {
+      expect(entra(enLaBiblioteca, direccion)).toEqual([]);
+    });
+
+    it('tampoco dos añadidas entre sí', () => {
+      const otra = { ...TESIS, id: 'otra', canonical_url: `${TESIS.canonical_url}#fin` };
+      expect(comprobarAnadidas([TESIS, otra], DATOS.obras).problemas).toEqual([
+        'La añadida «otra»: ya está, como «tesis-2014».',
+      ]);
+    });
   });
 
   it.each([
     'https://docs.python.org/3/c-api/long.html',
+    'https://docs.python.org/3.15/c-api/long.html',
+    'https://github.com/python/cpython/blob/3.15/Objects/object.c',
+    'https://github.com/fmtlib/fmt/blob/develop/README.md',
+    'https://en.cppreference.com/w/cpp/language/lifetime',
+    'https://es.wikipedia.org/wiki/C%2B%2B',
+    'https://eel.is/c++draft/basic.life',
     'https://docs.python.org/c-api/long.html',
     'https://docs.kernel.org/admin-guide/cgroup-v2.html',
     'https://www.kernel.org/doc/html/latest/admin-guide/cgroup-v2.html',
@@ -83,18 +124,32 @@ describe('las obras añadidas', () => {
   });
 
   it.each([
-    'https://docs.python.org/3.15/c-api/long.html',
+    'https://docs.python.org/release/3.15.3/c-api/long.html',
     'https://www.kernel.org/doc/html/v6.18/admin-guide/cgroup-v2.html',
     'https://arxiv.org/abs/1812.07527v3',
     'https://github.com/python/cpython/blob/v3.15.0a1/Misc/NEWS.d/3.15.0a1.rst',
     'https://cassandra.apache.org/doc/4.1/cassandra/operating/compaction/index.html',
     'https://example.org/maintenance/latest-news.html',
+    'https://github.com/llvm/llvm-project/blob/llvmorg-21.1.0/llvm/README.txt',
+    `https://github.com/python/cpython/blob/${'0a1b2c3d'.repeat(5)}/Objects/object.c`,
+    'https://es.wikipedia.org/w/index.php?title=C&oldid=123456',
   ])('se admite %s', (canonical_url) => {
     expect(problemasDe({ canonical_url })).toEqual([]);
   });
 
   it.each<[string, Partial<ObraAnadida>, string]>([
-    ['sin https', { canonical_url: 'http://example.org/' }, 'su dirección tiene que empezar por «https://».'],
+    [
+      'sin https',
+      { canonical_url: 'http://example.org/' },
+      'su dirección tiene que ser una dirección web que empiece por «https://».',
+    ],
+    [
+      'con la dirección a medias',
+      { canonical_url: 'https://' },
+      'su dirección tiene que ser una dirección web que empiece por «https://».',
+    ],
+    ['con un capítulo repetido', { chapters: ['raft', 'raft'] }, 'nombra dos veces el mismo capítulo.'],
+    ['relacionada consigo misma', { related_ids: ['tesis-2014'] }, 'dice que tiene relación consigo misma.'],
     [
       'con las fechas al revés',
       { first_year: 2015 },

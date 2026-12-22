@@ -39,34 +39,67 @@ export interface ObraAnadida extends Pick<ObraOriginal, CampoDelCatalogo> {
   readonly chapters: readonly IdCapitulo[];
 }
 
-/** Direcciones cuyo contenido cambia sin que cambie la dirección, y cómo se fija cada una. */
+/** Direcciones cuyo contenido cambia sin que cambie la dirección, y cómo se fija cada una. Vale la primera que toque. */
 const CAMBIAN: readonly (readonly [direccion: RegExp, arreglo: string])[] = [
-  [/^https:\/\/docs\.python\.org\/(?!\d+\.\d+\/)/u, 'lleva la versión, como «docs.python.org/3.15/»'],
+  [
+    /^https:\/\/docs\.python\.org\/(?!release\/\d+\.\d+\.\d+\/)/u,
+    'lleva la versión entera, como «docs.python.org/release/3.15.3/»',
+  ],
   [
     /^https:\/\/docs\.kernel\.org\/|^https:\/\/www\.kernel\.org\/doc\/html\/(?!v\d)/u,
     'está en «www.kernel.org/doc/html/v6.18/»',
   ],
-  [/^https:\/\/arxiv\.org\/(?:abs|pdf)\/(?!.*v\d+$)/u, 'acaba en la versión, como «1812.07527v3»'],
+  [/^https:\/\/arxiv\.org\/(?:abs|pdf|html)\/(?!.*v\d+$)/u, 'acaba en la versión, como «1812.07527v3»'],
   [
-    /\/(?:latest|stable|current|nightly|main|master|trunk|HEAD|refs\/heads)(?:\/|$)/u,
+    // Una rama se mueve, aunque se llame «3.15». Una etiqueta de versión o un commit, no.
+    /^https:\/\/(?:github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/[^/]+\/[^/]+)\/(?!(?:v\d[^/]*|[^/]*\d\.\d+\.\d[^/]*|[0-9a-f]{40})\/)/u,
+    'lleva una etiqueta de versión o un commit, como «blob/v3.15.3/»',
+  ],
+  [
+    /^https:\/\/(?:[a-z-]+\.)?(?:cppreference\.com|wikipedia\.org)\/(?!.*[?&]oldid=\d)/u,
+    'es la de «Enlace permanente», con «oldid=»',
+  ],
+  [/^https:\/\/eel\.is\//u, 'es la del borrador con su número, en open-std.org'],
+  [
+    /\/(?:latest|stable|current|nightly|main|master|trunk|HEAD)(?:\/|$)/u,
     'lleva el número de versión o la etiqueta en lugar de esa palabra',
   ],
 ];
 
-function defectosDe(anadida: ObraAnadida, enLaBiblioteca: ReadonlyMap<string, IdRecurso>): readonly string[] {
-  const { canonical_url: direccion, year, first_year: primero, opened, chapters } = anadida;
-  const repetida = enLaBiblioteca.get(direccion);
+/** Dónde está una obra, se escriba como se escriba su dirección. De arXiv queda el número, sin formato ni versión. */
+function sitioDe(direccion: string): string {
+  if (!URL.canParse(direccion)) return direccion;
+  const { hostname, pathname, search } = new URL(direccion);
+  const servidor = hostname.replace(/^www\./u, '');
+  const articulo =
+    servidor === 'arxiv.org'
+      ? /^\/(?:abs|pdf|html)\/(.+?)(?:v\d+)?(?:\.pdf)?$/u.exec(pathname)?.[1]
+      : undefined;
+  return articulo === undefined
+    ? `${servidor}${pathname.replace(/\/$/u, '')}${search}`
+    : `arxiv.org/${articulo}`;
+}
+
+/** `yaEstan` dice qué obra hay en cada sitio: las de la biblioteca y las añadidas que se han mirado antes. */
+function defectosDe(anadida: ObraAnadida, yaEstan: ReadonlyMap<string, IdRecurso>): readonly string[] {
+  const { id, canonical_url: direccion, year, first_year: primero, opened, chapters } = anadida;
+  const repetida = yaEstan.get(sitioDe(direccion));
+  const cambia = CAMBIAN.find(([patron]) => patron.test(direccion));
   return [
-    ...(direccion.startsWith('https://') ? [] : [`su dirección tiene que empezar por «https://».`]),
-    ...CAMBIAN.filter(([cambia]) => cambia.test(direccion)).map(
-      ([, arreglo]) => `su dirección cambia de contenido con el tiempo: la que no cambia ${arreglo}.`,
-    ),
-    ...(repetida === undefined ? [] : [`ya está en la biblioteca, como «${repetida}».`]),
+    ...(direccion.startsWith('https://') && URL.canParse(direccion)
+      ? []
+      : ['su dirección tiene que ser una dirección web que empiece por «https://».']),
+    ...(cambia === undefined
+      ? []
+      : [`su dirección cambia de contenido con el tiempo: la que no cambia ${cambia[1]}.`]),
+    ...(repetida === undefined ? [] : [`ya está, como «${repetida}».`]),
     ...(primero <= year
       ? []
       : [`se publicó por primera vez en ${primero}, después de esta edición (${year}).`]),
     ...(year <= Number(opened.slice(0, 4)) ? [] : [`se abrió en ${opened}, antes de publicarse (${year}).`]),
     ...(chapters.length > 0 ? [] : ['falta decir qué capítulo la pide.']),
+    ...(new Set(chapters).size === chapters.length ? [] : ['nombra dos veces el mismo capítulo.']),
+    ...(anadida.related_ids.includes(id) ? ['dice que tiene relación consigo misma.'] : []),
     ...(anadida.access_group === 'user_original_source' ? ['un documento de origen no se puede citar.'] : []),
     ...[anadida.why_essential, anadida.web_ready_summary].flatMap((texto) => analizarMarcado(texto).errores),
   ];
@@ -106,7 +139,7 @@ export function comprobarAnadidas(
   biblioteca: readonly ObraOriginal[],
 ): AnadidasComprobadas {
   const propias = new Set(biblioteca.map(({ id }) => id));
-  const direcciones = new Map(biblioteca.map(({ id, canonical_url: direccion }) => [direccion, id]));
+  const yaEstan = new Map(biblioteca.map(({ id, canonical_url: direccion }) => [sitioDe(direccion), id]));
   const todas = new Set([...propias, ...anadidas.map(({ id }) => id)]);
   const obras: ObraOriginal[] = [];
   const problemas: string[] = [];
@@ -117,12 +150,13 @@ export function comprobarAnadidas(
       continue;
     }
     const suyos = [
-      ...defectosDe(anadida, direcciones),
+      ...defectosDe(anadida, yaEstan),
       ...anadida.related_ids
         .filter((otra) => !todas.has(otra))
         .map((otra) => `dice que tiene relación con «${otra}», que no existe.`),
     ];
     problemas.push(...suyos.map((defecto) => `La añadida «${id}»: ${defecto}`));
+    yaEstan.set(sitioDe(anadida.canonical_url), id);
     obras.push(comoObra(anadida));
   }
   return { obras, problemas };

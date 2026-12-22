@@ -159,6 +159,18 @@ describe('componentes', () => {
     expect(leido.bloques[3]?.piezas.map(({ clase }) => clase)).toEqual(['texto', 'codigo']);
   });
 
+  it('sabe qué palabras abren su ficha, con la negrita y la cursiva que lleven', () => {
+    const { bloques } = mdx(
+      'Un <T id="a">**marco** nuevo</T>, una <Define id="b">pila</Define> y <Epi>otro</Epi>.',
+    );
+    const enlazadas = bloques.flatMap(({ piezas }) => piezas).filter(({ enlazada }) => enlazada === true);
+    expect(enlazadas.map(({ texto, negrita }) => [texto, negrita])).toEqual([
+      ['marco', true],
+      [' nuevo', undefined],
+      ['pila', undefined],
+    ]);
+  });
+
   it('las opciones de una predicción son rótulos y su pregunta un dato suelto', () => {
     const fuente =
       '<Predice id="p" pregunta="¿Qué imprime `main`?">\n  <Opcion>Nada</Opcion>\n  <Opcion correcta salida={\'x\'}>Un cero</Opcion>\n  <Respuesta>Imprime un cero.</Respuesta>\n</Predice>';

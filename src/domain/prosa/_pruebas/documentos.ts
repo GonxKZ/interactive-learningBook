@@ -1,5 +1,6 @@
 /**
- * Documentos de prueba escritos con el marcado de los datos: `código`, *cursiva* y **negrita**. Los
+ * Documentos de prueba escritos con el marcado de los datos: `código`, *cursiva*, **negrita** y
+ * [[id|palabra]], que hace de `<T>`. Los
  * bloques se colocan uno detrás de otro, separados por una línea en blanco, como en un archivo de texto
  * sin marcas: las posiciones de los hallazgos se pueden comprobar contando a mano sobre `archivo`.
  */
@@ -44,6 +45,7 @@ function piezas(fuente: string, inicio: number): Pieza[] {
       inicio: posicion,
       ...(fragmento.clase === 'fuerza' ? { negrita: true } : {}),
       ...(fragmento.clase === 'enfasis' ? { cursiva: true } : {}),
+      ...(fragmento.clase === 'termino' ? { enlazada: true } : {}),
     };
     posicion += texto.length;
     return pieza;

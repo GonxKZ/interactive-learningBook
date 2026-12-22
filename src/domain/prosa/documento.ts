@@ -21,6 +21,8 @@ export interface Pieza {
   readonly inicio: number;
   readonly negrita?: boolean;
   readonly cursiva?: boolean;
+  /** Va dentro de un `<T>` o de un `<Define>`: al tocarlo se abre la ficha de la palabra. */
+  readonly enlazada?: boolean;
 }
 
 /**

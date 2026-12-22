@@ -45,7 +45,7 @@ describe('las palabras que tienen un solo sentido', () => {
 
   it('montón, si lo que se cuenta no es memoria o si es la estructura de datos', () => {
     const cosas =
-      'años casos código cosas datos detalles ejemplos errores gente líneas llamadas maneras nombres opciones problemas reglas sitios tiempo trabajo veces';
+      'años casos código cosas datos detalles ejemplos errores gente líneas llamadas maneras nombres opciones problemas reglas rutinas sitios tiempo trabajo veces';
     detecta(cosas.split(' ').map((cosa) => [`Hay un montón de ${cosa}.`, `un montón de ${cosa}`]));
     detecta(
       ['binario', 'binomial', 'de Fibonacci', 'mínimo', 'de mínimos', 'máximo', 'de máximos'].map((clase) => [
@@ -152,6 +152,9 @@ describe('una palabra para dos cosas', () => {
         'La JVM elige un montón de entre 1/64 y 1/4 de la memoria.',
         'Simula un montón de 100 bytes.',
         'Al fondo hay un montón de páginas que pide memoria al sistema.',
+        'Cada hilo tiene un montón de dos niveles, un montón de tres listas o un montón de seis.',
+        'Es un montón de bloques, un montón de trozos, un montón de objetos o un montón de nodos.',
+        'Usa el montón de glibc.',
       ),
     ).toEqual([]);
   });
@@ -445,6 +448,17 @@ describe('una palabra para dos cosas', () => {
     ]);
   });
 
+  it('una palabra que abre su ficha no necesita complemento', () => {
+    calla([
+      'La memoria se reparte en [[marco-de-pagina|marcos]].',
+      'Cada llamada tiene su [[marco-de-llamada|marco]].',
+      'El programa entra en [[modo-nucleo|modo núcleo]].',
+    ]);
+    // Solo cuenta si la palabra va dentro.
+    expect(fragmentosDe(regla, 'El marco se guarda en la [[pila|pila]].')).toEqual(['marco']);
+    expect(fragmentosDe(regla, 'La [[pila|pila]] del modo núcleo es corta.')).toEqual(['modo núcleo']);
+  });
+
   it('un marco que no es de memoria no necesita complemento, y no cuenta como el primero', () => {
     expect(
       fragmentosDe(
@@ -477,6 +491,8 @@ describe('una palabra para dos cosas', () => {
       'C',
     ]);
     calla(['Está escrito en C. La C es una letra.', 'La opción C gana.']);
+    const completos = 'este esta ese esa aquel aquella cada cualquier todo toda algún ningún';
+    calla(completos.split(' ').map((cual) => `Se hace en C. Para ${cual} caso C tiene remedio.`));
     expect(fragmentosDe(regla, elemento('C. El estado lo crea quien llama.'), 'Usa C++ o C#.')).toEqual([]);
     expect(fragmentosDe(regla, elemento('C. El estado lo crea quien llama.'), 'Escrito en C++.')).toEqual([]);
     expect(fragmentosDe(regla, 'Está escrito en C.', 'La versión C ocupa más.', 'Es un programa C.')).toEqual(

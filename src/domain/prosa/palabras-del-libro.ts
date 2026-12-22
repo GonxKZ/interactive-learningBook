@@ -38,9 +38,10 @@ const FUERA_DEL_REPARTO: readonly { readonly patron: RegExp; readonly mensaje: s
     mensaje: MENSAJE_DEVOLVER,
   },
   {
-    // «Un montón por hilo» es la zona de memoria. Solo es una cantidad si detrás dice de qué cosas.
+    // «Un montón por hilo» es la zona de memoria, y «un montón de páginas» dice de qué está hecha. Solo es
+    // una cantidad si detrás va en plural algo que no sea memoria.
     patron: expresion([
-      '(un montón|montones) de (años|casos|código|cosas|datos|detalles|ejemplos|errores|gente|líneas|llamadas|maneras|nombres|opciones|problemas|reglas|sitios|tiempo|trabajo|veces)',
+      '(un montón|montones) de (código|gente|tiempo|trabajo|(?!(páginas|bloques|trozos|objetos|nodos|mínimos|máximos|dos|tres|seis)(?!\\p{L}))\\p{Ll}+s)',
     ]),
     mensaje: 'Montón es la zona de la memoria dinámica. Para lo demás, di muchos o varios.',
   },
@@ -188,7 +189,7 @@ const antes = (a: Encontrado, b: Encontrado): boolean =>
 /** El núcleo del sistema operativo usado antes de nombrarlo entero. */
 function nucleoSinNombrar(bloques: readonly BloqueLeido[]): Marca[] {
   const [primero] = enElDocumento(bloques, NUCLEO_DEL_SISTEMA);
-  if (primero === undefined) return [];
+  if (primero === undefined || dentroDeAlguno(primero.tramo, primero.bloque.enlazados)) return [];
   const [entero] = enElDocumento(bloques, NUCLEO_ENTERO);
   if (entero !== undefined && antes(entero, primero)) return [];
   return [
@@ -232,15 +233,19 @@ function sinComplemento(bloques: readonly BloqueLeido[]): Marca[] {
     const loDiceLaFrase = bloque.frases
       .filter((frase) => dentroDeAlguno(tramo, [frase]))
       .some((frase) => dice(bloque.voz.slice(frase.inicio, frase.fin), pista));
-    // En cursiva o en negrita es donde se presenta: la frase está diciendo qué es.
-    const sePresenta = dentroDeAlguno(tramo, [...bloque.cursivas, ...bloque.negritas]);
+    // En cursiva o en negrita es donde se presenta: la frase está diciendo qué es. En un `<T>` o en un
+    // `<Define>` lo dice la ficha, a un toque.
+    const sePresenta = dentroDeAlguno(tramo, [...bloque.cursivas, ...bloque.negritas, ...bloque.enlazados]);
     return loDiceDetras || loDiceLaFrase || sePresenta ? [] : [marca(primera, mensaje)];
   });
 }
 
 /** «C. El estado lo crea quien llama», la tercera opción de una lista. */
 const ETIQUETA_AL_EMPEZAR = /(?<=^\s*)C(?=[.)]\s)/gu;
-const ETIQUETA_NOMBRADA = expresion(['(?<=(diseño|opción|caso|variante|apartado|respuesta) )C(?![+#])']);
+/** «Para este caso C tiene remedio» habla del lenguaje: «este caso» ya está completo sin la letra. */
+const ETIQUETA_NOMBRADA = expresion([
+  '(?<=(?<!(este|esta|ese|esa|aquel|aquella|cada|cualquier|todo|toda|algún|ningún) )(diseño|opción|caso|variante|apartado|respuesta) )C(?![+#])',
+]);
 const LENGUAJE_C = expresion(['(en|de|lenguaje) C(?![+#])']);
 
 /** «C» como nombre de una opción en un texto donde también es el lenguaje. */

@@ -25,6 +25,8 @@ export interface Lectura {
   readonly direcciones: readonly Tramo[];
   readonly negritas: readonly Tramo[];
   readonly cursivas: readonly Tramo[];
+  /** Las palabras que abren su ficha. */
+  readonly enlazados: readonly Tramo[];
   /** Posición en el archivo del carácter que ocupa `indice` en el texto. */
   readonly enArchivo: (indice: number) => number;
   /** Posición en el archivo justo después del carácter anterior a `indice`: el final de un tramo. */
@@ -138,6 +140,7 @@ export function leer(bloque: Bloque): Lectura {
     direcciones: enlaces,
     negritas: conMarca((pieza) => pieza.negrita),
     cursivas: conMarca((pieza) => pieza.cursiva),
+    enlazados: conMarca((pieza) => pieza.enlazada),
     enArchivo,
     finEnArchivo: (indice) => (original === '' ? bloque.fin : enArchivo(indice - 1) + 1),
   };

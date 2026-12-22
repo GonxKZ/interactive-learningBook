@@ -86,6 +86,9 @@ const BLOQUES_EN_UNA_LINEA = new Set([
   'Predice',
 ]);
 
+/** Los que llevan una palabra a su ficha. */
+const ENLAZAN = new Set(['T', 'Define']);
+
 /** Atributos que se ven en la página, y qué clase de bloque son. */
 const ATRIBUTOS_VISIBLES: ReadonlyMap<string, ClaseDeBloque> = new Map([
   ['titulo', 'titulo'],
@@ -299,7 +302,12 @@ class Lector {
         case 'break':
           return [{ clase: 'texto', texto: '\n', inicio: rango.inicio }];
         case 'mdxJsxTextElement':
-          return SIN_PROSA.has(nodo.name ?? '') ? [] : this.enLinea(nodo.children, marcas, parrafo);
+          if (SIN_PROSA.has(nodo.name ?? '')) return [];
+          return this.enLinea(
+            nodo.children,
+            ENLAZAN.has(nodo.name ?? '') ? { ...marcas, enlazada: true } : marcas,
+            parrafo,
+          );
         case 'mdxTextExpression':
           this.comentario(nodo.value, nodo, parrafo, COMENTARIO_MDX);
           return [];

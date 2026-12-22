@@ -78,7 +78,7 @@ describe('lectura de un bloque', () => {
     );
   });
 
-  it('sabe en qué tramos hay negrita y en cuáles cursiva', () => {
+  it('sabe en qué tramos hay negrita, en cuáles cursiva y cuáles abren una ficha', () => {
     const lectura = leer(
       parrafo(
         'Un ',
@@ -86,9 +86,12 @@ describe('lectura de un bloque', () => {
         { clase: 'texto', texto: ' clave', negrita: true },
         ' y una ',
         { clase: 'texto', texto: 'palabra', cursiva: true },
+        ' o ',
+        { clase: 'texto', texto: 'ficha', enlazada: true },
         '.',
       ),
     );
+    expect(lectura.enlazados).toEqual([{ inicio: 33, fin: 38 }]);
     expect(lectura.negritas).toEqual([{ inicio: 3, fin: 16 }]);
     expect(lectura.cursivas).toEqual([{ inicio: 23, fin: 30 }]);
   });

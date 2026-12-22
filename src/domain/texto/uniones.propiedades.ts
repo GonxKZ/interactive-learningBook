@@ -20,6 +20,8 @@ const trozo = fc.constantFrom(
   'día',
   'x86-64',
   'alto-bajo',
+  '×',
+  'n',
 );
 const textos = fc.oneof(
   fc.string({ unit: 'grapheme' }),

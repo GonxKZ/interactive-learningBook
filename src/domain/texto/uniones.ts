@@ -1,6 +1,7 @@
 /**
- * Lo que no se separa al pasar de renglón: una cifra y su unidad, «página» y su número, un nombre con guion
- * como «Cortex-M4», y un trozo corto de código con la puntuación que lleva pegada.
+ * Lo que no se separa al pasar de renglón: una cifra y su unidad, «página» y su número, un producto como
+ * «1000 × 1000», un nombre con guion como «Cortex-M4», y un trozo corto de código con la puntuación que lleva
+ * pegada.
  */
 
 const DURO = '\u00A0';
@@ -27,12 +28,16 @@ const CON_NUMERO = new RegExp(`(?<![\\p{L}\\p{N}_])(${LUGARES})\\s+(?=\\d|[IVX]+
 /** Los millares van separados con un espacio: «65 536». */
 const MILLARES = /(?<![\p{L}\p{N}_.,])(\d{1,3})\s(?=\d{3}(?:\s\d{3})*(?!\d))/gu;
 
+/** «1000 × 1000», «n × m». Entre palabras largas, el signo sí puede quedar a final de renglón. */
+const PRODUCTO = /(?<!\p{L})([\d.,]*\d|\p{L})\s+×\s+(?=\d|\p{L}(?!\p{L}))/gu;
+
 /** El mismo texto, con un espacio que no se parte donde no debe partirse. */
 export function unirCifras(texto: string): string {
   return texto
     .replace(MILLARES, `$1${DURO}`)
     .replace(CON_UNIDAD, `$1${DURO}`)
-    .replace(CON_NUMERO, `$1${DURO}`);
+    .replace(CON_NUMERO, `$1${DURO}`)
+    .replace(PRODUCTO, `$1${DURO}×${DURO}`);
 }
 
 export interface Trozo {

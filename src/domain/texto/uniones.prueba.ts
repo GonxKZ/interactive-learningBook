@@ -32,6 +32,19 @@ describe('la cifra y su unidad', () => {
   });
 });
 
+describe('un producto', () => {
+  it.each([
+    ['una matriz de 1000 × 1000', 'una matriz de 1000~×~1000'],
+    ['de n × m, o 2 × 3 × 4', 'de n~×~m, o 2~×~3~×~4'],
+    ['son 3,5 × 10', 'son 3,5~×~10'],
+    ['1 024 × 768 px', '1~024~×~768~px'],
+    ['filas × columnas', 'filas × columnas'],
+    ['12 × núcleos', '12 × núcleos'],
+  ])('%s', (texto, esperado) => {
+    expect(unido(texto)).toBe(esperado);
+  });
+});
+
 describe('«página» y su número', () => {
   it.each([
     ['en la página 31', 'en la página~31'],

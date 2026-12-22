@@ -1,6 +1,8 @@
 /** La pregunta que se hace antes de ver lo que ocurre, y su respuesta cuando ya se ha visto. */
 import { useId } from 'react';
 import type { Apuesta as LoApostado } from '#aplicacion/laboratorio/reproductor.ts';
+import { Casilla } from '../libro/papel/Casilla.tsx';
+import { Solapa } from '../libro/papel/Solapa.tsx';
 import { Marcado } from '../texto/Marcado.tsx';
 import { hastaElHorizonte, resultadoDeApuesta } from './textos.ts';
 
@@ -43,51 +45,45 @@ export function Apuesta({
       <ul className="banco-apuesta__opciones">
         {opciones.map((opcion, lugar) => (
           <li key={opcion}>
-            <button
-              type="button"
-              className="banco-boton banco-boton--opcion"
-              aria-pressed={apuesta === lugar}
-              aria-disabled={!pendiente}
-              data-acierta={!pendiente && abierta && lugar === respuesta.opcion ? '' : undefined}
-              onClick={() => {
-                if (pendiente) alApostar(lugar);
+            <Casilla
+              marcada={apuesta === lugar}
+              fija={!pendiente}
+              acierta={abierta && lugar === respuesta.opcion}
+              alMarcar={() => {
+                alApostar(lugar);
               }}
             >
               <Marcado texto={opcion} />
-            </button>
+            </Casilla>
           </li>
         ))}
       </ul>
-      {pendiente ? (
+      <p className="banco-apuesta__salida" data-gastada={pendiente ? undefined : ''}>
         <button
           type="button"
-          className="banco-enlace"
+          className="toque"
           onClick={() => {
             alApostar(null);
           }}
         >
           Prefiero mirar sin apostar
         </button>
-      ) : (
-        <div role="status">
-          {abierta ? (
-            <p>
-              <strong>
-                <Marcado texto={resultadoDeApuesta(opciones, apuesta, respuesta.opcion)} />
-              </strong>{' '}
-              <Marcado texto={respuesta.explicacion} />
-            </p>
-          ) : (
-            <p>
-              Mira la historia hasta el final para comprobarlo, o{' '}
-              <button type="button" className="banco-enlace" onClick={alAbrir}>
-                lee ya la respuesta
-              </button>
-              .
-            </p>
-          )}
-        </div>
-      )}
+      </p>
+      <Solapa
+        rotulo={
+          pendiente ? 'La respuesta está debajo' : 'Mira la historia hasta el final o levanta la solapa'
+        }
+        sellada={pendiente}
+        levantada={!pendiente && abierta}
+        alLevantar={alAbrir}
+      >
+        <p>
+          <strong>
+            <Marcado texto={resultadoDeApuesta(opciones, pendiente ? 'pasada' : apuesta, respuesta.opcion)} />
+          </strong>{' '}
+          <Marcado texto={respuesta.explicacion} />
+        </p>
+      </Solapa>
     </div>
   );
 }

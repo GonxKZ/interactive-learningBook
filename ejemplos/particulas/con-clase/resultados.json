@@ -1,0 +1,53 @@
+{
+  "id": "particulas/con-clase",
+  "huella": "ba6a557a002f621bf923cc95a70948f86d4a111f578dfc4c4632712bf8d631dd",
+  "huellas": {
+    "manifiesto": "a24177409ec24f670ceb67ea0511b607b2420e7de75a5b027b574e953ef02974",
+    "archivos": [
+      {
+        "nombre": "particulas.cpp",
+        "huella": "9f7ba0bba2d8702ebb8154f3598c91a5102ba43692a442efb6f9a690744a316e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:19.570Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off particulas.cpp -o particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "solo-chispas",
+      "orden": "./particulas 4096 100 2026 1 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro-clases",
+      "orden": "./particulas 200 20 2026 4 | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91  -\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltas",
+      "orden": "./particulas 36 20 2026 4 sueltas | sha256sum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "d49b4a5259027d2c84fdc7deca5ce5b5d4c1edad1f1f67d26ae72f94f4158121  -\n",
+      "errores": ""
+    }
+  ]
+}

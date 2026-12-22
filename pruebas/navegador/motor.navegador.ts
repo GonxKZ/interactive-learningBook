@@ -136,6 +136,7 @@ test('dibuja en tinta y en materia, armado y despiezado, cortado y por dentro, s
 
 test('se toca la pieza: dice cuál es, se coge con la mano y vuelve a su sitio', async ({ page }) => {
   await abrir(page);
+  await pinta(page, 0);
   const visto = await page.evaluate(async () => {
     const { escena } = window;
     const llegar = (): Promise<void> =>
@@ -355,12 +356,19 @@ test('mientras la tarjeta compila no pinta ni la hace esperar', async ({ page })
     return preguntar(programa, que);
   });
   await abrir(page);
-  await page.waitForTimeout(500);
+  // Al mover el ratón se pregunta qué hay debajo en cada fotograma, también antes de que haya nada.
+  const queHay = (): Promise<string | null | undefined> =>
+    page.evaluate(() => window.escena.piezaEn(160, 115)?.pieza);
+  for (let i = 0; i < 5; i += 1) {
+    expect(await queHay()).toBeUndefined();
+    await page.waitForTimeout(100);
+  }
   expect(await page.evaluate(() => [window.motor.cuentas.imagenes, window.esperas])).toEqual([0, 0]);
   await page.evaluate(() => {
     window.compilando = false;
   });
   await pinta(page, 0);
+  expect(await queHay()).toEqual(expect.any(String));
 });
 
 test('abierto y sin nada levantado ya compila, para que la primera imagen no espere', async ({ page }) => {

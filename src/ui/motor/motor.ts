@@ -296,6 +296,8 @@ export class Motor implements Pintor {
     const { ancho, alto, semi, desvio } = this.encuadre(escena);
     const [px, py] = [(x - marco.left) / ancho, (y - marco.top) / alto];
     if (px < 0 || py < 0 || px >= 1 || py >= 1) return null;
+    // Se pregunta al mover el ratón. Hacer que la tarjeta acabe de compilar pararía la página: hasta entonces, nada.
+    if (!this.programas.esta('identidad')) return null;
     this.subirCambios(escena);
     const nx = px * 2 - 1 - desvio[0];
     const ny = 1 - py * 2 - desvio[1];

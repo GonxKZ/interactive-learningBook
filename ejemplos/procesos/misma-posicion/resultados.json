@@ -1,0 +1,45 @@
+{
+  "id": "procesos/misma-posicion",
+  "huella": "2e224a9b59298d6c9fa2a3cf933cf879cf8ac7f08dcd9bfbce0cb8a6baac27bc",
+  "huellas": {
+    "manifiesto": "91fb0e6bf066f0997ce869f9bd52071bb96cc23619daa13e134435ab7e49b6b2",
+    "archivos": [
+      {
+        "nombre": "letras.txt",
+        "huella": "c4f6fa010fb86ed9f99900dbf654759acd894604192042d5944f7c935ba41f2c"
+      },
+      {
+        "nombre": "compartida.c",
+        "huella": "8f4d0093666542a0c5892aae561fc5b2a5558abe225d07f6c9c8ac6d67ddff63"
+      },
+      {
+        "nombre": "por-separado.c",
+        "huella": "d48d405cf6910d750318da24fcbf61e3b144ca3061a96adbdcd0da042cce93ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:31.355Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compartida",
+      "orden": "gcc -std=gnu23 -Wall -Wextra compartida.c -o compartida && ./compartida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hijo:  abc\npadre: def\n",
+      "errores": ""
+    },
+    {
+      "id": "por-separado",
+      "orden": "gcc -std=gnu23 -Wall -Wextra por-separado.c -o por-separado && ./por-separado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hijo:  abc\npadre: abc\n",
+      "errores": ""
+    }
+  ]
+}

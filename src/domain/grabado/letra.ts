@@ -46,7 +46,16 @@ export function colorDeLetra(luz: number, tema: Tema): ColorDeLetra {
   return { token: '--sobre-acento', hacia: contrario, cuanto: 1 - limitar((luz - cruce) / EMPUJE.vuelta) };
 }
 
-/** Lo mismo, escrito en CSS para los dos temas. */
+/** Con más luz que esta, la letra reserva su hueco en el rayado: si no, las líneas de la cara se comen el contraste. */
+export const LUZ_CON_HUECO = 0.05;
+
+/** El color liso de una cara con esa luz. Es el del hueco de su letra. */
+export function colorDeLaCaraEnCss(luz: number): string {
+  const parte = Math.round(luz * TINTE_DE_LA_LUZ * 100);
+  return parte === 0 ? 'var(--papel)' : `color-mix(in srgb, var(--acento) ${String(parte)}%, var(--papel))`;
+}
+
+/** Lo mismo que `colorDeLetra`, escrito en CSS para los dos temas. */
 export function colorDeLetraEnCss(luz: number): string {
   const [claro, oscuro] = (['claro', 'oscuro'] as const).map((tema) => {
     const { token, hacia, cuanto } = colorDeLetra(luz, tema);

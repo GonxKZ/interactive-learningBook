@@ -227,6 +227,27 @@ probarAccionesDelLector(mesaDelTurno, fc.record({ hilo: fc.integer({ min: -1, ma
 
 Incluye acciones que no proceden (un hilo que no existe, un valor fuera de rango): `reducir` tiene que aceptarlas.
 
+### Las del dibujo
+
+Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/vistas.prueba.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.
+
+| Regla | Qué se exige |
+|---|---|
+| `dibujo` | Se dibuja en cualquier estado, también si es el de partida o si la pregunta está sin contestar, y siempre igual. No cambia lo que recibe. |
+| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. |
+| `relaciones` | Cada flecha es una relación que declara la pieza de la que sale. |
+| `cambios` | Dos estados en los que alguna pieza está distinta no se dibujan igual, ni en pantalla ni en papel. El número del paso no cuenta. |
+| `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. |
+| `viajes` | El dato sale de una pieza que existía en el paso anterior, llega a una que existe y dice qué es. |
+| `identificadores` | Ningún `id` está escrito a mano: la vista sale varias veces en la misma página. Se hacen con `useId`. |
+| `papel`, `controles` | En papel no queda ningún botón, campo ni enlace. En pantalla, todos los botones dicen qué hacen. |
+| `ajustes` | Salen en alguna escena, se leen como se ponen y, con cada valor que admiten, la mesa funciona y se dibuja. |
+| `acciones` | Lo que se ofrece en un botón cambia algo. |
+
+En Chrome se miran hasta 16 momentos de cada mesa: los que más texto llevan, que son los que se salen de su sitio, y otros repartidos. Se prueban a 320, 768 y 1280 px, con la letra al doble y en papel. Ningún rótulo pisa a otro, se corta ni se sale, y toda pieza se ve y responde al dedo. Dos momentos distintos se distinguen con los ojos: un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla. Tampoco puede haber fallos de accesibilidad de los que encuentra axe.
+
+No se comprueba que el dibujo explique bien la idea, ni que un color signifique lo mismo en toda la mesa. Eso lo mira una persona.
+
 ### Cómo se lee un fallo
 
 ```text

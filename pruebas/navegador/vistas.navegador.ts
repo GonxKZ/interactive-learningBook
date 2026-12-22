@@ -3,7 +3,9 @@
  * pueda tocar, que ningún rótulo pise a otro ni se corte, y que lo que cambia se note con los ojos. Lo que se
  * sabe sin medir ya lo ha mirado `pruebas/laboratorio/vistas.prueba.ts`.
  */
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { ARGUMENTOS_DE_CHROME, auditarCondicion } from '../../herramientas/auditoria/navegador/auditar.ts';
 import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
@@ -87,6 +89,20 @@ test('dos momentos que solo se diferencian en un atributo se ven iguales', async
   expect(await momentosQueSeVenIguales(page)).toEqual([]);
 });
 
+/**
+ * Los fallos que encuentra axe. Se le quita uno: que el texto de una pieza no esté en su nombre accesible. Pide que
+ * se pueda decir en voz alta lo que pone en un botón, y lo que lleva escrito una pieza no es su nombre sino un dato
+ * («copia 1»); el nombre completo («La copia del hilo 1: 1») lo pone el banco.
+ */
+async function fallosDeAccesibilidad(pagina: Page): Promise<readonly string[]> {
+  const { violations } = await new AxeBuilder({ page: pagina }).include('main').analyze();
+  return violations.flatMap(({ id, nodes }) =>
+    nodes
+      .filter(({ html }) => id !== 'label-content-name-mismatch' || !/^<[^>]* data-pieza=/u.test(html))
+      .map(({ html }) => `${id}: ${html}`),
+  );
+}
+
 for (const mesa of dibujadas) {
   test(`${mesa}: nada se pisa, se corta ni se sale`, async ({ browser }) => {
     const { origen, pagina } = await dibujar(mesa);
@@ -109,6 +125,7 @@ for (const mesa of dibujadas) {
       await page.goto(`${origen}${pagina}`);
       expect(await page.evaluate(piezasQueNoSeVen), `a ${width} px`).toEqual([]);
     }
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
     expect(await momentosQueSeVenIguales(page)).toEqual([]);
   });
 }

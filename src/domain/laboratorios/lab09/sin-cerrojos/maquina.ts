@@ -86,7 +86,8 @@ export function iniciar(configuracion: Configuracion): Estado {
 
 // ------------------------------------------------------------------------------ Los pasos de cada operación
 
-const conRegion = ({ recuperacion }: Configuracion): boolean =>
+/** Si los hilos avisan de cuándo entran a seguir punteros y de cuándo salen. */
+export const conRegion = ({ recuperacion }: Configuracion): boolean =>
   recuperacion === 'epocas' || recuperacion === 'rcu';
 
 /** Los pasos de una operación, en el orden en que se darían si nadie molestara. */

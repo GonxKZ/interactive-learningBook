@@ -4,6 +4,7 @@ import { ponerEnFila } from './historia.ts';
 import {
   alcanzables,
   avanzar,
+  conRegion,
   iniciar,
   nodoEn,
   operacionDe,
@@ -78,6 +79,8 @@ function protegidos(estado: Estado, hilo: number): readonly Direccion[] {
     );
     return suyo.peligros.slice(0, comprobados.length);
   }
+  // Quien mete en la pila o publica no entra: tiene direcciones, pero solo las compara.
+  if (conRegion(estado) && suyo.dentro === null) return [];
   return Object.values(suyo.registros).flatMap(({ a }) => (a === null ? [] : [a]));
 }
 

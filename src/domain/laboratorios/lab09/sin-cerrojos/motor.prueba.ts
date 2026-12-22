@@ -505,6 +505,21 @@ describe('lo que se comprueba', () => {
     expect(seRompen(conA(conRcu, 'libre'))).toEqual([PROTEGIDOS]);
   });
 
+  it.each(['epocas', 'rcu'] as const)(
+    'con %s, tener una dirección solo para compararla no protege el nodo',
+    (recuperacion) => {
+      const hilos = [[SACAR], [meter(3)]];
+      const metiendo = mover(empezar({ recuperacion, hilos, inicial: [1] }), 2);
+      const sacado = mover(metiendo, 1, 1, 1, 1, 1, 1);
+      const liberado = [RECOGER, RECOGER].reduce((uno, accion) => motor.reducir(uno, accion).estado, sacado);
+      expect(liberado.nodos[0]).toMatchObject({ direccion: 'A', estado: 'libre' });
+      expect(liberado.marcha[1]?.registros.viejo?.a).toBe('A');
+      expect(seRompen(liberado)).toEqual([]);
+      // Su CAS se entera de que la cabeza ha cambiado, y acierta a la segunda.
+      expect(mover(liberado, 2, 2).cabeza.a).toBe('B');
+    },
+  );
+
   it('una operación que devuelve lo que no toca', () => {
     const sacado = mover(empezar({ hilos: [[SACAR]], inicial: [1] }), 1, 1, 1, 1);
     const mentira: Estado = {

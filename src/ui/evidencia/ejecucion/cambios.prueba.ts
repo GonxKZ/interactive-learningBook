@@ -105,7 +105,7 @@ describe('una lista enlazada que crece y se vacía', () => {
     expect(impresion?.datos).toEqual([
       {
         fuentes: [
-          { clase: 'dato', id: 'marco-1/p@31', camino: true },
+          { clase: 'dato', id: 'marco-1/p:31', camino: true },
           { clase: 'dato', id: 'bloque-3/0.valor', camino: false },
         ],
         texto: '30',

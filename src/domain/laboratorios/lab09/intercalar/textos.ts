@@ -245,6 +245,19 @@ export function narrar(suceso: Suceso): Narracion {
     }
     case 'acaba':
       return { texto: contarFinal(suceso.final, suceso.circulo), piezas: ['finales'] };
+    case 'da-vueltas': {
+      const quienes = suceso.esperan.map(
+        ({ hilo, lugar }) => `el hilo ${hilo} no sale con lo último que hay en \`${lugar}\``,
+      );
+      const siempre =
+        quienes.length === 1
+          ? 'Si no lee otra cosa, dará vueltas para siempre.'
+          : 'Si no leen otra cosa, darán vueltas para siempre.';
+      return {
+        texto: `Ya nadie va a cambiar nada: ${enumerar(quienes)}. ${siempre}`,
+        piezas: [...suceso.esperan.map(({ hilo }) => `hilo-${hilo}`), 'finales'],
+      };
+    }
     case 'no-puede': {
       const { hilo, variable, valor } = suceso;
       const hacerlo = suceso.lee ? `leer ese ${valor} en` : `poner su ${valor} en ese sitio de`;

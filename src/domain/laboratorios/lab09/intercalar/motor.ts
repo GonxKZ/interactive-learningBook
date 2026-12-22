@@ -5,6 +5,7 @@
  */
 import type { Motor, Transicion } from '../../nucleo/motor.ts';
 import {
+  atrapados,
   CARRERA,
   circuloDeEsperas,
   desenlace,
@@ -82,8 +83,11 @@ function sucesosDe(estado: Estado, dado: PasoDado): readonly Suceso[] {
         };
     }
   };
+  const esperan = atrapados(estado.programa, dado.ejecucion);
   const alAcabar = (): readonly Suceso[] => {
-    if (pasosPosibles(estado.programa, estado.regla, dado.ejecucion).length > 0) return [];
+    if (pasosPosibles(estado.programa, estado.regla, dado.ejecucion).length > 0) {
+      return esperan.length === 0 ? [] : [{ tipo: 'da-vueltas', esperan }];
+    }
     const circulo = circuloDeEsperas(estado.programa, dado.ejecucion);
     return [{ tipo: 'acaba', final: desenlace(estado.programa, dado.ejecucion), circulo }];
   };
@@ -179,6 +183,8 @@ const alternativas = ({ programa, regla, ejecucion }: Estado): readonly Accion[]
  */
 function siguiente({ programa, regla, metas, ejecucion }: Estado): Accion | null {
   for (const meta of metas) {
+    // Dando vueltas ya se está en el final que se busca, aunque se pueda seguir.
+    if (explorar(programa, regla)?.desde(ejecucion)?.get(meta)?.pasos === 0) return null;
     const paso = pasoHacia(programa, regla, ejecucion, meta);
     if (paso !== null) return aAccion(paso);
   }

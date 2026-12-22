@@ -3,9 +3,10 @@
  * paso. Cada hilo es una lista de líneas; cada línea hace como mucho un acceso a memoria compartida.
  *
  * Los bucles de espera y los cerrojos se escriben como una sola línea, y el motor solo enseña la vuelta
- * que acaba. No se pierde ningún final: si a una ejecución se le quitan las vueltas fallidas, lo que queda
- * sigue siendo una ejecución válida que termina igual. Una carga fallida no escribe nada, y el `exchange(1)`
- * fallido de un cerrojo escribe el mismo 1 que acaba de leer.
+ * que acaba. Con eso no se pierde ningún final de los que terminan: si a una ejecución se le quitan las vueltas
+ * fallidas, lo que queda sigue siendo una ejecución válida que termina igual. Una carga fallida no escribe
+ * nada, y el `exchange(1)` fallido de un cerrojo escribe el mismo 1 que acaba de leer. Las ejecuciones en que
+ * el bucle no acaba nunca son un final aparte, que pone `atrapados`.
  */
 
 /** Órdenes de memoria de C++ que el motor sabe tratar. `consume` queda fuera: ver la ficha. */

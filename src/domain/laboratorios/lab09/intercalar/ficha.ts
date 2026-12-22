@@ -16,7 +16,7 @@ export const ficha: FichaDeMesa = {
     'Una lectura nunca devuelve algo que todavía no se ha escrito en la historia. ARMv8 sí deja que una lectura espere mientras se hace una escritura posterior, y RC11 lo prohíbe para no admitir valores salidos de la nada. En la prueba LB con `relaxed`, a ARMv8 le falta aquí el final en que los dos hilos leen 1. La norma de C++ tampoco lo impide: solo recomienda que no salgan valores que dependan de sí mismos, y aquí los dos unos son constantes.',
     '`memory_order_consume`. La propia norma avisa de que nadie ha conseguido que rinda más que `acquire`, y recomienda usar `acquire`.',
     'El compilador. Aquí cada línea se traduce por su cuenta, y uno de verdad puede juntar, quitar o cambiar de sitio accesos si el resultado sigue siendo uno de los permitidos.',
-    'Las vueltas de un bucle de espera que no salen. Solo se cuenta la lectura con la que el hilo sale del bucle.',
+    'Las vueltas de un bucle de espera que no salen, una por una. Se cuenta la lectura con la que el hilo sale y, si lo último que hay en la variable no lo deja salir, también el final en que se queda dando vueltas.',
     'El tiempo. Que un hilo avance antes en la mesa no hace que ocurra antes: solo cuentan las flechas.',
   ],
   matices: [

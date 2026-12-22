@@ -6,9 +6,11 @@
  * dice en cada momento qué puede salir aún, y el piloto automático sabe ir hacia un final concreto.
  */
 import {
+  atrapados,
   avisoDe,
   darPaso,
   desenlace,
+  ESPERA,
   iniciarEjecucion,
   opcionesDe,
   pasosPosibles,
@@ -74,6 +76,9 @@ function recorrer(programa: Programa, regla: Regla): Tabla | null {
     const pasos = pasosPosibles(programa, regla, ejecucion);
     if (pasos.length === 0) {
       alcance.set(desenlace(programa, ejecucion), { pasos: 0, atrasos: 0 });
+    } else if (atrapados(programa, ejecucion).length > 0) {
+      // Todavía pueden salir leyendo algo viejo, pero también dar vueltas para siempre con lo último.
+      alcance.set(ESPERA, { pasos: 0, atrasos: 0 });
     }
     for (const paso of pasos) {
       const siguiente = visitar(paso.ejecucion);

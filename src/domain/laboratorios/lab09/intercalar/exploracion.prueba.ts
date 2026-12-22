@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARRERA, darPaso, iniciarEjecucion, type Paso } from './ejecucion.ts';
+import { CARRERA, darPaso, ESPERA, iniciarEjecucion, type Paso } from './ejecucion.ts';
 import {
   claveDeEjecucion,
   compararFinales,
@@ -9,7 +9,8 @@ import {
   pasoHacia,
 } from './exploracion.ts';
 import type { Ejecucion } from './grafo.ts';
-import type { Programa } from './programa.ts';
+import { REGLAS } from './ordenes.ts';
+import type { Instruccion, Programa } from './programa.ts';
 import {
   bandera,
   contador,
@@ -67,6 +68,30 @@ describe('la tabla de finales', () => {
   it('es la misma para dos programas iguales y otra para otra regla', () => {
     expect(explorar(cruzados(SINCRONIZADO), 'cpp')).toBe(tabla);
     expect(explorar(programa, 'armv8')?.finales).not.toContain(LOS_DOS_CEROS);
+  });
+
+  it('un bucle que no llega a salir también es un final, además de los que salen leyendo algo viejo', () => {
+    const guardar = (valor: number): Instruccion => ({
+      tipo: 'guardar',
+      variable: 'x',
+      valor,
+      orden: 'relaxed',
+    });
+    const conBucle = (bucle: Instruccion, ...valores: readonly number[]): Programa => ({
+      variables: [{ nombre: 'x', atomica: true }],
+      hilos: [valores.map(guardar), [bucle]],
+      observar: ['x'],
+    });
+    const esperar: Instruccion = { tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' };
+    const girar: Instruccion = { tipo: 'girar', variable: 'x', orden: 'relaxed' };
+    for (const regla of REGLAS) {
+      const finales = (programa: Programa) => explorar(programa, regla)?.finales;
+      expect(finales(conBucle(esperar, 1, 2)), regla).toEqual([ESPERA, 'x = 2']);
+      // Si lo último lo deja salir, acaba saliendo.
+      expect(finales(conBucle(esperar, 2, 1)), regla).toEqual(['x = 1']);
+      expect(finales(conBucle(girar, 2, 1)), regla).toContain(ESPERA);
+      expect(finales(conBucle(girar, 1, 2)), regla).not.toContain(ESPERA);
+    }
   });
 
   it('se rinde si hay demasiados grafos', () => {

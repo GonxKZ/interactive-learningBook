@@ -196,6 +196,26 @@ function accesoDe(instruccion: Instruccion, registros: Readonly<Record<string, n
   }
 }
 
+/**
+ * Los hilos que darían vueltas para siempre si nadie más hace nada: cada uno espera en un bucle o en un
+ * cerrojo, y lo último que hay en su variable no lo deja salir. Vacío si alguno puede cambiar algo todavía.
+ */
+export function atrapados(
+  programa: Programa,
+  { hilos, modificaciones, ...resto }: Ejecucion,
+): readonly { readonly hilo: number; readonly lugar: string }[] {
+  const quedan = hilos.flatMap(({ siguiente, registros }, posicion) => {
+    const instruccion = programa.hilos[posicion]?.[siguiente];
+    if (instruccion === undefined) return [];
+    const lugar = lugarDe(instruccion) ?? '';
+    const ultima = buscarEvento({ hilos, modificaciones, ...resto }, modificaciones[lugar]?.at(-1) ?? null);
+    const sale = accesoDe(instruccion, registros).acaba(ultima?.escrito ?? 0);
+    return [{ hilo: posicion + 1, lugar, sale }];
+  });
+  if (resto.carrera !== null || quedan.some(({ sale }) => sale)) return [];
+  return quedan.map(({ hilo, lugar }) => ({ hilo, lugar }));
+}
+
 function ultimaVallaDeLiberacion(hilo: Hilo): IdEvento | null {
   return hilo.eventos.findLast(({ clase, orden }) => clase === 'valla' && libera(orden))?.id ?? null;
 }

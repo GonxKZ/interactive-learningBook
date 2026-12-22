@@ -648,6 +648,36 @@ describe('los finales', () => {
     expect(avisa(enMedioDeDos(true), 'armv8')).toBe(false);
   });
 
+  it('cuentan también quedarse dando vueltas, aunque todavía se pueda salir', () => {
+    const programa: Programa = {
+      variables: [{ nombre: 'x', atomica: true }],
+      hilos: [
+        [
+          { tipo: 'guardar', variable: 'x', valor: 1, orden: 'relaxed' },
+          { tipo: 'guardar', variable: 'x', valor: 2, orden: 'relaxed' },
+        ],
+        [{ tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' }],
+      ],
+      observar: ['x'],
+    };
+    const girando = jugar(programa, [
+      [1, null],
+      [1, null],
+    ]);
+    expect(mirar(girando, 'finales/se-quedan-esperando')).toMatchObject({
+      valor: 'Puede salir todavía',
+      explicacion:
+        'Basta con no leer nunca otra cosa que lo último: con ese valor no se sale, y ya nadie lo va a cambiar.',
+    });
+    expect(valor(girando, 'finales')).toBe('Quedan 2 posibles de 2');
+    const haSalido = jugar(programa, [
+      [1, null],
+      [1, null],
+      [2, linea(1, 1)],
+    ]);
+    expect(valor(haSalido, 'finales/se-quedan-esperando')).toBe('Ya no puede salir');
+  });
+
   it('dicen quién lo permite', () => {
     const { cifras } = mirar(jugar(cruzados(SINCRONIZADO), []), 'finales/r1-0-r2-0');
     expect(cifras?.map(({ nombre, valor: suyo, categoria }) => [nombre, suyo, categoria])).toEqual([

@@ -78,6 +78,12 @@ export type Suceso =
       /** Hilos que se esperan unos a otros en círculo; vacío si no los hay. */
       readonly circulo: readonly number[];
     }
+  /** Solo quedan hilos que esperan, y con lo último que hay no sale ninguno. */
+  | {
+      readonly tipo: 'da-vueltas';
+      readonly esperan: readonly { readonly hilo: number; readonly lugar: string }[];
+    }
+  /** Lo que se ha intentado y no procede. */
   | (DeUnaLinea & {
       readonly tipo: 'no-puede';
       readonly variable: string;

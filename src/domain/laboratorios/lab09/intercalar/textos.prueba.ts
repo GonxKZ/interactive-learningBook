@@ -200,6 +200,16 @@ describe('cuando nadie puede seguir', () => {
   });
 });
 
+it('si son varios los que dan vueltas, los nombra a todos', () => {
+  const esperan = [
+    { hilo: 1, lugar: 'x' },
+    { hilo: 3, lugar: 'y' },
+  ];
+  expect(narrar({ tipo: 'da-vueltas', esperan }).texto).toBe(
+    'Ya nadie va a cambiar nada: el hilo 1 no sale con lo último que hay en `x` y el hilo 3 no sale con lo último que hay en `y`. Si no leen otra cosa, darán vueltas para siempre.',
+  );
+});
+
 describe('las piezas que señala cada suceso', () => {
   const [lineaDos, inicial] = ['hilo-1/linea-2', 'variable-x/inicial'] as const;
   const suya = { hilo: 1, linea: 2 };
@@ -255,6 +265,7 @@ describe('las piezas que señala cada suceso', () => {
     [{ tipo: 'suelta', ...suya, cerrojo: 'm', fuente: null }, ['hilo-1', lineaDos, 'variable-m']],
     [{ tipo: 'salta', ...suya, registro: 'r1', vale: 0, hacia: 1 }, [lineaDos]],
     [{ tipo: 'acaba', final: 'r1 = 1', circulo: [] }, ['finales']],
+    [{ tipo: 'da-vueltas', esperan: [{ hilo: 2, lugar: 'x' }] }, ['hilo-2', 'finales']],
     [{ tipo: 'se-sincroniza', ...suya, con: 'hilo-12/linea-1' }, ['hilo-12/linea-1', lineaDos]],
   ] as const)('$0.tipo', (suceso, piezas) => {
     expect(narrar(suceso).piezas).toEqual(piezas);

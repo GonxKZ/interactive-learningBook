@@ -519,7 +519,9 @@ function situacionDe(
   const { programa, regla, ejecucion } = estado;
   const tabla = explorar(programa, regla);
   const faltan = tabla?.desde(ejecucion)?.get(final)?.pasos;
-  if (faltan === 0) return { situacion: 'ha-salido', faltan };
+  // Dando vueltas ya se está en ese final, pero el hilo todavía puede salir del bucle.
+  const puedeSeguir = faltan === 0 && pasosPosibles(programa, regla, ejecucion).length > 0;
+  if (faltan === 0 && !puedeSeguir) return { situacion: 'ha-salido', faltan };
   if (faltan !== undefined) return { situacion: 'posible', faltan };
   return { situacion: (tabla?.finales.includes(final) ?? false) ? 'descartado' : 'prohibido', faltan: 0 };
 }
@@ -559,6 +561,9 @@ function explicarFinal(estado: Estado, final: string, situacion: Situacion, falt
         ? 'La historia ha topado con una carrera de datos, y ahí se acaba.'
         : 'Esta historia ha acabado así.';
     case 'posible':
+      if (faltan === 0) {
+        return 'Basta con no leer nunca otra cosa que lo último: con ese valor no se sale, y ya nadie lo va a cambiar.';
+      }
       return `Desde aquí se llega en ${faltan === 1 ? 'un paso' : `${faltan} pasos`}, como poco.`;
     case 'descartado':
       return 'El programa puede acabar así, pero no después de lo que ya ha pasado en esta historia.';

@@ -214,6 +214,44 @@ describe('los cerrojos', () => {
 });
 
 describe('esperar para siempre', () => {
+  const x = [{ nombre: 'x', atomica: true }] as const;
+  const guardar = (valor: number): Instruccion => ({
+    tipo: 'guardar',
+    variable: 'x',
+    valor,
+    orden: 'relaxed',
+  });
+  const unoYDos: Programa = {
+    variables: x,
+    hilos: [[guardar(1), guardar(2)], [{ tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' }]],
+    observar: ['x'],
+  };
+  const VUELTAS =
+    'Ya nadie va a cambiar nada: el hilo 2 no sale con lo último que hay en `x`. Si no lee otra cosa, dará vueltas para siempre.';
+
+  it('avisa cuando el hilo que espera puede no salir nunca', () => {
+    const antes = hacer(empezar(unoYDos), avanzar(1));
+    expect(loQueCuenta(antes, avanzar(1))).toEqual(['El hilo 1 escribe 2 en `x`.', VUELTAS]);
+    // Intercalando línea a línea no hay otra cosa que leer, y ahí se acaba.
+    const enFila = hacer(empezar(unoYDos, 'sc'), avanzar(1));
+    expect(loQueCuenta(enFila, avanzar(1))).toEqual([
+      'El hilo 1 escribe 2 en `x`.',
+      'Nadie puede seguir y queda algún hilo esperando.',
+    ]);
+  });
+
+  it('no avisa si lo último lo deja salir ni si alguien puede cambiarlo todavía', () => {
+    expect(loQueCuenta(empezar(unoYDos), avanzar(1))).toHaveLength(1);
+    const alReves: Programa = { ...unoYDos, hilos: [[guardar(2), guardar(1)], unoYDos.hilos[1] ?? []] };
+    expect(loQueCuenta(hacer(empezar(alReves), avanzar(1)), avanzar(1))).toHaveLength(1);
+  });
+
+  it('el piloto se para ahí si es lo que busca', () => {
+    const girando = hacer(empezar(unoYDos, 'cpp', ['se quedan esperando']), avanzar(1), avanzar(1));
+    expect(motor.siguiente(girando)).toBeNull();
+    expect(motor.siguiente({ ...girando, metas: [] })).toEqual(avanzar(2, linea(1, 1)));
+  });
+
   it('esperar un cerrojo que se llevó quien ya ha terminado no es un interbloqueo', () => {
     const cerrar = { tipo: 'bloquear', cerrojo: 'm' } as const;
     const sinSoltar: Programa = { variables: [], cerrojos: ['m'], hilos: [[cerrar], [cerrar]] };

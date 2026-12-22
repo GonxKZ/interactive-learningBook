@@ -103,6 +103,12 @@ export interface Cuerpo {
   readonly pasos: readonly Paso[];
   /** A qué pasos se puede ir desde cada uno. */
   readonly siguientes: readonly (readonly number[])[];
+  /** Dónde se cierra cada bloque, y a qué pasos se va desde justo antes de la llave y desde justo después. */
+  readonly llaves: readonly {
+    readonly linea: number;
+    readonly antes: readonly number[];
+    readonly despues: readonly number[];
+  }[];
   readonly regiones: number;
   readonly duran: readonly Dura[];
   /** Lo que se sabe de las regiones de la firma sin mirar el cuerpo. */

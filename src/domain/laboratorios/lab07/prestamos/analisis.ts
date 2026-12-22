@@ -77,14 +77,15 @@ function llegaA({ duran }: Cuerpo, desde: Region): ReadonlySet<Region> {
 }
 
 /**
- * Los pasos que ocupa la banda. Para `rustc`, un préstamo se acaba en cuanto choca, porque lo prestado ha muerto o es
- * otro. Para quien mira el dibujo sigue haciendo falta hasta su último uso, y ese es justo el problema.
+ * Los pasos a los que se llega con el préstamo en vigor. Para `rustc`, un préstamo se acaba en cuanto choca, porque lo
+ * prestado ha muerto o es otro. Para quien mira el dibujo sigue haciendo falta hasta su último uso, y ese es justo el
+ * problema.
  */
 function ocupa(
   { cuerpo, comprobacion }: FuncionComprobada,
   cual: number,
   prestamo: Prestamo,
-): readonly number[] {
+): ReadonlySet<number> {
   const region = comprobacion.regiones[prestamo.region] ?? new Set();
   const ocupados = new Set(prestamo.puntos);
   const choques = comprobacion.errores.flatMap((error) => (error.prestamo === cual ? [error.paso] : []));
@@ -95,7 +96,30 @@ function ocupa(
         ocupados.add(siguiente);
         pendientes.add(siguiente);
       }
-  return [prestamo.paso, ...ocupados];
+  return ocupados;
+}
+
+/**
+ * Las líneas por las que pasa la banda. Las llaves y las líneas en blanco no tienen pasos, pero el préstamo sigue en
+ * vigor al pasar por ellas: en una llave cuenta lo que hay antes y después, y en una línea en blanco, lo que viene detrás.
+ */
+function lineasDe({ pasos, llaves }: Cuerpo, nace: number, vivos: ReadonlySet<number>): readonly number[] {
+  const estaVivo = (paso: number): boolean => vivos.has(paso);
+  const suyas = new Set(pasos.flatMap(({ linea }, paso) => (paso === nace || estaVivo(paso) ? [linea] : [])));
+  const alEntrar = new Map<number, boolean>();
+  pasos.forEach(({ linea }, paso) => {
+    if (!alEntrar.has(linea)) alEntrar.set(linea, estaVivo(paso));
+  });
+  for (const { linea, antes, despues } of llaves) {
+    if ([...antes, ...despues].some(estaVivo)) suyas.add(linea);
+    if (!alEntrar.has(linea)) alEntrar.set(linea, antes.some(estaVivo));
+  }
+  const escritas = deMenorAMayor(alEntrar.keys());
+  escritas.forEach((linea, lugar) => {
+    const anterior = escritas[lugar - 1] ?? linea;
+    if (alEntrar.get(linea) === true) for (let una = anterior + 1; una < linea; una++) suyas.add(una);
+  });
+  return deMenorAMayor(suyas);
 }
 
 /** Entre que se reserva y que se usa, ¿alguien mira lo prestado? */
@@ -114,7 +138,7 @@ function bandasDe(funcion: Funcion, primera: number, reglas: Reglas): ReadonlyMa
   const culpables = new Set(comprobacion.errores.map(({ prestamo }) => prestamo));
   const deFuera = [ESTATICA, ...cuerpo.universales.map(({ region }) => region)];
   comprobacion.prestamos.forEach((prestamo, cual) => {
-    const lineas = deMenorAMayor(ocupa(funcion, cual, prestamo).map((paso) => lineaDe(cuerpo, paso)));
+    const lineas = lineasDe(cuerpo, prestamo.paso, ocupa(funcion, cual, prestamo));
     const de = nombradas.get(prestamo.sitio.local) ?? null;
     const reservado = miranEntreMedias(cuerpo, prestamo);
     // Los que nacen y mueren dentro de una sentencia, como el de `v.len()`, no se dibujan si no enseñan nada.
@@ -290,6 +314,7 @@ export function analizar(codigo: string, reglas: Reglas): Analisis {
     banda: null,
     sitio: null,
     antes: [],
+    mudado: null,
   }));
   for (const { cuerpo, comprobacion } of veredicto.funciones) {
     const conNombre = cuerpo.locales.flatMap(({ nombre }, local) => (nombre === null ? [] : [local]));
@@ -304,13 +329,14 @@ export function analizar(codigo: string, reglas: Reglas): Analisis {
     mudanzas.push(...mudanzasDe(funcion));
     permisos.push(...permisosDe(funcion, suyas));
     fallos.push(
-      ...comprobacion.errores.map(({ codigo: cual, linea, paso, prestamo, sitio, antes }) => ({
+      ...comprobacion.errores.map(({ codigo: cual, linea, paso, prestamo, sitio, antes, mudado = null }) => ({
         codigo: cual,
         linea,
         seVe: Math.max(linea, lineaDe(cuerpo, paso)),
         banda: prestamo === null ? null : (suyas.get(prestamo)?.id ?? null),
         sitio: sitio === null ? null : escribirSitio(cuerpo, sitio),
         antes,
+        mudado,
       })),
     );
   }

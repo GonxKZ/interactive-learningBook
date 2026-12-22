@@ -1,5 +1,5 @@
 /** Los datos de la mesa: un programa, hasta dónde se ha leído y lo que dice de él la comprobación de préstamos. */
-import type { Codigo, Reglas } from './comprobar.ts';
+import type { Codigo, Mudado, Reglas } from './comprobar.ts';
 import type { ErrorDeDeclaracion } from './firmas.ts';
 import type { NoSeEntiende } from './lenguaje.ts';
 
@@ -41,6 +41,8 @@ export interface Fallo {
   readonly sitio: string | null;
   /** Las líneas que lo provocaron antes, como la del movimiento que dejó vacía la variable. */
   readonly antes: readonly number[];
+  /** Dónde cae ese movimiento respecto al uso. Sin él, `null`. */
+  readonly mudado: Mudado | null;
 }
 
 export interface Variable {
@@ -130,8 +132,7 @@ export type Suceso =
   | { readonly tipo: 'vuelve'; readonly piezas: readonly string[] }
   | {
       readonly tipo: 'no-se-entiende';
-      readonly linea: number;
-      readonly porque: string;
+      readonly porque: NoSeEntiende;
       readonly piezas: readonly string[];
     }
   | { readonly tipo: 'no-hay-linea'; readonly linea: number }

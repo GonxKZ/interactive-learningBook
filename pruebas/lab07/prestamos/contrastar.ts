@@ -3,15 +3,16 @@
  *
  *   node pruebas/lab07/prestamos/contrastar.ts [familia]
  *
- * Con el nombre de una familia (`casos`, `sueltos`, `cuidadosos` o `firmas`) repite esa y deja las demás como están.
+ * Con el nombre de una familia (`casos`, `sueltos`, `cuidadosos`, `firmas`, `anidados` o `negados`) repite esa y deja las
+ * demás como están.
  * El resultado queda en `realidad.json`, y `contraste.prueba.ts` comprueba el motor contra él sin necesitar Rust.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { z } from 'zod';
-import { CASOS } from './casos.ts';
+import { CASOS, NEGADOS } from './casos.ts';
 import { antesDe, FAMILIAS, programaDe, resumir, segunElMotor } from './resumen.ts';
 import type { Familia } from './resumen.ts';
-import { preguntarARustc, versionDeRustc } from './rustc.ts';
+import { preguntarARustc, preguntarPorUno, versionDeRustc } from './rustc.ts';
 
 const TANDA = 250;
 const decir = (linea: string): boolean => process.stdout.write(`${linea}\n`);
@@ -20,6 +21,7 @@ const TOTALES: Readonly<Record<Familia, number>> = {
   sueltos: 3000,
   cuidadosos: 3000,
   firmas: 1500,
+  anidados: 2000,
 };
 
 function preguntar(familia: Familia): readonly string[] {
@@ -42,7 +44,9 @@ const guardada = z
   .parse(existsSync(archivo) ? JSON.parse(readFileSync(archivo, 'utf8')) : {});
 const [pedida] = process.argv.slice(2);
 const pedidas = FAMILIAS.filter((familia) => pedida === undefined || pedida === familia);
-if (pedidas.length === 0) throw new Error(`No hay ninguna familia «${pedida ?? ''}»: ${FAMILIAS.join(', ')}`);
+const conNegados = pedida === undefined || pedida === 'negados';
+if (pedidas.length === 0 && !conNegados)
+  throw new Error(`No hay ninguna familia «${pedida}»: ${FAMILIAS.join(', ')}, negados`);
 
 for (const familia of pedidas) {
   const dice = preguntar(familia);
@@ -53,4 +57,6 @@ for (const familia of pedidas) {
   for (const numero of distintos)
     decir(`  ${numero}\n    motor ${segunElMotor(familia, numero)}\n    rustc ${dice[numero] ?? ''}`);
 }
+// Estos van de uno en uno: con un error así, `rustc` no llega a mirar los préstamos de ninguno.
+if (conNegados) guardada['negados'] = NEGADOS.map((programa) => resumir(preguntarPorUno(programa)));
 writeFileSync(archivo, `${JSON.stringify({ ...guardada, version: versionDeRustc() }, null, 2)}\n`);

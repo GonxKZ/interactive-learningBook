@@ -14,6 +14,8 @@ fn primero(v: &Vec<i32>) -> &i32 { &v[0] }
 fn elige<'a>(a: &'a i32, b: &'a i32) -> &'a i32 { if *a > *b { return a; } b }
 fn come(s: String) {}
 fn hueco(v: &mut Vec<i32>) -> &mut i32 { &mut v[0] }
+fn apunta<'a>(a: &mut &'a i32, b: &'a i32) { *a = b; }
+fn junta(a: String, b: String) {}
 `;
 
 const EN_MAIN = [
@@ -102,6 +104,31 @@ const EN_MAIN = [
   'let mut v = vec![1]; let m = M { m: &mut v }; let n = m; m.m.push(1); m.m.push(2);',
   'let r = &(1 + 2); let q = elige(&3, &(4 * 5)); println!("{} {}", r, q);',
   'let n = 1; let q; { q = &(n + 2); } println!("{}", q);',
+  // `a += 1` lee y escribe a la vez, y `rustc` se queja una sola vez.
+  'let mut a = 1; let r = &mut a; a += 1; println!("{}", r);',
+  'let mut a = 1; let r = &a; a += 1; println!("{}", r);',
+  'let mut a = 1; let r = &mut a; a = a + 1; println!("{}", r);',
+  'let a = 1; let r = &a; a += 1; println!("{}", r);',
+  'let mut p = P { x: 1, s: String::new(), t: String::new() }; let r = &mut p; p.x += 1; r.x = 2;',
+  'let mut a = 1; let r = &mut a; let q = &mut *r; *r *= 2; *q = 1;',
+  // Con un `!` delante, `rustc` cambia el orden de las ramas.
+  'let s = String::new(); drop(s); if !(1 < 2) { come(s); } else { come(s); }',
+  'let s = String::new(); drop(s); if !!(1 < 2) { come(s); } else { come(s); }',
+  'let s = String::new(); drop(s); while !(1 < 2) { come(s); } come(s);',
+  // Una referencia compartida que va a un sitio con tipo se vuelve a prestar, y para eso hay que leerla.
+  'let n = 1; let mut r = &n; apunta(&mut r, r);',
+  'let n = 1; let mut r = &n; let q = &mut r; let t: &i32 = r; *q = &n;',
+  'let n = 1; let mut r = &n; let q = &mut r; let t = r; *q = &n;',
+  'let n = 1; let mut r = &n; let q = &mut r; let t = vec![r, r]; *q = &n;',
+  'let n = 1; let mut r = &n; let q = &mut r; let t = R { r: r }; *q = &n;',
+  // `&6` puede durar lo que haga falta, también detrás de un `&mut`.
+  'let n = 1; apunta(&mut &6, &n);',
+  'let r = &mut &0; { let n = 1; *r = &n; }',
+  'let mut r = &6; { let n = 1; r = &n; } println!("{}", r);',
+  // Un valor se gasta dos veces en la misma línea.
+  'let s = String::new(); junta(s, s);',
+  'let s = String::new(); let v = vec![s, s];',
+  'let x = &&1; let y = &&mut 2; println!("{} {} {}", x, y, &Box::new(true));',
 ];
 const ENTEROS = [
   "fn f() -> &'static i32 { let x = 1; &x }",
@@ -141,6 +168,16 @@ const ENTEROS = [
   "fn f(a: Vec<i32>) -> &'static mut Vec<i32> { return &mut a; }",
   "fn f<'a, 'b>(a: &'a i32, b: &'b i32, c: &i32) -> &'b i32 {\n if *a > 1 { return c; }\n a }",
   "fn f<'a>(mut p: &'a String) -> &'a String {\n let s = &mut String::from(\"a\");\n p = &*s;\n &*s }",
+  "struct R<'a> { r: &'a i32 }\nfn f(x: &i32) -> R<'_> { R { r: x } }",
+  "fn f(x: &'_ i32) -> &'_ i32 { let r: &'_ i32 = x; r }",
+  "struct R { r: &'_ i32 }",
+  "fn f() -> &'_ i32 { &1 }",
+  "fn f(a: &'_ i32, b: &'_ i32) -> &'_ i32 { a }",
+  'struct P { x: i32, s: String }\nstruct N { v: Vec<i32>, p: P }\nfn f(n: N) {\n drop(n.v);\n drop(n.p.s);\n println!("{}", n.p.s);\n let m = n; }',
+  'struct P { x: i32, s: String }\nstruct N { v: Vec<i32>, p: P }\nfn f(n: N) {\n drop(n.p.s);\n drop(n.v);\n println!("{}", n.v.len());\n let m = n; }',
+  'struct A { b: Box<A> }\nstruct B { b: Vec<B> }',
+  "struct A<'a> { b: &'a A<'a> }",
+  'fn f() { let x: usize = 18446744073709551615; let y = 2147483647; }',
 ];
 
 /** Un programa de `EN_MAIN` como lo escribiría cualquiera: una sentencia por línea. */
@@ -150,4 +187,48 @@ const repartir = (cuerpo: string): string =>
 export const CASOS: readonly string[] = [
   ...EN_MAIN.map((cuerpo) => `${DECLARACIONES}fn main() {\n${repartir(cuerpo)}\n}`),
   ...ENTEROS,
+];
+
+/** Lo que `rustc` rechaza sin llegar a mirar los préstamos. La mesa tiene que decir que tampoco compila. */
+const EN_MAIN_NEGADOS = [
+  'let v = vec![1, 2]; println!("{}", v);',
+  'let p = &P { x: 1, s: String::new(), t: String::new() }; println!("{}", p);',
+  'println!("{}", come(String::new()));',
+  'let x = 3000000000;',
+  'let x = 2147483648;',
+  'let v = vec![1, 2147483648];',
+  'let x: usize = 18446744073709551616;',
+  'println!("a\\q");',
+  'println!("a\\x4g");',
+  'println!("{}");',
+  'println!("{}", 1, 2);',
+  'let x = y;',
+  'break;',
+  "let r: &'a i32 = &1;",
+  'let p = P { x: 1 };',
+  'let p = P { x: 1, x: 2, s: String::new(), t: String::new() };',
+  'let p = P { x: 1, s: String::new(), t: String::new(), z: 1 };',
+  'let p = Q { x: 1 };',
+  'come();',
+  'String::new(1);',
+];
+export const NEGADOS: readonly string[] = [
+  ...EN_MAIN_NEGADOS.map((cuerpo) => `${DECLARACIONES}fn main() {\n${repartir(cuerpo)}\n}`),
+  'struct A { b: A }',
+  'struct A { b: B }\nstruct B { a: A }',
+  "struct A<'a> { n: i32 }",
+  "struct A<'a> { v: Vec<A<'a>> }",
+  "struct A<'a, 'b> { a: &'a i32 }",
+  "struct B<'a, 'b> { b: &'a i32, a: A<'b, 'a> }\nstruct A<'a, 'b> { v: Vec<B<'b, 'a>> }",
+  'fn f(a: i32, a: i32) {}',
+  'struct A { a: i32, a: i32 }',
+  "fn f<'a, 'a>(x: &'a i32) {}",
+  "struct A<'a, 'a> { x: &'a i32 }",
+  "fn f<'static>(x: &'static i32) {}",
+  "fn f<'_>(x: &'_ i32) {}",
+  'fn f() {}\nfn f() {}',
+  'struct A { x: i32 }\nstruct A { x: i32 }',
+  'fn main(x: i32) {}',
+  'fn main() -> i32 { 3 }',
+  "fn main<'a>() {}",
 ];

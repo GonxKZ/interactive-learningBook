@@ -1,4 +1,5 @@
 /** Las declaraciones de un programa: estructuras y firmas, con los tiempos de vida que se escriben y los que se callan. */
+import { FueraDeLaMesa } from './lenguaje.ts';
 import type { Programa, TipoEscrito } from './lenguaje.ts';
 import { ESTATICA } from './mir.ts';
 import type { Region, Tipo } from './mir.ts';
@@ -31,16 +32,7 @@ export interface Declaraciones {
   readonly funcionesMalas: ReadonlySet<string>;
 }
 
-/** Lo que no está en el trozo de Rust de la mesa. No sale del módulo que lo lanza. */
-export class FueraDeLaMesa extends Error {
-  readonly linea: number;
-  constructor(linea: number, porque: string) {
-    super(porque);
-    this.linea = linea;
-  }
-}
-
-/** Qué región corresponde a cada nombre, y qué se hace cuando no hay ninguno escrito. */
+/** Qué región corresponde a cada nombre, y qué se hace cuando no hay ninguno escrito o se ha escrito `'_`. */
 export interface Regiones {
   readonly deNombre: (nombre: string) => Region;
   readonly callada: () => Region;
@@ -56,6 +48,8 @@ export function traducirTipo(
   linea: number,
 ): Tipo {
   const traducir = (otro: TipoEscrito): Tipo => traducirTipo(otro, aridades, regiones, linea);
+  const deRegion = (nombre: string | null): Region =>
+    nombre === null || nombre === '_' ? regiones.callada() : regiones.deNombre(nombre);
   switch (escrito.tipo) {
     case 'nada':
       return { clase: 'nada' };
@@ -65,8 +59,7 @@ export function traducirTipo(
       return { clase: 'box', de: traducir(escrito.de) };
     case 'referencia': {
       const { region, exclusiva, a } = escrito;
-      const suya = region === null ? regiones.callada() : regiones.deNombre(region);
-      return { clase: 'referencia', exclusiva, region: suya, a: traducir(a) };
+      return { clase: 'referencia', exclusiva, region: deRegion(region), a: traducir(a) };
     }
     case 'nombre': {
       const { nombre, regiones: escritas } = escrito;
@@ -79,10 +72,7 @@ export function traducirTipo(
       return {
         clase: 'estructura',
         nombre,
-        regiones: Array.from({ length: aridad }, (_, lugar) => {
-          const suya = escritas[lugar];
-          return suya === undefined ? regiones.callada() : regiones.deNombre(suya);
-        }),
+        regiones: Array.from({ length: aridad }, (_, lugar) => deRegion(escritas[lugar] ?? null)),
       };
     }
   }
@@ -109,15 +99,97 @@ export function sustituir(tipo: Tipo, regiones: readonly Region[]): Tipo {
   }
 }
 
-export function declarar({ estructuras, funciones }: Programa): Declaraciones {
+const repetido = (nombres: readonly string[]): string | undefined =>
+  nombres.find((nombre, lugar) => nombres.indexOf(nombre) !== lugar);
+
+/** Los nombres que `rustc` no deja repetir, y los que no deja poner. */
+function mirarNombres({ estructuras, funciones }: Programa): void {
+  if (
+    repetido(estructuras.map(({ nombre }) => nombre)) !== undefined ||
+    repetido(funciones.map(({ nombre }) => nombre)) !== undefined
+  )
+    throw new FueraDeLaMesa(1, 'hay dos declaraciones con el mismo nombre', true);
+  const sinRepetir = (linea: number, que: string, nombres: readonly string[]): void => {
+    const nombre = repetido(nombres);
+    if (nombre !== undefined)
+      throw new FueraDeLaMesa(linea, `hay dos ${que} que se llaman \`${nombre}\``, true);
+  };
+  for (const { regiones, linea } of [...estructuras, ...funciones]) {
+    sinRepetir(
+      linea,
+      'tiempos de vida',
+      regiones.map((nombre) => `'${nombre}`),
+    );
+    const suyo = regiones.find((nombre) => nombre === 'static' || nombre === '_');
+    if (suyo !== undefined)
+      throw new FueraDeLaMesa(linea, `\`'${suyo}\` no se puede declarar, porque Rust ya le da un uso`, true);
+  }
+  for (const { campos, linea } of estructuras)
+    sinRepetir(
+      linea,
+      'campos',
+      campos.map(({ nombre }) => nombre),
+    );
+  for (const { nombre, regiones, parametros, devuelve, linea } of funciones) {
+    sinRepetir(
+      linea,
+      'parámetros',
+      parametros.map((uno) => uno.nombre),
+    );
+    if (nombre === 'main' && (regiones.length > 0 || parametros.length > 0 || devuelve.tipo !== 'nada'))
+      throw new FueraDeLaMesa(
+        linea,
+        '`main` no puede recibir nada, y aquí tampoco puede devolver nada',
+        true,
+      );
+  }
+}
+
+/** Una estructura no puede guardarse dentro de sí misma, ni llevar un tiempo de vida que no usa ningún campo. */
+function mirarEstructuras(estructuras: Programa['estructuras'], firmas: Declaraciones['estructuras']): void {
+  const camposDe = (nombre: string): readonly Tipo[] => [...(firmas.get(nombre)?.campos.values() ?? [])];
+  for (const { nombre, linea } of estructuras) {
+    const dentro = new Set<string>();
+    const pendientes = [nombre];
+    for (const una of pendientes)
+      for (const campo of camposDe(una))
+        if (campo.clase === 'estructura' && !dentro.has(campo.nombre)) {
+          dentro.add(campo.nombre);
+          pendientes.push(campo.nombre);
+        }
+    if (dentro.has(nombre))
+      throw new FueraDeLaMesa(
+        linea,
+        `\`${nombre}\` se guarda dentro de sí misma y no acabaría nunca: hace falta un \`Box\``,
+        true,
+      );
+  }
+  // Una región se usa si está en una referencia o si la usa otra estructura. Se repite hasta que no salen más.
+  const usadas = new Set<string>();
+  const usa = (tipo: Tipo): readonly Region[] => {
+    if (tipo.clase === 'vec' || tipo.clase === 'box') return usa(tipo.de);
+    if (tipo.clase === 'referencia') return [tipo.region, ...usa(tipo.a)];
+    return tipo.clase === 'estructura'
+      ? tipo.regiones.filter((_, lugar) => usadas.has(`${tipo.nombre}/${lugar + 1}`))
+      : [];
+  };
+  for (let antes = -1; antes < usadas.size;) {
+    antes = usadas.size;
+    for (const { nombre } of estructuras)
+      for (const region of camposDe(nombre).flatMap(usa)) usadas.add(`${nombre}/${region}`);
+  }
+  for (const { nombre, regiones, linea } of estructuras) {
+    const sobra = regiones.find((_, lugar) => !usadas.has(`${nombre}/${lugar + 1}`));
+    if (sobra !== undefined)
+      throw new FueraDeLaMesa(linea, `ningún campo de \`${nombre}\` usa \`'${sobra}\``, true);
+  }
+}
+
+export function declarar(programa: Programa): Declaraciones {
+  mirarNombres(programa);
+  const { estructuras, funciones } = programa;
   const errores: ErrorDeDeclaracion[] = [];
   const aridades = new Map(estructuras.map(({ nombre, regiones }) => [nombre, regiones.length]));
-  if (
-    aridades.size !== estructuras.length ||
-    new Set(funciones.map(({ nombre }) => nombre)).size !== funciones.length
-  ) {
-    throw new FueraDeLaMesa(1, 'hay dos declaraciones con el mismo nombre');
-  }
   const conNombre =
     (nombres: readonly (string | null)[], linea: number) =>
     (nombre: string): Region => {
@@ -149,6 +221,8 @@ export function declarar({ estructuras, funciones }: Programa): Declaraciones {
       return [nombre, { regiones, campos: new Map(tipos) }] as const;
     }),
   );
+  // Si ya hay algo mal en un campo, `rustc` no sigue mirando la estructura.
+  if (errores.length === 0) mirarEstructuras(estructuras, deEstructuras);
 
   const funcionesMalas = new Set<string>();
   const deFunciones = new Map(

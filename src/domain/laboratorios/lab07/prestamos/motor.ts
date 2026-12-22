@@ -84,7 +84,7 @@ function leer(estado: Estado): Paso {
   if (noSeEntiende !== null && estado.leidas < lineas.length)
     return {
       estado: { ...estado, leidas: lineas.length },
-      sucesos: [{ tipo: 'no-se-entiende', ...noSeEntiende, piezas: [] }],
+      sucesos: [{ tipo: 'no-se-entiende', porque: noSeEntiende, piezas: [] }],
     };
   const siguiente = lineas.findIndex((texto, lugar) => lugar >= estado.leidas && texto.trim() !== '');
   if (siguiente === -1) return { estado, sucesos: [{ tipo: 'todo-leido' }] };
@@ -111,7 +111,7 @@ function escribir(estado: Estado, codigo: string, reglas: Reglas = estado.reglas
     sucesos: [
       noSeEntiende === null
         ? { tipo: 'edita', fallos, piezas: [] }
-        : { tipo: 'no-se-entiende', ...noSeEntiende, piezas: [] },
+        : { tipo: 'no-se-entiende', porque: noSeEntiende, piezas: [] },
     ],
   };
 }

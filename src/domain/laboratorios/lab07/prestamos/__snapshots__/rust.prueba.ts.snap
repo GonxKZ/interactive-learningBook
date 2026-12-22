@@ -64,12 +64,12 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                   "derecha": {
                     "clase": "numero",
                     "linea": 5,
-                    "valor": 4,
+                    "valor": 4n,
                   },
                   "izquierda": {
                     "clase": "numero",
                     "linea": 5,
-                    "valor": 3,
+                    "valor": 3n,
                   },
                   "linea": 5,
                   "operador": "-",
@@ -77,7 +77,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                 "izquierda": {
                   "clase": "numero",
                   "linea": 5,
-                  "valor": 2,
+                  "valor": 2n,
                 },
                 "linea": 5,
                 "operador": "*",
@@ -85,7 +85,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
               "izquierda": {
                 "clase": "numero",
                 "linea": 5,
-                "valor": 1000,
+                "valor": 1000n,
               },
               "linea": 5,
               "operador": "+",
@@ -116,7 +116,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                   "derecha": {
                     "clase": "numero",
                     "linea": 7,
-                    "valor": 8,
+                    "valor": 8n,
                   },
                   "izquierda": {
                     "clase": "variable",
@@ -131,7 +131,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                   "derecha": {
                     "clase": "numero",
                     "linea": 7,
-                    "valor": 7,
+                    "valor": 7n,
                   },
                   "izquierda": {
                     "clase": "variable",
@@ -153,7 +153,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                     "derecha": {
                       "clase": "numero",
                       "linea": 7,
-                      "valor": 6,
+                      "valor": 6n,
                     },
                     "izquierda": {
                       "clase": "variable",
@@ -168,7 +168,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                     "derecha": {
                       "clase": "numero",
                       "linea": 7,
-                      "valor": 5,
+                      "valor": 5n,
                     },
                     "izquierda": {
                       "clase": "variable",
@@ -188,7 +188,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                     "derecha": {
                       "clase": "numero",
                       "linea": 7,
-                      "valor": 4,
+                      "valor": 4n,
                     },
                     "izquierda": {
                       "clase": "variable",
@@ -205,7 +205,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                       "derecha": {
                         "clase": "numero",
                         "linea": 7,
-                        "valor": 3,
+                        "valor": 3n,
                       },
                       "izquierda": {
                         "clase": "variable",
@@ -234,7 +234,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
               "derecha": {
                 "clase": "numero",
                 "linea": 8,
-                "valor": 1,
+                "valor": 1n,
               },
               "izquierda": {
                 "clase": "variable",
@@ -259,7 +259,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                   "valor": {
                     "clase": "numero",
                     "linea": 8,
-                    "valor": 1,
+                    "valor": 1n,
                   },
                 },
               ],
@@ -291,7 +291,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                         "valor": {
                           "clase": "numero",
                           "linea": 8,
-                          "valor": 2,
+                          "valor": 2n,
                         },
                       },
                     ],
@@ -313,7 +313,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                         "valor": {
                           "clase": "numero",
                           "linea": 8,
-                          "valor": 3,
+                          "valor": 3n,
                         },
                       },
                     ],
@@ -331,7 +331,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
               "derecha": {
                 "clase": "numero",
                 "linea": 9,
-                "valor": 9,
+                "valor": 9n,
               },
               "izquierda": {
                 "clase": "variable",
@@ -422,7 +422,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
                 "indice": {
                   "clase": "numero",
                   "linea": 12,
-                  "valor": 0,
+                  "valor": 0n,
                 },
                 "linea": 12,
               },
@@ -457,7 +457,7 @@ exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
             "valor": {
               "clase": "numero",
               "linea": 13,
-              "valor": 5,
+              "valor": 5n,
             },
           },
           {

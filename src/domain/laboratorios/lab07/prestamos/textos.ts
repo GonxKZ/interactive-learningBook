@@ -154,11 +154,13 @@ export function narrar(suceso: Suceso): Narracion {
       };
     case 'vuelve':
       return { texto: 'Se vuelve a leer desde la primera línea.', piezas: suceso.piezas };
-    case 'no-se-entiende':
+    case 'no-se-entiende': {
+      const { linea, porque, noCompila = false } = suceso.porque;
       return {
-        texto: `La mesa no llega a comprobar el programa. En la línea ${suceso.linea}, ${suceso.porque}. Eso no quiere decir que \`rustc\` lo rechace.`,
+        texto: `La mesa no llega a comprobar el programa. En la línea ${linea}, ${porque}. ${noCompila ? '`rustc` tampoco lo compila.' : 'Eso no quiere decir que `rustc` lo rechace.'}`,
         piezas: suceso.piezas,
       };
+    }
     case 'no-hay-linea':
       return { texto: `${noHayLinea(suceso.linea)}.` };
     case 'en-el-borde':

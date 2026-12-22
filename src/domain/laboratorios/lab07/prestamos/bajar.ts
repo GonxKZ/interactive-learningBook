@@ -4,8 +4,10 @@
  * El orden importa: `v[i] = f()` evalúa primero `f()`, `v.push(v.len())` reserva `v` antes de leer su longitud, y
  * una referencia exclusiva que se pasa a otra función se vuelve a prestar en vez de moverse.
  */
-import { FueraDeLaMesa, sustituir, traducirTipo } from './firmas.ts';
+import { contar } from '../comun/lenguaje.ts';
+import { sustituir, traducirTipo } from './firmas.ts';
 import type { Declaraciones, FirmaDeFuncion } from './firmas.ts';
+import { FueraDeLaMesa } from './lenguaje.ts';
 import type { Bloque, Expresion, Funcion, Sentencia, TipoEscrito } from './lenguaje.ts';
 import { ESTATICA, esCopia, regionesDe, seDestruye } from './mir.ts';
 import type {
@@ -42,6 +44,8 @@ const CONSTANTE: Operando = { clase: 'constante' };
 const DEVUELTO = 0;
 
 const esNumero = ({ clase }: Tipo): boolean => clase === 'i32' || clase === 'usize' || clase === 'entero';
+/** El número más grande que cabe. Los que no dicen de qué tipo son acaban siendo `i32`. */
+const MAYOR = { i32: 2n ** 31n - 1n, usize: 2n ** 64n - 1n } as const;
 
 /** ¿Es una expresión que nombra un sitio de la memoria, y no un valor recién calculado? */
 const esLugar = ({ clase }: Expresion): boolean =>
@@ -87,6 +91,9 @@ interface Vuelta {
 /** Lo que muere al cerrar un ámbito o al acabar una sentencia, en orden de nacimiento. */
 type Ambito = number[];
 
+/** De qué paso se sale y por cuál de sus salidas, cuando todavía no se sabe adónde lleva. */
+type Salidas = readonly { readonly paso: number; readonly cual: number }[];
+
 class Bajador {
   private readonly locales: {
     nombre: string | null;
@@ -99,8 +106,14 @@ class Bajador {
   private readonly siguientes: number[][] = [];
   /** Los pasos que continúan en el próximo que se escriba. Si no hay ninguno, lo que sigue no se ejecuta nunca. */
   private abiertos: readonly number[] = [];
+  private readonly llaves: { readonly linea: number; readonly antes: Salidas; readonly despues: Salidas }[] =
+    [];
   private readonly duran: Dura[] = [];
   private readonly celdas: ('i32' | 'usize' | number | null)[] = [];
+  /** Los números escritos. Hasta el final no se sabe de qué tipo es cada uno, y entonces se mira si cabe. */
+  private readonly escritos: { readonly valor: bigint; readonly tipo: Tipo; readonly linea: number }[] = [];
+  /** Los pasos que eligen con un `!` delante: `rustc` no calcula el `!`, cambia el orden de las ramas. */
+  private readonly alReves: number[] = [];
   private readonly visibles: { nombre: string; local: number }[][] = [];
   private readonly ambitos: Ambito[] = [];
   private readonly vueltas: Vuelta[] = [];
@@ -153,6 +166,15 @@ class Bajador {
     this.linea = funcion.cuerpo.cierra;
     this.cerrarAmbitos(0, true);
     if (this.abiertos.length > 0) this.emitir({ clase: 'devolver', linea: this.linea });
+    const llevan = (salidas: Salidas): readonly number[] =>
+      salidas.flatMap(({ paso, cual }) => this.siguientes[paso]?.[cual] ?? []);
+    const llaves = this.llaves.map(({ linea, antes, despues }) => ({
+      linea,
+      antes: llevan(antes),
+      despues: llevan(despues),
+    }));
+    for (const elige of this.alReves) this.siguientes[elige]?.reverse();
+    this.mirarNumeros();
     const universales = firma.regiones.map((nombre, lugar) => ({ region: lugar + 1, nombre }));
     const deEntrada = new Set(firma.parametros.flatMap(regionesDe));
     const soloSalen = ({ region }: { readonly region: Region }): boolean => !deEntrada.has(region);
@@ -164,6 +186,7 @@ class Bajador {
       })),
       pasos: this.pasos,
       siguientes: this.siguientes,
+      llaves,
       regiones: this.cuantasRegiones,
       duran: this.duran,
       recibidas,
@@ -182,11 +205,29 @@ class Bajador {
     this.abiertos = [lugar];
     return lugar;
   }
+  private salidas(pasos: readonly number[]): Salidas {
+    return pasos.map((paso) => ({ paso, cual: this.siguientes[paso]?.length ?? 0 }));
+  }
+  /** Por la última llave que se ha cerrado también se pasa si no se cumple la condición, o al salir del bucle. */
+  private trasLaLlave(elige: number | null, salen: readonly number[] = []): void {
+    const ultima = this.llaves.pop();
+    if (ultima === undefined) return;
+    const siNo = elige === null ? [] : [{ paso: elige, cual: 1 }];
+    this.llaves.push({ ...ultima, despues: [...siNo, ...this.salidas(salen)] });
+  }
   private asignar(a: Sitio, valor: Valor): void {
     this.emitir({ clase: 'asignar', a, valor, linea: this.linea });
   }
-  private fuera(porque: string): never {
-    throw new FueraDeLaMesa(this.linea, porque);
+  private fuera(porque: string, noCompila = false): never {
+    throw new FueraDeLaMesa(this.linea, porque, noCompila);
+  }
+  private mirarNumeros(): void {
+    for (const { valor, tipo, linea } of this.escritos) {
+      const clase = this.resolver(tipo).clase === 'usize' ? 'usize' : 'i32';
+      if (valor <= MAYOR[clase]) continue;
+      this.linea = linea;
+      this.fuera(`${valor} no cabe en un \`${clase}\`, que llega hasta ${MAYOR[clase]}`, true);
+    }
   }
   private region(): Region {
     this.cuantasRegiones += 1;
@@ -311,7 +352,7 @@ class Bajador {
       const suya = nombres.findLast((una) => una.nombre === nombre);
       if (suya !== undefined) return suya.local;
     }
-    return this.fuera(`no hay ninguna variable que se llame \`${nombre}\``);
+    return this.fuera(`no hay ninguna variable que se llame \`${nombre}\``, true);
   }
   private tipoDeLocal(local: number): Tipo {
     const { tipo = null, nombre = '' } = this.locales[local] ?? {};
@@ -365,6 +406,7 @@ class Bajador {
       if (devuelve.clase !== 'nada') this.fuera('la función se acaba sin devolver ningún valor');
     }
     this.linea = cierra;
+    this.llaves.push({ linea: cierra, antes: this.salidas(this.abiertos), despues: [] });
     this.cerrarAmbitos(this.ambitos.length - 1, true);
     this.visibles.pop();
   }
@@ -412,7 +454,8 @@ class Bajador {
         this.conTemporales(() => {
           const argumentos = sentencia.valores.map((valor): Operando => {
             this.linea = valor.linea;
-            const { operando } = this.prestar(valor, false, 'compartido');
+            const { operando, tipo } = this.prestar(valor, false, 'compartido');
+            this.seMuestra(tipo);
             return operando;
           });
           this.linea = sentencia.linea;
@@ -434,7 +477,7 @@ class Bajador {
       case 'salir':
       case 'seguir': {
         const vuelta = this.vueltas.at(-1);
-        if (vuelta === undefined) return this.fuera('no hay ningún bucle del que salir');
+        if (vuelta === undefined) return this.fuera('no hay ningún bucle del que salir', true);
         this.cerrarAmbitos(vuelta.ambitos, false);
         this.emitir({ clase: 'nada', linea: this.linea });
         if (sentencia.clase === 'salir') vuelta.salen.push(...this.abiertos);
@@ -508,9 +551,24 @@ class Bajador {
     }
   }
 
+  /** `println!` escribe números, `bool` y textos, y lo que haya detrás de una referencia o de una caja. */
+  private seMuestra(tipo: Tipo): void {
+    const suyo = this.resolver(tipo);
+    if (suyo.clase === 'referencia') this.seMuestra(suyo.a);
+    if (suyo.clase === 'box') this.seMuestra(suyo.de);
+    if (suyo.clase === 'nada')
+      this.fuera('`println!` no tiene nada que escribir: eso no da ningún valor', true);
+    if (suyo.clase === 'vec' || suyo.clase === 'estructura')
+      this.fuera(
+        `\`println!\` no sabe escribir \`${escribirTipo(suyo)}\`: hay que darle ${suyo.clase === 'vec' ? 'un elemento, o su longitud' : 'uno de sus campos'}`,
+        true,
+      );
+  }
+
   private condicional({ condicion, entonces, siNo }: Sentencia & { clase: 'si' }): void {
     const elige = this.elegir(condicion);
     this.bloque(entonces);
+    this.trasLaLlave(elige);
     const trasEntonces = this.abiertos;
     this.abiertos = [elige];
     if (siNo !== null) this.bloque(siNo);
@@ -518,12 +576,20 @@ class Bajador {
   }
 
   private elegir(condicion: Expresion): number {
+    let sinNegar = condicion;
+    let alReves = false;
+    while (sinNegar.clase === 'negar') {
+      sinNegar = sinNegar.de;
+      alReves = !alReves;
+    }
     const operando = this.conTemporales(() => {
-      const leido = this.valor(condicion, BOOL);
+      const leido = this.valor(sinNegar, BOOL);
       this.encajar(leido.tipo, BOOL);
       return leido.operando;
     });
-    return this.emitir({ clase: 'elegir', operando, linea: this.linea });
+    const elige = this.emitir({ clase: 'elegir', operando, linea: this.linea });
+    if (alReves) this.alReves.push(elige);
+    return elige;
   }
 
   private vuelta(linea: number, condicion: Expresion | null, cuerpo: Bloque): void {
@@ -532,6 +598,7 @@ class Bajador {
     const elige = condicion === null ? null : this.elegir(condicion);
     this.vueltas.push(vuelta);
     this.bloque(cuerpo);
+    this.trasLaLlave(elige, vuelta.salen);
     this.vueltas.pop();
     for (const abierto of this.abiertos) this.siguientes[abierto]?.push(cabeza);
     this.abiertos = [...(elige === null ? [] : [elige]), ...vuelta.salen];
@@ -544,7 +611,7 @@ class Bajador {
       if (nombre === 'static') return ESTATICA;
       const lugar = this.firma.regiones.indexOf(nombre);
       return lugar === -1
-        ? this.fuera(`no hay ningún tiempo de vida que se llame \`'${nombre}\``)
+        ? this.fuera(`no hay ningún tiempo de vida que se llame \`'${nombre}\``, true)
         : lugar + 1;
     };
     return traducirTipo(escrito, this.aridades, { deNombre, callada: () => this.region() }, this.linea);
@@ -553,7 +620,7 @@ class Bajador {
   private tipoDelCampo(tipo: Tipo, campo: string): Tipo {
     if (tipo.clase !== 'estructura') return this.fuera(`\`${escribirTipo(tipo)}\` no tiene campos`);
     const suyo = this.declaraciones.estructuras.get(tipo.nombre)?.campos.get(campo);
-    if (suyo === undefined) return this.fuera(`\`${tipo.nombre}\` no tiene ningún campo \`${campo}\``);
+    if (suyo === undefined) return this.fuera(`\`${tipo.nombre}\` no tiene ningún campo \`${campo}\``, true);
     if (this.declaraciones.camposMalos.has(`${tipo.nombre}.${campo}`)) this.estropeado = true;
     return sustituir(suyo, tipo.regiones);
   }
@@ -710,11 +777,11 @@ class Bajador {
     extiende: 'let' | 'no' = 'no',
   ): Resultado {
     if (!exclusiva && esConstante(de)) {
-      // `&5` y `&(2 + 3)` señalan a una constante del ejecutable, que no muere nunca.
+      // `&5` y `&(2 + 3)` señalan a una constante del ejecutable. No muere nunca, así que la región puede ser cualquiera.
       const { tipo } = this.valor(de, null);
       return {
         operando: CONSTANTE,
-        tipo: { clase: 'referencia', exclusiva: false, region: ESTATICA, a: tipo },
+        tipo: { clase: 'referencia', exclusiva: false, region: this.region(), a: tipo },
       };
     }
     return this.prestarSitio(this.lugar(de, exclusiva, extiende), modo);
@@ -728,14 +795,26 @@ class Bajador {
   }
 
   /**
-   * Un valor que va a un sitio cuyo tipo se conoce. Si se espera una referencia y lo que hay es una exclusiva, no
-   * se mueve: se vuelve a prestar lo que señala. `espera` permite que ese préstamo sea de dos fases.
+   * Un valor que va a un sitio cuyo tipo se conoce. Si se espera una referencia y en el sitio hay otra, no se mueve ni
+   * se copia: se vuelve a prestar lo que señala. `espera` permite que ese préstamo sea de dos fases.
    */
   private valorPara(
     expresion: Expresion,
     tipo: Tipo,
     espera: 'dos-fases' | 'no',
     extiende: 'let' | 'no' = 'no',
+  ): Resultado {
+    const { linea } = this;
+    this.linea = expresion.linea;
+    const leido = this.adaptar(expresion, tipo, espera, extiende);
+    this.linea = linea;
+    return leido;
+  }
+  private adaptar(
+    expresion: Expresion,
+    tipo: Tipo,
+    espera: 'dos-fases' | 'no',
+    extiende: 'let' | 'no',
   ): Resultado {
     const esperado = this.resolver(tipo);
     if (esperado.clase !== 'referencia') return this.valor(expresion, esperado, extiende);
@@ -746,7 +825,8 @@ class Bajador {
         : 'exclusivo';
     if (esLugar(expresion)) {
       const suyo = this.resolver(this.tipoDeLugarOTemporal(expresion));
-      if (suyo.clase !== 'referencia' || !suyo.exclusiva) return this.valor(expresion, esperado, extiende);
+      if (suyo.clase !== 'referencia' || (esperado.exclusiva && !suyo.exclusiva))
+        return this.valor(expresion, esperado, extiende);
       return this.prestarSitio(this.seguir(this.lugar(expresion, esperado.exclusiva, extiende)), modo);
     }
     const leido = this.valor(expresion, esperado, extiende);
@@ -772,8 +852,11 @@ class Bajador {
 
   private calcular(expresion: Expresion, esperado: Tipo | null, extiende: 'let' | 'no'): Resultado {
     switch (expresion.clase) {
-      case 'numero':
-        return { operando: CONSTANTE, tipo: this.entero() };
+      case 'numero': {
+        const tipo = this.entero();
+        this.escritos.push({ valor: expresion.valor, tipo, linea: expresion.linea });
+        return { operando: CONSTANTE, tipo };
+      }
       case 'logico':
         return { operando: CONSTANTE, tipo: BOOL };
       case 'texto':
@@ -821,19 +904,19 @@ class Bajador {
       case 'estructura': {
         const suya = this.declaraciones.estructuras.get(expresion.nombre);
         if (suya === undefined)
-          return this.fuera(`no hay ninguna estructura que se llame \`${expresion.nombre}\``);
+          return this.fuera(`no hay ninguna estructura que se llame \`${expresion.nombre}\``, true);
         const regiones = suya.regiones.map(() => this.region());
         const tipo: Tipo = { clase: 'estructura', nombre: expresion.nombre, regiones };
         const faltan = new Set(suya.campos.keys());
         const operandos = expresion.campos.map(({ nombre, valor }) => {
           const campo = this.tipoDelCampo(tipo, nombre);
-          if (!faltan.delete(nombre)) this.fuera(`el campo \`${nombre}\` está dos veces`);
+          if (!faltan.delete(nombre)) this.fuera(`el campo \`${nombre}\` está dos veces`, true);
           const leido = this.valorPara(valor, campo, 'no', extiende);
           this.encajar(leido.tipo, campo);
           return leido.operando;
         });
         const [falta] = faltan;
-        if (falta !== undefined) return this.fuera(`falta el campo \`${falta}\``);
+        if (falta !== undefined) return this.fuera(`falta el campo \`${falta}\``, true);
         return this.juntar(operandos, tipo);
       }
     }
@@ -884,7 +967,10 @@ class Bajador {
     parametros: readonly Tipo[],
   ): readonly Operando[] {
     if (argumentos.length !== parametros.length)
-      this.fuera(`\`${nombre}\` recibe ${parametros.length} valores y aquí hay ${argumentos.length}`);
+      this.fuera(
+        `\`${nombre}\` recibe ${contar(parametros.length, 'valor', 'valores')} y aquí hay ${argumentos.length}`,
+        true,
+      );
     return parametros.map((parametro, lugar) => {
       const argumento = argumentos[lugar];
       if (argumento === undefined) return CONSTANTE;

@@ -39,6 +39,12 @@ export interface Prestamo {
   readonly activa: number | null;
 }
 
+/**
+ * Qué relación hay entre un movimiento y el uso que llega tarde: siempre va antes, va antes solo por algún camino, está
+ * en la misma línea, o es de la vuelta anterior de un bucle.
+ */
+export type Mudado = 'antes' | 'quiza' | 'en-la-misma-linea' | 'en-otra-vuelta';
+
 export interface ErrorDePrestamos {
   /** `null` si `rustc` lo cuenta sin darle código. */
   readonly codigo: Codigo | null;
@@ -49,6 +55,8 @@ export interface ErrorDePrestamos {
   /** Las líneas que lo provocaron antes, como la del movimiento que dejó vacía la variable. */
   readonly antes: readonly number[];
   readonly sitio: Sitio | null;
+  /** Solo si se usa algo que se ha movido. */
+  readonly mudado?: Mudado;
 }
 
 export interface Comprobacion {
@@ -554,6 +562,9 @@ class Comprobador {
     const deLinea = como === 'soltar' || como === 'cambiar' || como === 'escribir';
     const clave = `${this.clave(sitio)}@${deLinea ? `línea ${this.cuerpo.pasos[paso]?.linea ?? 0}` : paso}`;
     if (como === 'activar' && this.avisados.has(`reserva ${this.clave(sitio)}`)) return;
+    // `a += 1` lee y escribe de una vez. Si ya se ha dicho que no se puede leer, no se añade que no se puede escribir.
+    if (como === 'escribir' && abarca(sitio, sitio) && this.avisados.has(`${this.clave(sitio)}@${paso}`))
+      return;
     if (this.avisados.has(clave)) return;
     // De una variable que nunca ha tenido valor no se dice que le falte el `mut`: lo primero que le falta es el valor.
     const prohibido = this.estrenadas[paso]?.has(sitio.local) === true && !this.cambiable(sitio);
@@ -671,17 +682,28 @@ class Comprobador {
     this.falta(paso, cercano, sitio);
     return true;
   }
-  /** De varios trozos vacíos se mira uno solo, el último que nombra el programa. */
+  /**
+   * De varios trozos vacíos se mira uno solo. `rustc` busca primero entre los hermanos, del último que nombra el programa
+   * al primero, y después dentro de cada uno, empezando por el último que ha mirado.
+   */
   private vacioDentroDe(clave: string, vacios: ReadonlySet<string>): string | null {
-    if (!this.sitios.has(clave)) return null;
-    return (
-      [...this.sitios].findLast((otro) => otro !== clave && contiene(clave, otro) && vacios.has(otro)) ?? null
-    );
+    const dentroDe = (mayor: string): string[] =>
+      [...this.sitios].filter(
+        (otro) => otro.startsWith(`${mayor}.`) && !otro.slice(mayor.length + 1).includes('.'),
+      );
+    const porVer = [dentroDe(clave)];
+    for (let hermanos = porVer.pop(); hermanos !== undefined; hermanos = porVer.pop()) {
+      const uno = hermanos.pop();
+      if (uno === undefined) continue;
+      if (vacios.has(uno)) return uno;
+      porVer.push(dentroDe(uno), hermanos);
+    }
+    return null;
   }
 
   /** Se usa `sitio` y puede que `vacio`, que es él, lo que lo contiene o algo de dentro, no tenga nada. */
   private falta(paso: number, vacio: string, sitio: Sitio): void {
-    const movimientos = this.quienLoMovio(paso, vacio);
+    const { movimientos, mudado } = this.quienLoMovio(paso, vacio);
     const linea = this.cuerpo.pasos[paso]?.linea ?? 0;
     if (movimientos.length === 0) {
       const clave = `vacía ${sitio.local}`;
@@ -694,14 +716,20 @@ class Comprobador {
     const ya = this.movidas.get(clave);
     if (ya !== undefined && abarca(sitio, ya.sitio)) return;
     const antes = [...new Set(movimientos.map((cual) => this.cuerpo.pasos[cual]?.linea ?? 0))];
-    this.movidas.set(clave, { sitio, error: { codigo: 'E0382', linea, paso, prestamo: null, antes, sitio } });
+    this.movidas.set(clave, {
+      sitio,
+      error: { codigo: 'E0382', linea, paso, prestamo: null, antes, sitio, mudado },
+    });
   }
 
   /**
    * Los pasos que pudieron sacar lo que falta, o algo que lo contiene, yendo hacia atrás por todos los caminos. Lo que
    * se sacó en la vuelta anterior de un bucle solo cuenta si no hay nada antes y si al bucle se llegó con todo lleno.
    */
-  private quienLoMovio(desde: number, vacio: string): readonly number[] {
+  private quienLoMovio(
+    desde: number,
+    vacio: string,
+  ): { readonly movimientos: readonly number[]; readonly mudado: Mudado } {
     const culpables = new Set<number>();
     const vistos = new Set<number>();
     const vueltas: number[] = [];
@@ -722,8 +750,29 @@ class Comprobador {
     };
     recorrer([...this.deDonde(desde)], false);
     const entraLlena = this.cuerpo.locales[Number(vacio.split('.')[0])]?.parametro === true || !vistos.has(0);
-    if (culpables.size === 0 && entraLlena) recorrer(vueltas, true);
-    return [...culpables].toSorted((uno, otro) => uno - otro);
+    const enOtraVuelta = culpables.size === 0 && entraLlena;
+    if (enOtraVuelta) recorrer(vueltas, true);
+    const movimientos = [...culpables].toSorted((uno, otro) => uno - otro);
+    const lineaDe = (paso: number): number => this.cuerpo.pasos[paso]?.linea ?? 0;
+    const mudado = enOtraVuelta
+      ? 'en-otra-vuelta'
+      : movimientos.every((paso) => lineaDe(paso) === lineaDe(desde))
+        ? 'en-la-misma-linea'
+        : this.puedeLlegarLleno(desde, loAbarca)
+          ? 'quiza'
+          : 'antes';
+    return { movimientos, mudado };
+  }
+  /** ¿Hay algún camino hasta aquí por el que nadie lo haya sacado, o por el que se haya vuelto a llenar? */
+  private puedeLlegarLleno(desde: number, loAbarca: (sitio: Sitio) => boolean): boolean {
+    const vistos = new Set(this.deDonde(desde));
+    for (const paso of vistos) {
+      if (this.salenEn(paso).some(loAbarca)) continue;
+      const destino = escribeEn(this.cuerpo, paso);
+      if (paso === 0 || (destino !== null && loAbarca(destino))) return true;
+      for (const anterior of this.deDonde(paso)) vistos.add(anterior);
+    }
+    return false;
   }
   private deDonde(paso: number): readonly number[] {
     return (this.anteriores[paso] ?? []).filter((anterior) => this.llega.has(anterior));

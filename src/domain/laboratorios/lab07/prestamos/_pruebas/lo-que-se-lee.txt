@@ -244,6 +244,8 @@
    Se cierra el bloque y mueren `a` y `b`.
    Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
 
+3. La primera da E0106 en la línea 1. Falta decir de dónde sale la referencia, porque hay más de un sitio posible o no hay ninguno. Se dice con un tiempo de vida, como `'a`. La segunda compila: el resultado dura mientras duren `a` y `b`, y quien la llama lo sabe sin mirar dentro.
+
 # Se ha mudado
 
 ## Se entrega
@@ -521,9 +523,9 @@
 3. Se escribe otro programa
    La mesa no llega a comprobar el programa. En la línea 2, hay que escribir de qué es este `Vec`, como en `let v: Vec<i32> = Vec::new();`. Eso no quiere decir que `rustc` lo rechace. {linea-2}
 4. Se escribe otro programa
-   La mesa no llega a comprobar el programa. En la línea 2, no hay ninguna variable que se llame `y`. Eso no quiere decir que `rustc` lo rechace. {linea-2}
+   La mesa no llega a comprobar el programa. En la línea 2, no hay ninguna variable que se llame `y`. `rustc` tampoco lo compila. {veredicto linea-2}
 5. Se escribe otro programa
-   La mesa no llega a comprobar el programa. En la línea 2, hay un valor de tipo `i32` donde hace falta `bool`. Eso no quiere decir que `rustc` lo rechace. {linea-2}
+   La mesa no llega a comprobar el programa. En la línea 2, hay un valor de tipo `i32` donde hace falta `bool`. Eso no quiere decir que `rustc` lo rechace. {veredicto linea-2}
 
 ## Los errores que no salen en las escenas
 1. Se lee la línea 1, `fn main() {`
@@ -796,7 +798,7 @@ programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5
 programa se compone de linea-1, linea-2, linea-3
 Lo que dice `rustc`: no se entiende. En la línea 2, no se esperaba `|`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
 Lo que dice `rustc`: no se entiende. En la línea 2, hay que escribir de qué es este `Vec`, como en `let v: Vec<i32> = Vec::new();`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
-Lo que dice `rustc`: no se entiende. En la línea 2, no hay ninguna variable que se llame `y`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
+Lo que dice `rustc`: no compila. En la línea 2, no hay ninguna variable que se llame `y`. Con eso basta para que `rustc` lo rechace, y la mesa no mira los préstamos. [veredicto, en la mesa]
 Lo que dice `rustc`: no se entiende. En la línea 2, hay un valor de tipo `i32` donde hace falta `bool`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
 `x`: vacía. Todavía no se le ha dado ningún valor. Leerla ahora sería un error. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-1, en variables]
 Error de la línea 3: E0381. Hay un camino por el que se llega aquí sin haberle dado ningún valor a `x`. [fallo-1, en veredicto]

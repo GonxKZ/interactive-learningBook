@@ -239,6 +239,19 @@ const firmaQueFalta: Escena = {
   },
   horizonte: 6,
   fotogramas: [0, 1, 3, 6],
+  prediccion: {
+    pregunta: '¿Cuál de las dos funciones compila?',
+    opciones: [
+      'Las dos',
+      'La primera: siempre devuelve una de las dos',
+      "La que lleva escrito `'a`",
+      'Ninguna: no se sabe cuál devuelve hasta que se ejecuta',
+    ],
+    segun: 'las-dos-historias',
+    correcta: cualCompila,
+    explicacion: ([una, otra]) =>
+      `La primera ${dice(una)} La segunda ${dice(otra)}: el resultado dura mientras duren \`a\` y \`b\`, y quien la llama lo sabe sin mirar dentro.`,
+  },
 };
 
 const mudanza = (paso: string): string =>

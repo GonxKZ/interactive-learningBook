@@ -40,13 +40,32 @@ export function queEsLaBanda(banda: Banda, sigue: boolean): string {
     : `${trato}${quien} Acaba en la línea ${hasta}, que es ${hastaLaLlave ? 'donde se cierra su bloque' : 'la última en la que hace falta'}.`;
 }
 
+/** «la línea 4», «la línea 4 o en la 6»: cada una es un camino. */
+const enCadaCamino = (lineas: readonly number[]): string =>
+  `la línea ${lineas.map((linea, lugar) => (lugar === 0 ? '' : 'en la ') + String(linea)).join(' o ')}`;
+
+/** Por qué no queda nada en lo que se quiere usar. */
+function explicarMudanza(que: string, { linea, antes, mudado }: Fallo): string {
+  switch (mudado) {
+    case 'en-la-misma-linea':
+      return `${que} se mueve en esta misma línea, y en ella se vuelve a usar. La segunda vez ya no tiene nada dentro.`;
+    case 'en-otra-vuelta':
+      return antes.includes(linea)
+        ? `${que} se mueve aquí, y si el programa vuelve a pasar por esta línea ya no tendrá nada dentro.`
+        : `El valor de ${que} se va en ${enCadaCamino(antes)}. Si el bucle da otra vuelta, al llegar aquí ya no estará.`;
+    case 'quiza':
+      return `El valor de ${que} puede haberse ido en ${enCadaCamino(antes)}. Basta con que haya un camino que lo deje vacío para que \`rustc\` no deje usarlo.`;
+    case 'antes':
+    case null:
+      return `El valor de ${que} se fue en ${enCadaCamino(antes)}. Desde entonces no hay nada que usar.`;
+  }
+}
+
 const PROHIBIDO =
   'Para cambiarlo hace falta que la variable sea `mut` o llegar a él por una referencia `&mut`.';
 
-export function explicarFallo(
-  { codigo: cual, linea, sitio, antes, seVe }: Fallo,
-  banda: Banda | null,
-): string {
+export function explicarFallo(fallo: Fallo, banda: Banda | null): string {
+  const { codigo: cual, linea, sitio, antes, seVe } = fallo;
   const que = comoSeDice(sitio);
   const suyo =
     banda === null
@@ -68,9 +87,7 @@ export function explicarFallo(
     case 'E0506':
       return `Aquí se le da otro valor a ${que} mientras está prestado. ${suyo} señala al valor de antes, y ${dura}.`;
     case 'E0382':
-      return antes.includes(linea)
-        ? `${que} se mueve aquí, y si el programa vuelve a pasar por esta línea ya no tendrá nada dentro.`
-        : `El valor de ${que} se fue en la línea ${juntar(antes.map(String))}. Desde entonces no hay nada que usar.`;
+      return explicarMudanza(que, fallo);
     case 'E0381':
       return `Hay un camino por el que se llega aquí sin haberle dado ningún valor a ${que}.`;
     case 'E0384':

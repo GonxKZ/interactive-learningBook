@@ -1,4 +1,6 @@
 /** Lee el texto de un programa. Lo que no está en el trozo de Rust de la mesa se rechaza diciendo dónde. */
+import { contar } from '../comun/lenguaje.ts';
+import { FueraDeLaMesa } from './lenguaje.ts';
 import type {
   Bloque,
   Estructura,
@@ -20,17 +22,11 @@ interface Ficha {
   readonly linea: number;
 }
 
-/** Se lanza dentro del lector y no sale de él: `leerPrograma` lo convierte en un valor. */
-class Tropiezo extends Error {
-  readonly linea: number;
-  constructor(linea: number, porque: string) {
-    super(porque);
-    this.linea = linea;
-  }
-}
-
 const FICHAS =
   /(?<blanco>[ \t\r]+|\/\/[^\n]*)|(?<salto>\n)|(?<texto>"(?:[^"\\\n]|\\.)*")|(?<region>'[a-z_][a-z0-9_]*)|(?<nombre>[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*!?(?!=))|(?<numero>\d[\d_]*)|(?<signo>->|=>|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\.\.|[-+*/%=<>!&|.,;:(){}[\]#?'])/uy;
+
+/** Lo que Rust entiende detrás de una barra, dentro de un texto. */
+const ESCAPES = /\\(?:["'\\nrt0]|x[0-7][\da-fA-F]|u\{[\da-fA-F_]{1,6}\})/gu;
 
 function trocear(codigo: string): readonly Ficha[] {
   const fichas: Ficha[] = [];
@@ -40,9 +36,12 @@ function trocear(codigo: string): readonly Ficha[] {
     const desde = FICHAS.lastIndex;
     const grupos = FICHAS.exec(codigo)?.groups;
     if (grupos === undefined) {
-      throw new Tropiezo(linea, `no se esperaba \`${codigo.slice(desde, desde + 1)}\``);
+      throw new FueraDeLaMesa(linea, `no se esperaba \`${codigo.slice(desde, desde + 1)}\``);
     }
     if (grupos['salto'] !== undefined) linea += 1;
+    const escape = /\\./u.exec(grupos['texto']?.replaceAll(ESCAPES, '') ?? '')?.[0];
+    if (escape !== undefined)
+      throw new FueraDeLaMesa(linea, `\`${escape}\` no quiere decir nada dentro de un texto`, true);
     for (const clase of ['texto', 'region', 'nombre', 'numero', 'signo'] as const) {
       const texto = grupos[clase];
       if (texto !== undefined) fichas.push({ clase, texto, linea });
@@ -58,6 +57,8 @@ const PALABRAS: ReadonlySet<string> = new Set(
   ).split(' '),
 );
 
+const SIN_NOMBRE = '`_` no guarda nada, y la mesa no lo entiende: hay que poner un nombre';
+
 /** De menos a más fuerte; los de una misma fila se agrupan por la izquierda. */
 const OPERADORES: readonly (readonly Operador[])[] = [
   ['||'],
@@ -70,9 +71,9 @@ const OPERADORES: readonly (readonly Operador[])[] = [
 /** Un lector descendente: cada función consume las fichas de lo que lee. */
 class Lector {
   private lugar = 0;
-  private readonly fichas: readonly Ficha[];
+  private readonly fichas: Ficha[];
   constructor(fichas: readonly Ficha[]) {
-    this.fichas = fichas;
+    this.fichas = [...fichas];
   }
 
   private mira(cuantas = 0): Ficha {
@@ -94,7 +95,7 @@ class Lector {
     return true;
   }
   private tropezar(porque: string): never {
-    throw new Tropiezo(this.mira().linea, porque);
+    throw new FueraDeLaMesa(this.mira().linea, porque);
   }
   private exige(texto: string): Ficha {
     if (this.es(texto)) return this.toma();
@@ -105,8 +106,15 @@ class Lector {
         : `se esperaba \`${texto}\` y hay \`${hay}\``,
     );
   }
+  /** `&&x` son dos referencias seguidas, y se leen de una en una. */
+  private partir(): void {
+    if (!this.es('&&')) return;
+    const una = { ...this.mira(), texto: '&' };
+    this.fichas.splice(this.lugar, 1, una, una);
+  }
   private nombre(): string {
     const { clase, texto } = this.mira();
+    if (texto === '_') return this.tropezar(SIN_NOMBRE);
     if (clase !== 'nombre' || PALABRAS.has(texto) || texto.includes('::') || texto.endsWith('!')) {
       return this.tropezar(
         clase === 'fin' ? 'falta un nombre al final' : `se esperaba un nombre y hay \`${texto}\``,
@@ -178,9 +186,8 @@ class Lector {
   }
 
   private tipo(): TipoEscrito {
-    if (this.es('&') || this.es('&&')) {
-      if (this.es('&&')) this.tropezar('las referencias a referencias se escriben `& &`');
-      this.lugar += 1;
+    this.partir();
+    if (this.si('&')) {
       const region = this.mira().clase === 'region' ? this.region() : null;
       const exclusiva = this.si('mut');
       return { tipo: 'referencia', exclusiva, region, a: this.tipo() };
@@ -281,9 +288,16 @@ class Lector {
     const valores = this.si(',') ? this.lista(')', () => this.expresion(true)) : [];
     if (valores.length === 0 && this.mira(-1).texto !== ')') this.exige(')');
     this.exige(';');
-    const huecos = texto.split('{}').length - 1;
+    const partes = texto.replaceAll(/\\u\{[^}]*\}|\{\{|\}\}/gu, '').split('{}');
+    if (partes.some((parte) => /[{}]/u.test(parte)))
+      throw new FueraDeLaMesa(linea, 'la mesa solo entiende `{}`, con el valor detrás de la coma');
+    const huecos = partes.length - 1;
     if (huecos !== valores.length) {
-      throw new Tropiezo(linea, `el texto tiene ${huecos} huecos \`{}\` y hay ${valores.length} valores`);
+      throw new FueraDeLaMesa(
+        linea,
+        `el texto tiene ${contar(huecos, 'hueco', 'huecos')} \`{}\` y hay ${contar(valores.length, 'valor', 'valores')}`,
+        true,
+      );
     }
     return { clase: 'mostrar', valores, linea };
   }
@@ -328,7 +342,7 @@ class Lector {
     const { linea } = this.mira();
     if (this.si('*')) return { clase: 'seguir', de: this.prefijo(conLlaves), linea };
     if (this.si('!')) return { clase: 'negar', de: this.prefijo(conLlaves), linea };
-    if (this.es('&&')) this.tropezar('las referencias a referencias se escriben `& &`');
+    this.partir();
     if (this.si('&')) {
       const exclusiva = this.si('mut');
       return { clase: 'prestar', exclusiva, de: this.prefijo(conLlaves), linea };
@@ -363,7 +377,7 @@ class Lector {
     const { clase, texto, linea } = this.mira();
     if (clase === 'numero') {
       this.lugar += 1;
-      return { clase: 'numero', valor: Number(texto.replaceAll('_', '')), linea };
+      return { clase: 'numero', valor: BigInt(texto.replaceAll('_', '')), linea };
     }
     if (clase === 'texto') {
       this.lugar += 1;
@@ -386,6 +400,7 @@ class Lector {
     if (clase !== 'nombre' || PALABRAS.has(texto) || texto.endsWith('!')) {
       return this.tropezar(clase === 'fin' ? 'el programa se acaba a medias' : `no se esperaba \`${texto}\``);
     }
+    if (texto === '_') return this.tropezar(SIN_NOMBRE);
     this.lugar += 1;
     if (this.si('('))
       return {
@@ -412,7 +427,7 @@ export function leerPrograma(codigo: string): Programa | NoSeEntiende {
   try {
     return new Lector(trocear(codigo)).programa();
   } catch (error) {
-    if (error instanceof Tropiezo) return { linea: error.linea, porque: error.message };
+    if (error instanceof FueraDeLaMesa) return error.contar();
     throw error;
   }
 }

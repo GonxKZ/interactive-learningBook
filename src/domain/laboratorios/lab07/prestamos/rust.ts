@@ -2,9 +2,10 @@
 import { bajarFuncion } from './bajar.ts';
 import { comprobarCuerpo } from './comprobar.ts';
 import type { Codigo, Comprobacion, Reglas } from './comprobar.ts';
-import { FueraDeLaMesa, declarar } from './firmas.ts';
+import { declarar } from './firmas.ts';
 import type { ErrorDeDeclaracion } from './firmas.ts';
 import { leerPrograma } from './leer.ts';
+import { FueraDeLaMesa } from './lenguaje.ts';
 import type { NoSeEntiende } from './lenguaje.ts';
 import type { Cuerpo } from './mir.ts';
 
@@ -39,7 +40,7 @@ export function comprobarPrograma(codigo: string, reglas: Reglas = 'usos'): Vere
     });
     return { funciones, deDeclaraciones: declaraciones.errores };
   } catch (error) {
-    if (error instanceof FueraDeLaMesa) return { linea: error.linea, porque: error.message };
+    if (error instanceof FueraDeLaMesa) return error.contar();
     throw error;
   }
 }

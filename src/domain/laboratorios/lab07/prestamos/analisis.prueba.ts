@@ -44,7 +44,41 @@ describe('las bandas', () => {
 
   it('se saltan la rama en la que no hacen falta', () => {
     const codigo = enMain('let n = 1;', 'let r = &n;', 'if true {', 'drop(1);', '} else {', 'drop(r);', '}');
-    expect(analizar(codigo, 'usos').bandas.map(({ lineas }) => lineas)).toEqual([[3, 4, 7]]);
+    expect(analizar(codigo, 'usos').bandas.map(({ lineas }) => lineas)).toEqual([[3, 4, 6, 7]]);
+  });
+
+  it('pasan por las llaves y las líneas en blanco que tienen dentro', () => {
+    const lineas = (...escritas: readonly string[]): readonly (readonly number[])[] =>
+      analizar(enMain(...escritas), 'usos').bandas.map((banda) => banda.lineas);
+    const conSi = ['let v = vec![1];', 'let a = &v[0];', 'if *a > 0 {', 'println!("{}", v[0]);', '}', ''];
+    expect(lineas(...conSi, 'println!("{}", a);')).toEqual([[3, 4, 5, 6, 7, 8]]);
+    // Al llegar a la llave de un bucle, el programa puede volver a la condición, que usa `a`.
+    const conBucle = [
+      'let v = 1;',
+      '',
+      'let a = &v;',
+      '',
+      'while *a > 0 {',
+      '',
+      'drop(1);',
+      '}',
+      '',
+      'drop(2);',
+    ];
+    expect(lineas(...conBucle)).toEqual([[4, 5, 6, 7, 8, 9]]);
+    // Y al salir de una rama que no vuelve, el préstamo sigue por la otra.
+    const queSale = ['let n = 1;', 'let r = &n;', 'if true {', 'return;', '', '}', 'drop(r);'];
+    expect(lineas(...queSale)).toEqual([[3, 4, 7, 8]]);
+  });
+
+  it('las llaves y las líneas en blanco de una rama en la que no hace falta se quedan fuera', () => {
+    const lineas = (...escritas: readonly string[]): readonly (readonly number[])[] =>
+      analizar(enMain('let n = 1;', 'let r = &n;', 'if true {', ...escritas), 'usos').bandas.map(
+        (banda) => banda.lineas,
+      );
+    expect(lineas('drop(1);', '', '} else {', '', 'drop(r);', '}')).toEqual([[3, 4, 7, 8, 9]]);
+    expect(lineas('', 'drop(r);', '', '} else {', '', 'drop(1);', '}')).toEqual([[3, 4, 5, 6]]);
+    expect(lineas('{', 'drop(r);', '}', '}')).toEqual([[3, 4, 5, 6]]);
   });
 
   it('se quedan en su línea si son de dos fases y alguien lee mientras', () => {
@@ -70,7 +104,16 @@ describe('las bandas', () => {
     const { bandas: suyas, fallos } = analizar("fn f<'a>() -> &'a i32 {\nlet n = 1;\n&n\n}", 'usos');
     expect(suyas.map(enCorto)).toEqual(['&n, 3-4…']);
     expect(fallos).toEqual([
-      { id: 'fallo-1', codigo: 'E0515', linea: 3, seVe: 4, banda: 'prestamo-1', sitio: 'n', antes: [] },
+      {
+        id: 'fallo-1',
+        codigo: 'E0515',
+        linea: 3,
+        seVe: 4,
+        banda: 'prestamo-1',
+        sitio: 'n',
+        antes: [],
+        mudado: null,
+      },
     ]);
   });
 
@@ -196,6 +239,17 @@ it('si hay errores en las firmas, no se mira nada más', () => {
   expect(analizar('fn f(a: &i32, b: &i32) -> &i32 {\na\n}', 'usos')).toMatchObject({
     bandas: [],
     variables: [],
-    fallos: [{ id: 'fallo-1', codigo: 'E0106', linea: 1, seVe: 1, banda: null, sitio: null, antes: [] }],
+    fallos: [
+      {
+        id: 'fallo-1',
+        codigo: 'E0106',
+        linea: 1,
+        seVe: 1,
+        banda: null,
+        sitio: null,
+        antes: [],
+        mudado: null,
+      },
+    ],
   });
 });

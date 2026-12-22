@@ -171,8 +171,8 @@ function veredicto(estado: Estado): PiezaViva {
   const [valor, explicacion] =
     noSeEntiende !== null && leido
       ? [
-          'no se entiende',
-          `En la línea ${noSeEntiende.linea}, ${noSeEntiende.porque}. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada.`,
+          noSeEntiende.noCompila === true ? 'no compila' : 'no se entiende',
+          `En la línea ${noSeEntiende.linea}, ${noSeEntiende.porque}. ${noSeEntiende.noCompila === true ? 'Con eso basta para que `rustc` lo rechace, y la mesa no mira los préstamos.' : 'La mesa solo conoce un trozo de Rust, y de lo demás no dice nada.'}`,
         ]
       : fallos.length > 0
         ? [

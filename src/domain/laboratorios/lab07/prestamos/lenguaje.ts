@@ -23,7 +23,7 @@ export type TipoEscrito =
 export type Operador = '+' | '-' | '*' | '==' | '!=' | '<' | '>' | '<=' | '>=' | '&&' | '||';
 
 export type Expresion = { readonly linea: number } & (
-  | { readonly clase: 'numero'; readonly valor: number }
+  | { readonly clase: 'numero'; readonly valor: bigint }
   | { readonly clase: 'logico'; readonly valor: boolean }
   /** Un literal entre comillas. Solo aparece dentro de `String::from`, `push_str` y `println!`. */
   | { readonly clase: 'texto'; readonly valor: string }
@@ -129,8 +129,25 @@ export interface Programa {
   readonly funciones: readonly Funcion[];
 }
 
-/** Por qué no se ha podido leer el programa: no es un error de Rust, sino un límite de la mesa. */
+/** Por qué la mesa no ha llegado a comprobar el programa. */
 export interface NoSeEntiende {
   readonly linea: number;
   readonly porque: string;
+  /** Se sabe que `rustc` tampoco lo compila. Si no está, puede ser solo un límite de la mesa. */
+  readonly noCompila?: true;
+}
+
+/** Lo que deja a la mesa sin comprobar el programa. No sale de `leer.ts` ni de `rust.ts`, que lo convierten en un valor. */
+export class FueraDeLaMesa extends Error {
+  private readonly linea: number;
+  private readonly noCompila: boolean;
+  constructor(linea: number, porque: string, noCompila = false) {
+    super(porque);
+    this.linea = linea;
+    this.noCompila = noCompila;
+  }
+  contar(): NoSeEntiende {
+    const { linea, message: porque } = this;
+    return this.noCompila ? { linea, porque, noCompila: true } : { linea, porque };
+  }
 }

@@ -1,11 +1,12 @@
 /** Los errores de un programa en una línea, para guardarlos y compararlos: «E0382@7 E0502@4». */
 import { comprobarPrograma, erroresDe } from '#dominio/laboratorios/lab07/prestamos/rust.ts';
+import { anidadoAlAzar, PRELUDIO_DE_ANIDADOS } from './anidados.ts';
 import { CASOS } from './casos.ts';
 import { firmaAlAzar, PRELUDIO_DE_FIRMAS } from './firmas.ts';
 import { PRELUDIO, programaAlAzar } from './generar.ts';
 import type { ErrorDeRustc } from './rustc.ts';
 
-export const FAMILIAS = ['casos', 'sueltos', 'cuidadosos', 'firmas'] as const;
+export const FAMILIAS = ['casos', 'sueltos', 'cuidadosos', 'firmas', 'anidados'] as const;
 export type Familia = (typeof FAMILIAS)[number];
 
 export const resumir = (errores: readonly Pick<ErrorDeRustc, 'codigo' | 'linea'>[], antes = 0): string =>
@@ -15,13 +16,20 @@ export const resumir = (errores: readonly Pick<ErrorDeRustc, 'codigo' | 'linea'>
 
 export function programaDe(familia: Familia, numero: number): string {
   if (familia === 'casos') return CASOS[numero] ?? '';
+  if (familia === 'anidados') return anidadoAlAzar(numero + 1);
   return familia === 'firmas' ? firmaAlAzar(numero + 1) : programaAlAzar(numero + 1, familia);
 }
 
 /** Las líneas que van delante del programa y son las mismas en todos. */
 export function antesDe(familia: Familia): number {
   if (familia === 'casos') return 0;
-  return (familia === 'firmas' ? PRELUDIO_DE_FIRMAS : PRELUDIO).split('\n').length - 1;
+  const suyo = {
+    firmas: PRELUDIO_DE_FIRMAS,
+    anidados: PRELUDIO_DE_ANIDADOS,
+    sueltos: PRELUDIO,
+    cuidadosos: PRELUDIO,
+  };
+  return suyo[familia].split('\n').length - 1;
 }
 
 export function segunElMotor(familia: Familia, numero: number): string {

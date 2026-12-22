@@ -13,6 +13,7 @@ import {
 } from '#contenido/laminas/lam-bufer-de-almacenamiento/montaje.ts';
 import type { Estado, Recorrido } from '#contenido/laminas/lam-bufer-de-almacenamiento/montaje.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const RECORRIDOS = ['los-dos-leen-cero', 'uno-detras-de-otro', 'con-barrera', 'leer-lo-propio'] as const;
@@ -91,6 +92,38 @@ describe('los sólidos', () => {
     ];
   }
 
+  const esquinas = ([[x0, y0, z0], [x1, y1, z1]]: readonly [V3, V3]): readonly V3[] =>
+    [x0, x1].flatMap((x) => [y0, y1].flatMap((y) => [z0, z1].map((z): V3 => [x, y, z])));
+
+  test('cabe entera en el marco con cualquier paso, también al levantarse', () => {
+    for (const estado of estados) {
+      const { pose, solidos } = montaje(estado);
+      // Al levantarse del papel, el motor se acerca un 5 %.
+      for (const distancia of [pose.distancia, pose.distancia * 0.95]) {
+        const camara = camaraDe({ ...pose, distancia }, { ancho: 4, alto: 3 });
+        const fuera = solidos.flatMap((uno) => {
+          if (uno.forma !== 'caja' || (uno.giro?.[0] ?? 0) !== 0) return [];
+          const seSale = esquinas(bulto(uno)).some((esquina) => {
+            const { x, y } = proyectar(camara, esquina);
+            return Math.min(x, y) < 0 || Math.max(x, y) > 1;
+          });
+          return seSale ? [uno.id] : [];
+        });
+        expect(fuera).toEqual([]);
+      }
+    }
+  });
+
+  test('ninguna letra clara sobre un dato, que encendido tampoco es oscuro', () => {
+    const ilegibles = estados.flatMap((estado) =>
+      montaje(estado).solidos.filter(
+        ({ material, impresos = [] }) =>
+          material === 'dato' && impresos.some(({ tinta }) => tinta === 'claro'),
+      ),
+    );
+    expect(ilegibles).toEqual([]);
+  });
+
   test('ninguna caja se mete dentro de otra', () => {
     fc.assert(
       fc.property(fc.constantFrom(...estados), (estado) => {
@@ -115,8 +148,8 @@ describe('los sólidos', () => {
   test('la barrera solo está de pie en su recorrido', () => {
     const giro = (estado: Estado): V3 | undefined =>
       montaje(estado).solidos.find(({ id }) => id === 'barrera-0')?.giro;
-    expect(giro(INICIAL)).toEqual([-90, 0, 0]);
-    expect(giro({ recorrido: 'con-barrera', paso: 2 })).toEqual([0, 0, 0]);
-    expect(giro({ recorrido: 'los-dos-leen-cero', paso: 2 })).toEqual([-90, 0, 0]);
+    expect(giro(INICIAL)).toEqual([0, 0, 0]);
+    expect(giro({ recorrido: 'con-barrera', paso: 2 })).toEqual([90, 0, 0]);
+    expect(giro({ recorrido: 'los-dos-leen-cero', paso: 2 })).toEqual([0, 0, 0]);
   });
 });

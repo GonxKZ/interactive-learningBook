@@ -306,9 +306,7 @@ function ficha(nucleo: Nucleo, sitio: Sitio): Solido {
     luz: 1,
     aparte: [0, 4.2, 0],
     turno: 0.3,
-    impresos: [
-      { texto: `${VARIABLE[nucleo]} = 1`, en: [0, 0], cuerpo: 0.9, tinta: 'claro', letra: 'codigo' },
-    ],
+    impresos: [{ texto: `${VARIABLE[nucleo]} = 1`, en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
   };
 }
 
@@ -346,20 +344,24 @@ function lectura(nucleo: Nucleo, valor: 0 | 1 | null, suya: boolean): readonly S
   ];
 }
 
-/** Tumbada delante de los núcleos mientras no se usa. En su recorrido, de pie entre las dos instrucciones. */
+/**
+ * Tumbada delante de los núcleos mientras no se usa. En su recorrido, de pie entre las dos instrucciones, con el
+ * rótulo hacia quien lee.
+ */
 function barrera(nucleo: Nucleo, puesta: boolean): Solido {
   const x = centroDe(nucleo) + PROGRAMA.lado;
   return {
     id: `barrera-${nucleo}`,
     pieza: 'barrera',
     forma: 'caja',
-    en: puesta ? [x, SUELO, FILA.barrera] : [x, 0.1, 15],
-    mide: [PROGRAMA.ancho, 1.8, 0.2],
-    giro: puesta ? [0, 0, 0] : [-90, 0, 0],
+    en: puesta ? [x, SUELO + PROGRAMA.fondo / 2, FILA.barrera] : [x, 0, 14.4],
+    mide: [PROGRAMA.ancho, 0.2, PROGRAMA.fondo],
+    giro: puesta ? [90, 0, 0] : [0, 0, 0],
     material: 'carton',
-    tono: -0.4,
+    tono: -0.1,
     aparte: [0, 2.6, 0.6],
     turno: 0.6,
+    impresos: impreso('barrera', 1),
   };
 }
 
@@ -386,7 +388,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [0, 1, -2], distancia: 74, grados: -18, altura: 44 },
+    pose: { mira: [0, 1, 4], distancia: 92, grados: -18, altura: 44 },
     solidos: [...QUIETOS, ...sueltos].map(conLuz),
   };
 }

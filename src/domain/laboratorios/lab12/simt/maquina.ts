@@ -171,7 +171,7 @@ const vivos = ({ hilos, acabados }: Warp): number => quitar(hilos, acabados);
 
 export function preparar(preparacion: Preparacion): Ejecucion {
   const { kernel, hilosPorBloque, bloques, sms, planificacion, latencia, global, parametros } = preparacion;
-  const programa = traducir(kernel.cuerpo);
+  const programa = traducir(kernel);
   const warpsPorBloque = Math.ceil(hilosPorBloque / CARRILES);
   const deBloque = (bloque: number): Warp[] =>
     Array.from({ length: warpsPorBloque }, (_, warp) => {
@@ -475,7 +475,10 @@ function hacer(
         const valor = evaluar(simple.valor, entorno);
         return { posicion, valor: simple.operador === null ? valor : operar(simple.operador, antes, valor) };
       });
-      for (const { valor: uno } of calculados) memoria.cambiar(simple.vector, uno.posicion, () => uno.valor);
+      // De mayor a menor: si varios van al mismo sitio, en la RTX 4070 queda el del carril más bajo.
+      for (const { valor: uno } of calculados.reverse()) {
+        memoria.cambiar(simple.vector, uno.posicion, () => uno.valor);
+      }
       return intacto;
     }
     case 'asignar': {
@@ -559,8 +562,7 @@ function repartir(
     };
     const puesto = colocar(programa, actual, numero, otraVuelta, ocurrido);
     const otros = puesto.grupos.slice(0, -1);
-    if (planificacion === 'pila' || otros.length === 0) return puesto;
-    // Con planificación por hilo, quien da una vuelta deja pasar a los demás grupos.
+    if (planificacion === 'pila' || otros.length === 0 || !instruccion.cede) return puesto;
     ocurrido.push({ tipo: 'cede', warp: numero, mascara: suyo.mascara });
     return { ...puesto, grupos: [...puesto.grupos.slice(-1), ...otros] };
   };
@@ -576,8 +578,15 @@ function repartir(
     no,
     cita: operacion.cita,
   });
-  const conLosDelNo = llevar(separado.warp, { ...grupo, mascara: no, cita: separado.cita }, operacion.sino);
-  return llevar(conLosDelNo, { ...grupo, mascara: si, cita: separado.cita }, sigue);
+  const conLosDelSi = (actual: Warp): Warp =>
+    llevar(actual, { ...grupo, mascara: si, cita: separado.cita }, sigue);
+  const conLosDelNo = (actual: Warp): Warp =>
+    llevar(actual, { ...grupo, mascara: no, cita: separado.cita }, operacion.sino);
+  // Lanza antes el último que se pone. En la RTX 4070 es la rama con menos carriles; hasta Pascal no se sabe, y si van
+  // los mismos por las dos depende de cómo coloque nvcc el salto. Entonces, la que cumple la condición.
+  return planificacion === 'por-hilo' && contar(no) < contar(si)
+    ? conLosDelNo(conLosDelSi(separado.warp))
+    : conLosDelSi(conLosDelNo(separado.warp));
 }
 
 /** Si todos los hilos del bloque han acabado, deja su sitio en el SM al siguiente que espera. */

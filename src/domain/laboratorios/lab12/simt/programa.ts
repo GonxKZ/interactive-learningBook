@@ -6,7 +6,7 @@
  * antes con un `return`. Dentro de una rama que también acaba en `return`, se van antes los que no llegan
  * al suyo.
  */
-import type { Condicion, Lugar, Sentencia, Simple } from './lenguaje/arbol.ts';
+import type { Condicion, Expresion, Kernel, Lugar, Sentencia, Simple } from './lenguaje/arbol.ts';
 
 export type Operacion =
   | { readonly tipo: 'simple'; readonly simple: Simple }
@@ -33,6 +33,11 @@ export interface Instruccion {
   readonly operacion: Operacion;
   /** Número de la que va después. El del final del kernel es uno más que el de la última. */
   readonly sigue: number;
+  /**
+   * Si al volver desde aquí al principio de un bucle el grupo deja pasar a los demás de su warp. En la RTX 4070 solo
+   * pasa cuando el bucle lleva un atómico o lee un vector `volatile`: si no, acaba una rama y empieza la otra.
+   */
+  readonly cede: boolean;
   readonly lugar: Lugar;
 }
 
@@ -156,6 +161,7 @@ function numerar(pasos: readonly Borrador[]): Programa {
       {
         operacion: operacion.tipo === 'salto' ? { ...operacion, sino: alLlegarA(operacion.sino) } : operacion,
         sigue: destino === null ? desde(sitio + 1) : alLlegarA(destino),
+        cede: false,
         lugar,
       },
     ];
@@ -240,5 +246,72 @@ function ponerCitas(programa: Programa): Programa {
   });
 }
 
-export const traducir = (cuerpo: readonly Sentencia[]): Programa =>
-  ponerCitas(numerar(escribirBorrador(cuerpo)));
+function partesDe(expresion: Expresion): readonly Expresion[] {
+  switch (expresion.tipo) {
+    case 'numero':
+    case 'variable':
+    case 'parametro':
+    case 'indice':
+      return [];
+    case 'elemento':
+      return [expresion.posicion];
+    case 'unaria':
+      return [expresion.operando];
+    case 'binaria':
+      return [expresion.izquierda, expresion.derecha];
+    case 'eleccion':
+      return [expresion.condicion, expresion.si, expresion.no];
+    case 'funcion':
+      return expresion.argumentos;
+    case 'atomica':
+      return [expresion.posicion, ...expresion.argumentos];
+  }
+}
+
+function expresionesDe({ operacion }: Instruccion): readonly Expresion[] {
+  if (operacion.tipo === 'salto') return [operacion.condicion.expresion];
+  if (operacion.tipo !== 'simple') return [];
+  const { simple } = operacion;
+  switch (simple.tipo) {
+    case 'evaluar':
+      return [simple.expresion];
+    case 'asignar':
+      return [simple.valor];
+    case 'guardar': {
+      const { vector, posicion, operador, valor } = simple;
+      // `v[i] += x` también lee `v[i]`.
+      return operador === null ? [posicion, valor] : [{ tipo: 'elemento', vector, posicion }, valor];
+    }
+  }
+}
+
+/** Marca las instrucciones de los bucles en los que un grupo deja pasar a los demás. */
+function ponerTurnos(programa: Programa, volatiles: ReadonlySet<number>): Programa {
+  const loMira = (expresion: Expresion): boolean =>
+    expresion.tipo === 'atomica' ||
+    (expresion.tipo === 'elemento' &&
+      expresion.vector.espacio === 'global' &&
+      volatiles.has(expresion.vector.numero)) ||
+    partesDe(expresion).some(loMira);
+  const loHacen = programa.map((instruccion) => expresionesDe(instruccion).some(loMira));
+  const bucles = programa.flatMap((instruccion, numero) =>
+    destinosDe(instruccion).flatMap((destino) =>
+      destino > numero ? [] : [{ desde: destino, hasta: numero }],
+    ),
+  );
+  const ceden = bucles.filter(({ desde }) => {
+    // Con un `continue` se vuelve arriba desde varios sitios: el bucle llega hasta el último.
+    const hasta = Math.max(...bucles.filter((otro) => otro.desde === desde).map((otro) => otro.hasta));
+    return loHacen.slice(desde, hasta + 1).includes(true);
+  });
+  return programa.map((instruccion, numero) => ({
+    ...instruccion,
+    cede: ceden.some(({ hasta }) => hasta === numero),
+  }));
+}
+
+export function traducir({ cuerpo, parametros }: Pick<Kernel, 'cuerpo' | 'parametros'>): Programa {
+  const vectores = parametros.filter(({ clase }) => clase === 'vector');
+  const volatiles = new Set(vectores.flatMap(({ volatil }, numero) => (volatil ? [numero] : [])));
+  return ponerTurnos(ponerCitas(numerar(escribirBorrador(cuerpo))), volatiles);
+}

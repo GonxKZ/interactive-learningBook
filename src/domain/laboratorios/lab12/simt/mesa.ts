@@ -279,11 +279,13 @@ export const mesaDeSimt: Mesa<ConfiguracionDeSimt, EstadoDeSimt, AccionDeSimt, S
       'Con `break`, `continue` o `return` dentro de un bucle, nvcc reúne a los carriles donde le conviene, y la mesa, donde dice la regla. Los resultados son los mismos, pero en 42 de 147 kernels probados alguna sentencia se ejecutó con otra compañía. Le pasa a `buscar`: en la tarjeta, los que encuentran algo se esperan y salen juntos.',
       'Con un atómico dentro de un bucle, la tarjeta deja de esperar a que los carriles se junten a la salida, y siguen repartidos en grupos. Pasó en 63 de 71 kernels probados. En la mesa se juntan siempre.',
       'Un SM de verdad tiene cuatro planificadores, cada uno con sus warps, y puede lanzar cuatro instrucciones por ciclo. El de la mesa lanza una y admite dos bloques.',
-      'El orden de los turnos no está documentado. Entre warps, lo medido en esa tarjeta depende del kernel: unas veces pasa siempre el del bloque más antiguo, y otras se alternan. En la mesa se turnan. Tampoco se sabe qué rama va primero ni cuándo se deja una por otra. La mesa empieza por la que cumple la condición y cambia de grupo en cada vuelta de un bucle.',
+      'El orden de los turnos no está documentado. Entre warps, lo medido en esa tarjeta depende del kernel: unas veces pasa siempre el del bloque más antiguo, y otras se alternan. En la mesa se turnan.',
+      'NVIDIA tampoco dice qué rama va primero ni cuándo se deja una por otra. En esa tarjeta va antes la que tiene menos carriles, y acaba antes de que empiece la otra. Solo se alternan si en el bucle hay un atómico o una lectura `volatile`. Con la planificación por hilo, la mesa hace lo mismo. Si van los mismos por las dos, o con la pila, empieza por la que cumple la condición.',
       'La latencia es la misma para todas las lecturas, y la elige la escena. En la GPU depende de la caché y de lo ocupada que esté la memoria, y suele ser de cientos de ciclos.',
       'Si a una barrera llega solo una parte de los hilos del bloque, CUDA no dice qué pasa. En la tarjeta, unos kernels acaban y otros se cuelgan. La mesa se para y lo dice.',
       'La planificación con pila no la hemos podido medir, porque la máquina del libro no tiene una GPU anterior a Volta. Sale de lo que cuenta NVIDIA.',
-      'Si varios carriles escriben a la vez en el mismo elemento, aquí queda el del número más alto. En la GPU queda uno cualquiera.',
+      'Si varios carriles escriben a la vez en el mismo elemento, queda el del número más bajo, y los atómicos de un warp van por orden de carril. Es lo que hace siempre esa tarjeta, pero la guía de CUDA no lo promete: un programa no puede contar con ello.',
+      'Separarse también cuesta, y la mesa no lo cuenta. En esa tarjeta, un warp tarda en `vueltas` unos 80 ciclos más si un solo carril da 12 vueltas y los demás 2 que si todos dan 12, y unos 195 más si cada uno da las suyas, de 1 a 12. Las instrucciones que lanza la mesa son las mismas.',
     ],
     fuentes: [
       {

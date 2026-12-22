@@ -79,9 +79,9 @@ describe('las sentencias', () => {
     );
     expect(nombre).toBe('sumar');
     expect(parametros).toEqual([
-      { nombre: 'a', clase: 'vector' },
-      { nombre: 'b', clase: 'vector' },
-      { nombre: 'n', clase: 'numero' },
+      { nombre: 'a', clase: 'vector', volatil: false },
+      { nombre: 'b', clase: 'vector', volatil: true },
+      { nombre: 'n', clase: 'numero', volatil: false },
     ]);
     expect(compartidos).toEqual([{ nombre: 'm', elementos: 64 }]);
     expect(variables).toEqual(['i', 'k', 'i']);

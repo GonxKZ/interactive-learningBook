@@ -10,7 +10,7 @@ function instrucciones(cuerpo: string): string[] {
   const fuente = `__global__ void f(int *a) { int x = a[0]; ${cuerpo} }`;
   const analisis = analizar(fuente);
   if (!analisis.ok) throw new Error(analisis.error.mensaje);
-  return traducir(analisis.kernel.cuerpo).map(({ operacion, sigue, lugar }, numero) => {
+  return traducir(analisis.kernel).map(({ operacion, sigue, lugar }, numero) => {
     const texto = `${numero} ${fuente.slice(lugar.desde, lugar.hasta)} → ${sigue}`;
     return operacion.tipo === 'salto' ? `${texto}, no ${operacion.sino}, cita ${operacion.cita}` : texto;
   });
@@ -127,7 +127,61 @@ describe('las instrucciones de un kernel', () => {
   });
 
   it('un kernel vacío no tiene instrucciones, y una barrera es una más', () => {
-    expect(traducir([])).toEqual([]);
+    expect(traducir({ cuerpo: [], parametros: [] })).toEqual([]);
     expect(instrucciones('__syncthreads();').at(-1)).toBe('1 __syncthreads(); → 2');
+  });
+});
+
+describe('en qué bucles deja pasar un grupo a los demás', () => {
+  /** El texto de las instrucciones desde las que se vuelve atrás cediendo el turno. */
+  function ceden(cuerpo: string): string[] {
+    const fuente = `__global__ void f(int *a, int n, volatile int *b) { int x = 0; ${cuerpo} }`;
+    const analisis = analizar(fuente);
+    if (!analisis.ok) throw new Error(analisis.error.mensaje);
+    return traducir(analisis.kernel).flatMap(({ cede, lugar }) =>
+      cede ? [fuente.slice(lugar.desde, lugar.hasta)] : [],
+    );
+  }
+
+  it.each([
+    ['un atómico suelto', 'while (x < 3) { atomicAdd(&a[0], 1); x++; }', ['x++']],
+    [
+      'lo que devuelve un atómico',
+      'while (x < 3) { x += 1 + min(atomicAdd(&a[0], 1), 2); }',
+      ['x += 1 + min(atomicAdd(&a[0], 1), 2)'],
+    ],
+    ['un atómico en la condición', 'while (atomicAdd(&a[0], 1) < 3) x++;', ['x++']],
+    ['una lectura `volatile` en la condición', 'while (b[0] == 0) { }', ['b[0] == 0']],
+    [
+      'una lectura `volatile` metida en otra cuenta',
+      'while (x < 3) { x += (n > 0 ? -a[b[x]] : 1); }',
+      ['x += (n > 0 ? -a[b[x]] : 1)'],
+    ],
+    ['un `+=` en un vector `volatile`', 'while (x < 3) { x++; b[x] += 1; }', ['b[x] += 1']],
+    [
+      'un atómico después de un `continue`',
+      'while (x < 9) { x++; if (x == n) continue; atomicAdd(&a[0], 1); }',
+      ['continue;', 'atomicAdd(&a[0], 1)'],
+    ],
+    [
+      'el bucle de fuera, si lo lleva el de dentro',
+      'while (x < 9) { while (b[0] == 0) { } x++; }',
+      ['b[0] == 0', 'x++'],
+    ],
+  ])('con %s, sí', (_, cuerpo, donde) => {
+    expect(ceden(cuerpo)).toEqual(donde);
+  });
+
+  it.each([
+    ['una lectura corriente', 'while (a[0] == 0) { }'],
+    ['guardar en un vector `volatile` sin leerlo', 'while (x < 3) { b[x] = x; x++; }'],
+    [
+      'un atómico antes o después del bucle',
+      'atomicAdd(&a[0], 1); while (x < 3) { x++; } atomicAdd(&a[0], 1);',
+    ],
+    ['una lectura `volatile` fuera', 'x = b[0]; for (int k = 0; k < n; k++) { x += k; }'],
+    ['un vector de la compartida', '__shared__ int s[8]; while (x < 3) { x += 1 + s[x]; } x = b[0];'],
+  ])('con %s, no', (_, cuerpo) => {
+    expect(ceden(cuerpo)).toEqual([]);
   });
 });

@@ -139,7 +139,7 @@ export function kernelDe({ nombre, fuente }: Pick<Caso, 'nombre' | 'fuente'>): K
 /** Instrucciones cuya máscara no se puede apuntar sin cambiar el kernel: lo que se prepara en un `for`. */
 export function sinApuntar(caso: Caso): ReadonlySet<number> {
   return new Set(
-    traducir(kernelDe(caso).cuerpo).flatMap(({ lugar }, numero) => {
+    traducir(kernelDe(caso)).flatMap(({ lugar }, numero) => {
       const texto = caso.fuente.slice(lugar.desde, lugar.hasta);
       const antes = caso.fuente.slice(0, lugar.desde);
       return /for\s*\(\s*$/u.test(antes) || /^[;,]/u.test(texto) ? [numero] : [];
@@ -150,7 +150,7 @@ export function sinApuntar(caso: Caso): ReadonlySet<number> {
 /** El mismo kernel, pero cada sentencia apunta antes su número y la máscara de carriles activos. */
 export function instrumentar(caso: Caso): string {
   const callados = sinApuntar(caso);
-  const cambios = traducir(kernelDe(caso).cuerpo).flatMap(({ operacion, lugar }, numero) => {
+  const cambios = traducir(kernelDe(caso)).flatMap(({ operacion, lugar }, numero) => {
     if (callados.has(numero)) return [];
     const texto = caso.fuente.slice(lugar.desde, lugar.hasta);
     const apunta = `apunta(traza, ${numero})`;
@@ -233,4 +233,4 @@ export const dejaBuclesAMedias = (caso: Caso): boolean =>
 
 /** Con un atómico dentro, el planificador no da por hecho que los carriles se junten al salir del bucle. */
 export const llevaAtomicosEnUnBucle = (caso: Caso): boolean =>
-  hayEnUnBucle(caso, (sentencia) => sentencia.tipo === 'evaluar' && sentencia.expresion.tipo === 'atomica');
+  traducir({ ...kernelDe(caso), parametros: [] }).some(({ cede }) => cede);

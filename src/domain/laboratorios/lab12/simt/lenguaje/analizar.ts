@@ -212,7 +212,11 @@ class Analizador {
     this.exige('(');
     while (!this.hay(')')) {
       if (parametros.length > 0) this.exige(',');
-      while (this.toma('const') || this.toma('volatile'));
+      let volatil = false;
+      while (this.hay('const') || this.hay('volatile')) {
+        volatil ||= this.hay('volatile');
+        this.avanzar();
+      }
       this.palabra('int', 'Los parámetros son `int` o `int *`');
       const clase = this.toma('*') ? 'vector' : 'numero';
       while (this.toma('const') || this.toma('__restrict__'));
@@ -224,7 +228,7 @@ class Analizador {
           ? { clase, vector: { espacio: 'global', numero: iguales } }
           : { clase: 'parametro', numero: iguales },
       );
-      parametros.push({ nombre, clase });
+      parametros.push({ nombre, clase, volatil });
     }
     this.exige(')');
     return parametros;

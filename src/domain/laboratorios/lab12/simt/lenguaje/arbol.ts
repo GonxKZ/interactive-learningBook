@@ -135,6 +135,8 @@ export type Sentencia =
 export interface Parametro {
   readonly nombre: string;
   readonly clase: 'vector' | 'numero';
+  /** Si el compilador tiene que leerlo de la memoria cada vez, porque otro hilo lo puede cambiar. */
+  readonly volatil: boolean;
 }
 
 export interface Compartido {

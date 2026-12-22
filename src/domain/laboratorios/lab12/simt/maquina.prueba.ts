@@ -158,8 +158,9 @@ describe('las instrucciones', () => {
     expect((historia.final.global[0] ?? []).slice(0, 2)).toEqual([64, 33]);
   });
 
-  it('si varios escriben en el mismo sitio, queda el del número más alto', () => {
-    expect(b(hastaElFinal(lista('b[0] = i;')), 1)).toEqual([31]);
+  it('si varios escriben en el mismo sitio, queda el del número más bajo', () => {
+    expect(b(hastaElFinal(lista('b[0] = i;')), 1)).toEqual([0]);
+    expect(b(hastaElFinal(lista('if (i > 4) b[i % 4] = i;')))).toEqual([8, 5, 6, 7]);
   });
 
   it('conocen el hilo, el bloque y sus tamaños', () => {
@@ -283,7 +284,26 @@ describe('las dos planificaciones', () => {
     const { final, ocurrido } = hastaElFinal(lista(AVISO));
     expect(final.parada).toBeNull();
     expect(b({ final }, 2)).toEqual([1, 7]);
-    expect(ocurrido.filter(({ tipo }) => tipo === 'cede')).toEqual([{ tipo: 'cede', warp: 0, mascara: 1 }]);
+    // Con una lectura corriente no cede el turno: pasan los demás porque a él ya no le cambia nada.
+    expect(ocurrido.filter(({ tipo }) => tipo === 'cede')).toEqual([]);
+    const conAtomico = hastaElFinal(
+      lista('if (i == 0) { while (atomicMax(&b[0], 0) == 0) { } b[1] = 7; } else b[0] = 1;'),
+    );
+    expect(b(conAtomico, 2)).toEqual([1, 7]);
+    expect(conAtomico.ocurrido).toContainEqual({ tipo: 'cede', warp: 0, mascara: 1 });
+  });
+
+  it('por hilo va antes la rama con menos carriles; con pila, la que cumple la condición', () => {
+    const separados = (condicion: string, planificacion: 'por-hilo' | 'pila'): string[] =>
+      lanzado(
+        hastaElFinal(lista(`if (${condicion}) b[i] = 1; else b[i] = 2;`, { planificacion })).ocurrido,
+      ).slice(-2);
+    const [tres, veintinueve] = ['00000007', 'fffffff8'];
+    expect(separados('i < 3', 'por-hilo')).toEqual([`2:${tres}`, `3:${veintinueve}`]);
+    expect(separados('i >= 3', 'por-hilo')).toEqual([`3:${tres}`, `2:${veintinueve}`]);
+    expect(separados('i >= 3', 'pila')).toEqual([`2:${veintinueve}`, `3:${tres}`]);
+    // Con los mismos por las dos, la que cumple la condición.
+    expect(separados('i >= 16', 'por-hilo')).toEqual(['2:ffff0000', '3:0000ffff']);
   });
 
   it('con pila, sí acaba si quien avisa va en otro warp', () => {

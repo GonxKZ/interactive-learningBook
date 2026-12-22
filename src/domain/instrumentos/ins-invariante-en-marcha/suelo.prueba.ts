@@ -72,11 +72,23 @@ describe('el suelo que hay detrás de la cuenta', () => {
     expect(suelo?.queda).toEqual({ x: 1050, y: 441, ancho: 21, alto: 21 });
   });
 
+  it('no queda nada, se acabe el suelo por el ancho o por el alto', () => {
+    expect(cortarSuelo(hastaElFinal({ a: 6, b: 3 }))?.queda).toBeNull();
+    expect(cortarSuelo(hastaElFinal({ a: 4, b: 8 }))?.queda).toBeNull();
+  });
+
+  it('con un cuadrado, las restas se lo quitan a b, y el corte va hacia abajo', () => {
+    const suelo = cortarSuelo(hastaElFinal({ a: 6, b: 6, cuerpo: 'restas' }));
+    expect(suelo?.cortes).toEqual([{ x: 0, y: 0, lado: 6, cuantos: 1, hacia: 'abajo' }]);
+    expect(suelo?.queda).toBeNull();
+  });
+
   it('un cuerpo que no corta cuadrados no tiene suelo', () => {
     expect(cortarSuelo(hastaElFinal({ cuerpo: 'cociente' }))).toBeNull();
   });
 
   it('sin una de las dos medidas no hay suelo que cubrir', () => {
     expect(cortarSuelo(hastaElFinal({ a: 5, b: 0 }))).toBeNull();
+    expect(cortarSuelo(hastaElFinal({ a: 0, b: 5 }))).toBeNull();
   });
 });

@@ -80,7 +80,7 @@ export function seCruzan(antes: Caja, despues: Caja): readonly (readonly [string
   return viajes.flatMap((uno, i) =>
     viajes
       .slice(i + 1)
-      .filter((otro) => uno.desde !== otro.desde && uno.hasta === otro.desde && otro.hasta === uno.desde)
+      .filter((otro) => uno.hasta === otro.desde && otro.hasta === uno.desde)
       .map((otro): readonly [string, string] => [uno.nombre, otro.nombre]),
   );
 }

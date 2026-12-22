@@ -5,6 +5,7 @@ import {
   cajaDelCapitulo,
   darPaso,
   dibujar,
+  huella,
   juntas,
   mover,
   normalizar,
@@ -83,6 +84,23 @@ describe('la hoja del capítulo', () => {
     if (una === undefined || dos === undefined) throw new Error('faltan filas');
     expect(seCruzan(una, dos)).toEqual([['A', 'B']]);
     expect(seCruzan(cajaDelCapitulo, una)).toEqual([]);
+  });
+
+  it('ir una detrás de otra no es cruzarse', () => {
+    const fila: Caja = { ancho: 10, particulas: [p('A', 1, 1), p('B', 2, 1), p('C', 3, 1)] };
+    expect(seCruzan(fila, darPaso(fila, true))).toEqual([]);
+  });
+
+  it('con varias reuniones a la vez, las da de izquierda a derecha', () => {
+    const caja: Caja = { ancho: 10, particulas: [p('A', 7, 1), p('B', 2, 1), p('C', 2, -1), p('D', 7, 1)] };
+    expect(juntas(caja)).toEqual([
+      { casilla: 2, nombres: ['B', 'C'] },
+      { casilla: 7, nombres: ['A', 'D'] },
+    ]);
+  });
+
+  it('la nota que hay que dejar lleva la casilla y el sentido de cada una', () => {
+    expect(huella(cajaDelCapitulo)).toBe('0,1;3,-1;7,1;9,-1');
   });
 });
 

@@ -43,6 +43,13 @@ describe('los tres pasos de la demostración', () => {
     if (juntaAA === null) throw new Error('debería haber un estado');
     expect(cumple('suma-impar', juntaAA)).toBe(true);
     expect(cumple('a-sola', juntaAA)).toBe(false);
+    // El más parecido a la caja: B, tres casillas a la izquierda, y C, una.
+    expect(juntaAA.particulas.map(({ x, v }) => [x, v])).toEqual([
+      [0, 1],
+      [0, -1],
+      [6, 1],
+      [9, -1],
+    ]);
     expect(examen('bandos').juntaAA).toBeNull();
   });
 
@@ -81,6 +88,7 @@ describe('los tres pasos de la demostración', () => {
 
   it('cada conjetura tiene un texto propio', () => {
     const textos = Object.values(CONJETURAS).map(({ texto }) => texto);
+    expect(textos.every((texto) => /\b(?:A|B|suma|partícula|derecha)\b/u.test(texto))).toBe(true);
     expect(new Set(textos).size).toBe(textos.length);
   });
 });

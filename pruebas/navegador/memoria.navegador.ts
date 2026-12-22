@@ -172,12 +172,14 @@ test('si han corregido el capítulo, la cinta lleva al mismo párrafo', async ({
   await page.goto(`${servidor.origen}/libro/${CAPITULO}/#p60`);
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => page.evaluate(() => location.hash)).not.toBe('#p60');
+  // El primer párrafo que empieza en la hoja abierta.
   const leido = await page.evaluate(() => {
-    const bloque = Number(/^#p(\d+)/u.exec(location.hash)?.[1]);
-    const vistos = [...document.querySelectorAll('.paginas > *')].filter(
-      (uno) => uno.getClientRects().length > 0,
-    );
-    return vistos[bloque - 1]?.textContent.trim().slice(0, 80) ?? '';
+    const hojas = document.querySelector('.hojas')?.getBoundingClientRect();
+    const enLaHoja = [...document.querySelectorAll('.paginas > p')].find((parrafo) => {
+      const [caja] = parrafo.getClientRects();
+      return caja !== undefined && hojas !== undefined && caja.left > hojas.left && caja.left < hojas.right;
+    });
+    return enLaHoja?.textContent.trim().slice(0, 80) ?? '';
   });
   expect(leido).not.toBe('');
 

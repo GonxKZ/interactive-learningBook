@@ -73,98 +73,98 @@ Son la 255, 511 y 511. La primera se queda en la mitad porque el bit 38 tiene qu
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 1 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
     tabla-1000/linea-0 · Línea 0 del marco 0x1000: Tabla en el marco 0x1001 (0x400401)
-      Son 64 bits en la dirección física 0x1000000. Decide por dónde siguen 1 GiB de direcciones.
+      Son 64 bits en la dirección física 0x1000000, y valen para 1 GiB de direcciones.
       apunta → tabla-1001: Es la tabla en la que sigue el recorrido.
-      tabla-1000/linea-0/bit-v · Bit V, de válida, en la línea 0: 1
+      tabla-1000/linea-0/bit-v · Bit V, de válida, en la línea 0 del marco 0x1000: 1
         Bit 0. La línea vale.
-      tabla-1000/linea-0/bit-r · Bit R, de lectura, en la línea 0: 0
+      tabla-1000/linea-0/bit-r · Bit R, de lectura, en la línea 0 del marco 0x1000: 0
         Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
-      tabla-1000/linea-0/bit-w · Bit W, de escritura, en la línea 0: 0
+      tabla-1000/linea-0/bit-w · Bit W, de escritura, en la línea 0 del marco 0x1000: 0
         Bit 2. No se puede escribir.
-      tabla-1000/linea-0/bit-x · Bit X, de ejecución, en la línea 0: 0
+      tabla-1000/linea-0/bit-x · Bit X, de ejecución, en la línea 0 del marco 0x1000: 0
         Bit 3. No se puede ejecutar.
     tabla-1000/linea-255 · Línea 255 del marco 0x1000: Tabla en el marco 0x1003 (0x400c01)
-      Son 64 bits en la dirección física 0x10007f8. Decide por dónde siguen 1 GiB de direcciones.
+      Son 64 bits en la dirección física 0x10007f8, y valen para 1 GiB de direcciones.
       apunta → tabla-1003: Es la tabla en la que sigue el recorrido.
-      tabla-1000/linea-255/bit-v · Bit V, de válida, en la línea 255: 1
+      tabla-1000/linea-255/bit-v · Bit V, de válida, en la línea 255 del marco 0x1000: 1
         Bit 0. La línea vale.
-      tabla-1000/linea-255/bit-r · Bit R, de lectura, en la línea 255: 0
+      tabla-1000/linea-255/bit-r · Bit R, de lectura, en la línea 255 del marco 0x1000: 0
         Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
-      tabla-1000/linea-255/bit-w · Bit W, de escritura, en la línea 255: 0
+      tabla-1000/linea-255/bit-w · Bit W, de escritura, en la línea 255 del marco 0x1000: 0
         Bit 2. No se puede escribir.
-      tabla-1000/linea-255/bit-x · Bit X, de ejecución, en la línea 255: 0
+      tabla-1000/linea-255/bit-x · Bit X, de ejecución, en la línea 255 del marco 0x1000: 0
         Bit 3. No se puede ejecutar.
   tabla-1001 · Tabla de nivel 1: En el marco 0x1001, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
     tabla-1001/linea-0 · Línea 0 del marco 0x1001: Tabla en el marco 0x1002 (0x400801)
-      Son 64 bits en la dirección física 0x1001000. Decide por dónde siguen 2 MiB de direcciones.
+      Son 64 bits en la dirección física 0x1001000, y valen para 2 MiB de direcciones.
       apunta → tabla-1002: Es la tabla en la que sigue el recorrido.
-      tabla-1001/linea-0/bit-v · Bit V, de válida, en la línea 0: 1
+      tabla-1001/linea-0/bit-v · Bit V, de válida, en la línea 0 del marco 0x1001: 1
         Bit 0. La línea vale.
-      tabla-1001/linea-0/bit-r · Bit R, de lectura, en la línea 0: 0
+      tabla-1001/linea-0/bit-r · Bit R, de lectura, en la línea 0 del marco 0x1001: 0
         Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
-      tabla-1001/linea-0/bit-w · Bit W, de escritura, en la línea 0: 0
+      tabla-1001/linea-0/bit-w · Bit W, de escritura, en la línea 0 del marco 0x1001: 0
         Bit 2. No se puede escribir.
-      tabla-1001/linea-0/bit-x · Bit X, de ejecución, en la línea 0: 0
+      tabla-1001/linea-0/bit-x · Bit X, de ejecución, en la línea 0 del marco 0x1001: 0
         Bit 3. No se puede ejecutar.
   tabla-1002 · Tabla de nivel 0: En el marco 0x1002, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
     tabla-1002/linea-0 · Línea 0 del marco 0x1002: Página en el marco 0x87f5b, para leer y ejecutar (0x21fd6c1b)
-      Son 64 bits en la dirección física 0x1002000. Decide por dónde siguen 4 KiB de direcciones.
+      Son 64 bits en la dirección física 0x1002000, y valen para 4 KiB de direcciones.
       apunta → ram/marco-87f5b: Es la página que se buscaba.
-      tabla-1002/linea-0/bit-v · Bit V, de válida, en la línea 0: 1
+      tabla-1002/linea-0/bit-v · Bit V, de válida, en la línea 0 del marco 0x1002: 1
         Bit 0. La línea vale.
-      tabla-1002/linea-0/bit-r · Bit R, de lectura, en la línea 0: 1
+      tabla-1002/linea-0/bit-r · Bit R, de lectura, en la línea 0 del marco 0x1002: 1
         Bit 1. Se puede leer.
-      tabla-1002/linea-0/bit-w · Bit W, de escritura, en la línea 0: 0
+      tabla-1002/linea-0/bit-w · Bit W, de escritura, en la línea 0 del marco 0x1002: 0
         Bit 2. No se puede escribir.
-      tabla-1002/linea-0/bit-x · Bit X, de ejecución, en la línea 0: 1
+      tabla-1002/linea-0/bit-x · Bit X, de ejecución, en la línea 0 del marco 0x1002: 1
         Bit 3. Se puede ejecutar.
-      tabla-1002/linea-0/bit-u · Bit U, de usuario, en la línea 0: 1
+      tabla-1002/linea-0/bit-u · Bit U, de usuario, en la línea 0 del marco 0x1002: 1
         Bit 4. Es una página de los programas.
-      tabla-1002/linea-0/bit-g · Bit G, de global, en la línea 0: 0
+      tabla-1002/linea-0/bit-g · Bit G, de global, en la línea 0 del marco 0x1002: 0
         Bit 5. La traducción es de un solo proceso.
-      tabla-1002/linea-0/bit-a · Bit A, de acceso, en la línea 0: 0
+      tabla-1002/linea-0/bit-a · Bit A, de acceso, en la línea 0 del marco 0x1002: 0
         Bit 6. Nadie ha usado la página desde que se apagó.
-      tabla-1002/linea-0/bit-d · Bit D, de modificada, en la línea 0: 0
+      tabla-1002/linea-0/bit-d · Bit D, de modificada, en la línea 0 del marco 0x1002: 0
         Bit 7. Nadie ha escrito en la página.
   tabla-1003 · Tabla de nivel 1: En el marco 0x1003, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
     tabla-1003/linea-511 · Línea 511 del marco 0x1003: Tabla en el marco 0x1004 (0x401001)
-      Son 64 bits en la dirección física 0x1003ff8. Decide por dónde siguen 2 MiB de direcciones.
+      Son 64 bits en la dirección física 0x1003ff8, y valen para 2 MiB de direcciones.
       apunta → tabla-1004: Es la tabla en la que sigue el recorrido.
-      tabla-1003/linea-511/bit-v · Bit V, de válida, en la línea 511: 1
+      tabla-1003/linea-511/bit-v · Bit V, de válida, en la línea 511 del marco 0x1003: 1
         Bit 0. La línea vale.
-      tabla-1003/linea-511/bit-r · Bit R, de lectura, en la línea 511: 0
+      tabla-1003/linea-511/bit-r · Bit R, de lectura, en la línea 511 del marco 0x1003: 0
         Bit 1. No se puede leer. Si W y X también están a cero, la línea lleva a otra tabla.
-      tabla-1003/linea-511/bit-w · Bit W, de escritura, en la línea 511: 0
+      tabla-1003/linea-511/bit-w · Bit W, de escritura, en la línea 511 del marco 0x1003: 0
         Bit 2. No se puede escribir.
-      tabla-1003/linea-511/bit-x · Bit X, de ejecución, en la línea 511: 0
+      tabla-1003/linea-511/bit-x · Bit X, de ejecución, en la línea 511 del marco 0x1003: 0
         Bit 3. No se puede ejecutar.
   tabla-1004 · Tabla de nivel 0: En el marco 0x1004, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
     tabla-1004/linea-511 · Línea 511 del marco 0x1004: Página en el marco 0x80007, para leer y ejecutar, solo el sistema operativo (0x20001c4b)
-      Son 64 bits en la dirección física 0x1004ff8. Decide por dónde siguen 4 KiB de direcciones.
+      Son 64 bits en la dirección física 0x1004ff8, y valen para 4 KiB de direcciones.
       apunta → ram/marco-80007: Es la página que se buscaba.
-      tabla-1004/linea-511/bit-v · Bit V, de válida, en la línea 511: 1
+      tabla-1004/linea-511/bit-v · Bit V, de válida, en la línea 511 del marco 0x1004: 1
         Bit 0. La línea vale.
-      tabla-1004/linea-511/bit-r · Bit R, de lectura, en la línea 511: 1
+      tabla-1004/linea-511/bit-r · Bit R, de lectura, en la línea 511 del marco 0x1004: 1
         Bit 1. Se puede leer.
-      tabla-1004/linea-511/bit-w · Bit W, de escritura, en la línea 511: 0
+      tabla-1004/linea-511/bit-w · Bit W, de escritura, en la línea 511 del marco 0x1004: 0
         Bit 2. No se puede escribir.
-      tabla-1004/linea-511/bit-x · Bit X, de ejecución, en la línea 511: 1
+      tabla-1004/linea-511/bit-x · Bit X, de ejecución, en la línea 511 del marco 0x1004: 1
         Bit 3. Se puede ejecutar.
-      tabla-1004/linea-511/bit-u · Bit U, de usuario, en la línea 511: 0
+      tabla-1004/linea-511/bit-u · Bit U, de usuario, en la línea 511 del marco 0x1004: 0
         Bit 4. Es una página del sistema operativo.
-      tabla-1004/linea-511/bit-g · Bit G, de global, en la línea 511: 0
+      tabla-1004/linea-511/bit-g · Bit G, de global, en la línea 511 del marco 0x1004: 0
         Bit 5. La traducción es de un solo proceso.
-      tabla-1004/linea-511/bit-a · Bit A, de acceso, en la línea 511: 1
+      tabla-1004/linea-511/bit-a · Bit A, de acceso, en la línea 511 del marco 0x1004: 1
         Bit 6. La página se ha usado.
-      tabla-1004/linea-511/bit-d · Bit D, de modificada, en la línea 511: 0
+      tabla-1004/linea-511/bit-d · Bit D, de modificada, en la línea 511 del marco 0x1004: 0
         Bit 7. Nadie ha escrito en la página.
   ram · Marcos con datos: 2 marcos, 0 libres
     La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.

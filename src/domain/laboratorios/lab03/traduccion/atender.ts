@@ -22,6 +22,7 @@ import {
   procesoLlamado,
   puedeAtender,
   recorrer,
+  reglasDe,
 } from './consultas.ts';
 import {
   apuntar,
@@ -147,7 +148,7 @@ function fallar(
           culpable === null
             ? null
             : { ...culpable, nombre: arquitectura.niveles[culpable.nivel]?.nombre ?? '' },
-        recibe: queRecibeElSistema(arquitectura.id, { clase, modo }, fallo, estado.configuracion.reglas),
+        recibe: queRecibeElSistema(arquitectura.id, { clase, modo }, fallo, reglasDe(estado)),
         olvida,
       },
     ],
@@ -204,7 +205,8 @@ const recordar = (estado: EstadoDeTraduccion, indice: number, entrada: EntradaDe
 function mirarTlb(estado: EstadoDeTraduccion, tarea: TareaDeAcceso, cual: 1 | 2): Paso {
   const { orden } = tarea;
   const { nucleo: indice, direccion, clase } = orden;
-  const { reglas, tlb1 } = estado.configuracion;
+  const { tlb1 } = estado.configuracion;
+  const reglas = reglasDe(estado);
   const nucleo = estado.nucleos[indice];
   const identificador = identificadorDe(estado, nucleo?.proceso ?? '');
   const entrada = buscarEnTlb((cual === 1 ? nucleo?.tlb1 : nucleo?.tlb2) ?? [], direccion, identificador);
@@ -347,7 +349,8 @@ function bajar(
 
 function mirarTabla(estado: EstadoDeTraduccion, tarea: TareaDeAcceso): Paso {
   const arquitectura = arquitecturaDe(estado);
-  const { reglas, tlb1, tlb2 } = estado.configuracion;
+  const { tlb1, tlb2 } = estado.configuracion;
+  const reglas = reglasDe(estado);
   const { orden, nivel, marco } = tarea;
   const { nucleo: indice, direccion } = orden;
   const donde = arquitectura.niveles[nivel];

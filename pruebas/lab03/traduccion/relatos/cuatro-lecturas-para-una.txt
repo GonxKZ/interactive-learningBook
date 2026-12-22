@@ -82,75 +82,75 @@ Lee 4 líneas, una de cada tabla, y después el dato: 5 en total. Una sola tabla
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (intel-2026-sdm-vol3a, §5.5.4)
     tabla-1000/linea-254 · Línea 254 del marco 0x1000: Tabla en el marco 0x1001 (0x1001027)
-      Son 64 bits en la dirección física 0x10007f0. Decide por dónde siguen 512 GiB de direcciones.
+      Son 64 bits en la dirección física 0x10007f0, y valen para 512 GiB de direcciones.
       apunta → tabla-1001: Es la tabla en la que sigue el recorrido.
-      tabla-1000/linea-254/bit-p · Bit P, de presente, en la línea 254: 1
+      tabla-1000/linea-254/bit-p · Bit P, de presente, en la línea 254 del marco 0x1000: 1
         Bit 0. La línea vale.
-      tabla-1000/linea-254/bit-rw · Bit R/W, de escritura, en la línea 254: 1
+      tabla-1000/linea-254/bit-rw · Bit R/W, de escritura, en la línea 254 del marco 0x1000: 1
         Bit 1. Se puede escribir, si lo permiten también las demás tablas del camino.
-      tabla-1000/linea-254/bit-us · Bit U/S, de usuario, en la línea 254: 1
+      tabla-1000/linea-254/bit-us · Bit U/S, de usuario, en la línea 254 del marco 0x1000: 1
         Bit 2. Los programas pueden pasar.
-      tabla-1000/linea-254/bit-a · Bit A, de acceso, en la línea 254: 1
+      tabla-1000/linea-254/bit-a · Bit A, de acceso, en la línea 254 del marco 0x1000: 1
         Bit 5. El procesador ha pasado por esta línea.
-      tabla-1000/linea-254/bit-ps · Bit PS, de página grande, en la línea 254: 0
+      tabla-1000/linea-254/bit-ps · Bit PS, de página grande, en la línea 254 del marco 0x1000: 0
         Bit 7. La línea lleva a la tabla siguiente.
-      tabla-1000/linea-254/bit-xd · Bit XD, de no ejecutar, en la línea 254: 0
+      tabla-1000/linea-254/bit-xd · Bit XD, de no ejecutar, en la línea 254 del marco 0x1000: 0
         Bit 63. Se puede ejecutar, si lo permiten también las demás tablas del camino.
   tabla-1001 · PDPT: En el marco 0x1001, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 1 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (intel-2026-sdm-vol3a, §5.5.4)
     tabla-1001/linea-232 · Línea 232 del marco 0x1001: Tabla en el marco 0x1002 (0x1002027)
-      Son 64 bits en la dirección física 0x1001740. Decide por dónde siguen 1 GiB de direcciones.
+      Son 64 bits en la dirección física 0x1001740, y valen para 1 GiB de direcciones.
       apunta → tabla-1002: Es la tabla en la que sigue el recorrido.
-      tabla-1001/linea-232/bit-p · Bit P, de presente, en la línea 232: 1
+      tabla-1001/linea-232/bit-p · Bit P, de presente, en la línea 232 del marco 0x1001: 1
         Bit 0. La línea vale.
-      tabla-1001/linea-232/bit-rw · Bit R/W, de escritura, en la línea 232: 1
+      tabla-1001/linea-232/bit-rw · Bit R/W, de escritura, en la línea 232 del marco 0x1001: 1
         Bit 1. Se puede escribir, si lo permiten también las demás tablas del camino.
-      tabla-1001/linea-232/bit-us · Bit U/S, de usuario, en la línea 232: 1
+      tabla-1001/linea-232/bit-us · Bit U/S, de usuario, en la línea 232 del marco 0x1001: 1
         Bit 2. Los programas pueden pasar.
-      tabla-1001/linea-232/bit-a · Bit A, de acceso, en la línea 232: 1
+      tabla-1001/linea-232/bit-a · Bit A, de acceso, en la línea 232 del marco 0x1001: 1
         Bit 5. El procesador ha pasado por esta línea.
-      tabla-1001/linea-232/bit-ps · Bit PS, de página grande, en la línea 232: 0
+      tabla-1001/linea-232/bit-ps · Bit PS, de página grande, en la línea 232 del marco 0x1001: 0
         Bit 7. La línea lleva a la tabla siguiente.
-      tabla-1001/linea-232/bit-xd · Bit XD, de no ejecutar, en la línea 232: 0
+      tabla-1001/linea-232/bit-xd · Bit XD, de no ejecutar, en la línea 232 del marco 0x1001: 0
         Bit 63. Se puede ejecutar, si lo permiten también las demás tablas del camino.
   tabla-1002 · PD: En el marco 0x1002, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (intel-2026-sdm-vol3a, §5.5.4)
     tabla-1002/linea-145 · Línea 145 del marco 0x1002: Tabla en el marco 0x1003 (0x1003027)
-      Son 64 bits en la dirección física 0x1002488. Decide por dónde siguen 2 MiB de direcciones.
+      Son 64 bits en la dirección física 0x1002488, y valen para 2 MiB de direcciones.
       apunta → tabla-1003: Es la tabla en la que sigue el recorrido.
-      tabla-1002/linea-145/bit-p · Bit P, de presente, en la línea 145: 1
+      tabla-1002/linea-145/bit-p · Bit P, de presente, en la línea 145 del marco 0x1002: 1
         Bit 0. La línea vale.
-      tabla-1002/linea-145/bit-rw · Bit R/W, de escritura, en la línea 145: 1
+      tabla-1002/linea-145/bit-rw · Bit R/W, de escritura, en la línea 145 del marco 0x1002: 1
         Bit 1. Se puede escribir, si lo permiten también las demás tablas del camino.
-      tabla-1002/linea-145/bit-us · Bit U/S, de usuario, en la línea 145: 1
+      tabla-1002/linea-145/bit-us · Bit U/S, de usuario, en la línea 145 del marco 0x1002: 1
         Bit 2. Los programas pueden pasar.
-      tabla-1002/linea-145/bit-a · Bit A, de acceso, en la línea 145: 1
+      tabla-1002/linea-145/bit-a · Bit A, de acceso, en la línea 145 del marco 0x1002: 1
         Bit 5. El procesador ha pasado por esta línea.
-      tabla-1002/linea-145/bit-ps · Bit PS, de página grande, en la línea 145: 0
+      tabla-1002/linea-145/bit-ps · Bit PS, de página grande, en la línea 145 del marco 0x1002: 0
         Bit 7. La línea lleva a la tabla siguiente.
-      tabla-1002/linea-145/bit-xd · Bit XD, de no ejecutar, en la línea 145: 0
+      tabla-1002/linea-145/bit-xd · Bit XD, de no ejecutar, en la línea 145 del marco 0x1002: 0
         Bit 63. Se puede ejecutar, si lo permiten también las demás tablas del camino.
   tabla-1003 · PT: En el marco 0x1003, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 4 KiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (intel-2026-sdm-vol3a, §5.5.4)
     tabla-1003/linea-325 · Línea 325 del marco 0x1003: Página en el marco 0xabc, para leer y escribir (0x8000000000abc027)
-      Son 64 bits en la dirección física 0x1003a28. Decide por dónde siguen 4 KiB de direcciones.
+      Son 64 bits en la dirección física 0x1003a28, y valen para 4 KiB de direcciones.
       apunta → ram/marco-abc: Es la página que se buscaba.
-      tabla-1003/linea-325/bit-p · Bit P, de presente, en la línea 325: 1
+      tabla-1003/linea-325/bit-p · Bit P, de presente, en la línea 325 del marco 0x1003: 1
         Bit 0. La línea vale.
-      tabla-1003/linea-325/bit-rw · Bit R/W, de escritura, en la línea 325: 1
+      tabla-1003/linea-325/bit-rw · Bit R/W, de escritura, en la línea 325 del marco 0x1003: 1
         Bit 1. Se puede escribir, si lo permiten también las demás tablas del camino.
-      tabla-1003/linea-325/bit-us · Bit U/S, de usuario, en la línea 325: 1
+      tabla-1003/linea-325/bit-us · Bit U/S, de usuario, en la línea 325 del marco 0x1003: 1
         Bit 2. Los programas pueden pasar.
-      tabla-1003/linea-325/bit-a · Bit A, de acceso, en la línea 325: 1
+      tabla-1003/linea-325/bit-a · Bit A, de acceso, en la línea 325 del marco 0x1003: 1
         Bit 5. El procesador ha pasado por esta línea.
-      tabla-1003/linea-325/bit-d · Bit D, de modificada, en la línea 325: 0
+      tabla-1003/linea-325/bit-d · Bit D, de modificada, en la línea 325 del marco 0x1003: 0
         Bit 6. Nadie ha escrito en la página.
-      tabla-1003/linea-325/bit-g · Bit G, de global, en la línea 325: 0
+      tabla-1003/linea-325/bit-g · Bit G, de global, en la línea 325 del marco 0x1003: 0
         Bit 8. La traducción es de un solo proceso.
-      tabla-1003/linea-325/bit-xd · Bit XD, de no ejecutar, en la línea 325: 1
+      tabla-1003/linea-325/bit-xd · Bit XD, de no ejecutar, en la línea 325 del marco 0x1003: 1
         Bit 63. Lo que haya ahí no se puede ejecutar.
   ram · Marcos con datos: 1 marco, 0 libres
     La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.

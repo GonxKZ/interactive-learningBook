@@ -1,10 +1,13 @@
 /** Preguntas sobre el estado que comparten las acciones, las piezas y los invariantes. */
-import { ambos, ARQUITECTURAS, indiceEn, mirarLinea, SIN_LIMITES } from './arquitecturas.ts';
-import type { Arquitectura, Lectura } from './arquitecturas.ts';
+import { ambos, ARQUITECTURAS, indiceEn, mirarLinea, reglasEn, SIN_LIMITES } from './arquitecturas.ts';
+import type { Arquitectura, Lectura, Reglas } from './arquitecturas.ts';
 import type { EstadoDeTraduccion, LineaLeida, Nucleo, Orden, Proceso, Tablas } from './tipos.ts';
 
 export const arquitecturaDe = ({ configuracion }: EstadoDeTraduccion): Arquitectura =>
   ARQUITECTURAS[configuracion.arquitectura];
+
+export const reglasDe = ({ configuracion }: EstadoDeTraduccion): Reglas =>
+  reglasEn(configuracion.arquitectura, configuracion.reglas);
 
 export const procesoLlamado = ({ configuracion }: EstadoDeTraduccion, nombre: string): Proceso | undefined =>
   configuracion.procesos.find((proceso) => proceso.nombre === nombre);
@@ -38,12 +41,7 @@ export function recorrer(estado: EstadoDeTraduccion, proceso: string, direccion:
   for (const [nivel, { bit }] of arquitectura.niveles.entries()) {
     const linea = indiceEn(direccion, bit);
     leidas.push({ marco, linea, nivel });
-    final = mirarLinea(
-      arquitectura,
-      lineaEn(estado.tablas, marco, linea),
-      nivel,
-      estado.configuracion.reglas,
-    );
+    final = mirarLinea(arquitectura, lineaEn(estado.tablas, marco, linea), nivel, reglasDe(estado));
     if (final.clase === 'ausente' || final.clase === 'reservada') break;
     permisos = ambos(permisos, final.permisos);
     final = { ...final, permisos };
@@ -77,7 +75,8 @@ export const ordenPendiente = (
  * apaga una línea intermedia, las que colgaban de ella siguen en su sitio aunque ya no se llegue a ellas.
  */
 export function nivelesDeLasTablas({ configuracion }: EstadoDeTraduccion): ReadonlyMap<number, number> {
-  const { procesos, reglas, tablas } = configuracion;
+  const { procesos, tablas } = configuracion;
+  const reglas = reglasEn(configuracion.arquitectura, configuracion.reglas);
   const arquitectura = ARQUITECTURAS[configuracion.arquitectura];
   const niveles = new Map<number, number>();
   const visitar = (marco: number, nivel: number): void => {

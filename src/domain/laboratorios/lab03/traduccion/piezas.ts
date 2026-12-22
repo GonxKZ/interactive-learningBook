@@ -17,6 +17,7 @@ import {
   primeraTabla,
   procesoLlamado,
   recorrer,
+  reglasDe,
 } from './consultas.ts';
 import { leerTrozo, trozosDe, type Trozo } from './lector.ts';
 import {
@@ -613,7 +614,7 @@ const loQueCubre = (estado: EstadoDeTraduccion, nivel: number): string =>
 function lineaDeLaTabla(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fila): PiezaViva {
   const arquitectura = arquitecturaDe(estado);
   const valor = lineaEn(estado.tablas, marco, linea);
-  const lectura = mirarLinea(arquitectura, valor, nivel, estado.configuracion.reglas);
+  const lectura = mirarLinea(arquitectura, valor, nivel, reglasDe(estado));
   const id = idDeLinea({ marco, linea });
   const relaciones: RelacionViva[] = [];
   if (lectura.clase === 'tabla' && estado.tablas[lectura.marco] !== undefined) {
@@ -635,7 +636,7 @@ function lineaDeLaTabla(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fil
     idDeTabla(marco),
     `Línea ${linea} del marco ${hex(marco)}`,
     `${valorDeLinea(lectura)} (${hex(valor)})`,
-    `Son 64 bits en la dirección física ${hex(marco * 4096 + linea * 8)}. Decide por dónde siguen ${loQueCubre(estado, nivel)} de direcciones.`,
+    `Son 64 bits en la dirección física ${hex(marco * 4096 + linea * 8)}, y valen para ${loQueCubre(estado, nivel)} de direcciones.`,
     { partes: bitsDe(arquitectura, nivel, lectura).map((bit) => `${id}/bit-${bit.id}`), relaciones },
   );
 }
@@ -643,13 +644,13 @@ function lineaDeLaTabla(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fil
 function bitsDeLaLinea(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fila): readonly PiezaViva[] {
   const arquitectura = arquitecturaDe(estado);
   const valor = lineaEn(estado.tablas, marco, linea);
-  const lectura = mirarLinea(arquitectura, valor, nivel, estado.configuracion.reglas);
+  const lectura = mirarLinea(arquitectura, valor, nivel, reglasDe(estado));
   const padre = idDeLinea({ marco, linea });
   return bitsDe(arquitectura, nivel, lectura).map(({ bit, id, nombre, encendido, apagado }) =>
     pieza(
       `${padre}/bit-${id}`,
       padre,
-      `${nombre}, en la línea ${linea}`,
+      `${nombre}, en la línea ${linea} del marco ${hex(marco)}`,
       tieneBit(valor, bit) ? '1' : '0',
       `Bit ${bit}. ${tieneBit(valor, bit) ? encendido : apagado}`,
     ),
@@ -663,8 +664,14 @@ function filasDe(estado: EstadoDeTraduccion, marco: number, nivel: number): read
       valor === 0n ? [] : [Number(linea)],
     ),
   );
-  for (const { proceso, tarea } of estado.nucleos) {
-    const mirada = tarea?.orden.direccion ?? estado.direccion;
+  const miradas = [
+    { proceso: estado.nucleos[0]?.proceso ?? '', mirada: estado.direccion },
+    ...estado.nucleos.map(({ proceso, tarea }) => ({
+      proceso,
+      mirada: tarea?.orden.direccion ?? estado.direccion,
+    })),
+  ];
+  for (const { proceso, mirada } of miradas) {
     for (const leida of recorrer(estado, proceso, mirada).leidas)
       if (leida.marco === marco) lineas.add(leida.linea);
   }
@@ -736,12 +743,12 @@ function piezasDeLaRam(estado: EstadoDeTraduccion): readonly PiezaViva[] {
 
 function cuentas(estado: EstadoDeTraduccion): PiezaViva {
   const { cuentas: hechas } = estado;
-  const alDato = hechas.datos === 0 ? 'todavía ninguno' : unaOVarias(hechas.datos, 'dato', 'datos');
+  const alDato = hechas.datos === 0 ? 'ningún dato' : unaOVarias(hechas.datos, 'dato', 'datos');
   return pieza(
     'cuentas',
     null,
     'Cuentas',
-    `${unaOVarias(hechas.lecturasDeTablas, 'línea de tablas leída', 'líneas de tablas leídas')} para llegar a ${hechas.datos === 0 ? 'ningún dato' : alDato}`,
+    `${unaOVarias(hechas.lecturasDeTablas, 'línea de tablas leída', 'líneas de tablas leídas')} para llegar a ${alDato}`,
     'Las tablas están en la RAM: leer una línea cuesta lo mismo que leer un dato, salvo que esté en una caché.',
     {
       cifras: [

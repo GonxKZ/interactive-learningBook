@@ -9,6 +9,7 @@ import {
   mirarLinea,
   permite,
   queRecibeElSistema,
+  reglasEn,
   REGLAS_HABITUALES,
   type Permisos,
 } from './arquitecturas.ts';
@@ -90,6 +91,8 @@ describe('lo que dice una línea en x86-64', () => {
   it('hay bits que tienen que estar a cero', () => {
     const reservada = { clase: 'reservada' };
     expect(mirarLinea(x86, 0x1083n, 0, REGLAS)).toEqual(reservada);
+    expect(mirarLinea(x86, 0x1103n, 0, REGLAS)).toEqual(reservada);
+    expect(mirarLinea(x86, 0x1103n, 1, REGLAS)).toMatchObject({ clase: 'tabla' });
     expect(mirarLinea(x86De5, 0x1083n, 1, REGLAS)).toEqual(reservada);
     expect(mirarLinea(x86, 0x4020_0083n, 1, REGLAS)).toEqual(reservada);
     expect(mirarLinea(x86, 0x60_2083n, 2, REGLAS)).toEqual(reservada);
@@ -197,6 +200,20 @@ describe('a quién se deja pasar', () => {
     const soloLectura = { ...TODO, usuario: false, escribir: false };
     expect(permite(soloLectura, supervisor('escribir'), REGLAS)).toBe(false);
     expect(permite(soloLectura, supervisor('escribir'), { ...REGLAS, wp: false })).toBe(true);
+  });
+});
+
+describe('qué protecciones existen', () => {
+  const NINGUNA = { wp: false, nx: false, smep: false, smap: false };
+  it('en x86-64 se pueden apagar todas', () => {
+    expect(reglasEn('x86-64', NINGUNA)).toEqual(NINGUNA);
+  });
+  it('en Sv39 solo se elige si el supervisor puede tocar páginas de usuario', () => {
+    expect(reglasEn('sv39', NINGUNA)).toEqual({ wp: true, nx: true, smep: true, smap: false });
+    expect(reglasEn('sv39', { ...NINGUNA, smap: true })).toMatchObject({ smap: true });
+  });
+  it('en AArch64 mandan solo los permisos de la línea', () => {
+    expect(reglasEn('aarch64', REGLAS)).toEqual({ wp: true, nx: true, smep: false, smap: false });
   });
 });
 

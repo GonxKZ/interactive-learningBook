@@ -63,6 +63,12 @@ export interface Reglas {
 
 export const REGLAS_HABITUALES: Reglas = { wp: true, nx: true, smep: true, smap: true };
 
+/** Las protecciones que se pueden apagar en cada arquitectura; las demás son como manda la suya. */
+export function reglasEn(id: IdDeArquitectura, reglas: Reglas): Reglas {
+  if (id === 'sv39') return { wp: true, nx: true, smep: true, smap: reglas.smap };
+  return id === 'aarch64' ? { wp: true, nx: true, smep: false, smap: false } : reglas;
+}
+
 /** Lo que dice una línea de una tabla. */
 export type Lectura =
   | { readonly clase: 'ausente' }
@@ -203,8 +209,9 @@ function mirarEnX86(linea: bigint, { pagina }: Nivel, { nx }: Reglas): Lectura {
     ejecutarEnSupervisor: !sinEjecutar,
   };
   const marco = trozo(linea, 12, BITS_FISICOS - 12);
-  if (pagina !== 12 && !tieneBit(linea, 7)) return { clase: 'tabla', marco, permisos };
-  if (pagina === null) return RESERVADA;
+  // El bit 8 de una línea del PML4 lo ignora Intel, pero un Zen 4 da la línea por mala.
+  if (pagina === null && (tieneBit(linea, 7) || tieneBit(linea, 8))) return RESERVADA;
+  if (pagina === null || (pagina !== 12 && !tieneBit(linea, 7))) return { clase: 'tabla', marco, permisos };
   if (pagina !== 12 && trozo(linea, 13, pagina - 13) !== 0) return RESERVADA;
   return {
     clase: 'pagina',

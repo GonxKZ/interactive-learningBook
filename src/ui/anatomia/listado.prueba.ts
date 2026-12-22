@@ -55,13 +55,14 @@ describe('listadoHtml', () => {
     const hija = pieza('todo/a', 7, 8, { repetida: true });
     const todo = pieza('todo', 0, 12, { renglones: { desde: 1, hasta: 2 }, dentro: [hija] });
     expect(listadoHtml([todo], LINEAS)).toBe(
-      '<span class="trozo" data-pieza="todo" data-con-partes data-renglones><span>' +
-        linea('<span class="tk-clave">int</span> <wbr>a;\n') +
+      [
+        '<span class="trozo" data-pieza="todo" data-con-partes data-renglones><span>',
+        linea('<span class="tk-clave">int</span> <wbr>a;\n'),
         linea(
-          '<span class="trozo" data-pieza="todo/a" data-repetida><span>a</span></span>' +
-            ' <wbr>&lt; <wbr><span class="tk-constante">1</span>',
-        ) +
+          '<span class="trozo" data-pieza="todo/a" data-repetida><span>a</span></span> <wbr>&lt; <wbr><span class="tk-constante">1</span>',
+        ),
         '</span><i class="llave" data-pieza="todo" style="--nivel:0" aria-hidden="true"></i></span>',
+      ].join(''),
     );
   });
 
@@ -71,9 +72,13 @@ describe('listadoHtml', () => {
     const todo = pieza('todo', 0, 13, { renglones: { desde: 1, hasta: 4 }, dentro: [dentro] });
     const html = listadoHtml([todo, texto(13, 14)], enNegro(programa));
     expect(html).toContain(
-      `data-renglones><span>${linea('a\n', 2)}${linea('b\n', 2)}</span>` +
-        '<i class="llave" data-pieza="dentro" style="--nivel:1" aria-hidden="true"></i></span>' +
+      [
+        'data-renglones><span>',
+        linea('a\n', 2),
+        linea('b\n', 2),
+        '</span><i class="llave" data-pieza="dentro" style="--nivel:1" aria-hidden="true"></i></span>',
         linea('}\n'),
+      ].join(''),
     );
     expect(html.replace(/<[^>]+>/gu, '')).toBe(programa);
   });

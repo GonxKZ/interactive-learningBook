@@ -1,0 +1,697 @@
+Este programa guarda un apodo en un bloque de 24 bytes sin mirar cuánto mide. Es el error con el que empezaba <C id="errores-de-memoria">Los errores y sus consecuencias</C>, reducido a cuatro líneas.
+
+<Codigo ejemplo="detectores-de-memoria/club" archivo="apodo.c" />
+
+Con «Reinas de los Siete Mares», que necesita 26 bytes contando el cero final, termina bien y no dice nada.
+
+<Salida ejemplo="detectores-de-memoria/club" paso="sin-ayuda" />
+
+Compílalo otra vez con una opción más, `-fsanitize=address`, y dale el mismo apodo.
+
+<Salida ejemplo="detectores-de-memoria/club" paso="con-asan" />
+
+Ahora se para en la línea 7 y explica por qué. Alguien quería escribir 26 bytes en un bloque de 24, que se pidió en la línea 6. (El informe completo ocupa una pantalla, y aquí están las líneas que importan. `‹A›` y las demás letras ocupan el sitio de las direcciones, que cambian cada vez.)
+
+Con un ayudante así dan ganas de pasar todas las pruebas con él puesto y quedarse tranquilo si no dice nada. Vamos a ver si se puede. Este otro programa copia el apodo en una `struct` y después mira si el jugador es administrador.
+
+<Codigo ejemplo="detectores-de-memoria/entrar" archivo="entrar.c" />
+
+<Predice
+  id="entra-de-administradora"
+  pregunta="Lo compilamos con dos detectores a la vez, AddressSanitizer y UndefinedBehaviorSanitizer, y le damos el mismo apodo. ¿Qué ocurre?"
+  ejemplo="detectores-de-memoria/entrar"
+  paso="con-asan"
+>
+  <Opcion salida="ERROR">Se para y señala la línea 11</Opcion>
+  <Opcion salida="a jugar">Escribe `a jugar`</Opcion>
+  <Opcion salida="panel de administración">Escribe `panel de administración`</Opcion>
+  <Respuesta>
+  Ninguno de los dos dice nada, y la jugadora entra de administradora. Tampoco protestan Memcheck, MemorySanitizer, ThreadSanitizer ni TypeSanitizer, que irán saliendo en el capítulo.
+
+  <Salida ejemplo="detectores-de-memoria/entrar" paso="con-asan" />
+  </Respuesta>
+</Predice>
+
+La línea que falla es la misma en los dos programas, y el apodo también. Solo ha cambiado el sitio en el que se copia, y con eso basta para que un detector que daba hasta el número de línea se quede callado. Para saber cuándo fiarse de su silencio hay que saber qué está mirando.
+
+## Para ver el error hay que mirar cada acceso
+
+<Desarrolla tema="vigilar-cada-acceso" />
+
+Escribir en `apodo[3]` y escribir en `apodo[24]` son para la máquina la misma instrucción con otro número. El procesador y el sistema operativo solo protegen la memoria por <T id="pagina">páginas</T>, y en una caben muchos bloques de `malloc`. Si nadie sabe dónde acaba cada uno, nadie puede protestar.
+
+Hay que poner entonces una pregunta delante de cada lectura y de cada escritura: ¿se puede tocar esto? Y se va a hacer tantas veces que cada instrucción de más se nota. Hay dos maneras de ponerla.
+
+La primera no necesita el código fuente. Valgrind toma el programa ya compilado, lo traduce a trozos mientras se ejecuta y mete las comprobaciones entre sus instrucciones <F id="04-paper-2007-nethercote-valgrind-2007" en="§1, pág. 1" />. Vale para cualquier ejecutable, esté escrito en el lenguaje que esté, y vigila también las bibliotecas que usa. A cambio va despacio. Sus autores hablaban en 2005 de programas entre 20 y 30 veces más lentos <F id="04-paper-2005-seward-memcheck-2005" en="pág. 1" />.
+
+La segunda es que las ponga el compilador, que ya está escribiendo las instrucciones. A las comprobaciones que añade se les llama <Define id="sanitizador">sanitizador</Define>, y se piden con `-fsanitize=`. Hay que recompilar, y lo que no se recompile se queda sin vigilar. A cambio, las comprobaciones son instrucciones del propio programa y no hay que traducir nada mientras corre, así que va mucho más deprisa.
+
+Mira lo que hace AddressSanitizer con una función de una sola línea.
+
+<RayosX id="rx-asan-nombra-el-error" />
+
+Antes de escribir la `x` hay instrucciones nuevas. Toman la dirección, le quitan tres bits, leen un byte que está en otra parte y, según lo que encuentren, siguen o llaman a la función que escribe el informe. Qué es ese otro byte lo verás dentro de un momento. Antes, Valgrind, que lo hace todo con más detalle.
+
+## Memcheck lleva una nota por cada bit
+
+<Desarrolla tema="memcheck" />
+
+Valgrind es el traductor, y Memcheck, la herramienta que usa si no le pides otra. Se escribe delante de la orden, con el ejecutable de siempre.
+
+<Salida ejemplo="detectores-de-memoria/club" paso="con-memcheck" />
+
+El número que se repite a la izquierda es el del proceso. Los dos primeros avisos son las dos letras que se salen, la `s` y el cero. Los otros dos son de la línea 8, porque `printf` lee el apodo entero y pasa por los mismos bytes. Al final hay un recuento, 5 errores en 4 sitios distintos. Memcheck no se para en el primero, y el programa ha terminado de ejecutarse.
+
+Para saber todo esto, Memcheck lleva dos cuentas. Por cada byte de la memoria apunta si se puede tocar, y por cada bit, si alguien le ha dado valor <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.5.1 y §4.5.2" />. La segunda la lleva también para los registros del procesador. A la nota que acompaña a un dato allá donde vaya se le llama *valor sombra*, en inglés *shadow value* <F id="04-paper-2007-nethercote-valgrind-2007" en="§1.2, pág. 1" />.
+
+Llevar la cuenta bit a bit parece exagerado hasta que uno se encuentra un programa como este, que enciende un permiso en un byte al que nadie había dado valor.
+
+<Codigo ejemplo="detectores-de-memoria/bits" archivo="permisos.c" />
+
+<Predice
+  id="en-que-linea-protesta"
+  pregunta="¿En qué línea protesta Memcheck?"
+  ejemplo="detectores-de-memoria/bits"
+  paso="con-memcheck"
+>
+  <Opcion salida="permisos.c:6">En la 6</Opcion>
+  <Opcion salida="permisos.c:7">En la 7</Opcion>
+  <Opcion salida="permisos.c:9">En la 9</Opcion>
+  <Opcion salida="permisos.c:11">En la 11</Opcion>
+  <Respuesta>
+  Solo en la 11. El `if` de la línea 9 pregunta por el bit 0, que lo escribió la línea 6. El de la 11 pregunta por el bit 1, que sigue como vino.
+
+  <Salida ejemplo="detectores-de-memoria/bits" paso="con-memcheck" />
+  </Respuesta>
+</Predice>
+
+La línea 6 lee el byte entero, enciende un bit y lo vuelve a guardar. De los ocho bits, uno tiene valor desde ese momento y siete no. Una herramienta que contara por bytes tendría que elegir entre protestar de más y callarse de menos.
+
+El aviso dice «Conditional jump or move depends on uninitialised value(s)». Es el que más verás de Memcheck, y quiere decir que un salto condicional, lo que hay en la máquina debajo de un `if`, depende de un valor que no ha puesto nadie.
+
+### Memcheck solo protesta cuando el valor se nota
+
+De la línea 7, que copia el byte con sus siete bits sin valor, no ha dicho nada. Este programa lo lleva más lejos.
+
+<Codigo ejemplo="detectores-de-memoria/silencio" archivo="vidas.c" />
+
+<Salida ejemplo="detectores-de-memoria/silencio" paso="con-memcheck" />
+
+La línea 6 copia algo que nadie ha escrito, la 7 le suma uno, y ni una palabra. Al sumar, Memcheck calcula la nota del resultado a partir de las notas de los sumandos y sigue adelante. Solo la mira en tres casos, cuando el dato se usa como dirección, cuando decide un salto y cuando se le entrega al sistema operativo en una <T id="llamada-al-sistema">llamada al sistema</T> <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.5.1" />. La línea 9 es del segundo caso y la 11, del tercero.
+
+Tiene que ser así porque copiar bytes sin valor es corriente. Entre los miembros de una `struct` puede haber <T id="relleno">relleno</T>, que no escribe nadie, y al copiarla entera va detrás <F id="04-paper-2005-seward-memcheck-2005" en="pág. 4" />. Avisar en cada copia taparía los errores de verdad.
+
+El inconveniente es que el aviso puede salir muy lejos de donde se olvidó dar valor. Con `--track-origins=yes`, Memcheck dice además dónde nació el dato, a cambio de ir más despacio todavía <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.2.2" />.
+
+### Las variables no tienen fronteras en el ejecutable
+
+Este programa lee la casilla que hay detrás de un array global y la que hay detrás de uno local. `(argc > 9)` vale 0, y está ahí para que el compilador no conozca el índice.
+
+<Codigo ejemplo="detectores-de-memoria/vecinas" archivo="vecinas.c" />
+
+Memcheck termina sin un solo error.
+
+<Salida ejemplo="detectores-de-memoria/vecinas" paso="con-memcheck" />
+
+De los bloques de `malloc` sabe dónde acaba cada uno, porque pone su propio `malloc` en el sitio del original. Con las variables no puede hacer eso. En las instrucciones del ejecutable, la pila y las globales son memoria corriente, y nada separa una variable de la siguiente. Quien sí lo sabe es el compilador, y AddressSanitizer encuentra las dos lecturas.
+
+<Salida ejemplo="detectores-de-memoria/vecinas" paso="con-asan" />
+
+(Lo normal es que AddressSanitizer se pare en el primer error. Con `-fsanitize-recover=address` y `halt_on_error=0` le hemos pedido que siga.)
+
+## Cuatro maneras de perder un bloque
+
+<Desarrolla tema="clases-de-fuga" />
+
+Cuando el programa termina, Memcheck repasa los bloques que nadie ha liberado y mira si todavía se podría llegar a ellos. Recorre los registros, la pila y las variables globales, y toma por puntero cualquier valor que coincida con la dirección de un bloque <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.2.10" />. Después hace lo mismo dentro de cada bloque que encuentra.
+
+Este programa pide cuatro nodos y no libera ninguno. `global` guarda el primero. Los dos de `lista` van enganchados, y `lista` se pone a nulo. Del cuarto solo queda un puntero a su texto, que empieza ocho bytes después del principio del bloque.
+
+<Codigo ejemplo="detectores-de-memoria/fugas" archivo="fugas.c" />
+
+<Predice
+  id="cuantos-bytes-se-pierden"
+  pregunta="AddressSanitizer también busca fugas al terminar. Cada nodo mide 64 bytes. ¿Cuántos da por perdidos?"
+  ejemplo="detectores-de-memoria/fugas"
+  paso="con-asan"
+>
+  <Opcion salida="64 byte(s) leaked">64</Opcion>
+  <Opcion salida="128 byte(s) leaked">128</Opcion>
+  <Opcion salida="192 byte(s) leaked">192</Opcion>
+  <Opcion salida="256 byte(s) leaked">256</Opcion>
+  <Respuesta>
+  128, los dos nodos de `lista`. De los otros dos no dice nada, porque encuentra un puntero a cada uno.
+
+  <Salida ejemplo="detectores-de-memoria/fugas" paso="con-asan" />
+  </Respuesta>
+</Predice>
+
+Memcheck no se queda en perdido o no perdido. Con `--show-leak-kinds=all` da cuenta de los cuatro y a cada uno le pone un nombre distinto.
+
+<Salida ejemplo="detectores-de-memoria/fugas" paso="con-memcheck" />
+
+<Comparativa titulo="Lo que quiere decir cada clase de fuga">
+
+| Memcheck dice | Qué ha encontrado | En el programa | Qué hacer |
+|---|---|---|---|
+| `definitely lost` | Ningún puntero al bloque | El primer nodo de `lista` | Arreglarlo. Nadie podrá liberarlo ya |
+| `indirectly lost` | Solo un puntero desde otro bloque perdido | El segundo nodo de `lista` | Nada, hasta arreglar el otro |
+| `possibly lost` | Un puntero a mitad del bloque | El de `medio` | Mirarlo. Puede ser tuyo o un número que coincide |
+| `still reachable` | Un puntero a su principio | El de `global` | Casi nunca hace falta nada |
+
+</Comparativa>
+
+El último caso es el de quien guarda una tabla en una variable global y no se molesta en liberarla antes de salir. El sistema operativo recupera toda la memoria cuando el proceso termina, y el propio manual dice que estos bloques son muy corrientes y no suelen ser un problema <F id="04-especificacion-2025-valgrind-mc-manual" en="§4.2.10" />. La excepción es un programa que esté pensado para no terminar. Una lista global en la que se van metiendo cosas que ya no usa nadie crece hasta agotar la memoria, y todos sus bloques están a mano, así que ninguna de estas herramientas la llamará fuga.
+
+## Un byte de sombra por cada ocho
+
+<Desarrolla tema="memoria-sombra" />
+
+AddressSanitizer leía un byte de otra parte antes de cada escritura. Esa otra parte es la <Define id="memoria-sombra">memoria sombra</Define>, en inglés *shadow memory*, una zona del propio proceso en la que se apunta qué se puede tocar del resto. La idea es más antigua y Memcheck tiene la suya. Lo que <Hito id="ms-2012-asan-dynamic-memory-detection">Serebryany y sus compañeros de Google</Hito> publicaron en 2012 es una manera de que ocupe poco y se encuentre enseguida <F id="04-paper-2012-serebryany-asan-2012" en="§3.1, pág. 3" />.
+
+Se apoya en que `malloc` siempre da direcciones que son múltiplos de ocho. Si divides la memoria en grupos de ocho bytes, un grupo solo puede estar de nueve maneras: se pueden tocar los ocho, o los siete primeros, o los seis primeros, y así hasta ninguno. Nueve casos caben de sobra en un byte.
+
+<Comparativa titulo="Lo que dice un byte de sombra">
+
+| Valor | Qué se puede tocar de sus ocho bytes |
+|---|---|
+| `00` | Todos |
+| De `01` a `07` | Los primeros, tantos como dice el número |
+| De `80` a `ff` | Ninguno |
+
+</Comparativa>
+
+Los de la última fila son los negativos, si el byte se lee con signo. Hay 128 y con uno bastaba, de modo que ASan los usa para apuntar el motivo. `fa` es que ahí no hay ningún bloque, y `fd`, que lo hubo y se ha liberado.
+
+Para encontrar la sombra de una dirección no hace falta buscar en ninguna tabla. Se divide entre ocho y se suma una cantidad fija, que en x86-64 es `0x7fff8000`:
+
+```c
+sombra = (direccion >> 3) + 0x7fff8000;
+```
+
+`>> 3` quita los tres bits de abajo, que es lo mismo que dividir entre ocho y olvidarse del resto. Este programa hace esa cuenta para leer su propia sombra. Enseña seis bytes: dos de antes del bloque, los dos del bloque y dos de después.
+
+<Codigo ejemplo="detectores-de-memoria/sombra" archivo="sombra.c" />
+
+<Predice
+  id="la-sombra-de-trece"
+  pregunta="El bloque es de 13 bytes. ¿Qué línea escribe mientras está vivo?"
+  ejemplo="detectores-de-memoria/sombra"
+  paso="gcc"
+>
+  <Opcion salida="vivo: fa fa 00 00 fa fa">`fa fa 00 00 fa fa`</Opcion>
+  <Opcion salida="vivo: fa fa 00 05 fa fa">`fa fa 00 05 fa fa`</Opcion>
+  <Opcion salida="vivo: fa fa 08 05 fa fa">`fa fa 08 05 fa fa`</Opcion>
+  <Respuesta>
+  Trece son ocho y cinco. Del primer grupo se pueden tocar todos, que se escribe `00`, y del segundo, los cinco primeros. Al liberarlo, los dos pasan a ser `fd`.
+
+  <Salida ejemplo="detectores-de-memoria/sombra" paso="gcc" />
+  </Respuesta>
+</Predice>
+
+Los `fa` que rodean al bloque son <Define id="zona-roja">zonas rojas</Define>, *redzones*. ASan pone su propio `malloc`, que deja unos bytes sin repartir entre un bloque y el siguiente para que quien se salga caiga en ellos. Delante de un bloque pequeño son 16. No los desperdicia del todo, porque guarda ahí el tamaño del bloque y las llamadas por las que se llegó a pedirlo <F id="04-paper-2012-serebryany-asan-2012" en="§3.3, pág. 4" />. De ahí sale el «24-byte region» del informe y la línea en la que se pidió.
+
+<Lamina id="lam-memoria-sombra-de-asan" />
+
+Con la sombra ya se entiende la comprobación. Primero se mira si el byte es 0, que es lo que pasa casi siempre, y en ese caso no hay nada más que hacer. Si no lo es, hay que ver hasta qué byte del grupo llega el acceso y compararlo con el número <F id="04-paper-2012-serebryany-asan-2012" en="§3.2, pág. 4" />:
+
+```c
+k = *sombra;
+if (k != 0 && (direccion & 7) + tamano > k)
+    avisar();
+```
+
+`direccion & 7` son los tres bits que se habían quitado, o sea, el sitio que ocupa el primer byte dentro de su grupo. Con un valor negativo la comparación se cumple siempre. Prueba a hacer la cuenta antes que el instrumento.
+
+<Instrumento id="ins-calcular-la-sombra" escena="trece-bytes" />
+
+### Cómo se lee un informe de AddressSanitizer
+
+El informe entero tiene cuatro partes, y casi todo el mundo lee solo la primera. Aquí está el del apodo, sin las funciones de arranque.
+
+<Diseccion id="dis-informe-de-asan" />
+
+El mapa del final es un trozo de sombra. Cada pareja de cifras son ocho bytes del programa. Los tres `00` que van justo antes de los corchetes son los 24 bytes del apodo, y el byte que hay dentro es el que describe la dirección del error, el primero de la zona roja.
+
+### También entre las variables
+
+En la pila y en las globales, las zonas rojas las pone el compilador. Separa cada variable local de la siguiente, escribe la sombra al entrar en la función y la borra al salir. Las de las globales se escriben una vez, al arrancar el programa <F id="04-paper-2012-serebryany-asan-2012" en="§3.4, pág. 4" />. Así encontró las dos lecturas de `vecinas.c`. Cada sitio tiene su valor, y por eso el informe puede distinguir un «stack-buffer-overflow» de un «global-buffer-overflow».
+
+## Un bloque liberado tarda en volver a salir
+
+<Desarrolla tema="cuarentena" />
+
+En <C id="errores-de-memoria">el capítulo anterior</C>, glibc entregaba el bloque recién liberado al primero que lo pedía, y el puntero viejo acababa leyendo lo del dueño nuevo. Con ASan pasaría lo mismo, porque al entregarlo su sombra volvería a `00`. Lo evita haciendo esperar a los bloques. `free` pinta la sombra de `fd` y pone el bloque al final de una cola, la *cuarentena*, y mientras sigue en ella, cualquiera que lo toque se delata <F id="04-paper-2012-serebryany-asan-2012" en="§3.3, pág. 4" />.
+
+La cola no puede crecer sin fin. Este programa libera una nota, pide y libera tantos megabytes como le digas y después lee la nota.
+
+<Codigo ejemplo="detectores-de-memoria/cuarentena" archivo="nota.c" />
+
+Con 100 MB por medio, AddressSanitizer dice qué línea la usa y qué línea la liberó.
+
+<Salida ejemplo="detectores-de-memoria/cuarentena" paso="cien" />
+
+<Predice
+  id="trescientos-megas-despues"
+  pregunta="¿Y con 300 MB por medio?"
+  ejemplo="detectores-de-memoria/cuarentena"
+  paso="trescientos"
+>
+  <Opcion salida="heap-use-after-free">Avisa igual</Opcion>
+  <Opcion salida="la nota dice: comprar pan">`la nota dice: comprar pan`</Opcion>
+  <Opcion salida="la nota dice: abracadabra">`la nota dice: abracadabra`</Opcion>
+  <Respuesta>
+  No avisa, y además sale la clave. El bloque de la nota ha salido de la cuarentena, y el segundo `malloc(24)` lo ha recibido.
+
+  <Salida ejemplo="detectores-de-memoria/cuarentena" paso="trescientos" />
+  </Respuesta>
+</Predice>
+
+En la cuarentena caben 256 MB si no dices otra cosa <F id="04-paper-2012-serebryany-asan-2012" en="§4.3, pág. 8" />. Los bloques salen por orden, y para que salga la nota tienen que haber entrado después 256 MB. Con más sitio, el mismo programa vuelve a avisar:
+
+<Salida ejemplo="detectores-de-memoria/cuarentena" paso="cuarentena-grande" />
+
+Un programa que pide poca memoria no la llena nunca. Un servidor que lleva horas en marcha la llena muchas veces, y un puntero que se queda guardado una hora entera pasa sin que nadie lo vea.
+
+<Instrumento id="ins-calcular-la-sombra" escena="despues-de-liberar" />
+
+## Tres errores que AddressSanitizer deja pasar
+
+<Desarrolla tema="lo-que-asan-no-ve" />
+
+La comprobación hace una pregunta muy corta, si se puede tocar ese byte, y la contesta mirando un solo byte de sombra. Lo que no quepa en esa pregunta se le escapa. No sabe de qué puntero ha salido la dirección, ni si el acceso sigue por el grupo de al lado, ni dónde acaba un miembro de una `struct` y empieza el siguiente. Los autores tienen un apartado en su artículo para lo que no ven <F id="04-paper-2012-serebryany-asan-2012" en="§3.5, pág. 5" />. De los tres casos que ponen ya has visto uno, el del bloque que sale de la cuarentena. Los otros dos se provocan con un programa pequeño, y falta por explicar el de la administradora.
+
+### El índice que salta por encima de la zona roja
+
+`salto.c` escribe una `X` en `a[i]`, con el `i` que le des. Antes dice a qué distancia ha quedado el bloque siguiente, y al final escribe lo que hay en él.
+
+<Codigo ejemplo="detectores-de-memoria/salto" archivo="salto.c" resalta="12" />
+
+Con 100, que es el primer byte de fuera, avisa.
+
+<Salida ejemplo="detectores-de-memoria/salto" paso="cien" />
+
+<Predice
+  id="un-indice-mucho-peor"
+  pregunta="El índice 176 está mucho más fuera que el 100. ¿Qué hace el programa?"
+  ejemplo="detectores-de-memoria/salto"
+  paso="justo"
+>
+  <Opcion salida="heap-buffer-overflow">Avisa y se para</Opcion>
+  <Opcion salida="abracadabra">Escribe `abracadabra`</Opcion>
+  <Opcion salida="Xbracadabra">Escribe `Xbracadabra`</Opcion>
+  <Respuesta>
+  Escribe `Xbracadabra` y termina bien. `a[176]` es el primer byte de `b`.
+
+  <Salida ejemplo="detectores-de-memoria/salto" paso="justo" />
+  </Respuesta>
+</Predice>
+
+La comprobación pregunta si ese byte se puede tocar, y se puede, porque es de `b`. Que quien lo toca haya llegado desde `a` no está apuntado en ninguna parte.
+
+<Instrumento id="ins-calcular-la-sombra" escena="por-encima-de-la-zona-roja" />
+
+### El acceso que empieza dentro y acaba fuera
+
+El otro caso es un `int` que empieza en el byte 6 de un bloque de 8.
+
+<Codigo ejemplo="detectores-de-memoria/a-medias" archivo="caja.c" />
+
+<Salida ejemplo="detectores-de-memoria/a-medias" paso="gcc" />
+
+ASan mira la sombra del byte 6, que es un `00`, y deja pasar los cuatro. Dos de ellos caen en la zona roja, que tiene otro byte de sombra, y ese no lo consulta nadie. Los autores lo sabían en 2012 y lo dejaron así, porque todos los arreglos que probaron hacían más lentos los accesos corrientes. En un `int` colocado en un múltiplo de cuatro no puede pasar, ya que nunca queda a caballo entre dos grupos. Una dirección torcida ya es un error por sí misma, y ese lo ve UBSan:
+
+<Salida ejemplo="detectores-de-memoria/a-medias" paso="con-ubsan" />
+
+<Instrumento id="ins-calcular-la-sombra" escena="medio-fuera" />
+
+### El miembro de al lado
+
+Falta explicar a la administradora. `apodo` y `administrador` son miembros de la misma `struct` y van uno pegado al otro. La `s` y el cero que se salen del primero caen en el segundo, y para ASan los 28 bytes son una sola variable en la que se puede tocar todo. No puede meter una zona roja entre los dos. El segundo miembro cambiaría de sitio, y este archivo dejaría de entenderse con cualquier biblioteca que se hubiera compilado sin ASan.
+
+Hay quien sí lo ve, y ni siquiera es un detector. `_FORTIFY_SOURCE` hace que el compilador cambie `strcpy` por una versión que recibe además el tamaño del destino, y ese tamaño es el del miembro. Es una de las <C id="defensas-de-memoria">defensas</C> que llevan puestos muchos programas.
+
+<Salida ejemplo="detectores-de-memoria/entrar" paso="con-fortify" />
+
+## MemorySanitizer sigue lo que nadie ha escrito
+
+<Desarrolla tema="msan" />
+
+Un bloque recién pedido tiene la sombra a `00`, y ASan deja leer en él lo que haya. Encontrar lecturas de memoria sin valor es el trabajo de Memcheck, y MemorySanitizer hace lo mismo desde el compilador. Solo está en Clang. Su sombra ocupa tanto como la memoria del programa, un bit por cada bit <F id="04-paper-2015-stepanov-msan-2015" en="pág. 2" />, y también deja copiar y sumar sin protestar hasta que el valor decide algo. Sus autores midieron programas 2,5 veces más lentos y con el doble de memoria <F id="04-paper-2015-stepanov-msan-2015" en="pág. 1" />.
+
+Sacar las comprobaciones del compilador tiene una consecuencia que con ASan apenas se nota. Aquí `rellenar` está en otro archivo.
+
+<Codigo ejemplo="detectores-de-memoria/codigo-ajeno" archivo="principal.c" />
+
+<Codigo ejemplo="detectores-de-memoria/codigo-ajeno" archivo="ajeno.c" />
+
+`ajeno.c` lo compilamos sin MemorySanitizer, como si fuera una biblioteca que nos han dado hecha, y `principal.c`, con él.
+
+<Predice
+  id="la-mitad-vigilada"
+  pregunta="`rellenar` da valor a `vidas` antes de que nadie lo lea. ¿Qué hace el programa?"
+  ejemplo="detectores-de-memoria/codigo-ajeno"
+  paso="a-medias"
+>
+  <Opcion salida="sigues jugando">Escribe `sigues jugando`</Opcion>
+  <Opcion salida="use-of-uninitialized-value">Avisa de que `vidas` no tiene valor</Opcion>
+  <Respuesta>
+  Avisa, y se equivoca.
+
+  <Salida ejemplo="detectores-de-memoria/codigo-ajeno" paso="a-medias" />
+  </Respuesta>
+</Predice>
+
+`rellenar` escribe un 5 en `vidas`, pero sus instrucciones son las de siempre y no actualizan la sombra. Para MSan nadie ha escrito ahí. El manual es tajante y pide que esté compilado con él todo el programa, incluidas las bibliotecas <F id="04-especificacion-2025-clang-msan" en="«Handling external code»" />. La de C se libra porque MSan trae preparadas más de setenta de sus funciones. Con los dos archivos vigilados, el aviso desaparece.
+
+<Salida ejemplo="detectores-de-memoria/codigo-ajeno" paso="entero" />
+
+Fíjate en que los dos detectores fallan al revés cuando se encuentran con código que no conocen. ASan deja de ver los errores que haya en él. MSan inventa errores que no hay. Por eso el primero se puede poner en casi cualquier proyecto y el segundo cuesta tanto.
+
+## UndefinedBehaviorSanitizer trabaja con una lista
+
+<Desarrolla tema="ubsan" />
+
+UBSan apenas necesita apuntar nada. Lleva una lista de operaciones que C deja sin definir y pone delante de cada una la comparación que hace falta. Este programa comete cinco en cinco líneas. `argc` vale 1 y está para que el compilador no haga las cuentas antes de tiempo.
+
+<Codigo ejemplo="detectores-de-memoria/indefinido" archivo="cuentas.c" />
+
+<Salida ejemplo="detectores-de-memoria/indefinido" paso="gcc" />
+
+De la línea 11 avisa dos veces, una por el índice y otra porque la lectura se sale del array. Cada comprobación tiene su nombre y se puede pedir suelta.
+
+<Comparativa titulo="Lo que comprueba -fsanitize=undefined, entre otras cosas">
+
+| Nombre | Qué detecta |
+|---|---|
+| `signed-integer-overflow` | Una cuenta con signo que no cabe en su tipo |
+| `shift` | Desplazar un número negativo de bits, o tantos como tiene el tipo o más |
+| `integer-divide-by-zero` | Dividir un entero entre cero |
+| `bounds` | Un índice fuera de un array cuyo tamaño conoce el compilador |
+| `alignment` | Un puntero a una dirección que no es múltiplo de lo que pide su tipo |
+| `null` | Usar un puntero nulo |
+| `float-cast-overflow` | Convertir a entero un número con decimales que no cabe |
+
+</Comparativa>
+
+La lista completa está en el manual de Clang <F id="04-especificacion-2025-clang-ubsan" en="«Available checks»" />. Con GCC, la última hay que pedirla aparte, y eso hemos hecho.
+
+UBSan tiene una costumbre que se lleva por delante muchas pruebas automáticas. Avisa y sigue <F id="04-especificacion-2025-clang-ubsan" en="«Usage»" />, así que el programa termina con el código que le tocaba. Si tu prueba solo mira ese código, no se entera de nada. Se cambia con `-fno-sanitize-recover=all`.
+
+<Salida ejemplo="detectores-de-memoria/indefinido" paso="codigo-de-salida" />
+
+Lo que no está en la lista no lo ve. Y faltan muchas cosas: leer una variable sin valor, usar un bloque liberado, que dos hilos escriban a la vez en el mismo sitio, o llegar a un objeto con un puntero de otro tipo. De las tres primeras se encargan sus compañeros. La cuarta te va a salir al final del capítulo.
+
+## ThreadSanitizer avisa aunque el resultado sea bueno
+
+<Desarrolla tema="tsan" />
+
+Este contador es como el de <C id="hilos">Hilos</C>, dos hilos que suman mil veces uno a la misma variable. Lo ejecutamos cinco veces seguidas.
+
+<Codigo ejemplo="detectores-de-memoria/contador" archivo="contador.c" />
+
+<Salida ejemplo="detectores-de-memoria/contador" paso="cinco-veces" />
+
+Tres de las cinco dan 2000, que es lo correcto. Un error que solo se ve a ratos es lo peor que puede pasarle a una prueba.
+
+<Predice
+  id="dos-mil-y-un-aviso"
+  pregunta="Con ThreadSanitizer, una de las ejecuciones acaba escribiendo `2000 visitas`. ¿Qué dice el detector en esa?"
+>
+  <Opcion>Nada</Opcion>
+  <Opcion correcta>Que hay una carrera de datos en la línea 8</Opcion>
+  <Opcion>Que falta sumar alguna visita</Opcion>
+  <Respuesta>
+  Avisa de la carrera, y dos líneas más abajo está el 2000.
+
+  <Salida ejemplo="detectores-de-memoria/contador" paso="con-tsan" />
+  </Respuesta>
+</Predice>
+
+TSan no mira el resultado. Mira si dos hilos distintos han tocado la misma memoria, uno al menos para escribir, sin que nada obligue a uno a ir antes que el otro. El informe trae los dos accesos, cada uno con su hilo y su línea. En este, el hilo T1 ya había terminado cuando T2 leyó la variable, y le da igual. Que uno acabara antes fue suerte, y otro día no lo será.
+
+De los que pone el compilador es el más caro. El manual de Clang habla de programas entre 5 y 15 veces más lentos y entre 5 y 10 veces más memoria <F id="06-2026-clang-thread-sanitizer" en="«Introduction»" />. Y necesita que las pruebas usen hilos de verdad, porque de dos accesos que no han ocurrido no puede decir nada.
+
+## La etiqueta puede viajar en el puntero
+
+<Desarrolla tema="hwasan-y-kasan" />
+
+El salto de un bloque a otro y la cuarentena vacía tienen la misma raíz. La sombra dice si un byte se puede tocar, y le falta decir quién puede. Para eso el puntero tendría que llevar algo que lo identificara.
+
+Sitio hay. Una dirección ocupa 64 bits y los programas de hoy no los llenan. En AArch64, el procesador puede ignorar los ocho bits de más arriba, de modo que un puntero con cualquier cosa escrita en ellos sigue llevando al mismo sitio. A un puntero que aprovecha esos bits para llevar otro dato se le llama <Define id="puntero-etiquetado">puntero etiquetado</Define>, *tagged pointer*.
+
+HWASan, el AddressSanitizer con ayuda del hardware, funciona así <F id="04-especificacion-2025-clang-hwasan" en="«Algorithm»" />. A cada bloque le toca al azar una etiqueta de ocho bits. Se escribe en la parte alta del puntero que devuelve `malloc` y también en la sombra, una por cada 16 bytes. Antes de cada acceso se comparan las dos. Al liberar, la memoria recibe otra etiqueta, y los punteros viejos se quedan con la que tenían. No hacen falta zonas rojas ni cuarentena.
+
+En un x86-64 corriente no se puede ejecutar, porque su procesador no ignora esos bits. Intel tiene una función parecida, LAM, que todavía está en pocos equipos. Pero la idea se entiende con un programa que ponga y quite las etiquetas a mano.
+
+<Codigo ejemplo="detectores-de-memoria/etiquetas" archivo="etiquetas.c" />
+
+<Salida ejemplo="detectores-de-memoria/etiquetas" paso="ejecutar" />
+
+`numero >> 56` se queda con los ocho bits de arriba, y la máscara de la línea siguiente los quita para obtener la dirección. El segundo acceso usa el mismo puntero, `2a`, y se encuentra con que la memoria ya es `91`.
+
+Con ocho bits hay 256 etiquetas. Si se reparten al azar, más o menos una de cada 256 veces el bloque equivocado tendrá la misma, y el error pasará sin ruido. A cambio detecta un salto a cualquier distancia y un uso tras liberar de hace una semana.
+
+El núcleo de Linux usa estas mismas ideas para vigilarse a sí mismo. Se llama KASAN y hay que elegir una de tres maneras al compilarlo <F id="04-especificacion-2025-kdoc-kasan" en="«Overview»" />.
+
+<Comparativa titulo="Los tres modos de KASAN">
+
+| Modo | Cómo vigila | Dónde se puede usar | Para qué |
+|---|---|---|---|
+| Genérico | Con sombra, como ASan | En x86-64, arm64 y varias más | Depurar, con mucha memoria de sobra |
+| Etiquetas en software | Como HWASan | Solo en arm64 | Probar en aparatos con poca memoria |
+| Etiquetas en hardware | Las compara el procesador | En arm64 con la extensión MTE | Dejarlo puesto en los aparatos de los usuarios |
+
+</Comparativa>
+
+## El optimizador puede llevarse el error antes
+
+<Desarrolla tema="el-optimizador-borra-el-error" />
+
+`dos-veces.c` pide un bloque y lo libera dos veces seguidas. Es un error que ASan conoce bien.
+
+<Codigo ejemplo="detectores-de-memoria/borrado" archivo="dos-veces.c" />
+
+<Predice
+  id="con-que-nivel-avisa"
+  pregunta="Lo compilamos con `-fsanitize=address` y tres niveles de optimización. ¿En cuáles avisa?"
+>
+  <Opcion>En los tres</Opcion>
+  <Opcion correcta>Solo con `-O0`</Opcion>
+  <Opcion>Solo con `-O1` y `-O2`</Opcion>
+  <Respuesta>
+  Con cualquier optimización, el programa escribe `fin` y termina bien, tanto con GCC como con Clang.
+  </Respuesta>
+</Predice>
+
+En estos rayos X está el mismo `main` compilado con ASan de las dos maneras. Busca los `free`.
+
+<RayosX id="rx-el-optimizador-borra-el-error" />
+
+Al optimizar, el compilador ve que se pide un bloque que nadie llega a usar y quita el `malloc` y los dos `free`. ASan pone sus comprobaciones al final, cuando el resto de las optimizaciones ya han pasado, y a propósito, para no vigilar accesos que no van a existir <F id="04-paper-2012-serebryany-asan-2012" en="§3.2, pág. 4" />. Cuando llega, no queda nada que mirar.
+
+El segundo programa de esta tabla, `corto.c`, escribe una casilla de más en un bloque que tampoco lee nadie. El resultado depende del compilador y del nivel.
+
+<Salida ejemplo="detectores-de-memoria/borrado" paso="probar" />
+
+A MemorySanitizer le pasa igual. Este programa lee una variable a la que nadie ha dado valor.
+
+<Codigo ejemplo="detectores-de-memoria/vidas" archivo="vidas.c" />
+
+Con `-O0` avisa.
+
+<Salida ejemplo="detectores-de-memoria/vidas" paso="sin-optimizar" />
+
+Con `-O1` escribe una de las dos frases y termina con código 0.
+
+<Salida ejemplo="detectores-de-memoria/vidas" paso="optimizado" />
+
+En el ejecutable optimizado no hay ningún error que encontrar, y el detector no miente. El error sigue en el código fuente, esperando a que alguien lo compile con otra versión o con otras opciones. Los manuales recomiendan `-O1` para que las pruebas no tarden tanto. Si pueden tardar, pásalas también con `-O0`.
+
+## Lo que cuesta vigilar
+
+<Desarrolla tema="lo-que-cuesta-vigilar" />
+
+El artículo de AddressSanitizer da una media, un 73 % más de tiempo <F id="04-paper-2012-serebryany-asan-2012" en="pág. 1" />. El manual de hoy la deja en el doble <F id="04-especificacion-2025-clang-asan" en="«Introduction»" />. Son medias de programas enteros, y el tuyo no tiene por qué parecerse. El nuestro hace dos cosas por separado, leer un millón de casillas de una tabla y pedir y liberar un millón de bloques pequeños.
+
+<Codigo ejemplo="detectores-de-memoria/costes" archivo="costes.c" />
+
+`bloque` es un puntero `volatile` para que el compilador no quite el `malloc`, como acaba de hacer con el otro programa. Sin eso se compararía un programa que pide memoria con otro que no la pide.
+
+<Salida ejemplo="detectores-de-memoria/costes" paso="medir" />
+
+Son milisegundos de procesador y, entre paréntesis, cuántas veces más que el programa sin vigilar. MemorySanitizer se compara con Clang, que es quien lo trae.
+
+Con ASan, leer cuesta lo mismo que sin él, y eso que hay una comprobación delante de cada lectura. En este bucle cada lectura espera a la anterior, porque de ella sale la casilla siguiente, y al procesador le da tiempo a mirar el byte de sombra mientras tanto. En un bucle que no tenga que esperar se notaría más.
+
+Con los bloques pequeños cambia todo. Cada `malloc` de ASan pinta dos zonas rojas y apunta por qué llamadas se ha llegado hasta él, y cada `free` vuelve a pintar el bloque y lo pone a la cola de la cuarentena. Por treinta y dos bytes es mucho trabajo, y sale unas treinta veces más caro. Memcheck hace algo parecido y además traduce el programa entero.
+
+Así que el 73 % del artículo tampoco será el tuyo. Un programa que pide poca memoria y calcula mucho casi no lo nota, y otro que reserva un nodo por cada palabra de un texto puede tardar minutos en lo que antes hacía en segundos.
+
+### Qué se puede juntar
+
+Sería cómodo encenderlos todos a la vez. Le hemos pedido a cada compilador todas las parejas.
+
+<Salida ejemplo="detectores-de-memoria/juntos" paso="probar" />
+
+UBSan va con cualquiera, porque solo añade comparaciones. Los otros tres no se pueden mezclar, ya que cada uno quiere poner su propia sombra y su propio `malloc`. (Donde pone `falta`, GCC no tiene MemorySanitizer.)
+
+Así que hacen falta varios ejecutables. Un reparto que cuesta poco es pasar las pruebas en cada cambio con ASan y UBSan juntos y con el código de salida puesto para que fallen, y cada noche, otra vez con TSan las que usan hilos. MemorySanitizer merece un ejecutable propio si puedes recompilar todas las bibliotecas. Si no puedes, Memcheck sobre el ejecutable normal encuentra lo mismo y solo pide paciencia.
+
+## En verde no quiere decir correcto
+
+<Desarrolla tema="en-verde-no-es-correcto" />
+
+Hemos provocado catorce errores, uno por uno, delante de seis detectores. Cada casilla de esta lámina es una ejecución.
+
+<Lamina id="lam-que-ve-cada-detector" />
+
+PENDIENTE-MATRIZ
+
+<Mito n={20} />
+
+El compilador se ha creído que un `float *` no puede llevar a un `int`, que es lo que promete la norma (<C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>), y ha devuelto el 1 sin volver a leer. Ahí no hay nada que ASan, UBSan o TSan puedan señalar. Los cuatro bytes son de `x`, están vivos, alineados y los toca un solo hilo.
+
+<RayosX id="rx-sanitizadores-en-verde" />
+
+Clang 21 tiene un detector para esta regla, TypeSanitizer, que apunta en su sombra con qué tipo se escribió cada byte. Con `-O0` lo encuentra.
+
+<Salida ejemplo="detectores-de-memoria/alias" paso="typesanitizer" />
+
+Con esto se puede contestar a la pregunta del principio. Si tus pruebas pasan con AddressSanitizer, sabes que en esas ejecuciones, con esos datos y ese ejecutable, ningún acceso vigilado cayó en una zona roja ni en un bloque en cuarentena. De las líneas que no se ejecutaron no sabes nada, y con otros datos se habrían ejecutado otras. Para llegar a ellas hay herramientas que fabrican entradas a millares y se fijan en qué parte del código toca cada una, y se cuentan en <C id="pruebas-que-buscan">Pruebas que buscan</C>. Se suelen usar con un sanitizador puesto, porque de poco sirve llegar a la línea que falla si después nadie se da cuenta.
+
+## Ejercicios
+
+<Ejercicio id="la-sombra-de-veinte" titulo="La sombra de un bloque de veinte bytes" tipo="lapiz">
+
+`char *p = malloc(20);` con AddressSanitizer. `p` es múltiplo de 16.
+
+1. Escribe los bytes de sombra del bloque y los dos que van detrás.
+2. Di de cuáles de estos accesos de cuatro bytes avisa: los que empiezan en `p + 16`, `p + 17`, `p + 20` y `p + 14`.
+3. ¿Cuál de los cuatro es un error según C y ASan no lo ve?
+
+<Pista>
+
+Veinte son dos grupos de ocho y cuatro más. Para cada acceso busca primero en qué grupo empieza, porque ese es el único byte de sombra que se consulta.
+
+</Pista>
+
+<Solucion>
+
+La sombra es `00 00 04`, y detrás vienen `fa fa`.
+
+`p + 16` es el principio del tercer grupo. El acceso llega hasta su cuarto byte y valen cuatro, así que pasa, y está bien. `p + 17` llega hasta el quinto, y avisa. `p + 20` empieza en el quinto y llega hasta el octavo, y también avisa.
+
+`p + 14` empieza en el segundo grupo, cuyo byte es `00`, y pasa. Toca los bytes 14 a 17, que son todos del bloque. Aun así es un error, porque 14 no es múltiplo de cuatro y un `int` no puede empezar ahí. ASan no lo comprueba. UBSan sí.
+
+El fallo más corriente es dar por bueno `p + 17` porque «cae dentro del bloque». Empieza dentro, y su último byte es el 20, que ya no es tuyo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="busca-el-hueco" titulo="Un acceso malo que nadie señale" tipo="instrumento">
+
+En la escena libre del instrumento hay tres bloques de 24 bytes. Encuentra un acceso que se salga del primero y al que AddressSanitizer no diga nada. Después encuentra otro que falle por un motivo distinto. ¿Puedes hacer desaparecer alguno de los dos cambiando el tamaño de los bloques?
+
+<Instrumento id="ins-calcular-la-sombra" escena="libre" />
+
+<Pista>
+
+Hay un hueco para los índices que se pasan mucho y otro para los accesos que empiezan torcidos.
+
+</Pista>
+
+<Solucion>
+
+El primero es un salto. Los bloques de 24 bytes empiezan cada 48, porque se reparten en trozos de 48 y sobran 24 para la zona roja. Cualquier acceso entre `a + 48` y `a + 71` cae en `b`.
+
+El segundo es un acceso a medias, por ejemplo cuatro bytes desde `a + 22`. Empieza en el tercer grupo, que es `00`, y acaba en la zona roja.
+
+Cambiar el tamaño mueve el primer hueco y no lo cierra. Con bloques más grandes las zonas rojas crecen y hace falta un índice mayor, pero siempre hay un bloque detrás. El segundo solo aparece si el tamaño es múltiplo de ocho. Con 20 bytes, el último grupo vale `04`, y cualquier acceso que se salga desde él se detecta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="uno-para-cada-uno" titulo="Un error para cada detector" tipo="codigo">
+
+Escribe tres programas de menos de diez líneas. El primero tiene que tener un error que vea MemorySanitizer y no vean AddressSanitizer ni UBSan. El segundo, uno que vea UBSan y ninguno de los otros dos. El tercero, uno que no vea ninguno de los tres.
+
+<Pista>
+
+Repasa qué pregunta hace cada uno. Uno pregunta si se puede tocar, otro si alguien le ha dado valor y el tercero, si la operación está en su lista.
+
+</Pista>
+
+<Solucion>
+
+Para el primero vale leer un bloque recién pedido y decidir algo con lo leído. Los bytes son tuyos, así que ASan calla, y leer no está en la lista de UBSan.
+
+Para el segundo, sumarle 1 a un `int` que vale `INT_MAX`. No se toca memoria que no se deba y todo tiene valor.
+
+Para el tercero hay donde elegir. Sirve la función del mito 20, que escribe un `float` donde hay un `int`. Sirve también una carrera entre dos hilos, o el apodo que se sale de su miembro y cae en el de al lado. En la función `main` de los tres programas procura que el resultado se use, imprimiéndolo por ejemplo, y compila con `-O0`. Si no, el optimizador puede quitar el error y creerás que el detector no lo ve.
+
+Los programas de la lámina son de este tipo:
+
+<Codigo ejemplo="detectores-de-memoria/matriz" archivo="errores.c" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-biblioteca-cerrada" titulo="Una biblioteca de la que no tienes el código" tipo="diseno">
+
+Tu equipo hace un juego en C con doce hilos. Usa un motor de física que os dan ya compilado, y las pruebas tardan cuatro minutos. Decide qué detectores pondrías, sobre qué ejecutable, cada cuánto se pasan y qué error no verá ninguno. Cuenta con que el motor de física también puede tener errores.
+
+<Pista>
+
+Piensa qué necesita recompilar cada detector y qué ocurre cuando se encuentra con código que no ha podido recompilar.
+
+</Pista>
+
+<Solucion>
+
+ASan y UBSan van juntos en un ejecutable y se pueden pasar en cada cambio, si el doble de tiempo o algo más es soportable. Hay que ponerle a UBSan `-fno-sanitize-recover=all` para que la prueba falle. ASan vigilará vuestro código, y del motor solo verá lo que haga con `malloc`, con `free` y con las funciones de la biblioteca de C que ASan sustituye.
+
+TSan necesita otro ejecutable y una noche. Con el motor sin recompilar puede dar avisos falsos, porque no ve los cerrojos que use por dentro si no son los del sistema, y habrá que apuntarlos en una lista para que los calle.
+
+MSan no se puede usar. Todo lo que escriba el motor le parecería sin valor. Ese hueco lo cubre Memcheck, que vigila también el código ajeno porque trabaja con el ejecutable. Va tan despacio que conviene elegir para él unas pocas pruebas, y pasarlo una vez por semana.
+
+Quedan fuera los desbordamientos de un miembro a otro, los saltos de bloque a bloque y lo que las pruebas no ejecuten. El error más probable al contestar es fiarse de ASan para el motor, porque el ejecutable «lleva ASan puesto».
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-hay-que-arreglar" titulo="Cuatro líneas de un informe de fugas" tipo="lapiz">
+
+Un servidor que atiende peticiones se para con Control + C después de una hora, y Memcheck termina así:
+
+```text
+LEAK SUMMARY:
+   definitely lost: 48 bytes in 2 blocks
+   indirectly lost: 9,600 bytes in 200 blocks
+     possibly lost: 0 bytes in 0 blocks
+   still reachable: 52,428,800 bytes in 12,800 blocks
+```
+
+Son unas cifras inventadas para el ejercicio. ¿Por dónde empezarías? ¿Cuántos `free` crees que faltan?
+
+<Pista>
+
+Mira qué relación hay entre las dos primeras filas. Y piensa si la última dice lo mismo en un servidor que en un programa que termina enseguida.
+
+</Pista>
+
+<Solucion>
+
+Las dos primeras filas son seguramente un solo error. Hay dos bloques a los que no llega nadie, y de ellos cuelgan otros doscientos, cien de cada uno si están repartidos. Podrían ser dos listas de cien nodos cuyo principio se perdió. Bastará con una función que recorra la lista y la libere entera, llamada en el sitio en el que se perdía el puntero.
+
+La fila que da miedo es la última. Son 50 MB en 12 800 bloques de 4096 bytes, y todos siguen a mano al cabo de una hora. Memcheck no los llama fuga, y en un programa corto no lo serían. En un servidor hay que preguntarse si a las dos horas serán 100. Se comprueba parándolo a los diez minutos y a los veinte y comparando las cifras. Si crecen, hay una tabla o una caché de la que nunca se borra nada.
+
+Quien arregla solo `definitely lost`, porque es la fila que lleva el nombre más grave, deja el servidor cayéndose cada pocos días.
+
+</Solucion>
+
+</Ejercicio>

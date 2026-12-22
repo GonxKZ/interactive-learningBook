@@ -47,7 +47,7 @@ export const SOMBRA = [
 ] as const;
 
 /** Desde qué byte lee cada una y cuántos. */
-export const LECTURAS: Readonly<Record<Acceso, { readonly desde: number; readonly bytes: number }>> = {
+export const LECTURAS: Readonly<Record<Acceso, { readonly desde: number; readonly bytes: 1 | 2 | 4 | 8 }>> = {
   pasa: { desde: 24, bytes: 4 },
   avisa: { desde: 28, bytes: 4 },
   tarde: { desde: 50, bytes: 1 },

@@ -3,8 +3,8 @@
  *
  *   node pruebas/lab09/cerrojos/ejecutar.ts --vueltas 1000000
  *
- * - Donde la mesa dice que no pueden entrar dos, no pueden entrar dos en ninguna de las vueltas. Donde dice
- *   que sí, se insiste hasta verlo.
+ * - Donde la mesa dice que no pueden entrar dos, no entran dos en ninguna de las vueltas. Donde dice que sí,
+ *   se insiste hasta verlo: un hilo ve dentro a otro, o falta una suma en la cuenta que protegía el cerrojo.
  * - Donde dice que nadie se queda esperando para siempre, el programa acaba. Donde dice que sí, se insiste
  *   hasta que se quede parado.
  * - ThreadSanitizer no puede avisar de una carrera en los que funcionan con las reglas de C++.
@@ -34,6 +34,8 @@ const { values } = parseArgs({
 const VUELTAS = Number(values.vueltas);
 const INTENTOS = Number(values.intentos);
 const VUELTAS_CON_TSAN = 3000;
+/** Cada programa lleva las mismas funciones y una etiqueta por línea, y casi ninguno las usa todas. */
+const OPCIONES = ['-std=c++20', '-Wall', '-Wextra', '-Wno-unused-label', '-Wno-unused-function', '-pthread'];
 
 const salidaDelPrograma = z.object({
   atasco: z.boolean(),
@@ -60,7 +62,7 @@ try {
     writeFileSync(fuente, generar(algoritmo, aLaPar(algoritmo)));
     const compilar = (nombre: string, opciones: readonly string[]): string => {
       const binario = join(carpeta, `${numero}-${nombre}`);
-      execFileSync('g++', ['-std=c++20', '-Wall', '-Wextra', '-pthread', ...opciones, fuente, '-o', binario]);
+      execFileSync('g++', [...OPCIONES, ...opciones, fuente, '-o', binario]);
       return binario;
     };
     const nativo = compilar('nativo', ['-O2']);
@@ -74,7 +76,7 @@ try {
       total.choques += choques;
       total.perdidas += perdidas;
       total.atascos += Number(atasco);
-      if ((exclusion || total.choques > 0) && (avance || total.atascos > 0)) break;
+      if ((exclusion || total.choques + total.perdidas > 0) && (avance || total.atascos > 0)) break;
     }
     // ThreadSanitizer no puede seguir los que se paran: solo se le dan los que acaban.
     const conTsan = avance

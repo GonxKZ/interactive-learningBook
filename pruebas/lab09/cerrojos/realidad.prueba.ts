@@ -32,9 +32,9 @@ describe('compilados con GCC y ejecutados', () => {
 
   it.each(algoritmos)('$nombre hace lo que la mesa dice', (uno) => {
     const { promete, choques, perdidas, atascos, vueltas } = uno;
-    expect(choques > 0).toBe(!promete.exclusion);
+    // Una suma se pierde solo si dos hilos han estado dentro a la vez.
+    expect(choques + perdidas > 0).toBe(!promete.exclusion);
     expect(atascos > 0).toBe(!promete.avance);
-    if (promete.exclusion) expect(perdidas).toBe(0);
     if (promete.exclusion && promete.avance) expect(vueltas).toBe(vueltasPorHilo);
   });
 

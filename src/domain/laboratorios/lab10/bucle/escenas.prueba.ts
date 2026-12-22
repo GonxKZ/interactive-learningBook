@@ -38,9 +38,9 @@ const llega = ({ actual }: Estado): boolean => actual.apoyado && actual.y === NI
 
 describe('lo que sale en cada escena', () => {
   it.each([
-    ['un-paso-por-fotograma', 'Bastante más lejos en la de 144 Hz', ['2,50 m', '6,00 m']],
+    ['un-paso-por-fotograma', 'Bastante más lejos en la de 144 Hz', ['2,50 m', '6,00 m', 'NES']],
     ['paso-variable', 'Solo en la de 60 Hz', ['1,53 m en la de 60 Hz', '1,47 m en la de 30']],
-    ['el-tiron', 'Aparece al otro lado del muro', ['dura 166,7 ms', 'en 17 pasos de 10 ms']],
+    ['el-tiron', 'Aparece al otro lado del muro', ['dura 166,7 ms', 'dan para 17 pasos de 10 ms']],
     ['el-ultimo-trozo', 'Casi: se separan unos milímetros', ['2,0 mm', '6,7 ms en una', '3,3 ms en la otra']],
     [
       'paso-fijo',
@@ -50,17 +50,38 @@ describe('lo que sale en cada escena', () => {
     [
       'entre-dos-pasos',
       'Un paso entero, siempre',
-      ['siempre 50 ms por detrás', 'entre 0 ms y 50 ms', '4 veces'],
+      ['Al leer el reloj, va siempre 50 ms por detrás', 'entre 0 ms y 50 ms', '4 veces', 'DOOM'],
     ],
     [
       'no-da-tiempo',
       'Cada uno tarda más que el anterior',
-      ['1, 2, 3, 5, 7, 10, 13 y 17 pasos', 'ninguno pasa de 5 pasos', 'marca 650 ms, ha vivido 460 ms'],
+      [
+        '1, 2, 3, 5, 7, 10, 13 y 17 pasos',
+        'ninguno pasa de 5 pasos',
+        'de los 583,3 ms que ha leído en el reloj ha tirado 116,7 ms',
+      ],
     ],
   ])('%s: %s', (id, opcion, dice) => {
     const respuesta = responderA(id);
     expect(respuesta.opcion).toBe(opcion);
     for (const trozo of dice) expect(respuesta.explicacion).toContain(trozo);
+  });
+
+  it('la altura de los dos arcos se compara a la misma hora, y han saltado a la vez', () => {
+    const { configuracion, comparar } = escenaDe('el-ultimo-trozo');
+    const [una, otra] = [configuracion, comparar?.configuracion ?? configuracion].map((suya) => {
+      const { leido, fotogramas } = jugar(motor.iniciar(suya), Infinity);
+      const pasos = fotogramas.flatMap((uno) => uno.pasos);
+      const antes = pasos.slice(
+        0,
+        pasos.findIndex(({ salta }) => salta),
+      );
+      return { leido, salto: antes.reduce((suma, { dt }) => suma + dt, 0) };
+    });
+    expect(una?.leido).toBeCloseTo(0.3667, 4);
+    expect(otra?.leido).toBeCloseTo(una?.leido ?? 0, 12);
+    expect(una?.salto).toBeCloseTo(0.0667, 4);
+    expect(otra?.salto).toBeCloseTo(una?.salto ?? 0, 12);
   });
 
   it('van del bucle más sencillo al que se deja entero al lector', () => {

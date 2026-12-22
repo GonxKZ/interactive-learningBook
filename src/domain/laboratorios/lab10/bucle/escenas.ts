@@ -78,7 +78,7 @@ const unPasoPorFotograma: Escena = {
     explicacion: ([lenta, rapida]) =>
       `En la de 60 Hz ha recorrido ${metros(donde(lenta))}, y en la de 144, ${metros(donde(rapida))}. ` +
       'Cada paso mueve al personaje lo mismo, y la pantalla rápida pide más pasos en el mismo tiempo. ' +
-      'Los juegos que se escribieron para una sola máquina podían permitírselo. Las notas que acompañan al código de DOOM hablan de su base de tiempo de 35 Hz como de un problema.',
+      'Los juegos de la NES o del Apple II podían permitírselo, porque cada uno se escribía para una sola máquina. En un PC más rápido, un juego así corre más, y por eso algunos traían un botón para ir más despacio.',
   },
 };
 
@@ -144,7 +144,7 @@ const elTiron: Escena = {
       const deGolpe = Math.max(...pasosPorFotograma(fijo));
       return (
         `El paso de después del tirón dura ${enMilisegundos(largo)} y mueve al personaje más de lo que mide el muro. Antes estaba delante y después está detrás, y en ninguno de los dos momentos lo toca. ` +
-        `Con el paso fijo, ese mismo tiempo se reparte en ${contar(deGolpe, 'paso', 'pasos')} de 10 ms, y uno de ellos sí lo encuentra.`
+        `Con el paso fijo, ese tiempo y lo que había en el acumulador dan para ${contar(deGolpe, 'paso', 'pasos')} de 10 ms, y uno de ellos sí lo encuentra.`
       );
     },
   },
@@ -153,15 +153,24 @@ const elTiron: Escena = {
 /** Lo que dura el último paso del segundo fotograma, el primero que tiene tiempo que repartir. */
 const ultimoTrozo = ({ estado }: Fin): number => estado.fotogramas[1]?.pasos.at(-1)?.dt ?? 0;
 
+/** La tecla se pulsa al poco de empezar un fotograma en las dos pantallas, y así el salto sale del mismo instante. */
+const A_TROZOS: Configuracion = {
+  ...COMUN,
+  politica: 'semifijo',
+  nivel: 'llano',
+  teclas: [75_000],
+  hasta: 370_000,
+};
+
 const elUltimoTrozo: Escena = {
   id: 'el-ultimo-trozo',
   titulo: 'Pasos cortos, y uno con lo que sobra',
   invitacion:
     'Este bucle nunca da pasos de más de 10 ms: parte el tiempo en trozos y el último dura lo que quede. Compara la altura en las dos pantallas.',
-  configuracion: { ...COMUN, politica: 'semifijo', nivel: 'llano', hasta: 400_000 },
+  configuracion: A_TROZOS,
   comparar: {
     rotulos: ['Pantalla de 60 Hz', 'Pantalla de 30 Hz'],
-    configuracion: { ...COMUN, politica: 'semifijo', nivel: 'llano', hasta: 400_000, hercios: 30 },
+    configuracion: { ...A_TROZOS, hercios: 30 },
   },
   horizonte: 140,
   fotogramas: [0, 40, 90],
@@ -272,8 +281,9 @@ const entreDosPasos: Escena = {
     explicacion: ([ultimo, interpolado]) => {
       const deUno = retrasos(ultimo);
       return (
-        `Va siempre ${enMilisegundos(Math.max(...retrasos(interpolado)))} por detrás. Para dibujar entre dos pasos hacen falta los dos, así que se enseña el pasado. ` +
-        `Dibujar el último tal cual va entre ${enMilisegundos(Math.min(...deUno))} y ${enMilisegundos(Math.max(...deUno))} por detrás, según el fotograma, y enseña la misma imagen hasta ${contar(mayorPausa(ultimo.estado.fotogramas), 'vez', 'veces')} seguidas. Eso es lo que se ve como un temblor.`
+        `Al leer el reloj, va siempre ${enMilisegundos(Math.max(...retrasos(interpolado)))} por detrás. Para dibujar entre dos pasos hacen falta los dos, así que se enseña el pasado. ` +
+        `Dibujar el último tal cual va entre ${enMilisegundos(Math.min(...deUno))} y ${enMilisegundos(Math.max(...deUno))} por detrás, según el fotograma, y enseña la misma imagen hasta ${contar(mayorPausa(ultimo.estado.fotogramas), 'vez', 'veces')} seguidas. Eso es lo que se ve como un temblor. ` +
+        'DOOM daba 35 pasos por segundo, y las notas que acompañan a su código avisan de que eso complica dibujarlo a 60.'
       );
     },
   },
@@ -318,10 +328,10 @@ const noDaTiempo: Escena = {
       return ultimo > primero ? 0 : 2;
     },
     explicacion: ([sinTope, conTope]) => {
-      const vivido = ({ estado }: Fin): string => enMilisegundos(estado.tiempo);
+      const tirado = conTope.estado.fotogramas.reduce((suma, { recortado }) => suma + recortado, 0);
       return (
         `Los fotogramas dan ${enumerar(pasosPorFotograma(sinTope).slice(1).map(String))} pasos. Cada uno tiene que simular lo que ha tardado el anterior, y tarda más en hacerlo. Se le llama la espiral de la muerte. ` +
-        `Con un tope de 50 ms ninguno pasa de ${contar(Math.max(...pasosPorFotograma(conTope)), 'paso', 'pasos')}. A cambio, la partida va a cámara lenta: cuando el reloj marca ${enMilisegundos(conTope.estado.reloj / MICROS)}, ha vivido ${vivido(conTope)}. ` +
+        `Con un tope de 50 ms ninguno pasa de ${contar(Math.max(...pasosPorFotograma(conTope)), 'paso', 'pasos')}. A cambio, la partida va a cámara lenta: de los ${enMilisegundos(conTope.estado.leido)} que ha leído en el reloj ha tirado ${enMilisegundos(tirado)}, y esos no los vive nunca. ` +
         'Fiedler usa un tope de 250 ms, y el arreglo de verdad es que calcular un paso cueste menos de lo que dura.'
       );
     },

@@ -279,7 +279,6 @@ const pedido = ({ en, conBytes }: EstadoDeLasCapas): Solido => ({
   mide: [0.8, 0.4, 0.8],
   material: 'dato',
   luz: conBytes ? 1 : 0.15,
-  minimo: 6,
 });
 
 /* ---- El despiece: una escalera de dos tramos ---- */

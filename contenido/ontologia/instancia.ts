@@ -21,7 +21,7 @@ export default definirTermino({
   ],
   lenguajes: {
     c: {
-      como: 'La norma no usa la palabra para los objetos. Un `int` o una `struct` son objetos, y nada más.',
+      como: 'La norma dice que una `struct` no puede llevar dentro una instancia de sí misma, y sí un puntero a una. También llama «instancia» a cada uno de los objetos que nacen de la misma declaración: si una función se llama a sí misma, cada llamada tiene una instancia nueva de sus variables.',
     },
     cpp: {
       como: 'La norma prefiere decir «objeto de tipo `T`». En los libros, «instancia de `T`» suele querer decir eso mismo cuando `T` es una clase.',
@@ -53,6 +53,7 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '09-2026-jls27', lugar: '§4.3.1' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 6, y §6.7.3.2, párr. 3' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.2, párr. 1 y 2' },
     { recurso: '08-guide-2026-python-datamodel', lugar: '§3.1' },
   ],

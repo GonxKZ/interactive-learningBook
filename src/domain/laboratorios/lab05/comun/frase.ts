@@ -36,6 +36,7 @@ interface Hueco {
 }
 
 const TRAS_VERBO: Hueco = { tras: 'verbo', plural: false };
+const TRAS_NADA: Hueco = { tras: 'nada', plural: false };
 
 const ADJETIVOS: Readonly<Record<string, readonly [string, string]>> = {
   const: ['constante', 'constantes'],
@@ -317,6 +318,11 @@ function esConstante({ capas, base }: Lectura): boolean {
   return 'cv' in fuera && fuera.cv.includes('const');
 }
 
+/** Un alias no es nada: solo nombra un tipo. */
+const empezar = (redactor: Redactor, nombre: string, nodo: IdNodo, que: ClaseDeDeclarado): void => {
+  redactor.decir(`\`${nombre}\` ${que === 'alias' ? 'nombra el tipo ' : 'es '}`, nodo, 'nombre');
+};
+
 /** La frase de un nombre declarado, en trozos. */
 export function fraseDe(
   { nombre, que, lectura, sueltas }: Declarado,
@@ -331,9 +337,8 @@ export function fraseDe(
       estaEn(analisis, nodo.id, lectura, que),
   );
   const nodo = nodoDelNombre?.id ?? lectura.nodo;
-  const esAlias = que === 'alias';
-  redactor.decir(`\`${nombre}\` ${esAlias ? 'nombra el tipo ' : 'es '}`, nodo, 'nombre');
-  redactor.resto(lectura, 0, esAlias ? { tras: 'nada', plural: false } : TRAS_VERBO, que);
+  empezar(redactor, nombre, nodo, que);
+  redactor.resto(lectura, 0, que === 'alias' ? TRAS_NADA : TRAS_VERBO, que);
   // El `const` que pone `constexpr` no está escrito en ninguna capa.
   if (sueltas.includes('constexpr') && ['variable', 'miembro'].includes(que) && !esConstante(lectura)) {
     redactor.decir(`, y \`${nombre}\` es constante por ser \`constexpr\``, lectura.nodo, 'fin-de-declarador');
@@ -373,12 +378,12 @@ export const textoDe = (fragmentos: readonly Fragmento[]): string =>
 
 /** Lo que se diría leyendo las capas en otro orden, como hacen las recetas que se equivocan. */
 export function fraseEnOrden(
-  { nombre, lectura }: Declarado,
+  { nombre, que, lectura }: Declarado,
   capas: readonly Capa[],
   analisis: Analisis,
 ): readonly Fragmento[] {
   const redactor = new Redactor(analisis);
-  redactor.decir(`\`${nombre}\` es `, lectura.nodo, 'nombre');
-  redactor.resto({ ...lectura, capas }, 0, TRAS_VERBO, 'variable');
+  empezar(redactor, nombre, lectura.nodo, que);
+  redactor.resto({ ...lectura, capas }, 0, que === 'alias' ? TRAS_NADA : TRAS_VERBO, que);
   return redactor.fragmentos;
 }

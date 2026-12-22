@@ -107,7 +107,7 @@ const TACO = { ancho: 0.86, fondo: 1.2, uno: 0.62, cero: 0.24 } as const;
 const PEANA = 0.24;
 const BANDEJA = 0.14;
 /** Lo que se levanta un campo cuando se habla de él. */
-const SE_ALZA = 0.36;
+const SE_ALZA = 0.28;
 
 interface Fila {
   readonly isa: Isa;
@@ -283,7 +283,8 @@ function bandeja(fila: Fila, estado: Estado): readonly Solido[] {
         impresos: [
           {
             texto: byte.toString(16).padStart(2, '0'),
-            en: [0, 0],
+            // Hacia atrás, para que un bit levantado no le muerda el borde.
+            en: [0, -0.13],
             cuerpo: 0.72,
             tinta: 'acento',
             letra: 'codigo',

@@ -123,7 +123,7 @@ function estaDelante(ojo: V3, donde: V3, punto: V3, radio: number): boolean {
   return t > 0 && t < 1 - 1e-4 && lejos < radio;
 }
 
-/** El centro de cada letra impresa, y un poco por encima y por debajo. */
+/** El centro de cada letra impresa, su borde de arriba y el de abajo. */
 function letrasDe(solido: Solido, despiezado: boolean): readonly { texto: string; puntos: readonly V3[] }[] {
   if (!('mide' in solido)) return [];
   const [x, y, z] = apartado(solido, despiezado);
@@ -131,7 +131,7 @@ function letrasDe(solido: Solido, despiezado: boolean): readonly { texto: string
   return impresos.map(({ texto, en: [a, b], cuerpo, letra }) => ({
     texto,
     puntos: Array.from(texto).flatMap((_, cual) =>
-      [-0.3, 0, 0.3].map((alto): V3 => [
+      [-0.37, 0, 0.37].map((alto): V3 => [
         x + en[0] + a + (cual - (texto.length - 1) / 2) * cuerpo * (letra === 'codigo' ? 0.6 : 0.5),
         y + en[1] + mide[1] + 0.001,
         z + en[2] + b + alto * cuerpo,

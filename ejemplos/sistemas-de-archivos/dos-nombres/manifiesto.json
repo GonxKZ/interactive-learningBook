@@ -1,0 +1,50 @@
+{
+  "id": "sistemas-de-archivos/dos-nombres",
+  "titulo": "Dos nombres para el mismo archivo",
+  "archivos": ["nota.txt"],
+  "pasos": [
+    {
+      "id": "ln",
+      "titulo": "Ponerle un segundo nombre",
+      "orden": "ln nota.txt copia.txt; stat -c '%n: inodo %i, nombres %h' nota.txt copia.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "copia.txt: inodo" } }
+    },
+    {
+      "id": "escribir",
+      "titulo": "Escribir por uno y leer por el otro",
+      "orden": "echo adios >> copia.txt; cat nota.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "adios" } }
+    },
+    {
+      "id": "rm",
+      "titulo": "Quitar el nombre original",
+      "orden": "rm nota.txt; cat copia.txt; stat -c '%n: inodo %i, nombres %h' copia.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "nombres 1" } }
+    },
+    {
+      "id": "simbolico",
+      "titulo": "Un enlace que guarda una ruta",
+      "orden": "ln -s copia.txt atajo; stat -c '%n: inodo %i, %s bytes, %F' copia.txt atajo; cat atajo",
+      "espera": { "clase": "exito", "salida": { "contiene": "9 bytes, symbolic link" } }
+    },
+    {
+      "id": "colgante",
+      "titulo": "Quitar el archivo al que apunta",
+      "orden": "rm copia.txt; ls atajo; cat atajo",
+      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "atajo" } }
+    },
+    {
+      "id": "directorio",
+      "titulo": "Un segundo nombre para un directorio",
+      "orden": "mkdir cajon; ln cajon armario",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    },
+    {
+      "id": "otro-sistema",
+      "titulo": "Un segundo nombre en otro sistema de archivos",
+      "orden": "echo hola > nueva.txt; ln nueva.txt /dev/shm/nueva.txt",
+      "espera": { "clase": "termina-con", "codigo": 1 }
+    }
+  ],
+  "determinista": false
+}

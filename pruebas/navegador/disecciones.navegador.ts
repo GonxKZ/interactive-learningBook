@@ -109,7 +109,18 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         );
         if (letra !== undefined) {
           letra.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-          const caja = letra.getClientRects()[0] ?? letra.getBoundingClientRect();
+          const primera = (): DOMRect => letra.getClientRects()[0] ?? letra.getBoundingClientRect();
+          // De una pieza de varias líneas se toca la primera, que puede haber quedado fuera del marco.
+          const marco = letra.closest('.diseccion__marco');
+          if (marco !== null) {
+            const { left, width } = marco.getBoundingClientRect();
+            const antes = primera();
+            marco.scrollBy({
+              left: antes.left + antes.width / 2 - (left + width / 2),
+              behavior: 'instant',
+            });
+          }
+          const caja = primera();
           const enMedio = document
             .elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2)
             ?.closest('[data-pieza]');

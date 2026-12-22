@@ -1,0 +1,33 @@
+{
+  "id": "renombrado-de-registros/poner-a-cero",
+  "huella": "7e7e8d84a9635477f50ae88fa14f3378002c9ea2b05f1247b0fd73f17e8560e4",
+  "huellas": {
+    "manifiesto": "a77a1a3e8a483cf57d77982e25d059e4c32070bd46b621485540cdea05d4380c",
+    "archivos": [
+      {
+        "nombre": "cero.s",
+        "huella": "92248266176e4df296c03f5292215e86906279840330554ba10d6b1c0e1610e6"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "3c614761421d70d982857915b08f8a08dd8a6ef3feebb80576c02f06bd1dcaa0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:16:55.871Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c cero.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "seguidas:           6.0 ciclos por vuelta\ncon and eax, 0:     7.0 ciclos por vuelta\ncon mov eax, 0:     2.0 ciclos por vuelta\ncon xor eax, eax:   2.0 ciclos por vuelta\n",
+      "errores": ""
+    }
+  ]
+}

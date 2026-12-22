@@ -51,6 +51,8 @@ function preguntar(
     input: `${lineas.join('\n')}\n`,
     maxBuffer: 1 << 28,
     encoding: 'utf8',
+    // Sin poner nombre a cada dirección. El programa que los busca se queda abierto y no deja acabar la lectura.
+    env: { ...process.env, TYSAN_OPTIONS: 'symbolize=0', UBSAN_OPTIONS: 'symbolize=0' },
   });
   if (status !== 0) throw new Error(`${programa} terminó con ${String(status)}: ${stderr.slice(0, 500)}`);
   const salida = stdout.trimEnd().split('\n');

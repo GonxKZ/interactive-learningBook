@@ -202,10 +202,9 @@ export interface Paso {
 function hacerCuenta(estado: EstadoDeFlotante, linea: LineaDeCuenta): Paso {
   const numero = estado.linea;
   const aMedias = estado.cuenta?.linea === numero && estado.cuenta.hechas > 0 && !acabada(estado);
-  const cuenta: CuentaViva =
-    aMedias
-      ? estado.cuenta
-      : { linea: numero, a: bitsDe(estado, linea.a), b: bitsDe(estado, linea.b), hechas: 0 };
+  const cuenta: CuentaViva = aMedias
+    ? estado.cuenta
+    : { linea: numero, a: bitsDe(estado, linea.a), b: bitsDe(estado, linea.b), hechas: 0 };
   const conCuenta = { ...estado, cuenta };
   const mirada = mirarCuenta(conCuenta);
   if (mirada === null) return { estado, avances: [] };

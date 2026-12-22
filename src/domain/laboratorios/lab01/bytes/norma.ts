@@ -34,11 +34,7 @@ export function reglaAlLeer(tipo: Tipo, direccion: number, en: number, huellas: 
   if (esDeCaracteres(tipo)) return 'byte-a-byte';
   if (huellas.every((huella) => huella === null)) return 'sin-tipo';
   const suya = huellas.every(
-    (huella) =>
-      huella !== null &&
-      huella.desde === en &&
-      huella.tipo !== 'texto' &&
-      soloCambiaElSigno(huella.tipo, tipo),
+    (huella) => huella?.desde === en && huella.tipo !== 'texto' && soloCambiaElSigno(huella.tipo, tipo),
   );
   return suya ? 'su-tipo' : 'otro-tipo';
 }

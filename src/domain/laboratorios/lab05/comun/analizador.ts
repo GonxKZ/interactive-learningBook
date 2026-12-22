@@ -256,6 +256,10 @@ class Analizador {
   private readonly ambitos: Map<string, ClaseDeNombre>[] = [new Map<string, ClaseDeNombre>()];
   private readonly espaciosUsados: string[] = [];
   private claseActual: string | null = null;
+  /** Los parámetros de plantilla con `...`: lo que se puede expandir. */
+  private readonly paquetes = new Set<string>();
+  /** Dónde empieza el parámetro que se está leyendo, o `null` si un `...` solo puede ser un paquete. */
+  private inicioDelParametro: number | null = null;
   /** Dentro de `<…>`, un `>` cierra la lista y no compara. */
   private dentroDeAngulos = false;
 
@@ -713,6 +717,7 @@ class Analizador {
         declaracion,
       }));
     } finally {
+      for (const nombre of propios) this.paquetes.delete(nombre);
       // Lo que declara la plantilla sigue visible fuera; sus parámetros, no. Una clase o un alias
       // declarados dentro son plantillas.
       const declarados = this.ambitos.pop() ?? new Map<string, ClaseDeNombre>();
@@ -738,6 +743,7 @@ class Analizador {
         nombre = this.mirar().texto;
         this.consumir();
         this.declarar(nombre, 'tipo');
+        if (paquete) this.paquetes.add(nombre);
       }
       if (this.es('=')) {
         this.consumir();
@@ -756,8 +762,9 @@ class Analizador {
     }
     if (this.es('template'))
       throw this.fallo('Los parámetros que son a su vez plantillas no se analizan aquí.');
-    const parametro = this.parametro();
+    const parametro = this.parametro(true);
     const declarado = nombreDe(parametro.declarador);
+    if (declarado?.paquete === true) this.paquetes.add(declarado.nombre);
     this.paso('parametro-de-plantilla', marco.id);
     return this.cerrar(marco, (base) => ({
       ...base,
@@ -1297,7 +1304,11 @@ class Analizador {
     const marco = this.abrir();
     const abre = this.consumir();
     this.paso('abre-grupo', marco.id);
+    // Dentro de unos paréntesis, `...` no puede ser el final de la lista de parámetros.
+    const fuera = this.inicioDelParametro;
+    this.inicioDelParametro = null;
     const dentro = this.declaradorConPuntero(modo, { inicializable: false, conRetornoFinal: false });
+    this.inicioDelParametro = fuera;
     this.cerrarPareja(abre);
     this.paso('cierra-grupo', marco.id);
     return this.cerrar(marco, (base) => ({ ...base, regla: 'declarador', forma: 'parentesis', dentro }));
@@ -1347,12 +1358,21 @@ class Analizador {
     return this.cerrar(marco, (base) => ({ ...base, regla: 'declarador', forma: 'nombre', nombre, paquete }));
   }
 
+  /** ¿Nombra el tipo de este parámetro algún paquete, o contiene `auto`? Solo entonces `...` lo expande. */
+  private hayPaquete(): boolean {
+    if (this.inicioDelParametro === null) return true;
+    return this.simbolos
+      .slice(this.inicioDelParametro, this.posicion)
+      .some(({ texto }) => texto === 'auto' || this.paquetes.has(texto));
+  }
+
   private hueco(): Declarador {
     const marco = this.abrir();
     // Pegado a lo anterior y no a lo que sigue, que ya es de otro nodo.
     marco.desde = this.mirar(-1).hasta;
     marco.hasta = marco.desde;
-    const paquete = this.es('...');
+    // En `f(int...)` no hay paquete que repartir: es `f(int, ...)` escrito sin la coma ([dcl.fct] ¶26).
+    const paquete = this.es('...') && this.hayPaquete();
     if (paquete) this.consumir();
     this.paso('hueco', marco.id);
     return this.cerrar(marco, (base) => ({ ...base, regla: 'declarador', forma: 'hueco', paquete }));
@@ -1373,6 +1393,7 @@ class Analizador {
   /** ¿Puede empezar un parámetro detrás de este `(`? Un tipo, `)`, `...` o `this`. */
   private esListaDeParametros(): boolean {
     if (this.es(')', 1) || this.es('...', 1) || this.es('this', 1)) return true;
+    if (this.mirar(1).clase === 'fin') return true;
     return this.medirPunteroAMiembro(1) === null && this.empiezaEspecificador(1);
   }
 
@@ -1425,7 +1446,7 @@ class Analizador {
         this.consumir();
         conVoid = true;
       }
-      while (!this.es(')') && !conVoid) {
+      while (!this.es(')') && !conVoid && this.mirar().clase !== 'fin') {
         if (this.es('...')) {
           this.consumir();
           variadica = true;
@@ -1506,12 +1527,22 @@ class Analizador {
     return { calificadores, referencia, noexcept };
   }
 
-  private parametro(): Parametro {
+  private parametro(dePlantilla = false): Parametro {
     const marco = this.abrir();
+    const fuera = this.inicioDelParametro;
+    this.inicioDelParametro = dePlantilla ? null : this.posicion;
     const esObjeto = this.lenguaje === 'cpp' && this.es('this');
     if (esObjeto) this.consumir();
     const especificadores = this.especificadores('parametro');
     const declarador = this.declarador('cualquiera');
+    if (esPaquete(declarador) && !this.hayPaquete()) {
+      const puntos = this.simbolos.find(({ texto, desde }) => texto === '...' && desde > marco.desde);
+      throw this.fallo(
+        'Aquí `...` reparte un paquete de la plantilla, y este tipo no nombra ninguno.',
+        puntos,
+      );
+    }
+    this.inicioDelParametro = fuera;
     const nombre = nombreDe(declarador);
     if (nombre !== null) this.declarar(nombre.nombre, 'valor');
     this.paso('fin-de-declarador', marco.id);
@@ -1951,6 +1982,12 @@ class Analizador {
   private expresionDeRequisito(): Expresion {
     return this.binaria(PRECEDENCIA['||'] ?? 1);
   }
+}
+
+/** ¿Lleva `...` el nombre de este declarador, o el hueco donde iría? */
+export function esPaquete(declarador: Declarador): boolean {
+  if (declarador.forma === 'nombre' || declarador.forma === 'hueco') return declarador.paquete;
+  return esPaquete(declarador.dentro);
 }
 
 /** El nombre que declara un declarador, o `null` si es abstracto. */

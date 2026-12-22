@@ -9,7 +9,7 @@
  * que ese tipo no existe. Cada uno señala su sitio y el párrafo que lo prohíbe.
  */
 import type { Analisis } from './analizador.ts';
-import { nombreDe } from './analizador.ts';
+import { esPaquete, nombreDe } from './analizador.ts';
 import type {
   Declarador,
   DeclaradorCompleto,
@@ -1027,11 +1027,6 @@ function unidadesDe(punto: number, prefijo: string): number {
   if (punto < 0x80) return 1;
   if (punto < 0x800) return 2;
   return punto > 0xffff ? 4 : 3;
-}
-
-function esPaquete(declarador: Declarador): boolean {
-  if (declarador.forma === 'nombre' || declarador.forma === 'hueco') return declarador.paquete;
-  return esPaquete(declarador.dentro);
 }
 
 /** Si en el tipo queda un `auto` por deducir, cuál. No mira dentro de las funciones. */

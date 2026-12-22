@@ -428,12 +428,12 @@ function programa({
       'pila-en-uso',
       pila === 'programa' ? 'nivel-3' : 'pila',
       [
-        [enCasilla('rsp')[0] + 1.5, TERRAZA + 0.4, 14.6],
+        [enCasilla('rsp')[0] + 1.9, TERRAZA + 0.3, 14.6],
         pila === 'programa'
           ? [PILA_DEL_PROGRAMA[0] - 2.2, TERRAZA + 1.2, 14.6]
           : [PILA.x - 1.6, ALTO + 0.4, -3.4],
       ],
-      { arco: pila === 'programa' ? 0.7 : 1.4, tendido: hay, luz: pila === 'nucleo' ? 0.4 : 0 },
+      { arco: pila === 'programa' ? 0.7 : 2.2, tendido: hay, luz: pila === 'nucleo' ? 0.4 : 0 },
     ),
   ];
 }

@@ -32,7 +32,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "en 150 MiB: .* esperando memoria"
+          "patron": "en 150 MiB: .* esperando memoria \\([1-9]"
         }
       },
       "limites": {

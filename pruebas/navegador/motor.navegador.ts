@@ -159,6 +159,57 @@ test('se toca la pieza: dice cuál es, se coge con la mano y vuelve a su sitio',
   expect(Math.hypot(...(visto?.vuelta ?? [NaN]))).toBeLessThan(0.5);
 });
 
+test('una retícula de cientos de copias se pinta entera de una manera, sin costuras por en medio', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 360 });
+  await abrir(page);
+  await page.addStyleTag({ content: 'figure { margin: 30px !important; width: 900px; height: 300px }' });
+  // Una tira, como las líneas de una caché, que cabe entera en la imagen: lo que se sale no se dibuja, y eso está bien.
+  const COPIAS = 300;
+  const repartos = await page.evaluate((copias) => {
+    const { gl } = window.motor;
+    window.escena.retirar();
+    return [165, 180, 195, 210, 230, 250, 300].map((distancia) => {
+      const escena = window.motor.montar(document.querySelector('figure') ?? document.body, {
+        metros: 1e-3,
+        pose: { mira: [0, 0, 0], distancia, grados: 0, altura: 45 },
+        solidos: [
+          {
+            id: 'lineas',
+            forma: 'caja',
+            en: [-99, 0, -3],
+            mide: [1.6, 1, 2.6],
+            material: 'papel',
+            copias: { cuantas: [copias / 3, 1, 3], paso: [2, 1, 3] },
+          },
+        ],
+      });
+      escena.fijar({ levanta: 1, materia: 1, sombra: 0 });
+      // Copias que se dibujan con cada programa. La superficie que hace de todas es un solo cuerpo.
+      const porPrograma: number[] = [];
+      const [usar, lanzar] = [gl.useProgram.bind(gl), gl.drawElementsInstanced.bind(gl)];
+      gl.useProgram = (programa) => {
+        porPrograma.push(0);
+        usar(programa);
+      };
+      gl.drawElementsInstanced = (forma, indices, tipo, desde, cuantas) => {
+        if (cuantas > 1) porPrograma.push((porPrograma.pop() ?? 0) + cuantas);
+        lanzar(forma, indices, tipo, desde, cuantas);
+      };
+      escena.pintar({ muestras: 1 });
+      Object.assign(gl, { useProgram: usar, drawElementsInstanced: lanzar });
+      escena.retirar();
+      return { distancia, copias: [...new Set(porPrograma.filter((cuantas) => cuantas > 0))] };
+    });
+  }, COPIAS);
+  for (const { distancia, copias } of repartos)
+    expect([[], [COPIAS]], `a ${String(distancia)} de distancia`).toContainEqual(copias);
+  // De cerca, todas con cuerpo, y de lejos, una superficie.
+  expect(repartos.at(0)?.copias).toEqual([COPIAS]);
+  expect(repartos.at(-1)?.copias).toEqual([]);
+});
+
 test('quieto deja de dibujar', async ({ page }) => {
   await abrir(page);
   await expect.poll(() => page.evaluate(() => window.motor.enReposo), { timeout: 60_000 }).toBe(true);

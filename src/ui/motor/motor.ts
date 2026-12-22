@@ -67,8 +67,14 @@ const TOPE = { moviendo: 4.2e6, quieto: 8.3e6 } as const;
 const LUZ_DE_VIVO = 12;
 /** A partir de cuántas copias se deja de dibujar cada una y se pinta la superficie que forman. */
 const MUCHAS = 256;
-/** Hasta cuántas se dibujan todas cuando ya se ven separadas. */
+/**
+ * Hasta cuántas se pintan todas de la misma manera: o cada una con su cuerpo o entre todas una superficie. Con estas, a
+ * medias se vería la costura. Las retículas mayores no caben enteras, y se abren solo alrededor de lo que se mira.
+ */
 const CON_CUERPO = 4096;
+/** Píxeles entre una copia y la siguiente con los que empiezan a tener cuerpo, y con los que ya lo tienen del todo. */
+const SE_SEPARAN = 5;
+const SEPARADAS = 7;
 const CORTES: readonly Corta[] = ['tapa', 'vuelve', 'siempre'];
 const FORMAS = { caja: 0, cilindro: 1, esfera: 2, vaso: 3, hilo: 4, hoja: 5, nube: 6 } as const;
 const LOSA = 7;
@@ -1722,11 +1728,19 @@ export class Motor {
     // Una superficie solo puede hacer las veces de un piso de copias que se vean desde arriba.
     const conLosa = pisos === 1 && ['caja', 'cilindro', 'vaso'].includes(solido.forma);
     if (columnas * filas * pisos <= MUCHAS || !conLosa) return repartir(entera, null);
-    // Unos pocos miles que ya se distinguen bien van todos con cuerpo: los que no se ven no cuestan.
-    if (separadas > 11 && columnas * filas <= CON_CUERPO) return repartir(entera, null);
-    if (separadas < 5) return { ventana: nada, media: nada, fina: nada, borde: SIN_BORDE, separadas };
+    if (separadas < SE_SEPARAN)
+      return { ventana: nada, media: nada, fina: nada, borde: SIN_BORDE, separadas };
+    if (columnas * filas <= CON_CUERPO) {
+      // Al acercarse, la superficie se desvanece por igual sobre todas las copias a la vez.
+      const abre = limitar((separadas - SE_SEPARAN) / (SEPARADAS - SE_SEPARAN));
+      const deSobra = 4 * (columnas + filas);
+      return repartir(
+        entera,
+        abre === 1 ? null : { centro: [columnas / 2, filas / 2], radio: [deSobra, deSobra], abre },
+      );
+    }
     const centro = girar(por(resta(escena.situacion.ejes.adelante, d), 1 / s), alReves(q));
-    const abre = limitar((separadas - 5) / 6);
+    const abre = limitar((separadas - SE_SEPARAN) / 6);
     const anchura = Math.min(72, (1.7 / s / pasoX) * abre);
     const hondura = Math.min(92, (2.3 / s / pasoZ) * abre);
     const [cx, cz] = [(centro[0] - enX) / pasoX, (centro[2] - enZ) / pasoZ];

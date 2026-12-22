@@ -60,6 +60,8 @@ export interface Reproduccion<Configuracion, Estado, Accion, Suceso> extends Pun
   readonly aviso: Aviso<Suceso> | null;
   /** Cómo estaba todo antes de cada decisión, la última al final. */
   readonly anteriores: readonly Punto<Configuracion, Estado, Accion, Suceso>[];
+  /** El ajuste que se está moviendo: mientras no se haga otra cosa, todos sus valores son una sola decisión. */
+  readonly moviendo: string | null;
 }
 
 export type Orden<Configuracion, Accion> =
@@ -72,8 +74,12 @@ export type Orden<Configuracion, Accion> =
   | { readonly tipo: 'latido' }
   | { readonly tipo: 'velocidad'; readonly velocidad: Velocidad }
   | { readonly tipo: 'actuar'; readonly pista: number; readonly accion: Accion }
-  /** Una configuración por historia. */
-  | { readonly tipo: 'configurar'; readonly configuraciones: readonly Configuracion[] }
+  /** Una configuración por historia. Con `moviendo`, es un valor de los que da ese ajuste al arrastrarlo. */
+  | {
+      readonly tipo: 'configurar';
+      readonly configuraciones: readonly Configuracion[];
+      readonly moviendo?: string;
+    }
   /** `null` si prefiere mirar sin apostar. */
   | { readonly tipo: 'contestar'; readonly opcion: number | null }
   /** Deja que la simulación siga más allá del horizonte. */
@@ -189,6 +195,7 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
     sentido: 0,
     aviso,
     anteriores: [...reproduccion.anteriores, puntoDe(reproduccion)].slice(-MEMORIA),
+    moviendo: null,
   });
 
   const partida = (escena: Escenario<Configuracion, Estado, Accion>): SuPunto => {
@@ -208,7 +215,7 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
     const destino = Math.min(Math.max(0, entera), reproduccion.marcas.length - 1);
     const quieta =
       destino === reproduccion.marca && sentido === reproduccion.sentido && reproduccion.aviso === null;
-    return quieta ? reproduccion : { ...reproduccion, marca: destino, sentido, aviso: null };
+    return quieta ? reproduccion : { ...reproduccion, marca: destino, sentido, aviso: null, moviendo: null };
   };
 
   const latir = (reproduccion: Suya): Suya => {
@@ -250,7 +257,11 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
     return { ...nueva, marca: Math.max(0, alPaso(nueva)) };
   };
 
-  const configurar = (reproduccion: Suya, configuraciones: readonly Configuracion[]): Suya => {
+  const configurar = (
+    reproduccion: Suya,
+    configuraciones: readonly Configuracion[],
+    moviendo: string | null,
+  ): Suya => {
     const { escena, pistas } = reproduccion;
     if (configuraciones.length !== pistas.length) return reproduccion;
     const escenas = [escena, escenaComparada(escena) ?? escena];
@@ -262,7 +273,10 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
       horizonte: escena.horizonte,
       aMedida: true,
     };
-    return decidir(reproduccion, punto, null);
+    const nueva = decidir(reproduccion, punto, null);
+    // Por el camino de 12 a 57 no se decide nada: se vuelve a como estaba antes de coger el ajuste.
+    const sigue = moviendo !== null && moviendo === reproduccion.moviendo;
+    return { ...nueva, moviendo, anteriores: sigue ? reproduccion.anteriores : nueva.anteriores };
   };
 
   const seguir = (reproduccion: Suya): Suya => {
@@ -274,7 +288,7 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
       ),
       horizonte: reproduccion.horizonte + Math.max(1, reproduccion.escena.horizonte),
     };
-    return { ...reproduccion, ...punto, ...calcular(punto), aviso: null };
+    return { ...reproduccion, ...punto, ...calcular(punto), aviso: null, moviendo: null };
   };
 
   const deshacer = (reproduccion: Suya): Suya => {
@@ -287,6 +301,7 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
       sentido: 0,
       aviso: null,
       anteriores: reproduccion.anteriores.slice(0, -1),
+      moviendo: null,
     };
   };
 
@@ -304,14 +319,22 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
       case 'velocidad':
         return { ...reproduccion, velocidad: orden.velocidad };
       case 'configurar':
-        return configurar(reproduccion, orden.configuraciones);
+        return configurar(reproduccion, orden.configuraciones, orden.moviendo ?? null);
       case 'contestar':
         return contestar(reproduccion, orden.opcion);
       case 'calcular':
         return reproduccion.calculando ? { ...reproduccion, ...calcular(reproduccion) } : reproduccion;
       case 'reiniciar': {
         const punto = partida(reproduccion.escena);
-        return { ...reproduccion, ...punto, ...calcular(punto), sentido: 0, aviso: null, anteriores: [] };
+        return {
+          ...reproduccion,
+          ...punto,
+          ...calcular(punto),
+          sentido: 0,
+          aviso: null,
+          anteriores: [],
+          moviendo: null,
+        };
       }
       case 'deshacer':
         return deshacer(reproduccion);
@@ -363,6 +386,7 @@ export function crearReproductor<Configuracion, Estado, Accion, Suceso>(
         apuesta: escena.prediccion === undefined ? 'no-hay' : (apuesta ?? 'pendiente'),
         aviso: null,
         anteriores: [],
+        moviendo: null,
       };
     },
   };

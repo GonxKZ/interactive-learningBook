@@ -1,0 +1,93 @@
+{
+  "id": "leer-otros-lenguajes/falta-una-pieza",
+  "huella": "71c97ddaf3c0e9156317a608ed3ffda52a0df9a4ef4b2af9389a008dafa2f42f",
+  "huellas": {
+    "manifiesto": "9c56f82ca94316ec1ebe7247c47cb98e7def57d6affe33e5e5d40c4f657dd8dd",
+    "archivos": [
+      {
+        "nombre": "sin-mut.rs",
+        "huella": "f424dbc50beabb6252fc47444e6403bedd3493f6f0d9c55a20cb311cd185b5d1"
+      },
+      {
+        "nombre": "sin-sangria.py",
+        "huella": "3e2046401a584eef2f0402fe49ed858bf2a199bd41090ea6b98b4cababa1ab14"
+      },
+      {
+        "nombre": "con-const.cpp",
+        "huella": "028ca947cb334276544b1755585c7825a0eb35123e30d5bae36d35cd05f35f8f"
+      },
+      {
+        "nombre": "con-espacios.sh",
+        "huella": "5b215f69441be05a80b953fe4bba887e2da68f85bae42fb2ec0fc95a5fb74683"
+      },
+      {
+        "nombre": "Principal.java",
+        "huella": "d9355366cbbc5305f75e2ff10a1dce4bba433a38630a354aeac73270411a2bac"
+      },
+      {
+        "nombre": "sin-this.ts",
+        "huella": "d76fda29735b7c7228a6f11e59f0014e847adbcba8f5b2a90a04f968824b87d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:11.649Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 sin-mut.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0596]: cannot borrow `p` as mutable, as it is not declared as mutable\n  --> sin-mut.rs:19:9\n   |\n19 |         p.mover();\n   |         ^ cannot borrow as mutable\n   |\nhelp: consider changing this to be mutable\n   |\n17 |     let mut p = Particula { x: 0, v: 3 };\n   |         +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0596`.\n"
+    },
+    {
+      "id": "python",
+      "orden": "python3 sin-sangria.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "  File \"sin-sangria.py\", line 12\n    p.mover()\n    ^\nIndentationError: expected an indented block after 'for' statement on line 11\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-const.cpp -o con-const",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-const.cpp: In function ‘int main()’:\ncon-const.cpp:15:16: error: passing ‘const Particula’ as ‘this’ argument discards qualifiers [-fpermissive]\n   15 |         p.mover();\n      |         ~~~~~~~^~\ncon-const.cpp:7:10: note:   in call to ‘void Particula::mover()’\n    7 |     void mover() {\n      |          ^~~~~\n"
+    },
+    {
+      "id": "bash",
+      "orden": "bash con-espacios.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": "con-espacios.sh: line 9: x: command not found\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Principal.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Principal.java:17: error: cannot find symbol\n        Particula p = Particula(0, 3);\n                      ^\n  symbol:   method Particula(int,int)\n  location: class Principal\n1 error\n"
+    },
+    {
+      "id": "typescript",
+      "orden": "tsc --noEmit --target es2022 sin-this.ts",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "sin-this.ts(11,14): error TS2663: Cannot find name 'x'. Did you mean the instance member 'this.x'?\nsin-this.ts(11,18): error TS2663: Cannot find name 'v'. Did you mean the instance member 'this.v'?\n",
+      "errores": ""
+    }
+  ]
+}

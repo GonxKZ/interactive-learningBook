@@ -245,6 +245,38 @@ describe('cambiar la configuración', () => {
     expect(tras(ahora, { tipo: 'deshacer' }).marca).toBe(5);
   });
 
+  describe('al arrastrar un ajuste', () => {
+    const vueltas = (cuantas: number, moviendo?: string) =>
+      ({
+        tipo: 'configurar',
+        configuraciones: [{ hilos: 1, vueltas: cuantas }],
+        ...(moviendo === undefined ? {} : { moviendo }),
+      }) as const;
+    const antes = tras(reproductor.abrir('libre'), { tipo: 'ir', marca: 3 });
+
+    it('todos los valores por los que pasa se deshacen de una vez', () => {
+      const ahora = tras(antes, vueltas(2, 'vueltas'), vueltas(3, 'vueltas'), vueltas(4, 'vueltas'));
+      expect(duracion(ahora)).toBe(4);
+      expect(ahora.anteriores).toHaveLength(1);
+      const vuelta = tras(ahora, { tipo: 'deshacer' });
+      expect([vuelta.pistas, vuelta.marca]).toEqual([antes.pistas, 3]);
+    });
+
+    it('otro ajuste es otra decisión, y también el mismo si entre medias se ha hecho algo', () => {
+      expect(tras(antes, vueltas(2, 'vueltas'), vueltas(3, 'hilos')).anteriores).toHaveLength(2);
+      expect(tras(antes, vueltas(2), vueltas(3)).anteriores).toHaveLength(2);
+      expect(tras(antes, vueltas(2, 'vueltas'), vueltas(3), vueltas(4, 'vueltas')).anteriores).toHaveLength(
+        3,
+      );
+      for (const orden of [{ tipo: 'adelante' }, { tipo: 'deshacer' }, { tipo: 'reiniciar' }] as const) {
+        const entreMedias = tras(antes, vueltas(2, 'vueltas'), orden);
+        expect(tras(entreMedias, vueltas(3, 'vueltas')).anteriores).toHaveLength(
+          entreMedias.anteriores.length + 1,
+        );
+      }
+    });
+  });
+
   it('deja de preguntar: la respuesta era de la configuración de la escena', () => {
     const configuracion = { hilos: 2, vueltas: 1 };
     const ahora = tras(reproductor.abrir('mas-hilos'), {

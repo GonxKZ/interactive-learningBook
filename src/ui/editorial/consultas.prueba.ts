@@ -29,7 +29,7 @@ describe('dónde aparece algo en el libro', () => {
   });
 
   it('una obra aparece también en los capítulos que la tienen entre sus fuentes, sin repetir capítulo', () => {
-    const lugares = apariciones(libroDePrueba, 'recurso:07-spec-2024-wg14-c23-n3220');
+    const lugares = apariciones(libroDePrueba, 'recurso:04-especificacion-2024-wg14-c23-n3220');
     expect(lugares.slice(0, 4)).toEqual([
       'capitulo:coma-flotante',
       'capitulo:llamadas-y-pila',

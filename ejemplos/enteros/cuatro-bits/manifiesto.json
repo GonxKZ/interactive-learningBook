@@ -1,0 +1,20 @@
+{
+  "id": "enteros/cuatro-bits",
+  "titulo": "Contar con un entero de cuatro bits",
+  "archivos": ["vuelta.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra vuelta.c -o vuelta && ./vuelta",
+      "espera": { "clase": "exito", "salida": { "contiene": "14 15 0 1 2 3" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra vuelta.c -o vuelta && ./vuelta",
+      "espera": { "clase": "exito", "salida": { "contiene": "14 15 0 1 2 3" } }
+    }
+  ],
+  "determinista": true
+}

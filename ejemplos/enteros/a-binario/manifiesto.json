@@ -1,0 +1,29 @@
+{
+  "id": "enteros/a-binario",
+  "titulo": "Pasar 77 a binario dividiendo entre dos",
+  "archivos": ["a_binario.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra a_binario.c -o a_binario && ./a_binario",
+      "espera": { "clase": "exito", "salida": { "contiene": "01001101" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 a_binario.c -o a_binario",
+    "programa": "./a_binario",
+    "comentarios": [
+      {
+        "en": "cifras[lugar] = '0' + n % 2;",
+        "texto": "El resto de dividir entre dos es la cifra de la derecha del número que queda. Sumado al código de `'0'` da el carácter `0` o `1`."
+      },
+      {
+        "en": "n = n / 2;",
+        "texto": "Dividir entre dos quita esa cifra y corre las demás un puesto a la derecha."
+      }
+    ]
+  }
+}

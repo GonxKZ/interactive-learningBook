@@ -1,0 +1,44 @@
+{
+  "id": "medir-la-memoria/nodos-y-zonas",
+  "huella": "9dda1cf359e03d2c21513b2d22fe55884e6dfa335b368afa637bb73233a30027",
+  "huellas": {
+    "manifiesto": "580d74c30b36e747805a3136deab63f152a9adfbba0116d1c951cb97abbc656c",
+    "archivos": [
+      {
+        "nombre": "zonas.sh",
+        "huella": "0ae0b9b198f7635ba0b0264817cc5c0a70968565234f40788a14ec9c6debb944"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:18:19.569Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nodos",
+      "orden": "numactl -H",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "available: 1 nodes (0)\nnode 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\nnode 0 size: 30816 MB\nnode 0 free: 5601 MB\nnode distances:\nnode     0 \n   0:   10 \n",
+      "errores": ""
+    },
+    {
+      "id": "zonas",
+      "orden": "sh zonas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DMA           3999 páginas,      3840 para repartir,     2816 libres\nDMA32       593451 páginas,    445796 para repartir,   385889 libres\nNormal     7594752 páginas,   7439362 para repartir,  1041688 libres\nMovable          0 páginas,         0 para repartir,        0 libres\nDevice           0 páginas,         0 para repartir,        0 libres\n",
+      "errores": ""
+    },
+    {
+      "id": "huecos",
+      "orden": "cat /proc/buddyinfo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Node 0, zone      DMA      0      0      0      0      0      0      0      0      1      1      2 \nNode 0, zone    DMA32   2595   2971   2740   2631   2126   1593   1030    601    283     68     10 \nNode 0, zone   Normal      7    297  42916  30497   9776     12    145    458    130    529     83 \n",
+      "errores": ""
+    }
+  ]
+}

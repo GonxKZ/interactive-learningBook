@@ -12,7 +12,7 @@ import { fraseDe, fraseDeParametro } from '../comun/frase.ts';
 import type { Fragmento } from '../comun/frase.ts';
 import type { ErrorDeAnalisis, Lenguaje } from '../comun/lexico.ts';
 import { entender } from '../comun/significado.ts';
-import type { Declarado, ErrorDeSignificado, Lectura } from '../comun/significado.ts';
+import type { Declarado, ErrorDeSignificado, Lectura, Significado } from '../comun/significado.ts';
 
 export interface NombreEstudiado {
   readonly declarado: Declarado;
@@ -28,7 +28,11 @@ export interface Estudio {
   readonly hijos: ReadonlyMap<IdNodo, readonly IdNodo[]>;
   /** Lo que es cada parámetro, con palabras, por su nodo. */
   readonly parametros: ReadonlyMap<IdNodo, string>;
+  readonly clases: Clases;
 }
+
+/** Lo que al final del texto se sabe de sus clases. */
+export type Clases = Pick<Significado, 'completas' | 'candados'>;
 
 const GUARDADOS = 64;
 const guardados = new Map<string, Estudio>();
@@ -46,7 +50,7 @@ export function estudiar(texto: string, lenguaje: Lenguaje): Estudio {
 
 function calcular(texto: string, lenguaje: Lenguaje): Estudio {
   const analisis = analizar(texto, lenguaje);
-  const { declarados, errores } = entender(analisis);
+  const { declarados, errores, completas, candados } = entender(analisis);
   const { pasos, simbolos, nodos } = analisis;
   const nombres = declarados.map((declarado) => ({
     declarado,
@@ -80,6 +84,7 @@ function calcular(texto: string, lenguaje: Lenguaje): Estudio {
     analisis,
     nombres,
     parametros,
+    clases: { completas, candados },
     errores: errores.map((error) => {
       const [enSuPaso] = [...analisis.fallos].find(([, fallo]) => esElMismo(fallo, error)) ?? [];
       const alCerrar = alcance.findIndex(({ leido: hasta, cierra }) => cierra && hasta >= error.hasta);

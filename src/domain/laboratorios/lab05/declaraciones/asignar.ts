@@ -9,6 +9,7 @@ import type { Tipo } from '../comun/tipos.ts';
 import type { Lenguaje } from '../comun/lexico.ts';
 import { cifrasDe } from './analizar.ts';
 import { estudiar, ultimoNombre } from './estudio.ts';
+import type { Clases } from './estudio.ts';
 import { codigo, noProcede } from './modelo.ts';
 import type { Asignando, Maquina } from './modelo.ts';
 
@@ -25,13 +26,15 @@ export function objetosDesde(
   nombre: string,
   declarado: Tipo,
   lenguaje: Lenguaje,
+  clases: Clases,
 ): readonly ObjetoAlcanzable[] {
   const objetos: ObjetoAlcanzable[] = [];
   let expresion = nombre;
   let unida = true;
   let tipo: Tipo | null = declarado.clase === 'referencia' ? declarado.a : declarado;
   while (tipo !== null && tipo.clase !== 'funcion' && !esVoid(tipo)) {
-    objetos.push({ expresion, tipo, cerrado: porQueCerrado(tipo, lenguaje) });
+    const cerrado = porQueCerrado(tipo, lenguaje, clases, unida ? expresion : `(${expresion})`);
+    objetos.push({ expresion, tipo, cerrado });
     if (tipo.clase === 'puntero') {
       expresion = `*${expresion}`;
       unida = false;
@@ -47,24 +50,48 @@ export function objetosDesde(
 
 const esClase = (tipo: Tipo): boolean => tipo.clase === 'nombrado' && tipo.clave !== 'enum';
 
-function porQueCerrado(tipo: Tipo, lenguaje: Lenguaje): string | null {
+/** Un objeto que no es `const` tampoco se cambia entero si no se puede cambiar uno de sus miembros. */
+function porSuClase(nombre: string, { candados }: Clases, expresion: string): string | null {
+  // De la biblioteca, el único de los que se conocen aquí que no se asigna de ninguna manera.
+  if (nombre === 'std::mutex') return 'su clase no deja asignarlo: su `operator=` está borrado';
+  const candado = candados.get(nombre);
+  if (candado === undefined) return null;
+  const { miembro, causa, libre } = candado;
+  if (causa === 'operador') {
+    return miembro === ''
+      ? 'su clase no deja asignarlo: su `operator=` está borrado'
+      : `lleva dentro ${codigo(miembro)}, y su clase no deja asignarlo`;
+  }
+  const porque =
+    causa === 'const' ? 'que es `const`' : 'que es una referencia y siempre nombra al mismo objeto';
+  const salida = libre === null ? '' : `. En ${codigo(`${expresion}.${libre}`)} sí se puede`;
+  return `lleva dentro ${codigo(miembro)}, ${porque}${salida}`;
+}
+
+function porQueCerrado(tipo: Tipo, lenguaje: Lenguaje, clases: Clases, expresion: string): string | null {
   if (tipo.clase === 'array') return 'un array no se asigna entero, solo elemento a elemento';
   const cv = cvDe(tipo);
   if (cv.includes('const')) return 'ese `const` lo cierra';
-  if (tipo.clase === 'nombrado' && !tipo.completo)
+  if (tipo.clase === 'nombrado' && !tipo.completo && !clases.completas.has(tipo.nombre))
     return `de ${codigo(tipo.nombre)} solo se conoce el nombre`;
   // Las clases se asignan con su `operator=`, que por omisión no admite un objeto `volatile`.
   if (lenguaje === 'cpp' && esClase(tipo) && cv.includes('volatile')) {
     return 'el `operator=` de su clase no admite objetos `volatile`';
   }
-  return null;
+  return tipo.clase === 'nombrado' ? porSuClase(tipo.nombre, clases, expresion) : null;
 }
 
-function objetosDe({ texto, lenguaje }: Asignando): readonly ObjetoAlcanzable[] {
-  const nombre = ultimoNombre(estudiar(texto, lenguaje));
+/** Los objetos a los que se llega desde el último nombre que declara un texto. */
+export function objetosDelTexto(texto: string, lenguaje: Lenguaje): readonly ObjetoAlcanzable[] {
+  const estudio = estudiar(texto, lenguaje);
+  const nombre = ultimoNombre(estudio);
   const tipo = nombre?.declarado.lectura.tipo ?? null;
-  return nombre === null || tipo === null ? [] : objetosDesde(nombre.declarado.nombre, tipo, lenguaje);
+  return nombre === null || tipo === null
+    ? []
+    : objetosDesde(nombre.declarado.nombre, tipo, lenguaje, estudio.clases);
 }
+
+const objetosDe = ({ texto, lenguaje }: Asignando) => objetosDelTexto(texto, lenguaje);
 
 const enumerar = (nombres: readonly string[]): string => nombres.join(', ').replace(/, ([^,]*)$/u, ' y $1');
 

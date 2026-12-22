@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const TURNO = join(RAIZ, '.cache', 'turno-de-construccion');
+/** El turno de quien construye en este árbol. */
+export const TURNO = join(RAIZ, '.cache', 'turno-de-construccion');
 
 export interface Construccion {
   readonly bien: boolean;

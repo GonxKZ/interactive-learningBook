@@ -47,15 +47,20 @@ const sinLetraIlegible = (svg: string): string =>
     return 100 * Math.min(Math.hypot(a, b), Math.hypot(c, d)) < LETRA_MINIMA ? '' : letrero;
   });
 
-/** El archivo SVG, o `null` si la lámina no tiene montaje que grabar. */
-export function grabadoPequeno(
-  lamina: Lamina,
-  papel: PapelDelLibro,
-  volumen: NumeroDeVolumen,
-  { ancho, alto }: { readonly ancho: number; readonly alto: number } = PEQUENO,
-): string | null {
+interface Medidas {
+  readonly ancho: number;
+  readonly alto: number;
+}
+
+/** Los dos papeles llevan el mismo dibujo con otros colores, y grabarlo cuesta. */
+const dibujados = new Map<string, string>();
+
+function dibujo(lamina: Lamina, { ancho, alto }: Medidas): string | null {
   const levantada = levantadaDe(lamina);
   if (levantada === null) return null;
+  const clave = `${lamina.id} ${ancho} ${alto}`;
+  const hecho = dibujados.get(clave);
+  if (hecho !== undefined) return hecho;
   const { guion } = levantada;
   const { svg } = grabar(conPoses(guion.montajeEn(0), [guion.reposo.estrecho]), { ancho, alto, titulo: '' });
   const [entrada = '', trazo = '', ventana = ''] =
@@ -65,8 +70,20 @@ export function grabadoPequeno(
     / data-pieza="[^"]*"/gu,
     '',
   );
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" data-tema="${papel}" width="${ancho}" height="${alto}" ${ventana}>` +
-    `<style><![CDATA[${colores(papel, volumen)}${ESTAMPA}]]></style><g class="estampa" ${trazo}>${cuerpo}</g></svg>`
-  );
+  const nuevo = `width="${ancho}" height="${alto}" ${ventana}><g class="estampa" ${trazo}>${cuerpo}</g></svg>`;
+  dibujados.set(clave, nuevo);
+  return nuevo;
+}
+
+/** El archivo SVG, o `null` si la lámina no tiene montaje que grabar. */
+export function grabadoPequeno(
+  lamina: Lamina,
+  papel: PapelDelLibro,
+  volumen: NumeroDeVolumen,
+  medidas: Medidas = PEQUENO,
+): string | null {
+  const [mide, ...resto] = dibujo(lamina, medidas)?.split('>') ?? [];
+  if (mide === undefined) return null;
+  const estilo = `<style><![CDATA[${colores(papel, volumen)}${ESTAMPA}]]></style>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" data-tema="${papel}" ${mide}>${estilo}${resto.join('>')}`;
 }

@@ -115,6 +115,38 @@ describe('tocar una partícula', () => {
     expect(sesion.huella()).toBe(huellaTras(64, 3, 2026));
   });
 
+  it('volver atrás con ella en la mano la suelta, y la caja está como estaba en ese paso', () => {
+    const sesion = abrir({ pasos: 100 });
+    sesion.coger(1, 1);
+    sesion.irA(90);
+    expect(sesion.toque).toBeNull();
+    expect(sesion.huella()).toBe(huellaTras(64, 90, 2026));
+    // Quien no ha soltado el botón la vuelve a coger al mover la mano, y entonces sí consta.
+    sesion.coger(1.5, 1);
+    expect(sesion.toque).toEqual({ id: 37, paso: 90 });
+    sesion.deshacerToques();
+    expect(sesion.huella()).toBe(huellaTras(64, 90, 2026));
+  });
+
+  it('elegir otra con una en la mano deja a cada una en su sitio', () => {
+    const sesion = abrir({ pasos: 5 });
+    sesion.coger(1, 1);
+    sesion.seguir(3);
+    const antes = sesion.examinar();
+    sesion.avanzar();
+    expect(sesion.examinar()?.particula).toEqual(antes?.despues);
+    sesion.seguir(37);
+    expect(sesion.examinar()?.particula.x).toBeCloseTo(1, 1);
+  });
+
+  it('borrar los toques con ella en la mano también la suelta', () => {
+    const sesion = abrir({ pasos: 5 });
+    sesion.coger(1, 1);
+    sesion.deshacerToques();
+    sesion.avanzar();
+    expect(sesion.huella()).toBe(huellaTras(64, 6, 2026));
+  });
+
   it('sin seguir a ninguna no hay nada que tocar', () => {
     const sesion = abrir({ seguida: null });
     sesion.coger(1, 1);

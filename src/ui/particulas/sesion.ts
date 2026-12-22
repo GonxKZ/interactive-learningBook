@@ -205,6 +205,8 @@ export class Sesion {
     this.#copias = this.#copias.slice(0, elegida + 1);
     if (elegida === 0) this.#olvidadoHasta = 0;
     this.#sinGuardar = false;
+    // En ese paso nadie la había cogido: si se quedara sujeta, cambiaría la caja sin que constara.
+    this.#sujeta = null;
     this.bufer = copiarBufer(copia.bufer);
     this.sinTocar = copia.sinTocar === null ? null : copiarBufer(copia.sinTocar);
     this.toque = copia.toque;
@@ -229,6 +231,8 @@ export class Sesion {
 
   seguir(id: number | null): void {
     if (id === this.seguida) return;
+    // La que estaba en la mano se queda donde la han dejado, y no se lleva a la nueva con ella.
+    this.soltar(0, 0);
     this.seguida = id;
     this.estela = [];
   }
@@ -333,6 +337,7 @@ export class Sesion {
     this.bufer = this.sinTocar;
     this.sinTocar = null;
     this.toque = null;
+    this.#sujeta = null;
     this.estela = [];
     // Las copias de después del toque llevan la caja tocada.
     this.#copias = this.#copias.filter((copia) => copia.toque === null && copia.bufer.paso <= desde);

@@ -258,7 +258,7 @@ test('la hoja que gira lleva los grabados en el mismo sitio que la página que s
       ]);
     }, donde);
   await page.keyboard.press('ArrowRight');
-  const alGirar = await (await alturas('.franja')).jsonValue();
+  const alGirar = await (await alturas('.franja [data-cara="reverso"]')).jsonValue();
   await expect(page.locator('.franja')).toHaveCount(0);
   const quieta = await (await alturas('main')).jsonValue();
   expect(quieta).toHaveLength(4);

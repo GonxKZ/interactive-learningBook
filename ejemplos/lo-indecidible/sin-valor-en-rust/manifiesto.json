@@ -1,0 +1,14 @@
+{
+  "id": "lo-indecidible/sin-valor-en-rust",
+  "titulo": "La función correcta, en Rust",
+  "archivos": ["abrigo.rs"],
+  "pasos": [
+    {
+      "id": "abrigo",
+      "titulo": "Compilar",
+      "orden": "rustc --edition 2024 abrigo.rs",
+      "espera": { "clase": "no-compila", "diagnostico": "error[E0381]" }
+    }
+  ],
+  "determinista": true
+}

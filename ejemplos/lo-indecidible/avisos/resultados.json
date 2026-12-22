@@ -1,0 +1,62 @@
+{
+  "id": "lo-indecidible/avisos",
+  "huella": "32782b6a198dcc29733b59e80726765928b1673eabb2462cad513bd8517dbacb",
+  "huellas": {
+    "manifiesto": "18ddf9c54027014f274d78680534e8898bcdabe638619e0c49b2463e428e5673",
+    "archivos": [
+      {
+        "nombre": "avisos.c",
+        "huella": "1c5b3454206dfdfb33b00265868fff71e69c14b5aa5ec54500194d2c827527b7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:52:43.273Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -Wconditional-uninitialized -O2 -c avisos.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "avisos.c:11:16: warning: variable 'capas' may be uninitialized when used here [-Wconditional-uninitialized]\n   11 |         return capas;\n      |                ^~~~~\navisos.c:6:14: note: initialize the variable 'capas' to silence this warning\n    6 |     int capas;\n      |              ^\n      |               = 0\n1 warning generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 avisos.c -o avisos && ./avisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abrigo(8) = 2\nlitros(5) = 12583027\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "for n in 0 1 2 3 s g; do gcc -std=c23 -Wall -Wextra -O$n -c avisos.c 2> avisos.txt; echo \"-O$n: $(grep -c warning avisos.txt) avisos\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0: 0 avisos\n-O1: 0 avisos\n-O2: 0 avisos\n-O3: 0 avisos\n-Os: 0 avisos\n-Og: 0 avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "echo 'como viene:'; clang -std=c23 --analyze avisos.c 2>&1; for v in 23 24; do echo \"hasta $v vueltas:\"; clang -std=c23 --analyze -Xclang -analyzer-max-loop -Xclang $v avisos.c 2>&1; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como viene:\nhasta 23 vueltas:\nhasta 24 vueltas:\navisos.c:26:21: warning: The right operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]\n   26 |         suma = suma + horas[h];\n      |                     ^ ~~~~~~~~\n1 warning generated.\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutando",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=memory -fsanitize-memory-track-origins avisos.c -o avisos && ./avisos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==WARNING: MemorySanitizer: use-of-uninitialized-value\n    #0 ‹A› in main avisos.c:34:5\n    #1 ‹B› in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:59:16\n    #2 ‹B+0x117› in __libc_start_main csu/../csu/libc-start.c:360:3\n    #3 ‹C› in _start (avisos+0x33304) (BuildId: 06679b1b65ced7cefe3790cf23eb6ee402f5bdb0)\n\n  Uninitialized value was created by an allocation of 'horas.i' in the stack frame\n    #0 ‹A-0x9f› in litros avisos.c:20:5\n    #1 ‹A-0x9f› in main avisos.c:34:32\n\nSUMMARY: MemorySanitizer: use-of-uninitialized-value avisos.c:34:5 in main\nExiting\n"
+    }
+  ]
+}

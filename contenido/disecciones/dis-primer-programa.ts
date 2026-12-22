@@ -1920,7 +1920,7 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'El hueco donde se escribe un `unsigned` en decimal.',
       porQue:
-        'Lleva `u` porque `rebotes` es `unsigned`. Con `%d` saldría lo mismo mientras el número fuera pequeño, y negativo al pasar de 2 147 483 647.',
+        'Lleva `u` porque `rebotes` es `unsigned`. Con `%d` saldría lo mismo mientras el número fuera pequeño, y negativo al pasar de 2 147 483 647.',
       capitulo: 'enteros',
     },
     {

@@ -8,9 +8,9 @@
  * Con `editable`, el lector escribe otro valor o marca y borra casillas. Sin JavaScript se ve todo menos lo que
  * sale al señalar.
  */
-import { esTexto, esTipoDeBytes, TIPOS_DE_BYTES } from '#dominio/explicaciones/bytes/formatos.ts';
-import { bienEscrito, leerPatron, patronDe, patronDeBytes } from '#dominio/explicaciones/bytes/valores.ts';
-import { alcanceDe, esperado } from './alcance.ts';
+import { esTexto } from '#dominio/explicaciones/bytes/formatos.ts';
+import { bienEscrito, leerPatron } from '#dominio/explicaciones/bytes/valores.ts';
+import { alcanceDe } from './alcance.ts';
 import {
   bytesSueltos,
   conExponentes,
@@ -24,7 +24,7 @@ import {
   valorGrande,
   vecinos,
 } from './bytes/dibujo.ts';
-import { escritoDe } from './bytes/escrito.ts';
+import { prepararBytes } from './bytes/preparar.ts';
 import { explicacionMasLarga } from './bytes/sitio.ts';
 
 interface Props {
@@ -36,63 +36,8 @@ interface Props {
   orden?: 'little' | 'big';
   editable?: boolean;
 }
-const { valor, bytes, tipo, orden = 'little', editable = false } = Astro.props;
-
-/** Sin un valor que se pueda guardar no hay nada que dibujar: la construcción se detiene. */
-function fallar(atributo: string, malo: string, problema: string, que: string): null {
-  const alcance = alcanceDe(Astro.locals);
-  if (alcance === null) throw new Error(`<Bytes ${atributo}="${malo}">: ${problema}. ${que}`);
-  alcance.anotar({ componente: 'Bytes', atributo, valor: malo, problema, esperado: que });
-  return null;
-}
-
-function preparar() {
-  if (!esTipoDeBytes(tipo))
-    return fallar(
-      'tipo',
-      tipo,
-      `no hay ningún tipo «${tipo}»`,
-      esperado('uno de los de la guía', tipo, TIPOS_DE_BYTES),
-    );
-  if (orden !== 'little' && orden !== 'big')
-    return fallar('orden', String(orden), 'no es un orden de bytes', 'Se esperaba little o big.');
-  if (bytes !== undefined) {
-    if (valor !== undefined || !esTexto(tipo))
-      return fallar(
-        'bytes',
-        bytes,
-        valor === undefined
-          ? `los bytes sueltos son para los textos, y ${tipo} no lo es`
-          : 'sobra uno de los dos',
-        'Se esperaba `bytes` con utf8 o utf16, o bien `valor`.',
-      );
-    const patron = patronDeBytes(tipo, bytes);
-    return 'error' in patron
-      ? fallar('bytes', bytes, patron.error.replace(/\.$/u, ''), 'Se esperaba algo como «c0 ae».')
-      : { tipo, orden, escrito: null, patron, editable, doblada: false };
-  }
-  if (valor === undefined)
-    return fallar('valor', '', 'falta el valor', 'Se esperaba `valor`, o `bytes` en un texto.');
-  const escrito = escritoDe(valor);
-  if (escrito === null)
-    return fallar(
-      'valor',
-      String(valor),
-      'JavaScript ya ha redondeado este número',
-      'Se esperaba entre comillas, para guardarlo con todas sus cifras.',
-    );
-  const patron = patronDe(tipo, escrito);
-  if ('error' in patron)
-    return fallar(
-      'valor',
-      escrito,
-      patron.error.replace(/\.$/u, ''),
-      `Se esperaba un valor que se pueda guardar en ${tipo}.`,
-    );
-  return { tipo, orden, escrito, patron, editable, doblada: false };
-}
-
-const estado = preparar();
+// Sin un valor que se pueda guardar no hay nada que dibujar: la construcción se detiene.
+const estado = prepararBytes(alcanceDe(Astro.locals), Astro.props);
 const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
 ---
 
@@ -105,11 +50,11 @@ const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
       data-bits={estado.patron.bits.toString(16)}
       data-anchura={estado.patron.anchura}
       data-escrito={estado.escrito}
-      data-editable={editable ? '' : undefined}
+      data-editable={estado.editable ? '' : undefined}
       aria-label={titulo(estado, lectura)}
     >
       <div class="by-cabeza">
-        {editable ? (
+        {estado.editable ? (
           <label class="by-escribir">
             <span class="ed-oculto">{esTexto(estado.tipo) ? 'Texto' : 'Número'}</span>
             <input

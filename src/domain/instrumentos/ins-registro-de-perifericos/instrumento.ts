@@ -164,11 +164,12 @@ const ficha: FichaDeMesa = {
   representa: [
     'Que `|=` son una lectura y una escritura, y que otra parte del programa puede entrar entre las dos.',
     'Registros que se borran escribiendo un 1, que se vacían al leerlos, que solo se leen o que solo se escriben.',
-    'Las lecturas y escrituras que quita un compilador cuando los registros no son `volatile`. En 2894 de 3000 programas al azar quedan las mismas que con Clang 21.1.8 y `-O2`. Casi todos los demás tienen un bucle que Clang borra entero.',
+    'Las lecturas y escrituras que quita un compilador cuando los registros no son `volatile`. En 2894 de 3000 programas al azar quedan las mismas que con Clang 21.1.8 y `-O2`. Casi todos los demás esperan con una máscara de 0 o de 0xff, y Clang borra el bucle entero.',
   ],
   omite: [
+    'Que un puerto serie de verdad levanta además una bandera, `ORE`, cuando pierde una letra. Con ella el programa puede enterarse.',
     'El periférico no existe. Junta en cinco registros de 8 bits costumbres que en un chip real están repartidas entre varios.',
-    'El tiempo. Un paso es un acceso, dure lo que dure.',
+    'El tiempo. Un paso es un acceso, algo que llega de fuera o una vuelta a mirar la copia, dure lo que dure.',
     'Que un compilador puede además cambiar de orden los accesos a registros distintos si no son `volatile`. Aquí conservan el orden en que están escritos.',
     'Que un compilador puede quitar entero un bucle que no deja rastro. Aquí se queda dando vueltas, que es lo que hacen GCC 15 y Clang 21 al compilar como C la espera de un bit.',
   ],

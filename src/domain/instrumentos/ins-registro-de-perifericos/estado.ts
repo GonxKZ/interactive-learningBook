@@ -75,6 +75,8 @@ export type Suceso = { readonly piezas: readonly IdPieza[] } & (
       readonly registro: Registro;
       readonly valor: number;
       readonly sale: boolean;
+      /** Si el valor viene de lo que el programa leyó antes. Si no, lo conoce el compilador. */
+      readonly conCopia: boolean;
     }
   | {
       readonly tipo: 'escribe';
@@ -84,6 +86,8 @@ export type Suceso = { readonly piezas: readonly IdPieza[] } & (
       readonly pone: number;
       readonly quita: number;
       readonly pisa: number;
+      /** Avisos que el programa quería borrar y siguen ahí, porque su bit iba a 0. */
+      readonly siguen: number;
       /** Si el número se ha calculado con lo que se leyó antes. */
       readonly conCopia: boolean;
     }

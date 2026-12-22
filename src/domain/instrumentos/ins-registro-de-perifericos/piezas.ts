@@ -4,8 +4,8 @@ import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts
 import { BITS, bitsDe, claveDeExterno, loQueHay, ordenesDe } from './estado.ts';
 import type { Acceso, Estado, Externo } from './estado.ts';
 import { elByte, loQuePasaFuera, nombreDeLuz } from './palabras.ts';
-import { enCifras, escribirSentencia, REGISTROS } from './programa.ts';
-import type { Registro } from './programa.ts';
+import { escribirSentencia, loQueVale, REGISTROS } from './programa.ts';
+import type { Registro, Sentencia } from './programa.ts';
 
 const REGISTRO_DE: Readonly<Record<Registro, IdPieza>> = {
   LUCES: 'luces',
@@ -30,6 +30,32 @@ const comoVaLaSentencia = (estado: Estado, lugar: number): string => {
   return hechas > 0 ? 'a medias' : 'le toca';
 };
 
+/** Qué ha sido de una sentencia que no sale por el bus tal como está escrita. */
+function loQueHizoElCompilador(estado: Estado, lugar: number, escrita: Sentencia): string {
+  const { registro, tipo } = escrita;
+  const ordenes = ordenesDe(estado);
+  const tapa = ordenes.find((orden) => orden.hace === 'escribir' && orden.tapa.includes(lugar));
+  if (tapa !== undefined) {
+    const linea = `línea ${tapa.sentencia + 1}`;
+    return estado.programa[tapa.sentencia]?.tipo === 'escribir'
+      ? ` Su escritura no llega a salir, porque la ${linea} escribe después en ${registro} y la tapa.`
+      : ` Su cambio sale junto con el de la ${linea}, en una sola escritura.`;
+  }
+  if (ordenes.some(({ sentencia }) => sentencia === lugar)) return '';
+  switch (tipo) {
+    case 'leer':
+      return ` El compilador no lee ${registro}. Cree saber lo que vale, por lo que el programa ha hecho antes, y le da ese valor a \`x\`.`;
+    case 'tirar':
+      return ' El compilador ha quitado la lectura, porque nadie usa lo que se lee.';
+    case 'esperar':
+      return ' El compilador ha quitado el bucle, porque cree saber que uno de esos bits ya está a 1.';
+    case 'escribir':
+    case 'poner-bits':
+    case 'quitar-bits':
+      return ` El compilador ha quitado la escritura, porque cree que ${registro} ya vale eso.`;
+  }
+}
+
 function sentencia(estado: Estado, lugar: number): PiezaViva | null {
   const escrita = estado.programa[lugar];
   if (escrita === undefined) return null;
@@ -39,10 +65,7 @@ function sentencia(estado: Estado, lugar: number): PiezaViva | null {
     padre: 'programa',
     nombre: `Línea ${lugar + 1}`,
     valor,
-    explicacion:
-      valor === 'sin accesos'
-        ? `El compilador ha quitado \`${escribirSentencia(escrita)}\`, porque cree que ${escrita.registro} es memoria corriente y que nadie notará la diferencia.`
-        : `Dice \`${escribirSentencia(escrita)}\`.`,
+    explicacion: `Dice \`${escribirSentencia(escrita)}\`.${loQueHizoElCompilador(estado, lugar, escrita)}`,
     partes: [],
     relaciones: [
       { tipo: 'controla', hacia: REGISTRO_DE[escrita.registro], explicacion: 'Es el registro que nombra.' },
@@ -58,7 +81,7 @@ function copia(estado: Estado, registro: Registro): PiezaViva | null {
     id: `procesador/${REGISTRO_DE[registro]}`,
     padre: 'procesador',
     nombre: `Copia de ${registro}`,
-    valor: enCifras(valor),
+    valor: loQueVale(registro, valor),
     explicacion: coincide
       ? `Es lo que se leyó de ${registro}. Ahora mismo coinciden.`
       : `Es lo que se leyó de ${registro}, que ha cambiado después. Lo que se calcule con esta copia saldrá de un número viejo.`,
@@ -117,7 +140,7 @@ const EXPLICACIONES: Readonly<Record<Registro, string>> = {
   PONER: 'Cada 1 que se escribe aquí enciende una luz, y los ceros no tocan nada. Leerlo da 0.',
   AVISOS: 'Apunta qué patas han cambiado. Un bit se borra escribiendo un 1 en él.',
   ESTADO: 'Dice si ha llegado una letra. Solo se lee.',
-  DATO: 'Leerlo da la última letra que ha llegado y la da por recogida. Escribir en él manda una por el cable.',
+  DATO: 'Leerlo da la letra que está esperando y la da por recogida. Escribir en él manda una por el cable.',
 };
 
 const PARTES: Readonly<Record<Registro, readonly IdPieza[]>> = {
@@ -141,7 +164,7 @@ const registro = (estado: Estado, nombre: Registro): PiezaViva => ({
   padre: 'periferico',
   nombre,
   termino: 'registro-de-periferico',
-  valor: enCifras(loQueHay(estado, nombre)),
+  valor: loQueVale(nombre, loQueHay(estado, nombre)),
   explicacion: EXPLICACIONES[nombre],
   partes: PARTES[nombre],
   relaciones: RELACIONES[nombre],
@@ -163,7 +186,7 @@ function acceso({ bus }: Estado, lugar: number): PiezaViva | null {
     id: `bus/acceso-${lugar + 1}`,
     padre: 'bus',
     nombre: `Acceso ${lugar + 1}`,
-    valor: `${lee ? 'lee' : 'escribe en'} ${hecho.registro}: ${enCifras(hecho.valor)}${veces}`,
+    valor: `${lee ? 'lee' : 'escribe en'} ${hecho.registro}: ${loQueVale(hecho.registro, hecho.valor)}${veces}`,
     explicacion:
       hecho.pisa === 0
         ? 'Ha salido del procesador y ha llegado al periférico.'
@@ -185,7 +208,8 @@ function acceso({ bus }: Estado, lugar: number): PiezaViva | null {
 const EXPLICACION_DE_FUERA: Readonly<Record<Externo['tipo'], string>> = {
   enciende: 'Entra entre dos accesos de nuestro programa, hace su lectura y su escritura seguidas y se va.',
   avisa: 'Ocurre cuando quiere, y el periférico lo apunta en AVISOS.',
-  letra: 'Llega por el cable cuando quien la manda la manda. Si nadie recogió la anterior, se pierde.',
+  letra:
+    'Llega por el cable cuando quien la manda la manda. Si nadie ha recogido la anterior, la que se pierde es esta.',
 };
 
 const LLEGA_A: Readonly<Record<Externo['tipo'], IdPieza>> = {

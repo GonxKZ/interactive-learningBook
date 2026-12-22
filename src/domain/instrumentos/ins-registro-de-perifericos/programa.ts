@@ -32,15 +32,25 @@ export type Orden = EnUnaSentencia &
     | { readonly hace: 'leer' }
     | { readonly hace: 'preguntar'; readonly bits: number }
     | ({ readonly hace: 'decidir'; readonly bits: number } & Valor)
-    /** `quiere` son los bits que el programa pretendía cambiar. Si cambia otros, ha sido sin querer. */
-    | ({ readonly hace: 'escribir'; readonly quiere: number } & Valor)
+    | ({
+        readonly hace: 'escribir';
+        /** Los bits que el programa pretendía cambiar. Si cambia otros, ha sido sin querer. */
+        readonly quiere: number;
+        /** Las sentencias anteriores cuya escritura ya no sale, porque esta la tapa o la lleva dentro. */
+        readonly tapa: readonly number[];
+      } & Valor)
   );
 
 export const MAXIMO_DE_SENTENCIAS = 8;
 const MAYOR = 255;
 
-export const enCifras = (numero: number): string =>
-  numero < 10 ? String(numero) : `0x${numero.toString(16).padStart(2, '0')}`;
+const enHexadecimal = (numero: number): string => `0x${numero.toString(16).padStart(2, '0')}`;
+
+export const enCifras = (numero: number): string => (numero < 10 ? String(numero) : enHexadecimal(numero));
+
+/** El contenido de un registro. Donde cada bit es una cosa, siempre en hexadecimal. */
+export const loQueVale = (registro: Registro, valor: number): string =>
+  registro === 'ESTADO' || registro === 'DATO' ? enCifras(valor) : enHexadecimal(valor);
 
 export function escribirSentencia(sentencia: Sentencia): string {
   const { registro } = sentencia;
@@ -60,39 +70,73 @@ export function escribirSentencia(sentencia: Sentencia): string {
   }
 }
 
-const NUMERO = '(0x[0-9a-f]+|\\d+)';
-const NOMBRE = '([a-z_]\\w*)';
+/** Las piezas de una línea de C, sin el comentario del final. */
+const PIEZA = /\s*(0x[0-9a-f]+u?|\d+u?|[a-z_]\w*|<<|\|=|&=|==|[=~&();{}])/iuy;
 
-/** Cada forma que se entiende, con los espacios quitados. El primer grupo es el registro y el segundo, el número. */
+function partir(linea: string): readonly string[] | null {
+  const sinComentario = linea.replace(/\/\/.*$/u, '').trimEnd();
+  const piezas: string[] = [];
+  let desde = 0;
+  while (desde < sinComentario.length) {
+    PIEZA.lastIndex = desde;
+    const [entera = '', pieza = ''] = PIEZA.exec(sinComentario) ?? [];
+    if (pieza === '') return null;
+    piezas.push(pieza);
+    desde += entera.length;
+  }
+  return piezas;
+}
+
+const NOMBRE = '([a-z_]\\w*)';
+const CIFRAS = '(\\d\\w*)(?: << (\\d\\w*))?';
+const NUMERO = `(?:${CIFRAS}|\\( ${CIFRAS} \\))`;
+/** Detrás de `~` y de un desplazamiento hacen falta paréntesis: `~1u << 3` no es lo mismo que `~(1u << 3)`. */
+const NUMERO_JUNTO = `(?:(\\d\\w*)|\\( ${CIFRAS} \\))`;
+
+/** Cada forma que se entiende, con un espacio entre piezas. El primer grupo es el registro y los demás, el número. */
 const FORMAS: readonly (readonly [RegExp, (registro: Registro, numero: number) => Sentencia])[] = [
-  [new RegExp(`^x=${NOMBRE};$`, 'iu'), (registro) => ({ tipo: 'leer', registro })],
-  [new RegExp(`^${NOMBRE};$`, 'iu'), (registro) => ({ tipo: 'tirar', registro })],
-  [new RegExp(`^${NOMBRE}=${NUMERO};$`, 'iu'), (registro, valor) => ({ tipo: 'escribir', registro, valor })],
+  [new RegExp(`^x = ${NOMBRE} ;$`, 'iu'), (registro) => ({ tipo: 'leer', registro })],
+  [new RegExp(`^${NOMBRE} ;$`, 'iu'), (registro) => ({ tipo: 'tirar', registro })],
   [
-    new RegExp(`^${NOMBRE}\\|=${NUMERO};$`, 'iu'),
+    new RegExp(`^${NOMBRE} = ${NUMERO} ;$`, 'iu'),
+    (registro, valor) => ({ tipo: 'escribir', registro, valor }),
+  ],
+  [
+    new RegExp(`^${NOMBRE} \\|= ${NUMERO} ;$`, 'iu'),
     (registro, bits) => ({ tipo: 'poner-bits', registro, bits }),
   ],
   [
-    new RegExp(`^${NOMBRE}&=~${NUMERO};$`, 'iu'),
+    new RegExp(`^${NOMBRE} &= ~ ${NUMERO_JUNTO} ;$`, 'iu'),
     (registro, bits) => ({ tipo: 'quitar-bits', registro, bits }),
   ],
   [
-    new RegExp(`^while\\(\\(${NOMBRE}&${NUMERO}\\)==0\\)\\{\\}$`, 'iu'),
+    new RegExp(`^while \\( \\( ${NOMBRE} & ${NUMERO} \\) == 0u? \\) \\{ \\}$`, 'iu'),
     (registro, bits) => ({ tipo: 'esperar', registro, bits }),
   ],
 ];
 
 const esRegistro = (nombre: string): nombre is Registro => REGISTROS.some((registro) => registro === nombre);
 
+const enBaseOcho = (cifras: string): boolean => /^0\d/u.test(cifras);
+
+const sinSufijo = (cifras: string): number => Number(cifras.replace(/u$/iu, ''));
+
 function interpretarLinea(linea: string): Sentencia | string {
-  const junta = linea.replaceAll(/\s+/gu, '');
+  const piezas = partir(linea);
+  const junta = piezas?.join(' ') ?? linea.trim();
   for (const [forma, construir] of FORMAS) {
-    const [, nombre = '', cifras = '0'] = forma.exec(junta) ?? [];
-    if (nombre === '') continue;
+    const [, nombre, ...cifras] = forma.exec(junta) ?? [];
+    if (nombre === undefined) continue;
+    if (nombre === 'x') return '«x» solo sirve para recoger lo que se lee, como en «x = LUCES;».';
     if (!esRegistro(nombre)) return `no hay ningún registro que se llame «${nombre}».`;
-    const numero = Number(cifras);
-    if (numero > MAYOR) return `los registros son de 8 bits, así que el número va de 0 a ${MAYOR}.`;
-    return construir(nombre, numero);
+    // Los grupos que no han casado se quedan en blanco al juntarlos.
+    const [numero = '0', lugares = '0'] = cifras.join(' ').trim().split(/\s+/u);
+    if (enBaseOcho(numero) || enBaseOcho(lugares)) {
+      return 'en C, un número que empieza por 0 va en base 8. Quita el cero o escríbelo con 0x.';
+    }
+    const valor = sinSufijo(numero) * 2 ** sinSufijo(lugares);
+    if (valor > MAYOR) return `los registros son de 8 bits, así que el número va de 0 a ${MAYOR}.`;
+    return construir(nombre, valor);
   }
   return /[;}]$/u.test(junta) ? `no entiendo «${linea.trim()}».` : 'falta el punto y coma.';
 }
@@ -103,7 +147,7 @@ export type Interpretacion = { readonly programa: readonly Sentencia[] } | { rea
 export function interpretar(texto: string): Interpretacion {
   const programa: Sentencia[] = [];
   for (const [lugar, linea] of texto.split('\n').entries()) {
-    if (linea.trim() === '') continue;
+    if (partir(linea)?.length === 0) continue;
     const sentencia = interpretarLinea(linea);
     if (typeof sentencia === 'string') return { error: `Línea ${lugar + 1}: ${sentencia}` };
     programa.push(sentencia);
@@ -157,7 +201,14 @@ function alPieDeLaLetra(programa: readonly Sentencia[]): readonly Orden[] {
       case 'quitar-bits':
         return [
           leer,
-          { hace: 'escribir', registro, ...cambiar(TAL_CUAL, escrita), quiere: escrita.bits, sentencia },
+          {
+            hace: 'escribir',
+            registro,
+            ...cambiar(TAL_CUAL, escrita),
+            quiere: escrita.bits,
+            tapa: [],
+            sentencia,
+          },
         ];
     }
   });
@@ -169,6 +220,7 @@ const escribirConstante = (registro: Registro, valor: number, sentencia: number)
   de: 'una-constante',
   valor,
   quiere: loQueQuiere(registro, valor),
+  tapa: [],
   sentencia,
 });
 
@@ -214,7 +266,7 @@ function sinRepetirAccesos(programa: readonly Sentencia[]): readonly Paso[] {
         const antes = averiguar(registro, sentencia);
         const valor = simplificar(cambiar(antes, escrita));
         if (esElMismo(antes, valor)) break;
-        ordenes.push({ hace: 'escribir', registro, ...valor, quiere: escrita.bits, sentencia });
+        ordenes.push({ hace: 'escribir', registro, ...valor, quiere: escrita.bits, tapa: [], sentencia });
         sabido.set(registro, valor);
         break;
       }
@@ -236,7 +288,11 @@ function sinEscriturasTapadas(ordenes: readonly Paso[]): readonly Paso[] {
     const lugar = pendientes.get(orden.registro);
     const tapa = lugar === undefined ? undefined : quedan[lugar];
     if (lugar !== undefined && tapa?.hace === 'escribir') {
-      quedan[lugar] = { ...tapa, quiere: tapa.quiere | orden.quiere };
+      quedan[lugar] = {
+        ...tapa,
+        quiere: tapa.quiere | orden.quiere,
+        tapa: [orden.sentencia, ...orden.tapa, ...tapa.tapa],
+      };
       continue;
     }
     pendientes.set(orden.registro, quedan.length);

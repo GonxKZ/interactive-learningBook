@@ -83,9 +83,9 @@ describe('compilar con volatile', () => {
   });
 });
 
-describe('compilar sin volatile', () => {
-  const sin = (texto: string) => compilar(programa(texto), false);
+const sin = (texto: string) => compilar(programa(texto), false);
 
+describe('compilar sin volatile', () => {
   it('lee una sola vez y decide con lo que leyó', () => {
     expect(sin('while ((ESTADO & 1) == 0) {}')).toEqual([
       { hace: 'leer', registro: 'ESTADO', sentencia: 0 },
@@ -112,6 +112,7 @@ describe('compilar sin volatile', () => {
       poner: 1,
       quitar: 4,
       quiere: 5,
+      tapa: [0],
       sentencia: 1,
     });
   });
@@ -135,13 +136,29 @@ describe('compilar sin volatile', () => {
       sentencia: 1,
     });
     expect(sin('LUCES = 3;\nLUCES &= ~1;')).toEqual([
-      { hace: 'escribir', registro: 'LUCES', de: 'una-constante', valor: 2, quiere: 255, sentencia: 1 },
+      {
+        hace: 'escribir',
+        registro: 'LUCES',
+        de: 'una-constante',
+        valor: 2,
+        quiere: 255,
+        tapa: [0],
+        sentencia: 1,
+      },
     ]);
   });
 
   it('quita la espera si sabe que el bit ya está a 1', () => {
     expect(sin('LUCES = 3;\nwhile ((LUCES & 1) == 0) {}\nLUCES = 0;')).toEqual([
-      { hace: 'escribir', registro: 'LUCES', de: 'una-constante', valor: 0, quiere: 255, sentencia: 2 },
+      {
+        hace: 'escribir',
+        registro: 'LUCES',
+        de: 'una-constante',
+        valor: 0,
+        quiere: 255,
+        tapa: [0],
+        sentencia: 2,
+      },
     ]);
     expect(sin('LUCES |= 1;\nwhile ((LUCES & 3) == 0) {}').map(({ hace }) => hace)).toEqual([
       'leer',
@@ -190,5 +207,49 @@ describe('calcular', () => {
   it('cambia solo los bits pedidos de lo que se leyó', () => {
     expect(calcular({ de: 'la-copia', poner: 1, quitar: 8 }, 0b1010)).toBe(0b0011);
     expect(calcular({ de: 'una-constante', valor: 7 }, 0b1010)).toBe(7);
+  });
+});
+
+describe('los números, como los escribe C', () => {
+  it.each([
+    ['PONER = 1u;', { tipo: 'escribir', registro: 'PONER', valor: 1 }],
+    ['PONER = 1u << 1;', { tipo: 'escribir', registro: 'PONER', valor: 2 }],
+    ['PONER = (3 << 0x2u);', { tipo: 'escribir', registro: 'PONER', valor: 12 }],
+    ['LUCES |= 1U << 7;', { tipo: 'poner-bits', registro: 'LUCES', bits: 128 }],
+    ['LUCES &= ~(1u << 3);', { tipo: 'quitar-bits', registro: 'LUCES', bits: 8 }],
+    ['while ((ESTADO & 1u << 5) == 0u) {}', { tipo: 'esperar', registro: 'ESTADO', bits: 32 }],
+    ['LUCES = 0;', { tipo: 'escribir', registro: 'LUCES', valor: 0 }],
+    ['LUCES = 0x0F; // las cuatro de abajo', { tipo: 'escribir', registro: 'LUCES', valor: 15 }],
+  ])('%s', (texto, sentencia) => {
+    expect(interpretar(texto)).toEqual({ programa: [sentencia] });
+  });
+
+  it.each([
+    ['LUCES = 010;', 'en C, un número que empieza por 0 va en base 8. Quita el cero o escríbelo con 0x.'],
+    ['LUCES = 1 << 01;', 'en C, un número que empieza por 0 va en base 8. Quita el cero o escríbelo con 0x.'],
+    ['PONER = 1u << 8;', 'los registros son de 8 bits, así que el número va de 0 a 255.'],
+    ['x = 5;', '«x» solo sirve para recoger lo que se lee, como en «x = LUCES;».'],
+    ['LU CES = 16;', 'no entiendo «LU CES = 16;».'],
+    ['LUCES = 1 6;', 'no entiendo «LUCES = 1 6;».'],
+    ['LUCES &= ~1u << 3;', 'no entiendo «LUCES &= ~1u << 3;».'],
+    ['LUCES = 1 // azul;', 'falta el punto y coma.'],
+    ['LUCES = #1;', 'no entiendo «LUCES = #1;».'],
+    ['LUCES = #1', 'falta el punto y coma.'],
+  ])('no acepta «%s»', (texto, error) => {
+    expect(interpretar(texto)).toEqual({ error: `Línea 1: ${error}` });
+  });
+
+  it('una línea que solo lleva un comentario no cuenta', () => {
+    expect(interpretar('// primero, la azul\nLUCES = 1;')).toEqual(interpretar('LUCES = 1;'));
+  });
+});
+
+describe('qué escrituras tapa otra', () => {
+  const tapadas = (texto: string) =>
+    sin(texto).flatMap((orden) => (orden.hace === 'escribir' ? [orden.tapa] : []));
+
+  it('apunta todas las que van dentro de la última', () => {
+    expect(tapadas('LUCES |= 1;\nLUCES |= 2;\nLUCES |= 4;')).toEqual([[0, 1]]);
+    expect(tapadas('LUCES = 1;\nPONER = 1;')).toEqual([[], []]);
   });
 });

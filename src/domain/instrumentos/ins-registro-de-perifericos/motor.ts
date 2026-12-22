@@ -1,6 +1,7 @@
 /**
  * Un procesador que ejecuta un programa de pocas líneas, un periférico con cinco registros y lo que pasa
- * fuera de los dos. Un paso es un acceso al bus, o algo que ocurre fuera.
+ * fuera de los dos. Un paso es un acceso al bus, algo que ocurre fuera o, sin `volatile`, una vuelta a mirar
+ * la copia.
  */
 import { haCambiado } from '../../laboratorios/nucleo/motor.ts';
 import type { Invariante, Motor, Transicion } from '../../laboratorios/nucleo/motor.ts';
@@ -9,7 +10,7 @@ import type { Acceso, Configuracion, Estado, Externo, Suceso } from './estado.ts
 import { narrar } from './narracion.ts';
 import { loQuePasaFuera, losBits } from './palabras.ts';
 import { examinar, PRIMER_NIVEL, todasLasPiezas } from './piezas.ts';
-import { calcular, compilar, enCifras } from './programa.ts';
+import { calcular, compilar, loQueVale } from './programa.ts';
 import type { Orden, Registro } from './programa.ts';
 
 export type { Configuracion, Estado, Externo, Previsto, Suceso } from './estado.ts';
@@ -102,6 +103,7 @@ function escribir(estado: Estado, orden: Extract<Orden, { hace: 'escribir' }>): 
       pone: queda.luces & ~estado.luces & quiere,
       quita: ((estado.luces & ~queda.luces) | (estado.avisos & ~queda.avisos)) & quiere,
       pisa,
+      siguen: queda.avisos & quiere & ~valor,
       conCopia: orden.de === 'la-copia',
     },
   };
@@ -136,7 +138,7 @@ function seguirElPrograma(estado: Estado): Cambio {
       const sale = (valor & orden.bits) !== 0;
       return {
         estado: sale ? conOrdenHecha(estado) : { ...estado, atascado: true },
-        hecho: { tipo: 'decide', registro, valor, sale },
+        hecho: { tipo: 'decide', registro, valor, sale, conCopia: orden.de === 'la-copia' },
       };
     }
     case 'escribir':
@@ -229,7 +231,7 @@ function describir(accion: Accion, estado: Estado): string {
     case 'decidir':
       return `El programa decide sin volver a leer ${registro}`;
     case 'escribir':
-      return `El programa escribe ${enCifras(calcular(orden, estado.copias[registro] ?? 0))} en ${registro}`;
+      return `El programa escribe ${loQueVale(registro, calcular(orden, estado.copias[registro] ?? 0))} en ${registro}`;
   }
 }
 

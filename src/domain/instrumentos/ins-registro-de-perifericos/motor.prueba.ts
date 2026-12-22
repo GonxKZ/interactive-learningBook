@@ -142,7 +142,7 @@ describe('la carrera', () => {
   it('cuenta qué se ha pisado y con qué acceso', () => {
     const enMedio = hacer(inicio, PROGRAMA, fuera(VERDE));
     expect(contar(enMedio, PROGRAMA)).toBe(
-      'El programa escribe 1 en LUCES. Enciende la luz azul. Apaga la luz verde, que se había encendido después de la lectura.',
+      'El programa escribe 0x01 en LUCES. Enciende la luz azul. Apaga la luz verde, que se había encendido después de la lectura.',
     );
     const final = hacer(enMedio, PROGRAMA);
     expect(motor.examinar(final, 'bus/acceso-2')?.relaciones).toContainEqual(
@@ -162,7 +162,7 @@ describe('los avisos', () => {
     const estado = empezar('AVISOS |= 1;', { avisos: 0b101 });
     expect(hacer(estado, PROGRAMA, PROGRAMA).avisos).toBe(0);
     expect(contar(hacer(estado, PROGRAMA), PROGRAMA)).toBe(
-      'El programa escribe 5 en AVISOS. Borra el aviso de la pata 0. Se lleva por delante el aviso de la pata 2, que nadie ha atendido.',
+      'El programa escribe 0x05 en AVISOS. Borra el aviso de la pata 0. Se lleva por delante el aviso de la pata 2, que nadie ha atendido.',
     );
   });
 
@@ -384,7 +384,7 @@ describe('casos límite', () => {
 
   it('una lectura vacía de DATO lo dice', () => {
     expect(contar(empezar('x = DATO;'), PROGRAMA)).toContain('no hay ninguna letra nueva');
-    expect(contar(empezar('x = AVISOS;', { letra: 1 }), PROGRAMA)).toBe('El programa lee AVISOS y ve 0.');
+    expect(contar(empezar('x = AVISOS;', { letra: 1 }), PROGRAMA)).toBe('El programa lee AVISOS y ve 0x00.');
   });
 
   it('una escritura que no sale de una copia no habla de la lectura', () => {
@@ -397,7 +397,57 @@ describe('casos límite', () => {
       fuera({ tipo: 'enciende', bits: 8 }),
     );
     expect(contar(estado, PROGRAMA)).toBe(
-      'El programa escribe 7 en LUCES. Enciende la luz 2. Apaga la luz 3, que se había encendido mientras tanto.',
+      'El programa escribe 0x07 en LUCES. Enciende la luz 2. Apaga la luz 3, que se había encendido mientras tanto.',
     );
   });
+});
+
+describe('qué dice cada línea cuando el compilador la cambia', () => {
+  const linea = (texto: string, numero: number): string | undefined =>
+    motor.examinar(empezar(texto, { conVolatile: false }), `programa/sentencia-${numero}`)?.explicacion;
+
+  it.each([
+    [
+      'LUCES = 1;\nx = LUCES;',
+      2,
+      'Dice `x = LUCES;`. El compilador no lee LUCES. Cree saber lo que vale, por lo que el programa ha hecho antes, y le da ese valor a `x`.',
+    ],
+    ['LUCES;', 1, 'Dice `LUCES;`. El compilador ha quitado la lectura, porque nadie usa lo que se lee.'],
+    [
+      'LUCES = 1;\nwhile ((LUCES & 1) == 0) {}',
+      2,
+      'Dice `while ((LUCES & 1) == 0) {}`. El compilador ha quitado el bucle, porque cree saber que uno de esos bits ya está a 1.',
+    ],
+    [
+      'LUCES = 1;\nLUCES |= 1;',
+      2,
+      'Dice `LUCES |= 1;`. El compilador ha quitado la escritura, porque cree que LUCES ya vale eso.',
+    ],
+    [
+      'LUCES |= 1;\nLUCES |= 2;',
+      1,
+      'Dice `LUCES |= 1;`. Su cambio sale junto con el de la línea 2, en una sola escritura.',
+    ],
+    [
+      'LUCES = 1;\nLUCES = 2;',
+      1,
+      'Dice `LUCES = 1;`. Su escritura no llega a salir, porque la línea 2 escribe después en LUCES y la tapa.',
+    ],
+    ['LUCES |= 1;', 1, 'Dice `LUCES |= 1;`.'],
+  ])('%s, línea %i', (texto, numero, esperado) => {
+    expect(linea(texto, numero)).toBe(esperado);
+  });
+});
+
+it('al borrar con &= ~, dice qué aviso se pierde y cuál se queda', () => {
+  const estado = hacer(empezar('AVISOS &= ~1;', { avisos: 0b101 }), PROGRAMA);
+  expect(contar(estado, PROGRAMA)).toBe(
+    'El programa escribe 0x04 en AVISOS. Se lleva por delante el aviso de la pata 2, que nadie ha atendido. En ese número, el aviso de la pata 0 lleva un 0 y sigue pendiente.',
+  );
+  expect(hacer(estado, PROGRAMA).avisos).toBe(1);
+});
+
+it('la letra que se pierde es la que llega, y DATO sigue con la que esperaba', () => {
+  const estado = hacer(empezar('LUCES = 1;', { letra: 0x41 }), fuera(LETRA_V));
+  expect(motor.examinar(estado, 'dato')?.valor).toBe('0x41');
 });

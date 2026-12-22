@@ -2,14 +2,14 @@
 import type { Narracion } from '../../laboratorios/nucleo/motor.ts';
 import type { Suceso } from './estado.ts';
 import { elByte, lasLuces, loQuePasaFuera, losAvisos, losBits, segun } from './palabras.ts';
-import { enCifras } from './programa.ts';
+import { enCifras, loQueVale } from './programa.ts';
 
 type De<Tipo extends Suceso['tipo']> = Extract<Suceso, { tipo: Tipo }>;
 
 function alLeer({ registro, valor, habiaLetra }: De<'lee'>): string {
   const lee = `El programa lee ${registro}`;
   if (registro === 'PONER') return `${lee} y ve 0, porque en ese registro solo se escribe.`;
-  if (registro !== 'DATO') return `${lee} y ve ${enCifras(valor)}.`;
+  if (registro !== 'DATO') return `${lee} y ve ${loQueVale(registro, valor)}.`;
   if (!habiaLetra) return `${lee} y no hay ninguna letra nueva. Ve lo último que había, ${enCifras(valor)}.`;
   const letra = elByte(valor);
   const cual = letra.startsWith('la letra') ? `${enCifras(valor)}, ${letra}` : letra;
@@ -26,10 +26,16 @@ function alPreguntar({ registro, bits, sale }: De<'pregunta'>): string {
     : `${mira} ${segun(bits, 'Está a 0', 'Están a 0')} y vuelve a mirar.`;
 }
 
-const alDecidir = ({ registro, valor, sale }: De<'decide'>): string =>
-  `El compilador cuenta con que ${registro} vale ${enCifras(valor)} y no hace que se vuelva a leer. ${
-    sale ? 'El programa sale del bucle.' : 'El bucle da vueltas para siempre.'
-  }`;
+function alDecidir({ registro, valor, sale, conCopia }: De<'decide'>): string {
+  const vale = loQueVale(registro, valor);
+  return conCopia
+    ? `El compilador da por hecho que ${registro} no cambia y no hace que se vuelva a leer. La copia vale ${vale} y ${
+        sale ? 'el programa sale del bucle.' : 'el bucle da vueltas para siempre.'
+      }`
+    : `El compilador cuenta con que ${registro} vale ${vale} y no hace que se vuelva a leer. ${
+        sale ? 'El programa sale del bucle.' : 'El bucle da vueltas para siempre.'
+      }`;
+}
 
 function enLasLuces({ pone, quita, pisa, conCopia }: De<'escribe'>): string {
   const cuando = conCopia ? 'después de la lectura' : 'mientras tanto';
@@ -43,17 +49,21 @@ function enLasLuces({ pone, quita, pisa, conCopia }: De<'escribe'>): string {
   return frases.length === 0 ? 'Las luces se quedan como estaban.' : frases.join(' ');
 }
 
-function enLosAvisos({ quita, pisa }: De<'escribe'>): string {
+function enLosAvisos({ valor, quita, pisa, siguen }: De<'escribe'>): string {
+  if (valor === 0) return 'Los ceros no tocan nada, así que los avisos siguen como estaban.';
   const frases = [
     quita === 0 ? '' : `Borra ${losAvisos(quita)}.`,
     pisa === 0 ? '' : `Se lleva por delante ${losAvisos(pisa)}, que nadie ha atendido.`,
+    siguen === 0
+      ? ''
+      : `En ese número, ${losAvisos(siguen)} ${segun(siguen, 'lleva un 0 y sigue pendiente', 'llevan un 0 y siguen pendientes')}.`,
   ].filter((frase) => frase !== '');
   return frases.length === 0 ? 'No había nada que borrar ahí.' : frases.join(' ');
 }
 
 function alEscribir(suceso: De<'escribe'>): string {
   const { registro, valor } = suceso;
-  const escribe = `El programa escribe ${enCifras(valor)} en ${registro}`;
+  const escribe = `El programa escribe ${loQueVale(registro, valor)} en ${registro}`;
   switch (registro) {
     case 'LUCES':
     case 'PONER':

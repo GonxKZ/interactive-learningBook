@@ -1,6 +1,7 @@
 /**
  * Lo que se puede pedir desde el buscador en la página que está abierta. Sale de la propia página: cada
- * mando con `data-mando` y los enlaces al capítulo anterior y al siguiente. Un mando nuevo aparece aquí solo.
+ * mando con `data-mando` y el capítulo anterior y el siguiente, que están en un enlace o en el propio libro.
+ * Un mando nuevo aparece aquí solo. Los de dentro de una lámina no: son de la pieza que esté levantada.
  */
 import type { Orden } from '#aplicacion/busqueda/ordenes.ts';
 
@@ -17,37 +18,33 @@ function teclaDe(elemento: Element): string | null {
 }
 
 const VECINOS = [
-  { rel: 'next', titulo: 'Ir al capítulo siguiente', otras: ['próximo', 'adelante'] },
-  { rel: 'prev', titulo: 'Volver al capítulo anterior', otras: ['atrás'] },
+  { rel: 'next', dato: 'siguiente', titulo: 'Ir al capítulo siguiente', otras: ['próximo', 'adelante'] },
+  { rel: 'prev', dato: 'anterior', titulo: 'Volver al capítulo anterior', otras: ['atrás'] },
 ] as const;
 
 export function ordenesDeLaPagina(pagina: Document): readonly OrdenDeLaPagina[] {
-  const mandos = [...pagina.querySelectorAll<HTMLElement>('button[data-mando]')].map((mando) => ({
-    id: `mando-${mando.dataset['mando'] ?? ''}`,
-    titulo: limpiar(mando.getAttribute('aria-label') ?? mando.textContent),
-    detalle: '',
-    tecla: teclaDe(mando),
-    otras: [mando.dataset['mando'] ?? ''],
-    hacer: () => {
-      mando.click();
-    },
-  }));
-  const vecinos = VECINOS.flatMap(({ rel, titulo, otras }) => {
-    const enlace = pagina.querySelector<HTMLAnchorElement>(`a[rel~="${rel}"]`);
-    if (enlace === null) return [];
-    const suyo = enlace.querySelector('.titulo') ?? enlace;
-    return [
-      {
-        id: rel,
-        titulo,
-        detalle: limpiar(suyo.textContent),
-        tecla: null,
-        otras,
-        hacer: () => {
-          enlace.click();
-        },
+  const mandos = [...pagina.querySelectorAll<HTMLElement>('button[data-mando]')]
+    .filter((mando) => mando.closest('[data-lamina]') === null)
+    .map((mando) => ({
+      id: `mando-${mando.dataset['mando'] ?? ''}`,
+      titulo: limpiar(mando.getAttribute('aria-label') ?? mando.textContent),
+      detalle: '',
+      tecla: teclaDe(mando),
+      otras: [mando.dataset['mando'] ?? ''],
+      hacer: () => {
+        mando.click();
       },
-    ];
+    }));
+  const libro = pagina.querySelector<HTMLElement>('[data-libro]');
+  const vecinos = VECINOS.flatMap(({ rel, dato, titulo, otras }) => {
+    const enlace = pagina.querySelector<HTMLAnchorElement>(`a[rel~="${rel}"]`);
+    const direccion = enlace?.href ?? libro?.dataset[dato];
+    if (direccion === undefined) return [];
+    const detalle = limpiar((enlace?.querySelector('.titulo') ?? enlace)?.textContent);
+    const hacer = (): void => {
+      pagina.location.assign(direccion);
+    };
+    return [{ id: rel, titulo, detalle, tecla: null, otras, hacer }];
   });
   return [...vecinos, ...mandos];
 }

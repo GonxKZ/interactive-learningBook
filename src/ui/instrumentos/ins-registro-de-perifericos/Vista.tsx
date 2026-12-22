@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { BITS, loQueHay } from '#dominio/instrumentos/ins-registro-de-perifericos/estado.ts';
 import type {
@@ -13,8 +14,9 @@ import {
   MAXIMO_DE_SENTENCIAS,
 } from '#dominio/instrumentos/ins-registro-de-perifericos/programa.ts';
 import type { Registro } from '#dominio/instrumentos/ins-registro-de-perifericos/programa.ts';
+import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
-import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { Ajuste, AtributosDePieza, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
   casillasDelBus,
   enLetraYFlecha,
@@ -26,6 +28,8 @@ import {
 
 type Props = PropsDeVista<typeof mesaDelRegistro>;
 type Trozo = Pick<Props, 'estado' | 'pieza'>;
+type TrozoQueCambia = Trozo & Pick<Props, 'anterior'>;
+type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
 
 /** La marca del margen: dónde está el programa y qué líneas no salen por el bus. */
 const MARCAS: Readonly<Record<string, string>> = {
@@ -36,20 +40,66 @@ const MARCAS: Readonly<Record<string, string>> = {
   'no termina nunca': '∞',
 };
 
-function Programa({ estado, pieza }: Trozo) {
+/** En qué líneas está el programa, y no por delante ni por detrás. */
+const AQUI = new Set(['le toca', 'a medias', 'no termina nunca']);
+
+/** Si algo se enciende o se apaga en este paso. Cambia al final, que es cuando llega lo que viaja. */
+const cambio = (antes: boolean, ahora: boolean): 'enciende' | 'apaga' | undefined =>
+  antes === ahora ? undefined : ahora ? 'enciende' : 'apaga';
+
+/** Un texto corto que cambia al final del paso. Mientras, están los dos en el mismo sitio y se ve el de antes. */
+function Relevo({
+  antes,
+  ahora,
+}: {
+  readonly antes: string | undefined;
+  readonly ahora: string | undefined;
+}) {
+  return (
+    <span className="registro-relevo">
+      {antes !== ahora && <i data-antes="">{antes}</i>}
+      <i>{ahora}</i>
+    </span>
+  );
+}
+
+/** Con más líneas de las que caben, deja a la vista la que toca. Mueve la caja, y la página no. */
+function useALaVista(lugar: number) {
+  const caja = useRef<HTMLDivElement>(null);
+  useEfectoDeDibujo(() => {
+    const linea = caja.current?.children[lugar];
+    if (caja.current === null || linea === undefined) return;
+    const [ventana, suya] = [caja.current.getBoundingClientRect(), linea.getBoundingClientRect()];
+    caja.current.scrollTop += Math.min(0, suya.top - ventana.top) + Math.max(0, suya.bottom - ventana.bottom);
+  }, [lugar]);
+  return caja;
+}
+
+function Programa({ estado, anterior, pieza }: TrozoQueCambia) {
+  const como = (cuando: Props['estado'], id: string): string =>
+    mesaDelRegistro.motor.examinar(cuando, id)?.valor ?? '';
+  const ids = estado.programa.map((_, lugar) => `programa/sentencia-${lugar + 1}`);
+  const caja = useALaVista(ids.findIndex((id) => AQUI.has(como(estado, id))));
   return (
     <div className="registro-caja registro-programa" {...pieza('programa')}>
       <p className="registro-titulo">
         Programa <span>{estado.conVolatile ? 'con volatile' : 'sin volatile'}</span>
       </p>
-      <div className="registro-lineas">
-        {estado.programa.map((sentencia, lugar) => {
-          const id = `programa/sentencia-${lugar + 1}`;
-          const como = mesaDelRegistro.motor.examinar(estado, id)?.valor ?? '';
+      <div className="registro-lineas" ref={caja}>
+        {ids.map((id, lugar) => {
+          const sentencia = estado.programa[lugar];
+          const [antes, ahora] = [como(anterior ?? estado, id), como(estado, id)];
           return (
-            <div key={id} className="registro-linea" data-como={como} {...pieza(id)}>
-              <span>{MARCAS[como]}</span>
-              <code>{escribirSentencia(sentencia)}</code>
+            <div
+              key={id}
+              className="registro-linea"
+              data-como={ahora}
+              data-puesto={AQUI.has(ahora) ? '' : undefined}
+              data-cambia={cambio(AQUI.has(antes), AQUI.has(ahora))}
+              {...pieza(id)}
+            >
+              <Relevo antes={MARCAS[antes]} ahora={MARCAS[ahora]} />
+              <code>{sentencia === undefined ? '' : escribirSentencia(sentencia)}</code>
             </div>
           );
         })}
@@ -87,46 +137,67 @@ function Procesador({ estado, pieza }: Trozo) {
   );
 }
 
+/** Una casilla del periférico. Llena es un 1. */
+function Bit({
+  clase,
+  antes,
+  ahora,
+  suya,
+}: {
+  readonly clase: 'luz' | 'aviso';
+  readonly antes: boolean;
+  readonly ahora: boolean;
+  readonly suya: AtributosDePieza;
+}) {
+  return (
+    <span
+      className="registro-bit"
+      data-clase={clase}
+      data-puesto={ahora ? '' : undefined}
+      data-cambia={cambio(antes, ahora)}
+      {...suya}
+    >
+      <Relevo antes={antes ? '1' : '0'} ahora={ahora ? '1' : '0'} />
+    </span>
+  );
+}
+
 /** Ocho bits, el 7 a la izquierda, como se escriben. */
 function OchoBits({
   registro,
   clase,
   estado,
+  anterior,
   pieza,
-}: Trozo & { readonly registro: Registro; readonly clase: 'luz' | 'aviso' }) {
+}: TrozoQueCambia & { readonly registro: Registro; readonly clase: 'luz' | 'aviso' }) {
   const id = piezaDelRegistro(registro);
-  const valor = loQueHay(estado, registro);
+  const [antes, ahora] = [loQueHay(anterior ?? estado, registro), loQueHay(estado, registro)];
   return (
     <div className="registro-de-bits" {...pieza(id)}>
       <span className="registro-nombre">{registro}</span>
       <span className="registro-bits">
-        {BITS.toReversed().map((bit) => {
-          const puesto = (valor & (1 << bit)) !== 0;
-          return (
-            <span
-              key={bit}
-              className="registro-bit"
-              data-clase={clase}
-              data-puesto={puesto ? '' : undefined}
-              {...pieza(`${id}/bit-${bit}`)}
-            >
-              <span>{puesto ? 1 : 0}</span>
-            </span>
-          );
-        })}
+        {BITS.toReversed().map((bit) => (
+          <Bit
+            key={bit}
+            clase={clase}
+            antes={(antes & (1 << bit)) !== 0}
+            ahora={(ahora & (1 << bit)) !== 0}
+            suya={pieza(`${id}/bit-${bit}`)}
+          />
+        ))}
       </span>
     </div>
   );
 }
 
-function Periferico({ estado, pieza }: Trozo) {
+function Periferico({ estado, anterior, pieza }: TrozoQueCambia) {
   return (
     <div className="registro-caja registro-periferico" {...pieza('periferico')}>
       <p className="registro-titulo">
         Periférico <span>bit 7 … bit 0</span>
       </p>
-      <OchoBits registro="LUCES" clase="luz" estado={estado} pieza={pieza} />
-      <OchoBits registro="AVISOS" clase="aviso" estado={estado} pieza={pieza} />
+      <OchoBits registro="LUCES" clase="luz" estado={estado} anterior={anterior} pieza={pieza} />
+      <OchoBits registro="AVISOS" clase="aviso" estado={estado} anterior={anterior} pieza={pieza} />
       <div className="registro-sueltos">
         <span className="registro-suelto" {...pieza('poner')}>
           <span className="registro-nombre">PONER</span>
@@ -134,14 +205,12 @@ function Periferico({ estado, pieza }: Trozo) {
         </span>
         <span className="registro-suelto" {...pieza('estado')}>
           <span className="registro-nombre">ESTADO</span>
-          <span
-            className="registro-bit"
-            data-clase="aviso"
-            data-puesto={estado.hayLetra ? '' : undefined}
-            {...pieza('estado/bit-0')}
-          >
-            <span>{estado.hayLetra ? 1 : 0}</span>
-          </span>
+          <Bit
+            clase="aviso"
+            antes={(anterior ?? estado).hayLetra}
+            ahora={estado.hayLetra}
+            suya={pieza('estado/bit-0')}
+          />
         </span>
         <span className="registro-suelto" {...pieza('dato')}>
           <span className="registro-nombre">DATO</span>
@@ -159,12 +228,11 @@ const escribirAcceso = ({ hace, registro, valor, veces, pisa }: Acceso): string 
 
 /** Los que caben en un renglón, contando con que el último ocupa cuatro casillas: a media página y en la ancha. */
 const EN_UN_RENGLON = { estrecha: 6, ancha: 15 } as const;
-type Renglones = CSSProperties & Readonly<Record<`--${string}`, number>>;
 
 /** El último acceso va escrito entero, y los anteriores se quedan en una casilla. En papel van todos enteros. */
 function Bus({ estado, medio, pieza }: Trozo & Pick<Props, 'medio'>) {
   const previstos = casillasDelBus(estado);
-  const renglones: Renglones = {
+  const renglones: Medidas = {
     '--renglones': Math.max(1, Math.ceil(previstos / EN_UN_RENGLON.estrecha)),
     '--renglones-ancha': Math.max(1, Math.ceil(previstos / EN_UN_RENGLON.ancha)),
   };
@@ -214,13 +282,14 @@ function Fuera({ estado, configuracion, pieza }: Trozo & Pick<Props, 'configurac
   );
 }
 
-function Vista({ estado, configuracion, medio, pieza }: Props) {
+function Vista({ estado, anterior, paso, configuracion, medio, pieza }: Props) {
+  const medidas: Medidas = { '--este-paso': paso };
   return (
-    <div className="registro">
-      <Programa estado={estado} pieza={pieza} />
+    <div className="registro" style={medidas}>
+      <Programa estado={estado} anterior={anterior} pieza={pieza} />
       <Procesador estado={estado} pieza={pieza} />
       <Bus estado={estado} medio={medio} pieza={pieza} />
-      <Periferico estado={estado} pieza={pieza} />
+      <Periferico estado={estado} anterior={anterior} pieza={pieza} />
       <Fuera estado={estado} configuracion={configuracion} pieza={pieza} />
     </div>
   );

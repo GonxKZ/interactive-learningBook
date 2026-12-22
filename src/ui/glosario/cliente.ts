@@ -218,6 +218,8 @@ class Estratos extends HTMLElement {
       cambiar();
       nombrar(id === null ? this.#enPagina : this.#enLamina);
     });
+    // Si se toca otra antes de que llegue, este viaje se corta: no es un fallo.
+    viaje.ready.catch(() => undefined);
     void viaje.finished.finally(() => {
       for (const sitio of marcadas) sitio.style.removeProperty('view-transition-name');
       if (this.#centro === id) this.#tender(true);

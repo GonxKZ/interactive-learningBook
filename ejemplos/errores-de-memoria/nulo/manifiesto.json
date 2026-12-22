@@ -1,0 +1,32 @@
+{
+  "id": "errores-de-memoria/nulo",
+  "titulo": "Leer un campo a través de un puntero nulo",
+  "archivos": ["buscar.c"],
+  "pasos": [
+    {
+      "id": "eva",
+      "titulo": "Alguien que está en el equipo",
+      "orden": "gcc -std=c23 -g buscar.c -o buscar && ./buscar Eva",
+      "espera": { "clase": "exito", "salida": { "contiene": "7 puntos" } }
+    },
+    {
+      "id": "luz",
+      "titulo": "Alguien que no está",
+      "orden": "./buscar Luz",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "direccion",
+      "titulo": "GDB dice qué dirección quería leer",
+      "orden": "gdb -q -batch -ex 'run Luz' -ex 'print buscar(\"Luz\")' -ex 'print $_siginfo._sifields._sigfault.si_addr' ./buscar 2>&1 | grep -E 'SIGSEGV|^20|^\\$'",
+      "espera": { "clase": "exito", "salida": { "contiene": "0x10" } }
+    },
+    {
+      "id": "suelo",
+      "titulo": "La dirección más baja que Linux deja usar a un programa",
+      "orden": "cat /proc/sys/vm/mmap_min_addr",
+      "espera": { "clase": "exito", "salida": { "contiene": "65536" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/tres-escondidos",
-  "huella": "8135e6f40836abf26e3815a58c7cc0751f603237a7261210acb863aee92acf1d",
+  "huella": "ff604185d9b210a3695c55335c3a236f8d8f296a935b8d5a42a5d1e621f2cd0b",
   "huellas": {
-    "manifiesto": "def3328d3eaf518b6ff0049726247bc4cc77c10237fb89dce5c8121545a74864",
+    "manifiesto": "c8f0a3057cd30bcf76cbd0447bc4695d2fcb008d87b4180821213165c443f0f0",
     "archivos": [
       {
         "nombre": "jugadores.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:01:47.875Z",
+  "ejecutado": "2026-12-22T04:42:01.292Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -28,6 +28,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "Ana lleva 12 puntos\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 -w jugadores.c -o jugadores && ./jugadores",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** buffer overflow detected ***: terminated\n"
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 -w jugadores.c -o jugadores && ./jugadores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana lleva 0 puntos\n",
       "errores": ""
     },
     {

@@ -1,8 +1,8 @@
 {
   "id": "errores-de-memoria/dos-veces",
-  "huella": "7ac0b4fa2db762c6862c4e40d8b671c8bdd5e80c1e9e736416b7cef07803a344",
+  "huella": "ea798ec571bea1073dd2c4047cf85269ed111da38b05c0644c621421ad01c3e2",
   "huellas": {
-    "manifiesto": "a7f2f2ac9a1c7380452b574f1f4b0b64d6886c787ad9ecb152b7d8a680cf2f0d",
+    "manifiesto": "f5bcfe5f091f5d2ec3a4009ff8c2fc78de2486dcf244a296e46cd5450679b648",
     "archivos": [
       {
         "nombre": "seguidas.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:55:59.542Z",
+  "ejecutado": "2026-12-22T04:41:50.138Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -64,6 +64,14 @@
       "senal": null,
       "salida": "a y b son la misma dirección\n",
       "errores": ""
+    },
+    {
+      "id": "escribir-poco",
+      "orden": "sed 's/comprar pan/pan/' escribir-en-medio.c > poco.c && gcc -std=c23 poco.c -o poco && ./poco",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): double free detected in tcache 2\n"
     },
     {
       "id": "con-detector",

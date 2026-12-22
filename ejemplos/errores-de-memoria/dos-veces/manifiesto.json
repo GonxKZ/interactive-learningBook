@@ -1,43 +1,79 @@
 {
   "id": "errores-de-memoria/dos-veces",
   "titulo": "Liberar dos veces el mismo bloque",
-  "archivos": ["seguidas.c", "otro-dueno.c", "escribir-en-medio.c"],
+  "archivos": [
+    "seguidas.c",
+    "otro-dueno.c",
+    "escribir-en-medio.c"
+  ],
   "pasos": [
     {
       "id": "seguidas-24",
       "titulo": "Dos free seguidos de un bloque de 24 bytes",
       "orden": "gcc -std=c23 seguidas.c -o seguidas && ./seguidas 24",
-      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
     },
     {
       "id": "seguidas-2000",
       "titulo": "Lo mismo con uno de 2000 bytes",
       "orden": "./seguidas 2000",
-      "espera": { "clase": "muere-por", "senal": "SIGABRT" }
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
     },
     {
       "id": "seguidas-200000",
       "titulo": "Lo mismo con uno de 200 000 bytes",
       "orden": "./seguidas 200000",
-      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
     },
     {
       "id": "otro-dueno",
       "titulo": "El segundo free llega cuando el bloque ya es de otro",
       "orden": "gcc -std=c23 otro-dueno.c -o otro-dueno && ./otro-dueno",
-      "espera": { "clase": "exito", "salida": { "contiene": "tu clave: van dos y se cae" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tu clave: van dos y se cae"
+        }
+      }
     },
     {
       "id": "escribir-en-medio",
       "titulo": "Entre los dos free, alguien escribe en el bloque",
       "orden": "gcc -std=c23 escribir-en-medio.c -o escribir-en-medio && ./escribir-en-medio",
-      "espera": { "clase": "exito", "salida": { "contiene": "son la misma dirección" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "son la misma dirección"
+        }
+      }
+    },
+    {
+      "id": "escribir-poco",
+      "titulo": "Lo mismo escribiendo solo cuatro bytes",
+      "orden": "sed 's/comprar pan/pan/' escribir-en-medio.c > poco.c && gcc -std=c23 poco.c -o poco && ./poco",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
     },
     {
       "id": "con-detector",
       "titulo": "El bloque que ya es de otro, vigilado por AddressSanitizer",
       "orden": "gcc -std=c23 -g -fsanitize=address otro-dueno.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|freed by|allocated by|otro-dueno.c' >&2",
-      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "attempting double-free" }
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "attempting double-free"
+      }
     }
   ],
   "determinista": true

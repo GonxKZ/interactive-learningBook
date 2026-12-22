@@ -1,0 +1,54 @@
+{
+  "id": "errores-de-memoria/nulo",
+  "huella": "de0a37de04541d68ecccaa74aa7e0b711892d4c648fe6b58820ec3e6e0e01189",
+  "huellas": {
+    "manifiesto": "24d050a13243d0493c33bd073d060008fbce62148300690032bf56abc397b0fd",
+    "archivos": [
+      {
+        "nombre": "buscar.c",
+        "huella": "174ca423baecdade0bb98f341c27b42e415d7568ad24a765bb242222024c4aba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:41:37.231Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "eva",
+      "orden": "gcc -std=c23 -g buscar.c -o buscar && ./buscar Eva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 puntos\n",
+      "errores": ""
+    },
+    {
+      "id": "luz",
+      "orden": "./buscar Luz",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "direccion",
+      "orden": "gdb -q -batch -ex 'run Luz' -ex 'print buscar(\"Luz\")' -ex 'print $_siginfo._sifields._sigfault.si_addr' ./buscar 2>&1 | grep -E 'SIGSEGV|^20|^\\$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Program received signal SIGSEGV, Segmentation fault.\n20\t    printf(\"%d puntos\\n\", buscar(argv[1])->puntos);\n$1 = (struct jugador *) 0x0\n$2 = (void *) 0x10\n",
+      "errores": ""
+    },
+    {
+      "id": "suelo",
+      "orden": "cat /proc/sys/vm/mmap_min_addr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65536\n",
+      "errores": ""
+    }
+  ]
+}

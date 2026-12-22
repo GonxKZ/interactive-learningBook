@@ -1,7 +1,10 @@
 {
   "id": "errores-de-memoria/tres-escondidos",
   "titulo": "Un programa que imprime lo que debe y tiene tres errores",
-  "archivos": ["jugadores.c", "arreglado.c"],
+  "archivos": [
+    "jugadores.c",
+    "arreglado.c"
+  ],
   "pasos": [
     {
       "id": "ejecutar",
@@ -11,6 +14,26 @@
         "clase": "exito",
         "salida": {
           "contiene": "Ana lleva 12 puntos"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "Con GCC y -O2",
+      "orden": "gcc -std=c23 -O2 -w jugadores.c -o jugadores && ./jugadores",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Con Clang y -O2",
+      "orden": "clang -std=c23 -O2 -w jugadores.c -o jugadores && ./jugadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana lleva 0 puntos"
         }
       }
     },

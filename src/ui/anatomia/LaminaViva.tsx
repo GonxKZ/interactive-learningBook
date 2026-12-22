@@ -17,6 +17,7 @@ import type { Cita } from '#dominio/compartido/identificadores.ts';
 import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
 import { Marcado } from '../texto/Marcado.tsx';
 import type { LaminaCompuesta } from './componer-lamina.ts';
+import { enLlano } from './en-llano.ts';
 import type { Estampa } from './estampa.ts';
 
 export interface PropsLaminaViva {
@@ -165,7 +166,7 @@ function Camino({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto:
         <span key={id}>
           {' › '}
           <a href={`#${ancla(id)}`} data-ir={id}>
-            {nombre}
+            <Marcado texto={nombre} />
           </a>
         </span>
       ))}
@@ -195,7 +196,9 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
       <Camino pieza={pieza} contexto={contexto} />
       <h3 className="ficha__titulo">
         <span className="ficha__numero">{numeroDe(pieza.id)}</span>{' '}
-        <span className="ficha__nombre">{pieza.nombre}</span>
+        <span className="ficha__nombre">
+          <Marcado texto={pieza.nombre} />
+        </span>
         {pieza.ingles === undefined ? null : (
           <>
             {' '}
@@ -218,7 +221,10 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
         {pieza.familia === undefined ? null : (
           <p className="ficha__familia">
             <strong className="ficha__rotulo">Hay {pieza.familia.cuantas} iguales.</strong> Se distinguen por{' '}
-            <span className="ficha__se-distinguen">{pieza.familia.seDistinguenPor}</span>.
+            <span className="ficha__se-distinguen">
+              <Marcado texto={pieza.familia.seDistinguenPor} />
+            </span>
+            .
           </p>
         )}
         {pieza.detalle?.map((parrafo, i) => (
@@ -245,10 +251,18 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
             )}
             {cifras.map((cifra, i) => (
               <div key={i} className="cifra" data-categoria={cifra.categoria}>
-                <dt>{cifra.nombre}</dt>
+                <dt>
+                  <Marcado texto={cifra.nombre} />
+                </dt>
                 <dd>
-                  <span className="cifra__valor">{cifra.valor}</span>
-                  {cifra.matiz === undefined ? null : <span className="cifra__matiz">, {cifra.matiz}</span>}
+                  <span className="cifra__valor">
+                    <Marcado texto={cifra.valor} />
+                  </span>
+                  {cifra.matiz === undefined ? null : (
+                    <span className="cifra__matiz">
+                      , <Marcado texto={cifra.matiz} />
+                    </span>
+                  )}
                   {cifra.categoria === pieza.categoria ? null : (
                     <span className="cifra__clase">{FICHAS_EPISTEMICAS[cifra.categoria].etiqueta}</span>
                   )}
@@ -269,7 +283,8 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
               {partes.map((parte) => (
                 <li key={parte.id}>
                   <a href={`#${ancla(parte.id)}`} data-ir={parte.id}>
-                    <span className="ficha__numero">{numeroDe(parte.id)}</span> {parte.nombre}
+                    <span className="ficha__numero">{numeroDe(parte.id)}</span>{' '}
+                    <Marcado texto={parte.nombre} />
                   </a>
                 </li>
               ))}
@@ -294,7 +309,7 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
                     href={enlaceA(vinculo.otra, vinculo.lamina)}
                     data-ir={vinculo.lamina === null ? vinculo.otra : undefined}
                   >
-                    {nombreDe(vinculo.otra, vinculo.lamina)}
+                    <Marcado texto={nombreDe(vinculo.otra, vinculo.lamina)} />
                   </a>
                   {vinculo.lamina === null ? null : (
                     <span className="vinculo-en-ficha__otra"> (en otra lámina)</span>
@@ -315,7 +330,9 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
                   <span className="vinculo-en-ficha__verbo">
                     {conMayuscula(LECTURAS[vinculo.relacion.tipo].inversa)}
                   </span>{' '}
-                  <a href={enlaceA(vinculo.otra, vinculo.lamina)}>{nombreDe(vinculo.otra, vinculo.lamina)}</a>
+                  <a href={enlaceA(vinculo.otra, vinculo.lamina)}>
+                    <Marcado texto={nombreDe(vinculo.otra, vinculo.lamina)} />
+                  </a>
                   <span className="vinculo-en-ficha__otra"> (en otra lámina)</span>.{' '}
                   <Marcado texto={vinculo.relacion.explicacion} />
                 </li>
@@ -351,7 +368,12 @@ function Plancha({ estampa }: { readonly estampa: Estampa }) {
   };
   return (
     <div className="lamina__plancha">
-      <div className="lamina__dibujo" style={estilo} role="group" aria-label={`Dibujo: ${estampa.titulo}`}>
+      <div
+        className="lamina__dibujo"
+        style={estilo}
+        role="group"
+        aria-label={`Dibujo: ${enLlano(estampa.titulo)}`}
+      >
         {estampa.nodo}
       </div>
       <p className="lamina__estado">
@@ -371,7 +393,9 @@ function Plancha({ estampa }: { readonly estampa: Estampa }) {
 function Hilo({ recorrido }: { readonly recorrido: Recorrido }) {
   return (
     <div className="hilo" data-recorrido={recorrido.id}>
-      <h3 className="hilo__titulo">{recorrido.titulo}</h3>
+      <h3 className="hilo__titulo">
+        <Marcado texto={recorrido.titulo} />
+      </h3>
       <ol className="hilo__paradas">
         {recorrido.pasos.map(({ pieza, texto }, i) => (
           <li key={i} data-pieza={pieza}>
@@ -399,11 +423,21 @@ export function LaminaViva({ compuesta, modo, raiz, ajenas, obras }: PropsLamina
   const enlaceA = (id: string, enLamina: string | null): string =>
     enLamina === null ? `#${ancla(id)}` : direccionDe(`pieza:${enLamina}#${id}`, raiz);
   const titulo = `${lamina.id}-titulo`;
-  const contexto: ContextoDeFicha = { lamina, indice, entrantes, raiz, obras, ancla, numeroDe, nombreDe, enlaceA };
+  const contexto: ContextoDeFicha = {
+    lamina,
+    indice,
+    entrantes,
+    raiz,
+    obras,
+    ancla,
+    numeroDe,
+    nombreDe,
+    enlaceA,
+  };
   const Titulo = modo === 'pagina' ? 'h1' : 'span';
 
   const piezas = (
-    <ol className="lamina__piezas" aria-label={`Piezas de «${lamina.titulo}»`}>
+    <ol className="lamina__piezas" aria-label={`Piezas de «${enLlano(lamina.titulo)}»`}>
       {ordenadas.map((pieza) => (
         <Ficha key={pieza.id} pieza={pieza} contexto={contexto} />
       ))}
@@ -415,9 +449,11 @@ export function LaminaViva({ compuesta, modo, raiz, ajenas, obras }: PropsLamina
     <figure className="lamina" data-lamina={lamina.id} data-modo={modo} aria-labelledby={titulo}>
       <figcaption className="lamina__cabecera">
         <Titulo className="lamina__titulo" id={titulo}>
-          {lamina.titulo}
+          <Marcado texto={lamina.titulo} />
         </Titulo>
-        <span className="lamina__pregunta">{lamina.pregunta}</span>
+        <span className="lamina__pregunta">
+          <Marcado texto={lamina.pregunta} />
+        </span>
       </figcaption>
       {estampa === null ? (
         <p className="lamina__sin-dibujo">

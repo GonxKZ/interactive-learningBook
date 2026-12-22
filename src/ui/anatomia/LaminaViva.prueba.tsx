@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { componerPorId } from './registro.ts';
+import { componerPorId, idsDeLaminas } from './registro.ts';
 import { LaminaViva } from './LaminaViva.tsx';
 
 describe('LaminaViva en HTML estático', () => {
@@ -15,7 +15,8 @@ describe('LaminaViva en HTML estático', () => {
         compuesta,
         modo: 'pagina',
         raiz: '/',
-        ajenas: new Map(), obras: new Map(),
+        ajenas: new Map(),
+        obras: new Map(),
       }),
     );
     expect(html).toContain('<h1 class="lamina__titulo"');
@@ -53,7 +54,8 @@ describe('LaminaViva en HTML estático', () => {
           compuesta: { ...compuesta, estampa: null },
           modo,
           raiz: '/',
-          ajenas: new Map(), obras: new Map(),
+          ajenas: new Map(),
+          obras: new Map(),
         }),
       ),
     );
@@ -83,7 +85,8 @@ describe('LaminaViva en HTML estático', () => {
         compuesta: { ...compuesta, lamina: { ...compuesta.lamina, piezas: [pieza, ...resto] } },
         modo: 'pagina',
         raiz: '/',
-        ajenas: new Map(), obras: new Map(),
+        ajenas: new Map(),
+        obras: new Map(),
       }),
     );
     expect(html).toContain('data-cabida="16384 líneas|64 bytes"');
@@ -96,12 +99,32 @@ describe('LaminaViva en HTML estático', () => {
     const { compuesta, problemas } = componerPorId('lam-nucleo-superescalar-zen-4');
     expect(problemas).toEqual([]);
     const html = renderToStaticMarkup(
-      createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map(), obras: new Map() }),
+      createElement(LaminaViva, {
+        compuesta,
+        modo: 'pagina',
+        raiz: '/',
+        ajenas: new Map(),
+        obras: new Map(),
+      }),
     );
     const ficha = html.slice(html.indexOf('id="entrada-de-operaciones"'));
     expect(ficha.slice(0, ficha.indexOf('</p>'))).toMatch(
       /href="#busqueda".*Búsqueda y decodificación.*href="#cache-de-operaciones".*Caché de operaciones/u,
     );
     expect(html).toContain('<dt>Está llena</dt><dd>El despacho se para.');
+  });
+
+  it.each(idsDeLaminas())('de «%s» no enseña ninguna marca sin interpretar', (id) => {
+    const { compuesta } = componerPorId(id);
+    const html = renderToStaticMarkup(
+      createElement(LaminaViva, {
+        compuesta,
+        modo: 'pagina',
+        raiz: '/',
+        ajenas: new Map(),
+        obras: new Map(),
+      }),
+    );
+    expect(html).not.toMatch(/`|\*\*|\[\[/u);
   });
 });

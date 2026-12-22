@@ -5,6 +5,8 @@ import Lamina from '#ui/anatomia/Lamina.astro';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import { abrirLibro } from '#ui/composicion/libro.ts';
 import { datosDeLamina, idsDeLaminas, laminasQueLlevanA } from '#ui/anatomia/registro.ts';
+import { enLlano } from '#ui/anatomia/en-llano.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 
 export function getStaticPaths() {
   return idsDeLaminas().map((id) => ({ params: { id } }));
@@ -23,8 +25,8 @@ const { biblioteca } = await abrirLibro();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <PrecargaDeLetra />
-    <title>{lamina.titulo} · Láminas de Estratos</title>
-    <meta name="description" content={lamina.pregunta} />
+    <title>{enLlano(lamina.titulo)} · Láminas de Estratos</title>
+    <meta name="description" content={enLlano(lamina.pregunta)} />
   </head>
   <body>
     <main class="pagina">
@@ -32,7 +34,7 @@ const { biblioteca } = await abrirLibro();
         <a href={`${raiz}laminas/`}>Todas las láminas</a>
         {madres.map(({ lamina: madre, pieza }) => (
           <a href={direccionDe(`pieza:${madre.id}#${pieza.id}`, raiz)} data-desde={madre.id}>
-            {madre.titulo}: {pieza.nombre}
+            <Marcado texto={`${madre.titulo}: ${pieza.nombre}`} />
           </a>
         ))}
       </nav>

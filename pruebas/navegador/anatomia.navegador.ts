@@ -35,7 +35,8 @@ const htmlDeLamina = renderToStaticMarkup(
     compuesta,
     modo: 'pagina',
     raiz: '/',
-    ajenas: new Map(), obras: new Map(),
+    ajenas: new Map(),
+    obras: new Map(),
   }),
 );
 const legibilidad = compuesta.estampa?.estilos ?? '';

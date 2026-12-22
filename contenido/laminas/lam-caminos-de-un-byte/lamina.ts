@@ -365,7 +365,6 @@ const lamina: Lamina = {
       nombre: 'Tarjeta gráfica',
       ingles: 'GPU',
       categoria: 'implementacion',
-      termino: 'gpu',
       queEs: 'Un procesador con miles de unidades de cálculo y su propia memoria.',
       porQue:
         'Hay trabajos en los que la misma cuenta se repite millones de veces, y ahí gana a cualquier CPU.',

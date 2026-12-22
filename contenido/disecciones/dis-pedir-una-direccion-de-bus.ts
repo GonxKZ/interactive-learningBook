@@ -182,6 +182,10 @@ const diseccion: Diseccion = {
       ],
     },
   ],
+  fuentes: [
+    guia('«CPU and DMA addresses» y «Using Streaming DMA mappings»'),
+    ldd3('cap. 15, pp. 445 y 448-449'),
+  ],
 };
 
 export default diseccion;

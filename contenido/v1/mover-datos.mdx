@@ -342,7 +342,7 @@ Una GPU como la de este ordenador tiene su propia memoria, y es muy rápida. La 
 
 La segunda y la tercera línea del programa hacen esa copia y solo cambian en el origen. Con memoria corriente, la que da `malloc`, el sistema puede llevarse una página en cualquier momento, así que el motor de DMA no puede leerla. El controlador de la gráfica reserva un búfer fijado, va copiando los datos a trozos con el procesador y transfiere cada trozo desde ahí <F id="17-2012-harris-optimize-data-transfers" en="«Pinned Host Memory»" />. Se copia dos veces, y en la primera trabaja un núcleo. Está en la columna del procesador.
 
-¿Por qué no fijarlo todo? Porque esa memoria deja de estar disponible para los demás, y fijarla también lleva su tiempo. NVIDIA lo desaconseja en exceso <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Lo normal es fijar un par de búferes al arrancar y reutilizarlos.
+Tampoco conviene fijarlo todo. Esa memoria deja de estar disponible para los demás, y fijarla también lleva su tiempo, así que NVIDIA pide no abusar <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.1, p. 32" />. Lo normal es fijar un par de búferes al arrancar y reutilizarlos.
 
 Con un par, además, se puede hacer otra cosa. La GPU tiene motores de copia aparte de las unidades que calculan. Mientras calcula con un lote, el motor puede ir trayendo el siguiente. Hacen falta memoria fijada y dos colas de órdenes, porque dentro de una cola las cosas van en fila <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.1.2, pp. 32-33" />.
 

@@ -127,6 +127,8 @@ export interface CuentasDeClase {
 }
 
 export interface CuentasDeDestino {
+  /** Encargos que ha terminado, los esperara alguien o no. En pagos, cada uno es un cobro. */
+  readonly hechos: number;
   /** Llamadas que le han llegado, contando los reintentos. */
   readonly llamadas: number;
   readonly rechazadas: number;
@@ -219,14 +221,23 @@ export type SucesoDeCarga =
       readonly intento: number;
       readonly tardo: number;
     })
-  /** El servicio termina algo que ya no espera nadie. */
+  /**
+   * El servicio termina algo que ya no espera nadie. Eso no quiere decir que el cliente se haya ido: puede
+   * esperar otro intento de lo mismo. `vaPor` es por cuál va, o `null` si ya no está.
+   */
   | (DePeticion & {
       readonly tipo: 'para-nadie';
       readonly destino: Destino;
       readonly intento: number;
       readonly gastado: number;
+      readonly vaPor: number | null;
     })
-  | (DePeticion & { readonly tipo: 'salta'; readonly destino: Destino; readonly intento: number })
+  | (DePeticion & {
+      readonly tipo: 'salta';
+      readonly destino: Destino;
+      readonly intento: number;
+      readonly vaPor: number | null;
+    })
   | (DePeticion & {
       readonly tipo: 'falla-el-intento';
       readonly destino: Destino;
@@ -238,8 +249,11 @@ export type SucesoDeCarga =
   | (DePeticion & { readonly tipo: 'volvera'; readonly intento: number; readonly espera: number })
   | (DePeticion & { readonly tipo: 'se-rinde'; readonly tardo: number })
   | { readonly tipo: 'saltan-los-plomos'; readonly fallos: number; readonly descanso: number }
+  /** Con los plomos ya saltados falla una llamada que había salido antes, y el descanso empieza de nuevo. */
+  | (DePeticion & { readonly tipo: 'descansa-de-nuevo'; readonly descanso: number })
   | (DePeticion & { readonly tipo: 'prueba-suerte' })
-  | { readonly tipo: 'vuelve-la-luz' }
+  /** Llega una respuesta buena: la de la llamada de prueba, o la de una que había salido antes del salto. */
+  | { readonly tipo: 'vuelve-la-luz'; readonly eraLaPrueba: boolean }
   | {
       readonly tipo: 'cambia';
       readonly destino: Destino;

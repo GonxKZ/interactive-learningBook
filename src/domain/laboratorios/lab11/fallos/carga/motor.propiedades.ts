@@ -96,7 +96,9 @@ describe('una tienda cualquiera', () => {
     });
   });
 
-  it('cumple la ley de Little sin error: el área es la suma de las estancias', () => {
+  // Es la ley de Little. En este motor los dos lados salen de los mismos sucesos, así que no prueba la teoría:
+  // lo que descubriría es un cliente perdido o contado dos veces.
+  it('no pierde a ningún cliente: el área es la suma de las estancias', () => {
     enCadaPaso(({ estado }) => {
       const deLasDeDentro = estado.peticiones.reduce((suma, { llego }) => suma + estado.ahora - llego, 0);
       return estado.area === estado.estancias + deLasDeDentro ? null : `${estado.area}`;

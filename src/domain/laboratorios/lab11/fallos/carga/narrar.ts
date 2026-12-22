@@ -161,16 +161,23 @@ export function narrarCarga(suceso: SucesoDeCarga): Narracion {
       };
     }
     case 'para-nadie': {
-      const { numero, clase, destino, intento, gastado } = suceso;
+      const { numero, clase, destino, intento, gastado, vaPor } = suceso;
+      const que =
+        vaPor === null
+          ? `${laPeticion(clase, numero)} y ya no la espera nadie`
+          : `el intento ${intento} de ${laPeticion(clase, numero)}, que ya no espera nadie, porque la tienda va por el ${vaPor}`;
       return {
-        texto: `${NOMBRE_DE_DESTINO[destino]} acaba ${laPeticion(clase, numero)} y ya no la espera nadie: ${enMilisegundos(gastado)} de trabajo tirados.`,
+        texto: `${NOMBRE_DE_DESTINO[destino]} acaba ${que}: ${enMilisegundos(gastado)} de trabajo tirados.`,
         piezas: [encargo(numero, intento)],
       };
     }
     case 'salta': {
-      const { numero, clase, destino, intento } = suceso;
+      const { numero, clase, destino, intento, vaPor } = suceso;
       return {
-        texto: `${NOMBRE_DE_DESTINO[destino]} se salta ${laPeticion(clase, numero)}: mira el plazo y ve que ya no la espera nadie.`,
+        texto:
+          vaPor === null
+            ? `${NOMBRE_DE_DESTINO[destino]} se salta ${laPeticion(clase, numero)}: mira el plazo y ve que ya no la espera nadie.`
+            : `${NOMBRE_DE_DESTINO[destino]} se salta el intento ${intento} de ${laPeticion(clase, numero)}: mira el plazo y ve que ya ha vencido. La tienda va por el ${vaPor}.`,
         piezas: [encargo(numero, intento), destino],
       };
     }
@@ -202,7 +209,14 @@ export function narrarCarga(suceso: SucesoDeCarga): Narracion {
     case 'saltan-los-plomos': {
       const { fallos, descanso } = suceso;
       return {
-        texto: `Van ${fallos} fallos seguidos y salta el cortacircuitos: durante ${enMilisegundos(descanso)} no saldrá ninguna llamada a pagos.`,
+        texto: `Van ${fallos} fallos seguidos y salta el cortacircuitos: no saldrá ninguna llamada a pagos hasta que pasen ${enMilisegundos(descanso)} sin otro fallo.`,
+        piezas: ['plomos'],
+      };
+    }
+    case 'descansa-de-nuevo': {
+      const { numero, clase, descanso } = suceso;
+      return {
+        texto: `La llamada de ${laPeticion(clase, numero)} había salido antes de que saltara el cortacircuitos, y también falla: el descanso de ${enMilisegundos(descanso)} vuelve a empezar.`,
         piezas: ['plomos'],
       };
     }
@@ -213,7 +227,9 @@ export function narrarCarga(suceso: SucesoDeCarga): Narracion {
       };
     case 'vuelve-la-luz':
       return {
-        texto: 'La llamada de prueba ha salido bien: el cortacircuitos vuelve a dejar pasar todas.',
+        texto: suceso.eraLaPrueba
+          ? 'La llamada de prueba ha salido bien: el cortacircuitos vuelve a dejar pasar todas.'
+          : 'Esa llamada había salido antes de que saltara el cortacircuitos. Lo toma por buena señal, sin hacer ninguna prueba, y vuelve a dejar pasar todas.',
         piezas: ['plomos'],
       };
     case 'cambia':

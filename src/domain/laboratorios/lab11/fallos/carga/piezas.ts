@@ -172,7 +172,7 @@ const PORCENTAJE = 100;
 
 function destinoEntero(estado: EstadoDeCarga, id: Destino): PiezaViva {
   const { puestos } = estado.configuracion.destinos[id];
-  const { llamadas, rechazadas, saltados, trabajo, trabajoTirado } = estado.trabajos[id];
+  const { llamadas, hechos, rechazadas, saltados, trabajo, trabajoTirado } = estado.trabajos[id];
   const valores = {
     bien: 'funciona',
     lento: `va ${estado.configuracion.lentitud} veces más lento`,
@@ -188,13 +188,11 @@ function destinoEntero(estado: EstadoDeCarga, id: Destino): PiezaViva {
         ? 'Hace falta para cada compra. Atiende unas pocas a la vez y las demás esperan en su cola.'
         : 'Contesta a las consultas. No tiene nada que ver con pagos.',
     cifras: [
-      cifra('Llamadas recibidas', enCifras(llamadas)),
+      cifra('Llamadas que se le han hecho', enCifras(llamadas)),
+      cifra(id === 'pagos' ? 'Cobros hechos' : 'Consultas hechas', enCifras(hechos)),
       cifra('Rechazadas por cola llena', enCifras(rechazadas)),
       cifra('Saltadas por llegar tarde', enCifras(saltados)),
-      cifra(
-        'Trabajo para nadie',
-        `${trabajo === 0 ? 0 : Math.round((PORCENTAJE * trabajoTirado) / trabajo)} %`,
-      ),
+      cifra('Trabajo tirado', `${trabajo === 0 ? 0 : Math.round((PORCENTAJE * trabajoTirado) / trabajo)} %`),
     ],
     partes: [`${id}/cola`, ...Array.from({ length: puestos }, (_, i) => `${id}/puesto-${i + 1}`)],
     relaciones: [],
@@ -256,7 +254,7 @@ function plomos(estado: EstadoDeCarga): PiezaViva | null {
       : prueba === null
         ? 'ha saltado'
         : 'deja pasar una llamada de prueba',
-    explicacion: `Está entre la tienda y pagos. Tras ${umbral} fallos seguidos deja de llamar, y pasado un descanso prueba con una sola llamada.`,
+    explicacion: `Está entre la tienda y pagos. Tras ${umbral} fallos seguidos deja de llamar, y pasado un descanso prueba con una sola llamada. El descanso se cuenta desde el último fallo, aunque sea el de una llamada que había salido antes.`,
     cifras: [
       cifra('Fallos seguidos', `${fallos} de ${umbral}`),
       cifra('Llamadas que no dejó salir', enCifras(estado.cortadas)),

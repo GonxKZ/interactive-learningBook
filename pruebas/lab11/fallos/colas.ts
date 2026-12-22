@@ -112,7 +112,10 @@ function resumir(valores: readonly number[]): Medida {
 export interface MedidaDeCola {
   readonly dentro: Medida;
   readonly rechazados: Medida;
-  /** Diferencia mayor, en todas las repeticiones, entre los dos lados de la ley de Little. */
+  /**
+   * Diferencia mayor, en todas las repeticiones, entre los dos lados de la ley de Little. Los dos salen de los
+   * mismos sucesos: descubre un cliente perdido, pero lo que comprueba la teoría es la longitud media.
+   */
   readonly peorLittle: number;
 }
 

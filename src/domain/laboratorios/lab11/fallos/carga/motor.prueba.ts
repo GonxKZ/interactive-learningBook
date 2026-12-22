@@ -90,7 +90,41 @@ describe('el plazo', () => {
     expect(cuando(contado, 'servida')).toEqual([160]);
     expect(cuando(contado, 'se-rinde')).toEqual([250, 310]);
     expect(cuando(contado, 'para-nadie')).toEqual([260, 360]);
-    expect(final.trabajos.pagos).toMatchObject({ trabajo: 300_000, trabajoTirado: 200_000 });
+    expect(final.trabajos.pagos).toMatchObject({ hechos: 3, trabajo: 300_000, trabajoTirado: 200_000 });
+  });
+
+  it('distingue el cliente que se ha ido del que espera otro intento de lo mismo', () => {
+    const { contado, final } = correr(
+      con({
+        llegadas: { compra: { cadaMs: 10, reparto: 'fijo', cuantas: 1 } },
+        plazoMs: 60,
+        reintentos: { ...sinReintentos, maximo: 1 },
+      }),
+    );
+    // El primer intento acaba a los 110 ms, con la tienda esperando el segundo; el segundo, cuando ya no está.
+    const tirados = contado.flatMap(({ suceso }) =>
+      suceso.tipo === 'para-nadie' ? [[suceso.intento, suceso.vaPor]] : [],
+    );
+    expect(tirados).toEqual([
+      [1, 2],
+      [2, null],
+    ]);
+    expect(final.cuentas.compra).toMatchObject({ llegadas: 1, servidas: 0, fallidas: 1 });
+    expect(final.trabajos.pagos.hechos).toBe(2);
+  });
+
+  it('y si está entre un intento y otro, cuenta el que va a hacer', () => {
+    const { contado } = correr(
+      con({
+        llegadas: { compra: { cadaMs: 10, reparto: 'fijo', cuantas: 1 } },
+        plazoMs: 60,
+        reintentos: { ...sinReintentos, maximo: 1, esperaMs: 200, topeMs: 200 },
+      }),
+    );
+    expect(contado.find(({ suceso }) => suceso.tipo === 'para-nadie')?.suceso).toMatchObject({
+      intento: 1,
+      vaPor: 2,
+    });
   });
 
   it('si pagos mira el plazo antes de empezar, se salta lo que ya no espera nadie', () => {
@@ -194,8 +228,45 @@ describe('los plomos', () => {
     expect(cuando(contado, 'saltan-los-plomos')).toEqual([350, 750]);
     // La de 1100 encuentra a pagos funcionando.
     expect(cuando(contado, 'vuelve-la-luz')).toEqual([1120]);
+    expect(contado.find(({ suceso }) => suceso.tipo === 'vuelve-la-luz')?.suceso).toMatchObject({
+      eraLaPrueba: true,
+    });
     expect(final.cortadas).toBe(6);
     expect(estadoDePlomos(final)).toBe('cerrado');
+  });
+
+  it('el descanso vuelve a empezar si después falla una llamada que había salido antes', () => {
+    const { contado } = correr(
+      con({
+        llegadas: { compra: { cadaMs: 40, reparto: 'fijo', cuantas: 12 } },
+        averias: [{ destino: 'pagos', enMs: 0, salud: 'apagado' }],
+        plazoMs: 100,
+        plomos: { umbral: 2, descansoMs: 150 },
+      }),
+    );
+    // Salen las de 40, 80, 120 y 160. Vencen a los 140 y 180, y ahí salta; las otras dos, a los 220 y 260.
+    expect(cuando(contado, 'saltan-los-plomos')[0]).toBe(180);
+    expect(cuando(contado, 'descansa-de-nuevo').slice(0, 2)).toEqual([220, 260]);
+    // Con el descanso contado desde el salto, la prueba habría sido la de 360.
+    expect(cuando(contado, 'prueba-suerte')[0]).toBe(440);
+  });
+
+  it('una respuesta buena de una llamada anterior los baja sin que haya habido prueba', () => {
+    const { contado, final } = correr(
+      con({
+        llegadas: { compra: { cadaMs: 20, reparto: 'fijo', cuantas: 3 } },
+        destinos: { pagos: { ...pagos, puestos: 1, mediaMs: 100, cola: 0 }, catalogo },
+        plazoMs: 500,
+        plomos: { umbral: 2, descansoMs: 1000 },
+      }),
+    );
+    // La primera ocupa el puesto. A las otras dos les dicen que no, y salta; la primera contesta a los 120.
+    expect(cuando(contado, 'saltan-los-plomos')).toEqual([60]);
+    expect(contado.find(({ suceso }) => suceso.tipo === 'vuelve-la-luz')).toMatchObject({
+      ms: 120,
+      suceso: { eraLaPrueba: false },
+    });
+    expect(final.plomos).toMatchObject({ fallos: 0, prueba: null });
   });
 
   it('dicen en qué estado están', () => {
@@ -233,6 +304,29 @@ describe('los hilos de la tienda', () => {
     expect(final.cuentas.consulta).toMatchObject({ servidas: 2, esperaMayor: 10_000 });
     // Las compras tercera y cuarta esperan a que las dos primeras suelten su hilo.
     expect(cuando(contado, 'sin-hilo')).toEqual([30, 40]);
+  });
+
+  it('delante de quien espera un hilo solo están los que esperan los mismos hilos', () => {
+    const delante = (compartimentos: ConfiguracionDeCarga['compartimentos']): readonly number[] =>
+      correr(
+        con({
+          llegadas: {
+            compra: { cadaMs: 10, reparto: 'fijo', cuantas: 3 },
+            consulta: { cadaMs: 35, reparto: 'fijo', cuantas: 2 },
+          },
+          averias: [
+            { destino: 'pagos', enMs: 0, salud: 'apagado' },
+            { destino: 'catalogo', enMs: 0, salud: 'apagado' },
+          ],
+          plazoMs: 500,
+          hilos: 2,
+          compartimentos,
+        }),
+      ).contado.flatMap(({ suceso }) => (suceso.tipo === 'sin-hilo' ? [suceso.delante] : []));
+    // Juntos esperan la tercera compra y las dos consultas. Aparte, la segunda y la tercera compra, y la
+    // segunda consulta, que no tiene delante a ninguna de las suyas.
+    expect(delante(null)).toEqual([0, 1, 2]);
+    expect(delante({ compra: 1, consulta: 1 })).toEqual([0, 1, 0]);
   });
 });
 

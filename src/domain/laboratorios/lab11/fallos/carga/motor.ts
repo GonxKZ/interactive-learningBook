@@ -55,6 +55,7 @@ const SIN_CUENTAS: CuentasDeClase = {
   esperaMayor: 0,
 };
 const SIN_TRABAJO: CuentasDeDestino = {
+  hechos: 0,
   llamadas: 0,
   rechazadas: 0,
   trabajo: 0,
@@ -217,6 +218,13 @@ const loEsperan = ({ peticiones }: EstadoDeCarga, { numero, intento }: Encargo):
     (una) => una.numero === numero && una.intento === intento && una.fase === 'espera-respuesta',
   );
 
+/** Por qué intento va la tienda con esa petición, contando el que está a punto de hacer; `null` si ya se fue. */
+function porCualVa({ peticiones }: EstadoDeCarga, numero: number): number | null {
+  const suya = peticiones.find((una) => una.numero === numero);
+  if (suya === undefined) return null;
+  return suya.fase === 'entre-intentos' ? suya.intento + 1 : suya.intento;
+}
+
 const conHilo = ({ fase }: Peticion): boolean => fase !== 'sin-hilo';
 
 /** Hilos que puede coger ahora una petición de esa clase. */
@@ -273,7 +281,7 @@ function ocuparPuestos(marcha: EnMarcha, destino: Destino): EnMarcha {
             { saltados: estado.trabajos[destino].saltados + 1 },
           ),
         ),
-        { tipo: 'salta', numero, clase, destino, intento },
+        { tipo: 'salta', numero, clase, destino, intento, vaPor: porCualVa(actual.estado, numero) },
       );
     } else {
       actual = empezar(actual, destino, primero, libre);
@@ -316,8 +324,12 @@ function esperaDeReintento({ configuracion }: EstadoDeCarga, numero: number, int
   return Math.floor(enMicros(entera) * valor);
 }
 
-/** Un fallo más de pagos en la cuenta de los plomos. Si llega al umbral, o si era la prueba, saltan. */
-function apuntarFallo(marcha: EnMarcha, numero: number): EnMarcha {
+/**
+ * Un fallo más de pagos en la cuenta de los plomos. Si llega al umbral, o si era la prueba, saltan. El
+ * descanso se cuenta desde el último fallo, como en el código de Fowler: si ya habían saltado y falla una
+ * llamada que salió antes, vuelve a empezar.
+ */
+function apuntarFallo(marcha: EnMarcha, { numero, clase }: Peticion): EnMarcha {
   const { configuracion, plomos, ahora } = marcha.estado;
   if (configuracion.plomos === null) return marcha;
   const { umbral, descansoMs } = configuracion.plomos;
@@ -327,9 +339,11 @@ function apuntarFallo(marcha: EnMarcha, numero: number): EnMarcha {
     ...estado,
     plomos: { fallos, ultimoFallo: ahora, prueba: eraLaPrueba ? null : plomos.prueba },
   }));
-  return fallos === umbral || (eraLaPrueba && fallos > umbral)
-    ? contar(apuntado, { tipo: 'saltan-los-plomos', fallos, descanso: enMicros(descansoMs) })
-    : apuntado;
+  const descanso = enMicros(descansoMs);
+  if (fallos < umbral) return apuntado;
+  return fallos === umbral || eraLaPrueba
+    ? contar(apuntado, { tipo: 'saltan-los-plomos', fallos, descanso })
+    : contar(apuntado, { tipo: 'descansa-de-nuevo', numero, clase, descanso });
 }
 
 function fallar(marcha: EnMarcha, peticion: Peticion, motivo: MotivoDeFallo): EnMarcha {
@@ -344,7 +358,7 @@ function fallar(marcha: EnMarcha, peticion: Peticion, motivo: MotivoDeFallo): En
     ),
     { tipo: 'falla-el-intento', numero, clase, destino, intento, motivo, sigueAlli },
   );
-  const apuntado = destino === 'pagos' && motivo !== 'plomos' ? apuntarFallo(avisado, numero) : avisado;
+  const apuntado = destino === 'pagos' && motivo !== 'plomos' ? apuntarFallo(avisado, peticion) : avisado;
   if (motivo !== 'plomos' && intento <= marcha.estado.configuracion.reintentos.maximo) {
     const espera = esperaDeReintento(marcha.estado, numero, intento);
     return contar(
@@ -443,7 +457,10 @@ function llegar(marcha: EnMarcha, clase: Clase): EnMarcha {
   const { estado } = marcha;
   const numero = estado.numeradas + 1;
   const nueva: Peticion = { numero, clase, llego: estado.ahora, intento: 1, fase: 'sin-hilo' };
-  const delante = estado.peticiones.filter((una) => !conHilo(una)).length;
+  // Con compartimentos, las de la otra clase esperan otros hilos: no están delante.
+  const esperaLoMismo = (una: Peticion): boolean =>
+    !conHilo(una) && (estado.configuracion.compartimentos === null || una.clase === clase);
+  const delante = estado.peticiones.filter(esperaLoMismo).length;
   const libre = hilosLibres(estado, clase) > 0;
   const llegada = contar(
     con(marcha, (actual) =>
@@ -479,6 +496,7 @@ function acabar(marcha: EnMarcha, { destino, numero, intento }: Extract<Cita, { 
       ),
       destino,
       {
+        hechos: estado.trabajos[destino].hechos + 1,
         trabajo: estado.trabajos[destino].trabajo + gastado,
         trabajoTirado: estado.trabajos[destino].trabajoTirado + (esperada ? 0 : gastado),
       },
@@ -493,15 +511,16 @@ function acabar(marcha: EnMarcha, { destino, numero, intento }: Extract<Cita, { 
       intento,
       tardo: actual.estado.ahora - peticion.llego,
     });
-    if (destino === 'pagos') actual = arreglar(actual);
+    if (destino === 'pagos') actual = arreglar(actual, numero);
   } else {
-    actual = contar(actual, { tipo: 'para-nadie', numero, clase, destino, intento, gastado });
+    const vaPor = porCualVa(actual.estado, numero);
+    actual = contar(actual, { tipo: 'para-nadie', numero, clase, destino, intento, gastado, vaPor });
   }
   return repartirHilos(ocuparPuestos(actual, destino));
 }
 
-/** Una respuesta buena pone a cero la cuenta de fallos. */
-function arreglar(marcha: EnMarcha): EnMarcha {
+/** Una respuesta buena pone a cero la cuenta de fallos, aunque no sea la de la llamada de prueba. */
+function arreglar(marcha: EnMarcha, numero: number): EnMarcha {
   const { configuracion, plomos } = marcha.estado;
   if (configuracion.plomos === null || plomos.fallos === 0) return marcha;
   const arreglado = con(marcha, (estado) => ({
@@ -509,7 +528,7 @@ function arreglar(marcha: EnMarcha): EnMarcha {
     plomos: { fallos: 0, ultimoFallo: plomos.ultimoFallo, prueba: null },
   }));
   return plomos.fallos >= configuracion.plomos.umbral
-    ? contar(arreglado, { tipo: 'vuelve-la-luz' })
+    ? contar(arreglado, { tipo: 'vuelve-la-luz', eraLaPrueba: plomos.prueba === numero })
     : arreglado;
 }
 

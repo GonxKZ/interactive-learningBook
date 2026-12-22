@@ -150,8 +150,14 @@ describe('lo que se puede examinar en la carga', () => {
     expect(valor(estado, 'cuentas')).toBe('1 con respuesta, 2 sin ella');
     expect(valor(estado, 'cuentas/compra')).toBe('1 de 3 con respuesta');
     expect(examinarCarga(estado, 'pagos')?.cifras).toContainEqual({
-      nombre: 'Trabajo para nadie',
+      nombre: 'Trabajo tirado',
       valor: '67 %',
+      categoria: 'ilustracion',
+    });
+    // Dos clientes se fueron sin respuesta, pero pagos cobró las tres compras.
+    expect(examinarCarga(estado, 'pagos')?.cifras).toContainEqual({
+      nombre: 'Cobros hechos',
+      valor: '3',
       categoria: 'ilustracion',
     });
     expect(examinarCarga(estado, 'curva/tramo-2')).toMatchObject({

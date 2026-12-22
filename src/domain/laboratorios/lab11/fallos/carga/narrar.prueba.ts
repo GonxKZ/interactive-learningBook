@@ -71,12 +71,22 @@ const CASOS: readonly (readonly [SucesoDeCarga, string, readonly string[] | unde
     ['peticion-7', 'encargo-7-1', 'cuentas/compra'],
   ],
   [
-    { tipo: 'para-nadie', ...compra, intento: 2, gastado: 40_000 },
+    { tipo: 'para-nadie', ...compra, intento: 1, gastado: 40_000, vaPor: 3 },
+    'El servicio de pagos acaba el intento 1 de la compra 7, que ya no espera nadie, porque la tienda va por el 3: 40 ms de trabajo tirados.',
+    ['encargo-7-1'],
+  ],
+  [
+    { tipo: 'para-nadie', ...compra, intento: 2, gastado: 40_000, vaPor: null },
     'El servicio de pagos acaba la compra 7 y ya no la espera nadie: 40 ms de trabajo tirados.',
     ['encargo-7-2'],
   ],
   [
-    { tipo: 'salta', ...consulta, intento: 1 },
+    { tipo: 'salta', ...compra, intento: 1, vaPor: 2 },
+    'El servicio de pagos se salta el intento 1 de la compra 7: mira el plazo y ve que ya ha vencido. La tienda va por el 2.',
+    ['encargo-7-1', 'pagos'],
+  ],
+  [
+    { tipo: 'salta', ...consulta, intento: 1, vaPor: null },
     'El catálogo se salta la consulta 8: mira el plazo y ve que ya no la espera nadie.',
     ['encargo-8-1', 'catalogo'],
   ],
@@ -127,7 +137,12 @@ const CASOS: readonly (readonly [SucesoDeCarga, string, readonly string[] | unde
   ],
   [
     { tipo: 'saltan-los-plomos', fallos: 3, descanso: 300_000 },
-    'Van 3 fallos seguidos y salta el cortacircuitos: durante 300 ms no saldrá ninguna llamada a pagos.',
+    'Van 3 fallos seguidos y salta el cortacircuitos: no saldrá ninguna llamada a pagos hasta que pasen 300 ms sin otro fallo.',
+    ['plomos'],
+  ],
+  [
+    { tipo: 'descansa-de-nuevo', numero: 7, clase: 'compra', descanso: 300_000 },
+    'La llamada de la compra 7 había salido antes de que saltara el cortacircuitos, y también falla: el descanso de 300 ms vuelve a empezar.',
     ['plomos'],
   ],
   [
@@ -136,8 +151,13 @@ const CASOS: readonly (readonly [SucesoDeCarga, string, readonly string[] | unde
     ['plomos'],
   ],
   [
-    { tipo: 'vuelve-la-luz' },
+    { tipo: 'vuelve-la-luz', eraLaPrueba: true },
     'La llamada de prueba ha salido bien: el cortacircuitos vuelve a dejar pasar todas.',
+    ['plomos'],
+  ],
+  [
+    { tipo: 'vuelve-la-luz', eraLaPrueba: false },
+    'Esa llamada había salido antes de que saltara el cortacircuitos. Lo toma por buena señal, sin hacer ninguna prueba, y vuelve a dejar pasar todas.',
     ['plomos'],
   ],
   [

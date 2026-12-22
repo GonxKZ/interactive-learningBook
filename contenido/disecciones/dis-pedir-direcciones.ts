@@ -3,7 +3,7 @@ import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 const MANUAL = '03-especificacion-2025-man-man2_mmap';
 
 const diseccion: Diseccion = {
-  id: 'dis-mmap',
+  id: 'dis-pedir-direcciones',
   titulo: 'Una petición de direcciones, parte por parte',
   pregunta: '¿Qué le pide a Linux cada parte de una llamada a `mmap`?',
   gramatica: 'c',

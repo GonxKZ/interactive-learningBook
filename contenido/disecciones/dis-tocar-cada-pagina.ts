@@ -58,7 +58,8 @@ const diseccion: Diseccion = {
       nombre: '`(void)`',
       categoria: 'norma',
       queEs: 'Dice que el valor leído no le interesa a nadie.',
-      porQue: 'Con las opciones de aviso puestas, el compilador se queja de un valor que se calcula y se tira.',
+      porQue:
+        'Con las opciones de aviso puestas, el compilador se queja de un valor que se calcula y se tira.',
       detalle: [
         'No quita la lectura. La lectura se hace porque `p` está declarada con `volatile`, que obliga al compilador a respetar todos los accesos.',
       ],
@@ -104,7 +105,8 @@ const diseccion: Diseccion = {
       nombre: '`4096`',
       categoria: 'implementacion',
       queEs: 'Lo que mide una página en x86-64.',
-      porQue: 'Con un paso menor se tocaría varias veces la misma página, y con uno mayor se saltaría alguna.',
+      porQue:
+        'Con un paso menor se tocaría varias veces la misma página, y con uno mayor se saltaría alguna.',
       detalle: [
         'En otras máquinas puede medir 16 o 64 KiB. Un programa que tenga que valer para todas lo pregunta con `sysconf(_SC_PAGESIZE)`.',
       ],

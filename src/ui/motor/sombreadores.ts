@@ -96,8 +96,8 @@ void main(){
     n = lado * a_normal.x + cross(tang, lado) * a_normal.y; float r = i_hechura.y * presencia;
     p = semi * t + sube * t * (1. - t) + n * r; float l = length(semi); v_c = vec3(a_normal.x, (t - .5) * l, a_normal.y); semi = vec3(r, l * .5, r);
   } else if(u_forma == 6){           // nube: cada punto trae su sitio y su tamaño
-    semi = vec3(i_semi.x * i_punto.w); p = i_punto.xyz + a_signo.xyz * semi; v_c = a_signo.xyz * semi; if(i_punto.w <= 0.) falta = true;
-  } else if(u_forma == 5){ p = a_signo.xyz; v_c = p; }
+    semi = vec3(i_semi.x * i_punto.w * presencia); p = i_punto.xyz + a_signo.xyz * semi; v_c = a_signo.xyz * semi; if(i_punto.w <= 0.) falta = true;
+  } else if(u_forma == 5){ p = a_signo.xyz * presencia; v_c = p; }
   else {
     if(i_quien.y != 0.){             // los píxeles que mide como poco, contados donde más cerca pasa del ojo
       vec3 ojo = girar(-u_nivel.xyz, vec4(-u_encaje.xyz, u_encaje.w)) / u_nivel.w - en - i_aparte.xyz * apartado() - mano;

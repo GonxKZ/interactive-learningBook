@@ -1,0 +1,30 @@
+{
+  "id": "tipo-efectivo-y-aliasing/paquete",
+  "huella": "676aca6739dc65cdfc12f23a00b4bb3e147506cc1aeec0f638487c966f70dccd",
+  "huellas": {
+    "manifiesto": "ab994fdc02a132f5c39f74969487cf1998f913f619d40ccab3dc630836207d41",
+    "archivos": [
+      {
+        "nombre": "paquete.c",
+        "huella": "42d65885be5bb41ec0e6758450a4c336d914b1ea73072944dc9412374e980fe2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:53.419Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c paquete.c && objdump -d -M intel --no-show-raw-insn paquete.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <con_molde>:\n   0:\tendbr64\n   4:\tmovss  xmm0,DWORD PTR [rdi+0x1]\n   9:\tret\n   a:\tnop    WORD PTR [rax+rax*1+0x0]\n\n0000000000000010 <con_union>:\n  10:\tendbr64\n  14:\tmovss  xmm0,DWORD PTR [rdi+0x1]\n  19:\tret\n  1a:\tnop    WORD PTR [rax+rax*1+0x0]\n\n0000000000000020 <con_memcpy>:\n  20:\tendbr64\n  24:\tmovss  xmm0,DWORD PTR [rdi+0x1]\n  29:\tret\n",
+      "errores": ""
+    }
+  ]
+}

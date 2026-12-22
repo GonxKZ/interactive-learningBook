@@ -366,7 +366,7 @@ describe('lo que dice el compilador', () => {
       funcion('otra', 'void', [], [deX]),
       funcion('main', 'int', [], [imprimir(x)]),
     ]);
-    expect(analizar(deOtra).errores).toEqual([{ regla: 'nombre-no-declarado', linea: 9, nombre: 'x' }]);
+    expect(analizar(deOtra).errores).toEqual([{ regla: 'nombre-no-declarado', linea: 8, nombre: 'x' }]);
   });
 
   it.each([

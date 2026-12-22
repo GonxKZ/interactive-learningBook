@@ -213,9 +213,13 @@
     background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 4px) var(--papel);
   }
 
+  .archivo__marco[data-sucia] {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
   .archivo__marco[data-sucia] > :is(i, b, span) {
-    justify-self: center;
-    padding-inline: 0.125rem;
+    padding-inline: 0.0625rem;
     background: var(--papel);
     line-height: 1.1;
   }

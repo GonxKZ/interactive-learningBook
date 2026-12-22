@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/cuatro-listas",
+  "huella": "ccfed356e6d7d1256b7d6fd34d854a4a998a955a9ac0191015a67270e0ccf2fe",
+  "huellas": {
+    "manifiesto": "1e0541b99f821f545bc02ec373b5e2aa2dd2d03df2c1714cf9ef171f289b6adf",
+    "archivos": [
+      {
+        "nombre": "cuatro.c",
+        "huella": "242b0db49a6bfc8f3c7bcb7ad522d9231ea7bdb6205f2a08d49d0d80b0c1d2f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:47:50.109Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 cuatro.c -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una detrás de otra    suma 8796090925056,  321.1 ns por nodo\nlas cuatro a la vez    suma 8796090925056,   66.7 ns por nodo\n",
+      "errores": ""
+    }
+  ]
+}

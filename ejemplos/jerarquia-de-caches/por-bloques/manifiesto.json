@@ -1,0 +1,47 @@
+{
+  "id": "jerarquia-de-caches/por-bloques",
+  "titulo": "Los fallos de una multiplicación entera y por bloques",
+  "archivos": [
+    "bloques.c"
+  ],
+  "pasos": [
+    {
+      "id": "entera",
+      "titulo": "Contar los fallos de los tres bucles tal cual",
+      "orden": "gcc -Wall -Wextra -O1 bloques.c -o bloques && valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --D1=8192,8,64 ./bloques 0 2>&1 | awk '/D1  misses/ { print \"entera: \" $4 \" fallos\" }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^entera: [\\d,]+ fallos$"
+        }
+      }
+    },
+    {
+      "id": "bloques",
+      "titulo": "Contar los de cuatro tamaños de bloque",
+      "orden": "for lado in 8 16 24 40; do echo \"bloques de $lado: $(valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --D1=8192,8,64 ./bloques $lado 2>&1 | awk '/D1  misses/ { print $4 }') fallos\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^bloques de 16: [\\d,]+ fallos$"
+        }
+      }
+    },
+    {
+      "id": "reloj",
+      "titulo": "Lo que tarda de verdad con matrices de 960 por 960",
+      "orden": "gcc -Wall -Wextra -O1 -DN=960 bloques.c -o grande && TIMEFORMAT='%U s' && for lado in 0 16 32 64; do echo \"lado $lado: $( { time ./grande $lado > /dev/null; } 2>&1 )\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^lado 32: "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

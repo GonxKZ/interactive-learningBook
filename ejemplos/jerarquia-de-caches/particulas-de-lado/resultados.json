@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/particulas-de-lado",
+  "huella": "a28919a3591d2cc2b47720d1f93e37d44ba1561b3b2d813f123215be496b7857",
+  "huellas": {
+    "manifiesto": "4248d029aa26b9a38b72686314ddb1c434e3554681f3ac22e1b8efd3a4c5e049",
+    "archivos": [
+      {
+        "nombre": "particulas.c",
+        "huella": "b8ddb7dcc204ae4774c1b3cd317fbd1c0ee1d16f8dac9bed2d0b6a0e48765a60"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:44:25.426Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 particulas.c -o particulas && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ns por partícula    juntas   aparte\nenvejecer             2.26     0.24\nmover                 2.98     1.34\n",
+      "errores": ""
+    }
+  ]
+}

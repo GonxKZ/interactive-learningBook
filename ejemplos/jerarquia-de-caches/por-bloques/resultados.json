@@ -1,0 +1,46 @@
+{
+  "id": "jerarquia-de-caches/por-bloques",
+  "huella": "90d1a457feed275e16581f882aefd3ad17c3a8de84638f3b0510074528ed546c",
+  "huellas": {
+    "manifiesto": "b2fc1e1737f0b905ad4db39b8a028e4f2de887db69975411355ad3fcf69d8da6",
+    "archivos": [
+      {
+        "nombre": "bloques.c",
+        "huella": "f83580310098aac2bef2f8d55334b8c950ababe220deed1985716a11131f5207"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:42:48.993Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "entera",
+      "orden": "gcc -Wall -Wextra -O1 bloques.c -o bloques && valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --D1=8192,8,64 ./bloques 0 2>&1 | awk '/D1  misses/ { print \"entera: \" $4 \" fallos\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entera: 14,830,415 fallos\n",
+      "errores": ""
+    },
+    {
+      "id": "bloques",
+      "orden": "for lado in 8 16 24 40; do echo \"bloques de $lado: $(valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --D1=8192,8,64 ./bloques $lado 2>&1 | awk '/D1  misses/ { print $4 }') fallos\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques de 8: 455,915 fallos\nbloques de 16: 258,305 fallos\nbloques de 24: 249,985 fallos\nbloques de 40: 1,839,971 fallos\n",
+      "errores": ""
+    },
+    {
+      "id": "reloj",
+      "orden": "gcc -Wall -Wextra -O1 -DN=960 bloques.c -o grande && TIMEFORMAT='%U s' && for lado in 0 16 32 64; do echo \"lado $lado: $( { time ./grande $lado > /dev/null; } 2>&1 )\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lado 0: 3.363 s\nlado 16: 1.546 s\nlado 32: 1.472 s\nlado 64: 1.723 s\n",
+      "errores": ""
+    }
+  ]
+}

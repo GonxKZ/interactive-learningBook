@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/latencia-y-caudal",
+  "huella": "70fc9f6dce4cfbe15673a1ed11ae56684381ec86e7bc3e3b2c35fdc87904434c",
+  "huellas": {
+    "manifiesto": "cb1c9e578895b9929bd20374f1d01dfd3866a8aa0e2dc6564eb683b30c6ebbe6",
+    "archivos": [
+      {
+        "nombre": "caudal.c",
+        "huella": "d855658b2edc2f288bd85158a1a4ce43df2f373a8ab8133c215995b6aff6958f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:28:55.222Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O3 -march=native caudal.c -o caudal && ./caudal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabe en    un dato tarda   llegan por segundo\nL1              3.6 ns                73 GB\nL2             16.6 ns                40 GB\nmemoria       295.9 ns                11 GB\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/seis-ordenes",
+  "huella": "9c253f7480932d705b7406c446f81bb065f41e2d2380ef715248ced4963e3070",
+  "huellas": {
+    "manifiesto": "337fc262196d812219e9ada87d67ab83b6cbf1a0fb44cc29a1145477bb9cb3bd",
+    "archivos": [
+      {
+        "nombre": "ordenes.c",
+        "huella": "e7b90aa71d8f86a415350870988fdc5b73fd1bf15937893e28e926ac37b391c9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:39:46.940Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O1 ordenes.c -o ordenes && ./ordenes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ijk   1.18 s    3.45 ns por multiplicación\nikj   0.51 s    1.47 ns por multiplicación\njki   1.95 s    5.68 ns por multiplicación\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "jerarquia-de-caches/seis-ordenes",
+  "titulo": "La misma multiplicación con los bucles en otro orden",
+  "archivos": [
+    "ordenes.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres de los seis órdenes, con matrices de 700 por 700",
+      "orden": "gcc -Wall -Wextra -O1 ordenes.c -o ordenes && ./ordenes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^jki +[\\d.]+ s"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/lista-de-python",
+  "huella": "456facf2a08ce3b54efed0952f72de34182a647da97a61f63ea826eb64619bd6",
+  "huellas": {
+    "manifiesto": "8eda03e39fca1f76875dda045009fd784aee0e8b2239220f4fab526f7a3c1c2f",
+    "archivos": [
+      {
+        "nombre": "barajar.py",
+        "huella": "9e4d0f7e4ecbe9c6ed37cfe29b7e72d8ec399cfa7279afa9e2f3c3aad033f86b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:48:27.794Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 barajar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién hecha          63 ms\nbarajada             490 ms\nvuelta a ordenar      57 ms\n",
+      "errores": ""
+    }
+  ]
+}

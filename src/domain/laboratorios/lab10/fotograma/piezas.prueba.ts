@@ -170,6 +170,22 @@ describe('las barreras', () => {
         'El pase «Oclusión ambiental» espera a que el pase «Geometría» acabe de escribir las normales.',
     });
   });
+
+  it('las de leer protegen lo que se lee, y las de sitio, lo que estaba antes', () => {
+    const estado = hasta('ejecutar');
+    expect(hacia(estado, 'barrera/geometria/oclusion/normales', 'protege')).toEqual(['recurso/normales']);
+    const { barreras: todas, estancias } = planDe(estado);
+    const deSitio = todas.filter(({ motivo }) => motivo === 'sitio');
+    expect(deSitio.length).toBeGreaterThan(0);
+    for (const { id, recurso } of deSitio) {
+      expect(hacia(estado, `barrera/${id}`, 'controla')).toEqual([`recurso/${recurso}`]);
+      const protege = hacia(estado, `barrera/${id}`, 'protege');
+      expect(protege.length).toBeGreaterThan(0);
+      const llega = estancias.find((una) => una.recurso === recurso);
+      for (const una of estancias.filter((otra) => protege.includes(`recurso/${otra.recurso}`)))
+        expect(una.hasta).toBeLessThan(llega?.desde ?? 0);
+    }
+  });
 });
 
 describe('la tarjeta', () => {

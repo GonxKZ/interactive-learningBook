@@ -141,7 +141,7 @@ export function narrarAveria(averia: Averia): string {
     }
     case 'pisado': {
       const { pase, recurso, encima, paginas } = averia;
-      return `${enMayuscula(EL_PASE(pase))} busca ${EL_RECURSO[recurso]} y en ${enMiB(paginas)} de su sitio hay otra cosa: ${EL_RECURSO[encima]}.`;
+      return `${enMayuscula(EL_PASE(pase))} busca ${EL_RECURSO[recurso]} y en ${enMiB(paginas)} de su sitio hay ${encima.length === 1 ? 'otra cosa' : 'otras cosas'}: ${recursos(encima)}.`;
     }
     case 'pisa': {
       const { pase, recurso, lector, lee } = averia;

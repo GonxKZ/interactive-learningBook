@@ -105,10 +105,20 @@ describe('las averías', () => {
         tipo: 'pisado' as const,
         pase: 'suavizar' as const,
         recurso: 'historia' as const,
-        encima: 'sombras' as const,
+        encima: ['sombras' as const],
         paginas: 32,
       },
       'El pase «Suavizado temporal» busca la historia y en 2 MiB de su sitio hay otra cosa: el mapa de sombras.',
+    ],
+    [
+      {
+        tipo: 'pisado' as const,
+        pase: 'suavizar' as const,
+        recurso: 'historia' as const,
+        encima: ['profundidad' as const, 'color' as const],
+        paginas: 254,
+      },
+      'El pase «Suavizado temporal» busca la historia y en 15,9 MiB de su sitio hay otras cosas: la profundidad y el color de las superficies.',
     ],
     [
       {

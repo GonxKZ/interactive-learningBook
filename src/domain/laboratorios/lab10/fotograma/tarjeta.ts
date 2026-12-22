@@ -48,13 +48,13 @@ function alLeer(
     const ajenos = memoria.filter(
       (trozo) => trozo.recurso !== recurso && trozo.desde < sitio.hasta && trozo.hasta > sitio.desde,
     );
-    const [encima] = ajenos;
-    if (encima !== undefined) {
+    if (ajenos.length > 0) {
+      const encima = [...new Set(ajenos.map((trozo) => trozo.recurso))];
       const paginas = ajenos.reduce(
         (suma, { desde, hasta }) => suma + Math.min(hasta, sitio.hasta) - Math.max(desde, sitio.desde),
         0,
       );
-      return [{ tipo: 'pisado', pase: id, recurso, encima: encima.recurso, paginas }];
+      return [{ tipo: 'pisado', pase: id, recurso, encima, paginas }];
     }
   }
   const escritor = ejecutados.findLast(

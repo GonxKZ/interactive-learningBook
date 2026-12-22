@@ -74,7 +74,7 @@ test('van en el orden del libro, y cada una lleva a su sitio con el número que 
   const filas = await page.locator('.paginas .entrada').evaluateAll((entradas) =>
     entradas.map((entrada) => ({
       id: entrada.getAttribute('data-lamina') ?? '',
-      numero: entrada.querySelector('.entera')?.textContent?.trim() ?? null,
+      numero: entrada.querySelector('.entera')?.textContent.trim() ?? null,
       donde: entrada.querySelector('.entrada__donde a')?.getAttribute('href') ?? '',
     })),
   );

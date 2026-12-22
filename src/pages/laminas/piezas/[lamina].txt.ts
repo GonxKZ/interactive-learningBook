@@ -2,7 +2,7 @@
 import type { APIRoute } from 'astro';
 import { datosDeLamina } from '#ui/anatomia/registro.ts';
 import { piezasDe } from '#ui/indice-de-laminas/Piezas.tsx';
-import { laminasPorCapitulo } from '#ui/indice-de-laminas/reunir.ts';
+import { laminasPorCapitulo } from '../_indice.ts';
 import { levantadaDe } from '#ui/libro/guiones.ts';
 
 interface Cual {

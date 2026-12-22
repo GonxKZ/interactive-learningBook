@@ -4,7 +4,7 @@ import type { NumeroDeVolumen } from '#dominio/compartido/identificadores.ts';
 import { datosDeLamina } from '#ui/anatomia/registro.ts';
 import { FRONTISPICIO, grabadoPequeno, PAPELES_DEL_LIBRO } from '#ui/indice-de-laminas/grabado-pequeno.ts';
 import type { PapelDelLibro } from '#ui/indice-de-laminas/grabado-pequeno.ts';
-import { laminasPorCapitulo } from '#ui/indice-de-laminas/reunir.ts';
+import { laminasPorCapitulo } from '../_indice.ts';
 
 interface Cual {
   readonly id: string;

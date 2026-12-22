@@ -2,11 +2,16 @@
 /**
  * Una lámina explorable. Dentro de un capítulo: `<Lamina id="lam-linea-de-cache" pieza="indice" />`.
  * Cómo se escribe una: docs/guias/componentes/laminas.md
+ *
+ * Una lámina con datos y sin dibujo enseña sus piezas en texto. Una que solo está en el plan deja su sitio
+ * con un aviso.
  */
+import { alcanceDe } from '../editorial/alcance.ts';
 import dibujoCss from '../dibujo/dibujo.css?inline';
 import laminaCss from './lamina.css?inline';
 import { LaminaViva } from './LaminaViva.tsx';
-import { laminaCompuesta, nombresDePiezas } from './registro.ts';
+import { defectosAlNombrar, explicarDefectos } from './previstas.ts';
+import { laminaCompuesta, laminasConDatos, nombresDePiezas, planDeLasLaminas } from './registro.ts';
 
 /** Evita repetir las hojas de dibujo y lámina si una página lleva varias láminas. */
 const conEstilos = new WeakSet<Request>();
@@ -22,30 +27,46 @@ interface Props {
 }
 
 const { id, pieza, recorrido, modo = 'incrustada' } = Astro.props;
-const compuesta = laminaCompuesta(id);
-if (pieza !== undefined && !compuesta.lamina.piezas.some((una) => una.id === pieza)) {
-  throw new Error(`<Lamina id="${id}" pieza="${pieza}">: esa pieza no está en la lámina`);
+const alcance = alcanceDe(Astro.locals);
+const plan = alcance?.libro.contenido.plan ?? planDeLasLaminas;
+const defectos = defectosAlNombrar({ id, pieza, recorrido }, laminasConDatos(), plan);
+if (defectos.length > 0) {
+  // Con `<Editorial>`, la página junta todos sus defectos y se detiene al final.
+  if (alcance === null) throw new Error(await explicarDefectos(defectos, Astro.url.pathname, plan));
+  for (const defecto of defectos) alcance.anotar(defecto);
 }
-if (recorrido !== undefined && !compuesta.lamina.recorridos.some((uno) => uno.id === recorrido)) {
-  throw new Error(`<Lamina id="${id}" recorrido="${recorrido}">: ese recorrido no está en la lámina`);
-}
-const primeraEnPagina = !conEstilos.has(Astro.request);
+const compuesta = laminasConDatos().has(id) ? laminaCompuesta(id) : null;
+const primeraEnPagina = compuesta !== null && !conEstilos.has(Astro.request);
 if (primeraEnPagina) conEstilos.add(Astro.request);
 const estilosBase = `${dibujoCss}\n${laminaCss}`;
-const { estampa } = compuesta;
+const estilos = compuesta?.estampa?.estilos ?? '';
 ---
 
 {primeraEnPagina && <style is:inline set:html={estilosBase}></style>}
-{estampa !== null && estampa.estilos !== '' && <style is:inline set:html={estampa.estilos}></style>}
-<anatomia-viva
-  data-lamina={id}
-  data-modo={modo}
-  data-pieza-inicial={pieza}
-  data-recorrido-inicial={recorrido}
->
-  <LaminaViva compuesta={compuesta} modo={modo} raiz={import.meta.env.BASE_URL} ajenas={nombresDePiezas()} />
-</anatomia-viva>
-
-<script>
-  import './anatomia-viva.ts';
-</script>
+{estilos !== '' && <style is:inline set:html={estilos}></style>}
+{compuesta === null ? (
+  <figure class="lamina" data-lamina={id} data-en-obras>
+    <p class="lamina__sin-dibujo">
+      Aquí va la lámina <code>{id}</code>, que se está haciendo.
+    </p>
+  </figure>
+) : (
+  <>
+    <anatomia-viva
+      data-lamina={id}
+      data-modo={modo}
+      data-pieza-inicial={pieza}
+      data-recorrido-inicial={recorrido}
+    >
+      <LaminaViva
+        compuesta={compuesta}
+        modo={modo}
+        raiz={import.meta.env.BASE_URL}
+        ajenas={nombresDePiezas()}
+      />
+    </anatomia-viva>
+    <script>
+      import './anatomia-viva.ts';
+    </script>
+  </>
+)}

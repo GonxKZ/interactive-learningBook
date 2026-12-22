@@ -136,6 +136,8 @@ export type Hecho =
       readonly bytes: number;
       readonly objetos: number;
       readonly color: number;
+      /** Si es la caché de un objeto con nombre. En las generales nadie sabe qué se va a guardar. */
+      readonly construye: boolean;
     }
   | { readonly tipo: 'cosecha'; readonly cache: string; readonly desde: number; readonly bytes: number }
   | {
@@ -191,6 +193,8 @@ export type HechoDeGlibc =
       readonly id: IdDeBloque;
       readonly pedidos: number;
       readonly bytes: number;
+      /** Desde qué tamaño se pide una zona aparte en lugar de agrandar el montón. */
+      readonly umbral: number;
     }
   | {
       readonly tipo: 'quita-proyeccion';

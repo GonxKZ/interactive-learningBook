@@ -88,13 +88,17 @@ function contarEnSuSitio(hecho: Extract<Hecho, { tipo: 'en-su-sitio' }>): string
 }
 
 function contarSlabNuevo(hecho: Extract<Hecho, { tipo: 'trae-slab' }>): string {
-  const { cache, desde, objetos, color } = hecho;
+  const { cache, desde, objetos, color, construye } = hecho;
   const aparte =
     color === 0
       ? ''
       : ` Deja ${enBytes(color)} sin usar al principio, para que sus objetos no caigan en las mismas líneas de caché que los del slab anterior.`;
-  const construye = objetos === 1 ? 'lo construye' : 'los construye todos';
-  return `La caché ${cache} no tiene ningún objeto libre. Se queda con la página d${elByte(desde)}, la corta en ${cantidad(objetos, 'objeto', 'objetos')} y ${construye}.${aparte}`;
+  const pagina = `Se queda con la página d${elByte(desde)}`;
+  if (!construye) {
+    return `La caché ${cache} no tiene ningún trozo libre. ${pagina} y la corta en ${cantidad(objetos, 'trozo', 'trozos')}.${aparte}`;
+  }
+  const todos = objetos === 1 ? 'lo construye' : 'los construye todos';
+  return `La caché ${cache} no tiene ningún objeto libre. ${pagina}, la corta en ${cantidad(objetos, 'objeto', 'objetos')} y ${todos}.${aparte}`;
 }
 
 /** Lo que cuenta un movimiento, sin decir de qué asignador es. */
@@ -133,7 +137,7 @@ export function contarHecho(hecho: Hecho): string {
     case 'trae-slab':
       return contarSlabNuevo(hecho);
     case 'cosecha':
-      return `No quedan páginas sin dueño. Le quita a la caché ${hecho.cache} la d${elByte(hecho.desde)}, que tenía todos sus objetos libres.`;
+      return `No quedan páginas sin dueño. Le quita a la caché ${hecho.cache} la d${elByte(hecho.desde)}, que no estaba usando nadie.`;
     case 'no-lo-tiene':
       return hecho.porque === 'no-cupo'
         ? `\`${hecho.id}\` no llegó a caber, así que no hay nada que liberar.`
@@ -160,14 +164,14 @@ export function contarHecho(hecho: Hecho): string {
       return `Detrás solo está la cima, así que se junta con ella. Ahora la cima mide ${enBytes(hecho.bytes)}.`;
     case 'crece':
       return hecho.bytes === hecho.monton
-        ? `El montón todavía no existe. Le pide ${tamano(hecho.bytes)} al sistema con \`brk\`, mucho más de lo que hace falta ahora.`
+        ? `El montón todavía no existe. Llama dos veces a \`brk\`: una para saber dónde puede empezar y otra para pedir ${tamano(hecho.bytes)}, mucho más de lo que hace falta ahora.`
         : `No cabe en la cima. Le pide ${tamano(hecho.bytes)} más al sistema con \`brk\`, y el montón llega a ${tamano(hecho.monton)}.`;
     case 'encoge':
       return `${hecho.porque === 'umbral' ? 'La cima ha crecido demasiado' : 'También sobra cima'}. Le entrega ${tamano(hecho.bytes)} al sistema con \`brk\`, y el montón se queda en ${tamano(hecho.monton)}.`;
     case 'crece-por-error':
       return `La cima ya está en su mínimo, 32 bytes. Aquí glibc 2.43 echa mal una cuenta y \`malloc_trim\`, en vez de encoger el montón, lo agranda en ${tamano(hecho.bytes)}.`;
     case 'proyecta':
-      return `\`${hecho.id}\` pide ${tamano(hecho.pedidos)}, demasiado para el montón. Le pide al sistema una zona aparte con \`mmap\`, de ${tamano(hecho.bytes)}.`;
+      return `\`${hecho.id}\` pide ${tamano(hecho.pedidos)}. No cabe en nada de lo que hay libre y pasa del umbral, que está en ${tamano(hecho.umbral)}. En vez de agrandar el montón, pide al sistema una zona aparte con \`mmap\`, de ${tamano(hecho.bytes)}.`;
     case 'quita-proyeccion':
       return `\`${hecho.id}\` tenía su propia zona. \`munmap\` la quita y sus ${tamano(hecho.bytes)} vuelven al sistema en el acto.${hecho.sube ? ` De paso, el umbral sube a ${tamano(hecho.umbral)}: el próximo bloque como este saldrá del montón.` : ''}`;
     case 'remapea':

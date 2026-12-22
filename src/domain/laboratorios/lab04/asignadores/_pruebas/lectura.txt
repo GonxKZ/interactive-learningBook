@@ -70,7 +70,7 @@ Detrás de `c`, y por eso la arena ha llegado hasta el byte 534. No apunta dónd
       Pide 40 bytes seguidos y apunta en `e` dónde están.
 [arena] Arena: Ocupados 40 de 1024 bytes, el 4 %
   Un puntero marca hasta dónde se ha entregado. Pedir es moverlo y liberar un bloque suelto no hace nada: se vacía entera, llevando el puntero al principio.
-  Fuente: 04-paper-1988-hanson-arena-1990, p. 1
+  Fuente: 04-paper-1988-hanson-arena-1990, «Allocation and Deallocation», p. 2
   · Lo que pidió el programa: 40 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 0 bytes
@@ -85,7 +85,7 @@ Detrás de `c`, y por eso la arena ha llegado hasta el byte 534. No apunta dónd
       Lo que queda por entregar. El próximo bloque saldrá del principio.
     [arena/puntero] El puntero: En el byte 40
       Es lo único que la arena tiene que recordar. Todo lo que queda a su izquierda está entregado; todo lo de la derecha, libre.
-      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
+      Fuente: 04-paper-1988-hanson-arena-1990, «Allocation and Deallocation», p. 2
       → apunta arena/hueco/40. De aquí saldrá el próximo bloque.
 
 ## un-hueco-que-no-sirve: Sobra sitio y no cabe
@@ -223,7 +223,7 @@ No. Hay 384 bytes libres, pero repartidos en tres huecos, y en el mayor caben 12
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
 
 ## fundir-vecinos: Juntar los huecos vecinos
-Los dos liberan los mismos tres bloques seguidos. Uno mira a los lados al liberar; el otro, no.
+Los dos liberan los mismos tres bloques seguidos. Solo uno mira si hay huecos al lado.
 
 ¿En cuál de los dos cabe después `h`, de 300 bytes?
   ( ) En los dos
@@ -781,7 +781,7 @@ Los 3 que caben en una página, y se construyen todos al cortarla. Al liberar un
     [programa/9] `f = malloc(320)`: Hecha
       Pide 320 bytes seguidos y apunta en `f` dónde están. Son para un objeto `inodo`.
 [slab] Slab: Ocupados 1024 de 4096 bytes, el 25 %
-  Cada clase de objeto tiene su caché, hecha de páginas cortadas en objetos iguales. Un objeto liberado se queda construido, listo para el siguiente que lo pida.
+  Cada clase de objeto tiene su caché, hecha de páginas cortadas en trozos iguales, y un objeto liberado se queda construido para el siguiente que lo pida. Lo que se pide sin decir qué objeto es va a cachés por tamaños, y ahí no hay nada que construir.
   Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
   · Lo que pidió el programa: 960 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
@@ -793,7 +793,7 @@ Los 3 que caben en una página, y se construyen todos al cortarla. Al liberar un
     [slab/pagina/0] Slab de la página 0: 3 de 3 objetos en uso
       Una página cortada en 3 objetos de 320 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/inodo-de-320-bytes. Sus objetos son de la caché `inodo` de 320 bytes.
+      → alimenta slab/cache/inodo-de-320-bytes. Es de la caché `inodo` de 320 bytes.
         [slab/bloque/d] `d`: 320 bytes pedidos, 320 ocupados
           Ocupa los bytes 0 a 319. El programa tiene un puntero al 0 y cuenta con 320 bytes.
             [slab/bloque/d/datos] Datos de `d`: 320 bytes, desde el byte 0
@@ -811,20 +811,20 @@ Los 3 que caben en una página, y se construyen todos al cortarla. Al liberar un
         [slab/gestion/992] Datos del slab, byte 992: 32 bytes: bytes 992 a 1023
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/1] Página 1: Sin dueño
-      Cualquier caché que se quede sin objetos libres puede tomarla.
+      Cualquier caché que se quede sin nada libre puede tomarla.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/1024] Hueco del byte 1024: 1024 bytes libres
-          Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
+          Una página que no es de ninguna caché. Se la quedará la primera que no tenga nada libre.
     [slab/pagina/2] Página 2: Sin dueño
-      Cualquier caché que se quede sin objetos libres puede tomarla.
+      Cualquier caché que se quede sin nada libre puede tomarla.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/2048] Hueco del byte 2048: 1024 bytes libres
-          Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
+          Una página que no es de ninguna caché. Se la quedará la primera que no tenga nada libre.
     [slab/pagina/3] Página 3: Sin dueño
-      Cualquier caché que se quede sin objetos libres puede tomarla.
+      Cualquier caché que se quede sin nada libre puede tomarla.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/3072] Hueco del byte 3072: 1024 bytes libres
-          Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
+          Una página que no es de ninguna caché. Se la quedará la primera que no tenga nada libre.
     [slab/cache/inodo-de-320-bytes] Caché `inodo` de 320 bytes: 3 objetos en uso y 0 sin usar, en 1 slab
       Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
@@ -856,7 +856,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
    `n` pide 320 bytes y le toca la caché `inodo` de 320 bytes.
    ()
 5. Buscar una página
-   No quedan páginas sin dueño. Le quita a la caché `mensaje` de 160 bytes la del byte 0, que tenía todos sus objetos libres.
+   No quedan páginas sin dueño. Le quita a la caché `mensaje` de 160 bytes la del byte 0, que no estaba usando nadie.
    (slab, slab/hueco/0, slab/pagina/0, slab/cache/mensaje-de-160-bytes, slab/hueco/160, slab/hueco/320, slab/gestion/480)
 6. Buscar un objeto libre
    La caché `inodo` de 320 bytes no tiene ningún objeto libre. Se queda con la página del byte 0, la corta en 1 objeto y lo construye.
@@ -914,7 +914,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
     [programa/23] `n = malloc(320)`: Hecha
       Pide 320 bytes seguidos y apunta en `n` dónde están. Son para un objeto `inodo`.
 [slab] Slab: Ocupados 1088 de 2048 bytes, el 53 %
-  Cada clase de objeto tiene su caché, hecha de páginas cortadas en objetos iguales. Un objeto liberado se queda construido, listo para el siguiente que lo pida.
+  Cada clase de objeto tiene su caché, hecha de páginas cortadas en trozos iguales, y un objeto liberado se queda construido para el siguiente que lo pida. Lo que se pide sin decir qué objeto es va a cachés por tamaños, y ahí no hay nada que construir.
   Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
   · Lo que pidió el programa: 800 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
@@ -926,7 +926,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
     [slab/pagina/0] Slab de la página 0: 1 de 1 objeto en uso
       Una página cortada en 1 objeto de 320 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/inodo-de-320-bytes. Sus objetos son de la caché `inodo` de 320 bytes.
+      → alimenta slab/cache/inodo-de-320-bytes. Es de la caché `inodo` de 320 bytes.
         [slab/bloque/n] `n`: 320 bytes pedidos, 320 ocupados
           Ocupa los bytes 0 a 319. El programa tiene un puntero al 0 y cuenta con 320 bytes.
             [slab/bloque/n/datos] Datos de `n`: 320 bytes, desde el byte 0
@@ -938,7 +938,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
     [slab/pagina/1] Slab de la página 1: 1 de 3 objetos en uso
       Una página cortada en 3 objetos de 160 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/mensaje-de-160-bytes. Sus objetos son de la caché `mensaje` de 160 bytes.
+      → alimenta slab/cache/mensaje-de-160-bytes. Es de la caché `mensaje` de 160 bytes.
         [slab/bloque/d] `d`: 160 bytes pedidos, 160 ocupados
           Ocupa los bytes 512 a 671. El programa tiene un puntero al 512 y cuenta con 160 bytes.
             [slab/bloque/d/datos] Datos de `d`: 160 bytes, desde el byte 512
@@ -953,7 +953,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
     [slab/pagina/2] Slab de la página 2: 1 de 3 objetos en uso
       Una página cortada en 3 objetos de 160 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/mensaje-de-160-bytes. Sus objetos son de la caché `mensaje` de 160 bytes.
+      → alimenta slab/cache/mensaje-de-160-bytes. Es de la caché `mensaje` de 160 bytes.
         [slab/bloque/g] `g`: 160 bytes pedidos, 160 ocupados
           Ocupa los bytes 1024 a 1183. El programa tiene un puntero al 1024 y cuenta con 160 bytes.
             [slab/bloque/g/datos] Datos de `g`: 160 bytes, desde el byte 1024
@@ -968,7 +968,7 @@ No. Los ocho objetos libres siguen siendo de la caché `mensaje`, y una página 
     [slab/pagina/3] Slab de la página 3: 1 de 3 objetos en uso
       Una página cortada en 3 objetos de 160 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/mensaje-de-160-bytes. Sus objetos son de la caché `mensaje` de 160 bytes.
+      → alimenta slab/cache/mensaje-de-160-bytes. Es de la caché `mensaje` de 160 bytes.
         [slab/bloque/j] `j`: 160 bytes pedidos, 160 ocupados
           Ocupa los bytes 1536 a 1695. El programa tiene un puntero al 1536 y cuenta con 160 bytes.
             [slab/bloque/j/datos] Datos de `j`: 160 bytes, desde el byte 1536
@@ -994,7 +994,7 @@ Los dos tienen los mismos tres huecos. Uno se queda con el primero que sirva; el
   ( ) En los dos
   ( ) Solo en el que coge el primero
   (x) Solo en el que busca el más justo
-Solo en el que busca el más justo, que puso `e` en el byte 360, en un hueco de su tamaño. El otro lo puso en el byte 104 y estropeó el único hueco en el que cabía `f`. El precio de acertar es mirar todos los huecos en cada petición.
+Solo en el que busca el más justo, que puso `e` en el byte 360, en un hueco de su tamaño. El otro lo puso en el byte 104 y estropeó el único hueco en el que cabía `f`. Con una sola lista, el precio de acertar es mirar todos los huecos en cada petición.
 
 ### El primero que sirva
 1. El programa pide 136 bytes para `e`
@@ -1478,7 +1478,7 @@ El pool, con 972 bytes: casi todo lo que pide Python aquí es pequeño y cada pe
    (arena, arena/bloque/p1, arena/bloque/p1/datos, arena/hueco/26, arena/puntero, arena/hueco/0)
    Pool de 128: `p1` se queda con 128 bytes desde el byte 0. Había pedido 26.
    (pool, pool/bloque/p1, pool/bloque/p1/datos, pool/bloque/p1/sobra, pool/hueco/0)
-   Slab: la caché de 32 bytes no tiene ningún objeto libre. Se queda con la página del byte 0, la corta en 15 objetos y los construye todos.
+   Slab: la caché de 32 bytes no tiene ningún trozo libre. Se queda con la página del byte 0 y la corta en 15 trozos.
    (slab, slab/hueco/0, slab/hueco/32, slab/hueco/64, slab/hueco/96, slab/hueco/128, slab/hueco/160, slab/hueco/192, slab/hueco/224, slab/hueco/256, slab/hueco/288, slab/hueco/320, slab/hueco/352, slab/hueco/384, slab/hueco/416, slab/hueco/448, slab/gestion/480, slab/pagina/0, slab/cache/de-32-bytes)
    Slab: `p1` se queda con 32 bytes desde el byte 0. Había pedido 26.
    (slab, slab/bloque/p1, slab/bloque/p1/datos, slab/bloque/p1/sobra, slab/pagina/0, slab/cache/de-32-bytes, slab/hueco/0)
@@ -1543,7 +1543,7 @@ Al pool le fallan 3, las que piden más de una casilla, y al slab 6, porque sus 
    (arena, arena/bloque/p1, arena/bloque/p1/datos, arena/hueco/8, arena/puntero, arena/hueco/0)
    Pool de 128: `p1` se queda con 128 bytes desde el byte 0. Había pedido 8.
    (pool, pool/bloque/p1, pool/bloque/p1/datos, pool/bloque/p1/sobra, pool/hueco/0)
-   Slab: la caché de 8 bytes no tiene ningún objeto libre. Se queda con la página del byte 0, la corta en 60 objetos y los construye todos.
+   Slab: la caché de 8 bytes no tiene ningún trozo libre. Se queda con la página del byte 0 y la corta en 60 trozos.
    (slab, slab/hueco/0, slab/hueco/8, slab/hueco/16, slab/hueco/24, slab/hueco/32, slab/hueco/40, slab/hueco/48, slab/hueco/56, slab/hueco/64, slab/hueco/72, slab/hueco/80, slab/hueco/88, slab/hueco/96, slab/hueco/104, slab/hueco/112, slab/hueco/120, slab/hueco/128, slab/hueco/136, slab/hueco/144, slab/hueco/152, slab/hueco/160, slab/hueco/168, slab/hueco/176, slab/hueco/184, slab/hueco/192, slab/hueco/200, slab/hueco/208, slab/hueco/216, slab/hueco/224, slab/hueco/232, slab/hueco/240, slab/hueco/248, slab/hueco/256, slab/hueco/264, slab/hueco/272, slab/hueco/280, slab/hueco/288, slab/hueco/296, slab/hueco/304, slab/hueco/312, slab/hueco/320, slab/hueco/328, slab/hueco/336, slab/hueco/344, slab/hueco/352, slab/hueco/360, slab/hueco/368, slab/hueco/376, slab/hueco/384, slab/hueco/392, slab/hueco/400, slab/hueco/408, slab/hueco/416, slab/hueco/424, slab/hueco/432, slab/hueco/440, slab/hueco/448, slab/hueco/456, slab/hueco/464, slab/hueco/472, slab/gestion/480, slab/pagina/0, slab/cache/de-8-bytes)
    Slab: `p1` se queda con 8 bytes desde el byte 0, justo lo que había pedido.
    (slab, slab/bloque/p1, slab/bloque/p1/datos, slab/pagina/0, slab/cache/de-8-bytes, slab/hueco/0)
@@ -1558,7 +1558,7 @@ Al pool le fallan 3, las que piden más de una casilla, y al slab 6, porque sus 
    (arena, arena/gestion/8, arena/bloque/p2, arena/bloque/p2/datos, arena/hueco/40, arena/puntero, arena/hueco/8)
    Pool de 128: `p2` se queda con 128 bytes desde el byte 128. Había pedido 24.
    (pool, pool/bloque/p2, pool/bloque/p2/datos, pool/bloque/p2/sobra, pool/hueco/128)
-   Slab: la caché de 32 bytes no tiene ningún objeto libre. Se queda con la página del byte 512, la corta en 15 objetos y los construye todos.
+   Slab: la caché de 32 bytes no tiene ningún trozo libre. Se queda con la página del byte 512 y la corta en 15 trozos.
    (slab, slab/hueco/512, slab/hueco/544, slab/hueco/576, slab/hueco/608, slab/hueco/640, slab/hueco/672, slab/hueco/704, slab/hueco/736, slab/hueco/768, slab/hueco/800, slab/hueco/832, slab/hueco/864, slab/hueco/896, slab/hueco/928, slab/hueco/960, slab/gestion/992, slab/pagina/1, slab/cache/de-32-bytes)
    Slab: `p2` se queda con 32 bytes desde el byte 512. Había pedido 24.
    (slab, slab/bloque/p2, slab/bloque/p2/datos, slab/bloque/p2/sobra, slab/pagina/1, slab/cache/de-32-bytes, slab/hueco/512)
@@ -1601,7 +1601,7 @@ Es el `malloc` de tu ordenador, si tiene glibc. Se liberan tres bloques vecinos 
   ( ) El de `b`
   (x) El de `c`
   ( ) Uno nuevo
-El de `c`, que fue el último en irse: `d` empieza en el byte 104, y `e` en el 56, donde estaba `b`. Cada hilo guarda aparte lo último que ha liberado, porque es fácil que siga en la caché del procesador. Tampoco los ha juntado, aunque son vecinos. Y si alguien conserva un puntero a `c`, ahora está mirando dentro de `d`.
+El de `c`, que fue el último en irse: `d` empieza en el byte 104, y `e` en el 56, donde estaba `b`. Cada hilo guarda aparte lo que acaba de liberar, y para recuperarlo no tiene que esperar a ningún otro. Sale primero lo último que entró, que es lo que más fácil es que siga en la caché del procesador. Tampoco los ha juntado, aunque son vecinos. Y si alguien conserva un puntero a `c`, ahora está mirando dentro de `d`.
 
 1. El programa libera `a`
    El programa libera `a`.
@@ -1674,7 +1674,7 @@ El de `c`, que fue el último en irse: `d` empieza en el byte 104, y `e` en el 5
   · Libres: 134 296 bytes
   · Hasta dónde ha llegado: 152 bytes, el byte más lejano que ha entregado
   · Memoria física del montón: 4 KiB, si se escribe en todo lo pedido
-  · Llamadas al sistema: 1
+  · Llamadas al sistema: 2
   · Huecos mirados: 0 esta vez, 0 en total
     [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
@@ -1745,9 +1745,9 @@ Cuando es el último, `v` crece hacia la parte libre del montón y sigue en el b
   · De más dentro de los bloques: 24 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
   · Libres: 134 696 bytes
-  · Hasta dónde ha llegado: 104 bytes, el byte más lejano que ha entregado
+  · Hasta dónde ha llegado: 472 bytes, el byte más lejano que ha entregado
   · Memoria física del montón: 4 KiB, si se escribe en todo lo pedido
-  · Llamadas al sistema: 1
+  · Llamadas al sistema: 2
   · Huecos mirados: 0 esta vez, 0 en total
     [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
@@ -1816,14 +1816,14 @@ Cuando es el último, `v` crece hacia la parte libre del montón y sigue en el b
   · De más dentro de los bloques: 24 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 8 bytes
   · Libres: 134 696 bytes
-  · Hasta dónde ha llegado: 216 bytes, el byte más lejano que ha entregado
+  · Hasta dónde ha llegado: 520 bytes, el byte más lejano que ha entregado
   · Memoria física del montón: 4 KiB, si se escribe en todo lo pedido
-  · Llamadas al sistema: 1
+  · Llamadas al sistema: 2
   · Huecos mirados: 0 esta vez, 0 en total
     [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
     [glibc/hueco/8] Hueco del byte 8: 48 bytes libres
-      Libre y junto a dos bloques que no lo están. En su lista, la 3, todos miden lo mismo.
+      Libre. Si alguno de sus vecinos también lo estuviera se habrían juntado, salvo que lo guarde la caché del hilo. En su lista, la 3, todos miden lo mismo.
     [glibc/bloque/n] `n`: 40 bytes pedidos, 48 ocupados
       Ocupa los bytes 56 a 103. El programa tiene un puntero al 64 y cuenta con 40 bytes.
         [glibc/bloque/n/cabecera] Cabecera de `n`: 8 bytes: el trozo mide 48
@@ -1859,7 +1859,7 @@ Solo la primera. `a` pasaba del umbral de 128 KiB, tuvo su propia zona y desapar
    `a` pide 204 800 bytes. Con los 8 de la cabecera, y redondeando a un múltiplo de 16, necesita un trozo de 204 816.
    ()
 2. Hablar con el sistema operativo
-   `a` pide 200 KiB, demasiado para el montón. Le pide al sistema una zona aparte con `mmap`, de 204 KiB.
+   `a` pide 200 KiB. No cabe en nada de lo que hay libre y pasa del umbral, que está en 128 KiB. En vez de agrandar el montón, pide al sistema una zona aparte con `mmap`, de 204 KiB.
    (programa, programa/1, glibc, glibc/bloque/a)
 3. El programa libera `a`
    El programa libera `a`.
@@ -1872,7 +1872,7 @@ Solo la primera. `a` pasaba del umbral de 128 KiB, tuvo su propia zona y desapar
    `b` pide 204 800 bytes. Con los 8 de la cabecera, y redondeando a un múltiplo de 16, necesita un trozo de 204 816.
    ()
 5. Mirar si cabe en la cima
-   El montón todavía no existe. Le pide 332 KiB al sistema con `brk`, mucho más de lo que hace falta ahora.
+   El montón todavía no existe. Llama dos veces a `brk`: una para saber dónde puede empezar y otra para pedir 332 KiB, mucho más de lo que hace falta ahora.
    (glibc, glibc/gestion/0, glibc/cima)
 6. Recurrir a la cima
    No hay ningún hueco que sirva. Corta 204 816 bytes de la cima, la parte libre del final del montón, y quedan 135 144.
@@ -1908,7 +1908,7 @@ Solo la primera. `a` pasaba del umbral de 128 KiB, tuvo su propia zona y desapar
   · Libres: 339 960 bytes
   · Hasta dónde ha llegado: 204 824 bytes, el byte más lejano que ha entregado
   · Memoria física del montón: 204 KiB, si se escribe en todo lo pedido
-  · Llamadas al sistema: 3
+  · Llamadas al sistema: 4
   · Huecos mirados: 0 esta vez, 0 en total
     [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
@@ -1931,7 +1931,7 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
    (programa, programa/1)
    `z` pide 472 bytes. Con los 8 de la cabecera, y redondeando a un múltiplo de 16, necesita un trozo de 480.
    ()
-   El montón todavía no existe. Le pide 132 KiB al sistema con `brk`, mucho más de lo que hace falta ahora.
+   El montón todavía no existe. Llama dos veces a `brk`: una para saber dónde puede empezar y otra para pedir 132 KiB, mucho más de lo que hace falta ahora.
    (glibc, glibc/gestion/0, glibc/cima)
    No hay ningún hueco que sirva. Corta 480 bytes de la cima, la parte libre del final del montón, y quedan 134 680.
    (glibc, glibc/cima)
@@ -2135,7 +2135,7 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
   · Libres: 134 680 bytes
   · Hasta dónde ha llegado: 819 816 bytes, el byte más lejano que ha entregado
   · Memoria física del montón: 132 KiB, si se escribe en todo lo pedido
-  · Llamadas al sistema: 6
+  · Llamadas al sistema: 7
   · Huecos mirados: 0 esta vez, 0 en total
     [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
@@ -2155,7 +2155,7 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
    (programa, programa/1)
    `a` pide 102 400 bytes. Con los 8 de la cabecera, y redondeando a un múltiplo de 16, necesita un trozo de 102 416.
    ()
-   El montón todavía no existe. Le pide 232 KiB al sistema con `brk`, mucho más de lo que hace falta ahora.
+   El montón todavía no existe. Llama dos veces a `brk`: una para saber dónde puede empezar y otra para pedir 232 KiB, mucho más de lo que hace falta ahora.
    (glibc, glibc/gestion/0, glibc/cima)
    No hay ningún hueco que sirva. Corta 102 416 bytes de la cima, la parte libre del final del montón, y quedan 135 144.
    (glibc, glibc/cima)
@@ -2355,12 +2355,12 @@ Con `z` abajo, todo lo liberado se junta con la cima; en cuanto pasa de 128 KiB,
   · Libres: 851 480 bytes
   · Hasta dónde ha llegado: 819 816 bytes, el byte más lejano que ha entregado
   · Memoria física del montón: 804 KiB, si se escribe en todo lo pedido
-  · Llamadas al sistema: 4
+  · Llamadas al sistema: 5
   · Huecos mirados: 0 esta vez, 0 en total
     [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
     [glibc/hueco/8] Hueco del byte 8: 819 328 bytes libres
-      Libre y junto a dos bloques que no lo están. Por su tamaño, comparte lista con otros parecidos.
+      Libre. Si alguno de sus vecinos también lo estuviera se habrían juntado, salvo que lo guarde la caché del hilo. Por su tamaño, comparte lista con otros parecidos.
     [glibc/bloque/z] `z`: 472 bytes pedidos, 480 ocupados
       Ocupa los bytes 819 336 a 819 815. El programa tiene un puntero al 819 344 y cuenta con 472 bytes.
         [glibc/bloque/z/cabecera] Cabecera de `z`: 8 bytes: el trozo mide 480
@@ -2436,12 +2436,12 @@ El montón mide 804 KiB y solo gasta 8 KiB de memoria física. `malloc_trim` rep
   · Libres: 822 808 bytes
   · Hasta dónde ha llegado: 819 816 bytes, el byte más lejano que ha entregado
   · Memoria física del montón: 8 KiB, si se escribe en todo lo pedido
-  · Llamadas al sistema: 6
+  · Llamadas al sistema: 7
   · Huecos mirados: 0 esta vez, 0 en total
     [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7
       Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.
     [glibc/hueco/8] Hueco del byte 8: 819 328 bytes libres
-      Libre y junto a dos bloques que no lo están. Por su tamaño, comparte lista con otros parecidos.
+      Libre. Si alguno de sus vecinos también lo estuviera se habrían juntado, salvo que lo guarde la caché del hilo. Por su tamaño, comparte lista con otros parecidos.
     [glibc/bloque/z] `z`: 472 bytes pedidos, 480 ocupados
       Ocupa los bytes 819 336 a 819 815. El programa tiene un puntero al 819 344 y cuenta con 472 bytes.
         [glibc/bloque/z/cabecera] Cabecera de `z`: 8 bytes: el trozo mide 480
@@ -2848,7 +2848,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
    (arena, arena/bloque/a, arena/bloque/a/datos, arena/hueco/100, arena/puntero, arena/hueco/0)
    Pool de 128: `a` se queda con 128 bytes desde el byte 0. Había pedido 100.
    (pool, pool/bloque/a, pool/bloque/a/datos, pool/bloque/a/sobra, pool/hueco/0)
-   Slab: la caché de 128 bytes no tiene ningún objeto libre. Se queda con la página del byte 0, la corta en 3 objetos y los construye todos.
+   Slab: la caché de 128 bytes no tiene ningún trozo libre. Se queda con la página del byte 0 y la corta en 3 trozos.
    (slab, slab/hueco/0, slab/hueco/128, slab/hueco/256, slab/gestion/384, slab/gestion/480, slab/pagina/0, slab/cache/de-128-bytes)
    Slab: `a` se queda con 128 bytes desde el byte 0. Había pedido 100.
    (slab, slab/bloque/a, slab/bloque/a/datos, slab/bloque/a/sobra, slab/pagina/0, slab/cache/de-128-bytes, slab/hueco/0)
@@ -2902,7 +2902,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
    (arena, arena/gestion/324, arena/bloque/d, arena/bloque/d/datos, arena/hueco/396, arena/puntero, arena/hueco/324)
    Pool de 128: `d` se queda con 128 bytes desde el byte 128. Había pedido 60.
    (pool, pool/bloque/d, pool/bloque/d/datos, pool/bloque/d/sobra, pool/hueco/128)
-   Slab: la caché de 64 bytes no tiene ningún objeto libre. Se queda con la página del byte 512, la corta en 7 objetos y los construye todos.
+   Slab: la caché de 64 bytes no tiene ningún trozo libre. Se queda con la página del byte 512 y la corta en 7 trozos.
    (slab, slab/hueco/512, slab/hueco/576, slab/hueco/640, slab/hueco/704, slab/hueco/768, slab/hueco/832, slab/hueco/896, slab/gestion/960, slab/gestion/992, slab/pagina/1, slab/cache/de-64-bytes)
    Slab: `d` se queda con 64 bytes desde el byte 512. Había pedido 60.
    (slab, slab/bloque/d, slab/bloque/d/datos, slab/bloque/d/sobra, slab/pagina/1, slab/cache/de-64-bytes, slab/hueco/512)
@@ -2956,7 +2956,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
    (arena, arena/bloque/f, arena/bloque/f/datos, arena/hueco/1050, arena/puntero, arena/hueco/800)
    Pool de 128: `f` pide 250 bytes, y aquí ningún bloque puede ser tan grande.
    ()
-   Slab: la caché de 256 bytes no tiene ningún objeto libre. Se queda con la página del byte 1024, la corta en 1 objeto y lo construye.
+   Slab: la caché de 256 bytes no tiene ningún trozo libre. Se queda con la página del byte 1024 y la corta en 1 trozo.
    (slab, slab/hueco/1024, slab/gestion/1280, slab/gestion/1504, slab/pagina/2, slab/cache/de-256-bytes)
    Slab: `f` se queda con 256 bytes desde el byte 1024. Había pedido 250.
    (slab, slab/bloque/f, slab/bloque/f/datos, slab/bloque/f/sobra, slab/pagina/2, slab/cache/de-256-bytes, slab/hueco/1024)
@@ -2987,7 +2987,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
       Pide 250 bytes seguidos y apunta en `f` dónde están.
 [arena] Arena: Ocupados 1050 de 2048 bytes, el 51 %
   Un puntero marca hasta dónde se ha entregado. Pedir es moverlo y liberar un bloque suelto no hace nada: se vacía entera, llevando el puntero al principio.
-  Fuente: 04-paper-1988-hanson-arena-1990, p. 1
+  Fuente: 04-paper-1988-hanson-arena-1990, «Allocation and Deallocation», p. 2
   · Lo que pidió el programa: 710 bytes
   · De más dentro de los bloques: 0 bytes, cabeceras y redondeos
   · Fuera de los bloques y sin poder usarse: 340 bytes
@@ -2996,17 +2996,17 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
   · Lo más grande que se puede pedir: 992 bytes
     [arena/bloque/a] `a` en la arena: 100 bytes que ya no usa nadie
       El programa lo ha liberado y la arena no se ha enterado: no apunta dónde está cada bloque. Volverá a estar libre cuando se vacíe todo.
-      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
+      Fuente: 04-paper-1988-hanson-arena-1990, «Allocation and Deallocation», p. 2
     [arena/gestion/100] Hueco de alineación, byte 100 en la arena: 12 bytes: bytes 100 a 111
       Se han saltado para que el bloque de detrás empiece en un múltiplo de 16.
     [arena/bloque/b] `b` en la arena: 100 bytes que ya no usa nadie
       El programa lo ha liberado y la arena no se ha enterado: no apunta dónde está cada bloque. Volverá a estar libre cuando se vacíe todo.
-      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
+      Fuente: 04-paper-1988-hanson-arena-1990, «Allocation and Deallocation», p. 2
     [arena/gestion/212] Hueco de alineación, byte 212 en la arena: 12 bytes: bytes 212 a 223
       Se han saltado para que el bloque de detrás empiece en un múltiplo de 16.
     [arena/bloque/c] `c` en la arena: 100 bytes que ya no usa nadie
       El programa lo ha liberado y la arena no se ha enterado: no apunta dónde está cada bloque. Volverá a estar libre cuando se vacíe todo.
-      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
+      Fuente: 04-paper-1988-hanson-arena-1990, «Allocation and Deallocation», p. 2
     [arena/gestion/324] Hueco de alineación, byte 324 en la arena: 12 bytes: bytes 324 a 335
       Se han saltado para que el bloque de detrás empiece en un múltiplo de 16.
     [arena/bloque/d] `d` en la arena: 60 bytes pedidos, 60 ocupados
@@ -3027,7 +3027,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
       Lo que queda por entregar. El próximo bloque saldrá del principio.
     [arena/puntero] El puntero: En el byte 1050
       Es lo único que la arena tiene que recordar. Todo lo que queda a su izquierda está entregado; todo lo de la derecha, libre.
-      Fuente: 04-paper-1988-hanson-arena-1990, p. 1
+      Fuente: 04-paper-1988-hanson-arena-1990, «Allocation and Deallocation», p. 2
       → apunta arena/hueco/1050. De aquí saldrá el próximo bloque.
 [pool] Pool de 128: Ocupados 128 de 2048 bytes, el 6 %
   El terreno está cortado en casillas iguales y las libres están enlazadas entre sí. Pedir es coger la primera y liberar es ponerla la primera.
@@ -3090,7 +3090,7 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
     [pool/hueco/1920] Hueco del byte 1920 en el pool: 128 bytes libres
       Una casilla libre. Mientras lo está, guarda dentro el número de la siguiente libre, así que la lista no gasta memoria aparte.
 [slab] Slab: Ocupados 768 de 2048 bytes, el 38 %
-  Cada clase de objeto tiene su caché, hecha de páginas cortadas en objetos iguales. Un objeto liberado se queda construido, listo para el siguiente que lo pida.
+  Cada clase de objeto tiene su caché, hecha de páginas cortadas en trozos iguales, y un objeto liberado se queda construido para el siguiente que lo pida. Lo que se pide sin decir qué objeto es va a cachés por tamaños, y ahí no hay nada que construir.
   Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
   · Lo que pidió el programa: 310 bytes
   · De más dentro de los bloques: 10 bytes, cabeceras y redondeos
@@ -3098,27 +3098,26 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
   · Libres: 1280 bytes
   · Hasta dónde ha llegado: 1280 bytes, el byte más lejano que ha entregado
   · Lo más grande que se puede pedir: 256 bytes
-  · Objetos construidos: 11, desde el principio
-    [slab/pagina/0] Slab de la página 0: 0 de 3 objetos en uso
-      Una página cortada en 3 objetos de 128 bytes, con 32 bytes de cuentas al final. Nadie usa ninguno, así que otra caché puede quedarse la página.
+    [slab/pagina/0] Slab de la página 0: 0 de 3 trozos en uso
+      Una página cortada en 3 trozos de 128 bytes, con 32 bytes de cuentas al final. Nadie usa ninguno, así que otra caché puede quedarse la página.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/de-128-bytes. Sus objetos son de la caché de 128 bytes.
+      → alimenta slab/cache/de-128-bytes. Es de la caché de 128 bytes.
         [slab/hueco/0] Hueco del byte 0 en el slab: 128 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
           → apunta slab/hueco/128. Es el siguiente de su lista de libres.
         [slab/hueco/128] Hueco del byte 128 en el slab: 128 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
         [slab/hueco/256] Hueco del byte 256 en el slab: 128 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
           → apunta slab/hueco/0. Es el siguiente de su lista de libres.
         [slab/gestion/384] Lo que sobra al final, byte 384 en el slab: 96 bytes: bytes 384 a 479
           No llegan para otro bloque del mismo tamaño, así que no se usan nunca.
         [slab/gestion/480] Datos del slab, byte 480 en el slab: 32 bytes: bytes 480 a 511
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
-    [slab/pagina/1] Slab de la página 1: 1 de 7 objetos en uso
-      Una página cortada en 7 objetos de 64 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+    [slab/pagina/1] Slab de la página 1: 1 de 7 trozos en uso
+      Una página cortada en 7 trozos de 64 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/de-64-bytes. Sus objetos son de la caché de 64 bytes.
+      → alimenta slab/cache/de-64-bytes. Es de la caché de 64 bytes.
         [slab/bloque/d] `d` en el slab: 60 bytes pedidos, 64 ocupados
           Ocupa los bytes 512 a 575. El programa tiene un puntero al 512 y cuenta con 60 bytes.
             [slab/bloque/d/datos] Datos de `d` en el slab: 60 bytes, desde el byte 512
@@ -3127,30 +3126,30 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
               El programa no los pidió y no debe escribir aquí, y mientras el bloque esté vivo tampoco los puede usar nadie más. Es la fragmentación interna.
               Fuente: 04-paper-1995-wilson-alloc-1995, §2.1, p. 8
         [slab/hueco/576] Hueco del byte 576 en el slab: 64 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
           → apunta slab/hueco/640. Es el siguiente de su lista de libres.
         [slab/hueco/640] Hueco del byte 640 en el slab: 64 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
           → apunta slab/hueco/704. Es el siguiente de su lista de libres.
         [slab/hueco/704] Hueco del byte 704 en el slab: 64 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
           → apunta slab/hueco/768. Es el siguiente de su lista de libres.
         [slab/hueco/768] Hueco del byte 768 en el slab: 64 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
           → apunta slab/hueco/832. Es el siguiente de su lista de libres.
         [slab/hueco/832] Hueco del byte 832 en el slab: 64 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
           → apunta slab/hueco/896. Es el siguiente de su lista de libres.
         [slab/hueco/896] Hueco del byte 896 en el slab: 64 bytes libres
-          Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.
+          Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.
         [slab/gestion/960] Lo que sobra al final, byte 960 en el slab: 32 bytes: bytes 960 a 991
           No llegan para otro bloque del mismo tamaño, así que no se usan nunca.
         [slab/gestion/992] Datos del slab, byte 992 en el slab: 32 bytes: bytes 992 a 1023
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
-    [slab/pagina/2] Slab de la página 2: 1 de 1 objeto en uso
-      Una página cortada en 1 objeto de 256 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
+    [slab/pagina/2] Slab de la página 2: 1 de 1 trozo en uso
+      Una página cortada en 1 trozo de 256 bytes, con 32 bytes de cuentas al final. Mientras quede uno en uso, la página es de su caché.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-      → alimenta slab/cache/de-256-bytes. Sus objetos son de la caché de 256 bytes.
+      → alimenta slab/cache/de-256-bytes. Es de la caché de 256 bytes.
         [slab/bloque/f] `f` en el slab: 250 bytes pedidos, 256 ocupados
           Ocupa los bytes 1024 a 1279. El programa tiene un puntero al 1024 y cuenta con 250 bytes.
             [slab/bloque/f/datos] Datos de `f` en el slab: 250 bytes, desde el byte 1024
@@ -3163,18 +3162,18 @@ Pide, libera, vacíalo todo. Los cinco atienden lo mismo a la vez: busca un prog
         [slab/gestion/1504] Datos del slab, byte 1504 en el slab: 32 bytes: bytes 1504 a 1535
           Aquí apunta el slab cuál es su primer objeto libre y cuántos tiene en uso. Al estar siempre al final de la página, se encuentran sin buscar.
     [slab/pagina/3] Página 3: Sin dueño
-      Cualquier caché que se quede sin objetos libres puede tomarla.
+      Cualquier caché que se quede sin nada libre puede tomarla.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
         [slab/hueco/1536] Hueco del byte 1536 en el slab: 512 bytes libres
-          Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.
-    [slab/cache/de-128-bytes] Caché de 128 bytes: 0 objetos en uso y 3 sin usar, en 1 slab
-      Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+          Una página que no es de ninguna caché. Se la quedará la primera que no tenga nada libre.
+    [slab/cache/de-128-bytes] Caché de 128 bytes: 0 trozos en uso y 3 sin usar, en 1 slab
+      Atiende peticiones de cosas distintas que caben en el mismo tamaño. No sabe qué va a guardar cada trozo, así que no construye nada.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-    [slab/cache/de-64-bytes] Caché de 64 bytes: 1 objeto en uso y 6 sin usar, en 1 slab
-      Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+    [slab/cache/de-64-bytes] Caché de 64 bytes: 1 trozo en uso y 6 sin usar, en 1 slab
+      Atiende peticiones de cosas distintas que caben en el mismo tamaño. No sabe qué va a guardar cada trozo, así que no construye nada.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
-    [slab/cache/de-256-bytes] Caché de 256 bytes: 1 objeto en uso y 0 sin usar, en 1 slab
-      Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.
+    [slab/cache/de-256-bytes] Caché de 256 bytes: 1 trozo en uso y 0 sin usar, en 1 slab
+      Atiende peticiones de cosas distintas que caben en el mismo tamaño. No sabe qué va a guardar cada trozo, así que no construye nada.
       Fuente: 04-paper-1994-bonwick-slab-1994, §3.2, p. 5-6
 [buddy] Parejas: Ocupados 832 de 2048 bytes, el 41 %
   Todos los bloques miden una potencia de dos. Uno grande se parte por la mitad las veces que haga falta, y al liberar solo se puede juntar con la mitad de la que salió.

@@ -186,6 +186,78 @@ describe('el slab', () => {
   });
 });
 
+describe('una caché general del slab', () => {
+  const slab: EleccionDeAsignador = { clase: 'slab', pagina: 256 };
+  const pide = (id: string, objeto?: string): Orden => ({
+    tipo: 'pedir',
+    id,
+    bytes: 64,
+    ...(objeto === undefined ? {} : { objeto }),
+  });
+  const leer = (estado: EstadoDeAsignadores): string => leerPiezas(motorDeAsignadores, estado).join('\n');
+
+  it('no construye nada: corta la página en trozos, y así lo cuenta', () => {
+    const { estado, textos } = jugar(con(slab, [pide('a')]), AVANZA);
+    const dicho = [...textos, leer(estado)].join('\n');
+    expect(dicho).toContain('la corta en 3 trozos');
+    expect(dicho).toContain('1 de 3 trozos en uso');
+    expect(dicho).toContain('no construye nada');
+    expect(dicho).toContain('Un trozo libre.');
+    expect(dicho).not.toMatch(/los construye todos|ya está construido|Objetos construidos/u);
+  });
+
+  it('la de un objeto con nombre sí los construye, y solo se cuentan los suyos', () => {
+    const { estado, textos } = jugar(con(slab, [pide('a'), pide('b', 'inodo')]), AVANZA, AVANZA);
+    expect(textos.join('\n')).toContain('la corta en 3 objetos y los construye todos');
+    const dicho = leer(estado);
+    expect(dicho).toContain('1 de 3 objetos en uso');
+    expect(dicho).toContain('Un objeto libre que ya está construido.');
+    expect(estado.puestos[0]?.asignador).toMatchObject({ clase: 'slab', construidos: 3 });
+  });
+
+  it('con todas las páginas ocupadas, solo una general atiende lo que se pide sin nombre', () => {
+    const lleno = jugar(con(slab, [pide('a', 'inodo')], { terreno: 256 }), AVANZA).estado;
+    expect(lleno.puestos.map(({ asignador }) => mayorPeticion(asignador))).toEqual([0]);
+    const general = jugar(con(slab, [pide('a')], { terreno: 256 }), AVANZA).estado;
+    expect(general.puestos.map(({ asignador }) => mayorPeticion(asignador))).toEqual([64]);
+  });
+});
+
+describe('las cifras de glibc', () => {
+  const KIB = 1024;
+  const jugarEnGlibc = (...ordenes: readonly Orden[]) =>
+    jugar(con({ clase: 'glibc' }, ordenes), ...ordenes.map(() => AVANZA));
+  const llamadas = (...ordenes: readonly Orden[]): unknown =>
+    jugarEnGlibc(...ordenes).estado.puestos.map(({ asignador }) =>
+      asignador.clase === 'glibc' ? asignador.llamadas : null,
+    )[0];
+  const pide = (id: string, bytes: number): Orden => ({ tipo: 'pedir', id, bytes });
+  const cambia = (id: string, bytes: number): Orden => ({ tipo: 'cambiar', id, bytes });
+  const NINGUNA = { brk: 0, mmap: 0, munmap: 0, mremap: 0, madvise: 0 };
+
+  it('un bloque que crece donde está también cuenta para saber hasta dónde se ha llegado', () => {
+    const { estado } = jugarEnGlibc(pide('n', 40), pide('v', 40), cambia('v', 100), cambia('v', 400));
+    const [puesto] = estado.puestos;
+    const suyo = trozosDe(puesto?.asignador ?? crear(LISTA, 0)).find(
+      (trozo) => trozo.clase === 'bloque' && trozo.id === 'v',
+    );
+    expect(puesto?.cumbre).toBe((suyo?.desde ?? 0) + (suyo?.bytes ?? 0));
+    expect(puesto?.cumbre).toBeGreaterThan(400);
+  });
+
+  it('el montón nace con dos `brk` y crece con uno', () => {
+    expect(llamadas(pide('a', 24))).toEqual({ ...NINGUNA, brk: 2 });
+    expect(llamadas(...['a', 'b', 'c'].map((id) => pide(id, 120_000)))).toEqual({ ...NINGUNA, brk: 3 });
+  });
+
+  it('cambiar el tamaño de una zona propia es un `mremap`, salvo que no cambien sus páginas', () => {
+    const zona = pide('a', 200 * KIB);
+    expect(llamadas(zona)).toEqual({ ...NINGUNA, mmap: 1 });
+    expect(llamadas(zona, cambia('a', 400 * KIB))).toEqual({ ...NINGUNA, mmap: 1, mremap: 1 });
+    expect(llamadas(zona, cambia('a', 200 * KIB + 100))).toEqual({ ...NINGUNA, mmap: 1 });
+  });
+});
+
 describe('las parejas', () => {
   const buddy: EleccionDeAsignador = { clase: 'buddy', minimo: 32 };
 

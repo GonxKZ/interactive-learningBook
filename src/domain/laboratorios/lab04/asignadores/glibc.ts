@@ -78,6 +78,7 @@ export interface EstadoDeGlibc {
     readonly brk: number;
     readonly mmap: number;
     readonly munmap: number;
+    readonly mremap: number;
     readonly madvise: number;
   };
 }
@@ -95,7 +96,7 @@ export const crearGlibc = (): EstadoDeGlibc => ({
   umbralDeMmap: 128 * KIB,
   umbralDeRecorte: 128 * KIB,
   residentes: [],
-  llamadas: { brk: 0, mmap: 0, munmap: 0, madvise: 0 },
+  llamadas: { brk: 0, mmap: 0, munmap: 0, mremap: 0, madvise: 0 },
 });
 
 /** Lo que mide el trozo con el que se atiende una petición (`request2size`). */
@@ -404,9 +405,10 @@ class Operacion {
     return desde;
   }
 
-  /** Pide páginas al sistema con `brk`: lo que falta y otros 128 KiB. */
+  /** Pide páginas al sistema con `brk`: lo que falta y otros 128 KiB. La primera vez pregunta antes dónde está el final. */
   crecer(necesita: number): void {
     const { desde, bytes } = this.estado.cima;
+    if (desde + bytes === 0) this.llamar('brk');
     const mas = redondear(necesita + HOLGURA + TROZO_MINIMO - bytes, PAGINA);
     this.cambiar({ cima: { desde, bytes: bytes + mas } });
     this.llamar('brk');
@@ -492,7 +494,7 @@ class Operacion {
     const bytes = redondear(trozoDe(pedidos) + 16, PAGINA);
     this.cambiar({ proyecciones: [...this.estado.proyecciones, { id, pedidos, bytes }] });
     this.llamar('mmap');
-    this.contar({ tipo: 'proyecta', id, pedidos, bytes });
+    this.contar({ tipo: 'proyecta', id, pedidos, bytes, umbral: this.estado.umbralDeMmap });
   }
 }
 
@@ -568,6 +570,7 @@ function cambiar(
     operacion.cambiar({
       proyecciones: estado.proyecciones.map((una) => (una === aparte ? { id, pedidos, bytes } : una)),
     });
+    if (bytes !== aparte.bytes) operacion.llamar('mremap');
     operacion.contar({ tipo: 'remapea', id, antes: aparte.bytes, bytes });
     return operacion.terminar();
   }

@@ -17,7 +17,10 @@ import { medir } from './terreno.ts';
 import type { Medidas, Trozo } from './terreno.ts';
 import type { EstadoDeAsignadores, Linea, Orden, Puesto } from './motor.ts';
 
-export const CITA_ARENA: Cita = { recurso: '04-paper-1988-hanson-arena-1990', lugar: 'p. 1' };
+export const CITA_ARENA: Cita = {
+  recurso: '04-paper-1988-hanson-arena-1990',
+  lugar: '«Allocation and Deallocation», p. 2',
+};
 export const CITA_POOL: Cita = {
   recurso: '04-guia_curso-2019-gingerbill-4',
   lugar: 'Pool Allocators',
@@ -82,7 +85,7 @@ const COMO_FUNCIONA = {
   arena:
     'Un puntero marca hasta dónde se ha entregado. Pedir es moverlo y liberar un bloque suelto no hace nada: se vacía entera, llevando el puntero al principio.',
   pool: 'El terreno está cortado en casillas iguales y las libres están enlazadas entre sí. Pedir es coger la primera y liberar es ponerla la primera.',
-  slab: 'Cada clase de objeto tiene su caché, hecha de páginas cortadas en objetos iguales. Un objeto liberado se queda construido, listo para el siguiente que lo pida.',
+  slab: 'Cada clase de objeto tiene su caché, hecha de páginas cortadas en trozos iguales, y un objeto liberado se queda construido para el siguiente que lo pida. Lo que se pide sin decir qué objeto es va a cachés por tamaños, y ahí no hay nada que construir.',
   buddy:
     'Todos los bloques miden una potencia de dos. Uno grande se parte por la mitad las veces que haga falta, y al liberar solo se puede juntar con la mitad de la que salió.',
   lista:
@@ -178,18 +181,18 @@ function cifrasDe(
   ];
   const propias = ((): NonNullable<PiezaViva['cifras']> => {
     if (asignador.clase === 'glibc') {
-      const { brk, mmap, munmap, madvise } = asignador.llamadas;
+      const { brk, mmap, munmap, mremap, madvise } = asignador.llamadas;
       return [
         cifra(
           'Memoria física del montón',
           tamano(bytesResidentes(asignador)),
           'si se escribe en todo lo pedido',
         ),
-        cifra('Llamadas al sistema', numero(brk + mmap + munmap + madvise)),
+        cifra('Llamadas al sistema', numero(brk + mmap + munmap + mremap + madvise)),
       ];
     }
     const mayor = cifra('Lo más grande que se puede pedir', enBytes(mayorPeticion(asignador)));
-    return asignador.clase === 'slab'
+    return asignador.clase === 'slab' && asignador.construidos > 0
       ? [mayor, cifra('Objetos construidos', numero(asignador.construidos), 'desde el principio')]
       : [mayor];
   })();
@@ -396,7 +399,7 @@ function explicarHueco(
   { puesto: { asignador } }: Contexto,
   trozo: Extract<Trozo, { clase: 'hueco' }>,
 ): string {
-  const { bytes, guardado } = trozo;
+  const { desde, bytes, guardado } = trozo;
   if (guardado === 'cima') {
     return 'La parte del montón que no se ha repartido todavía. Es el único hueco que puede crecer, pidiéndole más páginas al sistema, y el único por el que `free` se las entrega.';
   }
@@ -408,16 +411,21 @@ function explicarHueco(
       return 'Lo que queda por entregar. El próximo bloque saldrá del principio.';
     case 'pool':
       return 'Una casilla libre. Mientras lo está, guarda dentro el número de la siguiente libre, así que la lista no gasta memoria aparte.';
-    case 'slab':
-      return bytes === asignador.pagina
-        ? 'Una página que no es de ninguna caché. Se la quedará la primera que se quede sin objetos.'
-        : 'Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.';
+    case 'slab': {
+      const pagina = asignador.paginas[Math.floor(desde / asignador.pagina)];
+      if (pagina === undefined || pagina === null) {
+        return 'Una página que no es de ninguna caché. Se la quedará la primera que no tenga nada libre.';
+      }
+      return pagina.construye
+        ? 'Un objeto libre que ya está construido. Quien lo pida se ahorra prepararlo.'
+        : 'Un trozo libre. Sirve para cualquier petición de este tamaño o un poco más pequeña.';
+    }
     case 'buddy':
       return 'Libre. Atiende peticiones de hasta su tamaño, y si son mucho más pequeñas se partirá otra vez.';
     case 'lista':
       return 'Libre. Guarda dentro su tamaño, otra vez al final, y los enlaces con los huecos anterior y siguiente: por eso ningún trozo puede medir menos de 32 bytes.';
     case 'glibc':
-      return `Libre y junto a dos bloques que no lo están. ${bytes < 1024 ? `En su lista, la ${numero(numeroDeLista(bytes))}, todos miden lo mismo.` : 'Por su tamaño, comparte lista con otros parecidos.'}`;
+      return `Libre. Si alguno de sus vecinos también lo estuviera se habrían juntado, salvo que lo guarde la caché del hilo. ${bytes < 1024 ? `En su lista, la ${numero(numeroDeLista(bytes))}, todos miden lo mismo.` : 'Por su tamaño, comparte lista con otros parecidos.'}`;
   }
 }
 
@@ -508,6 +516,10 @@ function fichasDeTrozo(contexto: Contexto, trozo: Trozo): readonly PiezaViva[] {
   }
 }
 
+/** Las partes iguales de una página: objetos si la caché es de uno con nombre, y si no, trozos. */
+const enPartes = (cuantas: number, construye: boolean): string =>
+  construye ? cantidad(cuantas, 'objeto', 'objetos') : cantidad(cuantas, 'trozo', 'trozos');
+
 function fichasDeSlab(contexto: Contexto, estado: EstadoDeSlab): readonly PiezaViva[] {
   const { clave, trozos } = contexto;
   const comun = { padre: clave, categoria: 'implementacion', cita: CITA_SLAB } as const;
@@ -522,29 +534,29 @@ function fichasDeSlab(contexto: Contexto, estado: EstadoDeSlab): readonly PiezaV
         id,
         nombre: `Página ${numero(indice)}`,
         valor: 'Sin dueño',
-        explicacion: 'Cualquier caché que se quede sin objetos libres puede tomarla.',
+        explicacion: 'Cualquier caché que se quede sin nada libre puede tomarla.',
         partes: dentro,
         relaciones: [],
       };
     }
-    const { cuantos, objeto, bloques, cache } = slab;
+    const { cuantos, objeto, bloques, cache, construye } = slab;
     return {
       ...comun,
       id,
       nombre: `Slab de la página ${numero(indice)}`,
-      valor: `${numero(bloques.length)} de ${cantidad(cuantos, 'objeto', 'objetos')} en uso`,
-      explicacion: `Una página cortada en ${cantidad(cuantos, 'objeto', 'objetos')} de ${enBytes(objeto)}, con ${DATOS_DEL_SLAB} bytes de cuentas al final. ${bloques.length === 0 ? 'Nadie usa ninguno, así que otra caché puede quedarse la página.' : 'Mientras quede uno en uso, la página es de su caché.'}`,
+      valor: `${numero(bloques.length)} de ${enPartes(cuantos, construye)} en uso`,
+      explicacion: `Una página cortada en ${enPartes(cuantos, construye)} de ${enBytes(objeto)}, con ${DATOS_DEL_SLAB} bytes de cuentas al final. ${bloques.length === 0 ? 'Nadie usa ninguno, así que otra caché puede quedarse la página.' : 'Mientras quede uno en uso, la página es de su caché.'}`,
       partes: dentro,
       relaciones: [
         {
           tipo: 'alimenta',
           hacia: idDeCache(clave, cache),
-          explicacion: `Sus objetos son de la caché ${cache}.`,
+          explicacion: `Es de la caché ${cache}.`,
         },
       ],
     };
   });
-  const caches = estado.caches.map(({ nombre }): PiezaViva => {
+  const caches = estado.caches.map(({ nombre, construye }): PiezaViva => {
     const suyos = estado.paginas.filter((slab) => slab?.cache === nombre);
     const enUso = suyos.reduce((suma, slab) => suma + (slab?.bloques.length ?? 0), 0);
     const total = suyos.reduce((suma, slab) => suma + (slab?.cuantos ?? 0), 0);
@@ -552,8 +564,10 @@ function fichasDeSlab(contexto: Contexto, estado: EstadoDeSlab): readonly PiezaV
       ...comun,
       id: idDeCache(clave, nombre),
       nombre: `Caché ${nombre}`,
-      valor: `${cantidad(enUso, 'objeto', 'objetos')} en uso y ${numero(total - enUso)} sin usar, en ${cantidad(suyos.length, 'slab', 'slabs')}`,
-      explicacion: `Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.`,
+      valor: `${enPartes(enUso, construye)} en uso y ${numero(total - enUso)} sin usar, en ${cantidad(suyos.length, 'slab', 'slabs')}`,
+      explicacion: construye
+        ? 'Todos sus objetos son iguales y ya están construidos: pedir uno es sacarlo de la lista de libres.'
+        : 'Atiende peticiones de cosas distintas que caben en el mismo tamaño. No sabe qué va a guardar cada trozo, así que no construye nada.',
       partes: [],
       relaciones: [],
     };

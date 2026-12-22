@@ -24,7 +24,7 @@
   "  · Libres: 134 264 bytes",
   "  · Hasta dónde ha llegado: 328 bytes, el byte más lejano que ha entregado",
   "  · Memoria física del montón: 4 KiB, si se escribe en todo lo pedido",
-  "  · Llamadas al sistema: 2",
+  "  · Llamadas al sistema: 3",
   "  · Huecos mirados: 0 esta vez, 0 en total",
   "    [glibc/gestion/0] Orilla del terreno, byte 0: 8 bytes: bytes 0 a 7",
   "      Están en la orilla del terreno y no llegan para un trozo. Gracias a ellos, los datos que van detrás de cada cabecera caen en un múltiplo de 16.",

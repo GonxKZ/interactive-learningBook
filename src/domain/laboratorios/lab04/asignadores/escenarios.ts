@@ -166,8 +166,7 @@ export const escenariosDeAsignadores: readonly [Escena, ...Escena[]] = [
   {
     id: 'fundir-vecinos',
     titulo: 'Juntar los huecos vecinos',
-    invitacion:
-      'Los dos liberan los mismos tres bloques seguidos. Uno mira a los lados al liberar; el otro, no.',
+    invitacion: 'Los dos liberan los mismos tres bloques seguidos. Solo uno mira si hay huecos al lado.',
     configuracion: despacio(
       listas('primero'),
       1024,
@@ -312,7 +311,7 @@ export const escenariosDeAsignadores: readonly [Escena, ...Escena[]] = [
         return cupo(rapido, 'f') ? 1 : 2;
       },
       explicacion: ([rapido, justo]) =>
-        `Solo en el que busca el más justo, que puso \`e\` en el byte ${numero(sitioDe(justo, 'e'))}, en un hueco de su tamaño. El otro lo puso en el byte ${numero(sitioDe(rapido, 'e'))} y estropeó el único hueco en el que cabía \`f\`. El precio de acertar es mirar todos los huecos en cada petición.`,
+        `Solo en el que busca el más justo, que puso \`e\` en el byte ${numero(sitioDe(justo, 'e'))}, en un hueco de su tamaño. El otro lo puso en el byte ${numero(sitioDe(rapido, 'e'))} y estropeó el único hueco en el que cabía \`f\`. Con una sola lista, el precio de acertar es mirar todos los huecos en cada petición.`,
     },
   },
   {
@@ -417,7 +416,7 @@ export const escenariosDeAsignadores: readonly [Escena, ...Escena[]] = [
         return lugar < 3 ? lugar : 3;
       },
       explicacion: ([final]) =>
-        `El de \`c\`, que fue el último en irse: \`d\` empieza en el byte ${numero(sitioDe(final, 'd'))}, y \`e\` en el ${numero(sitioDe(final, 'e'))}, donde estaba \`b\`. Cada hilo guarda aparte lo último que ha liberado, porque es fácil que siga en la caché del procesador. Tampoco los ha juntado, aunque son vecinos. Y si alguien conserva un puntero a \`c\`, ahora está mirando dentro de \`d\`.`,
+        `El de \`c\`, que fue el último en irse: \`d\` empieza en el byte ${numero(sitioDe(final, 'd'))}, y \`e\` en el ${numero(sitioDe(final, 'e'))}, donde estaba \`b\`. Cada hilo guarda aparte lo que acaba de liberar, y para recuperarlo no tiene que esperar a ningún otro. Sale primero lo último que entró, que es lo que más fácil es que siga en la caché del procesador. Tampoco los ha juntado, aunque son vecinos. Y si alguien conserva un puntero a \`c\`, ahora está mirando dentro de \`d\`.`,
     },
   },
   {

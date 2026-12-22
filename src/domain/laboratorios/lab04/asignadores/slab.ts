@@ -3,7 +3,8 @@
  * cortada en objetos iguales, con 32 bytes de datos propios al final. Un objeto liberado sigue
  * construido y a mano, y su página no vuelve al terreno hasta que hace falta en otro sitio.
  *
- * Lo que se pide sin decir de qué objeto se trata va a una caché general por tamaños, como `kmalloc`.
+ * Lo que se pide sin decir de qué objeto se trata va a una caché general por tamaños, como `kmalloc`. Ahí no
+ * hay nada que construir.
  */
 import { redondear } from './terreno.ts';
 import type { Asignador, IdDeBloque, Movimiento, Peticion, Trozo } from './terreno.ts';
@@ -11,12 +12,14 @@ import type { Asignador, IdDeBloque, Movimiento, Peticion, Trozo } from './terre
 /** Lo que ocupan los datos de un slab dentro de su página (Bonwick 1994, §4.3). */
 export const DATOS_DEL_SLAB = 32;
 const ALINEACION = 8;
-/** Los tamaños de las cachés `kmalloc` de Linux 7.0, leídos en `/sys/kernel/slab`. */
+/** Los tamaños de las cachés `kmalloc` de Linux 7.0 que caben en una página, leídos en `/sys/kernel/slab`. */
 const TAMANOS_GENERALES = [8, 16, 32, 64, 96, 128, 192, 256, 512, 1024, 2048] as const;
 
 interface Cache {
   /** «de 64 bytes», o «`inodo` de 320 bytes». */
   readonly nombre: string;
+  /** Si guarda objetos de una clase, que se construyen al traer la página. */
+  readonly construye: boolean;
   readonly objeto: number;
   /** Bytes que se dejará sin usar delante el próximo slab, para que no caigan todos en las mismas líneas de caché. */
   readonly color: number;
@@ -24,6 +27,7 @@ interface Cache {
 
 interface Slab {
   readonly cache: string;
+  readonly construye: boolean;
   readonly objeto: number;
   readonly color: number;
   readonly cuantos: number;
@@ -64,7 +68,8 @@ function cacheDe(estado: EstadoDeSlab, { bytes, objeto }: Peticion): Cache | nul
     objeto === undefined ? TAMANOS_GENERALES.find((uno) => uno >= bytes) : redondear(bytes, ALINEACION);
   if (tamano === undefined || tamano > mayorObjeto(estado)) return null;
   const nombre = `${objeto === undefined ? '' : `\`${objeto}\` `}de ${tamano} bytes`;
-  return estado.caches.find((cache) => cache.nombre === nombre) ?? { nombre, objeto: tamano, color: 0 };
+  const conocida = estado.caches.find((cache) => cache.nombre === nombre);
+  return conocida ?? { nombre, construye: objeto !== undefined, objeto: tamano, color: 0 };
 }
 
 const enteroLibre = (slab: Slab | null): boolean => slab?.bloques.length === 0;
@@ -80,13 +85,14 @@ function traerSlab(estado: EstadoDeSlab, cache: Cache, indice: number): EstadoDe
     caches: [...otras, { ...cache, color: siguiente }],
     paginas: estado.paginas.with(indice, {
       cache: cache.nombre,
+      construye: cache.construye,
       objeto: cache.objeto,
       color: cache.color,
       cuantos,
       libres: Array.from({ length: cuantos }, (_, uno) => uno),
       bloques: [],
     }),
-    construidos: estado.construidos + cuantos,
+    construidos: estado.construidos + (cache.construye ? cuantos : 0),
   };
 }
 
@@ -99,7 +105,7 @@ function mayorPeticion(estado: EstadoDeSlab): number {
     return TAMANOS_GENERALES.findLast((tamano) => tamano <= mayorObjeto(estado)) ?? 0;
   }
   const conSitio = estado.paginas.flatMap((slab) =>
-    slab !== null && slab.libres.length > 0 && slab.cache.startsWith('de ') ? [slab.objeto] : [],
+    slab !== null && slab.libres.length > 0 && !slab.construye ? [slab.objeto] : [],
   );
   return Math.max(0, ...conSitio);
 }
@@ -175,6 +181,7 @@ function pedir(inicial: EstadoDeSlab, peticion: Peticion): readonly Movimiento<E
         bytes: cache.objeto,
         objetos: nuevo?.cuantos ?? 0,
         color: nuevo?.color ?? 0,
+        construye: cache.construye,
       },
     });
   }

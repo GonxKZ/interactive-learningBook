@@ -193,7 +193,10 @@ function mover(puesto: Puesto, esNueva: boolean): Puesto {
     pendientes,
     ultimo: hecho,
     miradas: { estaVez: (esNueva ? 0 : miradas.estaVez) + mira, total: miradas.total + mira },
-    cumbre: hecho.tipo === 'entrega' ? Math.max(cumbre, hecho.desde + hecho.bytes) : cumbre,
+    cumbre:
+      hecho.tipo === 'entrega' || hecho.tipo === 'en-su-sitio'
+        ? Math.max(cumbre, hecho.desde + hecho.bytes)
+        : cumbre,
     sinAtender: hecho.tipo === 'no-cabe' ? [...sinAtender, hecho.id] : sinAtender,
   };
 }

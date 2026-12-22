@@ -1,0 +1,14 @@
+{
+  "id": "tlb/leer-tras-soltar",
+  "titulo": "La copia de la TLB no sobrevive a munmap",
+  "archivos": ["soltar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer una página antes y después de quitarla",
+      "orden": "gcc -std=gnu23 -Wall -O1 soltar.c -o soltar && ./soltar",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    }
+  ],
+  "determinista": true
+}

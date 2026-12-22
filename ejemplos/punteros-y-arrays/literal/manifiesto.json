@@ -1,0 +1,21 @@
+{
+  "id": "punteros-y-arrays/literal",
+  "titulo": "Escribir en un literal: a veces mata el programa y a veces no hace nada",
+  "archivos": [
+    "literal.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con los dos",
+      "orden": "gcc -std=c23 -Wall -Wextra -c literal.c && clang -std=c23 -Wall -Wextra -c literal.c && echo 'compila sin un aviso'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila sin un aviso"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

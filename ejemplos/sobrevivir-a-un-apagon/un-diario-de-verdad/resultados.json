@@ -1,0 +1,77 @@
+{
+  "id": "sobrevivir-a-un-apagon/un-diario-de-verdad",
+  "huella": "0cb4a612a517ca5cfc10c448ed62e274b66771447ae972bae00bd479f739b2df",
+  "huellas": {
+    "manifiesto": "22e8c867057658d6c264133d79b1f5dda39d7baaa974de934e6670432e4ff553",
+    "archivos": [
+      {
+        "nombre": "fabricar.sh",
+        "huella": "6badfa6dbacffd8b786d296f9b592c36bf9e050c42221344dc7cbb560f74aaf6"
+      },
+      {
+        "nombre": "cortar.sh",
+        "huella": "3841acef717fc8da9bbb74e27febaa62de4131f1f0ee4dd7c3f059c5704470a6"
+      },
+      {
+        "nombre": "cortes.sh",
+        "huella": "759915fc0ab80a3b65183f48d7fca7623e8d68b34444083f95d26511345a003a"
+      },
+      {
+        "nombre": "desorden.sh",
+        "huella": "dabe1e6b469036cf96e232f6560494506013c4706715f414dbb222a9e6a79433"
+      },
+      {
+        "nombre": "metadatos.sh",
+        "huella": "143cede6f9a3d1eb09c7639758e41ff1cd6707dd558bdb45d0e09f87d3092220"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:52:11.646Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "diario",
+      "orden": "bash fabricar.sh && debugfs -R 'logdump -a' todo.img 2> /dev/null",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Journal starts at block 1, transaction 1\nFound expected sequence 1, type 1 (descriptor block) at block 1\nDumping descriptor block, sequence 1, at block 1:\n  FS block 0 logged at journal block 2 (flags 0x0)\n  FS block 1 logged at journal block 3 (flags 0x2)\n  FS block 2 logged at journal block 4 (flags 0x2)\n  FS block 4 logged at journal block 5 (flags 0x2)\n  FS block 1037 logged at journal block 6 (flags 0xa)\nFound expected sequence 1, type 2 (commit block) at block 7\nNo magic number at block 8: end of journal.\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "od -A d -t x1 -j 45056 -N 32 todo.img; od -A d -t x1 -j 69632 -N 16 todo.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0045056 c0 3b 39 98 00 00 00 01 00 00 00 01 00 00 00 00\n0045072 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0045088\n0069632 c0 3b 39 98 00 00 00 02 00 00 00 01 00 00 00 00\n0069648\n",
+      "errores": ""
+    },
+    {
+      "id": "cortes",
+      "orden": "bash cortes.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antiguo          corte antes del bloque 11\nantiguo          corte tras el bloque 11, lista de lo que viene\nantiguo          corte tras el bloque 12, copia del superbloque\nantiguo          corte tras el bloque 13, copia de los descriptores de grupo\nantiguo          corte tras el bloque 14, copia del mapa\nantiguo          corte tras el bloque 15, copia del inodo\nantiguo          corte tras el bloque 16, copia de los datos\nantiguo,moderno  corte tras el bloque 17, confirmación\nantiguo,moderno  corte tras el bloque 1, los descriptores, en su sitio\nantiguo,moderno  corte tras el bloque 2, el mapa, en su sitio\nantiguo,moderno  corte tras el bloque 4, el inodo, en su sitio\nantiguo,moderno  corte tras el bloque 1037, los datos, en su sitio\n",
+      "errores": ""
+    },
+    {
+      "id": "desorden",
+      "orden": "bash desorden.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "todo: antiguo,ceros\ncon-suma: antiguo\nJournal transaction 1 was corrupt, replay was aborted.\n",
+      "errores": ""
+    },
+    {
+      "id": "metadatos",
+      "orden": "bash metadatos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "confirmado sin haber escrito los datos: antiguo,clave Ana: 4821\ndatos escritos y sin confirmar:         antiguo\ndatos escritos y confirmado:            antiguo,moderno\n",
+      "errores": ""
+    }
+  ]
+}

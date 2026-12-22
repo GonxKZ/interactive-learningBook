@@ -549,8 +549,10 @@ const costeYComplejidad = planificar({
   fuentes: [
     'dpv-2006-ch00',
     'dpv-2006-ch01',
+    'dpv-2006-ch02',
     'dpv-2006-ch08',
     'erickson-algorithms-2019',
+    'shaffer-2013-dsa-cpp-3ed',
     'slotin-2022-alg-08_external_memory_model',
     'mit-6851-lec7',
   ],
@@ -643,7 +645,7 @@ const enteros = planificar({
     {
       id: 'desbordar-con-signo-en-c',
       compromiso:
-        'Por qué desbordar un entero con signo en C es comportamiento indefinido y cómo eso permite a GCC 15.2 con `-O2` convertir `x + 1 > x` en «devuelve 1», mientras que con `-fwrapv` la misma línea devuelve 0 para `INT_MAX`.',
+        'Por qué desbordar un entero con signo en C es comportamiento indefinido y cómo eso permite a GCC 15.2, incluso con `-O0`, y a Clang 21 cuando optimiza convertir `x + 1 > x` en «devuelve 1», mientras que con `-fwrapv` la misma línea devuelve 0 para `INT_MAX`.',
     },
     {
       id: 'escribir-el-minimo',
@@ -686,6 +688,20 @@ const enteros = planificar({
     'system-v-2025-amd64-psabi',
     'riscv-2026-isa-spec',
     'intel-2025-sdm-vol2a',
+    '06-2013-wang-et-al-optimization-safe-systems-stack',
+    '05-1975-ritchie-c-reference-manual',
+    '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+    'intel-2026-sdm-vol1',
+    '09-2026-python-library-stdtypes',
+    'von-neumann-1945-edvac',
+    'arm-2010-cortex-m4-dgug',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    'arm-2026-aapcs64',
+    '04-guia_curso-2010-regehr-ub',
+    '04-guia_curso-2011-lattner-ub',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '09-2026-jls27',
+    '10-2026-the-rust-reference-print',
   ],
   lecturas: ['jorgensen-2020-x86-64-assembly-ubuntu', 'carter-2019-pc-assembly-language'],
 });
@@ -1777,7 +1793,7 @@ const segmentacion = planificar({
     {
       id: 'riesgo-de-control',
       compromiso:
-        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las cuatro salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo o intercalar hilos.',
+        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las seis salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo, intercalar hilos, quitar el salto o seguir por los dos caminos, con el hueco de retardo visto en código MIPS.',
     },
     {
       id: 'riesgo-estructural',
@@ -1839,6 +1855,13 @@ const segmentacion = planificar({
     'cmu-15213-2015-10-optimization',
     'travisdowns-2019-speed-limits',
     'valvano-2014-ebook-c10-fsm',
+    'mit-6172-2018-lec01',
+    'mit-6172-2018-lec10',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    'agner-fog-2025-instruction-tables',
+    'agner-fog-2026-microarchitecture',
+    'amd-2023-sog-zen4-57647',
+    'riscv-2026-isa-spec',
   ],
   lecturas: [
     'ref-hennessy-patterson-2017-caqa-6ed',
@@ -2510,7 +2533,7 @@ const coherencia = planificar({
     {
       id: 'dos-contadores',
       compromiso:
-        'Por qué dos hilos que incrementan cada uno su propio contador tardan entre 0,22 y 0,30 s si los contadores están en la misma línea de 64 bytes y entre 0,07 y 0,11 s si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
+        'Por qué dos hilos que incrementan cada uno su propio contador tardan unos 1,6 nanosegundos por suma si los contadores están en la misma línea de 64 bytes y unos 0,5 si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
     },
     {
       id: 'copias-que-envejecen',
@@ -2610,7 +2633,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión los dos hilos leyeron 0 en decenas de miles de los dos millones de rondas de la prueba SB, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',
@@ -3144,7 +3167,8 @@ const registrosDelHardware = planificar({
     },
     {
       id: 'volatile-en-cpp',
-      compromiso: 'Qué usos de `volatile` retiró C++20 con la propuesta P1152 de JF Bastien, y por qué.',
+      compromiso:
+        'Qué usos de `volatile` declaró obsoletos C++20 con la propuesta P1152 de JF Bastien, por qué, y cuál de ellos rehabilitó C++23.',
     },
     {
       id: 'tipos-de-memoria-y-barreras',

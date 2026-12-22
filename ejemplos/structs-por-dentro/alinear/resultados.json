@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/alinear",
+  "huella": "b1e5b862168ab2b5e0c682ebebaf5df6a07cf8420dc47f3223ff1fb20fa6e444",
+  "huellas": {
+    "manifiesto": "16b3c3eb0cd050b7b00121b6246cdefdc7969ba7cdf623dcd06b9589492b668b",
+    "archivos": [
+      {
+        "nombre": "alinear.c",
+        "huella": "48d601195203e038740b4370afff9e1f0f5672660fc24b5321f974fc55656c2a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:44.192Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 alinear.c -o alinear && setarch -R ./alinear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno, 64 bytes; los cuatro, 256\nen la pila sobran: 0 0 0 0\ncon malloc:        32 48 0 16\ncon aligned_alloc: 0 0 0 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-/** Cómo escribe el libro los números y los tamaños que calculan los instrumentos de discos. */
+/** Cómo escribe el libro los números y los tamaños que calculan los instrumentos de discos. (ensayo de la CI) */
 
 import { numeroEscrito } from '../../texto/numeros.ts';
 

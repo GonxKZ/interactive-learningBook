@@ -89,13 +89,27 @@ describe('el recorrido', () => {
   });
 });
 
+describe.each(ESTADOS)('al descomponerlo con $vivos procesos', (estado) => {
+  it('cada hilo se levanta con las entradas de las que sale y con los marcos a los que llega', () => {
+    const vivos = montaje(estado).solidos.filter((uno) => uno.forma === 'hilo');
+    const { aparte, turno } = solido(estado, 'marcos');
+    expect(aparte).toBeDefined();
+    expect(vivos).toHaveLength(estado.vivos);
+    for (const hilo of vivos) {
+      expect(hilo).toMatchObject({ aparte, turno });
+      expect(solido(estado, hilo.id.replace('-hilo', '-tablas'))).toMatchObject({ aparte, turno });
+    }
+  });
+});
+
 describe('en la hoja', () => {
   /** Las esquinas de cada sólido con cuerpo, y la de su última copia. */
-  const esquinas = (uno: Solido): readonly V3[] => {
+  const esquinas = (uno: Solido, despiece: 0 | 1): readonly V3[] => {
     if (!('mide' in uno)) return [];
     const [ancho, alto, fondo] = uno.mide;
     const { cuantas = [1, 1, 1], paso = [0, 0, 0] } = uno.copias ?? {};
-    const [x, y, z] = uno.en;
+    const [ax, ay, az] = uno.aparte ?? [0, 0, 0];
+    const [x, y, z] = [uno.en[0] + despiece * ax, uno.en[1] + despiece * ay, uno.en[2] + despiece * az];
     return [0, 1].flatMap((i) =>
       [0, 1].flatMap((j) =>
         [0, 1].map((k): V3 => [
@@ -107,11 +121,11 @@ describe('en la hoja', () => {
     );
   };
 
-  it.each(ESTADOS)('cabe entero, con %o', (estado) => {
+  it.each(ESTADOS)('cabe entero, montado y descompuesto, con %o', (estado) => {
     const { pose, solidos } = montaje(estado);
     const camara = camaraDe(pose, { ancho: 4, alto: 3 });
     const fuera = solidos.filter((uno) =>
-      esquinas(uno).some((esquina) => {
+      [...esquinas(uno, 0), ...esquinas(uno, 1)].some((esquina) => {
         const { x, y } = proyectar(camara, esquina);
         return Math.min(x, y) < 0.03 || Math.max(x, y) > 0.97;
       }),

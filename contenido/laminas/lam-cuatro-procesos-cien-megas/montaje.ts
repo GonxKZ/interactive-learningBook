@@ -36,6 +36,9 @@ export const KB_POR_UNIDAD = 10_240;
 
 const escrito = (texto: string, cuerpo: number, z = 0): Impreso => ({ texto, en: [0, z], cuerpo });
 
+/** Las entradas, los hilos y los marcos se levantan a la vez y lo mismo: el hilo los une. */
+const ENLAZADO = { aparte: [0, 1.6, 0], turno: 0.1 } satisfies Pick<Solido, 'aparte' | 'turno'>;
+
 const LADO = 160;
 const PASO = 0.1;
 const GRUESO_DE_LA_PLACA = 0.4;
@@ -64,8 +67,7 @@ const MEMORIA: readonly Solido[] = [
     tono: 0.3,
     luz: 0.35,
     copias: { cuantas: [LADO, 1, LADO], paso: [PASO, 0, PASO], menos: EL_DE_FUERA },
-    aparte: [0, 1.2, 0],
-    turno: 0.1,
+    ...ENLAZADO,
   },
   {
     id: 'marco-de-fuera',
@@ -101,7 +103,6 @@ const PUESTOS: readonly Puesto[] = [
 const FICHA = 0.15;
 
 function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solido[] {
-  const fuera: V3 = [-mirando * 2.4, 0, 0];
   return [
     {
       id: `${id}-ficha`,
@@ -111,8 +112,6 @@ function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solid
       mide: [9, FICHA, 7.4],
       material: 'carton',
       tono: 0.3,
-      aparte: fuera,
-      turno: 0.2,
       impresos: [escrito(rotulo, 1.1, 2.9)],
     },
     {
@@ -124,8 +123,7 @@ function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solid
       material: 'papel',
       tono: 0.2,
       copias: { cuantas: [10, 1, 5], paso: [0.4, 0, 0.9] },
-      aparte: [-mirando * 2.4, 1.6, 0],
-      turno: 0.3,
+      ...ENLAZADO,
     },
     {
       id: `${id}-propias`,
@@ -137,7 +135,7 @@ function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solid
       tono: 0.3,
       luz: 0.9,
       copias: { cuantas: [3, 1, 4], paso: [0.45, 0, 0.45] },
-      aparte: [-mirando * 2.4, 3, 0],
+      aparte: [0, 3, 0],
       turno: 0.4,
     },
     {
@@ -145,12 +143,12 @@ function proceso({ id, rotulo, en: [x, y, z], mirando }: Puesto): readonly Solid
       pieza: `${id}/entradas`,
       forma: 'hilo',
       en: [x + mirando * 3.6, y + FICHA, z - 0.6],
-      hasta: [-mirando * 8.2, GRUESO_DE_LA_PLACA, z * 0.75],
+      hasta: [-mirando * 7.9, GRUESO_DE_LA_PLACA + 0.1, z * 0.75],
       radio: 0.07,
       arco: 2,
       material: 'papel',
       tono: -0.5,
-      turno: 0.3,
+      ...ENLAZADO,
     },
   ];
 }

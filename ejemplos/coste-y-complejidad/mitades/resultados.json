@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/mitades",
+  "huella": "56cf9b3beb1ef0b9a076d1a6dddc642386e63d48cf1dff443e0c9ac740c30a07",
+  "huellas": {
+    "manifiesto": "151b8bdd270c37cf620d828688a3f3a917394b0ab200ed82bcbf78fe00294f5b",
+    "archivos": [
+      {
+        "nombre": "mitades.c",
+        "huella": "60f9c10cfb2a81a81fc503ec141432d17a54a0c49f36a41fa17d194872b7120c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:10:36.083Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 mitades.c -o mitades && ./mitades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      1 numeros:  1 preguntas como mucho\n     32 numeros:  6 preguntas como mucho\n   1024 numeros: 11 preguntas como mucho\n  32768 numeros: 16 preguntas como mucho\n1048576 numeros: 21 preguntas como mucho\n",
+      "errores": ""
+    }
+  ]
+}

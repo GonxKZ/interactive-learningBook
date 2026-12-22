@@ -1,0 +1,721 @@
+Pide a tu ordenador que sume 0,1 y 0,2 y que compare el resultado con 0,3. Aquí está la pregunta en C:
+
+<Codigo ejemplo="coma-flotante/tres-lenguajes" archivo="decimo.c" />
+
+El formato `%.17g` pide a `printf` hasta diecisiete cifras. La segunda línea imprime 1 si las dos partes son iguales y 0 si no lo son. En Python y en JavaScript la pregunta es la misma, y contestan con la palabra «falso» en inglés:
+
+<Codigo ejemplo="coma-flotante/tres-lenguajes" archivo="decimo.py" />
+
+<Codigo ejemplo="coma-flotante/tres-lenguajes" archivo="decimo.js" />
+
+<Salida ejemplo="coma-flotante/tres-lenguajes" paso="en-c" />
+
+<Salida ejemplo="coma-flotante/tres-lenguajes" paso="en-python" />
+
+<Salida ejemplo="coma-flotante/tres-lenguajes" paso="en-javascript" />
+
+A los tres les sobra un 4 en la decimoséptima cifra. Si fallara uno solo, buscaríamos el error en ese lenguaje. Tres lenguajes hechos por gente distinta que se equivocan en la misma cifra están siguiendo la misma regla.
+
+Y no se equivocan con todas las sumas.
+
+<Predice
+  id="cuantas-se-cumplen"
+  pregunta="Un programa en C comprueba si `0.1 + 0.2 == 0.3`, si `0.1 + 0.3 == 0.4`, si `0.1 + 0.7 == 0.8` y si `0.5 + 0.25 == 0.75`. A mano se cumplen las cuatro. ¿Cuántas se cumplen en la máquina?"
+  ejemplo="coma-flotante/a-veces-si"
+  paso="ejecutar"
+>
+  <Opcion salida="se cumplen 0">Ninguna</Opcion>
+  <Opcion salida="se cumplen 1">Una</Opcion>
+  <Opcion salida="se cumplen 2">Dos</Opcion>
+  <Opcion salida="se cumplen 3">Tres</Opcion>
+  <Respuesta>
+
+Dos, la segunda y la cuarta. El 0,1 está en una suma que sale bien y en dos que salen mal, así que echarle la culpa a él no lo explica todo.
+
+<Salida ejemplo="coma-flotante/a-veces-si" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Cuando acabes el apartado sobre el redondeo podrás explicar las cuatro líneas, una por una. Antes hay que saber qué guarda la máquina cuando escribes `0.1`, y para eso hace falta inventar una manera de guardar números con coma en una fila de bits.
+
+## Contar no llega para medir
+
+<Desarrolla tema="no-bastan-los-enteros" />
+
+Hasta aquí, todos los números del libro eran enteros. En <C id="leer-un-programa">Leer un programa en C</C>, `17 / 4` daba 4 y el cuarto que faltaba se perdía.
+
+Hay un arreglo que se usa mucho, elegir una unidad tan pequeña que todo sea un número entero de ellas. Los bancos cuentan céntimos. Un simulador de procesadores puede contar cuartos de nanosegundo, que es lo que dura un <T id="ciclo-de-reloj">ciclo de reloj</T> a 4 GHz. En esa unidad, un año son 126 230 400 000 000 000 cuartos, y todavía cabe en un entero de 64 bits, que llega a unos 18 trillones.
+
+El arreglo se rompe al operar, porque el cuadrado de ese número tiene 35 cifras. Y los cuadrados salen enseguida. Para saber a qué distancia están dos partículas se elevan al cuadrado las separaciones en cada eje, se suman y se saca la raíz. Si las distancias de un problema ocupan quince órdenes de magnitud, sus cuadrados ocupan treinta y sus cubos cuarenta y cinco, aunque el resultado final vuelva a ser un número corriente. Un formato para calcular necesita mucho margen por arriba y por abajo para que esas cuentas intermedias no se salgan. El que usan hoy casi todos los programas va, más o menos, de $10^{-308}$ a $10^{308}$ <F id="kahan-1997-ieee754-status" en="p. 4, «Span and Precision»" />.
+
+Los enteros tienen además un problema de finura. La distancia entre un entero y el siguiente es siempre 1. Contando estrellas de una galaxia, una de más o de menos no le importa a nadie. Midiendo el grosor de un pelo en milímetros, 1 es una barbaridad.
+
+## Una coma que no se mueve
+
+<Desarrolla tema="coma-fija" />
+
+Para guardar decimales no hace falta ningún invento. Coge un entero de 32 bits y acuerda que los 16 de abajo cuentan fracciones. Eso es la <Define id="coma-fija">coma fija</Define>: un entero corriente y un acuerdo sobre cuánto vale cada uno de sus pasos.
+
+*Doom*, en 1993, guardaba así los números que no eran enteros. Su código llama `fixed_t` a ese tipo. Tenía que funcionar también en los PC que no llevaban una unidad de coma flotante, la parte del procesador que calcula con decimales <F id="15_gui_2010_sanglard_doom_classic_renderer" en="«Walls», nota sobre el FPU" />. En el formato de *Doom*, cada paso vale 1/65 536. El 1,5 se guarda como 98 304, que son 65 536 y la mitad. El sumador del procesador suma enteros, como siempre, y no sabe que hay una coma. Solo lo sabe quien escribe el programa.
+
+<Codigo ejemplo="coma-flotante/coma-fija" archivo="fija.c" />
+
+`UNO` es el número de pasos que hay en una unidad. Las sumas no necesitan nada especial. En el producto, cada factor trae sus 65 536 pasos por unidad y el resultado los lleva dos veces, así que se divide una vez entre `UNO`. El producto se calcula en 64 bits (`int64_t`) porque antes de dividir no cabría en 32.
+
+<Salida ejemplo="coma-flotante/coma-fija" paso="ejecutar" />
+
+La suma y el producto salen exactos. Las dos últimas líneas enseñan hasta dónde llega el invento. Una cienmilésima no completa ni un paso y se queda en 0. Por arriba, el formato se acaba antes de llegar a 32 768.
+
+El paso mide lo mismo en todas partes, unas quince millonésimas. Para una pared a 30 000 unidades es una finura que nadie va a notar. En cambio, si quieres guardar 0,00002, lo más parecido que hay por debajo es un solo paso, 0,0000153, y has perdido casi la cuarta parte. Puedes repartir los bits de otra manera, con más a la derecha de la coma y menos a la izquierda, pero el reparto vale para todos los números del programa, los grandes y los pequeños.
+
+El capítulo <C id="tres-dimensiones-sin-gpu">Tres dimensiones sin GPU</C> cuenta qué se podía dibujar así.
+
+## Una coma que se mueve con cada número
+
+<Desarrolla tema="notacion-cientifica-en-base-dos" />
+
+¿Y si cada número trajera su propio reparto? A mano ya lo hacemos. Al escribir $6{,}5 \cdot 10^{-3}$ y $6{,}5 \cdot 10^{20}$ ponemos por un lado las cifras y por otro un exponente que dice dónde cae la coma. El número enorme y el diminuto ocupan lo mismo en el papel.
+
+Para hacerlo en binario falta saber qué valen las cifras que hay a la derecha de la coma. La regla es la de <C id="enteros">Cómo se guarda un entero</C>, donde cada posición vale la mitad que la de su izquierda, y basta con seguir bajando: después de los unos vienen los medios, los cuartos y los octavos. El número binario 110,1 es 4 + 2 + 1/2, o sea 6,5.
+
+Mueve ahora la coma hasta dejar una sola cifra delante. Queda 1,101 y, como la coma ha pasado por encima de dos cifras, hay que multiplicar por $2^2$ para compensarlo:
+
+$$
+6{,}5 = 110{,}1_2 = 1{,}101_2 \times 2^2
+$$
+
+El 2 pequeño avisa de que las cifras están en base dos. El número 1,101 en binario es 1 + 1/2 + 1/8, que en decimal se escribe 1,625, y efectivamente 1,625 · 4 = 6,5. A ese 1,625 se le llama <Define id="significando">significando</Define>. El 2 de arriba es el exponente.
+
+En muchos libros y en mucho código verás *mantisa* donde aquí pone significando. La palabra viene de las tablas de logaritmos, donde era la parte decimal de un logaritmo, que es otra cosa. David Goldberg contaba ya en 1991 que *significand*, un término de Forsythe y Moler de 1967, la había sustituido casi en todas partes <F id="goldberg-1991-floating-point" en="p. 174, nota 2" />.
+
+Un número guardado como signo, significando y exponente es un número de <Define id="coma-flotante">coma flotante</Define>. La coma flota porque el exponente la lleva a un lugar distinto en cada número.
+
+Fabien Sanglard quería explicar esto en un libro sobre *Wolfenstein 3D* sin recurrir a la fórmula y propuso un dibujo <F id="sanglard-2017-floating-point-visual" en="«A different way to explain…»" />. El exponente elige una ventana entre dos potencias de dos seguidas: de 1 a 2, de 2 a 4, de 4 a 8. El significando dice en qué punto de la ventana estás. El 6,5 cae en la ventana que va de 4 a 8, y ha recorrido cinco octavos de ella, porque 4 + 5/8 · 4 = 6,5. Esos cinco octavos son 0,625, justo la parte del significando que va detrás de la coma. La fórmula va bien para calcular. La ventana va mejor para ver qué números hay.
+
+No están todos. Quédate solo con tres cifras binarias de significando y con los exponentes −1, 0, 1 y 2. En cada ventana caben cuatro números, ya que la primera cifra es un 1 y las otras dos se pueden elegir de cuatro maneras: 1,00, 1,01, 1,10 y 1,11. Con cuatro ventanas salen dieciséis números positivos.
+
+| Ventana | con 1,00 | con 1,01 | con 1,10 | con 1,11 |
+|---|---|---|---|---|
+| de 0,5 a 1 | 0,5 | 0,625 | 0,75 | 0,875 |
+| de 1 a 2 | 1 | 1,25 | 1,5 | 1,75 |
+| de 2 a 4 | 2 | 2,5 | 3 | 3,5 |
+| de 4 a 8 | 4 | 5 | 6 | 7 |
+
+Son los que dibuja Goldberg en su primera figura <F id="goldberg-1991-floating-point" en="p. 175 y 176, figura D-1" />. Quien quiera guardar 3,2 en este formato tendrá que conformarse con 3. Y el 0 no está, porque ningún número que empiece por 1 vale 0. Ese agujero tiene arreglo, y le toca su turno más abajo.
+
+En el instrumento eliges tú cuántos bits hay para el exponente y cuántos para la fracción, que es la parte del significando que va detrás de la coma. Escribe un número y avanza paso a paso: primero encuentra la ventana, después mide el punto exacto dentro de ella y al final mira qué dos números del formato tiene a los lados.
+
+<Instrumento id="ins-formato-a-medida" escena="seis-y-medio" />
+
+Prueba a quitarle un bit de fracción sin cambiar nada más. El 6,5 deja de existir en ese formato y el instrumento tiene que elegir entre 6 y 7. Ahora devuélvele el bit y quítale uno de exponente. Las ventanas de los extremos desaparecen y las que quedan tienen los mismos números que antes.
+
+## Cómo se reparten los bits
+
+<Desarrolla tema="formatos-de-ieee-754" />
+
+El formato de dieciséis números ha salido de dos decisiones nuestras, cuántas cifras tiene el significando y hasta dónde llega el exponente. Durante años, cada fabricante tomó las suyas. Un programa que acertaba en una máquina daba otra cosa en la de al lado, y hacia 1977 William Kahan contaba más de una docena de aritméticas en venta <F id="kahan-1997-ieee754-status" en="p. 1" />. La norma IEEE 754 las sustituyó por una en 1985. Dice qué bits tiene cada formato y qué resultado tiene que dar cada operación <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.4, p. 167" />.
+
+Dos de sus formatos están en todas partes. El de 32 bits se llama binary32 y el de 64, binary64. <Epi c="abi">En x86-64, el `float` de C es el primero y el `double` es el segundo</Epi> <F id="system-v-2025-amd64-psabi" en="§3.1.2, figura 3.1" />. <Epi c="norma">La norma de C exige menos: describe los tipos de coma flotante con una base, una precisión y un exponente, y deja que cada implementación ponga los valores</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3" />. <Epi c="norma">También deja hacer las cuentas intermedias con más cifras que las del tipo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3, párr. 26" />. Si le pides a GCC que use la unidad x87, la más antigua de las que llevan los procesadores x86, el primer programa del capítulo contesta que 0,1 + 0,2 es igual a 0,3. En <C id="error-numerico">Cuando sumar está mal</C> verás otro programa que cambia así.
+
+<Comparativa titulo="Los dos formatos que más se usan">
+
+| | binary32, `float` | binary64, `double` |
+|---|---|---|
+| Bits de signo | 1 | 1 |
+| Bits de exponente | 8 | 11 |
+| Bits de fracción | 23 | 52 |
+| Cifras binarias del significando | 24 | 53 |
+| Lo que se suma al exponente | 127 | 1023 |
+| Exponentes de los números normales | de −126 a 127 | de −1022 a 1023 |
+| El número más grande | $3{,}4 \cdot 10^{38}$ | $1{,}8 \cdot 10^{308}$ |
+| Cifras decimales de precisión | entre 6 y 9 | entre 15 y 17 |
+
+</Comparativa>
+
+Las cifras salen de la tabla de Goldberg <F id="goldberg-1991-floating-point" en="tabla D-1, p. 191 y 192" /> y de la de Kahan <F id="kahan-1997-ieee754-status" en="p. 4" />. Dos filas piden una explicación. ¿Cómo es que con 23 bits se guardan 24 cifras? ¿Y qué es eso de sumarle algo al exponente?
+
+Lo primero es un ahorro. En binario, la primera cifra de un significando tiene que ser un 1, porque si fuera un 0 seguirías moviendo la coma hasta encontrar un 1. Como se sabe de antemano, no se guarda. En los bits va solo la fracción, y el 1 de delante lo pone la máquina al leer el número. Se le llama bit oculto. Quien primero lo publicó, en 1967, se apellidaba también Goldberg, I. Bennett, y Donald Knuth atribuye la idea a Konrad Zuse <F id="goldberg-1991-floating-point" en="p. 191, nota 1" />.
+
+Lo segundo es una manera de guardar exponentes negativos. Ya conoces el <T id="complemento-a-dos">complemento a dos</T>, y aquí se eligió otra: al exponente se le suma una cantidad fija antes de guardarlo y se le resta al leerlo. Esa cantidad es el sesgo, 127 en binary32 y 1023 en binary64, y el campo que la lleva sumada es el <Define id="exponente-sesgado">exponente sesgado</Define>. El exponente 2 del 6,5 se guarda como 129 y un −4 se guarda como 123. A cambio, los números quedan ordenados por sus bits, que es útil y lo verás hacia el final.
+
+Con ocho bits se puede escribir desde 0 hasta 255, y los exponentes de −126 a 127 usan solo del 1 al 254. El 0 y el 255 están reservados para casos especiales, y los números que no son un caso especial se llaman normales.
+
+Aquí está el 6,5 entero, tal como lo guarda un `float`. Toca cada campo.
+
+<Diseccion id="dis-seis-y-medio" />
+
+El programa siguiente hace a mano esa lectura. Copia los cuatro bytes del `float` a un entero sin signo, separa los campos con los <T id="desplazamiento-de-bits">desplazamientos</T> y las <T id="mascara-de-bits">máscaras</T> de siempre y vuelve a montar el número.
+
+<Codigo ejemplo="coma-flotante/campos" archivo="campos.c" />
+
+`memcpy(&bits, &x, sizeof bits)` copia bytes de una dirección a otra sin mirar qué significan. Si hubiéramos escrito `bits = x`, C habría convertido el valor, y en `bits` habría un 6. La máscara `0x7fffff` son 23 unos y 8 388 608 es $2^{23}$, el número de posiciones que caben en una ventana. El `for` dobla el significando tantas veces como dice el exponente. Sirve para el 6,5 y para cualquier número normal a partir de 1. Con uno menor habría que dividir.
+
+<Ejecucion id="coma-flotante/campos" />
+
+<Salida ejemplo="coma-flotante/campos" paso="ejecutar" />
+
+La cuenta general, para cualquier número normal, cabe en una línea. Mueve el exponente de uno en uno y fíjate en que el resultado se dobla. Mueve después la fracción y verás que nunca se sale de la ventana.
+
+<Ecuacion id="ec-valor-de-un-flotante" />
+
+Y ahora, con los bits de verdad:
+
+<Bytes valor={6.5} tipo="float32" editable />
+
+Prueba tres cambios. Enciende el bit de más a la derecha y el número crece menos de una millonésima. Cambia los dos últimos bits del exponente, de 01 a 10, que es sumarle 1, y pasas de 6,5 a 13. Enciende el primero de todos y el número se vuelve negativo sin que cambie ningún otro bit, porque el signo va aparte.
+
+Un `double` es lo mismo con más sitio para el exponente y para la fracción. La lámina lo abre bit a bit.
+
+<Lamina id="lam-anatomia-de-un-double" recorrido="uno-y-medio" />
+
+## Los huecos se ensanchan al alejarse del cero
+
+<Desarrolla tema="cuantos-flotantes-hay" />
+
+<Predice
+  id="donde-hay-mas"
+  pregunta="¿Dónde hay más valores de tipo `float`, entre 1 y 2 o entre 1 000 000 y 2 000 000?"
+  ejemplo="coma-flotante/cuantos-hay"
+  paso="ejecutar"
+>
+  <Opcion salida="de 1000000 a 2000000 hay 8388608000000 pasos">Entre un millón y dos millones, porque ahí cabe un millón de veces más</Opcion>
+  <Opcion salida="de 1000000 a 2000000 hay 1000000 pasos">Entre 1 y 2, porque cerca del millón solo quedan los enteros</Opcion>
+  <Opcion salida="de 1000000 a 2000000 hay 8388608 pasos">Hay los mismos</Opcion>
+  <Respuesta>
+
+Los mismos, 8 388 608. Al doblar un número normal, su exponente sube en 1 y su fracción se queda igual. Por eso entre un número normal y su doble hay siempre los mismos pasos, estés donde estés.
+
+<Salida ejemplo="coma-flotante/cuantos-hay" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="coma-flotante/cuantos-hay" archivo="cuantos.c" />
+
+`patron` hace la misma copia de bytes que antes, y el programa cuenta restando patrones como si fueran enteros. Que esa resta cuente bien se justifica en <C id="coma-flotante" a="el-orden-ya-está-en-los-bits">el apartado sobre el orden</C>.
+
+En una ventana hay tantos números como fracciones distintas, $2^{23}$ en un `float` y $2^{52}$ en un `double`. La ventana de 2 a 4 mide el doble que la de 1 a 2 y tiene los mismos números dentro, así que están el doble de separados. En la siguiente, el doble otra vez.
+
+El mismo programa cuenta los que hay entre el 0 y el 1. Son 1 065 353 216 pasos, y desde el 0 hasta el mayor `float` hay 2 139 095 039. Casi la mitad de los `float` positivos están entre 0 y 1.
+
+Con eso puedes contestar a una pregunta que más de uno se ha encontrado en un programa que llevaba semanas funcionando.
+
+<Predice
+  id="contador-en-float"
+  pregunta="Un programa suma 1 veinte millones de veces a una variable `float` que empieza en 0, y después la imprime sin decimales. ¿Qué escribe?"
+  ejemplo="coma-flotante/mas-uno"
+  paso="ejecutar"
+>
+  <Opcion salida="20000000">`20000000`</Opcion>
+  <Opcion salida="19999998">Un número muy cercano a veinte millones, pero no exacto</Opcion>
+  <Opcion salida="16777216">`16777216`</Opcion>
+  <Opcion salida="inf">`inf`, porque se sale del formato</Opcion>
+  <Respuesta>
+
+Se para en 16 777 216, que es $2^{24}$. A partir de ahí los `float` van de dos en dos, el 16 777 217 no existe y la suma vuelve una y otra vez al número del que salió.
+
+<Salida ejemplo="coma-flotante/mas-uno" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="coma-flotante/mas-uno" archivo="contador.c" />
+
+El programa no avisa de nada. Suma 3 222 784 veces y el contador no se mueve. En esta tabla están las distancias entre un `float` y el siguiente en unas cuantas ventanas:
+
+| Ventana | Distancia entre vecinos |
+|---|---|
+| de 1 a 2 | 0,00000012 |
+| de 1024 a 2048 | 0,00012 |
+| de 524 288 a 1 048 576 | 0,0625 |
+| de 8 388 608 a 16 777 216 | 1 |
+| de 16 777 216 a 33 554 432 | 2 |
+
+En el laboratorio puedes acercarte a ese punto hasta ver los dos vecinos y el hueco que hay entre ellos. Suma 1 y mira adónde va a parar el resultado. Después suma 2.
+
+<Laboratorio id="lab01" escena="coma-flotante/el-hueco" />
+
+## El 0,1 no se acaba nunca en binario
+
+<Desarrolla tema="cero-coma-uno-no-existe" />
+
+Ya se puede contestar a qué guarda la máquina cuando escribes `0.1`. Busquemos sus cifras binarias. La primera después de la coma dice si el número tiene un medio, así que dóblalo y mira si llega a 1. Si llega, la cifra es 1 y te quedas con lo que sobra. Si no llega, es 0. Vuelve a doblar para la siguiente.
+
+| Lo que queda | Doblado | Cifra |
+|---|---|---|
+| 0,1 | 0,2 | 0 |
+| 0,2 | 0,4 | 0 |
+| 0,4 | 0,8 | 0 |
+| 0,8 | 1,6 | 1 |
+| 0,6 | 1,2 | 1 |
+| 0,2 | 0,4 | 0 |
+
+En la sexta fila vuelve a quedar 0,2, que ya había salido en la segunda. Desde ahí todo se repite, y el 0,1 en binario es 0,0001100110011… con el grupo 0011 hasta el infinito. Le pasa lo mismo que a 1/3 en decimal.
+
+¿Cuáles se acaban, entonces? Los que se pueden escribir como una suma de medios, cuartos, octavos y demás, es decir, un entero dividido entre una potencia de dos. El 0,1 es 1/10, y ningún entero partido por 2, por 4, por 8 o por $2^{1000}$ da 1/10, porque al 10 le sobra un factor 5 que una potencia de dos no tiene.
+
+<Predice
+  id="precios-exactos"
+  pregunta="Entre 0,00 € y 0,99 € hay cien precios con céntimos. ¿Cuántos tienen un número finito de cifras en binario?"
+  ejemplo="coma-flotante/precios"
+  paso="ejecutar"
+>
+  <Opcion salida="son 4 de 100">4</Opcion>
+  <Opcion salida="son 20 de 100">20</Opcion>
+  <Opcion salida="son 50 de 100">50</Opcion>
+  <Opcion salida="son 90 de 100">90</Opcion>
+  <Respuesta>
+
+Cuatro, los que no tienen céntimos sueltos o tienen 25, 50 o 75. De los demás se guarda otro número que se les parece mucho. Por eso conviene llevar las cuentas de dinero en céntimos enteros.
+
+<Salida ejemplo="coma-flotante/precios" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El programa dobla y tira la parte entera, igual que la tabla, con el resto en céntimos para no usar ni un número con coma:
+
+<Codigo ejemplo="coma-flotante/precios" archivo="precios.c" />
+
+Hay una regla para saberlo de un vistazo. Medio es 0,5, un cuarto es 0,25 y un octavo es 0,125. Al partir por la mitad un decimal que acaba en 5 sale otro que acaba en 5. Así que, si quitas los ceros del final y el último decimal no es un 5, el número no se acaba en binario. Si el último es un 5 hay que mirarlo, porque 0,15 acaba en 5 y tampoco se puede.
+
+Un `double` tiene 53 cifras binarias y las de 0,1 no terminan. Hay que cortar, y queda el número más cercano de los que existen. Los `double` valen siempre un entero partido por una potencia de dos, de modo que en decimal se pueden escribir enteros, sin puntos suspensivos. Esto es lo que hay de verdad en la memoria:
+
+<Codigo ejemplo="coma-flotante/el-decimo" archivo="exacto.c" />
+
+<Salida ejemplo="coma-flotante/el-decimo" paso="ejecutar" />
+
+`%016lx` escribe los 64 bits en <T id="hexadecimal">hexadecimal</T> y `%.55f` pide 55 decimales, que son los que tiene el `double` de 0,1. En la primera línea, donde escribiste 0.1 hay un número un poco mayor, y la diferencia aparece en el decimoctavo decimal. En el hexadecimal se ve el corte. Tras el signo y el exponente, `3fb`, viene una ristra de nueves, que es el grupo 1001 repetido, y acaba en `a` porque el último trozo se redondeó hacia arriba.
+
+La segunda línea es el mismo 0,1 escrito como `0.1f`, que en C es un `float`. Al guardarlo en un `double` no recupera lo que perdió, y por eso su hexadecimal acaba en siete ceros. Solo tiene bien los ocho primeros decimales.
+
+Las dos últimas líneas son la respuesta a la pregunta del principio. El `double` de 0,1 + 0,2 acaba en `4` y el de 0,3 acaba en `3`. Son vecinos, uno justo detrás del otro. Para `==`, dos vecinos son dos números distintos.
+
+### Por qué casi siempre escribe 0.1
+
+Lo guardado es 0,1000000000000000055… y, sin embargo, `print(0.1)` escribe 0.1 en Python. El lenguaje busca el texto más corto que, al leerlo de vuelta, da el mismo `double`. En C se puede imitar casi siempre probando con una cifra, con dos, con tres:
+
+<Codigo ejemplo="coma-flotante/mas-corto" archivo="corto.c" />
+
+`snprintf` escribe en un texto en lugar de en la pantalla, `atof` lee un número de un texto y `%.*g` toma la cantidad de cifras del argumento anterior.
+
+<Salida ejemplo="coma-flotante/mas-corto" paso="ejecutar" />
+
+Al `double` de 0,1 le basta una cifra para que nadie lo confunda con otro. El que sale de sumar 0,1 y 0,2 tiene al lado al de 0,3, así que el texto `0.3` ya está cogido y hacen falta las diecisiete cifras para distinguirlo. Con $2^{-44}$, en cambio, Python se arregla con dieciséis y este programa usa diecisiete. `%.16g` da el texto de dieciséis cifras más cercano, que se lee como otro número, y Python encuentra uno algo más lejano que sí vuelve al de partida. Diecisiete son suficientes para cualquier `double` y nueve para cualquier `float` <F id="goldberg-1991-floating-point" en="p. 237" />.
+
+## El redondeo elige entre dos vecinos
+
+<Desarrolla tema="redondeo" />
+
+Falta por saber por qué la suma cayó en el vecino equivocado. Pon los dos valores guardados uno debajo de otro y súmalos a mano, con todas sus cifras. La suma exacta no es un `double`. Está entre dos:
+
+```txt
+vecino de arriba   0,30000000000000004440892098…
+suma exacta        0,30000000000000001665334536…
+vecino de abajo    0,29999999999999998889776975…
+```
+
+Elegir uno de los dos vecinos es <Define id="redondeo">redondear</Define>. La norma IEEE 754 dice cómo se hace en la suma, la resta, el producto, la división y la raíz cuadrada: el resultado tiene que ser el mismo que si se calculara con infinitas cifras y al final se redondeara una sola vez <F id="kahan-1997-ieee754-status" en="p. 3" />. La máquina no guarda infinitas cifras, claro. Le basta con arrastrar unos pocos bits de más para saber de qué lado está el resultado <F id="goldberg-1991-floating-point" en="p. 195" />.
+
+Se redondea al más cercano. A la distancia entre dos vecinos se la llama <Define id="ulp">ulp</Define>, por *unit in the last place*, unidad en el último lugar. Si vas siempre al vecino más cercano, te equivocas como mucho en media ulp, porque más allá de la mitad del hueco el más cercano sería el otro. Cerca del 1, media ulp de un `double` es una diezmilbillonésima. Cerca de un millón es medio millón de veces mayor, porque el hueco también lo es.
+
+Ahora mide las distancias en nuestras tres líneas. Del exacto al de arriba hay 0,0000000000000000277555…, y del exacto al de abajo hay lo mismo, cifra por cifra. La suma de 0,1 y 0,2 cae justo en medio. Es un empate.
+
+Para los empates hay una regla: se elige el vecino par, el que tiene un 0 en el último bit. Los dos candidatos acaban en `3` y en `4`, que en binario son 0011 y 0100. Gana el que acaba en 0, y ese es 0,30000000000000004.
+
+Con números pequeños se ve de un vistazo. Aquí tienes otra vez el 6,5, en el formato de antes y en uno con un bit menos.
+
+<Instrumento id="ins-formato-a-medida" escena="un-bit-menos" />
+
+Y esta es la suma del principio, con todos sus bits:
+
+<Laboratorio id="lab01" escena="coma-flotante/un-decimo" />
+
+Avanza la suma paso a paso y párate cuando aparezcan los bits que no caben. Lo que queda fuera del significando es un 1 y nada detrás, la señal de que el resultado está en mitad del hueco.
+
+Con el `0.1 + 0.3 == 0.4` del principio pasa lo mismo. También es un empate, y ahí el vecino par resulta ser el `double` de 0,4. En `0.1 + 0.7` no hay empate: la suma exacta queda a un cuarto de ulp de 0,7999999999999999, que es el más cercano, y el `double` de 0,8 es el siguiente. Y 0,5 + 0,25 no necesita redondear nada, porque los tres números existen.
+
+### Por qué al par
+
+En el colegio se redondean las mitades hacia arriba, y para una cuenta suelta da igual. Piensa ahora en un contador con tres cifras decimales al que un programa le suma 0,125 y se lo quita después, una y otra vez. Está en 3,00. Subiendo las mitades, 3,125 se guarda como 3,13, y al quitarle 0,125 quedan 3,005, que se guardan como 3,01. Cada ida y vuelta deja una centésima de más. Con la regla del par, 3,125 se guarda como 3,12 y 2,995, como 3,00. El contador vuelve a su sitio. Goldberg recoge un teorema que lo asegura para cualquier pareja de números: después de la primera ida y vuelta, el valor ya no se mueve más <F id="goldberg-1991-floating-point" en="teorema 5, p. 186" />.
+
+<Epi c="implementacion">En glibc, la biblioteca de C con la que están hechos estos ejemplos, `printf` redondea igual al quitar decimales</Epi>. <Epi c="norma">C lo recomienda y no lo exige</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.23.6.1, párr. 13" />. Sorprende la primera vez:
+
+<Codigo ejemplo="coma-flotante/empates" archivo="empates.c" />
+
+<Salida ejemplo="coma-flotante/empates" paso="ejecutar" />
+
+El 0,5 baja y el 1,5 sube. El 2,5 baja y el 3,5 sube. La mitad de los empates van para cada lado y no hay una tendencia que se acumule.
+
+### Los otros tres modos
+
+El programa puede pedir otra regla. La norma define, además del más cercano, redondear hacia cero, hacia arriba y hacia abajo <F id="goldberg-1991-floating-point" en="«Rounding Modes», p. 209" />. En C se cambian con `fesetround`, de `<fenv.h>`:
+
+<Codigo ejemplo="coma-flotante/modos" archivo="modos.c" />
+
+Los nombres que empiezan por `FE_` son las constantes que esperan esos modos. `a`, `b` y `c` son `volatile` para que las sumas se hagan de verdad en cada vuelta y no las calcule el compilador por su cuenta, una sola vez y con el modo de siempre. Antes de imprimir se vuelve al modo normal, porque `printf` también redondea.
+
+Al compilador hay que avisarlo además de que el modo va a cambiar. <Epi c="norma">En C se avisa con la línea `#pragma STDC FENV_ACCESS ON`, y sin ella no hay nada prometido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.6.1, párr. 2" />. <Epi c="implementacion">GCC todavía no hace caso de esa línea y tiene en su lugar la opción `-frounding-math`, que su manual llama experimental</Epi> <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-frounding-math`, p. 259 del PDF" />. Con ella están compilados este programa y el siguiente.
+
+<Salida ejemplo="coma-flotante/modos" paso="ejecutar" />
+
+Redondeando hacia cero, 0,1 + 0,2 sí es igual a 0,3. A cambio, 0,1 + 0,3 deja de ser 0,4. Ningún modo arregla todas las sumas, porque el 0,1 sigue sin existir.
+
+Los modos hacia arriba y hacia abajo tienen un uso mejor. De cada cantidad se guardan dos números, uno que no llega y otro que se pasa, y cada operación da otro par. El resultado exacto queda siempre dentro. Eso se llama aritmética de intervalos <F id="goldberg-1991-floating-point" en="«Rounding Modes», p. 209" />.
+
+Repetir la cuenta entera dos veces, una con cada modo, no vale. Este programa calcula 0,9 · 0,9 − 0,3 · 2,7 de las dos maneras:
+
+<Codigo ejemplo="coma-flotante/intervalo" archivo="intervalo.c" />
+
+<Salida ejemplo="coma-flotante/intervalo" paso="ejecutar" />
+
+Con los `double` que hay guardados, el resultado exacto es $1{,}7 \cdot 10^{-17}$. Las dos primeras líneas lo dejan fuera, porque las dos son un cero. El de la primera sale con signo menos, que es lo que da la norma al restar dos números iguales redondeando hacia abajo <F id="kahan-1997-ieee754-status" en="p. 19" />. Al redondear hacia arriba suben los dos productos, y lo que han subido se va en la resta. Con los pares se cruza, y del extremo de abajo del primero se quita el de arriba del segundo.
+
+<Nota titulo="Un quinto modo">
+
+La norma C23 recoge además `FE_TONEARESTFROMZERO`, que va al más cercano y manda los empates lejos del cero, como en el colegio. Es opcional <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.6, párr. 13" />, y el `<fenv.h>` de glibc 2.43 para x86-64 no lo trae. RISC-V también lo tiene en sus instrucciones, con el nombre RMM <F id="riscv-2026-isa-spec" en="§6.1.2, tabla 26" />.
+
+</Nota>
+
+## Cuando el resultado no cabe
+
+<Desarrolla tema="ceros-e-infinitos" />
+
+Un `double` llega hasta $1{,}8 \cdot 10^{308}$. ¿Qué hace la máquina si le pides el doble? Con los enteros sin signo se daba la vuelta. Aquí hay un valor para eso, infinito, y se escribe con uno de los exponentes reservados: el campo entero a unos y la fracción a cero.
+
+<Codigo ejemplo="coma-flotante/bordes" archivo="bordes.c" />
+
+`DBL_MAX` es el `double` más grande y `%g` escribe el número con pocas cifras.
+
+<Salida ejemplo="coma-flotante/bordes" paso="ejecutar" />
+
+Mira las tres primeras líneas. El doble del máximo es `inf`. En cambio, el máximo más 1 es otra vez el máximo, porque allí arriba la distancia entre vecinos es de unos $2 \cdot 10^{292}$ y un 1 no se nota.
+
+Otra salida sería quedarse en el mayor número cuando algo se pasa. Es lo que hace el modo de redondear hacia cero. Prueba a calcular con él la media de dos números iguales, $1{,}5 \cdot 10^{308}$ y $1{,}5 \cdot 10^{308}$. La suma no cabe y se queda en $1{,}8 \cdot 10^{308}$. Al partirla por dos sale $9 \cdot 10^{307}$, una media con muy buen aspecto que es menor que los dos números. Con el modo de siempre sale infinito, y al menos sabes que ha pasado algo. Goldberg defiende el infinito por el mismo motivo <F id="goldberg-1991-floating-point" en="«Infinity», p. 199 y 200" />.
+
+Falta decidir dónde está la raya. El mayor número de un formato de ocho bits es el 240. Guarda en él un 247 y un 250.
+
+<Instrumento id="ins-formato-a-medida" escena="pasarse-del-mayor" />
+
+Las líneas cuarta y quinta dividen 1 entre cero. El resultado es infinito, que es adonde va 1/x cuando x se acerca a 0. IEEE 754 lo trata como un resultado y el programa sigue. <Epi c="norma">C por sí solo no llega a tanto. Su norma deja sin definir la división entre cero con cualquier tipo, y el infinito lo promete el anexo F, que adopta IEEE 754 para los compiladores que declaran seguirlo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6, y anexo F, §F.1" />.
+
+<Nota titulo="Con enteros puede morir">
+
+El mismo `1 / 0` con `int` no tiene un valor al que recurrir. <Epi c="norma">En C es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que puede pasar cualquier cosa">comportamiento indefinido</T></Epi>, y en x86-64 la instrucción de dividir enteros provoca una <T id="excepcion-del-procesador" adelanto="una interrupción de la marcha normal que el procesador lanza cuando no puede completar una instrucción">excepción del procesador</T>. Este programa divide primero con `double` y luego con `int`:
+
+<Codigo ejemplo="coma-flotante/entero-entre-cero" archivo="entre-cero.c" />
+
+<Salida ejemplo="coma-flotante/entero-entre-cero" paso="ejecutar" />
+
+Linux lo mata con un aviso que se llama `SIGFPE`, por *floating-point exception*. La de coma flotante era la división que ha funcionado.
+
+Lo he compilado con `-O0`, sin optimizar. Con `-O2`, el mismo programa no muere:
+
+<Salida ejemplo="coma-flotante/entero-entre-cero" paso="optimizado" />
+
+El compilador da por hecho que nadie divide enteros entre cero. Entonces 1 entre un entero solo puede dar 1, −1 o 0, y para saber cuál no hace falta dividir. Con un 0, que no contaba con ver, le sale 0. La norma permite las dos cosas.
+
+</Nota>
+
+### Dos ceros
+
+Queda el 1 / −0, que da menos infinito. El signo tiene su propio bit, así que hay dos patrones para el cero, uno con el bit de signo apagado y otro encendido. `==` dice que son iguales, y para casi todo lo son. La división entre cero es la única operación aritmética que los distingue <F id="kahan-1997-ieee754-status" en="p. 10" />.
+
+El signo guarda de qué lado se venía. Un número negativo tan pequeño que ya no cabe se convierte en −0, y su inverso, en −∞. Gracias a eso, 1 / (1 / x) devuelve x también cuando x es −∞, como se ve en la última línea de la salida, donde 1 entre −∞ da −0 <F id="goldberg-1991-floating-point" en="«Signed Zero», p. 201" />. Con un solo cero, a la vuelta habríamos llegado a +∞.
+
+## Cuentas que no tienen resultado
+
+<Desarrolla tema="nan" />
+
+0 / 0 podría ser cualquier cosa. Si dos cantidades se acercan a 0 a la vez, su cociente puede acercarse a 1, a 7 o a infinito, según cuál corra más. La norma contesta con un valor que significa «no hay número»: <Define id="nan">`NaN`</Define>, de *not a number*. Tiene el mismo exponente reservado que el infinito y cualquier fracción distinta de cero.
+
+Kahan enumera las siete operaciones que lo producen cuando sus datos son números <F id="kahan-1997-ieee754-status" en="p. 7" />: la raíz cuadrada de un negativo, 0 · ∞, 0 / 0, ∞ / ∞, ∞ − ∞, el resto de dividir algo entre 0 y el resto de dividir ∞ entre algo.
+
+<Codigo ejemplo="coma-flotante/sin-resultado" archivo="nan.c" />
+
+<Salida ejemplo="coma-flotante/sin-resultado" paso="gcc" />
+
+El `NaN` se contagia. En la quinta línea se le suma 1 y sigue siendo `NaN`, y así llega hasta el final de una cuenta larga, donde alguien puede verlo. No todas las máquinas lo han hecho así. La CDC 6600, de 1963, ya tenía unos valores «indefinidos», y el programa se paraba en cuanto tocaba uno <F id="kahan-1997-ieee754-status" en="p. 7" />.
+
+Las tres últimas líneas son la parte rara. Un `NaN` no es igual a nada, ni siquiera a sí mismo, así que `x == x` es falso y `x != x` es verdadero. Es la única clase de valor a la que le ocurre, y por eso `x != x` sirve para detectarlo en cualquier lenguaje que siga la norma <F id="kahan-1997-ieee754-status" en="p. 8" />. En C está además `isnan`, que se lee mejor. Ninguna de las dos funciona si se compila con `-ffast-math`, una opción con la que prometes que no habrá ningún `NaN`. Lo verás fallar en <C id="error-numerico">Cuando sumar está mal</C>. Y como todas las comparaciones de orden dan falso, `x < 1` y `x >= 1` son falsas a la vez. Con un `NaN` de por medio, negar «menor que» no da «mayor o igual que».
+
+<Nota titulo="El signo menos de la salida">
+
+GCC ha escrito `-nan` en las cinco líneas. Compilado con Clang, el mismo programa escribe otra cosa:
+
+<Salida ejemplo="coma-flotante/sin-resultado" paso="clang" />
+
+El bit de signo de un `NaN` no significa nada. <Epi c="implementacion">Cuando un procesador x86 saca un `NaN` de una cuenta entre números, pone siempre el mismo patrón, que tiene ese bit a 1. Si uno de los datos ya era un `NaN`, lo copia</Epi> <F id="intel-2026-sdm-vol1" en="§4.8.3.5, tabla 4-8, y §4.8.3.7" />. Clang ha hecho todas las cuentas al compilar menos la raíz, y sus `NaN` lo tienen a 0. Hay muchísimos `NaN`: con un `double`, cualquiera de los 9 007 199 254 740 990 patrones con el exponente a unos y la fracción distinta de cero.
+
+</Nota>
+
+Lo que sigue es un error muy fácil de cometer con ellos. Esta función busca el mayor de una lista, y a primera vista está bien:
+
+<Codigo ejemplo="coma-flotante/maximo" archivo="maximo.c" />
+
+<Predice
+  id="maximo-con-nan"
+  pregunta="Una lista tiene los valores 3, `NaN` y 5 y la otra tiene `NaN`, 3 y 5. ¿Qué devuelve `maximo` con cada una?"
+  ejemplo="coma-flotante/maximo"
+  paso="ejecutar"
+>
+  <Opcion salida="NaN en medio: 5, NaN al principio: 5">5 y 5, porque un `NaN` no es mayor que nada</Opcion>
+  <Opcion salida="NaN en medio: nan, NaN al principio: nan">`NaN` y `NaN`, porque se contagia</Opcion>
+  <Opcion salida="NaN en medio: 5, NaN al principio: nan">5 y `NaN`</Opcion>
+  <Respuesta>
+
+Depende de dónde esté. En medio, `lista[i] > mayor` es falso y el `NaN` se salta. Al principio, `mayor` empieza valiendo `NaN` y ninguna comparación vuelve a ser cierta. El contagio es cosa de las operaciones aritméticas, y aquí solo hay comparaciones.
+
+<Salida ejemplo="coma-flotante/maximo" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La misma lista desordenada de otra manera da otro máximo. A los algoritmos de ordenar les pasa algo parecido, porque dan por hecho que, si a no es menor que b, entonces es mayor o igual. Quien espere recibir algún `NaN` tiene que apartarlos antes.
+
+En el laboratorio puedes provocar un `NaN` y seguirlo por los cálculos siguientes.
+
+<Laboratorio id="lab01" escena="coma-flotante/sin-resultado" />
+
+## El hueco que rodea al cero
+
+<Desarrolla tema="subnormales" />
+
+Vuelve al formato de los dieciséis números. El menor es 0,5 y el siguiente, 0,625. Entre ellos hay 0,125, y sin embargo entre el 0 y el 0,5 no hay nada. Después de una fila de números cada vez más juntos, un hueco cuatro veces mayor.
+
+Ese hueco rompe una costumbre muy razonable. Antes de dividir entre una resta, uno comprueba que los dos números sean distintos <F id="goldberg-1991-floating-point" en="p. 203" />:
+
+```c
+if (x != y) z = 1 / (x - y);
+```
+
+En el formato de juguete, con x = 0,625 e y = 0,5, la resta vale 0,125, que cae en el hueco y se redondea a 0. Los números son distintos, su resta es cero y acabas de dividir entre cero. A un `float` le pasaría lo mismo cerca de $10^{-38}$, y en un PC se puede provocar:
+
+<Codigo ejemplo="coma-flotante/hueco" archivo="hueco.c" />
+
+La primera llamada a `probar` usa la máquina tal como arranca. Después, `_MM_SET_FLUSH_ZERO_MODE` cambia un ajuste del procesador para que todo resultado que caiga en el hueco se convierta en 0, aunque le quede más cerca el menor número normal. `resta` es `volatile` para que la calcule el procesador, con ese ajuste, y no el compilador.
+
+<Salida ejemplo="coma-flotante/hueco" paso="ejecutar" />
+
+Con el ajuste puesto, `x != y` y `x - y == 0` son ciertas a la vez. Sin él, la resta da $5 \cdot 10^{-39}$, un número que está dentro del hueco. ¿De dónde sale, si el menor `float` normal es $1{,}2 \cdot 10^{-38}$?
+
+El hueco existe porque el bit oculto obliga a empezar por 1. La solución es retirarlo en un caso. Cuando el campo del exponente está todo a cero, el significando empieza por 0 y el exponente es el mismo que el de la primera ventana, −126 en un `float`. Los números que se escriben así son los <Define id="subnormal">subnormales</Define>. En el formato de juguete son tres, 0,125, 0,25 y 0,375, separados igual que los de la primera ventana, y con la fracción a cero sale de paso el 0 que nos faltaba.
+
+<Lamina id="lam-recta-de-los-flotantes" recorrido="llenar-el-hueco" />
+
+Con los subnormales, dos números distintos nunca dan 0 al restarlos <F id="kahan-1997-ieee754-status" en="p. 15" />. El precio es que se va perdiendo precisión. Un `float` normal tiene siempre 24 cifras de significando. Un subnormal tiene las que queden después de los ceros de delante, hasta que solo queda una. El más pequeño de los `double`, $4{,}94 \cdot 10^{-324}$, es un único bit a 1, el último, y su mitad ya es 0. A este irse apagando poco a poco se le llama desbordamiento gradual hacia cero, *gradual underflow* en inglés.
+
+Fue la parte más discutida de IEEE 754 y, según Goldberg, probablemente la causa de que la norma tardara tanto en aprobarse. En 1991, cuando lo escribió, la mayoría de las máquinas rápidas que decían cumplirla se paraban al encontrar un subnormal y dejaban la cuenta a un programa <F id="goldberg-1991-floating-point" en="p. 203" />.
+
+<Laboratorio id="lab01" escena="coma-flotante/cerca-del-cero" />
+
+Parte de un número pequeño y ve dividiéndolo entre dos. Mientras es normal, la fracción no cambia y baja el exponente. Cuando el exponente se acaba, los bits de la fracción empiezan a correrse hacia la derecha y a caer por el borde.
+
+## Lo que tarda un producto con subnormales
+
+<Desarrolla tema="lo-que-cuestan-los-subnormales" />
+
+La discusión era sobre velocidad, así que vamos a medirla. El programa multiplica diez millones de veces y cada producto necesita el resultado del anterior, de modo que el tiempo total entre las vueltas es lo que tarda uno. El factor es 1 y el compilador no lo sabe, porque llega desde fuera. Así el número que se multiplica no cambia y sigue siendo normal, o subnormal, hasta el final.
+
+<Codigo ejemplo="coma-flotante/coste-subnormales" archivo="coste.c" />
+
+`timespec_get`, con `TIME_MONOTONIC`, da los segundos y nanosegundos de un reloj que nunca retrocede. `mejor` repite la medida cincuenta veces y se queda con la más rápida, porque lo que hacen los demás programas de la máquina solo puede retrasar.
+
+<Salida ejemplo="coma-flotante/coste-subnormales" paso="ejecutar" />
+
+<Epi c="observacion">En un Ryzen 9 8945HS, que tiene núcleos Zen 4 y va a unos 4 GHz, un producto normal tarda 0,76 ns, tres ciclos. Con un subnormal tarda entre 1,0 y 1,2 ns, uno o dos ciclos más.</Epi> Agner Fog dice lo mismo en su manual: en Zen 4, un resultado subnormal puede costar unos pocos ciclos <F id="agner-fog-2026-microarchitecture" en="p. 250" />. En los Sandy Bridge e Ivy Bridge de Intel eran de 140 a 150 <F id="agner-fog-2026-microarchitecture" en="p. 135" />, y de entonces viene su mala fama.
+
+La tercera línea repite la medida con dos ajustes que ofrece x86. FTZ (*flush to zero*) convierte en 0 los resultados subnormales, y es el que usaba el programa del apartado anterior. DAZ (*denormals are zero*) trata como 0 los datos que ya venían subnormales. Con los dos se recuperan los tres ciclos, a cambio de volver a abrir el hueco. El manual de Intel avisa de que FTZ no cumple IEEE 754 <F id="intel-2026-sdm-vol1" en="§10.2.3.3" />.
+
+¿De dónde salen los subnormales en un programa corriente? De algo que se va apagando. Este número pierde una décima parte en cada paso:
+
+<Codigo ejemplo="coma-flotante/amortiguar" archivo="amortiguar.c" />
+
+<Salida ejemplo="coma-flotante/amortiguar" paso="ejecutar" />
+
+`DBL_MIN` es el menor `double` normal. Por debajo de él, el número sigue bajando unos cientos de pasos más y se queda quieto antes de llegar al 0, en cinco veces el `double` más pequeño que existe. Nueve décimas de cinco son cuatro y media, y como el `double` de 0,9 se pasa un poco, al redondear vuelve a salir cinco. A partir de ahí, cada vuelta paga un producto lento y no cambia nada.
+
+Antes que encender FTZ, Kahan aconseja mirar los datos. En su ejemplo, una simulación del calor en una placa, sobra con empezar $10^{-30}$ grados más arriba. El resultado significa lo mismo y casi no aparecen subnormales <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />.
+
+## El orden ya está en los bits
+
+<Desarrolla tema="ordenar-flotantes-como-enteros" />
+
+Dejamos pendiente por qué se pueden contar los `float` restando sus patrones. Mira estos `double`, de menor a mayor, con sus bits al lado:
+
+<Codigo ejemplo="coma-flotante/orden" archivo="orden.c" />
+
+<Salida ejemplo="coma-flotante/orden" paso="ejecutar" />
+
+La columna de la izquierda también está ordenada. El exponente ocupa los bits de más peso, y un exponente mayor quiere decir una ventana más a la derecha. Dentro de la misma ventana deciden los bits de la fracción, que van detrás. Ese es el motivo de guardar el exponente con el sesgo sumado. En complemento a dos, los exponentes negativos empezarían por 1 y quedarían por encima de los positivos.
+
+Del último número de una ventana al primero de la siguiente también se pasa sumando 1. La fracción está toda a unos, el <T id="acarreo">acarreo</T> la pone a cero y sube al campo del exponente, que es exactamente lo que hay que hacer. Y si le sumas 1 al patrón del mayor `double`, sale el de infinito.
+
+Así que la resta de dos patrones de números positivos cuenta los pasos que hay entre ellos, y sumar 1 lleva al siguiente. Kahan señala que así un procesador puede ordenar listas de números y buscar en ellas sin tener unidad de coma flotante <F id="kahan-1997-ieee754-status" en="p. 3" />.
+
+Cuidado con los negativos. Su bit de signo está encendido, así que como enteros sin signo quedan por encima de todos los positivos, y entre ellos el orden es el contrario, porque un número más negativo tiene más valor absoluto. El −0 y el 0 son iguales y sus patrones no lo son. Y a los `NaN` les toca un lugar detrás del infinito que no quiere decir nada.
+
+## Hasta dónde se puede contar con un double
+
+<Desarrolla tema="enteros-dentro-de-un-double" />
+
+Un `float` se atascaba en $2^{24}$ porque su significando tiene 24 cifras. El de un `double` tiene 53, así que puede guardar sin error todos los enteros hasta $2^{53}$, que es 9 007 199 254 740 992. Más allá solo quedan los pares, después los múltiplos de 4 y así.
+
+<Codigo ejemplo="coma-flotante/enteros-grandes" archivo="grandes.c" />
+
+<Salida ejemplo="coma-flotante/enteros-grandes" paso="en-c" />
+
+El entero acabado en 993 se convierte en el acabado en 992 y el acabado en 995 en el acabado en 996. Los dos son empates y los dos van al vecino par.
+
+En C hay enteros de 64 bits y puedes evitarlo. En JavaScript, los números corrientes son todos `double`, también los que se escriben sin coma. Esto le pasa a quien recibe un identificador largo de una base de datos y lo lee tal cual:
+
+<Codigo ejemplo="coma-flotante/enteros-grandes" archivo="grandes.js" />
+
+<Salida ejemplo="coma-flotante/enteros-grandes" paso="en-javascript" />
+
+El último dígito ha cambiado y no ha habido ningún error. Por eso conviene mandar los identificadores largos como texto.
+
+## Los números de ocho bits, todos a la vista
+
+<Desarrolla tema="flotantes-bit-a-bit" />
+
+En un `double` hay demasiados números para verlos juntos. El curso de sistemas de la universidad Carnegie Mellon los enseña con un formato de ocho bits, uno de signo, cuatro de exponente y tres de fracción <F id="cmu-15213-2015-04-float" en="p. 17 y 18" />. Solo hay 256 patrones y tienen de todo: 224 normales, 14 subnormales, dos ceros, dos infinitos y 14 que son `NaN`.
+
+<Laboratorio id="lab01" escena="coma-flotante/todos-los-de-ocho-bits" />
+
+Recorre la recta de izquierda a derecha encendiendo y apagando bits y busca cuatro sitios. Primero, el 1, y mira cuánto falta hasta el siguiente. Segundo, el paso del 240, que es el mayor, al infinito. Tercero, el primer subnormal, que vale 1/512. Cuarto, el 0,1: en este formato no hay ninguno más cercano que 0,1015625.
+
+Cuando te sepas el de ocho bits, cambia de formato y haz lo mismo con un `double`. En la escena libre puedes tocar cualquier campo y repetir 0,1 + 0,2 con el modo de redondeo que quieras.
+
+<Laboratorio id="lab01" escena="coma-flotante/libre" />
+
+## Sumar 0,1 diez veces
+
+Con el modo de siempre, cada operación de este capítulo se equivoca como mucho en media ulp, y ese es el menor error posible para quien tiene que elegir entre los números que hay. Parece poca cosa. Prueba a hacer diez seguidas:
+
+<Codigo ejemplo="coma-flotante/diez-decimos" archivo="diez.c" />
+
+<Salida ejemplo="coma-flotante/diez-decimos" paso="ejecutar" />
+
+Diez décimos no hacen uno. Un bucle que espere a que `suma` sea igual a 1 para parar no para ahí. Y esto son diez sumas. Un programa de verdad hace millones, y a partir de cierto punto deja de estar claro qué cifras del resultado se pueden creer. De eso va <C id="error-numerico">Cuando sumar está mal</C>.
+
+## Ejercicios
+
+<Ejercicio id="codificar-un-numero" titulo="Escribe −6,25 como lo guarda un float" tipo="lapiz">
+
+Con lápiz y sin ordenador, escribe los 32 bits de −6,25 en binary32 y pásalos a hexadecimal.
+
+<Pista>
+
+Escribe primero 6,25 en binario, con la coma. Un cuarto es la segunda cifra detrás de ella.
+
+</Pista>
+
+<Solucion>
+
+6,25 es 4 + 2 + 1/4, o sea 110,01 en binario. Al mover la coma dos lugares queda $1{,}1001 \cdot 2^2$.
+
+- El signo es 1, porque es negativo.
+- El exponente es 2 y se guarda como 2 + 127 = 129, que en ocho bits es 10000001.
+- La fracción es lo que va detrás de la coma, 1001, completada con ceros hasta 23 bits.
+
+Queda `1 10000001 10010000000000000000000`. En grupos de cuatro, 1100 0000 1100 1000 y dieciséis ceros: `c0c80000`.
+
+Hay dos errores fáciles de cometer, guardar el 1 de delante, que se da por sabido, y poner 2 en el exponente sin sumarle 127. Puedes comprobarlo en el editor de bits de más arriba.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="formato-justo" titulo="El formato más pequeño que cuenta hasta mil" tipo="instrumento">
+
+En el instrumento del formato a medida, busca el formato con menos bits en total que tenga, exactos, todos los enteros de 0 a 1000. ¿Cuántos bits de exponente y cuántos de fracción necesita?
+
+<Instrumento id="ins-formato-a-medida" escena="contar-hasta-mil" />
+
+<Pista>
+
+Hay dos cosas que comprobar: que 999 no se redondee y que 1000 no se convierta en infinito. Cada una depende de un campo.
+
+</Pista>
+
+<Solucion>
+
+Cinco bits de exponente y nueve de fracción, quince con el signo.
+
+La fracción la decide el 999, que en binario es 1111100111, diez cifras. Con el bit oculto hacen falta nueve guardadas. El 1000 es más grande y no pide más, porque acaba en tres ceros.
+
+El exponente lo decide el tamaño. 1000 está en la ventana que va de 512 a 1024, así que su exponente es 9. Con cuatro bits el sesgo es 7 y el mayor exponente también es 7, demasiado poco. Con cinco, el sesgo es 15 y sobra.
+
+Quien se olvida del bit oculto contesta diez bits de fracción. Quien solo mira el 1000, que en binario es $1{,}111101 \cdot 2^9$, contesta seis y no se da cuenta de que con seis el 999 se guarda como 1000.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-siguiente" titulo="El double que viene después" tipo="codigo">
+
+Escribe en C una función `double siguiente(double x)` que devuelva el `double` que va justo detrás de `x`, para `x` finito y positivo, y también para el 0 sin signo, sin usar `nextafter`. Compruébala después con `nextafter`, de `<math.h>`, en 0, en 0,1, en 1, en 1024 y en el mayor `double`.
+
+<Pista>
+
+Copia los bits a un `uint64_t` con `memcpy`. El orden ya está hecho.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="coma-flotante/siguiente" archivo="siguiente.c" />
+
+<Salida ejemplo="coma-flotante/siguiente" paso="ejecutar" />
+
+Sumar 1 al patrón vale en todos los casos, también en los que cambian de ventana y en los dos extremos: detrás del 0 está el menor subnormal y detrás del mayor número está el infinito. Con negativos habría que restar 1, porque su orden va al revés, y −0 hay que tratarlo aparte.
+
+No vale escribir `uint64_t bits = x;`, que convierte el valor. Con `x` igual a 0,1 daría 0.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="particula-lejana" titulo="La partícula que no se mueve" tipo="diseno">
+
+Una simulación guarda la posición de cada partícula en un `float`, en metros, dentro de una caja de 10 km. Las partículas van a 5 cm por segundo y se mueven 128 veces por segundo. Quieres saber dónde está cada una con un error menor que un milímetro.
+
+¿Basta con un `float`? Calcula la distancia entre dos posiciones vecinas junto al borde lejano de la caja y lo que avanza una partícula en cada paso. Después propón un arreglo.
+
+<Pista>
+
+10 000 está en la ventana que va de 8192 a 16 384.
+
+</Pista>
+
+<Solucion>
+
+En esa ventana hay 8192 metros repartidos en $2^{23}$ pasos, o sea 1/1024 de metro, casi un milímetro. Al guardar una posición se pierde como mucho la mitad, medio milímetro, y parece que basta.
+
+Falta mirar el movimiento. En cada paso, la partícula avanza 0,05 / 128 = 0,00039 metros, menos de la mitad del hueco. El vecino más cercano al resultado es la posición de la que salió, así que no se mueve nunca. Este programa pone una partícula a 100 metros del origen y otra a 10 km y las mueve durante cien segundos:
+
+<Codigo ejemplo="coma-flotante/quieta" archivo="quieta.c" />
+
+<Salida ejemplo="coma-flotante/quieta" paso="ejecutar" />
+
+La lejana no ha avanzado ni un milímetro. La otra tampoco ha llegado a 105 metros, le faltan casi dos centímetros. Cada avance se redondeó un poco a la baja, siempre lo mismo, y 12 800 veces poco es bastante.
+
+Este otro programa prueba tres arreglos con la partícula lejana, que tendría que acabar en 10 005 metros:
+
+<Codigo ejemplo="coma-flotante/arreglos" archivo="arreglos.c" />
+
+<Salida ejemplo="coma-flotante/arreglos" paso="ejecutar" />
+
+El primero guarda en un entero la celda de un metro en la que está la partícula y, en un `float`, lo que lleva recorrido dentro de ella. Ese segundo número es pequeño y sus vecinos están muy juntos. Al cabo de los cien segundos se equivoca en una décima de milímetro, y la caja puede crecer hasta donde llegue el entero.
+
+El segundo usa `double`. Ocupa 8 bytes, lo mismo que la celda y el resto juntos, y es el más fácil de escribir y el que menos se equivoca.
+
+El tercero, la coma fija de 32 bits, sale mal. Su paso de 1/65 536 de metro sirve de sobra para decir dónde está la partícula, pero el avance vale 25,6 pasos, se guarda como 26 y ese poco de más se repite 12 800 veces. Al final son casi ocho centímetros.
+
+Es fácil comprobar que la posición cabe con la precisión pedida y olvidarse del avance. Pasa con cualquiera de los tres formatos.
+
+</Solucion>
+
+</Ejercicio>

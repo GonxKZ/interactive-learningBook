@@ -1,0 +1,41 @@
+{
+  "id": "sobrevivir-a-un-apagon/renombrar-a-medias",
+  "huella": "97cda1a1ed6ec53726b6feca06c33e04392b46778f789ac1dd0652788d9e346a",
+  "huellas": {
+    "manifiesto": "6ef410924228e3d303f3c0bde59bd3b44ba7f50d7460ccaa82dda8f3e860bd6d",
+    "archivos": [
+      {
+        "nombre": "fabricar.sh",
+        "huella": "92c3ec69d1f93b2ebc01bbb09a5019c4e88663615c31f6f902a6a97f090fff7b"
+      },
+      {
+        "nombre": "cortes.sh",
+        "huella": "debfc7a5989ee5daf87ca5b4fcad1484903ddd29c457c5d5d65bfbce3d178bba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:52:28.537Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "que-cambia",
+      "orden": "bash fabricar.sh && cmp -l antes.img despues.img | awk '{ print int(($1 - 1) / 4096) }' | sort -n | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      2 0\n      2 1\n      1 2\n      1 3\n      4 4\n      3 5\n",
+      "errores": ""
+    },
+    {
+      "id": "cortes",
+      "orden": "bash cortes.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llegan al disco              diario.txt   diario.tmp\nnada                         antiguo      moderno\nmapas                        antiguo      moderno\ndirectorio                   moderno      no existe\ninodo                        no existe    moderno\ndirectorio+mapas             moderno      no existe\ninodo+mapas                  no existe    moderno\ndirectorio+inodo             moderno      no existe\ndirectorio+inodo+mapas       moderno      no existe\n",
+      "errores": ""
+    }
+  ]
+}

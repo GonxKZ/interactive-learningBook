@@ -1,0 +1,54 @@
+{
+  "id": "errores-de-memoria/camara",
+  "huella": "e8752bf745d6349daa38ee4fc161fb35b846f238db3c1d7f78e1a2fe82ebe204",
+  "huellas": {
+    "manifiesto": "188e475a5be3f94e7d27b8d3fe1c0f6cf5f278c5a2df5489d5e9480f27eb127b",
+    "archivos": [
+      {
+        "nombre": "camara.c",
+        "huella": "b0e472accfc94cb1c1d369172c0e4d58e0f28ce386882835e4f6c79128b70df2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:33:34.015Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra camara.c -o camara && ./camara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sigo a la 7, en (10, 20)\nsigo a la 8, en (300, 400)\nla 8 está en (0, 400)\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra camara.c -o camara && ./camara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sigo a la 7, en (10, 20)\nsigo a la 8, en (300, 400)\nla 8 está en (0, 400)\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address camara.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|freed by|allocated by|camara.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in enfocar camara.c:26\n    #1 ‹B+0x128› in main camara.c:36\n‹A› is located 8 bytes inside of 12-byte region [‹A-0x8›,‹A+0x4›)\nfreed by thread T0 here:\n    #1 ‹B-0x9b› in muere camara.c:21\n    #2 ‹B+0x102› in main camara.c:34\npreviously allocated by thread T0 here:\n    #1 ‹B-0x227› in nace camara.c:13\n    #2 ‹B+0xe5› in main camara.c:30\nSUMMARY: AddressSanitizer: heap-use-after-free camara.c:26 in enfocar\n"
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c camara.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-dereference\nWanalyzer-use-after-free\n",
+      "errores": ""
+    }
+  ]
+}

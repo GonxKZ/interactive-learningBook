@@ -549,8 +549,10 @@ const costeYComplejidad = planificar({
   fuentes: [
     'dpv-2006-ch00',
     'dpv-2006-ch01',
+    'dpv-2006-ch02',
     'dpv-2006-ch08',
     'erickson-algorithms-2019',
+    'shaffer-2013-dsa-cpp-3ed',
     'slotin-2022-alg-08_external_memory_model',
     'mit-6851-lec7',
   ],
@@ -643,7 +645,7 @@ const enteros = planificar({
     {
       id: 'desbordar-con-signo-en-c',
       compromiso:
-        'Por qué desbordar un entero con signo en C es comportamiento indefinido y cómo eso permite a GCC 15.2 con `-O2` convertir `x + 1 > x` en «devuelve 1», mientras que con `-fwrapv` la misma línea devuelve 0 para `INT_MAX`.',
+        'Por qué desbordar un entero con signo en C es comportamiento indefinido y cómo eso permite a GCC 15.2, incluso con `-O0`, y a Clang 21 cuando optimiza convertir `x + 1 > x` en «devuelve 1», mientras que con `-fwrapv` la misma línea devuelve 0 para `INT_MAX`.',
     },
     {
       id: 'escribir-el-minimo',
@@ -686,6 +688,20 @@ const enteros = planificar({
     'system-v-2025-amd64-psabi',
     'riscv-2026-isa-spec',
     'intel-2025-sdm-vol2a',
+    '06-2013-wang-et-al-optimization-safe-systems-stack',
+    '05-1975-ritchie-c-reference-manual',
+    '05-1993-ritchie-hopl2-development-of-c-language-pdf',
+    'intel-2026-sdm-vol1',
+    '09-2026-python-library-stdtypes',
+    'von-neumann-1945-edvac',
+    'arm-2010-cortex-m4-dgug',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    'arm-2026-aapcs64',
+    '04-guia_curso-2010-regehr-ub',
+    '04-guia_curso-2011-lattner-ub',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '09-2026-jls27',
+    '10-2026-the-rust-reference-print',
   ],
   lecturas: ['jorgensen-2020-x86-64-assembly-ubuntu', 'carter-2019-pc-assembly-language'],
 });
@@ -736,7 +752,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'nand-y-nor',
       compromiso:
-        'Cómo se construyen las puertas NAND y NOR con transistores CMOS y por qué la NAND es la más barata.',
+        'Cómo se construyen las puertas NAND y NOR con cuatro transistores CMOS, por qué los pMOS van arriba y los nMOS abajo, qué se estropea si se cambian de sitio y por qué una Y cuesta dos transistores más que una NAND.',
     },
     {
       id: 'universalidad',
@@ -756,7 +772,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'ley-de-moore',
       compromiso:
-        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, y cuántos tienen los chips de los últimos años.',
+        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, cada cuánto se duplicaron de verdad según la tabla del propio manual y cuántos tienen los chips de los últimos años.',
     },
   ],
   prerrequisitos: ['enteros'],
@@ -781,6 +797,8 @@ const transistoresYPuertas = planificar({
     'shannon-1948-mathematical-theory-communication',
     'intel-2026-sdm-vol1',
     '02-bakhvalov-2024-perf-book-2ed',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    '17-2025-nvidia-rtx-blackwell-whitepaper',
   ],
 });
 
@@ -987,7 +1005,7 @@ const programaAlmacenado = planificar({
     {
       id: 'programar-era-cablear',
       compromiso:
-        'Qué problema tenían en 1945 en la Moore School, donde cambiar de cálculo obligaba a recablear la máquina, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de 1945.',
+        'Cómo se le daban las órdenes a una máquina de calcular en 1945, en tarjetas, en cinta o cableadas en paneles, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de aquel año.',
     },
     {
       id: 'memoria-y-direccion',
@@ -1027,7 +1045,7 @@ const programaAlmacenado = planificar({
     {
       id: 'codigo-que-se-modifica',
       compromiso:
-        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer vectores antes de que existieran los registros índice y cómo lo impide hoy el sistema operativo por defecto, comprobado en el anfitrión.',
+        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer una lista antes de que existieran los registros índice, cómo lo impide hoy el sistema operativo por defecto y cómo se le pide que lo permita, comprobado en el anfitrión.',
     },
     {
       id: 'cuello-de-botella',
@@ -1067,10 +1085,19 @@ const programaAlmacenado = planificar({
     'von-neumann-1945-edvac',
     'bartlett-2004-programming-ground-up',
     '05-1978-backus-liberated-from-von-neumann-style',
-    'cmu-15213-2015-05-machine-basics',
     'dive-into-systems-2020-c5-cpu',
+    '05-2005-wirth-good-ideas-through-the-looking-glass',
+    'lee-seshia-2025-embedded-systems-2ed',
+    'arm-2010-cortex-m4-dgug',
+    'amd-2023-sog-zen4-57647',
+    'intel-2025-sdm-vol2a',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2025-man-man2_mprotect',
+    '05-2003-aycock-brief-history-of-jit',
+    'turing-1936-computable-numbers',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
-  lecturas: ['carter-2019-pc-assembly-language'],
+  lecturas: ['cmu-15213-2015-05-machine-basics', 'carter-2019-pc-assembly-language'],
 });
 
 const comaFlotante = planificar({
@@ -1341,7 +1368,7 @@ const bytesYTexto = planificar({
     {
       id: 'secuencias-invalidas',
       compromiso:
-        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `C0 80`, y qué problemas trae aceptarlas.',
+        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `c0 ae`, y qué problemas trae aceptarlas.',
     },
     {
       id: 'longitud-y-normalizacion',
@@ -1393,6 +1420,13 @@ const bytesYTexto = planificar({
     'pike-thompson-1993-utf8-plan9',
     'pike-2003-utf8-history',
     'yergeau-2003-rfc3629-utf8',
+    'carter-2019-pc-assembly-language',
+    '05-1975-ritchie-c-reference-manual',
+    'slotin-2022-alg-07_alignment',
+    '09-2026-jls27',
+    '09-2017-jep-254-compact-strings',
+    '16_esp_2026_protobuf_binary_wire_encoding',
+    '06-2026-gcc-using-gnu-compiler-collection',
   ],
 });
 
@@ -1777,7 +1811,7 @@ const segmentacion = planificar({
     {
       id: 'riesgo-de-control',
       compromiso:
-        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las cuatro salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo o intercalar hilos.',
+        'Qué es un riesgo de control (después de un salto no se sabe qué buscar) y las seis salidas que enumera Mutlu: esperar, adivinar, usar un hueco de retardo, intercalar hilos, quitar el salto o seguir por los dos caminos, con el hueco de retardo visto en código MIPS.',
     },
     {
       id: 'riesgo-estructural',
@@ -1839,6 +1873,13 @@ const segmentacion = planificar({
     'cmu-15213-2015-10-optimization',
     'travisdowns-2019-speed-limits',
     'valvano-2014-ebook-c10-fsm',
+    'mit-6172-2018-lec01',
+    'mit-6172-2018-lec10',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    'agner-fog-2025-instruction-tables',
+    'agner-fog-2026-microarchitecture',
+    'amd-2023-sog-zen4-57647',
+    'riscv-2026-isa-spec',
   ],
   lecturas: [
     'ref-hennessy-patterson-2017-caqa-6ed',
@@ -2510,7 +2551,7 @@ const coherencia = planificar({
     {
       id: 'dos-contadores',
       compromiso:
-        'Por qué dos hilos que incrementan cada uno su propio contador tardan entre 0,22 y 0,30 s si los contadores están en la misma línea de 64 bytes y entre 0,07 y 0,11 s si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
+        'Por qué dos hilos que incrementan cada uno su propio contador tardan unos 1,6 nanosegundos por suma si los contadores están en la misma línea de 64 bytes y unos 0,5 si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
     },
     {
       id: 'copias-que-envejecen',
@@ -2610,7 +2651,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión los dos hilos leyeron 0 en decenas de miles de los dos millones de rondas de la prueba SB, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',
@@ -2754,7 +2795,7 @@ const dram = planificar({
     {
       id: 'latencia-frente-a-ancho-de-banda',
       compromiso:
-        'Por qué la memoria del anfitrión tarda unos 185 ns en un acceso aleatorio y aun así se lee de seguido a unos 47 GB/s, y qué parte de esa diferencia es paralelismo.',
+        'Por qué la memoria del anfitrión tarda más de 100 ns en un acceso aleatorio (unos 185 con páginas de 4 KiB, porque entonces cuenta también traducir la dirección) y aun así entrega decenas de gigabytes por segundo leyendo de seguido, y qué parte de esa diferencia es paralelismo.',
     },
     {
       id: 'subarrays',
@@ -3144,7 +3185,8 @@ const registrosDelHardware = planificar({
     },
     {
       id: 'volatile-en-cpp',
-      compromiso: 'Qué usos de `volatile` retiró C++20 con la propuesta P1152 de JF Bastien, y por qué.',
+      compromiso:
+        'Qué usos de `volatile` declaró obsoletos C++20 con la propuesta P1152 de JF Bastien, por qué, y cuál de ellos rehabilitó C++23.',
     },
     {
       id: 'tipos-de-memoria-y-barreras',
@@ -3209,7 +3251,7 @@ const interrupciones = planificar({
     {
       id: 'sumas-que-desaparecen',
       compromiso:
-        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, de 3028 sumas que hizo el manejador sobre una variable compartida solo sobrevivió una, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
+        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, desaparecen más de nueve de cada diez sumas que hace el manejador sobre una variable compartida, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
     },
     {
       id: 'sondeo-o-aviso',
@@ -3249,7 +3291,7 @@ const interrupciones = planificar({
     {
       id: 'seccion-critica',
       compromiso:
-        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en 20 millones de vueltas.',
+        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en dos millones de vueltas.',
     },
     {
       id: 'compartir-datos-con-un-manejador',
@@ -3413,7 +3455,7 @@ const tiempoReal = planificar({
     {
       id: 'pathfinder',
       compromiso:
-        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, perdiendo datos cada vez.',
+        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, y cada vez se quedaba sin hacer lo que faltaba de ese día.',
     },
     {
       id: 'que-es-tiempo-real',
@@ -3458,7 +3500,7 @@ const tiempoReal = planificar({
     {
       id: 'inversion-de-prioridades',
       compromiso:
-        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y una de media que no deja correr a la baja, hasta que el perro guardián reinicia todo.',
+        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y unas de media que no dejan correr a la baja, hasta que la tarea que vigila el bus da el ciclo por perdido y reinicia el ordenador.',
     },
     {
       id: 'herencia-y-techo',
@@ -3478,7 +3520,7 @@ const tiempoReal = planificar({
     {
       id: 'linux-no-acota',
       compromiso:
-        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 58 µs de retraso en la mediana y con 4,8 ms en el peor de 10 000 intentos.',
+        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 82 µs de retraso en la mediana y con 6,9 ms en el peor de 10 000 intentos.',
     },
   ],
   prerrequisitos: ['rtos-por-dentro'],

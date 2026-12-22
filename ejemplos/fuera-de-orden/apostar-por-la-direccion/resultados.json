@@ -1,0 +1,40 @@
+{
+  "id": "fuera-de-orden/apostar-por-la-direccion",
+  "huella": "b298228151a012c0892c55407ebc2c830bec01ddf105e3e561480714374e93c3",
+  "huellas": {
+    "manifiesto": "0a41e4b0028cf7e5011e99b7d1c9b25df1c035f92544cc61d93d83887e9d2ce9",
+    "archivos": [
+      {
+        "nombre": "apuesta.s",
+        "huella": "c226731363d7762394a2b468e89c2271640d6c4fd86ce57c5e75cf8790866479"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "35ca6b764fc2049063668dc817e29c20b7847e36bdbe4dac7c17f0132632bc67"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:34:02.360Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.27
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c apuesta.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe en otro sitio:           10.0 ciclos por vuelta\nla lectura, obligada a esperar:  34.0 ciclos por vuelta\nescribe en el sitio que se lee:  30.0 ciclos por vuelta\n",
+      "errores": ""
+    }
+  ]
+}

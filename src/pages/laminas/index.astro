@@ -4,6 +4,7 @@ import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
 import { datosDeLamina, idsDeLaminasDibujadas } from '#ui/anatomia/registro.ts';
 import { escribirMetros } from '#ui/anatomia/metros.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 
 const raiz = import.meta.env.BASE_URL;
 // De lo más grande a lo más pequeño, como un descenso. Las que no dicen cuánto miden van al final.
@@ -32,7 +33,9 @@ const laminas = idsDeLaminasDibujadas()
         {laminas.map((lamina) => (
           <li class="atlas__lamina">
             <a href={direccionDe(`lamina:${lamina.id}`, raiz)}>{lamina.titulo}</a>
-            <span class="atlas__pregunta">{lamina.pregunta}</span>
+            <span class="atlas__pregunta">
+              <Marcado texto={lamina.pregunta} />
+            </span>
             {lamina.metros !== undefined && (
               <span class="atlas__tamano">{escribirMetros(lamina.metros)}</span>
             )}

@@ -20,7 +20,7 @@ import type {
   NumeroDeVolumen,
 } from '#dominio/compartido/identificadores.ts';
 import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
-import { TIPOS_DE_ARISTA } from '#dominio/hipergrafo/hipergrafo.ts';
+import { TIPOS_DEL_ORIGINAL } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { Hipergrafo } from '#dominio/hipergrafo/hipergrafo.ts';
 
 const ARCHIVO = 'GRAFO_RELACIONAL_Y_CRONOLOGIA.json';
@@ -74,7 +74,7 @@ const esquema = z.object({
       id: idArista,
       source: z.union([idHito, carpeta]),
       target: z.union([idHito, carpeta]),
-      type: z.enum(TIPOS_DE_ARISTA),
+      type: z.enum(TIPOS_DEL_ORIGINAL),
       rationale: z.string(),
     }),
   ),

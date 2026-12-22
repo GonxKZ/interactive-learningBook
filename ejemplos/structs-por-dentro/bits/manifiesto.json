@@ -1,0 +1,45 @@
+{
+  "id": "structs-por-dentro/bits",
+  "titulo": "Nueve bits repartidos en tres campos",
+  "archivos": [
+    "bits.c",
+    "dato.c",
+    "poner.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los bytes de los tres campos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bits.c -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8d 01 00 00"
+        }
+      }
+    },
+    {
+      "id": "powerpc",
+      "titulo": "Los mismos tres campos en PowerPC",
+      "orden": "clang -std=c23 -target powerpc64-linux-gnu -c dato.c && llvm-objcopy-21 -O binary -j .data dato.o dato.bin && xxd dato.bin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b180 0000"
+        }
+      }
+    },
+    {
+      "id": "poner",
+      "titulo": "Cambiar un campo de cinco bits",
+      "orden": "gcc -std=c23 -O2 -S -fcf-protection=none -fno-asynchronous-unwind-tables -o - poner.c | grep -P '^\\t[a-z]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movzbl"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

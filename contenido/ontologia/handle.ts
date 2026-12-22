@@ -4,54 +4,45 @@ export default definirTermino({
   id: 'handle',
   nombre: 'handle',
   ingles: 'handle',
-  variantes: ['handles'],
+  variantes: ['handles', 'manejador', 'manejadores'],
   necesidad:
-    'Quien gestiona unos datos quiere poder moverlos, reutilizar su sitio o cambiar cómo los guarda sin que se entere quien los usa. Si reparte punteros, no puede: cada uno fija dónde está el dato.',
+    'Quien guarda los objetos quiere poder moverlos, liberarlos o cambiar cómo los guarda sin avisar a todos los que los usan. Hace falta darles algo que sirva para pedir el objeto y que no diga dónde está.',
   definicion:
-    'Un [[valor]] que identifica algo y que solo entiende quien lo entregó. Quien lo recibe lo guarda y lo devuelve para pedir cosas; no puede abrirlo ni deducir de él dónde está lo que identifica.',
+    'Un valor que identifica un [[objeto|objeto]] y que solo entiende quien lo dio. Se guarda, se compara y se presenta, y quien lo dio busca el objeto.',
   frontera:
-    'Por dentro puede ser cualquier cosa: la posición en una tabla, con unos bits de más para notar si ha caducado, o un puntero del que no se dice qué hay detrás. Tenga la forma que tenga, es un *handle* por el trato con quien lo entregó. Y puede caducar, igual que un puntero, si quien lo entregó no lo comprueba.',
+    'No es un puntero aunque por dentro lo sea. Con un handle no se llega al objeto sin pasar por quien lo dio, y no se hacen cuentas con él. Que detecte si el objeto ha desaparecido no viene incluido, y depende de que lleve una generación o algo parecido.',
   falsosAmigos: [
     {
-      palabra: 'exception handler',
+      palabra: 'handle',
       idioma: 'en',
       aclaracion:
-        'Un *handler* es el código que se ocupa de algo cuando ocurre. Se parecen porque vienen del mismo verbo, y no tienen nada que ver.',
+        'En inglés es el asa de una taza. *To handle an error* es otra cosa, ocuparse de un error, y en una red social *handle* es el nombre de usuario.',
     },
   ],
   lenguajes: {
     c: {
-      como: 'Suele ser un entero, como el descriptor que devuelve `open`, o un puntero a una estructura cuyo contenido no se publica, como `FILE *`.',
-      codigo:
-        'int fd = open("datos.txt", O_RDONLY);  /* un número que entiende el núcleo */\nread(fd, bufer, sizeof bufer);',
+      como: 'El entero que da `open` es uno, y el núcleo del sistema operativo sabe a qué archivo se refiere. Los que se escriben a mano conviene meterlos en una `struct`, para que el compilador no deje mezclar los de dos clases.',
     },
-    cpp: {
-      como: 'Lo mismo, y conviene un tipo propio para cada clase de cosa: así el compilador no deja usar el de una textura donde se pide el de un sonido.',
-    },
+    cpp: { como: 'Igual que en C, con una clase para cada tipo de objeto.' },
     java: {
-      como: 'No hace falta para llegar a un objeto. Aparece al tratar con lo de fuera; `MethodHandle` y `VarHandle` son otra cosa: maneras de llamar a un método o de leer una variable.',
+      como: 'Rara vez hacen falta para la memoria, porque las referencias siguen valiendo cuando el recolector mueve el objeto.',
     },
-    python: {
-      como: 'Aparece al tratar con el sistema operativo: `fileno()` da el descriptor que hay detrás de un archivo abierto.',
-    },
+    python: { como: '`archivo.fileno()` da el que usa el sistema operativo para ese archivo.' },
     rust: {
-      como: 'Se envuelve en un tipo que cierra lo que identifica al dejar de usarse, como `File`.',
+      como: 'Se usan mucho en las colecciones cuyos elementos se refieren unos a otros, donde guardar referencias obligaría a tener la colección prestada.',
     },
-    cuda: {
-      como: 'Casi todo se maneja así: una cola de trabajo es un `cudaStream_t`, y un evento, un `cudaEvent_t`.',
-    },
+    cuda: { como: 'Los *streams*, los eventos y las texturas se manejan con uno.' },
   },
   vecinos: [
     {
       termino: 'puntero',
       vinculo: 'alternativa-a',
-      explicacion:
-        'El puntero va derecho al dato y deja de servir si el dato se mueve. El *handle* da un rodeo por quien lo gestiona, que puede moverlo y comprobar si sigue existiendo.',
+      explicacion: 'Se sigue directamente, y deja de valer si el objeto se muda.',
     },
     {
-      termino: 'valor',
-      vinculo: 'es-un',
-      explicacion: 'Se copia y se guarda como cualquier otro número.',
+      termino: 'indice',
+      vinculo: 'alternativa-a',
+      explicacion: 'Un índice solo dice un sitio. Un handle puede decir también de quién era.',
     },
   ],
   citas: [
@@ -59,6 +50,5 @@ export default definirTermino({
       recurso: '04-guia_curso-2018-floooh-handles',
       lugar: '«Public index-handles instead of pointers» y «Memory safety considerations»',
     },
-    { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§2.5.2.1 y §3.3' },
   ],
 });

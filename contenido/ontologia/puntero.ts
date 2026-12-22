@@ -4,73 +4,64 @@ export default definirTermino({
   id: 'puntero',
   nombre: 'puntero',
   ingles: 'pointer',
-  variantes: ['pointer', 'punteros'],
+  variantes: ['punteros', 'pointer', 'pointers', 'apuntador'],
   necesidad:
-    'Una función tiene que cambiar un dato que no es suyo, o una lista tiene que saber dónde está su siguiente elemento. En los dos casos hay que guardar dónde está algo y poder ir allí después.',
+    'Una función que tiene que frenar una partícula necesita llegar a la de quien la llama, y no a una copia. Hace falta un valor que se pueda guardar y pasar, y que lleve hasta un objeto que está en otra parte.',
   definicion:
-    'Un [[valor]] que dice dónde está un [[objeto]] o una función. Su [[tipo]] dice además qué hay allí, menos en un `void *`, que solo guarda el sitio. Se puede copiar, guardar y comparar, y si se sabe qué hay allí, seguir.',
+    'Un valor que lleva a un [[objeto|objeto]] o a una función de un [[tipo|tipo]] determinado. Guarda una [[direccion|dirección]], y el lenguaje cuenta además con saber de qué objeto salió.',
   frontera:
-    'No basta con que contenga una dirección. Un puntero puede ser nulo, apuntar justo detrás del final de un array, donde no se puede leer, o haberse quedado apuntando a un objeto que ya no existe. En los tres casos seguirlo deja el comportamiento sin definir.',
+    'No es la dirección a secas. Dos punteros pueden guardar el mismo número y no ser intercambiables, porque uno salió de un objeto que ya no existe o de otro que está al lado. Tampoco es el objeto al que lleva. Cambiar `p` y cambiar `*p` son dos cosas distintas.',
   falsosAmigos: [
     {
-      palabra: 'smart pointer',
-      idioma: 'en',
+      palabra: 'apuntador',
+      idioma: 'es',
       aclaracion:
-        'En C++ y en Rust, un objeto que envuelve un puntero y decide cuándo se libera lo apuntado. Se usa como un puntero, pero es otro tipo.',
+        'Es la misma palabra en buena parte de América. En el teatro, el apuntador es quien le recuerda el texto a los actores.',
     },
   ],
   lenguajes: {
     c: {
-      como: '`T *` es el tipo de los punteros a `T`. `&x` da uno, `*p` lo sigue, y sumarle 1 lo lleva al elemento siguiente: avanza tantos bytes como ocupe uno.',
-      codigo:
-        'int v[3] = {10, 20, 30};\nint *p = v;\np++;          /* avanza sizeof(int) bytes */\n*p = 21;      /* cambia v[1] */',
+      como: 'Se declara con `*` y se obtiene con `&`. `nullptr` es el que no lleva a ningún objeto.',
+      codigo: 'int *p = &x;\n*p = 50;',
     },
     cpp: {
-      como: 'Los de C. La norma dice que todo puntero es una de cuatro cosas: a un objeto o función, justo detrás del final de un objeto, nulo o inválido.',
+      como: 'Los de C, y además clases como `std::unique_ptr`, que guardan un puntero y se ocupan de liberar el objeto.',
     },
     java: {
-      noExiste:
-        'No hay punteros con los que calcular. La norma dice que las referencias lo son («pointers to these objects»), pero solo se pueden copiar, comparar y seguir.',
+      como: 'La especificación dice que una referencia es un puntero a un objeto. No se le puede sumar 1 para pasar al objeto de al lado, ni convertirla en un número.',
     },
     python: {
-      noExiste:
-        'El lenguaje no los tiene. Cada nombre se refiere a un objeto, y `id()` solo sirve para distinguir unos de otros.',
+      como: 'No se ven en el lenguaje. En CPython, cada nombre es por dentro un puntero a un objeto.',
     },
     rust: {
-      como: 'Hay referencias (`&T`, `&mut T`), que el compilador vigila, y punteros crudos (`*const T`, `*mut T`), que solo se pueden seguir dentro de `unsafe`.',
+      como: '`&T` y `&mut T` son referencias, que el compilador vigila. Los punteros como los de C se escriben `*const T` y `*mut T`, y solo se pueden seguir dentro de `unsafe`.',
     },
     cuda: {
-      como: 'Los de C++. Un puntero a memoria de la GPU y otro a la del procesador tienen el mismo tipo, así que hay que saber cuál es cuál.',
+      como: 'Los de C++. El número puede ser de la memoria de la GPU o de la del procesador, y el tipo no lo dice.',
     },
   },
   vecinos: [
     {
       termino: 'direccion',
       vinculo: 'presupone',
-      explicacion: 'Es lo que guarda: el número con el que se llega a un byte.',
+      explicacion: 'Es lo que queda del puntero en la máquina, un número.',
     },
     {
-      termino: 'objeto',
-      vinculo: 'presupone',
-      explicacion: 'Un puntero sirve mientras exista el objeto al que apunta.',
-    },
-    {
-      termino: 'tipo',
-      vinculo: 'presupone',
+      termino: 'indice',
+      vinculo: 'alternativa-a',
       explicacion:
-        'Si el suyo dice qué hay allí, dice también cuántos bytes hay que leer al seguirlo, y cómo.',
+        'Un índice necesita la colección para llegar al objeto. Un puntero llega solo, y por eso falla si el objeto se muda.',
     },
     {
-      termino: 'referencia',
-      vinculo: 'se-distingue-de',
-      explicacion:
-        'En C++, un puntero puede ser nulo y apuntar después a otra cosa. Una referencia se refiere siempre a lo mismo desde que se declara.',
+      termino: 'handle',
+      vinculo: 'alternativa-a',
+      explicacion: 'Con un handle hay que preguntar a quien lo dio. Un puntero se sigue sin pedir permiso.',
     },
   ],
   citas: [
-    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.5, párr. 25, y §6.3.2.3' },
-    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.8.4, párr. 3' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.5, párr. 25' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.5.4.2, párr. 3 y 4' },
     { recurso: '09-2026-jls27', lugar: '§4.3.1' },
-    { recurso: '10-2026-the-rust-reference-print', lugar: '«Pointer types»' },
+    { recurso: '04-guia_curso-2018-ralfj-ptr1', lugar: '«A Simple Pointer Model»' },
   ],
 });

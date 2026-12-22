@@ -65,7 +65,7 @@ export const ensayos: readonly Ensayo<Configuracion>[] = [
       universo: 64,
       inicial: meter(...rango(0, 11)),
       programa: [
-        ...meter(4, 20, 21, 22, 23, 24),
+        ...meter(4, 20, 21, 22, 23, 24, 23),
         ...contiene(20, 60),
         ...quitar(4, 9, 0, 50),
         RECORRER,

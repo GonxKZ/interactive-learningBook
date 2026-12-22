@@ -107,12 +107,16 @@ export type Hecho =
       readonly sube: boolean;
     }
   | { readonly tipo: 'cierra-hueco'; readonly casilla: number; readonly hueco: number; readonly n: number }
-  /** Lee la generación de una ranura; `esperada` es la del handle, o `null` al crear. */
+  /**
+   * Lee la generación de una ranura; `esperada` es la del handle, o `null` al crear. `destruido` dice si ese
+   * handle fue de un objeto que ya no existe: también se puede probar con uno que no se ha repartido nunca.
+   */
   | {
       readonly tipo: 'lee-generacion';
       readonly ranura: number;
       readonly generacion: number;
       readonly esperada: number | null;
+      readonly destruido: boolean;
     }
   | { readonly tipo: 'entra-ranura'; readonly ranura: number; readonly posicion: number }
   | {
@@ -125,7 +129,10 @@ export type Hecho =
 export interface Paso {
   readonly hecho: Hecho;
   readonly toques: readonly Toque[];
-  /** Comparaciones que deciden si un elemento está: índice contra `n`, casilla contra la clave, un bit. */
+  /**
+   * Comparaciones con algo que se ha leído: un índice con `n`, una casilla con la clave, un bit, si queda
+   * sitio, si es par. Las que solo cuentan las vueltas de un bucle no entran.
+   */
   readonly comparaciones: number;
   /** El handle que deja de valer con este paso, si lo hay. */
   readonly destruye?: Handle;
@@ -366,8 +373,11 @@ function comprobar(estado: EstadoDelConjunto, handle: Handle): Pertenencia {
   const { ranura } = handle;
   const conGeneracion = estado.configuracion.generacion > 0;
   const generacion = leer(estado, 'generaciones', ranura);
+  const destruido = estado.destruidos.some(
+    (uno) => uno.ranura === ranura && uno.generacion === handle.generacion,
+  );
   const mira = paso(
-    { tipo: 'lee-generacion', ranura, generacion, esperada: handle.generacion },
+    { tipo: 'lee-generacion', ranura, generacion, esperada: handle.generacion, destruido },
     [lee('generaciones', ranura, generacion)],
     1,
   );
@@ -393,7 +403,7 @@ function planearHandle(estado: EstadoDelConjunto, operacion: OperacionDeHandle):
         escribe('disperso', ranura, n),
       ]);
       const sube = paso({ tipo: 'sube-n', n: n + 1 }, [escribe('n', 0, n + 1)]);
-      const mira = paso({ tipo: 'lee-generacion', ranura, generacion, esperada: null }, [
+      const mira = paso({ tipo: 'lee-generacion', ranura, generacion, esperada: null, destruido: false }, [
         lee('generaciones', ranura, generacion),
       ]);
       return {
@@ -587,15 +597,16 @@ function planearHash(estado: EstadoDelConjunto, operacion: OperacionComun): Plan
   switch (operacion.tipo) {
     case 'meter': {
       const { valor } = operacion;
-      const mira = paso({ tipo: 'mira-sitio', n, casillas }, [lee('n', 0, n)], 1);
-      if (n >= casillas - 1) return { operacion, pasos: [mira], resultado: { tipo: 'llena' } };
       const { pasos, casilla, esta } = buscar(estado, valor);
-      if (esta) return { operacion, pasos: [mira, ...pasos], resultado: { tipo: 'ya-estaba' } };
+      if (esta) return { operacion, pasos, resultado: { tipo: 'ya-estaba' } };
+      // Siempre queda una vacía, así que la búsqueda acaba aunque no quepa ninguno más.
+      const mira = paso({ tipo: 'mira-sitio', n, casillas }, [lee('n', 0, n)], 1);
+      if (n >= casillas - 1) return { operacion, pasos: [...pasos, mira], resultado: { tipo: 'llena' } };
       return {
         operacion,
         pasos: [
-          mira,
           ...pasos,
+          mira,
           paso({ tipo: 'guarda', valor, casilla, n: n + 1 }, [
             escribe('casillas', casilla, valor),
             escribe('n', 0, n + 1),

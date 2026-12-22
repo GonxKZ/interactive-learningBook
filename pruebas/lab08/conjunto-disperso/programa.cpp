@@ -188,9 +188,9 @@ static Resultado hash(const Operacion& op) {
     const u32 x = op.valor;
     switch (op.tipo) {
         case METER: {
+            if (buscar(x, i)) return {0, 0};
             const u32 n = h.n;
             if (n >= CASILLAS - 1) return {2, 0};
-            if (buscar(x, i)) return {0, 0};
             h.casillas[i] = x;
             h.n = n + 1;
             return {1, 0};

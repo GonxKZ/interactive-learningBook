@@ -24,8 +24,8 @@
    En `denso[2]` está el 7. Las dos casillas se señalan. [denso/2]
 9. Lee el último, `denso[2]`
    El último de los que cuentan es el 7, en `denso[2]`. [denso/2]
-10. Baja `n` y lo deja fuera
-   El 7 era el último. Basta con bajar `n` a 2 para que deje de contar. [denso/2 disperso/7 n elemento-7]
+10. Lo copia encima de sí mismo y baja `n`
+   El 7 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 2 en `disperso[7]` y baja `n` a 2. [denso/2 disperso/7 n elemento-7]
    El 7 ha salido. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas que ya estaban en la caché. [operacion]
 11. Quitar el 9: lee `disperso[9]` y `n`
    Toca quitar el 9. [operacion]
@@ -254,195 +254,219 @@ Al final: 1 línea traída.
       · Fallos de conflicto: 0
 
 # todas las operaciones en la tabla hash
-1. Meter el 4: mira si queda sitio en la tabla
+1. Meter el 4: mira `casillas[7]`
    Toca meter el 4. [operacion]
-   La tabla tiene 11 casillas ocupadas de 16. Cabe otro. [n]
-   La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
-2. Mira `casillas[7]`
    El hash manda el 4 a la casilla 7. Ahí está el 4. [casillas/7]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
-   El 4 ya estaba y no se ha escrito nada. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
-3. Meter el 20: mira si queda sitio en la tabla
+   El 4 ya estaba y no se ha escrito nada. Ha costado 1 comparación, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+2. Meter el 20: mira `casillas[5]`
    Toca meter el 20. [operacion]
-   La tabla tiene 11 casillas ocupadas de 16. Cabe otro. [n]
-4. Mira `casillas[5]`
    El hash manda el 20 a la casilla 5. La ocupa el 7: hay que mirar la siguiente. [casillas/5]
-5. Mira `casillas[6]`
+3. Mira `casillas[6]`
    Sigue en la casilla 6. Está vacía, así que el 20 no está en la tabla. [casillas/6]
-6. Guarda el 20 en `casillas[6]`
+4. Mira si queda sitio en la tabla
+   La tabla tiene 11 casillas ocupadas de 16. Cabe otro. [n]
+   La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
+5. Guarda el 20 en `casillas[6]`
    Guarda el 20 en la casilla 6, la primera vacía que ha encontrado, y sube `n` a 12. [casillas/6 n]
-   El 20 ya está dentro. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-7. Meter el 21: mira si queda sitio en la tabla
+   El 20 ya está dentro. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+6. Meter el 21: mira `casillas[15]`
    Toca meter el 21. [operacion]
-   La tabla tiene 12 casillas ocupadas de 16. Cabe otro. [n]
-8. Mira `casillas[15]`
    El hash manda el 21 a la casilla 15. La ocupa el 8: hay que mirar la siguiente. [casillas/15]
-9. Mira `casillas[0]`
+7. Mira `casillas[0]`
    Sigue en la casilla 0. La ocupa el 0: hay que mirar la siguiente. [casillas/0]
-10. Mira `casillas[1]`
+8. Mira `casillas[1]`
    Sigue en la casilla 1. La ocupa el 5: hay que mirar la siguiente. [casillas/1]
-11. Mira `casillas[2]`
+9. Mira `casillas[2]`
    Sigue en la casilla 2. La ocupa el 10: hay que mirar la siguiente. [casillas/2]
-12. Mira `casillas[3]`
+10. Mira `casillas[3]`
    Sigue en la casilla 3. La ocupa el 2: hay que mirar la siguiente. [casillas/3]
-13. Mira `casillas[4]`
+11. Mira `casillas[4]`
    Sigue en la casilla 4. Está vacía, así que el 21 no está en la tabla. [casillas/4]
-14. Guarda el 21 en `casillas[4]`
+12. Mira si queda sitio en la tabla
+   La tabla tiene 12 casillas ocupadas de 16. Cabe otro. [n]
+13. Guarda el 21 en `casillas[4]`
    Guarda el 21 en la casilla 4, la primera vacía que ha encontrado, y sube `n` a 13. [casillas/4 n]
    El 21 ya está dentro. Ha costado 7 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-15. Meter el 22: mira si queda sitio en la tabla
+14. Meter el 22: mira `casillas[9]`
    Toca meter el 22. [operacion]
-   La tabla tiene 13 casillas ocupadas de 16. Cabe otro. [n]
-16. Mira `casillas[9]`
    El hash manda el 22 a la casilla 9. La ocupa el 1: hay que mirar la siguiente. [casillas/9]
-17. Mira `casillas[10]`
+15. Mira `casillas[10]`
    Sigue en la casilla 10. Está vacía, así que el 22 no está en la tabla. [casillas/10]
-18. Guarda el 22 en `casillas[10]`
+16. Mira si queda sitio en la tabla
+   La tabla tiene 13 casillas ocupadas de 16. Cabe otro. [n]
+17. Guarda el 22 en `casillas[10]`
    Guarda el 22 en la casilla 10, la primera vacía que ha encontrado, y sube `n` a 14. [casillas/10 n]
    El 22 ya está dentro. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-19. Meter el 23: mira si queda sitio en la tabla
+18. Meter el 23: mira `casillas[3]`
    Toca meter el 23. [operacion]
-   La tabla tiene 14 casillas ocupadas de 16. Cabe otro. [n]
-20. Mira `casillas[3]`
    El hash manda el 23 a la casilla 3. La ocupa el 2: hay que mirar la siguiente. [casillas/3]
-21. Mira `casillas[4]`
+19. Mira `casillas[4]`
    Sigue en la casilla 4. La ocupa el 21: hay que mirar la siguiente. [casillas/4]
-22. Mira `casillas[5]`
+20. Mira `casillas[5]`
    Sigue en la casilla 5. La ocupa el 7: hay que mirar la siguiente. [casillas/5]
-23. Mira `casillas[6]`
+21. Mira `casillas[6]`
    Sigue en la casilla 6. La ocupa el 20: hay que mirar la siguiente. [casillas/6]
-24. Mira `casillas[7]`
+22. Mira `casillas[7]`
    Sigue en la casilla 7. La ocupa el 4: hay que mirar la siguiente. [casillas/7]
-25. Mira `casillas[8]`
+23. Mira `casillas[8]`
    Sigue en la casilla 8. La ocupa el 9: hay que mirar la siguiente. [casillas/8]
-26. Mira `casillas[9]`
+24. Mira `casillas[9]`
    Sigue en la casilla 9. La ocupa el 1: hay que mirar la siguiente. [casillas/9]
-27. Mira `casillas[10]`
+25. Mira `casillas[10]`
    Sigue en la casilla 10. La ocupa el 22: hay que mirar la siguiente. [casillas/10]
-28. Mira `casillas[11]`
+26. Mira `casillas[11]`
    Sigue en la casilla 11. La ocupa el 6: hay que mirar la siguiente. [casillas/11]
-29. Mira `casillas[12]`
+27. Mira `casillas[12]`
    Sigue en la casilla 12. Está vacía, así que el 23 no está en la tabla. [casillas/12]
-30. Guarda el 23 en `casillas[12]`
+28. Mira si queda sitio en la tabla
+   La tabla tiene 14 casillas ocupadas de 16. Cabe otro. [n]
+29. Guarda el 23 en `casillas[12]`
    Guarda el 23 en la casilla 12, la primera vacía que ha encontrado, y sube `n` a 15. [casillas/12 n]
    El 23 ya está dentro. Ha costado 11 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-31. Meter el 24: mira si queda sitio en la tabla
+30. Meter el 24: mira `casillas[13]`
    Toca meter el 24. [operacion]
-   La tabla tiene 15 casillas ocupadas de 16. La que queda no se puede llenar: una búsqueda solo sabe parar al dar con una vacía. [n]
-   El 24 no cabe. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
-32. Preguntar por el 20: mira `casillas[5]`
+   El hash manda el 24 a la casilla 13. La ocupa el 3: hay que mirar la siguiente. [casillas/13]
+31. Mira `casillas[14]`
+   Sigue en la casilla 14. Está vacía, así que el 24 no está en la tabla. [casillas/14]
+32. Mira si queda sitio en la tabla
+   La tabla tiene 15 casillas ocupadas de 16. La que queda no se puede llenar: la búsqueda de uno que no está solo para al dar con una vacía. [n]
+   El 24 no cabe. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+33. Meter el 23: mira `casillas[3]`
+   Toca meter el 23. [operacion]
+   El hash manda el 23 a la casilla 3. La ocupa el 2: hay que mirar la siguiente. [casillas/3]
+34. Mira `casillas[4]`
+   Sigue en la casilla 4. La ocupa el 21: hay que mirar la siguiente. [casillas/4]
+35. Mira `casillas[5]`
+   Sigue en la casilla 5. La ocupa el 7: hay que mirar la siguiente. [casillas/5]
+36. Mira `casillas[6]`
+   Sigue en la casilla 6. La ocupa el 20: hay que mirar la siguiente. [casillas/6]
+37. Mira `casillas[7]`
+   Sigue en la casilla 7. La ocupa el 4: hay que mirar la siguiente. [casillas/7]
+38. Mira `casillas[8]`
+   Sigue en la casilla 8. La ocupa el 9: hay que mirar la siguiente. [casillas/8]
+39. Mira `casillas[9]`
+   Sigue en la casilla 9. La ocupa el 1: hay que mirar la siguiente. [casillas/9]
+40. Mira `casillas[10]`
+   Sigue en la casilla 10. La ocupa el 22: hay que mirar la siguiente. [casillas/10]
+41. Mira `casillas[11]`
+   Sigue en la casilla 11. La ocupa el 6: hay que mirar la siguiente. [casillas/11]
+42. Mira `casillas[12]`
+   Sigue en la casilla 12. Ahí está el 23. [casillas/12]
+   El 23 ya estaba y no se ha escrito nada. Ha costado 10 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+43. Preguntar por el 20: mira `casillas[5]`
    Toca preguntar por el 20. [operacion]
    El hash manda el 20 a la casilla 5. La ocupa el 7: hay que mirar la siguiente. [casillas/5]
-33. Mira `casillas[6]`
+44. Mira `casillas[6]`
    Sigue en la casilla 6. Ahí está el 20. [casillas/6]
    El 20 está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
-34. Preguntar por el 60: mira `casillas[1]`
+45. Preguntar por el 60: mira `casillas[1]`
    Toca preguntar por el 60. [operacion]
    El hash manda el 60 a la casilla 1. La ocupa el 5: hay que mirar la siguiente. [casillas/1]
-35. Mira `casillas[2]`
+46. Mira `casillas[2]`
    Sigue en la casilla 2. La ocupa el 10: hay que mirar la siguiente. [casillas/2]
-36. Mira `casillas[3]`
+47. Mira `casillas[3]`
    Sigue en la casilla 3. La ocupa el 2: hay que mirar la siguiente. [casillas/3]
-37. Mira `casillas[4]`
+48. Mira `casillas[4]`
    Sigue en la casilla 4. La ocupa el 21: hay que mirar la siguiente. [casillas/4]
-38. Mira `casillas[5]`
+49. Mira `casillas[5]`
    Sigue en la casilla 5. La ocupa el 7: hay que mirar la siguiente. [casillas/5]
-39. Mira `casillas[6]`
+50. Mira `casillas[6]`
    Sigue en la casilla 6. La ocupa el 20: hay que mirar la siguiente. [casillas/6]
-40. Mira `casillas[7]`
+51. Mira `casillas[7]`
    Sigue en la casilla 7. La ocupa el 4: hay que mirar la siguiente. [casillas/7]
-41. Mira `casillas[8]`
+52. Mira `casillas[8]`
    Sigue en la casilla 8. La ocupa el 9: hay que mirar la siguiente. [casillas/8]
-42. Mira `casillas[9]`
+53. Mira `casillas[9]`
    Sigue en la casilla 9. La ocupa el 1: hay que mirar la siguiente. [casillas/9]
-43. Mira `casillas[10]`
+54. Mira `casillas[10]`
    Sigue en la casilla 10. La ocupa el 22: hay que mirar la siguiente. [casillas/10]
-44. Mira `casillas[11]`
+55. Mira `casillas[11]`
    Sigue en la casilla 11. La ocupa el 6: hay que mirar la siguiente. [casillas/11]
-45. Mira `casillas[12]`
+56. Mira `casillas[12]`
    Sigue en la casilla 12. La ocupa el 23: hay que mirar la siguiente. [casillas/12]
-46. Mira `casillas[13]`
+57. Mira `casillas[13]`
    Sigue en la casilla 13. La ocupa el 3: hay que mirar la siguiente. [casillas/13]
-47. Mira `casillas[14]`
+58. Mira `casillas[14]`
    Sigue en la casilla 14. Está vacía, así que el 60 no está en la tabla. [casillas/14]
    El 60 no está. Ha costado 14 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
-48. Quitar el 4: mira `casillas[7]`
+59. Quitar el 4: mira `casillas[7]`
    Toca quitar el 4. [operacion]
    El hash manda el 4 a la casilla 7. Ahí está el 4. [casillas/7]
-49. Mira si el 9 tiene que subir al hueco
+60. Mira si el 9 tiene que subir al hueco
    El 9 se busca desde la casilla 8 y no pasa por el hueco. Se queda en la 8. [casillas/8]
-50. Mira si el 1 tiene que subir al hueco
+61. Mira si el 1 tiene que subir al hueco
    El 1 se busca desde la casilla 9 y no pasa por el hueco. Se queda en la 9. [casillas/9]
-51. Mira si el 22 tiene que subir al hueco
+62. Mira si el 22 tiene que subir al hueco
    El 22 se busca desde la casilla 9 y no pasa por el hueco. Se queda en la 10. [casillas/10]
-52. Mira si el 6 tiene que subir al hueco
+63. Mira si el 6 tiene que subir al hueco
    El 6 se busca desde la casilla 11 y no pasa por el hueco. Se queda en la 11. [casillas/11]
-53. Mira si el 23 tiene que subir al hueco
+64. Mira si el 23 tiene que subir al hueco
    El 23 debería estar en la casilla 3. Desde ahí, una búsqueda se pararía en el hueco: sube a la casilla 7. [casillas/12 casillas/7]
-54. Mira si el 3 tiene que subir al hueco
+65. Mira si el 3 tiene que subir al hueco
    El 3 se busca desde la casilla 13 y no pasa por el hueco. Se queda en la 13. [casillas/13]
-55. Deja vacía `casillas[12]`
+66. Deja vacía `casillas[12]`
    La casilla 14 está vacía y ahí acaban los que podían depender del hueco. La 12 queda vacía y `n` baja a 14. [casillas/14 casillas/12 n]
    El 4 ha salido. Ha costado 8 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-56. Quitar el 9: mira `casillas[8]`
+67. Quitar el 9: mira `casillas[8]`
    Toca quitar el 9. [operacion]
    El hash manda el 9 a la casilla 8. Ahí está el 9. [casillas/8]
-57. Mira si el 1 tiene que subir al hueco
+68. Mira si el 1 tiene que subir al hueco
    El 1 se busca desde la casilla 9 y no pasa por el hueco. Se queda en la 9. [casillas/9]
-58. Mira si el 22 tiene que subir al hueco
+69. Mira si el 22 tiene que subir al hueco
    El 22 se busca desde la casilla 9 y no pasa por el hueco. Se queda en la 10. [casillas/10]
-59. Mira si el 6 tiene que subir al hueco
+70. Mira si el 6 tiene que subir al hueco
    El 6 se busca desde la casilla 11 y no pasa por el hueco. Se queda en la 11. [casillas/11]
-60. Deja vacía `casillas[8]`
+71. Deja vacía `casillas[8]`
    La casilla 12 está vacía y ahí acaban los que podían depender del hueco. La 8 queda vacía y `n` baja a 13. [casillas/12 casillas/8 n]
    El 9 ha salido. Ha costado 5 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-61. Quitar el 0: mira `casillas[0]`
+72. Quitar el 0: mira `casillas[0]`
    Toca quitar el 0. [operacion]
    El hash manda el 0 a la casilla 0. Ahí está el 0. [casillas/0]
-62. Mira si el 5 tiene que subir al hueco
+73. Mira si el 5 tiene que subir al hueco
    El 5 se busca desde la casilla 1 y no pasa por el hueco. Se queda en la 1. [casillas/1]
-63. Mira si el 10 tiene que subir al hueco
+74. Mira si el 10 tiene que subir al hueco
    El 10 se busca desde la casilla 2 y no pasa por el hueco. Se queda en la 2. [casillas/2]
-64. Mira si el 2 tiene que subir al hueco
+75. Mira si el 2 tiene que subir al hueco
    El 2 se busca desde la casilla 3 y no pasa por el hueco. Se queda en la 3. [casillas/3]
-65. Mira si el 21 tiene que subir al hueco
+76. Mira si el 21 tiene que subir al hueco
    El 21 debería estar en la casilla 15. Desde ahí, una búsqueda se pararía en el hueco: sube a la casilla 0. [casillas/4 casillas/0]
-66. Mira si el 7 tiene que subir al hueco
+77. Mira si el 7 tiene que subir al hueco
    El 7 se busca desde la casilla 5 y no pasa por el hueco. Se queda en la 5. [casillas/5]
-67. Mira si el 20 tiene que subir al hueco
+78. Mira si el 20 tiene que subir al hueco
    El 20 se busca desde la casilla 5 y no pasa por el hueco. Se queda en la 6. [casillas/6]
-68. Mira si el 23 tiene que subir al hueco
+79. Mira si el 23 tiene que subir al hueco
    El 23 debería estar en la casilla 3. Desde ahí, una búsqueda se pararía en el hueco: sube a la casilla 4. [casillas/7 casillas/4]
-69. Deja vacía `casillas[7]`
+80. Deja vacía `casillas[7]`
    La casilla 8 está vacía y ahí acaban los que podían depender del hueco. La 7 queda vacía y `n` baja a 12. [casillas/8 casillas/7 n]
    El 0 ha salido. Ha costado 9 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-70. Quitar el 50: mira `casillas[14]`
+81. Quitar el 50: mira `casillas[14]`
    Toca quitar el 50. [operacion]
    El hash manda el 50 a la casilla 14. Está vacía, así que el 50 no está en la tabla. [casillas/14]
    El 50 no estaba. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
-71. Recorrer todos los elementos: lee `casillas` de la 0 a la 15
+82. Recorrer todos los elementos: lee `casillas` de la 0 a la 15
    Toca recorrer todos los elementos. [operacion]
    Lee `casillas` de la 0 a la 15. Ahí están el 21, el 5, el 10, el 2, el 23, el 7, el 20, el 1, el 22, el 6, el 3 y el 8. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15]
    Ha visto el 21, el 5, el 10, el 2, el 23, el 7, el 20, el 1, el 22, el 6, el 3 y el 8. Ha costado 0 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
-72. Preguntar por el 22: mira `casillas[9]`
+83. Preguntar por el 22: mira `casillas[9]`
    Toca preguntar por el 22. [operacion]
    El hash manda el 22 a la casilla 9. La ocupa el 1: hay que mirar la siguiente. [casillas/9]
-73. Mira `casillas[10]`
+84. Mira `casillas[10]`
    Sigue en la casilla 10. Ahí está el 22. [casillas/10]
    El 22 está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
-74. Preguntar por el 24: mira `casillas[13]`
+85. Preguntar por el 24: mira `casillas[13]`
    Toca preguntar por el 24. [operacion]
    El hash manda el 24 a la casilla 13. La ocupa el 3: hay que mirar la siguiente. [casillas/13]
-75. Mira `casillas[14]`
+86. Mira `casillas[14]`
    Sigue en la casilla 14. Está vacía, así que el 24 no está en la tabla. [casillas/14]
    El 24 no está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
-76. Vaciar el conjunto: borra `casillas` de la 0 a la 15
+87. Vaciar el conjunto: borra `casillas` de la 0 a la 15
    Toca vaciar el conjunto. [operacion]
    Escribe la marca de vacía en `casillas` de la 0 a la 15, hubiera algo o no. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15]
-77. Pone `n` a cero
+88. Pone `n` a cero
    Pone `n` a cero. La tabla ya no guarda nada. [n]
    El conjunto está vacío. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
-78. Recorrer todos los elementos: lee `casillas` de la 0 a la 15
+89. Recorrer todos los elementos: lee `casillas` de la 0 a la 15
    Toca recorrer todos los elementos. [operacion]
    Lee `casillas` de la 0 a la 15. Todas las casillas están vacías. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15]
    No había ningún elemento. Ha costado 0 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
@@ -458,7 +482,7 @@ Al final: 2 líneas traídas.
   casillas/0 (en casillas) · `casillas[0]` = Vacía
       Una búsqueda que llega aquí se para: lo que busca no está más adelante.
       · En esta operación: 1 lectura
-      · Último acceso: el 1.º de la operación 17
+      · Último acceso: el 1.º de la operación 18
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 0 accesos
       en inglés: cache line
       en el glosario: linea-de-cache
@@ -472,7 +496,7 @@ Al final: 2 líneas traídas.
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 64 de 64
       · En esta operación: 16 lecturas
-      · Último acceso: el 16.º de la operación 17
+      · Último acceso: el 16.º de la operación 18
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15
       alimenta: La caché tiene ahora una copia entera. → cache
 
@@ -485,17 +509,17 @@ Al final: 2 líneas traídas.
    Lee `denso` de la 0 a la 11. Todos son elementos: el 3, el 83, el 163, el 243, el 323, el 403, el 483, el 563, el 643, el 723, el 803 y el 883. [denso/0 denso/1 denso/2 denso/3 denso/4 denso/5 denso/6 denso/7 denso/8 denso/9 denso/10 denso/11]
    La línea 0x1040 no estaba en la caché y llega de la memoria. [memoria/linea-1040]
    Ha visto el 3, el 83, el 163, el 243, el 323, el 403, el 483, el 563, el 643, el 723, el 803 y el 883. Ha costado 0 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
-3. Meter el 1.023: lee `disperso[1023]` y `n`
-   Toca meter el 1.023. [operacion]
+3. Meter el 1023: lee `disperso[1023]` y `n`
+   Toca meter el 1023. [operacion]
    `disperso[1023]` dice 0 y `n` vale 12. La casilla 0 de `denso` cuenta, así que hay que ir a mirarla. [disperso/1023 n]
    La línea 0x3000 no estaba en la caché y llega de la memoria. [memoria/linea-3000]
-4. Mira si en `denso[0]` está el 1.023
-   En `denso[0]` está el 3. Lo que decía `disperso[1023]` no valía: el 1.023 no está. [denso/0]
-5. Escribe el 1.023 en `denso[12]` y apunta dónde queda
-   Pone el 1.023 en `denso[12]`, la primera casilla que no cuenta, y escribe 12 en `disperso[1023]` para encontrarlo después. [denso/12 disperso/1023]
+4. Mira si en `denso[0]` está el 1023
+   En `denso[0]` está el 3. Lo que decía `disperso[1023]` no valía: el 1023 no está. [denso/0]
+5. Escribe el 1023 en `denso[12]` y apunta dónde queda
+   Pone el 1023 en `denso[12]`, la primera casilla que no cuenta, y escribe 12 en `disperso[1023]` para encontrarlo después. [denso/12 disperso/1023]
 6. Sube `n` a 13
    Sube `n` a 13. Desde ahora la casilla 12 de `denso` también cuenta. [n]
-   El 1.023 ya está dentro. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas, con 1 fallo de caché. [operacion]
+   El 1023 ya está dentro. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas, con 1 fallo de caché. [operacion]
 7. Recorrer todos los elementos: lee `n`
    Toca recorrer todos los elementos. [operacion]
    `n` vale 13: es donde hay que parar. [n]
@@ -531,10 +555,6 @@ Al final: 4 líneas traídas.
       Guarda el 83, y `disperso[83]` dice que está aquí.
       partes: elemento-83
       apunta: Al llegar aquí se sabe a qué casilla de `disperso` hay que avisar si el 83 se mueve. → disperso/83
-  denso/12 (en denso) · `denso[12]` = 1.023
-      Guarda el 1.023, y `disperso[1023]` dice que está aquí.
-      partes: elemento-1023
-      apunta: Al llegar aquí se sabe a qué casilla de `disperso` hay que avisar si el 1.023 se mueve. → disperso/1023
   disperso/3 (en disperso) · `disperso[3]` = 0
       Dice que el 3 está en `denso[0]`, y allí está.
       apunta: Es el único sitio donde podría estar el 3. → denso/0
@@ -672,14 +692,14 @@ Al final: 4 líneas traídas.
    En `denso[3]` está el 6, que es par: se va. [denso/3]
 31. Lee el último, `denso[3]`
    El último de los que cuentan es el 6, en `denso[3]`. [denso/3]
-32. Baja `n` y lo deja fuera
-   El 6 era el último. Basta con bajar `n` a 3 para que deje de contar. [denso/3 disperso/6 n elemento-6]
+32. Lo copia encima de sí mismo y baja `n`
+   El 6 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 3 en `disperso[6]` y baja `n` a 3. [denso/3 disperso/6 n elemento-6]
 33. Mira si es par el de `denso[2]`
    En `denso[2]` está el 8, que es par: se va. [denso/2]
 34. Lee el último, `denso[2]`
    El último de los que cuentan es el 8, en `denso[2]`. [denso/2]
-35. Baja `n` y lo deja fuera
-   El 8 era el último. Basta con bajar `n` a 2 para que deje de contar. [denso/2 disperso/8 n elemento-8]
+35. Lo copia encima de sí mismo y baja `n`
+   El 8 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 2 en `disperso[8]` y baja `n` a 2. [denso/2 disperso/8 n elemento-8]
 36. Mira si es par el de `denso[1]`
    En `denso[1]` está el 3, que es impar: se queda. [denso/1]
 37. Mira si es par el de `denso[0]`
@@ -833,7 +853,7 @@ Al final: 0 líneas traídas.
    El handle no abre nada. Ha costado 3 comparaciones, 1 salto de puntero y 4 líneas que ya estaban en la caché. [operacion]
 20. Destruir el objeto con el handle de la ranura 2 y la generación 1: lee la generación de la ranura 2
    Toca destruir el objeto con el handle de la ranura 2 y la generación 1. [operacion]
-   La ranura 2 va por la generación 0 y el handle trae la 1: es de un objeto que ya no existe. [generaciones/2]
+   La ranura 2 va por la generación 0 y el handle trae la 1: ese handle no se ha repartido nunca. [generaciones/2]
    El handle no abre nada. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
 21. Destruir el objeto con el handle de la ranura 2 y la generación 0: lee la generación de la ranura 2
    Toca destruir el objeto con el handle de la ranura 2 y la generación 0. [operacion]
@@ -844,8 +864,8 @@ Al final: 0 líneas traídas.
    En `denso[0]` está el 2. Las dos casillas se señalan. [denso/0]
 24. Lee el último, `denso[0]`
    El último de los que cuentan es el 2, en `denso[0]`. [denso/0]
-25. Baja `n` y lo deja fuera
-   El 2 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/2 n elemento-2]
+25. Lo copia encima de sí mismo y baja `n`
+   El 2 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[2]` y baja `n` a 0. [denso/0 disperso/2 n elemento-2]
 26. Cambia la generación de la ranura 2
    Sube la generación de la ranura 2 de 0 a 1. Los handles que llevaban la 0 dejan de valer. [generaciones/2]
    La ranura 2 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -863,7 +883,7 @@ Al final: 4 líneas traídas.
   generaciones · Las generaciones = 16 ranuras
       en inglés: generation
       en el glosario: handle-con-generacion
-      Cuántas veces se ha reciclado cada ranura, con 3 bits por cuenta.
+      Un contador por ranura, de 3 bits. Sube cada vez que se destruye el objeto que hay en ella, y después del 7 vuelve al 0.
       partes: generaciones/0 generaciones/1 generaciones/2 generaciones/3 generaciones/4 generaciones/5 generaciones/6 generaciones/7 generaciones/8 generaciones/9 generaciones/10 generaciones/11 generaciones/12 generaciones/13 generaciones/14 generaciones/15
   generaciones/0 (en generaciones) · `generaciones[0]` = 0
       Un handle de la ranura 0 solo vale si lleva apuntado un 0.
@@ -904,8 +924,8 @@ Al final: 4 líneas traídas.
    En `denso[0]` está el 2. Las dos casillas se señalan. [denso/0]
 8. Lee el último, `denso[0]`
    El último de los que cuentan es el 2, en `denso[0]`. [denso/0]
-9. Baja `n` y lo deja fuera
-   El 2 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/2 n elemento-2]
+9. Lo copia encima de sí mismo y baja `n`
+   El 2 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[2]` y baja `n` a 0. [denso/0 disperso/2 n elemento-2]
 10. Cambia la generación de la ranura 2
    Sube la generación de la ranura 2 de 0 a 1. Los handles que llevaban la 0 dejan de valer. [generaciones/2]
    La ranura 2 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -926,8 +946,8 @@ Al final: 4 líneas traídas.
    En `denso[0]` está el 2. Las dos casillas se señalan. [denso/0]
 17. Lee el último, `denso[0]`
    El último de los que cuentan es el 2, en `denso[0]`. [denso/0]
-18. Baja `n` y lo deja fuera
-   El 2 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/2 n elemento-2]
+18. Lo copia encima de sí mismo y baja `n`
+   El 2 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[2]` y baja `n` a 0. [denso/0 disperso/2 n elemento-2]
 19. Cambia la generación de la ranura 2
    La generación de la ranura 2 estaba en 1 y no caben más: vuelve a 0. [generaciones/2]
    La ranura 2 queda libre. Ha costado 3 comparaciones, 2 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
@@ -952,7 +972,7 @@ Al final: 4 líneas traídas.
   generaciones · Las generaciones = 16 ranuras
       en inglés: generation
       en el glosario: handle-con-generacion
-      Cuántas veces se ha reciclado cada ranura, con 1 bit por cuenta.
+      Un contador por ranura, de 1 bit. Sube cada vez que se destruye el objeto que hay en ella, y después del 1 vuelve al 0.
       partes: generaciones/0 generaciones/1 generaciones/2 generaciones/3 generaciones/4 generaciones/5 generaciones/6 generaciones/7 generaciones/8 generaciones/9 generaciones/10 generaciones/11 generaciones/12 generaciones/13 generaciones/14 generaciones/15
   generaciones/2 (en generaciones) · `generaciones[2]` = 0
       Un handle de la ranura 2 solo vale si lleva apuntado un 0.
@@ -1015,8 +1035,8 @@ Al final: 4 líneas traídas.
    En `denso[0]` está el 2. Las dos casillas se señalan. [denso/0]
 6. Lee el último, `denso[0]`
    El último de los que cuentan es el 2, en `denso[0]`. [denso/0]
-7. Baja `n` y lo deja fuera
-   El 2 era el último. Basta con bajar `n` a 0 para que deje de contar. [denso/0 disperso/2 n elemento-2]
+7. Lo copia encima de sí mismo y baja `n`
+   El 2 era el último, y el programa no lo comprueba: lo copia encima de sí mismo, vuelve a escribir un 0 en `disperso[2]` y baja `n` a 0. [denso/0 disperso/2 n elemento-2]
    La ranura 2 queda libre. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas que ya estaban en la caché. [operacion]
 8. Abrir un objeto con el handle de la ranura 2 y la generación 0: lee `disperso[2]` y `n`
    Toca abrir un objeto con el handle de la ranura 2 y la generación 0. [operacion]

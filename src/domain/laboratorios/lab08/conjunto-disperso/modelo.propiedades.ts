@@ -89,7 +89,7 @@ test.prop(
       switch (una.tipo) {
         case 'meter': {
           const llena = estructura === 'hash' && modelo.size >= capacidad;
-          const esperado = llena ? 'llena' : modelo.has(una.valor) ? 'ya-estaba' : 'metido';
+          const esperado = modelo.has(una.valor) ? 'ya-estaba' : llena ? 'llena' : 'metido';
           expect(plan.resultado).toEqual({ tipo: esperado });
           if (!llena) modelo.add(una.valor);
           break;

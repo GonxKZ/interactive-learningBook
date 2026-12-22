@@ -202,7 +202,7 @@ Con las operaciones de bits de <C id="enteros">Cómo se guarda un entero</C>, un
 
 En hexadecimal casi se ve sin hacer cuentas. Cada cifra son cuatro bits, así que las tres últimas son los doce bits del desplazamiento y del índice, y lo de delante es la etiqueta. Mira las dos primeras filas, que son dos direcciones separadas 4096 bytes. Sus etiquetas son distintas, y el conjunto es el mismo.
 
-¿Por qué esos seis bits y no otros? Prueba con un array de 4096 bytes, que son 64 líneas seguidas. De cada una a la siguiente, el número que forman los bits del 6 al 11 sube uno, así que van a parar a 64 conjuntos distintos. Los seis bits de más peso, en cambio, valen lo mismo en todo el array. Con ellos de índice, las 64 líneas irían a un solo conjunto, en el que hay ocho huecos, y en una caché de 32 KiB no cabría un array de cuatro.
+El conjunto sale de los bits de en medio de la dirección <F id="slotin-2022-alg-03_associativity" en="«Address Translation»" />. ¿Por qué esos seis y no otros? Prueba con un array de 4096 bytes, que son 64 líneas seguidas. De cada una a la siguiente, el número que forman los bits del 6 al 11 sube uno, así que van a parar a 64 conjuntos distintos. Los seis bits de más peso, en cambio, valen lo mismo en todo el array. Con ellos de índice, las 64 líneas irían a un solo conjunto, en el que hay ocho huecos, y en una caché de 32 KiB no cabría un array de cuatro.
 
 ## Si solo hay un hueco, dos líneas se echan una a otra
 
@@ -210,7 +210,15 @@ En hexadecimal casi se ve sin hacer cuentas. Cada cifra son cuatro bits, así qu
 
 Falta decidir cuántos huecos tiene cada conjunto. Lo más sencillo es que tenga uno. Los 512 huecos serían 512 conjuntos, el índice tendría nueve bits y cada línea de la memoria podría estar en un único sitio. Es la caché de **correspondencia directa**, y es más rápida y más barata que las que vienen ahora. Lee un hueco, compara una etiqueta y ya sabe si ha acertado.
 
-El precio se paga cuando dos líneas que se usan a la vez tienen el mismo índice, y no hace falta mala suerte. Una simulación de 8192 partículas guarda la masa y la altura en dos arrays de `float`. Cada uno ocupa 32 768 bytes, justo lo que mide la caché. Si el programa los pidió seguidos, `masa[i]` y `altura[i]` están a 32 KiB una de otra para cualquier `i`, y les toca siempre el mismo hueco. Al sumar `masa[i] * altura[i]` de todas, cada masa que se lee echa a la línea de las alturas, y cada altura, a la de las masas. De las 16 384 lecturas no acierta ninguna, y eso que son dos arrays recorridos en fila, que es lo mejor que se le puede dar a una caché. En cada momento trabaja un hueco, y los otros 511 no ayudan.
+El precio se paga cuando dos líneas que se usan a la vez tienen el mismo índice, y no hace falta mala suerte. Una simulación de 8192 partículas guarda las masas y las alturas en dos arrays de `float`, uno detrás de otro. Cada uno ocupa 32 768 bytes, justo lo que mide la caché.
+
+<Codigo ejemplo="cache/masas-y-alturas" archivo="sumar.c" region="sumar" />
+
+`masa[i]` y `altura[i]` están a 32 KiB una de otra para cualquier `i`, así que les toca siempre el mismo hueco. Cada masa que se lee echa a la línea de las alturas, y cada altura, a la de las masas. En la L1 de esta máquina no se nota, porque tiene más huecos por conjunto. Callgrind, que es de la familia de Cachegrind y cuenta los fallos de una sola función, puede imitar una caché con un hueco y otra con dos. El programa va compilado con `-O1` para que lea los números de uno en uno.
+
+<Salida ejemplo="cache/masas-y-alturas" paso="contar" />
+
+Con un hueco fallan todas las lecturas <F id="mutlu-eth-2022-lec23-caches" en="p. 78" />, y eso que son dos arrays recorridos en fila, que es lo mejor que se le puede dar a una caché. En cada momento trabaja un hueco, y los otros 511 no ayudan. Con dos huecos solo falla la primera lectura de cada línea, una de cada dieciséis. La lectura que pasa de 16 384 es la del final, cuando la función mira en la pila a dónde tiene que volver.
 
 Que dos líneas se disputen el mismo sitio se llama **conflicto**. En una caché con un solo hueco por conjunto basta con dos para que el programa vaya todo el tiempo a la memoria de detrás, y puede ocurrir con la caché medio vacía.
 
@@ -395,7 +403,7 @@ Eso le pone un techo a cada vía, que no puede pasar de 4096 bytes sin perder la
 
 En 1990, Norman Jouppi propuso arreglar los conflictos sin tocar la caché, y el título de su artículo ya cuenta cómo, añadiendo «una pequeña caché totalmente asociativa» <F id="ref-jouppi-1990-victim-cache" en="título" />. La idea es quedarse con la rapidez de la correspondencia directa y poner al lado un rincón de unas pocas líneas para las que acaban de salir. Es una <Define id="cache-de-victimas">caché de víctimas</Define>.
 
-Vuelve a las masas y las alturas. La línea de alturas echa a la de masas, que ya no se pierde y va al rincón. Cuando se pide `masa[1]`, no está en su hueco, pero sí en el rincón, y las dos líneas se cambian el sitio. Con sitio para una sola víctima, el bucle que fallaba siempre acierta quince de cada dieciséis veces, y el resto de la caché no se ha enterado de nada.
+Vuelve a las masas y las alturas. La línea de alturas echa a la de masas, que ya no se pierde y va al rincón. Cuando se pide `masa[1]`, no está en su hueco, pero sí en el rincón, y las dos líneas se cambian el sitio. Con sitio para una sola víctima, el bucle que fallaba siempre acierta quince de cada dieciséis veces, las mismas que con dos huecos en cada conjunto, y aquí solo ha hecho falta uno más para toda la caché.
 
 <Instrumento id="ins-simulador-de-cache" escena="un-rincon-para-las-victimas" />
 

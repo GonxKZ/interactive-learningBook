@@ -84,7 +84,7 @@ const NUMEROS: readonly Numero[] = [
   },
 ];
 
-const LETRAS = [...'café'].map((letra) => ({ letra, bytes: [...new TextEncoder().encode(letra)] }));
+const LETRAS = Array.from('café', (letra) => ({ letra, bytes: [...new TextEncoder().encode(letra)] }));
 const PIEZAS_DEL_TEXTO = ['letra-c', 'letra-a', 'letra-f', 'e-empieza', 'e-sigue'] as const;
 
 const COSA_DE: Readonly<Record<string, Cosa>> = {

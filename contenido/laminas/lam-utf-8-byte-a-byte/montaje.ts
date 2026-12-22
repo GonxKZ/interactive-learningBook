@@ -73,7 +73,7 @@ export function reparto({ codigo, bytes }: EstadoDelReparto): readonly Bit[] {
 export function bytesDe(estado: EstadoDelReparto): readonly number[] {
   const bits = reparto(estado);
   return Array.from({ length: estado.bytes }, (_, byte) =>
-    [...marcaDe(estado.bytes, byte)].reduce(
+    Array.from(marcaDe(estado.bytes, byte)).reduce(
       (total, cifra, i) => total + (cifra === '1' ? 2 ** (7 - i) : 0),
       bits.reduce(
         (total, bit) => total + (bit.byte === byte && bit.valor === 1 ? 2 ** (7 - bit.casilla) : 0),
@@ -130,7 +130,7 @@ function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonl
       material: 'carton',
       ...abajo,
     },
-    ...[...marca].map((cifra, i): Solido => ({
+    ...Array.from(marca, (cifra, i): Solido => ({
       id: `marca-${byte}-${i}`,
       pieza: byte === 0 ? 'marca-de-cuantos' : 'marca-de-seguir',
       forma: 'caja',

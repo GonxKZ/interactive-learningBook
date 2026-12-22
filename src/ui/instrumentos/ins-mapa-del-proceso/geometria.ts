@@ -24,7 +24,7 @@ export function filasDe({ regiones, adivinar, nombrados }: Estado): readonly Fil
     .toReversed();
 }
 
-const UNIDADES = ['KiB', 'MiB', 'GiB', 'TiB'] as const;
+const UNIDADES = ['KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB'] as const;
 
 /** Lo que mide un hueco, en la unidad más grande en la que pasa de uno. Si se redondea, lo dice. */
 export function anchoDe(bytes: number): string {

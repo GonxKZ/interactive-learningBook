@@ -5,15 +5,16 @@
 import { expect, test } from '@playwright/test';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 import type { Ambiente } from '#ui/motor/ambiente.ts';
-import type { Programa } from '#ui/motor/gpu.ts';
 import type { Letras } from '#ui/motor/letras.ts';
 import type { NivelVivo } from '#ui/motor/nivel.ts';
+import type { Programas } from '#ui/motor/programas.ts';
 import { abrirConModulos } from './modulos.ts';
 
 declare global {
   interface Window {
     tarjeta: WebGL2RenderingContext;
-    programas: () => Readonly<Record<string, Programa>>;
+    programas: Programas;
+    NOMBRES: readonly string[];
     crearAmbiente: (donde: Element) => Ambiente;
     alCambiarDeTema: (hacer: () => void, mientras: AbortSignal) => void;
     letras: Letras;
@@ -35,12 +36,12 @@ const PAGINA = `
     import { Letras } from '#ui/motor/letras.ts';
     import { crearMallas } from '#ui/motor/mallas.ts';
     import { NivelVivo, subirMalla } from '#ui/motor/nivel.ts';
-    import { crearProgramas } from '#ui/motor/programas.ts';
+    import { NOMBRES, Programas } from '#ui/motor/programas.ts';
     const gl = document.createElement('canvas').getContext('webgl2');
     const mallas = new Map(Object.entries(crearMallas()).map(([nombre, malla]) => [nombre, subirMalla(gl, malla)]));
     const taller = { gl, mallas, siguiente: 0, piezaDe: () => 0, numerar: () => {} };
     Object.assign(globalThis, {
-      tarjeta: gl, crearAmbiente, alCambiarDeTema, letras: new Letras(gl), programas: () => crearProgramas(gl),
+      tarjeta: gl, crearAmbiente, alCambiarDeTema, letras: new Letras(gl), programas: new Programas(gl), NOMBRES,
       nivelEscrito: (solidos) => new NivelVivo(taller, { metros: 1, pose: { mira: [0, 0, 0], distancia: 10, grados: 0, altura: 0 }, solidos }),
       chip: (texto) => ({ id: texto, forma: 'caja', en: [0, 0, 0], mide: [9, 1, 9], material: 'resina', impresos: [{ texto, en: [0, 0], cuerpo: 1 }] }),
     });
@@ -54,8 +55,9 @@ test.beforeEach(async ({ page }) => {
 
 test('todos los programas compilan y se enlazan sin un aviso', async ({ page }) => {
   const visto = await page.evaluate(() => {
-    const { tarjeta: gl, programas } = window;
-    return Object.entries(programas()).map(([nombre, { programa, u }]) => {
+    const { tarjeta: gl, programas, NOMBRES } = window;
+    return NOMBRES.map((nombre) => {
+      const { programa, u } = programas.dar(nombre);
       // Preguntar por un nombre obliga a enlazar, y ahí falla si algo está mal escrito.
       u('u_cualquiera');
       return { nombre, dicho: gl.getProgramInfoLog(programa) ?? '', error: gl.getError() };
@@ -64,6 +66,31 @@ test('todos los programas compilan y se enlazan sin un aviso', async ({ page }) 
   expect(visto.length).toBeGreaterThan(12);
   for (const { nombre, dicho, error } of visto)
     expect([nombre, dicho.trim(), error]).toEqual([nombre, '', 0]);
+});
+
+test('se compilan de uno en uno, y los del corte solo si se piden', async ({ page }) => {
+  const visto = await page.evaluate(async () => {
+    const { tarjeta: gl, programas } = window;
+    const crear = gl.createProgram.bind(gl);
+    let creados = 0;
+    gl.createProgram = () => {
+      creados += 1;
+      return crear();
+    };
+    const compilar = async (conCorte: boolean): Promise<number> => {
+      let masDeUno = 0;
+      for (let i = 0; i < 4000 && !programas.estan(conCorte); i += 1) {
+        const antes = creados;
+        programas.avanzar(conCorte);
+        if (creados > antes + 1) masDeUno += 1;
+        await new Promise((listo) => setTimeout(listo, 5));
+      }
+      return masDeUno;
+    };
+    const deEntrada = [await compilar(false), creados, programas.estan(true)];
+    return [...deEntrada, await compilar(true), creados, programas.estan(true)];
+  });
+  expect(visto).toEqual([0, 9, false, 0, 13, true]);
 });
 
 test('toma el papel y la tinta de la página, y los cambia con el tema mientras se le pide', async ({

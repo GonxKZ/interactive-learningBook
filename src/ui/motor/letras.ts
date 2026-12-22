@@ -11,6 +11,8 @@ const LADO = 2048;
 /** Unidad de textura en la que se lee la lámina de letras. */
 export const SITIO_DEL_ATLAS = 8;
 const ALTO = 64;
+/** Píxeles en blanco alrededor de cada texto, para que de lejos no se mezcle con el de al lado. */
+const HUECO = 2;
 /** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, y su derecha y su alto. */
 const REPARTO = [3, 2, 4, 3, 4, 3, 3, 3] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
@@ -39,12 +41,11 @@ export class Letras {
     NivelVivo,
     { tramos: Tramo[]; buffer: WebGLBuffer; vao: WebGLVertexArrayObject }
   >();
-  private x = 2;
-  private y = 2;
+  private x = HUECO;
+  private y = HUECO;
   private readonly pincel: CanvasRenderingContext2D | null;
   /** Lo que se ha escrito en la lámina y todavía no está en la tarjeta. */
   private recientes: (readonly [x: number, y: number, ancho: number])[] = [];
-  private enBlanco = true;
   private llena = false;
 
   constructor(gl: Gl) {
@@ -54,17 +55,20 @@ export class Letras {
     this.lamina.height = LADO;
     this.pincel = this.lamina.getContext('2d', { willReadFrequently: true });
     this.textura = crearTextura(gl, gl.LINEAR);
-    // Si la letra del libro llega después, se vuelve a imprimir todo.
-    void document.fonts.ready.then(() => this.olvidar());
+    gl.texStorage2D(gl.TEXTURE_2D, Math.log2(LADO) + 1, gl.RGBA8, LADO, LADO);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    // Un texto tumbado se encoge más de alto que de ancho: sin esto se emborrona por igual en los dos sentidos. Se pide
+    // ahora porque la primera vez se espera a la tarjeta, y en mitad de una imagen es medio segundo.
+    const alSesgo = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (alSesgo !== null) gl.texParameterf(gl.TEXTURE_2D, alSesgo.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   }
 
   olvidar(): void {
     this.sitios.clear();
-    this.x = 2;
-    this.y = 2;
+    this.x = HUECO;
+    this.y = HUECO;
     this.pincel?.clearRect(0, 0, LADO, LADO);
     this.recientes = [];
-    this.enBlanco = true;
     this.tramos = new WeakMap();
   }
 
@@ -164,16 +168,16 @@ export class Letras {
     const ya = this.sitios.get(clave);
     if (ya !== undefined) return ya;
     const ancho = Math.ceil(anchoDeLetra(texto, ALTO));
-    if (this.x + ancho + 2 > LADO) {
-      this.x = 2;
-      this.y += ALTO + 6;
+    if (this.x + ancho + HUECO > LADO) {
+      this.x = HUECO;
+      this.y += ALTO + HUECO * 3;
     }
     if (this.y + ALTO > LADO) {
       this.llena = true;
       return SIN_SITIO;
     }
     const sitio = [this.x, this.y, ancho] as const;
-    this.x += ancho + 6;
+    this.x += ancho + HUECO * 3;
     this.sitios.set(clave, sitio);
     this.recientes.push(sitio);
     const { pincel } = this;
@@ -193,26 +197,18 @@ export class Letras {
     gl.activeTexture(gl.TEXTURE0 + SITIO_DEL_ATLAS);
     gl.bindTexture(gl.TEXTURE_2D, this.textura);
     const { pincel, recientes } = this;
-    // La lámina entera solo la primera vez: después, cada texto nuevo por su cuenta, que es mil veces menos.
-    if (this.enBlanco || pincel === null)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, this.lamina);
-    else
-      for (const [x, y, ancho] of recientes)
-        gl.texSubImage2D(
-          gl.TEXTURE_2D,
-          0,
-          x,
-          y,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          pincel.getImageData(x, y, Math.min(ancho, LADO - x), ALTO),
-        );
-    this.enBlanco = false;
+    // Cada texto por su cuenta: la lámina entera son 16 MB, casi todos en blanco. Va con el hueco que lo rodea, por si
+    // ahí queda algo de la lámina anterior.
+    for (const [x, y, ancho] of recientes) {
+      const [w, h] = [
+        Math.min(ancho + HUECO * 2, LADO - x + HUECO),
+        Math.min(ALTO + HUECO * 2, LADO - y + HUECO),
+      ];
+      const trozo = pincel?.getImageData(x - HUECO, y - HUECO, w, h);
+      if (trozo !== undefined)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, x - HUECO, y - HUECO, gl.RGBA, gl.UNSIGNED_BYTE, trozo);
+    }
     this.recientes = [];
     gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    // Un texto tumbado se encoge más de alto que de ancho: sin esto se emborrona por igual en los dos sentidos.
-    const alSesgo = gl.getExtension('EXT_texture_filter_anisotropic');
-    if (alSesgo !== null) gl.texParameterf(gl.TEXTURE_2D, alSesgo.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   }
 }

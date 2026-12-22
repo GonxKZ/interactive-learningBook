@@ -188,7 +188,7 @@ Si se te olvida, no esperes que te avisen. Aquí se dividen dos `int` y el resul
 
 <Epi c="observacion">GCC 15.2 lo compila sin una queja, incluso pidiéndole los avisos sobre conversiones con `-Wconversion` y `-Wsign-conversion`</Epi>, y el programa escribe `media 4`. Un 4 cabe perfectamente en un `double`, y para el compilador ahí acaba la historia.
 
-En `media` hay además otro motivo para poner el molde. `suma` es un `int` y `valores.size()` da un entero sin signo de 64 bits, y cuando se mezclan los dos, el `int` se convierte en uno sin signo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.4, párr. 1" />. Si la partícula se hubiera ido hacia el otro lado y la suma fuera −18, la división a secas ni siquiera se acercaría:
+En `media` hay además otro motivo para poner el molde. `suma` es un `int` y `valores.size()` da un entero sin signo, <Epi c="implementacion">que en esta máquina es de 64 bits</Epi>, y cuando se mezclan los dos, el `int` se convierte en uno sin signo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.4, párr. 1" />. Si la partícula se hubiera ido hacia el otro lado y la suma fuera −18, la división a secas ni siquiera se acercaría:
 
 <Codigo ejemplo="leer-otros-lenguajes/division" archivo="negativas.cpp" region="division" />
 

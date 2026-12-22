@@ -33,7 +33,8 @@ async function consejos(...lineas: readonly string[]): Promise<readonly string[]
 }
 
 const AVISO = '«punteros colgantes» va sin enlazar y lo explica más adelante sin-escribir';
-const ENLACE = '<T id="puntero-colgante" adelanto="uno que apunta a un objeto que ya no está">puntero colgante</T>';
+const ENLACE =
+  '<T id="puntero-colgante" adelanto="uno que apunta a un objeto que ya no está">puntero colgante</T>';
 
 test('avisa la primera vez, y una sola', async () => {
   expect(await consejos('Hay punteros colgantes.', 'Y otro puntero colgante.')).toEqual([AVISO]);
@@ -59,7 +60,7 @@ test.each([
 
 test('el autor puede decir que ahí no es el término, por su nombre o tal como lo escribe', async () => {
   expect(await consejos('{/* sin enlazar: puntero-colgante */}', 'Hay punteros colgantes.')).toEqual([]);
-  expect(await consejos('Hay punteros colgantes.', '{/* sin enlazar: punteros colgantes, otra cosa */}')).toEqual(
-    [],
-  );
+  expect(
+    await consejos('Hay punteros colgantes.', '{/* sin enlazar: otra cosa, punteros colgantes */}'),
+  ).toEqual([]);
 });

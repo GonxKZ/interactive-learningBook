@@ -141,7 +141,7 @@ describe('una caja sola', () => {
         ],
       },
     ];
-    const rayados = deClase(grabada.svg, 'r');
+    const rayados = trazosDe(grabada.svg).filter(({ clase }) => clase === 'r' || clase === 'r s');
     for (const { normal, esquinas } of caras) {
       const contorno = esquinas.map((p) => proyectar(camara, p));
       const suyas = rayados.map((trazo) => ({
@@ -280,6 +280,20 @@ describe('lo que tapa a lo que tiene detrás', () => {
     expect(deClase(svg, 'f')[0]?.lineas).toHaveLength(4);
     // Lo repetido no lleva contorno grueso: serían cuatro manchas.
     expect(deClase(svg, 'c')).toEqual([]);
+  });
+});
+
+describe('una cara muy oscura', () => {
+  const tonos = (svg: string, clase: string): readonly number[] =>
+    deClase(svg, clase).map(({ atributos }) => Number(/--t:([\d.]+)/u.exec(atributos)?.[1]));
+
+  it('se cruza con otra serie de líneas, que en oscuro no se imprime: ahí la línea es luz, y sería la cara más clara', () => {
+    const { svg } = estampar([caja('una', [0, -4, 0], [10, 8, 10])]);
+    // Con un tono tan pequeño, en oscuro saldrían gruesas. La cara más clara no baja de 0,12.
+    expect(Math.max(...tonos(svg, 'r s'))).toBeLessThan(0.15);
+    expect(Math.min(...tonos(svg, 'r'))).toBeGreaterThanOrEqual(0.12);
+    const { svg: dePapel } = estampar([caja('una', [0, -4, 0], [10, 8, 10], { material: 'papel' })]);
+    expect(deClase(dePapel, 'r s')).toEqual([]);
   });
 });
 

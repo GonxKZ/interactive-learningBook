@@ -84,10 +84,10 @@ function juntar<Clave>(donde: Map<Clave, string[]>, clave: Clave, d: string): vo
   else lista.push(d);
 }
 
-function apuntar(manojos: Manojos, tono: number, separacion: number, d: string, sombra = false): void {
+function apuntar(manojos: Manojos, tono: number, separacion: number, d: string, oscurece = false): void {
   juntar(
     manojos,
-    `${sombra ? 'r s' : 'r'}|${Math.round(tono * 25) / 25}|${Math.round(separacion * 4) / 4}`,
+    `${oscurece ? 'r s' : 'r'}|${Math.round(tono * 25) / 25}|${Math.round(separacion * 4) / 4}`,
     d,
   );
 }
@@ -128,6 +128,8 @@ function rayarCara(
     hondo: number,
     t: number,
     zonas: readonly (readonly Punto[])[] | null,
+    /** Oscurece lo que ya está rayado. En oscuro, donde la línea es la luz, no se imprime. */
+    oscurece = false,
   ): void => {
     if (t < 0.015 || hondo <= 0) return;
     const en = (alLargo: number, reparto: number): Punto =>
@@ -158,15 +160,15 @@ function rayarCara(
       const tramos = (zonas ?? contornos).flatMap((zona) => dentroDe(zona, a, b));
       const m = (k: number): Punto => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
       for (const [entra, sale] of unir(tramos))
-        apuntar(manojos, t + pie, s, linea(m(entra), m(sale)), zonas !== null);
+        apuntar(manojos, t + pie, s, linea(m(entra), m(sale)), oscurece);
     }
   };
   serie(cara.u, cara.v, cara.mideU, cara.mideV, Math.min(TONO_MAXIMO, tono), null);
   const cruce = tono - TONO_DE_CRUCE;
-  if (cruce > 0.02 && !enAnillos) serie(cara.v, cara.u, cara.mideV, cara.mideU, cruce * 0.9, null);
+  if (cruce > 0.02 && !enAnillos) serie(cara.v, cara.u, cara.mideV, cara.mideU, cruce * 0.9, null, true);
   if (sombras.length === 0) return;
-  serie(cara.u, cara.v, cara.mideU, cara.mideV, Math.min(TONO_MAXIMO, tono + 0.27), sombras);
-  serie(cara.v, cara.u, cara.mideV, cara.mideU, 0.12 + Math.max(0, tono - 0.15) * 0.9, sombras);
+  serie(cara.u, cara.v, cara.mideU, cara.mideV, Math.min(TONO_MAXIMO, tono + 0.27), sombras, true);
+  serie(cara.v, cara.u, cara.mideV, cara.mideU, 0.12 + Math.max(0, tono - 0.15) * 0.9, sombras, true);
 }
 
 /**

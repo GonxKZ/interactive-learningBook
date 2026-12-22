@@ -7,6 +7,8 @@ import type {
   Externo,
 } from '#dominio/instrumentos/ins-registro-de-perifericos/estado.ts';
 import { mesaDelRegistro } from '#dominio/instrumentos/ins-registro-de-perifericos/instrumento.ts';
+import { comoVaLaSentencia } from '#dominio/instrumentos/ins-registro-de-perifericos/piezas.ts';
+import type { ComoVa } from '#dominio/instrumentos/ins-registro-de-perifericos/piezas.ts';
 import {
   escribirSentencia,
   interpretar,
@@ -32,7 +34,8 @@ type TrozoQueCambia = Trozo & Pick<Props, 'anterior'>;
 type Medidas = CSSProperties & Readonly<Record<`--${string}`, number>>;
 
 /** La marca del margen: dónde está el programa y qué líneas no salen por el bus. */
-const MARCAS: Readonly<Record<string, string>> = {
+const MARCAS: Readonly<Record<ComoVa, string>> = {
+  pendiente: '',
   'le toca': '▸',
   'a medias': '▸',
   hecha: '✓',
@@ -41,20 +44,14 @@ const MARCAS: Readonly<Record<string, string>> = {
 };
 
 /** En qué líneas está el programa, y no por delante ni por detrás. */
-const AQUI = new Set(['le toca', 'a medias', 'no termina nunca']);
+const AQUI: ReadonlySet<ComoVa> = new Set(['le toca', 'a medias', 'no termina nunca']);
 
 /** Si algo se enciende o se apaga en este paso. Cambia al final, que es cuando llega lo que viaja. */
 const cambio = (antes: boolean, ahora: boolean): 'enciende' | 'apaga' | undefined =>
   antes === ahora ? undefined : ahora ? 'enciende' : 'apaga';
 
 /** Un texto corto que cambia al final del paso. Mientras, están los dos en el mismo sitio y se ve el de antes. */
-function Relevo({
-  antes,
-  ahora,
-}: {
-  readonly antes: string | undefined;
-  readonly ahora: string | undefined;
-}) {
+function Relevo({ antes, ahora }: { readonly antes: string; readonly ahora: string }) {
   return (
     <span className="registro-relevo">
       {antes !== ahora && <i data-antes="">{antes}</i>}
@@ -76,33 +73,32 @@ function useALaVista(lugar: number) {
 }
 
 function Programa({ estado, anterior, pieza }: TrozoQueCambia) {
-  const como = (cuando: Props['estado'], id: string): string =>
-    mesaDelRegistro.motor.examinar(cuando, id)?.valor ?? '';
-  const ids = estado.programa.map((_, lugar) => `programa/sentencia-${lugar + 1}`);
-  const caja = useALaVista(ids.findIndex((id) => AQUI.has(como(estado, id))));
+  const lineas = estado.programa.map((sentencia, lugar) => ({
+    sentencia,
+    id: `programa/sentencia-${lugar + 1}`,
+    antes: comoVaLaSentencia(anterior ?? estado, lugar),
+    ahora: comoVaLaSentencia(estado, lugar),
+  }));
+  const caja = useALaVista(lineas.findIndex(({ ahora }) => AQUI.has(ahora)));
   return (
     <div className="registro-caja registro-programa" {...pieza('programa')}>
       <p className="registro-titulo">
         Programa <span>{estado.conVolatile ? 'con volatile' : 'sin volatile'}</span>
       </p>
       <div className="registro-lineas" ref={caja}>
-        {ids.map((id, lugar) => {
-          const sentencia = estado.programa[lugar];
-          const [antes, ahora] = [como(anterior ?? estado, id), como(estado, id)];
-          return (
-            <div
-              key={id}
-              className="registro-linea"
-              data-como={ahora}
-              data-puesto={AQUI.has(ahora) ? '' : undefined}
-              data-cambia={cambio(AQUI.has(antes), AQUI.has(ahora))}
-              {...pieza(id)}
-            >
-              <Relevo antes={MARCAS[antes]} ahora={MARCAS[ahora]} />
-              <code>{sentencia === undefined ? '' : escribirSentencia(sentencia)}</code>
-            </div>
-          );
-        })}
+        {lineas.map(({ sentencia, id, antes, ahora }) => (
+          <div
+            key={id}
+            className="registro-linea"
+            data-como={ahora}
+            data-puesto={AQUI.has(ahora) ? '' : undefined}
+            data-cambia={cambio(AQUI.has(antes), AQUI.has(ahora))}
+            {...pieza(id)}
+          >
+            <Relevo antes={MARCAS[antes]} ahora={MARCAS[ahora]} />
+            <code>{escribirSentencia(sentencia)}</code>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -50,7 +50,7 @@ export function Rollo({ ancho, children }: { readonly ancho: number; readonly ch
   }, []);
   const medidas: Medidas = { '--ancho': ancho };
   return (
-    <div className="tiempo-rollo" ref={rollo}>
+    <div className="tiempo-rollo banco__desliza" ref={rollo}>
       <div className="tiempo-papel" style={medidas}>
         {children}
       </div>

@@ -153,6 +153,16 @@ function Colas(props: Pick<Props, 'estado' | 'anterior' | 'sucesos' | 'pieza' | 
   );
 }
 
+/** Lo que cruza el papel de arriba abajo: cuándo subieron todos, y por dónde se va. */
+const Instantes = ({ impulsos }: { readonly impulsos: readonly number[] }) => (
+  <>
+    {impulsos.map((cuando) => (
+      <i key={cuando} className="pla-impulso" style={enElInstante(cuando)} />
+    ))}
+    <i className="tiempo-ahora" />
+  </>
+);
+
 /* — El procesador ————————————————————————————————————————————————————————— */
 
 /** La parte de un trozo que corrió desde una misma cola. */
@@ -203,7 +213,12 @@ function Procesador({
   pieza,
   escala,
   ancho,
-}: Pick<Props, 'estado' | 'pieza'> & { readonly escala: Escala; readonly ancho: number }) {
+  impulsos,
+}: Pick<Props, 'estado' | 'pieza'> & {
+  readonly escala: Escala;
+  readonly ancho: number;
+  readonly impulsos: readonly number[];
+}) {
   const { tramos, ahora } = estado;
   const trozos = trozosDe(estado);
   const zonas = zonasDe(trozos, DEDO / escala.minima);
@@ -235,6 +250,7 @@ function Procesador({
         ))}
       </span>
       <Eje hasta={ancho} salto={escala.salto} />
+      <Instantes impulsos={impulsos} />
     </div>
   );
 }
@@ -330,14 +346,13 @@ function Vista(props: Props) {
     <div className="tiempo pla" style={medidas}>
       <Colas {...props} />
       <Rollo ancho={ancho}>
-        <Procesador estado={estado} pieza={pieza} escala={escala} ancho={ancho} />
-        {trabajos.map((trabajo) => (
-          <Carril key={trabajo.nombre} {...props} trabajo={trabajo} />
-        ))}
-        {impulsos.map((cuando) => (
-          <i key={cuando} className="pla-impulso" style={enElInstante(cuando)} />
-        ))}
-        <i className="tiempo-ahora" />
+        <Procesador {...{ estado, pieza, escala, ancho, impulsos }} />
+        <div className="pla-carriles">
+          {trabajos.map((trabajo) => (
+            <Carril key={trabajo.nombre} {...props} trabajo={trabajo} />
+          ))}
+          <Instantes impulsos={impulsos} />
+        </div>
       </Rollo>
       <div className="pla-sitios">
         {SITIOS.filter(([id]) => id !== 'disco' || trabajos.some(({ disco }) => disco !== null)).map(

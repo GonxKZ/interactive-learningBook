@@ -466,6 +466,10 @@
     print-color-adjust: exact;
   }
 
+  .parada__papel {
+    display: none;
+  }
+
   .parada > figcaption {
     margin: 0;
     font: max(0.8125rem, min(0.94 * var(--cuerpo-prosa), 0.034 * var(--caja-alto))) / 1.42 var(--letra-prosa);
@@ -853,21 +857,71 @@
       clip-path: none !important;
     }
 
+    /* Los dos lados del pliego, en una sola hoja: el título, la lámina y el perfil. */
     .paginas > .pliego {
       contain: none;
       block-size: auto;
+      break-inside: avoid;
+      break-after: avoid;
+    }
+
+    .paginas > .pliego[data-lado='derecha'] {
       break-after: page;
+    }
+
+    .pliego[data-lado='izquierda'] > .pliego__lamina,
+    .plancha[data-lado='derecha'] {
+      display: none;
     }
 
     .pliego__lamina {
       position: relative;
       inset: 0;
-      block-size: 105mm;
+      block-size: 100mm;
+      margin-block: 4mm;
     }
 
+    .plancha[data-lado='derecha'][data-cual='ancha'] {
+      display: block;
+      inline-size: 215mm;
+      inset-inline: auto 0;
+    }
+
+    .pliego__titulo,
     .pliego__pie {
       position: static;
-      margin-block-start: 6mm;
+      margin: 0;
+    }
+
+    .paginas > .parada,
+    .paginas > #descenso + .parada {
+      display: grid;
+      grid-template-columns: 58mm minmax(0, 1fr);
+      gap: 7mm;
+      align-items: center;
+      block-size: auto;
+      margin: 0 0 6mm;
+      break-inside: avoid;
+      break-after: auto;
+    }
+
+    .parada > .parada__grabado {
+      display: none;
+    }
+
+    .parada__papel {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      margin: 0;
+    }
+
+    .parada > figcaption {
+      font-size: 9.5pt;
+    }
+
+    .paginas > .parada[data-acaba] + h3 {
+      margin-block-start: var(--renglon);
     }
 
     .perfil__corte {

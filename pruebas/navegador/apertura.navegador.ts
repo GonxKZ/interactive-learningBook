@@ -249,19 +249,24 @@ test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScrip
   const sale = await saleLaPelicula(page);
   test.skip(!sale, 'aquí no se puede pintar en 3D');
   const perfil = page.locator('.paginas [data-perfil]');
-  const medidas: { hasta: number; ms: number; llamadas: number }[] = [];
+  const medidas: { hasta: number; ms: number; llamadas: number; pintadas: number; pasadas: number }[] = [];
   // De la sala a la placa, los chips, los vasos, el canal y la vuelta.
   for (const hasta of [3, 6, 9, 12, 18, 24, 29]) {
     await page.evaluate(() => window.imagenes?.splice(0));
     await expect
       .poll(async () => Number(await perfil.getAttribute('aria-valuenow')), { timeout: 90_000 })
       .toBeGreaterThanOrEqual(hasta);
-    const imagenes = (await page.evaluate(() => window.imagenes)) ?? [];
+    const pasadas = (await page.evaluate(() => window.imagenes)) ?? [];
+    // Entre dos dibujos el motor puede esperar a la tarjeta. Esas imágenes no cuestan nada, y contarlas engañaría.
+    const imagenes = pasadas.filter(({ llamadas }) => llamadas > 0);
+    expect(imagenes.length, `imágenes pintadas hasta el segundo ${hasta}`).toBeGreaterThan(4);
     const lento = await page.evaluate(unMilisegundo);
     medidas.push({
       hasta,
       ms: mediana(imagenes.map(({ ms }) => ms)) / Math.max(1, lento),
       llamadas: mediana(imagenes.map(({ llamadas }) => llamadas)),
+      pintadas: imagenes.length,
+      pasadas: pasadas.length,
     });
   }
   await info.attach('coste por imagen', { body: JSON.stringify(medidas), contentType: 'application/json' });
@@ -292,10 +297,16 @@ test.describe('con el dedo', () => {
 
   /** Toca la tecla Intro del dibujo. Donde no se puede pintar en 3D lleva a los grabados, y no hay más que probar. */
   async function ponerLaPelicula(pagina: Page): Promise<void> {
-    await pagina.goto(`${servidor.origen}#p2`);
-    const tecla = await pagina.locator('.paginas .plancha[data-cual="de-pie"] [data-intro]').boundingBox();
-    if (tecla === null) throw new Error('la tecla no se ve');
-    await pagina.touchscreen.tap(tecla.x + tecla.width / 2, tecla.y + tecla.height / 2);
+    await pagina.goto(`${servidor.origen}#p1`);
+    await abierto(pagina);
+    // En el teléfono el dibujo está en la segunda página.
+    await pagina.keyboard.press('ArrowRight');
+    const tecla = pagina.locator('.paginas .plancha[data-cual="de-pie"] [data-intro]');
+    await expect(tecla).toBeInViewport({ ratio: 1 });
+    await expect(pagina.locator('[data-libro]')).not.toHaveAttribute('data-pasando');
+    const caja = await tecla.boundingBox();
+    if (caja === null) throw new Error('la tecla no se ve');
+    await pagina.touchscreen.tap(caja.x + caja.width / 2, caja.y + caja.height / 2);
     const sale = await saleLaPelicula(pagina);
     test.skip(!sale, 'aquí no se puede pintar en 3D');
   }

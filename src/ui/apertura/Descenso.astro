@@ -5,11 +5,12 @@ import { PARADAS } from './paradas.ts';
 import { HORAS } from './pelicula.ts';
 
 const GRABADOS = import.meta.glob<ImageMetadata>('./grabados/*.webp', { eager: true, import: 'default' });
-const grabado = (cual: string): string => {
+const imagenDe = (cual: string): ImageMetadata => {
   const imagen = GRABADOS[`./grabados/${cual}.webp`];
   if (imagen === undefined) throw new Error(`Falta el grabado «${cual}»`);
-  return `url('${imagen.src}')`;
+  return imagen;
 };
+const grabado = (cual: string): string => `url('${imagenDe(cual).src}')`;
 /** El chico tiene menos rayas y más separadas, y va en dos tamaños: el justo y el de las pantallas finas. */
 const chico = (cual: string): string =>
   `image-set(${grabado(`${cual}-chico`)} 1x,${grabado(`${cual}-chico-3x`)} 3x)`;
@@ -39,6 +40,15 @@ const tiempos = [
     data-acaba={i % POR_PAGINA === POR_PAGINA - 1 ? '' : undefined}
   >
     <div class="parada__grabado" data-parada={id} role="img" aria-label={titulo} style={dibujos(id)} />
+    {/* La del papel. Al imprimir, el navegador espera a las imágenes perezosas y no a los fondos. */}
+    <img
+      class="parada__papel"
+      src={imagenDe(`${id}-claro`).src}
+      width={imagenDe(`${id}-claro`).width}
+      height={imagenDe(`${id}-claro`).height}
+      alt=""
+      loading="lazy"
+    />
     <figcaption>
       <h3>{titulo}</h3>
       <p>{texto}</p>

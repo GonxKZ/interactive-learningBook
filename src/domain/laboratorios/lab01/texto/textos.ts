@@ -38,7 +38,8 @@ export const codigoDe = (punto: number): string => `U+${enHex(punto, 4).toUpperC
 /** Los que se pegan a la letra anterior se dibujan sobre un círculo de puntos, para poder verlos solos. */
 const SE_PEGA = /^\p{Mark}$/u;
 const NO_SE_VE = /^[\p{Control}\p{Format}\p{Separator}\p{Default_Ignorable_Code_Point}]$/u;
-const HAY_EMOJI = /\p{Emoji}/u;
+/** Las cifras, `#` y `*` son emojis para Unicode, pero solo se dibujan así con la tecla, el U+20E3, detrás. */
+const HAY_EMOJI = /(?![\d#*])\p{Emoji}|\u20E3/u;
 /** El que junta y el que separa dos letras. Al final, sin otra detrás, no se nota que están. */
 const UNE = /^[\u200C\u200D]$/u;
 

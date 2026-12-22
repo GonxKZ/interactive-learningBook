@@ -85,6 +85,13 @@ describe('medir un texto', () => {
     expect(textoEscrito(puntosDe('👩\u200D'))).toBe(String.raw`«👩\[U+200D\]»`);
   });
 
+  it('una cifra solo es un emoji si lleva detrás la tecla', () => {
+    const escrito = (texto: string): string => textoEscrito(puntosDe(texto));
+    expect(escrito('1\uFE0F\u20E3')).toBe('«1\uFE0F\u20E3»');
+    expect(escrito('1\u034F2')).toBe(String.raw`«1\[U+034F\]2»`);
+    expect(escrito('#\uFE0F')).toBe(String.raw`«#\[U+FE0F\]»`);
+  });
+
   it('un punto que no existe se ve como un U+FFFD', () => {
     expect(textoDe([0x41, 0xd83d, 0x1f_ffff])).toBe('A\uFFFD\uFFFD');
   });

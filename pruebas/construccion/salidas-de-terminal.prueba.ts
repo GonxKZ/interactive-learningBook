@@ -10,7 +10,7 @@ const ESC = '\u001b';
 describe('salidas de terminal con colores', () => {
   it('cada color de la terminal sale con su variable, no con un color de relleno', async () => {
     const salida = `${ESC}[35merror:${ESC}[0m falta un punto y coma\n${ESC}[1;32mlisto${ESC}[0m en 0,4 s`;
-    const { bien, registro, leer } = await construir('terminal', {
+    const { bien, avisos, leer } = await construir('terminal', {
       'v1/terminal.mdx': [
         '## Antes, un programa',
         '```c\nint main(void) { return 0; }\n```',
@@ -20,7 +20,7 @@ describe('salidas de terminal con colores', () => {
         `\`\`\`ansi\n${salida}\n\`\`\``,
       ].join('\n\n'),
     });
-    expect(registro).not.toMatch(/\[(?:WARN|ERROR)\]/u);
+    expect(avisos).toBe('');
     expect(bien).toBe(true);
 
     const html = await leer('libro/terminal/index.html');

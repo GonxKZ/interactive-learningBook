@@ -72,7 +72,7 @@ Con `strace` delante y el mismo filtro de antes:
 
 <Salida ejemplo="nucleo-y-privilegios/hola" paso="cuantas" />
 
-El tiempo que el núcleo trabaja para ti también se cuenta. La orden `time` del intérprete lo separa en dos: el que pasas ejecutando tu código y el que pasa el sistema haciendo lo que le has pedido. Aquí hay dos programas. El primero multiplica y suma mil millones de veces sin pedirle nada a nadie. El segundo pide cien mil veces un trozo de 65 536 bytes de `/dev/zero`, un archivo que da ceros sin acabarse nunca.
+El tiempo que el núcleo trabaja para ti también se cuenta. La orden `time` del intérprete lo separa en dos: el que pasas ejecutando tu código y el que pasa el sistema haciendo lo que le has pedido. Aquí hay dos programas. El primero multiplica y suma mil millones de veces sin pedirle nada a nadie. El segundo pide cien mil veces un trozo de 65 536 bytes de `/dev/zero`, un archivo que da ceros sin acabarse nunca.
 
 <Codigo ejemplo="nucleo-y-privilegios/dentro-y-fuera" archivo="leer.c" />
 
@@ -349,7 +349,7 @@ Linux admite además unos programas pequeños, los de eBPF, que se cargan desde 
 
 <Desarrolla tema="micronucleo" />
 
-Un *micronúcleo* deja dentro lo mínimo y saca lo demás a programas corrientes. Los de la familia L4 se quedan con los espacios de memoria separados, los <T id="hilo" adelanto="cada una de las listas de instrucciones que un programa puede tener en marcha a la vez">hilos</T> y una manera de mandarse mensajes, y poco más. En los apuntes del MIT son unas 13 000 líneas y unas pocas decenas de llamadas, cuando Linux pasa de trescientas. No tienen archivos, ni red, ni controladores <F id="03-guia_curso-2024-mit-61810-l-org" en="«L4»" />.
+Un *micronúcleo* deja dentro lo mínimo y saca lo demás a programas corrientes. Los de la familia L4 se quedan con los espacios de memoria separados, los <T id="hilo" adelanto="cada una de las listas de instrucciones que un programa puede tener en marcha a la vez">hilos</T> y una manera de mandarse mensajes, y poco más. En los apuntes del MIT son unas 13 000 líneas y unas pocas decenas de llamadas, cuando Linux pasa de trescientas. No tienen archivos, ni red, ni controladores <F id="03-guia_curso-2024-mit-61810-l-org" en="«L4»" />.
 
 Leer un archivo se convierte entonces en una conversación. Tu programa le manda un mensaje al servidor de archivos, que es un programa como el tuyo, y el servidor le manda otro al del disco. El núcleo solo lleva los mensajes. Si el servidor de archivos se estrella, se cae un programa, y se puede volver a arrancar.
 
@@ -383,7 +383,7 @@ Un micronúcleo es tan pequeño que se puede intentar algo impensable con Linux,
 
 «Bien» necesita una definición. Escribieron primero, en lenguaje matemático, qué tiene que hacer el núcleo en cada llamada. Después demostraron que el código en C hace eso y nada más, y un programa, Isabelle, comprobó cada paso de la demostración. De ahí sale que el núcleo no se cuelga, no usa punteros nulos y no se sale de sus arrays, haga lo que haga el programa que lo llama.
 
-La demostración ocupa 200 000 líneas y costó unos veinte años de trabajo de una persona, contando las herramientas. Por el camino salieron 160 defectos en el código, 16 de ellos al usar el núcleo antes de ponerse a verificarlo y los otros 144 durante la verificación <F id="03-paper-2009-klein-sel4-2009" en="§5.2" />. Al pasar al C, la mayoría eran erratas y descuidos corrientes, de los que cualquiera firma en un mal día.
+La demostración ocupa 200 000 líneas y costó unos veinte años de trabajo de una persona, contando las herramientas. Por el camino salieron 160 defectos en el código, 16 de ellos al usar el núcleo antes de ponerse a verificarlo y los otros 144 durante la verificación <F id="03-paper-2009-klein-sel4-2009" en="§5.2" />. Al pasar al C, la mayoría eran erratas y descuidos corrientes, de los que cualquiera firma en un mal día.
 
 Un teorema vale lo que valgan sus supuestos, y el artículo los enumera. Se fían del compilador, del ensamblador escrito a mano, del hardware y de cómo se manejan sus cachés, y dejaron fuera las 1200 líneas del arranque. La prueba era para un ARMv6. Había una versión para x86 sin demostrar <F id="03-paper-2009-klein-sel4-2009" en="§1 y §4.5" />. Y si la definición de «bien» tiene un error, el código tiene el mismo, demostrado.
 
@@ -476,7 +476,7 @@ Con las puertas libres, A puede aterrizar en cualquier rutina del núcleo. ¿Hay
 <Solucion>
 
 1. No se puede. Si A ejecuta algo prohibido, el núcleo entra y lo cierra. Si no hace nada, entra el reloj.
-2. Sin reloj, basta con el bucle vacío. Sin los dos modos, A ejecuta `cli` y después el bucle, porque nadie le niega la instrucción. Con las puertas libres, A salta a la rutina con la que el propio núcleo apaga las interrupciones, vuelve y se queda en su bucle. En los tres casos lo que pierde el núcleo es lo mismo, la seguridad de que volverá a ejecutarse.
+2. Sin reloj, basta con el bucle vacío. Sin los dos modos, A ejecuta `cli` y después el bucle, porque nadie le niega la instrucción. Con las puertas libres, A salta a la rutina con la que el propio núcleo apaga las interrupciones, vuelve y se queda en su bucle. En este tablero la vuelta no toca las interrupciones. En x86-64, `iret` las repondría como estaban <F id="intel-2026-sdm-vol3a" en="§7.12.1.3, pág. 7-18" />, y A necesitaría encadenar más de una rutina. En los tres casos lo que pierde el núcleo es lo mismo, la seguridad de que volverá a ejecutarse.
 3. Cambiando la política a «siempre A». El núcleo recupera el procesador a cada tic y se lo devuelve a A. Los mecanismos funcionan, y B no corre.
 
 </Solucion>

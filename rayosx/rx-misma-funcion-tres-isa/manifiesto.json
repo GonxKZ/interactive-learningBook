@@ -1,0 +1,57 @@
+{
+  "id": "rx-misma-funcion-tres-isa",
+  "titulo": "La suma de un array en x86-64, AArch64 y RISC-V",
+  "archivo": "suma.c",
+  "capas": [
+    { "id": "x86-64", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O1" },
+    { "id": "bytes-x86-64", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O1" },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O1"
+    },
+    {
+      "id": "bytes-aarch64",
+      "genera": "codigo-maquina",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O1"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -march=rv64gc -O1"
+    },
+    {
+      "id": "bytes-riscv",
+      "genera": "codigo-maquina",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -march=rv64gc -O1"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-64",
+      "de": "s += v[i];",
+      "contiene": "addq",
+      "texto": "Lee de la memoria y suma en una sola instrucción. La dirección es rdi más ocho veces rcx."
+    },
+    {
+      "capa": "aarch64",
+      "de": "s += v[i];",
+      "contiene": "ldr",
+      "texto": "Carga el número en x9 y, de paso, suma 8 a x0 para dejarlo apuntando al siguiente."
+    },
+    {
+      "capa": "riscv",
+      "de": "s += v[i];",
+      "contiene": "ld",
+      "texto": "Solo carga. Adelantar el puntero y sumar son otras dos instrucciones."
+    }
+  ]
+}

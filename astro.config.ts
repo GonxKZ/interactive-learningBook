@@ -7,6 +7,7 @@ import { biblioteca } from './integraciones/biblioteca.ts';
 import { cifrasSinPartir } from './integraciones/cifras-sin-partir.ts';
 import { contenido } from './integraciones/contenido.ts';
 import { formulas } from './integraciones/formulas.ts';
+import { progreso } from './integraciones/progreso.ts';
 import { renglones } from './integraciones/renglones.ts';
 import { tablasEstrechas } from './integraciones/tablas.ts';
 import { salidasDeTerminal } from './integraciones/salidas-de-terminal.ts';
@@ -17,7 +18,7 @@ export default defineConfig({
   compressHTML: true,
   // Dos capítulos con el mismo nombre, o dos páginas con la misma dirección, detienen la construcción.
   prerenderConflictBehavior: 'error',
-  integrations: [biblioteca(), contenido(), react(), mdx()],
+  integrations: [biblioteca(), contenido(), progreso(), react(), mdx()],
   markdown: {
     processor: unified({
       remarkPlugins: [remarkMath],

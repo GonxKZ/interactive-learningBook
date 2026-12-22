@@ -91,11 +91,11 @@ describe('en línea', () => {
   it('<F> numera cada obra la primera vez que se cita y conserva el número', async () => {
     const { locals, alcance } = await pagina();
     const citar = (id: string, en: string) => dibujar('en-linea/F', { locals, props: { id, en } });
-    const primera = await citar('07-spec-2024-wg14-c23-n3220', '§6.2.4');
+    const primera = await citar('04-especificacion-2024-wg14-c23-n3220', '§6.2.4');
     await citar('07-spec-2023-wg21-cpp23-n4950', '§6.7.3');
-    const otraVez = await citar('07-spec-2024-wg14-c23-n3220', '§6.2.1');
+    const otraVez = await citar('04-especificacion-2024-wg14-c23-n3220', '§6.2.1');
     expect(primera).toBe(
-      '<a class="ed-f" href="/biblioteca/07-spec-2024-wg14-c23-n3220/" data-abre="recurso:07-spec-2024-wg14-c23-n3220" data-elemento="recurso:07-spec-2024-wg14-c23-n3220" data-lugar="§6.2.4" data-senalable><sup aria-hidden="true">1</sup><span class="ed-oculto"> (fuente 1: ISO/IEC 9899:2024 (C23) — Final Public Working Draft N3220, §6.2.4)</span><span class="ed-f-impresa" aria-hidden="true">[1, §6.2.4]</span></a>',
+      '<a class="ed-f" href="/biblioteca/04-especificacion-2024-wg14-c23-n3220/" data-abre="recurso:04-especificacion-2024-wg14-c23-n3220" data-elemento="recurso:04-especificacion-2024-wg14-c23-n3220" data-lugar="§6.2.4" data-senalable><sup aria-hidden="true">1</sup><span class="ed-oculto"> (fuente 1: ISO/IEC 9899:2024 Working Draft N3220 (C23 Final Draft), §6.2.4)</span><span class="ed-f-impresa" aria-hidden="true">[1, §6.2.4]</span></a>',
     );
     expect(otraVez).toContain('<sup aria-hidden="true">1</sup>');
     expect([...alcance.numeros.values()]).toEqual([1, 2]);
@@ -144,14 +144,13 @@ describe('de estructura', () => {
     );
   });
 
-  it('<Nota> es un aparte con su título', async () => {
-    const html = await dibujar('Nota', {
-      props: { titulo: 'Un detalle' },
-      slots: { default: '<p>Texto.</p>' },
-    });
-    expect(html).toBe(
-      '<aside class="ed-nota" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
+  it('<Nota> es un aparte con su título, al margen si es corta', async () => {
+    const nota = (texto: string) =>
+      dibujar('Nota', { props: { titulo: 'Un detalle' }, slots: { default: texto } });
+    expect(await nota('<p>Texto.</p>')).toBe(
+      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
     );
+    expect(await nota('<pre>int x;</pre>')).not.toContain('data-hueco');
   });
 });
 
@@ -369,7 +368,7 @@ describe('<Editorial>', () => {
       'termino:duracion-de-almacenamiento',
       'termino:vida-util',
       'recurso:05-1960-naur-backus-report-algol60',
-      'recurso:07-spec-2024-wg14-c23-n3220',
+      'recurso:04-especificacion-2024-wg14-c23-n3220',
       'recurso:07-spec-2023-wg21-cpp23-n4950',
       'recurso:17-2026-nvidia-cuda-programming-guide-13-5',
     ]);
@@ -391,6 +390,20 @@ describe('<Editorial>', () => {
     ).rejects.toThrow(
       'contenido/v2/prueba.mdx:3: <T id="vida-utl">: no hay ningún término «vida-utl». Se esperaba el identificador de un término. El más parecido es «vida-util».',
     );
+  });
+
+  it('en un borrador, las referencias rotas se listan encima del texto y la página se dibuja', async () => {
+    const locals = {};
+    const datos = { libro: libroDePrueba, borrador: true };
+    await banco.abrirAlcance(locals, '/libro/prueba/', datos);
+    const llamada = await dibujar('en-linea/T', { locals, props: { id: 'vida-utl' } });
+    const html = await dibujar('Editorial', {
+      locals,
+      props: datos,
+      slots: { default: `<p>${llamada}</p>` },
+    });
+    expect(html).toMatch(/<pre class="ed-borrador">La página [^<]* no se puede construir[^<]*vida-utl/u);
+    expect(html).toContain('<p><a class="ed-t"');
   });
 
   it('un tema reclamado lejos de su titular se señala', async () => {
@@ -420,7 +433,7 @@ describe('las fichas', () => {
     );
     expect(html).toContain('Lo construye el capítulo 2·3, <a href="/libro/ambito-y-vida/"');
     expect(html).toContain(
-      'data-abre="recurso:07-spec-2024-wg14-c23-n3220" data-elemento="recurso:07-spec-2024-wg14-c23-n3220" data-lugar="§6.2.1, párr. 2 a 4"',
+      'data-abre="recurso:04-especificacion-2024-wg14-c23-n3220" data-elemento="recurso:04-especificacion-2024-wg14-c23-n3220" data-lugar="§6.2.1, párr. 2 a 4"',
     );
     expect(html).not.toMatch(/\[\[|`/u);
     expect(leido(html)).not.toMatch(/\s[.,;:)»]|[(«]\s/u);
@@ -439,14 +452,17 @@ describe('las fichas', () => {
 
   it('el cajón ofrece el documento solo si la biblioteca está en esta máquina y es legal leerlo', async () => {
     const { locals } = await pagina();
-    const html = await dibujar('cajon/FichaDeObra', { locals, props: { id: '07-spec-2024-wg14-c23-n3220' } });
+    const html = await dibujar('cajon/FichaDeObra', {
+      locals,
+      props: { id: '04-especificacion-2024-wg14-c23-n3220' },
+    });
     expect(html).toContain('<p class="ed-cajon-acceso-etiqueta">Borrador de norma</p>');
     expect(html).toContain(
-      'href="/documentos/07_c_y_cpp_estandares_y_modelo_de_objetos/especificaciones_y_manuales/2024_wg14_c23_n3220.pdf"',
+      'href="/documentos/04_ontologia_y_gestion_de_memoria/especificaciones_y_manuales/2024_wg14_n3220_c23_final_working_draft.pdf"',
     );
     expect(html).toContain('(PDF, 759 páginas)');
     expect(html).toContain(
-      '<p class="ed-cajon-cita-texto" data-cita>ISO/IEC JTC1/SC22/WG14 y JeanHeyd Meneide (Editor) (2024). ISO/IEC 9899:2024 (C23) — Final Public Working Draft N3220<span data-cita-lugar></span>. https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf</p>',
+      '<p class="ed-cajon-cita-texto" data-cita>ISO/IEC JTC1/SC22/WG14 (2024). ISO/IEC 9899:2024 Working Draft N3220 (C23 Final Draft)<span data-cita-lugar></span>. https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3220.pdf</p>',
     );
 
     expect(leido(html)).not.toMatch(/\s[.,;:)»]|[(«]\s/u);
@@ -462,7 +478,7 @@ describe('las fichas', () => {
     await banco.abrirAlcance(instantanea, '/', { libro: crearLibroDePrueba('instantanea') });
     const sinDocumento = await dibujar('cajon/FichaDeObra', {
       locals: instantanea,
-      props: { id: '07-spec-2024-wg14-c23-n3220' },
+      props: { id: '04-especificacion-2024-wg14-c23-n3220' },
     });
     expect(sinDocumento).not.toContain('/documentos/');
     expect(sinDocumento).toContain('Página oficial');

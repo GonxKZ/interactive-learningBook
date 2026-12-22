@@ -1,0 +1,30 @@
+{
+  "id": "datos-y-operaciones/hueco-al-ejecutar",
+  "titulo": "Lo que pasa al llamar a la operación que falta",
+  "archivos": [
+    "hueco.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Llamar a la operación que falta",
+      "orden": "gcc -std=c23 -Wall -Wextra hueco.c -o hueco && ./hueco",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "Dónde estaba el procesador al morir",
+      "orden": "gcc -std=c23 -g hueco.c -o hueco && gdb -q -batch -ex run -ex 'print $rip' -ex bt ./hueco 2>/dev/null | grep -E '^(Program|\\$1|#)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SIGSEGV"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

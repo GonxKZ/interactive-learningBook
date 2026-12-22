@@ -341,7 +341,7 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
     case 'linea-retocada':
       return {
         texto: `El bit ${suceso.bit} de la línea ${suceso.linea} queda ${suceso.encendido ? 'encendido' : 'apagado'}. Las TLB siguen recordando lo que decía antes, si lo habían leído.`,
-        piezas: [idDeLinea(suceso)],
+        piezas: [suceso.seVe ? idDeLinea(suceso) : idDeTabla(suceso.marco)],
       };
     case 'no-procede':
       return { texto: NO_PROCEDE[suceso.motivo] };

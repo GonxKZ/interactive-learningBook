@@ -1,0 +1,87 @@
+{
+  "id": "bytes-y-texto/cafe",
+  "titulo": "Un archivo con cuatro letras",
+  "archivos": [
+    "nota.txt"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar los bytes del archivo",
+      "orden": "wc -c nota.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 nota.txt"
+        }
+      }
+    },
+    {
+      "id": "ver",
+      "titulo": "Ver los bytes",
+      "orden": "xxd nota.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6361 66c3 a9"
+        }
+      }
+    },
+    {
+      "id": "romper",
+      "titulo": "Decirle a iconv que el archivo está en Latin-1",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cafÃ©"
+        }
+      }
+    },
+    {
+      "id": "ver-roto",
+      "titulo": "Ver los bytes de lo que ha salido",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | xxd",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6361 66c3 83c2 a9"
+        }
+      }
+    },
+    {
+      "id": "romper-dos-veces",
+      "titulo": "Guardar lo que ha salido y repetir el error",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | iconv -f WINDOWS-1252 -t UTF-8",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cafÃƒÂ©"
+        }
+      }
+    },
+    {
+      "id": "arreglar",
+      "titulo": "Deshacer el camino",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt > roto.txt && iconv -f UTF-8 -t ISO-8859-1 roto.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "café"
+        }
+      }
+    },
+    {
+      "id": "arreglar-dos-veces",
+      "titulo": "Deshacer el camino cuando se ha roto dos veces",
+      "orden": "iconv -f ISO-8859-1 -t UTF-8 nota.txt | iconv -f WINDOWS-1252 -t UTF-8 > roto.txt && iconv -f UTF-8 -t WINDOWS-1252 roto.txt | iconv -f UTF-8 -t ISO-8859-1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "café"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

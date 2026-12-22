@@ -1,0 +1,14 @@
+{
+  "id": "sistemas-de-archivos/directorio-con-indice",
+  "titulo": "El índice de un directorio con cinco mil archivos",
+  "archivos": ["indice.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Fabricar el directorio y mirar su primer bloque",
+      "orden": "bash indice.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "Number of entries (count)" } }
+    }
+  ],
+  "determinista": true
+}

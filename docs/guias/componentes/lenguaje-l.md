@@ -116,7 +116,7 @@ La primera columna es el byte y la segunda, la línea del programa.
 `emitirIr` traduce un programa comprobado y `escribirModuloDeIr` lo pone en texto. La función `doble` de antes queda así:
 
 ```llvm
-define internal i64 @f.doble(ptr %entorno, i64 %n.arg) {
+define internal i64 @f.doble(ptr %l.entorno, i64 %n.arg) {
   %n = alloca i64
   store i64 %n.arg, ptr %n
   %1 = load i64, ptr %n
@@ -143,6 +143,8 @@ Para que compile hay que poner delante `PRELUDIO_DE_IR` y enlazarlo con el anfit
 | `sin-huecos`, `con-phi` | Lo que hace `mem2reg` con los huecos de la pila |
 | `optimizado` | Lo que queda de `principal` con `-O2` |
 | `desborda`, `justo`, `agotado` | Los programas que fallan y los que están a punto |
+
+El anfitrión no devuelve la memoria hasta que acaba el programa. Uno que cree muchas estructuras o muchos textos dentro de un bucle puede llenar la que tiene y salir con el código 70, aunque el intérprete lo termine bien.
 
 Un capítulo los enseña como cualquier otra [evidencia](../evidencia.md). En los `.ll`, cada función es una región con su nombre, y las que no tienen nombre llevan delante el de la función en la que están: `contador-1`.
 

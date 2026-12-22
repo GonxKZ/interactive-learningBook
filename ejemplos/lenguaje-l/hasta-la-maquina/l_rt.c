@@ -231,7 +231,7 @@ static LParticula redondear(LParticula p) {
 
 static int aplicar_reglas(double dt, LParticula inicial) {
     static LParticula actual;
-    actual = inicial;
+    actual = redondear(inicial);
     for (volatile int64_t cual = 0; cual < l_cuantas_reglas; cual += 1) {
         const LEntrada *entrada = &l_reglas[cual];
         LParticula *(*regla)(void *, LParticula *, double) =

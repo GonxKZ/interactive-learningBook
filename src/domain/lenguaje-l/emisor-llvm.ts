@@ -150,6 +150,9 @@ const CON_NUM = {
 } as const;
 const MENOR_ENT = '-9223372036854775808';
 
+/** El parámetro oculto. Lleva un punto porque los nombres de L no pueden, y así no choca con una variable. */
+const ENTORNO = '%l.entorno';
+
 const sitioEnIr = ({ linea, columna }: Sitio): string => `i32 ${linea}, i32 ${columna}`;
 
 interface VariableDeIr {
@@ -201,7 +204,10 @@ class EmisorDeFuncion {
     const retorno = tipo.clase === 'funcion' ? tipo.retorno : NADA;
     const nombre = buscar(this.taller.funciones, id).nombre;
     const llegan = parametros.map((parametro) => this.llega(parametro));
-    const escritos = ['ptr %entorno', ...llegan.map(({ valor, tipo: suyo }) => `${tipoDeIr(suyo)} ${valor}`)];
+    const escritos = [
+      `ptr ${ENTORNO}`,
+      ...llegan.map(({ valor, tipo: suyo }) => `${tipoDeIr(suyo)} ${valor}`),
+    ];
     const cabecera = `define internal ${tipoDeIr(retorno)} ${nombre}(${escritos.join(', ')})`;
     return this.funcion(nombre, cabecera, id, () => {
       for (const { parametro, valor } of llegan) this.declarar(parametro, valor);
@@ -380,7 +386,7 @@ class EmisorDeFuncion {
   /** La celda de una variable de otra función. El entorno es una lista de punteros a celdas. */
   private celdaDeFuera(lugar: number, nombre: string): string {
     const casilla = this.registro(
-      `getelementptr ptr, ptr %entorno, i64 ${lugar}`,
+      `getelementptr ptr, ptr ${ENTORNO}, i64 ${lugar}`,
       `\`${nombre}\` es de otra función. Su dirección viene en la casilla ${lugar} del entorno.`,
     );
     return this.registro(`load ptr, ptr ${casilla}`, `La dirección de \`${nombre}\`.`);
@@ -733,7 +739,7 @@ class EmisorDeFuncion {
     if (operador === '%') {
       const divisor = this.registro(
         `select i1 ${esMenosUno}, i64 1, i64 ${b}`,
-        'Entre -1 el resto es siempre 0, igual que entre 1. Así se evita el único caso que LLVM no define.',
+        'Entre -1 el resto es siempre 0, igual que entre 1. Así se evita el otro caso que LLVM no define.',
       );
       return this.registro(`srem i64 ${a}, ${divisor}`, 'El resto, con el signo del dividendo.');
     }

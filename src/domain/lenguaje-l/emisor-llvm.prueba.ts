@@ -11,6 +11,12 @@ import { PRELUDIO_DE_IR, numeroDeFallo } from './preludio-llvm.ts';
 import * as PROGRAMAS from './programas.ts';
 import { BOOL, ENT, ERRONEO, NADA, NUM, TEXTO, estructura } from './tipos.ts';
 
+/** `entorno` como parámetro, como variable y dentro de una función sin nombre, al lado del parámetro oculto. */
+const ENTORNO = `
+fn suma(entorno: Ent) -> fn(Ent) -> Ent { devuelve fn(x: Ent) -> Ent { sea otro = entorno; devuelve otro + x; }; }
+fn principal() { sea entorno = suma(2); escribe(texto(entorno(3))); }
+`;
+
 const TERMINA = /^(?:br|ret|unreachable)\b/u;
 
 /** Lo que `opt -passes=verify` rechazaría y se puede mirar sin LLVM. */
@@ -19,7 +25,7 @@ function defectosDe({ funciones }: ModuloDeIr): readonly string[] {
     const defectos: string[] = [];
     const etiquetas = bloques.map(({ etiqueta }) => etiqueta ?? '0');
     if (new Set(etiquetas).size !== etiquetas.length) defectos.push('repite una etiqueta');
-    const conocidos = new Set([...nombresLocales(cabecera), '%entorno', '%l.fn', '%l.entrada']);
+    const conocidos = new Set([...nombresLocales(cabecera), '%l.entorno', '%l.fn', '%l.entrada']);
     const instrucciones = bloques.flatMap((bloque) => bloque.instrucciones);
     const numerados = instrucciones.flatMap(({ define }) =>
       define !== null && /^%\d/u.test(define) ? [define] : [],
@@ -51,7 +57,7 @@ describe('el IR que sale de un programa', () => {
     await expect(`${ir}\n`).toMatchFileSnapshot('_pruebas/completo.ll');
   });
 
-  it.each(Object.entries({ ...PROGRAMAS, COMPLETO, VACIO: '' }))(
+  it.each(Object.entries({ ...PROGRAMAS, COMPLETO, ENTORNO, VACIO: '' }))(
     'el de %s está bien formado',
     (_, fuente) => {
       expect(defectosDe(emitirIr(comprobar(fuente)))).toEqual([]);

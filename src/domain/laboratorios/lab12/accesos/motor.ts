@@ -23,6 +23,7 @@ import {
   lineaDelSector,
   sectorDe,
 } from '../comun/sectores.ts';
+import { decimal, enumerar, mayuscula, nombrarCarriles, plural } from '../comun/texto.ts';
 import type { LineaPedida } from '../comun/sectores.ts';
 import { BYTES_DEL_MODELO, CAMPOS, peticionesDe, rechazo, rechazoDeWarps } from './lecturas.ts';
 import type { Lectura, Peticion } from './lecturas.ts';
@@ -119,31 +120,7 @@ type Paso = Transicion<EstadoDeAccesos, SucesoDeAccesos>;
  */
 export const CICLOS_POR_SECTOR = 1.04;
 
-const plural = (cuantos: number, singular: string, varios: string): string =>
-  `${cuantos} ${cuantos === 1 ? singular : varios}`;
-
-const enumerar = (lista: readonly (number | string)[]): string => {
-  const ultimo = lista.at(-1);
-  if (ultimo === undefined) return '';
-  return lista.length === 1 ? String(ultimo) : `${lista.slice(0, -1).join(', ')} y ${ultimo}`;
-};
-
-const decimal = (valor: number, cifras: number): string => valor.toFixed(cifras).replace('.', ',');
-
 const hexadecimal = (direccion: number): string => `0x${direccion.toString(16).padStart(5, '0')}`;
-
-/** Los carriles, dichos en corto cuando van seguidos: «del 0 al 7». */
-function nombrarCarriles(carriles: readonly number[]): string {
-  const [primero = 0] = carriles;
-  const ultimo = carriles.at(-1) ?? primero;
-  if (carriles.length === 1) return `el carril ${primero}`;
-  if (carriles.length === CARRILES) return 'los 32 carriles';
-  const seguidos = carriles.length > 2 && ultimo - primero === carriles.length - 1;
-  if (seguidos) return `los carriles ${primero} a ${ultimo}`;
-  return carriles.length <= 4 ? `los carriles ${enumerar(carriles)}` : `${carriles.length} carriles`;
-}
-
-const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 const idCarril = (warp: number, carril: number): IdPieza => `warp-${warp}/carril-${carril}`;
 

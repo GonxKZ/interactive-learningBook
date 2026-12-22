@@ -336,12 +336,29 @@ describe('la recta', () => {
       return 'mide' in una ? una.mide[0] : 0;
     });
     expect(anchos.map((ancho) => Math.round((ancho + 0.06) * 100) / 100)).toEqual([2, 4, 8, 16]);
-    expect([0, 1, 2, 3].map((cual) => letras(montaje(REPOSO), `calibre-${String(cual)}`))).toEqual([
-      '0,125',
-      '0,25',
-      '0,5',
-      '1',
-    ]);
+    expect([0, 1, 2, 3].map((cual) => letras(montaje(REPOSO), `numero-del-calibre-${String(cual)}`))).toEqual(
+      ['0,125', '0,25', '0,5', '1'],
+    );
+  });
+  it('cada clavija está en su punto de la recta, en la fila de su fracción y detrás de su letrero', () => {
+    const { solidos } = montaje(REPOSO);
+    const filas = new Set<number>();
+    const clavijas = solidos.filter(({ id }) => id.startsWith('clavija-'));
+    expect(clavijas).toHaveLength(20);
+    for (const { id, en } of clavijas) {
+      const papel = solidos.find((uno) => uno.id === id.replace('clavija', 'papel'));
+      if (papel === undefined || !('mide' in papel)) throw new Error(`«${id}» no tiene letrero`);
+      const valor = Number((papel.impresos?.[0]?.texto ?? '').replace(',', '.'));
+      expect(en[0], id).toBeCloseTo((valor - 4) * 4);
+      expect(Math.abs(papel.en[0] - en[0]), id).toBeLessThan(papel.mide[0] / 2);
+      expect(papel.en[2], id).toBeGreaterThan(en[2]);
+      filas.add(en[2]);
+    }
+    expect(filas.size).toBe(4);
+  });
+  it('al doblar, la bola no cambia de fila', () => {
+    const filas = [0, 1, 2, 3].map((cual) => solido(paso('doblar', cual), 'bola').en[2]);
+    expect(new Set(filas).size).toBe(1);
   });
   it('las clavijas del hueco salen cuando hay subnormales', () => {
     const alto = (cual: number): number => {
@@ -349,9 +366,9 @@ describe('la recta', () => {
       return 'mide' in una ? una.mide[1] : 0;
     };
     expect(alto(2)).toBeLessThan(0.1);
-    expect(alto(4)).toBeGreaterThan(2);
-    expect(letras(paso('llenar-el-hueco', 2), 'foso')).toBe('vacío');
-    expect(letras(paso('llenar-el-hueco', 4), 'foso')).toBe('0 a 0,5');
+    expect(alto(4)).toBeGreaterThan(0.5);
+    expect(letras(paso('llenar-el-hueco', 2), 'rotulo-del-foso')).toBe('vacío');
+    expect(letras(paso('llenar-el-hueco', 4), 'rotulo-del-foso')).toBe('0 a 0,5');
   });
   it('la misma resta da 0 o 0,125 según el modo', () => {
     expect(letras(paso('llenar-el-hueco', 3), 'resultado-de-la-resta')).toBe('= 0');

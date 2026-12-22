@@ -12,13 +12,17 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
-import { desviacionEsperada, tramoMasAnchoEsperado } from '#dominio/laboratorios/lab11/anillo/escenarios.ts';
-import { dentro, posicionDeFoto } from '#dominio/laboratorios/lab11/anillo/estado.ts';
+import {
+  desviacionDeFotosEsperada,
+  desviacionEsperada,
+  tramoMasAnchoEsperado,
+} from '#dominio/laboratorios/lab11/anillo/escenarios.ts';
+import { cargaJusta, dentro, posicionDeFoto } from '#dominio/laboratorios/lab11/anillo/estado.ts';
 import type { Cambio } from '#dominio/laboratorios/lab11/anillo/estado.ts';
 import { motorDeAnillo } from '#dominio/laboratorios/lab11/anillo/motor.ts';
 import { SERVIDORES, circuloDe, sucesor } from '#dominio/laboratorios/lab11/anillo/reparto.ts';
 import { CASOS, CASOS_POR_HUELLA, PUNTOS, SEMILLA, casos, huellas, respuestaDelModelo } from './casos.ts';
-import { medir } from './estadistica.ts';
+import { medir, medirCarga } from './estadistica.ts';
 import type { Medida } from './estadistica.ts';
 
 const resumen = z.object({ media: z.number(), error: z.number().nonnegative(), desviacion: z.number() });
@@ -113,6 +117,37 @@ describe('el movimiento y el desequilibrio frente a la teoría', () => {
     const mayores = conCinco.toSorted((a, b) => a.puntos - b.puntos).map(({ mayor }) => mayor.media);
     expect(mayores).toEqual(mayores.toSorted((a, b) => b - a));
     expect(mayores.at(-1)).toBeLessThan(1.15);
+  });
+});
+
+describe('las fotos que le tocan a cada uno, frente a círculos echados al azar', () => {
+  it.each([
+    [2, [16, 8, 8, 8]],
+    [3, [16, 8, 8, 4]],
+    [2, [4, 8, 8]],
+    [1, [16, 8, 8, 8]],
+  ])('con %i copias y puntos %j', { timeout: 60_000 }, (copias, pesos) => {
+    const servidores = pesos.map((puntos, orden) => ({ id: SERVIDORES[orden] ?? 'cadiz', puntos }));
+    const [primero = { id: 'cadiz', puntos: 1 }, ...otros] = servidores;
+    const estado = motorDeAnillo.iniciar({
+      reparto: 'circulo',
+      servidores: [primero, ...otros],
+      fotos: 200,
+      copias,
+      saltarRepetidos: true,
+      ritmo: 'golpe',
+      guion: [],
+    });
+    const medida = medirCarga(pesos, copias, 200, 300, SEMILLA + copias);
+    expect(Math.abs(medida.media - cargaJusta(estado, 'cadiz'))).toBeLessThan(ERRORES * medida.error);
+  });
+
+  it('con cien puntos y 200 fotos, lo normal es desviarse un 17 %', { timeout: 60_000 }, () => {
+    const { media, desviacion } = medirCarga([100, 100, 100, 100, 100], 1, 200, 400, SEMILLA + 20);
+    const esperada = desviacionDeFotosEsperada(5, 100, 200);
+    expect(esperada).toBeCloseTo(0.167, 3);
+    // La desviación de una desviación medida en 400 círculos es un 3,5 % de ella.
+    expect(Math.abs(desviacion / media / esperada - 1)).toBeLessThan(ERRORES * 0.035);
   });
 });
 

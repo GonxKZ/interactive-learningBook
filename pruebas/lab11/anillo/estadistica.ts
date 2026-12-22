@@ -98,3 +98,41 @@ export function medir(servidores: number, puntos: number, circulos: number, semi
     deViejoAViejo,
   };
 }
+
+/**
+ * Las fotos que guarda el primer servidor de la lista, en círculos con los puntos echados al azar y las fotos
+ * también. Se cuentan sin usar el motor: se miran todos los puntos y se ordenan por lo que hay que avanzar.
+ */
+export function medirCarga(
+  pesos: readonly number[],
+  copias: number,
+  fotos: number,
+  circulos: number,
+  semilla: number,
+): Resumen {
+  let azar = crearAzar(semilla);
+  const posicion = (): number => {
+    const tirada = tirarEntero(azar, 0, VUELTA - 1);
+    ({ azar } = tirada);
+    return tirada.valor;
+  };
+  const cargas = Array.from({ length: circulos }, () => {
+    const puntos = pesos.flatMap((cuantos, quien) =>
+      Array.from({ length: cuantos }, () => ({ quien, donde: posicion() })),
+    );
+    let suyas = 0;
+    for (let foto = 0; foto < fotos; foto += 1) {
+      const desde = posicion();
+      const avance = pesos.map((_, quien) =>
+        Math.min(
+          ...puntos
+            .filter((punto) => punto.quien === quien)
+            .map(({ donde }) => (donde - desde + VUELTA) % VUELTA),
+        ),
+      );
+      if (avance.filter((otro) => otro < (avance[0] ?? VUELTA)).length < copias) suyas += 1;
+    }
+    return suyas;
+  });
+  return resumir(cargas);
+}

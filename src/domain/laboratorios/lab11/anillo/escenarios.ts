@@ -68,6 +68,13 @@ export const tramoMasAnchoEsperado = (puntos: number): number =>
 export const desviacionEsperada = (total: number, puntos: number): number =>
   Math.sqrt((total - 1) / (total * puntos + 1));
 
+/**
+ * La misma desviación, pero de las fotos que guarda. A la de su trozo de círculo se suma la suerte de dónde cae
+ * cada foto, que solo desaparece cuando hay muchísimas.
+ */
+export const desviacionDeFotosEsperada = (total: number, puntos: number, fotos: number): number =>
+  Math.sqrt(desviacionEsperada(total, puntos) ** 2 * (1 - 1 / fotos) + (total - 1) / fotos);
+
 const unoMasYSeMudanTodas: EscenaDeAnillo = {
   id: 'uno-mas-y-se-mudan-todas',
   titulo: 'Uno más y se mudan casi todas',
@@ -189,7 +196,10 @@ const cienPuntosPorServidor: EscenaDeAnillo = {
       const [conCien, conUno] = [elMasCargado(cien.estado), elMasCargado(uno.estado)];
       const total = dentro(cien.estado).length;
       if (conCien === null || conUno === null) return 'No queda ningún servidor en pie.';
-      return `El más cargado guarda ${numero(conCien.carga)} fotos, ${numero(conCien.veces, 2)} veces lo que le tocaría. Con un punto eran ${numero(conUno.carga)}, ${numero(conUno.veces, 2)} veces. Cada servidor suma ahora cien tramos, unos anchos y otros estrechos, y al sumarlos se compensan. No llega a salir exacto: con cien puntos, lo normal es que cada uno se desvíe un ${porcentaje(desviacionEsperada(total, 100), 1)}, y con uno solo, un ${porcentaje(desviacionEsperada(total, 1), 1)}.`;
+      const fotos = cien.estado.guarda.length;
+      const deFotos = desviacionDeFotosEsperada(total, 100, fotos);
+      const suerte = conCien.veces - 1 < deFotos ? ', así que aquí ha salido mejor de lo normal' : '';
+      return `El más cargado guarda ${numero(conCien.carga)} fotos, ${numero(conCien.veces, 2)} veces lo que le tocaría. Con un punto eran ${numero(conUno.carga)}, ${numero(conUno.veces, 2)} veces. Cada servidor suma ahora cien tramos, unos anchos y otros estrechos, y al sumarlos se compensan. No llega a salir exacto: con cien puntos, lo normal es que el trozo de círculo de cada uno se desvíe un ${porcentaje(desviacionEsperada(total, 100), 1)}, y con uno solo, un ${porcentaje(desviacionEsperada(total, 1), 1)}. Con solo ${numero(fotos)} fotos hay que sumar la suerte de dónde cae cada una, y lo normal es que se desvíen un ${porcentaje(deFotos, 1)}${suerte}.`;
     },
   },
 };
@@ -212,7 +222,7 @@ const seVaUnoYLoPagaOtro: EscenaDeAnillo = {
   id: 'se-va-uno-y-lo-paga-otro',
   titulo: 'Se va uno y lo paga otro',
   invitacion:
-    'Cádiz se retira y tiene que entregar todas sus fotos. Fíjate en quién las recibe en cada historia.',
+    'Cádiz se retira y tiene que entregar todas sus fotos. Fíjate en quién las recibe en cada historia. Después vuelve atrás y tira a Cádiz antes de que acabe de entregarlas.',
   configuracion: seRetiraCadiz(1),
   comparar: { rotulos: ['Un punto', 'Cien puntos'], configuracion: seRetiraCadiz(100) },
   horizonte: 5,

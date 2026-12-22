@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Escenario, Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { responder } from '#dominio/laboratorios/nucleo/historias.ts';
-import { desviacionEsperada, escenariosDeAnillo, tramoMasAnchoEsperado } from './escenarios.ts';
+import {
+  desviacionDeFotosEsperada,
+  desviacionEsperada,
+  escenariosDeAnillo,
+  tramoMasAnchoEsperado,
+} from './escenarios.ts';
 import type { ConfiguracionDeAnillo, EstadoDeAnillo } from './estado.ts';
 import { motorDeAnillo } from './motor.ts';
 import type { AccionDeAnillo } from './motor.ts';
@@ -142,7 +147,16 @@ describe('mal-repartido y cien-puntos-por-servidor', () => {
     expect(opcion).toBe(1);
     expect(explicacion).toContain('El más cargado guarda 42 fotos, 1,05 veces lo que le tocaría');
     expect(explicacion).toContain('Con un punto eran 82, 2,05 veces');
-    expect(explicacion).toContain('se desvíe un 9\u00a0%, y con uno solo, un 82\u00a0%');
+    expect(explicacion).toContain(
+      'el trozo de círculo de cada uno se desvíe un 9\u00a0%, y con uno solo, un 82\u00a0%',
+    );
+    expect(explicacion).toContain(
+      'Con solo 200 fotos hay que sumar la suerte de dónde cae cada una, y lo normal es que se desvíen un 17\u00a0%, así que aquí ha salido mejor de lo normal.',
+    );
+    const id = 'cien-puntos-por-servidor';
+    expect(siAcabara(id, elOtroFinal(id), elOtroFinal(id)).explicacion).toMatch(
+      /se desvíen un 17\u00a0%\.$/u,
+    );
   });
 
   it('contesta otra cosa si el reparto sale justo, o igual o peor que con un punto', () => {
@@ -285,5 +299,13 @@ describe('las dos cuentas de la teoría', () => {
     expect(desviacionEsperada(1, 7)).toBe(0);
     expect(desviacionEsperada(5, 1)).toBeCloseTo(Math.sqrt(4 / 6), 12);
     expect(desviacionEsperada(5, 100)).toBeCloseTo(Math.sqrt(4 / 501), 12);
+  });
+
+  it('con pocas fotos pesa más la suerte de cada una que el círculo', () => {
+    expect(desviacionDeFotosEsperada(5, 100, 200)).toBeCloseTo(
+      Math.sqrt((4 / 501) * (199 / 200) + 4 / 200),
+      12,
+    );
+    expect(desviacionDeFotosEsperada(5, 100, 1e12)).toBeCloseTo(desviacionEsperada(5, 100), 6);
   });
 });

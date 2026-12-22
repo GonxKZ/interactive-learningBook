@@ -200,6 +200,12 @@ export function abrirLibro(libro: HTMLElement): void {
       const textos = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
       while (textos.nextNode() !== null) {
         const nodo = textos.currentNode;
+        // Lo que no cabe en una lámina queda tapado a su derecha, a la altura de otra página: vale la lámina entera.
+        const caja = nodo.parentElement?.closest('[data-caja]') ?? null;
+        if (caja !== null) {
+          if (aLaVista(caja)) return { nodo: caja, lugar: 0 };
+          continue;
+        }
         tramo.selectNodeContents(nodo);
         if (![...tramo.getClientRects()].some(seVe)) continue;
         for (let lugar = 0; lugar < (nodo.textContent?.length ?? 0); lugar += 1) {

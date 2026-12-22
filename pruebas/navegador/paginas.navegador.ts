@@ -123,8 +123,61 @@ test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libr
   await expect(lugar).toHaveText(despues);
 });
 
+/** Pasa todas las hojas con la flecha y tres hacia atrás. Dice en cuál se para o cuál se mueve sola. */
+const recorrer = (page: Page): Promise<{ readonly hojas: number; readonly fallos: readonly string[] }> =>
+  page.evaluate(async () => {
+    const paginas = document.querySelector('.hojas > .paginas');
+    if (paginas === null) throw new Error('No hay libro');
+    const quieta = async (): Promise<void> => {
+      for (let i = 0; i < 4; i += 1) await new Promise(requestAnimationFrame);
+    };
+    const pulsar = async (key: string): Promise<number> => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      const alMomento = paginas.scrollLeft;
+      await quieta();
+      if (Math.abs(paginas.scrollLeft - alMomento) > 1) fallos.push(`la hoja ${hojas} se mueve sola`);
+      return paginas.scrollLeft;
+    };
+    const fallos: string[] = [];
+    let hojas = 1;
+    let antes = paginas.scrollLeft;
+    while (antes < paginas.scrollWidth - paginas.clientWidth - 5 && fallos.length === 0) {
+      const ahora = await pulsar('ArrowRight');
+      hojas += 1;
+      if (ahora <= antes) fallos.push(`no pasa a la hoja ${hojas}`);
+      if (document.documentElement.scrollWidth > innerWidth) fallos.push(`algo se sale en la hoja ${hojas}`);
+      antes = ahora;
+    }
+    for (let i = 0; i < 3 && fallos.length === 0; i += 1) {
+      const ahora = await pulsar('ArrowLeft');
+      if (ahora >= antes) fallos.push(`no vuelve desde la hoja ${hojas - i}`);
+      antes = ahora;
+    }
+    return { hojas, fallos };
+  });
+
 for (const ruta of CAPITULOS) {
   const direccion = `/libro/${ruta.slice(3)}/`;
+
+  test(`${ruta}: se pasan todas sus hojas, y ninguna se queda clavada ni se mueve sola`, async ({ page }) => {
+    test.setTimeout(180_000);
+    const errores: string[] = [];
+    page.on('pageerror', ({ message }) => errores.push(message));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const ventana of [
+      { width: 1366, height: 768 },
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      await page.setViewportSize(ventana);
+      await page.goto(servidor.origen + direccion);
+      await page.evaluate(() => document.fonts.ready);
+      const { hojas, fallos } = await recorrer(page);
+      expect(fallos, `a ${ventana.width} × ${ventana.height}`).toEqual([]);
+      expect(hojas).toBeGreaterThan(15);
+    }
+    expect(errores).toEqual([]);
+  });
 
   test(`${ruta}: nada cerrado cae en dos páginas, y abrirlo no mueve la hoja`, async ({ page }) => {
     test.setTimeout(240_000);

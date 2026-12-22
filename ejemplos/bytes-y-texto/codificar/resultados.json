@@ -1,0 +1,29 @@
+{
+  "id": "bytes-y-texto/codificar",
+  "huella": "a220ea116da6b0c0c0b27a7eb1756cec03d441905967274e805424a6c694d4c8",
+  "huellas": {
+    "manifiesto": "ec123e7eb91d3a607ba72475aeea7b7f7d79de8bacc644969bc701046bbc9ec0",
+    "archivos": [
+      {
+        "nombre": "codificar.c",
+        "huella": "f7d2e3ab94a3f73f92133520637f689f75568b76a240eb376cecd83b27159192"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:42.854Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra codificar.c -o codificar && ./codificar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "U+0041: 41\nU+00F1: c3 b1\nU+20AC: e2 82 ac\nU+1F600: f0 9f 98 80\n",
+      "errores": ""
+    }
+  ]
+}

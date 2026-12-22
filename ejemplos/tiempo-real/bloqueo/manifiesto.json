@@ -1,0 +1,21 @@
+{
+  "id": "tiempo-real/bloqueo",
+  "titulo": "La respuesta contando la espera por un mutex",
+  "archivos": [
+    "bloqueo.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Trozos protegidos de 0 a 5 ms",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 bloqueo.c -o bloqueo && ./bloqueo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la pantalla tiene el mutex"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

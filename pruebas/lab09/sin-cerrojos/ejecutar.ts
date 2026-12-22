@@ -12,8 +12,8 @@
  * Deja el resumen en `resultados/ejecuciones.json`.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { cpus, tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -40,101 +40,100 @@ const historia = z.object({
   laCabezaQuedaEnUnoLiberado: z.boolean(),
 });
 
-const carpeta = mkdtempSync(join(tmpdir(), 'sin-cerrojos-'));
-try {
-  const fuente = fileURLToPath(new URL('estructuras.cpp', import.meta.url));
-  const compilar = (nombre: string, ...opciones: readonly string[]): string => {
-    const binario = join(carpeta, nombre);
-    execFileSync('g++', ['-std=c++20', '-Wall', '-Wextra', '-pthread', ...opciones, fuente, '-o', binario]);
-    return binario;
-  };
-  const nativo = compilar('nativo', '-O2');
-  const conAsan = compilar('asan', '-O1', '-g', '-fsanitize=address');
-  const conTsan = compilar('tsan', '-O1', '-g', '-fsanitize=thread');
+/** Los programas compilados. Git no la mira, y cada vez se escribe encima. */
+const carpeta = fileURLToPath(new URL('../../../.cache/lab09-sin-cerrojos', import.meta.url));
+mkdirSync(carpeta, { recursive: true });
 
-  const lanzar = (binario: string, ...argumentos: readonly string[]) =>
-    spawnSync(binario, argumentos, { encoding: 'utf8', timeout: 280_000, maxBuffer: 2 ** 26 });
-  const avisa = (binario: string, que: string, argumentos: readonly string[]): boolean => {
-    const { stderr, status } = lanzar(binario, ...argumentos);
-    if (status !== 0 && !stderr.includes(que))
-      throw new Error(`${argumentos.join(' ')}: ${stderr.slice(0, 500)}`);
-    return stderr.includes(que);
-  };
+const fuente = fileURLToPath(new URL('estructuras.cpp', import.meta.url));
+const compilar = (nombre: string, ...opciones: readonly string[]): string => {
+  const binario = join(carpeta, nombre);
+  execFileSync('g++', ['-std=c++20', '-Wall', '-Wextra', '-pthread', ...opciones, fuente, '-o', binario]);
+  return binario;
+};
+const nativo = compilar('nativo', '-O2');
+const conAsan = compilar('asan', '-O1', '-g', '-fsanitize=address');
+const conTsan = compilar('tsan', '-O1', '-g', '-fsanitize=thread');
 
-  const estructuras = (['pila', 'cola', 'publicado'] as const).flatMap((estructura) =>
-    (['contador', 'peligro', 'epocas', 'rcu'] as const)
-      .filter((recuperacion) => estructura !== 'publicado' || recuperacion !== 'contador')
-      .map((recuperacion) => {
-        const { stdout, status, stderr } = lanzar(nativo, estructura, recuperacion, hilos, operaciones);
-        if (status !== 0) throw new Error(`${estructura} ${recuperacion}: ${stderr}`);
-        const breve = [estructura, recuperacion, hilos, CON_COMPROBADOR];
-        const linea = {
-          estructura,
-          recuperacion,
-          ...numeros.parse(JSON.parse(stdout)),
-          avisaAddressSanitizer: avisa(conAsan, 'AddressSanitizer', breve),
-          avisaThreadSanitizer: avisa(conTsan, 'ThreadSanitizer', breve),
-        };
-        process.stdout.write(`${JSON.stringify(linea)}\n`);
-        return linea;
-      }),
-  );
+const lanzar = (binario: string, ...argumentos: readonly string[]) =>
+  spawnSync(binario, argumentos, { encoding: 'utf8', timeout: 280_000, maxBuffer: 2 ** 26 });
+const avisa = (binario: string, que: string, argumentos: readonly string[]): boolean => {
+  const { stderr, status } = lanzar(binario, ...argumentos);
+  if (status !== 0 && !stderr.includes(que))
+    throw new Error(`${argumentos.join(' ')}: ${stderr.slice(0, 500)}`);
+  return stderr.includes(que);
+};
 
-  // Liberando en el acto, cuántas veces hay que probar hasta que AddressSanitizer ve leer memoria liberada.
-  const inmediata = (['pila', 'cola', 'publicado'] as const).map((estructura) => {
-    let intentos = 0;
-    let avisaAddressSanitizer = false;
-    while (intentos < Number(values.intentos) && !avisaAddressSanitizer) {
-      intentos += 1;
-      avisaAddressSanitizer = avisa(conAsan, 'heap-use-after-free', [
+const estructuras = (['pila', 'cola', 'publicado'] as const).flatMap((estructura) =>
+  (['contador', 'peligro', 'epocas', 'rcu'] as const)
+    .filter((recuperacion) => estructura !== 'publicado' || recuperacion !== 'contador')
+    .map((recuperacion) => {
+      const { stdout, status, stderr } = lanzar(nativo, estructura, recuperacion, hilos, operaciones);
+      if (status !== 0) throw new Error(`${estructura} ${recuperacion}: ${stderr}`);
+      const breve = [estructura, recuperacion, hilos, CON_COMPROBADOR];
+      const linea = {
         estructura,
-        'inmediata',
-        hilos,
-        CON_COMPROBADOR,
-      ]);
-    }
-    const linea = { estructura, avisaAddressSanitizer, intentos };
-    process.stdout.write(`${JSON.stringify(linea)}\n`);
-    return linea;
-  });
+        recuperacion,
+        ...numeros.parse(JSON.parse(stdout)),
+        avisaAddressSanitizer: avisa(conAsan, 'AddressSanitizer', breve),
+        avisaThreadSanitizer: avisa(conTsan, 'ThreadSanitizer', breve),
+      };
+      process.stdout.write(`${JSON.stringify(linea)}\n`);
+      return linea;
+    }),
+);
 
-  const { stdout: contada } = lanzar(nativo, 'historia');
-  const todoPareceIgual = historia.parse(JSON.parse(contada));
-  process.stdout.write(`${JSON.stringify(todoPareceIgual)}\n`);
+// Liberando en el acto, cuántas veces hay que probar hasta que AddressSanitizer ve leer memoria liberada.
+const inmediata = (['pila', 'cola', 'publicado'] as const).map((estructura) => {
+  let intentos = 0;
+  let avisaAddressSanitizer = false;
+  while (intentos < Number(values.intentos) && !avisaAddressSanitizer) {
+    intentos += 1;
+    avisaAddressSanitizer = avisa(conAsan, 'heap-use-after-free', [
+      estructura,
+      'inmediata',
+      hilos,
+      CON_COMPROBADOR,
+    ]);
+  }
+  const linea = { estructura, avisaAddressSanitizer, intentos };
+  process.stdout.write(`${JSON.stringify(linea)}\n`);
+  return linea;
+});
 
-  const suyo = join(carpeta, 'mesa.cpp');
-  writeFileSync(suyo, generar());
-  const loQueEnsena = join(carpeta, 'mesa');
-  const opciones = ['-std=c++20', '-Wall', '-Wextra', '-Wno-unused-label', '-pthread', '-I', dirname(fuente)];
-  execFileSync('g++', [...opciones, '-O2', suyo, '-o', loQueEnsena, '-latomic']);
-  const codigoDeLaMesa = COMBINACIONES.map(({ estructura, recuperacion }) => {
-    const { stdout } = lanzar(loQueEnsena, `${estructura}_${recuperacion}`, VUELTAS_DE_LO_QUE_ENSENA);
-    const linea = { estructura, recuperacion, ...resultadoDeLaMesa.parse(JSON.parse(stdout)) };
-    process.stdout.write(`${JSON.stringify(linea)}\n`);
-    return linea;
-  });
+const { stdout: contada } = lanzar(nativo, 'historia');
+const todoPareceIgual = historia.parse(JSON.parse(contada));
+process.stdout.write(`${JSON.stringify(todoPareceIgual)}\n`);
 
-  const [compilador] = execFileSync('g++', ['--version'], { encoding: 'utf8' }).split('\n');
-  const [biblioteca] = execFileSync('ldd', ['--version'], { encoding: 'utf8' }).split('\n');
-  writeFileSync(
-    new URL('resultados/ejecuciones.json', import.meta.url),
-    `${JSON.stringify(
-      {
-        compilador,
-        biblioteca,
-        procesador: cpus()[0]?.model.trim(),
-        hilos: Number(hilos),
-        operacionesPedidas: Number(operaciones),
-        operacionesConComprobador: Number(CON_COMPROBADOR),
-        estructuras,
-        inmediata,
-        todoPareceIgual,
-        codigoDeLaMesa,
-      },
-      null,
-      2,
-    )}\n`,
-  );
-} finally {
-  rmSync(carpeta, { recursive: true, force: true });
-}
+const suyo = join(carpeta, 'mesa.cpp');
+writeFileSync(suyo, generar());
+const loQueEnsena = join(carpeta, 'mesa');
+const opciones = ['-std=c++20', '-Wall', '-Wextra', '-Wno-unused-label', '-pthread', '-I', dirname(fuente)];
+execFileSync('g++', [...opciones, '-O2', suyo, '-o', loQueEnsena, '-latomic']);
+const codigoDeLaMesa = COMBINACIONES.map(({ estructura, recuperacion }) => {
+  const { stdout } = lanzar(loQueEnsena, `${estructura}_${recuperacion}`, VUELTAS_DE_LO_QUE_ENSENA);
+  const linea = { estructura, recuperacion, ...resultadoDeLaMesa.parse(JSON.parse(stdout)) };
+  process.stdout.write(`${JSON.stringify(linea)}\n`);
+  return linea;
+});
+
+const [compilador] = execFileSync('g++', ['--version'], { encoding: 'utf8' }).split('\n');
+const [biblioteca] = execFileSync('ldd', ['--version'], { encoding: 'utf8' }).split('\n');
+writeFileSync(
+  new URL('resultados/ejecuciones.json', import.meta.url),
+  `${JSON.stringify(
+    {
+      compilador,
+      biblioteca,
+      procesador: cpus()[0]?.model.trim(),
+      hilos: Number(hilos),
+      operacionesPedidas: Number(operaciones),
+      operacionesConComprobador: Number(CON_COMPROBADOR),
+      estructuras,
+      inmediata,
+      todoPareceIgual,
+      codigoDeLaMesa,
+    },
+    null,
+    2,
+  )}\n`,
+);

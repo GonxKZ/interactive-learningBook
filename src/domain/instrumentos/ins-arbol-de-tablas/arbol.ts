@@ -19,6 +19,9 @@ export const PISOS = [0, 1, 2, 3] as const;
 export type Piso = (typeof PISOS)[number];
 export const RAIZ = 3;
 
+/** El piso de la tabla que lleva a las de este. A la raíz no lleva ninguna. */
+export const encimaDe = (piso: Piso): Piso => (piso === 0 ? 1 : piso === 1 ? 2 : RAIZ);
+
 export interface Tabla {
   readonly piso: Piso;
   /** El número de sus páginas, sin los bits que eligen la línea aquí ni más abajo. */

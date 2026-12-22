@@ -3,8 +3,9 @@ import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { PISOS, RAIZ, esPagina, existe, mismaTabla, tablaDe, tablasPara } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Accion, Configuracion, Estado, Motivo, Orden, Suceso, Tarea } from './estado.ts';
+import { narrar } from './narracion.ts';
 import { examinar, piezas } from './piezas.ts';
-import { describir, narrar } from './textos.ts';
+import { describir } from './textos.ts';
 
 export type { Accion, Configuracion, Estado, Orden, Suceso } from './estado.ts';
 

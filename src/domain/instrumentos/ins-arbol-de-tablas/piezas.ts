@@ -3,10 +3,8 @@ import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { LINEAS, PAGINA, PISOS, RAIZ, cubreUnaLinea, lineaDe, lineaEnLaDeEncima, tablaDe } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Estado } from './estado.ts';
+import { idDeLinea, idDePagina, idDeTabla } from './identificadores.ts';
 import { SIGLAS, cuantas, direccion, tamano } from './textos.ts';
-
-export const idDeTabla = ({ piso, cual }: Tabla): string => `tabla-${piso}-${cual}`;
-export const idDePagina = (pagina: number): string => `pagina-${pagina}`;
 
 const INTEL = { recurso: 'intel-2026-sdm-vol3a', lugar: '§5.5.4' } as const;
 
@@ -77,14 +75,14 @@ function examinarTabla(estado: Estado, tabla: Tabla): PiezaViva {
       { nombre: 'Cubre', valor: tamano(cubreUnaLinea(tabla.piso) * LINEAS), categoria: 'implementacion' },
     ],
     termino: 'tabla-de-paginas',
-    partes: lineas.map(({ linea }) => `${id}/linea-${linea}`),
+    partes: lineas.map(({ linea }) => idDeLinea(tabla, linea)),
     relaciones: [],
   };
 }
 
 function examinarLinea(estado: Estado, tabla: Tabla, id: string): PiezaViva | null {
   const padre = idDeTabla(tabla);
-  const encontrada = lineasDe(estado, tabla).find(({ linea }) => `${padre}/linea-${linea}` === id);
+  const encontrada = lineasDe(estado, tabla).find(({ linea }) => idDeLinea(tabla, linea) === id);
   if (encontrada === undefined) return null;
   const { linea, hacia, lleva } = encontrada;
   return {

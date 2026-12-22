@@ -1,6 +1,5 @@
 /** Todo lo que dice el instrumento. */
-import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { LINEAS, PAGINA, esPagina, lineaDe } from './arbol.ts';
+import { LINEAS, PAGINA, encimaDe, esPagina, lineaDe } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Accion, Estado, Motivo, Orden, Suceso } from './estado.ts';
 
@@ -65,8 +64,7 @@ export function describir(accion: Accion, { tarea, guion }: Estado): string {
 
 /** Desde qué línea de qué tabla se llega a esta. */
 function laDeEncima({ piso, cual }: Tabla): string {
-  const encima = piso === 0 ? 1 : piso === 1 ? 2 : 3;
-  return `La línea ${cual % LINEAS} de la ${SIGLAS[encima]}`;
+  return `La línea ${cual % LINEAS} de la ${SIGLAS[encimaDe(piso)]}`;
 }
 
 const van = (verbo: 'Va' | 'Queda', tablas: number, paginas: number): string =>
@@ -81,7 +79,7 @@ const POR_QUE_NO: Readonly<Record<Motivo, string>> = {
   'nada-pendiente': 'No queda nada pendiente. Prueba a poner una página tú.',
 };
 
-function contar(suceso: Suceso): string {
+export function contar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'empieza':
       return `Hay que poner la página ${direccion(suceso.pagina)}. Se empieza por la PML4, que está siempre.`;
@@ -117,5 +115,3 @@ function contar(suceso: Suceso): string {
       return POR_QUE_NO[suceso.motivo];
   }
 }
-
-export const narrar = (suceso: Suceso): Narracion => ({ texto: contar(suceso) });

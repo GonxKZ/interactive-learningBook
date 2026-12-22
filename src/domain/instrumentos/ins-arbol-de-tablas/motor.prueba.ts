@@ -24,6 +24,38 @@ const poner = (pagina: number): Accion[] => [{ tipo: 'poner', pagina }, SEGUIR, 
 const texto = (sucesos: readonly Suceso[]): string =>
   sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
 
+/** Las piezas que se señalan al contar lo que ha pasado. */
+const senala = (acciones: readonly Accion[], desde: Estado = inicial): readonly string[] =>
+  hacer(acciones, desde).sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? []);
+
+describe('lo que señala cada paso', () => {
+  const [PDPT, PD, PT] = [2, 1, 0].map((piso) => {
+    const { cual } = tablasPara([X]).find((tabla) => tabla.piso === piso) ?? { cual: -1 };
+    return `tabla-${piso}-${cual}`;
+  });
+  const pedir: Accion = { tipo: 'poner', pagina: X };
+
+  it('al crear una tabla, la línea que lleva a ella, la tabla y lo que cuesta', () => {
+    expect(senala([pedir])).toEqual(['tabla-3-0']);
+    expect(senala([pedir, SEGUIR])).toEqual(['tabla-3-0/linea-170', PDPT, 'cuentas']);
+    expect(senala([pedir, SEGUIR, SEGUIR])).toEqual([`${PDPT ?? ''}/linea-341`, PD, 'cuentas']);
+    expect(senala([pedir, SEGUIR, SEGUIR, SEGUIR])).toEqual([`${PD ?? ''}/linea-170`, PT, 'cuentas']);
+    expect(senala(poner(X))).toEqual([`${PT ?? ''}/linea-344`, `pagina-${X}`, 'cuentas']);
+  });
+
+  it('si la tabla ya estaba, no cuesta nada', () => {
+    const { estado } = hacer(poner(X));
+    expect(senala([{ tipo: 'poner', pagina: X + 1 }, SEGUIR], estado)).toEqual(['tabla-3-0/linea-170', PDPT]);
+  });
+
+  it('en tandas, todas las que entran; y al quitar, la que se va', () => {
+    const tanda: Accion = { tipo: 'poner-varias', desde: 5, cuantas: 3, salto: 2 };
+    expect(senala([tanda])).toEqual(['pagina-5', 'pagina-7', 'pagina-9', 'cuentas']);
+    expect(senala([tanda, { tipo: 'quitar', pagina: 7 }])).toEqual(['pagina-7', 'cuentas']);
+    expect(senala([{ tipo: 'quitar', pagina: 7 }])).toEqual([]);
+  });
+});
+
 describe('poner una página', () => {
   it('empieza con la primera tabla y ninguna página', () => {
     expect(inicial).toEqual({ paginas: [], tablas: [{ piso: 3, cual: 0 }], tarea: null, guion: [] });

@@ -1,8 +1,8 @@
 {
   "id": "asignador-por-dentro/contraste",
-  "huella": "05f0eb23777217b8cc952ebb876c119a58aa5c42fa586441662c5122f1904532",
+  "huella": "31fbef07fb929ff5f8415d5413f462e5b42d76d180344efe2ed370f76c88f04c",
   "huellas": {
-    "manifiesto": "54868b709d4f396339445c444d2e07ee5f2033a22282c16c97b427a407de1f0c",
+    "manifiesto": "28d57f23867d7af5265e47a63d2385749bcbb04676704a4bdd910c0fe024b5e7",
     "archivos": [
       {
         "nombre": "monton.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T09:24:45.354Z",
+  "ejecutado": "2026-12-22T09:58:06.542Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -43,11 +43,11 @@
     },
     {
       "id": "umbral-justo",
-      "orden": "echo '# justo' >&2 && ./monton b=200000 -b b=1000 m=3056 v=40 o=131000 q=3056 k=100000 e=33000 -q -e -k -o",
+      "orden": "echo '# justo' >&2 && ./monton b=200000 -b b=1000 m=3056 v=40 o=131000 q=3056 k=100000 e=33000 -q -e -k -o && echo '# el de mmap' >&2 && ./monton a=140000 -a c=24 b=143336",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "",
-      "errores": "# justo\nb=200000         -2        0    0\n-b               -1        0    0\nb=1000           16   135168    1\nm=3056         1024   135168    1\nv=40           4096   135168    2\no=131000       4144   135168   33\nq=3056       135152   270336   34\nk=100000     138224   270336   59\ne=33000      238240   405504   67\n-q               -1   405504   67\n-e               -1   405504   67\n-k               -1   405504   67\n-o               -1   139264   34\n"
+      "errores": "# justo\nb=200000         -2        0    0\n-b               -1        0    0\nb=1000           16   135168    1\nm=3056         1024   135168    1\nv=40           4096   135168    2\no=131000       4144   135168   33\nq=3056       135152   270336   34\nk=100000     138224   270336   59\ne=33000      238240   405504   67\n-q               -1   405504   67\n-e               -1   405504   67\n-k               -1   405504   67\n-o               -1   139264   34\n# el de mmap\na=140000         -2        0    0\n-a               -1        0    0\nc=24             16   135168    1\nb=143336         -2   135168    1\n"
     }
   ]
 }

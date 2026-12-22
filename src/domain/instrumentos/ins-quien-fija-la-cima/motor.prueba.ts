@@ -65,7 +65,7 @@ describe('hace lo mismo que el malloc de glibc', () => {
     ['escenas', 6],
     ['al-azar', 20],
     ['cache-llena', 11],
-    ['umbral-justo', 1],
+    ['umbral-justo', 2],
   ])('en cada línea del paso «%s»', (paso, cuantas) => {
     const todas = trazas(paso);
     expect(todas).toHaveLength(cuantas);

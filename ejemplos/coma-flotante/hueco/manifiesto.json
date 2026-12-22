@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/hueco",
+  "titulo": "Dos números distintos cuya resta es cero",
+  "archivos": [
+    "hueco.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 hueco.c -o hueco && ./hueco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x != y es 1, x - y es 0, 1 / (x - y) es inf"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

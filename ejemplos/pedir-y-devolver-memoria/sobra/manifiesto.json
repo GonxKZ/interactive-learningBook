@@ -1,0 +1,32 @@
+{
+  "id": "pedir-y-devolver-memoria/sobra",
+  "titulo": "Copiar menos o desperdiciar menos",
+  "archivos": [
+    "sobra.c"
+  ],
+  "pasos": [
+    {
+      "id": "doble",
+      "titulo": "Multiplicando por 2",
+      "orden": "gcc -std=c23 -Wall -Wextra sobra.c -o sobra && setarch -R ./sobra 2 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "crece"
+        }
+      }
+    },
+    {
+      "id": "medio",
+      "titulo": "Multiplicando por 1,5",
+      "orden": "setarch -R ./sobra 3 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "crece"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

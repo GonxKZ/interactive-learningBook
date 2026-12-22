@@ -185,7 +185,7 @@ Los dos fracasan y no se parecen en nada. Al primero lo ha parado el procesador,
 
 El procesador no sabe qué es un archivo, ni un usuario, ni un permiso. Conoce tu nivel, qué trozos de memoria puede tocar ese nivel y en qué direcciones están las puertas del núcleo. Todo lo demás son comprobaciones del núcleo, y si una de ellas está mal escrita, no hay hardware detrás que la corrija.
 
-<Comparativa titulo="Quién para cada intento, en Linux sobre x86-64">
+<Comparativa id="tab-quien-para-cada-intento" titulo="Quién para cada intento, en Linux sobre x86-64">
 
 | Lo que intenta el programa | Quién lo impide | Lo que ve el programa |
 |---|---|---|
@@ -305,7 +305,7 @@ Con dos copias atadas al mismo procesador cambia el reparto:
 
 <Salida ejemplo="nucleo-y-privilegios/huecos" paso="compartido" />
 
-A cada una le falta medio segundo de su segundo, y ninguna ha hecho nada para cederlo. De esos números sale lo que dura un turno. La primera ha estado 509 418 microsegundos sin el procesador, repartidos casi del todo entre las 183 veces que se lo han quitado, y eso da unos 2,8 milisegundos cada vez. Con la otra sale lo mismo. Es lo que este Linux tiene apuntado para sus programas corrientes, 2 800 000 nanosegundos, y se puede leer en la línea `se.slice` de `/proc/self/sched`. Alguno se alarga, y de ahí los huecos de cuatro milisegundos.
+A cada una le falta medio segundo de su segundo, y ninguna ha hecho nada para cederlo. De esos números sale lo que dura un turno. La primera ha estado 509 418 microsegundos sin el procesador, repartidos casi del todo entre las 183 veces que se lo han quitado, y eso da unos 2,8 milisegundos cada vez. Con la otra sale lo mismo. Es lo que este Linux tiene apuntado para sus programas corrientes, 2 800 000 nanosegundos, y se puede leer en la línea `se.slice` de `/proc/self/sched`. Alguno se alarga, y de ahí los huecos de cuatro milisegundos.
 
 Con las tres piezas ya se puede seguir la partida entera. Vuelve al tablero, elige la escena «Libre», quita los modos, las puertas fijas o el reloj y mira por dónde se escapa A.
 
@@ -321,7 +321,7 @@ Despertar mil veces por segundo a un procesador que no tiene nada que hacer gast
 
 El reloj le devuelve el mando al núcleo, y no dice nada de a quién le toca ahora. Son dos problemas distintos y conviene escribirlos por separado. El *mecanismo* es cómo se hace algo: guardar los registros de un programa y cargar los de otro. La *política* es qué se elige: a cuál se le da el turno y por cuánto tiempo.
 
-En xv6 se ve en el código. El cambio de un programa a otro está en `swtch.S`, unas pocas líneas de ensamblador que guardan registros y no saben nada de turnos. Quién va después lo elige un bucle en C, en `proc.c`. Puedes cambiar ese bucle entero, como harás en <C id="planificacion" />, y no tocar una línea del ensamblador. También al revés, porque para llevar xv6 a otro procesador se reescribe `swtch.S` y se conservan los turnos.
+En xv6 se ve en el código. El cambio de un programa a otro está en `swtch.S`, unas pocas líneas de ensamblador que guardan registros y no saben nada de turnos. Quién va después lo elige un bucle en C, en `proc.c`. Puedes cambiar ese bucle entero, como verás en <C id="planificacion" />, y no tocar una línea del ensamblador. También al revés, porque para llevar xv6 a otro procesador se reescribe `swtch.S` y se conservan los turnos.
 
 Ya has visto otras dos parejas. El bit que prohíbe `rdtsc` es un mecanismo, y ponérselo solo al programa que lo pide es una política. El bit que atrapa `sidt` es un mecanismo. Contestar una mentira para que Wine siga funcionando es una política, y bastante discutible.
 

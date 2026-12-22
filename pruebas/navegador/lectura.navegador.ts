@@ -99,11 +99,11 @@ test('un nombre con guion no queda partido entre dos líneas, y se busca y se co
       .locator('.entero')
       .evaluateAll((nombres) => nombres.filter((nombre) => nombre.getClientRects().length > 1).length);
   let seHabrianPartido = 0;
-  for (const ancho of ANCHOS) {
-    await abrir(page, ancho, '/libro/hilos/');
+  for (const width of ANCHOS) {
+    await abrir(page, { width, height: 900 }, '/libro/hilos/');
     await expect(page.locator('.entero')).toHaveCount(64);
-    expect(await partidos(), `a ${ancho} px`).toBe(0);
-    expect(await seDesborda(page), `a ${ancho} px`).toBe(false);
+    expect(await partidos(), `a ${width} px`).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     await page.addStyleTag({ content: '.entero { white-space: normal !important }' });
     seHabrianPartido += await partidos();
   }

@@ -808,6 +808,7 @@ export class Motor implements Pintor {
         gl.uniform4f(en('u_nivel'), ...sitio.d, sitio.s);
         gl.uniform4f(en('u_encaje'), ...sitio.q);
         gl.uniform1f(en('u_bisel'), bisel / sitio.s);
+        gl.uniform1f(en('u_redondo'), escena.valor('materia'));
         gl.uniform1f(en('u_mm'), nivel.montaje.metros * 1000);
         gl.uniform2f(en('u_despiece'), escena.despieceDe(k), nivel.turnos);
         for (const grupo of grupos) {

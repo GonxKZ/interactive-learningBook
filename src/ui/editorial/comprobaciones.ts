@@ -14,8 +14,8 @@ import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
 import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
 import { esperado } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
-import type { Pieza } from './apuestas.ts';
 import { numeracionDe, posicionDe, responsableDe } from './consultas.ts';
+import type { Pieza } from './piezas.ts';
 
 type Anotador = (atributo: string, valor: string, problema: string, que: string) => void;
 

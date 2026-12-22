@@ -226,6 +226,65 @@ describe('<Predice>', () => {
   });
 });
 
+describe('<Ejercicio>', () => {
+  async function plantear(
+    locals: object,
+    props: Record<string, unknown>,
+    piezas: readonly ['Pista' | 'Solucion', string][],
+    url?: string,
+  ) {
+    const marcas = [];
+    for (const [componente, texto] of piezas) {
+      marcas.push(await dibujar(componente, { locals, slots: { default: texto } }));
+    }
+    const slots = { default: `<p>¿Cuántos hay?</p>\n${marcas.join('\n')}\n` };
+    const html = await dibujar('Ejercicio', { locals, props, slots, ...(url !== undefined && { url }) });
+    return html.replace(/>\s+/gu, '>').replace(/\s+</gu, '<');
+  }
+  const props = { id: 'cuenta', titulo: 'Cuenta los objetos', tipo: 'lapiz' };
+
+  it('pone el enunciado, las pistas numeradas, el sitio para la respuesta y la solución, en ese orden', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    const html = await plantear(locals, props, [
+      ['Pista', '<p>Las llamadas.</p>'],
+      ['Pista', 'Falta una.'],
+      ['Solucion', '<p>Cuatro.</p>'],
+    ]);
+    expect(html).toContain(
+      '<div class="ed-ejercicio" role="group" id="ejercicio-cuenta" data-elemento="ejercicio:ambito-y-vida/cuenta" data-tipo="lapiz" aria-labelledby="ejercicio-cuenta-titulo">',
+    );
+    expect(html).toContain(
+      '<h3 class="ed-ejercicio-titulo" id="ejercicio-cuenta-titulo">Cuenta los objetos</h3>',
+    );
+    const partes = [
+      'Con lápiz y papel',
+      '<p>¿Cuántos hay?</p>',
+      '<summary><span>Pista 1 de 2</span></summary><div class="ed-paso-cuerpo"><p>Las llamadas.</p>',
+      '<summary><span>Pista 2 de 2</span></summary><div class="ed-paso-cuerpo"><p>Falta una.</p>',
+      '<textarea',
+      '<summary><span>La solución</span></summary><div class="ed-paso-cuerpo"><p>Cuatro.</p>',
+      '¿Te había salido?',
+    ].map((parte) => html.indexOf(parte));
+    expect(partes).not.toContain(-1);
+    expect(partes).toEqual([...partes].sort((a, b) => a - b));
+    expect(html).not.toContain('<details open');
+    expect(html).not.toContain('\u2063');
+    expect(alcance.informe()).toBeNull();
+  });
+
+  it('sin <Editorial> saca el capítulo de la dirección', async () => {
+    const url = 'https://libro.prueba/libro/procesos/';
+    const html = await plantear({}, props, [['Solucion', 'Cuatro.']], url);
+    expect(html).toContain('data-elemento="ejercicio:procesos/cuenta"');
+  });
+
+  it('lo que falta llega al informe de la página', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    await plantear(locals, props, [['Pista', 'Falta una.']]);
+    expect(alcance.informe()).toContain('<Ejercicio id="cuenta">: no tiene <Solucion>.');
+  });
+});
+
 describe('<Comparativa>', () => {
   const tabla = (columnas: readonly string[]) =>
     `<table><thead><tr>${columnas.map((nombre) => `<th>${nombre}</th>`).join('')}</tr></thead><tbody><tr>${columnas.map(() => '<td>x</td>').join('')}</tr></tbody></table>`;

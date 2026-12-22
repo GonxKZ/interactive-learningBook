@@ -1,0 +1,19 @@
+{
+  "id": "ambito-y-vida/prestamo",
+  "titulo": "Una referencia que duraría más que lo prestado",
+  "archivos": [
+    "presta.rs"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Intentar compilarlo",
+      "orden": "rustc --edition 2024 presta.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0597"
+      }
+    }
+  ],
+  "determinista": true
+}

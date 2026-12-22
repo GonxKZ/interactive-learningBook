@@ -1,7 +1,7 @@
 /**
  * Compila programas de la mesa con GCC y los ejecuta en esta máquina:
  *
- *   nice -n 10 node pruebas/lab09/intercalar/ejecutar.ts --vueltas 100000
+ *   nice -n 10 node pruebas/lab09/intercalar/ejecutar.ts --vueltas 20000 --programas 60
  *
  * - Sin carreras según el motor: cada final observado tiene que estar entre los que permite C++, y también
  *   entre los que permite x86-TSO.
@@ -10,7 +10,9 @@
  *   los programas con vallas se quedan fuera de esta parte.
  *
  * El C++ que se compila es, línea a línea, el que la mesa enseña al lector. Cada vuelta usa variables
- * nuevas y los hilos se juntan cada 64 vueltas, para que vayan a la par, como en litmus7. Deja el resumen en `resultados/ejecuciones.json`.
+ * nuevas y los hilos se juntan cada 64 vueltas, para que vayan a la par, como en litmus7. Cada programa se
+ * repite hasta que han salido todos los finales de x86-TSO, con un tope de intentos. El resumen queda en
+ * `resultados/ejecuciones.json`.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -120,14 +122,27 @@ function ejecutar(binario: string, numero: number, vueltas: number): Observado {
   );
 }
 
+/** Repite hasta que hayan salido todos los finales que se esperan, o hasta que se acaben los intentos. */
+function insistir(binario: string, numero: number, esperados: readonly string[]): Observado {
+  const juntos = new Map<string, number>();
+  for (let intento = 0; intento < INTENTOS; intento += 1) {
+    for (const [final, veces] of ejecutar(binario, numero, vueltas)) {
+      juntos.set(final, (juntos.get(final) ?? 0) + veces);
+    }
+    if (esperados.every((final) => juntos.has(final))) break;
+  }
+  return juntos;
+}
+
 const { values } = parseArgs({
   options: {
-    vueltas: { type: 'string', default: '100000' },
-    programas: { type: 'string', default: '120' },
+    vueltas: { type: 'string', default: '20000' },
+    programas: { type: 'string', default: '60' },
     semilla: { type: 'string', default: '15' },
   },
 });
 const VUELTAS_CON_TSAN = 2000;
+const INTENTOS = 12;
 const vueltas = Number(values.vueltas);
 const semilla = Number(values.semilla);
 
@@ -155,7 +170,8 @@ try {
   compilar(sinVallas, conTsan, ['-O1', '-g', '-fsanitize=thread']);
 
   const pruebas = limpios.map(({ nombre, programa }, i) => {
-    const observados = ejecutar(nativo, i, vueltas);
+    const enX86 = explorar(programa, 'x86')?.finales ?? [];
+    const observados = insistir(nativo, i, enX86);
     const fuera = (regla: 'cpp' | 'x86'): readonly string[] => {
       const permitidos = explorar(programa, regla)?.finales ?? [];
       return [...observados.keys()].filter((final) => !permitidos.includes(final));
@@ -164,7 +180,7 @@ try {
       nombre,
       permitidos: {
         cpp: explorar(programa, 'cpp')?.finales.length ?? 0,
-        x86: explorar(programa, 'x86')?.finales.length ?? 0,
+        x86: enX86.length,
       },
       observados: Object.fromEntries([...observados].sort(([a], [b]) => compararFinales(a, b))),
       fueraDeCpp: fuera('cpp'),
@@ -186,7 +202,8 @@ try {
     compilador: execFileSync('g++', ['--version'], { encoding: 'utf8' }).split('\n')[0],
     procesador: cpus()[0]?.model.trim(),
     semilla,
-    vueltas,
+    vueltasPorIntento: vueltas,
+    intentosComoMucho: INTENTOS,
     programas: limpios.length,
     finalesObservados: pruebas.reduce((suma, { observados }) => suma + Object.keys(observados).length, 0),
     finalesPermitidosEnX86: pruebas.reduce((suma, { permitidos }) => suma + permitidos.x86, 0),

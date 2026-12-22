@@ -1,0 +1,14 @@
+{
+  "id": "planificacion/billetes",
+  "titulo": "Repartir turnos con billetes, al azar y sin azar",
+  "archivos": ["reparto.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "A tiene 50 billetes, y B y C, 25 cada una",
+      "orden": "gcc -std=gnu23 -Wall -Wextra reparto.c -o reparto && ./reparto",
+      "espera": { "clase": "exito", "salida": { "contiene": "por pasos" } }
+    }
+  ],
+  "determinista": true
+}

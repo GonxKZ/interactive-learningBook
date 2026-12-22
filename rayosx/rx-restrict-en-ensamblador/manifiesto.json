@@ -1,0 +1,24 @@
+{
+  "id": "rx-restrict-en-ensamblador",
+  "titulo": "El mismo bucle, con la promesa y sin ella",
+  "archivo": "sumar.c",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=c23 -O2 -fcf-protection=none" },
+    { "id": "x86-clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "ir-o2", "genera": "llvm-ir", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "v[i] += *n;",
+      "contiene": "[rsi]",
+      "texto": "Está dentro del bucle, así que `*n` se vuelve a leer en cada vuelta. La suma anterior podría haberlo cambiado."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "w[k] += *m;",
+      "contiene": "paddd",
+      "texto": "Suma cuatro enteros de una vez. `*m` se ha leído una sola vez, antes de empezar."
+    }
+  ]
+}

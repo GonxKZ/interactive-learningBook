@@ -1,0 +1,85 @@
+{
+  "id": "errores-de-memoria/dos-veces",
+  "huella": "ea798ec571bea1073dd2c4047cf85269ed111da38b05c0644c621421ad01c3e2",
+  "huellas": {
+    "manifiesto": "f5bcfe5f091f5d2ec3a4009ff8c2fc78de2486dcf244a296e46cd5450679b648",
+    "archivos": [
+      {
+        "nombre": "seguidas.c",
+        "huella": "c4478fd1e32a70a8656ae4f80e1c78997d668ec91f8036f7adb9a3ca49df0cb3"
+      },
+      {
+        "nombre": "otro-dueno.c",
+        "huella": "7f4f1d52921a133cfe70df9243971443eb7dee366daa253e049faa946c67964e"
+      },
+      {
+        "nombre": "escribir-en-medio.c",
+        "huella": "7bc158a6102dd402678f3bd2e1a516a11bf1ea631e45ce09132b946ad6b129d9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:41:50.138Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "seguidas-24",
+      "orden": "gcc -std=c23 seguidas.c -o seguidas && ./seguidas 24",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "seguidas-2000",
+      "orden": "./seguidas 2000",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "double free or corruption (top)\n"
+    },
+    {
+      "id": "seguidas-200000",
+      "orden": "./seguidas 200000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "otro-dueno",
+      "orden": "gcc -std=c23 otro-dueno.c -o otro-dueno && ./otro-dueno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tu clave: van dos y se cae\n",
+      "errores": ""
+    },
+    {
+      "id": "escribir-en-medio",
+      "orden": "gcc -std=c23 escribir-en-medio.c -o escribir-en-medio && ./escribir-en-medio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a y b son la misma dirección\n",
+      "errores": ""
+    },
+    {
+      "id": "escribir-poco",
+      "orden": "sed 's/comprar pan/pan/' escribir-en-medio.c > poco.c && gcc -std=c23 poco.c -o poco && ./poco",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address otro-dueno.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|freed by|allocated by|otro-dueno.c' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: attempting double-free on ‹A› in thread T0:\n    #1 ‹B› in main otro-dueno.c:11\n‹A› is located 0 bytes inside of 24-byte region [‹A›,‹A+0x18›)\nfreed by thread T0 here:\n    #1 ‹B-0x35› in main otro-dueno.c:7\npreviously allocated by thread T0 here:\n    #1 ‹B-0x45› in main otro-dueno.c:6\nSUMMARY: AddressSanitizer: double-free otro-dueno.c:11 in main\n"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ Las dos historias buscan las mismas claves en la misma tabla. La primera compara
    Toca buscar la clave 61. [operacion]
    A la clave 61 le toca el grupo 0, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 4 y 10. [grupos/0 control/4 control/10 huella]
 4. Lee la clave de la casilla 4
-   En la casilla 4 está la 3: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/4]
+   En la casilla 4 está la 3: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/4]
 5. Lee la clave de la casilla 10
    En la casilla 10 está la 61. [casillas/10]
    La clave 61 está. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
@@ -39,7 +39,7 @@ Al final: 2 líneas traídas.
    Toca buscar la clave 61. [operacion]
    A la clave 61 le toca el grupo 0, con la etiqueta 0x01. Compara la etiqueta con sus dieciséis bytes de control, uno detrás de otro. Coinciden las casillas 4 y 10. [grupos/0 control/4 control/10 huella]
 4. Lee la clave de la casilla 4
-   En la casilla 4 está la 3: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/4]
+   En la casilla 4 está la 3: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/4]
 5. Lee la clave de la casilla 10
    En la casilla 10 está la 61. [casillas/10]
    La clave 61 está. Ha costado 18 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
@@ -55,9 +55,10 @@ Al final: 2 líneas traídas.
 ( ) Comparaciones y líneas de caché
 (x) Solo comparaciones
 ( ) Solo líneas de caché
+( ) Nada
 En las tres búsquedas hace 7 comparaciones frente a 52, y las dos tocan 5 líneas. Los dieciséis bytes están juntos y llegan en el mismo viaje se miren como se miren. Lo que se ahorra es trabajo del procesador cuando ya los tiene.
 
-# siete-bits-bastan: Siete bits bastan
+# siete-bits-bastan: Una etiqueta de siete bits
 Busca seis claves que no están en una tabla con veintiséis. Cada vez que una etiqueta coincide hay que ir a leer la clave. La segunda historia guarda etiquetas de dos bits.
 
 ## Siete bits
@@ -94,10 +95,10 @@ Al final: 1 línea traída.
    A la clave 5 le toca el grupo 1, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 19, 29 y 30. [grupos/1 control/19 control/29 control/30 huella]
    La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
 2. Lee la clave de la casilla 19
-   En la casilla 19 está la 24: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/19]
+   En la casilla 19 está la 24: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/19]
    La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
 3. Lee la clave de la casilla 29
-   En la casilla 29 está la 18: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/29]
+   En la casilla 29 está la 18: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/29]
    La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
 4. Lee la clave de la casilla 30
    En la casilla 30 está la 82: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 5 no está. [casillas/30]
@@ -106,7 +107,7 @@ Al final: 1 línea traída.
    Toca buscar la clave 62. [operacion]
    A la clave 62 le toca el grupo 0, con la etiqueta 0x02. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 0 y 4. [grupos/0 control/0 control/4 huella]
 6. Lee la clave de la casilla 0
-   En la casilla 0 está la 4: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/0]
+   En la casilla 0 está la 4: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/0]
 7. Lee la clave de la casilla 4
    En la casilla 4 está la 94: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 62 no está. [casillas/4]
    La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
@@ -121,13 +122,13 @@ Al final: 1 línea traída.
    Toca buscar la clave 13. [operacion]
    A la clave 13 le toca el grupo 0, con la etiqueta 0x00. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 1, 2, 3, 7 y 10. [grupos/0 control/1 control/2 control/3 control/7 control/10 huella]
 11. Lee la clave de la casilla 1
-   En la casilla 1 está la 1: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/1]
+   En la casilla 1 está la 1: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/1]
 12. Lee la clave de la casilla 2
-   En la casilla 2 está la 89: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/2]
+   En la casilla 2 está la 89: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/2]
 13. Lee la clave de la casilla 3
-   En la casilla 3 está la 39: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/3]
+   En la casilla 3 está la 39: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/3]
 14. Lee la clave de la casilla 7
-   En la casilla 7 está la 93: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/7]
+   En la casilla 7 está la 93: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/7]
 15. Lee la clave de la casilla 10
    En la casilla 10 está la 52: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 13 no está. [casillas/10]
    La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
@@ -136,9 +137,9 @@ Al final: 1 línea traída.
    Toca buscar la clave 98. [operacion]
    A la clave 98 le toca el grupo 0, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 5, 6 y 8. [grupos/0 control/5 control/6 control/8 huella]
 17. Lee la clave de la casilla 5
-   En la casilla 5 está la 11: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/5]
+   En la casilla 5 está la 11: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/5]
 18. Lee la clave de la casilla 6
-   En la casilla 6 está la 57: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/6]
+   En la casilla 6 está la 57: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/6]
 19. Lee la clave de la casilla 8
    En la casilla 8 está la 29: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 98 no está. [casillas/8]
    La clave 98 no está. Ha costado 4 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
@@ -146,9 +147,9 @@ Al final: 1 línea traída.
    Toca buscar la clave 36. [operacion]
    A la clave 36 le toca el grupo 0, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 5, 6 y 8. [grupos/0 control/5 control/6 control/8 huella]
 21. Lee la clave de la casilla 5
-   En la casilla 5 está la 11: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/5]
+   En la casilla 5 está la 11: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/5]
 22. Lee la clave de la casilla 6
-   En la casilla 6 está la 57: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/6]
+   En la casilla 6 está la 57: la misma etiqueta y otra clave. Falta mirar la siguiente que coincide. [casillas/6]
 23. Lee la clave de la casilla 8
    En la casilla 8 está la 29: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 36 no está. [casillas/8]
    La clave 36 no está. Ha costado 4 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
@@ -160,7 +161,7 @@ Al final: 5 líneas traídas.
 ( ) Unas ochenta, todas las de cada grupo
 Con siete bits lee 0; con dos, 17. Dos claves cualesquiera coinciden en siete bits una vez de cada 128, así que en un grupo con sus dieciséis casillas llenas hay una falsa alarma cada ocho búsquedas. Cada bit que se quita las duplica.
 
-# la-lapida: Para qué sirve una lápida
+# la-lapida: Quitar una clave de un grupo lleno
 El grupo 0 se llenó y la clave 45, que también era suya, tuvo que irse al otro. Quita la 14 del grupo lleno y busca la 45. Una historia deja una lápida y la otra vacía la casilla sin más.
 
 ## Con lápida
@@ -525,7 +526,7 @@ Al final: 4 líneas traídas.
 ( ) Uno o dos
 ( ) Unos seis, la mitad
 (x) Los doce
-Lee 12, porque cada nodo nuevo se cuelga el primero y la 23 fue la primera en entrar. Con otra semilla lee 2. Las claves son las mismas en las dos. Quien no conoce la semilla no puede calcular a qué cubo irá cada una, y por eso muchas tablas la eligen al azar cada vez que arranca el programa.
+Lee 12, porque cada nodo nuevo se cuelga el primero y la 23 fue la primera en entrar. Con otra semilla lee 2. Las claves son las mismas en las dos. Quien no conoce la semilla no puede calcular a qué cubo irá cada una. Por eso conviene elegirla al azar cada vez que arranca el programa.
 
 # swisstable-frente-a-lista: Bytes de control frente a listas
 Las dos tablas tienen las mismas veinticuatro claves. Las cuatro que se buscan cuestan lo que la media. Los nodos de las listas se pidieron en un montón que ya se había usado, y están donde había hueco.
@@ -703,7 +704,7 @@ Al final: 12 líneas traídas.
 (x) La de sondeo lineal
 ( ) La de listas
 ( ) Las mismas
-La de sondeo lineal toca 7 líneas y la de listas, 14, aunque la primera compara 15 claves y la segunda 8. En una línea caben ocho casillas seguidas, y mirar la de al lado casi nunca cuesta otro viaje. Contar comparaciones no dice qué tabla es más rápida.
+La de sondeo lineal toca 7 líneas y la de listas, 14, aunque la primera compara 15 claves y la segunda 8. En una línea caben ocho casillas seguidas, y mirar la de al lado solo cuesta otro viaje una vez de cada ocho. Contar comparaciones no dice qué tabla es más rápida.
 
 # robin-hood: Quitarle el sitio al que está cerca
 Las dos tablas tienen las mismas veintiocho claves en 32 casillas. En la segunda, una clave que llega de lejos se queda la casilla de otra que está más cerca de la suya. Busca la 89 y después la 102, que no está.

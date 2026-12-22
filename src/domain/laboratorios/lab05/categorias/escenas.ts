@@ -67,7 +67,7 @@ const cual = (opciones: readonly string[], respuesta: string): number => opcione
 // ─── Las escenas ────────────────────────────────────────────────────────────────────────────────
 
 const DOS_FUNCIONES = 'void f(int&);\nvoid f(int&&);\nextern int&& r;';
-const CON_BITS = 'struct S { int n; int b : 3; };\nextern S s;';
+const CON_BITS = 'struct S { int n; int b : 3; int c : 5; };\nextern S s;';
 const LAS_VEINTE = [
   'i',
   '42',

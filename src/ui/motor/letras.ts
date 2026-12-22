@@ -11,8 +11,8 @@ const LADO = 2048;
 /** Unidad de textura en la que se lee la lámina de letras. */
 export const SITIO_DEL_ATLAS = 8;
 const ALTO = 64;
-/** Sitio, letra, cara, apartado, pieza y tinta, material y lo que hay desde el centro del texto. */
-const REPARTO = [3, 2, 3, 4, 2, 3, 4] as const;
+/** Sitio, letra, apartado, pieza y tinta, lo que hay desde el centro del texto, ese centro, y su derecha y su alto. */
+const REPARTO = [3, 2, 4, 2, 4, 3, 3, 3] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
 const LETRAS = {
   interfaz: [600, '"Estratos Interfaz", "Helvetica Neue", Arial, sans-serif'],
@@ -72,9 +72,10 @@ export class Letras {
     for (const corta of cortes) {
       const desde = datos.length / POR_VERTICE;
       const suyos = letreros.filter(({ vivo }) => (vivo.solido.corta ?? null) === corta);
-      // Primero lo que se aclara o se oscurece debajo de todos los textos, para no tapar la tinta del de al lado.
+      // Primero los huecos que deja la serigrafía en el rayado, para no tapar la tinta del de al lado.
       for (const debajo of [true, false]) {
         for (const suyo of suyos) {
+          if (debajo && suyo.letrero.impreso.tinta !== 'claro') continue;
           const vertices = this.cuadroDe(suyo, debajo);
           for (const i of [0, 1, 2, 0, 2, 3] as const) datos.push(...vertices[i]);
         }
@@ -99,21 +100,24 @@ export class Letras {
     return tramos;
   }
 
-  /** Las cuatro esquinas de un texto. `debajo` es lo de alrededor: algo mayor, sin salirse de la cara. */
-  private cuadroDe({ vivo, letrero, base }: Impresa, debajo: boolean): Cuadro {
+  /** Las cuatro esquinas de un texto. `debajo` es su hueco en el rayado: algo mayor, sin salirse de la cara. */
+  private cuadroDe({ vivo, letrero }: Impresa, debajo: boolean): Cuadro {
     const { texto, cuerpo, tinta = 'tinta', letra = 'interfaz' } = letrero.impreso;
     const [x, y, ancho] = this.imprimir(texto, letra);
     const medio = anchoDeLetra(texto, cuerpo) / cuerpo / 2;
     const [izquierda, derecha, abajo, arriba] = letrero.sobra ?? [0, 0, 0, 0];
     const holgura = (sobra: number): number => (debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : 0);
-    const [origen, alLado, , encima] = letrero.esquinas;
+    const [origen, alLado, enfrente, encima] = letrero.esquinas;
     const comunes = [
-      ...letrero.normal,
       ...(vivo.solido.aparte ?? [0, 0, 0]),
       vivo.puesto,
       vivo.pieza,
       TINTAS[tinta] + (debajo ? DEBAJO : 0),
-      ...base,
+    ];
+    const entero = [
+      ...por(suma(origen, enfrente), 0.5),
+      ...por(resta(alLado, origen), 0.5),
+      ...por(resta(encima, origen), 0.5),
     ];
     const esquina = (a: number, b: number): readonly number[] => {
       const [s, t] = [a / medio / 2 + 0.5, b + 0.5];
@@ -126,6 +130,7 @@ export class Letras {
         b,
         medio,
         0.5,
+        ...entero,
       ];
     };
     const [x0, x1] = [-medio - holgura(izquierda), medio + holgura(derecha)];
@@ -164,5 +169,8 @@ export class Letras {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, this.lamina);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    // Un texto tumbado se encoge más de alto que de ancho: sin esto se emborrona por igual en los dos sentidos.
+    const alSesgo = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (alSesgo !== null) gl.texParameterf(gl.TEXTURE_2D, alSesgo.TEXTURE_MAX_ANISOTROPY_EXT, 8);
   }
 }

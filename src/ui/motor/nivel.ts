@@ -63,11 +63,10 @@ export interface Vivo {
   sucio: boolean;
 }
 
-/** Una letra y sobre qué va impresa: material, tono y dato que lleva encima. */
+/** Un texto y la pieza en la que va impreso. */
 export interface Impresa {
   readonly letrero: Letrero;
   readonly vivo: Vivo;
-  readonly base: V3;
 }
 
 export interface MallaArmada {
@@ -480,13 +479,11 @@ export class NivelVivo {
       const v = (i: number): number => ahora[i] ?? 0;
       const q = cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
       const en: V3 = [v(EN), v(EN + 1), v(EN + 2)];
-      const base: V3 = [MATERIALES.indexOf(solido.material), v(TONO), v(LUZ)];
       for (const letrero of vivo.propio?.letreros ?? []) {
         const [a, b, c, d] = letrero.esquinas;
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
           vivo,
-          base,
           letrero: {
             impreso: letrero.impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],
@@ -500,7 +497,6 @@ export class NivelVivo {
         const mover = (p: V3): V3 => suma(en, girar(p, q));
         salida.push({
           vivo,
-          base,
           letrero: {
             impreso,
             esquinas: [mover(a), mover(b), mover(c), mover(d)],

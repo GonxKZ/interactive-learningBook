@@ -1281,15 +1281,9 @@ export class Motor {
       gl.uniform1f(u('u_punto'), densidad * escena.punto);
       gl.uniform1i(u('u_oscuro'), ambiente.oscuro ? 1 : 0);
     });
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    gl.disable(gl.CULL_FACE);
-    this.dibujarLetras(escena, comun);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
     this.resolver(lienzos);
 
+    gl.disable(gl.CULL_FACE);
     gl.disable(gl.DEPTH_TEST);
     gl.bindVertexArray(null);
     const lente = [
@@ -1347,6 +1341,18 @@ export class Motor {
     this.poner(5, lienzos.suma);
     gl.uniform1i(revelar.u('u_suma'), 5);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // La letra va encima de lo ya sumado, sin temblar: así se ve de qué color ha quedado la cara y se elige la tinta.
+    const fija = revela ? producto(perspectiva(semi, CERCA, LEJOS, desvio), vista(ejes)) : this.vp;
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.dibujarLetras(escena, (programa) => {
+      const { u } = programa;
+      comun(programa);
+      gl.uniformMatrix4fv(u('u_vp'), false, fija);
+      gl.uniform1i(u('u_suma'), 5);
+      gl.uniform1i(u('u_fondo'), 4);
+    });
+    gl.disable(gl.BLEND);
     this.muestra = enReposo ? n + 1 : 0;
     this.cuentas.imagenes += 1;
   }

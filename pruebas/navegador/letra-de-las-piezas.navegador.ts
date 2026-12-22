@@ -5,6 +5,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { MATERIALES } from '#dominio/montaje/montaje.ts';
 import { abrirConModulos } from './modulos.ts';
 
@@ -48,12 +49,12 @@ const pagina = (tokens: string): string => `
     const piezas = ${JSON.stringify(PIEZAS)};
     const tintas = ${JSON.stringify(TINTAS)};
     const sitio = (i) => (i - 1) * 0.76;
-    const montaje = (texto, tapado) => ({
+    const montaje = (texto, { tapado, giro }) => ({
       metros: 1e-3, pose,
       solidos: [
         ...piezas.map(({ id, material, tono, luz, x, z }) => ({
-          id, pieza: id, forma: 'caja', en: [x, 0, z], mide: [3.2, 0.6, 2.4], material, tono, luz,
-          impresos: tintas.map((tinta, i) => ({ texto, en: [0, sitio(i)], cuerpo: 0.72, tinta })),
+          id, pieza: id, forma: 'caja', en: [x, 0, z], giro: [giro, 0, 0], mide: [3.2, 0.6, 2.4], material, tono, luz,
+          impresos: texto === '' ? [] : tintas.map((tinta, i) => ({ texto, en: [0, sitio(i)], cuerpo: 0.72, tinta })),
         })),
         // Fuera de la imagen, entre la luz y las piezas.
         ...(tapado
@@ -63,9 +64,9 @@ const pagina = (tokens: string): string => `
       ],
     });
     let escena = null;
-    const puntos = (texto, tapado, mandos, destacadas) => {
+    const puntos = (texto, como, mandos, destacadas) => {
       escena?.retirar();
-      escena = motor.montar(document.querySelector('#lamina'), montaje(texto, tapado));
+      escena = motor.montar(document.querySelector('#lamina'), montaje(texto, como));
       escena.fijar({ levanta: 1, materia: 1, sombra: 0, ...mandos });
       escena.destacar(destacadas);
       // El resalte entra poco a poco: en un segundo ha llegado.
@@ -83,9 +84,41 @@ const pagina = (tokens: string): string => `
       0.2126 * lineal(datos[i] / 255) + 0.7152 * lineal(datos[i + 1] / 255) + 0.0722 * lineal(datos[i + 2] / 255);
     const contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
     const parte = (lista, k) => [...lista].sort((a, b) => a - b)[Math.floor((lista.length - 1) * k)] ?? 0;
-    globalThis.medir = (tapado, mandos, destacadas) => {
-      const borron = puntos('███', tapado, mandos, destacadas);
-      const letra = puntos('HTH', tapado, mandos, destacadas);
+    // Los puntos que cambian al escribir un texto y no están en la letra ni pegados a ella: dos píxeles, como mucho.
+    globalThis.manchas = (como) => {
+      const [sin, con] = [puntos('', como, {}, []), puntos('H  H', como, {}, [])];
+      const { ancho, alto } = sin;
+      const cambia = Uint8Array.from({ length: ancho * alto }, (_, i) =>
+        Math.max(...[0, 1, 2].map((k) => Math.abs(sin.datos[i * 4 + k] - con.datos[i * 4 + k]))));
+      const escala = ancho / motor.gl.canvas.getBoundingClientRect().width;
+      const rad = (como.giro * Math.PI) / 180;
+      return piezas.flatMap(({ id, x, z }) =>
+        tintas.map((tinta, i) => {
+          const en = ([a, b]) => {
+            const [y, c] = [0.6, sitio(i) + b];
+            return escena.enLienzo(0, [x + a, y * Math.cos(rad) - c * Math.sin(rad), z + y * Math.sin(rad) + c * Math.cos(rad)]);
+          };
+          const esquinas = [[-1.5, -0.38], [1.5, -0.38], [1.5, 0.38], [-1.5, 0.38]].map(en);
+          const [xs, ys] = [esquinas.map((p) => p.x * escala), esquinas.map((p) => alto - 1 - p.y * escala)];
+          const suyos = [];
+          for (let py = Math.ceil(Math.min(...ys)); py <= Math.max(...ys); py += 1)
+            for (let px = Math.ceil(Math.min(...xs)); px <= Math.max(...xs); px += 1) suyos.push([px, py]);
+          const cuanto = ([px, py]) => cambia[py * ancho + px] ?? 0;
+          const tintaDeVerdad = Math.max(...suyos.map(cuanto));
+          const esLetra = (p) => cuanto(p) >= tintaDeVerdad / 2;
+          const lejos = suyos.filter(([px, py]) => {
+            if (cuanto([px, py]) <= 2) return false;
+            for (let dy = -2; dy <= 2; dy += 1)
+              for (let dx = -2; dx <= 2; dx += 1) if (esLetra([px + dx, py + dy])) return false;
+            return true;
+          });
+          return { quien: id + ', en ' + tinta, tinta: tintaDeVerdad, lejos: lejos.length };
+        }),
+      );
+    };
+    globalThis.medir = (como, mandos, destacadas) => {
+      const borron = puntos('███', como, mandos, destacadas);
+      const letra = puntos('HTH', como, mandos, destacadas);
       const escala = letra.ancho / motor.gl.canvas.getBoundingClientRect().width;
       const claridades = (imagen, x, z, w, h) => {
         const esquinas = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([a, b]) => escena.enLienzo(0, [x + a, 0.6, z + b]));
@@ -115,13 +148,15 @@ interface Medida {
   readonly impresa: number;
   readonly debajo: number;
 }
+interface Como {
+  readonly tapado: boolean;
+  /** Grados que se inclina la cara hacia quien mira. */
+  readonly giro: number;
+}
 declare global {
   interface Window {
-    medir: (
-      tapado: boolean,
-      mandos: Readonly<Record<string, number>>,
-      destacadas: readonly string[],
-    ) => Medida[];
+    manchas: (como: Como) => { readonly quien: string; readonly tinta: number; readonly lejos: number }[];
+    medir: (como: Como, mandos: Readonly<Record<string, number>>, destacadas: readonly string[]) => Medida[];
   }
 }
 
@@ -131,18 +166,43 @@ const ESTADOS = [
   { nombre: 'en sombra', tapado: true, mandos: {}, resaltada: false },
 ];
 
+async function abrir(page: Page, colorScheme: 'light' | 'dark'): Promise<void> {
+  await page.emulateMedia({ colorScheme });
+  await abrirConModulos(page, pagina(await readFile('src/ui/estilo/tokens.css', 'utf8')));
+  await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
+}
+
+for (const tema of ['light', 'dark'] as const)
+  for (const { nombre, ...como } of [
+    { nombre: 'a la luz', tapado: false, giro: 0 },
+    { nombre: 'en sombra', tapado: true, giro: 0 },
+    { nombre: 'con la cara a 60 grados', tapado: false, giro: 60 },
+  ])
+    test(`la letra es solo tinta y no mancha la cara, ${nombre}, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({
+      page,
+    }) => {
+      await abrir(page, tema);
+      const vistas = await page.evaluate((asi) => window.manchas(asi), como);
+      const carpeta = process.env['CAPTURA'];
+      if (carpeta !== undefined) await page.screenshot({ path: `${carpeta}/${tema}-${nombre}.png` });
+      expect(vistas).toHaveLength(PIEZAS.length * TINTAS.length);
+      expect(vistas.filter(({ tinta }) => tinta < 24).map(({ quien }) => quien)).toEqual([]);
+      expect(vistas.filter(({ lejos }) => lejos > 0).map((v) => `${v.quien}: ${String(v.lejos)}`)).toEqual(
+        [],
+      );
+    });
+
 for (const tema of ['light', 'dark'] as const)
   for (const { nombre, tapado, mandos, resaltada } of ESTADOS)
     test(`se lee en todos los materiales, ${nombre}, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({
       page,
     }) => {
-      await page.emulateMedia({ colorScheme: tema });
-      await abrirConModulos(page, pagina(await readFile('src/ui/estilo/tokens.css', 'utf8')));
-      await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
-      const medidas = await page.evaluate(
-        ([conTecho, orden, cuales]) => window.medir(conTecho, orden, cuales),
-        [tapado, mandos, resaltada ? PIEZAS.map(({ id }) => id) : []] as const,
-      );
+      await abrir(page, tema);
+      const medidas = await page.evaluate(([como, orden, cuales]) => window.medir(como, orden, cuales), [
+        { tapado, giro: 0 },
+        mandos,
+        resaltada ? PIEZAS.map(({ id }) => id) : [],
+      ] as const);
       const carpeta = process.env['CAPTURA'];
       if (carpeta !== undefined) await page.screenshot({ path: `${carpeta}/${tema}-${nombre}.png` });
       const cifra = (x: number): string => x.toFixed(3);

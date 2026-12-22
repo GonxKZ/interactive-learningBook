@@ -290,6 +290,13 @@
     }
   }
 
+  /* Con el teléfono tumbado, la hoja es baja y no muy ancha: quien necesita el sitio es el texto. */
+  @media (min-width: 40rem) and (max-height: 32rem) {
+    .fila .entrada figure {
+      grid-template-columns: 42% minmax(0, 1fr);
+    }
+  }
+
   /* En una hoja estrecha, el grabado va encima del texto. */
   @media (max-width: 39.99rem) {
     .fila .entrada figure {

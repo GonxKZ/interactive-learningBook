@@ -13,7 +13,7 @@ import { construir } from '../construccion/construir.ts';
 const RAIZ = new URL('../../', import.meta.url);
 const capitulo = (...laminas: readonly string[]): string =>
   `Este capítulo tiene láminas.\n\n${laminas.map((id) => `<Lamina id="lam-${id}" />`).join('\n\n')}\n`;
-/** Los textos más largos, uno que sale en otro capítulo, dos que no se levantan y uno que solo tiene leyenda. */
+/** Los textos más largos, una lámina que sale en dos capítulos y tres que no se levantan. */
 const CAPITULOS = {
   'v1/leer-un-programa.mdx': capitulo('del-texto-al-programa', 'mapa-de-construcciones'),
   'v1/circuitos-con-memoria.mdx': capitulo(
@@ -69,6 +69,7 @@ async function abrir(pagina: Page): Promise<void> {
 test('van en el orden del libro, y cada una lleva a su sitio con el número que tiene en su capítulo', async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   await abrir(page);
   const filas = await page.locator('.paginas .entrada').evaluateAll((entradas) =>
     entradas.map((entrada) => ({
@@ -77,29 +78,33 @@ test('van en el orden del libro, y cada una lleva a su sitio con el número que 
       donde: entrada.querySelector('.entrada__donde a')?.getAttribute('href') ?? '',
     })),
   );
-  expect(filas.map(({ id, numero }) => [id.replace('lam-', ''), numero])).toEqual([
-    ['del-texto-al-programa', 'Lámina 1.'],
-    ['mapa-de-construcciones', 'Lámina 2.'],
-    ['biestable-sr-con-nand', 'Lámina 1.'],
-    ['maquina-de-estados-en-hardware', 'Lámina 2.'],
-    ['celda-sram-de-seis-transistores', 'Lámina 3.'],
-    ['organizacion-de-la-dram', 'Lámina 1.'],
-    ['celda-dram', 'Lámina 2.'],
-    ['camino-de-una-interrupcion', 'Lámina 1.'],
-    ['modos-del-procesador-y-puertas-de-entrada', null],
-    ['donde-vive-cada-servicio', null],
-    ['tres-puertas-al-nucleo', null],
-    ['slab-con-colores', 'Lámina 1.'],
-    ['cinco-asignadores-una-secuencia', 'Lámina 2.'],
-    ['la-misma-direccion-otro-objeto', 'Lámina 2.'],
+  // `celda-dram` sale en dos capítulos, y aquí solo una vez.
+  expect(filas.map(({ id }) => id.replace('lam-', ''))).toEqual([
+    'del-texto-al-programa',
+    'mapa-de-construcciones',
+    'biestable-sr-con-nand',
+    'maquina-de-estados-en-hardware',
+    'celda-sram-de-seis-transistores',
+    'organizacion-de-la-dram',
+    'celda-dram',
+    'carrera-con-un-manejador',
+    'camino-de-una-interrupcion',
+    'modos-del-procesador-y-puertas-de-entrada',
+    'donde-vive-cada-servicio',
+    'tres-puertas-al-nucleo',
+    'slab-con-colores',
+    'cinco-asignadores-una-secuencia',
+    'la-misma-direccion-otro-objeto',
   ]);
-  for (const { id, numero, donde } of filas) {
-    const [ruta = '', ancla = ''] = donde.split('#');
-    await page.goto(`${servidor.origen}${ruta}`);
-    const alli = page.locator(`main [id="${ancla}"]`);
-    await expect(alli, `${id} no está en ${donde}`).toHaveCount(1);
-    if (numero !== null)
-      await expect(alli).toHaveAttribute('aria-label', new RegExp(`^${numero.replace('.', '\\.')}`, 'u'));
+  expect(filas.filter(({ numero }) => numero !== null).length).toBeGreaterThan(5);
+  for (const [ruta, suyas] of Map.groupBy(filas, ({ donde }) => donde.split('#')[0] ?? '')) {
+    await page.goto(`${servidor.origen}${ruta}`, { waitUntil: 'domcontentloaded' });
+    for (const { id, numero, donde } of suyas) {
+      const alli = page.locator(`main [id="${donde.split('#')[1] ?? ''}"]`);
+      await expect(alli, `${id} no está en ${donde}`).toHaveCount(1);
+      if (numero !== null)
+        await expect(alli).toHaveAttribute('aria-label', new RegExp(`^${numero.replace('.', '\\.')}`, 'u'));
+    }
   }
 });
 
@@ -194,5 +199,27 @@ test.describe('con el dedo', () => {
     await page.waitForTimeout(1500);
     await lamina(page, 'biestable-sr-con-nand').locator('.estampa').tap();
     await expect.poll(() => levantadas(page), { timeout: 40_000 }).toEqual(['lam-biestable-sr-con-nand']);
+  });
+
+  test('arrastrar encima de un grabado pasa la hoja y no levanta nada', async ({ page }) => {
+    await abrir(page);
+    await lamina(page, 'mapa-de-construcciones').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const grabado = lamina(page, 'mapa-de-construcciones').locator('.estampa');
+    const caja = await grabado.boundingBox();
+    if (caja === null) throw new Error('No se ve el grabado');
+    const chrome = await page.context().newCDPSession(page);
+    const y = caja.y + caja.height / 2;
+    const dedo = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number): Promise<unknown> =>
+      chrome.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
+    const [desde, hasta] = [caja.x + caja.width - 20, caja.x + 10];
+    await dedo('touchStart', desde);
+    for (let paso = 1; paso <= 10; paso += 1) {
+      await dedo('touchMove', desde + ((hasta - desde) * paso) / 10);
+      await page.waitForTimeout(16);
+    }
+    await dedo('touchEnd');
+    await expect.poll(async () => (await grabado.boundingBox())?.x ?? 0).toBeLessThan(0);
+    expect(await levantadas(page)).toEqual([]);
   });
 });

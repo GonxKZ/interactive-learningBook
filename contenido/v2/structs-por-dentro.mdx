@@ -43,7 +43,7 @@ La norma de C dice cuatro cosas sobre dónde van los miembros:
 
 El primer punto explica por qué `c` no se ha metido en el hueco que hay delante de `b`. Un compilador de C no puede cambiar el orden de los miembros, aunque vea sitio libre. El último punto deja la puerta abierta. <Epi c="norma">En ninguna parte de la norma pone que entre un `char` y un `double` haya siete bytes.</Epi>
 
-Ese siete sale de la <T id="abi">ABI</T>, el acuerdo entre todos los que compilan para una misma plataforma. Si dos compiladores no pusieran `b` en el mismo sitio, una biblioteca compilada con uno no entendería las `struct` que le pasa un programa compilado con el otro. En Linux con x86-64 ese acuerdo es la ABI de System V, y las demás plataformas tienen el suyo.
+Ese siete sale de la <T id="abi" adelanto="el acuerdo entre compiladores, bibliotecas y sistema operativo sobre tamaños, registros y formatos">ABI</T>, el acuerdo entre todos los que compilan para una misma plataforma. Si dos compiladores no pusieran `b` en el mismo sitio, una biblioteca compilada con uno no entendería las `struct` que le pasa un programa compilado con el otro. En Linux con x86-64 ese acuerdo es la ABI de System V, y las demás plataformas tienen el suyo.
 
 Este archivo guarda los tamaños en un array, y así se pueden leer sin ejecutar nada. Clang lo compila para cinco máquinas.
 
@@ -97,7 +97,7 @@ La <T id="alineacion">alineación</T> de un tipo es un número. Un objeto de ese
 
 En esa tabla los dos números coinciden siempre. En otras ABI no. Una nota al pie del mismo documento avisa de que en la de 32 bits el `double` mide 8 y se alinea a 4, y por eso allí la `struct` del principio se queda en 16 bytes. En C se pregunta con `alignof(double)`.
 
-La razón está en el hardware. La memoria no viaja byte a byte, sino en <T id="linea-de-cache" adelanto="el trozo de 64 bytes que se trae de una vez a la caché">líneas de caché</T> de 64 bytes. Un `double` que empieza en un múltiplo de 8 cabe entero en una línea, porque 64 es múltiplo de 8. Uno que empieza en el byte 60 tiene cuatro bytes en una y cuatro en la siguiente, y para leerlo hay que traer las dos.
+La razón está en el hardware. La memoria no viaja byte a byte, sino en <T id="linea-de-cache">líneas de caché</T> de 64 bytes. Un `double` que empieza en un múltiplo de 8 cabe entero en una línea, porque 64 es múltiplo de 8. Uno que empieza en el byte 60 tiene cuatro bytes en una y cuatro en la siguiente, y para leerlo hay que traer las dos.
 
 Lo que pasa entonces depende del procesador. <Epi c="abi">En x86-64 casi todas las instrucciones admiten datos desalineados.</Epi> Su ABI dice que esos accesos son más lentos y por lo demás iguales, salvo con los tipos vectoriales de 16 bytes o más, que tienen que estar alineados siempre <F id="system-v-2025-amd64-psabi" en="p. 18" />. En muchos procesadores RISC, en cambio, todos los accesos tenían que estar alineados <F id="drepper-2007-memory" en="§6.2.1, p. 53" />.
 
@@ -198,7 +198,7 @@ Ocho bytes en una `struct` no son nada. En un array de un millón se notan:
 
 <Laboratorio id="lab04" escena="struct/un-millon-de-estas" />
 
-En una `struct` de tres miembros se ve a ojo. En una de treinta, escrita entre varias personas a lo largo de años, no. Para eso existe `pahole`, un programa que lee la información que deja `gcc -g` y dibuja lo que ha hecho el compilador. Drepper lo recomienda en su guía sobre la memoria <F id="drepper-2007-memory" en="§6.2.1, p. 51 y 52" />. Le damos una `struct` con los campos en el orden en que se le fueron ocurriendo a alguien:
+Con tres miembros hay seis órdenes posibles, y se pueden probar todos. Jens Gustedt lo propone como ejercicio con un `unsigned char`, un `unsigned` y un `unsigned long long` <F id="04-libro-2024-modern-c" en="§6.3.4" />. En una `struct` de treinta, escrita entre varias personas a lo largo de años, no. Para eso existe `pahole`, un programa que lee la información que deja `gcc -g` y dibuja lo que ha hecho el compilador. Drepper lo recomienda en su guía sobre la memoria <F id="drepper-2007-memory" en="§6.2.1, p. 51 y 52" />. Le damos una `struct` con los campos en el orden en que se le fueron ocurriendo a alguien:
 
 <Codigo ejemplo="structs-por-dentro/huecos" archivo="huecos.c" />
 
@@ -413,7 +413,7 @@ El bucle da una vuelta de más. Con `-fsanitize=bounds`, el programa mira en `cu
 
 Ordenar de mayor a menor deja la `struct` pequeña. Hay otro criterio, que mira cómo se usa. La memoria llega en líneas de 64 bytes, y cuando pides un campo vienen con él sus vecinos. Si los vecinos son los que vas a usar después, ya están ahí. Si son cosas que casi nadie mira, has traído bytes para nada.
 
-Drepper da dos reglas <F id="drepper-2007-memory" en="§6.2.1, p. 52 y 53" />. La primera es poner al principio el campo que más probablemente se vaya a pedir antes. La segunda, si puedes elegir, recorrer los campos en el orden en que están declarados. Para una `struct` mayor que una línea, las reglas se aplican a cada trozo de 64 bytes. Y nada de esto sirve si el objeto no empieza al principio de una línea, que es para lo que estaba `alignas`.
+Piensa en una ficha de 200 bytes en la que siempre se mira primero `tipo` y, según lo que diga, se usa un campo u otro. Con `tipo` al final hay que traer la última línea solo para saber qué hacer, y después otra más. Con `tipo` delante y los campos más pedidos a su lado, muchas veces basta con la primera. De ahí el consejo de Drepper, que el campo que se va a pedir antes vaya el primero y que el código los recorra, si puede, en el orden en que están <F id="drepper-2007-memory" en="§6.2.1, p. 52" />. La cuenta sale así cuando la ficha empieza donde empieza una línea, y para pedirlo estaba `alignas`.
 
 El efecto más grande se consigue sacando de la `struct` lo que no hace falta. Este programa compara la partícula del simulador con otra que lleva además todo lo necesario para pintarla.
 

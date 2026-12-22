@@ -85,7 +85,7 @@ Los conjuntos y las vías son los de siempre. En la L2, 2048 conjuntos de 8 vía
 
 </Comparativa>
 
-Las cifras de AMD son de su guía para el Zen 4 <F id="amd-2023-sog-zen4-57647" en="§2.6.2 a §2.6.4, pp. 17 y 19" />. Dice «no menos de» porque el camino puede estar ocupado, y «de media» porque la L3 está repartida por el chip y unos trozos quedan más lejos que otros. La fila de la memoria es la única que cambia con la frecuencia. Un ciclo del núcleo se estira o se encoge, y el chip de memoria tarda sus nanosegundos igual. Con el núcleo a 4 GHz, los mismos 190 ns serían 760 ciclos. Tampoco es un número fijo. Con otros programas tirando de la memoria, cada viaje hace cola, y en una máquina en calma sale bastante menos, como verás en <C id="dram">DRAM por dentro</C>.
+Las cifras de AMD son de su guía para el Zen 4 <F id="amd-2023-sog-zen4-57647" en="§2.6.2 a §2.6.4, pp. 17 y 19" />. Dice «no menos de» porque el camino puede estar ocupado, y «de media» porque la L3 está repartida por el chip y unos trozos quedan más lejos que otros. La fila de la memoria es la que más cambia con la frecuencia. Un ciclo del núcleo se estira o se encoge, y el chip de memoria tarda sus nanosegundos igual. Con el núcleo a 4 GHz, los mismos 190 ns serían 760 ciclos. Tampoco es un número fijo. Con otros programas tirando de la memoria, cada viaje hace cola, y en una máquina en calma sale bastante menos, como verás en <C id="dram">DRAM por dentro</C>.
 
 <Lamina id="lam-jerarquia-del-anfitrion" recorrido="un-fallo-hasta-la-memoria" />
 
@@ -95,9 +95,9 @@ De la L3, la tabla dice 45 ciclos. En la curva no están por ningún lado.
 
 <Desarrolla tema="inclusiva-y-de-victimas" />
 
-Una lista de 4 MiB cabe cuatro veces en la L3. Cada salto debería costar unos 50 ciclos, 36 ns, y cuesta unos 165, casi como si la L3 no existiera.
+Una lista de 4 MiB cabe cuatro veces en la L3. Cada salto debería costar unos 50 ciclos, 36 ns, y cuesta más de 160 ns, casi como si la L3 no existiera.
 
-La diferencia está en la columna `ALL-SIZE`. La L1 y la L2 son **privadas**, y lo que un núcleo deja en ellas no lo toca nadie más. La L3 es **compartida**. Tenerla entera a disposición de quien la necesite es una ventaja, y a cambio cualquiera puede echar tus líneas <F id="mutlu-eth-2022-lec24a-multicore-caches" en="p. 17" />. Mientras medíamos, la máquina tenía decenas de programas trabajando. En dar una vuelta a 4 MiB se tardan unos diez milisegundos, y en ese rato los demás habían llenado la L3 varias veces.
+La diferencia está en la columna `ALL-SIZE`. La L1 y la L2 son **privadas**, y lo que un núcleo deja en ellas no lo toca nadie más. La L3 es **compartida**. Tenerla entera a disposición de quien la necesite es una ventaja, y a cambio cualquiera puede echar tus líneas <F id="mutlu-eth-2022-lec24a-multicore-caches" en="p. 17" />. Mientras medíamos, la máquina tenía decenas de programas trabajando. En dar una vuelta a 4 MiB se tardan unos diez milisegundos, y a un núcleo que lea la memoria seguida le basta con milisegundo y medio para traer 16 MiB.
 
 Si la explicación es buena, una vuelta muy corta tendría que encontrar sus datos todavía ahí. El problema es que con pocos datos no se llega a la L3, porque caben en la L1. Pero tú ya sabes hacer que unos pocos datos no quepan. En el capítulo anterior, nueve datos separados 4096 bytes caían en el mismo conjunto de la L1 y se echaban unos a otros. La L2 tiene 2048 conjuntos, y 2048 líneas de 64 bytes son 131 072 bytes. Los datos separados *esa* distancia caen todos en el mismo conjunto de la L1 y en el mismo de la L2.
 
@@ -188,7 +188,7 @@ En la lista en orden, el nodo siguiente está siempre 64 bytes más allá. El pr
 
 <Salida ejemplo="jerarquia-de-caches/paso-fijo" paso="ejecutar" />
 
-Todos los saltos fijos salen al menos diez veces más baratos que el azar. AMD explica cómo lo hace el suyo <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />. Hay tres prebuscadores en la L1 y dos en la L2, y cada uno busca una cosa. Los *stream* siguen líneas consecutivas, hacia delante o hacia atrás. El *stride* recuerda, para cada instrucción de lectura, a qué distancia estaba el acceso anterior, y si la distancia se repite pide la siguiente. Es el que acierta con los saltos grandes. El *region* aprende qué líneas suelen tocarse alrededor de un acceso, y el *up/down* de la L2 decide si trae la de delante o la de detrás.
+Todos los saltos fijos salen al menos diez veces más baratos que el azar. AMD explica cómo lo hace el suyo <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />. Hay tres prebuscadores en la L1 y dos en la L2, y cada uno busca una cosa. Los *stream* siguen líneas consecutivas, hacia delante o hacia atrás. El *stride* recuerda, para cada instrucción de lectura, a qué distancia estaba el acceso anterior, y si la distancia se repite pide la siguiente. Es el que puede acertar con los saltos grandes. El *region* aprende qué líneas suelen tocarse alrededor de un acceso, y el *up/down* de la L2 decide si trae la de delante o la de detrás.
 
 Con la lista barajada, ninguno de los cinco tiene nada que aprender. La próxima dirección no se parece a las anteriores, y la única manera de saberla es llegar.
 
@@ -381,7 +381,7 @@ El primer trabajo solo toca un campo. Le resta un poco de vida a cada partícula
 
 Cuenta líneas y sale solo. En una línea caben dos partículas enteras, y de sus 64 bytes se usan ocho. Con la vida aparte caben dieciséis vidas y se usan todas. Son ocho veces menos líneas. Con los datos seguidos, además, el compilador puede usar instrucciones vectoriales, que cambian cuatro vidas de una vez.
 
-Para mover partículas la ventaja se queda en poco más del doble. Ahí se usan seis de los ocho campos, y juntos o separados hay que traerlos casi todos. Lo que se gana es sobre todo por las vectoriales. Ninguna de las dos maneras es mejor que la otra. Depende de qué campos usa junto el bucle que más tarda.
+Para mover partículas la ventaja se queda en poco más del doble. Ahí se usan seis de los ocho campos, y juntos o separados hay que traerlos casi todos. Aquí el compilador usa instrucciones vectoriales en las dos versiones, y con las partículas juntas tiene que separar antes las `x` de las `y` y de las `z`, y volver a mezclarlas al guardar. Ninguna de las dos maneras es mejor que la otra. Depende de qué campos usa junto el bucle que más tarda.
 
 A empezar por ahí, por los bucles, y colocar los datos como los piden ellos, se le llama **diseño orientado a datos**, y viene de los videojuegos. Robert Nystrom cuenta un caso en el que los componentes de los personajes estaban repartidos por la memoria, cada uno detrás de un puntero. Los puso en un array por tipo y el bucle que los actualiza fue cincuenta veces más rápido <F id="15_lib_2014_nystrom_gpp_data_locality" en="Contiguous arrays" />. El volumen 6 lo desarrolla en <C id="datos-y-cache">Datos a la medida de la caché</C>.
 

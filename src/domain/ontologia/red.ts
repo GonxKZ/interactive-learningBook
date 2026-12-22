@@ -15,6 +15,8 @@ export interface Red {
   readonly nombre: (id: IdTermino) => string;
   /** Las que hay que saber justo antes. */
   readonly necesita: (id: IdTermino) => readonly IdTermino[];
+  /** Las que la piden directamente. */
+  readonly necesitan: (id: IdTermino) => readonly IdTermino[];
   /** Todo lo que hay que saber para llegar a ella, en el orden en que conviene leerlo. */
   readonly antes: (id: IdTermino) => readonly IdTermino[];
   /** Todas las que dejarían de entenderse sin ella, de la más cercana al suelo a la más alta. */
@@ -48,13 +50,13 @@ export function crearRed(terminos: readonly Pick<Termino, 'id' | 'nombre' | 'vec
     for (const otra of suyas) arriba.set(otra, [...(arriba.get(otra) ?? []), id]);
   }
   const necesita: Vecinas = (id) => abajo.get(id) ?? [];
-  const laNecesitan: Vecinas = (id) => arriba.get(id) ?? [];
+  const necesitan: Vecinas = (id) => arriba.get(id) ?? [];
 
   const alturas = new Map<IdTermino, number>();
   const estrato = (id: IdTermino): number => {
     const sabida = alturas.get(id);
     if (sabida !== undefined) return sabida;
-    const encima = alcanzables(id, laNecesitan);
+    const encima = alcanzables(id, necesitan);
     const juntas = new Set([id, ...[...alcanzables(id, necesita)].filter((otra) => encima.has(otra))]);
     const debajo = [...juntas].flatMap(necesita).filter((otra) => !juntas.has(otra));
     const altura = Math.max(0, ...debajo.map((otra) => estrato(otra) + 1));
@@ -70,8 +72,9 @@ export function crearRed(terminos: readonly Pick<Termino, 'id' | 'nombre' | 'vec
     palabras: [...nombres.keys()].sort((a, b) => compare(nombre(a), nombre(b))),
     nombre,
     necesita,
+    necesitan,
     antes: (id) => deAbajoArriba(alcanzables(id, necesita)),
-    despues: (id) => deAbajoArriba(alcanzables(id, laNecesitan)),
+    despues: (id) => deAbajoArriba(alcanzables(id, necesitan)),
     estrato,
   };
 }

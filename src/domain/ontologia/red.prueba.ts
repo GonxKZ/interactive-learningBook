@@ -37,6 +37,7 @@ describe('la red de palabras', () => {
   });
 
   it('dice todo lo que se vendría abajo sin una palabra', () => {
+    expect(MEMORIA.necesitan('memoria')).toEqual(['direccion', 'objeto']);
     expect(MEMORIA.despues('memoria')).toEqual(['direccion', 'objeto', 'puntero', 'vida-util']);
     expect(MEMORIA.despues('puntero')).toEqual([]);
   });

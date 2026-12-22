@@ -290,3 +290,36 @@ Las tres funciones aceptan también otras gramáticas, así que un instrumento p
 `escribirPrograma`, `escribirSentencia`, `escribirExpresion` y `escribirTipo` devuelven texto de L con la sangría puesta y solo los paréntesis que hacen falta. Al leerlo otra vez sale el mismo árbol.
 
 `PROGRAMAS` reúne los programas que el libro usa de ejemplo, como `PROGRAMAS.HOLA` o `PROGRAMAS.REGLAS`.
+
+## Poner el taller en un capítulo
+
+`Taller` es una doble página. En la primera está un programa que se puede cambiar y la caja con las partículas que mueve; en la segunda, lo que ha dado el trozo elegido en cada etapa, desde las fichas hasta el código máquina.
+
+```astro
+---
+import Taller from '#ui/lenguaje-l/taller/Taller.astro';
+---
+
+<Taller programa="viento" hojas={['arbol', 'pila', 'navegador']} conProgramas={false} />
+```
+
+| Propiedad | Qué hace |
+| --- | --- |
+| `programa` | Con cuál empieza: `rebotan`, `giran`, `fuente`, `viento` o `se-para` |
+| `hojas` | Las etapas que se enseñan: `fichas`, `arbol`, `pila`, `intermedio`, `procesador` y `navegador`. Si no se dice, las seis |
+| `conProgramas` | Si se pueden poner los demás programas desde las lengüetas |
+| `prefijo` | Hace falta cuando hay más de un taller en la página, y tiene que ser distinto en cada uno |
+
+Al construir la página queda impreso con el programa, el principio del camino de cuarenta partículas y las líneas de cada etapa, y así se lee sin JavaScript y en papel. El compilador y React se descargan cuando el lector se acerca.
+
+Las partículas las mueve el programa del lector compilado a WebAssembly, y hay hasta 20 000. A la que se sigue la ejecuta además el intérprete, y de ahí salen los valores del margen y los del árbol. Si el programa tiene una función `principal`, se ejecuta cada vez que cambia y lo que escribe sale junto a la caja.
+
+### Las piezas por separado
+
+Un instrumento que solo necesite una parte puede usar los motores del taller, que están en `src/domain/lenguaje-l/taller/` y `src/domain/lenguaje-l/wasm/`:
+
+- `ponerEnHojas` da un programa en las seis etapas, con cada línea unida al trozo del que sale, y `extraer` saca lo que ha dado un trozo;
+- `seguirParticula` y `seguirPrincipal` ejecutan y apuntan lo que ha valido cada trozo y por dónde se ha pasado;
+- `ejecutarEnWasm` es otra manera de ejecutar L, y `abrirCaja` mueve muchas partículas sin salir del módulo. Las dos necesitan la función `instanciar` de `src/ui/lenguaje-l/instanciar-wasm.ts`.
+
+El presupuesto del taller es de 100 000 unidades por llamada, diez veces menor que el de L, porque el programa se ejecuta mientras se escribe.

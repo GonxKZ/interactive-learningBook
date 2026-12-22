@@ -33,6 +33,26 @@ const enSuHueco = (marco: number): Medidas => {
 
 // — La memoria ————————————————————————————————————————————————————————————————
 
+/** Lo que queda libre, contado de las dos maneras: por marcos y por bloques en los que cabe una página enorme. */
+function loQueQueda({ marcos, regiones }: Props['estado']): string {
+  const libres = marcos.filter((ocupante) => ocupante === null).length;
+  const enteros = Array.from({ length: marcos.length / MARCOS_POR_BLOQUE }, (_, bloque) => bloque).filter(
+    (bloque) =>
+      regiones.every((region) => region.bloque !== bloque) &&
+      marcos
+        .slice(bloque * MARCOS_POR_BLOQUE, (bloque + 1) * MARCOS_POR_BLOQUE)
+        .every((ocupante) => ocupante === null),
+  ).length;
+  return `${libres} ${libres === 1 ? 'libre' : 'libres'}, ${enteros} ${enteros === 1 ? 'bloque entero' : 'bloques enteros'}`;
+}
+
+/** Lo que cuesta el proceso: los marcos que ocupa, los que ha usado de verdad y los fallos que lleva. */
+function loQueTiene({ marcos, regiones, fallos }: Props['estado']): string {
+  const suyos = marcos.filter((ocupante) => ocupante?.de === 'tuya').length;
+  const usados = regiones.reduce((suma, { tocadas }) => suma + tocadas.length, 0);
+  return `${suyos} ${suyos === 1 ? 'marco' : 'marcos'}, usa ${usados}, ${fallos} ${fallos === 1 ? 'fallo' : 'fallos'}`;
+}
+
 /** Para quién está la bandeja, si es de alguien. */
 function rotuloDe(regiones: readonly Region[], bloque: number): string {
   const region = regiones.findIndex((una) => una.bloque === bloque);
@@ -62,7 +82,6 @@ function Bandeja({
       data-forma={forma}
       style={medidas}
       {...pieza(`bloque-${bloque}`)}
-      role="group"
     >
       <small>
         {bloque} <i>{rotuloDe(estado.regiones, bloque)}</i>
@@ -156,9 +175,10 @@ function Memoria({
   const bloques = marcos.length / MARCOS_POR_BLOQUE;
   const compacta = pendientes.some(({ tipo }) => tipo === 'mover') || escena === 'libre';
   return (
-    <div className="fragmentos__memoria" {...pieza('memoria')} role="group">
+    <div className="fragmentos__memoria" {...pieza('memoria')}>
       <p>
-        La memoria, por bloques. Páginas copiadas: <b data-valor>{copias}</b>
+        <b data-valor>{loQueQueda(estado)}</b>
+        {copias > 0 && <span>{`${copias} ${copias === 1 ? 'copiada' : 'copiadas'}`}</span>}
       </p>
       <div className="fragmentos__caja">
         {Array.from({ length: bloques }, (_, bloque) => (
@@ -199,7 +219,8 @@ function UnaRegion({
   pieza,
   relacion,
   actuar,
-}: Pick<Props, 'estado' | 'pieza' | 'relacion' | 'actuar'> & {
+  medio,
+}: Pick<Props, 'estado' | 'pieza' | 'relacion' | 'actuar' | 'medio'> & {
   readonly region: Region;
   readonly lugar: number;
 }) {
@@ -221,7 +242,11 @@ function UnaRegion({
         {PAGINAS.map((pagina) => {
           const esta = comoEsta(region, pagina);
           const accion = alTocar(lugar, pagina, esta);
-          return (
+          return medio === 'papel' ? (
+            <span key={pagina} data-esta={esta}>
+              {pagina}
+            </span>
+          ) : (
             <button
               key={pagina}
               type="button"
@@ -241,12 +266,12 @@ function UnaRegion({
   );
 }
 
-function Proceso({ estado, pieza, relacion, actuar, escena }: Omit<Props, 'medio'>) {
+function Proceso({ estado, pieza, relacion, actuar, escena, medio }: Props) {
   const sueltas = estado.regiones.findIndex(({ forma }) => forma === 'pequenas');
   return (
-    <div className="fragmentos__proceso" {...pieza('proceso')} role="group">
+    <div className="fragmentos__proceso" {...pieza('proceso')}>
       <p>
-        El proceso. Fallos: <b data-valor>{estado.fallos}</b>
+        <span>El proceso:</span> <b data-valor>{loQueTiene(estado)}</b>
         {escena === 'libre' && actuar !== null && sueltas !== -1 && (
           <button
             type="button"
@@ -269,6 +294,7 @@ function Proceso({ estado, pieza, relacion, actuar, escena }: Omit<Props, 'medio
             pieza={pieza}
             relacion={relacion}
             actuar={actuar}
+            medio={medio}
           />
         ))}
       </div>
@@ -314,7 +340,7 @@ function Cajetin({
 }
 
 function Vista(props: Props) {
-  const { estado, pieza, escena, actuar } = props;
+  const { estado, pieza, escena, actuar, medio } = props;
   const [mano, ponerMano] = useState<Mano | null>(null);
   const conMano = escena === 'libre' && actuar !== null;
   const alPoner =
@@ -329,9 +355,10 @@ function Vista(props: Props) {
       data-bloques={estado.marcos.length / MARCOS_POR_BLOQUE}
       data-regiones={estado.regiones.length}
       data-mano={mano ?? undefined}
+      data-medio={medio}
     >
       <Memoria estado={estado} pieza={pieza} escena={escena} alPoner={alPoner} />
-      {escena === 'libre' && props.medio === 'pantalla' && <Cajetin mano={mano} elegir={ponerMano} />}
+      {escena === 'libre' && medio === 'pantalla' && <Cajetin mano={mano} elegir={ponerMano} />}
       <Proceso {...props} />
     </div>
   );

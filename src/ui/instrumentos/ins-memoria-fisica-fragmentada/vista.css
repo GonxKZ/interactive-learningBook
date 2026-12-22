@@ -5,7 +5,7 @@
 @layer componentes {
   .fragmentos {
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
-    --pagina: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
+    --pagina: var(--alto-de-dibujo, 100rem);
     /* Bandejas por fila, el papel que tienen para ellas y el lado de un hueco. */
     --por-fila: 3;
     --papel-de-la-caja: 100cqi;
@@ -39,7 +39,19 @@
   }
 
   .fragmentos [data-valor] {
-    font-family: var(--letra-codigo);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .fragmentos :is(.fragmentos__memoria, .fragmentos__proceso) > p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    justify-content: space-between;
+    min-block-size: 1lh;
+  }
+
+  .fragmentos .fragmentos__proceso > p {
+    justify-content: start;
   }
 
   .fragmentos b {
@@ -277,7 +289,7 @@
     box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
   }
 
-  .fragmentos__hoja > button {
+  .fragmentos__hoja > :is(button, span) {
     display: grid;
     place-items: center;
     min-inline-size: 0;
@@ -374,22 +386,8 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .fragmentos__pieza {
-      transition:
-        inset-block-start 480ms cubic-bezier(0.3, 0, 0.2, 1),
-        inset-inline-start 480ms cubic-bezier(0.3, 0, 0.2, 1);
-    }
-
-    .fragmentos__pieza[data-cambiada] {
-      z-index: 3;
-    }
-  }
-
-  @media print {
-    .fragmentos {
-      max-block-size: none;
-      overflow: visible;
-    }
+  .fragmentos[data-medio='papel'] {
+    max-block-size: none;
+    overflow: visible;
   }
 }

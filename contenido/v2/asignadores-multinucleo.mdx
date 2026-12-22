@@ -182,7 +182,7 @@ Por eso su memoria no crece.
 
 <Desarrolla tema="jemalloc" />
 
-Jason Evans escribió jemalloc para FreeBSD y lo contó en 2006. El `malloc` que había era muy bueno con un hilo, y FreeBSD acababa de aprender a repartir bien el trabajo entre varios procesadores. Evans puso varias arenas, cuatro por procesador, y las reparte por turno. El primer hilo que pide se queda la primera, el segundo la segunda, y así. Otros asignadores calculaban la arena con el identificador del hilo y a veces mandaban a varios a la misma mientras otras estaban vacías. Por turno salen repartidos <F id="04-paper-2006-evans-jemalloc-2006" en="pp. 3 y 4" />.
+Jason Evans escribió jemalloc para FreeBSD y lo contó en 2006. El `malloc` que había era muy bueno con un hilo, y FreeBSD acababa de aprender a repartir bien el trabajo entre varios procesadores. Su asignador no espera a que haga falta una arena para crearla, como glibc. Tiene un número fijo, cuatro por procesador, y a cada hilo nuevo le toca la siguiente. En un equipo de 16 procesadores serían 64, y 64 hilos estarían cada uno en la suya. Lo habitual entonces era sacar la arena del identificador del hilo con una cuenta, que viene a ser como echarla a suertes. Si se echan a suertes 64 hilos entre 64 arenas, lo normal es que más de un tercio de las arenas se queden vacías y que en otras se junten dos o tres hilos <F id="04-paper-2006-evans-jemalloc-2006" en="pp. 3 y 4" />.
 
 Dentro de una arena, los tamaños se redondean a unas clases fijas, muy juntas entre los pequeños, de 16 en 16 bytes hasta 512. Cada grupo de páginas sirve una sola clase. Qué huecos están libres se apunta en un mapa de bits al principio del grupo, aparte de los datos, y así un programa que escribe fuera de sitio tiene menos probabilidades de estropearlo <F id="04-paper-2006-evans-jemalloc-2006" en="p. 5" />.
 
@@ -196,7 +196,7 @@ El TCMalloc de ahora tiene tres partes. Delante está la caché, que atiende cas
 
 <Lamina id="lam-tres-capas-de-un-asignador-moderno" />
 
-Lo que más ha cambiado es la parte de delante. Un servidor de Google puede tener miles de hilos y unas decenas de procesadores. Con una caché por hilo pasa una de dos cosas. O la suma de todas ocupa muchísimo, o a cada una le toca tan poco que no sirve <F id="04-especificacion-2024-tcmalloc-design" en="«The TCMalloc Front-end»" />. En un momento dado, sin embargo, no puede haber más hilos trabajando que procesadores. La caché que se necesita es una por procesador lógico, lo que Linux llama una CPU. Cuántas hay lo dice `lscpu` en la línea `CPU(s)`.
+Lo que más ha cambiado es la parte de delante. En `lotes.c`, con lotes de 64, un hilo puede quedarse parado con 127 bloques en su lista. Mil hilos guardarían 127 000 bloques sin usar, y eso para un solo tamaño. Si se acortan las listas para evitarlo, dejan de servir <F id="04-especificacion-2024-tcmalloc-design" en="«The TCMalloc Front-end»" />. Pero en un momento dado no puede haber más hilos trabajando que procesadores. La caché que se necesita es una por procesador lógico, lo que Linux llama una CPU. Cuántas hay lo dice `lscpu` en la línea `CPU(s)`.
 
 El problema es que un hilo no manda en qué CPU está. Prueba a hacerlo sin cuidado, con contadores en vez de listas. Hay uno por CPU, y cada hilo pregunta en cuál está y suma ahí:
 

@@ -6,7 +6,7 @@ Las diez primeras líneas son tu hoja, de `t=0` a `t=9`, con sus filas de tres l
 
 <Codigo ejemplo="leer-un-programa/particulas" archivo="particulas.c" />
 
-Si nunca has visto un programa, esto parece una página de signos de puntuación. Al acabar el capítulo sabrás leerla entera, y con ella los programas en C de los capítulos que vienen, que usan las mismas piezas. Vamos a leer. Escribir programas propios se aprende después, y cuesta mucho menos cuando ya se sabe qué dice cada línea.
+Si nunca has visto un programa, esto parece una página de signos de puntuación. Al acabar el capítulo sabrás leerla entera, y con ella casi todo lo que sale en los programas en C de los capítulos que vienen. Lo que falte se desmontará el día que aparezca. Vamos a leer. Escribir programas propios se aprende después, y cuesta mucho menos cuando ya se sabe qué dice cada línea.
 
 Haz una primera apuesta solo con mirarlo.
 
@@ -15,11 +15,11 @@ Haz una primera apuesta solo con mirarlo.
   <Opcion correcta>Por la 17, `struct particula caja[] = …`</Opcion>
   <Opcion>Por la 58, `int nueva = p->x + p->v;`, porque lo primero es mover una partícula</Opcion>
   <Respuesta>
-  Un programa en C empieza por la primera orden que hay dentro de `main`, esté donde esté en el archivo. Lo que va escrito antes prepara el terreno, y la línea 58 tiene que esperar a que alguien la llame.
+  Empieza por la primera orden que hay dentro de `main`, esté donde esté en el archivo. Lo que va escrito antes prepara el terreno, y la línea 58 tiene que esperar a que alguien la llame.
   </Respuesta>
 </Predice>
 
-Ahora míralo en marcha. Pulsa «hasta el final» y fíjate en dos cosas, la línea marcada, que salta de una parte a otra del texto, y la hoja, que se llena fila a fila.
+Ahora míralo en marcha. Déjalo correr hasta el final y fíjate en dos cosas, la línea marcada, que salta de una parte a otra del texto, y la hoja, que se llena fila a fila.
 
 <Instrumento id="ins-programa-junto-al-papel" escena="de-un-tiron" />
 
@@ -47,7 +47,7 @@ Aquí está el programa otra vez, ahora para tocarlo. Señala cualquier palabra 
 
 <Diseccion id="dis-primer-programa" />
 
-Prueba con un `*` de la línea 12 y con el de la línea 51. Es el mismo signo y hace dos trabajos distintos. Prueba también con un `%d` de los que hay entre comillas, y se iluminará el dato que va a ocupar su lugar.
+Prueba con el `*` de la línea 12 y con el de la línea 51. Es el mismo signo y hace dos trabajos distintos. Prueba también con un `%d` de los que hay entre comillas, y se iluminará el dato que va a ocupar su lugar.
 
 ## De un texto a un ejecutable
 
@@ -96,24 +96,24 @@ Compilar y ejecutar son dos momentos distintos, y conviene no mezclarlos, porque
 
 <Lamina id="lam-del-texto-al-programa" />
 
-## El compilador no mira los renglones
+## Dónde acaba una orden
 
 <Desarrolla tema="sentencias-y-bloques" />
 
-Dentro de `main` hay órdenes que se cumplen una detrás de otra. Cada orden completa es una <Define id="sentencia">sentencia</Define>, y casi todas acaban en punto y coma, igual que una frase acaba en punto. El signo es obligatorio. El salto de línea que suele ir detrás, no.
+Dentro de `main` hay órdenes que se cumplen una detrás de otra. Cada orden completa es una <Define id="sentencia">sentencia</Define>, y casi todas acaban en punto y coma, igual que una frase acaba en punto. El signo es obligatorio.
 
 Las llaves `{` y `}` juntan varias sentencias en un <T id="bloque" adelanto="lo que va entre una llave que se abre y la que la cierra">bloque</T>, que por fuera cuenta como una sola. En la línea 26, el `for` repite todo lo que hay en su bloque. Detrás de la llave que cierra no hace falta punto y coma, porque la llave ya dice dónde se acaba. La línea 9, `};`, sí lo lleva, porque lo que termina ahí es la descripción de cómo es una partícula, y las descripciones también se cierran con el suyo.
 
-Todo lo que va detrás de `//` hasta el final de la línea es un comentario, y lo que va entre `/*` y `*/` también, aunque ocupe varias. Los comentarios son para las personas. <Epi c="norma">Antes de analizar nada, el compilador cambia cada comentario por un espacio</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2, fase 3" />.
+Todo lo que va detrás de `//` hasta el final de la línea es un comentario, salvo que las dos barras estén entre comillas, como en `"http://…"`. Lo que va entre `/*` y `*/` también lo es, aunque ocupe varias. Los comentarios son para las personas. <Epi c="norma">Antes de analizar nada, el compilador cambia cada comentario por un espacio</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2, fase 3" />.
 
-La sangría, esos espacios que meten hacia dentro lo que está dentro de un bloque, también es para nosotros. Hemos hecho una copia del programa sin comentarios ni sangría y con todo lo posible en la misma línea. De 89 líneas ha quedado en 3.
+Los espacios que meten hacia dentro lo que está dentro de un bloque se llaman sangría. Hemos hecho una copia del programa sin comentarios ni sangría y con todo lo posible en la misma línea. De 89 líneas ha quedado en 3.
 
 <Predice id="todo-seguido" pregunta="¿En qué se diferencian las instrucciones que saca el compilador de las dos versiones?">
   <Opcion>En la de tres líneas hay menos, porque el texto es más corto</Opcion>
   <Opcion>Son las mismas, pero en otro orden</Opcion>
   <Opcion correcta>En nada</Opcion>
   <Respuesta>
-  El compilador parte el texto en palabras y signos, y a partir de ahí los espacios y los saltos de línea dejan de contar. Las dos versiones tienen las mismas palabras en el mismo orden.
+  El compilador parte el texto en palabras y signos, y a partir de ahí los espacios y los saltos de línea casi no cuentan. (Casi, porque un programa puede preguntar en qué línea está, con `__LINE__`, y el nuestro no lo hace.) Las dos versiones tienen las mismas palabras y los mismos puntos y comas, en el mismo orden.
 
   <Salida ejemplo="leer-un-programa/particulas" paso="apretado" />
 
@@ -121,17 +121,23 @@ La sangría, esos espacios que meten hacia dentro lo que está dentro de un bloq
   </Respuesta>
 </Predice>
 
-Que a la máquina le dé igual cómo se reparte el texto tiene su peligro, porque una sangría mal puesta engaña a quien lee y el compilador no se entera de que mientes. Cuando la sangría y las llaves digan cosas distintas, cree a las llaves.
+Las instrucciones salen de las llaves, digan lo que digan los espacios, así que una sangría mal puesta engaña a quien lee. Pasa sobre todo cuando faltan las llaves, que se pueden quitar si dentro va una sola sentencia:
 
-Quizá te preguntes por qué han quedado tres líneas y no una. Dos de ellas empiezan por `#`, y esas tienen sus propias reglas.
+<Codigo ejemplo="leer-un-programa/sangria" archivo="sangria.c" resalta="6-8" />
+
+<Salida ejemplo="leer-un-programa/sangria" paso="gcc" />
+
+`if` es «si», y ejecuta lo que lleva detrás solo cuando se cumple lo que hay entre los paréntesis. Sin llaves, lo que lleva detrás es una sentencia y nada más. El segundo `printf` está a la altura del primero y no depende del `if`, así que se ejecuta siempre. GCC y Clang avisan de los casos tan claros como este si les pides avisos con `-Wall`, una opción que se explica más adelante. Cuando la sangría y las llaves digan cosas distintas, cree a las llaves.
+
+En la copia han quedado tres líneas y no una porque dos de ellas empiezan por `#`, y esas tienen sus propias reglas.
 
 ## Las líneas con almohadilla van antes que las demás
 
 <Desarrolla tema="include-y-define" />
 
-Una línea que empieza por `#` no es una sentencia de C. Es una orden para el <T id="preprocesador" adelanto="la parte del compilador que prepara el texto antes de que se traduzca">preprocesador</T>, que repasa el texto antes de que empiece la traducción y solo sabe copiar, pegar y sustituir. Sus órdenes acaban al final de la línea, y por eso cada una necesita la suya. En nuestro programa hay dos.
+Una línea que empieza por `#` no es una sentencia de C. Es una orden para el <T id="preprocesador" adelanto="la parte del compilador que prepara el texto antes de que se traduzca">preprocesador</T>, que repasa el texto antes de que empiece la traducción. Sabe pegar archivos, cambiar unas palabras por otras y quitar trozos. Sus órdenes acaban al final de la línea, y por eso cada una necesita la suya. (Si una no cabe, se pone `\` al final y sigue en la de abajo.) En nuestro programa hay dos.
 
-`#define ANCHO 10` manda cambiar la palabra `ANCHO` por `10` en todo lo que viene detrás. Lo que se define así es una <T id="macro" adelanto="un nombre que el preprocesador sustituye por el texto que tiene asignado">macro</T>. Si mañana quieres una caja de veinte casillas, cambias esa línea y las otras cuatro que usan `ANCHO` se enteran solas. La costumbre de escribir las macros en mayúsculas avisa a quien lee de que ese nombre desaparece antes de compilar.
+`#define ANCHO 10` manda cambiar la palabra `ANCHO` por `10` en todo lo que viene detrás, menos dentro de las comillas. Lo que se define así es una <T id="macro" adelanto="un nombre que el preprocesador sustituye por el texto que tiene asignado">macro</T>. Si mañana quieres una caja de veinte casillas, cambias esa línea y las otras cuatro que usan `ANCHO` se enteran solas. La costumbre de escribir las macros en mayúsculas avisa a quien lee de que ese nombre desaparece antes de compilar.
 
 `#include <stdio.h>` manda pegar ahí el contenido de otro archivo, `stdio.h`, como si lo hubieras copiado tú <F id="04-libro-2026-beej-c" en="§2.2" />. Es una <T id="cabecera" adelanto="un archivo con las presentaciones de cosas que están hechas en otra parte">cabecera</T>. Se puede ver el texto que queda después de esas dos sustituciones, porque GCC lo escribe si se le pide con `-E`:
 
@@ -139,7 +145,9 @@ Una línea que empieza por `#` no es una sentencia de C. Es una orden para el <T
 
 El programa ha pasado de 89 líneas a 654, y casi todo lo que ha crecido viene de `stdio.h`. Hemos buscado dos líneas entre ellas. En la 586, `fila[ANCHO + 1]` se ha convertido en `fila[10 + 1]`. En la 379 está lo que nos hacía falta, la presentación de `printf`, que dice cómo se llama y qué hay que darle. No están sus instrucciones, solo la presentación.
 
-A `printf` la ha escrito otra gente. Es parte de la <Define id="biblioteca-estandar">biblioteca estándar</Define>, una colección de funciones ya hechas que todo compilador de C corriente trae consigo y que la norma del lenguaje describe una a una. <Epi c="implementacion">En esta máquina la pone el proyecto GNU y se llama glibc, versión 2.43.</Epi> Nuestro ejecutable ni siquiera lleva dentro el código de `printf`. Lleva su nombre apuntado, y al arrancar busca la función en la biblioteca, que está en el sistema.
+Para quitar trozos hay otras órdenes. Lo que va entre `#ifdef PRUEBAS` y `#endif` se queda si existe una macro que se llame `PRUEBAS`. Si no, desaparece antes de que el compilador lo vea <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.2" />. En las cabeceras hay muchos de estos trozos, porque el mismo archivo tiene que valer para varias ediciones de C y para sistemas distintos.
+
+A `printf` la ha escrito otra gente. Es parte de la <Define id="biblioteca-estandar">biblioteca estándar</Define>, una colección de funciones ya hechas que la norma del lenguaje describe una a una. <Epi c="implementacion">En esta máquina el compilador, GCC 15.2, viene por un lado, y la biblioteca, glibc 2.43, por otro.</Epi> Nuestro ejecutable ni siquiera lleva dentro el código de `printf`. Lleva su nombre apuntado, y al arrancar busca la función en la biblioteca, que está en el sistema.
 
 ¿Qué pasa si se te olvida el `#include`?
 
@@ -160,7 +168,11 @@ En la línea 31 pone `int suma = 0;`. Es una <Define id="declaracion">declaraci�
 - Aparta un lugar en la <T id="memoria" adelanto="la parte del ordenador donde un programa guarda sus datos mientras trabaja, byte a byte y con un número para cada uno">memoria</T> donde guardarlo.
 - Pone en ese lugar el primer valor, `0`.
 
+Acaba en punto y coma y va entre las sentencias, aunque la norma no la cuenta como una de ellas.
+
 El nombre con su lugar y su valor es una <T id="variable" adelanto="un nombre que se refiere a un lugar de la memoria, cuyo valor puede cambiar mientras el programa corre">variable</T>. En el programa hay cuatro tipos sencillos, `int`, `unsigned` para enteros que nunca son negativos, `double` para números con decimales y `char` para una letra. Cada uno ocupa una cantidad fija de memoria, que se mide en <T id="byte">bytes</T>. <Epi c="observacion">En esta máquina son 4, 4, 8 y 1.</Epi>
+
+La línea 21, `char fila[ANCHO + 1];`, presenta un nombre y no le da ningún valor. <Epi c="norma">Lo que hay en una variable de una función hasta que alguien escribe en ella no se sabe</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 11" />. Suele ser lo que quedara allí de antes, y usarlo es un error. Aquí no pasa nada porque `dibujar` llena `fila` entera antes de que nadie la mire.
 
 El signo `=` engaña a quien viene de las matemáticas. En C es una orden y se lee «toma lo que hay a mi derecha y guárdalo a la izquierda». Por eso esto, que como ecuación no tiene solución, como orden es de lo más normal:
 
@@ -201,14 +213,14 @@ La suma `+`, la resta `-` y el producto `*` hacen lo que esperas. La división t
 
 <Salida ejemplo="leer-un-programa/division" paso="ejecutar" />
 
-Mira primero las dos primeras líneas. <Epi c="norma">Entre enteros, `/` da el cociente y tira los decimales, y `%` da lo que sobra</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 5 y 6" />. Es la división que aprendiste antes de saber decimales, 17 entre 4 a 4 y sobra 1. Con negativos los decimales también se tiran, así que −17 entre 4 da −4, y lo que sobra es −1. (El `%` de una cuenta no tiene nada que ver con el de `%d`. Ese va dentro de un texto y le habla a `printf`.)
+Mira primero las dos primeras líneas. <Epi c="norma">Entre enteros, `/` da el cociente y tira los decimales, y `%` da lo que sobra. Qué ocurre al dividir entre cero, la norma no lo dice</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6 y 7" />. Es la división que aprendiste antes de saber decimales, 17 entre 4 a 4 y sobra 1. Con negativos los decimales también se tiran, así que −17 entre 4 da −4, y lo que sobra es −1. (El `%` de una cuenta no tiene nada que ver con el de `%d`. Ese va dentro de un texto y le habla a `printf`.)
 
 Cuando hay varios operadores juntos, unos se agarran a sus vecinos con más fuerza que otros. A eso se le llama <T id="precedencia" adelanto="qué operador se queda con cada número cuando hay varios seguidos">precedencia</T>. En la línea 35, `huella * 31u + (unsigned)caja[i].x`, el producto va antes que la suma, como en la escuela. La tabla entera de C es larga y casi nadie se la sabe, así que ante la duda se ponen paréntesis. Para leer nuestro programa basta con esta, en la que cada fila se agarra más que las de debajo:
 
 | Operadores | Ejemplo del programa |
 | --- | --- |
 | Lo que va detrás de un nombre: `[]`, `.`, `->`, `()`, `++` | `caja[i].x` |
-| Lo que va delante: `&`, `*`, `-`, `(double)`, `sizeof` | `-p->v` |
+| Lo que va delante: `&`, `*`, `-`, `!`, `(double)`, `sizeof` | `-p->v` |
 | `*`, `/`, `%` | `suma / n` |
 | `+`, `-` | `p->x + p->v` |
 | `<`, `>`, `<=`, `>=`, y luego `==`, `!=` | `nueva >= ANCHO` |
@@ -216,9 +228,11 @@ Cuando hay varios operadores juntos, unos se agarran a sus vecinos con más fuer
 | `? :` | `p->v > 0 ? '>' : '<'` |
 | `=`, `+=` | `suma += caja[i].x` |
 
-Con ella se lee `-p->v` sin dudar. La flecha se agarra más, así que primero se busca la `v` de la partícula y luego se le cambia el signo. La tabla dice qué va con qué. Cuál de los dos lados de un `+` se calcula antes es otra pregunta, y C no la contesta (se ve en <C id="orden-de-evaluacion">Precedencia no es orden</C>).
+Con ella se lee `-p->v` sin dudar. La flecha se agarra más, así que primero se busca la `v` de la partícula y luego se le cambia el signo. Cuando se juntan dos de la misma fila, casi todos se agrupan por la izquierda, y `10 - 4 - 3` es `(10 - 4) - 3`, que da 3. Los que guardan un valor se agrupan al revés. `a = b = 0` pone un 0 en `b` y después ese mismo 0 en `a`.
 
-Quedan dos abreviaturas que saldrán en todos los programas. `suma += caja[i].x` es `suma = suma + caja[i].x`, y hay una igual para cada operación. `i++` suma uno a `i`, y `i--` lo resta.
+La tabla dice qué va con qué. Cuál de los dos lados de un `+` se calcula antes es otra pregunta, y C no la contesta (se ve en <C id="orden-de-evaluacion">Precedencia no es orden</C>).
+
+Quedan dos abreviaturas que saldrán en todos los programas. `suma += caja[i].x` es `suma = suma + caja[i].x`, y hay una igual para cada operación aritmética. `i++` suma uno a `i`, e `i--` lo resta. También existe `++i`, y solo se nota la diferencia dentro de una cuenta más larga. <Epi c="norma">`i++` da el valor que tenía `i` antes de sumar, y `++i`, el que tiene después</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.5 y §6.5.4.1, párr. 2" />.
 
 ## Cómo recuperar los decimales
 
@@ -232,7 +246,7 @@ double media = (double)suma / n;
 
 `(double)suma` es una <Define id="conversion-explicita">conversión explícita</Define>. Da el valor de `suma` convertido en `double`, y `suma` se queda como estaba. Al encontrarse un `double` y un `int` a los lados de `/`, el compilador convierte también el otro, y la división se hace con decimales. Vuelve a la salida de antes y compara la cuarta línea con la quinta. `(double)17 / 4` da 4,25 y `(double)(17 / 4)` da 4, porque en la segunda los paréntesis han hecho que se divida primero.
 
-En el otro sentido se pierden cosas. <Epi c="norma">Al convertir un `double` en entero, los decimales se tiran</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.4, párr. 1" />, así que `(int)media` da 4, y `(int)-4.75` da −4. No redondea.
+En el otro sentido se pierden cosas. <Epi c="norma">Al convertir un `double` en entero, los decimales se tiran</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.4, párr. 1" />, así que `(int)media` da 4, y `(int)-4.75` da −4. No redondea. Si el número es tan grande que no cabe en un `int`, el mismo párrafo deja el resultado sin definir.
 
 La `u` detrás de un número, como en `0u` o `31u`, dice que ese literal es `unsigned`, un entero sin signo. En la huella se usa porque multiplicar una y otra vez hace crecer mucho el número, y un `unsigned` que se pasa de su máximo vuelve a empezar por cero, mientras que con un `int` la norma no dice qué ocurre. Mezclar los dos tipos en una comparación da sorpresas. Con `-1 < 1u`, por ejemplo, el −1 se convierte antes en `unsigned` y pasa a ser un número enorme, así que la respuesta es que no. La explicación está en <C id="enteros">Cómo se guarda un entero</C>.
 
@@ -250,7 +264,7 @@ Todo lo que el programa escribe sale por `printf`. Lo primero que recibe es un t
 | `%c` | una letra | la letra: `o` |
 | `%s` | un texto | todas sus letras: `o..o` |
 | `%f` | un `double` | con seis decimales: `4.250000` |
-| `%p` | una <T id="direccion" adelanto="el número que dice en qué lugar de la memoria está algo">dirección</T> | en hexadecimal, con `0x` delante |
+| `%p` | una <T id="direccion" adelanto="el número que dice en qué lugar de la memoria está algo">dirección</T> | como quiera la biblioteca; aquí, en hexadecimal y con `0x` delante |
 | `%%` | nada | un `%` |
 
 Entre el `%` y la letra puede ir un detalle. `%.2f` pide dos decimales y escribe `4.25`. Los decimales salen con punto, como en el código.
@@ -259,7 +273,7 @@ Entre el `%` y la letra puede ir un detalle. `%.2f` pide dos decimales y escribe
 
 <Nota titulo="Por qué el programa escribe sin tildes">
 
-En «posicion media» falta una tilde, y es a propósito. En un programa, una letra con tilde ocupa más de un `char`, y hasta <C id="bytes-y-texto">El orden de los bytes y el texto</C> no tendrás con qué entender las rarezas que eso trae.
+En «posicion media» falta una tilde, y es a propósito. En estos archivos, una letra con tilde ocupa más de un `char`, y hasta <C id="bytes-y-texto">El orden de los bytes y el texto</C> no tendrás con qué entender las rarezas que eso trae.
 
 </Nota>
 
@@ -299,9 +313,9 @@ if (nueva < 0 || nueva >= ANCHO) {
 
 `<` y `>=` son operadores como `+`, y dan un valor. <Epi c="norma">`nueva < 0` vale 1 si es cierto y 0 si es falso, y ese valor es de tipo `int`</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.9, párr. 7" />. Los demás son `>`, `<=`, `==` (¿son iguales?) y `!=` (¿son distintos?).
 
-El `if`, por su parte, mira un número. <Epi c="norma">Si es distinto de 0, ejecuta su bloque</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.5.2, párr. 2" />, venga de donde venga ese número. Así se entiende lo de `if (x = 0)`, y también que haya programas que ponen `if (n)` para decir «si `n` no es cero».
+El `if`, por su parte, mira un número. <Epi c="norma">Si es distinto de 0, ejecuta su bloque</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.5.2, párr. 2" />, venga de donde venga ese número. Así se entiende lo de `if (x = 0)`, y también que haya programas que ponen `if (n)` para decir «si `n` no es cero». El signo `!` da la vuelta a la respuesta. `!n` vale 1 cuando `n` es 0, y 0 cuando es cualquier otra cosa, así que `if (!n)` es «si `n` es cero».
 
-`||` se lee «o» y vale 1 si se cumple alguno de los dos lados. `&&` se lee «y» y pide los dos. Lo que los distingue de los demás operadores es que se paran en cuanto saben la respuesta. <Epi c="norma">Si el lado izquierdo de `||` ya es cierto, el derecho no se calcula, y con `&&` pasa lo mismo cuando el izquierdo es falso</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.14 y §6.5.15, párr. 4" />. No es solo por ahorrar. En la línea 82, `buscar` confía en ello para no mirar donde no debe, y dentro de unos párrafos verás qué ocurre si se le da la vuelta.
+`||` se lee «o» y vale 1 si se cumple alguno de los dos lados. `&&` se lee «y» y pide los dos. Lo que los distingue de `+` o de `<` es que se paran en cuanto saben la respuesta. <Epi c="norma">Si el lado izquierdo de `||` ya es cierto, el derecho no se calcula, y con `&&` pasa lo mismo cuando el izquierdo es falso</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.14 y §6.5.15, párr. 4" />. No es solo por ahorrar. En la línea 82, `buscar` confía en ello para no mirar donde no debe, y dentro de unos párrafos verás qué ocurre si se le da la vuelta.
 
 En la línea 45 hay un signo de interrogación:
 
@@ -309,7 +323,7 @@ En la línea 45 hay un signo de interrogación:
 p->v > 0 ? '>' : '<'
 ```
 
-Se lee «¿es la velocidad mayor que cero? Si lo es, `'>'`; si no, `'<'`». Es un `if` que cabe dentro de una expresión y da uno de los dos valores. Las comillas simples encierran una sola letra, un `char`. Con comillas dobles va un texto, aunque tenga una letra sola.
+Se lee «¿es la velocidad mayor que cero? Si lo es, `'>'`; si no, `'<'`». Es un `if` que cabe dentro de una expresión y da uno de los dos valores. Las comillas simples encierran una sola letra, que se puede guardar en un `char`. Con comillas dobles va un texto, aunque tenga una letra sola.
 
 ## Cómo se desenrolla un bucle
 
@@ -323,7 +337,7 @@ Para repetir hay que volver atrás en el texto, y a eso se le llama <Define id="
 
 <Salida ejemplo="leer-un-programa/euclides" paso="ejecutar" />
 
-El `for` reúne en una línea las tres cosas que lleva cualquier bucle que cuenta. En `for (int t = 0; t < pasos; t++)`, la primera se hace una vez al empezar, la segunda es la condición, que se mira antes de cada vuelta, y la tercera se hace al final de cada una. Escrito con `while` sería esto:
+El `for` reúne en una línea las tres cosas que lleva cualquier bucle que cuenta. En `for (int t = 0; t < pasos; t++)`, la primera se hace una vez al empezar, la segunda es la condición, que se mira antes de cada vuelta, y la tercera se hace al final de cada una. Escrito con `while` sería casi lo mismo:
 
 ```c
 int t = 0;
@@ -333,7 +347,13 @@ while (t < pasos) {
 }
 ```
 
-La única diferencia es que la `t` de un `for` solo existe dentro del bucle.
+Se distinguen en dos cosas. La `t` de un `for` solo existe dentro del bucle, y además está `continue`, una orden que deja la vuelta a medias y pasa a la siguiente. <Epi c="norma">En un `for` se pasa antes por el `t++`</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.6.4, párr. 1, y §6.8.7.3, párr. 2" />. En el `while` de arriba se lo saltaría, `t` se quedaría donde estaba y el bucle no acabaría nunca. Nuestro programa no usa `continue`, pero lo encontrarás en otros, junto a dos parientes suyos:
+
+<Codigo ejemplo="leer-un-programa/saltos" archivo="saltos.c" resalta="5-17" />
+
+<Salida ejemplo="leer-un-programa/saltos" paso="ejecutar" />
+
+Falta el 2, porque en esa vuelta `continue` se saltó el `printf`. Y no salen del 5 al 9, porque `break` termina el bucle entero sin volver a mirar la condición. El `do` del final es un bucle que pregunta después de cada vuelta en lugar de antes, y por eso ha escrito una línea aunque `quedan` valiera 0. Con `break` se entiende también `for (;;)`, un bucle sin condición que daría vueltas para siempre si no hubiera algo dentro que lo parase.
 
 Para entender un bucle, desenróllalo. Haz una tabla con una fila por vuelta y apunta las variables que cambian. La del `for` de las líneas 33 a 36, que suma las posiciones finales, queda así:
 
@@ -388,7 +408,7 @@ particula a = {3, 1};
 
 `typedef` no crea un tipo nuevo. Le da un segundo nombre a uno que ya existe. Lo encontrarás también con tipos sencillos, para decir de qué va un número. Cómo se colocan los miembros en la memoria, y los bytes que a veces quedan vacíos entre ellos, está en <C id="structs-por-dentro">Una struct por dentro</C>.
 
-## Cuatro partículas seguidas
+## Llegar a cada partícula por su número
 
 <Desarrolla tema="arrays" />
 
@@ -430,7 +450,7 @@ Se lee «mientras `i` esté dentro y la partícula `i` no sea la que busco». En
   <Opcion>Un índice equivocado, distinto con cada compilador</Opcion>
   <Opcion salida="la casilla 5 da el indice 4">«la casilla 5 da el indice 4» las cuatro veces, que es la respuesta buena</Opcion>
   <Respuesta>
-  Cuando `i` vale 4, el programa lee `caja[4].x`, que está justo detrás del array. Allí hay bytes de otra cosa, y sea cual sea el número que forman, la segunda pregunta, `i < n`, para el bucle a tiempo.
+  Cuando `i` vale 4, el programa lee `caja[4].x`, que está justo detrás del array. Allí hay bytes de otra cosa. Si el número que forman no es un 5, el bucle se para en la segunda pregunta, `i < n`, y si lo es, en la primera. De las dos maneras `i` se queda en 4.
   </Respuesta>
 </Predice>
 
@@ -454,7 +474,7 @@ La fila que se imprime es un array de `char`, una letra por casilla. La caja tie
 char fila[ANCHO + 1]; // una letra por casilla y el cero del final
 ```
 
-`printf` recibe `fila` y ningún número que diga cuántas letras hay, así que necesita una señal para parar. En C esa señal es un byte que vale cero, escrito `'\0'`, detrás de la última letra. A un array de `char` que acaba así se le llama <T id="cadena" adelanto="el texto de C, un array de letras que termina en un byte a cero">cadena</T>. `dibujar` pone los diez puntos, coloca las `o` y al final, en la línea 76, escribe ese cero en `fila[10]`. Cuando el texto va escrito entre comillas, <Epi c="norma">el compilador añade el cero por su cuenta</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 6" />.
+`printf` recibe `fila` y ningún número que diga cuántas letras hay, así que necesita una señal para parar. En C esa señal es un byte que vale cero, escrito `'\0'`, detrás de la última letra. A un array de `char` que acaba así se le llama <T id="cadena" adelanto="el texto de C, un array de letras que termina en un byte a cero">cadena</T>. `dibujar` pone los diez puntos, coloca las `o` y al final, en la línea 76, escribe ese cero en `fila[10]`. Cuando el texto va escrito entre comillas, <Epi c="norma">el compilador añade el cero por su cuenta, siempre que quepa</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 6, y §6.7.11, párr. 15" />.
 
 En la salida de los tamaños, un poco más arriba, estaban las dos maneras de medir. `sizeof fila` dio 11, lo que ocupa el array. `strlen(fila)` dio 10, las letras que hay antes del cero, contadas una a una.
 
@@ -491,7 +511,7 @@ int *px = &caja[0].x;
 *px = 0;
 ```
 
-El asterisco sale dos veces y no hace lo mismo. En la primera línea forma parte de una declaración, y dice que `px` es un puntero a un `int`. En la segunda es un operador, y quiere decir «ve a la dirección que guarda `px`». Allí está la `x` de A, así que esa línea la pone a 0 sin nombrarla. Para distinguirlos basta con mirar si delante hay un tipo. (Y hay un tercer uso que ya conoces, el del producto, con un valor a cada lado.)
+El asterisco sale dos veces y no hace lo mismo. En la primera línea forma parte de una declaración, y dice que `px` es un puntero a un `int`. En la segunda es un operador, y quiere decir «ve a la dirección que guarda `px`». Allí está la `x` de A, así que esa línea la pone a 0 sin nombrarla. Para distinguirlos, mira si la línea presenta el nombre o lo usa. Al presentarlo, el asterisco dice qué clase de cosa es. Al usarlo, sigue la dirección. (Y hay un tercer uso que ya conoces, el del producto, con un valor a cada lado.)
 
 Que la partícula cambie sin que su nombre aparezca es lo que hace útiles a los punteros y lo que los hace difíciles de seguir. La última línea de la salida lo confirma, porque lee `caja[0].x` por su nombre y encuentra el 0.
 
@@ -499,7 +519,7 @@ Esa misma línea imprime una dirección con `%p`. En la salida del principio la 
 
 Ya se puede decir qué es la flecha. Si `p` guarda la dirección de una partícula, `*p` es la partícula y `(*p).v`, su velocidad. Los paréntesis hacen falta porque el punto se agarra más que el asterisco. Como esto se escribe a todas horas, hay una forma corta, `p->v`, y quiere decir lo mismo.
 
-A veces no hay nada a lo que apuntar. Si `buscar` no encuentra a nadie en la casilla, devuelve `nullptr`, un puntero que no lleva a ninguna parte. <Epi c="norma">Nunca es igual a la dirección de algo que exista</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 3" />. Por eso `main` pregunta `p != nullptr` antes de escribir `p->v`. Seguir un puntero nulo es otro caso de comportamiento indefinido, y en un ordenador corriente el programa suele morir en el acto. En programas anteriores a C23 verás `NULL` en su lugar.
+A veces no hay nada a lo que apuntar. Si `buscar` no encuentra a nadie en la casilla, devuelve `nullptr`, un puntero que no lleva a ninguna parte. <Epi c="norma">Nunca es igual a la dirección de algo que exista</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 3" />. Por eso `main` pregunta `p != nullptr` antes de escribir `p->v`. Mucha gente lo abrevia en `if (p)`, y lo contrario, `if (!p)`, es «si no hay nadie». Seguir un puntero nulo es otro caso de comportamiento indefinido, y en un ordenador corriente el programa suele morir en el acto. En programas anteriores a C23 verás `NULL` en su lugar.
 
 Todo lo demás sobre punteros está en <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C> y en <C id="punteros-y-arrays">Punteros y arrays en C</C>.
 
@@ -530,10 +550,10 @@ Hemos dicho que los argumentos «se guardan» en los parámetros, y es literal. 
   paso="ejecutar"
 >
   <Opcion>4 y 5, porque las dos funciones la mueven</Opcion>
-  <Opcion salida={'despues de avanzar_copia: x = 3\ndespues de avanzar:       x = 4'}>3 y 4, porque solo la mueve la segunda</Opcion>
+  <Opcion salida={'despues de avanzar_punto:  x = 3\ndespues de avanzar_flecha: x = 4'}>3 y 4, porque solo la mueve la segunda</Opcion>
   <Opcion>4 y 4, porque solo la mueve la primera</Opcion>
   <Respuesta>
-  `avanzar_copia` recibe una partícula nueva con los mismos valores que `a`. Mueve la suya, que desaparece al volver, y `a` ni se entera. `avanzar` recibe la dirección de `a`, la sigue y mueve la partícula de `main`.
+  `avanzar_punto` recibe una partícula nueva con los mismos valores que `a`. Mueve la suya, que desaparece al volver, y `a` ni se entera. `avanzar_flecha` recibe la dirección de `a`, la sigue y mueve la partícula de `main`.
   </Respuesta>
 </Predice>
 
@@ -575,13 +595,13 @@ En el capítulo anterior describiste el contador del aparcamiento como una máqu
 
 La línea 4 es una <Define id="enumeracion">enumeración</Define>. `enum suceso` es un tipo cuyos valores tienen nombre, y por dentro son números. <Epi c="norma">Si no se dice otra cosa, el primero vale 0 y cada uno de los demás, uno más que el anterior</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.3, párr. 10" />, así que `ENTRA` es 1 y `SALE`, 2. Al imprimirlos con `%d` salen esos números, porque los nombres se quedan en el código fuente.
 
-`switch (s)` mira el valor de `s` y salta a la línea del `case` que lo lleva. A partir de ahí sigue hacia abajo, y `break` lo saca del `switch`. En las líneas 18 y 19 hay dos `case` seguidos, y los dos acaban en el mismo `break`. Es el caso que en la primera regla del letrero no había escrito nadie, y ahora está escrito. Si uno entra y otro sale a la vez, no cambia nada.
+`switch (s)` mira el valor de `s` y salta a la línea del `case` que lo lleva. A partir de ahí sigue hacia abajo, y `break` lo saca del `switch`. Si ninguno coincide, no se ejecuta nada del `switch`, salvo que lleve un `default`, que recoge todo lo que no tenga su `case` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.5.3, párr. 5" />. Aquí no hace falta, porque están los cuatro sucesos. En las líneas 18 y 19 hay dos `case` seguidos, y los dos acaban en el mismo `break`. Es el caso que en la primera regla del letrero no había escrito nadie, y ahora está escrito. Si uno entra y otro sale a la vez, no cambia nada.
 
 Vamos a romperlo. Quitamos el `break` de `ENTRA` y nada más.
 
 <Codigo ejemplo="leer-un-programa/aparcamiento" archivo="aparcamiento-sin-break.c" compara="aparcamiento.c" />
 
-<Predice id="falta-un-break" pregunta="En el día de la línea 26 entran tres coches y sale uno, con una entrada y una salida a la vez por medio. ¿Qué cuenta la versión rota?">
+<Predice id="falta-un-break" pregunta="En el día que hay en `dia` entran tres coches y sale uno, con una entrada y una salida a la vez por medio. ¿Qué cuenta la versión rota?">
   <Opcion>Lo mismo que la buena, porque las llaves del `if` ya se cierran antes del `case SALE`</Opcion>
   <Opcion>De más, porque las salidas dejan de restar</Opcion>
   <Opcion correcta>Cero coches todo el día</Opcion>
@@ -594,19 +614,19 @@ Vamos a romperlo. Quitamos el `break` de `ENTRA` y nada más.
 
 GCC avisa de que la ejecución se cae al caso siguiente (*fall through*). <Epi c="observacion">Lo hace con `-Wextra`. Con solo `-Wall` calla, y Clang 21 calla aunque le des las dos opciones, salvo que le pidas el aviso por su nombre, `-Wimplicit-fallthrough`.</Epi>
 
-Queda una rareza, el `(int)` de la línea 28. Lo que da `sizeof` es un entero sin signo e `i` lo tiene, así que al compararlos GCC avisa de que se mezclan. Aquí no hay peligro, porque son 6 elementos, y el `(int)` se lo dice.
+Queda una rareza, el `(int)` de la línea 28 de `aparcamiento.c`. Lo que da `sizeof` es un entero sin signo e `i` lo tiene, así que al compararlos GCC avisa de que se mezclan. Aquí no hay peligro, porque son 6 elementos, y el `(int)` se lo dice.
 
 ## Qué recibe `main` y qué devuelve
 
 <Desarrolla tema="main-y-codigo-de-salida" />
 
-En el texto nadie llama a `main`. La llama un trozo de código de arranque que viene con la biblioteca, y por eso todo empieza ahí. Como cualquier función, puede devolver un número, y ese número es el <Define id="codigo-de-salida">código de salida</Define>, lo último que el programa le dice a quien lo puso en marcha. Por costumbre, 0 quiere decir que todo ha ido bien <F id="04-libro-2026-beej-c" en="§18.2" />, y nuestro programa acaba con `return 0;`.
+En el texto nadie llama a `main`. La llama un trozo de código de arranque que viene con la biblioteca, y por eso todo empieza ahí. (En un aparato sin sistema operativo, cómo se llama esa primera función lo decide cada compilador <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.2, párr. 1" />. De esos programas trata <C id="sin-sistema-operativo">Un ordenador sin sistema operativo</C>.) Como cualquier función, puede devolver un número, y ese número es el <Define id="codigo-de-salida">código de salida</Define>, lo último que el programa le dice a quien lo puso en marcha. Por costumbre, 0 quiere decir que todo ha ido bien <F id="04-libro-2026-beej-c" en="§18.2" />, y nuestro programa acaba con `return 0;`.
 
 El del aparcamiento acaba con `return coches;`. Después de ejecutarlo, la terminal guarda lo que devolvió, y se le puede preguntar con `echo $?`:
 
 <Salida ejemplo="leer-un-programa/aparcamiento" paso="preguntar" />
 
-La parte de `> /dev/null` tira lo que el programa imprime, para que solo se vea la respuesta. Son los dos coches que quedaban dentro. Devolver una cuenta así es un abuso, porque la terminal toma cualquier número distinto de 0 por un fallo.
+La parte de `> /dev/null` tira lo que el programa imprime, para que solo se vea la respuesta. Son los dos coches que quedaban dentro. Devolver una cuenta así es un abuso, porque la terminal toma cualquier número distinto de 0 por un fallo. Y además no caben muchos. <Epi c="implementacion">Linux solo deja pasar números del 0 al 255</Epi> <F id="04-libro-2026-beej-c" en="§18.2.1" />, así que con 256 coches `echo $?` diría 0.
 
 `main` tiene además un privilegio. <Epi c="norma">Si llega a su última llave sin encontrar un `return`, es como si hubiera devuelto 0</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.3.4, párr. 1" />. A las demás funciones no se les perdona.
 
@@ -630,7 +650,7 @@ Delante de un tipo pueden aparecer palabras que añaden una condición. Tres sal
 
 <Salida ejemplo="leer-un-programa/solo-lectura" paso="gcc" />
 
-En `dibujar(const struct particula caja[], …)`, la promesa es para quien llama. La función recibe la dirección de las partículas de `main`, pero solo va a mirarlas. Leyendo esa línea ya sabes que `dibujar` no mueve a nadie. (`ANCHO` podría haber sido una variable `const` y no lo es porque el tamaño de un array corriente tiene que conocerse al compilar, y en C una variable no vale para eso aunque sea `const`.)
+En `dibujar(const struct particula caja[], …)`, la promesa es para quien llama. La función recibe la dirección de las partículas de `main`, pero solo va a mirarlas. Leyendo esa línea ya sabes que `dibujar` no mueve a nadie. (Si `ANCHO` fuera una variable `const`, la línea 21 también compilaría, pero `fila` pasaría a ser otra clase de array, los de longitud variable, porque para C una variable no es un número conocido al compilar <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.3, párr. 4" />. C23 tiene `constexpr` para dar nombre a un valor que sí se conoce al compilar.)
 
 `static` delante de una variable de una función hace que dure todo el programa. Las demás nacen en cada llamada y desaparecen al volver. Estas dos versiones de `llamadas` se diferencian en esa palabra, y `main` llama tres veces:
 
@@ -640,11 +660,11 @@ En `dibujar(const struct particula caja[], …)`, la promesa es para quien llama
 
 Sin `static` sale `1 1 1`. Fíjate en que `= 0` está dentro de la función y aun así solo cuenta una vez. Delante de una función entera, `static` significa otra cosa, que ese nombre solo se ve en su archivo. Las dos ideas se separan en <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>.
 
-`volatile` habla con el compilador. Le pide que haga todas las lecturas y escrituras de esa variable, sin quitar ninguna ni juntarlas, porque algo ajeno al programa puede estar leyéndola o cambiándola <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4, párr. 8" />. Hace falta pedirlo, como se ve en este programa, que suma mil veces uno a una variable que nadie lee después:
+`volatile` habla con el compilador. Le pide que haga todas las lecturas y escrituras de esa variable, sin quitar ninguna ni juntarlas, porque algo ajeno al programa puede estar leyéndola o cambiándola <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.1, párr. 8" />. Hace falta pedirlo, como se ve en este programa, que suma mil veces uno a una variable que nadie lee después:
 
 <Codigo ejemplo="leer-un-programa/volatile" archivo="sin-volatile.c" />
 
-<Epi c="observacion">Con `-O2`, GCC 15.2 lo deja en tres instrucciones y ninguna suma. Con `volatile int vueltas`, el bucle se queda, con sus mil lecturas y sus mil escrituras.</Epi> Quien mide cuánto tarda un bucle se encuentra con esto el primer día. `volatile` se inventó para hablar con aparatos, y su historia está en <C id="registros-del-hardware">Hablar con el hardware</C>. No sirve para que dos partes de un programa que corren a la vez se pasen datos, por mucho que lo leas por ahí.
+<Epi c="observacion">Con `-O2`, GCC 15.2 lo deja en tres instrucciones y ninguna suma. Con `volatile int vueltas`, el bucle se queda, con sus mil lecturas y sus mil escrituras.</Epi> Quien mide cuánto tarda un bucle se encuentra con esto el primer día. Para qué sirve de verdad se cuenta en <C id="registros-del-hardware">Hablar con el hardware</C>. No sirve para que dos partes de un programa que corren a la vez se pasen datos, por mucho que lo leas por ahí.
 
 ## Leer un mensaje del compilador
 
@@ -681,7 +701,7 @@ Un aviso no es un error pequeño. Los del `if (x = 0)`, el `%d` y el `break` era
 
 Las opciones de la orden se dividen en dos grupos. Unas cambian lo que el compilador te dice, y otras, las instrucciones que escribe.
 
-`-Wall` suena a «todos los avisos» y no lo es. Activa los que, según el manual, señalan construcciones que algunos consideran dudosas y que son fáciles de evitar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wall`" />. `-Wextra` añade unos cuantos más, como el del `break`. «Un programa en C debería compilar limpio, sin avisos», pide Jens Gustedt en su libro <F id="04-libro-2024-modern-c" en="§1.2, *takeaway* 3" />, y en este libro los programas que no van rotos a propósito lo cumplen. La razón es práctica. Si aceptas convivir con veinte avisos que conoces, el que importa será el veintiuno y no lo verás.
+`-Wall` suena a «todos los avisos» y no lo es. Activa los que, según el manual, señalan construcciones que algunos consideran dudosas y que son fáciles de evitar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wall`" />. `-Wextra` añade unos cuantos más, como el del `break`. «Un programa en C debería compilar limpio, sin avisos», pide Jens Gustedt en su libro <F id="04-libro-2024-modern-c" en="§1.2, *takeaway* 3" />. La razón es práctica. Si aceptas convivir con veinte avisos que conoces, el que importa será el veintiuno y no lo verás.
 
 `-O` es de optimizar, y el número de detrás es el <Define id="nivel-de-optimizacion">nivel de optimización</Define>. Con `-O0`, que es lo que GCC hace si no le dices nada, cada sentencia se traduce por su cuenta y las variables están en memoria todo el rato, así que se puede ir siguiendo el programa línea a línea <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, `-O0`" />. Con `-O2` el compilador dedica tiempo a buscar la manera de hacer lo mismo con menos trabajo. En nuestro programa se nota así, contando las instrucciones de `paso` y las que tocan la pila:
 
@@ -695,15 +715,16 @@ De 35 instrucciones a 16, y ninguna guarda nada en la pila. (`rsp` y `rbp` son l
 
 <Desarrolla tema="de-donde-sale-cada-nombre" />
 
-Al leer un programa ajeno te encontrarás palabras que no conoces, y lo primero es saber quién las puso ahí, porque eso dice dónde buscarlas. Unas son del propio programa, como `paso` o `caja`, y se encuentran en el mismo texto. Las demás vienen de alguno de estos cinco lugares:
+Al leer un programa ajeno te encontrarás palabras que no conoces, y lo primero es saber quién las puso ahí, porque eso dice dónde buscarlas. Unas son del propio programa, como `paso` o `caja`, y se encuentran en el mismo texto. Las demás suelen venir de alguno de estos lugares:
 
 | De dónde sale | Cómo se reconoce | Ejemplos |
 | --- | --- | --- |
 | Del lenguaje | Vale sin ningún `#include` | `int`, `for`, `return`, `sizeof`, `struct` |
 | De la biblioteca estándar | Las trae una cabecera descrita en la norma de C | `printf`, `strlen`, `memcpy` (copia bytes), `assert` (se para si algo no se cumple), `size_t` (el tipo de lo que da `sizeof`), `uint64_t` (un entero sin signo de 8 bytes), `malloc` y `free` (piden y liberan memoria) |
-| De POSIX, un acuerdo que siguen Linux y macOS | Una cabecera que en Windows no está o es distinta | `clock_gettime` (la hora, con mucha precisión), `pthread_create` (pone en marcha otro hilo de ejecución) |
+| De POSIX, un acuerdo que siguen Linux y macOS | Una cabecera que en Windows no está o es distinta | `clock_gettime` (lee un reloj, con mucha precisión), `pthread_create` (pone en marcha otro hilo de ejecución) |
 | Del compilador | Casi todas empiezan por dos guiones bajos | `__attribute__`, `__asm__`, `__builtin_expect` |
-| Del procesador | Empiezan por `_mm` y vienen en cabeceras del compilador | `_mm_clflush` (saca un dato de la memoria rápida del procesador) |
+| Del procesador | En los x86 empiezan por `_mm` y vienen en cabeceras del compilador | `_mm_clflush` (saca un dato de la memoria rápida del procesador) |
+| De otra biblioteca | La cabecera se instala con ella | `sqlite3_open` (abre una base de datos de SQLite) |
 
 Los dos guiones bajos no son manía. <Epi c="norma">C reserva los nombres que empiezan así para el compilador y su biblioteca</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.2.1, párr. 7" />, y gracias a eso nunca chocan con los que inventes tú.
 
@@ -713,7 +734,9 @@ La frontera entre C y POSIX se nota con `-std=c23`, que pide C y nada más:
 
 <Salida ejemplo="leer-un-programa/nombres" paso="sin-posix" />
 
-`<time.h>` está incluido y `clock_gettime` está escrita dentro, pero la cabecera la esconde si no se la pide nadie. La versión que compila lleva delante de los `#include` la línea `#define _POSIX_C_SOURCE 200809L`, que quiere decir «enséñame también lo de POSIX, en su edición de 2008». Cuando en este libro veas esa línea, ya sabes a qué viene.
+`clock_gettime` lee un reloj. `CLOCK_MONOTONIC` elige uno que nunca va hacia atrás, que no sirve para saber la hora y sí para medir cuánto pasa entre dos momentos. El resultado va a una `struct timespec`, con los segundos en un miembro y los nanosegundos en otro.
+
+Todo eso está escrito en `<time.h>`, que sí hemos incluido, pero dentro de uno de esos trozos que el preprocesador quita si nadie los pide. La versión que compila lleva delante de los `#include` la línea `#define _POSIX_C_SOURCE 200809L`, que quiere decir «enséñame también lo de POSIX, en su edición de 2008». Cuando en este libro veas esa línea, ya sabes a qué viene.
 
 ## Seguir el programa con el dedo
 
@@ -725,6 +748,7 @@ Ya puedes comprobar la máquina en lugar de creerla. Seguir un programa es lleva
 | --- | --- | --- |
 | 17 | Crea la caja | A en 0, B en 3, C en 7 y D en 9 |
 | 18 | Divide 32 entre 8 | `n` es 4 |
+| 19 a 21 | Crea `pasos`, `rebotes` y `fila` | Los dos primeros son 10 y 0. En `fila` hay lo que hubiera |
 | 23 | Empieza el bucle y mira `t < pasos` | `t` es 0, y 0 < 10 |
 | 24 | Llama a `dibujar` | `fila` es `o..o...o.o` |
 | 25 | Imprime | Sale `t=0 o..o...o.o` |
@@ -738,16 +762,22 @@ Sigue tú hasta la primera vez que alguien rebota. Es C, cuando `t` vale 2. Est�
 
 Antes de llegar al final, una pregunta para la que ya tienes todo lo necesario.
 
-<Predice id="donde-acaban" pregunta="La última fila es `t=9 o.o...o..o`, con las partículas en 9, 6, 2 y 0. ¿Dónde están cuando el programa llega a la línea 31?">
-  <Opcion>En 9, 6, 2 y 0, que es la última fila impresa</Opcion>
-  <Opcion correcta>En 8, 7, 1 y 1</Opcion>
-  <Opcion>En 10, 7, 1 y −1, porque dan un paso más</Opcion>
+<Predice
+  id="una-fila-menos"
+  pregunta="Con `const int pasos = 9;`, la última fila que se imprime es la de `t=8`. ¿Qué dirá la línea de los rebotes, que antes decía 4 y `3bd5f`?"
+  ejemplo="leer-un-programa/particulas"
+  paso="nueve-pasos"
+>
+  <Opcion>Lo mismo. Solo se deja de dibujar una fila</Opcion>
+  <Opcion>4 rebotes y otra huella</Opcion>
+  <Opcion salida={'t=8 .o.o.o..o.\n2 rebotes; huella del estado final: 42e1b'}>2 rebotes y otra huella</Opcion>
+  <Opcion>2 rebotes y la misma huella</Opcion>
   <Respuesta>
-  En la vuelta de `t=9` primero se dibuja y luego se mueve. Después de esa última fila hay un paso más, y en él rebotan A, que estaba en la 9, y D, que estaba en la 0. Son los rebotes tercero y cuarto.
+  Cada vuelta dibuja primero y mueve después. Con nueve vueltas hay nueve movimientos, y al acabar las partículas están como en la fila `t=9` de tu hoja, en 9, 6, 2 y 0. A y D han llegado a las paredes y todavía no han rebotado. En el programa entero hay una vuelta más, y en ella rebotan las dos, detrás de la última fila impresa.
   </Respuesta>
 </Predice>
 
-Ese estado no está en tu hoja si paraste en `t=9`. Es el que resume la huella. Empieza en 0, y por cada partícula se multiplica lo que llevas por 31 y se suma su posición:
+Por eso el programa de las diez vueltas termina en un estado que no se ve en ninguna fila, con las partículas en 8, 7, 1 y 1. Es el que resume la huella. Empieza en 0, y por cada partícula se multiplica lo que llevas por 31 y se suma su posición:
 
 | Partícula | `x` | Cuenta | `huella` |
 | --- | --- | --- | --- |
@@ -762,7 +792,7 @@ Y 245 087 en hexadecimal se escribe `3bd5f`, lo que imprimió la máquina. Es un
 
 <Desarrolla tema="tabla-de-construcciones" />
 
-Has visto casi todo C por encima. Cada pieza de este capítulo tiene otro que la abre hasta el fondo, y a partir de aquí puedes ir a buscarla cuando te pique la curiosidad:
+Esto es lo que sale en casi todos los programas de C. Quedan fuera las operaciones con bits, `union`, `goto` y algunas cosas más, que se explicarán donde hagan falta. Cada pieza de este capítulo tiene otro que la abre hasta el fondo, y a partir de aquí puedes ir a buscarla cuando te pique la curiosidad:
 
 <Comparativa titulo="Cada construcción y el capítulo que la cuenta entera">
 
@@ -790,7 +820,7 @@ Has visto casi todo C por encima. Cada pieza de este capítulo tiene otro que la
 
 Los nombres cambian de un lenguaje a otro, y las ideas mucho menos. En <C id="leer-otros-lenguajes">El mismo programa en otros seis lenguajes</C> volverás a encontrarte estas cuatro partículas, y las reconocerás.
 
-Repasa ahora los errores que han salido por el camino. El compilador se dio cuenta del `=` que faltaba, del `%d` que no era y del `break` perdido. Del array leído por fuera no dijo nada, ni GCC ni Clang, y el programa daba la respuesta buena. Se podría pensar que solo es cuestión de esforzarse, y que un compilador más listo avisaría de todos los errores y nunca se quejaría de un programa correcto. Ese compilador no puede existir, y la demostración sale de un artículo que Alan Turing publicó en 1936, cuando un *computer* era todavía una persona que hacía cuentas <F id="turing-1936-computable-numbers" en="§9" />. Es lo que cuenta el capítulo siguiente, <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>.
+Repasa ahora los errores que han salido por el camino. El compilador se dio cuenta del `=` que faltaba, del `%d` que no era y del `break` perdido. Del array leído por fuera no dijo nada, ni GCC ni Clang, y el programa daba la respuesta buena. Se podría pensar que solo es cuestión de esforzarse, y que un compilador más listo avisaría de todos los errores y nunca se quejaría de un programa correcto. Ese compilador no puede existir, y la demostración sale de un artículo que Alan Turing publicó en 1936 <F id="turing-1936-computable-numbers" en="§8" />, cuando un *computer* era todavía una persona que hacía cuentas <F id="turing-1936-computable-numbers" en="§9" />. Es lo que cuenta el capítulo siguiente, <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>.
 
 ## Ejercicios
 

@@ -1,36 +1,36 @@
 mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm ................ ................ ................
 — El proceso escribe en la página 0 de la región A
-  Fallo de página. El sistema entrega el bloque 3 entero, 16 marcos, a la región A. (bloque-3, region-0)
+  Fallo de página. El sistema entrega el bloque 3 entero, 16 marcos, a la región A. (proceso, memoria, region-0, bloque-3, marco-48, marco-49, marco-50, marco-51, marco-52, marco-53, marco-54, marco-55, marco-56, marco-57, marco-58, marco-59, marco-60, marco-61, marco-62, marco-63, tuya-0-0, tuya-0-1, tuya-0-2, tuya-0-3, tuya-0-4, tuya-0-5, tuya-0-6, tuya-0-7, tuya-0-8, tuya-0-9, tuya-0-10, tuya-0-11, tuya-0-12, tuya-0-13, tuya-0-14, tuya-0-15)
 — El proceso escribe en la página 1 de la región A
-  La página 1 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-1)
+  La página 1 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-1)
 — El proceso escribe en la página 2 de la región A
-  La página 2 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-2)
+  La página 2 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-2)
 — El proceso escribe en la página 3 de la región A
-  La página 3 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-3)
+  La página 3 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-3)
 — El proceso escribe en la página 4 de la región A
-  La página 4 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-4)
+  La página 4 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-4)
 — El proceso escribe en la página 5 de la región A
-  La página 5 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-5)
+  La página 5 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-5)
 — El proceso escribe en la página 6 de la región A
-  La página 6 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-6)
+  La página 6 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-6)
 — El proceso escribe en la página 7 de la región A
-  La página 7 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-7)
+  La página 7 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-7)
 — El proceso escribe en la página 8 de la región A
-  La página 8 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-8)
+  La página 8 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-8)
 — El proceso escribe en la página 9 de la región A
-  La página 9 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-9)
+  La página 9 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-9)
 — El proceso escribe en la página 10 de la región A
-  La página 10 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-10)
+  La página 10 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-10)
 — El proceso escribe en la página 11 de la región A
-  La página 11 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-11)
+  La página 11 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-11)
 — El proceso escribe en la página 12 de la región A
-  La página 12 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-12)
+  La página 12 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-12)
 — El proceso escribe en la página 13 de la región A
-  La página 13 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-13)
+  La página 13 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-13)
 — El proceso escribe en la página 14 de la región A
-  La página 14 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-14)
+  La página 14 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-14)
 — El proceso escribe en la página 15 de la región A
-  La página 15 de la región A ya tiene marco, así que no hay fallo. (proceso, tuya-0-15)
+  La página 15 de la región A ya tiene marco, así que no hay fallo. (proceso, region-0, tuya-0-15)
 mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmm tttttttttttttttt ................ ................
 
 [proceso] El proceso que miramos · 16 marcos, 16 páginas usadas · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 16; Páginas que ha tocado: 16; Fallos de página: 1

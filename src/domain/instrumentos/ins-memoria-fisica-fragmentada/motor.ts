@@ -3,12 +3,14 @@
  * maneras de hacerlo: solo páginas pequeñas, una página enorme en el primer toque (lo que hace Linux con las
  * páginas enormes transparentes) y reservar un bloque para juntarlo cuando esté lleno (Navarro y otros, 2002).
  */
-import type { PiezaViva, Motor, Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
+import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { PiezaViva, Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import {
   MARCOS_POR_BLOQUE,
   bloqueDe,
   bloquesLibres,
   leerMarcos,
+  marcoParaUnaPequena,
   marcosLibres,
   primerBloqueLibre,
   siguienteMovimiento,
@@ -66,7 +68,7 @@ interface Sitio {
   readonly pagina: number;
 }
 
-export type Suceso =
+type Hecho =
   | ({ readonly tipo: 'sin-fallo'; readonly primeraVez: boolean } & Sitio)
   | ({ readonly tipo: 'pagina-pequena'; readonly marco: number; readonly movidas: number } & Sitio)
   | ({ readonly tipo: 'pagina-enorme'; readonly bloque: number; readonly movidas: number } & Sitio)
@@ -75,21 +77,38 @@ export type Suceso =
   | { readonly tipo: 'promocion'; readonly region: number }
   | { readonly tipo: 'reserva-rota'; readonly region: number; readonly bloque: number }
   | ({ readonly tipo: 'sin-memoria' } & Sitio)
-  | { readonly tipo: 'junta'; readonly region: number; readonly bloque: number; readonly copiadas: number }
-  | { readonly tipo: 'nada-que-juntar' | 'sin-bloque'; readonly region: number }
-  | ({ readonly tipo: 'suelta'; readonly marco: number; readonly parte: boolean } & Sitio)
+  | {
+      readonly tipo: 'junta';
+      readonly region: number;
+      readonly bloque: number;
+      readonly copiadas: number;
+      readonly movidas: number;
+    }
+  | {
+      readonly tipo: 'sin-bloque';
+      readonly region: number;
+      readonly movidas: number;
+      /** Cuántas de las movidas eran de la propia región. */
+      readonly suyas: number;
+    }
+  | { readonly tipo: 'nada-que-juntar'; readonly region: number }
+  | ({ readonly tipo: 'suelta' | 'suelta-de-la-reserva' | 'parte' } & Sitio)
+  | ({ readonly tipo: 'deshace-la-reserva'; readonly bloque: number } & Sitio)
   | ({ readonly tipo: 'nada-que-soltar' } & Sitio)
-  | { readonly tipo: 'mueve'; readonly pagina: string; readonly de: number; readonly a: number }
+  | { readonly tipo: 'mueve'; readonly de: number; readonly a: number }
   | { readonly tipo: 'nada-que-mover' | 'nada-que-cerrar' | 'no-existe' }
-  | { readonly tipo: 'coloca'; readonly pagina: string; readonly marco: number }
-  | { readonly tipo: 'quita'; readonly pagina: string; readonly marco: number }
-  | { readonly tipo: 'ocupado' | 'ya-libre'; readonly marco: number }
+  | { readonly tipo: 'coloca' | 'quita' | 'ocupado' | 'del-proceso' | 'ya-libre'; readonly marco: number }
+  | { readonly tipo: 'guardado'; readonly marco: number; readonly region: number }
   | { readonly tipo: 'cierra'; readonly cuantas: number }
   | { readonly tipo: 'elige' | 'ya-se-hacia'; readonly politica: Politica; readonly compacta: boolean };
 
-interface Resultado {
+/** Lo que ha ocurrido, con las piezas que han cambiado al ocurrir. */
+export type Suceso = Hecho & { readonly piezas: readonly string[] };
+
+/** Un hecho y cómo queda todo justo después. Una acción puede provocar varios, uno detrás de otro. */
+interface Paso {
   readonly estado: Estado;
-  readonly sucesos: readonly Suceso[];
+  readonly hecho: Hecho;
 }
 
 const PAGINAS = Array.from({ length: MARCOS_POR_BLOQUE }, (_, pagina) => pagina);
@@ -126,6 +145,12 @@ function iniciar({ memoria, regiones, politica, compacta, guion }: Configuracion
 const bloquesCon = ({ regiones }: Estado, forma: Region['forma']): readonly number[] =>
   regiones.flatMap((region) => (region.forma === forma && region.bloque !== null ? [region.bloque] : []));
 
+/** La región para la que se guarda un bloque, si está reservado. */
+const quienReserva = ({ regiones }: Estado, bloque: number): number | null => {
+  const region = regiones.findIndex((una) => una.forma === 'reservada' && una.bloque === bloque);
+  return region === -1 ? null : region;
+};
+
 const poner = (marcos: Marcos, marco: number, ocupante: Ocupante | null): Marcos =>
   marcos.map((actual, lugar) => (lugar === marco ? ocupante : actual));
 
@@ -144,7 +169,7 @@ const marcoDe = ({ marcos }: Estado, region: number, pagina: number): number | n
   return marco === -1 ? null : marco;
 };
 
-function mover(estado: Estado): { readonly estado: Estado; readonly suceso: Suceso } | null {
+function mover(estado: Estado): Paso | null {
   const paso = siguienteMovimiento(
     estado.marcos,
     bloquesCon(estado, 'reservada'),
@@ -158,7 +183,7 @@ function mover(estado: Estado): { readonly estado: Estado; readonly suceso: Suce
       marcos: poner(poner(estado.marcos, paso.de, null), paso.a, ocupante),
       copias: estado.copias + 1,
     },
-    suceso: { tipo: 'mueve', pagina: idDe(ocupante), ...paso },
+    hecho: { tipo: 'mueve', ...paso },
   };
 }
 
@@ -181,171 +206,192 @@ const ocuparBloque = (marcos: Marcos, region: number, bloque: number): Marcos =>
     return ocupante?.de === 'tuya' && ocupante.region === region ? null : ocupante;
   });
 
-/** Un marco suelto. Si solo quedan los reservados, se rompe la reserva que lleva más tiempo sin crecer. */
-function conseguirMarco(estado: Estado): Resultado & { readonly marco: number | null } {
-  const reservados = bloquesCon(estado, 'reservada');
-  const marco = estado.marcos.findIndex(
-    (ocupante, lugar) => ocupante === null && !reservados.includes(bloqueDe(lugar)),
-  );
-  if (marco !== -1) return { estado, sucesos: [], marco };
-
-  const conHueco = estado.regiones
+/** Renuncia a la reserva que lleva más tiempo sin crecer, y sus marcos sin usar quedan para cualquiera. */
+function romperReserva(estado: Estado): Paso | null {
+  const [victima] = estado.regiones
     .map((region, lugar) => ({ ...region, lugar }))
     .filter(({ forma }) => forma === 'reservada')
     .sort((una, otra) => una.ultimo - otra.ultimo);
-  const [victima] = conHueco;
-  if (victima?.bloque === undefined || victima.bloque === null) return { estado, sucesos: [], marco: null };
-  const rota = conRegion(estado, victima.lugar, { forma: 'pequenas', bloque: null });
+  if (victima === undefined || victima.bloque === null) return null;
   return {
-    estado: rota,
-    sucesos: [{ tipo: 'reserva-rota', region: victima.lugar, bloque: victima.bloque }],
-    marco: rota.marcos.findIndex(
-      (ocupante, lugar) => ocupante === null && bloqueDe(lugar) === victima.bloque,
-    ),
+    estado: conRegion(estado, victima.lugar, { forma: 'pequenas', bloque: null }),
+    hecho: { tipo: 'reserva-rota', region: victima.lugar, bloque: victima.bloque },
   };
 }
 
-function darPaginaPequena(estado: Estado, sitio: Sitio, movidas: number): Resultado {
-  const conseguido = conseguirMarco(estado);
-  const { marco } = conseguido;
-  const region = conseguido.estado.regiones[sitio.region];
-  if (marco === null || region === undefined) return { estado, sucesos: [{ tipo: 'sin-memoria', ...sitio }] };
+function darPaginaPequena(estado: Estado, sitio: Sitio, movidas: number): readonly Paso[] {
+  const marco = marcoParaUnaPequena(estado.marcos, bloquesCon(estado, 'reservada'));
+  const region = estado.regiones[sitio.region];
+  if (marco === null || region === undefined) {
+    const rota = romperReserva(estado);
+    if (rota === null) return [{ estado, hecho: { tipo: 'sin-memoria', ...sitio } }];
+    return [rota, ...darPaginaPequena(rota.estado, sitio, movidas)];
+  }
+  const fallos = estado.fallos + 1;
+  return [
+    {
+      estado: {
+        ...conRegion(estado, sitio.region, {
+          forma: 'pequenas',
+          tocadas: conTocada(region, sitio.pagina),
+          ultimo: fallos,
+        }),
+        marcos: poner(estado.marcos, marco, { de: 'tuya', ...sitio }),
+        fallos,
+      },
+      hecho: { tipo: 'pagina-pequena', ...sitio, marco, movidas },
+    },
+  ];
+}
+
+/** La página va al marco que le toca del bloque reservado. */
+function rellenarReserva(estado: Estado, region: Region, bloque: number, sitio: Sitio): Estado {
   const fallos = estado.fallos + 1;
   return {
-    estado: {
-      ...conRegion(conseguido.estado, sitio.region, {
-        forma: 'pequenas',
-        tocadas: conTocada(region, sitio.pagina),
-        ultimo: fallos,
-      }),
-      marcos: poner(conseguido.estado.marcos, marco, { de: 'tuya', ...sitio }),
-      fallos,
-    },
-    sucesos: [...conseguido.sucesos, { tipo: 'pagina-pequena', ...sitio, marco, movidas }],
+    ...conRegion(estado, sitio.region, {
+      forma: 'reservada',
+      bloque,
+      tocadas: conTocada(region, sitio.pagina),
+      ultimo: fallos,
+    }),
+    marcos: poner(estado.marcos, bloque * MARCOS_POR_BLOQUE + sitio.pagina, { de: 'tuya', ...sitio }),
+    fallos,
   };
 }
 
-function rellenarReserva(estado: Estado, region: Region, bloque: number, sitio: Sitio): Resultado {
+function seguirLaReserva(estado: Estado, region: Region, bloque: number, sitio: Sitio): readonly Paso[] {
+  const rellena = rellenarReserva(estado, region, bloque, sitio);
+  const faltan = MARCOS_POR_BLOQUE - conTocada(region, sitio.pagina).length;
   const marco = bloque * MARCOS_POR_BLOQUE + sitio.pagina;
-  const tocadas = conTocada(region, sitio.pagina);
-  const faltan = MARCOS_POR_BLOQUE - tocadas.length;
-  const fallos = estado.fallos + 1;
-  const promocion: readonly Suceso[] = faltan === 0 ? [{ tipo: 'promocion', region: sitio.region }] : [];
-  return {
-    estado: {
-      ...conRegion(estado, sitio.region, {
-        forma: faltan === 0 ? 'enorme' : 'reservada',
-        bloque,
-        tocadas,
-        ultimo: fallos,
-      }),
-      marcos: poner(estado.marcos, marco, { de: 'tuya', ...sitio }),
-      fallos,
-    },
-    sucesos: [{ tipo: 'en-su-sitio', ...sitio, marco, faltan }, ...promocion],
-  };
+  const paso: Paso = { estado: rellena, hecho: { tipo: 'en-su-sitio', ...sitio, marco, faltan } };
+  if (faltan > 0) return [paso];
+  const promovida = conRegion(rellena, sitio.region, { forma: 'enorme' });
+  return [paso, { estado: promovida, hecho: { tipo: 'promocion', region: sitio.region } }];
 }
 
-function primerToque(estado: Estado, region: Region, sitio: Sitio): Resultado {
+function primerToque(estado: Estado, region: Region, sitio: Sitio): readonly Paso[] {
   const conseguido = conseguirBloque(estado);
   const movidas = conseguido.estado.copias - estado.copias;
   const { bloque } = conseguido;
   if (bloque === null) return darPaginaPequena(conseguido.estado, sitio, movidas);
   if (estado.politica === 'reservar') {
-    return {
-      ...rellenarReserva(conseguido.estado, region, bloque, sitio),
-      sucesos: [{ tipo: 'reserva', ...sitio, bloque, movidas }],
-    };
+    return [
+      {
+        estado: rellenarReserva(conseguido.estado, region, bloque, sitio),
+        hecho: { tipo: 'reserva', ...sitio, bloque, movidas },
+      },
+    ];
   }
   const fallos = estado.fallos + 1;
-  return {
-    estado: {
-      ...conRegion(conseguido.estado, sitio.region, {
-        forma: 'enorme',
-        bloque,
-        tocadas: [sitio.pagina],
-        ultimo: fallos,
-      }),
-      marcos: ocuparBloque(conseguido.estado.marcos, sitio.region, bloque),
-      fallos,
+  return [
+    {
+      estado: {
+        ...conRegion(conseguido.estado, sitio.region, {
+          forma: 'enorme',
+          bloque,
+          tocadas: [sitio.pagina],
+          ultimo: fallos,
+        }),
+        marcos: ocuparBloque(conseguido.estado.marcos, sitio.region, bloque),
+        fallos,
+      },
+      hecho: { tipo: 'pagina-enorme', ...sitio, bloque, movidas },
     },
-    sucesos: [{ tipo: 'pagina-enorme', ...sitio, bloque, movidas }],
-  };
+  ];
 }
 
-function tocar(estado: Estado, sitio: Sitio): Resultado {
+function tocar(estado: Estado, sitio: Sitio): readonly Paso[] {
   const region = estado.regiones[sitio.region];
-  if (region === undefined || !PAGINAS.includes(sitio.pagina)) {
-    return { estado, sucesos: [{ tipo: 'no-existe' }] };
-  }
+  if (region === undefined || !PAGINAS.includes(sitio.pagina))
+    return [{ estado, hecho: { tipo: 'no-existe' } }];
   if (marcoDe(estado, sitio.region, sitio.pagina) !== null) {
     const primeraVez = !region.tocadas.includes(sitio.pagina);
-    return {
-      estado: primeraVez
-        ? conRegion(estado, sitio.region, { tocadas: conTocada(region, sitio.pagina) })
-        : estado,
-      sucesos: [{ tipo: 'sin-fallo', ...sitio, primeraVez }],
-    };
+    return [
+      {
+        estado: primeraVez
+          ? conRegion(estado, sitio.region, { tocadas: conTocada(region, sitio.pagina) })
+          : estado,
+        hecho: { tipo: 'sin-fallo', ...sitio, primeraVez },
+      },
+    ];
   }
   if (region.forma === 'reservada' && region.bloque !== null) {
-    return rellenarReserva(estado, region, region.bloque, sitio);
+    return seguirLaReserva(estado, region, region.bloque, sitio);
   }
   if (region.forma === 'vacia' && estado.politica !== 'pequenas') return primerToque(estado, region, sitio);
   return darPaginaPequena(estado, sitio, 0);
 }
 
-function soltar(estado: Estado, sitio: Sitio): Resultado {
+/** Al irse la última página la región queda como al principio, y si tenía un bloque reservado, lo pierde. */
+function soltar(estado: Estado, sitio: Sitio): readonly Paso[] {
   const region = estado.regiones[sitio.region];
   const marco = marcoDe(estado, sitio.region, sitio.pagina);
-  if (region === undefined || marco === null) {
-    return { estado, sucesos: [{ tipo: 'nada-que-soltar', ...sitio }] };
+  if (region === undefined || marco === null)
+    return [{ estado, hecho: { tipo: 'nada-que-soltar', ...sitio } }];
+  const sinElla = { ...estado, marcos: poner(estado.marcos, marco, null) };
+  const tocadas = region.tocadas.filter((pagina) => pagina !== sitio.pagina);
+  const con = (cambios: Partial<Region>): Estado => conRegion(sinElla, sitio.region, { tocadas, ...cambios });
+  if (region.forma === 'enorme') {
+    return [{ estado: con({ forma: 'pequenas', bloque: null }), hecho: { tipo: 'parte', ...sitio } }];
   }
-  const parte = region.forma === 'enorme';
-  return {
-    estado: {
-      ...conRegion(estado, sitio.region, {
-        ...(parte ? { forma: 'pequenas', bloque: null } : {}),
-        tocadas: region.tocadas.filter((pagina) => pagina !== sitio.pagina),
-      }),
-      marcos: poner(estado.marcos, marco, null),
+  const vacia = !sinElla.marcos.some(
+    (ocupante) => ocupante?.de === 'tuya' && ocupante.region === sitio.region,
+  );
+  if (region.bloque === null) {
+    return [{ estado: con(vacia ? { forma: 'vacia' } : {}), hecho: { tipo: 'suelta', ...sitio } }];
+  }
+  if (!vacia) return [{ estado: con({}), hecho: { tipo: 'suelta-de-la-reserva', ...sitio } }];
+  return [
+    {
+      estado: con({ forma: 'vacia', bloque: null }),
+      hecho: { tipo: 'deshace-la-reserva', ...sitio, bloque: region.bloque },
     },
-    sucesos: [{ tipo: 'suelta', ...sitio, marco, parte }],
-  };
+  ];
 }
 
-function juntar(estado: Estado, region: number): Resultado {
-  const copiadas = estado.marcos.filter(
-    (ocupante) => ocupante?.de === 'tuya' && ocupante.region === region,
-  ).length;
-  if (copiadas === 0 || estado.regiones[region]?.forma !== 'pequenas') {
-    return { estado, sucesos: [{ tipo: 'nada-que-juntar', region }] };
+function juntar(estado: Estado, region: number): Paso {
+  const suyasEn = ({ marcos }: Estado): readonly number[] =>
+    marcos.flatMap((ocupante, marco) =>
+      ocupante?.de === 'tuya' && ocupante.region === region ? [marco] : [],
+    );
+  const antes = suyasEn(estado);
+  if (estado.regiones[region]?.forma !== 'pequenas') {
+    return { estado, hecho: { tipo: 'nada-que-juntar', region } };
   }
   const conseguido = conseguirBloque(estado);
+  const movidas = conseguido.estado.copias - estado.copias;
   const { bloque } = conseguido;
-  if (bloque === null) return { estado: conseguido.estado, sucesos: [{ tipo: 'sin-bloque', region }] };
+  if (bloque === null) {
+    const suyas = suyasEn(conseguido.estado).filter((marco) => !antes.includes(marco)).length;
+    return { estado: conseguido.estado, hecho: { tipo: 'sin-bloque', region, movidas, suyas } };
+  }
+  const copiadas = antes.length;
   return {
     estado: {
       ...conRegion(conseguido.estado, region, { forma: 'enorme', bloque }),
       marcos: ocuparBloque(conseguido.estado.marcos, region, bloque),
       copias: conseguido.estado.copias + copiadas,
     },
-    sucesos: [{ tipo: 'junta', region, bloque, copiadas }],
+    hecho: { tipo: 'junta', region, bloque, copiadas, movidas },
   };
 }
 
-function colocar(estado: Estado, marco: number, que: 'otro' | 'sistema' | 'nada'): Resultado {
+function vaciarMarco(estado: Estado, marco: number, ocupante: Ocupante | null): Paso {
+  if (ocupante === null) return { estado, hecho: { tipo: 'ya-libre', marco } };
+  if (ocupante.de === 'tuya') return { estado, hecho: { tipo: 'del-proceso', marco } };
+  return {
+    estado: { ...estado, marcos: poner(estado.marcos, marco, null) },
+    hecho: { tipo: 'quita', marco },
+  };
+}
+
+function colocar(estado: Estado, marco: number, que: 'otro' | 'sistema' | 'nada'): Paso {
   const ocupante = estado.marcos[marco];
-  if (ocupante === undefined) return { estado, sucesos: [{ tipo: 'no-existe' }] };
-  const reservado = bloquesCon(estado, 'reservada').includes(bloqueDe(marco));
-  if (que === 'nada') {
-    if (ocupante === null) return { estado, sucesos: [{ tipo: 'ya-libre', marco }] };
-    if (ocupante.de === 'tuya') return { estado, sucesos: [{ tipo: 'ocupado', marco }] };
-    return {
-      estado: { ...estado, marcos: poner(estado.marcos, marco, null) },
-      sucesos: [{ tipo: 'quita', pagina: idDe(ocupante), marco }],
-    };
-  }
-  if (ocupante !== null || reservado) return { estado, sucesos: [{ tipo: 'ocupado', marco }] };
+  if (ocupante === undefined) return { estado, hecho: { tipo: 'no-existe' } };
+  if (que === 'nada') return vaciarMarco(estado, marco, ocupante);
+  if (ocupante !== null) return { estado, hecho: { tipo: 'ocupado', marco } };
+  const region = quienReserva(estado, bloqueDe(marco));
+  if (region !== null) return { estado, hecho: { tipo: 'guardado', marco, region } };
   const n = estado.creadas[que] + 1;
   const nueva: Ocupante = que === 'otro' ? { de: 'otro', n } : { de: 'sistema', n, nacio: marco };
   return {
@@ -354,49 +400,46 @@ function colocar(estado: Estado, marco: number, que: 'otro' | 'sistema' | 'nada'
       marcos: poner(estado.marcos, marco, nueva),
       creadas: { ...estado.creadas, [que]: n },
     },
-    sucesos: [{ tipo: 'coloca', pagina: idDe(nueva), marco }],
+    hecho: { tipo: 'coloca', marco },
   };
 }
 
-function cerrarOtro(estado: Estado): Resultado {
+function cerrarOtro(estado: Estado): Paso {
   const cuantasHay = estado.marcos.filter((ocupante) => ocupante?.de === 'otro').length;
-  if (cuantasHay === 0) return { estado, sucesos: [{ tipo: 'nada-que-cerrar' }] };
+  if (cuantasHay === 0) return { estado, hecho: { tipo: 'nada-que-cerrar' } };
   return {
     estado: {
       ...estado,
       marcos: estado.marcos.map((ocupante) => (ocupante?.de === 'otro' ? null : ocupante)),
     },
-    sucesos: [{ tipo: 'cierra', cuantas: cuantasHay }],
+    hecho: { tipo: 'cierra', cuantas: cuantasHay },
   };
 }
 
-function elegir(estado: Estado, politica: Politica, compacta: boolean): Resultado {
+function elegir(estado: Estado, politica: Politica, compacta: boolean): Paso {
   const yaEraAsi = estado.politica === politica && estado.compacta === compacta;
   return {
     estado: yaEraAsi ? estado : { ...estado, politica, compacta },
-    sucesos: [{ tipo: yaEraAsi ? 'ya-se-hacia' : 'elige', politica, compacta }],
+    hecho: { tipo: yaEraAsi ? 'ya-se-hacia' : 'elige', politica, compacta },
   };
 }
 
-function aplicar(estado: Estado, accion: Accion): Resultado {
+function pasosDe(estado: Estado, accion: Accion): readonly Paso[] {
   switch (accion.tipo) {
     case 'tocar':
       return tocar(estado, { region: accion.region, pagina: accion.pagina });
     case 'soltar':
       return soltar(estado, { region: accion.region, pagina: accion.pagina });
     case 'juntar':
-      return juntar(estado, accion.region);
-    case 'mover': {
-      const movida = mover(estado);
-      if (movida === null) return { estado, sucesos: [{ tipo: 'nada-que-mover' }] };
-      return { estado: movida.estado, sucesos: [movida.suceso] };
-    }
+      return [juntar(estado, accion.region)];
+    case 'mover':
+      return [mover(estado) ?? { estado, hecho: { tipo: 'nada-que-mover' } }];
     case 'colocar':
-      return colocar(estado, accion.marco, accion.que);
+      return [colocar(estado, accion.marco, accion.que)];
     case 'cerrar-otro':
-      return cerrarOtro(estado);
+      return [cerrarOtro(estado)];
     case 'elegir':
-      return elegir(estado, accion.politica, accion.compacta);
+      return [elegir(estado, accion.politica, accion.compacta)];
   }
 }
 
@@ -406,14 +449,6 @@ const sonIguales = (una: Accion, otra: Accion | undefined): boolean =>
   Object.entries(una).every(
     ([clave, valor]) => new Map<string, unknown>(Object.entries(otra)).get(clave) === valor,
   );
-
-/** Lo que el lector hace por su cuenta no gasta el guion. Un paso del guion se gasta aunque ya no proceda. */
-function reducir(estado: Estado, accion: Accion): Resultado {
-  const [toca, ...resto] = estado.pendientes;
-  const resultado = aplicar(estado, accion);
-  if (!sonIguales(accion, toca)) return resultado;
-  return { ...resultado, estado: { ...resultado.estado, pendientes: resto } };
-}
 
 const COMO_ATIENDE = {
   pequenas: 'da siempre páginas pequeñas',
@@ -448,126 +483,85 @@ const despuesDeMover = (movidas: number): string =>
     ? ''
     : `, después de mover ${cuantas(movidas, 'página', 'páginas')} mientras el proceso esperaba`;
 
-function narrar(suceso: Suceso): Narracion {
-  switch (suceso.tipo) {
-    case 'sin-fallo': {
-      const piezas = ['proceso', `tuya-${suceso.region}-${suceso.pagina}`];
-      const texto = `La página ${suceso.pagina} de la región ${letraDe(suceso.region)} ya tiene marco, así que no hay fallo.`;
-      return suceso.primeraVez ? { texto, piezas } : { texto };
-    }
+const hanCambiado = (suyas: number): string => {
+  if (suyas === 0) return '';
+  return suyas === 1
+    ? ', y una de ellas ha cambiado de marco'
+    : `, y ${suyas} de ellas han cambiado de marco`;
+};
+
+function contar(hecho: Hecho): string {
+  switch (hecho.tipo) {
+    case 'sin-fallo':
+      return `La página ${hecho.pagina} de la región ${letraDe(hecho.region)} ya tiene marco, así que no hay fallo.`;
     case 'pagina-pequena':
-      return {
-        texto: `Fallo de página. El sistema pone una página pequeña en el marco ${suceso.marco}${despuesDeMover(suceso.movidas)}.`,
-        piezas: [
-          `tuya-${suceso.region}-${suceso.pagina}`,
-          `marco-${suceso.marco}`,
-          `region-${suceso.region}`,
-        ],
-      };
+      return `Fallo de página. El sistema pone una página pequeña en el marco ${hecho.marco}${despuesDeMover(hecho.movidas)}.`;
     case 'pagina-enorme':
-      return {
-        texto: `Fallo de página. El sistema entrega el bloque ${suceso.bloque} entero, ${MARCOS_POR_BLOQUE} marcos, a la región ${letraDe(suceso.region)}${despuesDeMover(suceso.movidas)}.`,
-        piezas: [`bloque-${suceso.bloque}`, `region-${suceso.region}`],
-      };
+      return `Fallo de página. El sistema entrega el bloque ${hecho.bloque} entero, ${MARCOS_POR_BLOQUE} marcos, a la región ${letraDe(hecho.region)}${despuesDeMover(hecho.movidas)}.`;
     case 'reserva':
-      return {
-        texto: `Fallo de página. El sistema aparta el bloque ${suceso.bloque} para la región ${letraDe(suceso.region)} y entrega solo el marco de la página ${suceso.pagina}${despuesDeMover(suceso.movidas)}.`,
-        piezas: [
-          `bloque-${suceso.bloque}`,
-          `region-${suceso.region}`,
-          `tuya-${suceso.region}-${suceso.pagina}`,
-        ],
-      };
+      return `Fallo de página. El sistema aparta el bloque ${hecho.bloque} para la región ${letraDe(hecho.region)} y entrega solo el marco de la página ${hecho.pagina}${despuesDeMover(hecho.movidas)}.`;
     case 'en-su-sitio':
-      return {
-        texto:
-          suceso.faltan === 0
-            ? `Fallo de página. La página ${suceso.pagina} ocupa el último marco que quedaba en su bloque.`
-            : `Fallo de página. La página ${suceso.pagina} va al marco ${suceso.marco}, que estaba guardado para ella. Al bloque le faltan ${suceso.faltan}.`,
-        piezas: [
-          `tuya-${suceso.region}-${suceso.pagina}`,
-          `marco-${suceso.marco}`,
-          `region-${suceso.region}`,
-        ],
-      };
+      return hecho.faltan === 0
+        ? `Fallo de página. La página ${hecho.pagina} ocupa el último marco que quedaba en su bloque.`
+        : `Fallo de página. La página ${hecho.pagina} va al marco ${hecho.marco}, que estaba guardado para ella. Al bloque le faltan ${hecho.faltan}.`;
     case 'promocion':
-      return {
-        texto: `El bloque de la región ${letraDe(suceso.region)} está completo. El sistema cambia sus ${MARCOS_POR_BLOQUE} entradas por una, sin copiar nada.`,
-        piezas: [`region-${suceso.region}`],
-      };
+      return `El bloque de la región ${letraDe(hecho.region)} está completo. El sistema cambia sus ${MARCOS_POR_BLOQUE} entradas por una, sin copiar nada.`;
     case 'reserva-rota':
-      return {
-        texto: `No quedan marcos sueltos. El sistema renuncia a la reserva de la región ${letraDe(suceso.region)}, que es la que lleva más tiempo sin crecer, y reparte los marcos que le quedaban al bloque ${suceso.bloque}.`,
-        piezas: [`region-${suceso.region}`, `bloque-${suceso.bloque}`],
-      };
+      return `No quedan marcos sueltos. El sistema renuncia a la reserva de la región ${letraDe(hecho.region)}, que es la que lleva más tiempo sin crecer, y reparte los marcos que le quedaban al bloque ${hecho.bloque}.`;
     case 'sin-memoria':
-      return { texto: 'No queda ningún marco libre, así que el proceso no puede tener esa página.' };
-    case 'junta':
-      return {
-        texto: `El sistema copia ${cuantas(suceso.copiadas, 'página', 'páginas')} al bloque ${suceso.bloque}, llena de ceros el resto y deja una sola entrada para la región ${letraDe(suceso.region)}.`,
-        piezas: [`region-${suceso.region}`, `bloque-${suceso.bloque}`],
-      };
+      return 'No queda ningún marco libre, así que el proceso no puede tener esa página.';
+    case 'junta': {
+      const destino = `al bloque ${hecho.bloque}, llena de ceros el resto y deja una sola entrada para la región ${letraDe(hecho.region)}.`;
+      const copiadas = cuantas(hecho.copiadas, 'página', 'páginas');
+      return hecho.movidas === 0
+        ? `El sistema copia ${copiadas} ${destino}`
+        : `El sistema mueve ${cuantas(hecho.movidas, 'página', 'páginas')} para dejar libre un bloque. Después copia ${copiadas} ${destino}`;
+    }
     case 'nada-que-juntar':
-      return {
-        texto: `En la región ${letraDe(suceso.region)} no hay páginas pequeñas sueltas que juntar.`,
-      };
+      return `En la región ${letraDe(hecho.region)} no hay páginas pequeñas sueltas que juntar.`;
     case 'sin-bloque':
-      return {
-        texto: `No hay ningún bloque libre al que llevar la región ${letraDe(suceso.region)}, y se queda como está.`,
-      };
+      return hecho.movidas === 0
+        ? `No hay ningún bloque libre al que llevar la región ${letraDe(hecho.region)}, y se queda como está.`
+        : `El sistema mueve ${cuantas(hecho.movidas, 'página', 'páginas')} y ni así queda libre un bloque entero. La región ${letraDe(hecho.region)} sigue con páginas pequeñas${hanCambiado(hecho.suyas)}.`;
     case 'suelta':
-      return {
-        texto: suceso.parte
-          ? `El proceso suelta la página ${suceso.pagina}. La página enorme se parte, y las otras quince siguen en su sitio, ahora con una entrada cada una.`
-          : `El proceso suelta la página ${suceso.pagina} de la región ${letraDe(suceso.region)} y su marco queda libre.`,
-        piezas: [`region-${suceso.region}`, `marco-${suceso.marco}`],
-      };
+      return `El proceso suelta la página ${hecho.pagina} de la región ${letraDe(hecho.region)} y su marco queda libre.`;
+    case 'suelta-de-la-reserva':
+      return `El proceso suelta la página ${hecho.pagina} de la región ${letraDe(hecho.region)}, y su marco vuelve a quedar guardado para ella.`;
+    case 'deshace-la-reserva':
+      return `El proceso suelta la página ${hecho.pagina}, la única que tenía en la región ${letraDe(hecho.region)}. El sistema deshace la reserva y el bloque ${hecho.bloque} queda libre entero.`;
+    case 'parte':
+      return `El proceso suelta la página ${hecho.pagina} de la región ${letraDe(hecho.region)} y su marco queda libre. La página enorme se parte, y las otras quince siguen en su sitio, ahora con una entrada cada una.`;
     case 'nada-que-soltar':
-      return {
-        texto: `La página ${suceso.pagina} de la región ${letraDe(suceso.region)} no tiene marco. No hay nada que soltar.`,
-      };
+      return `La página ${hecho.pagina} de la región ${letraDe(hecho.region)} no tiene marco. No hay nada que soltar.`;
     case 'mueve':
-      return {
-        texto: `La compactación copia la página del marco ${suceso.de} al marco ${suceso.a} y corrige la entrada que apuntaba a ella.`,
-        piezas: [suceso.pagina, `marco-${suceso.de}`, `marco-${suceso.a}`],
-      };
+      return `La compactación copia la página del marco ${hecho.de} al marco ${hecho.a} y corrige la entrada que apuntaba a ella.`;
     case 'nada-que-mover':
-      return {
-        texto:
-          'Las dos búsquedas se han cruzado, o no queda nada que se pueda mover. La compactación ha terminado.',
-      };
+      return 'Las dos búsquedas se han cruzado, o no queda nada que se pueda mover. La compactación ha terminado.';
     case 'coloca':
-      return {
-        texto: `El marco ${suceso.marco} queda ocupado.`,
-        piezas: [suceso.pagina, `marco-${suceso.marco}`],
-      };
+      return `El marco ${hecho.marco} queda ocupado.`;
     case 'quita':
-      return {
-        texto: `El marco ${suceso.marco} queda libre.`,
-        piezas: [suceso.pagina, `marco-${suceso.marco}`],
-      };
+      return `El marco ${hecho.marco} queda libre.`;
     case 'ocupado':
-      return {
-        texto: `El marco ${suceso.marco} está ocupado o reservado, y se queda como está.`,
-      };
+      return `El marco ${hecho.marco} ya está ocupado, y se queda como está.`;
+    case 'guardado':
+      return `El marco ${hecho.marco} está guardado para la región ${letraDe(hecho.region)}, y se queda como está.`;
+    case 'del-proceso':
+      return `En el marco ${hecho.marco} hay una página del proceso. Para vaciarlo, suéltala.`;
     case 'ya-libre':
-      return { texto: `El marco ${suceso.marco} ya estaba libre.` };
+      return `En el marco ${hecho.marco} no había ninguna página.`;
     case 'cierra':
-      return {
-        texto: `Los otros procesos terminan y dejan libres ${cuantas(suceso.cuantas, 'marco', 'marcos')}, cada uno donde estaba.`,
-        piezas: ['memoria'],
-      };
+      return `Los otros procesos terminan y dejan libres ${cuantas(hecho.cuantas, 'marco', 'marcos')}, cada uno donde estaba.`;
     case 'nada-que-cerrar':
-      return { texto: 'No hay ningún otro proceso abierto.' };
+      return 'No hay ningún otro proceso abierto.';
     case 'elige': {
-      const siNoHay = suceso.compacta ? 'compacta con el proceso esperando' : 'da una página pequeña';
-      const bloque = suceso.politica === 'pequenas' ? '' : ` Si no encuentra un bloque entero, ${siNoHay}.`;
-      return { texto: `En los próximos fallos el sistema ${COMO_ATIENDE[suceso.politica]}.${bloque}` };
+      const siNoHay = hecho.compacta ? 'compacta con el proceso esperando' : 'da una página pequeña';
+      const bloque = hecho.politica === 'pequenas' ? '' : ` Si no encuentra un bloque entero, ${siNoHay}.`;
+      return `En los próximos fallos el sistema ${COMO_ATIENDE[hecho.politica]}.${bloque}`;
     }
     case 'ya-se-hacia':
-      return { texto: 'El sistema ya atendía así los fallos.' };
+      return 'El sistema ya atendía así los fallos.';
     case 'no-existe':
-      return { texto: 'Eso no existe en esta memoria.' };
+      return 'Eso no existe en esta memoria.';
   }
 }
 
@@ -608,7 +602,7 @@ function examinarBloque(estado: Estado, bloque: number): PiezaViva | null {
   const dueno = estado.regiones.findIndex((region) => region.bloque === bloque);
   const forma = estado.regiones[dueno]?.forma;
   const fija = suyos.some((ocupante) => ocupante?.de === 'sistema');
-  const enUso = `${libres} libres de ${suyos.length}`;
+  const enUso = `${cuantas(libres, 'libre', 'libres')} de ${suyos.length}`;
   const como = {
     enorme: {
       valor: `una página enorme de la región ${letraDe(dueno)}`,
@@ -647,10 +641,8 @@ function examinarMarco(estado: Estado, marco: number): PiezaViva | null {
   const ocupante = estado.marcos[marco];
   if (ocupante === undefined) return null;
   const bloque = bloqueDe(marco);
-  const reserva = estado.regiones.findIndex(
-    (region) => region.forma === 'reservada' && region.bloque === bloque,
-  );
-  const libre = reserva === -1 ? 'libre' : `guardado para la región ${letraDe(reserva)}`;
+  const reserva = quienReserva(estado, bloque);
+  const libre = reserva === null ? 'libre' : `guardado para la región ${letraDe(reserva)}`;
   return {
     id: `marco-${marco}`,
     padre: `bloque-${bloque}`,
@@ -720,13 +712,14 @@ function examinarRegion(estado: Estado, lugar: number): PiezaViva | null {
     ocupante?.de === 'tuya' && ocupante.region === lugar ? [idDe(ocupante)] : [],
   );
   const valores = {
-    vacia: 'sin tocar',
+    vacia: 'sin páginas',
     pequenas: cuantas(suyas.length, 'página pequeña', 'páginas pequeñas'),
     reservada: `${suyas.length} de ${MARCOS_POR_BLOQUE} en un bloque reservado`,
     enorme: `una página enorme, ${region.tocadas.length} de ${MARCOS_POR_BLOQUE} usadas`,
   };
   const explicaciones = {
-    vacia: 'El proceso la ha pedido y todavía no ha escrito en ella. No gasta marcos.',
+    vacia:
+      'El proceso la tiene pedida y ahora mismo no hay ninguna página suya en la memoria. No gasta marcos.',
     pequenas: 'Cada página tiene su marco, su entrada en la tabla y su traducción en la TLB.',
     reservada: 'Cada página va cayendo en el marco que le toca. Cuando estén todas, se juntarán en una.',
     enorme: 'Una sola entrada en la tabla y una sola traducción en la TLB para todas.',
@@ -770,14 +763,53 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
   return examinarPagina(estado, id);
 }
 
+const RAICES = ['proceso', 'memoria'];
+
+/** Todas las piezas que se pueden señalar en un estado, con su ficha. */
+function piezasDe(estado: Estado): ReadonlyMap<string, PiezaViva> {
+  const vistas = new Map<string, PiezaViva>();
+  const cola = [...RAICES];
+  for (const id of cola) {
+    const pieza = examinar(estado, id);
+    if (pieza === null) continue;
+    vistas.set(id, pieza);
+    cola.push(...pieza.partes);
+  }
+  return vistas;
+}
+
+/** Las piezas que han cambiado de un estado a otro. Salen de comparar, así que no se puede olvidar ninguna. */
+function cambiadas(antes: Estado, despues: Estado): readonly string[] {
+  if (antes === despues) return [];
+  const [unas, otras] = [piezasDe(antes), piezasDe(despues)];
+  return [...new Set([...unas.keys(), ...otras.keys()])].filter((id) =>
+    haCambiado(unas.get(id) ?? null, otras.get(id) ?? null),
+  );
+}
+
+/** Lo que el lector hace por su cuenta no gasta el guion. Un paso del guion se gasta aunque ya no proceda. */
+function reducir(
+  estado: Estado,
+  accion: Accion,
+): { readonly estado: Estado; readonly sucesos: readonly Suceso[] } {
+  const sucesos: Suceso[] = [];
+  let actual = estado;
+  for (const paso of pasosDe(estado, accion)) {
+    sucesos.push({ ...paso.hecho, piezas: cambiadas(actual, paso.estado) });
+    actual = paso.estado;
+  }
+  const [toca, ...resto] = estado.pendientes;
+  return { estado: sonIguales(accion, toca) ? { ...actual, pendientes: resto } : actual, sucesos };
+}
+
 export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   id: 'ins-memoria-fisica-fragmentada',
   iniciar,
   reducir,
   siguiente: ({ pendientes }) => pendientes[0] ?? null,
   describir,
-  narrar,
-  piezas: () => ['proceso', 'memoria'],
+  narrar: (suceso) => ({ texto: contar(suceso), piezas: suceso.piezas }),
+  piezas: () => RAICES,
   examinar,
   invariantes: [
     {

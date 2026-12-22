@@ -1,6 +1,6 @@
 m............... m...............
 — El proceso escribe en la página 0 de la región A
-  Fallo de página. El sistema aparta el bloque 0 para la región A y entrega solo el marco de la página 0, después de mover 1 página mientras el proceso esperaba. (bloque-0, region-0, tuya-0-0)
+  Fallo de página. El sistema aparta el bloque 0 para la región A y entrega solo el marco de la página 0, después de mover 1 página mientras el proceso esperaba. (proceso, memoria, region-0, bloque-0, bloque-1, marco-0, marco-1, marco-2, marco-3, marco-4, marco-5, marco-6, marco-7, marco-8, marco-9, marco-10, marco-11, marco-12, marco-13, marco-14, marco-15, marco-31, otro-1, tuya-0-0)
 t............... m..............m
 
 [proceso] El proceso que miramos · 1 marco, 1 página usada · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 1; Páginas que ha tocado: 1; Fallos de página: 1

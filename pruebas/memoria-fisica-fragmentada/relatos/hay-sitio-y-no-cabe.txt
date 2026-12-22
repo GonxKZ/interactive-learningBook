@@ -1,37 +1,37 @@
 mm..m.m..m.mm..m .m.mm..m.mm..mm. m..m.mm.m..m.mm. ..mm.m.mm.m.m..m m.m.mm..m.m..mm. .mm.m..m.m.mm..m
 — El proceso escribe en la página 0 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 2. (tuya-0-0, marco-2, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 5. (proceso, memoria, region-0, bloque-0, marco-5, tuya-0-0)
 — El proceso escribe en la página 1 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 3. (tuya-0-1, marco-3, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 7. (proceso, memoria, region-0, bloque-0, marco-7, tuya-0-1)
 — El proceso escribe en la página 2 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 5. (tuya-0-2, marco-5, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 8. (proceso, memoria, region-0, bloque-0, marco-8, tuya-0-2)
 — El proceso escribe en la página 3 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 7. (tuya-0-3, marco-7, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 10. (proceso, memoria, region-0, bloque-0, marco-10, tuya-0-3)
 — El proceso escribe en la página 4 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 8. (tuya-0-4, marco-8, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 13. (proceso, memoria, region-0, bloque-0, marco-13, tuya-0-4)
 — El proceso escribe en la página 5 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 10. (tuya-0-5, marco-10, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 14. (proceso, memoria, region-0, bloque-0, marco-14, tuya-0-5)
 — El proceso escribe en la página 6 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 13. (tuya-0-6, marco-13, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 16. (proceso, memoria, region-0, bloque-1, marco-16, tuya-0-6)
 — El proceso escribe en la página 7 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 14. (tuya-0-7, marco-14, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 18. (proceso, memoria, region-0, bloque-1, marco-18, tuya-0-7)
 — El proceso escribe en la página 8 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 16. (tuya-0-8, marco-16, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 21. (proceso, memoria, region-0, bloque-1, marco-21, tuya-0-8)
 — El proceso escribe en la página 9 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 18. (tuya-0-9, marco-18, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 22. (proceso, memoria, region-0, bloque-1, marco-22, tuya-0-9)
 — El proceso escribe en la página 10 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 21. (tuya-0-10, marco-21, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 24. (proceso, memoria, region-0, bloque-1, marco-24, tuya-0-10)
 — El proceso escribe en la página 11 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 22. (tuya-0-11, marco-22, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 27. (proceso, memoria, region-0, bloque-1, marco-27, tuya-0-11)
 — El proceso escribe en la página 12 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 24. (tuya-0-12, marco-24, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 28. (proceso, memoria, region-0, bloque-1, marco-28, tuya-0-12)
 — El proceso escribe en la página 13 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 27. (tuya-0-13, marco-27, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 31. (proceso, memoria, region-0, bloque-1, marco-31, tuya-0-13)
 — El proceso escribe en la página 14 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 28. (tuya-0-14, marco-28, region-0)
+  Fallo de página. El sistema pone una página pequeña en el marco 33. (proceso, memoria, region-0, bloque-2, marco-33, tuya-0-14)
 — El proceso escribe en la página 15 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 31. (tuya-0-15, marco-31, region-0)
-mmttmtmttmtmmttm tmtmmttmtmmttmmt m..m.mm.m..m.mm. ..mm.m.mm.m.m..m m.m.mm..m.m..mm. .mm.m..m.m.mm..m
+  Fallo de página. El sistema pone una página pequeña en el marco 34. (proceso, memoria, region-0, bloque-2, marco-34, tuya-0-15)
+mm..mtmttmtmmttm tmtmmttmtmmttmmt mttm.mm.m..m.mm. ..mm.m.mm.m.m..m m.m.mm..m.m..mm. .mm.m..m.m.mm..m
 
 [proceso] El proceso que miramos · 16 marcos, 16 páginas usadas · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 16; Páginas que ha tocado: 16; Fallos de página: 16
   [region-0] Región A · 16 páginas pequeñas · Cada página tiene su marco, su entrada en la tabla y su traducción en la TLB.
@@ -52,77 +52,77 @@ mmttmtmttmtmmttm tmtmmttmtmmttmmt m..m.mm.m..m.mm. ..mm.m.mm.m.m..m m.m.mm..m.m.
     → posee tuya-0-14: Es una de las páginas que ocupan memoria.
     → posee tuya-0-15: Es una de las páginas que ocupan memoria.
 [memoria] La memoria física · 32 marcos libres, 0 bloques enteros · Una fila de marcos. Para una página pequeña vale cualquiera que esté libre. Para una enorme hace falta un bloque entero. · Marcos libres: 32; Bloques libres enteros: 0; Páginas copiadas: 0
-  [bloque-0] Bloque 0 · 0 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
+  [bloque-0] Bloque 0 · 2 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
     [marco-0] Marco 0 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-1] Página 1 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-1] Marco 1 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-2] Página 2 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
-    [marco-2] Marco 2 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-0] Página 0 de la región A · usada · El proceso ha escrito en ella.
-    [marco-3] Marco 3 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-1] Página 1 de la región A · usada · El proceso ha escrito en ella.
+    [marco-2] Marco 2 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-3] Marco 3 · libre · Un trozo de memoria física que no usa nadie.
     [marco-4] Marco 4 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-3] Página 3 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-5] Marco 5 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-2] Página 2 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-0] Página 0 de la región A · usada · El proceso ha escrito en ella.
     [marco-6] Marco 6 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-4] Página 4 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-7] Marco 7 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-3] Página 3 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-1] Página 1 de la región A · usada · El proceso ha escrito en ella.
     [marco-8] Marco 8 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-4] Página 4 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-2] Página 2 de la región A · usada · El proceso ha escrito en ella.
     [marco-9] Marco 9 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-5] Página 5 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-10] Marco 10 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-5] Página 5 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-3] Página 3 de la región A · usada · El proceso ha escrito en ella.
     [marco-11] Marco 11 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-6] Página 6 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-12] Marco 12 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-7] Página 7 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-13] Marco 13 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-6] Página 6 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-4] Página 4 de la región A · usada · El proceso ha escrito en ella.
     [marco-14] Marco 14 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-7] Página 7 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-5] Página 5 de la región A · usada · El proceso ha escrito en ella.
     [marco-15] Marco 15 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-8] Página 8 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
   [bloque-1] Bloque 1 · 0 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
     [marco-16] Marco 16 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-8] Página 8 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-6] Página 6 de la región A · usada · El proceso ha escrito en ella.
     [marco-17] Marco 17 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-9] Página 9 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-18] Marco 18 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-9] Página 9 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-7] Página 7 de la región A · usada · El proceso ha escrito en ella.
     [marco-19] Marco 19 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-10] Página 10 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-20] Marco 20 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-11] Página 11 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-21] Marco 21 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-10] Página 10 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-8] Página 8 de la región A · usada · El proceso ha escrito en ella.
     [marco-22] Marco 22 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-11] Página 11 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-9] Página 9 de la región A · usada · El proceso ha escrito en ella.
     [marco-23] Marco 23 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-12] Página 12 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-24] Marco 24 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-12] Página 12 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-10] Página 10 de la región A · usada · El proceso ha escrito en ella.
     [marco-25] Marco 25 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-13] Página 13 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-26] Marco 26 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-14] Página 14 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-27] Marco 27 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-13] Página 13 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-11] Página 11 de la región A · usada · El proceso ha escrito en ella.
     [marco-28] Marco 28 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-14] Página 14 de la región A · usada · El proceso ha escrito en ella.
+      [tuya-0-12] Página 12 de la región A · usada · El proceso ha escrito en ella.
     [marco-29] Marco 29 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-15] Página 15 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-30] Marco 30 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-16] Página 16 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-31] Marco 31 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-15] Página 15 de la región A · usada · El proceso ha escrito en ella.
-  [bloque-2] Bloque 2 · 8 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
+      [tuya-0-13] Página 13 de la región A · usada · El proceso ha escrito en ella.
+  [bloque-2] Bloque 2 · 6 libres de 16 · Aquí no cabe una página enorme mientras quede un solo marco ocupado. Si hay huecos en otros bloques, compactar puede vaciarlo.
     [marco-32] Marco 32 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-17] Página 17 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
-    [marco-33] Marco 33 · libre · Un trozo de memoria física que no usa nadie.
-    [marco-34] Marco 34 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-33] Marco 33 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-14] Página 14 de la región A · usada · El proceso ha escrito en ella.
+    [marco-34] Marco 34 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-15] Página 15 de la región A · usada · El proceso ha escrito en ella.
     [marco-35] Marco 35 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [otro-18] Página 18 de otro proceso · se puede mover · Al cambiarla de marco basta con corregir la entrada que apunta a ella. Su proceso no lo nota.
     [marco-36] Marco 36 · libre · Un trozo de memoria física que no usa nadie.

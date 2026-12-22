@@ -1,16 +1,16 @@
 m..m...m..m..m.. .m.mm..m.mm..mm. m..m.mm.m..m.mm. ..mm.m.mm.m.m..m
 — La compactación mueve una página
-  La compactación copia la página del marco 0 al marco 62 y corrige la entrada que apuntaba a ella. (otro-1, marco-0, marco-62)
+  La compactación copia la página del marco 0 al marco 62 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-3, marco-0, marco-62, otro-1)
 — La compactación mueve una página
-  La compactación copia la página del marco 3 al marco 61 y corrige la entrada que apuntaba a ella. (otro-2, marco-3, marco-61)
+  La compactación copia la página del marco 3 al marco 61 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-3, marco-3, marco-61, otro-2)
 — La compactación mueve una página
-  La compactación copia la página del marco 7 al marco 59 y corrige la entrada que apuntaba a ella. (otro-3, marco-7, marco-59)
+  La compactación copia la página del marco 7 al marco 59 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-3, marco-7, marco-59, otro-3)
 — La compactación mueve una página
-  La compactación copia la página del marco 10 al marco 57 y corrige la entrada que apuntaba a ella. (otro-4, marco-10, marco-57)
+  La compactación copia la página del marco 10 al marco 57 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-3, marco-10, marco-57, otro-4)
 — La compactación mueve una página
-  La compactación copia la página del marco 13 al marco 54 y corrige la entrada que apuntaba a ella. (otro-5, marco-13, marco-54)
+  La compactación copia la página del marco 13 al marco 54 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-3, marco-13, marco-54, otro-5)
 — El proceso escribe en la página 0 de la región A
-  Fallo de página. El sistema entrega el bloque 0 entero, 16 marcos, a la región A. (bloque-0, region-0)
+  Fallo de página. El sistema entrega el bloque 0 entero, 16 marcos, a la región A. (proceso, memoria, region-0, bloque-0, marco-0, marco-1, marco-2, marco-3, marco-4, marco-5, marco-6, marco-7, marco-8, marco-9, marco-10, marco-11, marco-12, marco-13, marco-14, marco-15, tuya-0-0, tuya-0-1, tuya-0-2, tuya-0-3, tuya-0-4, tuya-0-5, tuya-0-6, tuya-0-7, tuya-0-8, tuya-0-9, tuya-0-10, tuya-0-11, tuya-0-12, tuya-0-13, tuya-0-14, tuya-0-15)
 tttttttttttttttt .m.mm..m.mm..mm. m..m.mm.m..m.mm. ..mm.mmmmmmmmmmm
 
 [proceso] El proceso que miramos · 16 marcos, 1 página usada · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 16; Páginas que ha tocado: 1; Fallos de página: 1

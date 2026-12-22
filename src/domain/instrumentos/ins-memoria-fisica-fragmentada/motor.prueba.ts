@@ -24,6 +24,14 @@ const ultimoSuceso = (configuracion: Partial<Configuracion>, ...acciones: readon
   const accion = acciones.at(-1);
   return accion === undefined ? null : motor.reducir(antes, accion).sucesos[0];
 };
+const narracion = (configuracion: Partial<Configuracion>, ...acciones: readonly Accion[]): string => {
+  const antes = tras(configuracion, ...acciones.slice(0, -1));
+  return acciones
+    .slice(-1)
+    .flatMap((accion) => motor.reducir(antes, accion).sucesos)
+    .map((suceso) => motor.narrar(suceso).texto)
+    .join(' ');
+};
 const todas = (region: number): readonly Accion[] =>
   Array.from({ length: 16 }, (_, pagina) => tocar(region, pagina));
 
@@ -47,14 +55,13 @@ describe('entregar la página enorme en el primer toque', () => {
     expect(region?.tocadas).toEqual([5, 7]);
   });
 
-  it('al estrenar una página que ya estaba, nombra al proceso y a la página', () => {
-    expect(motor.narrar({ tipo: 'sin-fallo', region: 0, pagina: 1, primeraVez: true }).piezas).toEqual([
-      'proceso',
-      'tuya-0-1',
-    ]);
-    expect(
-      motor.narrar({ tipo: 'sin-fallo', region: 0, pagina: 1, primeraVez: false }).piezas,
-    ).toBeUndefined();
+  it('al estrenar una página que ya estaba, señala lo que cambia y nada más', () => {
+    const [estrena, repite] = [
+      ultimoSuceso({}, tocar(0, 0), tocar(0, 1)),
+      ultimoSuceso({}, tocar(0, 0), tocar(0, 0)),
+    ];
+    expect(estrena).toMatchObject({ piezas: ['proceso', 'region-0', 'tuya-0-1'] });
+    expect(repite).toMatchObject({ piezas: [] });
   });
 
   it('da páginas pequeñas si no hay ningún bloque entero', () => {
@@ -149,13 +156,20 @@ describe('reservar y promover', () => {
 });
 
 describe('solo páginas pequeñas', () => {
-  it('da el primer marco libre que encuentra', () => {
+  it('da los marcos sueltos antes de empezar un bloque', () => {
     const estado = tras(
       { politica: 'pequenas', memoria: `mm.${LLENO.slice(3)} ${LIBRE}` },
       tocar(0, 8),
       tocar(0, 9),
     );
     expect(dibujarMarcos(estado.marcos)).toBe(`mmt${LLENO.slice(3)} t${LIBRE.slice(1)}`);
+  });
+
+  it('deja entero el bloque libre si hay otro empezado', () => {
+    const memoria = `${LIBRE} m${LIBRE.slice(1)}`;
+    const estado = tras({ politica: 'pequenas', memoria }, tocar(0, 0));
+    expect(dibujarMarcos(estado.marcos)).toBe(`${LIBRE} mt${LIBRE.slice(2)}`);
+    expect(motor.examinar(estado, 'bloque-0')?.valor).toBe('libre entero');
   });
 
   it('avisa cuando no queda ninguno, y nada cambia', () => {
@@ -186,6 +200,51 @@ describe('juntar después lo que nació suelto', () => {
     });
   });
 
+  it('cuenta las que ha tenido que mover, además de las que copia al bloque', () => {
+    const configuracion = {
+      politica: 'pequenas',
+      compacta: true,
+      memoria: `m.m............. ..mm............ f${LIBRE.slice(1)}`,
+    } as const;
+    const acciones = [tocar(0, 0), { tipo: 'juntar', region: 0 }] as const;
+    const estado = tras(configuracion, ...acciones);
+    expect(estado).toMatchObject({ copias: 4, regiones: [{ forma: 'enorme' }, {}] });
+    expect(ultimoSuceso(configuracion, ...acciones)).toMatchObject({
+      tipo: 'junta',
+      copiadas: 1,
+      movidas: 3,
+    });
+    expect(narracion(configuracion, ...acciones)).toContain('mueve 3 páginas para dejar libre un bloque');
+  });
+
+  it('si mueve páginas y no consigue el bloque, no dice que todo sigue como estaba', () => {
+    const configuracion = {
+      politica: 'pequenas',
+      compacta: true,
+      memoria: `f..m............ f..m............`,
+    } as const;
+    const acciones = [tocar(0, 0), tocar(0, 1), { tipo: 'juntar', region: 0 }] as const;
+    const antes = tras(configuracion, ...acciones.slice(0, -1));
+    const despues = tras(configuracion, ...acciones);
+    expect(despues.copias).toBeGreaterThan(0);
+    expect(despues.marcos).not.toEqual(antes.marcos);
+    expect(ultimoSuceso(configuracion, ...acciones)).toMatchObject({
+      tipo: 'sin-bloque',
+      movidas: despues.copias,
+      suyas: 2,
+    });
+    const texto = narracion(configuracion, ...acciones);
+    expect(texto).not.toContain('como está');
+    expect(texto).toContain('2 de ellas han cambiado de marco');
+  });
+
+  it('sin compactar, no lograr el bloque deja la memoria como estaba', () => {
+    const configuracion = { politica: 'pequenas', memoria: `f${LIBRE.slice(1)}` } as const;
+    const acciones = [tocar(0, 0), { tipo: 'juntar', region: 0 }] as const;
+    expect(ultimoSuceso(configuracion, ...acciones)).toMatchObject({ movidas: 0, suyas: 0, piezas: [] });
+    expect(narracion(configuracion, ...acciones)).toContain('se queda como está');
+  });
+
   it('no toca una región que ya es una página enorme', () => {
     expect(ultimoSuceso({}, tocar(0, 0), { tipo: 'juntar', region: 0 })).toMatchObject({
       tipo: 'nada-que-juntar',
@@ -209,6 +268,34 @@ describe('soltar una página', () => {
   it('en una reserva, el marco vuelve a quedar guardado', () => {
     const estado = tras({ politica: 'reservar' }, tocar(0, 7), tocar(0, 8), soltar);
     expect(estado.regiones[0]).toMatchObject({ forma: 'reservada', tocadas: [8] });
+    expect(motor.examinar(estado, 'marco-7')?.valor).toBe('guardado para la región A');
+    expect(narracion({ politica: 'reservar' }, tocar(0, 7), tocar(0, 8), soltar)).toContain(
+      'vuelve a quedar guardado para ella',
+    );
+  });
+
+  it('al soltar la última, la reserva se deshace y otra región puede tener el bloque', () => {
+    const configuracion = { politica: 'reservar', memoria: `${LIBRE} m${LIBRE.slice(1)}` } as const;
+    expect(ultimoSuceso(configuracion, tocar(0, 7), soltar)).toMatchObject({
+      tipo: 'deshace-la-reserva',
+      bloque: 0,
+    });
+    const estado = tras(configuracion, tocar(0, 7), soltar, tocar(1, 0));
+    expect(estado.regiones).toMatchObject([
+      { forma: 'vacia', bloque: null },
+      { forma: 'reservada', bloque: 0 },
+    ]);
+  });
+
+  it('una región que lo ha soltado todo se atiende como la que nunca se tocó', () => {
+    const conHueco = `.${LLENO.slice(1)} ${LLENO}`;
+    const estado = tras({ memoria: conHueco }, tocar(0, 7), soltar);
+    expect(estado.regiones[0]).toMatchObject({ forma: 'vacia', tocadas: [] });
+    expect(
+      tras({ memoria: conHueco }, tocar(0, 7), soltar, { tipo: 'cerrar-otro' }, tocar(0, 7)),
+    ).toMatchObject({
+      regiones: [{ forma: 'enorme' }, {}],
+    });
   });
 
   it('no hay nada que soltar si la página no está', () => {
@@ -250,10 +337,13 @@ describe('cambiar lo que hay alrededor', () => {
 
   it('no deja quitarle un marco al proceso, ni usar uno reservado, ni uno que no existe', () => {
     const quitar: Accion = { tipo: 'colocar', marco: 0, que: 'nada' };
-    expect(ultimoSuceso({}, tocar(0, 0), quitar)).toMatchObject({ tipo: 'ocupado' });
+    expect(ultimoSuceso({}, tocar(0, 0), quitar)).toMatchObject({ tipo: 'del-proceso' });
+    const encima: Accion = { tipo: 'colocar', marco: 0, que: 'sistema' };
+    expect(ultimoSuceso({}, tocar(0, 0), encima)).toMatchObject({ tipo: 'ocupado' });
     const enLaReserva: Accion = { tipo: 'colocar', marco: 5, que: 'otro' };
     expect(ultimoSuceso({ politica: 'reservar' }, tocar(0, 0), enLaReserva)).toMatchObject({
-      tipo: 'ocupado',
+      tipo: 'guardado',
+      region: 0,
     });
     expect(ultimoSuceso({}, { tipo: 'colocar', marco: 999, que: 'otro' })).toMatchObject({
       tipo: 'no-existe',
@@ -323,6 +413,8 @@ describe('lo que se puede señalar', () => {
   it('un bloque dice cuántos marcos le quedan libres y por qué no sirve', () => {
     const estado = tras({ memoria: `f${LIBRE.slice(1)} ${LIBRE}` });
     expect(motor.examinar(estado, 'bloque-0')).toMatchObject({ valor: '15 libres de 16' });
+    const casiLleno = tras({ memoria: `.${LLENO.slice(1)}` });
+    expect(motor.examinar(casiLleno, 'bloque-0')).toMatchObject({ valor: '1 libre de 16' });
     expect(motor.examinar(estado, 'bloque-1')).toMatchObject({ valor: 'libre entero' });
   });
 

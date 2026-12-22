@@ -1,31 +1,31 @@
 m..f..m......... ..m....f...m.... m....f....m..... ....m....f.....m
 — La compactación mueve una página
-  La compactación copia la página del marco 0 al marco 62 y corrige la entrada que apuntaba a ella. (otro-1, marco-0, marco-62)
+  La compactación copia la página del marco 0 al marco 62 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-3, marco-0, marco-62, otro-1)
 — La compactación mueve una página
-  La compactación copia la página del marco 6 al marco 61 y corrige la entrada que apuntaba a ella. (otro-2, marco-6, marco-61)
+  La compactación copia la página del marco 6 al marco 61 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-3, marco-6, marco-61, otro-2)
 — La compactación mueve una página
-  La compactación copia la página del marco 18 al marco 60 y corrige la entrada que apuntaba a ella. (otro-3, marco-18, marco-60)
+  La compactación copia la página del marco 18 al marco 60 y corrige la entrada que apuntaba a ella. (memoria, bloque-1, bloque-3, marco-18, marco-60, otro-3)
 — La compactación mueve una página
-  La compactación copia la página del marco 27 al marco 59 y corrige la entrada que apuntaba a ella. (otro-4, marco-27, marco-59)
+  La compactación copia la página del marco 27 al marco 59 y corrige la entrada que apuntaba a ella. (memoria, bloque-1, bloque-3, marco-27, marco-59, otro-4)
 — La compactación mueve una página
-  La compactación copia la página del marco 32 al marco 58 y corrige la entrada que apuntaba a ella. (otro-5, marco-32, marco-58)
+  La compactación copia la página del marco 32 al marco 58 y corrige la entrada que apuntaba a ella. (memoria, bloque-2, bloque-3, marco-32, marco-58, otro-5)
 — La compactación mueve una página
-  La compactación copia la página del marco 42 al marco 56 y corrige la entrada que apuntaba a ella. (otro-6, marco-42, marco-56)
+  La compactación copia la página del marco 42 al marco 56 y corrige la entrada que apuntaba a ella. (memoria, bloque-2, bloque-3, marco-42, marco-56, otro-6)
 — La compactación mueve una página
-  La compactación copia la página del marco 52 al marco 55 y corrige la entrada que apuntaba a ella. (otro-7, marco-52, marco-55)
+  La compactación copia la página del marco 52 al marco 55 y corrige la entrada que apuntaba a ella. (memoria, marco-52, marco-55, otro-7)
 — El proceso escribe en la página 0 de la región A
-  Fallo de página. El sistema pone una página pequeña en el marco 0. (tuya-0-0, marco-0, region-0)
-t..f............ .......f........ .....f.......... .......mmfmmmmmm
+  Fallo de página. El sistema pone una página pequeña en el marco 2. (proceso, memoria, region-0, bloque-0, marco-2, tuya-0-0)
+..tf............ .......f........ .....f.......... .......mmfmmmmmm
 
 [proceso] El proceso que miramos · 1 marco, 1 página usada · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 1; Páginas que ha tocado: 1; Fallos de página: 1
   [region-0] Región A · 1 página pequeña · Cada página tiene su marco, su entrada en la tabla y su traducción en la TLB.
     → posee tuya-0-0: Es una de las páginas que ocupan memoria.
 [memoria] La memoria física · 51 marcos libres, 0 bloques enteros · Una fila de marcos. Para una página pequeña vale cualquiera que esté libre. Para una enorme hace falta un bloque entero. · Marcos libres: 51; Bloques libres enteros: 0; Páginas copiadas: 7
   [bloque-0] Bloque 0 · 14 libres de 16 · Tiene memoria del sistema operativo, que no se puede mover. Ni compactando servirá para una página enorme.
-    [marco-0] Marco 0 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
-      [tuya-0-0] Página 0 de la región A · usada · El proceso ha escrito en ella.
+    [marco-0] Marco 0 · libre · Un trozo de memoria física que no usa nadie.
     [marco-1] Marco 1 · libre · Un trozo de memoria física que no usa nadie.
-    [marco-2] Marco 2 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-2] Marco 2 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-0] Página 0 de la región A · usada · El proceso ha escrito en ella.
     [marco-3] Marco 3 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
       [sistema-1] Página 1 del sistema operativo · no se puede mover · El sistema operativo la usa por su dirección física. Si la cambiara de sitio, sus punteros dejarían de valer.
     [marco-4] Marco 4 · libre · Un trozo de memoria física que no usa nadie.

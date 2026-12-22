@@ -1,37 +1,37 @@
 ................
 — El proceso escribe en la página 0 de la región A
-  Fallo de página. El sistema aparta el bloque 0 para la región A y entrega solo el marco de la página 0. (bloque-0, region-0, tuya-0-0)
+  Fallo de página. El sistema aparta el bloque 0 para la región A y entrega solo el marco de la página 0. (proceso, memoria, region-0, bloque-0, marco-0, marco-1, marco-2, marco-3, marco-4, marco-5, marco-6, marco-7, marco-8, marco-9, marco-10, marco-11, marco-12, marco-13, marco-14, marco-15, tuya-0-0)
 — El proceso escribe en la página 0 de la región B
-  No quedan marcos sueltos. El sistema renuncia a la reserva de la región A, que es la que lleva más tiempo sin crecer, y reparte los marcos que le quedaban al bloque 0. (region-0, bloque-0)
-  Fallo de página. El sistema pone una página pequeña en el marco 1. (tuya-1-0, marco-1, region-1)
+  No quedan marcos sueltos. El sistema renuncia a la reserva de la región A, que es la que lleva más tiempo sin crecer, y reparte los marcos que le quedaban al bloque 0. (region-0, bloque-0, marco-1, marco-2, marco-3, marco-4, marco-5, marco-6, marco-7, marco-8, marco-9, marco-10, marco-11, marco-12, marco-13, marco-14, marco-15)
+  Fallo de página. El sistema pone una página pequeña en el marco 1. (proceso, memoria, region-1, bloque-0, marco-1, tuya-1-0)
 — El proceso escribe en la página 1 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 2. (tuya-1-1, marco-2, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 2. (proceso, memoria, region-1, bloque-0, marco-2, tuya-1-1)
 — El proceso escribe en la página 2 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 3. (tuya-1-2, marco-3, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 3. (proceso, memoria, region-1, bloque-0, marco-3, tuya-1-2)
 — El proceso escribe en la página 3 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 4. (tuya-1-3, marco-4, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 4. (proceso, memoria, region-1, bloque-0, marco-4, tuya-1-3)
 — El proceso escribe en la página 4 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 5. (tuya-1-4, marco-5, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 5. (proceso, memoria, region-1, bloque-0, marco-5, tuya-1-4)
 — El proceso escribe en la página 5 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 6. (tuya-1-5, marco-6, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 6. (proceso, memoria, region-1, bloque-0, marco-6, tuya-1-5)
 — El proceso escribe en la página 6 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 7. (tuya-1-6, marco-7, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 7. (proceso, memoria, region-1, bloque-0, marco-7, tuya-1-6)
 — El proceso escribe en la página 7 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 8. (tuya-1-7, marco-8, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 8. (proceso, memoria, region-1, bloque-0, marco-8, tuya-1-7)
 — El proceso escribe en la página 8 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 9. (tuya-1-8, marco-9, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 9. (proceso, memoria, region-1, bloque-0, marco-9, tuya-1-8)
 — El proceso escribe en la página 9 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 10. (tuya-1-9, marco-10, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 10. (proceso, memoria, region-1, bloque-0, marco-10, tuya-1-9)
 — El proceso escribe en la página 10 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 11. (tuya-1-10, marco-11, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 11. (proceso, memoria, region-1, bloque-0, marco-11, tuya-1-10)
 — El proceso escribe en la página 11 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 12. (tuya-1-11, marco-12, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 12. (proceso, memoria, region-1, bloque-0, marco-12, tuya-1-11)
 — El proceso escribe en la página 12 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 13. (tuya-1-12, marco-13, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 13. (proceso, memoria, region-1, bloque-0, marco-13, tuya-1-12)
 — El proceso escribe en la página 13 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 14. (tuya-1-13, marco-14, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 14. (proceso, memoria, region-1, bloque-0, marco-14, tuya-1-13)
 — El proceso escribe en la página 14 de la región B
-  Fallo de página. El sistema pone una página pequeña en el marco 15. (tuya-1-14, marco-15, region-1)
+  Fallo de página. El sistema pone una página pequeña en el marco 15. (proceso, memoria, region-1, bloque-0, marco-15, tuya-1-14)
 — El proceso escribe en la página 15 de la región B
   No queda ningún marco libre, así que el proceso no puede tener esa página. ()
 tttttttttttttttt

@@ -1,43 +1,43 @@
 ................ ................ ................
 — El proceso escribe en la página 0 de la región A
-  Fallo de página. El sistema aparta el bloque 0 para la región A y entrega solo el marco de la página 0. (bloque-0, region-0, tuya-0-0)
+  Fallo de página. El sistema aparta el bloque 0 para la región A y entrega solo el marco de la página 0. (proceso, memoria, region-0, bloque-0, marco-0, marco-1, marco-2, marco-3, marco-4, marco-5, marco-6, marco-7, marco-8, marco-9, marco-10, marco-11, marco-12, marco-13, marco-14, marco-15, tuya-0-0)
 — El proceso escribe en la página 1 de la región A
-  Fallo de página. La página 1 va al marco 1, que estaba guardado para ella. Al bloque le faltan 14. (tuya-0-1, marco-1, region-0)
+  Fallo de página. La página 1 va al marco 1, que estaba guardado para ella. Al bloque le faltan 14. (proceso, memoria, region-0, bloque-0, marco-1, tuya-0-1)
 — El proceso escribe en la página 2 de la región A
-  Fallo de página. La página 2 va al marco 2, que estaba guardado para ella. Al bloque le faltan 13. (tuya-0-2, marco-2, region-0)
+  Fallo de página. La página 2 va al marco 2, que estaba guardado para ella. Al bloque le faltan 13. (proceso, memoria, region-0, bloque-0, marco-2, tuya-0-2)
 — El proceso escribe en la página 3 de la región A
-  Fallo de página. La página 3 va al marco 3, que estaba guardado para ella. Al bloque le faltan 12. (tuya-0-3, marco-3, region-0)
+  Fallo de página. La página 3 va al marco 3, que estaba guardado para ella. Al bloque le faltan 12. (proceso, memoria, region-0, bloque-0, marco-3, tuya-0-3)
 — El proceso escribe en la página 4 de la región A
-  Fallo de página. La página 4 va al marco 4, que estaba guardado para ella. Al bloque le faltan 11. (tuya-0-4, marco-4, region-0)
+  Fallo de página. La página 4 va al marco 4, que estaba guardado para ella. Al bloque le faltan 11. (proceso, memoria, region-0, bloque-0, marco-4, tuya-0-4)
 — El proceso escribe en la página 5 de la región A
-  Fallo de página. La página 5 va al marco 5, que estaba guardado para ella. Al bloque le faltan 10. (tuya-0-5, marco-5, region-0)
+  Fallo de página. La página 5 va al marco 5, que estaba guardado para ella. Al bloque le faltan 10. (proceso, memoria, region-0, bloque-0, marco-5, tuya-0-5)
 — El proceso escribe en la página 6 de la región A
-  Fallo de página. La página 6 va al marco 6, que estaba guardado para ella. Al bloque le faltan 9. (tuya-0-6, marco-6, region-0)
+  Fallo de página. La página 6 va al marco 6, que estaba guardado para ella. Al bloque le faltan 9. (proceso, memoria, region-0, bloque-0, marco-6, tuya-0-6)
 — El proceso escribe en la página 7 de la región A
-  Fallo de página. La página 7 va al marco 7, que estaba guardado para ella. Al bloque le faltan 8. (tuya-0-7, marco-7, region-0)
+  Fallo de página. La página 7 va al marco 7, que estaba guardado para ella. Al bloque le faltan 8. (proceso, memoria, region-0, bloque-0, marco-7, tuya-0-7)
 — El proceso escribe en la página 8 de la región A
-  Fallo de página. La página 8 va al marco 8, que estaba guardado para ella. Al bloque le faltan 7. (tuya-0-8, marco-8, region-0)
+  Fallo de página. La página 8 va al marco 8, que estaba guardado para ella. Al bloque le faltan 7. (proceso, memoria, region-0, bloque-0, marco-8, tuya-0-8)
 — El proceso escribe en la página 9 de la región A
-  Fallo de página. La página 9 va al marco 9, que estaba guardado para ella. Al bloque le faltan 6. (tuya-0-9, marco-9, region-0)
+  Fallo de página. La página 9 va al marco 9, que estaba guardado para ella. Al bloque le faltan 6. (proceso, memoria, region-0, bloque-0, marco-9, tuya-0-9)
 — El proceso escribe en la página 10 de la región A
-  Fallo de página. La página 10 va al marco 10, que estaba guardado para ella. Al bloque le faltan 5. (tuya-0-10, marco-10, region-0)
+  Fallo de página. La página 10 va al marco 10, que estaba guardado para ella. Al bloque le faltan 5. (proceso, memoria, region-0, bloque-0, marco-10, tuya-0-10)
 — El proceso escribe en la página 11 de la región A
-  Fallo de página. La página 11 va al marco 11, que estaba guardado para ella. Al bloque le faltan 4. (tuya-0-11, marco-11, region-0)
+  Fallo de página. La página 11 va al marco 11, que estaba guardado para ella. Al bloque le faltan 4. (proceso, memoria, region-0, bloque-0, marco-11, tuya-0-11)
 — El proceso escribe en la página 12 de la región A
-  Fallo de página. La página 12 va al marco 12, que estaba guardado para ella. Al bloque le faltan 3. (tuya-0-12, marco-12, region-0)
+  Fallo de página. La página 12 va al marco 12, que estaba guardado para ella. Al bloque le faltan 3. (proceso, memoria, region-0, bloque-0, marco-12, tuya-0-12)
 — El proceso escribe en la página 13 de la región A
-  Fallo de página. La página 13 va al marco 13, que estaba guardado para ella. Al bloque le faltan 2. (tuya-0-13, marco-13, region-0)
+  Fallo de página. La página 13 va al marco 13, que estaba guardado para ella. Al bloque le faltan 2. (proceso, memoria, region-0, bloque-0, marco-13, tuya-0-13)
 — El proceso escribe en la página 14 de la región A
-  Fallo de página. La página 14 va al marco 14, que estaba guardado para ella. Al bloque le faltan 1. (tuya-0-14, marco-14, region-0)
+  Fallo de página. La página 14 va al marco 14, que estaba guardado para ella. Al bloque le faltan 1. (proceso, memoria, region-0, bloque-0, marco-14, tuya-0-14)
 — El proceso escribe en la página 15 de la región A
-  Fallo de página. La página 15 ocupa el último marco que quedaba en su bloque. (tuya-0-15, marco-15, region-0)
-  El bloque de la región A está completo. El sistema cambia sus 16 entradas por una, sin copiar nada. (region-0)
+  Fallo de página. La página 15 ocupa el último marco que quedaba en su bloque. (proceso, memoria, region-0, bloque-0, marco-15, tuya-0-15)
+  El bloque de la región A está completo. El sistema cambia sus 16 entradas por una, sin copiar nada. (region-0, bloque-0)
 — El proceso escribe en la página 0 de la región B
-  Fallo de página. El sistema aparta el bloque 1 para la región B y entrega solo el marco de la página 0. (bloque-1, region-1, tuya-1-0)
+  Fallo de página. El sistema aparta el bloque 1 para la región B y entrega solo el marco de la página 0. (proceso, memoria, region-1, bloque-1, marco-16, marco-17, marco-18, marco-19, marco-20, marco-21, marco-22, marco-23, marco-24, marco-25, marco-26, marco-27, marco-28, marco-29, marco-30, marco-31, tuya-1-0)
 — El proceso escribe en la página 1 de la región B
-  Fallo de página. La página 1 va al marco 17, que estaba guardado para ella. Al bloque le faltan 14. (tuya-1-1, marco-17, region-1)
+  Fallo de página. La página 1 va al marco 17, que estaba guardado para ella. Al bloque le faltan 14. (proceso, memoria, region-1, bloque-1, marco-17, tuya-1-1)
 — El proceso escribe en la página 2 de la región B
-  Fallo de página. La página 2 va al marco 18, que estaba guardado para ella. Al bloque le faltan 13. (tuya-1-2, marco-18, region-1)
+  Fallo de página. La página 2 va al marco 18, que estaba guardado para ella. Al bloque le faltan 13. (proceso, memoria, region-1, bloque-1, marco-18, tuya-1-2)
 tttttttttttttttt ttt............. ................
 
 [proceso] El proceso que miramos · 19 marcos, 19 páginas usadas · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 19; Páginas que ha tocado: 19; Fallos de página: 19

@@ -112,6 +112,44 @@ describe('los relatos', () => {
     await expect(relatar(configuracion, acciones)).toMatchFileSnapshot('relatos/se-acaba-la-memoria.txt');
   });
 
+  it('juntar cuando antes hay que mover páginas, se consiga o no', async () => {
+    const acciones: readonly Accion[] = [
+      { tipo: 'tocar', region: 0, pagina: 0 },
+      { tipo: 'tocar', region: 0, pagina: 1 },
+      { tipo: 'juntar', region: 0 },
+    ];
+    const seConsigue: Configuracion = {
+      memoria: `m.m............. ..mm............ f${'.'.repeat(15)}`,
+      regiones: 1,
+      politica: 'pequenas',
+      compacta: true,
+      guion: [],
+    };
+    const noSeConsigue = { ...seConsigue, memoria: 'f..m............ f..m............' };
+    await expect(relatar(seConsigue, acciones)).toMatchFileSnapshot('relatos/juntar-moviendo.txt');
+    await expect(relatar(noSeConsigue, acciones)).toMatchFileSnapshot('relatos/juntar-sin-exito.txt');
+  });
+
+  it('una reserva que se llena, se suelta y se deshace', async () => {
+    const acciones: readonly Accion[] = [
+      { tipo: 'tocar', region: 0, pagina: 0 },
+      { tipo: 'tocar', region: 0, pagina: 1 },
+      { tipo: 'colocar', marco: 5, que: 'otro' },
+      { tipo: 'colocar', marco: 0, que: 'nada' },
+      { tipo: 'soltar', region: 0, pagina: 1 },
+      { tipo: 'soltar', region: 0, pagina: 0 },
+      { tipo: 'tocar', region: 1, pagina: 0 },
+    ];
+    const configuracion: Configuracion = {
+      memoria: `${'.'.repeat(16)} m${'.'.repeat(15)}`,
+      regiones: 2,
+      politica: 'reservar',
+      compacta: false,
+      guion: [],
+    };
+    await expect(relatar(configuracion, acciones)).toMatchFileSnapshot('relatos/deshacer-la-reserva.txt');
+  });
+
   it('compactar mientras el proceso espera', async () => {
     const configuracion: Configuracion = {
       memoria: `m${'.'.repeat(15)} m${'.'.repeat(15)}`,

@@ -1,0 +1,41 @@
+{
+  "id": "del-archivo-al-proceso/ejecutar-la-pila",
+  "titulo": "Ejecutar unos bytes que están en la pila",
+  "archivos": [
+    "bytes.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-permiso",
+      "titulo": "Con la pila de siempre",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bytes.c -o bytes && ./bytes",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "marca",
+      "titulo": "La marca del ejecutable",
+      "orden": "readelf -lW bytes | grep -E 'Type|STACK'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "RW "
+        }
+      }
+    },
+    {
+      "id": "con-permiso",
+      "titulo": "Pidiendo una pila ejecutable",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -z execstack bytes.c -o bytes && readelf -lW bytes | grep STACK && ./bytes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^42$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

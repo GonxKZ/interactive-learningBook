@@ -1,0 +1,50 @@
+{
+  "id": "del-archivo-al-proceso/cambiar-un-texto",
+  "huella": "38334629749798e86437547abf45bdb7a169b28318c3a4b1e67ebc964d482e51",
+  "huellas": {
+    "manifiesto": "69c9eaf1c8fea2d4134f8bf922e798c9bf252c6ac77ab510cde1a83cb5313d63",
+    "archivos": [
+      {
+        "nombre": "mal.c",
+        "huella": "c19c6b1930f1812f5c6dcf9fb9bce1d5a10c7eb11d6ba337e69663e7d9dea7fb"
+      },
+      {
+        "nombre": "bien.c",
+        "huella": "28391068ab0319880d2e09acf941efe5e897600b52cecab73fd780287602b13b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:30.053Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "mal",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mal.c -o mal && ./mal",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "donde",
+      "orden": "readelf -p .rodata mal; readelf -SW mal | grep -F ' .rodata'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nString dump of section '.rodata':\n  [     4]  hola\n\n  [16] .rodata           PROGBITS        0000000000002000 002000 000009 00   A  0   0  4\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bien.c -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hola\n",
+      "errores": ""
+    }
+  ]
+}

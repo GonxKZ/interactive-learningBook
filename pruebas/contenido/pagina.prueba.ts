@@ -220,7 +220,8 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
       return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
-  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.
-  const aqui = [...Object.keys(DIBUJANTES), 'Lamina'].toSorted();
+  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro. Que una disección exista también:
+  // lo prueba «dis-estatic», en hilos-sueltos.prueba.ts.
+  const aqui = [...Object.keys(DIBUJANTES), 'Diseccion', 'Lamina'].toSorted();
   expect(queComprueban.flat().toSorted()).toEqual(aqui);
 });

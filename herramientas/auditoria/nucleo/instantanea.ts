@@ -25,6 +25,12 @@ export interface Declaracion {
   readonly valor: string;
 }
 
+/** Un contenedor que el lector puede desplazar (no la página), con la zona que deja ver ahora mismo. */
+export interface Desplazable {
+  readonly elemento: number;
+  readonly caja: Caja;
+}
+
 /** La parte de un nodo de texto que cae en una línea. */
 export interface TrozoDeTexto {
   readonly elemento: number;
@@ -72,6 +78,8 @@ export interface TrozoDeTexto {
    * cuánto se haya desplazado y lo que no se ve ahora se puede ver después.
    */
   readonly enDesplazable: boolean;
+  /** Esos contenedores, de fuera adentro. */
+  readonly desplazables: readonly Desplazable[];
 }
 
 export interface Control {
@@ -83,13 +91,16 @@ export interface Control {
   readonly dentroDe: number | null;
   /**
    * Zona que de verdad responde al puntero, medida preguntando al navegador qué hay en cada punto
-   * alrededor del centro. `null` si en su centro manda otro elemento.
+   * alrededor del centro. `null` si en su centro manda otro elemento. Si ha quedado fuera de la vista en
+   * algo que se desplaza, se mide después de traerlo, y la zona se da donde está ahora.
    */
   readonly alcance: Caja | null;
   /** Quién responde en su centro cuando no es él. */
   readonly tapadoPor: number | null;
   /** Enlace dentro de una frase: WCAG lo exime del tamaño mínimo. */
   readonly enLinea: boolean;
+  /** Contenedores desplazables en los que está, de fuera adentro. */
+  readonly desplazables: readonly Desplazable[];
   /** Pieza de un dibujo (`data-pieza`). */
   readonly pieza: boolean;
   readonly enSvg: boolean;

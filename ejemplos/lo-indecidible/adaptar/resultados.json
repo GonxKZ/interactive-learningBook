@@ -1,0 +1,38 @@
+{
+  "id": "lo-indecidible/adaptar",
+  "huella": "25774ff59bf44d93d9d161a1058b83a2bebc356b97c60541096b595012b80235",
+  "huellas": {
+    "manifiesto": "7879f86966ab086e90f3dbabd58842d78fc964fd0d89f2244c6dd5bf0950ac3e",
+    "archivos": [
+      {
+        "nombre": "adaptado.c",
+        "huella": "71ab622882b5a908dddf8d94f210b4262e789f4308f678c8f5b24bbee2ff00da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:37:56.008Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 adaptado.c -o adaptado && ./adaptado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se ha parado\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 adaptado.c -o adaptado && ./adaptado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se ha parado\n",
+      "errores": ""
+    }
+  ]
+}

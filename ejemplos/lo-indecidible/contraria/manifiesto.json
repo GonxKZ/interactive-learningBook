@@ -1,0 +1,32 @@
+{
+  "id": "lo-indecidible/contraria",
+  "titulo": "El programa que lleva la contraria a cuatro decisores",
+  "archivos": [
+    "contraria.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 contraria.c -o contraria && ./contraria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el decisor dice que no se para y se para en 1002 pasos"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 contraria.c -o contraria && ./contraria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el decisor dice que no se para y se para en 1002 pasos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

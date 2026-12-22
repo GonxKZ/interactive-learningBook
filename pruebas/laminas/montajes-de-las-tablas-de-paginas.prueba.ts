@@ -89,7 +89,7 @@ describe('los montajes de las tablas de páginas', () => {
         .montaje(estado)
         .solidos.find((uno) => uno.id === id)
         ?.impresos?.map(({ texto }) => texto) ?? [];
-    const escrito = (id: string): readonly string[] => escritoEn(bajada.INICIAL, id);
+    const escrito = (id: string): readonly string[] => escritoEn({ recorrido: 'la-bajada', paso: null }, id);
     const [entera = ''] = escrito('ficha');
     // Al irse la ficha, debajo queda la dirección, y no antes, que se verían las dos.
     expect(escrito('direccion/entera')).toEqual([]);
@@ -110,7 +110,8 @@ describe('los montajes de las tablas de páginas', () => {
   });
 
   it('un hilo une cada pareja que la lámina dice que hace lo mismo', () => {
-    const unidas = entradas.montaje(entradas.INICIAL).solidos.filter(({ forma }) => forma === 'hilo');
+    const { solidos } = entradas.montaje({ recorrido: 'leer-067', paso: null });
+    const unidas = solidos.filter(({ forma }) => forma === 'hilo');
     const parejas = entrada.relaciones.filter(
       ({ desde, hacia }) => desde.startsWith('x86/') && hacia.startsWith('sv39/'),
     );

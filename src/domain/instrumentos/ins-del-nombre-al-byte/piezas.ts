@@ -165,7 +165,7 @@ function contenidoVivo({ nombre, contenido }: Escalon, lugar: number, hayMas: bo
   return {
     id: `camino/${lugar}/contenido`,
     padre: `camino/${lugar}`,
-    nombre: nombre === '/' ? 'El contenido de la raíz' : `El contenido de «${nombre}»`,
+    nombre: nombre === '/' ? 'Lo que lleva la raíz dentro' : `Lo que lleva «${nombre}» dentro`,
     ...loQueSeSabe(contenido),
     partes: [],
     relaciones: [
@@ -199,7 +199,7 @@ function escalonVivo(estado: Estado, { nombre, inodo, falta }: Escalon, lugar: n
   const comun = {
     id,
     padre: 'camino',
-    nombre: nombre === '/' ? 'La raíz' : `El nombre «${nombre}»`,
+    nombre: nombre === '/' ? 'La raíz' : `El nombre «${nombre}» de la ruta`,
     partes: [`${id}/contenido`],
   } as const;
   const contenido: RelacionViva = {

@@ -79,7 +79,7 @@ function Camino({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
   const escalones = escalonesDe(estado);
   const ultimo = escalones.findLastIndex(({ inodo }) => inodo !== null);
   return (
-    <div className="nombre__camino" {...pieza('camino')}>
+    <div className="nombre__camino banco__desliza" {...pieza('camino')}>
       {escalones.map(({ nombre, inodo, falta, contenido }, lugar) => {
         const id = `camino/${lugar}`;
         const sigue = escalones[lugar + 1];
@@ -444,13 +444,7 @@ function Abierto({ estado, medio, pieza, relacion }: Pick<Props, 'estado' | 'med
   const { abierto } = estado;
   const nombre = abierto === null ? null : (examinar(estado, `bloque-${abierto}`)?.nombre ?? null);
   return (
-    <div
-      className="nombre__abierto"
-      data-nada={abierto === null ? '' : undefined}
-      role={medio === 'pantalla' ? 'region' : undefined}
-      aria-label={medio === 'pantalla' ? 'Lo que hay dentro del bloque abierto' : undefined}
-      tabIndex={medio === 'pantalla' ? 0 : undefined}
-    >
+    <div className="nombre__abierto" data-nada={abierto === null ? '' : undefined}>
       {abierto === null || nombre === null ? (
         <p>Aquí se abre el bloque que leas.</p>
       ) : (
@@ -458,7 +452,14 @@ function Abierto({ estado, medio, pieza, relacion }: Pick<Props, 'estado' | 'med
           <p className="nombre__titulo">
             <b>{abierto}</b> {nombre}
           </p>
-          <Interior estado={estado} bloque={abierto} pieza={pieza} relacion={relacion} />
+          <div
+            className="nombre__dentro banco__desliza"
+            role={medio === 'pantalla' ? 'group' : undefined}
+            aria-label={medio === 'pantalla' ? 'Lo que hay dentro del bloque abierto' : undefined}
+            tabIndex={medio === 'pantalla' ? 0 : undefined}
+          >
+            <Interior estado={estado} bloque={abierto} pieza={pieza} relacion={relacion} />
+          </div>
         </>
       )}
     </div>
@@ -469,7 +470,7 @@ function Vista(props: Props) {
   const { paso } = props;
   const medidas: Medidas = { '--este': paso };
   return (
-    <div className="nombre" style={medidas}>
+    <div className="nombre banco__desliza" style={medidas}>
       <div className="nombre__lamina">
         <Nucleo {...props} />
         <Camino {...props} />

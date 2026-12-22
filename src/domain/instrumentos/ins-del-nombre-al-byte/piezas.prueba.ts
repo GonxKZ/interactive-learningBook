@@ -87,20 +87,20 @@ describe('el camino', () => {
       0,
       [
         'La raíz: Inodo 2. Por mirar',
-        'El nombre «apuntes»: Por buscar. Por mirar',
-        'El nombre «nota.txt»: Por buscar. Por mirar',
+        'El nombre «apuntes» de la ruta: Por buscar. Por mirar',
+        'El nombre «nota.txt» de la ruta: Por buscar. Por mirar',
       ],
     ],
     [
       3,
-      ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes»: Por buscar. Por mirar', 'El nombre «nota.txt»: Por buscar. Por mirar'],
+      ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Por buscar. Por mirar', 'El nombre «nota.txt» de la ruta: Por buscar. Por mirar'],
     ],
     [
       4,
-      ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes»: Inodo 12. Por mirar', 'El nombre «nota.txt»: Por buscar. Por mirar'],
+      ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Inodo 12. Por mirar', 'El nombre «nota.txt» de la ruta: Por buscar. Por mirar'],
     ],
-    [6, ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes»: Inodo 12. Bloque 11', 'El nombre «nota.txt»: Inodo 13. Por mirar']],
-    [8, ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes»: Inodo 12. Bloque 11', 'El nombre «nota.txt»: Inodo 13. Bloque 12']],
+    [6, ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Inodo 12. Bloque 11', 'El nombre «nota.txt» de la ruta: Inodo 13. Por mirar']],
+    [8, ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Inodo 12. Bloque 11', 'El nombre «nota.txt» de la ruta: Inodo 13. Bloque 12']],
   ])('tras %i pasos', (cuantos, filas) => {
     expect(enFilas(pasos(sencillo, cuantos))).toEqual(filas);
   });
@@ -108,10 +108,10 @@ describe('el camino', () => {
   test('un enlace simbólico mete en medio los nombres de su ruta', () => {
     expect(enFilas(pasos(conEnlaces, 5))).toEqual([
       'La raíz: Inodo 2. Bloque 6',
-      'El nombre «hoy»: Inodo 15. La ruta apuntes/nota.txt',
+      'El nombre «hoy» de la ruta: Inodo 15. La ruta apuntes/nota.txt',
       'La raíz: Inodo 2. Por mirar',
-      'El nombre «apuntes»: Por buscar. Por mirar',
-      'El nombre «nota.txt»: Por buscar. Por mirar',
+      'El nombre «apuntes» de la ruta: Por buscar. Por mirar',
+      'El nombre «nota.txt» de la ruta: Por buscar. Por mirar',
     ]);
     expect(pieza(pasos(conEnlaces, 5), 'camino/1/contenido').relaciones).toEqual([
       {
@@ -125,14 +125,14 @@ describe('el camino', () => {
   test('dice qué nombre no está y cuál no es un directorio', () => {
     const falta = pasos(iniciar({ disco: 'sencillo', ruta: '/apuntes/carta.txt/x' }), 40);
     expect(enFilas(falta).slice(1)).toEqual([
-      'El nombre «apuntes»: Inodo 12. Bloque 11',
-      'El nombre «carta.txt»: No está. Por mirar',
-      'El nombre «x»: Por buscar. Por mirar',
+      'El nombre «apuntes» de la ruta: Inodo 12. Bloque 11',
+      'El nombre «carta.txt» de la ruta: No está. Por mirar',
+      'El nombre «x» de la ruta: Por buscar. Por mirar',
     ]);
     const dentro = pasos(iniciar({ disco: 'sencillo', ruta: '/apuntes/nota.txt/x' }), 40);
     expect(enFilas(dentro).slice(2)).toEqual([
-      'El nombre «nota.txt»: Inodo 13. No es un directorio',
-      'El nombre «x»: Por buscar. Por mirar',
+      'El nombre «nota.txt» de la ruta: Inodo 13. No es un directorio',
+      'El nombre «x» de la ruta: Por buscar. Por mirar',
     ]);
   });
 

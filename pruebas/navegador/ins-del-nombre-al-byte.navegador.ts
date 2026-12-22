@@ -68,7 +68,7 @@ test('tocando los bloques en orden se llega a la primera letra', async ({ page }
   for (const [lugar, bloque] of CAMINO_BUENO.entries()) {
     await pieza(banco, `bloque-${bloque}`).click();
     await expect(banco.locator('.nombre__titulo b')).toHaveText(String(bloque));
-    if (lugar === 3) await expect(pieza(banco, 'camino/1')).toHaveAttribute('aria-label', 'El nombre «apuntes»: Inodo 12');
+    if (lugar === 3) await expect(pieza(banco, 'camino/1')).toHaveAttribute('aria-label', 'El nombre «apuntes» de la ruta: Inodo 12');
   }
   await expect(pieza(banco, 'nucleo')).toContainText('Ha llegado a «h», en el byte');
   await expect(pieza(banco, 'camino/2/contenido')).toHaveAttribute('aria-label', /Bloque 12$/u);

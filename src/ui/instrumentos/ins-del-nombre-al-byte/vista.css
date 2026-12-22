@@ -4,10 +4,7 @@
  */
 @layer componentes {
   .nombre {
-    max-block-size: max(9rem, var(--alto-de-dibujo, 30rem));
-    margin: -3px;
-    padding: 3px;
-    overflow: auto;
+    max-block-size: var(--alto-de-dibujo);
     font-size: 0.625rem;
     line-height: 1.2;
   }
@@ -17,7 +14,7 @@
     gap: 0.375rem;
     grid-template: auto auto auto minmax(5.5rem, 1fr) / minmax(0, 1fr);
     min-inline-size: 16.5rem;
-    block-size: clamp(21.5rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 32rem);
+    block-size: clamp(21.5rem, calc(var(--alto-de-dibujo) - 10px), 32rem);
   }
 
   .nombre p {
@@ -76,8 +73,7 @@
   .nombre__camino {
     display: flex;
     align-items: stretch;
-    overflow-x: auto;
-    block-size: 4.5rem;
+    block-size: calc(4.5rem + 10px);
   }
 
   .nombre__escalon {
@@ -207,15 +203,16 @@
   /* — El bloque abierto ————————————————————————————————————————————————————————— */
 
   .nombre__abierto {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     min-block-size: 0;
     padding: 0.25rem 0.375rem;
-    overflow: auto;
     border: 2px solid var(--tinta);
     background: var(--papel);
   }
 
   .nombre__abierto[data-nada] {
-    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     border: 1px dashed var(--linea-firme);
     background: none;
@@ -380,7 +377,7 @@
         'disco camino' auto
         'disco abierto' minmax(0, 1fr)
         'nucleo abierto' minmax(3.75rem, auto) / 12.25rem minmax(0, 1fr);
-      block-size: clamp(17.5rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 22rem);
+      block-size: clamp(17.5rem, calc(var(--alto-de-dibujo) - 10px), 22rem);
     }
 
     .nombre__nucleo {
@@ -410,11 +407,11 @@
 
     .nombre__lamina {
       grid-template-columns: 17rem minmax(0, 1fr);
-      block-size: clamp(22rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 26rem);
+      block-size: clamp(22rem, calc(var(--alto-de-dibujo) - 10px), 26rem);
     }
 
     .nombre__camino {
-      block-size: 5.5rem;
+      block-size: calc(5.5rem + 10px);
     }
 
     .nombre__disco {

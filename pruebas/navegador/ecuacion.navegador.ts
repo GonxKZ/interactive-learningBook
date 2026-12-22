@@ -119,6 +119,9 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
         const sueltos = figura.querySelectorAll('.ec-tira[data-suelto]').length;
         if (sueltos > 0 || rotulos.length !== figura.querySelectorAll('[data-nombre]').length)
           malos.push(`${id}: faltan nombres`);
+        // Una línea de dos píxeles junto a un nombre se lee como un apóstrofo.
+        for (const linea of figura.querySelectorAll('.ec-linea'))
+          if (linea.getBoundingClientRect().height < 5) malos.push(`${id}: hay una línea que es un punto`);
         const cajas = [
           ...rotulos,
           ...figura.querySelectorAll('.ec-formula .katex-base, .ec-numeros .katex-base'),
@@ -153,6 +156,14 @@ test('compuesta en páginas, ninguna pieza se parte y los nombres siguen junto a
         const partidas = [...document.querySelectorAll('.ec-lamina, .ec-tira, .ec-resultado, .ec-caso')]
           .filter((pieza) => pieza.getClientRects().length > 1)
           .map((pieza) => `se parte ${pieza.className}`);
+        // La señal es un poco más alta que su regla. Si no cupiera en la tira, al abrir página asomaría en la anterior.
+        const asoman = [...document.querySelectorAll('.ec-tira')].flatMap((tira) => {
+          const regla = tira.querySelector('.ec-regla');
+          if (regla === null) return ['una tira no tiene regla'];
+          const senal = parseFloat(getComputedStyle(regla, '::before').top);
+          const hueco = regla.getBoundingClientRect().top - tira.getBoundingClientRect().top;
+          return hueco + senal < 0 ? ['la señal asoma de su tira'] : [];
+        });
         const lejos = [...document.querySelectorAll('.ec-lamina')].flatMap((lamina) => {
           const { left, right, top, bottom } = lamina.getBoundingClientRect();
           return [...lamina.querySelectorAll('.ec-rotulo')]
@@ -168,7 +179,7 @@ test('compuesta en páginas, ninguna pieza se parte y los nombres siguen junto a
             })
             .map((rotulo) => `«${rotulo.textContent}» está fuera de su fórmula`);
         });
-        return [...partidas, ...lejos];
+        return [...partidas, ...asoman, ...lejos];
       });
     await expect.poll(fallos, `con páginas de ${alto} px`).toEqual([]);
   }

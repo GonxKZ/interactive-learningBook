@@ -477,6 +477,7 @@ const lamina: Lamina = {
     },
   ],
   omite: [
+    'Cada valor se dibuja en un solo sitio. Al guardarlo en la pila, su registro aparece vacío. En el chip conserva lo que tenía hasta que alguien escriba encima, y el PC pasa a tener la dirección del manejador.',
     'La pila de los manejadores no se dibuja, y en ella hay unas pocas palabras de `elegir` y de SysTick.',
     'Entre SysTick y PendSV un Cortex-M4 real no saca y vuelve a meter las ocho palabras. El emulador con el que se ha hecho la traza, sí.',
     'La unidad de coma flotante está apagada. Con ella encendida, cada tarea que la use guarda 34 palabras más.',

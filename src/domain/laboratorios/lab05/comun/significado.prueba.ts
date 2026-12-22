@@ -555,4 +555,19 @@ describe('los literales', () => {
       ),
     ).toEqual([4, 2, 3, 4, 2, 1, 1, 2, 4, 3]);
   });
+
+  it('un carácter escrito con su número ocupa lo que ocupa el carácter', () => {
+    expect(
+      [
+        '"caf\\u00e9"',
+        '"\\U0001F600"',
+        'u"\\U0001F600"',
+        'U"\\U0001F600"',
+        '"\\u{e9}"',
+        '"\\x{e9}a"',
+        '"\\\\u00e9"',
+        '"\\xe9"',
+      ].map(largoDeCadena),
+    ).toEqual([5, 4, 2, 1, 2, 2, 6, 1]);
+  });
 });

@@ -9,7 +9,7 @@
  * de referencias ya hecho. Lo que sí se guarda, porque sirve para escribir la declaración tal como la
  * cuenta un compilador, es el `const` de encima de cada parámetro, que no entra en el tipo de la función.
  */
-import type { Calificador, ClaveDeClase, ValorDeReferencia } from './arbol.ts';
+import type { Calificador, ClaveDeClase, IdNodo, ValorDeReferencia } from './arbol.ts';
 import type { Lenguaje } from './lexico.ts';
 
 /** Calificadores de una capa, siempre en el mismo orden y sin repetir. */
@@ -39,7 +39,12 @@ export interface Nombrado {
   readonly cv: Cv;
   /** `enum class`: no se convierte solo en un número. */
   readonly conAmbito?: true;
+  /** Si no tiene nombre, el nodo que la define: dos estructuras sin nombre son dos tipos. */
+  readonly definidaEn?: IdNodo;
 }
+
+/** Con qué se distingue una clase de las demás: su nombre o, si no lo tiene, el sitio en el que se define. */
+export const identidadDe = ({ nombre, definidaEn }: Nombrado): string => definidaEn ?? nombre;
 
 /** Un parámetro de plantilla: `T`. */
 export interface TipoParametro {

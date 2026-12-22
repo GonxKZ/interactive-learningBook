@@ -4,6 +4,7 @@ import { fichaDeVolumen } from '#aplicacion/lectura/volumenes.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro } from '#ui/composicion/libro.ts';
+import { titularHtml } from '#ui/texto/titular.ts';
 
 export async function getStaticPaths() {
   const { plan } = (await abrirLibro()).contenido;
@@ -53,9 +54,15 @@ const [nombre = ficha.titulo, trae = ''] = ficha.titulo.split(/:\s*/u, 2);
         <li data-pendiente={capitulo.escrito ? undefined : ''}>
           <p class="temario__numero">{capitulo.numero}</p>
           <div>
-            <h2>{capitulo.escrito ? <a href={capitulo.href}>{capitulo.titulo}</a> : capitulo.titulo}</h2>
-            <p class="temario__pregunta">{capitulo.pregunta}</p>
-            <p class="temario__promesa">{capitulo.promesa}</p>
+            <h2>
+              {capitulo.escrito ? (
+                <a href={capitulo.href} set:html={titularHtml(capitulo.titulo)} />
+              ) : (
+                <Fragment set:html={titularHtml(capitulo.titulo)} />
+              )}
+            </h2>
+            <p class="temario__pregunta" set:html={titularHtml(capitulo.pregunta)} />
+            <p class="temario__promesa" set:html={titularHtml(capitulo.promesa)} />
           </div>
         </li>
       ))}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bordesDe, unirCifras, vaEntero } from './uniones.ts';
+import { bordesDe, separarEnTitular, separarNombres, unirCifras, vaEntero } from './uniones.ts';
 
 /** Con el espacio duro a la vista. */
 const unido = (texto: string): string => unirCifras(texto).replaceAll('\u00A0', '~');
@@ -43,6 +43,47 @@ describe('«página» y su número', () => {
     ['el volumen IV', 'el volumen~IV'],
   ])('%s', (texto, esperado) => {
     expect(unido(texto)).toBe(esperado);
+  });
+});
+
+describe('un nombre con guion', () => {
+  /** Lo que va junto, entre corchetes. */
+  const ver = (trozos: ReturnType<typeof separarNombres>): string =>
+    trozos.map(({ texto, junto }) => (junto ? `[${texto}]` : texto)).join('');
+
+  it.each([
+    ['en un Cortex-M4, instrucción', 'en un [Cortex-M4], instrucción'],
+    ['x86-64 y RISC-V', '[x86-64] y [RISC-V]'],
+    ['(UTF-8)', '([UTF-8])'],
+    ['IEEE-754', '[IEEE-754]'],
+    ['la TLB-L2 y los C-states', 'la [TLB-L2] y los [C-states]'],
+    ['PNVI-ae-udi', '[PNVI-ae-udi]'],
+    ['el k-ésimo', 'el [k-ésimo]'],
+    ['DeepSeek-V3', '[DeepSeek-V3]'],
+    ['varias TLBs-L1', 'varias [TLBs-L1]'],
+  ])('%s', (texto, esperado) => {
+    expect(ver(separarNombres(texto))).toBe(esperado);
+  });
+
+  it.each([
+    'el modelo cliente-servidor',
+    'un compilador-enlazador de Floyd-Warshall',
+    'copy-on-write',
+    'x86-',
+    '-Wall',
+    'x86_64-linux-gnu',
+    'RISC y nada más',
+    'una-composicion-larguisima-de-2026',
+  ])('se puede partir: %s', (texto) => {
+    expect(separarNombres(texto)).toEqual([{ texto, junto: false }]);
+  });
+
+  it('en un titular van juntas también las cifras, sin cambiar el espacio', () => {
+    expect(ver(separarEnTitular('El capítulo 3 en 2 ns, con x86-64'))).toBe(
+      'El [capítulo 3] en [2 ns,] con [x86-64]',
+    );
+    expect(ver(separarEnTitular('Qué es un proceso'))).toBe('Qué es un proceso');
+    expect(separarEnTitular('')).toEqual([]);
   });
 });
 

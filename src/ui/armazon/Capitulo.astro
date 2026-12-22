@@ -15,6 +15,7 @@ import katexTamano2 from 'katex/dist/fonts/KaTeX_Size2-Regular.woff2?url';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { FichaDeCapitulo, Vecino } from '#aplicacion/lectura/capitulo.ts';
 import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
+import { titularHtml } from '#ui/texto/titular.ts';
 import Documento from './Documento.astro';
 import { letrasDeKatex } from './formulas.ts';
 import type { LetraDeKatex } from './formulas.ts';
@@ -85,8 +86,8 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
           {numeracion.numero}
         </p>
       )}
-      <h1>{ficha.titulo}</h1>
-      {ficha.pregunta !== '' && <p class="portadilla__pregunta">{ficha.pregunta}</p>}
+      <h1 set:html={titularHtml(ficha.titulo)} />
+      {ficha.pregunta !== '' && <p class="portadilla__pregunta" set:html={titularHtml(ficha.pregunta)} />}
       <Otros
         clase="portadilla__antes"
         entrada="Si llegas directamente aquí, conviene leer antes"
@@ -95,14 +96,14 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
     </header>
     {(ficha.promesa !== '' || indice.length > 1) && (
       <section class="guion" aria-label="Qué hay en este capítulo">
-        {ficha.promesa !== '' && <p class="guion__promesa">{ficha.promesa}</p>}
+        {ficha.promesa !== '' && <p class="guion__promesa" set:html={titularHtml(ficha.promesa)} />}
         {indice.length > 1 && (
           <nav class="portadilla__indice" aria-label="En este capítulo">
             <ol>
               {indice.map(({ slug, text, dentro }) => (
                 <li>
                   <a href={`#${slug}`}>
-                    {text}
+                    <span set:html={titularHtml(text)} />
                     <b data-pagina-de={slug} />
                   </a>
                   {detallado && dentro.length > 0 && (
@@ -110,7 +111,7 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
                       {dentro.map((apartado) => (
                         <li>
                           <a href={`#${apartado.slug}`}>
-                            {apartado.text}
+                            <span set:html={titularHtml(apartado.text)} />
                             <b data-pagina-de={apartado.slug} />
                           </a>
                         </li>
@@ -131,7 +132,11 @@ const detallado = indice.reduce((suma, { dentro }) => suma + 1 + dentro.length, 
         {siguiente !== null && (
           <p class="sigue">
             Sigue en el capítulo {siguiente.etiqueta},{' '}
-            {siguiente.escrito ? <a href={irA(siguiente)}>{siguiente.titulo}</a> : siguiente.titulo}
+            {siguiente.escrito ? (
+              <a href={irA(siguiente)} set:html={titularHtml(siguiente.titulo)} />
+            ) : (
+              <Fragment set:html={titularHtml(siguiente.titulo)} />
+            )}
             {siguiente.escrito ? '.' : ', todavía sin escribir.'}
           </p>
         )}

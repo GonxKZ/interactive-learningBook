@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Montaje, Pose } from '../montaje/montaje.ts';
-import { conPoses, entrePoses, impresa, viajar, vistaDe } from './recorrido.ts';
+import { conPoses, enEstrecho, entrePoses, impresa, viajar, vistaDe } from './recorrido.ts';
 import type { Parada, Vista } from './recorrido.ts';
 
 /** Igual, salvo el redondeo. */
@@ -59,6 +59,14 @@ describe('conPoses', () => {
     expect(visto.solidos).toBe(original.solidos);
     expect(conPoses(montaje(lejos), [])).toEqual(montaje(lejos));
   });
+});
+
+it('en una página estrecha cambia solo la cámara de las paradas que lo piden', () => {
+  const [ancha, igual] = [
+    { pieza: 'chip', nivel: 0, pose: cerca, poseEstrecha: lejos },
+    { pieza: 'banco', nivel: 0 },
+  ];
+  expect(enEstrecho([ancha, igual])).toEqual([{ ...ancha, pose: lejos }, igual]);
 });
 
 describe('viajar', () => {

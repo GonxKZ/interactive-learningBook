@@ -27,6 +27,13 @@ export interface Parada {
   readonly despiece?: number;
   /** Desde dónde se mira. Si falta, la pose del montaje. */
   readonly pose?: Pose;
+  /** Desde dónde, en una página estrecha. Si falta, desde el mismo sitio. */
+  readonly poseEstrecha?: Pose;
+  /**
+   * Si está, el lector puede cogerla con la mano. Dice qué otras piezas de su mismo ejemplar van detrás y cuánto:
+   * 0 se quedan y 1 van con ella.
+   */
+  readonly suelta?: Readonly<Record<IdPieza, number>>;
   /** Punto de la pieza del que sale el hilo de su nombre. Si falta, no se rotula. */
   readonly ancla?: V3;
   /** Su nombre en la estampa. Si falta, en reposo no se rotula. */
@@ -93,6 +100,12 @@ export function conPoses(montaje: Montaje, poses: readonly (Pose | undefined)[],
       : { dentro: { ...dentro, montaje: conPoses(dentro.montaje, poses, nivel + 1) } }),
   };
 }
+
+/** Las mismas paradas, desde donde caben en una página estrecha. */
+export const enEstrecho = (paradas: readonly Parada[]): readonly Parada[] =>
+  paradas.map((parada) =>
+    parada.poseEstrecha === undefined ? parada : { ...parada, pose: parada.poseEstrecha },
+  );
 
 /** La lámina en reposo: tinta en la página. */
 export const impresa = (poses: readonly Pose[]): Vista => ({

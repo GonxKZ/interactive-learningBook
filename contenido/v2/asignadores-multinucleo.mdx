@@ -28,7 +28,7 @@ Un servidor que iba bien con un hilo puede atascarse así al darle más. Si en e
 
 Que la primera columna no suba se entiende enseguida. El trozo de código que hay entre cerrar y abrir lo ejecuta un hilo cada vez, así que con dos hilos no puede salir el doble.
 
-Que baje pide otra explicación. Cuando trabaja un hilo solo, el cerrojo y el principio de la lista están en la caché de su núcleo y ahí se quedan. Con dos hilos en dos núcleos, los dos escriben en esas mismas variables, y cada escritura necesita tener la línea en exclusiva. La línea va y viene entre las dos cachés, y cada viaje dura mucho más que quitar una casilla de una lista (<C id="coherencia">Muchas cachés, una sola memoria</C>). Además, el hilo que se cansa de esperar le pide al núcleo del sistema que lo duerma, y alguien tendrá que despertarlo después (<C id="hilos">Muchos hilos, un solo programa</C>).
+Que baje pide otra explicación. Cuando trabaja un hilo solo, el cerrojo y el principio de la lista están en la caché de su núcleo y ahí se quedan. Con dos hilos en dos núcleos, los dos escriben en esas mismas variables, y cada escritura necesita tener la línea en exclusiva. La línea va y viene entre las dos cachés, y cada viaje dura mucho más que quitar una casilla de una lista (<C id="coherencia">Varios núcleos, una memoria</C>). Además, el hilo que se cansa de esperar le pide al núcleo del sistema que lo duerma, y alguien tendrá que despertarlo después (<C id="hilos">Hilos y cambios de contexto</C>).
 
 La tercera columna es el `malloc` de glibc con el mismo trabajo. Ese sí hace casi el doble de trabajo cada vez que se dobla el número de hilos. Alguien ha quitado el cerrojo de en medio, y el resto del capítulo cuenta cómo se hace y qué se estropea al hacerlo.
 
@@ -36,7 +36,7 @@ La columna del centro enseña hasta dónde se puede llegar. Es el mismo pool con
 
 <Codigo ejemplo="asignadores-multinucleo/un-cerrojo" archivo="cerrojo.c" region="una-lista-por-hilo" />
 
-`thread_local` hace que cada hilo tenga su propia variable `mias` (<C id="ambito-y-vida">Cuánto vive una variable y quién la ve</C>). Como nadie más la toca, no hace falta cerrojo, y su línea de caché no sale del núcleo. El cerrojo solo se usa la primera vez, para sacar casillas de la lista de todos.
+`thread_local` hace que cada hilo tenga su propia variable `mias` (<C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>). Como nadie más la toca, no hace falta cerrojo, y su línea de caché no sale del núcleo. El cerrojo solo se usa la primera vez, para sacar casillas de la lista de todos.
 
 Con esas quince líneas parece resuelto, y lo estaría si cada hilo liberara solo lo que ha pedido él.
 
@@ -304,7 +304,7 @@ El programa sigue estando mal. DieHard hace menos probable que se note, y eso pu
 
 Un asignador de C no puede mover un bloque, porque el programa tiene su dirección apuntada en sitios que nadie conoce (<C id="asignador-por-dentro">Un asignador por dentro</C>). De ahí salen los montones llenos de páginas con dos o tres objetos vivos.
 
-Bobby Powers, David Tench, Berger y Andrew McGregor encontraron en 2019 <Hito id="ms-2019-berger-diehard-mesh-compaction">una salida</Hito>. Lo que no se puede cambiar es la dirección virtual. La memoria física que hay detrás la decide la tabla de páginas (<C id="memoria-virtual">Memoria virtual</C>). Toma dos páginas medio vacías cuyos objetos estén en posiciones distintas. Copia los de la segunda a los huecos de la primera, cada uno a la misma distancia del principio de la página. Después haz que las dos páginas virtuales lleven al mismo <T id="marco-de-pagina">marco de página</T>, el trozo de memoria física donde están los datos. Los punteros de siempre siguen valiendo, y ha sobrado un marco <F id="04-paper-2019-powers-mesh-2019" en="§1 y §2.1" />.
+Bobby Powers, David Tench, Berger y Andrew McGregor encontraron en 2019 <Hito id="ms-2019-berger-diehard-mesh-compaction">una salida</Hito>. Lo que no se puede cambiar es la dirección virtual. La memoria física que hay detrás la decide la tabla de páginas (<C id="memoria-virtual">Un espacio de direcciones para cada uno</C>). Toma dos páginas medio vacías cuyos objetos estén en posiciones distintas. Copia los de la segunda a los huecos de la primera, cada uno a la misma distancia del principio de la página. Después haz que las dos páginas virtuales lleven al mismo <T id="marco-de-pagina">marco de página</T>, el trozo de memoria física donde están los datos. Los punteros de siempre siguen valiendo, y ha sobrado un marco <F id="04-paper-2019-powers-mesh-2019" en="§1 y §2.1" />.
 
 <Lamina id="lam-mesh-dos-paginas-en-una" />
 

@@ -1,7 +1,7 @@
 /** Repartir el procesador con un reloj por tarea, y elegir con las reglas de CFS o con las de EEVDF. */
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { FichaDeMesa, Mesa, Motor } from '#dominio/laboratorios/nucleo/motor.ts';
-import { alturaNegra, enOrden } from './arbol.ts';
+import { cumpleSusReglas } from './arbol.ts';
 import { escenarios } from './escenas.ts';
 import { avanzar, enArbol, iniciar, leToca, listas, siguiente } from './maquina.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './maquina.ts';
@@ -24,15 +24,7 @@ const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   invariantes: [
     {
       nombre: 'el árbol está ordenado, y ningún camino mide más del doble que otro',
-      seCumple: (estado) => {
-        const arbol = enArbol(estado);
-        const claves = enOrden(arbol).map(({ clave }) => clave);
-        return (
-          arbol?.rojo !== true &&
-          alturaNegra(arbol) !== null &&
-          claves.every((clave, lugar) => lugar === 0 || clave >= (claves[lugar - 1] ?? clave))
-        );
-      },
+      seCumple: (estado) => cumpleSusReglas(enArbol(estado)),
     },
     {
       nombre: 'si alguien quiere correr, siempre hay alguien a quien elegir',

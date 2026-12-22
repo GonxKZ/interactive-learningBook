@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alturaNegra, insertar } from './arbol.ts';
+import { alturaNegra, cumpleSusReglas, insertar } from './arbol.ts';
 import type { Arbol, Nodo } from './arbol.ts';
 
 /** `(1r 2n (3r 4n ·))`: izquierda, clave con su color y derecha. */
@@ -48,5 +48,25 @@ describe('la altura negra', () => {
     expect(alturaNegra({ ...hoja(2, false), derecho: hoja(3, false) })).toBeNull();
     const roto = { ...hoja(2, true), izquierdo: hoja(1, true), derecho: hoja(3, true) };
     expect(alturaNegra({ ...hoja(5, false), izquierdo: roto, derecho: roto })).toBeNull();
+  });
+});
+
+describe('las reglas del árbol', () => {
+  it.each<[string, Arbol<string>]>([
+    ['vacío', null],
+    ['con uno solo', plantar(5)],
+    ['con varios', plantar(4, 1, 3, 2, 5)],
+    ['con dos claves iguales', plantar(2, 2)],
+  ])('las cumple uno %s', (_, arbol) => {
+    expect(cumpleSusReglas(arbol)).toBe(true);
+  });
+
+  it.each<[string, Arbol<string>]>([
+    ['la raíz es roja', hoja(1, true)],
+    ['un lado tiene más negros', { ...hoja(2, false), izquierdo: hoja(1, false) }],
+    ['el de la izquierda es mayor', { ...hoja(2, false), izquierdo: hoja(3, true) }],
+    ['el de la derecha es menor', { ...hoja(2, false), derecho: hoja(1, true) }],
+  ])('no las cumple si %s', (_, arbol) => {
+    expect(cumpleSusReglas(arbol)).toBe(false);
   });
 });

@@ -207,6 +207,32 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
     expect(tapadas).toEqual([]);
   });
 
+  it('ningún hilo acaba encima de una letra', () => {
+    const encima = montajes.flatMap(({ donde, solidos }) => {
+      const puntas = solidos.flatMap((uno) =>
+        uno.forma === 'hilo'
+          ? [uno.en, uno.hasta].map((punta) => ({ id: uno.id, punta, radio: uno.radio }))
+          : [],
+      );
+      return solidos.flatMap((solido) => {
+        if (!('mide' in solido)) return [];
+        const { en, mide, impresos = [] } = solido;
+        return impresos.flatMap(({ texto, en: [a, b], cuerpo, letra }) => {
+          const ancho = texto.length * cuerpo * (letra === 'codigo' ? 0.6 : 0.52);
+          return puntas
+            .filter(
+              ({ punta: [x, y, z], radio }) =>
+                Math.abs(y - en[1] - mide[1]) < 0.3 &&
+                Math.abs(x - en[0] - a) < ancho / 2 + radio &&
+                Math.abs(z - en[2] - b) < cuerpo / 2 + radio,
+            )
+            .map(({ id }) => `${donde}: ${id} acaba en «${texto}» de ${solido.id}`);
+        });
+      });
+    });
+    expect(encima).toEqual([]);
+  });
+
   it.each(COMO)('%s, ningún hilo atraviesa una pieza', (_como, despiezado) => {
     const atravesadas = montajes.flatMap(({ donde, solidos }) => {
       const cajas = solidos.flatMap((solido) => {

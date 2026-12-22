@@ -400,7 +400,8 @@ function hilos(estado: Ejecucion): readonly Solido[] {
             `hilo-${pieza}`,
             pieza,
             [REGISTROS_X - TARJETA.ancho / 2 + 0.1, 0.42, z],
-            [xDelByte(0) + 0.35, alto, zDeLaFila(filaDe(valor))],
+            // En el canto: encima taparía la letra del último byte.
+            [xDelByte(0) + FICHA.ancho / 2, alto - FICHA.alto / 2, zDeLaFila(filaDe(valor))],
             0.5,
             conLaFila(valor),
           ),

@@ -3,13 +3,14 @@
  * curva del papel (`#dominio/papel/pasar.ts`). Con ocho no se ven los quiebros, y lo que se dobla sigue
  * siendo el texto de verdad.
  */
-import { solapar, sombreadoDe } from '#dominio/papel/juntas.ts';
+import { siluetaDe, solapar, sombreadoDe } from '#dominio/papel/juntas.ts';
 import { hojaAlPasar } from '#dominio/papel/pasar.ts';
 import type { DeQueHoja, Franja as Trozo } from '#dominio/papel/pasar.ts';
 
 const CURVAS = 8;
 /** Las curvas y, como mucho, dos trozos planos. */
 const FRANJAS = CURVAS + 2;
+const RECTO = 0.02;
 
 export interface HojaEnElAire {
   /** `avance` va de 0, en la página derecha, a 1, en la izquierda. */
@@ -65,7 +66,10 @@ export function levantarHoja(
   { anverso, reverso }: { readonly anverso: HTMLElement; readonly reverso: HTMLElement },
   medidas: { readonly ancho: number; readonly alto: number; readonly agarre: number },
 ): HojaEnElAire {
-  const { ancho, alto, agarre } = medidas;
+  const { ancho, alto } = medidas;
+  // Justo por la mitad, las franjas serían rectángulos, y Chrome recorta un rectángulo sin suavizar igual el
+  // papel que su sombra: se ve una raya clara. Un pelo más abajo ya no lo son.
+  const agarre = Math.abs(medidas.agarre - 0.5) < RECTO ? 0.5 + RECTO : medidas.agarre;
   const franjas = Array.from({ length: FRANJAS }, () => crearFranja(anverso, reverso));
   const sombras = (['izquierda', 'derecha'] as const).map((pagina) => {
     const elemento = document.createElement('div');
@@ -77,7 +81,10 @@ export function levantarHoja(
     elemento.append(borrosa);
     return { pagina, elemento, borrosa, dibujo };
   });
-  vuelo.append(...sombras.map(({ elemento }) => elemento), ...franjas.map(({ elemento }) => elemento));
+  const entera = document.createElement('div');
+  entera.className = 'hoja';
+  entera.append(...franjas.map(({ elemento }) => elemento));
+  vuelo.append(...sombras.map(({ elemento }) => elemento), entera);
 
   const poner = (avance: number): void => {
     const hoja = hojaAlPasar(avance, agarre, { ancho, alto });
@@ -95,6 +102,11 @@ export function levantarHoja(
       franja.reverso.hidden = trozo.cara !== 'reverso';
       luz.style.background = velo(trozo, medidas);
     });
+    const lomo = vuelo.clientWidth / 2;
+    const silueta = siluetaDe(trozos, medidas).map(
+      (puntos) => `M${puntos.map(([x, y]) => `${(lomo + x).toFixed(2)} ${y.toFixed(2)}`).join('L')}Z`,
+    );
+    entera.style.clipPath = `path("${silueta.join('')}")`;
     for (const { pagina, elemento, borrosa, dibujo } of sombras) {
       const suya = hoja.sombra.find((sombra) => sombra.pagina === pagina);
       elemento.hidden = suya === undefined;

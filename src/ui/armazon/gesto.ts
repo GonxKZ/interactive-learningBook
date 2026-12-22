@@ -4,11 +4,20 @@
  */
 import type { Paso } from '#aplicacion/lectura/paginas.ts';
 
+/** Dónde ha caído el dedo, en la ventana. */
+interface Posado {
+  readonly x: number;
+  readonly y: number;
+  readonly cuando: number;
+}
+
 export interface QueHacer {
-  /** `y` es la altura por la que se coge. Devuelve `false` si por ese lado no queda hoja que coger. */
-  readonly coger: (paso: Paso, y: number) => boolean;
+  /** Por dónde y cuándo se posó el dedo. Devuelve `false` si por ese lado no queda hoja que coger. */
+  readonly coger: (paso: Paso, desde: Posado) => boolean;
   readonly llevar: (x: number, cuando: number) => void;
-  readonly soltar: () => void;
+  readonly soltar: (cuando: number) => void;
+  /** El gesto resulta ser de otro, como ampliar con dos dedos: la hoja vuelve a su sitio. */
+  readonly dejar: () => void;
 }
 
 interface Zona {
@@ -20,18 +29,29 @@ interface Zona {
   readonly ajeno?: (evento: PointerEvent) => boolean;
 }
 
+/** Lo que hay seleccionado en la página. */
+const elegido = (): string => document.getSelection()?.toString() ?? '';
+
 export function seguirElPuntero(
   donde: HTMLElement,
   { umbral, paso, ajeno = () => false }: Zona,
-  { coger, llevar, soltar }: QueHacer,
+  { coger, llevar, soltar, dejar }: QueHacer,
 ): void {
-  let puesto: { readonly x: number; readonly y: number; readonly id: number } | null = null;
+  let puesto: (Posado & { readonly id: number; readonly elegido: string }) | null = null;
   let llevando = false;
 
   donde.addEventListener('pointerdown', (evento) => {
     if (evento.button !== 0 || !evento.isPrimary || evento.defaultPrevented || ajeno(evento)) return;
-    puesto = { x: evento.clientX, y: evento.clientY, id: evento.pointerId };
+    puesto = {
+      x: evento.clientX,
+      y: evento.clientY,
+      cuando: evento.timeStamp,
+      id: evento.pointerId,
+      elegido: elegido(),
+    };
     llevando = false;
+    // Un tirón rápido de la esquina sale de ella antes del primer aviso: que lleguen aquí todos.
+    if (paso !== undefined) donde.setPointerCapture(evento.pointerId);
   });
 
   donde.addEventListener('pointermove', (evento) => {
@@ -40,7 +60,8 @@ export function seguirElPuntero(
       const deLado = evento.clientX - puesto.x;
       const recorrido = Math.abs(deLado);
       if (recorrido < umbral || recorrido < Math.abs(evento.clientY - puesto.y)) return;
-      if (!coger(paso ?? (deLado < 0 ? 'siguiente' : 'anterior'), puesto.y)) {
+      // Con el dedo quieto un momento, el navegador elige una palabra, y al moverlo, las que siguen.
+      if (elegido() !== puesto.elegido || !coger(paso ?? (deLado < 0 ? 'siguiente' : 'anterior'), puesto)) {
         puesto = null;
         return;
       }
@@ -50,12 +71,21 @@ export function seguirElPuntero(
     llevar(evento.clientX, evento.timeStamp);
   });
 
-  const levantar = (): void => {
-    if (llevando && puesto !== null) soltar();
+  const acabar =
+    (como: (cuando: number) => void) =>
+    ({ pointerId, timeStamp }: PointerEvent): void => {
+      if (puesto?.id !== pointerId) return;
+      if (llevando) como(timeStamp);
+      puesto = null;
+    };
+  donde.addEventListener('pointerup', acabar(soltar));
+  donde.addEventListener('pointercancel', acabar(dejar));
+  // Un segundo dedo, caiga donde caiga, es para ampliar.
+  window.addEventListener('pointerdown', ({ isPrimary }) => {
+    if (isPrimary || puesto === null) return;
+    if (llevando) dejar();
     puesto = null;
-  };
-  donde.addEventListener('pointerup', levantar);
-  donde.addEventListener('pointercancel', levantar);
+  });
 
   // Lo que acaba de ser un arrastre no es también un clic.
   donde.addEventListener('click', (evento) => {

@@ -66,7 +66,7 @@ Una llamada al sistema no salta directamente a una dirección del núcleo. La in
 
 Si un programa de usuario intenta leer directamente memoria del núcleo, la MMU dispara una excepción antes de que el dato llegue a ningún registro. Consulta también el [manual de páginas de Linux](https://man7.org/linux/man-pages/man2/fork.2.html) para ver las garantías de POSIX sobre `fork`.
 
-## Lo que cuenta el núcleo de un proceso
+## Lo que cuenta Linux de un proceso en x86-64
 
 Cada fila de esta tabla sale de un campo de `/proc/self/status`, que es donde Linux enseña a cualquiera lo que sabe de un proceso sin tener que leer su memoria:
 

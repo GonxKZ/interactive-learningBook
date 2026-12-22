@@ -1,0 +1,32 @@
+{
+  "id": "tipo-efectivo-y-aliasing/vecinos",
+  "titulo": "Dos punteros iguales que no leen lo mismo",
+  "archivos": [
+    "vecinos.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra vecinos.c -o vecinos && ./vecinos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11 2"
+        }
+      }
+    },
+    {
+      "id": "sin-regla",
+      "titulo": "GCC con -O2 y sin la regla de los tipos",
+      "orden": "gcc -std=c23 -O2 -fno-strict-aliasing vecinos.c -o vecinos && ./vecinos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

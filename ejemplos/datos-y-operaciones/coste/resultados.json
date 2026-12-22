@@ -1,0 +1,37 @@
+{
+  "id": "datos-y-operaciones/coste",
+  "huella": "890cad114ecb33611f917d8945bc3836e2a3f014cdbfdd38922721abf8aa0688",
+  "huellas": {
+    "manifiesto": "5f405d1ef19d8dabf23e5116b38f0b4da339e4271f8bedb7c33fa84ac8a916cf",
+    "archivos": [
+      {
+        "nombre": "coste.c",
+        "huella": "2708ef9554537b10315445301cbc2292781124f32eadcd6ee399e4c18dd4327e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:46.321Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 coste.c -o coste && taskset -c 2 ./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "directa                         1.42 ns\ntabla, siempre la misma         1.46 ns\ntabla, una y una                7.62 ns\ntabla, una y una, con un if     1.59 ns\ntabla, al azar                  4.73 ns\n",
+      "errores": ""
+    },
+    {
+      "id": "mitigaciones",
+      "orden": "cat /sys/devices/system/cpu/vulnerabilities/spectre_v2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Mitigation: Enhanced / Automatic IBRS; IBPB: conditional; STIBP: always-on; PBRSB-eIBRS: Not affected; BHI: Not affected\n",
+      "errores": ""
+    }
+  ]
+}

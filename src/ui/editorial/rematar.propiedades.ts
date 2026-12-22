@@ -18,7 +18,15 @@ describe('pegar las llamadas', () => {
       fc.property(fc.array(pieza, { maxLength: 20 }), (piezas) => {
         const html = piezas.map(({ texto }) => texto).join('');
         const pegado = pegarLlamadas(html);
-        expect(sinComas(pegado)).toBe(sinEspaciosAntes(html));
+        // Cambia el orden dentro de cada grupo; el texto y las llamadas son los mismos.
+        const letras = (texto: string): string => Array.from(texto).toSorted().join('');
+        expect(letras(sinComas(pegado))).toBe(letras(sinEspaciosAntes(html)));
+        const numeros = [
+          ...pegado.matchAll(
+            /<sup>(\d)<\/sup><\/a>(?=<span class="ed-f-coma"[^>]*>,<\/span><a[^>]*><sup>(\d))/gu,
+          ),
+        ];
+        for (const [, uno, otro] of numeros) expect(Number(uno)).toBeLessThanOrEqual(Number(otro));
         const comas = pegado.split('<span class="ed-f-coma"').length - 1;
         const seguidas = sinEspaciosAntes(html).split('</a><a class="ed-f"').length - 1;
         expect(comas).toBe(seguidas);

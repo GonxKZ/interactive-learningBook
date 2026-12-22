@@ -134,16 +134,17 @@
   }
 
   /*
-   * Un trozo corto no se parte entre dos renglones, ni se separa de su coma. Va en una caja para que, si aun
-   * así no cabe (un teléfono estrecho con la letra al 200 %), se parta por dentro y no se salga.
+   * Lo que va entero en su renglón: un trozo corto de código con su coma, o un nombre como «Cortex-M4». El
+   * código va en una caja para que, si aun así no cabe (un teléfono estrecho con la letra al 200 %), se parta
+   * por dentro y no se salga.
    */
-  .prosa .entero {
+  .entero {
     white-space: nowrap;
   }
 
   .prosa .entero > code {
     display: inline-block;
-    max-inline-size: calc(100% - 1ch);
+    max-inline-size: 100%;
     line-height: 1.2;
     vertical-align: baseline;
     white-space: normal;

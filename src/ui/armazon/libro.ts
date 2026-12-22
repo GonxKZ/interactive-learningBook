@@ -29,6 +29,10 @@ import { atenderMandos } from './mandos.ts';
 
 /** Lo que se espera, como mucho, a quien tenga algo levantado de la página. */
 const ESPERA = 300;
+/** Lo que se mueve el dedo hasta que el borde de la hoja lo alcanza, en anchos de página. */
+const ALCANZA = 0.3;
+/** Lo que tiene que estar quieto el dedo, en milisegundos, para que la hoja se suelte sin impulso. */
+const PARADA = 90;
 /** Lo que se mueve con el dedo por su cuenta. Un enlace no: deslizar desde él también pasa la página. */
 const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
@@ -139,7 +143,8 @@ export function abrirLibro(libro: HTMLElement): void {
       : [[adornos[1], primera]];
 
   function mostrar(primera: number): void {
-    paginas.scrollLeft = (primera - 1) * ancho;
+    // También arriba: al ir a un apartado, el navegador puede haber bajado la página unos píxeles.
+    paginas.scrollTo({ left: (primera - 1) * ancho, top: 0, behavior: 'instant' });
     for (const [adorno, cual] of lados(primera)) vestir(adorno, cual);
   }
 
@@ -340,8 +345,14 @@ export function abrirLibro(libro: HTMLElement): void {
   // — Coger la hoja ————————————————————————————————————————————————————————
   /** Cuándo se movió por última vez la hoja que se lleva con el dedo. */
   let movida = 0;
+  let cogidaEn = 0;
+  /** Hasta dónde tendría que llegar la hoja para que su borde esté bajo el dedo. Con una página, se va por la izquierda. */
+  const hastaElDedo = (x: number): number => {
+    const { right, width } = hojasDelLibro.getBoundingClientRect();
+    return (right - x) / (hojas === 2 ? width : 1.15 * width);
+  };
   const conElDedo: QueHacer = {
-    coger: (paso, y) => {
+    coger: (paso, { x, y, cuando }) => {
       const destino = moverse(paso, { pagina, total, hojas });
       if (typeof destino === 'string') return false;
       vuelo?.acabar(cumplida(vuelo));
@@ -352,23 +363,34 @@ export function abrirLibro(libro: HTMLElement): void {
       }
       vuelo = levantar(destino, (y - hojasDelLibro.getBoundingClientRect().top) / alto);
       vuelo.cogida = true;
-      movida = 0;
+      // Un golpe muy rápido puede llegar en un solo aviso: su velocidad se cuenta desde que se posó el dedo.
+      movida = cuando;
+      cogidaEn = x;
       return true;
     },
     llevar: (x, cuando) => {
       if (vuelo === null) return;
-      const { right, width } = hojasDelLibro.getBoundingClientRect();
-      // Con una sola página, la hoja se va por el borde izquierdo de la pantalla.
-      const avance = Math.min(1, Math.max(0, (right - x) / (hojas === 2 ? width : 1.15 * width)));
+      // Cogida por mitad del texto, el borde de la hoja está lejos del dedo: lo alcanza en el primer tramo.
+      const lejos = hastaElDedo(cogidaEn) - (vuelo.adelante ? 0 : 1);
+      const falta = Math.max(0, 1 - Math.abs(x - cogidaEn) / (ALCANZA * ancho));
+      const avance = Math.min(1, Math.max(0, hastaElDedo(x) - lejos * falta));
       const dt = (cuando - movida) / 1000;
-      const ahora = movida === 0 || dt <= 0 ? 0 : (avance - vuelo.caida.avance) / dt;
+      const ahora = dt <= 0 ? vuelo.caida.velocidad : (avance - vuelo.caida.avance) / dt;
       movida = cuando;
       vuelo.caida = { avance, velocidad: 0.6 * vuelo.caida.velocidad + 0.4 * ahora };
       vuelo.hoja.poner(avance);
     },
-    soltar: () => {
+    dejar: () => {
       if (vuelo === null) return;
-      const { avance, velocidad } = vuelo.caida;
+      vuelo.cogida = false;
+      vuelo.meta = vuelo.adelante ? 0 : 1;
+      dejarCaer();
+    },
+    soltar: (cuando) => {
+      if (vuelo === null) return;
+      const { avance } = vuelo.caida;
+      // Si el dedo se ha parado antes de levantarse, no hay impulso.
+      const velocidad = cuando - movida > PARADA ? 0 : vuelo.caida.velocidad;
       vuelo.cogida = false;
       vuelo.meta = alSoltar(avance, velocidad) ? 1 : 0;
       vuelo.caida = { avance, velocidad: Math.min(6, Math.max(-6, velocidad)) };
@@ -378,13 +400,32 @@ export function abrirLibro(libro: HTMLElement): void {
   for (const agarre of agarres) {
     const paso = agarre.dataset['paso'] === 'siguiente' ? 'siguiente' : 'anterior';
     seguirElPuntero(agarre, { umbral: 4, paso }, conElDedo);
+    // Tirar de la esquina con el ratón no va eligiendo el texto por el que pasa.
+    agarre.addEventListener('mousedown', (evento) => {
+      evento.preventDefault();
+    });
+    // Al tocar cerca, Chrome lleva el clic al botón más próximo: solo cuenta si el dedo se posó en él.
+    let posado = false;
+    document.addEventListener(
+      'pointerdown',
+      ({ target }) => {
+        posado = target instanceof Node && agarre.contains(target);
+      },
+      { capture: true },
+    );
     agarre.addEventListener('click', (evento) => {
+      if (evento.detail !== 0 && !posado) return;
       const { top } = hojasDelLibro.getBoundingClientRect();
       // Con el teclado no hay altura: se pasa por la esquina de abajo.
       pasar(paso, evento.detail === 0 ? undefined : (evento.clientY - top) / alto);
     });
   }
   // Con el dedo vale cualquier parte de la página que no sea de otro. Con el ratón, no: ahí se selecciona.
+  /** Con la página ampliada, el dedo sirve para moverse por ella. */
+  const ampliada = (): boolean => (window.visualViewport?.scale ?? 1) > 1.01;
+  window.visualViewport?.addEventListener('resize', () => {
+    document.documentElement.toggleAttribute('data-ampliada', ampliada());
+  });
   /** Una tabla más ancha que la página se lleva de lado con el dedo: ahí no se coge la hoja. */
   const seDesplaza = (elemento: Element): boolean => {
     const marco = elemento.closest('.tabla, .ed-comparativa-marco');
@@ -392,6 +433,7 @@ export function abrirLibro(libro: HTMLElement): void {
   };
   const ajeno = ({ pointerType, target }: PointerEvent): boolean =>
     pointerType === 'mouse' ||
+    ampliada() ||
     (target instanceof Element && (target.closest(AJENOS) !== null || seDesplaza(target)));
   seguirElPuntero(paginas, { umbral: 10, ajeno }, conElDedo);
   atenderMandos(libro, pasar);
@@ -419,7 +461,11 @@ export function abrirLibro(libro: HTMLElement): void {
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });
   paginas.addEventListener('scroll', () => {
-    if (vuelo !== null || Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) return;
+    if (vuelo !== null) return;
+    if (Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) {
+      if (paginas.scrollTop !== 0) mostrar(pagina);
+      return;
+    }
     // Al buscar en la página, el navegador deja en el centro lo que ha encontrado.
     const { left, width } = paginas.getBoundingClientRect();
     quedarse(pliegoDe(paginaEn(left + width / 2), hojas));

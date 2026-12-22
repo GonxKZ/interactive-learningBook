@@ -25,7 +25,6 @@ A la vez hay cosas que no se pueden perder: que se lea sin JavaScript, que un le
 - **Partir el texto en páginas con JavaScript**, como hacen las bibliotecas de libros que se hojean. El texto no aparece hasta que acaba el reparto, cada cambio de letra obliga a repetirlo y sin JavaScript no hay libro.
 - **Páginas ya cortadas en el servidor.** Una página del servidor mide lo mismo para todos. En un teléfono habría que hacerla más pequeña hasta no poder leerla.
 - **Fotografiar la página y doblar la foto en un lienzo.** La letra se ve borrosa al girar y no hay forma limpia de fotografiar HTML.
-
 - **Marcar los cortes de cada palabra al construir**, con guiones que no se ven (U+00AD). El texto queda igual en todos los navegadores, pero Chrome entrega esas marcas a los lectores de pantalla: en un capítulo las llevaban 1735 nodos del árbol de accesibilidad. También habría que quitarlas de lo que se copia y de lo que se busca.
 
 ## Consecuencias

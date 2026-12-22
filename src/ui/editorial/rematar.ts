@@ -8,16 +8,23 @@
 
 const LLAMADA = '<a class="ed-f"';
 const ESPACIO_ANTES = new RegExp(`\\s+(?=${LLAMADA})`, 'gu');
-const SEGUIDAS = new RegExp(`(${LLAMADA}[^>]*>[\\s\\S]*?</a>)(?=${LLAMADA})`, 'gu');
+/** Hasta su propio cierre: si no, un grupo podría llevarse lo que hay entre dos llamadas que no van seguidas. */
+const ENTERA = `${LLAMADA}[^>]*>(?:(?!</a>)[\\s\\S])*</a>`;
+const UNA = new RegExp(ENTERA, 'gu');
+const SEGUIDAS = new RegExp(`(?:${ENTERA}){2,}`, 'gu');
+const COMA = '<span class="ed-f-coma" aria-hidden="true">,</span>';
+const numeroDe = (llamada: string): number => Number(/<sup\b[^>]*>(\d+)</u.exec(llamada)?.[1]);
 
 /**
- * Pega cada llamada a una fuente a la palabra que la precede, como una nota, y separa con una coma dos
- * llamadas seguidas para que «1» y «2» no se lean «12».
+ * Pega cada llamada a una fuente a la palabra que la precede, como una nota. Las que van seguidas se ponen
+ * de menor a mayor y se separan con una coma, para que «1» y «2» no se lean «12».
  */
 export function pegarLlamadas(html: string): string {
   return html
     .replace(ESPACIO_ANTES, '')
-    .replace(SEGUIDAS, '$1<span class="ed-f-coma" aria-hidden="true">,</span>');
+    .replace(SEGUIDAS, (seguidas) =>
+      (seguidas.match(UNA) ?? []).toSorted((una, otra) => numeroDe(una) - numeroDe(otra)).join(COMA),
+    );
 }
 
 const MARCA_DE_TEMA = /<span hidden data-tema="([^"]*)"><\/span>/gu;

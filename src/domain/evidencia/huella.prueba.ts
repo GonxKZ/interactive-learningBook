@@ -31,6 +31,13 @@ describe('JSON canónico', () => {
     );
   });
 
+  it('escapa las comillas y las barras de las claves, y las ordena como a las demás', () => {
+    // Solo se mira el texto: `JSON.parse` confunde estas claves (lo cuenta huella.propiedades.ts).
+    expect(jsonCanonico({ '\\': 2, '"': 1, a: { 'x\\"y': 3 } })).toBe(
+      String.raw`{"\"":1,"\\":2,"a":{"x\\\"y":3}}`,
+    );
+  });
+
   it('una propiedad sin valor no aparece, como en JSON', () => {
     expect(jsonCanonico({ a: undefined, b: 1 })).toBe('{"b":1}');
   });

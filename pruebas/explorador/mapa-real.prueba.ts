@@ -107,7 +107,8 @@ describe('el mapa de verdad', () => {
     expect(conCodigo.length).toBeGreaterThan(10);
     for (const { id, pregunta } of conCodigo) {
       const llana = sinMarcas(pregunta);
-      expect(llana, id).not.toMatch(/`|\[\[|\]\]/u);
+      // Los corchetes dobles pueden ser del código, como en [[nodiscard]].
+      expect(llana, id).not.toContain('`');
       expect(buscarPreguntas(mapa, llana).map((una) => una.id)).toContain(id);
     }
   });

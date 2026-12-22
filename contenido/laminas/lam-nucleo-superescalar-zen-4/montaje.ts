@@ -2,8 +2,10 @@
  * Un núcleo Zen 4 abierto sobre la mesa.
  *
  * Lo que guarda cosas está hecho de fichas, y hay las que dicen las guías: 320 entradas en el búfer, 224 registros
- * físicos, 512 líneas en cada caché de primer nivel y 768 en la de operaciones. Una instrucción es una pastilla
- * que viaja de pieza en pieza según el recorrido.
+ * físicos, 512 líneas en cada caché de primer nivel y 768 en la de operaciones. Los 96 sitios de los planificadores
+ * son de LLVM, porque AMD no los publica, y el predictor va sin escala.
+ *
+ * La instrucción que se sigue es una pastilla. Está donde está ella, aunque el paso hable de otra pieza.
  *
  * El programa entra por el fondo y sale por delante. A la derecha queda lo que toca la memoria.
  */
@@ -126,7 +128,6 @@ const CENTRO: readonly Solido[] = [
   bandeja(PIEZAS.renombrado, 0.4),
   fichas('nombres', PIEZAS.renombrado, { cuantas: [2, 8], alto: 0.4, material: 'papel', tono: 0.2 }),
   bandeja(PIEZAS.bufer, 0.1),
-  fichas('entradas', PIEZAS.bufer, { cuantas: [40, 8], alto: 0.6, material: 'papel' }),
   bandeja(PIEZAS.retiro, 0.5),
   fichas('se-retiran', PIEZAS.retiro, { cuantas: [1, 8], alto: 0.3, material: 'cobre' }),
   bandeja(PIEZAS.planificadores, 0.4),
@@ -158,14 +159,14 @@ const MEMORIA: readonly Solido[] = [
 
 const DELANTE = 14.5;
 const UNIDADES = [
-  { id: 'alu-0', pieza: 'alu-0', x: -23, texto: '÷ +' },
-  { id: 'alu-1', pieza: 'alu-1', x: -20, texto: '× +' },
-  { id: 'alu-2', pieza: 'alu-2-y-3', x: -17, texto: '+' },
-  { id: 'alu-3', pieza: 'alu-2-y-3', x: -14, texto: '+' },
-  { id: 'saltos', pieza: 'saltos', x: -11, texto: 'jnz' },
-  { id: 'direccion-0', pieza: 'direcciones', x: -8, texto: '[ ]' },
-  { id: 'direccion-1', pieza: 'direcciones', x: -5, texto: '[ ]' },
-  { id: 'direccion-2', pieza: 'direcciones', x: -2, texto: '[ ]' },
+  { id: 'alu-0', pieza: 'alu-0', x: -23, hace: ['÷ +', 'jnz'] },
+  { id: 'alu-1', pieza: 'alu-1', x: -20, hace: ['× +'] },
+  { id: 'alu-2', pieza: 'alu-2-y-3', x: -17, hace: ['+'] },
+  { id: 'alu-3', pieza: 'alu-2-y-3', x: -14, hace: ['+'] },
+  { id: 'saltos', pieza: 'saltos', x: -11, hace: ['jnz'] },
+  { id: 'direccion-0', pieza: 'direcciones', x: -8, hace: ['[ ]'] },
+  { id: 'direccion-1', pieza: 'direcciones', x: -5, hace: ['[ ]'] },
+  { id: 'direccion-2', pieza: 'direcciones', x: -2, hace: ['[ ]'] },
 ] as const;
 
 const TRABAJO: readonly Solido[] = [
@@ -180,7 +181,7 @@ const TRABAJO: readonly Solido[] = [
     aparte: [0, 2, 0],
     turno: 0.65,
   },
-  ...UNIDADES.map(({ id, pieza, x, texto }, lugar): Solido => ({
+  ...UNIDADES.map(({ id, pieza, x, hace }, lugar): Solido => ({
     id,
     pieza,
     forma: 'caja',
@@ -190,7 +191,12 @@ const TRABAJO: readonly Solido[] = [
     tono: 0.6,
     aparte: [0, 3.4 + 0.25 * lugar, 0],
     turno: 0.68 + 0.01 * lugar,
-    impresos: impreso(texto, 1),
+    impresos: hace.map((texto, linea) => ({
+      texto,
+      en: [0, (linea - (hace.length - 1) / 2) * 1.5],
+      cuerpo: 1,
+      letra: 'codigo',
+    })),
   })),
   {
     id: 'tubos',
@@ -243,20 +249,31 @@ const PARADAS: Readonly<Record<string, readonly [x: number, z: number]>> = {
 const NOMBRES = {
   'una-suma': 'add rax, rsi',
   'una-lectura-que-falla': 'mov rax, [rdi]',
-  'un-salto-mal-predicho': 'jne',
+  'un-salto-mal-predicho': 'jnz',
 } as const satisfies Record<Estado['recorrido'], string>;
 
 const pasosDe = (recorrido: Estado['recorrido']) =>
   lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
 
-/** La instrucción que se sigue. Espera a la entrada mientras no empieza el recorrido. */
-function pastilla({ recorrido, paso }: Estado): Solido {
-  const pieza = paso === null ? undefined : pasosDe(recorrido)[paso]?.pieza;
-  const [x, z] = (pieza === undefined ? undefined : PARADAS[pieza]) ?? [-14, FRENTE - 4];
-  const texto = NOMBRES[recorrido];
+/** Los pasos de los otros dos recorridos en los que la instrucción ya no se mueve, aunque lo demás siga. */
+const LECTURA = { falta: 2, adelantan: 3, terminan: 4, lleno: 5 } as const;
+const SALTO = { entran: 1, resuelto: 2, tirado: 3 } as const;
+
+/** En qué pieza está la instrucción que se sigue. A la entrada, mientras no empieza el recorrido. */
+export function dondeEsta({ recorrido, paso }: Estado): string {
+  if (paso === null) return 'frente';
+  if (recorrido === 'una-lectura-que-falla' && paso >= LECTURA.falta) return 'cache-de-datos';
+  if (recorrido === 'un-salto-mal-predicho' && paso >= SALTO.resuelto) return 'saltos';
+  return pasosDe(recorrido)[paso]?.pieza ?? 'frente';
+}
+
+function pastilla(estado: Estado): Solido {
+  const pieza = dondeEsta(estado);
+  const [x, z] = PARADAS[pieza] ?? [-14, FRENTE - 4];
+  const texto = NOMBRES[estado.recorrido];
   return {
     id: 'instruccion',
-    ...(pieza === undefined ? {} : { pieza }),
+    pieza,
     forma: 'caja',
     en: [x, ENCIMA + 1.7, z],
     mide: [texto.length * 0.62 + 1, 0.4, 1.7],
@@ -265,6 +282,99 @@ function pastilla({ recorrido, paso }: Estado): Solido {
     aparte: [0, 3, 0],
     turno: 0.5,
     impresos: impreso(texto, 1),
+  };
+}
+
+/** Las que no necesitan el dato: salen de las colas, se hacen y se quedan en el búfer sin poder retirarse. */
+function lasDemas({ recorrido, paso }: Estado): readonly Solido[] {
+  if (recorrido !== 'una-lectura-que-falla') return [];
+  const ahora = paso ?? 0;
+  return (
+    [
+      { texto: 'imul', unidad: UNIDADES[1] },
+      { texto: 'add', unidad: UNIDADES[2] },
+      { texto: 'cmp', unidad: UNIDADES[3] },
+    ] as const
+  ).map(({ texto, unidad }, lugar): Solido => {
+    const [pieza, x, z] =
+      ahora >= LECTURA.terminan
+        ? [PIEZAS.bufer.pieza, PIEZAS.bufer.en[0] + 9 - 5 * lugar, PIEZAS.bufer.en[1]]
+        : ahora >= LECTURA.adelantan
+          ? [unidad.pieza, unidad.x, DELANTE]
+          : [
+              PIEZAS.planificadores.pieza,
+              PIEZAS.planificadores.en[0] + 5 * (lugar - 1),
+              PIEZAS.planificadores.en[1],
+            ];
+    return {
+      id: `otra-${texto}`,
+      pieza,
+      forma: 'caja',
+      en: [x, ENCIMA + 1.3, z],
+      mide: [2.8, 0.3, 1.5],
+      material: 'papel',
+      tono: 0.3,
+      aparte: [0, 6, 0],
+      turno: 0.75,
+      impresos: impreso(texto, 0.9),
+    };
+  });
+}
+
+const ENTRADAS = { columnas: 40, filas: 8 } as const;
+
+interface Ocupacion {
+  /** Cuántas entradas hay ocupadas, contando desde la más antigua. */
+  readonly hasta: number;
+  /** El sitio de la instrucción que se sigue, si ya ha entrado. */
+  readonly suya: number | null;
+  /** Desde dónde sobran, porque son de la rama que no era. */
+  readonly sobran?: number;
+}
+
+/**
+ * Lo lleno que está el búfer. Las cantidades son un ejemplo, menos las 320 del final de la lectura. La más antigua
+ * está a la derecha, junto al retiro, y cada columna son las ocho que pueden retirarse a la vez.
+ */
+function ocupacion({ recorrido, paso }: Estado): Ocupacion {
+  const ahora = paso ?? -1;
+  switch (recorrido) {
+    case 'una-lectura-que-falla':
+      return { hasta: [8, 24, 48, 120, 240, 320][ahora] ?? 0, suya: ahora < 0 ? null : 0 };
+    case 'un-salto-mal-predicho':
+      if (ahora < SALTO.entran) return { hasta: 40, suya: null };
+      return ahora < SALTO.tirado ? { hasta: 110, suya: 40, sobran: 41 } : { hasta: 41, suya: 40 };
+    case 'una-suma': {
+      const pasos = pasosDe(recorrido);
+      if (ahora < pasos.findIndex(({ pieza }) => pieza === 'bufer')) return { hasta: 160, suya: null };
+      return ahora === pasos.length - 1 ? { hasta: 160, suya: 3 } : { hasta: 161, suya: 160 };
+    }
+  }
+}
+
+/** Las 320 entradas, cada una con su luz. */
+function entradas(estado: Estado): Solido {
+  const { hasta, suya, sobran = hasta } = ocupacion(estado);
+  const { columnas, filas } = ENTRADAS;
+  const luces = new Uint8Array(columnas * filas);
+  for (let cual = 0; cual < hasta; cual++) {
+    const columna = columnas - 1 - Math.floor(cual / filas);
+    luces[(cual % filas) * columnas + columna] = cual === suya ? 255 : cual >= sobran ? 170 : 70;
+  }
+  const solido = fichas('entradas', PIEZAS.bufer, {
+    cuantas: [columnas, filas],
+    alto: 0.6,
+    material: 'papel',
+  });
+  const recorridos = lamina.recorridos.findIndex(({ id }) => id === estado.recorrido);
+  return {
+    ...solido,
+    copias: {
+      cuantas: [columnas, 1, filas],
+      paso: solido.copias?.paso ?? [0, 0, 0],
+      luces,
+      edicion: 20 * recorridos + (estado.paso ?? -1) + 2,
+    },
   };
 }
 
@@ -283,6 +393,6 @@ export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.01,
     pose: { mira: [0, 0, 1], distancia: 104, grados: -14, altura: 50 },
-    solidos: [...QUIETOS.map(conLuz), pastilla(estado)],
+    solidos: [...[...QUIETOS, ...lasDemas(estado)].map(conLuz), entradas(estado), pastilla(estado)],
   };
 }

@@ -13,6 +13,7 @@ const lamina: Lamina = {
     'AMD publica las cantidades y las conexiones principales, y no cómo es cada circuito por dentro.',
     'Dibuja un solo hilo. Con dos, el búfer de reordenación se parte por la mitad y las unidades se comparten.',
     'No dibuja la traducción de direcciones ni la caché de nivel 2 y las siguientes.',
+    'El predictor está dibujado sin escala. Lo lleno que se ve el búfer en cada paso es un ejemplo, menos cuando llega a las 320 entradas.',
   ],
   fuentes: [amd('§2.4 y fig. 4, págs. 15 y 16'), amd('§2.10, págs. 32 a 34'), agner('§24, págs. 248 a 253')],
   piezas: [
@@ -200,6 +201,12 @@ const lamina: Lamina = {
           valor: '6 en total y 2 cada una',
           categoria: 'implementacion',
           cita: amd('§2.10.1, pág. 33'),
+        },
+        {
+          nombre: 'Sitios',
+          valor: '24 en cada cola',
+          categoria: 'implementacion',
+          matiz: 'según la descripción de Zen 4 que lleva LLVM 21, porque AMD no lo publica',
         },
       ],
       cita: amd('§2.10.1, pág. 33'),

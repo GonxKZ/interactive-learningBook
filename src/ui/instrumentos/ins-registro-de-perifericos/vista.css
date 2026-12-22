@@ -194,7 +194,7 @@
   .registro-acceso {
     justify-content: center;
     min-inline-size: 1.5rem;
-    padding-inline: 0;
+    padding-inline: 1px;
     color: var(--tinta-secundaria);
     white-space: nowrap;
   }

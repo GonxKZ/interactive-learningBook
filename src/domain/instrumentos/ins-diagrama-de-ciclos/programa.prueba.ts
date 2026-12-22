@@ -46,9 +46,18 @@ describe('leer una instrucción', () => {
     'lw t0, a0',
     'addi t0, a0, uno',
     'sw t0, 1(a0',
+    'addi t0, a0, 2048',
+    'addi t0, a0, -2049',
+    'lw t0, 2048(a0)',
+    'sw t0, -2049(a0)',
   ])('no se inventa nada con «%s»', (texto) => {
     expect(leerInstruccion(texto)).toBeNull();
   });
+});
+
+it('el inmediato llega hasta donde dan sus 12 bits', () => {
+  expect(leer('addi t0, a0, 2047').inmediato).toBe(2047);
+  expect(leer('lw t0, -2048(a0)').inmediato).toBe(-2048);
 });
 
 describe('lo que calcula un programa', () => {
@@ -83,6 +92,19 @@ describe('lo que calcula un programa', () => {
   });
 });
 
+describe('de dónde salen las direcciones', () => {
+  it('un puntero que avanza sigue siendo el mismo', () => {
+    expect(loQueCalcula(programa('sw a1, 0(a0)', 'addi a0, a0, 4', 'lw t0, 4(a0)')).bases).toEqual(['a0']);
+  });
+
+  it('dos registros distintos son dos', () => {
+    expect(loQueCalcula(programa('sw a1, 0(a0)', 'lw t0, 0(a1)', 'add t1, a2, a3')).bases).toEqual([
+      'a0',
+      'a1',
+    ]);
+  });
+});
+
 describe('dos programas que calculan lo mismo', () => {
   const original = programa('lw a0, 0(a0)', 'add a0, a0, a1', 'addi a1, a1, 9', 'xor a0, a0, a1');
 
@@ -94,6 +116,34 @@ describe('dos programas que calculan lo mismo', () => {
   it('es lo mismo si además se le cambia el registro', () => {
     const movido = programa('lw a0, 0(a0)', 'addi a2, a1, 9', 'add a0, a0, a1', 'xor a0, a0, a2');
     expect(calculaLoMismo(original, movido, ['a0'])).toBe(true);
+  });
+
+  it('una suma y una O exclusiva dan lo mismo con los operandos al revés, y una resta no', () => {
+    const alReves = (operacion: string): boolean =>
+      calculaLoMismo(
+        programa('lw t0, 0(a0)', `${operacion} t1, t0, a1`),
+        programa('lw t0, 0(a0)', `${operacion} t1, a1, t0`),
+        ['t1'],
+      );
+    expect(['add', 'xor', 'sub'].map(alReves)).toEqual([true, true, false]);
+  });
+
+  it('se enseña como se escribió, aunque se compare de otra manera', () => {
+    const calculo = loQueCalcula(programa('lw t0, 0(a0)', 'add t1, t0, a1', 'xor t2, a1, a0'));
+    expect(calculo.registros.t1).toBe('[a0] + a1');
+    expect(calculo.registros.t2).toBe('a1 ^ a0');
+  });
+
+  it('sumar cero a una cuenta la deja como estaba', () => {
+    const uno = programa('add t0, a0, a1');
+    expect(calculaLoMismo(uno, programa('add t0, a0, a1', 'addi t0, t0, 0'), ['t0'])).toBe(true);
+  });
+
+  it('una dirección hecha con una suma es la misma con los operandos al revés', () => {
+    const uno = programa('add t0, a0, a1', 'sw a2, 4(t0)', 'lw t1, 4(t0)');
+    const otro = programa('add t0, a1, a0', 'sw a2, 4(t0)', 'lw t1, 4(t0)');
+    expect(calculaLoMismo(uno, otro, ['t0', 't1'])).toBe(true);
+    expect(loQueCalcula(otro).memoria).toEqual({ '(a1 + a0) + 4': 'a2' });
   });
 
   it('un registro que nadie escribe vale lo del principio', () => {

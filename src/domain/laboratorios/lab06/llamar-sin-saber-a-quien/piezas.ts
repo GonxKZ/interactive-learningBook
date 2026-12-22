@@ -3,13 +3,14 @@ import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
 import { escribirDireccion, escribirNumero, escribirOctetos } from '../comun/bytes.ts';
+import { contar } from '../comun/frases.ts';
 import { memoriaDeLosDatos, memoriaDeLosTipos } from './cuentas.ts';
 import type { Estado } from './estado.ts';
 import { explicarBloque, explicarFranja, explicarFuncion, explicarPalabra } from './explicar.ts';
 import { leerPalabra } from './leer.ts';
 import { funcionActual, ordenPendiente, queHayEn } from './maquina.ts';
 import type { Franja } from './maquina.ts';
-import { contar, de, enFrase, nombreDeFuncion } from './nombres.ts';
+import { de, enFrase, nombreDeFuncion } from './nombres.ts';
 import type { Bloque, Funcion, Palabra, PapelDeBloque } from './tipos.ts';
 
 export const piezas = ({ franjas }: Estado): readonly IdPieza[] => franjas.map(({ id }) => id);

@@ -6,6 +6,8 @@
  */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { Motor, Transicion } from '../../nucleo/motor.ts';
+import { LENGUAJES } from '../comun/frases.ts';
+import type { Lenguaje } from '../comun/frases.ts';
 import { describir } from './describir.ts';
 import { haTerminado, quedanLlamadas, todasAcabadas } from './estado.ts';
 import type { Estado } from './estado.ts';
@@ -21,11 +23,11 @@ import {
 import type { Franja } from './maquina.ts';
 import { crearMundo } from './mundo/mundo.ts';
 import { narrar } from './narrar.ts';
-import { LENGUAJES, nombreDeModo } from './nombres.ts';
+import { nombreDeModo } from './nombres.ts';
 import { examinar, nombreDePieza, piezas } from './piezas.ts';
 import type { Accion, Suceso } from './sucesos.ts';
 import { OPERACIONES } from './tipos.ts';
-import type { Configuracion, Lenguaje } from './tipos.ts';
+import type { Configuracion } from './tipos.ts';
 
 function iniciar(pedida: Configuracion): Estado {
   const operaciones = Math.min(OPERACIONES.length, Math.max(1, Math.trunc(pedida.operaciones)));

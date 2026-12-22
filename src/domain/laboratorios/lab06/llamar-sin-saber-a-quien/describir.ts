@@ -1,7 +1,7 @@
 /** Cómo se llama cada acción antes de hacerla. */
+import { enumerar } from '../comun/frases.ts';
 import type { Estado } from './estado.ts';
 import { haTerminado, todasAcabadas } from './estado.ts';
-import { enumerar } from './nombres.ts';
 import { nombreDePieza } from './piezas.ts';
 import type { Accion } from './sucesos.ts';
 

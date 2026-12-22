@@ -3,10 +3,10 @@ import type { Escenario } from '../../nucleo/motor.ts';
 import { escribirNumero } from '../comun/bytes.ts';
 import { tiposDe } from '../comun/figuras.ts';
 import type { Figura } from '../comun/figuras.ts';
+import { contar, enumerar } from '../comun/frases.ts';
 import { copiasDelBucle, memoriaDeLosDatos, memoriaDeLosTipos, tamanoDelObjeto } from './cuentas.ts';
 import type { Estado } from './estado.ts';
 import type { Franja } from './maquina.ts';
-import { contar, enumerar } from './nombres.ts';
 import type { Accion } from './sucesos.ts';
 import type { Configuracion, Modo } from './tipos.ts';
 

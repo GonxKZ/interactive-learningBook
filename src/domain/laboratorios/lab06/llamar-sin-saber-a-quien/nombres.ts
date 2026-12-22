@@ -1,12 +1,5 @@
 /** Cómo se llama cada cosa de la mesa dentro de una frase. */
-import type { Funcion, Lenguaje, Modo } from './tipos.ts';
-
-export const LENGUAJES: Readonly<Record<Lenguaje, string>> = {
-  c: 'C',
-  cpp: 'C++',
-  java: 'Java',
-  rust: 'Rust',
-};
+import type { Funcion, Modo } from './tipos.ts';
 
 /** El nombre completo, para cuando el mismo lenguaje sale dos veces. */
 export function nombreDeModo(modo: Modo): string {
@@ -60,14 +53,3 @@ export const de = (nombre: string): string => `de ${enFrase(nombre)}`.replace(/^
 
 /** «a la tabla…», «al ajuste…». */
 export const a = (nombre: string): string => `a ${enFrase(nombre)}`.replace(/^a el /u, 'al ');
-
-/** «a, b y c», con «e» delante de una i. */
-export function enumerar(partes: readonly string[]): string {
-  const ultima = partes.at(-1);
-  if (ultima === undefined) return '';
-  if (partes.length === 1) return ultima;
-  return `${partes.slice(0, -1).join(', ')} ${/^h?i/iu.test(ultima) ? 'e' : 'y'} ${ultima}`;
-}
-
-export const contar = (cuantos: number, uno: string, varios: string): string =>
-  `${cuantos} ${cuantos === 1 ? uno : varios}`;

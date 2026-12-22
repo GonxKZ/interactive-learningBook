@@ -155,15 +155,18 @@ export const demasiadoLargo = (bytes: number, maximo: number, tramo: Tramo): Err
     tramo,
   });
 
-export function comentarioDeC(comentario: string, tramo: Tramo): ErrorDeL {
+/** `sigue` dice si en esa línea hay algo más después: con `#` se quedaría dentro del comentario. */
+export function comentarioDeC(comentario: string, tramo: Tramo, sigue: boolean): ErrorDeL {
   const deUnaLinea = comentario.startsWith('//');
   const texto = comentario.replace(/^\/[/*]+\s?|\s?\*+\/$/gu, '');
   return error({
     codigo: 'comentario-de-c',
     mensaje: `Los comentarios de L no empiezan por ${deUnaLinea ? '`//`' : '`/*`'}.`,
     motivo: 'Un comentario va desde `#` hasta el final de la línea.',
-    sugerencia: 'Cambia el principio por `#`.',
+    sugerencia: sigue
+      ? 'Llévalo al final de la línea o a una línea aparte, y empiézalo por `#`.'
+      : 'Cambia el principio por `#`.',
     tramo,
-    arreglo: cambiar(tramo, texto.replace(/^/gmu, '# '), 'Escribirlo con `#`'),
+    arreglo: sigue ? null : cambiar(tramo, texto.replace(/^/gmu, '# '), 'Escribirlo con `#`'),
   });
 }

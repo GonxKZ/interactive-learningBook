@@ -1,0 +1,29 @@
+---
+/** La ficha de un término que el plan asigna a un capítulo que todavía no la ha escrito. */
+import { alcanceObligatorio } from '../alcance.ts';
+import { responsableDe } from '../consultas.ts';
+import Responsable from '../en-linea/Responsable.astro';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const { plan } = alcanceObligatorio(Astro.locals, 'FichaPendiente').libro.contenido;
+const responsable = responsableDe(plan, 'terminos', id);
+if (responsable === null) throw new Error(`Ningún capítulo del plan se encarga del término «${id}».`);
+---
+
+<article class="ed-ficha ed-ficha-termino" data-ficha-de={`termino:${id}`}>
+  <header class="ed-ficha-cabecera">
+    <p class="ed-ficha-clase">Término</p>
+    <h2 class="ed-ficha-titulo" data-ficha-titulo tabindex="-1">
+      Todavía sin escribir
+    </h2>
+  </header>
+  <p>
+    La ficha de <code>{id}</code> se está escribiendo.
+  </p>
+  <footer class="ed-ficha-pie">
+    <Responsable verbo="Lo construye" capitulo={responsable} />
+  </footer>
+</article>

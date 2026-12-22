@@ -16,6 +16,8 @@ describe('la distancia entre dos palabras', () => {
     ['abcd', 'badc', 2],
     ['ca', 'abc', 3],
     ['gato', 'perro', 4],
+    ['aab', 'baa', 2],
+    ['ab', 'ba', 1],
   ])('entre «%s» y «%s» es %d', (a, b, cuanta) => {
     expect(distancia(a, b)).toBe(cuanta);
   });
@@ -51,23 +53,36 @@ describe('el nombre más parecido', () => {
 });
 
 describe('las palabras de otros lenguajes', () => {
-  it('tienen su traducción', () => {
-    const palabras = [
-      'if',
-      'elif',
-      'true',
-      'and',
-      'println',
-      'sqrt',
-      'int',
-      'double',
-      'string',
-      'void',
-      'si',
-    ];
-    expect(palabras.map(enL)).toEqual([
-      ...['si', 'sino si', 'cierto', 'y', 'escribe', 'raiz', 'Ent', 'Num', 'Texto', 'Nada'],
-      null,
-    ]);
+  it.each([
+    ['si', 'if'],
+    ['sino', 'else'],
+    ['sino si', 'elif'],
+    ['para', 'for'],
+    ['en', 'in'],
+    ['sea', 'let const auto'],
+    ['fn', 'function def fun'],
+    ['estructura', 'struct class'],
+    ['devuelve', 'return'],
+    ['cierto', 'true verdadero'],
+    ['falso', 'false'],
+    ['y', 'and'],
+    ['o', 'or'],
+    ['no', 'not'],
+    ['escribe', 'print println printf'],
+    ['raiz', 'sqrt'],
+    ['suelo', 'floor'],
+    ['texto', 'str'],
+    ['Ent', 'int long'],
+    ['Num', 'float double'],
+    ['Bool', 'bool'],
+    ['Texto', 'string String'],
+    ['Nada', 'void'],
+  ])('`%s` es lo que en otros se escribe %s', (deL, otras) => {
+    for (const otra of otras.split(' ')) expect(enL(otra)).toBe(deL);
+  });
+
+  it('no traducen lo que ya es de L', () => {
+    expect(enL('si')).toBeNull();
+    expect(enL('')).toBeNull();
   });
 });

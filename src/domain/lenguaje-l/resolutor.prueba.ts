@@ -66,6 +66,19 @@ describe('a qué se refiere cada nombre', () => {
     expect(usosDe('a')).toEqual(['1', '3']);
   });
 
+  it('busca también en los límites de un `para` y en los campos de una estructura', () => {
+    const { usosDe, errores } = resolver(`estructura P { x: Ent }
+sea a = 1;
+fn f(b: Ent) {
+  para i en a..b { }
+  sea p = P { x: a };
+  sea q = p con { x: b };
+}`);
+    expect(errores).toEqual([]);
+    expect(usosDe('a')).toEqual(['2', '2']);
+    expect(usosDe('b')).toEqual(['3', '3']);
+  });
+
   it('una nativa se puede volver a declarar, y también `RADIO`', () => {
     const { usosDe, errores } = resolver(
       'sea RADIO = RADIO;\nfn texto(a: Ent) {}\nfn f() { texto(1); RADIO; }',

@@ -44,6 +44,10 @@ export const CATALOGO: readonly CasoDeError[] = [
   caso('corchete', 'sea a = 1; []'),
   caso('comentario-de-c', 'sea a = 1; // uno', 'sea a = 1; # uno'),
   caso('comentario-de-c', 'sea a = 1;\n/* uno\ndos */', 'sea a = 1;\n# uno\n# dos'),
+  caso('comentario-de-c', 'sea a = 1; ///uno // dos', 'sea a = 1; # uno // dos'),
+  caso('comentario-de-c', '/** uno */ sea a = 1;'),
+  caso('comentario-de-c', 'sea a = 1;\n/**uno */dos**/'),
+  caso('comentario-de-c', 'sea a = 1; /**uno **/  \nsea b = 2;', 'sea a = 1; # uno  \nsea b = 2;'),
 
   // Sintaxis
   caso('inesperado', 'sea a 1;'),

@@ -46,6 +46,17 @@
           "contiene": "lecturas de USART1_SR: 1"
         }
       }
+    },
+    {
+      "id": "en-cortex-m3",
+      "titulo": "Los mismos programas, compilados también para Cortex-M3",
+      "orden": "for programa in led esperar-sin esperar-con; do for nucleo in m3 m4; do clang --target=thumbv7m-none-eabi -mcpu=cortex-$nucleo -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -c $programa.c -o $nucleo.o && llvm-objdump -d $nucleo.o | tail -n +3 > $nucleo.txt; done; cmp m3.txt m4.txt && echo \"$programa.c: las mismas instrucciones\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "esperar-con.c: las mismas instrucciones"
+        }
+      }
     }
   ],
   "determinista": true

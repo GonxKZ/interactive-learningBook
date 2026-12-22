@@ -1,8 +1,8 @@
 {
   "id": "registros-del-hardware/placa",
-  "huella": "5bd8e2752bdab83d575db7bbac38d895752f94882531e70d40229ce696301b03",
+  "huella": "dc29d535530df339ea87f0506e0408aa85ff65f3f809c788ffbc50da3b029438",
   "huellas": {
-    "manifiesto": "3f65d14893bfb3cc6ecb2018c4692bd832215f4e645d065138b2d7d17d3f5f4b",
+    "manifiesto": "f7a7cdfd391fdc7624f965b8ba31c7c935602d78bb42c4b9ea05ca11baeaf158",
     "archivos": [
       {
         "nombre": "registros.h",
@@ -54,15 +54,23 @@
       },
       {
         "nombre": "enviar.c",
-        "huella": "e306b92969a7a52702a6f5eda8f05b1835469754d5d42b992b7293722be83c17"
+        "huella": "6c9e2478d3d9d011e65f417203a362000f1a146ece4d07bfeac8290722fd5a30"
+      },
+      {
+        "nombre": "enviar-enlazador.c",
+        "huella": "816bb06147fe12f3ce18c95690fa35bf43da869598e87bbd74706675ad91c84a"
       },
       {
         "nombre": "enviar-con-barrera.c",
-        "huella": "f49bb119d10196700e2af3f43bb63b32b4a86125b85999e4dada1602a43e0312"
+        "huella": "4c07ea9dcb0b79a6a5454e99c539040903e8ce6b7050f90469c32db87f74235a"
       },
       {
         "nombre": "mandar.c",
         "huella": "6bb90ff83b13c7e08b8618b24c0e6b167a243e91dae6dee874949dad3637a92f"
+      },
+      {
+        "nombre": "solo-lectura.c",
+        "huella": "96d7d5994ea1aae2b206de0a511ff665f4bf0354cfac5d704c4cb668f4128a8e"
       },
       {
         "nombre": "placa.h",
@@ -74,8 +82,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:06:46.122Z",
+  "ejecutado": "2026-12-22T05:45:09.806Z",
   "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -156,7 +165,7 @@
     },
     {
       "id": "dma-o1",
-      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O1 mandar.c enviar.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -fno-pie -O1 mandar.c enviar.c placa.c -o enviar && ./enviar",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: ----------------------------------------------------------------\n",
@@ -164,10 +173,10 @@
     },
     {
       "id": "dma-o2",
-      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -fno-pie -O2 mandar.c enviar.c placa.c -o enviar && ./enviar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: restos de la trama anterior\n",
+      "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: --------------------------------trama anterior, trama anterior,\n",
       "errores": ""
     },
     {
@@ -175,12 +184,28 @@
       "orden": "gcc -std=c23 -Wall -Wextra -no-pie -fno-pie -fcf-protection=none -fno-asynchronous-unwind-tables -O2 -S enviar.c -o - | sed -n '/^enviar:/,/ret$/p' | grep -v '^[[:space:]]*[.]'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "enviar:\n\tmovl\t$trama, %eax\n\tmovl\t%eax, DMA1_CMAR4(%rip)\n\tmovl\t$757935405, %eax\n\tmovl\t$64, DMA1_CNDTR4(%rip)\n\tmovd\t%eax, %xmm0\n\tmovl\t$1, DMA1_CCR4(%rip)\n\tpshufd\t$0, %xmm0, %xmm0\n\tmovaps\t%xmm0, trama(%rip)\n\tmovaps\t%xmm0, trama+16(%rip)\n\tmovaps\t%xmm0, trama+32(%rip)\n\tmovaps\t%xmm0, trama+48(%rip)\n\tret\n",
+      "salida": "enviar:\n\tmovl\t$trama, %eax\n\tmovl\t%eax, 1073872976\n\tmovl\t$757935405, %eax\n\tmovl\t$64, 1073872968\n\tmovd\t%eax, %xmm0\n\tpshufd\t$0, %xmm0, %xmm0\n\tmovaps\t%xmm0, trama(%rip)\n\tmovaps\t%xmm0, trama+16(%rip)\n\tmovl\t$1, 1073872964\n\tmovaps\t%xmm0, trama+32(%rip)\n\tmovaps\t%xmm0, trama+48(%rip)\n\tret\n",
       "errores": ""
     },
     {
+      "id": "dma-enlazador",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -fno-pie -O2 mandar.c enviar-enlazador.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: trama anterior, trama anterior, trama anterior, trama anterior,\n",
+      "errores": ""
+    },
+    {
+      "id": "dma-clang",
+      "orden": "clang -std=c23 -Wall -Wextra -no-pie -fno-pie -O2 -c enviar.c -o enviar.o && gcc -std=c23 -no-pie -fno-pie -O2 mandar.c placa.c enviar.o -o enviar && ./enviar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: ----------------------------------------------------------------\n",
+      "errores": "clang: warning: argument unused during compilation: '-no-pie' [-Wunused-command-line-argument]\n"
+    },
+    {
       "id": "dma-con-barrera",
-      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -O2 mandar.c enviar-con-barrera.c placa.c -Wl,--defsym=DMA1_CCR4=0x40020044,--defsym=DMA1_CNDTR4=0x40020048,--defsym=DMA1_CMAR4=0x40020050 -o enviar && ./enviar",
+      "orden": "gcc -std=c23 -Wall -Wextra -no-pie -fno-pie -O2 mandar.c enviar-con-barrera.c placa.c -o enviar && ./enviar",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "escritura  DMA1_CMAR4   dónde está la trama\nescritura  DMA1_CNDTR4  0x00000040\nescritura  DMA1_CCR4    0x00000001\n           el DMA empieza y lee: ----------------------------------------------------------------\n",
@@ -201,6 +226,14 @@
       "senal": null,
       "salida": "lectura    RCC_APB2ENR  0x00000000\nescritura  RCC_APB2ENR  0x00000010\nescritura  GPIOC->CRH   0x44444411\nlectura    USART1_SR    0x00000000  (más de mil veces)\n           llega un byte y el periférico pone RXNE a 1\nlectura    USART1_SR    0x00000020\nlectura    USART1_DR    0x00000056\nescritura  GPIOC->BSRR  0x00000200\n           se enciende la luz verde\n",
       "errores": ""
+    },
+    {
+      "id": "solo-lectura",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c solo-lectura.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "solo-lectura.c: In function ‘encender’:\nsolo-lectura.c:6:15: error: assignment of read-only location ‘*1073811464’\n    6 |     GPIOC_IDR = 1u << 8;\n      |               ^\n"
     }
   ]
 }

@@ -1,25 +1,51 @@
 {
   "id": "asignador-por-dentro/cien-megas",
   "titulo": "Cien megas que se liberan, y a veces se van",
-  "archivos": ["cien.c", "de-golpe.c"],
+  "archivos": [
+    "cien.c",
+    "de-golpe.c"
+  ],
   "pasos": [
     {
       "id": "de-golpe",
       "titulo": "Un solo bloque de cien millones de bytes",
       "orden": "gcc -std=gnu23 -Wall -Wextra de-golpe.c -o de-golpe && ./de-golpe",
-      "espera": { "clase": "exito" }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con el bloque +\\d+ MB\\ndespués de free +\\d MB$"
+        }
+      }
     },
     {
       "id": "en-trozos",
       "titulo": "Cuatrocientos mil bloques pequeños",
       "orden": "gcc -std=gnu23 -Wall -Wextra cien.c -o cien && ./cien",
-      "espera": { "clase": "exito" }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "después de free +1\\d\\d MB$"
+        }
+      }
     },
     {
       "id": "con-una-linea-mas",
       "titulo": "Lo mismo, con free(malloc(1)) al principio",
       "orden": "gcc -std=gnu23 -Wall -Wextra -DLINEA_DE_MAS cien.c -o cien && ./cien",
-      "espera": { "clase": "exito" }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "después de free +\\d MB$"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con la línea, y pidiendo a GCC que optimice",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra -DLINEA_DE_MAS cien.c -o cien && ./cien",
+      "espera": {
+        "clase": "exito"
+      }
     }
   ],
   "determinista": false

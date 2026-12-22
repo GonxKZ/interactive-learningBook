@@ -580,7 +580,6 @@ function fichaDeTrozo(estado: Estado, { en, mide, uso }: Trozo): Ficha {
         nombre: `Hueco del byte ${numero(en)}`,
         valor,
         explicacion: `Está libre para el asignador. Para el sistema sigue siendo memoria del proceso, con ${plural(presentesDe(estado, en, en + mide), 'página', 'páginas')} detrás.`,
-        termino: 'lista-libre',
       };
   }
 }

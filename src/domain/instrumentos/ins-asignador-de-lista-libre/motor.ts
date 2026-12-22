@@ -409,7 +409,6 @@ function fichaDeBloque(estado: Estado, bloque: Bloque): Ficha {
       valor: `${mide} bytes`,
       explicacion:
         'Está libre. Los dos enlaces de la lista y el pie se guardan en sus propios bytes, que ahora no son de nadie.',
-      termino: 'lista-libre',
     };
   }
   return {
@@ -539,7 +538,6 @@ function fichaDeRaiz(estado: Estado, id: IdPieza): Ficha | null {
         nombre: 'La lista libre',
         valor: lista.length === 0 ? 'vacía' : lista.join(' → '),
         explicacion: `Los huecos, en el orden en que se recorren. Se elige ${COMO_ELIGE[politica]}.`,
-        termino: 'lista-libre',
         relaciones: lista.slice(0, 1).map((en) => ({
           tipo: 'apunta',
           hacia: idDe(en),

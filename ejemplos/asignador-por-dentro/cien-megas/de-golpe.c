@@ -10,7 +10,7 @@ static void megas(const char *cuando) {
     int archivo = open("/proc/self/statm", O_RDONLY);
     if (read(archivo, texto, sizeof texto - 1) > 0) sscanf(texto, "%*d %ld", &paginas);
     close(archivo);
-    fprintf(stderr, "%s %4ld MB\n", cuando, paginas * 4096 / 1000000);
+    dprintf(1, "%s %4ld MB\n", cuando, paginas * 4096 / 1000000);
 }
 
 // region: main

@@ -1,20 +1,20 @@
 {
   "id": "asignador-por-dentro/cien-megas",
-  "huella": "d63d94f2863f0142c94dda616f86809394169dd752cc2fe5ee449f1b7a5718a6",
+  "huella": "4d55da57ddb429b103c11447e0cfa56472de17604a173bdc911d43c450681a80",
   "huellas": {
-    "manifiesto": "32977a5b9bc2a2f430d525d54e4300cbe2fe61100def3ac854fb3271e143d806",
+    "manifiesto": "45410f1d71ff07561117308e58e8fa1a879717fa8bd3ee1f5d2f67a14e96d6ff",
     "archivos": [
       {
         "nombre": "cien.c",
-        "huella": "38e3c84ba1e63c2a0052de0d3d0890e60d81c35cd3d52e385e07c7d447d2c339"
+        "huella": "8cea07b9d80af3d6add05e358d2c8680fd404529d4e0ebd0fdd04b3772e973b7"
       },
       {
         "nombre": "de-golpe.c",
-        "huella": "a863275431accfd4756d2bdca82dad7c7c8cbacba74c387b98ecb36341b043c9"
+        "huella": "d4232b1f70947c20db09e68e15c0c2fee481c15611a50e44a08ad3eeb1339092"
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:06:22.083Z",
+  "ejecutado": "2026-12-22T04:42:40.488Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,24 +26,32 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra de-golpe.c -o de-golpe && ./de-golpe",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "",
-      "errores": "con el bloque      101 MB\ndespués de free      1 MB\n"
+      "salida": "con el bloque      101 MB\ndespués de free      1 MB\n",
+      "errores": ""
     },
     {
       "id": "en-trozos",
       "orden": "gcc -std=gnu23 -Wall -Wextra cien.c -o cien && ./cien",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "",
-      "errores": "con los bloques    107 MB\ndespués de free    107 MB\n"
+      "salida": "con los bloques    107 MB\ndespués de free    107 MB\n",
+      "errores": ""
     },
     {
       "id": "con-una-linea-mas",
       "orden": "gcc -std=gnu23 -Wall -Wextra -DLINEA_DE_MAS cien.c -o cien && ./cien",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "",
-      "errores": "con los bloques    107 MB\ndespués de free      5 MB\n"
+      "salida": "con los bloques    107 MB\ndespués de free      5 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra -DLINEA_DE_MAS cien.c -o cien && ./cien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con los bloques    107 MB\ndespués de free    107 MB\n",
+      "errores": ""
     }
   ]
 }

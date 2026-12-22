@@ -61,5 +61,5 @@ int main(int argc, char **argv) {
     CASOS[cual].caso();
     long despues = megas();
     malloc_trim(0);
-    fprintf(stderr, "%s  %3ld MB   %3ld MB\n", CASOS[cual].nombre, despues, megas());
+    dprintf(1, "%s  %3ld MB   %3ld MB\n", CASOS[cual].nombre, despues, megas());
 }

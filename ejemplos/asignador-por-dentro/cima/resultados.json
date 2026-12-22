@@ -1,16 +1,16 @@
 {
   "id": "asignador-por-dentro/cima",
-  "huella": "44a7404978345b308b678e76f8965fa9ace8f7ab3f52619154c69517f60e2db1",
+  "huella": "427ee13b122c9a1ba8dcf9d72878ee2809c89601b15b836a98b88ef482803b7e",
   "huellas": {
-    "manifiesto": "8b303332d6d15654653b1d2d6354d2702a79b179cfb71879c818571276554a85",
+    "manifiesto": "f2329a8b02e60e1c737be641b8b4c67a09470496b864f1ef74df6c83313a007a",
     "archivos": [
       {
         "nombre": "cima.c",
-        "huella": "c9fe98231ea82a75b73a1f56f3c313be1af67139179a22a5a938e8106ad6e858"
+        "huella": "8e349000e1162e21e5e1eece39652241047f7031f4f28fc6c9fcbd8c00cd737f"
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:20:01.304Z",
+  "ejecutado": "2026-12-22T04:42:39.752Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -20,11 +20,11 @@
   "pasos": [
     {
       "id": "casos",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result cima.c -o cima && echo '                             después de free   malloc_trim' >&2; for i in 0 1 2 3; do ./cima $i; done",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result cima.c -o cima && echo '                             después de free   malloc_trim'; for i in 0 1 2 3; do ./cima $i; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "",
-      "errores": "                             después de free   malloc_trim\nsin ningún free antes        107 MB     5 MB\ncon un free antes              5 MB     5 MB\nliberando del último al 1.º  107 MB     5 MB\ncon un bloque vivo encima    107 MB     5 MB\n"
+      "salida": "                             después de free   malloc_trim\nsin ningún free antes        107 MB     5 MB\ncon un free antes              5 MB     5 MB\nliberando del último al 1.º  107 MB     5 MB\ncon un bloque vivo encima    107 MB     5 MB\n",
+      "errores": ""
     },
     {
       "id": "trim",

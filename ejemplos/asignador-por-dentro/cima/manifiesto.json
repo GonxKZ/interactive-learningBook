@@ -6,7 +6,7 @@
     {
       "id": "casos",
       "titulo": "La memoria después de liberarlo todo, y después de malloc_trim",
-      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result cima.c -o cima && echo '                             después de free   malloc_trim' >&2; for i in 0 1 2 3; do ./cima $i; done",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result cima.c -o cima && echo '                             después de free   malloc_trim'; for i in 0 1 2 3; do ./cima $i; done",
       "espera": { "clase": "exito" }
     },
     {

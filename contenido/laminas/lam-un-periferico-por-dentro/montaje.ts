@@ -7,6 +7,8 @@
  * de características del STM32F100xB, y la PC8 está en su sitio, la pata 39. Las medidas de la placa y el sitio de
  * cada bloque en el silicio son ilustración.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface EstadoDelPuerto {
@@ -23,7 +25,7 @@ export interface EstadoDelPuerto {
 }
 
 /** Lo que vale todo al arrancar: patas de entrada, sin reloj y sin nada en el bus. */
-export const AL_ARRANCAR: EstadoDelPuerto = {
+export const REPOSO: EstadoDelPuerto = {
   apb2enr: 0,
   crl: 0x4444_4444,
   crh: 0x4444_4444,
@@ -63,7 +65,10 @@ export function etapa({ crl, crh, odr }: EstadoDelPuerto, pata: number): Etapa {
 /** Si por la pata 8 sale corriente hacia la luz. */
 export const luce = (estado: EstadoDelPuerto): boolean => etapa(estado, PATA) === 'arriba';
 
-/** Lo que contesta el chip a una lectura. BSRR y BRR solo se escriben, y sin reloj el puerto da 0. */
+/**
+ * Lo que contesta el chip a una lectura. BSRR y BRR solo se escriben, y sin reloj el puerto da 0. De IDR se sabe lo que
+ * pone el propio puerto. Las demás patas dependen de lo que haya fuera.
+ */
 function loQueDa(estado: EstadoDelPuerto, direccion: number): number {
   if (direccion === RCC_APB2ENR) return estado.apb2enr;
   if (!conReloj(estado)) return 0;
@@ -72,6 +77,8 @@ function loQueDa(estado: EstadoDelPuerto, direccion: number): number {
       return estado.crl;
     case 0x04:
       return estado.crh;
+    case 0x08:
+      return enLasPatas(estado).vale;
     case 0x0c:
       return estado.odr;
     default:
@@ -79,7 +86,7 @@ function loQueDa(estado: EstadoDelPuerto, direccion: number): number {
   }
 }
 
-/** Una lectura de cualquiera de los registros cuyo valor se conoce. IDR depende de lo que haya fuera. */
+/** Una lectura de cualquiera de los registros. */
 export const leer = (estado: EstadoDelPuerto, direccion: number): EstadoDelPuerto => ({
   ...estado,
   bsrr: 0,
@@ -115,9 +122,54 @@ export const ENCENDER: readonly EstadoDelPuerto[] = [
   (estado: EstadoDelPuerto) => escribir(estado, GPIOC + 0x04, 0x4444_4411),
   (estado: EstadoDelPuerto) => escribir(estado, GPIOC + 0x10, 1 << PATA),
 ].reduce<readonly EstadoDelPuerto[]>(
-  (pasos, acceder) => [...pasos, acceder(pasos.at(-1) ?? AL_ARRANCAR)],
-  [AL_ARRANCAR],
+  (pasos, acceder) => [...pasos, acceder(pasos.at(-1) ?? REPOSO)],
+  [REPOSO],
 );
+
+/** Con reloj y con las patas 8 y 9 de salida, antes de encender nada. */
+const PREPARADO: EstadoDelPuerto = { ...(ENCENDER[3] ?? REPOSO), acceso: null };
+const [IDR, ODR, BSRR] = [GPIOC + 0x08, GPIOC + 0x0c, GPIOC + 0x10];
+/** Lo que va por el bus cuando todavía no ha llegado a ningún registro. */
+const enElBus = (estado: EstadoDelPuerto, direccion: number, dato: number): EstadoDelPuerto => ({
+  ...estado,
+  bsrr: 0,
+  brr: 0,
+  acceso: { direccion, dato, escribe: true },
+});
+
+const LA_AZUL = enElBus(PREPARADO, BSRR, 1 << 8);
+const EN_BSRR: EstadoDelPuerto = { ...LA_AZUL, bsrr: 1 << 8 };
+const AZUL_ENCENDIDA = escribir(PREPARADO, BSRR, 1 << 8);
+/** La luz encendida y el bus libre. La pata está alta, y en IDR se ve. */
+const CON_LUZ: EstadoDelPuerto = { ...AZUL_ENCENDIDA, bsrr: 0, acceso: null };
+/** Mientras el programa tiene su copia, otra parte enciende la verde, que es la pata 9. */
+const VERDE_ENCENDIDA = escribir(PREPARADO, BSRR, 1 << 9);
+
+const PASOS = {
+  'encender-la-luz': [
+    PREPARADO,
+    LA_AZUL,
+    LA_AZUL,
+    EN_BSRR,
+    EN_BSRR,
+    AZUL_ENCENDIDA,
+    AZUL_ENCENDIDA,
+    AZUL_ENCENDIDA,
+    AZUL_ENCENDIDA,
+  ],
+  'mirar-la-pata': [CON_LUZ, CON_LUZ, CON_LUZ, leer(CON_LUZ, IDR), leer(CON_LUZ, IDR)],
+  'perder-un-cambio': [
+    leer(PREPARADO, ODR),
+    VERDE_ENCENDIDA,
+    enElBus(VERDE_ENCENDIDA, ODR, 1 << 8),
+    escribir(VERDE_ENCENDIDA, ODR, 1 << 8),
+  ],
+} as const satisfies Readonly<Record<string, readonly EstadoDelPuerto[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => {
+  const pasos: readonly EstadoDelPuerto[] = PASOS[suRecorrido(PASOS, recorrido)];
+  return pasos[paso] ?? REPOSO;
+}) satisfies EstadoDelPaso<EstadoDelPuerto>;
 
 /* ---- La placa. Una unidad, un milímetro ---- */
 
@@ -273,6 +325,8 @@ function casillas(
 function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
   const luz = luce(estado) ? 1 : 0;
   const { direccion, dato, escribe } = estado.acceso ?? { direccion: 0, dato: 0, escribe: false };
+  // Al leer IDR, las patas que no maneja el puerto van por el bus igual de inciertas que en el registro.
+  const enElDato = direccion === IDR && !escribe ? enLasPatas(estado) : { vale: dato };
   const alto = TARJETAS_Y + 0.02;
   const delBus = { aparte: [0, 5.9, 0], turno: TURNOS.tarjetas } as const;
   return [
@@ -306,7 +360,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       ...delBus,
     },
     {
-      ...casillas('dato', 'linea-de-dato', { vale: dato }, 32, {
+      ...casillas('dato', 'linea-de-dato', enElDato, 32, {
         en: [CHIP[0], alto + 0.03, -0.55],
         paso: 0.2,
         mide: [0.17, 0.04, 0.3],

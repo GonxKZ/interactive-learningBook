@@ -2,7 +2,7 @@
 
 Todo lo que se puede usar dentro de un `.mdx` sin importarlo. Los ejemplos de esta página se compilan en las pruebas (`pnpm pruebas:construccion`), así que se pueden copiar tal cual.
 
-> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. Que los identificadores existan y que no falte ninguna propiedad lo hará `pnpm contenido:comprobar`, que se está escribiendo en otra rama. Hasta que llegue, un identificador inventado se publica sin avisar.
+> **Qué se comprueba hoy.** La construcción se detiene con una fórmula mal escrita o con un enlace dentro, con unos dólares que no forman una fórmula clara, con una barra que parte la celda de una tabla, con una fórmula en un titular, con una marca sin cerrar en la pregunta de una predicción, con un capítulo fuera de su carpeta o guardado como `.md`, y con dos que se llaman igual. También con un identificador que no existe o una propiedad que falta: eso lo mira [`pnpm contenido:comprobar`](../comprobar-el-contenido.md), que puedes pasar mientras escribes.
 
 Los componentes que enseñan algo leen sus datos de un archivo con tipos, y en el texto solo se escribe el identificador. Así el contenido se comprueba, se reutiliza y se conecta con el resto del libro.
 
@@ -177,7 +177,7 @@ Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
 
 ## Código y evidencia
 
-### `<Codigo ejemplo archivo region? resalta?>` y `<Salida ejemplo paso?>`
+### `<Codigo ejemplo archivo region? resalta? sinDesenlace?>` y `<Salida ejemplo paso?>`
 
 Código de `ejemplos/` y lo que produjo al ejecutarlo. Las regiones se marcan en el código con comentarios `// region: nombre` y `// endregion`.
 

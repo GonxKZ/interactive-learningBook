@@ -1,0 +1,54 @@
+{
+  "id": "leer-un-programa/igual-o-asigna",
+  "huella": "fa43ebb07143569e7475cb69bb9ad20bd53ad6b07c6228b86c62a19be03ca784",
+  "huellas": {
+    "manifiesto": "fc1588d589a06c1474274be55e8beb50eb4971c0c37368edb72fa80a8da21adc",
+    "archivos": [
+      {
+        "nombre": "igual-o-asigna.c",
+        "huella": "afc5b6edac80e9460b69dc33874cdf308f8891d050b62a92cfff7128bb87de29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:41.021Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avisa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 igual-o-asigna.c -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "igual-o-asigna.c: In function ‘main’:\nigual-o-asigna.c:5:7: warning: suggest parentheses around assignment used as truth value [-Wparentheses]\n    5 |   if (x = 0) {\n      |       ^\n"
+    },
+    {
+      "id": "sin-avisos",
+      "orden": "gcc -std=c23 -O0 igual-o-asigna.c -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "clang-sin-avisos",
+      "orden": "clang -std=c23 -O0 igual-o-asigna.c -o igual && ./igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "igual-o-asigna.c:5:9: warning: using the result of an assignment as a condition without parentheses [-Wparentheses]\n    5 |   if (x = 0) {\n      |       ~~^~~\nigual-o-asigna.c:5:9: note: place parentheses around the assignment to silence this warning\n    5 |   if (x = 0) {\n      |         ^  \n      |       (    )\nigual-o-asigna.c:5:9: note: use '==' to turn this assignment into an equality comparison\n    5 |   if (x = 0) {\n      |         ^\n      |         ==\n1 warning generated.\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "sed 's/if (x = 0)/if (x == 0)/' igual-o-asigna.c > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado && echo 'ha terminado'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha terminado\n",
+      "errores": ""
+    }
+  ]
+}

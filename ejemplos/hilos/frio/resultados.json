@@ -1,0 +1,29 @@
+{
+  "id": "hilos/frio",
+  "huella": "4bf5ba30e305e40388896f27da97c830400a3d04fae9a382fd3e38f72728e90e",
+  "huellas": {
+    "manifiesto": "5d824c5ac84a92764239dac3259c8dc7ab79ce3e3b6da1f8586d3d92b3e117e2",
+    "archivos": [
+      {
+        "nombre": "frio.c",
+        "huella": "ca3171cf682cd3021acb422a93e4de009e575a7139e44782636d0597fe14c823"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:15:06.198Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 frio.c -o frio && ./frio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   lo mío   el otro no toca nada      el otro lee 4 MiB\n    16 KiB                 2.3 µs                57.8 µs\n   256 KiB                53.5 µs              1056.7 µs\n   512 KiB               283.3 µs              1959.1 µs\n  1024 KiB               791.3 µs              3032.5 µs\n",
+      "errores": ""
+    }
+  ]
+}

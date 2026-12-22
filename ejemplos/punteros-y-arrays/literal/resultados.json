@@ -1,0 +1,30 @@
+{
+  "id": "punteros-y-arrays/literal",
+  "huella": "721cdda5e3b8d85903cfc23f9e8ac33d00decaa5379209368c7dea9e69a1213e",
+  "huellas": {
+    "manifiesto": "8de7c841f971e873decc69ed265b1edf6ff57699c74e0b3a3cabe81cc5396591",
+    "archivos": [
+      {
+        "nombre": "literal.c",
+        "huella": "24a9ba1b0d1f855a9262010d2457f668cc36f5171147b0bdb45cafc20d0ffc0e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:04:56.390Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c literal.c && clang -std=c23 -Wall -Wextra -c literal.c && echo 'compila sin un aviso'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila sin un aviso\n",
+      "errores": ""
+    }
+  ]
+}

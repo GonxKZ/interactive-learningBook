@@ -345,6 +345,7 @@
   }
   .by-detalle {
     font-family: var(--letra-codigo);
+    overflow-wrap: anywhere;
   }
 
   /* El trozo de la recta de los números en el que cae este. */

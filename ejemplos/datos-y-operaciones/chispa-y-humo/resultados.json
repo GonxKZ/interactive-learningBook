@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-operaciones/chispa-y-humo",
+  "huella": "f53f1d1097216ab47720c198a8065fc7b0af731337e362b11ed5b7913e421d54",
+  "huellas": {
+    "manifiesto": "3d3dc9b63b1eeeea102a228f40f6173b145f0fe3a551b72e4427111bd396f9b5",
+    "archivos": [
+      {
+        "nombre": "particula.c",
+        "huella": "98ca713ae0264f5ab95e66f070b89efc8ef73f315afaf9d02f7dff6d974d3078"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:37.652Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra particula.c -o particula && ./particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: baja más deprisa, ahora es chispa\npaso 2: baja más deprisa, ahora es chispa\npaso 3: baja más deprisa, ahora es humo\npaso 4: frena la caída, ahora es humo\npaso 5: frena la caída, ahora es humo\n",
+      "errores": ""
+    }
+  ]
+}

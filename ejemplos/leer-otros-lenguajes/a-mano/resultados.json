@@ -1,0 +1,49 @@
+{
+  "id": "leer-otros-lenguajes/a-mano",
+  "huella": "c6a4e177f1893d1bb1464cbb6144033408937fd08a82f0a693b2dbee3b745af8",
+  "huellas": {
+    "manifiesto": "d1967d69bd63a48c717230a6e797eee40c744c15cf466c2c2377f131d1d08938",
+    "archivos": [
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "9f681d5fb1b1433b3ef54caece0a1aea0c0e8e88e6252a37450fcd92f5b6f5d5"
+      },
+      {
+        "nombre": "sin-delete.cpp",
+        "huella": "aa1e6f21d0b763822d13d8e53056f8aa2158c42dc38e35bda3c64f0b1dd58d78"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:38.943Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "muere en x = 3\nfin\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-delete",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-delete.cpp -o sin-delete && ./sin-delete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fin\n",
+      "errores": ""
+    },
+    {
+      "id": "detectar",
+      "orden": "g++ -std=c++23 -g -fsanitize=address sin-delete.cpp -o vigilado && ./vigilado",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 8 byte(s) in 1 object(s) allocated from:\n    #0 ‹A› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹B› in main sin-delete.cpp:12\n    #2 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x153› in _start (vigilado+0x6a44) (BuildId: bb70390ab66042fd08950d52eef6aaf4e4462c3a)\n\nSUMMARY: AddressSanitizer: 8 byte(s) leaked in 1 allocation(s).\n"
+    }
+  ]
+}

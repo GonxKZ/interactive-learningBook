@@ -1,0 +1,62 @@
+{
+  "id": "leer-un-programa/formato",
+  "huella": "1c1d10e6f37981ac98521abb793b120a3696d9277e84daa99880ad6adb0e64e3",
+  "huellas": {
+    "manifiesto": "d07db8b339909f3911fa064b46477137090ce7533582ef48d3c2b4857bc10441",
+    "archivos": [
+      {
+        "nombre": "formato.c",
+        "huella": "b2db80cec9b16d3c666bcf1126d25491c6ab3487bc07327b8cfe359ab3ed842c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:46:07.397Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avisa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 formato.c -o formato",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "formato.c: In function ‘main’:\nformato.c:5:12: warning: format ‘%d’ expects argument of type ‘int’, but argument 2 has type ‘double’ [-Wformat=]\n    5 |   printf(\"%d\\n\", media);\n      |           ~^     ~~~~~\n      |            |     |\n      |            int   double\n      |           %f\n"
+    },
+    {
+      "id": "tres-veces",
+      "orden": "gcc -std=c23 -O0 formato.c -o formato 2> /dev/null && ./formato && ./formato && ./formato",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-236442968\n605683544\n1002367976\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-aleatorizar",
+      "orden": "gcc -std=c23 -O0 formato.c -o formato 2> /dev/null && setarch -R ./formato && setarch -R ./formato",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-5032\n-5032\n",
+      "errores": ""
+    },
+    {
+      "id": "depurador",
+      "orden": "gcc -std=c23 -g -O0 formato.c -o formato 2> /dev/null && gdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break main' -ex 'run' -ex 'print/x $rsi' -ex 'x/s *(char **) $rsi' -ex 'break printf' -ex 'continue' -ex 'print/x $rsi' -ex 'print (int) $rsi' -ex 'continue' ./formato",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Breakpoint 1 at 0x1155: file formato.c, line 4.\n[Thread debugging using libthread_db enabled]\nUsing host libthread_db library \"/usr/lib/x86_64-linux-gnu/libthread_db.so.1\".\n\nBreakpoint 1, main () at formato.c:4\n4\t  double media = 4.25;\n$1 = ‹A›\n‹A+0x215›:\t\"formato\"\nBreakpoint 2 at ‹B›: file ./stdio-common/printf.c, line 28.\n\nBreakpoint 2, __printf (format=‹C› \"%d\\n\") at ./stdio-common/printf.c:28\n$2 = ‹A›\n$3 = -5096\n-5096\n[Inferior 1 (process ‹pid›) exited normally]\n",
+      "errores": "warning: 28\t./stdio-common/printf.c: No such file or directory\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "sed 's/%d/%f/' formato.c > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4.250000\n",
+      "errores": ""
+    }
+  ]
+}

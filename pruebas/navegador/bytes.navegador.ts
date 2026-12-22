@@ -87,7 +87,7 @@ test('con el teclado se recorre la tira por filas y se marca, sin perder el foco
 
 test('en un texto con dos bytes por fila, la flecha baja recta', async ({ page }) => {
   const tira = (await abrir(page, 1440)).nth(3);
-  await page.addStyleTag({ content: 'main { max-width: none !important; }' });
+  await page.addStyleTag({ content: 'ed-bytes { width: 60rem; }' });
   // «año 😀»: la ñ y el emoji llenan sus filas, y los demás caracteres ocupan media.
   await tira.locator('[data-bit="63"]').focus();
   for (const bit of [47, 39, 31, 15]) {

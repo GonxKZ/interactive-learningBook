@@ -5,7 +5,7 @@
  * Los bits se guardan en un entero grande con el byte de más peso delante. En el texto, los caracteres van uno
  * detrás de otro, y dentro de cada unidad, también el byte de más peso delante.
  */
-import { conMillares } from '../../texto/millares.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
 import { corto, decodificar, exacto, redondear, sesgoDe, vecino } from './coma-flotante.ts';
 import { leerDecimal, leerEntero } from './decimal.ts';
 import { ENTEROS, esEntero, esFlotante, esTexto, FLOTANTES, TEXTOS } from './formatos.ts';
@@ -87,7 +87,7 @@ const ESPECIAL = /^([+−-]?)(?:(nan)|inf(?:init[yo])?|∞)$/iu;
 export function enEspanol(plano: string): string {
   const [mantisa = '', exponente] = plano.replace('-', '−').replace('Infinity', 'infinito').split('e');
   const [enteras = '', decimales] = mantisa.split('.');
-  const separadas = enteras.replace(/\d+/u, conMillares);
+  const separadas = enteras.replace(/\d+/u, (cifras) => numeroEscrito(BigInt(cifras)));
   const cifras = decimales === undefined ? separadas : `${separadas},${decimales}`;
   if (exponente === undefined) return cifras;
   const diez = potencia(10, Number(exponente.replace('−', '-')));

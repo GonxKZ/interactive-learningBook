@@ -1,0 +1,41 @@
+{
+  "id": "particulas/con-clase",
+  "titulo": "Chispas, humo, metralla y brasas sobre el mismo modelo",
+  "archivos": ["particulas.cpp"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar sin un solo aviso",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -ffp-contract=off particulas.cpp -o particulas",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "solo-chispas",
+      "titulo": "Solo con chispas, la huella es la del modelo",
+      "orden": "./particulas 4096 100 2026 1 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472" }
+      }
+    },
+    {
+      "id": "cuatro-clases",
+      "titulo": "Con las cuatro clases",
+      "orden": "./particulas 200 20 2026 4 | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91" }
+      }
+    },
+    {
+      "id": "sueltas",
+      "titulo": "Con las cuatro clases, sin que se empujen",
+      "orden": "./particulas 36 20 2026 4 sueltas | sha256sum",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "d49b4a5259027d2c84fdc7deca5ce5b5d4c1edad1f1f67d26ae72f94f4158121" }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -18,7 +18,16 @@ La carpeta se llama como la lámina y no hay que darla de alta en ningún sitio.
 <Lamina id="lam-linea-de-cache" pieza="indice" />
 ```
 
-`pieza` la abre con esa ficha; `recorrido`, contando ese proceso. Sin `dibujo.tsx`, el capítulo enseña la leyenda con un aviso y la lámina no sale en el atlas. Cada pieza tiene su dirección: `/laminas/lam-linea-de-cache/#indice`.
+`pieza` la abre con esa ficha; `recorrido`, contando ese proceso. Cada pieza tiene su dirección: `/laminas/lam-linea-de-cache/#indice`.
+
+Un capítulo puede nombrar una lámina antes de que esté hecha:
+
+| Lo que hay | Lo que se ve en el capítulo |
+|---|---|
+| Datos y dibujo | La lámina |
+| Datos, sin dibujo | El título, la pregunta y sus piezas en texto. No sale en el atlas |
+| Nada, pero está en `laminas` del plan de algún capítulo | Un aviso de que se está haciendo |
+| Nada, y tampoco está en el plan | La construcción se para y dice el archivo, la línea y el nombre más parecido |
 
 ## Antes de escribir
 
@@ -58,7 +67,7 @@ Contesta a esto en un papel. Si algo no sale, falta leer.
 | `detalle` | Lo demás que merece la pena, un párrafo por entrada |
 | `cifras` | Cada número con su clase de verdad, su matiz («en Zen 4», «con páginas de 4 KiB») y su cita |
 | `termino`, `capitulo`, `hito` | Dónde se define, dónde se explica a fondo y cuándo apareció |
-| `abre` | La lámina que la enseña por dentro. Las dos dicen cuánto miden en `metros`, y la de dentro no puede ser mayor |
+| `abre` | La lámina que la enseña por dentro. Si las dos dicen cuánto miden en `metros`, la de dentro no puede ser mayor |
 
 ### Cantidades
 

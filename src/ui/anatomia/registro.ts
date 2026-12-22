@@ -10,6 +10,7 @@ import { createElement } from 'react';
 import type { ReactNode } from 'react';
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import { componerLamina } from './componer-lamina.ts';
 import type { Composicion, LaminaCompuesta } from './componer-lamina.ts';
 
@@ -18,6 +19,14 @@ const dibujos = import.meta.glob<() => ReactNode>('/contenido/laminas/*/dibujo.t
   eager: true,
   import: 'default',
 });
+
+const planes = import.meta.glob<PlanDeVolumen>('/contenido/plan/volumen-*.ts', {
+  eager: true,
+  import: 'default',
+});
+
+/** El plan del libro, para distinguir una lámina que se está haciendo de un nombre mal escrito. */
+export const planDeLasLaminas: readonly PlanDeVolumen[] = Object.values(planes);
 
 const carpetaDe = (ruta: string): string => ruta.split('/').at(-2) ?? ruta;
 
@@ -52,6 +61,9 @@ export function laminasQueLlevanA(id: string): readonly { readonly lamina: Lamin
     lamina.piezas.filter((pieza) => pieza.abre === id).map((pieza) => ({ lamina, pieza })),
   );
 }
+
+/** Todas las que tienen datos, estén dibujadas o no. */
+export const laminasConDatos = (): ReadonlyMap<string, Lamina> => laminas;
 
 export function datosDeLamina(id: string): Lamina {
   const lamina = laminas.get(id);

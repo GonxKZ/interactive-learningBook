@@ -11,8 +11,8 @@ import {
   ALTO,
   ALTO_DEL_CAUCE,
   apunteDe,
-  atajosDe,
   cable,
+  cintaDe,
   guardaDe,
   huellas,
   lazo,
@@ -80,6 +80,24 @@ describe('la huella', () => {
       [6, 'mem'],
       [7, 'wb'],
     ]);
+  });
+});
+
+describe('la cinta de lo que ha salido', () => {
+  it('lleva lo que ha pasado por WB en el orden en que pasó, con lo último delante', () => {
+    // La 1 y la 2 terminan en los ciclos 5 y 6, y detrás pasan los dos huecos que abrió la 3.
+    expect(cintaDe(enElCiclo(elDatoAunNoEsta, 5))).toEqual([]);
+    expect(cintaDe(enElCiclo(elDatoAunNoEsta, 9))).toEqual([
+      { clase: 'burbuja', numero: 2, causa: 'datos' },
+      { clase: 'burbuja', numero: 1, causa: 'datos' },
+      { clase: 'instruccion', id: 2, tirada: false },
+      { clase: 'instruccion', id: 1, tirada: false },
+    ]);
+  });
+
+  it('las que se tiran salen tachadas', () => {
+    const cinta = cintaDe(enElCiclo(elSaltoQueVaciaLaTuberia, 6));
+    expect(cinta.filter((sello) => sello.clase === 'instruccion' && sello.tirada)).toHaveLength(2);
   });
 });
 

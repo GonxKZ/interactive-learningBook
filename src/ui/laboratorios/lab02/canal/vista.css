@@ -10,26 +10,28 @@
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
     /* De 0 a 1 y otra vez a 0: lo que se levanta una ficha mientras baja. */
     --vuelo: calc(4 * var(--parte) * (1 - var(--parte)));
-    /* Cuánto ocupan los registros y la memoria, que en una columna estrecha van debajo. */
+    /* Los registros y la memoria, que en una columna estrecha van debajo. */
     --columnas: 3;
     --renglones: calc(
-      round(up, calc(var(--registros) / var(--columnas)), 1) + round(up, calc(var(--palabras) / 2), 1)
+      round(up, calc(var(--registros) / var(--columnas)), 1) + round(up, calc((var(--palabras) + 1) / 2), 1)
     );
-    --lo-demas: calc(3.5rem + 1.3125rem * var(--renglones));
-    --etapa: clamp(1.9375rem, calc((var(--alto-de-dibujo) - var(--lo-demas)) / 6.04), 4.25rem);
-    /* 26 de cada 100, como en `geometria.ts`. */
-    --compuerta: calc(0.26 * var(--etapa));
+    --lo-demas: calc(4.75rem + 1.625rem * var(--renglones));
+    --etapa: clamp(2.0625rem, calc((var(--alto-de-dibujo) - var(--lo-demas)) / 6.64), 4rem);
+    /* 41 de cada 100, como en `geometria.ts`. */
+    --compuerta: calc(0.41 * var(--etapa));
     --letra: clamp(var(--cuerpo-rotulo), calc(0.27 * var(--etapa)), 0.875rem);
     --sigla: 2.875rem;
-    --cables: 1.125rem;
+    --cables: 1.25rem;
     --celda: 1.125rem;
     display: grid;
-    gap: 0.375rem;
-    grid-template: 'cauce' auto 'cuentas' auto 'almacen' minmax(2.5rem, auto) / minmax(0, 1fr);
+    gap: 0.25rem;
+    grid-template: 'cauce' auto 'cuentas' auto 'almacen' auto / minmax(0, 1fr);
     align-content: start;
-    max-block-size: max(var(--alto-de-dibujo), 12rem);
-    overflow: hidden auto;
-    scrollbar-width: thin;
+    box-sizing: border-box;
+    /* Mide siempre lo mismo. Con poco sitio se desliza, y lo primero que se ve es la máquina entera. */
+    block-size: calc(
+      min(var(--alto-de-dibujo), calc(var(--lo-demas) + 6.64 * var(--etapa))) + 2 * var(--contorno)
+    );
     font-size: var(--cuerpo-rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -86,7 +88,7 @@
   .canal-maquina {
     display: grid;
     grid-template-columns: minmax(var(--sigla), 1fr) minmax(0, 11.75rem) var(--cables);
-    grid-template-rows: 1.125rem repeat(4, var(--etapa) var(--compuerta)) var(--etapa);
+    grid-template-rows: 1rem repeat(4, var(--etapa) var(--compuerta)) var(--etapa);
   }
 
   /* La que buscará IF: todavía sin recortar, asoma por encima de la máquina. */
@@ -101,7 +103,7 @@
     border-start-start-radius: 2px;
     border-start-end-radius: 2px;
     color: var(--tinta-secundaria);
-    line-height: 1rem;
+    line-height: calc(1rem - 1px);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -154,9 +156,16 @@
     background: var(--papel-elevado);
     box-shadow: 0 2px 2px -1px var(--sombra-de-papel);
     color: var(--tinta-secundaria);
-    font-size: 0.5625rem;
+    font-size: clamp(0.5625rem, calc(0.5 * var(--compuerta)), 0.6875rem);
     line-height: 1;
     white-space: nowrap;
+  }
+
+  /* La tira es estrecha para el dedo: responde también un poco por encima y por debajo. */
+  .canal-compuerta::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((var(--compuerta) - 1.5rem) / 2)) 0;
   }
 
   .canal-compuerta > b {
@@ -226,7 +235,7 @@
 
   .canal-texto {
     display: flex;
-    gap: 0.375rem;
+    gap: 0.25rem;
     align-items: center;
     min-inline-size: 0;
     font-size: var(--letra);
@@ -237,11 +246,16 @@
     text-overflow: ellipsis;
   }
 
+  /* Tantos renglones como quepan enteros debajo del nombre. */
   .canal-apunte {
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.5em;
     align-items: center;
+    max-block-size: max(
+      1.2em,
+      round(down, calc(var(--etapa) - 1.2 * max(var(--letra), 0.9453125rem) - 5px), 1.2em)
+    );
     overflow: hidden;
     color: var(--tinta-secundaria);
   }
@@ -250,6 +264,18 @@
     gap: 0.25em;
     color: var(--tinta);
     font-style: italic;
+  }
+
+  /* Se toca también por encima, que ahí solo está el nombre de su ficha. */
+  .canal-dato {
+    position: relative;
+    min-inline-size: 1.5rem;
+  }
+
+  .canal-dato::after {
+    content: '';
+    position: absolute;
+    inset: -0.75rem -0.125rem 0;
   }
 
   .canal-dato > b {
@@ -358,6 +384,10 @@
     overflow: visible;
   }
 
+  .canal-zona {
+    fill: transparent;
+  }
+
   .canal-cable,
   .canal-lazo {
     fill: none;
@@ -402,16 +432,18 @@
     flex: none;
     inline-size: var(--celda);
     display: grid;
-    grid-template-rows: calc(1.125rem - var(--compuerta)) repeat(5, var(--etapa));
+    grid-template-rows: calc(1rem - var(--compuerta)) repeat(5, var(--etapa));
     row-gap: var(--compuerta);
     align-items: center;
     text-align: center;
   }
 
   .canal-columna > small {
-    align-self: end;
+    align-self: start;
+    block-size: 1rem;
     color: var(--tinta-secundaria);
     font-size: 0.5625rem;
+    line-height: 1rem;
   }
 
   .canal-columna > i {
@@ -425,16 +457,19 @@
     font-weight: var(--peso-fuerte);
   }
 
-  .canal-columna > i[data-pieza]:not([data-causa]) {
+  .canal-columna > i:not(:empty) {
     background: var(--acento-suave);
+  }
+
+  .canal-columna > i[data-encendida] {
+    outline: 2px solid var(--acento);
+    outline-offset: -1px;
   }
 
   /* — Los registros y la memoria ——————————————————————————————————————————————— */
 
   .canal-almacen {
     grid-area: almacen;
-    overflow: hidden auto;
-    scrollbar-width: thin;
     display: grid;
     gap: 0.375rem;
     align-content: start;
@@ -444,7 +479,7 @@
   .canal-memoria {
     display: grid;
     grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-    gap: 3px;
+    gap: 2px;
   }
 
   .canal-memoria {
@@ -452,9 +487,12 @@
   }
 
   .canal-titulo {
-    grid-column: 1 / -1;
-    display: none;
+    align-self: center;
     font-weight: var(--peso-fuerte);
+  }
+
+  .canal-banco > .canal-titulo {
+    display: none;
   }
 
   .canal-registro,
@@ -464,7 +502,7 @@
     justify-content: space-between;
     gap: 0.25em;
     align-items: center;
-    min-block-size: 1.125rem;
+    min-block-size: 1.5rem;
     padding-inline: 0.3125rem;
     overflow: hidden;
     border-radius: 1px;
@@ -498,54 +536,54 @@
 
   /* — Las cuentas ——————————————————————————————————————————————————————————— */
 
-  /* La barra va debajo de los tres números, a todo lo ancho. */
   .canal-cuentas {
     grid-area: cuentas;
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template: 1.5rem 1.5rem / 1fr auto auto;
     column-gap: 0.75rem;
+    align-items: center;
     color: var(--tinta-secundaria);
     white-space: nowrap;
   }
 
-  .canal-reparto {
-    grid-area: 1 / 1 / auto / -1;
-    display: grid;
-    gap: 0.1875rem;
+  .canal-cuentas > b {
     color: var(--tinta);
-    font-weight: var(--peso-fuerte);
   }
 
-  .canal-cuentas > span {
-    grid-row: 1;
-    align-self: start;
-    z-index: 1;
+  .canal-cuentas > :not(.canal-cinta) {
+    line-height: 1.5rem;
   }
 
-  .canal-cuentas > span:nth-of-type(1) {
-    grid-column: 2;
-  }
-
-  .canal-cuentas > span:nth-of-type(2) {
-    grid-column: 3;
-  }
-
-  .canal-barra {
+  /* Va del revés para que lo que se vea sin deslizarla sea lo último. */
+  .canal-cinta {
+    grid-column: 1 / -1;
     display: flex;
-    block-size: 0.4375rem;
-    background: linear-gradient(var(--sombra-leve), transparent 3px), var(--papel-hundido);
+    flex-direction: row-reverse;
+    justify-content: flex-end;
   }
 
-  .canal-barra > i {
-    flex: var(--ciclos) 0 0;
+  .canal-sello {
+    flex: none;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-block: var(--trazo) solid var(--linea-firme);
   }
 
-  .canal-barra > i[data-que='terminadas'] {
-    background: var(--acento);
+  .canal-sello[data-causa] {
+    border-inline: 1px solid var(--linea-firme);
   }
 
-  .canal-barra > i[data-causa] {
-    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  .canal-sello[data-tirada] {
+    background: linear-gradient(to top right, transparent 47%, var(--tinta) 47% 53%, transparent 53%);
+  }
+
+  .canal-sello[data-tirada] > .canal-numero {
+    box-shadow: inset 0 0 0 1px var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
   }
 
   /* A lo ancho de una página, los registros van al lado de la máquina. */
@@ -557,13 +595,55 @@
       column-gap: 1rem;
     }
 
+    .canal-almacen {
+      max-block-size: calc(1rem + 6.64 * var(--etapa) + 2 * var(--contorno));
+      box-sizing: border-box;
+    }
+
     .canal-banco,
     .canal-memoria {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .canal-titulo {
+    .canal-banco > .canal-titulo {
       display: block;
+    }
+
+    .canal-cuentas {
+      grid-template: 1.5rem / auto auto auto minmax(0, 1fr);
+    }
+
+    .canal-cinta {
+      grid-column: 4;
+    }
+  }
+
+  /* Dos historias a media página cada una. De una carga ya dice la compuerta a qué dirección va. */
+  @container vista (width < 14.5rem) {
+    .canal {
+      --letra: clamp(0.6875rem, calc(0.27 * var(--etapa)), 0.75rem);
+      --sigla: 2.5rem;
+      --cables: 0.875rem;
+    }
+
+    .canal-apunte {
+      gap: 0 0.375em;
+      font-size: 0.6875rem;
+    }
+
+    .canal-ficha,
+    .canal-burbuja {
+      margin-inline: 2px;
+      padding-inline: 0.3125rem 0.125rem;
+    }
+
+    .canal-direccion,
+    .canal-destino {
+      display: none;
+    }
+
+    .canal-resultado:first-child::before {
+      content: '→ ';
     }
   }
 

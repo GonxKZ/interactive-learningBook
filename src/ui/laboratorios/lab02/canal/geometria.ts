@@ -59,6 +59,31 @@ export function huellas(estado: EstadoDeCanal, cuantas: number): readonly Column
   });
 }
 
+// — La cinta de lo que ha salido ————————————————————————————————————————————————————————————
+
+/** Lo que ya no está en ninguna etapa: una instrucción terminada o tirada, o un hueco que ha pasado. */
+export type Sello =
+  | { readonly clase: 'instruccion'; readonly id: number; readonly tirada: boolean }
+  | { readonly clase: 'burbuja'; readonly numero: number; readonly causa: CausaDeBurbuja };
+
+/** Todo lo que ha salido del cauce, de lo último a lo primero. */
+export function cintaDe({ filas, burbujas, etapas }: EstadoDeCanal): readonly Sello[] {
+  const dentro = ETAPAS.map((etapa) => etapas[etapa]);
+  const instrucciones = filas
+    .filter(({ id }) => !dentro.some((quien) => quien?.tipo === 'instruccion' && quien.id === id))
+    .map(({ id, entro, etapas: suyas, salida }) => ({
+      sale: entro + suyas.length,
+      sello: { clase: 'instruccion', id, tirada: salida.startsWith('anulada') } as const,
+    }));
+  const huecos = burbujas
+    .filter(({ numero }) => !dentro.some((quien) => quien?.tipo === 'burbuja' && quien.numero === numero))
+    .map(({ numero, causa, ciclo, etapa, situacion }) => ({
+      sale: situacion === 'tapada' ? ciclo : ciclo + ETAPAS.length - ETAPAS.indexOf(etapa),
+      sello: { clase: 'burbuja', numero, causa } as const,
+    }));
+  return [...instrucciones, ...huecos].toSorted((a, b) => b.sale - a.sale).map(({ sello }) => sello);
+}
+
 // — Lo que lleva cada instrucción ———————————————————————————————————————————————————————————
 
 const conPocasCifras = escritor({ maximumSignificantDigits: 4 });
@@ -229,7 +254,7 @@ export function pendientesDe(estado: EstadoDeCanal, registro: Registro): readonl
 // — Dónde va cada cable ———————————————————————————————————————————————————————————————————
 
 /** Alto de una etapa y de una compuerta, en las unidades del dibujo de los cables. `vista.css` usa la misma proporción. */
-export const ALTO = { etapa: 100, compuerta: 26 } as const;
+export const ALTO = { etapa: 100, compuerta: 41 } as const;
 const PASO = ALTO.etapa + ALTO.compuerta;
 export const ALTO_DEL_CAUCE = ETAPAS.length * PASO - ALTO.compuerta;
 /** Lo que sobresale el cable más largo, de 10 que hay. */

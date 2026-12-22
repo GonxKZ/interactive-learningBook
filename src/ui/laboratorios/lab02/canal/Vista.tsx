@@ -7,7 +7,7 @@ import type { CSSProperties } from 'react';
 import { enLaEtapa, idDePalabra, idDeRegistro, rotuloDe } from '#dominio/laboratorios/lab02/canal/cauce.ts';
 import { mesaDeCanal } from '#dominio/laboratorios/lab02/canal/mesa.ts';
 import { contar, contarParada, hexadecimal, SIGLA } from '#dominio/laboratorios/lab02/canal/relato.ts';
-import { CAUSAS, ETAPAS } from '#dominio/laboratorios/lab02/canal/tipos.ts';
+import { ETAPAS } from '#dominio/laboratorios/lab02/canal/tipos.ts';
 import type {
   Burbuja,
   CausaDeBurbuja,
@@ -16,13 +16,15 @@ import type {
 } from '#dominio/laboratorios/lab02/canal/tipos.ts';
 import { palabraEn } from '#dominio/laboratorios/lab02/comun/riscv/memoria.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
-import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { AtributosDePieza, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { ajustes } from './ajustes.ts';
 import {
+  ALTO,
   ALTO_DEL_CAUCE,
   apunteDe,
   atajosDe,
   cable,
+  cintaDe,
   escrito,
   esperaDe,
   guardaDe,
@@ -115,7 +117,8 @@ function Apunte({
           {apunte.direccion !== null && <span className="canal-direccion">[{apunte.direccion}]</span>}
           {apunte.resultado !== null && (
             <span className="canal-dato canal-resultado" {...pieza(apunte.resultado.pieza)}>
-              {apunte.resultado.rotulo} <b data-valor>{apunte.resultado.valor}</b>
+              <span className="canal-destino">{apunte.resultado.rotulo}</span>{' '}
+              <b data-valor>{apunte.resultado.valor}</b>
             </span>
           )}
         </span>
@@ -201,14 +204,17 @@ function EtapaDibujada({
   );
 }
 
+/** La huella no es otra pieza: se enciende con la suya, para ver por dónde ha pasado la que se toca. */
+const encendida = (suya: AtributosDePieza): '' | undefined => suya['data-elegida'] ?? suya['data-senalada'];
+
 function CasillaDeHuella({ huella, pieza }: Pick<Props, 'pieza'> & { readonly huella: Huella }) {
   switch (huella.clase) {
     case 'nada':
       return <i />;
     case 'instruccion':
-      return <i {...pieza(`inst-${huella.id}`)}>{huella.id}</i>;
+      return <i data-encendida={encendida(pieza(`inst-${huella.id}`))}>{huella.id}</i>;
     case 'burbuja':
-      return <i data-causa={huella.causa} {...pieza(`burbuja-${huella.numero}`)} />;
+      return <i data-causa={huella.causa} data-encendida={encendida(pieza(`burbuja-${huella.numero}`))} />;
   }
 }
 
@@ -250,6 +256,13 @@ function Cables({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
       preserveAspectRatio="none"
     >
       <g {...pieza('adelantamiento')}>
+        <rect
+          className="canal-zona"
+          x={-4}
+          y={2 * (ALTO.etapa + ALTO.compuerta)}
+          width={14}
+          height={3 * ALTO.etapa + 2 * ALTO.compuerta}
+        />
         {segmentado &&
           llegadas.flatMap((llega) =>
             salidas.map((sale) => (
@@ -263,7 +276,7 @@ function Cables({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 'r
           className="canal-cable"
           data-en-uso=""
           d={cable(atajo.sale, atajo.llega)}
-          {...relacion('adelantamiento', atajo.pieza)}
+          {...relacion(atajo.pieza, 'adelantamiento')}
         />
       ))}
       {esperan.map(({ de, a, camino }) => (
@@ -324,7 +337,9 @@ function Banco({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 function MemoriaDibujada({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   return (
     <div className="canal-memoria" {...pieza('memoria')}>
-      <span className="canal-titulo">Memoria</span>
+      <span className="canal-titulo">
+        {estado.configuracion.puertoUnicoDeMemoria ? 'Una sola memoria' : 'Memoria'}
+      </span>
       {estado.palabras.map((direccion) => (
         <span key={direccion} className="canal-palabra" {...pieza(idDePalabra(direccion))}>
           {hexadecimal(direccion)} <b data-valor>{palabraEn(estado.memoria, direccion)}</b>
@@ -334,27 +349,38 @@ function MemoriaDibujada({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   );
 }
 
-/** Un trozo de la barra por cada ciclo, según lo que salió por WB: lo que terminó, o el hueco de cada causa. */
+/** Los tres números y, debajo, la cinta: un sello por cada cosa que ha salido, la última a la derecha. */
 function Cuentas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { ciclo, cuentas } = estado;
-  const trozo = (cuantos: number): Medidas => ({ '--ciclos': cuantos });
   return (
     <div className="canal-cuentas">
-      <div className="canal-reparto" {...pieza('cuentas')}>
-        <span>{ciclo === 0 ? 'Sin empezar' : contar(ciclo, 'ciclo', 'ciclos')}</span>
-        <span className="canal-barra" aria-hidden>
-          {cuentas.arranque > 0 && <i data-que="arranque" style={trozo(cuentas.arranque)} />}
-          {cuentas.retiradas > 0 && <i data-que="terminadas" style={trozo(cuentas.retiradas)} />}
-          {CAUSAS.filter((causa) => cuentas.perdidos[causa] > 0).map((causa) => (
-            <i key={causa} data-causa={causa} style={trozo(cuentas.perdidos[causa])} />
-          ))}
-        </span>
-      </div>
+      <b {...pieza('cuentas')}>{ciclo === 0 ? 'Sin empezar' : contar(ciclo, 'ciclo', 'ciclos')}</b>
       <span {...pieza('salida')}>
         {contar(cuentas.retiradas, 'terminada', 'terminadas')}
         {cuentas.anuladas > 0 && `, ${contar(cuentas.anuladas, 'tirada', 'tiradas')}`}
       </span>
       <span {...pieza('burbujas')}>{contar(cuentas.burbujas, 'hueco', 'huecos')}</span>
+      <div className="canal-cinta banco__desliza">
+        {cintaDe(estado).map((sello) =>
+          sello.clase === 'burbuja' ? (
+            <i
+              key={`hueco-${sello.numero}`}
+              className="canal-sello"
+              data-causa={sello.causa}
+              {...pieza(`burbuja-${sello.numero}`)}
+            />
+          ) : (
+            <span
+              key={sello.id}
+              className="canal-sello"
+              data-tirada={sello.tirada ? '' : undefined}
+              {...pieza(`inst-${sello.id}`)}
+            >
+              <Numero id={sello.id} />
+            </span>
+          ),
+        )}
+      </div>
     </div>
   );
 }
@@ -363,10 +389,11 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
   const medidas: Medidas = {
     '--este-paso': paso,
     '--registros': estado.registros.length,
-    '--palabras': estado.palabras.length,
+    // Las que se tocan luego van en este mismo sitio, o se llega a ellas deslizando: el dibujo no crece.
+    '--palabras': Math.max(estado.configuracion.datos?.length ?? 0, 1),
   };
   return (
-    <div className="canal" style={medidas}>
+    <div className="canal banco__desliza" style={medidas}>
       <div className="canal-cauce" {...pieza('cauce')}>
         <div className="canal-maquina">
           <LoSiguiente estado={estado} />
@@ -387,9 +414,9 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
           <HuellaDibujada estado={estado} pieza={pieza} />
         </div>
       </div>
-      <div className="canal-almacen">
+      <div className="canal-almacen banco__desliza">
         <Banco estado={estado} pieza={pieza} />
-        {estado.palabras.length > 0 && <MemoriaDibujada estado={estado} pieza={pieza} />}
+        <MemoriaDibujada estado={estado} pieza={pieza} />
       </div>
       <Cuentas estado={estado} pieza={pieza} />
     </div>

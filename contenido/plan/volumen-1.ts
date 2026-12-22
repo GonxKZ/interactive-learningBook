@@ -2843,7 +2843,7 @@ const moverDatos = planificar({
     {
       id: 'copiar-cuesta-mas-que-leer',
       compromiso:
-        'Por qué en el anfitrión copiar 1 GiB con `memcpy` va a unos 18,5 GB/s cuando leerlo va a unos 47: hay que leer el origen y escribir el destino, una escritura normal trae antes la línea a la caché y las escrituras no temporales se lo ahorran, según Drepper; la glibc 2.43 del anfitrión las usa por encima de 12 MiB.',
+        'Por qué en el anfitrión copiar 1 GiB con `memcpy` va a unos 18,5 GB/s cuando leerlo va a unos 33,7: hay que leer el origen y escribir el destino, una escritura normal trae antes la línea a la caché y las escrituras no temporales se lo ahorran, según Drepper; la glibc 2.43 del anfitrión las usa por encima de 12 MiB.',
     },
     {
       id: 'escrituras-no-temporales',

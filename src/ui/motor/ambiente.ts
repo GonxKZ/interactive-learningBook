@@ -6,8 +6,10 @@
  * color.
  */
 import { TINTAS } from '#dominio/grabado/rayado.ts';
+import { limitar } from '#dominio/montaje/algebra.ts';
 import { MATERIALES } from '#dominio/montaje/montaje.ts';
 import type { Material, V3 } from '#dominio/montaje/montaje.ts';
+import { desdeOklch, enGamaSrgb } from '#ui/estilo/contraste.ts';
 
 export interface Ambiente {
   readonly oscuro: boolean;
@@ -19,6 +21,8 @@ export interface Ambiente {
   readonly papel: V3;
   readonly tinta: V3;
   readonly acento: V3;
+  /** La letra que va encima del acento. */
+  readonly sobre: V3;
   /** El dato, en luz lineal para la materia. */
   readonly dato: V3;
   readonly sombra: V3;
@@ -68,6 +72,27 @@ const TRAZOS = { liso: 0, 'de-pie': 1, apenas: 2 } as const;
 const aLineal = (x: number): number => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
 const lineal = ([r, g, b]: V3): V3 => [aLineal(r), aLineal(g), aLineal(b)];
 
+/**
+ * La tinta del volumen, encendida. Si ese croma no cabe en la pantalla se baja hasta que quepa: recortar cada canal por
+ * su cuenta cambia el tono, y el azul de 255 grados saldría a 240.
+ */
+export function encendido(l: number, cromaDeseado: number, tono: number): V3 {
+  const con = (c: number): V3 => {
+    const [r, g, b] = desdeOklch({ l, c, h: Number.isFinite(tono) ? tono : 0 });
+    return [r, g, b];
+  };
+  let [cabe, noCabe] = [0, cromaDeseado];
+  if (enGamaSrgb(con(cromaDeseado))) cabe = cromaDeseado;
+  else
+    for (let i = 0; i < 20; i += 1) {
+      const medio = (cabe + noCabe) / 2;
+      if (enGamaSrgb(con(medio))) cabe = medio;
+      else noCabe = medio;
+    }
+  const [r, g, b] = con(cabe);
+  return [limitar(r), limitar(g), limitar(b)];
+}
+
 /** Los colores de la página tal como los ve el lector ahora, de 0 a 1. */
 function leer(donde: Element, ...colores: readonly string[]): V3[] {
   const sonda = document.createElement('span');
@@ -91,16 +116,16 @@ function leer(donde: Element, ...colores: readonly string[]): V3[] {
 
 export function crearAmbiente(donde: Element): Ambiente {
   const cero: V3 = [0, 0, 0];
-  const [papel = cero, tinta = cero, acento = cero, encendida = cero] = leer(
+  const [papel = cero, tinta = cero, acento = cero, sobre = cero] = leer(
     donde,
     'var(--papel)',
     'var(--tinta)',
     'var(--acento)',
-    // La misma tinta del volumen, encendida.
-    'light-dark(oklch(0.7 0.17 var(--tono)), oklch(0.82 0.17 var(--tono)))',
+    'var(--sobre-acento, var(--papel))',
   );
   const oscuro = papel[0] + papel[1] + papel[2] < 1.5;
-  const dato = lineal(encendida);
+  const tono = Number.parseFloat(getComputedStyle(donde).getPropertyValue('--tono'));
+  const dato = lineal(encendido(oscuro ? 0.82 : 0.7, 0.17, tono));
   const materiales = new Float32Array(MATERIALES.length * 12);
   MATERIALES.forEach((material, i) => {
     const { color, metal = 0, rugosidad, rayado, irisa = 0, palidez = 0.2 } = ACABADOS[material];
@@ -111,7 +136,7 @@ export function crearAmbiente(donde: Element): Ambiente {
       i * 12,
     );
   });
-  const comun = { oscuro, papel, tinta, acento, dato, materiales };
+  const comun = { oscuro, papel, tinta, acento, sobre, dato, materiales };
   return oscuro
     ? {
         ...comun,

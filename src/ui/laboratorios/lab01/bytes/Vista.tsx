@@ -33,7 +33,7 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { Ajuste, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Bits } from '#ui/libro/papel/Bits.tsx';
 import { pesoDe, potenciaEscrita } from '#ui/libro/papel/bits.ts';
-import { alturaDe, casillasALaVista, colocarTaller, comoLoVeC, hiloDe, lotesDe } from './taller.ts';
+import { altoDe, alturaDe, casillasALaVista, colocarTaller, comoLoVeC, hiloDe, lotesDe } from './taller.ts';
 import type { Taller, VariableColocada } from './taller.ts';
 import { enHex, viajes } from './viajes.ts';
 
@@ -134,20 +134,23 @@ function Variable({ estado, pieza, taller, una }: PropsDeVariable) {
   const { nombre, tipo, patron, llegados } = variable;
   const entero = typeof comoSeLee(tipo) === 'string';
   const sitio: EnElTaller = {
-    '--columna': una.columna,
+    '--desde': una.desde,
     '--ancho': una.ancho,
     '--altura': alturaDe(taller, una),
+    '--alto': altoDe(una.encima),
+    '--primera': una.columna - una.desde + 1,
   };
   return (
     <div
       className="bytes__variable"
       data-encima={una.encima ? '' : undefined}
+      data-a-la-izquierda={una.columna > una.desde ? '' : undefined}
       style={sitio}
       {...pieza(`var-${nombre}`)}
     >
       <p className="bytes__rotulo">
         <span>
-          {tipo} <strong>{nombre}</strong>
+          {tipo} <strong>{nombre}</strong> =
         </span>
         <b data-valor>{loQueVale(variable)}</b>
       </p>
@@ -327,10 +330,10 @@ function Lecturas({ estado, pieza }: Parte) {
   const partes = mirar(estado, 'lecturas')?.partes ?? [];
   return (
     <div className="bytes__lecturas" {...pieza('lecturas')}>
-      <p>
-        <b data-valor>{valorDePieza(estado, 'lecturas')}</b> se lee
-      </p>
       <div className="bytes__lentes banco__desliza">
+        <p className="bytes__desde">
+          se lee <b data-valor>{valorDePieza(estado, 'lecturas')}</b>
+        </p>
         {partes.map((id) => (
           <span key={id} className="bytes__lente" {...pieza(id)}>
             <small>

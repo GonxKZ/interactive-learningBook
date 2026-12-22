@@ -4,7 +4,16 @@ import { LARGO } from '#dominio/laboratorios/lab01/bytes/estado.ts';
 import type { Linea } from '#dominio/laboratorios/lab01/bytes/estado.ts';
 import { bytesDe, TIPOS } from '#dominio/laboratorios/lab01/bytes/tipos.ts';
 import { configurar, final, historia, unNumero } from './_pruebas/historia.ts';
-import { ALTO, alturaDe, casillasALaVista, colocarTaller, comoLoVeC, hiloDe, lotesDe } from './taller.ts';
+import {
+  ALTO,
+  altoDe,
+  alturaDe,
+  casillasALaVista,
+  colocarTaller,
+  comoLoVeC,
+  hiloDe,
+  lotesDe,
+} from './taller.ts';
 
 const lee = (nombre: string, en: number, como: 'memcpy' | 'puntero' = 'memcpy'): Linea => ({
   clase: 'lee',
@@ -26,12 +35,17 @@ describe('el taller', () => {
     ]);
   });
 
+  it('al final de la tira, las fichas siguen sobre sus casillas y el rótulo va hacia la izquierda', () => {
+    const [x] = colocarTaller(final(configurar('big', ...unNumero(12)))).variables;
+    expect(x).toMatchObject({ columna: 12, bytes: 4, desde: 9, ancho: 7 });
+  });
+
   it('sin variables encima, la tira empieza arriba del todo', () => {
     const taller = colocarTaller(
       final(configurar('little', { clase: 'copia', en: 0, bytes: [1, 2, 3, 4] }, lee('n', 0))),
     );
     expect(taller.tira).toBe(0);
-    expect(taller.alto).toBeCloseTo(taller.suelo + ALTO.hilos + ALTO.rotulo + ALTO.ficha);
+    expect(taller.alto).toBeCloseTo(taller.suelo + ALTO.hilos + altoDe(false));
   });
 
   test.prop([
@@ -48,14 +62,16 @@ describe('el taller', () => {
       como: 'memcpy',
     }));
     const taller = colocarTaller(final(configurar('little', ...lineas)));
-    const ocupadas = taller.variables.flatMap(({ columna, ancho, fila }) =>
-      Array.from({ length: ancho }, (_, lugar) => `${String(fila)}:${String(columna + lugar)}`),
+    const ocupadas = taller.variables.flatMap(({ desde, ancho, fila }) =>
+      Array.from({ length: ancho }, (_, lugar) => `${String(fila)}:${String(desde + lugar)}`),
     );
     expect(new Set(ocupadas).size).toBe(ocupadas.length);
     for (const una of taller.variables) {
-      expect(una.columna).toBeGreaterThanOrEqual(0);
-      expect(una.columna + una.ancho).toBeLessThanOrEqual(LARGO);
-      expect(alturaDe(taller, una) + ALTO.rotulo + ALTO.ficha).toBeLessThanOrEqual(taller.alto + 1e-9);
+      expect(una.desde).toBeGreaterThanOrEqual(0);
+      expect(una.desde + una.ancho).toBeLessThanOrEqual(LARGO);
+      expect(una.columna).toBeGreaterThanOrEqual(una.desde);
+      expect(una.columna + una.bytes).toBeLessThanOrEqual(una.desde + una.ancho);
+      expect(alturaDe(taller, una) + altoDe(false)).toBeLessThanOrEqual(taller.alto + 1e-9);
     }
   });
 });

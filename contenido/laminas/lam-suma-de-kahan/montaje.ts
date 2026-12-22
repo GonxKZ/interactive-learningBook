@@ -186,6 +186,8 @@ const hilo = (id: string, pieza: string, en: V3, hasta: V3, encendido: boolean, 
   arco,
   material: 'cobre',
   luz: encendido ? 1 : 0,
+  // Al despiezar sube como las fichas que une.
+  aparte: [0, 1.2, 0],
 });
 
 function losTotales({ s, t }: Vuelta, fase: Fase): readonly Solido[] {

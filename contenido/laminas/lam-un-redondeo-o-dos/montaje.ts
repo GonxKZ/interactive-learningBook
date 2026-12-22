@@ -90,9 +90,12 @@ const primeraDe = (valor: Racional): number => cifrasDe(valor).indexOf(1);
 const TACO = { ancho: 0.58, fondo: 1.1, uno: 0.7, cero: 0.24, nada: 0.05 } as const;
 const PASO = 0.68;
 const PEANA = 0.22;
-const Z = { producto: -8, redondeado: -3.4, dos: 0.6, fma: 6.4 } as const;
+const Z = { producto: -12.6, redondeado: -5.8, dos: 0.6, fma: 9.4 } as const;
 export const xDe = (columna: number): number => (columna - (COLUMNAS - 1) / 2) * PASO;
 const X_DEL_ROTULO = xDe(COLUMNAS - 1) + 5.2;
+
+/** El cuerpo de letra con el que un texto cabe en su rótulo. */
+const queCabe = (texto: string, mayor: number): number => Math.min(mayor, 8 / (0.6 * texto.length));
 
 type Fila = keyof typeof Z;
 interface ComoVa {
@@ -158,19 +161,19 @@ function fila({
       pieza,
       forma: 'caja',
       en: [X_DEL_ROTULO, 0, Z[cual]],
-      mide: [8.6, 0.2, 2.2],
+      mide: [8.6, 0.2, 3.6],
       material: 'papel',
       luz: puesta ? 0.3 : 0,
       aparte: [0.6, sube, 0],
       turno,
       impresos: [
-        { texto: rotulo, en: [0, -0.5], cuerpo: 0.62, letra: 'codigo' },
+        { texto: rotulo, en: [0, -0.8], cuerpo: queCabe(rotulo, 0.9), letra: 'codigo' },
         ...(puesta
           ? [
               {
                 texto: escrito,
-                en: [0, 0.42] as const,
-                cuerpo: Math.min(0.72, 8 / (0.6 * escrito.length)),
+                en: [0, 0.75] as const,
+                cuerpo: queCabe(escrito, 1.1),
                 letra: 'codigo' as const,
               },
             ]
@@ -250,19 +253,18 @@ const fichas = (uno: Estado): readonly Solido[] => [
   ),
 ];
 
-/** Por dónde baja cada camino, por el borde derecho de los tacos. */
+/** Por dónde baja cada camino, sobre los huecos de la derecha, que se quedan vacíos. */
 const caminos = (uno: Estado): readonly Solido[] => {
-  const borde = xDe(COLUMNAS - 1) + 0.6;
-  const delante = (cual: Fila): V3 => [borde - 1.4, PEANA, Z[cual] + 0.9];
-  const detras = (cual: Fila): V3 => [borde - 1.4, PEANA, Z[cual] - 0.9];
+  const delante = (cual: Fila): V3 => [xDe(COLUMNAS - 7), PEANA, Z[cual] + 0.9];
+  const detras = (cual: Fila): V3 => [xDe(COLUMNAS - 7), PEANA, Z[cual] - 0.9];
   return [
     hilo('hilo-al-redondeado', 'redondeado', delante('producto'), detras('redondeado'), uno.dos > 0),
     hilo('hilo-a-los-dos-redondeos', 'dos-redondeos', delante('redondeado'), detras('dos'), uno.dos === 2),
     hilo(
       'hilo-a-la-fma',
       'fma',
-      [borde - 0.4, PEANA, Z.producto + 0.9],
-      [borde - 0.4, PEANA, Z.fma - 0.9],
+      [xDe(COLUMNAS - 2), PEANA, Z.producto + 0.9],
+      [xDe(COLUMNAS - 2), PEANA, Z.fma - 0.9],
       uno.una > 0,
       3.4,
     ),
@@ -272,7 +274,7 @@ const caminos = (uno: Estado): readonly Solido[] => {
 export function montaje(uno: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [1.6, 0, 0], distancia: 84, grados: -6, altura: 48 },
+    pose: { mira: [2, 0, -1.4], distancia: 85, grados: -6, altura: 54 },
     solidos: [
       ...fichas(uno),
       ...fila({

@@ -96,6 +96,9 @@
     font-variant-numeric: tabular-nums;
     transform: translateX(-50%);
   }
+  .ed-crono-causa b {
+    font-weight: var(--peso-fuerte);
+  }
   /* Otra vez los años, en la parte de arriba de un pliegue. */
   .ed-crono-fila[data-con-anios] .ed-crono-que {
     padding-block-start: calc(var(--e3) + 1.1em);

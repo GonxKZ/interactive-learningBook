@@ -37,7 +37,7 @@ const DE_UNA_EN_UNA: Partial<ConfiguracionDeNucleo> = {
   anchura: 1,
   retiro: 1,
   puertos: [
-    { nombre: 'Sumador', clases: ['entera', 'bifurcacion', 'salto'] },
+    { nombre: 'Sumador', clases: ['entera', 'desplazamiento', 'bifurcacion', 'salto'] },
     { nombre: 'Multiplicador', clases: ['multiplicacion', 'division'] },
     { nombre: 'Memoria', clases: ['carga', 'almacenamiento'] },
   ],

@@ -1,5 +1,5 @@
 /**
- * Once bucles pequeños escritos dos veces, en RISC-V para nuestro modelo y en x86-64 para `llvm-mca` y para
+ * Doce bucles pequeños escritos dos veces, en RISC-V para nuestro modelo y en x86-64 para `llvm-mca` y para
  * la máquina. Cada uno hace lo mismo en los dos: las mismas operaciones con las mismas dependencias.
  *
  * El final de la vuelta son dos instrucciones en RISC-V (`addi` y `bnez`). En x86-64 son tres, `add`, `test`
@@ -30,6 +30,12 @@ export const BUCLES: readonly Bucle[] = [
     x86: ['eax', 'ebx', 'edx', 'edi', 'r8d', 'r9d', 'r10d', 'r11d'].map((donde) => `addl %esi, %${donde}`),
     porque:
       '`llvm-mca` no junta `test` y `jnz` en una sola operación, y a las cuatro ALU les llega una más en cada vuelta. Sin esa pareja le sale lo mismo que a nosotros.',
+  },
+  {
+    id: 'desplazamientos-sueltos',
+    que: 'Ocho desplazamientos que no se necesitan entre sí',
+    riscv: ['a0', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 's2'].map((donde) => `slli ${donde}, ${donde}, 1`),
+    x86: ['eax', 'ebx', 'edx', 'edi', 'r8d', 'r9d', 'r10d', 'r11d'].map((donde) => `shll $1, %${donde}`),
   },
   {
     id: 'productos-en-cadena',

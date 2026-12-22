@@ -6,7 +6,7 @@
   "configuraciones": 64,
   "instrucciones": 136537,
   "tiradas": 52891,
-  "ciclos": 437323,
+  "ciclos": 437324,
   "distintos": [],
   "cuadros": [
     {
@@ -47,6 +47,14 @@
       "maquina": 2.27,
       "seAparta": true,
       "porque": "`llvm-mca` no junta `test` y `jnz` en una sola operación, y a las cuatro ALU les llega una más en cada vuelta. Sin esa pareja le sale lo mismo que a nosotros."
+    },
+    {
+      "id": "desplazamientos-sueltos",
+      "que": "Ocho desplazamientos que no se necesitan entre sí",
+      "modelo": 4,
+      "llvm": 4,
+      "maquina": 4.01,
+      "seAparta": false
     },
     {
       "id": "productos-en-cadena",
@@ -93,7 +101,7 @@
       "que": "Dos cargas, cada una en la dirección que ha leído la anterior",
       "modelo": 8,
       "llvm": 10,
-      "maquina": 7.99,
+      "maquina": 8,
       "seAparta": true,
       "porque": "`llvm-mca` cuenta 5 ciclos por carga. AMD publica 4 si la dirección es un registro más un número pequeño (57647, pág. 40), y es lo que mide la máquina."
     },
@@ -102,7 +110,7 @@
       "que": "Tres cargas de sitios fijos y tres sumas con lo cargado",
       "modelo": 1.4,
       "llvm": 1.5,
-      "maquina": 1.53,
+      "maquina": 1.36,
       "seAparta": false
     },
     {
@@ -119,7 +127,7 @@
       "que": "Una división por 1, con el resultado de la anterior",
       "modelo": 13,
       "llvm": 15,
-      "maquina": 11.98,
+      "maquina": 11.97,
       "seAparta": true,
       "porque": "La duración de una división depende del cociente: 8 ciclos y uno más por cada 9 bits (AMD, 57647, pág. 33). Nuestra cifra es la de un cociente de 32 bits, y aquí tiene 20."
     }

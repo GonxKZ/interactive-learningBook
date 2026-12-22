@@ -45,6 +45,9 @@ const mesas = (['ancha', 'estrecha'] as const).map((cual) => {
   };
 });
 const escribe = instantes.some(({ salida }) => salida !== '');
+/** Lo que acaba escribiendo: su sitio se guarda desde el principio, y lo de debajo no se mueve. */
+const escrito = pasos.map((_, paso) => historia.cambios(paso).impresion?.texto ?? '').join('');
+const renglonesDeSalida = escrito.trimEnd().split('\n').length;
 /** Los blancos de delante: los renglones que siguen se meten un poco más que ellos. */
 const sangriaDe = (archivo: string, numero: number): number =>
   /^ */u.exec(historia.textoDeLinea(archivo, numero))?.[0].length ?? 0;
@@ -76,7 +79,7 @@ const datos = JSON.stringify(
             ))}</code></pre>
           </div>
         ))}
-        <div class="ej-salida" hidden={!escribe}>
+        <div class="ej-salida" style={`--renglones:${renglonesDeSalida}`} hidden={!escribe}>
           <p class="ej-salida-rotulo" data-rotulo-de-salida>
             Todavía no ha escrito nada
           </p>

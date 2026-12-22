@@ -488,6 +488,9 @@
     margin-block-start: var(--e1);
   }
 
+  .junto {
+    white-space: nowrap;
+  }
   /* Una orden se parte entre argumentos, nunca dentro de uno, salvo que no quepa entero. */
   .argumento {
     display: inline-block;

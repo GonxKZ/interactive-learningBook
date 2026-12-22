@@ -97,7 +97,7 @@
     padding-inline-start: 3.25em;
   }
   .ej-salida-texto {
-    min-height: 1.7em;
+    min-height: calc(var(--renglones, 1) * 1.7em);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -112,6 +112,12 @@
     cursor: pointer;
   }
 
+  /* Un dibujo no se parte entre dos páginas, ni la frase se separa de su hilo. */
+  .ej-mesa,
+  .ej-salida,
+  .ej-pie {
+    break-inside: avoid;
+  }
   .ej-mesa {
     position: relative;
     container-type: inline-size;

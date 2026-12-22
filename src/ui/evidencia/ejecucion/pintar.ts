@@ -64,7 +64,7 @@ function casillaHtml(memoria: Memoria, impreso: Extract<Impreso, { clase: 'casil
       : null;
   const valor =
     trozo === null
-      ? `<span class="ej-valor">${byte === 0 ? escapar(valorVisible(dato)) : ''}</span>`
+      ? `<span class="ej-valor">${byte === 0 || dato.estado === 'sin-inicializar' ? escapar(valorVisible(dato)) : ''}</span>`
       : `<span class="ej-letras">${trozo.map((letra) => `<span>${escapar(letra)}</span>`).join('')}</span>`;
   const clases = [
     'ej-casilla',

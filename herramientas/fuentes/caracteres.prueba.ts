@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { AMPLIACIONES, NUCLEO, puntosDe, rangoUnicode } from './caracteres.ts';
+import { AMPLIACIONES, EXPONENTES, NUCLEO, puntosDe, rangoUnicode } from './caracteres.ts';
 
 const codigos = (texto: string): readonly number[] => Array.from(texto, (c) => c.codePointAt(0) ?? 0);
 
@@ -32,6 +32,12 @@ describe('conjuntos de caracteres', () => {
     contiene(AMPLIACIONES.get('griego'), 'αβγδεζηθλμπστφωΓΔΘΛΣΦΩ');
     contiene(AMPLIACIONES.get('signos'), '⇒↦∀∃∈∉∅∧∨∞∑√⌈⌉⌊⌋⟨⟩⁴ⁿ₀₁ℓ™');
     contiene(AMPLIACIONES.get('cajas'), '─│┌┐└┘├┤┬┴┼═║█░▲▼■□␣');
+  });
+
+  it('los exponentes y los subíndices van completos, con sus signos', () => {
+    expect(EXPONENTES).toEqual(
+      new Set([...codigos('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁱⁿ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎'), ...puntosDe([0x2090, 0x209c])]),
+    );
   });
 
   it('ningún carácter está en dos partes', () => {

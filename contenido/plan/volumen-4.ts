@@ -885,7 +885,7 @@ const funciones = planificar({
   id: 'funciones',
   titulo: 'Una función de arriba abajo',
   pregunta:
-    'En [[nodiscard]] inline auto sumar(int a, int b) noexcept -> int, ¿qué hace cada palabra y cuáles cambian el tipo de la función?',
+    'En `[[nodiscard]] inline auto sumar(int a, int b) noexcept -> int`, ¿qué hace cada palabra y cuáles cambian el tipo de la función?',
   promesa:
     'Sabrás desmontar cualquier declaración de función moderna (atributos, especificadores, parámetros, calificadores, noexcept, retorno final, = default y = delete), decir qué partes forman su tipo y declarar y usar punteros a función miembro.',
   bloques: ['C', 'I'],

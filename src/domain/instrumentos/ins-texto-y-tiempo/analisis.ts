@@ -8,12 +8,10 @@
  */
 import {
   funciones,
-  subexpresiones,
   type Declaracion,
   type Escalar,
   type Expresion,
   type Funcion,
-  type Lenguaje,
   type Programa,
   type Sentencia,
   type TipoDeVariable,
@@ -94,20 +92,14 @@ interface Simbolo {
   readonly duracion: Duracion;
 }
 
-function duracionYEnlace(
-  declaracion: Declaracion,
-  lugar: Lugar,
-  lenguaje: Lenguaje,
-): readonly [Duracion, Enlace] {
+function duracionYEnlace(declaracion: Declaracion, lugar: Lugar): readonly [Duracion, Enlace] {
   const especificador = declaracion.clase === 'bytes' ? 'ninguno' : declaracion.especificador;
   const hilo = especificador.includes('thread_local');
   if (lugar === 'archivo')
     return [hilo ? 'hilo' : 'estatica', especificador.startsWith('static') ? 'interno' : 'externo'];
-  if (hilo && (especificador.startsWith('static') || lenguaje === 'cpp')) return ['hilo', 'ninguno'];
+  if (hilo) return ['hilo', 'ninguno'];
   return [especificador === 'static' ? 'estatica' : 'automatica', 'ninguno'];
 }
-
-const comparar = (a: Posicion, b: Posicion): number => a.linea - b.linea || a.columna - b.columna;
 
 const esEscalar = (tipo: TipoDeExpresion): tipo is Escalar => tipo === 'int' || tipo === 'unsigned';
 const esPuntero = (tipo: TipoDeExpresion): boolean => tipo === 'int*' || tipo === 'char*' || tipo === 'Faro*';
@@ -164,11 +156,7 @@ class Analizador {
   }
 
   private buscar(nombre: string): Simbolo | undefined {
-    for (let i = this.ambitos.length - 1; i >= 0; i -= 1) {
-      const simbolo = this.ambitos[i]?.get(nombre);
-      if (simbolo !== undefined) return simbolo;
-    }
-    return undefined;
+    return this.ambitos.findLast((ambito) => ambito.has(nombre))?.get(nombre);
   }
 
   /** Resuelve una aparición de un nombre y devuelve su tipo. */
@@ -197,7 +185,7 @@ class Analizador {
     const [duracion, enlace] =
       declaracion.clase === 'parametro'
         ? (['automatica', 'ninguno'] as const)
-        : duracionYEnlace(declaracion, lugar, this.programa.lenguaje);
+        : duracionYEnlace(declaracion, lugar);
     if (declaracion.clase !== 'parametro') this.comprobarLenguaje(declaracion, lugar);
     const ambito = this.ambitos.at(-1);
     if (ambito?.has(declaracion.nombre) === true) this.fallar('nombre-repetido', declaracion.nombre);
@@ -338,11 +326,9 @@ class Analizador {
       case 'binaria': {
         const izquierda = this.tipo(expresion.izquierda);
         const derecha = this.tipo(expresion.derecha);
-        if (!esEscalar(izquierda) || !esEscalar(derecha)) {
-          this.exigir(izquierda, ['int', 'unsigned']);
-          this.exigir(derecha, ['int', 'unsigned']);
-          return 'error';
-        }
+        this.exigir(izquierda, ['int', 'unsigned']);
+        this.exigir(derecha, ['int', 'unsigned']);
+        if (!esEscalar(izquierda) || !esEscalar(derecha)) return 'error';
         return izquierda === 'unsigned' || derecha === 'unsigned' ? 'unsigned' : 'int';
       }
       case 'conversion':
@@ -446,18 +432,15 @@ function regionDe(declaracion: Pick<DeclaracionAnalizada, 'id' | 'bloque'>, text
   return { desde, hasta: cierre ?? texto.ultima, huecos: [] };
 }
 
+/** Dos declaraciones del mismo nombre no caben en una línea: el orden de las líneas es el del texto. */
+const cabeEn = (otra: Franja, propia: Franja): boolean =>
+  otra.desde.linea > propia.desde.linea && otra.hasta <= propia.hasta;
+
 /** Las regiones de las declaraciones iguales que caen dentro de la propia, sin contar las anidadas en otra. */
-function huecos(propia: Franja, otras: readonly (readonly [string, Franja])[]): readonly Hueco[] {
-  const dentro = otras.filter(
-    ([, otra]) => comparar(otra.desde, propia.desde) > 0 && otra.hasta <= propia.hasta,
-  );
+function huecos(propia: Franja, iguales: readonly (readonly [string, Franja])[]): readonly Hueco[] {
+  const dentro = iguales.filter(([, otra]) => cabeEn(otra, propia));
   return dentro
-    .filter(
-      ([, otra]) =>
-        !dentro.some(
-          ([, mayor]) => mayor !== otra && comparar(mayor.desde, otra.desde) < 0 && otra.hasta <= mayor.hasta,
-        ),
-    )
+    .filter(([, otra]) => !dentro.some(([, mayor]) => cabeEn(otra, mayor)))
     .map(([por, otra]) => ({ desde: otra.desde, hasta: otra.hasta, por }));
 }
 
@@ -482,19 +465,10 @@ export function analizar(programa: Programa): Analisis {
       huecos: huecos(
         region,
         regiones
-          .filter(([otra]) => otra.nombre === declaracion.nombre && otra.id !== declaracion.id)
+          .filter(([otra]) => otra.nombre === declaracion.nombre)
           .map(([otra, suya]) => [otra.id, suya] as const),
       ),
     },
   }));
   return { texto, declaraciones, resoluciones: analizador.resoluciones, errores: analizador.errores };
-}
-
-/** Las apariciones de nombres que hay en una expresión, en el orden en que se leen. */
-export function nombresDe(expresion: Expresion): readonly string[] {
-  return subexpresiones(expresion).flatMap((parte) => {
-    if (parte.clase === 'nombre' || parte.clase === 'direccion') return [parte.nombre];
-    if (parte.clase === 'construccion') return [parte.almacen];
-    return [];
-  });
 }

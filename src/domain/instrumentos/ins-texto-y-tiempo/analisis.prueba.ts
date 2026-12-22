@@ -5,6 +5,7 @@ import {
   asignar,
   binaria,
   bloque,
+  bytes,
   construir,
   contenido,
   convertir,
@@ -302,5 +303,201 @@ describe('el análisis de un programa', () => {
         ]),
       ),
     ).toEqual(['tipos']);
+  });
+});
+
+describe('los huecos de una franja', () => {
+  const imprimeX = imprimir(nombre('x'));
+  const huecosDe = (de: Programa, id: string) =>
+    analizar(de)
+      .declaraciones.find((declaracion) => declaracion.id === id)
+      ?.ambito.huecos.map(({ por }) => por);
+
+  it('llegan hasta donde acaba el bloque que oculta, aunque acabe donde acaba el archivo', () => {
+    const tapada = programa('c', [
+      global('x', 'int', entero(1)),
+      funcion('main', 'int', [], [declarar('x', 'int', entero(2)), imprimeX]),
+    ]);
+    expect(huecosDe(tapada, 'archivo/0')).toEqual(['main/0']);
+    expect(huecosDe(tapada, 'main/0')).toEqual([]);
+  });
+
+  it('son solo los de fuera cuando uno contiene a otro, y uno por cada bloque suelto', () => {
+    const anidada = programa('c', [
+      funcion(
+        'main',
+        'int',
+        [],
+        [
+          declarar('x', 'int', entero(1)),
+          bloque([declarar('x', 'int', entero(2)), bloque([declarar('x', 'int', entero(3)), imprimeX])]),
+          bloque([declarar('x', 'int', entero(4)), imprimeX]),
+        ],
+      ),
+    ]);
+    expect(huecosDe(anidada, 'main/0')).toEqual(['main/1/0', 'main/2/0']);
+    expect(huecosDe(anidada, 'main/1/0')).toEqual(['main/1/1/0']);
+    expect(huecosDe(anidada, 'main/1/1/0')).toEqual([]);
+  });
+
+  it('no los abre un nombre igual que ya no se veía cuando este empieza', () => {
+    const despues = programa('c', [
+      funcion('antes', 'void', [], [declarar('x', 'int', entero(1)), imprimeX]),
+      global('x', 'int', entero(2)),
+      funcion('main', 'int', [], [imprimeX]),
+    ]);
+    expect(huecosDe(despues, 'archivo/1')).toEqual([]);
+    expect(huecosDe(despues, 'antes/0')).toEqual([]);
+    expect(analizar(despues).resoluciones['main/0#0']).toBe('archivo/1');
+  });
+});
+
+describe('lo que dice el compilador', () => {
+  const x = nombre('x');
+  const p = nombre('p');
+  const deX = declarar('x', 'int', entero(1));
+  const deP = declarar('p', 'int*', nulo());
+  const enMain = (lenguaje: 'c' | 'cpp', ...cuerpo: Parameters<typeof funcion>[3]) =>
+    programa(lenguaje, [funcion('main', 'int', [], cuerpo)]);
+
+  it('un nombre se acaba con su bloque y con su función', () => {
+    expect(errores(enMain('c', bloque([deX]), imprimir(x)))).toEqual(['nombre-no-declarado']);
+    const deOtra = programa('c', [
+      funcion('otra', 'void', [], [deX]),
+      funcion('main', 'int', [], [imprimir(x)]),
+    ]);
+    expect(analizar(deOtra).errores).toEqual([{ regla: 'nombre-no-declarado', linea: 9, nombre: 'x' }]);
+  });
+
+  it.each([
+    ['un entero donde va un puntero', [deX, declarar('p', 'int*', x)]],
+    ['un puntero donde va un entero', [deP, deX, asignar('x', p)]],
+    ['un entero asignado a un puntero', [deP, asignar('p', entero(1))]],
+    ['un entero guardado donde no apunta nadie', [deX, asignar(contenido(x), entero(1))]],
+    ['un puntero guardado en un entero ajeno', [deP, asignar(contenido(p), p)]],
+    ['la dirección de un puntero', [deP, declarar('q', 'int*', direccion('p'))]],
+    ['un puntero convertido', [deP, imprimir(convertir('int', p))]],
+    ['un puntero a la izquierda de una suma', [deP, imprimir(binaria('+', p, entero(1)))]],
+    ['un puntero a la derecha de una suma', [deP, imprimir(binaria('+', entero(1), p))]],
+    ['una suma sin signo impresa con signo', [imprimir(binaria('+', entero(1), sinSigno(1)))]],
+    ['la misma suma al revés', [imprimir(binaria('+', sinSigno(1), entero(1)))]],
+  ])('no admite %s', (_, cuerpo) => {
+    expect(errores(enMain('c', ...cuerpo))).toEqual(['tipos']);
+  });
+
+  it('una suma de dos con signo lo tiene, y una con alguno sin signo no', () => {
+    expect(errores(enMain('c', imprimir(binaria('+', entero(1), entero(1)))))).toEqual([]);
+    expect(errores(enMain('c', imprimir(binaria('+', entero(1), sinSigno(1)), 'unsigned')))).toEqual([]);
+  });
+
+  it('un almacén no se copia ni admite nada, y no es un faro', () => {
+    const conAlmacen = (...cuerpo: Parameters<typeof funcion>[3]) =>
+      enMain('cpp', almacen('solar'), ...cuerpo);
+    expect(errores(conAlmacen(asignar('solar', nombre('solar'))))).toEqual(['tipos']);
+    expect(errores(conAlmacen(asignar('solar', nulo())))).toEqual(['tipos']);
+    expect(errores(conAlmacen(imprimir(miembro(nombre('solar')))))).toEqual(['tipos']);
+    expect(errores(conAlmacen(destruir(nombre('solar'))))).toEqual(['tipos']);
+    expect(errores(enMain('cpp', deX, declarar('a', 'Faro*', construir('x', entero(1)))))).toEqual(['tipos']);
+    expect(errores(conAlmacen(declarar('a', 'Faro*', construir('solar', nulo()))))).toEqual(['tipos']);
+  });
+
+  it('un error no trae otro detrás', () => {
+    expect(errores(enMain('c', asignar('nadie', entero(1))))).toEqual(['nombre-no-declarado']);
+    expect(errores(enMain('c', deX, asignar('x', nombre('nadie'))))).toEqual(['nombre-no-declarado']);
+    expect(errores(enMain('c', declarar('q', 'int*', direccion('nadie'))))).toEqual(['nombre-no-declarado']);
+    expect(errores(enMain('c', imprimir(binaria('+', nombre('nadie'), entero(1)))))).toEqual([
+      'nombre-no-declarado',
+    ]);
+  });
+
+  it('sigue leyendo por dentro de una llamada mal colocada', () => {
+    expect(errores(enMain('c', imprimir(binaria('+', llamar('nadie'), entero(1)))))).toEqual([
+      'llamada-anidada',
+      'funcion-no-declarada',
+    ]);
+  });
+
+  it('cada lenguaje rechaza lo que solo tiene el otro', () => {
+    expect(errores(enMain('c', declarar('a', 'Faro*')))).toEqual(['solo-cpp']);
+    expect(errores(enMain('c', deP, imprimir(miembro(p))))).toEqual(['solo-cpp', 'tipos']);
+    expect(errores(enMain('c', deP, destruir(p)))).toEqual(['solo-cpp', 'tipos']);
+    expect(errores(enMain('c', deX, declarar('p', 'int*', construir('x', entero(1)))))).toEqual([
+      'solo-cpp',
+      'tipos',
+      'tipos',
+    ]);
+    expect(errores(enMain('cpp', bytes('a', 16)))).toEqual(['solo-c']);
+    expect(errores(enMain('c', bytes('a', 16)))).toEqual([]);
+  });
+
+  it('lo que devuelve una función tiene que ser de su tipo, y main devuelve int y no recibe nada', () => {
+    const devuelve = (tipo: 'void' | 'int' | 'int*', valor: Parameters<typeof devolver>[0]) =>
+      errores(programa('c', [funcion('f', tipo, [], [devolver(valor)]), funcion('main', 'int', [], [])]));
+    expect(devuelve('void', null)).toEqual([]);
+    expect(devuelve('void', entero(1))).toEqual(['tipos']);
+    expect(devuelve('int', null)).toEqual(['tipos']);
+    expect(devuelve('int', nulo())).toEqual(['tipos']);
+    expect(devuelve('int*', nulo())).toEqual([]);
+    const conMain = (tipo: 'void' | 'int', parametros: Parameters<typeof funcion>[2]) =>
+      analizar(programa('c', [funcion('main', tipo, parametros, [])])).errores;
+    expect(conMain('void', [])).toEqual([{ regla: 'tipos', linea: 3, nombre: 'main' }]);
+    expect(conMain('int', [{ nombre: 'n', tipo: 'int' }])).toEqual([
+      { regla: 'tipos', linea: 3, nombre: 'main' },
+    ]);
+  });
+
+  it('señala la línea de la función cuando el fallo es suyo o de sus parámetros', () => {
+    const repetido = programa('c', [
+      global('g', 'int'),
+      funcion(
+        'f',
+        'int',
+        [
+          { nombre: 'a', tipo: 'int' },
+          { nombre: 'a', tipo: 'int' },
+        ],
+        [imprimir(nombre('a'))],
+      ),
+      funcion('main', 'int', [], []),
+    ]);
+    expect(analizar(repetido).errores).toEqual([
+      { regla: 'nombre-repetido', linea: 5, nombre: 'a' },
+      { regla: 'falta-return', linea: 5, nombre: 'f' },
+    ]);
+  });
+});
+
+describe('los inicializadores constantes', () => {
+  const deY = declarar('y', 'int', entero(1));
+  const y = nombre('y');
+  it.each([
+    ['una cuenta de constantes', convertir('int', binaria('+', entero(1), sinSigno(2))), 'constante'],
+    ['una cuenta con una variable detrás', binaria('+', entero(1), y), 'no-constante'],
+    ['una cuenta con una variable delante', binaria('+', y, entero(1)), 'no-constante'],
+    ['un puntero que se sigue', contenido(direccion('y')), 'no-constante'],
+  ])('%s', (_, inicial, clase) => {
+    const { declaraciones, errores: suyos } = analizar(
+      programa('c', [funcion('main', 'int', [], [deY, declarar('s', 'int', inicial, 'static')])]),
+    );
+    expect(declaraciones.at(-1)?.inicializacion).toBe(clase);
+    expect(suyos.map(({ regla }) => regla)).toEqual(
+      clase === 'constante' ? [] : ['inicializador-no-constante'],
+    );
+  });
+
+  it('la dirección de una estática lo es; la de una automática, no', () => {
+    const conDireccion = (especificador: 'ninguno' | 'static') =>
+      errores(
+        programa('c', [
+          funcion(
+            'main',
+            'int',
+            [],
+            [declarar('y', 'int', entero(1), especificador), declarar('p', 'int*', direccion('y'), 'static')],
+          ),
+        ]),
+      );
+    expect(conDireccion('static')).toEqual([]);
+    expect(conDireccion('ninguno')).toEqual(['inicializador-no-constante']);
   });
 });

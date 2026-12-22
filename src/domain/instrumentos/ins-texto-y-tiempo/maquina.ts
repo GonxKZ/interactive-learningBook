@@ -392,12 +392,10 @@ class Borrador {
   // Lecturas
 
   leer(objeto: Objeto): Valor {
-    if (this.lenguaje === 'cpp' && !vivo(objeto)) {
-      if (objeto.vida === null && objeto.duracion !== 'automatica' && objeto.sitio.hasta === null) {
-        this.anotar('lectura-durante-su-inicializacion', objeto.id);
-      } else {
-        throw indefinido('lectura-fuera-de-vida', objeto.id);
-      }
+    // Solo pasa en C++, y solo dentro del propio inicializador: lo demás que ha muerto no se alcanza ni se sigue.
+    if (!vivo(objeto)) {
+      if (objeto.duracion === 'automatica') throw indefinido('lectura-fuera-de-vida', objeto.id);
+      this.anotar('lectura-durante-su-inicializacion', objeto.id);
     }
     const valor = valorActual(objeto);
     if (valor !== null) return valor;
@@ -407,9 +405,7 @@ class Borrador {
     // indeterminada, que en un int sin bits de relleno es un valor que no se sabe.
     const declaracion = objeto.declaracion === null ? null : this.declaracion(objeto.declaracion);
     const registro =
-      objeto.duracion === 'automatica' &&
-      declaracion?.direccionTomada === false &&
-      declaracion.inicializacion === 'sin-inicializador';
+      declaracion?.direccionTomada === false && declaracion.inicializacion === 'sin-inicializador';
     throw registro
       ? indefinido('lectura-sin-valor', objeto.id)
       : new Parada({ clase: 'indeterminado', objeto: objeto.id });
@@ -498,7 +494,7 @@ class Borrador {
 
   /** Conversión como por asignación entre los dos enteros. Los punteros pasan tal cual. */
   convertir(valor: Valor, tipo: Escalar | 'otro'): Valor {
-    if (valor.clase !== 'entero' || tipo === 'otro' || valor.tipo === tipo) return valor;
+    if (valor.clase !== 'entero' || tipo === 'otro') return valor;
     if (tipo === 'unsigned') return { clase: 'entero', tipo, n: aSinSigno(valor.n) };
     if (valor.n <= MAXIMO_INT) return { clase: 'entero', tipo, n: valor.n };
     if (this.lenguaje === 'c') this.anotar('conversion-de-la-implementacion', null);
@@ -705,9 +701,10 @@ function nombresPorSentencia(analisis: Analisis): Record<string, Record<string, 
 }
 
 function inicialDe(programa: Programa, declaracion: DeclaracionAnalizada): Expresion | null {
-  const elemento =
-    declaracion.lugar === 'archivo' ? programa.elementos[Number(declaracion.id.split('/')[1])] : undefined;
-  const sentencia = declaracion.lugar === 'archivo' ? elemento : sentenciaEn(programa, declaracion.id);
+  const sentencia =
+    declaracion.lugar === 'archivo'
+      ? programa.elementos[Number(declaracion.id.split('/')[1])]
+      : sentenciaEn(programa, declaracion.id);
   return sentencia?.clase === 'declaracion' && sentencia.declaracion.clase === 'variable'
     ? sentencia.declaracion.inicial
     : null;
@@ -774,7 +771,6 @@ export function arrancar(programa: Programa): Maquina {
     lineaDeLlamada: null,
     guion: null,
   });
-  borrador.vigilarAlcance();
   return borrador.cerrar().maquina;
 }
 
@@ -847,7 +843,7 @@ export function dar(maquina: Maquina): Paso | null {
   } catch (error) {
     detener(borrador, error, sentencia);
   }
-  if (borrador.final === null) borrador.vigilarAlcance();
+  borrador.vigilarAlcance();
   return borrador.cerrar();
 }
 
@@ -937,6 +933,9 @@ function colocarFaro(borrador: Borrador, almacen: Objeto, numero: Valor, sentenc
     (objeto) => objeto.dentroDe === almacen.id && objeto.sitio.hasta === null,
   );
   for (const anterior of anteriores) borrador.liberarSitio(anterior.id);
+  const viejos = new Set(
+    borrador.objetos.filter((objeto) => objeto.dentroDe === almacen.id).map((objeto) => objeto.id),
+  );
   const id = borrador.crear({
     tipo: 'Faro',
     duracion: 'dinamica',
@@ -949,9 +948,6 @@ function colocarFaro(borrador: Borrador, almacen: Objeto, numero: Valor, sentenc
     vida: null,
     valores: [{ paso: borrador.paso, valor: borrador.convertir(numero, 'int') }],
   });
-  const viejos = new Set(
-    borrador.objetos.filter((objeto) => objeto.dentroDe === almacen.id && objeto.id !== id).map((o) => o.id),
-  );
   const punteros = borrador.objetos.filter((objeto) => {
     const valor = objeto.sitio.hasta === null ? valorActual(objeto) : null;
     return valor?.clase === 'puntero' && valor.a !== null && viejos.has(valor.a);
@@ -1134,8 +1130,6 @@ function declarar(
   const objeto = borrador.designar(sentencia.declaracion.nombre, camino);
   if (inicial !== null) {
     borrador.poner(objeto.id, borrador.convertirA(valorDe(borrador, inicial, camino, recibido), objeto.tipo));
-  } else if (borrador.lenguaje === 'c' && valorActual(objeto) !== null) {
-    borrador.poner(objeto.id, null);
   }
   if (borrador.lenguaje === 'cpp') borrador.empezarVida(objeto.id);
 }
@@ -1167,16 +1161,9 @@ function cerrarBloque(borrador: Borrador, camino: string): void {
 
 function terminar(borrador: Borrador): void {
   borrador.columna('fin', null, null, null);
-  const permanentes = borrador.objetos.filter(
-    (objeto) => (objeto.duracion === 'estatica' || objeto.duracion === 'hilo') && objeto.sitio.hasta === null,
-  );
-  const alcanzados = new Set<number>();
-  for (const objeto of permanentes) {
-    const valor = valorActual(objeto);
-    if (valor?.clase === 'puntero' && valor.a !== null) alcanzados.add(valor.a);
-  }
+  // Lo que se pierde ya no se puede liberar: nadie sabe dónde está.
   const fugas = borrador.objetos
-    .filter((objeto) => esDelMonton(objeto) && objeto.sitio.hasta === null && !alcanzados.has(objeto.id))
+    .filter((objeto) => objeto.inalcanzableDesde !== null)
     .map((objeto) => objeto.id);
   const quedan = borrador.objetos.filter((objeto) => objeto.sitio.hasta === null && objeto.dentroDe === null);
   const mueren = quedan.flatMap((objeto) => borrador.liberarSitio(objeto.id));
@@ -1189,11 +1176,8 @@ function terminar(borrador: Borrador): void {
 export function objetoDe(maquina: Maquina, declaracion: string): Objeto | undefined {
   const estatico = maquina.estaticos[declaracion];
   if (estatico !== undefined) return maquina.objetos[estatico - 1];
-  for (let i = maquina.marcos.length - 1; i >= 0; i -= 1) {
-    const id = maquina.marcos[i]?.locales[declaracion];
-    if (id !== undefined) return maquina.objetos[id - 1];
-  }
-  return undefined;
+  const id = maquina.marcos.findLast(({ locales }) => declaracion in locales)?.locales[declaracion];
+  return id === undefined ? undefined : maquina.objetos[id - 1];
 }
 
 /** Ejecuta el programa entero, o hasta que espere, o hasta el límite de pasos. */

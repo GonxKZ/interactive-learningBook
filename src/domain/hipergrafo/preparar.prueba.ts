@@ -98,6 +98,7 @@ describe('preparar la biblioteca', () => {
       ortografia: new Map([['ms-0000-nada', new Map([['era', 'Época']])]]),
       catalogo: [
         { id: 'comercial-x', campo: 'year', dice: 1999, debeDecir: 2000, motivo: 'No.', prueba: 'Nada.' },
+        { id: 'norma-c', campo: 'year', dice: 2011, debeDecir: 2001, motivo: 'No.', prueba: 'Nada.' },
       ],
     };
     expect(problemas(rotos, tablas)).toEqual([
@@ -105,6 +106,7 @@ describe('preparar la biblioteca', () => {
       '«ms-1990-abierto»: resource_ids nombra «no-existe», que no existe.',
       'La ortografía corrige «ms-0000-nada», que no está en el grafo.',
       'La corrección de «comercial-x».year ya no corresponde: el catálogo dice «2020».',
+      'Tras corregirla, «norma-c» es de 2001 y se publicó por primera vez en 2011.',
       '«01_fundamentos_calculo_y_maquina»: prompt_blocks nombra «Z», que no es un bloque del encargo.',
       'La tabla de accesos nombra «no-existe», que no está en el catálogo.',
       '«parcial-y».resumen enseña al lector el identificador «norma-c».',

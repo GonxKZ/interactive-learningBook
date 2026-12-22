@@ -1,0 +1,53 @@
+{
+  "id": "rx-write-por-dentro",
+  "titulo": "Los tres argumentos de write en tres procesadores",
+  "archivo": "saluda.c",
+  "capas": [
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -fno-optimize-sibling-calls"
+    },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -fno-optimize-sibling-calls"
+    },
+    {
+      "id": "riscv64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -O2 -fno-optimize-sibling-calls"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-64",
+      "de": "write(1, \"hola\\n\", 5)",
+      "contiene": "edi",
+      "texto": "El primer argumento, el descriptor, en `rdi`. Es donde lo espera una función y también donde lo espera el núcleo."
+    },
+    {
+      "capa": "x86-64",
+      "de": "write(1, \"hola\\n\", 5)",
+      "contiene": "leaq",
+      "texto": "Del texto solo viaja su dirección, en `rsi`."
+    },
+    {
+      "capa": "aarch64",
+      "de": "write(1, \"hola\\n\", 5)",
+      "contiene": "adrp",
+      "texto": "La dirección se calcula en dos pasos, primero la página y en la instrucción siguiente el resto."
+    },
+    {
+      "capa": "riscv64",
+      "de": "write(1, \"hola\\n\", 5)",
+      "contiene": "auipc",
+      "texto": "También en dos pasos, contados desde la propia instrucción."
+    }
+  ]
+}

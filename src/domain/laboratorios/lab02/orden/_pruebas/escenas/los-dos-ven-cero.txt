@@ -6,7 +6,7 @@ Cada núcleo levanta su bandera y mira la del otro. Decide tú quién avanza y c
   (x) Sí
   ( ) No: cuando el segundo mira, la bandera del primero ya está arriba
 
-Sí. Basta con que los dos lean antes de que salga nada de los búferes: cada bandera está levantada y solo la ve quien la ha levantado. En 20 millones de rondas en un Ryzen 9 8945HS ha pasado 290 751 veces. Con búferes se llega a 4 finales. Sin ellos, a 3, porque quien escribe el segundo lee cuando las dos banderas ya están en la memoria.
+Sí. Basta con que los dos lean antes de que salga nada de los búferes: cada bandera está levantada y solo la ve quien la ha levantado. En 20 millones de rondas en un Ryzen 9 8945HS ha pasado 290 751 veces. Con búferes se llega a 4 finales. Sin ellos, a 3, porque quien escribe el segundo lee cuando las dos banderas ya están en la memoria.
 
 Con búferes, como un x86 (6 pasos)
 1. El núcleo 0 ejecuta `x = 1`

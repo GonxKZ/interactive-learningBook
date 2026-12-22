@@ -1,7 +1,8 @@
 /** Lo que se lee en la mesa `lab02/orden`: cada paso, contado. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { copiaDe } from '../coherencia/protocolo.ts';
 import type { Sistema } from '../coherencia/tipos.ts';
-import { enumerar, numero } from '../comun/palabras.ts';
+import { enumerar } from '../comun/palabras.ts';
 import { columnasDe, instruccionSiguiente, mismoFinal } from './modelo.ts';
 import type { Hecho, Impedimento } from './modelo.ts';
 import type {
@@ -95,7 +96,7 @@ function loQueNoHaVisto(
 }
 
 const enSuRegistro = (registro: string | null, { valor }: Lectura): string =>
-  registro === null ? '' : ` En \`${registro}\` queda ${numero(valor)}.`;
+  registro === null ? '' : ` En \`${registro}\` queda ${numeroEscrito(valor)}.`;
 
 function contarHecho({
   configuracion,
@@ -117,7 +118,7 @@ function contarHecho({
       const variable = `\`${nombreDe(configuracion, lectura.variable)}\``;
       if (lectura.de === 'bufer') {
         const paraLosDemas = maquina.visibles[lectura.variable]?.valor ?? 0;
-        return `El núcleo ${nucleo} lee ${variable} y encuentra su propia escritura, que sigue en el búfer.${enSuRegistro(registro, lectura)} Para los demás, ${variable} vale ${numero(paraLosDemas)}.`;
+        return `El núcleo ${nucleo} lee ${variable} y encuentra su propia escritura, que sigue en el búfer.${enSuRegistro(registro, lectura)} Para los demás, ${variable} vale ${numeroEscrito(paraLosDemas)}.`;
       }
       return `El núcleo ${nucleo} lee ${variable} ${enDonde}.${enSuRegistro(registro, lectura)}${loQueNoHaVisto(configuracion, maquina, nucleo, lectura)}`;
     }
@@ -151,7 +152,7 @@ function contarFinal(
   if (antes.length + 1 < alcanzables.length) return `${acaba} Es un final nuevo.`;
   const huecos = imaginables - alcanzables.length;
   if (huecos === 0) return `${acaba} Era el último que faltaba.`;
-  return `${acaba} Con él ya los tienes todos: ${huecos === 1 ? 'el que queda en blanco no sale' : `los ${numero(huecos)} que quedan en blanco no salen`} en ningún orden.`;
+  return `${acaba} Con él ya los tienes todos: ${huecos === 1 ? 'el que queda en blanco no sale' : `los ${numeroEscrito(huecos)} que quedan en blanco no salen`} en ningún orden.`;
 }
 
 export interface Contado {

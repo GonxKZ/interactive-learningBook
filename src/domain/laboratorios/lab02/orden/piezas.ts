@@ -1,10 +1,11 @@
 /** Todo lo que se puede señalar en la mesa `lab02/orden`, y qué contesta cada cosa. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { copiaDe, enMemoria } from '../coherencia/protocolo.ts';
 import { sePuedeLeer } from '../coherencia/tabla.ts';
 import type { EstadoDeCopia } from '../coherencia/tabla.ts';
-import { contar, enumerar, numero } from '../comun/palabras.ts';
+import { contar, enumerar } from '../comun/palabras.ts';
 import { recordarPiezas } from '../comun/piezas.ts';
 import { esperaAlBufer, finalesAlcanzables, finalesImaginables, mismoFinal, registrosDe } from './modelo.ts';
 import { enCodigo, enCodigoElFinal, enCodigoLaEscritura } from './textos.ts';
@@ -162,7 +163,7 @@ function elRegistro(estado: Estado, nucleo: number, nombre: string): PiezaViva |
     padre: `nucleo-${nucleo}`,
     nombre: `\`${nombre}\``,
     ingles: 'register',
-    valor: lectura === null ? 'sin leer' : numero(lectura.valor),
+    valor: lectura === null ? 'sin leer' : numeroEscrito(lectura.valor),
     explicacion:
       lectura === null ? 'Su núcleo todavía no ha hecho la lectura.' : deDondeSalio(estado, lectura),
     partes: [],
@@ -238,8 +239,8 @@ function laCache(estado: Estado, nucleo: number, nombre: string | undefined): Pi
   const { estado: suyo, datos } = copiaDe(caches, nucleo, linea);
   const valor = datos?.[0]?.valor;
   const aqui: IdPieza = `${id}/${nombre}`;
-  const enUso = `${suyo}, vale ${numero(valor ?? 0)}`;
-  const caducada = valor === undefined ? 'no la tiene' : `I, se quedó en ${numero(valor)}`;
+  const enUso = `${suyo}, vale ${numeroEscrito(valor ?? 0)}`;
+  const caducada = valor === undefined ? 'no la tiene' : `I, se quedó en ${numeroEscrito(valor)}`;
   return {
     id: aqui,
     padre: id,
@@ -281,7 +282,7 @@ function laMemoria(estado: Estado, nombre: string | undefined): PiezaViva | null
     id: aqui,
     padre: 'memoria',
     nombre: `\`${nombre}\``,
-    valor: `${numero(valor)}${valor === visible ? '' : ', atrasada'}`,
+    valor: `${numeroEscrito(valor)}${valor === visible ? '' : ', atrasada'}`,
     explicacion:
       valor === visible
         ? 'Vale lo que dejó la última escritura que salió de un búfer, o 0 si todavía no ha salido ninguna.'
@@ -310,7 +311,7 @@ function losFinales(estado: Estado): PiezaViva {
         : quedanHuecos
           ? 'Tienes todos los que pueden salir. Los huecos que quedan en blanco no salen en ningún orden.'
           : 'Los has conseguido todos.',
-    cifras: [{ nombre: 'Ronda', valor: numero(ronda), categoria: 'ilustracion' }],
+    cifras: [{ nombre: 'Ronda', valor: numeroEscrito(ronda), categoria: 'ilustracion' }],
     partes: huecos.map(idDeFinal),
     relaciones: [],
   };

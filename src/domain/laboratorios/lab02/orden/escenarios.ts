@@ -1,6 +1,6 @@
 /** Las escenas de la mesa `lab02/orden`, en el orden en que se recorren. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Escenario, Finales } from '#dominio/laboratorios/nucleo/motor.ts';
-import { numero } from '../comun/palabras.ts';
 import { finalDe, finalesAlcanzables, finalesImaginables, mismoFinal } from './modelo.ts';
 import type { Accion, Configuracion, Estado, Instruccion, Movimiento, Valores } from './tipos.ts';
 
@@ -43,8 +43,8 @@ const seLlegaA = (finales: Finales<Estado>, buscado: Valores): boolean =>
 
 /** Los de una configuración que no es la de la escena, que hay que buscar aparte. */
 const cuantosSalenEn = (configuracion: Configuracion): string =>
-  numero(finalesAlcanzables(configuracion).length);
-const cuantos = (finales: Finales<Estado>): string => numero(distintos(finales).length);
+  numeroEscrito(finalesAlcanzables(configuracion).length);
+const cuantos = (finales: Finales<Estado>): string => numeroEscrito(distintos(finales).length);
 
 /**
  * Cuántas veces ha salido cada cosa al ejecutar estos programas en un Ryzen 9 8945HS. Las cuentas están en
@@ -56,7 +56,7 @@ export const VISTO = {
   conUnXchg: 3_554,
   loSuyoAntes: 232_065,
 } as const;
-const EN_LA_MAQUINA = `En ${numero(VISTO.rondas / 1_000_000)} millones de rondas en un Ryzen 9 8945HS`;
+const EN_LA_MAQUINA = `En ${numeroEscrito(VISTO.rondas / 1_000_000)} millones de rondas en un Ryzen 9 8945HS`;
 
 // ---------------------------------------------------------------------------------------------------
 // Las dos banderas
@@ -102,7 +102,7 @@ const losDosVenCero: Escena = {
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, DOS_CEROS) ? 0 : 1),
     explicacion: (finales) =>
-      `Sí. Basta con que los dos lean antes de que salga nada de los búferes: cada bandera está levantada y solo la ve quien la ha levantado. ${EN_LA_MAQUINA} ha pasado ${numero(VISTO.dosCeros)} veces. Con búferes se llega a ${cuantos(finales)} finales. Sin ellos, a ${cuantosSalenEn(SIN_BUFERES)}, porque quien escribe el segundo lee cuando las dos banderas ya están en la memoria.`,
+      `Sí. Basta con que los dos lean antes de que salga nada de los búferes: cada bandera está levantada y solo la ve quien la ha levantado. ${EN_LA_MAQUINA} ha pasado ${numeroEscrito(VISTO.dosCeros)} veces. Con búferes se llega a ${cuantos(finales)} finales. Sin ellos, a ${cuantosSalenEn(SIN_BUFERES)}, porque quien escribe el segundo lee cuando las dos banderas ya están en la memoria.`,
   },
 };
 
@@ -165,7 +165,7 @@ const sbConValla: Escena = {
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, DOS_CEROS) ? 0 : 1),
     explicacion: (finales) =>
-      `Sí. El núcleo 1 deja su escritura en el búfer y lee \`x\` antes que nadie. Después el 0 hace su \`xchg\`, lee \`y\` y encuentra un 0, porque esa escritura sigue en el búfer del otro. ${EN_LA_MAQUINA} ha pasado ${numero(VISTO.conUnXchg)} veces. Con \`xchg\` en uno solo se llega a ${cuantos(finales)} finales. Con \`xchg\` en los dos, a ${cuantosSalenEn(DOS_XCHG)}, y los dos ceros no están.`,
+      `Sí. El núcleo 1 deja su escritura en el búfer y lee \`x\` antes que nadie. Después el 0 hace su \`xchg\`, lee \`y\` y encuentra un 0, porque esa escritura sigue en el búfer del otro. ${EN_LA_MAQUINA} ha pasado ${numeroEscrito(VISTO.conUnXchg)} veces. Con \`xchg\` en uno solo se llega a ${cuantos(finales)} finales. Con \`xchg\` en los dos, a ${cuantosSalenEn(DOS_XCHG)}, y los dos ceros no están.`,
   },
 };
 
@@ -195,7 +195,7 @@ const avisarConUnaBandera: Escena = {
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, [1, 0]) ? 0 : 1),
     explicacion: (finales) =>
-      `No, en un x86. El búfer se vacía por orden, y el dato entró antes que el aviso. Cuando el aviso llega a la memoria, el dato ya está. De los ${numero(finalesImaginables(EL_AVISO).length)} finales que se pueden imaginar salen ${cuantos(finales)}. En un Arm o en un RISC-V están permitidos los cuatro, porque ahí se pueden cruzar las dos escrituras y también las dos lecturas.`,
+      `No, en un x86. El búfer se vacía por orden, y el dato entró antes que el aviso. Cuando el aviso llega a la memoria, el dato ya está. De los ${numeroEscrito(finalesImaginables(EL_AVISO).length)} finales que se pueden imaginar salen ${cuantos(finales)}. En un Arm o en un RISC-V están permitidos los cuatro, porque ahí se pueden cruzar las dos escrituras y también las dos lecturas.`,
   },
 };
 
@@ -219,7 +219,7 @@ const cuatro: Escena = {
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, [1, 0, 1, 0]) ? 0 : 1),
     explicacion: (finales) =>
-      `No, en un x86. Cuando una escritura sale de su búfer la ven a la vez todos los demás, y cada núcleo lee por orden. Si el 2 ve \`x\` y todavía no ve \`y\`, es que \`x\` llegó antes. Para que el 3 viera lo contrario tendría que haber llegado antes \`y\`. De los ${numero(finalesImaginables(DOS_QUE_MIRAN).length)} finales que se pueden imaginar, ese es el que falta: salen ${cuantos(finales)}. ${EN_LA_MAQUINA} han aparecido los mismos, y ese no.`,
+      `No, en un x86. Cuando una escritura sale de su búfer la ven a la vez todos los demás, y cada núcleo lee por orden. Si el 2 ve \`x\` y todavía no ve \`y\`, es que \`x\` llegó antes. Para que el 3 viera lo contrario tendría que haber llegado antes \`y\`. De los ${numeroEscrito(finalesImaginables(DOS_QUE_MIRAN).length)} finales que se pueden imaginar, ese es el que falta: salen ${cuantos(finales)}. ${EN_LA_MAQUINA} han aparecido los mismos, y ese no.`,
   },
 };
 
@@ -274,7 +274,7 @@ const libre: Escena = {
     segun: 'todas-las-historias',
     correcta: (finales) => (seLlegaA(finales, [1, 0, 1]) ? 0 : 1),
     explicacion: (finales) =>
-      `Sí. El núcleo 0 lee su propio 1 en el búfer y encuentra \`y\` a 0. Luego salen las dos escrituras del otro, y la suya la última. En 2008 Paul Loewenstein dio con este caso, que sale en un Core 2 Duo y que las reglas publicadas por Intel el año anterior no permitían. En la revisión 29 de su manual ya cabe. ${EN_LA_MAQUINA} ha salido ${numero(VISTO.loSuyoAntes)} veces. De los ${numero(finalesImaginables(LO_SUYO_ANTES).length)} huecos se pueden llenar ${cuantos(finales)}.`,
+      `Sí. El núcleo 0 lee su propio 1 en el búfer y encuentra \`y\` a 0. Luego salen las dos escrituras del otro, y la suya la última. En 2008 Paul Loewenstein dio con este caso, que sale en un Core 2 Duo y que las reglas publicadas por Intel el año anterior no permitían. En la revisión 29 de su manual ya cabe. ${EN_LA_MAQUINA} ha salido ${numeroEscrito(VISTO.loSuyoAntes)} veces. De los ${numeroEscrito(finalesImaginables(LO_SUYO_ANTES).length)} huecos se pueden llenar ${cuantos(finales)}.`,
   },
 };
 

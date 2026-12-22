@@ -12,31 +12,18 @@ import { bandasDe, columnasDe, pasosDe, tramosDe } from '#dominio/explicaciones/
 import type { Trozo } from '#dominio/explicaciones/orden/trazado.ts';
 import { enCifras } from '#dominio/explicaciones/formula/cifras.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
-import { alcanceDe, esperado } from './alcance.ts';
+import { alcanceDe } from './alcance.ts';
 import { nombrador } from './consultas.ts';
 import F from './en-linea/F.astro';
-import { conCorchetes, cruzDe, defectosDe, MEDIDAS, recuadroDe } from './secuencia/dibujo.ts';
+import { conCorchetes, cruzDe, MEDIDAS, recuadroDe } from './secuencia/dibujo.ts';
+import { prepararSecuencia } from './secuencia/preparar.ts';
 
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
 const alcance = alcanceDe(Astro.locals);
-const secuencias = [...(alcance?.libro.contenido.secuencias.values() ?? [])];
-const secuencia = secuencias.find((una) => una.id === id) ?? null;
-const anotar = (problema: string, que: string) => {
-  alcance?.anotar({ componente: 'Secuencia', atributo: 'id', valor: id, problema, esperado: que });
-};
-if (alcance !== null && secuencia === null)
-  anotar(
-    `no hay ninguna secuencia «${id}»`,
-    esperado(
-      'el nombre de un archivo de contenido/secuencias/',
-      id,
-      secuencias.map((una) => una.id),
-    ),
-  );
-for (const { problema, que } of secuencia === null ? [] : defectosDe(secuencia)) anotar(problema, que);
+const secuencia = alcance === null ? null : prepararSecuencia(alcance, id);
 
 const nombrar = (termino: IdTermino): string =>
   alcance === null ? termino : nombrador(alcance.libro)(termino);

@@ -328,10 +328,10 @@ const lamina: Lamina = {
         },
         { pieza: 'marca-de-seguir', texto: 'Empieza por `10`. Está dentro de un carácter.' },
         {
-          pieza: 'primer-byte',
-          texto:
-            'Retrocede uno y encuentra `9f`, que también empieza por `10`. Retrocede otro y encuentra `f0`, que ya es un principio.',
+          pieza: 'byte-que-sigue',
+          texto: 'Retrocede uno y encuentra `9f`, que también empieza por `10`.',
         },
+        { pieza: 'primer-byte', texto: 'Retrocede otro y encuentra `f0`, que ya es un principio.' },
         {
           pieza: 'marca-de-cuantos',
           texto: 'Cuatro unos, cuatro bytes. Era «😀», y ha hecho falta retroceder dos.',

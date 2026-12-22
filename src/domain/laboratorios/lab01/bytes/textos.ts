@@ -114,7 +114,7 @@ function contarNorma({ regla, con, direccion, lee, habia }: HechoDeBytes & { tip
     case 'otro-tipo':
       return `Para C es comportamiento indefinido. Ahí se había escrito ${TIPO_QUE_HABIA(habia)}, y no se puede leer con ${tipo} a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.`;
     case 'a-caballo':
-      return `C no lo deja claro. Ahí hay trozos de ${TIPO_QUE_HABIA(habia)} que empieza en otra dirección, y la regla habla de leer un objeto, no pedazos de dos. El número que se ve es el que dan los bytes.`;
+      return `C no lo deja claro. Ahí hay trozos de ${TIPO_QUE_HABIA(habia)} que empieza en otra dirección, y la regla solo habla de leer un objeto entero. El número que se ve es el que dan los bytes.`;
   }
 }
 

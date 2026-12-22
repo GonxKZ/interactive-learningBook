@@ -33,15 +33,27 @@ export const estaDefinido = (regla: Regla): boolean =>
 
 export const estaAlineado = (direccion: number, tipo: Tipo): boolean => direccion % bytesDe(tipo) === 0;
 
+/** Si ese tipo puede leer lo que dejó esa huella. Donde no se ha escrito nada, sí. */
+const esElSuyo = (tipo: Tipo, huella: Huella): boolean =>
+  huella === null || (huella.tipo !== 'texto' && soloCambiaElSigno(huella.tipo, tipo));
+
 /** Qué pasa al leer con un puntero de ese tipo los bytes que empiezan en `en`. */
 export function reglaAlLeer(tipo: Tipo, direccion: number, en: number, huellas: readonly Huella[]): Regla {
   if (!estaAlineado(direccion, tipo)) return 'desalineado';
   if (esDeCaracteres(tipo)) return 'byte-a-byte';
   if (huellas.every((huella) => huella === null)) return 'sin-tipo';
-  const esElSuyo = (huella: Huella): boolean =>
-    huella === null || (huella.tipo !== 'texto' && soloCambiaElSigno(huella.tipo, tipo));
-  if (!huellas.every(esElSuyo)) return 'otro-tipo';
+  if (!huellas.every((huella) => esElSuyo(tipo, huella))) return 'otro-tipo';
   return huellas.every((huella) => huella?.desde === en) ? 'su-tipo' : 'a-caballo';
+}
+
+/** De qué tipo es lo que había ahí. Si hay varios, el que da el problema; si ninguno lo da, el primero. */
+export function tipoQueHabia(tipo: Tipo, en: number, huellas: readonly Huella[]): Tipo | 'texto' | null {
+  const puestas = huellas.filter((huella) => huella !== null);
+  const cual =
+    puestas.find((huella) => !esElSuyo(tipo, huella)) ??
+    puestas.find((huella) => huella.desde !== en) ??
+    puestas[0];
+  return cual?.tipo ?? null;
 }
 
 /** Escribir le da su tipo a esos bytes, así que solo importa la alineación. */

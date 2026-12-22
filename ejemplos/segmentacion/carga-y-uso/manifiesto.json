@@ -1,0 +1,34 @@
+{
+  "id": "segmentacion/carga-y-uso",
+  "titulo": "El compilador cambia el orden para no esperar",
+  "archivos": [
+    "mezcla.c",
+    "seguidas.s",
+    "separadas.s"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "La misma función para dos núcleos RISC-V de SiFive",
+      "orden": "for nucleo in sifive-u54 sifive-u74; do echo \"$nucleo\"; clang --target=riscv64 -mcpu=$nucleo -O1 -c mezcla.c -o mezcla.o && llvm-objdump -d --no-show-raw-insn --no-leading-addr mezcla.o | sed -n '/^<mezcla>:/,/ret/p' | sed 's/^ *//'; echo; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lw\ta0, 0x0(a0)"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Los ciclos que calcula llvm-mca para los dos núcleos",
+      "orden": "for nucleo in sifive-u54 sifive-u74; do for f in seguidas separadas; do echo \"$nucleo, $f\"; llvm-mca -mtriple=riscv64 -mcpu=$nucleo -iterations=1 -timeline $f.s | sed -n '/^Total Cycles/p;/^Dispatch Width/p;/^\\[0,/p'; echo; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Total Cycles:      5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -5,6 +5,9 @@ import type { Punto } from './geometria.ts';
 import { grabar } from './grabar.ts';
 import { TINTAS, tonoDeLuz, tonoFinal } from './rayado.ts';
 
+/** Igual, salvo el redondeo. */
+const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
+
 const ANCHO = 600;
 const ALTO = 450;
 const pose: Pose = { mira: [0, 0, 0], distancia: 40, grados: -30, altura: 35 };
@@ -16,8 +19,8 @@ const montaje = (solidos: readonly Solido[], desde: Pose = pose): Montaje => ({
 const estampar = (solidos: readonly Solido[], desde?: Pose) =>
   grabar(montaje(solidos, desde), { ancho: ANCHO, alto: ALTO, titulo: 'Una prueba' });
 
-type Caja = Extract<Solido, { forma: 'caja' }>;
-const caja = (id: string, en: V3, mide: V3, mas: Partial<Omit<Caja, 'forma'>> = {}): Caja => ({
+type Ajustes = Partial<Pick<Solido, 'material' | 'luz' | 'copias' | 'impresos'>>;
+const caja = (id: string, en: V3, mide: V3, mas: Ajustes = {}): Solido => ({
   id,
   pieza: id,
   forma: 'caja',
@@ -151,7 +154,7 @@ describe('una caja sola', () => {
       // Las paredes se oscurecen un poco hacia el pie: de media, 0,04. El cruce añade lo que pasa del tono de cruce.
       const pie = normal[1] === 0 ? 0.04 : 0;
       const cruce = Math.max(0, tono - 0.42) * 0.9;
-      expect([normal, cubierto]).toEqual([normal, expect.closeTo(tono + pie + cruce, 1)]);
+      expect([normal, cubierto]).toEqual([normal, casi(tono + pie + cruce, 1)]);
       expect(Math.abs(cubierto - tono - pie - cruce)).toBeLessThan(0.04);
     }
   });
@@ -322,14 +325,9 @@ describe('la letra impresa', () => {
         [0, 1, 0.03],
       ] as const
     ).map((p) => proyectar(camara, p));
-    expect([x / 10, y / 10]).toEqual([
-      expect.closeTo(centro?.[0] ?? NaN, 1),
-      expect.closeTo(centro?.[1] ?? NaN, 1),
-    ]);
-    expect([a, b]).toEqual(
-      [0, 1].map((i) => expect.closeTo((derecha?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)),
-    );
-    expect([c, d]).toEqual([0, 1].map((i) => expect.closeTo((fondo?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)));
+    expect([x / 10, y / 10]).toEqual([casi(centro?.[0] ?? NaN, 1), casi(centro?.[1] ?? NaN, 1)]);
+    expect([a, b]).toEqual([0, 1].map((i) => casi((derecha?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)));
+    expect([c, d]).toEqual([0, 1].map((i) => casi((fondo?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)));
   });
 
   it('si no se iba a leer, no se imprime', () => {
@@ -373,4 +371,125 @@ it('una hoja con una ventana deja ver lo que hay detrás', () => {
   };
   const { svg } = estampar([hoja, caja('debajo', [0, 0, 0], [2, 1, 2])], { ...pose, altura: 80 });
   expect([...svg.matchAll(/data-pieza="([^"]+)"/gu)].map(([, pieza]) => pieza)).toEqual(['debajo', 'hoja']);
+});
+
+describe('la estampa de referencia', () => {
+  /** Un poco de todo: giros, copias, papel plegado, vidrio, dato, letra y sombras que se pisan. */
+  const solidos: readonly Solido[] = [
+    caja('mesa', [0, -1, 0], [44, 1, 32], {
+      material: 'laca',
+      impresos: [
+        { texto: 'A1', en: [-15, 11], cuerpo: 3, tinta: 'claro' },
+        { texto: 'R&D', en: [-6, 12], cuerpo: 2 },
+        { texto: 'no se lee', en: [0, 12], cuerpo: 0.1 },
+      ],
+    }),
+    { ...caja('dado', [-9, 0, 4], [6, 5, 4], { material: 'resina' }), giro: [0, 30, 0] },
+    caja('torre', [-5, 0, -5], [3, 9, 3], { material: 'tungsteno', luz: 0.5 }),
+    caja('tapa', [-5, 9, -5], [4, 0.6, 4], { material: 'papel' }),
+    caja('barra', [15, 0, -9], [1.2, 1.2, 14], { material: 'cobre' }),
+    {
+      ...caja('patas', [2, 0, 9], [0.8, 1.6, 0.8], {
+        material: 'oro',
+        copias: { cuantas: [6, 1, 2], paso: [1.7, 1, 2.4], menos: [2, 0, 1] },
+      }),
+      tono: 0.4,
+    },
+    {
+      ...caja('bits', [-17, 0, -6], [1.4, 0.8, 1.4]),
+      copias: { cuantas: [1, 1, 5], paso: [1, 1, 2], luces: Uint8Array.of(255, 0, 128, 0, 255) },
+    },
+    { id: 'suelto', forma: 'caja', en: [-17, 0, 9], mide: [2, 2, 2], material: 'dato' },
+    {
+      id: 'vaso',
+      pieza: 'vaso',
+      forma: 'vaso',
+      en: [4, 0, 1],
+      mide: [4, 7, 4],
+      pared: 0.2,
+      lleno: 0.6,
+      material: 'electrodo',
+    },
+    {
+      id: 'vacio',
+      pieza: 'vaso',
+      forma: 'vaso',
+      en: [9.5, 0, 1],
+      mide: [4, 7, 4],
+      pared: 0.2,
+      material: 'electrodo',
+    },
+    {
+      id: 'lata',
+      pieza: 'lata',
+      forma: 'cilindro',
+      en: [16, 1.5, 5],
+      mide: [3, 6, 3],
+      giro: [0, 0, 90],
+      material: 'plastico',
+    },
+    {
+      id: 'hilo',
+      pieza: 'hilo',
+      forma: 'hilo',
+      en: [-4, 3, -9],
+      hasta: [8, 6, -11],
+      radio: 0.2,
+      material: 'cobre',
+    },
+    { id: 'urna', pieza: 'urna', forma: 'caja', en: [8, 0, -8], mide: [6, 5, 5], material: 'vidrio' },
+    caja('dentro', [8, 0, -8], [2, 2, 2]),
+    caja('mota', [-12, 0, 12], [0.05, 0.05, 0.05]),
+    {
+      id: 'recorte',
+      pieza: 'recorte',
+      forma: 'hoja',
+      en: [-12, 0.2, -13],
+      grosor: 0.1,
+      material: 'carton',
+      hoja: {
+        contorno: [
+          [0, 0],
+          [8, 0],
+          [8, 5],
+          [0, 5],
+        ],
+        huecos: [
+          [
+            [1, 1],
+            [2.5, 1],
+            [2.5, 3],
+            [1, 3],
+          ],
+        ],
+        pliegues: [{ de: [4, 0], a: [4, 5], grados: 40 }],
+        impresos: [{ texto: '7', en: [3.2, 2], cuerpo: 1.4, tinta: 'acento' }],
+      },
+    },
+  ];
+  const { svg, trazos, silueta } = grabar(
+    montaje(solidos, { mira: [0, 2, 0], distancia: 74, grados: -24, altura: 36 }),
+    {
+      ancho: 480,
+      alto: 330,
+      titulo: 'Un poco de todo',
+    },
+  );
+  /** Para poder abrirla y mirarla, con la tinta que le pone el libro. */
+  const TINTA = `<style>
+.f,.p{fill:#faf9f5}.p{stroke:none;opacity:0}.c,.a{fill:none;stroke:#1f2328;stroke-linejoin:round}
+.r{fill:none;stroke:#1f2328;stroke-width:calc(min(var(--t),.62)*var(--s)*10px)}
+.t{fill:#2f7d4f}.i{font:italic 1000px serif}.claro{fill:#faf9f5}.acento{fill:#2f7d4f}
+</style>`;
+
+  it('sale siempre igual, línea a línea: si cambia, hay que mirarla', async () => {
+    const suelta = svg
+      .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+      .replace(/>/u, `>\n${TINTA}\n`);
+    await expect(`${suelta.replaceAll('<g', '\n<g').replaceAll('<path', '\n<path')}\n`).toMatchFileSnapshot(
+      './_pruebas/estampa.svg',
+    );
+    expect(trazos).toMatchInlineSnapshot(`1792`);
+    expect(silueta).toHaveLength(9);
+  });
 });

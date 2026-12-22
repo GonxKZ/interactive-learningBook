@@ -239,6 +239,54 @@ function contarHueco(monton: Monton, listas: number, tamano: number, cambio: 1 |
   return escribir(monton, listas + 2 * lista, [quedan & 0xff, quedan >> 8], 'glibc');
 }
 
+/** Una lista de bloques libres, como la recorrería `malloc`: del que entregaría primero al último. */
+export interface ListaDeLibres {
+  /** El tamaño de los bloques que glibc cree que hay en ella. */
+  readonly tamano: number;
+  readonly bloques: readonly number[];
+  /** El último enlace lleva fuera del montón, a mitad de un bloque o a uno por el que ya se ha pasado. */
+  readonly rota: boolean;
+}
+
+/** Las listas en las que hay algún bloque. */
+export function listasConBloques(monton: Monton): readonly ListaDeLibres[] {
+  const { listas } = monton;
+  if (listas === null) return [];
+  return Array.from({ length: LISTAS_PEQUENAS }, (_, lista): ListaDeLibres => {
+    const bloques: number[] = [];
+    let valor = leerPalabra(monton, enLaTabla(listas, lista));
+    while (valor !== 0n) {
+      const bloque = estaAlineada(valor) ? dentroDelMonton(monton, valor) : null;
+      if (bloque === null || bloques.includes(bloque)) {
+        return { tamano: tamanoDeLista(lista), bloques, rota: true };
+      }
+      bloques.push(bloque);
+      valor = mezclar(monton, bloque, leerPalabra(monton, bloque));
+    }
+    return { tamano: tamanoDeLista(lista), bloques, rota: false };
+  }).filter(({ bloques, rota }) => rota || bloques.length > 0);
+}
+
+/** Lo que dice la cabecera de un bloque, sea o no verdad: su tamaño y las tres marcas. */
+export interface Cabecera {
+  readonly valor: bigint;
+  readonly tamano: bigint;
+  readonly anteriorOcupado: boolean;
+  readonly pedidoConMmap: boolean;
+  readonly deOtraArena: boolean;
+}
+
+export function leerCabecera(monton: Monton, direccion: number): Cabecera {
+  const valor = leerPalabra(monton, direccion - PALABRA);
+  return {
+    valor,
+    tamano: valor & ~MARCAS,
+    anteriorOcupado: (valor & ANTERIOR_OCUPADO) !== 0n,
+    pedidoConMmap: (valor & PEDIDO_CON_MMAP) !== 0n,
+    deOtraArena: (valor & DE_OTRA_ARENA) !== 0n,
+  };
+}
+
 /** La tabla de las listas ocupa un bloque del propio montón, que se pide al liberar por primera vez. */
 function crearListas(monton: Monton): Resultado {
   const pedido = cortarDeLaCima(monton, tamanoDeBloque(BYTES_DE_LA_TABLA));

@@ -8,7 +8,8 @@ import type { Instruccion, Programa } from '#dominio/instrumentos/ins-errores-pa
 const BYTES_MIRADOS = 0x2000;
 
 const esquemaDeObservacion = z.strictObject({
-  semilla: z.int(),
+  /** De qué programa es: la semilla de uno al azar o el puesto de uno dirigido. */
+  programa: z.int(),
   /** Una línea por instrucción ejecutada y, al final, «fin» o cómo murió. */
   lineas: z.array(z.string()),
 });
@@ -17,7 +18,8 @@ const esquemaDeObservacion = z.strictObject({
 const esquemaDeTanda = z.strictObject({
   base: z.string(),
   clave: z.string(),
-  observaciones: z.array(esquemaDeObservacion),
+  alAzar: z.array(esquemaDeObservacion),
+  dirigidos: z.array(esquemaDeObservacion),
 });
 
 export const esquemaDeGrabacion = z.strictObject({

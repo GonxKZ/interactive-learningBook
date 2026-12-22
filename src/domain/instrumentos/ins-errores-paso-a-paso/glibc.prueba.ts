@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { copiarTexto, leerPalabra, leerTexto, liberar, montonVacio, octetosDe, pedir } from './glibc.ts';
+import {
+  copiarTexto,
+  leerCabecera,
+  leerPalabra,
+  leerTexto,
+  liberar,
+  listasConBloques,
+  montonVacio,
+  octetosDe,
+  pedir,
+} from './glibc.ts';
 import type { Monton, Resultado } from './glibc.ts';
 
 /** El arranque de un proceso sin aleatorización de direcciones, y una clave como las que saca glibc. */
@@ -124,6 +134,56 @@ describe('liberar memoria', () => {
     expect(libre.listas).toBe(0x30);
     expect(cabecera(libre, 0x30)).toBe(0x301n);
     expect(libre.cima).toBe(0x320);
+  });
+});
+
+describe('mirar las listas y las cabeceras', () => {
+  it('no hay ninguna lista hasta que se libera algo', () => {
+    expect(listasConBloques(montonVacio(ENTORNO))).toEqual([]);
+    expect(listasConBloques(pedirVarios(montonVacio(ENTORNO), 24).monton)).toEqual([]);
+  });
+
+  it('cada tamaño tiene la suya, con el último liberado delante', () => {
+    const { monton, en } = pedirVarios(montonVacio(ENTORNO), 24, 40, 24, 24);
+    const [a = 0, b = 0, c = 0] = en;
+    const libres = bien(liberar(bien(liberar(bien(liberar(monton, a)), b)), c));
+    expect(listasConBloques(libres)).toEqual([
+      { tamano: 32, bloques: [c, a], rota: false },
+      { tamano: 48, bloques: [b], rota: false },
+    ]);
+  });
+
+  it('se da cuenta de que una lista lleva a ninguna parte o vuelve sobre sí misma', () => {
+    const { monton, en } = pedirVarios(montonVacio(ENTORNO), 24, 24);
+    const [a = 0] = en;
+    const libre = bien(liberar(monton, a));
+    const rota = [{ tamano: 32, bloques: [a], rota: true }];
+    expect(listasConBloques(copiarTexto(libre, a, 'x', 1))).toEqual(rota);
+    const dosVeces = bien(liberar(copiarTexto(libre, a, 'comprar pan', 1), a));
+    expect(listasConBloques(dosVeces)).toEqual(rota);
+  });
+
+  it('separa el tamaño de las tres marcas', () => {
+    const { monton, en } = pedirVarios(montonVacio(ENTORNO), 24, 24);
+    const [a = 0, b = 0] = en;
+    const sana = {
+      valor: 0x21n,
+      tamano: 32n,
+      anteriorOcupado: true,
+      pedidoConMmap: false,
+      deOtraArena: false,
+    };
+    expect(leerCabecera(monton, b)).toEqual(sana);
+    const conS = copiarTexto(monton, a, 'Reinas de los Siete Mares', 1);
+    expect(leerCabecera(conS, b)).toEqual({ ...sana, valor: 0x73n, tamano: 112n, pedidoConMmap: true });
+    const conD = copiarTexto(monton, a, `${'x'.repeat(24)}d`, 1);
+    expect(leerCabecera(conD, b)).toEqual({
+      valor: 0x64n,
+      tamano: 96n,
+      anteriorOcupado: false,
+      pedidoConMmap: false,
+      deOtraArena: true,
+    });
   });
 });
 

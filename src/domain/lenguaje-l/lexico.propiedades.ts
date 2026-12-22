@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { fraseDe } from './_pruebas/frases.ts';
 import { avanzar, partirEnFichas } from './lexico.ts';
 import { PRINCIPIO, trozoDe } from './posicion.ts';
@@ -55,7 +56,7 @@ const casiL = fc
   .map((trozos) => trozos.join(''));
 
 describe('partir en fichas cualquier texto', () => {
-  test.prop([casiL], { numRuns: 500 })(
+  test.prop([casiL], { numRuns: casos(500) })(
     'cubre el texto en orden, sin pisarse y sin perder el sitio',
     (fuente) => {
       const { texto, fichas, errores } = partirEnFichas(fuente);
@@ -74,7 +75,7 @@ describe('partir en fichas cualquier texto', () => {
     },
   );
 
-  test.prop([casiL], { numRuns: 300 })(
+  test.prop([casiL], { numRuns: casos(300) })(
     'lo que queda entre las fichas son espacios, comentarios o algo señalado como error',
     (fuente) => {
       const { texto, fichas, errores } = partirEnFichas(fuente);
@@ -94,7 +95,7 @@ describe('partir en fichas cualquier texto', () => {
     },
   );
 
-  test.prop([fraseDe('programa')], { numRuns: 200 })(
+  test.prop([fraseDe('programa')], { numRuns: casos(200) })(
     'da las mismas fichas si se escriben separadas por espacios, saltos o comentarios',
     (lexemas) => {
       const leidas = (separacion: string): readonly string[] =>

@@ -1,11 +1,11 @@
 /** Lo que se levanta del papel en «El programa `cuenta`, a mitad de dos sumas». */
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-un-proceso-con-tres-hilos/lamina.ts';
-import { INICIAL, montaje } from '#contenido/laminas/lam-un-proceso-con-tres-hilos/montaje.ts';
+import { REPOSO, montaje } from '#contenido/laminas/lam-un-proceso-con-tres-hilos/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-un-proceso-con-tres-hilos/montaje.ts';
 
 const ESTADOS: readonly Estado[] = [
-  INICIAL,
+  REPOSO,
   ...lamina.recorridos.flatMap(({ id, pasos }) => pasos.map((_, paso): Estado => ({ recorrido: id, paso }))),
 ];
 
@@ -57,7 +57,7 @@ describe('cuando A deja el procesador', () => {
 
   it('sus registros se van a su ficha y después llegan los de main', () => {
     const quien = ['eax-a', 'siguiente-a', 'pila-a', 'registros-de-main'];
-    expect(quien.map((id) => delante(INICIAL, id))).toEqual([true, true, true, false]);
+    expect(quien.map((id) => delante(REPOSO, id))).toEqual([true, true, true, false]);
     expect(quien.map((id) => delante(enElPaso(0), id))).toEqual([false, false, false, false]);
     expect(quien.map((id) => delante(enElPaso(1), id))).toEqual([false, false, false, true]);
   });
@@ -67,6 +67,6 @@ describe('cuando A deja el procesador', () => {
       montaje(estado)
         .solidos.filter(({ pieza, id }) => pieza?.startsWith('memoria') === true && !id.startsWith('leido'))
         .map(({ id, en }) => ({ id, en }));
-    expect(memoria(enElPaso(4))).toEqual(memoria(INICIAL));
+    expect(memoria(enElPaso(4))).toEqual(memoria(REPOSO));
   });
 });

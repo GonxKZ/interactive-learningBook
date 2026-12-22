@@ -110,9 +110,30 @@
     color: var(--tinta-secundaria);
   }
 
-  /* Ya no hace falta, pero conserva su renglón: lo de debajo no se mueve. */
-  .banco-apuesta__salida[data-gastada] {
+  /* No hace falta en este paso, pero conserva su renglón: lo de debajo no se mueve. */
+  .banco [data-guardado] {
     visibility: hidden;
+  }
+
+  /* Una cosa y los moldes de lo que habrá en su sitio en otros pasos. Manda el más alto. */
+  .apilado,
+  .apilado__moldes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .apilado > *,
+  .apilado__moldes > * {
+    grid-area: 1 / 1;
+  }
+
+  .apilado__moldes {
+    visibility: hidden;
+  }
+
+  [data-molde]::before {
+    content: attr(data-molde);
   }
 
   .banco-ajustes {
@@ -122,11 +143,24 @@
     align-items: start;
   }
 
+  .banco-ajustes:disabled {
+    color: var(--tinta-tenue);
+  }
+
+  .banco-ajustes:disabled :is(.lengueta, .casilla, input, textarea, button) {
+    color: inherit;
+    cursor: default;
+  }
+
   .banco-ajuste {
+    min-inline-size: 0;
     display: grid;
     gap: var(--e1) var(--e3);
     grid-template-columns: minmax(0, 1fr);
-    min-inline-size: 0;
+  }
+
+  .banco-ajuste--elegir {
+    container-type: inline-size;
   }
 
   .banco-ajuste--numero {
@@ -350,17 +384,12 @@
       --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
     }
 
-    /* En la columna estrecha cada frase ocupa un renglón más. Lo ponen las casillas de la pregunta. */
-    .banco:not([data-dos]) .banco__leyenda {
-      min-block-size: calc(5lh + var(--e4) + min(var(--casillas), 4) * 2.25rem);
-    }
-
     .banco:not([data-dos]) .banco-apuesta .casilla {
       min-block-size: 2.25rem;
     }
 
     .banco:not([data-dos]) > .nota {
-      inset-block: auto 0;
+      inset-block-start: var(--al-margen, 0);
       inset-inline: 0 auto;
       inline-size: 17rem;
     }
@@ -436,12 +465,18 @@
     align-items: start;
   }
 
+  /* Con la letra muy grande no queda sitio para leer al lado de la rueda. */
+  @container banco (max-width: 14rem) {
+    .banco__pie {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+  }
+
   .banco__leyenda {
     display: grid;
     gap: var(--e1);
     align-content: start;
-    /* Dos renglones para lo que ocurre, las casillas que pueda haber y otros dos para lo que se añada. */
-    min-block-size: calc(4lh + var(--e4) + min(var(--casillas), 4) * 2.25rem);
   }
 
   .banco__leyenda .casilla {
@@ -449,13 +484,15 @@
   }
 
   .banco__paso,
-  .banco__cierre {
+  .banco__cierre,
+  .banco__molde-aparte {
     color: var(--tinta-secundaria);
     font-style: italic;
   }
 
   .banco__relatos,
-  .banco__relato {
+  .banco__relato,
+  .banco__molde {
     display: grid;
     gap: var(--e1);
     grid-template-columns: minmax(0, 1fr);
@@ -488,6 +525,7 @@
     content: ':';
   }
 
+  /* La negrita ocupa más, y el molde cuenta con ella. */
   .banco__invariantes [data-roto] {
     color: var(--tinta);
     font-weight: var(--peso-fuerte);

@@ -36,10 +36,13 @@ const portada: Laboratorio = {
   titulo: 'La memoria vista desde un núcleo',
   resumen: 'Qué pasa entre que un núcleo pide un dato y lo tiene.',
   mesas: ['cache', 'coherencia'],
+  previstas: ['orden'],
 };
 
 export default portada;
 ```
+
+En `previstas` van las mesas que faltan por hacer. Un capítulo ya puede citar sus escenas, y la comprobación del contenido las da por pendientes. Al entregar una mesa se pasa su nombre a `mesas`: si se queda en `previstas`, la comprobación falla y lo dice. Una escena de una mesa que no está en ninguna de las dos listas es un error.
 
 Una mesa exporta por defecto lo que devuelve `registrar`, y además la mesa con sus tipos, que es lo que usan sus propias pruebas:
 
@@ -115,7 +118,7 @@ Qué hace una acción en ese estado, en pocas palabras, empezando en mayúscula 
 
 ### `narrar(suceso)` [narracion, determinismo]
 
-Una frase completa, con su punto, que se entiende sin mirar el dibujo. `piezas` nombra las que afecta el suceso; tienen que existir antes o después del paso. Si un paso cambia piezas (`haCambiado`) y sus narraciones rellenan `piezas`, el arnés señala cuando queda una pieza cambiada sin citar mientras se cita otra que no cambió. La narración no cambia de una vez a otra.
+Una frase completa, con su punto, que se entiende sin mirar el dibujo. `piezas` nombra las que afecta el suceso; tienen que existir antes o después del paso. Si un paso cambia piezas (`haCambiado`) y sus narraciones rellenan `piezas`, el arnés señala cuando queda una pieza cambiada sin citar mientras se cita otra que no cambió. La narración no cambia de una vez a otra. La lámina guarda desde el principio el sitio del paso que más texto lleva, para que nada se mueva al avanzar. Si uno solo se alarga mucho más que los otros, todos tendrán un hueco debajo.
 
 Los textos que genera un motor (`narrar`, `describir`, `examinar`, `reloj.describir`, `explicacion`) pasan por `faltasDeTexto`, que también señala `undefined`, `NaN`, `Infinity` y `[object Object]` fuera del código. Si necesitas nombrar `NaN` en un laboratorio de coma flotante, escríbelo como código (`` `NaN` ``) y usa `+∞` o `−∞` para los infinitos.
 

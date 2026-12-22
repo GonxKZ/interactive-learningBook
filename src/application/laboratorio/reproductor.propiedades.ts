@@ -30,10 +30,14 @@ const ordenes: fc.Arbitrary<Orden<ConfiguracionDeCuenta, AccionDeCuenta>> = fc.o
     pista: fc.integer({ min: 0, max: 2 }),
     accion: fc.record({ hilo: fc.integer({ min: 0, max: 4 }) }),
   }),
-  fc.record({
-    tipo: fc.constant('configurar' as const),
-    configuraciones: fc.array(configuracion, { minLength: 1, maxLength: 2 }),
-  }),
+  fc.record(
+    {
+      tipo: fc.constant('configurar' as const),
+      configuraciones: fc.array(configuracion, { minLength: 1, maxLength: 2 }),
+      moviendo: fc.constantFrom('hilos', 'vueltas'),
+    },
+    { requiredKeys: ['tipo', 'configuraciones'] },
+  ),
   fc.record({ tipo: fc.constant('contestar' as const), opcion: fc.option(fc.integer({ min: 0, max: 3 })) }),
 );
 

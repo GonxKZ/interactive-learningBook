@@ -4,9 +4,12 @@
  * que tiene debajo. Una larga, o una con código o con una tabla, se queda entre los párrafos: en el margen
  * empujaría hacia abajo lo que viene después.
  */
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { sinMarcas } from './copiados.ts';
 import { cabeEnElMargen } from './notas.ts';
 
 interface Props {
+  /** Admite `código` y *cursiva*, como todos los textos que van en un atributo. */
   titulo?: string;
 }
 const { titulo } = Astro.props;
@@ -16,8 +19,12 @@ const html = Astro.slots.has('default') ? await Astro.slots.render('default') : 
 <aside
   class="ed-nota"
   data-hueco={cabeEnElMargen(html) ? 'margen' : undefined}
-  aria-label={titulo === undefined ? 'Nota' : `Nota: ${titulo}`}
+  aria-label={titulo === undefined ? 'Nota' : `Nota: ${sinMarcas(titulo)}`}
 >
-  {titulo !== undefined && <p class="ed-nota-titulo">{titulo}</p>}
+  {titulo !== undefined && (
+    <p class="ed-nota-titulo">
+      <Marcado texto={titulo} />
+    </p>
+  )}
   <Fragment set:html={html} />
 </aside>

@@ -5,11 +5,14 @@
  * columna se queda fija. Con JavaScript, cada columna se ordena pulsando su cabecera y, si hay filas en las
  * que todas las columnas dicen lo mismo, un botón las quita para dejar solo las diferencias.
  */
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe } from './alcance.ts';
 import { comprobarComparativa } from './comprobaciones.ts';
+import { sinMarcas } from './copiados.ts';
 import { rotularTabla } from './tablas.ts';
 
 interface Props {
+  /** Admite `código` y *cursiva*. */
   titulo: string;
 }
 const { titulo } = Astro.props;
@@ -24,13 +27,21 @@ const columnas = primeraFila.match(/<t[hd]\b/giu)?.length ?? 0;
 
 <ed-comparativa>
   <figure class="ed-comparativa">
-    <figcaption class="ed-comparativa-titulo">{titulo}</figcaption>
+    <figcaption class="ed-comparativa-titulo">
+      <Marcado texto={titulo} />
+    </figcaption>
     {columnas >= 3 && (
       <button type="button" class="ed-comparativa-diferencias" aria-pressed="false" data-diferencias hidden>
         Solo las diferencias
       </button>
     )}
-    <div class="ed-comparativa-marco" role="region" aria-label={titulo} tabindex="0" set:html={tabla} />
+    <div
+      class="ed-comparativa-marco"
+      role="region"
+      aria-label={sinMarcas(titulo)}
+      tabindex="0"
+      set:html={tabla}
+    />
   </figure>
 </ed-comparativa>
 

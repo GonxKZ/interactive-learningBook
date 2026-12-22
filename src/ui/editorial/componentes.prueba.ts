@@ -144,11 +144,25 @@ describe('de estructura', () => {
     );
   });
 
+  it('los títulos y los lugares de cita entienden el código y la cursiva', async () => {
+    const { locals } = await pagina();
+    const nota = await dibujar('Nota', { props: { titulo: 'Al `recibir` le falta *algo*' } });
+    expect(nota).toContain('aria-label="Nota: Al recibir le falta algo"');
+    expect(leido(nota)).toContain('Al recibir le falta algo');
+    expect(nota).toContain('<code>recibir</code>');
+    const cita = (en: string) =>
+      dibujar('en-linea/F', { locals, props: { id: '04-especificacion-2024-wg14-c23-n3220', en } });
+    expect(await cita('§3.9, `-Wall`')).toContain('data-lugar="§3.9, -Wall"');
+    expect(await cita('§3.9, `-Wall`')).toContain('[1, §3.9, <code>-Wall</code>]');
+    // Lo que se copia de la obra puede llevar signos que no son marcas.
+    expect(await cita('p. 17, [K65]')).toContain('[1, p. 17, [K65]]');
+  });
+
   it('<Nota> es un aparte con su título, al margen si es corta', async () => {
     const nota = (texto: string) =>
       dibujar('Nota', { props: { titulo: 'Un detalle' }, slots: { default: texto } });
     expect(await nota('<p>Texto.</p>')).toBe(
-      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
+      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo"> Un detalle </p> <p>Texto.</p> </aside>',
     );
     expect(await nota('<pre>int x;</pre>')).not.toContain('data-hueco');
   });
@@ -294,7 +308,7 @@ describe('<Comparativa>', () => {
       props: { titulo: 'Quién decide' },
       slots: { default: tabla(['Lenguaje', 'Quién']) },
     });
-    expect(html).toContain('<figcaption class="ed-comparativa-titulo">Quién decide</figcaption>');
+    expect(html).toContain('<figcaption class="ed-comparativa-titulo"> Quién decide </figcaption>');
     expect(html).toContain(
       '<div class="ed-comparativa-marco" role="region" aria-label="Quién decide" tabindex="0"><table>',
     );

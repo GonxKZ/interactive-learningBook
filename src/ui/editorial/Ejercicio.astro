@@ -11,6 +11,7 @@
  */
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe } from './alcance.ts';
 import { comprobarEjercicio, esClaseDeEjercicio, ordenDePista, TIPOS_DE_EJERCICIO } from './ejercicios.ts';
 import type { ClaseDeEjercicio } from './ejercicios.ts';
@@ -18,6 +19,7 @@ import { separarPiezas } from './piezas.ts';
 
 interface Props {
   id: string;
+  /** Admite `código` y *cursiva*. */
   titulo: string;
   tipo: ClaseDeEjercicio;
 }
@@ -47,7 +49,7 @@ const solucion = separado.piezas.find(({ clase }) => clase === 'solucion');
   >
     <div class="ed-ejercicio-cabecera">
       <h3 class="ed-ejercicio-titulo" id={`${ancla}-titulo`}>
-        {titulo}
+        <Marcado texto={titulo} />
       </h3>
       <p class="ed-ejercicio-tipo">
         {rotulo}

@@ -1,0 +1,46 @@
+{
+  "id": "sistemas-de-archivos/directorio-de-dos-bloques",
+  "huella": "a112b80119bb848d55faab04930825d669816dfba55b8c0a11e078e3ae2de938",
+  "huellas": {
+    "manifiesto": "0c26f62ef36cc108bd4e27b05d2a0eb73489203acdb31e479e8d87a03d7f4b89",
+    "archivos": [
+      {
+        "nombre": "fabricar.sh",
+        "huella": "75096d8e823be29b31c6c69eab3849313d2abb2db06956cb0a48774946c2bb67"
+      },
+      {
+        "nombre": "antes.c",
+        "huella": "e1052faef12ad90a36ff7356644e63d6543f4432d15b2acd7bf1b83a655ec4d2"
+      },
+      {
+        "nombre": "despues.c",
+        "huella": "979d426ed07effb6977bb7e3068c0c8956f1b82aaf8b4995a1c780ea2e39c934"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:27:37.765Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "bash fabricar.sh && gcc -std=gnu23 -Wall -Wextra -O2 antes.c -o antes && ./antes muchos archivo-399",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "/ es el inodo 2 y su primer bloque es el 29\nmuchos es el inodo 12 y su primer bloque es el 34\narchivo-399 no está en ese bloque\n",
+      "errores": ""
+    },
+    {
+      "id": "despues",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 despues.c -o despues && ./despues muchos archivo-399",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "/ es el inodo 2 y su primer bloque es el 29\nmuchos es el inodo 12 y su primer bloque es el 34\narchivo-399 es el inodo 312 y su primer bloque es el 335\nel primer byte está en 1372160 y es 's'\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "punteros-y-arrays/caja-entera",
+  "titulo": "La dirección del array entero, con el tamaño en el tipo",
+  "archivos": ["caja-entera.c", "cinco-justas.c", "con-cuatro.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dónde cae cada expresión",
+      "orden": "gcc -std=c23 -Wall -Wextra caja-entera.c -o caja-entera && ./caja-entera",
+      "espera": { "clase": "exito", "salida": { "contiene": "&a + 1  en el byte 40" } }
+    },
+    {
+      "id": "cinco-justas",
+      "titulo": "La función vuelve a contar bien",
+      "orden": "gcc -std=c23 -Wall -Wextra cinco-justas.c -o cinco-justas && ./cinco-justas",
+      "espera": { "clase": "exito", "salida": { "contiene": "1 4 6 7 9" } }
+    },
+    {
+      "id": "con-cuatro",
+      "titulo": "Con cuatro no compila",
+      "orden": "gcc -std=c23 -c con-cuatro.c",
+      "espera": { "clase": "no-compila", "diagnostico": "incompatible pointer type" }
+    }
+  ],
+  "determinista": true
+}

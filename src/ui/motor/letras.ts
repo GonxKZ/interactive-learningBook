@@ -1,5 +1,5 @@
 /** La letra impresa sobre las piezas: una lámina con todos los textos y un cuadro por cada uno. */
-import { LETRAS, LINEA_BASE, LUZ_CON_HUECO, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
+import { LETRAS, LINEA_BASE, PARTE_DE_LETRA } from '#dominio/grabado/letra.ts';
 import { limitar, por, resta, suma } from '#dominio/montaje/algebra.ts';
 import { anchoDeLetra } from '#dominio/montaje/camara.ts';
 import type { Corta } from '#dominio/montaje/montaje.ts';
@@ -118,11 +118,11 @@ export class Letras {
     for (const corta of cortes) {
       const desde = datos.length / POR_VERTICE;
       const suyos = letreros.filter(({ vivo }) => (vivo.solido.corta ?? null) === corta);
-      // Primero, los huecos que dejan en el rayado la letra de lo encendido y la serigrafía clara, para no tapar la tinta
-      // del de al lado. Los de papel van encima de los otros, que son del color de su cara.
+      // Primero, los huecos que dejan en el rayado, para no tapar la tinta del de al lado. Los de la serigrafía clara, que
+      // son de papel, van encima de los otros, que son del color de su cara. Si el tema no los necesita, no se pintan.
       const claras = suyos.filter(({ letrero }) => letrero.impreso.tinta === 'claro');
-      const encendidas = suyos.filter((suyo) => !claras.includes(suyo) && luzDe(suyo.vivo) > LUZ_CON_HUECO);
-      const capas = [encendidas, claras, suyos] as const;
+      const lasDemas = suyos.filter((suyo) => !claras.includes(suyo));
+      const capas = [lasDemas, claras, suyos] as const;
       for (const [k, capa] of capas.entries())
         for (const suyo of capa) {
           const vertices = this.cuadroDe(suyo, k < 2);

@@ -163,11 +163,11 @@ test('un texto se dibuja una vez, y cuando no caben más empieza la lámina con 
     const alEstrenar = cuenta(() => trazos(nivelEscrito([chip('CACHE')])));
     // Un contador que no para: mil textos distintos no caben en la lámina a la vez.
     let faltan = 0;
-    for (let i = 0; i < 1000; i += 1) if (trazos(nivelEscrito([chip(`contador ${i}`)])) !== 6) faltan += 1;
+    for (let i = 0; i < 1000; i += 1) if (trazos(nivelEscrito([chip(`contador ${i}`)])) !== 12) faltan += 1;
     return { deDos, alRepetir, alEstrenar, faltan, error: gl.getError() };
   });
-  // Dos triángulos por texto, y cada texto nuevo sube por su cuenta.
-  expect(visto).toEqual({ deDos: 12, alRepetir: 0, alEstrenar: 1, faltan: 0, error: 0 });
+  // Dos triángulos por texto y otros dos por su hueco, y cada texto nuevo sube por su cuenta.
+  expect(visto).toEqual({ deDos: 24, alRepetir: 0, alEstrenar: 1, faltan: 0, error: 0 });
 });
 
 test('si no caben todos los que se ven, los imprime más pequeños y no vuelve a empezar en cada imagen', async ({
@@ -186,10 +186,11 @@ test('si no caben todos los que se ven, los imprime más pequeños y no vuelve a
       },
     });
     letras.deTodos([nivel]);
-    const porVertice = vertices.length / 400 / 6;
+    // Primero van los 400 huecos.
+    const porVertice = vertices.length / 800 / 6;
     // La esquina de cada texto en la lámina: si a alguno le faltara sitio, estaría en la de otro.
     for (let i = 0; i < 400; i += 1) {
-      const suyo = vertices.subarray(i * 6 * porVertice);
+      const suyo = vertices.subarray((400 + i) * 6 * porVertice);
       partes.add(`${String(suyo[3])} ${String(suyo[4])}`);
     }
     const crear = gl.createBuffer.bind(gl);

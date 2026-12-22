@@ -507,6 +507,30 @@
   /* — Con la letra al doble o en una hoja muy estrecha, ocho bytes por fila ———————— */
 
   @container vista (max-width: 14rem) {
+    /* Aquí no caben a la vez el tiempo y el montón: se desplaza el dibujo entero. */
+    .errores {
+      grid-template-rows: auto auto auto;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .errores-memoria {
+      overflow-y: visible;
+    }
+
+    .errores-renglon {
+      block-size: 6rem;
+    }
+
+    .errores-aviso {
+      white-space: normal;
+    }
+
+    .errores-linea .errores-marca {
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+    }
+
     .errores-punteros,
     .errores-monton {
       grid-template-rows: repeat(var(--filas-estrechas), var(--fila-alta));

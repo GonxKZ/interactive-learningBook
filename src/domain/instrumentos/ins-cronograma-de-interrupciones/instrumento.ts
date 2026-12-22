@@ -221,7 +221,7 @@ export const mesaDelCronograma: Mesa<Configuracion, Estado, Accion, Ocurrido> = 
         hastaElHorizonte: true,
         correcta: ([{ estado }]) => Math.min(estado.fuentes[0]?.perdidas ?? 0, 2),
         explicacion: ([{ estado }]) =>
-          `Se atienden ${estado.fuentes[0]?.atendidas ?? 0} y se pierden ${estado.fuentes[0]?.perdidas ?? 0}. La primera que llega con la puerta cerrada espera sin problema. La segunda encuentra el bit encendido, y encenderlo otra vez no cambia nada.`,
+          `Atendidas, ${estado.fuentes[0]?.atendidas ?? 0}. Perdidas, ${estado.fuentes[0]?.perdidas ?? 0}. La primera que llega con la puerta cerrada espera sin problema. La segunda encuentra el bit encendido, y encenderlo otra vez no cambia nada.`,
       },
     },
     {

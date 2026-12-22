@@ -9,6 +9,7 @@
 export const APILAR = 4;
 export const DESAPILAR = 4;
 export const ENCADENAR = 2;
+const CUESTA = { apila: APILAR, desapila: DESAPILAR, encadena: ENCADENAR } as const;
 
 export interface Fuente {
   readonly nombre: string;
@@ -202,11 +203,10 @@ function correr(estado: Estado, hasta: number): Estado {
   const pasa = hasta - desde;
   const hecho = loQueHace(estado);
   const anterior = diario.at(-1);
+  // Dos apilados seguidos son dos tramos, así que en una fase cuenta también cuándo empezó.
+  const empezo = fase.tipo === 'corre' ? anterior?.desde : fase.hasta - CUESTA[fase.tipo];
   const sigue =
-    anterior !== undefined &&
-    anterior.hace === hecho.hace &&
-    anterior.fuente === hecho.fuente &&
-    fase.tipo === 'corre';
+    anterior?.hace === hecho.hace && anterior.fuente === hecho.fuente && anterior.desde === empezo;
   const tramo: Tramo = { ...hecho, desde: sigue ? anterior.desde : desde, hasta };
   const corre = activas.at(-1);
   return {

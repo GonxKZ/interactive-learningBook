@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "a + (b + c) = 0x1.600002p+3"
+          "contiene": "a + (b + c) = 1.5000001, ¿es 1,5? no"
         }
       }
     }

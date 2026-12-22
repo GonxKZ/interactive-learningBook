@@ -176,15 +176,15 @@ Con nuestros diez millones de décimos, $nu$ es 0,6 y $\gamma$ vale casi 1,5. La
 
 <Desarrolla tema="la-suma-no-es-asociativa" />
 
-En la escuela, $(a + b) + c$ y $a + (b + c)$ son lo mismo. Aquí cada paréntesis decide qué se redondea primero. NVIDIA lo enseña en su documentación con tres `float` que tienen encendido el último bit <F id="17-2026-nvidia-floating-point-13-5" en="§2.2" />:
+En la escuela, $(a + b) + c$ y $a + (b + c)$ son lo mismo. Aquí cada paréntesis decide qué se redondea primero, y una suma tan corta como 0,1 + 0,2 + 1,2 tiene dos resultados:
 
 <Codigo ejemplo="error-numerico/asociativa" archivo="asociativa.c" />
 
-`0x1.000002p1f` es una manera de escribir un `float` sin que haya que redondear nada. Va el significando en <T id="hexadecimal">hexadecimal</T>, después una `p` y después el exponente de dos. `%a` escribe con la misma notación.
-
 <Salida ejemplo="error-numerico/asociativa" paso="ejecutar" />
 
-Son dos `float` seguidos y ninguno de los dos es la suma exacta, que cae entre ellos. El segundo está más cerca. No hay un orden bueno que valga para todas las listas, aunque sí algunos mejores que otros. Si todos los números son positivos, conviene empezar por los pequeños, para que se junten antes de encontrarse con los grandes.
+La última línea lleva las cuentas en `double`, donde estas dos sumas caben sin redondear. La suma verdadera cae entre dos `float` seguidos y cada orden ha ido a parar a uno. El primero está más cerca. La documentación de NVIDIA hace la misma prueba con otros tres números, y allí gana el segundo <F id="17-2026-nvidia-floating-point-13-5" en="§2.2" />.
+
+No hay un orden bueno que valga para todas las listas, aunque sí algunos mejores que otros. Si todos los números son positivos, conviene empezar por los pequeños, para que se junten antes de encontrarse con los grandes.
 
 Prueba en el instrumento con la misma lista en varios órdenes. Cada nodo del árbol es una suma con su redondeo.
 
@@ -196,23 +196,25 @@ El árbol enseña además qué mide la cota. El número de sumas por las que pas
 
 <Desarrolla tema="cancelacion-catastrofica" />
 
-Volvamos a las tres cifras decimales con un ejemplo de Goldberg <F id="goldberg-1991-floating-point" en="«Cancellation», p. 180" />. Hay que calcular $b^2 - 4ac$ con $a = 1{,}22$, $b = 3{,}34$ y $c = 2{,}28$.
+Volvamos a las tres cifras decimales. Hay que calcular $b^2 - 4ac$ con $a = 1{,}61$, $b = 7{,}40$ y $c = 8{,}50$.
 
 | Cuenta | Exacta | Guardada |
 |---|---|---|
-| $b^2$ | 11,1556 | 11,2 |
-| $4ac$ | 11,1264 | 11,1 |
-| $b^2 - 4ac$ | 0,0292 | 0,1 |
+| $b^2$ | 54,76 | 54,8 |
+| $4ac$ | 54,74 | 54,7 |
+| $b^2 - 4ac$ | 0,02 | 0,1 |
 
-El resultado es más del triple de lo que debería. Lo curioso es que la resta está bien hecha: 11,2 − 11,1 es 0,1 exacto, sin redondeo. Los que se habían equivocado, y poco, eran los dos productos. Antes de restar, sus errores estaban en la tercera cifra y los tapaban las dos primeras. La resta ha quitado las cifras que coincidían y ha dejado a la vista las que estaban mal.
+Sale cinco veces lo que tenía que salir. Busca dónde está el fallo. Los productos se han guardado lo mejor que se podía, los dos con un error que no llega a una milésima de su valor. En la última línea no se ha redondeado nada, porque 54,8 y 54,7 se llevan 0,1 justo. Mira entonces las cifras una a una. El 5 y el 4 del principio estaban en los dos números y han desaparecido. Lo único que queda es la diferencia entre las terceras, y las terceras eran las que venían redondeadas.
 
-A esto se le llama <Define id="cancelacion-catastrofica">cancelación catastrófica</Define>, y ocurre al restar dos números muy parecidos que ya traían error. Goldberg dice que el resultado se equivoca en 70 ulps, y en la edición que circula hoy una nota al pie lo corrige a 700. Los dos tienen razón según la ulp que se tome. El error es 0,0708. En la ventana de 0,100 los números van de milésima en milésima y son 70,8. En la de 0,0292 van de diezmilésima en diezmilésima y son 708.
-
-Si los dos números son exactos, restar no tiene nada de malo. Sale el resultado exacto o el más cercano a él, y Goldberg habla entonces de cancelación benigna. Más aún, si uno no pasa del doble del otro, la resta no necesita redondear <F id="kahan-1997-ieee754-status" en="p. 15" />.
+A esto se le llama <Define id="cancelacion-catastrofica">cancelación catastrófica</Define>, y ocurre al restar dos números muy parecidos que ya traían error. En el instrumento puedes ver cómo se anulan las cifras en el ejemplo de Goldberg <F id="goldberg-1991-floating-point" en="«Cancellation», p. 180" />, que con otros números da también 0,1, esta vez en lugar de 0,0292:
 
 <Instrumento id="ins-cancelacion" escena="goldberg" />
 
-Cambia $c$ por 2,00 y vuelve a hacer la cuenta. $b^2$ se guarda con el mismo error de antes, pero ahora el otro producto es bastante menor, la resta deja más cifras en pie y el error queda tapado en la última. En el laboratorio puedes ver lo mismo con los bits de un `double`.
+Goldberg dice que ese resultado se equivoca en 70 ulps, y en la edición que circula hoy una nota al pie lo corrige a 700. Los dos tienen razón según la ulp que se tome. El error es 0,0708. En la ventana de 0,100 los números van de milésima en milésima y son 70,8. En la de 0,0292 van de diezmilésima en diezmilésima y son 708.
+
+Si los dos números son exactos, restar no tiene nada de malo. Sale el resultado exacto o el más cercano a él, y Goldberg habla entonces de cancelación benigna. Más aún, si uno no pasa del doble del otro, la resta no necesita redondear <F id="kahan-1997-ieee754-status" en="p. 15" />.
+
+Vuelve al instrumento, cambia $c$ por 2,00 y repite la cuenta. $b^2$ se guarda con el mismo error de antes, pero ahora el otro producto es bastante menor, la resta deja más cifras en pie y el error queda tapado en la última. En el laboratorio puedes ver lo mismo con los bits de un `double`.
 
 <Laboratorio id="lab01" escena="coma-flotante/restar-casi-iguales" />
 
@@ -220,21 +222,21 @@ Cambia $c$ por 2,00 y vuelve a hacer la cuenta. $b^2$ se guarda con el mismo err
 
 <Desarrolla tema="reescribir-para-no-cancelar" />
 
-La fórmula de la ecuación de segundo grado que se aprende en el colegio tiene una resta de esas. Cuando $b$ es mucho mayor que los otros dos coeficientes, la raíz cuadrada de $b^2 - 4ac$ es casi igual que $b$, y $-b + \sqrt{b^2 - 4ac}$ resta dos números muy parecidos.
-
-Se puede evitar. Si multiplicas arriba y abajo por $-b - \sqrt{b^2 - 4ac}$, la resta de arriba se simplifica en el papel y no hay que hacerla en la máquina:
-
-$$
-\frac{-b + \sqrt{b^2 - 4ac}}{2a} = \frac{2c}{-b - \sqrt{b^2 - 4ac}}
-$$
-
-A la derecha se suman dos números negativos, que no se anulan. Goldberg da la receta entera, con el cambio que hace falta cuando $b$ es negativo <F id="goldberg-1991-floating-point" en="p. 181" />. Probemos las dos con $x^2 + 10\,000x + 1 = 0$, que tiene una solución muy cercana a −0,0001:
+La ecuación $x^2 + 10\,000x + 1 = 0$ tiene una solución muy cercana a −0,0001. Se ve sin fórmulas: con una $x$ tan pequeña el cuadrado no cuenta, y queda $10\,000x + 1 = 0$. Este programa la busca con la fórmula del colegio y con otra:
 
 <Codigo ejemplo="error-numerico/segundo-grado" archivo="raices.c" />
 
 <Salida ejemplo="error-numerico/segundo-grado" paso="ejecutar" />
 
-La fórmula del colegio da 0. Los `float` de ese tamaño van de ocho en ocho. Al restarle 4 a cien millones queda un empate, lo gana cien millones y la raíz sale 10 000 clavado. La fórmula reescrita acierta todas las cifras que caben en un `float`, con los mismos datos y casi las mismas operaciones.
+La del colegio da 0. Los `float` de ese tamaño van de ocho en ocho. Al restarle 4 a cien millones queda un empate, lo gana cien millones y la raíz cuadrada sale 10 000 clavado. Después hay que restarle $b$, que es otro 10 000. Con cualquier $b$ mucho mayor que los otros dos coeficientes, $-b + \sqrt{b^2 - 4ac}$ resta dos números casi iguales.
+
+La otra solución, la que lleva $-b - \sqrt{b^2 - 4ac}$, junta dos números del mismo signo y no se estropea. Con ella basta. Las dos soluciones multiplicadas dan $c/a$, así que dividiendo se saca la que falta y no hay que restar nada parecido:
+
+$$
+x_1 = \frac{c}{a\,x_2} = \frac{2c}{-b - \sqrt{b^2 - 4ac}}
+$$
+
+Es la fórmula de la segunda línea, que acierta todas las cifras que caben en un `float` con los mismos datos y casi las mismas operaciones. Si $b$ es negativo, la que se estropea es la otra y se cambian los papeles <F id="goldberg-1991-floating-point" en="fórmulas 4 y 5, p. 180 y 181" />.
 
 Otro ejemplo famoso es el área de un triángulo muy fino. Con la fórmula de Herón hay que calcular la mitad del perímetro y restarle cada lado. William Kahan la reordenó, y Goldberg la recoge <F id="goldberg-1991-floating-point" en="p. 182" />. Si $a \ge b \ge c$, el área es
 
@@ -478,11 +480,13 @@ El 1000,5 cabe en binary16 y bfloat16 lo deja en 1000. Con 70 000 pasa lo cont
 
 Los de ocho bits, FP8, tienen el nombre puesto por sus campos: E4M3 son cuatro de exponente y tres de mantisa. E5M2 tiene infinitos y `NaN` como los formatos grandes. E4M3 no tiene infinitos y usa casi todos esos patrones para llegar hasta 448 <F id="arm-2026-aapcs64" en="§5.2" /> <F id="17-2026-nvidia-ptx-isa-9-5" en="§5.2.3" />. El nombre no basta para saber qué hay dentro: el formato con los mismos campos de las GPU MI300 de AMD lleva otro sesgo y se queda en 240 <F id="17-2024-amd-mi300-cdna3-isa" en="§7.2, tabla 30" />.
 
-Con un número máximo de 448 y siete valores por debajo de la primera ventana, hay que preparar los datos. Los autores de DeepSeek-V3 entrenan con E4M3 y cuentan cómo: parten los datos en grupos pequeños, de 128 elementos o de 128 × 128, y a cada grupo le ponen una escala propia, que lleva su mayor valor al límite del formato. Así, un número muy grande solo estropea a los de su grupo. Las sumas las hacen en un formato más ancho. Con eso, el error de su red frente a la entrenada con bfloat16 se queda por debajo del 0,25 % <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="§3.3, p. 15 a 17" />.
+Con E4M3, un 9000 no cabe y un 0,0005 se queda en 0. Se arregla dividiendo la lista entre un número que lleve el mayor de sus valores hasta 448, y guardando ese número aparte para deshacer la cuenta al leer. Aquí hay ocho valores, siete que no llegan a 1 y un 9000:
 
 <Instrumento id="ins-precision-reducida" escena="un-valor-enorme" />
 
-Mira qué les pasa a los valores pequeños cuando un solo grupo tiene que llegar hasta el grande. Después, parte la lista en grupos.
+Mira qué les pasa a los pequeños cuando comparten escala con el grande. Después parte la lista en grupos, cada uno con la suya. El 9000 solo estropea a los que van con él, y cuesta guardar una escala más por grupo.
+
+Así se entrenó DeepSeek-V3, un modelo de lenguaje, con grupos de 128 valores para unos datos y de 128 × 128 para otros. Sus autores lo probaron antes con dos redes más pequeñas, y el error de las entrenadas en FP8 se separó menos de un 0,25 % del que daban con bfloat16 <F id="17-2024-deepseek-v3-fp8-ptx-codesign" en="§3.3, p. 15 a 18" />.
 
 ## Lo que no sale en el cronómetro
 

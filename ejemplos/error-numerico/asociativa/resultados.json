@@ -1,16 +1,16 @@
 {
   "id": "error-numerico/asociativa",
-  "huella": "4f08c43c13d1e26fe1cadbd4e0b82db3bcdd06d8ce2368f19744906229ee564f",
+  "huella": "6e698101e34b0d098640c1f7e92508a09ddab3a9f28c08f39f9d07072632b8ab",
   "huellas": {
     "manifiesto": "4ce0c7b0f9a1666cc08fe108450a48fb44a0656ed47e8bdf193feed78c375eda",
     "archivos": [
       {
         "nombre": "asociativa.c",
-        "huella": "680c05d7f7af265eacadb89090c08de179b53be80a683fbea2a7c62921c4471d"
+        "huella": "a5aee3b7392c4796d2541c9171bfd64cf724511f200d35480649fcba661657ee"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:42:46.798Z",
+  "ejecutado": "2026-12-22T08:08:57.513Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 asociativa.c -o asociativa -lm && ./asociativa",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "(a + b) + c = 0x1.600004p+3 = 11.0000019\na + (b + c) = 0x1.600002p+3 = 11.0000010\n",
+      "salida": "(a + b) + c = 1.5000000, ¿es 1,5? sí\na + (b + c) = 1.5000001, ¿es 1,5? no\nexacta      = 1.5000000522\n",
       "errores": ""
     }
   ]

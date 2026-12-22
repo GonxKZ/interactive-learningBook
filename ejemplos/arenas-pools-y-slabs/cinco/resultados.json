@@ -1,0 +1,36 @@
+{
+  "id": "arenas-pools-y-slabs/cinco",
+  "huella": "ff09e0578922b9ed74c3ed60b15d7c3b24391d1667f01bd1f7fff23a0dcea165",
+  "huellas": {
+    "manifiesto": "146312531990473dba60f8b198ef02bf20f4e5dddd86dfb88edea4315ec3a416",
+    "archivos": [
+      {
+        "nombre": "cinco.c",
+        "huella": "33a873fd6b31fb93ad6805233546ceb7439e211f84eba57bfc176d3a6726c6a8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:42:02.571Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.31
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cinco.c -o cinco && ./cinco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5724 pasos\n                     vivo   dentro    fuera    ocupa\narena               29788     1892   300096   331776\npool de 512         29788    91044     6144   126976\nslab por tamaño    29788     1892    13376    45056\nbuddy               29788     4228    15136    49152\nmalloc de glibc     29788     2372     4704    36864\n",
+      "errores": ""
+    }
+  ]
+}

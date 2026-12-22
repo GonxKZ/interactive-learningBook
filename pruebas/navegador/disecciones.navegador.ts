@@ -104,6 +104,28 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         const anotar = (problema: string): void => {
           fallos.push({ pieza: `${figura.id}#${pieza}`, problema });
         };
+        const letra = [...figura.querySelectorAll('.trozo:not([data-con-partes])')].find(
+          (uno) => uno.getAttribute('data-pieza') === pieza,
+        );
+        if (letra !== undefined) {
+          letra.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+          const primera = (): DOMRect => letra.getClientRects()[0] ?? letra.getBoundingClientRect();
+          // De una pieza de varias líneas se toca la primera, que puede haber quedado fuera del marco.
+          const marco = letra.closest('.diseccion__marco');
+          if (marco !== null) {
+            const { left, width } = marco.getBoundingClientRect();
+            const antes = primera();
+            marco.scrollBy({
+              left: antes.left + antes.width / 2 - (left + width / 2),
+              behavior: 'instant',
+            });
+          }
+          const caja = primera();
+          const enMedio = document
+            .elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2)
+            ?.closest('[data-pieza]');
+          if (enMedio !== letra) anotar('al tocarla en el centro se abre otra');
+        }
         const tocado =
           puntoDe(figura, pieza, (hay) => hay.getAttribute('data-pieza') === pieza) ??
           puntoDe(figura, pieza, (hay, suyo) => suyo.contains(hay));

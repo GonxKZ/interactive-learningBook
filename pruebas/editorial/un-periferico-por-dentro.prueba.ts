@@ -4,6 +4,7 @@ import {
   REPOSO,
   ENCENDER,
   escribir,
+  estadoDelPaso,
   etapa,
   GPIOC,
   leer,
@@ -34,7 +35,7 @@ describe('el puerto C', () => {
       { direccion: CRH, dato: 0x4444_4411, escribe: true },
       { direccion: BSRR, dato: 1 << 8, escribe: true },
     ]);
-    expect(ENCENDER.map(luce)).toEqual([false, false, false, false, true]);
+    expect(ENCENDER.map((estado) => luce(estado))).toEqual([false, false, false, false, true]);
   });
 
   it('una lectura da lo que hay y no cambia ningún registro', () => {
@@ -111,6 +112,34 @@ describe('el montaje', () => {
   it('conserva los mismos sólidos en todos los pasos, para que se muevan y no aparezcan', () => {
     const nombres = (estado: EstadoDelPuerto) => solidosDe(estado).map(({ id }) => id);
     for (const estado of ENCENDER) expect(nombres(estado)).toEqual(nombres(REPOSO));
+  });
+
+  it('al encender la azul, el cambio llega tramo a tramo hasta la luz', () => {
+    const tramos = ['bits-ODR', 'salida-en-el-silicio', 'pata-pc8', 'luz'];
+    const luzDe = (estado: EstadoDelPuerto, id: string): number => {
+      const { luz = 0, copias } = solido(estado, id) ?? {};
+      return copias?.luces === undefined ? luz : (copias.luces[15 - 8] ?? 0) / 255;
+    };
+    const pasos = [4, 5, 6, 7, 8].map((paso) => estadoDelPaso('encender-la-luz', paso));
+    expect(pasos.map((estado) => tramos.map((id) => luzDe(estado, id)))).toEqual([
+      [0, 0, 0, 0],
+      [1, 0, 0, 0],
+      [1, 1, 0, 0],
+      [1, 1, 1, 0],
+      [1, 1, 1, 1],
+    ]);
+  });
+
+  it('al perder un cambio, la verde se enciende y la apaga quien enciende la azul', () => {
+    const luces = [0, 1, 2, 3].map((paso) =>
+      ['luz', 'luz-verde'].map((id) => solido(estadoDelPaso('perder-un-cambio', paso), id)?.luz),
+    );
+    expect(luces).toEqual([
+      [0, 0],
+      [0, 1],
+      [0, 1],
+      [1, 0],
+    ]);
   });
 
   it('da luz al bit 8 de ODR y al LED cuando la pata está alta', () => {

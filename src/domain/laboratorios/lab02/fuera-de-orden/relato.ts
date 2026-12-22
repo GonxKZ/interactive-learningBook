@@ -39,7 +39,7 @@ export function motivoDelAtasco({ causa, tope, banco }: Tapon, cabeza: Nombrada 
     case 'fisicos':
       return `de los ${String(tope)} registros físicos ${de} no queda ninguno libre`;
     case 'nombre-ocupado':
-      return 'sin renombrado cada registro guarda un solo valor, y otra más vieja todavía necesita ese sitio';
+      return 'sin renombrado un registro no puede tener dos valores a la vez, y una más vieja todavía tiene que escribirlo o leerlo';
   }
 }
 

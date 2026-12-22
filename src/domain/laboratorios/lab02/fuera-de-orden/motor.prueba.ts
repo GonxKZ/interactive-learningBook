@@ -236,7 +236,7 @@ describe('por qué no entra la siguiente', () => {
       '`fadd.s fa0, ft0, ft0` no entra: de los 34 registros físicos de coma flotante no queda ninguno libre.',
     ]);
     expect(con('li t0, 5', { renombrado: false })).toContain(
-      '`li t0, 5` no entra: sin renombrado cada registro guarda un solo valor, y otra más vieja todavía necesita ese sitio.',
+      '`li t0, 5` no entra: sin renombrado un registro no puede tener dos valores a la vez, y una más vieja todavía tiene que escribirlo o leerlo.',
     );
   });
 });
@@ -401,7 +401,7 @@ describe('las piezas', () => {
     });
     expect(lazos(ver(estado, 'mapa-x-5'))).toEqual(['apunta fis-x-32: `t0` es ahora p32.']);
     expect(ver(estado, 'mapa-x-10').explicacion).toBe(
-      'Quien lea `a0` a partir de ahora leerá p10. Ninguna instrucción de las que están dentro lo cambia.',
+      'Quien lea `a0` a partir de ahora leerá p10. Ninguna de las que ya se han renombrado lo cambia.',
     );
     expect(ver(avanzar(configurar('nop', { renombrado: false }), 1), 'mapa').explicacion).toContain(
       'un nombre solo puede tener un valor pendiente',
@@ -418,7 +418,7 @@ describe('las piezas', () => {
         'Es `t0` para las instrucciones que entren a partir de ahora. 1 instrucción lo tiene que leer.',
     });
     expect(lazos(ver(estado, 'fis-x-32'))).toEqual([
-      'espera inst-1: `div t0, a0, a1` lo escribirá al terminar.',
+      'espera inst-1: `div t0, a0, a1` lo escribirá si llega a terminar.',
     ]);
     expect(ver(estado, 'fis-x-5')).toMatchObject({
       valor: '0',
@@ -677,7 +677,7 @@ describe('las piezas', () => {
         'Se buscó en el ciclo 1, se renombró en el 2, se ejecutó del 3 al 4 y en el 16, al ir a retirarse, detuvo el programa.',
     });
     expect(ver(fin, 'inst-3').explicacion).toBe(
-      'Se buscó en el ciclo 2, se renombró en el 3, se ejecutó en el 4 y se tiró en el 16: estaba en un camino que el programa no siguió, y sus registros se deshicieron.',
+      'Se buscó en el ciclo 2, se renombró en el 3, se ejecutó en el 4 y se tiró en el 16. Iba detrás de la instrucción que detuvo el programa, y los nombres de los registros han vuelto a estar como antes de ella.',
     );
     expect(ver(avanzar(DIVIDIR, 5), 'inst-1').explicacion).toBe(
       'Está en la dirección 0x1000 y fue la número 1 en entrar. Se buscó en el ciclo 1, se renombró en el 2, se ejecuta del 3 al 14.',
@@ -686,7 +686,47 @@ describe('las piezas', () => {
 
   it('una que ha fallado y espera su turno lo dice', () => {
     const rota = configurar(['div t0, a0, a1', 'lw t1, 0(zero)'], { registros: REGISTROS });
-    expect(ver(avanzar(rota, 8), 'inst-2').valor).toBe('Ha fallado, y no se sabrá hasta que se retire');
+    const espera = avanzar(rota, 8);
+    expect(ver(espera, 'inst-2').valor).toBe('Ha fallado, y no se sabrá hasta que se retire');
+    expect(ver(espera, 'cola-2').explicacion).toBe(
+      '`lw t1, 0(zero)` ha fallado. El programa se detendrá si le llega el turno de retirarse.',
+    );
+    const sola = configurar('lw t1, 0(zero)', { registros: REGISTROS });
+    const terminada = avanzar(sola, 5);
+    expect(ver(terminada, 'rob-1').valor).toBe('Terminada');
+    expect(ver(terminada, 'rob-1').explicacion).toBe(
+      '`lw t1, 0(zero)` es la más vieja. En el próximo ciclo, al ir a retirarse, detendrá el programa.',
+    );
+    expect(avanzar(sola, 6).parada?.causa).toBe('carga-fuera-de-memoria');
+  });
+
+  it('las que tira un salto dicen por qué, y si llegaron a cambiar algún nombre', () => {
+    const salta = configurar(['div t0, a0, a1', 'bnez t0, fin', 'li t1, 1', 'fin:', 'nop'], {
+      registros: REGISTROS,
+      prevision: 'no-se-toma',
+    });
+    const fin = correr(salta.programa, salta);
+    expect(ver(fin, 'inst-3').explicacion).toMatch(
+      /se tiró en el \d+\. Iba por un camino que el programa no siguió, y los nombres de los registros han vuelto a estar como antes de ella\.$/u,
+    );
+    const { salidas } = fin;
+    const sinNombre = { ...fin, salidas: salidas.map((una) => ({ ...una, renombrada: null })) };
+    expect(ver(sinNombre, 'inst-3').explicacion).toMatch(/Iba por un camino que el programa no siguió\.$/u);
+    expect(ver(fin, 'cuentas').explicacion).toBe(
+      'Este núcleo puede renombrar hasta 2 por ciclo. Lo que falta para llegar se ha perdido esperando o en instrucciones que se han tirado.',
+    );
+  });
+
+  it('las cuentas dan lo que se renombra por ciclo aunque se busque más', () => {
+    const ancho = configurar('nop', { anchura: 6, busca: 9 });
+    expect(ver(iniciar(ancho), 'cuentas').explicacion).toContain('puede renombrar hasta 6 por ciclo');
+  });
+
+  it('los registros físicos no prometen varios valores por nombre si no hay renombrado', () => {
+    expect(ver(iniciar(DIVIDIR), 'fisicos').explicacion).toContain('varios valores a la vez');
+    expect(ver(iniciar(configurar('nop', { renombrado: false })), 'fisicos').explicacion).toBe(
+      'Aquí están los valores de verdad. En este núcleo un nombre solo tiene un valor en uso. El que tenía antes se guarda por si hay que volver atrás.',
+    );
   });
 
   it('un nombre inventado no es una pieza', () => {

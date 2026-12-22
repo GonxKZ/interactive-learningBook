@@ -3,7 +3,7 @@ import { avanzar, configurar, correr, cuadro } from './_pruebas/cuadro.ts';
 import { CACHE_PEQUENA, NUCLEO_PEQUENO, NUCLEO_ZEN4 } from './configuraciones.ts';
 import { motorDeNucleo } from './motor.ts';
 import { valoresRetirados } from './nucleo.ts';
-import type { ConfiguracionDeNucleo, EstadoDeNucleo } from './tipos.ts';
+import type { ConfiguracionDeNucleo, EstadoDeNucleo, Salida } from './tipos.ts';
 
 /** El núcleo de los ejemplos de Mutlu: de una en una, una suma y un producto a la vez. */
 const DE_MUTLU: Partial<ConfiguracionDeNucleo> = {
@@ -24,7 +24,7 @@ const DE_LA_CLASE_15B = [
   'add x7, x3, x5',
 ];
 const x = (estado: EstadoDeNucleo, numero: number): number => valoresRetirados(estado, 'x')[numero] ?? 0;
-const quienes = (estado: EstadoDeNucleo, como: 'retirada' | 'tirada' | 'detenida'): readonly number[] =>
+const quienes = (estado: EstadoDeNucleo, como: Salida['como']): readonly number[] =>
   estado.salidas.filter((una) => una.como === como).map(({ id }) => id);
 
 describe('los cuadros de los libros', () => {
@@ -291,7 +291,7 @@ describe('la previsión de los saltos', () => {
     expect(estado.libres.x.slice(0, 3)).toEqual([33, 34, 35]);
     const prevision = sucesos.find(({ tipo }) => tipo === 'prevision');
     expect(prevision).toMatchObject({ toma: true, destino: 0x1014, esperaba: false, huellas: 0 });
-    expect(quienes(estado, 'tirada')).toEqual([3, 4, 5, 6]);
+    expect(quienes(estado, 'tirada-por-salto')).toEqual([3, 4, 5, 6]);
   });
 
   it('un salto a lo que diga un registro para la búsqueda, y no cuenta como fallo', () => {
@@ -326,7 +326,7 @@ describe('los fallos y el final', () => {
     expect(estado.memoria.paginas[0]?.[0]).toBe(0);
     expect(quienes(estado, 'retirada')).toEqual([1]);
     expect(quienes(estado, 'detenida')).toEqual([2]);
-    expect(quienes(estado, 'tirada')).toEqual([3, 4]);
+    expect(quienes(estado, 'tirada-por-fallo')).toEqual([3, 4]);
     expect(estado.cuentas).toMatchObject({ retiradas: 1, tiradas: 2 });
     expect(estado.pc).toBeNull();
   });

@@ -181,13 +181,19 @@ function piezaDeInstruccion(estado: EstadoDeNucleo, id: number): PiezaViva | nul
 function piezaDeSalida({ salidas }: EstadoDeNucleo, id: number): PiezaViva | null {
   const una = salidas.find((cual) => cual.id === id);
   if (una === undefined) return null;
-  const { como, sale, texto } = una;
+  const { como, sale, texto, renombrada } = una;
   const ciclo = String(sale);
+  const nombres =
+    renombrada === null ? '' : ', y los nombres de los registros han vuelto a estar como antes de ella';
   const [valor, final] = {
     retirada: [`Retirada en el ciclo ${ciclo}`, `se retiró en el ${ciclo}.`],
-    tirada: [
+    'tirada-por-salto': [
       `Tirada en el ciclo ${ciclo}`,
-      `se tiró en el ${ciclo}: estaba en un camino que el programa no siguió, y sus registros se deshicieron.`,
+      `se tiró en el ${ciclo}. Iba por un camino que el programa no siguió${nombres}.`,
+    ],
+    'tirada-por-fallo': [
+      `Tirada en el ciclo ${ciclo}`,
+      `se tiró en el ${ciclo}. Iba detrás de la instrucción que detuvo el programa${nombres}.`,
     ],
     detenida: [`Detenida en el ciclo ${ciclo}`, `en el ${ciclo}, al ir a retirarse, detuvo el programa.`],
   }[como];
@@ -321,7 +327,7 @@ function piezaDelNombre(estado: EstadoDeNucleo, id: string): PiezaViva | null {
     termino: 'registro-arquitectonico',
     explicacion:
       ahora === retirado
-        ? `Quien lea \`${nombre}\` a partir de ahora leerá ${fisico}. Ninguna instrucción de las que están dentro lo cambia.`
+        ? `Quien lea \`${nombre}\` a partir de ahora leerá ${fisico}. Ninguna de las que ya se han renombrado lo cambia.`
         : `Quien lea \`${nombre}\` a partir de ahora leerá ${fisico}. Para el programa, contando solo lo retirado, \`${nombre}\` sigue siendo ${deVuelta}.`,
     partes: [],
     relaciones: [
@@ -370,8 +376,9 @@ function piezaDeLosFisicos(estado: EstadoDeNucleo): PiezaViva {
     ingles: 'physical register file',
     termino: 'registro-fisico',
     valor: `${String(vivos.length)} a la vista`,
-    explicacion:
-      'Aquí están los valores de verdad. Hay más que nombres, para que un mismo nombre pueda tener varios valores a la vez, uno por cada instrucción que lo ha escrito.',
+    explicacion: estado.configuracion.renombrado
+      ? 'Aquí están los valores de verdad. Hay más que nombres, para que un mismo nombre pueda tener varios valores a la vez, uno por cada instrucción que lo ha escrito.'
+      : 'Aquí están los valores de verdad. En este núcleo un nombre solo tiene un valor en uso. El que tenía antes se guarda por si hay que volver atrás.',
     partes: [...vivos.map(idDeFisico), ...libres.map((banco) => `libres-${banco}`)],
     relaciones: [],
   };
@@ -429,7 +436,7 @@ function piezaDelFisico(estado: EstadoDeNucleo, banco: Registro['banco'], fisico
             {
               tipo: 'espera',
               hacia: idDeInstruccion(productora),
-              explicacion: `\`${productora.texto}\` lo escribirá al terminar.`,
+              explicacion: `\`${productora.texto}\` lo escribirá si llega a terminar.`,
             },
           ],
   };
@@ -548,6 +555,14 @@ function piezaDelBufer({ enVuelo, configuracion }: EstadoDeNucleo): PiezaViva {
   };
 }
 
+/** Lo que va a pasar con la más vieja, que es quien abre el paso a las demás. */
+function queLeToca({ fase, parada }: EnVuelo): string {
+  if (fase !== 'terminada') return 'Hasta que termine no se retira nadie.';
+  return parada === null
+    ? 'Se retirará en el próximo ciclo.'
+    : 'En el próximo ciclo, al ir a retirarse, detendrá el programa.';
+}
+
 function piezaDelSitio({ enVuelo }: EstadoDeNucleo, id: number): PiezaViva | null {
   const dentro = enVuelo.filter(estaEnElBufer);
   const posicion = dentro.findIndex((cual) => cual.id === id);
@@ -563,7 +578,7 @@ function piezaDelSitio({ enVuelo }: EstadoDeNucleo, id: number): PiezaViva | nul
     valor: terminada ? 'Terminada' : fase === 'ejecutando' ? 'En marcha' : 'Esperando',
     explicacion:
       posicion === 0
-        ? `\`${texto}\` es la más vieja. ${terminada ? 'Se retirará en el próximo ciclo.' : 'Hasta que termine no se retira nadie.'}`
+        ? `\`${texto}\` es la más vieja. ${queLeToca(una)}`
         : `\`${texto}\` tiene ${contar(posicion, 'instrucción', 'instrucciones')} delante.`,
     partes: terminada ? [idDeInstruccion(una)] : [],
     relaciones:
@@ -617,7 +632,7 @@ function piezaDeLaCola(estado: EstadoDeNucleo): PiezaViva {
 function piezaDeAcceso(estado: EstadoDeNucleo, id: number): PiezaViva | null {
   const una = enLaCola(estado).find((cual) => cual.id === id);
   if (una === undefined) return null;
-  const { efecto, clase, texto, traida } = una;
+  const { efecto, clase, texto, traida, parada } = una;
   const esCarga = clase === 'carga';
   const relaciones: RelacionViva[] = [
     { tipo: 'describe', hacia: idDeInstruccion(una), explicacion: 'Guarda su dirección y su dato.' },
@@ -640,11 +655,13 @@ function piezaDeAcceso(estado: EstadoDeNucleo, id: number): PiezaViva | null {
           ? `Escribirá ${String(efecto.valor)} en ${hexadecimal(efecto.direccion)}`
           : 'Sin dirección',
     explicacion:
-      efecto === null
-        ? `Aún no se sabe a qué dirección va \`${texto}\`.${esCarga ? '' : ' Las cargas que vienen detrás tienen que esperar a saberlo.'}`
-        : esCarga
-          ? `\`${texto}\` ya ha pedido su dato.`
-          : `\`${texto}\` ya tiene dirección y valor, pero no escribe en la memoria hasta que se retire.`,
+      parada !== null
+        ? `\`${texto}\` ha fallado. El programa se detendrá si le llega el turno de retirarse.`
+        : efecto === null
+          ? `Aún no se sabe a qué dirección va \`${texto}\`.${esCarga ? '' : ' Las cargas que vienen detrás tienen que esperar a saberlo.'}`
+          : esCarga
+            ? `\`${texto}\` ya ha pedido su dato.`
+            : `\`${texto}\` ya tiene dirección y valor, pero no escribe en la memoria hasta que se retire.`,
     partes: [],
     relaciones,
   };
@@ -743,7 +760,7 @@ function piezaDeCuentas({ ciclo, cuentas, configuracion }: EstadoDeNucleo): Piez
       ciclo === 0
         ? 'Sin empezar'
         : `${contar(retiradas, 'instrucción', 'instrucciones')} en ${contar(ciclo, 'ciclo', 'ciclos')}: ${conDosDecimales(retiradas / ciclo)} por ciclo`,
-    explicacion: `Este núcleo puede renombrar hasta ${String(configuracion.busca ?? configuracion.anchura)} por ciclo. Lo que falta para llegar se ha perdido esperando.`,
+    explicacion: `Este núcleo puede renombrar hasta ${String(configuracion.anchura)} por ciclo. Lo que falta para llegar se ha perdido esperando${tiradas === 0 ? '' : ' o en instrucciones que se han tirado'}.`,
     cifras: [
       cifra('Instrucciones retiradas', retiradas),
       cifra('Las que han empezado antes que otra más vieja', adelantos),

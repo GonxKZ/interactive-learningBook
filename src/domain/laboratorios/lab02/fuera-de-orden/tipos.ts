@@ -125,7 +125,7 @@ export interface Fisico {
 export interface Salida extends Paso {
   /** El ciclo en que salió. */
   readonly sale: number;
-  readonly como: 'retirada' | 'tirada' | 'detenida';
+  readonly como: 'retirada' | 'detenida' | 'tirada-por-salto' | 'tirada-por-fallo';
 }
 
 /** Por qué no se ha podido renombrar la siguiente instrucción. */

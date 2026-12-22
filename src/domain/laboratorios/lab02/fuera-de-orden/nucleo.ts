@@ -294,7 +294,7 @@ class Ciclo {
     escrituras: readonly SucesoDeNucleo[],
   ): void {
     this.contarRetiradas(quienes, escrituras);
-    const { cuantas } = this.tirarDesde(0, 'detenida');
+    const { cuantas } = this.tirarDesde(0, 'fallo');
     this.parada = parada;
     this.pc = null;
     this.sucesos.push({
@@ -329,7 +329,7 @@ class Ciclo {
    */
   private tirarDesde(
     posicion: number,
-    laPrimera: 'tirada' | 'detenida' = 'tirada',
+    porque: 'salto' | 'fallo' = 'salto',
   ): { readonly cuantas: number; readonly recuperados: readonly Destino[]; readonly huellas: number } {
     const tiradas = this.enVuelo.splice(posicion);
     const recuperados = new Map<string, Destino>();
@@ -346,8 +346,11 @@ class Ciclo {
         : [traida.linea],
     );
     this.huellas = [...new Set([...this.huellas, ...nuevas])];
-    for (const [orden, una] of tiradas.entries()) this.despedir(una, orden === 0 ? laPrimera : 'tirada');
-    this.cuentas.tiradas += laPrimera === 'detenida' ? tiradas.length - 1 : tiradas.length;
+    // Si es por un fallo, la primera es la que ha fallado. No se tira: es la que detiene el programa.
+    const detenidas = porque === 'fallo' ? 1 : 0;
+    for (const [orden, una] of tiradas.entries())
+      this.despedir(una, orden < detenidas ? 'detenida' : `tirada-por-${porque}`);
+    this.cuentas.tiradas += tiradas.length - detenidas;
     return { cuantas: tiradas.length, recuperados: [...recuperados.values()], huellas: new Set(nuevas).size };
   }
 

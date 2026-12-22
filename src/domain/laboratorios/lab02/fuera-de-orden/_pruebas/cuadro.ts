@@ -38,7 +38,7 @@ export function cuadro({ salidas }: Pick<EstadoDeNucleo, 'salidas'>): readonly s
       Array.from({ length: sale }, (_, posicion) => {
         const ciclo = posicion + 1;
         if (ciclo < buscada) return '.';
-        if (ciclo === sale) return como === 'tirada' ? 'x' : 'W';
+        if (ciclo === sale) return como.startsWith('tirada') ? 'x' : 'W';
         if (ciclo === buscada) return 'F';
         if (ciclo === renombrada) return 'D';
         if (empieza !== null && acaba !== null && ciclo >= empieza && ciclo <= acaba) return 'E';

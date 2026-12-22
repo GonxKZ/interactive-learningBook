@@ -76,7 +76,7 @@ describe('lo que el núcleo promete', () => {
     const fin = correr(PROGRAMA, { registros: REGISTROS });
     expect(rotos({ ...fin, salidas: fin.salidas.toReversed() })).toEqual([ORDEN]);
     const tirada = fin.salidas.map((una) =>
-      una.id === 6 ? { ...una, id: 2, como: 'tirada' as const } : una,
+      una.id === 6 ? { ...una, id: 2, como: 'tirada-por-salto' as const } : una,
     );
     expect(rotos({ ...fin, salidas: tirada })).toEqual([]);
   });

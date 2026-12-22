@@ -135,7 +135,7 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
       nombre: 'Procesador',
       valor: haTerminado(estado) ? 'fin de la partida' : describirPaso(estado).toLowerCase(),
       explicacion:
-        'Solo hay uno, y hace una cosa detrás de otra. Un aviso pasa por delante de todo lo demás.',
+        'Solo hay uno, y hace una cosa detrás de otra. Un aviso no corta lo que está haciendo, pero pasa por delante de todo lo que queda.',
       cifras: [rato('tiempo que ha pasado', ahora)],
       partes: [],
       relaciones: [],

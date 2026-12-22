@@ -36,8 +36,8 @@ describe('las escenas', () => {
 
   it.each([
     ['de-tarde-en-tarde', 2, 'los programas corren el 0 % del tiempo'],
-    ['avalancha', 2, 'el núcleo trata 0'],
-    ['agrupar-los-avisos', 2, 'espera a los otros tres'],
+    ['avalancha', 1, 'El 25 %'],
+    ['agrupar-los-avisos', 0, 'espera a los otros tres'],
   ])('«%s» se contesta con la opción %i', (id, opcion, trozo) => {
     const respuesta = responderEscena(motor, escena(id));
     expect(respuesta).toMatchObject({ clase: 'respondida', opcion });
@@ -55,11 +55,13 @@ describe('las escenas', () => {
   it.each([
     ['de-tarde-en-tarde', {}, { ahora: 100, calcular: 76 }, 0],
     ['de-tarde-en-tarde', {}, { ahora: 100, calcular: 75 }, 1],
-    ['avalancha', { llegados: 100, tratados: 76 }, {}, 0],
-    ['avalancha', { llegados: 100, tratados: 75 }, {}, 1],
-    ['agrupar-los-avisos', { perdidos: 1 }, { perdidos: 2 }, 0],
-    ['agrupar-los-avisos', { calcular: 2 }, { calcular: 1 }, 1],
-    ['agrupar-los-avisos', { perdidos: 1, calcular: 2 }, { perdidos: 1, calcular: 2 }, 2],
+    ['avalancha', {}, { ahora: 80, calcular: 9 }, 0],
+    ['avalancha', {}, { ahora: 80, calcular: 10 }, 1],
+    ['avalancha', {}, { ahora: 80, calcular: 29 }, 1],
+    ['avalancha', {}, { ahora: 80, calcular: 30 }, 2],
+    ['agrupar-los-avisos', { perdidos: 1 }, { perdidos: 2 }, 1],
+    ['agrupar-los-avisos', { calcular: 2 }, { calcular: 1 }, 2],
+    ['agrupar-los-avisos', { perdidos: 1, calcular: 2 }, { perdidos: 1, calcular: 2 }, 0],
   ] as const)('«%s» con otros finales tendría otra respuesta: %j y %j, la %i', (id, una, otra, opcion) => {
     const { prediccion } = escena(id);
     if (prediccion?.segun !== 'las-dos-historias') throw new Error(`«${id}» no compara dos historias`);

@@ -96,16 +96,20 @@ const avalancha: Escena = {
   horizonte: 120,
   fotogramas: [0, 2, 6, 12],
   prediccion: {
-    pregunta: '¿Cuántos paquetes llega a tratar el núcleo si cada uno trae su aviso?',
-    opciones: ['Todos, aunque a los programas no les quede tiempo', 'Más o menos la mitad', 'Ninguno'],
+    pregunta: '¿Cuánto tiempo les queda a los programas en la segunda máquina?',
+    opciones: [
+      'Casi nada, porque llegan los mismos paquetes',
+      'Más o menos la cuarta parte',
+      'Más o menos la mitad',
+    ],
     segun: 'las-dos-historias',
-    correcta: ([avisos]) => {
-      const { tratados, llegados } = avisos.estado;
-      if (tratados === 0) return 2;
-      return tratados * 4 > llegados * 3 ? 0 : 1;
+    correcta: ([, mezcla]) => {
+      const { tiempo, ahora } = mezcla.estado;
+      if (tiempo.calcular * 8 < ahora) return 0;
+      return tiempo.calcular * 8 < ahora * 3 ? 1 : 2;
     },
     explicacion: ([avisos, mezcla]) =>
-      `Al acabar de atender un aviso ya ha llegado el siguiente, y un aviso pasa por delante de todo. De ${contarPaquetes(avisos.estado.llegados)}, el núcleo trata ${avisos.estado.tratados} y pierde ${avisos.estado.perdidos}. La otra máquina recibe los mismos, trata ${mezcla.estado.tratados} y les deja a los programas el ${libreEn(mezcla.estado)} del tiempo.`,
+      `El ${libreEn(mezcla.estado)}, y además trata ${mezcla.estado.tratados} de los ${contarPaquetes(mezcla.estado.llegados)}. Entrar en el núcleo cuesta lo mismo para recoger uno que para recoger varios, y esta máquina entra una vez y sigue preguntando. La primera entra por cada paquete. Cuando sale ya ha llegado otro, y de ${contarPaquetes(avisos.estado.llegados)} trata ${avisos.estado.tratados}.`,
   },
 };
 
@@ -124,14 +128,14 @@ const agruparAvisos: Escena = {
   prediccion: {
     pregunta: '¿Qué se pierde al agrupar los avisos?',
     opciones: [
+      'Rapidez, porque los paquetes esperan más',
       'Paquetes, porque se acumulan en la tarjeta',
       'Tiempo de los programas',
-      'Rapidez, porque los paquetes esperan más',
     ],
     segun: 'las-dos-historias',
     correcta: ([uno, grupo]) => {
-      if (grupo.estado.perdidos > uno.estado.perdidos) return 0;
-      return grupo.estado.tiempo.calcular < uno.estado.tiempo.calcular ? 1 : 2;
+      if (grupo.estado.perdidos > uno.estado.perdidos) return 1;
+      return grupo.estado.tiempo.calcular < uno.estado.tiempo.calcular ? 2 : 0;
     },
     explicacion: ([uno, grupo]) =>
       `Los programas ganan, y pasan del ${libreEn(uno.estado)} al ${libreEn(grupo.estado)} del tiempo, porque se entra muchas menos veces. El primer paquete de cada grupo espera a los otros tres. Lo que más ha esperado uno pasa de ${enMicrosegundos(uno.estado.mayorEspera)} a ${enMicrosegundos(grupo.estado.mayorEspera)}.`,
@@ -155,14 +159,15 @@ const ficha: FichaDeMesa = {
     'Una tarjeta de red recibe paquetes a un ritmo fijo y un solo procesador reparte su tiempo entre recogerlos, tratarlos y ejecutar programas. Se puede cambiar el ritmo y la manera de enterarse.',
   representa: [
     'Atender un aviso cuesta un microsegundo aunque no haya casi nada que recoger.',
-    'Un aviso pasa por delante del trabajo a medias. Por eso puede haber una máquina muy ocupada que no acaba nada.',
+    'Un aviso pasa por delante de los paquetes que quedan por tratar. Por eso puede haber una máquina muy ocupada que no acaba nada.',
     'La tarjeta tiene una memoria pequeña, y lo que llega con ella llena se pierde.',
   ],
   omite: [
     'Lo que cuesta tratar un paquete y preguntar a la tarjeta son cifras elegidas para que quepan en el dibujo. La de atender un aviso es la que dan los apuntes del MIT.',
     'Hay un solo procesador. Con varios, uno puede dedicarse a la tarjeta y los demás, a los programas.',
     'Los paquetes llegan a un ritmo fijo. Los de verdad llegan a ráfagas, y la memoria de la tarjeta está para eso.',
-    'La tarjeta deja los paquetes en la memoria ella sola, con DMA, y aquí no se cuenta lo que cuesta.',
+    'Aquí un aviso espera a que acabe el paquete que se está tratando. En un procesador de verdad lo corta a la mitad, y los resultados casi no cambian.',
+    'La tarjeta deja los paquetes en la memoria del ordenador ella sola, con DMA. Lo que se llena entonces es la lista de sitios que le ha preparado el núcleo, y aquí se dibuja como si fuera memoria suya.',
   ],
   fuentes: [
     { recurso: '03-libro-2023-ostep-36-file-devices', lugar: '§36.4, págs. 5 y 6' },

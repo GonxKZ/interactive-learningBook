@@ -1,0 +1,29 @@
+{
+  "id": "nucleo-y-privilegios/enganar",
+  "huella": "bcd693b4539b61f0239497b1bc47d0f53087b0c7a342082677f1d7ba34c269ee",
+  "huellas": {
+    "manifiesto": "0ae343c2dff5ff3fe7f60341fcd0a41fa097baf005cf9daf1be1d4efb72f3379",
+    "archivos": [
+      {
+        "nombre": "enganar.c",
+        "huella": "e7a86895be9f95ff88db87f778c247daa0f3a1b48e782d4f9358133fa4cf1478"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:50.619Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O1 enganar.c -o enganar && ./enganar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras cli, encendidas = 0\ntras sti, encendidas = 1\n",
+      "errores": ""
+    }
+  ]
+}

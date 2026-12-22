@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Memoria que un programa pide mientras se ejecuta, con el tamaño que haga falta en ese momento, y que conserva hasta que alguien la libera.',
   frontera:
-    'La diferencia está en cuándo empieza y acaba, no en dónde está. Un trozo grande de `malloc` puede venir de páginas que glibc ha pedido aparte, fuera del montón. Y lo que da `alloca` se pide al ejecutar, pero desaparece con la función, así que es memoria de la pila.',
+    'La diferencia está en cuándo empieza y acaba. El sitio puede cambiar, porque un trozo grande de `malloc` puede venir de páginas que glibc ha pedido aparte, fuera del montón. Y lo que da `alloca` se pide al ejecutar, pero desaparece con la función, así que es memoria de la pila.',
   falsosAmigos: [
     {
       palabra: 'heap',

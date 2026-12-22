@@ -23,7 +23,7 @@ Esta máquina tiene 30 GiB de memoria:
   </Respuesta>
 </Predice>
 
-Lo que se ha agotado son las direcciones. Un proceso de x86-64 tiene 128 TiB de ellas para él, y con eso se topa el bucle. Memoria de verdad no ha gastado casi nada, porque Linux solo entrega una página cuando alguien la toca, y promete mucha más de la que tiene. A esa costumbre se le llama <T id="sobrecompromiso" adelanto="prometer a los programas más memoria de la que hay, contando con que no la usarán toda">sobrecompromiso</T>, y se cuenta en <C id="fallos-de-pagina">Fallos que no son errores</C>.
+Lo que se ha agotado son las direcciones. Un proceso de x86-64 tiene 128 TiB de ellas para él, y con eso se topa el bucle. Memoria de verdad no ha gastado casi nada, porque Linux solo entrega una página cuando alguien la toca, y promete mucha más de la que tiene. A esa costumbre se le llama <T id="sobrecompromiso">sobrecompromiso</T>, y se cuenta en <C id="fallos-de-pagina">Fallos que no son errores</C>.
 
 Entonces parece que mirar si `malloc` ha devuelto un nulo es una manía. Prueba a pedir mucho menos, 1 TiB, pero de una vez:
 

@@ -276,6 +276,35 @@ test('una tabla se ordena por cualquier columna y vuelve al orden en que se escr
   await expect(filas).toHaveText(['C', 'C++', 'Java']);
 });
 
+test('una cabecera con código se lee seguida aunque la columna sea estrecha', async ({ page }) => {
+  await abrirPractica(page);
+  const boton = page
+    .locator('ed-comparativa')
+    .nth(3)
+    .getByRole('button', { name: 'Lo que ocupa un int de C' });
+  await expect(boton).toBeVisible();
+  const saltos = await boton.evaluate((elemento) => {
+    elemento.style.inlineSize = '7rem';
+    const textos = document.createTreeWalker(elemento, NodeFilter.SHOW_TEXT);
+    const trozos: DOMRect[] = [];
+    for (let nodo = textos.nextNode(); nodo !== null; nodo = textos.nextNode()) {
+      const suyo = document.createRange();
+      suyo.selectNodeContents(nodo);
+      trozos.push(...[...suyo.getClientRects()].filter(({ width }) => width > 0));
+    }
+    // Cada trozo sigue al anterior en su línea o empieza en la de abajo. En columnas, el código vuelve a subir.
+    const sigue = (uno: DOMRect, otro: DOMRect): boolean =>
+      otro.top > uno.top + uno.height / 2 ||
+      (Math.abs(otro.bottom - uno.bottom) < uno.height / 3 && otro.left >= uno.right - 1);
+    return {
+      lineas: trozos.length,
+      mal: trozos.slice(1).filter((trozo, lugar) => !sigue(trozos[lugar] ?? trozo, trozo)).length,
+    };
+  });
+  expect(saltos.lineas).toBeGreaterThan(3);
+  expect(saltos.mal).toBe(0);
+});
+
 test('«Solo las diferencias» quita las filas que dicen lo mismo en todas las columnas y las devuelve', async ({
   page,
 }) => {
@@ -315,6 +344,179 @@ test('una tabla ancha se desplaza dentro de su marco con la primera columna quie
   await page.setViewportSize({ width: 1440, height: 800 });
   await expect(marco).not.toHaveAttribute('tabindex');
   await expect(marco).not.toHaveAttribute('role');
+});
+
+test.describe('una tabla que se toca', () => {
+  const tocable = (pagina: Page) => pagina.locator('ed-comparativa').nth(2);
+  const papel = (pagina: Page) => pagina.locator('.ed-papel:popover-open');
+
+  test('el papel sale pegado a su fila, sin taparla ni salirse, y se recoge de cuatro maneras', async ({
+    page,
+  }) => {
+    for (const ancho of ANCHOS) {
+      await abrirPractica(page, ancho);
+      const fila = tocable(page).locator('tbody tr').first();
+      await fila.scrollIntoViewIfNeeded();
+      await fila.locator('th').click();
+      await expect(papel(page)).toContainText('Una variable de un bloque');
+      await page.waitForFunction(() => document.getAnimations().length === 0);
+      const [caja, suya] = [await papel(page).boundingBox(), await fila.boundingBox()];
+      if (caja === null || suya === null) throw new Error('El papel o su fila no se ven');
+      expect(caja.x, `${ancho}`).toBeGreaterThanOrEqual(0);
+      expect(caja.x + caja.width, `${ancho}`).toBeLessThanOrEqual(ancho);
+      expect(caja.y, `${ancho}`).toBeGreaterThanOrEqual(0);
+      expect(caja.y + caja.height, `${ancho}`).toBeLessThanOrEqual(800);
+      expect(caja.y >= suya.y + suya.height || caja.y + caja.height <= suya.y, `${ancho}`).toBe(true);
+      await expect(fila).toHaveAttribute('data-tocada', '');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
+
+      await fila.locator('th').click();
+      await expect(papel(page)).toHaveCount(0);
+      await expect(fila).not.toHaveAttribute('data-tocada');
+    }
+    const boton = tocable(page).getByRole('button', { name: 'Una variable de un bloque' }).first();
+    await boton.click();
+    await boton.click();
+    await expect(papel(page)).toHaveCount(0);
+    await boton.click();
+    await page.keyboard.press('Escape');
+    await expect(papel(page)).toHaveCount(0);
+    await boton.click();
+    await page.mouse.click(2, 2);
+    await expect(papel(page)).toHaveCount(0);
+  });
+
+  test('con el teclado se abre, se lee, se sigue una relación y se vuelve a la tabla', async ({ page }) => {
+    await abrirPractica(page);
+    const boton = tocable(page).locator('tbody .ed-toca').first();
+    await boton.focus();
+    await page.keyboard.press('Enter');
+    await expect(papel(page).locator('.ed-papel-titulo')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(papel(page).locator('.ed-papel-enlace').first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(papel(page)).toHaveCount(1);
+    await expect(papel(page).locator('.ed-papel-titulo')).toHaveText('Lo que devuelve malloc');
+    await expect(papel(page).locator('.ed-papel-titulo')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(papel(page)).toHaveCount(0);
+    await expect(boton).toBeFocused();
+  });
+
+  test('las flechas pasan a la celda de al lado, y si hay un papel abierto se abre el de esa', async ({
+    page,
+  }) => {
+    await abrirPractica(page);
+    const botones = tocable(page).locator('tbody .ed-toca');
+    const titulo = papel(page).locator('.ed-papel-titulo');
+    await botones.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(botones.nth(1)).toBeFocused();
+    await expect(papel(page)).toHaveCount(0);
+    // En el borde de la tabla no hay adónde ir.
+    await page.keyboard.press('ArrowRight');
+    await expect(botones.nth(1)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(titulo).toHaveText('Una variable de un bloque: Cuándo acaba');
+    await page.keyboard.press('ArrowDown');
+    await expect(titulo).toHaveText('Lo que devuelve malloc: Cuándo acaba');
+    await expect(titulo).toBeFocused();
+    await expect(papel(page)).toHaveCount(1);
+    await page.keyboard.press('ArrowLeft');
+    await expect(titulo).toHaveText('Lo que devuelve malloc');
+    await page.keyboard.press('Escape');
+    await expect(botones.nth(2)).toBeFocused();
+  });
+
+  test('el papel no tapa las filas que se encienden con él, si cabe en otro lado', async ({ page }) => {
+    await abrirPractica(page);
+    const fila = tocable(page).locator('tbody tr').first();
+    await fila.scrollIntoViewIfNeeded();
+    await fila.locator('th').click();
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    const caja = await papel(page).boundingBox();
+    if (caja === null) throw new Error('El papel no se ve');
+    for (const vecina of await tocable(page).locator('[data-vecina]').all()) {
+      const suya = await vecina.boundingBox();
+      if (suya === null) throw new Error('No se ve lo que se ha encendido');
+      expect(caja.y >= suya.y + suya.height || caja.y + caja.height <= suya.y).toBe(true);
+    }
+  });
+
+  test('una celda con su papel se enciende sola, y se encienden las que se relacionan con ella', async ({
+    page,
+  }) => {
+    await abrirPractica(page);
+    const [primera, segunda] = [
+      tocable(page).locator('tbody tr').first(),
+      tocable(page).locator('tbody tr').nth(1),
+    ];
+    await segunda.locator('td').click();
+    await expect(papel(page).locator('.ed-papel-titulo')).toHaveText('Lo que devuelve malloc: Cuándo acaba');
+    await expect(segunda.locator('td')).toHaveAttribute('data-tocada', '');
+    await expect(segunda).not.toHaveAttribute('data-tocada');
+    await expect(primera).toHaveAttribute('data-vecina', '');
+  });
+
+  test('la primera columna, que no se mueve, no tapa la celda que se abre', async ({ page }) => {
+    await abrirPractica(page, 320);
+    const tabla = tocable(page);
+    const marco = tabla.locator('.ed-comparativa-marco');
+    const [fija, celda] = [tabla.locator('tbody th').first(), tabla.locator('tbody td').first()];
+    await celda.evaluate((suya) => (suya.style.minWidth = '40rem'));
+    const tapado = async () => {
+      const [una, otra] = [await fija.boundingBox(), await celda.boundingBox()];
+      if (una === null || otra === null) throw new Error('No se ven las celdas');
+      return una.x + una.width - otra.x;
+    };
+    for (const abrir of ['click', 'focus'] as const) {
+      await marco.evaluate((suyo) => (suyo.scrollLeft = 90));
+      expect(await tapado(), abrir).toBeGreaterThan(80);
+      await celda.locator('.ed-toca').evaluate((boton, como) => {
+        if (boton instanceof HTMLElement) boton[como]();
+      }, abrir);
+      expect(await tapado(), abrir).toBeLessThanOrEqual(1);
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test('impresa, los papeles salen debajo de la tabla y en orden', async ({ page }) => {
+    await abrirPractica(page);
+    await page.emulateMedia({ media: 'print' });
+    const marco = await tocable(page).locator('.ed-comparativa-marco').boundingBox();
+    let suelo = (marco?.y ?? 0) + (marco?.height ?? 0);
+    for (const suyo of await tocable(page).locator('.ed-papel').all()) {
+      await expect(suyo).toBeVisible();
+      const caja = await suyo.boundingBox();
+      expect(caja?.y).toBeGreaterThanOrEqual(suelo);
+      suelo = (caja?.y ?? 0) + (caja?.height ?? 0);
+    }
+  });
+
+  test('sin JavaScript también se abre, y con él abierto no hay fallos de accesibilidad', async ({
+    page,
+    browser,
+  }) => {
+    for (const tema of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: tema });
+      for (const ancho of [320, 1024]) {
+        await abrirPractica(page, ancho);
+        await tocable(page).locator('tbody .ed-toca').first().click();
+        await page.waitForFunction(() => document.getAnimations().length === 0);
+        const { violations } = await new AxeBuilder({ page })
+          .disableRules(['html-has-lang', 'page-has-heading-one'])
+          .analyze();
+        expect(violations, `${tema}, ${ancho}`).toEqual([]);
+      }
+    }
+    const quieto = await browser.newContext({ javaScriptEnabled: false });
+    const sola = await quieto.newPage();
+    await sola.setContent(practica);
+    await tocable(sola).locator('tbody .ed-toca').first().click();
+    await expect(tocable(sola).locator('.ed-papel').first()).toBeVisible();
+    await quieto.close();
+  });
 });
 
 test('las predicciones y las tablas, sin fallos de accesibilidad antes y después de usarlas', async ({

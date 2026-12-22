@@ -4,6 +4,7 @@ import { fichaDeVolumen } from '#aplicacion/lectura/volumenes.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
 import { abrirLibro } from '#ui/composicion/libro.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { titularHtml } from '#ui/texto/titular.ts';
 
 export async function getStaticPaths() {
@@ -41,14 +42,16 @@ const [nombre = ficha.titulo, trae = ''] = ficha.titulo.split(/:\s*/u, 2);
       </p>
       <h1>{nombre}</h1>
       {trae !== '' && <p class="portadilla__pregunta">{`${trae[0]?.toUpperCase()}${trae.slice(1)}`}</p>}
-      <p class="portadilla__antes">{ficha.resumen}</p>
+    </header>
+    <div class="presentacion">
+      <p>{ficha.resumen}</p>
       {escritos < ficha.capitulos.length && (
-        <p class="portadilla__antes">
+        <p class="presentacion__cuantos">
           Hay {escritos === 1 ? '1 capítulo escrito' : `${escritos} capítulos escritos`} de{' '}
           {ficha.capitulos.length}. Los que faltan no tienen enlace.
         </p>
       )}
-    </header>
+    </div>
     <ol class="temario">
       {ficha.capitulos.map((capitulo) => (
         <li data-pendiente={capitulo.escrito ? undefined : ''}>
@@ -61,8 +64,12 @@ const [nombre = ficha.titulo, trae = ''] = ficha.titulo.split(/:\s*/u, 2);
                 <Fragment set:html={titularHtml(capitulo.titulo)} />
               )}
             </h2>
-            <p class="temario__pregunta" set:html={titularHtml(capitulo.pregunta)} />
-            <p class="temario__promesa" set:html={titularHtml(capitulo.promesa)} />
+            <p class="temario__pregunta">
+              <Marcado texto={capitulo.pregunta} />
+            </p>
+            <p class="temario__promesa">
+              <Marcado texto={capitulo.promesa} />
+            </p>
           </div>
         </li>
       ))}

@@ -79,6 +79,7 @@ export function Marcado({ texto, nombrar = sinNombre, abre = false }: Props) {
       );
     }
     const Etiqueta = ETIQUETAS[fragmento.clase];
-    return <Etiqueta key={lugar}>{fragmento.texto}</Etiqueta>;
+    const dentro = fragmento.clase === 'codigo' ? fragmento.texto : unirCifras(fragmento.texto);
+    return <Etiqueta key={lugar}>{dentro}</Etiqueta>;
   });
 }

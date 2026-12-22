@@ -22,7 +22,7 @@ import {
 import type { Archivos } from './instantanea.ts';
 import { validar } from './problemas.ts';
 
-const esFaltante = (error: unknown): boolean =>
+export const esFaltante = (error: unknown): boolean =>
   error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR');
 
 /** El texto de un archivo, o null si no existe. */

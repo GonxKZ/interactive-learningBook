@@ -14,7 +14,7 @@ export interface EstadoDelMapa {
   readonly direccion: number | 'procesador' | null;
 }
 
-export const INICIAL: EstadoDelMapa = { direccion: null };
+export const REPOSO: EstadoDelMapa = { direccion: null };
 
 const MIB = 2 ** 20;
 export const BYTES_DE_HOJA = 16 * MIB;
@@ -281,3 +281,11 @@ export const RECORRIDOS = {
   'una-suma-de-una-variable': [0x08000100, 0x20000000, 0x08000102, 'procesador', 0x20000000],
   'encender-una-pata': ['procesador', aliasDelBit(0x40020014, 5), 0x40020014],
 } as const;
+
+/** Cómo está en el paso `paso`, contado desde 0, de un recorrido de la lámina. */
+export function estadoDelPaso(recorrido: string, paso: number): EstadoDelMapa {
+  const pasos = Object.entries(RECORRIDOS).find(([id]) => id === recorrido)?.[1];
+  const direccion = pasos?.[paso];
+  if (direccion === undefined) throw new RangeError(`El mapa no tiene el paso ${paso} de «${recorrido}»`);
+  return { direccion };
+}

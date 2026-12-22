@@ -13,7 +13,27 @@ export interface EstadoDeLasDos {
   readonly chip: string | null;
 }
 
-export const INICIAL: EstadoDeLasDos = { ordenador: null, chip: null };
+export const REPOSO: EstadoDeLasDos = { ordenador: null, chip: null };
+
+/** Por dónde va el programa en cada paso de los dos recorridos de la lámina. */
+const POR_DONDE_VA: Readonly<Record<string, readonly EstadoDeLasDos[]>> = {
+  'en-el-ordenador': ['disco', 'linux', 'cargador', 'programa'].map((parte) => ({
+    ...REPOSO,
+    ordenador: `ordenador/${parte}`,
+  })),
+  'en-el-chip': ['flash', 'dos-palabras', 'arranque', 'sram', 'main'].map((parte) => ({
+    ...REPOSO,
+    chip: `chip/${parte}`,
+  })),
+};
+
+/** Cómo está en el paso `paso`, contado desde 0, de un recorrido de la lámina. */
+export function estadoDelPaso(recorrido: string, paso: number): EstadoDeLasDos {
+  const estado = POR_DONDE_VA[recorrido]?.[paso];
+  if (estado === undefined)
+    throw new RangeError(`Las dos máquinas no tienen el paso ${paso} de «${recorrido}»`);
+  return estado;
+}
 
 export const BYTES_DE_HOJA = 4096;
 const GROSOR = 0.05;

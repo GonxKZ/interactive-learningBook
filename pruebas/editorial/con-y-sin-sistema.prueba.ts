@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-con-y-sin-sistema/lamina.ts';
-import { hojasDe, INICIAL, montaje, MONTONES } from '#contenido/laminas/lam-con-y-sin-sistema/montaje.ts';
+import {
+  estadoDelPaso,
+  hojasDe,
+  montaje,
+  MONTONES,
+  REPOSO,
+} from '#contenido/laminas/lam-con-y-sin-sistema/montaje.ts';
 
 const pasosDe = (id: string): readonly string[] =>
   lamina.recorridos.find((recorrido) => recorrido.id === id)?.pasos.map(({ pieza }) => pieza) ?? [];
@@ -9,31 +15,34 @@ describe('las hojas', () => {
   it('hay tantas como hacen falta para los bytes de cada memoria', () => {
     expect(MONTONES.map(({ bytes }) => hojasDe(bytes))).toEqual([4, 535, 32, 2]);
     expect(
-      montaje(INICIAL).solidos.flatMap(({ copias }) => (copias === undefined ? [] : [copias.cuantas[1]])),
+      montaje(REPOSO).solidos.flatMap(({ copias }) => (copias === undefined ? [] : [copias.cuantas[1]])),
     ).toEqual([4, 535, 32, 2]);
   });
 });
 
 describe('el montaje', () => {
   it('tiene al menos un sólido de cada pieza de la lámina y ninguno de otra', () => {
-    const montadas = montaje(INICIAL).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
+    const montadas = montaje(REPOSO).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
     expect(new Set(montadas)).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 
+  it('un paso o un recorrido que no existe es un error', () => {
+    expect(() => estadoDelPaso('en-el-ordenador', 4)).toThrow('no tienen el paso 4');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('de «otro»');
+  });
+
   it('sin empezar no hay nada encendido', () => {
-    expect(
-      montaje(INICIAL).solidos.filter(({ luz = 0, material }) => luz > 0 || material === 'dato'),
-    ).toEqual([]);
+    expect(montaje(REPOSO).solidos.filter(({ luz = 0, material }) => luz > 0 || material === 'dato')).toEqual(
+      [],
+    );
   });
 
   it.each([
     ['en-el-ordenador', 'va-por-el-ordenador'],
     ['en-el-chip', 'va-por-el-chip'],
   ] as const)('en cada paso de «%s» se encienden su pieza y una luz que no tapa nada', (recorrido, luz) => {
-    for (const pieza of pasosDe(recorrido)) {
-      const estado =
-        recorrido === 'en-el-chip' ? { ...INICIAL, chip: pieza } : { ...INICIAL, ordenador: pieza };
-      const { solidos } = montaje(estado);
+    for (const [paso, pieza] of pasosDe(recorrido).entries()) {
+      const { solidos } = montaje(estadoDelPaso(recorrido, paso));
       expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
       expect(solidos.filter((uno) => (uno.luz ?? 0) > 0).map((uno) => uno.pieza ?? uno.id)).toEqual([
         pieza,

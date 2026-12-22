@@ -4,10 +4,11 @@ import {
   BYTES_DE_HOJA,
   donde,
   encendidas,
-  INICIAL,
+  estadoDelPaso,
   montaje,
   RECORRIDOS,
   REGIONES,
+  REPOSO,
 } from '#contenido/laminas/lam-mapa-de-memoria-cortex-m4/montaje.ts';
 import type { EstadoDelMapa } from '#contenido/laminas/lam-mapa-de-memoria-cortex-m4/montaje.ts';
 import { MAPA } from '#dominio/cortex-m/mapa.ts';
@@ -34,7 +35,7 @@ describe('la escala', () => {
 
 describe('el acceso', () => {
   it('enciende su dirección y, si es un alias, la palabra del bit', () => {
-    expect(encendidas(INICIAL)).toEqual([]);
+    expect(encendidas(REPOSO)).toEqual([]);
     expect(encendidas({ direccion: 'procesador' })).toEqual([]);
     expect(encendidas({ direccion: 0x08000100 })).toEqual([0x08000100]);
     expect(encendidas({ direccion: 0x42400294 })).toEqual([0x42400294, 0x40020014]);
@@ -46,7 +47,7 @@ type Caja = Extract<Solido, { readonly forma: 'caja' | 'cilindro' | 'esfera' }>;
 const esCaja = (solido: Solido | undefined): solido is Caja => solido?.forma === 'caja';
 const cajas = (estado: EstadoDelMapa): readonly Caja[] => montaje(estado).solidos.filter(esCaja);
 const caja = (id: string): Caja => {
-  const suya = cajas(INICIAL).find((una) => una.id === id);
+  const suya = cajas(REPOSO).find((una) => una.id === id);
   if (suya === undefined) throw new Error(`No hay ninguna caja «${id}»`);
   return suya;
 };
@@ -54,8 +55,19 @@ const PASOS: readonly EstadoDelMapa[] = Object.values(RECORRIDOS).flatMap((direc
   direcciones.map((direccion) => ({ direccion })),
 );
 
+describe('los recorridos', () => {
+  it('en cada paso va a la dirección que toca, y uno que no existe es un error', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      expect([id, [...pasos.keys()].map((paso) => estadoDelPaso(id, paso).direccion)]).toEqual(
+        Object.entries(RECORRIDOS).find(([suyo]) => suyo === id),
+      );
+    expect(() => estadoDelPaso('encender-una-pata', 3)).toThrow('no tiene el paso 3');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('de «otro»');
+  });
+});
+
 describe('el montaje', () => {
-  const { solidos } = montaje(INICIAL);
+  const { solidos } = montaje(REPOSO);
 
   it('tiene al menos un sólido de cada pieza de la lámina y ninguno de otra', () => {
     const montadas = solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));

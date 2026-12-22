@@ -42,6 +42,7 @@ import {
   esVoid,
   fundamental,
   funcionQue,
+  identidadDe,
   miembroDe,
   punteroA,
   referenciaA,
@@ -511,6 +512,20 @@ class Lector {
     return valor === undefined ? null : this.evaluar(valor);
   }
 
+  /** En C, `auto` con el tipo escrito al lado solo va en una variable de una función, y sola (§6.7.2 ¶4). */
+  private puedeSerAuto(que: ClaseDeDeclarado, palabras: readonly string[], sitio: NodoBase): boolean {
+    const otra = palabras.find((una) => ['static', 'extern', 'register', 'thread_local'].includes(una));
+    if (que === 'variable' && otra === undefined) return true;
+    this.error(
+      que !== 'variable'
+        ? '`auto`, con el tipo escrito, solo dice algo de una variable que se declara dentro de una función.'
+        : `\`auto\` y \`${otra ?? ''}\` no van juntos. Con el tipo escrito, los dos son palabras de almacenamiento, y aquí solo cabe una.`,
+      que === 'miembro' ? '§6.7.3.2 ¶1' : '§6.7.2 ¶4',
+      sitio,
+    );
+    return false;
+  }
+
   /** Lo que exige la norma de una variable o una función, además de que su tipo exista. */
   private comprobar(
     tipo: Tipo,
@@ -530,6 +545,8 @@ class Lector {
       }
       return;
     }
+    if (this.lenguaje === 'c' && palabras.includes('auto') && !this.puedeSerAuto(que, palabras, sitio))
+      return;
     if (this.lenguaje === 'c' && !this.existeEnC(tipo, que, completo, palabras, nombre)) return;
     const cv = { variable: 'una variable', miembro: 'un miembro' };
     if (tipo.clase === 'funcion') {
@@ -558,7 +575,7 @@ class Lector {
     if (esVoid(tipo)) {
       this.error(
         `\`${nombre}\` sería ${cv[que]} de tipo \`void\`, que no tiene valores ni ocupa nada. Un \`void*\` sí se puede declarar.`,
-        this.lenguaje === 'c' ? '§6.7.1' : '[basic.types.general] ¶5',
+        this.lenguaje === 'c' ? (que === 'miembro' ? '§6.7.3.2 ¶3' : '§6.7.1') : '[basic.types.general] ¶5',
         sitio,
       );
       return;
@@ -587,7 +604,13 @@ class Lector {
         que === 'miembro' && this.abiertas.includes(incompleto)
           ? `Un \`${incompleto}\` no cabe dentro de otro \`${incompleto}\`, porque llevaría otro dentro, y ese otro, sin acabar nunca. Lo que cabe es un puntero: \`${incompleto} *${nombre};\`.`
           : `\`${incompleto}\` solo está anunciado: sin su definición no se sabe cuánto ocupa \`${nombre}\`.`,
-        this.lenguaje === 'c' ? '§6.7.1' : que === 'miembro' ? '[class.mem.general] ¶16' : '[basic.def] ¶5',
+        que === 'miembro'
+          ? this.lenguaje === 'c'
+            ? '§6.7.3.2 ¶3'
+            : '[class.mem.general] ¶16'
+          : this.lenguaje === 'c'
+            ? '§6.7.1'
+            : '[basic.def] ¶5',
         sitio,
       );
       return;
@@ -622,6 +645,22 @@ class Lector {
     }
   }
 
+  /** Una función con su cuerpo tiene que decir todos los tamaños de sus parámetros (§6.7.7.3 ¶4). */
+  private sinAsteriscos(declarador: Declarador): void {
+    if (declarador.forma === 'nombre' || declarador.forma === 'hueco') return;
+    this.sinAsteriscos(declarador.dentro);
+    if (declarador.forma !== 'funcion' || nombreDe(declarador.dentro) === null) return;
+    for (const { declarador: suyo } of declarador.parametros) {
+      for (let capa = suyo; capa.forma !== 'nombre' && capa.forma !== 'hueco'; capa = capa.dentro)
+        if (capa.forma === 'array' && capa.variable)
+          this.error(
+            '`[*]` deja el tamaño sin decir, y solo vale en una función que se anuncia. Esta lleva su cuerpo.',
+            '§6.7.7.3 ¶4',
+            this.sitioDe(capa),
+          );
+    }
+  }
+
   /** Lo que C no tiene, aunque C++ sí, y lo que solo pasa en C: los tamaños que se deciden al ejecutar. */
   private existeEnC(
     tipo: Tipo,
@@ -646,7 +685,7 @@ class Lector {
         '§6.7.3.2 ¶1',
         completo.inicializador,
       );
-    } else if (que === 'miembro' && tipo.clase === 'nombrado' && this.conCola.has(tipo.nombre)) {
+    } else if (que === 'miembro' && tipo.clase === 'nombrado' && this.conCola.has(identidadDe(tipo))) {
       this.error(
         `\`${tipo.nombre}\` acaba en un array sin tamaño, y no puede ser un miembro de otra estructura.`,
         '§6.7.3.2 ¶3',
@@ -665,6 +704,7 @@ class Lector {
         completo.inicializador,
       );
     }
+    if (completo.definicion?.forma === 'cuerpo') this.sinAsteriscos(completo.declarador);
     if (this.errores.length > anterior) return false;
     return this.puedeVariar(tipo, que, completo, palabras, nombre);
   }
@@ -715,13 +755,16 @@ class Lector {
   private sinCompletar(tipo: Tipo): string | null {
     if (tipo.clase === 'array') return this.sinCompletar(tipo.de);
     const { clase } = tipo;
-    return clase === 'nombrado' && !tipo.completo && !this.completas.has(tipo.nombre) ? tipo.nombre : null;
+    return clase === 'nombrado' && !tipo.completo && !this.completas.has(identidadDe(tipo))
+      ? tipo.nombre
+      : null;
   }
 
   /** ¿Tiene su clase un constructor que le dé valor cuando nadie se lo da? De las que no se conocen, se supone. */
   private naceConValor(tipo: Tipo): boolean {
     if (tipo.clase === 'array') return this.naceConValor(tipo.de);
-    if (tipo.clase === 'nombrado') return tipo.clave !== 'enum' && !this.sinValorInicial.has(tipo.nombre);
+    if (tipo.clase === 'nombrado')
+      return tipo.clave !== 'enum' && !this.sinValorInicial.has(identidadDe(tipo));
     return tipo.clase === 'parametro' || tipo.clase === 'expresion';
   }
 
@@ -867,7 +910,15 @@ class Lector {
 
   /** `struct S`, con su definición o sin ella. */
   private clase(
-    { nombre, clave, bases, miembros, enumeradores, conAmbito }: Extract<Especificador, { clase: 'nombre' }>,
+    {
+      id,
+      nombre,
+      clave,
+      bases,
+      miembros,
+      enumeradores,
+      conAmbito,
+    }: Extract<Especificador, { clase: 'nombre' }>,
     contexto: Contexto,
   ): { tipo: Tipo; escrito: string } {
     const llamada = nombre === '' ? '(sin nombre)' : nombre;
@@ -882,13 +933,21 @@ class Lector {
     const completo = this.lenguaje === 'cpp' && deDentro ? contexto.ruta + llamada : conClave;
     // Mientras se leen sus miembros, la clase aún no está completa ([class.mem.general] ¶6; en C, §6.7.3.2 ¶10).
     const yaCompleta = miembros === null && (clave === 'enum' || this.completas.has(completo));
-    const tipo: Nombrado = { clase: 'nombrado', nombre: completo, clave, completo: yaCompleta, cv: SIN_CV };
+    const tipo: Nombrado = {
+      clase: 'nombrado',
+      nombre: completo,
+      clave,
+      completo: yaCompleta,
+      cv: SIN_CV,
+      ...(nombre === '' ? { definidaEn: id } : {}),
+    };
     if (nombre !== '') {
       if (anterior?.clase === 'clase' && anterior.tipo.nombre === completo) this.completar(tipo);
       else if (deDentro) this.declarar(conClave, { clase: 'clase', tipo }, contexto);
       else this.ambitos[0]?.set(conClave, { clase: 'clase', tipo });
     }
     if (enumeradores !== null && !conAmbito) this.enumeradores(enumeradores, tipo, contexto);
+    if (this.lenguaje === 'c' && (miembros ?? enumeradores)?.length === 0) this.vacia(clave, id);
     if (miembros === null) return { tipo, escrito: conClave };
     if (this.lenguaje === 'cpp') this.ambitos.push(new Map<string, Conocido>());
     this.abiertas.push(completo);
@@ -897,21 +956,35 @@ class Lector {
       this.sentencia(miembro, { ...contexto, enClase: nombre, ruta: `${completo}::`, anuncia: false });
     this.abiertas.pop();
     const suyas = this.declarados.slice(antes).filter(({ ruta }) => ruta === `${completo}::`);
-    if (dejaDatosSinValor(miembros, suyas)) this.sinValorInicial.add(completo);
-    this.guardarDatos(completo, clave ?? 'struct', bases, miembros, suyas);
+    if (dejaDatosSinValor(miembros, suyas)) this.sinValorInicial.add(identidadDe(tipo));
+    this.guardarDatos(identidadDe(tipo), clave ?? 'struct', bases, miembros, suyas);
     // Desde fuera, lo de dentro se nombra con la clase delante: `S::T::tipo`.
     const interiores =
       (this.lenguaje === 'cpp' ? this.ambitos.pop() : undefined) ?? new Map<string, Conocido>();
     for (const [suyo, conocido] of interiores) this.ambitos.at(-1)?.set(`${nombre}::${suyo}`, conocido);
     const acabado: Nombrado = { ...tipo, completo: true };
-    this.completas.add(completo);
+    this.completas.add(identidadDe(tipo));
     this.completar(acabado);
     return { tipo: acabado, escrito: conClave };
   }
 
+  /** En C no hay estructuras ni `enum` sin nada dentro. */
+  private vacia(clave: ClaveDeClase | null, nodo: IdNodo): void {
+    const suyo = this.analisis.nodos[nodo] ?? { desde: 0, hasta: 0 };
+    // Si dentro había algo que no se ha podido leer, ya se ha dicho, y vacía no está.
+    if (this.analisis.errores.some(({ desde, hasta }) => desde >= suyo.desde && hasta <= suyo.hasta)) return;
+    this.error(
+      clave === 'enum'
+        ? 'En C, un `enum` tiene al menos un nombre dentro.'
+        : 'En C, una estructura o una unión tiene al menos un miembro. La vacía es de C++.',
+      clave === 'enum' ? '§6.7.3.3 ¶1' : '§6.7.3.2 ¶1',
+      suyo,
+    );
+  }
+
   /** Lo que habrá que saber de la clase cuando se use: sus datos, y si algo impide escribir en ella entera. */
   private guardarDatos(
-    completo: string,
+    cual: string,
     clave: ClaveDeClase,
     bases: readonly string[],
     miembros: readonly Sentencia[],
@@ -934,24 +1007,24 @@ class Lector {
         uno.declaradores.length === 0 &&
         uno.especificadores.some((suyo) => suyo.clase === 'nombre' && suyo.nombre === ''),
     );
-    this.datos.set(completo, {
+    this.datos.set(cual, {
       // De una estructura sin nombre metida dentro, o de una clase base, no se siguen los datos.
       tipos: sinNombre || bases.length > 0 ? [null] : datos.map(({ lectura }) => lectura.tipo),
       esUnion: clave === 'union',
       esAgregado: !ocultos && !conFunciones,
     });
-    if (this.lenguaje === 'c') this.comprobarCola(completo, clave, datos);
+    if (this.lenguaje === 'c') this.comprobarCola(cual, clave, datos);
     const candado = this.candadoDe(bases, miembros, declarados, datos);
-    if (candado !== null) this.candados.set(completo, candado);
+    if (candado !== null) this.candados.set(cual, candado);
   }
 
   /** En C, solo el último miembro puede ser un array sin tamaño, y tiene que llevar otro delante (§6.7.3.2 ¶3). */
-  private comprobarCola(completo: string, clave: ClaveDeClase, datos: readonly Declarado[]): void {
+  private comprobarCola(cual: string, clave: ClaveDeClase, datos: readonly Declarado[]): void {
     for (const [posicion, { nombre, lectura, nodo }] of datos.entries()) {
       const { tipo } = lectura;
       if (tipo?.clase === 'array' && tipo.limite === null) {
         const ultimo = posicion === datos.length - 1;
-        if (ultimo && posicion > 0 && clave !== 'union') this.conCola.add(completo);
+        if (ultimo && posicion > 0 && clave !== 'union') this.conCola.add(cual);
         else
           this.error(
             clave === 'union' || !ultimo
@@ -996,8 +1069,31 @@ class Lector {
       if (dentro !== undefined)
         return { ...dentro, miembro: [nombre, dentro.miembro].filter((uno) => uno !== '').join('.'), libre };
     }
+    const suelto = this.candadoSinNombre(miembros);
+    if (suelto !== null) return { ...suelto, libre: libre ?? suelto.libre };
     const heredado = bases.map((base) => this.candados.get(base)).find((uno) => uno !== undefined);
     return heredado === undefined ? null : { ...heredado, libre: libre ?? heredado.libre };
+  }
+
+  /**
+   * El `const` de lo que no tiene nombre: los miembros de una estructura sin nombre, que se usan como si fueran
+   * de la de fuera (§6.7.3.2 ¶15), o el relleno de `const int : 3;`.
+   */
+  private candadoSinNombre(miembros: readonly Sentencia[]): Candado | null {
+    for (const miembro of miembros) {
+      if (miembro.clase !== 'declaracion') continue;
+      const { especificadores, declaradores } = miembro;
+      const [clase] = especificadores.filter((uno) => uno.clase === 'nombre' && uno.miembros !== null);
+      const dentro = clase === undefined ? undefined : this.candados.get(clase.id);
+      if (declaradores.length === 0 && dentro !== undefined) return dentro;
+      const esConst = especificadores.some((uno) => uno.clase === 'calificador' && uno.palabra === 'const');
+      if (
+        esConst &&
+        declaradores.some(({ declarador, bits }) => bits !== null && nombreDe(declarador) === null)
+      )
+        return { miembro: '', causa: 'const', libre: null };
+    }
+    return null;
   }
 
   /** Cada nombre vale lo que diga su `=`, o uno más que el anterior ([dcl.enum] ¶2). */
@@ -1099,7 +1195,7 @@ class Lector {
     let anterior: Capa | null = null;
     // Una estructura que acaba en un array sin tamaño no se puede repetir (§6.7.3.2 ¶3).
     const cola = deFueraADentro[0];
-    if (tipo?.clase === 'nombrado' && this.conCola.has(tipo.nombre) && cola?.capa.clase === 'array') {
+    if (tipo?.clase === 'nombrado' && this.conCola.has(identidadDe(tipo)) && cola?.capa.clase === 'array') {
       this.error(
         `\`${tipo.nombre}\` acaba en un array sin tamaño, y así no se puede poner uno detrás de otro.`,
         '§6.7.3.2 ¶3',
@@ -1301,7 +1397,7 @@ class Lector {
 
   /** El tipo que se guardó cuando la clase solo estaba anunciada, si desde entonces se ha definido. */
   private alDia(tipo: Tipo): Tipo {
-    const definida = tipo.clase === 'nombrado' && !tipo.completo && this.completas.has(tipo.nombre);
+    const definida = tipo.clase === 'nombrado' && !tipo.completo && this.completas.has(identidadDe(tipo));
     return definida ? { ...tipo, completo: true } : tipo;
   }
 
@@ -1656,10 +1752,10 @@ export function marcadorDe(tipo: Tipo): 'auto' | 'decltype(auto)' | null {
   }
 }
 
-/** El nombre de la clase de un dato, aunque sea un array de ella. */
+/** La clase de un dato, aunque sea un array de ella. */
 function claseDe(tipo: Tipo): string | null {
   if (tipo.clase === 'array') return claseDe(tipo.de);
-  return tipo.clase === 'nombrado' ? tipo.nombre : null;
+  return tipo.clase === 'nombrado' ? identidadDe(tipo) : null;
 }
 
 /** ¿Es un constructor que recibe una referencia a rvalue de una clase? Solo se le pregunta a los constructores. */

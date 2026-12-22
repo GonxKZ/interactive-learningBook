@@ -103,6 +103,9 @@ describe('lo que va entre los corchetes de un parámetro', () => {
     'void f(int n, int (*a)[*]);',
     'void f(int n, int a[*][*]);',
     'void f(int (a)[static 3]);',
+    'void f(int n, int a[n]) { }',
+    // el `[*]` es de la función a la que apunta `g`, que aquí solo se anuncia
+    'void f(void (*g)(int n, int a[*])) { }',
   ])('%s', (texto) => {
     expect(leer(texto).errores).toEqual([]);
   });
@@ -116,6 +119,8 @@ describe('lo que va entre los corchetes de un parámetro', () => {
     ['typedef int A[*];', '§6.7.7.3 ¶4 «[*]»'],
     ['void f(int a[static *]);', 'sintaxis «*»'],
     ['void f(int a[static]);', 'sintaxis «]»'],
+    ['void f(int n, int a[*]) { }', '§6.7.7.3 ¶4 «[*]»'],
+    ['void f(int n, int (*a)[*]) { }', '§6.7.7.3 ¶4 «[*]»'],
   ])('no vale en %s', (texto, dice) => {
     const { errores } = leer(texto);
     expect(errores).toHaveLength(1);
@@ -129,8 +134,48 @@ describe('lo que va entre los corchetes de un parámetro', () => {
   });
 });
 
+describe('`auto` en C', () => {
+  it.each([
+    ['auto int x = 3;', '`x` es un `int`'],
+    ['int auto x = 3;', '`x` es un `int`'],
+    ['auto const int x = 3;', '`x` es un `const int`'],
+    ['auto int *p, a[3];', '`a` es un array de 3 `int`'],
+    ['struct T { int z; }; auto struct T y;', '`y` es un `struct T`'],
+    ['typedef int Lado; auto Lado y;', '`y` es un `Lado`'],
+    ['auto x = 3;', '`x` es algo de tipo deducido (`auto`)'],
+    ['typedef int Lado; auto Lado = 3;', '`Lado` es algo de tipo deducido (`auto`)'],
+  ])('%s', (texto, frase) => {
+    expect(leer(texto)).toEqual({ frase, errores: [] });
+  });
+
+  it.each([
+    ['static auto int x = 3;', '§6.7.2 ¶4 «x» `auto` y `static` no van juntos'],
+    ['auto register int x = 3;', '§6.7.2 ¶4 «x» `auto` y `register`'],
+    ['auto int f(void);', '§6.7.2 ¶4 «f» `auto`, con el tipo escrito, solo dice algo de una variable'],
+    ['struct R { auto int x; };', '§6.7.3.2 ¶1 «x» `auto`, con el tipo escrito'],
+    ['void g(auto int x);', '§6.7.7.4 ¶2 «auto» `auto` no va en un parámetro'],
+  ])('no vale en %s', (texto, dice) => {
+    const { errores } = leer(texto);
+    expect(errores).toHaveLength(1);
+    expect(errores[0]).toContain(dice);
+  });
+
+  it('en C++ sigue siendo un tipo por deducir', () => {
+    expect(leer('auto int x = 3;', 'cpp').errores).toHaveLength(1);
+  });
+});
+
 describe('lo que C no tiene', () => {
   it.each([
+    ['struct S { };', '§6.7.3.2 ¶1 «struct S { }»'],
+    ['union U { };', '§6.7.3.2 ¶1 «union U { }»'],
+    ['typedef int T; struct S { const T; };', 'sintaxis «;»'],
+    ['int S::*p;', 'sintaxis «::» `::` es de C++'],
+    ['int operator+(int, int);', 'sintaxis «operator» `operator` es de C++'],
+    ['enum E { };', '§6.7.3.3 ¶1 «enum E { }»'],
+    ['struct S { struct S s; };', '§6.7.3.2 ¶3 «s»'],
+    ['struct T; struct S { struct T t; };', '§6.7.3.2 ¶3 «t»'],
+    ['struct S { void v; };', '§6.7.3.2 ¶3 «v»'],
     ['int x(3);', 'sintaxis'],
     ['void f(int x = 3);', 'valor por omisión'],
     ['struct S { int f(void); };', '§6.7.3.2 ¶3 «f»'],

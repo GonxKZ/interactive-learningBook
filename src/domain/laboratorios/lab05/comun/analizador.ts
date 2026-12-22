@@ -1089,7 +1089,9 @@ class Analizador {
           );
         }
         nuevo = this.palabraSuelta(ALMACENAMIENTO.has(palabra) ? 'almacenamiento' : 'suelto');
-      } else if (palabra === 'auto') nuevo = this.marcador(null);
+      } else if (palabra === 'auto' && this.autoSinDeducir(hayTipo))
+        nuevo = this.palabraSuelta('almacenamiento');
+      else if (palabra === 'auto') nuevo = this.marcador(null);
       else if (palabra === 'decltype' || palabra === 'typeof' || palabra === 'typeof_unqual')
         nuevo = this.decltype();
       else if (CLAVES.has(palabra)) nuevo = this.especificadorDeClase();
@@ -1139,6 +1141,27 @@ class Analizador {
     return nombre.startsWith('std::')
       ? `Esta mesa no conoce \`${nombre}\`: de la biblioteca solo sabe los nombres más corrientes, como \`std::vector\`.`
       : `\`${nombre}\` no está declarado. Se lee como una plantilla porque detrás de los \`<…>\` viene un nombre.`;
+  }
+
+  /** En C, `auto` con otro tipo al lado no deduce nada: es una palabra como `static` (§6.7.2 ¶2). */
+  private autoSinDeducir(hayTipo: boolean): boolean {
+    if (this.lenguaje === 'cpp' || hayTipo) return hayTipo && this.lenguaje === 'c';
+    let paso = 1;
+    while (
+      [CALIFICADORES, ALMACENAMIENTO, SUELTOS].some((lista) => lista.has(this.mirar(paso).texto)) &&
+      !this.es('(', paso + 1)
+    )
+      paso += 1;
+    const { clase, texto } = this.mirar(paso);
+    if (clase === 'palabra')
+      return (
+        TIPOS_SIMPLES.has(texto) ||
+        CLAVES.has(texto) ||
+        ['typeof', 'typeof_unqual', '_Atomic'].includes(texto)
+      );
+    // En `auto Lado = 3;` se declara `Lado`, aunque fuera sea el nombre de un tipo.
+    const nombre = this.medirNombre(paso);
+    return nombre?.clase === 'tipo' && !this.es('=', nombre.fin - this.posicion);
   }
 
   private palabraSuelta(clase: 'calificador' | 'tipo' | 'almacenamiento' | 'suelto'): Especificador {

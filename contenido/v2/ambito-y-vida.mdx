@@ -376,7 +376,7 @@ En C, el valor inicial de una estática tiene que ser una constante, porque hay 
 
 Compáralo con el dibujo de antes. La franja es la misma. La barra, en cambio, atraviesa la ejecución de punta a punta, también mientras el programa pasa por líneas en las que `x` no se puede nombrar.
 
-Queda una molestia. Para empezar la secuencia en otro punto, y que no salgan siempre los mismos números, habría que darle a `x` otro valor de partida, la *semilla*, pero `x` está encerrada dentro de `azar` y nadie más la alcanza. La norma de C enseña una salida en el ejemplo con el que explica `rand` y `srand` <F id="07-spec-2024-wg14-c23-n3220" en="§7.24.2.2" />, y es esta misma idea:
+Queda una molestia. Para empezar la secuencia en otro punto, y que no salgan siempre los mismos números, habría que darle a `x` otro valor de partida, la *semilla*, pero `x` está encerrada dentro de `azar` y nadie más la alcanza. La norma de C enseña una salida en el ejemplo con el que explica `rand` y `srand` <F id="07-spec-2024-wg14-c23-n3220" en="§7.24.2.2, párr. 5" />, del que hemos tomado las constantes de la cuenta. Es esta misma idea:
 
 <Codigo ejemplo="ambito-y-vida/generador" archivo="comparte.c" region="azar" />
 

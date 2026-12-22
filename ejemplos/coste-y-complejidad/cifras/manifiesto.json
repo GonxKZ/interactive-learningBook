@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/cifras",
+  "titulo": "Fibonacci con números de miles de cifras",
+  "archivos": [
+    "cifras.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Compilar y contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cifras.c -o cifras && ./cifras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 280571172992510140037611932413038677189525"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,730 @@
+/*
+ * Las partes de papel de una lámina que funciona: la tira del tiempo, la rueda, las casillas, las solapas, las
+ * lengüetas y la nota que se pega al margen. Lo que se puede tocar lo dice su forma, no un marco de botón.
+ *
+ * Todo va en papel y tinta. El acento es de los datos y de nada más.
+ */
+@layer componentes {
+  :where(:root) {
+    /* El papel que está debajo de otro recibe su sombra; el doblado, una raya oscura y otra clara. */
+    --sombra-de-papel: light-dark(oklch(0.3 0.03 80 / 0.28), oklch(0 0 0 / 0.6));
+    --sombra-leve: light-dark(oklch(0.3 0.03 80 / 0.12), oklch(0 0 0 / 0.35));
+    --brillo-de-papel: light-dark(oklch(1 0 0 / 0.75), oklch(1 0 0 / 0.07));
+  }
+
+  /* Lo que en el texto se puede tocar: una palabra subrayada, como las que señalan una pieza. */
+  .toque {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--linea-firme);
+    text-underline-offset: 0.22em;
+    cursor: pointer;
+  }
+
+  .toque:hover {
+    text-decoration-color: currentcolor;
+  }
+
+  /* — La tira del tiempo —————————————————————————————————————————————— */
+
+  .tira {
+    --ancho-de-lengueta: 3.5rem;
+    --aqui: calc(100cqi * var(--avance, 0));
+    padding-inline: calc(var(--ancho-de-lengueta) / 2);
+    user-select: none;
+  }
+
+  .tira__cuerpo {
+    position: relative;
+    container-type: inline-size;
+    block-size: 3rem;
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+
+  /* La ranura por la que corre. En su fondo quedan las huellas. */
+  .tira__cauce {
+    position: absolute;
+    inset-block: 0.75rem;
+    inset-inline: calc(var(--ancho-de-lengueta) / -2);
+    overflow: clip;
+    border-radius: 2px;
+    background: var(--papel-hundido);
+    box-shadow: 0 1px 0 var(--brillo-de-papel);
+  }
+
+  .tira__cauce::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 2px 3px var(--sombra-de-papel),
+      inset 0 0 0 1px var(--sombra-leve);
+    pointer-events: none;
+  }
+
+  .tira__papel {
+    position: absolute;
+    inset: 1px 0;
+    translate: calc(var(--ancho-de-lengueta) / 2 + var(--aqui)) 0;
+    /* Rayada en fino, como el interior de un sobre: tapa y no deja ver. */
+    background:
+      repeating-linear-gradient(135deg, var(--linea) 0 0.75px, transparent 0.75px 5px), var(--papel-elevado);
+    box-shadow: -3px 0 5px -1px var(--sombra-de-papel);
+  }
+
+  .tira__huella {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    translate: calc(var(--ancho-de-lengueta) / 2 + 100cqi * var(--en) - 50%) -50%;
+    inline-size: 0.3125rem;
+    block-size: 0.3125rem;
+    border-radius: 50%;
+    background: var(--tinta-secundaria);
+  }
+
+  .tira__huella[data-renglon='0'] {
+    inset-block-start: 30%;
+  }
+
+  .tira__huella[data-renglon='1'] {
+    inset-block-start: 70%;
+  }
+
+  /* Los pasos que cambiaron la pieza de la nota. */
+  .tira__huella[data-suya] {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background: var(--tinta);
+  }
+
+  /* Donde el lector decidió, un redondel a lápiz. */
+  .tira__huella[data-propia]::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: 1rem;
+    block-size: 0.875rem;
+    border: 1.5px solid var(--tinta-secundaria);
+    border-radius: 55% 45% 60% 40% / 50% 60% 40% 50%;
+    translate: -50% -50%;
+    rotate: -12deg;
+  }
+
+  .tira__lengueta {
+    position: absolute;
+    inset-block: 0.125rem;
+    inset-inline-start: 0;
+    inline-size: var(--ancho-de-lengueta);
+    translate: calc(var(--aqui) - 50%) 0;
+    border-radius: 0.375rem;
+    /* Tres rayas donde se apoya el dedo. */
+    background:
+      repeating-linear-gradient(90deg, var(--linea-firme) 0 1px, transparent 1px 5px) 50% 50% / 11px 1rem
+        no-repeat,
+      linear-gradient(var(--brillo-de-papel), transparent 45%),
+      var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 1px 1px var(--sombra-leve),
+      0 4px 7px -2px var(--sombra-de-papel);
+    cursor: grab;
+    transition: box-shadow var(--cambio);
+  }
+
+  /* Una flecha impresa a cada lado: se toca y da un paso. */
+  .tira__lengueta::before,
+  .tira__lengueta::after {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(50% - 0.3125rem);
+    inline-size: 0.4375rem;
+    block-size: 0.625rem;
+    background: var(--tinta-secundaria);
+    transition: translate var(--cambio);
+  }
+
+  .tira__lengueta::before {
+    inset-inline-start: 0.5rem;
+    clip-path: polygon(100% 0, 100% 100%, 0 50%);
+  }
+
+  .tira__lengueta::after {
+    inset-inline-end: 0.5rem;
+    clip-path: polygon(0 0, 0 100%, 100% 50%);
+  }
+
+  .tira__cuerpo:hover > .tira__lengueta::before {
+    translate: -2px 0;
+  }
+
+  .tira__cuerpo:hover > .tira__lengueta::after {
+    translate: 2px 0;
+  }
+
+  .tira__cuerpo:active > .tira__lengueta {
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 3px -1px var(--sombra-de-papel);
+    cursor: grabbing;
+  }
+
+  .tira__cuerpo > input:focus-visible + .tira__lengueta {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  /* El `input` recibe el foco y las teclas; el dedo lo atiende la tira entera. */
+  .tira__cuerpo > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .tira__regla {
+    position: relative;
+    display: block;
+    block-size: 1.25rem;
+    margin-block-start: -0.375rem;
+    color: var(--tinta-tenue);
+    font: var(--cuerpo-nota) / 1 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tira__regla > span {
+    position: absolute;
+    inset-block-start: 0.4375rem;
+    inset-inline-start: calc(100% * var(--en));
+    translate: -50% 0;
+  }
+
+  .tira__regla > span::before {
+    content: '';
+    position: absolute;
+    inset-block-end: calc(100% + 2px);
+    inset-inline-start: 50%;
+    inline-size: 1px;
+    block-size: 0.3125rem;
+    background: var(--linea-firme);
+  }
+
+  .tira[data-apagada] :is(.tira__cuerpo, .tira__lengueta) {
+    cursor: default;
+  }
+
+  /* Con la pregunta sin contestar, la lengüeta está metida en la ranura y no se puede coger. */
+  .tira[data-apagada] .tira__lengueta {
+    inset-block: 0.8125rem;
+    box-shadow: 0 0 0 1px var(--sombra-leve);
+  }
+
+  .tira[data-apagada] .tira__lengueta::before,
+  .tira[data-apagada] .tira__lengueta::after {
+    background: var(--linea);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tira__lengueta {
+      transition:
+        box-shadow var(--cambio),
+        inset-block 260ms cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+  }
+
+  /* — La rueda ———————————————————————————————————————————————————————— */
+
+  .rueda {
+    position: relative;
+    inline-size: 5.25rem;
+    block-size: 5.25rem;
+    color: var(--tinta);
+  }
+
+  /* La marca impresa en la página: vale la cifra que queda debajo. */
+  .rueda::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -0.25rem;
+    inset-inline-start: calc(50% - 0.3125rem);
+    inline-size: 0.625rem;
+    block-size: 0.5rem;
+    background: var(--tinta-secundaria);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    pointer-events: none;
+  }
+
+  .rueda button {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .rueda__disco {
+    inset: 0;
+    background:
+      radial-gradient(circle, transparent 62%, var(--sombra-leve) 70%, transparent 71%), var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 3px 6px -2px var(--sombra-de-papel);
+  }
+
+  .rueda__cifras,
+  .rueda__cifras > span {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .rueda__cifras > span {
+    padding-block-start: 0.3125rem;
+    color: var(--tinta-tenue);
+    font: var(--cuerpo-nota) / 1 var(--letra-interfaz);
+    text-align: center;
+  }
+
+  .rueda__cifras > [data-puesta] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Deja a la vista un aro de 24 píxeles, lo que necesita un dedo para girar el disco sin tocar el eje. */
+  .rueda__eje {
+    inset: 1.5rem;
+    background: linear-gradient(var(--brillo-de-papel), transparent 60%), var(--papel);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 4px -1px var(--sombra-de-papel);
+  }
+
+  .rueda__eje > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+
+  .rueda__giro {
+    rotate: calc(var(--posicion, 0) * 72deg);
+  }
+
+  .rueda__punta {
+    fill: currentcolor;
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+
+  .rueda__ojete {
+    fill: var(--papel-hundido);
+    stroke: var(--linea-firme);
+    stroke-width: 1.75;
+  }
+
+  .rueda__eje:hover:not(:disabled) .rueda__ojete {
+    stroke: var(--tinta);
+  }
+
+  .rueda[data-apagada] {
+    color: var(--linea-firme);
+  }
+
+  .rueda[data-apagada] button {
+    cursor: default;
+    box-shadow: 0 0 0 1px var(--sombra-leve);
+  }
+
+  .rueda[data-apagada] .rueda__cifras > span {
+    color: var(--linea-firme);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rueda__cifras {
+      transition: rotate 380ms cubic-bezier(0.3, 1.35, 0.5, 1);
+    }
+
+    /* Se mueve un pelo al pasar por encima: se puede girar. */
+    .rueda__eje > svg {
+      transition: rotate 240ms cubic-bezier(0.3, 1.35, 0.5, 1);
+    }
+
+    .rueda__eje:hover:not(:disabled) > svg {
+      rotate: 9deg;
+    }
+  }
+
+  /* — Las casillas ————————————————————————————————————————————————————— */
+
+  .casilla {
+    display: inline-grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr);
+    column-gap: 0.625rem;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .casilla__cuadro {
+    display: block;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .casilla__cuadro > rect {
+    fill: var(--papel-elevado);
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+  }
+
+  .casilla:hover:not([aria-disabled='true']) .casilla__cuadro > rect {
+    stroke: var(--tinta);
+    stroke-width: 1.75;
+  }
+
+  .casilla__cuadro > path {
+    stroke: var(--tinta);
+    stroke-width: 2.25;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  .casilla:is([aria-pressed='true'], :active, :has(:checked)) .casilla__cuadro > path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .casilla[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  /* La que acierta se subraya, la haya marcado el lector o no. */
+  .casilla[data-acierta] > span {
+    text-decoration: underline double var(--tinta) 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .casilla > input {
+    position: absolute;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .casilla:has(> input) {
+    position: relative;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .casilla__cuadro > path {
+      transition: stroke-dashoffset 130ms ease-out;
+    }
+
+    .casilla__cuadro > path + path {
+      transition-delay: 110ms;
+    }
+  }
+
+  /* — Las solapas —————————————————————————————————————————————————————— */
+
+  .solapa {
+    position: relative;
+    display: grid;
+    perspective: 90rem;
+    /* A la altura de la bisagra: levantada del todo, la hoja queda de canto. */
+    perspective-origin: 50% 0;
+  }
+
+  .solapa > * {
+    grid-area: 1 / 1;
+  }
+
+  .solapa__debajo {
+    display: grid;
+    align-items: start;
+    padding: var(--e3) var(--e4);
+    background: var(--papel-hundido);
+    box-shadow: inset 0 2px 4px var(--sombra-leve);
+  }
+
+  .solapa__debajo > * {
+    grid-area: 1 / 1;
+  }
+
+  .solapa__hueco {
+    visibility: hidden;
+  }
+
+  .solapa__hoja {
+    display: grid;
+    place-items: center;
+    padding: var(--e2) var(--e4);
+    border: 0;
+    border-radius: 0 0 0.25rem 0.25rem;
+    background: linear-gradient(var(--sombra-leve), transparent 0.5rem), var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 3px 6px -2px var(--sombra-de-papel);
+    color: var(--tinta-secundaria);
+    font: italic var(--peso-normal) 1rem / 1.4 var(--letra-prosa);
+    transform-origin: 50% 0;
+    cursor: pointer;
+  }
+
+  .solapa__hoja:disabled {
+    cursor: default;
+  }
+
+  .solapa:not([data-levantada]) > .solapa__hoja:disabled {
+    color: var(--tinta-tenue);
+  }
+
+  .solapa[data-levantada] > .solapa__hoja {
+    transform: rotateX(90deg);
+    pointer-events: none;
+  }
+
+  /* Levantada del todo y vista desde arriba, de la solapa solo queda el canto y su sombra. */
+  .solapa[data-levantada] > .solapa__debajo {
+    box-shadow:
+      0 -3px 0 -1px var(--papel-elevado),
+      0 -3px 0 0 var(--sombra-leve),
+      inset 0 0.5rem 0.625rem -0.25rem var(--sombra-de-papel);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .solapa__hoja {
+      transition: transform 620ms cubic-bezier(0.4, 0.1, 0.3, 1);
+    }
+
+    /* La esquina de abajo asoma: se puede levantar. */
+    .solapa__hoja:hover:not(:disabled) {
+      transform: rotateX(14deg);
+      transition-duration: 220ms;
+    }
+  }
+
+  /* — Las lengüetas del borde ——————————————————————————————————————————— */
+
+  .lenguetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.125rem;
+    align-items: end;
+    padding-inline: var(--e2);
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .lengueta {
+    position: relative;
+    display: inline-grid;
+    align-items: center;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    padding: var(--e1) var(--e3);
+    border: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: linear-gradient(transparent 60%, var(--sombra-leve)), var(--papel-hundido);
+    box-shadow: 0 0 0 1px var(--linea);
+    color: var(--tinta-secundaria);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    clip-path: inset(-0.5rem -2px 0 -2px);
+  }
+
+  .lengueta:is([aria-pressed='true'], :has(:checked)) {
+    z-index: 1;
+    margin-block-end: -1px;
+    background: linear-gradient(var(--brillo-de-papel), transparent 40%), var(--papel-elevado);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .lengueta > input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .lengueta:has(:focus-visible),
+  .casilla:has(> :focus-visible) {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lengueta:not([aria-pressed='true'], :has(:checked)) {
+      translate: 0 3px;
+      transition: translate 160ms ease-out;
+    }
+
+    .lengueta:hover {
+      translate: 0 0;
+    }
+  }
+
+  /* — La nota —————————————————————————————————————————————————————————— */
+
+  .nota {
+    --doblez: 1.625rem;
+    display: grid;
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 10px 18px -8px var(--sombra-de-papel);
+  }
+
+  .nota:has(> .nota__esquina) {
+    /* La esquina doblada deja ver lo que hay debajo de la nota. */
+    clip-path: polygon(
+      -1rem -1.5rem,
+      calc(100% + 1rem) -1.5rem,
+      calc(100% + 1rem) calc(100% - var(--doblez)),
+      100% calc(100% - var(--doblez)),
+      calc(100% - var(--doblez)) 100%,
+      calc(100% - var(--doblez)) calc(100% + 1.5rem),
+      -1rem calc(100% + 1.5rem)
+    );
+  }
+
+  .nota__cara {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    padding: var(--e4) var(--e4) var(--e3);
+    visibility: hidden;
+  }
+
+  .nota__cara[data-visible] {
+    visibility: visible;
+  }
+
+  /* El papel doblado hacia arriba. El sitio del dedo es mayor que el doblez. */
+  .nota__esquina {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: linear-gradient(135deg, var(--papel-hundido) 38%, var(--sombra-de-papel) 49%, transparent 50%)
+      100% 100% / var(--doblez) var(--doblez) no-repeat;
+    filter: drop-shadow(-1px -1px 1.5px var(--sombra-leve));
+    cursor: pointer;
+  }
+
+  /* La sujeta un trozo de cinta: se tira de él y la nota se quita. */
+  .nota__cinta {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: -1.375rem;
+    inset-inline-start: calc(50% - 2rem);
+    inline-size: 4rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    rotate: -2.5deg;
+    cursor: pointer;
+  }
+
+  .nota__cinta::before {
+    content: '';
+    position: absolute;
+    inset: 0.8125rem 0;
+    background: color-mix(in oklab, var(--linea) 62%, transparent);
+    /* Los dos cortes, en dientes, como los deja el portarrollos. */
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      96% 12.5%,
+      100% 25%,
+      96% 37.5%,
+      100% 50%,
+      96% 62.5%,
+      100% 75%,
+      96% 87.5%,
+      100% 100%,
+      0 100%,
+      4% 87.5%,
+      0 75%,
+      4% 62.5%,
+      0 50%,
+      4% 37.5%,
+      0 25%,
+      4% 12.5%
+    );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nota {
+      animation: pegar 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .nota__cara[data-visible] {
+      animation: volver-la-nota 260ms ease-out;
+    }
+
+    .nota__cinta::before {
+      transform-origin: 0 50%;
+      transition: transform 200ms ease-out;
+    }
+
+    /* Una punta se despega. */
+    .nota__cinta:hover::before {
+      transform: perspective(12rem) rotateY(-24deg);
+    }
+  }
+
+  @keyframes pegar {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem) rotate(-0.6deg);
+    }
+  }
+
+  @keyframes volver-la-nota {
+    from {
+      opacity: 0;
+      transform: perspective(60rem) rotateY(-35deg);
+    }
+  }
+
+  @media print {
+    .tira,
+    .rueda {
+      display: none;
+    }
+  }
+}

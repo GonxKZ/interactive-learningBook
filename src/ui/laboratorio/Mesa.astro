@@ -1,0 +1,59 @@
+---
+/**
+ * Una mesa o un instrumento en la página: su paso 0 ya dibujado, que se pone en marcha al acercarse, y los
+ * fotogramas de la escena para el papel y para quien no tiene JavaScript.
+ */
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import type { IdMotor } from '#dominio/compartido/identificadores.ts';
+import papel from '../libro/papel/papel.css?inline';
+import estilos from './banco.css?inline';
+import { Banco } from './Banco.tsx';
+import { hojaDe } from './estilos.ts';
+import { Fotogramas } from './Fotogramas.tsx';
+import { situar } from './pagina.ts';
+import { jsonIncrustado, respuestasDe } from './preparar.ts';
+import { cargarVista } from './vistas.ts';
+
+interface Props {
+  mesa: IdMotor;
+  escena: string;
+  /** En su propia página se puede cambiar de escena; en un capítulo se ve la que se cita. */
+  escenas?: readonly string[];
+}
+const { mesa, escena, escenas = [escena] } = Astro.props;
+const registrada = await cargarVista(mesa);
+// Una sin dibujar no cuenta: no enseña nada y no lleva hojas.
+const sitio = registrada === null ? null : situar(Astro.locals, mesa);
+const suya = sitio?.hojaSuya === true ? await hojaDe(mesa) : null;
+const hojas = [...(sitio?.hojaComun === true ? [papel, estilos] : []), ...(suya === null ? [] : [suya])];
+const respuestas = registrada === null ? {} : respuestasDe(registrada, escenas);
+const pintado =
+  registrada === null
+    ? ''
+    : renderToString(createElement(Banco, { registrada, escena, escenas, respuestas }), {
+        identifierPrefix: sitio?.prefijo ?? '',
+      });
+---
+
+{hojas.length > 0 && <style is:inline set:html={hojas.join('\n')} />}
+<figure class="banco-marco" data-mesa={mesa} data-escena={escena} hidden={registrada === null}>
+  {registrada !== null && (
+    <>
+      <estratos-banco data-mesa={mesa} data-escena={escena} data-prefijo={sitio?.prefijo}>
+        <div data-isla set:html={pintado} />
+        <script
+          is:inline
+          type="application/json"
+          data-datos
+          set:html={jsonIncrustado({ escenas, respuestas })}
+        />
+      </estratos-banco>
+      <Fotogramas registrada={registrada} escena={escena} respuesta={respuestas[escena] ?? null} />
+    </>
+  )}
+</figure>
+
+<script>
+  import './cliente.ts';
+</script>

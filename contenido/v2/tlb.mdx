@@ -566,7 +566,9 @@ Cada `munmap` interrumpe a los demás núcleos en los que haya hilos del proceso
 Hay 20 000 `munmap` por segundo, y cada uno avisa a los otros 63 núcleos si están todos ocupados. Cada núcleo recibe casi 20 000 interrupciones por segundo, y entre todos, 1,26 millones. Además, el hilo que llama a `munmap` espera a que contesten los 63. Con 4 núcleos eran 3 por petición, y no se notaba. Hay que sumar 256 fallos de página por petición, uno por cada página estrenada.
 
 Si cada hilo se queda con su búfer, desaparecen las interrupciones y los fallos de página. Cuesta 64 MiB fijos, que en un servidor así no son nada. Es la primera opción que probaría. Si alguna petición necesita un búfer mucho mayor, ese se devuelve aparte.
+
 Con 64 procesos, cada uno tiene sus tablas y corre en un núcleo, así que `munmap` no avisa a nadie. Siguen los fallos de página, y a cambio se pierde lo que compartían los hilos. Las cachés de datos que tuviera el servidor habría que compartirlas de forma explícita. No se hace solo por esto.
+
 Si un hilo aparte los devuelve de cien en cien, las rondas de avisos bajan a 200 por segundo si las regiones van seguidas y se quitan con una sola llamada. Los fallos de página siguen. Y la memoria ocupada sube, porque hay búferes esperando su turno. Vale cuando no se puede reutilizar el búfer.
 
 Si solo miras la memoria ocupada, el diseño del principio parece el mejor de los cuatro. Hay que medir también `/proc/interrupts`.

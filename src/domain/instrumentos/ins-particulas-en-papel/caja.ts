@@ -61,9 +61,12 @@ export interface Reunion {
   readonly nombres: readonly string[];
 }
 
-/** Las casillas en las que hay más de una partícula, de izquierda a derecha. */
-export function juntas({ particulas }: Caja): readonly Reunion[] {
-  const porCasilla = Map.groupBy(particulas, ({ x }) => x);
+/** Las casillas en las que hay más de una partícula, de izquierda a derecha. Las que se han salido no cuentan. */
+export function juntas({ ancho, particulas }: Caja): readonly Reunion[] {
+  const porCasilla = Map.groupBy(
+    particulas.filter(({ x }) => estaDentro(x, ancho)),
+    ({ x }) => x,
+  );
   return [...porCasilla]
     .filter(([, grupo]) => grupo.length > 1)
     .map(([casilla, grupo]) => ({ casilla, nombres: grupo.map(({ nombre }) => nombre) }))

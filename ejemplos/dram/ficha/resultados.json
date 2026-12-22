@@ -1,0 +1,29 @@
+{
+  "id": "dram/ficha",
+  "huella": "60c1bd470e8183f578d9bef080cbc11464c1ab358f6edaff3509b1da8cb7ab58",
+  "huellas": {
+    "manifiesto": "43bdaaaa3bf8db88088b3abbc097340fd5f82a0755fc562cb040aaadde28fe74",
+    "archivos": [
+      {
+        "nombre": "ficha.c",
+        "huella": "ab9552497309ebb011433daa4cf134239b7af69c91257e93c715e2fb15dc0ebf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:26:53.456Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ficha.c -o ficha && ./ficha /sys/bus/i2c/drivers/spd5118/1-0050/eeprom",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clase de memoria: DDR5\nsubcanales: 2, de 32 bits\nrangos: 1\nbancos por chip: 32\nfilas por banco: 65536\nreloj: 357 ps, 5602 millones de viajes por segundo\nCL 16 ns, tRCD 16 ns, tRP 16 ns, tRAS 32 ns\n",
+      "errores": ""
+    }
+  ]
+}

@@ -21,7 +21,7 @@ function narrarResultado(resultado: Resultado): string {
 function narrarEnlace({ programas }: Extract<Suceso, { tipo: 'enlaza' }>): string {
   const frases = programas.map(({ compilador, en, habia, quedan, bytesTirados }) => {
     if (compilador === 'java') {
-      return `En ${en} no hay enlazador: la máquina virtual busca la clase de \`maximo\` la primera vez que la necesita.`;
+      return `${en} no junta nada ahora: la máquina virtual busca la clase de \`maximo\` la primera vez que la necesita.`;
     }
     if (bytesTirados === 0) {
       if (quedan === 0) return `En ${en} no había ninguna copia.`;

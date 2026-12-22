@@ -31,22 +31,23 @@ Java = 2 de 3 llamadas
 C++: Escribe una copia de la función para cada tipo que se usa. Compila cada archivo por separado, sin saber qué hay en los demás.
 La definición de `maximo`: Un molde. Hasta que alguien lo usa con un tipo no hay ninguna función, y su código no ocupa nada.
 Archivo 1: Se compila solo. Las copias que necesita se escriben aquí dentro, aunque otro archivo tenga las mismas.
-Llamada 1: `maximo` con `int`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos van en los registros, como en cualquier otra función.
-`maximo` para `int`, en el archivo 1: La misma función con `T` cambiado por `int`: el compilador ya sabe cómo se compara y en qué registros va.
+Llamada 1: `maximo` con `int`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos se pasan como en cualquier otra función.
+`maximo` para `int`, en el archivo 1: La misma función con `T` cambiado por `int`: el compilador ya sabe cómo se compara y cómo se pasa.
 Archivo 2: Se compila solo. Las copias que necesita se escriben aquí dentro, aunque otro archivo tenga las mismas.
-Llamada 2: `maximo` con `int`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos van en los registros, como en cualquier otra función.
+Llamada 2: `maximo` con `int`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos se pasan como en cualquier otra función.
 Llamada 3: `maximo` con `std::string`: El compilador todavía no ha llegado a esta línea.
-`maximo` para `int`, en el archivo 2: La misma función con `T` cambiado por `int`: el compilador ya sabe cómo se compara y en qué registros va.
-Las cuentas: Cada tipo nuevo cuesta otra copia. Usar dos veces el mismo tipo no cuesta nada más.
+`maximo` para `int`, en el archivo 2: La misma función con `T` cambiado por `int`: el compilador ya sabe cómo se compara y cómo se pasa.
+Las cuentas: Cada tipo nuevo cuesta otra copia en cada archivo que lo usa. Las repetidas se tiran al juntar el programa.
 Rust: Escribe una copia de la función para cada tipo que se usa. Compila el proyecto entero de una vez y le basta con una por tipo.
 La definición de `maximo`: Un molde con una condición: `T` tiene que poder compararse. Hasta que alguien lo usa con un tipo no hay código.
 Archivo 1: Lleva sus llamadas. La función que necesitan está en otro sitio, una vez para todos.
-Llamada 1: `maximo` con `i32`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos van en los registros, como en cualquier otra función.
+Llamada 1: `maximo` con `i32`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos se pasan como en cualquier otra función.
 Archivo 2: Lleva sus llamadas. La función que necesitan está en otro sitio, una vez para todos.
-Llamada 2: `maximo` con `i32`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos van en los registros, como en cualquier otra función.
+Llamada 2: `maximo` con `i32`: Salta a la copia de su tipo. No hay que convertir nada: los argumentos se pasan como en cualquier otra función.
 Llamada 3: `maximo` con `String`: El compilador todavía no ha llegado a esta línea.
 Las copias del proyecto: Como `rustc` ve todos los archivos a la vez, sabe que esa copia ya la ha pedido otro y no la repite.
-`maximo` para `i32`: La misma función con `T` cambiado por `i32`: el compilador ya sabe cómo se compara y en qué registros va.
+`maximo` para `i32`: La misma función con `T` cambiado por `i32`: el compilador ya sabe cómo se compara y cómo se pasa.
+Las cuentas: Cada tipo nuevo cuesta otra copia. Usar dos veces el mismo tipo no cuesta nada más.
 Java: Compila la función una sola vez, para cualquier objeto que se pueda comparar, y arregla cada llamada para que encaje.
 La definición de `maximo`: Esto sí es una función. `T` se cambia por su límite, `Comparable`, y se compila tal cual.
 Llamada 1: `maximo` con `int`: El método solo admite objetos. Los dos números se meten en cajas y, al volver, se comprueba de qué clase es la que llega y se saca el número.
@@ -63,10 +64,10 @@ C++ = Programa hecho
     Llamada 2: `maximo` con `int` = Compilada · apunta → cpp/programa/int
     Llamada 3: `maximo` con `std::string` = Compilada · apunta → cpp/programa/texto
     `maximo` para `int`, en el archivo 2 = 12 bytes · Símbolo: `_Z6maximoIiET_S0_S0_` · Instrucciones: endbr64; cmp edi,esi; mov eax,esi; cmovge eax,edi; ret
-    `maximo` para `std::string`, en el archivo 2 = 302 bytes · Símbolo: `_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_` · Instrucciones: Demasiadas para una línea: compara letra a letra y copia el texto
+    `maximo` para `std::string`, en el archivo 2 = 302 bytes · Símbolo: `_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_` · Instrucciones: Demasiadas para una línea: compara los textos y hace una copia del que gana
   El programa = 2 copias de `maximo` · Bytes de código: 314
     `maximo` para `int`, en el programa = 12 bytes · Símbolo: `_Z6maximoIiET_S0_S0_` · Instrucciones: endbr64; cmp edi,esi; mov eax,esi; cmovge eax,edi; ret · copia → cpp/archivo-1/int
-    `maximo` para `std::string`, en el programa = 302 bytes · Símbolo: `_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_` · Instrucciones: Demasiadas para una línea: compara letra a letra y copia el texto · copia → cpp/archivo-2/texto
+    `maximo` para `std::string`, en el programa = 302 bytes · Símbolo: `_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_` · Instrucciones: Demasiadas para una línea: compara los textos y hace una copia del que gana · copia → cpp/archivo-2/texto
   Las cuentas = 3 copias · Llamadas compiladas: 3 · Bytes de código de `maximo`: 326 · Bytes que quedan en el programa: 314
 Rust = Programa hecho
   La definición de `maximo` = `fn maximo<T: PartialOrd>(a: T, b: T) -> T { if a < b { b } else { a } }`
@@ -77,10 +78,10 @@ Rust = Programa hecho
     Llamada 3: `maximo` con `String` = Compilada · apunta → rust/programa/texto
   Las copias del proyecto = 2 copias de `maximo` · Bytes de código: 169
     `maximo` para `i32` = 8 bytes · Símbolo: `maximo::<i32>` · Instrucciones: mov eax,esi; cmp edi,esi; cmovg eax,edi; ret
-    `maximo` para `String` = 161 bytes · Símbolo: `maximo::<String>` · Instrucciones: Demasiadas para una línea: compara letra a letra y copia el texto
+    `maximo` para `String` = 161 bytes · Símbolo: `maximo::<String>` · Instrucciones: Demasiadas para una línea: compara los textos, devuelve el que gana sin copiar sus letras y libera el otro
   El programa = 2 copias de `maximo` · Bytes de código: 169
     `maximo` para `i32`, en el programa = 8 bytes · Símbolo: `maximo::<i32>` · Instrucciones: mov eax,esi; cmp edi,esi; cmovg eax,edi; ret · copia → rust/copias/int
-    `maximo` para `String`, en el programa = 161 bytes · Símbolo: `maximo::<String>` · Instrucciones: Demasiadas para una línea: compara letra a letra y copia el texto · copia → rust/copias/texto
+    `maximo` para `String`, en el programa = 161 bytes · Símbolo: `maximo::<String>` · Instrucciones: Demasiadas para una línea: compara los textos, devuelve el que gana sin copiar sus letras y libera el otro · copia → rust/copias/texto
   Las cuentas = 2 copias · Llamadas compiladas: 3 · Bytes de código de `maximo`: 169 · Bytes que quedan en el programa: 169
 Java = Programa hecho
   La definición de `maximo` = `static <T extends Comparable<T>> T maximo(T a, T b) { return a.compareTo(b) < 0 ? b : a; }` · transforma → java/maximo
@@ -96,16 +97,16 @@ C++: Escribe una copia de la función para cada tipo que se usa. Compila cada ar
 La definición de `maximo`: Un molde. Hasta que alguien lo usa con un tipo no hay ninguna función, y su código no ocupa nada.
 Archivo 1: Se compila solo. Las copias que necesita se escriben aquí dentro, aunque otro archivo tenga las mismas.
 Llamada 1: `maximo` con `int`: Salta a la copia de su tipo que ha quedado en el programa.
-`maximo` para `int`, en el archivo 1: La misma función con `T` cambiado por `int`: el compilador ya sabe cómo se compara y en qué registros va.
+`maximo` para `int`, en el archivo 1: La misma función con `T` cambiado por `int`: el compilador ya sabe cómo se compara y cómo se pasa.
 Archivo 2: Se compila solo. Las copias que necesita se escriben aquí dentro, aunque otro archivo tenga las mismas.
 Llamada 2: `maximo` con `int`: Salta a la copia de su tipo que ha quedado en el programa.
 Llamada 3: `maximo` con `std::string`: Salta a la copia de su tipo que ha quedado en el programa.
 `maximo` para `int`, en el archivo 2: Otro archivo traía la misma función con el mismo nombre. El enlazador se ha quedado con aquella, y esta no llega al programa.
-`maximo` para `std::string`, en el archivo 2: La misma función con `T` cambiado por `std::string`: el compilador ya sabe cómo se compara y en qué registros va.
+`maximo` para `std::string`, en el archivo 2: La misma función con `T` cambiado por `std::string`: el compilador ya sabe cómo se compara y cómo se pasa.
 El programa: Los archivos ya juntos. De cada función solo queda una, y todas las llamadas van a ella.
 `maximo` para `int`, en el programa: Había 2 iguales, una por archivo, y ha quedado esta.
-`maximo` para `std::string`, en el programa: La misma función con `T` cambiado por `std::string`: el compilador ya sabe cómo se compara y en qué registros va.
-Las cuentas: Cada tipo nuevo cuesta otra copia. Usar dos veces el mismo tipo no cuesta nada más.
+`maximo` para `std::string`, en el programa: La misma función con `T` cambiado por `std::string`: el compilador ya sabe cómo se compara y cómo se pasa.
+Las cuentas: Cada tipo nuevo cuesta otra copia en cada archivo que lo usa. Las repetidas se tiran al juntar el programa.
 Rust: Escribe una copia de la función para cada tipo que se usa. Compila el proyecto entero de una vez y le basta con una por tipo.
 La definición de `maximo`: Un molde con una condición: `T` tiene que poder compararse. Hasta que alguien lo usa con un tipo no hay código.
 Archivo 1: Lleva sus llamadas. La función que necesitan está en otro sitio, una vez para todos.
@@ -114,10 +115,11 @@ Archivo 2: Lleva sus llamadas. La función que necesitan está en otro sitio, un
 Llamada 2: `maximo` con `i32`: Salta a la copia de su tipo que ha quedado en el programa.
 Llamada 3: `maximo` con `String`: Salta a la copia de su tipo que ha quedado en el programa.
 Las copias del proyecto: Como `rustc` ve todos los archivos a la vez, sabe que esa copia ya la ha pedido otro y no la repite.
-`maximo` para `i32`: La misma función con `T` cambiado por `i32`: el compilador ya sabe cómo se compara y en qué registros va.
-`maximo` para `String`: La misma función con `T` cambiado por `String`: el compilador ya sabe cómo se compara y en qué registros va.
-`maximo` para `i32`, en el programa: La misma función con `T` cambiado por `i32`: el compilador ya sabe cómo se compara y en qué registros va.
-`maximo` para `String`, en el programa: La misma función con `T` cambiado por `String`: el compilador ya sabe cómo se compara y en qué registros va.
+`maximo` para `i32`: La misma función con `T` cambiado por `i32`: el compilador ya sabe cómo se compara y cómo se pasa.
+`maximo` para `String`: La misma función con `T` cambiado por `String`: el compilador ya sabe cómo se compara y cómo se pasa.
+`maximo` para `i32`, en el programa: La misma función con `T` cambiado por `i32`: el compilador ya sabe cómo se compara y cómo se pasa.
+`maximo` para `String`, en el programa: La misma función con `T` cambiado por `String`: el compilador ya sabe cómo se compara y cómo se pasa.
+Las cuentas: Cada tipo nuevo cuesta otra copia. Usar dos veces el mismo tipo no cuesta nada más.
 Java: Compila la función una sola vez, para cualquier objeto que se pueda comparar, y arregla cada llamada para que encaje.
 La definición de `maximo`: Esto sí es una función. `T` se cambia por su límite, `Comparable`, y se compila tal cual.
 Llamada 1: `maximo` con `int`: El método solo admite objetos. Los dos números se meten en cajas y, al volver, se comprueba de qué clase es la que llega y se saca el número.

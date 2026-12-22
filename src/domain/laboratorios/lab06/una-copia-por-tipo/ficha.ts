@@ -6,7 +6,7 @@ export const ficha: FichaDeMesa = {
   resumen:
     'La misma función genérica, `maximo`, compilada en C++, Rust y Java. Se ve qué escribe cada compilador al encontrarse con un tipo nuevo, qué hace con uno repetido y qué queda en el programa.',
   representa: [
-    'Las instrucciones, los símbolos y los tamaños son los que escriben GCC 15.2 con `-O2` y `rustc` 1.98.1 con `-O` en Linux de 64 bits.',
+    'Las instrucciones, los símbolos y los tamaños son los que escriben GCC 15.2 con `-O2` y `rustc` 1.98.1 con `-O` en Linux de 64 bits. En Rust, `maximo` está en una biblioteca (`--crate-type=lib`); en otra clase de proyecto, la copia de los textos puede medir algo más.',
     'Los archivos de C++ se compilan por separado, y el enlazador se queda con una función de cada símbolo repetido.',
     'El único método de Java, con su descriptor y su bytecode, y lo que javac 21 pone alrededor de cada llamada: las cajas, la comprobación de la clase y la vuelta al número.',
   ],
@@ -15,6 +15,8 @@ export const ficha: FichaDeMesa = {
     'Java tiene hechas de antemano las cajas de los enteros de −128 a 127. Una caja usada no siempre es una caja nueva.',
     'La JVM también compila a código de máquina, más tarde y solo lo que se usa mucho, y entonces puede ahorrarse las cajas de estas llamadas. Aquí se ve lo que escribe `javac`.',
     '`rustc` parte el proyecto en trozos para compilarlos a la vez. Si un proyecto usa genéricos de otro, cada uno puede acabar con sus copias.',
+    '`rustc` deja una sola función para dos tipos que dan las mismas instrucciones, como `i64` e `isize`. Con los siete de la mesa no ocurre.',
+    'Con −0,0 y con los NaN, Java puede elegir otro número, porque `compareTo` los pone en orden y `<` no.',
     'En C++, `extern template` evita que un archivo escriba copias que ya hace otro, y los módulos cambian el reparto.',
   ],
   fuentes: [

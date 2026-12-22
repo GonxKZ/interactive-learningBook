@@ -175,3 +175,25 @@ export function examinarConjetura(id: IdConjetura, caja: Caja, rebote: boolean):
     estados,
   };
 }
+
+const RECORDADOS = 64;
+const recordados = new Map<string, Examen>();
+
+/**
+ * El mismo examen, sin repetirlo para la misma caja y la misma frase. Mirar 160 000 estados tarda más de
+ * lo que dura un gesto del lector, y la respuesta es siempre la misma.
+ */
+export function examinarUnaVez(id: IdConjetura, caja: Caja, rebote: boolean): Examen {
+  const clave = JSON.stringify([
+    id,
+    caja.ancho,
+    caja.particulas.map(({ nombre, x, v }) => [nombre, x, v]),
+    rebote,
+  ]);
+  const sabido = recordados.get(clave);
+  if (sabido !== undefined) return sabido;
+  if (recordados.size >= RECORDADOS) recordados.clear();
+  const examen = examinarConjetura(id, caja, rebote);
+  recordados.set(clave, examen);
+  return examen;
+}

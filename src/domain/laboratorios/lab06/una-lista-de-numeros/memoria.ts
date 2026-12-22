@@ -37,8 +37,9 @@ export interface Memoria {
   readonly aparte: number;
 }
 
+// La de C++ y la de Rust empiezan las dos al principio de una línea: con los mismos bytes, las mismas líneas.
 const LISTA_EN_C = 0x55555555a310;
-const LISTA_EN_CPP = 0x55555556b2b0;
+const LISTA_EN_CPP = 0x55555556b2c0;
 const LISTA_EN_RUST = 0x5555555ae1c0;
 const LISTA_EN_JAVA = 0x601c1fee8;
 const CAJAS_YA_HECHAS = 0x7ffcca2e8;

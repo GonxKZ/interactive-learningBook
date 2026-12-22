@@ -1,0 +1,53 @@
+{
+  "id": "rx-munmap-y-derribos-de-tlb",
+  "titulo": "Usar una página y devolverla: lo que hay en el programa y lo que hace la máquina",
+  "archivo": "soltar.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=gnu23 -O2" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=gnu23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=gnu23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "maquina-intel",
+      "explica": "maquina",
+      "variante": "Intel 64, paginación de cuatro niveles",
+      "categoria": "norma",
+      "cita": { "recurso": "intel-2026-sdm-vol3a", "lugar": "§5.10" },
+      "lineas": [
+        {
+          "texto": "El procesador busca la página de `p` en la TLB. Si no está, recorre las tablas, y si la entrada está presente y permite escribir, apunta la traducción. Los permisos que guarda son los de todos los niveles juntos.",
+          "en": "p[0] = 1;",
+          "sigueEn": ["termino:tlb"]
+        },
+        {
+          "texto": "Antes de usar la traducción para escribir, la entrada de la tabla tiene que tener puesto el bit de página sucia. Si no lo tiene, lo pone el procesador en la memoria.",
+          "en": "p[0] = 1;"
+        },
+        {
+          "texto": "Dentro de `munmap`, el núcleo del sistema operativo borra la entrada de la tabla. Es una escritura corriente en la memoria, y la TLB no se entera.",
+          "en": "munmap(p, 4096);"
+        },
+        {
+          "texto": "Después ejecuta `INVLPG` con esa dirección, que borra las entradas de este núcleo y de ninguno más, y avisa a los otros núcleos que estén usando estas tablas para que hagan lo mismo.",
+          "en": "munmap(p, 4096);",
+          "sigueEn": ["termino:invalidacion-de-tlb"]
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "p[0] = 1;",
+      "contiene": "mov",
+      "texto": "La única instrucción del programa que toca la página. Todo lo que hace la TLB ocurre dentro de ella, sin dejar rastro en el código."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "munmap(p, 4096);",
+      "contiene": "munmap",
+      "texto": "Como es lo último que hace la función, GCC salta a `munmap` en vez de llamarla, y `munmap` volverá directamente a quien nos llamó. El 4096 ya está en su registro."
+    }
+  ]
+}

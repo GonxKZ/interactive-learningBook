@@ -1,0 +1,33 @@
+{
+  "id": "leer-ensamblador/salto-o-cmov",
+  "huella": "906e827c89d74bf15ec1ab4d3591ca9238c23d872787176d82785c65524b2b18",
+  "huellas": {
+    "manifiesto": "67f3b5f852c26c5ee2bc8937e15fc6c95c5256cfefd020c02b6a503877b51fc3",
+    "archivos": [
+      {
+        "nombre": "condicional.s",
+        "huella": "4062bc548cc0f47eeec7fabae79e85280b06c28770716b294f143e3f83881043"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "0eea863543960ccbbccbe4f4e026b41f71ee6c5a95dac4032e96bcc4248d6235"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:58:07.334Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra medir.c condicional.s -Wa,--noexecstack -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por número                     salto   cmov\nsumar los menores de 50, al azar      11.6    2.0\nel mayor de todos, al azar             1.1    2.0\nsumar los menores de 50, ordenados     2.5    2.3\n",
+      "errores": ""
+    }
+  ]
+}

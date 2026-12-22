@@ -1,0 +1,29 @@
+{
+  "id": "leer-un-programa/saltos",
+  "huella": "ed6b2ffd5ffe7956a68467b3aaac8b49315bb194da84cfb915d0c8963e2bfb20",
+  "huellas": {
+    "manifiesto": "a681fd1320c1bf2625a7c9207908f1491289eb9b20e0de93b85385650171e3a7",
+    "archivos": [
+      {
+        "nombre": "saltos.c",
+        "huella": "e332cbb5814bbf78e46ac37d387e5cea165ebb09dcf3508382b8f1665ce73775"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:55.134Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 saltos.c -o saltos && ./saltos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 3 4 quedan 0\n",
+      "errores": ""
+    }
+  ]
+}

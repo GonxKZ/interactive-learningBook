@@ -14,6 +14,7 @@ import type {
   Declarador,
   DeclaradorCompleto,
   DeclaradorFuncion,
+  Enumerador,
   Especificador,
   Expresion,
   IdDeTipo,
@@ -40,6 +41,7 @@ import {
   miembroDe,
   punteroA,
   referenciaA,
+  sinCv,
   SIN_CV,
   unirCv,
 } from './tipos.ts';
@@ -134,6 +136,8 @@ export interface Declarado {
   readonly sentencia: IdNodo;
   /** Depende de los parámetros de una plantilla. */
   readonly enPlantilla: boolean;
+  /** La clase en la que se declara, con sus dos puntos: `S::`. Vacío si está fuera de todas. */
+  readonly ruta: string;
   /** Palabras que hablan del nombre y no del tipo: `static`, `inline`, `constexpr`… */
   readonly sueltas: readonly string[];
 }
@@ -156,7 +160,11 @@ type Conocido =
 interface Contexto {
   /** La clase cuyos miembros se están leyendo. */
   readonly enClase: string | null;
+  /** Lo que lleva delante, visto desde fuera, un tipo que se defina aquí: `S::`. */
+  readonly ruta: string;
   readonly enPlantilla: boolean;
+  /** La sentencia no declara más que una clase: `struct S;`. */
+  readonly anuncia: boolean;
 }
 
 /** Combinaciones de palabras que forman un tipo fundamental, con el nombre que les da Clang. */
@@ -268,7 +276,8 @@ class Lector {
   sentencia(sentencia: Sentencia, contexto: Contexto): void {
     switch (sentencia.clase) {
       case 'declaracion': {
-        const base = this.base(sentencia.especificadores, contexto);
+        const anuncia = sentencia.declaradores.length === 0;
+        const base = this.base(sentencia.especificadores, { ...contexto, anuncia });
         for (const completo of sentencia.declaradores) {
           this.declaradorCompleto(completo, base, sentencia.especificadores, sentencia.id, contexto);
         }
@@ -324,10 +333,10 @@ class Lector {
     lectura: Lectura,
     nodo: IdNodo,
     sentencia: IdNodo,
-    { enPlantilla }: Contexto,
+    { enPlantilla, ruta }: Contexto,
     sueltas: readonly string[],
   ): void {
-    this.declarados.push({ nombre, que, lectura, nodo, sentencia, enPlantilla, sueltas });
+    this.declarados.push({ nombre, que, lectura, nodo, sentencia, enPlantilla, ruta, sueltas });
   }
 
   private declaradorCompleto(
@@ -342,40 +351,43 @@ class Lector {
       uno.clase === 'suelto' || uno.clase === 'almacenamiento' ? [uno.palabra] : [],
     );
     const esTypedef = palabras.includes('typedef');
-    const especial = this.especial(completo, base, nombre, contexto);
+    const especial = this.especial(completo, base, nombre);
+    // Una función amiga se declara dentro de la clase y no es suya.
+    const amiga = palabras.includes('friend');
+    const enClase = !amiga && (contexto.enClase !== null || nombre.includes('::'));
     const anterior = this.errores.length;
     const leida = this.lectura(completo.declarador, base, completo.id, contexto);
-    const lectura = esTypedef ? leida : this.conLimiteDelInicializador(leida, completo);
+    const conLimite = esTypedef ? leida : this.conLimiteDelInicializador(leida, completo);
+    // Un objeto `constexpr` es además `const` ([dcl.constexpr] ¶6; en C, §6.7.2 ¶16).
+    const lectura =
+      palabras.includes('constexpr') && conLimite.tipo !== null
+        ? { ...conLimite, tipo: calificar(conLimite.tipo, ['const']) }
+        : conLimite;
     const { tipo } = lectura;
-    let que: ClaseDeDeclarado = contexto.enClase === null ? 'variable' : 'miembro';
+    let que: ClaseDeDeclarado = enClase ? 'miembro' : 'variable';
     if (esTypedef) que = 'alias';
     else if (especial !== null) que = especial;
-    else if (tipo?.clase === 'funcion') que = contexto.enClase === null ? 'funcion' : 'metodo';
+    else if (tipo?.clase === 'funcion') que = enClase ? 'metodo' : 'funcion';
     if (tipo !== null && this.errores.length === anterior) {
       this.comprobar(tipo, que, completo, palabras, nombre);
     }
-    const constante = palabras.includes('constexpr') || (tipo !== null && cvDe(tipo).includes('const'));
-    this.declarar(
-      nombre,
-      esTypedef
-        ? { clase: 'alias', tipo }
-        : { clase: 'valor', tipo, valor: constante ? this.valorDelInicializador(completo) : null },
-      contexto,
-    );
+    const constante = tipo !== null && cvDe(tipo).includes('const');
+    if (!amiga) {
+      const valor = constante ? this.valorDelInicializador(completo) : null;
+      this.declarar(nombre, esTypedef ? { clase: 'alias', tipo } : { clase: 'valor', tipo, valor }, contexto);
+    }
     this.anotar(nombre, que, lectura, completo.id, sentencia, contexto, palabras);
     if (completo.inicializador !== null) this.tiposDentroDe(completo.inicializador, contexto);
   }
 
-  /** Un constructor o un destructor: no llevan tipo delante, y su nombre es el de la clase. */
+  /** Un constructor o un destructor: son funciones que no llevan tipo delante. */
   private especial(
-    completo: DeclaradorCompleto,
+    { declarador }: DeclaradorCompleto,
     base: Base,
     nombre: string,
-    { enClase }: Contexto,
   ): 'constructor' | 'destructor' | null {
-    if (base.nodos.length > 0 || enClase === null || completo.declarador.forma !== 'funcion') return null;
-    if (nombre === enClase) return 'constructor';
-    return nombre === `~${enClase}` ? 'destructor' : null;
+    if (base.nodos.length > 0 || declarador.forma !== 'funcion') return null;
+    return nombre.includes('~') ? 'destructor' : 'constructor';
   }
 
   /** `int a[] = {1, 2, 3};`: los elementos se cuentan en el inicializador ([dcl.array] ¶7). */
@@ -417,7 +429,7 @@ class Lector {
     }
     const cv = { variable: 'una variable', miembro: 'un miembro' };
     if (tipo.clase === 'funcion') {
-      const suelta = que === 'funcion' || palabras.includes('static') || palabras.includes('friend');
+      const suelta = que === 'funcion' || palabras.includes('static');
       if (esDeMiembro(tipo) && suelta) {
         this.error(
           `\`${nombre}\` no se llama sobre ningún objeto, así que no puede llevar \`const\` ni \`&\` detrás de sus parámetros: esas marcas hablan del objeto.`,
@@ -559,9 +571,13 @@ class Lector {
     if (this.lenguaje !== 'c' || cv.length === 0) return;
     const sitio = { desde: especificadores[0]?.desde ?? 0, hasta: especificadores.at(-1)?.hasta ?? 0 };
     if (tipo.clase === 'funcion') {
-      this.error(`En C, \`${cv.join(' ')}\` no puede calificar una función.`, '§6.7.4.1', sitio);
+      this.error(
+        `Calificar una función con \`${cv.join(' ')}\` no tiene ningún significado definido en C.`,
+        '§6.7.4.1 ¶10',
+        sitio,
+      );
     } else if (cv.includes('restrict') && (tipo.clase !== 'puntero' || tipo.a.clase === 'funcion')) {
-      this.error('`restrict` solo tiene sentido en un puntero a un objeto.', '§6.7.4.1', sitio);
+      this.error('`restrict` solo puede calificar a un puntero a un objeto.', '§6.7.4.1 ¶2', sitio);
     }
   }
 
@@ -602,35 +618,73 @@ class Lector {
         uno.tipo === null
           ? this.tipoDeExpresion(uno.expresion, escrito)
           : this.idDeTipo(uno.tipo, contexto).tipo;
+      if (uno.palabra === 'typeof_unqual') return { tipo: tipo && sinCv(tipo), escrito, alias: null };
+      if (uno.palabra === '_Atomic') return { tipo: this.atomico(tipo, uno), escrito, alias: null };
       return { tipo, escrito, alias: tipo?.clase === 'expresion' ? null : tipo };
     }
     if (uno.clave !== null) return { ...this.clase(uno, contexto), alias: null };
     return this.nombreDeTipo(uno.nombre, uno.dependiente);
   }
 
+  /** `_Atomic(T)`: la versión atómica de `T`, que tiene que ser un tipo sin calificar (§6.7.3.5 ¶3). */
+  private atomico(tipo: Tipo | null, sitio: NodoBase): Tipo | null {
+    if (tipo === null) return null;
+    if (tipo.clase === 'array' || tipo.clase === 'funcion' || cvDe(tipo).length > 0) {
+      this.error(
+        'Entre los paréntesis de `_Atomic` no puede ir un array, ni una función, ni un tipo con calificadores.',
+        '§6.7.3.5 ¶3',
+        sitio,
+      );
+      return null;
+    }
+    return calificar(tipo, ['_Atomic']);
+  }
+
   /** `struct S`, con su definición o sin ella. */
   private clase(
-    { nombre, clave, miembros }: Extract<Especificador, { clase: 'nombre' }>,
+    { nombre, clave, miembros, enumeradores, conAmbito }: Extract<Especificador, { clase: 'nombre' }>,
     contexto: Contexto,
   ): { tipo: Tipo; escrito: string } {
     const llamada = nombre === '' ? '(sin nombre)' : nombre;
-    const conClave = this.lenguaje === 'c' ? `${clave ?? 'struct'} ${llamada}` : llamada;
-    const completa = miembros !== null || clave === 'enum' || this.completas.has(llamada);
-    if (completa) this.completas.add(llamada);
-    const tipo: Nombrado = { clase: 'nombrado', nombre: conClave, clave, completo: completa, cv: SIN_CV };
+    const conClave = this.lenguaje === 'c' ? `${clave ?? ''} ${llamada}` : llamada;
+    const anterior = this.buscar(conClave);
+    // `struct S` a secas, si `S` ya es una clase, es esa misma ([basic.lookup.elab] ¶2).
+    if (miembros === null && enumeradores === null && anterior?.clase === 'clase')
+      return { tipo: anterior.tipo, escrito: conClave };
+    // Un `struct D*` dentro de una clase anuncia una clase de fuera ([dcl.type.elab] ¶3). En C, hasta la que
+    // se define dentro de otra es como si estuviera fuera.
+    const deDentro = miembros !== null || enumeradores !== null || contexto.anuncia;
+    const completo = this.lenguaje === 'cpp' && deDentro ? contexto.ruta + llamada : conClave;
+    const completa = miembros !== null || clave === 'enum' || this.completas.has(completo);
+    if (completa) this.completas.add(completo);
+    const tipo: Nombrado = { clase: 'nombrado', nombre: completo, clave, completo: completa, cv: SIN_CV };
     if (nombre !== '') {
-      const anterior = this.buscar(conClave);
-      if (anterior?.clase === 'clase') this.completar(conClave, tipo);
-      else this.declarar(conClave, { clase: 'clase', tipo }, contexto);
+      if (anterior?.clase === 'clase' && anterior.tipo.nombre === completo) this.completar(conClave, tipo);
+      else if (deDentro) this.declarar(conClave, { clase: 'clase', tipo }, contexto);
+      else this.ambitos[0]?.set(conClave, { clase: 'clase', tipo });
     }
-    if (miembros !== null && clave !== 'enum') {
+    if (enumeradores !== null && !conAmbito) this.enumeradores(enumeradores, tipo, contexto);
+    if (miembros !== null) {
       this.ambitos.push(new Map<string, Conocido>());
       const antes = this.declarados.length;
-      for (const miembro of miembros) this.sentencia(miembro, { ...contexto, enClase: nombre });
-      if (dejaDatosSinValor(miembros, this.declarados.slice(antes))) this.sinValorInicial.add(conClave);
-      this.ambitos.pop();
+      for (const miembro of miembros)
+        this.sentencia(miembro, { ...contexto, enClase: nombre, ruta: `${completo}::`, anuncia: false });
+      if (dejaDatosSinValor(miembros, this.declarados.slice(antes))) this.sinValorInicial.add(completo);
+      // Desde fuera, lo de dentro se nombra con la clase delante: `S::T::tipo`.
+      const suyos = this.ambitos.pop() ?? new Map<string, Conocido>();
+      for (const [suyo, conocido] of suyos) this.ambitos.at(-1)?.set(`${nombre}::${suyo}`, conocido);
     }
     return { tipo, escrito: conClave };
+  }
+
+  /** Cada nombre vale lo que diga su `=`, o uno más que el anterior ([dcl.enum] ¶2). */
+  private enumeradores(lista: readonly Enumerador[], tipo: Tipo, contexto: Contexto): void {
+    let siguiente: number | null = 0;
+    for (const { nombre, valor } of lista) {
+      if (valor !== null) siguiente = this.evaluar(valor);
+      this.declarar(nombre, { clase: 'valor', tipo, valor: siguiente }, contexto);
+      if (siguiente !== null) siguiente += 1;
+    }
   }
 
   private completar(nombre: string, tipo: Nombrado): void {
@@ -934,10 +988,11 @@ class Lector {
         return expresion.operador === 'sizeof...' || this.quedaAbierta(expresion.operando);
       case 'binaria':
         return this.quedaAbierta(expresion.izquierda) || this.quedaAbierta(expresion.derecha);
+      case 'condicional':
+        return [expresion.condicion, expresion.siEs, expresion.siNo].some((una) => this.quedaAbierta(una));
       case 'literal':
         return false;
       case 'sufija':
-      case 'condicional':
       case 'llamada':
       case 'indice':
       case 'acceso':
@@ -965,7 +1020,13 @@ class Lector {
         const valor = this.evaluar(expresion.operando);
         if (valor === null) return null;
         if (expresion.operador === '-') return -valor;
+        if (expresion.operador === '!') return valor === 0 ? 1 : 0;
         return expresion.operador === '+' ? valor : null;
+      }
+      case 'condicional': {
+        const condicion = this.evaluar(expresion.condicion);
+        if (condicion === null) return null;
+        return this.evaluar(condicion === 0 ? expresion.siNo : expresion.siEs);
       }
       case 'binaria': {
         const izquierda = this.evaluar(expresion.izquierda);
@@ -973,7 +1034,6 @@ class Lector {
         return izquierda === null || derecha === null ? null : operar(expresion.operador, izquierda, derecha);
       }
       case 'sufija':
-      case 'condicional':
       case 'llamada':
       case 'indice':
       case 'acceso':
@@ -995,6 +1055,29 @@ const tipoDentro = (tipo: Tipo): Tipo => {
 
 const esVoidSinCv = (tipo: Tipo | null): boolean => tipo !== null && esVoid(tipo) && cvDe(tipo).length === 0;
 
+/** Con estos operadores solo se responde por números que caben en un `int` y no son negativos. */
+const cabe = (valor: number): boolean => valor >= 0 && valor < 2 ** 31;
+
+function operarBits(operador: string, izquierda: number, derecha: number): number | null {
+  if (!cabe(izquierda) || !cabe(derecha)) return null;
+  switch (operador) {
+    case '&':
+      return izquierda & derecha;
+    case '|':
+      return izquierda | derecha;
+    case '^':
+      return izquierda ^ derecha;
+    case '>>':
+      return derecha < 32 ? izquierda >> derecha : null;
+    case '<<': {
+      const corrido = izquierda * 2 ** derecha;
+      return cabe(corrido) ? corrido : null;
+    }
+    default:
+      return null;
+  }
+}
+
 function operar(operador: string, izquierda: number, derecha: number): number | null {
   switch (operador) {
     case '+':
@@ -1007,13 +1090,35 @@ function operar(operador: string, izquierda: number, derecha: number): number | 
       return derecha === 0 ? null : Math.trunc(izquierda / derecha);
     case '%':
       return derecha === 0 ? null : izquierda % derecha;
+    case '<':
+      return Number(izquierda < derecha);
+    case '>':
+      return Number(izquierda > derecha);
+    case '<=':
+      return Number(izquierda <= derecha);
+    case '>=':
+      return Number(izquierda >= derecha);
+    case '==':
+      return Number(izquierda === derecha);
+    case '!=':
+      return Number(izquierda !== derecha);
+    case '&&':
+      return Number(izquierda !== 0 && derecha !== 0);
+    case '||':
+      return Number(izquierda !== 0 || derecha !== 0);
     default:
-      return null;
+      return operarBits(operador, izquierda, derecha);
   }
 }
 
-/** El valor de un literal entero de C: decimal, hexadecimal, binario u octal, con separadores y sufijos. */
+/**
+ * El valor de un literal: `true` y `false`, un carácter ASCII sin escapes, o un entero decimal, hexadecimal,
+ * binario u octal, con separadores y sufijos. `null` si es otra cosa.
+ */
 export function valorDeLiteral(texto: string, forma: string): number | null {
+  if (forma === 'booleano') return Number(texto === 'true');
+  if (forma === 'caracter')
+    return /^(?:u8|u|U|L)?'([ -&(-[\]-~])'$/u.exec(texto)?.[1]?.codePointAt(0) ?? null;
   if (forma !== 'entero') return null;
   const cifras = texto.replace(/'/gu, '').replace(/(?:[uUlLzZ]|wb|WB)+$/u, '');
   if (/^0[xXbB]/u.test(cifras)) return Number(cifras);
@@ -1095,7 +1200,7 @@ function sinCompletar(tipo: Tipo): string | null {
 export function entender(analisis: Analisis): Significado {
   const lector = new Lector(analisis);
   for (const sentencia of analisis.sentencias)
-    lector.sentencia(sentencia, { enClase: null, enPlantilla: false });
+    lector.sentencia(sentencia, { enClase: null, ruta: '', enPlantilla: false, anuncia: false });
   const deSintaxis = analisis.errores.map((error) => ({ ...error, regla: null }));
   const errores = [...deSintaxis, ...lector.errores].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
   return { declarados: lector.declarados, tipos: lector.tipos, errores };

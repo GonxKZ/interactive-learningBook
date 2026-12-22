@@ -4,7 +4,7 @@ La última línea es `T * x;` en los dos programas. Mira qué hace con ella el a
 ── `T` es un tipo
 1. [Leer `using`] Lee `using`: lo que viene es un nombre nuevo.
      · texto arbol simbolo-1 nodo-1
-2. [Leer `T`] Encuentra el nombre que se declara, `T`. Desde aquí se lee hacia fuera.
+2. [Leer `T`] Lee el nombre nuevo, `T`.
      · texto arbol simbolo-2 nodo-2 nodo-1 frase-1
 3. [Leer `=`] Lee `=`. Lo que hay detrás es lo que ese nombre va a significar.
      · texto simbolo-3

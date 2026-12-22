@@ -355,6 +355,7 @@ export const analizando: Maquina<Analizando> = {
     const texto = textoDelPaso(estudio, paso);
     if (texto !== '') return `Leer ${codigo(texto)}`;
     if (paso.clase === 'aplica-prefijo') return 'Aplicar lo que estaba pendiente';
+    if (paso.clase === 'error') return 'Seguir leyendo';
     if (paso.clase === 'hueco') return 'Pasar por el hueco del nombre';
     return estudio.nombres.some(({ pasoDelTipo }) => pasoDelTipo === estado.pasos)
       ? 'Llegar al tipo base'

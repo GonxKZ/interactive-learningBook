@@ -23,6 +23,7 @@ export function contarPaso(estudio: Estudio, numero: number): string {
     case 'prefijo':
       return `Lee ${leido} y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.`;
     case 'nombre':
+      if (esNombreNuevo(estudio, paso)) return `Lee el nombre nuevo, ${leido}.`;
       return estaEnParametro(estudio, paso)
         ? `Encuentra el nombre del parámetro, ${leido}. Es para quien escribe la función: no entra en el tipo.`
         : `Encuentra el nombre que se declara, ${leido}. Desde aquí se lee hacia fuera.`;
@@ -33,9 +34,9 @@ export function contarPaso(estudio: Estudio, numero: number): string {
     case 'abre-parametros':
       return `Hay un \`(\` detrás de lo que ya tenía, así que es una función.${loQueSeSabe(estudio, numero)} Ahora vienen sus parámetros.`;
     case 'separador':
-      return nodo?.regla === 'sentencia' && nodo.clase === 'declaracion'
-        ? 'Lee la coma: viene otro nombre, con sus propios `*` y sus propios corchetes. Del anterior solo hereda el tipo base.'
-        : 'Lee la coma: viene otro parámetro.';
+      return 'Lee la coma: viene otro parámetro.';
+    case 'otro-nombre':
+      return 'Lee la coma: viene otro nombre, con sus propios `*` y sus propios corchetes. Del anterior solo hereda el tipo base.';
     case 'cierra-parametros':
       return `Lee ${leido}: la lista de parámetros está completa.${loQueSeSabe(estudio, numero)}`;
     case 'retorno-final':
@@ -76,10 +77,8 @@ export function contarPaso(estudio: Estudio, numero: number): string {
       return 'Lee `}`: la clase está completa, y desde aquí se pueden declarar objetos suyos.';
     case 'etiqueta':
       return `Lee ${leido}. No declara ningún nombre.`;
-    case 'error': {
-      const error = estudio.errores.find((uno) => uno.regla === null && uno.paso === numero);
-      return `Aquí se para. ${error?.mensaje ?? 'Lo que viene no encaja.'}`;
-    }
+    case 'error':
+      return `Aquí se para. ${analisis.fallos.get(numero)?.mensaje ?? ''}`;
   }
 }
 
@@ -95,6 +94,13 @@ function estaEnParametro({ analisis }: Estudio, { nodo }: Paso): boolean {
     if (analisis.nodos[actual]?.regla === 'parametro') return true;
   }
   return false;
+}
+
+/** ¿Es el nombre de un `using` o de un `concept`? Desde él no se lee hacia fuera: lo que significa va detrás. */
+function esNombreNuevo({ analisis }: Estudio, { nodo }: Paso): boolean {
+  const padre = analisis.padres[nodo ?? ''] ?? '';
+  const pasoDelPadre = analisis.pasos[analisis.momentos[padre]?.abre ?? -1];
+  return pasoDelPadre?.clase === 'alias';
 }
 
 export function textoDelPaso({ analisis }: Estudio, { simbolos }: Paso): string {
@@ -127,9 +133,14 @@ function contarFinDeDeclarador(
     return `${final}. ${textoDe(suyo.frase)}.`;
   }
   if (nodo?.regla === 'parametro') {
-    return `El parámetro ${trozo(analisis.texto, nodo)} es ${parametros.get(nodo.id) ?? 'de un tipo que no se entiende'}.`;
+    // Su valor por omisión, si lo tiene, viene después.
+    const escrito = trozo(analisis.texto, {
+      desde: nodo.desde,
+      hasta: Math.max(nodo.declarador.hasta, ...nodo.especificadores.map(({ hasta }) => hasta)),
+    });
+    return `El parámetro ${escrito} es ${parametros.get(nodo.id) ?? 'de un tipo que no se entiende'}.`;
   }
-  return nodo === undefined ? 'El tipo está leído.' : `El tipo ${trozo(analisis.texto, nodo)} está leído.`;
+  return nodo === undefined ? 'Con esto ya está leído.' : `Ya está leído ${trozo(analisis.texto, nodo)}.`;
 }
 
 function contarExpresion(nodo: Nodo | undefined, estudio: Estudio): string {
@@ -162,10 +173,11 @@ const HABLAN_DEL_NOMBRE: Readonly<Record<string, string>> = {
   inline: 'permite que la definición esté repetida en varios archivos',
   virtual: 'deja que una clase derivada ponga su propia versión',
   explicit: 'impide que el constructor se use sin escribirlo',
-  constexpr: 'permite calcularlo al compilar',
   consteval: 'obliga a calcularla al compilar',
   constinit: 'exige que su valor inicial se calcule al compilar',
   friend: 'da permiso para ver lo privado de la clase',
+  register: 'pide que la variable esté a mano, y prohíbe tomar su dirección',
+  _Noreturn: 'promete que la función no vuelve a quien la llamó',
 };
 
 function contarEspecificador(nodo: Especificador, estudio: Estudio): string {
@@ -178,29 +190,71 @@ function contarEspecificador(nodo: Especificador, estudio: Estudio): string {
       return `Lee ${escrito} entre los especificadores: califica al tipo base, da igual que esté delante o detrás de él.`;
     case 'almacenamiento':
     case 'suelto': {
-      const palabra = /^\w+/u.exec(nodo.palabra)?.[0] ?? '';
-      return `Lee ${escrito}: ${HABLAN_DEL_NOMBRE[palabra] ?? 'habla del nombre'}. No entra en el tipo.`;
+      const deOtroLenguaje = nodo.palabra.startsWith('extern "')
+        ? 'hace que el enlazador busque el nombre como lo escribe C, sin los tipos de los parámetros'
+        : 'habla del nombre';
+      if (nodo.palabra === 'constexpr')
+        return `Lee ${escrito}: su valor se puede calcular al compilar. Si es una variable, además la hace \`const\`.`;
+      return `Lee ${escrito}: ${HABLAN_DEL_NOMBRE[nodo.palabra] ?? deOtroLenguaje}. No entra en el tipo.`;
     }
     case 'nombre':
-      if (nodo.miembros !== null)
-        return `Con la clase ${codigo(nodo.nombre)} definida, ese nombre ya es un tipo.`;
-      if (nodo.clave !== null) return `Lee ${escrito}: el nombre de una clase, que hace de tipo base.`;
+      if (nodo.clave !== null) return contarClase(nodo, escrito, estudio);
       if (nodo.dependiente)
         return `Lee ${escrito}: \`typename\` avisa de que ese nombre, que depende de la plantilla, es un tipo.`;
       return contarNombreDeTipo(nodo, escrito, estudio);
     case 'marcador':
       return `Lee ${escrito}: el tipo base lo pondrá el compilador.`;
     case 'decltype':
-      return `Lee ${escrito}: el tipo base es el que tenga esa expresión.`;
+      if (nodo.tipo === null) return `Lee ${escrito}: el tipo base es el que tenga esa expresión.`;
+      return nodo.palabra === '_Atomic'
+        ? `Lee ${escrito}: el tipo base es la versión atómica del que hay entre los paréntesis.`
+        : `Lee ${escrito}: el tipo base es el que hay entre los paréntesis.`;
     case 'atributo':
       return `Lee ${escrito}, un atributo. No cambia el tipo.`;
   }
 }
 
-function contarNombreDeTipo(nodo: EspecificadorNombrado, escrito: string, { analisis }: Estudio): string {
-  const { nodos, lenguaje } = analisis;
-  if (nombreDeLaBiblioteca(nodo.nombre.replace(/<.*/su, ''), lenguaje) !== null) {
+/** `struct S`, `union U { … }`, `enum E`: se define, se anuncia o se usa. */
+function contarClase(nodo: EspecificadorNombrado, escrito: string, { analisis }: Estudio): string {
+  const { nombre, clave, miembros, enumeradores, id } = nodo;
+  if (miembros !== null) {
+    if (nombre === '')
+      return 'La clase está definida. No tiene nombre, así que solo sirve para lo que se declare aquí.';
+    return analisis.lenguaje === 'c'
+      ? `La clase está definida: \`${clave ?? ''} ${nombre}\` ya es un tipo completo.`
+      : `Con la clase ${codigo(nombre)} definida, ese nombre ya es un tipo completo.`;
+  }
+  if (enumeradores !== null) return `Lee ${escrito}: define un tipo y los nombres de sus valores.`;
+  const sentencia = analisis.nodos[analisis.padres[id] ?? ''];
+  const seAnuncia =
+    sentencia?.regla === 'sentencia' &&
+    sentencia.clase === 'declaracion' &&
+    sentencia.declaradores.length === 0;
+  const que = clave === 'enum' ? 'un `enum`' : 'una clase';
+  return seAnuncia
+    ? `Lee ${escrito}: anuncia que hay ${que} con ese nombre, y deja su definición para otro sitio.`
+    : `Lee ${escrito}: el nombre de ${que}, que hace de tipo base.`;
+}
+
+function contarNombreDeTipo(
+  nodo: EspecificadorNombrado,
+  escrito: string,
+  { analisis, errores }: Estudio,
+): string {
+  const { nodos, lenguaje, sentencias } = analisis;
+  const sinDeclarar = errores.some(
+    ({ regla, desde, hasta }) => regla === null && desde === nodo.desde && hasta === nodo.hasta,
+  );
+  if (sinDeclarar) {
+    return `Lee ${escrito}, que nadie ha declarado. Detrás viene otro nombre, así que lo toma por un tipo y avisa.`;
+  }
+  const sinLosArgumentos = nodo.nombre.replace(/<.*/su, '');
+  if (nombreDeLaBiblioteca(sinLosArgumentos, lenguaje) !== null) {
     return `Lee ${escrito}, un tipo de la biblioteca estándar, que hace de tipo base.`;
+  }
+  const conUsing = sentencias.some((uno) => uno.clase === 'etiqueta' && uno.palabra.startsWith('using'));
+  if (conUsing && nombreDeLaBiblioteca(`std::${sinLosArgumentos}`, lenguaje) !== null) {
+    return `Lee ${escrito}, un tipo de la biblioteca estándar que se ve sin \`std::\` por el \`using\` de arriba.`;
   }
   const dePlantilla = Object.values(nodos).some(
     (uno) => uno.regla === 'parametro-de-plantilla' && uno.nombre === nodo.nombre,
@@ -284,6 +338,11 @@ export function contarNodo(nodo: Nodo, texto: string): Contado {
       return contado('Expresión', 'Un valor: el tamaño de un array, un valor inicial o una cuenta.');
     case 'especificador':
       return contarClaseDeEspecificador(nodo);
+    case 'enumerador':
+      return contado(
+        'Enumerador',
+        'Uno de los valores con nombre de un `enum`. Si no dice cuánto vale, vale uno más que el anterior.',
+      );
     case 'declarador':
       return contarDeclarador(nodo);
     case 'parametro':

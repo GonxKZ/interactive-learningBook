@@ -34,7 +34,7 @@ La función recibe `T&& x` en los dos programas. Cambia de sitio la palabra `tem
      · texto arbol simbolo-16 nodo-5 nodo-3
 16. [Leer `}`] Lee `}`: la clase está completa, y desde aquí se pueden declarar objetos suyos.
      · texto arbol simbolo-17 nodo-2
-17. [Cerrar lo que está completo] Con la clase `Caja` definida, ese nombre ya es un tipo.
+17. [Cerrar lo que está completo] Con la clase `Caja` definida, ese nombre ya es un tipo completo.
 18. [Leer `;`] Lee `;` y da la sentencia por terminada.
      · texto arbol simbolo-18 nodo-1
 
@@ -180,7 +180,7 @@ tipo-1 · El tipo de `meter` = `void (T &&)`
      · texto arbol simbolo-16 nodo-5
 16. [Leer `}`] Lee `}`: la clase está completa, y desde aquí se pueden declarar objetos suyos.
      · texto arbol simbolo-17 nodo-4
-17. [Cerrar lo que está completo] Con la clase `Caja` definida, ese nombre ya es un tipo.
+17. [Cerrar lo que está completo] Con la clase `Caja` definida, ese nombre ya es un tipo completo.
 18. [Leer `;`] Lee `;` y da la sentencia por terminada.
      · texto arbol simbolo-18 nodo-3 nodo-1
 

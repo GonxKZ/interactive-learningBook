@@ -76,6 +76,59 @@ describe('lo que hace el lector, y lo que no procede', () => {
     await expect(guiones.join('\n')).toMatchFileSnapshot('relatos/lector-analizar.txt');
   });
 
+  /** Todos los pasos del analizador contados uno a uno, y las piezas al final. */
+  const deCorrido = (texto: string, lenguaje: 'cpp' | 'c' = 'cpp'): string => {
+    const configuracion = { actividad: 'analizar', lenguaje, texto } as const;
+    let estado = motor.iniciar(configuracion);
+    const guion: Accion[] = [];
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      guion.push(accion);
+      ({ estado } = motor.reducir(estado, accion));
+    }
+    return seguir(configuracion, guion);
+  };
+
+  it('al analizar, cada clase de paso y de palabra', async () => {
+    const guiones = [
+      deCorrido(
+        'template <class T> concept Vale = sizeof(T) > 1; struct B {}; template <class T, class... Ts> requires Vale<T> struct S : B { public: S(); S(int) : n(1) {} ~S() = default; static T n; mutable char m; virtual int f(Ts... a) const = 0; typename T::tipo t; };',
+      ),
+      deCorrido('template <class T> concept Vale = sizeof(T) > 1; void f(Vale auto a) requires true;'),
+      deCorrido('using namespace std; string s; std::vector<int> v; using X = int (*)(X); X x;'),
+      deCorrido('enum E { a, b = 3 }; enum class F; E e; extern F g(E = a);'),
+      deCorrido(
+        'inline constexpr int a = 1; consteval int b(); constinit int c{2}; struct T { explicit T(int); friend void d(T); }; thread_local decltype(a) e(3); [[maybe_unused]] alignas(8) auto f = &a;',
+      ),
+      deCorrido('int T, x; T * x; T & x; T && x; T + x; f(x); decltype(auto) y = (x);'),
+      deCorrido('extern "C" int f(void); struct S; int S::*p; bool S::*(*q)[2];'),
+      deCorrido('int *const *volatile a, &&b(char *, bool), (&c)[2]; int d'),
+      deCorrido('int f(int, 3); int (*g; int &h, @; cosa z; 4 5;'),
+      deCorrido(
+        'typedef struct S { int n; } S; static _Atomic(int) a; typeof(S *) b; struct { int m; } c; struct S d; register enum E e; _Noreturn void f(int [static 2]);',
+        'c',
+      ),
+      deCorrido('struct S;'),
+      deCorrido('S {'),
+    ];
+    await expect(guiones.join('\n')).toMatchFileSnapshot('relatos/lector-analizar-todo.txt');
+  });
+
+  it('un error a medio leer deja sus nodos abiertos, y se ven en cada paso', async () => {
+    const configuracion = {
+      actividad: 'analizar',
+      lenguaje: 'cpp',
+      texto: 'int (*f)(int *a, 3), b;',
+    } as const;
+    const vistas: string[] = [];
+    let estado = motor.iniciar(configuracion);
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      const contado = contarPaso(motor, estado, accion);
+      ({ estado } = contado);
+      vistas.push(contado.texto, contarPiezas(motor, estado));
+    }
+    await expect(vistas.join('\n')).toMatchFileSnapshot('relatos/lector-analizar-un-error.txt');
+  });
+
   it('al leer', async () => {
     const texto = 'int *(*(*f)(int))[2][3];';
     const configuracion = { actividad: 'leer', lenguaje: 'cpp', texto, recetas: true } as const;

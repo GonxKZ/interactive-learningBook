@@ -10,7 +10,7 @@ import { hijosDe } from '../comun/arbol.ts';
 import type { Declarador, IdNodo } from '../comun/arbol.ts';
 import { fraseDe, fraseDeParametro } from '../comun/frase.ts';
 import type { Fragmento } from '../comun/frase.ts';
-import type { Lenguaje } from '../comun/lexico.ts';
+import type { ErrorDeAnalisis, Lenguaje } from '../comun/lexico.ts';
 import { entender } from '../comun/significado.ts';
 import type { Declarado, ErrorDeSignificado, Lectura } from '../comun/significado.ts';
 
@@ -61,7 +61,7 @@ function calcular(texto: string, lenguaje: Lenguaje): Estudio {
     for (const indice of paso.simbolos) leido = Math.max(leido, simbolos[indice]?.hasta ?? 0);
     return {
       leido,
-      cierra: ['fin-de-declarador', 'fin-de-sentencia', 'error', 'inicializador'].includes(paso.clase),
+      cierra: ['fin-de-declarador', 'fin-de-sentencia', 'inicializador'].includes(paso.clase),
     };
   });
   const parametros = new Map<IdNodo, string>();
@@ -81,12 +81,17 @@ function calcular(texto: string, lenguaje: Lenguaje): Estudio {
     nombres,
     parametros,
     errores: errores.map((error) => {
-      const paso = alcance.findIndex(({ leido: hasta, cierra }) => cierra && hasta >= error.hasta);
-      return { ...error, paso: paso === -1 ? pasos.length - 1 : paso };
+      const [enSuPaso] = [...analisis.fallos].find(([, fallo]) => esElMismo(fallo, error)) ?? [];
+      const alCerrar = alcance.findIndex(({ leido: hasta, cierra }) => cierra && hasta >= error.hasta);
+      return { ...error, paso: enSuPaso ?? (alCerrar === -1 ? pasos.length - 1 : alCerrar) };
     }),
     hijos: new Map(Object.values(nodos).map((nodo) => [nodo.id, hijosDe(nodo).map(({ id }) => id)])),
   };
 }
+
+/** Dos errores en el mismo sitio y con el mismo mensaje son el mismo. */
+const esElMismo = (uno: ErrorDeAnalisis, otro: ErrorDeAnalisis): boolean =>
+  uno.desde === otro.desde && uno.hasta === otro.hasta && uno.mensaje === otro.mensaje;
 
 /** El último nombre que declara el texto: el que se lee, se escribe o se desmonta en la mesa. */
 export const ultimoNombre = ({ nombres }: Estudio): NombreEstudiado | null => nombres.at(-1) ?? null;

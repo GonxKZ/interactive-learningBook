@@ -182,10 +182,23 @@ const SIGNOS_LARGOS = [
 
 const SIGNOS_SUELTOS = '{}[]();:,.?*&+-~!/%<>^|=#';
 
-const LETRA = /[A-Za-z_]/u;
+/** Un nombre: letras de cualquier alfabeto, cifras y `_`, sin empezar por cifra ([lex.name] ¶1). */
+const NOMBRE = /^[\p{XID_Start}_]\p{XID_Continue}*/u;
 const LETRA_O_CIFRA = /[A-Za-z0-9_]/u;
 const CIFRA = /[0-9]/u;
 const BLANCO = /\s/u;
+const ENTERO = /^(?:0[xX][\da-fA-F](?:'?[\da-fA-F])*|0[bB][01](?:'?[01])*|0(?:'?[0-7])*|[1-9](?:'?\d)*)/u;
+const CON_COMA =
+  /^(?:(?:\d(?:'?\d)*\.(?:\d(?:'?\d)*)?|\.\d(?:'?\d)*)(?:[eE][+-]?\d(?:'?\d)*)?|\d(?:'?\d)*[eE][+-]?\d(?:'?\d)*|0[xX](?:[\da-fA-F](?:'?[\da-fA-F])*\.?(?:[\da-fA-F](?:'?[\da-fA-F])*)?|\.[\da-fA-F](?:'?[\da-fA-F])*)[pP][+-]?\d(?:'?\d)*)/u;
+/** Lo que puede ir pegado detrás de un número ([lex.icon], [lex.fcon]; N3220 §6.4.4.1 y §6.4.4.2). */
+const SUFIJO_DE_ENTERO: Readonly<Record<Lenguaje, RegExp>> = {
+  cpp: /^(?:[uU](?:l|L|ll|LL|z|Z)?|(?:l|L|ll|LL|z|Z)[uU]?)?$/u,
+  c: /^(?:[uU](?:l|L|ll|LL|wb|WB)?|(?:l|L|ll|LL|wb|WB)[uU]?)?$/u,
+};
+const SUFIJO_CON_COMA: Readonly<Record<Lenguaje, RegExp>> = {
+  cpp: /^(?:[fFlL]|[fF](?:16|32|64|128)|bf16|BF16)?$/u,
+  c: /^(?:[fFlL]|d[fdl]|D[FDL])?$/u,
+};
 /** Prefijos de los literales de carácter y de cadena: `u8"…"`, `L'…'`. */
 const PREFIJO_DE_LITERAL = /^(?:u8|u|U|L)(?=["'])/u;
 
@@ -223,6 +236,18 @@ function finDeLiteral(texto: string, desde: number, comilla: string): number {
   return -1;
 }
 
+/** Qué tiene de malo un número, o `null` si está bien escrito. */
+function falloDeNumero(texto: string, lenguaje: Lenguaje): string | null {
+  const conComa = CON_COMA.exec(texto)?.[0];
+  const numero = conComa ?? ENTERO.exec(texto)?.[0] ?? '';
+  const sufijo = texto.slice(numero.length);
+  if ((conComa === undefined ? SUFIJO_DE_ENTERO : SUFIJO_CON_COMA)[lenguaje].test(sufijo)) return null;
+  if (/^0\d+$/u.test(texto)) {
+    return `\`${texto}\` empieza por 0, así que está en octal, y en octal solo hay cifras del 0 al 7.`;
+  }
+  return `\`${texto}\` no es un número: detrás de \`${numero}\` no puede ir \`${sufijo}\`.`;
+}
+
 const finDeLinea = (texto: string, desde: number): number => {
   const salto = texto.indexOf('\n', desde);
   return salto === -1 ? texto.length : salto;
@@ -246,6 +271,7 @@ export function tokenizar(texto: string, lenguaje: Lenguaje): Tokenizacion {
   while (posicion < texto.length) {
     const caracter = texto.charAt(posicion);
     const resto = texto.slice(posicion);
+    const nombre = NOMBRE.exec(resto)?.[0];
     if (BLANCO.test(caracter)) {
       posicion += 1;
     } else if (resto.startsWith('//')) {
@@ -271,14 +297,14 @@ export function tokenizar(texto: string, lenguaje: Lenguaje): Tokenizacion {
       posicion = fin;
     } else if (PREFIJO_DE_LITERAL.test(resto) || caracter === '"' || caracter === "'") {
       posicion = leerLiteral(texto, posicion, anadir, errores);
-    } else if (LETRA.test(caracter)) {
-      let fin = posicion + 1;
-      while (fin < texto.length && LETRA_O_CIFRA.test(texto.charAt(fin))) fin += 1;
-      anadir(palabras.has(texto.slice(posicion, fin)) ? 'palabra' : 'identificador', posicion, fin);
-      posicion = fin;
+    } else if (nombre !== undefined) {
+      anadir(palabras.has(nombre) ? 'palabra' : 'identificador', posicion, posicion + nombre.length);
+      posicion += nombre.length;
     } else if (CIFRA.test(caracter) || (caracter === '.' && CIFRA.test(texto.charAt(posicion + 1)))) {
       const fin = finDeNumero(texto, posicion);
       anadir('numero', posicion, fin);
+      const mensaje = falloDeNumero(texto.slice(posicion, fin), lenguaje);
+      if (mensaje !== null) errores.push({ mensaje, desde: posicion, hasta: fin });
       posicion = fin;
     } else {
       const largo = SIGNOS_LARGOS.find((signo) => resto.startsWith(signo));
@@ -289,12 +315,13 @@ export function tokenizar(texto: string, lenguaje: Lenguaje): Tokenizacion {
         anadir('signo', posicion, posicion + 1);
         posicion += 1;
       } else {
+        const [entero = caracter] = resto;
         errores.push({
-          mensaje: `El carácter «${caracter}» no forma parte de C ni de C++.`,
+          mensaje: `El carácter «${entero}» no forma parte de C ni de C++.`,
           desde: posicion,
-          hasta: posicion + 1,
+          hasta: posicion + entero.length,
         });
-        posicion += 1;
+        posicion += entero.length;
       }
     }
   }

@@ -187,6 +187,17 @@ export interface EspecificadorNombrado extends BaseDeEspecificador {
   readonly dependiente: boolean;
   /** Si es la definición de una clase, sus miembros. */
   readonly miembros: readonly Sentencia[] | null;
+  /** Si es la definición de un `enum`, sus valores con nombre. */
+  readonly enumeradores: readonly Enumerador[] | null;
+  /** `enum class`: sus valores solo se ven con el nombre del tipo delante, `Color::rojo`. */
+  readonly conAmbito: boolean;
+}
+
+/** Uno de los nombres de un `enum`: `rojo`, `verde = 4`. */
+export interface Enumerador extends NodoBase {
+  readonly regla: 'enumerador';
+  readonly nombre: string;
+  readonly valor: Expresion | null;
 }
 
 /** `auto` o `decltype(auto)`: un tipo que se deduce. `std::integral auto` lleva su concepto. */
@@ -196,7 +207,7 @@ export interface EspecificadorMarcador extends BaseDeEspecificador {
   readonly concepto: string | null;
 }
 
-/** `decltype(x)` o `typeof(x)`: el tipo de una expresión, o en C de un tipo (`typeof(int *)`). */
+/** `decltype(x)`, `typeof(x)`, `typeof(int *)` o `_Atomic(int)`: un tipo a partir de lo que hay entre paréntesis. */
 export interface EspecificadorDecltype extends BaseDeEspecificador {
   readonly clase: 'decltype';
   readonly palabra: string;
@@ -410,6 +421,7 @@ export type Sentencia =
 export type Nodo =
   | Expresion
   | Especificador
+  | Enumerador
   | Declarador
   | Parametro
   | IdDeTipo

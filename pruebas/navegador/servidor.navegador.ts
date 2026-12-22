@@ -18,7 +18,7 @@ const paginaAjena = (tercero: string): string => `<!doctype html><title>Sin toca
 <img src="${tercero}/rastreo.png">
 <script src="${tercero}/programa.js"></script>
 <script>document.title = 'Ha ejecutado un programa'</script>
-<meta http-equiv="refresh" content="0; url=${tercero}/">
+<meta http-equiv="refresh" content="1; url=${tercero}/otra">
 <form action="${tercero}/"><button>Enviar</button></form>`;
 
 const delLibro = (tercero: string): string => `<!doctype html><title>El libro</title>
@@ -32,18 +32,29 @@ let servidor: Servidor;
 /** Otro sitio, con otro origen, que apunta lo que le piden. */
 let tercero: Server;
 let pedidoAlTercero: string[] = [];
+/** El tercero, con su otro nombre. */
+let sinProteger = '';
 
 test.beforeEach(async () => {
   const base = test.info().outputPath('servidor');
   pedidoAlTercero = [];
   tercero = createServer((peticion, respuesta) => {
-    pedidoAlTercero.push(peticion.url ?? '');
-    respuesta.end();
+    const pedido = peticion.url ?? '';
+    pedidoAlTercero.push(pedido);
+    if (pedido !== '/pagina.html') {
+      respuesta.end();
+      return;
+    }
+    respuesta.setHeader('content-type', 'text/html; charset=utf-8');
+    respuesta.end(
+      paginaAjena(`http://${peticion.socket.localAddress ?? ''}:${peticion.socket.localPort ?? 0}`),
+    );
   });
   await new Promise<void>((listo) => tercero.listen(0, '127.0.0.1', listo));
   const direccion = tercero.address();
   if (direccion === null || typeof direccion === 'string') throw new Error('El tercero no tiene puerto.');
   const origen = `http://127.0.0.1:${direccion.port}`;
+  sinProteger = `http://localhost:${direccion.port}`;
   const ajena = paginaAjena(origen);
   const escribir = async (ruta: string, texto: string): Promise<void> => {
     await mkdir(dirname(join(base, ruta)), { recursive: true });
@@ -78,7 +89,8 @@ test('una página ajena se lee, pero no ejecuta nada ni se conecta a nadie', asy
   await expect(page.locator('p')).toHaveText('Göran');
   await expect(page.locator('p')).toHaveCSS('color', 'rgb(1, 2, 3)');
   await page.getByRole('button', { name: 'Enviar' }).click();
-  await page.waitForTimeout(300);
+  // La redirección es a un segundo.
+  await page.waitForTimeout(1500);
   expect(await page.title()).toBe('Sin tocar');
   expect(page.url()).toBe(`${servidor.origen}/documentos/01_a/pagina.html`);
   expect(await page.locator('#punto').evaluate((punto: HTMLImageElement) => punto.naturalWidth)).toBe(1);
@@ -86,13 +98,11 @@ test('una página ajena se lee, pero no ejecuta nada ni se conecta a nadie', asy
 });
 
 test('sin esa protección, la misma página sí llama al tercero', async ({ page }) => {
-  await page.route('**/pagina.html', async (ruta) => {
-    const respuesta = await ruta.fetch();
-    const { 'content-security-policy': _, ...cabeceras } = respuesta.headers();
-    await ruta.fulfill({ response: respuesta, headers: cabeceras });
-  });
-  await page.goto(`${servidor.origen}/documentos/01_a/pagina.html`);
-  await expect.poll(() => pedidoAlTercero).toContain('/rastreo.png');
+  // La sirve el tercero, tal cual. Con `localhost` es otro origen que el 127.0.0.1 de lo que pide. No vale
+  // interceptarla con Playwright: Chrome no deja que una página así pida nada a esta máquina.
+  await page.goto(`${sinProteger}/pagina.html`);
+  await page.waitForURL('**/otra');
+  expect(pedidoAlTercero).toEqual(expect.arrayContaining(['/rastreo.png', '/programa.js', '/otra']));
 });
 
 test('una página del libro usa lo suyo y no pide nada fuera', async ({ page }) => {

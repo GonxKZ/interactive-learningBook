@@ -55,7 +55,7 @@ export const mesaDelNucleo: Mesa<Configuracion, Estado, Accion, Suceso> = {
       fotogramas: [0, 3, 8],
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'Con la mitad de unidades de suma, ¿cuánto tarda el programa?',
+        pregunta: '¿Cuánto tarda el programa con la mitad de unidades de suma?',
         opciones: ['Lo mismo', 'Más, pero menos de la mitad más', 'Entre la mitad más y el doble'],
         correcta: ([cuatro, dos]) => {
           const veces = dos.estado.ciclo / cuatro.estado.ciclo;

@@ -56,7 +56,7 @@ describe('lo que se lee en cada instrucción', () => {
 
   it('un salto dice adónde va', () => {
     expect(apunteEn(enElCiclo(elSaltoQueVaciaLaTuberia, 5), 'ex')).toMatchObject({
-      resultado: { rotulo: '', valor: 'salta a 0x1014' },
+      resultado: { rotulo: '', valor: '0x1014' },
     });
   });
 });

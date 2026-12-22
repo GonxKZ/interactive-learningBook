@@ -125,7 +125,7 @@ export function resultadoDe(estado: EstadoDeCanal, instruccion: InstruccionEnVue
       return {
         pieza,
         rotulo: '',
-        valor: efecto.tomada ? `salta a ${hexadecimal(efecto.destino)}` : 'no salta',
+        valor: efecto.tomada ? hexadecimal(efecto.destino) : 'no salta',
       };
     case 'almacenamiento':
       return null;

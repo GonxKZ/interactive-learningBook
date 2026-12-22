@@ -292,7 +292,7 @@ function LoSiguiente({ estado }: Pick<Props, 'estado'>) {
   const siguiente = programa.instrucciones.find(({ direccion }) => direccion === pc);
   return (
     <p className="canal-siguiente">
-      {siguiente === undefined ? `sigue ${hexadecimal(pc)}` : <code>{siguiente.escrito}</code>}
+      {siguiente === undefined ? 'no queda ninguna' : <code>{siguiente.escrito}</code>}
     </p>
   );
 }
@@ -360,7 +360,11 @@ function Cuentas({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 }
 
 function Vista({ estado, paso, pieza, relacion }: Props) {
-  const medidas: Medidas = { '--este-paso': paso };
+  const medidas: Medidas = {
+    '--este-paso': paso,
+    '--registros': estado.registros.length,
+    '--palabras': estado.palabras.length,
+  };
   return (
     <div className="canal" style={medidas}>
       <div className="canal-cauce" {...pieza('cauce')}>

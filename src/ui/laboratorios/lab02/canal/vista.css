@@ -10,17 +10,22 @@
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
     /* De 0 a 1 y otra vez a 0: lo que se levanta una ficha mientras baja. */
     --vuelo: calc(4 * var(--parte) * (1 - var(--parte)));
-    --lo-demas: 5.875rem;
+    /* Cuánto ocupan los registros y la memoria, que en una columna estrecha van debajo. */
+    --columnas: 3;
+    --renglones: calc(
+      round(up, calc(var(--registros) / var(--columnas)), 1) + round(up, calc(var(--palabras) / 2), 1)
+    );
+    --lo-demas: calc(3.5rem + 1.3125rem * var(--renglones));
     --etapa: clamp(1.9375rem, calc((var(--alto-de-dibujo) - var(--lo-demas)) / 6.04), 4.25rem);
     /* 26 de cada 100, como en `geometria.ts`. */
     --compuerta: calc(0.26 * var(--etapa));
-    --letra: clamp(var(--cuerpo-rotulo), calc(0.27 * var(--etapa)), 0.9375rem);
-    --sigla: 3rem;
-    --cables: 1.25rem;
+    --letra: clamp(var(--cuerpo-rotulo), calc(0.27 * var(--etapa)), 0.875rem);
+    --sigla: 2.875rem;
+    --cables: 1.125rem;
     --celda: 1.125rem;
     display: grid;
     gap: 0.375rem;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template: 'cauce' auto 'cuentas' auto 'almacen' minmax(2.5rem, auto) / minmax(0, 1fr);
     align-content: start;
     max-block-size: max(var(--alto-de-dibujo), 12rem);
     overflow: hidden auto;
@@ -73,25 +78,30 @@
 
   /* — La máquina ——————————————————————————————————————————————————————————— */
 
+  .canal-cauce {
+    grid-area: cauce;
+    min-inline-size: 0;
+  }
+
   .canal-maquina {
     display: grid;
-    grid-template-columns: minmax(var(--sigla), 1fr) minmax(0, 15rem) var(--cables);
-    grid-template-rows: 1.25rem repeat(4, var(--etapa) var(--compuerta)) var(--etapa);
+    grid-template-columns: minmax(var(--sigla), 1fr) minmax(0, 11.75rem) var(--cables);
+    grid-template-rows: 1.125rem repeat(4, var(--etapa) var(--compuerta)) var(--etapa);
   }
 
   /* La que buscará IF: todavía sin recortar, asoma por encima de la máquina. */
   .canal-siguiente {
     grid-area: 1 / 2;
-    align-self: end;
     box-sizing: border-box;
     margin-inline: 0.5rem;
-    padding: 0 0.375rem;
+    padding-inline: 0.375rem;
     overflow: hidden;
     border: var(--trazo) dashed var(--linea-firme);
     border-block-end: 0;
     border-start-start-radius: 2px;
     border-start-end-radius: 2px;
     color: var(--tinta-secundaria);
+    line-height: 1rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -229,6 +239,7 @@
 
   .canal-apunte {
     display: flex;
+    flex-wrap: wrap;
     gap: 0 0.5em;
     align-items: center;
     overflow: hidden;
@@ -247,6 +258,12 @@
 
   .canal-dato > s {
     text-decoration-thickness: 1.5px;
+  }
+
+  /* Lo que ponía en el banco solo se tacha mientras se opera. Después ya no hace falta, y así cabe lo que sale. */
+  .canal-etapa[data-etapa='mem'] .canal-dato > s,
+  .canal-etapa[data-etapa='wb'] .canal-dato > s {
+    display: none;
   }
 
   /* Lo que llega por un atajo no está hasta que llega. */
@@ -372,7 +389,7 @@
     overflow: hidden;
     display: flex;
     justify-content: flex-end;
-    mask: linear-gradient(90deg, transparent, #000 1.5rem);
+    mask: linear-gradient(90deg, transparent, #000 0.5rem);
   }
 
   /* El ciclo que acaba de pasar sale de debajo de la máquina y empuja a los demás. */
@@ -385,7 +402,7 @@
     flex: none;
     inline-size: var(--celda);
     display: grid;
-    grid-template-rows: 1.25rem repeat(5, var(--etapa));
+    grid-template-rows: calc(1.125rem - var(--compuerta)) repeat(5, var(--etapa));
     row-gap: var(--compuerta);
     align-items: center;
     text-align: center;
@@ -395,7 +412,6 @@
     align-self: end;
     color: var(--tinta-secundaria);
     font-size: 0.5625rem;
-    margin-block-end: calc(-1 * var(--compuerta));
   }
 
   .canal-columna > i {
@@ -416,6 +432,9 @@
   /* — Los registros y la memoria ——————————————————————————————————————————————— */
 
   .canal-almacen {
+    grid-area: almacen;
+    overflow: hidden auto;
+    scrollbar-width: thin;
     display: grid;
     gap: 0.375rem;
     align-content: start;
@@ -424,12 +443,12 @@
   .canal-banco,
   .canal-memoria {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(4.375rem, 1fr));
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
     gap: 3px;
   }
 
   .canal-memoria {
-    grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .canal-titulo {
@@ -479,28 +498,41 @@
 
   /* — Las cuentas ——————————————————————————————————————————————————————————— */
 
+  /* La barra va debajo de los tres números, a todo lo ancho. */
   .canal-cuentas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.125rem 0.75rem;
-    align-items: center;
+    grid-area: cuentas;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    column-gap: 0.75rem;
     color: var(--tinta-secundaria);
-  }
-
-  .canal-reparto {
-    flex: 1 1 100%;
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    color: var(--tinta);
-    font-weight: var(--peso-fuerte);
     white-space: nowrap;
   }
 
+  .canal-reparto {
+    grid-area: 1 / 1 / auto / -1;
+    display: grid;
+    gap: 0.1875rem;
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .canal-cuentas > span {
+    grid-row: 1;
+    align-self: start;
+    z-index: 1;
+  }
+
+  .canal-cuentas > span:nth-of-type(1) {
+    grid-column: 2;
+  }
+
+  .canal-cuentas > span:nth-of-type(2) {
+    grid-column: 3;
+  }
+
   .canal-barra {
-    flex: 1;
     display: flex;
-    block-size: 0.5rem;
+    block-size: 0.4375rem;
     background: linear-gradient(var(--sombra-leve), transparent 3px), var(--papel-hundido);
   }
 
@@ -519,8 +551,9 @@
   /* A lo ancho de una página, los registros van al lado de la máquina. */
   @container vista (min-width: 25rem) {
     .canal {
-      --lo-demas: 2.875rem;
-      grid-template-columns: minmax(0, 1fr) 7rem;
+      --lo-demas: 2.75rem;
+      --letra: clamp(var(--cuerpo-rotulo), calc(0.27 * var(--etapa)), 0.9375rem);
+      grid-template: 'cauce almacen' auto 'cuentas cuentas' auto / minmax(0, 1fr) 6.25rem;
       column-gap: 1rem;
     }
 
@@ -532,13 +565,21 @@
     .canal-titulo {
       display: block;
     }
+  }
 
-    .canal-cuentas {
-      grid-column: 1 / -1;
+  @container vista (14.5rem <= width < 25rem) {
+    .canal {
+      --columnas: 4;
+    }
+  }
+
+  @container vista (min-width: 34rem) {
+    .canal {
+      grid-template-columns: minmax(0, 1fr) 8rem;
     }
 
-    .canal-reparto {
-      flex: 1 1 0;
+    .canal-maquina {
+      grid-template-columns: minmax(var(--sigla), 1fr) minmax(0, 14rem) 1.75rem;
     }
   }
 

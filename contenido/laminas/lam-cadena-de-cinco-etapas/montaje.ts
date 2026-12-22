@@ -31,7 +31,7 @@ export const INICIAL: Estado = { recorrido: 'sin-riesgos', paso: null };
 const CICLOS: Readonly<Record<Estado['recorrido'], readonly number[]>> = {
   'sin-riesgos': [1, 1, 2, 2, 3, 3, 4, 4, 5],
   'el-resultado-de-la-anterior': [3, 3, 3, 4, 4, 4, 4],
-  'carga-y-uso': [3, 3, 4, 4, 5, 5],
+  'carga-y-uso': [3, 3, 4, 4, 4, 5, 5, 6],
   'salto-tomado': [2, 3, 3, 4, 4],
 };
 const LLENAS = 5;
@@ -75,8 +75,19 @@ const PROGRAMAS = {
     'lw t3, 8(a4)',
     'addi t4, a5, 1',
   ]),
-  'el-resultado-de-la-anterior': leer(['add t0, a0, a1', 'sub t1, t0, a2']),
-  'carga-y-uso': leer(['lw t0, 8(a0)', 'add t1, t0, a1']),
+  'el-resultado-de-la-anterior': leer([
+    'add t0, a0, a1',
+    'sub t1, t0, a2',
+    'xor t2, a3, a4',
+    'addi t3, a5, 1',
+  ]),
+  'carga-y-uso': leer([
+    'lw t0, 8(a0)',
+    'add t1, t0, a1',
+    'sub t2, a2, a3',
+    'xor t3, a4, a5',
+    'addi t4, a3, 1',
+  ]),
 } as const;
 
 const PRIMERA = 100;
@@ -169,10 +180,15 @@ export function momentoDe(estado: Estado): Momento {
 const enCodigo = (texto: string, cuerpo: number, en: Impreso['en'] = [0, 0]): readonly Impreso[] => [
   { texto, en, cuerpo, letra: 'codigo' },
 ];
+const enLetra = (texto: string, cuerpo: number, en: Impreso['en'] = [0, 0]): readonly Impreso[] => [
+  { texto, en, cuerpo, letra: 'interfaz' },
+];
 
 const ENTRE_PUESTOS = 10.6;
 const xDe = (puesto: number): number => (puesto - 2) * ENTRE_PUESTOS;
 const SUELO = 0.5;
+/** Al abrirse, lo que está unido por un cable sube lo mismo, para que el cable no se suelte. */
+const VUELO = 2.6;
 const CARRIL = 7;
 
 /** Una losa por etapa, con sus siglas en el borde de delante. */
@@ -185,9 +201,7 @@ const LOSAS: readonly Solido[] = ['etapa-if', 'etapa-id', 'etapa-ex', 'etapa-mem
     mide: [ENTRE_PUESTOS - 1.4, SUELO, 20],
     material: 'carton',
     tono: i % 2 === 0 ? 0.1 : -0.15,
-    aparte: [(i - 2) * 1.6, 0, 0],
-    turno: 0.9,
-    impresos: [{ texto: ETAPAS[i] ?? '', en: [0, 9], cuerpo: 1.3, letra: 'interfaz' }],
+    impresos: enLetra(ETAPAS[i] ?? '', 1.3, [0, 9]),
   }),
 );
 
@@ -198,50 +212,43 @@ const REGISTROS_DE_PASO = [
   { pieza: 'mem-wb', letrero: 'MEM/WB' },
 ] as const;
 const ALTO_DEL_ARCO = 2.6;
-const FONDO_DEL_RELOJ = -8.6;
+/** El reloj va delante. Sus hilos llegan al letrero que hay al pie de cada arco y no pasan por encima de nada. */
+const Z_DEL_RELOJ = 16.6;
+const Z_DEL_LETRERO = CARRIL + 3.6;
 
-/** Cuatro arcos de cobre. Las tarjetas pasan por debajo, y el hilo de detrás les trae el reloj. */
+/** Cuatro arcos de cobre con su letrero al pie. Las tarjetas pasan por debajo. */
 const ARCOS: readonly Solido[] = REGISTROS_DE_PASO.flatMap(({ pieza, letrero }, i): readonly Solido[] => {
   const x = xDe(i) + ENTRE_PUESTOS / 2;
-  const comun = {
-    pieza,
-    material: 'cobre',
-    aparte: [(i - 1.5) * 1.6, 1.6, 0],
-    turno: 0.3 + i * 0.03,
-  } as const;
+  const pie = { pieza, forma: 'caja', material: 'cobre', mide: [0.8, ALTO_DEL_ARCO, 0.6] } as const;
   return [
+    { ...pie, id: `${pieza}-delante`, en: [x, 0, CARRIL + 2.4] },
+    { ...pie, id: `${pieza}-detras`, en: [x, 0, CARRIL - 2.8] },
     {
-      ...comun,
-      id: `${pieza}-delante`,
-      forma: 'caja',
-      en: [x, 0, CARRIL + 2.4],
-      mide: [0.8, ALTO_DEL_ARCO, 0.6],
-    },
-    {
-      ...comun,
-      id: `${pieza}-detras`,
-      forma: 'caja',
-      en: [x, 0, CARRIL - 2.8],
-      mide: [0.8, ALTO_DEL_ARCO, 0.6],
-    },
-    {
-      ...comun,
+      pieza,
       id: `${pieza}-dintel`,
       forma: 'caja',
+      material: 'cobre',
       en: [x, ALTO_DEL_ARCO, CARRIL - 0.2],
       mide: [1.3, 0.5, 6],
-      impresos: [{ texto: letrero, en: [0, 0], cuerpo: 0.34, letra: 'interfaz', tinta: 'claro' }],
+    },
+    {
+      pieza,
+      id: `${pieza}-letrero`,
+      forma: 'caja',
+      material: 'papel',
+      en: [x, SUELO, Z_DEL_LETRERO],
+      mide: [3.8, 0.14, 1.4],
+      impresos: enLetra(letrero, 0.85),
     },
     {
       id: `reloj-hasta-${pieza}`,
       pieza: 'reloj',
       forma: 'hilo',
-      en: [0, 1.2, FONDO_DEL_RELOJ - 2.2],
-      hasta: [x, 1.4, CARRIL - 3.1],
-      radio: 0.06,
-      arco: 0.6,
+      en: [x * 0.1, 0.9, Z_DEL_RELOJ - 1.8],
+      hasta: [x, SUELO + 0.1, Z_DEL_LETRERO + 0.6],
+      radio: 0.07,
+      arco: 0.5,
       material: 'estaño',
-      turno: 0.95,
     },
   ];
 });
@@ -254,7 +261,7 @@ const MEMORIAS: readonly Solido[] = [
     en: [xDe(0), SUELO, -4.6],
     mide: [8, 0.4, 5.6],
     material: 'silicio',
-    aparte: [-2, 1, -2],
+    aparte: [0, 1, 0],
     turno: 0.5,
   },
   {
@@ -265,7 +272,7 @@ const MEMORIAS: readonly Solido[] = [
     mide: [0.14, 1.5, 1.4],
     material: 'papel',
     copias: { cuantas: [16, 1, 3], paso: [0.45, 0, 1.8] },
-    aparte: [-2, 2.4, -2],
+    aparte: [0, 3, 0],
     turno: 0.52,
   },
   {
@@ -276,7 +283,7 @@ const MEMORIAS: readonly Solido[] = [
     mide: [8, 0.4, 7.4],
     material: 'silicio',
     tono: 0.2,
-    aparte: [2, 1, -2],
+    aparte: [0, 1, 0],
     turno: 0.6,
   },
   {
@@ -288,7 +295,7 @@ const MEMORIAS: readonly Solido[] = [
     material: 'papel',
     tono: -0.1,
     copias: { cuantas: [8, 1, 7], paso: [0.94, 0, 1] },
-    aparte: [2, 2.2, -2],
+    aparte: [0, 3, 0],
     turno: 0.62,
   },
 ];
@@ -309,7 +316,7 @@ const banco = ({ leidos, escrito }: Momento): readonly Solido[] => [
     en: [xDe(1), SUELO, -4.6],
     mide: [8.6, 0.4, 4.8],
     material: 'silicio',
-    aparte: [-1, 1, -1.6],
+    aparte: [0, 1, 0],
     turno: 0.4,
   },
   ...NOMBRES.map((nombre, i): Solido => {
@@ -329,8 +336,8 @@ const banco = ({ leidos, escrito }: Momento): readonly Solido[] => [
       material: 'papel',
       tono: fila % 2 === 0 ? 0.2 : -0.05,
       ...(enUso ? { luz: 0.5 } : {}),
-      aparte: [-1, 1.8 + fila * 0.5, -1.6],
-      turno: 0.42,
+      aparte: [0, VUELO + fila * 0.5, 0],
+      turno: 0.4,
       impresos: enCodigo(nombre, 0.36),
     };
   }),
@@ -346,9 +353,19 @@ const DETECTOR: readonly Solido[] = [
     mide: [4, 1, 2.4],
     material: 'silicio',
     tono: 0.6,
-    aparte: [-1, 2.4, 0.6],
+    aparte: [0, 2.4, 0],
     turno: 0.2,
-    impresos: [{ texto: '¿es el mismo?', en: [0, 0], cuerpo: 0.5, letra: 'interfaz', tinta: 'claro' }],
+  },
+  {
+    id: 'pregunta-del-detector',
+    pieza: 'detector',
+    forma: 'caja',
+    en: [xDe(1) - 1.9, SUELO + 1, 1.2],
+    mide: [3.7, 0.1, 1.2],
+    material: 'papel',
+    aparte: [0, 3, 0],
+    turno: 0.2,
+    impresos: enLetra('¿es el mismo?', 0.52),
   },
   {
     id: 'bandeja-de-burbujas',
@@ -358,7 +375,7 @@ const DETECTOR: readonly Solido[] = [
     mide: [3.6, 0.25, 2],
     material: 'silicio',
     tono: 0.3,
-    aparte: [-1, 2.4, 0.6],
+    aparte: [0, 1.2, 0],
     turno: 0.2,
   },
 ];
@@ -378,7 +395,7 @@ const burbujas = ({ burbujas: puestos }: Momento): readonly Solido[] =>
           : [xDe(puesto), SUELO + 0.1, CARRIL],
       mide: puesto === undefined ? [1.4, 1.4, 1.4] : [2.4, 2.4, 2.4],
       material: 'vidrio',
-      aparte: [0, 2.8, 0.6],
+      aparte: [0, 2.6, 0],
       turno: 0.15,
     };
   });
@@ -399,11 +416,13 @@ const ALU: Solido = {
       [-0.9, 0],
       [-1.8, -0.9],
     ],
-    impresos: [{ texto: 'ALU', en: [0.5, 0], cuerpo: 0.9, letra: 'interfaz', tinta: 'claro' }],
+    // En la mitad de delante, que los atajos pasan por encima de la otra.
+    impresos: enLetra('ALU', 1.1, [0.2, 1.5]),
   },
   grosor: 1,
-  material: 'laca',
-  aparte: [0, 2.6, -1],
+  material: 'carton',
+  tono: -0.3,
+  aparte: [0, VUELO, 0],
   turno: 0.1,
 };
 
@@ -415,7 +434,7 @@ const BORNE = { banco: [-1.5, 0], EX: [0.2, -1.3], MEM: [0.2, 1.3] } as const;
 const selectores = ({ entradas }: Momento): readonly Solido[] =>
   Z_DE_ENTRADA.flatMap((z, i): readonly Solido[] => {
     const [dx, dz] = BORNE[entradas[i] ?? 'banco'];
-    const comun = { pieza: 'selectores', aparte: [-0.8, 1.8, 0], turno: 0.25 } as const;
+    const comun = { pieza: 'selectores' } as const;
     return [
       {
         ...comun,
@@ -468,8 +487,6 @@ const atajos = ({ entradas }: Momento): readonly Solido[] =>
         arco,
         material: 'oro',
         ...(entradas[i] === de ? { luz: 0.6 } : {}),
-        aparte: [0, de === 'EX' ? 2 : 3.4, 0],
-        turno: 0,
       };
     }),
   );
@@ -482,9 +499,19 @@ const buscar = ({ pc, salta }: Momento): readonly Solido[] => [
     en: [xDe(0), SUELO, 1.2],
     mide: [5, 0.8, 2.6],
     material: 'laca',
-    aparte: [-2, 1.4, 0],
-    turno: 0.45,
-    impresos: [{ texto: String(pc), en: [0, 0], cuerpo: 1.4, letra: 'codigo', tinta: 'claro' }],
+    aparte: [0, VUELO, 0],
+    turno: 0.1,
+  },
+  {
+    id: 'numero-del-contador',
+    pieza: 'pc',
+    forma: 'caja',
+    en: [xDe(0), SUELO + 0.8, 1.2],
+    mide: [4.2, 0.12, 1.9],
+    material: 'papel',
+    aparte: [0, VUELO, 0],
+    turno: 0.1,
+    impresos: enCodigo(String(pc), 1.4),
   },
   {
     id: 'camino-del-salto',
@@ -496,8 +523,8 @@ const buscar = ({ pc, salta }: Momento): readonly Solido[] => [
     arco: 8,
     material: 'cobre',
     ...(salta ? { luz: 0.6 } : {}),
-    aparte: [0, 3.6, 0],
-    turno: 0.05,
+    aparte: [0, VUELO, 0],
+    turno: 0.1,
   },
 ];
 
@@ -510,8 +537,8 @@ const ESCRIBIR: readonly Solido[] = [
     mide: [3.4, 1.2, 3],
     material: 'silicio',
     tono: 0.4,
-    aparte: [2, 1.6, 0],
-    turno: 0.7,
+    aparte: [0, VUELO, 0],
+    turno: 0.4,
   },
   {
     id: 'camino-de-vuelta',
@@ -522,8 +549,8 @@ const ESCRIBIR: readonly Solido[] = [
     radio: 0.14,
     arco: 9.5,
     material: 'cobre',
-    aparte: [1, 1.6, -1],
-    turno: 0.7,
+    aparte: [0, VUELO, 0],
+    turno: 0.4,
   },
 ];
 
@@ -532,16 +559,20 @@ const reloj = (ciclo: number): readonly Solido[] => [
     id: 'reloj',
     pieza: 'reloj',
     forma: 'cilindro',
-    en: [0, 0, FONDO_DEL_RELOJ - 3],
-    mide: [4.4, 1, 4.4],
+    en: [0, 0, Z_DEL_RELOJ],
+    mide: [4.4, 0.8, 4.4],
     material: 'laca',
-    tono: -0.3,
-    aparte: [0, 1.2, -1.6],
+  },
+  {
+    id: 'esfera-del-reloj',
+    pieza: 'reloj',
+    forma: 'cilindro',
+    en: [0, 0.8, Z_DEL_RELOJ],
+    mide: [3.8, 0.1, 3.8],
+    material: 'papel',
+    aparte: [0, 0.6, 0],
     turno: 0.95,
-    impresos: [
-      { texto: 'ciclo', en: [0, -0.95], cuerpo: 0.6, letra: 'interfaz', tinta: 'claro' },
-      { texto: String(ciclo), en: [0, 0.4], cuerpo: 1.6, letra: 'codigo', tinta: 'claro' },
-    ],
+    impresos: [...enLetra('ciclo', 0.6, [0, -0.95]), ...enCodigo(String(ciclo), 1.7, [0, 0.4])],
   },
 ];
 
@@ -554,7 +585,7 @@ const tarjetas = ({ instrucciones }: Momento): readonly Solido[] =>
       en: [xDe(puesto), SUELO, CARRIL],
       mide: [8.3, 0.18, 3.4],
       tono: 0.4,
-      aparte: [0, 0.8, 2.4],
+      aparte: [0, 1, 0],
       turno: 0.75,
       impresos: enCodigo(texto, 0.66, [0, equipaje === undefined ? 0 : -0.9]),
     };
@@ -567,7 +598,8 @@ const tarjetas = ({ instrucciones }: Momento): readonly Solido[] =>
         en: [xDe(puesto), SUELO + 0.18, CARRIL + 0.75],
         mide: [7.8, 0.14, 1.5],
         tono: -0.35,
-        aparte: [0, 2.4, 2.4],
+        // Sube y se adelanta lo mismo: así no tapa el texto de la instrucción.
+        aparte: [0, 2.6, 1.6],
         turno: 0.78,
         impresos: enCodigo(equipaje, 0.56),
       },
@@ -578,7 +610,7 @@ const tarjetas = ({ instrucciones }: Momento): readonly Solido[] =>
 function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
   const vistos = paso === null ? [] : pasos.slice(0, paso + 1);
-  return new Map(vistos.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.2]));
+  return new Map(vistos.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.1]));
 }
 
 const QUIETOS: readonly Solido[] = [...LOSAS, ...ARCOS, ...MEMORIAS, ...DETECTOR, ALU, ...ESCRIBIR];
@@ -602,7 +634,7 @@ export function montaje(estado: Estado): Montaje {
   ];
   return {
     metros: 0.01,
-    pose: { mira: [0, 0.5, -0.5], distancia: 78, grados: -12, altura: 44 },
+    pose: { mira: [-0.5, 0.5, 3], distancia: 96, grados: -12, altura: 46 },
     solidos: solidos.map(conLuz),
   };
 }

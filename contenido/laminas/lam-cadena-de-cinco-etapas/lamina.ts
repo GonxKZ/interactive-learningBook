@@ -484,7 +484,7 @@ const lamina: Lamina = {
     },
     {
       id: 'carga-y-uso',
-      titulo: 'Una suma que usa lo que se acaba de cargar',
+      titulo: 'Una suma que se para y arrastra a las de detrás',
       pasos: [
         {
           pieza: 'detector',
@@ -492,13 +492,25 @@ const lamina: Lamina = {
         },
         { pieza: 'alu', texto: 'La ALU solo está calculando la dirección. El dato sigue en la memoria.' },
         { pieza: 'burbuja', texto: 'Ciclo 4. La suma se queda en ID, y en EX entra una burbuja.' },
-        { pieza: 'memoria-de-datos', texto: 'Mientras, la carga lee su dato.' },
-        { pieza: 'atajo-mem', texto: 'Ciclo 5. El dato sale del último registro hacia la ALU.' },
+        {
+          pieza: 'pc',
+          texto:
+            'La resta que viene detrás no usa `t0` y se para igual, porque ID sigue ocupada. Se queda en IF, y el contador de programa no avanza.',
+        },
+        {
+          pieza: 'memoria-de-datos',
+          texto: 'La que va por delante ni se entera. La carga ha seguido y está leyendo su dato.',
+        },
+        {
+          pieza: 'atajo-mem',
+          texto: 'Ciclo 5. El dato sale del último registro hacia la ALU, y la suma se hace por fin.',
+        },
         {
           pieza: 'instruccion',
           texto:
-            'La suma se hace un ciclo más tarde de lo que podría. Ningún cable lo arregla, porque el dato no existía.',
+            'Todas vuelven a avanzar, pero la suma y las que lleva detrás van ya un ciclo más tarde. Ningún cable lo habría evitado, porque el dato no existía.',
         },
+        { pieza: 'burbuja', texto: 'Ciclo 6. La burbuja llega a WB. En este ciclo no termina nadie.' },
       ],
     },
     {

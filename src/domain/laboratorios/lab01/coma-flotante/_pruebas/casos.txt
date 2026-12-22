@@ -807,17 +807,17 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear a la más cercana, se va a la siguiente. Queda `1,010`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x2A`. Tras `s = a * b`, `s` se escribe 0,3, igual que sin redondear, pero lo que guarda lleva 0,0125 de más.
-    [var-s] 0,3 = `0x2A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3125; Sin redondear nunca: 0,3; Error acumulado: 0,0125; Hasta el siguiente número: 0,03125
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x2A`. Tras `s = a * b`, `s` vale 0,3125. Sin redondear nunca sería 0,3, así que lleva 0,0125 de más.
+    [var-s] 0,3125 = `0x2A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,3125; Sin redondear nunca: 0,3; Error acumulado: 0,0125; Hasta el siguiente número: 0,03125
     [var-s/exponente] `0101`. Pone 5. Se le quitan 7 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,010 en binario.
     [camino/a] `1,101`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,100`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −2. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
     [camino/registro] `1,010`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
-    [regla] cae entre 0,28 y 0,3. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 0,03125
+    [regla] cae entre 0,28125 y 0,3125. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 0,03125
     [regla/exacto] 0,3046875. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-    [regla/elegido] 0,3. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0,0078125
+    [regla/elegido] 0,3125. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0,0078125
     [avisos] inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] el formato de 8 bits, 8 bits. 1 bit de signo, 4 de exponente y 3 de fracción. Con el 1 que no se guarda, 4 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 240; Menor normal: 0,015625; Menor subnormal: 0,001953125; Del 1 al siguiente: 0,125
 ## 0.1 multiplicar 3 {"formato":"binary16"}
@@ -830,17 +830,17 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en medio hueco justo. Es un empate, y se queda en ella porque su último bit es 0. Queda `1,0011 0011 00`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x34CC`. Tras `s = a * b`, `s` vale 0,2998. Sin redondear nunca sería 0,3, así que lleva 0,0001953125 de menos.
-    [var-s] 0,2998 = `0x34CC`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,2998046875; Sin redondear nunca: 0,3; Error acumulado: −0,0001953125; Hasta el siguiente número: 0,000244140625
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x34CC`. Tras `s = a * b`, `s` vale 0,2998046875. Sin redondear nunca sería 0,3, así que lleva 0,0001953125 de menos.
+    [var-s] 0,2998046875 = `0x34CC`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,2998046875; Sin redondear nunca: 0,3; Error acumulado: −0,0001953125; Hasta el siguiente número: 0,000244140625
     [var-s/exponente] `0 1101`. Pone 13. Se le quitan 15 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `00 1100 1100`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 0011 00 en binario.
     [camino/a] `1,1001 1001 10`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,1000 0000 00`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −2. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
     [camino/registro] `1,0011 0011 00`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
-    [regla] cae entre 0,2998 y 0,3. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 0,000244140625
+    [regla] cae entre 0,2998046875 y 0,300048828125. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 0,000244140625
     [regla/exacto] 0,2999267578125. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-    [regla/elegido] 0,2998. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: −0,0001220703125
+    [regla/elegido] 0,2998046875. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: −0,0001220703125
     [avisos] inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] `_Float16`, 16 bits. 1 bit de signo, 5 de exponente y 10 de fracción. Con el 1 que no se guarda, 11 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 65 504; Menor normal: 0,00006103515625; Menor subnormal: 5,96 × 10⁻⁸; Del 1 al siguiente: 0,0009765625
 ## 0.1 multiplicar 3 {"formato":"bfloat16"}
@@ -853,17 +853,17 @@
   Redondear en `s = a * b`
      Los tres bits de más dicen que el resultado exacto pasa de esta marca en más de medio hueco. Al redondear a la más cercana, se va a la siguiente. Queda `1,0011 010`.
   Juntar los campos y guardar en `s = a * b`
-     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3E9A`. Tras `s = a * b`, `s` se escribe 0,3, igual que sin redondear, pero lo que guarda lleva 0,00078125 de más.
-    [var-s] 0,3 = `0x3E9A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,30078125; Sin redondear nunca: 0,3; Error acumulado: 0,00078125; Hasta el siguiente número: 0,001953125
+     Se juntan el signo, el exponente y la fracción, sin el 1 de delante. Se guarda `0x3E9A`. Tras `s = a * b`, `s` vale 0,30078125. Sin redondear nunca sería 0,3, así que lleva 0,00078125 de más.
+    [var-s] 0,30078125 = `0x3E9A`. Es un número normal, con un 1 delante de la coma que no hace falta guardar.; Se guarda exactamente: 0,30078125; Sin redondear nunca: 0,3; Error acumulado: 0,00078125; Hasta el siguiente número: 0,001953125
     [var-s/exponente] `0111 1101`. Pone 125. Se le quitan 127 y queda −2: el número se multiplica por 2⁻².
     [var-s/fraccion] `001 1010`. Las cifras de detrás de la coma. Con el 1 que no se guarda forman el significando, que es 1,0011 010 en binario.
     [camino/a] `1,1001 101`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/b] `1,1000 000`. El significando como un entero, con el 1 de delante si el número es normal.
     [camino/exponente] −2. Al sumar o restar, el mayor de los dos. Al multiplicar, su suma, y al dividir, su resta. Cambia si hay que correr el significando.
     [camino/registro] `1,0011 010`. Donde sale el resultado de operar con enteros. Tiene más bits de los que caben al final, y por eso hay que redondear.
-    [regla] cae entre 0,299 y 0,3. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 0,001953125
+    [regla] cae entre 0,298828125 y 0,30078125. Cada marca es un número que existe en este formato. Entre dos marcas no hay ninguno, y el hueco se hace el doble de ancho en cada ventana, que va de una potencia de dos a la siguiente.; Ancho del hueco: 0,001953125
     [regla/exacto] 0,30029296875. Lo que daría la cuenta con infinitas cifras. Si no cae en una marca, no se puede guardar.
-    [regla/elegido] 0,3. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0,00048828125
+    [regla/elegido] 0,30078125. Se redondea al más cercano, y en un empate al par. Lo que se pierde en esta cuenta es la distancia hasta el exacto.; Se ha movido: 0,00048828125
     [avisos] inexacta. El procesador apunta aquí lo que ha pasado y sigue. Se quedan encendidos hasta que el programa los apaga. En C se leen con `fetestexcept`.
     [formato] bfloat16, 16 bits. 1 bit de signo, 8 de exponente y 7 de fracción. Con el 1 que no se guarda, 8 cifras binarias. Se redondea al más cercano, y en un empate al par.; Mayor número: 3,39 × 10³⁸; Menor normal: 1,18 × 10⁻³⁸; Menor subnormal: 9,18 × 10⁻⁴¹; Del 1 al siguiente: 0,0078125
 ## 0.1 multiplicar 3 {"formato":"binary64"}

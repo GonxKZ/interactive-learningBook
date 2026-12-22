@@ -131,7 +131,7 @@ const elHueco: EscenarioDeFlotante = {
     segun: 'las-dos-historias',
     correcta: ([primera, segunda]) => {
       const [uno, dos] = [loQueCrece(primera.estado), loQueCrece(segunda.estado)].map((cuanto) =>
-        cuanto === null || cuanto.den !== 1n ? null : Number(cuanto.num),
+        cuanto?.den === 1n ? Number(cuanto.num) : null,
       );
       return laQueSeCumple(
         uno === 1 && dos === 1,

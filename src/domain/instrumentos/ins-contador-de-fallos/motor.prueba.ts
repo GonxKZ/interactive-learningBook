@@ -308,9 +308,19 @@ describe('las piezas', () => {
       padre: null,
       nombre: 'El hijo',
       valor: '1 fallo, 1 copia',
-      partes: ['hijo/pagina-0', 'hijo/pagina-1', 'hijo/pagina-2', 'hijo/pagina-3', 'hijo/fallos', 'hijo/copias'],
+      partes: [
+        'hijo/pagina-0',
+        'hijo/pagina-1',
+        'hijo/pagina-2',
+        'hijo/pagina-3',
+        'hijo/fallos',
+        'hijo/copias',
+      ],
     });
-    expect(motor.examinar(estado, 'padre')).toMatchObject({ nombre: 'El padre', valor: '2 fallos, 0 copias' });
+    expect(motor.examinar(estado, 'padre')).toMatchObject({
+      nombre: 'El padre',
+      valor: '2 fallos, 0 copias',
+    });
     expect(motor.examinar(estado, 'padre/fallos')).toMatchObject({ padre: 'padre', valor: '2' });
     expect(motor.examinar(estado, 'hijo/copias')).toMatchObject({ padre: 'hijo', valor: '1' });
   });
@@ -360,12 +370,17 @@ describe('las piezas', () => {
     expect(motor.examinar(estado, 'ram/marco-5')?.explicacion).not.toContain('del último que lo usó');
   });
 
-  it.each(['ram/marco-9', 'ram/marco-x', 'padre/pagina-4', 'padre/pagina', 'nieto', 'padre/otra', 'nada/fallos'])(
-    '«%s» no existe',
-    (id) => {
-      expect(motor.examinar(estado, id)).toBeNull();
-    },
-  );
+  it.each([
+    'ram/marco-9',
+    'ram/marco-x',
+    'padre/pagina-4',
+    'padre/pagina',
+    'nieto',
+    'padre/otra',
+    'nada/fallos',
+  ])('«%s» no existe', (id) => {
+    expect(motor.examinar(estado, id)).toBeNull();
+  });
 });
 
 describe('lo que se ilumina al contarlo', () => {
@@ -426,7 +441,9 @@ describe('los invariantes', () => {
   });
 
   it('notan un permiso de escribir en un marco compartido', () => {
-    const entradas = sano.padre.entradas.map((entrada) => entrada && { ...entrada, escribe: entrada.marco > 0 });
+    const entradas = sano.padre.entradas.map(
+      (entrada) => entrada && { ...entrada, escribe: entrada.marco > 0 },
+    );
     expect(seCumplen({ ...sano, padre: { ...sano.padre, entradas } })).toEqual([true, false, true]);
   });
 

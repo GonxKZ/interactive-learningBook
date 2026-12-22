@@ -304,7 +304,8 @@ function narrarFork(suceso: Extract<Suceso, { tipo: 'comparte' | 'copia-todo' }>
         : `Las ${String(suceso.pierden)} entradas que dejaban escribir pierden el permiso`;
     return `${principio} ${pierden} en las dos tablas, y no se copia ningún dato.`;
   }
-  if (suceso.cuantas === 0) return 'El padre no había escrito en ninguna página, así que no hay nada que copiar.';
+  if (suceso.cuantas === 0)
+    return 'El padre no había escrito en ninguna página, así que no hay nada que copiar.';
   const cuantas =
     suceso.cuantas === 1 ? 'la única página en la que' : `las ${String(suceso.cuantas)} páginas en las que`;
   return `El núcleo copia ${cuantas} había escrito el padre antes de volver de \`fork\`. El hijo recibe una tabla con sus propios marcos.`;
@@ -397,7 +398,12 @@ function explicarEntrada({ marco, escribe }: Entrada, { usos }: Marco): string {
     : 'Se puede leer. No deja escribir porque hubo un `fork`, aunque el marco ya no lo usa nadie más. La próxima escritura fallará y no copiará nada.';
 }
 
-function examinarProceso(estado: Estado, id: string, quien: Quien, parte: string | undefined): PiezaViva | null {
+function examinarProceso(
+  estado: Estado,
+  id: string,
+  quien: Quien,
+  parte: string | undefined,
+): PiezaViva | null {
   const proceso = estado[quien];
   if (proceso === null) return null;
   const { fallos, copias, entradas, vivo } = proceso;
@@ -447,7 +453,8 @@ function examinarProceso(estado: Estado, id: string, quien: Quien, parte: string
       ...base,
       nombre,
       valor: 'vacía',
-      explicacion: 'La página está en la región y todavía no lleva a ningún marco. El primer acceso será un fallo.',
+      explicacion:
+        'La página está en la región y todavía no lleva a ningún marco. El primer acceso será un fallo.',
       relaciones: [],
     };
   }

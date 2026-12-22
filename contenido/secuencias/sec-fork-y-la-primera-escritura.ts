@@ -75,8 +75,7 @@ const secuencia: Secuencia = {
       sale: 11,
       llega: 13,
       texto: 'Copia el marco 5 en el 9',
-      explicacion:
-        'Los 4096 bytes, aunque solo vayan a cambiar 4. La tabla no sabe apuntar a media página.',
+      explicacion: 'Los 4096 bytes, aunque solo vayan a cambiar 4. La tabla no sabe apuntar a media página.',
     },
     {
       id: 'repite-el-hijo',
@@ -152,7 +151,8 @@ const secuencia: Secuencia = {
       desde: 18,
       hasta: 20,
       texto: 'El marco 5 lo usa uno',
-      explicacion: 'La cuenta bajó a uno cuando el hijo se llevó su copia. Basta con encender el bit de escribir.',
+      explicacion:
+        'La cuenta bajó a uno cuando el hijo se llevó su copia. Basta con encender el bit de escribir.',
       espera: false,
     },
     {

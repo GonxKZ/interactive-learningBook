@@ -959,13 +959,18 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     );
     const desX = control.fijo ? xInicial : window.scrollX;
     const desY = control.fijo ? yInicial : window.scrollY;
+    // Chrome responde por píxeles enteros: un botón de 43 responde en 43,96. Menos de un píxel de más es redondeo,
+    // no zona ampliada.
+    const sobra = (medido: number, suyo: number): boolean => medido > suyo && medido - suyo < 1;
+    const [ancho, alto] = [izquierda + derecha, arriba + abajo];
+    const [justoDeAncho, justoDeAlto] = [sobra(ancho, caja.ancho), sobra(alto, caja.alto)];
     controles[k] = {
       ...control,
       alcance: {
-        x: cx - izquierda + desX,
-        y: cy - arriba + desY,
-        ancho: izquierda + derecha,
-        alto: arriba + abajo,
+        x: justoDeAncho ? caja.x : cx - izquierda + desX,
+        y: justoDeAlto ? caja.y : cy - arriba + desY,
+        ancho: justoDeAncho ? caja.ancho : ancho,
+        alto: justoDeAlto ? caja.alto : alto,
       },
     };
   }

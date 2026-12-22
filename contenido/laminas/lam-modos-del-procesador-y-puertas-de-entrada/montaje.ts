@@ -169,7 +169,8 @@ const INSTRUCCIONES: Readonly<
 
 /** Lo que hay que recordar de un programa para volver a él, en el orden en que se apila. */
 export const DEL_PROGRAMA = ['ss', 'rsp', 'rflags', 'cs', 'rip'] as const;
-const CASILLAS = ['rip', 'cs', 'rflags', 'rsp', 'ss', 'rcx', 'r11'] as const;
+/** `rsp`, el último, al lado de la pila a la que apunta. */
+const CASILLAS = ['rcx', 'r11', 'rip', 'cs', 'rflags', 'ss', 'rsp'] as const;
 type Casilla = (typeof CASILLAS)[number];
 const enCasilla = (cual: Casilla, sobre = 0): V3 => [
   -24.6 + CASILLAS.indexOf(cual) * 3.35,
@@ -180,6 +181,8 @@ const PILA_DEL_PROGRAMA: V3 = [0.4, TERRAZA, 14.4];
 
 const REGISTRO_X = { cpl: -19.8, lstar: -6.6, fmask: 6.6, idtr: 19.8 } as const;
 const REGISTRO_Z = 3.4;
+/** Lo que se corre a un lado cada nombre, para que los hilos que van a la pared pasen entre ellos. */
+const APARTADO = { lstar: -1.4, fmask: 2.9, idtr: 1.3 } as const;
 
 /** La puerta de `syscall`, la única que no está en la tabla. */
 const ARCO = { x: -21.4, ancho: 7, alto: 6.2 } as const;
@@ -329,7 +332,8 @@ function programa({
   const dentroDelDisco = !hay;
   const donde = (en: V3): V3 => (dentroDelDisco ? EN_EL_DISCO : en);
   const papel = (cual: string, en: V3, luz: number, pieza?: string): Solido =>
-    caja(`valor-de-${cual}`, pieza, donde(en), [3.1, 0.14, 2.4], 'papel', {
+    // En la pila, cada uno cabe en su escalón.
+    caja(`valor-de-${cual}`, pieza, donde(en), [3.1, 0.14, pieza === 'pila' ? 1.7 : 2.4], 'papel', {
       tono: 0.35,
       luz,
       aparte: ENCIMA,
@@ -380,7 +384,7 @@ function programa({
       'codigo-de-error',
       guardado && puerta !== 'reloj' ? 'pila' : 'registros',
       guardado && puerta !== 'reloj' ? enLaPila(DEL_PROGRAMA.length) : [0, 0.3, REGISTRO_Z],
-      [3.1, 0.14, 2.4],
+      [3.1, 0.14, 1.7],
       'papel',
       {
         tono: 0.35,
@@ -424,12 +428,12 @@ function programa({
       'pila-en-uso',
       pila === 'programa' ? 'nivel-3' : 'pila',
       [
-        [enCasilla('rsp')[0], TERRAZA + 0.4, 13.3],
+        [enCasilla('rsp')[0] + 1.5, TERRAZA + 0.4, 14.6],
         pila === 'programa'
-          ? [PILA_DEL_PROGRAMA[0] - 2.2, TERRAZA + 1.2, 13.2]
-          : [PILA.x - PILA.ancho / 2 + 0.3, ALTO + 0.4, -3.4],
+          ? [PILA_DEL_PROGRAMA[0] - 2.2, TERRAZA + 1.2, 14.6]
+          : [PILA.x - 1.6, ALTO + 0.4, -3.4],
       ],
-      { arco: pila === 'programa' ? 1.4 : 5, tendido: hay, luz: pila === 'nucleo' ? 0.4 : 0 },
+      { arco: pila === 'programa' ? 0.7 : 1.4, tendido: hay, luz: pila === 'nucleo' ? 0.4 : 0 },
     ),
   ];
 }
@@ -481,10 +485,10 @@ function aparatos({ suenaElReloj }: Estado): readonly Solido[] {
       'aviso-del-reloj',
       'aparatos',
       [
-        [RELOJ[0], TERRAZA + 0.8, RELOJ[2] - 3.4],
+        [RELOJ[0] - 1.5, TERRAZA + 0.8, RELOJ[2] - 3.1],
         [x, base + alta / 2, 0.7],
       ],
-      { arco: 1.6, luz: suenaElReloj ? 1 : 0, radio: 0.13 },
+      { arco: 0.4, luz: suenaElReloj ? 1 : 0, radio: 0.13 },
     ),
     ...[0, 1, 2].map((plato) =>
       cilindro(
@@ -538,7 +542,7 @@ function registros({ nivel, lstar, idtr, banderasApagadas, va }: Estado): readon
       `lo-que-dice-${id}`,
       escrito ? id : 'arranque',
       escrito
-        ? [REGISTRO_X[id], arriba, REGISTRO_Z + 0.75]
+        ? [REGISTRO_X[id] + APARTADO[id], arriba, REGISTRO_Z + 0.75]
         : [ARRANQUE.x + 1.4, ALTO + 0.5 + sobre * 0.14, ARRANQUE.z + 0.9],
       [9, 0.12, 2],
       'papel',
@@ -561,9 +565,9 @@ function registros({ nivel, lstar, idtr, banderasApagadas, va }: Estado): readon
     );
   return [
     tarjeta('cpl', codigo('CPL', 1.15, [-4.9, 0])),
-    tarjeta('lstar', codigo('IA32_LSTAR', 1.1, [0, -1.25])),
-    tarjeta('fmask', codigo('IA32_FMASK', 1.1, [0, -1.25])),
-    tarjeta('idtr', codigo('IDTR', 1.15, [0, -1.25])),
+    tarjeta('lstar', codigo('IA32_LSTAR', 1.1, [APARTADO.lstar, -1.25])),
+    tarjeta('fmask', codigo('IA32_FMASK', 1.1, [APARTADO.fmask, -1.25])),
+    tarjeta('idtr', codigo('IDTR', 1.15, [APARTADO.idtr, -1.25])),
     // El marco de oro se corre de un número al otro.
     caja(
       'marco-del-nivel',
@@ -612,9 +616,9 @@ function registros({ nivel, lstar, idtr, banderasApagadas, va }: Estado): readon
       'lstar',
       [
         [REGISTRO_X.lstar - 6, arriba, REGISTRO_Z - 1.8],
-        [ARCO.x + ARCO.ancho / 2 + 0.3, 4.4, 0.95],
+        [ARCO.x + ARCO.ancho / 2 + 0.3, 2.9, 0.95],
       ],
-      { arco: 1.4, tendido: lstar, luz: va === 'puerta-de-peticiones' ? 0.8 : 0.1 },
+      { arco: 0.2, tendido: lstar, luz: va === 'puerta-de-peticiones' ? 0.8 : 0.1 },
     ),
     hilo(
       'de-idtr-a-la-tabla',
@@ -918,7 +922,7 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
         tono: -0.2,
         aparte: [0, VUELO - 1, 0],
         turno: 0.6,
-        impresos: [letra('rutinas', 1.25, [-5.6, -5.3])],
+        impresos: [letra('rutinas', 1.3, [-5.6, -5.55])],
       },
     ),
     rutina('13', '13 protección'),
@@ -1014,10 +1018,10 @@ function nucleo({ puerta, direccionJunta, senal, instruccion, guardado, va }: Es
       'de-la-puerta-a-la-pila',
       'ist',
       [
-        [PANEL.x - 5.3, ALTO + 0.7, PANEL.z - 1.4],
-        [PILA.x - PILA.ancho / 2, ALTO + 0.3, PANEL.z - 1.4],
+        [PANEL.x - 5.3, ALTO + 0.7, PANEL.z - 1.65],
+        [PILA.x - PILA.ancho / 2 + 0.2, ALTO + 0.5, PANEL.z - 1.65],
       ],
-      { arco: 1, luz: guardado ? 0.6 : 0 },
+      { luz: guardado ? 0.6 : 0 },
     ),
     caja('bandeja-de-la-pila', 'pila', [PILA.x, ALTO, PILA.z], [PILA.ancho, 0.3, PILA.fondo], 'carton', {
       tono: 0.2,
@@ -1102,7 +1106,7 @@ function porDondeVa(estado: Estado): readonly Solido[] {
     },
     // El camino que ha hecho: del programa a la pared, y de la pared a la rutina.
     hilo('camino-hasta-la-pared', undefined, [[salida[0], salida[1] + 0.8, salida[2]], enLaPuerta], {
-      arco: 1.2,
+      arco: 0.2,
       tendido: cruza,
       luz: 0.8,
       material: 'oro',
@@ -1123,20 +1127,20 @@ function porDondeVa(estado: Estado): readonly Solido[] {
       'salto-al-nucleo',
       'salta',
       [
-        [INSTRUCCIONES.jmp.x - 2.6, TERRAZA + 0.6, FILA_DE_INSTRUCCIONES - 1.2],
+        [INSTRUCCIONES.jmp.x + 0.4, TERRAZA + 0.6, FILA_DE_INSTRUCCIONES - 1.4],
         salto === 'topa' ? [-12.7, 5.4, 0.6] : [ENTRADA.x + 2.4, ALTO + 0.9, ENTRADA.z - 2],
       ],
-      { arco: salto === 'topa' ? 0.8 : 6, tendido: salto !== 'no', luz: 0.8, radio: 0.13 },
+      { arco: salto === 'topa' ? 0.8 : 4, tendido: salto !== 'no', luz: 0.8, radio: 0.13 },
     ),
     hilo(
       'salto-de-la-peticion',
       undefined,
       [
-        [INSTRUCCIONES.syscall.x, TERRAZA + 0.6, FILA_DE_INSTRUCCIONES - 1.6],
+        [INSTRUCCIONES.syscall.x + 2, TERRAZA + 0.6, FILA_DE_INSTRUCCIONES - 1.6],
         [ARCO.x, 3.4, 0.9],
       ],
       {
-        arco: 1.6,
+        arco: 0.8,
         tendido: instruccion === 'syscall' && (va === 'puerta-de-peticiones' || va === 'entrada'),
         luz: 0.8,
         material: 'oro',

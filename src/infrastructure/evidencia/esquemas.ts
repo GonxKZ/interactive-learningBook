@@ -14,6 +14,7 @@ import {
   CAPAS_GENERABLES,
   DETECTORES,
   LENGUAJES_OBSERVABLES,
+  PROFUNDIDADES,
   PROFUNDIDADES_EXPLICADAS,
 } from '#dominio/evidencia/evidencia.ts';
 import type {
@@ -21,6 +22,7 @@ import type {
   Ejecucion,
   ManifiestoDeEjemplo,
   ManifiestoDeRayosX,
+  RayosX,
   ResultadoDeEjemplo,
 } from '#dominio/evidencia/evidencia.ts';
 
@@ -294,6 +296,32 @@ export const esquemaDeManifiestoDeRayosX = z.strictObject({
   notas: z.exactOptional(z.array(nota)),
 });
 
+const tramo = z.strictObject({
+  linea: z.int().min(1),
+  columna: z.int().min(1),
+  lineaFinal: z.int().min(1),
+  columnaFinal: z.int().min(1),
+});
+
+/** Lo generado. No lleva notas ni capas explicadas: esas se leen del manifiesto cada vez. */
+export const esquemaDeCapas = z.strictObject({
+  id: idRayosX,
+  huella: algo,
+  huellas: z.exactOptional(huellas),
+  generado: algo,
+  herramientas: z.record(z.string(), z.string()),
+  capas: z.array(
+    z.strictObject({
+      id: algo,
+      profundidad: z.enum(PROFUNDIDADES),
+      variante: algo,
+      gramatica: algo,
+      procedencia: z.strictObject({ clase: z.literal('generada'), orden: algo }),
+      lineas: z.array(z.strictObject({ texto: z.string(), origenes: z.array(tramo) })),
+    }),
+  ),
+});
+
 /** Resumen corto de por qué un dato no encaja: «pasos.0.espera.clase: …». */
 export function explicarFallo(error: z.ZodError): string {
   return error.issues
@@ -330,6 +358,13 @@ export function leerResultado(datos: unknown): Lectura<ResultadoDeEjemplo> {
 
 export function leerManifiestoDeRayosX(datos: unknown): Lectura<ManifiestoDeRayosX> {
   const leido = esquemaDeManifiestoDeRayosX.safeParse(datos, enCastellano);
+  return leido.success
+    ? { bien: true, valor: leido.data }
+    : { bien: false, motivo: explicarFallo(leido.error) };
+}
+
+export function leerCapas(datos: unknown): Lectura<RayosX> {
+  const leido = esquemaDeCapas.safeParse(datos, enCastellano);
   return leido.success
     ? { bien: true, valor: leido.data }
     : { bien: false, motivo: explicarFallo(leido.error) };

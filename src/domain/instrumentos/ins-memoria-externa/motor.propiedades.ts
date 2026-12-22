@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDeLaMemoriaExterna } from './instrumento.ts';
 import { motor } from './motor.ts';
@@ -27,7 +28,7 @@ const viajes = (cual: Configuracion): number => {
   return estado.viajes;
 };
 
-test.prop([configuracion, fc.array(accion, { maxLength: 90 })], { numRuns: 200 })(
+test.prop([configuracion, fc.array(accion, { maxLength: 90 })], { numRuns: casos(200) })(
   'se avance como se avance, el recorrido entero cuesta lo mismo',
   (cual, acciones) => {
     let estado = motor.iniciar(cual);
@@ -37,7 +38,7 @@ test.prop([configuracion, fc.array(accion, { maxLength: 90 })], { numRuns: 200 }
   },
 );
 
-test.prop([configuracion], { numRuns: 200 })(
+test.prop([configuracion], { numRuns: casos(200) })(
   'ningún recorrido baja de N/B viajes ni pasa de N, y por filas son los justos',
   (cual) => {
     const datos = cual.filas * cual.columnas;
@@ -48,11 +49,14 @@ test.prop([configuracion], { numRuns: 200 })(
   },
 );
 
-test.prop([configuracion], { numRuns: 200 })('con más memoria cerca nunca hacen falta más viajes', (cual) => {
-  expect(viajes({ ...cual, caben: cual.caben + 1 })).toBeLessThanOrEqual(viajes(cual));
-});
+test.prop([configuracion], { numRuns: casos(200) })(
+  'con más memoria cerca nunca hacen falta más viajes',
+  (cual) => {
+    expect(viajes({ ...cual, caben: cual.caben + 1 })).toBeLessThanOrEqual(viajes(cual));
+  },
+);
 
-test.prop([configuracion], { numRuns: 100 })(
+test.prop([configuracion], { numRuns: casos(100) })(
   'si cabe todo, da igual el orden: un viaje por bloque',
   (cual) => {
     const bloques = Math.ceil((cual.filas * cual.columnas) / cual.porBloque);

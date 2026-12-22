@@ -1,0 +1,39 @@
+{
+  "id": "procedencia-de-punteros/ida-y-vuelta",
+  "huella": "cfaa6aed6f7a29c676e5fedafc6f4f556e55d2dc256be11e73758efaae62c50f",
+  "huellas": {
+    "manifiesto": "66e4081c349a312e7bf0220f935bd50697cd8d2c1bf7998d75cc61cf98e70c24",
+    "archivos": [
+      {
+        "nombre": "vuelta.c",
+        "huella": "5f00917ce0f9f8efb32ba0769298882fb33249d09fdf49db0a463263c9767f24"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:27:14.600Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "llvm",
+      "orden": "clang -std=c23 -O2 -S -emit-llvm vuelta.c -o - | grep -A2 '^define' | sed 's/ local_unnamed_addr #0//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define dso_local noundef ptr @ida_y_vuelta(ptr noundef readnone returned captures(ret: address, provenance) %0) {\n  ret ptr %0\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 -c vuelta.c && objdump -d -M intel --no-show-raw-insn vuelta.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <ida_y_vuelta>:\n   0:\tendbr64\n   4:\tmov    rax,rdi\n   7:\tret\n",
+      "errores": ""
+    }
+  ]
+}

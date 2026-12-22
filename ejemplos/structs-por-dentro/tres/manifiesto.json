@@ -1,0 +1,30 @@
+{
+  "id": "structs-por-dentro/tres",
+  "titulo": "Los mismos tres campos en 24, en 16 y en 10 bytes",
+  "archivos": [
+    "tres.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tamaño y desplazamientos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 tres.c -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "como_salio  24 bytes"
+        }
+      }
+    },
+    {
+      "id": "avisa",
+      "titulo": "El compilador dice dónde pone relleno",
+      "orden": "gcc -std=c23 -Wpadded -c tres.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wpadded]"
+      }
+    }
+  ],
+  "determinista": true
+}

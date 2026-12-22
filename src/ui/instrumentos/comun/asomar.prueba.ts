@@ -20,6 +20,11 @@ describe('desplazar una lista para que se vea algo', () => {
     expect(desplazamiento(50, 200, { desde: 10, hasta: 30 }, 24)).toBe(0);
   });
 
+  it('de algo más largo que el sitio enseña el principio', () => {
+    expect(desplazamiento(0, 200, { desde: 240, hasta: 640 })).toBe(240);
+    expect(desplazamiento(900, 200, { desde: 240, hasta: 640 })).toBe(240);
+  });
+
   test.prop([alto, fc.integer({ min: 60, max: 400 }), alto, fc.integer({ min: 1, max: 30 })])(
     'después de moverse se ve entero, y otra vez ya no se mueve',
     (ahora, visible, desde, mide) => {

@@ -8,7 +8,7 @@
     --pared: 0.625rem;
     /* El ancho de lo que comparte columnas con la caja, y lo que deja la página de alto. */
     --papel-de-la-caja: 100cqi;
-    --alto: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem));
+    --alto: var(--alto-de-dibujo, 100rem);
     --celda: calc((var(--papel-de-la-caja) - var(--canal) - var(--pared)) / var(--columnas));
     --alto-caja: clamp(3.25rem, calc(var(--alto) * 0.19), 4.75rem);
     --fila: clamp(1.5rem, calc((var(--alto) - 14rem) / 10), 1.75rem);

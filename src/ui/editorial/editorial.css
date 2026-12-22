@@ -604,134 +604,9 @@
     background: var(--papel-hundido);
   }
 
-  /* — Predicciones ——————————————————————————————————————————————————— */
-  ed-predice,
+  /* — Tablas comparativas ———————————————————————————————————————————— */
   ed-comparativa {
     display: block;
-  }
-  .ed-predice {
-    margin-block: var(--e6);
-    padding: var(--e4);
-    background: var(--papel-hundido);
-    border-radius: var(--radio-panel);
-  }
-  .ed-predice-rotulo {
-    margin: 0 0 var(--e1);
-    color: var(--acento);
-    font: 650 var(--cuerpo-nota) / 1.3 var(--letra-interfaz);
-  }
-  .ed-predice-pregunta {
-    margin: 0 0 var(--e3);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-  .ed-predice-opciones {
-    display: grid;
-    gap: var(--e2);
-    margin: 0 0 var(--e3);
-    padding: 0;
-    list-style: none;
-  }
-  .ed-opcion {
-    display: flex;
-    gap: var(--e2);
-    align-items: baseline;
-    box-sizing: border-box;
-    width: 100%;
-    /* Una línea y su relleno miden 44 px, lo que pide un dedo, con el texto centrado. */
-    padding: calc((2.75rem - 1lh) / 2 - var(--trazo)) var(--e3);
-    color: var(--tinta);
-    font: var(--cuerpo-interfaz) / 1.45 var(--letra-interfaz);
-    text-align: start;
-    overflow-wrap: anywhere;
-    background: var(--papel-elevado);
-    border: var(--trazo) solid var(--linea-firme);
-    border-radius: var(--radio);
-    cursor: pointer;
-    transition:
-      background-color var(--cambio),
-      border-color var(--cambio);
-  }
-  /* El hueco de la marca, siempre reservado: al apostar no se mueve nada. */
-  .ed-opcion::before {
-    content: '○' / '';
-    flex: none;
-    width: 1em;
-    color: var(--tinta-secundaria);
-    font-weight: 700;
-    text-align: center;
-  }
-  .ed-opcion:disabled,
-  .ed-opcion[aria-disabled='true'] {
-    cursor: default;
-  }
-  .ed-opcion:not(:disabled, [aria-disabled='true']):hover {
-    background: var(--acento-tenue);
-    border-color: var(--acento);
-  }
-  .ed-opcion:focus-visible {
-    outline: var(--trazo-firme) solid var(--acento);
-    outline-offset: 2px;
-  }
-  /* El código lleva el fondo contrario al de lo que lo rodea: si no, su margen parecería un espacio. */
-  :is(.ed-opcion, .ed-predice-pregunta, .ed-predice-respuesta) code {
-    padding: 0 0.2em;
-    font: 0.92em / 1 var(--letra-codigo);
-    background: var(--papel-elevado);
-    border-radius: var(--radio);
-  }
-  .ed-opcion code {
-    background: var(--papel-hundido);
-  }
-  ed-predice[data-apostado] .ed-opcion[aria-pressed='true'] {
-    box-shadow: inset 0 0 0 1px var(--acento);
-    border-color: var(--acento);
-  }
-  ed-predice[data-apostado] .ed-opcion[data-acierta='true'] {
-    background: var(--acento-tenue);
-    border-color: var(--acento);
-  }
-  ed-predice[data-apostado] .ed-opcion[data-acierta='true']::before {
-    content: '✓' / '';
-    color: var(--acento);
-  }
-  ed-predice[data-apostado] .ed-opcion[aria-pressed='true'][data-acierta='false']::before {
-    content: '✗' / '';
-    color: var(--tinta-secundaria);
-  }
-  ed-predice[data-apostado] .ed-opcion[aria-pressed='false']:not([data-acierta='true']) {
-    color: var(--tinta-secundaria);
-  }
-  .ed-predice-resultado {
-    margin: 0 0 var(--e2);
-    font: 650 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
-  }
-  .ed-predice-resultado:empty {
-    display: none;
-  }
-  .ed-predice-respuesta > summary {
-    width: fit-content;
-    min-height: 2.75rem;
-    color: var(--acento);
-    font: 600 var(--cuerpo-interfaz) / 2.75rem var(--letra-interfaz);
-    cursor: pointer;
-  }
-  .ed-predice-respuesta > summary:focus-visible {
-    outline: var(--trazo-firme) solid var(--acento);
-    outline-offset: 2px;
-  }
-  .ed-predice-respuesta > :last-child {
-    margin-block-end: 0;
-  }
-  .ed-predice-buena {
-    font-weight: 600;
-  }
-  .ed-predice-impresa {
-    display: none;
-  }
-  /* Después de apostar ya lo ha dicho el resultado. */
-  ed-predice[data-apostado] .ed-predice-buena {
-    display: none;
   }
 
   /* — Tablas comparativas ———————————————————————————————————————————— */
@@ -823,6 +698,147 @@
     font: 0.92em / 1 var(--letra-codigo);
     white-space: nowrap;
   }
+  /* Lo que se puede tocar tiene una esquina levantada. El botón es el propio texto de la celda. */
+  .ed-comparativa tbody [data-papel] {
+    cursor: pointer;
+  }
+  .ed-comparativa :is(th, td)[data-papel] {
+    background-image: linear-gradient(
+      315deg,
+      var(--papel-hundido) 47%,
+      var(--linea-firme) 50%,
+      transparent 54%
+    );
+    background-repeat: no-repeat;
+    background-position: right bottom;
+    background-size: 0.7rem 0.7rem;
+    transition: background-size var(--cambio);
+  }
+  .ed-comparativa :is(tr:hover > th, td:hover)[data-papel] {
+    background-size: 1.1rem 1.1rem;
+  }
+  .ed-comparativa :is(tr[data-tocada] > *, td[data-tocada]) {
+    background-color: var(--acento-suave);
+  }
+  .ed-comparativa :is(tr[data-vecina] > *, td[data-vecina]) {
+    background-color: var(--acento-tenue);
+  }
+  .ed-toca {
+    display: inline;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ed-toca[data-esquina] {
+    float: inline-end;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0 calc(-1 * var(--e2)) calc(-1 * var(--e2)) 0;
+  }
+  .ed-toca:focus-visible {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 2px;
+  }
+
+  /* — El papel que sale al tocar una fila —————————————————————————————————— */
+  .ed-papel {
+    position: fixed;
+    /* Sin JavaScript sale al pie de la pantalla. Con él, `cliente/papeles.ts` lo pone bajo su fila. */
+    inset: auto var(--e3) var(--e3);
+    box-sizing: border-box;
+    width: auto;
+    max-width: var(--ancho-prosa);
+    max-height: 70dvh;
+    margin: 0 auto;
+    padding: var(--e3) var(--e4) var(--e4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--tinta);
+    font: 0.94em / 1.5 var(--letra-prosa);
+    /* Si no cabe entero, una sombra en el borde dice que sigue. La tapa el propio papel al llegar al final. */
+    background:
+      linear-gradient(transparent, var(--papel-elevado) 80%) 0 100% / 100% 2.4rem no-repeat local,
+      linear-gradient(var(--papel-elevado) 20%, transparent) 0 0 / 100% 2.4rem no-repeat local,
+      linear-gradient(transparent, var(--linea-firme)) 0 100% / 100% 0.7rem no-repeat,
+      linear-gradient(var(--linea-firme), transparent) 0 0 / 100% 0.7rem no-repeat,
+      var(--papel-elevado);
+    border: 0;
+    border-block-start: 2px solid var(--acento);
+    box-shadow: var(--sombra-panel);
+  }
+  .ed-papel[data-modo] {
+    inset: auto;
+    max-width: none;
+    margin: 0;
+    transform-origin: 50% 0;
+    animation: ed-despliega 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.08);
+  }
+  .ed-papel:is([data-modo='encima'], [data-modo='a-la-cabeza']) {
+    border-block-start: 0;
+    border-block-end: 2px solid var(--acento);
+    transform-origin: 50% 100%;
+    animation-name: ed-levanta;
+  }
+  @keyframes ed-despliega {
+    from {
+      transform: perspective(56rem) rotateX(-80deg);
+    }
+  }
+  @keyframes ed-levanta {
+    from {
+      transform: perspective(56rem) rotateX(80deg);
+    }
+  }
+  .ed-papel :is(p, ol, ul, dl, dd) {
+    margin: 0;
+    text-indent: 0;
+  }
+  .ed-papel > * + * {
+    margin-block-start: var(--e2);
+  }
+  .ed-papel-titulo {
+    font: 600 var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    outline: none;
+  }
+  .ed-papel b {
+    color: var(--acento);
+    font-weight: 600;
+  }
+  .ed-papel > .ed-papel-entrada + * {
+    margin-block-start: 0;
+  }
+  .ed-papel :is(ol, ul) {
+    padding-inline-start: 1.3em;
+  }
+  .ed-papel-casos > div + div {
+    margin-block-start: var(--e2);
+  }
+  .ed-papel-casos dt {
+    font-style: italic;
+  }
+  .ed-papel-visto {
+    display: block;
+    color: var(--tinta-secundaria);
+    font: 0.82em / 1.6 var(--letra-codigo);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ed-papel-enlace {
+    display: inline;
+    padding: 0;
+    color: var(--acento);
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
   .ed-comparativa-orden {
     display: inline-flex;
     gap: 0.35em;
@@ -898,24 +914,30 @@
       display: block;
       break-before: page;
     }
-    /* En papel no se pulsa: la respuesta va abierta, con su rótulo, y la tabla, entera. */
-    .ed-predice-respuesta::details-content {
-      content-visibility: visible;
-    }
-    .ed-predice-respuesta > summary {
-      color: var(--tinta);
-      list-style: none;
-    }
-    .ed-predice-respuesta > summary::-webkit-details-marker {
-      display: none;
-    }
-    .ed-predice-impresa {
-      display: inline;
-    }
-    .ed-predice-ver,
+    /* En papel no se pulsa: la tabla va entera. */
     .ed-comparativa-diferencias,
     .ed-comparativa-flecha {
       display: none;
+    }
+    /* Los papeles, uno detrás de otro, debajo de su tabla. */
+    .ed-papel {
+      position: static;
+      display: block;
+      width: auto !important;
+      max-height: none !important;
+      margin-block-start: var(--e3);
+      padding: var(--e2) 0 0;
+      overflow: visible;
+      background: none;
+      box-shadow: none;
+      animation: none;
+      break-inside: avoid;
+    }
+    .ed-toca[data-esquina] {
+      display: none;
+    }
+    .ed-comparativa :is(th, td)[data-papel] {
+      background-image: none;
     }
     .ed-comparativa-marco {
       overflow: visible;
@@ -934,10 +956,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .ed-visor,
+    .ed-comparativa [data-papel],
     .ed-t,
-    .ed-hito,
-    .ed-opcion {
+    .ed-hito {
       transition: none;
+    }
+    .ed-papel[data-modo] {
+      animation: none;
     }
   }
 }

@@ -1,0 +1,200 @@
+/** Lo que detendría la página de un capítulo lo dice antes la orden, con su línea. */
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, test } from 'vitest';
+import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
+import { DIBUJANTES, revisarPaginas } from '#herramientas/contenido/pagina.ts';
+import { leerContenido } from '#infra/contenido/contenido.ts';
+import { leerCapitulo } from '#infra/contenido/lector.ts';
+import { revisarContenido } from '#infra/contenido/revision.ts';
+import { bibliotecaDePrueba } from './biblioteca.ts';
+
+const LIMPIO = fileURLToPath(new URL('./limpio/', import.meta.url));
+const FUENTE = `int main(void) {
+  // region: cuenta
+  int n = 7;
+  return n;
+  // endregion
+}
+`;
+const paso = (id: string, salida: string) =>
+  ({ id, orden: id, codigoDeSalida: 0, senal: null, salida, errores: '' }) as const;
+const COLGANTE: EjemploComprobado = {
+  manifiesto: {
+    id: 'ambito/colgante',
+    titulo: 'Un puntero colgante',
+    archivos: ['colgante.c', 'otro.c'],
+    pasos: [
+      { id: 'compilar', titulo: 'Compilar', orden: 'cc', espera: { clase: 'exito' } },
+      { id: 'detectar', titulo: 'Detectar', orden: './a.out', espera: { clase: 'exito' } },
+    ],
+    determinista: true,
+  },
+  resultado: {
+    id: 'ambito/colgante',
+    huella: '0'.repeat(64),
+    ejecutado: '2026-01-01T00:00:00Z',
+    herramientas: {},
+    pasos: [paso('compilar', ''), paso('detectar', 'n vale 7\nfin\n')],
+  },
+  fuentes: new Map([
+    ['colgante.c', FUENTE],
+    ['otro.c', FUENTE],
+  ]),
+};
+const no = (id: string) => Promise.reject(new Error(`El ejemplo «${id}» no se puede mostrar`));
+const evidencia: Evidencia = {
+  ejemplo: (id) => (id === 'ambito/colgante' ? Promise.resolve(COLGANTE) : no(id)),
+  ejecucion: no,
+  rayosX: no,
+  medicion: no,
+};
+
+const biblioteca = bibliotecaDePrueba();
+const lectura = await leerContenido(biblioteca, { raiz: LIMPIO });
+
+/** Lo que dice de «ambito» si su texto fuera este. Con `yaDicho`, solo lo que no dice la lectura. */
+async function revisar(texto: string, conLaLectura = false): Promise<readonly string[]> {
+  const capitulos = lectura.capitulos.map((uno) =>
+    uno.id === 'ambito' ? { ...uno, ...leerCapitulo('ambito', texto), fuente: texto } : uno,
+  );
+  const suya = { ...lectura, capitulos };
+  const hallazgos = await revisarPaginas({
+    lectura: suya,
+    biblioteca,
+    evidencia,
+    elegidos: new Set(['ambito']),
+    yaDicho: conLaLectura ? revisarContenido(suya, biblioteca).hallazgos : [],
+  });
+  return hallazgos.map(({ linea, que }) => `${String(linea)}: ${que}`);
+}
+
+test('un libro que se construye no tiene nada que decir', async () => {
+  const hallazgos = await revisarPaginas({ lectura, biblioteca, evidencia, elegidos: null, yaDicho: [] });
+  expect(hallazgos).toEqual([]);
+});
+
+describe('una predicción', () => {
+  const predice = (opciones: string, atributos = 'ejemplo="ambito/colgante" paso="detectar"') =>
+    `Uno.\n\n<Predice id="p" pregunta="¿Qué?" ${atributos}>\n${opciones}\n  <Respuesta>Siete.</Respuesta>\n</Predice>`;
+
+  test('la opción que acierta está en lo que escribió el programa', async () => {
+    const opciones = '  <Opcion salida="n vale 7">Siete</Opcion>\n  <Opcion salida="n vale 0">Cero</Opcion>';
+    expect(await revisar(predice(opciones))).toEqual([]);
+  });
+
+  test('si no acierta ninguna, dice qué esperaban y qué escribió', async () => {
+    const opciones = '  <Opcion salida="n vale 8">Ocho</Opcion>\n  <Opcion salida="n vale 0">Cero</Opcion>';
+    expect(await revisar(predice(opciones))).toEqual([
+      '3: <Predice id="p">: ninguna opción acierta. Esperan «n vale 8», «n vale 0», y el paso «detectar» de «ambito/colgante» escribió «n vale 7 ⏎ fin»',
+    ]);
+  });
+
+  test.each([
+    ['un paso que no existe', 'ejemplo="ambito/colgante" paso="ver"', 'no tiene ningún paso «ver»'],
+    ['un ejemplo sin resultados', 'ejemplo="ambito/nada" paso="ver"', 'no hay resultados guardados'],
+  ])('%s', async (_, atributos, aviso) => {
+    const opciones = '  <Opcion salida="a">Una</Opcion>\n  <Opcion>Otra</Opcion>';
+    expect((await revisar(predice(opciones, atributos))).join('\n')).toContain(aviso);
+  });
+
+  test('una opción con un enlace, texto fuera de su sitio y una sola respuesta', async () => {
+    const opciones =
+      '  <Opcion correcta>La <T id="pila">pila</T></Opcion>\n\n  Suelto.\n\n  <Opcion>Otra</Opcion>\n  <Respuesta>Otra más.</Respuesta>';
+    expect(await revisar(predice(opciones, ''))).toEqual([
+      '3: <Predice id="p">: tiene 2 <Respuesta>',
+      '3: <Predice id="p">: la opción «La pila» lleva un enlace o un botón',
+      '3: <Predice id="p">: hay texto fuera de las opciones y de la respuesta: «Suelto.»',
+    ]);
+  });
+});
+
+describe('un listado', () => {
+  const codigo = (atributos: string, dentro = '') =>
+    `<Codigo ejemplo="ambito/colgante" archivo="colgante.c" ${atributos}>${dentro}</Codigo>`;
+
+  test.each([
+    ['la región', 'region="cuenta" resalta="2"', ''],
+    ['con llamadas explicadas', 'llamadas={["int n", 4]}', '\n\n1. Una.\n2. Otra.\n\n'],
+  ])('bien: %s', async (_, atributos, dentro) => {
+    expect(await revisar(codigo(atributos, dentro))).toEqual([]);
+  });
+
+  test.each([
+    ['una región que no existe', 'region="resta"', '', 'resta'],
+    ['una línea fuera del trozo', 'region="cuenta" resalta="9"', '', 'solo tiene 2'],
+    ['un texto que no está', 'llamadas={["float"]}', '\n\n1. Una.\n\n', '«float» no aparece'],
+    ['una llamada sin explicar', 'llamadas={["int n", 4]}', '\n\n1. Una.\n\n', 'tiene 2 llamadas'],
+    ['un archivo que no es suyo', 'compara="suma.c"', '', 'no tiene «suma.c»'],
+  ])('mal: %s', async (_, atributos, dentro, aviso) => {
+    const dicho = await revisar(codigo(atributos, dentro));
+    expect(dicho).toHaveLength(1);
+    expect(dicho[0]).toMatch(/^1: <Codigo>: /u);
+    expect(dicho[0]).toContain(aviso);
+  });
+});
+
+test('una salida pide un paso que existe', async () => {
+  expect(await revisar('<Salida ejemplo="ambito/colgante" />')).toEqual([]);
+  expect(await revisar('Uno.\n\n<Salida ejemplo="ambito/colgante" paso="ver" />')).toEqual([
+    '3: <Salida>: ambito/colgante no tiene el paso «ver». Sus pasos son: compilar, detectar',
+  ]);
+});
+
+test('una pista pegada al enunciado, y un ejercicio sin solución', async () => {
+  const ejercicio = (dentro: string) =>
+    `<Ejercicio id="e" titulo="Uno" tipo="lapiz">\n${dentro}\n</Ejercicio>`;
+  expect(
+    await revisar(ejercicio('  Cuenta.\n  <Pista>Con los dedos.</Pista>\n\n  <Solucion>Tres.</Solucion>')),
+  ).toEqual([expect.stringContaining('se ha quedado dentro del párrafo')]);
+  expect(await revisar(ejercicio('  Cuenta.\n\n  <Pista>Con los dedos.</Pista>'))).toEqual([
+    '1: <Ejercicio id="e">: no tiene <Solucion>',
+  ]);
+});
+
+test('una comparativa con su tabla, y otra sin ella', async () => {
+  const comparativa = (dentro: string) => `<Comparativa titulo="Dos">\n\n${dentro}\n\n</Comparativa>`;
+  expect(await revisar(comparativa('| A | B |\n|---|---|\n| 1 | 2 |'))).toEqual([]);
+  expect(await revisar(comparativa('Nada.'))).toEqual([
+    '1: <Comparativa titulo="Dos">: no tiene ninguna tabla',
+  ]);
+});
+
+test('unos dólares que no son una fórmula y una fórmula mal escrita', async () => {
+  expect(await revisar('Mide $x^2$ metros.')).toEqual([]);
+  expect((await revisar('Uno.\n\nLas variables $HOME y $PATH.')).join('\n')).toMatch(
+    /^3: .*no es una fórmula clara/u,
+  );
+  expect((await revisar('Mide $\\frac{1}{2$ metros.')).join('\n')).toMatch(/^1: .*no se puede dibujar/u);
+});
+
+test('un tema reclamado lejos de su titular', async () => {
+  expect(await revisar('## Uno\n\nTexto.\n\n<Desarrolla tema="ocultacion" />')).toEqual([
+    'null: <Desarrolla tema="ocultacion">: no va justo debajo de un titular',
+  ]);
+});
+
+test('lo que ya dice la lectura no se repite, y lo mismo se dice una sola vez', async () => {
+  const texto = 'La <T id="pla">pila</T>.\n\nOtra <T id="pla">pila</T>.';
+  expect(await revisar(texto)).toEqual(['1: <T id="pla">: no hay ningún término «pla»']);
+  expect(await revisar(texto, true)).toEqual([]);
+});
+
+/** Señales de que un componente se comprueba al dibujarse, o de que lo hace el que lo rodea. */
+const COMPRUEBA = /\balcanceDe\(|\bthrow\b|\b(?:comprobar|preparar)[A-Z]|\bdejarPieza\(/u;
+
+test('ningún componente de la página comprueba algo que la orden no mire', async () => {
+  const leer = (ruta: string) => readFile(new URL(`../../src/ui/${ruta}`, import.meta.url), 'utf8');
+  const registrados = [
+    ...(await leer('composicion/componentes.ts')).matchAll(/^import (\w+) from '#ui\/(.+)';$/gmu),
+  ];
+  const queComprueban = await Promise.all(
+    registrados.map(async ([, nombre = '', archivo = '']) => {
+      const [, guion = ''] = (await leer(archivo)).split(/^---$/mu);
+      return COMPRUEBA.test(guion) ? [nombre] : [];
+    }),
+  );
+  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.
+  const aqui = [...Object.keys(DIBUJANTES), 'Lamina'].toSorted();
+  expect(queComprueban.flat().toSorted()).toEqual(aqui);
+});

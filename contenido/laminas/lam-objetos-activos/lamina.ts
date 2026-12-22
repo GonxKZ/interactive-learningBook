@@ -316,7 +316,11 @@ const lamina: Lamina = {
         },
         { pieza: 'repartidor', texto: 'Mira las colas empezando por el más urgente.' },
         { pieza: 'sensor', texto: 'Trata su evento entero. La radio espera.' },
-        { pieza: 'radio', texto: 'Le toca. La letra siguiente sale un poco más tarde y no pasa nada.' },
+        {
+          pieza: 'integrador',
+          texto: 'El sensor le ha dejado una `INCLINACION`, y va antes que la radio. La apunta y termina.',
+        },
+        { pieza: 'radio', texto: 'Ahora sí. La letra siguiente sale un poco más tarde y no pasa nada.' },
       ],
     },
   ],

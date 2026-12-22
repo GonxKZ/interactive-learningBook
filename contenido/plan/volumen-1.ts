@@ -1203,7 +1203,7 @@ const errorNumerico = planificar({
     {
       id: 'la-suma-no-es-asociativa',
       compromiso:
-        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con el ejemplo en binary32 de la documentación de NVIDIA y la misma suma hecha en otro orden en el laboratorio de representación.',
+        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con tres `float` que suman 1,5 o 1,5000001 según el orden y la misma suma hecha en otro orden en el laboratorio de representación.',
     },
     {
       id: 'cancelacion-catastrofica',

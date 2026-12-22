@@ -25,6 +25,7 @@ const comparar = (primero: number, segundo: number): number => 1 - Math.sign(pri
 
 const COMPARTIR_O_COPIAR = ['Promete la copia', 'Copia todo'] as const;
 
+const YA_DIVIDIDOS: readonly Accion[] = [...enTodas(escribir, 'padre'), FORK];
 const HIJO_CON_PRISA: readonly Accion[] = [FORK, ACABAR, ...enTodas(escribir, 'padre')];
 const ESCRIBEN_LOS_DOS: readonly Accion[] = [
   FORK,
@@ -53,7 +54,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     fotogramas: [0, 1, 3, 4, 6, 8],
     prediccion: {
       segun: 'esta-historia',
-      pregunta: 'Después del `fork` hay cinco escrituras, y todas fallan. ¿Cuántas páginas se copian?',
+      pregunta: '¿Cuántas páginas se copian con las cinco escrituras que hay después del `fork`?',
       opciones: ['Una por cada escritura', 'Todas las del padre', 'Menos páginas que escrituras'],
       correcta: ([final]) => {
         const { padre, hijo } = final.estado;
@@ -129,8 +130,9 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     titulo: 'Libre',
     invitacion:
       'El padre ha escrito en sus cuatro páginas y ha hecho `fork`. Elige quién lee, quién escribe y en qué página, o deja que escriba el hijo en todas y luego el padre.',
-    configuracion: con([...enTodas(escribir, 'hijo'), ...enTodas(escribir, 'padre')]),
-    preparacion: [...enTodas(escribir, 'padre'), FORK],
+    // El guion empieza por la preparación, para que al hacerla se gaste ella y no las escrituras de después.
+    configuracion: con([...YA_DIVIDIDOS, ...enTodas(escribir, 'hijo'), ...enTodas(escribir, 'padre')]),
+    preparacion: YA_DIVIDIDOS,
     horizonte: 40,
     fotogramas: [0, 4, 8],
   },

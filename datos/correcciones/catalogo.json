@@ -395,6 +395,14 @@
   },
   {
     "id": "04-especificacion-2026-wg14-defer-n3928",
+    "campo": "title",
+    "dice": "ISO/IEC TS 25755 Draft N3928 — Technical Specification for `defer` in C",
+    "debeDecir": "ISO/DIS TS 25755, Working Draft N3928 — C — defer, a mechanism for general purpose, lexical scope-based undo",
+    "motivo": "Es el título que lleva el borrador. El del catálogo no aparece en él y traía marcas de Markdown.",
+    "prueba": "Página 1: «Programming Languages — C — defer, a mechanism for general purpose, lexical scope-based undo · ISO/DIS TS 25755 : Working Draft N3928»."
+  },
+  {
+    "id": "04-especificacion-2026-wg14-defer-n3928",
     "campo": "authors",
     "dice": ["ISO/IEC JTC1/SC22/WG14 (JeanHeyd Meneide", "Jens Gustedt et al.)"],
     "debeDecir": ["ISO/IEC JTC1/SC22/WG14", "JeanHeyd Meneide"],

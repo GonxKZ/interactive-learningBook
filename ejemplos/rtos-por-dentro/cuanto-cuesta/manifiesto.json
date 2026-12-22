@@ -1,0 +1,33 @@
+{
+  "id": "rtos-por-dentro/cuanto-cuesta",
+  "titulo": "Lo que cuesta un cambio a mano y uno con swapcontext",
+  "archivos": [
+    "cuanto.c",
+    "cambiar.s"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Un millón de idas y vueltas por tanda, cinco tandas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuanto.c cambiar.s -o cuanto && taskset -c 6 ./cuanto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +5 "
+        }
+      }
+    },
+    {
+      "id": "llamadas",
+      "titulo": "Contar las llamadas al sistema con mil idas y vueltas por tanda",
+      "orden": "gcc -std=gnu23 -O2 -DVUELTAS=1000 cuanto.c cambiar.s -o pocas && strace -c -U name,calls ./pocas 2>&1 >/dev/null | grep -E 'calls|rt_sigprocmask'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rt_sigprocmask"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

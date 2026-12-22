@@ -3,8 +3,8 @@
 ## Lo que se ve
 
 Doscientas fotos de verdad y un círculo que las reparte. Cada foto es un paisaje diminuto dibujado con los
-dieciséis bytes de su propio MD5: los cuatro primeros dicen en qué ángulo del círculo va, y con los otros doce
-salen la hora del día, la altura del horizonte, dos lomas y el sitio del sol. No hay dos iguales y nadie las ha
+dieciséis bytes de su propio MD5: los cuatro primeros, leídos del último al primero, dicen en qué ángulo del círculo
+va, y con los otros doce salen la hora del día, la altura del horizonte, dos lomas y el sitio del sol. No hay dos iguales y nadie las ha
 dibujado. Señalar una enseña qué byte pinta cada cosa, y así se entiende sin decirlo que el mismo nombre da
 siempre el mismo sitio.
 
@@ -15,8 +15,8 @@ lleva 41 fotos. A la derecha llega a la división y 165 fotos cruzan la mesa de 
 
 **El círculo.** Una corona fina. Cada tramo lleva la trama y el color del servidor que lo tiene, y termina en su
 punto, que es una marca radial con la inicial de la ciudad. Por fuera, cada foto cuelga de su ángulo con un hilo.
-La foto nunca se mueve del círculo, porque su posición no cambia: lo que cambia es la trama de su hilo. Un clic en
-un punto enciende su tramo y sus fotos.
+La foto nunca se mueve del círculo, porque su posición no cambia: lo que cambia es la trama de su hilo. Al coger un
+punto se levantan con él su tramo y sus fotos.
 
 **Los álbumes.** Uno por servidor, debajo. Dentro, las fotos que guarda, en rejilla. El alto de la rejilla es la
 carga, así que el desequilibrio se ve como un perfil de tejados. Una raya cruza todos los álbumes a la altura de lo
@@ -60,28 +60,44 @@ en él, los álbumes son cuadernos cosidos y las fotos, cromos. La única luz es
 
 ## Lo que se toca
 
-- Arrastrar una ciudad de la lista al círculo la mete: `entrar`. Soltarla fuera no hace nada.
-- Tirar del enchufe de un álbum la apaga de golpe: `caer`. Pulsar «Retirar» en su letrero: `retirar`.
-- Con teclado, cada álbum es un botón con esas dos acciones en su menú.
+Todo son piezas. Ninguna lleva escrito que se pueda tocar: asoma una pestaña, o se mueve un pelo al pasar por encima.
+
+- Las ciudades que no están en el grupo esperan en un sobre, al margen, cada una con su disco vacío. Se saca una y se
+  deja sobre el círculo: `entrar`.
+- Cada álbum tiene un cable que acaba en la pared. Al arrancarlo se cae de golpe: `caer`. Se puede arrancar también
+  mientras otro entra o se va, y entonces lo que llevaba y aún no había entregado se queda en el suelo.
+- Cada álbum tiene una cinta en el lomo. Al tirar de ella se cierra y empieza a entregar: `retirar`.
+- El lector que usa el teclado recorre las piezas con las flechas. El cable y la cinta son piezas del álbum.
 - En `libre`, los ajustes son el reparto, los puntos por servidor (1, 8, 16, 50, 100), las copias (1 a 3), si se
-  saltan las máquinas repetidas y el ritmo. Todos son configuración, menos los servidores, que entran y salen con la
-  máquina en marcha.
+  saltan las máquinas repetidas y el ritmo. Son las tiras de papel del banco, y todos son configuración, menos los
+  servidores, que entran y salen con la máquina en marcha.
 
 ## Medidas
 
-**1.440 px** (ancho útil 1.280 px, alto 760 px). Círculo de 440 px de diámetro a la izquierda, corona de 18 px,
-marcas de 26 px con hasta 16 puntos por servidor y de 12 px con más. Fotos del círculo de 10 px. A la derecha, cinco
-álbumes de 144 px con fotos de 24 px en cinco columnas y 4 px de separación: 82 fotos ocupan 17 filas, 476 px. Con
-137 fotos, el máximo de las escenas, la rejilla pasa a siete columnas de 16 px y ocupa 400 px. Al comparar, cada
-historia usa 624 px: círculo de 300 px y álbumes debajo, de 116 px, con fotos de 14 px.
+Las del contrato: una página ancha deja unos 516 × 670 px, y al dibujo le tocan unos 400 px de alto. En un teléfono son
+unos 310 × 480, y 360 para el dibujo.
 
-**320 px** (ancho útil 288 px). Círculo de 264 px con el contador en el centro, sin fotos fuera: sus sitios son
-rayas de 1 px. Los álbumes van debajo, uno por fila, en horizontal: la ciudad y la cifra en 72 px y las fotos en una
-rejilla de 208 px con fotos de 12 px, que se agranda a 44 px al tocar la fila. Las historias que se comparan van una
-debajo de otra y avanzan juntas.
+**Una página, una historia (516 × 400 px).** El círculo a la izquierda, de 236 px de diámetro, con la corona de 14 px y
+las marcas de los puntos de 16 px hasta 16 por servidor y de 7 px con más. Las fotos no caben colgadas alrededor: en el
+círculo son rayas de 6 px con la trama de su servidor, y el paisaje se ve en el álbum. A la derecha, los álbumes, uno por
+fila, en 268 px: la ciudad y la cifra en 60 px, y las fotos en una rejilla de 208 px con fotos de 10 px y 2 px de
+separación, 17 por fila. Con cinco servidores cada álbum tiene 80 px, 6 filas y 102 fotos. Los que guardan más ponen las
+fotos a 7 px, 23 por fila y 8 filas: 184. Las 200 de `libre` con dos o tres copias, a 6 px, 26 por fila y 9 filas: 234.
+Con ocho servidores cada álbum baja a 50 px y las fotos a 5 px. La raya de lo que le tocaría a cada uno se dibuja en
+cada fila, a la misma distancia del borde.
 
-Con 100 puntos por servidor hay unos 500 puntos y 200 fotos, 700 piezas: cabe en SVG. Con 200 puntos y tres copias
-se pasa de 800, y entonces el círculo se pinta en un `canvas` con la lista paralela de piezas.
+**Doble página, dos historias.** Una por página, cada una con las medidas de arriba y las dos avanzando a la vez. Es
+como se ven `uno-mas-y-se-mudan-pocas`, `cien-puntos-por-servidor`, `se-va-uno-y-lo-paga-otro`, `tres-copias` y
+`dos-copias-una-maquina`. El autor del capítulo tiene que pedir la doble página. Si no hay sitio, van una debajo de otra
+y el círculo se reduce a 150 px.
+
+**Teléfono (310 × 360 px).** El círculo de 150 px arriba, con el número de viajes en el centro. Debajo, los álbumes en
+200 px: cinco filas de 40 px, con la ciudad y la cifra en 70 px y las fotos a 5 px, 34 por fila y 5 filas, 170. Al tocar
+una fila se despega de la hoja y viene hacia el lector, con las fotos a 24 px.
+
+Para leer una foto hay que cogerla: sale a 120 px con su tira de bytes. Con 100 puntos por servidor hay unos 500 puntos y
+200 fotos, 700 piezas, y el banco pasa los pasos sin trayecto. El círculo se pinta entonces en un `canvas`, con la lista
+paralela de piezas.
 
 ## En blanco y negro, en papel y quieto
 

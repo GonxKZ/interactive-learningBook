@@ -1,10 +1,10 @@
 /**
  * A qué servidor le toca cada foto, con las dos maneras de repartir que compara la mesa.
  *
- * El **círculo** es el de Karger y otros (1997) tal como lo construye libmemcached: las posiciones van de
- * 0 a 2³² − 1 y dan la vuelta, el punto número k de Lugo está en los cuatro primeros bytes del MD5 de
- * «lugo-k», la foto 17 en los del MD5 de «foto-17», y cada foto le toca al primer punto que hay en su
- * posición o después. El **resto** es el reparto de siempre: el mismo número de la foto, entre cuántos
+ * El **círculo** sigue la idea de Karger y otros (1997), con la regla de Chord (2001) y como lo construye
+ * libmemcached: las posiciones van de 0 a 2³² − 1 y dan la vuelta, el punto número k de Lugo está en los
+ * cuatro primeros bytes del MD5 de «lugo-k», leídos del último al primero, la foto 17 en los del MD5 de
+ * «foto-17», y cada foto le toca al primer punto que hay en su posición o después. El **resto** es el reparto de siempre: el mismo número de la foto, entre cuántos
  * servidores hay. Los dos se contrastan con libmemcached en `pruebas/lab11/anillo/`.
  */
 import { md5 } from '../comun/md5.ts';

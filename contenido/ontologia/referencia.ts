@@ -55,7 +55,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§9.3.4.3, párr. 4 y 5' },
+    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§9.3.4.3, párr. 4 y 5, y §9.4.4, párr. 2' },
     { recurso: '09-2026-jls27', lugar: '§4.3.1' },
     { recurso: '10-2026-the-rust-reference-print', lugar: '«Pointer types»' },
     { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§4.4.3.2' },

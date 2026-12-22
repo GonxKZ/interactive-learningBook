@@ -38,6 +38,9 @@ const ARCHIVOS: Readonly<Record<string, string>> = {
   'src/ui/Nota.astro': "---\nimport { dibujar } from '#dominio/formula.ts';\n---",
   'src/ui/hoja.css': 'a {}',
   'src/ui/registro.ts': "import Nota from './Nota.astro';",
+  'src/ui/mesas.ts': "export const mesas = import.meta.glob<Mesa>('/src/domain/mesas/*/mesa.ts');",
+  'src/domain/mesas/una/mesa.ts': "import { motor } from './motor.ts';",
+  'src/domain/mesas/una/motor.ts': 'export const motor = 1;',
   'src/pages/index.astro': "---\nimport Nota from '#ui/Nota.astro';\n---",
   'contenido/v1/uno.mdx': 'Uno.',
   'docs/adr/0001.md': 'Una decisión.',
@@ -108,6 +111,13 @@ describe('qué hay que repetir', () => {
     expect(alCambiar('src/domain/formula.ts', 'export const dibujar = 2;')).toEqual(
       expect.arrayContaining(['astro', 'construccion', 'sitio', 'tipos', 'estilo integraciones/formulas.ts']),
     );
+  });
+
+  it('un módulo que nadie importa y que un componente encuentra por su carpeta', () => {
+    const loDibujado = expect.arrayContaining(['construccion', 'sitio']);
+    expect(alCambiar('src/domain/mesas/una/motor.ts', 'export const motor = 2;')).toEqual(loDibujado);
+    expect(alCambiar('src/domain/mesas/otra/mesa.ts', 'export const nueva = 1;')).toEqual(loDibujado);
+    expect(alCambiar('src/domain/mesas/suelta.ts', 'export const suelta = 1;')).not.toContain('sitio');
   });
 
   it('un componente: `tsc` no ve sus propiedades, pero `astro check` sí las mira en quien lo usa', () => {

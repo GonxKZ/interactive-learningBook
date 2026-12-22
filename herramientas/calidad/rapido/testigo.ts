@@ -17,8 +17,10 @@ export const VARIABLE = 'ESTRATOS_TESTIGO';
 /** Lo mismo, pero sin contar los que lance: Vitest reparte las pruebas en procesos con su propio diario. */
 export const VARIABLE_SIN_HIJOS = 'ESTRATOS_TESTIGO_SIN_HIJOS';
 
-/** Lo instalado: si cambia, cambia el archivo de versiones, que ya cuenta en todas las comprobaciones. */
-/** Lo busca también en mayúsculas: así averigua TypeScript si el disco las distingue. */
+/**
+ * Lo instalado: si cambia, cambia el archivo de versiones, que ya cuenta en todas las comprobaciones. También en
+ * mayúsculas, que es como averigua TypeScript si el disco las distingue.
+ */
 const INSTALADO = /\/node_modules(?:\/|$)/iu;
 
 const CANALES: readonly (readonly [string, Clase])[] = [
@@ -84,12 +86,20 @@ export function avisarALosHijos(diario: string): void {
   process.env['NODE_OPTIONS'] = [...new Set([...puestas, ...OPCIONES_DE_NODE])].join(' ');
 }
 
+/** Apunta que empieza y qué programa es. Node avisa de todo lo que lee menos del archivo con el que arranca. */
+function empezar(diario: string): void {
+  const anotar = vigilar(diario);
+  const programa = process.argv[1];
+  anotar('empieza', programa ?? '');
+  if (programa !== undefined && !INSTALADO.test(programa)) anotar('lee', resolve(programa));
+}
+
 const conHijos = process.env[VARIABLE];
 const sinHijos = process.env[VARIABLE_SIN_HIJOS];
 if (conHijos !== undefined) {
   avisarALosHijos(conHijos);
-  vigilar(conHijos)('empieza', process.argv[1] ?? '');
+  empezar(conHijos);
 } else if (sinHijos !== undefined) {
   Reflect.deleteProperty(process.env, VARIABLE_SIN_HIJOS);
-  vigilar(sinHijos)('empieza', process.argv[1] ?? '');
+  empezar(sinHijos);
 }

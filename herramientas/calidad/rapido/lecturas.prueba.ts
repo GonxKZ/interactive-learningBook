@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TODO } from './arbol.ts';
-import { entradasDe, INTERFAZ, leerDiario } from './lecturas.ts';
+import { entradasDe, entradasDesdeElPrimero, INTERFAZ, leerDiario } from './lecturas.ts';
 import type { Anotacion } from './lecturas.ts';
 
 const LUGAR = { raiz: '/casa/libro', ajenas: ['/casa/.cache'] };
@@ -72,6 +72,19 @@ describe('cuando no se puede saber qué leyó, depende de cualquier cosa', () =>
     expect(
       de(['programa', '/opt/node/bin/node'], ['empieza', '/casa/libro/x.ts'], ['lee', '/casa/libro/b.ts']),
     ).toEqual(['b.ts']);
+  });
+
+  it('el proceso que lo lanza todo no tapa a uno que no avisó', () => {
+    const raiz: Anotacion = ['empieza', '/casa/libro/playwright'];
+    const lanza: Anotacion = ['programa', '/opt/node/bin/node'];
+    const lee: Anotacion = ['lee', '/casa/libro/b.ts'];
+    const desde = (...diario: readonly Anotacion[]) => [...entradasDesdeElPrimero(diario, LUGAR)];
+    expect(desde(raiz, lanza, lee)).toEqual([TODO]);
+    expect(desde(raiz, lanza, ['empieza', '/casa/libro/x.ts'], lee)).toEqual(['b.ts']);
+    expect(desde(raiz, lanza, ['empieza', '/casa/libro/x.ts'], lanza, lee)).toEqual([TODO]);
+    // Si el primero no avisó, no se sabe qué hizo.
+    expect(desde(lee)).toEqual([TODO]);
+    expect(desde()).toEqual([TODO]);
   });
 
   it('de Chrome se sabe que recibe las páginas por la red', () => {

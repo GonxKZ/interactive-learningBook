@@ -6,7 +6,7 @@
  * comprobarlo todo otra vez.
  */
 import { readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { huellaDe, huellaDeGrupo, resumir } from './arbol.ts';
 import type { Arbol } from './arbol.ts';
 import { cierre, crearGrafo, leerAlias } from './grafo.ts';
@@ -56,6 +56,38 @@ function variablesDe(textos: Iterable<string>): readonly string[] {
   return [...nombres].filter((nombre) => !DE_LA_SESION.test(nombre)).sort();
 }
 
+const PATRON_DE_CARPETA = /(['"`])([./][^'"`\n]*\*[^'"`\n]*)\1/gu;
+
+/** Lo que puede encontrar un módulo con `import.meta.glob`: lo que cumple cualquier texto suyo con un asterisco. */
+function encontradosPor(ruta: string, texto: string, rutas: readonly string[]): readonly string[] {
+  if (!BUSCA_ARCHIVOS.test(texto)) return [];
+  const patrones = [...texto.matchAll(PATRON_DE_CARPETA)].map(([, , patron = '']) =>
+    patron.startsWith('/') ? patron.slice(1) : posix.join(posix.dirname(ruta), patron),
+  );
+  return rutas.filter((otra) => patrones.some((patron) => posix.matchesGlob(otra, patron)));
+}
+
+/** Como `cierre`, con lo que encuentra cada `import.meta.glob`: los laboratorios se cargan por su carpeta. */
+function cierreConBusquedas(
+  grafo: Grafo,
+  textos: ReadonlyMap<string, string>,
+  desde: readonly string[],
+): ReadonlySet<string> {
+  const rutas = [...textos.keys()];
+  const mirados = new Set<string>();
+  let vistos = cierre(grafo, desde);
+  for (
+    let nuevos = [...vistos];
+    nuevos.length > 0;
+    nuevos = [...vistos].filter((ruta) => !mirados.has(ruta))
+  ) {
+    for (const ruta of nuevos) mirados.add(ruta);
+    const encontrados = nuevos.flatMap((ruta) => encontradosPor(ruta, textos.get(ruta) ?? '', rutas));
+    vistos = cierre(grafo, [...vistos, ...encontrados]);
+  }
+  return vistos;
+}
+
 export function leerProyecto(arbol: Arbol, imports: Readonly<Record<string, string>>): Proyecto {
   const rutas = [...arbol.huellas.keys()];
   const deCodigo = rutas.filter((ruta) => CODIGO.test(ruta));
@@ -77,7 +109,11 @@ export function leerProyecto(arbol: Arbol, imports: Readonly<Record<string, stri
   const seDibuja = (ruta: string): boolean =>
     /^(?:src\/(?:pages|ui)|integraciones|contenido)\//u.test(ruta) && !PRUEBA.test(ruta);
   const interfaz = new Set([
-    ...cierre(grafo, ['astro.config.ts', 'src/content.config.ts', ...deCodigo.filter(seDibuja)]),
+    ...cierreConBusquedas(grafo, textos, [
+      'astro.config.ts',
+      'src/content.config.ts',
+      ...deCodigo.filter(seDibuja),
+    ]),
     ...rutas.filter((ruta) => !CODIGO.test(ruta) && !CAPITULO.test(ruta) && !FUERA_DEL_SITIO.test(ruta)),
     ...['ejemplos/', 'rayosx/', 'datos/', 'public/'].flatMap((carpeta) =>
       rutas.filter((ruta) => ruta.startsWith(carpeta)),

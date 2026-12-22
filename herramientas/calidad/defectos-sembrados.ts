@@ -157,7 +157,11 @@ export const DEFECTOS: readonly Defecto[] = [
 
   {
     nombre: 'una regla rota en un archivo con corchetes en el nombre',
-    sembrar: cambiar('src/pages/libro/[capitulo].astro', '---\n', '---\nlet nadieLoCambia = 1;\nvoid nadieLoCambia;\n'),
+    sembrar: cambiar(
+      'src/pages/libro/[capitulo].astro',
+      '---\n',
+      '---\nlet nadieLoCambia = 1;\nvoid nadieLoCambia;\n',
+    ),
     loVe: ['lint'],
   },
 
@@ -340,6 +344,20 @@ export const DEFECTOS: readonly Defecto[] = [
       for (const ruta of rutas) escribir(ruta, '<!doctype html><title>x</title>');
     },
     loVe: ['navegador', 'pruebas/navegador/auditoria.navegador.ts'],
+  },
+  {
+    nombre: 'una página del libro que solo se prueba construida',
+    sembrar: cambiar('src/ui/armazon/Capitulo.astro', ' class="lectura" tabindex="-1"', ' class="lectura"'),
+    loVe: ['navegador', 'pruebas/navegador/lectura.navegador.ts'],
+  },
+  {
+    nombre: 'la biblioteca pide un catálogo que no existe',
+    sembrar: cambiar(
+      'src/pages/biblioteca/index.astro',
+      '${base}biblioteca/catalogo.json',
+      '${base}biblioteca/no-existe.json',
+    ),
+    loVe: ['navegador', 'pruebas/navegador/explorador/biblioteca.navegador.ts'],
   },
 
   // Publicación.

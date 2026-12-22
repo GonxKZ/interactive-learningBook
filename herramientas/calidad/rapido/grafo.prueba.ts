@@ -122,7 +122,7 @@ describe('a qué archivo apunta', () => {
 
   it('un paquete o un módulo de Node no es un archivo del proyecto', () => {
     expect(resolver('node:fs', 'a.ts', existe, alias)).toBeNull();
-    expect(resolver('astro:content', 'a.ts', existe, alias)).toBeNull();
+    expect(resolver('astro:assets', 'a.ts', existe, alias)).toBeNull();
     expect(resolver('react', 'a.ts', existe, alias)).toBeNull();
     expect(resolver('#otro/x.ts', 'a.ts', existe, alias)).toBeNull();
   });

@@ -39,6 +39,13 @@ export async function construir(
       ASTRO_TELEMETRY_DISABLED: '1',
       NO_COLOR: '1',
       ESTRATOS_CAPITULOS: `./${join(carpeta, 'capitulos')}`,
+      // `pnpm rapido` apunta qué lee cada prueba, y tiene que ver también lo que lee esta construcción.
+      ...(process.env['ESTRATOS_TESTIGO'] === undefined
+        ? {}
+        : {
+            ESTRATOS_TESTIGO: process.env['ESTRATOS_TESTIGO'],
+            NODE_OPTIONS: process.env['NODE_OPTIONS'],
+          }),
     },
   });
   const trozos: string[] = [];

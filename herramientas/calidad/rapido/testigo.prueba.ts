@@ -47,6 +47,10 @@ describe('el testigo ve lo que hace un proceso, lo haga como lo haga', () => {
     expect(vigilado(programa)).toContainEqual(['lee', '/etc/hostname']);
   });
 
+  it('el propio programa, que es lo único de lo que Node no avisa', () => {
+    expect(vigilado('0;')).toContainEqual(['lee', join(carpeta, 'programa.mjs')]);
+  });
+
   it('una carpeta, y las de dentro si se recorre entera', () => {
     const diario = vigilado(
       [

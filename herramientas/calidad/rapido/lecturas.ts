@@ -81,6 +81,18 @@ export function leidasEn(diario: readonly Anotacion[], lugar: Lugar): ReadonlySe
   return leidas;
 }
 
+/**
+ * Lo mismo que `entradasDe`, con el diario de un proceso que ha lanzado `rapido` y de todos los que lanzó él. El
+ * primero que empieza es él mismo, y ninguno de los vigilados lo ha lanzado: si se contara, taparía a uno que no
+ * avisó.
+ */
+export function entradasDesdeElPrimero(
+  [primera, ...demas]: readonly Anotacion[],
+  lugar: Lugar,
+): ReadonlySet<string> {
+  return primera?.[0] === 'empieza' ? entradasDe(demas, lugar) : new Set([TODO]);
+}
+
 /** Lo que pudo influir en el resultado, o «cualquier cosa» si el proceso hizo algo que no se ve. */
 export function entradasDe(diario: readonly Anotacion[], lugar: Lugar): ReadonlySet<string> {
   const nodosLanzados = diario.filter(([clase, recurso]) => clase === 'programa' && esNode(recurso)).length;

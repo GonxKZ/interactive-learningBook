@@ -14,7 +14,7 @@ import { TODO } from './arbol.ts';
 import { archivoDeAcabadas, archivoDeCobertura } from './cobertura.ts';
 import { ejecutar, LUGAR, PLAYWRIGHT, RAIZ, TEMPORAL, vigilancia, VITEST } from './ejecutar.ts';
 import { esquemaDeInforme } from './informe.ts';
-import { entradasDe, leerDiario, leidasEn, NOMBRES } from './lecturas.ts';
+import { entradasDe, entradasDesdeElPrimero, leerDiario, leidasEn, NOMBRES } from './lecturas.ts';
 import type { Anotacion } from './lecturas.ts';
 import { claveDeTraza } from './memoria.ts';
 import type { Memoria, Traza } from './memoria.ts';
@@ -243,7 +243,7 @@ export function navegador(proyecto: Proyecto, memoria: Memoria): Tarea {
         bien = false;
         continue;
       }
-      const leidas = entradasDe(leerDiario(readFileSync(diario, 'utf8')), LUGAR);
+      const leidas = entradasDesdeElPrimero(leerDiario(readFileSync(diario, 'utf8')), LUGAR);
       const entradas = abreDelDisco(leidas) ? [TODO] : [prueba, ...leidas];
       const traza = trazar(proyecto, configuracion, entradas, desde);
       if (traza !== null) pasadas.push({ prueba, traza });

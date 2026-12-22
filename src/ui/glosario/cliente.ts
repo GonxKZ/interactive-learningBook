@@ -105,7 +105,7 @@ class Estratos extends HTMLElement {
     const [corte, capas, aviso, hilos] = ['corte', 'capas', 'aviso-de-red', 'hilos'].map((parte) =>
       hoja?.querySelector(`[data-${parte}]`),
     );
-    if (hoja === null || corte == null || capas == null || aviso == null || hilos == null) return;
+    if (hoja === null || !corte || !capas || !aviso || !hilos) return;
     this.#lamina = { hoja, corte, capas, aviso, hilos };
     this.closest('.hojas')?.append(hoja);
     this.#medidor.observe(corte);

@@ -62,7 +62,8 @@ const elegidas = (pagina: Page) =>
 /** Las que se pisan o se salen, los hilos que no llegan a su palabra y los rótulos que un hilo taparía. */
 const defectos = (pagina: Page) =>
   lamina(pagina).evaluate((hoja) => {
-    const papel = hoja.getBoundingClientRect();
+    const corte = hoja.querySelector('[data-corte]')?.getBoundingClientRect();
+    if (corte === undefined) throw new Error('La lámina no tiene corte');
     const cajas = [...hoja.querySelectorAll<HTMLElement>('[data-palabra]')].map((una) => ({
       id: una.dataset['palabra'] ?? '',
       caja: una.getBoundingClientRect(),
@@ -76,14 +77,13 @@ const defectos = (pagina: Page) =>
         )
         .map((otra) => `${id} pisa a ${otra.id}`),
     );
-    const boton = hoja.querySelector('[data-devolver]')?.getBoundingClientRect();
     const fuera = cajas
       .filter(
         ({ caja }) =>
-          caja.left < papel.left ||
-          caja.right > papel.right ||
-          caja.top < papel.top ||
-          caja.bottom > (boton?.top ?? papel.bottom),
+          caja.left < corte.left ||
+          caja.right > corte.right ||
+          caja.top < corte.top ||
+          caja.bottom > corte.bottom,
       )
       .map(({ id }) => id);
     const sueltos = [...hoja.querySelectorAll<SVGPathElement>('[data-hilos] path')].flatMap((hilo) => {
@@ -217,7 +217,26 @@ test('con movimiento, cada una llega a su sitio y los hilos se tienden después'
   await page.keyboard.press('Escape');
   await expect(lamina(page)).toBeHidden();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await enPagina(page, media).click();
+  const alturas = await enPagina(page, media).evaluate(async (una: HTMLElement) => {
+    una.click();
+    const viajando = () =>
+      document
+        .getAnimations()
+        .some(
+          ({ effect }) =>
+            effect instanceof KeyframeEffect &&
+            effect.pseudoElement?.startsWith('::view-transition') === true,
+        );
+    while (!viajando()) await new Promise(requestAnimationFrame);
+    const altura = (nombre: string) =>
+      Number(getComputedStyle(document.documentElement, `::view-transition-group(${nombre})`).zIndex);
+    const suya = document.querySelector<HTMLElement>('[data-lamina] [data-centro]');
+    return {
+      palabra: altura(suya?.style.getPropertyValue('view-transition-name') ?? ''),
+      lamina: altura('glo-lamina'),
+    };
+  });
+  expect(alturas.palabra, 'la palabra viaja por encima de la lámina').toBeGreaterThan(alturas.lamina);
   await expect(lamina(page).locator('[data-hilos] path').first()).toBeAttached();
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect(await defectos(page)).toEqual(NINGUNO);

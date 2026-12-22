@@ -93,7 +93,8 @@
     max-height: none;
     margin: auto;
     padding: 0;
-    overflow: clip;
+    /* Con la letra muy grande no caben el aviso y el corte: la lámina se desplaza. */
+    overflow: hidden auto;
     border: 0;
     font-size: var(--cuerpo-prosa);
     view-transition-name: glo-lamina;
@@ -112,8 +113,7 @@
   }
   .glo-corte {
     position: relative;
-    flex: 1;
-    min-height: 0;
+    flex: 1 0 12em;
   }
   .glo-capas {
     display: grid;
@@ -340,6 +340,14 @@
 :root:has(glo-estratos)::view-transition-old(root),
 :root:has(glo-estratos)::view-transition-new(root) {
   animation-duration: 320ms;
+}
+/* Las palabras viajan por encima de la lámina: si no, las taparía hasta llegar. */
+:root:has(glo-estratos)::view-transition-group(*) {
+  z-index: 1;
+}
+:root:has(glo-estratos)::view-transition-group(root),
+:root:has(glo-estratos)::view-transition-group(glo-lamina) {
+  z-index: 0;
 }
 /* La lámina sale de entre las hojas y vuelve a ellas. */
 ::view-transition-new(glo-lamina):only-child {

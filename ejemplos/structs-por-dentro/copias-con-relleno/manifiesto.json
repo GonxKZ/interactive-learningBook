@@ -1,0 +1,21 @@
+{
+  "id": "structs-por-dentro/copias-con-relleno",
+  "titulo": "Dos fichas con los mismos valores",
+  "archivos": [
+    "iguales.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compararlas de dos maneras",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 iguales.c -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con memcmp, distintas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

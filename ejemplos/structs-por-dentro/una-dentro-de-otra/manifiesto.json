@@ -1,0 +1,21 @@
+{
+  "id": "structs-por-dentro/una-dentro-de-otra",
+  "titulo": "El relleno de una struct que va dentro de otra",
+  "archivos": [
+    "dentro.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con el punto dentro y con sus campos sueltos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 dentro.c -o dentro && ./dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "marcado: 24 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

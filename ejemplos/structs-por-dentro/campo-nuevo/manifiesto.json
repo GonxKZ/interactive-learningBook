@@ -1,0 +1,14 @@
+{
+  "id": "structs-por-dentro/campo-nuevo",
+  "titulo": "Un campo nuevo donde había relleno",
+  "archivos": ["ajustes.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El tamaño no cambia",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 ajustes.c -o ajustes && ./ajustes",
+      "espera": { "clase": "exito", "salida": { "contiene": "sigue en 24 bytes, con idioma en 4" } }
+    }
+  ],
+  "determinista": true
+}

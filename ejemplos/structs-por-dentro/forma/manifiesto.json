@@ -1,0 +1,21 @@
+{
+  "id": "structs-por-dentro/forma",
+  "titulo": "Una unión y la etiqueta que dice qué hay dentro",
+  "archivos": [
+    "forma.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un círculo, una caja y una etiqueta que miente",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 forma.c -o forma && ./forma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ahora la pared mide 28.27"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

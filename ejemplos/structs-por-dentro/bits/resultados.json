@@ -1,0 +1,54 @@
+{
+  "id": "structs-por-dentro/bits",
+  "huella": "424093c86c4009ae2b51968c5e227b16277681f0f4d2a6ad906047130f7a03e8",
+  "huellas": {
+    "manifiesto": "95843e8b56a93caa96bdc16963b1bce166a1a9578a8799db18f0d3a4b79073b1",
+    "archivos": [
+      {
+        "nombre": "bits.c",
+        "huella": "0d70f767e7554b1a02b3fc6b9887efe2726f5d06b7ae4fb15b1f6ebf586c1f41"
+      },
+      {
+        "nombre": "dato.c",
+        "huella": "e29be2393dc26b062fcee7af91e2455e7a22ca3304256a6e07a41bc6343cefc1"
+      },
+      {
+        "nombre": "poner.c",
+        "huella": "68e904b0b458b81a9e75fcda4028350d0c480bd24f914edd59360b3097cd94c3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:51:50.536Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bits.c -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8d 01 00 00  en binario 10001101 00000001\n",
+      "errores": ""
+    },
+    {
+      "id": "powerpc",
+      "orden": "clang -std=c23 -target powerpc64-linux-gnu -c dato.c && llvm-objcopy-21 -O binary -j .data dato.o dato.bin && xxd dato.bin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: b180 0000                                ....\n",
+      "errores": ""
+    },
+    {
+      "id": "poner",
+      "orden": "gcc -std=c23 -O2 -S -fcf-protection=none -fno-asynchronous-unwind-tables -o - poner.c | grep -P '^\\t[a-z]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tleal\t0(,%rsi,8), %eax\n\tmovzbl\t(%rdi), %esi\n\tandl\t$7, %esi\n\torl\t%eax, %esi\n\tmovb\t%sil, (%rdi)\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

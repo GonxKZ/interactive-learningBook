@@ -1,0 +1,14 @@
+{
+  "id": "structs-por-dentro/ida-y-vuelta",
+  "titulo": "Leer los 17 bytes en cualquier máquina",
+  "archivos": ["vuelta.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los bytes de antes, otra vez en una struct",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined vuelta.c -o vuelta && ./vuelta",
+      "espera": { "clase": "exito", "salida": { "contiene": "color r, x 1.5, id 258" } }
+    }
+  ],
+  "determinista": true
+}

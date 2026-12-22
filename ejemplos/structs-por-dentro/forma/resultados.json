@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/forma",
+  "huella": "ed6cc78f9542ada57b0166e94d5655828710d2c75be778589359ecf7b584b8b3",
+  "huellas": {
+    "manifiesto": "3939b6e62abe1e460d3cfaaee6a2af31ff8c740ce4bd2729fa4ab1327b7c70d0",
+    "archivos": [
+      {
+        "nombre": "forma.c",
+        "huella": "87b2512d1db358f924a1ea4ecca0ded67bf3e5cf9c43c0110f182d63fcd6631d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:54.518Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 forma.c -o forma && ./forma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada una ocupa 24 bytes\nla rueda mide 12.57 y la pared, 12.00\nahora la pared mide 28.27\n",
+      "errores": ""
+    }
+  ]
+}

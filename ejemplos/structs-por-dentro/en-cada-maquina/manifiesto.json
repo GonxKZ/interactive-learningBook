@@ -1,0 +1,22 @@
+{
+  "id": "structs-por-dentro/en-cada-maquina",
+  "titulo": "La misma struct, compilada para cinco máquinas",
+  "archivos": [
+    "medidas.c",
+    "medir.sh"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cinco máquinas",
+      "orden": "sh medir.sh x86_64-linux-gnu aarch64-linux-gnu i386-linux-gnu msp430 avr",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^i386-linux-gnu +16 "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

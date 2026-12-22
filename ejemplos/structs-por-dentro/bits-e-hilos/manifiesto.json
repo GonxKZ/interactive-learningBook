@@ -1,0 +1,53 @@
+{
+  "id": "structs-por-dentro/bits-e-hilos",
+  "titulo": "Dos hilos y dos campos de la misma palabra",
+  "archivos": [
+    "vueltas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres veces, con los campos juntos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 vueltas.c -o vueltas && ./vueltas && ./vueltas && ./vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^vueltas: (?!5000000$)\\d+"
+        }
+      }
+    },
+    {
+      "id": "accesos",
+      "titulo": "Las instrucciones que tocan la palabra",
+      "orden": "objdump -d --no-show-raw-insn vueltas | grep -E '<(parpadear|contar|main)>:|<e>$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movzbl"
+        }
+      }
+    },
+    {
+      "id": "separados",
+      "titulo": "Tres veces, con un campo de cero bits en medio",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 -DSEPARADOS vueltas.c -o aparte && ./aparte && ./aparte && ./aparte",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vueltas: 5000000\nvueltas: 5000000\nvueltas: 5000000"
+        }
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Con el detector de carreras",
+      "orden": "gcc -std=gnu23 -O1 -g -fsanitize=thread vueltas.c -o vigilado && setarch -R ./vigilado",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "data race"
+      }
+    }
+  ],
+  "determinista": false
+}

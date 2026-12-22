@@ -1,0 +1,37 @@
+{
+  "id": "structs-por-dentro/mal-puesto",
+  "huella": "00ba77a14af326ccf7dd15fdbaa0daf8e80e7006e13578effb5a380ee5fb12de",
+  "huellas": {
+    "manifiesto": "921f550a5d703a2b63e4930441d8e8ddb7a592e05b9ed68e43d8859c03faa912",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "d9205b71521f7daea9142d5c1c1f1406f5cdc8acd598877f15619f2f3e85edc0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:04:11.762Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "riscv",
+      "orden": "clang -std=c23 -O2 --target=riscv64-linux-gnu -S leer.c && grep -E '^[a-z]+:|^[[:blank:]][a-z]' leer.s | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal:\n\tfld\tfa0, 8(a0)\n\tret\nempaquetada:\n\tlbu\ta1, 2(a0)\n\tlbu\ta2, 3(a0)\n\tlbu\ta3, 4(a0)\n\tlbu\ta4, 1(a0)\n\tslli\ta1, a1, 8\n\tslli\ta2, a2, 16\n\tslli\ta3, a3, 24\n\tor\ta1, a1, a4\n\tor\ta2, a2, a3\n\tlbu\ta3, 6(a0)\n\tlbu\ta4, 5(a0)\n\tlbu\ta5, 7(a0)\n\tlbu\ta0, 8(a0)\n\tslli\ta3, a3, 8\n\tor\ta3, a3, a4\n\tslli\ta5, a5, 16\n\tslli\ta0, a0, 24\n\tor\ta0, a0, a5\n\tor\ta1, a1, a2\n\tor\ta0, a0, a3\n\tslli\ta0, a0, 32\n\tor\ta0, a0, a1\n\tfmv.d.x\tfa0, a0\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "awk '/^[a-z]+:/ { f = $1 } /^\\t[a-z]/ && !/ret/ { n[f]++ } END { print \"normal\", n[\"normal:\"]; print \"empaquetada\", n[\"empaquetada:\"] }' leer.s",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal 1\nempaquetada 23\n",
+      "errores": ""
+    }
+  ]
+}

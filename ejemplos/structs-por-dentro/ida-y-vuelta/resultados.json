@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/ida-y-vuelta",
+  "huella": "fafc03bb731d1bf6b43f02bf0c6f01bb2229713c3fd6816f552992fa10cc3601",
+  "huellas": {
+    "manifiesto": "22b72e1d95aa1953f9570715608a8b8e1c63098185ce452e412fe848609d00c0",
+    "archivos": [
+      {
+        "nombre": "vuelta.c",
+        "huella": "7d384ba2a7a985cfa3841a0b9b9e443de5ab02993aaf8f35a06a3db494fe0494"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:04:09.815Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined vuelta.c -o vuelta && ./vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "color r, x 1.5, id 258\n",
+      "errores": ""
+    }
+  ]
+}

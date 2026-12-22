@@ -1,0 +1,33 @@
+{
+  "id": "structs-por-dentro/volcar",
+  "titulo": "Un punto, tal como lo guarda cada máquina",
+  "archivos": [
+    "punto.c",
+    "portatil.c"
+  ],
+  "pasos": [
+    {
+      "id": "volcados",
+      "titulo": "Los bytes de la struct en tres máquinas",
+      "orden": "for m in x86_64-linux-gnu i386-linux-gnu s390x-linux-gnu; do clang -std=c23 -target $m -c punto.c -o p.o && llvm-objcopy-21 -O binary -j .data p.o p.bin && echo $m && xxd p.bin; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s390x-linux-gnu"
+        }
+      }
+    },
+    {
+      "id": "campo-a-campo",
+      "titulo": "Escritos uno a uno",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 portatil.c -o portatil && ./portatil | xxd",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7200 0000 0000 00f8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

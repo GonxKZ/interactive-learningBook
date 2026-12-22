@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/copias-con-relleno",
+  "huella": "1c463a7735cf265ee5795d9af6d5ade816b50c789c7a2ebf807b35a6c9aa10c1",
+  "huellas": {
+    "manifiesto": "f6bd00dcebc374a46c6b4af648acfc66adaaa1109d03acdd4476faa5ed01d274",
+    "archivos": [
+      {
+        "nombre": "iguales.c",
+        "huella": "f728edbcbc801a608a2b2f8ff7893fb6a310ddee1914ebdfa71b2e0df3d809d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:47.031Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 iguales.c -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "campo a campo, iguales\ncon memcmp, distintas\n41 11 11 11 11 11 11 11 00 00 00 00 00 00 1e 40 \n41 22 22 22 22 22 22 22 00 00 00 00 00 00 1e 40 \n",
+      "errores": ""
+    }
+  ]
+}

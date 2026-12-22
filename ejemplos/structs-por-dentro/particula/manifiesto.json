@@ -1,0 +1,21 @@
+{
+  "id": "structs-por-dentro/particula",
+  "titulo": "La partícula del simulador y otra con más cosas",
+  "archivos": [
+    "particula.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas líneas de caché hay que traer",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 particula.c -o particula && ./particula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

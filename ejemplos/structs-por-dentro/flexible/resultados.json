@@ -1,0 +1,41 @@
+{
+  "id": "structs-por-dentro/flexible",
+  "huella": "f9ca3c968f1b51df8287c6eda054cd40fdef27fbc4a1bbeb6b107534cf748276",
+  "huellas": {
+    "manifiesto": "f61f9912f42b79724c0664731562ad4982969719b78deb57ee201d85d18df114",
+    "archivos": [
+      {
+        "nombre": "mensaje.c",
+        "huella": "f053d8a6321fe2d77de8269352ca8624bce33ef91c08c6dc9b942b6da3559f52"
+      },
+      {
+        "nombre": "pasarse.c",
+        "huella": "b4a0f1138b70983e4132f8a67808a22ef8a64ee20fbfbcab6cd82b8ee7ba146c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:55.001Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mensaje.c -o mensaje && ./mensaje",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sizeof dice 16 y el texto empieza en el byte 9\na: hola, mundo\nla copia mide 16 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "contado",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=bounds pasarse.c -o pasarse && ./pasarse",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "pasarse.c:12:50: runtime error: index 4 out of bounds for type 'int [*]'\n"
+    }
+  ]
+}

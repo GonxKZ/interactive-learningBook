@@ -1,0 +1,43 @@
+{
+  "id": "rx-tres-tamanos-de-struct",
+  "titulo": "El mismo miembro en una struct de 24, de 16 y de 10 bytes",
+  "archivo": "leer.c",
+  "capas": [
+    { "id": "ir", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86",
+      "de": "tercera(const struct como_salio *v)",
+      "contiene": "80",
+      "texto": "Tres elementos de 24 bytes y los 8 que hay hasta b. El compilador ha hecho la cuenta y en el programa solo queda el 80."
+    },
+    {
+      "capa": "x86",
+      "de": "tercera_apretada(const struct apretada *v)",
+      "contiene": "31",
+      "texto": "Tres por 10 y uno más. 31 no es múltiplo de 8, y en x86-64 la instrucción es la misma, porque movsd admite cualquier dirección."
+    },
+    {
+      "capa": "riscv",
+      "de": "tercera_apretada(const struct apretada *v)",
+      "contiene": "lbu",
+      "texto": "Clang no da por hecho que este procesador lea datos desalineados. Trae los ocho bytes de uno en uno y los junta con desplazamientos."
+    }
+  ]
+}

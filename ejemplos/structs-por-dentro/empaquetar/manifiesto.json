@@ -1,0 +1,62 @@
+{
+  "id": "structs-por-dentro/empaquetar",
+  "titulo": "Un puntero a un miembro empaquetado",
+  "archivos": [
+    "vertice.c",
+    "color.c",
+    "color.h"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -Wno-address-of-packed-member -O2 vertice.c color.c -o con-gcc && ./con-gcc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 0.2"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang, el mismo programa",
+      "orden": "clang -std=c23 -Wno-address-of-packed-member -O2 vertice.c color.c -o con-clang && ./con-clang",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "instruccion",
+      "titulo": "La instrucción en la que muere",
+      "orden": "llvm-objdump-21 -d --no-show-raw-insn --disassemble-symbols=aclarar con-clang | grep -m1 movaps",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movaps"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que había dado GCC",
+      "orden": "gcc -std=c23 -c vertice.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Waddress-of-packed-member]"
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "gcc -std=c23 -Wno-address-of-packed-member -fsanitize=undefined vertice.c color.c -o vigilado && ./vigilado",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "misaligned address"
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,32 @@
+{
+  "id": "structs-por-dentro/huecos",
+  "titulo": "Lo que pahole ve en una struct",
+  "archivos": [
+    "huecos.c"
+  ],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "Los huecos",
+      "orden": "gcc -std=c23 -g -c huecos.c && pahole -C chispa huecos.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "size: 40"
+        }
+      }
+    },
+    {
+      "id": "ordenar",
+      "titulo": "La propuesta de pahole",
+      "orden": "pahole --reorganize -C chispa huecos.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "saved 16 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

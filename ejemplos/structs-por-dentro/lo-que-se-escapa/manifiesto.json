@@ -1,0 +1,21 @@
+{
+  "id": "structs-por-dentro/lo-que-se-escapa",
+  "titulo": "Lo que se escribe con el relleno",
+  "archivos": [
+    "notas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Guardar una ficha de dos campos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 notas.c -o notas && ./notas && xxd notas.dat",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "416b 6b6b 6b6b 6b6b"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,19 @@
+---
+/** La página derecha: el ordenador de la lámina, con su tecla, y al pie el perfil del descenso. */
+import Perfil from './Perfil.astro';
+import Plancha from './Plancha.astro';
+---
+
+<section class="pliego" data-a-sangre data-lado="derecha">
+  <div class="pliego__lamina">
+    <p class="solo-lectores">
+      Grabado de una mesa con un ordenador. En la pantalla hay un programa en C, con la línea puts("Hola,
+      mundo"), y debajo la orden que lo compila y lo ejecuta, sin lanzar. Detrás, una sala llena de
+      servidores.
+    </p>
+    <Plancha lado="derecha" />
+  </div>
+  <div class="pliego__pie">
+    <Perfil />
+  </div>
+</section>

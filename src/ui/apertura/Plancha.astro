@@ -1,0 +1,74 @@
+---
+/**
+ * Media lámina de la mesa: la que cae en una de las dos páginas. El grabado es una máscara teñida con la tinta de la
+ * página. En la derecha van además las letras de la pantalla y la tecla Intro, que es lo que se pulsa.
+ */
+import { CUERPO, cursorDeLaPantalla, ESCRITO, LAMINAS, letrasDeLaPantalla, teclaIntro } from './lamina.ts';
+import type { CualLamina } from './lamina.ts';
+
+interface Props {
+  readonly lado: 'izquierda' | 'derecha';
+}
+const { lado } = Astro.props;
+const CUALES: readonly CualLamina[] = lado === 'izquierda' ? ['ancha'] : ['ancha', 'de-pie'];
+const tantos = (n: number, de: number): string => `${((n / de) * 100).toFixed(3)}%`;
+const vivas = CUALES.map((cual) => {
+  const lamina = LAMINAS[cual];
+  const esquinas = teclaIntro(lamina);
+  const [xs, ys] = [esquinas.map(([x]) => x), esquinas.map(([, y]) => y)];
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return {
+    cual,
+    lamina,
+    tecla: esquinas.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L'),
+    sitio: [
+      `left:${tantos((x0 + x1) / 2, lamina.ancho)}`,
+      `top:${tantos((y0 + y1) / 2, lamina.alto)}`,
+      `width:${tantos(x1 - x0, lamina.ancho)}`,
+      `height:${tantos(y1 - y0, lamina.alto)}`,
+    ].join(';'),
+  };
+});
+---
+
+{vivas.map(({ cual, lamina, tecla, sitio }) => (
+  <div class="plancha" data-cual={cual} data-lado={lado} data-plancha={lado === 'derecha' ? cual : undefined}>
+    <div class="grabado" />
+    {lado === 'derecha' && (
+      <>
+        <svg class="encima" viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true">
+          <g class="letras" font-size={CUERPO}>
+            {letrasDeLaPantalla(lamina).map(({ letra, matriz, cuando, respuesta }) => (
+              <text
+                transform={matriz}
+                class={respuesta ? 'respuesta' : undefined}
+                style={cuando === null ? undefined : `--cuando:${cuando.toFixed(2)}s`}
+              >
+                {letra}
+              </text>
+            ))}
+            <rect
+              class="cursor"
+              transform={cursorDeLaPantalla(lamina)}
+              x="-0.7"
+              y="-1.2"
+              width="1.4"
+              height="2.5"
+              style={`--cuando:${ESCRITO.toFixed(2)}s`}
+            />
+          </g>
+          <path class="tecla" d={`M${tecla}Z`} style={`--cuando:${ESCRITO.toFixed(2)}s`} />
+        </svg>
+        <button
+          type="button"
+          class="intro"
+          data-pieza="intro"
+          data-intro
+          data-solo-js
+          aria-label="Intro, la tecla del dibujo"
+          style={sitio}
+        />
+      </>
+    )}
+  </div>
+))}

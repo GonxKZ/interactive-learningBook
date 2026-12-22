@@ -299,13 +299,18 @@ test('el mapa dibuja las 1753 obras y distingue responder de ir detrás', async 
   expect(hojas.reduce((suma, trozos) => suma + trozos - 1, 0)).toBe(1753);
 
   const trazo = (selector: string): Promise<string> =>
-    page.locator(selector).first().evaluate((curva) => getComputedStyle(curva).strokeDasharray);
+    page
+      .locator(selector)
+      .first()
+      .evaluate((curva) => getComputedStyle(curva).strokeDasharray);
   await expect(page.locator('.mapa__curvas path')).toHaveCount(54);
   await expect(page.locator('.mapa__sucesiones path')).toHaveCount(158);
   expect(await trazo('.mapa__curvas path')).toBe('none');
   expect(await trazo('.mapa__sucesiones path')).not.toBe('none');
   await expect(page.locator('.mapa__leyenda')).toContainText('Son 54.');
-  await expect(page.locator('.mapa__leyenda')).toContainText('Son 158, y eso no quiere decir que le respondiera.');
+  await expect(page.locator('.mapa__leyenda')).toContainText(
+    'Son 158, y eso no quiere decir que le respondiera.',
+  );
   expect(sesion.errores).toEqual([]);
 });
 
@@ -314,7 +319,9 @@ test('elegir una obra en el mapa cuenta su hilo, la guarda en la dirección y se
 }) => {
   const sesion = await abrir(page, { ruta: `/biblioteca/?obra=${TOMASULO}`, ancho: 1440 });
   const ficha = page.locator('[data-ficha]');
-  await expect(ficha.locator('h3')).toHaveText('An Efficient Algorithm for Exploiting Multiple Arithmetic Units');
+  await expect(ficha.locator('h3')).toHaveText(
+    'An Efficient Algorithm for Exploiting Multiple Arithmetic Units',
+  );
   await expect(ficha.locator('.paso')).toHaveCount(5);
   await expect(ficha).toContainText('El capítulo que la usa');
   // Mirar una obra no filtra la lista.
@@ -340,7 +347,9 @@ test('elegir una obra en el mapa cuenta su hilo, la guarda en la dirección y se
 test('una obra que solo va detrás de otra lo dice, sin contarlo como respuesta', async ({ page }) => {
   await abrir(page, { ruta: '/biblioteca/?obra=lamport-1978-time-clocks', ancho: 1440 });
   const ficha = page.locator('[data-ficha]');
-  await expect(ficha).toContainText('Van seguidas en el tiempo. No quiere decir que una respondiera a la otra.');
+  await expect(ficha).toContainText(
+    'Van seguidas en el tiempo. No quiere decir que una respondiera a la otra.',
+  );
   expect(await page.locator('.mapa__sucesiones path[data-dentro]').count()).toBeGreaterThan(0);
 });
 
@@ -391,7 +400,9 @@ test('buscar una pregunta del libro enciende sus obras antes de elegirla y despu
   expect(enLaLista).toBeGreaterThanOrEqual(fuentes);
   const encendidas = await page
     .locator('.mapa__encendidas path')
-    .evaluateAll((capas) => capas.reduce((suma, capa) => suma + (capa.getAttribute('d') ?? '').split('z').length - 1, 0));
+    .evaluateAll((capas) =>
+      capas.reduce((suma, capa) => suma + (capa.getAttribute('d') ?? '').split('z').length - 1, 0),
+    );
   expect(encendidas).toBe(enLaLista);
 
   await ficha.getByRole('button', { name: 'Quitar la pregunta' }).click();
@@ -437,13 +448,20 @@ test('pulsar una capa deja sus carpetas y volver a pulsarla las quita', async ({
 test('en pantalla ancha cada paso va junto a su año, sin pisar a otro, con una línea hasta su hoja', async ({
   page,
 }) => {
-  for (const ruta of ['/biblioteca/', `/biblioteca/?obra=${TOMASULO}`, '/biblioteca/?desde=1970&hasta=2000']) {
+  for (const ruta of [
+    '/biblioteca/',
+    `/biblioteca/?obra=${TOMASULO}`,
+    '/biblioteca/?desde=1970&hasta=2000',
+  ]) {
     await abrir(page, { ruta, ancho: 1440 });
     await expect(page.locator('.mapa__guias path').first()).toBeAttached();
     const cajas = await page
       .locator('[data-pasos] .paso')
       .evaluateAll((pasos) => pasos.map((paso) => paso.getBoundingClientRect().toJSON()));
-    const lados = cajas.map((caja: { readonly top: number; readonly bottom: number }) => [caja.top, caja.bottom]);
+    const lados = cajas.map((caja: { readonly top: number; readonly bottom: number }) => [
+      caja.top,
+      caja.bottom,
+    ]);
     lados.forEach(([arriba = 0], k) => {
       expect(arriba, ruta).toBeGreaterThanOrEqual((lados[k - 1]?.[1] ?? 0) - 0.5);
     });
@@ -451,14 +469,19 @@ test('en pantalla ancha cada paso va junto a su año, sin pisar a otro, con una 
   }
 });
 
-test('en un teléfono, el dedo elige la obra más cercana y los pasos van debajo del mapa', async ({ browser }) => {
+test('en un teléfono, el dedo elige la obra más cercana y los pasos van debajo del mapa', async ({
+  browser,
+}) => {
   const contexto = await browser.newContext({ hasTouch: true, isMobile: true });
   const page = await contexto.newPage();
   await abrir(page, { ruta: '/biblioteca/', ancho: 390 });
   const lienzo = await page.locator('.mapa__lienzo').boundingBox();
   if (lienzo === null) throw new Error('No hay lienzo');
   // En 1944 no hay ninguna obra: el dedo encuentra la de al lado.
-  await page.touchscreen.tap(lienzo.x + lienzo.width / 2 + 6, lienzo.y + ((2026 - 1944 + 0.5) / 91) * lienzo.height);
+  await page.touchscreen.tap(
+    lienzo.x + lienzo.width / 2 + 6,
+    lienzo.y + ((2026 - 1944 + 0.5) / 91) * lienzo.height,
+  );
   await expect(page).toHaveURL(/\?obra=/u);
   await expect(page.locator('.mapa__guias path')).toHaveCount(0);
   expect(await hayDesborde(page)).toBe(false);
@@ -505,7 +528,9 @@ test('accesibilidad automática (axe) sin infracciones en claro y oscuro', async
 test.describe('sin JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('muestra las primeras obras, el mapa con un hilo contado y el acceso a las diecisiete carpetas', async ({ page }) => {
+  test('muestra las primeras obras, el mapa con un hilo contado y el acceso a las diecisiete carpetas', async ({
+    page,
+  }) => {
     const sesion = await abrir(page, { ruta: '/biblioteca/', ancho: 1024 });
     expect(await hayDesborde(page)).toBe(false);
     expect(await page.locator('[data-lista] > li').count()).toBe(40);

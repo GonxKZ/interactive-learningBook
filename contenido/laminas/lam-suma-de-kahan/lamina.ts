@@ -8,8 +8,7 @@ const lamina: Lamina = {
   pregunta: '¿Cómo se recupera lo que se cae al sumar un número pequeño a uno grande?',
   omite: [
     'Los números llevan tres cifras decimales, para poder seguir la cuenta. La máquina hace lo mismo con 24 cifras binarias.',
-    'Los cinco sumandos son iguales. Con números distintos funciona igual.',
-    'Si llega un sumando mayor que lo que ya hay sumado, `t − s` puede dejar de ser exacta. Aquí no pasa.',
+    'Los cinco sumandos son iguales. Con números distintos funciona igual mientras ninguno sea mayor que lo que ya hay sumado. Si llega uno mayor, `t − s` puede dejar de ser exacta, y lo que se pierde no se apunta.',
   ],
   fuentes: [goldberg('teorema 8, p. 221')],
   piezas: [
@@ -21,7 +20,7 @@ const lamina: Lamina = {
       queEs: 'El total hasta ahora. Empieza en 100.',
       porQue: 'Es lo que devuelve la función cuando se acaba la lista.',
       sinElla: 'No habría a qué sumar.',
-      detalle: ['Con tres cifras y a partir de 100, va de uno en uno. No existe el 100,4.'],
+      detalle: ['Con tres cifras, entre 100 y 1000 va de uno en uno. No existe el 100,4.'],
     },
     {
       id: 'sumando',
@@ -41,7 +40,7 @@ const lamina: Lamina = {
       queEs: 'Lo que se sumó de más en la vuelta anterior. Si es negativo, lo que faltó.',
       porQue: 'Es una cantidad pequeña y tiene su propia variable, así que conserva todas sus cifras.',
       sinElla: 'Cada 0,4 se perdería entero, y al final seguiría habiendo 100.',
-      detalle: ['En el resultado final queda algo apuntado que ya no se devuelve. No pasa de media ulp.'],
+      detalle: ['Al acabar puede quedar algo apuntado que ya no se devuelve. No pasa de media ulp.'],
       termino: 'suma-compensada',
       cita: goldberg('teorema 8, p. 221'),
     },

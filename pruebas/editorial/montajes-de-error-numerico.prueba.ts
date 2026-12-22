@@ -26,18 +26,33 @@ const solido = ({ solidos }: Montaje, id: string): Solido => {
 };
 const letras = (montaje: Montaje, id: string): string =>
   (solido(montaje, id).impresos ?? []).map(({ texto }) => texto).join(' / ');
-/** Los tacos de una fila que enseñan una cifra, o las bolas que están puestas. */
-const encendidos = ({ solidos }: Montaje, prefijo: string): number =>
-  solidos.filter(({ id, luz }) => new RegExp(`^${prefijo}-\\d+$`, 'u').test(id) && (luz ?? 0) > 0).length;
+/** Las bolas que están puestas. Las otras se quedan encogidas en el fondo de su hueco. */
+const puestas = ({ solidos }: Montaje, prefijo: string): number =>
+  solidos.filter(
+    (uno) => new RegExp(`^${prefijo}-\\d+$`, 'u').test(uno.id) && 'mide' in uno && uno.mide[0] > 0.5,
+  ).length;
 
 const LAMINAS: readonly (readonly [
   string,
   Lamina,
   Readonly<Record<string, readonly unknown[]>>,
   readonly Paso[],
+  (recorrido: string, paso: number) => Montaje,
 ])[] = [
-  ['la suma de Kahan', laminaDeKahan, deKahan.PASOS, pasosDe(deKahan.PASOS, deKahan.montaje)],
-  ['los dos caminos', laminaDeLaFma, deLaFma.PASOS, pasosDe(deLaFma.PASOS, deLaFma.montaje)],
+  [
+    'la suma de Kahan',
+    laminaDeKahan,
+    deKahan.PASOS,
+    pasosDe(deKahan.PASOS, deKahan.montaje),
+    (recorrido, paso) => deKahan.montaje(deKahan.estadoDelPaso(recorrido, paso)),
+  ],
+  [
+    'los dos caminos',
+    laminaDeLaFma,
+    deLaFma.PASOS,
+    pasosDe(deLaFma.PASOS, deLaFma.montaje),
+    (recorrido, paso) => deLaFma.montaje(deLaFma.estadoDelPaso(recorrido, paso)),
+  ],
 ];
 
 type Lados = readonly [number, number, number];
@@ -47,14 +62,17 @@ interface Caja {
   readonly hasta: Lados;
 }
 /** Lo que ocupa un sólido, con todas sus copias. Los hilos no cuentan, porque salen de dentro de otros. */
-function cajaDe(uno: Solido): readonly Caja[] {
+function cajaDe(uno: Solido, separado: boolean): readonly Caja[] {
   if (!('mide' in uno)) return [];
   const {
     id,
-    en: [x, y, z],
+    en,
     mide: [ancho, alto, fondo],
     copias,
+    aparte = [0, 0, 0],
   } = uno;
+  const lejos = separado ? 1 : 0;
+  const [x, y, z] = [en[0] + lejos * aparte[0], en[1] + lejos * aparte[1], en[2] + lejos * aparte[2]];
   const [[a, b, c], [da, db, dc]] = [copias?.cuantas ?? [1, 1, 1], copias?.paso ?? [0, 0, 0]];
   return [
     {
@@ -69,7 +87,7 @@ const seMeten = (una: Caja, otra: Caja): boolean =>
     (eje) => Math.min(una.hasta[eje], otra.hasta[eje]) - Math.max(una.desde[eje], otra.desde[eje]) > 0.005,
   );
 
-describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos) => {
+describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos, dibujar) => {
   it('tiene algún sólido de cada pieza de la lámina y ninguno de otra', () => {
     for (const { solidos } of pasos) {
       expect(new Set(solidos.map(({ pieza }) => pieza))).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
@@ -80,14 +98,25 @@ describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos) => {
     expect(new Set(primero).size).toBe(primero.length);
     for (const ids of demas) expect(ids).toEqual(primero);
   });
+  it('dice cómo está en cada paso, y en todos los recorridos cambia algo', () => {
+    for (const { id, pasos: contados } of lamina.recorridos) {
+      const dibujos = contados.map((_uno, paso) => JSON.stringify(dibujar(id, paso)));
+      expect(new Set(dibujos).size, id).toBeGreaterThan(1);
+      expect(() => dibujar(id, contados.length)).toThrow('No hay un paso');
+    }
+    expect(() => dibujar('otro', 0)).toThrow('«otro»');
+  });
   it('hay un estado por cada paso de cada recorrido', () => {
     expect(Object.entries(recorridos).map(([id, estados]) => [id, estados.length])).toEqual(
       lamina.recorridos.map(({ id, pasos: contados }) => [id, contados.length]),
     );
   });
-  it('no mete un sólido dentro de otro', () => {
+  it.each([
+    ['en reposo', false],
+    ['con las piezas separadas', true],
+  ])('no mete un sólido dentro de otro, %s', (_como, separado) => {
     const metidos = pasos.flatMap(({ donde, solidos }) => {
-      const cajas = solidos.flatMap(cajaDe);
+      const cajas = solidos.flatMap((uno) => cajaDe(uno, separado));
       return cajas.flatMap((una, puesto) =>
         cajas
           .slice(puesto + 1)
@@ -115,8 +144,8 @@ describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos) => {
 });
 
 describe('la libreta de Kahan', () => {
-  const { cuentaDe, montaje, PASOS, DE_PARTIDA, FASE, VUELTAS } = deKahan;
-  const paso = (recorrido: string, cual: number): Montaje => montaje(PASOS[recorrido]?.[cual] ?? DE_PARTIDA);
+  const { cuentaDe, montaje, PASOS, REPOSO, FASE, VUELTAS } = deKahan;
+  const paso = (recorrido: string, cual: number): Montaje => montaje(PASOS[recorrido]?.[cual] ?? REPOSO);
 
   it('hace las cinco vueltas de la tabla del capítulo', () => {
     const tabla = Array.from({ length: VUELTAS }, (_, cual) => {
@@ -140,7 +169,7 @@ describe('la libreta de Kahan', () => {
   it('pone una bola por cada décima, cuando le toca', () => {
     const cuentas = (PASOS['una-vuelta'] ?? []).map((estado) => {
       const vista = montaje(estado);
-      return ['pedida', 'llegada', 'falta', 'sobra'].map((fila) => encendidos(vista, fila));
+      return ['pedida', 'llegada', 'falta', 'sobra'].map((fila) => puestas(vista, fila));
     });
     expect(cuentas).toEqual([
       [0, 0, 4, 0],
@@ -150,9 +179,9 @@ describe('la libreta de Kahan', () => {
       [8, 0, 4, 0],
       [8, 10, 4, 0],
       [8, 10, 0, 2],
-      [8, 10, 0, 2],
+      [0, 0, 0, 2],
     ]);
-    expect(encendidos(paso('una-vuelta', 0), 'decima')).toBe(4);
+    expect(puestas(paso('una-vuelta', 0), 'decima')).toBe(4);
   });
   it('escribe cada valor cuando se conoce', () => {
     const letreros = [
@@ -176,14 +205,42 @@ describe('la libreta de Kahan', () => {
       't − s',
       'c = −0,4 / faltan',
     ]);
-    expect(vistas[7]).toEqual([
-      's = 101',
+    expect(vistas[6]).toEqual([
+      's = 100',
       't = 101',
       'y = 0,8',
       '100 + 0,8 = 100,8',
       't − s = 1',
       'c = 0,2 / sobran',
     ]);
+    expect(vistas[7]).toEqual(['s = 101', 't', 'y', 's + y', 't − s', 'c = 0,2 / sobran']);
+  });
+  it('el hilo del total nuevo sale de donde está la bola, en las cinco vueltas', () => {
+    const salidas = [1, 2, 3, 4, 5].map((vuelta) => {
+      const vista = montaje({ vuelta, fase: FASE.redondear, libreta: true });
+      const [bola, cable] = [solido(vista, 'bola-de-la-suma'), solido(vista, 'hilo-del-nuevo')];
+      expect(cable.en[0]).toBe(bola.en[0]);
+      return bola.en[0];
+    });
+    expect(salidas).toEqual([-7.5, 7.5, -7.5, 7.5, -7.5]);
+  });
+  it('los hilos tendidos son los de la cuenta que se acaba de hacer', () => {
+    const tendidos = (vista: Montaje): readonly string[] =>
+      vista.solidos.filter((uno) => uno.forma === 'hilo' && (uno.luz ?? 0) > 0).map(({ id }) => id);
+    const deLaY = ['hilo-del-sumando', 'hilo-de-la-libreta'];
+    const deLaSuma = ['hilo-de-antes', 'hilo-del-nuevo'];
+    expect((PASOS['una-vuelta'] ?? []).map((estado) => tendidos(montaje(estado)))).toEqual([
+      [],
+      [],
+      deLaY,
+      [...deLaY, 'hilo-de-antes'],
+      [...deLaY, ...deLaSuma],
+      [...deLaY, ...deLaSuma],
+      ['hilo-de-lo-llegado', 'hilo-de-lo-pedido', ...deLaSuma],
+      [],
+    ]);
+    expect(tendidos(paso('sin-libreta', 1))).toEqual(deLaSuma);
+    expect(tendidos(paso('sin-libreta', 2))).toEqual(['hilo-del-sumando']);
   });
   it('la bola de la regla va al sitio de la suma y luego al vecino más cercano', () => {
     const x = (cual: number): number => solido(paso('una-vuelta', cual), 'bola-de-la-suma').en[0];
@@ -196,28 +253,17 @@ describe('la libreta de Kahan', () => {
     expect(letras(paso('sin-libreta', 1), 'hoja')).toBe('c = 0 / borrada');
     expect(letras(paso('sin-libreta', 4), 'total-de-antes')).toBe('s = 100');
     expect(solido(paso('sin-libreta', 1), 'libreta').material).not.toBe(
-      solido(montaje(DE_PARTIDA), 'libreta').material,
+      solido(montaje(REPOSO), 'libreta').material,
     );
     expect(letras(montaje({ vuelta: 5, fase: FASE.apuntar, libreta: true }), 'hoja')).toBe('c = 0 / nada');
   });
 });
 
 describe('los dos caminos de x · x − 1', () => {
-  const {
-    X,
-    PRODUCTO,
-    REDONDEADO,
-    CON_DOS,
-    conUna,
-    cifrasDe,
-    montaje,
-    xDe,
-    CABEN,
-    DECIMALES,
-    PASOS,
-    DE_PARTIDA,
-  } = deLaFma;
-  const paso = (recorrido: string, cual: number): Montaje => montaje(PASOS[recorrido]?.[cual] ?? DE_PARTIDA);
+  const { X, PRODUCTO, REDONDEADO, conDos, conUna, cifrasDe, montaje, xDe, CABEN, DECIMALES, PASOS, REPOSO } =
+    deLaFma;
+  const paso = (recorrido: string, cual: number): Montaje => montaje(PASOS[recorrido]?.[cual] ?? REPOSO);
+  const REPOSO_MONTADO = montaje();
   const fila = ({ solidos }: Montaje, cual: string): string =>
     Array.from({ length: DECIMALES + 1 }, (_, columna) => {
       const taco = solidos.find(({ id }) => id === `${cual}-${String(columna)}`);
@@ -226,12 +272,14 @@ describe('los dos caminos de x · x − 1', () => {
 
   it('parte del `float` más cercano a 1,0008 y hace las cuentas del capítulo', () => {
     expect(Number(X.n) / Number(X.d)).toBe(Math.fround(1.0008));
-    const [dos, una] = [CON_DOS, conUna(DE_PARTIDA)].map(({ n, d }) => (Number(n) / Number(d)).toFixed(10));
+    const [dos, una] = [conDos(REPOSO), conUna(REPOSO)].map(({ n, d }) =>
+      (Number(n) / Number(d)).toFixed(10),
+    );
     expect([dos, una]).toEqual(['0.0016006231', '0.0016006671']);
     expect(Number(REDONDEADO.n) / Number(REDONDEADO.d)).toBe(Math.fround(Math.fround(1.0008) ** 2));
   });
   it('enseña las 47 cifras del producto y las que se quedan en cada camino', () => {
-    const final = montaje(DE_PARTIDA);
+    const final = REPOSO_MONTADO;
     expect(fila(final, 'producto')).toBe('10000000001101000111001101011110011011111010001');
     expect(fila(final, 'redondeado')).toBe('100000000011010001110011'.padEnd(47, '.'));
     expect(fila(final, 'dos')).toBe('11010001110011'.padStart(24, '.').padEnd(47, '.'));
@@ -242,6 +290,8 @@ describe('los dos caminos de x · x − 1', () => {
       '1101000111001101011110011011111010001'.padStart(47, '.'),
     );
     expect(fila(paso('con-y-sin-fma', 4), 'fma')).toBe('.'.repeat(47));
+    expect(letras(paso('con-y-sin-fma', 5), 'rotulo-fma')).toBe('x · x − 1 / 0,0016006671060…');
+    expect(letras(REPOSO_MONTADO, 'rotulo-fma')).toBe('fmaf(x, x, −1) / 0,0016006671357…');
   });
   it('las filas se van llenando en el orden del recorrido', () => {
     const puestas = (PASOS['con-y-sin-fma'] ?? []).map((estado) => {
@@ -251,7 +301,7 @@ describe('los dos caminos de x · x − 1', () => {
     expect(puestas.map(({ length }) => length)).toEqual([1, 1, 2, 3, 3, 4, 4]);
   });
   it('la misma cifra está en la misma columna en todas las filas', () => {
-    const final = montaje(DE_PARTIDA);
+    const final = REPOSO_MONTADO;
     for (const cual of ['producto', 'redondeado', 'dos', 'fma']) {
       expect(solido(final, `${cual}-10`).en[0]).toBe(xDe(10));
     }
@@ -263,8 +313,10 @@ describe('los dos caminos de x · x − 1', () => {
     const sobra = restar(PRODUCTO, REDONDEADO);
     expect(fila(final, 'fma').replaceAll('.', '0')).toBe(cifrasDe(sobra).join(''));
     expect(letras(final, 'rotulo-fma')).toBe(`fmaf(x, x, −x²) / ${escribir(sobra, 11)}`);
+    expect(letras(final, 'rotulo-dos')).toBe('float(x²) − float(x²) / 0');
+    expect(fila(final, 'dos')).toBe('0'.padEnd(47, '.'));
     expect(letras(final, 'ficha-de-lo-que-se-resta')).toBe('− x² / redondeado');
-    expect(letras(montaje(DE_PARTIDA), 'ficha-de-lo-que-se-resta')).toBe('− 1');
+    expect(letras(montaje(REPOSO), 'ficha-de-lo-que-se-resta')).toBe('− 1');
   });
   it('un número que no cabe en las columnas da un error', () => {
     expect(() => cifrasDe({ n: 5n, d: 2n })).toThrow('No cabe en las columnas');

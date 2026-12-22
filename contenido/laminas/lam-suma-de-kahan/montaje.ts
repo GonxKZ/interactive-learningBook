@@ -28,7 +28,6 @@ export const FASE = {
   redondear: 3,
   comparar: 4,
   apuntar: 5,
-  pasar: 6,
 } as const;
 type Fase = (typeof FASE)[keyof typeof FASE];
 
@@ -46,17 +45,25 @@ const sin = (vuelta: number, fase: Fase): Estado => ({ vuelta, fase, libreta: fa
 export const VUELTAS = 5;
 /** Un estado por cada paso de cada recorrido de la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  'una-vuelta': ([0, 0, 1, 2, 3, 4, 5, 6] as const).map((fase) => con(2, fase)),
+  // El último paso es el principio de la vuelta siguiente, con `t` ya en el sitio de `s`.
+  'una-vuelta': [...([0, 0, 1, 2, 3, 4, 5] as const).map((fase) => con(2, fase)), con(3, FASE.empezar)],
   'las-cinco': [1, 2, 3, 4, 5].map((vuelta) => con(vuelta, FASE.apuntar)),
   'sin-libreta': [
     sin(1, FASE.comparar),
     sin(1, FASE.apuntar),
     sin(2, FASE.pedir),
     sin(2, FASE.sumar),
-    sin(VUELTAS, FASE.pasar),
+    sin(VUELTAS, FASE.redondear),
   ],
 };
-export const DE_PARTIDA = con(2, FASE.apuntar);
+export const REPOSO = con(2, FASE.apuntar);
+
+/** Cómo está en cada paso de un recorrido, contando desde 0. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const suyo = PASOS[recorrido]?.[paso];
+  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
+  return suyo;
+}
 
 const CIFRAS = 3;
 const SUMANDO = racional(4n, 10n);
@@ -111,6 +118,8 @@ interface Bolas {
   readonly caben: number;
   readonly en: V3;
   readonly material: 'dato' | 'laca';
+  /** Las que sobran van apagadas, para que no se confundan con las que faltan. */
+  readonly apagadas?: boolean;
   readonly sube: number;
   readonly turno: number;
 }
@@ -123,6 +132,7 @@ const bolas = ({
   caben,
   en: [x, y, z],
   material,
+  apagadas = false,
   sube,
   turno,
 }: Bolas): readonly Solido[] =>
@@ -136,7 +146,7 @@ const bolas = ({
       en: [x + cual * PASO, y, z],
       mide: [lado, lado, lado],
       material,
-      luz: esta ? 0.8 : 0,
+      luz: esta && !apagadas ? 0.8 : 0,
       aparte: [0, sube, 0],
       turno: turno + 0.004 * cual,
     };
@@ -176,23 +186,23 @@ const bandeja = (id: string, pieza: string, z: number, sube: number, turno: numb
   turno,
 });
 
-const hilo = (id: string, pieza: string, en: V3, hasta: V3, encendido: boolean, arco = 0.9): Solido => ({
+/** Un hilo que solo está tendido mientras lo que lleva es verdad. Si no, se queda recogido en su principio. */
+const hilo = (id: string, pieza: string, en: V3, hasta: V3, tendido: boolean, arco = 0.9): Solido => ({
   id,
   pieza,
   forma: 'hilo',
   en,
-  hasta,
-  radio: 0.07,
-  arco,
+  hasta: tendido ? hasta : [en[0], en[1] + 0.01, en[2]],
+  radio: tendido ? 0.07 : 0.001,
+  arco: tendido ? arco : 0,
   material: 'cobre',
-  luz: encendido ? 1 : 0,
+  luz: tendido ? 1 : 0,
   // Al despiezar sube como las fichas que une.
   aparte: [0, 1.2, 0],
 });
 
 function losTotales({ s, t }: Vuelta, fase: Fase): readonly Solido[] {
   const redondeada = fase >= FASE.redondear;
-  const ahora = fase >= FASE.pasar ? t : s;
   return [
     {
       ...letrero(
@@ -200,8 +210,8 @@ function losTotales({ s, t }: Vuelta, fase: Fase): readonly Solido[] {
         's',
         [-REGLA.medio, 0, Z.totales],
         7,
-        `s = ${escrito(ahora)}`,
-        fase === FASE.pasar ? 0.8 : 0.2,
+        `s = ${escrito(s)}`,
+        fase === FASE.empezar ? 0.8 : 0.2,
         0.7,
       ),
       material: 'cobre',
@@ -221,13 +231,20 @@ function losTotales({ s, t }: Vuelta, fase: Fase): readonly Solido[] {
   ];
 }
 
+/** Dónde está la bola en la regla: al principio, en la suma exacta o ya en el vecino que ha salido. */
+function xDeLaBola({ s, exacta, t }: Vuelta, fase: Fase): number {
+  const abajo = racional(parteEntera(s));
+  const parte = decimas(restar(exacta, abajo)) / 10;
+  const lugar = fase >= FASE.redondear ? (comparar(t, abajo) === 0 ? 0 : 1) : fase >= FASE.sumar ? parte : 0;
+  return -REGLA.medio + lugar * 2 * REGLA.medio;
+}
+
 /** Del total que hay al siguiente que existe, con la suma exacta marcada. */
-function laRegla({ s, exacta, t }: Vuelta, fase: Fase): readonly Solido[] {
+function laRegla(cuenta: Vuelta, fase: Fase): readonly Solido[] {
+  const { s, exacta } = cuenta;
   const abajo = racional(parteEntera(s));
   const arriba = sumar(abajo, racional(1n));
-  const parte = decimas(restar(exacta, abajo)) / 10;
-  const [sumada, redondeada] = [fase >= FASE.sumar, fase >= FASE.redondear];
-  const lugar = redondeada ? (comparar(t, abajo) === 0 ? 0 : 1) : sumada ? parte : 0;
+  const sumada = fase >= FASE.sumar;
   const extremo = (id: string, lado: -1 | 1, valor: Racional): Solido => ({
     ...letrero(id, 'redondeo', [lado * (REGLA.medio + 2.2), 0, Z.regla], 3.4, escrito(valor), 0, 0.62),
     aparte: [lado * 0.8, 1, 0],
@@ -260,7 +277,7 @@ function laRegla({ s, exacta, t }: Vuelta, fase: Fase): readonly Solido[] {
       id: 'bola-de-la-suma',
       pieza: 'redondeo',
       forma: 'esfera',
-      en: [-REGLA.medio + lugar * 2 * REGLA.medio, REGLA.alto + 0.05, Z.regla - 0.1],
+      en: [xDeLaBola(cuenta, fase), REGLA.alto + 0.05, Z.regla - 0.1],
       mide: [0.9, 0.9, 0.9],
       material: 'dato',
       luz: sumada ? 1 : 0,
@@ -360,7 +377,7 @@ const EL_SUMANDO: readonly Solido[] = [
   ),
 ];
 
-/** Las hojas de la libreta: lo que faltó, en claro, y lo que sobró, en rojo. */
+/** Las hojas de la libreta: lo que faltó, encendido, y lo que sobró, apagado. */
 function laLibreta({ debe, c }: Vuelta, { fase, libreta }: Estado): readonly Solido[] {
   const valor = fase >= FASE.apuntar ? c : debe;
   const cuantas = Math.abs(decimas(valor));
@@ -392,6 +409,7 @@ function laLibreta({ debe, c }: Vuelta, { fase, libreta }: Estado): readonly Sol
       cuantas: sobra ? cuantas : 0,
       en: [x + 0.9 * PASO, BANDEJA + 0.12, Z.abajo - 0.2],
       material: 'laca',
+      apagadas: true,
     }),
     {
       id: 'hoja',
@@ -411,20 +429,41 @@ function laLibreta({ debe, c }: Vuelta, { fase, libreta }: Estado): readonly Sol
   ];
 }
 
-const losHilos = ({ fase }: Estado): readonly Solido[] => [
+const FIN_DE_LA_BANDEJA = (HUECOS * PASO + 0.4) / 2;
+
+/**
+ * Hasta comparar, los hilos cuentan de dónde sale `y`. Al apuntar, la libreta ya tiene otro valor y esa cuenta no
+ * casaría: se recogen, y salen los dos que cuentan de dónde sale el apunte.
+ */
+const losHilos = (cuenta: Vuelta, { fase, libreta }: Estado): readonly Solido[] => [
   hilo(
     'hilo-del-sumando',
     'sumando',
     [X_SUMANDO, BANDEJA, Z.abajo - 0.8],
     [xDelHueco(1), BANDEJA, Z.y + 0.75],
-    fase >= FASE.pedir,
+    fase >= FASE.pedir && fase < FASE.apuntar,
   ),
   hilo(
     'hilo-de-la-libreta',
     'c',
     [3.4, BANDEJA, Z.abajo - 1.5],
     [xDelHueco(6), BANDEJA, Z.y + 0.75],
-    fase >= FASE.pedir,
+    libreta && fase >= FASE.pedir && fase < FASE.apuntar,
+  ),
+  hilo(
+    'hilo-de-lo-llegado',
+    'llegado',
+    [FIN_DE_LA_BANDEJA, BANDEJA, Z.llegado],
+    [8.4, BANDEJA, Z.abajo - 1.5],
+    libreta && fase === FASE.apuntar,
+  ),
+  hilo(
+    'hilo-de-lo-pedido',
+    'y',
+    [FIN_DE_LA_BANDEJA, BANDEJA, Z.y],
+    [6, BANDEJA, Z.abajo - 1.5],
+    libreta && fase === FASE.apuntar,
+    0.6,
   ),
   hilo(
     'hilo-de-antes',
@@ -437,14 +476,14 @@ const losHilos = ({ fase }: Estado): readonly Solido[] => [
   hilo(
     'hilo-del-nuevo',
     't',
-    [REGLA.medio, REGLA.alto, Z.regla - 0.7],
+    [xDeLaBola(cuenta, fase), REGLA.alto, Z.regla - 0.7],
     [REGLA.medio, 0.22, Z.totales + 0.95],
     fase >= FASE.redondear,
     0.5,
   ),
 ];
 
-export function montaje(estado: Estado): Montaje {
+export function montaje(estado: Estado = REPOSO): Montaje {
   const cuenta = cuentaDe(estado.vuelta, estado.libreta);
   return {
     metros: 0.01,
@@ -455,7 +494,7 @@ export function montaje(estado: Estado): Montaje {
       ...lasBandejas(cuenta, estado),
       ...EL_SUMANDO,
       ...laLibreta(cuenta, estado),
-      ...losHilos(estado),
+      ...losHilos(cuenta, estado),
     ],
   };
 }

@@ -46,10 +46,17 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     estado(0, 0, 'el-mismo'),
     estado(1, 0, 'el-mismo'),
     estado(1, 0, 'el-mismo'),
-    estado(1, 2, 'el-mismo'),
+    estado(2, 2, 'el-mismo'),
   ],
 };
-export const DE_PARTIDA = estado(2, 2);
+export const REPOSO = estado(2, 2);
+
+/** Cómo está en cada paso de un recorrido, contando desde 0. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const suyo = PASOS[recorrido]?.[paso];
+  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
+  return suyo;
+}
 
 /** El `float` más cercano a un número positivo. */
 function enFloat(valor: Racional): Racional {
@@ -62,9 +69,9 @@ const UNO = racional(1n);
 export const X = enFloat(deTexto('1,0008') ?? UNO);
 export const PRODUCTO = multiplicar(X, X);
 export const REDONDEADO = enFloat(PRODUCTO);
-/** Lo que deja cada camino. */
-export const CON_DOS = enFloat(restar(REDONDEADO, UNO));
 const loQueResta = ({ resta }: Estado): Racional => (resta === 'uno' ? UNO : REDONDEADO);
+/** Lo que deja cada camino. */
+export const conDos = (uno: Estado): Racional => enFloat(restar(REDONDEADO, loQueResta(uno)));
 export const conUna = (uno: Estado): Racional => {
   const entero = restar(PRODUCTO, loQueResta(uno));
   return uno.una === 2 ? enFloat(entero) : entero;
@@ -83,7 +90,8 @@ export function cifrasDe(valor: Racional): readonly (0 | 1)[] {
 
 /** Las cifras que guarda un `float`. */
 export const CABEN = binary32.fraccion + 1;
-const primeraDe = (valor: Racional): number => cifrasDe(valor).indexOf(1);
+/** La primera cifra que no es un cero, o la de las unidades si no hay ninguna. */
+const primeraDe = (valor: Racional): number => Math.max(0, cifrasDe(valor).indexOf(1));
 
 /* ---- Medidas, en centímetros de papel ---- */
 
@@ -109,7 +117,6 @@ interface ComoVa {
   readonly material: 'carton' | 'cobre' | 'laca' | 'oro';
   readonly rotulo: string;
   readonly turno: number;
-  readonly sube: number;
   /** Desde esta columna los tacos son de otra pieza. */
   readonly aparte?: { readonly desde: number; readonly pieza: string };
 }
@@ -123,9 +130,9 @@ function fila({
   material,
   rotulo,
   turno,
-  sube,
   aparte,
 }: ComoVa): readonly Solido[] {
+  const sube = SUBE[cual];
   const cifras = cifrasDe(valor);
   const primera = primeraDe(valor);
   const escrito = escribir(valor, 11);
@@ -153,7 +160,7 @@ function fila({
         luz: esta ? cifra : 0,
         aparte: [0, sube + 0.6 + (aparte !== undefined && columna >= aparte.desde ? 1.2 : 0), 0],
         turno: turno + 0.001 * columna,
-        impresos: esta ? [{ texto: String(cifra), en: [0, 0], cuerpo: 0.62, letra: 'codigo' }] : [],
+        impresos: esta ? [{ texto: String(cifra), en: [0, 0], cuerpo: 0.8, letra: 'codigo' }] : [],
       };
     }),
     {
@@ -183,17 +190,33 @@ function fila({
   ];
 }
 
-const hilo = (id: string, pieza: string, en: V3, hasta: V3, encendido: boolean, arco = 1): Solido => ({
+interface Hilo {
+  readonly id: string;
+  readonly pieza: string;
+  readonly en: V3;
+  readonly hasta: V3;
+  /** Hasta que le toca, se queda recogido en su principio. */
+  readonly tendido: boolean;
+  /** Al despiezar sube lo que suben, de media, las dos cosas que une. */
+  readonly sube: number;
+  readonly arco?: number;
+}
+const hilo = ({ id, pieza, en, hasta, tendido, sube, arco = 1 }: Hilo): Solido => ({
   id,
   pieza,
   forma: 'hilo',
   en,
-  hasta,
-  radio: 0.07,
-  arco,
+  hasta: tendido ? hasta : [en[0], en[1] + 0.01, en[2]],
+  radio: tendido ? 0.07 : 0.001,
+  arco: tendido ? arco : 0,
   material: 'cobre',
-  luz: encendido ? 1 : 0,
+  luz: tendido ? 1 : 0,
+  aparte: [0, sube, 0],
 });
+
+/** Lo que sube cada fila al despiezar, una por encima de otra. */
+const SUBE = { producto: 0.6, redondeado: 1.2, dos: 1.8, fma: 2.4 } as const;
+const SUBE_LA_FICHA = 1.6;
 
 const X_IZQUIERDA = xDe(0) - 3.6;
 
@@ -206,7 +229,7 @@ const fichas = (uno: Estado): readonly Solido[] => [
     en: [X_IZQUIERDA, 0, Z.producto],
     mide: [4.8, 0.5, 2.6],
     material: 'oro',
-    aparte: [-0.8, 1.6, 0],
+    aparte: [-0.8, SUBE_LA_FICHA, 0],
     turno: 0,
     impresos: [
       { texto: 'x', en: [0, -0.6], cuerpo: 0.9, letra: 'codigo' },
@@ -221,7 +244,7 @@ const fichas = (uno: Estado): readonly Solido[] => [
     mide: [4.8, 0.5, 2.6],
     material: 'laca',
     luz: uno.dos === 2 || uno.una > 0 ? 0.6 : 0,
-    aparte: [-0.8, 1.6, 0],
+    aparte: [-0.8, SUBE_LA_FICHA, 0],
     turno: 0.5,
     impresos: [
       {
@@ -236,21 +259,30 @@ const fichas = (uno: Estado): readonly Solido[] => [
         : [{ texto: 'redondeado', en: [0, 0.6] as const, cuerpo: 0.6, tinta: 'claro' as const }]),
     ],
   },
-  hilo('hilo-de-x', 'x', [X_IZQUIERDA + 2.4, 0.4, Z.producto], [xDe(0) - 0.6, PEANA, Z.producto], true),
-  hilo(
-    'hilo-de-la-resta-a-dos',
-    'uno',
-    [X_IZQUIERDA + 1.6, 0.5, (Z.dos + Z.fma) / 2 - 1],
-    [xDe(0) - 0.6, PEANA, Z.dos],
-    uno.dos === 2,
-  ),
-  hilo(
-    'hilo-de-la-resta-a-una',
-    'uno',
-    [X_IZQUIERDA + 1.6, 0.5, (Z.dos + Z.fma) / 2 + 1],
-    [xDe(0) - 0.6, PEANA, Z.fma],
-    uno.una > 0,
-  ),
+  hilo({
+    id: 'hilo-de-x',
+    pieza: 'x',
+    en: [X_IZQUIERDA + 2.4, 0.4, Z.producto],
+    hasta: [xDe(0) - 0.6, PEANA, Z.producto],
+    tendido: true,
+    sube: (SUBE_LA_FICHA + SUBE.producto) / 2,
+  }),
+  hilo({
+    id: 'hilo-de-la-resta-a-dos',
+    pieza: 'uno',
+    en: [X_IZQUIERDA + 1.6, 0.5, (Z.dos + Z.fma) / 2 - 1],
+    hasta: [xDe(0) - 0.6, PEANA, Z.dos],
+    tendido: uno.dos === 2,
+    sube: (SUBE_LA_FICHA + SUBE.dos) / 2,
+  }),
+  hilo({
+    id: 'hilo-de-la-resta-a-una',
+    pieza: 'uno',
+    en: [X_IZQUIERDA + 1.6, 0.5, (Z.dos + Z.fma) / 2 + 1],
+    hasta: [xDe(0) - 0.6, PEANA, Z.fma],
+    tendido: uno.una > 0,
+    sube: (SUBE_LA_FICHA + SUBE.fma) / 2,
+  }),
 ];
 
 /** Por dónde baja cada camino, sobre los huecos de la derecha, que se quedan vacíos. */
@@ -258,20 +290,42 @@ const caminos = (uno: Estado): readonly Solido[] => {
   const delante = (cual: Fila): V3 => [xDe(COLUMNAS - 7), PEANA, Z[cual] + 0.9];
   const detras = (cual: Fila): V3 => [xDe(COLUMNAS - 7), PEANA, Z[cual] - 0.9];
   return [
-    hilo('hilo-al-redondeado', 'redondeado', delante('producto'), detras('redondeado'), uno.dos > 0),
-    hilo('hilo-a-los-dos-redondeos', 'dos-redondeos', delante('redondeado'), detras('dos'), uno.dos === 2),
-    hilo(
-      'hilo-a-la-fma',
-      'fma',
-      [xDe(COLUMNAS - 2), PEANA, Z.producto + 0.9],
-      [xDe(COLUMNAS - 2), PEANA, Z.fma - 0.9],
-      uno.una > 0,
-      3.4,
-    ),
+    hilo({
+      id: 'hilo-al-redondeado',
+      pieza: 'redondeado',
+      en: delante('producto'),
+      hasta: detras('redondeado'),
+      tendido: uno.dos > 0,
+      sube: (SUBE.producto + SUBE.redondeado) / 2,
+    }),
+    hilo({
+      id: 'hilo-a-los-dos-redondeos',
+      pieza: 'dos-redondeos',
+      en: delante('redondeado'),
+      hasta: detras('dos'),
+      tendido: uno.dos === 2,
+      sube: (SUBE.redondeado + SUBE.dos) / 2,
+    }),
+    hilo({
+      id: 'hilo-a-la-fma',
+      pieza: 'fma',
+      en: [xDe(COLUMNAS - 2), PEANA, Z.producto + 0.9],
+      hasta: [xDe(COLUMNAS - 2), PEANA, Z.fma - 0.9],
+      tendido: uno.una > 0,
+      sube: (SUBE.producto + SUBE.fma) / 2,
+      arco: 3.4,
+    }),
   ];
 };
 
-export function montaje(uno: Estado): Montaje {
+/** Lo que pone en la última fila. Antes de redondear todavía no es lo que devuelve `fmaf`. */
+function rotuloDeLaFma({ una, resta }: Estado): string {
+  if (resta === 'el-mismo') return 'fmaf(x, x, −x²)';
+  return una === 1 ? 'x · x − 1' : 'fmaf(x, x, −1)';
+}
+
+export function montaje(uno: Estado = REPOSO): Montaje {
+  const mismo = uno.resta === 'el-mismo';
   return {
     metros: 0.01,
     pose: { mira: [2, 0, -1.4], distancia: 90, grados: -6, altura: 54 },
@@ -286,7 +340,6 @@ export function montaje(uno: Estado): Montaje {
         material: 'carton',
         rotulo: 'x · x',
         turno: 0.1,
-        sube: 0.6,
         aparte: { desde: CABEN, pieza: 'sobrantes' },
       }),
       ...fila({
@@ -298,18 +351,17 @@ export function montaje(uno: Estado): Montaje {
         material: 'cobre',
         rotulo: 'float(x · x)',
         turno: 0.3,
-        sube: 1.2,
       }),
       ...fila({
         fila: 'dos',
         pieza: 'dos-redondeos',
-        valor: CON_DOS,
+        valor: conDos(uno),
         puesta: uno.dos === 2,
-        hasta: CABEN - 1,
+        // Si se resta lo mismo, solo queda un 0.
+        hasta: mismo ? 0 : CABEN - 1,
         material: 'cobre',
-        rotulo: 'float(x · x) − 1',
+        rotulo: mismo ? 'float(x²) − float(x²)' : 'float(x · x) − 1',
         turno: 0.6,
-        sube: 1.8,
       }),
       ...fila({
         fila: 'fma',
@@ -318,9 +370,8 @@ export function montaje(uno: Estado): Montaje {
         puesta: uno.una > 0,
         hasta: uno.una === 2 ? primeraDe(conUna(uno)) + CABEN - 1 : DECIMALES,
         material: 'oro',
-        rotulo: uno.resta === 'uno' ? 'fmaf(x, x, −1)' : 'fmaf(x, x, −x²)',
+        rotulo: rotuloDeLaFma(uno),
         turno: 0.8,
-        sube: 2.4,
       }),
       ...caminos(uno),
     ],

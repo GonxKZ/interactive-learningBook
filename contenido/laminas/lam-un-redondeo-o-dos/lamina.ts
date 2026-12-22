@@ -47,7 +47,8 @@ const lamina: Lamina = {
       nombre: 'Las que no caben',
       categoria: 'norma',
       queEs: 'Las 23 últimas. Un `float` guarda 24 cifras y no tiene sitio para ellas.',
-      porQue: 'Al lado del 1 de delante no se notan. Después de restarlo, son la mitad de lo que queda.',
+      porQue:
+        'Al lado del 1 de delante no se notan. Después de restarlo, son 23 de las 37 cifras que quedan.',
       sinElla: 'El resultado se queda con 14 cifras buenas.',
     },
     {
@@ -55,8 +56,8 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'El producto redondeado',
       categoria: 'norma',
-      queEs: 'Lo que deja la instrucción de multiplicar en un registro de 32 bits.',
-      porQue: 'Cada instrucción tiene que entregar un `float`, y el producto no cabe en uno.',
+      queEs: 'Lo que entrega la instrucción de multiplicar, que es un `float`.',
+      porQue: 'El producto tiene 47 cifras y en un `float` caben 24.',
       sinElla: 'La resta tendría las 47 cifras, que es lo que consigue la FMA.',
       detalle: ['Aquí el error es de 4,4 · 10⁻⁸, menos de media ulp. Por sí solo es un redondeo perfecto.'],
       termino: 'redondeo',
@@ -91,7 +92,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'El 1 que se resta',
       categoria: 'ilustracion',
-      queEs: 'Se lleva la primera cifra, la única que hay antes del décimo lugar.',
+      queEs: 'Se lleva la primera cifra, la única de las diez primeras que no es un cero.',
       porQue:
         'Las nueve cifras que van detrás del 1 son ceros. Al quitarlo, el número empieza diez lugares más allá.',
       sinElla: 'Los dos caminos darían lo mismo hasta la última cifra del `float`.',
@@ -121,13 +122,14 @@ const lamina: Lamina = {
       tipo: 'invalida',
       desde: 'uno',
       hacia: 'redondeado',
-      explicacion: 'Borra las cifras seguras y deja las que ya venían mal.',
+      explicacion:
+        'Borra las diez primeras, que estaban bien. Las 14 que quedan también, pero detrás de ellas ya no hay nada.',
     },
     {
       tipo: 'necesita',
       desde: 'fma',
       hacia: 'sobrantes',
-      explicacion: 'De ahí salen diez de sus 24 cifras.',
+      explicacion: 'De ahí salen las diez últimas de sus 24 cifras, ya redondeadas.',
     },
     {
       tipo: 'alimenta',
@@ -157,21 +159,25 @@ const lamina: Lamina = {
         {
           pieza: 'fma',
           texto:
-            'Ahora sí se redondea, una vez. Caben 24, y las diez últimas son las que el otro camino había perdido.',
+            'Ahora sí se redondea, una vez, y caben 24. Las diez últimas salen de las que el otro camino había perdido. Detrás venía un 1, así que se redondea hacia arriba y `…1001` pasa a `…1010`.',
         },
       ],
     },
     {
       id: 'un-numero-menos-el-mismo',
-      titulo: 'x · x − x · x no da cero',
+      titulo: 'Cuando x · x − x · x no da cero',
       pasos: [
-        { pieza: 'producto', texto: 'El compilador calcula los dos productos, que son el mismo.' },
-        { pieza: 'redondeado', texto: 'Guarda el segundo en un registro, redondeado.' },
-        { pieza: 'sobrantes', texto: 'El primero lo deja entero, porque lo va a usar en una FMA.' },
+        { pieza: 'producto', texto: 'El programa calcula dos productos, que son el mismo.' },
+        { pieza: 'redondeado', texto: 'El segundo se guarda redondeado.' },
+        {
+          pieza: 'sobrantes',
+          texto:
+            'El primero llega entero a la resta, porque el compilador ha decidido usarlo en una FMA. No todos lo hacen.',
+        },
         {
           pieza: 'fma',
           texto:
-            'Al restar uno de otro queda lo que se cayó al redondear, 4,4 · 10⁻⁸. Con otra x puede salir negativo, y su raíz cuadrada es un `NaN`.',
+            'Al restar uno de otro queda lo que se cayó al redondear, 4,4 · 10⁻⁸. Con dos instrucciones saldría 0. Con otra x puede salir negativo, y su raíz cuadrada es un `NaN`.',
         },
       ],
     },

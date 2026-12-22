@@ -1,8 +1,8 @@
-"""Saca las trazas de esta carpeta siguiendo los programas instrucción a instrucción.
+"""Sigue los programas de esta carpeta instrucción a instrucción.
 
-Uso: PYTHONPATH=<carpeta de cortexm.py> python trazar.py <carpeta con los .elf> <carpeta donde dejar las trazas>
+Uso: cortexm trazar.py contar | protegido | entrada | desahogado | ocupado | fallo | dormir | dormir-protegido
 Unicorn ejecuta las instrucciones. De entrar y salir de las excepciones, del reloj y de las prioridades se encarga
-cortexm.py. De poner CFSR y BFAR y saltar a HardFault, este archivo.
+cortexm. De poner CFSR y BFAR cuando algo falla y hacer entrar a HardFault, este archivo.
 """
 import contextlib
 import struct
@@ -10,13 +10,13 @@ import sys
 
 from capstone import CS_ARCH_ARM, CS_MODE_MCLASS, CS_MODE_THUMB, Cs
 from unicorn import arm_const as a
-from cortexm import SYSTICK, CortexM4, ErrorDelPrograma
+from cortexm import HARDFAULT, SYSTICK, CortexM4, ErrorDelPrograma
 
-elfs, destino = sys.argv[1:3]
 cs = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
 APILADAS = ["r0", "r1", "r2", "r3", "r12", "lr", "pc", "xpsr"]
 SR, DR, PR, BSRR = 0x40013800, 0x40013804, 0x40010414, 0x40011010
-EXTI0, USART1, HARDFAULT = 6, 37, 3
+EXTI0, USART1 = 6, 37
+CFSR, BFAR = 0xE000ED28, 0xE000ED38
 
 
 def instruccion(cpu, d):
@@ -25,7 +25,7 @@ def instruccion(cpu, d):
 
 
 def abrir(nombre):
-    cpu = CortexM4(f"{elfs}/{nombre}.elf")
+    cpu = CortexM4(f"{nombre}.elf")
     cpu.reiniciar()
     return cpu
 
@@ -141,11 +141,12 @@ def fallo():
     except RuntimeError:
         pass
     culpable = vistas[-1]
-    # Lo que haría el procesador: apuntar el motivo y la dirección, apilar y saltar a HardFault.
-    cpu.sistema |= {0xE000ED28: 0x8200, 0xE000ED38: reg(cpu, "r3")}
+    # Lo que haría el procesador: apuntar el motivo y la dirección, y pasar a HardFault.
+    cpu.poner_palabra(CFSR, 0x8200)
+    cpu.poner_palabra(BFAR, reg(cpu, "r3"))
     print(f"{culpable:08x}  {instruccion(cpu, culpable)[0]}   lee una dirección en la que no hay nada")
     cpu.siguiente = culpable
-    cpu.pendientes = {HARDFAULT}
+    cpu.pendientes.add(HARDFAULT)
     cpu.andar(200)
     for nombre in ("motivo", "direccion", "culpable"):
         print(f"{nombre:9} = 0x{cpu.palabra(cpu.simbolos[nombre]):08x}")
@@ -185,7 +186,7 @@ def en_marcha(nombre):
 
 DESAHOGADO = [(600, None), (700, "h"), (760, "o"), (820, "l"), (880, "a")]
 OCUPADO = [(2350, None)] + [(2400 + 90 * i, letra) for i, letra in enumerate("abcdefghi")]
-for nombre, hacer in {
+{
     "contar": lambda: en_cada_hueco("contar"),
     "protegido": lambda: en_cada_hueco("contar-protegido"),
     "entrada": entrada,
@@ -194,6 +195,4 @@ for nombre, hacer in {
     "fallo": fallo,
     "dormir": lambda: al_dormirse("dormir"),
     "dormir-protegido": lambda: al_dormirse("dormir-protegido"),
-}.items():
-    with open(f"{destino}/traza-{nombre}.txt", "w") as f, contextlib.redirect_stdout(f):
-        hacer()
+}[sys.argv[1]]()

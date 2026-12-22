@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/orden",
+  "titulo": "En qué orden nacen y mueren las partes de una caja",
+  "archivos": ["orden.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {"clase": "exito", "salida": {"contiene": "nace la pared\nnace la partícula\nnace la caja"}}
+    }
+  ],
+  "determinista": true
+}

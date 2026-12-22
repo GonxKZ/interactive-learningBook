@@ -1,0 +1,21 @@
+{
+  "id": "structs-por-dentro/alinear",
+  "titulo": "Un objeto en cada línea de caché",
+  "archivos": [
+    "alinear.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dónde empieza cada contador",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 alinear.c -o alinear && setarch -R ./alinear",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con aligned_alloc: 0 0 0 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

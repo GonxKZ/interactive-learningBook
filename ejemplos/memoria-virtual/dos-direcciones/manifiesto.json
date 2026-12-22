@@ -1,0 +1,14 @@
+{
+  "id": "memoria-virtual/dos-direcciones",
+  "titulo": "Dos direcciones para el mismo marco de página",
+  "archivos": ["doble.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra doble.c -o doble && ./doble",
+      "espera": { "clase": "exito", "salida": { "patron": "^q = \\S+, \\*q = 7$" } }
+    }
+  ],
+  "determinista": true
+}

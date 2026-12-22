@@ -1,0 +1,41 @@
+{
+  "id": "leer-un-programa/nombres",
+  "huella": "c81a142c43cec6cb4f533f0933decd795911003bd8913b694f0d8a0b888e6386",
+  "huellas": {
+    "manifiesto": "601ef6da9ad5701bd996fe7e6664e8e93658d138445c092948602a7c37060b00",
+    "archivos": [
+      {
+        "nombre": "sin-posix.c",
+        "huella": "b3d605b6bcde223211a3ab23867c882d3a0e089373227245ef96adb5d000ec87"
+      },
+      {
+        "nombre": "con-posix.c",
+        "huella": "3fd4693c032aae8c796231130934b67a750a33359d9c199293a70feb86e7f9ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:40.619Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-posix",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sin-posix.c -o reloj",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-posix.c: In function ‘main’:\nsin-posix.c:7:11: error: implicit declaration of function ‘clock_gettime’ [-Wimplicit-function-declaration]\n    7 |   int r = clock_gettime(CLOCK_MONOTONIC, &ahora);\n      |           ^~~~~~~~~~~~~\nsin-posix.c:7:25: error: ‘CLOCK_MONOTONIC’ undeclared (first use in this function); did you mean ‘TIME_MONOTONIC’?\n    7 |   int r = clock_gettime(CLOCK_MONOTONIC, &ahora);\n      |                         ^~~~~~~~~~~~~~~\n      |                         TIME_MONOTONIC\nsin-posix.c:7:25: note: each undeclared identifier is reported only once for each function it appears in\n"
+    },
+    {
+      "id": "con-posix",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 con-posix.c -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clock_gettime devolvio 0\n",
+      "errores": ""
+    }
+  ]
+}

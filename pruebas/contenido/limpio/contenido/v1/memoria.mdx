@@ -1,0 +1,11 @@
+Un programa guarda sus datos en la <Define id="memoria">memoria</Define>, una fila de bytes con dirección <F id="r-c23" en="§3.14" />.
+
+## Bytes con dirección
+
+<Desarrolla tema="bytes" />
+
+Cada byte tiene un número que lo distingue de los demás, y ese número es todo lo que el procesador necesita para encontrarlo. <Hito id="ms-1960-algol">ALGOL 60</Hito> ya daba por hecha esa numeración. Un entero de cuatro bytes ocupa cuatro números seguidos, y su dirección es la del primero <F id="r-cpp23" en="§6.8.2" />. Si le sumas uno a esa dirección no llegas al entero siguiente, sino a la mitad del que ya tenías; por eso el lenguaje cuenta de entero en entero y no de byte en byte cuando avanzas por una lista. El número no dice qué hay guardado: los mismos cuatro bytes pueden ser una cantidad, cuatro letras o un trozo de una instrucción, según quién los lea.
+
+<Lamina id="lam-pila" pieza="marco" />
+
+<Ecuacion id="ec-amdahl" />

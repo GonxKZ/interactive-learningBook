@@ -35,7 +35,9 @@ En el −0, el único byte que no es cero vale `80`, que en binario es un 1 segu
 
 Lo que significa el contenido se llama <Define id="valor">valor</Define>. La norma de C lo define como el significado preciso del contenido de un objeto cuando se interpreta con un tipo determinado <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.22" />. Los bytes que lo guardan son su <Define id="representacion-de-objeto">representación de objeto</Define>, y para verla basta con copiar el objeto en un array de `unsigned char` del mismo tamaño <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 4" />.
 
-El valor no se deduce de los bytes ni los bytes del valor sin más datos, y a veces la correspondencia ni siquiera es de uno a uno. La norma lo dice sin rodeos. Dos valores con los mismos bytes se comparan iguales, salvo los NaN, pero dos que se comparan iguales pueden tener bytes distintos <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 4" />. Con los dos ceros pasa siempre, porque está escrito que el positivo y el negativo se comparan iguales <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 5" />.
+A la mayoría de los programas les da igual cómo estén guardados sus valores. Jens Gustedt, que ha trabajado en la norma de C, dice que la representación de objeto importa cuando se fabrican valores a base de bytes o cuando se comunican ordenadores que guardan las cosas de distinta manera <F id="04-libro-2024-modern-c" en="§5.1.3" />. Comparar con `memcmp` es otro de esos casos, porque lo que hay debajo sale a la luz.
+
+La correspondencia entre valores y bytes no siempre es de uno a uno. Dos valores con los mismos bytes se comparan iguales, salvo los NaN, pero dos que se comparan iguales pueden tener bytes distintos <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 4" />. Con los dos ceros pasa siempre, porque está escrito que el positivo y el negativo se comparan iguales <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 5" />.
 
 Aquí tienes un `double` con sus 64 bits. Cambia uno y mira qué valor sale. Con el primero llegas al −0, y con el último, al número positivo más pequeño que cabe:
 
@@ -62,6 +64,16 @@ El caso contrario también existe. `NAN`, de `<math.h>`, es lo que da una cuenta
   </Respuesta>
 </Predice>
 
+`==` compara valores, con la regla que ponga el tipo, y `memcmp` compara bytes. Ni siquiera `==` es el último juez del valor. En la salida de antes, `printf` escribe `0` y `-0`, así que hay al menos una operación que distingue a los dos ceros. La norma lo avisa en una nota, donde dice que de `x == y` no se sigue que `x` e `y` tengan el mismo valor <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, nota 44" />.
+
+La diferencia entre los dos ceros llega hasta las instrucciones. Compara cómo se fabrica cada uno:
+
+<RayosX id="rx-mismo-valor-distintos-bytes" />
+
+Para el 0 basta con borrar un registro. El −0 hay que traerlo de la memoria, porque ninguna operación de borrado deja un 1 en el primer bit. La función que los compara no hace nada especial, porque la propia instrucción del procesador los toma por iguales.
+
+Los cuatro casos que han salido hasta aquí:
+
 <Comparativa titulo="Qué contesta cada comparación">
 
 | Qué se compara | `==` | `memcmp` |
@@ -72,14 +84,6 @@ El caso contrario también existe. `NAN`, de `<math.h>`, es lo que da una cuenta
 | Un NaN y su copia | distintos | iguales |
 
 </Comparativa>
-
-`==` compara valores con la regla que ponga el tipo, y `memcmp`, bytes. Ni siquiera `==` es el último juez del valor. En la salida de antes, `printf` escribe `0` y `-0`, así que hay al menos una operación que distingue a los dos ceros. La norma lo avisa en una nota, donde dice que de `x == y` no se sigue que `x` e `y` tengan el mismo valor <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, nota 44" />.
-
-La diferencia entre los dos ceros llega hasta las instrucciones. Compara cómo se fabrica cada uno:
-
-<RayosX id="rx-mismo-valor-distintos-bytes" />
-
-Para el 0 basta con borrar un registro. El −0 hay que traerlo de la memoria, porque ninguna operación de borrado deja un 1 en el primer bit. La función que los compara no hace nada especial, porque la propia instrucción del procesador los toma por iguales.
 
 ## Mirar un objeto byte a byte
 
@@ -95,13 +99,21 @@ El tipo tiene que ser `unsigned char` por dos razones. La norma deja mirar los b
 
 `memcmp` hace ese mismo recorrido con dos objetos a la vez. Busca la primera pareja de bytes que no coincide, los compara como `unsigned char`, y el signo de lo que devuelve dice cuál es mayor <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.4, párr. 1" />. <Epi c="observacion">Aquí ha dado −128</Epi>, pero la norma solo promete un número menor que 0, y un programa que espere justo −128 (o −1) está confiando en una casualidad.
 
+Ese «mayor» se refiere a los bytes. Con dos `int` que valen 1 y 256, el resultado depende de cuál de sus bytes esté delante, y en esta máquina sale al revés que con los números:
+
+<Codigo ejemplo="objetos-y-valores/mayor" archivo="mayor.c" region="comparar" />
+
+<Salida ejemplo="objetos-y-valores/mayor" paso="ejecutar" />
+
+El 1 empieza por `01` y el 256, por `00`. Con la primera pareja, `memcmp` ya ha decidido que el 1 es mayor. Si ordenas una lista de números con él, los que pasen de 255 no quedarán en su sitio.
+
 Lo que la norma no te promete es qué bytes vas a ver. El orden y la forma de guardar cada tipo dependen de la máquina y del compilador. Si copias los bytes de un `int` en un archivo y lo abres en un ordenador que los guarda al revés, el 1 se convierte en 16 777 216.
 
-Pon dos objetos del mismo tipo uno al lado del otro y cambia sus bits. El instrumento dice qué contesta cada comparación y cuántas representaciones más tendrían el mismo valor:
+Pon dos objetos del mismo tipo uno al lado del otro y cambia sus bits. El instrumento recorre las parejas de bytes una a una, como hace `memcmp`, y dice qué contesta cada comparación. Toca un objeto para ver cuántas combinaciones de bytes daría `==` por iguales a la suya:
 
 <Instrumento id="ins-bytes-de-un-valor" escena="dos-ceros" />
 
-Empieza con los dos ceros. Después elige `bool` y busca una combinación de bits que no signifique nada, porque hará falta enseguida.
+Empieza con los dos ceros. Después pasa a la escena del 1 y el 256, cambia un bit del segundo byte del 1 y mira por qué `memcmp` sigue sin mirarlo.
 
 ## Los bytes que no cuentan
 
@@ -123,14 +135,14 @@ Las partículas ahora tienen color, que cabe en un `char`, así que cada una lle
   <Opcion salida={'mismos miembros: 1\nmismos bytes: 0'}>Mismos miembros y distintos bytes</Opcion>
   <Opcion salida="mismos miembros: 0">Ni los miembros, porque los `aa` se cuelan en la posición de `b`</Opcion>
   <Respuesta>
-  Una partícula mide 8 bytes y solo usa 5. En `b`, los tres que sobran siguen valiendo `aa`.
+  Entre el color y la posición hay tres bytes que no son de nadie. En `b` siguen valiendo `aa`, y `memcmp` los mira.
 
   <Salida ejemplo="objetos-y-valores/relleno" paso="ejecutar" />
 
   </Respuesta>
 </Predice>
 
-Los tres bytes de más van detrás del color para que la posición empiece en un múltiplo de 4, que es donde esta máquina quiere los `int`. Se llaman <T id="relleno" adelanto="los bytes que el compilador deja sin usar para que cada miembro empiece donde le conviene a la máquina">relleno</T>, y dónde va cada uno se calcula en <C id="structs-por-dentro">Una struct por dentro</C>. Los bits que sí participan en el valor son la <T id="representacion-de-valor">representación de valor</T>, y los que quedan fuera son relleno, tal como los separa la norma de C++ <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 4" />. Con tres bytes que pueden valer cualquier cosa, el color rojo en la casilla 7 tiene $2^{24}$ representaciones distintas, 16 777 216.
+`sizeof` dice que una partícula mide 8 bytes, tres más de los que hacen falta. Van detrás del color para que la posición empiece en un múltiplo de 4, que es donde esta máquina quiere los `int`. Se llaman <T id="relleno" adelanto="los bytes que el compilador deja sin usar para que cada miembro empiece donde le conviene a la máquina">relleno</T>, y dónde va cada uno se calcula en <C id="structs-por-dentro">Una struct por dentro</C>. Los bits que sí participan en el valor son la <T id="representacion-de-valor">representación de valor</T>, y los que quedan fuera son relleno, tal como los separa la norma de C++ <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 4" />. Con tres bytes que pueden valer cualquier cosa, el color rojo en la casilla 7 tiene $2^{24}$ representaciones distintas, 16 777 216.
 
 <Epi c="observacion">Que los `aa` sigan ahí es lo que ha pasado esta vez, con GCC 15.2.</Epi> Cuando guardas algo en una `struct` o en uno de sus miembros, los bytes de relleno toman valores que la norma no especifica <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 6" />. Otro compilador, o este mismo con otras opciones, puede escribir cuatro bytes donde solo hacía falta uno. Por eso comparar dos `struct` con `memcmp` puede dar bien en todas tus pruebas y mal en el ordenador de otra persona, y la norma lo advierte en la propia descripción de `memcmp` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.4.1, nota 363" />.
 
@@ -159,7 +171,7 @@ Un `bool` ocupa 8 bits y solo uno cuenta <F id="04-especificacion-2024-wg14-c23-
   </Respuesta>
 </Predice>
 
-Ningún `bool` se guarda así. Hay representaciones de objeto que no representan ningún valor de su tipo <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.24" />, y leer una con ese tipo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 5" />. El compilador da por hecho que no va a pasar, y cada uno lo aprovecha a su manera. El mismo programa con GCC y `-O2`:
+Este GCC contesta que sí a las dos preguntas, y ningún `bool` se guarda así. Hay representaciones de objeto que no representan ningún valor de su tipo <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.24" />, y leer una con ese tipo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 5" />. El compilador da por hecho que no va a pasar, y cada uno lo aprovecha a su manera. El mismo programa con GCC y `-O2`:
 
 <Salida ejemplo="objetos-y-valores/ni-cierto-ni-falso" paso="gcc-o2" />
 
@@ -210,7 +222,11 @@ En el instrumento, cambia de tipo sin tocar los bytes:
 
 Los bytes de todos estos ejemplos están en alguna parte. <Define id="almacenamiento">Almacenamiento</Define> es eso, una fila de bytes con dirección en los que se puede guardar algo. Un <Define id="objeto">objeto</Define>, para la norma de C, es una región de almacenamiento del entorno de ejecución cuyo contenido puede representar valores <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.18" />.
 
-Esa definición pide muy poco. Un objeto puede no tener nombre ni clase, y puede que ahora mismo no guarde nada con sentido, porque basta con que *pueda* representar valores. `int x;` reserva 4 bytes sin escribir nada en ellos, y desde ese momento hay un objeto que aún no tiene un valor que se pueda leer.
+Aquí están una partícula roja en la casilla 7 y un −0, guardados uno detrás de otro. Toca los bytes, la plantilla que pone encima cada tipo y lo que se lee a través de ella:
+
+<Lamina id="lam-objeto-valor-y-representacion" />
+
+La definición de objeto pide muy poco. Un objeto puede no tener nombre ni clase, y puede que ahora mismo no guarde nada con sentido, porque basta con que *pueda* representar valores. `int x;` reserva 4 bytes sin escribir nada en ellos, y desde ese momento hay un objeto que aún no tiene un valor que se pueda leer.
 
 Hay dos caminos habituales para conseguir almacenamiento. Uno es declarar una variable. El otro es pedirlo con `malloc(8)`, que da la dirección de 8 bytes en los que cabe un objeto, y sin nada útil escrito <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.6, párr. 2" />. En el primer caso el tipo lo pone la declaración. En el segundo no hay declaración, y se lo pone quien escribe por primera vez. Si guardas ahí una `struct particula`, eso es lo que hay desde entonces <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 6" />.
 
@@ -340,6 +356,8 @@ En este programa hay tres variables, `p`, `copia` y `alias`:
   </Respuesta>
 </Predice>
 
+El `&` de `Particula& alias = p;` dice que `alias` no es una partícula nueva. Es una variable más, y nombra la misma partícula que `p`.
+
 También hay objetos sin nombre, y son más de los que parece:
 
 <Comparativa titulo="Guardan valores y no son variables">
@@ -370,7 +388,7 @@ El programa compilado hace justo eso. Esta es la función `sumar`, cuyo único t
 
 <Salida ejemplo="objetos-y-valores/sumar-uno" paso="ensamblador" />
 
-Las dos `mov` llevan la misma dirección, la de `x`. La primera saca lo que hay dentro y la segunda guarda ahí el resultado. Lo que cambia es el contenido. La relación entre el nombre `x` y su sitio no la altera ninguna asignación, y Strachey señalaba que por eso el L-value importa <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.3" />.
+Las dos `mov` llevan a la dirección de `x`. Los números que hay entre corchetes son distintos porque cada instrucción cuenta la distancia desde donde ella termina, y la segunda termina 9 bytes más adelante. La primera saca lo que hay dentro y la segunda guarda ahí el resultado. Lo que cambia es el contenido. La relación entre el nombre `x` y su sitio no la altera ninguna asignación, y Strachey señalaba que por eso el L-value importa <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.3" />.
 
 La norma de C conserva la primera palabra, y llama <T id="lvalue" adelanto="la expresión que designa un sitio y puede ir a la izquierda de una asignación">lvalue</T> a la expresión que puede designar un objeto <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 1" />. `x`, `caja[2]` y `p->v` lo son, y `x + 1` no, porque su resultado no está en ningún sitio al que se le pueda asignar algo. De ahí sale un error que verás alguna vez. En el mismo apartado, Strachey ponía un ejemplo raro en CPL, el lenguaje de su curso, donde a la izquierda va una condición que elige a cuál de dos variables se asigna. En C se escribiría así:
 
@@ -457,11 +475,11 @@ El error más probable es contar `primera` como otra partícula, o no contar `ul
 
 <Ejercicio id="float-iguales" titulo="Bits distintos, valores iguales" tipo="instrumento">
 
-En el instrumento, elige `float`. Busca dos objetos con bits distintos que `==` dé por iguales. ¿Cuántas parejas así hay? Haz lo mismo con `unsigned char` y con la partícula que tiene color.
+En el instrumento, lee los dos objetos como `float`. Busca dos objetos con bits distintos que `==` dé por iguales. ¿Cuántas parejas así hay? Haz lo mismo con `unsigned char` y con la partícula que tiene color.
 
 <Pista>
 
-Empieza por los dos ceros y pregunta a la línea que dice cuántas representaciones más tienen el mismo valor.
+Empieza por el 0. Al tocar un objeto, su ficha dice cuántas combinaciones de bytes se comparan iguales a la suya.
 
 </Pista>
 

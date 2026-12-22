@@ -1,16 +1,16 @@
 {
   "id": "objetos-y-valores/mayor",
-  "huella": "dc1e79ce53cd878982a38cd712e85d56fdbed6665a41d1835baa0e2f238f27cb",
+  "huella": "c274957303e5b0d4008f679878348e8acb05329e50bd9072ea3e1cdf1a7ae0e6",
   "huellas": {
     "manifiesto": "e5cb5401db8e44817441a156d6cd8b2270d60d497c2a190e37f634e7fa31023e",
     "archivos": [
       {
         "nombre": "mayor.c",
-        "huella": "722778452290337afb47ef01b5a5d0a0cb0072476bb042424574ab5d8a2a2863"
+        "huella": "ec5b28e4cf2504df82f2329b1d620ecbefdd44e6fa0dc4b76fa611062b0c7325"
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:03:23.557Z",
+  "ejecutado": "2026-12-22T04:04:13.916Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

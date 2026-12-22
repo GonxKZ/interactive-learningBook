@@ -8,7 +8,7 @@ const texto = `x = x + 1;
 
 const diseccion: Diseccion = {
   id: 'dis-asignacion-en-c',
-  titulo: 'Una asignación, a los dos lados del igual',
+  titulo: 'Qué hace una asignación',
   pregunta: '¿Cómo puede `x` querer decir dos cosas en la misma línea?',
   gramatica: 'c',
   texto,
@@ -158,9 +158,12 @@ const diseccion: Diseccion = {
   recorridos: [
     {
       id: 'con-41-dentro',
-      titulo: 'La línea, si en x hay un 41',
+      titulo: 'Del contenido viejo al nuevo',
       pasos: [
-        { pieza: 'suma/contenido', texto: 'Se va al sitio de `x` y se saca una copia de lo que hay, 41.' },
+        {
+          pieza: 'suma/contenido',
+          texto: 'Se va al sitio de `x` y se saca una copia de lo que hay. Supón que es un 41.',
+        },
         {
           pieza: 'suma/mas',
           texto: 'Se le suma 1. El 42 todavía no está en la memoria, y en `x` sigue habiendo un 41.',

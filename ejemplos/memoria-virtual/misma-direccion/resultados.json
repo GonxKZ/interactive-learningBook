@@ -1,0 +1,29 @@
+{
+  "id": "memoria-virtual/misma-direccion",
+  "huella": "7fedef9ef5174b8456bbca42dbafb44f238efa0630e404b381ee0544cb4018d9",
+  "huellas": {
+    "manifiesto": "d2f349af9b67ffb02dc17a98f37026d4f2be100e376365f5217262e7f7e67f46",
+    "archivos": [
+      {
+        "nombre": "misma.c",
+        "huella": "9b7eb3b3ee6fb6829a9770ef1aed42464f9e0f69c8c61c5f0914ede5e2a0c5a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:11.180Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra misma.c -o misma && ./misma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hijo:  &x = ‹A›, x = 2\npadre: &x = ‹A›, x = 1\n",
+      "errores": ""
+    }
+  ]
+}

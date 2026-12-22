@@ -6,6 +6,7 @@ const portada: Laboratorio = {
   resumen:
     'Datos repartidos entre servidores que se caen, servidores que se ponen de acuerdo aunque se corten los cables y discos que se quedan sin luz a mitad de una escritura.',
   mesas: ['anillo', 'raft'],
+  previstas: ['almacenamiento'],
 };
 
 export default portada;

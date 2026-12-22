@@ -25,7 +25,7 @@ El programa quiere vigilar una. Se guarda dónde está cuando en la caja caben c
   </Respuesta>
 </Predice>
 
-El compilador no avisa de nada, aunque escribir en un sitio que ya se ha liberado es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. AddressSanitizer sí lo ve cuando ocurre, y dice en qué línea se escribió y en cuál se había liberado:
+El compilador no avisa de nada con `-Wall -Wextra`, aunque escribir en un sitio que ya se ha liberado es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. AddressSanitizer sí lo ve cuando ocurre, y dice en qué línea se escribió y en cuál se había liberado. <Epi c="observacion">Este GCC también lo encuentra sin ejecutar el programa, si se le pide con `-O2 -fanalyzer`.</Epi> Esto dice AddressSanitizer:
 
 <Salida ejemplo="formas-de-llegar-a-un-objeto/crece" paso="asan" />
 
@@ -107,7 +107,7 @@ La otra diferencia se ve menos. Esta caja solo tiene cuatro números, y en la me
 
 Habla del byte 16 de `caja`. A `turno`, que es lo que hay en esa dirección, ni lo nombra. Ralf Jung, que ha trabajado en las reglas de los punteros de Rust, saca de un caso como este que dos punteros pueden llevar a la misma dirección y no ser intercambiables <F id="04-guia_curso-2018-ralfj-ptr1" en="«Pointers Are Complicated»" />.
 
-Entonces, para el compilador, un puntero es más que su número. Los autores de CompCert, un compilador de C con una demostración matemática detrás, lo describen como una pareja, de qué trozo de memoria ha salido y a cuántos bytes de su principio está <F id="04-paper-2008-leroy-compcert-2008" en="§3" />. En el programa de antes, `p` es la pareja (`caja`, 16) y `q`, la pareja (`turno`, 0). Las dos dan el mismo número y no son la misma. En la máquina solo queda la dirección, y la otra mitad ha servido para decidir qué instrucciones se ponían. Esa mitad se llama <T id="procedencia" adelanto="de qué objeto salió un puntero">procedencia</T> y tiene su capítulo, <C id="procedencia-de-punteros">De dónde viene un puntero</C>.
+Entonces, para el compilador, un puntero es más que su número. Los autores de CompCert, un compilador de C con una demostración matemática detrás, lo describen como una pareja, de qué trozo de memoria ha salido y a cuántos bytes de su principio está <F id="04-paper-2008-leroy-compcert-2008" en="§3" />. En el programa de antes, `p` es la pareja (`caja`, 16) y `q`, la pareja (`turno`, 0). Las dos dan el mismo número y no son la misma. En un procesador corriente solo queda la dirección, y la otra mitad ha servido para decidir qué instrucciones se ponían. Esa mitad se llama <T id="procedencia" adelanto="de qué objeto salió un puntero">procedencia</T> y tiene su capítulo, <C id="procedencia-de-punteros">De dónde viene un puntero</C>.
 
 ## Guardar la casilla en lugar de la dirección
 
@@ -224,7 +224,7 @@ En Java, el mismo programa frena a la partícula sin ningún problema:
 
 <Salida ejemplo="formas-de-llegar-a-un-objeto/tres-lenguajes" paso="java" />
 
-La lista también se queda sin sitio y también copia lo que tenía. La diferencia está en que no guarda partículas, sino referencias a ellas. Al crecer copia las referencias, y las partículas no se mueven de donde están. Python hace lo mismo. A cambio, cada partícula está en un trozo de memoria aparte, y recorrer la lista obliga a ir de uno a otro (<C id="objetos-en-java">Qué hay dentro de un objeto de Java</C>).
+La lista también se queda sin sitio y también copia lo que tenía. La diferencia está en que no guarda partículas, sino referencias a ellas. Al crecer copia las referencias, y esa copia no mueve las partículas. Python hace lo mismo. A cambio, cada partícula está en un trozo de memoria aparte, y recorrer la lista obliga a ir de uno a otro (<C id="objetos-en-java">Qué hay dentro de un objeto de Java</C>).
 
 ## Un objeto puede no estar en ninguna parte
 
@@ -274,7 +274,7 @@ Por eso, cuando un depurador te dice que una variable ha sido *optimized out*, l
 
 <Desarrolla tema="identidad-e-igualdad" />
 
-Cuando a un objeto se puede llegar por varios caminos, hay dos preguntas que se parecen. Una es si dos caminos llevan al mismo objeto, y es la de la *identidad*. La otra es si llevan a objetos que valen lo mismo, y es la de la *igualdad*. En C se distinguen con el asterisco. `p == q` pregunta si los dos punteros llevan al mismo sitio y `*p == *q`, si lo que hay en esos sitios vale lo mismo.
+Cuando a un objeto se puede llegar por varios caminos, hay dos preguntas que se parecen. Una es si dos caminos llevan al mismo objeto, y es la de la *identidad*. La otra es si llevan a objetos que valen lo mismo, y es la de la *igualdad*. En C, `p == q` pregunta si los dos punteros llevan al mismo sitio. Para la otra, si llevan a un `int`, basta el asterisco, `*p == *q`. Con dos partículas eso no compila, porque C no sabe comparar una `struct` entera, y hay que escribir qué es ser iguales: `p->x == q->x && p->v == q->v`.
 
 Python tiene dos operadores, `is` para la identidad y `==` para la igualdad. En este programa, `q` es otro nombre de `p`, y `r` es una partícula nueva con los mismos números:
 
@@ -346,7 +346,7 @@ Con los números enteros, confundir los dos operadores da un fallo que aparece y
 
 <Salida ejemplo="formas-de-llegar-a-un-objeto/enteros" paso="python" />
 
-<Epi c="implementacion">CPython tiene hechos de antemano los enteros pequeños, y cada vez que una cuenta da 256 entrega el mismo objeto.</Epi> El 257 lo fabrica en cada ocasión. Un programa que compara con `is` pasa todas las pruebas mientras los números son pequeños, y falla el día que llegan a 257.
+<Epi c="implementacion">CPython tiene hechos de antemano los enteros pequeños. Hasta la versión 3.14 van de −5 a 256, y desde la 3.15, de −5 a 1024.</Epi> Este programa se ha ejecutado con la 3.14. Cada vez que una cuenta da 256 entrega el mismo objeto, y el 257 lo fabrica en cada ocasión. Un programa que compara con `is` pasa todas las pruebas mientras los números son pequeños, y falla el día que pasan de una frontera que cambia con la versión.
 
 El lenguaje no promete ni una cosa ni la otra <F id="08-guide-2026-python-datamodel" en="§3.1" />. Repetir el 256 no hace daño, porque nadie puede cambiarlo y encontrarse con que el otro también ha cambiado. Para comparar valores se usa `==`. `is` queda para preguntar por un objeto concreto, y el caso de todos los días es `p is None`.
 
@@ -360,21 +360,21 @@ Aquí la mitad sí está prometida. La especificación obliga a que los envoltor
 
 <Desarrolla tema="objeto-en-otros-lenguajes" />
 
-En <C id="objetos-y-valores">Qué hay en la memoria</C>, un objeto de C era una región de almacenamiento, y uno de C++, algo que se crea en ella. Los otros tres lenguajes del libro usan la palabra para cosas distintas, o no la usan.
+En <C id="objetos-y-valores">Qué hay en la memoria</C>, un objeto de C era una región de almacenamiento, y uno de C++, algo que se crea en ella. Los otros tres lenguajes del libro usan la palabra para cosas distintas, o casi no la usan.
 
 <Comparativa titulo="La misma palabra en cada lenguaje">
 
-| Lenguaje | Qué es un objeto | ¿Lo es el entero de una variable local? | Cómo se llega a él |
+| Lenguaje | Qué es un objeto | ¿Lo es un `int` de una variable local? | Cómo se llega a él |
 |---|---|---|---|
 | C | Una región de almacenamiento que puede representar valores | Sí | Por su nombre o por un puntero |
 | C++ | Algo que se crea y ocupa una región | Sí | Por su nombre, por una referencia o por un puntero |
 | Java | Una instancia de una clase, o un array | No | Solo por una referencia |
 | Python | Todo dato, con su identidad, su tipo y su valor | Sí, y se llega a él como a los demás | Por un nombre u otro objeto que lo tenga apuntado |
-| Rust | No es una palabra suya. Habla de lugares y de valores | Es un valor en un lugar | Por la variable que lo tiene, por una referencia o por un puntero |
+| Rust | No lo define. Habla de lugares y de valores, y guarda la palabra para los *trait objects*, los valores que se usan a través de un rasgo con `dyn` | Es un valor en un lugar | Por la variable que lo tiene, por una referencia o por un puntero |
 
 </Comparativa>
 
-Lo que hay en una variable de Java como `p` es, según la especificación del lenguaje, un puntero a la partícula. Si vale `null`, no lleva a ninguna <F id="09-2026-jls27" en="§4.3.1" />. La palabra *pointer* está ahí, sin reparos. Lo que no hay es aritmética, porque a una referencia de Java no se le puede sumar 1 ni convertirla en un número. Un `int` guardado en una variable está fuera de todo esto, sin identidad ni referencia que lleve a él.
+Lo que hay en una variable de Java como `p` es, según la especificación del lenguaje, un puntero a la partícula. Si vale `null`, no lleva a ninguna <F id="09-2026-jls27" en="§4.3.1" />. La palabra *pointer* está ahí, sin reparos. Lo que no hay es aritmética. A una referencia no se le puede sumar 1 para pasar al objeto de al lado, ni se puede convertir en un número. Un `int` guardado en una variable está fuera de todo esto, sin identidad ni referencia que lleve a él.
 
 En Python, `p.x = 5` cambia el valor de la partícula. Sigue siendo la misma, con el mismo `id` y del mismo tipo, y esas tres cosas las tiene cualquier objeto <F id="08-guide-2026-python-datamodel" en="§3.1" />. Un entero, una función o la propia clase `Particula` son objetos, y todos se manejan igual. Las variables no los contienen. Son nombres que llevan a ellos, y de ahí salía que `otra = p` no copiara nada (<C id="pyobject">En CPython todo es un PyObject</C>).
 
@@ -524,7 +524,7 @@ El peor caso es que las 60 de cada segundo caigan siempre en el mismo lugar, que
 
 Con 13 bits hay 8192 lugares, que no llegan. Con 14 hay 16 384. Quedan 18 bits para la generación, que son 262 144 valores. A 60 por segundo en un solo lugar, el contador da la vuelta en 262 144 / 60 ≈ 4369 segundos, una hora y 13 minutos. A partir de ahí, un handle viejo puede coincidir con uno nuevo.
 
-Hay dos arreglos y se pueden usar juntos. Uno es reutilizar el lugar que lleve más tiempo libre. Con los 16 384 por turnos, cada uno se usa una vez cada 273 segundos, y la vuelta tarda más de dos años. El otro es retirar un lugar cuando su contador llega al final y no volver a darlo <F id="04-guia_curso-2018-floooh-handles" en="nota del 28 de noviembre" />. Así no se repite ninguno. A cambio, cada retirada deja un lugar menos, y a 60 partículas por segundo los 16 384 se gastan en algo más de dos años.
+Hay dos arreglos y se pueden usar juntos. Uno es reutilizar el lugar que lleve más tiempo libre. Si las partículas duran poco, los 16 384 se usan por turnos, cada uno una vez cada 273 segundos, y la vuelta tarda más de dos años. En el peor caso hay casi 10 000 que no se van nunca, y las 60 de cada segundo se reparten los 6384 lugares que quedan. Cada uno se usa cada 106 segundos, y la vuelta llega en menos de once meses. El otro es retirar un lugar cuando su contador llega al final y no volver a darlo <F id="04-guia_curso-2018-floooh-handles" en="nota del 28 de noviembre" />. Así no se repite ninguno. A cambio, cada retirada deja un lugar menos, y en ese mismo peor caso, antes de los once meses ya no queda ninguno para las que nacen.
 
 El error más probable es repartir los bits por la mitad. Con 16 para cada uno sobran lugares, y la generación da la vuelta en 18 minutos.
 

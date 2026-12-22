@@ -243,6 +243,11 @@ describe('cada error está donde se ha escrito mal', () => {
     ['fn f() = {\n  sea a = ;\n}', ['1:8 bloque-con-igual', '2:11 falta-expresion']],
     // Una llave doblada no abre nada. Si tiene su cierre, es un bloque suelto.
     ['sea f = fn() { {\n  sea a = ;\n};', ['1:16 llave-de-mas', '2:11 falta-expresion']],
+    // La `}` que ya se ha echado en falta en una función no hace que sobre una `{` en la siguiente.
+    [
+      'fn f() {\n  si cierto {\n    escribe("a");\n}\nfn g() {\n  { sea a = 1; }\n}',
+      ['4:2 sin-cerrar', '6:3 bloque-suelto'],
+    ],
     ['fn f() { { sea a = ; } }', ['1:10 bloque-suelto', '1:20 falta-expresion']],
   ])('%s', (fuente, errores) => {
     expect(erroresDe(fuente)).toEqual(errores);

@@ -920,6 +920,8 @@ class Analizador {
       this.avisadoSinCerrar = this.lugar;
       this.anotar(sinCerrar(abre, '{', this.ficha, this.anterior));
     }
+    // Se sigue como si estuviera, así que en la cuenta de las llaves del programa también está.
+    if (cierre === null) this.sobran += 1;
     const tramo = unirTramos(abre.tramo, cierre?.tramo ?? this.anterior.tramo);
     return this.anadir<Bloque>({ clase: 'bloque', id: this.numero(), sentencias, tramo });
   }

@@ -257,6 +257,7 @@ function sacar(g: GrabadoraDeArbol<Hecho>, forma: Forma, nodos: Nodos, nodo: num
   const padre = nodos.seguir(nodo, 'padre');
   let sustituto = izquierda === NADA ? derecha : izquierda;
   let colorQueSeVa = nodos.color(nodo);
+  let seQueda = NADA;
   // Por dónde empieza a faltar un negro.
   let falta = { nodo: sustituto, padre };
   const conSucesor = izquierda !== NADA && derecha !== NADA;
@@ -269,6 +270,7 @@ function sacar(g: GrabadoraDeArbol<Hecho>, forma: Forma, nodos: Nodos, nodo: num
     else {
       const suPadre = nodos.seguir(sucesor, 'padre');
       falta = { nodo: suHijo, padre: suPadre };
+      seQueda = suHijo;
       if (suHijo !== NADA) nodos.apuntar(suHijo, 'padre', suPadre);
       nodos.apuntar(suPadre, 'izquierda', suHijo);
       nodos.apuntar(sucesor, 'derecha', derecha);
@@ -291,6 +293,7 @@ function sacar(g: GrabadoraDeArbol<Hecho>, forma: Forma, nodos: Nodos, nodo: num
     sale: nombrar(g, nodo),
     sustituto: sustituto === NADA ? null : nombrar(g, sustituto),
     conSucesor,
+    seQueda: seQueda === NADA ? null : nombrar(g, seQueda),
     faltaUno,
     vacio,
   });

@@ -61,6 +61,8 @@ type DelRojinegro =
       readonly sustituto: Nombrado | null;
       /** Si es su sucesor, que se ha movido entero, y no uno de sus hijos. */
       readonly conSucesor: boolean;
+      /** La hija del sucesor, si se queda en el sitio que él deja. */
+      readonly seQueda: Nombrado | null;
       /** Si con él se ha ido un nodo negro y a un camino le falta uno. */
       readonly faltaUno: boolean;
       /** Si era la última clave. */

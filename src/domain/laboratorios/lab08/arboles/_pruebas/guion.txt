@@ -300,7 +300,7 @@ Quita en los dos árboles la clave que está en la raíz y sigue a la que ocupa 
    La 13 tiene dos hijas. Su sitio será para la siguiente en orden: la de más a la izquierda de las que tiene a la derecha, la 14. [nodos/10100 nodos/102b0]
    Las líneas 0x10040, 0x10080 y 0x102c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10040 memoria/linea-10080 memoria/linea-102c0]
 8. Saca el nodo de la 13
-   La 14 toma el sitio, las hijas y el color de la 13. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo. El asignador recupera el nodo. Donde estaba la 14 hay ahora un negro menos. [nodos/102b0 arbol]
+   La 14 toma el sitio, las hijas y el color de la 13. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo. Su hija, la 15, se queda donde estaba ella. El asignador recupera el nodo. Donde estaba la 14 hay ahora un negro menos. [nodos/102b0 nodos/103a0 arbol]
    La línea 0x10380 no estaba en la caché y llega de la memoria. [memoria/linea-10380]
 9. Pinta de negro la 15
    La 15 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/103a0]

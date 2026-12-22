@@ -58,13 +58,14 @@ function nodosRojinegros(estado: EstadoDelArbol): ReadonlyMap<number, NodoRojine
 
 /** Las claves cuyo nodo cambia de color o de madre en un paso y que su frase no nombra. */
 function sinNombrar(paso: Paso, antes: EstadoDelArbol, despues: EstadoDelArbol): readonly number[] {
-  // Quien ocupa el sitio de otra se queda también con sus hijas, y la frase no dice cuáles son.
-  if (paso.hecho.tipo === 'descuelga') return [];
+  const { hecho } = paso;
   const { texto } = relato.contar(paso);
   const deAntes = nodosRojinegros(antes);
   return [...nodosRojinegros(despues).values()]
     .filter(({ nodo: este, color, padre }) => {
       const era = deAntes.get(este);
+      // Quien ocupa el sitio de otra se queda también con sus hijas, y la frase no dice cuáles son.
+      if (hecho.tipo === 'descuelga' && hecho.conSucesor && era?.padre === hecho.sale.nodo) return false;
       return era !== undefined && (era.color !== color || era.padre !== padre);
     })
     .map(({ clave }) => clave)

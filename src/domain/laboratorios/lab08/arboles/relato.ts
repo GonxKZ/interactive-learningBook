@@ -142,7 +142,7 @@ function contarGiro(hecho: De<'gira'>): Narracion {
   };
 }
 
-function contarSalida({ sale, sustituto, conSucesor, faltaUno, vacio }: De<'descuelga'>): Narracion {
+function contarSalida({ sale, sustituto, conSucesor, seQueda, faltaUno, vacio }: De<'descuelga'>): Narracion {
   if (vacio)
     return {
       texto: `${La(sale.clave)} era la última clave. El asignador recupera el nodo y el árbol se queda vacío.`,
@@ -153,14 +153,17 @@ function contarSalida({ sale, sustituto, conSucesor, faltaUno, vacio }: De<'desc
     sustituto === null
       ? `${La(sale.clave)} no tenía hijas, y su sitio queda vacío.`
       : conSucesor
-        ? `${La(sustituto.clave)} toma el sitio, las hijas y el color de ${la(sale.clave)}. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo.`
+        ? `${La(sustituto.clave)} toma el sitio, las hijas y el color de ${la(sale.clave)}. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo.${seQueda === null ? '' : ` Su hija, ${la(seQueda.clave)}, se queda donde estaba ella.`}`
         : `Su única hija, ${la(sustituto.clave)}, ocupa el sitio de ${la(sale.clave)}.`;
   const falta = faltaUno
     ? `Donde estaba ${la(deDonde.clave)} hay ahora un negro menos.`
     : 'El color que se pierde es rojo, así que no falta ningún negro.';
   return {
     texto: `${quien} El asignador recupera el nodo. ${falta}`,
-    piezas: [...(sustituto === null ? [] : [piezaDeNodo(sustituto.nodo)]), 'arbol'],
+    piezas: [
+      ...[sustituto, seQueda].flatMap((uno) => (uno === null ? [] : [piezaDeNodo(uno.nodo)])),
+      'arbol',
+    ],
   };
 }
 

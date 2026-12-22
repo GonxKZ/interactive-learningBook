@@ -1,0 +1,62 @@
+{
+  "id": "arranque-sin-sistema/si-main-vuelve",
+  "huella": "684ede6189796621486bad9b3b3f9f5d74b7002e9f65f88d17d291a881328e65",
+  "huellas": {
+    "manifiesto": "8d32ae24b08c8e8a31ab8111e755e6e3325c727ebd5761fee27b95a99b31f91b",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "eb37f91a8eae8803f272e1047ba402bdc37022b3d7b0af7ed97a2c3222e63ccf"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "5ef40c25a1eb017a4dd7e7a8d0b8a702858015a07b2fb2205888a939e727357d"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "169ef971a8e8112b90a21f377c3e09e2dc3982ca1e509eaa3238a4a6adc00267"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "f2cc9b75badd02f96513e2d5e137a236eebfb776dbae4fab87015010fbde9a9e"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "594658f83e8c90d658e0864ccd7b991de2d5f7fefe0963b2d03d5b640476ba03"
+      },
+      {
+        "nombre": "emular.py",
+        "huella": "6357d8416b9556a3d880a00874c630a41810618bc0eaee6f8915dadc052845a2"
+      },
+      {
+        "nombre": "traza.txt",
+        "huella": "aa558b83d0e727aa2eb380d8b6378e0e5d37df88a35ed01286f48c2045651bb3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:38.455Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "chip",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encendido 1: fallo en 0xfffffffe, pasos = 0xa, huella = 0x3bd5f\nencendido 2: fallo en 0xfffffffe, pasos = 0xa, huella = 0x3bd5f\nencendido 3: fallo en 0xfffffffe, pasos = 0xa, huella = 0x3bd5f\n",
+      "errores": ""
+    },
+    {
+      "id": "instrucciones",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=arrancar programa.elf | tail -n 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 80000dc:      \tstr\tr2, [r1], #4\n 80000e0:      \tcmp\tr1, r0\n 80000e2:      \tblo\t0x80000dc <arrancar+0x4c> @ imm = #-0xa\n 80000e4:      \tb.w\t0x800005c <main>        @ imm = #-0x8c\n",
+      "errores": ""
+    }
+  ]
+}

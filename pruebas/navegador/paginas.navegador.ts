@@ -7,7 +7,7 @@ import { readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { VOLUMENES } from '#dominio/compartido/identificadores.ts';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
@@ -57,6 +57,8 @@ interface Medida {
   readonly solos: readonly string[];
   /** Los rótulos que cambian de sitio al abrir lo que nombran. */
   readonly movidas: readonly string[];
+  /** Lo que lleva bloques dentro y va en una línea: su margen cuenta al partir la página, y al abrirlo, no. */
+  readonly enLinea: readonly string[];
 }
 
 const medir = (page: Page, abrir: boolean): Promise<Medida> =>
@@ -81,11 +83,17 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
     );
     const partidas = [...enteras, ...cerradas].filter((cosa) => hojasDe(cosa).length > 1).map(nombre);
     const solos = [
-      ...paginas.querySelectorAll('.ed-comparativa-marco, .lamina__plancha, .lamina__sin-dibujo'),
+      ...paginas.querySelectorAll('.ed-comparativa-marco, .lamina__dibujo, .lamina__sin-dibujo'),
     ].flatMap((cosa) => {
-      const titulo = cosa.parentElement?.querySelector('.ed-comparativa-titulo, .lamina__cabecera') ?? cosa;
+      const suyo = '.ed-comparativa-titulo, .lamina__cabecera';
+      const titulo = cosa.closest('.lamina, ed-comparativa')?.querySelector(suyo) ?? cosa;
       return hojasDe(titulo).at(-1) === hojasDe(cosa)[0] ? [] : [nombre(titulo)];
     });
+    const forma = (cosa: Element): string => getComputedStyle(cosa).display;
+    const enLinea = [...paginas.children]
+      .filter((cosa) => forma(cosa) === 'inline')
+      .filter(({ children }) => [...children].some((suyo) => !/^(?:none|inline)/u.test(forma(suyo))))
+      .map(({ localName }) => localName);
     const movidas: string[] = [];
     for (const cosa of abrir ? cerradas : []) {
       const rotulo = cosa.querySelector('summary');
@@ -99,7 +107,7 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
       cosa.toggleAttribute('open', false);
       await quieta();
     }
-    return { partidas, solos, movidas };
+    return { partidas, solos, movidas, enLinea };
   }, abrir);
 
 test('las portadas del índice y de cada volumen caben en su página', async ({ page }) => {
@@ -121,29 +129,113 @@ test('las portadas del índice y de cada volumen caben en su página', async ({ 
   }
 });
 
-test('ninguna lámina deja su título solo ni pierde un trozo del dibujo', async ({ page }) => {
-  test.setTimeout(120_000);
-  for (const ventana of [...VENTANAS, { width: 1440, height: 900 }]) {
+/** Lo que no se ve bien de las láminas dibujadas: un dibujo que no entra en su página o una pieza sin nombre ni número. */
+const defectosDeLosDibujos = (page: Page): Promise<readonly string[]> =>
+  page.evaluate(() => {
+    const paginas = document.querySelector('.hojas > .paginas');
+    if (paginas === null) return ['No hay libro'];
+    const suelo =
+      paginas.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(paginas).paddingBottom);
+    const seVe = (cosa: Element | null): boolean =>
+      cosa !== null && getComputedStyle(cosa).visibility === 'visible';
+    /** Lo que mide la letra en la pantalla, después de todas las escalas. */
+    const letra = (cosa: Element | null): number => {
+      const texto = cosa?.querySelector(':scope > text, .marca__numero');
+      return texto instanceof SVGTextElement
+        ? Number(texto.getAttribute('font-size')) * (texto.getScreenCTM()?.a ?? 0)
+        : 0;
+    };
+    return [...paginas.querySelectorAll<HTMLElement>('.lamina:has(svg.dibujo)')].flatMap((lamina) => {
+      const defectos: string[] = [];
+      const anotar = (que: string): void => void defectos.push(`${lamina.dataset['lamina'] ?? ''}: ${que}`);
+      const sitio = lamina.querySelector('.lamina__dibujo');
+      const dibujo = lamina.querySelector('svg.dibujo');
+      if (sitio === null || dibujo === null) return defectos;
+      const [marco, caja] = [sitio.getBoundingClientRect(), dibujo.getBoundingClientRect()];
+      if (caja.bottom > suelo + 1) anotar('el dibujo se corta por abajo');
+      if (caja.left < marco.left - 1 || caja.right > marco.right + 1) anotar('el dibujo se sale de lado');
+      if (caja.width < 100) anotar(`el dibujo mide ${Math.round(caja.width)} de ancho`);
+      const dicen = (id: string): boolean => {
+        const nombre = dibujo.querySelector(`.rotulo--nombre[data-para="${id}"]`);
+        const numero = dibujo.querySelector(`.numero-solo[data-numero-de="${id}"]`);
+        return [nombre, numero].some((uno) => seVe(uno) && letra(uno) > 10.9);
+      };
+      for (const pieza of dibujo.querySelectorAll<SVGElement>('.pieza')) {
+        const { pieza: id = '', dentroDe } = pieza.dataset;
+        if (dibujo.querySelector(`.rotulo--nombre[data-para="${id}"]`) === null || dicen(id)) continue;
+        if (seVe(pieza)) anotar(`«${id}» es una caja en blanco`);
+        else if (dentroDe === undefined || !dicen(dentroDe)) anotar(`nadie representa a «${id}»`);
+      }
+      return defectos;
+    });
+  });
+
+test('el dibujo de cada lámina entra entero con su título, y toda pieza lleva su nombre o su número', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  for (const ventana of [
+    ...VENTANAS,
+    { width: 1440, height: 900 },
+    { width: 1366, height: 641 },
+    { width: 390, height: 664 },
+  ]) {
     await page.setViewportSize(ventana);
     await page.goto(`${servidor.origen}/libro/hilos/`);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.lamina')).toHaveCount(LAMINAS.length);
+    // El dibujo se atiende al acercarse a él: aquí se llega a todos.
+    for (const lamina of await page.locator('.lamina:has(svg.dibujo)').all())
+      await lamina.evaluate((una) => {
+        una.scrollIntoView({ behavior: 'instant' });
+      });
+    await expect(page.locator('.lamina:has(svg.dibujo):not([data-viva])')).toHaveCount(0);
     const como = `a ${ventana.width} × ${ventana.height}`;
     expect((await medir(page, false)).solos, como).toEqual([]);
-    const cortadas = await page.evaluate(() => {
-      const paginas = document.querySelector('.hojas > .paginas');
-      if (paginas === null) return ['No hay libro'];
-      const { paddingBottom } = getComputedStyle(paginas);
-      const suelo = paginas.getBoundingClientRect().bottom - Number.parseFloat(paddingBottom);
-      return [...paginas.querySelectorAll<HTMLElement>('.lamina')]
-        .filter((lamina) => {
-          const dibujo = lamina.querySelector('.lamina__dibujo');
-          return dibujo !== null && dibujo.getBoundingClientRect().bottom > suelo + 1;
-        })
-        .map(({ dataset }) => dataset['lamina']);
-    });
-    expect(cortadas, como).toEqual([]);
+    expect(await defectosDeLosDibujos(page), como).toEqual([]);
   }
+});
+
+test('donde no cabe el número de una pieza se abre la que la contiene, y una línea sin verbo dice qué une', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${servidor.origen}/libro/hilos/`);
+  const llegar = async (id: string): Promise<Locator> => {
+    const lamina = page.locator(`.lamina[data-lamina="${id}"]`);
+    await lamina.locator('.lamina__cabecera').evaluate((titulo) => {
+      titulo.scrollIntoView({ behavior: 'instant' });
+    });
+    await expect(lamina).toHaveAttribute('data-viva', '');
+    return lamina;
+  };
+  const modos = await llegar('lam-modos-del-procesador-y-puertas-de-entrada');
+  const chica = modos.locator('svg .pieza[data-pieza="cpl-3"]');
+  await expect(chica).toBeHidden();
+  const caja = await chica.evaluate((pieza) => {
+    const { x, y, width, height } = pieza.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  await page.mouse.click(caja.x, caja.y);
+  const ficha = modos.locator('.ficha[data-elegida]');
+  await expect(ficha).toHaveAttribute('data-pieza', 'cpl');
+  await expect(ficha.locator('.ficha__partes li')).toHaveCount(2);
+
+  const puertas = await llegar('lam-tres-puertas-al-nucleo');
+  await puertas.locator('.ficha[data-pieza="scause"] .ficha__titulo').click();
+  await llegar('lam-tres-puertas-al-nucleo');
+  const linea = puertas.locator('.vinculo[data-encendida]:not(:has(.rotulo)) .vinculo__linea').first();
+  const medio = await linea.evaluate((una) => {
+    if (!(una instanceof SVGPolylineElement)) throw new TypeError('Un vínculo es una línea');
+    const { x, y } = una
+      .getPointAtLength(una.getTotalLength() / 2)
+      .matrixTransform(una.getScreenCTM() ?? undefined);
+    return { x, y };
+  });
+  // A 6 px de la línea, que es lo que se desvía un dedo.
+  await page.mouse.move(medio.x + 6, medio.y + 6, { steps: 3 });
+  await expect(puertas.locator('.lamina__estado')).toContainText('entrega datos a');
 });
 
 test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libro a ella', async ({
@@ -240,6 +332,7 @@ for (const ruta of CAPITULOS) {
         partidas: [],
         solos: [],
         movidas: [],
+        enLinea: [],
       });
     }
   });

@@ -5,7 +5,7 @@
  * fotograma en 16 ms, patrones que se juzgan por los bytes y las indirecciones que cuestan, y
  * máquinas que deben ponerse de acuerdo sin compartir memoria ni reloj.
  *
- * Respecto al esqueleto (38 capítulos) se han añadido 13 para que ninguno pase de unas 9.000
+ * Respecto al esqueleto (38 capítulos) se han añadido 13 para que ninguno pase de unas 9000
  * palabras y para cubrir huecos del encargo y de la biblioteca: fisica-de-cuerpos-rigidos,
  * deteccion-de-colisiones, dibujar-menos, trazado-de-caminos, diseno-orientado-a-datos,
  * patrones-de-recorrido-y-creacion, patrones-paralelos, pila-de-red, protocolos-de-la-web,

@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/leer-no-ocupa",
+  "huella": "07d24d70b6544f29b3fefd570bcf37032fc8e6e680ffa4a3e4c556e94d3e2eec",
+  "huellas": {
+    "manifiesto": "5b46160b3fdddec9ac9c8c724c2f476ff85166ecfc42fcb0f6be302e70412af9",
+    "archivos": [
+      {
+        "nombre": "ceros.c",
+        "huella": "a7d18586f6b7ec604f3b2f1150347ec6ab8d4f39e108e9818dbad03b547806bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:55:19.108Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 ceros.c -o ceros && ./ceros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer 100 MiB:     suma 0,   0 MiB más\nescribir en ellos:        100 MiB más\n",
+      "errores": ""
+    }
+  ]
+}

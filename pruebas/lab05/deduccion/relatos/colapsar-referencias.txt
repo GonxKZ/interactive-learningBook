@@ -43,7 +43,7 @@ tabla · La tabla de las referencias = 9 de 9 casillas destapadas
     Con `T = int &&`, el parámetro `T &&` queda en `int &&`. Se juntan dos `&&`, y es la única pareja que da `&&`. Lo dice `[dcl.ref]` ¶6.
 
 ── La pregunta
-De las cuatro casillas que juntan dos referencias, ¿cuántas se quedan en `&&`?
+¿Cuántas de las cuatro casillas que juntan dos referencias se quedan en `&&`?
 ( ) Ninguna
 (x) Una
 ( ) Dos

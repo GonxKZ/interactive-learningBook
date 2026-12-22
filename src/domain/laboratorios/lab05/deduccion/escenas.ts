@@ -5,7 +5,9 @@ import { tiposDeLosParametros } from '../comun/deduccion.ts';
 import type { Deduccion } from '../comun/deduccion.ts';
 import { escribirValor } from '../comun/huecos.ts';
 import { escribirTipo } from '../comun/tipos.ts';
+import type { Tipo } from '../comun/tipos.ts';
 import { casillasDe, juntaDos } from './colapsar.ts';
+import type { Casilla } from './colapsar.ts';
 import { condicionesDe, estudioDe } from './hechos.ts';
 import type { Accion, Configuracion, Estado } from './modelo.ts';
 
@@ -48,6 +50,21 @@ function loQueSale(final: Final<Estado>): string {
 }
 
 const pegado = (texto: string): string => texto.replace(/ (?=[&*])/gu, '');
+
+/** Lo que dice cada pareja de un hueco en el que no se ponen de acuerdo. */
+const losDichos = (final: Final<Estado>): readonly string[] =>
+  laSuya(final)?.discrepancia?.dichos.map(({ valor }) => codigo(escribirValor(valor))) ?? [];
+
+/** De las casillas que juntan dos referencias, las que se quedan en `&&`. */
+const lasDeDoble = ({ estado }: Final<Estado>): readonly Casilla[] =>
+  estado.actividad === 'colapsar'
+    ? casillasDe(estado)
+        .filter(juntaDos)
+        .filter(({ queda }) => queda.clase === 'referencia' && queda.valor === 'rvalue')
+    : [];
+
+const ampersands = (tipo: Tipo): string =>
+  tipo.clase !== 'referencia' ? 'nada' : tipo.valor === 'lvalue' ? '`&`' : '`&&`';
 
 const porQueFalla = (final: Final<Estado>): string => laSuya(final)?.fallo?.clase ?? 'nada';
 
@@ -228,16 +245,16 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 9,
     prediccion: {
       segun: 'esta-historia',
-      pregunta: 'De las cuatro casillas que juntan dos referencias, ¿cuántas se quedan en `&&`?',
+      pregunta: '¿Cuántas de las cuatro casillas que juntan dos referencias se quedan en `&&`?',
       opciones: ['Ninguna', 'Una', 'Dos', 'Las cuatro'],
-      correcta: ([{ estado }]) => {
-        if (estado.actividad !== 'colapsar') return -1;
-        const dobles = casillasDe(estado).filter(juntaDos);
-        const quedan = dobles.filter(({ queda }) => queda.clase === 'referencia' && queda.valor === 'rvalue');
-        return cual(['0', '1', '2', '4'], String(quedan.length));
+      correcta: ([final]) => cual(['0', '1', '2', '4'], String(lasDeDoble(final).length)),
+      explicacion: ([final]) => {
+        const quedan = lasDeDoble(final);
+        const cuales = quedan.map(
+          ({ vale, parametro }) => `${ampersands(vale)} con ${ampersands(parametro)}`,
+        );
+        return `${quedan.length === 1 ? 'Una' : quedan.length}: la que junta ${cuales.join(' y ')}. En cuanto una de las dos es \`&\`, gana. Con eso se entiende por qué un parámetro \`T&\` siempre acaba siendo \`&\`, y por qué un \`T&&\` puede acabar siendo cualquiera de los dos.`;
       },
-      explicacion: () =>
-        'Una: la que junta `&&` con `&&`. En cuanto una de las dos es `&`, gana. Con eso se entiende por qué un parámetro `T&` siempre acaba siendo `&`, y por qué un `T&&` puede acabar siendo cualquiera de los dos.',
     },
     fotogramas: [0, 3, 6, 9],
   },
@@ -278,8 +295,10 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       opciones: ['Pone `double`, que sirve para los dos', 'Pone `int`, que es el primero', 'No compila'],
       correcta: ([final]) =>
         porQueFalla(final) !== 'nada' ? 2 : cual(['double', 'int'], enElHueco(final, 'T')),
-      explicacion: () =>
-        'No compila. Una pareja dice `int` y la otra, `double`, y el compilador no busca un tipo que valga para las dos. Se arregla escribiéndolo, `mayor<double>(1, 2.5)`: entonces no hay nada que deducir, y el 1 se convierte.',
+      explicacion: ([final]) => {
+        const [una = 'nada', otra = 'nada'] = losDichos(final);
+        return `${porQueFalla(final) === 'nada' ? 'Compila' : 'No compila'}. Una pareja dice ${una} y la otra, ${otra}, y el compilador no busca un tipo que valga para las dos. Se arregla escribiéndolo, \`mayor<double>(1, 2.5)\`: entonces no hay nada que deducir, y el 1 se convierte.`;
+      },
     },
     fotogramas: [0, 1, 2, 3],
   },
@@ -361,8 +380,8 @@ export const escenas: readonly [Escena, ...Escena[]] = [
           falla.startsWith(trozo),
         );
       },
-      explicacion: () =>
-        'La última: `Pila` guarda `double`, y un `double` no es un entero. Fíjate en el `requires` de delante. Sin él, `std::integral<…>;` solo pediría que la pregunta se pueda hacer, y eso se cumple siempre. Con él se pide que la respuesta sea sí.',
+      explicacion: ([final]) =>
+        `No se cumple ${lasQueFallan(final).map(codigo).join(' ni ')}: \`Pila\` guarda \`double\`, y un \`double\` no es un entero. Fíjate en el \`requires\` de delante. Sin él, solo se pediría que la pregunta se pueda hacer, y eso se cumple siempre. Con él se pide que la respuesta sea sí.`,
     },
     fotogramas: [0, 3, 6, 9],
   },

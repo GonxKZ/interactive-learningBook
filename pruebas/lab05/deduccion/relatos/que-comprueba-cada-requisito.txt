@@ -59,4 +59,4 @@ linea · La línea = No compila
 ( ) `typename T::elemento;`
 ( ) `{ t.cuantos() } -> std::same_as<unsigned long>;`
 (x) `requires std::integral<typename T::elemento>;`
-La última: `Pila` guarda `double`, y un `double` no es un entero. Fíjate en el `requires` de delante. Sin él, `std::integral<…>;` solo pediría que la pregunta se pueda hacer, y eso se cumple siempre. Con él se pide que la respuesta sea sí.
+No se cumple `std::integral<typename T::elemento>`: `Pila` guarda `double`, y un `double` no es un entero. Fíjate en el `requires` de delante. Sin él, solo se pediría que la pregunta se pueda hacer, y eso se cumple siempre. Con él se pide que la respuesta sea sí.

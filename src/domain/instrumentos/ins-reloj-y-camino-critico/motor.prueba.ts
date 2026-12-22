@@ -238,7 +238,7 @@ describe('las comprobaciones que vigilan el motor', () => {
 
   it('la suma correcta solo se exige desde el periodo mínimo', () => {
     const conPeriodo = (periodo: number): boolean | undefined =>
-      buenaSuma?.exigible?.({ cifras: 4, periodo, lista: [] });
+      buenaSuma?.exigible?.(motor.iniciar({ cifras: 4, periodo, lista: [0] }));
     expect([conPeriodo(14), conPeriodo(15), conPeriodo(16)]).toEqual([false, true, true]);
     expect(buenaSuma?.seCumple(alFinal({ cifras: 4, periodo: 16, lista: [5, 3] }))).toBe(true);
     expect(buenaSuma?.seCumple(alFinal({ cifras: 4, periodo: 8, lista: [5, 3] }))).toBe(false);

@@ -62,6 +62,8 @@ it('sigue las importaciones relativas, las de alias y las de solo tipos, y deja 
 
 describe('con las mesas del libro', () => {
   const todas = [
+    // La mesa que enseña cómo se hace una vista no está en el registro, y su dibujo también se prueba.
+    'ins-muestra',
     ...registro.instrumentos.keys(),
     ...[...registro.laboratorios.values()].flatMap(({ mesas }) => [...mesas.keys()]),
   ].sort();
@@ -72,7 +74,7 @@ describe('con las mesas del libro', () => {
     expect(suyas.length).toBeLessThan(todas.length / 4);
   });
 
-  it('lo que usa el arnés las afecta a todas, con los identificadores del registro', () => {
+  it('lo que usa el arnés las afecta a todas, con los identificadores con los que se prueban', () => {
     expect(mesasAfectadasPor(['src/application/laboratorio/_pruebas/arnes.ts'])).toEqual(todas);
   });
 });

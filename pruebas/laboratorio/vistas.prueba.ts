@@ -8,6 +8,7 @@ import { registro } from '#ui/laboratorio/registro.ts';
 import { explicarVista } from '#ui/laboratorio/revision/defectos.ts';
 import { revisarVista } from '#ui/laboratorio/revision/revisar-vista.ts';
 import { cargarVista } from '#ui/laboratorio/vistas.ts';
+import { sePrueba } from './afectadas.ts';
 
 /** De una mesa se dibujan cientos de estados, y con la máquina ocupada tarda. */
 const PLAZO = 600_000;
@@ -29,6 +30,7 @@ describe('el dibujo de cada mesa', () => {
   });
 
   it.for(mesas)('%s enseña lo que dice su motor', { timeout: PLAZO }, async (id, { skip }) => {
+    if (!sePrueba(id)) return skip('No puede notar lo que se muta');
     const vista = await cargarVista(id);
     if (vista === null) return skip('Todavía no tiene dibujo');
     expect(explicarVista(revisarVista(vista))).toBe('');

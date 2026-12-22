@@ -1,0 +1,190 @@
+/*
+ * Las páginas de una sola tira, sin hojas que pasar: las de mitos y la del glosario. Las que usan
+ * `Libro.astro` no lo necesitan. El color y la trama de cada volumen no están aquí: los da `data-volumen`.
+ */
+@layer armazon {
+  body {
+    --margen-pagina: clamp(var(--e4), 4vw, var(--e7));
+  }
+
+  main:focus {
+    outline: 0;
+  }
+
+  .volver {
+    display: flex;
+    gap: var(--e5);
+    box-sizing: border-box;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding: var(--e3) var(--margen-pagina) 0;
+  }
+
+  .volver a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+  }
+
+  .hoja {
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding: var(--e7) var(--margen-pagina) var(--e9);
+  }
+
+  .portadilla .numero {
+    display: flex;
+    gap: var(--e3);
+    align-items: center;
+    margin: 0;
+    color: var(--acento);
+    font-weight: 600;
+  }
+
+  .portadilla .numero [data-trama] {
+    flex: none;
+    inline-size: var(--e7);
+    block-size: var(--e3);
+  }
+
+  .portadilla h1 {
+    max-inline-size: 18em;
+    margin: var(--e4) 0 0;
+    font-family: var(--letra-prosa);
+    font-size: max(calc(1.3 * var(--cuerpo-prosa)), min(var(--titulo-1), 11vw));
+    font-weight: var(--peso-fuerte);
+    letter-spacing: -0.012em;
+    line-height: 1.08;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 5 5;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .portadilla .resumen {
+    max-inline-size: var(--ancho-prosa);
+    margin: var(--e5) 0 0;
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-prosa);
+    line-height: var(--interlinea-prosa);
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+    text-wrap: pretty;
+  }
+
+  .portadilla .cuantos {
+    margin: var(--e4) 0 0;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Un término, a solas: la misma ficha que abre el texto, con letra de página y no de ventana ——— */
+  .termino {
+    --cuerpo-interfaz: 1rem;
+    --cuerpo-nota: 0.9375rem;
+
+    max-inline-size: 34rem;
+  }
+
+  .termino .ed-ficha-pie {
+    max-inline-size: 29em;
+  }
+
+  /* — Cada entrada: el número en su columna y lo demás a su derecha ———————————— */
+  .entradas {
+    margin: var(--e7) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entrada {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e1) var(--e5);
+    padding-block: var(--e5);
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .entrada__numero {
+    margin: 0;
+    color: var(--acento);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .entrada__numero [data-trama] {
+    display: block;
+    inline-size: var(--e7);
+    block-size: var(--e4);
+    margin-block-end: var(--e2);
+  }
+
+  .entrada h2 {
+    margin: 0;
+    font-family: var(--letra-prosa);
+    font-size: max(var(--cuerpo-prosa), min(var(--titulo-3), 7vw));
+    font-weight: var(--peso-fuerte);
+    line-height: 1.25;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 5 5;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .entrada h2 a {
+    display: inline-block;
+    /* 44 px de alto para el dedo, sin mover lo de alrededor. */
+    padding-block: 0.45em;
+    margin-block: -0.45em;
+    color: inherit;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: var(--trazo-firme);
+    text-underline-offset: 0.2em;
+  }
+
+  .entrada[data-pendiente] h2 {
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  .entrada p {
+    max-inline-size: 29em;
+    margin: var(--e2) 0 0;
+    color: var(--tinta-secundaria);
+    text-wrap: pretty;
+  }
+
+  .entrada .entrada__pregunta {
+    max-inline-size: var(--ancho-prosa);
+    color: var(--tinta);
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-prosa);
+    font-style: italic;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 44rem) {
+    .entrada {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+
+    .entrada__numero {
+      padding-block-start: 0.35em;
+    }
+  }
+
+  @media print {
+    .volver {
+      display: none;
+    }
+
+    .hoja {
+      padding: 0;
+    }
+
+    .entrada {
+      break-inside: avoid;
+    }
+  }
+}

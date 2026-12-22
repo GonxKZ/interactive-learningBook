@@ -1,0 +1,20 @@
+{
+  "id": "que-es-calcular/division",
+  "titulo": "Dividir restando, con el invariante a la vista",
+  "archivos": ["division.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 division.c -o division && ./division",
+      "espera": { "clase": "exito", "salida": { "contiene": "r = 2, q = 3, r + y * q = 17" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 division.c -o division && ./division",
+      "espera": { "clase": "exito", "salida": { "contiene": "r = 2, q = 3, r + y * q = 17" } }
+    }
+  ],
+  "determinista": true
+}

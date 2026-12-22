@@ -8,11 +8,12 @@ import { DATOS } from '../hipergrafo/_pruebas/datos.ts';
 import { corregirObras } from './correcciones.ts';
 import type { CorreccionDeObra } from './correcciones.ts';
 import { originalesDeLasCopias } from './copias.ts';
-import { FAMILIAS_DE_LICENCIA } from './original.ts';
+import { FAMILIAS_ANADIDAS, FAMILIAS_DE_LICENCIA } from './original.ts';
 import type { FamiliaDeLicencia, ObraOriginal } from './original.ts';
 
 const texto = fc.string({ unit: 'grapheme', maxLength: 20 });
 const anio = fc.integer({ min: 1900, max: 2100 });
+const FAMILIAS: readonly FamiliaDeLicencia[] = [...FAMILIAS_DE_LICENCIA, ...FAMILIAS_ANADIDAS];
 
 /** Lo que una fila puede poner en cada campo, sin la obra a la que se aplica. */
 type Cambio =
@@ -26,7 +27,7 @@ const cambio: fc.Arbitrary<Cambio> = fc.oneof(
   fc.record({ campo: fc.constantFrom('title', 'license', 'canonical_url'), debeDecir: texto }),
   fc.record({ campo: fc.constant('authors'), debeDecir: fc.array(texto, { maxLength: 3 }) }),
   fc.record({ campo: fc.constantFrom('year', 'first_year'), debeDecir: anio }),
-  fc.record({ campo: fc.constant('license_family'), debeDecir: fc.constantFrom(...FAMILIAS_DE_LICENCIA) }),
+  fc.record({ campo: fc.constant('license_family'), debeDecir: fc.constantFrom(...FAMILIAS) }),
   fc.record({ campo: fc.constant('local_path'), debeDecir: fc.constant(null) }),
 );
 
@@ -66,8 +67,8 @@ function caducada(fila: CorreccionDeObra): CorreccionDeObra {
     case 'first_year':
       return { ...fila, dice: fila.dice + 1 };
     case 'license_family': {
-      const siguiente = (FAMILIAS_DE_LICENCIA.indexOf(fila.dice) + 1) % FAMILIAS_DE_LICENCIA.length;
-      return { ...fila, dice: FAMILIAS_DE_LICENCIA[siguiente] ?? FAMILIAS_DE_LICENCIA[0] };
+      const siguiente = (FAMILIAS.indexOf(fila.dice) + 1) % FAMILIAS.length;
+      return { ...fila, dice: FAMILIAS[siguiente] ?? FAMILIAS_DE_LICENCIA[0] };
     }
   }
 }

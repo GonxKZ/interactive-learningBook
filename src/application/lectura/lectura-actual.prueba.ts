@@ -2,7 +2,7 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { SENTIDOS } from '#dominio/conexiones/sentidos.ts';
-import { LECTURA_INICIAL, seguirLectura } from './lectura-actual.ts';
+import { esLecturaActual, LECTURA_INICIAL, seguirLectura } from './lectura-actual.ts';
 import type { LecturaActual, SucesoDeLectura } from './lectura-actual.ts';
 
 const seguir = (lectura: LecturaActual, ...sucesos: readonly SucesoDeLectura[]): LecturaActual =>
@@ -62,6 +62,19 @@ describe('lectura actual', () => {
     expect(seguirLectura(enElTexto, { tipo: 'volver' })).toEqual(enElTexto);
   });
 
+  it('abrir una ficha que ya estaba en el camino quita lo que se señalaba en las de encima', () => {
+    const enLaFicha = seguir(
+      LECTURA_INICIAL,
+      { tipo: 'abrir', elemento: 'lamina:lam-cpu' },
+      { tipo: 'abrir', elemento: 'lamina:lam-l1' },
+      { tipo: 'senalar', elemento: 'pieza:lam-l1#etiqueta' },
+    );
+    const vuelta = seguirLectura(enLaFicha, { tipo: 'abrir', elemento: 'lamina:lam-cpu' });
+    expect(vuelta).toMatchObject({ abiertos: ['lamina:lam-cpu'], senalado: null });
+    // Abrir otra vez la que ya está encima no quita nada, así que lo señalado sigue delante.
+    expect(seguirLectura(enLaFicha, { tipo: 'abrir', elemento: 'lamina:lam-l1' })).toEqual(enLaFicha);
+  });
+
   it('señalar y dejar de señalar', () => {
     const senalado = seguirLectura(LECTURA_INICIAL, { tipo: 'senalar', elemento: 'termino:tlb' });
     expect(senalado.senalado).toBe('termino:tlb');
@@ -77,5 +90,45 @@ describe('lectura actual', () => {
     const lectura = seguir(LECTURA_INICIAL, ...lista);
     const vueltas = lectura.abiertos.map((): SucesoDeLectura => ({ tipo: 'volver' }));
     expect(seguir(lectura, ...vueltas)).toEqual(seguirLectura(lectura, { tipo: 'cerrar' }));
+  });
+
+  test.prop([fc.array(sucesos)])(
+    'todo estado al que se llega leyendo se reconoce, también guardado como JSON',
+    (lista) => {
+      const lectura = seguir(LECTURA_INICIAL, ...lista);
+      expect(esLecturaActual(lectura)).toBe(true);
+      expect(esLecturaActual(JSON.parse(JSON.stringify(lectura)))).toBe(true);
+    },
+  );
+
+  it('un estado que no se puede seguir usando no se reconoce', () => {
+    const bueno = {
+      seccion: 'tlb#a',
+      sentido: 'ascendente',
+      senalado: 'termino:tlb',
+      abiertos: ['hito:ms-1962'],
+    };
+    expect(esLecturaActual(bueno)).toBe(true);
+    const malos: unknown[] = [
+      null,
+      'ascendente',
+      { seccion: null, sentido: 'ascendente', senalado: null },
+      { ...bueno, seccion: 'tlb' },
+      { ...bueno, seccion: 'tlb#' },
+      { ...bueno, seccion: '#a' },
+      { ...bueno, seccion: 'a#b#c' },
+      { ...bueno, seccion: 3 },
+      { ...bueno, sentido: 'lateral' },
+      { ...bueno, senalado: 'tlb' },
+      { ...bueno, senalado: 'termino:' },
+      { ...bueno, senalado: ':tlb' },
+      { ...bueno, senalado: 'adorno:tlb' },
+      { ...bueno, senalado: 7 },
+      { ...bueno, abiertos: 'hito:ms-1962' },
+      { ...bueno, abiertos: ['hito:ms-1962', 'hito:ms-1962'] },
+      { ...bueno, abiertos: ['hito:ms-1962', 'nada'] },
+    ];
+    for (const malo of malos) expect(esLecturaActual(malo), JSON.stringify(malo)).toBe(false);
+    expect(esLecturaActual({ ...bueno, seccion: null, senalado: null, abiertos: [] })).toBe(true);
   });
 });

@@ -2,9 +2,10 @@
  * El índice de láminas. Cada lámina ocupa una parte exacta de la página, así que ninguna se queda a medias ni deja un
  * hueco al pie: tres por página y, en una ventana estrecha o baja, dos o una.
  *
- * Lo que pasa cuando una se levanta está en `ui/libro/levantable.css`. Aquí solo cambia dónde va cada cosa.
+ * Lo que pasa cuando una se levanta está en `ui/libro/levantable.css`. Aquí solo cambia dónde va cada cosa, y por eso va
+ * en la capa de detrás: lo que se diga aquí manda sobre aquello.
  */
-@layer componentes {
+@layer utilidades {
   /* Aquí no hay notas al pie: su sitio es para las láminas. */
   .libro:has(.tomo) {
     --notas: 2;
@@ -80,7 +81,7 @@
   .fila {
     display: flex;
     flex-direction: column;
-    padding-block-end: calc(var(--renglon) * 0.75);
+    padding-block-end: calc(var(--renglon) * 0.6);
   }
 
   .paginas .fila h3 {
@@ -107,8 +108,7 @@
     container: lamina / size;
   }
 
-  /* Más arriba en la escala que las reglas de una lámina en su pliego, que es otra composición. */
-  .paginas .fila .entrada figure {
+  .fila .entrada figure {
     display: grid;
     grid-template-columns: 50% minmax(0, 1fr);
     column-gap: 1.1em;
@@ -117,7 +117,8 @@
   }
 
   /* El grabado es lo grande que deje el texto. */
-  .entrada .plancha {
+  .fila .entrada .plancha {
+    grid-area: auto;
     container-type: size;
   }
 
@@ -139,7 +140,6 @@
   .entrada .estampa :is(img, i) {
     position: absolute;
     inset: 0;
-    display: block;
     inline-size: 100%;
     block-size: 100%;
     max-inline-size: none;
@@ -168,19 +168,26 @@
     display: none;
   }
 
-  /* Las letras del dibujo medirían aquí tres puntos. Las lleva en el capítulo. */
-  .entrada .dibujo svg {
+  /* Las letras del dibujo medirían aquí tres puntos, y sus líneas, un cuarto. En el capítulo van a su tamaño. */
+  .entrada .de-linea svg {
     display: block;
     inline-size: 100%;
     block-size: 100%;
     pointer-events: none;
   }
 
-  .entrada .dibujo text {
+  .entrada .de-linea :is(.rotulo, .marca, text) {
     display: none;
   }
 
+  .entrada .de-linea :is(.forma, .vinculo__linea) {
+    stroke: var(--tinta);
+    stroke-width: 0.7px;
+    vector-effect: non-scaling-stroke;
+  }
+
   .fila .entrada figcaption {
+    grid-area: auto;
     display: flex;
     flex-direction: column;
     min-block-size: 0;
@@ -198,7 +205,7 @@
     position: relative;
     flex: 1;
     min-block-size: 0;
-    margin-block: 0.4em;
+    margin-block: 0.25em;
   }
 
   .paginas .entrada .entrada__pregunta {
@@ -218,9 +225,15 @@
     text-indent: 0;
   }
 
-  .entrada__donde a {
+  .entrada .entrada__donde a {
     font-variant-numeric: lining-nums tabular-nums;
-    text-decoration-color: var(--linea-firme);
+    text-decoration: underline 1px var(--linea-firme);
+    text-underline-offset: 0.2em;
+  }
+
+  .entrada .entrada__donde a:is(:hover, :focus-visible) {
+    color: var(--acento);
+    text-decoration-color: currentcolor;
   }
 
   .entrada__piezas {
@@ -264,6 +277,13 @@
     }
   }
 
+  /* Con dos, sobra alto: el grabado puede ser mayor. */
+  @media (min-width: 40rem) and (max-height: 52rem) {
+    .fila .entrada figure {
+      grid-template-columns: 56% minmax(0, 1fr);
+    }
+  }
+
   @media (max-height: 32rem), (max-width: 39.99rem) and (max-height: 42rem) {
     .paginas {
       --por-pagina: 1;
@@ -272,7 +292,7 @@
 
   /* En una hoja estrecha, el grabado va encima del texto. */
   @media (max-width: 39.99rem) {
-    .paginas .fila .entrada figure {
+    .fila .entrada figure {
       grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
       row-gap: 0.5em;
     }
@@ -301,11 +321,11 @@
       container-type: inline-size;
     }
 
-    .paginas .fila .entrada figure {
+    .fila .entrada figure {
       grid-template: auto / 40% minmax(0, 1fr);
     }
 
-    .entrada .plancha {
+    .fila .entrada .plancha {
       container-type: inline-size;
     }
 

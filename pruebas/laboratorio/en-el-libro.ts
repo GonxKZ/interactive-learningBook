@@ -1,0 +1,164 @@
+/** Las láminas de una mesa puestas en un libro abierto, y si caben enteras en sus páginas. */
+import type { Page } from '@playwright/test';
+import type { SSRLoadedRendererValue } from 'astro';
+import { experimental_AstroContainer } from 'astro/container';
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
+import type { createViteServer } from 'vitest/node';
+import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
+
+/** Una ventana del lector. La letra, en tanto por ciento de la de siempre. */
+export interface Ventana {
+  readonly ancho: number;
+  readonly alto: number;
+  readonly letra: number;
+}
+
+interface Encargo {
+  readonly props?: Record<string, unknown>;
+  readonly slots?: Record<string, string>;
+  readonly locals?: object;
+}
+/** Dibuja un componente `.astro` por su ruta. */
+type Dibujante = (ruta: string, encargo: Encargo) => Promise<string>;
+
+const esComponente = (valor: unknown): valor is AstroComponentFactory => typeof valor === 'function';
+const esRenderizador = (valor: unknown): valor is SSRLoadedRendererValue =>
+  typeof valor === 'object' && valor !== null && 'renderToStaticMarkup' in valor;
+
+/** Dibuja componentes con el servidor que ya está abierto. Las piezas `.tsx`, con React. */
+export async function abrirDibujante(vite: Awaited<ReturnType<typeof createViteServer>>): Promise<Dibujante> {
+  const contenedor = await experimental_AstroContainer.create();
+  const { default: react } = await vite.ssrLoadModule('@astrojs/react/server.js');
+  if (!esRenderizador(react)) throw new Error('No se ha podido cargar el dibujante de React.');
+  contenedor.addServerRenderer({ name: '@astrojs/react', renderer: react });
+  return async (ruta, { props = {}, slots = {}, locals = {} }) => {
+    const { default: componente } = await vite.ssrLoadModule(ruta);
+    if (!esComponente(componente)) throw new Error(`${ruta} no es un componente de Astro.`);
+    return contenedor.renderToString(componente, { props, slots, locals });
+  };
+}
+
+/**
+ * Un capítulo que solo tiene las láminas de una mesa, una por escena. Lo dibujan los componentes del libro, con sus
+ * estilos, y no hace falta construir el sitio. No lleva código: en páginas lo compone el navegador, y cada lámina se
+ * ve como al abrir el capítulo.
+ */
+export async function capituloDeLaminas(
+  dibujar: Dibujante,
+  mesa: IdMotor,
+  escenas: readonly string[],
+): Promise<string> {
+  const locals = {};
+  const laminas: string[] = [];
+  for (const escena of escenas) {
+    const lamina = await dibujar('/src/ui/laboratorio/Mesa.astro', { locals, props: { mesa, escena } });
+    laminas.push(`<p>La escena ${escena}.</p>${lamina}`);
+  }
+  const libro = await dibujar('/src/ui/armazon/Libro.astro', {
+    props: { volumen: 1, leido: 0.5, cabeceras: ['Volumen', 'Capítulo'] },
+    slots: { default: laminas.join('') },
+  });
+  const documento = await dibujar('/src/ui/armazon/Documento.astro', {
+    props: { titulo: mesa, volumen: { numero: 1, nombre: '' } },
+    slots: { default: libro },
+  });
+  // Los <script> de los componentes apuntan al servidor que los ha dibujado, que aquí no está.
+  return documento.replace(/<script\b[^>]*\bsrc=[^>]*>[\s\S]*?<\/script>/gu, '');
+}
+
+/** Abre el libro en una ventana, con la letra que ha elegido el lector en su navegador. */
+export async function abrirElLibro(
+  pagina: Page,
+  direccion: string,
+  { ancho, alto, letra }: Ventana,
+): Promise<void> {
+  const LETRA_DE_CHROME = { standard: 16, fixed: 13 };
+  const cdp = await pagina.context().newCDPSession(pagina);
+  await cdp.send('Page.setFontSizes', {
+    fontSizes: {
+      standard: (LETRA_DE_CHROME.standard * letra) / 100,
+      fixed: (LETRA_DE_CHROME.fixed * letra) / 100,
+    },
+  });
+  await pagina.setViewportSize({ width: ancho, height: alto });
+  await pagina.goto(direccion);
+  await pagina.evaluate(() => document.fonts.ready.then(() => undefined));
+}
+
+/**
+ * Láminas mal repartidas entre las páginas. El dibujo y su tira van juntos y enteros en una. El título, la pregunta y el
+ * pie son texto y pueden seguir en la siguiente. No queda ninguna página en blanco, ni papel sin nada encima. Se
+ * ejecuta dentro de la página.
+ */
+export function laminasQueNoCaben(): readonly string[] {
+  const MARGEN = 1;
+  const libro = document.querySelector('.paginas');
+  if (libro === null) return ['no hay ningún libro abierto'];
+  const estilo = getComputedStyle(libro);
+  const marco = libro.getBoundingClientRect();
+  const arriba = marco.top + parseFloat(estilo.paddingBlockStart);
+  const abajo = marco.bottom - parseFloat(estilo.paddingBlockEnd);
+  const izquierda = marco.left + parseFloat(estilo.paddingInlineStart) - libro.scrollLeft;
+  const ancho = parseFloat(estilo.columnWidth);
+  const entrePaginas = ancho + parseFloat(estilo.columnGap);
+  const paginaDe = ({ left, width }: DOMRect): number =>
+    Math.floor((left + width / 2 - izquierda) / entrePaginas);
+  const px = (medida: number): string => `${Math.round(medida)} px`;
+
+  const tieneTinta = (elemento: Element): boolean =>
+    elemento.matches('svg, img, canvas, input, button') ||
+    [...elemento.childNodes].some(
+      ({ nodeType, textContent }) => nodeType === Node.TEXT_NODE && (textContent ?? '').trim() !== '',
+    );
+  const seTocan = (uno: DOMRect, otro: DOMRect): boolean =>
+    uno.left < otro.right && otro.left < uno.right && uno.top < otro.bottom && otro.top < uno.bottom;
+
+  return [...libro.querySelectorAll('.banco-marco')].flatMap((lamina) => {
+    const defectos: string[] = [];
+    const vistos = [...lamina.querySelectorAll('*')].filter((elemento) => elemento.checkVisibility());
+    const tinta = vistos
+      .filter(tieneTinta)
+      .flatMap((elemento) =>
+        [...elemento.getClientRects()].filter(({ width, height }) => width * height > 0),
+      );
+
+    for (const [que, clase] of [
+      ['el dibujo', '.banco__dibujo'],
+      ['la tira', '.tira'],
+    ] as const) {
+      for (const suyo of vistos.filter((elemento) => elemento.matches(clase))) {
+        const partes = [...suyo.getClientRects()];
+        const alto = partes.reduce((suma, { height }) => suma + height, 0);
+        const cabe = partes.length === 1 && partes.every(({ bottom }) => bottom <= abajo + MARGEN);
+        if (!cabe)
+          defectos.push(`${que} mide ${px(alto)} de alto y en la página caben ${px(abajo - arriba)}`);
+      }
+    }
+    // En una ventana muy baja no caben juntos, y el banco los separa a propósito.
+    const [suCaja] = vistos.findLast((uno) => uno.matches('.banco__dibujo'))?.getClientRects() ?? [];
+    const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
+    if (suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja))
+      defectos.push('el dibujo y su tira no caben juntos en una página');
+
+    const sobra = Math.max(
+      0,
+      ...tinta.map((caja) => caja.right - (izquierda + paginaDe(caja) * entrePaginas + ancho)),
+    );
+    if (sobra > MARGEN && lamina.querySelector('.banco__desliza') === null)
+      defectos.push(`algo se sale ${px(sobra)} por la derecha`);
+
+    for (const papel of vistos.filter((uno) => uno.matches('.banco__hoja, .banco__historia'))) {
+      if (getComputedStyle(papel).boxShadow === 'none') continue;
+      if ([...papel.getClientRects()].some((trozo) => !tinta.some((caja) => seTocan(caja, trozo))))
+        defectos.push('hay papel en una página y lo que va encima, en otra');
+    }
+
+    const conTinta = new Set(tinta.map(paginaDe));
+    const [primera, ultima] = [Math.min(...conTinta), Math.max(...conTinta)];
+    for (let pagina = primera + 1; pagina < ultima; pagina += 1) {
+      if (!conTinta.has(pagina)) defectos.push('deja una página en blanco');
+    }
+    const escena = lamina.getAttribute('data-escena') ?? '';
+    return [...new Set(defectos)].map((defecto) => `escena «${escena}»: ${defecto}`);
+  });
+}

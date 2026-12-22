@@ -65,8 +65,8 @@ import {
   type Sitio,
 } from './errores-de-tipos.ts';
 import { codigo, enumerar, type ErrorDeL } from './errores.ts';
-import { enL, masParecido } from './parecidos.ts';
-import { trozoDe, unirTramos, type Tramo } from './posicion.ts';
+import { buscadorDeParecidos, enL } from './parecidos.ts';
+import { trozoDe, ultimoByte, unirTramos, type Tramo } from './posicion.ts';
 import type { NombreDeRegla } from './reglas-de-tipo.ts';
 import type { NombresResueltos } from './resolutor.ts';
 import {
@@ -136,15 +136,6 @@ export interface TiposComprobados {
   readonly errores: readonly ErrorDeL[];
 }
 
-/** La llave que cierra un bloque. Es un carácter de un byte, así que está justo antes del final. */
-function llaveFinal({ tramo: { fin } }: Bloque): Tramo {
-  const { linea, columna, desplazamiento, indice } = fin;
-  return {
-    inicio: { linea, columna: columna - 1, desplazamiento: desplazamiento - 1, indice: indice - 1 },
-    fin,
-  };
-}
-
 function salidaDeSi({ entonces, sino }: SentenciaSi, despues: Tramo): Tramo | null {
   if (sino === null) return despues;
   return salidaDe(entonces) ?? (sino.clase === 'si' ? salidaDeSi(sino, despues) : salidaDe(sino));
@@ -152,7 +143,7 @@ function salidaDeSi({ entonces, sino }: SentenciaSi, despues: Tramo): Tramo | nu
 
 /** La llave por la que se puede salir de un bloque sin haber devuelto nada; `null` si no hay ninguna. */
 export function salidaDe(bloque: Bloque): Tramo | null {
-  const alFinal = llaveFinal(bloque);
+  const alFinal = ultimoByte(bloque.tramo);
   let salida = alFinal;
   for (const sentencia of bloque.sentencias) {
     if (sentencia.clase === 'devuelve') return null;
@@ -175,6 +166,9 @@ const DE_RANGO = 'Un `para` cuenta de uno en uno, y para eso hacen falta enteros
 interface FuncionAbierta {
   readonly retorno: TipoDeL;
   readonly cuerpo: Tramo;
+  readonly esPrincipal: boolean;
+  /** Si ha devuelto algo sin decir en su cabecera que lo haría. */
+  devuelveDeMas: boolean;
 }
 
 class Comprobador {
@@ -190,6 +184,7 @@ class Comprobador {
   /** Dónde se declara cada estructura del programa, se haya llegado ya o no. */
   private readonly declaradas: ReadonlyMap<string, Tramo>;
   private declarando = '';
+  private readonly parecido = buscadorDeParecidos();
 
   constructor({ texto, programa, nombres }: PorComprobar, alSuceder: (suceso: SucesoDeTipos) => void) {
     this.texto = texto;
@@ -302,7 +297,7 @@ class Comprobador {
   private otroTipo(nombre: string): string | null {
     const traducido = enL(nombre);
     if (traducido !== null && TIPOS_PRIMITIVOS.has(traducido)) return traducido;
-    return masParecido(nombre, [...TIPOS_PRIMITIVOS.keys(), ...this.estructuras.keys()]);
+    return this.parecido(nombre, [...TIPOS_PRIMITIVOS.keys(), ...this.estructuras.keys()]);
   }
 
   // Las declaraciones
@@ -356,24 +351,43 @@ class Comprobador {
   }
 
   private funcionConNombre(declaracion: DeclaracionFuncion | DeclaracionRegla): void {
-    const { id, nombre, tramoNombre } = declaracion;
-    const tipo = this.funcion(declaracion, codigo(nombre), tramoNombre);
+    const { id, nombre, tramoNombre, parametros, retorno } = declaracion;
+    const esPrincipal = declaracion.clase === 'funcion' && nombre === 'principal';
+    const tipo = this.funcion(declaracion, codigo(nombre), tramoNombre, esPrincipal);
     this.apuntar(this.nombres.declarados.get(id), nombre, tipo);
     if (declaracion.clase === 'regla' && !esDeRegla(tipo)) this.error(firmaDeRegla(nombre, tramoNombre));
-    const tieneAlgo = tipo.parametros.length > 0 || !esPrimitivo(tipo.retorno, 'Nada');
-    if (declaracion.clase === 'funcion' && nombre === 'principal' && tieneAlgo) {
+    const promete = retorno !== null && !esPrimitivo(this.tipos.get(retorno.id) ?? ERRONEO, 'Nada');
+    if (esPrincipal && (parametros.length > 0 || promete)) {
       this.error(firmaDePrincipal(tramoNombre));
     }
   }
 
-  private funcion(funcion: FuncionConCuerpo, que: string, cabecera: Tramo): TipoDeFuncion {
+  private funcion(
+    funcion: FuncionConCuerpo,
+    que: string,
+    cabecera: Tramo,
+    esPrincipal = false,
+  ): TipoDeFuncion {
     this.entrar(funcion);
     const parametros = funcion.parametros.map((parametro) => this.parametro(parametro));
-    const retorno = funcion.retorno === null ? NADA : this.tipo(funcion.retorno);
-    const tipo: TipoDeFuncion = { clase: 'funcion', parametros, retorno };
-    this.abiertas.push({ retorno, cuerpo: funcion.cuerpo.tramo });
+    const escrito = funcion.retorno === null ? NADA : this.tipo(funcion.retorno);
+    // Si `principal` promete algo, lo que sobra es la promesa: no se le pide además que la cumpla.
+    const retorno = esPrincipal && !esPrimitivo(escrito, 'Nada') ? ERRONEO : escrito;
+    const abierta: FuncionAbierta = {
+      retorno,
+      cuerpo: funcion.cuerpo.tramo,
+      esPrincipal,
+      devuelveDeMas: false,
+    };
+    this.abiertas.push(abierta);
     this.bloque(funcion.cuerpo);
     this.abiertas.pop();
+    // A la que devuelve algo sin haberlo dicho le falta el `->`. Quien la llama no tiene la culpa.
+    const tipo: TipoDeFuncion = {
+      clase: 'funcion',
+      parametros,
+      retorno: abierta.devuelveDeMas ? ERRONEO : retorno,
+    };
     const devuelve = !esPrimitivo(retorno, 'Nada');
     const salida = devuelve ? salidaDe(funcion.cuerpo) : null;
     if (salida !== null && !esErroneo(retorno)) {
@@ -444,6 +458,7 @@ class Comprobador {
     const delValor = this.valor(valor);
     const uso = this.nombres.usos.get(id);
     const esperado = uso?.clase === 'simbolo' ? this.tiposDeSimbolos.get(uso.simbolo) : undefined;
+    const cambia = uso?.clase === 'simbolo' && this.nombres.simbolos.get(uso.simbolo)?.mutable === true;
     const sitio = { que: codigo(nombre), motivo: 'Una variable conserva el tipo con el que se declaró.' };
     const deVariable = {
       texto:
@@ -451,7 +466,11 @@ class Comprobador {
       nodo: id,
       seCumple: esperado !== undefined,
     };
-    const premisas = [deVariable, this.ajustar(sitio, esperado ?? ERRONEO, valor, delValor)];
+    // Si no se le puede dar otro valor ya hay un error, y de qué tipo sea el que se le da no importa.
+    const premisas = [
+      deVariable,
+      this.ajustar(sitio, (cambia ? esperado : null) ?? ERRONEO, valor, delValor),
+    ];
     this.asentar('asignacion', asignacion, premisas);
   }
 
@@ -483,7 +502,8 @@ class Comprobador {
   private devuelve(devuelve: SentenciaDevuelve): void {
     const { valor, tramo } = devuelve;
     this.entrar(devuelve);
-    const { retorno = ERRONEO, cuerpo = tramo } = this.abiertas.at(-1) ?? {};
+    const abierta = this.abiertas.at(-1);
+    const { retorno = ERRONEO } = abierta ?? {};
     const noPromete = esPrimitivo(retorno, 'Nada');
     const promesa = {
       texto: noPromete ? 'la función no devuelve nada' : `la función devuelve ${decir(retorno)}`,
@@ -501,7 +521,11 @@ class Comprobador {
         noPromete ? devuelveNada(this.queNoDevuelve(valor), tramo, valor.tramo) : this.sinValor(valor),
       );
     } else if (noPromete && !esErroneo(recibido)) {
-      this.error(devuelveDeMas(recibido, valor.tramo, cuerpo));
+      // Con una vez basta: lo que falta es el `->`, y está en un solo sitio.
+      if (abierta?.devuelveDeMas === false) {
+        this.error(devuelveDeMas(recibido, valor.tramo, abierta.esPrincipal ? null : abierta.cuerpo));
+        abierta.devuelveDeMas = true;
+      }
     } else if (!noPromete) {
       const sitio = { que: 'Lo que devuelve esta función', motivo: 'Lo dice su cabecera, detrás de `->`.' };
       this.ajustar(sitio, retorno, valor, recibido);
@@ -677,7 +701,7 @@ class Comprobador {
     const deFuncion = this.valor(funcion);
     const nombre = this.cita(funcion);
     if (deFuncion.clase !== 'funcion') {
-      if (!esErroneo(deFuncion)) this.error(noEsFuncion(deFuncion, funcion));
+      if (!esErroneo(deFuncion)) this.error(noEsFuncion(deFuncion, funcion, this.acabaLaLinea(funcion)));
       const premisas = [
         this.premisa(funcion, deFuncion, false),
         ...argumentos.map((argumento) => this.premisa(argumento, this.valor(argumento), true)),
@@ -707,6 +731,11 @@ class Comprobador {
     const deLlamada = this.premisa(funcion, deFuncion, true);
     const enNumero = { texto: 'hay un argumento por parámetro', nodo: null, seCumple: tantos };
     return this.juzgar('llamada', expresion, [deLlamada, ...premisas, enNumero], retorno);
+  }
+
+  /** Si detrás de una expresión ya no hay nada más en su línea, quitando los comentarios. */
+  private acabaLaLinea({ tramo }: Nodo): boolean {
+    return /^[^\S\n\r]*(?:#[^\n\r]*)?[\n\r]/u.test(this.texto.slice(tramo.fin.indice));
   }
 
   private sobrecarga(expresion: ExpresionLlamada, nombre: Sobrecargada): TipoDeL {
@@ -761,7 +790,7 @@ class Comprobador {
 
   private noTiene(deTipo: TipoDeEstructura, campo: string, tramo: Tramo): ErrorDeL {
     const nombres = deTipo.campos.map(({ nombre }) => nombre);
-    return campoDesconocido(deTipo, campo, masParecido(campo, nombres), tramo);
+    return campoDesconocido(deTipo, campo, this.parecido(campo, nombres), tramo);
   }
 
   /** Los valores que se dan a los campos de una estructura, sea nueva o copiada. */
@@ -805,7 +834,7 @@ class Comprobador {
   private estructuraQueNoEsta(nombre: string, tramo: Tramo): ErrorDeL {
     const despues = this.declaradas.get(nombre);
     if (despues !== undefined) return tipoDespues(nombre, despues, tramo);
-    return estructuraSinDeclarar(nombre, masParecido(nombre, this.estructuras.keys()), tramo);
+    return estructuraSinDeclarar(nombre, this.parecido(nombre, this.estructuras.keys()), tramo);
   }
 
   private copia(expresion: ExpresionCon): TipoDeL {

@@ -29,13 +29,26 @@ export const nombreDeOtroLenguaje = (nombre: string, enL: string, tramo: Tramo):
     arreglo: cambiar(tramo, enL),
   });
 
-export const dentroDeSiMisma = (nombre: string, declaracion: Tramo, tramo: Tramo): ErrorDeL =>
+/** Algo que se usa mientras se declara: una función que se llama a sí misma, o una variable sin valor todavía. */
+export const dentroDeSiMisma = (
+  nombre: string,
+  { tramo: declaracion, esFuncion }: { readonly tramo: Tramo; readonly esFuncion: boolean },
+  tramo: Tramo,
+): ErrorDeL =>
   error({
     codigo: 'dentro-de-si-misma',
-    mensaje: noDeclarado(nombre),
-    motivo:
-      'Un nombre empieza a existir cuando termina su declaración, y esta no ha terminado. Por eso en L no hay recursión, y por eso todos los programas acaban.',
-    sugerencia: 'Para repetir algo usa `para`, con las vueltas que hagan falta como mucho.',
+    ...(esFuncion
+      ? {
+          mensaje: noDeclarado(nombre),
+          motivo:
+            'Un nombre empieza a existir cuando termina su declaración, y esta no ha terminado. Por eso en L no hay recursión, y por eso todos los programas acaban.',
+          sugerencia: 'Para repetir algo usa `para`, con las vueltas que hagan falta como mucho.',
+        }
+      : {
+          mensaje: `${codigo(nombre)} todavía no tiene valor aquí.`,
+          motivo: 'Una variable empieza a existir cuando termina su declaración, y esta es la declaración.',
+          sugerencia: 'Empieza por un valor que no la use, o revisa si querías escribir otro nombre.',
+        }),
     tramo,
     relacionado: { tramo: declaracion, texto: `Todavía se está declarando ${codigo(nombre)}.` },
   });
@@ -70,21 +83,33 @@ export const estructuraComoValor = (nombre: string, ejemplo: string, tramo: Tram
     tramo,
   });
 
-export const nombreRepetido = (nombre: string, primera: Tramo, tramo: Tramo): ErrorDeL =>
+/**
+ * `cambiarla` es la palabra que sobra si lo que se quería era cambiar el valor de la primera; `null` si eso no
+ * se puede hacer, porque alguna de las dos no es una variable de esa función.
+ */
+export const nombreRepetido = (
+  nombre: string,
+  primera: { readonly tramo: Tramo; readonly mutable: boolean },
+  cambiarla: string | null,
+  tramo: Tramo,
+): ErrorDeL =>
   error({
     codigo: 'nombre-repetido',
     mensaje: `${codigo(nombre)} ya está declarado en este bloque.`,
     motivo:
       'Dentro de un bloque, cada nombre se declara una sola vez. En un bloque interior sí se puede repetir.',
     sugerencia:
-      'Elige otro nombre. Si querías cambiar su valor, declara la primera con `var` y quita el `sea`.',
+      cambiarla === null
+        ? 'Elige otro nombre para una de las dos.'
+        : `Elige otro nombre. Si querías cambiar su valor, ${primera.mutable ? '' : 'declara la primera con `var` y '}quita de aquí ${codigo(cambiarla)}.`,
     tramo,
-    relacionado: { tramo: primera, texto: `La primera declaración de ${codigo(nombre)}.` },
+    relacionado: { tramo: primera.tramo, texto: `La primera declaración de ${codigo(nombre)}.` },
   });
 
 /** Por qué no cambia cada cosa que tiene nombre. */
 export type Fijo = 'anfitrion' | 'nativa' | 'global' | 'parametro' | 'para' | 'local';
-const PORQUE_NO_CAMBIA: Readonly<Record<Fijo, string>> = {
+const PORQUE_NO_CAMBIA: Readonly<Record<Fijo | 'funcion', string>> = {
+  funcion: 'Es una función, y las funciones no se cambian por otra cosa.',
   anfitrion: 'Lo pone quien ejecuta el programa, y vale lo mismo de principio a fin.',
   nativa: 'Es una función que ya viene con L.',
   global: 'Lo que se declara fuera de las funciones no cambia nunca.',
@@ -96,7 +121,7 @@ const PORQUE_NO_CAMBIA: Readonly<Record<Fijo, string>> = {
 /** `palabra` es el `sea` de su declaración, si cambiarlo por `var` lo arregla. */
 export const noCambia = (
   nombre: string,
-  fijo: Fijo,
+  fijo: Fijo | 'funcion',
   { declaracion, palabra }: { readonly declaracion: Tramo | null; readonly palabra: Tramo | null },
   tramo: Tramo,
 ): ErrorDeL =>
@@ -107,7 +132,7 @@ export const noCambia = (
     sugerencia:
       palabra !== null
         ? `Declara ${codigo(nombre)} con \`var\`.`
-        : fijo === 'nativa'
+        : fijo === 'nativa' || fijo === 'funcion'
           ? 'Declara una variable tuya con otro nombre.'
           : `Copia su valor en una variable tuya: \`var otra = ${nombre};\`.`,
     tramo,

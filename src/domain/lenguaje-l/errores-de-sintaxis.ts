@@ -13,18 +13,32 @@ export interface Esperado {
   readonly forma: string;
 }
 
-export const inesperado = ({ que, forma }: Esperado, ficha: Ficha): ErrorDeL =>
-  error({
+const estanSeparadas = (anterior: Ficha, ficha: Ficha): boolean =>
+  ficha.clase === 'fin' || ficha.tramo.inicio.linea > anterior.tramo.fin.linea;
+
+/**
+ * Falta algo entre dos fichas. Si la segunda está en otra línea o es el final, el sitio está detrás de la
+ * primera: señalar la línea siguiente mandaría a buscar donde no es.
+ */
+export function inesperado({ que, forma }: Esperado, anterior: Ficha, ficha: Ficha): ErrorDeL {
+  const alFinal = ficha.clase === 'fin';
+  const detras = `detrás de ${decirFicha(anterior)}`;
+  return error({
     codigo: 'inesperado',
-    mensaje:
-      ficha.clase === 'fin'
-        ? `El programa se acaba y falta ${que}.`
-        : `Aquí va ${que} y hay ${decirFicha(ficha)}.`,
     motivo: forma,
-    sugerencia:
-      ficha.clase === 'fin' ? `Escribe ${que} al final.` : `Pon ${que} antes de ${decirFicha(ficha)}.`,
-    tramo: ficha.tramo,
+    ...(estanSeparadas(anterior, ficha)
+      ? {
+          mensaje: alFinal ? `El programa se acaba y falta ${que}.` : `Falta ${que} ${detras}.`,
+          sugerencia: `Escribe ${que} ${alFinal ? 'al final' : detras}.`,
+          tramo: tramoVacio(anterior.tramo.fin),
+        }
+      : {
+          mensaje: `Aquí va ${que} y hay ${decirFicha(ficha)}.`,
+          sugerencia: `Pon ${que} antes de ${decirFicha(ficha)}.`,
+          tramo: ficha.tramo,
+        }),
   });
+}
 
 export const nombreReservado = (ficha: Ficha, { que }: Esperado): ErrorDeL =>
   error({
@@ -73,28 +87,61 @@ export function sinCerrar(abre: Ficha, simbolo: '{' | '(', llega: Ficha, anterio
   });
 }
 
-export const cierreDeMas = (ficha: Ficha): ErrorDeL =>
-  error({
+/** Uno o varios cierres seguidos que no cierran nada. */
+export function cierreDeMas(primero: Ficha, ultimo: Ficha, cuantos: number): ErrorDeL {
+  const tramo = unirTramos(primero.tramo, ultimo.tramo);
+  return error({
     codigo: 'cierre-de-mas',
-    mensaje: `Este ${decirFicha(ficha)} no cierra nada.`,
+    mensaje:
+      cuantos === 1
+        ? `Este ${decirFicha(primero)} no cierra nada.`
+        : `Estos ${cuantos} cierres no cierran nada.`,
     motivo: 'Todo lo que se había abierto antes ya está cerrado.',
-    sugerencia: 'Bórralo, o busca más arriba dónde falta abrir.',
-    tramo: ficha.tramo,
-    arreglo: cambiar(ficha.tramo, '', `Quitar ${decirFicha(ficha)}`),
+    sugerencia: `${cuantos === 1 ? 'Bórralo' : 'Bórralos'}, o busca más arriba dónde falta abrir.`,
+    tramo,
+    arreglo: cambiar(tramo, '', cuantos === 1 ? `Quitar ${decirFicha(primero)}` : 'Quitarlos'),
+  });
+}
+
+/**
+ * Detrás de una función hay sentencias sueltas y después una `}` que no cierra nada: la función se ha cerrado
+ * antes de donde se quería. Se dice una vez, y no una por cada cosa que ha quedado fuera.
+ */
+export const cierreAdelantado = (cierre: Tramo, laQueSobra: Tramo): ErrorDeL =>
+  error({
+    codigo: 'cierre-adelantado',
+    mensaje: 'La función se acaba en esta `}`, y lo que viene detrás se queda fuera.',
+    motivo: 'Fuera de las funciones solo se declara, y más abajo hay una `}` que ya no cierra nada.',
+    sugerencia: 'Cuenta las llaves de la función desde el principio: sobra una `}` o falta una `{`.',
+    tramo: cierre,
+    relacionado: { tramo: laQueSobra, texto: 'Esta `}` no cierra nada.' },
+  });
+
+/** `escribe("a"};`: se ha cerrado, pero con otro símbolo. */
+export const cierreCambiado = (abre: Ficha, cierra: Ficha): ErrorDeL =>
+  error({
+    codigo: 'cierre-cambiado',
+    mensaje: `Esto se abre con ${decirFicha(abre)} y se cierra con ${decirFicha(cierra)}.`,
+    motivo: 'Un paréntesis se cierra con otro paréntesis, y una llave, con otra llave.',
+    sugerencia: 'Escribe `)`.',
+    tramo: cierra.tramo,
+    relacionado: { tramo: abre.tramo, texto: 'Aquí se abre.' },
+    arreglo: cambiar(cierra.tramo, ')'),
   });
 
 export function faltaExpresion(ficha: Ficha, anterior: Ficha | null): ErrorDeL {
   const detras = anterior === null ? '' : ` después de ${decirFicha(anterior)}`;
+  const separadas = anterior !== null && estanSeparadas(anterior, ficha);
   return error({
     codigo: 'falta-expresion',
     mensaje:
       ficha.clase === 'fin'
         ? `El programa se acaba y falta un valor${detras}.`
-        : `Falta un valor${detras}, y hay ${decirFicha(ficha)}.`,
+        : `Falta un valor${detras}${separadas ? '' : `, y hay ${decirFicha(ficha)}`}.`,
     motivo:
       'Aquí tiene que ir algo que valga algo: un número, un texto, un nombre, una operación o una llamada.',
     sugerencia: 'Escribe el valor que falta o quita lo que sobra.',
-    tramo: ficha.tramo,
+    tramo: separadas ? tramoVacio(anterior.tramo.fin) : ficha.tramo,
   });
 }
 
@@ -105,6 +152,43 @@ export const dosValoresSeguidos = (anterior: Ficha, ficha: Ficha): ErrorDeL =>
     motivo: 'Dos valores seguidos no significan nada en L. Entre ellos va un operador, una coma o un `;`.',
     sugerencia: 'Si es una operación, escribe el operador. Si son dos sentencias, sepáralas con `;`.',
     tramo: unirTramos(anterior.tramo, ficha.tramo),
+  });
+
+const PORQUE_SOBRA: Readonly<Partial<Record<Ficha['clase'], readonly [motivo: string, sugerencia: string]>>> =
+  {
+    ',': [
+      'La coma separa los argumentos de una llamada, los parámetros y los campos, y aquí no hay ninguna lista abierta.',
+      'Si declaras varias variables, cada una lleva su `sea` y su `;`. Para guardar varios valores juntos se usa una `estructura`.',
+    ],
+    '..': [
+      'Un rango no es un valor: solo puede ir en un `para`, detrás de `en`.',
+      'Escribe el bucle, como en `para i en 0..10 { … }`, o guarda los dos límites por separado.',
+    ],
+  };
+
+/** Detrás de un valor hay algo que no es ni otro valor ni un operador. */
+export function sobra(ficha: Ficha): ErrorDeL {
+  const [motivo, sugerencia] = PORQUE_SOBRA[ficha.clase] ?? [
+    'Detrás de un valor va un operador, o el `;` que termina la sentencia.',
+    'Bórralo, o revisa lo que hay justo antes.',
+  ];
+  return error({
+    codigo: 'sobra',
+    mensaje: `Aquí sobra ${decirFicha(ficha)}.`,
+    motivo,
+    sugerencia,
+    tramo: ficha.tramo,
+  });
+}
+
+/** `a = b = 3;` y `f(a = 1)` fuera de una comparación. */
+export const asignacionComoValor = (tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'asignacion-como-valor',
+    mensaje: 'Aquí hace falta un valor, y dar valor a una variable no devuelve ninguno.',
+    motivo: 'En C, `b = 3` vale 3 y se puede usar dentro de otra cosa. En L es una sentencia, y va sola.',
+    sugerencia: 'Escribe cada asignación en su sentencia. Si querías comparar, usa `==`.',
+    tramo,
   });
 
 export const comparacionEncadenada = (primero: string, segundo: string, tramo: Tramo): ErrorDeL =>
@@ -190,6 +274,19 @@ export const fueraDeFuncion = (tramo: Tramo, arreglo: Arreglo | null): ErrorDeL 
     arreglo,
   });
 
+const QUE_VA_FUERA = { estructura: 'Las estructuras', regla: 'Las reglas' } as const;
+
+/** Una `estructura` o una `regla` escrita dentro de una función. */
+export const declaracionDentroDeFuncion = (que: 'estructura' | 'regla', cabecera: Tramo): ErrorDeL =>
+  error({
+    codigo: 'declaracion-dentro-de-funcion',
+    mensaje: `${QUE_VA_FUERA[que]} se declaran fuera de las funciones.`,
+    motivo:
+      'Dentro de una función solo hay sentencias. Lo que se declara fuera lo ve todo lo que viene después.',
+    sugerencia: 'Llévala entera por encima de la función.',
+    tramo: cabecera,
+  });
+
 export const funcionDentroDeFuncion = (nombre: string, cabecera: Tramo, cuerpo: Tramo): ErrorDeL =>
   error({
     codigo: 'funcion-dentro-de-funcion',
@@ -217,6 +314,57 @@ export const palabraDeOtroLenguaje = (ficha: Ficha, enL: string): ErrorDeL =>
     arreglo: cambiar(ficha.tramo, enL),
   });
 
+/** Una palabra a medias o con una letra cambiada: `devuel`, `fnn`. */
+export const palabraMalEscrita = (ficha: Ficha, parecida: string): ErrorDeL =>
+  error({
+    codigo: 'palabra-mal-escrita',
+    mensaje: `${codigo(ficha.lexema)} no existe.`,
+    motivo: 'No es ninguna palabra de L, y en el programa no se declara nada que se llame así.',
+    sugerencia: `¿Querías escribir ${codigo(parecida)}?`,
+    tramo: ficha.tramo,
+    arreglo: cambiar(ficha.tramo, parecida),
+  });
+
+/** `Ent x = 5;` o `int f(…)`: el tipo delante, como en C o en Java. */
+export function tipoDelante(tipo: string, deQue: Ficha, delante: Ficha, esFuncion: boolean): ErrorDeL {
+  const tramo = unirTramos(delante.tramo, deQue.tramo);
+  const { lexema } = deQue;
+  const nuevo = `sea ${lexema}: ${tipo}`;
+  const cabecera = tipo === 'Nada' ? `fn ${lexema}(…) { … }` : `fn ${lexema}(…) -> ${tipo} { … }`;
+  return error({
+    codigo: 'tipo-delante',
+    mensaje: 'En L el tipo va detrás del nombre.',
+    motivo: esFuncion
+      ? 'Una función empieza por `fn`, y lo que devuelve se dice al final de su cabecera, detrás de `->`.'
+      : 'Una variable empieza por `sea`, o por `var` si va a cambiar, y el tipo va detrás de `:`. Muchas veces ni hace falta.',
+    sugerencia: `Escribe ${codigo(esFuncion ? cabecera : `${nuevo} = …;`)}.`,
+    tramo,
+    arreglo: esFuncion ? null : cambiar(tramo, nuevo),
+  });
+}
+
+/** `fn f(n: Ent) Ent {` o `fn f(n: Ent): Ent {`. `escrito` es el `:`, o el hueco si no hay nada. */
+export const faltaFlecha = (escrito: Tramo): ErrorDeL =>
+  error({
+    codigo: 'falta-flecha',
+    mensaje: 'Delante de lo que devuelve una función va `->`.',
+    motivo:
+      'Detrás de los paréntesis va lo que devuelve la función. El `:` se pone con los nombres, para decir su tipo.',
+    sugerencia: 'Escribe `->` entre el paréntesis y el tipo.',
+    tramo: escrito,
+    arreglo: cambiar(escrito, ' ->', 'Escribir `->`'),
+  });
+
+/** `for (int i = 0; i < 3; i++) {` y `para (i en 0..3) {`. */
+export const bucleDeC = (tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'bucle-de-c',
+    mensaje: 'El `para` de L se escribe sin paréntesis.',
+    motivo: 'Solo sabe recorrer un rango de enteros de uno en uno, así que no lleva condición ni incremento.',
+    sugerencia: 'Escribe la variable y los dos límites: `para i en 0..10 { … }` da diez vueltas, de 0 a 9.',
+    tramo,
+  });
+
 export const bucleSinFinal = (ficha: Ficha): ErrorDeL =>
   error({
     codigo: 'bucle-sin-final',
@@ -240,9 +388,9 @@ export const rangoConFinal = (tramo: Tramo): ErrorDeL =>
 export const demasiadoAnidado = (limite: number, tramo: Tramo): ErrorDeL =>
   error({
     codigo: 'demasiado-anidado',
-    mensaje: `Aquí hay más de ${limite} niveles, unos dentro de otros.`,
+    mensaje: `Esto tiene más de ${limite} niveles.`,
     motivo:
-      'El analizador se llama a sí mismo en cada nivel. Sin un límite, un programa podría agotar la pila del propio compilador.',
+      'Cada paréntesis, cada bloque, cada operación de una cadena y cada `sino si` suma un nivel al árbol del programa. Las etapas que lo recorren guardan en su pila los que tienen abiertos, y sin un límite la agotarían.',
     sugerencia: 'Guarda una parte en un nombre con `sea`, o llévala a otra función.',
     tramo,
   });

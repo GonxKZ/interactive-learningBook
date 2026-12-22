@@ -1,4 +1,4 @@
-(caracter-desconocido) Error de léxico en la línea 1, columna 12. L no usa el carácter `@`.
+(caracter-desconocido) Error de léxico en la línea 1, columna 12. L no usa el carácter `@` (U+0040).
 1 | sea a = 1; @
                ^
 Un programa se escribe con las letras del español, cifras, `_`, textos entre comillas y los símbolos de L.
@@ -34,8 +34,57 @@ Escribe `no`.
 (comilla-simple) Error de léxico en la línea 1, columna 1. L no usa la comilla simple.
 1 | '
     ^
-Los textos van siempre entre comillas dobles.
+Los textos van siempre entre comillas dobles, aunque tengan una sola letra.
 Escribe `"así"`.
+
+(comilla-simple) Error de léxico en la línea 1, columna 9. L no usa la comilla simple.
+1 | sea a = 'hola';
+            ^^^^^^
+Los textos van siempre entre comillas dobles, aunque tengan una sola letra.
+Cambia las dos comillas por `"`.
+[Poner comillas dobles]
+
+(comilla-simple) Error de léxico en la línea 1, columna 9. L no usa la comilla simple.
+1 | sea a = 'di "sí"';
+            ^^^^^^^^^
+Los textos van siempre entre comillas dobles, aunque tengan una sola letra.
+Cambia las dos comillas por `"`.
+[Poner comillas dobles]
+
+(caracter-invisible) Error de léxico en la línea 1, columna 6. Aquí hay algo que no se ve, U+200B.
+1 | sea a​ = 1;
+         ^
+Es un carácter que no dibuja nada. Suele llegar al copiar el programa de una página web o de un chat.
+Bórralo. Como no se distingue, lo más rápido es borrar también las letras de los lados y volver a escribirlas.
+[Quitarlo]
+
+(caracter-invisible) Error de léxico en la línea 1, columna 6. Aquí hay una tilde suelta, U+0301.
+1 | sea x́ = 1;
+         ^
+Unicode puede guardar la letra y su tilde por separado. Esta no hace pareja con ninguna letra de L.
+Bórralo. Como no se distingue, lo más rápido es borrar también las letras de los lados y volver a escribirlas.
+[Quitarlo]
+
+(letra-de-otro-alfabeto) Error de léxico en la línea 1, columna 5. En esta palabra hay algo que parece `c` y es otro carácter, U+0441.
+1 | sea сasa = 1;
+        ^^^^
+Es del alfabeto cirílico. A la vista son casi iguales, y para L son dos caracteres distintos.
+Vuelve a escribir `casa` con el teclado.
+[Escribir `casa`]
+
+(letra-de-otro-alfabeto) Error de léxico en la línea 1, columna 5. En esta palabra hay algo que parece `O` y es otro carácter, U+039F.
+1 | sea Οla = 1;
+        ^^^
+Es del alfabeto griego. A la vista son casi iguales, y para L son dos caracteres distintos.
+Vuelve a escribir `Ola` con el teclado.
+[Escribir `Ola`]
+
+(letra-de-otro-alfabeto) Error de léxico en la línea 1, columna 5. En esta palabra hay algo que parece `a` y es otro carácter, U+FF41.
+1 | sea ａ = 1;
+        ^
+Es de ancho completo, de los que se usan al escribir en chino o en japonés. A la vista son casi iguales, y para L son dos caracteres distintos.
+Vuelve a escribir `a` con el teclado.
+[Escribir `a`]
 
 (guion-bajo-suelto) Error de léxico en la línea 1, columna 9. En `1_` hay un guion bajo que no separa dos cifras.
 1 | sea a = 1_;
@@ -76,6 +125,66 @@ Si te sirve un valor aproximado, escríbelo con decimales y será un `Num`. El m
             ^^^^^
 Detrás de la `e` va la potencia de diez, con su signo si hace falta.
 Complétalo como en `6.02e23` o `1.0e-9`.
+
+(entero-en-otra-base) Error de léxico en la línea 1, columna 9. `0xFF` está en hexadecimal, y L solo lee números decimales.
+1 | sea a = 0xFF;
+            ^^^^
+En C y en otros lenguajes, `0x` avisa de que las cifras que siguen están en hexadecimal.
+En decimal es `255`.
+[Escribir `255`]
+
+(entero-en-otra-base) Error de léxico en la línea 1, columna 9. `0b101` está en binario, y L solo lee números decimales.
+1 | sea a = 0b101;
+            ^^^^^
+En C y en otros lenguajes, `0b` avisa de que las cifras que siguen están en binario.
+En decimal es `5`.
+[Escribir `5`]
+
+(entero-en-otra-base) Error de léxico en la línea 1, columna 9. `0o17` está en octal, y L solo lee números decimales.
+1 | sea a = 0o17;
+            ^^^^
+En C y en otros lenguajes, `0o` avisa de que las cifras que siguen están en octal.
+En decimal es `15`.
+[Escribir `15`]
+
+(entero-en-otra-base) Error de léxico en la línea 1, columna 9. `0xFFFFFFFFFFFFFFFF` está en hexadecimal, y L solo lee números decimales.
+1 | sea a = 0xFFFFFFFFFFFFFFFF;
+            ^^^^^^^^^^^^^^^^^^
+En C y en otros lenguajes, `0x` avisa de que las cifras que siguen están en hexadecimal.
+Ese número no cabe en un `Ent`.
+
+(real-incompleto) Error de léxico en la línea 1, columna 9. Al número `1e5` le falta el punto.
+1 | sea a = 1e5;
+            ^^^
+Un `Num` lleva siempre un punto con cifras a los dos lados, también si tiene exponente.
+Escribe `1.0e5`.
+[Escribir `1.0e5`]
+
+(real-incompleto) Error de léxico en la línea 1, columna 9. Al número `.5` le faltan cifras.
+1 | sea a = .5;
+            ^^
+Un `Num` lleva siempre un punto con cifras a los dos lados, también si tiene exponente.
+Escribe `0.5`.
+[Escribir `0.5`]
+
+(real-incompleto) Error de léxico en la línea 1, columna 9. Al número `5.` le faltan cifras.
+1 | sea a = 5.;
+            ^^
+Un `Num` lleva siempre un punto con cifras a los dos lados, también si tiene exponente.
+Escribe `5.0`.
+[Escribir `5.0`]
+
+(numero-con-letras) Error de léxico en la línea 1, columna 9. `3u` no es un número ni un nombre.
+1 | sea a = 3u;
+            ^^
+Un número solo lleva cifras, un punto y `_`, y un nombre no puede empezar por una cifra.
+Quita `u`. Si querías multiplicar, escribe `3 * u`.
+
+(numero-con-letras) Error de léxico en la línea 1, columna 24. `2x` no es un número ni un nombre.
+1 | fn f(x: Ent) { sea a = 2x; }
+                           ^^
+Un número solo lleva cifras, un punto y `_`, y un nombre no puede empezar por una cifra.
+Quita `x`. Si querías multiplicar, escribe `2 * x`.
 
 (texto-sin-cerrar) Error de léxico en la línea 1, columna 9. Este texto no tiene la comilla del final.
 1 | sea a = "hola;
@@ -122,6 +231,20 @@ Suele llegar al copiar el programa de un libro o de una página web.
 Escribe `"hola"` con el teclado.
 [Escribir `"hola"`]
 
+(simbolo-de-imprenta) Error de léxico en la línea 1, columna 14. Aquí hay `”`, que se parece a `"` y es otro carácter.
+1 | sea a = "hola”;
+                 ^
+Suele llegar al copiar el programa de un libro o de una página web.
+Escribe `"` con el teclado.
+[Escribir `"`]
+
+(simbolo-de-imprenta) Error de léxico en la línea 1, columna 10. Aquí hay `；`, que se parece a `;` y es otro carácter.
+1 | sea a = 1；
+             ^
+Suele llegar al copiar el programa de un libro o de una página web.
+Escribe `;` con el teclado.
+[Escribir `;`]
+
 (espacio-raro) Error de léxico en la línea 1, columna 4. Aquí hay un espacio que no es el de la barra espaciadora.
 1 | sea a = 1;
        ^
@@ -132,6 +255,12 @@ Bórralo y pulsa la barra espaciadora.
 (corchete) Error de léxico en la línea 1, columna 12. L no usa corchetes, y aquí hay `[]`.
 1 | sea a = 1; []
                ^^
+En otros lenguajes sirven para las listas y los arrays. L no tiene ni unas ni otros.
+Si querías agrupar una operación, usa paréntesis.
+
+(corchete) Error de léxico en la línea 1, columna 9. L no usa corchetes, y aquí hay `[…]`.
+1 | sea a = [1, 2, 3, 4, 5];
+            ^^^^^^^^^^^^^^^
 En otros lenguajes sirven para las listas y los arrays. L no tiene ni unas ni otros.
 Si querías agrupar una operación, usa paréntesis.
 
@@ -163,10 +292,17 @@ Un comentario va desde `#` hasta el final de la línea.
 Llévalo al final de la línea o a una línea aparte, y empiézalo por `#`.
 
 (comentario-de-c) Error de léxico en la línea 2, columna 1. Los comentarios de L no empiezan por `/*`.
-2 | /**uno */dos**/
+2 | /**uno */ # dos**/
     ^^^^^^^^^
 Un comentario va desde `#` hasta el final de la línea.
 Llévalo al final de la línea o a una línea aparte, y empiézalo por `#`.
+
+(comentario-sin-cerrar) Error de léxico en la línea 2, columna 1. Este comentario empieza por `/*` y no se cierra nunca.
+2 | /* nota
+    ^^^^^^^
+Esa forma de escribir comentarios es de C. En L un comentario va desde `#` hasta el final de la línea.
+Empieza por `#` cada línea del comentario.
+[Escribir `#`]
 
 (comentario-de-c) Error de léxico en la línea 1, columna 12. Los comentarios de L no empiezan por `/*`.
 1 | sea a = 1; /**uno **/  
@@ -205,15 +341,100 @@ Pon `,` o `)` antes de `2`.
 Un bucle se escribe así: `para i en 0..10 { … }`.
 Pon `en` antes de `0`.
 
+(inesperado) Error de sintaxis en la línea 1, columna 12. Aquí va el nombre de la estructura y hay `{`.
+1 | estructura { a: Ent }
+               ^
+Una estructura se declara así: `estructura Punto { x: Num, y: Num }`.
+Pon el nombre de la estructura antes de `{`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 16. Aquí va el nombre de un campo y hay `:`.
+1 | estructura P { : Ent }
+                   ^
+Una estructura se declara así: `estructura Punto { x: Num, y: Num }`.
+Pon el nombre de un campo antes de `:`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 7. Aquí va el nombre de la regla y hay `(`.
+1 | regla (p: Particula) {}
+          ^
+Una regla se declara así: `regla cae(p: Particula, dt: Num) -> Particula { … }`.
+Pon el nombre de la regla antes de `(`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 4. Aquí va el nombre de la función y hay `(`.
+1 | fn (a: Ent) {}
+       ^
+Una función se declara así: `fn doble(n: Ent) -> Ent { devuelve 2 * n; }`.
+Pon el nombre de la función antes de `(`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 6. Aquí va el nombre de un parámetro y hay `:`.
+1 | fn f(: Ent) {}
+         ^
+Una función se declara así: `fn doble(n: Ent) -> Ent { devuelve 2 * n; }`.
+Pon el nombre de un parámetro antes de `:`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 9. Aquí va un tipo y hay `1`.
+1 | fn f(a: 1) {}
+            ^
+Un tipo es `Ent`, `Num`, `Bool`, `Texto`, el nombre de una estructura o `fn(Ent) -> Ent`.
+Pon un tipo antes de `1`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 15. Aquí va el nombre de la variable y hay `1`.
+1 | fn f() { para 1 en 0..3 {} }
+                  ^
+Un bucle se escribe así: `para i en 0..10 { … }`.
+Pon el nombre de la variable antes de `1`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 38. Aquí va el nombre del campo y hay `1`.
+1 | fn f(p: Particula) { escribe(texto(p.1)); }
+                                         ^
+Un campo se lee con un punto y su nombre: `p.x`.
+Pon el nombre del campo antes de `1`.
+
+(inesperado) Error de sintaxis en la línea 2, columna 13. Aquí va el nombre de un campo y hay `1`.
+2 | sea p = P { 1 };
+                ^
+Los campos de una estructura se dan con su nombre: `Punto { x: 1.0, y: 2.0 }`.
+Pon el nombre de un campo antes de `1`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 7. Falta `{` detrás de `)`.
+1 | fn f()
+          ^
+Las sentencias de un `si`, de un `para` y de una función van entre llaves.
+Escribe `{` detrás de `)`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 8. Aquí va `{` y hay `escribe`.
+1 | fn f() escribe("a");
+           ^^^^^^^
+Las sentencias de un `si`, de un `para` y de una función van entre llaves.
+Pon `{` antes de `escribe`.
+
+(inesperado) Error de sintaxis en la línea 1, columna 22. Aquí va `{` y hay `escribe`.
+1 | fn f(a: Bool) { si a escribe("b"); }
+                         ^^^^^^^
+Las sentencias de un `si`, de un `para` y de una función van entre llaves.
+Pon `{` antes de `escribe`.
+
 (nombre-reservado) Error de sintaxis en la línea 1, columna 5. `si` es una palabra de L y no puede ser un nombre.
 1 | sea si = 1;
         ^^
 Aquí va el nombre de la variable. Las palabras reservadas ya tienen un significado, y L no sabría cuál de los dos usas.
 Elige otro nombre.
 
+(nombre-reservado) Error de sintaxis en la línea 1, columna 12. `si` es una palabra de L y no puede ser un nombre.
+1 | estructura si { a: Ent }
+               ^^
+Aquí va el nombre de la estructura. Las palabras reservadas ya tienen un significado, y L no sabría cuál de los dos usas.
+Elige otro nombre.
+
 (falta-punto-y-coma) Error de sintaxis en la línea 1, columna 10. Falta `;` después de `1`.
 1 | sea a = 1
              ^
+Los saltos de línea no significan nada en L. Lo que separa una sentencia de otra es el `;`.
+Ponlo al final de la sentencia.
+[Poner `;`]
+
+(falta-punto-y-coma) Error de sintaxis en la línea 3, columna 12. Falta `;` después de `1`.
+3 |   sea a = 1
+               ^
 Los saltos de línea no significan nada en L. Lo que separa una sentencia de otra es el `;`.
 Ponlo al final de la sentencia.
 [Poner `;`]
@@ -244,6 +465,44 @@ Este `(` sigue abierto.
 1 | fn f(
         ^
 [Poner `)`]
+
+(cierre-cambiado) Error de sintaxis en la línea 1, columna 21. Esto se abre con `(` y se cierra con `}`.
+1 | fn f() { escribe("a"}; }
+                        ^
+Un paréntesis se cierra con otro paréntesis, y una llave, con otra llave.
+Escribe `)`.
+Aquí se abre.
+1 | fn f() { escribe("a"}; }
+                    ^
+[Escribir `)`]
+
+(cierre-cambiado) Error de sintaxis en la línea 1, columna 24. Esto se abre con `(` y se cierra con `}`.
+1 | fn f() { sea a = (1 + 2}; }
+                           ^
+Un paréntesis se cierra con otro paréntesis, y una llave, con otra llave.
+Escribe `)`.
+Aquí se abre.
+1 | fn f() { sea a = (1 + 2}; }
+                     ^
+[Escribir `)`]
+
+(cierre-adelantado) Error de sintaxis en la línea 2, columna 17. La función se acaba en esta `}`, y lo que viene detrás se queda fuera.
+2 |   si cierto { } }
+                    ^
+Fuera de las funciones solo se declara, y más abajo hay una `}` que ya no cierra nada.
+Cuenta las llaves de la función desde el principio: sobra una `}` o falta una `{`.
+Esta `}` no cierra nada.
+4 | }
+    ^
+
+(cierre-adelantado) Error de sintaxis en la línea 2, columna 17. La función se acaba en esta `}`, y lo que viene detrás se queda fuera.
+2 |   si cierto { } }
+                    ^
+Fuera de las funciones solo se declara, y más abajo hay una `}` que ya no cierra nada.
+Cuenta las llaves de la función desde el principio: sobra una `}` o falta una `{`.
+Esta `}` no cierra nada.
+4 | }
+    ^
 
 (sin-cerrar) Error de sintaxis en la línea 1, columna 15. Falta `)` antes de `;`.
 1 | sea a = (1 + 2;
@@ -279,6 +538,20 @@ Todo lo que se había abierto antes ya está cerrado.
 Bórralo, o busca más arriba dónde falta abrir.
 [Quitar `)`]
 
+(cierre-de-mas) Error de sintaxis en la línea 1, columna 11. Estos 3 cierres no cierran nada.
+1 | fn f() {} } } )
+              ^^^^^
+Todo lo que se había abierto antes ya está cerrado.
+Bórralos, o busca más arriba dónde falta abrir.
+[Quitarlos]
+
+(cierre-de-mas) Error de sintaxis en la línea 1, columna 20. Este `}` no cierra nada.
+1 | fn f() { sea a = 1 }; }
+                       ^
+Todo lo que se había abierto antes ya está cerrado.
+Bórralo, o busca más arriba dónde falta abrir.
+[Quitar `}`]
+
 (falta-expresion) Error de sintaxis en la línea 1, columna 13. Falta un valor después de `+`, y hay `;`.
 1 | sea a = 1 + ;
                 ^
@@ -303,6 +576,48 @@ Si es una operación, escribe el operador. Si son dos sentencias, sepáralas con
 Dos valores seguidos no significan nada en L. Entre ellos va un operador, una coma o un `;`.
 Si es una operación, escribe el operador. Si son dos sentencias, sepáralas con `;`.
 
+(dos-valores-seguidos) Error de sintaxis en la línea 1, columna 20. Entre `a` y `1` falta algo.
+1 | fn f(a: Bool) { si a 1 {} }
+                       ^^^
+Dos valores seguidos no significan nada en L. Entre ellos va un operador, una coma o un `;`.
+Si es una operación, escribe el operador. Si son dos sentencias, sepáralas con `;`.
+
+(sobra) Error de sintaxis en la línea 1, columna 10. Aquí sobra `,`.
+1 | sea a = 1, b = 2;
+             ^
+La coma separa los argumentos de una llamada, los parámetros y los campos, y aquí no hay ninguna lista abierta.
+Si declaras varias variables, cada una lleva su `sea` y su `;`. Para guardar varios valores juntos se usa una `estructura`.
+
+(sobra) Error de sintaxis en la línea 1, columna 11. Aquí sobra `,`.
+1 | sea a = (1, 2);
+              ^
+La coma separa los argumentos de una llamada, los parámetros y los campos, y aquí no hay ninguna lista abierta.
+Si declaras varias variables, cada una lleva su `sea` y su `;`. Para guardar varios valores juntos se usa una `estructura`.
+
+(sobra) Error de sintaxis en la línea 1, columna 10. Aquí sobra `..`.
+1 | sea a = 1..5;
+             ^^
+Un rango no es un valor: solo puede ir en un `para`, detrás de `en`.
+Escribe el bucle, como en `para i en 0..10 { … }`, o guarda los dos límites por separado.
+
+(sobra) Error de sintaxis en la línea 1, columna 11. Aquí sobra `:`.
+1 | sea a = 1 : 2;
+              ^
+Detrás de un valor va un operador, o el `;` que termina la sentencia.
+Bórralo, o revisa lo que hay justo antes.
+
+(asignacion-como-valor) Error de sintaxis en la línea 1, columna 38. Aquí hace falta un valor, y dar valor a una variable no devuelve ninguno.
+1 | fn f() { var a = 1; var b = 2; a = b = 3; }
+                                         ^
+En C, `b = 3` vale 3 y se puede usar dentro de otra cosa. En L es una sentencia, y va sola.
+Escribe cada asignación en su sentencia. Si querías comparar, usa `==`.
+
+(asignacion-como-valor) Error de sintaxis en la línea 1, columna 31. Aquí hace falta un valor, y dar valor a una variable no devuelve ninguno.
+1 | fn f() { var a = 1; sea b = a += 3; }
+                                  ^^
+En C, `b = 3` vale 3 y se puede usar dentro de otra cosa. En L es una sentencia, y va sola.
+Escribe cada asignación en su sentencia. Si querías comparar, usa `==`.
+
 (comparacion-encadenada) Error de sintaxis en la línea 1, columna 15. `<` y `<` no se pueden encadenar.
 1 | sea a = 1 < 2 < 3;
                   ^
@@ -312,6 +627,13 @@ Escribe las dos comparaciones y únelas con `y`, como en `1 < x y x < 3`.
 (igual-por-comparacion) Error de sintaxis en la línea 1, columna 21. Aquí va una comparación, y `=` no compara.
 1 | fn f(x: Ent) { si x = 0 {} }
                         ^
+Un solo `=` da valor a una variable y es una sentencia entera. Para comparar se escribe `==`.
+Escribe `==`.
+[Escribir `==`]
+
+(igual-por-comparacion) Error de sintaxis en la línea 1, columna 22. Aquí va una comparación, y `=` no compara.
+1 | fn f(x: Ent) { si (x = 0) {} }
+                         ^
 Un solo `=` da valor a una variable y es una sentencia entera. Para comparar se escribe `==`.
 Escribe `==`.
 [Escribir `==`]
@@ -337,6 +659,13 @@ En la condición de un `si` y en los límites de un `para`, la primera `{` empie
 Rodea la estructura con paréntesis.
 [Poner los paréntesis]
 
+(llave-de-estructura) Error de sintaxis en la línea 2, columna 21. Aquí la llave abre el bloque; si `… con {…}` es una estructura, ponla entre paréntesis.
+2 | fn f() { si q() con { x: 1.0 }.x > 0.0 {} }
+                        ^
+En la condición de un `si` y en los límites de un `para`, la primera `{` empieza el bloque. Rust tiene la misma regla.
+Rodea la estructura con paréntesis.
+[Poner los paréntesis]
+
 (campo-no-cambia) Error de sintaxis en la línea 1, columna 22. Solo se puede dar valor a una variable, y esto no lo es.
 1 | fn f() { var p = p0; p.x = 1.0; }
                          ^^^^^^^^^
@@ -347,6 +676,26 @@ Guarda la copia en una variable: `p = p con { x: 1.0 };`.
 (campo-no-cambia) Error de sintaxis en la línea 1, columna 10. Solo se puede dar valor a una variable, y esto no lo es.
 1 | fn f() { f() = 1; }
              ^^^^^^^
+Las estructuras de L no cambian: para tener otra `x` se hace una copia con `p con { x: 1.0 }`.
+Guarda la copia en una variable: `p = p con { x: 1.0 };`.
+
+(campo-no-cambia) Error de sintaxis en la línea 1, columna 22. Solo se puede dar valor a una variable, y esto no lo es.
+1 | fn f() { var p = p0; p.x += 1.0; }
+                         ^^^^^^^^^^
+Las estructuras de L no cambian: para tener otra `x` se hace una copia con `p con { x: 1.0 }`.
+Guarda la copia en una variable: `p = p con { x: 1.0 };`.
+[Hacer una copia con `con`]
+
+(campo-no-cambia) Error de sintaxis en la línea 1, columna 22. Solo se puede dar valor a una variable, y esto no lo es.
+1 | fn f() { var p = p0; p.edad++; }
+                         ^^^^^^^^
+Las estructuras de L no cambian: para tener otra `x` se hace una copia con `p con { x: 1.0 }`.
+Guarda la copia en una variable: `p = p con { x: 1.0 };`.
+[Hacer una copia con `con`]
+
+(campo-no-cambia) Error de sintaxis en la línea 1, columna 10. Solo se puede dar valor a una variable, y esto no lo es.
+1 | fn f() { a.b.c -= 1; }
+             ^^^^^^^^^^
 Las estructuras de L no cambian: para tener otra `x` se hace una copia con `p con { x: 1.0 }`.
 Guarda la copia en una variable: `p = p con { x: 1.0 };`.
 
@@ -398,6 +747,18 @@ Escríbelo dentro de `fn principal() { … }`, que es la función que se ejecuta
 Fuera de las funciones solo se declara, con `sea`, `fn`, `regla` o `estructura`. Nada se ejecuta por estar ahí.
 Escríbelo dentro de `fn principal() { … }`, que es la función que se ejecuta.
 
+(declaracion-dentro-de-funcion) Error de sintaxis en la línea 2, columna 3. Las estructuras se declaran fuera de las funciones.
+2 |   estructura P { a: Ent }
+      ^^^^^^^^^^^^
+Dentro de una función solo hay sentencias. Lo que se declara fuera lo ve todo lo que viene después.
+Llévala entera por encima de la función.
+
+(declaracion-dentro-de-funcion) Error de sintaxis en la línea 2, columna 3. Las reglas se declaran fuera de las funciones.
+2 |   regla r(p: Particula) {};
+      ^^^^^^^
+Dentro de una función solo hay sentencias. Lo que se declara fuera lo ve todo lo que viene después.
+Llévala entera por encima de la función.
+
 (funcion-dentro-de-funcion) Error de sintaxis en la línea 1, columna 10. Dentro de una función, las demás se declaran con `sea`.
 1 | fn f() { fn g() {} }
              ^^^^
@@ -412,8 +773,189 @@ Lo que otros lenguajes llaman `if`, aquí es `si`.
 Escribe `si`.
 [Escribir `si`]
 
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 10. En L no existe `const`.
+1 | fn f() { const a = 1; }
+             ^^^^^
+Lo que otros lenguajes llaman `const`, aquí es `sea`.
+Escribe `sea`.
+[Escribir `sea`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 1. En L no existe `function`.
+1 | function f() {}
+    ^^^^^^^^
+Lo que otros lenguajes llaman `function`, aquí es `fn`.
+Escribe `fn`.
+[Escribir `fn`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 1. En L no existe `func`.
+1 | func f() {}
+    ^^^^
+Lo que otros lenguajes llaman `func`, aquí es `fn`.
+Escribe `fn`.
+[Escribir `fn`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 23. En L no existe `elif`.
+1 | fn f() { si cierto {} elif falso {} }
+                          ^^^^
+Lo que otros lenguajes llaman `elif`, aquí es `sino si`.
+Escribe `sino si`.
+[Escribir `sino si`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 10. En L no existe `elif`.
+1 | fn f() { elif falso {} }
+             ^^^^
+Lo que otros lenguajes llaman `elif`, aquí es `sino si`.
+Escribe `sino si`.
+[Escribir `sino si`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 1. En L no existe `class`.
+1 | class P {}
+    ^^^^^
+Lo que otros lenguajes llaman `class`, aquí es `estructura`.
+Escribe `estructura`.
+[Escribir `estructura`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 10. En L no existe `print`.
+1 | fn f() { print "a"; }
+             ^^^^^
+Lo que otros lenguajes llaman `print`, aquí es `escribe`.
+Escribe `escribe`.
+[Escribir `escribe`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 16. En L no existe `and`.
+1 | sea a = cierto and falso;
+                   ^^^
+Lo que otros lenguajes llaman `and`, aquí es `y`.
+Escribe `y`.
+[Escribir `y`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 16. En L no existe `or`.
+1 | sea a = cierto or falso;
+                   ^^
+Lo que otros lenguajes llaman `or`, aquí es `o`.
+Escribe `o`.
+[Escribir `o`]
+
+(palabra-de-otro-lenguaje) Error de sintaxis en la línea 1, columna 9. En L no existe `not`.
+1 | sea a = not cierto;
+            ^^^
+Lo que otros lenguajes llaman `not`, aquí es `no`.
+Escribe `no`.
+[Escribir `no`]
+
+(palabra-mal-escrita) Error de sintaxis en la línea 1, columna 17. `devuel` no existe.
+1 | fn f() -> Ent { devuel 1; }
+                    ^^^^^^
+No es ninguna palabra de L, y en el programa no se declara nada que se llame así.
+¿Querías escribir `devuelve`?
+[Escribir `devuelve`]
+
+(palabra-mal-escrita) Error de sintaxis en la línea 1, columna 10. `devuel` no existe.
+1 | fn f() { devuel }
+             ^^^^^^
+No es ninguna palabra de L, y en el programa no se declara nada que se llame así.
+¿Querías escribir `devuelve`?
+[Escribir `devuelve`]
+
+(palabra-mal-escrita) Error de sintaxis en la línea 1, columna 1. `estruct` no existe.
+1 | estruct
+    ^^^^^^^
+No es ninguna palabra de L, y en el programa no se declara nada que se llame así.
+¿Querías escribir `estructura`?
+[Escribir `estructura`]
+
+(palabra-mal-escrita) Error de sintaxis en la línea 1, columna 1. `fnn` no existe.
+1 | fnn principal() {
+    ^^^
+No es ninguna palabra de L, y en el programa no se declara nada que se llame así.
+¿Querías escribir `fn`?
+[Escribir `fn`]
+
+(tipo-delante) Error de sintaxis en la línea 1, columna 1. En L el tipo va detrás del nombre.
+1 | Ent x = 5;
+    ^^^^^
+Una variable empieza por `sea`, o por `var` si va a cambiar, y el tipo va detrás de `:`. Muchas veces ni hace falta.
+Escribe `sea x: Ent = …;`.
+[Escribir `sea x: Ent`]
+
+(tipo-delante) Error de sintaxis en la línea 1, columna 10. En L el tipo va detrás del nombre.
+1 | fn f() { float x = 5.0; }
+             ^^^^^^^
+Una variable empieza por `sea`, o por `var` si va a cambiar, y el tipo va detrás de `:`. Muchas veces ni hace falta.
+Escribe `sea x: Num = …;`.
+[Escribir `sea x: Num`]
+
+(tipo-delante) Error de sintaxis en la línea 2, columna 1. En L el tipo va detrás del nombre.
+2 | P p = P {};
+    ^^^
+Una variable empieza por `sea`, o por `var` si va a cambiar, y el tipo va detrás de `:`. Muchas veces ni hace falta.
+Escribe `sea p: P = …;`.
+[Escribir `sea p: P`]
+
+(tipo-delante) Error de sintaxis en la línea 1, columna 1. En L el tipo va detrás del nombre.
+1 | int f(n: Ent) { devuelve n; }
+    ^^^^^
+Una función empieza por `fn`, y lo que devuelve se dice al final de su cabecera, detrás de `->`.
+Escribe `fn f(…) -> Ent { … }`.
+
+(tipo-delante) Error de sintaxis en la línea 1, columna 1. En L el tipo va detrás del nombre.
+1 | void f() {}
+    ^^^^^^
+Una función empieza por `fn`, y lo que devuelve se dice al final de su cabecera, detrás de `->`.
+Escribe `fn f(…) { … }`.
+
+(falta-flecha) Error de sintaxis en la línea 1, columna 13. Delante de lo que devuelve una función va `->`.
+1 | fn f(n: Ent) Ent { devuelve n; }
+                ^
+Detrás de los paréntesis va lo que devuelve la función. El `:` se pone con los nombres, para decir su tipo.
+Escribe `->` entre el paréntesis y el tipo.
+[Escribir `->`]
+
+(falta-flecha) Error de sintaxis en la línea 1, columna 13. Delante de lo que devuelve una función va `->`.
+1 | fn f(n: Ent): Ent { devuelve n; }
+                ^
+Detrás de los paréntesis va lo que devuelve la función. El `:` se pone con los nombres, para decir su tipo.
+Escribe `->` entre el paréntesis y el tipo.
+[Escribir `->`]
+
+(bucle-de-c) Error de sintaxis en la línea 1, columna 10. El `para` de L se escribe sin paréntesis.
+1 | fn f() { for (int i = 0; i < 3; i++) { escribe("a"); } }
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Solo sabe recorrer un rango de enteros de uno en uno, así que no lleva condición ni incremento.
+Escribe la variable y los dos límites: `para i en 0..10 { … }` da diez vueltas, de 0 a 9.
+
+(bucle-de-c) Error de sintaxis en la línea 1, columna 10. El `para` de L se escribe sin paréntesis.
+1 | fn f() { para (i en 0..3) { escribe("a"); } }
+             ^^^^^^^^^^^^^^^^
+Solo sabe recorrer un rango de enteros de uno en uno, así que no lleva condición ni incremento.
+Escribe la variable y los dos límites: `para i en 0..10 { … }` da diez vueltas, de 0 a 9.
+
 (bucle-sin-final) Error de sintaxis en la línea 1, columna 10. L no tiene `while`.
 1 | fn f() { while cierto {} }
+             ^^^^^
+Un bucle que sigue mientras se cumpla algo puede no acabar nunca, y en L todos los programas acaban.
+Usa `para` con las vueltas que hagan falta como mucho, y un `si` dentro: `para i en 0..100 { … }`.
+
+(bucle-sin-final) Error de sintaxis en la línea 1, columna 10. L no tiene `mientras`.
+1 | fn f() { mientras cierto {} }
+             ^^^^^^^^
+Un bucle que sigue mientras se cumpla algo puede no acabar nunca, y en L todos los programas acaban.
+Usa `para` con las vueltas que hagan falta como mucho, y un `si` dentro: `para i en 0..100 { … }`.
+
+(bucle-sin-final) Error de sintaxis en la línea 1, columna 10. L no tiene `loop`.
+1 | fn f() { loop {} }
+             ^^^^
+Un bucle que sigue mientras se cumpla algo puede no acabar nunca, y en L todos los programas acaban.
+Usa `para` con las vueltas que hagan falta como mucho, y un `si` dentro: `para i en 0..100 { … }`.
+
+(bucle-sin-final) Error de sintaxis en la línea 1, columna 10. L no tiene `do`.
+1 | fn f() { do {} }
+             ^^
+Un bucle que sigue mientras se cumpla algo puede no acabar nunca, y en L todos los programas acaban.
+Usa `para` con las vueltas que hagan falta como mucho, y un `si` dentro: `para i en 0..100 { … }`.
+
+(bucle-sin-final) Error de sintaxis en la línea 1, columna 10. L no tiene `until`.
+1 | fn f() { until cierto {} }
              ^^^^^
 Un bucle que sigue mientras se cumpla algo puede no acabar nunca, y en L todos los programas acaban.
 Usa `para` con las vueltas que hagan falta como mucho, y un `si` dentro: `para i en 0..100 { … }`.
@@ -424,10 +966,10 @@ Usa `para` con las vueltas que hagan falta como mucho, y un `si` dentro: `para i
 `0..3` recorre 0, 1 y 2. Rust usa `..=` para que entre el último, y L no lo tiene.
 Quita el `=` y suma uno al final: `0..4` recorre 0, 1, 2 y 3.
 
-(demasiado-anidado) Error de sintaxis en la línea 1, columna 207. Aquí hay más de 200 niveles, unos dentro de otros.
+(demasiado-anidado) Error de sintaxis en la línea 1, columna 207. Esto tiene más de 200 niveles.
 1 | sea a = ((((((((((((((((((((((((((((…
 ^…
-El analizador se llama a sí mismo en cada nivel. Sin un límite, un programa podría agotar la pila del propio compilador.
+Cada paréntesis, cada bloque, cada operación de una cadena y cada `sino si` suma un nivel al árbol del programa. Las etapas que lo recorren guardan en su pila los que tienen abiertos, y sin un límite la agotarían.
 Guarda una parte en un nombre con `sea`, o llévala a otra función.
 
 (demasiados) Error de sintaxis en la línea 1, columna 12. Aquí hay más de 255 argumentos.
@@ -471,6 +1013,24 @@ Todavía se está declarando `f`.
 1 | fn f(n: Ent) -> Ent { devuelve f(n - 1); }
        ^
 
+(dentro-de-si-misma) Error de nombres en la línea 1, columna 16. `f` no está declarado aquí.
+1 | sea f = fn() { f(); };
+                   ^
+Un nombre empieza a existir cuando termina su declaración, y esta no ha terminado. Por eso en L no hay recursión, y por eso todos los programas acaban.
+Para repetir algo usa `para`, con las vueltas que hagan falta como mucho.
+Todavía se está declarando `f`.
+1 | sea f = fn() { f(); };
+        ^
+
+(dentro-de-si-misma) Error de nombres en la línea 1, columna 9. `x` todavía no tiene valor aquí.
+1 | sea x = x + 1;
+            ^
+Una variable empieza a existir cuando termina su declaración, y esta es la declaración.
+Empieza por un valor que no la use, o revisa si querías escribir otro nombre.
+Todavía se está declarando `x`.
+1 | sea x = x + 1;
+        ^
+
 (declarado-despues) Error de nombres en la línea 1, columna 10. `g` no está declarado aquí.
 1 | fn f() { g(); }
              ^
@@ -499,10 +1059,55 @@ Escribe `P { a: …, b: … }`.
 2 | sea a = 2;
         ^
 Dentro de un bloque, cada nombre se declara una sola vez. En un bloque interior sí se puede repetir.
-Elige otro nombre. Si querías cambiar su valor, declara la primera con `var` y quita el `sea`.
+Elige otro nombre para una de las dos.
 La primera declaración de `a`.
 1 | sea a = 1;
         ^
+
+(nombre-repetido) Error de nombres en la línea 1, columna 25. `a` ya está declarado en este bloque.
+1 | fn f() { sea a = 1; sea a = 2; }
+                            ^
+Dentro de un bloque, cada nombre se declara una sola vez. En un bloque interior sí se puede repetir.
+Elige otro nombre. Si querías cambiar su valor, declara la primera con `var` y quita de aquí `sea`.
+La primera declaración de `a`.
+1 | fn f() { sea a = 1; sea a = 2; }
+                 ^
+
+(nombre-repetido) Error de nombres en la línea 1, columna 25. `a` ya está declarado en este bloque.
+1 | fn f() { var a = 1; sea a = 2; }
+                            ^
+Dentro de un bloque, cada nombre se declara una sola vez. En un bloque interior sí se puede repetir.
+Elige otro nombre. Si querías cambiar su valor, quita de aquí `sea`.
+La primera declaración de `a`.
+1 | fn f() { var a = 1; sea a = 2; }
+                 ^
+
+(nombre-repetido) Error de nombres en la línea 1, columna 25. `a` ya está declarado en este bloque.
+1 | fn f() { sea a = 1; var a = 2; }
+                            ^
+Dentro de un bloque, cada nombre se declara una sola vez. En un bloque interior sí se puede repetir.
+Elige otro nombre. Si querías cambiar su valor, declara la primera con `var` y quita de aquí `var`.
+La primera declaración de `a`.
+1 | fn f() { sea a = 1; var a = 2; }
+                 ^
+
+(nombre-repetido) Error de nombres en la línea 1, columna 31. `a` ya está declarado en este bloque.
+1 | fn f() { sea a = fn() {}; sea a = 2; }
+                                  ^
+Dentro de un bloque, cada nombre se declara una sola vez. En un bloque interior sí se puede repetir.
+Elige otro nombre para una de las dos.
+La primera declaración de `a`.
+1 | fn f() { sea a = fn() {}; sea a = 2; }
+                 ^
+
+(nombre-repetido) Error de nombres en la línea 1, columna 20. `a` ya está declarado en este bloque.
+1 | fn f(a: Ent) { sea a = 1; }
+                       ^
+Dentro de un bloque, cada nombre se declara una sola vez. En un bloque interior sí se puede repetir.
+Elige otro nombre para una de las dos.
+La primera declaración de `a`.
+1 | fn f(a: Ent) { sea a = 1; }
+         ^
 
 (no-cambia) Error de nombres en la línea 1, columna 21. A `a` no se le puede dar otro valor.
 1 | fn f() { sea a = 1; a = 2; }
@@ -552,6 +1157,24 @@ Copia su valor en una variable tuya: `var otra = RADIO;`.
              ^^^^^
 Es una función que ya viene con L.
 Declara una variable tuya con otro nombre.
+
+(no-cambia) Error de nombres en la línea 2, columna 10. A `f` no se le puede dar otro valor.
+2 | fn g() { f = 1; }
+             ^
+Es una función, y las funciones no se cambian por otra cosa.
+Declara una variable tuya con otro nombre.
+Aquí se declara `f`.
+1 | fn f() {}
+       ^
+
+(no-cambia) Error de nombres en la línea 1, columna 27. A `g` no se le puede dar otro valor.
+1 | fn f() { sea g = fn() {}; g = 1; }
+                              ^
+Es una función, y las funciones no se cambian por otra cosa.
+Declara una variable tuya con otro nombre.
+Aquí se declara `g`.
+1 | fn f() { sea g = fn() {}; g = 1; }
+                 ^
 
 (tipo-sin-declarar) Error de tipos en la línea 1, columna 8. No hay ningún tipo `float`.
 1 | sea a: float = 1.0;
@@ -839,6 +1462,13 @@ Compara lo que devuelven.
 Los paréntesis detrás de un valor llaman a una función.
 Si querías multiplicar, escribe `*` antes del paréntesis.
 
+(no-es-funcion) Error de tipos en la línea 1, columna 18. Esto es `Ent` y no se puede llamar.
+1 | fn f() { sea a = 1 # uno
+                     ^
+El paréntesis está en otra línea. Para L los saltos de línea no separan nada, así que lo lee como una llamada.
+Si son dos sentencias, falta un `;` al final de la primera.
+[Poner `;`]
+
 (numero-de-argumentos) Error de tipos en la línea 1, columna 17. `escribe` recibe un argumento y aquí hay 0.
 1 | fn f() { escribe(); }
                     ^^
@@ -993,6 +1623,19 @@ Lo que devuelve una función se escribe detrás de sus parámetros. Si no está,
 Añade `-> Ent` antes de la llave de la función.
 [Añadir `-> Ent`]
 
+(devuelve-de-mas) Error de tipos en la línea 1, columna 27. Esta función no dice que devuelva nada, y aquí devuelve `Ent`.
+1 | fn principal() { devuelve 1; }
+                              ^
+A `principal` la llama quien ejecuta el programa, y no espera ningún resultado.
+Quita el valor y deja `devuelve;`. Para que se lea, pásaselo a `escribe`.
+
+(devuelve-de-mas) Error de tipos en la línea 1, columna 25. Esta función no dice que devuelva nada, y aquí devuelve `Ent`.
+1 | fn f(n: Ent) { devuelve n; }
+                            ^
+Lo que devuelve una función se escribe detrás de sus parámetros. Si no está, no devuelve nada.
+Añade `-> Ent` antes de la llave de la función.
+[Añadir `-> Ent`]
+
 (devuelve-nada) Error de tipos en la línea 1, columna 19. `escribe` no devuelve nada, así que no hay nada que devolver.
 1 | fn f() { devuelve escribe("a"); }
                       ^^^^^^^^^^^^
@@ -1044,6 +1687,12 @@ Escribe `fn principal() { … }`.
 
 (firma-de-principal) Error de tipos en la línea 1, columna 4. `principal` no recibe ni devuelve nada.
 1 | fn principal() -> Ent { devuelve 1; }
+       ^^^^^^^^^
+Es la función con la que empieza el programa. Nadie le puede dar argumentos ni recoger su resultado.
+Escribe `fn principal() { … }`.
+
+(firma-de-principal) Error de tipos en la línea 1, columna 4. `principal` no recibe ni devuelve nada.
+1 | fn principal() -> Ent {}
        ^^^^^^^^^
 Es la función con la que empieza el programa. Nadie le puede dar argumentos ni recoger su resultado.
 Escribe `fn principal() { … }`.

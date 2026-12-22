@@ -5,6 +5,7 @@
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { Invariante, Narracion, PiezaViva, RelacionViva } from '../laboratorios/nucleo/motor.ts';
+import { enOrden, sinRebotes } from './analisis.ts';
 import { NOMBRE_DE_NODO, type NodoPlano } from './arbol.ts';
 import { codigo, type ErrorDeL } from './errores.ts';
 import { decirFicha } from './fichas.ts';
@@ -102,7 +103,7 @@ function aplicar(vista: VistaDeLectura, suceso: SucesoDeLectura): VistaDeLectura
       };
     }
     case 'error':
-      return { ...vista, errores: [...errores, suceso.error] };
+      return { ...vista, errores: enOrden([...errores, suceso.error]) };
   }
 }
 
@@ -297,13 +298,16 @@ function leer(
 ): ReturnType<EtapaDeLectura['preparar']> {
   const lexico = partirEnFichas(fuente);
   const { texto, fichas } = lexico;
-  const guion: SucesoDeLectura[] = [];
-  lector(lexico, {
+  const sucesos: SucesoDeLectura[] = [];
+  const { errores } = lector(lexico, {
     fuerzas,
     alSuceder: (suceso) => {
-      guion.push({ ...suceso, viene: decirFicha(fichas[suceso.ficha] ?? fichas[0]) });
+      sucesos.push({ ...suceso, viene: decirFicha(fichas[suceso.ficha] ?? fichas[0]) });
     },
   });
+  // Los rebotes de un error de léxico no se enseñan, y así la lista es la misma que da `analizar`.
+  const ciertos = new Set(sinRebotes(lexico, errores));
+  const guion = sucesos.filter((suceso) => suceso.tipo !== 'error' || ciertos.has(suceso.error));
   const vista: VistaDeLectura = {
     texto,
     fichas: fichas.map((ficha) => ({ escrita: decirFicha(ficha), tramo: ficha.tramo })),

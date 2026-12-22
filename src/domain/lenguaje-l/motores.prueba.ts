@@ -74,11 +74,13 @@ regla r(p: Particula, dt: Num) -> Particula { para i en 0..1 { devuelve p; } dev
 });
 
 describe('los motores acaban igual que la etapa de una vez', () => {
-  it.each([CONTADOR, REGLAS, LECTURA, LEXICO, NOMBRES, TIPOS, ''])('con el programa %#', (fuente) => {
+  const ROTOS = 'sea a = 1 @ 2;\nfn f() {\n  escribe{"a"};\n  var b = [1];\n} }';
+  it.each([CONTADOR, REGLAS, LECTURA, LEXICO, NOMBRES, TIPOS, ROTOS, ''])('con el programa %#', (fuente) => {
     const { errores: todos, nombres, tipos } = analizar(fuente);
     const lexico = revisarMotor(motorLexico, { fuente });
     expect(lexico.defectos).toEqual([]);
-    expect(lexico.estados.at(-1)).toMatchObject(partirEnFichas(fuente));
+    const { texto, fichas, errores: deLexico } = partirEnFichas(fuente);
+    expect(lexico.estados.at(-1)).toMatchObject({ texto, fichas, errores: deLexico });
 
     const lectura = revisarMotor(motorDescensoRecursivo, { fuente });
     expect(lectura.defectos).toEqual([]);
@@ -91,6 +93,10 @@ describe('los motores acaban igual que la etapa de una vez', () => {
     if (nombres === null || tipos === null) {
       expect(deNombres.relato).toEqual([]);
       expect(deTipos.relato).toEqual([]);
+      // Todos enseñan la misma lista: sin los rebotes de los errores de léxico y en el orden del texto.
+      for (const { estados } of [lectura, deNombres, deTipos]) {
+        expect(estados.at(-1)?.vista.errores).toEqual(todos);
+      }
       return;
     }
     const simbolos = deNombres.estados.at(-1)?.vista.cerrados.flatMap((ambito) => ambito.simbolos) ?? [];

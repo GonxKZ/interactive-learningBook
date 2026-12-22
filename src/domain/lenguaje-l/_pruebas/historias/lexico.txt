@@ -15,7 +15,7 @@ Leer la ficha siguiente, desde la línea 2, columna 9
 Leer la ficha siguiente, desde la línea 2, columna 11
   Salta los espacios. Lee `"a\n"`, texto. Solo encajaba la regla de texto.
 Leer la ficha siguiente, desde la línea 2, columna 17
-  L no usa el carácter `@`.
+  L no usa el carácter `@` (U+0040).
 Leer la ficha siguiente, desde la línea 2, columna 19
   Salta los espacios. Lee `-`, símbolo. Solo encajaba la regla de símbolo.
 Leer la ficha siguiente, desde la línea 2, columna 21
@@ -129,5 +129,5 @@ ficha-9: Final = fin
   Marca el final del programa. Así el analizador sintáctico no tiene que preguntar si queda algo.
   [empieza en: línea 2, columna 21]
   [ocupa: 0 B en UTF-8]
-error-0: Error en la línea 2, columna 18 = L no usa el carácter `@`.
+error-0: Error en la línea 2, columna 18 = L no usa el carácter `@` (U+0040).
   Un programa se escribe con las letras del español, cifras, `_`, textos entre comillas y los símbolos de L. Bórralo. Si era un comentario, empieza por `#`.

@@ -7,6 +7,7 @@
  */
 import type { IdMotor, IdPieza } from '../compartido/identificadores.ts';
 import type { Invariante, Narracion, PiezaViva } from '../laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '../texto/numeros.ts';
 import { funcionGlobal, type Contexto, type EstadoDeNucleo, type Nucleo } from './a-pasos.ts';
 import {
   CONDICIONES,
@@ -22,7 +23,6 @@ import { codigo, enumerar, type ErrorDeL } from './errores.ts';
 import { EXPLICACION_DE_FALLO, sitioDe, type FalloSituado, type Sitio } from './fallos.ts';
 import { numeroDe, pieza, type MotorDeL } from './guion.ts';
 import { simboloDe } from './memoria.ts';
-import { numeroEscrito } from './numeros.ts';
 import { examinarError, idsDeErrores } from './piezas-de-error.ts';
 import { decirPosicion } from './posicion.ts';
 import { preparar, type ProgramaPreparado } from './preparar.ts';

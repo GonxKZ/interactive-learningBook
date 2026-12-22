@@ -26,7 +26,7 @@ import {
   type Fijo,
 } from './errores-de-nombres.ts';
 import type { ErrorDeL } from './errores.ts';
-import { enL, masParecido } from './parecidos.ts';
+import { buscadorDeParecidos, enL } from './parecidos.ts';
 import type { Tramo } from './posicion.ts';
 import {
   CONSTANTES_DEL_ANFITRION,
@@ -134,7 +134,10 @@ interface PorDeclarar extends Pick<Simbolo, 'nombre' | 'origen' | 'mutable' | 't
 
 interface AmbitoAbierto {
   readonly datos: Ambito;
+  /** Lo que se encuentra al buscar. Si un nombre se repite, su última declaración. */
   readonly nombres: Map<string, SimboloAbierto>;
+  /** La primera declaración de los nombres que se repiten. */
+  readonly primeras: Map<string, SimboloAbierto>;
 }
 
 interface FuncionAbierta {
@@ -158,13 +161,23 @@ class Resolutor {
   private readonly ambitos: AmbitoAbierto[] = [];
   private readonly abiertas: FuncionAbierta[] = [];
   /** Lo que se está declarando en este momento, de fuera adentro. */
-  private readonly enCurso: { readonly nombre: string; readonly tramo: Tramo }[] = [];
+  private readonly enCurso: {
+    readonly nombre: string;
+    readonly tramo: Tramo;
+    readonly esFuncion: boolean;
+  }[] = [];
   /** Lo que se declara en el nivel superior, se haya llegado ya o no. */
   private readonly delPrograma: ReadonlyMap<string, Tramo>;
   private readonly estructuras: ReadonlyMap<string, readonly string[]>;
-  private readonly cerrados = new Map<string, Tramo>();
+  /** Lo que se declaró en los bloques ya cerrados de la función en la que se está. */
+  private cerrados: ReadonlyMap<string, Tramo> = new Map();
   /** El `sea` de cada variable local, para poder ofrecer que se cambie por `var`. */
   private readonly palabras = new Map<number, Tramo>();
+  /** Los símbolos que son una función, para no aconsejar que se cambien por otra cosa. */
+  private readonly sonFuncion = new Set<number>();
+  /** De qué nombres se ha avisado ya en cada función: con una vez basta, aunque se usen diez. */
+  private readonly avisados = new Set<string>();
+  private readonly parecido = buscadorDeParecidos();
   private readonly alSuceder: (suceso: SucesoDeNombres) => void;
   private globales = 0;
   private ambitosAbiertos = 0;
@@ -211,7 +224,7 @@ class Resolutor {
   private enAmbito(clase: Ambito['clase'], nombre: string, nodo: number | null, recorrer: () => void): void {
     this.ambitosAbiertos += 1;
     const datos: Ambito = { id: this.ambitosAbiertos, clase, nombre, nodo };
-    const ambito: AmbitoAbierto = { datos, nombres: new Map() };
+    const ambito: AmbitoAbierto = { datos, nombres: new Map(), primeras: new Map() };
     const funcion = this.abiertas.at(-1);
     const ocupadas = funcion?.ocupadas ?? 0;
     this.ambitos.push(ambito);
@@ -221,9 +234,12 @@ class Resolutor {
     this.alSuceder({ tipo: 'cierra', ambito: datos });
     // Al cerrar un bloque sus ranuras quedan libres, y el siguiente las vuelve a usar.
     if (funcion !== undefined) funcion.ocupadas = ocupadas;
-    for (const { nombre: cerrado, tramo } of ambito.nombres.values()) {
-      if (tramo !== null) this.cerrados.set(cerrado, tramo);
-    }
+    this.cerrados = new Map([
+      ...this.cerrados,
+      ...Array.from(ambito.nombres.values()).flatMap(({ nombre: cerrado, tramo }) =>
+        tramo === null ? [] : [[cerrado, tramo] as const],
+      ),
+    ]);
   }
 
   private iniciar(nombre: string, origen: 'anfitrion' | 'nativa'): void {
@@ -258,9 +274,19 @@ class Resolutor {
   }
 
   private declarar({ nodo, ...datos }: PorDeclarar): SimboloAbierto {
-    const { nombre, tramo } = datos;
-    const primera = this.ambitos.at(-1)?.nombres.get(nombre)?.tramo ?? null;
-    if (primera !== null) this.error(nombreRepetido(nombre, primera, tramo));
+    const { nombre, tramo, origen, mutable } = datos;
+    const ambito = this.ambitos.at(-1);
+    const primera = ambito?.primeras.get(nombre) ?? ambito?.nombres.get(nombre);
+    if (ambito !== undefined && primera !== undefined && primera.tramo !== null) {
+      ambito.primeras.set(nombre, primera);
+      const sonVariables =
+        primera.origen === 'local' && origen === 'local' && !this.sonFuncion.has(primera.id);
+      const palabra = mutable ? 'var' : 'sea';
+      const { tramo: antes, mutable: cambia } = primera;
+      this.error(
+        nombreRepetido(nombre, { tramo: antes, mutable: cambia }, sonVariables ? palabra : null, tramo),
+      );
+    }
     const simbolo = this.crear(datos);
     this.declarados.set(nodo, simbolo.id);
     return simbolo;
@@ -311,7 +337,7 @@ class Resolutor {
       const sobrecargada = comoSobrecargada(nombre);
       const hallazgo = sobrecargada === null ? 'nada' : 'sobrecargada';
       this.alSuceder({ ...suceso, hallazgo, simbolo: null });
-      if (sobrecargada === null) this.error(this.porQueNoEsta(nombre, tramo));
+      if (sobrecargada === null) this.avisar(this.porQueNoEsta(nombre, tramo), nombre);
       else this.usos.set(nodo, { clase: 'sobrecargada', nombre: sobrecargada });
       return null;
     }
@@ -323,9 +349,16 @@ class Resolutor {
     return simbolo;
   }
 
+  private avisar(error: ErrorDeL, nombre: string): void {
+    const clave = `${this.abiertas.at(-1)?.nodo ?? 0} ${error.codigo} ${nombre}`;
+    if (this.avisados.has(clave)) return;
+    this.avisados.add(clave);
+    this.error(error);
+  }
+
   private porQueNoEsta(nombre: string, tramo: Tramo): ErrorDeL {
     const declarandose = this.enCurso.findLast((declaracion) => declaracion.nombre === nombre);
-    if (declarandose !== undefined) return dentroDeSiMisma(nombre, declarandose.tramo, tramo);
+    if (declarandose !== undefined) return dentroDeSiMisma(nombre, declarandose, tramo);
     const despues = this.delPrograma.get(nombre);
     if (despues !== undefined) return declaradoDespues(nombre, despues, tramo);
     const campos = this.estructuras.get(nombre);
@@ -338,24 +371,26 @@ class Resolutor {
     const traducido = enL(nombre);
     if (traducido !== null) return nombreDeOtroLenguaje(nombre, traducido, tramo);
     const visibles = this.ambitos.toReversed().flatMap(({ nombres }) => Array.from(nombres.keys()));
-    return sinDeclarar(nombre, masParecido(nombre, [...visibles, ...SOBRECARGADAS]), tramo);
+    return sinDeclarar(nombre, this.parecido(nombre, [...visibles, ...SOBRECARGADAS]), tramo);
   }
 
   // El árbol
 
   private declaracion(declaracion: Declaracion): void {
     if (declaracion.clase === 'estructura') return;
-    const { id, nombre, tramoNombre } = declaracion;
-    this.declarando(nombre, tramoNombre, () => {
+    const { id, nombre, tramoNombre: tramo } = declaracion;
+    const esFuncion = declaracion.clase !== 'ligadura' || declaracion.valor.clase === 'funcion-anonima';
+    this.declarando({ nombre, tramo, esFuncion }, () => {
       if (declaracion.clase === 'ligadura') this.expresion(declaracion.valor);
       else this.funcion(declaracion, nombre);
     });
-    this.declarar({ nodo: id, nombre, origen: 'global', mutable: false, tramo: tramoNombre });
+    const simbolo = this.declarar({ nodo: id, nombre, origen: 'global', mutable: false, tramo });
+    if (esFuncion) this.sonFuncion.add(simbolo.id);
   }
 
   /** Recorre una declaración antes de que su nombre exista. */
-  private declarando(nombre: string, tramo: Tramo, recorrer: () => void): void {
-    this.enCurso.push({ nombre, tramo });
+  private declarando(declaracion: (typeof this.enCurso)[number], recorrer: () => void): void {
+    this.enCurso.push(declaracion);
     recorrer();
     this.enCurso.pop();
   }
@@ -370,6 +405,7 @@ class Resolutor {
       maximo: 0,
     };
     this.abiertas.push(abierta);
+    const { cerrados } = this;
     this.enAmbito(
       'funcion',
       nombre === '' ? 'una función sin nombre' : `la función \`${nombre}\``,
@@ -380,6 +416,8 @@ class Resolutor {
       },
     );
     this.abiertas.pop();
+    // Lo que había dentro es de esa función: desde fuera no se podría haber usado nunca.
+    this.cerrados = cerrados;
     this.funciones.set(id, { nodo: id, nombre, ranuras: abierta.maximo, capturas: abierta.capturas });
   }
 
@@ -397,9 +435,11 @@ class Resolutor {
     switch (sentencia.clase) {
       case 'ligadura': {
         const { id, nombre, tramoNombre: tramo, tramoPalabra, mutable, valor } = sentencia;
-        this.declarando(nombre, tramo, () => this.expresion(valor));
+        const esFuncion = valor.clase === 'funcion-anonima';
+        this.declarando({ nombre, tramo, esFuncion }, () => this.expresion(valor));
         const { id: simbolo } = this.declarar({ nodo: id, nombre, origen: 'local', mutable, tramo });
-        this.palabras.set(simbolo, tramoPalabra);
+        if (esFuncion) this.sonFuncion.add(simbolo);
+        else this.palabras.set(simbolo, tramoPalabra);
         return;
       }
       case 'asignacion':
@@ -442,7 +482,8 @@ class Resolutor {
     }
     if (simbolo === null || simbolo.mutable) return;
     const palabra = this.palabras.get(simbolo.id) ?? null;
-    this.error(noCambia(nombre, simbolo.origen, { declaracion: simbolo.tramo, palabra }, tramo));
+    const fijo = this.sonFuncion.has(simbolo.id) ? 'funcion' : simbolo.origen;
+    this.error(noCambia(nombre, fijo, { declaracion: simbolo.tramo, palabra }, tramo));
   }
 
   private expresion(expresion: Expresion): void {

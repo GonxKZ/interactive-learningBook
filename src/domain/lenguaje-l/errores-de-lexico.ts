@@ -1,18 +1,58 @@
 /** Los errores del analizador léxico. */
-import { cambiar, codigo, errorEn, type ErrorDeL } from './errores.ts';
-import { numeroEscrito } from './numeros.ts';
+import { numeroEscrito } from '../texto/numeros.ts';
+import { cambiar, codigo, enumerar, errorEn, type ErrorDeL } from './errores.ts';
+import { decirFamilia, numeroUnicode } from './parecidas.ts';
 import type { Tramo } from './posicion.ts';
 
 const error = errorEn('lexico');
 
-export const caracterDesconocido = (caracteres: string, tramo: Tramo): ErrorDeL =>
-  error({
+export function caracterDesconocido(caracteres: string, tramo: Tramo): ErrorDeL {
+  const [primero = '', ...otros] = Array.from(caracteres);
+  return error({
     codigo: 'caracter-desconocido',
-    mensaje: `L no usa ${Array.from(caracteres).length === 1 ? 'el carácter' : 'los caracteres'} ${codigo(caracteres)}.`,
+    mensaje:
+      otros.length === 0
+        ? `L no usa el carácter ${codigo(primero)} (${numeroUnicode(primero)}).`
+        : `L no usa los caracteres ${codigo(caracteres)}.`,
     motivo:
       'Un programa se escribe con las letras del español, cifras, `_`, textos entre comillas y los símbolos de L.',
     sugerencia: 'Bórralo. Si era un comentario, empieza por `#`.',
     tramo,
+  });
+}
+
+/** No se escribe en el mensaje: no se vería, y algunos le dan la vuelta a lo que tienen detrás. */
+export function caracterInvisible(caracteres: string, tramo: Tramo): ErrorDeL {
+  const numeros = Array.from(new Set(Array.from(caracteres, numeroUnicode)));
+  const esMarca = /^\p{M}+$/u.test(caracteres);
+  return error({
+    codigo: 'caracter-invisible',
+    mensaje: esMarca
+      ? `Aquí hay una tilde suelta, ${enumerar(numeros)}.`
+      : `Aquí hay algo que no se ve, ${enumerar(numeros)}.`,
+    motivo: esMarca
+      ? 'Unicode puede guardar la letra y su tilde por separado. Esta no hace pareja con ninguna letra de L.'
+      : 'Es un carácter que no dibuja nada. Suele llegar al copiar el programa de una página web o de un chat.',
+    sugerencia:
+      'Bórralo. Como no se distingue, lo más rápido es borrar también las letras de los lados y volver a escribirlas.',
+    tramo,
+    arreglo: cambiar(tramo, '', 'Quitarlo'),
+  });
+}
+
+/** Una palabra con una letra de otro alfabeto que se dibuja igual que una de L. */
+export const letraDeOtroAlfabeto = (
+  { escrita, parece }: { readonly escrita: string; readonly parece: string },
+  palabra: string,
+  tramo: Tramo,
+): ErrorDeL =>
+  error({
+    codigo: 'letra-de-otro-alfabeto',
+    mensaje: `En esta palabra hay algo que parece ${codigo(parece)} y es otro carácter, ${numeroUnicode(escrita)}.`,
+    motivo: `Es ${decirFamilia(escrita)}. A la vista son casi iguales, y para L son dos caracteres distintos.`,
+    sugerencia: `Vuelve a escribir ${codigo(palabra)} con el teclado.`,
+    tramo,
+    arreglo: cambiar(tramo, palabra),
   });
 
 /** Lo que otros lenguajes escriben con un símbolo y L con una palabra. */
@@ -26,13 +66,18 @@ export const simboloDeOtroLenguaje = (simbolo: string, palabra: string, tramo: T
     arreglo: cambiar(tramo, simbolo === '!' ? `${palabra} ` : palabra, `Escribir \`${palabra}\``),
   });
 
-export const comillaSimple = (tramo: Tramo): ErrorDeL =>
+/** `valor` es lo que hay entre las dos comillas; `null` si solo hay una. */
+export const comillaSimple = (valor: string | null, tramo: Tramo): ErrorDeL =>
   error({
     codigo: 'comilla-simple',
     mensaje: 'L no usa la comilla simple.',
-    motivo: 'Los textos van siempre entre comillas dobles.',
-    sugerencia: 'Escribe `"así"`.',
+    motivo: 'Los textos van siempre entre comillas dobles, aunque tengan una sola letra.',
+    sugerencia: valor === null ? 'Escribe `"así"`.' : 'Cambia las dos comillas por `"`.',
     tramo,
+    arreglo:
+      valor === null
+        ? null
+        : cambiar(tramo, `"${valor.replaceAll('"', String.raw`\"`)}"`, 'Poner comillas dobles'),
   });
 
 export const guionBajoSuelto = (lexema: string, limpio: string, tramo: Tramo): ErrorDeL =>
@@ -63,6 +108,44 @@ export const enteroDemasiadoGrande = (lexema: string, tramo: Tramo): ErrorDeL =>
     motivo: 'El mayor `Ent` es `9223372036854775807`, que es 2⁶³ − 1.',
     sugerencia:
       'Si te sirve un valor aproximado, escríbelo con decimales y será un `Num`. El menor `Ent` se escribe `-9223372036854775807 - 1`.',
+    tramo,
+  });
+
+const BASES = { x: 'hexadecimal', b: 'binario', o: 'octal' } as const;
+
+/** `0xFF`, `0b101` y `0o17`. `enDecimal` es `null` si el número no cabe en un `Ent`. */
+export function enteroEnOtraBase(lexema: string, enDecimal: string | null, tramo: Tramo): ErrorDeL {
+  const letra = lexema.charAt(1).toLowerCase();
+  const base = letra === 'x' || letra === 'b' ? BASES[letra] : BASES.o;
+  return error({
+    codigo: 'entero-en-otra-base',
+    mensaje: `${codigo(lexema)} está en ${base}, y L solo lee números decimales.`,
+    motivo: `En C y en otros lenguajes, \`0${letra}\` avisa de que las cifras que siguen están en ${base}.`,
+    sugerencia:
+      enDecimal === null ? 'Ese número no cabe en un `Ent`.' : `En decimal es ${codigo(enDecimal)}.`,
+    tramo,
+    arreglo: enDecimal === null ? null : cambiar(tramo, enDecimal),
+  });
+}
+
+/** `1e5`, `.5` y `5.`: números que se entienden y a los que L pide las cifras de los dos lados del punto. */
+export const realIncompleto = (lexema: string, completo: string, tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'real-incompleto',
+    mensaje: `Al número ${codigo(lexema)} le ${lexema.includes('.') ? 'faltan cifras' : 'falta el punto'}.`,
+    motivo: 'Un `Num` lleva siempre un punto con cifras a los dos lados, también si tiene exponente.',
+    sugerencia: `Escribe ${codigo(completo)}.`,
+    tramo,
+    arreglo: cambiar(tramo, completo),
+  });
+
+/** `3u`, `10px`, `2x`. */
+export const numeroConLetras = (lexema: string, numero: string, letras: string, tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'numero-con-letras',
+    mensaje: `${codigo(lexema)} no es un número ni un nombre.`,
+    motivo: 'Un número solo lleva cifras, un punto y `_`, y un nombre no puede empezar por una cifra.',
+    sugerencia: `Quita ${codigo(letras)}. Si querías multiplicar, escribe ${codigo(`${numero} * ${letras}`)}.`,
     tramo,
   });
 
@@ -139,7 +222,7 @@ export const espacioRaro = (cuantos: number, tramo: Tramo): ErrorDeL =>
 export const corchete = (caracteres: string, tramo: Tramo): ErrorDeL =>
   error({
     codigo: 'corchete',
-    mensaje: `L no usa corchetes, y aquí hay ${codigo(caracteres)}.`,
+    mensaje: `L no usa corchetes, y aquí hay ${codigo(caracteres.length > 12 ? '[…]' : caracteres)}.`,
     motivo: 'En otros lenguajes sirven para las listas y los arrays. L no tiene ni unas ni otros.',
     sugerencia: 'Si querías agrupar una operación, usa paréntesis.',
     tramo,
@@ -170,3 +253,23 @@ export function comentarioDeC(comentario: string, tramo: Tramo, sigue: boolean):
     arreglo: sigue ? null : cambiar(tramo, texto.replace(/^/gmu, '# '), 'Escribirlo con `#`'),
   });
 }
+
+/** Un comentario de C al que le falta el final. Se toma por comentario solo su línea. */
+export const comentarioSinCerrar = (tramo: Tramo): ErrorDeL => {
+  const { inicio } = tramo;
+  const fin = {
+    ...inicio,
+    columna: inicio.columna + 2,
+    desplazamiento: inicio.desplazamiento + 2,
+    indice: inicio.indice + 2,
+  };
+  return error({
+    codigo: 'comentario-sin-cerrar',
+    mensaje: 'Este comentario empieza por `/*` y no se cierra nunca.',
+    motivo:
+      'Esa forma de escribir comentarios es de C. En L un comentario va desde `#` hasta el final de la línea.',
+    sugerencia: 'Empieza por `#` cada línea del comentario.',
+    tramo,
+    arreglo: cambiar({ inicio, fin }, '#'),
+  });
+};

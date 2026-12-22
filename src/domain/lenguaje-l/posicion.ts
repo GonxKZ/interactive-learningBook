@@ -29,6 +29,17 @@ export const tramoVacio = (en: Posicion): Tramo => ({ inicio: en, fin: en });
 
 export const unirTramos = (desde: Tramo, hasta: Tramo): Tramo => ({ inicio: desde.inicio, fin: hasta.fin });
 
+/** El último carácter de un tramo que acaba en un símbolo, como la `}` de un bloque. Los símbolos ocupan un byte. */
+export const ultimoByte = ({ fin }: Tramo): Tramo => ({
+  inicio: {
+    linea: fin.linea,
+    columna: fin.columna - 1,
+    desplazamiento: fin.desplazamiento - 1,
+    indice: fin.indice - 1,
+  },
+  fin,
+});
+
 export const trozoDe = (texto: string, { inicio, fin }: Tramo): string =>
   texto.slice(inicio.indice, fin.indice);
 

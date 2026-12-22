@@ -321,13 +321,19 @@ export function noSeCompara(lados: Lados): ErrorDeL {
 
 // Las llamadas
 
-export const noEsFuncion = (recibido: TipoDeL, expresion: Expresion): ErrorDeL =>
+/** `enOtraLinea` dice si el paréntesis está en la línea siguiente: entonces lo que falta suele ser un `;`. */
+export const noEsFuncion = (recibido: TipoDeL, expresion: Expresion, enOtraLinea: boolean): ErrorDeL =>
   error({
     codigo: 'no-es-funcion',
     mensaje: `Esto es ${tipo(recibido)} y no se puede llamar.`,
-    motivo: 'Los paréntesis detrás de un valor llaman a una función.',
-    sugerencia: 'Si querías multiplicar, escribe `*` antes del paréntesis.',
+    motivo: enOtraLinea
+      ? 'El paréntesis está en otra línea. Para L los saltos de línea no separan nada, así que lo lee como una llamada.'
+      : 'Los paréntesis detrás de un valor llaman a una función.',
+    sugerencia: enOtraLinea
+      ? 'Si son dos sentencias, falta un `;` al final de la primera.'
+      : 'Si querías multiplicar, escribe `*` antes del paréntesis.',
     tramo: expresion.tramo,
+    arreglo: enOtraLinea ? insertarDetras(expresion.tramo, ';', 'Poner `;`') : null,
   });
 
 export const numeroDeArgumentos = (
@@ -473,19 +479,25 @@ export const devuelveVacio = (retorno: TipoDeL, tramo: Tramo): ErrorDeL =>
   });
 
 /** `antesDelCuerpo` es el sitio donde iría el `->`. */
-export const devuelveDeMas = (recibido: TipoDeL, tramo: Tramo, antesDelCuerpo: Tramo): ErrorDeL =>
-  error({
+/** `cuerpo` es el bloque de la función; `null` si es `principal`, que no puede devolver nada. */
+export function devuelveDeMas(recibido: TipoDeL, tramo: Tramo, cuerpo: Tramo | null): ErrorDeL {
+  const falta = `-> ${escribirTipoDeL(recibido)}`;
+  return error({
     codigo: 'devuelve-de-mas',
     mensaje: `Esta función no dice que devuelva nada, y aquí devuelve ${tipo(recibido)}.`,
-    motivo: 'Lo que devuelve una función se escribe detrás de sus parámetros. Si no está, no devuelve nada.',
-    sugerencia: `Añade \`-> ${escribirTipoDeL(recibido)}\` antes de la llave de la función.`,
+    motivo:
+      cuerpo === null
+        ? 'A `principal` la llama quien ejecuta el programa, y no espera ningún resultado.'
+        : 'Lo que devuelve una función se escribe detrás de sus parámetros. Si no está, no devuelve nada.',
+    sugerencia:
+      cuerpo === null
+        ? 'Quita el valor y deja `devuelve;`. Para que se lea, pásaselo a `escribe`.'
+        : `Añade ${codigo(falta)} antes de la llave de la función.`,
     tramo,
-    arreglo: cambiar(
-      tramoVacio(antesDelCuerpo.inicio),
-      `-> ${escribirTipoDeL(recibido)} `,
-      `Añadir \`-> ${escribirTipoDeL(recibido)}\``,
-    ),
+    arreglo:
+      cuerpo === null ? null : cambiar(tramoVacio(cuerpo.inicio), `${falta} `, `Añadir ${codigo(falta)}`),
   });
+}
 
 /** `devuelve f();` cuando `f` no devuelve nada. */
 export const devuelveNada = (que: string, sentencia: Tramo, valor: Tramo): ErrorDeL =>

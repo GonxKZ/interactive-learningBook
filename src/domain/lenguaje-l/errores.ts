@@ -74,7 +74,12 @@ function senalar(texto: string, tramo: Tramo): string {
   const renglon = texto.split(/\r\n|\r|\n/u)[inicio.linea - 1] ?? '';
   const margen = `${inicio.linea} | `;
   const ancho = fin.linea === inicio.linea ? fin.columna - inicio.columna : 1;
-  return `${margen}${renglon}\n${' '.repeat(margen.length + inicio.columna - 1)}${'^'.repeat(Math.max(1, ancho))}`;
+  // Un tabulador ocupa lo que quiera quien lo dibuja: se repite debajo y así el señalado no se mueve.
+  const delante = Array.from(renglon)
+    .slice(0, inicio.columna - 1)
+    .map((letra) => (letra === '\t' ? '\t' : ' '))
+    .join('');
+  return `${margen}${renglon}\n${' '.repeat(margen.length)}${delante}${'^'.repeat(Math.max(1, ancho))}`;
 }
 
 /** El error entero como lo escribiría un compilador en la consola. */

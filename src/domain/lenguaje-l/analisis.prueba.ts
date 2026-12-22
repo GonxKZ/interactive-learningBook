@@ -22,12 +22,50 @@ describe('las etapas', () => {
     expect(analizar('sea a = 01 + b;').nombres).toBeNull();
   });
 
-  it('un error de léxico no arrastra errores de sintaxis de su misma línea', () => {
-    expect(analizar('sea a = 1 @ 2;').errores.map(({ codigo }) => codigo)).toEqual(['caracter-desconocido']);
-    expect(analizar('sea a = 1 @ 2;\nsea b = ;').errores.map(({ codigo }) => codigo)).toEqual([
-      'caracter-desconocido',
-      'falta-expresion',
-    ]);
+  it.each<readonly [fuente: string, errores: readonly string[]]>([
+    ['sea a = 1 @ 2;', ['1:11 caracter-desconocido']],
+    ['sea a = 1 @ 2;\nsea b = ;', ['1:11 caracter-desconocido', '2:9 falta-expresion']],
+    // El rebote puede estar en otra línea, y en la misma puede haber un error que no tenga que ver.
+    ['fn f() {\n  sea a = @\n  sea b = 1;\n}', ['2:11 caracter-desconocido']],
+    ['sea a = 1 @; sea b = ;', ['1:11 caracter-desconocido', '1:22 falta-expresion']],
+    ['fn f(t: Texto) {\n  si t == "a {\n    f(t);\n  }\n}', ['2:11 texto-sin-cerrar']],
+    ['sea a = @;', ['1:9 caracter-desconocido']],
+    ['@ = 1;', ['1:1 caracter-desconocido']],
+    ['sea a = [1, 2];', ['1:9 corchete']],
+    // Lo que se entiende no deja ningún hueco, así que lo de al lado es cierto.
+    ['sea a = 1 && ;', ['1:11 simbolo-de-otro-lenguaje', '1:14 falta-expresion']],
+    ['sea a = 1 // uno\nsea b = 2;', ['1:10 falta-punto-y-coma', '1:11 comentario-de-c']],
+    // Y uno que señala un trozo largo habla de lo que está escrito.
+    ['escribe("a"); @ escribe("b");', ['1:1 fuera-de-funcion', '1:15 caracter-desconocido']],
+  ])('un error de léxico no arrastra los de sintaxis que rebotan en él: `%s`', (fuente, esperados) => {
+    const escritos = analizar(fuente).errores.map(
+      ({ codigo, tramo: { inicio } }) => `${inicio.linea}:${inicio.columna} ${codigo}`,
+    );
+    expect(escritos).toEqual(esperados);
+  });
+
+  it.each<readonly [fuente: string, codigos: readonly string[]]>([
+    ['fn doble(n: Ent) { devuelve 2 * n; }\nsea a = doble(1);\nsea b = doble(2) + 1;', ['devuelve-de-mas']],
+    ['fn f(a: Bool) { si a { devuelve 1; } devuelve 2; }', ['devuelve-de-mas']],
+    ['fn principal() -> Ent { }', ['firma-de-principal']],
+    ['fn principal() -> Ent { devuelve; }', ['firma-de-principal']],
+    ['fn principal() { devuelve 1; }', ['devuelve-de-mas']],
+    ['sea a = 1;\nfn f() { a = "x"; }', ['no-cambia']],
+    ['fn f() { sea a = 1; a = "x"; }', ['no-cambia']],
+    ['fn f() { var a = 1; a = "x"; }', ['no-coincide']],
+    ['fn f() { s = 0; s = s + 1; escribe(texto(s)); }', ['sin-declarar']],
+    ['fn f() { s; }\nfn g() { s; t; }', ['sin-declarar', 'sin-declarar', 'sin-declarar']],
+    ['fn f() { i; para i en 0..1 {} i; i; }', ['sin-declarar', 'fuera-de-su-bloque']],
+  ])('una causa da un solo error: `%s`', (fuente, codigos) => {
+    expect(analizar(fuente).errores.map(({ codigo }) => codigo)).toEqual(codigos);
+  });
+
+  it('un nombre de otra función no se confunde con uno de un bloque cerrado', () => {
+    const [error] = analizar('fn a() { sea print = 1; }\nfn b() { print("a"); }').errores;
+    expect(error).toMatchObject({
+      codigo: 'nombre-de-otro-lenguaje',
+      arreglo: { rotulo: 'Escribir `escribe`' },
+    });
   });
 
   it('los errores de nombres y de tipos salen juntos y en el orden del texto', () => {

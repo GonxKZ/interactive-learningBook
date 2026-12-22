@@ -1,0 +1,29 @@
+{
+  "id": "bytes-y-texto/puerto",
+  "huella": "36ca05e06080f318974ea6df5ce7687e02f498628a98d373042517ea5de27830",
+  "huellas": {
+    "manifiesto": "eae352a38487ce59a8463afc709606dc634b325ce71897121552bf3a2a3d0d92",
+    "archivos": [
+      {
+        "nombre": "puerto.c",
+        "huella": "46867deab29f19557a88215d91a05da340bb461781461f58b3443d37a6a472fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:19:00.935Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra puerto.c -o puerto && ./puerto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "viajan 50 00, y quien los recibe lee el puerto 20480\nviajan 00 50, y quien los recibe lee el puerto 80\n",
+      "errores": ""
+    }
+  ]
+}

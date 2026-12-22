@@ -2,12 +2,21 @@ name: CI
 
 on:
   pull_request:
+    # `labeled`, para que la mutación empiece al poner la etiqueta «revisado». `edited`, para que un PR apilado
+    # empiece solo cuando su base pasa a ser `main`.
+    types: [opened, synchronize, reopened, labeled, edited]
   push:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Otra etiqueta o un cambio en la descripción no comprueban nada, y tampoco pueden cortar lo que está en marcha.
+  group: >-
+    ci-${{ github.ref }}${{
+      (github.event.action == 'labeled' && github.event.label.name != 'revisado'
+      || github.event.action == 'edited' && !github.event.changes.base)
+      && format('-{0}', github.run_id) || '' }}
+  # Poner la etiqueta no corta lo que está en marcha sobre ese mismo commit: espera a que acabe.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'labeled' }}
 
 permissions:
   contents: read
@@ -16,8 +25,48 @@ env:
   ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
+  verdes:
+    name: Si este commit ya está comprobado
+    # Solo al poner la etiqueta. Repetir lo que ya está en verde sobre el mismo commit no dice nada nuevo.
+    if: github.event.action == 'labeled' && github.event.label.name == 'revisado' && github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      repetir: ${{ steps.verdes.outputs.repetir }}
+      partes-de-mutacion: ${{ steps.reparto.outputs.partes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - uses: ./.github/actions/preparar
+      - name: Las cuatro primeras, la última vez que corrieron sobre este commit
+        id: verdes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          # Los nombres de los cuatro trabajos de abajo. Si uno cambia y aquí no, se repiten los cuatro.
+          PRIMERAS: '["Higiene del repositorio","Tipos y arquitectura","Pruebas unitarias y de propiedades","Construcción y navegador"]'
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$COMMIT/check-runs?per_page=100" |
+            jq --raw-output --argjson primeras "$PRIMERAS" '
+              [.[].check_runs[] | select(.app.slug == "github-actions" and .conclusion != "skipped")]
+              | group_by(.name) | map(max_by(.started_at) | select(.conclusion == "success") | .name)
+              | "repetir=\($primeras - . != [])"' | tee -a "$GITHUB_OUTPUT"
+      - name: En cuántos trabajos se reparte la mutación
+        id: reparto
+        run: echo "partes=$(node herramientas/calidad/partes-de-mutacion.ts HEAD^1)" >> "$GITHUB_OUTPUT"
+
   higiene:
     name: Higiene del repositorio
+    needs: verdes
+    # Un PR apilado sobre otra rama no comprueba nada hasta que su base sea `main`.
+    if: &comprobar >-
+      !cancelled() && (github.event_name == 'push' || github.base_ref == 'main' && (
+      contains(fromJSON('["opened","synchronize","reopened"]'), github.event.action)
+      || github.event.changes.base || needs.verdes.outputs.repetir == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -46,6 +95,8 @@ jobs:
 
   calidad:
     name: Tipos y arquitectura
+    needs: verdes
+    if: *comprobar
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -56,6 +107,8 @@ jobs:
 
   pruebas:
     name: Pruebas unitarias y de propiedades
+    needs: verdes
+    if: *comprobar
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -92,6 +145,8 @@ jobs:
 
   construccion:
     name: Construcción y navegador
+    needs: verdes
+    if: *comprobar
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -105,16 +160,21 @@ jobs:
 
   mutacion:
     name: Mutación de lo que cambia (${{ matrix.parte }} de ${{ strategy.job-total }})
-    # Es lo que más máquinas ocupa. Si algo de lo demás falla, habrá que volver a subir, así que espera a todo.
+    # Es lo que más máquinas ocupa. Espera a que alguien haya revisado el PR y a que lo demás esté en verde, porque
+    # si no habrá que volver a subir. Lo que se suba después con la etiqueta puesta se muta otra vez entero.
     # Un PR sin lógica nueva no ocupa ninguna.
-    needs: [higiene, calidad, pruebas, construccion]
-    if: github.event_name == 'pull_request' && needs.higiene.outputs.partes-de-mutacion != '[]'
+    needs: [verdes, higiene, calidad, pruebas, construccion]
+    if: >-
+      !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      && github.base_ref == 'main' && contains(github.event.pull_request.labels.*.name, 'revisado')
+      && (needs.higiene.result == 'success' || needs.verdes.outputs.repetir == 'false')
+      && (needs.verdes.outputs.partes-de-mutacion || needs.higiene.outputs.partes-de-mutacion) != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        parte: ${{ fromJSON(needs.higiene.outputs.partes-de-mutacion) }}
+        parte: ${{ fromJSON(needs.verdes.outputs.partes-de-mutacion || needs.higiene.outputs.partes-de-mutacion) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,3 +192,30 @@ jobs:
           path: reports/mutacion
           if-no-files-found: ignore
           retention-days: 7
+
+  lista:
+    name: Lista para fusionar
+    # Un trabajo que se salta cuenta como bueno en GitHub. Este no se salta: si falta algo, falla y dice qué.
+    needs: [verdes, higiene, calidad, pruebas, construccion, mutacion]
+    if: >-
+      !cancelled() && github.base_ref == 'main'
+      && (needs.verdes.result != 'skipped' || needs.higiene.result != 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Las cuatro primeras y, si toca lógica, la mutación
+        env:
+          PRIMERAS: ${{ needs.higiene.result }} ${{ needs.calidad.result }} ${{ needs.pruebas.result }} ${{ needs.construccion.result }}
+          YA_EN_VERDE: ${{ needs.verdes.outputs.repetir == 'false' }}
+          PARTES: ${{ needs.verdes.outputs.partes-de-mutacion || needs.higiene.outputs.partes-de-mutacion }}
+          REVISADO: ${{ contains(github.event.pull_request.labels.*.name, 'revisado') }}
+          MUTACION: ${{ needs.mutacion.result }}
+        run: |
+          falta() { echo "::error::$1"; exit 1; }
+          [ "$PRIMERAS" = 'success success success success' ] || [ "$YA_EN_VERDE" = true ] ||
+            falta 'Alguna de las cuatro primeras comprobaciones no ha acabado bien.'
+          [ -n "$PARTES" ] || falta 'No se ha podido saber si el PR toca lógica.'
+          if [ "$PARTES" = '[]' ]; then echo 'No toca lógica: no hace falta la mutación.'; exit 0; fi
+          [ "$REVISADO" = true ] || falta 'Toca lógica y no lleva la etiqueta «revisado»: la mutación no ha corrido.'
+          [ "$MUTACION" = success ] || falta "La mutación no ha acabado bien: $MUTACION."
+          echo 'Todo en verde, y la mutación también.'

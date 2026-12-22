@@ -103,6 +103,8 @@ export type SucesoDeAnillo =
       readonly tipo: 'termina';
       readonly causa: Cambio['tipo'];
       readonly servidor: IdServidor;
+      /** Si en este mismo paso ha cambiado de sitio alguna foto. */
+      readonly moviendo: boolean;
       /** Las copias que se borran con el que se va porque no caben en ningún otro sitio. */
       readonly sinSitio: readonly Hueco[];
       /** Las copias que quedan de cada foto, las que se pedían y los servidores que hay. */
@@ -221,7 +223,7 @@ function trasladar(
 }
 
 /** Cierra la mudanza. El que se retiraba se apaga, y con él se borra lo que no cabe en los demás. */
-function cerrar(estado: EstadoDeAnillo, { causa, servidor }: Mudanza): Transicion {
+function cerrar(estado: EstadoDeAnillo, { causa, servidor }: Mudanza, moviendo: boolean): Transicion {
   const seVa = causa === 'retirar';
   const guarda = seVa ? vaciarHuecosDe(estado.guarda, servidor) : estado.guarda;
   const quedan = copiasDeLaQueMenosTiene(guarda);
@@ -240,6 +242,7 @@ function cerrar(estado: EstadoDeAnillo, { causa, servidor }: Mudanza): Transicio
         tipo: 'termina',
         causa,
         servidor,
+        moviendo,
         sinSitio: seVa ? huecosDe(estado.guarda, servidor) : [],
         quedan,
         pedidas: estado.copias,
@@ -257,7 +260,8 @@ function cerrarSiAcaba({ estado, sucesos }: Transicion): Transicion {
   const faltanPuntos =
     mudanza.causa === 'entrar' && servidor !== undefined && servidor.colocados < servidor.puntos;
   if (mudanza.turnos.length > 0 || faltanPuntos) return { estado, sucesos };
-  const cierre = cerrar(estado, mudanza);
+  const moviendo = sucesos.some((suceso) => 'traslados' in suceso && suceso.traslados.length > 0);
+  const cierre = cerrar(estado, mudanza, moviendo);
   return { estado: cierre.estado, sucesos: [...sucesos, ...cierre.sucesos] };
 }
 
@@ -314,7 +318,7 @@ function seguir(estado: EstadoDeAnillo): Transicion {
   if (turno !== undefined) return cerrarSiAcaba(hacerTurno(estado, mudanza, turno));
   const servidor = buscarServidor(estado, mudanza.servidor);
   return servidor === undefined
-    ? cerrar(estado, mudanza)
+    ? cerrar(estado, mudanza, false)
     : cerrarSiAcaba(colocarPunto(estado, mudanza, servidor));
 }
 
@@ -332,7 +336,7 @@ function terminar(estado: EstadoDeAnillo): Transicion {
         }
       : estado;
   const { estado: siguiente, movimiento } = trasladar(colocado, trasladosPendientes(colocado), mudanza);
-  const cierre = cerrar(siguiente, { ...mudanza, turnos: [] });
+  const cierre = cerrar(siguiente, { ...mudanza, turnos: [] }, movimiento.traslados.length > 0);
   return { estado: cierre.estado, sucesos: [{ tipo: 'de-golpe', ...movimiento }, ...cierre.sucesos] };
 }
 

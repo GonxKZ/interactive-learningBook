@@ -140,6 +140,7 @@ function contarRetirada(suceso: Extract<SucesoDeAnillo, { tipo: 'se-retira' }>):
 function contarFinal({
   causa,
   servidor,
+  moviendo,
   sinSitio,
   quedan,
   pedidas,
@@ -151,11 +152,13 @@ function contarFinal({
     retirar:
       sinSitio.length === 0
         ? `${nombre} se apaga con el disco vacío.`
-        : `${nombre} se apaga, y con él ${sinSitio.length === 1 ? 'se borra la copia que nadie ha podido' : `se borran las ${cuantos(sinSitio.length, 'copia')} que nadie ha podido`} recoger.`,
+        : `${nombre} se apaga, y con él ${sinSitio.length === 1 ? 'se borra una copia que no cabe' : `se borran ${cuantos(sinSitio.length, 'copia')} que no caben`} en ningún otro sitio.`,
     caer:
-      pedidas === 1
-        ? 'No hay nada que rehacer, porque de cada foto solo había una copia.'
-        : 'Ya están rehechas todas las copias que se podían rehacer.',
+      pedidas > 1
+        ? 'Ya están rehechas todas las copias que se podían rehacer.'
+        : moviendo
+          ? 'Las fotos que quedaban ya están donde les toca ahora.'
+          : 'No hay nada que rehacer, porque de cada foto solo había una copia.',
   }[causa];
   if (quedan === 0 || quedan === pedidas) return final;
   const caben = quedan === 1 ? 'solo cabe una copia' : `solo caben ${quedan} copias`;

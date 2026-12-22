@@ -192,7 +192,7 @@ describe('se retira un servidor', () => {
     ]);
     expect(textos).toEqual([
       'Soria avisa de que se va. Nadie puede recoger sus 200 copias: los que quedan ya tienen una de cada foto.',
-      'Soria se apaga, y con él se borran las 200 copias que nadie ha podido recoger. Con 2 servidores solo caben 2 copias de cada foto, y se piden 3.',
+      'Soria se apaga, y con él se borran 200 copias que no caben en ningún otro sitio. Con 2 servidores solo caben 2 copias de cada foto, y se piden 3.',
     ]);
     const [, final] = sucesos;
     expect(final === undefined ? [] : narrar(final).piezas).toHaveLength(200);
@@ -202,7 +202,7 @@ describe('se retira un servidor', () => {
     const una = { copias: 2, fotos: 1, servidores: iguales(8, 'cadiz', 'lugo') };
     expect(hacer(una, retirar('lugo')).textos).toEqual([
       'Lugo avisa de que se va. Nadie puede recoger su única copia: los que quedan ya tienen una de cada foto.',
-      'Lugo se apaga, y con él se borra la copia que nadie ha podido recoger. Con 1 servidor solo cabe una copia de cada foto, y se piden 2.',
+      'Lugo se apaga, y con él se borra una copia que no cabe en ningún otro sitio. Con 1 servidor solo cabe una copia de cada foto, y se piden 2.',
     ]);
     const vacio = { fotos: 0, servidores: iguales(8, 'cadiz', 'lugo') };
     expect(hacer(vacio, retirar('lugo')).textos).toEqual([
@@ -573,6 +573,14 @@ describe('cómo se cuenta', () => {
     expect(textos[1]).toMatch(
       /^Cádiz se queda con \d+ fotos\. \d+ estaban en un servidor que sigue en pie, pero la división ha cambiado\.$/u,
     );
+  });
+
+  it('con el resto y una sola copia, al caer uno se mueven las que quedaban, y se dice', () => {
+    const final = 'Las fotos que quedaban ya están donde les toca ahora.';
+    const paso = hacer({ reparto: 'resto' }, caer('soria'), SEGUIR, SEGUIR, SEGUIR);
+    expect(paso.estado).toMatchObject({ mudanza: null });
+    expect(paso.textos.at(-1)).toBe(final);
+    expect(hacer({ reparto: 'resto' }, caer('soria'), TERMINAR).textos.at(-1)).toBe(final);
   });
 });
 

@@ -18,7 +18,7 @@ const ficha: FichaDeMesa = {
     'El peso de cada servidor, que es el número de puntos que pone en el círculo.',
   ],
   omite: [
-    'Mientras un servidor entra o se retira no puede entrar ni retirarse otro. Solo una caída puede llegar encima. En un grupo de verdad, cada máquina se entera de las altas y las bajas en un momento distinto, y durante un rato dos de ellas pueden mandar la misma foto a sitios diferentes.',
+    'Mientras un servidor entra o se retira no puede entrar ni retirarse otro. Solo una caída puede llegar encima, salvo la del último que quedaría en pie. En un grupo de verdad, cada máquina se entera de las altas y las bajas en un momento distinto, y durante un rato dos de ellas pueden mandar la misma foto a sitios diferentes.',
     'Las fotos son iguales y se piden igual. Una foto muy pedida carga a su servidor por muchos puntos que tenga el círculo.',
     'Mover una foto no tarda. Mientras se copia, un sistema real la sigue sirviendo desde donde estaba o la vuelve a pedir al origen.',
     'Guarda 200 fotos para que se vean todas. Con tan pocas, a la desigualdad de los tramos se suma la suerte de cada foto; con millones quedaría solo la de los tramos.',

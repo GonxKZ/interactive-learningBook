@@ -1,0 +1,42 @@
+{
+  "id": "asignador-por-dentro/brk-o-mmap",
+  "huella": "40d9a539496a6d485d991adb4ae901a8c28c6944737cfe81fc8d2e8fa48258aa",
+  "huellas": {
+    "manifiesto": "62e1178dfa7aceaad7b66f27b9ca60caf6b8a06095466db95f1867adf8cde840",
+    "archivos": [
+      {
+        "nombre": "umbral.c",
+        "huella": "10c2c1cdd7575817500900b5b07cc12f9dd0ac8cd9a8b17c02858af38a21f75b"
+      },
+      {
+        "nombre": "dos-vueltas.c",
+        "huella": "1a63a7d47c57ef05842a202d1f417d00a7dfb58734d35698d3599885de8177c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:14:33.290Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "umbral",
+      "orden": "gcc -std=gnu23 -Wall -Wextra umbral.c -o umbral && strace -e trace=write,brk,mmap,munmap ./umbral 2>&1 >/dev/null | sed -n '/cien bytes/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "write(1, \"cien bytes\\n\", 11)            = 11\nbrk(NULL)                               = ‹A›\nbrk(‹B›)                     = ‹B›\nwrite(1, \"cien mil bytes\\n\", 15)        = 15\nwrite(1, \"doscientos mil bytes\\n\", 21)  = 21\nmmap(NULL, 200704, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = ‹C›\nwrite(1, \"liberar los doscientos mil\\n\", 27) = 27\nmunmap(‹C›, 200704)          = 0\nwrite(1, \"liberar los dem\\303\\241s\\n\", 19) = 19\n+++ exited with 0 +++\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-vueltas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra dos-vueltas.c -o dos-vueltas && strace -e trace=write,brk,mmap,munmap,madvise ./dos-vueltas 2>&1 >/dev/null | sed -n '/primera/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "write(1, \"primera vuelta\\n\", 15)        = 15\nmmap(NULL, 20000768, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, -1, 0) = ‹A›\nmunmap(‹A›, 20000768)        = 0\nwrite(1, \"segunda vuelta\\n\", 15)        = 15\nbrk(NULL)                               = ‹B›\nbrk(‹C›)                     = ‹C›\nwrite(1, \"fin\\n\", 4)                    = 4\n+++ exited with 0 +++\n",
+      "errores": ""
+    }
+  ]
+}

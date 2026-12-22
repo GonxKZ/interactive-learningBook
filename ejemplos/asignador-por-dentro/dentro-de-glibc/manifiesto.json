@@ -1,0 +1,62 @@
+{
+  "id": "asignador-por-dentro/dentro-de-glibc",
+  "titulo": "El asignador de glibc, visto con el depurador",
+  "archivos": [
+    "cabecera.c",
+    "tres.c",
+    "dos-veces.c"
+  ],
+  "pasos": [
+    {
+      "id": "etiqueta",
+      "titulo": "Los ocho bytes que van delante de cada bloque",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -g cabecera.c -o cabecera && gdb -q -batch -ex 'break free' -ex run -ex up -ex 'print ((size_t *)a)[-1]' -ex 'print ((size_t *)b)[-1]' ./cabecera 2>/dev/null | grep '^\\$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "= 33"
+        }
+      }
+    },
+    {
+      "id": "arena",
+      "titulo": "Las piezas de una arena",
+      "orden": "gcc -std=gnu23 -g cabecera.c -o cabecera && gdb -q -batch -ex 'break main' -ex run -ex 'ptype struct malloc_state' ./cabecera 2>/dev/null | sed -n '/^type/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bins"
+        }
+      }
+    },
+    {
+      "id": "ajustes",
+      "titulo": "Los umbrales de esta glibc",
+      "orden": "gcc -std=gnu23 -g cabecera.c -o cabecera && gdb -q -batch -ex 'break free' -ex run -ex 'print mp_.mmap_threshold' -ex 'print mp_.trim_threshold' -ex 'print mp_.tcache_count' -ex 'print mp_.tcache_max_bytes' ./cabecera 2>/dev/null | grep '^\\$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "131072"
+        }
+      }
+    },
+    {
+      "id": "cuarenta",
+      "titulo": "Dónde están los treinta y nueve bloques liberados",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -g tres.c -o tres && gdb -q -batch -ex run -ex 'frame function main' -ex 'print tcache->num_slots[1]' -ex 'print ((size_t *)p[0])[-1]' -ex 'print ((size_t *)p[15])[-1]' -ex 'print ((size_t *)p[16])[-1]' ./tres 2>/dev/null | grep '^\\$'",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "dos-veces",
+      "titulo": "Liberar dos veces el mismo bloque",
+      "orden": "gcc -std=gnu23 -Wno-use-after-free dos-veces.c -o dos-veces && ./dos-veces",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

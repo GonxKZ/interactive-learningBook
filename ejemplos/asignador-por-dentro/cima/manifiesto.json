@@ -1,0 +1,20 @@
+{
+  "id": "asignador-por-dentro/cima",
+  "titulo": "Qué queda en la cima del montón",
+  "archivos": ["cima.c"],
+  "pasos": [
+    {
+      "id": "casos",
+      "titulo": "La memoria después de liberarlo todo, y después de malloc_trim",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result cima.c -o cima && echo '                             después de free   malloc_trim' >&2; for i in 0 1 2 3; do ./cima $i; done",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "trim",
+      "titulo": "Las llamadas de malloc_trim con un bloque vivo encima",
+      "orden": "gcc -std=gnu23 -Wno-unused-result cima.c -o cima && strace -e trace=brk,madvise ./cima 3 2>&1 | tail -4",
+      "espera": { "clase": "exito", "salida": { "contiene": "madvise" } }
+    }
+  ],
+  "determinista": false
+}

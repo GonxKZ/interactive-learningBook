@@ -1,0 +1,49 @@
+{
+  "id": "asignador-por-dentro/cien-megas",
+  "huella": "d63d94f2863f0142c94dda616f86809394169dd752cc2fe5ee449f1b7a5718a6",
+  "huellas": {
+    "manifiesto": "32977a5b9bc2a2f430d525d54e4300cbe2fe61100def3ac854fb3271e143d806",
+    "archivos": [
+      {
+        "nombre": "cien.c",
+        "huella": "38e3c84ba1e63c2a0052de0d3d0890e60d81c35cd3d52e385e07c7d447d2c339"
+      },
+      {
+        "nombre": "de-golpe.c",
+        "huella": "a863275431accfd4756d2bdca82dad7c7c8cbacba74c387b98ecb36341b043c9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:06:22.083Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "de-golpe",
+      "orden": "gcc -std=gnu23 -Wall -Wextra de-golpe.c -o de-golpe && ./de-golpe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "con el bloque      101 MB\ndespués de free      1 MB\n"
+    },
+    {
+      "id": "en-trozos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cien.c -o cien && ./cien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "con los bloques    107 MB\ndespués de free    107 MB\n"
+    },
+    {
+      "id": "con-una-linea-mas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -DLINEA_DE_MAS cien.c -o cien && ./cien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "con los bloques    107 MB\ndespués de free      5 MB\n"
+    }
+  ]
+}

@@ -408,6 +408,7 @@
     font-family: var(--letra-codigo);
     font-size: 0.5625rem;
     line-height: 1.2;
+    white-space: nowrap;
   }
 
   .luz__ceros {
@@ -417,6 +418,7 @@
   .luz__carta {
     font-style: italic;
     line-height: 1.3;
+    white-space: normal;
     text-decoration: underline wavy 0.75px var(--tinta-secundaria);
     text-underline-offset: 0.1em;
   }
@@ -541,6 +543,10 @@
       0 3px 4px -2px var(--sombra-de-papel);
   }
 
+  .luz__nota .luz__letra {
+    white-space: inherit;
+  }
+
   .luz__nota[data-cerrada] {
     --pauta: calc(1.15em + 0.125rem);
     background: repeating-linear-gradient(
@@ -591,6 +597,7 @@
 
     .luz__carta {
       line-height: 1.4;
+      white-space: nowrap;
     }
 
     .luz__entero {
@@ -702,7 +709,7 @@
 
     .luz__disco {
       gap: var(--e2);
-      grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 14.25rem) minmax(0, 1fr);
     }
 
     .luz__papeleta {

@@ -1,0 +1,26 @@
+{
+  "id": "errores-de-memoria/administrador",
+  "titulo": "Un apodo largo que cambia el campo de al lado",
+  "archivos": ["entrar.c"],
+  "pasos": [
+    {
+      "id": "corto",
+      "titulo": "Con el apodo de 22 letras",
+      "orden": "gcc -std=c23 -Wall entrar.c -o entrar && ./entrar \"Rey de los Siete Mares\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "a jugar" } }
+    },
+    {
+      "id": "largo",
+      "titulo": "Con el apodo de 25 letras",
+      "orden": "./entrar \"Reinas de los Siete Mares\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "panel de administración" } }
+    },
+    {
+      "id": "defensas",
+      "titulo": "Las defensas que le ha puesto el compilador",
+      "orden": "readelf -hlnW entrar | awk '/Type:.*DYN/ {$1=$1; print} /GNU_STACK/ {print $1, $7} sub(/.*feature: /, \"\") && sub(/, x86 ISA.*/, \"\")'",
+      "espera": { "clase": "exito", "salida": { "patron": "^GNU_STACK RW$" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/marcas",
+  "titulo": "Volver a un punto anterior",
+  "archivos": [
+    "marcas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cinco mil copias temporales",
+      "orden": "gcc -std=c23 -Wall -Wextra marcas.c -o marcas && ./marcas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha pasado de 48 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

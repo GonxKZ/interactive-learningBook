@@ -1,0 +1,44 @@
+{
+  "id": "llamadas-y-pila/registros-preservados",
+  "titulo": "Una función que no devuelve lo que le prestan",
+  "archivos": [
+    "principal.c",
+    "dos.s"
+  ],
+  "pasos": [
+    {
+      "id": "educada",
+      "titulo": "Llamar a la que lo guarda",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -DLLAMADA=educada principal.c dos.s -Wa,--noexecstack -o educada && ./educada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 3"
+        }
+      }
+    },
+    {
+      "id": "grosera",
+      "titulo": "Llamar a la que no lo guarda, y quedarse con seis líneas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -DLLAMADA=grosera principal.c dos.s -Wa,--noexecstack -o grosera && timeout 1 ./grosera | head -6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 1000"
+        }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle de main",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main grosera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "%ebx"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

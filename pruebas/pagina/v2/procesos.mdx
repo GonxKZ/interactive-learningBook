@@ -1,0 +1,67 @@
+Cuando ejecutas un programa en tu ordenador, el archivo en disco no cambia de sitio ni cobra vida por sí solo. El sistema operativo crea una caja propia en memoria, le entrega una tabla de páginas, una tabla de descriptores y un conjunto de registros, y le deja correr en la CPU hasta que el reloj lo interrumpe.
+
+Esa caja es un proceso. Un mismo ejecutable puede dar lugar a diez procesos a la vez, cada uno con sus variables locales, sus archivos abiertos y su propio contador de programa.
+
+## Qué guarda el núcleo de cada proceso
+
+El núcleo mantiene una estructura en memoria protegida por cada proceso vivo. Si se pierde esa ficha, el proceso deja de existir para el planificador.
+
+```c
+#include <stdio.h>
+#include <unistd.h>
+
+int main(void) {
+    pid_t hijo = fork();
+    if (hijo == 0) {
+        printf("hijo: pid=%d\n", getpid());
+        return 0;
+    }
+    printf("padre: pid=%d, hijo=%d\n", getpid(), hijo);
+    return 0;
+}
+```
+
+<aside data-hueco="margen">
+  En Linux, la ficha de cada proceso vive en `struct task_struct`. Ocupa varios kilobytes y apunta tanto a la
+  tabla de páginas como a los archivos abiertos.
+</aside>
+
+Antes de que `fork()` vuelva, el núcleo duplica las entradas de la tabla de páginas marcándolas solo para lectura. Ninguna página de datos se copia de verdad hasta que el padre o el hijo intentan escribir en ella.
+
+### Estados de un proceso
+
+En cualquier instante un proceso se encuentra en uno de estos estados:
+
+- **En ejecución**: tiene una CPU asignada en este mismo ciclo.
+- **Listo**: puede avanzar en cuanto el planificador le dé turno.
+- **Bloqueado**: espera a que termine una lectura de disco, un paquete de red o un temporizador.
+- **Zombi**: ya terminó, pero su padre aún no ha recogido el código de salida con `wait()`.
+
+### Qué comparte el hijo con el padre
+
+<Nota titulo="Para verla">Esta nota es corta y va al margen cuando hay sitio.</Nota>
+
+Al volver de `fork()` hay dos procesos casi iguales. Esto es lo que manda POSIX para cada cosa:
+
+| Qué                 | En el hijo                               | Si uno lo cambia           |
+| ------------------- | ---------------------------------------- | -------------------------- |
+| Memoria             | Una copia                                | El otro no lo nota         |
+| Descriptores        | Copias que apuntan a los mismos archivos | Comparten la posición      |
+| Identificador (PID) | Uno nuevo                                | No se puede cambiar        |
+| Hilos               | Solo el que llamó a `fork()`             | Cada proceso lleva el suyo |
+
+Con $n$ páginas mapeadas y copia al escribir, el tiempo de `fork()` crece aproximadamente como $O(n)$, mientras que el espacio realmente duplicado solo depende de las $k$ páginas que se modifican:
+
+$$
+\text{memoria copiada} = k \cdot 4\,\text{KiB}, \qquad 0 \le k \le n
+$$
+
+## Cuando un proceso cruza al núcleo
+
+Una llamada al sistema no salta directamente a una dirección del núcleo. La instrucción `syscall` sube el nivel de privilegio, salta a la dirección que el núcleo dejó preparada al arrancar y guarda en `rcx` a dónde hay que volver.
+
+```ansi
+[1mproc.c:8:5:[0m [1;35mwarning:[0m ignoring return value of 'write' [-Wunused-result]
+```
+
+Si un programa de usuario intenta leer directamente memoria del núcleo, la MMU dispara una excepción antes de que el dato llegue a ningún registro. Consulta también el [manual de páginas de Linux](https://man7.org/linux/man-pages/man2/fork.2.html) para ver las garantías de POSIX sobre `fork`.

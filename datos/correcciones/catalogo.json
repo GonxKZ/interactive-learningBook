@@ -1,5 +1,218 @@
 [
   {
+    "id": "03-especificacion-2011-drepper-dsohowto",
+    "campo": "license",
+    "dice": "Author-hosted (akkadia.org)",
+    "debeDecir": "Copyright de Ulrich Drepper, todos los derechos reservados; se lee gratis en la web del autor",
+    "motivo": "El autor lo ofrece gratis y prohíbe redistribuirlo.",
+    "prueba": "Página 1: «All rights reserved. No redistribution allowed.»"
+  },
+  {
+    "id": "03-especificacion-2019-arm-mmu-guide-2020",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La familia MIT salía de unas letras de la palabra «Limited». Arm se reserva todos los derechos de la guía.",
+    "prueba": "Página 1: «Copyright © 2017-2019 Arm Limited or its affiliates. All rights reserved.» La página 2 es el «Proprietary Notice»."
+  },
+  {
+    "id": "03-especificacion-2025-kdoc-mm-slab",
+    "campo": "title",
+    "dice": "Linux kernel docs — Slab Allocator (SLUB internals)",
+    "debeDecir": "Linux kernel docs — Slab Allocation",
+    "motivo": "Es el título de la página, que no habla de SLUB ni de cómo está hecho por dentro.",
+    "prueba": "Encabezado: «Slab Allocation». «SLUB» no aparece."
+  },
+  {
+    "id": ["03-guia_curso-2011-lwn-thp", "03-guia_curso-2017-lwn-5level", "03-guia_curso-2017-lwn-pti"],
+    "campo": "license",
+    "dice": "Freely accessible web/course material (copyright retained by author)",
+    "debeDecir": "CC BY-SA 4.0 (LWN.net)",
+    "motivo": "LWN publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «This article may be redistributed under the terms of the Creative Commons CC BY-SA 4.0 license»."
+  },
+  {
+    "id": ["03-guia_curso-2011-lwn-thp", "03-guia_curso-2017-lwn-5level", "03-guia_curso-2017-lwn-pti"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "LWN publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «This article may be redistributed under the terms of the Creative Commons CC BY-SA 4.0 license»."
+  },
+  {
+    "id": [
+      "03-guia_curso-2024-mit-61810-l-interrupt",
+      "03-guia_curso-2024-mit-61810-l-meltdown",
+      "03-guia_curso-2024-mit-61810-l-org",
+      "03-guia_curso-2024-mit-61810-l-os",
+      "03-guia_curso-2024-mit-61810-l-pgfaults",
+      "03-guia_curso-2024-mit-61810-l-rcu",
+      "03-guia_curso-2024-mit-61810-l-threads",
+      "03-guia_curso-2024-mit-61810-l-vm"
+    ],
+    "campo": "license",
+    "dice": "MIT PDOS course materials",
+    "debeDecir": "CC BY 3.0 US (MIT PDOS, curso 6.1810)",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.1810/2024/schedule.html, la página del curso que enlaza estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": [
+      "03-guia_curso-2024-mit-61810-l-interrupt",
+      "03-guia_curso-2024-mit-61810-l-meltdown",
+      "03-guia_curso-2024-mit-61810-l-org",
+      "03-guia_curso-2024-mit-61810-l-os",
+      "03-guia_curso-2024-mit-61810-l-pgfaults",
+      "03-guia_curso-2024-mit-61810-l-rcu",
+      "03-guia_curso-2024-mit-61810-l-threads",
+      "03-guia_curso-2024-mit-61810-l-vm"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.1810/2024/schedule.html, la página del curso que enlaza estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": "03-guia_curso-2024-mit-61810-l-org",
+    "campo": "title",
+    "dice": "MIT 6.1810 Lecture Notes: OS Organization (Privilege Modes, Monolithic vs Microkernel)",
+    "debeDecir": "MIT 6.1810 Lecture Notes: L17, Operating System Organization, Microkernels",
+    "motivo": "La clase compara núcleos monolíticos y micronúcleos. No explica los modos de privilegio.",
+    "prueba": "Primera línea: «L17: Operating System Organization, Microkernels»."
+  },
+  {
+    "id": "03-libro-2004-gorman-understand",
+    "campo": "license",
+    "dice": "Open Publication License v1.0 (hosted on kernel.org)",
+    "debeDecir": "Open Publication License 1.0 (kernel.org), sin obras derivadas ni distribución comercial sin permiso del autor",
+    "motivo": "Faltaban las dos condiciones que añade el autor.",
+    "prueba": "https://www.kernel.org/doc/gorman/ (consulta de diciembre de 2026): «This book is licensed under the Open Publication License, with the options \"no substantial derivitives\" and \"no distribution for commercial purposes\" without permission from Mel Gorman»."
+  },
+  {
+    "id": "03-libro-2004-gorman-understand",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La Open Publication License permite copiar y distribuir el libro sin fines comerciales.",
+    "prueba": "https://www.kernel.org/doc/gorman/ (consulta de diciembre de 2026): «This book is licensed under the Open Publication License, with the options \"no substantial derivitives\" and \"no distribution for commercial purposes\" without permission from Mel Gorman»."
+  },
+  {
+    "id": "03-libro-2018-xv6-x86-rev11",
+    "campo": "license",
+    "dice": "MIT PDOS free course text",
+    "debeDecir": "MIT License (mit-pdos/xv6-book)",
+    "motivo": "La licencia del libro es la MIT, y el catálogo no la nombraba.",
+    "prueba": "LICENSE de https://github.com/mit-pdos/xv6-book (consulta de diciembre de 2026): «Permission is hereby granted, free of charge, to any person obtaining a copy of this source and associated documentation files (the \"Book\")»."
+  },
+  {
+    "id": "03-libro-2023-ostep-03-cpu-dialogue",
+    "campo": "title",
+    "dice": "Operating Systems: Three Easy Pieces — Ch. 3: A Dialogue on Virtualization",
+    "debeDecir": "Operating Systems: Three Easy Pieces — Ch. 11: Summary Dialogue on CPU Virtualization",
+    "motivo": "El archivo es el diálogo que cierra la parte de la CPU, el capítulo 11. El 3 es el que la abre.",
+    "prueba": "Página 1: «11 · Summary Dialogue on CPU Virtualization»."
+  },
+  {
+    "id": "03-libro-2023-ostep-12-vm-dialogue",
+    "campo": "title",
+    "dice": "Operating Systems: Three Easy Pieces — Ch. 12: A Dialogue on Memory Virtualization",
+    "debeDecir": "Operating Systems: Three Easy Pieces — Ch. 24: Summary Dialogue on Memory Virtualization",
+    "motivo": "El archivo es el diálogo que cierra la parte de la memoria, el capítulo 24. El 12 es el que la abre.",
+    "prueba": "Página 1: «24 · Summary Dialogue on Memory Virtualization»."
+  },
+  {
+    "id": "03-libro-2023-ostep-53-security-intro",
+    "campo": "authors",
+    "dice": ["Remzi H. Arpaci-Dusseau", "Andrea C. Arpaci-Dusseau"],
+    "debeDecir": ["Peter Reiher"],
+    "motivo": "Este capítulo del libro lo escribió Peter Reiher.",
+    "prueba": "Página 1: «Chapter by Peter Reiher (UCLA)»."
+  },
+  {
+    "id": "03-libro-2025-xv6-riscv-rev5",
+    "campo": "license",
+    "dice": "MIT PDOS free course text",
+    "debeDecir": "MIT License (mit-pdos/xv6-riscv-book)",
+    "motivo": "La licencia del libro es la MIT, y el catálogo no la nombraba.",
+    "prueba": "LICENSE de https://github.com/mit-pdos/xv6-riscv-book (consulta de diciembre de 2026): «Permission is hereby granted, free of charge, to any person obtaining a copy of this source and associated documentation files (the \"Book\")»."
+  },
+  {
+    "id": "03-paper-1995-engler-exokernel-1995",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo para uso personal o en clase.",
+    "prueba": "Página 1: «Copyright c 1995 by the Association for Computing Machinery, Inc.», seguido del permiso «for personal or classroom use»."
+  },
+  {
+    "id": "03-paper-2009-klein-sel4-2009",
+    "campo": "authors",
+    "dice": ["Gerwin Klein", "Kevin Elphinstone", "Gernot Heiser", "June Andronick", "et al."],
+    "debeDecir": [
+      "Gerwin Klein",
+      "Kevin Elphinstone",
+      "Gernot Heiser",
+      "June Andronick",
+      "David Cock",
+      "Philip Derrin",
+      "Dhammika Elkaduwe",
+      "Kai Engelhardt",
+      "Rafal Kolanski",
+      "Michael Norrish",
+      "Thomas Sewell",
+      "Harvey Tuch",
+      "Simon Winwood"
+    ],
+    "motivo": "Faltaban nueve de las trece personas que lo firman.",
+    "prueba": "Página 1, firma: de «Gerwin Klein» a «Simon Winwood»."
+  },
+  {
+    "id": [
+      "03-paper-2010-boyd-wickizer-linux-2010",
+      "05-1992-liskov-hopl2-history-of-clu",
+      "16_pap_1979_parnas_designing_software_extension_contraction",
+      "16_pap_1997_karger_consistent_hashing_random_trees_stoc",
+      "16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi",
+      "bender-demaine-2005-cobtree",
+      "demaine-2002-cache-oblivious"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «Creative Commons», «MIT License» ni «permission to»."
+  },
+  {
+    "id": "03-paper-2013-clements-radixvm-2013",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of part or all of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": "03-paper-2018-lipp-meltdown-2018",
+    "campo": "authors",
+    "dice": ["Moritz Lipp", "Michael Schwarz", "Daniel Gruss", "et al."],
+    "debeDecir": [
+      "Moritz Lipp",
+      "Michael Schwarz",
+      "Daniel Gruss",
+      "Thomas Prescher",
+      "Werner Haas",
+      "Anders Fogh",
+      "Jann Horn",
+      "Stefan Mangard",
+      "Paul Kocher",
+      "Daniel Genkin",
+      "Yuval Yarom",
+      "Mike Hamburg"
+    ],
+    "motivo": "Faltaba la mayoría de quienes lo firman.",
+    "prueba": "Página 1, firma: de «Moritz Lipp» a «Mike Hamburg». Es la misma lista que lleva la otra ficha del mismo archivo."
+  },
+  {
     "id": "03-paper-2019-amit-abis-2019",
     "campo": "title",
     "dice": "Optimizing the TLB Shootdown Algorithm with Page Access Tracking (USENIX ATC 2019)",
@@ -14,6 +227,27 @@
     "debeDecir": ["Nadav Amit", "Fred Jacobs", "Michael Wei"],
     "motivo": "JumpSwitches lo firman Nadav Amit, Fred Jacobs y Michael Wei.",
     "prueba": "Página 1 del PDF local: «Nadav Amit, VMware Research; Fred Jacobs, VMware; Michael Wei, VMware Research»."
+  },
+  {
+    "id": "03-paper-2019-kocher-spectre-2019",
+    "campo": "authors",
+    "dice": ["Paul Kocher", "Jann Horn", "Anders Fogh", "et al."],
+    "debeDecir": [
+      "Paul Kocher",
+      "Jann Horn",
+      "Anders Fogh",
+      "Daniel Genkin",
+      "Daniel Gruss",
+      "Werner Haas",
+      "Mike Hamburg",
+      "Moritz Lipp",
+      "Stefan Mangard",
+      "Thomas Prescher",
+      "Michael Schwarz",
+      "Yuval Yarom"
+    ],
+    "motivo": "Faltaba la mayoría de quienes lo firman.",
+    "prueba": "Página 1, firma: de «Paul Kocher» a «Yuval Yarom». Es la misma lista que lleva la otra ficha del mismo archivo."
   },
   {
     "id": "03-paper-2019-panwar-hawkeye-2019",
@@ -112,12 +346,338 @@
     "prueba": "Página 1 del PDF local: «Torsion theories of simplicial groups with truncated Moore complex · arXiv:2202.07067v1 [math.CT] 14 Feb 2022 · Guillermo Andrés López Cafaggi»."
   },
   {
+    "id": "04-especificacion-2000-dlmalloc-lea",
+    "campo": "license",
+    "dice": "Author-hosted (public domain allocator design article)",
+    "debeDecir": "Artículo gratuito en la web del autor; el código de dlmalloc es de dominio público",
+    "motivo": "De dominio público es el código del asignador, no el artículo que lo explica.",
+    "prueba": "Primer apartado: «The code for this allocator has been placed in the public domain»."
+  },
+  {
+    "id": "04-especificacion-2000-dlmalloc-lea",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "De dominio público es el código del asignador, no el artículo que lo explica.",
+    "prueba": "Primer apartado: «The code for this allocator has been placed in the public domain». El artículo no dice nada de sus propios derechos."
+  },
+  {
+    "id": "04-especificacion-2011-wg14-c11-n1570",
+    "campo": "title",
+    "dice": "ISO/IEC 9899:2011 Working Draft N1570 (C11)",
+    "debeDecir": "ISO/IEC 9899:201x (C11) — Committee Draft N1570 (2011-04-12)",
+    "motivo": "La portada lo presenta como borrador del comité, no como la norma ni como borrador final.",
+    "prueba": "Página 1: «N1570 Committee Draft — April 12, 2011 ISO/IEC 9899:201x»."
+  },
+  {
+    "id": ["04-especificacion-2025-gcc-optimize-strict-aliasing", "04-especificacion-2025-gcc-type-attrs"],
+    "campo": "license",
+    "dice": "Free official project documentation",
+    "debeDecir": "GNU FDL 1.3 o posterior (manual de GCC)",
+    "motivo": "El manual de GCC se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Comentario del principio del HTML: «under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation»."
+  },
+  {
+    "id": ["04-especificacion-2025-gcc-optimize-strict-aliasing", "04-especificacion-2025-gcc-type-attrs"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "GNU GPL / GFDL",
+    "motivo": "El manual de GCC se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Comentario del principio del HTML: «under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation»."
+  },
+  {
+    "id": "04-especificacion-2025-man3-posix_memalign",
+    "campo": "title",
+    "dice": "Linux man-pages — posix_memalign(3), aligned_alloc(3)",
+    "debeDecir": "Linux man-pages — posix_memalign(3)",
+    "motivo": "La página solo documenta posix_memalign. De aligned_alloc dice que tiene la suya.",
+    "prueba": "Encabezado: «posix_memalign(3)»."
+  },
+  {
     "id": "04-especificacion-2026-wg14-defer-n3928",
     "campo": "authors",
     "dice": ["ISO/IEC JTC1/SC22/WG14 (JeanHeyd Meneide", "Jens Gustedt et al.)"],
     "debeDecir": ["ISO/IEC JTC1/SC22/WG14", "JeanHeyd Meneide"],
     "motivo": "El borrador solo nombra a su editor, JeanHeyd Meneide. Jens Gustedt no aparece en él.",
     "prueba": "Es el mismo archivo que 07-spec-2026-wg14-ts25755-defer. Página 1: «TS 25755 : Working Draft N3928 · Project Editor: JeanHeyd Meneide». «Gustedt» no aparece en ninguna de sus páginas."
+  },
+  {
+    "id": ["04-guia_curso-2020-ralfj-ptr2", "04-guia_curso-2022-ralfj-ptr3"],
+    "campo": "license",
+    "dice": "Freely accessible web article (copyright retained by author)",
+    "debeDecir": "CC BY-SA 4.0 (Ralf Jung)",
+    "motivo": "El autor publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «licensed under CC BY-SA 4.0»."
+  },
+  {
+    "id": ["04-guia_curso-2020-ralfj-ptr2", "04-guia_curso-2022-ralfj-ptr3"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "El autor publica el artículo con licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Al final del artículo: «licensed under CC BY-SA 4.0»."
+  },
+  {
+    "id": "04-guia_curso-2024-arm-mte-guide",
+    "campo": "license",
+    "dice": "Freely accessible web article (copyright retained by author)",
+    "debeDecir": "Apache-2.0 (The Android Open Source Project)",
+    "motivo": "La documentación de Android se publica con la licencia Apache 2.0.",
+    "prueba": "Comentario del HTML: «The Android Open Source Project Licensed under the Apache License, Version 2.0 (the \"License\")»."
+  },
+  {
+    "id": "04-guia_curso-2024-arm-mte-guide",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Apache-2.0",
+    "motivo": "La documentación de Android se publica con la licencia Apache 2.0.",
+    "prueba": "Comentario del HTML: «The Android Open Source Project Licensed under the Apache License, Version 2.0 (the \"License\")»."
+  },
+  {
+    "id": "04-guia_curso-2024-chromium-memsafety",
+    "campo": "license",
+    "dice": "Freely accessible web article (copyright retained by author)",
+    "debeDecir": "CC BY 2.5 (texto) y BSD (ejemplos), The Chromium Projects",
+    "motivo": "El texto es Creative Commons Atribución 2.5 y los ejemplos, BSD.",
+    "prueba": "Pie de la página: «licensed under a Creative Commons Attribution 2.5 license, and examples are licensed under the BSD License»."
+  },
+  {
+    "id": "04-guia_curso-2024-chromium-memsafety",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El texto es Creative Commons Atribución 2.5 y los ejemplos, BSD.",
+    "prueba": "Pie de la página: «licensed under a Creative Commons Attribution 2.5 license, and examples are licensed under the BSD License»."
+  },
+  {
+    "id": "04-paper-1988-hanson-arena-1990",
+    "campo": "title",
+    "dice": "Fast Allocation and Deallocation of Memory Based on Object Lifetimes (Princeton TR-191; SPE 1990)",
+    "debeDecir": "Fast Allocation and Deallocation of Memory Based on Object Lifetimes (Princeton CS-TR-191-88)",
+    "motivo": "La copia es el informe de Princeton de noviembre de 1988, no el artículo que salió en 1990 en Software: Practice and Experience.",
+    "prueba": "Portada, vista en imagen (el PDF es un escaneo sin texto): informe CS-TR-191-88, noviembre de 1988."
+  },
+  {
+    "id": "04-paper-2005-feng-vam-2005",
+    "campo": "title",
+    "dice": "A Locality-Improving Dynamic Memory Allocator (PLDI 2005 — Vam)",
+    "debeDecir": "A Locality-Improving Dynamic Memory Allocator (MSP 2005, Vam)",
+    "motivo": "Se presentó en el taller MSP de 2005, no en la conferencia PLDI.",
+    "prueba": "Página 1: «MSP'05»."
+  },
+  {
+    "id": "04-paper-2013-wang-stack-2013",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of part or all of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": [
+      "04-paper-2014-woodruff-cheri-2014",
+      "adve-hill-1990-weak-ordering-drf0",
+      "adve-hill-vernon-1991-hw-sw-coherence",
+      "kim-mutlu-2012-salp-dram"
+    ],
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "La familia BSD o ISC salía de «ISCA», el nombre del congreso. El artículo no lleva ninguna licencia que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «Creative Commons», «BSD» ni «ISC License»."
+  },
+  {
+    "id": "04-paper-2016-memarian-pldi-2016",
+    "campo": "authors",
+    "dice": ["Kayvan Memarian", "Justus Matthiesen", "James Lingard", "et al.", "Peter Sewell"],
+    "debeDecir": [
+      "Kayvan Memarian",
+      "Justus Matthiesen",
+      "James Lingard",
+      "Kyndylan Nienhuis",
+      "David Chisnall",
+      "Robert N. M. Watson",
+      "Peter Sewell"
+    ],
+    "motivo": "Faltaban Kyndylan Nienhuis, David Chisnall y Robert N. M. Watson.",
+    "prueba": "Página 1: «Kyndylan Nienhuis» … «David Chisnall» … «Robert N.M. Watson»."
+  },
+  {
+    "id": "04-paper-2019-memarian-popl-2019",
+    "campo": "authors",
+    "dice": ["Kayvan Memarian", "Victor B. F. Gomes", "Brooks Davis", "et al.", "Peter Sewell"],
+    "debeDecir": [
+      "Kayvan Memarian",
+      "Victor B. F. Gomes",
+      "Brooks Davis",
+      "Stephen Kell",
+      "Alexander Richardson",
+      "Robert N. M. Watson",
+      "Peter Sewell"
+    ],
+    "motivo": "Faltaban Stephen Kell, Alexander Richardson y Robert N. M. Watson.",
+    "prueba": "Página 1: «STEPHEN KELL» … «ALEXANDER RICHARDSON» … «ROBERT N. M. WATSON»."
+  },
+  {
+    "id": "04-paper-2020-jung-stacked-borrows-2020",
+    "campo": "license",
+    "dice": "MPI-SWS author-hosted PDF (POPL 2020)",
+    "debeDecir": "CC BY 4.0 (PACMPL, vol. 4, POPL 2020)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3371109 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": "04-paper-2020-jung-stacked-borrows-2020",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3371109 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": "04-paper-2020-watson-cheri-c-2020",
+    "campo": "authors",
+    "dice": ["Robert N. M. Watson", "Alexander Richardson", "Brooks Davis", "et al."],
+    "debeDecir": [
+      "Robert N. M. Watson",
+      "Alexander Richardson",
+      "Brooks Davis",
+      "John Baldwin",
+      "David Chisnall",
+      "Jessica Clarke",
+      "Nathaniel Filardo",
+      "Simon W. Moore",
+      "Edward Napierala",
+      "Peter Sewell",
+      "Peter G. Neumann"
+    ],
+    "motivo": "Faltaban ocho de las once personas que lo firman.",
+    "prueba": "Portada, página 1: «Brooks Davis, John Baldwin, David Chisnall, Jessica Clarke, Nathaniel Filardo, Simon W. Moore, Edward Napierala, Peter Sewell, Peter G. Neumann»."
+  },
+  {
+    "id": "04-ref-1996-hanson-c-interfaces-implementations",
+    "campo": "first_year",
+    "dice": 1996,
+    "debeDecir": 1997,
+    "motivo": "El libro es de 1997, según la página de su autor.",
+    "prueba": "Página del autor, https://drh.github.io/cii/ (consulta de diciembre de 2026): «Addison-Wesley Professional Computing Series, 1997»."
+  },
+  {
+    "id": "04-ref-1996-hanson-c-interfaces-implementations",
+    "campo": "year",
+    "dice": 1996,
+    "debeDecir": 1997,
+    "motivo": "El libro es de 1997, según la página de su autor.",
+    "prueba": "Página del autor, https://drh.github.io/cii/ (consulta de diciembre de 2026): «Addison-Wesley Professional Computing Series, 1997»."
+  },
+  {
+    "id": "04-ref-2025-seacord-effective-c-2e",
+    "campo": "year",
+    "dice": 2025,
+    "debeDecir": 2024,
+    "motivo": "La segunda edición salió en septiembre de 2024.",
+    "prueba": "Página de la editorial, https://nostarch.com/effective-c-2nd-edition (consulta de diciembre de 2026): «September 2024, 312 pp.»"
+  },
+  {
+    "id": ["05-1978-nygaard-dahl-hopl1-development-of-simula", "07-paper-1982-stroustrup-classes-for-c"],
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "La familia GPL salía de «SIGPLAN», el grupo de la ACM que lo publicó. El artículo no lleva ninguna licencia que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «license», «GPL» ni «GNU»."
+  },
+  {
+    "id": "05-1989-wadler-blott-how-to-make-adhoc-polymorphism-less-adhoc",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "Página 1, vista en imagen: título, autores y fecha, octubre de 1988, sin ningún aviso de licencia."
+  },
+  {
+    "id": [
+      "05-2009-dybvig-tspl4-binding",
+      "05-2009-dybvig-tspl4-control",
+      "05-2009-dybvig-tspl4-examples",
+      "05-2009-dybvig-tspl4-exceptions",
+      "05-2009-dybvig-tspl4-further",
+      "05-2009-dybvig-tspl4-intro",
+      "05-2009-dybvig-tspl4-io",
+      "05-2009-dybvig-tspl4-libraries",
+      "05-2009-dybvig-tspl4-objects",
+      "05-2009-dybvig-tspl4-records",
+      "05-2009-dybvig-tspl4-start",
+      "05-2009-dybvig-tspl4-syntax"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la editorial, The MIT Press, que conserva los derechos. El libro se lee gratis en la web del autor, pero no se puede redistribuir.",
+    "prueba": "Pie de cada capítulo: «The Scheme Programming Language, Fourth Edition Copyright © 2009 The MIT Press. Electronically reproduced by permission.»"
+  },
+  {
+    "id": "05-2009-wheeler-diverse-double-compiling",
+    "campo": "license",
+    "dice": "Tesis doctoral publicada por el autor (George Mason University)",
+    "debeDecir": "CC BY-SA 3.0 US (David A. Wheeler, George Mason University)",
+    "motivo": "El autor publica la tesis con licencia Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Página 2: «You may use and redistribute this work under the Creative Commons Attribution-Share Alike (CC-BY-SA) 3.0 United States License.»"
+  },
+  {
+    "id": "05-2009-wheeler-diverse-double-compiling",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "El autor publica la tesis con licencia Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Página 2: «You may use and redistribute this work under the Creative Commons Attribution-Share Alike (CC-BY-SA) 3.0 United States License.»"
+  },
+  {
+    "id": "05-2010-hoare-project-servo-rust-intro-talk",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "La familia MIT salía de unas letras de «Summit», el congreso donde se dio la charla. La licencia que mencionan las diapositivas es la del compilador, no la suya.",
+    "prueba": "Página 25: «BSD-licensed, Github-hosted», sobre el código. Ninguna página da licencia a las diapositivas."
+  },
+  {
+    "id": "05-2020-stroustrup-hopl4-thriving-cpp-2006-2020",
+    "campo": "license",
+    "dice": "PDF publicado por el autor / ACM Open Access (PACMPL Vol. 4, HOPL IV)",
+    "debeDecir": "CC BY-ND 4.0 (PACMPL, vol. 4, HOPL IV)",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 4.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 1: «under a Creative Commons Attribution-NoDerivatives 4.0 International License»."
+  },
+  {
+    "id": "05-2020-stroustrup-hopl4-thriving-cpp-2006-2020",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-ND",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 4.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 1: «under a Creative Commons Attribution-NoDerivatives 4.0 International License»."
+  },
+  {
+    "id": "05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years",
+    "campo": "license",
+    "dice": "ACM Open Access (PACMPL Vol. 4, HOPL IV, doi:10.1145/3386327; copia del autor)",
+    "debeDecir": "CC BY 4.0 (PACMPL, vol. 4, HOPL IV)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «This work is licensed under a Creative Commons Attribution 4.0 International License.»"
+  },
+  {
+    "id": "05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «This work is licensed under a Creative Commons Attribution 4.0 International License.»"
+  },
+  {
+    "id": "06-1992-nielson-nielson-semantics-with-applications",
+    "campo": "year",
+    "dice": 1992,
+    "debeDecir": 1999,
+    "motivo": "Es la edición revisada de julio de 1999. La original de Wiley es de 1992.",
+    "prueba": "Página 1: «This is a revised edition completed in July 1999»."
   },
   {
     "id": "06-1995-click-global-code-motion-global-value-numbering",
@@ -144,6 +704,417 @@
     "prueba": "Página 1: «Permission to copy without fee all or part of this material is granted provided that the copies are not made or distributed for direct commercial advantage, the ACM copyright notice and the title of the publication and its date appear». Ni «GPL» ni «GFDL» aparecen en el texto."
   },
   {
+    "id": "06-2005-wirth-compiler-construction-part1",
+    "campo": "title",
+    "dice": "Compiler Construction (Revised 2005) — Part 1",
+    "debeDecir": "Compiler Construction (revisión de 2017) — Part 1",
+    "motivo": "No hay ninguna revisión de 2005: los prólogos del libro son de 2011 y de 2014, y la portada, de 2017.",
+    "prueba": "Página 1 de la primera parte: «Zürich, May 2017»."
+  },
+  {
+    "id": ["06-2005-wirth-compiler-construction-part1", "06-2005-wirth-compiler-construction-part2"],
+    "campo": "year",
+    "dice": 2005,
+    "debeDecir": 2017,
+    "motivo": "Es la revisión de mayo de 2017 del libro que Addison-Wesley publicó en 1996.",
+    "prueba": "Página 1 de la primera parte: «This is a slightly revised version of the book published by Addison-Wesley in 1996» y «Zürich, May 2017». El PDF de la segunda parte se creó en septiembre de 2017."
+  },
+  {
+    "id": "06-2005-wirth-compiler-construction-part2",
+    "campo": "title",
+    "dice": "Compiler Construction (Revised 2005) — Part 2",
+    "debeDecir": "Compiler Construction (revisión de 2017) — Part 2",
+    "motivo": "No hay ninguna revisión de 2005: los prólogos del libro son de 2011 y de 2014, y la portada, de 2017.",
+    "prueba": "Página 1 de la primera parte: «Zürich, May 2017»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-04-lexical-analysis",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 040: Lexical Analysis",
+    "debeDecir": "Stanford CS143 Compilers — Handout 04: Lexical Analysis",
+    "motivo": "El documento es el apunte número 4: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 04» y «Lexical Analysis»."
+  },
+  {
+    "id": ["06-2012-stanford-cs143-04-lexical-analysis", "06-2012-stanford-cs143-08-formal-grammars"],
+    "campo": "authors",
+    "dice": ["Stanford CS143 Staff (Keith Schwarz / Alex Aiken)"],
+    "debeDecir": ["Maggie Johnson", "Julie Zelenski"],
+    "motivo": "El apunte lo firman Maggie Johnson y Julie Zelenski. Alex Aiken no aparece en él.",
+    "prueba": "Página 1: «Handout written by Maggie Johnson and Julie Zelenski.»"
+  },
+  {
+    "id": "06-2012-stanford-cs143-08-formal-grammars",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 080: Formal Grammars",
+    "debeDecir": "Stanford CS143 Compilers — Handout 08: Formal Grammars",
+    "motivo": "El documento es el apunte número 8: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 08» y «Formal Grammars»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-09-top-down-parsing",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 090: Top-Down Parsing",
+    "debeDecir": "Stanford CS143 Compilers — Handout 09: Top-Down Parsing",
+    "motivo": "El documento es el apunte número 9: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 09» y «Top-Down Parsing»."
+  },
+  {
+    "id": [
+      "06-2012-stanford-cs143-09-top-down-parsing",
+      "06-2012-stanford-cs143-10-bottom-up-parsing",
+      "06-2012-stanford-cs143-11-lr-and-slr-parsing",
+      "06-2012-stanford-cs143-16-syntax-directed-translation",
+      "06-2012-stanford-cs143-22-runtime-environments",
+      "06-2012-stanford-cs143-23-intermediate-representation"
+    ],
+    "campo": "authors",
+    "dice": ["Stanford CS143 Staff (Keith Schwarz / Alex Aiken)"],
+    "debeDecir": ["Maggie Johnson", "Julie Zelenski"],
+    "motivo": "El apunte lo firman Maggie Johnson y Julie Zelenski. Alex Aiken no aparece en él.",
+    "prueba": "Página 1: «Handout written by Maggie Johnson and revised by Julie Zelenski.»"
+  },
+  {
+    "id": "06-2012-stanford-cs143-10-bottom-up-parsing",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 100: Bottom-Up Parsing",
+    "debeDecir": "Stanford CS143 Compilers — Handout 10: Bottom-Up Parsing",
+    "motivo": "El documento es el apunte número 10: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 10» y «Bottom-Up Parsing»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-11-lr-and-slr-parsing",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 110: LR and SLR Parsing",
+    "debeDecir": "Stanford CS143 Compilers — Handout 11: SLR and LR(1) Parsing",
+    "motivo": "El documento es el apunte número 11: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 11» y «SLR and LR(1) Parsing»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-14-lalr-parsing",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 140: LALR Parsing",
+    "debeDecir": "Stanford CS143 Compilers — Handout 14: LALR Parsing",
+    "motivo": "El documento es el apunte número 14: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 14» y «LALR Parsing»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-14-lalr-parsing",
+    "campo": "authors",
+    "dice": ["Stanford CS143 Staff (Keith Schwarz / Alex Aiken)"],
+    "debeDecir": ["Maggie Johnson", "Julie Zelenski", "Keith Schwarz"],
+    "motivo": "El apunte lo escribió Maggie Johnson y lo revisaron Julie Zelenski y Keith Schwarz.",
+    "prueba": "Página 1: «Handout written by Maggie Johnson, revised by Julie Zelenski and Keith Schwarz.»"
+  },
+  {
+    "id": "06-2012-stanford-cs143-16-syntax-directed-translation",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 160: Syntax-Directed Translation",
+    "debeDecir": "Stanford CS143 Compilers — Handout 16: Syntax Directed Translation",
+    "motivo": "El documento es el apunte número 16: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 16» y «Syntax Directed Translation»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-18-semantic-analysis",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 180: Semantic Analysis",
+    "debeDecir": "Stanford CS143 Compilers — Handout 18: Semantic Analysis",
+    "motivo": "El documento es el apunte número 18: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 18» y «Semantic Analysis»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-18-semantic-analysis",
+    "campo": "authors",
+    "dice": ["Stanford CS143 Staff (Keith Schwarz / Alex Aiken)"],
+    "debeDecir": ["Stanford CS143 Staff"],
+    "motivo": "El apunte no lleva firma.",
+    "prueba": "Página 1: «Semantic Analysis», sin la línea de autoría que llevan los demás apuntes del curso."
+  },
+  {
+    "id": "06-2012-stanford-cs143-22-runtime-environments",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 220: Runtime Environments",
+    "debeDecir": "Stanford CS143 Compilers — Handout 22: Runtime Environments",
+    "motivo": "El documento es el apunte número 22: al número le sobraba un cero.",
+    "prueba": "Página 1: «CS143 Handout 22» y «Runtime Environments»."
+  },
+  {
+    "id": "06-2012-stanford-cs143-23-intermediate-representation",
+    "campo": "title",
+    "dice": "Stanford CS143 Compilers — Handout 230: Intermediate Representation & TAC",
+    "debeDecir": "Stanford CS143 Compilers (Summer 2010) — Handout 22: Intermediate Representation",
+    "motivo": "Es el apunte 22 del curso de 2010, y no trata el código de tres direcciones.",
+    "prueba": "Página 1: «CS143 Handout 22 · Summer 2010 July 23rd, 2010 · Intermediate Representation». Ni «TAC» ni «three-address» aparecen en el texto."
+  },
+  {
+    "id": "06-2012-stanford-cs143-23-intermediate-representation",
+    "campo": "first_year",
+    "dice": 2012,
+    "debeDecir": 2010,
+    "motivo": "Es un apunte del curso de verano de 2010.",
+    "prueba": "Página 1: «CS143 Handout 22 · Summer 2010 July 23rd, 2010 · Intermediate Representation». Ni «TAC» ni «three-address» aparecen en el texto."
+  },
+  {
+    "id": "06-2012-stanford-cs143-23-intermediate-representation",
+    "campo": "year",
+    "dice": 2012,
+    "debeDecir": 2010,
+    "motivo": "Es un apunte del curso de verano de 2010.",
+    "prueba": "Página 1: «CS143 Handout 22 · Summer 2010 July 23rd, 2010 · Intermediate Representation». Ni «TAC» ni «three-address» aparecen en el texto."
+  },
+  {
+    "id": "06-2013-wang-et-al-optimization-safe-systems-stack",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of part or all of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": [
+      "06-2014-cmu-15411-pfenning-03-register-allocation",
+      "06-2014-cmu-15411-pfenning-04-liveness-analysis",
+      "06-2014-cmu-15411-pfenning-05-dataflow-analysis"
+    ],
+    "campo": "authors",
+    "dice": ["Frank Pfenning"],
+    "debeDecir": ["Frank Pfenning", "André Platzer"],
+    "motivo": "El apunte lo firman Frank Pfenning y André Platzer.",
+    "prueba": "Página 1: «Frank Pfenning, André Platzer»."
+  },
+  {
+    "id": "06-2014-cmu-15411-pfenning-07-lexical-analysis",
+    "campo": "authors",
+    "dice": ["Frank Pfenning"],
+    "debeDecir": ["André Platzer", "Frank Pfenning"],
+    "motivo": "El apunte es de André Platzer, con cambios de Frank Pfenning.",
+    "prueba": "Página 1: «André Platzer» y «with edits by Frank Pfenning»."
+  },
+  {
+    "id": "06-2014-cmu-15411-pfenning-08-context-free-grammars",
+    "campo": "authors",
+    "dice": ["Frank Pfenning"],
+    "debeDecir": ["Frank Pfenning", "André Platzer"],
+    "motivo": "El apunte es de Frank Pfenning, con cambios de André Platzer.",
+    "prueba": "Página 1, nota al pie: «With edit by André Platzer»."
+  },
+  {
+    "id": ["06-2014-cmu-15411-pfenning-09-predictive-parsing", "06-2014-cmu-15411-pfenning-10-ir-trees"],
+    "campo": "authors",
+    "dice": ["Frank Pfenning"],
+    "debeDecir": ["Frank Pfenning", "André Platzer"],
+    "motivo": "El apunte es de Frank Pfenning, con aportaciones de André Platzer.",
+    "prueba": "Página 1, nota al pie: «with contributions by André Platzer»."
+  },
+  {
+    "id": "06-2014-cmu-15411-pfenning-10-ir-trees",
+    "campo": "title",
+    "dice": "CMU 15-411 Compiler Design — Lecture 10: IR Trees",
+    "debeDecir": "CMU 15-411 Compiler Design — Lecture 10: Intermediate Representation",
+    "motivo": "Es el título del apunte.",
+    "prueba": "Página 1: «Lecture Notes on · Intermediate Representation»."
+  },
+  {
+    "id": "06-2015-rastello-et-al-static-single-assignment-book",
+    "campo": "year",
+    "dice": 2015,
+    "debeDecir": 2018,
+    "motivo": "Es un borrador del 8 de junio de 2018.",
+    "prueba": "Página 1: «Static Single Assignment Book · Friday 8th June, 2018»."
+  },
+  {
+    "id": "06-2017-dwarf-debugging-information-format-v5",
+    "campo": "license",
+    "dice": "Especificación oficial pública (dwarfstd.org)",
+    "debeDecir": "GNU FDL 1.3 (DWARF Debugging Information Format Committee)",
+    "motivo": "La norma se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Página 2: «under the terms of the GNU Free Documentation License, Version 1.3; with no Invariant Sections»."
+  },
+  {
+    "id": "06-2017-dwarf-debugging-information-format-v5",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "GNU GPL / GFDL",
+    "motivo": "La norma se publica con la licencia de documentación libre de GNU.",
+    "prueba": "Página 2: «under the terms of the GNU Free Documentation License, Version 1.3; with no Invariant Sections»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-05-global-analysis-dominance",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 5: Global Analysis & Dominance",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 5: Global Analysis & SSA",
+    "motivo": "Es el título que lleva la página del curso.",
+    "prueba": "Título del HTML, que es el de /lesson/5/: «CS 6120: Global Analysis & SSA»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-06-ssa-static-single-assignment",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 6: Static Single Assignment (SSA)",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 6: LLVM",
+    "motivo": "Es el título que lleva la página del curso. La forma SSA se explica en la lección 5.",
+    "prueba": "Título del HTML, que es el de /lesson/6/: «CS 6120: LLVM»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-07-llvm-hands-on",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 7: LLVM Hands-On",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 7: Loop Optimization",
+    "motivo": "Es el título que lleva la página del curso. LLVM se ve en la lección 6.",
+    "prueba": "Título del HTML, que es el de /lesson/7/: «CS 6120: Loop Optimization»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-08-global-optimization-loops",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 8: Global Optimization & Loops",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 8: Interprocedural Analysis",
+    "motivo": "Es el título que lleva la página del curso. La optimización de bucles es la lección 7.",
+    "prueba": "Título del HTML, que es el de /lesson/8/: «CS 6120: Interprocedural Analysis»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-09-interprocedural-analysis",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 9: Interprocedural Analysis",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 9: Alias Analysis",
+    "motivo": "Es el título que lleva la página del curso. El análisis entre procedimientos es la lección 8.",
+    "prueba": "Título del HTML, que es el de /lesson/9/: «CS 6120: Alias Analysis»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-10-memory-alias-analysis",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 10: Memory & Alias Analysis",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 10: Memory Management",
+    "motivo": "Es el título que lleva la página del curso. El análisis de alias es la lección 9; esta trata de recolección de basura.",
+    "prueba": "Título del HTML, que es el de /lesson/10/: «CS 6120: Memory Management»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 11: Dynamic Compilers & JIT",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 11: Dynamic Compilers",
+    "motivo": "Es el título que lleva la página del curso.",
+    "prueba": "Título del HTML, que es el de /lesson/11/: «CS 6120: Dynamic Compilers»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-12-garbage-collection",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 12: Garbage Collection",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 12: Program Synthesis",
+    "motivo": "Es el título que lleva la página del curso. La recolección de basura es la lección 10.",
+    "prueba": "Título del HTML, que es el de /lesson/12/: «CS 6120: Program Synthesis»."
+  },
+  {
+    "id": "06-2020-cornell-cs6120-lesson-13-synthesis-and-concurrency",
+    "campo": "title",
+    "dice": "Cornell CS 6120: Advanced Compilers — Lesson 13: Program Synthesis & Concurrency",
+    "debeDecir": "Cornell CS 6120: Advanced Compilers — Lesson 13: Concurrency & Parallelism",
+    "motivo": "Es el título que lleva la página del curso. La síntesis de programas es la lección 12.",
+    "prueba": "Título del HTML, que es el de /lesson/13/: «CS 6120: Concurrency & Parallelism»."
+  },
+  {
+    "id": "06-2023-krishnamurthi-plai-3ed-v3-2-5",
+    "campo": "year",
+    "dice": 2023,
+    "debeDecir": 2025,
+    "motivo": "La versión 3.2.5 es de julio de 2025.",
+    "prueba": "Página 1: «Version 3.2.5, 2025-07-14»."
+  },
+  {
+    "id": "06-2026-moller-schwartzbach-static-program-analysis",
+    "campo": "license",
+    "dice": "PDF completo oficial gratuito de los autores (Aarhus University)",
+    "debeDecir": "CC BY-NC-ND 4.0 (Anders Møller y Michael I. Schwartzbach, Universidad de Aarhus)",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 2: «This work is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.»"
+  },
+  {
+    "id": "06-2026-moller-schwartzbach-static-program-analysis",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 2: «This work is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License.»"
+  },
+  {
+    "id": [
+      "06-2026-pierce-software-foundations-vol1-imp",
+      "06-2026-pierce-software-foundations-vol2-equiv",
+      "06-2026-pierce-software-foundations-vol2-stlc",
+      "06-2026-pierce-software-foundations-vol2-types"
+    ],
+    "campo": "license",
+    "dice": "Licencia educativa abierta (University of Pennsylvania)",
+    "debeDecir": "MIT License (Software Foundations, Universidad de Pensilvania)",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": [
+      "06-2026-pierce-software-foundations-vol1-imp",
+      "06-2026-pierce-software-foundations-vol1-lf",
+      "06-2026-pierce-software-foundations-vol1-preface",
+      "06-2026-pierce-software-foundations-vol2-equiv",
+      "06-2026-pierce-software-foundations-vol2-hoare",
+      "06-2026-pierce-software-foundations-vol2-plf",
+      "06-2026-pierce-software-foundations-vol2-smallstep",
+      "06-2026-pierce-software-foundations-vol2-stlc",
+      "06-2026-pierce-software-foundations-vol2-types"
+    ],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "MIT",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": ["06-2026-pierce-software-foundations-vol1-lf", "06-2026-pierce-software-foundations-vol2-plf"],
+    "campo": "license",
+    "dice": "Licencia educativa abierta oficial (University of Pennsylvania)",
+    "debeDecir": "MIT License (Software Foundations, Universidad de Pensilvania)",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": [
+      "06-2026-pierce-software-foundations-vol1-preface",
+      "06-2026-pierce-software-foundations-vol2-hoare",
+      "06-2026-pierce-software-foundations-vol2-smallstep"
+    ],
+    "campo": "license",
+    "dice": "Licencia educativa abierta (UPenn)",
+    "debeDecir": "MIT License (Software Foundations, Universidad de Pensilvania)",
+    "motivo": "Los dos volúmenes se distribuyen con la licencia MIT.",
+    "prueba": "Archivo LICENSE de los dos volúmenes (lf.tgz y plf.tgz), que incluyen estos capítulos: «Copyright (c) 2026 · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files»."
+  },
+  {
+    "id": [
+      "06-2026-python-full-grammar-specification",
+      "08-guide-2026-python-datamodel",
+      "09-2026-python-capi-gcsupport",
+      "09-2026-python-capi-memory",
+      "09-2026-python-capi-refcounting",
+      "09-2026-python-capi-structures",
+      "09-2026-python-executionmodel",
+      "09-2026-python-glossary",
+      "09-2026-python-howto-free-threading",
+      "09-2026-python-library-gc",
+      "09-2026-python-library-stdtypes",
+      "09-2026-python-library-weakref"
+    ],
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La documentación de Python se publica con la licencia de la Python Software Foundation, que permite copiarla y distribuirla.",
+    "prueba": "Pie de la página: «This page is licensed under the Python Software Foundation License Version 2.»"
+  },
+  {
+    "id": "06-2026-ueyama-mold-linker-readme",
+    "campo": "title",
+    "dice": "mold: A Modern Linker — Architecture & Design Overview",
+    "debeDecir": "mold: A Modern Linker",
+    "motivo": "Es el README del proyecto. Para saber cómo está hecho por dentro remite a un artículo.",
+    "prueba": "Encabezado del archivo: «mold: A Modern Linker». Apartado «Why is mold so fast?»: «For details, read our paper»."
+  },
+  {
     "id": "07-course-2014-mit-6s096-lec03a",
     "campo": "title",
     "dice": "MIT OCW 6.S096 Effective Programming in C and C++ — Lecture 3A: Secure Programming in C",
@@ -158,6 +1129,30 @@
     "debeDecir": ["MIT OpenCourseWare (Daniel Kang)"],
     "motivo": "La charla es de Daniel Kang.",
     "prueba": "Página 1 del PDF local: «6.S096: Assembly · Daniel Kang»."
+  },
+  {
+    "id": "07-course-2026-stanford-cs106l-07",
+    "campo": "title",
+    "dice": "Stanford CS106L (Fall 2026) — Lecture 07: Classes and Const-Correctness",
+    "debeDecir": "Stanford CS106L (Fall 2026) — Lecture 07: Classes",
+    "motivo": "La clase no trata la corrección de const.",
+    "prueba": "Portada, vista en imagen: «Day 7 - Classes». Su plan, en la página 6: «Classes», «Inheritance» y «Virtuality»."
+  },
+  {
+    "id": "07-course-2026-stanford-cs106l-12",
+    "campo": "title",
+    "dice": "Stanford CS106L (Fall 2026) — Lecture 12: Special Member Functions (Rule of 0/3/5)",
+    "debeDecir": "Stanford CS106L (Fall 2026) — Lecture 13: Special Member Functions",
+    "motivo": "Es la clase 13 del curso, y solo enuncia las reglas del cero y de las tres.",
+    "prueba": "Página 1: «Lecture 13: · Special Member Functions»."
+  },
+  {
+    "id": "07-course-2026-stanford-cs106l-13",
+    "campo": "title",
+    "dice": "Stanford CS106L (Fall 2026) — Lecture 13: Move Semantics and Value Categories",
+    "debeDecir": "Stanford CS106L (Fall 2026) — Lecture 14: Move Semantics",
+    "motivo": "Es la clase 14 del curso.",
+    "prueba": "Portada, vista en imagen: «Day 14 Move Semantics»."
   },
   {
     "id": "07-guide-2026-stroustrup-faq",
@@ -190,6 +1185,22 @@
     "debeDecir": 1990,
     "motivo": "El texto es de 1990: cita como anterior la conferencia de abril de ese año. La primera versión, de 1989, es la de la conferencia C++ at Work.",
     "prueba": "Página 1: «Previous versions of these mechanisms were presented at the C++ at Work conference in November 1989[8] and the Usenix C++ Conference in San Francisco in April 1990[9].» Su referencia más reciente es de 1990. La lista de publicaciones de Stroustrup (https://www.stroustrup.com/papers.html) da la versión revisada también en «Journal of Object Oriented Programming, V3 no2, July/Aug 1990, pp 16-33»."
+  },
+  {
+    "id": "07-paper-2000-abrahams-exception-safety",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La licencia de Boost permite copiar y distribuir también la documentación.",
+    "prueba": "LICENSE de https://github.com/boostorg/website-v2-docs, de donde sale la página (consulta de diciembre de 2026): «Boost Software License - Version 1.0», para «the software and accompanying documentation»."
+  },
+  {
+    "id": "07-paper-2000-alexandrescu-marginean-scopeguard",
+    "campo": "title",
+    "dice": "Generic<Programming>: Change the Way You Write Exception-Safe Code — Forever (ScopeGuard, CUJ / Dr. Dobb's)",
+    "debeDecir": "Generic<Programming>: Change the Way You Write Exception-Safe Code — Forever (Dr. Dobb's, página 1 de 3)",
+    "motivo": "Solo está guardada la primera de las tres páginas del artículo, y en ella ScopeGuard no llega a aparecer.",
+    "prueba": "La paginación del final del HTML ofrece las páginas 2 y 3 y la siguiente. «ScopeGuard» no aparece en el archivo."
   },
   {
     "id": "07-paper-2022-coe-p0201r6-polymorphic-value",
@@ -232,6 +1243,14 @@
     "prueba": "Abiertas el 16 de diciembre de 2026: la dirección anterior da «Search results: inside the c object model | Pearson US»; la nueva es «Inside the C++ Object Model», de Stanley B. Lippman (Addison-Wesley Professional, 1996, ISBN 978-0-201-83454-3), con el aviso «Sorry, this book is no longer in print»."
   },
   {
+    "id": "07-spec-2011-wg14-c11-n1570",
+    "campo": "title",
+    "dice": "ISO/IEC 9899:2011 (C11) — Final Public Draft N1570",
+    "debeDecir": "ISO/IEC 9899:201x (C11) — Committee Draft N1570 (2011-04-12)",
+    "motivo": "La portada lo presenta como borrador del comité, no como la norma ni como borrador final.",
+    "prueba": "Página 1: «N1570 Committee Draft — April 12, 2011 ISO/IEC 9899:201x»."
+  },
+  {
     "id": "07-spec-2014-wg21-cpp14-n4296",
     "campo": "title",
     "dice": "ISO/IEC 14882:2014 (C++14) — Final Public Working Draft N4296",
@@ -256,12 +1275,1777 @@
     "prueba": "Portada: «Document Number: N4861 · Date: 2020-04-01 · Revises: N4849 · Working Draft, Standard for Programming Language C++»."
   },
   {
+    "id": ["07-spec-2026-gcc-c-status", "07-spec-2026-gcc-cxx-status"],
+    "campo": "license",
+    "dice": "GNU FDL / GCC official documentation",
+    "debeDecir": "Copyright de la Free Software Foundation, con permiso para copiar y distribuir el artículo entero sin cambios",
+    "motivo": "Estas páginas no llevan la GFDL. Su aviso deja copiarlas y distribuirlas enteras, sin modificarlas.",
+    "prueba": "Pie de la página: «Verbatim copying and distribution of this entire article is permitted in any medium, provided this notice is preserved.»"
+  },
+  {
+    "id": ["07-spec-2026-gcc-c-status", "07-spec-2026-gcc-cxx-status"],
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "Estas páginas no llevan la GFDL. Su aviso deja copiarlas y distribuirlas enteras, sin modificarlas.",
+    "prueba": "Pie de la página: «Verbatim copying and distribution of this entire article is permitted in any medium, provided this notice is preserved.»"
+  },
+  {
     "id": "07-spec-2026-wg14-ts25755-defer",
     "campo": "authors",
     "dice": ["ISO/IEC JTC1/SC22/WG14", "Jens Gustedt", "Robert C. Seacord"],
     "debeDecir": ["ISO/IEC JTC1/SC22/WG14", "JeanHeyd Meneide"],
     "motivo": "El borrador solo nombra a su editor, JeanHeyd Meneide. Jens Gustedt y Robert C. Seacord no aparecen en él.",
     "prueba": "Página 1: «TS 25755 : Working Draft N3928 · Project Editor: JeanHeyd Meneide». «Gustedt» y «Seacord» no aparecen en ninguna de sus páginas."
+  },
+  {
+    "id": "08-guide-2026-typescript-handbook-generics",
+    "campo": "license",
+    "dice": "Apache-2.0 (Microsoft TypeScript Docs)",
+    "debeDecir": "CC BY 4.0 (Microsoft, TypeScript-Website)",
+    "motivo": "El manual es Creative Commons Atribución 4.0. Apache 2.0 es la licencia del compilador.",
+    "prueba": "LICENSE de https://github.com/microsoft/TypeScript-Website (consulta de diciembre de 2026): «Attribution 4.0 International». El código del sitio va aparte, con licencia MIT."
+  },
+  {
+    "id": "08-guide-2026-typescript-handbook-generics",
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El manual es Creative Commons Atribución 4.0. Apache 2.0 es la licencia del compilador.",
+    "prueba": "LICENSE de https://github.com/microsoft/TypeScript-Website (consulta de diciembre de 2026): «Attribution 4.0 International». El código del sitio va aparte, con licencia MIT."
+  },
+  {
+    "id": "08-paper-2025-berne-p2900r14-contracts",
+    "campo": "authors",
+    "dice": ["Joshua Berne", "Timur Doumler", "Andrzej Krzemieński", "et al."],
+    "debeDecir": [
+      "Joshua Berne",
+      "Timur Doumler",
+      "Andrzej Krzemieński",
+      "Gašper Ažman",
+      "Peter Bindels",
+      "Louis Dionne",
+      "Tom Honermann",
+      "Lori Hughes",
+      "John Lakos",
+      "Lisa Lippincott",
+      "Jens Maurer",
+      "Ryan McDougall",
+      "Jason Merrill",
+      "Oliver J. Rosten",
+      "Iain Sandoe",
+      "Ville Voutilainen"
+    ],
+    "motivo": "Faltaban trece de las dieciséis personas que la firman.",
+    "prueba": "Página 1, cabecera: de «Joshua Berne» a «Ville Voutilainen»."
+  },
+  {
+    "id": "08-paper-2025-childers-p3096r12-param-reflection",
+    "campo": "authors",
+    "dice": ["Adam Lach", "Walter E. Brown"],
+    "debeDecir": ["Adam Lach", "Dan Katz", "Walter Genovese"],
+    "motivo": "La propuesta la firman Adam Lach, Dan Katz y Walter Genovese. Walter E. Brown no aparece en la cabecera.",
+    "prueba": "Página 1, «Reply-to»: «Adam Lach» … «Dan Katz» … «Walter Genovese»."
+  },
+  {
+    "id": [
+      "08-ref-2002-pierce-tapl",
+      "bloom-1970-bloom-filters-ref",
+      "blumofe-leiserson-1999-work-stealing-ref",
+      "frigo-leiserson-prokop-1999-cache-oblivious-ref",
+      "hoare-1962-quicksort-ref",
+      "manber-myers-1993-suffix-arrays-ref",
+      "tarjan-1972-dfs-ref"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Es una referencia comercial. La familia de licencia abierta salía de unas letras sueltas de su descripción, como «MIT Press» o «ISCA».",
+    "prueba": "El propio catálogo la agrupa en «commercial_reference», no guarda archivo y en su licencia no nombra ninguna abierta para la obra."
+  },
+  {
+    "id": "09-1984-ungar-generation-scavenging",
+    "campo": "license_family",
+    "dice": "GNU GPL / GFDL",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La familia GPL salía de «SIGPLAN», el grupo de la ACM que lo publicó. Lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales.",
+    "prueba": "Página 1: «Permission to copy without fee all or part of this» … «is granted provided that the copies are not made or distributed for direct»."
+  },
+  {
+    "id": "09-1989-hughes-why-functional-programming-matters",
+    "campo": "year",
+    "dice": 1989,
+    "debeDecir": 1990,
+    "motivo": "Esta es la versión de 1990, revisada para un libro. La de 1989 salió en The Computer Journal.",
+    "prueba": "Página 1: «Addison-Wesley, 1990, pp 17-42»."
+  },
+  {
+    "id": "09-1989-hughes-why-functional-programming-matters",
+    "campo": "license",
+    "dice": "Academic open reprint (The Computer Journal 1989)",
+    "debeDecir": "Copia académica gratuita del capítulo de «Research Topics in Functional Programming» (Addison-Wesley, 1990)",
+    "motivo": "Esta es la versión de 1990, revisada para un libro.",
+    "prueba": "Página 1: «ed. D. Turner, Addison-Wesley, 1990, pp 17-42»."
+  },
+  {
+    "id": "09-1995-wadler-monads-for-functional-programming",
+    "campo": "title",
+    "dice": "Monads for Functional Programming (Marktoberdorf / Båstad Summer School)",
+    "debeDecir": "Monads for Functional Programming (Båstad Spring School, 1995)",
+    "motivo": "Son las notas de la escuela de primavera de Båstad. En la de verano, la de Marktoberdorf, salió una versión anterior.",
+    "prueba": "Página 1: «Proceedings of the Båstad Spring School, May 1995»."
+  },
+  {
+    "id": "09-2013-goetz-translation-of-lambda-expressions",
+    "campo": "first_year",
+    "dice": 2013,
+    "debeDecir": 2012,
+    "motivo": "El documento es de abril de 2012.",
+    "prueba": "Bajo el título: «April 2012»."
+  },
+  {
+    "id": "09-2013-goetz-translation-of-lambda-expressions",
+    "campo": "year",
+    "dice": 2013,
+    "debeDecir": 2012,
+    "motivo": "El documento es de abril de 2012.",
+    "prueba": "Bajo el título: «April 2012»."
+  },
+  {
+    "id": "09-2014-jep-122-remove-permgen",
+    "campo": "authors",
+    "dice": ["Jon Masamitsu", "Coleen Phillimore"],
+    "debeDecir": ["Jon Masamitsu"],
+    "motivo": "La cabecera de la JEP nombra como responsable a Jon Masamitsu. Coleen Phillimore no aparece en ella.",
+    "prueba": "Cabecera: «Owner Jon Masamitsu»."
+  },
+  {
+    "id": "09-2017-jep-248-g1-default-gc",
+    "campo": "authors",
+    "dice": ["Charlie Hunt"],
+    "debeDecir": ["Stefan Johansson"],
+    "motivo": "La cabecera de la JEP nombra como responsable a Stefan Johansson. Charlie Hunt no aparece en ella.",
+    "prueba": "Cabecera: «Owner Stefan Johansson»."
+  },
+  {
+    "id": "09-2017-jep-254-compact-strings",
+    "campo": "authors",
+    "dice": ["Aleksey Shipilev", "Sherman Shen"],
+    "debeDecir": ["Brent Christian", "Xueming Shen"],
+    "motivo": "La cabecera de la JEP nombra como autor a Brent Christian y como responsable a Xueming Shen. Aleksey Shipilev consta como revisor.",
+    "prueba": "Cabecera: «Author Brent Christian» y «Owner Xueming Shen»."
+  },
+  {
+    "id": "09-2020-pressler-state-of-loom-part1",
+    "campo": "title",
+    "dice": "State of Loom — Part 1: Virtual Threads and Continuations in HotSpot",
+    "debeDecir": "State of Loom",
+    "motivo": "Es el título del documento. El subtítulo que tenía no está en él.",
+    "prueba": "Título del HTML: «State of Loom»."
+  },
+  {
+    "id": "09-2020-pressler-state-of-loom-part2",
+    "campo": "title",
+    "dice": "State of Loom — Part 2: Structured Concurrency and Delimited Continuations",
+    "debeDecir": "State of Loom: Part 2",
+    "motivo": "Es el título del documento, que no habla de continuaciones.",
+    "prueba": "Título del HTML: «State of Loom: Part 2»."
+  },
+  {
+    "id": "09-2022-jep-421-deprecate-finalization",
+    "campo": "authors",
+    "dice": ["Alex Buckley", "Brent Christian"],
+    "debeDecir": ["Brent Christian", "Stuart Marks"],
+    "motivo": "La cabecera de la JEP nombra como autores a Brent Christian y Stuart Marks. Alex Buckley consta como revisor.",
+    "prueba": "Cabecera: «Authors Brent Christian, Stuart Marks»."
+  },
+  {
+    "id": "09-2023-jep-439-generational-zgc",
+    "campo": "authors",
+    "dice": ["Stefan Karlsson", "Erik Österlund"],
+    "debeDecir": ["Stefan Karlsson"],
+    "motivo": "La cabecera de la JEP nombra como responsable a Stefan Karlsson. Erik Österlund consta como revisor.",
+    "prueba": "Cabecera: «Owner Stefan Karlsson»."
+  },
+  {
+    "id": "09-2024-jep-474-zgc-generational-default",
+    "campo": "authors",
+    "dice": ["Stefan Karlsson"],
+    "debeDecir": ["Axel Boldt-Christmas"],
+    "motivo": "La cabecera de la JEP nombra como responsable a Axel Boldt-Christmas. Stefan Karlsson consta como revisor.",
+    "prueba": "Cabecera: «Owner Axel Boldt-Christmas»."
+  },
+  {
+    "id": "09-2025-jep-490-zgc-remove-nongenerational",
+    "campo": "authors",
+    "dice": ["Stefan Karlsson"],
+    "debeDecir": ["Axel Boldt-Christmas"],
+    "motivo": "La cabecera de la JEP nombra como responsable a Axel Boldt-Christmas. Stefan Karlsson consta como revisor.",
+    "prueba": "Cabecera: «Owner Axel Boldt-Christmas»."
+  },
+  {
+    "id": [
+      "09-2026-cpython-code-objects",
+      "09-2026-cpython-compiler",
+      "09-2026-cpython-frames",
+      "09-2026-cpython-garbage-collector",
+      "09-2026-cpython-generators",
+      "09-2026-cpython-include-object",
+      "09-2026-cpython-include-refcount",
+      "09-2026-cpython-interpreter",
+      "09-2026-cpython-objects-object",
+      "09-2026-cpython-python-gc",
+      "09-2026-cpython-qsbr",
+      "09-2026-cpython-stackrefs",
+      "09-2026-cpython-string-interning"
+    ],
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "El código de CPython se publica con la licencia de la Python Software Foundation, que permite copiarlo y distribuirlo.",
+    "prueba": "LICENSE de https://github.com/python/cpython (consulta de diciembre de 2026): «PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2»."
+  },
+  {
+    "id": "10-2018-jung-et-al-iris-from-the-ground-up-jfp18",
+    "campo": "license",
+    "dice": "Open Access (Cambridge JFP 2018 / MPI-SWS archive)",
+    "debeDecir": "CC BY 4.0 (Journal of Functional Programming, 2018)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «distributed under the terms of the Creative Commons Attribution licence»."
+  },
+  {
+    "id": "10-2018-jung-et-al-iris-from-the-ground-up-jfp18",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «distributed under the terms of the Creative Commons Attribution licence»."
+  },
+  {
+    "id": "10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian",
+    "campo": "license",
+    "dice": "Author archive (Carnegie Mellon University, OOPSLA 2020)",
+    "debeDecir": "CC BY 4.0 (PACMPL, vol. 4, OOPSLA 2020)",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3428200 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": "10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 4.0.",
+    "prueba": "Página 1: «licensed under a Creative Commons Attribution 4.0 International License.» Crossref, 10.1145/3428200 (consulta de diciembre de 2026), da la misma."
+  },
+  {
+    "id": "10-2026-google-comprehensive-rust-print",
+    "campo": "license",
+    "dice": "Apache-2.0",
+    "debeDecir": "CC BY 4.0 (texto) y Apache-2.0 (código), Google",
+    "motivo": "El texto del curso es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de sus programas.",
+    "prueba": "README de https://github.com/google/comprehensive-rust (consulta de diciembre de 2026): el texto del curso está «licensed under the Creative Commons Attribution 4.0 International License» y el código, bajo Apache 2.0."
+  },
+  {
+    "id": "10-2026-google-comprehensive-rust-print",
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El texto del curso es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de sus programas.",
+    "prueba": "README de https://github.com/google/comprehensive-rust (consulta de diciembre de 2026): el texto del curso está «licensed under the Creative Commons Attribution 4.0 International License» y el código, bajo Apache 2.0."
+  },
+  {
+    "id": "10-2026-rust-design-patterns-print",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "El libro se publica con la licencia pública de Mozilla, que permite copiarlo y distribuirlo.",
+    "prueba": "LICENSE de https://github.com/rust-unofficial/patterns (consulta de diciembre de 2026): «Mozilla Public License Version 2.0»."
+  },
+  {
+    "id": "10-2026-too-many-linked-lists-print",
+    "campo": "license",
+    "dice": "CC0 / MIT / Apache-2.0",
+    "debeDecir": "MIT License (rust-unofficial/too-many-lists)",
+    "motivo": "El libro se publica solo con la licencia MIT.",
+    "prueba": "El repositorio https://github.com/rust-unofficial/too-many-lists (consulta de diciembre de 2026) solo tiene un archivo de licencia, license-MIT."
+  },
+  {
+    "id": "10-2026-too-many-linked-lists-print",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "MIT",
+    "motivo": "El libro se publica solo con la licencia MIT.",
+    "prueba": "El repositorio https://github.com/rust-unofficial/too-many-lists (consulta de diciembre de 2026) solo tiene un archivo de licencia, license-MIT."
+  },
+  {
+    "id": "15_com_2004_ericson_realtime_collision_detection",
+    "campo": "first_year",
+    "dice": 2004,
+    "debeDecir": 2005,
+    "motivo": "El libro es de 2005, según su página.",
+    "prueba": "Página del libro, https://realtimecollisiondetection.net/ (consulta de diciembre de 2026): «by Christer Ericson (Morgan Kaufmann, 2005)»."
+  },
+  {
+    "id": "15_com_2004_ericson_realtime_collision_detection",
+    "campo": "year",
+    "dice": 2004,
+    "debeDecir": 2005,
+    "motivo": "El libro es de 2005, según su página.",
+    "prueba": "Página del libro, https://realtimecollisiondetection.net/ (consulta de diciembre de 2026): «by Christer Ericson (Morgan Kaufmann, 2005)»."
+  },
+  {
+    "id": "15_esp_2021_khronos_gltf_2_0_specification",
+    "campo": "title",
+    "dice": "glTF 2.0 Specification (ISO/IEC 12113:2022)",
+    "debeDecir": "glTF 2.0 Specification (versión 2.0.1)",
+    "motivo": "El documento es la versión 2.0.1 que publica Khronos. No menciona la norma ISO, que es de 2022.",
+    "prueba": "Cabecera: «version 2.0.1». «12113» no aparece."
+  },
+  {
+    "id": "15_esp_2026_entt_core_architecture_docs",
+    "campo": "title",
+    "dice": "EnTT Official Architecture Documentation — Core Architecture Docs",
+    "debeDecir": "EnTT Official Architecture Documentation — Crash Course: core functionalities",
+    "motivo": "El título salía del nombre del archivo. Este es el del documento.",
+    "prueba": "Encabezado: «Crash Course: core functionalities»."
+  },
+  {
+    "id": "15_esp_2026_entt_entity_registry_docs",
+    "campo": "title",
+    "dice": "EnTT Official Architecture Documentation — Entity Registry Docs",
+    "debeDecir": "EnTT Official Architecture Documentation — Crash Course: entity-component system",
+    "motivo": "El título salía del nombre del archivo. Este es el del documento.",
+    "prueba": "Encabezado: «Crash Course: entity-component system»."
+  },
+  {
+    "id": "15_esp_2026_flecs_design_with_flecs",
+    "campo": "title",
+    "dice": "Flecs Official Architecture Manual — Design With Flecs",
+    "debeDecir": "Flecs Official Architecture Manual — Designing with Flecs",
+    "motivo": "El título salía del nombre del archivo. Este es el del documento.",
+    "prueba": "Encabezado: «Designing with Flecs»."
+  },
+  {
+    "id": "15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking",
+    "campo": "first_year",
+    "dice": 2009,
+    "debeDecir": 2010,
+    "motivo": "El artículo es de febrero de 2010.",
+    "prueba": "Fecha bajo el título: «Feb 24, 2010»."
+  },
+  {
+    "id": "15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking",
+    "campo": "year",
+    "dice": 2009,
+    "debeDecir": 2010,
+    "motivo": "El artículo es de febrero de 2010.",
+    "prueba": "Fecha bajo el título: «Feb 24, 2010»."
+  },
+  {
+    "id": "15_gui_2009_sanglard_wolfenstein3d_code_review",
+    "campo": "title",
+    "dice": "Wolfenstein 3D Source Code Review",
+    "debeDecir": "Wolfenstein 3D for iPhone",
+    "motivo": "El artículo cuenta la versión para iPhone, no el código original de 1992.",
+    "prueba": "Título del HTML: «Wolfenstein 3D for iPhone»."
+  },
+  {
+    "id": "15_gui_2011_sanglard_quake_software_renderer",
+    "campo": "title",
+    "dice": "Quake Source Code Review: Software Renderer",
+    "debeDecir": "Quake Engine Code Review: Rendition (4/4)",
+    "motivo": "Es la cuarta parte de la serie y sigue el camino de OpenGL, no el del dibujado por software.",
+    "prueba": "Encabezado: «Quake Engine code review : Rendition (4/4)»."
+  },
+  {
+    "id": "15_gui_2011_sanglard_quake_source_overview",
+    "campo": "title",
+    "dice": "Quake Source Code Review: Architecture",
+    "debeDecir": "Quake Engine Code Review: Architecture (1/4)",
+    "motivo": "Es la primera parte de la serie.",
+    "prueba": "Encabezado: «Quake Engine code review : Architecture (1/4)»."
+  },
+  {
+    "id": ["15_gui_2011_sanglard_quake_source_overview", "15_gui_2011_sanglard_quake_software_renderer"],
+    "campo": "first_year",
+    "dice": 2011,
+    "debeDecir": 2009,
+    "motivo": "La serie es de marzo de 2009.",
+    "prueba": "Fecha del artículo: «March 9th, 2009»."
+  },
+  {
+    "id": ["15_gui_2011_sanglard_quake_source_overview", "15_gui_2011_sanglard_quake_software_renderer"],
+    "campo": "year",
+    "dice": 2011,
+    "debeDecir": 2009,
+    "motivo": "La serie es de marzo de 2009.",
+    "prueba": "Fecha del artículo: «March 9th, 2009»."
+  },
+  {
+    "id": "15_gui_2019_caini_ecs_back_and_forth_part1_intro",
+    "campo": "title",
+    "dice": "ECS Back and Forth — Part1 Intro",
+    "debeDecir": "ECS Back and Forth — Part 1: Introduction",
+    "motivo": "El título salía del nombre del archivo. Este es el del artículo.",
+    "prueba": "Encabezado: «Part 1 - Introduction»."
+  },
+  {
+    "id": "15_gui_2019_caini_ecs_back_and_forth_part2_sparse_sets",
+    "campo": "title",
+    "dice": "ECS Back and Forth — Part2 Sparse Sets",
+    "debeDecir": "ECS Back and Forth — Part 2: Where are my entities?",
+    "motivo": "El título salía del nombre del archivo. Este es el del artículo.",
+    "prueba": "Encabezado: «Part 2 - Where are my entities?»."
+  },
+  {
+    "id": "15_gui_2019_caini_ecs_back_and_forth_part3_groups",
+    "campo": "title",
+    "dice": "ECS Back and Forth — Part3 Groups",
+    "debeDecir": "ECS Back and Forth — Part 3: Why you don't need to store deleted entities",
+    "motivo": "El título salía del nombre del archivo. Este es el del artículo.",
+    "prueba": "Encabezado: «Part 3 - Why you don't need to store deleted entities»."
+  },
+  {
+    "id": "15_gui_2020_caini_ecs_back_and_forth_part8_sparse_sets_internals",
+    "campo": "title",
+    "dice": "ECS Back and Forth — Part8 Sparse Sets Internals",
+    "debeDecir": "ECS Back and Forth — Part 8: Type Id",
+    "motivo": "El título salía del nombre del archivo. Este es el del artículo.",
+    "prueba": "Encabezado: «Part 8 - Type Id»."
+  },
+  {
+    "id": "15_gui_2020_caini_ecs_back_and_forth_part9_pagination",
+    "campo": "title",
+    "dice": "ECS Back and Forth — Part9 Pagination",
+    "debeDecir": "ECS Back and Forth — Part 9: Sparse sets and EnTT",
+    "motivo": "El título salía del nombre del archivo. Este es el del artículo.",
+    "prueba": "Encabezado: «Part 9 - Sparse sets and EnTT»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_ch59_quake_bsp_trees",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Ch59 Quake Bsp Trees",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — Chapter 59: The Idea of BSP Trees",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 59 -- The Idea of BSP Trees»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_ch64_quake_visible_surface_determination",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Ch64 Quake Visible Surface Determination",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — Chapter 64: Quake's Visible-Surface Determination",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 64 -- Quake's Visible-Surface Determination»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_ch65_3d_clipping_and_other_thoughts",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Ch65 3D Clipping And Other Thoughts",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — Chapter 65: 3-D Clipping and Other Thoughts",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 65 -- 3-D Clipping and Other Thoughts»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_ch66_quake_hidden_surface_removal",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Ch66 Quake Hidden Surface Removal",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — Chapter 66: Quake's Hidden-Surface Removal",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 66 -- Quake's Hidden-Surface Removal»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_ch67_sorted_spans_in_action",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Ch67 Sorted Spans In Action",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — Chapter 67: Sorted Spans in Action",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 67 -- Sorted Spans in Action»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_ch68_quake_lighting_surface_caching",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Ch68 Quake Lighting Surface Caching",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — Chapter 68: Quake's Lighting Model",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 68 -- Quake's Lighting Model»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Ch70 Quake Pvs And Bsps",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — Chapter 70: Quake: A Post-Mortem and a Glimpse into the Future",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 70 -- Quake: A Post-Mortem and a Glimpse into the Future»."
+  },
+  {
+    "id": "15_lib_1997_abrash_gpbb_readme_and_license",
+    "campo": "title",
+    "dice": "Michael Abrash's Graphics Programming Black Book — Readme And License",
+    "debeDecir": "Michael Abrash's Graphics Programming Black Book — README",
+    "motivo": "Es el README del repositorio que convirtió el libro en digital. No trae ningún texto de licencia.",
+    "prueba": "Encabezado: «Michael Abrash's Graphics Programming Black Book»; de permisos solo dice «Reproduced with blessing of Michael Abrash»."
+  },
+  {
+    "id": "15_lib_2004_nvidia_gpugems1_ch28_graphics_pipeline_performance",
+    "campo": "title",
+    "dice": "GPU Gems 1 (NVIDIA Official Online Edition) — Ch28 Graphics Pipeline Performance",
+    "debeDecir": "GPU Gems 1 (NVIDIA Official Online Edition) — Chapter 28: Graphics Pipeline Performance",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Chapter 28. Graphics Pipeline Performance»."
+  },
+  {
+    "id": "15_lib_2004_nvidia_gpugems1_ch28_graphics_pipeline_performance",
+    "campo": "authors",
+    "dice": ["NVIDIA Corporation", "Randima Fernando / Matt Pharr / Hubert Nguyen (Eds.)"],
+    "debeDecir": ["Cem Cebenoyan"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a la editorial y a quienes editaron los tres volúmenes.",
+    "prueba": "Firma bajo el título: «Cem Cebenoyan»."
+  },
+  {
+    "id": "15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling",
+    "campo": "title",
+    "dice": "GPU Gems 1 (NVIDIA Official Online Edition) — Ch29 Efficient Occlusion Culling",
+    "debeDecir": "GPU Gems 1 (NVIDIA Official Online Edition) — Chapter 29: Efficient Occlusion Culling",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Chapter 29. Efficient Occlusion Culling»."
+  },
+  {
+    "id": "15_lib_2004_nvidia_gpugems1_ch29_efficient_occlusion_culling",
+    "campo": "authors",
+    "dice": ["NVIDIA Corporation", "Randima Fernando / Matt Pharr / Hubert Nguyen (Eds.)"],
+    "debeDecir": ["Dean Sekulic"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a la editorial y a quienes editaron los tres volúmenes.",
+    "prueba": "Firma bajo el título: «Dean Sekulic»."
+  },
+  {
+    "id": "15_lib_2004_nvidia_gpugems1_ch37_toolkit_computation_gpus",
+    "campo": "title",
+    "dice": "GPU Gems 1 (NVIDIA Official Online Edition) — Ch37 Toolkit Computation Gpus",
+    "debeDecir": "GPU Gems 1 (NVIDIA Official Online Edition) — Chapter 37: A Toolkit for Computation on GPUs",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Chapter 37. A Toolkit for Computation on GPUs»."
+  },
+  {
+    "id": "15_lib_2004_nvidia_gpugems1_ch37_toolkit_computation_gpus",
+    "campo": "authors",
+    "dice": ["NVIDIA Corporation", "Randima Fernando / Matt Pharr / Hubert Nguyen (Eds.)"],
+    "debeDecir": ["Ian Buck", "Tim Purcell"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a la editorial y a quienes editaron los tres volúmenes.",
+    "prueba": "Firma bajo el título: «Ian Buck» … «Tim Purcell»."
+  },
+  {
+    "id": "15_lib_2004_nvidia_gpugems1_foreword_index",
+    "campo": "title",
+    "dice": "GPU Gems 1 (NVIDIA Official Online Edition) — Foreword Index",
+    "debeDecir": "GPU Gems 1 (NVIDIA Official Online Edition) — Foreword",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Foreword»."
+  },
+  {
+    "id": "15_lib_2005_nvidia_gpugems2_ch06_hardware_occlusion_queries",
+    "campo": "title",
+    "dice": "GPU Gems 2 (NVIDIA Official Online Edition) — Ch06 Hardware Occlusion Queries",
+    "debeDecir": "GPU Gems 2 (NVIDIA Official Online Edition) — Chapter 6: Hardware Occlusion Queries Made Useful",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Chapter 6. Hardware Occlusion Queries Made Useful»."
+  },
+  {
+    "id": "15_lib_2005_nvidia_gpugems2_ch06_hardware_occlusion_queries",
+    "campo": "authors",
+    "dice": ["NVIDIA Corporation", "Randima Fernando / Matt Pharr / Hubert Nguyen (Eds.)"],
+    "debeDecir": ["Michael Wimmer", "Jiří Bittner"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a la editorial y a quienes editaron los tres volúmenes.",
+    "prueba": "Firma bajo el título: «Michael Wimmer» … «Jirí Bittner», sin el signo de la erre."
+  },
+  {
+    "id": "15_lib_2005_nvidia_gpugems2_ch34_gpu_flow_control_idioms",
+    "campo": "title",
+    "dice": "GPU Gems 2 (NVIDIA Official Online Edition) — Ch34 Gpu Flow Control Idioms",
+    "debeDecir": "GPU Gems 2 (NVIDIA Official Online Edition) — Chapter 34: GPU Flow-Control Idioms",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Chapter 34. GPU Flow-Control Idioms»."
+  },
+  {
+    "id": "15_lib_2005_nvidia_gpugems2_ch34_gpu_flow_control_idioms",
+    "campo": "authors",
+    "dice": ["NVIDIA Corporation", "Randima Fernando / Matt Pharr / Hubert Nguyen (Eds.)"],
+    "debeDecir": ["Mark Harris", "Ian Buck"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a la editorial y a quienes editaron los tres volúmenes.",
+    "prueba": "Firma bajo el título: «Mark Harris» … «Ian Buck»."
+  },
+  {
+    "id": "15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda",
+    "campo": "title",
+    "dice": "GPU Gems 3 (NVIDIA Official Online Edition) — Ch39 Parallel Prefix Sum Scan Cuda",
+    "debeDecir": "GPU Gems 3 (NVIDIA Official Online Edition) — Chapter 39: Parallel Prefix Sum (Scan) with CUDA",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Chapter 39. Parallel Prefix Sum (Scan) with CUDA»."
+  },
+  {
+    "id": "15_lib_2007_nvidia_gpugems3_ch39_parallel_prefix_sum_scan_cuda",
+    "campo": "authors",
+    "dice": ["NVIDIA Corporation", "Randima Fernando / Matt Pharr / Hubert Nguyen (Eds.)"],
+    "debeDecir": ["Mark Harris", "Shubhabrata Sengupta", "John D. Owens"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a la editorial y a quienes editaron los tres volúmenes.",
+    "prueba": "Firma bajo el título: «Mark Harris» … «Shubhabrata Sengupta» … «John D. Owens»."
+  },
+  {
+    "id": "15_lib_2007_nvidia_gpugems3_foreword_index",
+    "campo": "title",
+    "dice": "GPU Gems 3 (NVIDIA Official Online Edition) — Foreword Index",
+    "debeDecir": "GPU Gems 3 (NVIDIA Official Online Edition) — Foreword",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Título del HTML: «Foreword»."
+  },
+  {
+    "id": "15_lib_2018_fabian_dodbook_05_hierarchical_lod",
+    "campo": "title",
+    "dice": "Data-Oriented Design (Official Free Online Edition) — Hierarchical Lod",
+    "debeDecir": "Data-Oriented Design (Official Free Online Edition) — Hierarchical Level of Detail and Implicit-state",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Hierarchical Level of Detail and Implicit-state»."
+  },
+  {
+    "id": "15_lib_2018_fabian_dodbook_08_optimisations",
+    "campo": "title",
+    "dice": "Data-Oriented Design (Official Free Online Edition) — Optimisations",
+    "debeDecir": "Data-Oriented Design (Official Free Online Edition) — Optimisations and Implementations",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Optimisations and Implementations»."
+  },
+  {
+    "id": "15_lib_2018_fabian_dodbook_09_helping_the_compiler",
+    "campo": "title",
+    "dice": "Data-Oriented Design (Official Free Online Edition) — Helping The Compiler",
+    "debeDecir": "Data-Oriented Design (Official Free Online Edition) — Helping the compiler",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Helping the compiler»."
+  },
+  {
+    "id": "15_lib_2018_fabian_dodbook_10_maintenance_and_reuse",
+    "campo": "title",
+    "dice": "Data-Oriented Design (Official Free Online Edition) — Maintenance And Reuse",
+    "debeDecir": "Data-Oriented Design (Official Free Online Edition) — Maintenance and reuse",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Maintenance and reuse»."
+  },
+  {
+    "id": "15_lib_2018_fabian_dodbook_11_whats_wrong",
+    "campo": "title",
+    "dice": "Data-Oriented Design (Official Free Online Edition) — Whats Wrong",
+    "debeDecir": "Data-Oriented Design (Official Free Online Edition) — What's wrong?",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «What's wrong?»."
+  },
+  {
+    "id": "15_lib_2019_haines_akenine_moller_ray_tracing_gems_1",
+    "campo": "authors",
+    "dice": ["Eric Haines", "Tomas Akenine-Möller", "et al."],
+    "debeDecir": ["Eric Haines (ed.)", "Tomas Akenine-Möller (ed.)"],
+    "motivo": "Es un libro de artículos de muchas personas. Estas son las dos que lo editan.",
+    "prueba": "Página 2: «Edited by Eric Haines and Tomas Akenine-Möller»."
+  },
+  {
+    "id": "15_lib_2020_de_vries_learnopengl_complete_book",
+    "campo": "license",
+    "dice": "CC BY-NC 4.0 (learnopengl.com — código fuente CC BY 4.0)",
+    "debeDecir": "Copyright de Joey de Vries, todos los derechos reservados; PDF gratuito en learnopengl.com (código CC BY-NC 4.0, imágenes CC BY 4.0)",
+    "motivo": "Las licencias Creative Commons son las del código y las imágenes de la web. El libro es gratuito y su autor se reserva todos los derechos.",
+    "prueba": "Página 2: «Copyright © 2020 by Joey de Vries» y «ALL RIGHTS RESERVED»."
+  },
+  {
+    "id": "15_lib_2020_de_vries_learnopengl_complete_book",
+    "campo": "license_family",
+    "dice": "Creative Commons BY-NC",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Las licencias Creative Commons son las del código y las imágenes de la web. El libro es gratuito y su autor se reserva todos los derechos.",
+    "prueba": "Página 2: «Copyright © 2020 by Joey de Vries» y «ALL RIGHTS RESERVED». https://learnopengl.com/About (consulta de diciembre de 2026) da CC BY-NC 4.0 a «All code samples» y CC BY 4.0 a «all images (and videos)»."
+  },
+  {
+    "id": "15_lib_2021_marrs_shirley_wald_ray_tracing_gems_2",
+    "campo": "authors",
+    "dice": ["Adam Marrs", "Peter Shirley", "Ingo Wald", "et al."],
+    "debeDecir": ["Adam Marrs (ed.)", "Peter Shirley (ed.)", "Ingo Wald (ed.)"],
+    "motivo": "Es un libro de artículos de muchas personas. Estas son las tres que lo editan.",
+    "prueba": "Página 2: «Edited by · Adam Marrs, Peter Shirley, and Ingo Wald»."
+  },
+  {
+    "id": "15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh",
+    "campo": "title",
+    "dice": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — Bvh",
+    "debeDecir": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — 7.3 Bounding Volume Hierarchies",
+    "motivo": "El título salía del nombre del archivo. Este es el del apartado.",
+    "prueba": "Encabezado: «7.3 Bounding Volume Hierarchies»."
+  },
+  {
+    "id": [
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_containers_memory",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_wavefront_gpu"
+    ],
+    "campo": "license",
+    "dice": "Edición online gratuita oficial de los autores (pbr-book.org; código Apache 2.0)",
+    "debeDecir": "CC BY-NC-ND 4.0 (pbr-book.org); el código de pbrt es Apache-2.0",
+    "motivo": "Apache 2.0 es la licencia del programa. El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: el aviso de copyright «© 2004-2023 Matt Pharr, Wenzel Jakob, and Greg Humphreys» enlaza a https://creativecommons.org/licenses/by-nc-nd/4.0/."
+  },
+  {
+    "id": [
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_bvh",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_containers_memory",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview",
+      "15_lib_2023_pharr_jakob_humphreys_pbrt4_wavefront_gpu"
+    ],
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "Apache 2.0 es la licencia del programa. El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: el aviso de copyright «© 2004-2023 Matt Pharr, Wenzel Jakob, and Greg Humphreys» enlaza a https://creativecommons.org/licenses/by-nc-nd/4.0/."
+  },
+  {
+    "id": "15_lib_2023_pharr_jakob_humphreys_pbrt4_containers_memory",
+    "campo": "title",
+    "dice": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — Containers Memory",
+    "debeDecir": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — B.4 Containers and Memory Management",
+    "motivo": "El título salía del nombre del archivo. Este es el del apartado.",
+    "prueba": "Encabezado: «B.4 Containers and Memory Management»."
+  },
+  {
+    "id": "15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism",
+    "campo": "title",
+    "dice": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — Parallelism",
+    "debeDecir": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — B.6 Parallelism",
+    "motivo": "El título salía del nombre del archivo. Este es el del apartado.",
+    "prueba": "Encabezado: «B.6 Parallelism»."
+  },
+  {
+    "id": "15_lib_2023_pharr_jakob_humphreys_pbrt4_system_overview",
+    "campo": "title",
+    "dice": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — System Overview",
+    "debeDecir": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — 1.3 pbrt: System Overview",
+    "motivo": "El título salía del nombre del archivo. Este es el del apartado.",
+    "prueba": "Encabezado: «1.3 pbrt: System Overview»."
+  },
+  {
+    "id": "15_lib_2023_pharr_jakob_humphreys_pbrt4_wavefront_gpu",
+    "campo": "title",
+    "dice": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — Wavefront Gpu",
+    "debeDecir": "Physically Based Rendering: From Theory to Implementation (4th Ed.) — 15.1 Mapping Path Tracing to the GPU",
+    "motivo": "El título salía del nombre del archivo. Este es el del apartado.",
+    "prueba": "Encabezado: «15.1 Mapping Path Tracing to the GPU»."
+  },
+  {
+    "id": "15_lib_2024_overvoorde_vulkan_tutorial_complete_book",
+    "campo": "year",
+    "dice": 2024,
+    "debeDecir": 2026,
+    "motivo": "La copia es la edición de mayo de 2026.",
+    "prueba": "Página 1: «May 2026»."
+  },
+  {
+    "id": "15_lib_2024_overvoorde_vulkan_tutorial_complete_book",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "CC0 es la licencia de los programas. El texto del tutorial es Creative Commons Atribución-CompartirIgual.",
+    "prueba": "Página 8: «The contents are licensed under CC BY-SA 4.0, unless stated otherwise.»"
+  },
+  {
+    "id": "15_pap_2007_muller_heidelberger_position_based_dynamics",
+    "campo": "year",
+    "dice": 2007,
+    "debeDecir": 2006,
+    "motivo": "Es el artículo del taller VRIPHYS de 2006. En 2007 salió en una revista.",
+    "prueba": "Página 1: «3rd Workshop in Virtual Reality Interactions and Physical Simulation \"VRIPHYS\" (2006)»."
+  },
+  {
+    "id": "15_pap_2013_burns_hunt_visibility_buffer_jcgt",
+    "campo": "license",
+    "dice": "Open Access — Journal of Computer Graphics Techniques (JCGT)",
+    "debeDecir": "CC BY-ND 3.0 (Journal of Computer Graphics Techniques, 2013)",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 14: «The Authors provide this document (the Work) under the Creative Commons CC BY-ND 3.0 license»."
+  },
+  {
+    "id": "15_pap_2013_burns_hunt_visibility_buffer_jcgt",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-ND",
+    "motivo": "El artículo es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 14: «The Authors provide this document (the Work) under the Creative Commons CC BY-ND 3.0 license»."
+  },
+  {
+    "id": "16_gui_2004_fowler_strangler_fig_application",
+    "campo": "title",
+    "dice": "Strangler Fig Application",
+    "debeDecir": "Strangler Fig",
+    "motivo": "La página se reescribió entera en 2024 y cambió de título. El texto original de 2004 está enlazado desde ella.",
+    "prueba": "Título del HTML: «Strangler Fig». Nota final: «If you are interested in reading the original post»."
+  },
+  {
+    "id": "16_gui_2004_fowler_strangler_fig_application",
+    "campo": "year",
+    "dice": 2004,
+    "debeDecir": 2024,
+    "motivo": "Es la versión reescrita en agosto de 2024.",
+    "prueba": "Fecha bajo el título: «22 August 2024»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_03_database_storage_notes",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 03 Database Storage Notes",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 03 Database Storage (Part I)",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Database Storage (Part I)»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_06_bufferpool",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 06 Bufferpool",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 06 Buffer Pools",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Buffer Pools»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_08_indexes1",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 08 Indexes1",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 08 Indexes & Filters I",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Indexes & Filters I»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_09_indexes2",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 09 Indexes2",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 09 Indexes II",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Indexes II»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_10_indexconcurrency",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 10 Indexconcurrency",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 10 Index Concurrency Control",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Index Concurrency Control»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_16_concurrencycontrol",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 16 Concurrencycontrol",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 16 Concurrency Control Theory",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Concurrency Control Theory»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_18_timestampordering",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 18 Timestampordering",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 18 Timestamp Ordering Concurrency Control",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Timestamp Ordering Concurrency Control»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_20_database_logging_recovery_notes",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 20 Database Logging Recovery Notes",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 20 Database Logging",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Database Logging»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_22_distributed",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 22 Distributed",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 22 Introduction to Distributed Databases",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Introduction to Distributed Databases»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_23_distributedoltp",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 23 Distributedoltp",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 23 Distributed OLTP Databases",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Distributed OLTP Databases»."
+  },
+  {
+    "id": "16_gui_2024_cmu_15445_24_distributedolap",
+    "campo": "title",
+    "dice": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 24 Distributedolap",
+    "debeDecir": "CMU 15-445/645 Database Systems (Fall 2024) — Lecture Notes: 24 Distributed OLAP Databases",
+    "motivo": "El título salía del nombre del archivo. Este es el de los apuntes.",
+    "prueba": "Página 1: «Distributed OLAP Databases»."
+  },
+  {
+    "id": "16_gui_2026_microsoft_cloud_pattern_cqrs",
+    "campo": "title",
+    "dice": "Microsoft Azure Architecture Center — Cloud Design Pattern: Cqrs",
+    "debeDecir": "Microsoft Azure Architecture Center — Cloud Design Pattern: Command Query Responsibility Segregation (CQRS)",
+    "motivo": "El título salía del nombre del archivo. Este es el del documento.",
+    "prueba": "Encabezado: «Command Query Responsibility Segregation (CQRS) pattern»."
+  },
+  {
+    "id": "16_gui_2026_microsoft_cloud_pattern_saga",
+    "campo": "title",
+    "dice": "Microsoft Azure Architecture Center — Cloud Design Pattern: Saga",
+    "debeDecir": "Microsoft Azure Architecture Center — Cloud Design Pattern: Saga distributed transactions",
+    "motivo": "El título salía del nombre del archivo. Este es el del documento.",
+    "prueba": "Encabezado: «Saga distributed transactions pattern»."
+  },
+  {
+    "id": [
+      "16_gui_2026_mit_65840_linearizability_lecture_notes",
+      "16_gui_2026_mit_65840_raft_lecture_notes",
+      "16_gui_2026_mit_65840_raft2_lecture_notes",
+      "16_gui_2026_mit_65840_spanner_lecture_notes"
+    ],
+    "campo": "license",
+    "dice": "Notas oficiales abiertas del curso MIT 6.5840 (pdos.csail.mit.edu)",
+    "debeDecir": "CC BY 3.0 US (MIT PDOS, curso 6.5840)",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.824/, la página del curso que publica estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": [
+      "16_gui_2026_mit_65840_linearizability_lecture_notes",
+      "16_gui_2026_mit_65840_raft_lecture_notes",
+      "16_gui_2026_mit_65840_raft2_lecture_notes",
+      "16_gui_2026_mit_65840_spanner_lecture_notes"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "La licencia del curso no es la MIT, sino Creative Commons Atribución 3.0 de Estados Unidos.",
+    "prueba": "Pie de https://pdos.csail.mit.edu/6.824/, la página del curso que publica estas notas: https://creativecommons.org/licenses/by/3.0/us/ (consulta de diciembre de 2026)."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_bdb",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 1 — Bdb",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 1 — Berkeley DB",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «Berkeley DB»."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_bdb",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Margo Seltzer", "Keith Bostic"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Margo Seltzer and Keith Bostic»."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_hdfs",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 1 — Hdfs",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 1 — The Hadoop Distributed File System",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «The Hadoop Distributed File System»."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_hdfs",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": [
+      "Robert Chansler",
+      "Hairong Kuang",
+      "Sanjay Radia",
+      "Konstantin Shvachko",
+      "Suresh Srinivas"
+    ],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Robert Chansler, Hairong Kuang, Sanjay Radia, Konstantin Shvachko, and Suresh Srinivas»."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_llvm",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 1 — Llvm",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 1 — LLVM",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «LLVM»."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_llvm",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Chris Lattner"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Chris Lattner»."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_riak",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 1 — Riak",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 1 — Riak and Erlang/OTP",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «Riak and Erlang/OTP»."
+  },
+  {
+    "id": "16_lib_2011_aosa_v1_riak",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Francesco Cesarini", "Andy Gross", "Justin Sheehy"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Francesco Cesarini, Andy Gross, and Justin Sheehy»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_distsys",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 2 — Distsys",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 2 — Scalable Web Architecture and Distributed Systems",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «Scalable Web Architecture and Distributed Systems»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_distsys",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Kate Matsudaira"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Kate Matsudaira»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_freertos",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 2 — Freertos",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 2 — FreeRTOS",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «FreeRTOS»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_freertos",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Christopher Svec"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Christopher Svec»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_gdb",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 2 — Gdb",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 2 — GDB",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «GDB»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_gdb",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Stan Shebs"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Stan Shebs»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_ghc",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 2 — Ghc",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 2 — The Glasgow Haskell Compiler",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «The Glasgow Haskell Compiler»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_ghc",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Simon Marlow", "Simon Peyton Jones"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Simon Marlow and Simon Peyton-Jones»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_git",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Susan Potter"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Susan Potter»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_nginx",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 2 — Nginx",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 2 — nginx",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «nginx»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_nginx",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Andrew Alexeev"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Andrew Alexeev»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_zeromq",
+    "campo": "title",
+    "dice": "The Architecture of Open Source Applications Vol. 2 — Zeromq",
+    "debeDecir": "The Architecture of Open Source Applications Vol. 2 — ZeroMQ",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado del capítulo: «ZeroMQ»."
+  },
+  {
+    "id": "16_lib_2012_aosa_v2_zeromq",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Martin Sústrik"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Martin Süstrik», con la tilde cambiada; el apellido es Sústrik, como lo escribe 09-2020-pressler-state-of-loom-part2."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_01_latency_and_bandwidth",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Latency And Bandwidth",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — Primer on Latency and Bandwidth",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Primer on Latency and Bandwidth»."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_02_building_blocks_of_tcp",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Building Blocks Of Tcp",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — Building Blocks of TCP",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Building Blocks of TCP»."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_03_building_blocks_of_udp",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Building Blocks Of Udp",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — Building Blocks of UDP",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Building Blocks of UDP»."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_04_transport_layer_security_tls",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Transport Layer Security Tls",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — Transport Layer Security (TLS)",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Transport Layer Security (TLS)»."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_11_http1x",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Http1X",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — HTTP/1.X",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «HTTP/1.X»."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_12_http2",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Http2",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — HTTP/2",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «HTTP/2»."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_17_websocket",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Websocket",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — WebSocket",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «WebSocket»."
+  },
+  {
+    "id": "16_lib_2013_grigorik_hpbn_18_webrtc",
+    "campo": "title",
+    "dice": "High Performance Browser Networking (O'Reilly Open Edition) — Webrtc",
+    "debeDecir": "High Performance Browser Networking (O'Reilly Open Edition) — WebRTC",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «WebRTC»."
+  },
+  {
+    "id": "16_lib_2013_posa_high_perf_networking_chrome",
+    "campo": "title",
+    "dice": "The Performance of Open Source Applications (POSA) — High Perf Networking Chrome",
+    "debeDecir": "The Performance of Open Source Software — High Performance Networking in Chrome",
+    "motivo": "El libro se llama The Performance of Open Source Software, y el título del capítulo salía del nombre del archivo.",
+    "prueba": "Encabezado: «The Performance of Open Source Software» y, debajo, «High Performance Networking in Chrome»."
+  },
+  {
+    "id": "16_lib_2013_posa_high_perf_networking_chrome",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Ilya Grigorik"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Ilya Grigorik»."
+  },
+  {
+    "id": "16_lib_2013_posa_ninja",
+    "campo": "title",
+    "dice": "The Performance of Open Source Applications (POSA) — Ninja",
+    "debeDecir": "The Performance of Open Source Software — Ninja",
+    "motivo": "El libro se llama The Performance of Open Source Software, y el título del capítulo salía del nombre del archivo.",
+    "prueba": "Encabezado: «The Performance of Open Source Software» y, debajo, «Ninja»."
+  },
+  {
+    "id": "16_lib_2013_posa_ninja",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Evan Martin"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Evan Martin»."
+  },
+  {
+    "id": "16_lib_2013_posa_parsing_xml_speed_of_light",
+    "campo": "title",
+    "dice": "The Performance of Open Source Applications (POSA) — Parsing Xml Speed Of Light",
+    "debeDecir": "The Performance of Open Source Software — Parsing XML at the Speed of Light",
+    "motivo": "El libro se llama The Performance of Open Source Software, y el título del capítulo salía del nombre del archivo.",
+    "prueba": "Encabezado: «The Performance of Open Source Software» y, debajo, «Parsing XML at the Speed of Light»."
+  },
+  {
+    "id": "16_lib_2013_posa_parsing_xml_speed_of_light",
+    "campo": "authors",
+    "dice": ["Amy Brown & Greg Wilson / Tavish Armstrong (Eds.) & Project Architects"],
+    "debeDecir": ["Arseny Kapoulkine"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quienes lo editaron, mezclando los de varios volúmenes.",
+    "prueba": "Firma bajo el título: «Arseny Kapoulkine»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_clustering_by_consensus",
+    "campo": "title",
+    "dice": "500 Lines or Less (AOSA Vol. 4) — Clustering By Consensus",
+    "debeDecir": "500 Lines or Less (AOSA Vol. 4) — Clustering by Consensus",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Cabecera del archivo: «title: Clustering by Consensus»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_clustering_by_consensus",
+    "campo": "authors",
+    "dice": ["Michael DiBernardo (Ed.) & AOSA Project Authors"],
+    "debeDecir": ["Dustin J. Mitchell"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quien lo editó.",
+    "prueba": "Cabecera del archivo: «author: Dustin J. Mitchell»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_continuous_integration",
+    "campo": "title",
+    "dice": "500 Lines or Less (AOSA Vol. 4) — Continuous Integration",
+    "debeDecir": "500 Lines or Less (AOSA Vol. 4) — A Continuous Integration System",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Cabecera del archivo: «title: A Continuous Integration System»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_continuous_integration",
+    "campo": "authors",
+    "dice": ["Michael DiBernardo (Ed.) & AOSA Project Authors"],
+    "debeDecir": ["Malini Das"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quien lo editó.",
+    "prueba": "Cabecera del archivo: «author: Malini Das»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_dagoba_graph_database",
+    "campo": "title",
+    "dice": "500 Lines or Less (AOSA Vol. 4) — Dagoba Graph Database",
+    "debeDecir": "500 Lines or Less (AOSA Vol. 4) — Dagoba: an in-memory graph database",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Cabecera del archivo: «title: Dagoba: an in-memory graph database»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_dagoba_graph_database",
+    "campo": "authors",
+    "dice": ["Michael DiBernardo (Ed.) & AOSA Project Authors"],
+    "debeDecir": ["Dann Toliver"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quien lo editó.",
+    "prueba": "Cabecera del archivo: «author: Dann Toliver»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_dbdb_dog_bed_database",
+    "campo": "title",
+    "dice": "500 Lines or Less (AOSA Vol. 4) — Dbdb Dog Bed Database",
+    "debeDecir": "500 Lines or Less (AOSA Vol. 4) — DBDB: Dog Bed Database",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Cabecera del archivo: «title: DBDB: Dog Bed Database»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_dbdb_dog_bed_database",
+    "campo": "authors",
+    "dice": ["Michael DiBernardo (Ed.) & AOSA Project Authors"],
+    "debeDecir": ["Taavi Burns"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quien lo editó.",
+    "prueba": "Cabecera del archivo: «author: Taavi Burns»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_simple_web_server",
+    "campo": "title",
+    "dice": "500 Lines or Less (AOSA Vol. 4) — Simple Web Server",
+    "debeDecir": "500 Lines or Less (AOSA Vol. 4) — A Simple Web Server",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Cabecera del archivo: «title: A Simple Web Server»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_simple_web_server",
+    "campo": "authors",
+    "dice": ["Michael DiBernardo (Ed.) & AOSA Project Authors"],
+    "debeDecir": ["Greg Wilson"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quien lo editó.",
+    "prueba": "Cabecera del archivo: «author: Greg Wilson»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines",
+    "campo": "title",
+    "dice": "500 Lines or Less (AOSA Vol. 4) — Web Crawler Asyncio Coroutines",
+    "debeDecir": "500 Lines or Less (AOSA Vol. 4) — A Web Crawler With asyncio Coroutines",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Cabecera del archivo: «title: A Web Crawler With asyncio Coroutines»."
+  },
+  {
+    "id": "16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines",
+    "campo": "authors",
+    "dice": ["Michael DiBernardo (Ed.) & AOSA Project Authors"],
+    "debeDecir": ["A. Jesse Jiryu Davis", "Guido van Rossum"],
+    "motivo": "Cada capítulo del libro lleva su propia firma. El catálogo ponía a quien lo editó.",
+    "prueba": "Cabecera del archivo: «author: A. Jesse Jiryu Davis and Guido van Rossum»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_19_load_balancing_frontend",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Load Balancing Frontend",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 19: Load Balancing at the Frontend",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 19 - Load Balancing at the Frontend»."
+  },
+  {
+    "id": [
+      "16_lib_2016_google_sre_19_load_balancing_frontend",
+      "16_lib_2016_google_sre_20_load_balancing_datacenter",
+      "16_lib_2016_google_sre_21_handling_overload",
+      "16_lib_2016_google_sre_22_addressing_cascading_failures",
+      "16_lib_2016_google_sre_23_managing_critical_state_consensus",
+      "16_lib_2016_google_sre_24_distributed_periodic_scheduling",
+      "16_lib_2016_google_sre_25_data_processing_pipelines",
+      "16_lib_2016_google_sre_26_data_integrity"
+    ],
+    "campo": "license",
+    "dice": "Edición online gratuita oficial de Google / O'Reilly (sre.google/sre-book)",
+    "debeDecir": "CC BY-NC-ND 4.0 (Google y O'Reilly, sre.google)",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: «Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0»."
+  },
+  {
+    "id": [
+      "16_lib_2016_google_sre_19_load_balancing_frontend",
+      "16_lib_2016_google_sre_20_load_balancing_datacenter",
+      "16_lib_2016_google_sre_21_handling_overload",
+      "16_lib_2016_google_sre_22_addressing_cascading_failures",
+      "16_lib_2016_google_sre_23_managing_critical_state_consensus",
+      "16_lib_2016_google_sre_24_distributed_periodic_scheduling",
+      "16_lib_2016_google_sre_25_data_processing_pipelines",
+      "16_lib_2016_google_sre_26_data_integrity"
+    ],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Pie de cada capítulo: «Published by O'Reilly Media, Inc. Licensed under CC BY-NC-ND 4.0»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_20_load_balancing_datacenter",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Load Balancing Datacenter",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 20: Load Balancing in the Datacenter",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 20 - Load Balancing in the Datacenter»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_21_handling_overload",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Handling Overload",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 21: Handling Overload",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 21 - Handling Overload»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_22_addressing_cascading_failures",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Addressing Cascading Failures",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 22: Addressing Cascading Failures",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 22 - Addressing Cascading Failures»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_23_managing_critical_state_consensus",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Managing Critical State Consensus",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 23: Managing Critical State: Distributed Consensus for Reliability",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 23 - Managing Critical State: Distributed Consensus for Reliability»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_24_distributed_periodic_scheduling",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Distributed Periodic Scheduling",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 24: Distributed Periodic Scheduling with Cron",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 24 - Distributed Periodic Scheduling with Cron»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_25_data_processing_pipelines",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Data Processing Pipelines",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 25: Data Processing Pipelines",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 25 - Data Processing Pipelines»."
+  },
+  {
+    "id": "16_lib_2016_google_sre_26_data_integrity",
+    "campo": "title",
+    "dice": "Google Site Reliability Engineering (Official Free Online Edition) — Data Integrity",
+    "debeDecir": "Google Site Reliability Engineering (Official Free Online Edition) — Chapter 26: Data Integrity: What You Read Is What You Wrote",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 26 - Data Integrity: What You Read Is What You Wrote»."
+  },
+  {
+    "id": "16_lib_2020_google_bsrs_04_design_tradeoffs",
+    "campo": "title",
+    "dice": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Design Tradeoffs",
+    "debeDecir": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Chapter 4: Design Tradeoffs",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 4 · Design Tradeoffs»."
+  },
+  {
+    "id": "16_lib_2020_google_bsrs_05_design_least_privilege",
+    "campo": "title",
+    "dice": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Design Least Privilege",
+    "debeDecir": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Chapter 5: Design for Least Privilege",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 5 · Design for Least Privilege»."
+  },
+  {
+    "id": "16_lib_2020_google_bsrs_06_design_understandability",
+    "campo": "title",
+    "dice": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Design Understandability",
+    "debeDecir": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Chapter 6: Design for Understandability",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 6 · Design for Understandability»."
+  },
+  {
+    "id": "16_lib_2020_google_bsrs_08_design_resilience",
+    "campo": "title",
+    "dice": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Design Resilience",
+    "debeDecir": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Chapter 8: Design for Resilience",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 8 · Design for Resilience»."
+  },
+  {
+    "id": "16_lib_2020_google_bsrs_09_design_recovery",
+    "campo": "title",
+    "dice": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Design Recovery",
+    "debeDecir": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Chapter 9: Design for Recovery",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 9 · Design for Recovery»."
+  },
+  {
+    "id": "16_lib_2020_google_bsrs_10_mitigating_dos_attacks",
+    "campo": "title",
+    "dice": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Mitigating Dos Attacks",
+    "debeDecir": "Google Building Secure and Reliable Systems (Official Free Open Edition) — Chapter 10: Mitigating Denial-of-Service Attacks",
+    "motivo": "El título salía del nombre del archivo. Este es el del capítulo.",
+    "prueba": "Encabezado: «Chapter 10 · Mitigating Denial-of-Service Attacks»."
+  },
+  {
+    "id": "16_pap_1984_saltzer_reed_clark_end_to_end_arguments_system_design",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. Los derechos son del IEEE y de la ACM, que lo publicaron.",
+    "prueba": "Página 1: «Copyright 1981 by The Institute of Electrical and Electronics Engineers, Inc. Reprinted with permission. Published in ACM Transactions in Computer Systems 2, 4, November, 1984, pages 277-288.»"
+  },
+  {
+    "id": "16_pap_1985_fischer_lynch_paterson_impossibility_consensus_flp",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales.",
+    "prueba": "Página 1: «Permission to copy without fee all or part of this material is granted provided that the copies are not made or distributed for direct commercial advantage, the ACM copyright notice and the title of the publication and its date appear»."
+  },
+  {
+    "id": "16_pap_1995_schmidt_cranor_half_sync_half_async_pattern",
+    "campo": "title",
+    "dice": "Half-Sync/Half-Async: An Architectural Pattern for Efficient and Well-Structured Concurrent I/O",
+    "debeDecir": "Half-Sync/Half-Async",
+    "motivo": "El documento es la versión de 1999 para el libro Pattern-Oriented Software Architecture, volumen 2, y no lleva el subtítulo del artículo de 1995.",
+    "prueba": "Página 1: «Half Sync/Half Async» y «© Douglas C. Schmidt 1998, 1999, all rights reserved, © Siemens AG 1998, 1999»."
+  },
+  {
+    "id": "16_pap_1995_schmidt_cranor_half_sync_half_async_pattern",
+    "campo": "authors",
+    "dice": ["Douglas C. Schmidt", "Charles D. Cranor"],
+    "debeDecir": ["Douglas C. Schmidt"],
+    "motivo": "Esta versión la firma solo Douglas C. Schmidt. Charles D. Cranor es coautor de la de 1995.",
+    "prueba": "Página 1: «© Douglas C. Schmidt 1998, 1999». En los agradecimientos, página 20, aparece otra persona: «Lorrie Cranor»."
+  },
+  {
+    "id": "16_pap_1995_schmidt_cranor_half_sync_half_async_pattern",
+    "campo": "year",
+    "dice": 1995,
+    "debeDecir": 1999,
+    "motivo": "Es la versión de noviembre de 1999.",
+    "prueba": "Pie de página: «26.11.1999 HS-HA.doc»."
+  },
+  {
+    "id": "16_pap_1997_harrison_schmidt_thread_specific_storage_pattern",
+    "campo": "authors",
+    "dice": ["Timothy H. Harrison", "Douglas C. Schmidt"],
+    "debeDecir": ["Douglas C. Schmidt", "Timothy H. Harrison", "Nat Pryce"],
+    "motivo": "Faltaba Nat Pryce, que lo firma con los otros dos.",
+    "prueba": "Página 1: «Douglas C. Schmidt Nat Pryce · Timothy H. Harrison»."
+  },
+  {
+    "id": "16_pap_1997_pyarali_harrison_schmidt_proactor_pattern",
+    "campo": "authors",
+    "dice": ["Irfan Pyarali", "Tim Harrison", "Douglas C. Schmidt"],
+    "debeDecir": ["Irfan Pyarali", "Tim Harrison", "Douglas C. Schmidt", "Thomas D. Jordan"],
+    "motivo": "Faltaba Thomas D. Jordan, que lo firma con los otros tres.",
+    "prueba": "Página 1: «Irfan Pyarali, Tim Harrison, and Douglas C. Schmidt Thomas D. Jordan»."
+  },
+  {
+    "id": "16_pap_2000_schmidt_pyarali_leader_followers_pattern",
+    "campo": "authors",
+    "dice": ["Douglas C. Schmidt", "Irfan Pyarali"],
+    "debeDecir": [
+      "Douglas C. Schmidt",
+      "Michael Kircher",
+      "Frank Buschmann",
+      "Irfan Pyarali",
+      "Carlos O'Ryan"
+    ],
+    "motivo": "Faltaban Michael Kircher, Frank Buschmann y Carlos O'Ryan.",
+    "prueba": "Página 1: «Michael Kircher and Frank Buschmann Irfan Pyarali and Carlos O'Ryan»."
+  },
+  {
+    "id": "16_pap_2001_stoica_morris_karger_chord_sigcomm",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. El artículo lleva el aviso de la ACM, que solo deja copiarlo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of all or part of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": "16_pap_2007_helland_life_beyond_distributed_transactions_cidr",
+    "campo": "license",
+    "dice": "Actas abiertas oficiales CIDR 2007 (cidrdb.org)",
+    "debeDecir": "CC BY 2.5 (CIDR 2007)",
+    "motivo": "El artículo es Creative Commons Atribución 2.5.",
+    "prueba": "Página 1: «(http://creativecommons.org/licenses/by/2.5/). You may copy, distribute, display, and perform the work»."
+  },
+  {
+    "id": "16_pap_2007_helland_life_beyond_distributed_transactions_cidr",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El artículo es Creative Commons Atribución 2.5.",
+    "prueba": "Página 1: «(http://creativecommons.org/licenses/by/2.5/). You may copy, distribute, display, and perform the work»."
+  },
+  {
+    "id": "16_pap_2012_ports_grittner_serializable_snapshot_isolation_postgresql_vldb",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "«MIT» era aquí la universidad que aloja la copia. Las actas de VLDB solo dejan copiar el artículo sin fines comerciales, para uso personal o en clase.",
+    "prueba": "Página 1: «Permission to make digital or hard copies of all or part of this work» … «personal or classroom use is granted without fee»."
+  },
+  {
+    "id": "16_pap_2015_pelkonen_gorilla_time_series_database_vldb",
+    "campo": "license",
+    "dice": "Actas oficiales abiertas PVLDB Vol. 8 No. 12 (vldb.org, 2015)",
+    "debeDecir": "CC BY-NC-ND 3.0 (PVLDB, vol. 8, n.º 12)",
+    "motivo": "El artículo es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 1: «This work is licensed under the Creative Commons» … «http://creativecommons.org/licenses/by-nc-nd/3.0/»."
+  },
+  {
+    "id": "16_pap_2015_pelkonen_gorilla_time_series_database_vldb",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El artículo es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Página 1: «This work is licensed under the Creative Commons» … «http://creativecommons.org/licenses/by-nc-nd/3.0/»."
+  },
+  {
+    "id": "16_pap_2020_lampson_hints_and_principles_computer_system_design",
+    "campo": "year",
+    "dice": 2020,
+    "debeDecir": 2021,
+    "motivo": "Es la revisión de mayo de 2021. La primera versión es de 2020.",
+    "prueba": "Página 1: «May 14, 2021»."
+  },
+  {
+    "id": "17-2008-volkov-demmel-gpus-dense-la-sc08",
+    "campo": "title",
+    "dice": "Benchmarking GPUs to Tune Dense Linear Algebra (SC '08 / UCB/EECS-2008-139)",
+    "debeDecir": "Benchmarking GPUs to Tune Dense Linear Algebra (SC '08)",
+    "motivo": "El informe UCB/EECS-2008-139, que el título citaba, es otro trabajo de otros autores.",
+    "prueba": "Página 1 del PDF local: «Technical Report No. UCB/EECS-2008-139», y es «Code Generation for Process Network Models onto Parallel Architectures»."
+  },
+  {
+    "id": "17-2008-volkov-demmel-gpus-dense-la-sc08",
+    "campo": "license",
+    "dice": "UC Berkeley EECS Technical Report / SC '08",
+    "debeDecir": "Copyright del IEEE (SC 2008)",
+    "motivo": "La edición que existe es la de las actas de SC 2008, que publicó el IEEE.",
+    "prueba": "Crossref, 10.1109/SC.2008.5214359 (consulta de diciembre de 2026): «Benchmarking GPUs to tune dense linear algebra», de Volkov y Demmel, noviembre de 2008, IEEE."
+  },
+  {
+    "id": "17-2008-volkov-demmel-gpus-dense-la-sc08",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La edición que existe es la de las actas de SC 2008, que publicó el IEEE.",
+    "prueba": "Crossref, 10.1109/SC.2008.5214359 (consulta de diciembre de 2026)."
+  },
+  {
+    "id": "17-2008-volkov-demmel-gpus-dense-la-sc08",
+    "campo": "canonical_url",
+    "dice": "https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-139.pdf",
+    "debeDecir": "https://doi.org/10.1109/SC.2008.5214359",
+    "motivo": "La dirección llevaba a otro informe de Berkeley. Esta es la del artículo en las actas de SC 2008.",
+    "prueba": "Crossref, 10.1109/SC.2008.5214359 (consulta de diciembre de 2026)."
+  },
+  {
+    "id": "17-2008-volkov-demmel-gpus-dense-la-sc08",
+    "campo": "local_path",
+    "dice": "17_gpu_cuda_y_computacion_heterogenea/papers/2008_volkov_demmel_benchmarking_gpus_dense_linear_algebra.pdf",
+    "debeDecir": null,
+    "motivo": "El archivo guardado con esta obra es otro trabajo: «Code Generation for Process Network Models onto Parallel Architectures», de Man-Kit Leung, Isaac Liu y Jia Zou, sobre generación de código para redes de procesos.",
+    "prueba": "Página 1 del PDF local: «Code Generation for Process Network Models onto Parallel Architectures · Man-Kit Leung · Isaac Liu · Jia Zou», «October 28, 2008»."
+  },
+  {
+    "id": "17-2015-matloff-parallel-machines",
+    "campo": "license",
+    "dice": "Author Open Textbook (UC Davis — Free Public PDF)",
+    "debeDecir": "CC BY-ND 3.0 US (Norm Matloff, UC Davis)",
+    "motivo": "El libro es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 4: «This work is licensed under a Creative Commons Attribution-No Derivative Works 3.0 United States License.»"
+  },
+  {
+    "id": "17-2015-matloff-parallel-machines",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-ND",
+    "motivo": "El libro es Creative Commons Atribución-SinDerivadas 3.0: se puede compartir sin modificarlo.",
+    "prueba": "Página 4: «This work is licensed under a Creative Commons Attribution-No Derivative Works 3.0 United States License.»"
+  },
+  {
+    "id": ["17-2022-mao-coalesced-memory", "17-2022-mao-shared-memory-banks"],
+    "campo": "license",
+    "dice": "Author Open Technical Blog",
+    "debeDecir": "CC BY-NC 4.0 (Lei Mao)",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Ficha del artículo, bajo «Licensed under»: enlaces a https://creativecommons.org/licenses/by/4.0/ y https://creativecommons.org/licenses/by-nc/4.0/."
+  },
+  {
+    "id": ["17-2022-mao-coalesced-memory", "17-2022-mao-shared-memory-banks"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Ficha del artículo, bajo «Licensed under»: enlaces a https://creativecommons.org/licenses/by/4.0/ y https://creativecommons.org/licenses/by-nc/4.0/."
+  },
+  {
+    "id": "17-2025-eijkhout-intro-hpc-vol1",
+    "campo": "license",
+    "dice": "CC BY 3.0 (Author Open Access Book, TACC / UT Austin)",
+    "debeDecir": "CC BY 4.0 (Victor Eijkhout, theartofhpc.com)",
+    "motivo": "La licencia es la versión 4.0 de Creative Commons Atribución.",
+    "prueba": "Página 2: «distributed under a Creative Commons Attribution 4.0 Unported (CC BY 4.0) license»."
+  },
+  {
+    "id": "17-2025-eijkhout-parallel-programming",
+    "campo": "license",
+    "dice": "CC BY 3.0 (Author Open Access Book, TACC / UT Austin)",
+    "debeDecir": "CC BY 4.0 (Victor Eijkhout, theartofhpc.com)",
+    "motivo": "La licencia es la versión 4.0 de Creative Commons Atribución.",
+    "prueba": "Página 1: «This book is published under the CC-BY 4.0 license.»"
+  },
+  {
+    "id": "17-2025-gpu-mode-lectures-index",
+    "campo": "license",
+    "dice": "MIT / Open Source Community Repository",
+    "debeDecir": "Apache-2.0 (gpu-mode/lectures)",
+    "motivo": "El repositorio se publica con la licencia Apache 2.0, no con la MIT.",
+    "prueba": "LICENSE de https://github.com/gpu-mode/lectures (consulta de diciembre de 2026): «Apache License · Version 2.0, January 2004»."
+  },
+  {
+    "id": "17-2025-gpu-mode-lectures-index",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Apache-2.0",
+    "motivo": "El repositorio se publica con la licencia Apache 2.0, no con la MIT.",
+    "prueba": "LICENSE de https://github.com/gpu-mode/lectures (consulta de diciembre de 2026): «Apache License · Version 2.0, January 2004»."
+  },
+  {
+    "id": "17-2025-jarmusch-dissecting-blackwell-microbenchmarks",
+    "campo": "authors",
+    "dice": ["Aaron Jarmusch", "Nolan Nolan", "Sunita Chandrasekaran", "et al."],
+    "debeDecir": ["Aaron Jarmusch", "Nathan Graddon", "Sunita Chandrasekaran"],
+    "motivo": "El artículo lo firman Aaron Jarmusch, Nathan Graddon y Sunita Chandrasekaran.",
+    "prueba": "Página 1: «Aaron Jarmusch Nathan Graddon Sunita Chandrasekaran»."
+  },
+  {
+    "id": "17-2025-stanford-hipkittens-amd-kernels",
+    "campo": "authors",
+    "dice": ["William Hu", "Drew Ehrlich", "Benjamin Spector", "Simran Arora", "Christopher Ré", "et al."],
+    "debeDecir": [
+      "William Hu",
+      "Drew Wadsworth",
+      "Sean Siddens",
+      "Stanley Winata",
+      "Daniel Y. Fu",
+      "Ryan Swann",
+      "Muhammad Osama",
+      "Christopher Ré",
+      "Simran Arora"
+    ],
+    "motivo": "Esta es la lista completa de quienes lo firman. Drew Ehrlich y Benjamin Spector no están en ella.",
+    "prueba": "Página 1: «William Hu» … «Drew Wadsworth» … «Sean Siddens» … «Stanley Winata» … «Daniel Y. Fu» … «Muhammad Osama» … «Simran Arora»."
+  },
+  {
+    "id": "17-2025-stanford-parallelkittens-multi-gpu",
+    "campo": "title",
+    "dice": "ParallelKittens: Simple and Fast Multi-GPU AI Kernels (arXiv:2511.13940)",
+    "debeDecir": "ParallelKittens: Systematic and Practical Simplification of Multi-GPU AI Kernels (arXiv:2511.13940)",
+    "motivo": "Es el título del artículo.",
+    "prueba": "Página 1: «ParallelKittens: Systematic and Practical Simplification · of Multi-GPU AI Kernels»."
+  },
+  {
+    "id": "17-2025-stanford-parallelkittens-multi-gpu",
+    "campo": "authors",
+    "dice": ["Stuart Sul", "Benjamin Spector", "Simran Arora", "Christopher Ré", "et al."],
+    "debeDecir": ["Stuart H. Sul", "Simran Arora", "Benjamin F. Spector", "Christopher Ré"],
+    "motivo": "El artículo lo firman estas cuatro personas y nadie más.",
+    "prueba": "Página 1: «Stuart H. Sul, Simran Arora, Benjamin F. Spector, and Christopher Ré»."
+  },
+  {
+    "id": "17-2026-khronos-vulkan-compute-spec",
+    "campo": "license",
+    "dice": "Apache-2.0 / Khronos Vulkan Specification",
+    "debeDecir": "CC BY 4.0 (Khronos, Vulkan-Docs)",
+    "motivo": "El texto de la especificación es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de los programas del repositorio.",
+    "prueba": "LICENSE.adoc de https://github.com/KhronosGroup/Vulkan-Docs (consulta de diciembre de 2026): «CC-BY-4.0» para los «specification source documents»; Apache 2.0 es la licencia de los programas auxiliares."
+  },
+  {
+    "id": "17-2026-khronos-vulkan-compute-spec",
+    "campo": "license_family",
+    "dice": "Apache-2.0",
+    "debeDecir": "Creative Commons BY",
+    "motivo": "El texto de la especificación es Creative Commons Atribución 4.0. Apache 2.0 es la licencia de los programas del repositorio.",
+    "prueba": "LICENSE.adoc de https://github.com/KhronosGroup/Vulkan-Docs (consulta de diciembre de 2026): «CC-BY-4.0» para los «specification source documents»; Apache 2.0 es la licencia de los programas auxiliares."
+  },
+  {
+    "id": "17-2026-w3c-wgsl-spec",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Otra licencia abierta",
+    "motivo": "La licencia del W3C para documentos y programas permite copiar y distribuir la especificación.",
+    "prueba": "Cabecera: «permissive document license», con enlace a la W3C Software and Document License."
   },
   {
     "id": "amd-2023-sog-zen4-57647",
@@ -280,6 +3064,14 @@
     "prueba": "Aviso legal del PDF: «Any unauthorized copying, alteration, distribution, transmission, performance, display or other use of this material is prohibited». La dirección del catálogo es raw.githubusercontent.com/bitRAKE/amd_zen_sogs."
   },
   {
+    "id": "arm-2010-cortex-m4-dgug",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La familia MIT salía de unas letras de la palabra «Limited». Arm se reserva todos los derechos del manual.",
+    "prueba": "Página 1: «Copyright © 2010 ARM. All rights reserved.» La página 2 es el «Proprietary Notice»."
+  },
+  {
     "id": "arm-2026-aaelf64",
     "campo": "license",
     "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
@@ -294,6 +3086,22 @@
     "debeDecir": "Creative Commons BY-SA",
     "motivo": "Con esa licencia es una obra abierta, como las especificaciones de RISC-V.",
     "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
+  },
+  {
+    "id": "arm-2026-aapcs32",
+    "campo": "license",
+    "dice": "Documentación oficial abierta (ARM-software/abi-aa)",
+    "debeDecir": "CC BY-SA 4.0 (Arm, ARM-software/abi-aa)",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Página 3: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License.»"
+  },
+  {
+    "id": "arm-2026-aapcs32",
+    "campo": "license_family",
+    "dice": "Official Standards / Vendor Docs",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "La documentación tiene licencia Creative Commons Atribución-CompartirIgual 4.0.",
+    "prueba": "Página 3: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License.»"
   },
   {
     "id": "arm-2026-aapcs64",
@@ -352,6 +3160,38 @@
     "prueba": "Aviso de licencia al principio del PDF: «This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License», seguido de una concesión de licencia de patentes."
   },
   {
+    "id": "barry-2024-mastering-freertos",
+    "campo": "year",
+    "dice": 2024,
+    "debeDecir": 2023,
+    "motivo": "La versión 1.1.0 lleva la fecha de 2023.",
+    "prueba": "Página 1: «Release Version - 1.1.0». Página 2: «© 2023 Amazon.com, Inc. or its affiliates.»"
+  },
+  {
+    "id": "barry-2024-mastering-freertos",
+    "campo": "license",
+    "dice": "MIT / Licencia abierta oficial de FreeRTOS",
+    "debeDecir": "Copyright de Amazon.com, todos los derechos reservados; PDF gratuito en freertos.org (el código de FreeRTOS es MIT)",
+    "motivo": "La licencia MIT es la del código de FreeRTOS. El libro es gratuito y sus derechos son de Amazon.",
+    "prueba": "Página 2: «All Rights Reserved.» y «This text is provided for free.»"
+  },
+  {
+    "id": "barry-2024-mastering-freertos",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La licencia MIT es la del código de FreeRTOS. El libro es gratuito y sus derechos son de Amazon.",
+    "prueba": "Página 2: «All Rights Reserved.» y «This text is provided for free.»"
+  },
+  {
+    "id": "broder-mitzenmacher-2005-bloom",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La familia MIT salía de unas letras del apellido Mitzenmacher. Los derechos son de la editorial de la revista.",
+    "prueba": "Página 1: «© A K Peters, Ltd.»"
+  },
+  {
     "id": "com-1988-kernighan-ritchie-c-2ed",
     "campo": "canonical_url",
     "dice": "https://www.pearson.com/en-us/subject-catalog/p/c-programming-language/P200000009096",
@@ -366,6 +3206,14 @@
     "debeDecir": "https://www.pearson.com/en-us/subject-catalog/p/compilers-principles-techniques-and-tools/P200000003472",
     "motivo": "La dirección de la editorial llevaba a la ficha de otro libro, UNIX Unbounded.",
     "prueba": "Abiertas el 16 de diciembre de 2026: la dirección anterior es «UNIX Unbounded: A Beginning Approach, 5th edition», de Amir Afzal; la nueva es «Compilers: Principles, Techniques, and Tools, 2nd edition», de Aho, Lam, Sethi y Ullman."
+  },
+  {
+    "id": "cpalg-2026-lowest_common_ancestor_lca",
+    "campo": "title",
+    "dice": "cp-algorithms C++ Reference: Lowest Common Ancestor (LCA — Euler Tour, Binary Lifting & RMQ)",
+    "debeDecir": "cp-algorithms C++ Reference: Lowest Common Ancestor (Euler Tour & RMQ)",
+    "motivo": "La página explica el recorrido de Euler. La técnica de los saltos binarios está en otra.",
+    "prueba": "Título del HTML: «Lowest Common Ancestor - O(sqrt(N)) and O(log N) with O(N) preprocessing»."
   },
   {
     "id": "dive-into-systems-2020-c4-byte-order",
@@ -552,6 +3400,30 @@
     "prueba": "Pie de la página, como en la licencia. Las 85 licencias «ND» del catálogo están en la familia «Creative Commons BY-NC»."
   },
   {
+    "id": "downey-2016-semaphores",
+    "campo": "license_family",
+    "dice": "Proprietary / Copyrighted (Official Free or Reference)",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "La licencia ya estaba bien escrita, y es Creative Commons no comercial. La familia no la recogía.",
+    "prueba": "Página 2: «NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)»."
+  },
+  {
+    "id": "drepper-2007-memory",
+    "campo": "license",
+    "dice": "Versión oficial gratuita del autor (Red Hat, Inc.)",
+    "debeDecir": "Copyright de Ulrich Drepper, todos los derechos reservados; se lee gratis en la web del autor",
+    "motivo": "El autor lo ofrece gratis y prohíbe redistribuirlo.",
+    "prueba": "Página 1: «All rights reserved. No redistribution allowed.»"
+  },
+  {
+    "id": ["drepper-2007-memory", "03-especificacion-2011-drepper-dsohowto"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "El autor lo ofrece gratis y prohíbe redistribuirlo.",
+    "prueba": "Página 1: «All rights reserved. No redistribution allowed.»"
+  },
+  {
     "id": "erickson-2018-turing-machines",
     "campo": "license",
     "dice": "CC BY 4.0 (Jeff Erickson, UIUC)",
@@ -582,6 +3454,227 @@
     "debeDecir": "Creative Commons BY-NC",
     "motivo": "Es una licencia Creative Commons no comercial.",
     "prueba": "Pie de la página 1: «This work is licensed under a Creative Commons License (http://creativecommons.org/licenses/by-nc-sa/4.0/). Free distribution is strongly encouraged; commercial distribution is expressly forbidden.»"
+  },
+  {
+    "id": "flajolet-2007-hyperloglog",
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "La familia BSD o ISC salía de «Discrete», el nombre de la revista. Se lee gratis en su web, pero el artículo no lleva ninguna licencia que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «license» ni «Creative Commons». Crossref, 10.46298/dmtcs.3545 (consulta de diciembre de 2026): solo la autorización de depósito de HAL (https://about.hal.science/hal-authorisation-v1)."
+  },
+  {
+    "id": ["godbolt-2016-bpu-part1", "godbolt-2016-bpu-part2", "godbolt-2016-bpu-part3"],
+    "campo": "license",
+    "dice": "Artículo técnico abierto del autor",
+    "debeDecir": "CC BY-NC 3.0 (Matt Godbolt)",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Pie de la página: «Creative Commons Attribution-Noncommercial 3.0 Unported License»."
+  },
+  {
+    "id": ["godbolt-2016-bpu-part1", "godbolt-2016-bpu-part2", "godbolt-2016-bpu-part3"],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El blog es Creative Commons no comercial.",
+    "prueba": "Pie de la página: «Creative Commons Attribution-Noncommercial 3.0 Unported License»."
+  },
+  {
+    "id": "guibas-sedgewick-1978-rbtree",
+    "campo": "license",
+    "dice": "Copia oficial alojada por el coautor Robert Sedgewick (sedgewick.io).",
+    "debeDecir": "Copyright del IEEE; copia de IEEE Xplore alojada por Robert Sedgewick (sedgewick.io)",
+    "motivo": "Los derechos son del IEEE. La copia salió de su biblioteca digital y su pie avisa de que tiene restricciones.",
+    "prueba": "Pie de cada página: «Authorized licensed use limited to: Princeton University.» y «Restrictions apply.»"
+  },
+  {
+    "id": "guibas-sedgewick-1978-rbtree",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Los derechos son del IEEE. La copia salió de su biblioteca digital y su pie avisa de que tiene restricciones.",
+    "prueba": "Pie de cada página: «Authorized licensed use limited to: Princeton University.» y «Restrictions apply.»"
+  },
+  {
+    "id": "kim-mutlu-2014-rowhammer",
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "La familia BSD o ISC salía de «ISCA», el nombre del congreso. Los derechos son del IEEE.",
+    "prueba": "Pie de la página 1: «$31.00 c 2014 IEEE»."
+  },
+  {
+    "id": "lee-seshia-2025-embedded-systems-2ed",
+    "campo": "title",
+    "dice": "Introduction to Embedded Systems: A Cyber-Physical Systems Approach (2nd Edition, Digital v2.3, March 2025)",
+    "debeDecir": "Introduction to Embedded Systems: A Cyber-Physical Systems Approach (2nd Edition, Version 2.3)",
+    "motivo": "El libro se fecha en 2017, y en él no aparece 2025.",
+    "prueba": "Página 2: «Copyright © 2017» y «Second Edition, Version 2.3»."
+  },
+  {
+    "id": "lee-seshia-2025-embedded-systems-2ed",
+    "campo": "year",
+    "dice": 2025,
+    "debeDecir": 2017,
+    "motivo": "La segunda edición es de 2017, y la versión 2.3 no lleva otra fecha.",
+    "prueba": "Página 2: «Copyright © 2017»."
+  },
+  {
+    "id": "mehlhorn-sanders-2007-toolbox",
+    "campo": "title",
+    "dice": "Algorithms and Data Structures: The Basic Toolbox (MPI-INF Official Author PDF)",
+    "debeDecir": "Algorithms and Data Structures: The Basic Toolbox (borrador del 3 de octubre de 2007)",
+    "motivo": "El PDF es el borrador del libro, no la edición que publicó Springer en 2008. Conserva notas de los autores y huecos por rellenar.",
+    "prueba": "Página 1: «Algorithms and Data Structures · The Basic Toolbox · October 3, 2007 · Springer». En la página 3 la dedicatoria sigue siendo la de la plantilla: «Your dedication goes here»."
+  },
+  {
+    "id": "mehlhorn-sanders-2007-toolbox",
+    "campo": "license",
+    "dice": "Copia completa oficial alojada por Kurt Mehlhorn en Max-Planck-Institut für Informatik (oct. 2007, publicada por Springer 2008).",
+    "debeDecir": "Copyright de los autores; borrador gratuito alojado por Kurt Mehlhorn en el Max-Planck-Institut für Informatik",
+    "motivo": "El PDF es el borrador del libro, no la edición que publicó Springer en 2008.",
+    "prueba": "Página 1: «October 3, 2007»."
+  },
+  {
+    "id": [
+      "mit-6006-2020-lec02",
+      "mit-6006-2020-lec04",
+      "mit-6006-2020-lec06",
+      "mit-6006-2020-lec07",
+      "mit-6006-2020-lec08",
+      "mit-6006-2020-lec10",
+      "mit-6006-2020-lec13",
+      "mit-6006-2020-lec15",
+      "mit-6046j-2015-lec04",
+      "mit-6046j-2015-lec05",
+      "mit-6046j-2015-lec06",
+      "mit-6046j-2015-lec08",
+      "mit-6046j-2015-lec09",
+      "mit-6046j-2015-lec12",
+      "mit-6046j-2015-lec13",
+      "mit-6172-2018-lec01",
+      "mit-6172-2018-lec02",
+      "mit-6172-2018-lec03",
+      "mit-6172-2018-lec06",
+      "mit-6172-2018-lec07",
+      "mit-6172-2018-lec08",
+      "mit-6172-2018-lec09",
+      "mit-6172-2018-lec10",
+      "mit-6172-2018-lec13",
+      "mit-6172-2018-lec14",
+      "mit-6172-2018-lec15",
+      "mit-6172-2018-lec16",
+      "mit-6172-2018-lec17",
+      "mit-6172-2018-lec18",
+      "mit-6172-2018-lec22"
+    ],
+    "campo": "license_family",
+    "dice": "Proprietary / Copyrighted (Official Free or Reference)",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "La licencia ya estaba bien escrita, y es Creative Commons no comercial. La familia no la recogía.",
+    "prueba": "Última página de cada PDF: «For information about citing these materials or our Terms of Use» y la dirección ocw.mit.edu/terms. Esos términos (consulta de diciembre de 2026) son CC BY-NC-SA 4.0."
+  },
+  {
+    "id": "mit-6006-2020-lec15",
+    "campo": "title",
+    "dice": "MIT 6.006 Lecture 15: Dynamic Programming (SRT BOT Framework)",
+    "debeDecir": "MIT 6.006 Lecture 15: Recursive Algorithms",
+    "motivo": "La clase presenta el esquema de los algoritmos recursivos. La programación dinámica con varios subproblemas llega en las siguientes.",
+    "prueba": "Página 1: «Lecture 15: Recursive Algorithms»."
+  },
+  {
+    "id": "mit-6046j-2015-lec13",
+    "campo": "title",
+    "dice": "MIT 6.046J Lecture 13: Incremental Improvement — Max Flow & Min Cut (Ford-Fulkerson, Edmonds-Karp)",
+    "debeDecir": "MIT 6.046J Lecture 13: Network Flow",
+    "motivo": "Es el título de la clase, que acaba en el pseudocódigo de Ford-Fulkerson y no llega a Edmonds-Karp.",
+    "prueba": "Página 1: «LECTURE 13 · Network Flow». «Edmonds» y «Karp» no aparecen en las 20 páginas."
+  },
+  {
+    "id": [
+      "mit-6172-2018-lec01",
+      "mit-6172-2018-lec08",
+      "mit-6172-2018-lec10",
+      "mit-6172-2018-lec16",
+      "mit-6172-2018-lec17"
+    ],
+    "campo": "authors",
+    "dice": ["Charles E. Leiserson", "Julian Shun"],
+    "debeDecir": ["Charles E. Leiserson"],
+    "motivo": "La clase la da Charles E. Leiserson.",
+    "prueba": "Portada, vista en imagen: firma Charles E. Leiserson."
+  },
+  {
+    "id": [
+      "mit-6172-2018-lec02",
+      "mit-6172-2018-lec03",
+      "mit-6172-2018-lec06",
+      "mit-6172-2018-lec07",
+      "mit-6172-2018-lec14",
+      "mit-6172-2018-lec15",
+      "mit-6172-2018-lec22"
+    ],
+    "campo": "authors",
+    "dice": ["Charles E. Leiserson", "Julian Shun"],
+    "debeDecir": ["Julian Shun"],
+    "motivo": "La clase la da Julian Shun.",
+    "prueba": "Portada, vista en imagen: firma Julian Shun."
+  },
+  {
+    "id": ["mit-6172-2018-lec09", "mit-6172-2018-lec13"],
+    "campo": "authors",
+    "dice": ["Charles E. Leiserson", "Julian Shun"],
+    "debeDecir": ["Tao B. Schardl"],
+    "motivo": "La clase la da Tao B. Schardl.",
+    "prueba": "Portada, vista en imagen: firma Tao B. Schardl."
+  },
+  {
+    "id": "mit-6172-2018-lec18",
+    "campo": "authors",
+    "dice": ["Charles E. Leiserson", "Julian Shun"],
+    "debeDecir": ["Saman Amarasinghe"],
+    "motivo": "La clase la da Saman Amarasinghe.",
+    "prueba": "Portada, vista en imagen: firma Saman Amarasinghe."
+  },
+  {
+    "id": "mit-6851-l07",
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "Son diez páginas manuscritas sin aviso de licencia. La web del curso (https://courses.csail.mit.edu/6.851/spring12/, consulta de diciembre de 2026) tampoco declara ninguna."
+  },
+  {
+    "id": [
+      "mit-6851-lec1",
+      "mit-6851-lec7",
+      "mit-6851-lec8",
+      "mit-6851-lec9",
+      "mit-6851-lec10",
+      "mit-6851-lec12",
+      "mit-6851-lec16"
+    ],
+    "campo": "license_family",
+    "dice": "MIT",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "«MIT» era aquí la universidad que la publica, no la licencia. El documento no lleva ninguna que permita compartirlo.",
+    "prueba": "En ninguna página aparecen «license», «Creative Commons» ni «permission to». La web del curso (https://courses.csail.mit.edu/6.851/spring12/, consulta de diciembre de 2026) tampoco declara ninguna."
+  },
+  {
+    "id": "mit-6851-lec8",
+    "campo": "title",
+    "dice": "MIT 6.851 Lecture 8 Scribe Notes: Cache-Oblivious B-Trees & Packed Memory Arrays",
+    "debeDecir": "MIT 6.851 Lecture 8 Scribe Notes: Ordered File Maintenance, List Labeling & Cache-Oblivious Priority Queues",
+    "motivo": "Los árboles B que ignoran la caché son de la clase 7. En esta se resuelven las dos piezas que faltaban y se construye la cola de prioridad.",
+    "prueba": "Apartados: «Ordered File Maintenance», «List Labeling» y «Cache-Oblivious Priority Queues»."
+  },
+  {
+    "id": "mit-6851-lec9",
+    "campo": "title",
+    "dice": "MIT 6.851 Lecture 9 Scribe Notes: Cache-Oblivious Priority Queues & Funnelsort",
+    "debeDecir": "MIT 6.851 Lecture 9 Scribe Notes: Lazy Funnelsort & Orthogonal 2D Range Searching",
+    "motivo": "Las colas de prioridad son de la clase 8. Esta trata la ordenación con funnelsort y la búsqueda de rangos.",
+    "prueba": "Apartados: «Lazy Funnelsort» y «Orthogonal 2D Range Searching»."
   },
   {
     "id": "mutlu-kim-2020-rowhammer-retrospective",
@@ -598,5 +3691,237 @@
     "debeDecir": "Copyright © 2020 Morgan & Claypool, todos los derechos reservados; copia gratuita en la web de Mark D. Hill, coautor",
     "motivo": "El libro se puede leer gratis en la web de uno de sus autores, pero no tiene licencia abierta: la editorial se reserva todos los derechos.",
     "prueba": "Página 10 del PDF, la de créditos: «Copyright © 2020 by Morgan & Claypool. All rights reserved. No part of this publication may be reproduced, stored in a retrieval system, or transmitted in any form». La dirección del catálogo está en pages.cs.wisc.edu/~markhill."
+  },
+  {
+    "id": "pagh-rodler-2004-cuckoo",
+    "campo": "title",
+    "dice": "Cuckoo Hashing (Journal of Algorithms 2004)",
+    "debeDecir": "An Overview of Cuckoo Hashing",
+    "motivo": "El archivo y la dirección son los de un repaso del método que escribió Charles Chen, no los del artículo original de Rasmus Pagh y Flemming Friche Rodler, que no está en la biblioteca.",
+    "prueba": "Página 1 del PDF local: «An Overview of Cuckoo Hashing · Charles Chen». Cita el artículo de Pagh y Rodler como referencia [4]."
+  },
+  {
+    "id": "pagh-rodler-2004-cuckoo",
+    "campo": "authors",
+    "dice": ["Rasmus Pagh", "Flemming Friche Rodler"],
+    "debeDecir": ["Charles Chen"],
+    "motivo": "Este repaso lo firma Charles Chen.",
+    "prueba": "Página 1 del PDF local: «An Overview of Cuckoo Hashing · Charles Chen». Cita el artículo de Pagh y Rodler como referencia [4]."
+  },
+  {
+    "id": "pagh-rodler-2004-cuckoo",
+    "campo": "first_year",
+    "dice": 2001,
+    "debeDecir": 2014,
+    "motivo": "El año era el del artículo de Pagh y Rodler, que es otro.",
+    "prueba": "Metadatos del PDF local: creado el 29 de mayo de 2014. El texto no lleva fecha."
+  },
+  {
+    "id": "pagh-rodler-2004-cuckoo",
+    "campo": "year",
+    "dice": 2004,
+    "debeDecir": 2014,
+    "motivo": "El PDF es de mayo de 2014.",
+    "prueba": "Metadatos del PDF local: creado el 29 de mayo de 2014. El texto no lleva fecha."
+  },
+  {
+    "id": "pagh-rodler-2004-cuckoo",
+    "campo": "license",
+    "dice": "Copia académica alojada en Stanford University (Journal of Algorithms 2004).",
+    "debeDecir": "Copyright del autor; copia para un curso, alojada en Stanford University",
+    "motivo": "No es el artículo de Journal of Algorithms, sino un repaso de otro autor.",
+    "prueba": "Página 1 del PDF local: «An Overview of Cuckoo Hashing · Charles Chen». Cita el artículo de Pagh y Rodler como referencia [4]."
+  },
+  {
+    "id": "perfwiki-2026-tutorial",
+    "campo": "license",
+    "dice": "Documentación abierta oficial de Linux Perf Wiki.",
+    "debeDecir": "CC BY-SA 3.0 (perf.wiki.kernel.org)",
+    "motivo": "El contenido de la wiki es Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Pie de la página: «is made available under the CreativeCommons attribution sharealike 3.0 license»."
+  },
+  {
+    "id": "perfwiki-2026-tutorial",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-SA",
+    "motivo": "El contenido de la wiki es Creative Commons Atribución-CompartirIgual 3.0.",
+    "prueba": "Pie de la página: «is made available under the CreativeCommons attribution sharealike 3.0 license»."
+  },
+  {
+    "id": [
+      "ref-jouppi-1990-victim-cache",
+      "ref-papamarcos-patel-1984-illinois-mesi",
+      "ref-smith-1981-branch-prediction"
+    ],
+    "campo": "license_family",
+    "dice": "BSD / ISC",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "Es una referencia comercial. La familia de licencia abierta salía de unas letras sueltas de su descripción, como «MIT Press» o «ISCA».",
+    "prueba": "El propio catálogo la agrupa en «commercial_reference», no guarda archivo y en su licencia no nombra ninguna abierta para la obra."
+  },
+  {
+    "id": "riscv-2021-rvv-spec",
+    "campo": "title",
+    "dice": "RISC-V \"V\" Vector Extension Specification v1.0",
+    "debeDecir": "RISC-V \"V\" Vector Extension (Version 1.1-draft)",
+    "motivo": "El archivo es el borrador de la versión 1.1, posterior a la 1.0.",
+    "prueba": "Cabecera: «Version 1.1-draft». Trae un apartado «Changes from v1.0»."
+  },
+  {
+    "id": "samek-2009-uml-statecharts-cpp-2ed",
+    "campo": "license",
+    "dice": "PDF completo gratuito publicado oficialmente por el autor (state-machine.com/psicc2/)",
+    "debeDecir": "Copyright de Elsevier, todos los derechos reservados; PDF gratuito en la web del autor (state-machine.com)",
+    "motivo": "El autor ofrece el PDF gratis, pero los derechos son de la editorial.",
+    "prueba": "Página 3: «Copyright © 2009, Elsevier Inc. All rights reserved.»"
+  },
+  {
+    "id": "samek-2009-uml-statecharts-cpp-2ed",
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Proprietary / Copyrighted (Official Free or Reference)",
+    "motivo": "El autor ofrece el PDF gratis, pero los derechos son de la editorial.",
+    "prueba": "Página 3: «Copyright © 2009, Elsevier Inc. All rights reserved.»"
+  },
+  {
+    "id": "seander-2005-bithacks",
+    "campo": "license",
+    "dice": "Dominio público (cedido explícitamente al dominio público por el autor en Stanford).",
+    "debeDecir": "Copyright de Sean Eron Anderson, gratuita en su web de Stanford; los fragmentos de código son de dominio público",
+    "motivo": "De dominio público son los fragmentos de código. La recopilación y las explicaciones tienen derechos de su autor.",
+    "prueba": "Comienzo de la página: «Individually, the code snippets here are in the public domain (unless otherwise noted)» y «The aggregate collection and descriptions are © 1997-2005 Sean Eron Anderson.»"
+  },
+  {
+    "id": "seander-2005-bithacks",
+    "campo": "license_family",
+    "dice": "CC0 / Public Domain",
+    "debeDecir": "Author-Authorized Free Distribution",
+    "motivo": "De dominio público son los fragmentos de código. La recopilación y las explicaciones tienen derechos de su autor.",
+    "prueba": "Comienzo de la página: «Individually, the code snippets here are in the public domain (unless otherwise noted)» y «The aggregate collection and descriptions are © 1997-2005 Sean Eron Anderson.»"
+  },
+  {
+    "id": "slotin-2022-alg-05_pointer_chasing",
+    "campo": "title",
+    "dice": "Algorithms for Modern Hardware — Pointer Chasing & Memory-Level Parallelism",
+    "debeDecir": "Algorithms for Modern Hardware — Pointer Alternatives",
+    "motivo": "El archivo es la página que compara punteros, índices y campos de bits. El paralelismo a nivel de memoria se trata en otra.",
+    "prueba": "Título del HTML: «Pointer Alternatives - Algorithmica»."
+  },
+  {
+    "id": [
+      "valvano-2014-ebook-c02-fundamental-concepts",
+      "valvano-2014-ebook-c04-digital-logic",
+      "valvano-2014-ebook-c06-ports-mmio",
+      "valvano-2014-ebook-c10-fsm",
+      "valvano-2014-ebook-c12-interrupts",
+      "valvano-2021-ebook-c11-serial-uart"
+    ],
+    "campo": "license",
+    "dice": "Libro electrónico abierto oficial (UT Austin)",
+    "debeDecir": "CC BY-NC-ND 4.0 (Jonathan Valvano y Ramesh Yerraballi, UT Austin)",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Final de cada capítulo: «Embedded Systems - Shape the World», con enlace a https://creativecommons.org/licenses/by-nc-nd/4.0/."
+  },
+  {
+    "id": [
+      "valvano-2014-ebook-c02-fundamental-concepts",
+      "valvano-2014-ebook-c04-digital-logic",
+      "valvano-2014-ebook-c06-ports-mmio",
+      "valvano-2014-ebook-c10-fsm",
+      "valvano-2014-ebook-c12-interrupts",
+      "valvano-2021-ebook-c11-serial-uart"
+    ],
+    "campo": "license_family",
+    "dice": "Author-Authorized Free Distribution",
+    "debeDecir": "Creative Commons BY-NC",
+    "motivo": "El libro es Creative Commons no comercial y sin obras derivadas.",
+    "prueba": "Final de cada capítulo: «Embedded Systems - Shape the World», con enlace a https://creativecommons.org/licenses/by-nc-nd/4.0/."
+  },
+  {
+    "id": "wg21-2019-p1135r6-sync",
+    "campo": "authors",
+    "dice": ["Olivier Giroux", "Bryce Adelstein Lelbach", "Billy O'Neal", "Hans Boehm", "et al."],
+    "debeDecir": [
+      "Bryce Adelstein Lelbach",
+      "Olivier Giroux",
+      "JF Bastien",
+      "Detlef Vollmann",
+      "David Olsen"
+    ],
+    "motivo": "Estas son las cinco personas que firman la propuesta. Billy O'Neal y Hans Boehm no están entre ellas.",
+    "prueba": "Cabecera, «Authors»: «Bryce Adelstein Lelbach» … «Olivier Giroux» … «JF Bastien» … «Detlef Vollmann» … «David Olsen»."
+  },
+  {
+    "id": "wg21-2021-p1121r3",
+    "campo": "authors",
+    "dice": ["Maged M. Michael", "Michael Wong", "Paul E. McKenney", "Hans Boehm", "et al."],
+    "debeDecir": [
+      "Maged M. Michael",
+      "Michael Wong",
+      "Paul E. McKenney",
+      "Geoffrey Romer",
+      "Andrew Hunter",
+      "Arthur O'Dwyer",
+      "Daisy S. Hollman",
+      "JF Bastien",
+      "Hans Boehm",
+      "David Goldblatt",
+      "Frank Birbacher",
+      "Mathias Stearn",
+      "Jens Maurer"
+    ],
+    "motivo": "Faltaban nueve de las trece personas que la firman.",
+    "prueba": "Página 1: «Geoffrey Romer, Andrew Hunter, Arthur O'Dwyer, Daisy S. Hollman, JF Bastien, Hans Boehm, David Goldblatt, Frank Birbacher, Mathias Stearn, Jens Maurer»."
+  },
+  {
+    "id": "wg21-2023-p2407r5-freestanding-partial-classes",
+    "campo": "authors",
+    "dice": ["Ben Craig"],
+    "debeDecir": ["Ben Craig", "Emil Meissner"],
+    "motivo": "Faltaba Emil Meissner, que la firma con Ben Craig.",
+    "prueba": "Cabecera, «Reply-to»: «Ben Craig» … «Emil Meissner»."
+  },
+  {
+    "id": "wg21-2023-p2530r3",
+    "campo": "authors",
+    "dice": ["Maged M. Michael", "Michael Wong", "Paul E. McKenney", "Andrew Hunter", "Hans Boehm", "et al."],
+    "debeDecir": [
+      "Maged M. Michael",
+      "Michael Wong",
+      "Paul E. McKenney",
+      "Andrew Hunter",
+      "Daisy S. Hollman",
+      "JF Bastien",
+      "Hans Boehm",
+      "David Goldblatt",
+      "Frank Birbacher",
+      "Mathias Stearn"
+    ],
+    "motivo": "Faltaban cinco de las diez personas que la firman.",
+    "prueba": "Página 1: «Andrew Hunter, Daisy S. Hollman, JF Bastien, Hans Boehm, David Goldblatt, Frank Birbacher, Mathias Stearn»."
+  },
+  {
+    "id": "wg21-2023-p2545r4",
+    "campo": "authors",
+    "dice": ["Paul E. McKenney", "Michael Wong", "Maged M. Michael", "Andrew Hunter", "Hans Boehm", "et al."],
+    "debeDecir": [
+      "Paul E. McKenney",
+      "Michael Wong",
+      "Maged M. Michael",
+      "Andrew Hunter",
+      "Daisy Hollman",
+      "JF Bastien",
+      "Hans Boehm",
+      "David Goldblatt",
+      "Frank Birbacher",
+      "Erik Rigtorp",
+      "Tomasz Kamiński",
+      "Olivier Giroux",
+      "David Vernet",
+      "Timur Doumler"
+    ],
+    "motivo": "Faltaban nueve de las catorce personas que la firman.",
+    "prueba": "Página 1: «Daisy Hollman, JF Bastien, Hans Boehm, David Goldblatt, Frank Birbacher, Erik Rigtorp, Tomasz Kamiński, Olivier Giroux, David Vernet, Timur Doumler»."
   }
 ]

@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { origenesDe, posicionesPorByte } from './origenes.ts';
-import type { NodoDelCodigo, Operacion } from './origenes.ts';
+import type { Compilador, NodoDelCodigo, Operacion } from './origenes.ts';
 import { textoDeTramo } from './trozo.ts';
 
 test.prop([fc.string({ unit: 'grapheme' })])(
@@ -16,13 +16,19 @@ test.prop([fc.string({ unit: 'grapheme' })])(
   },
 );
 
-const CLASES = ['BinaryOperator', 'ArraySubscriptExpr', 'ConditionalOperator', 'CallExpr', 'ForStmt'];
+const CLASES = [
+  ...['BinaryOperator', 'ArraySubscriptExpr', 'ConditionalOperator', 'CallExpr', 'ForStmt'],
+  ...['ImplicitCastExpr', 'ExprWithCleanups', 'CXXOperatorCallExpr', 'VarDecl', 'DoStmt'],
+];
 const letras = fc.string({ unit: fc.constantFrom('a', 'ñ', '€', ' ', '+', '\n', '('), minLength: 1 });
 const tramos = fc.array(fc.tuple(fc.nat(40), fc.integer({ min: 1, max: 40 })), { maxLength: 8 });
 
-test.prop([letras, tramos, fc.nat(40), fc.constantFrom<Operacion[]>('llama', 'lee', 'otra')])(
+const operaciones = fc.constantFrom<Operacion[]>('llama', 'destruye', 'lee', 'otra');
+const compiladores = fc.constantFrom<Compilador[]>('gcc', 'g++', 'clang');
+
+test.prop([letras, tramos, fc.nat(40), operaciones, compiladores])(
   'el origen contiene siempre el punto del que se partió',
-  (codigo, sitios, elegido, hace) => {
+  (codigo, sitios, elegido, hace, compilador) => {
     const nodos = sitios.map(([desde, largo], indice): NodoDelCodigo => ({
       clase: CLASES[indice % CLASES.length] ?? 'BinaryOperator',
       simbolo: '',
@@ -37,7 +43,7 @@ test.prop([letras, tramos, fc.nat(40), fc.constantFrom<Operacion[]>('llama', 'le
     const linea = antes.split('\n').length;
     const punto = { linea, columna: new TextEncoder().encode(deLaLinea).length + 1 };
     if (codigo[posicion] === '\n') return;
-    const tramo = origenesDe(codigo, nodos).delPunto(punto, hace);
+    const tramo = origenesDe(codigo, nodos, compilador).delPunto(punto, hace);
     if (tramo === null) throw new Error('un punto que está en el código siempre tiene origen');
     expect(tramo.linea < linea || (tramo.linea === linea && tramo.columna <= deLaLinea.length + 1)).toBe(
       true,

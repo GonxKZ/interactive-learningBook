@@ -141,6 +141,32 @@ test('una salida pide un paso que existe', async () => {
   ]);
 });
 
+describe('un valor y sus bits', () => {
+  test.each([
+    ['un número', 'valor={-2} tipo="int8" editable'],
+    ['un texto', 'valor="hola" tipo="utf8"'],
+    ['unos bytes sueltos', 'bytes="c0 ae" tipo="utf8" orden="big"'],
+  ])('bien: %s', async (_, atributos) => {
+    expect(await revisar(`<Bytes ${atributos} />`)).toEqual([]);
+  });
+
+  test.each([
+    ['un tipo que no hay', 'valor={1} tipo="int9"', 'tipo="int9"', 'no hay ningún tipo «int9»'],
+    ['un orden que no hay', 'valor={1} tipo="int8" orden="medio"', 'orden="medio"', 'no es un orden'],
+    ['un número que no cabe', 'valor={300} tipo="uint8"', 'valor="300"', 'va de 0 a 255'],
+    ['un número ya redondeado', 'valor={9007199254740993} tipo="int64"', 'valor="90071', 'ha redondeado'],
+    ['nada que guardar', 'tipo="int8"', 'valor=""', 'falta el valor'],
+    ['bytes de un número', 'bytes="ff" tipo="int8"', 'bytes="ff"', 'y el tipo int8 no lo es'],
+    ['bytes y valor', 'valor="a" bytes="61" tipo="utf8"', 'bytes="61"', 'sobra uno de los dos'],
+    ['bytes mal escritos', 'bytes="zz" tipo="utf8"', 'bytes="zz"', 'hexadecimal'],
+  ])('mal: %s', async (_, atributos, donde, aviso) => {
+    const dicho = await revisar(`Uno.\n\n<Bytes ${atributos} />`);
+    expect(dicho).toHaveLength(1);
+    expect(dicho[0]).toContain(`3: <Bytes ${donde}`);
+    expect(dicho[0]).toContain(aviso);
+  });
+});
+
 test('una pista pegada al enunciado, y un ejercicio sin solución', async () => {
   const ejercicio = (dentro: string) =>
     `<Ejercicio id="e" titulo="Uno" tipo="lapiz">\n${dentro}\n</Ejercicio>`;
@@ -194,7 +220,8 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
       return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
-  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.
-  const aqui = [...Object.keys(DIBUJANTES), 'Lamina'].toSorted();
+  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro. Que una disección exista también:
+  // lo prueba «dis-estatic», en hilos-sueltos.prueba.ts.
+  const aqui = [...Object.keys(DIBUJANTES), 'Diseccion', 'Lamina'].toSorted();
   expect(queComprueban.flat().toSorted()).toEqual(aqui);
 });

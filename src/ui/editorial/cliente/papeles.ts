@@ -112,11 +112,21 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
     papel.style.maxHeight = `${altoMaximo}px`;
   };
 
+  /** La primera columna no se mueve. Si tapa parte de la celda que se abre, la tabla se desplaza hasta que se ve. */
+  const destapar = (celda: HTMLElement) => {
+    const fija = celda.parentElement?.firstElementChild;
+    const marco = celda.closest('.ed-comparativa-marco');
+    if (marco === null || fija === null || fija === undefined || fija === celda) return;
+    marco.scrollLeft -= Math.max(0, cajaDe(fija).derecha - cajaDe(celda).izquierda);
+  };
+
   const abrir = (papel: HTMLElement) => {
     const boton = figura.querySelector<HTMLButtonElement>(
       `.ed-toca[popovertarget="${CSS.escape(papel.id)}"]`,
     );
     cerrar();
+    const celda = celdaDe(papel);
+    if (celda !== null) destapar(celda);
     papel.showPopover(boton === null ? {} : { source: boton });
     situar(papel);
   };

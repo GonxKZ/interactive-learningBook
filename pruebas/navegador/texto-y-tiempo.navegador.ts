@@ -48,7 +48,12 @@ async function irAl(donde: Locator, paso: number): Promise<void> {
   await tira.focus();
   await tira.press('Home');
   for (let dados = 0; dados < paso; dados += 1) await tira.press('ArrowRight');
-  await expect(tira).toHaveValue(String(paso));
+  await llegar(donde, paso);
+}
+
+/** Espera a que la tira marque ese paso y el dibujo haya llegado a él. */
+async function llegar(donde: Locator, paso: number): Promise<void> {
+  await expect(donde.getByRole('slider', { name: 'La tira del tiempo' })).toHaveValue(String(paso));
   await expect
     .poll(async () =>
       donde
@@ -113,8 +118,7 @@ test('la flecha del puntero colgante llega hasta el presente y allí no hay barr
 test('en los paréntesis el lector pide y devuelve, y el hueco se ve', async ({ page }) => {
   await abrir(page, ['parentesis']);
   const una = escena(page, 'parentesis');
-  // Empieza con los bloques de la pila, que no dejan huecos.
-  await una.getByRole('radio', { name: 'De malloc' }).click();
+  await expect(una.getByRole('radio', { name: 'De malloc' })).toBeChecked();
   // Empieza `main`, y lo primero solo puede ser pedir `a`.
   await irAl(una, 2);
   for (const accion of [/Se piden 16 bytes para b/u, /Se libera a/u])
@@ -141,8 +145,10 @@ test('en los paréntesis, lo que se cuenta y lo que se ve van en el mismo paso',
     ['De malloc', 9],
   ] as const) {
     await una.getByRole('radio', { name: zona }).click();
+    await irAl(una, 0);
     for (let paso = 1; paso <= pasos; paso += 1) {
-      await irAl(una, paso);
+      await una.getByRole('slider', { name: 'La tira del tiempo' }).press('ArrowRight');
+      await llegar(una, paso);
       expect(Math.min(100, ...(await dibujado())), `${zona}, paso ${paso}`).toBeGreaterThan(95);
     }
   }

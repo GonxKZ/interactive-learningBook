@@ -83,7 +83,7 @@ const DE_NOMBRE = String.raw`(?:[\p{L}+]*\p{N}[\p{L}\p{N}+]*|\p{Lu}[\p{Lu}+]+\p{
 /** Un nombre con guion en el que alguna parte es así. Los compuestos de palabras corrientes sí se parten. */
 const CON_GUION = `(?=(?:${PARTE}-)*${DE_NOMBRE})${PARTE}(?:-${PARTE})+`;
 /** Una opción de una orden: «-O2», «--frozen-lockfile». Sus guiones van delante, así que basta con que empiece así. */
-const OPCION = String.raw`(?<![^\s([«“])--?` + `${PARTE}(?:-${PARTE})*`;
+const OPCION = `(?<![^\\s([«“])--?${PARTE}(?:-${PARTE})*`;
 /** Lo de las direcciones se mira al final, cuando ya hay un nombre: en cada letra del texto sería lento. */
 const NOMBRE = `${SOLTERA}${CABE}(?:${CON_GUION}|${OPCION})(?![\\p{L}\\p{N}_+-])${FUERA_DE_DIRECCIONES}`;
 const NOMBRES = new RegExp(NOMBRE, 'gu');

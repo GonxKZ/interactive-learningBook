@@ -1,0 +1,44 @@
+{
+  "id": "leer-ensamblador/lea",
+  "titulo": "Calcular una dirección sin usarla",
+  "archivos": [
+    "lea.s",
+    "calcula.c",
+    "lee.c",
+    "cuentas.c"
+  ],
+  "pasos": [
+    {
+      "id": "calcula",
+      "titulo": "Con lea",
+      "orden": "gcc -std=c23 -Wall -Wextra calcula.c lea.s -Wa,--noexecstack -o calcula && ./calcula",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1024"
+        }
+      }
+    },
+    {
+      "id": "lee",
+      "titulo": "Con mov",
+      "orden": "gcc -std=c23 -Wall -Wextra lee.c lea.s -Wa,--noexecstack -o lee && ./lee",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "cuentas",
+      "titulo": "Dos cuentas compiladas con Clang",
+      "orden": "clang -std=c23 -O2 -c cuentas.c -o cuentas.o && llvm-objdump -d --no-show-raw-insn cuentas.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leaq"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

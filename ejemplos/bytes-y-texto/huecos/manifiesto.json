@@ -1,0 +1,21 @@
+{
+  "id": "bytes-y-texto/huecos",
+  "titulo": "Cuánto ocupa una struct con tres miembros",
+  "archivos": [
+    "huecos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra huecos.c -o huecos && ./huecos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "medida ocupa 24 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

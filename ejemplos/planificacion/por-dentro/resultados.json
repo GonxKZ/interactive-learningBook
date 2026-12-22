@@ -1,0 +1,28 @@
+{
+  "id": "planificacion/por-dentro",
+  "huella": "2a68174928f173b983bae5ffcd804fc6bb5c15dfaae3a5b4a1e89336d96a259b",
+  "huellas": {
+    "manifiesto": "85c40ed4febcddd3cb5d79ddecc30f48d08001a007448d84cc81c6efee20c814",
+    "archivos": [
+      {
+        "nombre": "mira.sh",
+        "huella": "97c3ca6875d4c9f4dc83af479a92888653f7d45b01db0577d95baa36bd7c0ee0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:41:41.850Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "sh mira.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7.0.0-48-generic\npick_eevdf\nse.vruntime                                  :            24.382139\nse.load.weight                               :              1048576\nse.slice                                     :              2800000\n",
+      "errores": ""
+    }
+  ]
+}

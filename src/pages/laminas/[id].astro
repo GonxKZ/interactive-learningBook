@@ -3,6 +3,7 @@ import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
 import Lamina from '#ui/anatomia/Lamina.astro';
 import { direccionDe } from '#aplicacion/direcciones.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { datosDeLamina, idsDeLaminas, laminasQueLlevanA } from '#ui/anatomia/registro.ts';
 
 export function getStaticPaths() {
@@ -22,7 +23,7 @@ const madres = laminasQueLlevanA(id);
     <meta name="viewport" content="width=device-width" />
     <PrecargaDeLetra />
     <title>{lamina.titulo} · Láminas de Estratos</title>
-    <meta name="description" content={lamina.pregunta} />
+    <meta name="description" content={aTextoPlano(lamina.pregunta, String)} />
   </head>
   <body>
     <main class="pagina">

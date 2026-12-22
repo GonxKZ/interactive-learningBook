@@ -1,0 +1,20 @@
+{
+  "id": "lo-indecidible/sin-valor-en-java",
+  "titulo": "Las dos funciones, en Java",
+  "archivos": ["Abrigo.java", "Fuente.java"],
+  "pasos": [
+    {
+      "id": "abrigo",
+      "titulo": "Compilar la función correcta",
+      "orden": "javac Abrigo.java",
+      "espera": { "clase": "no-compila", "diagnostico": "variable capas might not have been initialized" }
+    },
+    {
+      "id": "fuente",
+      "titulo": "Compilar y ejecutar la equivocada",
+      "orden": "javac Fuente.java && java Fuente",
+      "espera": { "clase": "exito", "salida": { "contiene": "litros(5) = 115" } }
+    }
+  ],
+  "determinista": true
+}

@@ -199,7 +199,7 @@ Con diez turnos se pueden seguir las dos cuentas a mano. Aquí los billetes son 
 
 <Instrumento id="ins-simulador-de-planificacion" escena="billetes" />
 
-El recuento se paga cuando llega alguien. En `reparto.c`, al cabo de los cien mil turnos, los tres recorridos van por diez millones. Pon que entonces entra un cuarto trabajo con 25 billetes y el recorrido a cero. Avanza 400 en cada turno, así que correría él solo los 25 000 turnos siguientes <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.6" />. Guarda este problema, que vuelve enseguida.
+El recuento se paga cuando llega alguien. En `reparto.c`, al cabo de los cien mil turnos, los tres recorridos van por diez millones. Pon que entonces entra un cuarto trabajo con 25 billetes y el recorrido a cero. Avanza 400 en cada turno, así que correría él solo los 25 000 turnos siguientes <F id="03-libro-2023-ostep-09-cpu-sched-lottery" en="§9.6" />. Guarda este problema, que vuelve enseguida.
 
 ## Un reloj que va más despacio para quien más pesa
 
@@ -324,9 +324,9 @@ Todo lo anterior trata de repartir. Hay programas a los que un reparto justo no 
 
 | Política         | Quién corre                                                                                    | Hasta cuándo                                                                   |
 | ---------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `SCHED_FIFO`     | El de prioridad más alta, de 1 a 99. Cualquiera de ellas va delante de todos los hilos normales | Hasta que se bloquee, lo suelte o llegue otro de más prioridad. No hay turnos   |
-| `SCHED_RR`       | Lo mismo                                                                                       | Igual, pero los de la misma prioridad se turnan                                |
-| `SCHED_DEADLINE` | El del plazo más próximo. Va delante de las otras dos                                           | Hasta que gaste lo que ha reservado en cada periodo                            |
+| `FIFO`     | El de prioridad más alta, de 1 a 99. Cualquiera de ellas va delante de todos los hilos normales | Hasta que se bloquee, lo suelte o llegue otro de más prioridad. No hay turnos   |
+| `RR`       | Lo mismo                                                                                       | Igual, pero los de la misma prioridad se turnan                                |
+| `DEADLINE` | El del plazo más próximo. Va delante de las otras dos                                           | Hasta que gaste lo que ha reservado en cada periodo                            |
 
 </Comparativa>
 

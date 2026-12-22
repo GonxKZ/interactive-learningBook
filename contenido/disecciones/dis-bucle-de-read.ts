@@ -1,6 +1,6 @@
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 
-const C23 = '07-spec-2024-wg14-c23-n3220';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 const DUARTE = '03-guia_curso-2009-duarte-pagecache';
 const TLPI = '03-libro-2010-tlpi-04';
 

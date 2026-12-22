@@ -136,7 +136,7 @@ function afectadas(suceso: Suceso): readonly IdPieza[] {
     case 'repaso':
       return suceso.repaso === 'no-hay' ? ['disco'] : ['disco', 'diario'];
     case 'copia':
-      return [`copia-${suceso.sitio}`, suceso.sitio];
+      return ['disco', `copia-${suceso.sitio}`, suceso.sitio];
     case 'dictamen':
       return ['nota', 'revision'];
     case 'empieza':

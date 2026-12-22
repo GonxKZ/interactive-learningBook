@@ -125,6 +125,7 @@ describe('lo que se cuenta', () => {
     expect(piezas({ tipo: 'repaso', repaso: 'no-hay', porCopiar: 0 })).toEqual(['disco']);
     expect(piezas({ tipo: 'repaso', repaso: 'no-cuadra', porCopiar: 0 })).toEqual(['disco', 'diario']);
     expect(piezas({ tipo: 'copia', sitio: 'inodo', antes: 'viejo', despues: 'nuevo' })).toEqual([
+      'disco',
       'copia-inodo',
       'inodo',
     ]);

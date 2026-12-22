@@ -64,9 +64,10 @@ const pagina = (tokens: string): string => `
       ],
     });
     let escena = null;
-    const puntos = (texto, como, mandos, destacadas) => {
+    const puntos = (texto, como, mandos, destacadas) => puntosDe(montaje(texto, como), mandos, destacadas);
+    const puntosDe = (visto, mandos, destacadas) => {
       escena?.retirar();
-      escena = motor.montar(document.querySelector('#lamina'), montaje(texto, como));
+      escena = motor.montar(document.querySelector('#lamina'), visto);
       escena.fijar({ levanta: 1, materia: 1, sombra: 0, ...mandos });
       escena.destacar(destacadas);
       // El resalte entra poco a poco: en un segundo ha llegado.
@@ -116,6 +117,25 @@ const pagina = (tokens: string): string => `
         }),
       );
     };
+    // Cuántos puntos cambian al escribir en las hojas de debajo de un montón, cerrado y abierto, y en la de encima.
+    globalThis.monton = (distancia, materia) => {
+      const hojas = (hueco, escrita) => puntosDe({
+        metros: 1e-3, pose: { mira: [0, 0, 0], distancia, grados: -14, altura: 40 },
+        // La de encima va la primera, y así su letra ocupa siempre el mismo sitio entre las que se guardan dibujadas.
+        solidos: Array.from({ length: 8 }, (_, i) => ({
+          id: 'hoja ' + i, pieza: 'hoja ' + i, forma: 'caja', en: [0, (7 - i) * hueco, 0], mide: [6, 0.04, 4.4], material: 'papel',
+          impresos: escrita(i) ? [{ texto: 'R' + i, en: [-1.6, 1.4], cuerpo: 1.1 }] : [],
+        })),
+      }, { materia }, []).datos;
+      const distintos = (a, b) => a.reduce((n, x, i) => n + (Math.abs(x - b[i]) > 2 ? 1 : 0), 0);
+      const [todas, laDeEncima, ninguna] = [() => true, (i) => i === 0, () => false];
+      const cerrado = hojas(0.06, laDeEncima);
+      return {
+        encima: distintos(cerrado, hojas(0.06, ninguna)),
+        cerrado: distintos(cerrado, hojas(0.06, todas)),
+        abierto: distintos(hojas(2, laDeEncima), hojas(2, todas)),
+      };
+    };
     globalThis.medir = (como, mandos, destacadas) => {
       const borron = puntos('███', como, mandos, destacadas);
       const letra = puntos('HTH', como, mandos, destacadas);
@@ -156,6 +176,10 @@ interface Como {
 declare global {
   interface Window {
     manchas: (como: Como) => { readonly quien: string; readonly tinta: number; readonly lejos: number }[];
+    monton: (
+      distancia: number,
+      materia: number,
+    ) => { readonly encima: number; readonly cerrado: number; readonly abierto: number };
     medir: (como: Como, mandos: Readonly<Record<string, number>>, destacadas: readonly string[]) => Medida[];
   }
 }
@@ -214,3 +238,20 @@ for (const tema of ['light', 'dark'] as const)
       expect(medidas).toHaveLength(PIEZAS.length * TINTAS.length);
       expect(mal).toEqual([]);
     });
+
+// A la distancia más grande, entre una hoja y la siguiente no llega a haber ni un píxel.
+for (const distancia of [14, 45, 140])
+  test(`en un montón de hojas cerrado, la letra de las de abajo no se ve, a ${String(distancia)}`, async ({
+    page,
+  }) => {
+    await abrir(page, 'light');
+    for (const materia of [0, 1]) {
+      const { encima, cerrado, abierto } = await page.evaluate(
+        ([lejos, cuanta]) => window.monton(lejos, cuanta),
+        [distancia, materia] as const,
+      );
+      expect(encima, 'la de encima se lee').toBeGreaterThan(40);
+      expect(abierto, 'con el montón abierto se leen todas').toBeGreaterThan(encima * 2);
+      expect(cerrado, 'cerrado solo se lee la de encima').toBe(0);
+    }
+  });

@@ -11,8 +11,8 @@ const LADO = 2048;
 /** Unidad de textura en la que se lee la lámina de letras. */
 export const SITIO_DEL_ATLAS = 8;
 const ALTO = 64;
-/** Sitio, letra, apartado, pieza y tinta, lo que hay desde el centro del texto, ese centro, y su derecha y su alto. */
-const REPARTO = [3, 2, 4, 2, 4, 3, 3, 3] as const;
+/** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, y su derecha y su alto. */
+const REPARTO = [3, 2, 4, 3, 4, 3, 3, 3] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
 const LETRAS = {
   interfaz: [600, '"Estratos Interfaz", "Helvetica Neue", Arial, sans-serif'],
@@ -133,6 +133,7 @@ export class Letras {
       vivo.puesto,
       vivo.pieza,
       TINTAS[tinta] + (debajo ? DEBAJO : 0),
+      vivo.quien,
     ];
     const entero = [
       ...por(suma(origen, enfrente), 0.5),

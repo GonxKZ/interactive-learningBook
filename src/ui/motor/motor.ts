@@ -1362,6 +1362,7 @@ export class Motor {
       gl.uniformMatrix4fv(u('u_vp'), false, fija);
       gl.uniform1i(u('u_suma'), 5);
       gl.uniform1i(u('u_fondo'), 4);
+      gl.uniform1i(u('u_marca'), 6);
     });
     gl.disable(gl.BLEND);
     this.muestra = enReposo ? n + 1 : 0;

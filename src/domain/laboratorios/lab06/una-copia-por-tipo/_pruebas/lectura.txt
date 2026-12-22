@@ -1,0 +1,110 @@
+# Una copia por tipo
+La misma función genérica, `maximo`, compilada en C++, Rust y Java. Se ve qué escribe cada compilador al encontrarse con un tipo nuevo, qué hace con uno repetido y qué queda en el programa.
++ Las instrucciones, los símbolos y los tamaños son los que escriben GCC 15.2 con `-O2` y `rustc` 1.98.1 con `-O` en Linux de 64 bits.
++ Los archivos de C++ se compilan por separado, y el enlazador se queda con una función de cada símbolo repetido.
++ El único método de Java, con su descriptor y su bytecode, y lo que javac 21 pone alrededor de cada llamada: las cajas, la comprobación de la clase y la vuelta al número.
+- Con las optimizaciones puestas, el compilador puede copiar una función tan corta dentro de quien la llama, y entonces no queda ninguna aparte. Aquí se le ha impedido, para poder contarlas.
+- Java tiene hechas de antemano las cajas de los enteros de −128 a 127. Una caja usada no siempre es una caja nueva.
+- La JVM también compila a código de máquina, más tarde y solo lo que se usa mucho, y entonces puede ahorrarse las cajas de estas llamadas. Aquí se ve lo que escribe `javac`.
+- `rustc` parte el proyecto en trozos para compilarlos a la vez. Si un proyecto usa genéricos de otro, cada uno puede acabar con sus copias.
+- En C++, `extern template` evita que un archivo escriba copias que ya hace otro, y los módulos cambian el reparto.
+
+## tres-tipos-tres-copias: Tres tipos, tres copias
+Una función genérica, `maximo`, y cinco llamadas con tres tipos distintos. Mira qué escribe cada compilador al llegar a cada una.
+
+¿Cuántas funciones `maximo` compiladas habrá en C++ y cuántas en Java?
+  ( ) Cinco y cinco
+  ( ) Tres y tres
+  (x) Tres y una
+  ( ) Una y una
+C++ y Rust hacen una por tipo, y da igual cuántas veces se use cada uno: 3 copias y 3. En C++ suman 327 bytes, casi todos de la copia de los textos, que ocupa 302. Java tiene un método de 16 bytes y no necesita más. A cambio, estas cinco llamadas usan 8 cajas y hacen 5 comprobaciones cada vez que se ejecutan, y comparar es llamar a `compareTo`, donde las copias de los números tienen una sola instrucción.
+
+1. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Rust escribe una copia nueva de 8 bytes, `maximo::<i32>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+2. Se compila la llamada con `double` del archivo 1
+   En el archivo 1 se llama a `maximo` con `double`. C++ escribe una copia nueva de 13 bytes, `_Z6maximoIdET_S0_S0_`. Rust escribe una copia nueva de 9 bytes, `maximo::<f64>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Double` y saca el número.
+3. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+4. Se compila la llamada con textos del archivo 1
+   En el archivo 1 se llama a `maximo` con textos. C++ escribe una copia nueva de 302 bytes, `_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_`. Rust escribe una copia nueva de 161 bytes, `maximo::<String>`. Java llama al método de siempre y, al volver, comprueba que le han dado un `String`.
+5. Se compila la llamada con `double` del archivo 1
+   En el archivo 1 se llama a `maximo` con `double`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Double` y saca el número.
+6. Se juntan los archivos en un programa
+   Se juntan los archivos. En C++, las 3 copias pasan al programa tal como estaban. En Rust, las 3 copias pasan al programa tal como estaban. En Java no hay enlazador: la máquina virtual busca la clase de `maximo` la primera vez que la necesita.
+
+## una-copia-por-argumento: Cuatro archivos y una función
+Cuatro archivos llaman a `maximo` con dos `int`. C++ los compila de uno en uno, sin mirar los demás. Cuenta las copias antes y después de juntarlos.
+
+¿Cuántas copias de `maximo<int>` hay en los archivos compilados de C++, y cuántas en el programa?
+  ( ) Cuatro, y siguen siendo cuatro
+  (x) Cuatro, y queda una
+  ( ) Una, y es la que queda
+Cada archivo se compila solo y escribe su propia copia, así que hay 4. Todas se llaman `_Z6maximoIiET_S0_S0_` y van marcadas como repetibles. Al hacer el programa, el enlazador se queda con una y tira las demás. El espacio se recupera; el tiempo de compilar lo mismo 4 veces, no. Para ahorrárselo existe `extern template`. En Java el método está en su clase y nadie lo copia.
+
+1. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+2. Se compila la llamada con `int` del archivo 2
+   En el archivo 2 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+3. Se compila la llamada con `int` del archivo 3
+   En el archivo 3 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+4. Se compila la llamada con `int` del archivo 4
+   En el archivo 4 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+5. Se juntan los archivos en un programa
+   Se juntan los archivos. En C++ había 4 copias y queda 1: las que tienen el mismo símbolo son la misma función, y se tiran 36 bytes. En Java no hay enlazador: la máquina virtual busca la clase de `maximo` la primera vez que la necesita.
+
+## cada-tipo-cuesta: Lo que cuesta un tipo más
+Siete llamadas a `maximo`. En la primera historia son todas con `int`; en la segunda, cada una con un tipo distinto. Compara los bytes de código.
+
+¿En qué lenguajes crece el código de `maximo` al pasar de un tipo a siete?
+  ( ) En los tres
+  (x) En C++ y en Rust
+  ( ) Solo en Java
+  ( ) En ninguno: las llamadas son las mismas
+C++ pasa de 12 bytes a 380 y Rust, de 8 a 215. Con una función tan corta se nota poco; con una grande y muchos tipos, el programa engorda y el código puede dejar de caber en la caché de instrucciones. Java se queda en 16 bytes en las dos historias, y paga en otro sitio: 14 cajas con siete `int` y 12 con los siete tipos, porque el texto no necesita ninguna.
+
+[Siete veces `int`]
+1. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Rust escribe una copia nueva de 8 bytes, `maximo::<i32>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+2. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+3. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+4. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+5. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+6. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+7. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ ya tenía esa copia, y la llamada va a ella. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+8. Se juntan los archivos en un programa
+   Se juntan los archivos. En C++, la copia pasa al programa tal como estaba. En Rust, la copia pasa al programa tal como estaba. En Java no hay enlazador: la máquina virtual busca la clase de `maximo` la primera vez que la necesita.
+[Siete tipos]
+1. Se compila la llamada con `byte` del archivo 1
+   En el archivo 1 se llama a `maximo` con `byte`. C++ escribe una copia nueva de 13 bytes, `_Z6maximoIaET_S0_S0_`. Rust escribe una copia nueva de 9 bytes, `maximo::<i8>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Byte` y saca el número.
+2. Se compila la llamada con `short` del archivo 1
+   En el archivo 1 se llama a `maximo` con `short`. C++ escribe una copia nueva de 13 bytes, `_Z6maximoIsET_S0_S0_`. Rust escribe una copia nueva de 9 bytes, `maximo::<i16>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Short` y saca el número.
+3. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Rust escribe una copia nueva de 8 bytes, `maximo::<i32>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+4. Se compila la llamada con `long` del archivo 1
+   En el archivo 1 se llama a `maximo` con `long`. C++ escribe una copia nueva de 15 bytes, `_Z6maximoIlET_S0_S0_`. Rust escribe una copia nueva de 11 bytes, `maximo::<i64>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Long` y saca el número.
+5. Se compila la llamada con `float` del archivo 1
+   En el archivo 1 se llama a `maximo` con `float`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIfET_S0_S0_`. Rust escribe una copia nueva de 8 bytes, `maximo::<f32>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Float` y saca el número.
+6. Se compila la llamada con `double` del archivo 1
+   En el archivo 1 se llama a `maximo` con `double`. C++ escribe una copia nueva de 13 bytes, `_Z6maximoIdET_S0_S0_`. Rust escribe una copia nueva de 9 bytes, `maximo::<f64>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Double` y saca el número.
+7. Se compila la llamada con textos del archivo 1
+   En el archivo 1 se llama a `maximo` con textos. C++ escribe una copia nueva de 302 bytes, `_Z6maximoINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEET_S6_S6_`. Rust escribe una copia nueva de 161 bytes, `maximo::<String>`. Java llama al método de siempre y, al volver, comprueba que le han dado un `String`.
+8. Se juntan los archivos en un programa
+   Se juntan los archivos. En C++, las 7 copias pasan al programa tal como estaban. En Rust, las 7 copias pasan al programa tal como estaban. En Java no hay enlazador: la máquina virtual busca la clase de `maximo` la primera vez que la necesita.
+
+## libre: Mesa libre
+Escribe llamadas a `maximo` con el tipo que quieras, en el archivo que quieras, y vuelve a juntar el programa.
+
+1. Se compila la llamada con `int` del archivo 1
+   En el archivo 1 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Rust escribe una copia nueva de 8 bytes, `maximo::<i32>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+2. Se compila la llamada con `long` del archivo 1
+   En el archivo 1 se llama a `maximo` con `long`. C++ escribe una copia nueva de 15 bytes, `_Z6maximoIlET_S0_S0_`. Rust escribe una copia nueva de 11 bytes, `maximo::<i64>`. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Long` y saca el número.
+3. Se compila la llamada con `int` del archivo 2
+   En el archivo 2 se llama a `maximo` con `int`. C++ escribe una copia nueva de 12 bytes, `_Z6maximoIiET_S0_S0_`. Rust ya tenía esa copia, y la llamada va a ella. Java llama al método de siempre: antes mete los dos números en cajas y, al volver, comprueba que le han dado un `Integer` y saca el número.
+4. Se juntan los archivos en un programa
+   Se juntan los archivos. En C++ había 3 copias y quedan 2: las que tienen el mismo símbolo son la misma función, y se tiran 12 bytes. En Rust, las 2 copias pasan al programa tal como estaban. En Java no hay enlazador: la máquina virtual busca la clase de `maximo` la primera vez que la necesita.

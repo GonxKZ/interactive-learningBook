@@ -282,7 +282,7 @@ const tresMotivosParaFallar: Escena = {
     correcta: ([{ estado }]) => MOTIVOS.indexOf(balance(estado).ultima),
     explicacion: ([{ estado }]) => {
       const { cuantas, ultima } = balance(estado);
-      return `La caché sin conjuntos tampoco la tiene: desde que se leyó \`a[16]\` se han pedido otras cinco líneas, y solo caben cuatro. Es un ${NOMBRE_DE_MARCA[ultima]}. Cuando se repitió \`a[0]\`, en cambio, la caché sin conjuntos sí la tenía, y ese fue de conflicto. En total hay ${contar(cuantas('primera-vez'), 'fallo forzoso', 'fallos forzosos')}, ${numeroEscrito(cuantas('conflicto'))} de conflicto y ${numeroEscrito(cuantas('capacidad'))} de capacidad.`;
+      return `La caché sin conjuntos tampoco la tiene: desde que se leyó \`a[16]\` se han pedido otras cinco líneas, y solo caben cuatro. Es un ${NOMBRE_DE_MARCA[ultima]}. Cuando se repitió \`a[0]\`, en cambio, la caché sin conjuntos sí la tenía, y ese fue de conflicto. En total hay ${contar(cuantas('primera-vez'), 'fallo obligatorio', 'fallos obligatorios')}, ${numeroEscrito(cuantas('conflicto'))} de conflicto y ${numeroEscrito(cuantas('capacidad'))} de capacidad.`;
     },
   },
 };

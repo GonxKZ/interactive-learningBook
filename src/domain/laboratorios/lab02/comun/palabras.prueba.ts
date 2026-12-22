@@ -4,7 +4,7 @@ import { contar, enBinario, enumerar, hexadecimal } from './palabras.ts';
 describe('contar y enumerar', () => {
   it('concuerda con cuántos hay', () => {
     expect([0, 1, 2].map((cuantos) => contar(cuantos, 'fallo'))).toEqual(['0 fallos', '1 fallo', '2 fallos']);
-    expect(contar(6, 'fallo forzoso', 'fallos forzosos')).toBe('6 fallos forzosos');
+    expect(contar(6, 'fallo obligatorio', 'fallos obligatorios')).toBe('6 fallos obligatorios');
     expect(contar(56_320, 'byte')).toBe('56\u202F320 bytes');
   });
 

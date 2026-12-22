@@ -18,14 +18,14 @@ import type {
 
 export const NOMBRE_DE_MARCA: Readonly<Record<Marca, string>> = {
   acierto: 'acierto',
-  'primera-vez': 'fallo forzoso',
+  'primera-vez': 'fallo obligatorio',
   capacidad: 'fallo de capacidad',
   conflicto: 'fallo de conflicto',
   inclusion: 'fallo de inclusión',
 };
 
 const PORQUE_DEL_FALLO: Readonly<Record<ClaseDeFallo, string>> = {
-  'primera-vez': 'Fallo forzoso: es la primera vez que alguien pide esa línea.',
+  'primera-vez': 'Fallo obligatorio: es la primera vez que alguien pide esa línea.',
   capacidad:
     'Fallo de capacidad: estuvo aquí, pero desde entonces han pasado más líneas de las que caben, y habría salido aunque pudiera ponerse en cualquier hueco.',
   conflicto:

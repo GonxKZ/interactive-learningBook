@@ -8,10 +8,20 @@
  * según lo que se haya escrito para entonces; si no se puede saber, no se dice nada.
  */
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
-import { buscarSitio, componer, esNulo, leerExpresion, mismoValor, valorDeDato } from './expresiones.ts';
+import {
+  buscarSitio,
+  componer,
+  esNulo,
+  esReferencia,
+  leerExpresion,
+  localesDe,
+  mismoValor,
+  valorDeDato,
+} from './expresiones.ts';
 import type { Ambito, Lectura, Resultado, Simbolo, Valor } from './expresiones.ts';
 import { destinoDe, esTexto } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
+import { alGuardar, cabe } from './numeros.ts';
 import {
   ABRE,
   ASIGNACIONES,
@@ -70,22 +80,14 @@ export interface Evaluada {
 /** «Sí», «no» o «puede»: un valor que no cabe en su sitio cambia al guardarse. */
 export type Cuadra = 'si' | 'no' | 'puede';
 
-export function cabe(numero: number, { tipo, bytes }: DatoEnMemoria): boolean {
-  if (/\bbool\b/iu.test(tipo)) return numero === 0 || numero === 1;
-  if (/\b(?:float|double)\b/u.test(tipo)) return false;
-  if (!Number.isSafeInteger(numero)) return false;
-  const bits = 8 * (bytes > 0 ? bytes : 4);
-  const sinSigno = /\b(?:unsigned|size_t|uint\w*_t)\b/u.test(tipo);
-  return sinSigno ? numero >= 0 && numero < 2 ** bits : Math.abs(numero) < 2 ** (bits - 1);
-}
-
 export function cuadra(memoria: Memoria, valor: Valor, dato: DatoEnMemoria): Cuadra {
   const esperado = valorDeDato(dato);
-  if (esperado === null) return 'puede';
-  if (mismoValor(memoria, valor, esperado)) return 'si';
+  // De una referencia se ve la dirección, y no lo que se le ha dado.
+  if (esperado === null || esReferencia(dato)) return 'puede';
+  if (mismoValor(memoria, valor.clase === 'numero' ? alGuardar(valor, dato) : valor, esperado)) return 'si';
   if (valor.clase === 'numero') {
     if (esperado.clase === 'puntero') return 'no';
-    return cabe(valor.numero, dato) ? 'no' : 'puede';
+    return cabe(alGuardar(valor, dato), dato) ? 'no' : 'puede';
   }
   if (esperado.clase === 'numero') return 'puede';
   if (valor.letra !== null && esperado.letra !== null) return 'no';
@@ -316,9 +318,7 @@ export class Linea {
   }
 
   #naceAqui(nombre: string): boolean {
-    const { memoria, marco } = this.#entorno.despues;
-    const contenedor = memoria.contenedores.get(marco);
-    return contenedor?.clase === 'marco' && contenedor.marco.datos.some((dato) => dato.nombre === nombre);
+    return localesDe(this.#entorno.despues).some((dato) => dato.nombre === nombre);
   }
 
   /** Lo que ya no está (el marco que acaba, el bloque liberado) no ha cambiado: se ha ido. */
@@ -368,7 +368,7 @@ export class Linea {
       if (bucle === Infinity && trozo.clausula === (fase === 'entra' ? 3 : fase === 'vuelve' ? 1 : -1))
         return [];
       const turno = this.#turnos[lugar] ?? -1;
-      const encontradas: Escribe[] = [...this.#deEntrada(trozo, turno)];
+      const encontradas: Escribe[] = [...this.#deEntrada(trozo, turno), ...this.#deMacro(trozo, turno)];
       for (let k = trozo.desde; k < trozo.hasta; k++) {
         const simbolo = this.simbolos[k];
         if (simbolo?.clase === 'nombre') encontradas.push(...this.#deLlamada(k, trozo, turno));
@@ -379,6 +379,26 @@ export class Linea {
       }
       return encontradas;
     });
+  }
+
+  /** Un nombre suelto que no es de ninguna variable, como `COPIA;`: una macro puede hacer cualquier cosa. */
+  #deMacro(trozo: Trozo, turno: number): readonly Escribe[] {
+    const [nombre, ...demas] = this.simbolos.slice(trozo.desde, trozo.hasta);
+    if (nombre?.clase !== 'nombre' || demas.length > 0 || SUELTAS.has(nombre.texto)) return [];
+    const { antes, despues } = this.#entorno;
+    if ([antes, despues].some((ambito) => buscarSitio([nombre], ambito).id !== null)) return [];
+    const { clausula } = trozo;
+    return [
+      {
+        en: 'quien-sabe',
+        turno,
+        tramo: trozo,
+        leeAntes: false,
+        cuenta: false,
+        clausula,
+        calcular: () => null,
+      },
+    ];
   }
 
   /** Dónde escribe, buscado en la memoria que toque. */
@@ -657,11 +677,9 @@ export class Linea {
     const { antes, despues } = this.#entorno;
     const conTipo = deTipo.some(({ clase }) => clase === 'nombre');
     // La `i` de un `for` que acaba en este paso ya solo está en la memoria de antes.
-    const [dato] = [despues, antes].flatMap(({ memoria, marco }) => {
-      const contenedor = memoria.contenedores.get(marco);
-      const datos = contenedor?.clase === 'marco' ? contenedor.marco.datos : [];
-      return datos.findLast((uno) => uno.nombre === nombre.texto) ?? [];
-    });
+    const [dato] = [despues, antes].flatMap(
+      (ambito) => localesDe(ambito).findLast((uno) => uno.nombre === nombre.texto) ?? [],
+    );
     if (dato === undefined) return conTipo ? NO_SE_VE : null;
     // Con su tipo delante es una declaración. Sin él, lo es si la variable aún no tenía valor.
     const previo = antes.memoria.fichas.get(dato.id)?.dato;
@@ -669,6 +687,8 @@ export class Linea {
   }
 }
 
+/** Las palabras del lenguaje que pueden quedarse solas en un trozo. */
+const SUELTAS = new Set([...RESERVADAS, 'break', 'continue', 'try', 'typedef', 'struct', 'union']);
 /** Una variable que se declara en la línea y se va con ella: no es ninguna de las que se siguen. */
 const NO_SE_VE = '~';
 const UNO: Simbolo = { clase: 'numero', texto: '1', desde: 0, hasta: 0 };

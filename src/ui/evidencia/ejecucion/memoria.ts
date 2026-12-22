@@ -161,3 +161,9 @@ export function esTexto(dato: DatoEnMemoria): boolean {
     dato.partes.length === 0 && dato.bytes > 0 && (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
   );
 }
+
+/** La línea en la que se declara una variable, que es parte de su identidad: `marco-1/i:5`. */
+export function naceEn(id: string): number | null {
+  const linea = /:(\d+)(?:-\d+)?$/u.exec(id)?.[1];
+  return linea === undefined ? null : Number(linea);
+}

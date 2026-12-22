@@ -8,14 +8,15 @@
  * no fija el orden o si son demasiados, no se afirma nada.
  */
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
-import { esNulo, hacerExpresion, NoSeSabe, valorDeDato } from './expresiones.ts';
+import { esNulo, esReferencia, hacerExpresion, NoSeSabe, valorDeDato } from './expresiones.ts';
 import type { Mano, Resultado, Simbolo, Valor } from './expresiones.ts';
 import { deFlujo, deLibreria } from './impresion.ts';
 import type { DatoImpreso, Pieza } from './impresion.ts';
-import { cabe, cuadra, distinto, INOCENTES } from './linea.ts';
+import { cuadra, distinto, INOCENTES } from './linea.ts';
 import type { Evaluada } from './linea.ts';
-import { destinoDe, esTexto } from './memoria.ts';
+import { destinoDe, esTexto, naceEn } from './memoria.ts';
 import type { Contenedor, Ficha, Memoria } from './memoria.ts';
+import { alGuardar, cabe } from './numeros.ts';
 import { ordenesDe } from './ordenes.ts';
 import type { Orden } from './ordenes.ts';
 import { ASIGNACIONES, pareja, porComas } from './reparto.ts';
@@ -47,6 +48,8 @@ export interface Situacion {
   readonly despues: Memoria;
   /** El marco que ejecuta la línea. */
   readonly marco: string;
+  /** El número de la línea en su archivo. */
+  readonly linea: number | null;
   readonly propias: ReadonlySet<string>;
   readonly arranque: Arranque;
   readonly final: Final;
@@ -65,8 +68,8 @@ export interface Recorridos {
   readonly devuelto: Resultado | null;
 }
 
-/** Órdenes que se siguen como mucho, entre todos los recorridos de un paso: un bucle de unas cien vueltas. */
-const DEMASIADAS = 400;
+/** Órdenes que se siguen como mucho, entre todos los recorridos de un paso: un bucle de treinta vueltas, mirado desde cada una. */
+const DEMASIADAS = 1000;
 /** Las de la biblioteca que no tocan nada y cuyo resultado no se sabe. */
 const SIN_EFECTO = new Set(['strlen', 'strcmp', 'strncmp', 'abs']);
 
@@ -97,20 +100,14 @@ function conValor(dato: DatoEnMemoria, valor: Valor): DatoEnMemoria {
     return { ...comun, valor: 'NULL', apuntaA: null };
   }
   if (valor.clase === 'puntero') throw new NoSeSabe();
-  const { numero } = valor;
-  const exacto = /\bdouble\b/u.test(dato.tipo)
-    ? Number.isFinite(numero)
-    : /\bfloat\b/u.test(dato.tipo)
-      ? Math.fround(numero) === numero
-      : cabe(numero, dato);
-  if (!exacto) throw new NoSeSabe();
-  return { ...comun, valor: String(numero), apuntaA: null };
+  const guardado = alGuardar(valor, dato);
+  if (!cabe(guardado, dato)) throw new NoSeSabe();
+  return { ...comun, valor: guardado.cifras ?? String(guardado.numero), apuntaA: null };
 }
 
 /** El texto con un byte cambiado. */
 function conByte(dato: DatoEnMemoria, byte: number, valor: Valor): DatoEnMemoria {
-  if (valor.clase === 'puntero' || !cabe(valor.numero, { ...dato, tipo: 'char', bytes: 1 }))
-    throw new NoSeSabe();
+  if (valor.clase === 'puntero' || !cabe(valor, { ...dato, tipo: 'char', bytes: 1 })) throw new NoSeSabe();
   if (byte >= dato.bytes) throw new NoSeSabe();
   const base = (dato.representacion ?? '').padEnd(dato.bytes * 2, '_');
   const nuevo = (valor.numero & 0xff).toString(16).padStart(2, '0');
@@ -119,12 +116,25 @@ function conByte(dato: DatoEnMemoria, byte: number, valor: Valor): DatoEnMemoria
 }
 
 /** La memoria de antes, para ir cambiándola. Lo que solo se ve después aún no tiene valor. */
-function copiar({ antes, despues, marco }: Situacion): { memoria: Memoria; fichas: Map<string, Ficha> } {
+function copiar({ antes, despues, marco, linea }: Situacion): {
+  memoria: Memoria;
+  fichas: Map<string, Ficha>;
+} {
   const fichas = new Map(antes.fichas);
   const contenedores = new Map<string, Contenedor>(antes.contenedores);
   const [viejo, nuevo] = [antes.contenedores.get(marco), despues.contenedores.get(marco)];
   if (viejo?.clase === 'marco' && nuevo?.clase === 'marco') {
-    const nacidos = nuevo.marco.datos.filter(({ id, partes }) => !fichas.has(id) && partes.length === 0);
+    // El depurador puede enseñar ya lo que declara la línea de abajo, y eso no es de esta.
+    const deAqui = (id: string): boolean => (naceEn(id) ?? linea) === linea;
+    const nacidos = nuevo.marco.datos.filter(
+      ({ id, partes }) => !fichas.has(id) && partes.length === 0 && deAqui(id),
+    );
+    // Si se llama como otra que ya estaba, no se sabe hasta dónde manda cada una.
+    const deAntes = viejo.marco.datos.filter(({ id }) => (naceEn(id) ?? 0) <= (linea ?? Infinity));
+    const nombres = [...deAntes, ...nacidos].map(({ nombre }) => nombre);
+    if (nacidos.some(({ nombre }) => nombres.indexOf(nombre) !== nombres.lastIndexOf(nombre))) {
+      throw new NoSeSabe();
+    }
     const datos = nacidos.map((dato) => ({
       ...dato,
       estado: 'sin-inicializar' as const,
@@ -204,12 +214,18 @@ class Recorrido implements Mano {
       tocados.add(base);
       const [mio, visto] = [this.#fichas.get(base)?.dato, despues.fichas.get(base)?.dato];
       if (mio === undefined || visto === undefined) continue;
+      // Sin valor después, es que en este paso no se ha llegado a escribir.
+      if (visto.estado === 'sin-inicializar') return false;
       if (esTexto(mio)) {
         if (mio.representacion !== visto.representacion) return false;
         continue;
       }
       const valor = valorDeDato(mio);
-      if (valor === null || cuadra(despues, valor, visto) === 'no') return false;
+      if (valor === null) return false;
+      const como = cuadra(despues, valor, visto);
+      if (como === 'no') return false;
+      // Un número que no se puede comprobar no descarta el camino ni lo da por bueno.
+      if (como === 'puede' && valor.clase === 'numero') throw new NoSeSabe();
     }
     return cambiados.every((id) => tocados.has(id));
   }
@@ -270,7 +286,7 @@ class Recorrido implements Mano {
         this.lugar = orden.a.lugar;
         return true;
       case 'haz':
-        this.#hacer(orden.tramo);
+        if (this.#hacer(orden.tramo) === null && !this.#esLlamada(orden.tramo)) throw new NoSeSabe();
         this.lugar++;
         break;
       case 'si': {
@@ -293,14 +309,21 @@ class Recorrido implements Mano {
     return orden.clase !== 'vuelve';
   }
 
+  /** Una llamada suelta está hecha aunque no se sepa lo que devuelve. */
+  #esLlamada({ desde, hasta }: Tramo): boolean {
+    const { simbolos } = this.#situacion;
+    const nombre = simbolos[desde]?.clase === 'nombre' && simbolos[desde + 1]?.texto === '(';
+    return nombre && pareja(simbolos, desde + 1, 1) === hasta - 1;
+  }
+
   #hacer(tramo: Tramo): Resultado | null {
     return this.#leer(tramo).resultado;
   }
 
   #leer(tramo: Tramo): ReturnType<typeof hacerExpresion> {
-    const { simbolos, marco, arranque, antes } = this.#situacion;
+    const { simbolos, marco, linea, arranque, antes } = this.#situacion;
     this.#base = tramo.desde;
-    const ambito = { memoria: this.#memoria, marco };
+    const ambito = { memoria: this.#memoria, marco, linea };
     const lectura = hacerExpresion(simbolos.slice(tramo.desde, tramo.hasta), ambito, this);
     // Lo que se leyó antes de llamar tiene que seguir igual al volver.
     if (this.#volviendo && arranque.clase === 'vuelta') {
@@ -374,6 +397,10 @@ class Acuerdo<T> {
     else this.#dicho = { clave, valor };
   }
 
+  get roto(): boolean {
+    return this.#roto;
+  }
+
   get valor(): T | null {
     return this.#roto ? null : (this.#dicho?.valor ?? null);
   }
@@ -435,14 +462,25 @@ class Comun {
       acuerdo.decir(recorrido.escrito.get(id) ?? null);
     }
     if (final.clase === 'entra') {
-      final.parametros.forEach((_, lugar) => {
+      final.parametros.forEach((parametro, lugar) => {
         const acuerdo = (this.#argumentos[lugar] ??= new Acuerdo());
-        acuerdo.decir(entra?.argumentos[lugar] ?? null);
+        acuerdo.decir(esReferencia(parametro) ? null : (entra?.argumentos[lugar] ?? null));
       });
     }
     if (final.clase === 'vuelve' || recorrido.devuelto !== null) this.#devuelto.decir(recorrido.devuelto);
     const datos = salida === null ? [] : enLaSalida(recorrido.piezas, salida);
     if (datos !== undefined) this.#impresos.decir(datos);
+  }
+
+  /** Ya no queda nada en lo que coincidan: mirar más recorridos no va a cambiarlo. */
+  get perdido(): boolean {
+    const { cambiados, salida, final } = this.#situacion;
+    return (
+      this.#cuantos > 0 &&
+      final.clase === 'sigue' &&
+      cambiados.every((id) => this.#escrito.get(id)?.roto === true) &&
+      (salida === null || this.#impresos.roto)
+    );
   }
 
   get resultado(): Recorridos | null {
@@ -502,7 +540,10 @@ export function recorrer(situacion: Situacion): Recorridos | null {
           entra = error;
         }
         // El depurador puede pararse entre dos órdenes, si no ha salido de la línea.
-        if (final.clase === 'sigue' && sigue && entra === null) comun.anadir(recorrido, null);
+        if (final.clase === 'sigue' && sigue && entra === null) {
+          comun.anadir(recorrido, null);
+          if (comun.perdido) return null;
+        }
       }
       if (entra !== null) comun.anadir(recorrido, entra);
       else if (!gira && (final.clase === 'sale' || final.clase === 'vuelve')) comun.anadir(recorrido, null);

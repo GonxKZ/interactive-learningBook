@@ -146,6 +146,8 @@ export interface Significado {
   readonly declarados: readonly Declarado[];
   /** Los tipos escritos dentro de una expresión, por su nodo: el de `static_cast<int&&>(x)`. */
   readonly tipos: ReadonlyMap<IdNodo, Tipo | null>;
+  /** El tipo de cada valor de un `enum`, por los nombres con los que se puede escribir. */
+  readonly enumeradores: ReadonlyMap<string, Tipo>;
   readonly errores: readonly ErrorDeSignificado[];
 }
 
@@ -224,6 +226,7 @@ const REFERENCIA_A_REFERENCIA: Construido = {
 class Lector {
   readonly declarados: Declarado[] = [];
   readonly tipos = new Map<IdNodo, Tipo | null>();
+  readonly enumeradores = new Map<string, Tipo>();
   readonly errores: ErrorDeSignificado[] = [];
   private readonly analisis: Analisis;
   private readonly lenguaje: Lenguaje;
@@ -657,13 +660,20 @@ class Lector {
     const completo = this.lenguaje === 'cpp' && deDentro ? contexto.ruta + llamada : conClave;
     const completa = miembros !== null || clave === 'enum' || this.completas.has(completo);
     if (completa) this.completas.add(completo);
-    const tipo: Nombrado = { clase: 'nombrado', nombre: completo, clave, completo: completa, cv: SIN_CV };
+    const tipo: Nombrado = {
+      clase: 'nombrado',
+      nombre: completo,
+      clave,
+      completo: completa,
+      cv: SIN_CV,
+      ...(conAmbito ? { conAmbito } : {}),
+    };
     if (nombre !== '') {
       if (anterior?.clase === 'clase' && anterior.tipo.nombre === completo) this.completar(conClave, tipo);
       else if (deDentro) this.declarar(conClave, { clase: 'clase', tipo }, contexto);
       else this.ambitos[0]?.set(conClave, { clase: 'clase', tipo });
     }
-    if (enumeradores !== null && !conAmbito) this.enumeradores(enumeradores, tipo, contexto);
+    if (enumeradores !== null) this.valoresDelEnum(enumeradores, tipo, conAmbito, contexto);
     if (miembros !== null) {
       this.ambitos.push(new Map<string, Conocido>());
       const antes = this.declarados.length;
@@ -678,11 +688,21 @@ class Lector {
   }
 
   /** Cada nombre vale lo que diga su `=`, o uno más que el anterior ([dcl.enum] ¶2). */
-  private enumeradores(lista: readonly Enumerador[], tipo: Tipo, contexto: Contexto): void {
+  /** Se llaman `E::rojo`, y sin `class` también `rojo` a secas ([dcl.enum] ¶4). */
+  private valoresDelEnum(
+    lista: readonly Enumerador[],
+    tipo: Nombrado,
+    conAmbito: boolean,
+    contexto: Contexto,
+  ): void {
     let siguiente: number | null = 0;
     for (const { nombre, valor } of lista) {
       if (valor !== null) siguiente = this.evaluar(valor);
-      this.declarar(nombre, { clase: 'valor', tipo, valor: siguiente }, contexto);
+      this.enumeradores.set(`${tipo.nombre}::${nombre}`, tipo);
+      if (!conAmbito) {
+        this.enumeradores.set(`${contexto.ruta}${nombre}`, tipo);
+        this.declarar(nombre, { clase: 'valor', tipo, valor: siguiente }, contexto);
+      }
       if (siguiente !== null) siguiente += 1;
     }
   }
@@ -1203,5 +1223,6 @@ export function entender(analisis: Analisis): Significado {
     lector.sentencia(sentencia, { enClase: null, ruta: '', enPlantilla: false, anuncia: false });
   const deSintaxis = analisis.errores.map((error) => ({ ...error, regla: null }));
   const errores = [...deSintaxis, ...lector.errores].sort((a, b) => a.desde - b.desde || a.hasta - b.hasta);
-  return { declarados: lector.declarados, tipos: lector.tipos, errores };
+  const { declarados, tipos, enumeradores } = lector;
+  return { declarados, tipos, enumeradores, errores };
 }

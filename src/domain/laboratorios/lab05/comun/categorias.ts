@@ -38,6 +38,7 @@ import {
   esClase,
   esEntero,
   esEnum,
+  esEnumSuelto,
   esNulo,
   promocionar,
   similares,
@@ -137,18 +138,20 @@ class Juez {
   private readonly texto: string;
   private readonly entorno: Entorno;
   private readonly tipos: Significado['tipos'];
+  private readonly enumeradores: Significado['enumeradores'];
   private readonly leerTipo: (texto: string) => Tipo | null;
   private readonly constructores: Constructores;
 
   constructor(
     texto: string,
     entorno: Entorno,
-    tipos: Significado['tipos'],
+    { tipos, enumeradores }: Pick<Significado, 'tipos' | 'enumeradores'>,
     leerTipo: (texto: string) => Tipo | null,
   ) {
     this.texto = texto;
     this.entorno = entorno;
     this.tipos = tipos;
+    this.enumeradores = enumeradores;
     this.leerTipo = leerTipo;
     this.constructores = (clase) =>
       this.constructoresDe(clase).flatMap(({ tipo, explicito, obligatorios }) =>
@@ -259,6 +262,14 @@ class Juez {
 
   private nombre(expresion: NombreEnExpresion): Juicio {
     const [conocido, otro] = this.buscar(expresion.nombre);
+    const deEnum = this.enumeradores.get(expresion.nombre.replace(/^::/u, ''));
+    if (conocido === undefined && deEnum !== undefined) {
+      return this.valor(
+        deEnum,
+        'Es el nombre de un valor, y no el de un objeto.',
+        '[expr.prim.id.unqual] ¶3',
+      );
+    }
     if (conocido === undefined) {
       if (expresion.nombre.startsWith('std::')) {
         throw this.limite(expresion, `Esta mesa no sabe cómo es ${this.escrita(expresion)} por dentro.`);
@@ -373,7 +384,8 @@ class Juez {
         this.exigirCondicion(expresion, operando, suyo);
         return this.valor(BOOL, 'El resultado es un `bool` recién calculado.', '[expr.unary.op] ¶9');
       default: {
-        const sirve = esAritmetico(tipo) || esEnum(tipo) || (operador === '+' && tipo.clase === 'puntero');
+        const sirve =
+          esAritmetico(tipo) || esEnumSuelto(tipo) || (operador === '+' && tipo.clase === 'puntero');
         if (!sirve || (operador === '~' && !esEntero(promocionar(tipo)))) {
           throw this.mal(
             expresion,
@@ -474,7 +486,7 @@ class Juez {
     const suyo = comoValor(tipo);
     if (
       esAritmetico(suyo) ||
-      esEnum(suyo) ||
+      esEnumSuelto(suyo) ||
       esNulo(suyo) ||
       suyo.clase === 'puntero' ||
       suyo.clase === 'miembro'
@@ -527,11 +539,14 @@ class Juez {
       this.exigirCondicion(expresion, derecha, otra);
       return this.valor(BOOL, 'El resultado es un `bool` recién calculado.', regla);
     }
-    const numeros = [a, b].every((tipo) => esAritmetico(tipo) || esEnum(tipo));
+    const numeros = [a, b].every((tipo) => esAritmetico(tipo) || esEnumSuelto(tipo));
     if (/^(?:[<>]=?|[=!]=)$/u.test(operador)) {
-      const comparables = numeros
-        ? this.enumsCompatibles(a, b)
-        : this.punteroComun(una, otra, /^[=!]/u.test(operador)) !== null;
+      const mismoEnum = esEnum(a) && mismoTipo(a, b);
+      const comparables =
+        mismoEnum ||
+        (numeros
+          ? !(esEnum(a) && esEnum(b))
+          : this.punteroComun(una, otra, /^[=!]/u.test(operador)) !== null);
       if (!comparables) throw no();
       return this.valor(BOOL, 'El resultado es un `bool` recién calculado.', regla);
     }
@@ -547,15 +562,10 @@ class Juez {
     return this.valor(conPuntero, porque, regla);
   }
 
-  /** Dos `enum` distintos no se comparan ni se suman sin avisos: aquí solo se admite el mismo. */
-  private enumsCompatibles(a: Tipo, b: Tipo): boolean {
-    return !(esEnum(a) && esEnum(b)) || mismoTipo(a, b);
-  }
-
   private aritmeticaDePunteros(operador: string, a: Tipo, b: Tipo): Tipo | null {
     const recorre = (tipo: Tipo) =>
       tipo.clase === 'puntero' && !esVoid(tipo.a) && tipo.a.clase !== 'funcion' && estaCompleto(tipo.a);
-    const cuenta = (tipo: Tipo) => esEntero(tipo) || esEnum(tipo);
+    const cuenta = (tipo: Tipo) => esEntero(tipo) || esEnumSuelto(tipo);
     if (operador === '+' && recorre(a) && cuenta(b)) return a;
     if (operador === '+' && cuenta(a) && recorre(b)) return b;
     if (operador === '-' && recorre(a) && cuenta(b)) return a;
@@ -641,7 +651,7 @@ class Juez {
     }
     const simple = operador.slice(0, -1);
     const b = comoValor(otra.tipo);
-    const numeros = esAritmetico(destino) && (esAritmetico(b) || esEnum(b));
+    const numeros = esAritmetico(destino) && (esAritmetico(b) || esEnumSuelto(b));
     const deEnteros = ['%', '&', '|', '^', '<<', '>>'].includes(simple);
     if (numeros && (!deEnteros || (esEntero(destino) && esEntero(promocionar(b))))) return;
     const mueve =
@@ -778,7 +788,7 @@ class Juez {
   private tipoDeLasRamas(expresion: Condicional, una: Operando, otra: Operando): Tipo {
     const [a, b] = [comoValor(una.tipo), comoValor(otra.tipo)];
     if (mismoTipo(a, b)) return a;
-    if ([a, b].every((tipo) => esAritmetico(tipo) || esEnum(tipo))) return tipoComun(a, b);
+    if ([a, b].every((tipo) => esAritmetico(tipo) || esEnumSuelto(tipo))) return tipoComun(a, b);
     const comun = this.punteroComun(una, otra);
     if (comun !== null) return comun;
     throw this.mal(
@@ -871,7 +881,7 @@ class Juez {
     const una = this.juzgar(expresion.array);
     const otra = this.juzgar(expresion.indice);
     if (esClase(una.tipo) && !esNulo(una.tipo)) return this.operadorDeClase(expresion, '[]', [una, otra]);
-    const cuenta = ({ tipo }: Juicio) => esEntero(comoValor(tipo)) || esEnum(tipo);
+    const cuenta = ({ tipo }: Juicio) => esEntero(comoValor(tipo)) || esEnumSuelto(tipo);
     // `a[2]` y `2[a]` son lo mismo: uno es el array o el puntero, y el otro, la cuenta.
     const base = cuenta(otra) ? una : cuenta(una) ? otra : null;
     const puntero = base === null ? null : decaer(base.tipo);
@@ -985,6 +995,12 @@ class Juez {
       throw this.limite(
         expresion,
         `${nombre} es una plantilla, y deducir sus tipos es cosa de la otra mesa.`,
+      );
+    if (argumentos.some(({ tipo }) => esVoid(tipo)))
+      throw this.mal(
+        expresion,
+        `A ${nombre} no se le puede pasar un \`void\`: no es nada.`,
+        '[expr.call] ¶7',
       );
     const viables = candidatas.flatMap((llamable) => {
       const conversiones = this.conversionesDe(llamable, argumentos);
@@ -1114,13 +1130,23 @@ class Juez {
     const deReferencia = pedido.clase === 'referencia';
     const a = deReferencia ? pedido.a : pedido;
     const aLvalue = deReferencia && pedido.valor === 'lvalue';
-    if (!admiteCalificar(suyo.tipo, a) || (aLvalue && suyo.categoria !== 'lvalue')) {
+    // Tiene dos versiones, una para lvalues y otra para rvalues, y se elige entre ellas como siempre.
+    const conversiones = (['lvalue', 'rvalue'] as const).map((valor) => ({
+      valor,
+      suya: convertir(suyo, { clase: 'referencia', valor, a }, this.constructores),
+    }));
+    const viables = conversiones.flatMap(({ valor, suya }) => (suya === null ? [] : [{ valor, suya }]));
+    const eleccion = elegir(viables.map(({ suya }) => [suya]));
+    const elegida = eleccion.clase === 'una' ? viables[eleccion.cual] : undefined;
+    const loDado = `${this.escrita(argumento)}, que es un ${suyo.categoria} de tipo \`${escribirTipo(suyo.tipo)}\``;
+    if (elegida === undefined)
+      throw this.mal(expresion, `\`${nombre}\` no admite ${loDado}.`, '[forward] ¶2');
+    if (aLvalue && elegida.valor === 'rvalue')
       throw this.mal(
         expresion,
-        `\`${nombre}\` no admite ${this.escrita(argumento)}, que es un ${suyo.categoria} de tipo \`${escribirTipo(suyo.tipo)}\`.`,
+        `\`${nombre}\` haría pasar por lvalue lo que no lo es: ${loDado}.`,
         '[forward] ¶2',
       );
-    }
     return juicioDe({
       tipo: a,
       categoria: aLvalue || a.clase === 'funcion' ? 'lvalue' : 'xvalue',
@@ -1291,7 +1317,14 @@ class Juez {
       const candidatas = constructores.flatMap((conocido): Llamable[] =>
         conocido.tipo.clase === 'funcion' ? [{ conocido, tipo: conocido.tipo, objeto: null }] : [],
       );
-      this.resolver(expresion, `El constructor de \`${tipo.nombre}\``, candidatas, argumentos);
+      const elegido = this.resolver(
+        expresion,
+        `El constructor de \`${tipo.nombre}\``,
+        candidatas,
+        argumentos,
+      );
+      const parametros = elegido.tipo.parametros.map(({ tipo: suyo }) => suyo);
+      if (expresion.llaves) this.exigirQueQuepan(expresion, argumentos, parametros);
       return;
     }
     const datos = [...(this.entorno.clases.get(tipo.nombre)?.values() ?? [])]
@@ -1307,17 +1340,32 @@ class Juez {
         `Un \`${tipo.nombre}\` no se puede construir con eso.`,
         '[dcl.init.general] ¶16',
       );
-    if (
-      expresion.llaves &&
-      argumentos.some(
-        (dado, posicion) => !mismoTipo(comoValor(dado.tipo), sinCv(datos[posicion]?.tipo ?? BOOL)),
-      )
-    ) {
+    if (expresion.llaves)
+      this.exigirQueQuepan(
+        expresion,
+        argumentos,
+        datos.map(({ tipo: suyo }) => suyo),
+      );
+  }
+
+  /** Entre llaves no se admite un número que quizá no quepa. Si cabe depende de cuánto vale, y eso no se calcula. */
+  private exigirQueQuepan(
+    expresion: Construccion,
+    dados: readonly Operando[],
+    destinos: readonly Tipo[],
+  ): void {
+    const dudoso = dados.some((dado, posicion) => {
+      const destino = destinos[posicion];
+      if (destino === undefined) return false;
+      const a = comoValor(destino.clase === 'referencia' ? destino.a : destino);
+      const de = comoValor(dado.tipo);
+      return esAritmetico(sinCv(a)) && !mismoTipo(sinCv(de), sinCv(a));
+    });
+    if (dudoso)
       throw this.limite(
         expresion,
         'Con llaves, el compilador mira si cada valor cabe, y esta mesa no lo calcula.',
       );
-    }
   }
 
   private molde(expresion: Molde): Juicio {
@@ -1391,6 +1439,7 @@ class Juez {
     if (convertir(suyo, tipo, this.constructores) !== null) return true;
     const desde = comoValor(suyo.tipo);
     if (esEnum(tipo)) return esAritmetico(desde) || esEnum(desde);
+    if (esEnum(desde) && esAritmetico(tipo)) return true;
     if (
       tipo.clase === 'puntero' &&
       desde.clase === 'puntero' &&
@@ -1474,7 +1523,7 @@ export function juzgar(expresion: Expresion, analisis: Analisis, significado: Si
     );
     return entender(con).declarados.at(-1)?.lectura.tipo ?? null;
   };
-  const juez = new Juez(texto, entornoDe(analisis, significado), significado.tipos, leerTipo);
+  const juez = new Juez(texto, entornoDe(analisis, significado), significado, leerTipo);
   try {
     juez.juzgar(expresion);
     return { juicios: juez.juicios, fallo: null };

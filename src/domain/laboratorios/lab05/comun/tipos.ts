@@ -37,6 +37,8 @@ export interface Nombrado {
   /** Falso si solo se ha anunciado, como en `struct S;`: no se sabe cuánto ocupa. */
   readonly completo: boolean;
   readonly cv: Cv;
+  /** `enum class`: no se convierte solo en un número. */
+  readonly conAmbito?: true;
 }
 
 /** Un parámetro de plantilla: `T`. */

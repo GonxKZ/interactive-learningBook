@@ -63,6 +63,10 @@ export const esReal = (tipo: Tipo): boolean => tipo.clase === 'fundamental' && R
 
 export const esEnum = (tipo: Tipo): boolean => tipo.clase === 'nombrado' && tipo.clave === 'enum';
 
+/** Un `enum` sin `class`: vale donde se espera un entero ([conv.prom] ¶3). */
+export const esEnumSuelto = (tipo: Tipo): boolean =>
+  tipo.clase === 'nombrado' && tipo.clave === 'enum' && tipo.conAmbito !== true;
+
 /** `true` para las clases: las que tienen constructores. De un nombre de la biblioteca no se sabe nada. */
 export const esClase = (tipo: Tipo): boolean => tipo.clase === 'nombrado' && tipo.clave !== 'enum';
 
@@ -79,7 +83,7 @@ export const esEntero = (tipo: Tipo): boolean => esAritmetico(tipo) && !esReal(t
 
 /** Un entero pequeño pasa a `int`, y un `enum` también ([conv.prom]). */
 export function promocionar(tipo: Tipo): Tipo {
-  if (esEnum(tipo)) return fundamental('unsigned int');
+  if (esEnumSuelto(tipo)) return fundamental('int');
   if (tipo.clase !== 'fundamental') return tipo;
   if (tipo.nombre === 'char32_t') return fundamental('unsigned int');
   return ENTEROS_PEQUENOS.has(tipo.nombre) ? fundamental('int') : sinCv(tipo);
@@ -213,7 +217,7 @@ function aValor(desde: Operando, hacia: Tipo, constructores: Constructores): Con
   if (esAritmetico(hacia)) {
     const aBool = hacia.clase === 'fundamental' && hacia.nombre === 'bool';
     if (mismoTipo(tipo, sinCv(hacia))) return conversion(hacia, 'exacta');
-    if (esAritmetico(tipo) || esEnum(tipo)) {
+    if (esAritmetico(tipo) || esEnumSuelto(tipo)) {
       const promociona =
         mismoTipo(promocionar(tipo), sinCv(hacia)) ||
         (tipo.clase === 'fundamental' && tipo.nombre === 'float' && escribirTipo(sinCv(hacia)) === 'double');

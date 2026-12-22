@@ -1,0 +1,21 @@
+{
+  "id": "cache/escribir-sin-prisa",
+  "titulo": "Cien millones de escrituras que no llegan a la memoria",
+  "archivos": [
+    "escribir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar cinco veces",
+      "orden": "gcc -Wall -Wextra -O2 escribir.c -o escribir && for i in 1 2 3 4 5; do ./escribir; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0\\.\\d\\d ns por escritura; en el contador queda 99999999$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "cache/arrays-con-malloc",
+  "huella": "d39cdb860ff874ebc6f0bee972649ccacf2512e93f54be50837c5970e01f7153",
+  "huellas": {
+    "manifiesto": "42aeb6fdcff8fc73c8fec3bd3c1ddfd20fc774278f3522ab7a960dcfb4d38c80",
+    "archivos": [
+      {
+        "nombre": "arrays.c",
+        "huella": "f348ba9753a2f33c8746fc63f39fb86142238d68b5f34d5bff9f6a05c771a4b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:34:34.069Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra arrays.c -o arrays && ./arrays",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "array 0: conjunto  0, byte 16 de la línea\narray 1: conjunto  0, byte 16 de la línea\narray 2: conjunto  0, byte 16 de la línea\narray 3: conjunto  0, byte 16 de la línea\narray 4: conjunto  0, byte 16 de la línea\narray 5: conjunto  0, byte 16 de la línea\n",
+      "errores": ""
+    }
+  ]
+}

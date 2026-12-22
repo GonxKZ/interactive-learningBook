@@ -1,0 +1,32 @@
+{
+  "id": "leer-un-programa/igual-o-asigna",
+  "titulo": "Un igual donde hacían falta dos",
+  "archivos": ["igual-o-asigna.c"],
+  "pasos": [
+    {
+      "id": "avisa",
+      "titulo": "Compilar con avisos y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 igual-o-asigna.c -o igual && ./igual",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wparentheses]" }
+    },
+    {
+      "id": "sin-avisos",
+      "titulo": "Compilar con GCC sin pedir avisos",
+      "orden": "gcc -std=c23 -O0 igual-o-asigna.c -o igual && ./igual",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "clang-sin-avisos",
+      "titulo": "Compilar con Clang sin pedir avisos",
+      "orden": "clang -std=c23 -O0 igual-o-asigna.c -o igual && ./igual",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wparentheses]" }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Con los dos iguales",
+      "orden": "sed 's/if (x = 0)/if (x == 0)/' igual-o-asigna.c > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado && echo 'ha terminado'",
+      "espera": { "clase": "exito", "salida": { "contiene": "ha terminado" } }
+    }
+  ],
+  "determinista": true
+}

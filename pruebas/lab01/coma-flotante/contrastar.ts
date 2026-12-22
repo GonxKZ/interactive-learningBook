@@ -2,7 +2,7 @@
  * Contraste de la mesa `coma-flotante` con la realidad. Una orden, desde la raíz del repositorio, en una
  * máquina x86-64 con Linux, GCC y LLVM 21 (`llvm-21-dev`):
  *
- *     nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts [--muestras 2000] [--ampliado 625000]
+ *     nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts [--muestras 2000] [--ampliado 10000000]
  *
  * Hace cuatro comparaciones:
  *
@@ -18,7 +18,7 @@
  *
  * Si todo coincide, escribe `coma-flotante.json` con una huella de cada grupo, y la integración continua
  * comprueba el motor contra esas huellas sin compilador. Con `--ampliado N` repite las operaciones con N
- * parejas al azar más por grupo, en tandas, para que la memoria que gasta no dependa de N.
+ * parejas al azar por formato, distintas en cada grupo, y en tandas para que la memoria no dependa de N.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -299,10 +299,15 @@ function principal(): void {
 
     const mas = { casos: 0, diferencias: 0 };
     if (ampliado > 0) {
-      for (const grupo of grupos()) {
+      for (const [numero, grupo] of grupos().entries()) {
         if (grupo.formato === 'ocho-bits') continue;
-        const f = FORMATOS[grupo.formato];
-        const { casos, diferencias } = operaciones(grupo, parejasAlAzar(f, SEMILLA_AMPLIADA, ampliado));
+        const suyos = grupos().filter(({ formato }) => formato === grupo.formato).length;
+        const parejas = parejasAlAzar(
+          FORMATOS[grupo.formato],
+          SEMILLA_AMPLIADA + BigInt(numero),
+          Math.ceil(ampliado / suyos),
+        );
+        const { casos, diferencias } = operaciones(grupo, parejas);
         mas.casos += casos;
         mas.diferencias += diferencias;
         process.stdout.write(`${nombreDelGrupo(grupo)}: ${casos} más, ${diferencias} diferencias\n`);
@@ -326,7 +331,7 @@ function principal(): void {
       comparaciones: { ...comparaciones, grupos: comparadas },
       decimales,
       ...(ampliado > 0
-        ? { ampliado: { semilla: SEMILLA_AMPLIADA.toString(), parejasPorGrupo: ampliado, ...mas } }
+        ? { ampliado: { semilla: SEMILLA_AMPLIADA.toString(), parejasPorFormato: ampliado, ...mas } }
         : {}),
       grupos: fijos,
     };

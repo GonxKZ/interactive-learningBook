@@ -15,9 +15,9 @@ const hito = (id: `ms-${string}`, anio: number, fechas: Hito['fechas'] = {}): Hi
   fechas,
 });
 const fecha = (anio: number) => ({ anio, que: 'Algo', cita: { recurso: 'obra', lugar: '§1' } });
-const causa = (desde: Hito, hacia: Hito): Arista => ({
+const causa = (desde: Hito, hacia: Hito, tipo: Arista['tipo'] = 'problem_to_solution'): Arista => ({
   id: `e-${desde.anio}${hacia.anio}`,
-  tipo: 'problem_to_solution',
+  tipo,
   desde: desde.id,
   hacia: hacia.id,
   porQue: 'Porque sí',
@@ -70,27 +70,68 @@ describe('componer una cronología', () => {
     const grafo = historia([a, b, c], [causa(a, c)]);
     const { filas } = componerCronologia([a, b, c], grafo);
     expect(filas.map(({ hilos }) => hilos)).toEqual([
-      [{ desde: 0, hasta: 0, tramo: 'sale' }],
-      [{ desde: 0, hasta: 0, tramo: 'pasa' }],
-      [{ desde: 0, hasta: 1, tramo: 'llega' }],
+      [{ desde: 0, hasta: 0, tramo: 'sale', vinculos: ['e-19601980'] }],
+      [{ desde: 0, hasta: 0, tramo: 'pasa', vinculos: ['e-19601980'] }],
+      [{ desde: 0, hasta: 1, tramo: 'llega', vinculos: ['e-19601980'] }],
+    ]);
+    // Y el efecto dice de dónde sale y por qué.
+    expect(filas.map(({ causas }) => causas)).toEqual([
+      [],
+      [],
+      [{ vinculo: 'e-19601980', hito: a, porQue: 'Porque sí' }],
+    ]);
+  });
+
+  it('solo une causas con efectos: un contraste entre dos hitos no lleva hilo', () => {
+    const vinculos = [
+      causa(a, b, 'cross_language_contrast'),
+      causa(a, c, 'memory_hardware_link'),
+      causa(b, c, 'historical_influence'),
+    ];
+    const { filas } = componerCronologia([a, b, c], historia([a, b, c], vinculos));
+    expect(filas.flatMap(({ causas }) => causas.map(({ vinculo }) => vinculo))).toEqual(['e-19701980']);
+    expect(filas[0]?.hilos).toEqual([]);
+  });
+
+  it('dos hilos que salen del mismo hito bajan juntos, y el trozo común es de los dos', () => {
+    const { filas } = componerCronologia([a, b, c], historia([a, b, c], [causa(a, b), causa(a, c)]));
+    expect(filas[0]?.hilos).toEqual([
+      { desde: 0, hasta: 0, tramo: 'sale', vinculos: ['e-19601970', 'e-19601980'] },
     ]);
   });
 
   it('el hilo sale de una marca, aunque el hito se sitúe en un año sin ella', () => {
     const lento = hito('ms-lento', 1964, { invencion: fecha(1960), popularizacion: fecha(1970) });
     const { filas } = componerCronologia([lento, c], historia([lento, c], [causa(lento, c)]));
-    expect(filas[0]?.hilos).toEqual([{ desde: 0, hasta: 0, tramo: 'sale' }]);
+    expect(filas[0]?.hilos).toEqual([{ desde: 0, hasta: 0, tramo: 'sale', vinculos: ['e-19641980'] }]);
   });
 
   it('distingue los momentos de una idea y mide el tiempo que hubo entre ellos', () => {
     const lento = hito('ms-lento', 1960, { invencion: fecha(1960), popularizacion: fecha(1995) });
     const [fila] = componerCronologia([lento], historia([lento])).filas;
     expect(fila?.marcas).toEqual([
-      { momento: 'invencion', anio: 1960, x: 0 },
-      { momento: 'popularizacion', anio: 1995, x: 1 },
+      { momento: 'invencion', anio: 1960, x: 0, aparte: 0 },
+      { momento: 'popularizacion', anio: 1995, x: 1, aparte: 0 },
     ]);
     const sinFechas = componerCronologia([a], historia([a])).filas[0];
-    expect(sinFechas?.marcas).toEqual([{ momento: null, anio: 1960, x: 0.5 }]);
+    expect(sinFechas?.marcas).toEqual([{ momento: null, anio: 1960, x: 0.5, aparte: 0 }]);
+  });
+
+  it('pone los momentos por años, y los del mismo año, uno al lado del otro', () => {
+    // C se usó en todas partes antes de tener norma.
+    const lenguaje = hito('ms-lenguaje', 1972, {
+      invencion: fecha(1971),
+      implementacion: fecha(1971),
+      norma: fecha(1989),
+      popularizacion: fecha(1978),
+    });
+    const [fila] = componerCronologia([lenguaje], historia([lenguaje])).filas;
+    expect(fila?.marcas.map(({ momento, anio, aparte }) => [momento, anio, aparte])).toEqual([
+      ['invencion', 1971, -0.5],
+      ['implementacion', 1971, 0.5],
+      ['popularizacion', 1978, 0],
+      ['norma', 1989, 0],
+    ]);
   });
 
   it('dice qué más pasó en esos años, sin repetir lo que ya se ve', () => {

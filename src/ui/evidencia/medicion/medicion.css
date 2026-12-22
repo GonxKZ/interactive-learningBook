@@ -98,12 +98,14 @@
     white-space: nowrap;
     translate: -50% 0;
   }
-  .md-rotulos span:not([data-estrecha]) {
-    display: none;
+  @container medicion (width < 30rem) {
+    .md-rotulos span:not([data-estrecha]) {
+      display: none;
+    }
   }
   @container medicion (width >= 30rem) {
-    .md-rotulos span[data-ancha] {
-      display: inline;
+    .md-rotulos span:not([data-ancha]) {
+      display: none;
     }
   }
   .medicion .md-frase {

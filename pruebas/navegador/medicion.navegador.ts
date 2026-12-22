@@ -105,10 +105,12 @@ test('cabe en todos los anchos, y con la letra al doble', async ({ page }) => {
       const cajas = await rotulos.locator('span:visible').evaluateAll((todos) =>
         todos.map((uno) => {
           const { left, right } = uno.getBoundingClientRect();
-          return { left, right };
+          return { left, right, centro: (left + right) / 2 };
         }),
       );
       const pisados = cajas.filter(({ left }, i) => left < (cajas[i - 1]?.right ?? -Infinity));
+      const pasos = cajas.slice(1).map(({ centro }, i) => centro - (cajas[i]?.centro ?? 0));
+      expect(Math.max(...pasos) - Math.min(...pasos), `a ${ancho}`).toBeLessThan(2);
       // Con la letra al doble la gráfica no crece, y los rótulos del eje se eligen al construirla.
       if (extra === '') expect(pisados, `a ${ancho}`).toHaveLength(0);
     }
@@ -121,10 +123,10 @@ test('las medidas se pueden leer una a una, también sin JavaScript y en papel',
   await page.setContent(cuerpo);
   const una = page.locator('es-medicion').first();
   await una.getByText('Las 121 medidas, una a una').click();
-  await expect(una.locator('.md-todas').first()).toContainText('30,9 · 32,6 · 31,6');
+  await expect(una.locator('td.md-todas').first()).toContainText(/30,9\s· 32,6\s· 31,6/u);
   await expect(una.locator('.md-condiciones')).toContainText('No se anotó a qué frecuencia iba');
   await page.emulateMedia({ media: 'print' });
   await expect(una.locator('tbody tr')).toHaveCount(11);
-  await expect(page.locator('es-medicion').nth(1).locator('.md-todas').last()).toBeVisible();
+  await expect(page.locator('es-medicion').nth(1).locator('td.md-todas').last()).toBeVisible();
   await contexto.close();
 });

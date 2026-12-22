@@ -176,7 +176,7 @@ const leyenda = conIntervalo
                       ? 'hay muy pocas'
                       : `${redondeado(resumen.intervalo.desde)} y ${redondeado(resumen.intervalo.hasta)}`}
                   </td>
-                  <td class="md-todas">{todas.map((una) => numeroEscrito(una)).join(' · ')}</td>
+                  <td class="md-todas">{todas.map((una) => numeroEscrito(una)).join('\u00a0· ')}</td>
                 </tr>
               )),
             )}

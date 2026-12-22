@@ -1,0 +1,38 @@
+{
+  "id": "lo-indecidible/maquinas",
+  "huella": "916ce2d502fe413a22b79458438d13bca1070cb296ee1a1e552b134618bdb2d7",
+  "huellas": {
+    "manifiesto": "3e2f5407c75e3b708caa463f8f5e248997dc8d50df7c8251c6fcd124ad6fcfd5",
+    "archivos": [
+      {
+        "nombre": "maquinas.c",
+        "huella": "d397fba74e22ebec8e06f4ec7baf6586d34e6aaa8941a380d4073d7740220c4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:01.903Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 maquinas.c -o maquinas && ./maquinas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 1000 pasos como mucho\nsumar uno         se para en 3 pasos, y donde ponía 1299 pone 1300\nida y vuelta      no se para: en el paso 3 está igual que en el 1\nla de Turing      no lo sé\ncuatro estados    se para en 107 pasos\ncinco estados     no lo sé\ncon 50000000 pasos como mucho\nsumar uno         se para en 3 pasos, y donde ponía 1299 pone 1300\nida y vuelta      no se para: en el paso 3 está igual que en el 1\nla de Turing      no lo sé\ncuatro estados    se para en 107 pasos\ncinco estados     se para en 47176870 pasos\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 maquinas.c -o maquinas && ./maquinas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 1000 pasos como mucho\nsumar uno         se para en 3 pasos, y donde ponía 1299 pone 1300\nida y vuelta      no se para: en el paso 3 está igual que en el 1\nla de Turing      no lo sé\ncuatro estados    se para en 107 pasos\ncinco estados     no lo sé\ncon 50000000 pasos como mucho\nsumar uno         se para en 3 pasos, y donde ponía 1299 pone 1300\nida y vuelta      no se para: en el paso 3 está igual que en el 1\nla de Turing      no lo sé\ncuatro estados    se para en 107 pasos\ncinco estados     se para en 47176870 pasos\n",
+      "errores": ""
+    }
+  ]
+}

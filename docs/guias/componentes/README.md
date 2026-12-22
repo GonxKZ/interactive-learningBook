@@ -93,7 +93,7 @@ Una ilustración hecha de piezas que se exploran una a una. Con `pieza` se abre 
 
 ### `<Diseccion id>`
 
-Una declaración, una instrucción o una fórmula desmontada símbolo a símbolo, con sus relaciones. Los datos están en `contenido/disecciones/<id>.ts`.
+Un programa corto, una declaración o una instrucción que se toca pieza a pieza: qué es cada trozo, por qué está, qué pasa si falta y con cuáles está unido. Los datos están en `contenido/disecciones/<id>.ts` y se escriben como dice [disecciones.md](disecciones.md).
 
 ```mdx
 <Diseccion id="dis-static" />
@@ -253,7 +253,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. Antes de apostar se ve entero el programa que lo desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la página no se construye.
 
 ```mdx
 <Mito n={6} />

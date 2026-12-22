@@ -84,6 +84,12 @@ export const AMPLIACIONES: ReadonlyMap<
   ],
 ]);
 
+/**
+ * Exponentes y subíndices. Tienen que salir todos de la misma letra: si «¹» es de una y «⁷» de otra, en «10¹⁷» cada
+ * cifra queda a una altura.
+ */
+export const EXPONENTES = puntosDe('¹²³', [0x2070, 0x2071], [0x2074, 0x208e], [0x2090, 0x209c]);
+
 /** Descripción compacta para `unicode-range`: `U+41-5A, U+2013`. */
 export function rangoUnicode(puntos: Iterable<number>): string {
   const ordenados = [...new Set(puntos)].sort((a, b) => a - b);

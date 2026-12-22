@@ -418,6 +418,8 @@ describe('lo que se cuenta', () => {
       ],
       [estado, { tipo: 'cortar', linea: 1, desde: 1 }],
       [estado, { tipo: 'cortar', linea: 1, desde: 2 }],
+      [hacer(enBytes, { tipo: 'cortar', linea: 1, desde: 1 }, TERMINAR), PASO],
+      [hacer(estado, { tipo: 'cortar', linea: 1, desde: 2 }, TERMINAR), PASO],
       [enBytes, { tipo: 'alternar-bit', byte: 1, bit: 7 }],
     ];
     const lineas = acciones.map(

@@ -138,7 +138,6 @@ export function partir(byte: number): { readonly marca: string; readonly carga: 
 }
 
 const marcaDe = (byte: number): string => `\`${partir(byte).marca}\``;
-const cargaDe = (byte: number): string => `\`${partir(byte).carga}\``;
 
 /** «110·00011»: la marca y la carga, separadas. */
 export const partido = (byte: number): string => {
@@ -151,6 +150,9 @@ const enLista = (cosas: readonly string[]): string =>
 
 const cuantos = (numero: number, uno: string, varios: string): string =>
   numero === 1 ? `1 ${uno}` : `${decimal(BigInt(numero))} ${varios}`;
+
+const quedan = (numero: number): string =>
+  numero === 0 ? 'No queda ninguno.' : numero === 1 ? 'Queda 1.' : `Quedan ${numero}.`;
 
 const faltan = (numero: number): string => (numero === 1 ? 'Falta 1.' : `Faltan ${numero}.`);
 
@@ -237,6 +239,13 @@ const otraVez = ({ repite, bytes }: ByteLeido): string =>
 const esLetra = (sale: Leido | null): sale is Leido & { readonly punto: number } =>
   sale !== null && sale.punto !== null;
 
+/** La marca que ha visto quien no comprueba: le basta con cuatro unos para dar la letra por empezada. */
+const marcaVista = (byte: number): string => (byte >= 0xf8 ? '`1111`' : marcaDe(byte));
+
+/** Los bits de la letra que pone este byte: seis, o los que deje libres el primero. */
+const pone = (byte: number, cuantos: number): string =>
+  `\`${(byte & ((1 << cuantos) - 1)).toString(2).padStart(cuantos, '0')}\``;
+
 function contarUtf8(suceso: ByteLeido): string {
   const { bytes, antes, lector, sale, linea } = suceso;
   const [byte = 0] = bytes;
@@ -246,10 +255,10 @@ function contarUtf8(suceso: ByteLeido): string {
   if (esLetra(sale))
     return antes.faltan === 0
       ? `${escrito} empieza por ${marcaDe(byte)}${linea.alFallar === 'sin-mirar' && byte >= 0x80 ? ', y se toma por una letra entera' : ' y es una letra entera'}: ${conCodigo(sale.punto)}.`
-      : `${escrito} trae ${cargaDe(byte)}, y con eso se acaba la letra. Los bits juntos son ${conCodigo(sale.punto)}.`;
+      : `${escrito} trae ${pone(byte, 6)}, y con eso se acaba la letra. Los bits juntos son ${conCodigo(sale.punto)}.`;
   return antes.faltan === 0
-    ? `${escrito} empieza por ${marcaDe(byte)}, así que abre una letra de ${lector.faltan + 1} bytes. Trae ${cargaDe(byte)}. ${faltan(lector.faltan)}`
-    : `${escrito} sigue la letra y trae ${cargaDe(byte)}. ${faltan(lector.faltan)}`;
+    ? `${escrito} empieza por ${marcaVista(byte)}, así que abre una letra de ${lector.faltan + 1} bytes. Trae ${pone(byte, 6 - lector.faltan)}. ${faltan(lector.faltan)}`
+    : `${escrito} sigue la letra y trae ${pone(byte, 6)}. ${faltan(lector.faltan)}`;
 }
 
 function contarUtf16(suceso: ByteLeido): string {
@@ -331,7 +340,7 @@ function contar(suceso: SucesoDeTexto): string {
     case 'cortado':
       return suceso.desde === 0
         ? 'No se quita ningún byte.'
-        : `${suceso.desde === 1 ? 'Se pierde el primer byte' : `Se pierden los ${suceso.desde} primeros bytes`}. ${suceso.quedan === 1 ? 'Queda 1' : `Quedan ${suceso.quedan}`}.`;
+        : `${suceso.desde === 1 ? 'Se pierde el primer byte' : `Se pierden los ${suceso.desde} primeros bytes`}. ${quedan(suceso.quedan)}`;
     case 'normalizado': {
       const { forma, antes, despues } = suceso;
       return antes.length === despues.length
@@ -341,7 +350,9 @@ function contar(suceso: SucesoDeTexto): string {
     case 'entrada-cambiada':
       return suceso.entrada.clase === 'texto'
         ? `El programa empieza ahora con ${suceso.entrada.texto === '' ? 'un texto vacío' : textoEscrito(puntosDe(suceso.entrada.texto))}.`
-        : `El programa empieza ahora con los bytes ${bytesEscritos(suceso.entrada.bytes)}.`;
+        : suceso.entrada.bytes.length === 0
+          ? 'El programa empieza ahora sin ningún byte.'
+          : `El programa empieza ahora con los bytes ${bytesEscritos(suceso.entrada.bytes)}.`;
     case 'linea-cambiada':
       return `La línea dice ahora \`${escribirLinea(suceso.linea)}\`. El programa vuelve a empezar.`;
     case 'bit-cambiado':
@@ -396,7 +407,9 @@ export function describir(accion: AccionDeTexto, estado: EstadoDeTexto): string 
     case 'escribir':
       return accion.texto === '' ? 'Empezar con un texto vacío' : `Empezar con «${recortar(accion.texto)}»`;
     case 'poner-bytes':
-      return `Empezar con los bytes \`${recortar(accion.texto) || '(ninguno)'}\``;
+      return accion.texto.trim() === ''
+        ? 'Empezar sin ningún byte'
+        : `Empezar con los bytes \`${recortar(accion.texto)}\``;
     case 'cambiar-codificacion':
       return `En la línea ${accion.linea + 1}, usar ${NOMBRES_DE_CODIFICACION[accion.codificacion]}`;
     case 'cambiar-fallo':
@@ -411,9 +424,9 @@ export function describir(accion: AccionDeTexto, estado: EstadoDeTexto): string 
 /* Lo que recuerda el lector ----------------------------------------------------------------------- */
 
 /** Los bits que ya han llegado, con seis puntos por cada byte que falta. */
-export function bitsDelLector({ faltan: quedan, llevo }: Lector, primero: number): string {
+export function bitsDelLector({ faltan: porLlegar, llevo }: Lector, primero: number): string {
   const seguian = primero < 0xe0 ? 1 : primero < 0xf0 ? 2 : 3;
   // El primero trae cinco, cuatro o tres bits. Los demás, seis cada uno.
-  const llegados = 6 - seguian + 6 * (seguian - quedan);
-  return `\`${llevo.toString(2).padStart(llegados, '0')}${' ······'.repeat(quedan)}\``;
+  const llegados = 6 - seguian + 6 * (seguian - porLlegar);
+  return `\`${llevo.toString(2).padStart(llegados, '0')}${' ······'.repeat(porLlegar)}\``;
 }

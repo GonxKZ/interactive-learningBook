@@ -127,7 +127,7 @@ El reparto de valores tiene su motivo. El hijo puede preguntar quién es su padr
 
 </Comparativa>
 
-La última fila viene en el manual, con más casos <F id="03-especificacion-2025-man-man2_fork" en="«DESCRIPTION»" />. Lo que no se copia es de alguien en concreto. Un temporizador lo puso el padre, y el aviso es para él. Con los bloqueos sobre archivos hay que mirar cuál se ha usado. `fcntl` se los apunta al proceso, y el hijo no los tiene. `flock` se los apunta al archivo abierto, que es de los dos, así que el archivo sigue bloqueado hasta que lo cierren ambos.
+La última fila viene en el manual, con más casos <F id="03-especificacion-2025-man-man2_fork" en="«DESCRIPTION»" />. Lo que no se copia es de alguien en concreto. Un temporizador lo puso el padre, y el aviso es para él. Con los bloqueos sobre archivos hay que mirar cuál se ha usado. `fcntl` se los apunta al proceso, y el hijo no los tiene. `flock` se los apunta al archivo abierto, que es de los dos, así que el archivo sigue bloqueado hasta que lo cierren ambos o lo desbloquee cualquiera de los dos.
 
 Lo de tener varias líneas de ejecución lo cuenta el capítulo siguiente.
 

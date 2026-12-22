@@ -110,9 +110,9 @@ export default function Dibujo() {
         >
           <Celdas x={16} y={64} filas={4} columnas={64} ancho={5} alto={9} />
           <Bloque pieza="puerta" x={16} y={128} ancho={320} alto={156} rotulo="Una puerta" detalle="16 bytes">
-            <Bloque pieza="destino" x={12} y={56} ancho={296} alto={36} rotulo="La dirección" />
-            <Bloque pieza="dpl" x={12} y={106} ancho={142} alto={36} rotulo="Quién llama" />
-            <Bloque pieza="ist" x={166} y={106} ancho={142} alto={36} rotulo="Qué pila" />
+            <Bloque pieza="destino" x={12} y={56} ancho={296} alto={36} cuerpo={13} rotulo="La dirección" />
+            <Bloque pieza="dpl" x={12} y={106} ancho={142} alto={36} cuerpo={13} rotulo="Quién llama" />
+            <Bloque pieza="ist" x={166} y={106} ancho={142} alto={36} cuerpo={13} rotulo="Qué pila" />
           </Bloque>
         </Bloque>
 

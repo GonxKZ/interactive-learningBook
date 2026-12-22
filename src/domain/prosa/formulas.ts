@@ -191,6 +191,8 @@ export const fraseDeAsistente = reglaDeFrases(
       '(hasta|a fecha de|en) mi (última )?(actualización|fecha de corte)',
       'no (dispongo|tengo) (de )?(información|acceso|datos)',
       '(en|según) los resultados de (la )?búsqueda',
+      // Solo si quien habla es él: «como modelo de lenguaje, GPT-2 predice la palabra siguiente» es un dato.
+      'como (un |una )?(modelo de lenguaje( grande)?|inteligencia artificial)(?=, ([^.;:]{0,40} )?(puedo|tengo|soy|mi|mis|me)(?!\\p{L}))',
       '(?<!nos )veamos',
     ],
     mensaje: (cita) => `«${cita}» es una frase de asistente, no de libro.`,

@@ -38,6 +38,8 @@ const VERSION = /(?:versión|versiones|controlador|driver)\s+$/iu;
 /** Las asignaturas del MIT: 6.172, 18.404. */
 const ASIGNATURA = /^(?:6|18)\.\d{3}$/u;
 const HABLA_DE_CURSOS = /(?<!\p{L})(?:MIT|cursos?|asignaturas?)(?!\p{L})/iu;
+/** «Las prácticas de 6.828», «los apuntes del 6.172»: lo de delante ya dice que es un curso. */
+const DE_UN_CURSO = /(?<!\p{L})(?:prácticas|apuntes|lecciones)\s+del?\s+$/iu;
 
 /** Las cifras en grupos de tres desde el final, o juntas si son cuatro. */
 function agrupar(cifras: string): string {
@@ -51,6 +53,7 @@ const COMO_SE_ESCRIBE = (cifras: string): string =>
 function esUnNombre(bloque: BloqueLeido, tramo: Tramo): boolean {
   if (VERSION.test(bloque.voz.slice(0, tramo.inicio))) return true;
   if (!ASIGNATURA.test(bloque.voz.slice(tramo.inicio, tramo.fin))) return false;
+  if (DE_UN_CURSO.test(bloque.voz.slice(0, tramo.inicio))) return true;
   return bloque.frases.some(
     ({ inicio, fin }) =>
       inicio <= tramo.inicio && tramo.fin <= fin && HABLA_DE_CURSOS.test(bloque.voz.slice(inicio, fin)),

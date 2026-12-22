@@ -127,14 +127,15 @@ const comoPatron = (texto: string): RegExp => {
   return new RegExp(`^${literal.replaceAll('*', '.*').replaceAll('?', '.')}$`, 'u');
 };
 
-/** Las secciones que se lleva una orden, que ya no podrá llevarse nadie más. */
+/**
+ * Las secciones que se lleva una orden, que ya no podrá llevarse nadie más. Salen en el orden de los archivos,
+ * también las de varios patrones: `*(.text .rodata)` las mezcla, y `*(.text) *(.rodata)` son dos órdenes.
+ */
 function recoger({ pendientes }: Obra, { patrones }: Recoger): readonly SeccionDeEntrada[] {
-  return patrones.flatMap((texto) => {
-    const patron = comoPatron(texto);
-    const suyas = pendientes.filter(({ nombre }) => patron.test(nombre));
-    for (const una of suyas) pendientes.splice(pendientes.indexOf(una), 1);
-    return suyas;
-  });
+  const formas = patrones.map(comoPatron);
+  const suyas = pendientes.filter(({ nombre }) => formas.some((forma) => forma.test(nombre)));
+  for (const una of suyas) pendientes.splice(pendientes.indexOf(una), 1);
+  return suyas;
 }
 
 function avanzarRegion(obra: Obra, region: RegionDelGuion, hasta: number, seccion: string): void {
@@ -176,13 +177,14 @@ function colocar(obra: Obra, salida: Salida): void {
   if (salida.region === null) throw new Parada({ clase: 'fuera-de-las-regiones', linea, seccion: nombre });
   const suyas = tramos.flatMap((tramo) => (tramo.tipo === 'entradas' ? tramo.entradas : []));
   const alineacion = Math.max(1, ...suyas.map((entrada) => entrada.alineacion));
-  const empieza = ({ nombre: region, desde }: RegionDelGuion): number =>
-    alinear(obra.cursores.get(region) ?? desde, alineacion);
+  const porDondeVa = ({ nombre: region, desde }: RegionDelGuion): number =>
+    obra.cursores.get(region) ?? desde;
 
   const region = regionDe(obra, salida.region, linea);
   const carga = salida.carga === null ? region : regionDe(obra, salida.carga, linea);
-  const vma = empieza(region);
-  const lma = empieza(carga);
+  const vma = alinear(porDondeVa(region), alineacion);
+  // Lo que se salta para empezar en su múltiplo, se lo salta también la copia.
+  const lma = alinear(porDondeVa(carga) + vma - porDondeVa(region), alineacion);
   obra.punto = vma;
   const entradas = llenar(obra, nombre, tramos);
   const tamano = obra.punto - vma;
@@ -197,6 +199,8 @@ function colocar(obra: Obra, salida: Salida): void {
     conBytes,
     entradas,
   });
+  // Una sección vacía en la que el guion no apunta nada se quita antes de repartir la memoria.
+  if (tamano === 0 && tramos.every(({ tipo }) => tipo === 'entradas')) return;
   avanzarRegion(obra, region, vma + tamano, nombre);
   if (carga !== region) avanzarRegion(obra, carga, lma + tamano, nombre);
 }

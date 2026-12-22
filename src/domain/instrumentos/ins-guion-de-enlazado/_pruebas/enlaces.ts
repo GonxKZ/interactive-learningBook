@@ -1182,6 +1182,250 @@ SECTIONS {
     fallo: null,
     variables: {},
   },
+  'constantes-con-las-instrucciones': {
+    programa: 'con-paredes',
+    guion: `ENTRY(arrancar)
+
+MEMORY {
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 128K
+  SRAM  (rwx) : ORIGIN = 0x20000000, LENGTH = 8K
+}
+
+tope_de_la_pila = ORIGIN(SRAM) + LENGTH(SRAM);
+
+SECTIONS {
+  .vectores : { KEEP(*(.vectores)) } > FLASH
+  .text     : { *(.text* .rodata*) } > FLASH
+
+  .data : {
+    datos_inicio = .;
+    *(.data*)
+    . = ALIGN(4);
+    datos_fin = .;
+  } > SRAM AT > FLASH
+  datos_en_flash = LOADADDR(.data);
+
+  .bss (NOLOAD) : {
+    ceros_inicio = .;
+    *(.bss*) *(COMMON)
+    . = ALIGN(4);
+    ceros_fin = .;
+  } > SRAM
+
+  /DISCARD/ : { *(.ARM.exidx*) }
+}
+`,
+    errores: [],
+    secciones: [
+      ['.vectores', 0x08000000, 0x08000000, 8, true],
+      ['.text', 0x08000008, 0x08000008, 226, true],
+      ['.data', 0x20000000, 0x080000ec, 32, true],
+      ['.bss', 0x20000020, 0x20000020, 8, false],
+    ],
+    simbolos: {
+      vectores: 0x08000000,
+      paso: 0x08000008,
+      huella_de_la_caja: 0x0800003c,
+      paredes: 0x0800005c,
+      main: 0x08000064,
+      arrancar: 0x08000094,
+      datos_en_flash: 0x080000ec,
+      caja: 0x20000000,
+      datos_inicio: 0x20000000,
+      pasos: 0x20000020,
+      datos_fin: 0x20000020,
+      ceros_inicio: 0x20000020,
+      huella: 0x20000024,
+      ceros_fin: 0x20000028,
+      tope_de_la_pila: 0x20002000,
+    },
+    fallo: null,
+    variables: {
+      caja: [0x00000008, 0x00000008, 0x00000008],
+      'caja+4': [0xffffffff, 0xffffffff, 0xffffffff],
+      'caja+8': [0x00000007, 0x00000007, 0x00000007],
+      'caja+12': [0x00000001, 0x00000001, 0x00000001],
+      pasos: [0x0000000a, 0x0000000a, 0x0000000a],
+      huella: [0x0003bd5f, 0x0003bd5f, 0x0003bd5f],
+    },
+  },
+  'constantes-tras-las-instrucciones': {
+    programa: 'con-paredes',
+    guion: `ENTRY(arrancar)
+
+MEMORY {
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 128K
+  SRAM  (rwx) : ORIGIN = 0x20000000, LENGTH = 8K
+}
+
+tope_de_la_pila = ORIGIN(SRAM) + LENGTH(SRAM);
+
+SECTIONS {
+  .vectores : { KEEP(*(.vectores)) } > FLASH
+  .text     : { *(.text*) *(.rodata*) } > FLASH
+
+  .data : {
+    datos_inicio = .;
+    *(.data*)
+    . = ALIGN(4);
+    datos_fin = .;
+  } > SRAM AT > FLASH
+  datos_en_flash = LOADADDR(.data);
+
+  .bss (NOLOAD) : {
+    ceros_inicio = .;
+    *(.bss*) *(COMMON)
+    . = ALIGN(4);
+    ceros_fin = .;
+  } > SRAM
+
+  /DISCARD/ : { *(.ARM.exidx*) }
+}
+`,
+    errores: [],
+    secciones: [
+      ['.vectores', 0x08000000, 0x08000000, 8, true],
+      ['.text', 0x08000008, 0x08000008, 228, true],
+      ['.data', 0x20000000, 0x080000ec, 32, true],
+      ['.bss', 0x20000020, 0x20000020, 8, false],
+    ],
+    simbolos: {
+      vectores: 0x08000000,
+      paso: 0x08000008,
+      huella_de_la_caja: 0x0800003c,
+      main: 0x0800005c,
+      arrancar: 0x0800008c,
+      paredes: 0x080000e4,
+      datos_en_flash: 0x080000ec,
+      caja: 0x20000000,
+      datos_inicio: 0x20000000,
+      pasos: 0x20000020,
+      datos_fin: 0x20000020,
+      ceros_inicio: 0x20000020,
+      huella: 0x20000024,
+      ceros_fin: 0x20000028,
+      tope_de_la_pila: 0x20002000,
+    },
+    fallo: null,
+    variables: {
+      caja: [0x00000008, 0x00000008, 0x00000008],
+      'caja+4': [0xffffffff, 0xffffffff, 0xffffffff],
+      'caja+8': [0x00000007, 0x00000007, 0x00000007],
+      'caja+12': [0x00000001, 0x00000001, 0x00000001],
+      pasos: [0x0000000a, 0x0000000a, 0x0000000a],
+      huella: [0x0003bd5f, 0x0003bd5f, 0x0003bd5f],
+    },
+  },
+  'flash-de-200': {
+    programa: 'caja',
+    guion: `ENTRY(arrancar)
+
+MEMORY {
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 200
+  SRAM  (rwx) : ORIGIN = 0x20000000, LENGTH = 8K
+}
+
+tope_de_la_pila = ORIGIN(SRAM) + LENGTH(SRAM);
+
+SECTIONS {
+  .vectores : { KEEP(*(.vectores)) } > FLASH
+  .text     : { *(.text*) }          > FLASH
+  .rodata   : { *(.rodata*) }        > FLASH
+
+  .data : {
+    datos_inicio = .;
+    *(.data*)
+    . = ALIGN(4);
+    datos_fin = .;
+  } > SRAM AT > FLASH
+  datos_en_flash = LOADADDR(.data);
+
+  .bss (NOLOAD) : {
+    ceros_inicio = .;
+    *(.bss*) *(COMMON)
+    . = ALIGN(4);
+    ceros_fin = .;
+  } > SRAM
+
+  /DISCARD/ : { *(.ARM.exidx*) }
+}
+`,
+    errores: [
+      "section '.text' will not fit in region 'FLASH': overflowed by 26 bytes",
+      "section '.data' will not fit in region 'FLASH': overflowed by 60 bytes",
+    ],
+    secciones: [],
+    simbolos: {},
+    fallo: null,
+    variables: {},
+  },
+  'sram-descuadrada': {
+    programa: 'caja',
+    guion: `ENTRY(arrancar)
+
+MEMORY {
+  FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 128K
+  SRAM  (rwx) : ORIGIN = 0x20000001, LENGTH = 8K
+}
+
+tope_de_la_pila = ORIGIN(SRAM) + LENGTH(SRAM) - 1;
+
+SECTIONS {
+  .vectores : { KEEP(*(.vectores)) } > FLASH
+  .text     : { *(.text*) }          > FLASH
+  .rodata   : { *(.rodata*) }        > FLASH
+
+  .data : {
+    datos_inicio = .;
+    *(.data*)
+    . = ALIGN(4);
+    datos_fin = .;
+  } > SRAM AT > FLASH
+  datos_en_flash = LOADADDR(.data);
+
+  .bss (NOLOAD) : {
+    ceros_inicio = .;
+    *(.bss*) *(COMMON)
+    . = ALIGN(4);
+    ceros_fin = .;
+  } > SRAM
+
+  /DISCARD/ : { *(.ARM.exidx*) }
+}
+`,
+    errores: [],
+    secciones: [
+      ['.vectores', 0x08000000, 0x08000000, 8, true],
+      ['.text', 0x08000008, 0x08000008, 218, true],
+      ['.data', 0x20000004, 0x080000e8, 32, true],
+      ['.bss', 0x20000024, 0x20000024, 8, false],
+    ],
+    simbolos: {
+      vectores: 0x08000000,
+      paso: 0x08000008,
+      huella_de_la_caja: 0x0800003c,
+      main: 0x0800005c,
+      arrancar: 0x0800008c,
+      datos_en_flash: 0x080000e8,
+      caja: 0x20000004,
+      datos_inicio: 0x20000004,
+      pasos: 0x20000024,
+      datos_fin: 0x20000024,
+      ceros_inicio: 0x20000024,
+      huella: 0x20000028,
+      ceros_fin: 0x2000002c,
+      tope_de_la_pila: 0x20002000,
+    },
+    fallo: null,
+    variables: {
+      caja: [0x00000008, 0x00000008, 0x00000008],
+      'caja+4': [0xffffffff, 0xffffffff, 0xffffffff],
+      'caja+8': [0x00000007, 0x00000007, 0x00000007],
+      'caja+12': [0x00000001, 0x00000001, 0x00000001],
+      pasos: [0x0000000a, 0x0000000a, 0x0000000a],
+      huella: [0x0003bd5f, 0x0003bd5f, 0x0003bd5f],
+    },
+  },
   'ceros-que-viajan': {
     programa: 'caja',
     guion: `ENTRY(arrancar)

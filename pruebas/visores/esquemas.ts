@@ -50,6 +50,19 @@ const expectativa = z.discriminatedUnion('clase', [
   }),
 ]);
 
+/** Cómo seguir un ejemplo con el depurador: `ConfiguracionDeEjecucion`. */
+export const esquemaDeConfiguracionDeEjecucion = z.strictObject({
+  lenguaje: z.enum(['c', 'cpp', 'rust', 'python', 'java']),
+  preparar: z.exactOptional(noVacio),
+  programa: noVacio,
+  funciones: z.exactOptional(z.array(noVacio)),
+  region: z.exactOptional(noVacio),
+  instantes: z.exactOptional(z.int().min(1).max(5000)),
+  comentarios: z.exactOptional(
+    z.array(z.strictObject({ en: noVacio, archivo: z.exactOptional(noVacio), texto: noVacio })),
+  ),
+});
+
 export const esquemaDeManifiesto = z.strictObject({
   id: idEjemplo,
   titulo: noVacio,
@@ -59,6 +72,7 @@ export const esquemaDeManifiesto = z.strictObject({
     z.strictObject({ id: noVacio, titulo: noVacio, orden: noVacio, espera: expectativa }),
   ),
   determinista: z.boolean(),
+  ejecucion: z.exactOptional(esquemaDeConfiguracionDeEjecucion),
 });
 
 export const esquemaDeResultado = z.strictObject({
@@ -98,7 +112,12 @@ export const esquemaDeDato: z.ZodType<DatoEnMemoria> = z.strictObject({
 const marco = z.strictObject({
   id: noVacio,
   funcion: noVacio,
+  archivo: z.exactOptional(noVacio),
   linea: entero.positive(),
+  tramo: z.exactOptional(z.strictObject({ desde: entero, hasta: entero })),
+  guardados: z.exactOptional(
+    z.array(z.strictObject({ registro: noVacio, desplazamiento: entero, bytes: entero.positive() })),
+  ),
   datos: z.array(esquemaDeDato),
 });
 
@@ -118,11 +137,13 @@ const instante = z.strictObject({
   dinamica: z.array(
     z.strictObject({
       id: noVacio,
+      desplazamiento: z.exactOptional(entero.nonnegative()),
       bytes: entero.nonnegative(),
       estado: z.enum(['reservado', 'liberado']),
       contenido: z.array(esquemaDeDato),
     }),
   ),
+  devuelto: z.exactOptional(z.strictObject({ marco: noVacio, valor: texto, apuntaA: noVacio.nullable() })),
   salida: texto,
   comentario: texto.nullable(),
 });
@@ -133,6 +154,13 @@ export const esquemaDeEjecucion = z.strictObject({
   generado: noVacio,
   herramientas,
   instantes: z.tuple([instante], instante),
+  desenlace: z.exactOptional(
+    z.discriminatedUnion('clase', [
+      z.strictObject({ clase: z.literal('termina'), codigo: entero }),
+      z.strictObject({ clase: z.literal('muere-por'), senal: noVacio }),
+      z.strictObject({ clase: z.literal('se-corta') }),
+    ]),
+  ),
 });
 
 const tramo = z.strictObject({

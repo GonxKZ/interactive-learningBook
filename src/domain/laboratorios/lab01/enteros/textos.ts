@@ -18,7 +18,7 @@ import type {
   Operando,
   SucesoDeEnteros,
 } from './estado.ts';
-import { cuentaEfectiva, type Banderas } from './maquina.ts';
+import { cuentaEfectiva, type Bandera, type Banderas } from './maquina.ts';
 
 interface NombreDeOperacion {
   /** La instrucción de x86-64, o `null` si no hace falta ninguna. */

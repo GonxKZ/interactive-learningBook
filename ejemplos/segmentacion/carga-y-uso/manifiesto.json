@@ -20,8 +20,8 @@
     },
     {
       "id": "contar",
-      "titulo": "Los ciclos que calcula llvm-mca para el núcleo E31",
-      "orden": "for f in seguidas separadas; do echo \"$f\"; llvm-mca -mtriple=riscv32 -mcpu=sifive-e31 -iterations=1 -timeline $f.s | sed -n '/^Total Cycles/p;/^\\[0,/p'; echo; done",
+      "titulo": "Los ciclos que calcula llvm-mca para los dos núcleos",
+      "orden": "for nucleo in sifive-u54 sifive-u74; do for f in seguidas separadas; do echo \"$nucleo, $f\"; llvm-mca -mtriple=riscv64 -mcpu=$nucleo -iterations=1 -timeline $f.s | sed -n '/^Total Cycles/p;/^Dispatch Width/p;/^\\[0,/p'; echo; done; done",
       "espera": {
         "clase": "exito",
         "salida": {

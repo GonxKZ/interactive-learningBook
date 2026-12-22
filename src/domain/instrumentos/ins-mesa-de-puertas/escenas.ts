@@ -416,7 +416,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     horizonte: 5,
     fotogramas: [0, 5],
     prediccion: {
-      pregunta: 'Se ha pedido la Y de 6 y 3. ¿Qué hace mientras tanto el sumador de la ALU?',
+      pregunta: '¿Qué hace el sumador de la ALU mientras se le pide la Y de 6 y 3?',
       opciones: ['Se para y sus salidas quedan a 0', 'Sigue dando la suma, 9', 'Da también la Y, 2'],
       segun: 'esta-historia',
       correcta: ([final]) => [0, 9, 2].indexOf(loQueSuma(final.estado)),

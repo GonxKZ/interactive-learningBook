@@ -11,9 +11,9 @@ Llega una sola, al final, porque `c` necesitaba el sitio de `total`. Hasta ese m
 
 Escritura diferida (26 pasos)
 1. El núcleo lee `a[0]`
-   El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+   El núcleo lee `a[0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 1 entera. Son 240 ciclos.
 2. El núcleo lee `total`
-   El núcleo lee `total`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+   El núcleo lee `total`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 240 ciclos.
 3. El núcleo escribe en `total`
    El núcleo escribe 1 en `total`. Está en la L1d: 3 ciclos. En la memoria todavía vale 0.
 4. El núcleo lee `a[1]`
@@ -59,15 +59,15 @@ Escritura diferida (26 pasos)
 24. El núcleo escribe en `total`
    El núcleo escribe 36 en `total`. Está en la L1d: 3 ciclos. En la memoria todavía vale 0.
 25. El núcleo lee `b`
-   El núcleo lee `b`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera. Son 240 ciclos.
+   El núcleo lee `b`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera. Son 240 ciclos.
 26. El núcleo lee `c`
-   El núcleo lee `c`. No está en la L1d (fallo forzoso). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. La 0 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos.
+   El núcleo lee `c`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. La 0 baja a la memoria con lo que se había escrito en ella. Son 240 ciclos.
 
 Escritura directa (26 pasos)
 1. El núcleo lee `a[0]`
-   El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+   El núcleo lee `a[0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 1 entera. Son 240 ciclos.
 2. El núcleo lee `total`
-   El núcleo lee `total`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+   El núcleo lee `total`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 240 ciclos.
 3. El núcleo escribe en `total`
    El núcleo escribe 1 en `total`. Está en la L1d: 3 ciclos. Baja también a la memoria.
 4. El núcleo lee `a[1]`
@@ -113,6 +113,6 @@ Escritura directa (26 pasos)
 24. El núcleo escribe en `total`
    El núcleo escribe 36 en `total`. Está en la L1d: 3 ciclos. Baja también a la memoria.
 25. El núcleo lee `b`
-   El núcleo lee `b`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera. Son 240 ciclos.
+   El núcleo lee `b`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera. Son 240 ciclos.
 26. El núcleo lee `c`
-   El núcleo lee `c`. No está en la L1d (fallo forzoso). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+   El núcleo lee `c`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. Son 240 ciclos.

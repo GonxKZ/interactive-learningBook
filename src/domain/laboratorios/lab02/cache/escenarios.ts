@@ -5,10 +5,11 @@
  * Casi todas comparten una caché de juguete: cuatro líneas de 64 bytes en dos conjuntos de dos vías. Una
  * fila de una matriz de ocho por ocho `long` ocupa justo una línea, y así las cuentas se siguen a ojo.
  */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
 import { NIVELES_ZEN4, lineasDe } from '../comun/cache.ts';
 import type { ConfiguracionDeCache, Nivel, NivelDeAbajo } from '../comun/cache.ts';
-import { contar, numero } from '../comun/palabras.ts';
+import { contar } from '../comun/palabras.ts';
 import { DREPPER, OSTROVSKY } from './publicado.ts';
 import { prepararPrograma } from './programas.ts';
 import type { Programa } from './programas.ts';
@@ -91,7 +92,7 @@ const partirUnaDireccion: Escena = {
     correcta: ([{ estado }]) => Math.min(3, balance(estado).aciertos),
     explicacion: ([{ estado }]) => {
       const { aciertos, marcas, ultima } = balance(estado);
-      return `En ${numero(marcas.length)} lecturas hay ${contar(aciertos, 'acierto')}. La primera vez, \`a[5]\` está porque vino con \`a[3]\`, en la misma línea. La segunda ya no: \`a[35]\` y \`a[66]\` van al mismo conjunto que \`a[5]\`, que solo tiene dos vías, y la echaron. Es un ${NOMBRE_DE_MARCA[ultima]}, con sitio libre en otros conjuntos.`;
+      return `En ${numeroEscrito(marcas.length)} lecturas hay ${contar(aciertos, 'acierto')}. La primera vez, \`a[5]\` está porque vino con \`a[3]\`, en la misma línea. La segunda ya no: \`a[35]\` y \`a[66]\` van al mismo conjunto que \`a[5]\`, que solo tiene dos vías, y la echaron. Es un ${NOMBRE_DE_MARCA[ultima]}, con sitio libre en otros conjuntos.`;
     },
   },
 };
@@ -121,7 +122,7 @@ const porFilasOPorColumnas: Escena = {
       tramo(balance(columnas.estado).fallos / balance(filas.estado).fallos, [2, 4, 8]),
     explicacion: ([filas, columnas]) => {
       const [bien, mal] = [balance(filas.estado), balance(columnas.estado)];
-      return `Por filas hay ${contar(bien.fallos, 'fallo')}, uno por línea, y los otros siete números de cada línea ya están dentro cuando hacen falta. Por columnas hay ${numero(mal.fallos)}: cada número está en otra línea que el anterior, y al volver a la primera ya ha salido. En el modelo son ${numero(bien.ciclos)} ciclos contra ${numero(mal.ciclos)}. Ulrich Drepper lo midió en 2007 rellenando una matriz mucho mayor que la caché: ${DREPPER.matriz.filas} segundos por filas y ${DREPPER.matriz.columnas} por columnas.`;
+      return `Por filas hay ${contar(bien.fallos, 'fallo')}, uno por línea, y los otros siete números de cada línea ya están dentro cuando hacen falta. Por columnas hay ${numeroEscrito(mal.fallos)}: cada número está en otra línea que el anterior, y al volver a la primera ya ha salido. En el modelo son ${numeroEscrito(bien.ciclos)} ciclos contra ${numeroEscrito(mal.ciclos)}. Ulrich Drepper lo midió en 2007 rellenando una matriz mucho mayor que la caché: ${DREPPER.matriz.filas} segundos por filas y ${DREPPER.matriz.columnas} por columnas.`;
     },
   },
 };
@@ -180,7 +181,7 @@ const cuatroRecorridos: Escena = {
       return tramo(Math.max(...pedidas) / Math.min(...pedidas), [2, 4, 8]);
     },
     explicacion: ([{ estado }]) => {
-      const lineas = (indice: number): string => numero(balance(estado, indice).deMemoria);
+      const lineas = (indice: number): string => numeroEscrito(balance(estado, indice).deMemoria);
       return `Por filas se traen ${lineas(0)} líneas; de cuatro en cuatro, ${lineas(1)}; siguiendo punteros, ${lineas(3)}; por columnas, ${lineas(2)}, una por cada número. El modelo cobra lo mismo por cada línea que trae. Un núcleo de verdad se adelanta y pide las que puede prever, y con punteros barajados no hay nada que prever. En un Pentium 4, Drepper midió unos ${DREPPER.lista.enOrden} ciclos por nodo con la lista en orden y más de ${DREPPER.lista.barajada} con ella barajada.`;
     },
   },
@@ -223,7 +224,7 @@ const ochoQueSeEstorban: Escena = {
     },
     explicacion: ([{ estado }]) => {
       const { cuantas } = balance(estado);
-      return `Las nueve direcciones tienen iguales los bits que eligen el conjunto, así que van todas al mismo, que tiene ${numero(L1D_REAL.vias)} vías. Cada una echa justo a la que hará falta después, y salen ${numero(cuantas('conflicto'))} fallos de conflicto con ${numero(lineasDe(L1D_REAL) - L1D_REAL.vias)} huecos libres. Lo que evita un desastre es la L2, que conserva las nueve.`;
+      return `Las nueve direcciones tienen iguales los bits que eligen el conjunto, así que van todas al mismo, que tiene ${numeroEscrito(L1D_REAL.vias)} vías. Cada una echa justo a la que hará falta después, y salen ${numeroEscrito(cuantas('conflicto'))} fallos de conflicto con ${numeroEscrito(lineasDe(L1D_REAL) - L1D_REAL.vias)} huecos libres. Lo que evita un desastre es la L2, que conserva las nueve.`;
     },
   },
 };
@@ -248,7 +249,7 @@ const elSaltoDe64: Escena = {
       tramo(balance(todos.estado).deMemoria / balance(pocos.estado).deMemoria, [4, 16]),
     explicacion: ([todos, pocos]) => {
       const [muchos, menos] = [balance(todos.estado), balance(pocos.estado)];
-      return `Los dos traen ${contar(muchos.deMemoria, 'línea')}, porque en 64 bytes caben 16 números de 4 y traer uno es traerlos todos. El primero espera ${numero(muchos.ciclos)} ciclos y el segundo ${numero(menos.ciclos)}. Igor Ostrovsky lo probó en 2010 multiplicando por 3 los números de una lista de 256 MiB: ${OSTROVSKY.todos} milisegundos si los multiplicaba todos y ${OSTROVSKY.unoDeCada16} si solo uno de cada 16.`;
+      return `Los dos traen ${contar(muchos.deMemoria, 'línea')}, porque en 64 bytes caben 16 números de 4 y traer uno es traerlos todos. El primero espera ${numeroEscrito(muchos.ciclos)} ciclos y el segundo ${numeroEscrito(menos.ciclos)}. Igor Ostrovsky lo probó en 2010 multiplicando por 3 los números de una lista de 256 MiB: ${OSTROVSKY.todos} milisegundos si los multiplicaba todos y ${OSTROVSKY.unoDeCada16} si solo uno de cada 16.`;
     },
   },
 };
@@ -281,7 +282,7 @@ const tresMotivosParaFallar: Escena = {
     correcta: ([{ estado }]) => MOTIVOS.indexOf(balance(estado).ultima),
     explicacion: ([{ estado }]) => {
       const { cuantas, ultima } = balance(estado);
-      return `La caché sin conjuntos tampoco la tiene: desde que se leyó \`a[16]\` se han pedido otras cinco líneas, y solo caben cuatro. Es un ${NOMBRE_DE_MARCA[ultima]}. Cuando se repitió \`a[0]\`, en cambio, la caché sin conjuntos sí la tenía, y ese fue de conflicto. En total hay ${contar(cuantas('primera-vez'), 'fallo forzoso', 'fallos forzosos')}, ${numero(cuantas('conflicto'))} de conflicto y ${numero(cuantas('capacidad'))} de capacidad.`;
+      return `La caché sin conjuntos tampoco la tiene: desde que se leyó \`a[16]\` se han pedido otras cinco líneas, y solo caben cuatro. Es un ${NOMBRE_DE_MARCA[ultima]}. Cuando se repitió \`a[0]\`, en cambio, la caché sin conjuntos sí la tenía, y ese fue de conflicto. En total hay ${contar(cuantas('primera-vez'), 'fallo obligatorio', 'fallos obligatorios')}, ${numeroEscrito(cuantas('conflicto'))} de conflicto y ${numeroEscrito(cuantas('capacidad'))} de capacidad.`;
     },
   },
 };
@@ -307,7 +308,7 @@ const escribirSinPrisa: Escena = {
     correcta: ([diferida]) => tramo(balance(diferida.estado).escrituras, [1, 2]),
     explicacion: ([diferida, directa]) => {
       const [una, otra] = [balance(diferida.estado).escrituras, balance(directa.estado).escrituras];
-      return `Llega ${una === 1 ? 'una sola' : numero(una)}, al final, porque \`c\` necesitaba el sitio de \`total\`. Hasta ese momento la memoria decía que el total era 0. Con escritura directa llegan ${numero(otra)}, una por vuelta: la memoria está siempre al día y, a cambio, cada escritura ocupa el camino hasta ella.`;
+      return `Llega ${una === 1 ? 'una sola' : numeroEscrito(una)}, al final, porque \`c\` necesitaba el sitio de \`total\`. Hasta ese momento la memoria decía que el total era 0. Con escritura directa llegan ${numeroEscrito(otra)}, una por vuelta: la memoria está siempre al día y, a cambio, cada escritura ocupa el camino hasta ella.`;
     },
   },
 };
@@ -344,7 +345,7 @@ const porBloques: Escena = {
     },
     explicacion: ([entero, bloques]) => {
       const [sin, con] = [balance(entero.estado), balance(bloques.estado)];
-      return `Fila por columna trae ${numero(sin.deMemoria)} líneas con ${numero(sin.marcas.length)} accesos, y por bloques ${numero(con.deMemoria)} con ${numero(con.marcas.length)}. Una columna de \`b\` toca ocho líneas y en la caché caben ocho en total, contando las de \`a\` y \`c\`, así que al empezar la columna siguiente ya no están. Un bloque de 4 por 4 toca cuatro, y ahí siguen hasta que se han usado con las ocho filas de \`a\`. Drepper multiplicó en 2007 dos matrices de ${DREPPER.producto.lado} por ${DREPPER.producto.lado}, y por bloques tardó el ${DREPPER.producto.porBloques} % de lo que tardaba sin ellos.`;
+      return `Fila por columna trae ${numeroEscrito(sin.deMemoria)} líneas con ${numeroEscrito(sin.marcas.length)} accesos, y por bloques ${numeroEscrito(con.deMemoria)} con ${numeroEscrito(con.marcas.length)}. Una columna de \`b\` toca ocho líneas y en la caché caben ocho en total, contando las de \`a\` y \`c\`, así que al empezar la columna siguiente ya no están. Un bloque de 4 por 4 toca cuatro, y ahí siguen hasta que se han usado con las ocho filas de \`a\`. Drepper multiplicó en 2007 dos matrices de ${DREPPER.producto.lado} por ${DREPPER.producto.lado}, y por bloques tardó el ${DREPPER.producto.porBloques} % de lo que tardaba sin ellos.`;
     },
   },
 };
@@ -370,7 +371,7 @@ const persecucionDePunteros: Escena = {
     correcta: ([cadena, array]) =>
       tramo(balance(cadena.estado).fallos / balance(array.estado).fallos, [4, 16]),
     explicacion: ([cadena, array]) =>
-      `La lista falla ${numero(balance(cadena.estado).fallos)} veces, una por nodo, y el array ${numero(balance(array.estado).fallos)}: cada nodo ocupa una línea entera, y del array caben 16 números en una. Además, con la lista el núcleo no puede adelantar trabajo, porque hasta que no llega un nodo no sabe dónde está el siguiente. Los ${numero(MEMORIA)} ciclos que cuesta aquí la memoria se midieron así, siguiendo una cadena de punteros.`,
+      `La lista falla ${numeroEscrito(balance(cadena.estado).fallos)} veces, una por nodo, y el array ${numeroEscrito(balance(array.estado).fallos)}: cada nodo ocupa una línea entera, y del array caben 16 números en una. Además, con la lista el núcleo no puede adelantar trabajo, porque hasta que no llega un nodo no sabe dónde está el siguiente. Los ${numeroEscrito(MEMORIA)} ciclos que cuesta aquí la memoria se midieron así, siguiendo una cadena de punteros.`,
   },
 };
 
@@ -394,7 +395,7 @@ const transponerATeselas: Escena = {
     correcta: ([entero, teselas]) =>
       tramo(balance(entero.estado).fallos / balance(teselas.estado).fallos, [2, 4]),
     explicacion: ([entero, teselas]) =>
-      `Fila a fila hay ${contar(balance(entero.estado).fallos, 'fallo')} y con teselas ${numero(balance(teselas.estado).fallos)}. Una tesela de 4 por 4 toca cuatro líneas de \`a\` y cuatro de \`b\`, que son las ocho que caben, y ninguna sale hasta que se ha copiado entera.`,
+      `Fila a fila hay ${contar(balance(entero.estado).fallos, 'fallo')} y con teselas ${numeroEscrito(balance(teselas.estado).fallos)}. Una tesela de 4 por 4 toca cuatro líneas de \`a\` y cuatro de \`b\`, que son las ocho que caben, y ninguna sale hasta que se ha copiado entera.`,
   },
 };
 

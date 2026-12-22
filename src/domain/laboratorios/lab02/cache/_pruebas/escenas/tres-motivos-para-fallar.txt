@@ -8,22 +8,22 @@ Al lado de la caché hay otra igual de grande y sin conjuntos, que recibe las mi
   ( ) La echó otra de su conjunto, y en otro hueco habría seguido
   ( ) No falla
 
-La caché sin conjuntos tampoco la tiene: desde que se leyó `a[16]` se han pedido otras cinco líneas, y solo caben cuatro. Es un fallo de capacidad. Cuando se repitió `a[0]`, en cambio, la caché sin conjuntos sí la tenía, y ese fue de conflicto. En total hay 6 fallos forzosos, 1 de conflicto y 1 de capacidad.
+La caché sin conjuntos tampoco la tiene: desde que se leyó `a[16]` se han pedido otras cinco líneas, y solo caben cuatro. Es un fallo de capacidad. Cuando se repitió `a[0]`, en cambio, la caché sin conjuntos sí la tenía, y ese fue de conflicto. En total hay 6 fallos obligatorios, 1 de conflicto y 1 de capacidad.
 
 Historia (8 pasos)
 1. El núcleo lee `a[0]`
-   El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+   El núcleo lee `a[0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 240 ciclos.
 2. El núcleo lee `a[16]`
-   El núcleo lee `a[16]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera. Son 240 ciclos.
+   El núcleo lee `a[16]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera. Son 240 ciclos.
 3. El núcleo lee `a[32]`
-   El núcleo lee `a[32]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+   El núcleo lee `a[32]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. Son 240 ciclos.
 4. El núcleo lee `a[0]`
    El núcleo lee `a[0]`. No está en la L1d (fallo de conflicto). De la memoria llega la línea 0 entera, que ocupa el sitio de la 2. Son 240 ciclos.
 5. El núcleo lee `a[8]`
-   El núcleo lee `a[8]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+   El núcleo lee `a[8]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 1 entera. Son 240 ciclos.
 6. El núcleo lee `a[24]`
-   El núcleo lee `a[24]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 3 entera. Son 240 ciclos.
+   El núcleo lee `a[24]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 3 entera. Son 240 ciclos.
 7. El núcleo lee `a[40]`
-   El núcleo lee `a[40]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 5 entera, que ocupa el sitio de la 1. Son 240 ciclos.
+   El núcleo lee `a[40]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 5 entera, que ocupa el sitio de la 1. Son 240 ciclos.
 8. El núcleo lee `a[16]`
    El núcleo lee `a[16]`. No está en la L1d (fallo de capacidad). De la memoria llega la línea 2 entera, que ocupa el sitio de la 4. Son 240 ciclos.

@@ -1,0 +1,55 @@
+{
+  "id": "leer-otros-lenguajes/vel-mal-escrita",
+  "huella": "7166324d70d5964aa3925cc46f1ee93b3f578e12c21e0755e08936ed7604d3d2",
+  "huellas": {
+    "manifiesto": "54d7e253b271ae5ccdee29b5a83e0f4facc789a2463cbe464e2d2f7907e8fc80",
+    "archivos": [
+      {
+        "nombre": "acelerar.py",
+        "huella": "baba708efec172d6649d8bf120c65158ae10d9052d6981cdb9d10245b95bb58b"
+      },
+      {
+        "nombre": "Acelerar.java",
+        "huella": "b88994cb62d67ce130ab6653693fc2cc972e274eefd79c13fd8b8cc7ef7ca5a7"
+      },
+      {
+        "nombre": "acelerar.rs",
+        "huella": "b50775e3b09aa09541ce46f4980173ae1ff1c7abcc5183104e9da1189935330b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:55.313Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 acelerar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n{'x': 9, 'v': 3, 'vel': 10}\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Acelerar.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Acelerar.java:9: error: cannot find symbol\n        p.vel = 10;\n         ^\n  symbol:   variable vel\n  location: variable p of type Particula\n1 error\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 acelerar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0609]: no field `vel` on type `Particula`\n --> acelerar.rs:8:7\n  |\n8 |     p.vel = 10;\n  |       ^^^ unknown field\n  |\n  = note: available fields are: `x`, `v`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0609`.\n"
+    }
+  ]
+}

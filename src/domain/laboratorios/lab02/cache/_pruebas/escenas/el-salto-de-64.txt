@@ -45,34 +45,34 @@ Todos los números (16 pasos)
 
 Uno de cada 16 (16 pasos)
 1. El núcleo lee `a[0]`
-   El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 240 ciclos.
+   El núcleo lee `a[0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 240 ciclos.
 2. El núcleo lee `a[16]`
-   El núcleo lee `a[16]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 240 ciclos.
+   El núcleo lee `a[16]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 1 entera. Son 240 ciclos.
 3. El núcleo lee `a[32]`
-   El núcleo lee `a[32]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera. Son 240 ciclos.
+   El núcleo lee `a[32]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera. Son 240 ciclos.
 4. El núcleo lee `a[48]`
-   El núcleo lee `a[48]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 3 entera. Son 240 ciclos.
+   El núcleo lee `a[48]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 3 entera. Son 240 ciclos.
 5. El núcleo lee `a[64]`
-   El núcleo lee `a[64]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. Son 240 ciclos.
+   El núcleo lee `a[64]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. Son 240 ciclos.
 6. El núcleo lee `a[80]`
-   El núcleo lee `a[80]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 5 entera, que ocupa el sitio de la 1. Son 240 ciclos.
+   El núcleo lee `a[80]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 5 entera, que ocupa el sitio de la 1. Son 240 ciclos.
 7. El núcleo lee `a[96]`
-   El núcleo lee `a[96]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 6 entera, que ocupa el sitio de la 2. Son 240 ciclos.
+   El núcleo lee `a[96]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 6 entera, que ocupa el sitio de la 2. Son 240 ciclos.
 8. El núcleo lee `a[112]`
-   El núcleo lee `a[112]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 7 entera, que ocupa el sitio de la 3. Son 240 ciclos.
+   El núcleo lee `a[112]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 7 entera, que ocupa el sitio de la 3. Son 240 ciclos.
 9. El núcleo lee `a[128]`
-   El núcleo lee `a[128]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 8 entera, que ocupa el sitio de la 4. Son 240 ciclos.
+   El núcleo lee `a[128]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 8 entera, que ocupa el sitio de la 4. Son 240 ciclos.
 10. El núcleo lee `a[144]`
-   El núcleo lee `a[144]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 9 entera, que ocupa el sitio de la 5. Son 240 ciclos.
+   El núcleo lee `a[144]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 9 entera, que ocupa el sitio de la 5. Son 240 ciclos.
 11. El núcleo lee `a[160]`
-   El núcleo lee `a[160]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 10 entera, que ocupa el sitio de la 6. Son 240 ciclos.
+   El núcleo lee `a[160]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 10 entera, que ocupa el sitio de la 6. Son 240 ciclos.
 12. El núcleo lee `a[176]`
-   El núcleo lee `a[176]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 11 entera, que ocupa el sitio de la 7. Son 240 ciclos.
+   El núcleo lee `a[176]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 11 entera, que ocupa el sitio de la 7. Son 240 ciclos.
 13. El núcleo lee `a[192]`
-   El núcleo lee `a[192]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 12 entera, que ocupa el sitio de la 8. Son 240 ciclos.
+   El núcleo lee `a[192]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 12 entera, que ocupa el sitio de la 8. Son 240 ciclos.
 14. El núcleo lee `a[208]`
-   El núcleo lee `a[208]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 13 entera, que ocupa el sitio de la 9. Son 240 ciclos.
+   El núcleo lee `a[208]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 13 entera, que ocupa el sitio de la 9. Son 240 ciclos.
 15. El núcleo lee `a[224]`
-   El núcleo lee `a[224]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 14 entera, que ocupa el sitio de la 10. Son 240 ciclos.
+   El núcleo lee `a[224]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 14 entera, que ocupa el sitio de la 10. Son 240 ciclos.
 16. El núcleo lee `a[240]`
-   El núcleo lee `a[240]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 15 entera, que ocupa el sitio de la 11. Son 240 ciclos.
+   El núcleo lee `a[240]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 15 entera, que ocupa el sitio de la 11. Son 240 ciclos.

@@ -76,7 +76,7 @@ describe('un acceso, movimiento a movimiento', () => {
     const { textos } = hacer(inicio, ...veces(5, 'movimiento'));
     expect(textos).toEqual([
       'El núcleo pide `a[0][0]`, en la dirección `0x000`. Es el byte 0 de la línea 0, y esa línea solo puede estar en el conjunto 0.',
-      'En el conjunto 0 de la L1d no está la línea 0. Fallo forzoso: es la primera vez que alguien pide esa línea.',
+      'En el conjunto 0 de la L1d no está la línea 0. Fallo obligatorio: es la primera vez que alguien pide esa línea.',
       'En el conjunto 0 de la L1d está libre la vía 0, y ahí irá la línea.',
       'Llega de la memoria la línea 0 entera, 64 bytes, a la vía 0 de la L1d: de `a[0][0]` a `a[0][7]`.',
       'El núcleo recibe `a[0][0]`, que vale 0, y la suma llega a 0. Son 100 ciclos, porque el dato estaba en la memoria.',
@@ -150,7 +150,7 @@ describe('una vuelta entera del bucle', () => {
     );
     expect(motorDeCache.describir({ tipo: 'vuelta' }, inicio)).toBe('El núcleo lee `a[0]`');
     expect(hacer(inicio, { tipo: 'vuelta' }).textos).toEqual([
-      'El núcleo lee `a[0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 100 ciclos.',
+      'El núcleo lee `a[0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 100 ciclos.',
     ]);
   });
 
@@ -176,8 +176,8 @@ describe('las escrituras', () => {
 
     const { estado: alFinal, textos: ultimos } = hacer(estado, ...veces(2, 'acceso'));
     expect(ultimos).toEqual([
-      'El núcleo lee `b`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera. Son 100 ciclos.',
-      'El núcleo lee `c`. No está en la L1d (fallo forzoso). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. La 0 baja a la memoria con lo que se había escrito en ella. Son 100 ciclos.',
+      'El núcleo lee `b`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera. Son 100 ciclos.',
+      'El núcleo lee `c`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 4 entera, que ocupa el sitio de la 0. La 0 baja a la memoria con lo que se había escrito en ella. Son 100 ciclos.',
     ]);
     expect(valorDe(alFinal, 'memoria/linea-0/dato-0')).toBe('36');
     expect(valorDe(alFinal, 'nivel-1/copia-0')).toBeUndefined();
@@ -200,7 +200,7 @@ describe('las escrituras', () => {
     );
     const { estado, textos } = hacer(inicio, { tipo: 'escribir', carril: 0, direccion: 8, valor: 70 });
     expect(textos).toEqual([
-      'El núcleo escribe 70 en `a[0][1]`. No está en la L1d (fallo forzoso). La escritura sigue de largo hasta la memoria. Son 100 ciclos.',
+      'El núcleo escribe 70 en `a[0][1]`. No está en la L1d (fallo obligatorio). La escritura sigue de largo hasta la memoria. Son 100 ciclos.',
     ]);
     expect(valorDe(estado, 'memoria/linea-0/dato-1')).toBe('70');
     expect(valorDe(estado, 'nivel-1')).toBe('0 de 4 líneas');
@@ -246,8 +246,8 @@ describe('las peticiones del lector', () => {
   it('leen cualquier byte, con o sin dato, y no tocan la suma ni el programa', () => {
     const { estado, textos } = hacer(inicio, leer(72), leer(140));
     expect(textos).toEqual([
-      'El núcleo lee `a[1][1]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 1 entera. Son 100 ciclos.',
-      'El núcleo lee el byte `0x08c`. No está en la L1d (fallo forzoso). De la memoria llega la línea 2 entera. Son 100 ciclos.',
+      'El núcleo lee `a[1][1]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 1 entera. Son 100 ciclos.',
+      'El núcleo lee el byte `0x08c`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 2 entera. Son 100 ciclos.',
     ]);
     expect(estado.carriles[0]).toMatchObject({ suma: 0, empezados: 0 });
   });
@@ -337,8 +337,8 @@ describe('varios programas a la vez', () => {
   it('dice de quién habla, y sus piezas llevan el nombre del carril', () => {
     const { estado, textos } = hacer(motorDeCache.iniciar(configuracion), ...veces(2, 'acceso'));
     expect(textos).toEqual([
-      'Por filas: el núcleo lee `a[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 100 ciclos.',
-      'Por columnas: el núcleo lee `a[0][0]`. No está en la L1d (fallo forzoso). De la memoria llega la línea 0 entera. Son 100 ciclos.',
+      'Por filas: el núcleo lee `a[0][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 100 ciclos.',
+      'Por columnas: el núcleo lee `a[0][0]`. No está en la L1d (fallo obligatorio). De la memoria llega la línea 0 entera. Son 100 ciclos.',
     ]);
     expect(motorDeCache.piezas(estado)).toEqual(['carril-1', 'carril-2']);
     expect(valorDe(estado, 'carril-2')).toBe('1 de 64 accesos, 1 fallo, 100 ciclos');

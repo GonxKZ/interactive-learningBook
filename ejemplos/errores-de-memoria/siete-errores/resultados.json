@@ -1,0 +1,100 @@
+{
+  "id": "errores-de-memoria/siete-errores",
+  "huella": "2051af9b359debd9e0addb150acfdc17545a02912e130e0c531d9d7a85565c49",
+  "huellas": {
+    "manifiesto": "6f15b8db4d03cd897ea9eb017c7f034b50219ba6c13faa315ce8ea72b848922e",
+    "archivos": [
+      {
+        "nombre": "de-menos.c",
+        "huella": "26698f3e660b0ec996b5d26b17421740c49d8e21096aabe5ad36e326b5358bb6"
+      },
+      {
+        "nombre": "no-liberar.c",
+        "huella": "3da3c923fa9fa739abe8357906f6aabf920284392cf9e189f425bcdd33f191e5"
+      },
+      {
+        "nombre": "sin-valor.c",
+        "huella": "bad5eccaf3bfbde47e84ddb98b3d188d8f2193fdc7b624e7a099a08e69a54906"
+      },
+      {
+        "nombre": "antes-de-tiempo.c",
+        "huella": "c592c65df59e473363ac47d3e3059e2032c2427b1eb020a7888ac83372ee6918"
+      },
+      {
+        "nombre": "dos-veces.c",
+        "huella": "2ec2ce63b578126fe6ecc029bebcc026bcb3743fc2c667d93e348ab3f5512327"
+      },
+      {
+        "nombre": "olvidar.c",
+        "huella": "2d66bc8ba9b108d1f2a4a8d7b7db23a37ccefae6a85b704c82808aafbc3cc989"
+      },
+      {
+        "nombre": "lo-que-no-toca.c",
+        "huella": "90f478ee835950cfc39a0845427d2fb841a0debcd554c49f450c56615b19e385"
+      },
+      {
+        "nombre": "avisos.sh",
+        "huella": "b700f3a62365e2fff33ac5e2cbf0cb85afd13d6153bccd4a377dd947a57f6e28"
+      },
+      {
+        "nombre": "correr.sh",
+        "huella": "ecb6799c4091bdd72e131a602090847ed1dcda5ea57b5a579263bcc221533771"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:19:07.474Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "./avisos.sh gcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-menos         (nada)\nno-liberar       (nada)\nsin-valor        (nada)\nantes-de-tiempo  (nada)\ndos-veces        (nada)\nolvidar          (nada)\nlo-que-no-toca   -Wfree-nonheap-object \n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "./avisos.sh clang",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-menos         (nada)\nno-liberar       (nada)\nsin-valor        (nada)\nantes-de-tiempo  (nada)\ndos-veces        (nada)\nolvidar          (nada)\nlo-que-no-toca   (nada)\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-wall",
+      "orden": "./avisos.sh gcc -Wall",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-menos         (nada)\nno-liberar       (nada)\nsin-valor        -Wuninitialized \nantes-de-tiempo  -Wuse-after-free \ndos-veces        -Wuse-after-free \nolvidar          -Wuninitialized \nlo-que-no-toca   -Wfree-nonheap-object \n",
+      "errores": ""
+    },
+    {
+      "id": "clang-wall",
+      "orden": "./avisos.sh clang -Wall",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-menos         (nada)\nno-liberar       (nada)\nsin-valor        (nada)\nantes-de-tiempo  (nada)\ndos-veces        (nada)\nolvidar          -Wuninitialized \nlo-que-no-toca   (nada)\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "./avisos.sh gcc -fanalyzer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-menos         -Wanalyzer-out-of-bounds -Wanalyzer-possible-null-dereference \nno-liberar       -Wanalyzer-malloc-leak -Wanalyzer-possible-null-argument \nsin-valor        -Wanalyzer-use-of-uninitialized-value \nantes-de-tiempo  -Wanalyzer-possible-null-dereference -Wanalyzer-use-after-free \ndos-veces        -Wanalyzer-double-free \nolvidar          -Wanalyzer-use-of-uninitialized-value \nlo-que-no-toca   -Wanalyzer-possible-null-argument -Wfree-nonheap-object \n",
+      "errores": ""
+    },
+    {
+      "id": "correr",
+      "orden": "./correr.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de-menos         termina con 0\nno-liberar       termina con 0\nsin-valor        termina con 0\nantes-de-tiempo  termina con 0\ndos-veces        termina con 134\nolvidar          termina con 139\nlo-que-no-toca   termina con 134\n",
+      "errores": ""
+    }
+  ]
+}

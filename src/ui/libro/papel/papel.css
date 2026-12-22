@@ -457,6 +457,8 @@
     position: relative;
     display: grid;
     perspective: 90rem;
+    /* A la altura de la bisagra: levantada del todo, la hoja queda de canto. */
+    perspective-origin: 50% 0;
   }
 
   .solapa > * {

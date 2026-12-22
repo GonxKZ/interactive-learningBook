@@ -19,7 +19,7 @@ export interface GestosDeLienzo {
   readonly alTocar: (cual: number, evento: MouseEvent<HTMLElement>) => void;
   readonly alPasar: (evento: PointerEvent<HTMLElement>) => void;
   readonly alSalir: () => void;
-  readonly alTeclear: (cual: number, evento: KeyboardEvent<HTMLElement>) => void;
+  readonly alTeclear: (evento: KeyboardEvent<HTMLElement>) => void;
 }
 
 interface PropsDeAviso {
@@ -190,9 +190,7 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
                 }}
                 onPointerOver={gestos.alPasar}
                 onPointerLeave={gestos.alSalir}
-                onKeyDown={(evento) => {
-                  gestos.alTeclear(cual, evento);
-                }}
+                onKeyDown={gestos.alTeclear}
               >
                 <Vista
                   estado={instante.estado}

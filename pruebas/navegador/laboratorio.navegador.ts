@@ -85,14 +85,18 @@ test('a medio paso el dato va de camino, y el valor no cambia hasta que llega', 
   await arrastrar(page, comparado, 0, 0.05);
   await expect(sinCerrojo.locator('.banco-dato')).toHaveText('0');
   await expect(copia).toHaveText('–');
-  const [dato, salida, llegada] = await Promise.all([
-    sinCerrojo.locator('.banco-dato').boundingBox(),
-    pieza(sinCerrojo, 'cuenta').boundingBox(),
-    copia.boundingBox(),
-  ]);
-  if (dato === null || salida === null || llegada === null) throw new Error('Falta algo por dibujar');
-  expect(dato.y).toBeGreaterThan(llegada.y);
-  expect(dato.y).toBeLessThan(salida.y + salida.height);
+  const centro = async (donde: Locator) => {
+    const caja = await donde.boundingBox();
+    if (caja === null) throw new Error('Falta algo por dibujar');
+    return { x: caja.x + caja.width / 2, y: caja.y + caja.height / 2 };
+  };
+  const dato = await centro(sinCerrojo.locator('.banco-dato'));
+  const salida = await centro(pieza(sinCerrojo, 'cuenta').locator('[data-valor]'));
+  const llegada = await centro(copia);
+  const lejos = (a: typeof dato, b: typeof dato) => Math.hypot(a.x - b.x, a.y - b.y);
+  expect(lejos(dato, salida)).toBeGreaterThan(2);
+  expect(lejos(dato, llegada)).toBeGreaterThan(2);
+  expect(Math.max(lejos(dato, salida), lejos(dato, llegada))).toBeLessThan(lejos(salida, llegada));
 
   // En la otra historia, el cerrojo va de la memoria al hilo por encima de lo que cruza.
   const cerrojo = pieza(comparado.locator('.banco__historia').first(), 'cerrojo');
@@ -317,7 +321,7 @@ for (const ancho of ANCHOS) {
     // Un dedo necesita 24 píxeles por lo menos (WCAG 2.5.8). Las palabras que se tocan van dentro de una frase.
     const pequenos = await page
       .locator('.banco-marco :is(button:not(.toque), .lengueta, .tira__lengueta)')
-      .evaluateAll((partes) =>
+      .evaluateAll((partes: HTMLElement[]) =>
         partes
           .map((parte) => ({ clase: parte.className, caja: parte.getBoundingClientRect() }))
           .filter(({ caja }) => caja.width > 0 && Math.min(caja.width, caja.height) < 24)

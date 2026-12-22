@@ -1,13 +1,26 @@
 @layer componentes {
+  /* En un teléfono, la cuenta va arriba y los dos hilos cuelgan de ella; con sitio, queda en medio. */
   .muestra-hilos {
     display: grid;
-    gap: var(--e4);
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e3) var(--e4);
+    grid-template: 'memoria memoria' auto 'uno dos' auto / repeat(2, minmax(0, 1fr));
   }
 
-  @container vista (min-width: 32rem) {
+  .muestra-hilo:first-child {
+    grid-area: uno;
+  }
+
+  .muestra-hilo:last-child {
+    grid-area: dos;
+  }
+
+  .muestra-memoria {
+    grid-area: memoria;
+  }
+
+  @container vista (min-width: 26rem) {
     .muestra-hilos {
-      grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 1fr);
+      grid-template: 'uno memoria dos' auto / minmax(0, 1fr) 6rem minmax(0, 1fr);
     }
   }
 

@@ -12,11 +12,6 @@
     font: calc(0.9 * var(--cuerpo-prosa)) / 1.45 var(--letra-prosa);
   }
 
-  /* Una simulación sin dibujar todavía no ocupa sitio. */
-  .banco-marco[data-sin-dibujo='true'] {
-    display: none;
-  }
-
   :where(.banco-marco) :where(button, input, select, textarea) {
     box-sizing: border-box;
   }
@@ -215,6 +210,10 @@
     font-weight: var(--peso-fuerte);
   }
 
+  .banco-marco .lenguetas:has(+ .banco) {
+    margin-block-end: var(--e4);
+  }
+
   /* — La hoja desplegada ————————————————————————————————————————————————— */
 
   .banco__hoja {
@@ -281,6 +280,51 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /*
+   * En un teléfono, el pie pasa a la página siguiente y el dibujo solo comparte la suya con la tira. Si hay dos
+   * historias, cada una va entera en su página.
+   */
+  @container banco (max-width: 24rem) {
+    .banco__hoja {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 7.5rem);
+    }
+
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      break-inside: auto;
+    }
+
+    .banco__historia {
+      break-inside: avoid;
+    }
+  }
+
+  /* Dos historias se comparan de un vistazo: una en cada cara, y el pliegue las separa. */
+  @container banco (min-width: 28rem) {
+    .banco__historias[data-dos] {
+      position: relative;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--pliegue);
+      --pliegue: var(--e5);
+    }
+
+    /* Una raya de sombra y otra de luz, que se pierden al llegar a la tira. */
+    .banco__historias[data-dos]::before {
+      content: '';
+      position: absolute;
+      inset-block: calc(-1 * var(--hueco)) 0;
+      inset-inline-start: calc(50% - var(--pliegue) / 2);
+      inline-size: var(--pliegue);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--sombra-leve) calc(50% - 1px),
+        var(--brillo-de-papel) 50%,
+        transparent
+      );
+      mask: linear-gradient(#000 80%, transparent);
+    }
+  }
+
   @container banco (min-width: 34rem) {
     .banco__hoja {
       --hueco: var(--e5);
@@ -288,8 +332,8 @@
   }
 
   /*
-   * A doble página, lo que se lee va al margen y el dibujo se lleva el resto. Con dos historias necesita todo el
-   * ancho: cada una ocupa una cara y el pliegue las separa.
+   * A doble página, lo que se lee va al margen y el dibujo se lleva el resto, salvo que haya dos historias, que
+   * necesitan todo el ancho.
    */
   @container banco (min-width: 46rem) {
     .banco:not([data-dos]) {
@@ -303,26 +347,7 @@
     }
 
     .banco__historias[data-dos] {
-      position: relative;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--e7);
-    }
-
-    /* El pliegue: una raya de sombra y otra de luz, que se pierden al llegar a la tira. */
-    .banco__historias[data-dos]::before {
-      content: '';
-      position: absolute;
-      inset-block: calc(-1 * var(--hueco)) 0;
-      inset-inline-start: calc(50% - 1rem);
-      inline-size: 2rem;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        var(--sombra-leve) calc(50% - 1px),
-        var(--brillo-de-papel) 50%,
-        transparent
-      );
-      mask: linear-gradient(#000 80%, transparent);
+      --pliegue: var(--e7);
     }
 
     /* Cada relato, debajo de su dibujo: al primero le quita sitio la rueda. */

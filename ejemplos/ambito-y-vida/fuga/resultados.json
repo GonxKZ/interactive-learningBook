@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/fuga",
+  "huella": "c5bc2c7b89f0df08e5163ec1c3e0145d96c794ad87bf52d9e3349e1b45820016",
+  "huellas": {
+    "manifiesto": "86af8e9e08ce8978fea33676e0e31f8a083e063c53810999411ae11aea3c857e",
+    "archivos": [
+      {
+        "nombre": "fuga.c",
+        "huella": "f6e87a73065cf470f2ed063deed6c4d850a9586535da73f8fbfa285087b98d02"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:41.234Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "detectar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address fuga.c -o fuga && ./fuga",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "\n=================================================================\n==‹pid›==ERROR: LeakSanitizer: detected memory leaks\n\nDirect leak of 300 byte(s) in 3 object(s) allocated from:\n    #0 ‹A› in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:67\n    #1 ‹B› in apuntar fuga.c:5\n    #2 ‹B+0x60› in main fuga.c:12\n    #3 ‹C› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹C+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹B-0xdd› in _start (fuga+0x1144) (BuildId: 72b6bb3e9b78ba74ff7061b58483e02d3d21379b)\n\nSUMMARY: AddressSanitizer: 300 byte(s) leaked in 3 allocation(s).\n"
+    }
+  ]
+}

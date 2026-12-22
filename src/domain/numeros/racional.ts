@@ -1,3 +1,5 @@
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
+
 /**
  * Fracciones exactas, para comparar lo que calcula una máquina con lo que tendría que salir.
  *
@@ -90,10 +92,6 @@ export const enSuperindice = (entero: number): string =>
     .replace('-', '⁻')
     .replace(/\d/gu, (cifra) => SUPERINDICES.charAt(Number(cifra)));
 
-/** Con cuatro cifras juntas y con más, de tres en tres, como manda la ortografía. */
-const conMillares = (entero: string): string =>
-  entero.length < 5 ? entero : entero.replace(/(?<=\d)(?=(?:\d{3})+$)/gu, '\u202F');
-
 /** De `resto`, menor que 1, sus primeros decimales y si había más. */
 function decimales(resto: Racional, cuantos: number): { readonly texto: string; readonly sobra: boolean } {
   const { n, d } = multiplicar(resto, racional(10n ** BigInt(cuantos)));
@@ -131,5 +129,5 @@ export function escribir(valor: Racional, cifras: number): string {
   const entera = parteEntera(valor);
   const { texto, sobra } = decimales(restar(valor, racional(entera)), Math.max(1, cifras - 1 - orden));
   const final = `${texto}${sobra ? '…' : ''}`;
-  return `${conMillares(String(entera))}${final === '' ? '' : `,${final}`}`;
+  return `${numeroEscrito(entera)}${final === '' ? '' : `,${final}`}`;
 }

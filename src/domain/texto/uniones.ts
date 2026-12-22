@@ -1,7 +1,7 @@
 /**
  * Lo que no se separa al pasar de renglón: una cifra y su unidad, «página» y su número, un producto como
- * «1000 × 1000», un nombre con guion como «Cortex-M4», y un trozo corto de código con la puntuación que lleva
- * pegada.
+ * «1000 × 1000», un nombre con guion como «Cortex-M4», una opción como «-O2», y un trozo corto de código con la
+ * puntuación que lleva pegada.
  */
 
 const DURO = '\u00A0';
@@ -71,17 +71,26 @@ function trocear(texto: string, donde: string, que: RegExp): readonly Trozo[] {
   return salen;
 }
 
-const PARTE = String.raw`[\p{L}\p{N}]+`;
-const SOLTERA = String.raw`(?<![\p{L}\p{N}_-])`;
-/** Algo con una cifra, unas siglas o una letra sola: «M4», «RISC», «V». */
-const DE_NOMBRE = String.raw`(?:\p{L}*\p{N}[\p{L}\p{N}]*|\p{Lu}{2,}\p{Ll}?|\p{L})(?![\p{L}\p{N}])`;
+/** Letras, cifras y el signo de «C++»; el punto y la coma, solo delante de una cifra: «5.60519e». */
+const PARTE = String.raw`[\p{L}\p{N}+]+(?:[.,]\p{N}[\p{L}\p{N}+]*)*`;
+const SOLTERA = String.raw`(?<![\p{L}\p{N}_+-]|\p{N}[.,])`;
+/** Una dirección o una ruta es larga y por algún sitio se tiene que partir: nada de lo que lleva dentro va junto. */
+const FUERA_DE_DIRECCIONES = String.raw`(?<!(?:://|www\.|@)\S*)(?!\S*(?:://|@))(?<!(?<![^\s([«“])[~.]{0,2}/\S*)`;
+/** Hasta 24 caracteres: más largo, en un teléfono no cabe. */
+const CABE = String.raw`(?!(?:[\p{L}\p{N}+-]|[.,](?=\p{N})){25})`;
+/** Algo con una cifra, unas siglas o una letra sola: «M4», «RISC», «V», «B+». */
+const DE_NOMBRE = String.raw`(?:[\p{L}+]*\p{N}[\p{L}\p{N}+]*|\p{Lu}[\p{Lu}+]+\p{Ll}?|\p{L}\+*)(?![\p{L}\p{N}+])`;
 /** Un nombre con guion en el que alguna parte es así. Los compuestos de palabras corrientes sí se parten. */
-const NOMBRE = `${SOLTERA}(?=(?:${PARTE}-)*${DE_NOMBRE})(?=[\\p{L}\\p{N}-]{3,24}(?![\\p{L}\\p{N}_-]))${PARTE}(?:-${PARTE})+`;
+const CON_GUION = `(?=(?:${PARTE}-)*${DE_NOMBRE})${PARTE}(?:-${PARTE})+`;
+/** Una opción de una orden: «-O2», «--frozen-lockfile». Sus guiones van delante, así que basta con que empiece así. */
+const OPCION = String.raw`(?<![^\s([«“])--?` + `${PARTE}(?:-${PARTE})*`;
+/** Lo de las direcciones se mira al final, cuando ya hay un nombre: en cada letra del texto sería lento. */
+const NOMBRE = `${SOLTERA}${CABE}(?:${CON_GUION}|${OPCION})(?![\\p{L}\\p{N}_+-])${FUERA_DE_DIRECCIONES}`;
 const NOMBRES = new RegExp(NOMBRE, 'gu');
 /** Lo mismo, y también lo que `unirCifras` ha unido con un espacio duro. */
 const NOMBRES_Y_CIFRAS = new RegExp(`[^\\s]+(?:${DURO}[^\\s]+)+|${NOMBRE}`, 'gu');
 
-/** El texto en trozos, sin cambiarle nada: los nombres con guion y cifra o sigla, aparte y enteros. */
+/** El texto en trozos, sin cambiarle nada: los nombres con guion y las opciones, aparte y enteros. */
 export function separarNombres(texto: string): readonly Trozo[] {
   return trocear(texto, texto, NOMBRES);
 }

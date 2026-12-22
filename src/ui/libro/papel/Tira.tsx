@@ -9,7 +9,7 @@ import { useRef } from 'react';
 import type { CSSProperties, PointerEvent, Ref } from 'react';
 import { duracion } from '#aplicacion/laboratorio/reproductor.ts';
 import type { Orden, Reproduccion } from '#aplicacion/laboratorio/reproductor.ts';
-import { huellasDe, numerosDe } from './huellas.ts';
+import { huellasDe, reglaDe } from './huellas.ts';
 
 /** Lo que puede temblar un dedo sin que cuente como tirar. */
 const TEMBLOR = 4;
@@ -17,6 +17,8 @@ const TEMBLOR = 4;
 /** Lo que se está haciendo con el dedo puesto. */
 interface Agarre {
   readonly x: number;
+  /** Dónde estaba la historia al poner el dedo. */
+  readonly marca: number;
   /** De la lengüeta, cuánto separa el dedo de su centro; de otro punto de la tira, nada. */
   readonly desvio: number;
   readonly enLaLengueta: boolean;
@@ -70,7 +72,13 @@ export function Tira<Configuracion, Estado, Accion, Suceso>({
     const lengueta = tira.querySelector('.tira__lengueta')?.getBoundingClientRect();
     const desvio = lengueta === undefined ? 0 : evento.clientX - (lengueta.x + lengueta.width / 2);
     const enLaLengueta = lengueta !== undefined && Math.abs(desvio) <= lengueta.width / 2;
-    agarre.current = { x: evento.clientX, desvio: enLaLengueta ? desvio : 0, enLaLengueta, tirando: false };
+    agarre.current = {
+      x: evento.clientX,
+      marca,
+      desvio: enLaLengueta ? desvio : 0,
+      enLaLengueta,
+      tirando: false,
+    };
   };
 
   const alTirar = (evento: PointerEvent<HTMLDivElement>): void => {
@@ -90,6 +98,15 @@ export function Tira<Configuracion, Estado, Accion, Suceso>({
     else ordenar({ tipo: 'ir', marca: Math.round(puntoEn(suyo.x, evento.currentTarget)) });
   };
 
+  /** El dedo estaba desplazando la página: el navegador se queda el gesto, y la tira vuelve a donde estaba. */
+  const alPerderlo = (): void => {
+    const suyo = agarre.current;
+    agarre.current = null;
+    if (suyo?.tirando !== true) return;
+    alSoltar();
+    ordenar({ tipo: 'ir', marca: suyo.marca });
+  };
+
   /** En qué punto de la tira cae un paso, de 0 a 1. Lo coloca la hoja de estilos. */
   const lugarDe = (numero: number): CSSProperties & Readonly<Record<'--en', number>> => ({
     '--en': total === 0 ? 0 : numero / total,
@@ -101,6 +118,7 @@ export function Tira<Configuracion, Estado, Accion, Suceso>({
         className="tira__cuerpo"
         onPointerDown={alAgarrar}
         onPointerMove={alTirar}
+        onPointerCancel={alPerderlo}
         onLostPointerCapture={alDejar}
       >
         <span className="tira__cauce" aria-hidden="true">
@@ -133,8 +151,8 @@ export function Tira<Configuracion, Estado, Accion, Suceso>({
         <span className="tira__lengueta" aria-hidden="true" />
       </div>
       <span className="tira__regla" aria-hidden="true">
-        {numerosDe(total).map((numero, lugar) => (
-          <span key={numero} data-impar={lugar % 2 === 1 ? '' : undefined} style={lugarDe(numero)}>
+        {reglaDe(total).map(({ numero, reglas }) => (
+          <span key={numero} data-reglas={reglas.join(' ')} style={lugarDe(numero)}>
             {numero}
           </span>
         ))}

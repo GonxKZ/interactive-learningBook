@@ -1,0 +1,38 @@
+{
+  "id": "enteros/suma-comprobada",
+  "huella": "54b19981979b34adb9102b307d3485bb122b1afa7202c512edb325d49929a07c",
+  "huellas": {
+    "manifiesto": "8cf1f039f7729e5424865ba23bc6a1879ef184bb5dda6a39780e4c0066f539bc",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "b83351074d954fdb221c305c1ebd63b50c4425e65e9e5ba6fb9246146ae7c6dd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:38.627Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fsanitize=undefined -fno-sanitize-recover suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "81 parejas, 20 no caben, 0 respuestas distintas\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 -fsanitize=undefined -fno-sanitize-recover=all suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "81 parejas, 20 no caben, 0 respuestas distintas\n",
+      "errores": ""
+    }
+  ]
+}

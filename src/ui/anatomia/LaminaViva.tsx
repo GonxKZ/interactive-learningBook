@@ -9,13 +9,13 @@
  */
 import type { CSSProperties } from 'react';
 import { direccionDe } from '#aplicacion/direcciones.ts';
-import type { Caso, Cuantos, Pieza, Recorrido, Tramo, Vinculo } from '#dominio/anatomia/anatomia.ts';
+import type { Caso, Pieza, Recorrido, Tramo, Vinculo } from '#dominio/anatomia/anatomia.ts';
 import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
 import { LECTURAS } from '#dominio/anatomia/relacion.ts';
 import type { Relacion } from '#dominio/anatomia/relacion.ts';
+import { escribirCabida, escribirTramo } from '#dominio/anatomia/relato.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
 import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
-import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { Marcado } from '../texto/Marcado.tsx';
 import type { LaminaCompuesta } from './componer-lamina.ts';
 import { enLlano } from './en-llano.ts';
@@ -91,10 +91,6 @@ function datosDeRelacion(relacion: Relacion, numero: number): Record<`data-${str
   };
 }
 
-/** «64 conjuntos × 8 vías × 64 bytes». */
-const escribirCabida = (cabida: readonly Cuantos[]): string =>
-  cabida.map(({ cuantos, de }) => `${numeroEscrito(cuantos)} ${de}`).join(' × ');
-
 /** Los datos que un dibujo necesita y que el texto de la ficha no dice de una forma que se pueda leer. */
 function datosDeMedida({ cabida, familia, ocupa }: Pieza): Record<`data-${string}`, string> {
   return {
@@ -112,13 +108,11 @@ function datosDeMedida({ cabida, familia, ocupa }: Pieza): Record<`data-${string
   };
 }
 
-function Ocupa({ tramo: { regla, desde, hasta } }: { readonly tramo: Tramo }) {
+function Ocupa({ tramo }: { readonly tramo: Tramo }) {
   return (
     <div className="cifra">
-      <dt>{conMayuscula(regla)}</dt>
-      <dd className="cifra__valor">
-        {desde === hasta ? String(desde) : `${String(desde)} a ${String(hasta)}`}
-      </dd>
+      <dt>{conMayuscula(tramo.regla)}</dt>
+      <dd className="cifra__valor">{escribirTramo(tramo)}</dd>
     </div>
   );
 }

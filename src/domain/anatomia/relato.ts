@@ -12,7 +12,8 @@
  * De la pieza que no tiene un relato escrito se encarga `relatoDe`, que lo compone con sus datos.
  */
 import type { Cita, IdPieza } from '../compartido/identificadores.ts';
-import type { Anatomia, Caso, Cifra, IndiceDeAnatomia, Pieza, Vinculo } from './anatomia.ts';
+import { numeroEscrito } from '../texto/numeros.ts';
+import type { Anatomia, Caso, Cifra, Cuantos, IndiceDeAnatomia, Pieza, Tramo, Vinculo } from './anatomia.ts';
 import { LECTURAS } from './relacion.ts';
 import { LECTURAS_DE_UNION } from './union.ts';
 
@@ -85,6 +86,14 @@ function deUnCaso({ cuando, pasa, cita, recorrido }: Caso): string {
   return `${conPunto(situacion)} ${pasa}${citar(cita)}`;
 }
 
+/** «64 conjuntos × 8 vías × 64 bytes». */
+export const escribirCabida = (cabida: readonly Cuantos[]): string =>
+  cabida.map(({ cuantos, de }) => `${numeroEscrito(cuantos)} ${de}`).join(' × ');
+
+/** «6 a 11», o «3» si ocupa un solo sitio. */
+export const escribirTramo = ({ desde, hasta }: Tramo): string =>
+  desde === hasta ? String(desde) : `${String(desde)} a ${String(hasta)}`;
+
 function deUnaCifra({ nombre, valor, matiz, cita }: Cifra): string {
   return `${conPunto(`${nombre}: ${valor}${matiz === undefined ? '' : `, ${matiz}`}`)}${citar(cita)}`;
 }
@@ -109,6 +118,7 @@ function deSuUnion({ union }: Pieza, indice: IndiceDeAnatomia): readonly string[
 /** El relato de una pieza, compuesto con lo que dicen sus datos. */
 export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia): Relato {
   const { id, queEs, porQue, familia, detalle = [], casos = [], cifras = [], sinElla, cita } = pieza;
+  const { ocupa, cabida } = pieza;
   const iguales =
     familia === undefined
       ? []
@@ -124,7 +134,11 @@ export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia): Relato {
         ...deSuUnion(pieza, indice),
         ...indice.vinculos(id).map((vinculo) => deUnVinculo(vinculo, indice)),
       ]),
-      ...apartado('En cifras', cifras.map(deUnaCifra)),
+      ...apartado('En cifras', [
+        ...(ocupa === undefined ? [] : [`${conMayuscula(ocupa.regla)}: ${escribirTramo(ocupa)}.`]),
+        ...(cabida === undefined ? [] : [`Dentro caben: ${escribirCabida(cabida)}.`]),
+        ...cifras.map(deUnaCifra),
+      ]),
       ...apartado('Si faltara', sinElla === undefined ? [] : [sinElla]),
     ],
   };

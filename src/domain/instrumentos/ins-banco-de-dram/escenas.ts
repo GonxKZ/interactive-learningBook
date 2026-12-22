@@ -58,7 +58,7 @@ export const escenas: readonly [
         return veces < 4 ? 1 : 2;
       },
       explicacion: ([seguidas, salteadas]) =>
-        `Seguidas acaban en ${comoSeLee(seguidas.estado.momento)} con ${seguidas.estado.aperturas} aperturas. Alternadas acaban en ${comoSeLee(salteadas.estado.momento)} con ${salteadas.estado.aperturas}. Leer cuesta igual en los dos casos, y lo que sobra es abrir y cerrar.`,
+        `Seguidas acaban en ${comoSeLee(seguidas.estado.momento)} con ${seguidas.estado.aperturas} aperturas. Alternadas acaban en ${comoSeLee(salteadas.estado.momento)} con ${salteadas.estado.aperturas}. Leer cuesta igual en los dos casos, y lo que sobra es abrir y cerrar. Aquí cada lectura espera a la anterior. Un banco de verdad pide las columnas de una misma fila cada 5 ns, y con eso las seguidas acabarían en unos 98 ns. Las alternadas no ganan nada, y la diferencia pasaría de algo más del doble a casi cuatro veces.`,
     },
   },
   {
@@ -107,7 +107,9 @@ export const escenas: readonly [
         (lento.estado.estropeadas.length > 0 ? 1 : 0) + (rapido.estado.estropeadas.length > 0 ? 2 : 0),
       explicacion: ([lento, rapido]) => {
         const golpes = Math.max(0, ...lento.estado.golpes.map(({ cuantos }) => cuantos));
-        return `Con un repaso cada 64 ms, al cabo de ${comoSeLee(lento.estado.momento)} las filas de al lado llevan ${miles(golpes)} golpes y han perdido bits. En ese tiempo no ha habido ningún repaso. En la otra historia ha habido ${rapido.estado.repasos}, y ninguna fila ha llegado a recibir tantos golpes.`;
+        const { repasos } = lento.estado;
+        const mientras = repasos === 0 ? 'no ha habido ningún repaso' : `ha habido ${repasos}`;
+        return `Con un repaso cada 64 ms, al cabo de ${comoSeLee(lento.estado.momento)} las filas de al lado llevan ${miles(golpes)} golpes y han perdido bits. En ese tiempo ${mientras}. En la otra historia ha habido ${rapido.estado.repasos}, y ninguna fila ha llegado a recibir tantos golpes.`;
       },
     },
   },

@@ -18,7 +18,8 @@ export const mesaDelBanco: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Cada apertura de una fila golpea a las dos de al lado. A los 139\u202f000 golpes sin que nadie las rellene, pierden un bit.',
     ],
     omite: [
-      'Cada petición espera a que termine la anterior. Un banco de verdad puede estar sacando una columna mientras le piden la siguiente.',
+      'Cada petición espera a que termine la anterior. Un banco de verdad encadena las columnas de una misma fila cada 5 ns, sin esperar al dato de la primera, y entonces acertar compensa aún más.',
+      'Con un búfer por subarray, pasar de una fila abierta a otra que también lo está cuesta una orden más, que elige cuál manda en las líneas del banco. Aquí no se cuenta.',
       'No cuenta los 5 ns que tardan los 64 bytes en salir del chip, ni el viaje hasta el procesador.',
       'Repasa todas las filas de una vez. Un controlador reparte ese trabajo en 8192 órdenes, para no parar la memoria más de un milisegundo seguido.',
       'El umbral de los golpes es el menor que midieron los autores en los módulos que estudiaron a fondo. En otros hacen falta más, y muchas celdas no fallan nunca.',

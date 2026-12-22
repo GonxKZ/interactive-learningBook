@@ -1,7 +1,8 @@
 import type { Mesa } from '../../laboratorios/nucleo/motor.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
 import type { Accion, Configuracion, Estado, Operacion, Suceso } from './motor.ts';
-import { motor, numero } from './motor.ts';
+import { motor } from './motor.ts';
 
 /** `a=100 -a trim` es pedir cien bytes para `a`, liberarlos y llamar a `malloc_trim(0)`. */
 export function programa(escrito: string): readonly Operacion[] {
@@ -88,7 +89,7 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
         segun: 'las-dos-historias',
         correcta: ([sin]) => queTapa(sin.estado),
         explicacion: ([sin, con]) =>
-          `Sin la línea, el montón acaba en ${numero(sin.estado.fin)} bytes, y con ella, en ${numero(con.estado.fin)}. Las tablas de la caché se crean con el primer \`free\` de un bloque pequeño. Si llega cuando el montón ya está lleno, quedan encima de todo. Si llega al principio, quedan en el fondo y no estorban.`,
+          `Sin la línea, el montón acaba en ${numeroEscrito(sin.estado.fin)} bytes, y con ella, en ${numeroEscrito(con.estado.fin)}. Las tablas de la caché se crean con el primer \`free\` de un bloque pequeño. Si llega cuando el montón ya está lleno, quedan encima de todo. Si llega al principio, quedan en el fondo y no estorban.`,
       },
     },
     {
@@ -110,7 +111,7 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
         correcta: ([abajo, arriba]) =>
           abajo.estado.fin === arriba.estado.fin ? 2 : abajo.estado.fin < arriba.estado.fin ? 0 : 1,
         explicacion: ([abajo, arriba]) =>
-          `Las dos acaban en ${numero(abajo.estado.fin)} bytes. Desde abajo hacen falta ${abajo.estado.llamadas} llamadas al sistema en total, y desde arriba, ${arriba.estado.llamadas}, porque el trozo superior va creciendo y pasa varias veces del umbral.`,
+          `Las dos acaban en ${numeroEscrito(abajo.estado.fin)} bytes. Desde abajo hacen falta ${abajo.estado.llamadas} llamadas al sistema en total, y desde arriba, ${arriba.estado.llamadas}, porque el trozo superior va creciendo y pasa varias veces del umbral.`,
       },
     },
     {
@@ -135,7 +136,7 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
         },
         explicacion: ([{ estado }]) => {
           const { toca, quedan } = paginasDelHueco(estado);
-          return `Los cuatro bloques tocaban ${toca} páginas y quedan ${quedan}, la primera y la última, que también tienen dentro otros trozos. El montón sigue midiendo ${numero(estado.fin)} bytes y ocupa ${ocupa(estado)} KiB, porque \`madvise\` suelta páginas de un hueco esté donde esté.`;
+          return `Los cuatro bloques tocaban ${toca} páginas y quedan ${quedan}, la primera y la última, que también tienen dentro otros trozos. El montón sigue midiendo ${numeroEscrito(estado.fin)} bytes y ocupa ${ocupa(estado)} KiB, porque \`madvise\` suelta páginas de un hueco esté donde esté.`;
         },
       },
     },
@@ -153,7 +154,7 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
         segun: 'esta-historia',
         correcta: ([{ estado }]) => (ocupa(estado) === 0 ? 0 : 1),
         explicacion: ([{ estado }]) =>
-          `Quedan ${ocupa(estado)} KiB en el montón. Al liberar un bloque de \`mmap\`, glibc supone que el programa va a pedir más como ese y sube los umbrales. El segundo ya no llega al de \`mmap\`, y al liberarlo la cima se queda lejos de los ${numero(estado.umbralDeRecorte)} bytes que ahora hacen falta para recortar.`,
+          `Quedan ${ocupa(estado)} KiB en el montón. Al liberar un bloque de \`mmap\`, glibc supone que el programa va a pedir más como ese y sube los umbrales. El segundo ya no llega al de \`mmap\`, y al liberarlo la cima se queda lejos de los ${numeroEscrito(estado.umbralDeRecorte)} bytes que ahora hacen falta para recortar.`,
       },
     },
   ],

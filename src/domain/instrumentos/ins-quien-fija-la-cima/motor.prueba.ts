@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { programa } from './instrumento.ts';
 import type { Accion, Estado } from './motor.ts';
-import { cimaEn, motor, numero } from './motor.ts';
+import { cimaEn, motor } from './motor.ts';
 
 const VACIO = motor.iniciar({ programa: [] });
 
@@ -351,15 +351,4 @@ describe('las piezas', () => {
       expect(ver(VACIO, id)).toBeNull();
     },
   );
-
-  it('escribe los números como el libro', () => {
-    expect([0, 4096, 9999, 10_000, 135_168, 33_554_432].map(numero)).toEqual([
-      '0',
-      '4096',
-      '9999',
-      '10\u202F000',
-      '135\u202F168',
-      '33\u202F554\u202F432',
-    ]);
-  });
 });

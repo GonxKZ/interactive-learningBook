@@ -7,6 +7,7 @@
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import type { Motor, Narracion, PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
 import { haCambiado } from '../../laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
 
 const PAGINA = 4096;
 const CABECERA = 8;
@@ -139,12 +140,8 @@ export type Suceso =
 
 /* ---------------------------------------------------------------- Las cuentas */
 
-/** Un número como se escribe en el libro: `4096`, `135 168`. */
-export const numero = (valor: number): string =>
-  valor < 10_000 ? String(valor) : String(valor).replaceAll(/\B(?=(?:\d{3})+$)/gu, '\u202F');
-
 const plural = (cuantos: number, uno: string, varios: string): string =>
-  `${numero(cuantos)} ${cuantos === 1 ? uno : varios}`;
+  `${numeroEscrito(cuantos)} ${cuantos === 1 ? uno : varios}`;
 
 const haciaArriba = (valor: number, paso: number): number => Math.ceil(valor / paso) * paso;
 const haciaAbajo = (valor: number, paso: number): number => Math.floor(valor / paso) * paso;
@@ -674,7 +671,7 @@ function fichaDeTrozo(estado: Estado, { en, mide, uso }: Trozo): Ficha {
       };
     case 'guardado':
       return {
-        nombre: `Trozo guardado en el byte ${numero(en)}`,
+        nombre: `Trozo guardado en el byte ${numeroEscrito(en)}`,
         valor,
         explicacion:
           'Está liberado, pero la caché del hilo lo guarda para la próxima petición de su tamaño. Sus vecinos lo ven ocupado y no se juntan con él.',
@@ -697,7 +694,7 @@ function fichaDeTrozo(estado: Estado, { en, mide, uso }: Trozo): Ficha {
       };
     case 'hueco':
       return {
-        nombre: `Hueco del byte ${numero(en)}`,
+        nombre: `Hueco del byte ${numeroEscrito(en)}`,
         valor,
         explicacion: `Está libre para el asignador. Para el sistema sigue siendo memoria del proceso, con ${plural(presentesDe(estado, en, en + mide), 'página', 'páginas')} detrás.`,
       };
@@ -710,7 +707,7 @@ function fichaDeMemoria(estado: Estado, cual: string): Ficha | null {
     case 'presente':
       return {
         nombre: 'Memoria que ocupa',
-        valor: `${plural(paginas, 'página', 'páginas')}, ${numero(paginas * 4)} KiB`,
+        valor: `${plural(paginas, 'página', 'páginas')}, ${numeroEscrito(paginas * 4)} KiB`,
         explicacion: 'Las páginas que tienen un marco detrás. Es lo que `top` enseña en la columna RES.',
       };
     case 'pedida':
@@ -765,7 +762,7 @@ function fichaDeRaiz(estado: Estado, id: IdPieza): Ficha | null {
     case 'umbrales':
       return {
         nombre: 'Los umbrales',
-        valor: `${numero(estado.umbralDeMmap)} y ${numero(estado.umbralDeRecorte)}`,
+        valor: `${numeroEscrito(estado.umbralDeMmap)} y ${numeroEscrito(estado.umbralDeRecorte)}`,
         explicacion: 'Deciden con qué llamada se pide un bloque grande y cuándo se recorta el montón.',
         partes: ['umbrales/mmap', 'umbrales/recorte'],
       };
@@ -784,7 +781,7 @@ function fichaDeRaiz(estado: Estado, id: IdPieza): Ficha | null {
       return {
         nombre: '`M_TRIM_THRESHOLD`',
         valor: plural(estado.umbralDeRecorte, 'byte', 'bytes'),
-        explicacion: `Cuando el trozo superior llega a este tamaño, \`free\` baja el final del montón. Ahora mide ${numero(cima)}.`,
+        explicacion: `Cuando el trozo superior llega a este tamaño, \`free\` baja el final del montón. Ahora mide ${numeroEscrito(cima)}.`,
         padre: 'umbrales',
         relaciones: [{ tipo: 'controla', hacia: 'cima', explicacion: 'Decide cuándo se recorta.' }],
       };
@@ -798,7 +795,7 @@ function fichaDeRaiz(estado: Estado, id: IdPieza): Ficha | null {
     case 'memoria':
       return {
         nombre: 'La memoria',
-        valor: `${numero((cuantasPaginas(estado.presentes) + suma(estado.aparte.map(paginasDe))) * 4)} KiB`,
+        valor: `${numeroEscrito((cuantasPaginas(estado.presentes) + suma(estado.aparte.map(paginasDe))) * 4)} KiB`,
         explicacion: 'Lo que ocupa el proceso, comparado con lo que usa el programa.',
         partes: ['presente', 'pedida', 'monton', 'llamadas'].map((cual) => `memoria/${cual}`),
       };
@@ -864,47 +861,47 @@ const contarGuardados = (cuantos: number): string =>
 function contar(hecho: Hecho): string {
   switch (hecho.tipo) {
     case 'sirve':
-      return `Para \`${hecho.nombre}\` hace falta un trozo de ${numero(hecho.mide)}. ${DE_DONDE[hecho.origen]}${
+      return `Para \`${hecho.nombre}\` hace falta un trozo de ${numeroEscrito(hecho.mide)}. ${DE_DONDE[hecho.origen]}${
         hecho.estrena === true
           ? ' Como encajaba justo, `malloc` crea también las tablas de la caché, que aún no existían.'
           : ''
       }${contarGuardados(hecho.guarda ?? 0)}`;
     case 'no-llega':
-      return `Para \`${hecho.nombre}\` hace falta un trozo de ${numero(hecho.mide)}. No hay ningún hueco que valga, y ${
-        hecho.cima === 0 ? 'el montón está vacío' : `en la cima quedan ${numero(hecho.cima)}`
+      return `Para \`${hecho.nombre}\` hace falta un trozo de ${numeroEscrito(hecho.mide)}. No hay ningún hueco que valga, y ${
+        hecho.cima === 0 ? 'el montón está vacío' : `en la cima quedan ${numeroEscrito(hecho.cima)}`
       }.`;
     case 'amplia':
-      return `No llega al umbral de \`mmap\`, así que \`brk\` sube el final del montón ${numero(hecho.cuanto)} bytes. De ahí sale \`${hecho.nombre}\`, y sobran más de 128 KiB para lo que venga.`;
+      return `No llega al umbral de \`mmap\`, así que \`brk\` sube el final del montón ${numeroEscrito(hecho.cuanto)} bytes. De ahí sale \`${hecho.nombre}\`, y sobran más de 128 KiB para lo que venga.`;
     case 'mapea':
-      return `Llega al umbral de \`mmap\`. El bloque \`${hecho.nombre}\` tendrá una zona para él solo, de ${numero(hecho.mide)} bytes.`;
+      return `Llega al umbral de \`mmap\`. El bloque \`${hecho.nombre}\` tendrá una zona para él solo, de ${numeroEscrito(hecho.mide)} bytes.`;
     case 'desmapea':
-      return `La zona de \`${hecho.nombre}\` era solo suya. \`munmap\` la quita, y sus ${numero(hecho.mide)} bytes vuelven al sistema.${
+      return `La zona de \`${hecho.nombre}\` era solo suya. \`munmap\` la quita, y sus ${numeroEscrito(hecho.mide)} bytes vuelven al sistema.${
         hecho.umbral === null
           ? ''
-          : ` A partir de ahora, el umbral de \`mmap\` es ${numero(hecho.umbral)} y el de recorte, el doble.`
+          : ` A partir de ahora, el umbral de \`mmap\` es ${numeroEscrito(hecho.umbral)} y el de recorte, el doble.`
       }`;
     case 'estrena':
       return `El bloque \`${hecho.nombre}\` es el primero pequeño que se libera. Para apuntarlo hacen falta las tablas de la caché, y glibc les da ahora ${TABLAS_DE_LA_CACHE} bytes del montón.`;
     case 'guarda':
       return 'Es pequeño y cabe en la caché del hilo. Se queda donde está, guardado para la próxima petición de su tamaño.';
     case 'funde':
-      return `El bloque \`${hecho.nombre}\` queda libre, junto con los huecos que tenía al lado. Son ${numero(hecho.mide)} bytes seguidos, y entre ellos y la cima hay algo que no está libre.`;
+      return `El bloque \`${hecho.nombre}\` queda libre, junto con los huecos que tenía al lado. Son ${numeroEscrito(hecho.mide)} bytes seguidos, y entre ellos y la cima hay algo que no está libre.`;
     case 'sube-a-la-cima':
-      return `Desde el bloque \`${hecho.nombre}\` hasta el final ya no hay nada ocupado. Todo pasa al trozo superior, que mide ${numero(hecho.mide)}.`;
+      return `Desde el bloque \`${hecho.nombre}\` hasta el final ya no hay nada ocupado. Todo pasa al trozo superior, que mide ${numeroEscrito(hecho.mide)}.`;
     case 'no-recorta':
       return hecho.cima >= hecho.umbral
         ? `El trozo superior llega al umbral, pero descontando los 128 KiB que se guardan no sobra ni una página entera.`
-        : `El trozo superior mide ${numero(hecho.cima)}, menos que los ${numero(hecho.umbral)} del umbral de recorte. Se queda todo como está.`;
+        : `El trozo superior mide ${numeroEscrito(hecho.cima)}, menos que los ${numeroEscrito(hecho.umbral)} del umbral de recorte. Se queda todo como está.`;
     case 'recorta':
-      return `El trozo superior mide ${numero(hecho.cima)} y pasa del umbral. \`brk\` baja el final del montón ${numero(hecho.cuanto)} bytes y deja unos 128 KiB para la próxima vez.`;
+      return `El trozo superior mide ${numeroEscrito(hecho.cima)} y pasa del umbral. \`brk\` baja el final del montón ${numeroEscrito(hecho.cuanto)} bytes y deja unos 128 KiB para la próxima vez.`;
     case 'suelta':
       return hecho.paginas === 0
         ? '`malloc_trim` busca huecos con alguna página entera dentro que todavía tenga memoria. No hay ninguno.'
-        : `\`malloc_trim\` recorre los huecos y suelta con \`madvise\` sus páginas enteras. Son ${numero(hecho.paginas)}. Las direcciones siguen siendo del montón.`;
+        : `\`malloc_trim\` recorre los huecos y suelta con \`madvise\` sus páginas enteras. Son ${numeroEscrito(hecho.paginas)}. Las direcciones siguen siendo del montón.`;
     case 'recorta-del-todo':
       return hecho.cuanto === 0
         ? 'En la cima no sobra ninguna página entera.'
-        : `Y baja con \`brk\` el final del montón ${numero(hecho.cuanto)} bytes, sin guardarse nada de sobra.`;
+        : `Y baja con \`brk\` el final del montón ${numeroEscrito(hecho.cuanto)} bytes, sin guardarse nada de sobra.`;
   }
 }
 
@@ -916,7 +913,7 @@ function narrar(suceso: Suceso): Narracion {
     case 'a-medias':
       return { texto: 'Antes hay que terminar lo que está a medias.' };
     case 'medida-imposible':
-      return { texto: `Se piden bytes enteros, entre 0 y ${numero(UMBRAL_MAXIMO)}.` };
+      return { texto: `Se piden bytes enteros, entre 0 y ${numeroEscrito(UMBRAL_MAXIMO)}.` };
     case 'no-quedan-letras':
       return { texto: 'Hay un bloque vivo por cada letra. Libera alguno antes de pedir otro.' };
     case 'no-esta':

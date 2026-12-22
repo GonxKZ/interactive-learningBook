@@ -7,6 +7,7 @@ import { alEmpezar, expresion, flexiones, formas } from './expresiones.ts';
 import { frases, palabras } from './frases.ts';
 import type { Tramo } from './lectura.ts';
 import type { Regla } from './regla.ts';
+import { dentroDeAlguno, tramosDeTerminos } from './terminos.ts';
 
 const ADJETIVOS = [
   'crucial',
@@ -57,7 +58,7 @@ const PALABRAS = expresion([
   ...ADJETIVOS.flatMap((adjetivo) => flexiones(adjetivo)),
   ...VERBOS.map((verbo) => formas(verbo)),
   'adentrarse|adentrándose|adentrarnos|adentrémonos|sumergirse|sumergiéndose|sumergirnos|sumerjámonos',
-  `${formas('poner', 'pone', 'ponen', 'puso', 'pusieron', 'pondrá', 'pondrán', 'pondría', 'pondrían', 'ponga', 'pongan', 'puesto', 'puesta', 'pusiera')} de (relieve|manifiesto)`,
+  `${formas('poner', 'puso', 'pusieron', 'pondrá', 'pondrán', 'pondría', 'pondrían', 'ponga', 'pongan', 'puesto', 'puesta', 'pusiera')} de (relieve|manifiesto)`,
   'panoramas?|ecosistemas?|entramados?|tapiz|tapices|abanicos?|sinergias?|matices|complejidades|viajes?',
   '(?<=(un|este|nuestro|breve|rápido|apasionante) )recorrido|recorrido(?= por)',
 ]);
@@ -81,7 +82,6 @@ const USOS_TECNICOS = expresion([
   'recorridos? (en|de|del|inorden|preorden|postorden)',
   '(la|una|las|unas|de|esta|esa|su|sus|sin|con) evidencias?',
   '(la|una|las|unas|su|sus|de|del|esta|esa|cada|otra|misma|mayor|menor|gran|alta|baja|por|en|con|sin) potencias?',
-  'potencias de',
 ]);
 
 export interface PalabraDeMaquina extends Tramo {
@@ -91,15 +91,13 @@ export interface PalabraDeMaquina extends Tramo {
 /** Las palabras de máquina de un texto ya tapado, sin sus usos técnicos. */
 export function palabrasDeMaquina(texto: string): PalabraDeMaquina[] {
   const tecnicos = coincidencias(USOS_TECNICOS, texto);
-  const enUsoTecnico = ({ inicio, fin }: Tramo): boolean =>
-    tecnicos.some((tecnico) => tecnico.inicio <= inicio && fin <= tecnico.fin);
   const arranques = frases(texto).flatMap((frase): Tramo[] => {
     const encontrado = ARRANQUES.exec(texto.slice(frase.inicio, frase.fin));
     if (encontrado === null) return [];
     const inicio = frase.inicio + encontrado.index;
     return [{ inicio, fin: inicio + encontrado[0].length }];
   });
-  return [...coincidencias(PALABRAS, texto).filter((tramo) => !enUsoTecnico(tramo)), ...arranques]
+  return [...coincidencias(PALABRAS, texto).filter((tramo) => !dentroDeAlguno(tramo, tecnicos)), ...arranques]
     .sort((a, b) => a.inicio - b.inicio)
     .map((tramo) => ({ ...tramo, palabra: texto.slice(tramo.inicio, tramo.fin).replace(/\s+/gu, ' ') }));
 }
@@ -141,13 +139,16 @@ export const vocabularioDeMaquina: Regla = reglaPorBloque(
     arreglo:
       'Cambia cada una por lo que significa en esa frase: en vez de «un paso crucial», di qué falla si te lo saltas. Los usos técnicos («clave pública», «tipos fundamentales») no cuentan.',
   },
-  (bloque) => {
+  (bloque, contexto) => {
     const comienzos = palabras(bloque.voz).map((palabra) => palabra.inicio);
+    const terminos = tramosDeTerminos(bloque.voz, contexto.terminos);
     const grupo = racimo(
-      palabrasDeMaquina(bloque.voz).map((encontrada) => ({
-        ...encontrada,
-        posicion: comienzos.filter((comienzo) => comienzo < encontrada.inicio).length,
-      })),
+      palabrasDeMaquina(bloque.voz)
+        .filter((encontrada) => !dentroDeAlguno(encontrada, terminos))
+        .map((encontrada) => ({
+          ...encontrada,
+          posicion: comienzos.filter((comienzo) => comienzo < encontrada.inicio).length,
+        })),
     );
     if (grupo.length === 0) return [];
     const lista = grupo.map(({ palabra }) => palabra).join(', ');

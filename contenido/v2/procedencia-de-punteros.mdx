@@ -236,13 +236,13 @@ El trabajo de decidir se lo lleva quien razona sobre el programa. Al compilador 
 
 <Desarrolla tema="la-ts-6010" />
 
-El modelo está escrito en un documento de ISO, la <Hito id="ms-2024-c-pointer-provenance-ts6010">TS 6010</Hito>. TS son las siglas de especificación técnica, un texto que se publica para que se pruebe antes de llevarlo a una norma. La propuesta se fue corrigiendo en documentos del comité, entre ellos el N2676, de marzo de 2021 <F id="04-paper-2021-wg14-n2676" en="portada" />, y el N3005, de 2022. Aquí citamos el borrador N3231, del 18 de marzo de 2024, que es el que se puede leer sin pagar. ISO publicó la primera edición en mayo de 2025, y no hemos podido comparar los dos textos.
+El modelo está escrito en un documento de ISO, la <Hito id="ms-2024-c-pointer-provenance-ts6010">TS 6010</Hito>. TS son las siglas de <T id="especificacion-tecnica" adelanto="un texto que se publica para que se pruebe antes de llevarlo a una norma">especificación técnica</T>, un texto que se publica para que se pruebe antes de llevarlo a una norma. La propuesta se fue corrigiendo en documentos del comité, entre ellos el N2676, de marzo de 2021 <F id="04-paper-2021-wg14-n2676" en="portada" />, y el N3005, de 2022. Aquí citamos el borrador N3231, del 18 de marzo de 2024, que es el que se puede leer sin pagar. ISO publicó la primera edición en mayo de 2025, y no hemos podido comparar los dos textos.
 
 Tres definiciones sostienen lo demás <F id="04-especificacion-2024-wg14-ts6010-n3231" en="§3.17, §3.20 y §6.2.5, párr. 20" />.
 
 La *instancia de almacenamiento* es la memoria que se reserva de una vez para una variable, o la que da una llamada a `malloc`. Es lo que en este capítulo venimos llamando «de quién es».
 
-La *procedencia* es lo que un valor de puntero tiene asociado en la máquina abstracta, la identidad de una de esas instancias o nada.
+La *procedencia* es lo que un valor de puntero tiene asociado en la <T id="maquina-abstracta" adelanto="el ordenador imaginario con el que la norma explica qué hace un programa">máquina abstracta</T>, la identidad de una de esas instancias o nada.
 
 Un puntero es *válido* si tiene procedencia, si esa instancia sigue viva y si la dirección cae dentro de ella o justo al final.
 
@@ -316,7 +316,7 @@ Con esos números uno pensaría que está arreglado. Esta función solo va y vue
 
 <Desarrolla tema="rust-tiene-procedencia" />
 
-El truco del vecino también se puede montar en Rust, con `unsafe`, que es donde se permite escribir por punteros crudos.
+El truco del vecino también se puede montar en Rust, con `unsafe`, que es donde se permite escribir por <T id="puntero-crudo" adelanto="un puntero de los que Rust no vigila, como los de C">punteros crudos</T>.
 
 <Codigo ejemplo="procedencia-de-punteros/rust" archivo="vecinos.rs" />
 

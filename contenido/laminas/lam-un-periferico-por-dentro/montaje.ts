@@ -7,6 +7,8 @@
  * de características del STM32F100xB, y la PC8 está en su sitio, la pata 39. Las medidas de la placa y el sitio de
  * cada bloque en el silicio son ilustración.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface EstadoDelPuerto {
@@ -20,10 +22,18 @@ export interface EstadoDelPuerto {
   readonly brr: number;
   /** El acceso que va por el bus ahora mismo. */
   readonly acceso: { readonly direccion: number; readonly dato: number; readonly escribe: boolean } | null;
+  /** Hasta dónde ha llegado el último cambio del bit 8. En el chip es un momento y aquí se cuenta en cuatro. */
+  readonly llega?: Tramo;
+  /** La tapa del chip en alto. Casi todo lo que se cuenta pasa debajo de ella. */
+  readonly destapado?: boolean;
 }
 
+/** Por dónde pasa el cambio de un bit de ODR hasta que se ve. */
+const TRAMOS = ['registro', 'transistor', 'pata', 'luz'] as const;
+type Tramo = (typeof TRAMOS)[number];
+
 /** Lo que vale todo al arrancar: patas de entrada, sin reloj y sin nada en el bus. */
-export const AL_ARRANCAR: EstadoDelPuerto = {
+export const REPOSO: EstadoDelPuerto = {
   apb2enr: 0,
   crl: 0x4444_4444,
   crh: 0x4444_4444,
@@ -60,10 +70,19 @@ export function etapa({ crl, crh, odr }: EstadoDelPuerto, pata: number): Etapa {
   return drenadorAbierto ? 'ninguno' : 'arriba';
 }
 
-/** Si por la pata 8 sale corriente hacia la luz. */
-export const luce = (estado: EstadoDelPuerto): boolean => etapa(estado, PATA) === 'arriba';
+/** Si por una pata sale corriente hacia su luz: por la 8, a la azul, y por la 9, a la verde. */
+export const luce = (estado: EstadoDelPuerto, pata = PATA): boolean => etapa(estado, pata) === 'arriba';
 
-/** Lo que contesta el chip a una lectura. BSRR y BRR solo se escriben, y sin reloj el puerto da 0. */
+/** El puerto como se ve desde ahí. Donde el cambio del bit 8 no ha llegado, el bit vale todavía lo de antes. */
+function vistoDesde(estado: EstadoDelPuerto, donde: Tramo): EstadoDelPuerto {
+  const { llega = 'luz', odr } = estado;
+  return TRAMOS.indexOf(llega) >= TRAMOS.indexOf(donde) ? estado : { ...estado, odr: odr ^ (1 << PATA) };
+}
+
+/**
+ * Lo que contesta el chip a una lectura. BSRR y BRR solo se escriben, y sin reloj el puerto da 0. De IDR se sabe lo que
+ * pone el propio puerto. Las demás patas dependen de lo que haya fuera.
+ */
 function loQueDa(estado: EstadoDelPuerto, direccion: number): number {
   if (direccion === RCC_APB2ENR) return estado.apb2enr;
   if (!conReloj(estado)) return 0;
@@ -72,6 +91,8 @@ function loQueDa(estado: EstadoDelPuerto, direccion: number): number {
       return estado.crl;
     case 0x04:
       return estado.crh;
+    case 0x08:
+      return enLasPatas(estado).vale;
     case 0x0c:
       return estado.odr;
     default:
@@ -79,7 +100,7 @@ function loQueDa(estado: EstadoDelPuerto, direccion: number): number {
   }
 }
 
-/** Una lectura de cualquiera de los registros cuyo valor se conoce. IDR depende de lo que haya fuera. */
+/** Una lectura de cualquiera de los registros. */
 export const leer = (estado: EstadoDelPuerto, direccion: number): EstadoDelPuerto => ({
   ...estado,
   bsrr: 0,
@@ -115,9 +136,51 @@ export const ENCENDER: readonly EstadoDelPuerto[] = [
   (estado: EstadoDelPuerto) => escribir(estado, GPIOC + 0x04, 0x4444_4411),
   (estado: EstadoDelPuerto) => escribir(estado, GPIOC + 0x10, 1 << PATA),
 ].reduce<readonly EstadoDelPuerto[]>(
-  (pasos, acceder) => [...pasos, acceder(pasos.at(-1) ?? AL_ARRANCAR)],
-  [AL_ARRANCAR],
+  (pasos, acceder) => [...pasos, acceder(pasos.at(-1) ?? REPOSO)],
+  [REPOSO],
 );
+
+/** Con reloj y con las patas 8 y 9 de salida, antes de encender nada. */
+const PREPARADO: EstadoDelPuerto = { ...(ENCENDER[3] ?? REPOSO), acceso: null };
+const [IDR, ODR, BSRR] = [GPIOC + 0x08, GPIOC + 0x0c, GPIOC + 0x10];
+/** Lo que va por el bus cuando todavía no ha llegado a ningún registro. */
+const enElBus = (estado: EstadoDelPuerto, direccion: number, dato: number): EstadoDelPuerto => ({
+  ...estado,
+  bsrr: 0,
+  brr: 0,
+  acceso: { direccion, dato, escribe: true },
+});
+
+const LA_AZUL = enElBus(PREPARADO, BSRR, 1 << 8);
+const EN_BSRR: EstadoDelPuerto = { ...LA_AZUL, bsrr: 1 << 8 };
+const AZUL_ENCENDIDA = escribir(PREPARADO, BSRR, 1 << 8);
+/** La luz encendida y el bus libre. La pata está alta, y en IDR se ve. */
+const CON_LUZ: EstadoDelPuerto = { ...AZUL_ENCENDIDA, bsrr: 0, acceso: null };
+/** Mientras el programa tiene su copia, otra parte enciende la verde, que es la pata 9. */
+const VERDE_ENCENDIDA = escribir(PREPARADO, BSRR, 1 << 9);
+
+const PASOS = {
+  'encender-la-luz': [
+    PREPARADO,
+    LA_AZUL,
+    LA_AZUL,
+    EN_BSRR,
+    EN_BSRR,
+    ...TRAMOS.map((llega) => ({ ...AZUL_ENCENDIDA, llega })),
+  ],
+  'mirar-la-pata': [CON_LUZ, CON_LUZ, CON_LUZ, leer(CON_LUZ, IDR), leer(CON_LUZ, IDR)],
+  'perder-un-cambio': [
+    leer(PREPARADO, ODR),
+    VERDE_ENCENDIDA,
+    enElBus(VERDE_ENCENDIDA, ODR, 1 << 8),
+    escribir(VERDE_ENCENDIDA, ODR, 1 << 8),
+  ],
+} as const satisfies Readonly<Record<string, readonly EstadoDelPuerto[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => ({
+  ...suPaso<EstadoDelPuerto>(PASOS[suRecorrido(PASOS, recorrido)], paso),
+  destapado: true,
+})) satisfies EstadoDelPaso<EstadoDelPuerto>;
 
 /* ---- La placa. Una unidad, un milímetro ---- */
 
@@ -127,10 +190,29 @@ const RESINA = { lado: 10, alto: 0.65 } as const;
 const SILICIO_Y = CARA + 0.1 + RESINA.alto;
 const TARJETAS_Y = SILICIO_Y + 0.3;
 const LUZ_X = 11.5;
-/** La pata 39. El lado derecho va de la 33, la más cercana a quien mira, a la 48. */
-const PATA_Z = 3.75 - 6 * 0.5;
+/** El lado derecho va de la pata 33, la más cercana a quien mira, a la 48. */
+const zDeLaPata = (numero: number): number => 3.75 - (numero - 33) * 0.5;
+const PATA_Z = zDeLaPata(39);
+/** La luz verde está detrás de la azul. Su pata es la PC9, la 40, y la pista da un rodeo para llegar. */
+const VERDE = { pata: 9, z: zDeLaPata(40), luzZ: -2.4, dobla: 2.6 } as const;
 
 const TURNOS = { capsula: 0, etapas: 0.25, tarjetas: 0.5, silicio: 0.75, pata: 1 } as const;
+
+/** Lo que sube la tapa mientras se cuenta algo: desde la cámara se ve todo lo que hay debajo. */
+const SUBE_LA_TAPA = 8;
+
+const capsula = ({ destapado = false }: EstadoDelPuerto): Solido => ({
+  id: 'capsula',
+  pieza: 'encapsulado',
+  forma: 'caja',
+  en: [CHIP[0], SILICIO_Y + (destapado ? SUBE_LA_TAPA : 0), 0],
+  mide: [RESINA.lado, RESINA.alto, RESINA.lado],
+  material: 'resina',
+  tono: 0.15,
+  aparte: [0, 14, 0],
+  turno: TURNOS.capsula,
+  impresos: [{ texto: 'STM32F100', en: [0, 0], cuerpo: 1.1, tinta: 'claro', letra: 'codigo' }],
+});
 
 const FIJOS: readonly Solido[] = [
   { id: 'placa', pieza: 'placa', forma: 'caja', en: [0, 0, 0], mide: [30, CARA, 14], material: 'laca' },
@@ -143,18 +225,6 @@ const FIJOS: readonly Solido[] = [
     material: 'resina',
   },
   {
-    id: 'capsula',
-    pieza: 'encapsulado',
-    forma: 'caja',
-    en: [CHIP[0], SILICIO_Y, 0],
-    mide: [RESINA.lado, RESINA.alto, RESINA.lado],
-    material: 'resina',
-    tono: 0.15,
-    aparte: [0, 14, 0],
-    turno: TURNOS.capsula,
-    impresos: [{ texto: 'STM32F100', en: [0, 0], cuerpo: 1.1, tinta: 'claro', letra: 'codigo' }],
-  },
-  {
     id: 'silicio',
     pieza: 'silicio',
     forma: 'caja',
@@ -164,36 +234,44 @@ const FIJOS: readonly Solido[] = [
     aparte: [0, 1.8, 0],
     turno: TURNOS.silicio,
   },
-  // Las 64 patas, 16 por lado. La PC8 se dibuja aparte y su hueco se deja libre.
-  ...([-1, 1] as const).flatMap((lado): Solido[] => [
-    {
-      id: `patas-x-${lado}`,
-      pieza: 'encapsulado',
-      forma: 'caja',
-      en: [CHIP[0] + lado * 5.6, CARA, -3.75],
-      mide: [1.2, 0.15, 0.22],
-      material: 'estaño',
-      copias: {
-        cuantas: [1, 1, 16],
-        paso: [1, 1, 0.5],
-        ...(lado === 1 && { menos: [0, 0, 9] as const }),
-      },
-    },
-    {
-      id: `patas-z-${lado}`,
-      pieza: 'encapsulado',
-      forma: 'caja',
-      en: [CHIP[0] - 3.75, CARA, lado * 5.6],
-      mide: [0.22, 0.15, 1.2],
-      material: 'estaño',
-      copias: { cuantas: [16, 1, 1], paso: [0.5, 1, 1] },
-    },
-  ]),
+  // Las 64 patas, 16 por lado. La PC8 y la PC9 se dibujan aparte: a su lado quedan ocho detrás y seis delante.
+  ...(
+    [
+      ['izquierda', -1, 48, 16],
+      ['derecha-detras', 1, 48, 8],
+      ['derecha-delante', 1, 38, 6],
+    ] as const
+  ).map(([donde, lado, primera, cuantas]): Solido => ({
+    id: `patas-${donde}`,
+    pieza: 'encapsulado',
+    forma: 'caja',
+    en: [CHIP[0] + lado * 5.6, CARA, zDeLaPata(primera)],
+    mide: [1.2, 0.15, 0.22],
+    material: 'estaño',
+    copias: { cuantas: [1, 1, cuantas], paso: [1, 1, 0.5] },
+  })),
+  ...([-1, 1] as const).map((lado): Solido => ({
+    id: `patas-z-${lado}`,
+    pieza: 'encapsulado',
+    forma: 'caja',
+    en: [CHIP[0] - 3.75, CARA, lado * 5.6],
+    mide: [0.22, 0.15, 1.2],
+    material: 'estaño',
+    copias: { cuantas: [16, 1, 1], paso: [0.5, 1, 1] },
+  })),
   {
     id: 'resistencia',
     pieza: 'luz',
     forma: 'caja',
     en: [5.5, CARA, PATA_Z],
+    mide: [2, 0.55, 1.25],
+    material: 'ceramica',
+  },
+  {
+    id: 'resistencia-verde',
+    pieza: 'luz-verde',
+    forma: 'caja',
+    en: [5.5, CARA, VERDE.luzZ],
     mide: [2, 0.55, 1.25],
     material: 'ceramica',
   },
@@ -270,13 +348,68 @@ function casillas(
   };
 }
 
+/** La luz verde y todo lo que la une con su pata. Se enciende entera: lo que se cuenta tramo a tramo es la azul. */
+function laVerde(estado: EstadoDelPuerto): readonly Solido[] {
+  const luz = luce(estado, VERDE.pata) ? 1 : 0;
+  const pata = CHIP[0] + 6.2;
+  const pistas = [
+    ['a', (pata + VERDE.dobla) / 2, VERDE.z, VERDE.dobla - pata, 0.3],
+    ['b', VERDE.dobla, (VERDE.z + VERDE.luzZ) / 2, 0.3, VERDE.z - VERDE.luzZ + 0.3],
+    ['c', (VERDE.dobla + 4.5) / 2, VERDE.luzZ, 4.5 - VERDE.dobla, 0.3],
+    ['d', (6.5 + LUZ_X - 1) / 2, VERDE.luzZ, LUZ_X - 1 - 6.5, 0.4],
+  ] as const;
+  return [
+    {
+      id: 'pata-pc9',
+      pieza: 'encapsulado',
+      forma: 'caja',
+      en: [CHIP[0] + 5.6, CARA, VERDE.z],
+      mide: [1.2, 0.15, 0.22],
+      material: 'estaño',
+      luz,
+    },
+    ...pistas.map(([id, x, z, ancho, fondo]): Solido => ({
+      id: `pista-verde-${id}`,
+      pieza: 'luz-verde',
+      forma: 'caja',
+      en: [x, CARA, z],
+      mide: [ancho, 0.04, fondo],
+      material: 'cobre',
+      luz,
+    })),
+    {
+      id: 'luz-verde-base',
+      pieza: 'luz-verde',
+      forma: 'caja',
+      en: [LUZ_X, CARA, VERDE.luzZ],
+      mide: [2, 0.4, 1.25],
+      material: 'ceramica',
+    },
+    {
+      id: 'luz-verde',
+      pieza: 'luz-verde',
+      forma: 'caja',
+      en: [LUZ_X, CARA + 0.4, VERDE.luzZ],
+      mide: [1.5, 0.45, 1.1],
+      material: 'vidrio',
+      tono: 0.6,
+      luz,
+      aparte: [0, 2, 0],
+      turno: TURNOS.pata,
+    },
+  ];
+}
+
 function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
-  const luz = luce(estado) ? 1 : 0;
+  const luzEn = (donde: Tramo): number => (luce(vistoDesde(estado, donde)) ? 1 : 0);
   const { direccion, dato, escribe } = estado.acceso ?? { direccion: 0, dato: 0, escribe: false };
+  // Al leer IDR, las patas que no maneja el puerto van por el bus igual de inciertas que en el registro.
+  const enElDato = direccion === IDR && !escribe ? enLasPatas(estado) : { vale: dato };
   const alto = TARJETAS_Y + 0.02;
   const delBus = { aparte: [0, 5.9, 0], turno: TURNOS.tarjetas } as const;
   return [
     ...FIJOS,
+    capsula(estado),
     ...tarjetas,
     {
       id: 'bus',
@@ -306,7 +439,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       ...delBus,
     },
     {
-      ...casillas('dato', 'linea-de-dato', { vale: dato }, 32, {
+      ...casillas('dato', 'linea-de-dato', enElDato, 32, {
         en: [CHIP[0], alto + 0.03, -0.55],
         paso: 0.2,
         mide: [0.17, 0.04, 0.3],
@@ -342,7 +475,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       en: [CHIP[0] + 2.95, TARJETAS_Y, PATA_Z - 0.3],
       mide: [0.5, 0.08, 0.5],
       material: 'electrodo',
-      luz,
+      luz: luzEn('transistor'),
       aparte: [1.6, 3, 0],
       turno: TURNOS.etapas,
     },
@@ -366,7 +499,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       radio: 0.04,
       arco: 0.4,
       material: 'oro',
-      luz,
+      luz: luzEn('pata'),
     },
     {
       id: 'pata-pc8',
@@ -375,7 +508,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       en: [CHIP[0] + 5.6, CARA, PATA_Z],
       mide: [1.2, 0.15, 0.22],
       material: 'estaño',
-      luz,
+      luz: luzEn('pata'),
       aparte: [1.4, 0, 0],
       turno: TURNOS.pata,
     },
@@ -391,7 +524,7 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       en: [x, CARA, PATA_Z],
       mide: [largo, 0.04, 0.4],
       material: 'cobre',
-      luz,
+      luz: luzEn('luz'),
     })),
     {
       id: 'luz-base',
@@ -409,10 +542,11 @@ function enLaPlaca(estado: EstadoDelPuerto): readonly Solido[] {
       mide: [1.5, 0.45, 1.1],
       material: 'vidrio',
       tono: 0.6,
-      luz,
+      luz: luzEn('luz'),
       aparte: [0, 2, 0],
       turno: TURNOS.pata,
     },
+    ...laVerde(estado),
   ];
 }
 
@@ -484,7 +618,7 @@ function loQueEnsena(estado: EstadoDelPuerto, rotulo: string): Palabra {
     case 'CRH':
       return { vale: estado.crh };
     case 'IDR':
-      return enLasPatas(estado);
+      return enLasPatas(vistoDesde(estado, 'pata'));
     case 'ODR':
       return { vale: estado.odr };
     case 'BSRR':
@@ -530,7 +664,7 @@ function hiloEntre(id: string, pieza: string, deFila: number, aFila: number, luz
 const ETAPA_X = 58;
 
 function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
-  const conduce = etapa(estado, PATA);
+  const conduce = etapa(vistoDesde(estado, 'transistor'), PATA);
   const ultimo = { turno: ORDEN.length / (ORDEN.length + 1) } as const;
   /** Los dos transistores: arriba, el que une la pata a 3,3 V; abajo, el que la une a masa. */
   const transistor = (id: string, z: number, conduce: boolean): readonly Solido[] => [
@@ -588,7 +722,7 @@ function dentroDelPuerto(estado: EstadoDelPuerto): Montaje {
         en: [ETAPA_X + 8, 1, 0],
         mide: [1.2, 0.8, 40],
         material: 'cobre',
-        luz: conduce === 'arriba' ? 1 : 0,
+        luz: luce(vistoDesde(estado, 'pata')) ? 1 : 0,
         aparte: [0, 7, 0],
         ...ultimo,
       },

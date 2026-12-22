@@ -1,0 +1,29 @@
+{
+  "id": "programa-almacenado/codigo",
+  "huella": "821b988905cc2ea53f0ebbb5ad6c3b483924adbd43d30bd223f5122756a16797",
+  "huellas": {
+    "manifiesto": "be3fbd93073660f937d411253d4e79f4010e34ff1ba7aa77b9806705c1161185",
+    "archivos": [
+      {
+        "nombre": "codigo.c",
+        "huella": "2d3a90d7613d7ce068499ac24b849019eef660856f4d09ebac7d01b4903e9bd4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:43:52.709Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra codigo.c -o codigo && ./codigo",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "doble(21) = 42\nsus bytes: f3 0f 1e fa 8d 04 3f c3\n",
+      "errores": ""
+    }
+  ]
+}

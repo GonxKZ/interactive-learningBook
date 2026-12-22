@@ -200,6 +200,7 @@ function leerFicha({ regla, lexema: entero }: Candidata, inicio: Posicion): Lect
 
 /** Los comentarios de C, enteros. En L ni `//` ni la barra con el asterisco pueden salir en un programa bueno. */
 const COMENTARIO_DE_C = /\/\/[^\n\r]*|\/\*.*?(?:\*\/|$)/suy;
+const ALGO_EN_LA_LINEA = /[^\S\n]*\S/uy;
 
 /** Símbolos de otros lenguajes que en L son una palabra. */
 const EN_PALABRAS = [
@@ -316,7 +317,9 @@ export function leerPaso(texto: string, desde: Posicion): PasoLexico {
   const comentario = longitud(COMENTARIO_DE_C, texto, inicio.indice);
   if (comentario > 0) {
     const fin = avanzar(inicio, texto.slice(inicio.indice, inicio.indice + comentario));
-    const errores = [comentarioDeC(texto.slice(inicio.indice, fin.indice), { inicio, fin })];
+    const escrito = texto.slice(inicio.indice, fin.indice);
+    const sigue = longitud(ALGO_EN_LA_LINEA, texto, fin.indice) > 0;
+    const errores = [comentarioDeC(escrito, { inicio, fin }, sigue)];
     return { ficha: null, errores, fin, saltado, candidatas: [] };
   }
   const posibles = candidatas(texto, inicio.indice);

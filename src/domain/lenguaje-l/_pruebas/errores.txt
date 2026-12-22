@@ -149,6 +149,32 @@ Un comentario va desde `#` hasta el final de la línea.
 Cambia el principio por `#`.
 [Escribirlo con `#`]
 
+(comentario-de-c) Error de léxico en la línea 1, columna 12. Los comentarios de L no empiezan por `//`.
+1 | sea a = 1; ///uno // dos
+               ^^^^^^^^^^^^^
+Un comentario va desde `#` hasta el final de la línea.
+Cambia el principio por `#`.
+[Escribirlo con `#`]
+
+(comentario-de-c) Error de léxico en la línea 1, columna 1. Los comentarios de L no empiezan por `/*`.
+1 | /** uno */ sea a = 1;
+    ^^^^^^^^^^
+Un comentario va desde `#` hasta el final de la línea.
+Llévalo al final de la línea o a una línea aparte, y empiézalo por `#`.
+
+(comentario-de-c) Error de léxico en la línea 2, columna 1. Los comentarios de L no empiezan por `/*`.
+2 | /**uno */dos**/
+    ^^^^^^^^^
+Un comentario va desde `#` hasta el final de la línea.
+Llévalo al final de la línea o a una línea aparte, y empiézalo por `#`.
+
+(comentario-de-c) Error de léxico en la línea 1, columna 12. Los comentarios de L no empiezan por `/*`.
+1 | sea a = 1; /**uno **/  
+               ^^^^^^^^^^
+Un comentario va desde `#` hasta el final de la línea.
+Cambia el principio por `#`.
+[Escribirlo con `#`]
+
 (inesperado) Error de sintaxis en la línea 1, columna 7. Aquí va `=` y hay `1`.
 1 | sea a 1;
           ^

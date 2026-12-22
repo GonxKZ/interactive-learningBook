@@ -120,7 +120,7 @@ const elPaqueteQueLlegoAlReves: EscenarioDeBytes = {
     ),
   },
   horizonte: 6,
-  fotogramas: [0, 1, 3, 6],
+  fotogramas: [0, 1, 3, 5],
   prediccion: {
     pregunta: '¿A qué puerto llega cada paquete?',
     opciones: [

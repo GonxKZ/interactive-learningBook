@@ -658,10 +658,7 @@ function avisos({ avisos: suyos }: EstadoDeFlotante): PiezaViva {
 
 const ZONAS_CON_NOMBRE: Readonly<Record<Zona, readonly [string, string]>> = {
   cero: ['Cero', 'Todos los bits a 0. El otro cero, −0, está entre los negativos.'],
-  'entre-cero-y-uno': [
-    'Entre 0 y 1',
-    'Todas las ventanas de exponente negativo, y los subnormales.',
-  ],
+  'entre-cero-y-uno': ['Entre 0 y 1', 'Todas las ventanas de exponente negativo, y los subnormales.'],
   'de-uno-a-dos': [
     'Desde 1 hasta 2',
     'Una sola ventana. En cada una hay los mismos números: tantos como fracciones distintas.',

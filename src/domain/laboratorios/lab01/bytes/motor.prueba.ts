@@ -131,7 +131,9 @@ describe('a dónde va cada byte', () => {
       const leido = (como: AMano): string =>
         valor(acabar(con(orden, copia(0, 0, 0, 1, 0xbb), lee('uint32_t', 0, como))), 'var-y');
       expect(leido('primero-el-mas')).toBe('`0x0000 01BB`, que como `uint32_t` vale 443');
-      expect(leido('primero-el-menos')).toBe('`0xBB01 0000`, que como `uint32_t` vale 3\u202F137\u202F404\u202F928');
+      expect(leido('primero-el-menos')).toBe(
+        '`0xBB01 0000`, que como `uint32_t` vale 3\u202F137\u202F404\u202F928',
+      );
     }
   });
 

@@ -256,7 +256,9 @@ describe('las piezas', () => {
       '1',
       '1',
     ]);
-    expect(pieza(fin, 'censo')).toBe('2\u202F139\u202F095\u202F042 de 4\u202F294\u202F967\u202F296 patrones vistos');
+    expect(pieza(fin, 'censo')).toBe(
+      '2\u202F139\u202F095\u202F042 de 4\u202F294\u202F967\u202F296 patrones vistos',
+    );
     const vuelta = acabar(
       con('0xFFFFFFFF', 'sumar', '0', { lineas: [{ clase: 'siguiente', en: 'a', veces: 1 }] }),
     );

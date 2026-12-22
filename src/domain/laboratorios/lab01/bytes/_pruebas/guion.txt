@@ -1,0 +1,2678 @@
+QUIÉN VA PRIMERO EN LA MEMORIA
+Una tira de 16 bytes numerados. Un programa guarda números de varios bytes y los lee con otros tipos, en una máquina que empieza por el byte menos importante y en otra que empieza por el más importante.
+
+Representa
+  A qué dirección va cada byte de un entero o de un número de coma flotante en las máquinas little-endian y big-endian.
+  Lo que hacen `htons`, `htonl` y `htobe64`, que dan la vuelta a los bytes en una máquina little-endian y no hacen nada en una big-endian.
+  Leer con `memcpy`, con un puntero de otro tipo o juntando los bytes a mano.
+  Lo que dice C23 de cada acceso, por la alineación y por el tipo con el que se escribieron los bytes. Está comparado con UBSan y con TypeSanitizer.
+Omite
+  Que el procesador mueve todos los bytes de un número a la vez. Aquí van de uno en uno para ver a dónde va cada uno.
+  La dirección es inventada, aunque es múltiplo de 16, como las que da `calloc` en x86-64 con Linux.
+  Lo que cuesta leer en una dirección que no es múltiplo del tamaño, que depende de cada procesador.
+  Los órdenes que mezclaban los dos, como el de la PDP-11.
+  El caso en que un programa escribe bytes sueltos encima de un número ya guardado: la mesa conserva el tipo que tenía.
+Fuentes
+  cohen-1980-ien137-holy-wars, el texto entero
+  intel-2026-sdm-vol1, §1.3.1 y §4.1.1
+  04-especificacion-2024-wg14-c23-n3220, §6.3.2.3 ¶7 y §6.5.1 ¶6 y ¶7
+  system-v-2025-amd64-psabi, figura 3.1
+
+# El menos importante, primero (el-menos-importante-primero)
+El número `0x01234567` ocupa cuatro bytes y hay que ponerlos en cuatro direcciones seguidas. A un lado lo hace una máquina little-endian, como tu ordenador si es x86-64, y al otro una big-endian.
+
+¿Qué byte queda en la primera dirección, `0x1000`?
+  ( ) `0x01` en las dos, porque un número se escribe de izquierda a derecha
+  (sí) `0x67` en la little-endian y `0x01` en la big-endian
+  ( ) `0x76` en la little-endian y `0x01` en la big-endian
+La máquina little-endian empieza por el byte que menos pesa y deja `0x67`, `0x45`, `0x23`, `0x01`. La big-endian empieza por el que más pesa y deja `0x01`, `0x23`, `0x45`, `0x67`. Lo que cambia de sitio son los bytes enteros. Las dos cifras de cada uno siguen igual, y por eso no sale `0x76`. El número es el mismo en las dos: mientras lo lea la máquina que lo escribió, no se nota nada.
+
+Historia: Little-endian
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x01234567;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+    [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Dar su valor a `x`
+     `x` vale 19 088 743, que en bits es `0x0123 4567`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+  Fotograma 1
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x01234567;`: hecha. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: es la que toca. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+    [var-x] Variable x: `0x0123 4567`, que como `uint32_t` vale 19 088 743. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: `0x01`. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-0] Byte 0 de x: `0x67`. Es el menos importante: se multiplica por 2⁰.
+  2. Guardar el byte 1 de 4 de `x`
+     En `0x1000` se escribe `0x67`, el menos importante de `x`.
+  Fotograma 2
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: 1 de 4 bytes. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [var-x/byte-0] Byte 0 de x: `0x67`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+      [memoria/byte-0] Byte 0: `0x67` en `0x1000`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 103
+          En binario: 0110 0111
+          En ASCII: g
+        [memoria/byte-0/bit-0] Bit 0: 1. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [lecturas/uint8-t] Como uint8_t: 103. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 103. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 103. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 103
+          En big-endian: 26 368
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 103. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 103
+          En big-endian: 26 368
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 103. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 103
+          En big-endian: 1 728 053 248
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 103. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 103
+          En big-endian: 1 728 053 248
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 103. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 103
+          En big-endian: 7 421 932 185 906 577 408
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 103. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 103
+          En big-endian: 7 421 932 185 906 577 408
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 1,44 × 10⁻⁴³. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1,44 × 10⁻⁴³
+          En big-endian: 6,044629 × 10²³
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 5,1 × 10⁻³²². Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 5,1 × 10⁻³²²
+          En big-endian: 1,392346379889586 × 10¹⁸⁸
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `g.......`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+  3. Guardar el byte 2 de 4 de `x`
+     En `0x1001` se escribe `0x45`, el que pesa 2⁸ de `x`.
+  4. Guardar el byte 3 de 4 de `x`
+     En `0x1002` se escribe `0x23`, el que pesa 2¹⁶ de `x`.
+  5. Guardar el byte 4 de 4 de `x`
+     En `0x1003` se escribe `0x01`, el más importante de `x`.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 5
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [var-x/byte-3] Byte 3 de x: `0x01`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [memoria/byte-1] Byte 1: `0x45` en `0x1001`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 69
+          En binario: 0100 0101
+          En ASCII: E
+      [memoria/byte-2] Byte 2: `0x23` en `0x1002`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 35
+          En binario: 0010 0011
+          En ASCII: #
+      [memoria/byte-3] Byte 3: `0x01` en `0x1003`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 1
+          En binario: 0000 0001
+          En ASCII: .
+      [lecturas/uint16-t] Como uint16_t: 17 767. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 17 767
+          En big-endian: 26 437
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 17 767. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 17 767
+          En big-endian: 26 437
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 19 088 743. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 19 088 743
+          En big-endian: 1 732 584 193
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 19 088 743. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 19 088 743
+          En big-endian: 1 732 584 193
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 19 088 743. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 19 088 743
+          En big-endian: 7 441 392 446 501 552 128
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 19 088 743. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 19 088 743
+          En big-endian: 7 441 392 446 501 552 128
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 2,9988165 × 10⁻³⁸. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 2,9988165 × 10⁻³⁸
+          En big-endian: 9,309519 × 10²³
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 9,431092 × 10⁻³¹⁷. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 9,431092 × 10⁻³¹⁷
+          En big-endian: 2,9429655079826547 × 10¹⁸⁹
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `gE#.....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+
+Al lado: Big-endian
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x01234567;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+    [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: big-endian. Al guardar un número de varios bytes, pone el más importante en la dirección más baja, en el orden en que lo escribimos. Es también el orden de la red.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Dar su valor a `x`
+     `x` vale 19 088 743, que en bits es `0x0123 4567`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+  Fotograma 1
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x01234567;`: hecha. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: es la que toca. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+    [var-x] Variable x: `0x0123 4567`, que como `uint32_t` vale 19 088 743. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: `0x01`. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-0] Byte 0 de x: `0x67`. Es el menos importante: se multiplica por 2⁰.
+  2. Guardar el byte 1 de 4 de `x`
+     En `0x1000` se escribe `0x01`, el más importante de `x`.
+  Fotograma 2
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: 1 de 4 bytes. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [var-x/byte-3] Byte 3 de x: `0x01`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+      [memoria/byte-0] Byte 0: `0x01` en `0x1000`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 1
+          En binario: 0000 0001
+          En ASCII: .
+        [memoria/byte-0/bit-0] Bit 0: 1. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [lecturas/uint8-t] Como uint8_t: 1. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 1. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 256. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 1
+          En big-endian: 256
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 256. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 1
+          En big-endian: 256
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 16 777 216. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 1
+          En big-endian: 16 777 216
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 16 777 216. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 1
+          En big-endian: 16 777 216
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 72 057 594 037 927 936. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 1
+          En big-endian: 72 057 594 037 927 936
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 72 057 594 037 927 936. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 1
+          En big-endian: 72 057 594 037 927 936
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 2,3509887 × 10⁻³⁸. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 10⁻⁴⁵
+          En big-endian: 2,3509887 × 10⁻³⁸
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 7,291122019556398 × 10⁻³⁰⁴. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 5 × 10⁻³²⁴
+          En big-endian: 7,291122019556398 × 10⁻³⁰⁴
+          describe → memoria/byte-0. Empieza en este byte.
+  3. Guardar el byte 2 de 4 de `x`
+     En `0x1001` se escribe `0x23`, el que pesa 2¹⁶ de `x`.
+  4. Guardar el byte 3 de 4 de `x`
+     En `0x1002` se escribe `0x45`, el que pesa 2⁸ de `x`.
+  5. Guardar el byte 4 de 4 de `x`
+     En `0x1003` se escribe `0x67`, el menos importante de `x`.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 5
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [var-x/byte-2] Byte 2 de x: `0x23`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-x/byte-1] Byte 1 de x: `0x45`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-x/byte-0] Byte 0 de x: `0x67`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [memoria/byte-1] Byte 1: `0x23` en `0x1001`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 35
+          En binario: 0010 0011
+          En ASCII: #
+      [memoria/byte-2] Byte 2: `0x45` en `0x1002`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 69
+          En binario: 0100 0101
+          En ASCII: E
+      [memoria/byte-3] Byte 3: `0x67` en `0x1003`. Es parte de un `uint32_t` que empieza en `0x1000`.
+          En decimal: 103
+          En binario: 0110 0111
+          En ASCII: g
+      [lecturas/uint16-t] Como uint16_t: 291. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 8961
+          En big-endian: 291
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 291. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 8961
+          En big-endian: 291
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 19 088 743. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 1 732 584 193
+          En big-endian: 19 088 743
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 19 088 743. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 1 732 584 193
+          En big-endian: 19 088 743
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 81 985 526 906 748 928. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 1 732 584 193
+          En big-endian: 81 985 526 906 748 928
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 81 985 526 906 748 928. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 1 732 584 193
+          En big-endian: 81 985 526 906 748 928
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 2,9988165 × 10⁻³⁸. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 9,309519 × 10²³
+          En big-endian: 2,9988165 × 10⁻³⁸
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 3,5126990683444106 × 10⁻³⁰³. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 8,560103283 × 10⁻³¹⁵
+          En big-endian: 3,5126990683444106 × 10⁻³⁰³
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `.#Eg....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+
+# El paquete que llegó al revés (el-paquete-que-llego-al-reves)
+Un programa pone el puerto 80 en los bytes 2 y 3 de un paquete, que es donde TCP lleva el puerto de destino. En la primera historia se ha olvidado de `htons`. Quien lo recibe lee como manda la red: el byte más importante, primero.
+
+¿A qué puerto llega cada paquete?
+  ( ) Al 80 los dos
+  (sí) Al 20 480 el primero y al 80 el segundo
+  ( ) Al 8 el primero y al 80 el segundo
+80 es `0x0050`. Sin `htons`, la máquina little-endian pone delante el `0x50`, y quien recibe lee `0x5000`, que es 20 480. Con `htons` los bytes ya van en el orden de la red y llega 80. Ejecuta la primera historia en una máquina big-endian: sin `htons` también llega bien, y el error no se ve hasta que se cambia de máquina.
+
+Historia: Sin htons
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint16_t puerto = 80;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-puerto. Da valor a `puerto`.
+      [programa/linea-2] Línea 2: `memcpy(p + 2, &puerto, sizeof puerto);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-puerto. Lee los bytes de `puerto`.
+          alimenta → memoria. Escribe 2 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint16_t recibido = p[2] << 8 | p[3];`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-recibido. Da valor a `recibido`.
+          describe → memoria. Lee 2 bytes de la tira.
+    [var-puerto] Variable puerto: sin valor todavía. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-puerto/byte-1] Byte 1 de puerto: sin llegar. Es el más importante: se multiplica por 2⁸.
+      [var-puerto/byte-0] Byte 0 de puerto: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-recibido] Variable recibido: sin valor todavía. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-recibido/byte-1] Byte 1 de recibido: sin llegar. Es el más importante: se multiplica por 2⁸.
+      [var-recibido/byte-0] Byte 0 de recibido: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Dar su valor a `puerto`
+     `puerto` vale 80, que en bits es `0x0050`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+  Fotograma 1
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint16_t puerto = 80;`: hecha. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-puerto. Da valor a `puerto`.
+      [programa/linea-2] Línea 2: `memcpy(p + 2, &puerto, sizeof puerto);`: es la que toca. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-puerto. Lee los bytes de `puerto`.
+          alimenta → memoria. Escribe 2 bytes en la tira.
+    [var-puerto] Variable puerto: `0x0050`, que como `uint16_t` vale 80. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-puerto/byte-1] Byte 1 de puerto: `0x00`. Es el más importante: se multiplica por 2⁸.
+      [var-puerto/byte-0] Byte 0 de puerto: `0x50`. Es el menos importante: se multiplica por 2⁰.
+  2. Guardar el byte 1 de 2 de `puerto`
+     En `0x1002` se escribe `0x50`, el menos importante de `puerto`.
+  3. Guardar el byte 2 de 2 de `puerto`
+     En `0x1003` se escribe `0x00`, el más importante de `puerto`.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 3
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `memcpy(p + 2, &puerto, sizeof puerto);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-puerto. Lee los bytes de `puerto`.
+          alimenta → memoria. Escribe 2 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint16_t recibido = p[2] << 8 | p[3];`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-recibido. Da valor a `recibido`.
+          describe → memoria. Lee 2 bytes de la tira.
+      [var-puerto/byte-1] Byte 1 de puerto: `0x00`. Es el más importante: se multiplica por 2⁸.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-puerto/byte-0] Byte 0 de puerto: `0x50`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [memoria/byte-2] Byte 2: `0x50` en `0x1002`. Es parte de un `uint16_t` que empieza en `0x1002`.
+          En decimal: 80
+          En binario: 0101 0000
+          En ASCII: P
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Es parte de un `uint16_t` que empieza en `0x1002`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [lecturas/uint32-t] Como uint32_t: 5 242 880. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 5 242 880
+          En big-endian: 20 480
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 5 242 880. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 5 242 880
+          En big-endian: 20 480
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 5 242 880. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 5 242 880
+          En big-endian: 87 960 930 222 080
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 5 242 880. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 5 242 880
+          En big-endian: 87 960 930 222 080
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 7,34684 × 10⁻³⁹. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 7,34684 × 10⁻³⁹
+          En big-endian: 2,8699 × 10⁻⁴¹
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 2,590327 × 10⁻³¹⁷. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 2,590327 × 10⁻³¹⁷
+          En big-endian: 4,3458473798969 × 10⁻³¹⁰
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `..P.....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+  4. Leer el byte 1 de 2 de `recibido`
+     En `0x1002` hay `0x50`. En esta cuenta es el más importante de `recibido`.
+  5. Leer el byte 2 de 2 de `recibido`
+     En `0x1003` hay `0x00`. En esta cuenta es el menos importante de `recibido`.
+     `recibido` es `0x5000`, y como `uint16_t` vale 20 480.
+     C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
+
+Al lado: Con htons
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint16_t puerto = 80;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-puerto. Da valor a `puerto`.
+      [programa/linea-2] Línea 2: `puerto = htons(puerto);`: pendiente. Deja la variable lista para guardarla con el byte más importante delante.
+          alimenta → var-puerto. Da valor a `puerto`.
+      [programa/linea-3] Línea 3: `memcpy(p + 2, &puerto, sizeof puerto);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-puerto. Lee los bytes de `puerto`.
+          alimenta → memoria. Escribe 2 bytes en la tira.
+      [programa/linea-4] Línea 4: `uint16_t recibido = p[2] << 8 | p[3];`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-recibido. Da valor a `recibido`.
+          describe → memoria. Lee 2 bytes de la tira.
+    [var-puerto] Variable puerto: sin valor todavía. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-puerto/byte-1] Byte 1 de puerto: sin llegar. Es el más importante: se multiplica por 2⁸.
+      [var-puerto/byte-0] Byte 0 de puerto: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-recibido] Variable recibido: sin valor todavía. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-recibido/byte-1] Byte 1 de recibido: sin llegar. Es el más importante: se multiplica por 2⁸.
+      [var-recibido/byte-0] Byte 0 de recibido: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Dar su valor a `puerto`
+     `puerto` vale 80, que en bits es `0x0050`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+  Fotograma 1
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint16_t puerto = 80;`: hecha. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-puerto. Da valor a `puerto`.
+      [programa/linea-2] Línea 2: `puerto = htons(puerto);`: es la que toca. Deja la variable lista para guardarla con el byte más importante delante.
+          alimenta → var-puerto. Da valor a `puerto`.
+    [var-puerto] Variable puerto: `0x0050`, que como `uint16_t` vale 80. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-puerto/byte-1] Byte 1 de puerto: `0x00`. Es el más importante: se multiplica por 2⁸.
+      [var-puerto/byte-0] Byte 0 de puerto: `0x50`. Es el menos importante: se multiplica por 2⁰.
+  2. Pasar `puerto` al orden de la red
+     Los bytes de `puerto` se dan la vuelta: `0x0050` pasa a ser `0x5000`. Como número ya no vale para nada, pero al guardarlo sus bytes quedarán en el orden de la red.
+  3. Guardar el byte 1 de 2 de `puerto`
+     En `0x1002` se escribe `0x00`, el menos importante de `puerto`.
+  Fotograma 3
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `puerto = htons(puerto);`: hecha. Deja la variable lista para guardarla con el byte más importante delante.
+          alimenta → var-puerto. Da valor a `puerto`.
+      [programa/linea-3] Línea 3: `memcpy(p + 2, &puerto, sizeof puerto);`: 1 de 2 bytes. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-puerto. Lee los bytes de `puerto`.
+          alimenta → memoria. Escribe 2 bytes en la tira.
+    [var-puerto] Variable puerto: `0x5000`, que como `uint16_t` vale 20 480. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-puerto/byte-1] Byte 1 de puerto: `0x50`. Es el más importante: se multiplica por 2⁸.
+      [var-puerto/byte-0] Byte 0 de puerto: `0x00`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Es parte de un `uint16_t` que empieza en `0x1002`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+  4. Guardar el byte 2 de 2 de `puerto`
+     En `0x1003` se escribe `0x50`, el más importante de `puerto`.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  5. Leer el byte 1 de 2 de `recibido`
+     En `0x1002` hay `0x00`. En esta cuenta es el más importante de `recibido`.
+  6. Leer el byte 2 de 2 de `recibido`
+     En `0x1003` hay `0x50`. En esta cuenta es el menos importante de `recibido`.
+     `recibido` es `0x0050`, y como `uint16_t` vale 80.
+     C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
+  Fotograma 6
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `memcpy(p + 2, &puerto, sizeof puerto);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-puerto. Lee los bytes de `puerto`.
+          alimenta → memoria. Escribe 2 bytes en la tira.
+      [programa/linea-4] Línea 4: `uint16_t recibido = p[2] << 8 | p[3];`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-recibido. Da valor a `recibido`.
+          describe → memoria. Lee 2 bytes de la tira.
+      [var-puerto/byte-1] Byte 1 de puerto: `0x50`. Es el más importante: se multiplica por 2⁸.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+    [var-recibido] Variable recibido: `0x0050`, que como `uint16_t` vale 80. Un `uint16_t`, de 2 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-recibido/byte-1] Byte 1 de recibido: `0x00`. Es el más importante: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-recibido/byte-0] Byte 0 de recibido: `0x50`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [memoria/byte-3] Byte 3: `0x50` en `0x1003`. Es parte de un `uint16_t` que empieza en `0x1002`.
+          En decimal: 80
+          En binario: 0101 0000
+          En ASCII: P
+      [lecturas/uint32-t] Como uint32_t: 1 342 177 280. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 342 177 280
+          En big-endian: 80
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 1 342 177 280. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 342 177 280
+          En big-endian: 80
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 1 342 177 280. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 342 177 280
+          En big-endian: 343 597 383 680
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 1 342 177 280. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 342 177 280
+          En big-endian: 343 597 383 680
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 8 589 935 000. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 8 589 935 000
+          En big-endian: 1,12 × 10⁻⁴³
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 6,631236847 × 10⁻³¹⁵. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 6,631236847 × 10⁻³¹⁵
+          En big-endian: 1,69759663277 × 10⁻³¹²
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `...P....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 4: definido. Cualquier objeto se puede leer byte a byte, con `unsigned char`.
+        describe → programa/linea-4. Se refiere a esta línea.
+
+# Leer sin mirar qué máquina es (sin-mirar-la-maquina)
+Ha llegado un número de cuatro bytes en el orden de la red: `00 00 01 BB`, que es 443. El programa lo lee de dos maneras, copiando los bytes en `copiado` y sumando cada byte en su sitio en `armado`. Es el mismo programa en las dos máquinas.
+
+¿Qué variable vale 443 en las dos máquinas?
+  ( ) Las dos
+  ( ) Solo `copiado`
+  (sí) Solo `armado`
+  ( ) Ninguna
+Copiar los bytes deja que el orden lo ponga la máquina: `copiado` vale 3 137 404 928 en la little-endian y 443 en la big-endian. La cuenta con desplazamientos dice por escrito qué byte pesa más, y vale 443 en las dos. Escrita así, no hace falta saber en qué máquina se ejecuta.
+
+Historia: Little-endian
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-copiado. Da valor a `copiado`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-armado. Da valor a `armado`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-copiado] Variable copiado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-copiado/byte-3] Byte 3 de copiado: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-copiado/byte-2] Byte 2 de copiado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-copiado/byte-1] Byte 1 de copiado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-copiado/byte-0] Byte 0 de copiado: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-armado] Variable armado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-armado/byte-3] Byte 3 de armado: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-armado/byte-2] Byte 2 de armado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-armado/byte-1] Byte 1 de armado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-armado/byte-0] Byte 0 de armado: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Copiar el byte 1 de 4
+     En `0x1000` se escribe `0x00`.
+  2. Copiar el byte 2 de 4
+     En `0x1001` se escribe `0x00`.
+  3. Copiar el byte 3 de 4
+     En `0x1002` se escribe `0x01`.
+  4. Copiar el byte 4 de 4
+     En `0x1003` se escribe `0xBB`.
+  Fotograma 4
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-copiado. Da valor a `copiado`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x01` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 1
+          En binario: 0000 0001
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 187
+          En binario: 1011 1011
+          En ASCII: .
+      [lecturas/uint32-t] Como uint32_t: 3 137 404 928. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 3 137 404 928
+          En big-endian: 443
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: −1 157 562 368. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: −1 157 562 368
+          En big-endian: 443
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 3 137 404 928. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 3 137 404 928
+          En big-endian: 1 902 670 512 128
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 3 137 404 928. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 3 137 404 928
+          En big-endian: 1 902 670 512 128
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: −0,0019683838. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: −0,0019683838
+          En big-endian: 6,21 × 10⁻⁴³
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 1,550083992 × 10⁻³¹⁴. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1,550083992 × 10⁻³¹⁴
+          En big-endian: 9,400441353976 × 10⁻³¹²
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 1: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-1. Se refiere a esta línea.
+  5. Leer el byte 1 de 4 de `copiado`
+     En `0x1000` hay `0x00`. Para una máquina little-endian es el menos importante de `copiado`.
+  6. Leer el byte 2 de 4 de `copiado`
+     En `0x1001` hay `0x00`. Para una máquina little-endian es el que pesa 2⁸ de `copiado`.
+  7. Leer el byte 3 de 4 de `copiado`
+     En `0x1002` hay `0x01`. Para una máquina little-endian es el que pesa 2¹⁶ de `copiado`.
+  8. Leer el byte 4 de 4 de `copiado`
+     En `0x1003` hay `0xBB`. Para una máquina little-endian es el más importante de `copiado`.
+     `copiado` es `0xBB01 0000`, y como `uint32_t` vale 3 137 404 928.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 8
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-copiado. Da valor a `copiado`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-armado. Da valor a `armado`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-copiado] Variable copiado: `0xBB01 0000`, que como `uint32_t` vale 3 137 404 928. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-copiado/byte-3] Byte 3 de copiado: `0xBB`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-copiado/byte-2] Byte 2 de copiado: `0x01`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-copiado/byte-1] Byte 1 de copiado: `0x00`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-copiado/byte-0] Byte 0 de copiado: `0x00`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+  9. Leer el byte 1 de 4 de `armado`
+     En `0x1000` hay `0x00`. En esta cuenta es el más importante de `armado`.
+  10. Leer el byte 2 de 4 de `armado`
+     En `0x1001` hay `0x00`. En esta cuenta es el que pesa 2¹⁶ de `armado`.
+  11. Leer el byte 3 de 4 de `armado`
+     En `0x1002` hay `0x01`. En esta cuenta es el que pesa 2⁸ de `armado`.
+  12. Leer el byte 4 de 4 de `armado`
+     En `0x1003` hay `0xBB`. En esta cuenta es el menos importante de `armado`.
+     `armado` es `0x0000 01BB`, y como `uint32_t` vale 443.
+     C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
+  Fotograma 12
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-armado. Da valor a `armado`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-armado] Variable armado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-armado/byte-3] Byte 3 de armado: `0x00`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+      [var-armado/byte-2] Byte 2 de armado: `0x00`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-armado/byte-1] Byte 1 de armado: `0x01`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-armado/byte-0] Byte 0 de armado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+    [norma] Lo que dice C: línea 3: definido. Cualquier objeto se puede leer byte a byte, con `unsigned char`.
+        describe → programa/linea-3. Se refiere a esta línea.
+
+Al lado: Big-endian
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-copiado. Da valor a `copiado`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-armado. Da valor a `armado`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-copiado] Variable copiado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-copiado/byte-3] Byte 3 de copiado: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-copiado/byte-2] Byte 2 de copiado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-copiado/byte-1] Byte 1 de copiado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-copiado/byte-0] Byte 0 de copiado: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-armado] Variable armado: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-armado/byte-3] Byte 3 de armado: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-armado/byte-2] Byte 2 de armado: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-armado/byte-1] Byte 1 de armado: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-armado/byte-0] Byte 0 de armado: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: big-endian. Al guardar un número de varios bytes, pone el más importante en la dirección más baja, en el orden en que lo escribimos. Es también el orden de la red.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Copiar el byte 1 de 4
+     En `0x1000` se escribe `0x00`.
+  2. Copiar el byte 2 de 4
+     En `0x1001` se escribe `0x00`.
+  3. Copiar el byte 3 de 4
+     En `0x1002` se escribe `0x01`.
+  4. Copiar el byte 4 de 4
+     En `0x1003` se escribe `0xBB`.
+  Fotograma 4
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, (uint8_t[]){0x00, 0x00, 0x01, 0xBB}, 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-copiado. Da valor a `copiado`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x01` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 1
+          En binario: 0000 0001
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0xBB` en `0x1003`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 187
+          En binario: 1011 1011
+          En ASCII: .
+      [lecturas/uint32-t] Como uint32_t: 443. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: 3 137 404 928
+          En big-endian: 443
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 443. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: −1 157 562 368
+          En big-endian: 443
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 1 902 670 512 128. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 3 137 404 928
+          En big-endian: 1 902 670 512 128
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 1 902 670 512 128. Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 3 137 404 928
+          En big-endian: 1 902 670 512 128
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 6,21 × 10⁻⁴³. Junta 4 bytes, con el primero como el más importante.
+          En little-endian: −0,0019683838
+          En big-endian: 6,21 × 10⁻⁴³
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 9,400441353976 × 10⁻³¹². Junta 8 bytes, con el primero como el más importante.
+          En little-endian: 1,550083992 × 10⁻³¹⁴
+          En big-endian: 9,400441353976 × 10⁻³¹²
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 1: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-1. Se refiere a esta línea.
+  5. Leer el byte 1 de 4 de `copiado`
+     En `0x1000` hay `0x00`. Para una máquina big-endian es el más importante de `copiado`.
+  6. Leer el byte 2 de 4 de `copiado`
+     En `0x1001` hay `0x00`. Para una máquina big-endian es el que pesa 2¹⁶ de `copiado`.
+  7. Leer el byte 3 de 4 de `copiado`
+     En `0x1002` hay `0x01`. Para una máquina big-endian es el que pesa 2⁸ de `copiado`.
+  8. Leer el byte 4 de 4 de `copiado`
+     En `0x1003` hay `0xBB`. Para una máquina big-endian es el menos importante de `copiado`.
+     `copiado` es `0x0000 01BB`, y como `uint32_t` vale 443.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 8
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `uint32_t copiado; memcpy(&copiado, p, sizeof copiado);`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-copiado. Da valor a `copiado`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-armado. Da valor a `armado`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-copiado] Variable copiado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-copiado/byte-3] Byte 3 de copiado: `0x00`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+      [var-copiado/byte-2] Byte 2 de copiado: `0x00`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-copiado/byte-1] Byte 1 de copiado: `0x01`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-copiado/byte-0] Byte 0 de copiado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+  9. Leer el byte 1 de 4 de `armado`
+     En `0x1000` hay `0x00`. En esta cuenta es el más importante de `armado`.
+  10. Leer el byte 2 de 4 de `armado`
+     En `0x1001` hay `0x00`. En esta cuenta es el que pesa 2¹⁶ de `armado`.
+  11. Leer el byte 3 de 4 de `armado`
+     En `0x1002` hay `0x01`. En esta cuenta es el que pesa 2⁸ de `armado`.
+  12. Leer el byte 4 de 4 de `armado`
+     En `0x1003` hay `0xBB`. En esta cuenta es el menos importante de `armado`.
+     `armado` es `0x0000 01BB`, y como `uint32_t` vale 443.
+     C lo define siempre, porque los bytes se leen de uno en uno, y cualquier objeto se puede leer así.
+  Fotograma 12
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `uint32_t armado = (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-armado. Da valor a `armado`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-armado] Variable armado: `0x0000 01BB`, que como `uint32_t` vale 443. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-armado/byte-3] Byte 3 de armado: `0x00`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+      [var-armado/byte-2] Byte 2 de armado: `0x00`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-armado/byte-1] Byte 1 de armado: `0x01`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-armado/byte-0] Byte 0 de armado: `0xBB`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+    [norma] Lo que dice C: línea 3: definido. Cualquier objeto se puede leer byte a byte, con `unsigned char`.
+        describe → programa/linea-3. Se refiere a esta línea.
+
+# Leer con otros ojos (leer-con-otros-ojos)
+En la tira se copia el texto «HOLA», y luego se leen esos cuatro bytes como un entero y como un `float`. A un lado se copian a otra variable. Al otro se miran a través de un puntero de otro tipo.
+
+¿En cuál de los dos programas te puedes fiar de los números que salen?
+  ( ) En ninguno: un texto no se puede leer como un número
+  (sí) En el de `memcpy`
+  ( ) En los dos: leen los mismos bytes
+Los bytes no saben que son un texto. Leídos como entero valen 1 095 520 072 y como `float`, 12,769356. Con `memcpy` C lo define. Con el puntero no, y el compilador se aprovecha: da por hecho que un `uint32_t *` y un `float *` apuntan a sitios distintos. Si una función guarda un 1 con el primero y un 0 con el segundo en la misma dirección, y vuelve a leer con el primero, GCC 15.2 y Clang 21 con `-O2` devuelven 1, aunque en la memoria hay un 0.
+
+Historia: Con memcpy
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, "HOLA", 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t n; memcpy(&n, p, sizeof n);`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-n. Da valor a `n`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `float f; memcpy(&f, p, sizeof f);`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-f. Da valor a `f`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-n] Variable n: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-n/byte-3] Byte 3 de n: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-n/byte-2] Byte 2 de n: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-n/byte-1] Byte 1 de n: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-n/byte-0] Byte 0 de n: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-f] Variable f: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-f/byte-2] Byte 2 de f: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-f/byte-1] Byte 1 de f: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Copiar el byte 1 de 4
+     En `0x1000` se escribe `0x48`, la «H».
+  2. Copiar el byte 2 de 4
+     En `0x1001` se escribe `0x4F`, la «O».
+  3. Copiar el byte 3 de 4
+     En `0x1002` se escribe `0x4C`, la «L».
+  4. Copiar el byte 4 de 4
+     En `0x1003` se escribe `0x41`, la «A».
+  Fotograma 4
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, "HOLA", 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t n; memcpy(&n, p, sizeof n);`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-n. Da valor a `n`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [memoria/byte-0] Byte 0: `0x48` en `0x1000`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 72
+          En binario: 0100 1000
+          En ASCII: H
+      [memoria/byte-1] Byte 1: `0x4F` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 79
+          En binario: 0100 1111
+          En ASCII: O
+      [memoria/byte-2] Byte 2: `0x4C` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 76
+          En binario: 0100 1100
+          En ASCII: L
+      [memoria/byte-3] Byte 3: `0x41` en `0x1003`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 65
+          En binario: 0100 0001
+          En ASCII: A
+      [lecturas/uint8-t] Como uint8_t: 72. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 72. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 20 296. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 20 296
+          En big-endian: 18 511
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 20 296. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 20 296
+          En big-endian: 18 511
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 1 095 520 072. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 1 213 156 417
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 1 095 520 072. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 1 213 156 417
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 1 095 520 072. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 5 210 467 135 947 538 432
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 1 095 520 072. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 5 210 467 135 947 538 432
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 12,769356. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 12,769356
+          En big-endian: 212 273,02
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 5,41258832 × 10⁻³¹⁵. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 5,41258832 × 10⁻³¹⁵
+          En big-endian: 2,1300224403049101 × 10⁴⁰
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `HOLA....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 1: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-1. Se refiere a esta línea.
+  5. Leer el byte 1 de 4 de `n`
+     En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `n`.
+  6. Leer el byte 2 de 4 de `n`
+     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `n`.
+  7. Leer el byte 3 de 4 de `n`
+     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `n`.
+  8. Leer el byte 4 de 4 de `n`
+     En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `n`.
+     `n` es `0x414C 4F48`, y como `uint32_t` vale 1 095 520 072.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 8
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `uint32_t n; memcpy(&n, p, sizeof n);`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-n. Da valor a `n`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `float f; memcpy(&f, p, sizeof f);`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-f. Da valor a `f`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-n] Variable n: `0x414C 4F48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-n/byte-3] Byte 3 de n: `0x41`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-n/byte-2] Byte 2 de n: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-n/byte-1] Byte 1 de n: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-n/byte-0] Byte 0 de n: `0x48`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+  9. Leer el byte 1 de 4 de `f`
+     En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `f`.
+  10. Leer el byte 2 de 4 de `f`
+     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `f`.
+  11. Leer el byte 3 de 4 de `f`
+     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `f`.
+  12. Leer el byte 4 de 4 de `f`
+     En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `f`.
+     `f` es `0x414C 4F48`, y como `float` vale 12,769356.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 12
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `float f; memcpy(&f, p, sizeof f);`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-f. Da valor a `f`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-f/byte-2] Byte 2 de f: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-f/byte-1] Byte 1 de f: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+    [norma] Lo que dice C: línea 3: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-3. Se refiere a esta línea.
+
+Al lado: Con punteros
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, "HOLA", 4);`: es la que toca. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t n = *(uint32_t *)p;`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-n. Da valor a `n`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `float f = *(float *)p;`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-f. Da valor a `f`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-n] Variable n: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-n/byte-3] Byte 3 de n: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-n/byte-2] Byte 2 de n: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-n/byte-1] Byte 1 de n: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-n/byte-0] Byte 0 de n: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-f] Variable f: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-f/byte-3] Byte 3 de f: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-f/byte-2] Byte 2 de f: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-f/byte-1] Byte 1 de f: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-f/byte-0] Byte 0 de f: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Copiar el byte 1 de 4
+     En `0x1000` se escribe `0x48`, la «H».
+  2. Copiar el byte 2 de 4
+     En `0x1001` se escribe `0x4F`, la «O».
+  3. Copiar el byte 3 de 4
+     En `0x1002` se escribe `0x4C`, la «L».
+  4. Copiar el byte 4 de 4
+     En `0x1003` se escribe `0x41`, la «A».
+  Fotograma 4
+    [programa] Programa: en la línea 2. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `memcpy(p, "HOLA", 4);`: hecha. Copia unos bytes que ya están ordenados. El orden de la máquina no cuenta.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-2] Línea 2: `uint32_t n = *(uint32_t *)p;`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-n. Da valor a `n`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [memoria/byte-0] Byte 0: `0x48` en `0x1000`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 72
+          En binario: 0100 1000
+          En ASCII: H
+      [memoria/byte-1] Byte 1: `0x4F` en `0x1001`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 79
+          En binario: 0100 1111
+          En ASCII: O
+      [memoria/byte-2] Byte 2: `0x4C` en `0x1002`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 76
+          En binario: 0100 1100
+          En ASCII: L
+      [memoria/byte-3] Byte 3: `0x41` en `0x1003`. Se copió como parte de un texto que empieza en `0x1000`.
+          En decimal: 65
+          En binario: 0100 0001
+          En ASCII: A
+      [lecturas/uint8-t] Como uint8_t: 72. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 72. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 20 296. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 20 296
+          En big-endian: 18 511
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 20 296. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 20 296
+          En big-endian: 18 511
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 1 095 520 072. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 1 213 156 417
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 1 095 520 072. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 1 213 156 417
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 1 095 520 072. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 5 210 467 135 947 538 432
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 1 095 520 072. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 095 520 072
+          En big-endian: 5 210 467 135 947 538 432
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 12,769356. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 12,769356
+          En big-endian: 212 273,02
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 5,41258832 × 10⁻³¹⁵. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 5,41258832 × 10⁻³¹⁵
+          En big-endian: 2,1300224403049101 × 10⁴⁰
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `HOLA....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 1: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-1. Se refiere a esta línea.
+  5. Leer el byte 1 de 4 de `n`
+     En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `n`.
+  6. Leer el byte 2 de 4 de `n`
+     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `n`.
+  7. Leer el byte 3 de 4 de `n`
+     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `n`.
+  8. Leer el byte 4 de 4 de `n`
+     En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `n`.
+     `n` es `0x414C 4F48`, y como `uint32_t` vale 1 095 520 072.
+     Para C es comportamiento indefinido. Ahí se había escrito un texto, un array de `char`, y no se puede leer con `uint32_t` a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.
+  Fotograma 8
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-2] Línea 2: `uint32_t n = *(uint32_t *)p;`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-n. Da valor a `n`.
+          describe → memoria. Lee 4 bytes de la tira.
+      [programa/linea-3] Línea 3: `float f = *(float *)p;`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-f. Da valor a `f`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-n] Variable n: `0x414C 4F48`, que como `uint32_t` vale 1 095 520 072. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-n/byte-3] Byte 3 de n: `0x41`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-n/byte-2] Byte 2 de n: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-n/byte-1] Byte 1 de n: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-n/byte-0] Byte 0 de n: `0x48`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+    [norma] Lo que dice C: línea 2: comportamiento indefinido. Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7).
+        describe → programa/linea-2. Se refiere a esta línea.
+  9. Leer el byte 1 de 4 de `f`
+     En `0x1000` hay `0x48`. Para una máquina little-endian es el menos importante de `f`.
+  10. Leer el byte 2 de 4 de `f`
+     En `0x1001` hay `0x4F`. Para una máquina little-endian es el que pesa 2⁸ de `f`.
+  11. Leer el byte 3 de 4 de `f`
+     En `0x1002` hay `0x4C`. Para una máquina little-endian es el que pesa 2¹⁶ de `f`.
+  12. Leer el byte 4 de 4 de `f`
+     En `0x1003` hay `0x41`. Para una máquina little-endian es el más importante de `f`.
+     `f` es `0x414C 4F48`, y como `float` vale 12,769356.
+     Para C es comportamiento indefinido. Ahí se había escrito un texto, un array de `char`, y no se puede leer con `float` a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.
+  Fotograma 12
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `float f = *(float *)p;`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-f. Da valor a `f`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-f] Variable f: `0x414C 4F48`, que como `float` vale 12,769356. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-f/byte-3] Byte 3 de f: `0x41`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-f/byte-2] Byte 2 de f: `0x4C`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-f/byte-1] Byte 1 de f: `0x4F`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-f/byte-0] Byte 0 de f: `0x48`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+    [norma] Lo que dice C: línea 3: comportamiento indefinido. Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7).
+        describe → programa/linea-3. Se refiere a esta línea.
+
+# Un número en una dirección impar (una-direccion-impar)
+Un `uint32_t` se guarda a partir de `0x1001`, como pasa al juntar datos sin dejar huecos entre ellos. Después se lee desde ahí, con un puntero a un lado y con `memcpy` al otro.
+
+¿Qué lectura está bien escrita?
+  ( ) Las dos: x86-64 lee en cualquier dirección
+  (sí) Solo la de `memcpy`, aunque las dos den el mismo número
+  ( ) Ninguna: el número tenía que haberse guardado en un múltiplo de 4
+En x86-64 las dos dan `0x1122 3344` y `0x1122 3344`. Pero C pide que un puntero a `uint32_t` apunte a un múltiplo de 4, y si no lo hace es comportamiento indefinido: hay procesadores que paran el programa, y el compilador puede usar instrucciones que exigen esa alineación. `memcpy` no pide nada. Por eso los compiladores dejan huecos dentro de los `struct`.
+
+Historia: Con un puntero
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x11223344;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p + 1, &x, sizeof x);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint32_t y = *(uint32_t *)(p + 1);`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-y] Variable y: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-y/byte-3] Byte 3 de y: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-y/byte-2] Byte 2 de y: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-y/byte-1] Byte 1 de y: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-0] Byte 0 de y: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Dar su valor a `x`
+     `x` vale 287 454 020, que en bits es `0x1122 3344`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+  2. Guardar el byte 1 de 4 de `x`
+     En `0x1001` se escribe `0x44`, el menos importante de `x`.
+  3. Guardar el byte 2 de 4 de `x`
+     En `0x1002` se escribe `0x33`, el que pesa 2⁸ de `x`.
+  4. Guardar el byte 3 de 4 de `x`
+     En `0x1003` se escribe `0x22`, el que pesa 2¹⁶ de `x`.
+  5. Guardar el byte 4 de 4 de `x`
+     En `0x1004` se escribe `0x11`, el más importante de `x`.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 5
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x11223344;`: hecha. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p + 1, &x, sizeof x);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint32_t y = *(uint32_t *)(p + 1);`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-x] Variable x: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: `0x11`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
+      [var-x/byte-2] Byte 2 de x: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-x/byte-1] Byte 1 de x: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-x/byte-0] Byte 0 de x: `0x44`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [memoria/byte-1] Byte 1: `0x44` en `0x1001`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 68
+          En binario: 0100 0100
+          En ASCII: D
+      [memoria/byte-2] Byte 2: `0x33` en `0x1002`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 51
+          En binario: 0011 0011
+          En ASCII: 3
+      [memoria/byte-3] Byte 3: `0x22` en `0x1003`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 34
+          En binario: 0010 0010
+          En ASCII: "
+      [memoria/byte-4] Byte 4: `0x11` en `0x1004`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 17
+          En binario: 0001 0001
+          En ASCII: .
+      [lecturas/uint16-t] Como uint16_t: 17 408. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 17 408
+          En big-endian: 68
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 17 408. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 17 408
+          En big-endian: 68
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 573 785 088. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 573 785 088
+          En big-endian: 4 469 538
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 573 785 088. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 573 785 088
+          En big-endian: 4 469 538
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 73 588 229 120. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 73 588 229 120
+          En big-endian: 19 196 519 823 441 920
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 73 588 229 120. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 73 588 229 120
+          En big-endian: 19 196 519 823 441 920
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 2,4295023 × 10⁻¹⁸. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 2,4295023 × 10⁻¹⁸
+          En big-endian: 6,263157 × 10⁻³⁹
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 3,63574159465 × 10⁻³¹³. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 3,63574159465 × 10⁻³¹³
+          En big-endian: 2,247295511161216 × 10⁻³⁰⁷
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `.D3"....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+  6. Leer el byte 1 de 4 de `y`
+     En `0x1001` hay `0x44`. Para una máquina little-endian es el menos importante de `y`.
+  7. Leer el byte 2 de 4 de `y`
+     En `0x1002` hay `0x33`. Para una máquina little-endian es el que pesa 2⁸ de `y`.
+  8. Leer el byte 3 de 4 de `y`
+     En `0x1003` hay `0x22`. Para una máquina little-endian es el que pesa 2¹⁶ de `y`.
+  9. Leer el byte 4 de 4 de `y`
+     En `0x1004` hay `0x11`. Para una máquina little-endian es el más importante de `y`.
+     `y` es `0x1122 3344`, y como `uint32_t` vale 287 454 020.
+     Para C es comportamiento indefinido. Un puntero a `uint32_t` tiene que apuntar a un múltiplo de 4, y `0x1001` no lo es. x86-64 lo hace igual, pero el compilador puede dar por hecho que esto no pasa.
+  Fotograma 9
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `uint32_t y = *(uint32_t *)(p + 1);`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-y] Variable y: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-y/byte-3] Byte 3 de y: `0x11`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
+      [var-y/byte-2] Byte 2 de y: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-y/byte-1] Byte 1 de y: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-y/byte-0] Byte 0 de y: `0x44`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+    [norma] Lo que dice C: línea 3: comportamiento indefinido. El puntero apunta a una dirección que no es múltiplo del tamaño de su tipo (§6.3.2.3 ¶7).
+        describe → programa/linea-3. Se refiere a esta línea.
+
+Al lado: Con memcpy
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x11223344;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p + 1, &x, sizeof x);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint32_t y; memcpy(&y, p + 1, sizeof y);`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-x] Variable x: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-y] Variable y: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-y/byte-3] Byte 3 de y: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-y/byte-2] Byte 2 de y: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-y/byte-1] Byte 1 de y: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-0] Byte 0 de y: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Dar su valor a `x`
+     `x` vale 287 454 020, que en bits es `0x1122 3344`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+  2. Guardar el byte 1 de 4 de `x`
+     En `0x1001` se escribe `0x44`, el menos importante de `x`.
+  3. Guardar el byte 2 de 4 de `x`
+     En `0x1002` se escribe `0x33`, el que pesa 2⁸ de `x`.
+  4. Guardar el byte 3 de 4 de `x`
+     En `0x1003` se escribe `0x22`, el que pesa 2¹⁶ de `x`.
+  5. Guardar el byte 4 de 4 de `x`
+     En `0x1004` se escribe `0x11`, el más importante de `x`.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 5
+    [programa] Programa: en la línea 3. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `uint32_t x = 0x11223344;`: hecha. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p + 1, &x, sizeof x);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint32_t y; memcpy(&y, p + 1, sizeof y);`: es la que toca. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-x] Variable x: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: `0x11`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
+      [var-x/byte-2] Byte 2 de x: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-x/byte-1] Byte 1 de x: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-x/byte-0] Byte 0 de x: `0x44`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [memoria/byte-1] Byte 1: `0x44` en `0x1001`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 68
+          En binario: 0100 0100
+          En ASCII: D
+      [memoria/byte-2] Byte 2: `0x33` en `0x1002`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 51
+          En binario: 0011 0011
+          En ASCII: 3
+      [memoria/byte-3] Byte 3: `0x22` en `0x1003`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 34
+          En binario: 0010 0010
+          En ASCII: "
+      [memoria/byte-4] Byte 4: `0x11` en `0x1004`. Es parte de un `uint32_t` que empieza en `0x1001`.
+          En decimal: 17
+          En binario: 0001 0001
+          En ASCII: .
+      [lecturas/uint16-t] Como uint16_t: 17 408. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 17 408
+          En big-endian: 68
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 17 408. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 17 408
+          En big-endian: 68
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 573 785 088. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 573 785 088
+          En big-endian: 4 469 538
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 573 785 088. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 573 785 088
+          En big-endian: 4 469 538
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 73 588 229 120. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 73 588 229 120
+          En big-endian: 19 196 519 823 441 920
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 73 588 229 120. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 73 588 229 120
+          En big-endian: 19 196 519 823 441 920
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 2,4295023 × 10⁻¹⁸. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 2,4295023 × 10⁻¹⁸
+          En big-endian: 6,263157 × 10⁻³⁹
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 3,63574159465 × 10⁻³¹³. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 3,63574159465 × 10⁻³¹³
+          En big-endian: 2,247295511161216 × 10⁻³⁰⁷
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `.D3"....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 2: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-2. Se refiere a esta línea.
+  6. Leer el byte 1 de 4 de `y`
+     En `0x1001` hay `0x44`. Para una máquina little-endian es el menos importante de `y`.
+  7. Leer el byte 2 de 4 de `y`
+     En `0x1002` hay `0x33`. Para una máquina little-endian es el que pesa 2⁸ de `y`.
+  8. Leer el byte 3 de 4 de `y`
+     En `0x1003` hay `0x22`. Para una máquina little-endian es el que pesa 2¹⁶ de `y`.
+  9. Leer el byte 4 de 4 de `y`
+     En `0x1004` hay `0x11`. Para una máquina little-endian es el más importante de `y`.
+     `y` es `0x1122 3344`, y como `uint32_t` vale 287 454 020.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 9
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-3] Línea 3: `uint32_t y; memcpy(&y, p + 1, sizeof y);`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-y] Variable y: `0x1122 3344`, que como `uint32_t` vale 287 454 020. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-y/byte-3] Byte 3 de y: `0x11`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-4. En la tira es el de la dirección `0x1004`.
+      [var-y/byte-2] Byte 2 de y: `0x22`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-y/byte-1] Byte 1 de y: `0x33`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-y/byte-0] Byte 0 de y: `0x44`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+    [norma] Lo que dice C: línea 3: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-3. Se refiere a esta línea.
+
+# A tu aire (libre)
+Cambia el número, el tipo, el sitio y la máquina, y pulsa los bits de la tira. Abajo se ven a la vez todas las lecturas de los mismos bytes.
+
+Historia
+  Fotograma 0
+    [programa] Programa: en la línea 1. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `float x = 1;`: es la que toca. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: pendiente. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint32_t y; memcpy(&y, p, sizeof y);`: pendiente. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-x] Variable x: sin valor todavía. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-x/byte-2] Byte 2 de x: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-x/byte-1] Byte 1 de x: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-x/byte-0] Byte 0 de x: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [var-y] Variable y: sin valor todavía. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-y/byte-3] Byte 3 de y: sin llegar. Es el más importante: se multiplica por 2²⁴.
+      [var-y/byte-2] Byte 2 de y: sin llegar. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+      [var-y/byte-1] Byte 1 de y: sin llegar. Es el que pesa 2⁸: se multiplica por 2⁸.
+      [var-y/byte-0] Byte 0 de y: sin llegar. Es el menos importante: se multiplica por 2⁰.
+    [memoria] Tira de memoria: 16 bytes desde `0x1000`. Cada byte tiene su dirección, y la siguiente es una más. La memoria no sabe qué bytes van juntos ni de qué tipo son.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+        [memoria/byte-0/bit-7] Bit 7: 0. Pesa 128 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+        [memoria/byte-0/bit-0] Bit 0: 0. Pesa 1 dentro de su byte. Dentro de un byte los bits no tienen dirección, así que no hay ningún orden que elegir.
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x00` en `0x1002`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x00` en `0x1003`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-4] Byte 4: `0x00` en `0x1004`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-5] Byte 5: `0x00` en `0x1005`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-6] Byte 6: `0x00` en `0x1006`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-7] Byte 7: `0x00` en `0x1007`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-8] Byte 8: `0x00` en `0x1008`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-9] Byte 9: `0x00` en `0x1009`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-10] Byte 10: `0x00` en `0x100A`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-11] Byte 11: `0x00` en `0x100B`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-12] Byte 12: `0x00` en `0x100C`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-13] Byte 13: `0x00` en `0x100D`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-14] Byte 14: `0x00` en `0x100E`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-15] Byte 15: `0x00` en `0x100F`. Está a cero desde que se pidió la memoria.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+    [lecturas] Lecturas: desde `0x1000`. Los mismos bytes leídos con todos los tipos a la vez. Ninguna lectura es la buena: el tipo lo pone el programa.
+      [lecturas/uint8-t] Como uint8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int8-t] Como int8_t: 0. Un solo byte: da igual el orden de la máquina.
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint16-t] Como uint16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int16-t] Como int16_t: 0. Junta 2 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint32-t] Como uint32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 0. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 0. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 0
+          En big-endian: 0
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `........`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [maquina] Orden de la máquina: little-endian. Al guardar un número de varios bytes, pone el menos importante en la dirección más baja. Así lo hace x86-64.
+    [norma] Lo que dice C: sin decidir. Todavía no se ha tocado la tira.
+  1. Dar su valor a `x`
+     `x` vale 1, que en bits es `0x3F80 0000`. Está en un registro, y ahí los bytes no tienen dirección ni orden.
+  2. Guardar el byte 1 de 4 de `x`
+     En `0x1000` se escribe `0x00`, el menos importante de `x`.
+  3. Guardar el byte 2 de 4 de `x`
+     En `0x1001` se escribe `0x00`, el que pesa 2⁸ de `x`.
+  4. Guardar el byte 3 de 4 de `x`
+     En `0x1002` se escribe `0x80`, el que pesa 2¹⁶ de `x`.
+  5. Guardar el byte 4 de 4 de `x`
+     En `0x1003` se escribe `0x3F`, el más importante de `x`.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  6. Leer el byte 1 de 4 de `y`
+     En `0x1000` hay `0x00`. Para una máquina little-endian es el menos importante de `y`.
+  7. Leer el byte 2 de 4 de `y`
+     En `0x1001` hay `0x00`. Para una máquina little-endian es el que pesa 2⁸ de `y`.
+  8. Leer el byte 3 de 4 de `y`
+     En `0x1002` hay `0x80`. Para una máquina little-endian es el que pesa 2¹⁶ de `y`.
+  9. Leer el byte 4 de 4 de `y`
+     En `0x1003` hay `0x3F`. Para una máquina little-endian es el más importante de `y`.
+     `y` es `0x3F80 0000`, y como `uint32_t` vale 1 065 353 216.
+     C lo define siempre. `memcpy` copia los bytes de uno en uno, y no le importa ni de qué tipo son ni si la dirección es múltiplo de algo.
+  Fotograma 9
+    [programa] Programa: terminado. `p` apunta al primer byte de una tira de 16 pedida con `calloc`, que la entrega a cero.
+      [programa/linea-1] Línea 1: `float x = 1;`: hecha. Da valor a una variable. Todavía no toca la tira.
+          alimenta → var-x. Da valor a `x`.
+      [programa/linea-2] Línea 2: `memcpy(p, &x, sizeof x);`: hecha. Copia en la tira los bytes de una variable, en el orden de la máquina.
+          describe → var-x. Lee los bytes de `x`.
+          alimenta → memoria. Escribe 4 bytes en la tira.
+      [programa/linea-3] Línea 3: `uint32_t y; memcpy(&y, p, sizeof y);`: hecha. Forma un número con unos bytes de la tira.
+          alimenta → var-y. Da valor a `y`.
+          describe → memoria. Lee 4 bytes de la tira.
+    [var-x] Variable x: `0x3F80 0000`, que como `float` vale 1. Un `float`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-x/byte-3] Byte 3 de x: `0x3F`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-x/byte-2] Byte 2 de x: `0x80`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-x/byte-1] Byte 1 de x: `0x00`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-x/byte-0] Byte 0 de x: `0x00`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+    [var-y] Variable y: `0x3F80 0000`, que como `uint32_t` vale 1 065 353 216. Un `uint32_t`, de 4 bytes. Se escribe con el byte más importante a la izquierda, como cualquier número.
+      [var-y/byte-3] Byte 3 de y: `0x3F`. Es el más importante: se multiplica por 2²⁴.
+          equivale → memoria/byte-3. En la tira es el de la dirección `0x1003`.
+      [var-y/byte-2] Byte 2 de y: `0x80`. Es el que pesa 2¹⁶: se multiplica por 2¹⁶.
+          equivale → memoria/byte-2. En la tira es el de la dirección `0x1002`.
+      [var-y/byte-1] Byte 1 de y: `0x00`. Es el que pesa 2⁸: se multiplica por 2⁸.
+          equivale → memoria/byte-1. En la tira es el de la dirección `0x1001`.
+      [var-y/byte-0] Byte 0 de y: `0x00`. Es el menos importante: se multiplica por 2⁰.
+          equivale → memoria/byte-0. En la tira es el de la dirección `0x1000`.
+      [memoria/byte-0] Byte 0: `0x00` en `0x1000`. Es parte de un `float` que empieza en `0x1000`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-1] Byte 1: `0x00` en `0x1001`. Es parte de un `float` que empieza en `0x1000`.
+          En decimal: 0
+          En binario: 0000 0000
+          En ASCII: .
+      [memoria/byte-2] Byte 2: `0x80` en `0x1002`. Es parte de un `float` que empieza en `0x1000`.
+          En decimal: 128
+          En binario: 1000 0000
+          En ASCII: .
+      [memoria/byte-3] Byte 3: `0x3F` en `0x1003`. Es parte de un `float` que empieza en `0x1000`.
+          En decimal: 63
+          En binario: 0011 1111
+          En ASCII: ?
+      [lecturas/uint32-t] Como uint32_t: 1 065 353 216. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 065 353 216
+          En big-endian: 32 831
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int32-t] Como int32_t: 1 065 353 216. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1 065 353 216
+          En big-endian: 32 831
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/uint64-t] Como uint64_t: 1 065 353 216. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 065 353 216
+          En big-endian: 141 008 071 294 976
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/int64-t] Como int64_t: 1 065 353 216. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 1 065 353 216
+          En big-endian: 141 008 071 294 976
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/float] Como float: 1. Junta 4 bytes, con el primero como el menos importante.
+          En little-endian: 1
+          En big-endian: 4,6006 × 10⁻⁴¹
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/double] Como double: 5,263544247 × 10⁻³¹⁵. Junta 8 bytes, con el primero como el menos importante.
+          En little-endian: 5,263544247 × 10⁻³¹⁵
+          En big-endian: 6,9667243813181 × 10⁻³¹⁰
+          describe → memoria/byte-0. Empieza en este byte.
+      [lecturas/texto] Como texto: `...?....`. Cada byte es un carácter ASCII. Los que no se pueden imprimir se ven como un punto. En un texto no hay orden que elegir, porque cada letra es un byte.
+          describe → memoria/byte-0. Empieza en este byte.
+    [norma] Lo que dice C: línea 3: definido. `memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.
+        describe → programa/linea-3. Se refiere a esta línea.

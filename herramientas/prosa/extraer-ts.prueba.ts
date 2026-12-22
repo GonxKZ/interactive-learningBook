@@ -26,6 +26,7 @@ describe('datos escritos en TypeScript', () => {
       '  porQue: `Sin ella no se podría volver.`,',
       "  ruta: 'contenido/v2/pila.mdx',",
       "  codigo: 'int x;',",
+      "  cifras: [{ nombre: 'Tamaño', valor: '8 MiB' }],",
       '};',
     ].join('\n');
     const leido = leer(fuente);
@@ -34,6 +35,8 @@ describe('datos escritos en TypeScript', () => {
       'titulo | Dónde vive cada llamada',
       'dato | La zona donde cada llamada guarda lo suyo.',
       'dato | Sin ella no se podría volver.',
+      'rotulo | Tamaño',
+      'dato | 8 MiB',
     ]);
     comprobarPosiciones(fuente, leido);
   });

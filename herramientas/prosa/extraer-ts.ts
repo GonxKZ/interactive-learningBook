@@ -40,6 +40,7 @@ const CAMPOS: ReadonlyMap<string, Campo> = new Map([
     'sinElla',
     'matiz',
     'detalle',
+    'valor',
     'explicacion',
     'texto',
     'invitacion',

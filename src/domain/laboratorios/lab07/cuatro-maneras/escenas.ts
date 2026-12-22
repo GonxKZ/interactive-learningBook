@@ -1,5 +1,5 @@
 import type { Escenario, Final } from '../../nucleo/motor.ts';
-import { contar, enObjetos, enumerar } from '../comun/lenguaje.ts';
+import { codigo, contar, enObjetos, enumerar, juntar } from '../comun/lenguaje.ts';
 import { buscar } from './ejecucion.ts';
 import { nombrar } from './textos.ts';
 import type {
@@ -129,7 +129,7 @@ const elUltimoApagaLaLuz: Escena = {
   id: 'el-ultimo-apaga-la-luz',
   titulo: 'El último dueño apaga la luz',
   invitacion:
-    '`a` y `b` son dueños del mismo objeto, y `w` solo lo mira. Suéltalos uno a uno y vigila los dos contadores: uno decide cuándo se destruye el objeto y el otro cuándo se devuelve su memoria.',
+    '`a` y `b` son dueños del mismo objeto, y `w` solo lo mira. Suéltalos uno a uno y vigila los dos contadores, el de dueños y el de los que solo miran.',
   configuracion: elUltimo(true),
   comparar: {
     rotulos: ['Con `make_shared`', 'Con `shared_ptr(new …)`'],
@@ -150,8 +150,8 @@ const elUltimoApagaLaLuz: Escena = {
       const esperan = [junto, aparte].filter((final) => quedan(final, 'cpp').length > 0).length;
       return esperan === 0 ? 0 : esperan;
     },
-    explicacion: ([junto]) =>
-      `El destructor pasa en las dos en el mismo momento. Con \`make_shared\`, el objeto y sus contadores son una sola petición de memoria, y ${contar(de(junto, 'cpp')?.objetos[0]?.cuentas?.debiles ?? 0, 'puntero débil todavía necesita', 'punteros débiles todavía necesitan')} los contadores. Con dos peticiones, las celdas del objeto se devuelven y solo queda el bloque de control.`,
+    explicacion: () =>
+      'El destructor pasa en el mismo momento en las dos. Con `make_shared`, el objeto y sus contadores son una sola petición de memoria, y `w` todavía necesita los contadores. Con dos peticiones, las celdas del objeto se devuelven y solo queda el bloque de control.',
   },
 };
 
@@ -188,7 +188,7 @@ const conteoFrenteACiclo: Escena = {
     correcta: ([final]) => (quedan(final, 'cpp').length === 0 ? 0 : conRestos(final).length === 1 ? 1 : 2),
     explicacion: ([final]) => {
       const cuentas = de(final, 'cpp')?.objetos.map(({ cuentas: suyas }) => suyas?.fuertes ?? 0) ?? [];
-      return `Al soltarlos, cada contador se queda en ${cuentas[0] ?? 0}, porque el otro sigue apuntándole. El de C++ no tiene a nadie más y los pierde. Python guarda para esto un segundo recolector, y el de Java ni se entera de que había un ciclo: solo mira a qué se llega desde las variables.`;
+      return `Al soltarlos, cada contador se queda en ${cuentas[0] ?? 0}, porque el otro sigue apuntándole. C++ no tiene a nadie más que los contadores, y los pierde. Python tiene además un recolector que busca ciclos. El de Java ni se entera de que había uno: solo mira a qué se llega desde las variables.`;
     },
   },
 };
@@ -285,7 +285,7 @@ const raicesYAlcanzables: Escena = {
   id: 'raices-y-alcanzables',
   titulo: 'Se corta el hilo',
   invitacion:
-    'Solo se llega a `b` y a `c` pasando por `a`. En la línea 6 se corta ese camino. En Java puedes hacer que el recolector pase cuando quieras: prueba antes y después del corte.',
+    'Solo se llega a `b` y a `c` pasando por `a`. En la línea 9 se corta ese camino. En Java puedes hacer que el recolector pase cuando quieras: prueba antes y después del corte.',
   configuracion: {
     lenguajes: ['java', 'python'],
     clase: COMPARTIDOS,
@@ -319,8 +319,10 @@ const raicesYAlcanzables: Escena = {
       const recogen = finales.filter((final) => enJava(final).length > 0).length;
       return recogen === finales.length ? 0 : recogen === 0 ? 2 : 1;
     },
-    explicacion: (finales) =>
-      `Según cuándo pase el recolector hay ${contar(finales.length, 'final', 'finales')}. En ${finales.filter((final) => enJava(final).length > 0).length} se lleva los dos objetos, y en ${finales.filter((final) => enJava(final).length === 0).length} el programa acaba con ellos en memoria. Java solo promete no llevarse nada a lo que todavía se llegue.`,
+    explicacion: (finales) => {
+      const recogidos = finales.map(enJava).find((suyos) => suyos.length > 0) ?? [];
+      return `Si el recolector pasa después de la línea 9, se lleva ${enumerar(recogidos)}. Si no pasa, o si solo pasó antes, siguen en memoria hasta el final. Java solo promete no llevarse nada a lo que todavía se llegue.`;
+    },
   },
 };
 
@@ -401,8 +403,13 @@ const recursoSinCerrar: Escena = {
       const fallan = finales.filter((final) => de(final, 'java')?.fallo !== null).length;
       return fallan === 0 ? 0 : fallan === finales.length ? 1 : 2;
     },
-    explicacion: (finales) =>
-      `De ${contar(finales.length, 'final posible', 'finales posibles')}, falla en ${finales.filter((final) => de(final, 'java')?.fallo !== null).length}. El recolector pasa cuando falta memoria, y aquí lo que falta son archivos. C++ y Python cierran cada uno en cuanto nadie lo tiene. En Java hay que cerrarlo a propósito, con \`try\` y el recurso entre paréntesis.`,
+    explicacion: (finales) => {
+      const fallos = finales.flatMap((final) => {
+        const fallo = de(final, 'java')?.fallo;
+        return fallo?.tipo === 'demasiados-archivos' ? [fallo.objeto] : [];
+      });
+      return `Solo lo consigue si el recolector pasa entre la tercera línea y la cuarta. Si no, falla al abrir ${juntar([...new Set(fallos)].sort().map(codigo), 'o')}. El recolector pasa cuando falta memoria, y aquí lo que falta son archivos. C++ y Python cierran cada uno en cuanto nadie lo tiene. En Java hay que cerrarlo a propósito, con \`try\` y el recurso entre paréntesis.`;
+    },
   },
 };
 
@@ -440,7 +447,7 @@ const elQueMiraDesdeFuera: Escena = {
       const error = final.estado.errores[0];
       const enC =
         buscar(de(final, 'c') ?? final.estado.ejecuciones[0] ?? { objetos: [] }, 'b')?.ocupa === true;
-      return `\`r\` guarda la dirección de un objeto que se destruyó al cerrar la llave. Rust ve lo mismo sin ejecutar nada y lo rechaza con ${error?.codigo ?? 'un error'}. En Java \`r\` sujeta a \`b\`, así que se puede leer.${enC ? ' En C también se lee, por mala razón: nadie ha liberado `b` ni lo va a liberar.' : ''}`;
+      return `\`r\` guarda la dirección de un objeto que se destruyó al cerrar la llave. Rust ve lo mismo sin ejecutar nada y lo rechaza con ${error?.codigo ?? 'un error'}. En Java \`r\` sujeta a \`b\`, así que se puede leer.${enC ? ' En C también se lee, y por una mala razón: nadie ha liberado `b` ni lo va a liberar.' : ''}`;
     },
   },
 };
@@ -469,6 +476,7 @@ const cuatroRegimenes: Escena = {
       soltar('a'),
       RECOLECTAR,
       usar('v'),
+      liberar('v'),
     ],
   },
   horizonte: 30,
@@ -484,7 +492,7 @@ const cuatroRegimenes: Escena = {
     explicacion: ([final]) => {
       const cuesta = (uno: Lenguaje): Ejecucion['trabajo'] =>
         de(final, uno)?.trabajo ?? { pedidas: 0, liberadas: 0, cambiosDeContador: 0, recorridos: 0 };
-      return `Recorre ${cuesta('java').recorridos}: sale de las variables y nunca pisa la basura, así que tirar tres nodos o tres millones le cuesta lo mismo. C devuelve la memoria ${contar(cuesta('c').liberadas, 'vez', 'veces')}, y C++ ${contar(cuesta('cpp').liberadas, 'vez', 'veces')} sin que nadie lo escriba. Python cambia contadores ${contar(cuesta('python').cambiosDeContador, 'vez', 'veces')}.`;
+      return `Recorre ${cuesta('java').recorridos}: sale de las variables y nunca llega a la basura. Al recorrer, le da igual que haya tres nodos que tirar o tres millones. C devuelve la memoria ${contar(cuesta('c').liberadas, 'vez', 'veces')}, y C++ otras ${cuesta('cpp').liberadas} sin que nadie lo escriba. Python cambia contadores ${contar(cuesta('python').cambiosDeContador, 'vez', 'veces')}.`;
     },
   },
 };

@@ -8,7 +8,7 @@ export const ficha: FichaDeMesa = {
   representa: [
     'En C la memoria se devuelve cuando alguien llama a `free`, una vez por objeto y sin que nadie lo compruebe.',
     'En C++ y en Rust, el destructor pasa en cuanto desaparece el último dueño. C++ destruye los campos al revés de como se declaran y Rust en el mismo orden.',
-    'Los contadores de `shared_ptr` y de `Rc`: el de dueños decide cuándo se destruye el objeto y el de punteros débiles cuándo se devuelve su memoria.',
+    'Los contadores de `shared_ptr` y de `Rc`: el de dueños decide cuándo se destruye el objeto, y el de punteros débiles, cuándo se devuelve la memoria de los propios contadores. Si se pidieron juntos, el objeto espera con ellos.',
     'Python lleva un contador en cada objeto y, aparte, busca ciclos cuando se le pide.',
     'Java no cuenta nada: libera lo que no se alcanza, y solo cuando pasa el recolector.',
     '`rustc` revisa el programa entero antes de ejecutarlo y da los mismos códigos de error, en las mismas líneas, que la versión 1.98.1.',
@@ -24,7 +24,7 @@ export const ficha: FichaDeMesa = {
   ],
   fuentes: [
     { recurso: '07-paper-2001-stroustrup-exception-safety', lugar: 'p. 3' },
-    { recurso: '07-paper-2003-dimov-n1450-shared-weak-ptr', lugar: 'I.C y E' },
+    { recurso: '07-paper-2003-dimov-n1450-shared-weak-ptr', lugar: 'I.C y III.E' },
     { recurso: '09-2004-bacon-cheng-rajan-unified-theory-of-gc', lugar: 'p. 1' },
     { recurso: '09-2026-java-lang-ref-package-javadoc', lugar: 'Reachability' },
     { recurso: '10-2026-rust-std-rc', lugar: 'Descripción del módulo' },

@@ -6,7 +6,17 @@ import { conjuntosDe } from './conjuntos.ts';
 import type { Conjuntos } from './conjuntos.ts';
 import { buscar, ocupadas, sujeta } from './ejecucion.ts';
 import { contarError, EXPLICACION_DE_ERROR, leerInstruccion, NOMBRE_DE_LENGUAJE } from './textos.ts';
-import type { Ejecucion, Estado, Lenguaje, Objeto, Puntero, Trabajo, Variable, Vinculo } from './tipos.ts';
+import type {
+  Ejecucion,
+  Estado,
+  Hecho,
+  Lenguaje,
+  Objeto,
+  Puntero,
+  Trabajo,
+  Variable,
+  Vinculo,
+} from './tipos.ts';
 
 type Resto = Omit<PiezaViva, 'id' | 'padre'>;
 
@@ -203,16 +213,23 @@ function explicarObjeto(ejecucion: Ejecucion, { id, ocupa, destruido, cuentas, b
   return 'Un nodo con dos punteros. Está en memoria y se puede usar.';
 }
 
+function valorDeObjeto({ lenguaje, perdidos }: Ejecucion, { id, tamano, ocupa, destruido }: Objeto): string {
+  if (!ocupa) return 'Liberado';
+  if (destruido) return 'Destruido, con su memoria sin devolver';
+  const como = !perdidos.includes(id)
+    ? 'Al alcance'
+    : lenguaje === 'java' || lenguaje === 'python'
+      ? 'Basura'
+      : 'Perdido';
+  return `${como}, ${enCeldas(tamano)}`;
+}
+
 function verObjeto(estado: Estado, ejecucion: Ejecucion, objeto: Objeto): Resto {
-  const { id, tamano, archivo, cuentas, ocupa, destruido, campos } = objeto;
+  const { id, archivo, cuentas, ocupa, campos } = objeto;
   const id_ = `${ejecucion.lenguaje}/objeto-${id}`;
   return {
     nombre: `Objeto ${codigo(id)}`,
-    valor: !ocupa
-      ? 'Liberado'
-      : destruido
-        ? 'Destruido, con su memoria sin devolver'
-        : `Vivo, ${enCeldas(tamano)}`,
+    valor: valorDeObjeto(ejecucion, objeto),
     explicacion: explicarObjeto(ejecucion, objeto),
     ...(archivo === 'sin-archivo'
       ? {}
@@ -235,11 +252,11 @@ function verObjeto(estado: Estado, ejecucion: Ejecucion, objeto: Objeto): Resto 
   };
 }
 
-function verCuentas({ lenguaje }: Ejecucion, { cuentas }: Objeto): Resto | null {
+function verCuentas({ lenguaje }: Ejecucion, { id, cuentas }: Objeto): Resto | null {
   if (cuentas === null) return null;
   const conDebiles = lenguaje !== 'python';
   return {
-    nombre: conDebiles ? 'Contadores' : 'Contador de referencias',
+    nombre: `${conDebiles ? 'Contadores' : 'Contador de referencias'} de ${codigo(id)}`,
     ingles: conDebiles ? 'control block' : 'reference count',
     valor: conDebiles
       ? `${contar(cuentas.fuertes, 'fuerte', 'fuertes')} y ${contar(cuentas.debiles, 'débil', 'débiles')}`
@@ -324,6 +341,32 @@ const verTrabajo = ({ trabajo }: Ejecucion): Resto => ({
   relaciones: [],
 });
 
+/** Las piezas de un lenguaje a las que puede afectar un hecho. */
+export function piezasDeUnHecho(lenguaje: Lenguaje, hecho: Hecho): readonly string[] {
+  switch (hecho.tipo) {
+    case 'cuenta':
+      return [`${lenguaje}/objeto-${hecho.objeto}/cuentas`];
+    case 'cambia-de-dueno':
+      return [`${lenguaje}/variable-${hecho.de}`];
+    case 'destruye':
+    case 'libera':
+    case 'libera-el-bloque':
+      return [`${lenguaje}/objeto-${hecho.objeto}`];
+    case 'se-pierden':
+      return hecho.objetos.map((id) => `${lenguaje}/objeto-${id}`);
+    case 'recolecta':
+      return hecho.liberados.map((id) => `${lenguaje}/objeto-${id}`);
+    case 'falla':
+      return [lenguaje];
+    case 'apunta':
+    case 'deja':
+    case 'retiene':
+    case 'lee':
+    case 'lee-nada':
+      return [];
+  }
+}
+
 // --------------------------------------------------------------------------------- Todas las piezas
 
 /** Las piezas de un lenguaje, cada una con su padre. */
@@ -352,7 +395,13 @@ function deLenguaje(
               ({ nombre, vinculo }, campo): readonly [string, string, () => Resto] => [
                 `${id}/${nombre}`,
                 id,
-                () => verPuntero(ejecucion, `Campo ${codigo(nombre)}`, vinculo, objeto.campos[campo] ?? null),
+                () =>
+                  verPuntero(
+                    ejecucion,
+                    `Campo ${codigo(`${objeto.id}.${nombre}`)}`,
+                    vinculo,
+                    objeto.campos[campo] ?? null,
+                  ),
               ],
             ),
             ...(objeto.cuentas === null
@@ -372,13 +421,10 @@ function deLenguaje(
   ];
 }
 
-export function piezas(estado: Estado): readonly string[] {
-  return [
-    'programa',
-    ...estado.programa.map((_, numero) => `${PREFIJO_DE_LINEA}${numero}`),
-    ...estado.ejecuciones.flatMap((ejecucion) => deLenguaje(estado, ejecucion).map(([id]) => id)),
-  ];
-}
+export const piezas = ({ ejecuciones }: Estado): readonly string[] => [
+  'programa',
+  ...ejecuciones.map(({ lenguaje }) => lenguaje),
+];
 
 export function examinar(estado: Estado, id: string): PiezaViva | null {
   if (id === 'programa') return { id, padre: null, ...verPrograma(estado) };

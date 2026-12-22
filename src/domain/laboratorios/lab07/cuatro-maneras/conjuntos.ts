@@ -2,6 +2,7 @@
  * Los cuatro conjuntos de objetos que la gente confunde: lo que el programa va a usar, lo que puede
  * alcanzar, lo que alguien sujeta y lo que ocupa memoria. Cada manera de liberar los acerca a su modo.
  */
+import { ambitoDe } from './ambito.ts';
 import { alcanzables, ejecutarSeguido, sujeta } from './ejecucion.ts';
 import type { Ejecucion, Estado, Instruccion } from './tipos.ts';
 
@@ -16,8 +17,9 @@ export interface Conjuntos {
 
 const CERRAR: Instruccion = { tipo: 'cerrar' };
 
-function usara({ reglas, programa, siguiente }: Estado, ejecucion: Ejecucion): ReadonlySet<string> {
-  const resto = siguiente > programa.length ? [] : [...programa.slice(siguiente), CERRAR];
+function usara({ reglas, programa, siguiente, errores }: Estado, ejecucion: Ejecucion): ReadonlySet<string> {
+  if (siguiente > programa.length || (ejecucion.lenguaje === 'rust' && errores.length > 0)) return new Set();
+  const resto = [...programa.slice(siguiente), ...ambitoDe(programa).map(() => CERRAR)];
   const { hechos } = ejecutarSeguido(reglas, ejecucion, resto);
   return new Set(hechos.flatMap((hecho) => (hecho.tipo === 'lee' ? [hecho.objeto] : [])));
 }

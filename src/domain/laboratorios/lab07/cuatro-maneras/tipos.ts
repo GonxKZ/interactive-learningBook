@@ -278,8 +278,13 @@ export type Suceso =
   | { readonly tipo: 'ejecuta'; readonly instruccion: Instruccion; readonly numero: number }
   | { readonly tipo: 'cierra-main' }
   | { readonly tipo: 'compila'; readonly errores: readonly ErrorDeCompilacion[] }
-  /** Lo mismo en todos los lenguajes de la lista. */
-  | { readonly tipo: 'hecho'; readonly lenguajes: readonly Lenguaje[]; readonly hecho: Hecho }
+  /** Lo mismo en todos los lenguajes de la lista, con las piezas que han cambiado por ello. */
+  | {
+      readonly tipo: 'hecho';
+      readonly lenguajes: readonly Lenguaje[];
+      readonly hecho: Hecho;
+      readonly piezas: readonly string[];
+    }
   | {
       readonly tipo: 'balance';
       readonly lenguajes: readonly Lenguaje[];

@@ -1,4 +1,5 @@
 /** El motor de la mesa «cuatro maneras»: el mismo programa, línea a línea, en todos los lenguajes a la vez. */
+import { haCambiado } from '../../nucleo/motor.ts';
 import type { Invariante, Motor, Transicion } from '../../nucleo/motor.ts';
 import { ambitoDe, impedimento, primerImpedimento } from './ambito.ts';
 import {
@@ -14,7 +15,7 @@ import {
   sujeta,
 } from './ejecucion.ts';
 import type { Resultado } from './ejecucion.ts';
-import { examinar, piezas } from './piezas.ts';
+import { examinar, piezas, piezasDeUnHecho } from './piezas.ts';
 import { compilar } from './rust.ts';
 import { describir, narrar } from './textos.ts';
 import type {
@@ -76,7 +77,7 @@ function juntar(
     const escrito = JSON.stringify(hecho);
     const iguales = colas.filter(({ hechos: [suyo] }) => JSON.stringify(suyo) === escrito);
     for (const { hechos } of iguales) hechos.shift();
-    sucesos.push({ tipo: 'hecho', lenguajes: iguales.map(({ lenguaje }) => lenguaje), hecho });
+    sucesos.push({ tipo: 'hecho', lenguajes: iguales.map(({ lenguaje }) => lenguaje), hecho, piezas: [] });
   }
 }
 
@@ -133,6 +134,10 @@ function avanzar(estado: Estado): Paso {
         (ejecucion) => seguirConLoPendiente(reglas, ejecucion),
       ),
     );
+  }
+  // Una llave sin cerrar no compila en ningún lenguaje: las que falten se escriben al llegar al final.
+  if (siguiente === programa.length && ambitoDe(programa).length > 1) {
+    return avanzar({ ...estado, programa: [...programa, CERRAR] });
   }
   const instruccion = programa[siguiente];
   const paso = enTodos(
@@ -202,7 +207,7 @@ function escribir(estado: Estado, instruccion: Instruccion): Paso {
   return cambia ? { ...paso, sucesos: [{ tipo: 'compila', errores: nuevos }, ...paso.sucesos] } : paso;
 }
 
-function reducir(estado: Estado, accion: Accion): Paso {
+function actuar(estado: Estado, accion: Accion): Paso {
   switch (accion.tipo) {
     case 'avanzar':
       return avanzar(estado);
@@ -213,6 +218,30 @@ function reducir(estado: Estado, accion: Accion): Paso {
     case 'escribir':
       return escribir(estado, accion.instruccion);
   }
+}
+
+/** Añade a cada hecho las piezas que ha cambiado. Un contador que sube y baja en el mismo paso no cuenta. */
+function reducir(estado: Estado, accion: Accion): Paso {
+  const { estado: despues, sucesos } = actuar(estado, accion);
+  const cambia = new Map<string, boolean>();
+  const haCambiadoLaPieza = (id: string): boolean => {
+    const sabido = cambia.get(id) ?? haCambiado(examinar(estado, id), examinar(despues, id));
+    cambia.set(id, sabido);
+    return sabido;
+  };
+  return {
+    estado: despues,
+    sucesos: sucesos.map((suceso) =>
+      suceso.tipo === 'hecho'
+        ? {
+            ...suceso,
+            piezas: suceso.lenguajes
+              .flatMap((lenguaje) => piezasDeUnHecho(lenguaje, suceso.hecho))
+              .filter(haCambiadoLaPieza),
+          }
+        : suceso,
+    ),
+  };
 }
 
 // -------------------------------------------------------------------------------- Quién avanza

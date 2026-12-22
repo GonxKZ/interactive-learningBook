@@ -83,17 +83,29 @@ function describirTarea(estado: Estado, tarea: Tarea): string {
   }
 }
 
-function describirAvance(estado: Estado): string {
-  const { ejecuciones, programa, siguiente, terminado } = estado;
-  if (terminado) return 'Seguir, pero el programa ya ha terminado';
-  for (const { lenguaje, pendientes } of ejecuciones) {
+/** Lo que hace cada lenguaje con lo que tiene a medias, junto si es lo mismo. */
+function describirPendiente(estado: Estado): string | null {
+  const quienes = new Map<string, readonly Lenguaje[]>();
+  for (const { lenguaje, pendientes } of estado.ejecuciones) {
     const tarea = pendientes.at(-1);
-    if (tarea !== undefined) return `${en([lenguaje])} ${describirTarea(estado, tarea)}`;
+    if (tarea === undefined) continue;
+    const suya = describirTarea(estado, tarea);
+    quienes.set(suya, [...(quienes.get(suya) ?? []), lenguaje]);
   }
+  const partes = [...quienes].map(([que, suyos]) => `en ${nombrar(suyos)} ${que}`);
+  return partes.length === 0 ? null : enMayuscula(partes.join('; '));
+}
+
+function describirAvance(estado: Estado): string {
+  const { programa, siguiente, terminado } = estado;
+  if (terminado) return 'Seguir, pero el programa ya ha terminado';
   const instruccion = programa[siguiente];
-  return instruccion === undefined
-    ? 'Termina `main`'
-    : `${enMayuscula(enLinea(siguiente))}: ${leerInstruccion(instruccion)}`;
+  return (
+    describirPendiente(estado) ??
+    (instruccion === undefined
+      ? 'Termina `main`'
+      : `${enMayuscula(enLinea(siguiente))}: ${leerInstruccion(instruccion)}`)
+  );
 }
 
 export function describir(accion: Accion, estado: Estado): string {
@@ -188,6 +200,9 @@ const APUNTA: Readonly<Record<ComoApunta, (a: string, de: string, objeto: string
   'ya-estaba': (a, de, objeto) => `${a} y ${de} ya compartían ${objeto}, y el contador se queda como estaba`,
 };
 
+const quienApunta = (por: string): string =>
+  `${por.includes('.') ? 'el campo' : 'la variable'} ${codigo(por)}`;
+
 function narrarCuenta({
   objeto,
   cual,
@@ -195,23 +210,24 @@ function narrarCuenta({
   queda,
   por,
 }: Extract<Hecho, { readonly tipo: 'cuenta' }>): string {
-  const suyo = codigo(objeto);
-  const quien = codigo(por);
+  // La variable y su objeto suelen llamarse igual, así que aquí se dice cuál es cuál.
+  const suyo = `el objeto ${codigo(objeto)}`;
+  const quien = quienApunta(por);
   if (cual === 'debiles') {
-    return `${cambio === 1 ? `${quien} mira ${suyo}` : `${quien} deja de mirar ${suyo}`}: el contador de débiles queda en ${queda}`;
+    return `${quien} ${cambio === 1 ? 'mira' : 'deja de mirar'} ${suyo}: el contador de débiles queda en ${queda}`;
   }
   if (cambio === 1) return `${quien} también sujeta ${suyo}: su contador sube a ${queda}`;
   return queda === 0
-    ? `${quien} era el último que sujetaba ${suyo}: su contador llega a 0`
+    ? `solo ${quien} sujetaba ${suyo}, y su contador llega a 0`
     : `${quien} deja de sujetar ${suyo}: su contador baja a ${queda}`;
 }
 
 const AL_PERDERSE: Readonly<Record<Lenguaje, string>> = {
-  c: 'nadie podrá llamar ya a `free`',
+  c: 'esa memoria ya no se puede liberar, porque nadie tiene su dirección',
   cpp: 'ningún destructor va a pasar por ahí',
   rust: 'ningún destructor va a pasar por ahí',
-  java: 'es basura, y se irá cuando pase el recolector',
-  python: 'se queda hasta que alguien busque ciclos',
+  java: 'esa memoria es basura hasta que pase el recolector',
+  python: 'esa memoria se queda ocupada hasta que alguien busque ciclos',
 };
 
 function narrarPerdida(lenguajes: readonly Lenguaje[], objetos: readonly string[]): string {
@@ -232,19 +248,28 @@ const POR_QUE_RECOLECTA: Readonly<Record<PorQueRecolecta, string>> = {
   'por-su-cuenta': 'el recolector pasa sin que nadie lo llame',
 };
 
+const revisar = (cuantos: number): string => {
+  if (cuantos === 0) return 'No hay objetos que revisar';
+  return `Revisa ${cuantos === 1 ? 'el único objeto que hay' : `los ${cuantos} objetos que hay`}`;
+};
+
 function narrarRecoleccion(
   lenguajes: readonly Lenguaje[],
   { motivo, liberados, cierra, recorridos }: Extract<Hecho, { readonly tipo: 'recolecta' }>,
 ): string {
-  // El de Java sigue lo vivo; el de Python revisa todos los objetos para encontrar los que solo se sujetan entre ellos.
-  const mira = lenguajes.includes('python') ? 'Revisa' : 'Recorre lo vivo,';
+  // El de Java sigue lo vivo. El de Python revisa todos los objetos para dar con los que solo se sujetan entre ellos.
+  const mira = lenguajes.includes('python')
+    ? revisar(recorridos)
+    : recorridos === 0
+      ? 'Desde las variables no se llega a nada'
+      : `Desde las variables llega a ${enObjetos(recorridos)}`;
   const seLleva =
     liberados.length === 0 ? 'no encuentra nada que llevarse' : `se lleva ${enumerar(liberados)}`;
   const archivos =
     cierra.length === 0
       ? ''
       : ` De paso se ${cierra.length === 1 ? 'cierra el archivo' : 'cierran los archivos'} de ${enumerar(cierra)}.`;
-  return `${POR_QUE_RECOLECTA[motivo]}. ${mira} ${enObjetos(recorridos)}, y ${seLleva}.${archivos}`;
+  return `${POR_QUE_RECOLECTA[motivo]}. ${mira}, y ${seLleva}.${archivos}`;
 }
 
 const SIN_MEMORIA: Readonly<Record<Lenguaje, string>> = {
@@ -280,7 +305,7 @@ function narrarHecho(lenguajes: readonly Lenguaje[], hecho: Hecho): string {
     case 'apunta':
       return `${donde}${APUNTA[hecho.como](enLugar(hecho.lugar), codigo(hecho.de), codigo(hecho.objeto))}.`;
     case 'deja':
-      return `${donde}${codigo(hecho.por)} deja de llevar a ${codigo(hecho.objeto)}.`;
+      return `${donde}${quienApunta(hecho.por)} deja de llevar al objeto ${codigo(hecho.objeto)}.`;
     case 'cambia-de-dueno':
       return `${donde}${codigo(hecho.objeto)} cambia de dueño: ahora es ${enLugar(hecho.a)}, y ${codigo(hecho.de)} se queda sin nada.`;
     case 'cuenta':
@@ -322,30 +347,6 @@ function narrarBalance({
   return `Al acabar \`main\`, en ${nombrar(lenguajes)} ${memoria}${archivos}.`;
 }
 
-/** Las piezas de un lenguaje a las que afecta un hecho. */
-function piezasDe(lenguaje: Lenguaje, hecho: Hecho): readonly string[] {
-  switch (hecho.tipo) {
-    case 'cuenta':
-    case 'cambia-de-dueno':
-    case 'destruye':
-    case 'libera':
-    case 'libera-el-bloque':
-      return [`${lenguaje}/objeto-${hecho.objeto}`];
-    case 'se-pierden':
-      return hecho.objetos.map((id) => `${lenguaje}/objeto-${id}`);
-    case 'recolecta':
-      return hecho.liberados.map((id) => `${lenguaje}/objeto-${id}`);
-    case 'falla':
-      return [lenguaje];
-    case 'apunta':
-    case 'deja':
-    case 'retiene':
-    case 'lee':
-    case 'lee-nada':
-      return [];
-  }
-}
-
 export function narrar(suceso: Suceso): Narracion {
   switch (suceso.tipo) {
     case 'no-procede':
@@ -357,8 +358,7 @@ export function narrar(suceso: Suceso): Narracion {
     case 'compila':
       return { texto: narrarCompilacion(suceso.errores) };
     case 'hecho': {
-      const { lenguajes, hecho } = suceso;
-      const piezas = lenguajes.flatMap((uno) => piezasDe(uno, hecho));
+      const { lenguajes, hecho, piezas } = suceso;
       return { texto: narrarHecho(lenguajes, hecho), ...(piezas.length === 0 ? {} : { piezas }) };
     }
     case 'balance':

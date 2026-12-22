@@ -8,10 +8,11 @@ export const enObjetos = (cuantos: number): string => contar(cuantos, 'objeto', 
 
 export const codigo = (texto: string): string => `\`${texto}\``;
 
-/** «a», «a y b», «a, b y c». */
-export function juntar(cosas: readonly string[]): string {
+/** «a», «a y b», «a, b y c». Delante de `y` y de `izq` se escribe «e». */
+export function juntar(cosas: readonly string[], conjuncion: 'y' | 'o' = 'y'): string {
   const ultima = cosas.at(-1) ?? '';
-  return cosas.length < 2 ? ultima : `${cosas.slice(0, -1).join(', ')} y ${ultima}`;
+  const enlace = conjuncion === 'o' ? 'o' : /^`(?:y\d*|i(?![aeou]).*)`$/u.test(ultima) ? 'e' : 'y';
+  return cosas.length < 2 ? ultima : `${cosas.slice(0, -1).join(', ')} ${enlace} ${ultima}`;
 }
 
 /** «`a`», «`a` y `b`», «`a`, `b` y `c`». */

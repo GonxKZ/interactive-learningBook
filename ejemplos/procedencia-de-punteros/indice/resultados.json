@@ -1,0 +1,59 @@
+{
+  "id": "procedencia-de-punteros/indice",
+  "huella": "28f68fe3854dc46a34f0acebf853681f99bf76794d42cc3946a356927be2e9a5",
+  "huellas": {
+    "manifiesto": "4d0b8cbd7eb39e807d5d06dc5c48851f94dfc4825a9921af3908df6b79b2e419",
+    "archivos": [
+      {
+        "nombre": "indice.c",
+        "huella": "56b8b1ed5ea883779dee9f2ef6456e6fef48dfd40a0004d0e5bc3fa87f125fa3"
+      },
+      {
+        "nombre": "datos.c",
+        "huella": "14bcbd3105a87b68f1b3d546529c8f5f4cf395bd5988c831a59e9e014cdaa1dc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "25a9f55239463785d107b27e60ab998da655d30c40fba0724a37f02293977e8e"
+      },
+      {
+        "nombre": "indice.cu",
+        "huella": "d5b3a8bc7e0df4466fe2835ace6e8078e3a8a0a84244073c3a7b205c5969add7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:07:13.145Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 -w indice.c datos.c principal.c -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i=1, f devuelve 2, y[0]=11\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o0",
+      "orden": "clang -std=c23 -O0 -w indice.c datos.c principal.c -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "i=1, f devuelve 11, y[0]=11\n",
+      "errores": ""
+    },
+    {
+      "id": "gpu",
+      "orden": "nvcc -rdc=true -ptx indice.cu -o indice.ptx 2>/dev/null && sed -n '/func.* _Z1fl(/,/^}/p' indice.ptx",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".visible .func  (.param .b32 func_retval0) _Z1fl(\n\t.param .b64 _Z1fl_param_0\n)\n{\n\t.reg .b32 \t%r<3>;\n\t.reg .b64 \t%rd<5>;\n\n\n\tld.param.u64 \t%rd1, [_Z1fl_param_0];\n\tmov.u32 \t%r1, 2;\n\tst.global.u32 \t[y], %r1;\n\tshl.b64 \t%rd2, %rd1, 2;\n\tmov.u64 \t%rd3, x;\n\tadd.s64 \t%rd4, %rd3, %rd2;\n\tmov.u32 \t%r2, 11;\n\tst.global.u32 \t[%rd4], %r2;\n\tst.param.b32 \t[func_retval0+0], %r1;\n\tret;\n\n}\n",
+      "errores": ""
+    }
+  ]
+}

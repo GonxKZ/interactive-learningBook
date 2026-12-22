@@ -1,7 +1,8 @@
 /** Lo que se cuenta de cada suceso, para quien no está mirando el dibujo. */
 import type { Narracion } from '../../nucleo/motor.ts';
 import { escribirNumero } from '../comun/bytes.ts';
-import { a, de, enFrase, enumerar } from './nombres.ts';
+import { enumerar } from '../comun/frases.ts';
+import { a, de, enFrase } from './nombres.ts';
 import type { Dato, Suceso } from './sucesos.ts';
 
 type Lee = Extract<Suceso, { tipo: 'lee' }>;

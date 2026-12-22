@@ -1,0 +1,21 @@
+{
+  "id": "structs-por-dentro/rust",
+  "titulo": "Un compilador que sí reordena los campos",
+  "archivos": [
+    "orden.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La misma struct con el orden de Rust y con el de C",
+      "orden": "rustc --edition 2024 orden.rs && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ComoEnC   24 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

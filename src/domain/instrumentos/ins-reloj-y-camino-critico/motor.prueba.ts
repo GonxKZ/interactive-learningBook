@@ -4,11 +4,17 @@ import { mesaDelReloj } from './instrumento.ts';
 import { motor, periodoMinimo } from './motor.ts';
 import type { Configuracion, Estado } from './motor.ts';
 
+/** Un periodo por número y otro más, para que el registro enseñe el último. Ni un paso antes ni uno después. */
 function alFinal(configuracion: Configuracion): Estado {
   let estado = motor.iniciar(configuracion);
-  for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+  const pasos = configuracion.periodo * (configuracion.lista.length + 1);
+  for (let i = 0; i < pasos; i += 1) {
+    const accion = motor.siguiente(estado);
+    if (accion === null)
+      throw new Error(`La lista se ha acabado en el paso ${i}, y tenía que durar ${pasos}`);
     ({ estado } = motor.reducir(estado, accion));
   }
+  expect(motor.siguiente(estado)).toBeNull();
   return estado;
 }
 

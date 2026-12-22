@@ -427,7 +427,7 @@
     cursor: pointer;
   }
 
-  /* Cada rayado, con el campo que representa. */
+  /* Cada rayado, con el campo que representa. Una raya de medio píxel es una de uno con la mitad de tinta. */
   caja-de-particulas .campos {
     display: flex;
     flex-wrap: wrap;
@@ -450,7 +450,8 @@
     block-size: 0.625rem;
     background: repeating-linear-gradient(
         to right,
-        var(--tinta) 0 calc(var(--raya) * 1px),
+        color-mix(in srgb, var(--tinta) min(var(--raya) * 100%, 100%), transparent) 0
+          calc(max(var(--raya), 1) * 1px),
         transparent 0 calc((var(--raya) + var(--hueco)) * 1px)
       )
       var(--papel-hundido);

@@ -80,7 +80,7 @@ function describirTarea(estado: EstadoDeTraduccion, nucleo: number, tarea: Tarea
       case 'soltar':
         return estaEsperando(estado, nucleo)
           ? `${quien} espera a que contesten los demás`
-          : `${quien} deja libre el marco ${hex(tarea.marco)}`;
+          : `${quien} suelta el marco ${hex(tarea.marco)}`;
     }
   }
   switch (tarea.fase) {
@@ -161,6 +161,7 @@ function porQueFalla({
   linea,
   direccion,
   acceso,
+  yaSePermite,
 }: Extract<SucesoDeTraduccion, { tipo: 'excepcion' }>): string {
   const cual = linea === null ? '' : `La línea ${linea.linea} ${deLaTabla(linea.nombre)}`;
   switch (fallo.motivo) {
@@ -173,6 +174,9 @@ function porQueFalla({
     case 'sin-usar':
       return `${cual} lleva a la página, pero su bit de acceso está apagado.`;
     case 'permiso':
+      if (yaSePermite) {
+        return `La TLB recuerda que esta página no se podía ${PROHIBIDO[acceso.clase]} en modo ${acceso.modo}, aunque las tablas ya lo permiten.`;
+      }
       return `Esta página no se puede ${PROHIBIDO[acceso.clase]} en modo ${acceso.modo}${linea === null ? ', y la TLB ya lo sabía' : ''}.`;
   }
 }
@@ -293,9 +297,9 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
       };
     case 'invalida': {
       const { nucleo, direccion, instruccion, estaba, avisoDe } = suceso;
-      const porque = avisoDe === null ? '' : ` y contesta al núcleo ${avisoDe}`;
+      const porque = avisoDe === null ? '' : `${estaba ? '' : ','} y contesta al núcleo ${avisoDe}`;
       return {
-        texto: `El núcleo ${nucleo} usa ${instruccion} para borrar de su TLB la página de ${hex(direccion)}${estaba ? '' : ', que ya no estaba'}${porque}.`,
+        texto: `El núcleo ${nucleo} usa ${instruccion} para borrar de su TLB la página de ${hex(direccion)}${estaba ? '' : ', que no estaba en ella'}${porque}.`,
         piezas: avisoDe === null ? [idDeAcceso(nucleo)] : [idDeAvisos(nucleo)],
       };
     }
@@ -309,9 +313,11 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
     }
     case 'suelta':
       return {
-        texto: suceso.avisando
-          ? `Ya han contestado todos: el marco ${hex(suceso.marco)} queda libre y se puede dar a otro.`
-          : `El marco ${hex(suceso.marco)} queda libre y se puede dar a otro.`,
+        texto: `${suceso.avisando ? 'Ya han contestado todos. ' : ''}El marco ${hex(suceso.marco)} ${
+          suceso.quedan.length === 0
+            ? 'queda libre y se puede dar a otro.'
+            : `sigue siendo de ${enumerar(suceso.quedan)} y todavía no se puede dar a otro.`
+        }`,
         piezas: [idDeMarco(suceso.marco)],
       };
     case 'da':

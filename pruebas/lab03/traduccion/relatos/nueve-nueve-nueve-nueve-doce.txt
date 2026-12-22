@@ -115,7 +115,7 @@ Para `x` se leen las líneas 254, 232, 145 y 325; para `y`, las líneas 254, 232
       tabla-1003/linea-325/bit-a · Bit A, de acceso, en la línea 325 del marco 0x1003: 1
         Bit 5. El procesador ha pasado por esta línea.
       tabla-1003/linea-325/bit-d · Bit D, de modificada, en la línea 325 del marco 0x1003: 0
-        Bit 6. Nadie ha escrito en la página.
+        Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
       tabla-1003/linea-325/bit-g · Bit G, de global, en la línea 325 del marco 0x1003: 0
         Bit 8. La traducción es de un solo proceso.
       tabla-1003/linea-325/bit-xd · Bit XD, de no ejecutar, en la línea 325 del marco 0x1003: 1
@@ -132,7 +132,7 @@ Para `x` se leen las líneas 254, 232, 145 y 325; para `y`, las líneas 254, 232
       tabla-1003/linea-326/bit-a · Bit A, de acceso, en la línea 326 del marco 0x1003: 0
         Bit 5. Nadie ha pasado por aquí desde que se apagó.
       tabla-1003/linea-326/bit-d · Bit D, de modificada, en la línea 326 del marco 0x1003: 0
-        Bit 6. Nadie ha escrito en la página.
+        Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
       tabla-1003/linea-326/bit-g · Bit G, de global, en la línea 326 del marco 0x1003: 0
         Bit 8. La traducción es de un solo proceso.
       tabla-1003/linea-326/bit-xd · Bit XD, de no ejecutar, en la línea 326 del marco 0x1003: 1

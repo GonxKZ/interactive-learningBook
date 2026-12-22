@@ -21,9 +21,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 2: Tiene encendido un bit que tiene que estar a cero (0x400805)
@@ -34,9 +34,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 3: Tiene encendido un bit que tiene que estar a cero (0x400809)
@@ -47,9 +47,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 4: Tiene encendido un bit que tiene que estar a cero (0x400811)
@@ -58,9 +58,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 5: Tabla en el marco 0x1002 (0x400821)
@@ -72,9 +72,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 1
-  Bit 6. La página se ha usado.
+  Bit 6. Se ha usado la página pasando por esta línea.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 7: Tiene encendido un bit que tiene que estar a cero (0x400881)
@@ -83,9 +83,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 1
-  Bit 7. Se ha escrito en la página.
+  Bit 7. Se ha escrito en la página pasando por esta línea.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 8: Tabla en el marco 0x1002 (0x400901)
@@ -232,9 +232,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 55: Tiene encendido un bit que tiene que estar a cero (0x80000000400801)
@@ -243,9 +243,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 56: Tiene encendido un bit que tiene que estar a cero (0x100000000400801)
@@ -254,9 +254,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 57: Tiene encendido un bit que tiene que estar a cero (0x200000000400801)
@@ -265,9 +265,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 58: Tiene encendido un bit que tiene que estar a cero (0x400000000400801)
@@ -276,9 +276,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 59: Tiene encendido un bit que tiene que estar a cero (0x800000000400801)
@@ -287,9 +287,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 60: Tiene encendido un bit que tiene que estar a cero (0x1000000000400801)
@@ -298,9 +298,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 61: Tiene encendido un bit que tiene que estar a cero (0x2000000000400801)
@@ -309,9 +309,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 62: Tiene encendido un bit que tiene que estar a cero (0x4000000000400801)
@@ -320,9 +320,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 Si cambia el bit 63: Tiene encendido un bit que tiene que estar a cero (0x8000000000400801)
@@ -331,9 +331,9 @@ tabla-1001/linea-418/bit-u · Bit U, de usuario, en la línea 418 del marco 0x10
 tabla-1001/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1001: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1001/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1001: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1001/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1001: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
   La línea 418 de la tabla de nivel 1 tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe scause 15. [cuentas]
 
 tabla-1002/linea-359: Página en el marco 0xabc, para leer y escribir (0x2af017)
@@ -350,9 +350,9 @@ tabla-1002/linea-359/bit-u · Bit U, de usuario, en la línea 359 del marco 0x10
 tabla-1002/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1002: 0
   Bit 5. La traducción es de un solo proceso.
 tabla-1002/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1002: 0
-  Bit 6. Nadie ha usado la página desde que se apagó.
+  Bit 6. El procesador no lo ha encendido desde que se apagó.
 tabla-1002/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1002: 0
-  Bit 7. Nadie ha escrito en la página.
+  Bit 7. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
 
 Si cambia el bit 0: No lleva a ningún sitio (0x2af016)
 tabla-1002/linea-359/bit-v · Bit V, de válida, en la línea 359 del marco 0x1002: 0
@@ -386,12 +386,12 @@ tabla-1002/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x100
 
 Si cambia el bit 6: Página en el marco 0xabc, para leer y escribir (0x2af057)
 tabla-1002/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1002: 1
-  Bit 6. La página se ha usado.
+  Bit 6. Se ha usado la página pasando por esta línea.
   El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 3 líneas de las tablas. [cuentas]
 
 Si cambia el bit 7: Página en el marco 0xabc, para leer y escribir (0x2af097)
 tabla-1002/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1002: 1
-  Bit 7. Se ha escrito en la página.
+  Bit 7. Se ha escrito en la página pasando por esta línea.
   El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 3 líneas de las tablas. [cuentas]
 
 Si cambia el bit 8: Página en el marco 0xabc, para leer y escribir (0x2af117)

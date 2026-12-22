@@ -84,6 +84,24 @@ export function borrarPagina(nucleo: Nucleo, direccion: bigint, identificador: n
   };
 }
 
+/**
+ * Lo que borra un fallo de página: la página y, de las líneas intermedias, solo las del camino de esa dirección
+ * (SDM §5.10.4.1, nota 3).
+ */
+export function borrarPorFallo(
+  arquitectura: Arquitectura,
+  nucleo: Nucleo,
+  direccion: bigint,
+  identificador: number,
+): Nucleo {
+  const esDelCamino = ({ identificador: suyo, prefijo, nivel }: NivelRecordado): boolean =>
+    suyo === identificador && prefijo === prefijoDe(arquitectura, direccion, nivel);
+  return {
+    ...borrarPagina(nucleo, direccion, identificador),
+    niveles: nucleo.niveles.filter((uno) => !esDelCamino(uno)),
+  };
+}
+
 /** Borra todo menos las páginas globales, como al cargar CR3 sin identificadores. */
 export const borrarTodo = (nucleo: Nucleo): Nucleo => ({
   ...nucleo,

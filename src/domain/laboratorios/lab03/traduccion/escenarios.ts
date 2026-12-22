@@ -421,7 +421,7 @@ const avisarALosDemas: EscenaDeTraduccion = {
       return ultimo.ajeno ? 1 : 0;
     },
     explicacion: ([sin, con]) =>
-      `Lee «${elContenido(sin)}». La tabla está bien, pero el núcleo 1 no la mira: su TLB le dice que ya sabe la respuesta. ${con.estado.hechos.at(-1)?.fallo === null ? '' : 'Avisando, el mismo acceso acaba en una excepción. '}Cada núcleo solo puede borrar su propia TLB, así que el sistema operativo tiene que interrumpir a los demás y esperar a que contesten antes de dar el marco a otro.`,
+      `Lee «${elContenido(sin)}». La tabla está bien, pero el núcleo 1 no la mira: su TLB le dice que ya sabe la respuesta. ${con.estado.hechos.at(-1)?.fallo === null ? '' : 'Avisando, el mismo acceso acaba en una excepción. '}Con \`INVLPG\`, un núcleo solo borra su propia TLB, así que el sistema operativo tiene que interrumpir a los demás y esperar a que contesten antes de dar el marco a otro. En AArch64 hay una instrucción que borra también las de los demás.`,
   },
 };
 

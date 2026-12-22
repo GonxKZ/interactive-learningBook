@@ -49,7 +49,7 @@ Mira la dirección 0x1234568678 (10 accesos a la RAM)
 El sistema operativo, en el núcleo 0, le quita al proceso A la página de 0x1234567678 (10 accesos a la RAM)
   El sistema operativo borra la línea que llevaba a la página de 0x1234567678, que deja de ser de A. Las TLB todavía no lo saben. [tabla-1003/linea-359, nucleo-0/tarea]
 El núcleo 0 borra 0x1234567678 de su TLB (10 accesos a la RAM)
-  El núcleo 0 usa INVLPG para borrar de su TLB la página de 0x1234567678, que ya no estaba. [nucleo-0/tarea]
+  El núcleo 0 usa INVLPG para borrar de su TLB la página de 0x1234567678, que no estaba en ella. [nucleo-0/tarea]
 El sistema operativo, en el núcleo 0, le quita al proceso A la página de 0x1234567678 (10 accesos a la RAM)
   Ese núcleo tiene algo a medias: primero hay que terminarlo.
 El núcleo 0 avisa a los demás de que 0x1234567678 ya no vale (10 accesos a la RAM)
@@ -66,8 +66,8 @@ El núcleo 2 no tiene nada que hacer (10 accesos a la RAM)
   Ese núcleo ya ha hecho todo lo que tenía que hacer.
 El núcleo 2 atiende el aviso del núcleo 0 (10 accesos a la RAM)
   El núcleo 2 usa INVLPG para borrar de su TLB la página de 0x1234567678 y contesta al núcleo 0. [nucleo-2/avisos]
-El núcleo 0 deja libre el marco 0xabc (10 accesos a la RAM)
-  Ya han contestado todos: el marco 0xabc queda libre y se puede dar a otro. [ram/marco-abc]
+El núcleo 0 suelta el marco 0xabc (10 accesos a la RAM)
+  Ya han contestado todos. El marco 0xabc queda libre y se puede dar a otro. [ram/marco-abc]
 El sistema operativo, en el núcleo 0, le da al proceso B el marco 0xabc (10 accesos a la RAM)
   El sistema operativo le da al proceso B el marco 0xabc, para la página de 0x123456c678. [tabla-1007/linea-364, ram/marco-abc]
 El núcleo 0 quiere leer 0x1234568678 (10 accesos a la RAM)
@@ -129,7 +129,7 @@ nucleo-0 · Núcleo 0: Corre el proceso B
     apunta → tabla-1004: Aquí empiezan todos los recorridos.
     (intel-2026-sdm-vol3a, §5.5.4)
   nucleo-0/tlb-1 · TLB pequeña: 1 de 4 entradas
-    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.
     traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
     (intel-2026-sdm-vol3a, §5.10.2)
     nucleo-0/tlb-1/pagina-123456c000-12-2 · Página 0x123456c000 de B: Marco 0xabc
@@ -155,7 +155,7 @@ nucleo-0 · Núcleo 0: Corre el proceso B
       Para esas direcciones, el recorrido puede empezar en la PDPT.
       apunta → tabla-1005: Es la tabla en la que se puede empezar.
   nucleo-0/avisos · Avisos de otros núcleos: Ninguno
-    Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.
+    Cada núcleo tiene su propia TLB. En x86-64 y en RISC-V solo la borra él, así que cuando otro quita una página le manda una interrupción para que lo haga.
     (03-paper-2013-clements-radixvm-2013, §3.3)
 nucleo-1 · Núcleo 1: Corre el proceso A
   Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
@@ -164,7 +164,7 @@ nucleo-1 · Núcleo 1: Corre el proceso A
     apunta → tabla-1000: Aquí empiezan todos los recorridos.
     (intel-2026-sdm-vol3a, §5.5.4)
   nucleo-1/tlb-1 · TLB pequeña: 0 de 4 entradas
-    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.
     traduce → nucleo-1: Le dice en qué marco está cada página que recuerda.
     (intel-2026-sdm-vol3a, §5.10.2)
   nucleo-1/tlb-2 · TLB grande: 0 de 8 entradas
@@ -175,7 +175,7 @@ nucleo-1 · Núcleo 1: Corre el proceso A
     Guarda las últimas líneas intermedias que ha leído este núcleo. No da la traducción entera, pero permite empezar el recorrido más abajo.
     (03-paper-2010-barr-pwc-2010, §3)
   nucleo-1/avisos · Avisos de otros núcleos: Ninguno
-    Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.
+    Cada núcleo tiene su propia TLB. En x86-64 y en RISC-V solo la borra él, así que cuando otro quita una página le manda una interrupción para que lo haga.
     (03-paper-2013-clements-radixvm-2013, §3.3)
 nucleo-2 · Núcleo 2: Corre el proceso A
   Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
@@ -184,7 +184,7 @@ nucleo-2 · Núcleo 2: Corre el proceso A
     apunta → tabla-1000: Aquí empiezan todos los recorridos.
     (intel-2026-sdm-vol3a, §5.5.4)
   nucleo-2/tlb-1 · TLB pequeña: 0 de 4 entradas
-    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+    Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.
     traduce → nucleo-2: Le dice en qué marco está cada página que recuerda.
     (intel-2026-sdm-vol3a, §5.10.2)
   nucleo-2/tlb-2 · TLB grande: 0 de 8 entradas
@@ -195,7 +195,7 @@ nucleo-2 · Núcleo 2: Corre el proceso A
     Guarda las últimas líneas intermedias que ha leído este núcleo. No da la traducción entera, pero permite empezar el recorrido más abajo.
     (03-paper-2010-barr-pwc-2010, §3)
   nucleo-2/avisos · Avisos de otros núcleos: Ninguno
-    Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.
+    Cada núcleo tiene su propia TLB. En x86-64 y en RISC-V solo la borra él, así que cuando otro quita una página le manda una interrupción para que lo haga.
     (03-paper-2013-clements-radixvm-2013, §3.3)
 tabla-1000 · PML4 de A: En el marco 0x1000, con 1 línea escrita de 512
   Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
@@ -270,7 +270,7 @@ tabla-1003 · PT: En el marco 0x1003, con 1 línea escrita de 512
     tabla-1003/linea-360/bit-a · Bit A, de acceso, en la línea 360 del marco 0x1003: 1
       Bit 5. El procesador ha pasado por esta línea.
     tabla-1003/linea-360/bit-d · Bit D, de modificada, en la línea 360 del marco 0x1003: 0
-      Bit 6. Nadie ha escrito en la página.
+      Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
     tabla-1003/linea-360/bit-g · Bit G, de global, en la línea 360 del marco 0x1003: 0
       Bit 8. La traducción es de un solo proceso.
     tabla-1003/linea-360/bit-xd · Bit XD, de no ejecutar, en la línea 360 del marco 0x1003: 1
@@ -348,7 +348,7 @@ tabla-1007 · PT: En el marco 0x1007, con 2 líneas escritas de 512
     tabla-1007/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1007: 0
       Bit 5. Nadie ha pasado por aquí desde que se apagó.
     tabla-1007/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1007: 0
-      Bit 6. Nadie ha escrito en la página.
+      Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
     tabla-1007/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1007: 0
       Bit 8. La traducción es de un solo proceso.
     tabla-1007/linea-359/bit-xd · Bit XD, de no ejecutar, en la línea 359 del marco 0x1007: 1
@@ -365,7 +365,7 @@ tabla-1007 · PT: En el marco 0x1007, con 2 líneas escritas de 512
     tabla-1007/linea-364/bit-a · Bit A, de acceso, en la línea 364 del marco 0x1007: 1
       Bit 5. El procesador ha pasado por esta línea.
     tabla-1007/linea-364/bit-d · Bit D, de modificada, en la línea 364 del marco 0x1007: 1
-      Bit 6. Se ha escrito en la página.
+      Bit 6. Se ha escrito en la página pasando por esta línea.
     tabla-1007/linea-364/bit-g · Bit G, de global, en la línea 364 del marco 0x1007: 0
       Bit 8. La traducción es de un solo proceso.
     tabla-1007/linea-364/bit-xd · Bit XD, de no ejecutar, en la línea 364 del marco 0x1007: 1

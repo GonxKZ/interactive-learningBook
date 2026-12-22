@@ -307,6 +307,8 @@ type Ocurrido =
       readonly linea: (DeLinea & { readonly nombre: string }) | null;
       readonly recibe: string;
       readonly olvida: boolean;
+      /** Lo ha prohibido la TLB con un permiso viejo: las tablas ya dejan hacerlo. */
+      readonly yaSePermite: boolean;
     }
   | {
       readonly tipo: 'dato';
@@ -348,7 +350,14 @@ type Ocurrido =
       readonly a: readonly number[];
       readonly direccion: bigint;
     }
-  | { readonly tipo: 'suelta'; readonly nucleo: number; readonly marco: number; readonly avisando: boolean }
+  | {
+      readonly tipo: 'suelta';
+      readonly nucleo: number;
+      readonly marco: number;
+      readonly avisando: boolean;
+      /** Los otros procesos que tienen el mismo marco. */
+      readonly quedan: readonly string[];
+    }
   | (DeLinea & {
       readonly tipo: 'da';
       readonly nucleo: number;

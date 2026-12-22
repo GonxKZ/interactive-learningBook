@@ -72,7 +72,7 @@ Las dos direcciones acaban en 0xabc678, así que B lee lo que A acaba de escribi
       apunta → tabla-1004: Aquí empiezan todos los recorridos.
       (intel-2026-sdm-vol3a, §5.5.4)
     nucleo-0/tlb-1 · TLB pequeña: 2 de 4 entradas
-      Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.
+      Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.
       traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
       (intel-2026-sdm-vol3a, §5.10.2)
       nucleo-0/tlb-1/pagina-560000002000-12-2 · Página 0x560000002000 de B: Marco 0xabc
@@ -175,7 +175,7 @@ Las dos direcciones acaban en 0xabc678, así que B lee lo que A acaba de escribi
       tabla-1003/linea-325/bit-a · Bit A, de acceso, en la línea 325 del marco 0x1003: 1
         Bit 5. El procesador ha pasado por esta línea.
       tabla-1003/linea-325/bit-d · Bit D, de modificada, en la línea 325 del marco 0x1003: 1
-        Bit 6. Se ha escrito en la página.
+        Bit 6. Se ha escrito en la página pasando por esta línea.
       tabla-1003/linea-325/bit-g · Bit G, de global, en la línea 325 del marco 0x1003: 0
         Bit 8. La traducción es de un solo proceso.
       tabla-1003/linea-325/bit-xd · Bit XD, de no ejecutar, en la línea 325 del marco 0x1003: 1
@@ -249,7 +249,7 @@ Las dos direcciones acaban en 0xabc678, así que B lee lo que A acaba de escribi
       tabla-1007/linea-2/bit-a · Bit A, de acceso, en la línea 2 del marco 0x1007: 1
         Bit 5. El procesador ha pasado por esta línea.
       tabla-1007/linea-2/bit-d · Bit D, de modificada, en la línea 2 del marco 0x1007: 0
-        Bit 6. Nadie ha escrito en la página.
+        Bit 6. El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.
       tabla-1007/linea-2/bit-g · Bit G, de global, en la línea 2 del marco 0x1007: 0
         Bit 8. La traducción es de un solo proceso.
       tabla-1007/linea-2/bit-xd · Bit XD, de no ejecutar, en la línea 2 del marco 0x1007: 1
@@ -257,7 +257,7 @@ Las dos direcciones acaban en 0xabc678, así que B lee lo que A acaba de escribi
   ram · Marcos con datos: 1 marco, 0 libres
     La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.
     ram/marco-abc · Marco 0xabc: «adiós», de A y B
-      Lo comparten varios procesos: las tablas de todos ellos llevan aquí.
+      El sistema operativo se lo ha dado a varios procesos.
   cuentas · Cuentas: 8 líneas de tablas leídas para llegar a 2 datos
     Las tablas están en la RAM: leer una línea cuesta lo mismo que leer un dato, salvo que esté en una caché.
     Accesos pedidos: 2

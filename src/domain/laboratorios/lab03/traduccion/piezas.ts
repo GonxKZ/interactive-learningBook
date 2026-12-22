@@ -192,7 +192,7 @@ function tlb(estado: EstadoDeTraduccion, nucleo: Nucleo, indice: number, cual: 1
     cual === 1 ? 'TLB pequeña' : 'TLB grande',
     `${entradas.length} de ${unaOVarias(capacidad, 'entrada', 'entradas')}`,
     cual === 1
-      ? 'Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla.'
+      ? 'Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.'
       : 'Se mira cuando la pequeña no sabe la respuesta. Le caben más traducciones y tarda algo más.',
     {
       partes: entradas.map((entrada) => idDeEntrada(id, entrada)),
@@ -259,7 +259,7 @@ const PASOS_DE_LA_RETIRADA = {
   invalidar: 'falta borrarla de su propia TLB',
   avisar: 'falta avisar a los demás núcleos',
   esperar: 'espera a que contesten los demás núcleos',
-  soltar: 'falta dejar libre el marco',
+  soltar: 'falta soltar el marco',
 } as const;
 
 function tareaDelNucleo(estado: EstadoDeTraduccion, indice: number, tarea: Tarea): PiezaViva {
@@ -338,7 +338,7 @@ function avisos(nucleo: Nucleo, indice: number): PiezaViva {
     length === 0
       ? 'Ninguno'
       : enumerar(nucleo.avisos.map(({ de, direccion: cual }) => `el núcleo ${de}: ${hex(cual)} ya no vale`)),
-    'Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.',
+    'Cada núcleo tiene su propia TLB. En x86-64 y en RISC-V solo la borra él, así que cuando otro quita una página le manda una interrupción para que lo haga.',
     { cita: { recurso: '03-paper-2013-clements-radixvm-2013', lugar: '§3.3' } },
   );
 }
@@ -416,6 +416,10 @@ const bitDeLinea = (
   apagado,
 });
 
+/** El bit es de la línea y no del marco, así que apagado no quiere decir que nadie haya escrito (SDM §5.10.4.3). */
+const SIN_ENCENDER_D =
+  'El procesador no lo ha encendido desde que se apagó. No se entera de lo que se escribe por otra línea que lleve al mismo marco, ni de lo que escribe una TLB que ya lo daba por encendido.';
+
 const BITS_DE_X86: readonly BitDeLinea[] = [
   bitDeLinea(
     0,
@@ -445,7 +449,13 @@ const BITS_DE_X86: readonly BitDeLinea[] = [
     'El procesador ha pasado por esta línea.',
     'Nadie ha pasado por aquí desde que se apagó.',
   ),
-  bitDeLinea(6, 'd', 'Bit D, de modificada', 'Se ha escrito en la página.', 'Nadie ha escrito en la página.'),
+  bitDeLinea(
+    6,
+    'd',
+    'Bit D, de modificada',
+    'Se ha escrito en la página pasando por esta línea.',
+    SIN_ENCENDER_D,
+  ),
   bitDeLinea(
     7,
     'ps',
@@ -504,10 +514,16 @@ const BITS_DE_SV39: readonly BitDeLinea[] = [
     6,
     'a',
     'Bit A, de acceso',
-    'La página se ha usado.',
-    'Nadie ha usado la página desde que se apagó.',
+    'Se ha usado la página pasando por esta línea.',
+    'El procesador no lo ha encendido desde que se apagó.',
   ),
-  bitDeLinea(7, 'd', 'Bit D, de modificada', 'Se ha escrito en la página.', 'Nadie ha escrito en la página.'),
+  bitDeLinea(
+    7,
+    'd',
+    'Bit D, de modificada',
+    'Se ha escrito en la página pasando por esta línea.',
+    SIN_ENCENDER_D,
+  ),
 ];
 
 const BITS_DE_AARCH64: readonly BitDeLinea[] = [
@@ -732,7 +748,7 @@ function piezasDeLaRam(estado: EstadoDeTraduccion): readonly PiezaViva[] {
         `Marco ${hex(marco)}`,
         `«${contenido}», ${de.length === 0 ? 'libre' : `de ${enumerar(de)}`}`,
         de.length > 1
-          ? 'Lo comparten varios procesos: las tablas de todos ellos llevan aquí.'
+          ? 'El sistema operativo se lo ha dado a varios procesos.'
           : de.length === 0
             ? 'No es de nadie. Conserva lo último que se escribió en él hasta que el sistema operativo se lo dé a otro proceso.'
             : 'El sistema operativo se lo ha dado a un solo proceso.',

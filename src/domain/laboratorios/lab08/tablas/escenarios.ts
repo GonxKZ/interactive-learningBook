@@ -2,11 +2,12 @@
 import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { L1D_ZEN4 } from '../comun/geometria.ts';
+import { lineasTocadas } from '../comun/memoria.ts';
 import { cuantas, decimal } from '../comun/texto.ts';
 import { estructura } from './estructura.ts';
-import { CASILLA, GRUPO, claveEn, distancia } from './modelo.ts';
+import { CASILLA, GRUPO, claveEn, clavesDe, distancia, sitioDe } from './modelo.ts';
 import type { Operacion } from './modelo.ts';
-import { direccionDe, dondeSeEncuentra } from './planes.ts';
+import { direccionDe, dondeSeEncuentra, planear } from './planes.ts';
 import type { Configuracion, Escena, Estado } from './tipos.ts';
 
 const CON_CONTROL: Configuracion = {
@@ -33,15 +34,18 @@ const quitar = (...claves: readonly number[]): readonly Operacion[] =>
   claves.map((clave) => ({ tipo: 'quitar', clave }));
 
 type Cuenta = 'lineas' | 'comparaciones' | 'saltos' | 'lecturas';
-/** Lo que suman las operaciones terminadas, desde la número `primera`. */
-const sumar = ({ estado }: Final<Estado>, cuenta: Cuenta, primera = 0): number =>
-  estado.terminadas.slice(primera).reduce((suma, { cuentas }) => suma + cuentas[cuenta], 0);
+/** Lo que suman las operaciones terminadas, desde la número `primera` hasta la `ultima`, sin incluirla. */
+const sumar = ({ estado }: Final<Estado>, cuenta: Cuenta, primera = 0, ultima?: number): number =>
+  estado.terminadas.slice(primera, ultima).reduce((suma, { cuentas }) => suma + cuentas[cuenta], 0);
 
 /** Cuál de tres intervalos contiene un número: por debajo de `primero`, entre los dos o por encima. */
 const enCual = (numero: number, primero: number, segundo: number): number =>
   numero < primero ? 0 : numero < segundo ? 1 : 2;
 
 const compara = (una: number, otra: number): number => (una < otra ? 0 : una > otra ? 1 : 2);
+
+const media = (numeros: readonly number[]): number =>
+  numeros.reduce((suma, numero) => suma + numero, 0) / numeros.length;
 
 const DOCE = [23, 1, 84, 16, 3, 65, 93, 28, 47, 55, 61, 49];
 
@@ -194,7 +198,9 @@ const borradoConLapidas: Escena = {
     correcta: ([lapidas]) => enCual(sumar(lapidas, 'comparaciones', 6), 6, 20),
     explicacion: ([lapidas, huecos]) =>
       `Miran ${sumar(lapidas, 'comparaciones', 6)} casillas, y ${sumar(huecos, 'comparaciones', 6)} en la otra tabla, que guarda las mismas seis claves. ` +
-      'Quitar una clave dejando una lápida cuesta una escritura, y la pagan después todas las búsquedas que pasan por ella. La tabla está medio vacía y se recorre como si siguiera llena.',
+      'Quitar una clave dejando una lápida cuesta una escritura, y la pagan después todas las búsquedas que pasan por ella. La tabla está medio vacía y se recorre como si siguiera llena. ' +
+      `Cerrar el hueco se paga al quitar: en las seis veces mira ${sumar(huecos, 'comparaciones', 0, 6)} casillas, frente a ${sumar(lapidas, 'comparaciones', 0, 6)} con lápidas. ` +
+      `Contando las nueve operaciones, una toca ${sumar(lapidas, 'lineas')} líneas de caché y la otra, ${sumar(huecos, 'lineas')}.`,
   },
 };
 
@@ -326,6 +332,24 @@ const CINCUENTA_Y_SIETE = [
 /** Seis búsquedas que en las dos tablas cuestan lo que la media de las cincuenta y siete. */
 const SEIS_CORRIENTES = buscar(360, 956, 916, 704, 693, 427);
 
+/**
+ * Las líneas que toca de media buscar una clave que no está. Solo depende de la casilla o el cubo que le
+ * toque, así que se busca una por cada uno.
+ */
+function lineasSiNoEsta({ estado: { datos } }: Final<Estado>): number {
+  const { forma, cabecera } = datos;
+  const { tabla } = cabecera;
+  const dentro = new Set(clavesDe(datos, tabla));
+  const lineas = new Map<number, number>();
+  for (let clave = 0; lineas.size < tabla.capacidad; clave += 1) {
+    const sitio = sitioDe(forma, tabla, clave);
+    if (dentro.has(clave) || lineas.has(sitio)) continue;
+    const accesos = planear(datos, { tipo: 'buscar', clave }).pasos.flatMap((paso) => paso.accesos);
+    lineas.set(sitio, lineasTocadas(accesos, L1D_ZEN4.bytesPorLinea).length);
+  }
+  return media([...lineas.values()]);
+}
+
 const encadenamientoFrenteASondeo: Escena = {
   id: 'encadenamiento-frente-a-sondeo',
   titulo: 'Seguir la lista o probar la siguiente',
@@ -351,7 +375,8 @@ const encadenamientoFrenteASondeo: Escena = {
     correcta: ([lineal, listas]) => compara(sumar(lineal, 'lineas'), sumar(listas, 'lineas')),
     explicacion: ([lineal, listas]) =>
       `La de sondeo lineal toca ${sumar(lineal, 'lineas')} líneas y la de listas, ${sumar(listas, 'lineas')}, aunque la primera compara ${sumar(lineal, 'comparaciones')} claves y la segunda ${sumar(listas, 'comparaciones')}. ` +
-      'En una línea caben ocho casillas seguidas, y mirar la de al lado solo cuesta otro viaje una vez de cada ocho. Contar comparaciones no dice qué tabla es más rápida.',
+      'En una línea caben ocho casillas seguidas, y mirar la de al lado solo cuesta otro viaje una vez de cada ocho. ' +
+      `Las seis claves están en la tabla. Con una que no está es distinto: el sondeo no se para hasta dar con una casilla vacía y, con la tabla tan llena, toca ${decimal(lineasSiNoEsta(lineal))} líneas de media. La de listas, ${decimal(lineasSiNoEsta(listas))}.`,
   },
 };
 
@@ -363,9 +388,6 @@ const miradas = ({ estado: { datos } }: Final<Estado>): readonly number[] =>
   VEINTIOCHO.map(
     (clave) => 1 + distancia(datos.forma, datos.cabecera.tabla, clave, dondeSeEncuentra(datos, clave) ?? 0),
   );
-const media = (numeros: readonly number[]): number =>
-  numeros.reduce((suma, numero) => suma + numero, 0) / numeros.length;
-
 const robinHood: Escena = {
   id: 'robin-hood',
   titulo: 'Quitarle el sitio al que está cerca',

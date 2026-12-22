@@ -10,6 +10,7 @@ import {
   clavesDe,
   direccionDeCasilla,
   maximoDe,
+  seEncuentraLoQueHay,
 } from './modelo.ts';
 import type { Cabecera, EstadoDeTabla, Estrategia, Operacion } from './modelo.ts';
 import { sondeo } from './sondeo.ts';
@@ -37,18 +38,24 @@ export function motivoParaNoHacer(estado: EstadoDeTabla, { tipo, clave }: Operac
     : null;
 }
 
+const veces = (estado: EstadoDeTabla, clave: number): number =>
+  clavesDe(estado, estado.cabecera.tabla).filter((una) => una === clave).length;
+
 export function planear(estado: EstadoDeTabla, { tipo, clave }: Operacion): Plan {
   const { forma } = estado;
+  const fiable = seEncuentraLoQueHay(forma);
   const g = crearGrabadora<Hecho, Cabecera>(estado);
   const manera = MANERAS[forma.estrategia];
   const resultado = ((): Resultado => {
     switch (tipo) {
       case 'buscar':
-        return { tipo: manera.buscar(g, forma, clave) === null ? 'no-esta' : 'esta' };
+        if (manera.buscar(g, forma, clave) !== null) return { tipo: 'esta' };
+        return { tipo: fiable ? 'no-esta' : 'no-aparece' };
       case 'poner':
         return { tipo: manera.poner(g, forma, clave) ? 'puesta' : 'ya-estaba' };
       case 'quitar':
-        return { tipo: manera.quitar(g, forma, clave) ? 'quitada' : 'no-estaba' };
+        if (!manera.quitar(g, forma, clave)) return { tipo: fiable ? 'no-estaba' : 'no-aparece' };
+        return { tipo: veces(estado, clave) > 1 ? 'queda-otra' : 'quitada' };
     }
   })();
   return { pasos: g.pasos(), resultado };

@@ -2,6 +2,7 @@
 import type { ClaveMudada, GrabadoraDeTabla } from './hechos.ts';
 import {
   CAPACIDAD_MAXIMA,
+  bastaConRehacerla,
   bytesDeTabla,
   devolver,
   maximoDe,
@@ -33,8 +34,7 @@ export interface Traslado {
 export function crecer(g: GrabadoraDeTabla, forma: Forma, { tanda, limpiar, mudar }: Traslado): void {
   const { tabla: vieja, n } = g.cabecera();
   const antes = vieja.capacidad;
-  const bastaLimpiar = 2 * (n + 1) <= maximoDe(forma, antes);
-  const capacidad = bastaLimpiar ? antes : Math.min(CAPACIDAD_MAXIMA, 2 * antes);
+  const capacidad = bastaConRehacerla(forma, vieja, n) ? antes : Math.min(CAPACIDAD_MAXIMA, 2 * antes);
   const bytes = bytesDeTabla(forma, capacidad);
   const que = forma.estrategia === 'listas' ? 'cubos' : 'casillas';
   const tabla = tablaEn(forma, capacidad, reservar(g, forma, bytes));

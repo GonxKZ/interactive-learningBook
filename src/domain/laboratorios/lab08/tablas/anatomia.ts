@@ -10,6 +10,7 @@ import type { Anatomia } from '../comun/taller.ts';
 import { cuantas, decimal, hex } from '../comun/texto.ts';
 import type { Paso, Resultado } from './hechos.ts';
 import {
+  CAPACIDAD_MAXIMA,
   CASILLA,
   CONTROL_LAPIDA,
   CONTROL_VACIA,
@@ -17,18 +18,21 @@ import {
   LAPIDA,
   NINGUNO,
   NODO,
+  bastaConRehacerla,
   bytesDeTabla,
   claveEn,
   direccionDeCasilla,
   distancia,
   etiquetaDe,
   huellaDe,
+  maximoDe,
   mirar,
   nodosDe,
   principioDe,
   sitioDe,
 } from './modelo.ts';
 import type { EstadoDeTabla, NodoALaVista, Operacion, Tabla } from './modelo.ts';
+import { dondeSeEncuentra } from './planes.ts';
 import { etiquetaEn, piezaDeClave, piezaDeNodo } from './relato.ts';
 import type { Estado } from './tipos.ts';
 
@@ -42,14 +46,17 @@ interface NodoColgado extends NodoALaVista {
 
 /** Dónde está cada cosa. Se calcula una vez por estado de la memoria. */
 interface Plano {
-  /** La casilla o el nodo donde está cada clave. Si está repetida, donde aparece antes. */
+  /** La casilla o el nodo donde está cada clave. Si está repetida, donde la encuentran las búsquedas. */
   readonly claves: ReadonlyMap<number, IdPieza>;
   readonly nodos: ReadonlyMap<number, NodoColgado>;
 }
 
 const PLANOS = new WeakMap<EstadoDeTabla, Plano>();
 
-function levantarPlano({ forma, memoria, cabecera: { tabla, vieja } }: EstadoDeTabla): Plano {
+function levantarPlano(datos: EstadoDeTabla): Plano {
+  const { forma, memoria, cabecera } = datos;
+  const { tabla, vieja } = cabecera;
+  const repetidas = new Set<number>();
   const claves = new Map<number, IdPieza>();
   const nodos = new Map<number, NodoColgado>();
   // Primero la nueva: durante la mudanza, lo que ya ha pasado está en las dos.
@@ -69,8 +76,14 @@ function levantarPlano({ forma, memoria, cabecera: { tabla, vieja } }: EstadoDeT
         continue;
       }
       const clave = claveEn(memoria, suya, sitio);
-      if (clave !== null && !claves.has(clave)) claves.set(clave, id);
+      if (clave === null) continue;
+      if (!claves.has(clave)) claves.set(clave, id);
+      else if (zona === 'casillas') repetidas.add(clave);
     }
+  }
+  for (const clave of repetidas) {
+    const casilla = dondeSeEncuentra(datos, clave);
+    if (casilla !== null) claves.set(clave, `casillas/${casilla}`);
   }
   return { claves, nodos };
 }
@@ -329,6 +342,20 @@ function examinarHuella(estado: Estado): PiezaViva | null {
   };
 }
 
+/** Lo que hará la próxima clave que no quepa. */
+function loQuePasaAlLlenarse({ forma, cabecera: { tabla, n } }: EstadoDeTabla): string {
+  const quien =
+    forma.estrategia === 'listas'
+      ? 'La próxima clave nueva'
+      : 'La próxima clave que necesite una casilla vacía';
+  const alTope = tabla.capacidad === CAPACIDAD_MAXIMA;
+  if (alTope && n >= maximoDe(forma, tabla.capacidad))
+    return `Está llena, y esta mesa no pasa de ${CAPACIDAD_MAXIMA} ${forma.estrategia === 'listas' ? 'cubos' : 'casillas'}.`;
+  return alTope || bastaConRehacerla(forma, tabla, n)
+    ? `${quien} obligará a hacer otra tabla igual, sin las lápidas.`
+    : `${quien} la hará crecer.`;
+}
+
 function examinarTabla({ datos }: Estado): PiezaViva {
   const { forma, cabecera } = datos;
   const { tabla, vieja, n, libres } = cabecera;
@@ -354,7 +381,7 @@ function examinarTabla({ datos }: Estado): PiezaViva {
         ? `Está creciendo: las claves pasan de una tabla de ${vieja.capacidad} ${sitios} a esta.`
         : libres > 0
           ? `Puede ocupar ${cuantas(libres, `${sitios === 'cubos' ? 'nodo' : 'casilla vacía'} más`, `${sitios === 'cubos' ? 'nodos' : 'casillas vacías'} más`)} antes de crecer.`
-          : 'La próxima clave que necesite una casilla vacía la hará crecer.',
+          : loQuePasaAlLlenarse(datos),
     cifras,
     partes: [],
     relaciones: [],

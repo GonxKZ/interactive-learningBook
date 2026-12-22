@@ -90,3 +90,94 @@ describe('las búsquedas de las escenas que comparan dos tablas', () => {
     },
   );
 });
+
+describe('lo que cuentan las fichas en los casos raros', () => {
+  const { motor } = mesaDeTablas;
+  const tras = (configuracion: Partial<Configuracion>): Final<Estado>['estado'] => {
+    const [escena] = mesaDeTablas.escenarios;
+    let estado = motor.iniciar({ ...escena.configuracion, programa: [], ...configuracion });
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado))
+      ({ estado } = motor.reducir(estado, accion));
+    return estado;
+  };
+  const ficha = (estado: Final<Estado>['estado'], id: string): string =>
+    motor.examinar(estado, id)?.explicacion ?? 'no existe';
+
+  it('una clave repetida se enseña donde la encuentran las búsquedas', () => {
+    const estado = tras({
+      capacidad: 32,
+      borrado: 'a-lo-bruto',
+      inicial: [0, 2, 3, 5, 6, 7, 8, 9, 10, 12, 15, 16, 18, 21, 22, 23, 24],
+      programa: [
+        { tipo: 'quitar', clave: 5 },
+        { tipo: 'poner', clave: 24 },
+      ],
+    });
+    expect(motor.examinar(estado, 'clave-24')?.padre).toBe('casillas/19');
+    expect(ficha(estado, 'casillas/19')).toBe('Por su huella le toca el grupo 1, y ahí está.');
+    expect(ficha(estado, 'casillas/0')).toBe(
+      'La 24 está también en otra casilla, y las búsquedas encuentran la otra.',
+    );
+  });
+
+  it.each([
+    ['lineal', 16, 12, [], 'La próxima clave que necesite una casilla vacía la hará crecer.'],
+    ['listas', 16, 12, [], 'La próxima clave nueva la hará crecer.'],
+    [
+      'lineal',
+      16,
+      12,
+      [0, 1, 2, 3, 4, 5, 6, 7],
+      'La próxima clave que necesite una casilla vacía obligará a hacer otra tabla igual, sin las lápidas.',
+    ],
+    ['lineal', 256, 192, [], 'Está llena, y esta mesa no pasa de 256 casillas.'],
+    ['listas', 256, 192, [], 'Está llena, y esta mesa no pasa de 256 cubos.'],
+    [
+      'lineal',
+      256,
+      192,
+      [0],
+      'La próxima clave que necesite una casilla vacía obligará a hacer otra tabla igual, sin las lápidas.',
+    ],
+  ] as const)(
+    'al llenarse una tabla %s de %i con %i claves y quitar %j',
+    (estrategia, capacidad, claves, quitadas, dice) => {
+      const estado = tras({
+        estrategia,
+        capacidad,
+        carga: 75,
+        borrado: 'lapidas',
+        inicial: Array.from({ length: claves }, (_, clave) => clave),
+        programa: quitadas.map((clave) => ({ tipo: 'quitar', clave })),
+      });
+      expect(ficha(estado, 'tabla')).toBe(dice);
+    },
+  );
+});
+
+describe('las comparaciones', () => {
+  it('cuentan también las casillas que se miran al pasar las claves a otra tabla', () => {
+    const { motor } = mesaDeTablas;
+    const [escena] = mesaDeTablas.escenarios;
+    const inicial = Array.from({ length: 12 }, (_, clave) => clave);
+    for (const [estrategia, minimo] of [
+      ['lineal', 12],
+      ['robin-hood', 12],
+      ['control', 14],
+    ] as const) {
+      const claves = estrategia === 'control' ? [...inicial, 12, 13] : inicial;
+      const antes = motor.iniciar({
+        ...escena.configuracion,
+        estrategia,
+        capacidad: 16,
+        carga: 75,
+        inicial: claves,
+        programa: [{ tipo: 'poner', clave: 77 }],
+      });
+      const { estado } = motor.reducir(antes, { tipo: 'terminar' });
+      expect(estado.datos.cabecera.tabla.capacidad).toBe(32);
+      // Una por cada clave que se muda, como poco, y otra para la nueva.
+      expect(estado.terminadas[0]?.cuentas.comparaciones).toBeGreaterThan(minimo);
+    }
+  });
+});

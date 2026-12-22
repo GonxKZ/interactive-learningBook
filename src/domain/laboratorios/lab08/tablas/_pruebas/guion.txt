@@ -207,11 +207,11 @@ Al final: 3 líneas traídas.
    La clave 14 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
 4. Buscar la clave 45: compara de una vez los dieciséis bytes del grupo 0
    Toca buscar la clave 45. [operacion]
-   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 45 no está. [grupos/0 huella]
-   La clave 45 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la búsqueda se para aquí. [grupos/0 huella]
+   La clave 45 no aparece. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
 5. Poner la clave 45: compara de una vez los dieciséis bytes del grupo 0
    Toca poner la clave 45. [operacion]
-   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 45 no está. [grupos/0 huella]
+   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la búsqueda se para aquí. [grupos/0 huella]
 6. Guarda la 45 en la casilla 4
    Guarda la 45 en la casilla 4, y su etiqueta, 0x05, en el byte de control. [casillas/4 clave-45 control/4]
    La clave 45 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
@@ -268,19 +268,19 @@ Se quitan seis de las doce claves de una tabla con sondeo lineal y luego se busc
    La clave 95 ya no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
 13. Buscar la clave 12: mira las casillas 1 a 5
    Toca buscar la clave 12. [operacion]
-   A la clave 12 le toca la casilla 1. Mira hasta la 5. Hay 4 lápidas y otras claves, y ninguna está vacía. [casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 huella]
+   A la clave 12 le toca la casilla 1. Mira hasta la 5. Hay 4 lápidas y otra clave, y ninguna está vacía. [casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 huella]
 14. Mira las casillas 6 a 11
    Sigue por las casillas 6 a 11. La 11 está vacía: la 12 no puede estar más allá. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11]
    La clave 12 no está. Ha costado 11 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
 15. Buscar la clave 76: mira las casillas 1 a 5
    Toca buscar la clave 76. [operacion]
-   A la clave 76 le toca la casilla 1. Mira hasta la 5. Hay 4 lápidas y otras claves, y ninguna está vacía. [casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 huella]
+   A la clave 76 le toca la casilla 1. Mira hasta la 5. Hay 4 lápidas y otra clave, y ninguna está vacía. [casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 huella]
 16. Mira las casillas 6 a 11
    Sigue por las casillas 6 a 11. La 11 está vacía: la 76 no puede estar más allá. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11]
    La clave 76 no está. Ha costado 11 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
 17. Buscar la clave 75: mira las casillas 2 a 5
    Toca buscar la clave 75. [operacion]
-   A la clave 75 le toca la casilla 2. Mira hasta la 5. Hay 3 lápidas y otras claves, y ninguna está vacía. [casillas/2 casillas/3 casillas/4 casillas/5 huella]
+   A la clave 75 le toca la casilla 2. Mira hasta la 5. Hay 3 lápidas y otra clave, y ninguna está vacía. [casillas/2 casillas/3 casillas/4 casillas/5 huella]
 18. Mira las casillas 6 a 11
    Sigue por las casillas 6 a 11. La 11 está vacía: la 75 no puede estar más allá. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11]
    La clave 75 no está. Ha costado 10 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
@@ -373,7 +373,7 @@ Al final: 2 líneas traídas.
 ( ) Tres o cuatro
 ( ) Unas diez
 (x) Más de veinte
-Miran 32 casillas, y 5 en la otra tabla, que guarda las mismas seis claves. Quitar una clave dejando una lápida cuesta una escritura, y la pagan después todas las búsquedas que pasan por ella. La tabla está medio vacía y se recorre como si siguiera llena.
+Miran 32 casillas, y 5 en la otra tabla, que guarda las mismas seis claves. Quitar una clave dejando una lápida cuesta una escritura, y la pagan después todas las búsquedas que pasan por ella. La tabla está medio vacía y se recorre como si siguiera llena. Cerrar el hueco se paga al quitar: en las seis veces mira 27 casillas, frente a 6 con lápidas. Contando las nueve operaciones, una toca 12 líneas de caché y la otra, 12.
 
 # cuando-se-llena: Cuando se llena
 En las dos tablas caben catorce claves y ya hay catorce. Pon otra y mira adónde va a parar cada una.
@@ -395,7 +395,7 @@ En las dos tablas caben catorce claves y ya hay catorce. Pon otra y mira adónde
    En la tabla nueva, la primera casilla libre para la 22 es la 24. [control/24]
 6. Guarda la 22 en la casilla 24
    Guarda la 22 en la casilla 24, y su etiqueta, 0x43, en el byte de control. [casillas/24 clave-22 control/24]
-   La clave 22 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 6 líneas, con 6 fallos de caché. [operacion]
+   La clave 22 ya está dentro. Ha costado 16 comparaciones, 0 saltos de puntero y 6 líneas, con 6 fallos de caché. [operacion]
 7. Buscar la clave 23: compara de una vez los dieciséis bytes del grupo 1
    Toca buscar la clave 23. [operacion]
    A la clave 23 le toca el grupo 1, con la etiqueta 0x0f. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 16. [grupos/1 control/16 huella]
@@ -704,7 +704,7 @@ Al final: 12 líneas traídas.
 (x) La de sondeo lineal
 ( ) La de listas
 ( ) Las mismas
-La de sondeo lineal toca 7 líneas y la de listas, 14, aunque la primera compara 15 claves y la segunda 8. En una línea caben ocho casillas seguidas, y mirar la de al lado solo cuesta otro viaje una vez de cada ocho. Contar comparaciones no dice qué tabla es más rápida.
+La de sondeo lineal toca 7 líneas y la de listas, 14, aunque la primera compara 15 claves y la segunda 8. En una línea caben ocho casillas seguidas, y mirar la de al lado solo cuesta otro viaje una vez de cada ocho. Las seis claves están en la tabla. Con una que no está es distinto: el sondeo no se para hasta dar con una casilla vacía y, con la tabla tan llena, toca 3,6 líneas de media. La de listas, 1,9.
 
 # robin-hood: Quitarle el sitio al que está cerca
 Las dos tablas tienen las mismas veintiocho claves en 32 casillas. En la segunda, una clave que llega de lejos se queda la casilla de otra que está más cerca de la suya. Busca la 89 y después la 102, que no está.

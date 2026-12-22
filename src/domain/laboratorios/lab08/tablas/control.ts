@@ -12,6 +12,7 @@ import {
   GRUPO,
   direccionDeCasilla,
   etiquetaDe,
+  seEncuentraLoQueHay,
   sitioDe,
 } from './modelo.ts';
 import type { Forma, Tabla } from './modelo.ts';
@@ -52,6 +53,7 @@ const otroGrupo = ({ capacidad }: Tabla, grupo: number, vuelta: number): number 
 function recorrer(g: GrabadoraDeTabla, forma: Forma, clave: number): Busqueda {
   const { tabla } = g.cabecera();
   const etiqueta = etiquetaDe(forma, clave);
+  const fiable = seEncuentraLoQueHay(forma);
   let hueco: Hueco | null = null;
   let grupo = sitioDe(forma, tabla, clave);
   for (let vuelta = 1; ; vuelta += 1) {
@@ -71,12 +73,20 @@ function recorrer(g: GrabadoraDeTabla, forma: Forma, clave: number): Busqueda {
       lapidas: bytes.filter((control) => control === CONTROL_LAPIDA).length,
       juntos,
       empieza: vuelta === 1,
+      fiable,
     });
     for (const casilla of coinciden) {
       const suya = g.leer(direccionDeCasilla(tabla, casilla), CASILLA);
       g.comparar();
       const queda = casilla !== coinciden.at(-1) ? 'otra' : hayVacia ? 'no-esta' : 'otro-grupo';
-      g.paso({ tipo: 'mira-casilla', clave, casilla, suya, despues: suya === clave ? 'esta' : queda });
+      g.paso({
+        tipo: 'mira-casilla',
+        clave,
+        casilla,
+        suya,
+        despues: suya === clave ? 'esta' : queda,
+        fiable,
+      });
       if (suya === clave) return { casilla, hayVacia, hueco };
     }
     hueco ??= primerHueco(bytes, grupo);
@@ -90,6 +100,7 @@ function buscarHueco(g: GrabadoraDeTabla, forma: Forma, tabla: Tabla, clave: num
   let grupo = sitioDe(forma, tabla, clave);
   for (let vuelta = 1; ; vuelta += 1) {
     const hueco = primerHueco(leerGrupo(g, forma.deUnVistazo, tabla, grupo), grupo);
+    g.comparar(forma.deUnVistazo ? 1 : GRUPO);
     if (hueco !== null) return hueco;
     grupo = otroGrupo(tabla, grupo, vuelta);
   }
@@ -132,7 +143,7 @@ export const control: Manera = {
       crecer(g, forma, traslado(forma));
       const { tabla } = g.cabecera();
       donde = buscarHueco(g, forma, tabla, clave);
-      g.paso({ tipo: 'busca-hueco', clave, casilla: donde.casilla, conControl: true });
+      g.paso({ tipo: 'busca-hueco', clave, casilla: donde.casilla, ocupadaPor: null, conControl: true });
     }
     const { tabla, n, libres } = g.cabecera();
     const { casilla, control: antes } = donde;
@@ -147,11 +158,13 @@ export const control: Manera = {
     const { casilla, hayVacia } = recorrer(g, forma, clave);
     if (casilla === null) return false;
     const { tabla, n, libres } = g.cabecera();
-    // Si al grupo le queda una vacía, ninguna búsqueda ha pasado nunca de él: no hace falta marca.
-    const queda = hayVacia || forma.borrado === 'a-lo-bruto' ? 'vacia' : 'lapida';
+    // Si al grupo le queda una vacía, ninguna búsqueda ha pasado nunca de él: no hace falta marca. Eso vale
+    // si las vacías lo han estado siempre, y no si alguna se vació sin mirar.
+    const nadiePasa = hayVacia && seEncuentraLoQueHay(forma);
+    const queda = nadiePasa || forma.borrado === 'a-lo-bruto' ? 'vacia' : 'lapida';
     g.escribir(direccionDeControl(tabla, casilla), 1, queda === 'vacia' ? CONTROL_VACIA : CONTROL_LAPIDA);
     g.ponerCabecera({ n: n - 1, libres: queda === 'vacia' ? libres + 1 : libres });
-    g.paso({ tipo: 'borra', clave, casilla, queda, nadiePasa: hayVacia });
+    g.paso({ tipo: 'borra', clave, casilla, queda, nadiePasa });
     return true;
   },
 };

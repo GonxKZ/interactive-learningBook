@@ -6,7 +6,15 @@
 import type { ClaveMudada, FinDeSondeo, GrabadoraDeTabla, Manera } from './hechos.ts';
 import { crecer } from './mudanza.ts';
 import type { Traslado } from './mudanza.ts';
-import { CASILLA, LAPIDA, VACIA, direccionDeCasilla, distancia, sitioDe } from './modelo.ts';
+import {
+  CASILLA,
+  LAPIDA,
+  VACIA,
+  direccionDeCasilla,
+  distancia,
+  seEncuentraLoQueHay,
+  sitioDe,
+} from './modelo.ts';
 import type { Forma, Tabla } from './modelo.ts';
 
 const LINEA = 64;
@@ -47,6 +55,7 @@ const finDe = (forma: Forma, tabla: Tabla, clave: number, { casilla, contenido }
 function sondear(g: GrabadoraDeTabla, forma: Forma, clave: number): Sondeo {
   const { tabla } = g.cabecera();
   const sitio = sitioDe(forma, tabla, clave);
+  const fiable = seEncuentraLoQueHay(forma);
   let lapida: number | null = null;
   let desde = sitio;
   let lapidas = 0;
@@ -59,7 +68,7 @@ function sondear(g: GrabadoraDeTabla, forma: Forma, clave: number): Sondeo {
       lapidas += 1;
     }
     if (fin === 'sigue' && !cambiaDeLinea(tabla, casilla)) continue;
-    g.paso({ tipo: 'sondea', clave, desde, hasta: casilla, fin, lapidas, empieza: desde === sitio });
+    g.paso({ tipo: 'sondea', clave, desde, hasta: casilla, fin, lapidas, empieza: desde === sitio, fiable });
     if (fin !== 'sigue') return { esta: fin === 'esta', parada: { casilla, contenido }, lapida };
     desde = siguienteA(tabla, casilla);
     lapidas = 0;
@@ -68,13 +77,11 @@ function sondear(g: GrabadoraDeTabla, forma: Forma, clave: number): Sondeo {
 
 /** La primera casilla, desde la que le toca, donde la clave se puede quedar. Se sabe que no está dentro. */
 function buscarHueco(g: GrabadoraDeTabla, forma: Forma, tabla: Tabla, clave: number): Leida {
-  let casilla = sitioDe(forma, tabla, clave);
-  let contenido = lee(g, tabla, casilla);
-  while (finDe(forma, tabla, clave, { casilla, contenido }) === 'sigue') {
-    casilla = siguienteA(tabla, casilla);
-    contenido = lee(g, tabla, casilla);
+  for (let casilla = sitioDe(forma, tabla, clave); ; casilla = siguienteA(tabla, casilla)) {
+    const contenido = lee(g, tabla, casilla);
+    g.comparar();
+    if (finDe(forma, tabla, clave, { casilla, contenido }) !== 'sigue') return { casilla, contenido };
   }
-  return { casilla, contenido };
 }
 
 /**
@@ -160,7 +167,9 @@ export const sondeo: Manera = {
       crecer(g, forma, traslado(forma));
       const { tabla } = g.cabecera();
       donde = buscarHueco(g, forma, tabla, clave);
-      g.paso({ tipo: 'busca-hueco', clave, casilla: donde.casilla, conControl: false });
+      const { casilla, contenido } = donde;
+      const ocupadaPor = contenido === VACIA ? null : contenido;
+      g.paso({ tipo: 'busca-hueco', clave, casilla, ocupadaPor, conControl: false });
     }
     const { tabla, n, libres } = g.cabecera();
     if (donde.contenido === LAPIDA) {

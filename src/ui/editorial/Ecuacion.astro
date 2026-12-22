@@ -17,7 +17,7 @@ import hojaDeFormulas from '#ui/estilo/formulas.css?url';
 import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { alcanceDe, esperado } from './alcance.ts';
 import { nombrador } from './consultas.ts';
-import { conUnidad, curvaDe, enFormula, junto } from './ecuacion/dibujo.ts';
+import { conUnidad, curvaDe, enFormula, junto, partible } from './ecuacion/dibujo.ts';
 import {
   conValores,
   dibujarFormula,
@@ -178,8 +178,8 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numerosLargos);
         <span class="ec-nombre">
           <Marcado texto={ecuacion.resultado.nombre} nombrar={nombrar} />
         </span>
-        <span class="ec-valor" data-mas-largo={largos.resultado}>
-          <output data-salida>{numeros[RESULTADO]}</output>
+        <span class="ec-valor" data-mas-largo={partible(largos.resultado)}>
+          <output data-salida>{junto(resultado, ecuacion.resultado.unidad)}</output>
         </span>
       </p>
       <div class="ec-letra-pequena">

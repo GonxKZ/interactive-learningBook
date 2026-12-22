@@ -1,0 +1,54 @@
+{
+  "id": "tlb/derribos",
+  "titulo": "Interrupciones por derribo de TLB que provoca munmap",
+  "archivos": [
+    "derribos.c"
+  ],
+  "pasos": [
+    {
+      "id": "solo",
+      "titulo": "Un proceso con un solo hilo",
+      "orden": "gcc -std=gnu23 -Wall -O2 derribos.c -o derribos && ./derribos 0 giran 1 10000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otros hilos: 0 (giran)"
+        }
+      }
+    },
+    {
+      "id": "con-tres",
+      "titulo": "Con tres hilos más que no paran",
+      "orden": "./derribos 3 giran 1 10000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otros hilos: 3 (giran)"
+        }
+      }
+    },
+    {
+      "id": "dormidos",
+      "titulo": "Con tres hilos más que duermen",
+      "orden": "./derribos 3 duermen 1 10000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otros hilos: 3 (duermen)"
+        }
+      }
+    },
+    {
+      "id": "de-cien-en-cien",
+      "titulo": "Las mismas páginas, quitadas de cien en cien",
+      "orden": "./derribos 3 giran 100 100",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "munmap de 100 páginas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

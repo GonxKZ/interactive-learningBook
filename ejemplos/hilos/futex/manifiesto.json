@@ -1,0 +1,44 @@
+{
+  "id": "hilos/futex",
+  "titulo": "Esperar sin gastar procesador",
+  "archivos": [
+    "espera.c",
+    "cerrojo.c"
+  ],
+  "pasos": [
+    {
+      "id": "espera",
+      "titulo": "Un segundo esperando, de dos maneras",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 espera.c -o espera && ./espera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "durmiendo: +0.00"
+        }
+      }
+    },
+    {
+      "id": "solo",
+      "titulo": "Un millón de veces, sin nadie más",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cerrojo.c -o cerrojo && strace -f -qq -e signal=none -e trace=futex ./cerrojo solo 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^contador: 1000000\\n$"
+        }
+      }
+    },
+    {
+      "id": "compiten",
+      "titulo": "Una vez, con otro dentro",
+      "orden": "strace -f -qq -e signal=none -e trace=futex -o traza.txt ./cerrojo compiten; cat traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "FUTEX_WAIT_PRIVATE"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

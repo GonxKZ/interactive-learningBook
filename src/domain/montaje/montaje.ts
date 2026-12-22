@@ -48,6 +48,8 @@ interface DeSolido {
   readonly canto?: number;
   /** Píxeles que mide como poco, por lejos que esté. Para lo que no hay que perder de vista al bajar. */
   readonly minimo?: number;
+  /** No es la cosa, sino una señal de dónde está. Con `minimo`: se apaga cuando la cosa ya se ve de su tamaño. */
+  readonly senal?: boolean;
   /** De 0 a 1: cuánto dato lleva encima. Es la única luz propia del libro. */
   readonly luz?: number;
   /** Hacia dónde se aparta en el despiece. Sin él se queda en su sitio (véase `despiezar`). */
@@ -134,6 +136,8 @@ export interface Corte {
   readonly pasaPor: V3;
   /** Recorrido a un lado y a otro de ese eje. */
   readonly recorrido: number;
+  /** Lo que hay del eje al borde de la pieza, si es más que el recorrido. Sin él, al empezar a cortar da un salto. */
+  readonly borde?: number;
   /** Dónde está de partida: 0 no quita nada, 0,5 pasa por el eje, 1 lo quita todo. */
   readonly parte: number;
   /** Grados que ha tomado al llegar al interior. */

@@ -68,7 +68,7 @@ describe('las formas', () => {
       const puntos = puestos(malla);
       expect(malla.indices.length % 3, nombre).toBe(0);
       expect(Math.max(...malla.indices), nombre).toBeLessThan(puntos.length);
-      if (nombre === 'hilo') continue;
+      if (nombre.startsWith('hilo')) continue;
       for (const { n } of puntos) expect(Math.hypot(...n), nombre).toBeCloseTo(1, 5);
     }
   });

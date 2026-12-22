@@ -65,6 +65,26 @@ export function prepararMapa(indice: Indice, datos: DatosDelMapa): Mapa {
   };
 }
 
+/**
+ * El momento cuyo aro hay en un punto: el más cercano, sin alejarse más de `alcance`. `hoja` y `fila` son lo
+ * que miden de ancho y de alto, en la misma unidad que el alcance.
+ */
+export function aroEn(
+  { marcas }: Pick<Mapa, 'marcas'>,
+  { x, y }: Punto,
+  { hoja, fila, alcance }: { readonly hoja: number; readonly fila: number; readonly alcance: number },
+): number | null {
+  let cercano: number | null = null;
+  let menor = alcance;
+  for (const [momento, marca] of marcas.entries()) {
+    const lejos = Math.hypot((marca.x - x) * hoja, (marca.y - y) * fila);
+    if (marca.enSuHoja || lejos > menor) continue;
+    cercano = momento;
+    menor = lejos;
+  }
+  return cercano;
+}
+
 /** La curva que une dos puntos del mapa, por el lado en el que está el segundo, el de la obra que responde. */
 const curvaEntre = ({ disposicion }: Mapa, desde: Punto, hacia: Punto): string =>
   trazarArco(desde, hacia, hacia.x >= 0 ? 'derecha' : 'izquierda', disposicion.ancho / 2);

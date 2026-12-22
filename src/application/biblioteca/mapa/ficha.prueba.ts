@@ -13,7 +13,7 @@ import {
   nombrarObra,
   sinMarcas,
 } from './ficha.ts';
-import { curvaDe, curvaDeSucesion, curvasDelHilo, prepararMapa, repartirPorVolumen } from './mapa.ts';
+import { aroEn, curvaDe, curvaDeSucesion, curvasDelHilo, prepararMapa, repartirPorVolumen } from './mapa.ts';
 
 function mapaDe(biblioteca: typeof BIBLIOTECA, porQue: ReadonlyMap<IdArista, string> = POR_QUE) {
   const catalogo = compactar(biblioteca, PLAN);
@@ -39,6 +39,33 @@ describe('dónde se marca cada momento', () => {
       hipergrafo: { ...hipergrafo, hitos: [...hipergrafo.hitos, otro] },
     });
     expect(marcas.slice(0, 2).map(({ x }) => x)).toEqual([2.5, 5]);
+  });
+});
+
+describe('el aro que hay en un punto', () => {
+  const marcas = [
+    { x: 0, y: 0.5, enSuHoja: true },
+    { x: 4, y: 0.5, enSuHoja: false },
+    { x: 7, y: 0.5, enSuHoja: false },
+    { x: 7, y: 9.5, enSuHoja: false },
+  ];
+  const buscar = (x: number, y: number, alcance = 6) =>
+    aroEn({ marcas }, { x, y }, { hoja: 2, fila: 8, alcance });
+
+  it('es el más cercano, y un momento que está en su hoja no tiene', () => {
+    expect(buscar(4, 0.5)).toBe(1);
+    expect(buscar(5.4, 0.5)).toBe(1);
+    expect(buscar(5.6, 0.5)).toBe(2);
+    expect(buscar(0, 0.5)).toBeNull();
+  });
+
+  it('se mide en píxeles: una fila es más alta que ancha es una hoja', () => {
+    // A tres hojas son 6 píxeles, justo el alcance. A una fila son 8, y no llega.
+    expect(buscar(10, 0.5)).toBe(2);
+    expect(buscar(10.1, 0.5)).toBeNull();
+    expect(buscar(7, 1.5)).toBeNull();
+    expect(buscar(7, 1.5, 8)).toBe(2);
+    expect(buscar(7, 8.9)).toBe(3);
   });
 });
 
@@ -142,6 +169,14 @@ describe('la ficha de una obra', () => {
       'shannon',
     ]);
     expect(fichaDeObra(mapa, lugar('turing'))?.pasos.at(-1)?.obra.id).toBe('turing');
+  });
+
+  it('dice qué momentos de otro año se señalan con ella, y no los del suyo', () => {
+    // «ms-calculo» es de 1937: la más cercana es la de Turing, de 1936. Las otras dos no lo señalan.
+    const deOtroAnio = (id: string) => fichaDeObra(mapa, lugar(id))?.deOtroAnio;
+    expect(deOtroAnio('turing')).toEqual([{ anio: 1937, titulo: 'Título de ms-calculo' }]);
+    expect(deOtroAnio('shannon')).toEqual([]);
+    expect(deOtroAnio('edvac')).toEqual([]);
   });
 
   it('un momento solo no es un hilo', () => {

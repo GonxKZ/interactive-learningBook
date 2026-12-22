@@ -23,7 +23,12 @@ import {
   sinMarcas,
 } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import { momentosDe } from '#aplicacion/biblioteca/mapa/hilo.ts';
-import { curvaDeSucesion, curvasDelHilo, repartirPorVolumen } from '#aplicacion/biblioteca/mapa/mapa.ts';
+import {
+  aroEn,
+  curvaDeSucesion,
+  curvasDelHilo,
+  repartirPorVolumen,
+} from '#aplicacion/biblioteca/mapa/mapa.ts';
 import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { sitioDeLaNota } from '#aplicacion/biblioteca/mapa/sitio-de-la-nota.ts';
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
@@ -61,6 +66,8 @@ interface MarcaDibujada extends Punto {
 const ARRASTRE = 5;
 /** Hasta dónde alcanza un dedo alrededor del punto que toca, en píxeles. */
 const DEDO = 22;
+/** Hasta dónde alcanzan alrededor de un aro el puntero y un dedo, en píxeles. En un teléfono hay cinco seguidos. */
+const ARO = { puntero: 6, dedo: 10 } as const;
 /** De la hoja de una obra a su nota, el menor ancho de la nota y cada cuánto se mira por dónde va el hilo, en píxeles. */
 const NOTA = { aire: 14, minimo: 128, muestra: 4 } as const;
 /** Aire entre dos pasos de la ficha, en píxeles. */
@@ -431,27 +438,51 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       : obraEn(this.#mapa.disposicion, punto);
   }
 
+  /** El momento del aro que hay en un sitio, si no hay ahí ninguna hoja. */
+  #aroBajo(sitio: Sitio, conElDedo = false): number | null {
+    if (this.#mapa === null || this.#obraBajo(sitio) !== null) return null;
+    const { punto, hoja, fila } = this.#enElMapa(sitio);
+    return aroEn(this.#mapa, punto, { hoja, fila, alcance: conElDedo ? ARO.dedo : ARO.puntero });
+  }
+
   #senalar(obra: number | null): void {
     this.#cursor = obra;
+    const nombrada = this.#mapa === null || obra === null ? null : nombrarObra(this.#mapa, obra);
+    if (this.#mapa === null || obra === null || nombrada === null) {
+      this.#anotar(null);
+      return;
+    }
+    this.#anotar(centroDe(this.#mapa.disposicion, obra), nombrada.anio, nombrada.titulo, nombrada.autores);
+  }
+
+  /** Un aro no es de ninguna obra: su nota dice qué ocurrió ese año y con cuál se cuenta aquí. */
+  #senalarAro(lugar: number): void {
+    this.#cursor = null;
+    const momento = this.#mapa?.datos.momentos[lugar];
+    const obra = this.#mapa === null ? null : nombrarObra(this.#mapa, momento?.obras[0] ?? -1);
+    if (momento === undefined || obra === null) return;
+    const conCual = `Lo cuenta una obra de ${String(obra.anio)}: ${obra.titulo}`;
+    this.#anotar(this.#mapa?.marcas[lugar] ?? null, momento.anio, momento.titulo, conCual);
+  }
+
+  /** Pone el cursor en una hoja o en un aro y, a su lado, la nota. Sin sitio, quita los dos. */
+  #anotar(centro: Punto | null, anio = 0, titulo = '', debajo = ''): void {
     const cursor = this.querySelector<HTMLElement>('.mapa__cursor');
     const nota = this.querySelector<HTMLElement>('.mapa__nota');
-    const mapa = this.#mapa;
     if (cursor === null || nota === null) return;
-    const hoja = obra === null ? undefined : mapa?.disposicion.hojas[obra];
-    const nombrada = mapa === null || obra === null ? null : nombrarObra(mapa, obra);
-    cursor.hidden = hoja === undefined;
-    nota.hidden = hoja === undefined;
-    if (mapa === null || hoja === undefined || nombrada === null || obra === null) return;
-    const lugar = (hoja.x + 0.5 + this.#anchura / 2) / this.#anchura;
+    cursor.hidden = centro === null;
+    nota.hidden = centro === null;
+    if (centro === null) return;
+    const fila = centro.y - 0.5;
     for (const elemento of [cursor, nota]) {
-      elemento.style.setProperty('--lugar', String(lugar));
-      elemento.style.setProperty('--fila', String(hoja.y));
+      elemento.style.setProperty('--lugar', String((centro.x + this.#anchura / 2) / this.#anchura));
+      elemento.style.setProperty('--fila', String(fila));
     }
-    nota.toggleAttribute('data-debajo', hoja.y < mapa.disposicion.filas.length / 3);
+    nota.toggleAttribute('data-debajo', fila < (this.#anios.hasta - this.#anios.desde + 1) / 3);
     nota.replaceChildren(
-      nodo('strong', '', String(nombrada.anio)),
-      nodo('span', 'mapa__nota-titulo', nombrada.titulo),
-      ...(nombrada.autores === '' ? [] : [nodo('span', 'mapa__nota-autores', nombrada.autores)]),
+      nodo('strong', '', String(anio)),
+      nodo('span', 'mapa__nota-titulo', titulo),
+      ...(debajo === '' ? [] : [nodo('span', 'mapa__nota-autores', debajo)]),
     );
     this.#apartarLaNota();
   }
@@ -528,7 +559,10 @@ export class MapaDeLaBiblioteca extends HTMLElement {
 
   readonly #alPasar = (evento: Event): void => {
     if (!(evento instanceof PointerEvent) || this.#arrastre?.movido === true) return;
-    if (evento.pointerType === 'mouse') this.#senalar(this.#obraBajo(evento));
+    if (evento.pointerType !== 'mouse') return;
+    const aro = this.#aroBajo(evento);
+    if (aro === null) this.#senalar(this.#obraBajo(evento));
+    else this.#senalarAro(aro);
   };
 
   readonly #alPulsar = (evento: Event): void => {
@@ -537,7 +571,13 @@ export class MapaDeLaBiblioteca extends HTMLElement {
   };
 
   #elegirEn(sitio: Sitio, conElDedo = false): void {
-    void this.#pedir().then(() => {
+    void this.#pedir().then((mapa) => {
+      const aro = this.#aroBajo(sitio, conElDedo);
+      if (aro !== null) {
+        this.#senalarAro(aro);
+        this.#elegirPosicion(mapa?.datos.momentos[aro]?.obras[0] ?? -1);
+        return;
+      }
       const obra = this.#obraBajo(sitio, conElDedo);
       if (obra === null) return;
       this.#senalar(obra);

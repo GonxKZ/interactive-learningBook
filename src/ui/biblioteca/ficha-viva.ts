@@ -170,7 +170,11 @@ function mandosDeObra(anio: number, { lugar, de, cerrar }: CabezaDeObra): HTMLEl
     'div',
     'mapa__ficha-mandos',
     mando('izquierda', '‹', `La anterior de ${String(anio)}`, lugar > 1),
-    nodo('span', '', `${cifra(lugar)} de ${cifra(de)} de ${String(anio)}`),
+    nodo(
+      'span',
+      '',
+      de === 1 ? `La única de ${String(anio)}` : `${cifra(lugar)} de las ${cifra(de)} de ${String(anio)}`,
+    ),
     mando('derecha', '›', `La siguiente de ${String(anio)}`, lugar < de),
     quitar,
   );
@@ -191,7 +195,7 @@ const listaDePasos = (pasos: readonly Node[]): HTMLOListElement => {
 
 export function escribirFichaDeObra(
   entorno: EntornoDeFicha,
-  { obra, pasos, asuntos, capitulos, antes, despues, relacionadas }: FichaDeObra,
+  { obra, deOtroAnio, pasos, asuntos, capitulos, antes, despues, relacionadas }: FichaDeObra,
   cabeza: CabezaDeObra,
 ): readonly Node[] {
   const { base } = entorno;
@@ -204,6 +208,9 @@ export function escribirFichaDeObra(
       'p',
       'mapa__ficha-autores',
       [obra.autores, String(obra.anio)].filter((dato) => dato !== '').join(', '),
+    ),
+    ...deOtroAnio.map(({ anio, titulo }) =>
+      nodo('p', 'mapa__otro-anio', `Aquí cuenta también lo de ${String(anio)}: ${titulo}.`),
     ),
     ...usos(capitulos, base),
     ...(primero === undefined || ultimo === undefined

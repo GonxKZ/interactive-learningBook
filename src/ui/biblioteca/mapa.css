@@ -528,22 +528,39 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Se escriben como el resto de la página: dos comillas angulares y unas palabras subrayadas. */
 .mapa__paso-a,
 .mapa__cerrar {
   min-inline-size: 2rem;
   min-block-size: 2rem;
-  padding: 0 var(--e2);
-  border: var(--trazo) solid var(--linea-firme);
+  padding: 0 var(--e1);
+  border: 0;
   border-radius: var(--radio);
-  background: var(--papel-elevado);
+  background: none;
   color: var(--tinta);
   font: inherit;
   cursor: pointer;
 }
 
+.mapa__paso-a {
+  padding-block-end: 0.2em;
+  font-family: var(--letra-prosa);
+  font-size: var(--cuerpo-entradilla);
+  line-height: 1;
+}
+
+.mapa__paso-a:first-child {
+  margin-inline-start: calc(-1 * var(--e2));
+}
+
+.mapa__cerrar {
+  text-decoration: underline;
+  text-decoration-color: var(--linea-firme);
+  text-underline-offset: 0.2em;
+}
+
 .mapa__paso-a:disabled {
-  border-color: var(--linea);
-  color: var(--tinta-tenue);
+  color: var(--linea-firme);
   cursor: default;
 }
 
@@ -579,6 +596,11 @@
 .mapa__ficha-autores {
   margin: 0 0 var(--e4);
   color: var(--tinta-secundaria);
+}
+
+.mapa__otro-anio {
+  margin: 0 0 var(--e4);
+  font-family: var(--letra-prosa);
 }
 
 .mapa__rotulo {
@@ -633,6 +655,8 @@
   font-family: var(--letra-prosa);
   font-size: 1rem;
   line-height: 1.45;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .paso__ramas-titulo {

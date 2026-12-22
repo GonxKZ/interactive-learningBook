@@ -16,7 +16,7 @@ import type { Punto } from './disposicion.ts';
 import { hiloDeObra, momentosDe, prepararHilos } from './hilo.ts';
 import type { Paso } from './hilo.ts';
 import type { Mapa, Marca } from './mapa.ts';
-import type { Respuesta } from './respuestas.ts';
+import type { Momento, Respuesta } from './respuestas.ts';
 
 export interface ObraNombrada {
   readonly posicion: number;
@@ -66,6 +66,8 @@ export interface Asunto {
 
 export interface FichaDeObra {
   readonly obra: ObraNombrada;
+  /** Lo que ocurrió en otro año y se señala con esta obra, porque del suyo no hay ninguna. */
+  readonly deOtroAnio: readonly Pick<Momento, 'anio' | 'titulo'>[];
   /** Los pasos del hilo, si une dos momentos o más. */
   readonly pasos: readonly PasoDeFicha[];
   /** Los asuntos de los momentos que documenta. */
@@ -194,10 +196,16 @@ export function fichaDeObra(mapa: Mapa, posicion: number): FichaDeObra | null {
     if (capitulo === null) return [];
     return [{ ...capitulo, esFuente: datos.capitulos[lugar]?.fuentes.includes(posicion) === true }];
   });
+  const suyos = momentosDe(datos, posicion);
   return {
     obra,
+    deOtroAnio: suyos.flatMap((lugar) => {
+      const momento = datos.momentos[lugar];
+      if (momento?.obras[0] !== posicion || momento.anio === obra.anio) return [];
+      return [{ anio: momento.anio, titulo: momento.titulo }];
+    }),
     pasos: contarHilo(mapa, hiloDeObra(datos, hilos, posicion), (otra) => otra === posicion, posicion),
-    asuntos: momentosDe(datos, posicion).flatMap((momento) => asuntoDe(mapa, momento)),
+    asuntos: suyos.flatMap((momento) => asuntoDe(mapa, momento)),
     capitulos: capitulos.sort((a, b) => Number(b.esFuente) - Number(a.esFuente)),
     antes: nombrar(mapa, companeras(datos.antes, posicion, 0)),
     despues: nombrar(mapa, companeras(datos.antes, posicion, 1)),

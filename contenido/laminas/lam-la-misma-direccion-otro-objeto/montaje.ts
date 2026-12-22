@@ -121,20 +121,18 @@ function cache({ conGeneracion }: Estado): readonly Solido[] {
       impresos: [{ texto: 'energia recuerda', en: [0, -6], cuerpo: 1.1 }],
       turno: 1,
     },
-    ...fichasDeLaCache(conGeneracion).map(
-      ({ pieza, texto, fila }): Solido => ({
-        id: pieza,
-        pieza,
-        forma: 'caja',
-        en: [CACHE.x, 0.65, CACHE.z - 3 + fila * 3.6],
-        mide: [12, 1, 3],
-        material: 'papel',
-        luz: pieza === 'calculada' ? 0.4 : 0,
-        impresos: [{ texto, en: [0, 0], cuerpo: 1.2, letra: 'codigo' }],
-        aparte: [0, 3 + fila * 2, 0],
-        turno: 0.6 - fila * 0.1,
-      }),
-    ),
+    ...fichasDeLaCache(conGeneracion).map(({ pieza, texto, fila }): Solido => ({
+      id: pieza,
+      pieza,
+      forma: 'caja',
+      en: [CACHE.x, 0.65, CACHE.z - 3 + fila * 3.6],
+      mide: [12, 1, 3],
+      material: 'papel',
+      luz: pieza === 'calculada' ? 0.4 : 0,
+      impresos: [{ texto, en: [0, 0], cuerpo: 1.2, letra: 'codigo' }],
+      aparte: [0, 3 + fila * 2, 0],
+      turno: 0.6 - fila * 0.1,
+    })),
     hilo('hilo-de-ultima', 'ultima', [CACHE.x - 6, 1.2, CACHE.z - 3], [HUECO.x + BYTES / 2, 0.4, HUECO.z], 3),
   ];
 }

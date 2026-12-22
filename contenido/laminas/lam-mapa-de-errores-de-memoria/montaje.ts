@@ -39,12 +39,72 @@ interface Losa {
 
 /** Bytes contados desde el principio del objeto. Los de `malloc(24)` en glibc son 24 útiles y 8 de cabecera. */
 export const LOSAS: readonly Losa[] = [
-  { pieza: 'objeto', desde: 0, bytes: 24, nace: 1, muere: 10, material: 'papel', tono: 0.2, alto: 0.8, rotulo: 'objeto' },
-  { pieza: 'cabecera', desde: 24, bytes: 8, nace: 0, muere: null, material: 'carton', tono: -0.2, alto: 0.5, rotulo: '8' },
-  { pieza: 'vecino', desde: 32, bytes: 24, nace: 0, muere: null, material: 'papel', tono: -0.1, alto: 0.8, rotulo: 'vecino' },
-  { pieza: 'libre', desde: 0, bytes: 24, nace: 10, muere: 15, material: 'carton', tono: 0.2, alto: 0.12, rotulo: 'libre' },
-  { pieza: 'otro-dueno', desde: 0, bytes: 24, nace: 15, muere: 22, material: 'papel', tono: -0.3, alto: 0.8, rotulo: 'otro dueño' },
-  { pieza: 'perdido', desde: -40, bytes: 24, nace: 3, muere: null, material: 'papel', tono: 0.1, alto: 0.8, rotulo: 'perdido' },
+  {
+    pieza: 'objeto',
+    desde: 0,
+    bytes: 24,
+    nace: 1,
+    muere: 10,
+    material: 'papel',
+    tono: 0.2,
+    alto: 0.8,
+    rotulo: 'objeto',
+  },
+  {
+    pieza: 'cabecera',
+    desde: 24,
+    bytes: 8,
+    nace: 0,
+    muere: null,
+    material: 'carton',
+    tono: -0.2,
+    alto: 0.5,
+    rotulo: '8',
+  },
+  {
+    pieza: 'vecino',
+    desde: 32,
+    bytes: 24,
+    nace: 0,
+    muere: null,
+    material: 'papel',
+    tono: -0.1,
+    alto: 0.8,
+    rotulo: 'vecino',
+  },
+  {
+    pieza: 'libre',
+    desde: 0,
+    bytes: 24,
+    nace: 10,
+    muere: 15,
+    material: 'carton',
+    tono: 0.2,
+    alto: 0.12,
+    rotulo: 'libre',
+  },
+  {
+    pieza: 'otro-dueno',
+    desde: 0,
+    bytes: 24,
+    nace: 15,
+    muere: 22,
+    material: 'papel',
+    tono: -0.3,
+    alto: 0.8,
+    rotulo: 'otro dueño',
+  },
+  {
+    pieza: 'perdido',
+    desde: -40,
+    bytes: 24,
+    nace: 3,
+    muere: null,
+    material: 'papel',
+    tono: 0.1,
+    alto: 0.8,
+    rotulo: 'perdido',
+  },
 ];
 
 interface Bandera {
@@ -69,7 +129,10 @@ const ALTO_DEL_ASTA = 3.4;
 const entre = (minimo: number, valor: number, maximo: number): number =>
   Math.min(maximo, Math.max(minimo, valor));
 
-function losa({ pieza, desde, bytes, nace, muere, material, tono, alto, rotulo }: Losa, ahora: number): readonly Solido[] {
+function losa(
+  { pieza, desde, bytes, nace, muere, material, tono, alto, rotulo }: Losa,
+  ahora: number,
+): readonly Solido[] {
   const largo = entre(0, ahora, muere ?? FIN) - nace;
   if (largo <= 0) return [];
   const ancho = bytes * POR_BYTE;

@@ -155,7 +155,7 @@ export function cargar(
   let gastado = 0;
   for (const declaracion of conValor) {
     const resultado = declarar(declaracion);
-    salida.push(...resultado.salida);
+    for (const linea of resultado.salida) salida.push(linea);
     gastado += resultado.gastado;
     const { fallo } = resultado;
     if (fallo !== null) return { inicio: { salida, fallo, gastado }, principal: null, reglas: [] };
@@ -234,7 +234,7 @@ export function moverParticulas(
     for (const { nombre: regla, sitio, aplicar } of reglas) {
       const { particula, ...resultado } = aplicar(actual, dt);
       const { id } = actual;
-      salida.push(...resultado.salida);
+      for (const linea of resultado.salida) salida.push(linea);
       gastado += resultado.gastado;
       if (resultado.fallo !== null) fallos.push({ regla, id, fallo: resultado.fallo });
       if (particula === null) return actual;

@@ -94,30 +94,6 @@ it('en el dominio nadie mira el reloj ni tira los dados', async () => {
   ]);
 });
 
-const REGLA = 'no-restricted-syntax';
-
-/**
- * Las vistas llegan con cada laboratorio, y el servicio de tipos no admite un archivo que no existe. Por eso la
- * regla se saca de la configuración que les toca y se pasa sola, sin tipos.
- */
-async function faltasEn(ruta: string, codigo: string): Promise<number> {
-  const configuracion = await eslint.calculateConfigForFile(ruta);
-  if (configuracion === undefined) throw new Error(`ESLint no tiene ninguna configuración para «${ruta}»`);
-  const regla = configuracion.rules?.[REGLA];
-  if (regla === undefined) return 0;
-  const mensajes = new Linter().verify(
-    codigo,
-    {
-      files: ['**/*.tsx'],
-      languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
-      rules: { [REGLA]: regla },
-    },
-    'Vista.tsx',
-  );
-  expect(mensajes.filter(({ fatal }) => fatal === true)).toEqual([]);
-  return mensajes.length;
-}
-
 describe('en el dibujo de un laboratorio, un clic va donde llega el teclado', () => {
   const VISTAS = [
     'src/ui/laboratorios/lab02/cache/Vista.tsx',
@@ -125,6 +101,29 @@ describe('en el dibujo de un laboratorio, un clic va donde llega el teclado', ()
     'src/ui/instrumentos/ins-turno/Vista.tsx',
     'src/ui/laboratorio/_muestra/ins-muestra/Vista.tsx',
   ];
+  const REGLA = 'no-restricted-syntax';
+
+  /**
+   * Las vistas llegan con cada laboratorio, y el servicio de tipos no admite un archivo que no existe. Por eso la
+   * regla se saca de la configuración que les toca y se pasa sola, sin tipos.
+   */
+  async function faltasEn(ruta: string, jsx: string): Promise<number> {
+    const configuracion = await eslint.calculateConfigForFile(ruta);
+    if (configuracion === undefined) throw new Error(`ESLint no tiene ninguna configuración para «${ruta}»`);
+    const regla = configuracion.rules?.[REGLA];
+    if (regla === undefined) return 0;
+    const mensajes = new Linter().verify(
+      jsx,
+      {
+        files: ['**/*.tsx'],
+        languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+        rules: { [REGLA]: regla },
+      },
+      'Vista.tsx',
+    );
+    expect(mensajes.filter(({ fatal }) => fatal === true)).toEqual([]);
+    return mensajes.length;
+  }
 
   it.each([
     '<div onClick={actuar} />',
@@ -151,38 +150,5 @@ describe('en el dibujo de un laboratorio, un clic va donde llega el teclado', ()
 
   it('en el resto de la interfaz no se aplica', async () => {
     expect(await faltasEn('src/ui/laboratorio/Banco.tsx', '<div onClick={actuar} />')).toBe(0);
-  });
-});
-
-describe('en una propiedad, los casos se piden con `casos(…)`', () => {
-  const PRUEBAS = [
-    'src/domain/azar/azar.propiedades.ts',
-    'src/domain/lenguaje-l/analisis.prueba.ts',
-    'src/ui/dibujo/componer.propiedades.tsx',
-    'src/ui/laboratorios/lab02/cache/Vista.propiedades.tsx',
-    'src/application/laboratorio/_pruebas/arnes.ts',
-    'pruebas/laboratorio/mesas.propiedades.ts',
-  ];
-
-  it.each([
-    'test.prop([uno], { numRuns: 400 })',
-    'fc.assert(propiedad, { numRuns: 1_000 })',
-    'fc.check(propiedad, { seed: 1, numRuns: CASOS })',
-    'const OPCIONES = { numRuns: despacio ? 10 : 100 };',
-    'const numRuns = 400; test.prop([uno], { numRuns });',
-  ])('avisa en %s', async (codigo) => {
-    for (const prueba of PRUEBAS) expect(await faltasEn(prueba, codigo), prueba).toBe(1);
-  });
-
-  it.each([
-    'test.prop([uno], { numRuns: casos(400) })',
-    'test.prop([uno], { numRuns: casos(despacio ? 10 : 100) })',
-    'const numRuns = casos(400); test.prop([uno], { numRuns });',
-    'test.prop([uno])',
-    // Sacar una muestra con semilla fija no es probar casos.
-    'fc.sample(uno, { numRuns: 400, seed: 45 })',
-    'fc.configureGlobal({ ...antes, numRuns: 1000 })',
-  ])('admite %s', async (codigo) => {
-    for (const prueba of PRUEBAS) expect(await faltasEn(prueba, codigo), prueba).toBe(0);
   });
 });

@@ -5,20 +5,6 @@ import boundaries from 'eslint-plugin-boundaries';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
-const USA_CASOS =
-  'Con el número a secas, `CASOS` no cambia esta propiedad: pon `numRuns: casos(400)`, de #dominio/compartido/_pruebas/casos.ts.';
-
-/** Cuántos casos prueba una propiedad se dice con `casos(…)`. `fc.sample` saca una muestra y no prueba nada. */
-const casosAMano = [
-  {
-    selector:
-      "ObjectExpression > Property[key.name='numRuns'][shorthand=false]:not([value.callee.name='casos'])" +
-      ':not(CallExpression[callee.property.name=/^(?:sample|configureGlobal)$/] Property)',
-    message: USA_CASOS,
-  },
-  { selector: "VariableDeclarator[id.name='numRuns']:not([init.callee.name='casos'])", message: USA_CASOS },
-];
-
 /**
  * Las fronteras hexagonales se comprueban aquí, no por convención.
  *
@@ -192,10 +178,6 @@ export default tseslint.config(
     rules: reactHooks.configs.recommended.rules,
   },
   {
-    files: ['**/*.{prueba,propiedades}.{ts,tsx}', '**/_pruebas/**/*.{ts,tsx}', 'pruebas/**/*.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...casosAMano] },
-  },
-  {
     // Un clic que solo llega con el ratón deja fuera a quien usa el teclado. Un <button> y una pieza del banco se
     // enfocan y responden a Intro; cualquier otro elemento, no.
     files: ['src/ui/{laboratorios,instrumentos}/**/*.tsx', 'src/ui/laboratorio/_muestra/**/*.tsx'],
@@ -211,8 +193,6 @@ export default tseslint.config(
           message:
             'Con el teclado no se llega aquí: ponlo en un <button> o en una pieza, con {...pieza(id)}.',
         },
-        // Dos bloques con la misma regla no se suman: aquí manda este, también en las pruebas.
-        ...casosAMano,
       ],
     },
   },

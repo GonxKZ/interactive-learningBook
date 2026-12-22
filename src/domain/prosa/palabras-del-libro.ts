@@ -39,9 +39,9 @@ const FUERA_DEL_REPARTO: readonly { readonly patron: RegExp; readonly mensaje: s
   },
   {
     // «Un montón por hilo» es la zona de memoria, y «un montón de páginas» dice de qué está hecha. Solo es
-    // una cantidad si detrás va en plural algo que no sea memoria.
+    // una cantidad si detrás va en plural algo que no sea memoria. «Un montón de más de 64 MiB» dice lo que mide.
     patron: expresion([
-      '(un montón|montones) de (código|gente|tiempo|trabajo|(?!(páginas|bloques|trozos|objetos|nodos|mínimos|máximos|dos|tres|seis)(?!\\p{L}))\\p{Ll}+s)',
+      '(un montón|montones) de (código|gente|tiempo|trabajo|(?!(páginas|bloques|trozos|objetos|nodos|mínimos|máximos|dos|tres|seis|dieciséis|veinti(dós|trés|séis)|unos|unas|más|menos)(?!\\p{L}))\\p{Ll}+s)',
     ]),
     mensaje: 'Montón es la zona de la memoria dinámica. Para lo demás, di muchos o varios.',
   },

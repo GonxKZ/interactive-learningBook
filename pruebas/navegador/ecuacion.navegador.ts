@@ -80,9 +80,9 @@ test('se tira de un símbolo de la fórmula y se mueve el resultado', async ({ p
   await page.mouse.down();
   await page.mouse.move(caja.x + 600, caja.y, { steps: 4 });
   await page.mouse.up();
-  // Con 1.024 procesadores y una décima parte sin repartir no se llega ni a diez veces.
+  // Con 1024 procesadores y una décima parte sin repartir no se llega ni a diez veces.
   await expect(salida(figura)).toHaveText(/^9,91/u);
-  await expect(figura.locator('.ec-numeros [data-vale="n"] .ec-vale')).toHaveText('1.024');
+  await expect(figura.locator('.ec-numeros [data-vale="n"] .ec-vale')).toHaveText('1024');
 });
 
 test('con el teclado se mueve una tira y se oye su valor', async ({ page }) => {

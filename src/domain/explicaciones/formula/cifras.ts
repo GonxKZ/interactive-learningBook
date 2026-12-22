@@ -1,4 +1,6 @@
-/** Los números de una fórmula, escritos como en el libro: coma decimal, punto en los millares y sin ruido. */
+/** Los números de una fórmula, escritos como en el libro: coma decimal, los millares separados y sin ruido. */
+import { conMillares } from '#dominio/texto/millares.ts';
+
 const SUPERINDICES = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
 
 export const enSuperindice = (exponente: number): string =>
@@ -8,11 +10,11 @@ export const enSuperindice = (exponente: number): string =>
 /** Con cuatro cifras de verdad se ve lo que cambia sin llenar la línea de decimales. */
 const CIFRAS = 4;
 
-function conMillares(numero: number, decimales: number): string {
+function conDecimales(numero: number, decimales: number): string {
   const [entera = '', parte = ''] = Math.abs(numero).toFixed(decimales).split('.');
   const resto = parte.replace(/0+$/u, '');
   const signo = numero < 0 && (Number(entera) !== 0 || resto !== '') ? '−' : '';
-  return `${signo}${entera.replace(/\B(?=(?:\d{3})+$)/gu, '.')}${resto === '' ? '' : `,${resto}`}`;
+  return `${signo}${conMillares(entera)}${resto === '' ? '' : `,${resto}`}`;
 }
 
 /**
@@ -24,10 +26,10 @@ export function enCifras(numero: number): string {
   if (Number.isNaN(numero)) return 'no se puede calcular';
   if (!Number.isFinite(numero)) return numero < 0 ? '−∞' : '∞';
   const tamano = Math.abs(numero);
-  if (Number.isInteger(numero) && tamano < 1e15) return conMillares(numero, 0);
+  if (Number.isInteger(numero) && tamano < 1e15) return conDecimales(numero, 0);
   const [mantisa = '', escrito = '0'] = numero.toExponential(CIFRAS - 1).split('e');
   const exponente = Number(escrito);
   if (exponente >= 9 || exponente < -4)
-    return `${conMillares(Number(mantisa), CIFRAS - 1)} × 10${enSuperindice(exponente)}`;
-  return conMillares(numero, Math.max(0, CIFRAS - 1 - exponente));
+    return `${conDecimales(Number(mantisa), CIFRAS - 1)} × 10${enSuperindice(exponente)}`;
+  return conDecimales(numero, Math.max(0, CIFRAS - 1 - exponente));
 }

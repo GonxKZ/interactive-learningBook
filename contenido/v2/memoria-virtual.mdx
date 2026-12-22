@@ -124,7 +124,7 @@ Los segmentos han quitado el hueco de dentro y han creado otro problema fuera. U
 
 <Instrumento id="ins-base-y-limite" escena="no-cabe" />
 
-A esa memoria que está libre y no sirve, porque está en pedazos demasiado pequeños, se la llama **fragmentación externa** <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />. Se puede arreglar juntándolo todo, y en la escena libre del instrumento tienes el botón. Pero juntar es copiar, y mientras se copia los programas esperan. También se puede elegir con más cuidado en qué hueco va cada cosa. Se han propuesto cientos de reglas para eso, y con ninguna desaparece el problema <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />. Las verás en <C id="asignador-por-dentro">Un asignador por dentro</C>, porque `malloc` tiene este mismo problema.
+A esa memoria que está libre y no sirve, porque está en pedazos demasiado pequeños, se la llama **fragmentación externa** <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />. Se puede arreglar juntándolo todo, como puedes probar en la escena libre del instrumento. Pero juntar es copiar, y mientras se copia los programas esperan. También se puede elegir con más cuidado en qué hueco va cada cosa. Se han propuesto cientos de reglas para eso, y con ninguna desaparece el problema <F id="03-libro-2023-ostep-16-vm-segmentation" en="§16.6" />. Las verás en <C id="asignador-por-dentro">Un asignador por dentro</C>, porque `malloc` tiene este mismo problema.
 
 La otra mitad de la escena, la que sí ha metido el dibujo, no ha elegido mejor los huecos. Ha cambiado lo que se coloca.
 
@@ -134,7 +134,7 @@ La otra mitad de la escena, la que sí ha metido el dibujo, no ha elegido mejor 
 
 Los huecos sobran porque cada trozo mide una cosa distinta. Si todos midieran lo mismo, cualquier hueco le valdría a cualquiera.
 
-Se corta el espacio de direcciones de cada programa en pedazos iguales. Cada uno es una <Define id="pagina">página</Define>, y en casi todos los ordenadores de sobremesa mide 4096 bytes. La RAM se corta en pedazos del mismo tamaño, y cada uno es un <Define id="marco-de-pagina">marco de página</Define>. Una página cabe en cualquier marco, así que da igual cuáles estén libres y si están juntos o no. Lo que hay que apuntar es en qué marco ha caído cada página, y esa lista es la **tabla de páginas** del proceso. La posición en la lista es el número de página, y lo que hay apuntado, el número de marco.
+Se corta el espacio de direcciones de cada programa en pedazos iguales. Cada uno es una <Define id="pagina">página</Define>, y en un x86-64 la corriente mide 4096 bytes. La RAM se corta en pedazos del mismo tamaño, y cada uno es un <Define id="marco-de-pagina">marco de página</Define>. Una página cabe en cualquier marco, así que da igual cuáles estén libres y si están juntos o no. Lo que hay que apuntar es en qué marco ha caído cada página, y esa lista es la **tabla de páginas** del proceso. La posición en la lista es el número de página, y lo que hay apuntado, el número de marco.
 
 Traducir es ahora una división. Nuestro dibujo quiere escribir en la dirección 17 000.
 
@@ -353,7 +353,7 @@ Ha escrito fuera de sus diez bytes cinco veces seguidas, y nadie se ha quejado h
   </Respuesta>
 </Predice>
 
-Casi todos esperamos que muera mucho antes, porque pensamos en la protección como si rodeara a cada variable. La MMU no sabe qué es una variable, ni qué es `malloc`. Conoce páginas. Vuelve al mapa de hace un rato. `[heap]` va de `555555559000` a `55555557a000`, que son 135 168 bytes, 33 páginas, todas con permiso de escritura, aunque el programa solo había pedido sitio para un entero. `malloc` pide al núcleo una zona grande y la va repartiendo. <Epi c="observacion">Aquí el trozo empieza 16 bytes después del principio de la zona, así que la primera escritura que falla es la de `p[135152]`</Epi>, la que cae en la página 34.
+Es natural esperar que muera mucho antes, si uno imagina la protección como una valla alrededor de cada variable. La MMU no sabe qué es una variable, ni qué es `malloc`. Conoce páginas. Vuelve al mapa de hace un rato. `[heap]` va de `555555559000` a `55555557a000`, que son 135 168 bytes, 33 páginas, todas con permiso de escritura, aunque el programa solo había pedido sitio para un entero. `malloc` pide al núcleo una zona grande y la va repartiendo. <Epi c="observacion">Aquí el trozo empieza 16 bytes después del principio de la zona, así que la primera escritura que falla es la de `p[135152]`</Epi>, la que cae en la página 34.
 
 Los cinco avisos que faltaron son el problema. Esas escrituras han ido a parar a sitios que pueden ser de otro trozo o de las notas que lleva `malloc`, y el programa habría fallado más tarde y en otra parte. Para enterarse en el momento hace falta otra herramienta, que comprueba cada acceso byte a byte. Con `-fsanitize=address`, el mismo programa se para en `p[10]`.
 

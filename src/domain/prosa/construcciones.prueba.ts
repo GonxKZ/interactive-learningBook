@@ -7,7 +7,7 @@ import {
   gerundioDeEfecto,
   gerundioValorativo,
   noEsXEsY,
-  preguntaRetoricaBreve,
+  remateConPregunta,
   preguntaYRespuesta,
   relacionVaga,
   sentenciaFinal,
@@ -176,6 +176,8 @@ describe('corregir al lector', () => {
       ['El núcleo no lo copia, lo comparte.', 'no lo copia, lo comparte'],
       ['El bloque no lo copia, lo comparte.', 'no lo copia, lo comparte'],
       ['No se discuten, se aprovechan.', 'No se discuten, se aprovechan'],
+      ['Si falla, el núcleo no lo copia, lo comparte.', 'no lo copia, lo comparte'],
+      ['Lo escribe el núcleo; no lo copia, lo comparte.', 'no lo copia, lo comparte'],
     ]);
   });
 
@@ -193,6 +195,13 @@ describe('corregir al lector', () => {
       'El núcleo no lo copia en disco, lo copia en memoria.',
       'El núcleo no lo copia, lo Copia.',
       'Como no lo copia, lo comparte.',
+      'Como al emitir el salto aún no se sabe adónde irá, se deja un hueco.',
+      'Exige que, según el enunciado, no se toque el agente, se escriben tres hilos.',
+      'Cuando el disco no se llena, se queda en silencio.',
+      'No hay copia en la biblioteca. Es un artículo de revista.',
+      'No basta con una lectura. Es otra cosa.',
+      'No ha habido que inventarla. Es un remedio probado.',
+      'No mide cuánto vive. Es preciso contarlo a mano.',
       'La caché guarda líneas. Es rápida.',
       'El núcleo no copia. Es una copia.',
       'No mide nada. Esto es una copia.',
@@ -328,7 +337,11 @@ describe('definir la palabra', () => {
   });
 
   it('no confunde un puntero que se refiere a un objeto', () => {
-    calla(definirLaPalabra, ['El puntero se refiere a un objeto que ya no existe.', 'Su nombre es Ana.']);
+    calla(definirLaPalabra, [
+      'El puntero se refiere a un objeto que ya no existe.',
+      'Su nombre es Ana.',
+      'Una variable es un objeto, y su nombre es solo la palabra que lo designa.',
+    ]);
   });
 });
 
@@ -444,6 +457,7 @@ describe('tríadas', () => {
       'Usa `malloc`, `calloc` y `realloc`.',
       'Es rápido, barato, seguro y eficiente.',
       'Es rápido y seguro.',
+      'Fija las metas de la memoria virtual: transparencia, eficiencia y protección.',
     ]);
     const adverbios = [
       'siempre',
@@ -467,17 +481,23 @@ describe('tríadas', () => {
 });
 
 describe('pregunta y respuesta', () => {
+  it('el remate con pregunta es un error con su propio nombre', () => {
+    expect(hallazgosDe(remateConPregunta, '¿El resultado? Un desastre.').map(({ regla }) => regla)).toEqual([
+      'remate-con-pregunta',
+    ]);
+  });
+
   it('es un error la pregunta de dos palabras que se contesta en la frase siguiente', () => {
-    detecta(preguntaRetoricaBreve, [
+    detecta(remateConPregunta, [
       ['¿El resultado? Un programa que falla.', '¿El resultado? Un programa que falla.'],
       ['Lo midió. ¿La causa? Una carrera.', '¿La causa? Una carrera.'],
       ['¿Y la solución? Sincronizar.', '¿Y la solución? Sincronizar.'],
       ['¿Y  el  caso  real? Un fallo.', '¿Y el caso real? Un fallo.'],
     ]);
-    expect(hallazgosDe(preguntaRetoricaBreve, '¿El resultado? Un fallo.')[0]?.mensaje).toBe(
+    expect(hallazgosDe(remateConPregunta, '¿El resultado? Un fallo.')[0]?.mensaje).toBe(
       '«¿El resultado? Un fallo.» se pregunta y se contesta para crear intriga.',
     );
-    calla(preguntaRetoricaBreve, [
+    calla(remateConPregunta, [
       '¿El resultado?',
       '¿Qué imprime el programa? Lo verás al ejecutarlo.',
       '¿El primer caso real? Un fallo.',
@@ -505,7 +525,63 @@ describe('pregunta y respuesta', () => {
       'Sí. No. ¿Por qué no?',
       '¿Qué hace? Lo copia porque cabe.',
       '¿Qué hace? Notifica al núcleo.',
+      '¿A qué seguir? Todos nuestros lectores recordarán tipos y variedades de esta especie.',
+      '¿Hay que recordar ejemplos? Nadie ignora que los sabios de Grecia viajaban mucho.',
     ]);
+  });
+
+  it('reconoce las respuestas sueltas, también en los textos pequeños', () => {
+    detecta(preguntaYRespuesta, [
+      ['¿Quién más puede nombrarla? Nadie fuera de este archivo.', '¿Quién más puede nombrarla? Nadie'],
+      ['¿Cuánto dura el sitio? Todo el programa.', '¿Cuánto dura el sitio? Todo'],
+      ['¿Cuántos hay? Uno para todos los faros.', '¿Cuántos hay? Uno'],
+      [
+        '¿Qué puede dar por hecho la función? Que al otro lado hay tres enteros.',
+        '¿Qué puede dar por hecho la función? Que',
+      ],
+      ['¿Cuánto dura? Todo lo que dura una llamada, ni más.', '¿Cuánto dura? Todo'],
+      ['¿Quién debe decirlo? C contesta que quien lo pidió.', '¿Quién debe decirlo? C contesta'],
+    ]);
+    expect(fragmentosDe(preguntaYRespuesta, dato('¿Cuánto dura el sitio? Todo el programa.'))).toEqual([
+      '¿Cuánto dura el sitio? Todo',
+    ]);
+  });
+
+  it('avisa del párrafo que acaba en una pregunta que el siguiente contesta nada más empezar', () => {
+    const hallazgos = hallazgosDe(
+      preguntaYRespuesta,
+      'Un objeto necesita bytes. ¿Desde cuándo y hasta cuándo?',
+      'La respuesta es su duración.',
+    );
+    expect(hallazgos.map(({ fragmento, mensaje }) => [fragmento, mensaje])).toEqual([
+      [
+        '¿Desde cuándo y hasta cuándo?',
+        'El párrafo acaba en una pregunta que el siguiente contesta nada más empezar.',
+      ],
+    ]);
+  });
+
+  it('deja la pregunta que cierra un párrafo si el siguiente razona, si hay un titular en medio o si es la de una predicción', () => {
+    expect(
+      hallazgosDe(preguntaYRespuesta, '¿Desde cuándo?', 'Para saberlo hay que mirar el código.'),
+    ).toEqual([]);
+    expect(
+      hallazgosDe(
+        preguntaYRespuesta,
+        '¿Desde cuándo?',
+        titulo(2, 'La duración'),
+        'La respuesta es su duración.',
+      ),
+    ).toEqual([]);
+    expect(hallazgosDe(preguntaYRespuesta, dato('¿Qué imprime?'), 'No, porque nunca llega.')).toEqual([]);
+    expect(
+      hallazgosDe(
+        preguntaYRespuesta,
+        '¿Quién pretende inventar algo nuevo?',
+        'No pretendemos negar que se pueda.',
+      ),
+    ).toEqual([]);
+    expect(hallazgosDe(preguntaYRespuesta, '¿Vale con eso?', 'No, porque nunca llega.')).toHaveLength(1);
   });
 });
 

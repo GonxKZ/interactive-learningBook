@@ -22,6 +22,8 @@ export interface FichaDeCapitulo {
   readonly promesa: string;
   readonly numeracion: Numeracion;
   readonly volumen: Pick<PlanDeVolumen, 'numero' | 'nombre' | 'titulo'>;
+  /** Qué parte de los capítulos del libro va antes que este, de 0 a 1. */
+  readonly leido: number;
   readonly anterior: Vecino | null;
   readonly siguiente: Vecino | null;
   readonly prerrequisitos: readonly Vecino[];
@@ -81,6 +83,7 @@ export function fichaDeCapitulo(
     promesa: capitulo.promesa,
     numeracion,
     volumen: { numero: volumen.numero, nombre: volumen.nombre, titulo: volumen.titulo },
+    leido: posicion / lugares.length,
     anterior: vecino(lugares[posicion - 1]),
     siguiente: vecino(lugares[posicion + 1]),
     prerrequisitos: capitulo.prerrequisitos.map(nombrado),

@@ -4,74 +4,108 @@
  * Los espacios, las tablas y el núcleo no tienen cuerpo: van de papel. La MMU y la RAM, de silicio. La única luz es
  * la del dato, y es la de las dos `x`. Los tamaños no están a escala, y la lámina lo dice.
  *
- * Se levanta en el orden en que se explica: primero los dos espacios, después el núcleo, las tablas, la MMU y la
- * memoria. Lo que está atado por un hilo no se aparta; se aparta lo que lo tapa, y así ningún hilo se suelta.
+ * Las dos tablas son iguales y están en espejo, con el marco del lado de dentro, para que ningún hilo cruce por
+ * delante de lo que hay que leer. Lo que está atado por un hilo no se aparta; se aparta lo que lo tapa.
  */
-import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import lamina from './lamina.ts';
 
-type Quien = 'padre' | 'hijo';
+export const RECORRIDOS = ['el-padre-lee-x', 'el-hijo-lee-x', 'el-mismo-codigo'] as const;
 
-export interface EstadoDeEspacios {
-  /** De quién es la tabla que tiene puesta la MMU. */
-  readonly turno: Quien;
-  /** `false` es justo después de `fork`: las dos líneas de `x` llevan al mismo marco. */
-  readonly copiada: boolean;
-  /** Por dónde va la dirección: 0, en el espacio; 1, en la MMU; 2, en la tabla; 3, en el marco. */
-  readonly paso: 0 | 1 | 2 | 3;
+export interface Estado {
+  readonly recorrido: (typeof RECORRIDOS)[number];
+  /** Paso del recorrido de la lámina en el que se está. `null` en reposo. */
+  readonly paso: number | null;
 }
 
-export const DESPUES_DE_ESCRIBIR: EstadoDeEspacios = { turno: 'padre', copiada: true, paso: 0 };
+export const INICIAL: Estado = { recorrido: 'el-padre-lee-x', paso: null };
+
+type Quien = 'padre' | 'hijo';
 
 /** Una hoja tumbada se pone de pie, con la letra mirando a quien lee. */
 const DE_PIE: V3 = [90, 0, 0];
 
+/** `fuera` es hacia dónde queda el borde de la lámina. */
 const LADOS: Readonly<
-  Record<Quien, { readonly tira: number; readonly tabla: number; readonly fuera: number }>
+  Record<Quien, { readonly tira: number; readonly tabla: number; readonly fuera: 1 | -1 }>
 > = {
-  padre: { tira: -21, tabla: -9.5, fuera: -1 },
-  hijo: { tira: 21, tabla: 9.5, fuera: 1 },
+  padre: { tira: -21, tabla: -11, fuera: -1 },
+  hijo: { tira: 21, tabla: 11, fuera: 1 },
 };
 
-/** Zonas de la tira, de abajo arriba, como las direcciones. */
+const impreso = (texto: string, cuerpo: number, en: Impreso['en'] = [0, 0]): readonly Impreso[] => [
+  { texto, en, cuerpo, letra: 'codigo' },
+];
+
+/** Zonas de la tira, de abajo arriba, como las direcciones. En las dos primeras cabe debajo la dirección. */
 const ZONAS = [
-  { id: 'codigo', alto: 6, mide: 2.4, texto: 'main', tono: 0.1 },
-  { id: 'x', alto: 9, mide: 2.4, texto: 'x', tono: 0.4 },
-  { id: 'hueco', alto: 16, mide: 10.4, texto: '', tono: -0.7 },
-  { id: 'biblioteca', alto: 23, mide: 2.4, texto: 'printf', tono: 0.1 },
-  { id: 'pila', alto: 26, mide: 2.4, texto: 'pila', tono: 0.1 },
-  { id: 'mitad-del-nucleo', alto: 31, mide: 5.6, texto: 'ffff8000…', tono: -0.35 },
+  { id: 'codigo', alto: 6.4, mide: 3.6, texto: 'main', sube: 0.9, tono: 0.1 },
+  { id: 'x', alto: 10.4, mide: 3.6, texto: 'x', sube: 0.9, tono: 0.4 },
+  { id: 'hueco', alto: 14.7, mide: 4.4, texto: '', sube: 0, tono: -0.7 },
+  { id: 'biblioteca', alto: 18.7, mide: 2.8, texto: 'printf', sube: 0, tono: 0.1 },
+  { id: 'pila', alto: 21.9, mide: 2.8, texto: 'pila', sube: 0, tono: 0.1 },
+  { id: 'mitad-del-nucleo', alto: 25.6, mide: 3.8, texto: 'ffff8000…', sube: 0, tono: -0.35 },
 ] as const;
 
+/** Al padre le falta el permiso de escribir. Se lo quitó `fork`, y desde entonces no ha escrito. */
 const LINEAS = [
-  { id: 'linea-codigo', alto: 9, texto: '555555555' },
-  { id: 'linea-x', alto: 12, texto: '555555558' },
-  { id: 'linea-vacia', alto: 16, texto: 'vacía' },
+  { id: 'linea-codigo', alto: 8, texto: '555555555', permisos: { padre: 'r-x', hijo: 'r-x' } },
+  { id: 'linea-x', alto: 11.5, texto: '555555558', permisos: { padre: 'r--', hijo: 'rw-' } },
+  { id: 'linea-vacia', alto: 15, texto: 'vacía', permisos: null },
 ] as const;
 
 const MARCO: V3 = [3.4, 0.7, 3.4];
 const SUELO = 1;
-/** Centro de la base de cada marco con nombre. Están salteados a propósito. */
+/** Centro de la base de cada marco con nombre. Delante, los tres a los que llegan las dos tablas. */
 const MARCOS = {
-  'marco-codigo': [0, SUELO, 11],
-  'marco-x-padre': [-12, SUELO, 15],
-  'marco-x-hijo': [8, SUELO, 15],
-  'marco-biblioteca': [16, SUELO, 11],
-  'marco-libre': [-4, SUELO, 15],
-  'marcos-de-tablas': [-16, SUELO, 11],
-} as const satisfies Readonly<Record<string, V3>>;
+  xDelPadre: { id: 'ram/marco-x-padre', en: [-4, SUELO, 15], texto: '1' },
+  codigo: { id: 'ram/marco-codigo', en: [0, SUELO, 15], texto: 'main' },
+  xDelHijo: { id: 'ram/marco-x-hijo', en: [4, SUELO, 15], texto: '2' },
+  biblioteca: { id: 'ram/marco-biblioteca', en: [12, SUELO, 11], texto: 'printf' },
+  tablas: { id: 'ram/marcos-de-tablas', en: [-8, SUELO, 11], texto: 'tablas' },
+  libre: { id: 'ram/marco-libre', en: [-16, SUELO, 15], texto: 'libre' },
+} as const satisfies Readonly<
+  Record<string, { readonly id: string; readonly en: V3; readonly texto: string }>
+>;
+type Marco = (typeof MARCOS)[keyof typeof MARCOS];
 
-const arriba = ([x, y, z]: V3): V3 => [x, y + MARCO[1], z];
+function marco({ id, en, texto }: Marco, luz?: number): Solido {
+  const esUnDato = texto.length === 1;
+  return {
+    id,
+    pieza: id,
+    forma: 'caja',
+    en,
+    mide: MARCO,
+    material: 'silicio',
+    tono: id === MARCOS.libre.id ? -0.5 : 0.3,
+    ...(luz === undefined ? {} : { luz }),
+    impresos: [
+      {
+        texto,
+        en: esUnDato ? [-0.9, 0.2] : [0, 0.9],
+        cuerpo: esUnDato ? 1.8 : 0.8,
+        letra: 'codigo',
+        tinta: luz === undefined ? 'claro' : 'tinta',
+      },
+    ],
+  };
+}
 
-const hilo = (id: string, pieza: string, en: V3, hasta: V3, tono = 0): Solido => ({
+function encimaDe({ en: [x, y, z] }: Marco): V3 {
+  return [x, y + MARCO[1], z];
+}
+
+const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco = 2.5): Solido => ({
   id,
   pieza,
   forma: 'hilo',
   en,
   hasta,
   radio: 0.09,
-  arco: 2.5,
+  arco,
   material: 'papel',
-  tono,
+  tono: 0.4,
 });
 
 function espacio(quien: Quien): readonly Solido[] {
@@ -81,84 +115,84 @@ function espacio(quien: Quien): readonly Solido[] {
       id: quien,
       pieza: quien,
       forma: 'caja',
-      en: [tira, 19.6, 0],
-      mide: [9, 0.25, 34],
+      en: [tira, 17.3, 0],
+      mide: [8.6, 0.25, 26.4],
       giro: DE_PIE,
       material: 'papel',
       aparte: [fuera * 2, 0, -2],
       turno: 0,
-      impresos: [{ texto: quien, en: [0, -15.5], cuerpo: 1.7 }],
+      impresos: [{ texto: quien, en: [0, -11.6], cuerpo: 1.7 }],
     },
-    ...ZONAS.map(({ id, alto, mide, texto, tono }, i): Solido => ({
+    ...ZONAS.map(({ id, alto, mide, texto, sube, tono }, i): Solido => ({
       id: `${quien}/${id}`,
       pieza: `${quien}/${id}`,
       forma: 'caja',
       en: [tira, alto, 0.25],
-      mide: [8, id === 'hueco' ? 0.04 : 0.3, mide],
+      mide: [7.8, id === 'hueco' ? 0.04 : 0.3, mide],
       giro: DE_PIE,
       material: 'papel',
       tono,
       aparte: [fuera * 2, 0, id === 'hueco' ? -1 : 2],
       turno: 0.1 + i * 0.03,
-      ...(texto === ''
-        ? {}
-        : { impresos: [{ texto, en: [0, 0] as const, cuerpo: 1, letra: 'codigo' as const }] }),
+      ...(texto === '' ? {} : { impresos: impreso(texto, 1.2, [0, -sube]) }),
     })),
   ];
 }
 
 function tabla(quien: Quien): readonly Solido[] {
-  const { tabla: x } = LADOS[quien];
+  const { tabla: x, fuera } = LADOS[quien];
   const nombre = `tabla-${quien}`;
+  const campo = (linea: string, cual: string, lugar: number, ancho: number, texto: string): Solido => {
+    const alto = LINEAS.find(({ id }) => id === linea)?.alto ?? 0;
+    return {
+      id: `${nombre}/${linea}/${cual}`,
+      // De la línea del código no se cuentan sus partes, así que tocarlas lleva a la línea.
+      pieza: linea === 'linea-x' ? `${nombre}/${linea}/${cual}` : `${nombre}/${linea}`,
+      forma: 'caja',
+      en: [x - fuera * lugar, alto, 3.45],
+      mide: [ancho, 0.2, 2.5],
+      giro: DE_PIE,
+      material: 'papel',
+      tono: cual === 'marco' ? 0.7 : -0.1,
+      impresos: impreso(texto, cual === 'marco' ? 0.62 : 0.95),
+    };
+  };
+  const sale = (alto: number): V3 => [x - fuera * 5.2, alto, 3.7];
   return [
     {
       id: nombre,
       pieza: nombre,
       forma: 'caja',
       en: [x, 13, 3],
-      mide: [8.4, 0.25, 13],
+      mide: [11, 0.25, 14.4],
       giro: DE_PIE,
       material: 'carton',
-      impresos: [{ texto: `tabla del ${quien}`, en: [0, -5.4], cuerpo: 1 }],
+      impresos: [{ texto: `tabla del ${quien}`, en: [0, -5.4], cuerpo: 1.15 }],
     },
     ...LINEAS.map(({ id, alto, texto }): Solido => ({
       id: `${nombre}/${id}`,
       pieza: `${nombre}/${id}`,
       forma: 'caja',
       en: [x, alto, 3.25],
-      mide: [7.6, 0.2, 2.2],
+      mide: [10.4, 0.2, 3],
       giro: DE_PIE,
       material: 'papel',
       tono: id === 'linea-vacia' ? -0.5 : 0.2,
-      impresos: [{ texto, en: [-1.4, 0], cuerpo: 0.75, letra: 'codigo' }],
+      impresos: impreso(texto, 0.92, [fuera * 2.35, 0]),
     })),
-    {
-      id: `${nombre}/linea-x/marco`,
-      pieza: `${nombre}/linea-x/marco`,
-      forma: 'caja',
-      en: [x + 1.9, 12, 3.45],
-      mide: [1.6, 0.2, 1.6],
-      giro: DE_PIE,
-      material: 'papel',
-      tono: 0.6,
-    },
-    {
-      id: `${nombre}/linea-x/permisos`,
-      pieza: `${nombre}/linea-x/permisos`,
-      forma: 'caja',
-      en: [x + 3.2, 12, 3.45],
-      mide: [0.7, 0.2, 1.6],
-      giro: DE_PIE,
-      material: 'papel',
-      tono: -0.2,
-      aparte: [1.8, 0, 1.2],
-      turno: 0.55,
-    },
-    hilo(`${nombre}/hilo-codigo`, `${nombre}/linea-codigo`, [x, 9, 3.4], arriba(MARCOS['marco-codigo'])),
+    ...LINEAS.flatMap(({ id, permisos }) =>
+      permisos === null
+        ? []
+        : [campo(id, 'permisos', 1.55, 2.3, permisos[quien]), campo(id, 'marco', 3.95, 2.3, 'marco')],
+    ),
+    hilo(`${nombre}/hilo-codigo`, `${nombre}/linea-codigo`, sale(8), encimaDe(MARCOS.codigo)),
+    hilo(`${nombre}/hilo-x`, `${nombre}/linea-x/marco`, sale(11.5), encimaDe(deX(quien))),
   ];
 }
 
-const TABLERO: readonly Solido[] = [
+const deX = (quien: Quien): Marco => (quien === 'padre' ? MARCOS.xDelPadre : MARCOS.xDelHijo);
+
+const QUIETOS: readonly Solido[] = [
   ...espacio('padre'),
   ...espacio('hijo'),
   ...tabla('padre'),
@@ -167,54 +201,33 @@ const TABLERO: readonly Solido[] = [
     id: 'mmu',
     pieza: 'mmu',
     forma: 'caja',
-    en: [0, 6, 3],
-    mide: [9, 1.2, 6],
+    en: [0, 12.2, 1.6],
+    mide: [8.8, 1.8, 13],
+    giro: DE_PIE,
     material: 'silicio',
-    impresos: [{ texto: 'MMU', en: [0, 1.9], cuerpo: 1.3, tinta: 'claro' }],
-  },
-  {
-    id: 'mmu/numero-de-pagina',
-    pieza: 'mmu/numero-de-pagina',
-    forma: 'caja',
-    en: [-1.2, 8.3, 3.6],
-    mide: [5.6, 0.2, 1.7],
-    giro: DE_PIE,
-    material: 'papel',
-    aparte: [-0.6, 2.2, 0],
-    turno: 0.66,
-    impresos: [{ texto: '555555558', en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
-  },
-  {
-    id: 'mmu/posicion',
-    pieza: 'mmu/posicion',
-    forma: 'caja',
-    en: [2.9, 8.3, 3.6],
-    mide: [2.4, 0.2, 1.7],
-    giro: DE_PIE,
-    material: 'papel',
-    tono: -0.3,
-    aparte: [0.6, 2.2, 0],
-    turno: 0.66,
-    impresos: [{ texto: '010', en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
+    impresos: [{ texto: 'MMU', en: [0, -5], cuerpo: 1.4, tinta: 'claro' }],
   },
   {
     id: 'nucleo',
     pieza: 'nucleo',
     forma: 'caja',
-    en: [0, 23, -2],
-    mide: [11, 0.6, 4],
+    en: [0, 25.4, -2],
+    mide: [12.4, 0.6, 5],
     giro: DE_PIE,
     material: 'carton',
     aparte: [0, 3, 0],
     turno: 0.3,
-    impresos: [{ texto: 'núcleo del sistema', en: [0, 0], cuerpo: 1 }],
+    impresos: [
+      { texto: 'núcleo del', en: [0, -0.9], cuerpo: 1.15 },
+      { texto: 'sistema operativo', en: [0, 0.9], cuerpo: 1.15 },
+    ],
   },
   {
     id: 'ram',
     pieza: 'ram',
     forma: 'caja',
     en: [0, 0, 13],
-    mide: [45, SUELO, 10],
+    mide: [45, SUELO, 9],
     material: 'silicio',
     tono: -0.2,
     aparte: [0, -4, 0],
@@ -225,108 +238,126 @@ const TABLERO: readonly Solido[] = [
     pieza: 'ram',
     forma: 'caja',
     en: [-20, SUELO, 11],
-    mide: [3.4, 0.25, 3.4],
+    // Algo menores que los marcos con nombre, que se apoyan encima de la suya.
+    mide: [3, 0.25, 3],
     material: 'silicio',
     aparte: [0, -2, 0],
     turno: 0.8,
     copias: { cuantas: [11, 1, 2], paso: [4, 0, 4] },
   },
-  ...(['marco-codigo', 'marco-biblioteca', 'marco-libre', 'marcos-de-tablas'] as const).map((id): Solido => ({
-    id: `ram/${id}`,
-    pieza: `ram/${id}`,
-    forma: 'caja',
-    en: MARCOS[id],
-    mide: MARCO,
-    material: 'silicio',
-    tono: id === 'marco-libre' ? -0.5 : 0.3,
-  })),
+  marco(MARCOS.biblioteca),
+  marco(MARCOS.tablas),
+  marco(MARCOS.libre),
 ];
 
-function marcoDeX(quien: Quien): Solido {
-  return {
-    id: `ram/marco-x-${quien}`,
-    pieza: `ram/marco-x-${quien}`,
-    forma: 'caja',
-    en: MARCOS[`marco-x-${quien}`],
-    mide: MARCO,
-    material: 'silicio',
-    tono: 0.3,
-    luz: 1,
-    impresos: [{ texto: quien === 'padre' ? '1' : '2', en: [-0.9, 0.2], cuerpo: 1.8, letra: 'codigo' }],
-  };
+/** Lo que se lee en cada recorrido, con las direcciones de `misma-direccion`. */
+const LEE = {
+  x: { pagina: '555555558', posicion: '010' },
+  codigo: { pagina: '555555555', posicion: '189' },
+} as const;
+
+/** Dónde se posa el papelito al llegar a una pieza. Nunca encima de lo que hay que leer en ella. */
+function sitio(pieza: string, turno: Quien): V3 {
+  const { tira, tabla: x } = LADOS[turno];
+  if (pieza.startsWith('mmu')) return [0, 15.4, 3.8];
+  if (pieza.startsWith('tabla-')) return [x, pieza.endsWith('codigo') ? 9.75 : 13.25, 4];
+  const suyo = Object.values(MARCOS).find(({ id }) => pieza === id);
+  if (suyo !== undefined) return [suyo.en[0], -0.6, 18.4];
+  return [tira, pieza.endsWith('codigo') ? 5.6 : 9.6, 1];
 }
 
-/** El papelito con la dirección. Es siempre el mismo sólido, así que viaja de un sitio a otro. */
-function direccion({ turno, copiada, paso }: EstadoDeEspacios): Solido {
-  const { tira, tabla: x } = LADOS[turno];
-  const [mx, my, mz] = MARCOS[copiada && turno === 'hijo' ? 'marco-x-hijo' : 'marco-x-padre'];
-  const sitios: Readonly<Record<EstadoDeEspacios['paso'], V3>> = {
-    0: [tira, 12.2, 1],
-    1: [0, 10.4, 3.6],
-    2: [x, 13.9, 4],
-    3: [mx, my + 2.4, mz + 1.8],
-  };
-  return {
-    id: 'direccion',
-    pieza: paso === 0 ? `${turno}/x` : paso === 1 ? 'mmu' : paso === 2 ? `tabla-${turno}/linea-x` : 'ram',
+interface Momento {
+  /** La pieza de la que habla el paso. En reposo, la `x` del padre, que es por donde se empieza. */
+  readonly pieza: string;
+  readonly turno: Quien;
+  readonly lee: keyof typeof LEE;
+}
+
+function momento({ recorrido, paso }: Estado): Momento {
+  const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
+  const lee = recorrido === 'el-mismo-codigo' ? 'codigo' : 'x';
+  const de = (pieza: string): Quien | undefined =>
+    pieza.includes('hijo') ? 'hijo' : pieza.includes('padre') ? 'padre' : undefined;
+  const hasta = pasos.slice(0, (paso ?? 0) + 1).map(({ pieza }) => pieza);
+  const turno = hasta.reduce<Quien>((quien, pieza) => de(pieza) ?? quien, 'padre');
+  return { pieza: hasta.at(-1) ?? 'padre/x', turno, lee };
+}
+
+function loQueCambia({ pieza, turno, lee }: Momento, enReposo: boolean): readonly Solido[] {
+  const { tabla: x, fuera } = LADOS[turno];
+  const { pagina, posicion } = LEE[lee];
+  /** Encendido, lo que se está leyendo. En reposo, las dos `x`, que es lo que hay que ver. */
+  const luzDeX = (quien: Quien): number => (enReposo || (lee === 'x' && quien === turno) ? 1 : 0.2);
+  const placa = (id: string, en: V3, ancho: number, texto: string, tono: number, lado: number): Solido => ({
+    id,
+    pieza: id,
     forma: 'caja',
-    en: sitios[paso],
-    mide: [8.6, 0.15, 1.7],
+    en,
+    mide: [ancho, 0.2, 2.2],
     giro: DE_PIE,
     material: 'papel',
-    tono: 0.7,
-    ...(paso === 0 ? { aparte: [LADOS[turno].fuera * 2, 0, 2] as const, turno: 0.15 } : {}),
-    impresos: [
-      {
-        texto: paso === 3 ? 'marco + 010' : '0x555555558010',
-        en: [0, 0],
-        cuerpo: 0.95,
-        tinta: 'acento',
-        letra: 'codigo',
-      },
-    ],
+    tono,
+    aparte: [lado, 0, 2.4],
+    turno: 0.66,
+    impresos: impreso(texto, 0.85),
+  });
+  return [
+    placa('mmu/numero-de-pagina', [-1.5, 13.2, 3.4], 5.2, pagina, 0.2, -0.4),
+    placa('mmu/posicion', [2.75, 13.2, 3.4], 2.7, posicion, -0.3, 0.4),
+    {
+      id: 'mmu/raiz',
+      pieza: 'mmu/raiz',
+      forma: 'caja',
+      en: [0, 9, 3.4],
+      mide: [7.4, 0.4, 2.6],
+      giro: DE_PIE,
+      material: 'cobre',
+      impresos: impreso(`turno: ${turno}`, 0.9),
+    },
+    hilo('mmu/hilo-raiz', 'mmu/raiz', [fuera * 3.5, 10, 3.9], [x - fuera * 5.2, 18.4, 3.4], 0.6),
+    marco(MARCOS.xDelPadre, luzDeX('padre')),
+    marco(MARCOS.xDelHijo, luzDeX('hijo')),
+    marco(MARCOS.codigo, lee === 'codigo' && !enReposo ? 1 : undefined),
+    {
+      id: 'direccion',
+      pieza,
+      forma: 'caja',
+      en: sitio(pieza, turno),
+      mide: [7.8, 0.15, 1.5],
+      giro: DE_PIE,
+      material: 'papel',
+      tono: 0.7,
+      ...(pieza.endsWith('/x') || pieza.endsWith('/codigo')
+        ? { aparte: [fuera * 2, 0, 2] as const, turno: 0.15 }
+        : {}),
+      impresos: [
+        {
+          texto: pieza.startsWith('ram/') ? `marco + ${posicion}` : `0x${pagina}${posicion}`,
+          en: [0, 0],
+          cuerpo: 0.85,
+          tinta: 'acento',
+          letra: 'codigo',
+        },
+      ],
+    },
+  ];
+}
+
+export function montaje(estado: Estado): Montaje {
+  return {
+    metros: 0.01,
+    pose: { mira: [0, 13.6, 5], distancia: 88, grados: -12, altura: 18 },
+    solidos: [...QUIETOS, ...loQueCambia(momento(estado), estado.paso === null)],
   };
 }
 
-export function dosEspacios(estado: EstadoDeEspacios): Montaje {
-  const { turno, copiada } = estado;
-  const destinoDelHijo = copiada ? 'marco-x-hijo' : 'marco-x-padre';
-  return {
-    metros: 0.01,
-    pose: { mira: [0, 16, 5], distancia: 104, grados: -14, altura: 20 },
-    solidos: [
-      ...TABLERO,
-      marcoDeX('padre'),
-      ...(copiada ? [marcoDeX('hijo')] : []),
-      hilo(
-        'tabla-padre/hilo-x',
-        'tabla-padre/linea-x/marco',
-        [LADOS.padre.tabla + 1.9, 12, 3.7],
-        arriba(MARCOS['marco-x-padre']),
-        0.5,
-      ),
-      hilo(
-        'tabla-hijo/hilo-x',
-        'tabla-hijo/linea-x/marco',
-        [LADOS.hijo.tabla + 1.9, 12, 3.7],
-        arriba(MARCOS[destinoDelHijo]),
-        0.5,
-      ),
-      {
-        id: 'mmu/raiz',
-        pieza: 'mmu/raiz',
-        forma: 'caja',
-        en: [turno === 'padre' ? -3.4 : 3.4, 7.2, 1],
-        mide: [1.6, 0.5, 0.9],
-        material: 'cobre',
-      },
-      hilo(
-        'mmu/hilo-raiz',
-        'mmu/raiz',
-        [turno === 'padre' ? -3.4 : 3.4, 7.7, 1],
-        [LADOS[turno].tabla - LADOS[turno].fuera * 4.2, 18.4, 3.2],
-      ),
-      direccion(estado),
-    ],
-  };
+/**
+ * En una página estrecha no cabe todo a un tamaño que se pueda leer ni tocar. Se mira de cerca la pieza del paso, y
+ * en reposo, la mitad del padre.
+ */
+export function poseEstrecha(estado: Estado): Pose {
+  if (estado.paso === null) return { mira: [-10, 13, 4], distancia: 46, grados: -8, altura: 16 };
+  const { pieza, turno } = momento(estado);
+  const [x, y, z] = sitio(pieza, turno);
+  return { mira: [x * 0.85, Math.max(6, y), z], distancia: 36, grados: -8, altura: 16 };
 }

@@ -1,0 +1,45 @@
+{
+  "id": "hilos/a-mano",
+  "titulo": "Dos hilos sin pedírselos al núcleo",
+  "archivos": [
+    "cambia.S",
+    "dos.c",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra dos.c cambia.S -o dos && ./dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno, vuelta 4\nmain otra vez"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "Las llamadas al núcleo desde la primera línea",
+      "orden": "strace -o traza.txt ./dos > salida.txt; sed -n '/^write/,$p' traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "exit_group"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Lo que tarda cada cambio",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c cambia.S -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ns por cambio"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

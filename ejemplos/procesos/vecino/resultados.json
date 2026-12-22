@@ -1,0 +1,29 @@
+{
+  "id": "procesos/vecino",
+  "huella": "58d16064ed8170b380321ef943cc4eb2e7d63e5654039dcad874c6ed547c3a67",
+  "huellas": {
+    "manifiesto": "aa14e5741688ec345f7154cdbb6aa1c1375de4b3de722c5ee1c7d6aa97198c3b",
+    "archivos": [
+      {
+        "nombre": "vecino.c",
+        "huella": "004336a22f91465b6c8c04ebb37858361359dc9a0658c1342844dafe34ca716d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:01:07.838Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra vecino.c -o vecino && ./vecino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el hijo : la mía vale 2 y la suya, Operation not permitted\nel padre: la mía vale 1 y la suya, 2\n",
+      "errores": ""
+    }
+  ]
+}

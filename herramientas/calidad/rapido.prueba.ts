@@ -60,18 +60,28 @@ describe('hace todo lo que hace la comprobación entera', () => {
 
   it('y la CI no comprueba nada más, salvo lo que solo tiene sentido allí', () => {
     const flujo = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
-    const ordenes = [...flujo.matchAll(/\brun: (.+)$/gmu)].map(([, orden = '']) => orden);
+    // Una orden de varias líneas va debajo de `run: |`, con más sangría.
+    const ordenes = [...flujo.matchAll(/\brun: (?:\|\n)?(.+(?:\n {10}.+)*)$/gmu)].map(
+      ([, orden = '']) => orden,
+    );
     const conocidas = new Set(FILAS.flat().map((paso) => `pnpm ${paso}`));
     expect(ordenes.filter((orden) => !conocidas.has(orden) && orden !== 'pnpm tipos')).toEqual([
+      // Qué falta por comprobar en este commit y en cuántas partes va la mutación.
+      expect.stringContaining('check-runs'),
+      expect.stringContaining('partes-de-mutacion.ts'),
       // El nombre de la rama y los mensajes: aquí los miran los ganchos de git.
       expect.stringContaining('verificar-rama.ts'),
       expect.stringContaining('verificar-mensajes.ts'),
       expect.stringContaining('partes-de-mutacion.ts'),
+      // Las propiedades que cambian, con más casos.
+      expect.stringContaining('pnpm exec vitest run --testTimeout=120000'),
       // Los tiempos, que en una máquina ocupada no dicen nada.
       expect.stringContaining('pruebas/explorador/medidas.prueba.ts'),
       expect.stringContaining('pruebas/contenido/medidas.prueba.ts'),
       // La mutación, que tarda minutos.
       expect.stringContaining('herramientas/calidad/mutacion.ts'),
+      // El resumen de todo lo anterior.
+      expect.stringContaining('PRIMERAS'),
     ]);
   });
 });

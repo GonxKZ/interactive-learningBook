@@ -65,7 +65,7 @@ const lamina: Lamina = {
       queEs: 'Va delante el trabajo al que antes se le acaba el tiempo, sea de quien sea.',
       porQue: 'Un trabajo con el plazo lejos puede esperar, y uno con el plazo encima, no.',
       sinElla:
-        'Estas dos tareas no se podrían llevar en un solo procesador, porque con prioridades fijas no caben.',
+        'Con prioridades fijas estas dos tareas no caben en un solo procesador. Habría que escribir a mano a quién le toca en cada uno de los 35 ms y repetirlo.',
       termino: 'plazo-mas-cercano-primero',
       cita: liu('§7, teorema 7, p. 56'),
     },

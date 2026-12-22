@@ -82,7 +82,7 @@ El 98,6 %. Aquí la tienes con dos tareas, para que muevas los números:
 
 <Ecuacion id="ec-utilizacion" />
 
-Si $U$ pasa de 1, las tareas piden más tiempo del que hay y no existe ningún orden que las salve. Si no pasa, todavía no sabes casi nada. El aparato del capítulo anterior usaba el 70 % del procesador, y con un superbucle el motor daba un paso 16 ms tarde. La suma dice que hay sitio. Cuánto espera cada una depende de a quién se le da el turno.
+Si $U$ pasa de 1, las tareas piden más tiempo del que hay y no existe ningún orden que las salve. Si no pasa, todavía no sabes casi nada. El aparato del capítulo anterior usaba el 70 % del procesador, y con un superbucle el motor llegaba a esperar 16 ms. La suma dice que hay sitio. Cuánto espera cada una depende de a quién se le da el turno.
 
 ## Más prioridad cuanto más corto es el periodo
 
@@ -100,7 +100,7 @@ $$
 
 Cámbialas de orden. La rápida va primero y ya no espera a nadie. En cualquier rato que dure $T_r$, ella ocupa como mucho $C_r$, y según la fórmula lo que queda libre le basta a la lenta para un trabajo entero. Como el periodo de la lenta es más largo que ese rato, también llega.
 
-Es decir, si funciona con la lenta delante, funciona también al revés. Lo contrario falla a menudo, y el motor y la pantalla son un ejemplo. Con más tareas se van intercambiando de dos en dos las que están mal colocadas, y en ningún cambio se estropea lo que ya iba bien. Al final quedan ordenadas por periodo <F id="liu-layland-1973-hard-real-time" en="§4, teorema 2, p. 50 y 51" />. Por eso, si existe algún reparto de prioridades fijas con el que un grupo de tareas cumple, con RM cumple también. Vale para tareas que no se esperan unas a otras y cuyo plazo es su periodo. La primera de esas dos condiciones parece un detalle y será la que nos lleve de vuelta a Marte.
+Es decir, si funciona con la lenta delante, funciona también al revés. Lo contrario falla a menudo, y el motor y la pantalla son un ejemplo. Con más tareas se ordenan todas por prioridad y se van intercambiando las que van seguidas y están mal colocadas. En ningún cambio se estropea lo que ya iba bien. Al final quedan ordenadas por periodo <F id="liu-layland-1973-hard-real-time" en="§4, teorema 2, p. 50 y 51" />. Por eso, si existe algún reparto de prioridades fijas con el que un grupo de tareas cumple, con RM cumple también. Vale para tareas que no se esperan unas a otras, cuyo plazo es su periodo y a las que se les puede quitar el procesador en cuanto llega otra más urgente. La primera de esas tres condiciones parece un detalle y será la que nos lleve de vuelta a Marte.
 
 Cuando firmó aquel artículo, Layland trabajaba en el Jet Propulsion Laboratory, el laboratorio que 24 años más tarde pilotó la Pathfinder.
 
@@ -118,7 +118,7 @@ Liu y Layland buscaron el caso más desgraciado de esa clase, el conjunto de tar
 |---|---|---|---|---|---|---|
 | Cota | 100 % | 82,8 % | 78,0 % | 75,7 % | 71,8 % | 69,3 % |
 
-Si un grupo de tareas pide menos que su cota, con RM cumple todos los plazos, y no hace falta saber nada más de ellas <F id="liu-layland-1973-hard-real-time" en="§5, teorema 5, p. 54" />. Se hace en una servilleta. Si pide más que la cota, la cuenta no dice nada. Hay grupos que pasan y cumplen, y grupos que pasan y no cumplen. Es una condición *suficiente*, porque basta con ella, pero no es *necesaria*.
+Si unas tareas cumplen aquellas tres condiciones y piden menos que su cota, con RM llegan siempre, y no hace falta saber nada más de ellas <F id="liu-layland-1973-hard-real-time" en="§5, teorema 5, p. 54" />. Se hace en una servilleta. Si pide más que la cota, la cuenta no dice nada. Hay grupos que pasan y cumplen, y grupos que pasan y no cumplen. Es una condición *suficiente*, porque basta con ella, pero no es *necesaria*.
 
 El motor, el sensor y la pantalla piden el 98,6 %, y la cota para tres es el 78,0 %. Aquí los tienes en marcha. Contesta antes de avanzar, y fíjate en quién le va quitando tiempo a la pantalla:
 
@@ -139,7 +139,7 @@ La peor vez es cuando todas las tareas llegan a la vez <F id="liu-layland-1973-h
 3. En 36 ms, el motor llega 8 veces y el sensor 6. Son 8 + 12 = 20 ms, y ya va por el 40.
 4. En 40 ms, el motor sigue llegando 8 veces y el sensor 6. No ha entrado nadie más, y la cuenta se para.
 
-Acaba en el 40, y su plazo vence en el 40. Con el 98,6 % del procesador y muy por encima de la cota, cumple. El número al que se llega es el tiempo de respuesta en el peor caso, y esta forma de sacarlo es el <Define id="analisis-de-tiempo-de-respuesta">análisis del tiempo de respuesta</Define>. Cada vuelta hace la misma cuenta con el número de la vuelta anterior. Aquí está con una sola tarea por delante. Pon en $R$ lo que vaya saliendo hasta que se repita:
+Acaba en el 40, y su plazo vence en el 40. Con el 98,6 % del procesador y muy por encima de la cota, cumple. Cumple en el papel, donde cambiar de tarea sale gratis. Con una milésima de milisegundo más en cada trabajo, la cuenta se va al 41. El número al que se llega es el tiempo de respuesta en el peor caso, y esta forma de sacarlo es el <Define id="analisis-de-tiempo-de-respuesta">análisis del tiempo de respuesta</Define>. Cada vuelta hace la misma cuenta con el número de la vuelta anterior. Aquí está con una sola tarea por delante. Pon en $R$ lo que vaya saliendo hasta que se repita:
 
 <Ecuacion id="ec-tiempo-de-respuesta" />
 
@@ -151,7 +151,7 @@ La división entre enteros redondea hacia abajo. Al sumar antes el periodo menos
 
 <Salida ejemplo="tiempo-real/respuesta" paso="aparato" />
 
-Ya se le puede preguntar por la radio que quedó pendiente en el capítulo anterior.
+El capítulo anterior acababa añadiendo un segundo motor y una radio. El motor no necesita esta cuenta. Pide otro 20 %, la suma se va al 118,6 % y no caben. La radio es otra cosa.
 
 <Predice
   id="radio-del-uno"
@@ -173,7 +173,13 @@ Ya se le puede preguntar por la radio que quedó pendiente en el capítulo anter
 
 El 1,4 % que sobra existe. En 280 ms, que es lo que tardan los tres primeros en volver a coincidir, quedan libres cuatro, y el primero cae después de que venza el plazo de la radio. La utilización es una media, y a un plazo no se llega con medias.
 
-La cuenta sirve para cualquier reparto de prioridades fijas, también si el plazo es más corto que el periodo, y entonces el resultado se compara con el plazo. Da un sí o un no, sin zona gris, mientras sean verdad las cosas que supone. Las tareas pueden coincidir, no se esperan unas a otras y ninguna pasa de su $C$.
+La cuenta sirve para cualquier reparto de prioridades fijas, también si el plazo es más corto que el periodo, y entonces el resultado se compara con el plazo. Da un sí o un no, sin zona gris, mientras sean verdad las cosas que supone:
+
+- Las tareas pueden coincidir y no se esperan unas a otras.
+- Ninguna pasa de su $C$.
+- La más urgente le quita el procesador a la que esté corriendo en cuanto llega, y cambiar de una a otra no cuesta tiempo.
+
+Si quitas una, puede fallar. Pon A de (1, 4) y B de (7, 28), que entre las dos piden el 50 %, y no dejes que nadie interrumpa a B. A corre del 0 al 1 y B, del 1 al 8. El segundo trabajo de A vencía en el 8 y ni ha empezado. FreeRTOS se puede configurar así <F id="barry-2024-mastering-freertos" en="§4.12, p. 89" />, y el superbucle del capítulo anterior no sabía hacer otra cosa.
 
 ## Con el plazo más cercano se aprovecha todo
 
@@ -199,7 +205,7 @@ Los dos cronogramas solo se separan en unos cuantos sitios. En esta lámina est�
 
 Liu y Layland demostraron que con EDF se cumplen todos los plazos siempre que la utilización no pase del 100 % <F id="liu-layland-1973-hard-real-time" en="§7, teorema 7, p. 56" />. No es difícil de ver, y se hace de atrás hacia delante. Imagina que un trabajo incumple su plazo en el instante $t$. Retrocede hasta la última vez que el procesador estuvo parado o atendiendo a alguien con un plazo posterior a $t$. Desde ese momento no ha hecho otra cosa que trabajos que han llegado después y que vencían en $t$ o antes. Y no le ha dado tiempo. Entonces esos trabajos juntos piden más tiempo del que ha pasado, y eso no puede ocurrir si las tareas, entre todas, piden como mucho el 100 %.
 
-El argumento vale para un procesador, con tareas que no se esperan unas a otras y con el plazo al final del periodo. Con dos procesadores ya no.
+El argumento vale para un procesador que se puede quitar en cualquier momento, con tareas que no se esperan unas a otras y con el plazo al final del periodo. Con dos procesadores ya no.
 
 ## Cuando no caben, la regla decide quién llega tarde
 
@@ -207,7 +213,7 @@ El argumento vale para un procesador, con tareas que no se esperan unas a otras 
 
 Visto lo anterior, extraña que FreeRTOS y VxWorks, el RTOS que llevaba la Pathfinder, repartan por prioridades fijas <F id="barry-2024-mastering-freertos" en="§4.12, p. 89 y 90" /> <F id="jones-1997-mars-pathfinder" en="párrafo 3" />.
 
-Lo primero que pesa es lo que cuesta hacerlo. Con prioridades fijas basta una lista de tareas por cada prioridad, y elegir es mirar cuál es la primera que no está vacía. Con EDF la prioridad cambia en cada trabajo, y hay que mantener ordenados los plazos. A cambio, según Lee y Seshia, EDF suele interrumpir menos veces a quien está corriendo, y ese ahorro compensa muchas veces lo otro <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.3, p. 352 del PDF" />. En los 35 ms de la lámina, A corta a B cinco veces con prioridades fijas y dos con EDF. Citan ahí un artículo de Giorgio Buttazzo de 2005 que repasa estos argumentos uno a uno, «Rate Monotonic vs. EDF: Judgment Day» <F id="ref-buttazzo-2005-rm-vs-edf" en="ficha" />. No lo he podido leer entero, así que lo que sigue lo he comprobado con el instrumento.
+Lo primero que pesa es lo que cuesta hacerlo. Con prioridades fijas basta una lista de tareas por cada prioridad, y elegir es mirar cuál es la primera que no está vacía. Con EDF la prioridad cambia en cada trabajo, y hay que mantener ordenados los plazos. A cambio, según Lee y Seshia, EDF suele interrumpir menos veces a quien está corriendo, y ese ahorro compensa muchas veces lo otro <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.3, p. 352 del PDF" />. En los 35 ms de la lámina, A corta a B cinco veces con prioridades fijas y dos con EDF, y una de esas dos es un empate que se podría haber resuelto a favor de B. Citan ahí un artículo de Giorgio Buttazzo de 2005 que repasa estos argumentos uno a uno, «Rate Monotonic vs. EDF: Judgment Day» <F id="ref-buttazzo-2005-rm-vs-edf" en="ficha" />. No lo he podido leer entero, así que lo que sigue lo he comprobado con el instrumento.
 
 Lo segundo es qué pasa el día en que las tareas piden más de lo que hay. Ese día llega, porque alguien calculó mal un $C$ o porque el sensor empezó a dar más datos de los previstos. Aquí A ha pasado a necesitar 3 ms, y entre las dos piden el 117 %:
 
@@ -219,7 +225,7 @@ Con EDF no hay nadie protegido. Un trabajo que ya va tarde tiene el plazo más c
 
 Ninguna de las dos arregla una sobrecarga. Se arregla pidiendo menos, por ejemplo redibujando la pantalla cada 80 ms en lugar de cada 40, y la regla solo decide qué se nota mientras tanto.
 
-## Un millón de pruebas no encuentran la peor
+## De dónde sale el número C
 
 <Desarrolla tema="wcet" />
 
@@ -255,7 +261,7 @@ Lo que buscamos se llama <Define id="wcet">tiempo de ejecución en el peor caso<
 
 El otro camino es analizar el programa sin ejecutarlo y calcular un número del que no se pueda pasar. Para un programa cualquiera es imposible, porque quien supiera acotar lo que tarda sabría también si termina, y eso, como viste en <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>, no se puede saber en general. Los programas de tiempo real se escriben de forma que la pregunta tenga respuesta, con un máximo de vueltas en cada bucle y sin recursión, o con la recursión acotada <F id="wilhelm-2008-wcet-survey" en="§1, p. 36:2" />. Lo que sale suele ser más alto que el peor caso de verdad. Se desperdicia procesador y se duerme tranquilo.
 
-### La misma función, dieciocho veces más lenta
+### La misma función con la caché vacía
 
 Queda la parte del hardware. Este bucle recorre 256 nodos enlazados, cada uno en su línea de <T id="cache">caché</T>. No depende de ningún dato de entrada y ejecuta siempre las mismas instrucciones:
 
@@ -277,9 +283,9 @@ De aquí en adelante doy los $C$ por buenos. Recuerda de dónde salen cuando alg
 
 Con esto se puede analizar la maqueta de Marte. A `bc_dist` solo le va por delante `bc_sched`. Necesita 2 tics, `bc_sched` le puede quitar uno, y su tiempo de respuesta en el peor caso son 3. Tenía 9 hasta la ronda siguiente. La cuenta dice que llega, y que da igual lo que trabajen las medias, porque van por detrás.
 
-La cuenta está bien hecha. Lo que falla es una de las cosas que supone, que las tareas no se esperan unas a otras. Sigue los tics en la lámina, con las medias cargadas:
+La cuenta está bien hecha. Lo que falla es una de las cosas que supone, que las tareas no se esperan unas a otras. Sigue los tics en lo que escribió la maqueta con las medias cargadas:
 
-<Lamina id="lam-inversion-de-prioridades" recorrido="el-reinicio" />
+<Salida ejemplo="tiempo-real/pathfinder" paso="mucha-carga" />
 
 - En el 1, `meteo` toma el mutex y empieza a trabajar. No hay nadie más que quiera correr.
 - En el 2 llegan las medias. Son más urgentes y le quitan el procesador. `meteo` se queda a medias, con el mutex en la mano.
@@ -293,17 +299,17 @@ Conviene separar dos esperas. A `meteo` le quedaba 1 tic con el mutex, y ese hay
 
 En la <Hito id="ms-1997-mars-pathfinder-priority-inversion">sonda de verdad</Hito>, `meteo` era la tarea de un instrumento meteorológico, el ASI/MET, y el mutex no lo había escrito nadie del equipo. Estaba dentro de VxWorks, en la función `select()`, que sirve para esperar a que llegue algo por una de varias tuberías, y protegía la lista de quién está esperando. La tarea del ASI/MET estaba a punto de soltarlo cuando la interrumpieron <F id="reeves-1997-mars-pathfinder-jpl" en="«The failure»" />. Casi todas las demás recibían sus datos de otra forma, por una memoria compartida con dos copias. `bc_dist` escribe en una mientras los demás leen la otra, y nadie espera a nadie.
 
-Antes del lanzamiento probaron con lo que creían el mejor de los casos, y el mejor de los casos era el que daba más trabajo a las tareas medias. En Marte los datos llegaron más deprisa de lo previsto, y con ellos más actividad científica. Reeves lo resume así: «We did not expect nor test the “better than we could have ever imagined” case» <F id="reeves-1997-mars-pathfinder-jpl" en="«Why didn’t we catch it before launch?»" />.
+Antes del lanzamiento probaron con los datos llegando a la mayor velocidad que se atrevieron a imaginar. En Marte llegaron todavía más deprisa, con más actividad científica, y las tareas medias tuvieron más trabajo que en ninguna prueba. Reeves lo resume así: «We did not expect nor test the “better than we could have ever imagined” case» <F id="reeves-1997-mars-pathfinder-jpl" en="«Why didn’t we catch it before launch?»" />.
 
 ## Prestar la prioridad a quien tiene el mutex
 
 <Desarrolla tema="herencia-y-techo" />
 
-En el tic 4, la única tarea que puede acabar con la espera de `bc_dist` es `meteo`, y el planificador la trata como la última de la cola. El remedio es decirle que, mientras tenga ese mutex, `meteo` corre tanta prisa como quien la espera. Es la <Define id="herencia-de-prioridades">herencia de prioridades</Define>. En nuestro mutex son dos líneas:
+En el tic 4, la única tarea que puede acabar con la espera de `bc_dist` es `meteo`, y el planificador la trata como la última de la cola. El remedio es decirle que, mientras tenga ese mutex, `meteo` corre tanta prisa como quien la espera. Es la <Define id="herencia-de-prioridades">herencia de prioridades</Define>. En nuestro mutex es lo que hay detrás de `#ifdef HERENCIA`:
 
 <Codigo ejemplo="tiempo-real/pathfinder" archivo="bolsillo.c" region="mutex" />
 
-`#ifdef HERENCIA` deja esas líneas en el programa solo si se compila con `-DHERENCIA`. Cuando una tarea se encuentra el mutex ocupado, le presta su prioridad a la dueña si la dueña tiene menos. Al soltarlo, cada una vuelve a la suya. El `while` está por si, al despertar, otra tarea se le ha adelantado.
+Esas líneas solo entran en el programa si se compila con `-DHERENCIA`. Cuando una tarea se encuentra el mutex ocupado, le presta su prioridad a la dueña si la dueña tiene menos. La devuelve al soltar el último que tenga, y no antes. Si tuviera dos y la devolviera con el primero, se quedaría sin ayuda con el otro en la mano. FreeRTOS hace lo mismo <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 212" />. El `while` está por si, al despertar, otra tarea se le ha adelantado.
 
 <Predice
   id="con-herencia"
@@ -322,6 +328,10 @@ En el tic 4, la única tarea que puede acabar con la espera de `bc_dist` es `met
 
   </Respuesta>
 </Predice>
+
+En la lámina están las dos historias, con el préstamo y sin él. Pasa de una a otra y mira a quién elige el planificador en el 4:
+
+<Lamina id="lam-inversion-de-prioridades" recorrido="con-herencia" />
 
 La espera que queda es la inevitable. Barry avisa por eso de que la herencia «does not ‘fix’ priority inversion», solo se asegura de que dure un tiempo acotado, y aconseja no apoyar en ella el buen funcionamiento de un sistema <F id="barry-2024-mastering-freertos" en="§8.3.3, p. 211" />. Lo mejor sigue siendo compartir poco y durante poco rato, o no compartir, como las tareas de la sonda que leían de una copia.
 
@@ -377,7 +387,7 @@ La historia se hizo famosa por un correo de Mike Jones, que resumía una charla 
 
 En lo que importa están de acuerdo, que fue una inversión de prioridades y que se arregló con la herencia. En lo demás hago caso a Reeves, que estaba allí. Él mismo explica de dónde sale parte del lío. Había hablado con Wilner antes de la charla sin encontrar sus notas, improvisó y se equivocó. Los libros han seguido copiando la primera versión. El de Lee y Seshia, que cita a los dos, habla todavía de pérdida de datos en cada reinicio <F id="lee-seshia-2025-embedded-systems-2ed" en="§12.4.1, p. 355 del PDF" />.
 
-Antes de aterrizar habían visto ya un reinicio y no pudieron repetirlo. Lo dejaron apuntado con prioridad baja, porque lo que corría prisa era aterrizar. Cuando se pregunta si se equivocaron, Reeves contesta que seguramente sí, y que otros mutex del programa sí llevaban la protección. Este se les pasó.
+Antes de aterrizar habían visto ya un reinicio y no pudieron repetirlo. Lo dejaron para después, porque lo que corría prisa era aterrizar y la sonda estaba hecha para reponerse de un reinicio. Reeves lo defiende: «We had our priorities right» <F id="reeves-1997-mars-pathfinder-jpl" en="«Human nature, deadline pressures»" />. Donde ve un error es en haber dado por hecho cómo funcionaba `select()` por dentro. Otros mutex del programa sí llevaban la protección, y este se les pasó <F id="reeves-1997-mars-pathfinder-jpl" en="«Analysis and lessons»" />.
 
 ## Pedir memoria en un tiempo que se conoce
 
@@ -393,7 +403,7 @@ Una `union` usa la misma memoria para sus campos, uno cada vez. Mientras el bloq
 
 <Salida ejemplo="tiempo-real/bloques" paso="ejecutar" />
 
-Esa búsqueda es la más ingenua posible. Un repartidor de verdad mira muchos menos huecos casi siempre, y lo que estorba aquí es el «casi». Una forma de repartir memoria en la que se sabe de antemano lo más que puede tardar es una <Define id="asignacion-acotada">asignación acotada</Define>.
+Esa búsqueda es la más ingenua posible. Un repartidor de verdad procura mirar menos huecos, pero lo que cuenta aquí es cuántos mira la peor vez. Una forma de repartir memoria en la que se sabe de antemano lo más que puede tardar es una <Define id="asignacion-acotada">asignación acotada</Define>.
 
 No sale gratis. Quien pide 16 bytes se lleva un bloque de 64. FreeRTOS usaba este sistema en sus primeras versiones, con bloques de varios tamaños, y lo quitó porque en los chips más pequeños se desperdiciaba tanta RAM que no paraban de llegarles consultas <F id="barry-2024-mastering-freertos" en="§3.1.5, p. 34" />. Además, los bloques se acaban. La última línea dice que después de mil no hay más, y el programa tiene que saber qué hacer entonces. En una simulación de partículas se puede dejar de crear chispas. En otra parte habrá que pensarlo antes. Y si dos tareas comparten la bolsa, hay que protegerla, con lo que has visto que eso trae.
 
@@ -422,12 +432,12 @@ El ordenador en el que se han ejecutado estos programas es muchísimo más rápi
   </Respuesta>
 </Predice>
 
-La mitad de los despertares llegan con menos de 0,1 ms de retraso, y con eso cualquiera diría que funciona. Pero 112 de los 10 000 se retrasan más de un periodo entero. <Epi c="observacion">Aquel día había unas 94 tareas corriendo, esperando turno o esperando al disco, en 16 procesadores lógicos y en modo de ahorro de energía.</Epi> Con la máquina tranquila habría salido mucho mejor, y eso es lo que la descarta. El resultado depende de lo que estén haciendo los demás, y nadie te da una cota.
+La mitad de los despertares llegan con menos de 0,1 ms de retraso, y con eso cualquiera diría que funciona. Pero 112 de los 10 000 se retrasan más de un periodo entero. No son 112 tropiezos. Quien despierta 7 ms tarde se ha pasado también la hora de los seis siguientes, y llega tarde a todos hasta que se pone al día. <Epi c="observacion">Aquel día había unas 94 tareas corriendo, esperando turno o esperando al disco, en 16 procesadores lógicos y en modo de ahorro de energía. Al repetirlo otro rato, con 53, el peor despertar se fue a 10,7 ms.</Epi> Había menos trabajo y salió peor. Depende de lo que estén haciendo los demás, nadie te da una cota, y el peor que hayas visto tampoco lo es.
 
 El planificador de un sistema de propósito general reparte el procesador para que avancen todos, y nuestro programa era uno más. Linux tiene otras tres cosas que ofrecer, y ya las entiendes <F id="03-especificacion-2025-man-man7_sched" en="«Scheduling policies» y «Real-time features in the mainline Linux kernel»" />:
 
-- `SCHED_FIFO` reparte por prioridades fijas y pasa por delante de todos los programas corrientes. Es lo que haría nuestro RTOS.
-- `SCHED_DEADLINE` es EDF. A cada <T id="hilo" adelanto="cada una de las tareas en marcha de un programa, con su propia pila">hilo</T> le das su $C$, su $D$ y su $T$, y Linux hace la suma antes de aceptarlo. Si no caben, lo rechaza con el error `EBUSY`.
+- `SCHED_FIFO` reparte por prioridades fijas y pasa por delante de los programas corrientes, a los que Linux guarda por defecto un 5 % del tiempo. Es casi lo que haría nuestro RTOS.
+- `SCHED_DEADLINE` es EDF. A cada <T id="hilo" adelanto="cada una de las tareas en marcha de un programa, con su propia pila">hilo</T> le das su $C$, su $D$ y su $T$, y Linux hace la suma antes de aceptarlo. Si pasa de lo que hay, lo rechaza con el error `EBUSY`. Con un procesador, que lo acepte es una garantía. Con varios, el propio manual avisa de que la suma no basta.
 - `PREEMPT_RT` es una opción que se elige al construir el propio Linux, sin parches desde la versión 6.12. Con ella, dice el manual, Linux pasa a ser «a regular real-time operating system», y las dos anteriores tienen el menor retraso posible en el peor caso. El que ha hecho estas medidas no la lleva.
 
 Para pedir cualquiera de las dos primeras hace falta un permiso que en este ordenador no tengo (`ulimit -r` contesta 0), así que no puedo enseñarte cuánto mejora la tabla. Y aunque la tuviera, de dónde sale cada $C$ seguiría siendo cosa tuya.

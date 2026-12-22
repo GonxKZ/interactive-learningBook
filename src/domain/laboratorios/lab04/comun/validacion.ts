@@ -8,7 +8,7 @@
 import type { Agregado, Lenguaje, Miembro } from './declaracion.ts';
 import { disponer, disponerTipos, formaDeMiembro, formaDeTipo } from './disposicion.ts';
 import type { Colocacion, Contexto, Disposicion } from './disposicion.ts';
-import { decimal } from './textos.ts';
+import { conDosDecimales } from './textos.ts';
 import { escalar } from './tipos.ts';
 
 export const MAXIMO_DE_MIEMBROS = 12;
@@ -320,7 +320,7 @@ export function explicarProblema(problema: Problema): string {
     case 'flexible-con-extras':
       return 'En esta mesa, un miembro de array flexible no lleva `alignas` ni `[[no_unique_address]]`.';
     case 'alineacion-no-valida':
-      return `La alineación ${decimal(problema.bytes, 2)} no vale: tiene que ser una potencia de dos, y esta mesa llega hasta ${problema.limite}.`;
+      return `La alineación ${conDosDecimales(problema.bytes)} no vale: tiene que ser una potencia de dos, y esta mesa llega hasta ${problema.limite}.`;
     case 'alineacion-menor':
       return `El miembro \`${problema.nombre}\` es un \`${problema.tipo}\`, que pide alineación ${problema.natural}: \`alignas(${problema.bytes})\` no puede bajarla.`;
     case 'solapable-en-c':

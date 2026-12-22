@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cantidad, decimal, enumerar, hexadecimal, numero, tamano } from './textos.ts';
+import { cantidad, conDosDecimales, enumerar, hexadecimal, numero, tamano } from './textos.ts';
 
 describe('cómo se escriben los números', () => {
   it('junta las cuatro cifras y separa con un espacio fino a partir de cinco', () => {
@@ -11,13 +11,10 @@ describe('cómo se escriben los números', () => {
   });
 
   it('pone coma en los decimales y no deja ceros de sobra', () => {
-    expect(decimal(15.2588, 1)).toBe('15,3');
-    expect(decimal(12.04, 1)).toBe('12');
-    expect(decimal(1.205, 3)).toBe('1,205');
-    expect(decimal(1.5, 3)).toBe('1,5');
-    expect(decimal(100, 2)).toBe('100');
-    expect(decimal(7.6, 0)).toBe('8');
-    expect(decimal(32_000.5, 1)).toBe('32\u202f000,5');
+    expect(conDosDecimales(15.2588)).toBe('15,26');
+    expect(conDosDecimales(12.004)).toBe('12');
+    expect(conDosDecimales(1.5)).toBe('1,5');
+    expect(conDosDecimales(32_000.5)).toBe('32\u202f000,5');
   });
 
   it('concuerda la palabra con la cantidad', () => {

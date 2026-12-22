@@ -1,0 +1,42 @@
+{
+  "id": "nucleo-y-privilegios/memoria-del-nucleo",
+  "huella": "a8514776df253085d8b071a84e3a35cf9e4803cab80eb631081d5b765e00c162",
+  "huellas": {
+    "manifiesto": "7f56928b4d7680df03344fc5d9dad4f9b5a6a74534e8922e54769789d0ea1a52",
+    "archivos": [
+      {
+        "nombre": "leer.c",
+        "huella": "bd75126482974dcfe51528a5666cffbd93483c2440bf59c4293acc9511826292"
+      },
+      {
+        "nombre": "saltar.c",
+        "huella": "0202f8491b6a0850f4bf5927379fbe17f32c4b4ac4f0af37cd04ef619e8fd07f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:02.353Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "leer",
+      "orden": "gcc -std=c23 -O0 leer.c -o leer && strace -e trace=none ./leer",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "--- SIGSEGV {si_signo=SIGSEGV, si_code=SEGV_MAPERR, si_addr=0xffffffff81000000} ---\n+++ killed by SIGSEGV (core dumped) +++\n"
+    },
+    {
+      "id": "saltar",
+      "orden": "gcc -std=c23 -O0 saltar.c -o saltar && strace -e trace=none ./saltar",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "--- SIGSEGV {si_signo=SIGSEGV, si_code=SEGV_MAPERR, si_addr=0xffffffff81000000} ---\n+++ killed by SIGSEGV (core dumped) +++\n"
+    }
+  ]
+}

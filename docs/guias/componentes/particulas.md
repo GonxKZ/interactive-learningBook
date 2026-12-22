@@ -59,6 +59,12 @@ Lo mismo pasa entre un paso y el siguiente. Si un programa mueve las partículas
 
 El compilador también puede cambiarlos. En C y C++ hay que compilar con `-ffp-contract=off`, y en CUDA con `--fmad=false`; si no, junta `a * b + c` en una instrucción que redondea una sola vez, y lo hace en unas versiones y en otras no. `-ffast-math` está prohibido.
 
+### Hasta dónde aguanta
+
+Los empujones añaden un poco de energía en cada paso, y la caja se calienta. Con 16 partículas y cinco semillas, la energía cinética media en el paso 10.000 es entre 1,4 y 2,4 veces la del paso 1.000. En el 100.000 es más de veinte veces mayor. Entre el paso 600.031 y el 1.024.260, según la semilla, alguna partícula ya recorre más de un lado de la caja en un solo paso, un rebote no basta y se sale.
+
+Las huellas siguen coincidiendo, porque todas las versiones cuentan a la que se ha salido en la celda de la pared. Lo que ya no se parece a nada es el dibujo. Una animación que no se para tiene que volver a empezar mucho antes: a 60 pasos por segundo, 100.000 son 28 minutos.
+
 ## El volcado y la huella
 
 Para comparar dos cajas se escribe una línea por partícula, por orden de identificador, con los bits de `x`, `y`, `vx` y `vy` en hexadecimal:

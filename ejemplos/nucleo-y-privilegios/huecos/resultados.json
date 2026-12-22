@@ -1,0 +1,37 @@
+{
+  "id": "nucleo-y-privilegios/huecos",
+  "huella": "5affa4b707f0b36c325a007cd4ce4fc80fcd4da9a09940fd2ac2ab0699dd2a0c",
+  "huellas": {
+    "manifiesto": "c2aeab3c80b94e1973f0c455374c1e2f6831bfe43d0ae44925030787ebaba531",
+    "archivos": [
+      {
+        "nombre": "huecos.c",
+        "huella": "0cafb87421dc7c67b9d4a2d030c10196e9d19e613c13c20c35c5337f9a468977"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:55.635Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "solo",
+      "orden": "gcc -std=gnu23 -O2 huecos.c -o huecos && taskset -c 6 ./huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1170 huecos que suman 27790 us; el mayor, 3020 us\nme han quitado el procesador 55 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "compartido",
+      "orden": "taskset -c 6 ./huecos & taskset -c 6 ./huecos; wait",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "713 huecos que suman 509418 us; el mayor, 4016 us\nme han quitado el procesador 183 veces\n711 huecos que suman 508073 us; el mayor, 4019 us\nme han quitado el procesador 182 veces\n",
+      "errores": ""
+    }
+  ]
+}

@@ -33,15 +33,32 @@ todas las mesas y se abre desde la suya.
 
 ## Cómo viaja
 
-`codificarNombrados` lo escribe en JSON por columnas (`formato.ts`). No escribe lo que se puede recalcular:
-el identificador que sale del título, el padre y el contexto que se repiten de una entrada a la siguiente,
-los datos de una obra que ya dice su contexto. Lo que explica un capítulo se apunta por posición. El archivo
-lleva versión, y `decodificarNombrados` comprueba cada columna y dice cuál falla si algo no cuadra.
+El índice va en tres partes (`formato.ts`), por orden de urgencia, y se busca con las que hayan llegado:
+
+1. términos, capítulos, láminas, disecciones, laboratorios con sus mesas y escenas, instrumentos, fórmulas,
+   secuencias, rayos X, mitos e historia;
+2. apartados y piezas de las láminas, que son muchos y cuelgan de la primera parte;
+3. las obras de la biblioteca.
+
+Cada parte usa las palabras y las entradas de las anteriores, así que se leen en ese orden. Con un libro del
+tamaño del terminado (19.937 cosas con nombre), pesan esto comprimidas:
+
+| | brotli | gzip |
+|---|---|---|
+| Parte 1, con la que ya se puede buscar | 53,5 KB | 64,3 KB |
+| Partes 1 y 2 | 146,6 KB | 172,5 KB |
+| Las tres | 200,4 KB | 238,9 KB |
+
+Cada palabra del libro se guarda una vez y un nombre es la lista de sus números, sus fichas (`fichas.ts`). Así
+ocupa menos y el navegador no tiene que partir en palabras veinte mil nombres cada vez que se abre el
+buscador. No se escribe lo que se puede calcular: el identificador que sale del título, el contexto que
+nombra lo que contiene a la entrada («Pieza de «La TLB por dentro»»), la mayúscula del principio de un título.
+Si algo del archivo no cuadra, `leerIndice` se para y dice qué es.
 
 ## Cómo se ordena
 
-`prepararMotor` (`motor.ts`) parte cada nombre en palabras (sin tildes, en minúsculas, con «C++» como «cpp» y
-«SwissTable» también como «swiss» y «table») y cada palabra de la consulta busca las del libro que pueden ser
+`crearMotor` (`motor.ts`) compara palabras sin tildes y en minúsculas, con «C++» como «cpp» y «SwissTable»
+también como «swiss» y «table». Cada palabra de la consulta busca las del libro que pueden ser
 ella: igual, con otra terminación («líneas» y «línea»), empezada, partida en dos («lockfree»), abreviada
 («vtable» por «virtual table») o con una errata. Las erratas se buscan solo si lo escrito no es ninguna
 palabra del libro ni el principio de ninguna. El inglés británico se compara como el americano: «behaviour»
@@ -68,8 +85,8 @@ node --expose-gc herramientas/busqueda/medir.ts
 ```
 
 Arma un libro sintético del tamaño del terminado (`pruebas/buscador/libro-sintetico.ts`, siempre el mismo
-con la misma semilla), escribe su índice y da su peso sin comprimir, con gzip y con brotli, lo que tarda en
-leerse y prepararse y lo que cuesta cada pulsación al teclear nombres del índice letra a letra. Para que la
+con la misma semilla), escribe su índice y da lo que pesa cada parte sin comprimir, con gzip y con brotli, lo
+que se tarda en poder buscar con las que han llegado y lo que cuesta cada pulsación al teclear nombres del índice letra a letra. Para que la
 medida no se mezcle con el trabajo de otros, lánzalo con `flock /tmp/estratos-cpu.lock`.
 
 ## La batería de consultas

@@ -1,0 +1,38 @@
+{
+  "id": "leer-un-programa/sangria",
+  "huella": "eeec66fffc84959567c0503cbb4967d0834403f9376d8d23f9b288b835ec8597",
+  "huellas": {
+    "manifiesto": "1c78ae85b7722f986f7df95f66a98b38f838da49cc19da36d6483a8eb1692692",
+    "archivos": [
+      {
+        "nombre": "sangria.c",
+        "huella": "7a68e3a06defaeccb03e44b8639b427471b68f0d9ec3c5f3e27b273ead1239e2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:08:57.168Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sangria.c -o sangria && ./sangria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rebota\n",
+      "errores": "sangria.c: In function ‘main’:\nsangria.c:6:3: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]\n    6 |   if (x == 0)\n      |   ^~\nsangria.c:8:5: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’\n    8 |     printf(\"rebota\\n\");\n      |     ^~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sangria.c -o sangria && ./sangria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rebota\n",
+      "errores": "sangria.c:8:5: warning: misleading indentation; statement is not part of the previous 'if' [-Wmisleading-indentation]\n    8 |     printf(\"rebota\\n\");\n      |     ^\nsangria.c:6:3: note: previous statement is here\n    6 |   if (x == 0)\n      |   ^\n1 warning generated.\n"
+    }
+  ]
+}

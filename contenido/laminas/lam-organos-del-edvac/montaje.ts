@@ -6,6 +6,8 @@
  */
 import { cable } from '#dominio/circuitos/en-relieve.ts';
 import type { DeQuien, Punto } from '#dominio/circuitos/en-relieve.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export const PALABRAS = { ancho: 64, fondo: 128 } as const;
@@ -21,19 +23,22 @@ export interface Estado {
   readonly cargada: boolean;
 }
 
-export const VACIA: Estado = { por: [], cargada: false };
+export const REPOSO: Estado = { por: [], cargada: false };
 
 /** Un estado por cada paso escrito en la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+export const PASOS = {
   'un-problema': [
-    VACIA,
+    REPOSO,
     { por: ['r-i', 'i-m'], cargada: true },
     { por: [], cargada: true },
     { por: ['m-cc'], cargada: true },
     { por: ['cc-ca', 'm-ca', 'ca-m'], cargada: true },
     { por: ['m-o', 'o-r'], cargada: true },
   ],
-};
+} satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 /** Las órdenes ocupan las primeras filas de la memoria del dibujo. */
 const FILAS_DE_ORDENES = 24;
@@ -222,7 +227,7 @@ export function montaje(estado: Estado): Montaje {
   const { cargada, por } = estado;
   return {
     metros: 0.05,
-    pose: { mira: [-4, 0, 1.5], distancia: 90, grados: -20, altura: 44 },
+    pose: { mira: [-4.6, 1.5, -0.2], distancia: 104, grados: -20, altura: 44 },
     solidos: [
       {
         id: 'mesa',

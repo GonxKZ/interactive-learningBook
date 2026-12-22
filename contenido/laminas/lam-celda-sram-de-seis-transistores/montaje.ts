@@ -8,6 +8,8 @@
  * El reparto en cuatro tiras y las alturas son una ilustración. La lámina avisa de que ninguna fuente da medidas.
  */
 import type { DeQuien, Punto } from '#dominio/circuitos/en-relieve.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Tensión de cada cable, de 0 a 1. */
@@ -20,17 +22,17 @@ export interface Estado {
 }
 
 /** Aislada, con un 1 guardado y las dos líneas de bit cargadas, como están antes de leer. */
-export const GUARDA_UN_UNO: Estado = { palabra: 0, bit: 1, bitNegada: 1, q: 1, qBarra: 0 };
+export const REPOSO: Estado = { palabra: 0, bit: 1, bitNegada: 1, q: 1, qBarra: 0 };
 
 const seguido = (cambios: readonly Partial<Estado>[]): readonly Estado[] =>
   cambios.reduce<readonly Estado[]>(
-    (pasos, cambio) => [...pasos, { ...(pasos.at(-1) ?? GUARDA_UN_UNO), ...cambio }],
+    (pasos, cambio) => [...pasos, { ...(pasos.at(-1) ?? REPOSO), ...cambio }],
     [],
   );
 
 /** Un estado por cada paso escrito en la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  leer: seguido([{ palabra: 1 }, {}, { bitNegada: 0.8 }, { bitNegada: 0.6 }, { palabra: 0 }]),
+export const PASOS = {
+  leer: seguido([{}, { palabra: 1 }, { bitNegada: 0.8 }, { bitNegada: 0.6 }, { palabra: 0 }]),
   escribir: seguido([
     { bit: 0, bitNegada: 1 },
     { palabra: 1 },
@@ -38,7 +40,10 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { q: 0.3, qBarra: 0.7 },
     { q: 0, qBarra: 1, palabra: 0 },
   ]),
-};
+} satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 const TIRA = { alto: 1.4, suelo: 0.5 } as const;
 const PUERTA = { alto: 1.1, fondo: 2.2, y: TIRA.suelo + TIRA.alto + 0.15 } as const;
@@ -287,7 +292,7 @@ export function montaje(estado: Estado): Montaje {
   } as const;
   return {
     metros: 1e-8,
-    pose: { mira: [0, 5.5, 0], distancia: 94, grados: -32, altura: 38 },
+    pose: { mira: [1, 5.7, 0.5], distancia: 100, grados: -32, altura: 38 },
     solidos: [
       ...FIJOS,
       ...TIRAS,

@@ -8,14 +8,14 @@ import { getCollection } from 'astro:content';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
-import { abrirLibro, plan } from '#ui/composicion/libro.ts';
+import { abrirLibro } from '#ui/composicion/libro.ts';
 import Editorial from '#ui/editorial/Editorial.astro';
 import Ficha from '#ui/editorial/fichas/Ficha.astro';
 
 /** Los que tienen ficha y, para que ningún enlace se pierda, los que alguien nombra y aún no la tienen. */
 export async function getStaticPaths() {
   const capitulos = await getCollection('capitulos');
-  const { terminos } = (await abrirLibro()).contenido;
+  const { plan, terminos } = (await abrirLibro()).contenido;
   const enlazados = [...capitulos.map(({ body = '' }) => body), JSON.stringify([...terminos.values()])]
     .flatMap((texto) => [...texto.matchAll(/<T\s[^>]*\bid="([^"]+)"|\[\[([a-z0-9-]+)|"termino":"([^"]+)"/gu)])
     .map(([, enTexto, enMarcado, enVecino]) => enTexto ?? enMarcado ?? enVecino ?? '');

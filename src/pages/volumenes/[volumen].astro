@@ -3,9 +3,10 @@ import { getCollection } from 'astro:content';
 import { fichaDeVolumen } from '#aplicacion/lectura/volumenes.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
-import { plan } from '#ui/composicion/libro.ts';
+import { abrirLibro } from '#ui/composicion/libro.ts';
 
 export async function getStaticPaths() {
+  const { plan } = (await abrirLibro()).contenido;
   const escritos = new Set((await getCollection('capitulos')).map(({ id }) => id));
   return plan.flatMap(({ numero }) => {
     const ficha = fichaDeVolumen(plan, numero, escritos, import.meta.env.BASE_URL);

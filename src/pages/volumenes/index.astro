@@ -2,8 +2,9 @@
 import { indiceDeVolumenes } from '#aplicacion/lectura/volumenes.ts';
 import Documento from '#ui/armazon/Documento.astro';
 import Libro from '#ui/armazon/Libro.astro';
-import { plan } from '#ui/composicion/libro.ts';
+import { abrirLibro } from '#ui/composicion/libro.ts';
 
+const { plan } = (await abrirLibro()).contenido;
 const volumenes = indiceDeVolumenes(plan, import.meta.env.BASE_URL);
 const capitulos = volumenes.reduce((suma, volumen) => suma + volumen.capitulos, 0);
 ---

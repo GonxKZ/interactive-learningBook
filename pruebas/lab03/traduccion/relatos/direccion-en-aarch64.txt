@@ -1,0 +1,34 @@
+Cambia el bit 0 de la dirección (0 accesos a la RAM)
+  El bit 0 es del trozo «desplazamiento», que ahora vale 1. La dirección es 0x1. [direccion/desplazamiento]
+Cambia el bit 12 de la dirección (0 accesos a la RAM)
+  El bit 12 es del trozo «índice en la tabla de nivel 3», que ahora vale 1. La dirección es 0x1001. [direccion/indice-3]
+Cambia el bit 21 de la dirección (0 accesos a la RAM)
+  El bit 21 es del trozo «índice en la tabla de nivel 2», que ahora vale 1. La dirección es 0x201001. [direccion/indice-2]
+Cambia el bit 30 de la dirección (0 accesos a la RAM)
+  El bit 30 es del trozo «índice en la tabla de nivel 1», que ahora vale 1. La dirección es 0x40201001. [direccion/indice-1]
+Cambia el bit 47 de la dirección (0 accesos a la RAM)
+  El bit 47 es del trozo «índice en la tabla de nivel 0», que ahora vale 256. La dirección es 0x800040201001. [direccion/indice-0]
+Cambia el bit 48 de la dirección (0 accesos a la RAM)
+  El bit 48 es del trozo «bits que sobran», que ahora vale 0x1. La dirección es 0x1800040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/altos]
+Cambia el bit 63 de la dirección (0 accesos a la RAM)
+  El bit 63 es del trozo «bits que sobran», que ahora vale 0x8001. La dirección es 0x8001800040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/altos]
+Cambia el bit -1 de la dirección (0 accesos a la RAM)
+  Los bits van del 0 al 63.
+Cambia el bit 64 de la dirección (0 accesos a la RAM)
+  Los bits van del 0 al 63.
+direccion · Dirección virtual: 0x8001800040201001 (no es válida)
+  La dirección que usa el programa. En AArch64 se usan 48 de sus 64 bits, partidos en 4 índices y un desplazamiento.
+  (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)
+direccion/altos · Bits que sobran: 0x8001
+  Bits 48 a 63. El procesador no los usa para buscar. Tienen que ser todos ceros o todos unos, y según lo que sean se parte de una tabla o de otra.
+direccion/indice-0 · Índice en la tabla de nivel 0: 256
+  Bits 39 a 47. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+  apunta → tabla-1000/linea-256: Es la línea que se lee con este índice.
+direccion/indice-1 · Índice en la tabla de nivel 1: 1
+  Bits 30 a 38. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+direccion/indice-2 · Índice en la tabla de nivel 2: 1
+  Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+direccion/indice-3 · Índice en la tabla de nivel 3: 1
+  Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+direccion/desplazamiento · Desplazamiento: 1
+  Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.

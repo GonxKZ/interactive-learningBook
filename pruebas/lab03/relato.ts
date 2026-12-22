@@ -11,7 +11,7 @@ import type { Escenario, Mesa, Motor, PiezaViva } from '#dominio/laboratorios/nu
 
 const sangrar = (texto: string): string => texto.replace(/^(?=.)/gmu, '  ');
 
-function contarPieza(pieza: PiezaViva): string {
+export function contarPieza(pieza: PiezaViva): string {
   const { id, nombre, valor, explicacion, cifras = [], relaciones, cita } = pieza;
   return [
     `${id} · ${nombre}: ${valor}`,

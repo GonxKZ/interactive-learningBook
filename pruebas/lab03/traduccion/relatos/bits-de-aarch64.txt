@@ -1,0 +1,439 @@
+tabla-1002/linea-418: Tabla en el marco 0x1003 (0x1003003)
+tabla-1002/linea-418/bit-valida · Bit de válida, en la línea 418 del marco 0x1002: 1
+  Bit 0. La línea vale.
+tabla-1002/linea-418/bit-tipo · Bit de tipo, en la línea 418 del marco 0x1002: 1
+  Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+
+Si cambia el bit 0: No lleva a ningún sitio (0x1003002)
+tabla-1002/linea-418/bit-valida · Bit de válida, en la línea 418 del marco 0x1002: 0
+  Bit 0. La línea no lleva a ningún sitio y usarla es un fallo de traducción.
+  La línea 418 de la tabla de nivel 2 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 2. [cuentas]
+
+Si cambia el bit 1: Página en el marco 0x1000, para leer, escribir y ejecutar, solo el sistema operativo (0x1003001)
+tabla-1002/linea-418/bit-tipo · Bit de tipo, en la línea 418 del marco 0x1002: 0
+  Bit 1. Lleva a una página grande.
+tabla-1002/linea-418/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 418 del marco 0x1002: 0
+  Bit 6. Solo puede entrar el sistema operativo.
+tabla-1002/linea-418/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 418 del marco 0x1002: 0
+  Bit 7. Se puede escribir.
+tabla-1002/linea-418/bit-af · Bit AF, de acceso, en la línea 418 del marco 0x1002: 0
+  Bit 10. La página está, pero el primer uso avisará al sistema operativo.
+tabla-1002/linea-418/bit-ng · Bit nG, de no global, en la línea 418 del marco 0x1002: 0
+  Bit 11. La traducción vale para todos los procesos.
+tabla-1002/linea-418/bit-pxn · Bit PXN, en la línea 418 del marco 0x1002: 0
+  Bit 53. El sistema operativo puede ejecutarla.
+tabla-1002/linea-418/bit-uxn · Bit UXN, en la línea 418 del marco 0x1002: 0
+  Bit 54. Los programas pueden ejecutarla.
+  La línea 418 de la tabla de nivel 2 lleva a la página, pero su bit de acceso está apagado. El acceso se detiene y el sistema operativo recibe un fallo del bit de acceso de nivel 2. [cuentas]
+
+Si cambia el bit 2: Tabla en el marco 0x1003 (0x1003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 3: Tabla en el marco 0x1003 (0x100300b)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 4: Tabla en el marco 0x1003 (0x1003013)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 5: Tabla en el marco 0x1003 (0x1003023)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 6: Tabla en el marco 0x1003 (0x1003043)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 7: Tabla en el marco 0x1003 (0x1003083)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 8: Tabla en el marco 0x1003 (0x1003103)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 9: Tabla en el marco 0x1003 (0x1003203)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 10: Tabla en el marco 0x1003 (0x1003403)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 11: Tabla en el marco 0x1003 (0x1003803)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 12: Tabla en el marco 0x1002 (0x1002003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 13: Tabla en el marco 0x1001 (0x1001003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 14: Tabla en el marco 0x1007 (0x1007003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 15: Tabla en el marco 0x100b (0x100b003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 16: Tabla en el marco 0x1013 (0x1013003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 17: Tabla en el marco 0x1023 (0x1023003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 18: Tabla en el marco 0x1043 (0x1043003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 19: Tabla en el marco 0x1083 (0x1083003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 20: Tabla en el marco 0x1103 (0x1103003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 21: Tabla en el marco 0x1203 (0x1203003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 22: Tabla en el marco 0x1403 (0x1403003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 23: Tabla en el marco 0x1803 (0x1803003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 24: Tabla en el marco 0x3 (0x3003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 25: Tabla en el marco 0x3003 (0x3003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 26: Tabla en el marco 0x5003 (0x5003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 27: Tabla en el marco 0x9003 (0x9003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 28: Tabla en el marco 0x11003 (0x11003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 29: Tabla en el marco 0x21003 (0x21003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 30: Tabla en el marco 0x41003 (0x41003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 31: Tabla en el marco 0x81003 (0x81003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 32: Tabla en el marco 0x101003 (0x101003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 33: Tabla en el marco 0x201003 (0x201003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 34: Tabla en el marco 0x401003 (0x401003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 35: Tabla en el marco 0x801003 (0x801003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 36: Tabla en el marco 0x1001003 (0x1001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 37: Tabla en el marco 0x2001003 (0x2001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 38: Tabla en el marco 0x4001003 (0x4001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 39: Tabla en el marco 0x8001003 (0x8001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 40: Tabla en el marco 0x10001003 (0x10001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 41: Tabla en el marco 0x20001003 (0x20001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 42: Tabla en el marco 0x40001003 (0x40001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 43: Tabla en el marco 0x80001003 (0x80001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 44: Tabla en el marco 0x100001003 (0x100001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 45: Tabla en el marco 0x200001003 (0x200001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 46: Tabla en el marco 0x400001003 (0x400001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 47: Tabla en el marco 0x800001003 (0x800001003003)
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 48: Tabla en el marco 0x1003 (0x1000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 49: Tabla en el marco 0x1003 (0x2000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 50: Tabla en el marco 0x1003 (0x4000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 51: Tabla en el marco 0x1003 (0x8000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 52: Tabla en el marco 0x1003 (0x10000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 53: Tabla en el marco 0x1003 (0x20000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 54: Tabla en el marco 0x1003 (0x40000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 55: Tabla en el marco 0x1003 (0x80000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 56: Tabla en el marco 0x1003 (0x100000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 57: Tabla en el marco 0x1003 (0x200000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 58: Tabla en el marco 0x1003 (0x400000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 59: Tabla en el marco 0x1003 (0x800000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 60: Tabla en el marco 0x1003 (0x1000000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 61: Tabla en el marco 0x1003 (0x2000000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 62: Tabla en el marco 0x1003 (0x4000000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 63: Tabla en el marco 0x1003 (0x8000000001003003)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+tabla-1003/linea-359: Página en el marco 0xabc, para leer y escribir (0x60000000abcc43)
+tabla-1003/linea-359/bit-valida · Bit de válida, en la línea 359 del marco 0x1003: 1
+  Bit 0. La línea vale.
+tabla-1003/linea-359/bit-tipo · Bit de tipo, en la línea 359 del marco 0x1003: 1
+  Bit 1. Lleva a la tabla siguiente o, en el último nivel, a una página de 4 KiB.
+tabla-1003/linea-359/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 359 del marco 0x1003: 1
+  Bit 6. Los programas pueden entrar.
+tabla-1003/linea-359/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 359 del marco 0x1003: 0
+  Bit 7. Se puede escribir.
+tabla-1003/linea-359/bit-af · Bit AF, de acceso, en la línea 359 del marco 0x1003: 1
+  Bit 10. La página se puede usar.
+tabla-1003/linea-359/bit-ng · Bit nG, de no global, en la línea 359 del marco 0x1003: 1
+  Bit 11. La traducción es de un solo proceso.
+tabla-1003/linea-359/bit-pxn · Bit PXN, en la línea 359 del marco 0x1003: 1
+  Bit 53. El sistema operativo no puede ejecutarla.
+tabla-1003/linea-359/bit-uxn · Bit UXN, en la línea 359 del marco 0x1003: 1
+  Bit 54. Los programas no pueden ejecutarla.
+
+Si cambia el bit 0: No lleva a ningún sitio (0x60000000abcc42)
+tabla-1003/linea-359/bit-valida · Bit de válida, en la línea 359 del marco 0x1003: 0
+  Bit 0. La línea no lleva a ningún sitio y usarla es un fallo de traducción.
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 1: No lleva a ningún sitio (0x60000000abcc41)
+tabla-1003/linea-359/bit-tipo · Bit de tipo, en la línea 359 del marco 0x1003: 0
+  Bit 1. Lleva a una página grande.
+  La línea 359 de la tabla de nivel 3 no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe un fallo de traducción de nivel 3. [cuentas]
+
+Si cambia el bit 2: Página en el marco 0xabc, para leer y escribir (0x60000000abcc47)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 3: Página en el marco 0xabc, para leer y escribir (0x60000000abcc4b)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 4: Página en el marco 0xabc, para leer y escribir (0x60000000abcc53)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 5: Página en el marco 0xabc, para leer y escribir (0x60000000abcc63)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 6: Página en el marco 0xabc, para leer y escribir, solo el sistema operativo (0x60000000abcc03)
+tabla-1003/linea-359/bit-ap-1 · Bit `AP[1]`, de usuario, en la línea 359 del marco 0x1003: 0
+  Bit 6. Solo puede entrar el sistema operativo.
+  Esta página no se puede escribir en modo usuario. El acceso se detiene y el sistema operativo recibe un fallo de permiso de nivel 3. [cuentas]
+
+Si cambia el bit 7: Página en el marco 0xabc, para leer (0x60000000abccc3)
+tabla-1003/linea-359/bit-ap-2 · Bit `AP[2]`, de solo lectura, en la línea 359 del marco 0x1003: 1
+  Bit 7. No se puede escribir.
+  Esta página no se puede escribir en modo usuario. El acceso se detiene y el sistema operativo recibe un fallo de permiso de nivel 3. [cuentas]
+
+Si cambia el bit 8: Página en el marco 0xabc, para leer y escribir (0x60000000abcd43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 9: Página en el marco 0xabc, para leer y escribir (0x60000000abce43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 10: Página en el marco 0xabc, para leer y escribir (0x60000000abc843)
+tabla-1003/linea-359/bit-af · Bit AF, de acceso, en la línea 359 del marco 0x1003: 0
+  Bit 10. La página está, pero el primer uso avisará al sistema operativo.
+  La línea 359 de la tabla de nivel 3 lleva a la página, pero su bit de acceso está apagado. El acceso se detiene y el sistema operativo recibe un fallo del bit de acceso de nivel 3. [cuentas]
+
+Si cambia el bit 11: Página en el marco 0xabc, para leer y escribir (0x60000000abc443)
+tabla-1003/linea-359/bit-ng · Bit nG, de no global, en la línea 359 del marco 0x1003: 0
+  Bit 11. La traducción vale para todos los procesos.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 12: Página en el marco 0xabd, para leer y escribir (0x60000000abdc43)
+  El núcleo 0 escribe en 0xabd678: «solo para leer». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 13: Página en el marco 0xabe, para leer y escribir (0x60000000abec43)
+  El núcleo 0 escribe en 0xabe678: «del sistema operativo». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 14: Página en el marco 0xab8, para leer y escribir (0x60000000ab8c43)
+  El núcleo 0 escribe en 0xab8678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 15: Página en el marco 0xab4, para leer y escribir (0x60000000ab4c43)
+  El núcleo 0 escribe en 0xab4678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 16: Página en el marco 0xaac, para leer y escribir (0x60000000aacc43)
+  El núcleo 0 escribe en 0xaac678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 17: Página en el marco 0xa9c, para leer y escribir (0x60000000a9cc43)
+  El núcleo 0 escribe en 0xa9c678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 18: Página en el marco 0xafc, para leer y escribir (0x60000000afcc43)
+  El núcleo 0 escribe en 0xafc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 19: Página en el marco 0xa3c, para leer y escribir (0x60000000a3cc43)
+  El núcleo 0 escribe en 0xa3c678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 20: Página en el marco 0xbbc, para leer y escribir (0x60000000bbcc43)
+  El núcleo 0 escribe en 0xbbc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 21: Página en el marco 0x8bc, para leer y escribir (0x600000008bcc43)
+  El núcleo 0 escribe en 0x8bc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 22: Página en el marco 0xebc, para leer y escribir (0x60000000ebcc43)
+  El núcleo 0 escribe en 0xebc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 23: Página en el marco 0x2bc, para leer y escribir (0x600000002bcc43)
+  El núcleo 0 escribe en 0x2bc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 24: Página en el marco 0x1abc, para leer y escribir (0x60000001abcc43)
+  El núcleo 0 escribe en 0x1abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 25: Página en el marco 0x2abc, para leer y escribir (0x60000002abcc43)
+  El núcleo 0 escribe en 0x2abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 26: Página en el marco 0x4abc, para leer y escribir (0x60000004abcc43)
+  El núcleo 0 escribe en 0x4abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 27: Página en el marco 0x8abc, para leer y escribir (0x60000008abcc43)
+  El núcleo 0 escribe en 0x8abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 28: Página en el marco 0x10abc, para leer y escribir (0x60000010abcc43)
+  El núcleo 0 escribe en 0x10abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 29: Página en el marco 0x20abc, para leer y escribir (0x60000020abcc43)
+  El núcleo 0 escribe en 0x20abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 30: Página en el marco 0x40abc, para leer y escribir (0x60000040abcc43)
+  El núcleo 0 escribe en 0x40abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 31: Página en el marco 0x80abc, para leer y escribir (0x60000080abcc43)
+  El núcleo 0 escribe en 0x80abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 32: Página en el marco 0x100abc, para leer y escribir (0x60000100abcc43)
+  El núcleo 0 escribe en 0x100abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 33: Página en el marco 0x200abc, para leer y escribir (0x60000200abcc43)
+  El núcleo 0 escribe en 0x200abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 34: Página en el marco 0x400abc, para leer y escribir (0x60000400abcc43)
+  El núcleo 0 escribe en 0x400abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 35: Página en el marco 0x800abc, para leer y escribir (0x60000800abcc43)
+  El núcleo 0 escribe en 0x800abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 36: Página en el marco 0x1000abc, para leer y escribir (0x60001000abcc43)
+  El núcleo 0 escribe en 0x1000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 37: Página en el marco 0x2000abc, para leer y escribir (0x60002000abcc43)
+  El núcleo 0 escribe en 0x2000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 38: Página en el marco 0x4000abc, para leer y escribir (0x60004000abcc43)
+  El núcleo 0 escribe en 0x4000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 39: Página en el marco 0x8000abc, para leer y escribir (0x60008000abcc43)
+  El núcleo 0 escribe en 0x8000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 40: Página en el marco 0x10000abc, para leer y escribir (0x60010000abcc43)
+  El núcleo 0 escribe en 0x10000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 41: Página en el marco 0x20000abc, para leer y escribir (0x60020000abcc43)
+  El núcleo 0 escribe en 0x20000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 42: Página en el marco 0x40000abc, para leer y escribir (0x60040000abcc43)
+  El núcleo 0 escribe en 0x40000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 43: Página en el marco 0x80000abc, para leer y escribir (0x60080000abcc43)
+  El núcleo 0 escribe en 0x80000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 44: Página en el marco 0x100000abc, para leer y escribir (0x60100000abcc43)
+  El núcleo 0 escribe en 0x100000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 45: Página en el marco 0x200000abc, para leer y escribir (0x60200000abcc43)
+  El núcleo 0 escribe en 0x200000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 46: Página en el marco 0x400000abc, para leer y escribir (0x60400000abcc43)
+  El núcleo 0 escribe en 0x400000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 47: Página en el marco 0x800000abc, para leer y escribir (0x60800000abcc43)
+  El núcleo 0 escribe en 0x800000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 48: Página en el marco 0xabc, para leer y escribir (0x61000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 49: Página en el marco 0xabc, para leer y escribir (0x62000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 50: Página en el marco 0xabc, para leer y escribir (0x64000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 51: Página en el marco 0xabc, para leer y escribir (0x68000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 52: Página en el marco 0xabc, para leer y escribir (0x70000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 53: Página en el marco 0xabc, para leer y escribir (0x40000000abcc43)
+tabla-1003/linea-359/bit-pxn · Bit PXN, en la línea 359 del marco 0x1003: 0
+  Bit 53. El sistema operativo puede ejecutarla.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 54: Página en el marco 0xabc, para leer, escribir y ejecutar (0x20000000abcc43)
+tabla-1003/linea-359/bit-uxn · Bit UXN, en la línea 359 del marco 0x1003: 0
+  Bit 54. Los programas pueden ejecutarla.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 55: Página en el marco 0xabc, para leer y escribir (0xe0000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 56: Página en el marco 0xabc, para leer y escribir (0x160000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 57: Página en el marco 0xabc, para leer y escribir (0x260000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 58: Página en el marco 0xabc, para leer y escribir (0x460000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 59: Página en el marco 0xabc, para leer y escribir (0x860000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 60: Página en el marco 0xabc, para leer y escribir (0x1060000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 61: Página en el marco 0xabc, para leer y escribir (0x2060000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 62: Página en el marco 0xabc, para leer y escribir (0x4060000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 63: Página en el marco 0xabc, para leer y escribir (0x8060000000abcc43)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]

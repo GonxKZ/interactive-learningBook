@@ -1,0 +1,32 @@
+Cambia el bit 0 de la dirección (0 accesos a la RAM)
+  El bit 0 es del trozo «desplazamiento», que ahora vale 1. La dirección es 0x1. [direccion/desplazamiento]
+Cambia el bit 12 de la dirección (0 accesos a la RAM)
+  El bit 12 es del trozo «índice en la tabla de nivel 0», que ahora vale 1. La dirección es 0x1001. [direccion/indice-2]
+Cambia el bit 21 de la dirección (0 accesos a la RAM)
+  El bit 21 es del trozo «índice en la tabla de nivel 1», que ahora vale 1. La dirección es 0x201001. [direccion/indice-1]
+Cambia el bit 30 de la dirección (0 accesos a la RAM)
+  El bit 30 es del trozo «índice en la tabla de nivel 2», que ahora vale 1. La dirección es 0x40201001. [direccion/indice-0]
+Cambia el bit 38 de la dirección (0 accesos a la RAM)
+  El bit 38 es del trozo «índice en la tabla de nivel 2», que ahora vale 257. La dirección es 0x4040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/indice-0]
+Cambia el bit 39 de la dirección (0 accesos a la RAM)
+  El bit 39 es del trozo «bits que sobran», que ahora vale 0x1. La dirección es 0xc040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/altos]
+Cambia el bit 63 de la dirección (0 accesos a la RAM)
+  El bit 63 es del trozo «bits que sobran», que ahora vale 0x1000001. La dirección es 0x800000c040201001, que no es válida: los bits que sobran por arriba no son todos iguales. [direccion/altos]
+Cambia el bit -1 de la dirección (0 accesos a la RAM)
+  Los bits van del 0 al 63.
+Cambia el bit 64 de la dirección (0 accesos a la RAM)
+  Los bits van del 0 al 63.
+direccion · Dirección virtual: 0x800000c040201001 (no es válida)
+  La dirección que usa el programa. En RISC-V con Sv39 se usan 39 de sus 64 bits, partidos en 3 índices y un desplazamiento.
+  (03-especificacion-2021-riscv-priv, §4.3.2 y §4.4)
+direccion/altos · Bits que sobran: 0x1000001
+  Bits 39 a 63. El procesador no los usa para buscar. Tienen que ser todos iguales al bit que va justo detrás; si no, la dirección no es válida.
+direccion/indice-0 · Índice en la tabla de nivel 2: 257
+  Bits 30 a 38. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+  apunta → tabla-1000/linea-257: Es la línea que se lee con este índice.
+direccion/indice-1 · Índice en la tabla de nivel 1: 1
+  Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+direccion/indice-2 · Índice en la tabla de nivel 0: 1
+  Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
+direccion/desplazamiento · Desplazamiento: 1
+  Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.

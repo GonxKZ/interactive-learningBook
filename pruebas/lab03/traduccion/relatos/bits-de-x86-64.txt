@@ -1,0 +1,467 @@
+tabla-1002/linea-418: Tabla en el marco 0x1003 (0x1003007)
+tabla-1002/linea-418/bit-p · Bit P, de presente, en la línea 418 del marco 0x1002: 1
+  Bit 0. La línea vale.
+tabla-1002/linea-418/bit-rw · Bit R/W, de escritura, en la línea 418 del marco 0x1002: 1
+  Bit 1. Se puede escribir, si lo permiten también las demás tablas del camino.
+tabla-1002/linea-418/bit-us · Bit U/S, de usuario, en la línea 418 del marco 0x1002: 1
+  Bit 2. Los programas pueden pasar.
+tabla-1002/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1002: 0
+  Bit 5. Nadie ha pasado por aquí desde que se apagó.
+tabla-1002/linea-418/bit-ps · Bit PS, de página grande, en la línea 418 del marco 0x1002: 0
+  Bit 7. La línea lleva a la tabla siguiente.
+tabla-1002/linea-418/bit-xd · Bit XD, de no ejecutar, en la línea 418 del marco 0x1002: 0
+  Bit 63. Se puede ejecutar, si lo permiten también las demás tablas del camino.
+
+Si cambia el bit 0: No lleva a ningún sitio (0x1003006)
+tabla-1002/linea-418/bit-p · Bit P, de presente, en la línea 418 del marco 0x1002: 0
+  Bit 0. La línea no lleva a ningún sitio y usarla es un fallo de página.
+  La línea 418 del PD no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 1: Tabla en el marco 0x1003 (0x1003005)
+tabla-1002/linea-418/bit-rw · Bit R/W, de escritura, en la línea 418 del marco 0x1002: 0
+  Bit 1. Por aquí solo se puede leer.
+  Esta página no se puede escribir en modo usuario. El acceso se detiene y el sistema operativo recibe #PF con el código 0x7. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 2: Tabla en el marco 0x1003 (0x1003003)
+tabla-1002/linea-418/bit-us · Bit U/S, de usuario, en la línea 418 del marco 0x1002: 0
+  Bit 2. Solo puede pasar el sistema operativo.
+  Esta página no se puede escribir en modo usuario. El acceso se detiene y el sistema operativo recibe #PF con el código 0x7. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 3: Tabla en el marco 0x1003 (0x100300f)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 4: Tabla en el marco 0x1003 (0x1003017)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 5: Tabla en el marco 0x1003 (0x1003027)
+tabla-1002/linea-418/bit-a · Bit A, de acceso, en la línea 418 del marco 0x1002: 1
+  Bit 5. El procesador ha pasado por esta línea.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 6: Tabla en el marco 0x1003 (0x1003047)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 7: Tiene encendido un bit que tiene que estar a cero (0x1003087)
+tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
+  Bit 6. Nadie ha escrito en la página.
+tabla-1002/linea-418/bit-ps · Bit PS, de página grande, en la línea 418 del marco 0x1002: 1
+  Bit 7. El recorrido acaba aquí: la línea lleva a una página grande.
+tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
+  Bit 8. La traducción es de un solo proceso.
+  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 8: Tabla en el marco 0x1003 (0x1003107)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 9: Tabla en el marco 0x1003 (0x1003207)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 10: Tabla en el marco 0x1003 (0x1003407)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 11: Tabla en el marco 0x1003 (0x1003807)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 12: Tabla en el marco 0x1002 (0x1002007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 13: Tabla en el marco 0x1001 (0x1001007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 14: Tabla en el marco 0x1007 (0x1007007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 15: Tabla en el marco 0x100b (0x100b007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 16: Tabla en el marco 0x1013 (0x1013007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 17: Tabla en el marco 0x1023 (0x1023007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 18: Tabla en el marco 0x1043 (0x1043007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 19: Tabla en el marco 0x1083 (0x1083007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 20: Tabla en el marco 0x1103 (0x1103007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 21: Tabla en el marco 0x1203 (0x1203007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 22: Tabla en el marco 0x1403 (0x1403007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 23: Tabla en el marco 0x1803 (0x1803007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 24: Tabla en el marco 0x3 (0x3007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 25: Tabla en el marco 0x3003 (0x3003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 26: Tabla en el marco 0x5003 (0x5003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 27: Tabla en el marco 0x9003 (0x9003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 28: Tabla en el marco 0x11003 (0x11003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 29: Tabla en el marco 0x21003 (0x21003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 30: Tabla en el marco 0x41003 (0x41003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 31: Tabla en el marco 0x81003 (0x81003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 32: Tabla en el marco 0x101003 (0x101003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 33: Tabla en el marco 0x201003 (0x201003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 34: Tabla en el marco 0x401003 (0x401003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 35: Tabla en el marco 0x801003 (0x801003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 36: Tabla en el marco 0x1001003 (0x1001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 37: Tabla en el marco 0x2001003 (0x2001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 38: Tabla en el marco 0x4001003 (0x4001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 39: Tabla en el marco 0x8001003 (0x8001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 40: Tabla en el marco 0x10001003 (0x10001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 41: Tabla en el marco 0x20001003 (0x20001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 42: Tabla en el marco 0x40001003 (0x40001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 43: Tabla en el marco 0x80001003 (0x80001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 44: Tabla en el marco 0x100001003 (0x100001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 45: Tabla en el marco 0x200001003 (0x200001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 46: Tabla en el marco 0x400001003 (0x400001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 47: Tabla en el marco 0x800001003 (0x800001003007)
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 48: Tiene encendido un bit que tiene que estar a cero (0x1000001003007)
+tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
+  Bit 6. Nadie ha escrito en la página.
+tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
+  Bit 8. La traducción es de un solo proceso.
+  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 49: Tiene encendido un bit que tiene que estar a cero (0x2000001003007)
+tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
+  Bit 6. Nadie ha escrito en la página.
+tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
+  Bit 8. La traducción es de un solo proceso.
+  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 50: Tiene encendido un bit que tiene que estar a cero (0x4000001003007)
+tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
+  Bit 6. Nadie ha escrito en la página.
+tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
+  Bit 8. La traducción es de un solo proceso.
+  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 51: Tiene encendido un bit que tiene que estar a cero (0x8000001003007)
+tabla-1002/linea-418/bit-d · Bit D, de modificada, en la línea 418 del marco 0x1002: 0
+  Bit 6. Nadie ha escrito en la página.
+tabla-1002/linea-418/bit-g · Bit G, de global, en la línea 418 del marco 0x1002: 0
+  Bit 8. La traducción es de un solo proceso.
+  La línea 418 del PD tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 52: Tabla en el marco 0x1003 (0x10000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 53: Tabla en el marco 0x1003 (0x20000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 54: Tabla en el marco 0x1003 (0x40000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 55: Tabla en el marco 0x1003 (0x80000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 56: Tabla en el marco 0x1003 (0x100000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 57: Tabla en el marco 0x1003 (0x200000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 58: Tabla en el marco 0x1003 (0x400000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 59: Tabla en el marco 0x1003 (0x800000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 60: Tabla en el marco 0x1003 (0x1000000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 61: Tabla en el marco 0x1003 (0x2000000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 62: Tabla en el marco 0x1003 (0x4000000001003007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 63: Tabla en el marco 0x1003 (0x8000000001003007)
+tabla-1002/linea-418/bit-xd · Bit XD, de no ejecutar, en la línea 418 del marco 0x1002: 1
+  Bit 63. Lo que haya ahí no se puede ejecutar.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+tabla-1003/linea-359: Página en el marco 0xabc, para leer y escribir (0x8000000000abc007)
+tabla-1003/linea-359/bit-p · Bit P, de presente, en la línea 359 del marco 0x1003: 1
+  Bit 0. La línea vale.
+tabla-1003/linea-359/bit-rw · Bit R/W, de escritura, en la línea 359 del marco 0x1003: 1
+  Bit 1. Se puede escribir, si lo permiten también las demás tablas del camino.
+tabla-1003/linea-359/bit-us · Bit U/S, de usuario, en la línea 359 del marco 0x1003: 1
+  Bit 2. Los programas pueden pasar.
+tabla-1003/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1003: 0
+  Bit 5. Nadie ha pasado por aquí desde que se apagó.
+tabla-1003/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1003: 0
+  Bit 6. Nadie ha escrito en la página.
+tabla-1003/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1003: 0
+  Bit 8. La traducción es de un solo proceso.
+tabla-1003/linea-359/bit-xd · Bit XD, de no ejecutar, en la línea 359 del marco 0x1003: 1
+  Bit 63. Lo que haya ahí no se puede ejecutar.
+
+Si cambia el bit 0: No lleva a ningún sitio (0x8000000000abc006)
+tabla-1003/linea-359/bit-p · Bit P, de presente, en la línea 359 del marco 0x1003: 0
+  Bit 0. La línea no lleva a ningún sitio y usarla es un fallo de página.
+  La línea 359 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x6. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 1: Página en el marco 0xabc, para leer (0x8000000000abc005)
+tabla-1003/linea-359/bit-rw · Bit R/W, de escritura, en la línea 359 del marco 0x1003: 0
+  Bit 1. Por aquí solo se puede leer.
+  Esta página no se puede escribir en modo usuario. El acceso se detiene y el sistema operativo recibe #PF con el código 0x7. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 2: Página en el marco 0xabc, para leer y escribir, solo el sistema operativo (0x8000000000abc003)
+tabla-1003/linea-359/bit-us · Bit U/S, de usuario, en la línea 359 del marco 0x1003: 0
+  Bit 2. Solo puede pasar el sistema operativo.
+  Esta página no se puede escribir en modo usuario. El acceso se detiene y el sistema operativo recibe #PF con el código 0x7. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 3: Página en el marco 0xabc, para leer y escribir (0x8000000000abc00f)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 4: Página en el marco 0xabc, para leer y escribir (0x8000000000abc017)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 5: Página en el marco 0xabc, para leer y escribir (0x8000000000abc027)
+tabla-1003/linea-359/bit-a · Bit A, de acceso, en la línea 359 del marco 0x1003: 1
+  Bit 5. El procesador ha pasado por esta línea.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 6: Página en el marco 0xabc, para leer y escribir (0x8000000000abc047)
+tabla-1003/linea-359/bit-d · Bit D, de modificada, en la línea 359 del marco 0x1003: 1
+  Bit 6. Se ha escrito en la página.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 7: Página en el marco 0xabc, para leer y escribir (0x8000000000abc087)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 8: Página en el marco 0xabc, para leer y escribir (0x8000000000abc107)
+tabla-1003/linea-359/bit-g · Bit G, de global, en la línea 359 del marco 0x1003: 1
+  Bit 8. La traducción vale para todos los procesos y no se borra al cambiar de uno a otro.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 9: Página en el marco 0xabc, para leer y escribir (0x8000000000abc207)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 10: Página en el marco 0xabc, para leer y escribir (0x8000000000abc407)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 11: Página en el marco 0xabc, para leer y escribir (0x8000000000abc807)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 12: Página en el marco 0xabd, para leer y escribir (0x8000000000abd007)
+  El núcleo 0 escribe en 0xabd678: «solo para leer». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 13: Página en el marco 0xabe, para leer y escribir (0x8000000000abe007)
+  El núcleo 0 escribe en 0xabe678: «del sistema operativo». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 14: Página en el marco 0xab8, para leer y escribir (0x8000000000ab8007)
+  El núcleo 0 escribe en 0xab8678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 15: Página en el marco 0xab4, para leer y escribir (0x8000000000ab4007)
+  El núcleo 0 escribe en 0xab4678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 16: Página en el marco 0xaac, para leer y escribir (0x8000000000aac007)
+  El núcleo 0 escribe en 0xaac678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 17: Página en el marco 0xa9c, para leer y escribir (0x8000000000a9c007)
+  El núcleo 0 escribe en 0xa9c678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 18: Página en el marco 0xafc, para leer y escribir (0x8000000000afc007)
+  El núcleo 0 escribe en 0xafc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 19: Página en el marco 0xa3c, para leer y escribir (0x8000000000a3c007)
+  El núcleo 0 escribe en 0xa3c678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 20: Página en el marco 0xbbc, para leer y escribir (0x8000000000bbc007)
+  El núcleo 0 escribe en 0xbbc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 21: Página en el marco 0x8bc, para leer y escribir (0x80000000008bc007)
+  El núcleo 0 escribe en 0x8bc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 22: Página en el marco 0xebc, para leer y escribir (0x8000000000ebc007)
+  El núcleo 0 escribe en 0xebc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 23: Página en el marco 0x2bc, para leer y escribir (0x80000000002bc007)
+  El núcleo 0 escribe en 0x2bc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 24: Página en el marco 0x1abc, para leer y escribir (0x8000000001abc007)
+  El núcleo 0 escribe en 0x1abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 25: Página en el marco 0x2abc, para leer y escribir (0x8000000002abc007)
+  El núcleo 0 escribe en 0x2abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 26: Página en el marco 0x4abc, para leer y escribir (0x8000000004abc007)
+  El núcleo 0 escribe en 0x4abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 27: Página en el marco 0x8abc, para leer y escribir (0x8000000008abc007)
+  El núcleo 0 escribe en 0x8abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 28: Página en el marco 0x10abc, para leer y escribir (0x8000000010abc007)
+  El núcleo 0 escribe en 0x10abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 29: Página en el marco 0x20abc, para leer y escribir (0x8000000020abc007)
+  El núcleo 0 escribe en 0x20abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 30: Página en el marco 0x40abc, para leer y escribir (0x8000000040abc007)
+  El núcleo 0 escribe en 0x40abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 31: Página en el marco 0x80abc, para leer y escribir (0x8000000080abc007)
+  El núcleo 0 escribe en 0x80abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 32: Página en el marco 0x100abc, para leer y escribir (0x8000000100abc007)
+  El núcleo 0 escribe en 0x100abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 33: Página en el marco 0x200abc, para leer y escribir (0x8000000200abc007)
+  El núcleo 0 escribe en 0x200abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 34: Página en el marco 0x400abc, para leer y escribir (0x8000000400abc007)
+  El núcleo 0 escribe en 0x400abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 35: Página en el marco 0x800abc, para leer y escribir (0x8000000800abc007)
+  El núcleo 0 escribe en 0x800abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 36: Página en el marco 0x1000abc, para leer y escribir (0x8000001000abc007)
+  El núcleo 0 escribe en 0x1000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 37: Página en el marco 0x2000abc, para leer y escribir (0x8000002000abc007)
+  El núcleo 0 escribe en 0x2000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 38: Página en el marco 0x4000abc, para leer y escribir (0x8000004000abc007)
+  El núcleo 0 escribe en 0x4000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 39: Página en el marco 0x8000abc, para leer y escribir (0x8000008000abc007)
+  El núcleo 0 escribe en 0x8000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 40: Página en el marco 0x10000abc, para leer y escribir (0x8000010000abc007)
+  El núcleo 0 escribe en 0x10000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 41: Página en el marco 0x20000abc, para leer y escribir (0x8000020000abc007)
+  El núcleo 0 escribe en 0x20000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 42: Página en el marco 0x40000abc, para leer y escribir (0x8000040000abc007)
+  El núcleo 0 escribe en 0x40000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 43: Página en el marco 0x80000abc, para leer y escribir (0x8000080000abc007)
+  El núcleo 0 escribe en 0x80000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 44: Página en el marco 0x100000abc, para leer y escribir (0x8000100000abc007)
+  El núcleo 0 escribe en 0x100000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 45: Página en el marco 0x200000abc, para leer y escribir (0x8000200000abc007)
+  El núcleo 0 escribe en 0x200000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 46: Página en el marco 0x400000abc, para leer y escribir (0x8000400000abc007)
+  El núcleo 0 escribe en 0x400000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 47: Página en el marco 0x800000abc, para leer y escribir (0x8000800000abc007)
+  El núcleo 0 escribe en 0x800000abc678. Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 48: Tiene encendido un bit que tiene que estar a cero (0x8001000000abc007)
+tabla-1003/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1003: 0
+  Bit 7. La línea lleva a la tabla siguiente.
+  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 49: Tiene encendido un bit que tiene que estar a cero (0x8002000000abc007)
+tabla-1003/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1003: 0
+  Bit 7. La línea lleva a la tabla siguiente.
+  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 50: Tiene encendido un bit que tiene que estar a cero (0x8004000000abc007)
+tabla-1003/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1003: 0
+  Bit 7. La línea lleva a la tabla siguiente.
+  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 51: Tiene encendido un bit que tiene que estar a cero (0x8008000000abc007)
+tabla-1003/linea-359/bit-ps · Bit PS, de página grande, en la línea 359 del marco 0x1003: 0
+  Bit 7. La línea lleva a la tabla siguiente.
+  La línea 359 del PT tiene encendido un bit que tiene que estar a cero. El acceso se detiene y el sistema operativo recibe #PF con el código 0xf. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
+
+Si cambia el bit 52: Página en el marco 0xabc, para leer y escribir (0x8010000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 53: Página en el marco 0xabc, para leer y escribir (0x8020000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 54: Página en el marco 0xabc, para leer y escribir (0x8040000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 55: Página en el marco 0xabc, para leer y escribir (0x8080000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 56: Página en el marco 0xabc, para leer y escribir (0x8100000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 57: Página en el marco 0xabc, para leer y escribir (0x8200000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 58: Página en el marco 0xabc, para leer y escribir (0x8400000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 59: Página en el marco 0xabc, para leer y escribir (0x8800000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 60: Página en el marco 0xabc, para leer y escribir (0x9000000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 61: Página en el marco 0xabc, para leer y escribir (0xa000000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 62: Página en el marco 0xabc, para leer y escribir (0xc000000000abc007)
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
+
+Si cambia el bit 63: Página en el marco 0xabc, para leer, escribir y ejecutar (0xabc007)
+tabla-1003/linea-359/bit-xd · Bit XD, de no ejecutar, en la línea 359 del marco 0x1003: 0
+  Bit 63. Se puede ejecutar, si lo permiten también las demás tablas del camino.
+  El núcleo 0 escribe en 0xabc678: «x = 42». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]

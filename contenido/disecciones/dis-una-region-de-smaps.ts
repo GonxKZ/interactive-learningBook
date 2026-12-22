@@ -263,7 +263,8 @@ const diseccion: Diseccion = {
       tipo: 'controla',
       desde: 'region/permisos',
       hacia: 'de-quien/private-dirty',
-      explicacion: 'Con la `p`, quien escribe en una página compartida se lleva una copia, y la copia se cuenta aquí.',
+      explicacion:
+        'Con la `p`, quien escribe en una página compartida se lleva una copia, y la copia se cuenta aquí.',
     },
     {
       tipo: 'controla',
@@ -275,7 +276,8 @@ const diseccion: Diseccion = {
       tipo: 'transforma',
       desde: 'de-quien/shared-clean',
       hacia: 'de-quien/shared-dirty',
-      explicacion: 'En una región pedida con `MAP_SHARED`, al escribir en la página pasa de un montón al otro.',
+      explicacion:
+        'En una región pedida con `MAP_SHARED`, al escribir en la página pasa de un montón al otro.',
     },
     {
       tipo: 'alimenta',

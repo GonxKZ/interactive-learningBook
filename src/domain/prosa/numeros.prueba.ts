@@ -135,6 +135,8 @@ describe('los números como manda la RAE', () => {
     calla([
       'La clase 3 de MIT 6.172 lo recomienda.',
       'Se usa en los cursos 6.828 y 6.824.',
+      'Las prácticas de 6.828 escriben un núcleo.',
+      'Viene en los apuntes del 6.172.',
       'Es la asignatura 18.404 del instituto.',
     ]);
     expect(fragmentosDe(numeros, 'Son 6.172 fichas.')).toEqual(['6.172']);

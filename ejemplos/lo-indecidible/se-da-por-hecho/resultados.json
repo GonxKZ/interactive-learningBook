@@ -1,0 +1,28 @@
+{
+  "id": "lo-indecidible/se-da-por-hecho",
+  "huella": "d81049260818ba8f5fa10a7a85cde19ff7f0951c3d0cc365b81a8a55d6a468b0",
+  "huellas": {
+    "manifiesto": "b582a7ce49b17fbbcf386609f9a5125c3c78724837fb966d1409d87250ba30da",
+    "archivos": [
+      {
+        "nombre": "restas.c",
+        "huella": "dd48c876180004568a0c030eb0943cb9ebbbdbb1dbc5a7c93c11666bac68394b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:12.047Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "for c in gcc clang; do for n in 0 2; do $c -std=c23 -Wall -Wextra -O$n restas.c -o restas; echo \"$c -O$n: $(timeout 2 ./restas || echo 'sigue en marcha a los dos segundos')\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0: sigue en marcha a los dos segundos\ngcc -O2: sigue en marcha a los dos segundos\nclang -O0: sigue en marcha a los dos segundos\nclang -O2: se ha parado\n",
+      "errores": ""
+    }
+  ]
+}

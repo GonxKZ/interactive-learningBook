@@ -1,0 +1,19 @@
+{
+  "id": "pedir-y-devolver-memoria/llamadas",
+  "titulo": "Seis llamadas sueltas",
+  "archivos": [
+    "llamadas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlas todas",
+      "orden": "gcc -std=c23 llamadas.c -o llamadas && ./llamadas",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

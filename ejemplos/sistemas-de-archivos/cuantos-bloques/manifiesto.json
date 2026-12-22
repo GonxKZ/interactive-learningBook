@@ -1,0 +1,20 @@
+{
+  "id": "sistemas-de-archivos/cuantos-bloques",
+  "titulo": "Cuántos bloques gasta un archivo de cada tamaño",
+  "archivos": ["contar.sh"],
+  "pasos": [
+    {
+      "id": "de-1024",
+      "titulo": "Con bloques de 1024 bytes",
+      "orden": "bash contar.sh 1024 0 1 1024 1025 12288 12289 13312 274432 274433 275456 536576 536577 1000000 67383296 67383297 70000000",
+      "espera": { "clase": "exito", "salida": { "contiene": "12289 bytes: 14 bloques" } }
+    },
+    {
+      "id": "de-4096",
+      "titulo": "Con bloques de 4096 bytes",
+      "orden": "bash contar.sh 4096 0 1 4096 4097 49152 49153 66894 4243456 4243457 8437760 8437761 50000000",
+      "espera": { "clase": "exito", "salida": { "contiene": "66894 bytes: 18 bloques" } }
+    }
+  ],
+  "determinista": true
+}

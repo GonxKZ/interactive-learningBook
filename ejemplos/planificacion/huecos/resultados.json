@@ -1,0 +1,44 @@
+{
+  "id": "planificacion/huecos",
+  "huella": "b6ad5dd923aa1784d666e1a7e6860c56f244b7183cd954e8f495febb1529676e",
+  "huellas": {
+    "manifiesto": "5498328d5ddb987db8a9261b157ef420d868f1bf39a8147712cde107fd757a73",
+    "archivos": [
+      {
+        "nombre": "huecos.c",
+        "huella": "60818c07f151fb80c840d3a159c7d235caf5f9d681b951e65678a2c0f10baf6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:57:58.392Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 61.18
+  },
+  "pasos": [
+    {
+      "id": "uno",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 huecos.c -o huecos && ./huecos 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corro  2.9 ms y paro  3.0 ms\ncorro  3.0 ms y paro  3.0 ms\ncorro  3.0 ms y paro  3.0 ms\ncorro  3.0 ms y paro  3.0 ms\ncorro  3.0 ms y paro  3.0 ms\ncorro  3.0 ms y paro  3.0 ms\ncorro  3.0 ms y paro  3.0 ms\ncorro  3.0 ms y paro  3.0 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "./huecos 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corro  2.9 ms y paro  9.0 ms\ncorro  3.0 ms y paro  9.0 ms\ncorro  2.9 ms y paro  9.1 ms\ncorro  3.0 ms y paro  9.0 ms\ncorro  3.0 ms y paro  9.0 ms\ncorro  3.0 ms y paro  9.0 ms\ncorro  3.0 ms y paro  9.0 ms\ncorro  3.0 ms y paro  9.0 ms\n",
+      "errores": ""
+    }
+  ]
+}

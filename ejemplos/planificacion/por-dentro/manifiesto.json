@@ -1,0 +1,14 @@
+{
+  "id": "planificacion/por-dentro",
+  "titulo": "Qué planificador hay en este Linux",
+  "archivos": ["mira.sh"],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "La versión, el nombre de la función que elige y la ficha de una tarea",
+      "orden": "sh mira.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "pick_eevdf" } }
+    }
+  ],
+  "determinista": false
+}

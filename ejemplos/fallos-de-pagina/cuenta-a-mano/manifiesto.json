@@ -1,0 +1,14 @@
+{
+  "id": "fallos-de-pagina/cuenta-a-mano",
+  "titulo": "Fallos y marcos de un proceso que lee, escribe y se divide",
+  "archivos": ["cuenta.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 cuenta.c -o cuenta && ./cuenta | grep -v calentar",
+      "espera": { "clase": "exito", "salida": { "contiene": "6. el padre, en la segunda" } }
+    }
+  ],
+  "determinista": true
+}

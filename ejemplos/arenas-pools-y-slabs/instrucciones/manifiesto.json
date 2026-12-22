@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/instrucciones",
+  "titulo": "El camino rápido de la arena",
+  "archivos": [
+    "pedir.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -O2 -c pedir.c && objdump -d -M intel --no-show-raw-insn pedir.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pedir_48_bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

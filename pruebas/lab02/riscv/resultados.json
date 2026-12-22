@@ -1,0 +1,195 @@
+{
+  "semilla": 20260201,
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "llvmObjdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "interpreteIndependiente": {
+    "casos": 2000,
+    "instruccionesEjecutadas": 215433,
+    "diferencias": 0
+  },
+  "codificacionClang": {
+    "casos": 500,
+    "instruccionesComparadas": 46441,
+    "diferencias": 0,
+    "nota": "Se comparan las instrucciones RV32IMF expandidas con -mno-relax; para la pseudoinstrucción li con ceros bajos, el ensamblador del dominio usa lui+addi según la tabla del manual y LLVM a veces elige addi+slli."
+  },
+  "muestras": [
+    {
+      "indice": 0,
+      "instrucciones": 70,
+      "retiradas": 90,
+      "causaDeParada": "fin",
+      "huella": "dc27608058f9a167"
+    },
+    {
+      "indice": 1,
+      "instrucciones": 95,
+      "retiradas": 92,
+      "causaDeParada": "almacenamiento-desalineado",
+      "huella": "0bca59460dd6a372"
+    },
+    {
+      "indice": 2,
+      "instrucciones": 109,
+      "retiradas": 135,
+      "causaDeParada": "fin",
+      "huella": "4d61d1a277a14048"
+    },
+    {
+      "indice": 3,
+      "instrucciones": 35,
+      "retiradas": 31,
+      "causaDeParada": "fin",
+      "huella": "46fadf9c42cf7ea6"
+    },
+    {
+      "indice": 4,
+      "instrucciones": 139,
+      "retiradas": 159,
+      "causaDeParada": "fin",
+      "huella": "2e0c5a707443ebe8"
+    },
+    {
+      "indice": 5,
+      "instrucciones": 101,
+      "retiradas": 95,
+      "causaDeParada": "fin",
+      "huella": "3d7ec4e47d8ce2b1"
+    },
+    {
+      "indice": 6,
+      "instrucciones": 99,
+      "retiradas": 140,
+      "causaDeParada": "fin",
+      "huella": "991f5401b9c07fa0"
+    },
+    {
+      "indice": 7,
+      "instrucciones": 110,
+      "retiradas": 98,
+      "causaDeParada": "fin",
+      "huella": "b25668f07f22b932"
+    },
+    {
+      "indice": 8,
+      "instrucciones": 116,
+      "retiradas": 135,
+      "causaDeParada": "fin",
+      "huella": "27564a28efdd7a1d"
+    },
+    {
+      "indice": 9,
+      "instrucciones": 118,
+      "retiradas": 152,
+      "causaDeParada": "fin",
+      "huella": "203ac1a114a87ab0"
+    },
+    {
+      "indice": 10,
+      "instrucciones": 65,
+      "retiradas": 75,
+      "causaDeParada": "fin",
+      "huella": "377da8cbde421b92"
+    },
+    {
+      "indice": 11,
+      "instrucciones": 106,
+      "retiradas": 96,
+      "causaDeParada": "fin",
+      "huella": "ed8f4b004efcacab"
+    },
+    {
+      "indice": 12,
+      "instrucciones": 124,
+      "retiradas": 197,
+      "causaDeParada": "fin",
+      "huella": "6bd6dff168ac274d"
+    },
+    {
+      "indice": 13,
+      "instrucciones": 107,
+      "retiradas": 129,
+      "causaDeParada": "fin",
+      "huella": "c4e5a9ebaacdf3d9"
+    },
+    {
+      "indice": 14,
+      "instrucciones": 67,
+      "retiradas": 92,
+      "causaDeParada": "fin",
+      "huella": "5a805deb2bcc519b"
+    },
+    {
+      "indice": 15,
+      "instrucciones": 121,
+      "retiradas": 123,
+      "causaDeParada": "fin",
+      "huella": "0122df39364937a9"
+    },
+    {
+      "indice": 16,
+      "instrucciones": 130,
+      "retiradas": 154,
+      "causaDeParada": "fin",
+      "huella": "643f99de824a9a61"
+    },
+    {
+      "indice": 17,
+      "instrucciones": 59,
+      "retiradas": 63,
+      "causaDeParada": "fin",
+      "huella": "c6f99d47871e6d01"
+    },
+    {
+      "indice": 18,
+      "instrucciones": 106,
+      "retiradas": 143,
+      "causaDeParada": "fin",
+      "huella": "67897d4c5a456b0c"
+    },
+    {
+      "indice": 19,
+      "instrucciones": 101,
+      "retiradas": 91,
+      "causaDeParada": "fin",
+      "huella": "1e459096e6ac84f4"
+    },
+    {
+      "indice": 20,
+      "instrucciones": 76,
+      "retiradas": 73,
+      "causaDeParada": "fin",
+      "huella": "a2f7857368cb080e"
+    },
+    {
+      "indice": 21,
+      "instrucciones": 70,
+      "retiradas": 74,
+      "causaDeParada": "fin",
+      "huella": "99ec1ca11ed1549f"
+    },
+    {
+      "indice": 22,
+      "instrucciones": 106,
+      "retiradas": 98,
+      "causaDeParada": "fin",
+      "huella": "3768d440ef4beff2"
+    },
+    {
+      "indice": 23,
+      "instrucciones": 50,
+      "retiradas": 50,
+      "causaDeParada": "fin",
+      "huella": "318eb536422a08e0"
+    },
+    {
+      "indice": 24,
+      "instrucciones": 61,
+      "retiradas": 83,
+      "causaDeParada": "fin",
+      "huella": "b5be5253c0a485dd"
+    }
+  ]
+}

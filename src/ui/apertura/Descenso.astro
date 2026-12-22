@@ -1,12 +1,26 @@
 ---
 /** A la vuelta de la hoja: la película parada en sus seis sitios, grabada. Los dibujos los hace el motor, en tinta. */
+import type { ImageMetadata } from 'astro';
 import { PARADAS } from './paradas.ts';
+
+const GRABADOS = import.meta.glob<ImageMetadata>('./grabados/*.webp', { eager: true, import: 'default' });
+const grabado = (id: string, tema: 'claro' | 'oscuro'): string => {
+  const imagen = GRABADOS[`./grabados/${id}-${tema}.webp`];
+  if (imagen === undefined) throw new Error(`Falta el grabado de «${id}» en ${tema}`);
+  return `url('${imagen.src}')`;
+};
 ---
 
 <h2 id="descenso">El descenso, en seis grabados</h2>
 {PARADAS.map(({ id, titulo, texto }, i) => (
   <figure class="parada" data-lado={i % 2 === 0 ? 'izquierda' : 'derecha'}>
-    <div class="parada__grabado" data-parada={id} role="img" aria-label={titulo} />
+    <div
+      class="parada__grabado"
+      data-parada={id}
+      role="img"
+      aria-label={titulo}
+      style={`--claro:${grabado(id, 'claro')};--oscuro:${grabado(id, 'oscuro')}`}
+    />
     <figcaption>
       <b>{titulo}.</b> {texto}
     </figcaption>
@@ -16,13 +30,15 @@ import { PARADAS } from './paradas.ts';
 <h3>Lo que se ha cambiado para poder verlo</h3>
 <p>
   Entre pulsar la tecla y ver la frase, el ordenador ejecuta millones de instrucciones. Aquí se cuenta una
-  sola lectura de memoria, y mientras se baja hasta ella el reloj está parado: solo corre donde pasa algo.
+  sola lectura de memoria, y mientras se baja hasta ella el reloj está parado. Donde pasa algo, corre entre
+  180 y 1600 millones de veces más despacio que en la realidad.
 </p>
 <p>
   Los ocho bits de la H se han dibujado uno al lado de otro. En un chip de verdad están repartidos, y los
   fabricantes no publican dónde. La luz se dibuja más ancha de lo que es. De los electrones se ve, más o
-  menos, uno de cada cien, y van tan despacio que se pueden seguir con la vista. La forma de los condensadores
-  y la del transistor son ilustraciones, y lo que llevan dentro los armarios de la sala es inventado.
+  menos, uno de cada cien, y van tan despacio que se pueden seguir con la vista. La forma de los
+  condensadores, la del transistor y lo grueso que es el óxido son ilustraciones, y lo que llevan dentro los
+  armarios de la sala es inventado.
 </p>
 <p>
   Lo demás está a su tamaño: el teclado, la placa, los ocho chips, los bancos, las filas y la distancia entre

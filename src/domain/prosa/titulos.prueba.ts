@@ -1,7 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { titulo, tituloSinNivel } from './_pruebas/documentos.ts';
-import { fragmentosDe, hallazgosDe } from './_pruebas/revision.ts';
+import type { BloqueDePrueba } from './_pruebas/documentos.ts';
+import { dato, titulo, tituloSinNivel } from './_pruebas/documentos.ts';
+import type { Hallazgo } from './documento.ts';
+import { hallazgosDe as hallazgosEn } from './_pruebas/revision.ts';
+import type { Regla } from './regla.ts';
 import { titularConNumero, titulosConLaMismaHechura } from './titulos.ts';
+
+/** Los títulos de un texto que se lee de corrido: detrás del último hay un párrafo. */
+const hallazgosDe = (regla: Regla, ...titulos: readonly BloqueDePrueba[]): Hallazgo[] =>
+  hallazgosEn(regla, ...titulos, 'Un párrafo.');
+const fragmentosDe = (regla: Regla, ...titulos: readonly BloqueDePrueba[]): string[] =>
+  hallazgosDe(regla, ...titulos).map(({ fragmento }) => fragmento);
+
+describe('títulos de un archivo de datos', () => {
+  it('no se comparan, porque los pasos de un ejemplo no son un índice', () => {
+    const pasos = ['Con dos hilos', 'Con tres hilos', 'Con seis hilos'].map((texto) => titulo(2, texto));
+    expect(hallazgosEn(titularConNumero, ...pasos, dato('Un campo.'))).toEqual([]);
+    expect(hallazgosEn(titulosConLaMismaHechura, ...pasos, dato('Un campo.'))).toEqual([]);
+    expect(fragmentosDe(titulosConLaMismaHechura, ...pasos)).toHaveLength(2);
+  });
+
+  it('el molde inglés se ve en uno solo', () => {
+    expect(hallazgosEn(titularConNumero, titulo(2, 'Dos archivos, un objeto'))).toHaveLength(1);
+  });
+});
 
 describe('títulos que se apoyan en un número', () => {
   it('avisa del molde de titular inglés «N cosas, M cosas» y de «N maneras de», aunque sean pocos', () => {

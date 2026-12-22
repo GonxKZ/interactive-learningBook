@@ -1,8 +1,9 @@
 /**
  * Los títulos de un texto vistos juntos: los que se apoyan en un número y los que se parecen entre sí.
- * Cuentan todos los títulos del documento, también los de las notas, las tablas y los ejercicios.
+ * Cuentan todos los títulos del documento, también los de las notas, las tablas y los ejercicios. En un
+ * archivo de datos no se comparan: los pasos de un ejemplo o las escenas de un laboratorio no son un índice.
  */
-import { citar } from './buscar.ts';
+import { citar, seLeeDeCorrido } from './buscar.ts';
 import { palabras } from './frases.ts';
 import type { BloqueLeido, Marca, Regla } from './regla.ts';
 
@@ -50,7 +51,8 @@ export const titularConNumero: Regla = {
       const texto = sinOrden(bloque);
       return MOLDE_INGLES.test(texto) || N_MANERAS.test(texto) || CON_NUMERO.test(texto);
     });
-    const demasiados = conNumero.length >= 2 && conNumero.length * 5 > titulos.length;
+    const demasiados =
+      seLeeDeCorrido(bloques) && conNumero.length >= 2 && conNumero.length * 5 > titulos.length;
     return conNumero.flatMap((bloque): Marca[] => {
       const texto = sinOrden(bloque);
       const tramo = entero(bloque);
@@ -137,6 +139,7 @@ export const titulosConLaMismaHechura: Regla = {
   arreglo:
     'Cambia alguno para que diga lo que se aprende allí: «Un nombre de dentro oculta al de fuera» en vez de otro «Cuando…».',
   buscar: (bloques) => {
+    if (!seLeeDeCorrido(bloques)) return [];
     const titulos = titulosDe(bloques);
     const porHechura = new Map<string, BloqueLeido[]>();
     for (const bloque of titulos) {

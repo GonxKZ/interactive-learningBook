@@ -117,7 +117,11 @@ describe('los números como manda la RAE', () => {
   it('una versión, un apartado o una dirección no son decimales ni millares', () => {
     calla([
       'GCC 15.2 y Clang 21.1 lo aceptan.',
+      'Con GCC 15.2.0 no pasa.',
       'El apartado 6.7.9 lo cuenta.',
+      'Lo dice en 6.5.6.',
+      'Lo prohíbe el párrafo 6.5.6.100.',
+      'Está en la dirección 0x7fff 1000.',
       'Desde Linux 2.6.100 va mejor.',
       'La versión 2.100 lo arregla.',
       'Las versiones 2.100 y siguientes.',

@@ -1,0 +1,26 @@
+---
+/** Los apartados que usan una fórmula o una secuencia, para volver a donde se explica. */
+import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceObligatorio } from './alcance.ts';
+import { apariciones } from './consultas.ts';
+import Lugar from './en-linea/Lugar.astro';
+
+interface Props {
+  elemento: Elemento;
+}
+const { elemento } = Astro.props;
+const lugares = apariciones(alcanceObligatorio(Astro.locals, 'DondeSale').libro, elemento);
+---
+
+{lugares.length > 0 && (
+  <nav class="ed-donde-sale" aria-label="Dónde se explica">
+    <h2>Dónde se explica</h2>
+    <ul>
+      {lugares.map((lugar) => (
+        <li>
+          <Lugar elemento={lugar} />
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

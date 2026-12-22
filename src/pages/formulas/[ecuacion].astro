@@ -1,0 +1,29 @@
+---
+/** Una fórmula a solas: la misma lámina que en su capítulo, y los apartados en los que se explica. */
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import DondeSale from '#ui/editorial/DondeSale.astro';
+import Ecuacion from '#ui/editorial/Ecuacion.astro';
+import Editorial from '#ui/editorial/Editorial.astro';
+
+export async function getStaticPaths() {
+  const { ecuaciones } = (await abrirLibro()).contenido;
+  return [...ecuaciones.values()].map(({ id }) => ({ params: { ecuacion: id } }));
+}
+
+const { ecuacion: id } = Astro.params;
+const libro = await abrirLibro();
+const ecuacion = [...libro.contenido.ecuaciones.values()].find((una) => una.id === id);
+if (ecuacion === undefined) throw new Error(`No hay ninguna fórmula «${id}».`);
+---
+
+<Documento titulo={ecuacion.titulo} descripcion={ecuacion.seLee} estilos={[volumenesCss]}>
+  <main id="texto" class="hoja" tabindex="-1">
+    <h1 class="solo-lectores">{ecuacion.titulo}</h1>
+    <Editorial libro={libro}>
+      <Ecuacion id={ecuacion.id} />
+      <DondeSale elemento={`ecuacion:${ecuacion.id}`} />
+    </Editorial>
+  </main>
+</Documento>

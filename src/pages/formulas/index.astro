@@ -1,0 +1,58 @@
+---
+/** Todas las fórmulas del libro, por orden alfabético, cada una con cómo se lee. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import volumenesCss from '#ui/armazon/volumenes.css?inline';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import { dibujarSuelta } from '#ui/editorial/ecuacion/formula.ts';
+import '#ui/estilo/formulas.css';
+
+const ecuaciones = [...(await abrirLibro()).contenido.ecuaciones.values()].sort((una, otra) =>
+  una.titulo.localeCompare(otra.titulo, 'es'),
+);
+---
+
+<Documento
+  titulo="Fórmulas"
+  descripcion="Las fórmulas del libro, con cómo se lee cada una."
+  estilos={[volumenesCss]}
+>
+  <main id="texto" class="hoja" tabindex="-1">
+    <header class="portadilla">
+      <h1>Fórmulas</h1>
+      <p class="resumen">
+        En la página de cada una, los símbolos llevan su nombre escrito al lado. Se tira de cualquiera y se ve
+        qué le pasa al resultado.
+      </p>
+    </header>
+    <ol class="entradas">
+      {ecuaciones.map((ecuacion) => (
+        <li class="entrada">
+          <div>
+            <h2>
+              <a href={direccionDe(`ecuacion:${ecuacion.id}`, import.meta.env.BASE_URL)}>{ecuacion.titulo}</a>
+            </h2>
+            <div class="formula" set:html={dibujarSuelta(ecuacion.tex)} />
+            <p>{ecuacion.seLee}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Documento>
+
+<style>
+  .formula {
+    margin-block: var(--e4);
+    text-align: start;
+  }
+
+  .formula :global(.katex-display) {
+    margin: 0;
+    text-align: start;
+  }
+
+  .formula :global(.katex-display > .katex) {
+    text-align: start;
+  }
+</style>

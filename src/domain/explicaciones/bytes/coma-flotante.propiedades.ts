@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { corto, decodificar, exacto, redondear, vecino } from './coma-flotante.ts';
 import { leerDecimal } from './decimal.ts';
 import { FLOTANTES } from './formatos.ts';
@@ -48,13 +49,13 @@ describe('coma flotante', () => {
   test.prop(
     [fc.double({ noNaN: true, noDefaultInfinity: true }), fc.constantFrom('float16', 'float32', 'float64')],
     {
-      numRuns: 1000,
+      numRuns: casos(1000),
     },
   )('redondea como el procesador', (valor, uno) => {
     expect(redondeado(todasLasCifras(valor), uno)).toBe(DE_LA_MAQUINA[uno]?.(valor));
   });
 
-  test.prop([finito], { numRuns: 1000 })(
+  test.prop([finito], { numRuns: casos(1000) })(
     'las cifras exactas y las justas vuelven al mismo patrón',
     ({ uno, patron }) => {
       const { negativo, mantisa, exponente } = decodificar(patron, FLOTANTES[uno]);

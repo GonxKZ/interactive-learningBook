@@ -190,7 +190,7 @@ describe('<Predice>', () => {
     expect(html).toContain('href="/glosario/ambito/"');
     // MDX mete en un párrafo la opción escrita en varias líneas: dentro de un botón no puede ir.
     const opciones = html.matchAll(
-      /<button type="button" class="ed-marcable ed-opcion" aria-pressed="false" data-acierta="(\w+)" disabled><svg[\s\S]*?<\/svg><span class="ed-opcion-texto">([\s\S]*?)<\/span><\/button>/gu,
+      /<button type="button" class="ed-marcable ed-apuesta-opcion" aria-pressed="false" data-acierta="(\w+)" disabled><svg[\s\S]*?<\/svg><span class="ed-apuesta-opcion-texto">([\s\S]*?)<\/span><\/button>/gu,
     );
     expect([...opciones].map(([, acierta, texto]) => [acierta, texto?.trim()])).toEqual([
       ['false', 'Desde su línea'],

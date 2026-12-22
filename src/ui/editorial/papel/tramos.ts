@@ -59,14 +59,18 @@ export interface Tramo {
 }
 
 export function tramosDe(html: string): readonly Tramo[] {
-  return bloquesDe(html).reduce<readonly Tramo[]>((tramos, bloque) => {
+  const tramos = bloquesDe(html).reduce<readonly Tramo[]>((hechos, bloque) => {
     const lineas = lineasDe(bloque);
-    const ultimo = tramos.at(-1);
+    const ultimo = hechos.at(-1);
     // Lo que no ocupa nada, como una hoja de estilos, abre el tramo de lo que viene detrás.
     const cabe = ultimo !== undefined && lineas > 0 && ultimo.lineas + lineas <= LINEAS_POR_HOJA;
-    if (ultimo === undefined || !(cabe || ultimo.lineas === 0)) return [...tramos, { html: bloque, lineas }];
-    return [...tramos.slice(0, -1), { html: ultimo.html + bloque, lineas: ultimo.lineas + lineas }];
+    if (ultimo === undefined || !(cabe || ultimo.lineas === 0)) return [...hechos, { html: bloque, lineas }];
+    return [...hechos.slice(0, -1), { html: ultimo.html + bloque, lineas: ultimo.lineas + lineas }];
   }, []);
+  // Si no viene nada detrás, como con el módulo de un componente que cierra el texto, va con lo de antes.
+  const [penultimo, ultimo] = tramos.slice(-2);
+  if (penultimo === undefined || ultimo?.lineas !== 0) return tramos;
+  return [...tramos.slice(0, -2), { html: penultimo.html + ultimo.html, lineas: penultimo.lineas }];
 }
 
 /**

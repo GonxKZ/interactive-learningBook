@@ -52,11 +52,6 @@
   .ed-ejercicio {
     overflow-wrap: break-word;
   }
-  /* Una línea de código larga se desplaza en su sitio, también bajo una solapa. */
-  .ed-ejercicio pre {
-    max-width: 100%;
-    overflow-x: auto;
-  }
 
   /* Tres renglones, y más si hacen falta. */
   .ed-respuesta {

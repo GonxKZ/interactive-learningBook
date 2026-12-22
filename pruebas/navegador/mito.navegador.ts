@@ -21,7 +21,7 @@ async function abrir(pagina: Page, ancho = 1024): Promise<Locator> {
   await abrirConModulos(pagina, cuerpo);
   const mito = pagina.locator('#mito-10');
   // Si ya se apostó, el botón deja de responder pero no se desactiva: conserva el foco.
-  await expect(mito.locator('.ed-opcion').first()).not.toHaveAttribute('disabled');
+  await expect(mito.locator('.ed-apuesta-opcion').first()).not.toHaveAttribute('disabled');
   return mito;
 }
 
@@ -72,7 +72,7 @@ test('se ve cómo se rasga: los dos pedazos se mueven hasta quedarse quietos', a
   await tira.scrollIntoViewIfNeeded();
   // Los pedazos que se están moviendo un par de imágenes después de apostar, y dónde van.
   const enMarcha = await tira.evaluate(async (papel) => {
-    papel.closest('ed-mito')?.querySelector<HTMLButtonElement>('.ed-opcion')?.click();
+    papel.closest('ed-mito')?.querySelector<HTMLButtonElement>('.ed-apuesta-opcion')?.click();
     const imagen = () => new Promise(requestAnimationFrame);
     while (papel.dataset['rota'] === undefined) await imagen();
     await imagen();
@@ -121,7 +121,8 @@ test('cada palabra queda entera en su pedazo, también si cambian el ancho o la 
 test('cabe en todos los anchos, apostado y abierto del todo', async ({ page }) => {
   for (const ancho of [320, 390, 768, 1024, 1440, 1920]) {
     const mito = await abrir(page, ancho);
-    if ((await mito.locator('[data-rota]').count()) === 0) await mito.locator('.ed-opcion').first().click();
+    if ((await mito.locator('[data-rota]').count()) === 0)
+      await mito.locator('.ed-apuesta-opcion').first().click();
     for (const tira of await mito.locator('[data-tira]').all()) await tira.scrollIntoViewIfNeeded();
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(sobra, `a ${String(ancho)} px`).toBeLessThanOrEqual(0);
@@ -143,7 +144,7 @@ test('sin fallos de accesibilidad, antes y después de apostar, en los dos temas
       expect(violations).toEqual([]);
     };
     await analizar();
-    await mito.locator('.ed-opcion').first().click();
+    await mito.locator('.ed-apuesta-opcion').first().click();
     await analizar();
     await page.evaluate(() => {
       sessionStorage.clear();

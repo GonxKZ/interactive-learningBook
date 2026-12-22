@@ -194,7 +194,7 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
 }) => {
   await abrirPractica(page, 390);
   const goto = page.locator('#prediccion-etiqueta-de-goto');
-  const opciones = goto.locator('button.ed-opcion');
+  const opciones = goto.locator('button.ed-apuesta-opcion');
   const resultado = goto.locator('[data-resultado]');
   await expect(opciones.first()).toBeEnabled();
   await expect(goto.locator('details')).not.toHaveAttribute('open');
@@ -211,7 +211,7 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
   await expect(resultado).toHaveText(/^No es esa/u);
 
   // Con el teclado; aquí la buena la decide lo que escribió el programa.
-  const eco = page.locator('#prediccion-eco button.ed-opcion').nth(1);
+  const eco = page.locator('#prediccion-eco button.ed-apuesta-opcion').nth(1);
   await eco.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#prediccion-eco [data-resultado]')).toHaveText('Aciertas.');
@@ -300,7 +300,7 @@ test('las predicciones y las tablas, sin fallos de accesibilidad antes y despué
       await abrirPractica(page, ancho);
       expect(await revisar(), `${tema}, ${ancho}, en reposo`).toEqual([]);
       for (const prediccion of await page.locator('ed-predice').all())
-        await prediccion.locator('button.ed-opcion').first().click();
+        await prediccion.locator('button.ed-apuesta-opcion').first().click();
       await page
         .locator('ed-comparativa')
         .nth(1)

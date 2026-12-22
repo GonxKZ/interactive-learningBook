@@ -36,10 +36,10 @@
     margin: 0;
     break-inside: avoid;
   }
-  .ed-opcion {
+  .ed-apuesta-opcion {
     width: 100%;
   }
-  :is(.ed-opcion, .ed-apuesta-pregunta, .ed-desenlace) code:not(figure code) {
+  :is(.ed-apuesta-opcion, .ed-apuesta-pregunta, .ed-desenlace) code:not(figure code) {
     padding: 0 0.2em;
     font: 0.9em / 1 var(--letra-codigo);
     border-radius: var(--radio);
@@ -86,11 +86,11 @@
   .ed-desenlace-resultado {
     color: var(--acento);
   }
-  :is(.ed-opcion, .ed-apuesta-pregunta, .ed-desenlace) code:not(figure code) {
+  :is(.ed-apuesta-opcion, .ed-apuesta-pregunta, .ed-desenlace) code:not(figure code) {
     background: var(--papel-hundido);
   }
   /* Lo que no se ha marcado y no era se queda atrás. */
-  [data-apostado] .ed-opcion[aria-pressed='false']:not([data-acierta='true']) {
+  [data-apostado] .ed-apuesta-opcion[aria-pressed='false']:not([data-acierta='true']) {
     color: var(--tinta-secundaria);
   }
   .ed-otra-vez button {

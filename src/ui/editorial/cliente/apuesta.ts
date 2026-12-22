@@ -42,7 +42,7 @@ function resultadoDe(elegida: HTMLButtonElement, botones: readonly HTMLButtonEle
 
 /** Pone en marcha los botones de una predicción o de un mito. `raiz` es su elemento personalizado. */
 export function prepararApuesta(raiz: HTMLElement, { alApostar, alOlvidar }: Reaccion = {}): void {
-  const botones = [...raiz.querySelectorAll<HTMLButtonElement>('button.ed-opcion')];
+  const botones = [...raiz.querySelectorAll<HTMLButtonElement>('button.ed-apuesta-opcion')];
   const resultado = raiz.querySelector('[data-resultado]');
   const respuesta = raiz.querySelector<HTMLDetailsElement>('details[data-respuesta]');
   const elemento = raiz.querySelector<HTMLElement>('[data-elemento]')?.dataset['elemento'] ?? '';
@@ -67,7 +67,7 @@ export function prepararApuesta(raiz: HTMLElement, { alApostar, alOlvidar }: Rea
   pintar(null);
   raiz.addEventListener('click', ({ target }) => {
     if (!(target instanceof Element)) return;
-    const boton = target.closest<HTMLButtonElement>('button.ed-opcion');
+    const boton = target.closest<HTMLButtonElement>('button.ed-apuesta-opcion');
     if (boton !== null && raiz.contains(boton) && !raiz.hasAttribute('data-apostado')) {
       apostar(boton, false);
       const { acierta } = boton.dataset;

@@ -202,9 +202,7 @@ describe('lo que descubre cada escena', () => {
     const { estado } = enEscena('amable', 12);
     const adelantar = (quien: string, cuanto: number): Estado => ({
       ...estado,
-      tareas: estado.tareas.map((una) =>
-        una.nombre === quien ? { ...una, virtual: una.virtual + cuanto } : una,
-      ),
+      tareas: estado.tareas.map((una) => ({ ...una, virtual: una.nombre === quien ? cuanto : 0 })),
     });
     expect(contestar('amable', adelantar('A', 48_001))).toBe(0);
     expect(contestar('amable', adelantar('A', 48_000))).toBe(1);

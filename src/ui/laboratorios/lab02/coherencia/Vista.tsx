@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { mesaDeCoherencia } from '#dominio/laboratorios/lab02/coherencia/mesa.ts';
 import { memoriaAlDia, NOMBRES_DE_PROTOCOLO } from '#dominio/laboratorios/lab02/coherencia/piezas.ts';
 import {
@@ -18,12 +18,13 @@ import type {
 import type { Dato, LineaDeMemoria } from '#dominio/laboratorios/lab02/coherencia/tipos.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
-import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { AtributosDePieza, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
   aQueNucleo,
   carrilesDe,
   casillasDe,
   hiloDe,
+  llegadasDe,
   sinUsar,
   tendidosDe,
   vaApilada,
@@ -40,11 +41,30 @@ import {
 } from './programas-escritos.ts';
 
 type Props = PropsDeVista<typeof mesaDeCoherencia>;
+type Tocar = (id: string) => Partial<AtributosDePieza>;
 type ParaDibujar = Pick<Props, 'estado' | 'anterior' | 'pieza'>;
+type Quieto = Pick<Props, 'estado'> & { readonly pieza: Tocar };
 type Medidas = CSSProperties & Readonly<Record<`--${string}`, number | string>>;
 
 /** Las medidas que la hoja de estilos necesita saber de una pieza. */
 const con = (medidas: Medidas): Medidas => medidas;
+
+/** Cuándo cambia lo que no espera a ningún mensaje, y cuándo acaba de llegar todo. */
+const A_MEDIAS = 0.5;
+const AL_FINAL = 0.95;
+
+/** Lo que se dibuja sin que se pueda tocar. */
+const INERTE: Tocar = () => ({});
+
+/**
+ * Lo que había, encima de lo que hay, hasta que llega lo que viaja. A medio paso una caché tiene que enseñar todavía
+ * lo suyo: el mensaje va de camino.
+ */
+const Antes = ({ hasta, children }: { readonly hasta: number; readonly children: ReactNode }) => (
+  <div className="coh-antes" style={con({ '--hasta': hasta })} aria-hidden>
+    {children}
+  </div>
+);
 
 /** Las casillas de una línea, con su número o, si no se sabe, en blanco. */
 function Casillas({
@@ -54,7 +74,7 @@ function Casillas({
   linea,
   datos,
   viejas,
-}: Pick<Props, 'estado' | 'pieza'> & {
+}: Quieto & {
   readonly id: string;
   readonly linea: number;
   readonly datos: readonly Dato[];
@@ -93,27 +113,26 @@ const Lapiz = () => (
 );
 
 /** La copia de una línea: la hoja con su letra, sus casillas, el lápiz y la esquina doblada. */
-function Hoja({
+function LaHoja({
   estado,
-  anterior,
   pieza,
   nucleo,
   linea,
   deCamino = null,
-}: ParaDibujar & {
+  children,
+}: Quieto & {
   readonly nucleo: number;
   readonly linea: number;
   /** Los datos que lleva, si va dentro de un mensaje. */
   readonly deCamino?: readonly Dato[] | null;
+  readonly children?: ReactNode;
 }) {
   const id = `nucleo-${nucleo}/linea-${linea}`;
   const copia = estado.sistema.copias[nucleo]?.[linea];
-  const antes = anterior?.sistema.copias[nucleo]?.[linea] ?? copia;
-  if (copia === undefined || antes === undefined) return null;
+  if (copia === undefined) return null;
   const vale = deCamino !== null || sePuedeLeer(copia.estado);
   const datos = deCamino ?? copia.datos;
   const atrasada = vale && deCamino === null && !memoriaAlDia(estado, linea) && copia.estado !== 'S';
-  const cae = deCamino === null && !vale && sePuedeLeer(antes.estado);
   return (
     <div
       className="coh-hoja"
@@ -121,7 +140,6 @@ function Hoja({
       data-vacia={datos === null ? '' : undefined}
       data-caducada={!vale && datos !== null ? '' : undefined}
       data-atrasa={atrasada ? '' : undefined}
-      data-cae={cae ? '' : undefined}
       data-de-camino={deCamino === null ? undefined : ''}
       {...pieza(id)}
     >
@@ -132,15 +150,60 @@ function Hoja({
         <Casillas estado={estado} pieza={pieza} id={id} linea={linea} datos={datos} viejas={() => !vale} />
       )}
       {deCamino === null && estaSola(copia.estado) && <Lapiz />}
+      {children}
     </div>
   );
 }
 
-function Programa({ estado, pieza, nucleo }: Pick<Props, 'estado' | 'pieza'> & { readonly nucleo: number }) {
-  const { configuracion, empezadas, sistema } = estado;
+/** Las líneas que van dentro de un mensaje hacia un núcleo, o que acaban de salir de él. */
+const enVueloDe = ({ sistema }: Props['estado'], nucleo: number): ReadonlySet<number> =>
+  new Set(
+    sistema.mensajes.flatMap((mensaje) => {
+      const quien =
+        mensaje.clase === 'Datos' ? aQueNucleo(mensaje) : mensaje.datos === null ? null : mensaje.de;
+      return quien === nucleo ? [mensaje.linea] : [];
+    }),
+  );
+
+/** Una hoja en la bandeja de su núcleo. Si este paso la cambia, se ve la de antes hasta que llega el mensaje. */
+function Hoja({
+  estado,
+  anterior,
+  pieza,
+  nucleo,
+  linea,
+  hasta,
+}: ParaDibujar & { readonly nucleo: number; readonly linea: number; readonly hasta: number }) {
+  const [copia, antes] = [estado, anterior].map((uno) => uno?.sistema.copias[nucleo]?.[linea]);
+  const cambia =
+    anterior !== null &&
+    (copia?.estado !== antes?.estado || copia?.datos !== antes?.datos) &&
+    // Si venía dentro de un mensaje, es ella la que se mueve.
+    !enVueloDe(anterior, nucleo).has(linea);
+  return (
+    <LaHoja estado={estado} pieza={pieza} nucleo={nucleo} linea={linea}>
+      {cambia && (
+        <Antes hasta={hasta}>
+          <LaHoja estado={anterior} pieza={INERTE} nucleo={nucleo} linea={linea} />
+        </Antes>
+      )}
+    </LaHoja>
+  );
+}
+
+function Programa({
+  configuracion,
+  pieza,
+  nucleo,
+  hechas,
+  enMarcha,
+}: Pick<Props, 'configuracion'> & {
+  readonly pieza: Tocar;
+  readonly nucleo: number;
+  readonly hechas: number;
+  readonly enMarcha: boolean;
+}) {
   const programa = configuracion.programas[nucleo] ?? [];
-  const hechas = empezadas[nucleo] ?? 0;
-  const enMarcha = sistema.enCurso?.nucleo === nucleo;
   if (programa.length === 0) return <p className="coh-programa coh-programa--vacio">no hace nada</p>;
   return (
     <ol className="coh-programa" {...pieza(`nucleo-${nucleo}/programa`)}>
@@ -158,29 +221,60 @@ function Programa({ estado, pieza, nucleo }: Pick<Props, 'estado' | 'pieza'> & {
   );
 }
 
-function Nucleo({ estado, anterior, pieza, nucleo }: ParaDibujar & { readonly nucleo: number }) {
-  const { configuracion, sistema, leido } = estado;
-  const espera = sistema.enCurso?.nucleo === nucleo;
-  const ultimo = leido[nucleo] ?? null;
-  const enVuelo = new Set(
-    sistema.mensajes.flatMap((mensaje) => {
-      const quien =
-        mensaje.clase === 'Datos' ? aQueNucleo(mensaje) : mensaje.datos === null ? null : mensaje.de;
-      return quien === nucleo ? [mensaje.linea] : [];
-    }),
-  );
+/** El número del núcleo, lo último que ha leído y su programa, con el paso en el que está. */
+function Cabeza({
+  estado,
+  pieza,
+  nucleo,
+  hechas,
+  enMarcha,
+}: Quieto & { readonly nucleo: number; readonly hechas: number; readonly enMarcha: boolean }) {
+  const ultimo = estado.leido[nucleo] ?? null;
   return (
-    <div className="coh-nucleo" data-espera={espera ? '' : undefined} {...pieza(`nucleo-${nucleo}`)}>
+    <div className="coh-cabeza">
       <p className="coh-nombre">
-        <span>
-          <span className="coh-nombre__entero">Núcleo </span>
-          {nucleo}
-        </span>
+        <span>Núcleo {nucleo}</span>
         <span className="coh-registro">
           r <b>{ultimo === null ? '–' : numeroEscrito(ultimo.dato.valor)}</b>
         </span>
       </p>
-      <Programa estado={estado} pieza={pieza} nucleo={nucleo} />
+      <Programa
+        configuracion={estado.configuracion}
+        pieza={pieza}
+        nucleo={nucleo}
+        hechas={hechas}
+        enMarcha={enMarcha}
+      />
+    </div>
+  );
+}
+
+function Nucleo({
+  estado,
+  anterior,
+  pieza,
+  nucleo,
+  llegadas,
+}: ParaDibujar & { readonly nucleo: number; readonly llegadas: ReadonlyMap<string, number> }) {
+  const { configuracion, sistema, empezadas } = estado;
+  const espera = sistema.enCurso?.nucleo === nucleo;
+  const hechas = empezadas[nucleo] ?? 0;
+  // Acaba en este paso: hasta que no llega la línea, sigue esperando y no ha leído nada.
+  const acaba =
+    anterior !== null &&
+    !espera &&
+    (anterior.sistema.enCurso?.nucleo === nucleo || anterior.empezadas[nucleo] !== hechas);
+  const enVuelo = enVueloDe(estado, nucleo);
+  return (
+    <div className="coh-nucleo" data-espera={espera ? '' : undefined} {...pieza(`nucleo-${nucleo}`)}>
+      <Cabeza estado={estado} pieza={pieza} nucleo={nucleo} hechas={hechas} enMarcha={espera} />
+      {acaba && (
+        <Antes hasta={AL_FINAL}>
+          <Cabeza estado={anterior} pieza={INERTE} nucleo={nucleo} hechas={hechas} enMarcha />
+          <span className="coh-espera">espera</span>
+        </Antes>
+      )}
+      {espera && <span className="coh-espera">espera</span>}
       <div className="coh-bandeja">
         {sistema.memoria.map((_, linea) =>
           enVuelo.has(linea) ? (
@@ -193,6 +287,7 @@ function Nucleo({ estado, anterior, pieza, nucleo }: ParaDibujar & { readonly nu
               pieza={pieza}
               nucleo={nucleo}
               linea={linea}
+              hasta={llegadas.get(`nucleo-${nucleo}/linea-${linea}`) ?? A_MEDIAS}
             />
           ),
         )}
@@ -213,11 +308,13 @@ function Volante({
   const { mensaje, alto, sale, llegan } = tendido;
   const { numero, clase, de, linea, datos, exclusiva, acuses } = mensaje;
   const id = `mensaje-${numero}`;
+  const nuevo = anterior !== null && !anterior.sistema.mensajes.some((otro) => otro.numero === numero);
   const suya = clase === 'Datos' ? aQueNucleo(mensaje) : de === 'memoria' ? null : de;
   return (
     <>
       <svg
         className="coh-hilo"
+        data-nuevo={nuevo ? '' : undefined}
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         aria-hidden
@@ -230,6 +327,7 @@ function Volante({
           key={lugar}
           className="coh-punta"
           data-va={lugar === 'memoria' ? 'abajo' : 'arriba'}
+          data-nuevo={nuevo ? '' : undefined}
           style={con({ '--x': `${x}%` })}
           {...relacion(id, lugar === 'memoria' ? 'memoria' : `nucleo-${lugar}`)}
         />
@@ -255,14 +353,7 @@ function Volante({
               viejas={() => false}
             />
           ) : (
-            <Hoja
-              estado={estado}
-              anterior={anterior}
-              pieza={pieza}
-              nucleo={suya}
-              linea={linea}
-              deCamino={datos}
-            />
+            <LaHoja estado={estado} pieza={pieza} nucleo={suya} linea={linea} deCamino={datos} />
           ))}
       </div>
     </>
@@ -322,7 +413,31 @@ function Apunte({ estado, linea }: { readonly estado: Props['estado']; readonly 
   );
 }
 
-function Memoria({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+/** La hoja de una línea en la memoria, con el apunte de quién la tiene. */
+function LaLinea({ estado, pieza, linea }: Quieto & { readonly linea: number }) {
+  const una = estado.sistema.memoria[linea];
+  if (una === undefined) return null;
+  return (
+    <div className="coh-linea" data-atrasada={memoriaAlDia(estado, linea) ? undefined : ''}>
+      <Casillas
+        estado={estado}
+        pieza={pieza}
+        id={`memoria/linea-${linea}`}
+        linea={linea}
+        datos={una.datos}
+        viejas={(variable, sitio) => una.datos[sitio]?.version !== estado.sistema.vigente[variable]?.version}
+      />
+      <Apunte estado={estado} linea={una} />
+    </div>
+  );
+}
+
+function Memoria({
+  estado,
+  anterior,
+  pieza,
+  llegadas,
+}: ParaDibujar & { readonly llegadas: ReadonlyMap<string, number> }) {
   const { configuracion, sistema } = estado;
   return (
     <div className="coh-memoria" {...pieza('memoria')}>
@@ -330,24 +445,23 @@ function Memoria({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
         {configuracion.protocolo === 'directorio' ? 'Memoria y directorio' : 'Memoria'}
       </p>
       <div className="coh-archivo" style={con({ '--lineas': sistema.memoria.length })}>
-        {sistema.memoria.map((una, linea) => (
-          <div
-            key={linea}
-            className="coh-linea"
-            data-atrasada={memoriaAlDia(estado, linea) ? undefined : ''}
-            {...pieza(`memoria/linea-${linea}`)}
-          >
-            <Casillas
-              estado={estado}
-              pieza={pieza}
-              id={`memoria/linea-${linea}`}
-              linea={linea}
-              datos={una.datos}
-              viejas={(variable, sitio) => una.datos[sitio]?.version !== sistema.vigente[variable]?.version}
-            />
-            <Apunte estado={estado} linea={una} />
-          </div>
-        ))}
+        {sistema.memoria.map((_, linea) => {
+          const id = `memoria/linea-${linea}`;
+          const cambia =
+            anterior !== null &&
+            (anterior.sistema.memoria[linea] !== sistema.memoria[linea] ||
+              memoriaAlDia(anterior, linea) !== memoriaAlDia(estado, linea));
+          return (
+            <div key={linea} className="coh-sitio" {...pieza(id)}>
+              <LaLinea estado={estado} pieza={pieza} linea={linea} />
+              {cambia && (
+                <Antes hasta={llegadas.get(id) ?? AL_FINAL}>
+                  <LaLinea estado={anterior} pieza={INERTE} linea={linea} />
+                </Antes>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -414,6 +528,7 @@ function Tabla({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 
 function Vista({ estado, anterior, paso, pieza, relacion }: Props) {
   const { programas } = estado.configuracion;
+  const llegadas = llegadasDe(anterior === null ? [] : viajesDe(anterior, estado));
   const medidas: Medidas = { '--este-paso': paso, '--nucleos': programas.length };
   return (
     <div
@@ -425,11 +540,18 @@ function Vista({ estado, anterior, paso, pieza, relacion }: Props) {
       <div className="coh-maquina">
         <div className="coh-nucleos">
           {programas.map((_, nucleo) => (
-            <Nucleo key={nucleo} estado={estado} anterior={anterior} pieza={pieza} nucleo={nucleo} />
+            <Nucleo
+              key={nucleo}
+              estado={estado}
+              anterior={anterior}
+              pieza={pieza}
+              nucleo={nucleo}
+              llegadas={llegadas}
+            />
           ))}
         </div>
         <Red estado={estado} anterior={anterior} pieza={pieza} relacion={relacion} />
-        <Memoria estado={estado} pieza={pieza} />
+        <Memoria estado={estado} anterior={anterior} pieza={pieza} llegadas={llegadas} />
       </div>
       <Tabla estado={estado} pieza={pieza} />
     </div>

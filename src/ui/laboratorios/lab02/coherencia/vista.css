@@ -52,18 +52,52 @@
     display: grid;
     grid-template-columns: repeat(var(--nucleos), minmax(0, 1fr));
     align-items: stretch;
+    padding-block-start: 0.85em;
   }
 
   .coh-nucleo {
     position: relative;
     display: grid;
-    grid-template: auto 1fr auto / minmax(0, 1fr);
+    grid-template: 1fr auto / minmax(0, 1fr);
     gap: 0.35em;
     min-inline-size: 0;
     margin-inline: calc(var(--separa) / 2);
     padding: 0.35em 0.35em 0.5em;
     border: var(--trazo) solid var(--linea-firme);
     background: var(--papel);
+  }
+
+  .coh-cabeza {
+    display: grid;
+    gap: 0.35em;
+    align-content: start;
+  }
+
+  /*
+   * Lo de antes tapa a lo nuevo hasta que llega lo que viaja, y entonces se va. Con el paso acabado no se ve nunca.
+   */
+  .coh-antes {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    background: var(--papel);
+    opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+    pointer-events: none;
+  }
+
+  .coh-nucleo > .coh-antes {
+    inset-block-end: auto;
+    padding: 0.35em 0.35em 0;
+  }
+
+  .coh-espera {
+    position: absolute;
+    inset-block-start: -0.9em;
+    inset-inline-end: 0.3em;
+    padding-inline: 0.25em;
+    background: var(--papel-elevado);
+    font-weight: 700;
+    line-height: 1.2;
   }
 
   /* Quien espera la línea tiene el marco a trazos: no puede seguir. */
@@ -132,7 +166,7 @@
 
   /* Con cuatro núcleos en poco sitio, el registro baja un renglón. */
   @container vista (max-width: 24rem) {
-    .coh[data-nucleos='4'] .coh-nucleo > .coh-nombre {
+    .coh[data-nucleos='4'] .coh-cabeza > .coh-nombre {
       display: grid;
       gap: 0;
     }
@@ -152,8 +186,8 @@
 
   /* Apilada, la lengüeta sale por arriba y las casillas se quedan con todo el ancho. */
   .coh[data-apilada] :is(.coh-hoja, .coh-hueco) {
-    grid-template: 1.15em minmax(0, 1fr) / minmax(0, 1fr);
-    block-size: 3.7em;
+    grid-template: 1.3em minmax(0, 1fr) / minmax(0, 1fr);
+    block-size: 3.85em;
   }
 
   .coh[data-apilada] .coh-hoja > .coh-letra {
@@ -165,7 +199,7 @@
   }
 
   .coh[data-apilada] .coh-hoja {
-    --arriba: 1.15em;
+    --arriba: 1.3em;
   }
 
   .coh[data-apilada] .coh-volante .coh-hoja {
@@ -269,10 +303,6 @@
     text-decoration: line-through;
   }
 
-  .coh-hoja[data-cae] > .coh-casillas {
-    transform: perspective(12em) rotateX(calc((1 - var(--llega)) * -180deg));
-  }
-
   /* La esquina doblada: la memoria está atrasada y responde esta copia. */
   .coh-hoja[data-atrasa] > .coh-casillas {
     clip-path: polygon(
@@ -334,6 +364,11 @@
     margin-inline: calc(var(--separa) / 2);
   }
 
+  /* Apilada, un volante con su línea dentro es más alto. */
+  .coh[data-apilada] .coh-red {
+    block-size: calc(var(--carriles) * 3em + 1.6em);
+  }
+
   .coh-red__nombre {
     position: absolute;
     inset-block-start: calc(50% - 1.35em);
@@ -359,6 +394,11 @@
     block-size: 100%;
     overflow: visible;
     pointer-events: none;
+  }
+
+  /* El hilo de un mensaje nuevo se tiende mientras el mensaje sale. */
+  :is(.coh-hilo, .coh-punta)[data-nuevo] {
+    opacity: var(--parte);
   }
 
   .coh-hilo path {
@@ -442,6 +482,16 @@
     gap: 0.4em;
   }
 
+  .coh-sitio {
+    position: relative;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .coh-sitio > .coh-antes {
+    background: var(--papel-hundido);
+  }
+
   .coh-linea {
     display: grid;
     gap: 0.2em;
@@ -460,7 +510,7 @@
   .coh-linea[data-atrasada] .coh-casillas {
     border-style: dashed;
     border-color: var(--tinta-secundaria);
-    transform: perspective(14em) rotateX(32deg);
+    transform: perspective(16em) rotateX(14deg);
     transform-origin: 50% 100%;
   }
 

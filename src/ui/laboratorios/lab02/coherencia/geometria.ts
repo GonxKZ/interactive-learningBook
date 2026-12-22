@@ -125,7 +125,7 @@ const DESPUES: Tramo = [0.5, 0.95];
 const ENTERO: Tramo = [0, 0.9];
 
 /** Un mensaje que llega. La línea que va a un núcleo no se cuenta aquí: es una pieza, y se mueve ella. */
-function llegadasDe(configuracion: Configuracion, mensaje: Mensaje, tramo: Tramo): readonly Viaje[] {
+function alLlegar(configuracion: Configuracion, mensaje: Mensaje, tramo: Tramo): readonly Viaje[] {
   const { numero, clase, para, linea, datos } = mensaje;
   const que = datos === null ? clase : contenidoDe(configuracion, linea, datos);
   const quienes = datos === null ? para : para.filter((lugar) => lugar === 'memoria');
@@ -220,7 +220,15 @@ export function viajesDe(anterior: Estado, estado: Estado): readonly Viaje[] {
   const llegan = anterior.sistema.mensajes.filter(({ numero }) => !siguen.has(numero));
   const salen = estado.sistema.mensajes.filter(({ numero }) => !estaban.has(numero));
   return [
-    ...llegan.flatMap((uno) => llegadasDe(configuracion, uno, salen.length === 0 ? ENTERO : ANTES)),
+    ...llegan.flatMap((uno) => alLlegar(configuracion, uno, salen.length === 0 ? ENTERO : ANTES)),
     ...salen.flatMap((uno) => salidasDe(configuracion, uno, llegan.length === 0 ? ENTERO : DESPUES)),
   ];
+}
+
+/** Cuándo le llega a cada pieza lo último que recibe en este paso. */
+export function llegadasDe(viajes: readonly Viaje[]): ReadonlyMap<string, number> {
+  const llegadas = new Map<string, number>();
+  for (const { hacia, tramo = ENTERO } of viajes)
+    llegadas.set(hacia, Math.max(tramo[1], llegadas.get(hacia) ?? 0));
+  return llegadas;
 }

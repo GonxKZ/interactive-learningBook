@@ -1,0 +1,66 @@
+{
+  "id": "archivos-en-memoria/dos-veces",
+  "titulo": "Leer tres veces el mismo archivo",
+  "archivos": [
+    "leer.c",
+    "saltos.c"
+  ],
+  "pasos": [
+    {
+      "id": "preparar",
+      "titulo": "Crear un archivo de 128 MiB en un disco y sacarlo de la memoria",
+      "orden": "stat -f -c %T . && head -c 128M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ext2/ext3"
+        }
+      }
+    },
+    {
+      "id": "en-orden",
+      "titulo": "Compilar y ejecutar tres veces seguidas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 leer.c -o leer && ./leer && ./leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "134217728 bytes en"
+        }
+      }
+    },
+    {
+      "id": "quien-lo-tiene",
+      "titulo": "Cuánto del archivo sigue en la memoria",
+      "orden": "fincore datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32768"
+        }
+      }
+    },
+    {
+      "id": "olvidar",
+      "titulo": "Sacar el archivo de la memoria otra vez",
+      "orden": "dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " 0B"
+        }
+      }
+    },
+    {
+      "id": "a-saltos",
+      "titulo": "Leer páginas al azar, dos vueltas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 saltos.c -o saltos && ./saltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 2"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

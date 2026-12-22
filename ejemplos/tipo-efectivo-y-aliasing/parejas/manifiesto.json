@@ -1,0 +1,14 @@
+{
+  "id": "tipo-efectivo-y-aliasing/parejas",
+  "titulo": "Catorce tipos detrás del segundo puntero",
+  "archivos": ["pareja.c", "todas.sh"],
+  "pasos": [
+    {
+      "id": "todas",
+      "titulo": "Cada tipo, con cada compilador, cada forma de escribir y cada opción",
+      "orden": "bash todas.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "gcc|asignar|float|0|1|0" } }
+    }
+  ],
+  "determinista": true
+}

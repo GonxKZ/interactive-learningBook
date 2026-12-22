@@ -1,0 +1,335 @@
+0008  addi s0, sp, 16
+  Suma sp y 16 y guarda el resultado en s0.
+  funct3, «Más código de operación», 000: Con los dos bits del final, elige addi.
+  inmediato, «Inmediato», 01000000: Vale 16.
+  rd, «Registro de destino», 000: Con tres bits solo se llega a ocho registros, de s0 a a5. El 0 es s0.
+  opcode, «Código de operación», 00: No es 11, así que la instrucción mide dos bytes.
+0111  addi sp, sp, -32
+  Resta 32 a sp.
+  rd, «Registro que lee y de destino», 00010: El 2 es sp.
+0125  sext.w a0, a0
+  Copia en a0 los 32 bits bajos de a0, extendiendo el signo.
+  funct3, «Más código de operación», 001: Con los dos bits del final, elige addiw.
+0143  li t1, 0
+  Pone 0 en t1.
+  rd, «Registro de destino», 00110: El 6 es t1.
+0191  srli a0, a0, 32
+  Desplaza a0 32 bits a la derecha, y rellena con ceros.
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige srli.
+  funct2, «Más código de operación», 00: Elige entre desplazar y hacer la Y lógica.
+  rd, «Registro que lee y de destino», 010: Con tres bits solo se llega a ocho registros, de s0 a a5. El 2 es a0.
+01a0  j 0x100000
+  Salta a la dirección 0x100000.
+  funct3, «Más código de operación», 101: Con los dos bits del final, elige jal.
+  inmediato, «Inmediato», 00000000000: Vale 0. Es la distancia del salto en bytes, con los bits revueltos.
+01c1  beqz a0, 0x100000
+  Salta a la dirección 0x100000 si a0 es igual que 0.
+  funct3, «Más código de operación», 110: Con los dos bits del final, elige beq.
+  rs1, «Primer registro que lee», 010: Con tres bits solo se llega a ocho registros, de s0 a a5. El 2 es a0.
+0216  slli a2, a2, 32
+  Desplaza a2 32 bits a la izquierda.
+  funct3, «Más código de operación», 000: Con los dos bits del final, elige slli.
+0264  ld s0, 0(sp)
+  Carga en s0 los 8 bytes que hay en la dirección sp.
+  funct3, «Más código de operación», 011: Con los dos bits del final, elige ld.
+0274  ld s0, 32(sp)
+  Carga en s0 los 8 bytes que hay en la dirección sp + 32.
+0285  jr a0
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige jalr.
+  funct4, «Más código de operación», 0: Distingue copiar de sumar, y saltar de llamar.
+  rd, «Primer registro que lee», 01010: El 10 es a0.
+  rs2, «Segundo registro que lee», 00000: El 0 es zero.
+0296  jalr a2
+  Guarda en ra la dirección de la instrucción siguiente y salta a a2.
+03150500  lh a0, 0(a0)
+  Carga en a0 los 2 bytes que hay en la dirección a0 y extiende el signo.
+  rs1, «Primer registro que lee», 01010: El 10 es a0.
+  funct3, «Más código de operación», 001: Dentro de la familia, elige lh.
+  opcode, «Código de operación», 0000011: La familia de la instrucción. Los dos últimos bits, 11, dicen que mide cuatro bytes.
+032544fe  lw a0, -28(s0)
+  Carga en a0 los 4 bytes que hay en la dirección s0 − 28 y extiende el signo.
+  funct3, «Más código de operación», 010: Dentro de la familia, elige lw.
+03254510  lw a0, 260(a0)
+  Carga en a0 los 4 bytes que hay en la dirección a0 + 260 y extiende el signo.
+033504fc  ld a0, -64(s0)
+  Carga en a0 los 8 bytes que hay en la dirección s0 − 64.
+  funct3, «Más código de operación», 011: Dentro de la familia, elige ld.
+03450500  lbu a0, 0(a0)
+  Carga en a0 el byte que hay en la dirección a0 y rellena con ceros.
+  funct3, «Más código de operación», 100: Dentro de la familia, elige lbu.
+0345f4fe  lbu a0, -17(s0)
+  Carga en a0 el byte que hay en la dirección s0 − 17 y rellena con ceros.
+0365c4fe  lwu a0, -20(s0)
+  Carga en a0 los 4 bytes que hay en la dirección s0 − 20 y rellena con ceros.
+  funct3, «Más código de operación», 110: Dentro de la familia, elige lwu.
+03c74500  lbu a4, 4(a1)
+  Carga en a4 el byte que hay en la dirección a1 + 4 y rellena con ceros.
+0503  addi t1, t1, 1
+  Suma 1 a t1.
+0525  addiw a0, a0, 1
+  Con 32 bits, suma 1 a a0.
+0583  srli a4, a4, 1
+  Desplaza a4 1 bit a la derecha, y rellena con ceros.
+0589  andi a0, a0, 1
+  Hace la Y lógica de a0 y 1, y guarda el resultado en a0.
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige andi.
+06e4  sd ra, 8(sp)
+  Escribe ra en los 8 bytes que hay en la dirección sp + 8.
+  funct3, «Más código de operación», 111: Con los dos bits del final, elige sd.
+0841  lw a0, 0(a0)
+  funct3, «Más código de operación», 010: Con los dos bits del final, elige lw.
+08c2  sw a0, 0(a2)
+  Escribe la parte baja de a0 en los 4 bytes que hay en la dirección a2.
+  funct3, «Más código de operación», 110: Con los dos bits del final, elige sw.
+  rs2, «Segundo registro que lee», 010: Con tres bits solo se llega a ocho registros, de s0 a a5. El 2 es a0.
+0996  srai a2, a2, 34
+  Desplaza a2 34 bits a la derecha, y rellena con el bit de signo.
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige srai.
+0d8d  sub a0, a0, a1
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige sub.
+  funct6, «Más código de operación», 01100: Elige entre las cuentas con dos registros.
+0d9d  subw a0, a0, a1
+  Con 32 bits, resta a1 a a0.
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige subw.
+13050002  li a0, 32
+  funct3, «Más código de operación», 000: Dentro de la familia, elige addi.
+13050500  mv a0, a0
+  Copia a0 en a0.
+13153600  slli a0, a2, 3
+  Desplaza a2 3 bits a la izquierda. Guarda el resultado en a0.
+  funct7, «Más código de operación», 000000: Distingue el desplazamiento con signo del que rellena con ceros.
+  inmediato, «Cuántos bits», 000011: Vale 3.
+  funct3, «Más código de operación», 001: Dentro de la familia, elige slli.
+13351500  seqz a0, a0
+  Pone en a0 un 1 si a0 es 0, y un 0 si no.
+  funct3, «Más código de operación», 011: Dentro de la familia, elige sltiu.
+1345f5ff  not a0, a0
+  Pone en a0 los bits de a0 al revés.
+  funct3, «Más código de operación», 100: Dentro de la familia, elige xori.
+13561500  srli a2, a0, 1
+  Desplaza a0 1 bit a la derecha, y rellena con ceros. Guarda el resultado en a2.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige srli.
+13564500  srli a2, a0, 4
+  Desplaza a0 4 bits a la derecha, y rellena con ceros. Guarda el resultado en a2.
+1356ff43  srai a2, t5, 63
+  Desplaza t5 63 bits a la derecha, y rellena con el bit de signo. Guarda el resultado en a2.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige srai.
+13654500  ori a0, a0, 4
+  Hace la O lógica de a0 y 4, y guarda el resultado en a0.
+  funct3, «Más código de operación», 110: Dentro de la familia, elige ori.
+1375f503  andi a0, a0, 63
+  funct3, «Más código de operación», 111: Dentro de la familia, elige andi.
+1385e4ff  addi a0, s1, -2
+  Resta 2 a s1 y guarda el resultado en a0.
+13961500  slli a2, a1, 1
+  Desplaza a1 1 bit a la izquierda. Guarda el resultado en a2.
+17030000  auipc t1, 0
+  Suma 0 · 4096 a la dirección de esta instrucción y guarda el resultado en t1.
+1b14c701  slliw s0, a4, 28
+  Con 32 bits, desplaza a4 28 bits a la izquierda. Guarda el resultado en s0.
+  funct3, «Más código de operación», 001: Dentro de la familia, elige slliw.
+1b158501  slliw a0, a0, 24
+  Con 32 bits, desplaza a0 24 bits a la izquierda.
+1b552540  sraiw a0, a0, 2
+  Con 32 bits, desplaza a0 2 bits a la derecha, y rellena con el bit de signo.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige sraiw.
+1b558501  srliw a0, a0, 24
+  Con 32 bits, desplaza a0 24 bits a la derecha, y rellena con ceros.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige srliw.
+1b560501  srliw a2, a0, 16
+  Con 32 bits, desplaza a0 16 bits a la derecha, y rellena con ceros. Guarda el resultado en a2.
+1bd41500  srliw s0, a1, 1
+  Con 32 bits, desplaza a1 1 bit a la derecha, y rellena con ceros. Guarda el resultado en s0.
+218e  xor a2, a2, s0
+  Hace la O exclusiva de a2 y s0, y guarda el resultado en a2.
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige xor.
+2295  add a0, a0, s0
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige add.
+22e0  sd s0, 0(sp)
+  Escribe s0 en los 8 bytes que hay en la dirección sp.
+2300b500  sb a1, 0(a0)
+  Escribe la parte baja de a1 en el byte que hay en la dirección a0.
+  funct3, «Más código de operación», 000: Dentro de la familia, elige sb.
+2307b4fe  sb a1, -18(s0)
+  Escribe la parte baja de a1 en el byte que hay en la dirección s0 − 18.
+2310d500  sh a3, 0(a0)
+  funct3, «Más código de operación», 001: Dentro de la familia, elige sh.
+2311b500  sh a1, 2(a0)
+  Escribe la parte baja de a1 en los 2 bytes que hay en la dirección a0 + 2.
+2322a4fe  sw a0, -28(s0)
+  Escribe la parte baja de a0 en los 4 bytes que hay en la dirección s0 − 28.
+  funct3, «Más código de operación», 010: Dentro de la familia, elige sw.
+23300500  sd zero, 0(a0)
+  funct3, «Más código de operación», 011: Dentro de la familia, elige sd.
+2330a4fc  sd a0, -64(s0)
+  Escribe a0 en los 8 bytes que hay en la dirección s0 − 64.
+2382d500  sb a3, 4(a1)
+  Escribe la parte baja de a3 en el byte que hay en la dirección a1 + 4.
+2d9d  addw a0, a0, a1
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige addw.
+3305a640  sub a0, a2, a0
+  funct7, «Más código de operación», 0100000: Distingue operaciones que comparten los otros códigos, como la suma y la resta.
+  funct3, «Más código de operación», 000: Dentro de la familia, elige sub.
+3305b502  mul a0, a0, a1
+  Multiplica a0 por a1.
+  funct3, «Más código de operación», 000: Dentro de la familia, elige mul.
+3306c502  mul a2, a0, a2
+  Multiplica a0 por a2 y guarda el resultado en a2.
+3308b500  add a6, a0, a1
+  funct3, «Más código de operación», 000: Dentro de la familia, elige add.
+3325b500  slt a0, a0, a1
+  Pone en a0 un 1 si a0 es menor que a1, y un 0 si no.
+  funct3, «Más código de operación», 010: Dentro de la familia, elige slt.
+3335a000  snez a0, a0
+  Pone en a0 un 1 si a0 no es 0, y un 0 si lo es.
+  funct3, «Más código de operación», 011: Dentro de la familia, elige sltu.
+3335b502  mulhu a0, a0, a1
+  Multiplica a0 por a1 y guarda en a0 los 64 bits altos del producto.
+  funct3, «Más código de operación», 011: Dentro de la familia, elige mulhu.
+3336c500  sltu a2, a0, a2
+  Pone en a2 un 1 si a0 es menor que a2, sin signo, y un 0 si no.
+3355b500  srl a0, a0, a1
+  Desplaza a0 tantos bits como diga a1 a la derecha, y rellena con ceros.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige srl.
+3365b502  rem a0, a0, a1
+  Divide a0 entre a1 y guarda el resto en a0.
+  funct3, «Más código de operación», 110: Dentro de la familia, elige rem.
+33745400  and s0, s0, t0
+  funct3, «Más código de operación», 111: Dentro de la familia, elige and.
+3375b502  remu a0, a0, a1
+  Sin signo, divide a0 entre a1 y guarda el resto en a0.
+  funct3, «Más código de operación», 111: Dentro de la familia, elige remu.
+3705ff00  lui a0, 4080
+  Pone 4080 en los bits 12 a 31 de a0 y ceros en los 12 de abajo.
+3b05b502  mulw a0, a0, a1
+  Con 32 bits, multiplica a0 por a1.
+  funct3, «Más código de operación», 000: Dentro de la familia, elige mulw.
+3b16b500  sllw a2, a0, a1
+  Con 32 bits, desplaza a0 tantos bits como diga a1 a la izquierda. Guarda el resultado en a2.
+  funct3, «Más código de operación», 001: Dentro de la familia, elige sllw.
+3b46b502  divw a2, a0, a1
+  Con 32 bits, divide a0 entre a1 y guarda el cociente en a2.
+  funct3, «Más código de operación», 100: Dentro de la familia, elige divw.
+3b55b500  srlw a0, a0, a1
+  Con 32 bits, desplaza a0 tantos bits como diga a1 a la derecha, y rellena con ceros.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige srlw.
+3b56b502  divuw a2, a0, a1
+  Con 32 bits y sin signo, divide a0 entre a1 y guarda el cociente en a2.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige divuw.
+3b86c540  subw a2, a1, a2
+  Con 32 bits, resta a2 a a1 y guarda el resultado en a2.
+  funct3, «Más código de operación», 000: Dentro de la familia, elige subw.
+3d66  lui a2, 15
+  funct3, «Más código de operación», 011: Con los dos bits del final, elige lui.
+4d8d  or a0, a0, a1
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige or.
+630cb302  beq t1, a1, 0x100038
+  inmediato, «Inmediato», 000000011100: Vale 56. Es la distancia del salto en bytes, y el bit 0 no se guarda porque siempre es 0.
+  funct3, «Más código de operación», 000: Dentro de la familia, elige beq.
+6340b500  blt a0, a1, 0x100000
+  Salta a la dirección 0x100000 si a0 es menor que a1.
+  funct3, «Más código de operación», 100: Dentro de la familia, elige blt.
+6346b000  bgtz a1, 0x10000c
+  Salta a la dirección 0x10000c si a1 es mayor que 0.
+6350b506  bge a0, a1, 0x100060
+  Salta a la dirección 0x100060 si a0 es mayor o igual que a1.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige bge.
+6351b002  blez a1, 0x100022
+  Salta a la dirección 0x100022 si a1 es menor o igual que 0.
+63609900  bltu s2, s1, 0x100000
+  Salta a la dirección 0x100000 si s2 es menor que s1, sin signo.
+  funct3, «Más código de operación», 110: Dentro de la familia, elige bltu.
+6378b500  bgeu a0, a1, 0x100010
+  Salta a la dirección 0x100010 si a0 es mayor o igual que a1, sin signo.
+  funct3, «Más código de operación», 111: Dentro de la familia, elige bgeu.
+67000300  jr t1
+  funct3, «Más código de operación», 000: Dentro de la familia, elige jalr.
+698e  and a2, a2, a0
+  funct3, «Más código de operación», 100: Con los dos bits del final, elige and.
+75fd  bnez a0, 0xffffc
+  Salta a la dirección 0xffffc si a0 es distinto de 0.
+  funct3, «Más código de operación», 111: Con los dos bits del final, elige bne.
+8280  ret
+  Vuelve: salta a la dirección guardada en ra.
+83050500  lb a1, 0(a0)
+  Carga en a1 el byte que hay en la dirección a0 y extiende el signo.
+  funct3, «Más código de operación», 000: Dentro de la familia, elige lb.
+8585  srai a1, a1, 1
+  Desplaza a1 1 bit a la derecha, y rellena con el bit de signo.
+8605  slli a1, a1, 1
+  Desplaza a1 1 bit a la izquierda.
+9375f50f  zext.b a1, a0
+  Copia en a1 el byte bajo de a0 y rellena con ceros.
+9b05f5ff  addiw a1, a0, -1
+  funct3, «Más código de operación», 000: Dentro de la familia, elige addiw.
+9b161600  slliw a3, a2, 1
+  Con 32 bits, desplaza a2 1 bit a la izquierda. Guarda el resultado en a3.
+b325a000  sgtz a1, a0
+  Pone en a1 un 1 si a0 es mayor que 0, y un 0 si no.
+bb05b040  negw a1, a1
+  Pone en a1 el valor de a1 con el signo cambiado.
+bbe5c502  remw a1, a1, a2
+  Con 32 bits, divide a1 entre a2 y guarda el resto en a1.
+  funct3, «Más código de operación», 110: Dentro de la familia, elige remw.
+bbf5c502  remuw a1, a1, a2
+  Con 32 bits y sin signo, divide a1 entre a2 y guarda el resto en a1.
+  funct3, «Más código de operación», 111: Dentro de la familia, elige remuw.
+e31505f9  bne a0, a6, 0xfff8a
+  funct3, «Más código de operación», 001: Dentro de la familia, elige bne.
+03770720
+  No es ninguna de las que sabe leer este decodificador, que en RISC-V llega a los enteros, las multiplicaciones, las atómicas y las comprimidas.
+1b071640  addiw a4, a2, 1025
+  Con 32 bits, suma a2 y 1025 y guarda el resultado en a4.
+e7811b51  jalr gp, 1297(s7)
+  Guarda en gp la dirección de la instrucción siguiente y salta a s7 + 1297.
+b3e14400  or gp, s1, tp
+  funct3, «Más código de operación», 110: Dentro de la familia, elige or.
+afa83400  amoadd.w a7, gp, (s1)
+  De una sola vez, carga en a7 los 4 bytes que hay en la dirección s1 y les suma gp.
+  funct5, «Más código de operación», 00000: Qué operación atómica es.
+  orden, «Orden de memoria», 00: Los bits aq y rl: qué accesos de antes y de después no pueden cambiar de lado.
+  tamano, «Tamaño», 010: Toca 4 bytes.
+836c3d00  lwu s9, 3(s10)
+  Carga en s9 los 4 bytes que hay en la dirección s10 + 3 y rellena con ceros.
+93a00fde  slti ra, t6, -544
+  funct3, «Más código de operación», 010: Dentro de la familia, elige slti.
+33ad5502  mulhsu s10, a1, t0
+  funct3, «Más código de operación», 010: Dentro de la familia, elige mulhsu.
+8306b720  lb a3, 523(a4)
+  Carga en a3 el byte que hay en la dirección a4 + 523 y extiende el signo.
+1b55a240  sraiw a0, tp, 10
+  Con 32 bits, desplaza tp 10 bits a la derecha, y rellena con el bit de signo. Guarda el resultado en a0.
+83567d02  lhu a3, 39(s10)
+  funct3, «Más código de operación», 101: Dentro de la familia, elige lhu.
+af247f40  amoor.w s1, t2, (t5)
+  De una sola vez, carga en s1 los 4 bytes que hay en la dirección t5 y les hace la O lógica con t2.
+3bdd8240  sraw s10, t0, s0
+  Con 32 bits, desplaza t0 tantos bits como diga s0 a la derecha, y rellena con el bit de signo. Guarda el resultado en s10.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige sraw.
+335fd102  divu t5, sp, a3
+  Sin signo, divide sp entre a3 y guarda el cociente en t5.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige divu.
+339e4602  mulh t3, a3, tp
+  funct3, «Más código de operación», 001: Dentro de la familia, elige mulh.
+3b058802  mulw a0, a6, s0
+  Con 32 bits, multiplica a6 por s0 y guarda el resultado en a0.
+2f390320  amoxor.d s2, zero, (t1)
+  De una sola vez, carga en s2 los 8 bytes que hay en la dirección t1 y les hace la O exclusiva con zero.
+03a08b00  lw zero, 8(s7)
+  Carga en zero los 4 bytes que hay en la dirección s7 + 8 y extiende el signo. El resultado se pierde, porque zero vale siempre 0.
+bb07a300  addw a5, t1, a0
+  funct3, «Más código de operación», 000: Dentro de la familia, elige addw.
+17802020  auipc zero, 131592
+  Suma 131592 · 4096 a la dirección de esta instrucción y guarda el resultado en zero. El resultado se pierde, porque zero vale siempre 0.
+33d4c540  sra s0, a1, a2
+  Desplaza a1 tantos bits como diga a2 a la derecha, y rellena con el bit de signo. Guarda el resultado en s0.
+  funct3, «Más código de operación», 101: Dentro de la familia, elige sra.
+33a08002  mulhsu zero, ra, s0
+  Multiplica ra por s0 y guarda en zero los 64 bits altos del producto. El resultado se pierde, porque zero vale siempre 0.
+13c0f802  xori zero, a7, 47
+  Hace la O exclusiva de a7 y 47, y guarda el resultado en zero. El resultado se pierde, porque zero vale siempre 0.
+b3dd3c00  srl s11, s9, gp
+  Desplaza s9 tantos bits como diga gp a la derecha, y rellena con ceros. Guarda el resultado en s11.
+33c27a02  div tp, s5, t2
+  Divide s5 entre t2 y guarda el cociente en tp.
+  funct3, «Más código de operación», 100: Dentro de la familia, elige div.

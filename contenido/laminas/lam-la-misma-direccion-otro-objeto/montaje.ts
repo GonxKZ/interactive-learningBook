@@ -8,6 +8,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es medio centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
 export const MOMENTOS = ['vive-la-7', 'libre', 'vive-la-8'] as const;
@@ -19,7 +21,21 @@ export interface Estado {
   readonly conGeneracion: boolean;
 }
 
-export const INICIAL: Estado = { momento: 'vive-la-8', conGeneracion: true };
+export const REPOSO: Estado = { momento: 'vive-la-8', conGeneracion: true };
+
+/** En qué momento está el hueco en cada paso: la 7 vive, se libera y en su sitio nace la 8. */
+const MOMENTO_DEL_PASO = {
+  'sin-generacion': ['vive-la-7', 'vive-la-7', 'libre', 'vive-la-8', 'vive-la-8', 'vive-la-8'],
+  'con-generacion': ['vive-la-7', 'vive-la-7', 'vive-la-8', 'vive-la-8', 'vive-la-8', 'vive-la-8'],
+} as const satisfies Readonly<Record<string, readonly Momento[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => {
+  const suyo = suRecorrido(MOMENTO_DEL_PASO, recorrido);
+  return {
+    momento: suPaso<Momento>(MOMENTO_DEL_PASO[suyo], paso),
+    conGeneracion: suyo === 'con-generacion',
+  };
+}) satisfies EstadoDelPaso<Estado>;
 
 /** Lo que mide una partícula en el programa: 24 bytes. */
 export const BYTES = 24;

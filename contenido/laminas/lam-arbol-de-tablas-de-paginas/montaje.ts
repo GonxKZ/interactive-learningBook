@@ -5,6 +5,8 @@
  * 512 líneas contadas, en 16 filas de 32. La línea que toca se levanta y enseña sus 64 bits. Lo único que brilla son
  * los unos. Las tablas van bajando de izquierda a derecha en el orden de la bajada, y no en el de sus direcciones.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { bloquesDe, centroDe } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
 import type { Grupo } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
@@ -18,7 +20,13 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'la-bajada', paso: null };
+export const REPOSO: Estado = { recorrido: 'la-bajada', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(RECORRIDOS, recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 const DE_PIE: V3 = [90, 0, 0];
 /** Lo que se lee va inclinado hacia quien mira. */

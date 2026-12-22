@@ -1,0 +1,43 @@
+{
+  "id": "rx-una-variable-por-hilo",
+  "titulo": "Sumar uno a una variable de cada hilo y a otra de todos",
+  "archivo": "sumar.c",
+  "capas": [
+    { "id": "ir", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86",
+      "de": "mia++;",
+      "contiene": "add",
+      "texto": "La dirección es el puntero de hilo, que está en fs, más una distancia fija y negativa. El valor de fs cambia de un hilo a otro y la instrucción no."
+    },
+    {
+      "capa": "x86",
+      "de": "comun++;",
+      "contiene": "add",
+      "texto": "La dirección es rip más una distancia, la misma en todos los hilos."
+    },
+    {
+      "capa": "aarch64",
+      "de": "mia++;",
+      "contiene": "TPIDR_EL0",
+      "texto": "Lee el puntero de hilo de un registro del sistema. Las distancias que se le suman después son positivas."
+    }
+  ]
+}

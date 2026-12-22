@@ -44,6 +44,72 @@ const saldos = (estado: EstadoDeCompra): readonly number[] =>
   SERVICIOS.map((servicio) => saldo(estado, servicio));
 const enCamino = (estado: EstadoDeCompra): readonly string[] => estado.enCamino.map(({ id }) => id);
 
+describe('lo que le falta al coordinador cuando se pierde un mensaje', () => {
+  const pedida = hacer(con({}), { tipo: 'compra' });
+  const leFalta = (estado: EstadoDeCompra, mensaje: string): string | null => {
+    const [suceso] = avanzarCompra(estado, { tipo: 'pierde', mensaje }).sucesos;
+    return suceso?.tipo === 'se-pierde' ? suceso.leFalta : null;
+  };
+
+  it('la respuesta, si no hay nada más en camino', () => {
+    expect(leFalta(pedida, 'haz-pedidos-1')).toBe('la-respuesta');
+    const contestada = hacer(pedida, { tipo: 'entrega', mensaje: 'haz-pedidos-1' });
+    expect(leFalta(contestada, 'hecho-pedidos-1')).toBe('la-respuesta');
+  });
+
+  it('nada todavía, si queda una copia', () => {
+    const repetida = hacer(pedida, { tipo: 'duplica', mensaje: 'haz-pedidos-1' });
+    expect(leFalta(repetida, 'haz-pedidos-1')).toBe('queda-otro');
+    expect(leFalta(repetida, 'haz-pedidos-1-copia-1')).toBe('queda-otro');
+  });
+
+  it('nada, si ya tenía la respuesta', () => {
+    const siguiente = hacer(
+      pedida,
+      { tipo: 'duplica', mensaje: 'haz-pedidos-1' },
+      { tipo: 'entrega', mensaje: 'haz-pedidos-1' },
+      { tipo: 'duplica', mensaje: 'hecho-pedidos-1' },
+      { tipo: 'entrega', mensaje: 'hecho-pedidos-1' },
+    );
+    expect(enCamino(siguiente)).toEqual([
+      'haz-pedidos-1-copia-1',
+      'hecho-pedidos-1-copia-1',
+      'haz-almacen-1',
+    ]);
+    expect(leFalta(siguiente, 'haz-pedidos-1-copia-1')).toBe('nada');
+    expect(leFalta(siguiente, 'hecho-pedidos-1-copia-1')).toBe('nada');
+    expect(leFalta(siguiente, 'haz-almacen-1')).toBe('la-respuesta');
+  });
+
+  it('nada, si se rindió y lo que se pierde es la petición que ya no quiere', () => {
+    const rendido = hacer(
+      con({ intentos: 1, percances: { perdidos: 1, duplicados: 0, prisas: 1 } }),
+      { tipo: 'compra' },
+      { tipo: 'vence' },
+    );
+    expect(leFalta(rendido, 'haz-pedidos-1')).toBe('nada');
+    expect(leFalta(rendido, 'deshaz-pedidos-1')).toBe('la-respuesta');
+  });
+});
+
+describe('las copias que hace la red', () => {
+  it('se numeran aparte de las peticiones del coordinador, aunque salgan de otra copia', () => {
+    const estado = hacer(
+      con({}),
+      { tipo: 'compra' },
+      { tipo: 'duplica', mensaje: 'haz-pedidos-1' },
+      { tipo: 'duplica', mensaje: 'haz-pedidos-1-copia-1' },
+      { tipo: 'vence' },
+    );
+    expect(enCamino(estado)).toEqual([
+      'haz-pedidos-1',
+      'haz-pedidos-1-copia-1',
+      'haz-pedidos-1-copia-2',
+      'haz-pedidos-2',
+    ]);
+  });
+});
+
 describe('una compra con coordinador', () => {
   it('no ha pedido nada a nadie hasta que el cliente compra', () => {
     const estado = con({});
@@ -201,7 +267,7 @@ describe('una compra sin coordinador', () => {
       { tipo: 'entrega', mensaje: 'haz-almacen-1' },
       { tipo: 'duplica', mensaje: 'haz-pagos-1' },
     );
-    expect(enCamino(estado)).toEqual(['haz-pagos-1', 'haz-pagos-2']);
+    expect(enCamino(estado)).toEqual(['haz-pagos-1', 'haz-pagos-1-copia-1']);
     expect(saldos(hastaElFinal(estado))).toEqual([1, 1, 2, 2]);
   });
 });
@@ -215,11 +281,38 @@ describe('un servicio apagado', () => {
     });
     expect(despues).toBe(estado);
     expect(sucesos[0]?.tipo).toBe('no-procede');
-    expect(alternativasDeCompra(estado)).toEqual([{ tipo: 'enciende', servicio: 'pedidos' }]);
+    // Nadie va a contestar, así que el coordinador se puede cansar sin que haga falta ninguna prisa.
+    expect(alternativasDeCompra(estado)).toEqual([
+      { tipo: 'vence' },
+      { tipo: 'enciende', servicio: 'pedidos' },
+    ]);
+  });
+
+  it('si no vuelve a tiempo, el coordinador se rinde y compensa lo anterior', () => {
+    const final = hastaElFinal(con({ apagados: ['pagos'] }));
+    expect(final.fase).toBe('anulada');
+    expect(final.quedan.prisas).toBe(0);
+    expect(final.servicios.almacen).toMatchObject({ hechas: 1, compensadas: 1 });
+    expect(saldos(final)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('una anulación sí espera a que vuelva, porque hay que insistir hasta que la acepte', () => {
+    const rendido = hacer(con({ apagados: ['pedidos'], intentos: 1 }), { tipo: 'compra' }, { tipo: 'vence' });
+    expect(rendido.fase).toBe('atras');
+    expect(enCamino(rendido)).toEqual(['haz-pedidos-1', 'deshaz-pedidos-1']);
+    expect(alternativasDeCompra(rendido)).toEqual([{ tipo: 'enciende', servicio: 'pedidos' }]);
   });
 
   it('cuando vuelve, la compra sigue', () => {
-    const final = hastaElFinal(con({ apagados: ['pagos'] }));
+    const apagado = hacer(
+      con({ apagados: ['pagos'] }),
+      { tipo: 'compra' },
+      { tipo: 'entrega', mensaje: 'haz-pedidos-1' },
+      { tipo: 'entrega', mensaje: 'hecho-pedidos-1' },
+      { tipo: 'entrega', mensaje: 'haz-almacen-1' },
+      { tipo: 'entrega', mensaje: 'hecho-almacen-1' },
+    );
+    const final = hastaElFinal(hacer(apagado, { tipo: 'enciende', servicio: 'pagos' }));
     expect(final.fase).toBe('completa');
     expect(saldos(final)).toEqual([1, 1, 1, 1]);
   });

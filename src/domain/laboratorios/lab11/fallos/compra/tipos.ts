@@ -20,7 +20,10 @@ export type ClaseDeMensaje =
 
 /** Un mensaje que ha salido y todavía no ha llegado. */
 export interface Mensaje {
-  /** `haz-pagos-2`: la segunda vez que se pide a pagos que haga su parte. */
+  /**
+   * `haz-pagos-2`: la segunda vez que se pide a pagos que haga su parte. Si la red lo repite, la copia no es
+   * otra petición: `haz-pagos-2-copia-1`.
+   */
   readonly id: string;
   readonly clase: ClaseDeMensaje;
   readonly servicio: Servicio;
@@ -91,7 +94,10 @@ export interface EstadoDeCompra {
   readonly enCamino: readonly Mensaje[];
   /** Avisos perdidos que la cola de sucesos volverá a mandar. Con coordinador no hay cola que los guarde. */
   readonly guardados: readonly Mensaje[];
-  /** Cuántos mensajes de cada clase y servicio han salido ya: da el número del siguiente. */
+  /**
+   * Cuántos mensajes de cada clase y servicio han salido ya, y cuántas copias ha hecho la red de cada uno: da
+   * el número del siguiente.
+   */
   readonly copias: Readonly<Record<string, number>>;
   readonly quedan: Percances;
   /** Milisegundos desde que el cliente pulsó «comprar», contando cada cosa detrás de la otra. */
@@ -135,7 +141,16 @@ export type SucesoDeCompra =
   | { readonly tipo: 'se-entera'; readonly mensaje: Mensaje }
   /** Una respuesta que el coordinador ya no necesita. */
   | { readonly tipo: 'llega-tarde'; readonly mensaje: Mensaje }
-  | { readonly tipo: 'se-pierde'; readonly mensaje: Mensaje; readonly reparto: Reparto }
+  | {
+      readonly tipo: 'se-pierde';
+      readonly mensaje: Mensaje;
+      readonly reparto: Reparto;
+      /**
+       * Lo que le falta al coordinador por perderlo: nada, porque ya no esperaba ese mensaje; nada todavía,
+       * porque queda otro en camino que le puede traer la respuesta; o la respuesta.
+       */
+      readonly leFalta: 'nada' | 'queda-otro' | 'la-respuesta';
+    }
   | { readonly tipo: 'se-duplica'; readonly mensaje: Mensaje; readonly copia: Mensaje }
   | {
       readonly tipo: 'vence-el-plazo';

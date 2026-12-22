@@ -77,10 +77,18 @@ function contarRepeticion(suceso: Extract<SucesoDeCompra, { tipo: 'ya-lo-sabia' 
   }
 }
 
-function contarPerdida({ mensaje, reparto }: Extract<SucesoDeCompra, { tipo: 'se-pierde' }>): string {
+function contarPerdida(suceso: Extract<SucesoDeCompra, { tipo: 'se-pierde' }>): string {
+  const { mensaje, reparto, leFalta } = suceso;
   const perdido = `Se pierde la ${nombreDeMensaje(mensaje)}`;
   if (reparto === 'coreografia')
     return `${perdido}. La cola de avisos guarda una copia y la volverá a mandar.`;
+  const esPeticion = mensaje.clase === 'haz' || mensaje.clase === 'deshaz';
+  if (leFalta === 'nada') {
+    return `${perdido}. El coordinador ya no ${esPeticion ? 'espera su respuesta' : 'la esperaba'}, así que para él no cambia nada.`;
+  }
+  if (leFalta === 'queda-otro') {
+    return `${perdido}. Aún hay otro mensaje en camino que puede traerle la respuesta al coordinador.`;
+  }
   switch (mensaje.clase) {
     case 'haz':
     case 'deshaz':

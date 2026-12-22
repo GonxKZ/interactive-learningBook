@@ -102,10 +102,15 @@ describe('si falta una protección, hay una historia que lo estropea', () => {
     for (const final of finales) expect(final.servicios.pagos.hechas).toBeLessThanOrEqual(1);
   });
 
-  it('con un servicio apagado la compra espera, y cuando vuelve acaba bien', () => {
+  it('con un servicio apagado acaba entera o no queda nada, según si vuelve a tiempo', () => {
     for (const reparto of repartos) {
       const percances = { perdidos: 1, duplicados: 0, prisas: 1 };
-      expect(alcanzables({ reparto, percances, apagados: ['pagos'] }).flatMap(faltas)).toEqual([]);
+      const estados = alcanzables({ reparto, percances, apagados: ['pagos'] });
+      expect(estados.flatMap(faltas)).toEqual([]);
+      const maneras = new Set(sinSalida(estados).map(({ fase }) => fase));
+      expect([...maneras].sort()).toEqual(
+        reparto === 'orquestacion' ? ['anulada', 'completa'] : ['completa'],
+      );
     }
   });
 });

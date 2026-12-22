@@ -9,6 +9,8 @@ const mensaje = (clase: ClaseDeMensaje, servicio: Servicio, numero = 1): Mensaje
   clase,
   servicio,
 });
+const copia = (de: Mensaje, numero = 1): Mensaje => ({ ...de, id: `${de.id}-copia-${numero}` });
+const seLePierde = { reparto: 'orquestacion', leFalta: 'la-respuesta' } as const;
 const dirigida = { reparto: 'orquestacion' } as const;
 const suelta = { reparto: 'coreografia' } as const;
 
@@ -187,34 +189,54 @@ const CASOS: readonly (readonly [SucesoDeCompra, string, readonly string[] | und
     ['hecho-pagos-2'],
   ],
   [
-    { tipo: 'se-pierde', mensaje: mensaje('haz', 'pagos'), ...dirigida },
+    { tipo: 'se-pierde', mensaje: copia(mensaje('hecho', 'pedidos')), ...dirigida, leFalta: 'nada' },
+    'Se pierde la copia de la respuesta de pedidos: «hecho». El coordinador ya no la esperaba, así que para él no cambia nada.',
+    ['hecho-pedidos-1-copia-1'],
+  ],
+  [
+    { tipo: 'se-pierde', mensaje: copia(mensaje('haz', 'pedidos')), ...dirigida, leFalta: 'nada' },
+    'Se pierde la copia de la petición a pedidos. El coordinador ya no espera su respuesta, así que para él no cambia nada.',
+    ['haz-pedidos-1-copia-1'],
+  ],
+  [
+    { tipo: 'se-pierde', mensaje: mensaje('deshaz', 'pagos'), ...dirigida, leFalta: 'nada' },
+    'Se pierde la anulación a pagos. El coordinador ya no espera su respuesta, así que para él no cambia nada.',
+    ['deshaz-pagos-1'],
+  ],
+  [
+    { tipo: 'se-pierde', mensaje: mensaje('haz', 'pagos'), ...dirigida, leFalta: 'queda-otro' },
+    'Se pierde la petición a pagos. Aún hay otro mensaje en camino que puede traerle la respuesta al coordinador.',
+    ['haz-pagos-1'],
+  ],
+  [
+    { tipo: 'se-pierde', mensaje: mensaje('haz', 'pagos'), ...seLePierde },
     'Se pierde la petición a pagos. El coordinador no se entera: solo notará que no le contestan.',
     ['haz-pagos-1'],
   ],
   [
-    { tipo: 'se-pierde', mensaje: mensaje('deshaz', 'almacen'), ...dirigida },
+    { tipo: 'se-pierde', mensaje: mensaje('deshaz', 'almacen'), ...seLePierde },
     'Se pierde la anulación al almacén. El coordinador no se entera: solo notará que no le contestan.',
     ['deshaz-almacen-1'],
   ],
   [
-    { tipo: 'se-pierde', mensaje: mensaje('deshecho', 'pagos'), ...dirigida },
+    { tipo: 'se-pierde', mensaje: mensaje('deshecho', 'pagos'), ...seLePierde },
     'Se pierde la respuesta de pagos: «anulado». Lo que pidió el coordinador está hecho, pero él no lo sabe.',
     ['deshecho-pagos-1'],
   ],
   [
-    { tipo: 'se-pierde', mensaje: mensaje('no-puedo', 'almacen'), ...dirigida },
+    { tipo: 'se-pierde', mensaje: mensaje('no-puedo', 'almacen'), ...seLePierde },
     'Se pierde la respuesta del almacén: «no puedo». El coordinador sigue esperando y no sabe que le han dicho que no.',
     ['no-puedo-almacen-1'],
   ],
   [
-    { tipo: 'se-pierde', mensaje: mensaje('haz', 'envios'), ...suelta },
+    { tipo: 'se-pierde', mensaje: mensaje('haz', 'envios'), ...suelta, leFalta: 'la-respuesta' },
     'Se pierde la petición a envíos. La cola de avisos guarda una copia y la volverá a mandar.',
     ['haz-envios-1'],
   ],
   [
-    { tipo: 'se-duplica', mensaje: mensaje('haz', 'pagos'), copia: mensaje('haz', 'pagos', 2) },
+    { tipo: 'se-duplica', mensaje: mensaje('haz', 'pagos'), copia: copia(mensaje('haz', 'pagos')) },
     'La red repite la petición a pagos. Ahora hay dos iguales en camino.',
-    ['haz-pagos-2'],
+    ['haz-pagos-1-copia-1'],
   ],
   [
     { tipo: 'vence-el-plazo', servicio: 'almacen', pedidas: 1, seRinde: false, anulaba: false, ...dirigida },
@@ -282,6 +304,8 @@ describe('la descripción de cada acción', () => {
     [{ tipo: 'entrega', mensaje: 'deshecho-envios-12' }, 'Llega la 12.ª respuesta de envíos: «anulado»'],
     [{ tipo: 'pierde', mensaje: 'no-puedo-pedidos-1' }, 'Se pierde la respuesta de pedidos: «no puedo»'],
     [{ tipo: 'duplica', mensaje: 'deshaz-pagos-2' }, 'La red repite la 2.ª anulación a pagos'],
+    [{ tipo: 'entrega', mensaje: 'haz-pagos-1-copia-1' }, 'Llega la copia de la petición a pagos'],
+    [{ tipo: 'entrega', mensaje: 'haz-pagos-2-copia-3' }, 'Llega la 3.ª copia de la 2.ª petición a pagos'],
     [{ tipo: 'vence' }, 'Se acaba el plazo sin respuesta'],
     [{ tipo: 'enciende', servicio: 'envios' }, 'Vuelve el servicio de envíos'],
     [{ tipo: 'apaga', servicio: 'almacen' }, 'Se apaga el almacén'],

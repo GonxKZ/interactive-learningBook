@@ -74,11 +74,18 @@ const puedeLlegar = ({ servicios }: EstadoDeCompra, mensaje: Mensaje): boolean =
 
 const DE_IDA: readonly ClaseDeMensaje[] = ['haz', 'hecho', 'no-puedo'];
 
-/** Si está en camino la petición por la que se espera, o su respuesta. */
-const hayRespuestaEnCamino = ({ enCamino, fase, paso }: EstadoDeCompra): boolean =>
-  enCamino.some(
-    ({ clase, servicio }) =>
-      servicio === servicioDelPaso(paso) && DE_IDA.includes(clase) === (fase === 'adelante'),
+/** Si es lo que el coordinador ha pedido en este paso, o su respuesta. */
+const loEspera = ({ fase, paso }: EstadoDeCompra, { clase, servicio }: Mensaje): boolean =>
+  servicio === servicioDelPaso(paso) &&
+  (fase === 'adelante' ? DE_IDA.includes(clase) : fase === 'atras' && !DE_IDA.includes(clase));
+
+/**
+ * Si está en camino la petición por la que se espera, o su respuesta. Una petición a un servicio apagado no
+ * cuenta: nadie la va a contestar. Una anulación sí, porque el coordinador insiste hasta que se la acepten.
+ */
+const hayRespuestaEnCamino = (estado: EstadoDeCompra): boolean =>
+  estado.enCamino.some(
+    (mensaje) => loEspera(estado, mensaje) && (estado.fase === 'atras' || puedeLlegar(estado, mensaje)),
   );
 
 /** Si hay alguien a quien se le pueda acabar la paciencia. */
@@ -148,6 +155,24 @@ function mandar(
       ...estado,
       enCamino: [...estado.enCamino, mensaje],
       copias: { ...estado.copias, [familia]: numero },
+    },
+  };
+}
+
+/** La red hace otro igual. Es una copia del que salió, aunque se haya copiado de otra copia. */
+function copiar(
+  estado: EstadoDeCompra,
+  mensaje: Mensaje,
+): { readonly estado: EstadoDeCompra; readonly copia: Mensaje } {
+  const original = mensaje.id.replace(/-copia-\d+$/u, '');
+  const numero = (estado.copias[original] ?? 0) + 1;
+  const copia: Mensaje = { ...mensaje, id: `${original}-copia-${numero}` };
+  return {
+    copia,
+    estado: {
+      ...estado,
+      enCamino: [...estado.enCamino, copia],
+      copias: { ...estado.copias, [original]: numero },
     },
   };
 }
@@ -272,13 +297,8 @@ function llegarAlServicio(estado: EstadoDeCompra, mensaje: Mensaje): TransicionD
 }
 
 function llegarAlCoordinador(estado: EstadoDeCompra, mensaje: Mensaje): TransicionDeCompra {
-  const { fase, paso } = estado;
-  const esDeEstePaso = mensaje.servicio === servicioDelPaso(paso);
-  const loEsperaba =
-    esDeEstePaso &&
-    ((fase === 'adelante' && mensaje.clase !== 'deshecho') ||
-      (fase === 'atras' && mensaje.clase === 'deshecho'));
-  if (!loEsperaba) return { estado, sucesos: [{ tipo: 'llega-tarde', mensaje }] };
+  const { paso } = estado;
+  if (!loEspera(estado, mensaje)) return { estado, sucesos: [{ tipo: 'llega-tarde', mensaje }] };
   const seEntera = { tipo: 'se-entera', mensaje } as const;
   switch (mensaje.clase) {
     case 'hecho':
@@ -375,17 +395,18 @@ function conMensaje(
     case 'pierde': {
       const sinEl = gastar(sinMensaje(estado, id), 'perdidos');
       const loGuardaLaCola = estado.configuracion.reparto === 'coreografia';
+      const leFalta = !loEspera(estado, mensaje)
+        ? 'nada'
+        : hayRespuestaEnCamino(sinEl)
+          ? 'queda-otro'
+          : 'la-respuesta';
       return {
         estado: loGuardaLaCola ? { ...sinEl, guardados: [...sinEl.guardados, mensaje] } : sinEl,
-        sucesos: [{ tipo: 'se-pierde', mensaje, reparto: estado.configuracion.reparto }],
+        sucesos: [{ tipo: 'se-pierde', mensaje, reparto: estado.configuracion.reparto, leFalta }],
       };
     }
     case 'duplica': {
-      const { estado: despues, mensaje: copia } = mandar(
-        gastar(estado, 'duplicados'),
-        mensaje.clase,
-        mensaje.servicio,
-      );
+      const { estado: despues, copia } = copiar(gastar(estado, 'duplicados'), mensaje);
       return { estado: despues, sucesos: [{ tipo: 'se-duplica', mensaje, copia }] };
     }
   }

@@ -109,16 +109,19 @@ const CLASES: Readonly<Record<ClaseDeMensaje, (servicio: Palabras) => string>> =
   deshecho: ({ deCorto }) => `respuesta ${deCorto}: «anulado»`,
 };
 
-/** «petición a pagos», y desde la segunda, «2.ª petición a pagos». */
+const enOrden = (numero: string, nombre: string): string =>
+  numero === '1' ? nombre : `${numero}.ª ${nombre}`;
+
+/** «petición a pagos», desde la segunda, «2.ª petición a pagos», y si la hizo la red, «copia de la petición…». */
 export function nombreDeMensaje({ id, clase, servicio }: Mensaje): string {
-  const numero = Number(/\d+$/u.exec(id)?.[0] ?? 1);
-  const nombre = CLASES[clase](PALABRAS[servicio]);
-  return numero > 1 ? `${numero}.ª ${nombre}` : nombre;
+  const { numero = '1', copia } = /-(?<numero>\d+)(?:-copia-(?<copia>\d+))?$/u.exec(id)?.groups ?? {};
+  const nombre = enOrden(numero, CLASES[clase](PALABRAS[servicio]));
+  return copia === undefined ? nombre : enOrden(copia, `copia de la ${nombre}`);
 }
 
 /** El mensaje que tendría ese identificador, esté o no en camino; `null` si no puede haber ninguno así. */
 export function leerMensaje(id: string): Mensaje | null {
-  const partes = /^(haz|deshaz|hecho|no-puedo|deshecho)-([a-z]+)-[1-9]\d*$/u.exec(id);
+  const partes = /^(haz|deshaz|hecho|no-puedo|deshecho)-([a-z]+)-[1-9]\d*(?:-copia-[1-9]\d*)?$/u.exec(id);
   const clase = CLASES_DE_MENSAJE.find((una) => una === partes?.[1]);
   const servicio = SERVICIOS.find((uno) => uno === partes?.[2]);
   return clase === undefined || servicio === undefined ? null : { id, clase, servicio };

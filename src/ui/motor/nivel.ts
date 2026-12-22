@@ -545,7 +545,7 @@ export class NivelVivo {
       const en: V3 = [v(EN), v(EN + 1), v(EN + 2)];
       for (const letrero of vivo.propio?.letreros ?? []) {
         const [a, b, c, d] = letrero.esquinas;
-        const mover = (p: V3): V3 => suma(en, girar(p, q));
+        const mover = (p: V3): V3 => suma(en, girar(por(p, v(PRESENCIA)), q));
         salida.push({
           vivo,
           letrero: {

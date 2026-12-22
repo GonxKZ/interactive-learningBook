@@ -123,13 +123,16 @@ const filaDe = (direccion: number): number => (TECHO - direccion) / 8 - 1;
 const direccionDe = (fila: number): number => TECHO - 8 * (fila + 1);
 
 const ESCALON = 1.1;
-/** Cuánto se levanta cada marco: los de arriba más, para que se vean todos desde delante. */
-const subeEl = (marco: Marco | null, cuantos: number): number =>
-  marco === null ? 0 : ESCALON * (cuantos - marco.numero);
+/**
+ * Cuánto se levanta cada marco: los de arriba más, para que se vean todos desde delante. Se cuenta por su puesto y no
+ * por su número, que salta cuando una función ya ha vuelto.
+ */
+const subeEl = (marco: Marco, marcos: readonly Marco[]): number =>
+  ESCALON * marcos.filter(({ numero }) => numero >= marco.numero).length;
 
-/** Cuánto se levantan los bytes de una fila, que van encima de su marco. */
-const subenLosBytes = (marco: Marco | null, cuantos: number): number =>
-  marco === null ? 0 : subeEl(marco, cuantos) + 0.8;
+/** Cuánto se levantan los bytes de una fila. Los de un marco, por encima de él. */
+const subenLosBytes = (marco: Marco | null, marcos: readonly Marco[]): number =>
+  marco === null ? 0 : subeEl(marco, marcos) + 0.8;
 
 const comoTexto = (byte: number): string => byte.toString(16).padStart(2, '0');
 const esLetra = (byte: number): boolean => byte > 32 && byte < 127;
@@ -161,7 +164,7 @@ function fichas({ ahora, antes }: Estado): readonly Solido[] {
         material,
         tono: marco === null ? -0.25 : 0,
         luz: byte === byteEn(antes, direccion + lugar) ? 0 : 1,
-        aparte: [0, subenLosBytes(marco, marcos.length), 0],
+        aparte: [0, subenLosBytes(marco, marcos), 0],
         turno: TURNOS.fichas,
         impresos: [
           { texto: comoTexto(byte), en: [seLee ? -0.18 : 0, 0], cuerpo: 0.44, letra: 'codigo' },
@@ -175,7 +178,8 @@ function fichas({ ahora, antes }: Estado): readonly Solido[] {
 function bandejas(ahora: Ejecucion): readonly Solido[] {
   const { marcos } = ahora;
   const cima = cimaDe(ahora);
-  return marcos.flatMap(({ numero, funcion, techo }, cual): readonly Solido[] => {
+  return marcos.flatMap((marco, cual): readonly Solido[] => {
+    const { numero, funcion, techo } = marco;
     const primera = techo === null ? 0 : filaDe(techo);
     const siguiente = marcos[cual + 1]?.techo;
     const ultima = filaDe(siguiente === undefined || siguiente === null ? cima : siguiente + 8);
@@ -183,7 +187,7 @@ function bandejas(ahora: Ejecucion): readonly Solido[] {
     const suyo = {
       pieza: 'marco',
       forma: 'caja',
-      aparte: [0, ESCALON * (marcos.length - numero), 0],
+      aparte: [0, subeEl(marco, marcos), 0],
       turno: TURNOS.marcos,
     } as const;
     return [
@@ -403,7 +407,7 @@ const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number, sube: 
 function hilos(estado: Ejecucion): readonly Solido[] {
   const { marcos, maquina, programa: suPrograma } = estado;
   const alto = BANDEJA + MARCO + FICHA.alto;
-  const conLaFila = (direccion: number): number => subenLosBytes(marcoDe(marcos, direccion), marcos.length);
+  const conLaFila = (direccion: number): number => subenLosBytes(marcoDe(marcos, direccion), marcos);
   const dePunteros = punterosDe(estado).flatMap(({ pieza, z, valor }): readonly Solido[] =>
     enElTablero(valor)
       ? [

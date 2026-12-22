@@ -163,6 +163,21 @@ describe('lo que se ve', () => {
       for (const uno of atras.slice(1)) expect(uno).toBeCloseTo(0);
     }
   });
+  it('al despiezar, cada marco sube un escalón más que el siguiente, aunque alguna función ya haya vuelto', () => {
+    const { marcos } = paso('desbordar', 4).ahora;
+    expect(marcos.map(({ numero, funcion }) => [numero, funcion])).toEqual([
+      [0, '_start'],
+      [1, 'main'],
+      [2, 'saluda'],
+      [4, 'aborta'],
+    ]);
+    for (const estado of todos) {
+      const suben = estado.ahora.marcos.map(
+        ({ numero }) => solido(estado, `marco-${numero}`)?.aparte?.[1] ?? 0,
+      );
+      for (const [cual, sube] of suben.entries()) expect(sube).toBeCloseTo(1.1 * (suben.length - cual));
+    }
+  });
   it('el nombre de una función va encima de su marco y sube con él', () => {
     for (const estado of todos) {
       for (const { numero } of estado.ahora.marcos) {

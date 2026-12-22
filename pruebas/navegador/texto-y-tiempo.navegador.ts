@@ -64,6 +64,18 @@ async function llegar(donde: Locator, paso: number): Promise<void> {
     .toBe(String(paso));
 }
 
+/** Agarra la tira por un paso y la lleva a otro punto, sin soltarla. */
+async function tirarDe(pagina: Page, donde: Locator, desde: number, hasta: number): Promise<void> {
+  const caja = await donde.locator('.tira__cuerpo').boundingBox();
+  if (caja === null) throw new Error('La tira no se ve');
+  const pasos = Number(await donde.getByRole('slider', { name: 'La tira del tiempo' }).getAttribute('max'));
+  const enElPaso = (paso: number) =>
+    [caja.x + (caja.width * paso) / pasos, caja.y + caja.height / 2] as const;
+  await pagina.mouse.move(...enElPaso(desde));
+  await pagina.mouse.down();
+  await pagina.mouse.move(...enElPaso(hasta), { steps: 6 });
+}
+
 const anchoDe = async (donde: Locator): Promise<number> => (await donde.boundingBox())?.width ?? 0;
 
 test('las barras crecen con el tiempo, también a medio paso', async ({ page }) => {
@@ -76,13 +88,7 @@ test('las barras crecen con el tiempo, también a medio paso', async ({ page }) 
   const despues = await anchoDe(sitioDeX);
   expect(despues).toBeGreaterThan(antes + 5);
 
-  const tira = una.locator('.tira__cuerpo');
-  const caja = await tira.boundingBox();
-  if (caja === null) throw new Error('La tira no se ve');
-  const enElPaso = (paso: number) => [caja.x + (caja.width * paso) / 15, caja.y + caja.height / 2] as const;
-  await page.mouse.move(...enElPaso(5));
-  await page.mouse.down();
-  await page.mouse.move(...enElPaso(4.5), { steps: 6 });
+  await tirarDe(page, una, 5, 4.5);
   await expect.poll(async () => anchoDe(sitioDeX)).toBeLessThan(despues - 2);
   expect(await anchoDe(sitioDeX)).toBeGreaterThan(antes + 2);
   await page.mouse.up();
@@ -113,6 +119,31 @@ test('la flecha del puntero colgante llega hasta el presente y allí no hay barr
   await expect(flecha).toHaveAttribute('aria-label', /lleva a donde estuvo x/u);
   const [punta, muerta] = [await flecha.boundingBox(), await pieza(una, 'objeto-1').first().boundingBox()];
   expect(punta?.x ?? 0).toBeGreaterThan((muerta?.x ?? 0) + (muerta?.width ?? 0));
+});
+
+test('la flecha y el papel se rompen a la vez que lo que cuentan, y no al empezar su paso', async ({
+  page,
+}) => {
+  await abrir(page, ['parentesis', 'colgante-y-fuga']);
+  const [bloques, colgante] = [escena(page, 'parentesis'), escena(page, 'colgante-y-fuga')];
+  // En el paso 4 se libera `a`, y su barra se acaba a la mitad.
+  const entera = bloques.locator('.tyt__entera');
+  await irAl(bloques, 4);
+  await expect(entera).toHaveCSS('opacity', '0');
+  await tirarDe(page, bloques, 4, 3.25);
+  await expect(entera).toHaveCSS('opacity', '1');
+  await page.mouse.up();
+  // En el 7 se sigue `p`, que ya no lleva a nada.
+  const roto = () =>
+    colgante
+      .locator('.tyt__ahora')
+      .first()
+      .evaluate((linea) => getComputedStyle(linea, '::after').opacity);
+  await irAl(colgante, 7);
+  await expect.poll(roto).toBe('1');
+  await tirarDe(page, colgante, 7, 6.5);
+  await expect.poll(roto).toBe('0');
+  await page.mouse.up();
 });
 
 test('en los paréntesis el lector pide y devuelve, y el hueco se ve', async ({ page }) => {

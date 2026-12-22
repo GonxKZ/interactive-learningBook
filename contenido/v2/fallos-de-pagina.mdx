@@ -69,7 +69,7 @@ De ahí salen también los dos números del principio. `VmSize` suma lo que mide
 
 </Comparativa>
 
-Las dos primeras filas son casi siempre errores del programa. Con ellas acaba en la <T id="senal">señal</T> que ya conoces, y el resto del capítulo son las otras cuatro. El `SIGBUS` es para quien lee más allá del final de un archivo, y sale en <C id="archivos-en-memoria">Archivos en la memoria</C>.
+Las dos primeras filas son casi siempre errores del programa. Con ellas acaba en la <T id="senal">señal</T> que ya conoces, y el resto del capítulo son las otras cuatro. El `SIGBUS` es para quien usa una dirección que cae más allá del final de un archivo, y sale en <C id="archivos-en-memoria">Archivos en la memoria</C>.
 
 La primera fila tiene una excepción que usas todos los días. La pila empieza pequeña y crece cuando una función necesita más sitio, sin que nadie llame a `mmap`. Esta función necesita 1 MiB para su array, y la región de la pila mide 132 KiB cuando empieza el programa.
 

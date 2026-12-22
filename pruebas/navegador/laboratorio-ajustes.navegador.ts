@@ -76,7 +76,7 @@ test('los ajustes esperan a que se conteste, y la pregunta no se va al cambiarlo
   await expect(doble).toBeEnabled();
   const ritmo = uno.getByRole('group', { name: 'Cómo suma' });
   const antes = await ritmo.boundingBox();
-  await uno.getByText('El doble cada vez').click();
+  await doble.click();
   await expect(doble).toBeChecked();
   await expect(cabeza.getByText('Pregunta por la historia del libro.')).toBeVisible();
   expect((await ritmo.boundingBox())?.y).toBe(antes?.y);

@@ -1,28 +1,28 @@
 [maquina] La máquina · 688 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 688 MiB; Disponible (MemAvailable): 688 MiB
 — Se abre otra copia del programa
-  La copia 2 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-2, maquina, grupo)
+  La copia 2 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-cerrar, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-2)
 — Se abre otra copia del programa
-  La copia 3 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-3, maquina, grupo)
+  La copia 3 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-3)
 — Se abre otra copia del programa
-  La copia 4 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-4, maquina, grupo)
+  La copia 4 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-4)
 — Se abre otra copia del programa
-  La copia 5 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-5, maquina, grupo)
+  La copia 5 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-5)
 — Se abre otra copia del programa
-  La copia 6 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-6, maquina, grupo)
+  La copia 6 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-6)
 — Se abre otra copia del programa
-  La copia 7 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-7, maquina, grupo)
+  La copia 7 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, proceso-6, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-7)
 — Se abre otra copia del programa
-  La copia 8 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-8, maquina, grupo)
+  La copia 8 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, proceso-6, proceso-7, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-8)
 — Se abre otra copia del programa
-  La copia 9 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-9, maquina, grupo)
+  La copia 9 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, proceso-6, proceso-7, proceso-8, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-9)
 — Se abre otra copia del programa
-  La copia 10 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-10, maquina, grupo)
+  La copia 10 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, proceso-6, proceso-7, proceso-8, proceso-9, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-10)
 — Se abre otra copia del programa
-  La copia 11 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-11, maquina, grupo)
+  La copia 11 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, proceso-6, proceso-7, proceso-8, proceso-9, proceso-10, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-11)
 — Se abre otra copia del programa
-  La copia 12 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-12, maquina, grupo)
+  La copia 12 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, proceso-6, proceso-7, proceso-8, proceso-9, proceso-10, proceso-11, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-12)
 — Se abre otra copia del programa
-  La copia 13 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (proceso-13, maquina, grupo)
+  La copia 13 arranca. Comparte la tabla de la copia 1 y gasta 12 MiB, lo que es solo suyo. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, proceso-5, proceso-6, proceso-7, proceso-8, proceso-9, proceso-10, proceso-11, proceso-12, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10, proceso-13)
 — Se abre otra copia del programa
   Hacen falta 12 MiB y quedan 0 MiB, aunque se olviden todos los archivos. En un sistema de verdad moriría algún proceso, y aquí la operación no se hace. ()
 
@@ -182,7 +182,7 @@
     [trozo-9] Un trozo de la tabla · lo ven 13 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 0,8 MiB en la proporcional y nada en la única.
     [trozo-10] Un trozo de la tabla · lo ven 13 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 0,8 MiB en la proporcional y nada en la única.
     [archivos] Archivos leídos · 0 MiB · La caché de páginas. Se apunta al grupo que la trajo, aunque el proceso que leyó el archivo ya no exista. Es lo primero que el sistema suelta cuando falta sitio.
-[preguntas] Qué quieres saber · cuatro preguntas · Cada pregunta tiene su cifra, y las cuatro son distintas.
+[preguntas] Qué quieres saber · cuatro preguntas · Cada pregunta tiene su cifra. La de al lado contesta a otra cosa.
   [pregunta-cerrar] ¿Cuánto recupero si cierro una? · 12 MiB · La memoria única de la copia que vayas a cerrar, la suma de sus campos Private. Aquí, la de la última que se abrió.
   [pregunta-entre-todas] ¿Cuánto gastan entre todas? · 256 MiB · La suma de las proporcionales, porque así cada trozo compartido se cuenta una vez. Sumar residentes lo cuenta tantas veces como copias haya.
   [pregunta-otra-mas] ¿Cuánto costaría otra copia? · 12 MiB · Lo que será solo suyo. Si ya hay dos o más abiertas, es la memoria única de una que no haya escrito en la tabla. La primera paga además la tabla.

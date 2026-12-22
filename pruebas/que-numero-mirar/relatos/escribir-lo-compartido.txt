@@ -1,19 +1,19 @@
 [maquina] La máquina · 684 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 584 MiB; Disponible (MemAvailable): 684 MiB
 — La copia 2 escribe en el trozo 1 de su tabla
-  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-2, trozo-11, trozo-1, grupo)
+  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, trozo-1, trozo-11)
 — La copia 2 escribe en el trozo 2 de su tabla
-  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-2, trozo-12, trozo-2, grupo)
+  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, trozo-2, trozo-12)
 — La copia 2 escribe en el trozo 3 de su tabla
-  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-2, trozo-13, trozo-3, grupo)
+  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, trozo-3, trozo-13)
 — La copia 3 escribe en el trozo 1 de su tabla
-  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-3, trozo-14, trozo-1, grupo)
+  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-3, proceso-4, trozo-1, trozo-14)
 — La copia 3 escribe en el trozo 2 de su tabla
-  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-3, trozo-15, trozo-2, grupo)
+  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-3, proceso-4, trozo-2, trozo-15)
 — La copia 3 escribe en el trozo 3 de su tabla
-  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-3, trozo-16, trozo-3, grupo)
+  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-3, proceso-4, trozo-3, trozo-16)
 
 [maquina] La máquina · 624 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 524 MiB; Disponible (MemAvailable): 624 MiB
-  [grupo] El grupo de control · 276 MiB de los que haya · Suma lo que gastan sus procesos, cada trozo una sola vez, y los archivos que han leído. Es lo que se compara con el máximo. · Programas (anon): 176 MiB; Archivos (file): 100 MiB
+  [grupo] El grupo de control · 276 MiB, sin máximo · Suma lo que gastan sus procesos, cada trozo una sola vez, y los archivos que han leído. Es lo que se compara con el máximo. · Programas (anon): 176 MiB; Archivos (file): 100 MiB
     [proceso-1] Copia 1 · 104 MiB residentes · La residente cuenta entero todo lo que ve. La proporcional divide cada trozo entre quienes lo ven. La única cuenta solo lo que no ve nadie más. · Residente (Rss): 104 MiB; Proporcional (Pss): 36,5 MiB; Única (Private): 4 MiB
       → apunta trozo-1: Lo comparte con otras copias.
       → apunta trozo-2: Lo comparte con otras copias.
@@ -75,7 +75,7 @@
     [trozo-15] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
     [trozo-16] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
     [archivos] Archivos leídos · 100 MiB · La caché de páginas. Se apunta al grupo que la trajo, aunque el proceso que leyó el archivo ya no exista. Es lo primero que el sistema suelta cuando falta sitio.
-[preguntas] Qué quieres saber · cuatro preguntas · Cada pregunta tiene su cifra, y las cuatro son distintas.
+[preguntas] Qué quieres saber · cuatro preguntas · Cada pregunta tiene su cifra. La de al lado contesta a otra cosa.
   [pregunta-cerrar] ¿Cuánto recupero si cierro una? · 4 MiB · La memoria única de la copia que vayas a cerrar, la suma de sus campos Private. Aquí, la de la última que se abrió.
   [pregunta-entre-todas] ¿Cuánto gastan entre todas? · 176 MiB · La suma de las proporcionales, porque así cada trozo compartido se cuenta una vez. Sumar residentes lo cuenta tantas veces como copias haya.
   [pregunta-otra-mas] ¿Cuánto costaría otra copia? · 4 MiB · Lo que será solo suyo. Si ya hay dos o más abiertas, es la memoria única de una que no haya escrito en la tabla. La primera paga además la tabla.

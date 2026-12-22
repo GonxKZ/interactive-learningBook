@@ -2,7 +2,8 @@
  * Copias de un mismo programa que comparten una tabla, dentro de un grupo de control. El lector las abre, las
  * cierra y las hace escribir, y compara lo que pasa con lo que decía cada cuenta.
  */
-import type { Motor, Narracion, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import {
   MIB_POR_TROZO,
   cuantosVen,
@@ -44,7 +45,7 @@ export interface Estado extends Maquina {
   readonly pendientes: readonly Accion[];
 }
 
-export type Suceso =
+type Hecho =
   | {
       readonly tipo: 'abre';
       readonly proceso: number;
@@ -61,14 +62,10 @@ export type Suceso =
   | {
       readonly tipo: 'escribe';
       readonly proceso: number;
-      readonly trozo: number;
-      readonly nuevo: number;
-      readonly viejo: number;
       readonly expulsados: number;
     }
-  | { readonly tipo: 'escribe-en-lo-suyo'; readonly proceso: number; readonly trozo: number }
   | { readonly tipo: 'no-cabe'; readonly hacen: number; readonly quedan: number }
-  | { readonly tipo: 'no-esta'; readonly proceso: number }
+  | { readonly tipo: 'no-esta' | 'escribe-en-lo-suyo'; readonly proceso: number }
   | { readonly tipo: 'sin-trozo' | 'sin-leer' | 'mismo-maximo' }
   | { readonly tipo: 'lee'; readonly mib: number; readonly guardados: number; readonly expulsados: number }
   | { readonly tipo: 'nuevo-maximo'; readonly mib: number | null; readonly expulsados: number }
@@ -79,12 +76,14 @@ export type Suceso =
       readonly liberada: number;
     };
 
-interface Resultado {
-  readonly estado: Estado;
-  readonly sucesos: readonly Suceso[];
-}
+/** Lo que ha ocurrido, con las piezas que han cambiado al ocurrir. */
+export type Suceso = Hecho & { readonly piezas: readonly string[] };
 
-const sinCambios = (estado: Estado, suceso: Suceso): Resultado => ({ estado, sucesos: [suceso] });
+/** Un hecho y cómo queda todo justo después. Una acción puede provocar varios, uno detrás de otro. */
+interface Paso {
+  readonly estado: Estado;
+  readonly hecho: Hecho;
+}
 
 function iniciar(configuracion: Configuracion): Estado {
   const { total, sistema, maximo, trozos, propia, copias, cache, guion } = configuracion;
@@ -113,11 +112,11 @@ function hacerSitio(estado: Estado): { readonly estado: Estado; readonly expulsa
   return { estado: { ...estado, cache }, expulsados: estado.cache - cache };
 }
 
-function abrir(estado: Estado): Resultado {
+function abrir(estado: Estado): Paso {
   const [madre] = estado.procesos;
   const gastada = estado.propia + (madre === undefined ? estado.partes * MIB_POR_TROZO : 0);
   const quedan = quedanPara(estado);
-  if (gastada > quedan) return sinCambios(estado, { tipo: 'no-cabe', hacen: gastada, quedan });
+  if (gastada > quedan) return { estado, hecho: { tipo: 'no-cabe', hacen: gastada, quedan } };
   const n = estado.procesosCreados + 1;
   const nuevos = Array.from({ length: estado.partes }, (_, trozo) => estado.trozosCreados + trozo + 1);
   const copia: Proceso = { n, trozos: madre?.trozos ?? nuevos };
@@ -129,28 +128,26 @@ function abrir(estado: Estado): Resultado {
   });
   return {
     estado: conSitio.estado,
-    sucesos: [{ tipo: 'abre', proceso: n, de: madre?.n ?? null, gastada, expulsados: conSitio.expulsados }],
+    hecho: { tipo: 'abre', proceso: n, de: madre?.n ?? null, gastada, expulsados: conSitio.expulsados },
   };
 }
 
-function cerrar(estado: Estado, proceso: number): Resultado {
+function cerrar(estado: Estado, proceso: number): Paso {
   const antes = cuentasDe(estado, proceso);
-  if (antes === null) return sinCambios(estado, { tipo: 'no-esta', proceso });
+  if (antes === null) return { estado, hecho: { tipo: 'no-esta', proceso } };
   const despues = { ...estado, procesos: estado.procesos.filter(({ n }) => n !== proceso) };
   const liberada = disponible(despues) - disponible(estado);
-  return { estado: despues, sucesos: [{ tipo: 'cierra', proceso, liberada, antes }] };
+  return { estado: despues, hecho: { tipo: 'cierra', proceso, liberada, antes } };
 }
 
-function escribir(estado: Estado, n: number, parte: number): Resultado {
+function escribir(estado: Estado, n: number, parte: number): Paso {
   const proceso = estado.procesos.find((uno) => uno.n === n);
-  if (proceso === undefined) return sinCambios(estado, { tipo: 'no-esta', proceso: n });
+  if (proceso === undefined) return { estado, hecho: { tipo: 'no-esta', proceso: n } };
   const viejo = proceso.trozos[parte];
-  if (viejo === undefined) return sinCambios(estado, { tipo: 'sin-trozo' });
-  if (cuantosVen(estado, viejo) === 1) {
-    return sinCambios(estado, { tipo: 'escribe-en-lo-suyo', proceso: n, trozo: viejo });
-  }
+  if (viejo === undefined) return { estado, hecho: { tipo: 'sin-trozo' } };
+  if (cuantosVen(estado, viejo) === 1) return { estado, hecho: { tipo: 'escribe-en-lo-suyo', proceso: n } };
   const quedan = quedanPara(estado);
-  if (MIB_POR_TROZO > quedan) return sinCambios(estado, { tipo: 'no-cabe', hacen: MIB_POR_TROZO, quedan });
+  if (MIB_POR_TROZO > quedan) return { estado, hecho: { tipo: 'no-cabe', hacen: MIB_POR_TROZO, quedan } };
   const nuevo = estado.trozosCreados + 1;
   const trozos = proceso.trozos.map((trozo) => (trozo === viejo ? nuevo : trozo));
   const conSitio = hacerSitio({
@@ -160,60 +157,52 @@ function escribir(estado: Estado, n: number, parte: number): Resultado {
   });
   return {
     estado: conSitio.estado,
-    sucesos: [{ tipo: 'escribe', proceso: n, trozo: parte, nuevo, viejo, expulsados: conSitio.expulsados }],
+    hecho: { tipo: 'escribe', proceso: n, expulsados: conSitio.expulsados },
   };
 }
 
-function leer(estado: Estado, mib: number): Resultado {
-  if (mib <= 0) return sinCambios(estado, { tipo: 'sin-leer' });
+function leer(estado: Estado, mib: number): Paso {
+  if (mib <= 0) return { estado, hecho: { tipo: 'sin-leer' } };
   const conSitio = hacerSitio({ ...estado, cache: estado.cache + mib });
   const { cache } = conSitio.estado;
   return {
     estado: conSitio.estado,
-    sucesos: [{ tipo: 'lee', mib, guardados: cache, expulsados: conSitio.expulsados }],
+    hecho: { tipo: 'lee', mib, guardados: cache, expulsados: conSitio.expulsados },
   };
 }
 
 /** Mata copias hasta que el grupo quepa. Todas tienen la misma memoria residente, y cae la más reciente. */
-function matarHastaQueQuepa(estado: Estado): Resultado {
-  let actual = estado;
-  const sucesos: Suceso[] = [];
-  while (quedanPara(actual) < 0) {
-    const victima = actual.procesos.at(-1);
-    if (victima === undefined) break;
-    const residente = cuentasDe(actual, victima.n)?.residente ?? 0;
-    const despues = { ...actual, procesos: actual.procesos.slice(0, -1) };
-    sucesos.push({
-      tipo: 'mata',
-      proceso: victima.n,
-      residente,
-      liberada: disponible(despues) - disponible(actual),
-    });
-    actual = despues;
-  }
-  return { estado: actual, sucesos };
+function matarHastaQueQuepa(estado: Estado): readonly Paso[] {
+  const victima = estado.procesos.at(-1);
+  if (quedanPara(estado) >= 0 || victima === undefined) return [];
+  const residente = cuentasDe(estado, victima.n)?.residente ?? 0;
+  const despues = { ...estado, procesos: estado.procesos.slice(0, -1) };
+  const liberada = disponible(despues) - disponible(estado);
+  return [
+    { estado: despues, hecho: { tipo: 'mata', proceso: victima.n, residente, liberada } },
+    ...matarHastaQueQuepa(despues),
+  ];
 }
 
-function ponerMaximo(estado: Estado, mib: number | null): Resultado {
-  if (mib === estado.maximo) return sinCambios(estado, { tipo: 'mismo-maximo' });
+function ponerMaximo(estado: Estado, mib: number | null): readonly Paso[] {
+  if (mib === estado.maximo) return [{ estado, hecho: { tipo: 'mismo-maximo' } }];
   const conSitio = hacerSitio({ ...estado, maximo: mib });
-  const vivos = matarHastaQueQuepa(conSitio.estado);
-  return {
-    estado: vivos.estado,
-    sucesos: [{ tipo: 'nuevo-maximo', mib, expulsados: conSitio.expulsados }, ...vivos.sucesos],
-  };
+  return [
+    { estado: conSitio.estado, hecho: { tipo: 'nuevo-maximo', mib, expulsados: conSitio.expulsados } },
+    ...matarHastaQueQuepa(conSitio.estado),
+  ];
 }
 
-function aplicar(estado: Estado, accion: Accion): Resultado {
+function pasosDe(estado: Estado, accion: Accion): readonly Paso[] {
   switch (accion.tipo) {
     case 'abrir':
-      return abrir(estado);
+      return [abrir(estado)];
     case 'cerrar':
-      return cerrar(estado, accion.proceso);
+      return [cerrar(estado, accion.proceso)];
     case 'escribir':
-      return escribir(estado, accion.proceso, accion.trozo);
+      return [escribir(estado, accion.proceso, accion.trozo)];
     case 'leer':
-      return leer(estado, accion.mib);
+      return [leer(estado, accion.mib)];
     case 'maximo':
       return ponerMaximo(estado, accion.mib);
   }
@@ -225,14 +214,6 @@ const sonIguales = (una: Accion, otra: Accion | undefined): boolean =>
   Object.entries(una).every(
     ([clave, valor]) => new Map<string, unknown>(Object.entries(otra)).get(clave) === valor,
   );
-
-/** Lo que el lector hace por su cuenta no gasta el guion. Un paso del guion se gasta aunque ya no proceda. */
-function reducir(estado: Estado, accion: Accion): Resultado {
-  const [toca, ...resto] = estado.pendientes;
-  const resultado = aplicar(estado, accion);
-  if (!sonIguales(accion, toca)) return resultado;
-  return { ...resultado, estado: { ...resultado.estado, pendientes: resto } };
-}
 
 /** Un número de MiB como se escribe en español, con un decimal si hace falta. */
 const enMib = (mib: number): string => {
@@ -250,7 +231,7 @@ function describir(accion: Accion): string {
     case 'escribir':
       return `La copia ${accion.proceso} escribe en el trozo ${accion.trozo + 1} de su tabla`;
     case 'leer':
-      return `El programa lee ${enMib(accion.mib)} de archivos`;
+      return `Un programa del grupo lee ${enMib(accion.mib)} de archivos`;
     case 'maximo':
       return accion.mib === null
         ? 'Se quita el máximo del grupo'
@@ -261,68 +242,39 @@ function describir(accion: Accion): string {
 const trasExpulsar = (expulsados: number): string =>
   expulsados === 0 ? '' : ` Para hacer sitio, el sistema olvida ${enMib(expulsados)} de archivos.`;
 
-const conArchivos = (piezas: readonly string[], expulsados: number): readonly string[] =>
-  expulsados === 0 ? [...piezas, 'grupo'] : [...piezas, 'grupo', 'archivos'];
-
-function narrar(suceso: Suceso): Narracion {
-  switch (suceso.tipo) {
+function contar(hecho: Hecho): string {
+  switch (hecho.tipo) {
     case 'abre': {
       const origen =
-        suceso.de === null
-          ? `Carga la tabla entera y gasta ${enMib(suceso.gastada)}.`
-          : `Comparte la tabla de la copia ${suceso.de} y gasta ${enMib(suceso.gastada)}, lo que es solo suyo.`;
-      return {
-        texto: `La copia ${suceso.proceso} arranca. ${origen}${trasExpulsar(suceso.expulsados)}`,
-        piezas: conArchivos([`proceso-${suceso.proceso}`, 'maquina'], suceso.expulsados),
-      };
+        hecho.de === null
+          ? `Carga la tabla entera y gasta ${enMib(hecho.gastada)}.`
+          : `Comparte la tabla de la copia ${hecho.de} y gasta ${enMib(hecho.gastada)}, lo que es solo suyo.`;
+      return `La copia ${hecho.proceso} arranca. ${origen}${trasExpulsar(hecho.expulsados)}`;
     }
     case 'cierra':
-      return {
-        texto: `La copia ${suceso.proceso} termina y quedan disponibles ${enMib(suceso.liberada)} más. Su memoria única decía ${enMib(suceso.antes.unica)}, la proporcional ${enMib(suceso.antes.proporcional)} y la residente ${enMib(suceso.antes.residente)}.`,
-        piezas: [`proceso-${suceso.proceso}`, 'maquina', 'grupo'],
-      };
+      return `La copia ${hecho.proceso} termina y quedan disponibles ${enMib(hecho.liberada)} más. Su memoria única decía ${enMib(hecho.antes.unica)}, la proporcional ${enMib(hecho.antes.proporcional)} y la residente ${enMib(hecho.antes.residente)}.`;
     case 'escribe':
-      return {
-        texto: `La copia ${suceso.proceso} escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes.${trasExpulsar(suceso.expulsados)}`,
-        piezas: conArchivos(
-          [`proceso-${suceso.proceso}`, `trozo-${suceso.nuevo}`, `trozo-${suceso.viejo}`],
-          suceso.expulsados,
-        ),
-      };
+      return `La copia ${hecho.proceso} escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes.${trasExpulsar(hecho.expulsados)}`;
     case 'escribe-en-lo-suyo':
-      return {
-        texto: `La copia ${suceso.proceso} ya era la única que veía ese trozo. Escribe en él y no gasta nada más.`,
-      };
+      return `La copia ${hecho.proceso} ya era la única que veía ese trozo. Escribe en él y no gasta nada más.`;
     case 'no-cabe':
-      return {
-        texto: `Hacen falta ${enMib(suceso.hacen)} y quedan ${enMib(suceso.quedan)}, aunque se olviden todos los archivos. En un sistema de verdad moriría algún proceso, y aquí la operación no se hace.`,
-      };
+      return `Hacen falta ${enMib(hecho.hacen)} y quedan ${enMib(hecho.quedan)}, aunque se olviden todos los archivos. En un sistema de verdad moriría algún proceso, y aquí la operación no se hace.`;
     case 'no-esta':
-      return { texto: `No hay ninguna copia ${suceso.proceso} abierta.` };
+      return `No hay ninguna copia ${hecho.proceso} abierta.`;
     case 'sin-trozo':
-      return { texto: 'La tabla no tiene ese trozo.' };
+      return 'La tabla no tiene ese trozo.';
     case 'sin-leer':
-      return { texto: 'No hay nada que leer.' };
+      return 'No hay nada que leer.';
     case 'mismo-maximo':
-      return { texto: 'El grupo ya estaba así.' };
+      return 'El grupo ya estaba así.';
     case 'lee':
-      return {
-        texto: `El programa lee ${enMib(suceso.mib)}. El sistema guarda lo leído por si alguien lo vuelve a pedir, y el grupo tiene ahora ${enMib(suceso.guardados)} de archivos.${suceso.expulsados === 0 ? '' : ` Los ${enMib(suceso.expulsados)} más antiguos han dejado su sitio.`}`,
-        piezas: ['archivos', 'grupo', 'maquina'],
-      };
+      return `Un programa del grupo lee ${enMib(hecho.mib)}. El sistema guarda lo leído por si alguien lo vuelve a pedir, y el grupo tiene ahora ${enMib(hecho.guardados)} de archivos.${hecho.expulsados === 0 ? '' : ` Los ${enMib(hecho.expulsados)} más antiguos han dejado su sitio.`}`;
     case 'nuevo-maximo':
-      return {
-        texto:
-          suceso.mib === null
-            ? 'El grupo se queda sin máximo. Solo lo limita la memoria de la máquina.'
-            : `El grupo no podrá pasar de ${enMib(suceso.mib)}.${trasExpulsar(suceso.expulsados)}`,
-        piezas: suceso.expulsados === 0 ? ['grupo'] : ['grupo', 'archivos', 'maquina'],
-      };
+      return hecho.mib === null
+        ? 'El grupo se queda sin máximo. Solo lo limita la memoria de la máquina.'
+        : `El grupo no podrá pasar de ${enMib(hecho.mib)}.${trasExpulsar(hecho.expulsados)}`;
     case 'mata':
-      return {
-        texto: `No cabe ni olvidando los archivos. El sistema mata la copia ${suceso.proceso}, que tenía ${enMib(suceso.residente)} residentes, y recupera ${enMib(suceso.liberada)}.`,
-        piezas: [`proceso-${suceso.proceso}`, 'grupo', 'maquina'],
-      };
+      return `No cabe ni olvidando los archivos. El sistema mata la copia ${hecho.proceso}, que tenía ${enMib(hecho.residente)} residentes, y recupera ${enMib(hecho.liberada)}.`;
   }
 }
 
@@ -505,6 +457,45 @@ function examinar(estado: Estado, id: string): PiezaViva | null {
   return null;
 }
 
+const RAICES = ['maquina', 'preguntas'];
+
+/** Todas las piezas que se pueden señalar en un estado, con su ficha. */
+function piezasDe(estado: Estado): ReadonlyMap<string, PiezaViva> {
+  const vistas = new Map<string, PiezaViva>();
+  const cola = [...RAICES];
+  for (const id of cola) {
+    const pieza = examinar(estado, id);
+    if (pieza === null) continue;
+    vistas.set(id, pieza);
+    cola.push(...pieza.partes);
+  }
+  return vistas;
+}
+
+/** Las piezas que han cambiado de un estado a otro. Salen de comparar, así que no se puede olvidar ninguna. */
+function cambiadas(antes: Estado, despues: Estado): readonly string[] {
+  if (antes === despues) return [];
+  const [unas, otras] = [piezasDe(antes), piezasDe(despues)];
+  return [...new Set([...unas.keys(), ...otras.keys()])].filter((id) =>
+    haCambiado(unas.get(id) ?? null, otras.get(id) ?? null),
+  );
+}
+
+/** Lo que el lector hace por su cuenta no gasta el guion. Un paso del guion se gasta aunque ya no proceda. */
+function reducir(
+  estado: Estado,
+  accion: Accion,
+): { readonly estado: Estado; readonly sucesos: readonly Suceso[] } {
+  const sucesos: Suceso[] = [];
+  let actual = estado;
+  for (const paso of pasosDe(estado, accion)) {
+    sucesos.push({ ...paso.hecho, piezas: cambiadas(actual, paso.estado) });
+    actual = paso.estado;
+  }
+  const [toca, ...resto] = estado.pendientes;
+  return { estado: sonIguales(accion, toca) ? { ...actual, pendientes: resto } : actual, sucesos };
+}
+
 const sumaDe = (estado: Estado, cuenta: keyof Cuentas): number =>
   estado.procesos.reduce((suma, { n }) => suma + (cuentasDe(estado, n)?.[cuenta] ?? 0), 0);
 
@@ -514,8 +505,8 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   reducir,
   siguiente: ({ pendientes }) => pendientes[0] ?? null,
   describir,
-  narrar,
-  piezas: () => ['maquina', 'preguntas'],
+  narrar: (suceso) => ({ texto: contar(suceso), piezas: suceso.piezas }),
+  piezas: () => RAICES,
   examinar,
   invariantes: [
     {

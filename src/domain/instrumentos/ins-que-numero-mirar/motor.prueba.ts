@@ -26,7 +26,7 @@ const suceso = (configuracion: Partial<Configuracion>, ...acciones: readonly Acc
 
 describe('cerrar', () => {
   it('deja disponible la memoria única de la copia cerrada', () => {
-    expect(suceso({}, { tipo: 'cerrar', proceso: 4 })).toEqual({
+    expect(suceso({}, { tipo: 'cerrar', proceso: 4 })).toMatchObject({
       tipo: 'cierra',
       proceso: 4,
       liberada: 4,
@@ -41,7 +41,11 @@ describe('cerrar', () => {
   });
 
   it('avisa si esa copia no está abierta', () => {
-    expect(suceso({}, { tipo: 'cerrar', proceso: 9 })).toEqual({ tipo: 'no-esta', proceso: 9 });
+    expect(suceso({}, { tipo: 'cerrar', proceso: 9 })).toMatchObject({
+      tipo: 'no-esta',
+      proceso: 9,
+      piezas: [],
+    });
   });
 });
 
@@ -59,7 +63,11 @@ describe('abrir otra copia', () => {
 
   it('no cabe si pasa del máximo del grupo, y nada cambia', () => {
     const justo = { maximo: 118 };
-    expect(suceso(justo, { tipo: 'abrir' })).toEqual({ tipo: 'no-cabe', hacen: 4, quedan: 2 });
+    expect(suceso(justo, { tipo: 'abrir' })).toMatchObject({
+      tipo: 'no-cabe',
+      hacen: 4,
+      quedan: 2,
+    });
     expect(tras(justo, { tipo: 'abrir' })).toEqual(tras(justo));
   });
 
@@ -134,7 +142,7 @@ describe('poner un máximo al grupo', () => {
     const estado = tras({}, escribir, poner);
     expect(estado.procesos.map(({ n }) => n)).toEqual([1, 2]);
     expect(cuentaDelGrupo(estado)).toBe(108);
-    expect(motor.reducir(tras({}, escribir), poner).sucesos).toEqual([
+    expect(motor.reducir(tras({}, escribir), poner).sucesos).toMatchObject([
       { tipo: 'nuevo-maximo', mib: 120, expulsados: 0 },
       { tipo: 'mata', proceso: 4, residente: 104, liberada: 4 },
       { tipo: 'mata', proceso: 3, residente: 104, liberada: 14 },

@@ -25,8 +25,10 @@ export interface ConfiguracionDeNucleo {
   readonly datos?: readonly number[];
   readonly registros?: readonly ValorInicial[];
   readonly bytesDeDatos?: number;
-  /** Instrucciones que se buscan y se renombran por ciclo. */
+  /** Instrucciones que se renombran por ciclo. */
   readonly anchura: number;
+  /** Instrucciones que se buscan por ciclo; si no se dice, tantas como se renombran. */
+  readonly busca?: number;
   /** Instrucciones que se retiran por ciclo. */
   readonly retiro: number;
   /** Ciclos de más entre buscar una instrucción y renombrarla: lo largo que es el principio del núcleo. */
@@ -42,7 +44,7 @@ export interface ConfiguracionDeNucleo {
   readonly puertos: readonly Puerto[];
   /** Ciclos que tarda el resultado. En una carga, los que tarda si el dato está en el primer nivel. */
   readonly latencias: Readonly<Record<Clase, number>>;
-  /** Ciclos que un puerto no puede empezar otra; si no se dice, uno. */
+  /** Ciclos que pasan hasta que la misma unidad admite otra operación de esa clase; si no se dice, uno. */
   readonly ocupa?: Readonly<Partial<Record<Clase, number>>>;
   /** Una instrucción solo empieza si han empezado todas las anteriores. */
   readonly enOrden: boolean;
@@ -127,8 +129,24 @@ export interface Salida extends Paso {
 }
 
 /** Por qué no se ha podido renombrar la siguiente instrucción. */
-export const ATASCOS = ['bufer', 'estaciones', 'cargas', 'almacenamientos', 'fisicos', 'nombre-ocupado'] as const;
+export const ATASCOS = [
+  'bufer',
+  'estaciones',
+  'cargas',
+  'almacenamientos',
+  'fisicos',
+  'nombre-ocupado',
+] as const;
 export type Atasco = (typeof ATASCOS)[number];
+
+export interface Tapon {
+  readonly causa: Atasco;
+  /** La instrucción que no puede entrar. */
+  readonly id: number;
+  /** Lo que cabe en lo que está lleno, y de qué banco es, si hay uno para cada uno. */
+  readonly tope: number;
+  readonly banco: Registro['banco'];
+}
 
 export interface Cuentas {
   readonly retiradas: number;
@@ -143,6 +161,14 @@ export interface Cuentas {
   /** El mayor número de instrucciones que ha habido a la vez en el búfer de reordenación. */
   readonly masEnVuelo: number;
   readonly atascos: Readonly<Record<Atasco, number>>;
+}
+
+/** Una unidad que trabaja en una operación y no admite otra igual hasta que pase el ciclo `hasta`. */
+export interface Ocupada {
+  readonly puerto: number;
+  readonly clase: Clase;
+  readonly desde: number;
+  readonly hasta: number;
 }
 
 /** Los contadores de dos bits de cada salto: dirección y valor. */
@@ -165,8 +191,8 @@ export interface EstadoDeNucleo {
   /** El mapa que dejan las instrucciones retiradas: los registros que vería un programa. */
   readonly mapaRetirado: PorBanco<readonly number[]>;
   readonly libres: PorBanco<readonly number[]>;
-  /** El último ciclo en que cada puerto está ocupado sin poder empezar otra cosa. */
-  readonly ocupados: readonly number[];
+  /** Lo que ha empezado en este ciclo por cada puerto y las unidades que aún no admiten otra operación. */
+  readonly ocupadas: readonly Ocupada[];
   readonly memoria: Memoria;
   readonly cache: EstadoDeCache | null;
   /** Líneas que vienen de camino y el ciclo en que llegan. */
@@ -175,7 +201,7 @@ export interface EstadoDeNucleo {
   readonly huellas: readonly number[];
   readonly costumbres: Costumbres;
   /** Lo que impide renombrar la siguiente instrucción, y cuál es. */
-  readonly atasco: { readonly causa: Atasco; readonly id: number; readonly tope: number } | null;
+  readonly atasco: Tapon | null;
   readonly parada: Parada | null;
   readonly cuentas: Cuentas;
   /** Las últimas que han salido, en el orden en que salieron. */
@@ -226,6 +252,8 @@ export type SucesoDeNucleo = ConPiezas &
         readonly quien: Nombrada;
         readonly destino: Destino | null;
         readonly valor: number | null;
+        /** Ha hecho algo que no se puede hacer, y se sabrá cuando le toque retirarse. */
+        readonly falla: boolean;
         /** Las que esperaban ese valor y ya lo tienen todo. */
         readonly despierta: readonly Nombrada[];
         /** La más vieja que aún no ha terminado y no la deja retirarse. */
@@ -271,10 +299,9 @@ export type SucesoDeNucleo = ConPiezas &
     | { readonly tipo: 'renombran'; readonly cuantas: number }
     | {
         readonly tipo: 'atasco';
-        readonly causa: Atasco;
+        readonly tapon: Tapon;
         readonly quien: Nombrada;
         readonly cabeza: Nombrada | null;
-        readonly tope: number;
       }
     | { readonly tipo: 'parada'; readonly parada: Parada; readonly ciclo: number; readonly tiradas: number }
     | {

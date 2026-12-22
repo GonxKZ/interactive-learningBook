@@ -120,8 +120,7 @@ type Escrito = Extract<Efecto, { readonly tipo: 'almacenamiento' }>;
 const sePisan = (a: AccesoAMemoria, b: AccesoAMemoria): boolean =>
   a.direccion < b.direccion + b.ancho && b.direccion < a.direccion + a.ancho;
 const loCubre = (escrito: Escrito, leido: AccesoAMemoria): boolean =>
-  escrito.direccion <= leido.direccion &&
-  leido.direccion + leido.ancho <= escrito.direccion + escrito.ancho;
+  escrito.direccion <= leido.direccion && leido.direccion + leido.ancho <= escrito.direccion + escrito.ancho;
 
 /** Qué ha encontrado una carga entre los almacenamientos que tiene delante. */
 export type EnLaCola =
@@ -183,7 +182,7 @@ class Ciclo {
   readonly mapa: PorBanco<number[]>;
   readonly mapaRetirado: PorBanco<number[]>;
   readonly libres: PorBanco<number[]>;
-  readonly ocupados: number[];
+  ocupadas: EstadoDeNucleo['ocupadas'];
   readonly salidas: Salida[];
   readonly cuentas: Mutable<Cuentas>;
   pc: number | null;
@@ -207,7 +206,7 @@ class Ciclo {
     this.mapa = copiar(antes.mapa);
     this.mapaRetirado = copiar(antes.mapaRetirado);
     this.libres = copiar(antes.libres);
-    this.ocupados = [...antes.ocupados];
+    this.ocupadas = antes.ocupadas.filter(({ hasta }) => hasta >= this.numero);
     this.salidas = [...antes.salidas];
     this.cuentas = { ...antes.cuentas };
     this.pc = antes.pc;
@@ -373,6 +372,7 @@ class Ciclo {
         quien: nombrar(una),
         destino: una.destino,
         valor: una.resultado,
+        falla: una.parada !== null,
         despierta: despierta.map(nombrar),
         detras: detras === undefined || detras.id > una.id ? null : nombrar(detras),
         piezas: [
@@ -438,10 +438,14 @@ class Ciclo {
 
   empezar(): void {
     const esperan: EnVuelo[] = [];
-    const empiezan: { readonly quien: EnVuelo; readonly puerto: string; readonly adelanta: readonly EnVuelo[] }[] =
-      [];
+    const empiezan: {
+      readonly quien: EnVuelo;
+      readonly puerto: string;
+      readonly adelanta: readonly EnVuelo[];
+    }[] = [];
     for (const [posicion, una] of this.enVuelo.entries()) {
       if (una.fase !== 'esperando') continue;
+      if (this.configuracion.enOrden && empiezan.length === this.configuracion.anchura) break;
       const empezada = this.probar(una, posicion);
       if (empezada === null) {
         esperan.push(una);
@@ -456,7 +460,11 @@ class Ciclo {
   }
 
   private contarComienzos(
-    empiezan: readonly { readonly quien: EnVuelo; readonly puerto: string; readonly adelanta: readonly EnVuelo[] }[],
+    empiezan: readonly {
+      readonly quien: EnVuelo;
+      readonly puerto: string;
+      readonly adelanta: readonly EnVuelo[];
+    }[],
   ): void {
     if (empiezan.length > DE_UNA_EN_UNA)
       this.sucesos.push({
@@ -501,7 +509,10 @@ class Ciclo {
   }
 
   /** Empieza a ejecutar una instrucción si tiene sus datos, su puerto y, si es una carga, vía libre. */
-  private probar(una: EnVuelo, posicion: number): { readonly quien: EnVuelo; readonly puerto: string } | null {
+  private probar(
+    una: EnVuelo,
+    posicion: number,
+  ): { readonly quien: EnVuelo; readonly puerto: string } | null {
     if (pendientesDe(una, this.fisicos).length > 0) return null;
     const puerto = this.puertoPara(una);
     if (puerto === null) return null;
@@ -510,7 +521,11 @@ class Ciclo {
     if (hecho === null) return null;
     const { latencias, ocupa } = this.configuracion;
     const { resultado = null, parada = null, traida = null, ciclos = latencias[una.clase] } = hecho;
-    this.ocupados[puerto.numero] = this.numero + (ocupa?.[una.clase] ?? 1) - 1;
+    const hasta = this.numero + (ocupa?.[una.clase] ?? 1) - 1;
+    this.ocupadas = [
+      ...this.ocupadas,
+      { puerto: puerto.numero, clase: una.clase, desde: this.numero, hasta },
+    ];
     const empezada = {
       ...una,
       fase: 'ejecutando' as const,
@@ -529,9 +544,16 @@ class Ciclo {
   private puertoPara({ clase }: EnVuelo): { readonly numero: number; readonly nombre: string } | null {
     const [mejor] = this.configuracion.puertos
       .map(({ nombre, clases }, numero) => ({ nombre, clases, numero }))
-      .filter(({ clases, numero }) => clases.includes(clase) && (this.ocupados[numero] ?? 0) < this.numero)
+      .filter(({ clases, numero }) => clases.includes(clase) && !this.noAdmite(numero, clase))
       .toSorted((a, b) => a.clases.length - b.clases.length);
     return mejor ?? null;
+  }
+
+  /** Por un puerto empieza una por ciclo, y una unidad que no ha acabado no admite otra de su clase. */
+  private noAdmite(puerto: number, clase: EnVuelo['clase']): boolean {
+    return this.ocupadas.some(
+      (una) => una.puerto === puerto && (una.desde === this.numero || una.clase === clase),
+    );
   }
 
   /** Lo que sale de ejecutar una instrucción; `null` si una carga aún no puede ir a la memoria. */
@@ -687,17 +709,18 @@ class Ciclo {
 
   private contarAtasco(causa: Atasco, una: EnVuelo): void {
     this.cuentas.atascos = { ...this.cuentas.atascos, [causa]: this.cuentas.atascos[causa] + 1 };
-    const tope = topeDe(this.configuracion, causa, una, destinoDe(codigoDe(this.antes, una.indice)));
-    this.atasco = { causa, id: una.id, tope };
+    const escribe = destinoDe(codigoDe(this.antes, una.indice))?.banco ?? 'x';
+    const banco = causa === 'estaciones' ? bancoDelTrabajo(una) : escribe;
+    const tapon = { causa, id: una.id, tope: topeDe(this.configuracion, causa, banco), banco };
+    this.atasco = tapon;
     const { atasco } = this.antes;
     if (atasco?.causa === causa && atasco.id === una.id) return;
     const [cabeza] = this.enVuelo;
     this.sucesos.push({
       tipo: 'atasco',
-      causa,
+      tapon,
       quien: nombrar(una),
       cabeza: cabeza === undefined ? null : nombrar(cabeza),
-      tope,
       piezas: ['frente', idDeInstruccion(una)],
     });
   }
@@ -727,21 +750,21 @@ class Ciclo {
   // 5. Buscar
 
   buscar(): void {
-    const { anchura } = this.configuracion;
+    const { anchura, busca = anchura } = this.configuracion;
     const caben = capacidadDelFrente(this.configuracion) - ocupacionDe(this.enVuelo).frente;
-    for (let hueco = Math.min(anchura, caben); hueco > 0 && this.pc !== null; hueco -= 1) {
+    for (let hueco = Math.min(busca, caben); hueco > 0 && this.pc !== null; hueco -= 1) {
       const pc = this.pc;
       const indice = (pc - DIRECCION_DEL_CODIGO) / 4;
       const ensamblada = this.antes.programa.instrucciones[indice];
       if (ensamblada === undefined) return;
-      const { instruccion, texto } = ensamblada;
+      const { instruccion, escrito } = ensamblada;
       const prevista = this.prever(instruccion, pc);
       this.entradas += 1;
       const nueva: EnVuelo = {
         id: this.entradas,
         indice,
         pc,
-        texto,
+        texto: escrito,
         buscada: this.numero,
         renombrada: null,
         empieza: null,
@@ -802,7 +825,8 @@ class Ciclo {
   }
 
   resultado(): EstadoDeNucleo {
-    const { antes, numero, pc, guia, entradas, enVuelo, fisicos, mapa, mapaRetirado, libres, ocupados } = this;
+    const { antes, numero, pc, guia, entradas, enVuelo, fisicos, mapa, mapaRetirado, libres, ocupadas } =
+      this;
     const { memoria, cache, pedidas, huellas, costumbres, atasco, parada, cuentas, salidas, palabras } = this;
     return {
       configuracion: antes.configuracion,
@@ -817,7 +841,7 @@ class Ciclo {
       mapa,
       mapaRetirado,
       libres,
-      ocupados,
+      ocupadas,
       memoria,
       cache,
       pedidas,
@@ -839,15 +863,9 @@ export function sitioDe({ cache }: ConfiguracionDeNucleo, desde: Traida['desde']
   return desde === 'memoria' ? 'la memoria' : (cache?.niveles[desde]?.nombre ?? 'el primer nivel');
 }
 
-function topeDe(
-  configuracion: ConfiguracionDeNucleo,
-  causa: Atasco,
-  una: EnVuelo,
-  destino: Registro | null,
-): number {
+function topeDe(configuracion: ConfiguracionDeNucleo, causa: Atasco, banco: Banco): number {
   if (causa === 'nombre-ocupado') return 1;
-  if (causa === 'estaciones') return configuracion.estaciones[bancoDelTrabajo(una)];
-  return causa === 'fisicos' ? configuracion.fisicos[destino?.banco ?? 'x'] : configuracion[causa];
+  return causa === 'estaciones' || causa === 'fisicos' ? configuracion[causa][banco] : configuracion[causa];
 }
 
 /** El ciclo siguiente y lo que ha pasado en él, sin contar el paso del reloj. */

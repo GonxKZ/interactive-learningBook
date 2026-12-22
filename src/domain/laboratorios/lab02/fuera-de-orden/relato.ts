@@ -3,7 +3,7 @@ import type { Narracion } from '../../nucleo/motor.ts';
 import { nombreDe } from '../comun/riscv/registros.ts';
 import type { Registro } from '../comun/riscv/instrucciones.ts';
 import { contar, contarParada, hexadecimal } from '../comun/textos.ts';
-import type { AccionDeNucleo, Atasco, EstadoDeNucleo, Fuente, Nombrada, SucesoDeNucleo } from './tipos.ts';
+import type { AccionDeNucleo, EstadoDeNucleo, Fuente, Nombrada, SucesoDeNucleo, Tapon } from './tipos.ts';
 
 export const nombreDeRegistro = ({ banco, numero }: Registro): string => nombreDe(banco, numero);
 /** `p37` es el registro físico entero 37; `pf12`, el 12 de coma flotante. */
@@ -22,20 +22,22 @@ export function enumerar(nombradas: readonly Nombrada[]): string {
 }
 
 /** Lo que tapona la entrada, dicho como una frase que sigue a «no entra:». */
-export function motivoDelAtasco(causa: Atasco, tope: number, cabeza: Nombrada | null): string {
+export function motivoDelAtasco({ causa, tope, banco }: Tapon, cabeza: Nombrada | null): string {
+  const de = banco === 'x' ? 'enteros' : 'de coma flotante';
   switch (causa) {
     case 'bufer': {
-      const culpable = cabeza === null ? '' : `, y la más vieja, \`${cabeza.texto}\`, no se ha podido retirar`;
+      const culpable =
+        cabeza === null ? '' : `, y la más vieja, \`${cabeza.texto}\`, no se ha podido retirar`;
       return `el búfer de reordenación tiene ocupados sus ${String(tope)} sitios${culpable}`;
     }
     case 'estaciones':
-      return `${contar(tope, 'estación de reserva está ocupada', 'estaciones de reserva están ocupadas')} por instrucciones que esperan sus datos`;
+      return `las ${String(tope)} estaciones de reserva ${banco === 'x' ? 'de enteros y memoria' : de} están llenas de instrucciones que esperan sus datos`;
     case 'cargas':
-      return `ya hay ${contar(tope, 'carga', 'cargas')} en la cola`;
+      return `en la cola no caben más de ${contar(tope, 'carga', 'cargas')}`;
     case 'almacenamientos':
-      return `ya hay ${contar(tope, 'almacenamiento', 'almacenamientos')} en la cola`;
+      return `en la cola no caben más de ${contar(tope, 'almacenamiento', 'almacenamientos')}`;
     case 'fisicos':
-      return `de los ${String(tope)} registros físicos no queda ninguno libre`;
+      return `de los ${String(tope)} registros físicos ${de} no queda ninguno libre`;
     case 'nombre-ocupado':
       return 'sin renombrado cada registro guarda un solo valor, y otra más vieja todavía necesita ese sitio';
   }
@@ -98,7 +100,7 @@ function texto(suceso: SucesoDeNucleo): string {
           ? 'ya no queda ninguna dentro'
           : `hay ${contar(enVuelo, 'instrucción', 'instrucciones')} dentro`;
       return entran.length === 0
-        ? `${espera}Ciclo ${String(ciclo)}. No entra ninguna y ${dentro}.`
+        ? `${espera}Ciclo ${String(ciclo)}. ${dentro.charAt(0).toUpperCase()}${dentro.slice(1)}.`
         : `${espera}Ciclo ${String(ciclo)}. ${entran.length === 1 ? 'Entra' : 'Entran'} ${enumerar(entran)} y ${dentro}.`;
     }
     case 'retirada': {
@@ -110,7 +112,9 @@ function texto(suceso: SucesoDeNucleo): string {
     case 'escritura':
       return `\`${suceso.quien.texto}\` escribe por fin ${String(suceso.valor)} en la dirección ${hexadecimal(suceso.direccion)}. Hasta retirarse lo guardaba en la cola.`;
     case 'termina': {
-      const { quien, destino, valor, despierta, detras } = suceso;
+      const { quien, destino, valor, falla, despierta, detras } = suceso;
+      if (falla)
+        return `\`${quien.texto}\` ha hecho algo que no se puede hacer. El núcleo lo apunta y no lo atiende hasta que le toque retirarse.`;
       const deja =
         destino === null || valor === null
           ? 'termina'
@@ -144,21 +148,24 @@ function texto(suceso: SucesoDeNucleo): string {
       return contarCarga(suceso);
     case 'renombra': {
       const { quien, fuentes, destino } = suceso;
-      const lee = fuentes
-        .map((fuente) => `\`${nombreDeRegistro(fuente.registro)}\` de ${nombreDeFisico(fuente)}`)
-        .join(' y ');
+      const distintas = new Set(
+        fuentes.map((fuente) => `\`${nombreDeRegistro(fuente.registro)}\` de ${nombreDeFisico(fuente)}`),
+      );
+      const lee = [...distintas].join(' y ');
       const partes = [
         ...(fuentes.length === 0 ? [] : [`leerá ${lee}`]),
         ...(destino === null
           ? []
-          : [`escribirá en ${nombreDeFisico(destino)}, que desde ahora es \`${nombreDeRegistro(destino.registro)}\``]),
+          : [
+              `escribirá en ${nombreDeFisico(destino)}, que desde ahora es \`${nombreDeRegistro(destino.registro)}\``,
+            ]),
       ];
       return `\`${quien.texto}\` ${partes.length === 0 ? 'no usa ningún registro' : partes.join(' y ')}.`;
     }
     case 'renombran':
       return `Se renombran ${String(suceso.cuantas)} instrucciones, y todas encuentran sitio.`;
     case 'atasco':
-      return `\`${suceso.quien.texto}\` no entra: ${motivoDelAtasco(suceso.causa, suceso.tope, suceso.cabeza)}.`;
+      return `\`${suceso.quien.texto}\` no entra: ${motivoDelAtasco(suceso.tapon, suceso.cabeza)}.`;
     case 'parada': {
       const tira =
         suceso.tiradas === 0
@@ -177,4 +184,7 @@ function texto(suceso: SucesoDeNucleo): string {
   }
 }
 
-export const narrar = (suceso: SucesoDeNucleo): Narracion => ({ texto: texto(suceso), piezas: suceso.piezas });
+export const narrar = (suceso: SucesoDeNucleo): Narracion => ({
+  texto: texto(suceso),
+  piezas: suceso.piezas,
+});

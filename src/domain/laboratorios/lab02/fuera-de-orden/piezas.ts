@@ -37,7 +37,7 @@ const SIN_CACHE = [
 
 /** Las piezas de primer nivel, del principio al final del camino de una instrucción. */
 export const raices = ({ cache }: EstadoDeNucleo): readonly string[] =>
-  cache === null ? SIN_CACHE : SIN_CACHE.toSpliced(7, 0, 'cache');
+  cache === null ? SIN_CACHE : [...SIN_CACHE.slice(0, 7), 'cache', ...SIN_CACHE.slice(7)];
 
 const valorEn = (banco: Registro['banco'], valor: number): string =>
   banco === 'x' ? String(valor) : `${String(aNumero(valor))} (${hexadecimal(valor)})`;
@@ -132,10 +132,7 @@ const partesDeInstruccion = (una: EnVuelo): readonly string[] => {
   ];
 };
 
-function dondeEsta(
-  estado: EstadoDeNucleo,
-  una: EnVuelo,
-): Pick<PiezaViva, 'padre' | 'valor' | 'relaciones'> {
+function dondeEsta(estado: EstadoDeNucleo, una: EnVuelo): Pick<PiezaViva, 'padre' | 'valor' | 'relaciones'> {
   switch (una.fase) {
     case 'buscada':
       return { padre: 'frente', valor: `Buscada en el ciclo ${String(una.buscada)}`, relaciones: [] };
@@ -150,7 +147,8 @@ function dondeEsta(
     case 'terminada':
       return {
         padre: `rob-${String(una.id)}`,
-        valor: una.parada === null ? 'Terminada, sin retirar' : 'Ha fallado, y no se sabrá hasta que se retire',
+        valor:
+          una.parada === null ? 'Terminada, sin retirar' : 'Ha fallado, y no se sabrá hasta que se retire',
         relaciones: [],
       };
   }
@@ -230,10 +228,7 @@ function piezaDeOperando(estado: EstadoDeNucleo, id: number, parte: string): Pie
 function piezaDelDestino({ destino, id, texto }: EnVuelo, propia: string): PiezaViva | null {
   if (destino === null) return null;
   const nombre = nombreDeRegistro(destino.registro);
-  const [nuevo, viejo] = [
-    nombreDeFisico(destino),
-    nombreDeFisico({ ...destino, fisico: destino.anterior }),
-  ];
+  const [nuevo, viejo] = [nombreDeFisico(destino), nombreDeFisico({ ...destino, fisico: destino.anterior })];
   return {
     id: propia,
     padre: `inst-${String(id)}`,
@@ -267,7 +262,7 @@ function piezaDelFrente(estado: EstadoDeNucleo): PiezaViva {
     nombre: 'La entrada',
     ingles: 'front end',
     valor: `${String(dentro.length)} de ${contar(caben, 'instrucción', 'instrucciones')}`,
-    explicacion: `Aquí las instrucciones llegan en el orden del programa, hasta ${String(configuracion.anchura)} por ciclo. ${sigue}`,
+    explicacion: `Aquí las instrucciones llegan en el orden del programa, hasta ${String(configuracion.busca ?? configuracion.anchura)} por ciclo. ${sigue}`,
     partes: dentro.map(idDeInstruccion),
     relaciones:
       atasco === null || cabeza === undefined
@@ -276,7 +271,7 @@ function piezaDelFrente(estado: EstadoDeNucleo): PiezaViva {
             {
               tipo: 'espera',
               hacia: atasco.causa === 'estaciones' ? 'estaciones' : 'bufer',
-              explicacion: `La primera no puede pasar: ${motivoDelAtasco(atasco.causa, atasco.tope, cabeza)}.`,
+              explicacion: `La primera no puede pasar: ${motivoDelAtasco(atasco, cabeza)}.`,
             },
           ],
   };
@@ -349,11 +344,7 @@ function fisicosALaVista(estado: EstadoDeNucleo): readonly Fuente[] {
     ),
   ];
   return [...new Map(todos.map((fuente) => [idDeFisico(fuente), fuente])).values()].toSorted((a, b) =>
-    a.registro.banco === b.registro.banco
-      ? a.fisico - b.fisico
-      : a.registro.banco === 'x'
-        ? -1
-        : 1,
+    a.registro.banco === b.registro.banco ? a.fisico - b.fisico : a.registro.banco === 'x' ? -1 : 1,
   );
 }
 
@@ -493,20 +484,19 @@ function piezaDelPuerto(estado: EstadoDeNucleo, numero: number): PiezaViva | nul
   const puerto = estado.configuracion.puertos[numero];
   if (puerto === undefined) return null;
   const dentro = estado.enVuelo.filter((una) => una.fase === 'ejecutando' && una.puerto === numero);
-  const ocupado = estado.ocupados[numero] ?? 0;
-  const sirve = puerto.clases.map((clase) => `${NOMBRE_DE_CLASE[clase]} (${contar(estado.configuracion.latencias[clase], 'ciclo', 'ciclos')})`);
+  const cerrada = estado.ocupadas.find((una) => una.puerto === numero && una.hasta > estado.ciclo);
+  const sirve = puerto.clases.map(
+    (clase) =>
+      `${NOMBRE_DE_CLASE[clase]} (${contar(estado.configuracion.latencias[clase], 'ciclo', 'ciclos')})`,
+  );
   return {
     id: `puerto-${String(numero)}`,
     padre: 'puertos',
     nombre: `Puerto ${puerto.nombre}`,
     termino: 'puerto-de-ejecucion',
     valor:
-      ocupado > estado.ciclo
-        ? `Ocupado hasta el ciclo ${String(ocupado)}`
-        : dentro.length === 0
-          ? 'Libre'
-          : contar(dentro.length, 'instrucción', 'instrucciones'),
-    explicacion: `Hace ${sirve.join(', ')}.`,
+      dentro.length === 0 ? 'Libre' : `${contar(dentro.length, 'instrucción', 'instrucciones')} en marcha`,
+    explicacion: `Hace ${sirve.join(', ')}.${cerrada === undefined ? '' : ` No admite más ${NOMBRE_DE_CLASE[cerrada.clase]} hasta el ciclo ${String(cerrada.hasta + 1)}.`}`,
     partes: dentro.map(idDeInstruccion),
     relaciones: [],
   };
@@ -568,9 +558,7 @@ function piezaDelSitio({ enVuelo }: EstadoDeNucleo, id: number): PiezaViva | nul
 // La memoria
 
 const enLaCola = ({ enVuelo }: EstadoDeNucleo): readonly EnVuelo[] =>
-  enVuelo.filter(
-    (una) => estaEnElBufer(una) && (una.clase === 'carga' || una.clase === 'almacenamiento'),
-  );
+  enVuelo.filter((una) => estaEnElBufer(una) && (una.clase === 'carga' || una.clase === 'almacenamiento'));
 
 function piezaDeLaCola(estado: EstadoDeNucleo): PiezaViva {
   const { cargas, almacenamientos } = ocupacionDe(estado.enVuelo);
@@ -710,8 +698,7 @@ function piezaDePalabra({ palabras, memoria }: EstadoDeNucleo, id: string): Piez
 // ---------------------------------------------------------------------------------------------------
 // Las cuentas y las que han salido
 
-const dosDecimales = (numero: number): string =>
-  numero.toLocaleString('es-ES', { maximumFractionDigits: 2 });
+const dosDecimales = (numero: number): string => numero.toLocaleString('es-ES', { maximumFractionDigits: 2 });
 
 function piezaDeCuentas({ ciclo, cuentas, configuracion }: EstadoDeNucleo): PiezaViva {
   const { retiradas, tiradas, fallos, adelantos, reenvios, fallosDeCache, masEnVuelo } = cuentas;
@@ -729,7 +716,7 @@ function piezaDeCuentas({ ciclo, cuentas, configuracion }: EstadoDeNucleo): Piez
       ciclo === 0
         ? 'Sin empezar'
         : `${contar(retiradas, 'instrucción', 'instrucciones')} en ${contar(ciclo, 'ciclo', 'ciclos')}: ${dosDecimales(retiradas / ciclo)} por ciclo`,
-    explicacion: `Este núcleo puede renombrar hasta ${String(configuracion.anchura)} por ciclo. Lo que falta para llegar se ha perdido esperando.`,
+    explicacion: `Este núcleo puede renombrar hasta ${String(configuracion.busca ?? configuracion.anchura)} por ciclo. Lo que falta para llegar se ha perdido esperando.`,
     cifras: [
       cifra('Instrucciones retiradas', retiradas),
       cifra('Las que han empezado antes que otra más vieja', adelantos),
@@ -751,10 +738,31 @@ function piezaDeLaSalida({ salidas }: EstadoDeNucleo): PiezaViva {
     nombre: 'Las que ya han salido',
     termino: 'retiro',
     valor: contar(salidas.length, 'instrucción', 'instrucciones'),
-    explicacion: 'Las últimas que se han retirado o se han tirado, con los ciclos en los que hicieron cada cosa.',
+    explicacion:
+      'Las últimas que se han retirado o se han tirado, con los ciclos en los que hicieron cada cosa.',
     partes: salidas.map(idDeInstruccion),
     relaciones: [],
   };
+}
+
+/** Las que hay de cada clase, que se distinguen por su número, su registro o su dirección. */
+function piezaPorSuNombre(estado: EstadoDeNucleo, id: string): PiezaViva | null {
+  const numerada = /^(inst|rob|cola|puerto)-(0|[1-9]\d*)(?:\/(a|b|destino))?$/u.exec(id);
+  if (numerada === null)
+    return (
+      piezaDelNombre(estado, id) ??
+      piezaDelFisico(estado, id) ??
+      piezaDeLibres(estado, id) ??
+      piezaDeLinea(estado, id) ??
+      piezaDePalabra(estado, id)
+    );
+  const [, tipo, cifras, parte] = numerada;
+  const numero = Number(cifras);
+  if (tipo === 'inst')
+    return parte === undefined ? piezaDeInstruccion(estado, numero) : piezaDeOperando(estado, numero, parte);
+  if (parte !== undefined) return null;
+  if (tipo === 'rob') return piezaDelSitio(estado, numero);
+  return tipo === 'cola' ? piezaDeAcceso(estado, numero) : piezaDelPuerto(estado, numero);
 }
 
 export function examinar(estado: EstadoDeNucleo, id: string): PiezaViva | null {
@@ -781,23 +789,7 @@ export function examinar(estado: EstadoDeNucleo, id: string): PiezaViva | null {
       return piezaDeCuentas(estado);
     case 'salida':
       return piezaDeLaSalida(estado);
+    default:
+      return piezaPorSuNombre(estado, id);
   }
-  const numerada = /^(inst|rob|cola|puerto)-(0|[1-9]\d*)(?:\/(a|b|destino))?$/u.exec(id);
-  if (numerada === null)
-    return (
-      piezaDelNombre(estado, id) ??
-      piezaDelFisico(estado, id) ??
-      piezaDeLibres(estado, id) ??
-      piezaDeLinea(estado, id) ??
-      piezaDePalabra(estado, id)
-    );
-  const [, tipo, cifras, parte] = numerada;
-  const numero = Number(cifras);
-  if (tipo === 'inst')
-    return parte === undefined
-      ? piezaDeInstruccion(estado, numero)
-      : piezaDeOperando(estado, numero, parte);
-  if (parte !== undefined) return null;
-  if (tipo === 'rob') return piezaDelSitio(estado, numero);
-  return tipo === 'cola' ? piezaDeAcceso(estado, numero) : piezaDelPuerto(estado, numero);
 }

@@ -51,7 +51,7 @@ function iniciar(configuracion: ConfiguracionDeNucleo): EstadoDeNucleo {
     mapa,
     mapaRetirado: mapa,
     libres: { x: contarHasta(cuantos('x')).slice(NOMBRES), f: contarHasta(cuantos('f')).slice(NOMBRES) },
-    ocupados: configuracion.puertos.map(() => 0),
+    ocupadas: [],
     memoria: maquina.memoria,
     cache: configuracion.cache === null ? null : crearCache(configuracion.cache),
     pedidas: [],

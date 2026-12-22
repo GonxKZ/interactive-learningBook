@@ -1,0 +1,41 @@
+/** La mesa `lab02/fuera-de-orden`: un núcleo que renombra, adelanta trabajo y retira en orden. */
+import { registrar } from '../../nucleo/motor.ts';
+import type { FichaDeMesa, Mesa } from '../../nucleo/motor.ts';
+import { escenas } from './escenarios.ts';
+import { motorDeNucleo } from './motor.ts';
+import type { AccionDeNucleo, ConfiguracionDeNucleo, EstadoDeNucleo, SucesoDeNucleo } from './tipos.ts';
+
+const ficha: FichaDeMesa = {
+  id: 'lab02/fuera-de-orden',
+  titulo: 'Un núcleo que no espera',
+  resumen:
+    'Las instrucciones entran y salen en el orden del programa, y entre medias cada una trabaja en cuanto tiene sus datos.',
+  representa: [
+    'El camino completo de una instrucción: se busca, se renombra, espera sus datos, pasa por un puerto, deja su resultado y se retira cuando le toca.',
+    'El renombrado, con su tabla, sus registros físicos y la lista de los libres. Cuando se tira una instrucción, se deshace de verdad.',
+    'Las colas de cargas y almacenamientos: nada se escribe en la memoria antes de retirarse, y una carga puede recibir su dato de la cola.',
+    'Los tamaños de cada estructura y lo que pasa cuando una se llena.',
+    'La caché, que las instrucciones tiradas también cambian.',
+  ],
+  omite: [
+    'Las cargas esperan a que todos los almacenamientos de delante tengan dirección. Los núcleos reales suelen apostar por que no chocan y repiten la carga si se equivocan.',
+    'En Zen 4 cada grupo de puertos tiene sus propias estaciones. Aquí solo están separadas las de enteros y las de coma flotante, y por eso una instrucción nunca espera en la cola equivocada.',
+    'La búsqueda siempre encuentra la instrucción en su caché y reconoce los saltos a la primera. Un programa grande también espera por ahí.',
+    'Las operaciones del procesador x86 que hacen dos cosas a la vez, como sumar un dato de la memoria, y las parejas que el núcleo junta en una.',
+  ],
+  fuentes: [
+    { recurso: 'mutlu-eth-2021-lec15b-ooo', lugar: 'págs. 10-30' },
+    { recurso: 'tomasulo-1967-multiple-arithmetic-units', lugar: 'págs. 25-33' },
+    { recurso: 'amd-2023-sog-zen4-57647', lugar: 'apartados 2.8 a 2.12, págs. 21-39' },
+    { recurso: 'kocher-2019-spectre', lugar: 'apartado IV' },
+    { recurso: 'riscv-2026-isa-spec', lugar: 'cap. 2, págs. 31-38' },
+  ],
+};
+
+export const mesaDeNucleo: Mesa<ConfiguracionDeNucleo, EstadoDeNucleo, AccionDeNucleo, SucesoDeNucleo> = {
+  ficha,
+  motor: motorDeNucleo,
+  escenarios: escenas,
+};
+
+export default registrar(mesaDeNucleo);

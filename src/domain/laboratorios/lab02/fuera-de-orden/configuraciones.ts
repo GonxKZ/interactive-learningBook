@@ -33,8 +33,8 @@ export const NUCLEO_PEQUENO: Nucleo = {
   almacenamientos: 4,
   fisicos: { x: 44, f: 40 },
   puertos: [
-    { nombre: 'Entero A', clases: ['entera', 'bifurcacion', 'salto'] },
-    { nombre: 'Entero B', clases: ['entera', 'multiplicacion', 'division'] },
+    { nombre: 'Entero A', clases: ['entera', 'division', 'bifurcacion', 'salto'] },
+    { nombre: 'Entero B', clases: ['entera', 'multiplicacion'] },
     { nombre: 'Memoria', clases: ['carga', 'almacenamiento'] },
     {
       nombre: 'Coma flotante',
@@ -60,13 +60,15 @@ export const NUCLEO_PEQUENO: Nucleo = {
   prevision: 'acierta-siempre',
   cache: null,
   esperas: [2, 20],
+  saltarEsperas: true,
 };
 
 /**
  * Un núcleo Zen 4, con lo que se ha publicado de él.
  *
- * - Renombra 6 por ciclo (AMD, «Software Optimization Guide for the AMD Zen4 Microarchitecture», 57647,
- *   pág. 31), retira 8 y sigue hasta 320 (págs. 33 y 34).
+ * - Busca hasta 9 por ciclo cuando ya las tiene descodificadas (AMD, «Software Optimization Guide for the
+ *   AMD Zen4 Microarchitecture», 57647, pág. 26), renombra 6 (pág. 31), retira 8 y sigue hasta 320 (págs.
+ *   33 y 34).
  * - Cuatro ALU: la 1 multiplica, la 0 divide y salta. Otra unidad solo para saltos y tres para calcular
  *   direcciones (págs. 32 y 33); como mucho tres accesos a la memoria por ciclo, dos de ellos escrituras
  *   (pág. 39). Dos tubos de coma flotante multiplican, y el segundo divide; otros dos suman (pág. 36).
@@ -83,6 +85,7 @@ export const NUCLEO_PEQUENO: Nucleo = {
  */
 export const NUCLEO_ZEN4: Nucleo = {
   anchura: 6,
+  busca: 9,
   retiro: 8,
   demora: 11,
   bufer: 320,
@@ -124,4 +127,5 @@ export const NUCLEO_ZEN4: Nucleo = {
   cache: { niveles: NIVELES_ZEN4, semilla: 1, clasificar: false },
   esperas: [4, 14, 50, 500],
   extraDeFlotante: 3,
+  saltarEsperas: true,
 };

@@ -27,9 +27,7 @@ function unSoloDueno({ mapaRetirado, libres, enVuelo, fisicos }: EstadoDeNucleo)
       destino?.registro.banco === banco ? [destino.fisico] : [],
     );
     const duenos = [...mapaRetirado[banco], ...libres[banco], ...deEnVuelo].toSorted((a, b) => a - b);
-    return (
-      duenos.length === fisicos[banco].length && duenos.every((fisico, posicion) => fisico === posicion)
-    );
+    return duenos.length === fisicos[banco].length && duenos.every((fisico, posicion) => fisico === posicion);
   });
 }
 

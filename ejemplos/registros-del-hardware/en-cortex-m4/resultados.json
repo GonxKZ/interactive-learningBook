@@ -1,8 +1,8 @@
 {
   "id": "registros-del-hardware/en-cortex-m4",
-  "huella": "260ec0ff6a347b3cc57386a7e7af9638c5f69e021bde6da379062345361d0c9b",
+  "huella": "28fdaa7a4c471b0ac0e49d565b0ea8ff7327eefdc1fe1c1eee83b8c0845db9f8",
   "huellas": {
-    "manifiesto": "c3d0077053f06b3320cf00fbeda0330437eee570e40b780837540e39753a40ec",
+    "manifiesto": "e42fd8ccb356f3bb27297572e3137fc0bdca7d848308044f927e20190b9db8e6",
     "archivos": [
       {
         "nombre": "registros.h",
@@ -46,11 +46,12 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:57:20.672Z",
+  "ejecutado": "2026-12-22T05:40:21.147Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
-    "linux": "Linux 7.0.0-48-generic"
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
   },
   "pasos": [
     {
@@ -75,6 +76,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "== esperar-sin.elf: RXNE se pone a 1 cuando van 1000 instrucciones\nlecturas de USART1_SR: 1\ntras 101000 instrucciones sigue en 08000020: b #0x8000020\n\n== esperar-con.elf: RXNE se pone a 1 cuando van 1000 instrucciones\nlecturas de USART1_SR: 333\nesperar() vuelve en la instrucción 1005\n",
+      "errores": ""
+    },
+    {
+      "id": "en-cortex-m3",
+      "orden": "for programa in led esperar-sin esperar-con; do for nucleo in m3 m4; do clang --target=thumbv7m-none-eabi -mcpu=cortex-$nucleo -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -c $programa.c -o $nucleo.o && llvm-objdump -d $nucleo.o | tail -n +3 > $nucleo.txt; done; cmp m3.txt m4.txt && echo \"$programa.c: las mismas instrucciones\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "led.c: las mismas instrucciones\nesperar-sin.c: las mismas instrucciones\nesperar-con.c: las mismas instrucciones\n",
       "errores": ""
     }
   ]

@@ -1,4 +1,4 @@
-En la placa STM32 VL Discovery, que Geoffrey Brown escogió para su libro porque costaba unos diez dólares <F id="brown-2016-discovering-stm32" en="p. 15 y 16" />, hay una luz azul soldada a una pata del microcontrolador. Para encenderla no hay que llamar a ninguna función. Basta con guardar el número 256 en la dirección `0x40011010`. Si guardas 16 777 216 en ese mismo sitio, la luz se apaga.
+En la placa STM32 VL Discovery, que Geoffrey Brown escogió para su libro porque costaba unos diez dólares <F id="brown-2016-discovering-stm32" en="p. 15 y 16" />, hay una luz azul soldada a una pata del microcontrolador. Para encenderla no hay que llamar a ninguna función. Con el chip ya preparado, basta con guardar el número 256 en la dirección `0x40011010`. Si guardas 16 777 216 en ese mismo sitio, la luz se apaga.
 
 Este es el programa entero. Los nombres en mayúsculas los define `registros.h`, y cada uno acaba siendo una dirección. En un momento los desmontamos.
 
@@ -26,6 +26,10 @@ No teníamos la placa, así que hicimos una de mentira. El programa se compila s
 
 Además lo hemos compilado para Cortex-M4 y lo hemos ejecutado en Unicorn, un emulador que interpreta las instrucciones de Arm una a una. Salen los mismos accesos y en el mismo orden.
 
+El chip de la placa lleva un Cortex-M3 <F id="brown-2016-discovering-stm32" en="p. 31" />, y aquí usamos el Cortex-M4 de los capítulos anteriores. Para lo que vamos a hacer da igual. Clang compila los tres programas que hemos pasado por el emulador con las mismas instrucciones para los dos.
+
+<Salida ejemplo="registros-del-hardware/en-cortex-m4" paso="en-cortex-m3" />
+
 </Nota>
 
 ## La dirección 0x40011010 no es memoria
@@ -34,7 +38,7 @@ Además lo hemos compilado para Cortex-M4 y lo hemos ejecutado en Unicorn, un em
 
 En <C id="sin-sistema-operativo">el mapa de memoria del Cortex-M4</C> había una zona, la que empieza en `0x40000000`, reservada para los periféricos. Un <Define id="periferico">periférico</Define> es un circuito que vive en el mismo chip que el procesador y hace una cosa por su cuenta: mover patas arriba y abajo, contar tiempo, enviar letras por un cable, medir un voltaje. Trabaja a la vez que el programa y sin él. Lo que hace falta es una manera de darle órdenes y de preguntarle qué tal va.
 
-Esa manera es un puñado de <T id="biestable">biestables</T> agrupados en palabras de 32 bits, los **registros** del periférico. Un <Define id="registro-de-periferico">registro de periférico</Define> se parece por fuera a una palabra de memoria, porque tiene dirección y se lee y se escribe con las mismas instrucciones. Por dentro, cada bit va conectado con un cable a alguna parte del circuito. Y no tiene nada que ver con los <T id="registro">registros</T> del procesador, `r0`, `r1` y compañía, que no tienen dirección y están dentro del núcleo. Comparten el nombre porque están hechos de lo mismo.
+Esa manera es un puñado de <T id="biestable">biestables</T> agrupados en palabras de 32 bits, los **registros** del periférico. Un <Define id="registro-de-periferico">registro de periférico</Define> se parece por fuera a una palabra de memoria, porque tiene dirección y se lee y se escribe con las mismas instrucciones. Por dentro, cada bit va conectado con un cable a alguna parte del circuito. Y no tiene nada que ver con los <T id="registro">registros</T> del procesador, `r0`, `r1` y compañía, que no tienen dirección y están dentro del núcleo. Comparten el nombre, y los dos están hechos de biestables.
 
 Sigue el número 256 por el camino. El procesador ejecuta una instrucción `str` y pone en el bus la dirección `0x40011010` y el dato `0x00000100`. Un <T id="decodificador">decodificador</T> mira la parte alta de la dirección. Si empezara por `0x20`, avisaría a la SRAM. Como empieza por `0x400110`, avisa al bloque que gobierna las patas del puerto C, llamado `GPIOC`. Ese bloque mira la parte baja, `0x10`, y con ella elige uno de sus registros, `BSRR`. En el siguiente flanco del <T id="reloj">reloj</T>, los biestables de `BSRR` ven un 1 en el bit 8, y el circuito que hay detrás sube la pata 8. Por esa pata sale corriente y la luz se enciende.
 
@@ -62,7 +66,7 @@ Quita las capas una a una, de dentro afuera.
 
 <Diseccion id="dis-registro-mapeado" />
 
-Jonathan Valvano hace el mismo desmontaje en su libro con una pata de otro chip, el TM4C123, y se para en lo que ocurre si falta cada pieza <F id="valvano-2014-ebook-c06-ports-mmio" en="§6.3" />. Con el número a secas, `dato = PA5;` guarda la dirección en `dato`, sin leer nada. Con el asterisco y sin la conversión, el compilador no sabe si hay que leer 8, 16 o 32 bits y da un error. De la palabra `volatile` dice que obliga a leer un valor nuevo cada vez, porque el puerto puede cambiar sin que el programa haga nada. Volveremos a ella, que es media vida de este capítulo.
+Jonathan Valvano hace el mismo desmontaje en su libro con una pata de otro chip, el TM4C123, y se para en lo que ocurre si falta cada pieza <F id="valvano-2014-ebook-c06-ports-mmio" en="§6.3" />. Con el número a secas, `dato = PA5;` guarda la dirección en `dato`, sin leer nada. Con el asterisco y sin la conversión, el compilador no sabe si hay que leer 8, 16 o 32 bits y da un error. De la palabra `volatile` dice que obliga a leer un valor nuevo cada vez, porque el puerto puede cambiar sin que el programa haga nada. Volveremos a ella, porque ocupa la mitad del capítulo.
 
 <Epi c="implementacion">Que un número se pueda convertir en puntero está en la norma, pero a dónde apunta el resultado lo decide cada compilador</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 5" />. GCC y Clang hacen lo que esperas y usan el número como dirección.
 
@@ -81,6 +85,8 @@ El truco depende de que no se cuele relleno entre campos. Todos miden cuatro byt
 Ya puedes leer `led.c` línea a línea. Brown da la receta para cualquier periférico de esta familia en tres pasos <F id="brown-2016-discovering-stm32" en="p. 57" />, y las tres sentencias son esos tres pasos.
 
 **El reloj.** Los biestables solo copian lo que tienen a la entrada en un flanco de reloj, y cada flanco gasta energía. Para no pagarla en circuitos que nadie usa, el chip arranca con el reloj de casi todos los periféricos cortado, y el programa lo da a los que necesita <F id="brown-2016-discovering-stm32" en="p. 61" />. El registro que lo hace se llama `RCC_APB2ENR` y tiene un bit por periférico. El del puerto C es el 4 <F id="brown-2016-discovering-stm32" en="p. 63, fig. 4.2" />.
+
+Entre dar el reloj y tocar el puerto puede hacer falta una espera corta. Valvano la pide para su chip, y la consigue leyendo de vuelta el registro del reloj nada más escribirlo <F id="valvano-2014-ebook-c06-ports-mmio" en="§6.3" />. En el del STM32F100 no la hemos encontrado. El apartado de `RCC_APB2ENR` en el manual de referencia de ST, el RM0041, no la nombra, y el código de Brown no la lleva. Es una lectura de nada, así que con un chip que no conozcas búscala en su manual antes de quitarla.
 
 **La pata.** Al arrancar, casi todas las patas son entradas y no empujan corriente hacia ningún lado, para que no haya un cortocircuito si fuera hay otro chip empujando <F id="brown-2016-discovering-stm32" en="p. 63" />. Cada pata se configura con cuatro bits. `CRL` guarda los de las patas 0 a 7 y `CRH`, los de la 8 a la 15 <F id="brown-2016-discovering-stm32" en="p. 65" />. Un 4 deja la pata de entrada y un 1 la vuelve salida. En hexadecimal cada cifra son cuatro bits, así que `0x44444411` se lee de derecha a izquierda como una lista: la pata 8, de salida, la 9 también y las otras seis como estaban.
 
@@ -119,7 +125,7 @@ Brown lo cuenta como ejemplo de por qué un depurador no basta con estas cosas: 
 
 <Desarrolla tema="leer-modificar-escribir" />
 
-`BSRR` parece un rodeo. Hay otro registro, `ODR`, que guarda directamente el nivel de las 16 patas, y encender la luz azul se podría escribir `GPIOC->ODR |= 1u << 8`. Funciona. Lo has visto en el registro del reloj, que solo se puede cambiar así.
+`BSRR` parece un rodeo. Hay otro registro, `ODR`, que guarda directamente el nivel de las 16 patas, y encender la luz azul se podría escribir `GPIOC->ODR |= 1u << 8`. Funciona. Es lo que hemos hecho con el registro del reloj, que no tiene un `BSRR` al lado.
 
 El problema está en lo que ese `|=` hace por dentro. Lee los 32 bits, cambia uno en un registro del procesador y escribe los 32 de vuelta. A esa secuencia se la llama <Define id="leer-modificar-escribir">leer, modificar y escribir</Define>. Entre la lectura y la escritura pasa un rato muy corto, dos o tres instrucciones, y en ese rato el registro puede cambiar por otro lado.
 
@@ -152,7 +158,7 @@ En el instrumento, `LUCES` hace el papel de `ODR` y `PONER`, el de `BSRR`. Tú e
 
 `BSRR` se inventó para esto. Le dices qué patas quieres subir y cuáles bajar, y los ceros significan «esta déjala como esté». No hay lectura previa, luego no hay hueco por el que colarse. Valvano llama *friendly* al código que cambia solo los bits que le tocan <F id="valvano-2014-ebook-c06-ports-mmio" en="§6.3" />, y los registros como este sirven para escribirlo.
 
-El Cortex-M4 trae otra salida para los registros que no tienen esa ayuda, el <T id="bit-banding">bit-banding</T>. Cada bit del primer mebibyte de periféricos tiene una dirección propia, y escribir ahí cambia ese bit y ninguno más. Dentro sigue habiendo una lectura y una escritura, pero las hace el bus en una sola operación y nadie puede meterse por medio <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, p. 2-16" />. Es opcional, y cada fabricante decide si lo monta. Si no hay ni lo uno ni lo otro, toca impedir que la otra parte del programa se ejecute durante esos tres pasos. También eso es del capítulo siguiente.
+El Cortex-M4 trae otra salida para los registros que no tienen esa ayuda, el <T id="bit-banding">bit-banding</T>. Cada bit del primer mebibyte de periféricos tiene una dirección propia, y escribir ahí cambia ese bit y ninguno más. El 4 de `RCC_APB2ENR` está en `0x42420310`, y un 1 escrito ahí da el reloj al puerto C sin que el programa lea nada. Dentro sigue habiendo una lectura y una escritura, pero las hace el bus en una sola operación y nadie puede meterse por medio <F id="arm-2010-cortex-m4-dgug" en="§2.2.5, p. 2-16" />. Es opcional, y cada fabricante decide si lo monta. Si no hay ni lo uno ni lo otro, toca impedir que la otra parte del programa se ejecute durante esos tres pasos. También eso es del capítulo siguiente.
 
 ## Leer también puede cambiar las cosas
 
@@ -160,9 +166,9 @@ El Cortex-M4 trae otra salida para los registros que no tienen esa ayuda, el <T 
 
 Una palabra de memoria cumple dos cosas que nadie dice porque parecen obvias. Lo que lees es lo último que se escribió, y leer no cambia nada. Los registros de un periférico pueden faltar a las dos. Valvano hace la lista: hay bits que solo se leen, otros que solo se escriben, otros que solo se pueden borrar y otros que solo se pueden poner <F id="valvano-2014-ebook-c06-ports-mmio" en="§6.3" />.
 
-**Leer se lleva algo.** El registro de estado del puerto serie tiene un bit, `RXNE`, que se pone a 1 cuando ha llegado una letra y está esperando en `DR`. Cuando el programa lee `DR`, el bit vuelve a 0 sin que nadie lo escriba. El circuito entiende que, si has leído la letra, ya puede dejar sitio para la siguiente. Es cómodo, hasta que a alguien se le ocurre leer `DR` dos veces, una para comparar y otra para guardar. Si entre las dos ha llegado otra letra, cada lectura da una distinta.
+**Leer se lleva algo.** El registro de estado del puerto serie tiene un bit, `RXNE`, que se pone a 1 cuando ha llegado una letra y está esperando en `DR`. Cuando el programa lee `DR`, el bit vuelve a 0 sin que nadie lo escriba. Así lo describe el RM0041 en el apartado de ese registro, `USART_SR`. El circuito entiende que, si has leído la letra, ya puede dejar sitio para la siguiente. Es cómodo, hasta que a alguien se le ocurre leer `DR` dos veces, una para comparar y otra para guardar. Si entre las dos ha llegado otra letra, cada lectura da una distinta.
 
-**Escribir un 1 borra.** Este sorprende más. El registro `EXTI_PR` apunta qué patas han cambiado, con un bit por pata. Cuando el programa ha atendido una, tiene que borrar su bit, y lo hace escribiendo un 1 en él. Los ceros no tocan nada. Está pensado como `BSRR`: se puede borrar un aviso con una sola escritura, sin leer antes.
+**Escribir un 1 borra.** Este sorprende más. El registro `EXTI_PR` apunta qué patas han cambiado, con un bit por pata. Cuando el programa ha atendido una, tiene que borrar su bit, y lo hace escribiendo un 1 en él. Los ceros no tocan nada. También está en el RM0041, en el apartado de `EXTI_PR`. Está pensado como `BSRR`: se puede borrar un aviso con una sola escritura, sin leer antes.
 
 Hay dos avisos pendientes, el de la pata 0 y el de la 3. Ya has atendido el primero y quieres borrarlo. Escribes lo que llevas escribiendo todo el capítulo para poner a 1 un bit.
 
@@ -191,15 +197,15 @@ Lo correcto era una escritura simple, `EXTI_PR = 1u << 0`.
 
 <Salida ejemplo="registros-del-hardware/placa" paso="borrar-solo-uno" />
 
-En los manuales de ST, los bits que se borran con un 1 llevan las siglas `rc_w1` <F id="st-2020-pm0214-stm32-cortex-m4" en="§1.2" />. Si las ves, ya sabes que ahí no va un `|=`.
+En los manuales de ST, los bits que se borran con un 1 llevan las siglas `rc_w1` <F id="st-2020-pm0214-stm32-cortex-m4" en="§1.2" />. Si las ves, ya sabes que ahí no va un `|=`. Tampoco el bit-banding, que por dentro lee la palabra y la escribe entera, y devolvería a su sitio los unos de los demás avisos. En este registro, eso es borrarlos.
 
 **Los bits reservados.** Un registro de 32 bits rara vez los usa todos. Los que sobran aparecen en el manual como *Reserved*, y ST pide que conserven el valor que traen al arrancar <F id="st-2020-pm0214-stm32-cortex-m4" en="§1.2" />. Que hoy no hagan nada no quiere decir que en la siguiente versión del chip sigan sin hacerlo. Así que, en un registro de configuración, lo prudente es leer, cambiar solo tus bits y escribir. Justo lo contrario que en `EXTI_PR`. No hay una regla que sirva para los dos, y por eso el manual del chip se tiene abierto al lado.
 
 <Instrumento id="ins-registro-de-perifericos" escena="avisos" />
 
-En esta escena hay dos programas que borran el mismo aviso, uno con `|=` y otro con `=`. Dale a avanzar y mira la columna del bus. Después haz que llegue un aviso nuevo entre la lectura y la escritura, a ver a cuál de los dos le importa.
+En esta escena hay dos programas que borran el mismo aviso, uno con `|=` y otro con `=`. Avanza y mira la columna del bus. Después haz que llegue un aviso nuevo entre la lectura y la escritura. Ninguno de los dos programas lo pierde, porque en ese bit los dos escriben un 0. El peligro del `|=` está en los avisos que ya habían llegado cuando leyó.
 
-## Por qué se cuelga el bucle
+## Esperar una letra
 
 <Desarrolla tema="una-palabra-de-diferencia" />
 
@@ -288,15 +294,13 @@ Hay un detalle en el que casi nadie repara. Sin `volatile`, Clang ha leído con 
 
 Y quitar la palabra no es solo arriesgarse a que el bucle se cuelgue. <Epi c="norma">Llegar a un objeto `volatile` por un camino que no lo es deja el programa sin significado definido, y una nota aclara que eso incluye lo que hay en una dirección de entrada y salida aunque el programa no lo haya declarado</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.1, párr. 7 y nota 149" />. Las tres versiones de `esperar` que acabamos de ver están igual de mal, incluida la que funcionaba.
 
-### No ordena la memoria de alrededor
-
-Hasta aquí las promesas. Lo que viene ahora es lo que mucha gente cree que `volatile` promete, y no.
+### Encargar la copia al DMA
 
 Queremos mandar por el puerto serie una línea de 64 guiones. En vez de escribirlos uno a uno en `DR`, se lo encargamos al <T id="dma">DMA</T>, que copia de la memoria al periférico mientras el procesador hace otra cosa. Hay que decirle dónde empieza la trama, cuántos bytes son y, al final, que arranque.
 
 <Codigo ejemplo="registros-del-hardware/placa" archivo="enviar.c" />
 
-Los tres registros están declarados como variables `volatile` que existen en otra parte, y es el enlazador quien les pone la dirección. Es la otra forma corriente de hacerlo. Los tres son `volatile`, y `trama` es un array de lo más normal.
+Los tres registros van con la dirección a mano, como los del principio, y `trama` guarda todavía lo que se envió la última vez.
 
 <Predice
   id="dma-antes-de-tiempo"
@@ -304,23 +308,30 @@ Los tres registros están declarados como variables `volatile` que existen en ot
   ejemplo="registros-del-hardware/placa"
   paso="dma-o2"
 >
-  <Opcion salida="lee: ----------------------------------------------------------------">Los 64 guiones, porque el bucle está antes que el arranque</Opcion>
-  <Opcion salida="lee: restos de la trama anterior">Lo que había en `trama` antes del bucle</Opcion>
+  <Opcion salida="lee: ----------------------------------------------------------------">Los 64 guiones</Opcion>
+  <Opcion salida="lee: trama anterior">La trama anterior entera</Opcion>
+  <Opcion salida="--trama anterior">Mitad guiones y mitad trama anterior</Opcion>
   <Respuesta>
-  GCC ha arrancado el DMA antes de rellenar la trama.
+  GCC ha arrancado el DMA cuando iba por la mitad.
 
   <Salida ejemplo="registros-del-hardware/placa" paso="dma-o2" />
 
-  Por el cable sale la trama anterior.
+  Por el cable salen 32 guiones y, detrás, media trama vieja.
 
   </Respuesta>
 </Predice>
 
-El ensamblador lo confiesa.
+Se ve en el ensamblador.
 
 <Salida ejemplo="registros-del-hardware/placa" paso="dma-ensamblador" />
 
-`movl $1, DMA1_CCR4(%rip)` es el arranque, y las cuatro `movaps` que hay debajo escriben los guiones de 16 en 16. Los accesos a los tres registros están en orden entre ellos, que es lo que `volatile` prometía. De la trama no prometía nada, porque la trama no es `volatile`. Eric Eide y John Regehr explicaban esta trampa en 2008 con un bucle que ponía a cero un búfer y una bandera `buffer_ready` detrás <F id="eide-regehr-2008-volatiles-miscompiled" en="§2.1" />. Dieciocho años después, GCC 15 sigue haciéndolo, y está en su derecho. Clang no lo ha movido en ninguna de las pruebas que hicimos, y GCC tampoco cuando la dirección del registro iba escrita a mano. Ninguno de los dos lo garantiza.
+Cada `movaps` escribe 16 guiones, y `movl $1, 1073872964` es el arranque, porque ese número es `0x40020044` en decimal. Está en medio de las cuatro. Los accesos a los tres registros salen en orden entre ellos, que es lo que `volatile` prometía. De la trama no prometía nada, porque la trama es un array corriente. Es lo primero que mucha gente cree que `volatile` hace, y no lo hace.
+
+Eric Eide y John Regehr explicaban esta trampa en 2008 con un bucle que ponía a cero un búfer y una bandera `buffer_ready` detrás <F id="eide-regehr-2008-volatiles-miscompiled" en="§2.1" />. Dieciocho años después, GCC 15 sigue haciéndolo, y está en su derecho. Ni siquiera lo hace siempre igual. Con las direcciones puestas por el enlazador en vez de a mano, arranca el DMA antes del primer guion.
+
+<Salida ejemplo="registros-del-hardware/placa" paso="dma-enlazador" />
+
+Clang 21 no lo ha movido en ninguna de las pruebas que hicimos. Tampoco lo garantiza.
 
 Hay dos arreglos. Uno es declarar `volatile` también la trama, y entonces cada guion se escribe por separado, de uno en uno. El otro es plantar una **barrera para el compilador** entre el bucle y el arranque.
 
@@ -340,9 +351,9 @@ Un contador `volatile` que se incrementa sigue siendo una lectura, una suma y un
 
 <Salida ejemplo="registros-del-hardware/hilos" paso="sumar-m4" />
 
-`sumar_volatile` son `ldr`, `adds` y `str`, y por los huecos cabe cualquiera, como con las luces. `sumar_atomico` usa la pareja `ldrex` y `strex`. La primera lee y deja una marca. La segunda escribe solo si la marca sigue puesta, y responde con un 0 si ha escrito y con un 1 si no <F id="arm-2010-cortex-m4-dgug" en="§2.2.7, p. 2-18 y 2-19" />. Si alguien se ha colado, `bne` vuelve a empezar desde la lectura. Regehr lo resume en una frase, «it is never valid to use volatile to get atomicity» <F id="regehr-2010-nine-ways-volatile" en="error 6" />.
+`sumar_volatile` son `ldr`, `adds` y `str`, y por los huecos cabe cualquiera, como con las luces. `sumar_atomico` usa la pareja `ldrex` y `strex`, entre dos `dmb` que veremos al hablar de las barreras. La primera lee y deja una marca. La segunda escribe solo si la marca sigue puesta, y responde con un 0 si ha escrito y con un 1 si no <F id="arm-2010-cortex-m4-dgug" en="§2.2.7, p. 2-18 y 2-19" />. Si alguien se ha colado, `bne` vuelve a empezar desde la lectura. Regehr lo resume en una frase, «it is never valid to use volatile to get atomicity» <F id="regehr-2010-nine-ways-volatile" en="error 6" />.
 
-Por la misma razón, no confíes en `volatile` para un número que no cabe en una palabra. Un `volatile uint64_t` en un procesador de 32 bits son dos lecturas, y puede cambiar entre una y otra.
+Por la misma razón, no confíes en `volatile` para un número que no cabe en una palabra. Leer un `volatile uint64_t` en un procesador de 32 bits son dos viajes por el bus, y puede cambiar entre uno y otro. En el Cortex-M4 no se nota mirando el ensamblador, porque Clang los pide con una sola instrucción, `ldrd`.
 
 ### No avisa a otro hilo
 
@@ -398,7 +409,7 @@ La versión de GCC para el MSP430, un microcontrolador de Texas Instruments, la 
 
 Propusieron un remedio que hoy sigue siendo buena costumbre, encerrar los accesos en funciones pequeñas que el compilador no mezcle con lo de alrededor. Con eso desaparecía el 96 % de los errores que habían visto <F id="eide-regehr-2008-volatiles-miscompiled" en="§6.3" />. También mandaron los fallos a quienes podían arreglarlos. LLVM-GCC pasó del 18,72 % en febrero al 0,002 % en julio <F id="eide-regehr-2008-volatiles-miscompiled" en="§6.6" />.
 
-Que los compiladores hayan mejorado no quita para mirar. Cuando un registro no hace lo que esperas y el código parece bien, el ensamblador es la siguiente parada, y ya sabes lo que buscas en él: una instrucción por acceso y en su orden.
+Que los compiladores hayan mejorado no quita para mirar. Cuando un registro no hace lo que esperas y el código parece bien, el ensamblador es la siguiente parada, y ya sabes lo que buscas en él. Que no falte ningún acceso, que no sobre ninguno y que estén en su orden.
 
 ## C++ desaconseja los usos que engañan
 
@@ -410,7 +421,7 @@ En 2019, JF Bastien, que entonces trabajaba en Apple, propuso al comité de C++ 
 
 <Salida ejemplo="registros-del-hardware/cpp" paso="cpp20" />
 
-Los tres avisos señalan tres malentendidos.
+Los tres avisos señalan tres malentendidos. La norma marca además dos usos más raros que no salen aquí, una función que devuelve algo `volatile` y una asociación estructurada `volatile` <F id="07-spec-2023-wg21-cpp23-n4950" en="§D.5, párr. 3 y 4" />.
 
 `pulsaciones++` parece un solo gesto y son dos accesos, como acabas de ver. Escribirlo como `pulsaciones = pulsaciones + 1` hace lo mismo, pero a la vista de todos.
 
@@ -418,7 +429,7 @@ Los tres avisos señalan tres malentendidos.
 
 Y un parámetro `volatile` es una copia que solo ve la función. Nadie de fuera puede cambiarla, así que la palabra está de adorno.
 
-El `|=` de la línea 10 no lleva aviso, y tiene su historia. La propuesta lo marcaba como obsoleto junto con las demás asignaciones compuestas. El código para microcontroladores está lleno de líneas como esa, y C++23 le retiró la marca. En la norma aparece entre los ejemplos correctos <F id="07-spec-2023-wg21-cpp23-n4950" en="§D.5, ejemplo 2" />. GCC 15 y Clang 21 no avisan de él ni siquiera cuando les pides C++20. Ya sabes lo que hay detrás del `|=`. La norma lo deja pasar, y de la carrera te ocupas tú.
+El `|=` de la línea 10 no lleva aviso, y tiene su historia. La propuesta lo marcaba como obsoleto junto con las demás asignaciones compuestas. El código para microcontroladores está lleno de líneas como esa, y C++23 le retiró la marca. El ejemplo de la norma lleva un `+=`, que es el mismo caso, y dice que está bien <F id="07-spec-2023-wg21-cpp23-n4950" en="§D.5, ejemplo 2" />. GCC 15 y Clang 21 no avisan de él ni siquiera cuando les pides C++20. Ya sabes lo que hay detrás del `|=`. La norma lo deja pasar, y de la carrera te ocupas tú.
 
 ## El procesador también tiene derecho a cambiar el orden
 
@@ -438,9 +449,9 @@ Arm lo resuelve dando a cada zona del mapa un tipo de memoria <F id="arm-2010-co
 
 </Comparativa>
 
-Con eso, las tres escrituras de `led.c` están a salvo. Las tres van a la zona de los periféricos y llegan en orden. Donde Arm no promete nada es entre un acceso a memoria normal y uno a un dispositivo <F id="arm-2010-cortex-m4-dgug" en="§2.2.2, p. 2-13" />. Es otra vez el caso de la trama y el DMA, ahora con el procesador en el papel del compilador. Rellenas la trama en la SRAM, escribes el registro de arranque, y sobre el papel el DMA podría empezar antes de que los últimos guiones hayan salido del búfer.
+Con eso, las tres escrituras de `led.c` llegan en el orden en que están escritas, porque las tres van a la zona de los periféricos. Que lleguen en orden no quiere decir que el reloj del puerto esté ya en marcha cuando llega la segunda. Eso es cosa de la espera de Valvano. Donde Arm no promete nada es entre un acceso a memoria normal y uno a un dispositivo <F id="arm-2010-cortex-m4-dgug" en="§2.2.2, p. 2-13" />. Es otra vez el caso de la trama y el DMA, ahora con el procesador en el papel del compilador. Rellenas la trama en la SRAM, escribes el registro de arranque, y sobre el papel el DMA podría empezar antes de que los últimos guiones hayan salido del búfer.
 
-Para eso hay <T id="barrera-de-memoria">barreras</T>. La `dmb` la conoces de los núcleos que se hablan entre sí. En un microcontrolador hay tres, y cada una espera un poco más que la anterior <F id="arm-2010-cortex-m4-dgug" en="§2.2.4, p. 2-15" />.
+Para eso hay <T id="barrera-de-memoria">barreras</T>. La `dmb` la conoces de los núcleos que se hablan entre sí. En un microcontrolador hay tres. Las dos primeras tratan de los accesos a memoria y la tercera, de las instrucciones <F id="arm-2010-cortex-m4-dgug" en="§2.2.4, p. 2-15" />.
 
 - `dmb` ordena los accesos a memoria. Los de antes se ven antes que los de después. Las instrucciones que no tocan memoria pueden adelantarse.
 - `dsb` detiene el programa. Ninguna instrucción posterior se ejecuta hasta que los accesos anteriores han terminado.
@@ -492,7 +503,7 @@ En un microcontrolador con caché de datos, como el Cortex-M7, hay un problema m
 
 Al **enviar**, rellenas la trama y los guiones se quedan en la caché, que con <T id="escritura-diferida">escritura diferida</T> no los baja a la SRAM hasta que le hace falta el sitio. El DMA lee la SRAM y manda la trama vieja. Antes de arrancarlo hay que *limpiar* esas líneas, es decir, obligar a la caché a escribirlas en la memoria.
 
-Al **recibir**, el DMA deja las letras en la SRAM, el procesador lee el array y la caché le da la copia que tenía de antes. Hay que *invalidar* esas líneas, o sea, decirle a la caché que las olvide, para que la próxima lectura vaya a la memoria.
+Al **recibir**, el DMA deja las letras en la SRAM, el procesador lee el array y la caché le da la copia que tenía de antes. Hay que *invalidar* esas líneas, o sea, decirle a la caché que las olvide, para que la próxima lectura vaya a la memoria <F id="rust-2026-embedonomicon" en="«DMA», «Don't we need a memory barrier?»" />. Se hace cuando el DMA ha terminado y antes de leer. Y si en esas líneas quedaba algo escrito sin bajar a la SRAM, se pierde.
 
 Poner `volatile` en el array no arregla ninguno de los dos casos. La instrucción que lee está ahí, se ejecuta, y quien le contesta es la caché.
 
@@ -521,7 +532,15 @@ El capítulo 9 de <Hito id="ms-2005-ldd3-kernel-drivers-mmio-dma">aquel libro</H
 
 <Desarrolla tema="registros-con-tipos" />
 
-En C, `GPIOC->IDR = 1u << 8` compila sin rechistar. `IDR` es el registro de entrada, solo se puede leer, y esa línea no hace nada. El compilador no tiene cómo saberlo, porque para él todos los campos del `struct` son iguales. La comunidad de Rust para empotrados pone ese ejemplo entre los defectos de copiar a Rust el estilo de C, que no hay manera de decir qué registros son de solo lectura <F id="rust-2026-embedded-book" en="«A First Attempt», «Volatile Accesses»" />.
+Con la cabecera de este capítulo, `GPIOC->IDR = 1u << 8` compila sin rechistar. `IDR` es el registro de entrada, solo se puede leer, y esa línea no hace nada. Para este caso C tiene remedio, y es declarar el registro `const volatile`.
+
+<Codigo ejemplo="registros-del-hardware/placa" archivo="solo-lectura.c" />
+
+<Salida ejemplo="registros-del-hardware/placa" paso="solo-lectura" />
+
+Las dos palabras parecen contradecirse y hablan de cosas distintas. `const` dice que este programa no lo cambia y `volatile`, que puede cambiarlo otro. El primer ejemplo que pone la norma es un reloj, `extern const volatile int real_time_clock` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.1, párr. 12" />.
+
+Hasta ahí llega C. Para un registro que solo se escribe, como `BSRR`, no hay palabra. Tampoco la hay para decir que un campo de cuatro bits admite unos valores y otros no. La comunidad de Rust para empotrados pone ese ejemplo entre los defectos de copiar a Rust el estilo de C, que no hay manera de decir qué registros son de solo lectura y cuáles no <F id="rust-2026-embedded-book" en="«A First Attempt», «Volatile Accesses»" />.
 
 La idea es dar un tipo distinto a cada clase de registro y ofrecer solo las operaciones que tienen sentido. Escrita a mano y en pequeño, es esto.
 
@@ -583,7 +602,7 @@ El puerto A empieza en `0x40010800` y usa el mismo `struct` que el puerto C.
 
 `0x40010808` son 8 bytes desde el principio del puerto A. Delante caben dos campos de 4 bytes, `CRL` y `CRH`, así que es el tercero, `IDR`, el registro de entrada.
 
-Escribir en él no enciende nada. `IDR` enseña el nivel de las patas y no lo cambia. Seguramente alguien quería escribir en `ODR`, que está 4 bytes más allá, y el compilador no puede avisar porque en el `struct` los dos son iguales. Es la confusión que los tipos de Rust convierten en un error de compilación.
+Escribir en él no enciende nada. `IDR` enseña el nivel de las patas y no lo cambia. Seguramente alguien quería escribir en `ODR`, que está 4 bytes más allá, y con esta cabecera el compilador no avisa. Con `IDR` declarado `const volatile`, o con los tipos de Rust, no habría compilado.
 
 </Solucion>
 
@@ -591,21 +610,27 @@ Escribir en él no enciende nada. `IDR` enseña el nivel de las patas y no lo ca
 
 <Ejercicio id="perder-un-aviso" titulo="Pierde un aviso a propósito" tipo="instrumento">
 
-Abre la escena `libre` del instrumento. Escribe un programa de una sola sentencia y busca un orden de los sucesos en el que se pierda el aviso de una pata que ha cambiado *durante* el programa, sin que estuviera pendiente al empezar. Después cambia la sentencia para que no se pueda perder en ningún orden.
+Hay un aviso pendiente, el de la pata 0, y vas a borrarlo con una sola sentencia. Busca un orden de los sucesos en el que se pierda además el aviso de otra pata que cambia *durante* el programa. Después cambia la sentencia para que el de la otra pata no se pueda perder en ningún orden.
+
+<Instrumento id="ins-registro-de-perifericos" escena="libre" />
 
 <Pista>
 
-El suceso tiene que caer en el único hueco que hay. ¿Qué sentencias dejan un hueco?
+Borra las líneas que trae la escena y escribe `AVISOS |= 1;`. No des por hecho dónde está el peligro. La pata 2 puede cambiar en tres sitios, así que prueba los tres.
 
 </Pista>
 
 <Solucion>
 
-Con `LUCES |= 1`, sobre el registro de las luces, el suceso que se pierde es el cambio que haga la otra parte del programa entre la lectura y la escritura. Con `AVISOS |= 1` pasa algo que engaña. Un aviso que llega entre la lectura y la escritura **no** se pierde, porque el valor leído todavía no lo tenía y en ese bit se escribe un 0, que no borra. El que se pierde es el que ya estaba cuando se leyó.
+| La pata 2 cambia… | Con `AVISOS |= 1` | Con `AVISOS = 1` |
+|---|---|---|
+| Antes de la lectura | Se pierde | Queda pendiente |
+| Entre la lectura y la escritura | Queda pendiente | No hay hueco |
+| Después de la escritura | Queda pendiente | Queda pendiente |
 
-O sea que el mismo hueco hace daño a registros distintos por razones contrarias. En el de las luces se pierde lo que llega después de leer. En el de los avisos, lo que había llegado antes.
+Con las luces, el sitio peligroso era el hueco. Aquí en el hueco no pasa nada. El valor leído todavía no tenía el aviso de la pata 2, así que en ese bit se escribe un 0, que no borra. El que se pierde es el que ya estaba cuando se leyó, porque entonces se escribe un 1. En un registro se pierde lo que llega después de leer y en el otro, lo que había llegado antes.
 
-El arreglo es el mismo para los dos, una sentencia sin lectura: `PONER = 1` para las luces y `AVISOS = 1` para los avisos.
+`AVISOS = 1` no lee, y los avisos de las demás patas están a salvo. Queda un caso que ninguna sentencia arregla. Si la que vuelve a cambiar es la propia pata 0, justo antes de la escritura, su bit ya estaba a 1 y los dos cambios quedan en uno. Por eso se borra el aviso primero y se mira la pata después. Así, un cambio que llegue mientras la atiendes deja un aviso nuevo.
 
 </Solucion>
 
@@ -656,9 +681,9 @@ Una respuesta que funciona:
 | `X` | Datos | Al leerla, el sensor copia la `y` de esa misma medida en `Y` y la congela |
 | `Y` | Datos | Da la `y` congelada |
 
-La clave está en que `X` e `Y` salgan de la misma medida. Que la lectura de `X` congele la otra mitad es un truco habitual en contadores de tiempo de 64 bits, y obliga a leer en ese orden. Hay que escribirlo en el manual con letras grandes, y por suerte `volatile` conserva el orden de las dos lecturas.
+La clave está en que `X` e `Y` salgan de la misma medida. Que la lectura de `X` congele la otra mitad es un truco habitual en contadores de tiempo de 64 bits, y obliga a leer en ese orden. Hay que escribirlo en el manual con letras grandes. `volatile` conserva el orden de las dos lecturas si van en sentencias distintas. En `pintar(X, Y)` no, porque C no dice cuál de los dos argumentos se calcula antes.
 
-La alternativa es dejarlo en manos del programa. Lee `ESTADO`, lee `X`, lee `Y` y vuelve a leer `ESTADO`. Si entre medias ha cambiado, tira la medida y empieza otra vez. No gasta circuito y complica el programa.
+La alternativa es dejarlo en manos del programa, con un registro que cuente las medidas. Lee la cuenta, lee `X`, lee `Y` y vuelve a leer la cuenta. Si ha cambiado, tira la medida y empieza otra vez. Con `ESTADO` no bastaría. Si `PERDIDA` ya estaba a 1, una medida más lo deja igual.
 
 `PERDIDA` tiene que ser un bit distinto de `LISTO`. Con uno solo, dos medidas seguidas se ven igual que una. Y si los dos se borran escribiendo un 1, quien borre `LISTO` con `|=` se llevará también `PERDIDA` y no sabrá que perdió nada.
 

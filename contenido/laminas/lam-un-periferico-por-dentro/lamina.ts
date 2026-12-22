@@ -194,7 +194,7 @@ const lamina: Lamina = {
         { nombre: 'Dirección', valor: '0x40011008', categoria: 'implementacion', matiz: 'en el puerto C' },
       ],
       detalle: [
-        'Escribir aquí no hace nada, y el compilador de C no avisa.',
+        'Escribir aquí no hace nada. El compilador de C solo avisa si el registro se declara `const volatile`.',
         'Se usan los 16 bits de abajo. Los otros 16 están reservados.',
       ],
       cita: brown('p. 42 y 65'),

@@ -1942,7 +1942,7 @@ const formasDeLlegarAUnObjeto = planificar({
     {
       id: 'identidad-e-igualdad',
       compromiso:
-        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si valen 256 y dos objetos distintos si valen 257, un detalle de CPython que el lenguaje no promete.',
+        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si son pequeños y dos objetos distintos si no, con una frontera que cambia con la versión y que el lenguaje no promete.',
     },
     {
       id: 'objeto-en-otros-lenguajes',
@@ -1961,6 +1961,7 @@ const formasDeLlegarAUnObjeto = planificar({
   mitos: [3],
   laboratorios: ['lab04'],
   laminas: ['lam-cinco-formas-de-llegar'],
+  instrumentos: ['ins-cinco-maneras-de-llegar'],
   rayosx: ['rx-identidad-o-igualdad'],
   terminos: ['puntero', 'handle', 'indice'],
   fuentes: [
@@ -2170,7 +2171,7 @@ const delArchivoAlProceso = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-de-secciones-a-segmentos'],
   instrumentos: ['ins-mapa-del-proceso'],
-  rayosx: ['rx-dos-ejecuciones-dos-mapas', 'rx-una-variable-por-hilo'],
+  rayosx: ['rx-codigo-en-cualquier-direccion', 'rx-una-variable-por-hilo'],
   terminos: [
     'cargador',
     'biblioteca-compartida',
@@ -3693,9 +3694,9 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'del-archivo-al-proceso',
     laboratorio: 'lab04',
-    escena: 'mapa-del-proceso',
+    escena: 'mapa/donde-cae-cada-una',
     queEnsena:
-      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos de llamada y el montón.',
+      'Variables de todas las clases y la región del mapa en la que cae cada una: código, datos, TLS, pila o montón.',
   },
   {
     capitulo: 'structs-por-dentro',

@@ -45,6 +45,8 @@ interface Medida {
   readonly solos: readonly string[];
   /** Los rótulos que cambian de sitio al abrir lo que nombran. */
   readonly movidas: readonly string[];
+  /** Lo que lleva bloques dentro y va en una línea: su margen cuenta al partir la página, y al abrirlo, no. */
+  readonly enLinea: readonly string[];
 }
 
 const medir = (page: Page, abrir: boolean): Promise<Medida> =>
@@ -72,6 +74,11 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
       const titulo = marco.parentElement?.querySelector('.ed-comparativa-titulo') ?? marco;
       return hojasDe(titulo)[0] === hojasDe(marco)[0] ? [] : [nombre(titulo)];
     });
+    const forma = (cosa: Element): string => getComputedStyle(cosa).display;
+    const enLinea = [...paginas.children]
+      .filter((cosa) => forma(cosa) === 'inline')
+      .filter(({ children }) => [...children].some((suyo) => !/^(?:none|inline)/u.test(forma(suyo))))
+      .map(({ localName }) => localName);
     const movidas: string[] = [];
     for (const cosa of abrir ? cerradas : []) {
       const rotulo = cosa.querySelector('summary');
@@ -85,7 +92,7 @@ const medir = (page: Page, abrir: boolean): Promise<Medida> =>
       cosa.toggleAttribute('open', false);
       await quieta();
     }
-    return { partidas, solos, movidas };
+    return { partidas, solos, movidas, enLinea };
   }, abrir);
 
 test('las portadas del índice y de cada volumen caben en su página', async ({ page }) => {
@@ -201,6 +208,7 @@ for (const ruta of CAPITULOS) {
         partidas: [],
         solos: [],
         movidas: [],
+        enLinea: [],
       });
     }
   });

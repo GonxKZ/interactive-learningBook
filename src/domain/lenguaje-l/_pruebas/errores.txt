@@ -1015,6 +1015,44 @@ Bórrala.
 En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.
 Escribe `a: Num`, o el tipo que le toque.
 
+(falta-tipo) Error de sintaxis en la línea 1, columna 6. A `a`, `b`, `c` y otros 3 les falta el tipo.
+1 | fn f(a, b, c, d, e, f) {}
+         ^
+En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.
+Escribe `a: Num`, o el tipo que le toque, y lo mismo en los demás.
+
+(falta-nombre) Error de sintaxis en la línea 1, columna 6. A este parámetro le falta el nombre.
+1 | fn f(int) {}
+         ^^^
+`int` es un tipo. Dentro de la función hace falta un nombre con el que llamarlo.
+Escribe uno delante, como en `n: Ent`.
+
+(falta-nombre) Error de sintaxis en la línea 1, columna 16. A estos campos les falta el nombre.
+1 | estructura P { Num, Ent }
+                   ^^^
+`Num` es un tipo. Para leerlo y para cambiarlo hace falta un nombre con el que llamarlo.
+Escribe uno delante, como en `x: Num`, y otro distinto en cada uno de los demás.
+
+(sobra-void) Error de sintaxis en la línea 1, columna 6. Una función que no recibe nada lleva los paréntesis vacíos.
+1 | fn f(void) {}
+         ^^^^
+En C se escribe `void` para decirlo. En L no hace falta.
+Borra `void`.
+[Quitar `void`]
+
+(bloque-con-igual) Error de sintaxis en la línea 1, columna 25. En L un bloque no empieza con `=`.
+1 | fn doble(n: Ent) -> Ent = 2 * n;
+                            ^
+Lo que hace una función va entre `{` y `}`, y lo que contesta se dice con `devuelve`.
+Escríbelo entre llaves, como en `{ devuelve 2 * n; }`.
+
+(bloque-con-igual) Error de sintaxis en la línea 1, columna 8. En L un bloque no empieza con `=`.
+1 | fn f() ={}
+           ^
+Lo que hace una función va entre `{` y `}`, y lo que contesta se dice con `devuelve`.
+Quita el `=`.
+[Quitar `=`]
+
 (falta-tipo) Error de sintaxis en la línea 1, columna 16. A `x` y `z` les falta el tipo.
 1 | estructura P { x, y: Num, z }
                    ^

@@ -215,6 +215,12 @@ export const CATALOGO: readonly CasoDeError[] = [
   caso('bloque-suelto', 'fn f() {\n  { sea a = 1; }\n}'),
   caso('llave-de-mas', 'fn f() { {\n  sea a = 1;\n}', 'fn f() { \n  sea a = 1;\n}'),
   caso('falta-tipo', 'fn f(a) {}'),
+  caso('falta-tipo', 'fn f(a, b, c, d, e, f) {}'),
+  caso('falta-nombre', 'fn f(int) {}'),
+  caso('falta-nombre', 'estructura P { Num, Ent }'),
+  caso('sobra-void', 'fn f(void) {}', 'fn f() {}'),
+  caso('bloque-con-igual', 'fn doble(n: Ent) -> Ent = 2 * n;'),
+  caso('bloque-con-igual', 'fn f() ={}', 'fn f() {}'),
   caso('falta-tipo', 'estructura P { x, y: Num, z }'),
   caso('falta-valor-del-campo', 'estructura P { a: Ent }\nsea a = 1;\nsea p = P { a };'),
   caso(

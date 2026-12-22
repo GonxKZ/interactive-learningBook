@@ -26,6 +26,7 @@ import {
   asignacionComoValor,
   asignacionCompuesta,
   bloqueConDosPuntos,
+  bloqueConIgual,
   bloqueSinNada,
   bucleDeC,
   bucleSinFinal,
@@ -41,9 +42,9 @@ import {
   faltaCabecera,
   faltaExpresion,
   faltaFlecha,
+  elementosIncompletos,
   faltaPuntoYComa,
   faltaValorDelCampo,
-  faltanTipos,
   fueraDeFuncion,
   funcionDentroDeFuncion,
   igualPorComparacion,
@@ -58,13 +59,14 @@ import {
   puntoYComaPorComa,
   rangoConFinal,
   sinCerrar,
+  sobraVoid,
   sinSalirDeUnBucle,
   sinoSinSi,
   sobra,
   sobraPuntoYComa,
   tipoDelante,
-  tiposDelante,
   varFueraDeFuncion,
+  type ElementoIncompleto,
   type Esperado,
 } from './errores-de-sintaxis.ts';
 import { cambiar, rodear, type Arreglo, type ErrorDeL } from './errores.ts';
@@ -729,47 +731,55 @@ class Analizador {
     que: string,
     forma: string,
   ): () => NombreConTipo | null {
-    let [avisadoDelante, avisadoSinTipo] = [false, false];
+    const avisados = new Set<ElementoIncompleto['le']>();
     /** En `Num x, y` el tipo es de los dos. */
     let deVarios = false;
+    const avisar = (le: ElementoIncompleto['le']): void => {
+      if (avisados.has(le)) return;
+      avisados.add(le);
+      const [primero, ...otros] = this.incompletosEnLaLista().filter((elemento) => elemento.le === le);
+      if (primero !== undefined) this.anotar(elementosIncompletos(clase, primero, otros));
+    };
     return () => {
-      const delante = this.mirar(1).clase === 'nombre' ? this.tipoDe(this.ficha.lexema) : null;
-      const sinTipo = this.viene('nombre') && ACABA_UN_ELEMENTO.has(this.mirar(1).clase);
-      if (delante === null && !sinTipo) {
+      const tipo = this.viene('nombre') ? this.tipoDe(this.ficha.lexema) : null;
+      const conTipoDelante = tipo !== null && this.mirar(1).clase === 'nombre';
+      if (!conTipoDelante && !(this.viene('nombre') && ACABA_UN_ELEMENTO.has(this.mirar(1).clase))) {
         deVarios = false;
         return this.nombreConTipo(clase, que, forma);
       }
-      if (delante !== null) {
+      if (conTipoDelante) {
         deVarios = true;
-        if (!avisadoDelante) this.anotar(tiposDelante(this.tiposDelanteEnLaLista()));
-        avisadoDelante = true;
+        avisar('en-otro-orden');
         this.avanzar();
-      } else if (!deVarios) {
-        if (!avisadoSinTipo) this.anotar(faltanTipos(this.nombresSinTipoEnLaLista()));
-        avisadoSinTipo = true;
-      }
+      } else if (this.ficha.lexema === 'void' && this.anterior.clase === '(' && this.mirar(1).clase === ')') {
+        this.anotar(sobraVoid(this.ficha.tramo));
+      } else if (!deVarios) avisar(tipo === null ? 'falta-el-tipo' : 'falta-el-nombre');
       this.avanzar();
       return null;
     };
   }
 
-  /** Los `Num x` y los `Num x, y` que quedan en la lista, escritos como en L. El primero es el que viene. */
-  private tiposDelanteEnLaLista(): readonly { readonly tramo: Tramo; readonly nuevo: string }[] {
-    let tipo: string | null = null;
-    return this.elementosQueQuedan().flatMap(([primera, segunda, ...mas]) => {
+  /** Los que quedan en la lista sin su `nombre: tipo`, desde el que viene, con lo que le pasa a cada uno. */
+  private incompletosEnLaLista(): readonly ElementoIncompleto[] {
+    let deVarios: string | null = null;
+    return this.elementosQueQuedan().flatMap<ElementoIncompleto>(([primera, segunda]) => {
       if (primera === undefined) return [];
-      const nombre = segunda ?? primera;
-      if (segunda !== undefined) tipo = this.tipoDe(primera.lexema);
-      if (tipo === null || nombre.clase !== 'nombre' || mas.length > 0) {
-        tipo = null;
+      const tipo = primera.clase === 'nombre' ? this.tipoDe(primera.lexema) : null;
+      if (tipo !== null && segunda?.clase === 'nombre') {
+        deVarios = tipo;
+        const tramo = unirTramos(primera.tramo, segunda.tramo);
+        return [{ le: 'en-otro-orden', tramo, nombre: segunda.lexema, tipo }];
+      }
+      if (segunda !== undefined || primera.clase !== 'nombre') {
+        deVarios = null;
         return [];
       }
-      return [{ tramo: unirTramos(primera.tramo, nombre.tramo), nuevo: `${nombre.lexema}: ${tipo}` }];
+      const { tramo, lexema: nombre } = primera;
+      if (deVarios !== null) return [{ le: 'en-otro-orden', tramo, nombre, tipo: deVarios }];
+      return [
+        { le: tipo === null ? 'falta-el-tipo' : 'falta-el-nombre', tramo, nombre, tipo: tipo ?? 'Num' },
+      ];
     });
-  }
-
-  private nombresSinTipoEnLaLista(): readonly Ficha[] {
-    return this.elementosQueQuedan().flatMap((fichas) => (fichas.length === 1 ? fichas : []));
   }
 
   /** Lo que queda de la lista en la que se está, partido por sus comas o por los `;` que haya en su lugar. */
@@ -926,7 +936,8 @@ class Analizador {
       const que = this.mirar(1).clase === '{' ? 'sobra' : this.sobran > 0 ? 'cambia' : 'faltan-las-dos';
       this.anotar(bloqueConDosPuntos(ficha.tramo, que));
       this.saltar();
-    } else {
+    } else if (this.viene('=')) this.anotar(bloqueConIgual(ficha.tramo, this.mirar(1).clase === '{'));
+    else {
       this.anotar(
         enEstaLinea && trasUnValor
           ? this.trasUnValor()

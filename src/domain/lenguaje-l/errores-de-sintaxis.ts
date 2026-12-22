@@ -10,7 +10,7 @@ import {
   type ErrorDeL,
 } from './errores.ts';
 import { decirFicha, type Ficha } from './fichas.ts';
-import { decirPosicion, PRINCIPIO, tramoVacio, unirTramos, type Tramo } from './posicion.ts';
+import { decirPosicion, tramoVacio, unirTramos, type Tramo } from './posicion.ts';
 
 const error = errorEn('sintaxis');
 
@@ -464,6 +464,17 @@ export const bloqueConDosPuntos = (tramo: Tramo, que: 'sobra' | 'cambia' | 'falt
     }[que],
   });
 
+/** `fn doble(n: Ent) = 2 * n;`, como en Kotlin y en Scala. */
+export const bloqueConIgual = (tramo: Tramo, conLlave: boolean): ErrorDeL =>
+  error({
+    codigo: 'bloque-con-igual',
+    mensaje: 'En L un bloque no empieza con `=`.',
+    motivo: 'Lo que hace una función va entre `{` y `}`, y lo que contesta se dice con `devuelve`.',
+    sugerencia: conLlave ? 'Quita el `=`.' : 'Escríbelo entre llaves, como en `{ devuelve 2 * n; }`.',
+    tramo,
+    arreglo: conLlave ? cambiar(tramo, '', 'Quitar `=`') : null,
+  });
+
 /** `P { x: 1.0, y }`: en Rust y en JavaScript basta con el nombre si hay una variable que se llama igual. */
 export const faltaValorDelCampo = ({ lexema, tramo }: Ficha): ErrorDeL =>
   error({
@@ -475,20 +486,85 @@ export const faltaValorDelCampo = ({ lexema, tramo }: Ficha): ErrorDeL =>
     tramo,
   });
 
-/** `estructura P { x, y }` y `fn suma(a, b)`: campos o parámetros sin su tipo. */
-export function faltanTipos(nombres: readonly Ficha[]): ErrorDeL {
-  const [primero, ...otros] = nombres;
-  const ejemplo = codigo(`${primero?.lexema ?? 'x'}: Num`);
-  return error({
-    codigo: 'falta-tipo',
-    mensaje: `A ${enumerar(nombres.map(({ lexema }) => codigo(lexema)))} ${
-      otros.length === 0 ? 'le' : 'les'
-    } falta el tipo.`,
-    motivo: 'En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.',
-    sugerencia: `Escribe ${ejemplo}, o el tipo que le toque${otros.length === 0 ? '' : ', y lo mismo en los demás'}.`,
-    tramo: primero?.tramo ?? tramoVacio(PRINCIPIO),
+/** `int main(void)`. */
+export const sobraVoid = (tramo: Tramo): ErrorDeL =>
+  error({
+    codigo: 'sobra-void',
+    mensaje: 'Una función que no recibe nada lleva los paréntesis vacíos.',
+    motivo: 'En C se escribe `void` para decirlo. En L no hace falta.',
+    sugerencia: 'Borra `void`.',
+    tramo,
+    arreglo: cambiar(tramo, '', 'Quitar `void`'),
   });
+
+/** Un campo o un parámetro que no está escrito como `nombre: tipo`. */
+export interface ElementoIncompleto {
+  readonly le: 'en-otro-orden' | 'falta-el-tipo' | 'falta-el-nombre';
+  readonly tramo: Tramo;
+  readonly nombre: string;
+  /** Si no se ha escrito ninguno, uno que sirve de ejemplo. */
+  readonly tipo: string;
 }
+
+const comoEnL = ({ nombre, tipo }: ElementoIncompleto): string => `${nombre}: ${tipo}`;
+/** Los que se nombran uno a uno. De los demás se dice cuántos son. */
+const NOMBRADOS = 3;
+
+function nombrarAlgunos(nombres: readonly string[]): string {
+  const distintos = Array.from(new Set(nombres), codigo);
+  if (distintos.length <= NOMBRADOS + 1) return enumerar(distintos);
+  return `${distintos.slice(0, NOMBRADOS).join(', ')} y otros ${distintos.length - NOMBRADOS}`;
+}
+
+/** Los elementos de una lista a los que les pasa lo mismo. De todos se avisa una vez, en el primero. */
+export function elementosIncompletos(
+  clase: 'campo-declarado' | 'parametro',
+  primero: ElementoIncompleto,
+  otros: readonly ElementoIncompleto[],
+): ErrorDeL {
+  const { le, tramo, nombre, tipo } = primero;
+  const todos = [primero, ...otros];
+  const esUno = otros.length === 0;
+  const que = clase === 'parametro' ? 'parámetro' : 'campo';
+  switch (le) {
+    case 'en-otro-orden':
+      return error({
+        codigo: 'tipo-delante',
+        mensaje: 'En L el tipo va detrás del nombre.',
+        motivo: 'Cada campo y cada parámetro se escriben con su nombre, `:` y su tipo.',
+        sugerencia: `Escribe ${codigo(comoEnL(primero))}${esUno ? '' : ', y los demás igual'}.`,
+        tramo,
+        arreglo: {
+          rotulo: esUno ? `Escribir ${codigo(comoEnL(primero))}` : `Cambiar los ${todos.length}`,
+          cambios: todos.map((uno) => ({ tramo: uno.tramo, nuevo: comoEnL(uno) })),
+        },
+      });
+    case 'falta-el-tipo': {
+      const nombres = todos.map((uno) => uno.nombre);
+      return error({
+        codigo: 'falta-tipo',
+        mensaje: `A ${nombrarAlgunos(nombres)} ${new Set(nombres).size === 1 ? 'le' : 'les'} falta el tipo.`,
+        motivo:
+          'En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.',
+        sugerencia: `Escribe ${codigo(comoEnL(primero))}, o el tipo que le toque${esUno ? '' : ', y lo mismo en los demás'}.`,
+        tramo,
+      });
+    }
+    case 'falta-el-nombre':
+      return error({
+        codigo: 'falta-nombre',
+        mensaje: esUno ? `A este ${que} le falta el nombre.` : `A estos ${que}s les falta el nombre.`,
+        motivo: `${codigo(nombre)} es un tipo. ${
+          clase === 'parametro' ? 'Dentro de la función' : 'Para leerlo y para cambiarlo'
+        } hace falta un nombre con el que llamarlo.`,
+        sugerencia: `Escribe uno delante, como en ${codigo(`${NOMBRE_DE_EJEMPLO[clase]}: ${tipo}`)}${
+          esUno ? '' : ', y otro distinto en cada uno de los demás'
+        }.`,
+        tramo,
+      });
+  }
+}
+const NOMBRE_DE_EJEMPLO = { parametro: 'n', 'campo-declarado': 'x' } as const;
 
 /** Campos o parámetros separados con `;`, como en C. */
 export const puntoYComaPorComa = (este: Ficha, otros: readonly Ficha[]): ErrorDeL =>
@@ -503,23 +579,6 @@ export const puntoYComaPorComa = (este: Ficha, otros: readonly Ficha[]): ErrorDe
       cambios: [este, ...otros].map(({ tramo }) => ({ tramo, nuevo: ',' })),
     },
   });
-
-/** `estructura P { Num x; }` y `fn f(int n)`: los campos o los parámetros de una lista escritos como en C. */
-export function tiposDelante(cambios: Arreglo['cambios']): ErrorDeL {
-  const [primero] = cambios;
-  const nuevo = primero?.nuevo ?? '';
-  return error({
-    codigo: 'tipo-delante',
-    mensaje: 'En L el tipo va detrás del nombre.',
-    motivo: 'Cada campo y cada parámetro se escriben con su nombre, `:` y su tipo.',
-    sugerencia: `Escribe ${codigo(nuevo)}${cambios.length === 1 ? '' : ', y los demás igual'}.`,
-    tramo: primero?.tramo ?? tramoVacio(PRINCIPIO),
-    arreglo: {
-      rotulo: cambios.length === 1 ? `Escribir ${codigo(nuevo)}` : `Cambiar los ${cambios.length}`,
-      cambios,
-    },
-  });
-}
 
 /** Sentencias sueltas que acaban en una `}`: se ha borrado o se ha olvidado la primera línea de su función. */
 export const faltaCabecera = (primera: Tramo, cierre: Tramo, puedeSerPrincipal: boolean): ErrorDeL =>

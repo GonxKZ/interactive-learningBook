@@ -232,9 +232,15 @@ describe('cada error está donde se ha escrito mal', () => {
     ['estructura P { x; y }', ['1:16 falta-tipo', '1:17 punto-y-coma-por-coma']],
     ['fn f(a; b) { a; }', ['1:6 falta-tipo', '1:7 punto-y-coma-por-coma']],
     ['sea p = P { x: 1; y; };', ['1:17 punto-y-coma-por-coma', '1:19 falta-valor-del-campo']],
+    // Con algo que sobra detrás del nombre se sabe igual cuál es el tipo.
+    ['fn f(int a = 3) {}', ['1:6 tipo-delante', '1:12 inesperado']],
+    ['fn f(int a, int b = 2) {}', ['1:6 tipo-delante', '1:19 inesperado']],
+    ['estructura P { Num x y }', ['1:16 tipo-delante', '1:22 inesperado']],
+    ['estructura P { x, Num y, z }', ['1:16 falta-tipo', '1:19 tipo-delante']],
+    ['fn f(void, int a) {}', ['1:6 falta-nombre', '1:12 tipo-delante']],
     // El `=` que hay donde va la llave se dice una vez, abra algo después o no.
-    ['fn f() = 1;\nsea b = ;', ['1:8 inesperado', '2:9 falta-expresion']],
-    ['fn f() = {\n  sea a = ;\n}', ['1:8 inesperado', '2:11 falta-expresion']],
+    ['fn f() = 1;\nsea b = ;', ['1:8 bloque-con-igual', '2:9 falta-expresion']],
+    ['fn f() = {\n  sea a = ;\n}', ['1:8 bloque-con-igual', '2:11 falta-expresion']],
     // Una llave doblada no abre nada. Si tiene su cierre, es un bloque suelto.
     ['sea f = fn() { {\n  sea a = ;\n};', ['1:16 llave-de-mas', '2:11 falta-expresion']],
     ['fn f() { { sea a = ; } }', ['1:10 bloque-suelto', '1:20 falta-expresion']],

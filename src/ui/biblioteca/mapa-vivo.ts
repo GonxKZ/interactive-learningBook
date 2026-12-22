@@ -116,7 +116,8 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       document.addEventListener(
         'pointerdown',
         ({ pointerType, target }) => {
-          if (pointerType === 'touch' && !(target instanceof Node && lienzo.contains(target))) this.#senalar(null);
+          const dentro = target instanceof Node && lienzo.contains(target);
+          if (pointerType === 'touch' && !dentro) this.#senalar(null);
         },
         { signal },
       );

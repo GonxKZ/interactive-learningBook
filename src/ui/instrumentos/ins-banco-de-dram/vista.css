@@ -1,0 +1,355 @@
+@layer componentes {
+  .dram {
+    --ficha: 25px;
+    --rotulo: clamp(10px, 4.6cqi, var(--cuerpo-rotulo));
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dram p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .dram i {
+    font-style: normal;
+  }
+
+  .dram [data-pieza] {
+    outline-offset: -2px;
+  }
+
+  .dram .banco__desliza {
+    --contorno: 0px;
+  }
+
+  .dram-titulo {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e2);
+    white-space: nowrap;
+  }
+
+  .dram-titulo span {
+    color: var(--tinta-secundaria);
+  }
+
+  .dram-cola,
+  .dram-recibidas {
+    flex: none;
+    display: grid;
+    gap: 3px;
+  }
+
+  /* — La cola: cada petición lleva escrita la fila que quiere ——————————————————————————————————————— */
+
+  .dram-fichas,
+  .dram-barras {
+    display: flex;
+    gap: 2px;
+  }
+
+  .dram-fichas {
+    block-size: calc(var(--ficha) + 3px);
+  }
+
+  .dram-ficha {
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    display: grid;
+    place-content: center;
+    min-inline-size: var(--ficha);
+    block-size: var(--ficha);
+    margin: 0;
+    padding: 0 2px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* A la que le toca le asoma una pestaña hacia el banco. */
+  .dram-ficha[data-primera] {
+    border-color: var(--tinta);
+    border-block-end: 4px solid var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .dram-ficha[data-en-marcha] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — El banco ————————————————————————————————————————————————————————————————————————————————— */
+
+  .dram-banco {
+    flex: 0 1 auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 3px;
+    min-block-size: 0;
+  }
+
+  .dram-bloques {
+    display: grid;
+    align-content: start;
+    gap: var(--e2);
+  }
+
+  /* La última columna es para el cable que une la fila abierta con su búfer. */
+  .dram-bloque {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10px;
+    padding-inline-start: 1px;
+  }
+
+  .dram-fila,
+  .dram-bufer {
+    position: relative;
+    grid-column: 1;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 3.4em minmax(3rem, 1fr) auto;
+    align-items: center;
+    gap: var(--e2);
+    min-block-size: 24px;
+    padding-inline: 4px;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+    white-space: nowrap;
+  }
+
+  .dram-fila + .dram-fila {
+    margin-block-start: -1px;
+  }
+
+  .dram-fila > [data-valor],
+  .dram-bufer > [data-valor] {
+    min-inline-size: 5.5em;
+    text-align: end;
+    color: var(--tinta-secundaria);
+  }
+
+  /* El banco sigue por ahí: miles de filas que nadie ha pedido. */
+  .dram-corte {
+    grid-column: 1;
+    block-size: 7px;
+    background: var(--linea-firme);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='M0 1 5 6 10 1' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E")
+      0 0 / 10px 7px repeat-x;
+  }
+
+  /* — Las celdas: llenas con la fila cerrada, vacías mientras está en el búfer ——————————————————————— */
+
+  .dram-celdas {
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .dram-celdas > i {
+    box-sizing: border-box;
+    block-size: 9px;
+    max-inline-size: 11px;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--tinta-secundaria);
+  }
+
+  .dram-fila[data-abierta] {
+    border-style: dashed;
+    border-color: var(--acento);
+  }
+
+  .dram-fila[data-abierta] .dram-celdas > i {
+    background: none;
+    border-style: dotted;
+  }
+
+  .dram-fila[data-abierta] > [data-valor] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* El búfer son amplificadores, uno por cable: un triángulo cada uno. */
+  .dram-bufer {
+    margin-block-start: 3px;
+    border-width: 2px;
+    border-color: var(--tinta);
+    background: var(--papel-hundido);
+  }
+
+  .dram-bufer .dram-celdas > i {
+    border: 0;
+    background: var(--linea-firme);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .dram-bufer[data-llena] {
+    background: var(--acento-suave);
+  }
+
+  .dram-bufer[data-llena] .dram-celdas > i {
+    background: var(--acento);
+  }
+
+  .dram-bufer[data-llena] > [data-valor] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .dram-cable {
+    grid-column: 2;
+    margin-block: 11px;
+    border: 2px solid var(--acento);
+    border-inline-start: 0;
+    pointer-events: none;
+  }
+
+  /* — Un programa que golpea ————————————————————————————————————————————————————————————————————— */
+
+  .dram-fila[data-golpea] {
+    border-color: var(--tinta);
+    background: var(--papel-hundido);
+  }
+
+  /* Dos puntas, hacia la fila de arriba y la de abajo, que son las que reciben los golpes. */
+  .dram-fila[data-golpea]::after {
+    content: '';
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: 2.6em;
+    inline-size: 9px;
+    background: var(--tinta);
+    clip-path: polygon(50% 0, 100% 35%, 65% 35%, 65% 65%, 100% 65%, 50% 100%, 0 65%, 35% 65%, 35% 35%, 0 35%);
+  }
+
+  /* Lo que lleva recibido, sobre lo que hace falta para estropearla. */
+  .dram-golpes {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    background: linear-gradient(to right, var(--acento) calc(var(--golpes) * 100%), transparent 0);
+  }
+
+  .dram-fila[data-rota] {
+    border: 2px solid var(--tinta);
+  }
+
+  .dram-fila[data-rota] > [data-valor] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* La celda que ha cambiado: vacía y tachada. */
+  .dram-celdas > i[data-rota] {
+    block-size: 13px;
+    margin-block: -2px;
+    border: 2px solid var(--tinta);
+    background: linear-gradient(to top right, transparent 42%, var(--tinta) 42% 58%, transparent 58%);
+  }
+
+  .dram-repaso {
+    display: grid;
+    grid-template-columns: auto minmax(1rem, 1fr) auto;
+    align-items: center;
+    gap: var(--e2);
+    white-space: nowrap;
+    color: var(--tinta-secundaria);
+  }
+
+  .dram-reloj {
+    box-sizing: border-box;
+    block-size: 8px;
+    border: var(--trazo) solid var(--linea-firme);
+    background: linear-gradient(to right, var(--linea-firme) calc(var(--pasado) * 100%), var(--papel) 0);
+  }
+
+  /* — Lo recibido: la altura de cada barra es lo que ha tardado —————————————————————————————————————— */
+
+  .dram-barras {
+    --alto-de-barra: 26px;
+    align-items: end;
+    block-size: calc(var(--alto-de-barra) + var(--ficha) + 1.2em);
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .dram-recibida {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    align-content: end;
+    min-inline-size: var(--ficha);
+    block-size: 100%;
+    white-space: nowrap;
+  }
+
+  .dram-recibida > i {
+    order: 1;
+    inline-size: 100%;
+    block-size: calc(var(--alto) * var(--alto-de-barra));
+    background: var(--linea-firme);
+  }
+
+  .dram-recibida > [data-valor] {
+    order: 0;
+  }
+
+  .dram-recibida > b {
+    order: 2;
+    box-sizing: border-box;
+    display: grid;
+    place-content: center;
+    inline-size: 100%;
+    block-size: calc(var(--ficha) - 3px);
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+    font-weight: normal;
+  }
+
+  /* La que ha chocado con la fila de otra va rayada: además de alta, se distingue sin color. */
+  .dram-recibida[data-caso='conflicto'] > i {
+    background: repeating-linear-gradient(135deg, var(--acento) 0 3px, var(--acento-suave) 3px 6px);
+  }
+
+  .dram-recibida[data-caso='vacio'] > i {
+    background: var(--acento);
+  }
+
+  /* Si nadie pide nada, sobran la cola y las barras: el sitio es para las filas. */
+  .dram[data-golpeo] :is(.dram-fichas, .dram-barras) {
+    display: none;
+  }
+
+  @container (min-width: 28rem) {
+    .dram {
+      --rotulo: clamp(10px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+
+    .dram-barras {
+      --alto-de-barra: 18px;
+    }
+  }
+
+  .dram[data-medio='papel'] {
+    max-block-size: none;
+  }
+
+  .dram[data-medio='papel'] :is(.dram-fichas, .dram-barras) {
+    flex-wrap: wrap;
+    block-size: auto;
+  }
+
+  .dram[data-medio='papel'] .dram-recibida {
+    block-size: calc(var(--alto-de-barra) + var(--ficha) + 1.2em);
+  }
+}

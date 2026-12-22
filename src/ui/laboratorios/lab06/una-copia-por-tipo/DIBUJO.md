@@ -41,7 +41,7 @@ Lo que tiene que quedarse en la cabeza: **unos repiten la página; el otro envue
 
 ## Medidas
 
-**1.440 px, doble página.** Página útil de 620 × 760 px. La hoja de pedidos ocupa la franja de arriba, de 96 px. Debajo, tres columnas de 396 px, con 26 px de separación, que cruzan el lomo por el hueco entre la segunda y la tercera.
+**1440 px, doble página.** Página útil de 620 × 760 px. La hoja de pedidos ocupa la franja de arriba, de 96 px. Debajo, tres columnas de 396 px, con 26 px de separación, que cruzan el lomo por el hueco entre la segunda y la tercera.
 
 - Un cuadrito mide 6 px. Una página va a 32 bytes de ancho, 192 px. La de `int`, una fila; la de los textos en C++, diez filas, 60 px; la de Rust, seis filas, 36 px.
 - Los siete tipos de C++ caben en 192 × 150 px con sus rótulos. Las siete páginas miden 380 bytes.

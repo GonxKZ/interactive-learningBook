@@ -564,7 +564,7 @@ function Vista(props: Props) {
   const pequeno = configuracion.metodo === 'sin-diario' && escena !== 'libre';
   return (
     <div
-      className="luz"
+      className="luz banco__desliza"
       data-fase={estado.fase.tipo}
       data-pequeno={pequeno ? '' : undefined}
       data-papel={medio === 'papel' ? '' : undefined}

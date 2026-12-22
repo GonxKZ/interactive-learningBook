@@ -5,16 +5,13 @@
 @layer componentes {
   .luz {
     /* Con la letra muy grande no cabe entero: se ve una parte y se mueve dentro de su sitio. */
-    max-block-size: max(9rem, var(--alto-de-dibujo, 30rem));
-    margin: -3px;
-    padding: 3px;
-    overflow: auto;
+    max-block-size: var(--alto-de-dibujo);
     font-size: 0.625rem;
     line-height: 1.15;
   }
 
   .luz__lamina {
-    --alto: clamp(22rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 29rem);
+    --alto: clamp(22rem, calc(var(--alto-de-dibujo) - 10px), 29rem);
     display: grid;
     gap: var(--e2);
     grid-template: minmax(0, 1fr) 4.25rem / minmax(0, 1fr);
@@ -23,7 +20,7 @@
   }
 
   .luz[data-pequeno] .luz__lamina {
-    --alto: clamp(15.25rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 18rem);
+    --alto: clamp(15.25rem, calc(var(--alto-de-dibujo) - 10px), 18rem);
   }
 
   .luz__rotulo {
@@ -574,12 +571,12 @@
 
   @container vista (min-width: 19rem) {
     .luz__lamina {
-      --alto: clamp(21.5rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 29rem);
+      --alto: clamp(21.5rem, calc(var(--alto-de-dibujo) - 10px), 29rem);
       grid-template-rows: minmax(0, 1fr) 3.5rem;
     }
 
     .luz[data-pequeno] .luz__lamina {
-      --alto: clamp(14.5rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 18rem);
+      --alto: clamp(14.5rem, calc(var(--alto-de-dibujo) - 10px), 18rem);
     }
 
     .luz,
@@ -633,12 +630,12 @@
   /* Una página ancha y baja: lo que se lee va a la derecha, de la memoria a la placa y de la placa a la nota. */
   @container vista (min-width: 27rem) {
     .luz__lamina {
-      --alto: clamp(17.625rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 29rem);
+      --alto: clamp(17.625rem, calc(var(--alto-de-dibujo) - 10px), 29rem);
       grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 7rem);
     }
 
     .luz[data-pequeno] .luz__lamina {
-      --alto: clamp(13rem, calc(var(--alto-de-dibujo, 30rem) - 6px), 18rem);
+      --alto: clamp(13rem, calc(var(--alto-de-dibujo) - 10px), 18rem);
     }
 
     .luz__queda {

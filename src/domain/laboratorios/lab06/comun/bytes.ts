@@ -2,7 +2,7 @@
 
 const EN_ORDEN = true;
 
-export function octetosDeEntero(valor: number, cuantos: number): readonly number[] {
+export function octetosDeEntero(valor: number | bigint, cuantos: number): readonly number[] {
   let resto = BigInt.asUintN(8 * cuantos, BigInt(valor));
   return Array.from({ length: cuantos }, () => {
     const octeto = Number(resto & 0xffn);
@@ -39,9 +39,9 @@ export function realDeOctetos(octetos: readonly number[]): number {
 export const escribirDireccion = (direccion: number): string =>
   `0x${direccion.toString(16).replace(/(?<=.)(?=(?:.{4})+$)/gu, ' ')}`;
 
-/** «40 b0 56», en el orden en que están en la memoria. */
-export const escribirOctetos = (octetos: readonly number[]): string =>
-  octetos.map((octeto) => octeto.toString(16).padStart(2, '0')).join(' ');
+/** «40 b0 56», en el orden en que están en la memoria. «··» es un byte que no significa nada. */
+export const escribirOctetos = (octetos: readonly (number | null)[]): string =>
+  octetos.map((octeto) => octeto?.toString(16).padStart(2, '0') ?? '··').join(' ');
 
 const ARRIBA = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'] as const;
 

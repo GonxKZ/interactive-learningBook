@@ -159,6 +159,10 @@ export function contarElementos(de: Tipo, valores: readonly Expresion[], consult
 }
 
 /**
+/** Un carácter o un escape. Los grupos son el número de `\uXXXX`, `\UXXXXXXXX` y `\u{X…}`. */
+const ESCAPES =
+  /\\(?:u([\da-fA-F]{4})|U([\da-fA-F]{8})|u\{([\da-fA-F]+)\}|[xo]\{[\da-fA-F]+\}|[0-7]{1,3}|x[\da-fA-F]+|.)|./gu;
+
  * Elementos que ocupa una cadena literal, sin el cero del final: en `"..."` y `u8"..."`, bytes en UTF-8;
  * en `u"..."`, unidades de 16 bits; en `U"..."` y `L"..."`, caracteres. Un escape cuenta como uno.
  */
@@ -166,8 +170,10 @@ export function largoDeCadena(texto: string): number {
   const prefijo = /^(?:u8|u|U|L)?/u.exec(texto)?.[0] ?? '';
   let largo = 0;
   for (const [, dentro = ''] of texto.matchAll(/"((?:\\.|[^"\\])*)"/gu)) {
-    for (const [caracter] of dentro.matchAll(/\\(?:[0-7]{1,3}|x[\da-fA-F]+|.)|./gu)) {
-      largo += caracter.startsWith('\\') ? 1 : unidadesDe(caracter.codePointAt(0) ?? 0, prefijo);
+    for (const [caracter, cuatro, ocho, llaves] of dentro.matchAll(ESCAPES)) {
+      const escrito = cuatro ?? ocho ?? llaves;
+      const punto = escrito === undefined ? (caracter.codePointAt(0) ?? 0) : Number.parseInt(escrito, 16);
+      largo += escrito === undefined && caracter.startsWith('\\') ? 1 : unidadesDe(punto, prefijo);
     }
   }
   return largo;

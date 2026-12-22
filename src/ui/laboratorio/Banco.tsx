@@ -34,7 +34,8 @@ import type { Arrastre } from './Lienzos.tsx';
 import { losQueMasOcupan, momentoMasLargo, posiblesEn, relatosDe } from './relato.ts';
 import { vecinaEnOrden, vecinaHacia } from './rumbo.ts';
 import type { Rumbo } from './rumbo.ts';
-import { sitioAlMargen, sitioDeLaNota } from './sitio-de-la-nota.ts';
+import { sitioDeLaNota } from './sitio-de-la-nota.ts';
+import type { Tramo } from './sitio-de-la-nota.ts';
 import { avisoDeFuturo, ESTA_ES_TU_HISTORIA, rotuloDePaso, SIN_EMPEZAR } from './textos.ts';
 import type { Dibujo, VistaRegistrada } from './vista.ts';
 
@@ -75,23 +76,27 @@ function piezaEn(lamina: HTMLElement | null, { pista, id }: Eleccion): HTMLEleme
   return dibujo?.querySelector<HTMLElement | SVGElement>(`[data-pieza="${CSS.escape(id)}"]`) ?? null;
 }
 
-/** Pega la nota donde no tape su pieza. Si hay sitio al margen, la hoja de estilos usa el otro número. */
+/** Pega la nota donde se vea entera sin tapar su pieza ni lo que mueve la historia. */
 function colocarNota(lamina: HTMLElement | null, nota: HTMLElement | null, eleccion: Eleccion): void {
-  const hoja = lamina?.querySelector('.banco__hoja');
-  const pieza = piezaEn(lamina, eleccion);
-  const rueda = lamina?.querySelector('.rueda') ?? null;
-  if (lamina === null || nota === null || hoja === null || hoja === undefined || rueda === null) return;
-  const { y: borde, height: alto } = lamina.getBoundingClientRect();
-  const tramoDe = (elemento: Element) => {
-    const { top, bottom } = elemento.getBoundingClientRect();
-    return { desde: top - borde, hasta: bottom - borde };
+  if (lamina === null || nota === null) return;
+  const { left, top, bottom } = lamina.getBoundingClientRect();
+  // Sin contar el giro con el que se pega, que aún puede estar a medias.
+  const izquierda = left + nota.offsetLeft;
+  const derecha = izquierda + nota.offsetWidth;
+  /** Lo que queda a un lado no lo puede tapar. */
+  const enSuColumna = (elemento: Element | null): Tramo | null => {
+    const suyo = elemento?.getBoundingClientRect();
+    if (suyo === undefined || suyo.right <= izquierda || derecha <= suyo.left) return null;
+    return { desde: suyo.top - top, hasta: suyo.bottom - top };
   };
-  const suya = pieza === null ? { desde: 0, hasta: 0 } : tramoDe(pieza);
-  const suAlto = nota.offsetHeight;
-  const aLaVista = { desde: -borde, hasta: document.documentElement.clientHeight - borde };
-  const arriba = sitioDeLaNota({ alto, aLaVista, hoja: tramoDe(hoja), nota: suAlto, pieza: suya });
+  const arriba = sitioDeLaNota({
+    alto: bottom - top,
+    aLaVista: { desde: -top, hasta: document.documentElement.clientHeight - top },
+    nota: nota.offsetHeight,
+    pieza: enSuColumna(piezaEn(lamina, eleccion)),
+    mandos: ['.tira', '.rueda'].flatMap((mando) => enSuColumna(lamina.querySelector(mando)) ?? []),
+  });
   nota.style.setProperty('--arriba', `${arriba}px`);
-  nota.style.setProperty('--al-margen', `${sitioAlMargen({ alto, nota: suAlto, rueda: tramoDe(rueda) })}px`);
 }
 
 function piezaTocada(objetivo: EventTarget | null, dentroDe: Element): Element | null {

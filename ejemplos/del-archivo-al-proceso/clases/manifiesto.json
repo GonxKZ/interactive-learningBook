@@ -1,0 +1,21 @@
+{
+  "id": "del-archivo-al-proceso/clases",
+  "titulo": "A qué sección va cada declaración",
+  "archivos": [
+    "clases.c"
+  ],
+  "pasos": [
+    {
+      "id": "simbolos",
+      "titulo": "Compilar sin enlazar y preguntar por la sección de cada nombre",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -c clases.c && nm -f sysv clases.o | grep -v UND",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".tbss"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

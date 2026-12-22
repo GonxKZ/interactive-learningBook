@@ -216,13 +216,19 @@ describe('<Predice>', () => {
   it('una predicción completa no tiene nada que decir', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('Una', { correcta: true }), opcion('Otra'), respuesta];
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
     expect(alcance.informe()).toBeNull();
   });
 
   it('dice a la vez todo lo que le falta', () => {
     const alcance = enCapitulo('ambito-y-vida');
-    comprobarPrediccion(alcance, { id: 'p', piezas: [opcion('Una')], sobra: 'suelto', aciertos: [false] });
+    comprobarPrediccion(alcance, {
+      id: 'p',
+      piezas: [opcion('Una')],
+      sobra: 'suelto',
+      aciertos: [false],
+      salida: null,
+    });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: tiene 1 opción. Se esperaban al menos dos <Opcion>.',
       '<Predice id="p">: no tiene <Respuesta>. Se esperaba una <Respuesta> después de las opciones.',
@@ -239,6 +245,7 @@ describe('<Predice>', () => {
       piezas: [conEnlace, opcion('Otra'), respuesta],
       sobra: '',
       aciertos: [true, false],
+      salida: null,
     });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: la opción «El objeto» lleva un enlace o un botón. Se esperaba solo texto: cada opción ya es un botón.',
@@ -248,14 +255,14 @@ describe('<Predice>', () => {
   it('dos predicciones con el mismo id en una página no se pueden recordar por separado', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('Una', { correcta: true }), opcion('Otra'), respuesta];
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: ya hay otra predicción con ese id en la página. Se esperaba un id distinto para cada una: con él se recuerda lo que contestó el lector.',
     ]);
   });
 
-  it('si ninguna salida aparece en lo que escribió el programa, lo dice', () => {
+  it('si ninguna salida aparece en lo que escribió el programa, dice qué esperaba y qué escribió', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('a', { salida: 'x' }), opcion('b', { salida: 'y' }), respuesta];
     comprobarPrediccion(alcance, {
@@ -265,17 +272,42 @@ describe('<Predice>', () => {
       piezas,
       sobra: '',
       aciertos: [false, false],
+      salida: 'saldo 70\nintentos 98\n',
     });
     expect(problemas(alcance)).toEqual([
-      '<Predice id="p">: ninguna salida de las opciones aparece en lo que escribió el paso «ejecutar» de «prueba/eco». Se esperaba la salida de la opción que acierta, copiada de lo que escribe el programa.',
+      '<Predice id="p">: ninguna opción acierta. Esperan «x», «y», y el paso «ejecutar» de «prueba/eco» escribió «saldo 70 ⏎ intentos 98». Se esperaba en una opción una salida copiada de lo que escribe el programa.',
+    ]);
+  });
+
+  it('si el programa no escribió nada, lo dice', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    const piezas = [opcion('a', { salida: 'x' }), opcion('b', { salida: 'y' }), respuesta];
+    comprobarPrediccion(alcance, {
+      id: 'p',
+      ejemplo: 'prueba/eco',
+      paso: 'ejecutar',
+      piezas,
+      sobra: '',
+      aciertos: [false, false],
+      salida: '',
+    });
+    expect(problemas(alcance)).toEqual([
+      '<Predice id="p">: ninguna opción acierta. Esperan «x», «y», y el paso «ejecutar» de «prueba/eco» no escribió nada. Se esperaba en una opción una salida copiada de lo que escribe el programa.',
     ]);
   });
 
   it('una salida sin programa, o un programa sin paso, no se pueden comprobar', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('a', { salida: 'x', correcta: true }), opcion('b'), respuesta];
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
-    comprobarPrediccion(alcance, { id: 'q', ejemplo: 'prueba/eco', piezas, sobra: '', aciertos: null });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
+    comprobarPrediccion(alcance, {
+      id: 'q',
+      ejemplo: 'prueba/eco',
+      piezas,
+      sobra: '',
+      aciertos: null,
+      salida: null,
+    });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: una opción lleva salida, pero la predicción no dice de qué programa. Se esperaban ejemplo y paso en <Predice>.',
       '<Predice id="q">: dice el ejemplo, pero no el paso. Se esperaban los dos, ejemplo y paso.',
@@ -293,6 +325,25 @@ describe('la salida guardada de un paso', () => {
 
   it('se lee de los resultados guardados', async () => {
     expect(await salidaDelPaso(conEvidencia(), 'prueba/eco', 'ejecutar')).toBe('saldo 70\nintentos 98\n');
+  });
+
+  it.each([
+    ['', '74 fallos\n', '74 fallos\n'],
+    ['saldo 70\n', '74 fallos\n', 'saldo 70\n74 fallos\n'],
+    ['saldo 70', '74 fallos\n', 'saldo 70\n74 fallos\n'],
+    ['saldo 70', '', 'saldo 70'],
+  ])('con %j por la salida y %j por la de errores, cuentan las dos', async (salida, errores, juntas) => {
+    const eco = await evidenciaDePrueba.ejemplo('prueba/eco');
+    const pasos = eco.resultado.pasos.map((paso) => ({ ...paso, salida, errores }));
+    const alcance = abrirAlcance({}, '/libro/prueba/', {
+      libro: libroDePrueba,
+      capitulo: 'ambito-y-vida',
+      evidencia: {
+        ...evidenciaDePrueba,
+        ejemplo: () => Promise.resolve({ ...eco, resultado: { ...eco.resultado, pasos } }),
+      },
+    });
+    expect(await salidaDelPaso(alcance, 'prueba/eco', 'ejecutar')).toBe(juntas);
   });
 
   it('un paso que no existe se señala con el más parecido', async () => {

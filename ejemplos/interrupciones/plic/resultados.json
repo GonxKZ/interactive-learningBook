@@ -1,0 +1,30 @@
+{
+  "id": "interrupciones/plic",
+  "huella": "a0e0d7377b6682028e45fe1f9b5ea369d7a5e5f32ba1174826f06093c7297eff",
+  "huellas": {
+    "manifiesto": "09a8e606847ba3d7b59d67f3cd84ce164eca2344d00968de0e5490480bb79622",
+    "archivos": [
+      {
+        "nombre": "atender.c",
+        "huella": "b78e080af69e9c7beda73f8b648393983366f21964fbbd0bc6f62ec2a973120e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:24:52.312Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "clang --target=riscv64-unknown-elf -march=rv64gc -mcmodel=medany -std=c23 -ffreestanding -Wall -Wextra -O2 -c atender.c -o atender.o && llvm-objdump -d --no-show-raw-insn atender.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\natender.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <al_llegar_una_externa>:\n       0:      \taddi\tsp, sp, -0x20\n       2:      \tsd\tra, 0x18(sp)\n       4:      \tsd\ts0, 0x10(sp)\n       6:      \tsd\ts1, 0x8(sp)\n       8:      \tlui\ts1, 0x200\n\n000000000000000c <.Lpcrel_hi0>:\n       c:      \tauipc\ta0, 0x0\n      10:      \tmv\ta0, a0\n      14:      \tadd\ts1, s1, a0\n      16:      \tlw\ts0, 0x4(s1)\n      18:      \tbeqz\ts0, 0x18 <.Lpcrel_hi0+0xc>\n      1a:      \tmv\ta0, s0\n      1c:      \tauipc\tra, 0x0\n      20:      \tjalr\tra <.Lpcrel_hi0+0x10>\n      24:      \tsw\ts0, 0x4(s1)\n      26:      \tld\tra, 0x18(sp)\n      28:      \tld\ts0, 0x10(sp)\n      2a:      \tld\ts1, 0x8(sp)\n      2c:      \taddi\tsp, sp, 0x20\n      2e:      \tret\n",
+      "errores": ""
+    }
+  ]
+}

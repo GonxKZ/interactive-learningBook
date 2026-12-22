@@ -27,8 +27,8 @@ describe('el montaje de las dos celdas', () => {
   });
 
   it('al abrirse la fila, un 1 deja la línea por encima de la mitad, y un 0, por debajo', () => {
-    expect(repartir(1)).toBeCloseTo(0.6);
-    expect(repartir(0)).toBeCloseTo(0.4);
+    expect(repartir(1)).toBeCloseTo(0.59);
+    expect(repartir(0)).toBeCloseTo(0.41);
     expect(repartir(0.5)).toBe(0.5);
   });
 

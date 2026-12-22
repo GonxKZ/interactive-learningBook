@@ -49,7 +49,7 @@ function Programas({ estado, pieza, relacion }: ParaDibujar & Pick<Props, 'relac
             key={`${antes.id} ${despues.id}`}
             d={arcoDe(antes.columna, despues.columna, tarjetas.length)}
             data-suelta={suelta ? '' : undefined}
-            {...relacion(despues.pieza, antes.pieza)}
+            {...(suelta ? {} : relacion(despues.pieza, antes.pieza))}
           />
         ))}
       </Lineas>
@@ -137,11 +137,22 @@ function Fila({ estado, pieza }: ParaDibujar) {
             const suLugar = fuente === null ? -1 : fila.indexOf(fuente.id);
             if (suLugar === -1) return null;
             const [sale, llega] = [centroDe(suLugar, cuantas), centroDe(lugar, cuantas)];
-            return <path key={tarjeta.id} d={`M${sale} 0C${sale} 75 ${llega} 75 ${llega} 0`} />;
+            return (
+              <path
+                key={tarjeta.id}
+                data-ultimo={lugar === fila.length - 1 ? '' : undefined}
+                d={`M${sale} 0C${sale} 75 ${llega} 75 ${llega} 0`}
+              />
+            );
           })}
         </Lineas>
         {lecturas.map(({ tarjeta, lugar, fuente }) => (
-          <span key={tarjeta.id} className="tor-leido" style={con({ '--x': `${centroDe(lugar, cuantas)}%` })}>
+          <span
+            key={tarjeta.id}
+            className="tor-leido"
+            data-ultimo={lugar === fila.length - 1 ? '' : undefined}
+            style={con({ '--x': `${centroDe(lugar, cuantas)}%` })}
+          >
             lee {fuente === null ? 0 : 1}
           </span>
         ))}

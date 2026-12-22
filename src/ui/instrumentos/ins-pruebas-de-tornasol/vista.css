@@ -219,6 +219,12 @@
     translate: -50% 0;
   }
 
+  /* Lo que se lee en este paso no se sabe hasta que la lectura está en su lugar. */
+  :is(.tor-leido, .tor-fuentes path)[data-ultimo],
+  .tor-tira__dicho {
+    opacity: var(--llega);
+  }
+
   .tor-rotulo {
     color: var(--tinta-secundaria);
     text-align: center;
@@ -279,6 +285,10 @@
     font-weight: 700;
     text-decoration: line-through;
     text-decoration-thickness: 1.5px;
+  }
+
+  .tor-trozo[data-recien][data-otro] .tor-trozo__busca {
+    text-decoration-color: color-mix(in oklab, currentcolor calc(var(--llega) * 100%), transparent);
   }
 
   .tor-tira__dicho {

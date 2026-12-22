@@ -146,7 +146,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'paso-de-mensaje',
-    titulo: 'El dato viejo detrás de la bandera nueva',
+    titulo: 'Un mensaje y su bandera',
     invitacion:
       'Aquí el dato también es atómico, así que no hay carreras. Haz que el hilo 2 vea la bandera levantada y elige luego qué dato lee.',
     configuracion: jugar(mensaje(RELAJADO), DATO_VIEJO),
@@ -235,7 +235,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'la-cadena-de-tres',
-    titulo: 'El dato pasa por un tercero',
+    titulo: 'Uno avisa a otro, y ese a un tercero',
     invitacion:
       'El hilo 1 avisa al 2, y el 2 avisa al 3. Los hilos 1 y 3 no tocan ninguna variable atómica en común. Lleva la historia hasta que el hilo 3 lea el dato.',
     configuracion: jugar(cadena('acquire'), ENCADENAR),
@@ -281,9 +281,9 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'cada-cual-ve-un-orden',
-    titulo: 'Dos testigos que no se ponen de acuerdo',
+    titulo: 'Dos testigos de dos escrituras',
     invitacion:
-      'Dos hilos escriben, cada uno en su variable, y otros dos leen las dos variables en orden contrario. Haz que los testigos cuenten versiones opuestas.',
+      'Dos hilos escriben, cada uno en su variable, y otros dos leen las dos variables en orden contrario. Lleva la historia hasta el final y compara lo que cuentan los dos testigos.',
     configuracion: jugar(dosTestigos(SINCRONIZADO), DISCREPAR),
     comparar: {
       rotulos: ['Con `release` y `acquire`', 'Con `seq_cst`'],
@@ -390,10 +390,10 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'un-fallo-de-la-norma',
     titulo: 'Un fallo de la norma',
     invitacion:
-      'Cada hilo escribe con `release`, relee lo suyo con `seq_cst` y mira lo del otro con `seq_cst`. A la izquierda, lo que dice la letra de la norma, y a la derecha, un procesador x86-64.',
+      'Cada hilo escribe con `release`, relee lo suyo con `seq_cst` y mira lo del otro con `seq_cst`. A la izquierda, con la fila que la norma pide para las `seq_cst`, y a la derecha, en un procesador x86-64.',
     configuracion: jugar(releyendoLoSuyo, DISCREPAR, 'norma'),
     comparar: {
-      rotulos: ['La letra de la norma', 'Lo que hace x86-64'],
+      rotulos: ['Con la fila de la norma', 'Lo que hace x86-64'],
       configuracion: jugar(releyendoLoSuyo, DISCREPAR, 'x86'),
     },
     horizonte: 6,
@@ -412,17 +412,17 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'busca-el-final-imposible',
     titulo: 'Busca el final imposible',
     invitacion:
-      'El hilo 1 escribe un 1 y luego un 2. El hilo 2 mira dos veces. Todo es `relaxed`. Uno de los finales que imaginas no sale por mucho que lo intentes: encuéntralo y pregunta por qué.',
+      'El hilo 1 escribe un 1 y luego un 2. El hilo 2 mira dos veces. Todo es `relaxed`. Cada vez puede ver un 0, un 1 o un 2. Prueba parejas, y cuando una no salga pregunta por qué.',
     configuracion: jugar(dosMiradas, ['r1 = 2, r2 = 1', 'r1 = 2, r2 = 2']),
     horizonte: 4,
     fotogramas: [0, 2, 4],
     prediccion: {
-      pregunta: '¿Puede leer el hilo 2 primero el 2 y después el 1?',
-      opciones: ['No, ni siquiera con `relaxed`', 'Sí, `relaxed` no garantiza ningún orden'],
+      pregunta: '¿Cuántas de las nueve parejas de 0, 1 y 2 puede leer el hilo 2?',
+      opciones: ['Las nueve', 'Ocho', 'Seis', 'Tres'],
       segun: 'todas-las-historias',
-      correcta: (finales) => (sale(finales, 'r1 = 2, r2 = 1') ? 1 : 0),
+      correcta: (finales) => [9, 8, 6, 3].indexOf(distintos(finales).length),
       explicacion: (finales) =>
-        `Los finales posibles son ${enumerar(codigoDe(distintos(finales)))}. Es fácil recordar \`relaxed\` como «sin ningún orden», pero dentro de una sola variable sí lo hay: sus escrituras forman una lista, y un hilo que ha leído la segunda ya no vuelve a la primera.`,
+        `Salen ${distintos(finales).length}: ${enumerar(codigoDe(distintos(finales)))}. Faltan las que van hacia atrás. Es fácil recordar \`relaxed\` como «sin ningún orden», pero dentro de una sola variable sí lo hay: sus escrituras forman una lista, y un hilo que ha leído la segunda ya no vuelve a la primera.`,
     },
   },
   {

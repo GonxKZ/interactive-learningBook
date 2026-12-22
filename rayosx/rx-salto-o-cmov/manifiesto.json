@@ -31,7 +31,7 @@
     },
     {
       "capa": "sin-salto",
-      "de": "if (v[i] >= 128)",
+      "de": "suma += v[i]",
       "contiene": "test",
       "texto": "`test` mira el bit más alto del byte. En los números de 128 en adelante está a uno."
     },
@@ -50,8 +50,8 @@
     {
       "capa": "vectorizado",
       "de": "suma += v[i]",
-      "contiene": "pand",
-      "texto": "Con la máscara, los números pequeños se convierten en 0 y se pueden sumar todos sin preguntar."
+      "contiene": "pand xmm11, xmm14",
+      "texto": "Con la máscara, los números pequeños se convierten en 0 y se pueden sumar todos sin preguntar. Hay ocho como esta, cada una con dos números."
     }
   ]
 }

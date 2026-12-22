@@ -1,0 +1,28 @@
+{
+  "id": "datos-y-operaciones/resta-al-ejecutar",
+  "titulo": "Lo que ordena una comparación que resta",
+  "archivos": [
+    "resta.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ordenar cuatro enteros",
+      "orden": "gcc -std=c23 -Wall -Wextra resta.c -o resta && ./resta",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "vigilada",
+      "titulo": "Lo mismo, vigilado por UndefinedBehaviorSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=undefined resta.c -o resta && ./resta",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow"
+      }
+    }
+  ],
+  "determinista": true
+}

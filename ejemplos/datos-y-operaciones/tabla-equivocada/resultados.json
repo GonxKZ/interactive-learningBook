@@ -1,0 +1,37 @@
+{
+  "id": "datos-y-operaciones/tabla-equivocada",
+  "huella": "3eb3e2cf51bca7fabf3a0f7e557e9bc9b99146278d5c1182ed9a396d21448c5d",
+  "huellas": {
+    "manifiesto": "88736427f66a6281cd6a26bed613e284e52a0c36c02f3d3d3b2a750fdd679dba",
+    "archivos": [
+      {
+        "nombre": "mezcla.c",
+        "huella": "cc0fdabdfe93c890f4543ba2b977e553f2d46366f4e516c8cd8448e9ad708ed6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:04:28.785Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c mezcla.c && echo sin avisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address mezcla.c -o mezcla && ./mezcla 2>&1 >/dev/null | sed -n '1,12p' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 8 at ‹A› thread T0\n    #0 ‹B-0x1› in area_rectangulo mezcla.c:12\n    #1 ‹B+0x11f› in main mezcla.c:20\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x130› in _start (mezcla+0x1184) (BuildId: 0ab9ce29c2340ad45df4f83206344ef60c410b6b)\n\nAddress ‹A› is located in stack of thread T0 at offset 48 in frame\n    #0 ‹B+0x1e› in main mezcla.c:18\n\n"
+    }
+  ]
+}

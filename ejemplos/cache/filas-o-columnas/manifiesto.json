@@ -1,0 +1,66 @@
+{
+  "id": "cache/filas-o-columnas",
+  "titulo": "La misma suma, por filas y por columnas",
+  "archivos": [
+    "matriz.c",
+    "conjuntos.c"
+  ],
+  "pasos": [
+    {
+      "id": "grande",
+      "titulo": "Una matriz de 5000 × 5000",
+      "orden": "gcc -Wall -Wextra -O2 matriz.c -o matriz && ./matriz 5000 filas 15 && ./matriz 5000 columnas 15",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5000 × 5000 por columnas: suma 25000000"
+        }
+      }
+    },
+    {
+      "id": "doce-mas",
+      "titulo": "Por columnas, con 500, con 512 y con 520",
+      "orden": "for n in 500 512 520; do ./matriz $n columnas 3000; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "512 × 512 por columnas: suma 262144"
+        }
+      }
+    },
+    {
+      "id": "fallos-500",
+      "titulo": "Contar los fallos de la matriz de 500",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 500 columnas 100 2>&1 | sed -n 's/^==[0-9]*== \\(D.*\\)/\\1/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "D1  miss rate"
+        }
+      }
+    },
+    {
+      "id": "fallos-512",
+      "titulo": "Contar los fallos de la matriz de 512",
+      "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 512 columnas 100 2>&1 | sed -n 's/^==[0-9]*== \\(D.*\\)/\\1/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "D1  miss rate"
+        }
+      }
+    },
+    {
+      "id": "conjuntos",
+      "titulo": "Contar los conjuntos que usa una columna",
+      "orden": "gcc -Wall -Wextra conjuntos.c -o conjuntos && ./conjuntos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la columna usa  2 conjuntos, y en el más lleno caen 256 líneas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

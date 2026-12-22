@@ -26,6 +26,18 @@ function solido(estado: Estado, cual: string): Solido {
 const laminasEn = (etapa: Etapa): readonly Solido[] =>
   montaje(con(etapa)).solidos.filter(({ pieza }) => pieza === 'nucleo/paginas');
 
+/** Si una caja está entera dentro de otra. Un vaso no tapa lo que lleva. */
+function estaDentro(uno: Solido, otro: Solido): boolean {
+  if (uno.forma !== 'caja' || otro.forma !== 'caja' || otro.giro !== undefined) return false;
+  return [0, 1, 2].every((eje) => {
+    const [a, b] = [uno, otro].map(({ en, mide }) => {
+      const [centro = 0, lado = 0] = [en[eje], mide[eje]];
+      return eje === 1 ? [centro, centro + lado] : [centro - lado / 2, centro + lado / 2];
+    });
+    return (a?.[0] ?? 0) >= (b?.[0] ?? 0) - 1e-6 && (a?.[1] ?? 0) <= (b?.[1] ?? 0) + 1e-6;
+  });
+}
+
 describe('el montaje de la vida de un trozo', () => {
   it('tiene un cuerpo para cada pieza de la lámina y no nombra ninguna que no exista', () => {
     const montadas = new Set(montaje(EN_REPOSO).solidos.map(({ pieza }) => pieza));
@@ -78,6 +90,27 @@ describe('el montaje de la vida de un trozo', () => {
     expect(hilo('devuelto')).toEqual({ tendido: true, luz: 0 });
   });
 
+  it('al escribir los primeros valores bajan las primeras láminas, y las demás siguen en el núcleo', () => {
+    expect(fisicos('empezado')).toBeGreaterThan(0);
+    expect(fisicos('empezado')).toBeLessThan(fisicos('escrito'));
+    const puestas = laminasEn('empezado').filter(({ en }, i) => en[0] === laminasEn('escrito')[i]?.en[0]);
+    expect(puestas.length * (fisicos('escrito') / LAMINAS)).toBe(fisicos('empezado'));
+  });
+
+  it('lo que nombra cada paso está a la vista, y no metido dentro de otra cosa', () => {
+    const recorridos = [UNA_VIDA_ENTERA, UNO_PEQUENO];
+    lamina.recorridos.forEach(({ pasos }, cual) => {
+      pasos.forEach(({ pieza }, paso) => {
+        const { solidos } = montaje(recorridos[cual]?.[paso] ?? EN_REPOSO);
+        const suyos = solidos.filter((uno) => uno.pieza === pieza);
+        const aLaVista = suyos.filter(
+          (uno) => !solidos.some((otro) => otro !== uno && estaDentro(uno, otro)),
+        );
+        expect(aLaVista, `${pieza}, paso ${String(paso + 1)}`).not.toEqual([]);
+      });
+    });
+  });
+
   it('hasta que no se escribe no hay ningún dato encendido', () => {
     expect(solido(con('entregado'), 'bytes').luz).toBe(0);
     expect(solido(con('escrito'), 'bytes').luz).toBe(1);
@@ -85,7 +118,7 @@ describe('el montaje de la vida de un trozo', () => {
 
   it('el trozo pequeño va y viene sin mover nada del núcleo', () => {
     const [bandeja, uso] = (['en-la-bandeja', 'en-uso'] as const).map((pequeno) =>
-      montaje({ etapa: 'sin-pedir', pequeno }).solidos.filter(({ id }) => id !== 'trozo-pequeno'),
+      montaje({ etapa: 'sin-pedir', pequeno }).solidos.filter(({ id }) => !id.startsWith('trozo-')),
     );
     expect(uso).toEqual(bandeja);
     expect(UNO_PEQUENO.every(({ etapa }) => etapa === 'sin-pedir')).toBe(true);

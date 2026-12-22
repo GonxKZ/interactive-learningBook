@@ -231,6 +231,26 @@ test.describe('con el dedo', () => {
     await expect(lugar(page)).toHaveText(/^Página 2 de/u);
   });
 
+  test('dos golpes seguidos pasan dos hojas, aunque la primera siga en el aire', async ({ page }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    const golpe = (hacia: number): Promise<unknown> =>
+      Promise.all([
+        dedos.posar({ x: 195, y: 400 }),
+        ...[20, 50, 90, 130].map((lejos) => dedos.mover({ x: 195 + hacia * lejos, y: 400 })),
+        dedos.levantar(),
+      ]);
+    for (const [hacia, llega] of [
+      [-1, /^Página 4 de/u],
+      [1, /^Página 2 de/u],
+    ] as const) {
+      await golpe(hacia);
+      await golpe(hacia);
+      await expect(hojaEnElAire(page)).toHaveCount(0);
+      await expect(lugar(page)).toHaveText(llega);
+    }
+  });
+
   test('tocar la esquina pasa la hoja, y tocar el texto no', async ({ page }) => {
     await abrir(page, EN_TELEFONO);
     const esquina = await page.getByRole('button', { name: 'Página siguiente' }).boundingBox();

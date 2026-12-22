@@ -102,14 +102,14 @@ describe('el plano de texto y tiempo', () => {
     expect(planos.at(-1)?.barras.find(({ objeto }) => objeto.id === flecha?.destino)?.abierta).toBe(false);
   });
 
-  it('lo que se pierde se marca desde el paso en que se pierde', () => {
+  it('lo que se pierde se marca justo donde acaba quien guardaba su dirección', () => {
     const planos = planosDe(programa('fuga'));
-    const bloques = planos.at(-1)?.barras.filter(({ perdida }) => perdida !== null) ?? [];
+    const barras = planos.at(-1)?.barras ?? [];
+    const bloques = barras.filter(({ perdida }) => perdida !== null);
+    const notas = barras.filter(({ objeto }) => objeto.tipo === 'int*');
     expect(bloques).toHaveLength(2);
-    for (const { sitio, perdida } of bloques) {
-      expect(perdida?.desde).toBeGreaterThan(sitio.desde);
-      expect(perdida?.hasta).toBe(sitio.hasta);
-    }
+    expect(bloques.map(({ perdida }) => perdida?.desde)).toEqual(notas.map(({ sitio }) => sitio.hasta));
+    for (const { sitio, perdida } of bloques) expect(perdida?.hasta).toBe(sitio.hasta);
     expect(planos.at(-1)?.flechas).toEqual([]);
   });
 

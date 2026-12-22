@@ -177,7 +177,8 @@ function barraDe(objeto: Objeto, carril: number, ahora: number): Barra {
     abierta: objeto.sitio.hasta === null,
     // Un almacén solo es sitio: lo que vive son los faros que se construyen en él.
     vida: objeto.vida === null || tipo === 'almacen' ? null : enColumnas(objeto.vida, ahora),
-    perdida: inalcanzableDesde === null ? null : { desde: inalcanzableDesde, hasta: sitio.hasta },
+    // Quien guardaba su dirección acaba a mitad de ese paso.
+    perdida: inalcanzableDesde === null ? null : { desde: inalcanzableDesde + 0.5, hasta: sitio.hasta },
     valores:
       tipo === 'almacen'
         ? []

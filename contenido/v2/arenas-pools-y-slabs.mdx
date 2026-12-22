@@ -163,6 +163,10 @@ Muchas funciones necesitan memoria un momento, para una copia de trabajo que tir
 
 Como todo el estado de la arena es un número, basta con apuntarlo al entrar y restaurarlo al salir.
 
+<Instrumento id="ins-arena-que-reserva-direcciones" escena="volver-a-una-marca" />
+
+Esta función cuenta las palabras de un texto y usa una marca para su copia de trabajo.
+
 <Codigo ejemplo="arenas-pools-y-slabs/marcas" archivo="marcas.c" region="contar" />
 
 `strtok` va cortando el texto en palabras y lo estropea por el camino, de ahí la copia. `main` llama a esta función cinco mil veces seguidas.
@@ -598,13 +602,17 @@ Otra petición de 20 necesita 32 y no cabe. Dentro de lo entregado se pierden 13
 
 El error más probable es juntar el hueco de 12 a 16 con el de 16 a 32 porque están pegados. El de 4 KiB que empieza en 12 tiene su pareja en 8. Basta con liberar la petición de 3 para que todo se vaya juntando hasta los 32 primeros.
 
+Aquí están los mismos pasos. Síguelos y después libera el bloque `c`.
+
+<Instrumento id="ins-sistema-buddy" escena="libre" />
+
 </Solucion>
 
 </Ejercicio>
 
 <Ejercicio id="residente-sin-objetos" titulo="Una arena casi vacía que no suelta su memoria" tipo="instrumento">
 
-En la arena que reserva direcciones, consigue que la memoria residente sea más de cien veces mayor que el avance. Después explica qué tendría que hacer un programa para no quedarse así, y por qué no conviene hacerlo en cada fotograma.
+En la arena que reserva direcciones, consigue más de 500 KiB de memoria residente con un avance de menos de 100 bytes. Después explica qué tendría que hacer un programa para no quedarse así, y por qué no conviene hacerlo en cada fotograma.
 
 <Instrumento id="ins-arena-que-reserva-direcciones" escena="libre" />
 

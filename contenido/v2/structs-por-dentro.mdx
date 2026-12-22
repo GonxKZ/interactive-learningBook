@@ -115,12 +115,16 @@ La ABI resuelve las `struct` en un párrafo <F id="system-v-2025-amd64-psabi" en
 
 Con `como_salio` se hace en cuatro líneas:
 
+<Comparativa titulo="La cuenta, miembro a miembro">
+
 | Qué | Primer byte libre | Alineación | Empieza en | Acaba en |
 |---|---|---|---|---|
 | `char a` | 0 | 1 | 0 | 0 |
 | `double b` | 1 | 8 | 8 | 15 |
 | `char c` | 16 | 1 | 16 | 16 |
 | el final | 17 | 8 | 24 | |
+
+</Comparativa>
 
 La cuenta que se repite es siempre la misma, cuánto falta para el siguiente múltiplo:
 
@@ -198,7 +202,7 @@ Ocho bytes en una `struct` no son nada. En un array de un millón se notan:
 
 <Laboratorio id="lab04" escena="struct/un-millon-de-estas" />
 
-Con tres miembros hay seis órdenes posibles, y se pueden probar todos. Jens Gustedt lo propone como ejercicio con un `unsigned char`, un `unsigned` y un `unsigned long long` <F id="04-libro-2024-modern-c" en="§6.3.4" />. En una `struct` de treinta, escrita entre varias personas a lo largo de años, no. Para eso existe `pahole`, un programa que lee la información que deja `gcc -g` y dibuja lo que ha hecho el compilador. Drepper lo recomienda en su guía sobre la memoria <F id="drepper-2007-memory" en="§6.2.1, p. 51 y 52" />. Le damos una `struct` con los campos en el orden en que se le fueron ocurriendo a alguien:
+Con tres miembros hay seis órdenes posibles, y se pueden probar todos. Jens Gustedt lo propone como ejercicio con un `unsigned char`, un `unsigned` y un `unsigned long long` <F id="04-libro-2024-modern-c" en="§6.3.4" />. Con treinta ya no se puede. Para eso existe `pahole`, un programa que lee la información que deja `gcc -g` y dibuja lo que ha hecho el compilador. Drepper lo recomienda en su guía sobre la memoria <F id="drepper-2007-memory" en="§6.2.1, p. 51 y 52" />. Le damos una `struct` con los campos en el orden en que se le fueron ocurriendo a alguien:
 
 <Codigo ejemplo="structs-por-dentro/huecos" archivo="huecos.c" />
 

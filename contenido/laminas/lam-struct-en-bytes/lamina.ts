@@ -5,7 +5,7 @@ const ABI = 'system-v-2025-amd64-psabi';
 
 const lamina: Lamina = {
   id: 'lam-struct-en-bytes',
-  titulo: 'Los 24 bytes de una `struct` con diez de datos',
+  titulo: 'Los 24 bytes de una struct con diez de datos',
   pregunta: '¿De quién es cada byte, y quién ha puesto los que no son de nadie?',
   omite: [
     'Lo que hay dentro de cada miembro. Un `double` son ocho bytes con su signo, su exponente y su mantisa, y aquí es un solo taco.',

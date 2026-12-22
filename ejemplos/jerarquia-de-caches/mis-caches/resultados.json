@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/mis-caches",
+  "huella": "3f8d4027829fb1723c4368f916b111e82bdd348c2546cd13e69b8589bf118cf0",
+  "huellas": {
+    "manifiesto": "06eb79bebd5b75fb6b9fef3404237cd5331b08ad448764362f823ef09b7ccd42",
+    "archivos": [
+      {
+        "nombre": "cuanto.sh",
+        "huella": "a8a042aed7df66644c857cd1a571066018af1b39a11e790ce6682041b3862d17"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:55:14.082Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lscpu",
+      "orden": "bash cuanto.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "NAME ONE-SIZE ALL-SIZE WAYS TYPE         SETS COHERENCY-SIZE\nL1d       32K     256K    8 Data           64             64\nL1i       32K     256K    8 Instruction    64             64\nL2         1M       8M    8 Unified      2048             64\nL3        16M      16M   16 Unified     16384             64\nun núcleo va a 1397 MHz\n",
+      "errores": ""
+    }
+  ]
+}

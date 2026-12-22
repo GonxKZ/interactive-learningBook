@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/tres-escalones",
+  "huella": "cd0733a37622c92e9f277e483f2b8cb769354cd25aa84ba089d2990268674a68",
+  "huellas": {
+    "manifiesto": "d73010d69fc06a880343611ef81f375fbb130eb8aca80bda5da904d84671bbdc",
+    "archivos": [
+      {
+        "nombre": "escalones.c",
+        "huella": "60d0d76805d28ca7437d8336f8ac423577026c92ceb38362689250b944f4a429"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:06:51.416Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 escalones.c -o escalones && ./escalones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada   4160 bytes    2.9 ns    4 ciclos\ncada   4096 bytes   12.5 ns   17 ciclos\ncada 131072 bytes   32.3 ns   45 ciclos\n",
+      "errores": ""
+    }
+  ]
+}

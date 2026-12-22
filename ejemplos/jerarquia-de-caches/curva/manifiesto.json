@@ -1,0 +1,50 @@
+{
+  "id": "jerarquia-de-caches/curva",
+  "titulo": "Lo que cuesta un salto según lo que ocupa la lista",
+  "archivos": [
+    "curva.c",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Medir de 8 KiB a 256 MiB, siete veces cada caso",
+      "orden": "gcc -Wall -Wextra -O2 curva.c -o curva && ./curva | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^al-azar-2MiB 262144( \\d+\\.\\d\\d){7}$"
+        }
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La mejor pasada de cada caso",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1024 "
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto tarda un salto de una lista enlazada según lo que ocupa la lista y el orden en que están sus nodos?",
+    "magnitud": "Tiempo por salto",
+    "unidad": "ns",
+    "variable": "Tamaño de la lista (KiB)",
+    "amenazas": [
+      "La máquina ahorraba energía y sus núcleos no pasaban de 1,4 GHz, así que un ciclo dura 0,72 ns. A 4 GHz, los escalones de la L1 y de la L2 bajan casi a la tercera parte.",
+      "Otros programas usaban los demás núcleos y la L3, que es de todos. Por eso no se ve el escalón de la L3 y la subida empieza al salir de la L2.",
+      "Cada medida es la más rápida de veinte tandas de 50 000 saltos. En las listas grandes, una tanda recorre solo un trozo.",
+      "En la serie de páginas de 2 MiB el programa las pide, y Linux puede dárselas solo en parte."
+    ]
+  }
+}

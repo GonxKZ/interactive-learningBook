@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/paso-fijo",
+  "huella": "5c8345b21d69fc8587b236691a524531aa171657394a64a3b1861fa6dd5b4df7",
+  "huellas": {
+    "manifiesto": "416499171061d9303ef802fa56de247290d885f91617525b80d7e31c01ef9655",
+    "archivos": [
+      {
+        "nombre": "paso.c",
+        "huella": "fdcdf7fe03652dbc1df41850778883d63ec7802e445dbe05c56e6ac69d559455"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:21:08.519Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 paso.c -o paso && ./paso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "siempre   64 bytes más allá    4.9 ns por salto\nsiempre  128 bytes más allá   11.7 ns por salto\nsiempre  256 bytes más allá    8.1 ns por salto\nsiempre  512 bytes más allá    8.1 ns por salto\nsiempre 1024 bytes más allá   20.9 ns por salto\nsiempre 2048 bytes más allá   22.1 ns por salto\nsiempre 4096 bytes más allá   23.7 ns por salto\nsiempre 8192 bytes más allá   19.5 ns por salto\nadonde toque               281.4 ns por salto\n",
+      "errores": ""
+    }
+  ]
+}

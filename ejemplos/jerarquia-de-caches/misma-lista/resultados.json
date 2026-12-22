@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/misma-lista",
+  "huella": "9152703b4ebcd8f06b450e3fc7a83f4fc833b613f6531571a7812cd628d2d85f",
+  "huellas": {
+    "manifiesto": "45221efd356aa063a24ece4a7c1509bfc5ef7ac9a7c2c9a1ee4b4804d3aef227",
+    "archivos": [
+      {
+        "nombre": "lista.c",
+        "huella": "b9983c76824e5cd4bf7cc4242a204b87c6852ae0408f640d3a4bf974c2e5e7b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:00:03.760Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 lista.c -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en orden  suma 8796090925056 en 0.030 s,   7.2 ns por nodo\nbarajada  suma 8796090925056 en 1.342 s, 320.0 ns por nodo\n",
+      "errores": ""
+    }
+  ]
+}

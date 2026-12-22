@@ -1,0 +1,29 @@
+{
+  "id": "jerarquia-de-caches/sin-depender",
+  "huella": "0eba3e10c2c384372da2434fe078001e241aedc2617bf9ee6b568bad23b1e549",
+  "huellas": {
+    "manifiesto": "c996745963cea384913863671d405e565a04a1c2e85ef34f7ccc2dd792b1e49b",
+    "archivos": [
+      {
+        "nombre": "depende.c",
+        "huella": "d424c10f71a6202dcd84f705da904fd212681143255246c33678ea1e39380223"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:11:59.670Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -Wall -Wextra -O2 depende.c -o depende && ./depende",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Siguiendo las señas          267.1 ns por línea\nPor la lista de paradas        16.3 ns por línea\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "jerarquia-de-caches/paso-fijo",
+  "titulo": "Saltar siempre lo mismo o saltar al azar",
+  "archivos": [
+    "paso.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De 64 en 64 hasta 8192 en 8192, y al azar",
+      "orden": "gcc -Wall -Wextra -O2 paso.c -o paso && ./paso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^adonde toque +[\\d.]+ ns por salto$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

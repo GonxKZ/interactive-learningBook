@@ -1,0 +1,469 @@
+Un pool con un cerrojo delante ya lo pueden usar varios hilos a la vez. Quien quiere un bloque cierra el cerrojo, quita la primera casilla de la lista y lo abre. Los demás esperan fuera.
+
+<Codigo ejemplo="asignadores-multinucleo/un-cerrojo" archivo="cerrojo.c" region="un-cerrojo" />
+
+Para probarlo, cada hilo guarda 32 bloques y en cada paso libera uno y pide otro. No hace nada más. Con un hilo salen unos veinte millones de parejas de pedir y liberar por segundo.
+
+<Predice
+  id="cuatro-en-fila"
+  pregunta="Ponemos cuatro hilos, cada uno en su núcleo. ¿Cuántas parejas por segundo hacen entre los cuatro?"
+>
+  <Opcion>Unas cuatro veces más que uno solo</Opcion>
+  <Opcion>Las mismas, porque van de uno en uno</Opcion>
+  <Opcion correcta>Bastantes menos que uno solo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="asignadores-multinucleo/un-cerrojo" paso="cerrojo" />
+
+Mira la primera columna. Cuatro hilos juntos sacan menos trabajo que uno.
+
+  </Respuesta>
+</Predice>
+
+Esto es lo que le pasa a un servidor que iba bien con un hilo y se atasca con dieciséis. Si en el perfilador sale `malloc` arriba del todo, hay que preguntarse a cuántos hace esperar.
+
+## Una cola en la que además se pierde tiempo al cambiar de turno
+
+<Desarrolla tema="un-cerrojo-para-todos" />
+
+Que la primera columna no suba se entiende enseguida. El trozo de código que hay entre cerrar y abrir lo ejecuta un hilo cada vez, así que con dos hilos no puede salir el doble.
+
+Que baje pide otra explicación. Cuando trabaja un hilo solo, el cerrojo y el principio de la lista están en la caché de su núcleo y ahí se quedan. Con dos hilos en dos núcleos, los dos escriben en esas mismas variables, y cada escritura necesita tener la línea en exclusiva. La línea va y viene entre las dos cachés, y cada viaje dura mucho más que quitar una casilla de una lista (<C id="coherencia">Muchas cachés, una sola memoria</C>). Además, el hilo que se cansa de esperar le pide al núcleo del sistema que lo duerma, y alguien tendrá que despertarlo después (<C id="hilos">Muchos hilos, un solo programa</C>).
+
+La tercera columna es el `malloc` de glibc con el mismo trabajo. Ese sí hace casi el doble de trabajo cada vez que se dobla el número de hilos. Alguien ha quitado el cerrojo de en medio, y el resto del capítulo cuenta cómo se hace y qué se estropea al hacerlo.
+
+La columna del centro enseña hasta dónde se puede llegar. Es el mismo pool con una lista para cada hilo:
+
+<Codigo ejemplo="asignadores-multinucleo/un-cerrojo" archivo="cerrojo.c" region="una-lista-por-hilo" />
+
+`thread_local` hace que cada hilo tenga su propia variable `mias` (<C id="ambito-y-vida">Cuánto vive una variable y quién la ve</C>). Como nadie más la toca, no hace falta cerrojo, y su línea de caché no sale del núcleo. El cerrojo solo se usa la primera vez, para sacar casillas de la lista de todos.
+
+Con esas quince líneas parece resuelto, y lo estaría si cada hilo liberara solo lo que ha pedido él.
+
+## Dos bloques en la misma línea
+
+<Desarrolla tema="comparticion-falsa-en-el-asignador" />
+
+Un asignador hace otra cosa además de tardar, y es decidir quién queda al lado de quién. Aquí hay dos hilos. Cada uno pide un contador de 8 bytes y después suma en el suyo veinte mil veces. No comparten ninguna variable y ya no vuelven a llamar al asignador. Lo que cambia de una fila a otra es de dónde salió la memoria. En la primera, de una fila de casillas de 16 bytes que se reparte entre todos según llegan:
+
+<Codigo ejemplo="asignadores-multinucleo/un-cerrojo" archivo="linea.c" region="fila" />
+
+<Salida ejemplo="asignadores-multinucleo/un-cerrojo" paso="linea" />
+
+Con los dos contadores en la misma línea de 64 bytes, cada suma cuesta varias veces más. Es <T id="comparticion-falsa">compartición falsa</T>, y la ha puesto el asignador. El programa está bien escrito, el perfilador señala el bucle de sumas y la causa está en una llamada que terminó hace rato.
+
+El equipo de Hoard, el asignador del que hablaremos enseguida, distingue dos maneras de provocarla <F id="04-paper-2000-berger-hoard-2000" en="§2.1" />. Es *activa* cuando `malloc` da a dos hilos trozos de la misma línea, como la fila de la primera medida. Es *pasiva* cuando el programa ya había repartido una línea entre varios hilos, cada uno libera su trozo y el asignador deja que cada uno reutilice el que ha liberado. La línea sigue partida para los objetos que vengan después.
+
+La activa se evita dando a cada hilo su propia zona, y es lo que se ve en la segunda fila. Los dos hilos piden a `malloc`, y glibc los atiende desde sitios que están muy lejos. En la tercera, los dos bloques los ha pedido `main`, uno detrás de otro, y después ha dado uno a cada hilo. Ahí el asignador no puede adivinar nada. Podría rellenar cada petición hasta 64 bytes, y un programa con millones de nodos de 16 pagaría cuatro veces su memoria. Evans, el autor de jemalloc, deja ese relleno en manos de quien escribe el programa <F id="04-paper-2006-evans-jemalloc-2006" en="p. 2" />. En C se pide con `aligned_alloc(64, 64)`.
+
+## Uno pide y otro libera
+
+<Desarrolla tema="productor-consumidor" />
+
+En muchos programas el que pide la memoria y el que la libera son hilos distintos. Uno lee mensajes de la red, guarda cada uno en un bloque y lo deja en una cola. Otro los saca, los atiende y los libera. Al primero se le llama productor y al segundo, consumidor.
+
+Hagámoslo con listas por hilo. En cada ronda, el productor pide mil bloques de 64 bytes y el consumidor los libera todos. Hasta que no acaba uno no empieza el otro, así que en ningún momento hay más de mil bloques vivos, unos 64 KB. `liberar` los mete en la lista del hilo que la llama:
+
+<Codigo ejemplo="asignadores-multinucleo/productor" archivo="productor.c" region="quedarselo" />
+
+<Predice
+  id="mil-rondas"
+  pregunta="Después de mil rondas no queda ningún bloque vivo. ¿Cuánta memoria ocupa el programa de más?"
+  ejemplo="asignadores-multinucleo/productor"
+  paso="se-lo-queda"
+>
+  <Opcion>Unos 200 KiB, lo de la primera ronda y poco más</Opcion>
+  <Opcion>El doble que en la primera ronda, porque hay dos hilos</Opcion>
+  <Opcion correcta>Unos 70 MiB, y seguiría subiendo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="asignadores-multinucleo/productor" paso="se-lo-queda" />
+
+  </Respuesta>
+</Predice>
+
+Los bloques cruzan de un hilo a otro y no vuelven. La lista del consumidor crece con cada ronda, y a él no le sirve de nada porque no pide. El productor encuentra siempre la suya vacía y le pide más al sistema. Un detector de fugas no vería ninguna, porque el programa ha liberado todo.
+
+Berger y sus compañeros llaman *blowup* a la memoria que un asignador gasta de más frente a uno ideal que sirviera las mismas peticiones con un solo procesador. Al buscarlo en los asignadores de su época encontraron que en unos no tenía límite, y en otros se multiplicaba por el número de procesadores <F id="04-paper-2000-berger-hoard-2000" en="§2.2 y §6" />.
+
+Síguelo aquí con trozos de cuatro bloques. A la izquierda, cada hilo se queda lo que libera. A la derecha, lo devuelve a quien lo pidió.
+
+<Instrumento id="ins-productor-consumidor" escena="uno-pide-y-otro-libera" />
+
+## Trozos con dueño y un almacén común
+
+<Desarrolla tema="hoard" />
+
+Emery Berger, Kathryn McKinley, Robert Blumofe y Paul Wilson presentaron <Hito id="ms-2000-scalable-multicore-allocators">Hoard en el año 2000</Hito>. Reparte la memoria en superbloques, trozos de 8 KiB en los que todos los bloques miden lo mismo. Cada superbloque pertenece a un montón, y hay un montón por procesador y otro global. Un hilo pide a su montón, con el cerrojo de ese montón, que casi nadie más quiere. Si no encuentra sitio, busca un superbloque en el global, y si tampoco lo hay, lo pide al sistema <F id="04-paper-2000-berger-hoard-2000" en="§3 y §5" />.
+
+`free` devuelve el bloque a su superbloque, lo libere quien lo libere. Con eso los bloques del productor vuelven a casa, y también se evita casi toda la compartición falsa pasiva, porque los trozos de una línea no se quedan repartidos entre los montones de quienes los liberaron.
+
+Queda otro problema, y para verlo no hace falta que nadie libere lo de otro. Haz que los dos hilos trabajen por turnos. El primero llena su montón y lo vacía entero. Cuando ha terminado empieza el segundo, y el sitio que dejó el primero no le sirve, porque está en un montón que no es el suyo. Pide memoria nueva con la otra vacía al lado. En un programa de Google eran 300 MB de más, con un `malloc` que no pasaba memoria de una arena a otra <F id="04-especificacion-2007-tcmalloc-original-2007" en="«Motivation»" />.
+
+Para eso está el montón global. Hoard lleva dos cuentas de cada montón, los bytes que ha recibido del sistema, *a*, y los que están en uso, *u*. Cuando un `free` deja el montón demasiado vacío, un superbloque se va al global y otro hilo lo puede aprovechar. «Demasiado vacío» quiere decir que se cumplen a la vez dos cosas. Una, que la parte sin usar pasa de una fracción *f*. La otra, que esa parte sin usar pasa de *K* superbloques. En el artículo, *f* es un cuarto y *K*, cuatro.
+
+<Ecuacion id="ec-umbral-de-hoard" />
+
+La segunda condición evita que un montón pequeño, que pasa de medio lleno a medio vacío con cuatro llamadas, esté mandando y trayendo superbloques todo el rato. La primera permite que un montón grande tenga más hueco que uno pequeño. Juntas dan una garantía. La memoria que gasta Hoard no pasa de un múltiplo fijo de lo que el programa llegó a necesitar, más una cantidad por procesador <F id="04-paper-2000-berger-hoard-2000" en="§4.1, teorema 1" />.
+
+En esta escena, el primer hilo pide y suelta, y después trabaja el segundo. El margen es de un solo trozo, para que se note con pocos.
+
+<Instrumento id="ins-productor-consumidor" escena="dos-fases" />
+
+## Las arenas de glibc
+
+<Desarrolla tema="arenas-de-glibc" />
+
+glibc llama arena a un montón completo, con sus listas de huecos y su cerrojo. No tiene que ver con las arenas del capítulo anterior, que se liberan de golpe. La primera es la principal, la que crece con `brk` (<C id="asignador-por-dentro">Un asignador por dentro</C>). Cuando un hilo pide memoria por primera vez se le asigna una, y si no hay ninguna libre se crea.
+
+Vamos a contarlas. `main` lanza ocho hilos y guarda sus identificadores en un array, `pthread_t hilo[8]`, para poder esperarlos luego con un bucle. Cada hilo pide un bloque y se queda parado en una barrera, `pthread_barrier_wait`, que no deja pasar a nadie hasta que han llegado todos. Así están los ocho vivos cuando `main` mira:
+
+<Codigo ejemplo="asignadores-multinucleo/arenas" archivo="arenas.c" region="pedir" />
+
+<Predice
+  id="cuantas-arenas"
+  pregunta="`main` también ha pedido un bloque. ¿Cuántas arenas hay?"
+>
+  <Opcion>Una, que se reparten con su cerrojo</Opcion>
+  <Opcion>Dos, la de `main` y la de los hilos</Opcion>
+  <Opcion correcta>Nueve</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="asignadores-multinucleo/arenas" paso="direcciones" />
+
+El bloque de `main` está solo. Los de los ocho hilos caen todos a la misma distancia de un múltiplo de 64 MiB, cada uno en el suyo.
+
+  </Respuesta>
+</Predice>
+
+Cada arena que no es la principal vive en una zona de direcciones de 64 MiB que empieza en un múltiplo de 64 MiB. Por eso `free` encuentra la arena de un bloque con una cuenta. Borra los 26 bits de abajo de la dirección y ya está al principio de la zona, donde se dice de quién es. Es la misma idea que el `amo` de nuestros trozos.
+
+glibc trae una función, `malloc_stats`, que lo cuenta por escrito. Aquí van la primera arena, la segunda y la última, porque las de en medio son iguales:
+
+<Salida ejemplo="asignadores-multinucleo/arenas" paso="malloc-stats" />
+
+Con miles de hilos no habrá miles de arenas. En un sistema de 64 bits el límite es de ocho por cada procesador en marcha <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="«Malloc Tunable Parameters», M_ARENA_MAX" />, y en esta máquina, que tiene 16, son 128:
+
+<Salida ejemplo="asignadores-multinucleo/cuantas-arenas" paso="contar" />
+
+A partir de ahí los hilos nuevos comparten las que hay. El límite se cambia sin tocar el programa, con la variable de entorno `MALLOC_ARENA_MAX`. Bajarlo ahorra memoria, porque cada arena guarda sus propios huecos, y a cambio hay más hilos por cerrojo.
+
+Aun así, un hilo con su arena para él solo tendría que cerrar y abrir un cerrojo en cada `malloc`. Aquí se ve cuántas instrucciones atómicas hay en el camino corto:
+
+<RayosX id="rx-arenas-de-glibc" />
+
+Esa parte la quita lo que viene ahora.
+
+## Una lista pequeña por hilo
+
+<Desarrolla tema="cache-por-hilo" />
+
+Sanjay Ghemawat y Paul Menage escribieron en Google un `malloc` cuyo nombre dice lo que hace, *thread-caching malloc*, TCMalloc. Cada hilo tiene una <Define id="cache-por-hilo">caché por hilo</Define>, unas cuantas listas de bloques libres, una por tamaño. Pedir es quitar el primero de la lista y liberar es ponerlo. No hay cerrojo, porque esas listas son de un solo hilo <F id="04-especificacion-2007-tcmalloc-original-2007" en="«Small Object Allocation»" />.
+
+Es nuestra lista por hilo con una diferencia. Tiene un tamaño máximo, y lo que sobra vuelve a unas listas centrales que sí llevan cerrojo. Los bloques van y vienen por lotes. Con el nuestro son estas líneas más:
+
+<Codigo ejemplo="asignadores-multinucleo/lotes" archivo="lotes.c" region="lotes" />
+
+Cuatro hilos piden cien bloques seguidos y los liberan, una y otra vez. Contamos las veces que cierran el cerrojo entre todos, con cuatro tamaños de lote:
+
+<Salida ejemplo="asignadores-multinucleo/lotes" paso="contar" />
+
+Con lotes de un bloque se cierra casi dos veces por pareja, y vuelve la cola del principio. Con lotes de 64 toca cerrarlo una vez cada cincuenta parejas. El tope de la lista impide además que el consumidor de antes se quede con todo, porque al pasar de dos lotes devuelve uno, y el productor lo encuentra en la lista central.
+
+Elegir el tamaño no es fácil. Una lista corta manda al hilo a la central a cada momento. Una larga guarda bloques que no usa nadie, y eso se multiplica por los hilos y por los tamaños. TCMalloc empieza con listas de un bloque y les sube el tope según se usan. Las que se usan más para liberar que para pedir crecen solo hasta donde se puedan devolver de una vez <F id="04-especificacion-2007-tcmalloc-original-2007" en="«Sizing Thread Cache Free Lists»" />.
+
+glibc tiene la suya delante de las arenas, con sitio para 16 bloques de cada tamaño en la versión 2.43. En nuestra prueba de los mil bloques, el consumidor llena esos 16 y devuelve los otros 984 a la arena del productor, de donde salieron:
+
+<Salida ejemplo="asignadores-multinucleo/productor" paso="malloc" />
+
+Por eso su memoria no crece.
+
+## jemalloc y la memoria que se devuelve sin prisa
+
+<Desarrolla tema="jemalloc" />
+
+Jason Evans escribió jemalloc para FreeBSD y lo contó en 2006. El `malloc` que había era muy bueno con un hilo, y FreeBSD acababa de aprender a repartir bien el trabajo entre varios procesadores. Evans puso varias arenas, cuatro por procesador, y las reparte por turno. El primer hilo que pide se queda la primera, el segundo la segunda, y así. Otros asignadores calculaban la arena con el identificador del hilo y a veces mandaban a varios a la misma mientras otras estaban vacías. Por turno salen repartidos <F id="04-paper-2006-evans-jemalloc-2006" en="pp. 3 y 4" />.
+
+Dentro de una arena, los tamaños se redondean a unas clases fijas, muy juntas entre los pequeños, de 16 en 16 bytes hasta 512. Cada grupo de páginas sirve una sola clase. Qué huecos están libres se apunta en un mapa de bits al principio del grupo, aparte de los datos, y así un programa que escribe fuera de sitio tiene menos probabilidades de estropearlo <F id="04-paper-2006-evans-jemalloc-2006" en="p. 5" />.
+
+jemalloc ha cambiado mucho desde aquel artículo. Lo que sigue es de la documentación de la serie 5. Tiene también una caché por hilo, `tcache`, y cuida qué hace con las páginas que se quedan vacías. Devolverlas en el acto obliga a pagar un fallo de página por cada una cuando vuelvan a hacer falta. Guardarlas hace que el proceso parezca enorme. jemalloc las va soltando poco a poco. Una página que se queda libre se devuelve, si nadie la reutiliza, a lo largo de los diez segundos siguientes, despacio al principio y al final y más deprisa en medio. Ese plazo se llama *decay* y se cambia con `dirty_decay_ms`. Con 0 se devuelven al momento, y con -1 no se devuelven <F id="04-especificacion-2024-jemalloc-man" en="«opt.dirty_decay_ms»" />.
+
+## Una caché para cada CPU
+
+<Desarrolla tema="tcmalloc" />
+
+El TCMalloc de ahora tiene tres partes. Delante está la caché, que atiende casi todo. En medio están las listas centrales, una por tamaño, con sus cerrojos, que rellenan la caché y recogen lo que le sobra. Detrás está el montón de páginas, que trata con el sistema operativo y reparte las páginas entre los tamaños <F id="04-especificacion-2024-tcmalloc-design" en="«Overview»" />. glibc, jemalloc y mimalloc cortan por otros sitios, y los tres tienen también una parte que se toca sin cerrojo y otra que habla con el sistema. En la lámina puedes seguir un `malloc` que se resuelve delante, otro que tiene que llegar hasta el sistema y un `free` desde otro hilo.
+
+<Lamina id="lam-tres-capas-de-un-asignador-moderno" />
+
+Lo que más ha cambiado es la parte de delante. Un servidor de Google puede tener miles de hilos y unas decenas de procesadores. Con una caché por hilo pasa una de dos cosas. O la suma de todas ocupa muchísimo, o a cada una le toca tan poco que no sirve <F id="04-especificacion-2024-tcmalloc-design" en="«The TCMalloc Front-end»" />. En un momento dado, sin embargo, no puede haber más hilos trabajando que procesadores. La caché que se necesita es una por procesador lógico, lo que Linux llama una CPU. Cuántas hay lo dice `lscpu` en la línea `CPU(s)`.
+
+El problema es que un hilo no manda en qué CPU está. Prueba a hacerlo sin cuidado, con contadores en vez de listas. Hay uno por CPU, y cada hilo pregunta en cuál está y suma ahí:
+
+<Codigo ejemplo="asignadores-multinucleo/por-cpu" archivo="por-cpu.c" region="a-pelo" />
+
+`esta_cpu` lee un número que el núcleo de Linux mantiene al día en la memoria del hilo, sin ninguna llamada al sistema.
+
+<Predice
+  id="contadores-por-cpu"
+  pregunta="Son 64 hilos y un millón de sumas cada uno, en 16 CPU. En cada CPU hay un solo hilo ejecutándose. ¿Cuadra la cuenta al sumar todos los contadores?"
+>
+  <Opcion>Sí, porque no puede haber dos hilos a la vez en el mismo contador</Opcion>
+  <Opcion>Faltan unas pocas, una por cada vez que se cambió de hilo a destiempo</Opcion>
+  <Opcion correcta>Faltan millones</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="asignadores-multinucleo/por-cpu" paso="contar" />
+
+La primera línea es la de este código. La segunda la explicamos ahora.
+
+  </Respuesta>
+</Predice>
+
+El sistema puede parar a un hilo en cualquier instrucción. Pongamos que lo hace después de leer el contador, cuando vale 5000, y antes de escribir el 5001. En su lugar entra otro hilo, que durante unos milisegundos suma un millón de veces. Cuando el primero vuelve, sigue donde estaba, escribe 5001 y borra el millón entero.
+
+Un cerrojo o una instrucción atómica lo arreglarían, y son justo lo que queríamos quitar. Linux ofrece otra cosa, las *secuencias reiniciables*, `rseq`. El hilo le dice al núcleo dónde empieza y dónde acaba un trozo de código que no debe quedar a medias. Si tiene que pararlo o moverlo de CPU mientras está dentro, el núcleo no lo deja seguir por donde iba. Al volver, lo manda a otra dirección que el propio hilo eligió, y allí vuelve a empezar. Con una condición, y es que el trozo cambie una sola cosa, en su última instrucción. Si se corta antes, no ha tocado nada, y si se corta después, ya estaba terminado <F id="04-especificacion-2024-tcmalloc-design" en="«Restartable Sequences and Per-CPU TCMalloc»" />.
+
+Hay que escribirlo en ensamblador, porque el compilador no promete en qué instrucción acaba una línea de C. No hace falta que entiendas cada detalle. Busca el principio, `1:`, el final, `2:`, y la escritura que hay justo encima del final:
+
+<Codigo ejemplo="asignadores-multinucleo/por-cpu" archivo="por-cpu.c" region="secuencia" />
+
+Esa es la segunda línea de la salida. No falta ninguna suma, y en 64 millones hubo que volver a empezar unas decenas de veces. En TCMalloc, donde aquí hay un contador hay un array de bloques libres. Pedir es leer el último y bajar en uno la cuenta de cuántos hay, y esa resta es la única escritura.
+
+## Tres listas para cada página
+
+<Desarrolla tema="mimalloc" />
+
+Volvamos al productor y al consumidor. Lo arreglamos sin decir cómo devuelve el consumidor los bloques a un montón que no es suyo mientras su dueño lo está usando. Con las arenas de glibc hay que cerrar el cerrojo de la del otro. mimalloc, que Daan Leijen, Benjamin Zorn y Leonardo de Moura publicaron en Microsoft en 2019, lo hace sin ninguno <F id="04-paper-2019-leijen-mimalloc-2019" en="p. 2" />.
+
+Reparte la memoria en páginas suyas, de 64 KiB para los objetos pequeños, que no hay que confundir con las del sistema. Cada una es de un hilo, sirve un solo tamaño y lleva tres listas <F id="04-paper-2019-leijen-mimalloc-2019" en="§2" />:
+
+- De la primera se pide. Solo la toca el dueño.
+- En la segunda pone el dueño lo que libera.
+- En la tercera ponen los demás hilos lo que liberan, con una operación atómica.
+
+Pedir es quitar el primero de la primera lista. Si está vacía, se va por el camino lento, que pasa a la primera lo que haya en las otras dos. Así, en el camino corto queda una sola pregunta, si la lista está vacía, y ninguna instrucción atómica.
+
+La segunda lista parece sobrar, porque el dueño podría poner lo que libera en la primera. Está para que la primera se acabe. Si el programa pidiera y liberara el mismo bloque sin parar, nunca se vaciaría, nadie pasaría por el camino lento y los bloques de la tercera se quedarían esperando. Al llevarlos aparte, cada cierto número de peticiones hay que ir a recogerlos.
+
+Tener las listas en cada página, y no una por tamaño para todo el montón, hace que lo que se pide seguido salga junto en la memoria, y los programas suelen usar junto lo que piden junto. La idea ya estaba en VAM, un asignador de 2005 pensado para un solo hilo que reparte cada página hasta el final antes de reutilizar sus huecos <F id="04-paper-2005-feng-vam-2005" en="§3.4" />. Los autores de mimalloc cambiaron solo eso en el compilador de Lean y algunas pruebas fueron más de un 25 % más rápidas <F id="04-paper-2019-leijen-mimalloc-2019" en="§2.1" />.
+
+Nuestro `productor.c` ya tenía la tercera lista, y le habíamos puesto otro nombre:
+
+<Codigo ejemplo="asignadores-multinucleo/productor" archivo="productor.c" region="monton" />
+
+<Codigo ejemplo="asignadores-multinucleo/productor" archivo="productor.c" region="mandarlo" />
+
+La primera línea de `mandarlo_a_su_amo` borra los 16 bits de abajo de la dirección, y con eso llega al principio del trozo. Las dos últimas ponen el bloque el primero del buzón. `atomic_compare_exchange_weak` compara el buzón con lo que había leído antes. Si sigue igual, escribe el bloque nuevo. Si otro hilo se ha adelantado, deja en `b->siguiente` el valor de ahora y se vuelve a probar.
+
+`pedir`, cuando se queda sin nada, se lleva el buzón entero de una vez:
+
+<Codigo ejemplo="asignadores-multinucleo/productor" archivo="productor.c" region="pedir" />
+
+<Salida ejemplo="asignadores-multinucleo/productor" paso="buzon" />
+
+La memoria se queda en la de la primera ronda. Una lista compartida de la que varios hilos quitaran elementos de uno en uno sería mucho más difícil de hacer bien, y ese problema tiene su capítulo (<C id="sin-cerrojos">Sin cerrojos</C>). Aquí se libra porque solo quita uno, y se lo lleva todo.
+
+## Liberar es mandar un mensaje
+
+<Desarrolla tema="snmalloc" />
+
+snmalloc, también de Microsoft, parte de la misma idea y la lleva a todo el asignador. Cada hilo tiene el suyo, con una cola de mensajes. Cuando un hilo libera un bloque ajeno no toca el montón del otro. Le manda el bloque, y el dueño lo guarda cuando mira su cola.
+
+Hay dos detalles que cambian lo que cuesta. Uno es saber a quién mandárselo. snmalloc tiene una tabla, el *pagemap*, con una entrada por cada trozo de unos 16 KiB de direcciones. Con la dirección del bloque se llega a la entrada, y en ella está el dueño y dónde tiene la cola <F id="04-especificacion-2025-snmalloc-address-space" en="«What Can I Learn from the Pagemap?»" />. No hace falta alinear los trozos ni escribir nada dentro.
+
+El otro es mandar muchos a la vez. Una operación atómica sobre una línea que está en otro núcleo cuesta lo que ese viaje, lleve un bloque o cien. Los autores de mimalloc cuentan que snmalloc se hizo pensando en programas en los que unos hilos piden y otros liberan, y que junta los envíos en lotes para sincronizar menos <F id="04-paper-2019-leijen-mimalloc-2019" en="§2.4" />.
+
+Estos son los tres caminos que puede seguir un bloque liberado desde otro hilo. Compara a quién hace esperar cada uno.
+
+<Secuencia id="sec-liberar-desde-otro-hilo" />
+
+## Repartir al azar
+
+<Desarrolla tema="diehard" />
+
+Hasta aquí los asignadores compiten en velocidad y en memoria. Berger y Zorn hicieron en 2006 uno que gasta más de las dos para que los programas con errores aguanten. Se llama DieHard.
+
+Piensa en un programa que escribe un poco más allá del final de un bloque (<C id="errores-de-memoria">Catálogo de errores de memoria</C>). En un montón corriente, detrás hay casi seguro otro bloque en uso, y se estropea. DieHard tiene un montón al menos el doble de grande de lo que el programa necesita y pone cada objeto en una casilla libre al azar. Detrás de un objeto puede haber otro o puede haber un hueco. Escribir en un hueco no hace daño a nadie <F id="04-paper-2006-berger-diehard-2006" en="§3.1 y §4" />.
+
+El programa de abajo lo prueba sin romper nada. Su montón es un array que dice qué casillas están ocupadas. Coloca 64 objetos al azar, elige uno y mira si la casilla de detrás tiene a alguien.
+
+<Codigo ejemplo="asignadores-multinucleo/azar" archivo="azar.c" region="prueba" />
+
+<Salida ejemplo="asignadores-multinucleo/azar" paso="probar" />
+
+Con el doble de sitio, el error pasa sin consecuencias la mitad de las veces. Con ocho veces más, siete de cada ocho, que es la cifra que dan los autores <F id="04-paper-2006-berger-diehard-2006" en="§6.1" />.
+
+El azar ayuda igual con quien usa un bloque después de liberarlo. Un asignador corriente se lo da enseguida al siguiente que pida, y DieHard tarda en volver a dar esa casilla. Lo que se paga es memoria y también tiempo, porque los objetos quedan esparcidos y la caché y la TLB aciertan menos. En las pruebas del artículo, los programas que casi solo piden y liberan tardaron un 40 % más de media, y los del conjunto SPEC, un 12 % <F id="04-paper-2006-berger-diehard-2006" en="§7.1" />.
+
+El programa sigue estando mal. DieHard hace menos probable que se note, y eso puede ser lo que quieras en un navegador que ya está en casa de la gente, y lo contrario de lo que quieres mientras lo pruebas.
+
+## Juntar dos páginas sin mover nada
+
+<Desarrolla tema="mesh" />
+
+Un asignador de C no puede mover un bloque, porque el programa tiene su dirección apuntada en sitios que nadie conoce (<C id="asignador-por-dentro">Un asignador por dentro</C>). De ahí salen los montones llenos de páginas con dos o tres objetos vivos.
+
+Bobby Powers, David Tench, Berger y Andrew McGregor encontraron en 2019 <Hito id="ms-2019-berger-diehard-mesh-compaction">una salida</Hito>. Lo que no se puede cambiar es la dirección virtual. La memoria física que hay detrás la decide la tabla de páginas (<C id="memoria-virtual">Memoria virtual</C>). Toma dos páginas medio vacías cuyos objetos estén en posiciones distintas. Copia los de la segunda a los huecos de la primera, cada uno a la misma distancia del principio de la página. Después haz que las dos páginas virtuales lleven al mismo <T id="marco-de-pagina">marco de página</T>, el trozo de memoria física donde están los datos. Los punteros de siempre siguen valiendo, y ha sobrado un marco <F id="04-paper-2019-powers-mesh-2019" en="§1 y §2.1" />.
+
+<Lamina id="lam-mesh-dos-paginas-en-una" />
+
+Se puede hacer en un programa corriente. Para que dos direcciones lleven a la misma memoria hace falta que esa memoria tenga un nombre, y `memfd_create` da un fichero que solo existe en memoria. Las dos páginas del montón son sus dos primeras páginas.
+
+<Codigo ejemplo="asignadores-multinucleo/mesh" archivo="mesh.c" region="dos-paginas" />
+
+Hay cuatro nombres, dos en cada página, en casillas que no coinciden. Ahora se juntan:
+
+<Codigo ejemplo="asignadores-multinucleo/mesh" archivo="mesh.c" region="juntar" />
+
+`MAP_FIXED` obliga a `mmap` a usar esa dirección aunque ya haya algo puesto, y lo que había se quita. `fallocate` con `FALLOC_FL_PUNCH_HOLE` abre un agujero en el fichero, y la memoria de ese trozo vuelve al sistema.
+
+<Salida ejemplo="asignadores-multinucleo/mesh" paso="juntar" />
+
+Mesh hace esto con un programa en marcha, y tiene que cuidar dos cosas más. Mientras copia, otro hilo podría escribir en un objeto de la página que se vacía. Mesh la pone antes en solo lectura con `mprotect`, y si alguien intenta escribir, lo hace esperar <F id="04-paper-2019-powers-mesh-2019" en="§4.5.2" />. La otra es que haya páginas que se puedan juntar. Si todas tuvieran un objeto en la primera casilla no serviría ninguna pareja, y con un asignador que llena las páginas por orden eso es lo normal. Mesh coloca cada objeto en una casilla al azar, como DieHard, y así casi seguro encuentra parejas <F id="04-paper-2019-powers-mesh-2019" en="§2.2" />.
+
+En las pruebas de sus autores, Firefox ocupó de media un 16 % menos y Redis, un 39 %. Son dos programas elegidos por ellos y medidos en sus máquinas. Lo que gane el tuyo depende de lo fragmentado que esté.
+
+## Cambiar el malloc de un programa que ya está compilado
+
+<Desarrolla tema="probar-otro-asignador" />
+
+Después de tanto nombre, lo que se puede hacer una tarde cualquiera es probar. Y no hace falta recompilar.
+
+Un programa enlazado con la biblioteca de C dinámica no lleva `malloc` dentro. Lleva apuntado el nombre, y al arrancar, el cargador busca quién lo define entre las bibliotecas, por orden. La variable de entorno `LD_PRELOAD` pone una biblioteca por delante de las demás. Si esa biblioteca define `malloc`, `free`, `calloc` y `realloc`, el programa usará los suyos, y glibc también <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="«Replacing malloc»" />. Una variable escrita delante de una orden vale solo para esa orden:
+
+```sh
+LD_PRELOAD=libjemalloc.so.2 ./cambio 16
+```
+
+`cambio` hace un millón de peticiones de entre 16 bytes y 2 KiB, repartidas entre los hilos que se le digan. Uno de cada ocho bloques lo libera un hilo distinto del que lo pidió. Al acabar dice de qué biblioteca ha salido `malloc`, el tiempo de su mejor vuelta y la memoria que llegó a ocupar.
+
+<Codigo ejemplo="asignadores-multinucleo/cambio" archivo="cambio.c" region="trabajar" />
+
+<Salida ejemplo="asignadores-multinucleo/cambio" paso="comparar" />
+
+Con dieciséis hilos, jemalloc 5.3.0 y mimalloc 3.2.8 tardan bastante menos que glibc 2.43, y los dos ocupan más memoria que él. Con un hilo las diferencias son otras. No compares la mitad de arriba con la de abajo, porque con dieciséis hilos hay dieciséis veces más bloques vivos y la máquina tenía otros programas en marcha. Tampoco saques una clasificación. El programa lo hemos inventado nosotros y no hace nada con los bloques. En uno de verdad, pedir memoria es solo una parte del trabajo.
+
+Con el tuyo, el orden razonable es este.
+
+1. Mira si `malloc` y `free` salen en el perfilador. En un programa que pasa en ellos el 2 % del tiempo, el asignador perfecto ahorra un 2 %.
+2. Ejecuta lo mismo con cada biblioteca y apunta las dos cosas, el tiempo y la memoria máxima. Una mejora de una suele pagarse en la otra.
+3. Déjalo en marcha el tiempo que vaya a estarlo de verdad. La fragmentación y las cachés crecen en horas, y una prueba de diez segundos no las ve.
+4. Antes de quedarte con otro, comprueba si te basta con pedir menos. Si los objetos de una petición mueren juntos, una arena por petición quita el problema de raíz (<C id="arenas-pools-y-slabs">Asignadores con un propósito</C>).
+
+glibc sigue siendo la elección buena cuando el programa tiene pocos hilos, cuando `malloc` no aparece en el perfilador, cuando importa más la memoria que el tiempo o cuando no quieres depender de una biblioteca más. Es lo que les pasa a la mayoría de los programas.
+
+## Ejercicios
+
+<Ejercicio id="cuantos-en-la-linea" titulo="Cuántos caben en una línea" tipo="lapiz">
+
+Un asignador con una sola lista reparte bloques seguidos de 24 bytes, sin cabecera, desde el principio de una línea de 64. Ocho hilos piden uno cada uno, por orden.
+
+¿Qué hilos comparten línea con algún otro? ¿Hay algún bloque que esté en dos líneas? ¿Cuántos bytes habría que dar a cada bloque para que no se estorbara nadie, y cuánta memoria más costaría?
+
+<Pista>
+
+El bloque del hilo *i* va del byte 24*i* al 24*i* + 23. Divide los dos números entre 64.
+
+</Pista>
+
+<Solucion>
+
+| Hilo | Bytes | Líneas |
+| --- | --- | --- |
+| 0 | 0 a 23 | 0 |
+| 1 | 24 a 47 | 0 |
+| 2 | 48 a 71 | 0 y 1 |
+| 3 | 72 a 95 | 1 |
+| 4 | 96 a 119 | 1 |
+| 5 | 120 a 143 | 1 y 2 |
+| 6 | 144 a 167 | 2 |
+| 7 | 168 a 191 | 2 |
+
+Comparten línea los ocho. Los bloques 2 y 5 están además partidos entre dos, así que el hilo 2 se estorba con el 0, el 1, el 3, el 4 y el 5. Como 24 × 8 es 192, justo tres líneas, a partir del bloque 8 se repite el dibujo.
+
+Con 64 bytes para cada uno no se estorba nadie. Son 512 en vez de 192, más del doble y medio.
+
+El error habitual es dividir 64 entre 24 y contestar que caben dos. Caben dos enteros, y un trozo del tercero basta para que su hilo pelee por la línea.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-umbral-que-no-salta" titulo="Un superbloque que no se va" tipo="instrumento">
+
+En la escena libre, elige Hoard y consigue que el montón del primer hilo tenga huecos en todos sus trozos y que ninguno se vaya al global. Después haz que se vaya uno con un solo `free`.
+
+<Instrumento id="ins-productor-consumidor" escena="libre" />
+
+<Pista>
+
+En la escena, *K* vale uno. Cuenta los bloques que hay sin usar en los trozos del hilo y compáralos con los cuatro de un trozo entero.
+
+</Pista>
+
+<Solucion>
+
+Pide ocho bloques, que son dos trozos llenos. Libera dos del primero y dos del segundo. Quedan cuatro en uso de ocho. La mitad está vacía, bastante más de la cuarta parte, pero lo que sobra es justo un trozo y el margen lo permite. Al liberar el quinto quedan tres en uso, sobran cinco, y se va el trozo que esté más vacío. Dentro todavía hay un objeto vivo.
+
+Un superbloque con objetos en uso puede cambiar de montón, porque los objetos no se mueven. Lo que cambia es quién reparte sus huecos. Desde ese momento, otro hilo puede recibir un bloque pegado al tuyo, y Hoard reconoce que por ahí se le cuela algo de compartición falsa <F id="04-paper-2000-berger-hoard-2000" en="§3.3" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="devolver-por-lotes" titulo="Un viaje para muchos bloques" tipo="codigo">
+
+En `productor.c`, el consumidor hace una operación atómica por cada bloque que devuelve. Cambia `mandarlo_a_su_amo` para que los junte en una lista propia y los mande de 64 en 64. ¿Cuántas operaciones atómicas se hacen ahora en mil rondas? ¿Qué pasa con los que no llegan a completar un lote?
+
+<Pista>
+
+Una lista enlazada se engancha entera a otra con una sola escritura si guardas dónde está su último elemento.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="asignadores-multinucleo/por-lotes" archivo="por-lotes.c" region="mandar" />
+
+<Salida ejemplo="asignadores-multinucleo/por-lotes" paso="comparar" />
+
+El último elemento de un lote es el primero que entró, y basta con apuntarlo cuando la lista está vacía.
+
+Los que no completan un lote se quedan con el consumidor hasta la ronda siguiente. Aquí da igual, porque son como mucho 63. Si el consumidor se parara para siempre, el dueño no los volvería a ver, así que un asignador de verdad tiene que mandar lo pendiente cuando el hilo termina y también de vez en cuando.
+
+Otro descuido es suponer que todos los bloques del lote son del mismo dueño. Con dos hilos es verdad, y con más hace falta una lista por destinatario.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-programas" titulo="Tres programas y un presupuesto" tipo="diseno">
+
+Tienes que decidir qué hacer con el asignador de tres programas.
+
+1. Una herramienta de línea de órdenes con un solo hilo, que tarda dos segundos y pasa el 3 % en `malloc`.
+2. Un servidor con 32 procesadores y 2000 hilos. Unos leen de la red y otros procesan y liberan. El perfilador da el 25 % a `malloc` y `free`, y la memoria sube durante la primera hora y luego se queda quieta en el triple de lo que está vivo.
+3. Un programa que controla un aparato durante meses, con 64 MB de memoria y tres hilos.
+
+Para cada uno, di qué mirarías antes de tocar nada, qué probarías y con qué medida decidirías.
+
+<Pista>
+
+En el segundo hay dos quejas distintas, y puede que no se arreglen con lo mismo.
+
+</Pista>
+
+<Solucion>
+
+En el primero, nada. Aunque `malloc` fuera gratis se ganarían 60 milisegundos de dos segundos, y habría que repartir una biblioteca más.
+
+En el segundo hay que separar el tiempo de la memoria. El 25 % puede ser gente esperando en los cerrojos de las arenas, porque 2000 hilos no caben en 256 arenas y porque quien libera tiene que cerrar la del otro. Conviene probar uno que mande lo liberado a su dueño, como mimalloc, y uno con cachés por CPU, porque 2000 cachés por hilo son muchas. El triple de memoria puede venir de esas mismas cachés y arenas. Se comprueba enseguida bajando `MALLOC_ARENA_MAX` a 32. Si la memoria cae y el tiempo empeora, ya sabes qué estabas pagando con ella. La medida es doble, peticiones atendidas por segundo y memoria máxima, y tomada después de la primera hora.
+
+En el tercero importa que la memoria no crezca. Con tres hilos los cerrojos apenas cuentan. Lo primero es dejar de pedir memoria durante el funcionamiento, con pools de tamaño fijo reservados al arrancar. Si no se puede, glibc con una sola arena gasta menos que cualquiera de los otros en la prueba que hemos hecho, y hay que dejarlo semanas midiendo la memoria residente.
+
+Es fácil equivocarse eligiendo el mismo asignador para los tres porque salió primero en una gráfica.
+
+</Solucion>
+
+</Ejercicio>

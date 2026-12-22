@@ -63,7 +63,8 @@ interface Foto {
   readonly actual: Letra;
   /** Las tareas aparcadas, cuya ficha dice la verdad. */
   readonly aparcadas: readonly Letra[];
-  readonly activo: 'apilado' | 'systick' | 'pendsv' | 'manejadores' | null;
+  /** El bloque que trabaja. `otro` es el manejador de una interrupción cualquiera, que no cambia de tarea. */
+  readonly activo: 'apilado' | 'systick' | 'pendsv' | 'elegir' | 'otro' | null;
   /** Las palabras que se acaban de mover. */
   readonly recien: readonly `${Letra}-${Grupo}`[];
 }
@@ -106,7 +107,8 @@ const CORRE_B: Foto = {
   recien: [],
 };
 
-const FOTOS: Readonly<Record<Estado['recorrido'], readonly Foto[]>> = {
+/** Una por cada paso de los recorridos de la lámina. */
+export const FOTOS: Readonly<Record<Estado['recorrido'], readonly Foto[]>> = {
   'tercer-tic': [
     CORRE_A,
     { ...DENTRO, activo: 'apilado', recien: ['a-procesador'] },
@@ -115,7 +117,7 @@ const FOTOS: Readonly<Record<Estado['recorrido'], readonly Foto[]>> = {
     { ...DENTRO, activo: 'pendsv' },
     { ...GUARDADA, recien: ['a-rtos'] },
     { ...GUARDADA, aparcadas: ['a', 'b'] },
-    { ...GUARDADA, aparcadas: ['a', 'b'], actual: 'b', activo: 'manejadores' },
+    { ...GUARDADA, aparcadas: ['a', 'b'], actual: 'b', activo: 'elegir' },
     { ...GUARDADA, aparcadas: ['a', 'b'], actual: 'b' },
     { ...CARGADA, recien: ['b-rtos'] },
     { ...CARGADA, psp: { letra: 'b', palabra: 9 } },
@@ -125,7 +127,7 @@ const FOTOS: Readonly<Record<Estado['recorrido'], readonly Foto[]>> = {
   'sin-cambio': [
     CORRE_A,
     { ...DENTRO, activo: 'apilado', recien: ['a-procesador'] },
-    { ...DENTRO, activo: 'manejadores' },
+    { ...DENTRO, activo: 'otro' },
     DENTRO,
     { ...CORRE_A, recien: ['a-procesador'] },
   ],
@@ -246,9 +248,10 @@ function procesador({ activo }: Foto): readonly Solido[] {
       mide: [18, 0.3, 4.4],
       material: 'carton',
     },
-    bloque('systick', 'systick', [-17.9, 0.3, -13.2], [5.4, 0.4, 2.8], 'SysTick', activo === 'systick'),
-    bloque('pendsv', 'pendsv', [-12.2, 0.3, -13.2], [5.4, 0.4, 2.8], 'PendSV', activo === 'pendsv'),
-    bloque('elegir', 'manejadores', [-6.5, 0.3, -13.2], [5.4, 0.4, 2.8], 'elegir', activo === 'manejadores'),
+    bloque('systick', 'systick', [-18.95, 0.3, -13.2], [4.1, 0.4, 2.8], 'SysTick', activo === 'systick'),
+    bloque('pendsv', 'pendsv', [-14.45, 0.3, -13.2], [4.1, 0.4, 2.8], 'PendSV', activo === 'pendsv'),
+    bloque('elegir', 'manejadores', [-9.95, 0.3, -13.2], [4.1, 0.4, 2.8], 'elegir', activo === 'elegir'),
+    bloque('otro', 'manejadores', [-5.45, 0.3, -13.2], [4.1, 0.4, 2.8], 'otro', activo === 'otro'),
   ];
 }
 
@@ -349,6 +352,9 @@ function punteros({ psp, actual, aparcadas }: Foto): readonly Solido[] {
     radio: 0.09,
     arco,
     material: 'cobre',
+    // Suben con el bloque del que salen.
+    aparte: [0, 2.4, 0],
+    turno: 0.6,
   });
   const zFicha = { a: -0.6, b: 4.2 } as const;
   return [
@@ -370,7 +376,7 @@ export function montaje({ recorrido, paso }: Estado): Montaje {
   const foto = (paso === null ? undefined : FOTOS[recorrido][paso]) ?? CORRE_A;
   return {
     metros: 0.01,
-    pose: { mira: [0, 0.4, -1.8], distancia: 112, grados: -6, altura: 54 },
+    pose: { mira: [0, 0.4, -1.8], distancia: 88, grados: -6, altura: 54 },
     solidos: [...procesador(foto), ...memoria(foto), ...punteros(foto)],
   };
 }

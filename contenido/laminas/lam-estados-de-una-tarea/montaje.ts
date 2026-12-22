@@ -91,7 +91,8 @@ const EXPROPIADA: readonly Reparto[] = [
     inactiva: 'inactiva',
   },
 ];
-const REPARTOS: Readonly<Record<Estado['recorrido'], readonly Reparto[]>> = {
+/** Dónde está cada tarea en cada paso de los recorridos de la lámina. */
+export const REPARTOS: Readonly<Record<Estado['recorrido'], readonly Reparto[]>> = {
   'un-parpadeo': PARPADEO,
   expropiada: EXPROPIADA,
 };
@@ -137,7 +138,8 @@ function bandeja(sitio: Sitio, avisado: boolean): Solido {
     material: sitio === 'en-ejecucion' ? 'silicio' : 'carton',
     tono: sitio === 'en-ejecucion' ? 0 : 0.2,
     ...(avisado ? { luz: 0.8 } : {}),
-    aparte: [0, suelta ? 0 : 1.6, 0],
+    // Más alto taparía el nombre de su tablero.
+    aparte: [0, suelta ? 0 : 1, 0],
     turno: 0.6,
     impresos: [
       {
@@ -196,7 +198,8 @@ const flecha = (id: string, pieza: string, en: V3, hasta: V3): Solido => ({
 const FIJOS: readonly Solido[] = [
   tablero('lista', 'lista', [-12, 0, 0.1], [8, BASE, 18], 'lista'),
   tablero('bloqueada', 'bloqueada', [12, 0, -2.4], [8, BASE, 13], 'bloqueada'),
-  flecha('elegir', 'lista', [-7.9, BASE, 0.8], [-3.6, BASE, 0.8]),
+  flecha('elegir', 'lista', [-7.9, BASE, 2.2], [-3.6, BASE, 2.2]),
+  flecha('quitar', 'en-ejecucion', [-3.6, BASE, -0.8], [-7.9, BASE, -0.8]),
   flecha('esperar', 'en-ejecucion', [3.6, BASE, 0.8], [7.9, BASE, 0.8]),
   flecha('despertar', 'bloqueada', [8, BASE, -7.8], [-8, BASE, -7.8]),
 ];

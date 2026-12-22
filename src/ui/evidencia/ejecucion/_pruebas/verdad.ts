@@ -171,7 +171,10 @@ export class Programa {
         return DA_LOGICO.has(e.op) ? 'int' : comun(this.#tipo(e.a), this.#tipo(e.b));
       case 'elige':
         return comun(this.#tipo(e.a), this.#tipo(e.b));
-      default:
+      case 'casilla':
+      case 'cuenta':
+      case 'llama':
+      case 'sigue':
         return 'int';
     }
   }

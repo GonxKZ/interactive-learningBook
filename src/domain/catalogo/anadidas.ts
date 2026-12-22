@@ -39,54 +39,62 @@ export interface ObraAnadida extends Pick<ObraOriginal, CampoDelCatalogo> {
   readonly chapters: readonly IdCapitulo[];
 }
 
-/** Direcciones cuyo contenido cambia sin que cambie la dirección, y cómo se fija cada una. Vale la primera que toque. */
-const CAMBIAN: readonly (readonly [direccion: RegExp, arreglo: string])[] = [
+const DIRECCION_WEB = /^https?:\/\/([^/?#\s]+)([^?#\s]*)(\?[^#\s]*)?(?:#\S*)?$/iu;
+
+/** Servidor, camino y consulta, escritos siempre igual: «docs.python.org/3/library». Nada, si no es una dirección web. */
+function lugarDe(direccion: string): string | null {
+  const [, servidor = '', camino = '', consulta = ''] = DIRECCION_WEB.exec(direccion) ?? [];
+  if (servidor === '') return null;
+  const limpio = servidor
+    .toLowerCase()
+    .replace(/^www\./u, '')
+    .replace(/:(?:80|443)$/u, '');
+  return `${limpio}${camino.replace(/\/$/u, '')}${consulta}`;
+}
+
+/** Dónde está una obra, se escriba como se escriba su dirección. De arXiv queda el número, sin formato ni versión. */
+function sitioDe(direccion: string): string {
+  const lugar = lugarDe(direccion) ?? direccion;
+  const articulo = /^arxiv\.org\/(?:abs|pdf|html)\/(.+?)(?:v\d+)?(?:\.pdf)?$/u.exec(lugar)?.[1];
+  return articulo === undefined ? lugar : `arxiv.org/${articulo}`;
+}
+
+/** Lugares cuyo contenido cambia sin que cambie la dirección, y cómo se fija cada uno. Vale el primero que toque. */
+const CAMBIAN: readonly (readonly [lugar: RegExp, arreglo: string])[] = [
   [
-    /^https:\/\/docs\.python\.org\/(?!release\/\d+\.\d+\.\d+\/)/u,
+    /^docs\.python\.org(?!\/release\/\d+\.\d+\.\d+(?:\/|$))/u,
     'lleva la versión entera, como «docs.python.org/release/3.15.3/»',
   ],
+  [/^docs\.kernel\.org|^kernel\.org\/doc\/html(?!\/v\d)/u, 'está en «www.kernel.org/doc/html/v6.18/»'],
+  [/^arxiv\.org\/(?:abs|pdf|html)\/(?!.*v\d+$)/u, 'acaba en la versión, como «1812.07527v3»'],
   [
-    /^https:\/\/docs\.kernel\.org\/|^https:\/\/www\.kernel\.org\/doc\/html\/(?!v\d)/u,
-    'está en «www.kernel.org/doc/html/v6.18/»',
-  ],
-  [/^https:\/\/arxiv\.org\/(?:abs|pdf|html)\/(?!.*v\d+$)/u, 'acaba en la versión, como «1812.07527v3»'],
-  [
-    // Una rama se mueve, aunque se llame «3.15». Una etiqueta de versión o un commit, no.
-    /^https:\/\/(?:github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/[^/]+\/[^/]+)\/(?!(?:v\d[^/]*|[^/]*\d\.\d+\.\d[^/]*|[0-9a-f]{40})\/)/u,
+    // Una rama se mueve, aunque se llame «3.15» o «v20.x». Una etiqueta de versión o un commit, no.
+    /^(?:github\.com\/[^/]+\/[^/]+\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/[^/]+\/[^/]+)\/(?!(?:refs\/tags\/[^/]+|(?![^/]*\.x(?:\/|$))(?:v\d+(?:\.\d+)+[^/]*|[^/]*\d\.\d+\.\d[^/]*)|[0-9a-f]{40})(?:\/|$))/u,
     'lleva una etiqueta de versión o un commit, como «blob/v3.15.3/»',
   ],
   [
-    /^https:\/\/(?:[a-z-]+\.)?(?:cppreference\.com|wikipedia\.org)\/(?!.*[?&]oldid=\d)/u,
+    /^github\.com\/[^/]+\/[^/]+(?:\/wiki(?:\/.*)?)?$/u,
+    'es la de un archivo con su etiqueta de versión o su commit, como «blob/v3.15.3/»',
+  ],
+  [
+    /^(?:[a-z.-]+\.)?(?:cppreference\.com|wikipedia\.org)\/(?!.*[?&]oldid=\d)/u,
     'es la de «Enlace permanente», con «oldid=»',
   ],
-  [/^https:\/\/eel\.is\//u, 'es la del borrador con su número, en open-std.org'],
+  [/^eel\.is(?:\/|$)/u, 'es la del borrador con su número, en open-std.org'],
   [
     /\/(?:latest|stable|current|nightly|main|master|trunk|HEAD)(?:\/|$)/u,
     'lleva el número de versión o la etiqueta en lugar de esa palabra',
   ],
 ];
 
-/** Dónde está una obra, se escriba como se escriba su dirección. De arXiv queda el número, sin formato ni versión. */
-function sitioDe(direccion: string): string {
-  if (!URL.canParse(direccion)) return direccion;
-  const { hostname, pathname, search } = new URL(direccion);
-  const servidor = hostname.replace(/^www\./u, '');
-  const articulo =
-    servidor === 'arxiv.org'
-      ? /^\/(?:abs|pdf|html)\/(.+?)(?:v\d+)?(?:\.pdf)?$/u.exec(pathname)?.[1]
-      : undefined;
-  return articulo === undefined
-    ? `${servidor}${pathname.replace(/\/$/u, '')}${search}`
-    : `arxiv.org/${articulo}`;
-}
-
 /** `yaEstan` dice qué obra hay en cada sitio: las de la biblioteca y las añadidas que se han mirado antes. */
 function defectosDe(anadida: ObraAnadida, yaEstan: ReadonlyMap<string, IdRecurso>): readonly string[] {
   const { id, canonical_url: direccion, year, first_year: primero, opened, chapters } = anadida;
   const repetida = yaEstan.get(sitioDe(direccion));
-  const cambia = CAMBIAN.find(([patron]) => patron.test(direccion));
+  const lugar = lugarDe(direccion);
+  const cambia = CAMBIAN.find(([patron]) => patron.test(lugar ?? ''));
   return [
-    ...(direccion.startsWith('https://') && URL.canParse(direccion)
+    ...(direccion.startsWith('https://') && lugar !== null
       ? []
       : ['su dirección tiene que ser una dirección web que empiece por «https://».']),
     ...(cambia === undefined

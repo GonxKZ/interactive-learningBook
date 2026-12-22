@@ -1,0 +1,414 @@
+@import '../linea-de-tiempo/tiempo.css';
+
+@layer componentes {
+  /*
+   * Arriba, el procesador con su ranura. Debajo cuelga el árbol, y cada nodo está encima de lo que marca su reloj. La que
+   * va a correr sale por la izquierda, se mete en la ranura y vuelve por donde le toque. Todo lo que se mueve va en las
+   * mismas coordenadas, así que un nodo es el mismo papel de principio a fin.
+   */
+  .arb {
+    --cuenta: 3.25rem;
+    --piso: 1.75rem;
+    --carril: 1.5rem;
+    --nodo: 1.5rem;
+    --alto-de-titulo: 1.25rem;
+    --alto-de-eje: 1rem;
+    --principio: calc(var(--cuenta) + 0.75rem);
+    --largo: calc(100cqi - var(--cuenta) - 1.75rem);
+    --ms-virtual: calc(var(--largo) / var(--ventana-virtual));
+    --instante: calc(var(--antes) + (var(--ahora) - var(--antes)) * var(--corre));
+    --y-arbol: calc(var(--alto-de-titulo) + var(--alto-de-tira) + var(--alto-de-eje));
+    --y-relojes: calc(var(--y-arbol) + var(--pisos) * var(--piso) + var(--carril));
+    /* Un negro y un rojo de imprenta. La letra va en claro sobre los dos, en los dos temas. */
+    --negro: oklch(0.25 0.012 265);
+    --rojo-de-nodo: oklch(0.5 0.165 27);
+    --claro: oklch(0.985 0.005 95);
+
+    position: relative;
+    margin: 0;
+    padding: 0;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .arb p {
+    margin: 0;
+  }
+
+  .arb i {
+    font-style: normal;
+  }
+
+  .arb b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .arb small {
+    font-size: 0.625rem;
+    line-height: 0.6875rem;
+  }
+
+  .arb [data-tinte] {
+    --suya: color-mix(in oklab, var(--acento) var(--carga), var(--papel-elevado));
+    --sobre-la-suya: var(--tinta);
+  }
+
+  .arb [data-tinte='0'] {
+    --carga: 100%;
+    --sobre-la-suya: var(--sobre-acento);
+  }
+
+  .arb [data-tinte='1'] {
+    --carga: 40%;
+  }
+
+  .arb [data-tinte='2'] {
+    --carga: 12%;
+  }
+
+  .arb [data-tinte='3'] {
+    --carga: 26%;
+  }
+
+  /* — El procesador ———————————————————————————————————————————————————————— */
+
+  .arb-titulo {
+    box-sizing: border-box;
+    block-size: var(--alto-de-titulo);
+    overflow: hidden;
+    color: var(--tinta-secundaria);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .arb-titulo > b {
+    color: var(--tinta);
+  }
+
+  .arb-procesador {
+    outline-offset: -2px;
+  }
+
+  .arb-procesador > .tiempo-rollo {
+    margin: 0;
+    padding: 0;
+    scroll-padding-inline: var(--cuenta) var(--dedo);
+  }
+
+  /* Donde se mete la que corre. Tapa lo que el papel del tiempo haya dejado atrás. */
+  .arb-ranura {
+    position: absolute;
+    inset-block-start: var(--alto-de-titulo);
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    inline-size: calc(var(--cuenta) - 0.25rem);
+    block-size: var(--alto-de-tira);
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-end-width: var(--trazo-firme);
+    background: var(--papel-hundido);
+    pointer-events: none;
+  }
+
+  /* — El árbol ————————————————————————————————————————————————————————————— */
+
+  .arb-copa {
+    box-sizing: border-box;
+    block-size: calc(var(--pisos) * var(--piso));
+    border-block-start: var(--trazo) solid var(--linea);
+    outline-offset: -2px;
+  }
+
+  .arb-al-lado {
+    display: grid;
+    gap: 1px;
+    inline-size: var(--cuenta);
+    padding-block-start: 0.25rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .arb-al-lado > b {
+    color: var(--tinta);
+  }
+
+  .arb-nodo {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    box-sizing: border-box;
+    inset-block-start: calc(
+      var(--corriendo) * (var(--alto-de-titulo) + var(--alto-de-tira) / 2) + var(--en-el-arbol) *
+        (var(--y-arbol) + var(--piso) / 2) + var(--nivel) * var(--piso) + var(--dormida) *
+        (var(--y-relojes) + var(--carril) / 2) + var(--carril-suyo) * var(--carril) - var(--nodo) / 2
+    );
+    inset-inline-start: calc(
+      (1 - var(--corriendo)) * var(--principio) + var(--corriendo) * (var(--cuenta) / 2 - 0.125rem) +
+        var(--tiempo) * var(--largo) - var(--nodo) / 2
+    );
+    inline-size: var(--nodo);
+    block-size: var(--nodo);
+    place-items: center;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-radius: 50%;
+    background: color-mix(
+      in oklab,
+      var(--papel-elevado) calc(var(--dormida) * 100%),
+      color-mix(in oklab, var(--rojo-de-nodo) calc(var(--rojo) * 100%), var(--negro))
+    );
+    /* Los rojos llevan además un aro, para quien no distinga el color y para el papel. */
+    box-shadow:
+      inset 0 0 0 1.5px color-mix(in oklab, var(--rojo-de-nodo) calc(var(--rojo) * 100%), transparent),
+      inset 0 0 0 2.75px
+        color-mix(in oklab, var(--claro) calc(var(--rojo) * (1 - var(--dormida)) * 100%), transparent);
+    color: color-mix(in oklab, var(--tinta) calc(var(--dormida) * 100%), var(--claro));
+    /* El movimiento es suyo: el banco no tiene que llevarlo en línea recta. */
+    translate: none !important;
+    opacity: 1 !important;
+  }
+
+  .arb-nodo[data-duerme] {
+    border-style: dashed;
+  }
+
+  /* La que va por delante de la media tiene que esperar. */
+  .arb-nodo[data-espera]::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: var(--trazo) dashed var(--tinta-secundaria);
+    border-radius: 50%;
+    opacity: var(--quieto);
+    pointer-events: none;
+  }
+
+  .arb-toca {
+    position: absolute;
+    inset-block-start: calc(50% - 0.375rem);
+    inset-inline-end: calc(100% + 1px);
+    inline-size: 0.625rem;
+    block-size: 0.75rem;
+    overflow: visible;
+    opacity: var(--quieto);
+    pointer-events: none;
+  }
+
+  .arb-toca path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+  }
+
+  .arb-rama {
+    --a-lo-ancho: calc((var(--hasta-tiempo) - var(--tiempo)) * var(--largo));
+    --a-lo-alto: calc((var(--hasta-nivel) - var(--nivel)) * var(--piso));
+
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(var(--y-arbol) + (var(--nivel) + 0.5) * var(--piso));
+    inset-inline-start: calc(var(--principio) + var(--tiempo) * var(--largo));
+    inline-size: hypot(var(--a-lo-ancho), var(--a-lo-alto));
+    block-size: 0;
+    border-block-start: 1.5px solid var(--tinta-secundaria);
+    opacity: var(--se-ve);
+    rotate: atan2(var(--a-lo-alto), var(--a-lo-ancho));
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .arb-rama[data-encendida] {
+    border-block-start-color: var(--acento);
+    border-block-start-width: 2.5px;
+  }
+
+  /* — La media —————————————————————————————————————————————————————————————— */
+
+  .arb-medio {
+    position: relative;
+    block-size: var(--carril);
+    white-space: nowrap;
+  }
+
+  .arb-durmiendo {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    inline-size: var(--cuenta);
+    padding-inline-end: 0.25rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.625rem;
+    outline-offset: -2px;
+  }
+
+  .arb-durmiendo > b {
+    color: var(--tinta);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  .arb-media {
+    --aqui: calc(
+      (var(--media-antes) + (var(--media) - var(--media-antes)) * var(--corre)) * var(--ms-virtual)
+    );
+
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--principio) + clamp(0px, var(--aqui) - 3rem, var(--largo) - 6rem));
+    display: grid;
+    align-content: center;
+    grid-auto-flow: column;
+    gap: 0.25rem;
+    justify-content: center;
+    inline-size: 6rem;
+    color: var(--tinta-secundaria);
+    outline-offset: -2px;
+  }
+
+  .arb-media > b {
+    color: var(--tinta);
+  }
+
+  .arb-hilo-de-la-media {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0 var(--alto-de-eje);
+    inset-inline-start: calc(
+      var(--principio) + (var(--media-antes) + (var(--media) - var(--media-antes)) * var(--corre)) *
+        var(--ms-virtual)
+    );
+    border-inline-start: 1.5px dashed var(--tinta);
+    pointer-events: none;
+  }
+
+  /* — Los relojes ——————————————————————————————————————————————————————————— */
+
+  .arb-relojes {
+    position: relative;
+    outline-offset: -2px;
+  }
+
+  .arb-reloj {
+    --cabeza: calc((var(--marcaba) + (var(--marca) - var(--marcaba)) * var(--avanza)) * var(--ms-virtual));
+
+    position: relative;
+    box-sizing: border-box;
+    block-size: var(--carril);
+    border-block-start: var(--trazo) solid var(--linea);
+    outline-offset: -2px;
+  }
+
+  .arb-cuenta {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    column-gap: 0.25rem;
+    box-sizing: border-box;
+    inline-size: var(--cuenta);
+    padding-inline-end: 0.25rem;
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+    line-height: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .arb-cuenta > [data-valor] {
+    text-align: end;
+  }
+
+  .arb-cuenta > small {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+  }
+
+  .arb-barra {
+    position: absolute;
+    inset-block: calc(50% - 0.25rem) auto;
+    inset-inline-start: var(--principio);
+    inline-size: var(--largo);
+    block-size: 0.5rem;
+    clip-path: inset(0 calc(100% - var(--cabeza)) 0 0);
+  }
+
+  .arb-tramo {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--desde) * var(--ms-virtual));
+    box-sizing: border-box;
+    inline-size: calc(var(--dura) * var(--ms-virtual));
+    border-block: var(--trazo) solid var(--tinta-secundaria);
+    /* Una raya por cada tantos milisegundos de verdad: cuanto menos pesa, más separadas. */
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(var(--raya) * var(--ms-virtual) - 1px),
+        var(--tinta) 0 calc(var(--raya) * var(--ms-virtual))
+      ),
+      color-mix(in oklab, var(--acento) 30%, var(--papel-elevado));
+  }
+
+  /* Lo que se le adelantó al despertar no lo ha corrido. */
+  .arb-tramo[data-puesto] {
+    border-block: 0;
+    background: repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 2px, transparent 0 6px) 0 50% /
+      100% 1.5px no-repeat;
+  }
+
+  .arb-marca {
+    position: absolute;
+    inset-block: 0.25rem;
+    inset-inline-start: calc(var(--principio) + var(--cabeza) - 1px);
+    border-inline-start: 2px solid var(--tinta);
+  }
+
+  /* Lo que ha pedido: desde lo que marca su reloj hasta su plazo. Mientras corre, se lo va comiendo. */
+  .arb-pedido {
+    --hasta: calc((var(--pedia) + (var(--pide) - var(--pedia)) * var(--avanza)) * var(--ms-virtual));
+
+    position: absolute;
+    inset-block: calc(50% - 0.25rem) auto;
+    inset-inline-start: calc(var(--principio) + var(--cabeza));
+    box-sizing: border-box;
+    inline-size: max(0px, var(--hasta) - var(--cabeza));
+    block-size: 0.5rem;
+    border: var(--trazo) dashed var(--tinta-secundaria);
+    border-inline-end: 2px solid var(--acento);
+  }
+
+  .arb-eje {
+    position: relative;
+    display: block;
+    block-size: var(--alto-de-eje);
+    margin-inline-start: var(--principio);
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .arb-eje > i {
+    position: absolute;
+    inset-inline-start: calc(var(--desde) * var(--ms-virtual));
+    padding-inline-start: 2px;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    line-height: 0.875rem;
+  }
+
+  .arb-clave {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    color: var(--tinta-secundaria);
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  @media (forced-colors: active) {
+    .arb-nodo,
+    .arb-tramo {
+      forced-color-adjust: none;
+    }
+  }
+}

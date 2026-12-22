@@ -1,0 +1,9 @@
+---
+/** Todas las escenas del árbol de tiempo virtual, una debajo de otra. */
+import { mesaDelTiempoVirtual } from '#dominio/instrumentos/ins-arbol-de-tiempo-virtual/instrumento.ts';
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+{mesaDelTiempoVirtual.escenarios.map(({ id }) => (
+  <Mesa mesa={mesaDelTiempoVirtual.id} escena={id} />
+))}

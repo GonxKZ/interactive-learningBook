@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { queSeRadiografia } from '#dominio/evidencia/huella.ts';
 import { defectosDeRadiografia } from '#dominio/evidencia/radiografia.ts';
 import type { CarpetaDeRadiografia } from '#dominio/evidencia/radiografia.ts';
+import { defectosDeRayosX } from '#dominio/evidencia/rayosx.ts';
 import { archivosDe, esFalta, huellaDe, leerJson, nombresDeEstaMaquina, sha256 } from './carpetas.ts';
 import { leerCapas, leerManifiestoDeRayosX } from './esquemas.ts';
 
@@ -97,8 +98,25 @@ export async function revisarRayosX(
   );
   for (const id of ids) {
     const lectura = await leerRayosX(raiz, id, nombresDeLaMaquina);
-    const defectos = lectura.bien ? defectosDeRadiografia(lectura.carpeta) : lectura.defectos;
+    const defectos = ((): readonly string[] => {
+      if (!lectura.bien) return lectura.defectos;
+      // Que no se haya generado todavía es un aviso: un capítulo puede llegar antes que sus capas.
+      const { carpeta } = lectura;
+      return carpeta.capas.estado === 'falta' ? defectosDeRayosX(carpeta) : defectosDeRadiografia(carpeta);
+    })();
     problemas.push(...defectos.map((defecto) => `rayosx/${id}: ${defecto}`));
   }
   return problemas;
+}
+
+/** Los rayos X a los que les falta `capas.json`, con la orden que lo genera. */
+export async function rayosXSinGenerar(raiz: string): Promise<readonly string[]> {
+  const avisos: string[] = [];
+  for (const id of (await buscarRayosX(raiz)).ids) {
+    const lectura = await leerRayosX(raiz, id);
+    if (lectura.bien && lectura.carpeta.capas.estado === 'falta') {
+      avisos.push(`rayosx/${id}: falta capas.json, y la página lo deja en obras: «pnpm rayosx ${id}»`);
+    }
+  }
+  return avisos;
 }

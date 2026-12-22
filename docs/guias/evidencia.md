@@ -257,7 +257,7 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
 }
 ```
 
-Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Hoy sabe hacer las capas de C y de C++; las de Rust, Java, Python y CUDA tienen el formato fijado y llegan después.
+Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Hoy sabe hacer las capas de C y de C++; las de Rust, Java, Python y CUDA tienen el formato fijado y llegan después.
 
 Si una nota no encuentra su línea, la orden falla y te enseña las líneas que hay, pero deja escrito `capas.json`: corriges la nota y no hace falta volver a compilar. Cambiar un texto tampoco obliga a generar nada.
 

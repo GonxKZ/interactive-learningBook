@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { RayosX } from '#dominio/evidencia/evidencia.ts';
 import { abrirEvidencia, EvidenciaInservible } from './evidencia.ts';
-import { buscarRayosX, leerRayosX, revisarRayosX } from './rayosx.ts';
+import { buscarRayosX, leerRayosX, rayosXSinGenerar, revisarRayosX } from './rayosx.ts';
 
 let raiz = '';
 const escribir = async (ruta: string, contenido: string): Promise<void> => {
@@ -79,7 +79,7 @@ describe('revisar los rayos X del repositorio', () => {
     expect(lectura.bien && lectura.carpeta.codigo).toBe('int suma(int a, int b) {\n  return a + b;\n}\n');
   });
 
-  it('sin generar, con el código cambiado o con un capas.json roto, dice qué orden dar', async () => {
+  it('con el código cambiado o con un capas.json roto, dice qué orden dar', async () => {
     await escribir('rayosx/rx-suma/suma.c', '/* suma */\nint suma(int a, int b) { return a + b; }\n');
     expect(await revisarRayosX(raiz)).toEqual([
       'rayosx/rx-suma: capas.json es de una versión anterior (ha cambiado suma.c): vuelve a generarlo con «pnpm rayosx rx-suma»',
@@ -88,10 +88,17 @@ describe('revisar los rayos X del repositorio', () => {
     expect(await revisarRayosX(raiz)).toEqual([
       expect.stringMatching(/^rayosx\/rx-suma: capas\.json no se puede leer \(huella: /u),
     ]);
+  });
+
+  it('de los que no se han generado avisa sin fallar, y del manifiesto sigue protestando', async () => {
+    expect(await rayosXSinGenerar(raiz)).toEqual([]);
     await rm(join(raiz, 'rayosx/rx-suma/capas.json'));
-    expect(await revisarRayosX(raiz)).toEqual([
-      'rayosx/rx-suma: falta capas.json: genéralo con «pnpm rayosx rx-suma»',
+    expect(await revisarRayosX(raiz)).toEqual([]);
+    expect(await rayosXSinGenerar(raiz)).toEqual([
+      'rayosx/rx-suma: falta capas.json, y la página lo deja en obras: «pnpm rayosx rx-suma»',
     ]);
+    await rm(join(raiz, 'rayosx/rx-suma/suma.c'));
+    expect(await revisarRayosX(raiz)).toEqual([expect.stringContaining('falta «suma.c»')]);
   });
 
   it('corregir un texto no obliga a generar nada; cambiar una opción, sí', async () => {

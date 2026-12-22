@@ -27,7 +27,7 @@ Los dos primeros valores salen bien. Después, 1 + 1 pone un 0 en la primera cif
 
 Cada cifra está bien calculada, y aun así el circuito no cuenta, porque cada una vuelve a la entrada en cuanto sale, sin esperar a las demás. Faltan dos cosas que con tus puertas todavía no se pueden hacer, un sitio donde dejar el 8 y una señal que diga cuándo copiarlo.
 
-En junio de 1945, el <Hito id="ms-1945-von-neumann-edvac">informe del EDVAC</Hito>, donde John von Neumann describía cómo tenía que ser una máquina de calcular electrónica, pasó por este mismo punto. Su sumador recibía las cifras de una en una, y de un paso al siguiente solo tenía que guardar el acarreo <F id="von-neumann-1945-edvac" en="§7.3, p. 11" />. Un multiplicador usa las mismas cifras una y otra vez, así que necesita tenerlas guardadas mientras trabaja <F id="von-neumann-1945-edvac" en="§7.4, p. 12" />. El párrafo siguiente propone con qué hacerlo, un elemento que se estimula a sí mismo y que por eso «conservará un estímulo indefinidamente» <F id="von-neumann-1945-edvac" en="§7.5, p. 12" />. Es el mismo cable que acabas de poner, de la salida a la entrada. La diferencia está en lo que se encuentra por el camino, porque aquel elemento repetía lo que le llegaba y tu sumador lo cambia.
+Guardar algo con un cable que vuelve es una idea con años. La usaba ya en junio de 1945 el <Hito id="ms-1945-von-neumann-edvac">informe del EDVAC</Hito>, en el que John von Neumann describía cómo tenía que ser una máquina de calcular electrónica. De un elemento con la salida unida a su entrada dice que «conservará un estímulo indefinidamente» <F id="von-neumann-1945-edvac" en="§7.5, p. 12" />. Tú has puesto el mismo cable y no has guardado nada. La diferencia está en lo que se encuentra por el camino, porque aquel elemento repetía lo que le llegaba y tu sumador lo cambia.
 
 ## Una salida que vuelve a su entrada
 
@@ -43,11 +43,11 @@ Lo que decide es cuántas veces se niega al dar la vuelta. Con un número par de
 
 Que la salida de un circuito vuelva a influir en su entrada se llama <Define id="realimentacion">realimentación</Define>, y deja sin sentido la herramienta con la que has trabajado hasta aquí. En un <T id="circuito-combinacional">circuito combinacional</T>, una tabla de verdad dice qué sale para cada combinación de entradas. El anillo de dos inversores ni siquiera tiene entradas, y puede estar de dos maneras. Para saber cuál es su salida hay que saber qué le pasó antes. A un circuito así se le llama <Define id="circuito-secuencial">circuito secuencial</Define>, y lo que guarda es su <T id="estado">estado</T>, la misma palabra que usaste en <C id="que-es-calcular">Qué es calcular</C> con las plazas del aparcamiento.
 
-Tres años después del informe del EDVAC, Claude Shannon le puso medida a la información. Contó en base dos, llamó bit a la unidad, una palabra que atribuye a John Tukey, y dio como ejemplo de lo que guarda uno un aparato con dos posiciones estables, un relé o un biestable <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />.
+En <C id="transistores-y-puertas">Del interruptor a la puerta</C>, Shannon ponía un relé como ejemplo de algo que guarda un bit. El otro ejemplo de esa misma frase es un biestable <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />, y es lo que vas a construir a partir de este anillo.
 
 <Nota titulo="El anillo que no para también se usa">
 
-Un anillo con un número impar de inversores cambia al ritmo de sus propias puertas, y ese ritmo tiembla un poco. Es la manera más corriente de sacar números al azar dentro de un chip. El manual de RISC-V cuenta que se muestrea el anillo con otro reloj y que lo hacen así AMD, ARM e IBM, y advierte de que la salida puede depender mucho de la temperatura <F id="riscv-2026-isa-spec" en="Scalar Cryptography, «Ring Oscillators»" />.
+El anillo de tres de la mesa sube y baja con un ritmo clavado, porque allí todas las puertas tardan lo mismo. En un chip el ritmo tiembla, y el temblor se acumula vuelta tras vuelta. Si miras el cable de tarde en tarde, no hay manera de saber si lo encontrarás alto o bajo. De ahí se sacan números al azar, y es la forma más corriente de hacerlo dentro de un chip. Hay que vigilarlo, porque lo que sale puede depender mucho de la temperatura <F id="riscv-2026-isa-spec" en="Scalar Cryptography, «Ring Oscillators»" />.
 
 </Nota>
 
@@ -188,7 +188,7 @@ El <Define id="reloj">reloj</Define> de un circuito es una señal que sube y baj
 
 El anillo de tres inversores ya sube y baja solo, pero su ritmo cambia con la temperatura. Lo que se busca es un ritmo que no dependa de las puertas, y se saca de un cristal que vibra siempre igual, como el péndulo de un reloj de pared. El de una placa que se usa para enseñar, con un microcontrolador TM4C123, vibra 16 millones de veces por segundo y se equivoca como mucho en 50 millonésimas, unos cuatro segundos al día <F id="valvano-2014-ebook-c10-fsm" en="§10.2" />.
 
-Ese cristal se queda corto para el procesador, que en esa placa funciona a 80 millones de ciclos por segundo. Del 16 al 80 se llega con otra realimentación. Un oscilador rápido, cuyo ritmo se puede ajustar con una tensión, da 400 millones de vueltas por segundo. Un contador se queda con una de cada 25, que son 16 millones, y un circuito las compara con las del cristal. Si van atrasadas, sube la tensión, y si van adelantadas, la baja. El oscilador rápido acaba siguiendo al cristal, y de sus 400 millones se toma una vuelta de cada cinco <F id="valvano-2014-ebook-c10-fsm" en="§10.1" />. El conjunto se llama PLL, por las siglas inglesas de lazo de seguimiento de fase, y lo llevan la mayoría de los microcontroladores <F id="valvano-2014-ebook-c10-fsm" en="§10.1" />.
+Ese cristal se queda corto para el procesador, que en esa placa funciona a 80 millones de ciclos por segundo. Hay que multiplicar por cinco, y con puertas solo sabes contar y comparar. Basta con eso si tienes además un oscilador rápido al que se le pueda meter prisa o frenar con una tensión. Cuentas cuántas vueltas da en cada una del cristal, y según falten o sobren le subes la tensión o se la bajas. Es realimentación otra vez, con un cristal que no se mueve de su sitio y un oscilador que lo persigue. En esa placa el rápido va a 400 millones, 25 vueltas por cada una del cristal, y el procesador usa una de cada cinco. El conjunto se llama PLL, por las siglas inglesas de lazo de seguimiento de fase, y lo llevan la mayoría de los microcontroladores <F id="valvano-2014-ebook-c10-fsm" en="§10.1" />.
 
 El tiempo entre un flanco de subida y el siguiente es un <Define id="ciclo-de-reloj">ciclo de reloj</Define>. Se puede decir cuánto dura, que es el periodo, o cuántos caben en un segundo, que es la frecuencia y se mide en hercios. Cada número es el inverso del otro.
 
@@ -277,7 +277,7 @@ Lo que tarda una suma depende de los números, y por eso un circuito con el relo
 
 Por eso quien sube la frecuencia de su procesador por encima de lo que dice el fabricante no se queda tranquilo con que el ordenador arranque. Le hace trabajar horas, con cuentas de todas clases, a ver si aparece la que falla.
 
-En 1980, David Patterson y David Ditzel usaron este argumento contra los procesadores con instrucciones cada vez más complicadas. Una instrucción de más puede añadir puertas al camino crítico, y entonces el ciclo se alarga para todas las demás. Si quitarla acorta el ciclo un 10 %, ponerla tendría que acelerar la máquina más de un 10 % para que mereciera la pena <F id="patterson-ditzel-1980-case-for-risc" en="«RISC and VLSI», «Speed», p. 29" />.
+Supón ahora que a la ALU le añades una operación, y que el multiplexor que la elige mete dos puertas más en el camino crítico. El ciclo pasa de 15 pasos a 17. Es un 13 % más, y lo pagan todas las sumas, también las de los programas que no usan nunca la operación nueva. Para no salir perdiendo, los programas tendrían que acabar en casi un 12 % menos de ciclos. Con este argumento defendieron David Patterson y David Ditzel, en 1980, los procesadores con pocas instrucciones y sencillas <F id="patterson-ditzel-1980-case-for-risc" en="«RISC and VLSI», «Speed», p. 29" />.
 
 Si quieres un reloj más rápido tienes que acortar el camino, y hay dos maneras. Una es hacer la misma cuenta con menos puertas seguidas, como los sumadores de <C id="sumar-con-puertas">De la puerta a la suma</C> que se adelantan al acarreo. La otra es partir el camino por la mitad con un registro y hacer la cuenta en dos ciclos cortos. Parece que no se gana nada, y es la idea que mueve todos los procesadores rápidos (<C id="segmentacion">La cadena de montaje</C>).
 
@@ -369,10 +369,7 @@ Lo mínimo es el anillo de dos inversores, que son cuatro transistores. El probl
 
 <Lamina id="lam-celda-sram-de-seis-transistores" recorrido="leer" />
 
-Un cable horizontal, la línea de palabra, enciende los dos transistores de acceso de todas las celdas de su fila. Dos cables verticales, las líneas de bit, recorren la columna, y llevan uno el bit y otro su contrario:
-
-- Para leer se sube la línea de palabra, y cada celda de la fila deja ver su bit y el contrario en las líneas de su columna.
-- Para escribir se pone primero el bit nuevo en una línea y su contrario en la otra, y luego se sube la línea de palabra. Los circuitos que empujan esas líneas son más fuertes que los cuatro transistores de la celda, y el anillo cae del lado que le mandan.
+En los dos casos se empieza por la línea de palabra, el cable horizontal. Al subirla se encienden los transistores de acceso de toda la fila, y cada anillo queda unido a los dos cables verticales de su columna, las líneas de bit, una para Q y otra para Q̄. Lo que pase después depende de quién tire más. Si nadie sujeta las líneas de bit, manda el anillo y las va llevando hacia lo que guarda, que es leer. Si un circuito de fuera las sujeta con un bit y su contrario, mandan ellas, y el anillo cae del lado que le dicen. Eso es escribir <F id="drepper-2007-memory" en="§2.1.1, p. 5" />.
 
 Escribir aquí es ganarles un pulso a dos inversores, algo que con puertas sueltas nos habría parecido un cortocircuito. El tamaño de cada transistor se elige para que ese pulso lo gane quien escribe, y para que con leer no baste para darle la vuelta a la celda.
 
@@ -513,35 +510,35 @@ Cambia `q0` y, dos líneas después, `q1` ya lee el valor nuevo. Los biestables 
 
 </Ejercicio>
 
-<Ejercicio id="semaforo-con-puertas" titulo="Un semáforo sin programa" tipo="diseno">
+<Ejercicio id="puente-con-puertas" titulo="Un puente de un solo carril" tipo="diseno">
 
-En un cruce de dos calles de un solo sentido, una que va al norte y otra al este, hay un sensor en cada una que vale 1 si espera algún coche. Este es el comportamiento que se quiere <F id="valvano-2014-ebook-c10-fsm" en="ejemplo 10.1 y tabla 10.2" />:
+Por un puente estrecho solo se puede pasar en un sentido cada vez. A un lado está el pueblo y al otro, el molino. En cada entrada hay un disco, que se pone verde o rojo, y un sensor, que vale 1 si espera algún coche. Antes de cambiar de sentido hay que cerrar las dos entradas y dejar que el puente se vacíe:
 
-- Con el norte en verde, si espera alguien en el este se pasa a ámbar, y si no, se sigue en verde.
-- Con el este en verde, lo mismo mirando al norte.
-- Del ámbar de una calle se pasa siempre al verde de la otra.
+- Con el pueblo en verde, si espera alguien en el molino se cierran las dos entradas. Si no espera nadie, el pueblo sigue en verde.
+- Con el molino en verde, lo mismo mirando al pueblo.
+- Con el puente ya vacío, se abre la entrada a la que no le tocó antes.
 
-Diseña el circuito. ¿Cuántos biestables hacen falta? ¿Qué puertas calculan el estado siguiente? ¿Cómo se encienden las seis luces? ¿Es una máquina de Moore o de Mealy, y qué pasaría con la otra?
+Diseña el circuito. ¿Cuántos biestables hacen falta? ¿Qué puertas calculan el estado siguiente? ¿Cómo se encienden los cuatro colores? ¿Es una máquina de Moore o de Mealy, y qué pasaría con la otra?
 
 <Pista>
 
-Elige bien los números de los estados. Si el norte en verde es 00, su ámbar 01, el este en verde 10 y su ámbar 11, la cifra de la izquierda dice qué calle manda y la de la derecha, si está en ámbar.
+Elige bien los números de los estados. Si el pueblo en verde es 00, vaciarse después 01, el molino en verde 10 y vaciarse después 11, la primera cifra dice de quién es el turno y la segunda, si el puente se está vaciando.
 
 </Pista>
 
 <Solucion>
 
-Hay cuatro estados y dos biestables. Con esos números, la cifra de la izquierda cambia solo al salir de un ámbar, o sea, cuando la de la derecha es 1, y el dato que copia es $e_1$ O-exclusiva $e_0$. La de la derecha pasa a 1 solo desde un verde y si espera alguien en la otra calle, y a qué sensor hay que mirar lo dice $e_1$, que hace de mando de un multiplexor.
+Hay cuatro estados y dos biestables. La primera cifra, $e_1$, cambia solo cuando el puente acaba de vaciarse, o sea, cuando $e_0$ es 1, y el dato que copia es $e_1$ O-exclusiva $e_0$. La segunda, $e_0$, pasa a 1 solo si hay una entrada en verde y espera alguien en la otra. A qué sensor hay que mirar lo dice $e_1$, que hace de mando de un multiplexor.
 
-<Codigo ejemplo="circuitos-con-memoria/semaforo" archivo="semaforo.c" />
+<Codigo ejemplo="circuitos-con-memoria/puente" archivo="puente.c" />
 
-<Salida ejemplo="circuitos-con-memoria/semaforo" paso="ejecutar" />
+<Salida ejemplo="circuitos-con-memoria/puente" paso="ejecutar" />
 
-Para las luces, un decodificador de dos entradas da una línea por estado, y cada luz se enciende con una o con varias de esas líneas. El rojo del este, por ejemplo, está encendido en los dos estados del norte.
+Para los colores, un decodificador de dos entradas da una línea por estado. El verde del pueblo es la primera línea, el del molino es la tercera, y cada rojo es el contrario del verde de su entrada. Mientras el puente se vacía, los dos están en rojo sin que haya que pensarlo aparte.
 
-Es una máquina de Moore, porque las luces dependen solo del estado. Con una de Mealy, el verde se apagaría en el mismo instante en que un coche pisara el sensor de la otra calle, y un sensor que fallara haría parpadear los semáforos.
+Es una máquina de Moore, porque los colores dependen solo del estado. Con una de Mealy, el verde del pueblo se apagaría en el mismo instante en que un coche pisara el sensor del molino, y un sensor que fallara haría parpadear los discos.
 
-Queda fuera cuánto dura cada luz. Si quieres 30 segundos de verde y 5 de ámbar, puedes usar un reloj de un flanco cada 5 segundos y repetir seis veces cada estado verde. Son catorce estados, y cuatro biestables en vez de dos.
+Queda fuera cuánto dura cada cosa. Si el puente tarda 10 segundos en vaciarse y cada verde tiene que durar por lo menos 40, puedes usar un reloj con un flanco cada 10 segundos y poner cuatro estados seguidos por cada verde. Son diez estados, y cuatro biestables en vez de dos.
 
 </Solucion>
 

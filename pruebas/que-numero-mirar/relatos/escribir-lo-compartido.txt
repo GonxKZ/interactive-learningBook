@@ -1,0 +1,82 @@
+[maquina] La máquina · 684 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 584 MiB; Disponible (MemAvailable): 684 MiB
+— La copia 2 escribe en el trozo 1 de su tabla
+  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-2, trozo-11, trozo-1, grupo)
+— La copia 2 escribe en el trozo 2 de su tabla
+  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-2, trozo-12, trozo-2, grupo)
+— La copia 2 escribe en el trozo 3 de su tabla
+  La copia 2 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-2, trozo-13, trozo-3, grupo)
+— La copia 3 escribe en el trozo 1 de su tabla
+  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-3, trozo-14, trozo-1, grupo)
+— La copia 3 escribe en el trozo 2 de su tabla
+  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-3, trozo-15, trozo-2, grupo)
+— La copia 3 escribe en el trozo 3 de su tabla
+  La copia 3 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-3, trozo-16, trozo-3, grupo)
+
+[maquina] La máquina · 624 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 524 MiB; Disponible (MemAvailable): 624 MiB
+  [grupo] El grupo de control · 276 MiB de los que haya · Suma lo que gastan sus procesos, cada trozo una sola vez, y los archivos que han leído. Es lo que se compara con el máximo. · Programas (anon): 176 MiB; Archivos (file): 100 MiB
+    [proceso-1] Copia 1 · 104 MiB residentes · La residente cuenta entero todo lo que ve. La proporcional divide cada trozo entre quienes lo ven. La única cuenta solo lo que no ve nadie más. · Residente (Rss): 104 MiB; Proporcional (Pss): 36,5 MiB; Única (Private): 4 MiB
+      → apunta trozo-1: Lo comparte con otras copias.
+      → apunta trozo-2: Lo comparte con otras copias.
+      → apunta trozo-3: Lo comparte con otras copias.
+      → apunta trozo-4: Lo comparte con otras copias.
+      → apunta trozo-5: Lo comparte con otras copias.
+      → apunta trozo-6: Lo comparte con otras copias.
+      → apunta trozo-7: Lo comparte con otras copias.
+      → apunta trozo-8: Lo comparte con otras copias.
+      → apunta trozo-9: Lo comparte con otras copias.
+      → apunta trozo-10: Lo comparte con otras copias.
+    [proceso-2] Copia 2 · 104 MiB residentes · La residente cuenta entero todo lo que ve. La proporcional divide cada trozo entre quienes lo ven. La única cuenta solo lo que no ve nadie más. · Residente (Rss): 104 MiB; Proporcional (Pss): 51,5 MiB; Única (Private): 34 MiB
+      → apunta trozo-11: Solo lo ve esta copia.
+      → apunta trozo-12: Solo lo ve esta copia.
+      → apunta trozo-13: Solo lo ve esta copia.
+      → apunta trozo-4: Lo comparte con otras copias.
+      → apunta trozo-5: Lo comparte con otras copias.
+      → apunta trozo-6: Lo comparte con otras copias.
+      → apunta trozo-7: Lo comparte con otras copias.
+      → apunta trozo-8: Lo comparte con otras copias.
+      → apunta trozo-9: Lo comparte con otras copias.
+      → apunta trozo-10: Lo comparte con otras copias.
+    [proceso-3] Copia 3 · 104 MiB residentes · La residente cuenta entero todo lo que ve. La proporcional divide cada trozo entre quienes lo ven. La única cuenta solo lo que no ve nadie más. · Residente (Rss): 104 MiB; Proporcional (Pss): 51,5 MiB; Única (Private): 34 MiB
+      → apunta trozo-14: Solo lo ve esta copia.
+      → apunta trozo-15: Solo lo ve esta copia.
+      → apunta trozo-16: Solo lo ve esta copia.
+      → apunta trozo-4: Lo comparte con otras copias.
+      → apunta trozo-5: Lo comparte con otras copias.
+      → apunta trozo-6: Lo comparte con otras copias.
+      → apunta trozo-7: Lo comparte con otras copias.
+      → apunta trozo-8: Lo comparte con otras copias.
+      → apunta trozo-9: Lo comparte con otras copias.
+      → apunta trozo-10: Lo comparte con otras copias.
+    [proceso-4] Copia 4 · 104 MiB residentes · La residente cuenta entero todo lo que ve. La proporcional divide cada trozo entre quienes lo ven. La única cuenta solo lo que no ve nadie más. · Residente (Rss): 104 MiB; Proporcional (Pss): 36,5 MiB; Única (Private): 4 MiB
+      → apunta trozo-1: Lo comparte con otras copias.
+      → apunta trozo-2: Lo comparte con otras copias.
+      → apunta trozo-3: Lo comparte con otras copias.
+      → apunta trozo-4: Lo comparte con otras copias.
+      → apunta trozo-5: Lo comparte con otras copias.
+      → apunta trozo-6: Lo comparte con otras copias.
+      → apunta trozo-7: Lo comparte con otras copias.
+      → apunta trozo-8: Lo comparte con otras copias.
+      → apunta trozo-9: Lo comparte con otras copias.
+      → apunta trozo-10: Lo comparte con otras copias.
+    [trozo-1] Un trozo de la tabla · lo ven 2 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 5 MiB en la proporcional y nada en la única.
+    [trozo-2] Un trozo de la tabla · lo ven 2 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 5 MiB en la proporcional y nada en la única.
+    [trozo-3] Un trozo de la tabla · lo ven 2 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 5 MiB en la proporcional y nada en la única.
+    [trozo-4] Un trozo de la tabla · lo ven 4 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 2,5 MiB en la proporcional y nada en la única.
+    [trozo-5] Un trozo de la tabla · lo ven 4 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 2,5 MiB en la proporcional y nada en la única.
+    [trozo-6] Un trozo de la tabla · lo ven 4 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 2,5 MiB en la proporcional y nada en la única.
+    [trozo-7] Un trozo de la tabla · lo ven 4 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 2,5 MiB en la proporcional y nada en la única.
+    [trozo-8] Un trozo de la tabla · lo ven 4 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 2,5 MiB en la proporcional y nada en la única.
+    [trozo-9] Un trozo de la tabla · lo ven 4 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 2,5 MiB en la proporcional y nada en la única.
+    [trozo-10] Un trozo de la tabla · lo ven 4 procesos · Son 10 MiB de memoria física, una sola vez. A cada proceso le suman 10 en la residente, 2,5 MiB en la proporcional y nada en la única.
+    [trozo-11] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [trozo-12] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [trozo-13] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [trozo-14] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [trozo-15] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [trozo-16] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [archivos] Archivos leídos · 100 MiB · La caché de páginas. Se apunta al grupo que la trajo, aunque el proceso que leyó el archivo ya no exista. Es lo primero que el sistema suelta cuando falta sitio.
+[preguntas] Qué quieres saber · cuatro preguntas · Cada pregunta tiene su cifra, y las cuatro son distintas.
+  [pregunta-cerrar] ¿Cuánto recupero si cierro una? · 4 MiB · La memoria única de la copia que vayas a cerrar, la suma de sus campos Private. Aquí, la de la última que se abrió.
+  [pregunta-entre-todas] ¿Cuánto gastan entre todas? · 176 MiB · La suma de las proporcionales, porque así cada trozo compartido se cuenta una vez. Sumar residentes lo cuenta tantas veces como copias haya.
+  [pregunta-otra-mas] ¿Cuánto costaría otra copia? · 4 MiB · Lo que será solo suyo. Si ya hay dos o más abiertas, es la memoria única de una que no haya escrito en la tabla. La primera paga además la tabla.
+  [pregunta-cuantas-caben] ¿Cuántas copias más caben? · 156 más · Lo que queda hasta el máximo del grupo o hasta agotar la memoria disponible, dividido entre lo que cuesta cada copia nueva. Los archivos leídos no quitan sitio.

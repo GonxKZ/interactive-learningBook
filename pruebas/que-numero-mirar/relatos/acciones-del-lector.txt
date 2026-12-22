@@ -1,0 +1,49 @@
+[maquina] La máquina · 772 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 672 MiB; Disponible (MemAvailable): 772 MiB
+— Se cierra la copia 7
+  No hay ninguna copia 7 abierta. ()
+— La copia 7 escribe en el trozo 1 de su tabla
+  No hay ninguna copia 7 abierta. ()
+— La copia 1 escribe en el trozo 6 de su tabla
+  La tabla no tiene ese trozo. ()
+— La copia 1 escribe en el trozo 1 de su tabla
+  La copia 1 escribe en un trozo que compartía. El sistema le da uno para ella sola, y los demás siguen viendo el de antes. (proceso-1, trozo-3, trozo-1, grupo)
+— La copia 1 escribe en el trozo 1 de su tabla
+  La copia 1 ya era la única que veía ese trozo. Escribe en él y no gasta nada más. ()
+— El programa lee 0 MiB de archivos
+  No hay nada que leer. ()
+— El programa lee 900 MiB de archivos
+  El programa lee 900 MiB. El sistema guarda lo leído por si alguien lo vuelve a pedir, y el grupo tiene ahora 762 MiB de archivos. Los 238 MiB más antiguos han dejado su sitio. (archivos, grupo, maquina)
+— Se quita el máximo del grupo
+  El grupo ya estaba así. ()
+— Se pone un máximo de 200 MiB al grupo
+  El grupo no podrá pasar de 200 MiB. Para hacer sitio, el sistema olvida 600 MiB de archivos. (grupo, archivos, maquina)
+— Se abre otra copia del programa
+  La copia 3 arranca. Comparte la tabla de la copia 1 y gasta 4 MiB, lo que es solo suyo. Para hacer sitio, el sistema olvida 4 MiB de archivos. (proceso-3, maquina, grupo, archivos)
+— Se pone un máximo de 40 MiB al grupo
+  El grupo no podrá pasar de 40 MiB. Para hacer sitio, el sistema olvida 158 MiB de archivos. (grupo, archivos, maquina)
+  No cabe ni olvidando los archivos. El sistema mata la copia 3, que tenía 24 MiB residentes, y recupera 4 MiB. (proceso-3, grupo, maquina)
+— La copia 2 escribe en el trozo 2 de su tabla
+  Hacen falta 10 MiB y quedan 2 MiB, aunque se olviden todos los archivos. En un sistema de verdad moriría algún proceso, y aquí la operación no se hace. ()
+— Se pone un máximo de 30 MiB al grupo
+  El grupo no podrá pasar de 30 MiB. (grupo)
+  No cabe ni olvidando los archivos. El sistema mata la copia 2, que tenía 24 MiB residentes, y recupera 14 MiB. (proceso-2, grupo, maquina)
+— Se quita el máximo del grupo
+  El grupo se queda sin máximo. Solo lo limita la memoria de la máquina. (grupo)
+— Se cierra la copia 1
+  La copia 1 termina y quedan disponibles 24 MiB más. Su memoria única decía 24 MiB, la proporcional 24 MiB y la residente 24 MiB. (proceso-1, maquina, grupo)
+— Se abre otra copia del programa
+  La copia 4 arranca. Carga la tabla entera y gasta 24 MiB. (proceso-4, maquina, grupo)
+
+[maquina] La máquina · 776 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 776 MiB; Disponible (MemAvailable): 776 MiB
+  [grupo] El grupo de control · 24 MiB de los que haya · Suma lo que gastan sus procesos, cada trozo una sola vez, y los archivos que han leído. Es lo que se compara con el máximo. · Programas (anon): 24 MiB; Archivos (file): 0 MiB
+    [proceso-4] Copia 4 · 24 MiB residentes · La residente cuenta entero todo lo que ve. La proporcional divide cada trozo entre quienes lo ven. La única cuenta solo lo que no ve nadie más. · Residente (Rss): 24 MiB; Proporcional (Pss): 24 MiB; Única (Private): 24 MiB
+      → apunta trozo-4: Solo lo ve esta copia.
+      → apunta trozo-5: Solo lo ve esta copia.
+    [trozo-4] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [trozo-5] Un trozo de la tabla · lo ve un proceso · Son 10 MiB de memoria física que se liberarán cuando ese proceso termine.
+    [archivos] Archivos leídos · 0 MiB · La caché de páginas. Se apunta al grupo que la trajo, aunque el proceso que leyó el archivo ya no exista. Es lo primero que el sistema suelta cuando falta sitio.
+[preguntas] Qué quieres saber · cuatro preguntas · Cada pregunta tiene su cifra, y las cuatro son distintas.
+  [pregunta-cerrar] ¿Cuánto recupero si cierro una? · 24 MiB · La memoria única de la copia que vayas a cerrar, la suma de sus campos Private. Aquí, la de la última que se abrió.
+  [pregunta-entre-todas] ¿Cuánto gastan entre todas? · 24 MiB · La suma de las proporcionales, porque así cada trozo compartido se cuenta una vez. Sumar residentes lo cuenta tantas veces como copias haya.
+  [pregunta-otra-mas] ¿Cuánto costaría otra copia? · 4 MiB · Lo que será solo suyo. Si ya hay dos o más abiertas, es la memoria única de una que no haya escrito en la tabla. La primera paga además la tabla.
+  [pregunta-cuantas-caben] ¿Cuántas copias más caben? · 194 más · Lo que queda hasta el máximo del grupo o hasta agotar la memoria disponible, dividido entre lo que cuesta cada copia nueva. Los archivos leídos no quitan sitio.

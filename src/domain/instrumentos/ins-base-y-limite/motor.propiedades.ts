@@ -2,7 +2,8 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDeRepartos } from './instrumento.ts';
-import type { Accion } from './motor.ts';
+import { motor } from './motor.ts';
+import type { Accion, Estado, Suceso } from './motor.ts';
 import { KIB, MEMORIA, PAGINA, SISTEMA, colocar, cuentas, traducir, tramosDe, trozosDe } from './reparto.ts';
 import type { Esquema, Programa, Zona } from './reparto.ts';
 
@@ -37,6 +38,55 @@ function llenar(esquema: Esquema, lista: readonly Programa[]): readonly Zona[] {
 }
 
 const ESQUEMAS = ['entero', 'segmentos', 'paginas'] as const;
+
+/** Da una orden y deja que acabe. */
+function mandar(estado: Estado, orden: Accion): [Estado, readonly Suceso[]] {
+  let { estado: actual, sucesos: todos } = motor.reducir(estado, orden);
+  while (actual.tarea !== null) {
+    const { estado: nuevo, sucesos } = motor.reducir(actual, { tipo: 'seguir' });
+    actual = nuevo;
+    todos = [...todos, ...sucesos];
+  }
+  return [actual, todos];
+}
+
+const ordenes = fc.array(
+  fc.oneof(
+    { weight: 5, arbitrary: fc.record({ tipo: fc.constant('cargar' as const), cual: fc.nat(7) }) },
+    { weight: 3, arbitrary: fc.record({ tipo: fc.constantFrom('descargar', 'mudar'), cual: fc.nat(7) }) },
+    { weight: 1, arbitrary: fc.record({ tipo: fc.constant('compactar' as const), cual: fc.constant(0) }) },
+  ),
+  { minLength: 6, maxLength: 24 },
+);
+const muchos: fc.Arbitrary<readonly Programa[]> = fc
+  .array(fc.record({ codigo: tamano, monton: tamano, pila: tamano }), { minLength: 8, maxLength: 8 })
+  .map((lista) => lista.map((programa, i) => ({ id: `p${i}`, ...programa })));
+
+describe('cualquier historia', () => {
+  test.prop([fc.constantFrom(...ESQUEMAS), muchos, ordenes])(
+    'lo que se dice de la memoria libre es lo que se ve en la RAM, y «No cabe» solo se lee si no cabe',
+    (esquema, lista, historia) => {
+      let estado = motor.iniciar({ esquema, conLimite: true, programas: lista, guion: [] });
+      for (const { tipo, cual } of historia) {
+        const [nuevo, sucesos] = mandar(
+          estado,
+          tipo === 'compactar' ? { tipo } : { tipo, programa: `p${cual}` },
+        );
+        estado = nuevo;
+        const { libre } = cuentas(estado.zonas);
+        for (const suceso of sucesos) {
+          if (suceso.tipo === 'no-cabe') expect(suceso.libre + suceso.quita).toBe(libre);
+          if (suceso.tipo === 'faltan-marcos') expect(suceso.hay * PAGINA).toBe(libre);
+        }
+        for (const { id } of lista) {
+          if (motor.examinar(estado, id)?.valor !== 'No cabe') continue;
+          const [, alCargarlo] = mandar(estado, { tipo: 'cargar', programa: id });
+          expect(alCargarlo.at(-1)?.tipo).toBe(esquema === 'paginas' ? 'faltan-marcos' : 'no-cabe');
+        }
+      }
+    },
+  );
+});
 
 describe('cualquier reparto', () => {
   test.prop([fc.constantFrom(...ESQUEMAS), programas])(

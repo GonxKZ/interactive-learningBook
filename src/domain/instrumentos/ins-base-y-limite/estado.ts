@@ -43,11 +43,17 @@ export interface Acceso extends Omit<Traduccion, 'fallo'> {
   readonly cae: string | null;
 }
 
+/** Un trozo con un hueco justo debajo, y dónde empieza ese hueco. */
+export interface Bajada {
+  readonly zona: Zona;
+  readonly hasta: number;
+}
+
 export type Tarea =
   /** `puestos` es cuántos trozos del programa ya están en la RAM. */
   | { readonly tipo: 'cargar'; readonly programa: string; readonly puestos: number }
   | { readonly tipo: 'acceder' }
-  | { readonly tipo: 'compactar'; readonly copiados: number };
+  | { readonly tipo: 'compactar'; readonly copiados: number; readonly siguiente: Bajada };
 
 export interface Estado {
   readonly esquema: Esquema;
@@ -59,7 +65,7 @@ export interface Estado {
   readonly tarea: Tarea | null;
   /** El último acceso, terminado o no. */
   readonly acceso: Acceso | null;
-  /** Programas que se han querido cargar y no han cabido. */
+  /** Programas que se han querido cargar y no han cabido. Puede que ahora sí quepan. */
   readonly rechazados: readonly string[];
   /** Bytes que se han copiado para mover cosas de sitio. */
   readonly copiados: number;
@@ -73,6 +79,8 @@ export type Motivo =
   | 'ocupado'
   | 'sin-sitio'
   | 'no-hace-falta'
+  /** Con páginas, los huecos separados no estorban. */
+  | 'huecos-sueltos'
   | 'nada-pendiente';
 
 export type Suceso =
@@ -99,6 +107,15 @@ export type Suceso =
       readonly pide: number;
       readonly libre: number;
       readonly mayorHueco: number;
+      /** Bytes de este programa que ya estaban puestos y se quitan. */
+      readonly quita: number;
+    }
+  /** Con páginas se sabe antes de empezar, porque basta con contar. */
+  | {
+      readonly tipo: 'faltan-marcos';
+      readonly programa: string;
+      readonly pide: number;
+      readonly hay: number;
     }
   | { readonly tipo: 'descarga'; readonly programa: string; readonly libera: number }
   | {

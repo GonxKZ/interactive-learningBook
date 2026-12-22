@@ -131,7 +131,7 @@ const sitioQueNadieUsa: Escena = {
       (entero.estado.rechazados.length === 0 ? 1 : 0) + (segmentos.estado.rechazados.length === 0 ? 2 : 0),
     explicacion: ([entero, segmentos]) => {
       const usan = segmentos.estado.zonas.reduce((suma, { usados }) => suma + usados, 0);
-      return `Entre los cinco usan ${kib(usan)}, y hay sitio de sobra. Con una sola base, cada uno se lleva además el hueco que tiene entre el montón y la pila, y ${entero.estado.rechazados.length === 1 ? 'el último se queda fuera' : 'no caben todos'}.`;
+      return `Entre los cinco usan ${kib(usan)}, y hay sitio de sobra. Con una sola base, cada uno se lleva además los huecos que tiene por dentro, y ${entero.estado.rechazados.length === 1 ? 'el último se queda fuera' : 'no caben todos'}.`;
     },
   },
 };
@@ -195,7 +195,7 @@ const conPaginas: Escena = {
   id: 'con-paginas',
   titulo: 'Páginas repartidas por toda la RAM',
   invitacion:
-    'El dibujo ha ido a parar a los marcos que había libres. Sigue sus cuatro peticiones y busca en su tabla la entrada de cada una.',
+    'El dibujo ha ido a parar a los marcos que había libres. Sigue sus cuatro peticiones y busca en su tabla la línea de cada una.',
   configuracion: {
     esquema: 'paginas',
     conLimite: true,
@@ -211,7 +211,7 @@ const libre: Escena = {
   id: 'libre',
   titulo: 'A tu manera',
   invitacion:
-    'Elige el reparto, carga y descarga programas, múdalos y pide las direcciones que quieras. Intenta dejar fuera a uno que cabría.',
+    'Carga y descarga programas, junta los huecos y pide las direcciones que quieras. Intenta dejar fuera a uno que cabría.',
   configuracion: {
     esquema: 'segmentos',
     conLimite: true,

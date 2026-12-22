@@ -3,8 +3,19 @@
  * procesador que traduce cada dirección con lo que ese reparto le ha dejado apuntado.
  */
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import type { Acceso, Accion, Configuracion, Estado, Motivo, Orden, Suceso, Tarea } from './estado.ts';
-import { describir, narrar } from './textos.ts';
+import type {
+  Acceso,
+  Accion,
+  Bajada,
+  Configuracion,
+  Estado,
+  Motivo,
+  Orden,
+  Suceso,
+  Tarea,
+} from './estado.ts';
+import { narrar } from './narracion.ts';
+import { describir } from './textos.ts';
 import { examinar, piezas } from './piezas.ts';
 import {
   DIRECCIONES,
@@ -39,6 +50,9 @@ const listaDe = (trozo: Trozo): readonly Omit<Zona, 'base'>[] => ('tamano' in tr
 
 const suma = (numeros: readonly number[]): number => numeros.reduce((total, numero) => total + numero, 0);
 
+const ocupa = (estado: Estado, programa: string): number =>
+  suma(estado.zonas.filter((zona) => zona.programa === programa).map(({ tamano }) => tamano));
+
 function trozosDelPrograma(estado: Estado, programa: string): readonly Trozo[] {
   const encontrado = estado.programas.find(({ id }) => id === programa);
   return encontrado === undefined ? [] : trozosDe(estado.esquema, encontrado);
@@ -47,7 +61,6 @@ function trozosDelPrograma(estado: Estado, programa: string): readonly Trozo[] {
 // — Cargar —————————————————————————————————————————————————————————————————
 
 function empezarACargar(estado: Estado, programa: string): Paso {
-  if (!existe(estado, programa)) return noProcede(estado, 'no-existe', programa);
   if (estaCargado(estado, programa)) return noProcede(estado, 'ya-cargado', programa);
   const pide = trozosDelPrograma(estado, programa).map((trozo) =>
     'tamano' in trozo ? trozo.tamano : trozo.length,
@@ -63,33 +76,40 @@ function empezarACargar(estado: Estado, programa: string): Paso {
   };
 }
 
+/** Se queda fuera, y lo que ya se hubiera puesto de él se quita. */
+const rechazar = (estado: Estado, programa: string, suceso: Suceso): Paso => ({
+  estado: {
+    ...estado,
+    zonas: estado.zonas.filter((zona) => zona.programa !== programa),
+    tarea: null,
+    rechazados: [...estado.rechazados, programa],
+  },
+  sucesos: [suceso],
+});
+
 function seguirCargando(estado: Estado, { programa, puestos }: Extract<Tarea, { tipo: 'cargar' }>): Paso {
   const trozos = trozosDelPrograma(estado, programa);
   const trozo = trozos[puestos];
   if (trozo === undefined) return { estado: { ...estado, tarea: null }, sucesos: [] };
+  if (estado.esquema === 'paginas' && puestos === 0) {
+    const pide = trozos.flatMap(listaDe).length;
+    const hay = cuentas(estado.zonas).libre / PAGINA;
+    if (pide > hay) return rechazar(estado, programa, { tipo: 'faltan-marcos', programa, pide, hay });
+  }
   const lista = listaDe(trozo);
   const tramo = lista[0]?.tramo ?? 'espacio';
   const zonas = colocar(estado.zonas, trozo);
   if (zonas === null) {
     const { libre, mayorHueco } = cuentas(estado.zonas);
-    return {
-      estado: {
-        ...estado,
-        zonas: estado.zonas.filter((zona) => zona.programa !== programa),
-        tarea: null,
-        rechazados: [...estado.rechazados, programa],
-      },
-      sucesos: [
-        {
-          tipo: 'no-cabe',
-          programa,
-          tramo,
-          pide: suma(lista.map(({ tamano }) => tamano)),
-          libre,
-          mayorHueco,
-        },
-      ],
-    };
+    return rechazar(estado, programa, {
+      tipo: 'no-cabe',
+      programa,
+      tramo,
+      pide: suma(lista.map(({ tamano }) => tamano)),
+      libre,
+      mayorHueco,
+      quita: ocupa(estado, programa),
+    });
   }
   const nuevas = zonas.slice(estado.zonas.length);
   const coloca: Suceso = {
@@ -121,10 +141,9 @@ function seguirCargando(estado: Estado, { programa, puestos }: Extract<Tarea, { 
 
 function descargar(estado: Estado, programa: string): Paso {
   if (!estaCargado(estado, programa)) return noProcede(estado, 'sin-cargar', programa);
-  const libera = suma(estado.zonas.filter((zona) => zona.programa === programa).map(({ tamano }) => tamano));
   return {
     estado: { ...estado, zonas: estado.zonas.filter((zona) => zona.programa !== programa), acceso: null },
-    sucesos: [{ tipo: 'descarga', programa, libera }],
+    sucesos: [{ tipo: 'descarga', programa, libera: ocupa(estado, programa) }],
   };
 }
 
@@ -230,8 +249,8 @@ function mudar(estado: Estado, programa: string): Paso {
   };
 }
 
-/** La primera zona, de abajo arriba, que tiene un hueco justo debajo, y dónde empieza ese hueco. */
-function primeraQueBaja(zonas: readonly Zona[]): { readonly zona: Zona; readonly hasta: number } | null {
+/** La primera zona, de abajo arriba, que tiene un hueco justo debajo. */
+function primeraQueBaja(zonas: readonly Zona[]): Bajada | null {
   let hasta = SISTEMA;
   for (const zona of zonas.toSorted((una, otra) => una.base - otra.base)) {
     if (zona.base > hasta) return { zona, hasta };
@@ -241,47 +260,36 @@ function primeraQueBaja(zonas: readonly Zona[]): { readonly zona: Zona; readonly
 }
 
 function empezarACompactar(estado: Estado): Paso {
-  if (estado.esquema === 'paginas' || primeraQueBaja(estado.zonas) === null) {
-    return noProcede(estado, 'no-hace-falta');
-  }
-  return bajarUna({ ...estado, acceso: null }, 0);
+  if (estado.esquema === 'paginas') return noProcede(estado, 'huecos-sueltos');
+  const primera = primeraQueBaja(estado.zonas);
+  return primera === null
+    ? noProcede(estado, 'no-hace-falta')
+    : bajar({ ...estado, acceso: null }, primera, 0);
 }
 
-function bajarUna(estado: Estado, copiadosAntes: number): Paso {
-  const siguiente = primeraQueBaja(estado.zonas);
-  if (siguiente === null) {
-    const { libre } = cuentas(estado.zonas);
-    return {
-      estado: { ...estado, tarea: null },
-      sucesos: [{ tipo: 'compactado', copiados: copiadosAntes, libre }],
-    };
-  }
-  const { zona, hasta } = siguiente;
-  const zonas = estado.zonas.map((otra) => (otra === zona ? { ...zona, base: hasta } : otra));
-  const copiados = copiadosAntes + zona.tamano;
+function bajar(estado: Estado, { zona, hasta }: Bajada, copiadosAntes: number): Paso {
+  const { programa, tramo, base, tamano: copia } = zona;
+  const zonas = estado.zonas.map((otra) => (otra.base === base ? { ...otra, base: hasta } : otra));
+  const copiados = copiadosAntes + copia;
+  const siguiente = primeraQueBaja(zonas);
+  const baja: Suceso = { tipo: 'baja', programa, tramo, de: base, a: hasta, copia };
   return {
     estado: {
       ...estado,
       zonas,
-      tarea: { tipo: 'compactar', copiados },
-      copiados: estado.copiados + zona.tamano,
+      tarea: siguiente === null ? null : { tipo: 'compactar', copiados, siguiente },
+      copiados: estado.copiados + copia,
     },
-    sucesos: [
-      {
-        tipo: 'baja',
-        programa: zona.programa,
-        tramo: zona.tramo,
-        de: zona.base,
-        a: hasta,
-        copia: zona.tamano,
-      },
-    ],
+    sucesos:
+      siguiente === null ? [baja, { tipo: 'compactado', copiados, libre: cuentas(zonas).libre }] : [baja],
   };
 }
 
 // — El motor ———————————————————————————————————————————————————————————————
 
 function obedecer(estado: Estado, orden: Orden): Paso {
+  if (orden.tipo === 'compactar') return empezarACompactar(estado);
+  if (!existe(estado, orden.programa)) return noProcede(estado, 'no-existe', orden.programa);
   switch (orden.tipo) {
     case 'cargar':
       return empezarACargar(estado, orden.programa);
@@ -291,15 +299,13 @@ function obedecer(estado: Estado, orden: Orden): Paso {
       return empezarAAcceder(estado, orden);
     case 'mudar':
       return mudar(estado, orden.programa);
-    case 'compactar':
-      return empezarACompactar(estado);
   }
 }
 
 function seguir(estado: Estado): Paso {
   const { tarea, acceso } = estado;
   if (tarea?.tipo === 'cargar') return seguirCargando(estado, tarea);
-  if (tarea?.tipo === 'compactar') return bajarUna(estado, tarea.copiados);
+  if (tarea?.tipo === 'compactar') return bajar(estado, tarea.siguiente, tarea.copiados);
   if (tarea?.tipo === 'acceder' && acceso !== null) return seguirAccediendo(estado, acceso);
   return noProcede(estado, 'nada-pendiente');
 }

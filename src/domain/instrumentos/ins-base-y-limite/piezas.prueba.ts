@@ -89,6 +89,13 @@ describe('un programa', () => {
     ]);
   });
 
+  it('deja de decirlo en cuanto hay sitio para él', () => {
+    const programas = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ ...EDITOR, id }));
+    const llenos = programas.flatMap(({ id }) => entero('entero', id));
+    const estado = tras({ programas }, ...llenos, { tipo: 'descargar', programa: 'b' });
+    expect(ver(estado, 'e')).toMatchObject({ valor: 'Sin cargar' });
+  });
+
   it('ve cada trozo en las direcciones de su espacio', () => {
     const estado = tras({});
     expect(ver(estado, 'editor/ve-codigo')).toEqual({
@@ -169,44 +176,44 @@ describe('lo que el sistema operativo apunta de cada programa', () => {
     expect(ver(estado, 'tabla-editor/pila')).toMatchObject({ valor: 'Aún sin sitio', relaciones: [] });
   });
 
-  it('con páginas hay una entrada por cada página del espacio', () => {
+  it('con páginas hay una línea por cada página del espacio', () => {
     const estado = conEditor('paginas');
     expect(ver(estado, 'tabla-editor')).toMatchObject({
       nombre: 'La tabla de páginas del editor',
-      valor: '6 entradas ocupadas de 12',
-      partes: Array.from({ length: 12 }, (_, i) => `tabla-editor/entrada-${i}`),
+      valor: '6 líneas ocupadas de 12',
+      partes: Array.from({ length: 12 }, (_, i) => `tabla-editor/linea-${i}`),
     });
-    expect(ver(estado, 'tabla-editor/entrada-1')).toEqual({
-      nombre: 'Entrada 1 de la tabla del editor',
+    expect(ver(estado, 'tabla-editor/linea-1')).toEqual({
+      nombre: 'Línea 1 de la tabla del editor',
       valor: 'marco 17, leer y ejecutar',
       padre: 'tabla-editor',
       partes: [],
       relaciones: ['apunta editor/pagina-1'],
       cifras: [],
     });
-    expect(ver(estado, 'tabla-editor/entrada-11')).toMatchObject({
+    expect(ver(estado, 'tabla-editor/linea-11')).toMatchObject({
       valor: 'marco 21, leer y escribir',
       relaciones: ['apunta editor/pagina-11'],
     });
-    expect(explica(estado, 'tabla-editor/entrada-1')).toBe(
+    expect(explica(estado, 'tabla-editor/linea-1')).toBe(
       'Las direcciones de 4096 a 8191 están en ese marco, en el mismo orden.',
     );
   });
 
-  it('una entrada vacía dice qué direcciones no se usan', () => {
+  it('una línea vacía dice qué direcciones no se usan', () => {
     const estado = conEditor('paginas');
-    expect(ver(estado, 'tabla-editor/entrada-3')).toMatchObject({ valor: 'Vacía', relaciones: [] });
-    expect(explica(estado, 'tabla-editor/entrada-3')).toBe(
+    expect(ver(estado, 'tabla-editor/linea-3')).toMatchObject({ valor: 'Vacía', relaciones: [] });
+    expect(explica(estado, 'tabla-editor/linea-3')).toBe(
       'El programa no usa las direcciones de 12\u202F288 a 16\u202F383. Si toca una, el procesador lanza una excepción.',
     );
   });
 
   it('no contesta por partes que esa tabla no tiene', () => {
     expect(ver(conEditor('entero'), 'tabla-editor/codigo')).toBeNull();
-    expect(ver(conEditor('segmentos'), 'tabla-editor/entrada-1')).toBeNull();
-    expect(ver(conEditor('paginas'), 'tabla-editor/entrada-12')).toBeNull();
+    expect(ver(conEditor('segmentos'), 'tabla-editor/linea-1')).toBeNull();
+    expect(ver(conEditor('paginas'), 'tabla-editor/linea-12')).toBeNull();
     expect(ver(conEditor('paginas'), 'tabla-reloj')).toBeNull();
-    expect(ver(conEditor('paginas'), 'tabla-reloj/entrada-0')).toBeNull();
+    expect(ver(conEditor('paginas'), 'tabla-reloj/linea-0')).toBeNull();
   });
 });
 
@@ -378,6 +385,31 @@ describe('el procesador', () => {
       relaciones: ['necesita mmu'],
       cifras: ['Dirección virtual: 12\u202F000'],
     });
+  });
+});
+
+describe('las palabras de cada reparto', () => {
+  it('con páginas no falta una suma, falta poner el marco', () => {
+    const pide = [...entero('paginas', 'editor'), leer('editor', 5000), seguir, seguir];
+    expect(ver(tras({ esquema: 'paginas' }, ...pide), 'acceso')).toMatchObject({
+      valor: 'Falta poner el marco',
+    });
+  });
+
+  it('fuera de la RAM no hay excepción, porque no contesta nadie', () => {
+    const programas = ['a', 'b', 'c', 'd'].map((id) => ({ ...EDITOR, id }));
+    const llenos = programas.flatMap(({ id }) => entero('entero', id));
+    const estado = tras({ programas, conLimite: false }, ...llenos, leer('d', 60_000), seguir);
+    expect(ver(estado, 'acceso')).toMatchObject({ valor: 'Sin respuesta', relaciones: ['necesita mmu'] });
+  });
+
+  it('un solo KiB está libre, no libres', () => {
+    const justos = [16, 16, 16, 15].map((pila, i) => ({ id: `p${i}`, codigo: 16, monton: 16, pila }));
+    const estado = tras(
+      { esquema: 'segmentos', programas: justos },
+      ...justos.flatMap(({ id }) => entero('segmentos', id)),
+    );
+    expect(ver(estado, 'ram')).toMatchObject({ valor: '1 KiB libre' });
   });
 });
 

@@ -134,18 +134,18 @@ describe('lo que cuentan las escenas', () => {
     ]);
   });
 
-  it('con páginas divide, busca la entrada y cambia el número', () => {
+  it('con páginas divide, busca la línea y cambia el número', () => {
     const lineas = relato('con-paginas');
     expect(lineas.slice(2, 8)).toEqual([
       '> El procesador mira a qué trozo va la dirección',
-      'Al dividir 5000 entre 4096 salen 1 y sobran 904, así que es el byte 904 de la página 1.',
+      'Al dividir 5000 entre 4096 sale 1 y sobran 904, así que es el byte 904 de la página 1.',
       '> El procesador comprueba si puede',
-      'La entrada 1 de la tabla tiene un marco y deja leer.',
-      '> El procesador hace la suma',
-      'El marco 17 empieza en 69 632, y con 904 más se llega a 70 536.',
+      'La línea 1 de la tabla tiene un marco y deja leer.',
+      '> El procesador pone el marco delante',
+      'El marco 17 empieza en 69 632. El byte 904 de ese marco es el 70 536.',
     ]);
     expect(lineas.at(-1)).toBe(
-      'La entrada 7 de la tabla del dibujo está vacía. El procesador lanza una excepción y avisa al sistema operativo.',
+      'La línea 7 de la tabla del dibujo está vacía. El procesador lanza una excepción y avisa al sistema operativo.',
     );
   });
 });
@@ -182,6 +182,9 @@ describe('lo que contesta a quien se equivoca o toca los bordes', () => {
     expect(cargado('entero', pide(0), cargar)).toBe('Hay algo a medias. Deja que acabe.');
     expect(seLee(base, seguir)).toBe('No queda nada pendiente. Prueba con una orden tuya.');
     expect(cargado('entero', { tipo: 'compactar' })).toBe('No hay nada que juntar.');
+    expect(cargado('paginas', { tipo: 'compactar' })).toBe(
+      'Con páginas da igual que los huecos estén sueltos, así que no hay nada que juntar.',
+    );
     expect(cargado('paginas', { tipo: 'mudar', programa: 'editor' })).toBe(
       'Solo se muda entero lo que tiene una sola base. Aquí cada trozo ya puede estar en un sitio distinto.',
     );
@@ -204,14 +207,43 @@ describe('lo que contesta a quien se equivoca o toca los bordes', () => {
       'Ningún segmento cubre la dirección 50 000. El procesador lanza una excepción y avisa al sistema operativo.',
     );
     expect(cargado('segmentos', pide(12000), seguir, seguir)).toBe(
-      '12 000 se pasa del límite del segmento, 10 240. El procesador lanza una excepción y avisa al sistema operativo.',
+      '12 000 no es menor que el límite del segmento, 10 240. El procesador lanza una excepción y avisa al sistema operativo.',
     );
     expect(cargado('segmentos', pide(0, 'escribir'), seguir, seguir)).toBe(
       'Ese trozo no deja escribir. El procesador lanza una excepción y avisa al sistema operativo.',
     );
     expect(cargado('segmentos', pide(0, 'ejecutar'), seguir, seguir)).toBe(
-      '0 no pasa del límite, 10 240, y el segmento deja ejecutar.',
+      '0 es menor que el límite, 10 240, y el segmento deja ejecutar.',
     );
+  });
+
+  it('en el borde del límite dice lo que de verdad compara', () => {
+    expect(cargado('segmentos', pide(10239), seguir, seguir)).toBe(
+      '10 239 es menor que el límite, 10 240, y el segmento deja leer.',
+    );
+    expect(cargado('segmentos', pide(10240), seguir, seguir)).toContain(
+      '10 240 no es menor que el límite del segmento, 10 240.',
+    );
+    expect(cargado('segmentos', pide(46080), seguir, seguir)).toBe(
+      '3072 no pasa del límite, 3072, y el segmento deja leer.',
+    );
+    expect(cargado('segmentos', pide(46079), seguir, seguir)).toContain(
+      '3073 se pasa del límite del segmento, 3072.',
+    );
+  });
+
+  it('distingue una línea vacía de una página que no está en la tabla', () => {
+    expect(cargado('paginas', pide(45055), seguir, seguir)).toContain(
+      'La línea 10 de la tabla del editor está vacía.',
+    );
+    expect(cargado('paginas', pide(49152), seguir, seguir)).toContain(
+      'La tabla del editor acaba en la línea 11, y la página 12 se sale de ella.',
+    );
+  });
+
+  it('habla en singular de una sola cosa', () => {
+    expect(cargado('paginas', pide(4097), seguir)).toContain('entre 4096 sale 1 y sobra 1,');
+    expect(cargado('paginas', pide(0), seguir)).toContain('entre 4096 salen 0 y sobran 0,');
   });
 
   it('cuenta lo que cuesta juntar los huecos', () => {
@@ -235,8 +267,91 @@ describe('lo que contesta a quien se equivoca o toca los bordes', () => {
     expect(seLee(dos, ...llenos)).toBe(
       'El código del reloj baja de los 83 a los 64 KiB, y hay que copiar 5 KiB.',
     );
-    expect(seLee(dos, ...llenos, seguir, seguir, seguir)).toBe(
-      'Los huecos se han juntado y quedan 181 KiB seguidos. Ha costado copiar 11 KiB.',
+    expect(seLee(dos, ...llenos, seguir, seguir)).toBe(
+      'La pila del reloj baja de los 92 a los 73 KiB, y hay que copiar 2 KiB. Los huecos se han juntado y quedan 181 KiB seguidos. Ha costado copiar 11 KiB.',
     );
+  });
+});
+
+/** Para repartir hay 192 KiB, que son 48 marcos. Tres programas de 48 KiB dejan justo otros 48. */
+describe('cuando no cabe', () => {
+  type Medidas = readonly [codigo: number, monton: number, pila: number];
+  const LLENO: Medidas = [16, 16, 16];
+
+  /** Lo último que se lee al cargar uno detrás de otro los programas `p0`, `p1`… y hacer lo que venga después. */
+  function alFinal(
+    esquema: Configuracion['esquema'],
+    medidas: readonly Medidas[],
+    ...despues: Configuracion['guion']
+  ): string {
+    const programas = medidas.map(([codigo, monton, pila], i) => ({ id: `p${i}`, codigo, monton, pila }));
+    const antes = despues.length === 0 ? programas : programas.slice(0, -1);
+    const guion = [...antes.map(({ id }) => ({ tipo: 'cargar', programa: id }) as const), ...despues];
+    let estado = motor.iniciar({ esquema, conLimite: true, programas, guion });
+    let texto = '';
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      const { estado: nuevo, sucesos } = motor.reducir(estado, accion);
+      texto = sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
+      estado = nuevo;
+    }
+    return conEspaciosCorrientes(texto);
+  }
+
+  it.each([
+    [[16, 16, 4], [4, 4, 8], 'El p4 necesita 4 marcos y solo quedan 3.'],
+    [[16, 16, 12], [4, 4, 4], 'El p4 necesita 3 marcos y solo queda 1.'],
+    [LLENO, [4, 4, 4], 'El p4 necesita 3 marcos y no queda ninguno.'],
+  ] as const)('con páginas se sabe antes de poner ninguna: %o y %o', (cuarto, quinto, texto) => {
+    expect(alFinal('paginas', [LLENO, LLENO, LLENO, cuarto, quinto])).toBe(texto);
+  });
+
+  it('con páginas entra aunque se gaste hasta el último marco', () => {
+    expect(alFinal('paginas', [LLENO, LLENO, LLENO, [16, 16, 4], [4, 4, 4]])).toContain(
+      'El p4 ya está cargado',
+    );
+  });
+
+  it.each([
+    [
+      [16, 14, 1],
+      [10, 6, 2],
+      'El p4 no entra, porque la pila pide 2 KiB y solo queda 1 KiB libre. Se quita lo que ya se había puesto, y vuelven a quedar 17 KiB libres.',
+    ],
+    [
+      [16, 14, 2],
+      [10, 6, 2],
+      'El p4 no entra, porque la pila pide 2 KiB y no queda ni un byte libre. Se quita lo que ya se había puesto, y vuelven a quedar 16 KiB libres.',
+    ],
+    [
+      [16, 16, 15],
+      [1, 1, 1],
+      'El p4 no entra, porque el montón pide 1 KiB y no queda ni un byte libre. Se quita lo que ya se había puesto, y vuelve a quedar 1 KiB libre.',
+    ],
+    [[16, 16, 13], [16, 1, 1], 'El p4 no entra, porque el código pide 16 KiB y solo quedan 3 KiB libres.'],
+  ] as const)('con segmentos cuenta la marcha atrás: %o y %o', (cuarto, quinto, texto) => {
+    expect(alFinal('segmentos', [LLENO, LLENO, LLENO, cuarto, quinto])).toBe(texto);
+  });
+
+  it('también si lo que falla es que los huecos están sueltos', () => {
+    const texto = alFinal(
+      'segmentos',
+      [LLENO, [5, 4, 2], LLENO, LLENO, [16, 16, 4], [8, 4, 1]],
+      { tipo: 'descargar', programa: 'p1' },
+      { tipo: 'cargar', programa: 'p5' },
+    );
+    expect(texto).toBe(
+      'El p5 no entra, porque el montón pide 4 KiB seguidos y el hueco más grande mide 3 KiB, aunque entre todos los huecos hay 4 KiB libres. Se quita lo que ya se había puesto, y vuelven a quedar 12 KiB libres.',
+    );
+  });
+
+  it('al juntar un solo KiB, también habla en singular', () => {
+    const texto = alFinal(
+      'segmentos',
+      [[2, 1, 1], LLENO, LLENO, LLENO, [16, 16, 12], [1, 1, 1]],
+      { tipo: 'descargar', programa: 'p0' },
+      { tipo: 'cargar', programa: 'p5' },
+      { tipo: 'compactar' },
+    );
+    expect(texto).toContain('Los huecos se han juntado y queda 1 KiB seguido. Ha costado copiar 188 KiB.');
   });
 });

@@ -16,6 +16,8 @@ export const ESPACIO = 48 * KIB;
 /** Cada tramo empieza en un múltiplo de esta cantidad, así que los dos bits altos dicen cuál es. */
 export const TRAMO = 16 * KIB;
 export const PAGINA = 4 * KIB;
+/** Las que tiene la tabla de cada programa: una por página de su espacio. */
+export const LINEAS = ESPACIO / PAGINA;
 /** Las direcciones de los programas tienen 16 bits. */
 export const DIRECCIONES = 64 * KIB;
 
@@ -126,6 +128,16 @@ export function colocar(zonas: readonly Zona[], trozo: Trozo): readonly Zona[] |
     colocadas = colocarUna(colocadas, pagina);
   }
   return colocadas;
+}
+
+/** Si entra un programa entero, colocando sus trozos uno detrás de otro. */
+export function cabe(zonas: readonly Zona[], trozos: readonly Trozo[]): boolean {
+  let colocadas: readonly Zona[] | null = zonas;
+  for (const trozo of trozos) {
+    if (colocadas === null) return false;
+    colocadas = colocar(colocadas, trozo);
+  }
+  return colocadas !== null;
 }
 
 export interface Cuentas {

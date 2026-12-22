@@ -1,19 +1,27 @@
 /** Todo lo que se puede señalar en el instrumento, y qué contesta cada cosa. */
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Acceso, Estado } from './estado.ts';
-import { ESPACIO, KIB, MEMORIA, PAGINA, SISTEMA, TRAMOS, cuentas, huecos, tramosDe } from './reparto.ts';
-import type { NombreDeTramo, Programa, Tramo, Zona } from './reparto.ts';
-import { cuantos, deTramo, enMayuscula, kib, numero, permisos, tramo } from './textos.ts';
+import { idDeTabla, idDeZona, idEnLaTabla } from './identificadores.ts';
+import {
+  KIB,
+  LINEAS,
+  MEMORIA,
+  PAGINA,
+  SISTEMA,
+  TRAMOS,
+  cabe,
+  cuentas,
+  huecos,
+  tramosDe,
+  trozosDe,
+} from './reparto.ts';
+import type { Esquema, NombreDeTramo, Programa, Tramo, Zona } from './reparto.ts';
+import { cuantos, deTramo, enMayuscula, kib, libres, numero, permisos, tramo } from './textos.ts';
 
 const deHasta = (base: number, tamano: number): string => `de ${numero(base / KIB)} a ${kib(base + tamano)}`;
 
-const idDeZona = ({ programa, tramo: nombre, pagina }: Zona): string =>
-  pagina === null ? `${programa}/${nombre}` : `${programa}/pagina-${pagina}`;
-
 const zonasDe = ({ zonas }: Estado, programa: string): readonly Zona[] =>
   zonas.filter((zona) => zona.programa === programa);
-
-const PAGINAS_DEL_ESPACIO = ESPACIO / PAGINA;
 
 type Pieza = Omit<PiezaViva, 'partes' | 'relaciones'> & Partial<Pick<PiezaViva, 'partes' | 'relaciones'>>;
 
@@ -25,11 +33,13 @@ const pieza = ({ partes = [], relaciones = [], ...resto }: Pieza): PiezaViva => 
 
 // — Los programas y lo que ven ————————————————————————————————————————————————
 
-function comoEsta(estado: Estado, { id }: Programa): string {
-  const { tarea, rechazados } = estado;
+function comoEsta(estado: Estado, programa: Programa): string {
+  const { esquema, tarea, rechazados, zonas } = estado;
+  const { id } = programa;
   if (tarea?.tipo === 'cargar' && tarea.programa === id) return 'Cargándose';
   if (zonasDe(estado, id).length > 0) return 'En la memoria';
-  return rechazados.includes(id) ? 'No cabe' : 'Sin cargar';
+  const sigueFuera = rechazados.includes(id) && !cabe(zonas, trozosDe(esquema, programa));
+  return sigueFuera ? 'No cabe' : 'Sin cargar';
 }
 
 const loQueUsa = ({ codigo, monton, pila }: Programa): number => (codigo + monton + pila) * KIB;
@@ -50,7 +60,7 @@ function examinarPrograma(estado: Estado, programa: Programa): PiezaViva {
       ? [
           {
             tipo: 'necesita',
-            hacia: `tabla-${id}`,
+            hacia: idDeTabla(id),
             explicacion:
               'Sin esos números, el procesador no sabría adónde llevar ninguna de sus direcciones.',
           },
@@ -92,18 +102,18 @@ const TABLA = {
   paginas: (id: string) => ({
     nombre: `La tabla de páginas del ${id}`,
     explicacion:
-      'Una entrada por cada página del espacio, esté o no en la RAM. La posición en la tabla es el número de página, y por eso no hace falta apuntarlo.',
+      'Una línea por cada página del espacio, esté o no en la RAM. La posición en la tabla es el número de página, y por eso no hace falta apuntarlo.',
   }),
 } as const;
 
 function partesDeLaTabla({ esquema }: Estado, id: string): readonly string[] {
   switch (esquema) {
     case 'entero':
-      return [`tabla-${id}/base`, `tabla-${id}/limite`];
+      return [idEnLaTabla(id, 'base'), idEnLaTabla(id, 'limite')];
     case 'segmentos':
-      return TRAMOS.map((nombre) => `tabla-${id}/${nombre}`);
+      return TRAMOS.map((nombre) => idEnLaTabla(id, nombre));
     case 'paginas':
-      return Array.from({ length: PAGINAS_DEL_ESPACIO }, (_, pagina) => `tabla-${id}/entrada-${pagina}`);
+      return Array.from({ length: LINEAS }, (_, pagina) => idEnLaTabla(id, pagina));
   }
 }
 
@@ -113,10 +123,10 @@ function examinarTabla(estado: Estado, id: string): PiezaViva | null {
   const { nombre, explicacion } = TABLA[estado.esquema](id);
   const valor =
     estado.esquema === 'paginas'
-      ? `${cuantos(zonas.length, 'entrada ocupada', 'entradas ocupadas')} de ${PAGINAS_DEL_ESPACIO}`
+      ? `${cuantos(zonas.length, 'línea ocupada', 'líneas ocupadas')} de ${LINEAS}`
       : cuantos(zonas.length, 'pareja de números', 'parejas de números');
   return pieza({
-    id: `tabla-${id}`,
+    id: idDeTabla(id),
     padre: null,
     nombre,
     valor,
@@ -138,11 +148,11 @@ const apuntaA = (zona: Zona, explicacion: string): RelacionViva => ({
   explicacion,
 });
 
-function examinarEntrada(estado: Estado, id: string, parte: string): PiezaViva | null {
+function examinarParteDeLaTabla(estado: Estado, id: string, parte: string): PiezaViva | null {
   const zonas = zonasDe(estado, id);
   const [primera] = zonas;
-  if (primera === undefined || !partesDeLaTabla(estado, id).includes(`tabla-${id}/${parte}`)) return null;
-  const comun = { id: `tabla-${id}/${parte}`, padre: `tabla-${id}` };
+  if (primera === undefined || !partesDeLaTabla(estado, id).includes(idEnLaTabla(id, parte))) return null;
+  const comun = { id: idEnLaTabla(id, parte), padre: idDeTabla(id) };
   if (parte === 'base') {
     return pieza({
       ...comun,
@@ -166,7 +176,7 @@ function examinarEntrada(estado: Estado, id: string, parte: string): PiezaViva |
       ],
     });
   }
-  const pagina = Number(/^entrada-(\d+)$/u.exec(parte)?.[1]);
+  const pagina = Number(/^linea-(\d+)$/u.exec(parte)?.[1]);
   const zona = zonas.find((otra) => otra.tramo === parte || otra.pagina === pagina);
   if (Number.isNaN(pagina)) {
     return pieza({
@@ -184,7 +194,7 @@ function examinarEntrada(estado: Estado, id: string, parte: string): PiezaViva |
   const principio = pagina * PAGINA;
   return pieza({
     ...comun,
-    nombre: `Entrada ${pagina} de la tabla del ${id}`,
+    nombre: `Línea ${pagina} de la tabla del ${id}`,
     valor:
       zona === undefined || zona.tramo === 'espacio'
         ? 'Vacía'
@@ -212,7 +222,7 @@ function examinarRam(estado: Estado): PiezaViva {
     id: 'ram',
     padre: null,
     nombre: 'La RAM',
-    valor: `${kib(libre)} libres`,
+    valor: libres(libre),
     explicacion: 'Hay una sola para todos. Sus direcciones son las físicas, las que llegan a los chips.',
     cifras: [
       { nombre: 'Memoria entera', valor: kib(MEMORIA), categoria: 'ilustracion' },
@@ -295,7 +305,7 @@ function examinarMmu({ esquema, conLimite, acceso }: Estado): PiezaViva {
         : ([
             {
               tipo: 'necesita',
-              hacia: `tabla-${acceso.programa}`,
+              hacia: idDeTabla(acceso.programa),
               explicacion: 'Trabaja con los números del programa que tiene el turno.',
             },
           ] as const)),
@@ -304,23 +314,30 @@ function examinarMmu({ esquema, conLimite, acceso }: Estado): PiezaViva {
   });
 }
 
-const RESULTADO: Readonly<Record<Acceso['fase'], (acceso: Acceso) => string>> = {
-  elegir: () => 'Por traducir',
-  comprobar: () => 'Por comprobar',
-  sumar: () => 'Falta la suma',
-  hecho: ({ fisica }) => `Dirección física ${numero(fisica ?? 0)}`,
-  excepcion: () => 'Excepción',
-};
+function porDondeVa({ fase, fisica, fallo }: Acceso, esquema: Esquema): string {
+  switch (fase) {
+    case 'elegir':
+      return 'Por traducir';
+    case 'comprobar':
+      return 'Por comprobar';
+    case 'sumar':
+      return esquema === 'paginas' ? 'Falta poner el marco' : 'Falta la suma';
+    case 'hecho':
+      return `Dirección física ${numero(fisica ?? 0)}`;
+    case 'excepcion':
+      return fallo === 'fuera-de-la-ram' ? 'Sin respuesta' : 'Excepción';
+  }
+}
 
-function examinarAcceso({ acceso, zonas }: Estado): PiezaViva | null {
+function examinarAcceso({ esquema, acceso, zonas }: Estado): PiezaViva | null {
   if (acceso === null) return null;
-  const { programa, direccion, operacion, fisica, fase, cae } = acceso;
+  const { programa, direccion, operacion, fisica, cae } = acceso;
   const llega = zonas.find(({ base, tamano }) => fisica !== null && fisica >= base && fisica < base + tamano);
   return pieza({
     id: 'acceso',
     padre: null,
     nombre: 'El acceso',
-    valor: RESULTADO[fase](acceso),
+    valor: porDondeVa(acceso, esquema),
     explicacion: `El ${programa} ha pedido ${operacion} en la dirección virtual ${numero(direccion)}.`,
     cifras: [
       { nombre: 'Dirección virtual', valor: numero(direccion), categoria: 'ilustracion' },
@@ -348,7 +365,7 @@ function examinarAcceso({ acceso, zonas }: Estado): PiezaViva | null {
 
 export function piezas(estado: Estado): readonly string[] {
   return [
-    ...estado.programas.flatMap(({ id }) => (zonasDe(estado, id).length > 0 ? [id, `tabla-${id}`] : [id])),
+    ...estado.programas.flatMap(({ id }) => (zonasDe(estado, id).length > 0 ? [id, idDeTabla(id)] : [id])),
     ...(estado.acceso === null ? [] : ['acceso']),
     'mmu',
     'ram',
@@ -370,7 +387,7 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
         .filter((programa) => zonasDe(estado, programa.id).length > 0)
         .map((programa) => ({
           tipo: 'controla',
-          hacia: `tabla-${programa.id}`,
+          hacia: idDeTabla(programa.id),
           explicacion: 'Solo él puede cambiarla.',
         })),
     });
@@ -380,9 +397,10 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
   if (id.startsWith('hueco-')) return examinarHueco(estado, id);
   for (const programa of estado.programas) {
     if (id === programa.id) return examinarPrograma(estado, programa);
-    if (id === `tabla-${programa.id}`) return examinarTabla(estado, programa.id);
-    if (id.startsWith(`tabla-${programa.id}/`)) {
-      return examinarEntrada(estado, programa.id, id.slice(`tabla-${programa.id}/`.length));
+    if (id === idDeTabla(programa.id)) return examinarTabla(estado, programa.id);
+    const deSuTabla = `${idDeTabla(programa.id)}/`;
+    if (id.startsWith(deSuTabla)) {
+      return examinarParteDeLaTabla(estado, programa.id, id.slice(deSuTabla.length));
     }
     const visto = tramosDe(programa).find(({ nombre }) => id === `${programa.id}/ve-${nombre}`);
     if (visto !== undefined) return examinarLoQueVe(programa, visto);

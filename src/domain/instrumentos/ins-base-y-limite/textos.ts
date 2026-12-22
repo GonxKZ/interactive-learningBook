@@ -1,7 +1,6 @@
 /** Todo lo que dice el instrumento: qué va a pasar, qué ha pasado y cómo se nombra cada cosa. */
-import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Accion, Estado, Motivo, Orden, Suceso } from './estado.ts';
-import { KIB, PAGINA, TRAMO, TRAMOS } from './reparto.ts';
+import { KIB, LINEAS, PAGINA, TRAMO, TRAMOS } from './reparto.ts';
 import type { NombreDeTramo, Operacion, Zona } from './reparto.ts';
 
 const ESPACIO_FINO = '\u202F';
@@ -13,6 +12,10 @@ export function numero(valor: number): string {
 }
 
 export const kib = (bytes: number): string => `${numero(bytes / KIB)} KiB`;
+
+const segun = (cantidad: number, uno: string, varios: string): string => (cantidad === 1 ? uno : varios);
+
+export const libres = (bytes: number): string => `${kib(bytes)} ${segun(bytes / KIB, 'libre', 'libres')}`;
 
 export const tramo = (nombre: Zona['tramo']): string => {
   switch (nombre) {
@@ -43,7 +46,7 @@ export function enumerar(cosas: readonly (number | string)[]): string {
 }
 
 export const cuantos = (cantidad: number, uno: string, varios: string): string =>
-  `${numero(cantidad)} ${cantidad === 1 ? uno : varios}`;
+  `${numero(cantidad)} ${segun(cantidad, uno, varios)}`;
 
 const quiere = (operacion: Operacion, direccion: number): string => {
   switch (operacion) {
@@ -71,7 +74,7 @@ function describirOrden(orden: Orden): string {
   }
 }
 
-function describirSeguir({ tarea, acceso }: Estado): string {
+function describirSeguir({ esquema, tarea, acceso }: Estado): string {
   if (tarea === null) return 'No hay nada a medias';
   if (tarea.tipo === 'cargar') {
     return `El sistema operativo busca un hueco para ${tarea.puestos === 0 ? 'el' : 'otro trozo del'} ${tarea.programa}`;
@@ -86,7 +89,7 @@ function describirSeguir({ tarea, acceso }: Estado): string {
     case 'hecho':
     case 'excepcion':
     case undefined:
-      return 'El procesador hace la suma';
+      return esquema === 'paginas' ? 'El procesador pone el marco delante' : 'El procesador hace la suma';
   }
 }
 
@@ -137,21 +140,32 @@ function contarNoCabe({
   pide,
   libre,
   mayorHueco,
+  quita,
 }: Extract<Suceso, { tipo: 'no-cabe' }>): string {
   const quien =
     nombre === 'espacio' ? `El ${programa} pide` : `El ${programa} no entra, porque ${tramo(nombre)} pide`;
-  if (libre === 0) return `${quien} ${kib(pide)} y no queda ni un byte libre.`;
+  const quedara = (libre + quita) / KIB;
+  const marchaAtras =
+    quita === 0
+      ? ''
+      : ` Se quita lo que ya se había puesto, y ${segun(quedara, 'vuelve', 'vuelven')} a quedar ${libres(libre + quita)}.`;
+  if (libre === 0) return `${quien} ${kib(pide)} y no queda ni un byte libre.${marchaAtras}`;
   if (libre >= pide) {
-    return `${quien} ${kib(pide)} seguidos y el hueco más grande mide ${kib(mayorHueco)}, aunque entre todos los huecos hay ${kib(libre)} libres.`;
+    return `${quien} ${kib(pide)} seguidos y el hueco más grande mide ${kib(mayorHueco)}, aunque entre todos los huecos hay ${libres(libre)}.${marchaAtras}`;
   }
-  return `${quien} ${kib(pide)} y solo quedan ${kib(libre)} libres.`;
+  return `${quien} ${kib(pide)} y solo ${segun(libre / KIB, 'queda', 'quedan')} ${libres(libre)}.${marchaAtras}`;
+}
+
+function contarFaltanMarcos({ programa, pide, hay }: Extract<Suceso, { tipo: 'faltan-marcos' }>): string {
+  const quedan = hay === 0 ? 'no queda ninguno' : `solo ${segun(hay, 'queda', 'quedan')} ${numero(hay)}`;
+  return `El ${programa} necesita ${numero(pide)} marcos y ${quedan}.`;
 }
 
 const binario = (indice: number): string => indice.toString(2).padStart(2, '0');
 
 function contarElige({ direccion, trozo, desplazamiento }: Extract<Suceso, { tipo: 'elige' }>): string {
   if (typeof trozo === 'number') {
-    return `Al dividir ${numero(direccion)} entre ${numero(PAGINA)} salen ${numero(trozo)} y sobran ${numero(desplazamiento)}, así que es el byte ${numero(desplazamiento)} de la página ${numero(trozo)}.`;
+    return `Al dividir ${numero(direccion)} entre ${numero(PAGINA)} ${segun(trozo, 'sale', 'salen')} ${numero(trozo)} y ${segun(desplazamiento, 'sobra', 'sobran')} ${numero(desplazamiento)}, así que es el byte ${numero(desplazamiento)} de la página ${numero(trozo)}.`;
   }
   const bits = binario(trozo === null ? Math.floor(direccion / TRAMO) : TRAMOS.indexOf(trozo));
   const altos = `Los dos bits altos de ${numero(direccion)} son \`${bits}\``;
@@ -172,10 +186,12 @@ function contarPasa({
   limite,
 }: Extract<Suceso, { tipo: 'pasa' }>): string {
   if (typeof trozo === 'number')
-    return `La entrada ${numero(trozo)} de la tabla tiene un marco y ${puede(operacion)}.`;
+    return `La línea ${numero(trozo)} de la tabla tiene un marco y ${puede(operacion)}.`;
   if (trozo === 'espacio')
     return `${numero(direccion)} es menor que el límite, ${numero(limite)}, así que puede seguir.`;
-  return `${numero(desplazamiento)} no pasa del límite, ${numero(limite)}, y el segmento ${puede(operacion)}.`;
+  // En la pila se admite el igual, porque se cuenta desde el final y el primer byte ya está a uno.
+  const compara = trozo === 'pila' ? 'no pasa del' : 'es menor que el';
+  return `${numero(desplazamiento)} ${compara} límite, ${numero(limite)}, y el segmento ${puede(operacion)}.`;
 }
 
 function contarExcepcion({
@@ -192,11 +208,13 @@ function contarExcepcion({
     case 'limite':
       return trozo === 'espacio'
         ? `${numero(direccion)} no es menor que el límite, ${numero(limite ?? 0)}. ${salta}.`
-        : `${numero(desplazamiento)} se pasa del límite del segmento, ${numero(limite ?? 0)}. ${salta}.`;
+        : `${numero(desplazamiento)} ${trozo === 'pila' ? 'se pasa del' : 'no es menor que el'} límite del segmento, ${numero(limite ?? 0)}. ${salta}.`;
     case 'sin-trozo':
       return `Ningún segmento cubre la dirección ${numero(direccion)}. ${salta}.`;
     case 'sin-pagina':
-      return `La entrada ${String(trozo)} de la tabla del ${programa} está vacía. ${salta}.`;
+      return typeof trozo === 'number' && trozo >= LINEAS
+        ? `La tabla del ${programa} acaba en la línea ${LINEAS - 1}, y la página ${trozo} se sale de ella. ${salta}.`
+        : `La línea ${String(trozo)} de la tabla del ${programa} está vacía. ${salta}.`;
     case 'permiso':
       return `Ese trozo no ${puede(operacion)}. ${salta}.`;
     case 'fuera-de-la-ram':
@@ -220,7 +238,7 @@ function contarLlega({
     cuenta = `El segmento acaba en ${numero(base + limite)}, y ${numero(desplazamiento)} menos son ${numero(fisica)}`;
   }
   if (typeof trozo === 'number') {
-    cuenta = `El marco ${numero(base / PAGINA)} empieza en ${numero(base)}, y con ${numero(desplazamiento)} más se llega a ${numero(fisica)}`;
+    cuenta = `El marco ${numero(base / PAGINA)} empieza en ${numero(base)}. El byte ${numero(desplazamiento)} de ese marco es el ${numero(fisica)}`;
   }
   if (cae === programa) return `${cuenta}.`;
   if (cae === null) return `${cuenta}, donde no hay nada de nadie.`;
@@ -247,53 +265,48 @@ function contarNoProcede(motivo: Motivo, programa: string | null): string {
       return programa === null
         ? 'No hay nada que juntar.'
         : 'Solo se muda entero lo que tiene una sola base. Aquí cada trozo ya puede estar en un sitio distinto.';
+    case 'huecos-sueltos':
+      return 'Con páginas da igual que los huecos estén sueltos, así que no hay nada que juntar.';
     case 'nada-pendiente':
       return 'No queda nada pendiente. Prueba con una orden tuya.';
   }
 }
 
-export function narrar(suceso: Suceso): Narracion {
+export function contar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'empieza':
-      return { texto: contarEmpieza(suceso) };
+      return contarEmpieza(suceso);
     case 'coloca':
-      return { texto: contarColoca(suceso) };
+      return contarColoca(suceso);
     case 'cargado': {
       const { programa, usados, tiene } = suceso;
-      return {
-        texto:
-          usados === tiene
-            ? `El ${programa} ya está cargado, con los ${kib(usados)} que usa y nada más.`
-            : `El ${programa} ya está cargado. Tiene ${kib(tiene)} y usa ${numero(usados / KIB)}.`,
-      };
+      return usados === tiene
+        ? `El ${programa} ya está cargado, con los ${kib(usados)} que usa y nada más.`
+        : `El ${programa} ya está cargado. Tiene ${kib(tiene)} y usa ${numero(usados / KIB)}.`;
     }
     case 'no-cabe':
-      return { texto: contarNoCabe(suceso) };
+      return contarNoCabe(suceso);
+    case 'faltan-marcos':
+      return contarFaltanMarcos(suceso);
     case 'descarga':
-      return { texto: `El ${suceso.programa} termina y deja libres sus ${kib(suceso.libera)}.` };
+      return `El ${suceso.programa} termina y deja libres sus ${kib(suceso.libera)}.`;
     case 'pide':
-      return { texto: `El ${suceso.programa} quiere ${quiere(suceso.operacion, suceso.direccion)}.` };
+      return `El ${suceso.programa} quiere ${quiere(suceso.operacion, suceso.direccion)}.`;
     case 'elige':
-      return { texto: contarElige(suceso) };
+      return contarElige(suceso);
     case 'pasa':
-      return { texto: contarPasa(suceso) };
+      return contarPasa(suceso);
     case 'excepcion':
-      return { texto: contarExcepcion(suceso) };
+      return contarExcepcion(suceso);
     case 'llega':
-      return { texto: contarLlega(suceso) };
+      return contarLlega(suceso);
     case 'muda':
-      return {
-        texto: `El ${suceso.programa} se copia entero, ${kib(suceso.copia)}, de los ${numero(suceso.de / KIB)} a los ${kib(suceso.a)}. Cambia su base, y ninguna de sus direcciones.`,
-      };
+      return `El ${suceso.programa} se copia entero, ${kib(suceso.copia)}, de los ${numero(suceso.de / KIB)} a los ${kib(suceso.a)}. Cambia su base, y ninguna de sus direcciones.`;
     case 'baja':
-      return {
-        texto: `${enMayuscula(tramo(suceso.tramo))} del ${suceso.programa} baja de los ${numero(suceso.de / KIB)} a los ${kib(suceso.a)}, y hay que copiar ${kib(suceso.copia)}.`,
-      };
+      return `${enMayuscula(tramo(suceso.tramo))} del ${suceso.programa} baja de los ${numero(suceso.de / KIB)} a los ${kib(suceso.a)}, y hay que copiar ${kib(suceso.copia)}.`;
     case 'compactado':
-      return {
-        texto: `Los huecos se han juntado y quedan ${kib(suceso.libre)} seguidos. Ha costado copiar ${kib(suceso.copiados)}.`,
-      };
+      return `Los huecos se han juntado y ${segun(suceso.libre / KIB, 'queda', 'quedan')} ${kib(suceso.libre)} ${segun(suceso.libre / KIB, 'seguido', 'seguidos')}. Ha costado copiar ${kib(suceso.copiados)}.`;
     case 'no-procede':
-      return { texto: contarNoProcede(suceso.motivo, suceso.programa) };
+      return contarNoProcede(suceso.motivo, suceso.programa);
   }
 }

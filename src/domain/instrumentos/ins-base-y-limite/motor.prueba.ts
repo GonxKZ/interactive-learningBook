@@ -62,7 +62,7 @@ describe('cargar un programa', () => {
     expect(valor(final, 'editor/pila')).toBe('de 80 a 83 KiB');
   });
 
-  it('si un trozo no cabe, quita los que ya había puesto y dice cuánto había libre', () => {
+  it('si no cabe, la RAM se queda como estaba y se dice cuánto había libre', () => {
     const grande = { id: 'juego', codigo: 16, monton: 16, pila: 16 };
     const programas = ['uno', 'dos', 'tres', 'cuatro', 'cinco'].map((id) => ({ ...grande, id }));
     const configuracion: Configuracion = { ...base, esquema: 'segmentos', programas };
@@ -85,6 +85,7 @@ describe('cargar un programa', () => {
         pide: 16 * KIB,
         libre: 4 * KIB,
         mayorHueco: 4 * KIB,
+        quita: 0,
       },
     ]);
     expect(final.zonas).toEqual(conCuatro.zonas);
@@ -98,6 +99,14 @@ describe('cargar un programa', () => {
       sucesos: [{ tipo: 'no-procede', motivo: 'ya-cargado' }],
     });
     expect(motor.reducir(estado, cargar('nadie')).sucesos).toMatchObject([{ motivo: 'no-existe' }]);
+  });
+
+  it.each([
+    { tipo: 'descargar', programa: 'nadie' },
+    { tipo: 'mudar', programa: 'nadie' },
+    leer('nadie', 0),
+  ] as const)('de un programa que no existe no dice que se cargue: $tipo', (accion) => {
+    expect(motor.reducir(motor.iniciar(base), accion).sucesos).toMatchObject([{ motivo: 'no-existe' }]);
   });
 
   it('un programa rechazado puede volver a intentarlo', () => {
@@ -168,7 +177,7 @@ describe('acceder con trozos', () => {
     expect(sucesos[0]).toMatchObject({ trozo: 'monton', desplazamiento: 100 });
   });
 
-  it('con páginas, elige la entrada de la tabla', () => {
+  it('con páginas, elige la línea de la tabla', () => {
     const [cargado] = hastaElFinal(tras({ ...base, esquema: 'paginas' }, cargar('editor'))[0]);
     const [, sucesos] = hastaElFinal(motor.reducir(cargado, leer('editor', 17000)).estado);
     expect(sucesos).toMatchObject([
@@ -235,10 +244,108 @@ describe('mudar y compactar', () => {
   it('con páginas no hace falta compactar ni mudarse', () => {
     const [cargado] = hastaElFinal(tras({ ...base, esquema: 'paginas' }, cargar('editor'))[0]);
     expect(motor.reducir(cargado, { tipo: 'compactar' }).sucesos).toMatchObject([
-      { motivo: 'no-hace-falta' },
+      { motivo: 'huecos-sueltos' },
     ]);
     expect(motor.reducir(cargado, { tipo: 'mudar', programa: 'editor' }).sucesos).toMatchObject([
       { motivo: 'no-hace-falta' },
+    ]);
+  });
+});
+
+describe('lo que señala cada paso', () => {
+  /** Las piezas que se señalan al contar la última acción. */
+  const senala = (configuracion: Configuracion, ...acciones: readonly Accion[]): readonly string[] =>
+    tras(configuracion, ...acciones)[1].flatMap((suceso) => motor.narrar(suceso).piezas ?? []);
+  const segmentos: Configuracion = { ...base, esquema: 'segmentos' };
+  const paginas: Configuracion = { ...base, esquema: 'paginas' };
+  const dentro = [cargar('editor'), seguir, seguir, seguir];
+
+  it('al cargar, el trozo que se pone y después su tabla', () => {
+    expect(senala(base, cargar('editor'))).toEqual(['editor']);
+    expect(senala(base, cargar('editor'), seguir)).toEqual(['editor/espacio', 'editor', 'tabla-editor']);
+    expect(senala(segmentos, cargar('editor'), seguir)).toEqual(['editor/codigo']);
+    expect(senala(paginas, cargar('editor'), seguir, seguir)).toEqual(['editor/pagina-4', 'editor/pagina-5']);
+  });
+
+  it('con una base: el límite al comparar, la base al sumar y el sitio al llegar', () => {
+    const pide = [cargar('editor'), seguir, leer('editor', 100)];
+    expect(senala(base, ...pide)).toEqual(['editor', 'acceso', 'mmu']);
+    expect(senala(base, ...pide, seguir)).toEqual(['acceso', 'tabla-editor/limite']);
+    expect(senala(base, ...pide, seguir, seguir)).toEqual(['acceso', 'tabla-editor/base', 'editor/espacio']);
+    expect(senala(base, cargar('editor'), seguir, leer('editor', 49152), seguir)).toEqual([
+      'acceso',
+      'tabla-editor/limite',
+    ]);
+  });
+
+  it('sin límite: el sitio del vecino, la RAM si no es de nadie y la base si se sale', () => {
+    const suelto: Configuracion = { ...base, conLimite: false };
+    const dos = [cargar('editor'), seguir, cargar('reloj'), seguir];
+    expect(senala(suelto, ...dos, leer('editor', 49252), seguir)).toEqual([
+      'acceso',
+      'tabla-editor/base',
+      'reloj/espacio',
+    ]);
+    expect(senala(suelto, ...dos, leer('reloj', 49252), seguir)).toEqual([
+      'acceso',
+      'tabla-reloj/base',
+      'ram',
+    ]);
+    const cuatro = ['a', 'b', 'c', 'd'].map((id) => ({ ...EDITOR, id }));
+    expect(
+      senala(
+        { ...suelto, programas: cuatro },
+        ...cuatro.flatMap(({ id }) => [cargar(id), seguir]),
+        leer('d', 60000),
+        seguir,
+      ),
+    ).toEqual(['acceso', 'tabla-d/base']);
+  });
+
+  it('con trozos, la línea o el segmento, y la tabla entera si no hay ninguno', () => {
+    expect(senala(segmentos, ...dentro, leer('editor', 16484), seguir)).toEqual([
+      'acceso',
+      'tabla-editor/monton',
+    ]);
+    expect(senala(segmentos, ...dentro, leer('editor', 16484), seguir, seguir, seguir)).toEqual([
+      'acceso',
+      'tabla-editor/monton',
+      'editor/monton',
+    ]);
+    expect(senala(segmentos, ...dentro, leer('editor', 50000), seguir)).toEqual(['acceso', 'tabla-editor']);
+    expect(senala(paginas, ...dentro, leer('editor', 45055), seguir)).toEqual([
+      'acceso',
+      'tabla-editor/linea-10',
+    ]);
+    expect(senala(paginas, ...dentro, leer('editor', 49151), seguir, seguir, seguir)).toEqual([
+      'acceso',
+      'tabla-editor/linea-11',
+      'editor/pagina-11',
+    ]);
+    expect(senala(paginas, ...dentro, leer('editor', 49152), seguir)).toEqual(['acceso', 'tabla-editor']);
+  });
+
+  it('al mover, lo que se mueve y el número que cambia', () => {
+    const dos = [cargar('editor'), seguir, cargar('reloj'), seguir];
+    expect(senala(base, ...dos, { tipo: 'mudar', programa: 'editor' })).toEqual([
+      'editor/espacio',
+      'tabla-editor/base',
+    ]);
+    const suelta: readonly Accion[] = [{ tipo: 'descargar', programa: 'editor' }, { tipo: 'compactar' }];
+    expect(senala(base, ...dos, ...suelta)).toEqual(['reloj/espacio', 'tabla-reloj/base', 'ram']);
+    expect(senala(segmentos, ...dentro, cargar('reloj'), seguir, seguir, seguir, ...suelta)).toEqual([
+      'reloj/codigo',
+      'tabla-reloj/codigo',
+    ]);
+  });
+
+  it('si algo no procede, el programa del que se habla, si existe', () => {
+    expect(senala(base, leer('reloj', 0))).toEqual(['reloj']);
+    expect(senala(base, cargar('nadie'))).toEqual([]);
+    expect(senala(base, seguir)).toEqual([]);
+    expect(senala(base, cargar('editor'), seguir, { tipo: 'descargar', programa: 'editor' })).toEqual([
+      'editor',
+      'ram',
     ]);
   });
 });
@@ -269,11 +376,11 @@ describe('el guion', () => {
 });
 
 describe('las piezas', () => {
-  it('la tabla de un programa enseña sus entradas, con hueco donde no hay nada', () => {
+  it('la tabla de un programa enseña sus líneas, con hueco donde no hay nada', () => {
     const [cargado] = hastaElFinal(tras({ ...base, esquema: 'paginas' }, cargar('editor'))[0]);
     expect(motor.examinar(cargado, 'tabla-editor')?.partes).toHaveLength(12);
-    expect(valor(cargado, 'tabla-editor/entrada-4')).toBe('marco 19, leer y escribir');
-    expect(valor(cargado, 'tabla-editor/entrada-3')).toBe('Vacía');
+    expect(valor(cargado, 'tabla-editor/linea-4')).toBe('marco 19, leer y escribir');
+    expect(valor(cargado, 'tabla-editor/linea-3')).toBe('Vacía');
   });
 
   it('un hueco dice cuánto mide y dónde está', () => {

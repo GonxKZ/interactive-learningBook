@@ -194,28 +194,27 @@ const cienPuntosPorServidor: EscenaDeAnillo = {
   },
 };
 
+const seRetiraCadiz = (puntos: number): ConfiguracionDeAnillo => ({
+  ...comun,
+  reparto: 'circulo',
+  servidores: cinco(puntos),
+  ritmo: 'servidor',
+  guion: [seRetira('cadiz')],
+});
+
+/** Cuántos servidores guardan más fotos ahora que al empezar esa historia. */
+function cuantosGuardanMas(estado: EstadoDeAnillo, configuracion: ConfiguracionDeAnillo): number {
+  const antes = motorDeAnillo.iniciar(configuracion);
+  return dentro(estado).filter(({ id }) => cargaDe(estado, id) > cargaDe(antes, id)).length;
+}
+
 const seVaUnoYLoPagaOtro: EscenaDeAnillo = {
   id: 'se-va-uno-y-lo-paga-otro',
   titulo: 'Se va uno y lo paga otro',
   invitacion:
     'Cádiz se retira y tiene que entregar todas sus fotos. Fíjate en quién las recibe en cada historia.',
-  configuracion: {
-    ...comun,
-    reparto: 'circulo',
-    servidores: cinco(1),
-    ritmo: 'servidor',
-    guion: [seRetira('cadiz')],
-  },
-  comparar: {
-    rotulos: ['Un punto', 'Cien puntos'],
-    configuracion: {
-      ...comun,
-      reparto: 'circulo',
-      servidores: cinco(100),
-      ritmo: 'servidor',
-      guion: [seRetira('cadiz')],
-    },
-  },
+  configuracion: seRetiraCadiz(1),
+  comparar: { rotulos: ['Un punto', 'Cien puntos'], configuracion: seRetiraCadiz(100) },
   horizonte: 5,
   fotogramas: [0, 1, 2],
   prediccion: {
@@ -226,11 +225,9 @@ const seVaUnoYLoPagaOtro: EscenaDeAnillo = {
       'Un solo vecino, en las dos historias',
     ],
     segun: 'las-dos-historias',
-    correcta: (finales) => {
-      const [conUno, conCien] = finales.map(({ estado }) => cuantosRecibieron(estado));
-      if (conUno === undefined || conCien === undefined) return 0;
-      if (conUno > 1) return 0;
-      return conCien > 1 ? 1 : 2;
+    correcta: ([uno, cien]) => {
+      if (cuantosGuardanMas(uno.estado, seRetiraCadiz(1)) > 1) return 0;
+      return cuantosGuardanMas(cien.estado, seRetiraCadiz(100)) > 1 ? 1 : 2;
     },
     explicacion: ([uno, cien]) => {
       const [conUno, conCien] = [elMasCargado(uno.estado), elMasCargado(cien.estado)];
@@ -239,24 +236,6 @@ const seVaUnoYLoPagaOtro: EscenaDeAnillo = {
     },
   },
 };
-
-/** Cuántos servidores guardan más fotos ahora que en el reparto con el que empezó la historia. */
-function cuantosRecibieron(estado: EstadoDeAnillo): number {
-  const primero = estado.servidores[0];
-  if (primero === undefined) return 0;
-  const antes = motorDeAnillo.iniciar({
-    ...comun,
-    reparto: estado.reparto,
-    servidores: cinco(primero.puntos),
-    ritmo: estado.ritmo,
-    guion: [],
-  });
-  const nuevas = estado.guarda.flatMap((huecos, foto) => {
-    const [ahora] = huecos;
-    return ahora !== null && ahora !== undefined && antes.guarda[foto]?.[0] !== ahora ? [ahora] : [];
-  });
-  return new Set(nuevas).size;
-}
 
 const seCaeUno = (servidor: IdServidor, copias: number): ConfiguracionDeAnillo => ({
   ...comun,

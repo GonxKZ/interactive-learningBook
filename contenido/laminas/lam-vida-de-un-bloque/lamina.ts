@@ -152,7 +152,7 @@ const lamina: Lamina = {
       ],
       cifras: [
         {
-          nombre: 'Tras liberar 102 399 trozos',
+          nombre: 'Tras liberar 102 399 trozos',
           valor: '101 MiB',
           categoria: 'observacion',
           matiz: 'siguen en el proceso mientras quede ocupado el último, según `paginas.c`',

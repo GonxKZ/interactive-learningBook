@@ -42,6 +42,64 @@ describe('letra publicada', () => {
     expect(archivo).toContain('interfaz');
   });
 
+  describe('los exponentes y los subíndices de cada letra salen de una sola', () => {
+    const TOKENS = readFileSync(new URL('./tokens.css', import.meta.url), 'utf8');
+    const CIFRAS = Array.from('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋');
+    const caras = CSS.split('@font-face')
+      .slice(1)
+      .filter((regla) => regla.includes('url('))
+      .map((regla) => {
+        const valor = (propiedad: string): string =>
+          new RegExp(`${propiedad}:\\s*([^;]+);`, 'u').exec(regla)?.[1]?.replaceAll("'", '') ?? '';
+        const [desde = 0, hasta = desde] = valor('font-weight').split(' ').map(Number);
+        const tramos = valor('unicode-range')
+          .split(',')
+          .map((tramo) =>
+            tramo
+              .trim()
+              .slice(2)
+              .split('-')
+              .map((codigo) => Number.parseInt(codigo, 16)),
+          );
+        return {
+          familia: valor('font-family'),
+          estilo: valor('font-style'),
+          desde,
+          hasta,
+          // De «estratos-texto-600-signos.1b98….woff2», la letra y el peso: «estratos-texto-600».
+          letra: /fuentes\/(.+)-[a-z]+\.[0-9a-f]+\.woff2/u.exec(regla)?.[1] ?? '',
+          tiene: (codigo: number) => tramos.some(([de = 0, a = de]) => de <= codigo && codigo <= a),
+        };
+      });
+
+    it.each([
+      ['prosa', 400, 'normal'],
+      ['prosa', 400, 'italic'],
+      ['prosa', 600, 'normal'],
+      ['prosa', 600, 'italic'],
+      ['interfaz', 400, 'normal'],
+      ['interfaz', 500, 'normal'],
+      ['interfaz', 600, 'normal'],
+      ['interfaz', 700, 'normal'],
+      ['codigo', 400, 'normal'],
+    ] as const)('%s, %i, %s', (cual, peso, estilo) => {
+      const pila = new RegExp(`--letra-${cual}:\\s*([^;]+);`, 'u').exec(TOKENS)?.[1] ?? '';
+      const familias = pila.split(',').map((familia) => familia.trim().replaceAll("'", ''));
+      const suyas = familias.flatMap((familia) =>
+        caras.filter(
+          (cara) =>
+            cara.familia === familia && cara.estilo === estilo && cara.desde <= peso && peso <= cara.hasta,
+        ),
+      );
+      const deDonde = CIFRAS.map(
+        (cifra) =>
+          suyas.find(({ tiene }) => tiene(cifra.codePointAt(0) ?? 0))?.letra ?? `a «${cifra}» le falta`,
+      );
+      expect([...new Set(deDonde)]).toHaveLength(1);
+      expect(deDonde[0]).toMatch(/^estratos-/u);
+    });
+  });
+
   it('el texto se lee desde el principio y toma la letra del libro en cuanto llega', () => {
     const reglas = CSS.split('@font-face').slice(1);
     expect(reglas.length).toBeGreaterThan(0);

@@ -77,7 +77,7 @@ Cada obra es una hoja y cada año, una fila: 2026 arriba y 1936 abajo. Todo lo q
 | `alinear.ts` | A qué altura va cada paso para quedar junto a su año sin pisar al anterior |
 | `datos.ts`, `leer-datos.ts` | El JSON que se manda al navegador y su comprobación al llegar |
 
-En cada fila, las obras de silicio van en el centro y las demás capas las envuelven, hasta los sistemas distribuidos. La fila más ancha es 2014, y lo es porque dos libros están guardados capítulo a capítulo: *Operating Systems: Three Easy Pieces* y *Game Programming Patterns*. La página lo dice.
+En cada fila, las obras de silicio van en el centro y las demás capas las envuelven, hasta la GPU. La fila más ancha es 2014, y lo es porque dos libros están guardados capítulo a capítulo: *Operating Systems: Three Easy Pieces* y *Game Programming Patterns*. La página lo dice.
 
 ### Responder y suceder
 
@@ -179,7 +179,7 @@ El sitio construye cinco rutas. Las que necesitan el mapa lo piden a `src/pages/
 
 - `/biblioteca/`: dibuja al construir el mapa con un hilo ya contado (el de Shannon a Meltdown, que pasa por Tomasulo), siete facetas con sus recuentos, las primeras 40 obras y el índice de las 17 carpetas. En pantallas estrechas el panel de filtros empieza plegado. Sin JavaScript, los enlaces a las 17 carpetas permiten recorrer toda la biblioteca.
 - `/biblioteca/catalogo.json`: el índice compacto. El navegador no lo descarga al abrir `/biblioteca/` sin filtros; solo lo pide la primera vez que el lector busca, filtra, ordena, llega con parámetros en la dirección o se acerca al final de las 40 filas iniciales.
-- `/biblioteca/mapa.json`: los capítulos, los momentos, las respuestas y las sucesiones. Se pide a la vez que el catálogo.
+- `/biblioteca/mapa.json`: los capítulos, los momentos, las respuestas y las sucesiones. Se pide al acercarse al mapa, y cuando algo elegido fuera de él tiene que verse encendido.
 - `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con los capítulos que la usan, un enlace a su sitio en el mapa, lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. «Por qué abrirla» y «De qué trata» usan el marcado mínimo del libro (`*cursiva*` y código entre comillas invertidas) y se dibujan con `Marcado`; el título, los autores y la licencia no lo admiten. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.
 - `/biblioteca/carpetas/<carpeta>/`: las 17 carpetas publicables en orden de lectura, con puntos de entrada, dependencias y listado completo.
 

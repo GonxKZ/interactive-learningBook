@@ -1,0 +1,29 @@
+{
+  "id": "procesos/intocable",
+  "huella": "a6556dedfdb565c8963b8a79e8104c299a8f297609a7cb36ef7d704e5cf78807",
+  "huellas": {
+    "manifiesto": "810a4ecc0b4c50af488042aa062ad409d3324d0a529ae0d55b453e5c0ed3842f",
+    "archivos": [
+      {
+        "nombre": "intocable.c",
+        "huella": "f5eeb4cc8c215a88814fadcf0f1df4a73612076a5c4b70d1f9006f39847be71a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:30.779Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra intocable.c -o intocable && ./intocable 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SIGKILL: Invalid argument\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/el-decimo",
+  "titulo": "Lo que guarda la máquina cuando escribes 0.1",
+  "archivos": [
+    "exacto.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 exacto.c -o exacto && ./exacto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3fd3333333333334"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

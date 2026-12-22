@@ -54,7 +54,22 @@ Van una al lado de otra a doble página, o una encima de otra en un teléfono, c
 
 ## Medidas
 
-@@MEDIDAS@@
+La lámina va en una página del libro. En la ancha hay 516 px y 400 de alto; en el teléfono, 288 y 360. Se ha probado con papel plano en una página suelta: las doce escenas que cuentan algo, con sus segundas historias, sacadas del motor y a mitad de recorrido. Ninguna se sale por la derecha. La más alta ocupa 361 px de los 400 en la ancha (`dekker`) y 348 de los 360 en el teléfono (`cada-uno-en-su-sitio`). Ahí no queda sitio para una línea más.
+
+**A 1.440 px (página de 516):**
+
+- Con dos tiras, 252 px cada una y 12 de separación. Con una sola tira para todos, 300 px, y la memoria a su derecha.
+- Línea de 20 px con el código a 11 px. La condición de un bucle doble, como la de Peterson, no cabe en un renglón y ocupa dos.
+- Casillas de 36 × 32 con el número a 16 px y el nombre debajo, a 10.
+- El orden de memoria va en una lengüeta de 14 px detrás del código, y solo se imprime en `peterson-sin-orden`.
+
+**A 320 px (página de 288):**
+
+- Dos tiras de 138 px, con el código a 10 px. A 10,5 ya no cabe `eligiendo[1].store(1);` y el punto y coma se va solo al renglón siguiente.
+- La lengüeta del orden y las tarjetas del canalón no se parten: si no caben, bajan enteras.
+- En `cada-uno-en-su-sitio`, las cuatro cartulinas van en fila y miden 48 px de ancho. «espera» y «detras» se escriben una sola vez, en el margen. Con los nombres en cada una, la lámina medía 396 px y se cortaba por abajo.
+- El valor de un hilo que da vueltas dice también qué está leyendo. En la cabecera de la tira se escribe solo «Dando vueltas», y lo demás sale al tocarla.
+- Lo que se toca mide 44 px de alto como poco. Una línea de un renglón mide 16, así que su zona sensible se alarga por arriba y por abajo, y si dos se pisan gana la que le toca al hilo.
 
 ## Sin movimiento, sin JavaScript y en papel
 

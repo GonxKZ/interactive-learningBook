@@ -24,6 +24,8 @@ export interface Bulto {
   readonly pieza: IdPieza;
   readonly contorno: readonly Punto[];
   readonly caja: Rectangulo;
+  /** Los dos extremos de lo que ocupa en el montaje, contados desde el ojo. Dicen qué está delante de qué. */
+  readonly sitio?: readonly [V3, V3];
 }
 
 /** Un punto de una pieza al que puede llegar su línea. */
@@ -145,35 +147,46 @@ const enElMontaje = ({ en, giro }: Puesto, p: V3): V3 => suma(en, giro === null 
 /** Dónde cae un punto del montaje en la lámina, y a cuánto está del ojo. */
 export type Proyector = (p: V3) => { readonly x: number; readonly y: number; readonly fondo: number };
 
+/** Desde dónde se mira un montaje. */
+export interface Mirada {
+  readonly ojo: V3;
+  readonly proyector: Proyector;
+}
+
 /** Lo que ve la cámara de una estampa, en puntos de la estampa. */
-export const proyectorDe =
-  ({ delMontaje, ancho, alto }: Camara): Proyector =>
-  (p) => {
+export const miradaDe = ({ delMontaje, ojo, ancho, alto }: Camara): Mirada => ({
+  ojo,
+  proyector: (p) => {
     const { x, y, fondo } = proyectar(delMontaje, p);
     return { x: x * ancho, y: y * alto, fondo };
-  };
+  },
+});
 
 const cajaDe = (puntos: readonly Punto[]): Rectangulo => {
   const [xs, ys] = [puntos.map((p) => p[0]), puntos.map((p) => p[1])];
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 };
 
-function bultoDe(puesto: Puesto, proyector: Proyector): Bulto | null {
+function bultoDe(puesto: Puesto, { ojo, proyector }: Mirada): Bulto | null {
   const { solido, hueco } = puesto;
   if (solido.pieza === undefined) return null;
-  const vistos = hueco.map((p) => proyector(enElMontaje(puesto, p)));
+  const enSuSitio = hueco.map((p) => enElMontaje(puesto, p));
+  const vistos = enSuSitio.map(proyector);
   // Lo que llega hasta detrás del ojo ocupa la lámina entera: es el suelo de todo lo demás.
   if (vistos.some(({ fondo }) => fondo <= 0)) return null;
   const contorno = envolvente(vistos.map(({ x, y }): Punto => [x, y]));
-  return { quien: quienEs(solido), pieza: solido.pieza, contorno, caja: cajaDe(contorno) };
+  return {
+    quien: quienEs(solido),
+    pieza: solido.pieza,
+    contorno,
+    caja: cajaDe(contorno),
+    sitio: [resta(extremo(enSuSitio, Math.min), ojo), resta(extremo(enSuSitio, Math.max), ojo)],
+  };
 }
 
 /** Lo que ocupan en la lámina las piezas con nombre. */
-export const bultosDe = (
-  solidos: readonly Solido[],
-  despiece: number,
-  proyector: Proyector,
-): readonly Bulto[] => ponerlos(solidos, despiece).flatMap((puesto) => bultoDe(puesto, proyector) ?? []);
+export const bultosDe = (solidos: readonly Solido[], despiece: number, mirada: Mirada): readonly Bulto[] =>
+  ponerlos(solidos, despiece).flatMap((puesto) => bultoDe(puesto, mirada) ?? []);
 
 /** Si entre el ojo y un punto se cruza un sólido. */
 function tapado(ojo: V3, p: V3, puesto: Puesto): boolean {
@@ -238,13 +251,14 @@ export function anclasDe(
   pieza: IdPieza,
   solidos: readonly Solido[],
   despiece: number,
-  { ojo, proyector }: { readonly ojo: V3; readonly proyector: Proyector },
+  mirada: Mirada,
 ): readonly Ancla[] {
+  const { ojo, proyector } = mirada;
   const puestos = ponerlos(solidos, despiece);
   const suyos = puestos
     .filter(({ solido }) => solido.pieza === pieza)
     .flatMap((puesto) => {
-      const bulto = bultoDe(puesto, proyector);
+      const bulto = bultoDe(puesto, mirada);
       return bulto === null ? [] : [{ puesto, mide: Math.abs(area(bulto.contorno)) }];
     });
   // Lo menudo de una pieza no la representa: la placa es la placa, y no una letra de su serigrafía.
@@ -346,24 +360,36 @@ function convive(una: Propuesta, otra: Llamada, aire: number): boolean {
   );
 }
 
+/** Si una pieza no puede tapar a otra: un plano las separa, y el ojo está del lado de la otra o en el propio plano. */
+function noLaTapa({ sitio: suya }: Bulto, { sitio: otra }: Bulto): boolean {
+  if (suya === undefined || otra === undefined) return false;
+  return ([0, 1, 2] as const).some((k) => {
+    const [desde, hasta] = [suya[0][k], suya[1][k]];
+    return (hasta < 1e-6 && otra[0][k] > hasta - 1e-6) || (desde > -1e-6 && otra[1][k] < desde + 1e-6);
+  });
+}
+
 /** Lo que una línea que sale de un punto puede cruzar y lo que no. */
 interface Terreno {
   readonly propios: readonly Bulto[];
   /** Las piezas que no están debajo del punto. */
   readonly ajenos: readonly Bulto[];
+  /** De ellas, las que se ven aunque la línea no haya salido aún de su pieza: un chip, sobre la placa. */
+  readonly delante: ReadonlySet<Bulto>;
 }
 
 function terrenoDe({ quien, en }: Ancla, bultos: readonly Bulto[]): Terreno {
   const debajo = new Set([quien]);
   for (const { quien: otra, contorno } of bultos) if (estaDentro(contorno, en)) debajo.add(otra);
-  return {
-    propios: bultos.filter((bulto) => bulto.quien === quien),
-    ajenos: bultos.filter((bulto) => !debajo.has(bulto.quien)),
-  };
+  const propios = bultos.filter((bulto) => bulto.quien === quien);
+  const ajenos = bultos.filter((bulto) => !debajo.has(bulto.quien));
+  const suelo = propios.filter(({ contorno }) => estaDentro(contorno, en));
+  const delante = ajenos.filter((otra) => suelo.length > 0 && suelo.every((suya) => noLaTapa(suya, otra)));
+  return { propios, ajenos, delante: new Set(delante) };
 }
 
-/** Las piezas ajenas que pisa una línea desde que sale de la suya: hasta ahí, lo que cruza lo tapa ella. */
-function pisadas(desde: Punto, hasta: Punto, { propios, ajenos }: Terreno): number {
+/** Las piezas ajenas que pisa una línea. Hasta que sale de la suya, solo las que esta no tapa. */
+function pisadas(desde: Punto, hasta: Punto, { propios, ajenos, delante }: Terreno): number {
   const largo = Math.hypot(hasta[0] - desde[0], hasta[1] - desde[1]);
   const recorrido = ampliar(cajaDe([desde, hasta]), 0.5);
   const alPaso = ajenos.filter(({ caja }) => sePisan(recorrido, caja));
@@ -374,10 +400,11 @@ function pisadas(desde: Punto, hasta: Punto, { propios, ajenos }: Terreno): numb
     .sort((a, b) => a[0] - b[0]);
   for (const [a, b] of suyos) if (a <= sale + 1e-6) sale = Math.max(sale, b);
   const pisa = new Set<string>();
-  for (const { quien, contorno } of alPaso) {
-    if (pisa.has(quien)) continue;
-    if (dentroDe(contorno, desde, hasta).some(([a, b]) => (b - Math.max(a, sale)) * largo > 0.75))
-      pisa.add(quien);
+  for (const bulto of alPaso) {
+    if (pisa.has(bulto.quien)) continue;
+    const cuenta = delante.has(bulto) ? 0 : sale;
+    const tramos = dentroDe(bulto.contorno, desde, hasta);
+    if (tramos.some(([a, b]) => (b - Math.max(a, cuenta)) * largo > 0.75)) pisa.add(bulto.quien);
   }
   return pisa.size;
 }
@@ -550,6 +577,8 @@ export const llevados = (
   bultos.map((bulto) => {
     const parte = partes.get(bulto.quien);
     if (parte === undefined) return bulto;
+    // En la mano ya no está donde estaba, y no se sabe qué tiene delante.
+    const { sitio: _, ...suyo } = bulto;
     const contorno = bulto.contorno.map(([x, y]): Punto => [x + dx * parte, y + dy * parte]);
-    return { ...bulto, contorno, caja: cajaDe(contorno) };
+    return { ...suyo, contorno, caja: cajaDe(contorno) };
   });

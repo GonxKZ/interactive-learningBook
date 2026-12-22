@@ -440,14 +440,13 @@ class Levantable {
     if (this.visto.clave === clave) return this.visto.bultos;
     const lienzo = marco.querySelector('canvas');
     const [dx, dy] = [lienzo?.offsetLeft ?? 0, lienzo?.offsetTop ?? 0];
-    const bultos = bultosDe(
-      niveles(montada)[nivel]?.solidos ?? [],
-      this.vista?.despieces[nivel] ?? 0,
-      (p) => {
+    const bultos = bultosDe(niveles(montada)[nivel]?.solidos ?? [], this.vista?.despieces[nivel] ?? 0, {
+      ojo: escena.ojoEn(nivel),
+      proyector: (p) => {
         const { x, y, fondo } = escena.enLienzo(nivel, p);
         return { x: x + dx, y: y + dy, fondo };
       },
-    );
+    });
     this.visto = { clave, bultos };
     return bultos;
   }

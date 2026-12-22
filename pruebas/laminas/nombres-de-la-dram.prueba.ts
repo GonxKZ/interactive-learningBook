@@ -4,7 +4,7 @@ import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
 import { camaraDeEstampa } from '#dominio/grabado/geometria.ts';
 import { medidaDelNombre, nombresDeLaEstampa, PAPELES } from '#dominio/libro/estampas.ts';
 import type { Tamano } from '#dominio/libro/estampas.ts';
-import { bultosDe, colocar, duenoDe, proyectorDe } from '#dominio/libro/llamadas.ts';
+import { bultosDe, colocar, duenoDe, miradaDe } from '#dominio/libro/llamadas.ts';
 import type { Llamada } from '#dominio/libro/llamadas.ts';
 import { enEstrecho, impresa, vistaDe } from '#dominio/libro/recorrido.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
@@ -22,10 +22,10 @@ function alLlegar(tamano: Tamano): readonly (Llamada | undefined)[] {
     const vista = vistaDe(i, paradas, poses);
     const [montaje, pose] = [niveles(guion.montajeEn(i))[nivel], vista.poses[nivel]];
     if (montaje === undefined || pose === undefined || ancla === undefined) return undefined;
-    const proyector = proyectorDe(camaraDeEstampa(pose, papel.ancho, papel.alto));
-    const { x, y } = proyector(ancla);
+    const mirada = miradaDe(camaraDeEstampa(pose, papel.ancho, papel.alto));
+    const { x, y } = mirada.proyector(ancla);
     const en = [x, y] as const;
-    const bultos = bultosDe(montaje.solidos, vista.despieces[nivel] ?? 0, proyector);
+    const bultos = bultosDe(montaje.solidos, vista.despieces[nivel] ?? 0, mirada);
     return colocar(
       [
         {

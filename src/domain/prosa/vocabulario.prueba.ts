@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { dato, titulo } from './_pruebas/documentos.ts';
+import { dato, documento, titulo } from './_pruebas/documentos.ts';
 import { hallazgosDe } from './_pruebas/revision.ts';
+import { revisar } from './revisar.ts';
 import { palabrasDeMaquina, vocabularioDeMaquina } from './vocabulario.ts';
 
 /** Las palabras de máquina que cuenta la regla en un texto, en orden. */
@@ -71,6 +72,31 @@ describe('palabras de máquina', () => {
     ]);
   });
 
+  it('conoce las formas irregulares de «poner de relieve»', () => {
+    for (const forma of 'pone ponen puso pusieron pondrá pondrán pondría pondrían ponga pongan puesto puesta pusiera'.split(
+      ' ',
+    )) {
+      expect(contadas(`Lo ${forma} de relieve.`)).toEqual([`${forma} de relieve`]);
+    }
+  });
+
+  it('las da en el orden en que se leen y con los blancos simplificados', () => {
+    expect(contadas('Es crucial. Además, pone de\n  relieve algo esencial.')).toEqual([
+      'crucial',
+      'Además',
+      'pone de relieve',
+      'esencial',
+    ]);
+  });
+
+  it('un uso técnico no esconde los demás de la frase', () => {
+    expect(contadas('Es crucial la clave pública, y robusta.')).toEqual(['crucial', 'robusta']);
+    expect(contadas('Evidencia un fallo. Sin evidencia no vale, ni con más potencia.')).toEqual([
+      'Evidencia',
+      'potencia',
+    ]);
+  });
+
   it('reconoce los nombres', () => {
     expect(
       contadas(
@@ -114,6 +140,17 @@ describe('palabras de máquina', () => {
       contadas(
         'La clave pública, la clave del diccionario, una palabra clave y los pares clave-valor. Recorre el árbol en un recorrido en anchura. Es robusto frente a fallos y robusta ante el ruido. Hace una copia profunda con aprendizaje profundo en un disco de estado sólido. Los tipos fundamentales y el teorema fundamental. La integral de la curva y los tipos integrales. Dos viajes a memoria y un viaje de ida y vuelta. El ciclo vital.',
       ),
+    ).toEqual([]);
+  });
+
+  it('no cuenta los nombres de la ontología', () => {
+    const texto = 'El ecosistema de paquetes es crucial y fundamental para el lenguaje.';
+    expect(revisar(documento(texto), { reglas: [vocabularioDeMaquina] })).toHaveLength(1);
+    expect(
+      revisar(documento(texto), {
+        reglas: [vocabularioDeMaquina],
+        terminos: new Set(['ecosistema de paquetes']),
+      }),
     ).toEqual([]);
   });
 

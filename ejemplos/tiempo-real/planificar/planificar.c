@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 // region: tareas
@@ -26,32 +27,30 @@ static Tarea *elegir(Tarea *t, bool por_plazo) {
 // endregion
 
 // region: simular
-static void simular(const char *regla, bool por_plazo) {
-    Tarea t[TAREAS] = {{'A', 2, 5, 0, 0}, {'B', 4, 7, 0, 0}};
+static void simular(const char *regla, bool por_plazo, int computo_de_a) {
+    Tarea t[TAREAS] = {{'A', computo_de_a, 5, 0, 0}, {'B', 4, 7, 0, 0}};
+    int  tarde[TAREAS] = {0};
     char dibujo[HASTA + 1];
     memset(dibujo, '.', HASTA);
     dibujo[HASTA] = '\0';
-    for (int ahora = 0; ahora < HASTA; ahora++) {
+    for (int ahora = 0; ahora <= HASTA; ahora++) {
         for (int i = 0; i < TAREAS; i++) {
             if (ahora % t[i].periodo != 0) continue;
-            if (t[i].queda > 0) {
-                dibujo[ahora] = '\0';
-                printf("%s %s  %c incumple su plazo del %d\n", regla, dibujo, t[i].nombre, ahora);
-                return;
-            }
+            if (t[i].queda > 0) tarde[i]++;      // venció sin acabar, y se tira lo que faltaba
             t[i].queda = t[i].computo;
             t[i].plazo = ahora + t[i].periodo;
         }
         Tarea *corre = elegir(t, por_plazo);
-        if (corre == NULL) continue;
+        if (corre == NULL || ahora == HASTA) continue;
         corre->queda--;
         dibujo[ahora] = corre->nombre;
     }
-    printf("%s %s  nadie llega tarde\n", regla, dibujo);
+    printf("%s  %s  A incumple %d de %d, B %d de %d\n", regla, dibujo, tarde[0], HASTA / 5, tarde[1], HASTA / 7);
 }
 // endregion
 
-int main(void) {
-    simular("RM ", false);
-    simular("EDF", true);
+int main(int cuantos, char **argumentos) {
+    int computo_de_a = cuantos > 1 ? atoi(argumentos[1]) : 2;
+    simular("RM ", false, computo_de_a);
+    simular("EDF", true, computo_de_a);
 }

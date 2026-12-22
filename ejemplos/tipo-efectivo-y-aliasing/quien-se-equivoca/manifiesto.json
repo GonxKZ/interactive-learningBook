@@ -1,0 +1,54 @@
+{
+  "id": "tipo-efectivo-y-aliasing/quien-se-equivoca",
+  "titulo": "Un programa correcto que no da lo mismo en todas partes",
+  "archivos": [
+    "rellenar.c"
+  ],
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 -Wall -Wextra rellenar.c -o rellenar && ./rellenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5.60519e-45"
+        }
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Los dos compiladores, en cada nivel",
+      "orden": "for c in gcc clang; do for o in -O0 -O1 -O2 -O3 '-O2 -fno-strict-aliasing'; do $c -std=c23 -Wall -Wextra $o rellenar.c -o r && echo \"$c $o: $(./r)\"; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc -O2: 2"
+        }
+      }
+    },
+    {
+      "id": "ensamblador-gcc",
+      "titulo": "Lo que GCC escribe para rellenar",
+      "orden": "gcc -std=c23 -O2 -c rellenar.c && objdump -d -M intel --no-show-raw-insn --disassemble=rellenar -j .text rellenar.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x40000000"
+        }
+      }
+    },
+    {
+      "id": "ensamblador-clang",
+      "titulo": "Lo que Clang escribe para rellenar",
+      "orden": "clang -std=c23 -O2 -c rellenar.c && objdump -d -M intel --no-show-raw-insn --disassemble=rellenar -j .text rellenar.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0x40000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

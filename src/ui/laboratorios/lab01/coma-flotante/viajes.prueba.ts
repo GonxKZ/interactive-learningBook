@@ -37,7 +37,8 @@ describe('lo que se mueve en cada paso', () => {
     fc.constantFrom('sumar', 'restar', 'multiplicar', 'dividir'),
     fc.boolean(),
   ])('todo sale de una pieza que estaba y llega a una que está', (a, b, operacion, porDentro) => {
-    const escribir = (uno: number): string => (Number.isFinite(uno) ? String(uno) : Number.isNaN(uno) ? 'NaN' : 'inf');
+    const escribir = (uno: number): string =>
+      Number.isFinite(uno) ? String(uno) : Number.isNaN(uno) ? 'NaN' : 'inf';
     const configuracion = configurar([escribir(a), escribir(b), '0'], {
       porDentro,
       lineas: [

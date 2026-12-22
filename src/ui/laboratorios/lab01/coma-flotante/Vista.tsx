@@ -9,10 +9,18 @@ import type { Avisos } from '#dominio/laboratorios/lab01/comun/camino.ts';
 import { MODOS, NOMBRES_DE_FORMATO, patronDeTexto } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import type { NombreDeFormato } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import { enPocasCifras } from '#dominio/laboratorios/lab01/comun/racional.ts';
-import type { ConfiguracionDeFlotante, VariableViva } from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
+import type {
+  ConfiguracionDeFlotante,
+  VariableViva,
+} from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
 import { mesaDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/mesa.ts';
 import { reglaDe } from '#dominio/laboratorios/lab01/coma-flotante/piezas.ts';
-import { esConstante, formatoDe, recorrido, ZONAS } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
+import {
+  esConstante,
+  formatoDe,
+  recorrido,
+  ZONAS,
+} from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
 import type { Zona } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
 import { escribirLinea, NOMBRES_DE_TIPO } from '#dominio/laboratorios/lab01/coma-flotante/textos.ts';
 import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
@@ -121,7 +129,9 @@ function ConBits({ una, estado, pieza, actuar, escena, medio }: PropsDeVariable)
   const grupos: readonly GrupoDeBits[] = otros.map((campo) => ({
     id: `var-${nombre}/${campo.id}`,
     nombre: null,
-    bits: Array.from({ length: campo.cuantos }, (_, lugar) => bitDe(campo.desde + campo.cuantos - 1 - lugar, campo)),
+    bits: Array.from({ length: campo.cuantos }, (_, lugar) =>
+      bitDe(campo.desde + campo.cuantos - 1 - lugar, campo),
+    ),
   }));
   const negativo = patron === null ? null : (patron & f.bitSigno) === 0n ? '0' : '1';
   return (
@@ -154,7 +164,9 @@ function PorCampos({ una, estado, pieza }: Pick<PropsDeVariable, 'una' | 'estado
         const escrito =
           una.patron === null
             ? '·'.repeat(cuantos)
-            : ((una.patron >> BigInt(desde)) & ((1n << BigInt(cuantos)) - 1n)).toString(2).padStart(cuantos, '0');
+            : ((una.patron >> BigInt(desde)) & ((1n << BigInt(cuantos)) - 1n))
+                .toString(2)
+                .padStart(cuantos, '0');
         return (
           <span key={id} className="flotante__campo" data-campo={id} {...pieza(`var-${una.nombre}/${id}`)}>
             <b data-valor>{escrito.replaceAll(/(?<=.)(?=(?:.{4})+$)/gu, ' ')}</b>
@@ -184,7 +196,11 @@ function Variables(props: Props) {
             <span className="flotante__nombre">{una.nombre}</span>
             <b data-valor>{valorDePieza({ estado }, `var-${una.nombre}`).split(' = ')[0]}</b>
           </p>
-          {estado.porDentro ? <ConBits {...props} una={una} /> : <PorCampos una={una} estado={estado} pieza={pieza} />}
+          {estado.porDentro ? (
+            <ConBits {...props} una={una} />
+          ) : (
+            <PorCampos una={una} estado={estado} pieza={pieza} />
+          )}
         </div>
       ))}
     </div>
@@ -226,7 +242,11 @@ function Camino({ estado, pieza }: Parte) {
           {DE_MAS.map(([id, letra]) => {
             const valor = valorDePieza({ estado }, `camino/registro/${id}`);
             return (
-              <span key={id} data-bit={valor.length === 1 ? valor : 'vacio'} {...pieza(`camino/registro/${id}`)}>
+              <span
+                key={id}
+                data-bit={valor.length === 1 ? valor : 'vacio'}
+                {...pieza(`camino/registro/${id}`)}
+              >
                 {letra} <b data-valor>{valor.length === 1 ? valor : '·'}</b>
               </span>
             );
@@ -246,7 +266,12 @@ function Regla({ estado, pieza }: Parte) {
   const regla = reglaDe(estado);
   const elegido = valorDePieza({ estado }, 'regla/elegido');
   return (
-    <div className="flotante__regla" data-se-sabe={seSabe ? '' : undefined} data-justo={justo ? '' : undefined} {...pieza('regla')}>
+    <div
+      className="flotante__regla"
+      data-se-sabe={seSabe ? '' : undefined}
+      data-justo={justo ? '' : undefined}
+      {...pieza('regla')}
+    >
       <p className="flotante__exacto" {...pieza('regla/exacto')}>
         <span>exacto</span>{' '}
         <b data-valor>{regla === null ? 'sin calcular' : enPocasCifras(regla.exacto, 20)}</b>
@@ -256,7 +281,12 @@ function Regla({ estado, pieza }: Parte) {
         <i className="flotante__marca" style={en(abajo)} />
         <i className="flotante__marca" style={en(arriba)} />
       </div>
-      <p className="flotante__elegido" style={en(alfiler)} data-clavado={regla?.elegido === undefined || regla.elegido === null ? undefined : ''} {...pieza('regla/elegido')}>
+      <p
+        className="flotante__elegido"
+        style={en(alfiler)}
+        data-clavado={regla?.elegido === undefined || regla.elegido === null ? undefined : ''}
+        {...pieza('regla/elegido')}
+      >
         <i aria-hidden="true" />
         <span>se queda</span> <b data-valor>{elegido}</b>
       </p>
@@ -359,7 +389,9 @@ function Vista(props: Props) {
       data-formato={estado.formato}
     >
       <p className="flotante__formato" {...pieza('formato')}>
-        <b data-valor>{sinAcentos(`${NOMBRES_DE_TIPO[estado.formato]}, ${String(formatoDe(estado).anchura)} bits`)}</b>
+        <b data-valor>
+          {sinAcentos(`${NOMBRES_DE_TIPO[estado.formato]}, ${String(formatoDe(estado).anchura)} bits`)}
+        </b>
       </p>
       <Programa estado={estado} pieza={pieza} />
       <Variables {...props} />

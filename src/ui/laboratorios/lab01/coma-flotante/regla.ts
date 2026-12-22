@@ -37,7 +37,14 @@ export function colocar(estado: EstadoDeFlotante): EnElDibujo {
   const lugar = justo ? null : lugarEnElHueco(estado);
   const exacto = lugar === null ? EN_MEDIO : abajo + (arriba - abajo) * aNumero(lugar);
   const { elegido } = regla;
-  return { abajo, arriba, exacto, alfiler: dondeSeClava(elegido, regla.abajo, abajo, arriba), justo, seSabe: true };
+  return {
+    abajo,
+    arriba,
+    exacto,
+    alfiler: dondeSeClava(elegido, regla.abajo, abajo, arriba),
+    justo,
+    seSabe: true,
+  };
 }
 
 function dondeSeClava(elegido: bigint | null, laDeAbajo: bigint, abajo: number, arriba: number): number {
@@ -75,4 +82,3 @@ export function marcasVistas(hasta: bigint, tope: number = TOPE): readonly numbe
   }
   return marcas;
 }
-

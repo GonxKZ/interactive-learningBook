@@ -2,7 +2,11 @@
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { FORMATOS, legible } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import type { Etapa } from '#dominio/laboratorios/lab01/comun/camino.ts';
-import type { Contexto, EstadoDeFlotante, SucesoDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
+import type {
+  Contexto,
+  EstadoDeFlotante,
+  SucesoDeFlotante,
+} from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
 import { motorDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/motor.ts';
 import { bitsDe } from '#dominio/laboratorios/lab01/coma-flotante/programa.ts';
 import type { Viaje } from '#ui/laboratorio/vista.ts';

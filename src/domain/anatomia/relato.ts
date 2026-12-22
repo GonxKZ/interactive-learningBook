@@ -12,8 +12,10 @@
  * De la pieza que no tiene un relato escrito se encarga `relatoDe`, que lo compone con sus datos.
  */
 import type { Cita, IdPieza } from '../compartido/identificadores.ts';
-import type { Anatomia, Caso, Cifra, IndiceDeAnatomia, Pieza, Vinculo } from './anatomia.ts';
-import { LECTURAS } from './relacion.ts';
+import type { Anatomia, Caso, Cifra, IndiceDeAnatomia, Pieza } from './anatomia.ts';
+import { juntarVinculos, nombreEntre } from './juntos.ts';
+import type { Juntos } from './juntos.ts';
+import type { Matiz } from './relacion.ts';
 
 export interface Apartado {
   /** El primero no lo lleva. */
@@ -88,18 +90,34 @@ function deUnaCifra({ nombre, valor, matiz, cita }: Cifra): string {
   return `${conPunto(`${nombre}: ${valor}${matiz === undefined ? '' : `, ${matiz}`}`)}${citar(cita)}`;
 }
 
-/** Una pieza de otra lámina se cuenta en la suya: aquí solo se dice qué las une. */
-function deUnVinculo({ relacion, otra, lamina, sentido }: Vinculo, indice: IndiceDeAnatomia): string {
-  const vecina = lamina === null ? indice.pieza(otra) : null;
-  if (vecina === null) return `${conPunto(relacion.explicacion)}${citar(relacion.cita)}`;
-  const { directa, inversa } = LECTURAS[relacion.tipo];
-  const verbo = conMayuscula(sentido === 'sale' ? directa : inversa);
-  const nombre = `[${sinMarcas(vecina.nombre)}](${vecina.id})`;
-  return `${verbo} ${nombre}. ${conPunto(relacion.explicacion)}${citar(relacion.cita)}`;
+/** «a», «a y b», «a, b y c»; delante de una i se dice «e», y detrás de otra enumeración va una coma. */
+function enSerie(partes: readonly string[], conComa = false): string {
+  const ultima = partes.at(-1) ?? '';
+  if (partes.length < 2) return ultima;
+  const union = /^[[`]*h?i(?![aeou])/iu.test(ultima) ? 'e' : 'y';
+  return `${partes.slice(0, -1).join(', ')}${conComa ? ',' : ''} ${union} ${ultima}`;
 }
 
-/** El relato de una pieza, compuesto con lo que dicen sus datos. */
-export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia): Relato {
+/** Una pieza de otra lámina se cuenta en la suya: aquí solo se dice qué las une. */
+function deUnosVinculos(
+  { vinculo: { relacion, lamina }, lecturas }: Juntos,
+  deQuien: Pieza,
+  indice: IndiceDeAnatomia,
+): string {
+  const porQue = `${conPunto(relacion.explicacion)}${citar(relacion.cita)}`;
+  if (lamina !== null) return porQue;
+  const nombradas = [deQuien.id, ...lecturas.flatMap(({ otras }) => otras)];
+  const enlace = (otra: IdPieza): readonly string[] => {
+    const pieza = indice.pieza(otra);
+    return pieza === null ? [] : [`[${sinMarcas(nombreEntre(pieza, nombradas, indice))}](${otra})`];
+  };
+  const frases = lecturas.map(({ verbo, otras }) => `${verbo} ${enSerie(otras.flatMap(enlace))}`);
+  const conComa = lecturas.slice(0, -1).some(({ otras }) => otras.length > 1);
+  return `${conMayuscula(enSerie(frases, conComa))}. ${porQue}`;
+}
+
+/** El relato de una pieza, compuesto con lo que dicen sus datos. Los matices son los que declara su lámina. */
+export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia, matices: readonly Matiz[] = []): Relato {
   const { id, queEs, porQue, familia, detalle = [], casos = [], cifras = [], sinElla, cita } = pieza;
   const iguales =
     familia === undefined
@@ -114,7 +132,7 @@ export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia): Relato {
       ...apartado('Según lo que pase', casos.map(deUnCaso)),
       ...apartado(
         'Con qué está unida',
-        indice.vinculos(id).map((vinculo) => deUnVinculo(vinculo, indice)),
+        juntarVinculos(indice.vinculos(id), matices).map((grupo) => deUnosVinculos(grupo, pieza, indice)),
       ),
       ...apartado('En cifras', cifras.map(deUnaCifra)),
       ...apartado('Si faltara', sinElla === undefined ? [] : [sinElla]),

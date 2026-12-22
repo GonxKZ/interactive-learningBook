@@ -52,7 +52,7 @@ const deParada =
 const paradas = deParada.map(({ pieza }, i) => ({ ...piezaDe(pieza), numero: i + 1 }));
 const conParada = new Map(paradas.map(({ id, numero: cual }) => [id, cual]));
 const contadas = [...paradas, ...lamina.piezas.filter(({ id }) => !conParada.has(id))].map((pieza) => {
-  const relato = relatos === undefined ? relatoDe(pieza, indice) : relatos[pieza.id];
+  const relato = relatos === undefined ? relatoDe(pieza, indice, lamina.matices) : relatos[pieza.id];
   if (relato === undefined) throw new Error(`Falta el relato de la pieza «${pieza.id}»`);
   return { pieza, relato, cual: conParada.get(pieza.id) };
 });

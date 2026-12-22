@@ -137,6 +137,42 @@ describe('relatoDe', () => {
     });
   });
 
+  it('cuenta en una frase lo que la une a varias por la misma razón, con el verbo de su matiz', () => {
+    const lleva = (desde: string) => ({
+      ...vinculo('apunta', desde, 'cola'),
+      explicacion: 'Lleva su dirección.',
+    });
+    const seguidas = { matiz: 'justo-antes', explicacion: 'Sin hueco.' };
+    const varias = indexarAnatomia({
+      piezas: [cola, pieza('uno'), pieza('dos'), { ...pieza('tres'), nombre: '`idle`' }],
+      relaciones: [
+        lleva('uno'),
+        { ...vinculo('precede', 'uno', 'cola'), ...seguidas },
+        { ...vinculo('precede', 'dos', 'cola'), ...seguidas },
+        lleva('dos'),
+        { ...vinculo('precede', 'cola', 'tres'), ...seguidas },
+        lleva('tres'),
+      ],
+      recorridos: [],
+    });
+    const matices = [
+      {
+        id: 'justo-antes',
+        verbo: 'precede',
+        directa: 'está justo antes que',
+        inversa: 'está justo después de',
+        queSignifica: 'Van seguidas.',
+      },
+    ] as const;
+    const unida = relatoDe(cola, varias, matices).apartados.find(
+      ({ titulo }) => titulo === 'Con qué está unida',
+    );
+    expect(unida?.parrafos).toEqual([
+      'Es apuntado por [uno](uno), [dos](dos) e [`idle`](tres). Lleva su dirección.',
+      'Está justo después de [uno](uno) y [dos](dos), y está justo antes que [`idle`](tres). Sin hueco.',
+    ]);
+  });
+
   it('se calla los apartados de los que no sabe nada', () => {
     const { sinElla: _, ...sola } = pieza('sola');
     expect(relatoDe(sola, indexarAnatomia({ ...anatomia, piezas: [sola] }))).toEqual({

@@ -92,7 +92,7 @@ describe('<Ecuacion>', () => {
     const { html } = await dibujar('ec-prueba-muchos-simbolos');
     expect(html).not.toContain('`');
     expect(html).toContain('aria-label="veces que sale fork"');
-    expect(html).toMatch(/class="ec-nombre"[^>]*>\s*veces que sale <code>fork<\/code>/u);
+    expect(html).toMatch(/class="ec-nombre"[^>]*>\s*veces que sale (?:<span[^>]*>)?<code>fork<\/code>/u);
   });
 
   it('sin libro dice qué irá en su sitio y no detiene nada', async () => {

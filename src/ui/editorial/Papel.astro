@@ -36,7 +36,7 @@ const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque })
   class="ed-papel"
   role="note"
   aria-labelledby={`${id}--titulo`}
-  data-de-celda={celda !== null}
+  data-de-celda={celda === null ? undefined : ''}
   data-con={relaciones.map((relacion) => relacion.id).join(' ')}
 >
   <p class="ed-papel-titulo" id={`${id}--titulo`} tabindex="-1" autofocus>

@@ -384,6 +384,11 @@ describe('<Comparativa>', () => {
       expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('<div popover'));
     });
 
+    it('el papel de una fila no se hace pasar por el de una celda', async () => {
+      const { html } = await conPapeles(impresa);
+      expect(html).not.toContain('data-de-celda');
+    });
+
     it('el papel cuenta la causa, el momento, lo que sigue, los casos y las relaciones, sin espacios de más', async () => {
       const { html } = await conPapeles(impresa);
       const papel = leido(html.slice(html.indexOf('<div popover'), html.lastIndexOf('<div popover')));

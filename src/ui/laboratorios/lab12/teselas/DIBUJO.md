@@ -50,9 +50,9 @@ Con teclado: tabulador para ir de pieza en pieza en el orden de `piezas(estado)`
 
 ## Medidas
 
-| | 1.440 px (doble página) | 320 px (una página) |
+| | 1440 px (doble página) | 320 px (una página) |
 |---|---|---|
-| Lámina | 1.232 × 640 | 288 × 520 |
+| Lámina | 1232 × 640 | 288 × 520 |
 | Una matriz de 24 × 24 | 168 × 168, cuadros de 7 | 88 × 88: cuadros de 3,6, y al tocarla se abre a 288 × 288 con cuadros de 12 |
 | Las tres matrices | En escuadra, como se multiplican: C abajo a la derecha, A a su izquierda y B encima. 352 × 352 | En fila, 288 × 88 |
 | Las cuatro o cinco de la atención | Q, K, V y O son tiras de 4 × 24, de 28 × 168; S, 168 × 168 | Tiras de 14 × 84; S, 84 × 84 |
@@ -68,7 +68,7 @@ Un cuadro de 7 no se puede tocar con el dedo. Por eso se tocan los trozos, que e
 
 ## Cómo se mueve
 
-Una cuenta suelta tarda 500 ms: salen los números que faltan, llegan a la bandeja, se hace la cuenta y el de C queda con la esquina doblada. Una vuelta de un bucle de en medio tarda lo mismo, y los números viajan en grupo. Hasta el final son 1.200 ms, haya los viajes que haya; lo que cambia es el grosor de la madeja, y así se comparan dos programas de un vistazo.
+Una cuenta suelta tarda 500 ms: salen los números que faltan, llegan a la bandeja, se hace la cuenta y el de C queda con la esquina doblada. Una vuelta de un bucle de en medio tarda lo mismo, y los números viajan en grupo. Hasta el final son 1200 ms, haya los viajes que haya; lo que cambia es el grosor de la madeja, y así se comparan dos programas de un vistazo.
 
 Con movimiento reducido no viaja nada: los cuadros cambian de sitio y la madeja aparece ya con su grosor.
 

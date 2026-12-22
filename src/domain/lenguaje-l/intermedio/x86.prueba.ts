@@ -63,6 +63,42 @@ describe('las glosas de x86-64', () => {
     expect(() => glosarX86(['neg rax', 'jb .L1'])).toThrow('con los indicadores de cuenta.');
   });
 
+  it('tienen una frase para cada condición, según lo que haya cambiado los indicadores', () => {
+    const LETRAS = {
+      'cmp rax, rcx': ['e', 'ne', 'l', 'le', 'g', 'ge', 'b'],
+      'comisd xmm0, xmm1': ['e', 'ne', 'b', 'be', 'a', 'ae', 'p', 'np'],
+      'test eax, eax': ['e', 'ne'],
+      'add rax, rcx': ['o', 's'],
+    };
+    const frases = Object.entries(LETRAS).flatMap(([antes, letras]) =>
+      letras.map((letra) => {
+        const [, frase = ''] = glosarX86([antes, `j${letra} .L1`]);
+        return `${antes.split(' ')[0] ?? ''} ${letra}: ${frase.replace('Salta a `.L1` si ', '')}`;
+      }),
+    );
+    expect(frases.join('\n')).toMatchInlineSnapshot(`
+      "cmp e: eran iguales.
+      cmp ne: no eran iguales.
+      cmp l: el primero era menor.
+      cmp le: el primero era menor o igual.
+      cmp g: el primero era mayor.
+      cmp ge: el primero era mayor o igual.
+      cmp b: el primero era menor, contándolos como números sin signo.
+      comisd e: eran iguales o alguno es \`nan\`.
+      comisd ne: eran distintos y ninguno es \`nan\`.
+      comisd b: el primero era menor o alguno es \`nan\`.
+      comisd be: el primero era menor o igual, o alguno es \`nan\`.
+      comisd a: el primero era mayor.
+      comisd ae: el primero era mayor o igual.
+      comisd p: alguno de los dos es \`nan\`.
+      comisd np: ninguno de los dos es \`nan\`.
+      test e: era cero.
+      test ne: no era cero.
+      add o: la cuenta anterior no ha cabido en 64 bits.
+      add s: el resultado ha sido negativo."
+    `);
+  });
+
   it('dicen de una misma letra lo que quiere decir detrás de cada comparación', () => {
     const detrasDe = (compara: string, ...siguen: readonly string[]): readonly string[] =>
       glosarX86([compara, 'mov rax, rbx', ...siguen]).slice(2);

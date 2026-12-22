@@ -7,11 +7,15 @@
       Cuántos elementos hay. Ponerla a cero vacía el conjunto sin tocar nada más.
       controla: Solo cuentan las casillas de `denso` por debajo de 0. → denso
   denso · El array denso = 0 de 16 casillas cuentan
+      en inglés: dense
+      en el glosario: conjunto-disperso
       Guarda los elementos juntos, sin huecos, en el orden en que han quedado.
       partes: denso/0 denso/1 denso/2 denso/3 denso/4 denso/5 denso/6 denso/7 denso/8 denso/9 denso/10 denso/11 denso/12 denso/13 denso/14 denso/15
   denso/0 (en denso) · `denso[0]` = 0, y no cuenta
       Solo cuentan las casillas por debajo de `n`, que vale 0. Lo que haya aquí da igual.
   disperso · El array disperso = 16 casillas
+      en inglés: sparse
+      en el glosario: conjunto-disperso
       Tiene una casilla por cada valor posible, y en ella el índice de `denso` donde habría que buscarlo.
       partes: disperso/0 disperso/1 disperso/2 disperso/3 disperso/4 disperso/5 disperso/6 disperso/7 disperso/8 disperso/9 disperso/10 disperso/11 disperso/12 disperso/13 disperso/14 disperso/15
   disperso/0 (en disperso) · `disperso[0]` = 0
@@ -23,31 +27,43 @@
       Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/saltos (en cuentas) · Saltos de puntero = 0
+      en el glosario: persecucion-de-punteros
       Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/lineas (en cuentas) · Líneas tocadas = 0
+      en el glosario: linea-de-cache
       Líneas distintas en las que ha leído o escrito algo.
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/fallos (en cuentas) · Fallos de caché = 0
+      en el glosario: fallo-de-cache
       Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
       describe: Se pone a cero al empezar cada operación. → operacion
   memoria · La memoria = 0 líneas tocadas de 3
+      en inglés: memory
       La estructura ocupa 3 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
       partes: memoria/linea-1000 memoria/linea-1040 memoria/linea-1080
       alimenta: De aquí salen las líneas que la caché no tiene. → cache
   memoria/linea-1000 (en memoria) · Línea 0x1000 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. Leer cualquiera de ellos obliga a traerlos todos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → n
   memoria/linea-1040 (en memoria) · Línea 0x1040 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. Leer cualquiera de ellos obliga a traerlos todos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → denso/0 denso/1 denso/2 denso/3 denso/4 denso/5 denso/6 denso/7 denso/8 denso/9 denso/10 denso/11 denso/12 denso/13 denso/14 denso/15
   memoria/linea-1080 (en memoria) · Línea 0x1080 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. Leer cualquiera de ellos obliga a traerlos todos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → disperso/0 disperso/1 disperso/2 disperso/3 disperso/4 disperso/5 disperso/6 disperso/7 disperso/8 disperso/9 disperso/10 disperso/11 disperso/12 disperso/13 disperso/14 disperso/15
   cache · La caché = 0 líneas de 512
+      en inglés: cache
+      en el glosario: cache
       Guarda copias de las últimas líneas que se han usado: 32 KiB en 64 conjuntos de 8 vías, como la L1 de datos de un núcleo Zen 4. Un acceso a una línea que está aquí no sale del núcleo.
       · Aciertos: 0
       · Fallos de primera vez: 0
@@ -88,21 +104,26 @@
       · De media en cada una: 1
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/saltos (en cuentas) · Saltos de puntero = 0
+      en el glosario: persecucion-de-punteros
       Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
       · En las operaciones terminadas: 0
       · De media en cada una: 0
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/lineas (en cuentas) · Líneas tocadas = 3
+      en el glosario: linea-de-cache
       Líneas distintas en las que ha leído o escrito algo.
       · En las operaciones terminadas: 3
       · De media en cada una: 3
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/fallos (en cuentas) · Fallos de caché = 3
+      en el glosario: fallo-de-cache
       Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
       · En las operaciones terminadas: 3
       · De media en cada una: 3
       describe: Se pone a cero al empezar cada operación. → operacion
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura y 1 escritura
@@ -110,6 +131,8 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → n
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 escritura
@@ -117,6 +140,8 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → denso/0 denso/1 denso/2 denso/3 denso/4 denso/5 denso/6 denso/7 denso/8 denso/9 denso/10 denso/11 denso/12 denso/13 denso/14 denso/15
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura y 1 escritura
@@ -157,16 +182,20 @@
       · De media en cada una: 1,5
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/saltos (en cuentas) · Saltos de puntero = 1
+      en el glosario: persecucion-de-punteros
       Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
       · En las operaciones terminadas: 1
       · De media en cada una: 0,5
       describe: Se pone a cero al empezar cada operación. → operacion
   cuentas/fallos (en cuentas) · Fallos de caché = 0
+      en el glosario: fallo-de-cache
       Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
       · En las operaciones terminadas: 3
       · De media en cada una: 1,5
       describe: Se pone a cero al empezar cada operación. → operacion
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura
@@ -174,6 +203,8 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → n
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura
@@ -181,6 +212,8 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → denso/0 denso/1 denso/2 denso/3 denso/4 denso/5 denso/6 denso/7 denso/8 denso/9 denso/10 denso/11 denso/12 denso/13 denso/14 denso/15
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura
@@ -193,6 +226,8 @@
       · Terminadas: 3
       · En la lista: 2
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 8 de 64
       · En esta operación: 1 lectura y 1 escritura
@@ -220,6 +255,8 @@
       · Terminadas: 0
       · En la lista: 2
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 8 de 64
       · En esta operación: 2 lecturas
@@ -252,6 +289,8 @@
       · Último acceso: el 6.º de la operación 1
       apunta: Es el único sitio donde podría estar el 9. → denso/1
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 8 de 64
       · En esta operación: 2 lecturas y 1 escritura
@@ -267,11 +306,14 @@
       Dice que el 1 está en `denso[1]`, pero allí está el 9: no hay que creerle.
       apunta: Es el único sitio donde podría estar el 1. → denso/1
   cuentas/lineas (en cuentas) · Líneas tocadas = 2
+      en el glosario: linea-de-cache
       Líneas distintas en las que ha leído o escrito algo.
       · En las operaciones terminadas: 5
       · De media en cada una: 2,5
       describe: Se pone a cero al empezar cada operación. → operacion
   memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → disperso/0 disperso/1 disperso/2 disperso/3 disperso/4 disperso/5 disperso/6 disperso/7 disperso/8 disperso/9 disperso/10 disperso/11 disperso/12 disperso/13 disperso/14 disperso/15
@@ -287,6 +329,8 @@
       · Terminadas: 0
       · En la lista: 0
   memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 escritura
@@ -300,6 +344,8 @@
       · Último acceso: el 7.º de la operación 1
       controla: Solo cuentan las casillas de `denso` por debajo de 4. → denso
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 2 lecturas y 1 escritura
@@ -317,6 +363,8 @@
       · Último acceso: el 15.º de la operación 1
       controla: Solo cuentan las casillas de `denso` por debajo de 3. → denso
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 6 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 4 lecturas y 2 escrituras
@@ -324,6 +372,8 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → n
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 7 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 20 de 64
       · En esta operación: 5 lecturas y 2 escrituras
@@ -331,6 +381,8 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → denso/0 denso/1 denso/2 denso/3 denso/4 denso/5 denso/6 denso/7 denso/8 denso/9 denso/10 denso/11 denso/12 denso/13 denso/14 denso/15
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1080 (en memoria) · Línea 0x1080 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 8 de 64
       · En esta operación: 2 escrituras
@@ -373,6 +425,8 @@
       · En esta operación: 2 lecturas
       · Último acceso: el 9.º de la operación 1
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura y 2 escrituras
@@ -415,6 +469,7 @@
       partes: elemento-4000
       apunta: Al llegar aquí se sabe a qué casilla de `disperso` hay que avisar si el 4.000 se mueve. → disperso/4000
   memoria · La memoria = 0 líneas tocadas de 513
+      en inglés: memory
       La estructura ocupa 513 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
       alimenta: De aquí salen las líneas que la caché no tiene. → cache
 # recorrer-solo-lo-que-hay, historia 1, paso 2
@@ -444,10 +499,13 @@
       La operación usa 4 bytes de los 64 que hay en las líneas que toca.
       partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
   memoria · La memoria = 1 línea tocada de 513
+      en inglés: memory
       La estructura ocupa 513 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
       partes: memoria/linea-1000 memoria/linea-1040
       alimenta: De aquí salen las líneas que la caché no tiene. → cache
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 escritura
@@ -455,12 +513,15 @@
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → n
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → denso/0 denso/1 denso/2 denso/3 denso/4
       alimenta: La caché tiene ahora una copia entera. → cache
 # recorrer-solo-lo-que-hay, historia 2, paso 0
   palabras · El mapa de bits = 5 bits encendidos de 4.096
+      en inglés: bitmap
       Tiene un bit por cada valor posible, de 32 en 32: encendido si el valor está.
       partes: palabras/2 palabras/28 palabras/78 palabras/96 palabras/125
   palabras/2 (en palabras) · `palabras[2]` = 0x00000040
@@ -470,10 +531,14 @@
       Sus 32 bits dicen si están los valores del 2.496 al 2.527.
       partes: elemento-2500
   memoria/linea-1000 (en memoria) · Línea 0x1000 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. Leer cualquiera de ellos obliga a traerlos todos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → palabras/2
   memoria/linea-1080 (en memoria) · Línea 0x1080 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1080 a 0x10bf. Leer cualquiera de ellos obliga a traerlos todos.
       · Bytes usados en esta operación: 0 de 64
 # recorrer-solo-lo-que-hay, historia 2, paso 2
@@ -495,6 +560,8 @@
       · En esta operación: 1 lectura
       · Último acceso: el 32.º de la operación 1
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 16 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 64 de 64
       · En esta operación: 16 lecturas
@@ -505,6 +572,8 @@
 # contra-la-tabla-hash, historia 1, paso 0
 # contra-la-tabla-hash, historia 1, paso 2
   memoria/linea-5e40 (en memoria) · Línea 0x5e40 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x5e40 a 0x5e7f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura
@@ -516,6 +585,8 @@
       La operación usa 4 bytes de los 64 que hay en las líneas que toca.
       partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
   memoria/linea-5e40 (en memoria) · Línea 0x5e40 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x5e40 a 0x5e7f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → disperso/900
@@ -526,6 +597,8 @@
       Cuántas casillas están ocupadas. Sirve para saber si cabe otro.
       describe: Cuenta las que tienen algo dentro. → casillas
   casillas · La tabla hash = 5 de 64 casillas ocupadas
+      en inglés: hash table
+      en el glosario: sondeo-lineal
       Cada valor va a la casilla que dice su hash o, si está ocupada, a la primera vacía que haya detrás.
       partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15 casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 casillas/30 casillas/31 casillas/32 casillas/33 casillas/34 casillas/35 casillas/36 casillas/37 casillas/38 casillas/39 casillas/40 casillas/41 casillas/42 casillas/43 casillas/44 casillas/45 casillas/46 casillas/47 casillas/48 casillas/49 casillas/50 casillas/51 casillas/52 casillas/53 casillas/54 casillas/55 casillas/56 casillas/57 casillas/58 casillas/59 casillas/60 casillas/61 casillas/62 casillas/63
   casillas/0 (en casillas) · `casillas[0]` = Vacía
@@ -537,6 +610,8 @@
       Guarda el 900, que cae aquí según su hash.
       partes: elemento-900
   memoria/linea-1040 (en memoria) · Línea 0x1040 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. Leer cualquiera de ellos obliga a traerlos todos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15
@@ -550,11 +625,15 @@
       · En esta operación: 1 lectura
       · Último acceso: el 1.º de la operación 2
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15
       alimenta: La caché tiene ahora una copia entera. → cache
   memoria/linea-1100 (en memoria) · Línea 0x1100 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1100 a 0x113f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 4 de 64
       · En esta operación: 1 lectura
@@ -573,6 +652,8 @@
       · Último acceso: el 15.º de la operación 3
       partes: elemento-900
   memoria/linea-1040 (en memoria) · Línea 0x1040 = En la caché, 16 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1040 a 0x107f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 64 de 64
       · En esta operación: 16 lecturas
@@ -588,6 +669,8 @@
   elemento-0 (en denso/0) · El objeto de la ranura 0 = Dentro
       Su ranura no cambia mientras vive, aunque el array denso la mueva de sitio.
   generaciones · Las generaciones = 16 ranuras
+      en inglés: generation
+      en el glosario: handle-con-generacion
       Cuántas veces se ha reciclado cada ranura, con 8 bits por cuenta.
       partes: generaciones/0 generaciones/1 generaciones/2 generaciones/3 generaciones/4 generaciones/5 generaciones/6 generaciones/7 generaciones/8 generaciones/9 generaciones/10 generaciones/11 generaciones/12 generaciones/13 generaciones/14 generaciones/15
   generaciones/0 (en generaciones) · `generaciones[0]` = 0
@@ -595,6 +678,8 @@
   handles · Los handles repartidos = 0 handles
       Los tiene el resto del programa. El almacén no sabe quién guarda cada uno, así que no puede avisar.
   memoria/linea-10c0 (en memoria) · Línea 0x10c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x10c0 a 0x10ff. Leer cualquiera de ellos obliga a traerlos todos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → generaciones/0 generaciones/1 generaciones/2 generaciones/3 generaciones/4 generaciones/5 generaciones/6 generaciones/7 generaciones/8 generaciones/9 generaciones/10 generaciones/11 generaciones/12 generaciones/13 generaciones/14 generaciones/15
@@ -611,10 +696,13 @@
       Los tiene el resto del programa. El almacén no sabe quién guarda cada uno, así que no puede avisar.
       partes: handles/1
   handles/1 (en handles) · Handle 1 = Ranura 3, generación 0
+      en el glosario: handle-con-generacion
       Su objeto sigue vivo y el handle lo abre.
       · Abre: su objeto
       apunta: Es el objeto para el que se repartió. → elemento-3
   memoria/linea-10c0 (en memoria) · Línea 0x10c0 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x10c0 a 0x10ff. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 1 de 64
       · En esta operación: 1 lectura
@@ -635,9 +723,12 @@
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 9.º de la operación 2
   handles/1 (en handles) · Handle 1 = Ranura 3, generación 0
+      en el glosario: handle-con-generacion
       Su objeto se destruyó y el handle ya no abre nada.
       · Abre: nada
   memoria/linea-10c0 (en memoria) · Línea 0x10c0 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x10c0 a 0x10ff. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 1 de 64
       · En esta operación: 1 lectura y 1 escritura
@@ -661,6 +752,8 @@
       La operación usa 1 byte de los 64 que hay en las líneas que toca.
       partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
   memoria/linea-1000 (en memoria) · Línea 0x1000 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
       Son los 64 bytes que van de 0x1000 a 0x103f. La caché los tiene todos desde que alguien pidió uno de ellos.
       · Bytes usados en esta operación: 0 de 64
       guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → n
@@ -677,6 +770,7 @@
       · Terminadas: 3
       · En la lista: 0
   handles/1 (en handles) · Handle 1 = Ranura 3, generación 0
+      en el glosario: handle-con-generacion
       Su objeto se destruyó, y aun así abre algo: el objeto nuevo que ocupa la misma ranura.
       · Abre: uno ajeno
       apunta: El objeto para el que se repartió ya no existe, y el que ha ocupado su ranura no tiene nada que ver. → elemento-3

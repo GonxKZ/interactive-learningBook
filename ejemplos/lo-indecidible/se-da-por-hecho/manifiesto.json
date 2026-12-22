@@ -1,0 +1,14 @@
+{
+  "id": "lo-indecidible/se-da-por-hecho",
+  "titulo": "Un bucle que no acaba y un compilador que supone que sí",
+  "archivos": ["restas.c"],
+  "pasos": [
+    {
+      "id": "cuatro",
+      "titulo": "Cuatro ejecutables, con dos segundos cada uno",
+      "orden": "for c in gcc clang; do for n in 0 2; do $c -std=c23 -Wall -Wextra -O$n restas.c -o restas; echo \"$c -O$n: $(timeout 2 ./restas || echo 'sigue en marcha a los dos segundos')\"; done; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "clang -O2: se ha parado" } }
+    }
+  ],
+  "determinista": true
+}

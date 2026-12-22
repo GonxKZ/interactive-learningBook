@@ -172,7 +172,11 @@ function comoVa(estado: Estado, trabajo: Trabajo): string {
       const total = listos(estado).reduce((suma, otro) => suma + otro.billetes, 0);
       return `${falta} Tiene ${billetes} billetes de los ${total} que entran en el sorteo.${parado}`;
     }
-    default:
+    case 'fifo':
+    case 'sjf':
+    case 'stcf':
+    case 'turnos':
+    case 'a-mano':
       return trabajo.disco === null
         ? `${falta}${parado}`
         : `${falta} Dentro de ${enMs(leQueda(trabajo))} tendrá que esperar al disco.${parado}`;

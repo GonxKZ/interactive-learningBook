@@ -175,13 +175,13 @@ const turnosCortos: Escena = {
   id: 'turnos-cortos',
   titulo: 'Cuando cambiar cuesta',
   invitacion:
-    'Pasar de uno a otro cuesta aquí 1 ms. A la izquierda los turnos son de 2 ms; a la derecha, de 10.',
+    'Pasar de uno a otro cuesta aquí 1 ms. A la izquierda los turnos son de 2 ms; a la derecha, de 12.',
   configuracion: TURNOS_CORTOS,
   horizonte: 30,
   fotogramas: [0, 6, 30],
   comparar: {
-    rotulos: ['Turnos de 2 ms', 'Turnos de 10 ms'],
-    configuracion: { ...TURNOS_CORTOS, cuanto: 10 },
+    rotulos: ['Turnos de 2 ms', 'Turnos de 12 ms'],
+    configuracion: { ...TURNOS_CORTOS, cuanto: 12 },
   },
   prediccion: {
     pregunta: '¿Cuándo acaba el último con turnos de 2 ms, si entre los tres necesitan 60?',
@@ -189,7 +189,7 @@ const turnosCortos: Escena = {
     segun: 'las-dos-historias',
     correcta: ([cortos]) => (cortos.estado.ahora <= 62 ? 0 : cortos.estado.ahora <= 70 ? 1 : 2),
     explicacion: ([cortos, largos]) =>
-      `En el ${cortos.estado.ahora}. Con turnos de 10 ms habría sido en el ${largos.estado.ahora}. Uno de cada tres milisegundos se ha ido en cambiar de trabajo.`,
+      `En el ${cortos.estado.ahora}. Con turnos de 12 ms habría sido en el ${largos.estado.ahora}. Uno de cada tres milisegundos se ha ido en cambiar de trabajo.`,
   },
 };
 

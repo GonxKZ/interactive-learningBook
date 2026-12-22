@@ -293,7 +293,7 @@ function alParar(
   const alFinal = { deTurno: 0, puesto: proximoPuesto };
   if (trabajo.hecho === trabajo.dura)
     return { trabajo: { ...trabajo, situacion: 'acabado', acabo: ahora }, motivo: 'acaba', cuanto: 0 };
-  if (trabajo.disco !== null && trabajo.deRafaga === trabajo.disco.cada) {
+  if (trabajo.disco?.cada === trabajo.deRafaga) {
     const { tarda } = trabajo.disco;
     const despues = { ...trabajo, deRafaga: 0, deTurno: 0 };
     if (retiene) return { trabajo: despues, motivo: 'retiene', cuanto: tarda };

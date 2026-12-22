@@ -100,15 +100,17 @@ El programa mide primero un byte recién leído y luego el mismo byte recién ex
 
 Los dos intervalos no se tocan. Con una sola medida, casi siempre se acierta.
 
-Las cifras son ciclos del contador, que en este ordenador va siempre al mismo ritmo, aunque el núcleo cambie de frecuencia. Hoy el portátil está en el modo de bajo consumo y el núcleo va despacio. Otro día, con el reloj a 4 GHz, la misma medida dio 120 y 480. Lo que no cambia es que hay una lectura rápida y una lenta, y sitio de sobra entre las dos para poner una raya.
+Las cifras son ciclos del contador, que en este ordenador sube <Epi c="observacion">casi cuatro veces por nanosegundo</Epi>, vaya como vaya el núcleo. Mil ciclos suyos son unos 250 ns. Hoy el portátil está en el modo de bajo consumo y el núcleo va despacio. Otro día, con el reloj a 4 GHz, la misma medida dio 120 y 480. Lo que no cambia es que hay una lectura rápida y una lenta, y sitio de sobra entre las dos para poner una raya.
 
 Con esto está completa la técnica que se usó al principio del capítulo. Se llama **Flush+Reload**, vaciar y volver a leer, y tiene tres pasos <F id="kocher-2019-spectre" en="§II.E, págs. 4 y 5" />. Se echa de la caché una línea que se comparte con la víctima. Se deja que la víctima trabaje. Se cronometra una lectura de la línea. Si es rápida, la víctima la ha tocado.
 
 <Instrumento id="ins-flush-and-reload" escena="una-ronda" />
 
-Prueba a medir dos veces la misma línea. La segunda sale rápida, la leyera la víctima o no, porque la primera medida la ha traído. Quien mira cambia lo que mira, y por eso hay que vaciar otra vez antes de cada ronda.
+¿Y si se mide otra vez sin vaciar antes?
 
 <Instrumento id="ins-flush-and-reload" escena="sin-vaciar" />
+
+La segunda medida sale rápida, la leyera la víctima o no, porque la primera ha traído la línea. Quien mira cambia lo que mira, y por eso hay que vaciar otra vez antes de cada ronda.
 
 ## Una comprobación correcta que llega tarde
 
@@ -179,7 +181,7 @@ En ese intervalo está <Define id="meltdown">Meltdown</Define>. En los procesado
 
 El resultado era peor que una fuga pequeña. En Linux y en macOS, el mapa del sistema operativo incluía toda la memoria física, así que un programa sin permisos podía leerla entera, con los datos de los demás, a velocidades de entre 3,2 y 503 KB por segundo <F id="lipp-2018-meltdown" en="§1, pág. 2" />.
 
-¿Por qué en unos procesadores sí y en otros no? Funcionó en los Core y los Xeon de Intel, y en un núcleo de Samsung para teléfonos. No lo consiguieron en ningún AMD, ni en otros de Arm como el Cortex-A53 <F id="lipp-2018-meltdown" en="§6.1 y §6.3, págs. 11 a 13" />. En los demás, el dato no se entrega hasta que se ha mirado el permiso, o eso suponen los autores, porque los fabricantes no publican ese detalle. Las dos maneras de hacerlo cumplen el manual. Una es más rápida.
+¿Por qué en unos procesadores sí y en otros no? Funcionó en los Core y los Xeon de Intel, y en un núcleo de Samsung para teléfonos. No lo consiguieron en ningún AMD, ni en otros de Arm como el Cortex-A53 <F id="lipp-2018-meltdown" en="§6.1 y §6.3, págs. 11 a 13" />. En los demás también se ejecutaban por adelantado las instrucciones que iban detrás de la lectura prohibida <F id="lipp-2018-meltdown" en="§6.3, pág. 13" />. Lo que no conseguían era el dato. Quizá no se entrega hasta que se ha mirado el permiso, pero los fabricantes no publican ese detalle. Las dos maneras de hacerlo cumplen el manual. Una es más rápida.
 
 Spectre y Meltdown se confunden mucho, porque salieron el mismo día y comparten el final:
 
@@ -191,7 +193,7 @@ Spectre y Meltdown se confunden mucho, porque salieron el mismo día y comparten
 | Quién hace la lectura | La víctima, con sus permisos | El atacante, sin permiso |
 | Qué se lee | Memoria de otro programa, o del mismo si está encerrado | Memoria del sistema operativo |
 | A quién afecta | Casi a cualquier procesador que especule | A muchos de Intel y a algunos de Arm |
-| Cómo se corrige | Programa a programa, y con ayuda del procesador | Cambiando el sistema operativo |
+| Cómo se corrige | Programa a programa, y con ayuda del procesador | Con el sistema operativo, o con un procesador que no lo tenga |
 | Cómo sale el dato | Por la caché | Por la caché |
 
 </Comparativa>
@@ -202,13 +204,13 @@ Spectre y Meltdown se confunden mucho, porque salieron el mismo día y comparten
 
 Un ataque de estos es una cadena. Hay que conseguir que el núcleo se adelante, que lea el secreto, que ese valor cambie la caché y que alguien pueda medir el cambio. Las defensas cortan por un eslabón o por otro, y todas quitan algo que estaba ahí para ir deprisa.
 
-**Tablas de páginas separadas.** Contra Meltdown, la solución fue sacar del mapa de los programas las páginas del sistema operativo. Si no hay dirección que leer, no hay carrera que ganar. La técnica se había propuesto en 2017 con el nombre de KAISER, para otro ataque más leve, y Linux la adoptó como KPTI. A partir de entonces, en cada llamada al sistema hay que cambiar de mapa al entrar y al salir. Los autores de KAISER midieron un coste medio del 0,28 % <F id="03-paper-2017-gruss-kaiser-2017" en="resumen, pág. 1" />, y en LWN, la revista que sigue de cerca el desarrollo de Linux, se hablaba de un 5 % <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Depende de cuántas veces por segundo entre el programa en el sistema.
+**Tablas de páginas separadas.** Contra Meltdown, la solución fue sacar del mapa de los programas casi todas las páginas del sistema operativo. Si no hay dirección que leer, no hay carrera que ganar. Se quedan unas pocas, las que hacen falta para entrar en el sistema y salir de él. No guardan claves, aunque pueden delatar en qué direcciones está lo demás <F id="lipp-2018-meltdown" en="§7.2, pág. 14" />. La técnica se había propuesto en 2017 con el nombre de KAISER, para otro ataque más leve, y Linux la adoptó como KPTI. A partir de entonces, en cada llamada al sistema hay que cambiar de mapa al entrar y al salir. Los autores de KAISER midieron un coste medio del 0,28 % <F id="03-paper-2017-gruss-kaiser-2017" en="resumen, pág. 1" />, y en LWN, la revista que sigue de cerca el desarrollo de Linux, se hablaba de un 5 % <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Depende de cuántas veces por segundo entre el programa en el sistema. Un ordenador nuevo no suele pagarlo. <Epi c="implementacion">Linux mira al arrancar si el procesador es de los afectados, y si no lo es, deja el mapa como estaba.</Epi> No lo son los de AMD, ni los de Intel que salieron con el fallo corregido y lo anuncian con un bit.
 
-**Barreras.** Contra la variante 1 se puede poner un `lfence` detrás de la comprobación. Intel y AMD lo recomiendan <F id="kocher-2019-spectre" en="§VII.A, pág. 12" />. Nada de lo que hay detrás empieza hasta que lo de delante ha terminado, así que cuando se hace la lectura ya se sabe si el índice era bueno.
+**Barreras.** Contra la variante 1 se puede poner un `lfence` detrás de la comprobación. Intel y AMD lo recomiendan <F id="kocher-2019-spectre" en="§VII.A, pág. 12" />. Nada de lo que hay detrás empieza hasta que lo de delante ha terminado, así que cuando se hace la lectura ya se sabe si el índice era bueno. Eso es lo que promete Intel. <Epi c="implementacion">En muchos procesadores de AMD, `lfence` solo frena si el sistema operativo ha encendido un bit, y Linux lo enciende al arrancar.</Epi> <Epi c="observacion">El de este ordenador no lo necesita. Si se le pregunta con la instrucción `cpuid`, contesta que frena siempre.</Epi>
 
 <Codigo ejemplo="especulacion-y-spectre/lo-que-cuesta-la-barrera" archivo="leer.c" region="barrera" />
 
-**Sanear el índice.** También se puede dejar que el núcleo se adelante y procurar que no encuentre nada. Antes de leer, el índice se combina con una máscara que vale todo unos si es bueno y todo ceros si no. Con un índice malo, la lectura adelantada cae en la posición 0. La máscara sale de una resta, y el núcleo no adivina el resultado de las restas. Las espera.
+**Sanear el índice.** También se puede dejar que el núcleo se adelante y procurar que no encuentre nada. Antes de leer, el índice se combina con una máscara que vale todo unos si es bueno y todo ceros si no. Con un índice malo, la lectura adelantada cae en la posición 0. La máscara sale de una resta, y la dirección que se lee depende de ella, así que la lectura tiene que esperar a que esté.
 
 <Codigo ejemplo="especulacion-y-spectre/lo-que-cuesta-la-barrera" archivo="leer.c" region="mascara" />
 
@@ -236,7 +238,9 @@ Este programa hace mil lecturas con índices al azar, todos buenos, y mide cuán
 
 Los autores de Spectre probaron a poner barreras en las dos salidas de cada salto de un programa. Escriben que eso equivale a apagar la predicción, y que el rendimiento se hunde <F id="kocher-2019-spectre" en="§VII.A, pág. 12" />. Por eso se ponen solo donde hace falta, y para saber dónde hay que revisar el código.
 
-El compilador puede encargarse. Clang tiene una opción, `-mspeculative-load-hardening`, que protege todas las lecturas de un programa sin barreras.
+El compilador puede encargarse. Clang tiene una opción, `-mspeculative-load-hardening`, que protege sin barreras las lecturas cuya dirección podría elegir otro. No las protege todas. Las de una dirección fija se quedan como estaban, no sirve contra la variante 2 y solo cubre el código que se compile con ella.
+
+Tampoco es gratis. La documentación de LLVM, el proyecto del que sale Clang, calcula que un programa pierde entre un 10 y un 50 % de velocidad. En su prueba con un servidor grande, el rendimiento bajó un 29 %. Con un `lfence` en cada salto habría bajado un 62 %.
 
 <RayosX id="rx-barrera-de-especulacion" />
 
@@ -248,7 +252,7 @@ Compara las dos versiones de la misma función. En la protegida, un registro lle
 - STIBP (*single thread indirect branch prediction*) evita que lo que aprende un hilo influya en el otro hilo del mismo núcleo.
 - IBPB (*indirect branch predictor barrier*) borra lo aprendido. Se usa al pasar de un programa a otro que no se fía de él.
 
-El artículo resume lo que cuestan con una horquilla muy ancha, desde unos pocos puntos por ciento hasta ir cuatro veces más lento o peor, según cuáles se usen y en cuánto código. Google propuso otra salida solo con programa, los *retpolines*, que cambian cada salto indirecto por un retorno preparado para que el predictor no tenga nada útil que decir.
+El artículo resume lo que cuestan con una horquilla muy ancha, desde unos pocos puntos por ciento hasta ir cuatro veces más lento o peor, según cuáles se usen y en cuánto código. Google propuso otra salida solo con programa, los *retpolines*, que cambian cada salto indirecto por un retorno preparado para que el predictor no tenga nada útil que decir <F id="kocher-2019-spectre" en="§VII.E, pág. 13" />.
 
 Fíjate en que ninguna sirve para todo. KPTI no hace nada contra Spectre, y las defensas contra Spectre no hacen nada contra Meltdown <F id="lipp-2018-meltdown" en="§1, pág. 2, y §7.1, pág. 14" />. Y los propios autores avisan de que son parches, porque ningún manual dice qué puede dejar ver un procesador <F id="kocher-2019-spectre" en="§VIII, pág. 13" />.
 
@@ -256,7 +260,7 @@ Fíjate en que ninguna sirve para todo. KPTI no hace nada contra Spectre, y las 
 
 <Desarrolla tema="lo-que-dice-el-anfitrion" />
 
-Desde 2018, Linux tiene una carpeta con un archivo por cada ataque de esta familia. Dentro pone si la máquina está afectada y qué se ha hecho. Cualquier usuario puede leerlos:
+Desde 2018, Linux tiene una carpeta con un archivo por cada fallo de este tipo que se conoce. Casi todos son ataques de la familia de Spectre y Meltdown. Dentro pone si la máquina está afectada y qué se ha hecho. Cualquier usuario puede leerlos:
 
 <Codigo ejemplo="especulacion-y-spectre/que-dice-linux" archivo="mirar.sh" />
 
@@ -264,9 +268,11 @@ En el ordenador del libro, con un Ryzen de 2023, sale esto:
 
 <Salida ejemplo="especulacion-y-spectre/que-dice-linux" paso="ejecutar" />
 
-«Not affected» quiere decir que ese procesador no tiene el problema, y «Mitigation», que lo tiene y hay una defensa puesta. Si pusiera «Vulnerable», no habría ninguna.
+«Not affected» quiere decir que ese procesador no tiene el problema, y «Mitigation», que lo tiene y hay una defensa puesta. Si empezara por «Vulnerable», faltaría alguna defensa o faltarían todas. A veces, lo que va detrás dice cuál.
 
-En la línea de `meltdown` pone que no le afecta. Es de AMD, así que en esta máquina las tablas de páginas no se separan y no se paga ese coste. En la de `spectre_v1` pone lo que ya conoces, barreras en unos sitios concretos y punteros saneados cuando vienen de un programa. No hay nada que activar en el procesador, porque esa variante se arregla en el código. Y en la de `spectre_v2` están las siglas de la sección anterior. IBRS está puesto, STIBP también, siempre, e IBPB se usa solo en algunos cambios de programa.
+En la línea de `meltdown` pone que no le afecta. Es de AMD, así que en esta máquina las tablas de páginas no se separan y no se paga ese coste. En la de `spectre_v1` pone lo que ya conoces, barreras en unos sitios concretos y punteros saneados cuando vienen de un programa. No hay nada que activar en el procesador, porque esa variante se arregla en el código.
+
+La de `spectre_v2` lleva las siglas de la sección anterior. El IBRS que está puesto es el automático de AMD. Según la documentación de Linux, protege al sistema operativo y no a los programas corrientes, y por eso STIBP va aparte y está siempre encendido. `IBPB: conditional` quiere decir que lo aprendido no se borra en todos los cambios de programa. Se borra con los programas que lo han pedido, que suelen ser los que ejecutan código de otros, como un navegador. `PBRSB-eIBRS` y `BHI` son dos ataques posteriores de la misma familia, y aquí no afectan.
 
 La lista es más larga de lo que promete el título del capítulo. Los demás nombres son de ataques que se han ido publicando después, y la carpeta crece con las versiones de Linux. En `tsa` y en `vmscape` pone «Mitigation», así que a este procesador le afectan, aunque es varios años posterior a Spectre.
 
@@ -388,7 +394,7 @@ El contador de este ordenador no sube de uno en uno. Mira de cuánto en cuánto 
 
 Con una sola lectura, las dos primeras filas no se distinguen. Las medidas de este contador van de 40 en 40, y la diferencia entre la primera caché y la segunda es menor.
 
-En la otra columna se leen dieciséis líneas en cadena, cada una con la dirección de la siguiente, para que el núcleo no pueda pedirlas a la vez. Las diferencias se suman dieciséis veces y aparecen los cuatro escalones.
+En la otra columna se leen dieciséis líneas en cadena, cada una con la dirección de la siguiente, para que el núcleo no pueda pedirlas a la vez. Las diferencias se suman dieciséis veces y aparecen los cuatro escalones. La primera fila es la primera caché. Tras leer 256 KiB, que ya no caben en ella, las líneas salen de la segunda. Tras leer 2 MiB tampoco caben en la segunda, y hay que ir a la tercera, que la comparten todos los núcleos, y a veces a la memoria. `clflush` las echa de todas, y la última fila es la memoria principal.
 
 El error más fácil de cometer es leer las dieciséis sin encadenarlas. El núcleo las pediría a la vez, como viste en el capítulo anterior, y el total ya no se podría repartir entre dieciséis.
 

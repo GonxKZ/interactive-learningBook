@@ -11,13 +11,13 @@
 import { analizar } from './analizador.ts';
 import type { Analisis } from './analizador.ts';
 import type { Binaria, DeclaracionSimple, Expresion, Llamada, Molde, Sentencia } from './arbol.ts';
-import { juzgar } from './categorias.ts';
+import { decltypeDe, juzgar } from './categorias.ts';
 import type { Juicio, Juicios } from './categorias.ts';
 import { noSeLee } from './consejos.ts';
-import { convertir } from './conversiones.ts';
-import { entender, valorDeLiteral } from './significado.ts';
+import { convertir, decaer } from './conversiones.ts';
+import { entender, marcadorDe, valorDeLiteral } from './significado.ts';
 import type { Declarado, Significado } from './significado.ts';
-import { cvDe, escribirTipo, fundamental, mismoTipo, sinCv } from './tipos.ts';
+import { calificar, cvDe, escribirTipo, fundamental, mismoTipo, sinCv } from './tipos.ts';
 import type { Tipo, TipoFuncion } from './tipos.ts';
 
 export const PREAMBULO = `struct T {
@@ -95,7 +95,9 @@ export type Suceso =
       readonly linea: number;
     }
   /** Se usa un objeto que ya ha muerto. Desde aquí, la norma no dice qué pasa. */
-  | { readonly clase: 'indefinido'; readonly objeto: number; readonly linea: number };
+  | { readonly clase: 'indefinido'; readonly objeto: number; readonly linea: number }
+  /** Una cuenta da un número que no cabe en un `int`. Tampoco dice la norma qué pasa. */
+  | { readonly clase: 'desborda'; readonly linea: number };
 
 export interface FalloDePrograma {
   /** `error` si no compila; `limite` si esta mesa no lo sabe ejecutar. */
@@ -161,7 +163,7 @@ const DE_UN_ENTERO: TipoFuncion = {
 class Ejecutor {
   readonly sucesos: Suceso[] = [];
   private readonly analisis: Analisis;
-  private readonly significado: Significado;
+  private significado: Significado;
   private readonly modo: Modo;
   private readonly objetos: Vivo[] = [];
   /** A qué lleva cada nombre: su objeto, o el que tiene detrás si es una referencia. */
@@ -395,14 +397,24 @@ class Ejecutor {
     }
   }
 
-  private moldeALugar({ operando }: Molde): Lugar {
-    if (!esT(this.juicio(operando).tipo) && !esInt(this.juicio(operando).tipo)) throw this.fuera();
-    return this.lugar(operando);
+  private moldeALugar(molde: Molde): Lugar {
+    return this.comoReferenciaA(this.juicio(molde).tipo, molde.operando);
+  }
+
+  /** Aquello a lo que se liga una referencia. De un número, si lo que se pide es un `T`, nace un temporal. */
+  private comoReferenciaA(tipo: Tipo, expresion: Expresion): Lugar {
+    const suyo = this.juicio(expresion).tipo;
+    if (esT(tipo) && !esT(suyo))
+      return { objeto: this.construir(expresion, TEMPORAL, true), aUnDato: false, alargable: true };
+    if (!esT(suyo) && !(esInt(suyo) && esInt(tipo))) throw this.fuera();
+    return this.lugar(expresion);
   }
 
   private llamadaALugar(llamada: Llamada): Lugar {
     const nombre = this.nombreDe(llamada);
-    const dentro = this.lugar(this.argumento(llamada));
+    if (nombre === 'std::as_const' && this.modo === 'cpp14-sin-elidir')
+      throw new Parada('error', '`std::as_const` llegó con C++17, y aquí se compila con C++14.');
+    const dentro = this.comoReferenciaA(this.juicio(llamada).tipo, this.argumento(llamada));
     // Una función devuelve una referencia, y desde fuera ya no se ve que detrás hay un temporal.
     const lugar = { ...dentro, alargable: false };
     if (nombre === 'laMisma' || nombre === 'std::as_const') return lugar;
@@ -423,7 +435,10 @@ class Ejecutor {
     const valor = this.numero(derecha);
     const lugar = this.lugar(izquierda);
     const antes = this.exigirVivo(lugar.objeto).valor;
-    return this.escribir(lugar, operador === '=' ? valor : operar(operador.slice(0, -1), antes, valor));
+    return this.escribir(
+      lugar,
+      operador === '=' ? valor : this.cabe(operar(operador.slice(0, -1), antes, valor)),
+    );
   }
 
   private asignarT(izquierda: Expresion, derecha: Expresion): Lugar {
@@ -444,7 +459,14 @@ class Ejecutor {
 
   private sumar(operando: Expresion, cuanto: number): Lugar {
     const lugar = this.lugar(operando);
-    return this.escribir(lugar, this.exigirVivo(lugar.objeto).valor + cuanto);
+    return this.escribir(lugar, this.cabe(this.exigirVivo(lugar.objeto).valor + cuanto));
+  }
+
+  /** Una cuenta entre `int` tiene que caber en un `int`. Si no, el programa ya no tiene un resultado ([expr.pre] ¶4). */
+  private cabe(valor: number): number {
+    if (valor >= -(2 ** 31) && valor < 2 ** 31) return valor;
+    this.sucesos.push({ clase: 'desborda', linea: this.linea });
+    throw new SinDefinir();
   }
 
   private escribir(lugar: Lugar, valor: number): Lugar {
@@ -468,14 +490,14 @@ class Ejecutor {
       case 'unaria': {
         const valor = this.numero(expresion.operando);
         if (expresion.operador === '!') return valor === 0 ? 1 : 0;
-        if (expresion.operador === '-') return -valor;
+        if (expresion.operador === '-') return this.cabe(-valor);
         if (expresion.operador === '+') return valor;
         throw this.fuera();
       }
       case 'sufija': {
         const lugar = this.lugar(expresion.operando);
         const antes = this.exigirVivo(lugar.objeto).valor;
-        this.escribir(lugar, antes + (expresion.operador === '++' ? 1 : -1));
+        this.escribir(lugar, this.cabe(antes + (expresion.operador === '++' ? 1 : -1)));
         return antes;
       }
       case 'binaria':
@@ -509,7 +531,7 @@ class Ejecutor {
     const mitad = this.sucesos.length;
     const b = this.numero(derecha);
     this.exigirOrden(antes, mitad, izquierda, derecha);
-    return operar(operador, a, b);
+    return this.cabe(operar(operador, a, b));
   }
 
   /**
@@ -614,6 +636,14 @@ class Ejecutor {
     return declarados.map((declarado) => {
       const completo = sentencia.declaradores.find(({ id }) => id === declarado.nodo);
       const { inicializador } = completo ?? {};
+      const dura = declarado.sueltas.find((palabra) =>
+        ['static', 'thread_local', 'extern'].includes(palabra),
+      );
+      if (dura !== undefined)
+        throw new Parada(
+          'limite',
+          `Con \`${dura}\`, \`${declarado.nombre}\` no muere al cerrar la llave, y esta mesa solo cuenta lo que vive en el bloque.`,
+        );
       if (declarado.que === 'funcion')
         throw new Parada(
           'limite',
@@ -635,7 +665,8 @@ class Ejecutor {
       return {
         declarado,
         valor: unico === undefined || segundo !== undefined ? valor : unico,
-        directo: inicializador.forma !== 'igual',
+        // Con llaves, `T a = {5};` elige un constructor y no pasa por ningún temporal ([dcl.init.list] ¶3).
+        directo: inicializador.forma !== 'igual' || valor.clase === 'llaves',
       };
     });
   }
@@ -649,12 +680,31 @@ class Ejecutor {
     }
   }
 
+  /** El tipo que se ha deducido de una variable, para cuando la nombren las líneas de después. */
+  private apuntar(cual: Declarado, tipo: Tipo): void {
+    const declarados = this.significado.declarados.map((uno) =>
+      uno === cual ? { ...uno, lectura: { ...uno.lectura, tipo } } : uno,
+    );
+    this.significado = { ...this.significado, declarados };
+  }
+
   private exigirConversion(
-    { nombre, lectura: { tipo } }: Declarado,
+    declarado: Declarado,
     valor: Expresion,
   ): { readonly tipo: Tipo; readonly operando: Juicio } {
-    if (tipo === null) throw this.fuera();
+    const {
+      nombre,
+      lectura: { tipo: escrito },
+    } = declarado;
+    if (escrito === null) throw this.fuera();
     const operando = this.juzgarEntera(valor);
+    const tipo = deducir(escrito, operando);
+    if (tipo === null)
+      throw new Parada(
+        'limite',
+        `El tipo de \`${nombre}\` lo deduce el compilador, y de esa forma lo cuenta la mesa de la deducción.`,
+      );
+    if (tipo !== escrito) this.apuntar(declarado, tipo);
     const conversion = convertir(operando, tipo, (clase) => (clase === 'T' ? [DE_UN_ENTERO] : []));
     if (conversion === null) {
       throw new Parada(
@@ -703,6 +753,23 @@ class Ejecutor {
     for (const numero of this.delBloque.toReversed()) this.morir(numero, 'bloque');
     return numeros;
   }
+}
+
+/**
+ * El tipo de una variable declarada con `auto`, `auto&`, `auto&&` o `decltype(auto)`, y sus versiones con
+ * `const`. `auto` a secas tira la referencia y el `const` de lo que le dan ([dcl.type.auto.deduct] ¶3). De
+ * las demás formas da `null`: tienen su propia mesa.
+ */
+function deducir(escrito: Tipo, juicio: Juicio): Tipo | null {
+  const marcador = marcadorDe(escrito);
+  if (marcador === null) return escrito;
+  if (marcador === 'decltype(auto)') return decltypeDe(juicio).sinParentesis;
+  if (escrito.clase === 'marcador') return calificar(sinCv(decaer(juicio.tipo)), escrito.cv);
+  if (escrito.clase !== 'referencia' || escrito.a.clase !== 'marcador') return null;
+  // `auto&&` se liga a todo: a un lvalue, como un `&`.
+  const reenvia = escrito.valor === 'rvalue' && escrito.a.cv.length === 0;
+  const valor = reenvia && juicio.categoria === 'lvalue' ? 'lvalue' : escrito.valor;
+  return { clase: 'referencia', valor, a: calificar(juicio.tipo, escrito.a.cv) };
 }
 
 function operar(operador: string, a: number, b: number): number {

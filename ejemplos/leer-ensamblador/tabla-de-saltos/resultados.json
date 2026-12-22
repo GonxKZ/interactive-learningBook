@@ -1,0 +1,62 @@
+{
+  "id": "leer-ensamblador/tabla-de-saltos",
+  "huella": "064d3eb65f219e4490040d9aa2760712068366c73415147f76b4b673e0772125",
+  "huellas": {
+    "manifiesto": "41afc71f1e1f3a3bb23dbed823d91ad88763bb538b8f8a56fb5105ec4a123b7e",
+    "archivos": [
+      {
+        "nombre": "cuenta.c",
+        "huella": "49456d2e15b4d1c305ceecdcccb1a34aaf541ad0239cfe05e75980c2c437273f"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "2edc24988ce92f17bd717873f4c4b04d55249a4499ff5f6e5cb0b28c7e3f5250"
+      },
+      {
+        "nombre": "salteado.c",
+        "huella": "ca3b09fca92e5e3f8155cc84055da0330f3de311d6f7a32d72e16790efa9c14b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:45:13.209Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra -fno-pie -no-pie -fcf-protection=none cuenta.c principal.c -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0: 17\n1: 7\n2: 60\n3: 4\n4: 13\n5: 9\n6: 384\n7: 0\n8: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "salto",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=cuenta cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncuenta:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000401126 <cuenta>:\n  401126:      \tcmpl\t$0x7, %edi\n  401129:      \tja\t0x40116f <cuenta+0x49>\n  40112b:      \tmovl\t%edi, %edi\n  40112d:      \tjmpq\t*0x402008(,%rdi,8)\n  401134:      \tleaq\t(%rdx,%rsi), %rax\n  401138:      \tretq\n  401139:      \tmovq\t%rsi, %rax\n  40113c:      \tsubq\t%rdx, %rax\n  40113f:      \tretq\n  401140:      \tmovq\t%rdx, %rax\n  401143:      \timulq\t%rsi, %rax\n  401147:      \tretq\n  401148:      \tmovq\t%rdx, %rax\n  40114b:      \tandq\t%rsi, %rax\n  40114e:      \tretq\n  40114f:      \tmovq\t%rdx, %rax\n  401152:      \torq\t%rsi, %rax\n  401155:      \tretq\n  401156:      \tmovq\t%rdx, %rax\n  401159:      \txorq\t%rsi, %rax\n  40115c:      \tretq\n  40115d:      \tmovq\t%rsi, %rax\n  401160:      \tmovl\t%edx, %ecx\n  401162:      \tshlq\t%cl, %rax\n  401165:      \tretq\n  401166:      \tmovq\t%rsi, %rax\n  401169:      \tmovl\t%edx, %ecx\n  40116b:      \tsarq\t%cl, %rax\n  40116e:      \tretq\n  40116f:      \tmovl\t$0x0, %eax\n  401174:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "llvm-objdump -s -j .rodata cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncuenta:\tfile format elf64-x86-64\nContents of section .rodata:\n 402000 01000200 00000000 34114000 00000000  ........4.@.....\n 402010 39114000 00000000 40114000 00000000  9.@.....@.@.....\n 402020 48114000 00000000 4f114000 00000000  H.@.....O.@.....\n 402030 56114000 00000000 5d114000 00000000  V.@.....].@.....\n 402040 66114000 00000000 25643a20 256c640a  f.@.....%d: %ld.\n 402050 00                                   .\n",
+      "errores": ""
+    },
+    {
+      "id": "salteado",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -c salteado.c -o salteado.o && llvm-objdump -d --no-show-raw-insn salteado.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nsalteado.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <salteado>:\n       0:      \tcmpl\t$0x384, %edi            # imm = 0x384\n       6:      \tje\t0x44 <salteado+0x44>\n       8:      \tjle\t0x2b <salteado+0x2b>\n       a:      \tmovq\t%rsi, %rax\n       d:      \tandq\t%rdx, %rax\n      10:      \tcmpl\t$0x1388, %edi           # imm = 0x1388\n      16:      \tje\t0x4b <salteado+0x4b>\n      18:      \torq\t%rdx, %rsi\n      1b:      \tcmpl\t$0x11170, %edi          # imm = 0x11170\n      21:      \tmovl\t$0x0, %eax\n      26:      \tcmoveq\t%rsi, %rax\n      2a:      \tretq\n      2b:      \tleaq\t(%rsi,%rdx), %rax\n      2f:      \tcmpl\t$0x1, %edi\n      32:      \tje\t0x4b <salteado+0x4b>\n      34:      \tsubq\t%rdx, %rsi\n      37:      \tcmpl\t$0x28, %edi\n      3a:      \tmovl\t$0x0, %eax\n      3f:      \tcmoveq\t%rsi, %rax\n      43:      \tretq\n      44:      \tmovq\t%rsi, %rax\n      47:      \timulq\t%rdx, %rax\n      4b:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

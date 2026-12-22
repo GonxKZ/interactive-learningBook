@@ -189,7 +189,9 @@ function Salida({
   const recien = maquina.columnas.at(-1)?.paso ?? 0;
   return (
     <p className="tyt__salida" {...pieza('salida')}>
-      <span className="tyt__salida-rotulo">imprime</span>
+      <span className="tyt__salida-rotulo" aria-hidden="true">
+        imprime
+      </span>
       {salida.map(({ texto, impresa }, lugar) =>
         impresa ? (
           <span key={lugar} {...pieza(piezaDeSalida(lugar + 1))}>

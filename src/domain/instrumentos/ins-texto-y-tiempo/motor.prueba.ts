@@ -251,8 +251,10 @@ describe('lo que contesta cada pieza', () => {
     expect(examinar(estado, 'llamada-1').valor).toBe('esperando');
     expect(examinar(estado, 'llamada-2').valor).toBe('ha vuelto');
     expect(examinar(estado, 'llamada-3').valor).toBe('en marcha');
-    expect(examinar(estado, 'linea-11').valor).toBe('espera a que vuelva una llamada');
-    expect(examinar(estado, 'linea-4').valor).toBe('la ejecución está aquí');
+    expect(examinar(estado, 'linea-11').valor).toBe(
+      '`printf("%d\\n", contar());` · espera a que vuelva una llamada',
+    );
+    expect(examinar(estado, 'linea-4').valor).toMatch(/^`[^`]+` · la ejecución está aquí$/u);
     expect(examinar(estado, 'linea-4').partes).toEqual(['uso/contar/0/0']);
     expect(motor.examinar(estado, 'linea-2')).toBeNull();
     expect(motor.examinar(estado, 'objeto-9')).toBeNull();
@@ -314,7 +316,7 @@ describe('la escena en la que se elige todo', () => {
       if (maquina.final?.clase !== 'no-compila') return;
       expect(dados).toHaveLength(1);
       const linea = maquina.final.errores[0]?.linea ?? 0;
-      expect(examinar(final(dados), `linea-${linea}`)).toMatchObject({ valor: 'no compila' });
+      expect(examinar(final(dados), `linea-${linea}`).valor).toMatch(/· no compila$/u);
       expect(examinar(final(dados), `linea-${linea}`).explicacion).toContain('GCC lo dice así');
     },
   );

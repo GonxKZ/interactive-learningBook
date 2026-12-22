@@ -110,6 +110,11 @@ function texto(maquina: Maquina): PiezaViva {
 
 function linea(maquina: Maquina, numero: number): PiezaViva | null {
   if (!lineasVivas(maquina.analisis.texto).has(numero)) return null;
+  const escrito = maquina.analisis.texto.lineas
+    .filter((una) => una.numero === numero)
+    .flatMap(({ fragmentos }) => fragmentos.map(({ texto }) => texto))
+    .join('')
+    .trim();
   const veces = maquina.columnas.filter((columna) => columna.linea === numero).length;
   const espera = lineasEnEspera(maquina).includes(numero);
   const error = maquina.analisis.errores.find((uno) => uno.linea === numero);
@@ -119,14 +124,16 @@ function linea(maquina: Maquina, numero: number): PiezaViva | null {
     id: piezaDeLinea(numero),
     padre: 'texto',
     nombre: `La línea ${numero}`,
-    valor:
+    // Lo escrito va delante: para quien no ve el dibujo, el nombre de la pieza es todo lo que hay de la línea.
+    valor: `\`${escrito}\` · ${
       error !== undefined
         ? 'no compila'
         : actual
           ? 'la ejecución está aquí'
           : espera
             ? 'espera a que vuelva una llamada'
-            : 'nadie la ejecuta ahora',
+            : 'nadie la ejecuta ahora'
+    }`,
     explicacion:
       diagnostico !== undefined
         ? `${diagnostico.enClaro} GCC lo dice así: \`${diagnostico.gcc}\`. Y Clang, así: \`${diagnostico.clang}\`.`
@@ -374,7 +381,7 @@ function salida({ salida: lineas }: Maquina, id: IdPieza): PiezaViva | null {
   return {
     id,
     padre: null,
-    nombre: 'Lo que ha impreso el programa',
+    nombre: 'Lo que imprime el programa',
     valor: lineas.length === 0 ? 'nada todavía' : lineas.join(' '),
     explicacion: 'Lo que se vería en la terminal, seguido y sin saltos de línea.',
     partes: lineas.map((_, lugar) => piezaDeSalida(lugar + 1)),

@@ -47,7 +47,7 @@ Sin optimizar, `return *entero;` se convierte en una lectura. Con `-O2`, ya en l
 
 Ponte en el lugar del compilador. Acabas de traducir una escritura en `*a`, detrás viene otra en `*b`, y después alguien quiere leer `*a`. Si los dos punteros llevan al mismo sitio, hay <T id="aliasing">aliasing</T> y tienes que volver a leer. Si no, ya sabes la respuesta y te ahorras el viaje a la memoria. Lo normal es lo segundo, pero desde dentro de la función no se ve de dónde vienen los punteros. Sin más información habría que suponer lo peor después de cada escritura, en cada función del programa.
 
-Nuestra función da un dato más. Si sus dos parámetros fueran `int *`, llamarla con la misma dirección repetida sería correcto y la segunda lectura haría falta. Pero el segundo es un `float *`, y para que un `float *` lleve a un `int` alguien ha tenido que poner un molde, como hicimos en `main`. El comité que redactaba la primera norma de C, en los años ochenta, tuvo que elegir entre frenar todas las funciones como esta, por si alguien había escrito ese molde, o no contar con él. Decidió no contar con él, y en el documento donde explicó sus motivos llama a esos casos «posibilidades tan dudosas» <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.5, pág. 60" />.
+Nuestra función da un dato más. Si sus dos parámetros fueran `int *`, llamarla con la misma dirección repetida sería correcto y la segunda lectura haría falta. Pero el segundo es un `float *`, y para que un `float *` lleve a un `int` alguien ha tenido que cambiarle el tipo a la dirección. En `main` lo hicimos con un molde, y también pasa sin ninguno cuando la dirección se guarda antes en un `void *`, que se convierte solo. El comité que redactaba la primera norma de C, en los años ochenta, tuvo que elegir entre frenar todas las funciones como esta, por si alguien había hecho ese cambio, o no contar con él. Decidió no contar con él, y en el documento donde explicó sus motivos llama a esos casos «posibilidades tan dudosas» <F id="04-especificacion-2003-wg14-c99-rationale" en="§6.5, pág. 60" />.
 
 De ahí sale una regla sobre los programas y, de la regla, un permiso para los compiladores. La norma dice con qué tipos se puede acceder a cada objeto. El compilador lee la misma lista al revés. Si ve dos accesos con tipos que no podrían llegar al mismo objeto sin saltársela, da por hecho que son objetos distintos. A esa suposición la llamamos <Define id="aliasing-estricto">aliasing estricto</Define>, en inglés *strict aliasing*, y a la técnica que la usa, *type-based alias analysis*, de donde vienen las siglas `tbaa` que acabas de ver.
 
@@ -71,7 +71,7 @@ La función lee `cuantas` y, si no es mayor que cero, vuelve. Si lo es, lee `mue
 
 La suposición se puede apagar con la opción `-fno-strict-aliasing`, y entonces GCC tiene que traducir el bucle sin fiarse de los tipos.
 
-<Predice id="cuantas-veces-p" pregunta="Con `-O2 -fno-strict-aliasing`, ¿cuántas veces lee la pista por cada cero que escribe?">
+<Predice id="lecturas-por-cero" pregunta="Con `-O2 -fno-strict-aliasing`, ¿cuántas veces lee la pista por cada cero que escribe?">
   <Opcion>Ninguna, porque lee los dos datos antes de empezar el bucle</Opcion>
   <Opcion>Una</Opcion>
   <Opcion correcta>Dos</Opcion>
@@ -79,12 +79,12 @@ La suposición se puede apagar con la opción `-fno-strict-aliasing`, y entonces
 
   GCC vuelve a leer `muestras` para saber dónde escribe y `cuantas` para saber si ha terminado.
 
+  <Salida ejemplo="tipo-efectivo-y-aliasing/ceros" paso="sin-regla" />
+
+  El bucle va de la línea `20` a la `31`. Los `nop` de antes no hacen nada y están para que empiece en una dirección múltiplo de 16. La primera de sus instrucciones lee `muestras`, y el `cmp` de la línea `2e` lee `cuantas`.
+
   </Respuesta>
 </Predice>
-
-<Salida ejemplo="tipo-efectivo-y-aliasing/ceros" paso="sin-regla" />
-
-El bucle va de la línea `20` a la `31`. Los `nop` de antes no hacen nada y están para que empiece en una dirección múltiplo de 16. La primera de sus instrucciones lee `muestras`, y el `cmp` de la línea `2e` lee `cuantas`.
 
 GCC se cubre por si `muestras` apunta a la propia pista. Nadie escribiría eso sin querer, así que lo hemos escrito queriendo. Este programa dice que hay seis muestras y que empiezan donde está guardado el 6.
 
@@ -92,7 +92,7 @@ GCC se cubre por si `muestras` apunta a la propia pista. Nadie escribiría eso s
 
 <Salida ejemplo="tipo-efectivo-y-aliasing/ceros" paso="encima" />
 
-Sin la regla, el primer cero cae encima de `cuantas`. Al ir a dar la segunda vuelta, el bucle lee que ya no queda ninguna y se para. Con la regla, la cuenta se leyó antes de escribir nada, y `memset` sigue adelante y borra lo que había detrás de la pista. GCC no contaba con ello porque las escrituras son de `float`, y en la pista solo hay un `int` y un puntero.
+Sin la regla, el primer cero cae encima de `cuantas`. Al ir a dar la segunda vuelta, el bucle lee que ya no queda ninguna y se para. Con la regla, la cuenta se leyó antes de escribir nada, y `memset` sigue adelante y borra lo que había detrás de la pista. Ninguno de los dos compiladores contaba con ello, porque las escrituras son de `float` y en la pista solo hay un `int` y un puntero.
 
 ## La memoria no lleva escrito de qué tipo es
 
@@ -468,7 +468,7 @@ Es el resultado del principio, con dos `i32`. La regla que se ha roto aquí es l
 
 <Salida ejemplo="tipo-efectivo-y-aliasing/dos-prestamos" paso="dos-tipos" />
 
-Falta decir qué ha hecho mal `main`, porque el compilador no ha protestado. Una respuesta es *Stacked Borrows*, un modelo que propusieron en 2020 Ralf Jung y otros y que guarda, para cada sitio de la memoria, una pila de permisos <F id="04-paper-2020-jung-stacked-borrows-2020" en="§1" />. En la de `x` están primero el permiso de `crudo` y, encima, el de la primera `&mut`. Al crear la segunda se vuelve a usar `crudo`, y eso quita de la pila todo lo que tenga encima, también el permiso de la primera. Cuando `f` va a escribir por ella ya no le queda ninguno, y eso el modelo lo declara comportamiento indefinido. Con esa regla, `rustc` tiene derecho a devolver el 1 sin releer. La historia sigue en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>.
+Falta decir qué ha hecho mal `main`, porque el compilador no ha protestado. Una respuesta es *Stacked Borrows*, un modelo que propusieron en 2020 Ralf Jung y otros y que guarda, para cada sitio de la memoria, una pila de permisos <F id="04-paper-2020-jung-stacked-borrows-2020" en="§1" />. En la de `x` está el permiso de `crudo` y, encima, el de la primera `&mut`. Al crear la segunda se vuelve a usar `crudo`, y eso quita de la pila todo lo que tenga encima, también el permiso de la primera. Cuando `f` va a usarla ya no le queda ninguno, y eso el modelo lo declara comportamiento indefinido. Con esa regla, `rustc` tiene derecho a devolver el 1 sin releer. La historia sigue en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>.
 
 ## Las comprobaciones que se borran solas
 
@@ -494,7 +494,7 @@ La regla de los tipos es una entre muchas. Cada vez que la norma deja algo sin d
 
 Las tres desaparecen, y cada una por algo que en un programa correcto no pasa. Un `int` con signo no se desborda, de modo que `n + 1` siempre es mayor que `n`. Antes de comparar `c` ya se ha leído `c->numero`, y con un puntero nulo eso no se puede hacer, luego `c` no es nulo. Un puntero no se sale de su array, y sumarle una cantidad sin signo nunca lo hace retroceder.
 
-La de `abrir` se ha visto en programas de verdad. Un controlador del núcleo de Linux leía un campo de una `struct` y comprobaba el puntero en la línea siguiente, demasiado tarde para que la comprobación sirviera de algo. Desde 2009, el núcleo se compila con una opción que prohíbe a GCC quitar esas comprobaciones <F id="04-guia_curso-2010-regehr-ub" en="A Fun Case Analysis" />.
+La de `abrir` se ha visto en programas de verdad. Un controlador del núcleo de Linux leía un campo de una `struct` y comprobaba el puntero en la línea siguiente, cuando ya lo había usado. GCC podía quitar la comprobación, y con ella lo único que impedía seguir adelante con un puntero nulo. Desde 2009, el núcleo se compila con una opción que le prohíbe quitarlas <F id="04-guia_curso-2010-regehr-ub" en="A Fun Case Analysis" />.
 
 En 2013, un equipo del MIT construyó STACK, un programa que busca justo eso, código que funciona hasta que un compilador se da cuenta de que puede borrarlo. Encontró 160 fallos que sus autores confirmaron, en el núcleo de Linux y en Postgres entre otros, y de los 8575 paquetes de Debian con código en C o en C++ que pudo revisar, señaló alguno de esos trozos en 3471 <F id="04-paper-2013-wang-stack-2013" en="resumen y §6.5" />. La tercera función, la del búfer, sale de la primera figura de ese artículo. Entonces era GCC el que la borraba. <Epi c="observacion">Hoy GCC 15.2 la conserva, y es Clang 21 el que dice que `18446744073709551608` bytes caben en 16.</Epi>
 

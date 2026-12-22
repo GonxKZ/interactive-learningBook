@@ -2977,7 +2977,7 @@ const tipoEfectivoYAliasing = planificar({
     {
       id: 'el-memset-de-lattner',
       compromiso:
-        'Explicar cómo un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite, la ganancia que contaba Lattner, y qué pasa si el puntero cae sobre el contador.',
+        'Explicar cómo un bucle que pone ceros se convierte en una llamada a `memset` solo porque la regla lo permite, y qué pasa si el puntero cae sobre el contador.',
     },
     {
       id: 'por-que-existe-la-regla',

@@ -67,14 +67,14 @@ const pagina = (tokens: string): string => `
     });
     let escena = null;
     const puntos = (texto, como, mandos, destacadas) => puntosDe(montaje(texto, como), mandos, destacadas);
-    const puntosDe = (visto, mandos, destacadas) => {
+    const puntosDe = (visto, mandos, destacadas, muestras = 4) => {
       escena?.retirar();
       escena = motor.montar(document.querySelector('#lamina'), visto);
       escena.fijar({ levanta: 1, materia: 1, sombra: 0, ...mandos });
       escena.destacar(destacadas);
       // El resalte entra poco a poco: en un segundo ha llegado.
       escena.avanzar(1);
-      escena.pintar({ muestras: 4 });
+      escena.pintar({ muestras });
       const { gl } = motor;
       const [ancho, alto] = [gl.drawingBufferWidth, gl.drawingBufferHeight];
       const datos = new Uint8Array(ancho * alto * 4);
@@ -128,7 +128,8 @@ const pagina = (tokens: string): string => `
           id: 'hoja ' + i, pieza: 'hoja ' + i, forma: 'caja', en: [0, (7 - i) * hueco, 0], mide: [6, 0.04, 4.4], material: 'papel',
           impresos: escrita(i) ? [{ texto: 'R' + i, en: [-1.6, 1.4], cuerpo: 1.1 }] : [],
         })),
-      }, { materia }, []).datos;
+      // De cerca, el montón llena la imagen. Con dos muestras ya hay una corrida respecto a la otra.
+      }, { materia }, [], 2).datos;
       const distintos = (a, b) => a.reduce((n, x, i) => n + (Math.abs(x - b[i]) > 2 ? 1 : 0), 0);
       const [todas, laDeEncima, ninguna] = [() => true, (i) => i === 0, () => false];
       const cerrado = hojas(0.06, laDeEncima);

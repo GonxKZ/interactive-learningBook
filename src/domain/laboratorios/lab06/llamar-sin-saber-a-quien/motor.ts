@@ -124,16 +124,15 @@ function avanzarUna(estado: Estado, id: IdPieza): Transicion<Estado, Suceso> {
 }
 
 function tocar(estado: Estado, pieza: IdPieza): Transicion<Estado, Suceso> {
-  const [id = ''] = pieza.split('/');
+  const noExiste: Transicion<Estado, Suceso> = { estado, sucesos: [{ tipo: 'no-existe', pieza }] };
   const tocada = nombreDePieza(estado, pieza);
-  if (tocada === null) return { estado, sucesos: [{ tipo: 'no-existe', pieza }] };
+  if (tocada === null) return noExiste;
   if (haTerminado(estado)) return { estado, sucesos: ACABADO };
   const listo = pasarALaSiguiente(estado);
-  const franja = listo.franjas.find((una) => una.id === id);
+  const franja = listo.franjas.find(({ id }) => pieza === id || pieza.startsWith(`${id}/`));
   const visita = franja?.mundo.visitas[listo.llamada];
-  if (franja === undefined || visita === undefined)
-    return { estado, sucesos: [{ tipo: 'no-existe', pieza }] };
-  if (piezasQueTocan(franja, visita).includes(pieza)) return mover(listo, (una) => una.id === id);
+  if (franja === undefined || visita === undefined) return noExiste;
+  if (piezasQueTocan(franja, visita).includes(pieza)) return mover(listo, ({ id }) => id === franja.id);
   return {
     estado,
     sucesos: [

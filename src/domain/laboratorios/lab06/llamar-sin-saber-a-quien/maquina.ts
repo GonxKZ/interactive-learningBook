@@ -197,6 +197,8 @@ function entrar(
   };
 }
 
+const NINGUNA = 'ninguna función';
+
 function saltar(franja: Franja): Resultado {
   const { funcion, cambios } = entrar(franja, franja.registros['rip'] ?? 0);
   return {
@@ -205,7 +207,7 @@ function saltar(franja: Franja): Resultado {
       tipo: 'salta',
       en: franja.nombre,
       piezas: funcion === undefined ? [] : [funcion.id],
-      funcion: funcion === undefined ? 'ninguna función' : nombreDeFuncion(funcion),
+      funcion: funcion === undefined ? NINGUNA : nombreDeFuncion(funcion),
       esAjuste: funcion?.papel === 'ajuste',
     },
   };
@@ -227,7 +229,7 @@ function restar(franja: Franja, { registro, cuanto, sigue }: Extract<Orden, { ti
       piezas: [registroDe(franja, registro), ...(funcion === undefined ? [] : [funcion.id])],
       cuanto,
       valor: escribirDireccion(valor),
-      funcion: funcion === undefined ? 'ninguna función' : nombreDeFuncion(funcion),
+      funcion: funcion === undefined ? NINGUNA : nombreDeFuncion(funcion),
     },
   };
 }
@@ -265,7 +267,7 @@ function calcular(franja: Franja, visita: Visita, orden: Extract<Orden, { tipo: 
       tipo: 'calcula',
       en: franja.nombre,
       piezas: [...palabras.map(({ id }) => id), `${franja.id}/suma`],
-      funcion: funcion === undefined ? '' : nombreDeFuncion(funcion),
+      funcion: funcion === undefined ? NINGUNA : nombreDeFuncion(funcion),
       figura: orden.figura,
       enElBucle: funcion?.papel === 'bucle',
       campos: leidos.map(({ campo }) => campo),

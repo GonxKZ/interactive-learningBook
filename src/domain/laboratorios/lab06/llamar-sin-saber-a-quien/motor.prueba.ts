@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Estado } from './estado.ts';
+import type { Franja } from './maquina.ts';
 import { motor } from './motor.ts';
 import type { Accion, Suceso } from './sucesos.ts';
 import type { Configuracion, Modo } from './tipos.ts';
@@ -302,6 +303,33 @@ describe('leer con el dedo', () => {
     expect(franja(estado, 'rust')).toMatchObject({ terminada: true, areas: [Math.PI] });
   });
 
+  it('dice con qué registros se cuenta y qué falta', () => {
+    const { sucesos } = seguir(basica, [
+      { tipo: 'tocar', pieza: 'cpp/lista/1' },
+      { tipo: 'tocar', pieza: 'cpp/funcion-circulo-area' },
+    ]);
+    expect(sucesos).toEqual([
+      {
+        tipo: 'no-es-esa',
+        en: 'C++',
+        tocada: '`Circulo::area`',
+        registros: [{ registro: 'rdi', lleva: 'Círculo 1' }],
+        falta: 'leer',
+      },
+    ]);
+  });
+
+  it('no hace nada cuando ya no quedan llamadas', () => {
+    const acabada = hastaElFinal(basica);
+    for (const accion of [
+      { tipo: 'tocar', pieza: 'cpp/lista/1' },
+      { tipo: 'avanzar', franja: 'cpp' },
+      { tipo: 'llamada' },
+    ] as const) {
+      expect(motor.reducir(acabada, accion)).toEqual({ estado: acabada, sucesos: [{ tipo: 'acabado' }] });
+    }
+  });
+
   it('dice que no hay tal pieza si no existe', () => {
     const { sucesos } = seguir(basica, [{ tipo: 'tocar', pieza: 'cpp/nada' }]);
     expect(sucesos).toEqual([{ tipo: 'no-existe', pieza: 'cpp/nada' }]);
@@ -315,6 +343,8 @@ describe('una franja sola', () => {
     expect(franja(estado, 'rust').terminada).toBe(true);
     expect(franja(estado, 'java').registros).toEqual({});
     expect(sucesos).toMatchObject([{ tipo: 'espera' }]);
+    const otraVez = motor.reducir(estado, solo);
+    expect(otraVez.estado).toBe(estado);
   });
 
   it('dice que no está si no está', () => {
@@ -328,6 +358,12 @@ describe('los extremos', () => {
     const vacia = motor.iniciar({ ...basica, figuras: [] });
     expect(motor.siguiente(vacia)).toBeNull();
     expect(motor.reducir(vacia, PASO).sucesos).toEqual([{ tipo: 'acabado' }]);
+    expect(franja(vacia, 'cpp')).toMatchObject({ funcion: 'cpp/sumar', terminada: true, tocados: [] });
+  });
+
+  it('empieza cada llamada sin haber tocado nada', () => {
+    const { estado } = seguir({ ...basica, figuras: basica.figuras.slice(0, 1) }, []);
+    expect(estado.franjas.map(({ tocados }) => tocados)).toEqual([[], [], [], []]);
   });
 
   it('distingue dos franjas del mismo lenguaje', () => {
@@ -350,5 +386,40 @@ describe('los extremos', () => {
     expect(
       franja(ninguna, 'c').mundo.palabras.filter(({ bloque }) => bloque === 'c/tabla-circulo'),
     ).toHaveLength(1);
+  });
+});
+
+describe('los invariantes', () => {
+  const rotos = (estado: Estado): readonly string[] =>
+    motor.invariantes.filter(({ seCumple }) => !seCumple(estado)).map(({ nombre }) => nombre);
+  const conFranja = (estado: Estado, id: string, cambios: Partial<Franja>): Estado => ({
+    ...estado,
+    franjas: estado.franjas.map((una) => (una.id === id ? { ...una, ...cambios } : una)),
+  });
+
+  it('notan una suma que no cuadra, aunque solo sea en una franja', () => {
+    const { estado } = seguir(basica, [{ tipo: 'llamada' }]);
+    expect(rotos(estado)).toEqual([]);
+    expect(rotos(conFranja(estado, 'java', { suma: 1 }))).toEqual([
+      'cada franja ha sumado las áreas de las figuras que ya ha visitado',
+    ]);
+  });
+
+  it('notan que se está ejecutando la función de otra figura', () => {
+    const { estado } = seguir(basica, [{ tipo: 'llamada' }]);
+    expect(rotos(conFranja(estado, 'rust', { funcion: 'rust/funcion-rectangulo-area' }))).toEqual([
+      'la función que se ejecuta es la del tipo del objeto',
+    ]);
+  });
+
+  it('notan que `this` llega mal, y solo en C++', () => {
+    const { estado } = seguir(basica, [{ tipo: 'llamada' }]);
+    const mal = { registros: { rdi: 1 } };
+    expect(rotos(conFranja(estado, 'cpp', mal))).toEqual([
+      'cada función de C++ recibe la dirección que espera',
+    ]);
+    expect(rotos(conFranja(estado, 'c', mal))).toEqual([]);
+    const { estado: enElBucle } = seguir(basica, []);
+    expect(rotos(conFranja(enElBucle, 'cpp', mal))).toEqual([]);
   });
 });

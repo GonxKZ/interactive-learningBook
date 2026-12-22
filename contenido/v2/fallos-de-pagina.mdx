@@ -471,7 +471,7 @@ Cuando la promesa no se puede cumplir, el programa se entera en el peor sitio. H
 
 La pregunta del fallo es siempre la misma, dónde está el contenido de esta página. Cada sistema la contesta con una organización distinta.
 
-Linux mira la región, y si es de un archivo busca la página en la caché de páginas, donde están en común los trozos de archivo que hay en la RAM. Las páginas sin archivo se apuntan directamente en las tablas del proceso. Cuando `fork` promete una copia, la deuda queda escrita en las entradas sin permiso y en la cuenta de cuántos usan cada marco.
+Linux mira la región, y si es de un archivo busca la página en la <T id="cache-de-paginas" adelanto="los trozos de archivo que el sistema operativo guarda en la RAM">caché de páginas</T>, donde están en común los trozos de archivo que hay en la RAM. Las páginas sin archivo se apuntan directamente en las tablas del proceso. Cuando `fork` promete una copia, la deuda queda escrita en las entradas sin permiso y en la cuenta de cuántos usan cada marco.
 
 FreeBSD pone un *objeto* detrás de cada región, y es el objeto quien sabe qué páginas tiene y de dónde salen las que faltan <F id="03-especificacion-2025-freebsd-arch-vm" en="§7.2 y §7.4" />. Para ver la diferencia, lleva allí el programa de los 100 MiB. Las 25 600 páginas que escribe el padre están en un objeto. Al hacer `fork` no se toca, y delante de él se colocan dos vacíos, uno para el padre y otro para el hijo. Cuando el hijo lee, su objeto no tiene nada y se mira en el de detrás. Cuando escribe, la copia se queda en el suyo <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />.
 

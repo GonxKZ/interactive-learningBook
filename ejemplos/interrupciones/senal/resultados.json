@@ -1,0 +1,66 @@
+{
+  "id": "interrupciones/senal",
+  "huella": "41405c7e322c1f387d5ab52066a2abf8d8b8e8ac3ecdf233babe5807c75847c7",
+  "huellas": {
+    "manifiesto": "0923b40116a23159b33a55b1db2a809a3998a8c44dfff1a890a673710a8d04fc",
+    "archivos": [
+      {
+        "nombre": "sumas.c",
+        "huella": "15f21ed139aff948205cccb27c838fb95f225706fb6dd53c10f153a082e8e52f"
+      },
+      {
+        "nombre": "donde.c",
+        "huella": "0945864a4f6bc59fbd6c6ce7a7f0ceb12dde8615590e2459676baf6f11305aba"
+      },
+      {
+        "nombre": "seccion.c",
+        "huella": "6105af5a7dab77da0f1bf9029e654ab0e51c67c0e491e1cf7a0a838989fca75d"
+      },
+      {
+        "nombre": "atomico.c",
+        "huella": "7efa95dfc0f9e18e04f57680c74b37399bb1787b12d564624ef63f22618afd0e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:26:44.987Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "perder",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none sumas.c -o sumas && ./sumas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas del programa:   200000000\nsumas del manejador:  29351\ntotal:                200001259\nsumas perdidas:       28092\n",
+      "errores": ""
+    },
+    {
+      "id": "donde",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none donde.c -o donde && ./donde && objdump -d --no-show-raw-insn --disassemble=sumar donde | sed -n '/<sumar>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a punto de ejecutar sumar+0x27: 24467 veces\na punto de ejecutar sumar+0x2b: 157 veces\na punto de ejecutar sumar+0x2f: 10 veces\na punto de ejecutar sumar+0x36: 1855 veces\na punto de ejecutar sumar+0x39: 507 veces\n0000000000001280 <sumar>:\n    1280:\ttest   %rdi,%rdi\n    1283:\tjle    12bb <sumar+0x3b>\n    1285:\txor    %edx,%edx\n    1287:\tnopl   (%rax)\n    128a:\tdata16 cs nopw 0x0(%rax,%rax,1)\n    1295:\tdata16 cs nopw 0x0(%rax,%rax,1)\n    12a0:\tmov    0x2f99(%rip),%rax        # 4240 <total>\n    12a7:\tadd    $0x1,%rdx\n    12ab:\tadd    $0x1,%rax\n    12af:\tmov    %rax,0x2f8a(%rip)        # 4240 <total>\n    12b6:\tcmp    %rdx,%rdi\n    12b9:\tjne    12a0 <sumar+0x20>\n    12bb:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "seccion",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none seccion.c -o seccion && ./seccion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas del programa:   2000000\nsumas del manejador:  572151\ntotal:                2572151\nsumas perdidas:       0\n",
+      "errores": ""
+    },
+    {
+      "id": "atomico",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none atomico.c -o atomico && ./atomico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumas del programa:   200000000\nsumas del manejador:  137792\ntotal:                200137792\nsumas perdidas:       0\n",
+      "errores": ""
+    }
+  ]
+}

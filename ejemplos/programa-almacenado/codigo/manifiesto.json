@@ -1,0 +1,19 @@
+{
+  "id": "programa-almacenado/codigo",
+  "titulo": "Una función vista como bytes, y qué pasa al escribir en ella",
+  "archivos": [
+    "codigo.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lee sus bytes y luego cambia uno",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra codigo.c -o codigo && ./codigo",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

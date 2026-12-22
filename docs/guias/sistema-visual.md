@@ -19,6 +19,9 @@ Los tokens están en `#ui/estilo/tokens.css`, que carga cada página (la de cap�
 | `--tinta-secundaria` | Rótulos, pies, comentarios del código. |
 | `--tinta-tenue` | Lo accesorio: años, números de página. |
 | `--linea`, `--linea-firme` | Separadores; la firme, para el borde de un control. |
+| `--mesa`, `--mesa-clara` | Donde descansa el libro. |
+| `--canto`, `--canto-hondo` | Las hojas vistas de canto. |
+| `--sombra` | El color de cualquier sombra. Se mezcla con transparente. |
 
 ### La segunda tinta
 
@@ -79,6 +82,8 @@ Tres familias, recortadas a los caracteres que usa el libro y renombradas, porqu
 `pnpm fuentes` las prepara desde los paquetes que instala pnpm y escribe `public/fuentes/`, `src/ui/estilo/letra.css` y `src/ui/estilo/letra.ts`. No se editan a mano; si cambia una versión o un carácter, se vuelve a pasar `pnpm fuentes` y se sube lo que salga. Las licencias quedan junto a los archivos.
 
 Cada cara está partida: el núcleo (todo el castellano, la puntuación, las flechas y los signos de uso diario) y cinco ampliaciones (latín de Europa, el resto del latín, griego, signos y dibujo de cajas), que el navegador solo pide si la página lleva alguno de esos caracteres. Los núcleos de las cinco caras que usa la página de lectura pesan 93 kB, del presupuesto de 120.
+
+Los exponentes y los subíndices de la interfaz son los de la prosa. Archivo solo trae «¹», «²» y «³», y al completarlos con otra letra cada cifra de «10¹⁷» quedaba a una altura. De eso se encarga la familia «Estratos Exponentes», que no tiene archivos propios: usa los de Charis, y el navegador los pide solo si hay algún exponente en la página.
 
 ### Para que la página no se mueva
 

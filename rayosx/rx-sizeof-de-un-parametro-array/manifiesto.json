@@ -1,0 +1,44 @@
+{
+  "id": "rx-sizeof-de-un-parametro-array",
+  "titulo": "El array se convierte en puntero al pasarlo, y `sizeof` se calcula al compilar",
+  "archivo": "medir.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23 -Wno-sizeof-array-argument" },
+    {
+      "id": "x86-o0",
+      "genera": "ensamblador",
+      "opciones": "-std=c23 -O0 -Wno-sizeof-array-argument -fcf-protection=none -fno-stack-protector"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "opciones": "-std=c23 -O2 -Wno-sizeof-array-argument -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "en_la_funcion(caja);",
+      "contiene": "ArrayToPointerDecay",
+      "texto": "La conversión que nadie ha escrito. Clang la apunta en el árbol con su nombre en inglés, *array to pointer decay*. Debajo queda `caja` con su tipo de verdad, `struct particula[5]`."
+    },
+    {
+      "capa": "arbol",
+      "de": "struct particula recibida[5]",
+      "contiene": "ParmVarDecl",
+      "texto": "Se declaró con corchetes y un 5. En el árbol ya es `struct particula *`, y del 5 no queda nada."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "return sizeof recibida;",
+      "contiene": "8",
+      "texto": "El 8 está escrito en la instrucción. `sizeof` no mira ninguna memoria al ejecutarse, porque el compilador ya sabía el tipo."
+    },
+    {
+      "capa": "x86-o0",
+      "de": "return sizeof caja;",
+      "contiene": "40",
+      "texto": "Cinco partículas de ocho bytes, también calculadas al compilar."
+    }
+  ]
+}

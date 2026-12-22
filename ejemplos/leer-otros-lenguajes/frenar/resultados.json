@@ -1,0 +1,56 @@
+{
+  "id": "leer-otros-lenguajes/frenar",
+  "huella": "e4c6cd21c261db7a499abe92b31dc0cdde24e281ea4d0e32d0ffc666071f68b3",
+  "huellas": {
+    "manifiesto": "172ac91acb3e848482e9846d9d199f755c8e9cf95c3b3b2c16c7bc239a272d87",
+    "archivos": [
+      {
+        "nombre": "frenar.rs",
+        "huella": "7e10f6a596a340274143d054af13aa8be7f318ccbea70ef3875cb565028dd108"
+      },
+      {
+        "nombre": "Frenar.java",
+        "huella": "742e7e9440d39f0150577a6730627b01d81157e005d2f4536628417891da0696"
+      },
+      {
+        "nombre": "frenar.py",
+        "huella": "df1b899f7e7a95acb7abe3f13c00f4297e433ac3ea4dfb26cfe6e26ed8190a9b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:01:18.530Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 frenar.rs && ./frenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x = 0, v = 2\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Frenar.java && java Frenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x = 0, v = 2\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 frenar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x = 0, v = 2\n",
+      "errores": ""
+    }
+  ]
+}

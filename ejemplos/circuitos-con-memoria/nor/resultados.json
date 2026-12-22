@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/nor",
+  "huella": "f769b6bf3844f1ba5b0e1c6375437a26fa049c53b8544866245e3082f05c496e",
+  "huellas": {
+    "manifiesto": "b51813aeebf80a5f2fced1c4574e18dbd1a164ca8004193abf56820ee70b12ab",
+    "archivos": [
+      {
+        "nombre": "nor.c",
+        "huella": "5fd17c4d7858d461ab04550ac88898bdf0472e32307548c0f35dda684ce139e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:56.285Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra nor.c -o nor && ./nor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "S=0 R=0, guardaba 0: Q=0 y la otra salida=1\nS=0 R=0, guardaba 1: Q=1 y la otra salida=0\nS=0 R=1, guardaba 0: Q=0 y la otra salida=1\nS=0 R=1, guardaba 1: Q=0 y la otra salida=1\nS=1 R=0, guardaba 0: Q=1 y la otra salida=0\nS=1 R=0, guardaba 1: Q=1 y la otra salida=0\nS=1 R=1, guardaba 0: Q=0 y la otra salida=0\nS=1 R=1, guardaba 1: Q=0 y la otra salida=0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "enteros/media",
+  "titulo": "La media de dos números que caben de sobra",
+  "archivos": ["media.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra media.c -o media && ./media",
+      "espera": { "clase": "exito", "salida": { "contiene": "150\n352516352\n2500000000" } }
+    }
+  ],
+  "determinista": true
+}

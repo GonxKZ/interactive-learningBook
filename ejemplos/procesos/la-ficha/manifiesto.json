@@ -1,0 +1,20 @@
+{
+  "id": "procesos/la-ficha",
+  "titulo": "Lo que ocupa la ficha de un proceso en xv6 y en Linux",
+  "archivos": ["ficha.c", "LICENSE-xv6.txt"],
+  "pasos": [
+    {
+      "id": "xv6",
+      "titulo": "En xv6",
+      "orden": "gcc -std=gnu23 -Wall -Wextra ficha.c -o ficha && ./ficha",
+      "espera": { "clase": "exito", "salida": { "patron": "\\d+ bytes" } }
+    },
+    {
+      "id": "linux",
+      "titulo": "En este Linux, según la descripción de tipos que lleva el propio núcleo",
+      "orden": "pahole -s /sys/kernel/btf/vmlinux 2> /dev/null | awk '$1 == \"task_struct\" { print \"en Linux,\", $2, \"bytes\" }'",
+      "espera": { "clase": "exito", "salida": { "patron": "\\d+ bytes" } }
+    }
+  ],
+  "determinista": true
+}

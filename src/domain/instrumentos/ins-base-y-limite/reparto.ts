@@ -20,6 +20,8 @@ export const PAGINA = 4 * KIB;
 export const LINEAS = ESPACIO / PAGINA;
 /** Las direcciones de los programas tienen 16 bits. */
 export const DIRECCIONES = 64 * KIB;
+export const esDireccion = (direccion: number): boolean =>
+  Number.isInteger(direccion) && direccion >= 0 && direccion < DIRECCIONES;
 
 export type Esquema = 'entero' | 'segmentos' | 'paginas';
 export type Operacion = 'leer' | 'escribir' | 'ejecutar';

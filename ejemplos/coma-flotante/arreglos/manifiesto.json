@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/arreglos",
+  "titulo": "Tres maneras de guardar una posición lejana",
+  "archivos": [
+    "arreglos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arreglos.c -o arreglos && ./arreglos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coma fija: 10005.078125 m, avanzando 26 pasos cada vez"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

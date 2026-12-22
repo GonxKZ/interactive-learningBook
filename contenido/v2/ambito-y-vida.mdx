@@ -24,28 +24,13 @@ Cada llamada crea su propia `x`, le pone un 1, hace la cuenta y la pierde al vol
   </Respuesta>
 </Predice>
 
-En 1960, <Hito id="ms-1960-algol60-bnf-blocks">ALGOL 60</Hito> tropezaba con lo mismo, y la culpa era de su gran idea, el bloque. Lo que se declara entre un `begin` y su `end` pertenece solo a ese trozo del programa, de modo que sus nombres cobran significado al entrar y lo pierden al salir <F id="05-1960-naur-backus-report-algol60" en="§5" />. Gracias a eso, dos personas pueden llamar `i` a sus contadores sin estorbarse. Al generador, en cambio, los bloques le dejan dos opciones, y las dos son malas:
+La cuenta está bien. Lo que falla es el sitio de `x`. Lo primero que se le ocurre a cualquiera es sacarla de la función y ponerla al principio del archivo. Pruébalo y saldrán cuatro números distintos. También podrá escribir en `x` cualquier otra función del archivo, y basta con que una lo haga por descuido para estropear la secuencia. Dentro, el número se pierde. Fuera, está al alcance de todos. (Hay otra salida que ya has visto, `static`, y más abajo se cuenta qué cambia exactamente.)
 
-- Si declaras la variable dentro de la función, cada llamada empieza de nuevo y no recuerda nada.
-- Si la declaras fuera, recuerda, pero la ve todo el programa y cualquiera puede cambiártela.
+Con una sola decisión, la de dónde escribir `unsigned x = 1;`, has contestado a la vez a dos preguntas, en qué líneas se puede usar el nombre y cuánto tiempo se guarda el número. El generador necesita una respuesta de cada sitio, que el nombre se vea solo dentro y que el número dure como si estuviera fuera.
 
-Por eso el mismo informe que definía el lenguaje traía una palabra para este caso, `own`, «propia», con la que una variable conserva, al volver a entrar en el bloque, el valor que tenía al salir <F id="05-1960-naur-backus-report-algol60" en="§5" />. Décadas después, Niklaus Wirth la explicaba con el ejemplo de siempre, un generador como el nuestro <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.5" />. Este es su esbozo, que no cuida la sintaxis exacta (esa la tienes en <C id="algol-y-bloques">Bloques y gramáticas</C>):
+Las dos van juntas desde los bloques de <Hito id="ms-1960-algol60-bnf-blocks">ALGOL 60</Hito>, en los que un nombre deja de significar algo al salir y su valor se pierde con él. Para casos como el nuestro, el lenguaje permitía añadir `own`, «propia», a la declaración. El nombre seguía siendo del bloque, y el valor esperaba a la siguiente entrada <F id="05-1960-naur-backus-report-algol60" en="§5" />. Niklaus Wirth le veía dos pegas <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.5" />. En nuestro generador, la primera es dónde poner el 1 del que parte `x`, y el informe que define el lenguaje no ayuda, porque habla de lo que valía al salir y no de la primera vez que se entra. La segunda aparece si la función se llama a sí misma, y es si hay una `x` para todas las llamadas o una para cada una. Ya en 1967, Christopher Strachey hablaba de «al menos dos interpretaciones rivales» de lo que significaba la palabra <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.4.4" />. Wirth prefería contestar a cada pregunta con una construcción distinta, el módulo para lo que se ve y el procedimiento para lo que dura.
 
-```txt
-real procedure random; own real x;
-begin
-  x := (x * a + b) mod c;
-  random := x
-end
-```
-
-`a`, `b` y `c` son las tres constantes de la receta. La última línea entrega el resultado, porque una función de ALGOL lo da asignándoselo a su propio nombre.
-
-Parece resuelto, pero deja dos dudas. No hay dónde decir cuánto vale `x` al empezar. Y si una función con una variable `own` se llama a sí misma, no está claro si las dos llamadas comparten la variable o tiene cada una la suya. Christopher Strachey contaba en 1967 que los detalles nunca se habían expresado con mucha claridad en ALGOL y que habían surgido «al menos dos interpretaciones rivales». El motivo, según le había señalado Peter Landin, era que las `own` iban atadas a los bloques, cuando lo natural habría sido atarlas al cuerpo de un procedimiento <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§3.4.4" />.
-
-Wirth buscó la raíz más hondo. ALGOL había atado dos cosas distintas, dónde se ve un nombre y cuánto tiempo existe lo que nombra <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.5" />. En un bloque corriente las dos empiezan en `begin` y acaban en `end`, así que el nudo no se nota. En el generador, el número tiene que seguir existiendo cuando su nombre ya no se ve.
-
-También en 1967, el manual de un lenguaje pequeño llamado <Hito id="ms-1967-bcpl-systems-portability">BCPL</Hito>, del que acabaría saliendo C (<C id="de-cpl-a-c">De CPL a C</C>), dedicó un apartado a cada una de las dos, con unas definiciones que cuesta mejorar <F id="05-1967-richards-bcpl-reference-manual-mac-m-352" en="§7.1 y §7.2" />:
+En 1967, el manual de un lenguaje pequeño llamado <Hito id="ms-1967-bcpl-systems-portability">BCPL</Hito>, del que acabaría saliendo C (<C id="de-cpl-a-c">De CPL a C</C>), dedicó un apartado a cada una de las dos, con unas definiciones que cuesta mejorar <F id="05-1967-richards-bcpl-reference-manual-mac-m-352" en="§7.1 y §7.2" />:
 
 > El ÁMBITO de un nombre N es la región textual del programa a lo largo de la cual N se refiere al mismo dato.
 
@@ -240,7 +225,7 @@ En Bash, una variable `local` la ven también las funciones a las que llamas. La
 
 Para encontrar un nombre, Bash mira en la función que está en marcha, después en la que la llamó, y así hacia atrás. A eso se le llama *ámbito dinámico*. Leyendo el programa no se puede saber qué `saludo` es el de `lee`, porque depende de por dónde se haya llegado hasta allí. En el dibujo de dos ejes la franja quedaría tumbada, ya que el `saludo` de `envuelve` se ve durante el rato que dura esa llamada. La primera pregunta vuelve a estar atada a la tercera.
 
-El primer <Hito id="ms-1960-mccarthy-lisp-gc">Lisp</Hito> se comportaba así, y nadie lo había decidido. James Slagle escribió una función recursiva en la que una variable tomaba el valor de la llamada de dentro cuando hacía falta el de la llamada de fuera, y se quejó. Dicho con palabras de hoy, «se quería ámbito léxico y se obtuvo ámbito dinámico», resumió John McCarthy en 1979, y confesó que entonces le pareció un simple error que Steve Russell arreglaría pronto <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="«Free variables»" />. Russell lo arregló, pero tuvo que inventar para ello una manera de que una función se llevara consigo su entorno. Si una función se puede pasar como valor y ejecutar lejos de donde se escribió, tiene que llevar encima lo que nombraban las palabras de allí. Son las clausuras de <C id="clausuras">Funciones que recuerdan</C>.
+El primer <Hito id="ms-1960-mccarthy-lisp-gc">Lisp</Hito> buscaba los nombres como Bash, sin que nadie lo hubiera elegido, y el defecto salió a la luz con una función que se pasaba a otra como argumento <F id="05-1979-mccarthy-hopl1-history-of-lisp" en="«Free variables»" />. Es lo que le ocurre a `lee`. Piensa en una función que escribes en un sitio y se ejecuta en otro. Si allí hay una variable que se llama como la tuya, usará esa. Si las variables que nombra son locales del sitio donde la escribiste, para acertar tiene que llevárselas, y así lo arregló Steve Russell. En los lenguajes de ahora, eso es una clausura, y tiene su capítulo en <C id="clausuras">Funciones que recuerdan</C>.
 
 Common Lisp conserva el ámbito dinámico a propósito, en unas variables que llama *especiales* <F id="05-1990-steele-common-lisp-the-language-2ed-html" en="cap. 3" />. Ahí es una ventaja, porque deja cambiar un ajuste mientras dura una llamada sin pasarlo de función en función. En este libro, *ámbito* a secas querrá decir siempre el léxico, que es el de C, C++, Java, Python y Rust.
 
@@ -250,7 +235,7 @@ Common Lisp conserva el ámbito dinámico a propósito, en unas variables que ll
 
 Hasta aquí, un nombre y lo que nombraba cabían en el mismo archivo. Un programa de verdad se reparte entre cientos, y el compilador los traduce uno a uno, sin mirar los demás. Cada archivo, junto con las cabeceras que incluye, forma una <T id="unidad-de-traduccion" adelanto="un archivo fuente con todo lo que incluye, es decir, lo que el compilador traduce de una vez">unidad de traducción</T>. Si `banco.c` dice `saldo` y `cajero.c` también dice `saldo`, ¿hablan del mismo objeto?
 
-En BCPL se arreglaba con números. Los trozos de un programa compilados por separado solo podían comunicarse por el *vector global*, una especie de armario de cajones numerados, y en cada trozo había que declarar a mano qué cajón correspondía a cada nombre <F id="05-1967-richards-bcpl-reference-manual-mac-m-352" en="§7.3" />. Quien se equivocaba de número abría el cajón de otro. Dennis Ritchie lo recordaba como una carga para quien programaba, y las versiones posteriores de B, y todas las de C, dejaron ese trabajo al <T id="enlazador" adelanto="el programa que une los archivos ya compilados en un solo ejecutable">enlazador</T>, que une los trozos ya compilados y empareja los nombres por cómo se escriben <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 3" />.
+En BCPL contestabas tú, con un número. Si elegías el 100 para `saldo`, los dos archivos tenían que declarar que `saldo` era el 100 de una lista común a todo el programa, el *vector global* <F id="05-1967-richards-bcpl-reference-manual-mac-m-352" en="§7.3" />. Un 100 en un archivo y un 101 en el otro eran dos variables, por mucho que se llamaran igual. En C cuenta el nombre, y quien se ocupa de emparejarlo es el <T id="enlazador" adelanto="el programa que une los archivos ya compilados en un solo ejecutable">enlazador</T>, que une los trozos ya compilados <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 3" />.
 
 El <Define id="enlace">enlace</Define> de un nombre dice hasta dónde llega ese emparejamiento <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.2" />. Con enlace *externo* llega a todo el programa, y todos los archivos que digan `saldo` hablan del mismo `saldo`. Con enlace *interno* se queda dentro de su unidad de traducción, así que otro archivo puede usar la misma palabra para otra cosa. Y hay nombres *sin enlace*, como los de las variables locales y los parámetros, con los que cada declaración estrena una entidad. C++ añade el enlace de módulo, que solo llega a los archivos del mismo <T id="modulo" adelanto="un grupo de archivos que declara qué ofrece a los demás y qué se guarda">módulo</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.6" />.
 
@@ -602,7 +587,7 @@ El de la clase despista más. Un *miembro* es cada uno de los datos que forman u
 
 El de los corchetes no contesta a ninguna de las cuatro. En `int lados[static 3]`, quien llama se compromete a pasar un puntero a tres elementos como mínimo, y si no lo cumple, el comportamiento es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 6" />.
 
-Dennis Ritchie, al repasar los defectos de su propio lenguaje, reconoció que C apenas se ocupa de ese nivel intermedio de visibilidad, el de un solo archivo, y que por eso cada proyecto tiene que inventarse sus propias reglas para dividirse en módulos <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 13" />. El enlace de módulo de C++20 es una respuesta a ese hueco, casi treinta años después.
+Para que un nombre no salga de su archivo hay que acordarse de poner `static`, una palabra que en otros sitios hace otro trabajo. C ayuda poco a dividir un programa grande en partes, y el propio Dennis Ritchie lo contaba entre los puntos flacos del lenguaje <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 13" />. El enlace de módulo de C++20 llegó casi treinta años después de que lo escribiera.
 
 ## Java, Python y Rust contestan de otra manera
 
@@ -633,15 +618,13 @@ En Java, una variable local desaparece al salir de su bloque, como en C <F id="0
 
 ### El *lifetime* de Rust se parece más al ámbito
 
-En inglés, *vida útil* se dice *lifetime*, y la RFC 2094, que en 2017 cambió la manera de calcularlos en Rust, avisa de que ese lenguaje le da a la palabra un sentido muy particular <F id="10-2017-rfc-2094-nll" en="«What is a lifetime?»" />. Allí el *lifetime* es de una referencia, y es la parte del programa en la que esa referencia todavía se puede llegar a usar. El compilador la calcula leyendo el código, sin ejecutarlo, y por eso se parece más a la primera pregunta que a la cuarta. En la misma página hay un segundo falso amigo. A lo que aquí llamamos la vida útil de un valor, esa RFC lo llama *scope*.
-
-En este programa, `r` toma prestada una `x` que muere antes que ella:
+En inglés, *vida útil* se dice *lifetime*, y en Rust esa palabra nombra otra cosa. En este programa, `r` toma prestada una `x` que muere antes que ella:
 
 <Codigo ejemplo="ambito-y-vida/prestamo" archivo="presta.rs" resalta="5,7" />
 
 <Salida ejemplo="ambito-y-vida/prestamo" paso="compilar" />
 
-El compilador ha comparado la parte del programa en la que `x` existe con la parte en la que `r` se usa, y la segunda se sale de la primera. Es el puntero colgante de antes, solo que este no llega a ejecutarse. Las reglas del préstamo están en <C id="prestamos">Prestar un valor sin entregarlo</C>, y cómo se hace esa comparación, en <C id="lifetimes">Cuánto dura un préstamo</C>.
+El *lifetime* de `r` son las líneas en las que esa referencia todavía se puede usar <F id="10-2017-rfc-2094-nll" en="«What is a lifetime?»" />, y llegan hasta el `println!`. `x` ha dejado de existir antes, en la llave de la línea 6. El compilador compara los dos tramos, ve que el primero se sale del segundo y no acepta el programa. Es el puntero colgante de antes, solo que este no llega a ejecutarse. Como todo se decide leyendo el texto, el *lifetime* se parece más a la primera pregunta que a la cuarta. Si lees la RFC 2094, que en 2017 propuso otra manera de calcularlo, ten en cuenta que allí la vida útil de un valor se llama *scope*. Las reglas del préstamo están en <C id="prestamos">Prestar un valor sin entregarlo</C>, y cómo se hace esa comparación, en <C id="lifetimes">Cuánto dura un préstamo</C>.
 
 ## Interrogar una declaración
 

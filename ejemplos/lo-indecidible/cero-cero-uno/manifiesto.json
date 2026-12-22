@@ -1,0 +1,32 @@
+{
+  "id": "lo-indecidible/cero-cero-uno",
+  "titulo": "La máquina que escribe 0 0 1 0 0 1",
+  "archivos": [
+    "cero-cero-uno.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 cero-cero-uno.c -o cero-cero-uno && ./cero-cero-uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 |0 0 1 0 0 1 |"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 cero-cero-uno.c -o cero-cero-uno && ./cero-cero-uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12 |0 0 1 0 0 1 |"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

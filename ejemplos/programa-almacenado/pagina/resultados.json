@@ -1,0 +1,29 @@
+{
+  "id": "programa-almacenado/pagina",
+  "huella": "b6054b65d81419de68107f78c0c2905ec3eda0dd155bc2fd3f65625190155505",
+  "huellas": {
+    "manifiesto": "7275bb7c4446583ac2cd1e29ebc727c8b21c69447aeb7ef6ed3dabaeddc77a29",
+    "archivos": [
+      {
+        "nombre": "pagina.c",
+        "huella": "2502bae177e8a1b18860bbcc4fe7170bce7bcb1127553d618afdaf8dcf0f73ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:43:56.866Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra pagina.c -o pagina && ./pagina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 21 devuelve 42\n",
+      "errores": ""
+    }
+  ]
+}

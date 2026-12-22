@@ -32,9 +32,9 @@ En <C id="memoria-virtual">Un espacio de direcciones para cada uno</C> dejamos u
 
 Vamos a ver cuánto ocuparía. En un x86-64 corriente las direcciones tienen 48 bits que se traducen, y los 12 de abajo son la posición dentro de la página. Quedan 36 para el número de página, así que hay $2^{36}$ páginas, casi 69 000 millones. Con entradas de 8 bytes, la lista ocupa $2^{39}$ bytes, que son 512 GiB. Y hace falta una por proceso <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />.
 
-Lo que salva la situación es que casi todas las líneas estarían vacías. El programa del mapa, en el capítulo anterior, tenía un hueco de casi 43 TiB entre el montón y las bibliotecas. Escribir «aquí no hay nada» más de once mil millones de veces es malgastar la memoria. Basta con decirlo una.
+Repasa ahora el mapa del capítulo anterior como si fuera esa lista. El ejecutable y el montón caen alrededor de la línea 22 906 millones. Las bibliotecas y la pila, hacia la 34 359 millones. Entre el montón y las bibliotecas hay más de once mil millones de líneas seguidas en las que solo pone que ahí no hay nada, y guardarlas costaría 85 GiB.
 
-La manera de decirlo una vez es cortar la lista en trozos y no guardar los que estén enteros vacíos. Cada trozo mide una página, 4096 bytes, y en él caben 512 entradas de 8 bytes. Para saber qué trozos existen y en qué marco está cada uno se hace otra lista. Esa segunda lista también es demasiado larga, $2^{27}$ entradas, así que se corta igual y se apunta en una tercera. Se repite hasta que lo que queda cabe en un solo trozo <F id="03-libro-2023-ostep-20-vm-smalltables" en="§20.3" />. Con 48 bits hacen falta cuatro pisos, y lo que ha salido es un árbol con las ramas muy anchas, de 512 en 512, en el que solo existen las que llevan a alguna parte.
+Para no guardarlas, la lista no puede ser una sola pieza. Se corta en trozos de 512 líneas, que a 8 bytes cada una llenan justo un marco, y los trozos sin ninguna línea escrita no se guardan. De las $2^{36}$ líneas salen $2^{27}$ trozos. Ahora hay que saber en qué marco está cada uno, o que no está, y eso es otra lista, de $2^{27}$ líneas. Con ella se hace lo mismo y quedan $2^{18}$ trozos. Con la siguiente quedan $2^9$, y la lista de esos 512 ya cabe en un marco <F id="03-libro-2023-ostep-20-vm-smalltables" en="§20.3" />. Son cuatro pisos, y lo que ha salido es un árbol con las ramas muy anchas, de 512 en 512, en el que solo existen las que llevan a alguna parte.
 
 Prueba a poner páginas y mira qué tablas aparecen.
 
@@ -246,15 +246,15 @@ Hay programas que lo hacen, sobre todo intérpretes y recolectores, porque 16 bi
 
 <Desarrolla tema="cinco-niveles" />
 
-Con 48 bits se nombran 256 TiB, y parecía suficiente para mucho tiempo. En 2005, cuando Linux pasó de tres tablas a cuatro, sus usuarios de x86-64 dejaron de estar limitados a 512 GiB y tuvieron 128 TiB. LWN, el semanario que sigue el desarrollo de Linux, escribió que eso les duraría «a little while», un ratito <F id="03-guia_curso-2005-lwn-4level" en="últimos párrafos" />. Doce años después ya se vendían servidores con 64 TiB de RAM <F id="03-especificacion-2025-kdoc-x86_64_5level_paging" en="§30.3.1" />, que es toda la que se podía usar con cuatro tablas en Linux.
-
-La respuesta fue poner otra tabla delante, la PML5, elegida por los bits 48 a 56. Linux le hizo sitio en marzo de 2017, en la versión 4.11, cuando todavía no había ningún procesador que la tuviera, y casi nadie levantó una ceja <F id="03-guia_curso-2017-lwn-5level" en="primer párrafo y apartado sobre la P4D" />. Son 9 bits más, 57 en total, y dan para 128 PiB. Lo demás no cambia. La regla de los bits de arriba tampoco, solo que ahora tienen que ser iguales al 56 <F id="03-especificacion-2017-intel-5level-wp" en="§2.3 y §2.4" />.
+Cada línea de la PML4 cubre 512 GiB, y al programa le tocan las 256 de la mitad baja. De ahí salen sus 128 TiB. Para darle más sin tocar lo que ya hay se pone otra tabla delante, la PML5, y la eligen los 9 bits siguientes, del 48 al 56. Las direcciones pasan a tener 57 bits y el espacio entero, 128 PiB. La regla de los bits de arriba sigue igual, solo que ahora se comparan con el 56 <F id="03-especificacion-2017-intel-5level-wp" en="§2.3 y §2.4" />.
 
 <Laboratorio id="lab03" escena="traduccion/cinco-niveles" />
 
 Un procesador que sabe hacerlo lo anuncia, y el sistema operativo lo enciende con un bit del registro CR4 mientras arranca. Con el modo de 64 bits en marcha ya no se puede cambiar <F id="03-especificacion-2017-intel-5level-wp" en="§2.2.1 y §2.2.2" />. <Epi c="observacion">El Ryzen 9 8945HS en el que hemos probado todo esto no lo tiene</Epi>. Puedes mirar el tuyo buscando la palabra `la57` en `/proc/cpuinfo`.
 
-Aunque lo tenga, tu programa no va a notar nada. Linux sigue dando direcciones que caben en 47 bits, porque hay compiladores al vuelo que guardan datos en los de arriba y se romperían. Quien quiera las otras tiene que pedirlas, pasándole a `mmap` como sugerencia una dirección por encima de ese límite <F id="03-especificacion-2025-kdoc-x86_64_5level_paging" en="§30.3.2" />.
+No es la primera vez que Linux añade un piso. Hasta 2005, un programa de x86-64 no podía pasar de 512 GiB, y se arregló con la cuarta tabla <F id="03-guia_curso-2005-lwn-4level" en="últimos párrafos" />. Para la quinta le hizo sitio en 2017, en la versión 4.11, cuando todavía no había un procesador que la usara <F id="03-guia_curso-2017-lwn-5level" en="primer párrafo y apartado sobre la P4D" />. Con cuatro, Linux no puede manejar más de 64 TiB de RAM, y ya se fabrican servidores que los tienen <F id="03-especificacion-2025-kdoc-x86_64_5level_paging" en="§30.3.1" />.
+
+Si ejecutaras `mapa` en una máquina con cinco tablas verías las direcciones de siempre, con la pila por debajo de `7fffffffffff`. Las que pasan de ahí hay que pedirlas, dando a `mmap` como sugerencia una de esa parte <F id="03-especificacion-2025-kdoc-x86_64_5level_paging" en="§30.3.2" />. Es por los programas de la nota de antes, los que guardan cosas en los 16 bits de arriba. Si Linux les diera un puntero de 57 bits, al limpiarlo borrarían un trozo de la dirección.
 
 ## El mismo árbol en RISC-V, escrito en C
 
@@ -276,7 +276,7 @@ for (int level = 2; level > 0; level--) {
 return &pagetable[PX(0, va)];
 ```
 
-Es la misma bajada que has hecho a mano, y `walk` está escrita para imitar al circuito <F id="03-guia_curso-2024-mit-61810-l-vm" en="«walk() in vm.c»" />. `pagetable` es la tabla en la que estamos, un array de 512 entradas. `PX(level, va)` da la línea que toca. Si la entrada vale, `PTE2PA` saca de ella la dirección de la tabla siguiente. Al terminar el bucle estamos en la última tabla, y la función devuelve la dirección de la entrada, porque quien la llama querrá escribir en ella.
+Es la bajada que has hecho a mano, y `walk` la copia del circuito a propósito <F id="03-guia_curso-2024-mit-61810-l-vm" en="«walk() in vm.c»" />. Síguela con la dirección `3ffffff000`, que lleva a las líneas 255, 511 y 511. Al empezar, `level` es 2 y `pagetable` apunta a la primera tabla. `PX(2, va)` da 255, y `pte` se queda apuntando a esa entrada. Si vale, `PTE2PA` saca de ella dónde está la tabla siguiente. En la segunda vuelta, `level` es 1 y la línea es la 511. Ahí acaba el bucle, sin haber leído la última entrada. Lo que devuelve `walk` es dónde está, porque quien la llama querrá escribir en ella.
 
 Los dos nombres en mayúsculas son `#define`. En <C id="procesos">Un programa en marcha</C> los viste dar nombre a un número. Aquí además llevan argumentos entre paréntesis. Antes de compilar, cada `PX(2, va)` se cambia por el texto de su línea, con un 2 donde pone `level`. Estos son los que hacen falta, con un `main` que los prueba.
 
@@ -290,7 +290,7 @@ Los dos nombres en mayúsculas son `#define`. En <C id="procesos">Un programa en
 
 La entrada `21fcf45b` no nos la hemos inventado. Es la primera que enseña el MIT en el enunciado de su laboratorio de tablas de páginas, con la solución al lado, `pa 0x87F3D000 perm 0x5B` <F id="03-guia_curso-2024-mit-6.1810-pgtbl" en="«Inspect a user-process page table»" />. Coincide con la nuestra. Los permisos `5b` son `01011011`. De derecha a izquierda, vale, se puede leer, no se puede escribir, se puede ejecutar, es de usuario, y está accedida y sin modificar. Es una página de código.
 
-La dirección `3ffffff000` es la de la última página que usa xv6, y lleva a las líneas 255, 511 y 511. Con 39 bits la primera debería poder llegar a la 511. xv6 se queda en la mitad a propósito y usa solo 38 bits, para no tener que ocuparse de los de arriba <F id="03-libro-2025-xv6-riscv-rev5" en="§2.5" />. En Sv39 también tienen que ser todos iguales, en este caso al 38 <F id="03-especificacion-2021-riscv-priv" en="§4.4.1" />.
+La `3ffffff000` que has seguido es la de la última página que usa xv6. Con 39 bits, la primera línea debería poder llegar a la 511. xv6 se queda en la mitad a propósito y usa solo 38 bits, para no tener que ocuparse de los de arriba <F id="03-libro-2025-xv6-riscv-rev5" en="§2.5" />. En Sv39 también tienen que ser todos iguales, en este caso al 38 <F id="03-especificacion-2021-riscv-priv" en="§4.4.1" />.
 
 <Laboratorio id="lab03" escena="traduccion/sv39-de-xv6" />
 
@@ -350,11 +350,9 @@ Linux corre en máquinas con dos, tres, cuatro y cinco tablas, y sus autores no 
 | PMD | PD | PD | Tabla 1 |
 | PTE | PT | PT | Tabla 0 |
 
-Una tabla *plegada* es una que no existe en esa máquina. El código pasa por ella igualmente, y al compilar para esa arquitectura ese paso se queda en nada. Devuelve la misma entrada que ha recibido. Quien escribe código para todas las máquinas tiene que recorrer los cinco pisos siempre, y así, cuando llegó el quinto, lo que ya estaba bien escrito siguió funcionando <F id="03-especificacion-2025-linux-page-tables" en="«Page Table Folding»" />.
+Baja por la columna de Sv39 con la dirección de antes. Linux pide primero la línea de la PGD, que es la tabla 2 de verdad. Después pide la de la P4D y la de la PUD, y ahí no hay nada que mirar. Lo que hacen esos dos pasos es devolver la entrada que acaban de recibir, y el compilador los deja en nada. Luego vienen la PMD y la PTE, que sí están. A una tabla que se pasa de largo así se la llama *plegada*. Con ella, la misma bajada de cinco pasos sirve en una máquina que solo tiene tres <F id="03-especificacion-2025-linux-page-tables" en="«Page Table Folding»" />.
 
-Los nombres cuentan la historia. Cuando nació Linux había una sola tabla, de 1024 entradas, que cubría 4 MiB, justo lo que tenía el primer ordenador de Linus Torvalds. Al llegar la segunda, PTE dejó de ser el nombre de una entrada y pasó a ser el de la última tabla entera, aunque sus siglas digan *page table entry*. La PUD se añadió para el cuarto piso y la P4D para el quinto, y ahí se cansaron de inventar nombres y pusieron un número <F id="03-especificacion-2025-linux-page-tables" en="«Page Tables»" />.
-
-Ahora se entiende `VmPTE`, el campo que hemos mirado dos veces. Lleva el nombre de la última tabla y, como has visto en nuestra cuenta, suma también las de encima.
+`VmPTE`, el campo que hemos mirado dos veces, toma el nombre de la última fila. PTE son las siglas de *page table entry*, una entrada, y aquí es una tabla entera. Al principio Linux tenía una sola tabla, la que cubría los 4 MiB del ordenador de Linus Torvalds, y PTE era de verdad una de sus líneas. Cuando llegó la segunda, el nombre se quedó en la tabla <F id="03-especificacion-2025-linux-page-tables" en="«Page Tables»" />. El campo tampoco cuenta lo que dice, porque, como has visto en nuestra cuenta, suma también las tablas de encima.
 
 ## Uno las escribe y otro las lee
 
@@ -366,7 +364,7 @@ Hay un detalle que parece imposible la primera vez. El núcleo del sistema opera
 
 Con uno preparado de antemano. Linux pone toda la RAM de la máquina, de la primera a la última página y en orden, en un tramo de su mitad del espacio. Se llama *proyección directa*. En un x86-64 con cuatro tablas y sin el sorteo de direcciones empieza en `ffff888000000000` <F id="03-especificacion-2025-kdoc-x86_64_mm_memory_map" en="§30.2.1" />. Para llegar a una dirección física basta con sumarle ese número. La PT que está en `7000` se escribe en `ffff888000007000`.
 
-El `walk` de xv6 hace lo mismo sin que se note. Mete en `pagetable` una dirección física sacada de una entrada y la usa como si fuera un puntero corriente. Funciona porque en xv6 el núcleo tiene la RAM puesta en las mismas direcciones que en los chips <F id="03-libro-2025-xv6-riscv-rev5" en="§3.3" />, así que en su caso no hay nada que sumar.
+Vuelve a la línea de `walk` que dice `pagetable = (pagetable_t)PTE2PA(*pte)`. Ahí falta esa suma, y el programa funciona. En xv6, el núcleo tiene la RAM puesta en las mismas direcciones que en los chips <F id="03-libro-2025-xv6-riscv-rev5" en="§3.3" />, así que el número que habría que sumar es un cero.
 
 ¿Y las tablas de la propia proyección directa? Un x86-64 no puede entrar en el modo de 64 bits sin paginación <F id="intel-2026-sdm-vol3a" en="§2.2" />, así que alguien tuvo que escribir antes unas primeras tablas, pequeñas, con la paginación apagada. Con esas puestas, el núcleo escribe las que faltan. Lo verás en <C id="arranque-sin-sistema">Del botón de encendido a main</C>.
 
@@ -393,13 +391,11 @@ No ocurre por dos motivos. Las tablas pasan por las mismas cachés que cualquier
 
 <Desarrolla tema="tabla-invertida" />
 
-El árbol no es la única salida. En vez de una lista con una línea por cada página de cada proceso, se puede hacer una sola con una línea por cada marco de la máquina, que diga qué proceso lo está usando y con qué página <F id="03-libro-2023-ostep-20-vm-smalltables" en="§20.4" />. Es la *tabla de páginas invertida*, y se parece a los registros del Atlas.
+Dale la vuelta a la pregunta. El árbol dice en qué marco está una página. También se puede apuntar, para cada marco, qué página hay dentro y de qué proceso es. En un ordenador con 32 GiB serían 8 388 608 líneas, una sola lista para todos. A 16 bytes cada una son 128 MiB, los mismos con diez procesos que con mil, y aunque las direcciones tuvieran 100 bits. Se llama *tabla de páginas invertida* <F id="03-libro-2023-ostep-20-vm-smalltables" en="§20.4" />, y se parece a los registros del Atlas. Donde peor lo pasa el árbol, con espacios enormes y casi vacíos, es muy tentadora.
 
-Lo bueno es el tamaño. Depende de cuánta RAM hay, y no de cuántos procesos corren ni de lo grande que sea su espacio. Un ordenador con 32 GiB tiene 8 388 608 marcos de 4 KiB. Con 16 bytes por línea, la tabla ocupa 128 MiB, y ocuparía lo mismo si las direcciones tuvieran 100 bits. Para una máquina con espacios enormes y casi vacíos, que es donde peor lo pasa el árbol, es muy tentador.
+Pero prueba a traducir con ella la dirección de `x`. Su página es la 22 906 492 248, y la lista está ordenada por marcos, así que su línea puede ser cualquiera de los ocho millones. El Atlas preguntaba a sus 32 registros a la vez, y con ocho millones no se puede. PowerPC usaba una tabla hash, que con el proceso y el número de página calcula en qué línea empezar a mirar <F id="03-libro-2023-ostep-20-vm-smalltables" en="§20.4" />.
 
-Lo malo es que está ordenada por lo que no sabemos. El programa da una página y quiere el marco, y la lista va por marcos. Habría que mirarla entera. Se arregla con una tabla hash, que a partir del proceso y del número de página dice en qué línea empezar a buscar. PowerPC lo hacía así <F id="03-libro-2023-ostep-20-vm-smalltables" en="§20.4" />.
-
-Hay otra pega que ya puedes deducir. Una línea por marco tiene sitio para un dueño. La página de `printf`, que está en las tablas de cientos de procesos, no encaja, y hace falta añadir algo para los marcos compartidos. En el árbol, compartir es escribir el mismo número en dos sitios.
+La página de `printf` tampoco se deja. Está en las tablas de cientos de procesos, y en la línea de su marco solo cabe un dueño, de modo que hay que añadir algo para los marcos compartidos. En el árbol, compartir es escribir el mismo número en dos sitios.
 
 ## Para practicar
 
@@ -496,7 +492,7 @@ El terabyte tiene 524 288 tramos de 2 MiB, y hay la mitad de bloques. Casi tod
 
 La idea de usar la MMU como índice es buena cuando los números van juntos. Con números dispersos hay que juntar los datos y buscar por otro lado. Los bloques se guardan seguidos, en 1 GiB sin huecos, y una tabla hash dice en qué puesto está cada cliente. Con 16 bytes por cliente son unos 4 MiB, y las tablas de páginas bajan a 2 MiB. Se pierde la sencillez y se paga una búsqueda más en cada consulta.
 
-Páginas más grandes no arreglan este caso. Con páginas de 2 MiB desaparece el último piso, pero cada tramo con algún bloque obliga a tener 2 MiB de RAM detrás. Con los 206 000 de antes son unos 403 GiB.
+Páginas más grandes no arreglan este caso. Con páginas de 2 MiB hay un piso menos que recorrer, pero cada tramo con algún bloque obliga a tener 2 MiB de RAM detrás. Con los 206 000 de antes son unos 403 GiB.
 
 </Solucion>
 

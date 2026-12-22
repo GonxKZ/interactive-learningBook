@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/coste-subnormales",
+  "titulo": "Cuánto tarda un producto con subnormales",
+  "archivos": [
+    "coste.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 coste.c -o coste && ./coste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^subnormal: \\d+\\.\\d+ ns por producto$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

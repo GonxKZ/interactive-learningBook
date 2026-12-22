@@ -1,0 +1,21 @@
+{
+  "id": "dram/ficha",
+  "titulo": "La ficha que lleva escrita cada módulo de memoria",
+  "archivos": [
+    "ficha.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Leer la ficha de uno de los módulos de la máquina",
+      "orden": "gcc -std=c23 -Wall -Wextra ficha.c -o ficha && ./ficha /sys/bus/i2c/drivers/spd5118/1-0050/eeprom",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clase de memoria: DDR5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

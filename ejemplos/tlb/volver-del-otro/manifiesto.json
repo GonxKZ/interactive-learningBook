@@ -1,0 +1,21 @@
+{
+  "id": "tlb/volver-del-otro",
+  "titulo": "Volver a unas páginas después de que el núcleo lo haya usado otro hilo o el de otro proceso",
+  "archivos": [
+    "volver.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El otro es un hilo y luego es un proceso",
+      "orden": "gcc -std=gnu23 -Wall -O2 volver.c -o volver && taskset -c 7 ./volver hilo && taskset -c 7 ./volver proceso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el otro es un proceso"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

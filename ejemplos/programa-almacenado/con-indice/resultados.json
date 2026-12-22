@@ -1,0 +1,29 @@
+{
+  "id": "programa-almacenado/con-indice",
+  "huella": "b7048dd0f88d2217d9629c2c465c7a28cf030d2e268200e20870486f9a426119",
+  "huellas": {
+    "manifiesto": "b5e5e5116b04bc1a165c12db47befc2132fe14e675afc73649c36d210f74da74",
+    "archivos": [
+      {
+        "nombre": "con-indice.c",
+        "huella": "82d6769131bd167716b710b5a49506fef175634e4f40ff5735c2fd407a9dd6b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:42:08.778Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra con-indice.c -o con-indice && ./con-indice",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma: 15\n44 viajes\n",
+      "errores": ""
+    }
+  ]
+}

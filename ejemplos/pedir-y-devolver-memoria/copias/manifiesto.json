@@ -1,0 +1,21 @@
+{
+  "id": "pedir-y-devolver-memoria/copias",
+  "titulo": "Cuántas copias cuesta llegar a un millón",
+  "archivos": [
+    "copias.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cuatro maneras de crecer",
+      "orden": "gcc -std=c23 -Wall -Wextra copias.c -o copias && ./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1048555"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

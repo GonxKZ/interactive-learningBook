@@ -1,0 +1,29 @@
+{
+  "id": "hilos/crear",
+  "huella": "3b0b4c0702d3f8dd2c4be5a9f87bc831e16cc04a8e83810272fdc39ea415c3f1",
+  "huellas": {
+    "manifiesto": "f35282a635b12b8009b6c3f08364263d5c5e77b78b37252720683fdc92d5b3dd",
+    "archivos": [
+      {
+        "nombre": "crear.c",
+        "huella": "ccf890045899d5a7d518bc1098130f98bc7c84460e58ee795c8da4f4ad2e424b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:52:44.355Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 crear.c -o crear && ./crear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   memoria   hilo (µs)  proceso (µs)\n     0 MiB        95.8         614.8\n   256 MiB       109.5       43917.7\n",
+      "errores": ""
+    }
+  ]
+}

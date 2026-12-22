@@ -1,0 +1,26 @@
+{
+  "id": "punteros-y-arrays/sin-tipo",
+  "titulo": "Un puntero a `void` guarda cualquier dirección y no puede sumar",
+  "archivos": ["sin-tipo.c", "avanzar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una sola función copia partículas y medidas",
+      "orden": "gcc -std=c23 -Wall -Wextra sin-tipo.c -o sin-tipo && ./sin-tipo",
+      "espera": { "clase": "exito", "salida": { "contiene": "3 -1, 0.5 2.5" } }
+    },
+    {
+      "id": "avanzar",
+      "titulo": "Sumarle 1 siguiendo la norma al pie de la letra",
+      "orden": "gcc -std=c23 -pedantic-errors -c avanzar.c",
+      "espera": { "clase": "no-compila", "diagnostico": "[-Wpointer-arith]" }
+    },
+    {
+      "id": "extension",
+      "titulo": "La misma suma, con las extensiones de GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -c avanzar.c && echo 'compila sin un aviso'",
+      "espera": { "clase": "exito", "salida": { "contiene": "compila sin un aviso" } }
+    }
+  ],
+  "determinista": true
+}

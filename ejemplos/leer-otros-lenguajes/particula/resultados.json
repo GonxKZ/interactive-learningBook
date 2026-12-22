@@ -1,0 +1,116 @@
+{
+  "id": "leer-otros-lenguajes/particula",
+  "huella": "752e48ee94eef828046b2897a9a1c092a00293030deb56e0e705bd8f42734d42",
+  "huellas": {
+    "manifiesto": "3c845a6930b48de70c63194d94b8de76b338288ede12e920536fa9d937ecb289",
+    "archivos": [
+      {
+        "nombre": "particula.c",
+        "huella": "bc41f11d750f788b82303c191645f301c47b3d40203b338a7aacc7411eadd122"
+      },
+      {
+        "nombre": "particula.cpp",
+        "huella": "d2b553f3e86b7602c21458703aabe753f3ea14ca0db112c09db8a3f97701e1ba"
+      },
+      {
+        "nombre": "Principal.java",
+        "huella": "658dd7e8abacf41931a721a567c2fd01786a129a19a2d46d3c58b89322923475"
+      },
+      {
+        "nombre": "particula.py",
+        "huella": "7186b72ed8ee3c916f0bb1644bd4e69e3721c559a52950f04d49218bca2af0c9"
+      },
+      {
+        "nombre": "particula.rs",
+        "huella": "5740c02778f14aef749dd5ae44b8b21089e4a14303fa68b33299b9ee30b65f68"
+      },
+      {
+        "nombre": "particula.ts",
+        "huella": "f2a3bbef91999c244ee276d13b88aa8273493311eab292ca01b26474cfb21c63"
+      },
+      {
+        "nombre": "particula.sh",
+        "huella": "a30f5dfe624c2e6f807343c6043e42bb38e0d563616c0caf063acd3eb094f77f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:55.064Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra particula.c -o en-c && ./en-c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra particula.cpp -o en-cpp && ./en-cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Principal.java && java Principal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 particula.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 particula.rs -o en-rust && ./en-rust",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "typescript",
+      "orden": "node particula.ts",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "bash",
+      "orden": "bash particula.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x = 3\npaso 2: x = 6\npaso 3: x = 9\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "(./en-c; ./en-cpp; java Principal; python3 particula.py; ./en-rust; node particula.ts; bash particula.sh) | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      7 paso 1: x = 3\n      7 paso 2: x = 6\n      7 paso 3: x = 9\n",
+      "errores": ""
+    }
+  ]
+}

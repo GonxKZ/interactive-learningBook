@@ -1,0 +1,72 @@
+{
+  "id": "errores-de-memoria/tres-escondidos",
+  "titulo": "Un programa que imprime lo que debe y tiene tres errores",
+  "archivos": [
+    "jugadores.c",
+    "arreglado.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con todos los avisos de Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra jugadores.c -o jugadores && ./jugadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana lleva 12 puntos"
+        }
+      }
+    },
+    {
+      "id": "gcc-o2",
+      "titulo": "Con GCC y -O2",
+      "orden": "gcc -std=c23 -O2 -w jugadores.c -o jugadores && ./jugadores",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "clang-o2",
+      "titulo": "Con Clang y -O2",
+      "orden": "clang -std=c23 -O2 -w jugadores.c -o jugadores && ./jugadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana lleva 0 puntos"
+        }
+      }
+    },
+    {
+      "id": "avisos-de-gcc",
+      "titulo": "Los avisos de GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -c jugadores.c 2>&1 | grep -E 'warning' >&2",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Walloc-size]"
+      }
+    },
+    {
+      "id": "con-detector",
+      "titulo": "Lo primero que ve AddressSanitizer",
+      "orden": "clang -std=c23 -g -fsanitize=address jugadores.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|of size|byte region|jugadores.c' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "El programa arreglado, vigilado por AddressSanitizer",
+      "orden": "clang -std=c23 -g -Wall -Wextra -fsanitize=address arreglado.c -o arreglado && ./arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana lleva 12 puntos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "errores-de-memoria/ciclo",
+  "huella": "2651ba6a4c79c6b9e8fd617212444c67067e373199e4e06a01aca941bc787913",
+  "huellas": {
+    "manifiesto": "855ad563d32507976de3d055b6823f5f53b5f4598eff292a3766bf8276c0584f",
+    "archivos": [
+      {
+        "nombre": "ciclo.c",
+        "huella": "721fbeae1dcbd6f781ee3d80964daaea7fa21c970563216cc7611e1d3d6ed590"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:57.218Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall ciclo.c -o ciclo && ./ciclo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a Ana llegan 1\na Eva llegan 1\n",
+      "errores": ""
+    },
+    {
+      "id": "con-detector",
+      "orden": "gcc -std=c23 -g -fsanitize=address ciclo.c -o vigilado && ./vigilado 2>&1 | grep -E 'ERROR|leak of|ciclo.c|SUMMARY' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: LeakSanitizer: detected memory leaks\nIndirect leak of 24 byte(s) in 1 object(s) allocated from:\n    #1 ‹A› in crear ciclo.c:11\n    #2 ‹A+0x2cb› in main ciclo.c:34\nIndirect leak of 24 byte(s) in 1 object(s) allocated from:\n    #1 ‹A› in crear ciclo.c:11\n    #2 ‹A+0x2b8› in main ciclo.c:33\nSUMMARY: AddressSanitizer: 48 byte(s) leaked in 2 allocation(s).\n"
+    }
+  ]
+}

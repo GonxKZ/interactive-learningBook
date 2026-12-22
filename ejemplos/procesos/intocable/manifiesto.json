@@ -1,0 +1,14 @@
+{
+  "id": "procesos/intocable",
+  "titulo": "Dos señales que se pueden pedir y una que no se puede atrapar",
+  "archivos": ["intocable.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra intocable.c -o intocable && ./intocable 2>&1",
+      "espera": { "clase": "exito", "salida": { "patron": "^SIGKILL: Invalid argument$" } }
+    }
+  ],
+  "determinista": true
+}

@@ -12,6 +12,7 @@ const lamina: Lamina = {
     'Solo dibuja los registros enteros. Los vectoriales tienen su propio banco y su propia tabla, y las banderas, un banco aparte.',
     'Dibuja un hilo. Con dos en el mismo núcleo, cada uno tiene su tabla y los dos sacan registros de la misma lista.',
     'Dibuja una instrucción entrando. En realidad entran hasta seis por ciclo y hay que comparar sus nombres entre sí.',
+    'AMD dice que poner a cero no ocupa ninguna unidad, y no cómo lo apunta. El 0 en la fila de `rax` es una manera de dibujarlo.',
   ],
   fuentes: [mutlu('diaps. 6 y 22'), amd('§2.10.1 a §2.10.3, págs. 33 y 34')],
   piezas: [
@@ -367,8 +368,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'multiplicador',
-          texto:
-            'Llega el 3 a P5 y empieza la multiplicación. Mientras dura, otro `mov` puede estar dejando un 3 en P7.',
+          texto: 'Llega el 3 a P5 y empieza la multiplicación. Tarda tres ciclos.',
         },
         {
           pieza: 'listo',

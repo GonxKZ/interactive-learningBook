@@ -1,0 +1,566 @@
+En 2014, un grupo de Carnegie Mellon e Intel dejó corriendo este bucle durante millones de vueltas <F id="kim-mutlu-2014-rowhammer" en="§4, código 1a, p. 3" />:
+
+```txt
+bucle:
+  mov (X), %eax     lee lo que hay en la dirección X
+  mov (Y), %ebx     lee lo que hay en la dirección Y
+  clflush (X)       echa de las cachés la copia de X
+  clflush (Y)       echa la de Y
+  mfence            espera a que lo anterior haya terminado
+  jmp bucle         vuelve a empezar
+```
+
+Los `clflush` están para que ninguna caché ahorre el viaje. Así, cada vuelta lee las dos direcciones en los chips de la memoria principal.
+
+<Predice id="leer-y-nada-mas" pregunta="Busca en el bucle una instrucción que escriba en la memoria. No la hay. Después de millones de vueltas, ¿qué ha cambiado en ella?">
+  <Opcion>Nada, porque leer no cambia lo que se lee</Opcion>
+  <Opcion>Los datos de X y de Y, desgastados de tanto leerlos</Opcion>
+  <Opcion correcta>Bits de otras direcciones, que el programa no nombra en ningún sitio</Opcion>
+  <Respuesta>
+
+En un ordenador con un Intel Ivy Bridge y un módulo de 2 GB, 10 273 bits que valían 0 pasaron a valer 1, y 10 449 que valían 1 pasaron a valer 0 <F id="kim-mutlu-2014-rowhammer" en="tabla 2, p. 4" />. Ninguno estaba en las direcciones que se leían.
+
+  </Respuesta>
+</Predice>
+
+## Una lectura que escribe
+
+<Desarrolla tema="leer-que-escribe" />
+
+Los autores probaron después 129 módulos de tres fabricantes y encontraron el fallo en 110. En los peores bastaban 139 000 lecturas <F id="kim-mutlu-2014-rowhammer" en="resumen, p. 1" />, y una memoria las hace en menos de una centésima de segundo. Titularon el artículo <Hito id="ms-2014-rowhammer-dram">«Cambiar bits de la memoria sin acceder a ellos»</Hito>, y hoy el fallo se conoce como RowHammer, «martillo de filas».
+
+Falta el detalle más raro. Con una sola dirección, el mismo bucle no estropea nada <F id="kim-mutlu-2014-rowhammer" en="§4, p. 4" />. Hacen falta dos, y no valen dos cualesquiera.
+
+Hasta ahora la memoria ha sido una lista muy larga de casillas numeradas, y en una lista de casillas esto no tiene explicación. Tampoco la tiene otra cosa que ya has medido en <C id="jerarquia-de-caches">Cachés de verdad</C>, que un viaje a la memoria principal cuesta unas cien veces más que un acierto en la primera caché. Para entender las dos hay que abrir la tapa. Empieza por aquí, y baja hasta donde puedas.
+
+<Lamina id="lam-organizacion-de-la-dram" recorrido="bajar" />
+
+Al final del camino hay un depósito diminuto que pierde. Vamos a empezar por él y a subir desde ahí.
+
+## Un transistor y un condensador
+
+<Desarrolla tema="celda-dram" />
+
+Una <T id="celda-sram">celda SRAM</T> guarda su bit en un anillo de dos inversores que se empujan el uno al otro. Con los dos transistores que la conectan con el exterior, son seis por bit.
+
+La memoria principal gasta uno. Cada <Define id="celda-dram">celda de DRAM</Define> es un transistor y un condensador, y nada más <F id="drepper-2007-memory" en="§2.1.2, p. 5" />. Un *condensador* son dos placas conductoras separadas por un aislante muy fino. Si metes electrones en una de ellas, se quedan, porque no tienen por dónde salir. El bit está ahí. Con carga vale 1 y sin carga vale 0, o al revés, según cómo haya hecho la celda el fabricante.
+
+El transistor es la puerta de ese depósito. Lo gobierna un cable, la *línea de palabra*, y cuando el cable tiene tensión el transistor conduce y une el condensador con otro cable, la *línea de bit*. Por ella entra la carga al escribir y por ella sale al leer.
+
+<Lamina id="lam-celda-dram" />
+
+Toca las piezas de las dos celdas de la lámina y busca en cada una qué hace el trabajo de la otra. En la de seis transistores hay algo que empuja, el anillo, que recibe corriente todo el tiempo y sostiene el bit. En la de uno no empuja nadie. El bit es una cantidad de electrones quietos en un rincón, y Drepper calcula que con el condensador lleno son unas pocas decenas de miles <F id="drepper-2007-memory" en="§2.1.2, p. 6" />.
+
+Esa pobreza es su mérito, porque ocupa poquísimo. Un chip de 2 gigabits, con tecnología de 55 nanómetros, mide 73 mm² <F id="kim-mutlu-2012-salp-dram" en="§6.1, p. 8" />. Si repartes toda esa superficie entre sus $2^{31}$ bits, incluida la que gastan los cables y los circuitos de alrededor, a cada bit le toca un cuadrado de 184 nanómetros de lado. En las clases de Carnegie Mellon lo resumen con dos números redondos. Por cada bit, la SRAM cuesta unas cien veces más que la DRAM y se lee en una décima parte del tiempo <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 4" />.
+
+Las siglas <Define id="dram">DRAM</Define> son las de *dynamic random access memory*, memoria dinámica de acceso aleatorio. Lo de dinámica quiere decir que lo que guardas en ella no se está quieto.
+
+## Leer una celda estropea lo que guarda
+
+<Desarrolla tema="leer-descarga" />
+
+Para leer hay que averiguar si el condensador tiene carga, y la única manera es dejarla salir. El problema está en la línea de bit. Es un cable compartido por cientos de celdas, larguísimo comparado con ellas, y también él hace de depósito, uno mucho mayor que el del condensador.
+
+Por eso se prepara antes. El chip deja la línea de bit a media tensión, justo entre el 0 y el 1, y la suelta. Entonces abre la puerta de la celda.
+
+<Predice id="que-queda-dentro" pregunta="La celda guardaba un 1. Su transistor acaba de unirla con la línea de bit, que estaba a media tensión. ¿Qué queda dentro del condensador?">
+  <Opcion>El 1, porque la línea se lleva una copia</Opcion>
+  <Opcion>Nada, se ha vaciado del todo</Opcion>
+  <Opcion correcta>Algo intermedio, que ya no es ni un 1 ni un 0</Opcion>
+  <Respuesta>
+
+La carga se reparte entre el condensador y el cable hasta que los dos quedan a la misma tensión. Como el cable es mucho mayor, manda él. Los dos se quedan un poco por encima de la mitad, y el 1 que había en la celda se ha perdido <F id="chang-mutlu-2016-dram-latency" en="§2.2, p. 3" />.
+
+  </Respuesta>
+</Predice>
+
+Lo que queda del dato es ese «un poco por encima». Si la celda hubiera estado vacía, sería un poco por debajo. Al final de cada línea de bit hay un circuito que se encarga de notarlo, el *amplificador de lectura*. Son dos inversores cruzados <F id="mutlu-eth-2022-lec22-dram" en="diapositivas 152 y 153" />, el mismo anillo de la celda SRAM. Al encenderlo está en equilibrio, como un lápiz de punta, y la diferencia más pequeña decide hacia qué lado cae. Una vez que cae, empuja la línea entera hasta la tensión de un 1 o de un 0.
+
+Y como el transistor de la celda sigue conduciendo, al empujar la línea empuja también el condensador, que vuelve a llenarse o a vaciarse del todo. El dato que se había perdido queda escrito otra vez.
+
+Así que toda lectura de una DRAM termina en una escritura. Al chip no le queda más remedio, y se paga en tiempo. Desde que se da la orden pasan unos 15 ns hasta que el amplificador tiene el bit y se puede usar, y unos 35 hasta que la celda ha recuperado su carga <F id="kim-mutlu-2012-salp-dram" en="figura 4 y §2.1, p. 3" />. Síguelo en la lámina, despacio, y para en el momento en que el dato no está en la celda.
+
+<Lamina id="lam-celda-dram" recorrido="leer" />
+
+¿Por qué tarda? Un condensador no se vacía de golpe. Al principio la carga sale deprisa, y cuanta menos queda, más despacio sale la siguiente. La curva es una exponencial <F id="drepper-2007-memory" en="§2.1.2, p. 6" />:
+
+<Ecuacion id="ec-descarga-de-un-condensador" />
+
+El ritmo lo marca el producto de dos cosas, la resistencia del camino y la capacidad del condensador. Con el transistor conduciendo, el camino es bueno y la descarga dura nanosegundos. Con el transistor cerrando el paso, la resistencia es enorme. Pero no es infinita.
+
+## Hay que repasarla sin parar
+
+<Desarrolla tema="refresco" />
+
+El aislante deja escapar algún electrón, y el transistor también, aunque no conduzca. La ecuación de arriba viene puesta con la resistencia que da Drepper para una celda en reposo, un par de teraohmios, y con una capacidad de ejemplo. Mueve el tiempo y verás que en unas décimas de segundo no queda nada que leer. Con esos números sale una celda de las malas. La mayoría aguanta más, y ahora verás cuánto.
+
+La solución se parece poco a una solución. Antes de que sea tarde, alguien lee la celda, y como leer la reescribe, la carga vuelve a estar entera. Eso es el <Define id="refresco">refresco</Define>. La norma de la memoria DDR3 pide que cada celda aguante al menos 64 milisegundos, y a cambio exige repasarlas todas en ese plazo <F id="kim-mutlu-2014-rowhammer" en="§2.4, p. 3" />. El controlador de memoria, que hoy vive dentro del procesador, reparte el trabajo en 8192 órdenes. Sale a una cada 7,8 microsegundos, día y noche, aunque nadie use el ordenador.
+
+Mientras una parte del chip se refresca, no contesta. Drepper avisaba de que para el programador no hay mucho que hacer, salvo acordarse de ello cuando una medida salga rara <F id="drepper-2007-memory" en="§2.2.3, p. 10" />. Vamos a buscarlo en una medida.
+
+Este programa lee 800 000 líneas de caché que no están en ninguna caché, una detrás de otra, y apunta cuándo pidió cada una y cuánto tardó.
+
+<Codigo ejemplo="dram/latido" archivo="latido.c" region="leer" />
+
+El número largo solo sirve para caer cada vez lejos de la anterior y que nadie pueda adivinar la siguiente. `__rdtscp` lee un contador del procesador que avanza a ritmo fijo, y `_mm_lfence` obliga a esperar el dato antes de volver a mirarlo.
+
+Una de cada cinco o seis lecturas sale lenta, por motivos muy variados. En esta máquina había otros programas trabajando, y cada uno estorba a su manera. Para saber si algunas llegan tarde con un ritmo, el programa imagina un reloj de una sola aguja que da una vuelta en un tiempo dado, y marca en la esfera la hora de cada lectura lenta. Si el tiempo de la vuelta no tiene nada que ver con lo que las retrasa, las marcas caen por toda la esfera. Si coincide, se amontonan en un lado. Después prueba con otra vuelta un poco más larga, y con otra, desde 1 hasta 10 microsegundos.
+
+<Codigo ejemplo="dram/latido" archivo="latido.c" region="buscar" />
+
+<Predice
+  id="que-ritmo"
+  pregunta="La memoria de esta máquina es DDR5, dos generaciones posterior a la de la cuenta de antes. ¿Qué encontrará el programa?"
+  ejemplo="dram/latido"
+  paso="ejecutar"
+>
+  <Opcion>Ningún ritmo que destaque, con tantas cosas estorbando a la vez</Opcion>
+  <Opcion>Un ritmo de 7,8 microsegundos, como en DDR3</Opcion>
+  <Opcion correcta>Un ritmo más rápido, de unos 2 microsegundos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dram/latido" paso="ejecutar" />
+
+El latido está ahí, cuatro veces más rápido que el de la cuenta.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">Lo hemos repetido varias veces, con la máquina más y menos cargada, y siempre ha salido 1,949 o 1,950 microsegundos</Epi>. Un programa corriente, sin permisos especiales, está oyendo cómo la memoria se repasa a sí misma.
+
+Lo que no podemos decirte es de dónde sale esa cifra. Si las celdas de DDR5 tuvieran que repasarse cada 32 milisegundos, con las mismas 8192 órdenes partidas en dos mitades, tocaría una cada 1,953. Se parece mucho, pero no tenemos la norma de DDR5 para comprobarlo. Tómalo como una hipótesis.
+
+<Nota titulo="¿Y si se va la luz un momento?">
+
+Con la alimentación cortada nadie refresca, y la DRAM se va descargando. Pero 64 milisegundos es lo que se les exige a las celdas peores. De los 32 GB que analizaba uno de los trabajos de Mutlu, solo unas mil filas necesitaban repasarse antes de 256 milisegundos <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />. Las demás aguantan más. Con un corte de un cuarto de segundo se perderían algunos bits y casi todo lo demás seguiría en su sitio, sin que nada avisara de cuáles faltan.
+
+</Nota>
+
+## Filas y columnas
+
+<Desarrolla tema="filas-y-columnas" />
+
+El chip de la lámina tiene $2^{31}$ celdas, y cada celda cuelga de dos cables, su línea de palabra y su línea de bit. Con eso basta para encontrarla. Están puestas en cuadrícula, y una fila y una columna señalan un solo cruce, como en un tablero.
+
+Desde fuera se pide con números. Son quince bits para la fila y diez para la columna, y tampoco hay una patilla para cada uno. Entran por las mismas, primero los de la fila y después los de la columna <F id="drepper-2007-memory" en="§2.1.3, p. 7" />. Con ellos llegan otros tres, que dicen en cuál de las ocho cuadrículas del chip hay que buscar, y cada columna da ocho bits de una vez. En total, $2^{15} \cdot 2^{10} \cdot 2^3 \cdot 8 = 2^{31}$, y ya están todas. Esa manera de preguntar en dos veces va a mandar en todo lo que sigue.
+
+En la cuadrícula, la línea de palabra es el cable de una fila. Recorre todas sus celdas y manda en todos sus transistores a la vez. Por eso no existe la orden de leer una celda. Solo se puede *abrir una fila*, y al abrirla todos sus condensadores reparten su carga, cada uno con su línea de bit. Al final de esas líneas esperan los amplificadores, uno por columna, y toda la hilera junta es el <Define id="bufer-de-fila">búfer de fila</Define>. En cuanto han decidido, la fila entera está allí, ampliada, y se puede pedir la columna que se quiera.
+
+<Predice id="condensadores-por-lectura" pregunta="Tu programa lee un `long`, 8 bytes que no están en ninguna caché. El módulo es de DDR3, con ocho chips. ¿Cuántos condensadores pierden su valor para dártelo?">
+  <Opcion>64, uno por bit</Opcion>
+  <Opcion>512, los de una línea de caché</Opcion>
+  <Opcion correcta>65 536, los de una fila en los ocho chips</Opcion>
+  <Respuesta>
+
+Los ocho chips abren la misma fila a la vez, y entre todos suman 8 KB <F id="kim-mutlu-2014-rowhammer" en="§2.2 y figura 2, p. 2" />, que son 65 536 bits. Todos quedan a medias y todos se vuelven a escribir. De ahí sale la línea de caché de 64 bytes, y de la línea, tus 8.
+
+  </Respuesta>
+</Predice>
+
+Parece un derroche, y lo sería si después no se aprovechara. En esa fila caben 128 líneas de caché, y ahora están todas a mano.
+
+<Lamina id="lam-organizacion-de-la-dram" recorrido="leer-con-el-banco-cerrado" />
+
+## La fila que ya está abierta
+
+<Desarrolla tema="fila-abierta" />
+
+Una cuadrícula con su búfer de fila es un <Define id="banco-de-memoria">banco</Define>. Como el búfer es uno solo, el banco tiene como mucho una fila abierta. Lo que cuesta tu petición depende de cuál sea.
+
+<Comparativa titulo="Lo que tarda en empezar a salir el dato, en una DDR3">
+
+| Cómo está el banco | Qué hay que hacer | Cuánto tarda |
+|---|---|---|
+| Con tu fila abierta | Pedir la columna | Unos 15 ns |
+| Cerrado | Abrir tu fila y pedir la columna | Unos 30 ns |
+| Con otra fila abierta | Cerrarla, abrir la tuya y pedir la columna | Unos 45 ns |
+
+</Comparativa>
+
+Cerrar una fila es dejar que sus transistores vuelvan a cortar el paso y poner otra vez las líneas de bit a media tensión. Cada una de las tres operaciones tarda unos 15 ns <F id="kim-mutlu-2012-salp-dram" en="§2.1 y tabla 1, p. 3" />. El último caso es un *conflicto de banco*, y cuesta el triple que el primero.
+
+Mándale peticiones al banco y mira qué hace con cada una.
+
+<Instrumento id="ins-banco-de-dram" escena="acertar-o-chocar" />
+
+Si recorres un array de principio a fin, abres una fila y aciertas en ella muchas veces seguidas. Si saltas al azar por toda la memoria, casi nunca encuentras abierta la tuya, porque el banco tiene decenas de miles y solo puede estarlo una.
+
+Lo que encuentres en su lugar depende del controlador. Puede dejar abierta la última fila, por si la siguiente petición es para ella, o cerrarla enseguida para que el banco esté listo. Ninguna de las dos apuestas gana siempre. Y para refrescar una fila hay que cerrar antes la que esté abierta en su banco. Quien salta al azar paga la segunda línea de la tabla o la tercera, y casi nunca la primera.
+
+La fila que te estorba puede ser de otro programa. Dos programas que recorren cada uno su array, los dos con orden, se cierran la fila mutuamente si les ha tocado el mismo banco, y a los dos les va como si saltaran al azar <F id="kim-mutlu-2012-salp-dram" en="§1, p. 1" />.
+
+Con esto ya puedes resolver el detalle raro del principio.
+
+<Predice id="por-que-dos" pregunta="El bucle de 2014 con una sola dirección no estropeaba nada. ¿Por qué hacían falta X e Y?">
+  <Opcion>Porque con dos se lee el doble de veces</Opcion>
+  <Opcion>Porque el bit que cambia está entre las dos direcciones</Opcion>
+  <Opcion correcta>Porque son dos filas del mismo banco, y cada lectura obliga a cerrar una y abrir la otra</Opcion>
+  <Respuesta>
+
+Con una sola dirección, la fila se abre una vez y todas las lecturas siguientes salen del búfer. Con dos filas del mismo banco, cada lectura es un conflicto, y las dos se abren y se cierran sin descanso <F id="kim-mutlu-2014-rowhammer" en="§4, p. 3 y 4" />. El daño lo hace abrir la fila. Leer la columna es inofensivo.
+
+  </Respuesta>
+</Predice>
+
+Queda por saber por qué abrir una fila le hace algo a otra. Antes hay que ver cuántos bancos hay.
+
+## Muchas cuadrículas a la vez
+
+<Desarrolla tema="bancos-rangos-y-canales" />
+
+Si toda la memoria fuera un banco, cada petición esperaría a la anterior. Por eso se reparte, y en varios niveles.
+
+- Un chip lleva dentro varios bancos, cada uno con su búfer de fila. Mientras uno abre una fila, otro puede estar entregando datos.
+- Un chip da pocos bits de cada vez, así que se ponen varios a trabajar como si fueran uno solo. Ese grupo es un *rango*, y sus chips abren la misma fila y entregan cada uno su trozo.
+- El conjunto de cables que une los rangos con el procesador es un <Define id="canal-de-memoria">canal</Define>. Dos bancos del mismo canal pueden abrir filas a la vez, pero se turnan para usar los cables. Dos canales no comparten cables, y pueden entregar datos a la vez.
+
+¿Y en tu máquina? Cada módulo de memoria lleva un chip pequeño que no guarda datos tuyos. Guarda una ficha con la descripción del módulo, que el ordenador lee al arrancar para saber cómo hablarle. En un Linux reciente y con el controlador adecuado también la puede leer un programa, y viene a ser un formulario en el que cada casilla está en un byte acordado.
+
+<Codigo ejemplo="dram/ficha" archivo="ficha.c" region="campos" />
+
+<Salida ejemplo="dram/ficha" paso="ejecutar" />
+
+En esta máquina hay dos módulos iguales. Cada uno tiene dos subcanales, que son canales de la mitad de ancho que trabajan por separado, y cada subcanal, 32 bancos. En total, 128 bancos que pueden tener cada uno su fila abierta. Las cuatro últimas cifras las dejamos para el apartado siguiente.
+
+Si todo esto es verdad, tiene que notarse. Toma dos direcciones al azar y léelas a la vez, una y otra vez, sin cachés. Si caen en bancos distintos, los dos trabajan en paralelo. Si caen en el mismo, una tiene que esperar a que se cierre la fila de la otra.
+
+<Codigo ejemplo="dram/pares" archivo="pares.c" region="medir" />
+
+<Predice id="cuantos-pares" pregunta="El programa prueba 12 800 pares de direcciones al azar en una memoria de 128 bancos. ¿Cuántos deberían salir más lentos que el resto?">
+  <Opcion>Casi todos, porque al azar es difícil acertar</Opcion>
+  <Opcion>La mitad, más o menos</Opcion>
+  <Opcion correcta>Unos cien</Opcion>
+  <Respuesta>
+
+La primera dirección cae en un banco cualquiera, y la segunda tiene una posibilidad entre 128 de caer en el mismo. De 12 800 pares, salen cien de media, con unos diez arriba o abajo de una vez a otra.
+
+<Salida ejemplo="dram/pares" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Al comprobarlo, el programa se queda con la medida más rápida de cada par y la compara con la del par más rápido de todos. Hay una montaña grande que se acaba hacia los 50 nanosegundos. Y donde ya no debería quedar nadie, la cuenta vuelve a subir y forma un montoncito alrededor de los 64. <Epi c="observacion">Los pares lentos son 82</Epi>. Se esperaban cien, así que faltan algunos. Puede ser cosa del azar, que tan abajo llega pocas veces, o que unos cuantos se hayan quedado justo por debajo de la raya.
+
+La última línea enseña algo que la ficha no dice. De los 128 bancos, el programa no sabe en cuál ha caído cada dirección, porque eso lo decide el controlador de memoria, que reparte los bits de la <T id="direccion-fisica" adelanto="la dirección que de verdad sale hacia los chips de memoria, distinta de la que maneja el programa">dirección física</T> entre canal, rango, banco, fila y columna. Pero si los pares lentos comparten banco, tendrán en común los bits que lo eligen. El programa no conoce la dirección física. Conoce la suya, pero la memoria se traduce por páginas enteras, de 4 KiB como poco, y dentro de una página las dos direcciones avanzan a la vez. Los doce bits de abajo son los mismos en las dos. Entre ellos hemos mirado el 8 y el 9. En los pares corrientes coinciden una de cada cuatro veces, como dos monedas al aire. En los lentos coinciden casi siempre.
+
+Para elegir entre 128 bancos hacen falta siete decisiones de sí o no. Hemos encontrado dos, y las demás no las conocemos. En 2014, AMD publicaba cómo repartían los suyos sus procesadores. Intel no, y los autores del artículo tuvieron que deducirlo con medidas parecidas a esta <F id="kim-mutlu-2014-rowhammer" en="nota 4, p. 3" />. El de esta máquina es de AMD, y no tenemos el documento que lo cuenta. En otra máquina serán otros bits.
+
+<Nota titulo="¿No es este el bucle peligroso?">
+
+Se parece mucho, y la diferencia está en la cantidad. Cada par se lee 720 veces repartidas en varios segundos. A aquel bucle le hacían falta más de cien mil aperturas de la misma fila en los 64 milisegundos que hay entre un refresco y el siguiente. En este libro no intentamos provocar el fallo, porque los bits que cambian pueden ser de cualquiera.
+
+</Nota>
+
+## Los números de la etiqueta
+
+<Desarrolla tema="temporizacion" />
+
+Los módulos de memoria se venden con una ristra de números. Este es el ejemplo que pone Drepper. Toca cada uno.
+
+<Diseccion id="dis-tiempos-de-la-memoria" />
+
+Ya conoces lo que hay detrás de cada número. `tRCD` es lo que tarda en abrirse una fila, `CL` lo que tarda en salir una columna y `tRP` lo que tarda en cerrarse. `tRAS` es el tiempo que la fila tiene que seguir abierta para que las celdas recuperen su carga, y por eso es el mayor. Si lo sumas con el de cerrar tienes lo que separa dos aperturas en el mismo banco, unos 50 ns <F id="kim-mutlu-2012-salp-dram" en="§2.2, p. 3" />. Esa suma se llama `tRC` y va a volver a salir.
+
+La trampa de la etiqueta es que cuenta ciclos, y cada módulo tiene su reloj. Dos memorias con la misma ristra pueden tardar tiempos muy distintos. Para compararlas hay que pasarlo a nanosegundos.
+
+Una sola lectura sigue este guion si encuentra otra fila abierta:
+
+<Secuencia id="sec-lectura-con-conflicto" />
+
+<Predice id="diez-anos-de-progreso" pregunta="Entre 1999 y 2015, los chips de DRAM pasaron a guardar 64 veces más y a entregar datos 16 veces más deprisa. ¿Cuánto bajó el tiempo de abrir una fila?">
+  <Opcion>También unas 16 veces</Opcion>
+  <Opcion>A la mitad o a la cuarta parte</Opcion>
+  <Opcion correcta>Casi nada, y en algún año subió</Opcion>
+  <Respuesta>
+
+Abrir una fila costaba 12,5 ns en una DDR3-1600 y 14,06 ns en la DDR4-2133 que vino después <F id="chang-mutlu-2016-dram-latency" en="§1 y figura 1, p. 1 y 2" />. En la DDR5 de nuestra ficha son 16.
+
+  </Respuesta>
+</Predice>
+
+Y se sabe cómo bajarlo. La línea de bit de la lámina recoge 512 celdas y acaba en un amplificador. Córtala por la mitad y cada celda tendrá que mover la mitad de cable, así que la fila se abrirá antes. A cambio hacen falta el doble de amplificadores, y donde se ponen caben muchas celdas. Hay chips así, y cuestan más por gigabyte <F id="mutlu-2013-memory-scaling" en="§IV.C, p. 2" />. Quien compra memoria suele mirar cuántos gigas son y qué cuestan, y para eso se han diseñado los demás.
+
+## Tarda lo mismo y da mucho más
+
+<Desarrolla tema="latencia-frente-a-ancho-de-banda" />
+
+Si una lectura tarda lo mismo que hace quince años, ¿qué ha mejorado dieciséis veces? El <Define id="ancho-de-banda">ancho de banda</Define>, los bytes que llegan por segundo cuando se piden muchos. La <T id="latencia">latencia</T> es cuánto espera uno. Son preguntas distintas, y a la DRAM le va muy bien en una y muy mal en la otra.
+
+La diferencia se ve con la <T id="persecucion-de-punteros">persecución de punteros</T>, en la que cada nodo dice dónde está el siguiente y no hay manera de adelantarse. El programa baraja ocho millones de nodos en 512 MiB y los sigue. Lo hace primero con una lista y después con dos, cuatro y hasta treinta y dos a la vez, dando un paso en cada una por turno.
+
+<Codigo ejemplo="dram/a-la-vez" archivo="a-la-vez.c" region="seguir" />
+
+<Predice
+  id="treinta-y-dos-listas"
+  pregunta="Siguiendo una sola lista, llega un nodo cada 116,5 ns. ¿Y siguiendo treinta y dos a la vez, desde el mismo hilo?"
+  ejemplo="dram/a-la-vez"
+  paso="ejecutar"
+>
+  <Opcion>También uno cada 116 ns, porque el trabajo total es el mismo</Opcion>
+  <Opcion>Uno cada 3700 ns, porque hay 32 listas que atender</Opcion>
+  <Opcion correcta>Uno cada pocos nanosegundos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dram/a-la-vez" paso="ejecutar" />
+
+El mismo hilo recibe nodos quince veces más deprisa, y los chips son los mismos.
+
+  </Respuesta>
+</Predice>
+
+Cuando la siguiente dirección depende de la respuesta anterior, solo puede haber una lectura en marcha. Con cuatro listas, el procesador pide el nodo de la segunda sin esperar al de la primera, y los bancos trabajan a la vez. Una lectura dura 116,5 ns y llega un nodo cada 31,1, así que por el camino van $116{,}5 / 31{,}1 \approx 3{,}7$, casi los cuatro. Esa división vale para cualquier cola en la que entra tanto como sale, y te servirá muchas veces. Lo que hay en marcha es lo que dura cada lectura partido por lo que pasa entre dos llegadas.
+
+Con treinta y dos, la misma cuenta da quince, y las listas son treinta y dos. Lo que falla es el 116,5, que es lo que dura una lectura cuando la memoria no tiene otra cosa que hacer. Empieza por lo que sí se sabe. Si llega un nodo cada 7,8 ns y las listas van por turno, cada una recibe el suyo cada $32 \cdot 7{,}8 \approx 250\ \text{ns}$, más del doble que cuando iba sola. Están haciendo cola, y de una parte se sabe dónde. Cada núcleo de este procesador lleva la cuenta de 24 fallos de caché como mucho <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />, así que ocho de las 32 listas, por lo menos, esperan dentro a que les toque salir. Las demás harán la suya en el controlador o en los bancos, y con esta medida no se puede saber. Cargar más la memoria todavía da más nodos por segundo, pero cada uno llega más tarde.
+
+La última línea lee los mismos 512 MiB en orden, y llega una línea cada 1,9 ns. Ahí se junta todo lo que has visto en este capítulo. Las direcciones se saben de antemano y la <T id="prebusqueda">prebúsqueda</T> las pide antes de tiempo. Están seguidas, así que caen en filas ya abiertas. Y el controlador las ha repartido entre canales y bancos.
+
+¿Se acerca al máximo? Según la ficha, cada módulo hace 5602 millones de viajes por segundo y lleva 8 bytes en cada uno. Se vende como DDR5-5600, y los dos de más salen de que la ficha redondea el reloj a picosegundos. Entre los dos módulos, 89,6 GB/s. <Epi c="observacion">Un solo hilo, en una máquina ocupada, ha llegado a 33,73.</Epi>
+
+<Nota titulo="Tus números serán otros">
+
+En <C id="jerarquia-de-caches">Cachés de verdad</C>, un salto al azar por la memoria da otra cifra. Allí las listas están en páginas de 4 KiB, y este programa las pide de 2 MiB, con las que traducir cada dirección cuesta menos. Lo verás en <C id="paginas-enormes">Páginas enormes</C>. Cuenta también lo que estén haciendo los demás programas de la máquina, y por eso de cada medida nos quedamos con el mejor de ocho intentos.
+
+</Nota>
+
+De los 116 ns, abrir, leer y cerrar explican menos de la mitad. El resto se va en buscar en tres cachés que no lo tienen, en la cola del controlador y en los cables de ida y vuelta. No sabemos repartirlo mejor desde un programa.
+
+## Un banco por dentro
+
+<Desarrolla tema="subarrays" />
+
+Un conflicto de banco parece inevitable. Hay un solo búfer de fila, y dos filas no caben. En <Hito id="ms-2012-salp-dram-memory-scaling">2012</Hito>, Yoongu Kim y sus compañeros señalaron que en el silicio no es así.
+
+Un banco de 32 768 filas con una sola hilera de amplificadores necesitaría líneas de bit larguísimas, y una celda tan pequeña no podría moverlas. Así que los fabricantes cortan el banco en *subarrays* de 512 filas, cada uno con sus líneas cortas y sus propios amplificadores <F id="kim-mutlu-2012-salp-dram" en="§1 y §2.3, p. 1 a 4" />. Un banco de los que dibujan tiene 64 búferes de fila de verdad. El controlador no lo sabe, porque el chip se presenta como si hubiera uno, y sigue cerrando la fila de un subarray antes de abrir otra en el de al lado, que está libre.
+
+<Lamina id="lam-organizacion-de-la-dram" pieza="subarray" />
+
+Propusieron tres maneras de aprovecharlo, a las que llamaron SALP, paralelismo entre subarrays. La primera solapa cerrar en uno con abrir en otro y no toca el chip. La segunda abre en uno antes de haber cerrado el otro. La tercera, MASA, deja varias filas abiertas a la vez, una por subarray. En sus simulaciones, un programa suelto iba un 7, un 13 y un 17 % más deprisa, y la más ambiciosa hacía crecer el chip menos de un 0,15 % <F id="kim-mutlu-2012-salp-dram" en="resumen y §1, p. 1 y 2" />.
+
+Prueba la misma ristra de peticiones con el banco de siempre y con subarrays independientes.
+
+<Instrumento id="ins-banco-de-dram" escena="un-bufer-por-subarray" />
+
+Fíjate en que solo ayuda si las dos filas caen en subarrays distintos. Si son vecinas, el conflicto sigue ahí.
+
+## Celdas cada vez más pequeñas
+
+<Desarrolla tema="celdas-cada-vez-mas-pequenas" />
+
+Vuelve al latido que encontró nuestro programa, un repaso cada dos microsegundos escasos. No depende de cuánta memoria tenga el ordenador. Eso está bien mientras los chips no crecen, y no han hecho otra cosa, porque con celdas más pequeñas caben más y cada gigabyte sale más barato. En 2013 ya se veía el final de ese camino. Cada vez costaba más fabricarlas, y salían menos de fiar <F id="mutlu-2013-memory-scaling" en="§IV, p. 1" />.
+
+Haz la cuenta con el chip de 2 gigabits de antes. Cada banco tiene 32 768 filas, y en los 64 milisegundos llegan 8192 órdenes, así que con cada orden se repasan cuatro filas de cada banco. En un chip con el doble de filas tendrían que ser ocho. El latido no se acelera, pero cada uno trae más trabajo, y mientras dura nadie puede leer. Los chips de 4 gigabits que se vendían en 2013 pasaban así el 8 % del tiempo. El grupo de Onur Mutlu calculó lo que le esperaría a uno de 64, que no existía, y le salió el 46 % <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />.
+
+Tanta prisa solo la necesitan las mil filas delicadas de la nota del corte de luz, que marcan el paso a millones que no lo son. Si a las demás les basta con un repaso cada 256 milisegundos, sobran tres de cada cuatro. Es más o menos lo que ahorraba RAIDR, un controlador que propuso el mismo grupo y que apunta qué filas tienen prisa <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />.
+
+Lo difícil es hacer esa lista. No sirve probar una fila una noche y darla por buena, porque lo que aguanta una celda depende también de lo que estén guardando sus vecinas <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />, y eso lo decide el programa que las use mañana.
+
+Que una celda dependa de sus vecinas es justo lo que faltaba para volver al principio.
+
+## Golpear una fila
+
+<Desarrolla tema="rowhammer" />
+
+Vuelve a la lámina de la celda y busca la otra línea de palabra, la que pasa muy cerca y no es suya. Es la de la fila de al lado. Cada vez que esa fila se abre, su línea salta de cero a una tensión alta, y al cerrarse vuelve a bajar. La nuestra tendría que quedarse quieta. Los autores creen que recibe una parte del salto y que entreabre un instante sus transistores, lo justo para que se escape algo de carga <F id="kim-mutlu-2014-rowhammer" en="§3, p. 3" />. Es la primera de tres explicaciones que dan, y avisan de que sin mirar el chip por dentro no pueden asegurar cuál es la buena. Por un salto no pasa nada, porque el refresco llega antes de que se note.
+
+¿Cuántos hacen falta, y cuántos caben? Aquí hay un programa que golpea dos filas del mismo banco, con dos plazos de refresco.
+
+<Instrumento id="ins-banco-de-dram" escena="golpear-una-fila" />
+
+El programa de 2014 daba tantos que el refresco no llegaba. Entre dos aperturas de la misma fila pasan unos 50 ns, el `tRC` de antes. En 64 milisegundos caben más de un millón, y a algunas celdas les bastan 139 000.
+
+<Lamina id="lam-organizacion-de-la-dram" recorrido="martillear" />
+
+Esto es <Define id="rowhammer">RowHammer</Define>. Conviene mirar de cerca quién sufre y quién no <F id="kim-mutlu-2014-rowhammer" en="§6.3 y §6.4, p. 8 y 9" />:
+
+- La fila golpeada no falla nunca. Cada vez que se abre, se reescribe, así que es la mejor refrescada de todo el chip.
+- Las víctimas están casi siempre en la fila anterior o en la siguiente.
+- Solo falla una celda que esté cargada, porque lo que ocurre es una pérdida. Según cómo represente el fabricante el 1, eso se ve como un 1 que pasa a 0 o al revés.
+- Las celdas que fallan son casi siempre las mismas. De las que fallaron alguna vez en diez pruebas, unas tres de cada cuatro fallaron en las diez <F id="kim-mutlu-2014-rowhammer" en="§7, p. 10" />.
+
+Lo último es lo que convierte una avería en un arma. Un atacante puede buscar primero en su propia memoria una celda que falle y conseguir después que el sistema ponga allí algo valioso. En 2015, un equipo de Google lo hizo con una entrada de la <T id="tabla-de-paginas" adelanto="la tabla en la que el sistema operativo apunta qué trozo de memoria física le corresponde a cada trozo de la de un programa">tabla de páginas</T>. Un bit cambiado en ella hizo que apuntara a una tabla del propio atacante, y con eso podía escribir en toda la memoria de la máquina <F id="mutlu-kim-2020-rowhammer-retrospective" en="§III.A, p. 1558" />. Le siguieron ataques desde una máquina virtual a otra y desde una aplicación de móvil sin ningún permiso <F id="mutlu-kim-2020-rowhammer-retrospective" en="§I, p. 1555" />.
+
+Todas las reglas que separan a un programa de otro, de las que trata medio volumen 2, dan por hecho que un bit solo cambia cuando alguien lo escribe.
+
+### Cómo se defiende uno de su propia memoria
+
+La más simple es refrescar más a menudo, para que no haya tiempo de dar tantos golpes, y es la que repartieron Apple, HP, Lenovo y otros en sus actualizaciones <F id="mutlu-kim-2020-rowhammer-retrospective" en="§III.B, p. 1559" />. Para eliminar todos los errores que vieron habría que bajar de 64 a 8,2 milisegundos, y entonces los módulos pasarían refrescándose entre el 11 y el 35 % del tiempo <F id="kim-mutlu-2014-rowhammer" en="§8.1, p. 10" />.
+
+La otra idea es fijarse en quién golpea. Contar las aperturas de cada fila funciona, y sale caro cuando hay millones de filas. Pero no hace falta saber cuántas lleva. Basta con que la vecina se refresque una vez en algún momento de los cien mil golpes, y eso se puede dejar al azar. Los autores lo llaman PARA. Cada vez que el controlador cierra una fila, tiene una posibilidad entre mil, por ejemplo, de refrescar también una de las dos de al lado <F id="kim-mutlu-2014-rowhammer" en="§8.2, p. 11" />. Una fila que se cierra de vez en cuando casi nunca lo provoca. Una que se cierra cien mil veces ha comprado cien mil papeletas.
+
+<Ecuacion id="ec-para" />
+
+Con esos números, la probabilidad de que una vecina se quede sin refresco durante los cien mil golpes es de unas dos entre $10^{22}$. En sus pruebas, incluso con una probabilidad cinco veces mayor, el programa más perjudicado perdía un 0,745 % de velocidad.
+
+Seis años después, los mismos autores repasaban lo ocurrido desde entonces y advertían de que los chips más nuevos seguían siendo vulnerables <F id="mutlu-kim-2020-rowhammer-retrospective" en="§III, p. 1559" />. La causa no ha desaparecido, porque es la cercanía.
+
+## Unos bits de más para arreglar los otros
+
+<Desarrolla tema="ecc" />
+
+Los servidores llevan años usando memoria que se corrige sola, y parece la respuesta a todo esto. Por cada 64 bits de datos guarda otros 8, calculados a partir de ellos, y al leer comprueba si cuadran. Es memoria con <Define id="ecc">ECC</Define>, *error-correcting code*, código corrector de errores, y necesita un chip más por cada ocho <F id="drepper-2007-memory" en="apéndice C, p. 106" />.
+
+¿Cómo se arregla un bit sin saber cuál es? El truco es de Richard Hamming y cabe en pocas líneas. Pon los bits en fila y numera los sitios. Toma los números de los sitios donde hay un 1 y combínalos con un o exclusivo, `^`, que compara dos números bit a bit y deja un 1 donde no coinciden. Los bits del código se eligen para que el resultado sea cero.
+
+<Codigo ejemplo="dram/ecc" archivo="ecc.c" region="guardar" />
+
+Los sitios 1, 2, 4, 8, 16, 32 y 64 se reservan para el código porque el número de cada uno tiene un solo bit a 1, y así cada uno arregla una cifra de la suma sin tocar las demás. Son siete. El octavo, en el sitio 0, hace que el total de unos sea par.
+
+Ahora cambia un bit cualquiera, el del sitio 37. Si había un 1, el 37 desaparece de la suma, y si había un 0, entra. En los dos casos, lo que valía cero pasa a valer 37. La suma dice, literalmente, qué bit hay que arreglar.
+
+<Codigo ejemplo="dram/ecc" archivo="ecc.c" region="leer" />
+
+Con dos bits cambiados, la suma ya no señala a ninguno de los dos, pero el total de unos sigue siendo par. Suma distinta de cero y total par quieren decir que hay dos errores, y entonces el código se niega a arreglar nada y avisa.
+
+El programa prueba todas las maneras de cambiar uno, dos, tres y cuatro bits de una palabra.
+
+<Predice
+  id="tres-bits"
+  pregunta="Con un bit cambiado, lo arregla. Con dos, avisa. ¿Y con tres?"
+  ejemplo="dram/ecc"
+  paso="ejecutar"
+>
+  <Opcion>Avisa siempre, porque tres es peor que dos</Opcion>
+  <Opcion>Arregla uno y deja dos, y avisa de ellos</Opcion>
+  <Opcion salida="45304">Tres de cada cuatro veces cambia un cuarto bit y dice que todo está arreglado</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dram/ecc" paso="ejecutar" />
+
+Con tres cambios, el total de unos es impar, igual que con uno. El código cree que hay un solo error, calcula dónde está y «corrige» un bit que estaba bien. En tres de cada cuatro casos entrega un dato falso sin decir nada. En el otro, la suma señala un sitio del 72 en adelante, que no existe, y avisa.
+
+Con cuatro, el total vuelve a ser par y casi siempre avisa. Pero una de cada noventa veces los cuatro números se anulan entre sí, la suma vale cero y la palabra parece intacta.
+
+  </Respuesta>
+</Predice>
+
+Para los fallos por azar, que llegan de uno en uno, este código es excelente. RowHammer no reparte sus golpes así. En uno de los módulos que analizaron, casi diez millones de palabras de 64 bits tenían una víctima, y 181 856 tenían dos. Con tres había 2248, y con cuatro, 18 <F id="kim-mutlu-2014-rowhammer" en="tabla 5, p. 8" />. De las que tienen dos, el código avisa. Las de tres suelen acabar en un dato falso que se da por bueno, y con alguna de las de cuatro puede pasar lo mismo.
+
+La conclusión del artículo es que este código ayuda y que no se puede confiar en él contra RowHammer.
+
+## Lo que ya puedes explicar
+
+Leer cien mil veces dos direcciones cambia bits ajenos porque leer abre una fila, abrirla sacude a las vecinas y el refresco no llega a tiempo. Y si la memoria principal tarda cien veces más que la primera caché es, en buena parte, porque su celda es un depósito de unas decenas de miles de electrones al final de un cable largo, cuya carga hay que soltar, amplificar y volver a poner. El resto se va por el camino, en tres cachés que no lo tienen, en la cola del controlador y en los cables.
+
+Contra esa espera hay poco que hacer. Contra el número de esperas, casi todo. Pedir varias cosas a la vez, recorrer la memoria en orden y no saltar de fila en fila es lo que separa los 0,55 GB/s de los 33,73 en la misma máquina.
+
+En todo el capítulo, los datos han viajado de los chips al procesador y vuelta. También van de un procesador a otro, y a la tarjeta gráfica, y al disco, a veces sin pasar por ningún núcleo. Esos caminos y lo que cuestan son el tema de <C id="mover-datos">Mover datos</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-y-cuatro" titulo="Cuatro lecturas, dos maneras" tipo="lapiz">
+
+Un banco tarda 15 ns en abrir una fila, 15 en entregar una columna y 15 en cerrar. Está cerrado, y cada petición espera a que termine la anterior. ¿Cuánto tardan cuatro lecturas de la misma fila? ¿Y cuatro de cuatro filas distintas? Haz la cuenta primero sin el `tRAS`, y después di qué cambia si es de 35 ns.
+
+<Pista>
+
+La primera lectura cuesta lo mismo en los dos casos.
+
+</Pista>
+
+<Solucion>
+
+En la misma fila, abrir una vez y pedir cuatro columnas son $15 + 4 \cdot 15 = 75\ \text{ns}$.
+
+Con cuatro filas, la primera cuesta 30 y las otras tres 45 cada una, porque antes hay que cerrar. Son $30 + 3 \cdot 45 = 165\ \text{ns}$, más del doble.
+
+Con el `tRAS` sale peor. La fila tiene que estar abierta 35 ns y solo la habíamos tenido 30, así que hay que esperar otros 5 antes de cada cierre. Hay tres cierres, y el total sube a 180. En la misma fila no cambia nada, porque no se cierra.
+
+El error más corriente es contar el cierre de la última fila. Nadie lo ha pedido todavía.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ordenar-peticiones" titulo="El orden de la cola" tipo="instrumento">
+
+<Instrumento id="ins-banco-de-dram" escena="ordena-la-cola" />
+
+Hay dieciséis peticiones en la cola, de cuatro filas mezcladas. Cámbialas de orden hasta que el banco termine lo antes posible. ¿Cuántas veces hay que abrir una fila, como mínimo? ¿Qué le pasa a quien pidió la última fila?
+
+<Pista>
+
+Mientras la fila está abierta, atiende a todos los que la quieren.
+
+</Pista>
+
+<Solucion>
+
+Hay cuatro filas, así que hacen falta cuatro aperturas, y se consiguen atendiendo juntas las peticiones de cada fila. En el orden en que llegaron se abren dieciséis filas y se tarda 780 ns. Juntas son 345, menos de la mitad. El orden de las filas entre sí da igual.
+
+Un controlador de verdad hace algo parecido, y ahí aparece el inconveniente. Si siempre atiende primero a quien acierta en la fila abierta, un programa que recorre un array puede tener esperando a otro que solo quería una línea. Terminar antes en conjunto y tratar bien a cada uno son objetivos distintos. Volverán a chocar en <C id="planificacion">A quién le toca</C>.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="demasiado-rapido" titulo="Más rápido de lo posible" tipo="codigo">
+
+La primera versión de nuestra medida de lectura seguida sumaba el array cuatro veces y dividía entre el tiempo total. Este es el trozo que mide:
+
+<Codigo ejemplo="dram/demasiado" archivo="demasiado.c" region="medir" />
+
+<Salida ejemplo="dram/demasiado" paso="ejecutar" />
+
+Según la ficha, estos módulos no pueden pasar de 89,6 GB/s. ¿Qué ha pasado? Cópialo, pruébalo en tu máquina con `-O2` y con `-O2 -march=native`, y arréglalo.
+
+<Pista>
+
+Las cuatro vueltas suman lo mismo. Mira lo que ha escrito el compilador, que tiene `{1to4}` en cada suma.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="dram/demasiado" paso="sumas" />
+
+`{1to4}` significa «lee un número de la memoria y cópialo en las cuatro casillas del registro». El compilador ha visto que las cuatro vueltas hacen lo mismo y las hace a la vez, una en cada casilla. El resultado es correcto, pero cada número ha venido de la memoria una vez, y nosotros contábamos cuatro. La velocidad de verdad es la cuarta parte.
+
+Sin `-march=native` no puede usar esas instrucciones y el número vuelve a ser creíble, así que el error aparece o desaparece según las opciones. Se arregla leyendo el reloj en cada vuelta, como hace `a-la-vez.c`, porque el compilador no puede mezclar vueltas si entre una y otra hay una llamada que no conoce.
+
+Lo que lo delató fue tener un límite con el que comparar. Antes de creerte una medida, calcula cuánto podría salir como mucho.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="particulas-en-lista" titulo="Diez millones de partículas" tipo="diseno">
+
+Una simulación guarda $10^7$ partículas de 64 bytes cada una y en cada fotograma tiene que recorrerlas todas. Puedes tenerlas en una lista enlazada, con los nodos repartidos por la memoria, o en un array. Estima con las medidas de este capítulo cuánto tarda cada recorrido y di si cabe en un fotograma de 16 milisegundos.
+
+<Pista>
+
+64 bytes son una línea de caché, así que las cifras de `a-la-vez` te sirven sin convertir nada.
+
+</Pista>
+
+<Solucion>
+
+En la lista, cada nodo dice dónde está el siguiente. Son $10^7 \cdot 116{,}5\ \text{ns}$, más de un segundo. Se come unos setenta fotogramas para dibujar uno.
+
+En el array, $10^7 \cdot 1{,}9\ \text{ns}$ son 19 milisegundos. Es sesenta veces menos y aun así no cabe, y eso sin haber calculado nada con las partículas. Con dos hilos quizá sí, si el ancho de banda da para los dos.
+
+El siguiente paso está en los datos. Si para mover una partícula solo hacen falta su posición y su velocidad, traer los 64 bytes es malgastar viajes. Guardar juntas todas las posiciones y juntas todas las velocidades llena cada línea de cosas útiles. Lo verás con esta misma simulación en <C id="diseno-orientado-a-datos">Pensar en los datos</C>.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-golpes" titulo="Los golpes que caben" tipo="lapiz">
+
+Una fila tarda 50 ns en poder volver a abrirse. Las celdas más débiles de un módulo pierden su bit si una vecina se abre 139 000 veces entre dos refrescos. ¿Cada cuánto habría que refrescar para que no dé tiempo? ¿Por qué el artículo propone 8,2 milisegundos y no lo que te ha salido?
+
+<Pista>
+
+La víctima tiene dos vecinas, pero las dos están en el mismo banco.
+
+</Pista>
+
+<Solucion>
+
+$139\,000 \cdot 50\ \text{ns}$ son 6,95 milisegundos. Las dos vecinas se reparten las aperturas, porque el banco abre una fila cada vez, así que tener dos no permite dar más golpes.
+
+Los 8,2 milisegundos salen de una medida. Fueron acortando el plazo hasta que el peor de los módulos dejó de fallar <F id="kim-mutlu-2014-rowhammer" en="§6.2, p. 7" />. En sus pruebas abrían la fila cada 55 ns. Con ese ritmo, 139 000 golpes son 7,6 milisegundos, y ya queda cerca. Además no era el mismo módulo. Los 139 000 golpes son del que llaman A23, y el que obligaba a bajar a 8,2 era el A20.
+
+</Solucion>
+
+</Ejercicio>

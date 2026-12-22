@@ -1,0 +1,32 @@
+{
+  "id": "punteros-y-arrays/comparar",
+  "titulo": "Lo que se puede preguntar de dos punteros",
+  "archivos": ["arrays.c", "sueltas.c"],
+  "pasos": [
+    {
+      "id": "arrays",
+      "titulo": "Comparar dos arrays con ==",
+      "orden": "gcc -std=c23 arrays.c -o arrays && ./arrays",
+      "espera": { "clase": "exito", "salida": { "contiene": "a == b: 0" } }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que sale con -Wall",
+      "orden": "gcc -std=c23 -Wall -c arrays.c",
+      "espera": { "clase": "avisa", "diagnostico": "[-Warray-compare]" }
+    },
+    {
+      "id": "sueltas-gcc",
+      "titulo": "Dos variables sueltas, con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sueltas.c -o sueltas && ./sueltas",
+      "espera": { "clase": "exito", "salida": { "contiene": "&primera < &segunda: 1" } }
+    },
+    {
+      "id": "sueltas-clang",
+      "titulo": "Las mismas dos variables, con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sueltas.c -o sueltas && ./sueltas",
+      "espera": { "clase": "exito", "salida": { "contiene": "&primera < &segunda: 0" } }
+    }
+  ],
+  "determinista": true
+}

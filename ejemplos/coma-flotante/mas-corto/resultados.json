@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/mas-corto",
+  "huella": "69a44e3362d8f4cd73ce442828f844df065901ab43d3df2fdb881a2ee13e91d0",
+  "huellas": {
+    "manifiesto": "8c3a455bdf75fe968e176495536d2e437c8d2d7f53a1781d5b95aa9226f04244",
+    "archivos": [
+      {
+        "nombre": "corto.c",
+        "huella": "80970935a4bf8a6739046c990c95367687140de20be0f87ed44407169ff11ebf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:00:40.104Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 corto.c -o corto && ./corto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.1 (cifras: 1)\n0.3 (cifras: 1)\n0.30000000000000004 (cifras: 17)\n",
+      "errores": ""
+    }
+  ]
+}

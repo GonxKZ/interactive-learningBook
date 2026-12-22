@@ -1,0 +1,20 @@
+{
+  "id": "sobrevivir-a-un-apagon/leer-mientras-se-guarda",
+  "titulo": "Leer un archivo mientras otro proceso lo guarda",
+  "archivos": ["lector.c"],
+  "pasos": [
+    {
+      "id": "encima",
+      "titulo": "Escribiendo encima",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result -O2 lector.c -o lector && ./lector",
+      "espera": { "clase": "exito", "salida": { "contiene": "leído entero" } }
+    },
+    {
+      "id": "renombrando",
+      "titulo": "Escribiendo aparte y renombrando",
+      "orden": "./lector renombrando",
+      "espera": { "clase": "exito", "salida": { "contiene": "vacío 0, cortado 0" } }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/archivo-y-privada",
+  "huella": "24bacc5dd98296c24410aff535f5ecf012c334611cd0e170cd2fe253f23cdda8",
+  "huellas": {
+    "manifiesto": "2011804a810953bd9e634b076bf52de72c23239b90ebfc482ab9a89c9f41bb14",
+    "archivos": [
+      {
+        "nombre": "privada.c",
+        "huella": "8c3431bd86e8f76f65b8b5def28e2866d568b7b5d8843bf8c99e91f66325ff5e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:50.760Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 privada.c -o privada && ./privada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la proyección: Hola\nen el archivo:    hola\n",
+      "errores": ""
+    }
+  ]
+}

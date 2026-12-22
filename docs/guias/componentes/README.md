@@ -120,9 +120,17 @@ Una construcción vista a ocho profundidades, de la fuente a la máquina. Al se�
 Simulaciones que controla el lector. Un laboratorio es un sistema completo y se usa en varios capítulos. Un instrumento pone en marcha un solo mecanismo. Qué cumple cualquiera de los dos lo explica el [ADR 0006](../../adr/0006-contrato-de-laboratorio.md).
 
 ```mdx
-<Laboratorio id="lab03" escena="fallo-de-pagina" />
+<Laboratorio id="lab02" escena="canal/cargar-y-usar" />
 
 <Instrumento id="ins-texto-y-tiempo" escena="ocultar" />
+```
+
+### `<CajaDeParticulas titulo version? cuantas? pasos? seguida?>`
+
+La caja de partículas del libro y, enfrente, dónde está cada byte de la que se sigue. El lector la mueve con una manivela, coge una partícula, le cambia un bit o cambia de versión. Todas sus propiedades están en [su guía](particulas.md#la-caja-que-se-ve).
+
+```mdx
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
 ```
 
 ### `<Secuencia id>`

@@ -1,0 +1,223 @@
+{
+  "semilla": 20261222,
+  "conCortes": [
+    {
+      "motor": "arbol",
+      "operaciones": 1000000,
+      "cortes": 96378,
+      "aMedias": 1297,
+      "fallos": []
+    },
+    {
+      "motor": "niveles",
+      "operaciones": 1000000,
+      "cortes": 146383,
+      "aMedias": 0,
+      "fallos": []
+    },
+    {
+      "motor": "tamanos",
+      "operaciones": 1000000,
+      "cortes": 48593,
+      "aMedias": 0,
+      "fallos": []
+    }
+  ],
+  "sinRegla": [
+    {
+      "regla": "apuntar-antes-de-contestar",
+      "motor": "arbol",
+      "historia": 0,
+      "fallo": "guarda 0 claves y se habían confirmado 1"
+    },
+    {
+      "regla": "apuntar-antes-de-escribir-la-pagina",
+      "motor": "arbol",
+      "historia": 219,
+      "fallo": "guarda la versión 121 de la clave 31 y se había confirmado la 95"
+    },
+    {
+      "regla": "guardar-la-pagina-entera",
+      "motor": "arbol",
+      "historia": 1,
+      "fallo": "guarda 23 claves y se habían confirmado 25"
+    },
+    {
+      "regla": "estrenar-antes-de-tirar",
+      "motor": "niveles",
+      "historia": 1,
+      "fallo": "guarda 0 claves y se habían confirmado 12"
+    },
+    {
+      "regla": "guardar-las-lapidas",
+      "motor": "niveles",
+      "historia": 0,
+      "fallo": "guarda 24 claves y se habían confirmado 23"
+    }
+  ],
+  "rocksdb": [
+    {
+      "razon": 4,
+      "suya": {
+        "version": "9.11.2",
+        "tabla": 130575,
+        "volcado": 1.0175,
+        "fusion": 5.8091,
+        "tablas": [0, 5, 20, 61, 113, 0, 0],
+        "ocupa": 23160969
+      },
+      "modelo": {
+        "politica": "niveles",
+        "razon": 4,
+        "escrituras": 40960,
+        "volcado": 0.9963623046875,
+        "fusion": 7.350732421875,
+        "tablas": [0, 4, 16, 64, 112],
+        "espacio": 1.2429563992589472,
+        "ausenteSinFiltro": 4.0473333333333334,
+        "ausenteConFiltro": 0.030222222222222223,
+        "tandas": 5.111111111111111
+      },
+      "conSuCorte": {
+        "fusion": 5.7296875,
+        "tablas": [0, 5, 16, 64, 95]
+      }
+    },
+    {
+      "razon": 10,
+      "suya": {
+        "version": "9.11.2",
+        "tabla": 130575,
+        "volcado": 1.0171,
+        "fusion": 6.9597,
+        "tablas": [0, 3, 45, 136, 0, 0, 0],
+        "ocupa": 19855670
+      },
+      "modelo": {
+        "politica": "niveles",
+        "razon": 10,
+        "escrituras": 40960,
+        "volcado": 0.995947265625,
+        "fusion": 8.055029296875,
+        "tablas": [0, 4, 40, 127],
+        "espacio": 1.1917731699064213,
+        "ausenteSinFiltro": 3.679111111111111,
+        "ausenteConFiltro": 0.038555555555555565,
+        "tandas": 4.388888888888889
+      },
+      "conSuCorte": {
+        "fusion": 6.850390625,
+        "tablas": [0, 4, 48, 137]
+      }
+    }
+  ],
+  "tandas": [
+    {
+      "razon": 4,
+      "modelo": {
+        "politica": "tamanos",
+        "razon": 4,
+        "escrituras": 40960,
+        "volcado": 1,
+        "fusion": 3.8,
+        "tablas": [0, 0, 0, 2, 2],
+        "espacio": 1,
+        "ausenteSinFiltro": 6.562324324324325,
+        "ausenteConFiltro": 0.058648648648648674,
+        "tandas": 6.621621621621622
+      },
+      "exacta": 3.8
+    },
+    {
+      "razon": 10,
+      "modelo": {
+        "politica": "tamanos",
+        "razon": 10,
+        "escrituras": 40960,
+        "volcado": 1,
+        "fusion": 1.9375,
+        "tablas": [0, 4, 6],
+        "espacio": 1,
+        "ausenteSinFiltro": 11.477567567567569,
+        "ausenteConFiltro": 0.1004864864864865,
+        "tandas": 11.64864864864865
+      },
+      "exacta": 1.9375
+    }
+  ],
+  "actualizando": [
+    {
+      "razon": 4,
+      "tandas": {
+        "politica": "tamanos",
+        "razon": 4,
+        "escrituras": 40960,
+        "volcado": 0.9963623046875,
+        "fusion": 3.0452392578125,
+        "tablas": [0, 0, 0, 1, 1],
+        "espacio": 1.3667343199431536,
+        "ausenteSinFiltro": 5.963777777777778,
+        "ausenteConFiltro": 0.04600000000000001,
+        "tandas": 6
+      }
+    },
+    {
+      "razon": 10,
+      "tandas": {
+        "politica": "tamanos",
+        "razon": 10,
+        "escrituras": 40960,
+        "volcado": 0.995947265625,
+        "fusion": 1.60595703125,
+        "tablas": [0, 2, 3],
+        "espacio": 1.4311193761277157,
+        "ausenteSinFiltro": 9.905111111111111,
+        "ausenteConFiltro": 0.0961111111111111,
+        "tandas": 10
+      }
+    }
+  ],
+  "hojas": [
+    {
+      "porHoja": 4,
+      "alAzar": 0.7232679608491761,
+      "enOrden": 0.7518796992481203
+    },
+    {
+      "porHoja": 10,
+      "alAzar": 0.7070526520162358,
+      "enOrden": 0.6024096385542169
+    },
+    {
+      "porHoja": 40,
+      "alAzar": 0.6951958976751481,
+      "enOrden": 0.5263157894736842
+    }
+  ],
+  "filtros": [
+    {
+      "bitsPorClave": 2,
+      "funciones": 1,
+      "pasan": 0.39296,
+      "teoria": 0.3934693402873666
+    },
+    {
+      "bitsPorClave": 5,
+      "funciones": 3,
+      "pasan": 0.089525,
+      "teoria": 0.09184883923294042
+    },
+    {
+      "bitsPorClave": 10,
+      "funciones": 7,
+      "pasan": 0.007915,
+      "teoria": 0.008193722065862417
+    },
+    {
+      "bitsPorClave": 16,
+      "funciones": 11,
+      "pasan": 0.000465,
+      "teoria": 0.0004587107308146284
+    }
+  ]
+}

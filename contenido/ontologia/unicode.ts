@@ -22,7 +22,9 @@ export default definirTermino({
   lenguajes: {
     c: { como: 'Hay constantes para cada codificación.', codigo: "char32_t letra = U'\\u00F1'; /* 0xF1 */" },
     cpp: { como: '`char8_t`, `char16_t` y `char32_t` son tipos distintos, uno por codificación.' },
-    java: { como: 'Un `char` es una unidad de UTF-16, y hay caracteres que necesitan dos. Para puntos de código se usa `int`.' },
+    java: {
+      como: 'Un `char` es una unidad de UTF-16, y hay caracteres que necesitan dos. Para puntos de código se usa `int`.',
+    },
     python: {
       como: 'Un `str` es una sucesión de puntos de código.',
       codigo: "ord('\\u20ac')  # 8364, o sea 0x20AC",

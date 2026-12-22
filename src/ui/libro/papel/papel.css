@@ -37,6 +37,7 @@
     --ancho-de-lengueta: 3.5rem;
     --aqui: calc(100cqi * var(--avance, 0));
     padding-inline: calc(var(--ancho-de-lengueta) / 2);
+    break-inside: avoid;
     user-select: none;
   }
 
@@ -271,6 +272,8 @@
     position: relative;
     inline-size: 5.25rem;
     block-size: 5.25rem;
+    /* El sitio de su marca, que asoma por arriba: si la rueda empieza una página, no se queda en la de antes. */
+    margin-block-start: 0.25rem;
     color: var(--tinta);
   }
 
@@ -631,6 +634,7 @@
 
   .lengueta {
     position: relative;
+    break-inside: avoid;
     display: inline-grid;
     align-items: center;
     min-block-size: 2.75rem;

@@ -16,10 +16,7 @@ const { id, escena } = Astro.props;
 const laboratorio = esIdLaboratorio(id) ? registroSinDefectos().laboratorios.get(id) : undefined;
 const encontrada = laboratorio === undefined ? null : buscarEscena(laboratorio, escena);
 if (encontrada !== null && 'error' in encontrada) throw new Error(encontrada.error);
+const suya = encontrada !== null && 'mesa' in encontrada ? encontrada : null;
 ---
 
-{encontrada !== null && 'mesa' in encontrada ? (
-  <Mesa mesa={encontrada.mesa} escena={encontrada.escena} />
-) : (
-  <figure data-laboratorio={id} data-escena={escena} />
-)}
+<Mesa mesa={suya?.mesa ?? null} escena={suya?.escena ?? escena} laboratorio={id} />

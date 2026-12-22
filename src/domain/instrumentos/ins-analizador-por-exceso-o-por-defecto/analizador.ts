@@ -3,7 +3,7 @@
  * recorren de verdad sobre el dibujo de la función, y lo que las distingue es qué hacen cuando dudan.
  */
 import type { Condicion, Entrada, Final, Funcion, Sentencia } from './funcion.ts';
-import { ejecutarFuncion, entradaQueFalla, seCumple } from './funcion.ts';
+import { ejecutarFuncion, entradaQueFalla, escribirCondicion, seCumple } from './funcion.ts';
 
 export const IDS_DE_POLITICA = [
   'avisa-siempre',
@@ -20,9 +20,16 @@ export type IdPolitica = (typeof IDS_DE_POLITICA)[number];
 /** Los valores que le quedan a cada entrada en un camino, sabiendo por qué ramas ha pasado. */
 type Posibles = ReadonlyMap<string, readonly number[]>;
 
+/** Lo que se da por hecho en un punto del camino. */
+export type Decision =
+  | { readonly tipo: 'si'; readonly pregunta: string; readonly cumple: boolean }
+  /** La función que recibe la dirección no escribe nada. */
+  | { readonly tipo: 'presta'; readonly a: string };
+
 interface Camino {
   readonly conValor: boolean;
   readonly posibles: Posibles;
+  readonly decisiones: readonly Decision[];
 }
 
 interface Costumbres {
@@ -35,15 +42,26 @@ interface Costumbres {
 const valoresDe = ({ desde, hasta }: Entrada): readonly number[] =>
   Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
 
+const decidir = (camino: Camino, decision: Decision): Camino => ({
+  ...camino,
+  decisiones: [...camino.decisiones, decision],
+});
+
 function filtrar(camino: Camino, condicion: Condicion, cumple: boolean): Camino | null {
   const { variable } = condicion;
   const quedan = (camino.posibles.get(variable) ?? []).filter((n) => seCumple(condicion, n) === cumple);
   return quedan.length === 0 ? null : { ...camino, posibles: new Map(camino.posibles).set(variable, quedan) };
 }
 
-/** Todas las maneras de acabar que se ven en el dibujo. */
-function finales({ entradas, cuerpo }: Funcion, costumbres: Costumbres): ReadonlySet<Final> {
-  const vistos = new Set<Final>();
+/** Todas las maneras de acabar que se ven en el dibujo, cada una con el primer camino que lleva a ella. */
+function finales(
+  { entradas, cuerpo }: Funcion,
+  costumbres: Costumbres,
+): ReadonlyMap<Final, readonly Decision[]> {
+  const vistos = new Map<Final, readonly Decision[]>();
+  const ver = (final: Final, { decisiones }: Camino): void => {
+    if (!vistos.has(final)) vistos.set(final, decisiones);
+  };
   const seguir = (sentencias: readonly Sentencia[], caminos: readonly Camino[]): readonly Camino[] =>
     sentencias.reduce<readonly Camino[]>((abiertos, sentencia) => {
       switch (sentencia.tipo) {
@@ -52,24 +70,30 @@ function finales({ entradas, cuerpo }: Funcion, costumbres: Costumbres): Readonl
         case 'presta':
           return costumbres.alPrestar === 'escribe'
             ? abiertos.map((camino) => ({ ...camino, conValor: true }))
-            : abiertos.flatMap((camino) => [camino, { ...camino, conValor: true }]);
+            : abiertos.flatMap((camino) => [
+                { ...camino, conValor: true },
+                camino.conValor ? camino : decidir(camino, { tipo: 'presta', a: sentencia.a }),
+              ]);
         case 'usa':
-          for (const { conValor } of abiertos) vistos.add(conValor ? 'bien' : 'usa-sin-valor');
+          for (const camino of abiertos) ver(camino.conValor ? 'bien' : 'usa-sin-valor', camino);
           return [];
         case 'devuelve':
-          if (abiertos.length > 0) vistos.add('bien');
+          for (const camino of abiertos) ver('bien', camino);
           return [];
         case 'si': {
           const { condicion, entonces, sino } = sentencia;
           const seVe = costumbres.comparaCondiciones && condicion.detras === undefined;
+          const pregunta = escribirCondicion(condicion);
           const rama = (cumple: boolean): readonly Camino[] =>
-            seVe ? abiertos.flatMap((camino) => filtrar(camino, condicion, cumple) ?? []) : abiertos;
+            (seVe ? abiertos.flatMap((camino) => filtrar(camino, condicion, cumple) ?? []) : abiertos).map(
+              (camino) => decidir(camino, { tipo: 'si', pregunta, cumple }),
+            );
           return [...seguir(entonces, rama(true)), ...seguir(sino, rama(false))];
         }
       }
     }, caminos);
   const posibles: Posibles = new Map(entradas.map((entrada) => [entrada.nombre, valoresDe(entrada)]));
-  if (seguir(cuerpo, [{ conValor: false, posibles }]).length > 0) vistos.add('bien');
+  for (const camino of seguir(cuerpo, [{ conValor: false, posibles, decisiones: [] }])) ver('bien', camino);
   return vistos;
 }
 
@@ -91,10 +115,32 @@ const APUNTADAS = new Set([
   'tarifa',
 ]);
 
+const COSTUMBRES = {
+  'todos-los-caminos': { comparaCondiciones: false, alPrestar: 'puede-que-no' },
+  'compara-condiciones': { comparaCondiciones: true, alPrestar: 'puede-que-no' },
+  'se-fia-de-las-llamadas': { comparaCondiciones: false, alPrestar: 'escribe' },
+} as const satisfies Partial<Record<IdPolitica, Costumbres>>;
+
+/** El camino sin valor que ha encontrado, si es de los que avisan en cuanto encuentran uno. */
+export function caminoQueLeHaceAvisar(politica: IdPolitica, funcion: Funcion): readonly Decision[] | null {
+  switch (politica) {
+    case 'todos-los-caminos':
+    case 'compara-condiciones':
+    case 'se-fia-de-las-llamadas':
+      return finales(funcion, COSTUMBRES[politica]).get('usa-sin-valor') ?? null;
+    case 'avisa-siempre':
+    case 'solo-seguro':
+    case 'una-ejecucion':
+    case 'calla-siempre':
+    case 'respuestas-apuntadas':
+      return null;
+  }
+}
+
 const avisaSiPuede =
-  (costumbres: Costumbres) =>
+  (politica: keyof typeof COSTUMBRES) =>
   (funcion: Funcion): boolean =>
-    finales(funcion, costumbres).has('usa-sin-valor');
+    caminoQueLeHaceAvisar(politica, funcion) !== null;
 
 export const POLITICAS: Readonly<Record<IdPolitica, Politica>> = {
   'avisa-siempre': {
@@ -108,28 +154,28 @@ export const POLITICAS: Readonly<Record<IdPolitica, Politica>> = {
     explicacion:
       'Avisa si en el dibujo hay algún camino que llega a usar la variable sin valor, aunque no lo recorra nadie.',
     garantiza: 'ningun-falso-negativo',
-    avisa: avisaSiPuede({ comparaCondiciones: false, alPrestar: 'puede-que-no' }),
+    avisa: avisaSiPuede('todos-los-caminos'),
   },
   'compara-condiciones': {
     nombre: 'Contar caminos y comparar condiciones',
     explicacion:
       'Quita los caminos que piden dos cosas contrarias. Si la condición está dentro de otra función, no sabe qué pregunta.',
     garantiza: 'ningun-falso-negativo',
-    avisa: avisaSiPuede({ comparaCondiciones: true, alPrestar: 'puede-que-no' }),
+    avisa: avisaSiPuede('compara-condiciones'),
   },
   'se-fia-de-las-llamadas': {
     nombre: 'Contar caminos y fiarse de las llamadas',
     explicacion:
       'Cuenta todos los caminos y da por hecho que la función que recibe la dirección escribe un valor.',
     garantiza: 'nada',
-    avisa: avisaSiPuede({ comparaCondiciones: false, alPrestar: 'escribe' }),
+    avisa: avisaSiPuede('se-fia-de-las-llamadas'),
   },
   'solo-seguro': {
     nombre: 'Avisar solo con seguridad',
     explicacion: 'Avisa si todos los caminos del dibujo, sin faltar uno, usan la variable sin valor.',
     garantiza: 'ningun-falso-positivo',
     avisa: (funcion) => {
-      const vistos = finales(funcion, { comparaCondiciones: false, alPrestar: 'puede-que-no' });
+      const vistos = finales(funcion, COSTUMBRES['todos-los-caminos']);
       return vistos.has('usa-sin-valor') && !vistos.has('bien');
     },
   },

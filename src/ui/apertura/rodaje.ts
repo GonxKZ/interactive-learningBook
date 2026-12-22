@@ -6,6 +6,7 @@ import { abrirMotor } from '#ui/motor/motor.ts';
 import { filmar } from './descenso.ts';
 import { ESCALERA, LAMINA, LAMINA_DE_PIE, NIVEL, rodar } from './pelicula.ts';
 import type { Cuadro } from './pelicula.ts';
+import { limitar } from './montajes/utiles.ts';
 
 export interface Giro {
   readonly gira: number;
@@ -23,6 +24,16 @@ export interface Rodaje {
   /** Vuelve a medir la página. */
   readonly medir: () => void;
   readonly retirar: () => void;
+}
+
+/** La luz de fuera, de noche. Con toda, salir de una página oscura a la mesa deslumbra. */
+const DE_NOCHE = 0.45;
+
+function esDeNoche(elemento: Element): boolean {
+  const esquema = getComputedStyle(elemento).colorScheme;
+  return esquema.includes('light')
+    ? esquema.includes('dark') && matchMedia('(prefers-color-scheme: dark)').matches
+    : esquema.includes('dark');
 }
 
 const mezclar = (a: number, b: number, f: number): number => a + (b - a) * f;
@@ -48,6 +59,7 @@ export function montarRodaje(escenario: HTMLElement, plancha: HTMLElement): Roda
   let caja = plancha.getBoundingClientRect();
   let hoja = caja;
   let cuadroEn = rodar({ lamina, aspecto: 1, alto: 1 });
+  const techo = esDeNoche(plancha) ? DE_NOCHE : 1;
 
   const medir = (): void => {
     caja = plancha.getBoundingClientRect();
@@ -74,11 +86,13 @@ export function montarRodaje(escenario: HTMLElement, plancha: HTMLElement): Roda
   const soltar = (cuanto: number): void => {
     const abajo = innerHeight - hoja.bottom;
     const lados = [hoja.top, innerWidth - hoja.right, abajo, hoja.left];
+    // Primero ocupa la página entera y, cuando ya no se transparenta nada, sale del libro.
+    const fuera = limitar(2 * cuanto - 1);
     escenario.style.setProperty(
       '--recorte',
-      lados.map((lado, i) => `${mezclar(lado, i === 2 ? abajo : 0, cuanto).toFixed(1)}px`).join(' '),
+      lados.map((lado, i) => `${mezclar(lado, i === 2 ? abajo : 0, fuera).toFixed(1)}px`).join(' '),
     );
-    escenario.style.setProperty('--suelta', cuanto.toFixed(3));
+    escenario.style.setProperty('--suelta', limitar(2 * cuanto).toFixed(3));
   };
 
   const pintar = (cuadro: Cuadro, { gira, sube }: Giro): void => {
@@ -88,7 +102,7 @@ export function montarRodaje(escenario: HTMLElement, plancha: HTMLElement): Roda
       camara: { ...camara, grados: camara.grados + gira, altura: camara.altura + sube },
       levanta: cuadro.levanta,
       materia: cuadro.materia,
-      claridad: cuadro.claridad,
+      claridad: mezclar(cuadro.claridad, Math.min(cuadro.claridad, techo), cuadro.materia),
       desde: cuadro.desde,
       nivel: NIVEL.celdas,
       corte: cuadro.corte,

@@ -9,6 +9,19 @@
     --ancho-plancha: max(calc(2 * var(--ancho-hoja)), calc(2.15 * var(--alto-lamina)));
   }
 
+  /* En un teléfono bajo, el pie necesita su sitio, y debajo del texto de entrada ya no cabe la taza. */
+  @media (max-width: 39.99rem) {
+    .libro {
+      --alto-lamina: round(down, min(0.79 * var(--alto-hoja), var(--alto-hoja) - 12rem), 1px);
+    }
+  }
+
+  @media (max-width: 39.99rem) and (max-height: 44rem) {
+    .plancha[data-lado='izquierda'] {
+      display: none;
+    }
+  }
+
   /* — El pliego ————————————————————————————————————————————————————————— */
   .paginas > .pliego {
     position: relative;
@@ -97,6 +110,11 @@
       inline-size: max(100%, calc(var(--alto-lamina) / 1.6));
       aspect-ratio: 1000 / 1600;
       translate: -50% 0;
+    }
+
+    /* En la primera página solo quedan la taza y la hoja, debajo del texto. */
+    .plancha[data-lado='izquierda'] .grabado {
+      --vineta: linear-gradient(transparent 47%, #000 51%);
     }
 
     .plancha[data-cual='de-pie'] .grabado {
@@ -348,7 +366,12 @@
     color: var(--tinta);
   }
 
-  .perfil__parada[data-sube] {
+  .perfil__parada[data-tramo='fondo'] {
+    inset-inline-start: var(--x);
+    translate: -50% -115%;
+  }
+
+  .perfil__parada[data-tramo='sube'] {
     inset-inline: auto calc(100% - var(--x) + 0.7em);
   }
 
@@ -363,26 +386,24 @@
     translate: -50% -50%;
   }
 
-  .perfil__punto b {
-    position: absolute;
-    inset-block-end: calc(100% + 8px);
-    inset-inline-start: 50%;
+  /* Lo que mide ahora el dibujo, siempre por encima del corte: así nunca tapa un nombre. */
+  .perfil__medida {
+    inset-block-end: calc(100% - 0.1em);
+    inset-inline-start: calc(var(--recorrido, 0) * 100%);
     translate: -50% 0;
-    padding: 0.1em 0.35em;
-    background: var(--papel);
-    font: 600 calc(0.94 * var(--cuerpo-pie)) / 1.1 var(--letra-interfaz);
+    font: 600 calc(0.94 * var(--cuerpo-pie)) / 1 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
     color: var(--acento);
     opacity: 0;
     transition: opacity 200ms;
   }
 
-  .perfil__punto b::before {
+  .perfil__medida::before {
     content: var(--mide, '1 m');
   }
 
-  html[data-rodando] .perfil__punto b,
-  .perfil__corte:is(:hover, :focus-visible) .perfil__punto b {
+  html[data-rodando] .perfil__medida,
+  .perfil__corte:is(:hover, :focus-visible) .perfil__medida {
     opacity: 1;
   }
 
@@ -395,7 +416,7 @@
   }
 
   @media (max-width: 39.99rem) {
-    .perfil__parada[data-sube] {
+    .perfil__parada[data-tramo='sube'] {
       display: none;
     }
 
@@ -427,8 +448,20 @@
 
   .parada__grabado {
     aspect-ratio: 16 / 9;
-    background: var(--grabado) 50% 50% / cover no-repeat;
+    background: var(--claro) 50% 50% / cover no-repeat;
     print-color-adjust: exact;
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-tema='claro']) .parada__grabado {
+      background-image: var(--oscuro);
+    }
+  }
+
+  @media screen {
+    :root[data-tema='oscuro'] .parada__grabado {
+      background-image: var(--oscuro);
+    }
   }
 
   @media (max-width: 39.99rem) {
@@ -497,7 +530,6 @@
 
   .tapa {
     --vuelo: 9px;
-    --giro: calc(var(--grados, 0) * -1deg);
 
     z-index: 5;
     pointer-events: none;
@@ -512,7 +544,8 @@
   /* Cerrado solo se ve la mitad derecha, y descansa en el centro de la mesa. */
   @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
     html[data-js]:not([data-abierto]) .libro {
-      translate: calc((1 - var(--fuera, 0)) * -25%) 0;
+      translate: -25% 0;
+      will-change: translate;
     }
 
     html[data-js]:not([data-abierto]) .libro:not(.tapa) {
@@ -525,8 +558,9 @@
     inset-block: -7px -9px;
     inset-inline-end: calc(-1 * var(--vuelo) - var(--canto-derecho));
     inline-size: calc(var(--ancho-hoja) + var(--vuelo) + var(--canto-derecho));
-    transform: rotateY(var(--giro));
     transform-origin: 0 50%;
+    /* En su propia capa: si no, el navegador vuelve a pintar todos los trazos en cada imagen. */
+    will-change: transform;
     transform-style: preserve-3d;
   }
 
@@ -546,7 +580,6 @@
   }
 
   .tapa__fuera {
-    --tela: oklch(0.34 0.032 262);
     --estampado: oklch(0.9 0.022 88);
 
     border-radius: 3px 6px 6px 3px;
@@ -648,17 +681,14 @@
     position: absolute;
     inset: 0;
     background: var(--sombra);
-    opacity: var(--penumbra, 0);
+    opacity: 0;
+    will-change: opacity;
     pointer-events: none;
-  }
-
-  .cara .tapa__luz {
-    opacity: calc(0.45 * var(--penumbra, 0));
   }
 
   .tapa__dentro {
     border-radius: 6px 3px 3px 6px;
-    background: color-mix(in oklab, var(--acento) 72%, var(--sombra));
+    background: var(--tela);
     transform: rotateY(180deg);
   }
 
@@ -667,16 +697,15 @@
     inset-inline: auto 0;
   }
 
-  /* La sombra de la tapa sobre la página que descubre. */
-  html[data-js]:not([data-abierto]) .hojas::after {
-    content: '';
+  /* La sombra de la tapa sobre la página que descubre: se acorta según la tapa se pone de pie. */
+  .tapa__sombra {
     position: absolute;
     inset: 0 0 0 auto;
-    z-index: 5;
     inline-size: var(--ancho-hoja);
-    background: linear-gradient(90deg, var(--sombra), transparent var(--sombra-llega, 100%));
-    opacity: var(--sombra-fuerza, 0.5);
-    pointer-events: none;
+    background: linear-gradient(90deg, var(--sombra), transparent);
+    opacity: 0.5;
+    transform-origin: 0 50%;
+    will-change: transform, opacity;
   }
 
   @media print {
@@ -710,7 +739,8 @@
     .tapa,
     .escenario,
     .cursor,
-    .perfil__punto {
+    .perfil__punto,
+    .perfil__medida {
       display: none;
     }
   }

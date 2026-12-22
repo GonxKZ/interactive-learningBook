@@ -9,6 +9,7 @@ import { ALTO, ANCHO, ESTRATOS_DE_TAPA, HILO, LINEA_DE_FALLA, TECLA_EN, CURSOR_E
 ---
 
 <div class="libro tapa" data-tapa data-solo-js>
+  <div class="tapa__sombra" data-sombra></div>
   <div class="tapa__tabla" data-tabla>
     <button
       type="button"
@@ -47,14 +48,14 @@ import { ALTO, ANCHO, ESTRATOS_DE_TAPA, HILO, LINEA_DE_FALLA, TECLA_EN, CURSOR_E
         <span class="tapa__lema">Del silicio a la GPU</span>
       </span>
       <span class="tapa__canal"></span>
-      <span class="tapa__luz"></span>
+      <span class="tapa__luz" data-penumbra="1"></span>
     </button>
     <div class="tapa__dentro" aria-hidden="true" inert>
       <div class="cara">
         <div class="paginas prosa">
           <Izquierda copia />
         </div>
-        <div class="tapa__luz"></div>
+        <div class="tapa__luz" data-penumbra="0.45"></div>
       </div>
     </div>
   </div>

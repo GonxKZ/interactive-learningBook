@@ -91,6 +91,13 @@ describe('el montaje de `read` frente a `mmap`', () => {
       'cache/sucia',
       'cache/limpia',
     ]);
+    expect(pasos.map((paso) => texto(buscar(estado(paso), 'cache-1')).includes('sucia'))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
     expect(pasos.map((paso) => texto(buscar(estado(paso), 'cache-1')).includes('7'))).toEqual([
       false,
       false,

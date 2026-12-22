@@ -57,12 +57,14 @@ export function hilosSueltos({ solidos }: Montaje): readonly string[] {
   );
 }
 
-/** Los letreros más anchos que la pieza en la que van impresos. */
+/** Los letreros que se salen por un lado, por delante o por detrás de la pieza en la que van impresos. */
 export const letrerosQueNoCaben = ({ solidos }: Montaje): readonly string[] =>
   solidos
     .filter(tieneCuerpo)
     .flatMap(({ id, mide, impresos = [] }) =>
       impresos.flatMap(({ texto, en, cuerpo }) =>
-        2 * Math.abs(en[0]) + anchoDeLetra(texto, cuerpo) > mide[0] ? [`${id}: ${texto}`] : [],
+        2 * Math.abs(en[0]) + anchoDeLetra(texto, cuerpo) > mide[0] || 2 * Math.abs(en[1]) + cuerpo > mide[2]
+          ? [`${id}: ${texto}`]
+          : [],
       ),
     );

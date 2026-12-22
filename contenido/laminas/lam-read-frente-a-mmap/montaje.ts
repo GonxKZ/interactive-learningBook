@@ -117,9 +117,12 @@ const alLado = ([x, y, z]: V3, enX: number, enZ: number): V3 => [x + enX, y, z +
 
 const rotulo = (texto: string, cuerpo: number): readonly Impreso[] => [{ texto, en: [0, 0], cuerpo }];
 
-const contenido = (pagina: number, escrita: boolean): readonly Impreso[] => [
-  { texto: `página ${String(pagina)}`, en: [0, -1.3], cuerpo: 0.7 },
-  ...(escrita ? [{ texto: '7', en: [0, 0.6] as const, cuerpo: 1.5, letra: 'codigo' as const }] : []),
+const contenido = (pagina: number, escrito: string | null, sucia = false): readonly Impreso[] => [
+  { texto: `página ${String(pagina)}`, en: [0, -1.4], cuerpo: 0.7 },
+  ...(escrito === null
+    ? []
+    : [{ texto: escrito, en: [0, 0.1] as const, cuerpo: 1.5, letra: 'codigo' as const }]),
+  ...(sucia ? [{ texto: 'sucia', en: [0, 1.6] as const, cuerpo: 0.8 }] : []),
 ];
 
 const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number, turno: number): Solido => ({
@@ -143,7 +146,7 @@ const QUIETOS: readonly Solido[] = [
     mide: [19, DISCO.alto, 6],
     material: 'aluminio',
     turno: 0,
-    impresos: [{ texto: 'disco', en: [-7.3, 2.6], cuerpo: 0.8 }],
+    impresos: [{ texto: 'disco', en: [-7.3, 2.52], cuerpo: 0.8 }],
   },
   {
     id: 'bandeja-de-la-cache',
@@ -257,7 +260,7 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
     material: 'papel',
     aparte: [0, 2.5, 0],
     turno: 0.05,
-    impresos: contenido(pagina, reparto.escritaEnDisco === pagina),
+    impresos: contenido(pagina, reparto.escritaEnDisco === pagina ? '7' : null),
   }));
   const enCache = reparto.enCache.map((pagina): Solido => ({
     id: `cache-${String(pagina)}`,
@@ -269,7 +272,7 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
     tono: reparto.sucia === pagina ? -0.5 : 0,
     aparte: [0, 2.5, 0],
     turno: 0.25,
-    impresos: contenido(pagina, reparto.escritaEnCache === pagina),
+    impresos: contenido(pagina, reparto.escritaEnCache === pagina ? '7' : null, reparto.sucia === pagina),
   }));
   const copiaDeRead: readonly Solido[] =
     reparto.copiaDeRead === null
@@ -284,7 +287,7 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
             material: 'papel',
             aparte: [0, 2.5, 0],
             turno: 0.65,
-            impresos: contenido(0, false),
+            impresos: contenido(0, null),
           },
         ];
   const tramo = PAGINAS.map((pagina): Solido => ({
@@ -363,7 +366,8 @@ function solidosDelReparto(reparto: Reparto): readonly Solido[] {
         tono: 0.4,
         aparte: [0, 2.5, 0],
         turno: 0.9,
-        impresos: contenido(pagina, false),
+        // Si hay copia es porque alguien ha escrito en ella.
+        impresos: contenido(pagina, '9'),
       },
     ],
   );

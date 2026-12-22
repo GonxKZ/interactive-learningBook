@@ -22,7 +22,7 @@ Aquí están las dos versiones del aparato, una al lado de la otra. En la primer
 
 El trabajo es el mismo y el procesador también. En la primera historia el motor llega a esperar 16 ms por algo que no le importa. En la segunda entra siempre a su hora, y el precio lo paga el dibujo, que acaba un poco después sin que nadie que mire la pantalla lo note.
 
-Un superbucle atiende bien mientras la función más larga quepa en el hueco de la más impaciente. Cuando no cabe, hay un arreglo que se hace a mano, que es partir el dibujo en trozos de menos de 1 ms, uno por línea de la pantalla, y dibujar un trozo por vuelta. Funciona, y muchos aparatos van así. Pero la función queda del revés, porque su bucle `for` ha desaparecido y en su lugar hay una variable `static` que recuerda por qué línea iba. Con dos bucles anidados hacen falta dos variables. Si en medio había que esperar a un periférico, hace falta otra que diga en qué punto de la función estabas.
+Un superbucle atiende bien mientras una vuelta entera quepa en el hueco de la función más impaciente, y en la peor vuelta les toca a todas a la vez. Que cada una sea corta no basta. Cuatro funciones de 3 ms caben por separado en los 4 ms que deja el motor, y juntas lo hacen esperar 12. Cuando la vuelta no cabe, hay un arreglo que se hace a mano, que es partir las funciones largas. El dibujo se hace en trozos de menos de 1 ms, uno por línea de la pantalla, y en cada vuelta se dibuja uno. Funciona, y muchos aparatos van así. Pero la función queda del revés, porque su bucle `for` ha desaparecido y en su lugar hay una variable `static` que recuerda por qué línea iba. Con dos bucles anidados hacen falta dos variables. Si en medio había que esperar a un periférico, hace falta otra que diga en qué punto de la función estabas.
 
 Todo eso lo sabía ya el procesador mientras dibujaba. Sería más cómodo poder dejar la función a medias en cualquier línea, sin que ella se entere, y volver luego a esa misma línea con todas sus variables.
 
@@ -198,11 +198,11 @@ En cada momento, una tarea de FreeRTOS está en uno de cuatro estados <F id="bar
 
 <Lamina id="lam-estados-de-una-tarea" />
 
-*En ejecución* está la que tiene el procesador, y con un solo núcleo hay una como mucho. *Lista* está la que podría correr y no corre porque hay otra delante. De ese estado se sale solo si el planificador la elige, y se vuelve a él cuando se la quita de en medio otra más urgente.
+*En ejecución* está la que tiene el procesador, y con un solo núcleo hay una como mucho. *Lista* está la que podría correr y no corre porque hay otra delante. De ese estado se sale cuando el planificador la elige, y se vuelve a él cuando se la quita de en medio otra más urgente.
 
-*Bloqueada* está la que espera algo, y mientras espera no gasta ni un ciclo. Puede esperar a que pase un tiempo, como nuestro `dormir`, o a que ocurra algo: que llegue un dato, que se libere un recurso. También puede esperar las dos cosas a la vez, y entonces la despierta la primera que llegue («dame un dato, pero no espero más de 10 ms»). De bloqueada se pasa siempre a lista, nunca directamente a en ejecución. Que haya llegado lo que esperabas no quiere decir que seas la más urgente.
+*Bloqueada* está la que espera algo, y mientras espera no gasta ni un ciclo. Puede esperar a que pase un tiempo, como nuestro `dormir`, o a que ocurra algo: que llegue un dato, que se libere un recurso. También puede esperar las dos cosas a la vez, y entonces la despierta la primera que llegue («dame un dato, pero no espero más de 10 ms»). Cuando llega lo que esperaba pasa a lista, nunca directamente a en ejecución. Que haya llegado lo que esperabas no quiere decir que seas la más urgente.
 
-*Suspendida* está la que alguien ha apartado con `vTaskSuspend()`. Ningún dato ni ningún plazo la despiertan, solo `vTaskResume()` o su versión para interrupciones, y la guía avisa de que la mayoría de los programas no la usan.
+*Suspendida* está la que alguien ha apartado con `vTaskSuspend()`, corriera, esperara turno o estuviera bloqueada. Ningún dato ni ningún plazo la despiertan, solo `vTaskResume()` o su versión para interrupciones, y la guía avisa de que la mayoría de los programas no la usan.
 
 Ninguna tarea lleva anotado su estado. FreeRTOS tiene una lista enlazada para las que están listas en cada prioridad, otra para las que esperan un momento y otra para las suspendidas, y el estado de una tarea es la lista en la que está <F id="16_lib_2012_aosa_v2_freertos" en="§3.4" />. Cambiarla de estado es sacarla de una y meterla en otra.
 
@@ -234,25 +234,27 @@ La pieza que falta ya la conoces de <C id="interrupciones">Que el hardware te av
 
 <Salida ejemplo="rtos-por-dentro/tic" paso="con-tic" />
 
-Las dos avanzan, y más o menos lo mismo. A cada una le han quitado el procesador cincuenta veces en mitad de una suma, y no se ha perdido ninguna vuelta.
+Las dos avanzan, y más o menos lo mismo. A cada una le han quitado el procesador cincuenta veces, en cualquier punto del bucle. Ninguna suma se estropea por eso, porque cada contador lo escribe una sola tarea y, cuando vuelve, encuentra sus registros como los dejó. Con un contador para las dos pasaría lo que viste en <C id="interrupciones">Que el hardware te avise</C>.
 
 Fíjate en que aquí el trato con los registros es otro. Cuando una función llama a `cambiar`, el compilador lo sabe y ha puesto a salvo lo suyo. Una interrupción cae entre dos instrucciones cualesquiera, con valores a medio usar en todos los registros, y nadie ha guardado nada. Tiene que hacerlo quien interrumpe. Aquí lo hace el núcleo de Linux, que antes de llamar a `tic` deja en la pila de la tarea una copia de todos sus registros y los repone cuando `tic` vuelve. `cambiar` añade los seis suyos encima. Quédate con ese reparto en dos mitades, porque el Cortex-M hace el mismo.
 
 Esa interrupción periódica es el <Define id="tic-del-sistema">tic del sistema</Define>. En un Cortex-M la da SysTick, un temporizador que viene con el núcleo del procesador, y Arm lo pone en su guía pensando en esto <F id="arm-2010-cortex-m4-dgug" en="§2.3.2, p. 2-22" />. FreeRTOS deja elegir la frecuencia, y su guía da 100 Hz como valor típico <F id="barry-2024-mastering-freertos" en="§4.6, p. 60" />. Con 100 Hz hay un tic cada 10 ms, y todos los tiempos se miden en tics enteros. De ahí sale una trampa. `vTaskDelay(1)` promete dormir hasta el primer tic que llegue <F id="barry-2024-mastering-freertos" en="§4.7.5, p. 70" />, y si lo llamas justo antes de uno, duermes unos microsegundos. Quien quiera esperar 10 ms como mínimo tiene que pedir dos.
 
-## A quién le toca cuando hay varias listas
+## A quién le toca cuando varias pueden correr
 
 <Desarrolla tema="quien-corre" />
 
 La regla de FreeRTOS tiene dos partes, y con su configuración habitual se aplica así <F id="barry-2024-mastering-freertos" en="§4.12, p. 88 a 90" />.
 
-Entre tareas de distinta prioridad corre siempre la lista de más prioridad. No espera al tic: en cuanto una tarea más urgente pasa a lista, porque otra le ha mandado un dato o porque lo ha hecho una interrupción, le quita el procesador a la que corría. Eso es <T id="expropiacion" adelanto="quitarle el procesador a quien lo tiene, sin que lo ceda, para dárselo a otro">expropiar</T>. Entre tareas de la misma prioridad, el procesador va por turnos y el turno dura un tic.
+Entre tareas de distinta prioridad corre siempre la lista de más prioridad. No espera al tic: en cuanto una tarea más urgente pasa a lista, porque otra le ha mandado un dato, le quita el procesador a la que corría. (Si quien la despierta es el manejador de una interrupción, hay que pedir el cambio. Lo verás más abajo.) Eso es <T id="expropiacion" adelanto="quitarle el procesador a quien lo tiene, sin que lo ceda, para dárselo a otro">expropiar</T>. Entre tareas de la misma prioridad, el procesador va por turnos y el turno dura un tic.
 
-La segunda parte se puede apagar (`configUSE_TIME_SLICING`), y entonces una tarea que no se bloquea sigue corriendo aunque haya otra igual esperando. Prueba las dos formas con tres tareas idénticas que nunca se bloquean:
+En FreeRTOS la tarea de prioridad 3 es más urgente que la de prioridad 1. Vienes de las interrupciones de un Cortex-M, donde es al revés y manda el número más bajo. Barry le dedica un apartado porque se olvida con facilidad <F id="barry-2024-mastering-freertos" en="§7.8.1, p. 196" />. Las dos escalas tampoco se mezclan. Cualquier interrupción para a cualquier tarea, por urgente que sea, porque a un manejador lo pone en marcha el hardware y a una tarea, el planificador <F id="barry-2024-mastering-freertos" en="§7.8, p. 194" />.
+
+La segunda parte de la regla, la de los turnos, se puede apagar (`configUSE_TIME_SLICING`). Prueba las dos formas con tres tareas idénticas que nunca se bloquean:
 
 <Instrumento id="ins-planificador-de-juguete" escena="turnos" />
 
-Con turnos hay un cambio por tic, y las tres avanzan a la par. Sin turnos no hay ninguno, y las otras dos no llegan a correr. Barry avisa de que apagar los turnos es cosa de quien sabe lo que hace <F id="barry-2024-mastering-freertos" en="§4.12.4, p. 93" />, y de otra cosa que se suele dar por hecha: los turnos no reparten el tiempo a partes iguales. Si una tarea se bloquea a mitad de su tic, la siguiente entra y gasta su turno en lo que quedaba <F id="barry-2024-mastering-freertos" en="§4.12.2, p. 89" />.
+Con turnos hay un cambio por tic, y las tres avanzan a la par. Sin turnos no hay ninguno. La que entró primero no se bloquea nunca, así que sigue, y las otras dos no llegan a correr. Barry avisa de que apagar los turnos es cosa de quien sabe lo que hace <F id="barry-2024-mastering-freertos" en="§4.12.4, p. 93" />, y de otra cosa que se suele dar por hecha: los turnos no reparten el tiempo a partes iguales. Si una tarea se bloquea a mitad de su tic, la siguiente entra y gasta su turno en lo que quedaba <F id="barry-2024-mastering-freertos" en="§4.12.2, p. 89" />.
 
 La primera parte no se puede apagar, y tiene un filo:
 
@@ -264,7 +266,7 @@ La tarea de prioridad alta no espera nunca nada, así que siempre está lista, y
 
 <Desarrolla tema="cambio-de-tarea-en-cortex-m" />
 
-Ya puedes seguir uno de verdad. Al entrar en una <T id="excepcion-del-procesador" adelanto="lo que hace que el procesador deje lo que está ejecutando y salte a un manejador; las interrupciones son un caso">excepción del procesador</T>, el Cortex-M4 apila él solo ocho palabras, como viste en <C id="interrupciones">Que el hardware te avise</C>: R0, R1, R2, R3, R12, LR, PC y xPSR. Son las que una función de C puede machacar. Faltan de R4 a R11, los preservados de Arm <F id="arm-2026-aapcs32" en="§6.1.1" />. Los guarda el RTOS. Es el reparto que hacían Linux y `cambiar`.
+Ya puedes seguir uno de verdad. Al entrar en una <T id="excepcion-del-procesador" adelanto="lo que hace que el procesador deje lo que está ejecutando y salte a un manejador; las interrupciones son un caso">excepción del procesador</T>, el Cortex-M4 apila él solo ocho palabras, como viste en <C id="interrupciones">Que el hardware te avise</C>: R0, R1, R2, R3, R12, LR, PC y xPSR. Las seis primeras son las que una función de C puede machacar, y las otras dos dicen por dónde iba el programa y cómo estaba. Faltan de R4 a R11, los preservados de Arm <F id="arm-2026-aapcs32" en="§6.1.1" />. Los guarda el RTOS. Es el reparto que hacían Linux y `cambiar`.
 
 El Cortex-M trae otra ayuda. Tiene dos punteros de pila, MSP y PSP. Los manejadores usan siempre el primero, y el programa puede usar el segundo <F id="arm-2010-cortex-m4-dgug" en="§2.1.2, p. 2-2" />. Un RTOS le da el PSP a las tareas y se queda el MSP para las interrupciones. Así, la pila de cada tarea no necesita sitio para los manejadores que puedan caerle encima, solo para esas ocho palabras.
 
@@ -278,7 +280,7 @@ El manejador del tic cuenta uno y pide que se cambie de tarea. No cambia él:
 
 <Codigo ejemplo="rtos-por-dentro/pendsv" archivo="nucleo.c" region="tic" />
 
-Escribir ese bit deja pendiente PendSV, otra excepción, que Arm recomienda para cambiar de tarea «cuando no haya ninguna otra activa» <F id="arm-2010-cortex-m4-dgug" en="§2.3.2, p. 2-22" />. El rodeo tiene su motivo. SysTick puede haber interrumpido a otro manejador, y entonces lo que hay debajo es una interrupción a medio atender. Si cambiaras de tarea ahí mismo, esa interrupción quedaría congelada hasta que le volviera a tocar a la tarea que tuvo la mala suerte de estar corriendo. A PendSV se le da la prioridad más baja de todas, así que espera a que terminen los demás manejadores y se ejecuta justo antes de volver a las tareas.
+Escribir ese bit deja pendiente PendSV, otra excepción, que Arm recomienda para cambiar de tarea «cuando no haya ninguna otra activa» <F id="arm-2010-cortex-m4-dgug" en="§2.3.2, p. 2-22" />. El rodeo tiene su motivo. El cambio no lo pide solo el tic. Lo pide también una tarea que se duerme, o el manejador de un puerto serie que acaba de despertar a otra más urgente, y ese manejador puede haber interrumpido a otro. Con un manejador a medias no se puede volver a una tarea. El Cortex-M lo trata como un error y salta al manejador de fallos, salvo que se le haya dado permiso en un registro <F id="arm-2010-cortex-m4-dgug" en="tablas 4-20 y 4-27" />. Así que todos dejan apuntado que hay que cambiar, y el cambio se hace una sola vez, en PendSV. A PendSV se le da la prioridad más baja de todas, el número más alto, y no empieza hasta que no queda ningún otro manejador.
 
 <Diseccion id="dis-pendsv" />
 
@@ -308,13 +310,13 @@ Unicorn ejecuta cada instrucción tal como está en el binario. De la entrada y 
 
 </Nota>
 
-El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F id="memfault-2020-cortex-m-rtos-context-switch" en="«Context Switching»" />. Antes de llamar a la función que elige, sube el nivel de interrupción para que ningún manejador que use FreeRTOS toque las listas mientras se leen. Y si la tarea ha usado la unidad de coma flotante, hay que guardar también sus registros. El procesador aparta dieciocho palabras más <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" /> y el manejador guarda otras dieciséis, así que la misma tarea pasa a necesitar tres veces más sitio para un cambio. Chris Coleman, que recorre este código con el depurador, avisa de que ha visto muchas pilas desbordarse justo ahí, en cuanto una tarea ejecuta su primera instrucción de coma flotante.
+El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F id="memfault-2020-cortex-m-rtos-context-switch" en="«Context Switching»" />. Antes de llamar a la función que elige, sube el nivel de interrupción para que ningún manejador que use FreeRTOS toque las listas mientras se leen. Y si la tarea ha usado la unidad de coma flotante, hay que guardar también sus registros. El procesador aparta dieciocho palabras más <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" /> y el manejador guarda otras dieciséis, así que la misma tarea pasa a necesitar el triple de sitio para un cambio. Chris Coleman, que recorre este código con el depurador, avisa de que ha visto muchas pilas desbordarse justo ahí, en cuanto una tarea ejecuta su primera instrucción de coma flotante.
 
 ## Las tareas se hablan por colas
 
 <Desarrolla tema="colas-semaforos-y-mutex" />
 
-Todas las tareas ven la misma memoria, así que podrían pasarse datos en variables globales. Ya sabes cómo acaba eso: el tic puede caer entre la lectura y la escritura de una suma, igual que caía la interrupción en <C id="interrupciones">Que el hardware te avise</C>. Y aunque el dato llegara entero, la tarea que lo espera tendría que preguntar por él una y otra vez.
+Aquí todas las tareas ven la misma memoria, así que podrían pasarse datos en variables globales. Ya sabes cómo acaba eso: el tic puede caer entre la lectura y la escritura de una suma, igual que caía la interrupción en <C id="interrupciones">Que el hardware te avise</C>. Y aunque el dato llegara entero, la tarea que lo espera tendría que preguntar por él una y otra vez.
 
 Una *cola* resuelve las dos cosas. Tiene un número fijo de huecos del mismo tamaño. Quien envía copia su dato en el primero libre, y quien recibe saca el más antiguo <F id="barry-2024-mastering-freertos" en="§5.2.1, p. 97 a 99" />. Como el RTOS sabe quién está mirando la cola, la tarea que la encuentra vacía puede bloquearse hasta que haya algo, con un tiempo máximo si quiere, y la que la encuentra llena, hasta que haya hueco. El dato se copia entero, byte a byte. Por eso puedes enviar una variable local y volver de la función en la línea siguiente, que lo que viaja ya no es tuyo. Si el dato es grande, se envía su dirección, y entonces sí hay que ponerse de acuerdo en quién lo libera.
 
@@ -356,7 +358,11 @@ La interrupción (otra vez una señal de Linux, que aquí provocamos con `raise`
 
 El motor ha perdido los pasos 3, 4, 5 y 6 por una espera que no era suya. En otro momento le habría tocado a otra tarea, y con la inactiva habría sido peor, porque dormir a la que nunca puede dormirse deja al planificador sin nadie a quien elegir.
 
-Por eso las funciones de FreeRTOS que pueden bloquear tienen una gemela para manejadores, con `FromISR` al final del nombre (*from interrupt service routine*). `xQueueSendToBackFromISR` hace lo mismo que `xQueueSendToBack` salvo esperar. Si no hay hueco, vuelve diciendo que no ha podido <F id="barry-2024-mastering-freertos" en="§7.2.1, p. 158" />. Es la primera función de esta versión arreglada:
+Por eso FreeRTOS tiene dos versiones de muchas de sus funciones. La que es para manejadores acaba en `FromISR` (*from interrupt service routine*). `xQueueSendToBackFromISR` hace lo mismo que `xQueueSendToBack` salvo esperar. Si no hay hueco, vuelve diciendo que no ha podido. La guía lo pone como norma: desde un manejador no se llama a ninguna función de FreeRTOS que no lleve `FromISR` en el nombre <F id="barry-2024-mastering-freertos" en="§7.2.1, p. 158" />.
+
+Y no vale cualquier manejador. ¿Te acuerdas del nivel que sube FreeRTOS antes de leer sus listas? Lo fija `configMAX_SYSCALL_INTERRUPT_PRIORITY`. Los manejadores que están por encima no se detienen ni en ese momento, y a cambio no pueden llamar a ninguna de sus funciones, tampoco a las `FromISR`, porque podrían encontrarse las listas a medio cambiar <F id="barry-2024-mastering-freertos" en="§7.8, p. 194 a 196" />. Ahí se pone lo que no admite ni ese retraso, como el control de un motor.
+
+En el RTOS de bolsillo, la versión para manejadores es la primera función de este trozo:
 
 <Codigo ejemplo="rtos-por-dentro/manejador-que-espera" archivo="bien.c" region="cola" />
 
@@ -489,14 +495,14 @@ Un RTOS con un tic de 1 ms tiene tres tareas de la misma prioridad que nunca se 
 
 <Pista>
 
-En la segunda, cuenta los cambios de una sola visita de la tarea urgente. Entra y sale.
+En la segunda, mira qué ocurre en el tic en el que despierta la tarea urgente, con ella y sin ella.
 
 </Pista>
 
 <Solucion>
 
 1. Con turnos hay un cambio en cada tic, 1000 por segundo, que son 1000 × 5 µs = 5 ms de cada segundo, el 0,5 %. Sin turnos la primera tarea corre siempre y no hay ninguno.
-2. Despierta 100 veces por segundo, y cada vez provoca dos cambios, el de entrar y el de salir. Son 200 más, otro 0,1 %. Es fácil contar uno solo por visita y olvidar la salida.
+2. Despierta 100 veces por segundo. Entra y sale, que son dos cambios, pero despierta en un tic, y en ese tic ya iba a haber un cambio de turno. Se añade uno por visita, 100 por segundo, otro 0,05 %. Sin turnos sí serían 200.
 3. Con un cambio por tic, hace falta que 5 µs sean la décima parte del periodo, o sea un tic cada 50 µs, 20 000 por segundo. A 1 kHz estás muy lejos. Lo que se gana con un tic más lento es otra cosa, que el chip puede dormir más rato seguido entre dos interrupciones.
 
 </Solucion>

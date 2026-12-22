@@ -19,7 +19,8 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'primera-escritura', paso: null };
+/** Cómo está en el papel, antes de tocarla. */
+export const REPOSO: Estado = { recorrido: 'primera-escritura', paso: null };
 
 const impreso = (
   texto: string,
@@ -399,6 +400,14 @@ const FALLOS: Readonly<Record<Recorrido, Fallo>> = {
     despues: VACIA,
   },
 };
+
+const conocido = (recorrido: string): recorrido is Recorrido => Object.hasOwn(FALLOS, recorrido);
+
+/** Cómo está en cada paso de los recorridos de la lámina, contados desde 0. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  if (!conocido(recorrido)) throw new RangeError(`El montaje no conoce el recorrido «${recorrido}»`);
+  return { recorrido, paso };
+}
 
 interface Situacion {
   readonly fallo: Fallo;

@@ -5,7 +5,8 @@ import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from '../../contenido/laminas/lam-viaje-de-un-fallo-de-pagina/lamina.ts';
 import {
-  INICIAL,
+  REPOSO,
+  estadoDelPaso,
   montaje,
   poseEstrecha,
 } from '../../contenido/laminas/lam-viaje-de-un-fallo-de-pagina/montaje.ts';
@@ -66,18 +67,31 @@ describe('la lámina del viaje de un fallo', () => {
 
 describe('su montaje', () => {
   it('dibuja todas las piezas de la lámina y ninguna que no exista', () => {
-    const dibujadas = new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza));
+    const dibujadas = new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza));
     expect([...dibujadas].sort()).toEqual(lamina.piezas.map(({ id }) => id).sort());
+  });
+
+  it('da el estado de cada paso, y no se inventa el de un recorrido que no conoce', () => {
+    for (const { recorrido, paso } of PASOS)
+      expect(estadoDelPaso(recorrido, paso ?? 0)).toEqual({ recorrido, paso });
+    expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
+  });
+
+  it.each(RECORRIDOS)('en «%s» el dibujo cambia de un paso a otro', (recorrido) => {
+    const dibujos = pasosDe(recorrido).map((_, paso) =>
+      JSON.stringify(montaje(estadoDelPaso(recorrido, paso))),
+    );
+    expect(new Set(dibujos).size).toBe(dibujos.length);
   });
 
   it('da a cada sólido un identificador distinto, el mismo en todos los pasos', () => {
     const ids = (estado: Estado) => montaje(estado).solidos.map(({ id }) => id);
-    expect(new Set(ids(INICIAL)).size).toBe(ids(INICIAL).length);
-    for (const estado of PASOS) expect(ids(estado)).toEqual(ids(INICIAL));
+    expect(new Set(ids(REPOSO)).size).toBe(ids(REPOSO).length);
+    for (const estado of PASOS) expect(ids(estado)).toEqual(ids(REPOSO));
   });
 
   it('cabe entero en la página, del disco al núcleo del sistema operativo', () => {
-    for (const estado of [INICIAL, ...PASOS]) {
+    for (const estado of [REPOSO, ...PASOS]) {
       const { pose, solidos } = montaje(estado);
       expect(sinSitio(pose, { ancho: 3, alto: 2 }, solidos)).toEqual([]);
     }
@@ -93,10 +107,10 @@ describe('su montaje', () => {
   });
 
   it('en un teléfono, en reposo se ven el programa y la tabla', () => {
-    const suyos = montaje(INICIAL).solidos.filter(({ pieza = '' }) =>
+    const suyos = montaje(REPOSO).solidos.filter(({ pieza = '' }) =>
       /^(?:programa|tabla)(?:\/|$)/u.test(pieza),
     );
-    expect(sinSitio(poseEstrecha(INICIAL), { ancho: 390, alto: 520 }, suyos)).toEqual([]);
+    expect(sinSitio(poseEstrecha(REPOSO), { ancho: 390, alto: 520 }, suyos)).toEqual([]);
   });
 
   it('la cuenta del marco compartido baja a uno cuando el hijo se lleva la copia', () => {
@@ -114,7 +128,7 @@ describe('su montaje', () => {
   });
 
   it('en reposo no hay ninguna luz', () => {
-    expect(montaje(INICIAL).solidos.filter(({ luz = 0 }) => luz > 0)).toEqual([]);
+    expect(montaje(REPOSO).solidos.filter(({ luz = 0 }) => luz > 0)).toEqual([]);
   });
 
   it.each(PASOS)('en el paso $paso de «$recorrido» se enciende la pieza de la que se habla', (estado) => {
@@ -184,7 +198,7 @@ describe('su montaje', () => {
   });
 
   it('el hueco de la reserva está donde espera el marco', () => {
-    const reserva = solido(INICIAL, 'reserva');
+    const reserva = solido(REPOSO, 'reserva');
     const [columna, , fila] = reserva?.copias?.menos ?? [-1, 0, -1];
     const [ancho, , fondo] = reserva?.copias?.paso ?? [0, 0, 0];
     const [x, y, z] = reserva?.en ?? [0, 0, 0];
@@ -195,7 +209,7 @@ describe('su montaje', () => {
   });
 
   it('se desmonta empezando por el programa y acabando por el disco', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     const turno = (buscada: string) =>
       Math.min(...solidos.flatMap(({ pieza, turno: suyo = 0 }) => (pieza === buscada ? [suyo] : [])));
     const orden = ['programa', 'procesador', 'nucleo', 'tabla', 'memoria', 'disco'].map(turno);

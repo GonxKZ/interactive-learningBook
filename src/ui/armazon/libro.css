@@ -190,6 +190,8 @@
   html[data-js] .hojas > .paginas {
     overflow-x: hidden;
     scroll-snap-type: none;
+    /* Deslizar de lado lleva la hoja; ampliar con dos dedos sigue siendo del navegador. */
+    touch-action: pan-y pinch-zoom;
   }
 
   /* Sin esto, a un número impar de páginas le faltaría sitio para dejar la última a la izquierda. */

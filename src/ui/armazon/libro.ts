@@ -29,9 +29,8 @@ import { atenderMandos } from './mandos.ts';
 
 /** Lo que se espera, como mucho, a quien tenga algo levantado de la página. */
 const ESPERA = 300;
-/** Lo que empieza en uno de estos no pasa la página. */
-const AJENOS =
-  '[data-pieza], .tira, a, button, input, select, textarea, summary, [role="slider"], [contenteditable]';
+/** Lo que se mueve con el dedo por su cuenta. Un enlace no: deslizar desde él también pasa la página. */
+const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
 interface Vuelo {
   readonly hoja: HojaEnElAire;
@@ -116,10 +115,16 @@ export function abrirLibro(libro: HTMLElement): void {
   const folio = (cual: number): string => String(cual + 1);
 
   // — Vestir cada página ————————————————————————————————————————————————————
+  /** Una página que ocupa entera una lámina, o la portadilla, no lleva cabecera ni número. */
+  const aSangre = (cual: number): boolean =>
+    bloques.some(
+      ({ elemento, desde, hasta }) =>
+        desde <= cual && cual <= hasta && elemento.matches('.portadilla, [data-a-sangre]'),
+    );
   function vestir(adorno: HTMLElement, cual: number): void {
     const vacia = cual > total;
     const cabecera = adorno.querySelector<HTMLElement>('.adorno__cabecera');
-    if (cabecera !== null) cabecera.hidden = vacia || cual === 1;
+    if (cabecera !== null) cabecera.hidden = vacia || aSangre(cual);
     const numero = adorno.querySelector('b');
     if (numero !== null) numero.textContent = folio(cual);
     escribirPie(adorno, notas.get(cual) ?? []);
@@ -378,15 +383,9 @@ export function abrirLibro(libro: HTMLElement): void {
     });
   }
   // Con el dedo vale cualquier parte de la página que no sea de otro. Con el ratón, no: ahí se selecciona.
-  paginas.addEventListener(
-    'pointerdown',
-    (evento) => {
-      const ajeno = evento.target instanceof Element && evento.target.closest(AJENOS) !== null;
-      if (evento.pointerType === 'mouse' || ajeno) evento.stopImmediatePropagation();
-    },
-    { capture: true },
-  );
-  seguirElPuntero(paginas, { umbral: 10 }, conElDedo);
+  const ajeno = ({ pointerType, target }: PointerEvent): boolean =>
+    pointerType === 'mouse' || (target instanceof Element && target.closest(AJENOS) !== null);
+  seguirElPuntero(paginas, { umbral: 10, ajeno }, conElDedo);
   atenderMandos(libro, pasar);
 
   // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————

@@ -13,7 +13,7 @@ const TECLAS: Readonly<Record<string, Paso>> = {
 };
 
 /** Con el foco en uno de estos, las flechas son suyas. */
-const CON_FLECHAS = '[role="slider"], [data-pieza]';
+const CON_FLECHAS = '[role="slider"], [data-pieza], [popover]';
 
 function atenderTeclado(pasar: (paso: Paso) => void): void {
   document.addEventListener('keydown', (evento) => {

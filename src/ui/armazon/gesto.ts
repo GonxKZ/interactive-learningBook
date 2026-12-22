@@ -16,18 +16,20 @@ interface Zona {
   readonly umbral: number;
   /** Hacia dónde pasa. Sin decirlo, lo dice el dedo. */
   readonly paso?: Paso;
+  /** Si ese toque es de otro, no se coge nada. */
+  readonly ajeno?: (evento: PointerEvent) => boolean;
 }
 
 export function seguirElPuntero(
   donde: HTMLElement,
-  { umbral, paso }: Zona,
+  { umbral, paso, ajeno = () => false }: Zona,
   { coger, llevar, soltar }: QueHacer,
 ): void {
   let puesto: { readonly x: number; readonly y: number; readonly id: number } | null = null;
   let llevando = false;
 
   donde.addEventListener('pointerdown', (evento) => {
-    if (evento.button !== 0 || !evento.isPrimary || evento.defaultPrevented) return;
+    if (evento.button !== 0 || !evento.isPrimary || evento.defaultPrevented || ajeno(evento)) return;
     puesto = { x: evento.clientX, y: evento.clientY, id: evento.pointerId };
     llevando = false;
   });

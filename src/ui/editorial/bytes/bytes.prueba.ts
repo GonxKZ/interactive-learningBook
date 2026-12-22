@@ -88,6 +88,11 @@ describe('<Bytes>', () => {
     );
   });
 
+  it('un exponente va entero en la letra que tiene todas sus cifras', async () => {
+    const html = await dibujar({ valor: '0,1', tipo: 'float64' });
+    expect(trozo(html, 'by-exponente')).toEqual(['⁻¹⁷']);
+  });
+
   it('un texto no se convierte en etiquetas', async () => {
     const html = await dibujar({ valor: '<b>&"', tipo: 'utf8' });
     expect(trozo(html, 'by-valor')).toEqual(['&lt;b&gt;&amp;&quot;']);

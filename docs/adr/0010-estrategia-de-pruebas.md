@@ -31,10 +31,14 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 
 **El umbral es por archivo.** Con uno global, un módulo bien probado tapa a otro que no lo está. `herramientas/calidad/mutacion.ts` lee el informe de Stryker y falla si algún archivo baja del 75 %. Los mutantes que un comentario manda ignorar cuentan como vivos: de otro modo, `// Stryker disable all` aprobaría un archivo sin una sola prueba.
 
+**Repartida.** En un PR, la mutación se reparte en hasta seis trabajos a la vez, uno por cada 250 líneas de código que cambian. Cada archivo va entero a un trabajo y se le exige allí su 75 %. Lo que cambia se mide contra la rama a la que va el PR: una rama que sale de otra sin fusionar abre su PR contra esa otra, y así solo muta lo suyo.
+
+**Un mutante se compila con el dominio y la aplicación, sin las pruebas ni la interfaz.** Los que no compilan no cuentan, y comprobarlo con el proyecto entero costaba más que ejecutar las pruebas. Un mutante que solo daba un error de tipos en una prueba ahora se ejecuta y tiene que detectarlo una prueba.
+
 **Construir de verdad.** Que el programa compile no dice cómo sale la página. `pnpm pruebas:construccion` construye libros de uno o dos capítulos y mira el HTML: que cada fórmula se vea una vez, que un `--` siga siendo un `--`, que los ejemplos de la guía de componentes se puedan copiar, y que un capítulo repetido o fuera de su carpeta detenga la construcción.
 
 **Por construir.** La comprobación del contenido, `pnpm prosa`, las pruebas en el navegador, la auditoría visual, axe y los presupuestos se están haciendo cada una en su rama, y bloquearán desde que entren en `main`.
 
 ## Consecuencias
 
-La mutación es lenta: en cada PR se aplica a los archivos de dominio y aplicación que han cambiado, y una vez por semana al conjunto.
+La mutación es lenta. En cada PR se aplica a los archivos de dominio y aplicación que han cambiado, y una vez por semana al conjunto.

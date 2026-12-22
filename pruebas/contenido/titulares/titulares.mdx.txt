@@ -1,0 +1,97 @@
+Texto inicial.
+
+## El nombre está en el texto; lo nombrado, en la memoria
+
+### Un dibujo con dos ejes
+
+## ¿Qué pasa si…?
+
+## Qué pasa si...
+
+## Cuatro preguntas -- dos respuestas
+
+## Tres --- guiones
+
+## Pegados--sin espacio
+
+## El <T id="tlb">TLB</T> por dentro
+
+## Una línea con `código` y *énfasis* y **fuerza**
+
+## Comillas «españolas» y "rectas" y 'simples'
+
+## Ejercicios
+
+## Ejercicios
+
+### Ejercicios
+
+## C++23 y x86-64: 100 % de 2,5 GHz
+
+## Ñandú pingüino ÁÉÍÓÚ Ü
+
+## Con {/* comentario */} expresión
+
+## Con {'{'}llaves{'}'}
+
+## Número 1.º y 2.ª y ² y ¼ y µ
+
+## a/b\\c y a_b y a—b y a–b
+
+## Título con enlace [aquí](https://example.com)
+
+## Un  doble   espacio
+
+## ¿?
+
+## ¿?
+
+## Con cita <F id="r1" en="§1" /> al final
+
+## Con <Hito id="ms-1">hito</Hito> dentro
+
+#### Nivel cuatro
+
+## Griego λ y flecha → y × y ≤
+
+## Con\
+salto
+
+<Nota titulo="x">
+
+## Titular dentro de nota
+
+</Nota>
+
+## Con [^1] nota al pie
+
+[^1]: Una nota.
+
+## Fin
+
+## Con ![una imagen](https://example.com/x.png) dentro
+
+Uno\
+dos
+---
+
+## Con [referencia][ref] y [corta][]
+
+[ref]: https://example.com
+[corta]: https://example.com
+
+## Con `código--con-guiones` y <abbr title="x">TLB</abbr>
+
+## Con [^2] otra nota y [^1] la primera
+
+[^2]: Otra nota.
+
+Un párrafo con una llamada [^previa] antes del titular.
+
+[^previa]: Otra nota con espacios.
+
+## Con [^Aparte] llamada con nombre
+
+[^aparte]: Una nota con espacios.
+
+## Con [^nadie] llamada sin nota

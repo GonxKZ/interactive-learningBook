@@ -14,6 +14,7 @@ import papel from '#ui/libro/papel/papel.css?inline';
 import { repartir, SIN_ATENCION } from '../atributos.ts';
 import banco from '../banco.css?inline';
 import { hojaDe } from '../estilos.ts';
+import { enElPaso } from '../Lienzos.tsx';
 import type { VistaRegistrada } from '../vista.ts';
 import { cargarVista } from '../vistas.ts';
 import { elegirRepresentativos } from './elegir.ts';
@@ -40,6 +41,7 @@ interface MomentoDibujado {
   readonly escena: string;
   /** La escena compara dos historias, y a cada una le toca la mitad de la hoja. */
   readonly comparada: boolean;
+  readonly paso: number;
   readonly lugar: string;
   readonly pantalla: string;
   readonly papel: string;
@@ -75,6 +77,7 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
         distintos.set(comoEsta, {
           escena: escena.id,
           comparada,
+          paso,
           lugar,
           pantalla: pintar('pantalla'),
           papel: pintar('papel'),
@@ -87,7 +90,7 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
 
 /** El sitio que el banco le deja a un dibujo: la hoja entera o, si se comparan dos historias, una de sus mitades. */
 function EnSuSitio({
-  momento: { escena, comparada, lugar },
+  momento: { escena, comparada, paso, lugar },
   dibujo,
 }: {
   readonly momento: MomentoDibujado;
@@ -102,6 +105,7 @@ function EnSuSitio({
           data-momento={lugar}
           data-escena={escena}
           data-comparada={dos}
+          style={enElPaso(paso)}
           dangerouslySetInnerHTML={{ __html: dibujo }}
         />
       </div>

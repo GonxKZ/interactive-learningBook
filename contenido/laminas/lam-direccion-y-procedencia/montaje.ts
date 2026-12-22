@@ -6,6 +6,9 @@
  * memoria de la que ha salido, atado a su valla. Un entero es la misma tarjeta sin talón. La lista de memorias
  * expuestas es una hoja en la que se van poniendo sellos.
  *
+ * Las tarjetas van de pie detrás de la memoria. Delante tapaban los valores y los sellos. Lo que tiene un hilo
+ * atado no se mueve al separar las piezas, y así ningún hilo se queda en el aire.
+ *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
@@ -62,8 +65,8 @@ const BANDEJA: readonly Solido[] = [
     mide: [2 * LADO + 1.6, 0.3, 5.4],
     material: 'carton',
     impresos: [
-      { texto: '0x1000', en: [-LADO, 2.2], cuerpo: 0.55, letra: 'codigo' },
-      { texto: '0x1008', en: [LADO, 2.2], cuerpo: 0.55, letra: 'codigo' },
+      { texto: '0x1000', en: [-LADO + 0.3, 2.2], cuerpo: 0.55, letra: 'codigo' },
+      { texto: '0x1008', en: [LADO - 0.3, 2.2], cuerpo: 0.55, letra: 'codigo' },
     ],
     turno: 0,
   },
@@ -75,7 +78,6 @@ const BANDEJA: readonly Solido[] = [
     mide: [2.4, 0.08, 0.8],
     material: 'papel',
     impresos: [{ texto: '0x1004', en: [0, 0], cuerpo: 0.55, letra: 'codigo' }],
-    aparte: [0, 0, 1.6],
     turno: 0.2,
   },
 ];
@@ -84,7 +86,6 @@ const BANDEJA: readonly Solido[] = [
 function instancia(memoria: Memoria): readonly Solido[] {
   const x = CENTRO[memoria];
   const pieza = `instancia-${memoria}`;
-  const aparte: V3 = [memoria === 'x' ? -2 : 2, 0, 0];
   const tono = memoria === 'x' ? 0.25 : -0.25;
   const tabla = (lado: string, en: V3, mide: V3): Solido => ({
     id: `valla-${memoria}-${lado}`,
@@ -94,7 +95,6 @@ function instancia(memoria: Memoria): readonly Solido[] {
     mide,
     material: 'carton',
     tono,
-    aparte,
     turno: 0.1,
   });
   return [
@@ -107,7 +107,7 @@ function instancia(memoria: Memoria): readonly Solido[] {
       material: 'papel',
       luz: Number(VALOR[memoria]) / 2,
       impresos: [{ texto: `${memoria} = ${VALOR[memoria]}`, en: [0, 0], cuerpo: 1, letra: 'codigo' }],
-      aparte,
+      aparte: [0, 1.8, 0],
       turno: 0.1,
     },
     tabla('izquierda', [x - LADO / 2 + 0.1, 0.3, FONDO], [0.16, 1.2, 3]),
@@ -122,15 +122,22 @@ const MEMORIA = [...BANDEJA, ...instancia('x'), ...instancia('y')];
 interface Tarjeta {
   readonly nombre: string;
   readonly quien: 'p' | 'q' | 'r' | 'entero';
-  readonly x: number;
   readonly talones: readonly Memoria[];
 }
 
-const ALTO = 5.4;
-const DELANTE = 5;
+const ALTO = 6.6;
+const DETRAS = -9;
+/** El centro de cada tarjeta. La de `r` cae en medio, con un talón a cada lado de su hilo. */
+const SITIO: Readonly<Record<Tarjeta['quien'], number>> = { p: -5.9, r: 0, q: 5.9, entero: 11.8 };
+/** De qué lado del número sale el hilo de la dirección, para que no cruce ningún letrero. */
+const SALIDA: Readonly<Record<Tarjeta['quien'], number>> = { p: 2.3, r: -0.35, q: -2.3, entero: 0 };
+const TALON_DE_R: Readonly<Record<Memoria, number>> = { x: -1.5, y: 1.5 };
+/** Bajo el número de `p` van sus bytes, y el talón les deja sitio. */
+const altoDelTalon = (quien: Tarjeta['quien']): number => ALTO - (quien === 'p' ? 3.8 : 3);
 
 /** Una tarjeta de pie. Los talones cuelgan debajo; si hay dos, `r` todavía puede ser de cualquiera. */
-function tarjeta({ nombre, quien, x, talones }: Tarjeta): readonly Solido[] {
+function tarjeta({ nombre, quien, talones }: Tarjeta): readonly Solido[] {
+  const x = SITIO[quien];
   const conPartes = quien === 'p' || quien === 'q';
   const pieza = quien === 'entero' ? 'entero' : `puntero-${quien}`;
   const direccion = conPartes ? `direccion-${quien}` : pieza;
@@ -139,7 +146,7 @@ function tarjeta({ nombre, quien, x, talones }: Tarjeta): readonly Solido[] {
     id: `tarjeta-${quien}`,
     pieza,
     forma: 'hoja',
-    en: [x, ALTO, DELANTE],
+    en: [x, ALTO, DETRAS],
     giro: [90, 0, 0],
     hoja: {
       contorno: rectangulo(5, 1.5),
@@ -153,7 +160,7 @@ function tarjeta({ nombre, quien, x, talones }: Tarjeta): readonly Solido[] {
     id: `numero-${quien}`,
     pieza: direccion,
     forma: 'hoja',
-    en: [x, ALTO - 1.6, DELANTE + 0.05],
+    en: [x, ALTO - 1.6, DETRAS + 0.05],
     giro: [90, 0, 0],
     hoja: {
       contorno: rectangulo(5, 1.5),
@@ -161,17 +168,16 @@ function tarjeta({ nombre, quien, x, talones }: Tarjeta): readonly Solido[] {
     },
     material: 'papel',
     tono: 0.3,
-    aparte: [0, 1.2, 0.6],
     turno: 0.5,
   };
   const alPunto: Solido = {
     id: `hilo-direccion-${quien}`,
     pieza: direccion,
     forma: 'hilo',
-    en: [x, ALTO - 1.6, DELANTE],
+    en: [x + SALIDA[quien], ALTO - 2.3, DETRAS + 0.1],
     hasta: LINDE,
     radio: 0.05,
-    arco: 0.8,
+    arco: -0.3,
     material: 'dato',
     luz: 0.6,
     turno: 0.5,
@@ -180,31 +186,30 @@ function tarjeta({ nombre, quien, x, talones }: Tarjeta): readonly Solido[] {
     cuerpo,
     numero,
     ...(quien === 'entero' ? [] : [alPunto]),
-    ...talones.flatMap((memoria, cual): readonly Solido[] => {
-      const talonX = x + (cual - (talones.length - 1) / 2) * 2.6;
-      const talon: V3 = [talonX, ALTO - 3.1, DELANTE + 0.1];
+    ...talones.flatMap((memoria): readonly Solido[] => {
+      const enX = x + (quien === 'r' ? TALON_DE_R[memoria] : 0);
+      const enY = altoDelTalon(quien);
       return [
         {
           id: `talon-${quien}-${memoria}`,
           pieza: procedencia,
           forma: 'hoja',
-          en: talon,
+          en: [enX, enY, DETRAS + 0.1],
           giro: [90, 0, 0],
           hoja: {
-            contorno: rectangulo(2.4, 1.2),
+            contorno: rectangulo(2.2, 1.2),
             impresos: [{ texto: `de ${memoria}`, en: [0, 0], cuerpo: 0.65 }],
           },
           material: 'carton',
           tono: memoria === 'x' ? 0.25 : -0.25,
-          aparte: [0, -0.4, 1.4],
           turno: 0.7,
         },
         {
           id: `cuerda-${quien}-${memoria}`,
           pieza: procedencia,
           forma: 'hilo',
-          en: talon,
-          hasta: [CENTRO[memoria], 1.5, FONDO + 1.5],
+          en: [enX, enY - 0.6, DETRAS + 0.1],
+          hasta: [CENTRO[memoria], 1.5, FONDO - 1.5],
           radio: 0.08,
           arco: -0.5,
           material: 'papel',
@@ -220,11 +225,11 @@ const BYTES: readonly Solido[] = [4, 0x10, 0, 0, 0, 0, 0, 0].map((byte, indice) 
   id: `byte-p-${String(indice)}`,
   pieza: 'byte-p',
   forma: 'caja',
-  en: [-8.6 + indice * 0.62, ALTO - 1.95, DELANTE + 0.12],
+  en: [SITIO.p + (indice - 3.5) * 0.62, ALTO - 3, DETRAS + 0.12],
   mide: [0.56, 0.5, 0.06],
   material: 'papel',
   luz: byte.toString(2).replaceAll('0', '').length / 8,
-  aparte: [(indice - 3.5) * 0.5, 0.4, 2.6],
+  aparte: [(indice - 3.5) * 0.25, -1.2, 2.6],
   turno: 0.9,
 }));
 
@@ -264,15 +269,15 @@ export function montaje(estado: Estado): Montaje {
   const conVuelta = estado.paso === 'vuelta' || estado.paso === 'decidido';
   return {
     metros: 0.01,
-    pose: { mira: [0, 2, 0], distancia: 42, grados: -18, altura: 32 },
+    pose: { mira: [3, 2.6, -4], distancia: 48, grados: -18, altura: 34 },
     solidos: [
       ...MEMORIA,
-      ...tarjeta({ nombre: 'p = &x + 1', quien: 'p', x: -6.4, talones: ['x'] }),
+      ...tarjeta({ nombre: 'p = &x + 1', quien: 'p', talones: ['x'] }),
       ...BYTES,
-      ...tarjeta({ nombre: 'q = &y', quien: 'q', x: 6.4, talones: ['y'] }),
-      ...(conEntero ? tarjeta({ nombre: 'uintptr_t', quien: 'entero', x: 12.2, talones: [] }) : []),
+      ...tarjeta({ nombre: 'q = &y', quien: 'q', talones: ['y'] }),
+      ...(conEntero ? tarjeta({ nombre: 'uintptr_t', quien: 'entero', talones: [] }) : []),
       ...lista(estado),
-      ...(conVuelta ? tarjeta({ nombre: 'r', quien: 'r', x: 0, talones: deQuienEsR(estado) }) : []),
+      ...(conVuelta ? tarjeta({ nombre: 'r', quien: 'r', talones: deQuienEsR(estado) }) : []),
     ],
   };
 }

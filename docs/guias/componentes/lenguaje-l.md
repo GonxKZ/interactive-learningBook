@@ -144,6 +144,8 @@ Para que compile hay que poner delante `PRELUDIO_DE_IR` y enlazarlo con el anfit
 | `optimizado` | Lo que queda de `principal` con `-O2` |
 | `desborda`, `justo`, `agotado` | Los programas que fallan y los que están a punto |
 
+El anfitrión no devuelve la memoria hasta que acaba el programa. Uno que cree muchas estructuras o muchos textos dentro de un bucle puede llenar la que tiene y salir con el código 70, aunque el intérprete lo termine bien.
+
 Un capítulo los enseña como cualquier otra [evidencia](../evidencia.md). En los `.ll`, cada función es una región con su nombre, y las que no tienen nombre llevan delante el de la función en la que están: `contador-1`.
 
 El emisor, el preludio y el anfitrión en C se han probado con mil programas al azar, comparando con el intérprete la salida, el fallo, su sitio y el presupuesto que se gasta. Si cambias alguno de los tres hay que repetirlo, y una prueba lo recuerda:

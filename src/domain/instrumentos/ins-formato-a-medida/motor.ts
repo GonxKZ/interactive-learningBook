@@ -2,21 +2,24 @@
  * Un formato de coma flotante con los bits que elija el lector, y un número que se guarda en él paso a paso:
  * su ventana, su sitio dentro de ella, los dos vecinos, el elegido y los bits.
  */
+import { haCambiado } from '../../laboratorios/nucleo/motor.ts';
 import type { Motor, Transicion } from '../../laboratorios/nucleo/motor.ts';
 import { ordenDeBits, ordenInfinito, valorDeOrden } from '../../numeros/formato.ts';
 import type { Bits, Formato, Modo } from '../../numeros/formato.ts';
-import { clave, deClave, negar } from '../../numeros/racional.ts';
+import { CERO, clave, deClave, negar } from '../../numeros/racional.ts';
 import {
   FASES,
   calcularGuardado,
   calcularVecinos,
+  decimal,
   falloDe,
   guardar,
   noPasaDeMedia,
+  nombrar,
   valorEscrito,
 } from './lectura.ts';
 import type { Estado, Fase, Guardado } from './lectura.ts';
-import { CAMPOS, examinar, largoDe, piezas } from './piezas.ts';
+import { examinar, largoDe, piezas, todasLasPiezas } from './piezas.ts';
 import type { Campo } from './piezas.ts';
 import {
   LO_QUE_TOCA,
@@ -84,11 +87,12 @@ const noProcede = (estado: Estado, texto: string): Paso => ({
 const SIN_NUMERO = 'Eso no se puede leer como un número. Escríbelo con cifras, como 6,5 o 1e-3.';
 const SIN_GUARDAR = 'Todavía no hay nada guardado. Avanza hasta que aparezcan los bits.';
 
-const bitsDeLosCampos = ({ formato }: Estado): readonly string[] =>
-  CAMPOS.flatMap((campo) => [
-    `formato/${campo}`,
-    ...Array.from({ length: largoDe(formato, campo) }, (_, lugar) => `formato/${campo}/bit-${String(lugar)}`),
-  ]);
+/** El paso, con todas las piezas que se ven distintas antes y después. */
+function dar(antes: Estado, estado: Estado, tipo: Suceso['tipo'], texto: string): Paso {
+  const ids = [...new Set([...todasLasPiezas(antes), ...todasLasPiezas(estado)])];
+  const cambiadas = ids.filter((id) => haCambiado(examinar(antes, id), examinar(estado, id)));
+  return { estado, sucesos: [{ tipo, texto, piezas: cambiadas }] };
+}
 
 function avanzar(estado: Estado): Paso {
   if (estado.fase === 'guardado') {
@@ -99,44 +103,30 @@ function avanzar(estado: Estado): Paso {
   const fase = FASES[FASES.indexOf(estado.fase) + 1] ?? 'guardado';
   const vecinos = estado.vecinos ?? calcularVecinos(estado.formato, numero);
   const guardado = estado.resultado ?? calcularGuardado(estado.formato, numero, estado.modo);
-  const con = (
-    cambios: Partial<Estado>,
-    tipo: Suceso['tipo'],
-    texto: string,
-    tocadas: readonly string[],
-  ): Paso => ({
-    estado: { ...estado, fase, ...cambios },
-    sucesos: [{ tipo, texto, piezas: tocadas }],
-  });
-  const losVecinos =
-    vecinos.abajo === vecinos.arriba ? ['vecino-de-abajo'] : ['vecino-de-abajo', 'vecino-de-arriba'];
+  const seguir = (cambios: Partial<Estado>, tipo: Suceso['tipo'], texto: string): Paso =>
+    dar(estado, { ...estado, fase, ...cambios }, tipo, texto);
   switch (fase) {
     case 'escrito':
     case 'ventana':
-      return con({}, 'ventana', contarVentana(estado), ['ventana']);
+      return seguir({}, 'ventana', contarVentana(estado));
     case 'punto':
-      return con({}, 'punto', contarPunto(estado), []);
+      return seguir({}, 'punto', contarPunto(estado));
     case 'vecinos':
-      return con({ vecinos }, 'vecinos', contarVecinos(estado, vecinos), losVecinos);
-    case 'elegido': {
-      // En los negativos, el de más magnitud queda por debajo.
-      const menor = guardado.negativo ? vecinos.arriba : vecinos.abajo;
-      const elegido = guardado.orden === menor ? 'vecino-de-abajo' : 'vecino-de-arriba';
-      return con({ resultado: guardado }, 'elegido', contarEleccion(estado, vecinos, guardado), [
-        'resultado',
-        elegido,
-      ]);
-    }
+      return seguir({ vecinos }, 'vecinos', contarVecinos(estado, vecinos));
+    case 'elegido':
+      return seguir({ resultado: guardado }, 'elegido', contarEleccion(estado, vecinos, guardado));
     case 'guardado':
-      return con({}, 'guardado', contarBits(estado, guardado), bitsDeLosCampos(estado));
+      return seguir({}, 'guardado', contarBits(estado, guardado));
   }
 }
 
 /** El estado al que se habría llegado escribiendo ese número y avanzando hasta el final. */
 function yaGuardado(estado: Estado, guardado: Guardado): Estado {
-  const valor = valorDeOrden(estado.formato, BigInt(guardado.orden));
-  const legible = valor !== null || BigInt(guardado.orden) < ordenInfinito(estado.formato);
-  const exacto = valor === null ? (legible ? '0/1' : null) : clave(guardado.negativo ? negar(valor) : valor);
+  const orden = BigInt(guardado.orden);
+  // Sin subnormales, sus patrones se leen como cero.
+  const valor = valorDeOrden(estado.formato, orden) ?? CERO;
+  const esNumero = orden < ordenInfinito(estado.formato);
+  const exacto = esNumero ? clave(guardado.negativo ? negar(valor) : valor) : null;
   return {
     ...estado,
     exacto,
@@ -147,23 +137,10 @@ function yaGuardado(estado: Estado, guardado: Guardado): Estado {
 }
 
 function cambiarA(estado: Estado, guardado: Guardado): Paso {
-  const siguiente = yaGuardado(estado, guardado);
-  const vale = examinar(siguiente, 'resultado')?.valor ?? '';
-  const todas = [...new Set([...piezas(estado), ...piezas(siguiente), ...bitsDeLosCampos(estado)])];
-  const tocadas = todas.filter(
-    (id) => JSON.stringify(examinar(estado, id)) !== JSON.stringify(examinar(siguiente, id)),
-  );
   const { signo, exponente, fraccion } = guardado.bits;
-  return {
-    estado: siguiente,
-    sucesos: [
-      {
-        tipo: 'cambia',
-        texto: `Ahora los bits son \`${signo} ${exponente} ${fraccion}\`, que es ${vale}.`,
-        piezas: tocadas,
-      },
-    ],
-  };
+  const vale = nombrar(estado.formato, guardado.negativo, guardado.orden);
+  const texto = `Ahora los bits son \`${signo} ${exponente} ${fraccion}\`, que es ${vale}.`;
+  return dar(estado, yaGuardado(estado, guardado), 'cambia', texto);
 }
 
 function irAlVecino(estado: Estado, hacia: 'arriba' | 'abajo'): Paso {
@@ -208,16 +185,8 @@ function reducir(estado: Estado, accion: Accion): Paso {
     case 'escribir': {
       const nuevo = empezar(estado.formato, estado.modo, accion.texto);
       if (nuevo.exacto === null) return noProcede(estado, SIN_NUMERO);
-      const valor = examinar(nuevo, 'numero')?.valor ?? '';
-      const tocadas = [...new Set([...piezas(estado), ...bitsDeLosCampos(estado)])].filter(
-        (id) => JSON.stringify(examinar(estado, id)) !== JSON.stringify(examinar(nuevo, id)),
-      );
-      return {
-        estado: nuevo,
-        sucesos: [
-          { tipo: 'escribe', texto: `Ahora el número es ${valor}. Falta guardarlo.`, piezas: tocadas },
-        ],
-      };
+      const texto = `Ahora el número es ${decimal(deClave(nuevo.exacto))}. Falta guardarlo.`;
+      return dar(estado, nuevo, 'escribe', texto);
     }
     case 'vecino':
       return irAlVecino(estado, accion.hacia);

@@ -4,12 +4,14 @@
  *
  *     nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts [--muestras 2000] [--ampliado 625000]
  *
- * Hace tres comparaciones:
+ * Hace cuatro comparaciones:
  *
  * - **El procesador.** `procesador.c` ejecuta cada operación con ensamblador en línea, en binary16,
  *   binary32 y binary64, con los cuatro modos de redondeo y, en los dos últimos, también con los
  *   subnormales apagados (FTZ y DAZ). Se compara el patrón entero, `NaN` incluidos, y los avisos de MXCSR.
- * - **`APFloat`.** Los formatos que el procesador no tiene: las 65.536 parejas del de ocho bits, bfloat16
+ * - **Comparar.** Las mismas parejas con `ucomiss` y `ucomisd`, y con `APFloat`: quién es menor, si son
+ *   iguales o si no tienen orden, que es lo que pasa con un `NaN`.
+ * - **`APFloat`.** Los formatos que el procesador no tiene: las 65 536 parejas del de ocho bits, bfloat16
  *   y, otra vez, binary16.
  * - **Los decimales.** Leer un texto en los cuatro modos, contra `strtof`, `strtod` y `APFloat`, y escribir
  *   un número con todas sus cifras, contra `printf`.
@@ -37,13 +39,17 @@ import { decimalCompleto } from '#dominio/laboratorios/lab01/comun/racional.ts';
 import { procesador, version } from '../comun/herramientas.ts';
 import {
   grupos,
+  gruposDeOrden,
   nombreDelGrupo,
+  ORDENES,
+  ordenDelMotor,
   parejasAlAzar,
   parejasFijas,
   registro,
   registroDelMotor,
   textosAlAzar,
   type Grupo,
+  type GrupoDeOrden,
   type Pareja,
 } from './casos.ts';
 
@@ -91,18 +97,23 @@ function ejecutar(programa: string, argumentos: readonly string[], entrada: Buff
   return stdout;
 }
 
-/** Lo que da el mundo de verdad para una tanda de parejas, ya en la forma en que se compara. */
-function deFuera(programas: Programas, grupo: Grupo, parejas: readonly Pareja[]): readonly string[] {
+/** Lo que da el mundo de verdad para una tanda de parejas: el resultado de cada una y sus avisos. */
+function preguntar(
+  programas: Programas,
+  { quien, formato, subnormales }: GrupoDeOrden,
+  modo: number,
+  operacion: number,
+  parejas: readonly Pareja[],
+): readonly (readonly [bigint, number])[] {
   const entrada = Buffer.allocUnsafe(parejas.length * 16);
   parejas.forEach(([a, b], indice) => {
     entrada.writeBigUInt64LE(a, indice * 16);
     entrada.writeBigUInt64LE(b, indice * 16 + 8);
   });
-  const { quien, formato, modo, operacion, subnormales } = grupo;
   const argumentos = [
     (quien === 'procesador' ? DEL_PROCESADOR : DE_APFLOAT).indexOf(formato),
-    MODOS.indexOf(modo),
-    OPERACIONES.indexOf(operacion),
+    modo,
+    operacion,
     ...(quien === 'procesador' ? [subnormales ? 1 : 0] : []),
   ].map(String);
   const salida = ejecutar(
@@ -111,10 +122,27 @@ function deFuera(programas: Programas, grupo: Grupo, parejas: readonly Pareja[])
     entrada,
   );
   if (salida.length !== entrada.length) throw new Error(`Esperaba ${parejas.length} resultados`);
-  return parejas.map((_, indice) =>
-    registro(grupo, salida.readBigUInt64LE(indice * 16), Number(salida.readBigUInt64LE(indice * 16 + 8))),
+  return parejas.map((_, indice) => [
+    salida.readBigUInt64LE(indice * 16),
+    Number(salida.readBigUInt64LE(indice * 16 + 8)),
+  ]);
+}
+
+/** Cada operación, ya en la forma en que se compara. */
+function deFuera(programas: Programas, grupo: Grupo, parejas: readonly Pareja[]): readonly string[] {
+  const [modo, operacion] = [MODOS.indexOf(grupo.modo), OPERACIONES.indexOf(grupo.operacion)];
+  return preguntar(programas, grupo, modo, operacion, parejas).map(([patron, avisos]) =>
+    registro(grupo, patron, avisos),
   );
 }
+
+/** El orden de cada pareja. La operación 4 es comparar. */
+const ordenDeFuera = (
+  programas: Programas,
+  grupo: GrupoDeOrden,
+  parejas: readonly Pareja[],
+): readonly string[] =>
+  preguntar(programas, grupo, 0, 4, parejas).map(([orden]) => ORDENES[Number(orden)] ?? 'nada');
 
 interface Comparacion {
   readonly casos: number;
@@ -122,23 +150,26 @@ interface Comparacion {
   readonly huella: string;
 }
 
-function comparar(programas: Programas, grupo: Grupo, parejas: Iterable<Pareja>): Comparacion {
+function comparar(
+  nombre: string,
+  parejas: Iterable<Pareja>,
+  mundo: (tanda: readonly Pareja[]) => readonly string[],
+  delMotor: (pareja: Pareja) => string,
+): Comparacion {
   const resumen = createHash('sha256');
   let [casos, diferencias] = [0, 0];
   let tanda: Pareja[] = [];
   const vaciar = (): void => {
-    const reales = deFuera(programas, grupo, tanda);
+    const reales = mundo(tanda);
     tanda.forEach((pareja, indice) => {
       const real = reales[indice] ?? '';
       resumen.update(`${real}\n`);
-      const motor = registroDelMotor(grupo, pareja);
+      const motor = delMotor(pareja);
       if (motor === real) return;
       diferencias += 1;
       if (diferencias <= 5) {
         const [a, b] = pareja.map((patron) => `0x${patron.toString(16)}`);
-        process.stdout.write(
-          `DIFERENCIA ${nombreDelGrupo(grupo)}: ${a} y ${b} → «${real}», motor: «${motor}»\n`,
-        );
+        process.stdout.write(`DIFERENCIA ${nombre}: ${a} y ${b} → «${real}», motor: «${motor}»\n`);
       }
     });
     casos += tanda.length;
@@ -211,7 +242,7 @@ function contrastarDecimales(programas: Programas, cuantos: number): { casos: nu
       const motor = valor === null ? 'nada' : (decimalCompleto(valor) ?? 'no se acaba');
       const real = (reales[indice] ?? '').replace(/\.?0+$/u, '');
       // El signo del cero no está en la fracción: lo lleva el patrón.
-      const deC = motor.replaceAll('.', '').replace(',', '.').replace('−', '-');
+      const deC = motor.replaceAll('\u202F', '').replace(',', '.').replace('−', '-');
       comprobar(
         `escribir ${nombre}`,
         patron.toString(16),
@@ -231,18 +262,38 @@ function principal(): void {
   const carpeta = mkdtempSync(join(tmpdir(), 'estratos-lab01-'));
   try {
     const programas = compilar(carpeta);
+    const operaciones = (grupo: Grupo, parejas: Iterable<Pareja>): Comparacion =>
+      comparar(
+        nombreDelGrupo(grupo),
+        parejas,
+        (tanda) => deFuera(programas, grupo, tanda),
+        (pareja) => registroDelMotor(grupo, pareja),
+      );
+    const orden = (grupo: GrupoDeOrden, parejas: Iterable<Pareja>): Comparacion =>
+      comparar(
+        `${grupo.quien} ${grupo.formato} comparar${grupo.subnormales ? '' : ' sin subnormales'}`,
+        parejas,
+        (tanda) => ordenDeFuera(programas, grupo, tanda),
+        (pareja) => ordenDelMotor(grupo, pareja),
+      );
     const total = { casos: 0, diferencias: 0 };
     const fijos = grupos().map((grupo) => {
-      const { casos, diferencias, huella } = comparar(
-        programas,
-        grupo,
-        parejasFijas(grupo, SEMILLA, muestras),
-      );
+      const { casos, diferencias, huella } = operaciones(grupo, parejasFijas(grupo, SEMILLA, muestras));
       total.casos += casos;
       total.diferencias += diferencias;
       return { ...grupo, casos, huella };
     });
     process.stdout.write(`Operaciones: ${total.casos} casos, ${total.diferencias} diferencias\n`);
+    const comparadas = gruposDeOrden.map((grupo) => ({
+      ...grupo,
+      ...orden(grupo, parejasFijas(grupo, SEMILLA, muestras)),
+    }));
+    const sumar = (que: 'casos' | 'diferencias'): number =>
+      comparadas.reduce((suma, grupo) => suma + grupo[que], 0);
+    const comparaciones = { casos: sumar('casos'), diferencias: sumar('diferencias') };
+    process.stdout.write(
+      `Comparaciones: ${comparaciones.casos} casos, ${comparaciones.diferencias} diferencias\n`,
+    );
     const decimales = contrastarDecimales(programas, muestras);
     process.stdout.write(`Decimales: ${decimales.casos} casos, ${decimales.diferencias} diferencias\n`);
 
@@ -251,11 +302,7 @@ function principal(): void {
       for (const grupo of grupos()) {
         if (grupo.formato === 'ocho-bits') continue;
         const f = FORMATOS[grupo.formato];
-        const { casos, diferencias } = comparar(
-          programas,
-          grupo,
-          parejasAlAzar(f, SEMILLA_AMPLIADA, ampliado),
-        );
+        const { casos, diferencias } = operaciones(grupo, parejasAlAzar(f, SEMILLA_AMPLIADA, ampliado));
         mas.casos += casos;
         mas.diferencias += diferencias;
         process.stdout.write(`${nombreDelGrupo(grupo)}: ${casos} más, ${diferencias} diferencias\n`);
@@ -263,7 +310,7 @@ function principal(): void {
       process.stdout.write(`Ampliado: ${mas.casos} casos, ${mas.diferencias} diferencias\n`);
     }
 
-    if (total.diferencias + decimales.diferencias + mas.diferencias > 0) {
+    if (total.diferencias + comparaciones.diferencias + decimales.diferencias + mas.diferencias > 0) {
       process.exitCode = 1;
       return;
     }
@@ -276,6 +323,7 @@ function principal(): void {
       semilla: SEMILLA.toString(),
       muestras,
       ...total,
+      comparaciones: { ...comparaciones, grupos: comparadas },
       decimales,
       ...(ampliado > 0
         ? { ampliado: { semilla: SEMILLA_AMPLIADA.toString(), parejasPorGrupo: ampliado, ...mas } }

@@ -7,6 +7,7 @@
  */
 import { bitDe, decimal, mascara, patronDe } from './bits.ts';
 import {
+  decimalCompleto,
   cifrasSignificativas,
   compararRacionales,
   dividirRacionales,
@@ -308,6 +309,16 @@ export function masCorto(f: FormatoFlotante, patron: bigint): string {
   if (clase === 'cero') return `${menos}0`;
   const { cifras, exponente } = cifrasMasCortas(f, patron & ~f.bitSigno);
   return `${menos}${escribirCifras(cifras.toString().replace(/0+$/u, ''), exponente)}`;
+}
+
+/**
+ * Cómo se enseña un número. En los formatos pequeños, entero: el 0,1015625 de ocho bits también se podría
+ * escribir 0,1, porque no hay otro más cerca, y se confundiría con lo que pidió el lector.
+ */
+export function legible(f: FormatoFlotante, patron: bigint): string {
+  const valor = f.anchura > 16 || (patron & ~f.bitSigno) === 0n ? null : valorDe(f, patron);
+  const entero = valor === null ? null : decimalCompleto(valor);
+  return entero !== null && entero.length <= 16 ? entero : masCorto(f, patron);
 }
 
 /** Con notación científica solo si hace falta: por debajo de una millonésima o a partir de 10²¹. */

@@ -214,12 +214,12 @@ Un programa pregunta si −1 es menor que 0. En una historia el cero está escri
   ( ) Que sí en los dos: −1 es menor que 0
   (sí) Que no con `0u` y que sí con `0`
   ( ) Con `0u` no se sabe, porque mezclar los dos tipos es comportamiento indefinido
-Al mezclar un `int` con un `unsigned int`, C convierte los dos en `unsigned int`. Los bits de −1 leídos sin signo son 4.294.967.295, que no es menor que 0, y la comparación vale 0. Entre dos `int` vale 1. La resta y las banderas son iguales en las dos historias; lo que cambia es la bandera que mira el compilador.
+Al mezclar un `int` con un `unsigned int`, C convierte los dos en `unsigned int`. Los bits de −1 leídos sin signo son 4 294 967 295, que no es menor que 0, y la comparación vale 0. Entre dos `int` vale 1. La resta y las banderas son iguales en las dos historias; lo que cambia es la bandera que mira el compilador.
 
 Historia: -1 < 0u
   Fotograma 0
-    [operando-a] Operando A: 0xFFFF FFFF = 1111 1111 1111 1111 1111 1111 1111 1111. Un registro de 32 bits. Vale 4.294.967.295 sin signo y −1 con signo. En C es un `int`.
-        Sin signo: 4.294.967.295
+    [operando-a] Operando A: 0xFFFF FFFF = 1111 1111 1111 1111 1111 1111 1111 1111. Un registro de 32 bits. Vale 4 294 967 295 sin signo y −1 con signo. En C es un `int`.
+        Sin signo: 4 294 967 295
         En complemento a dos: −1
         alimenta → cuenta. La cuenta solo recibe los bits, sin saber si llevan signo.
         describe → lenguaje. El tipo que tiene en C decide qué conversiones se hacen antes de operar.
@@ -243,12 +243,12 @@ Historia: -1 < 0u
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Pesa 128, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
     [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
-      [rueda/aguja] Aguja: 0xFFFF FFFF. Señala la marca 4.294.967.295 sin signo y −1 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
-          Sin signo: 4.294.967.295
+      [rueda/aguja] Aguja: 0xFFFF FFFF. Señala la marca 4 294 967 295 sin signo y −1 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
+          Sin signo: 4 294 967 295
           En complemento a dos: −1
-      [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 4.294.967.295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
+      [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
-      [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 2.147.483.647 viene −2.147.483.648. Está en el lado contrario de la rueda que la otra.
+      [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
           controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -322,8 +322,8 @@ Historia: -1 < 0u
      Columna 30: 1 + 1 + 1 de acarreo = 3. Se escribe 1 y pasa 1 a la columna 31.
   33. Sumar la columna 31
      Columna 31: 1 + 1 + 1 de acarreo = 3. Se escribe 1, y el acarreo no tiene otra columna a la que ir.
-     CMP tira la diferencia y se queda con las banderas. El acarreo (CF) queda en 0, porque sin signo la cuenta es 4.294.967.295, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −1, que cabe.
-     En C es `(int)-1 < (unsigned int)0`. Al mezclar `int` y `unsigned int`, C convierte los dos en `unsigned int`, y el −1 pasa a ser 4.294.967.295. La comparación es falsa y vale 0.
+     CMP tira la diferencia y se queda con las banderas. El acarreo (CF) queda en 0, porque sin signo la cuenta es 4 294 967 295, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −1, que cabe.
+     En C es `(int)-1 < (unsigned int)0`. Al mezclar `int` y `unsigned int`, C convierte los dos en `unsigned int`, y el −1 pasa a ser 4 294 967 295. La comparación es falsa y vale 0.
   Fotograma 33
     [cuenta] Comparar: CMP: terminada. Se suma como en un papel, columna a columna y de derecha a izquierda. Lo que pasa de 1 se lleva a la siguiente.
         alimenta → resultado. Escribe los bits que van saliendo.
@@ -333,20 +333,20 @@ Historia: -1 < 0u
       [cuenta/segundo-sumando] Segundo sumando: 1111 1111 1111 1111 1111 1111 1111 1111. Son los bits de B invertidos. Sumarlos, más el 1 del acarreo inicial, es lo mismo que restar B.
     [resultado] Resultado: ninguno. CMP ha restado y ha tirado la diferencia.
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
-      [rueda/costura-sin-signo] Costura sin signo: cruzada. Sin signo, después de 4.294.967.295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
+      [rueda/costura-sin-signo] Costura sin signo: cruzada. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
     [banderas] Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta. Con ellas, un salto sabe si A es menor que B: con signo, sí; sin signo, no.
       [banderas/cf] Acarreo (CF): 0. Leído sin signo, el resultado cabe.
       [banderas/of] Desbordamiento (OF): 0. Leído con signo, el resultado cabe.
       [banderas/sf] Signo (SF): 1. El bit más alto del resultado es 1. Leído con signo, es negativo.
       [banderas/zf] Cero (ZF): 0. Algún bit del resultado es 1.
-    [lenguaje] Lo que dice C: Definida: vale 0 y es un int. `(int)-1 < (unsigned int)0`. Al mezclar `int` y `unsigned int`, C convierte los dos en `unsigned int`, y el −1 pasa a ser 4.294.967.295. La comparación es falsa y vale 0.
+    [lenguaje] Lo que dice C: Definida: vale 0 y es un int. `(int)-1 < (unsigned int)0`. Al mezclar `int` y `unsigned int`, C convierte los dos en `unsigned int`, y el −1 pasa a ser 4 294 967 295. La comparación es falsa y vale 0.
         describe → resultado. El procesador siempre deja unos bits. El lenguaje dice si un programa puede contar con ellos.
 
 Al lado: -1 < 0
   Fotograma 0
-    [operando-a] Operando A: 0xFFFF FFFF = 1111 1111 1111 1111 1111 1111 1111 1111. Un registro de 32 bits. Vale 4.294.967.295 sin signo y −1 con signo. En C es un `int`.
-        Sin signo: 4.294.967.295
+    [operando-a] Operando A: 0xFFFF FFFF = 1111 1111 1111 1111 1111 1111 1111 1111. Un registro de 32 bits. Vale 4 294 967 295 sin signo y −1 con signo. En C es un `int`.
+        Sin signo: 4 294 967 295
         En complemento a dos: −1
         alimenta → cuenta. La cuenta solo recibe los bits, sin saber si llevan signo.
         describe → lenguaje. El tipo que tiene en C decide qué conversiones se hacen antes de operar.
@@ -370,12 +370,12 @@ Al lado: -1 < 0
       [resultado/bit-0] Bit 0 del resultado: sin calcular. Pesa 1, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
       [resultado/bit-7] Bit 7 del resultado: sin calcular. Pesa 128, con signo o sin él. La cuenta no ha llegado todavía hasta aquí.
     [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
-      [rueda/aguja] Aguja: 0xFFFF FFFF. Señala la marca 4.294.967.295 sin signo y −1 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
-          Sin signo: 4.294.967.295
+      [rueda/aguja] Aguja: 0xFFFF FFFF. Señala la marca 4 294 967 295 sin signo y −1 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
+          Sin signo: 4 294 967 295
           En complemento a dos: −1
-      [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 4.294.967.295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
+      [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
-      [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 2.147.483.647 viene −2.147.483.648. Está en el lado contrario de la rueda que la otra.
+      [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
           controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -449,7 +449,7 @@ Al lado: -1 < 0
      Columna 30: 1 + 1 + 1 de acarreo = 3. Se escribe 1 y pasa 1 a la columna 31.
   33. Sumar la columna 31
      Columna 31: 1 + 1 + 1 de acarreo = 3. Se escribe 1, y el acarreo no tiene otra columna a la que ir.
-     CMP tira la diferencia y se queda con las banderas. El acarreo (CF) queda en 0, porque sin signo la cuenta es 4.294.967.295, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −1, que cabe.
+     CMP tira la diferencia y se queda con las banderas. El acarreo (CF) queda en 0, porque sin signo la cuenta es 4 294 967 295, que cabe. El desbordamiento (OF) queda en 0, porque con signo es −1, que cabe.
      En C es `(int)-1 < (int)0`. La comparación es cierta y vale 1.
   Fotograma 33
     [cuenta] Comparar: CMP: terminada. Se suma como en un papel, columna a columna y de derecha a izquierda. Lo que pasa de 1 se lleva a la siguiente.
@@ -460,7 +460,7 @@ Al lado: -1 < 0
       [cuenta/segundo-sumando] Segundo sumando: 1111 1111 1111 1111 1111 1111 1111 1111. Son los bits de B invertidos. Sumarlos, más el 1 del acarreo inicial, es lo mismo que restar B.
     [resultado] Resultado: ninguno. CMP ha restado y ha tirado la diferencia.
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
-      [rueda/costura-sin-signo] Costura sin signo: cruzada. Sin signo, después de 4.294.967.295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
+      [rueda/costura-sin-signo] Costura sin signo: cruzada. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
     [banderas] Banderas: CF = 0, OF = 0, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta. Con ellas, un salto sabe si A es menor que B: con signo, sí; sin signo, no.
       [banderas/cf] Acarreo (CF): 0. Leído sin signo, el resultado cabe.
@@ -624,25 +624,25 @@ Historia: MOVSX
     [lenguaje] Lo que dice C: por ver. La cuenta es `(int)(signed char)-5`. Al terminar, aquí dirá si un programa de C puede contar con el resultado.
   1. Ensanchar copiando el signo (MOVSX)
      Los bits de A se copian abajo, y los nuevos se rellenan con copias de su bit más alto.
-     Queda `0xFFFF FFFB`: 4.294.967.291 sin signo y −5 con signo. Las banderas se quedan como estaban.
+     Queda `0xFFFF FFFB`: 4 294 967 291 sin signo y −5 con signo. Las banderas se quedan como estaban.
      En C es `(int)(signed char)-5`. El valor cabe en `int` y no cambia (§6.3.1.3 ¶1).
   Fotograma 1
     [cuenta] Ensanchar copiando el signo: MOVSX: terminada. Cada bit del resultado se decide sin mirar los de al lado, así que salen todos a la vez.
         alimenta → resultado. Escribe los bits que van saliendo.
         controla → banderas. Al acabar, algunas instrucciones cambian las banderas.
-    [resultado] Resultado: 0xFFFF FFFB = 1111 1111 1111 1111 1111 1111 1111 1011. Estos bits valen 4.294.967.291 sin signo y −5 con signo.
-        Sin signo: 4.294.967.291
+    [resultado] Resultado: 0xFFFF FFFB = 1111 1111 1111 1111 1111 1111 1111 1011. Estos bits valen 4 294 967 291 sin signo y −5 con signo.
+        Sin signo: 4 294 967 291
         En complemento a dos: −5
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: 1. Pesa 1, con signo o sin él.
       [resultado/bit-7] Bit 7 del resultado: 1. Pesa 128, con signo o sin él.
     [rueda] La rueda de los números: 2³² marcas. Con 32 bits hay 2³² patrones. Puestos en círculo, sumar es girar hacia un lado y restar, girar hacia el otro. Cada marca tiene dos números, uno sin signo y otro con signo.
-      [rueda/aguja] Aguja: 0xFFFF FFFB. Señala la marca 4.294.967.291 sin signo y −5 con signo.
-          Sin signo: 4.294.967.291
+      [rueda/aguja] Aguja: 0xFFFF FFFB. Señala la marca 4 294 967 291 sin signo y −5 con signo.
+          Sin signo: 4 294 967 291
           En complemento a dos: −5
-      [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 4.294.967.295 viene 0. Aquí se rompe el orden de los números sin signo.
+      [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo.
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
-      [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 2.147.483.647 viene −2.147.483.648. Está en el lado contrario de la rueda que la otra.
+      [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
           controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
       [banderas/cf] Acarreo (CF): 0. MOVSX no toca las banderas.
       [banderas/of] Desbordamiento (OF): 0. MOVSX no toca las banderas.
@@ -699,9 +699,9 @@ Al lado: MOVZX
       [rueda/aguja] Aguja: 0x0000 00FB. Señala la marca 251, con signo o sin él.
           Sin signo: 251
           En complemento a dos: 251
-      [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 4.294.967.295 viene 0. Aquí se rompe el orden de los números sin signo.
+      [rueda/costura-sin-signo] Costura sin signo: no cuenta aquí. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo.
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
-      [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 2.147.483.647 viene −2.147.483.648. Está en el lado contrario de la rueda que la otra.
+      [rueda/costura-con-signo] Costura con signo: no cuenta aquí. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
           controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
       [banderas/cf] Acarreo (CF): 0. MOVZX no toca las banderas.
       [banderas/of] Desbordamiento (OF): 0. MOVZX no toca las banderas.
@@ -714,7 +714,7 @@ Al lado: MOVZX
 Los mismos dos bytes, `0xF0` y `0xFE`, se multiplican sin signo (240 × 254) y con signo (−16 × −2). El producto puede necesitar el doble de bits, así que se reparte en dos registros. Cuenta las vueltas que da la aguja.
 
 ¿En qué se distinguen los dos productos?
-  ( ) En los dos registros: 60.960 y 32 no se parecen en nada
+  ( ) En los dos registros: 60 960 y 32 no se parecen en nada
   (sí) Solo en la mitad alta; la baja es la misma
   ( ) En nada: con los mismos bits sale lo mismo
 La mitad alta cuenta las vueltas completas de la aguja: 238 con MUL y 0 con IMUL, porque la última copia se resta y deshace todas las demás. La baja dice dónde se para, y es la misma marca, `0x20`. Por eso, cuando un compilador solo quiere la mitad baja, usa la misma instrucción con signo y sin él.
@@ -804,8 +804,8 @@ Historia: 240 × 254 con MUL
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
   8. Sumar A desplazada 7 posiciones
      El bit 7 de B es 1: se suma A desplazada 7 posiciones, `0x7800`. Van `0xEE20`.
-     El producto es 60.960. En la mitad baja queda `0x20` y en la alta, `0xEE`. CF y OF se encienden las dos, porque 60.960 no cabe en la mitad baja.
-     En C es `(unsigned char)240 * (unsigned char)254`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 60.960, que cabe en `int`.
+     El producto es 60 960. En la mitad baja queda `0x20` y en la alta, `0xEE`. CF y OF se encienden las dos, porque 60 960 no cabe en la mitad baja.
+     En C es `(unsigned char)240 * (unsigned char)254`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 60 960, que cabe en `int`.
   Fotograma 8
     [cuenta] Multiplicar sin signo: MUL: terminada. Por cada bit de B que vale 1 se suma una copia de A, desplazada tantas posiciones como ese bit. El procesador suma todas las copias a la vez.
         alimenta → resultado. Escribe los bits que van saliendo.
@@ -830,7 +830,7 @@ Historia: 240 × 254 con MUL
       [banderas/of] Desbordamiento (OF): 1. Leído con signo, el resultado no cabía.
       [banderas/sf] Signo (SF): sin definir. Después de MUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
       [banderas/zf] Cero (ZF): sin definir. Después de MUL, el manual de Intel no promete nada sobre esta bandera. Puede valer cualquier cosa.
-    [lenguaje] Lo que dice C: Definida: vale 60.960 y es un int. `(unsigned char)240 * (unsigned char)254`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 60.960, que cabe en `int`.
+    [lenguaje] Lo que dice C: Definida: vale 60 960 y es un int. `(unsigned char)240 * (unsigned char)254`. Antes de operar, C convierte los dos operandos en `int`. La cuenta da 60 960, que cabe en `int`.
         describe → resultado. El procesador siempre deja unos bits. El lenguaje dice si un programa puede contar con ellos.
 
 Al lado: −16 × −2 con IMUL
@@ -1121,7 +1121,7 @@ Al lado: -7 >> 1
         describe → resultado. El procesador siempre deja unos bits. El lenguaje dice si un programa puede contar con ellos.
 
 # El número que no tiene opuesto (menos-el-minimo)
-El menor `int` es −2.147.483.648 y no hay ningún +2.147.483.648. Cámbiale el signo. Al lado, lo mismo con el menor `signed char`, −128.
+El menor `int` es −2 147 483 648 y no hay ningún +2 147 483 648. Cámbiale el signo. Al lado, lo mismo con el menor `signed char`, −128.
 
 ¿En cuál de los dos puede confiar un programa de C?
   ( ) En ninguno: los dos se quedan como estaban
@@ -1131,9 +1131,9 @@ En el procesador los dos se quedan como estaban, `0x8000 0000` y `0x80`, con el 
 
 Historia: El menor int
   Fotograma 0
-    [operando-a] Operando A: 0x8000 0000 = 1000 0000 0000 0000 0000 0000 0000 0000. Un registro de 32 bits. Vale 2.147.483.648 sin signo y −2.147.483.648 con signo. En C es un `int`.
-        Sin signo: 2.147.483.648
-        En complemento a dos: −2.147.483.648
+    [operando-a] Operando A: 0x8000 0000 = 1000 0000 0000 0000 0000 0000 0000 0000. Un registro de 32 bits. Vale 2 147 483 648 sin signo y −2 147 483 648 con signo. En C es un `int`.
+        Sin signo: 2 147 483 648
+        En complemento a dos: −2 147 483 648
         alimenta → cuenta. La cuenta solo recibe los bits, sin saber si llevan signo.
         describe → lenguaje. El tipo que tiene en C decide qué conversiones se hacen antes de operar.
       [operando-a/bit-0] Bit 0 de A: 0. Pesa 1, con signo o sin él.
@@ -1152,9 +1152,9 @@ Historia: El menor int
       [rueda/aguja] Aguja: 0x0000 0000. Señala la marca 0, con signo o sin él. Cada bit encendido del segundo sumando la mueve una potencia de dos.
           Sin signo: 0
           En complemento a dos: 0
-      [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 4.294.967.295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
+      [rueda/costura-sin-signo] Costura sin signo: sin cruzar. Sin signo, después de 4 294 967 295 viene 0. Aquí se rompe el orden de los números sin signo. Al restar así, girando hacia delante, cruzarla quiere decir que no ha hecho falta pedir prestado.
           controla → banderas/cf. Lo que pasa en esta costura decide la bandera de acarreo.
-      [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 2.147.483.647 viene −2.147.483.648. Está en el lado contrario de la rueda que la otra.
+      [rueda/costura-con-signo] Costura con signo: sin cruzar. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
           controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 0, OF = 0, SF = 0, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 0. Sigue como estaba antes de empezar. Se decide al terminar la cuenta.
@@ -1238,7 +1238,7 @@ Historia: El menor int
      Columna 30: 0 + 1 + 1 de acarreo = 2. Se escribe 0 y pasa 1 a la columna 31.
   33. Sumar la columna 31
      Columna 31: 0 + 0 + 1 de acarreo = 1. Se escribe 1 y no hay acarreo.
-     Queda `0x8000 0000`: 2.147.483.648 sin signo y −2.147.483.648 con signo. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 1, porque con signo es 2.147.483.648, que no cabe.
+     Queda `0x8000 0000`: 2 147 483 648 sin signo y −2 147 483 648 con signo. El acarreo (CF) queda en 1, porque sin signo el resultado sería negativo. El desbordamiento (OF) queda en 1, porque con signo es 2 147 483 648, que no cabe.
      En C es `-(int)-2147483648`. La cuenta exacta no cabe en `int`, que tiene signo. Es comportamiento indefinido (§6.5.1 ¶5): el compilador puede suponer que no pasa nunca.
   Fotograma 33
     [cuenta] Cambiar de signo: NEG: terminada. Se suma como en un papel, columna a columna y de derecha a izquierda. Lo que pasa de 1 se lleva a la siguiente.
@@ -1246,16 +1246,16 @@ Historia: El menor int
         controla → banderas. Al acabar, algunas instrucciones cambian las banderas.
       [cuenta/acarreo] Acarreo: 0. Es el que ha salido por la izquierda de la última columna.
           controla → banderas/cf. Al restar, CF es el contrario del último acarreo: avisa de que ha habido que pedir prestado.
-    [resultado] Resultado: 0x8000 0000 = 1000 0000 0000 0000 0000 0000 0000 0000. Estos bits valen 2.147.483.648 sin signo y −2.147.483.648 con signo.
-        Sin signo: 2.147.483.648
-        En complemento a dos: −2.147.483.648
+    [resultado] Resultado: 0x8000 0000 = 1000 0000 0000 0000 0000 0000 0000 0000. Estos bits valen 2 147 483 648 sin signo y −2 147 483 648 con signo.
+        Sin signo: 2 147 483 648
+        En complemento a dos: −2 147 483 648
         apunta → rueda/aguja. Estos bits dicen en qué marca de la rueda está la aguja.
       [resultado/bit-0] Bit 0 del resultado: 0. Pesa 1, con signo o sin él.
       [resultado/bit-7] Bit 7 del resultado: 0. Pesa 128, con signo o sin él.
-      [rueda/aguja] Aguja: 0x8000 0000. Señala la marca 2.147.483.648 sin signo y −2.147.483.648 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
-          Sin signo: 2.147.483.648
-          En complemento a dos: −2.147.483.648
-      [rueda/costura-con-signo] Costura con signo: cruzada. En complemento a dos, después de 2.147.483.647 viene −2.147.483.648. Está en el lado contrario de la rueda que la otra.
+      [rueda/aguja] Aguja: 0x8000 0000. Señala la marca 2 147 483 648 sin signo y −2 147 483 648 con signo. Cada bit encendido del segundo sumando la mueve una potencia de dos.
+          Sin signo: 2 147 483 648
+          En complemento a dos: −2 147 483 648
+      [rueda/costura-con-signo] Costura con signo: cruzada. En complemento a dos, después de 2 147 483 647 viene −2 147 483 648. Está en el lado contrario de la rueda que la otra.
           controla → banderas/of. Si la cuenta acaba al otro lado, se enciende la de desbordamiento.
     [banderas] Banderas: CF = 1, OF = 1, SF = 1, ZF = 0. Cuatro bits del registro RFLAGS con los que el procesador cuenta cómo ha ido la última cuenta.
       [banderas/cf] Acarreo (CF): 1. Leído sin signo, el resultado no cabía.

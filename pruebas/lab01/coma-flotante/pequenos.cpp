@@ -3,6 +3,7 @@
  * aritmética que usa LLVM al compilar. Los mismos argumentos, la misma entrada y la misma salida.
  *
  *     pequenos <formato> <modo> <operación>     formato: 0 ocho bits (1+4+3), 1 bfloat16, 2 binary16
+ *                                               operación 4: comparar, como `procesador.c`
  *     pequenos texto <formato> <modo>           una línea con un decimal → su patrón en hexadecimal
  */
 #include <cstdint>
@@ -47,6 +48,16 @@ int main(int argc, char **argv) {
   uint64_t par[2];
   while (std::fread(par, 16, 1, stdin) == 1) {
     APFloat x(sem, APInt(bits, par[0])), y(sem, APInt(bits, par[1]));
+    if (op == 4) {
+      const auto orden = x.compare(y);
+      const uint64_t sale[2] = {orden == APFloat::cmpEqual         ? 0u
+                                : orden == APFloat::cmpLessThan    ? 1u
+                                : orden == APFloat::cmpGreaterThan ? 2u
+                                                                   : 3u,
+                                0};
+      if (std::fwrite(sale, 16, 1, stdout) != 1) return 1;
+      continue;
+    }
     const auto estado = op == 0   ? x.add(y, modo)
                         : op == 1 ? x.subtract(y, modo)
                         : op == 2 ? x.multiply(y, modo)

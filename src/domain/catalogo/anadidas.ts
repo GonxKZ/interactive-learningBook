@@ -82,7 +82,8 @@ const CAMBIAN: readonly (readonly [lugar: RegExp, arreglo: string])[] = [
   ],
   [/^eel\.is(?:\/|$)/u, 'es la del borrador con su número, en open-std.org'],
   [
-    /\/(?:latest|stable|current|nightly|main|master|trunk|HEAD)(?:\/|$)/u,
+    // Dentro de una etiqueta o de un commit, «main» es una carpeta más: «src/main/java».
+    /^(?!.*\/(?:refs\/tags\/[^/]+|[0-9a-f]{40})\/).*\/(?:latest|stable|current|nightly|main|master|trunk|HEAD)(?:\/|$)/u,
     'lleva el número de versión o la etiqueta en lugar de esa palabra',
   ],
 ];

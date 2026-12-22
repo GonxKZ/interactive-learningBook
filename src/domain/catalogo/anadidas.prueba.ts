@@ -115,6 +115,7 @@ describe('las obras añadidas', () => {
     'https://github.com/python/cpython/blob/v3.15.3/Objects/object.c',
     'https://github.com/python/cpython/blob/0a1b2c3d/Objects/object.c',
     'https://github.com/fmtlib/fmt',
+    'https://github.com/fmtlib/fmt/releases/latest',
     'https://github.com/fmtlib/fmt/wiki/Inicio',
     'https://github.com/python/cpython/blob/3.15/Objects/object.c',
     'https://github.com/fmtlib/fmt/blob/develop/README.md',
@@ -144,6 +145,7 @@ describe('las obras añadidas', () => {
     'https://github.com/torvalds/linux/tree/refs/tags/v6.18',
     'https://raw.githubusercontent.com/python/cpython/refs/tags/v3.15.3/Doc/c-api/long.rst',
     'https://github.com/bminor/glibc/blob/refs/tags/glibc-2.42/malloc/malloc.c',
+    'https://github.com/apache/kafka/blob/refs/tags/3.9.0/clients/src/main/java/org/apache/kafka/',
     `https://github.com/python/cpython/blob/${'0a1b2c3d'.repeat(5)}/Objects/object.c`,
     'https://es.wikipedia.org/w/index.php?title=C&oldid=123456',
   ])('se admite %s', (canonical_url) => {

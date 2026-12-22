@@ -508,7 +508,7 @@ En el ejecutable optimizado no hay ningún error que encontrar, y el detector no
 
 <Desarrolla tema="lo-que-cuesta-vigilar" />
 
-El artículo de AddressSanitizer da una media, un 73 % más de tiempo <F id="04-paper-2012-serebryany-asan-2012" en="pág. 1" />. El manual de hoy la deja en el doble <F id="04-especificacion-2025-clang-asan" en="«Introduction»" />. Son medias de programas enteros, y el tuyo no tiene por qué parecerse. El nuestro hace dos cosas por separado, leer un millón de casillas de una tabla y pedir y liberar un millón de bloques pequeños.
+El artículo de AddressSanitizer da una media, un 73 % más de tiempo <F id="04-paper-2012-serebryany-asan-2012" en="pág. 1" />. El manual de hoy la deja en el doble <F id="04-especificacion-2025-clang-asan" en="«Introduction»" />. Son medias de programas enteros, y el tuyo no tiene por qué parecerse. El nuestro hace tres cosas por separado, un millón de veces cada una. Lee una tabla saltando adonde le diga la casilla anterior, la lee en orden, y pide y libera bloques pequeños.
 
 <Codigo ejemplo="detectores-de-memoria/costes" archivo="costes.c" />
 
@@ -516,13 +516,13 @@ El artículo de AddressSanitizer da una media, un 73 % más de tiempo <F id="04-
 
 <Salida ejemplo="detectores-de-memoria/costes" paso="medir" />
 
-Son milisegundos de procesador y, entre paréntesis, cuántas veces más que el programa sin vigilar. MemorySanitizer se compara con Clang, que es quien lo trae.
+Son milisegundos de procesador y, detrás de la `x`, cuántas veces lo que tarda el programa sin vigilar. MemorySanitizer se compara con Clang, que es quien lo trae.
 
-Con ASan, leer cuesta lo mismo que sin él, y eso que hay una comprobación delante de cada lectura. En este bucle cada lectura espera a la anterior, porque de ella sale la casilla siguiente, y al procesador le da tiempo a mirar el byte de sombra mientras tanto. En un bucle que no tenga que esperar se notaría más.
+Con ASan, leer en cadena cuesta lo mismo que sin él, y eso que hay una comprobación delante de cada lectura. Ahí cada lectura espera a la anterior, porque de ella sale la casilla siguiente, y al procesador le da tiempo a mirar el byte de sombra mientras tanto. Las seguidas no esperan a nadie. Sin vigilar tardan más de diez veces menos que las otras, y la misma comprobación les sube el tiempo a más del doble.
 
 Con los bloques pequeños cambia todo. Cada `malloc` de ASan pinta dos zonas rojas y apunta por qué llamadas se ha llegado hasta él, y cada `free` vuelve a pintar el bloque y lo pone a la cola de la cuarentena. Por treinta y dos bytes es mucho trabajo, y sale unas treinta veces más caro. Memcheck hace algo parecido y además traduce el programa entero.
 
-Así que el 73 % del artículo tampoco será el tuyo. Un programa que pide poca memoria y calcula mucho casi no lo nota, y otro que reserva un nodo por cada palabra de un texto puede tardar minutos en lo que antes hacía en segundos.
+Así que el 73 % del artículo tampoco será el tuyo. Depende sobre todo de cuántos bloques pidas. Un programa que reserva un nodo por cada palabra de un texto se parece a la tercera columna, y uno que pide un bloque grande y trabaja en él, a las dos primeras.
 
 ### Qué se puede juntar
 

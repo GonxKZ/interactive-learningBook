@@ -1,23 +1,30 @@
 {
   "id": "detectores-de-memoria/costes",
-  "huella": "4799b87e204e82866fdabf29d38507905b376c5436a0a2fdd1f1f6d081f8401e",
+  "huella": "346961fcd472f684d4f1bd5f9e6100c493f0b9e7b8726ab9ec8a581a1427d4fe",
   "huellas": {
     "manifiesto": "0e5dbb842bddb4e25b8fe8407fa0c4dd1e0cb7e52279f927dd8e80daee881f87",
     "archivos": [
       {
         "nombre": "costes.c",
-        "huella": "62a659e605b2ca8dfa0cb431cc88f0125e3cf14d58f49d954b95ec99f4bea4ae"
+        "huella": "139345bf84b0036ed60242aec5646a30b58e95c0bf2bd11cddbc0339e2892412"
       },
       {
         "nombre": "medir.sh",
-        "huella": "836517b794a16b91ff8077ead10d611a39e56fbf7fc30cba44156ad5f24cb5dc"
+        "huella": "3476a1cee7f51708847fd64b8209b4df5d44877a3bfe364835614d01484785d7"
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:54:08.823Z",
+  "ejecutado": "2026-12-22T08:20:32.150Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 58.35
   },
   "pasos": [
     {
@@ -25,7 +32,7 @@
       "orden": "sh medir.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "GCC         leer     16.4 ms (x1.0)   pedir     19.0 ms (x1.0)\n  UBSan     leer     20.3 ms (x1.2)   pedir     22.8 ms (x1.2)\n  ASan      leer     16.1 ms (x1.0)   pedir    651.0 ms (x34.2)\n  TSan      leer     29.2 ms (x1.8)   pedir    545.4 ms (x28.7)\n  Memcheck  leer     41.8 ms (x2.6)   pedir   3280.0 ms (x172.4)\nClang       leer     15.5 ms (x1.0)   pedir     19.5 ms (x1.0)\n  MSan      leer     32.5 ms (x2.1)   pedir    207.8 ms (x10.6)\n",
+      "salida": "                en cadena           seguidas        malloc y free\nGCC             16.6 ms    x1.0       1.4 ms    x1.0      18.9 ms    x1.0\n  UBSan         17.3 ms    x1.0       2.8 ms    x2.1      20.1 ms    x1.1\n  ASan          16.5 ms    x1.0       3.2 ms    x2.3     605.7 ms   x32.1\n  TSan          28.1 ms    x1.7      12.2 ms    x8.8     435.7 ms   x23.1\n  Memcheck      39.6 ms    x2.4      24.4 ms   x17.6    3212.8 ms  x170.2\nClang           17.5 ms    x1.0       0.9 ms    x1.0      19.3 ms    x1.0\n  MSan          32.1 ms    x1.8       4.2 ms    x4.5     205.5 ms   x10.7\n",
       "errores": ""
     }
   ]

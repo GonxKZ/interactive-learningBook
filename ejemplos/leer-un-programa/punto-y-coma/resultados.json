@@ -1,0 +1,54 @@
+{
+  "id": "leer-un-programa/punto-y-coma",
+  "huella": "eb5ad94d7e08be70e58788e5d2a7dcdb660d55881ad935c5624c22f8edf163e4",
+  "huellas": {
+    "manifiesto": "b50629e1ea87c294a827c02a1b06412e0c20dc07d609510eba855a56bf9c50bf",
+    "archivos": [
+      {
+        "nombre": "falta-punto-y-coma.c",
+        "huella": "bd50c61d932551415b43a4ee51f9e3ad1d87f62955de9907f832555f95fad313"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:41.876Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 falta-punto-y-coma.c -o falta",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "falta-punto-y-coma.c: In function ‘main’:\nfalta-punto-y-coma.c:5:3: error: expected ‘,’ or ‘;’ before ‘printf’\n    5 |   printf(\"%d\\n\", x);\n      |   ^~~~~~\nfalta-punto-y-coma.c:4:7: warning: unused variable ‘x’ [-Wunused-variable]\n    4 |   int x = 3\n      |       ^\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 falta-punto-y-coma.c -o falta",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "falta-punto-y-coma.c:4:12: error: expected ';' at end of declaration\n    4 |   int x = 3\n      |            ^\n      |            ;\n1 error generated.\n"
+    },
+    {
+      "id": "sin-ejecutable",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 falta-punto-y-coma.c -o falta 2> /dev/null; ls",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "falta-punto-y-coma.c\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglado",
+      "orden": "sed 's/int x = 3$/int x = 3;/' falta-punto-y-coma.c > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    }
+  ]
+}

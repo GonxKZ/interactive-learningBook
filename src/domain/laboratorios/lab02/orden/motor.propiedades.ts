@@ -89,6 +89,18 @@ describe('con cualquier programa y en cualquier orden', () => {
             sale[5] === undefined ? todos.filter((nucleo) => !menos.includes(nucleo)) : [],
           );
         }
+        for (const [donde, visible] of maquina.visibles.entries()) {
+          if (visible === null) continue;
+          const id = `escritura-${visible.nucleo}-${visible.instruccion}`;
+          const valor = motorDeOrden.examinar(despues, id)?.valor ?? '';
+          const menos = valor.match(/\d/gu)?.map(Number) ?? [];
+          expect(
+            todos.filter((nucleo) => loQueVe(maquina, nucleo, donde).escritura === visible),
+            `${id}: ${valor}`,
+          ).toEqual(
+            valor.startsWith('la ven todos') ? todos.filter((nucleo) => !menos.includes(nucleo)) : [],
+          );
+        }
         const fuera = /(?:En la memoria|Para las cachés), `(\w)` vale (\d)\./u.exec(texto);
         if (fuera !== null)
           expect(maquina.visibles[VARIABLES.indexOf(fuera[1] ?? '')]?.valor ?? 0, texto).toBe(

@@ -1,0 +1,29 @@
+{
+  "id": "sistemas-de-archivos/directorio-con-indice",
+  "huella": "3572a2ac2d2c26971e3409e1c41c28f629ac45e040bbc944f91b8868e8c78027",
+  "huellas": {
+    "manifiesto": "5918814a4bc833bdc76d085d87536a8e8968bad9fe74876f4332a1d3fbb8c812",
+    "archivos": [
+      {
+        "nombre": "indice.sh",
+        "huella": "bfd4d74482f8926d529de1a2cc0d14b4b9056268aeadc006df03e409d9f76711"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:53:47.438Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash indice.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el directorio ocupa 38 bloques\nNumber of entries (count): 37\nEntry #0: Hash 0x00000000, block 1\nEntry #1: Hash 0x063cf56e, block 2\nEntry #2: Hash 0x0cf80122, block 3\nEntry #3: Hash 0x141710ea, block 4\nEntry #4: Hash 0x1aef9828, block 5\n",
+      "errores": ""
+    }
+  ]
+}

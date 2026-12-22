@@ -49,6 +49,18 @@ describe('lo que se apunta en cada tabla', () => {
     ).toEqual(['table', 'fichas']);
   });
 
+  it('la que no cabe ni en una página ancha lo lleva apuntado', () => {
+    const ancha = (cuantas: number): unknown => {
+      const nombres = Array.from({ length: cuantas }, () => 'inmediato');
+      const arbol = fromHtmlIsomorphic(tabla(nombres, nombres), { fragment: true });
+      tablasEstrechas()(arbol);
+      const [primera] = arbol.children;
+      return primera?.type === 'element' ? primera.properties['dataAncha'] : null;
+    };
+    expect(ancha(6)).toBeUndefined();
+    expect(ancha(7)).toBe('');
+  });
+
   it('la esquina de una tabla de doble entrada puede ir vacía; otra columna sin nombre la deja como estaba', () => {
     expect(apuntes(tabla(['', 'C', 'C++'], ['Año', '1972', '1985']))[0]).toEqual(['table', 'fichas']);
     expect(apuntes(tabla(['Tipo', ''], ['int', '32']))[0]).toEqual(['table', undefined]);

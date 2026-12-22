@@ -80,7 +80,8 @@ const motor: Motor<Configuracion, Estado, 'suma', Suceso> = {
 };
 
 const DEL_LIBRO: Configuracion = { sumas: 12, ritmo: 'simple', avisa: false, sumandos: '1 2 1' };
-const OPCIONES = [12, 16, 20] as const;
+/** Las de las opciones de la pregunta, en el mismo orden. */
+const CUENTAS = [12, 16, 20] as const;
 
 export const mesaDeAjustes: Mesa<Configuracion, Estado, 'suma', Suceso> = {
   ficha: {
@@ -102,10 +103,10 @@ export const mesaDeAjustes: Mesa<Configuracion, Estado, 'suma', Suceso> = {
       fotogramas: [0, 6],
       prediccion: {
         pregunta: '¿Cuánto vale la cuenta al final?',
-        opciones: OPCIONES.map(String),
+        opciones: ['12', '16', '20'],
         segun: 'esta-historia',
         correcta: (finales) =>
-          OPCIONES.findIndex((una) => finales.some(({ estado }) => estado.cuenta === una)),
+          CUENTAS.findIndex((una) => finales.some(({ estado }) => estado.cuenta === una)),
         explicacion: () => 'Suma uno, dos y uno, y así cuatro veces.',
       },
     },

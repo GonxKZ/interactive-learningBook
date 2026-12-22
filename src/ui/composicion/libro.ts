@@ -2,7 +2,9 @@
  * Abre lo que las páginas enseñan: la biblioteca, el contenido y la evidencia. Solo lo importan las
  * páginas, que se lo pasan a la interfaz.
  */
-import type { Evidencia, Libro } from '#aplicacion/libro/libro.ts';
+import type { Contenido, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
+import { crearRed } from '#dominio/ontologia/red.ts';
+import type { Red } from '#dominio/ontologia/red.ts';
 import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
 import { abrirContenido } from '#infra/contenido/contenido.ts';
 import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
@@ -17,4 +19,12 @@ if (process.env['ESTRATOS_CAPITULOS'] === undefined) entregarEvidencia(evidencia
 export async function abrirLibro(): Promise<Libro> {
   const biblioteca = await abrirBiblioteca();
   return { biblioteca, contenido: await abrirContenido(biblioteca) };
+}
+
+const redes = new WeakMap<Contenido['terminos'], Red>();
+/** Cómo se sostienen unas palabras a otras. Se calcula una vez, y la usan todas las páginas del glosario. */
+export function redDe({ terminos }: Contenido): Red {
+  const red = redes.get(terminos) ?? crearRed([...terminos.values()]);
+  redes.set(terminos, red);
+  return red;
 }

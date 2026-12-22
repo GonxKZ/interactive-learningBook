@@ -440,7 +440,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [0, 0.5, 0.5], distancia: 92, grados: -14, altura: 52 },
+    pose: { mira: [1.8, 0.5, 0.5], distancia: 92, grados: -14, altura: 52 },
     solidos: [
       ...MAQUINA,
       ...BAJADAS,

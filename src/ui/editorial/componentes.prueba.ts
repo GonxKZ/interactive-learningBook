@@ -7,6 +7,7 @@ import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco, Dibujo } from '../../../pruebas/editorial/banco.ts';
 import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { crearLibroDePrueba, libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { evidenciaDelRepositorio } from '../../../pruebas/editorial/mito.ts';
 import type { FilaExplicada, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import type { DatosDeEditorial } from './alcance.ts';
 
@@ -297,6 +298,78 @@ describe('<Ejercicio>', () => {
     const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
     await plantear(locals, props, [['Pista', 'Falta una.']]);
     expect(alcance.informe()).toContain('<Ejercicio id="cuenta">: no tiene <Solucion>.');
+  });
+});
+
+describe('<Cronologia>', () => {
+  it('pone cada hito con su año y su enlace, del más antiguo al más reciente', async () => {
+    const { locals, alcance } = await pagina();
+    const hitos = ['ms-1960-mccarthy-lisp-gc', 'ms-1960-algol60-bnf-blocks'];
+    const html = await dibujar('Cronologia', { locals, props: { hitos } });
+    expect(alcance.informe()).toBeNull();
+    expect(alcance.pendientes().toSorted()).toEqual(hitos.map((id) => `hito:${id}`).toSorted());
+    expect(html).toContain('aria-label="Cronología de 1956 a 1960"');
+    expect(html.match(/<li class="ed-crono-fila">/gu)).toHaveLength(2);
+    // Con dos fechas distintas se ve cuánto tardó la idea en funcionar, y la clave dice qué es cada marca.
+    expect(leido(html)).toContain('1956, se inventa; 1958, funciona por primera vez');
+    expect(html.match(/data-momento="invencion"/gu)).toHaveLength(2);
+    expect(html).toContain('ed-crono-tramo');
+  });
+
+  it('sin ningún hito que exista no pinta nada y lo dice', async () => {
+    const { locals, alcance } = await pagina();
+    expect(await dibujar('Cronologia', { locals, props: { hitos: ['ms-nada'] } })).not.toContain('<figure');
+    expect(alcance.informe()).toContain('no hay ningún hito «ms-nada»');
+  });
+});
+
+describe('<Mito>', () => {
+  const dibujarMito = (locals: object, n = 10) => dibujar('Mito', { locals, props: { n } });
+
+  it('pone la creencia, el programa, las opciones y lo que pasó, en ese orden', async () => {
+    const { locals, alcance } = await pagina({
+      capitulo: 'ambito-y-vida',
+      evidencia: evidenciaDelRepositorio,
+    });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).toContain('<ed-mito data-mito="10">');
+    expect(html).toContain('id="mito-10" data-elemento="mito:10"');
+    expect(html).toContain('<a href="/mitos/10/">Mito 10</a>');
+    const orden = [
+      'En Java los objetos se pasan por referencia',
+      'Le das un objeto a un método',
+      'Paso.java',
+      '¿Qué imprime',
+      'Lo que hace el programa',
+      'Terminó con el código 0',
+      'el valor de saludo se copia',
+      'Java copia siempre el valor',
+      'Cambiar el objeto y cambiar la variable',
+      '§8.4.1',
+    ].map((trozo) => leido(html).indexOf(trozo));
+    expect(orden).not.toContain(-1);
+    expect(orden).toEqual(orden.toSorted((a, b) => a - b));
+    expect([...html.matchAll(/data-acierta="(\w+)"/gu)].map(([, acierta]) => acierta)).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+    expect(leido(html)).not.toMatch(/ [.,;:]/u);
+  });
+
+  it('sin resultados no marca ninguna opción ni enseña salidas', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).not.toContain('data-acierta');
+    expect(html).not.toContain('<figure');
+  });
+
+  it('un número que no existe llega al informe y deja el sitio con su ancla', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    expect(await dibujarMito(locals, 7)).toContain('id="mito-7"');
+    expect(alcance.informe()).toContain('<Mito n="7">: no hay ningún mito 7.');
   });
 });
 

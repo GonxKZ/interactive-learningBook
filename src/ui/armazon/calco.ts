@@ -185,6 +185,9 @@ export function calcar(
   copia.append(hueco, ...suyos);
   cara.append(copia);
   if (abrePagina) dejarCortarAntes(suyos[0]);
+  // La sangría depende de los dos bloques de antes, y aquí solo hay uno.
+  if (suyos[0] instanceof HTMLElement)
+    suyos[0].style.textIndent = getComputedStyle(primero.elemento).textIndent;
 
   const saltadas = pagina - primero.desde + (abrePagina ? 1 : 0);
   copia.style.transform = `translateX(${-saltadas * anchoDeHoja}px)`;

@@ -48,6 +48,12 @@ const xDeLaChapa = TABLA.x + 3.4;
 const filaDe = (nombre: string): 'fila-rax' | 'fila-rsi' | 'tabla' =>
   nombre === 'rax' ? 'fila-rax' : nombre === 'rsi' ? 'fila-rsi' : 'tabla';
 
+/**
+ * Las dos filas de las que se habla suben más que las otras. Desde donde se mira, subir también las llevaría encima
+ * de la fila de detrás. Adelantándolas esto se quedan delante de su hueco, y lo que llevan apuntado va con ellas.
+ */
+const SE_ADELANTAN = 1.1;
+
 const LA_TABLA: readonly Solido[] = [
   {
     id: 'tablero',
@@ -66,7 +72,7 @@ const LA_TABLA: readonly Solido[] = [
     mide: [ANCHO_DE_NOMBRE, 0.3, ALTO_DE_FILA * 0.82],
     material: 'papel',
     tono: cual % 2 === 0 ? 0.1 : -0.1,
-    aparte: [0, filaDe(nombre) === 'tabla' ? 1.2 : 2.6, 0],
+    aparte: filaDe(nombre) === 'tabla' ? [0, 1.2, 0] : [0, 2.6, SE_ADELANTAN],
     turno: 0.22 + 0.005 * cual,
     impresos: impreso(nombre, 0.85),
   })),
@@ -181,7 +187,7 @@ function chapa(numero: number, pieza: string, en: V3, luz?: number): Solido {
     mide: [2.2, 0.4, 2.2],
     material: 'oro',
     ...(luz === undefined ? {} : { luz }),
-    aparte: [0, 3, 0],
+    aparte: [0, 3, pieza === 'fila-rax' || pieza === 'fila-rsi' ? SE_ADELANTAN : 0],
     turno: 0.45,
     impresos: impreso(`P${String(numero)}`, 0.85),
   };
@@ -196,7 +202,7 @@ const CERO: Solido = {
   mide: [2.2, 0.4, 1.1],
   material: 'dato',
   luz: 0.8,
-  aparte: [0, 3, 0],
+  aparte: [0, 3, SE_ADELANTAN],
   turno: 0.45,
   impresos: impreso('0', 0.85),
 };

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import arbol from '#contenido/laminas/lam-arbol-de-tablas-de-paginas/lamina.ts';
-import { AL_EMPEZAR, bajada } from '#contenido/laminas/lam-arbol-de-tablas-de-paginas/montaje.ts';
+import * as bajada from '#contenido/laminas/lam-arbol-de-tablas-de-paginas/montaje.ts';
 import entrada from '#contenido/laminas/lam-entrada-de-tabla-de-paginas/lamina.ts';
-import { entradas } from '#contenido/laminas/lam-entrada-de-tabla-de-paginas/montaje.ts';
+import * as entradas from '#contenido/laminas/lam-entrada-de-tabla-de-paginas/montaje.ts';
 import { lucesDe } from '#contenido/laminas/lam-entrada-de-tabla-de-paginas/bits.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
-import type { Montaje } from '#dominio/montaje/montaje.ts';
+import type { Montaje, Pose, Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 
 /** Piezas de la lámina sin sólido y sólidos que dicen ser una pieza que no existe. */
 function desparejadas({ piezas }: Lamina, { solidos }: Montaje): readonly string[] {
@@ -17,27 +18,53 @@ function desparejadas({ piezas }: Lamina, { solidos }: Montaje): readonly string
   ];
 }
 
-const PASOS = [0, 1, 2, 3, 4, 5] as const;
-const USOS = ['ninguno', 'leida', 'escrita'] as const;
+/** El reposo y todos los pasos de todos los recorridos, cada uno con la pieza de la que habla. */
+const momentosDe = <R extends string>(recorridos: readonly R[], lamina: Lamina) =>
+  recorridos.flatMap((recorrido) => [
+    { recorrido, paso: null, pieza: undefined },
+    ...(lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? []).map(({ pieza }, paso) => ({
+      recorrido,
+      paso,
+      pieza,
+    })),
+  ]);
+const DE_LA_BAJADA = momentosDe(bajada.RECORRIDOS, arbol);
+const DE_LAS_ENTRADAS = momentosDe(entradas.RECORRIDOS, entrada);
+
+const solido = ({ solidos }: Montaje, id: string): Solido => {
+  const visto = solidos.find((candidato) => candidato.id === id);
+  if (visto === undefined) throw new Error(`No está ${id}`);
+  return visto;
+};
+const encendidos = ({ solidos }: Montaje): number =>
+  solidos.reduce((suma, { copias }) => suma + (copias?.luces?.filter((luz) => luz > 0).length ?? 0), 0);
+
+const ESTRECHA = { ancho: 358, alto: 448 };
+const seVe = (pose: Pose, { en }: Solido): boolean => {
+  const { x, y } = proyectar(camaraDe(pose, ESTRECHA), en);
+  return x > 0 && x < 1 && y > 0 && y < 1;
+};
 
 describe('los montajes de las tablas de páginas', () => {
-  const estados = PASOS.flatMap((paso) => USOS.map((uso) => bajada({ paso, uso })));
-
-  it.each([
-    ['la bajada', arbol, estados],
-    ['las dos entradas', entrada, [entradas]],
-  ] as const)('en %s se dibujan todas las piezas y ninguna otra', (_, lamina, montajes) => {
-    for (const montaje of montajes) expect(desparejadas(lamina, montaje)).toEqual([]);
+  it('conocen los recorridos de sus láminas', () => {
+    expect(bajada.RECORRIDOS).toEqual(arbol.recorridos.map(({ id }) => id));
+    expect(entradas.RECORRIDOS).toEqual(entrada.recorridos.map(({ id }) => id));
   });
 
-  it('ningún sólido repite nombre', () => {
-    for (const { solidos } of [...estados, entradas]) {
-      expect(new Set(solidos.map(({ id }) => id)).size).toBe(solidos.length);
-    }
+  it.each(DE_LA_BAJADA)('la bajada dibuja todas las piezas y ninguna otra: %o', (momento) => {
+    const visto = bajada.montaje(momento);
+    expect(desparejadas(arbol, visto)).toEqual([]);
+    expect(new Set(visto.solidos.map(({ id }) => id)).size).toBe(visto.solidos.length);
+  });
+
+  it.each(DE_LAS_ENTRADAS)('las dos entradas, también: %o', (momento) => {
+    const visto = entradas.montaje(momento);
+    expect(desparejadas(entrada, visto)).toEqual([]);
+    expect(new Set(visto.solidos.map(({ id }) => id)).size).toBe(visto.solidos.length);
   });
 
   it('cada tabla enseña sus 512 líneas y los 64 bits de la que toca', () => {
-    const { solidos } = bajada(AL_EMPEZAR);
+    const { solidos } = bajada.montaje(bajada.INICIAL);
     for (const tabla of ['pml4', 'pdpt', 'pd', 'pt']) {
       const otras = solidos.find(({ id }) => id === `${tabla}/otras`)?.copias;
       expect(otras?.cuantas.reduce((a, b) => a * b)).toBe(512);
@@ -47,13 +74,51 @@ describe('los montajes de las tablas de páginas', () => {
     }
   });
 
-  it('al leer se enciende un bit en cada línea, y al escribir, otro en la última', () => {
-    const encendidos = (uso: (typeof USOS)[number]): number =>
-      bajada({ paso: 5, uso }).solidos.reduce(
-        (suma, { copias }) => suma + (copias?.luces?.filter((luz) => luz > 0).length ?? 0),
-        0,
+  it('al pasar por una línea se enciende un bit en ella, y al escribir, otro en la última', () => {
+    const enCadaPaso = (recorrido: (typeof bajada.RECORRIDOS)[number]): readonly number[] =>
+      DE_LA_BAJADA.filter((momento) => momento.recorrido === recorrido).map((momento) =>
+        encendidos(bajada.montaje(momento)),
       );
-    expect([encendidos('ninguno'), encendidos('leida'), encendidos('escrita')]).toEqual([22, 26, 27]);
+    expect(enCadaPaso('la-bajada')).toEqual([22, 22, 22, 23, 24, 25, 26, 26]);
+    expect(enCadaPaso('los-permisos')).toEqual([22, 23, 24, 25, 26, 27]);
+  });
+
+  it('la ficha dice en cada paso la dirección que se lee, y es la pieza de la que se habla', () => {
+    const fichas = DE_LA_BAJADA.filter(({ paso }) => paso !== null).map((momento) => {
+      const ficha = solido(bajada.montaje(momento), 'ficha');
+      expect(ficha.pieza).toBe(momento.pieza);
+      return ficha.impresos?.[0]?.texto;
+    });
+    const lee = [0x1000 + 170 * 8, 0x4000 + 341 * 8, 0x2000 + 170 * 8, 0x7000 + 344 * 8, 0x9a000 + 16];
+    expect(fichas.slice(0, 7)).toEqual([
+      '0x555555558010',
+      '0x1000',
+      ...lee.map((direccion) => `0x${direccion.toString(16)}`),
+    ]);
+    expect(fichas.slice(7)).toEqual(['W = 1', 'W = 1', 'W = 1', 'W = 1', 'D = 1']);
+  });
+
+  it('en las dos entradas se levanta solo la tarjeta del paso, con sus bits', () => {
+    const quietas = new Map(
+      entradas.montaje(entradas.INICIAL).solidos.map(({ id, en }) => [id, en[1]] as const),
+    );
+    for (const momento of DE_LAS_ENTRADAS) {
+      const levantadas = entradas
+        .montaje(momento)
+        .solidos.filter(({ id, en }) => en[1] > (quietas.get(id) ?? 0));
+      expect(new Set(levantadas.map(({ pieza }) => pieza))).toEqual(
+        new Set(momento.pieza === undefined ? [] : [momento.pieza]),
+      );
+    }
+  });
+
+  it('en una página estrecha se ve la pieza del paso', () => {
+    for (const momento of DE_LA_BAJADA.filter(({ pieza }) => pieza !== undefined))
+      expect(seVe(bajada.poseEstrecha(momento), solido(bajada.montaje(momento), 'ficha'))).toBe(true);
+    for (const momento of DE_LAS_ENTRADAS.filter(({ pieza }) => pieza !== undefined)) {
+      const suya = entradas.montaje(momento).solidos.find(({ pieza }) => pieza === momento.pieza);
+      expect(suya !== undefined && seVe(entradas.poseEstrecha(momento), suya)).toBe(true);
+    }
   });
 
   it('los bits se leen de izquierda a derecha, del de más peso al de menos', () => {

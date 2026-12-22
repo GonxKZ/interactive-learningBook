@@ -1,10 +1,132 @@
 ---
-import EnObras from '#ui/texto/EnObras.astro';
+/**
+ * Una tira de tiempo plegada en la página. Cada pliegue es un hito, puesto a escala: a la izquierda, qué
+ * ocurrió; a la derecha, cuándo, con una marca distinta para la idea, el primer programa, la norma y el año
+ * en que llegó a todo el mundo. Los hilos van de una causa a lo que salió de ella.
+ *
+ * Está impresa entera y se lee sin JavaScript; con él, se despliega al llegar a ella.
+ */
+import type { Momento } from '#dominio/hipergrafo/hipergrafo.ts';
+import { alcanceDe } from './alcance.ts';
+import { prepararCronologia } from './cronologias.ts';
+import type { Fila } from './cronologias.ts';
+import Hito from './en-linea/Hito.astro';
 
 interface Props {
   hitos: readonly string[];
 }
-const { hitos } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const cronologia = alcance === null ? null : prepararCronologia(alcance, Astro.props.hitos);
+
+const QUE_PASO: Readonly<Record<Momento, string>> = {
+  invencion: 'se inventa',
+  implementacion: 'funciona por primera vez',
+  norma: 'se hace norma',
+  popularizacion: 'llega a todo el mundo',
+};
+/** «1960, se inventa; 1995, llega a todo el mundo.» Los años repetidos se dicen una vez. */
+function cuando({ hito, marcas }: Fila): string {
+  const momentos = marcas.flatMap(({ momento, anio }) =>
+    momento === null ? [] : [`${anio}, ${QUE_PASO[momento]}`],
+  );
+  return momentos.length === 0 ? String(hito.anio) : momentos.join('; ');
+}
+const parte = (x: number): string => `${Math.round(x * 1000) / 10}%`;
+const otros = cronologia?.otros.flatMap(({ hitos }) => hitos) ?? [];
+/** Si son pocos, se nombran; si no, se cuentan. */
+const seNombran = otros.length <= 5;
+const momentosUsados = new Set(
+  cronologia?.filas.flatMap(({ marcas }) => marcas.map(({ momento }) => momento)) ?? [],
+);
 ---
 
-<EnObras frase="Aquí irá una línea del tiempo que todavía se está dibujando." data-hitos={hitos.join(' ')} />
+{cronologia !== null && (
+  <ed-cronologia>
+    <figure class="ed-cronologia" aria-label={`Cronología de ${cronologia.desde} a ${cronologia.hasta}`}>
+      <div class="ed-crono-eje" aria-hidden="true">
+        <span class="ed-crono-tiempo">
+          {cronologia.anios.map(({ anio, x }) => (
+            <span class="ed-crono-anio" style={`--x: ${parte(x)}`}>
+              {anio}
+            </span>
+          ))}
+        </span>
+      </div>
+      <ol class="ed-crono-filas">
+        {cronologia.filas.map((fila) => (
+          <li class="ed-crono-fila">
+            <div class="ed-crono-que">
+              <p class="ed-crono-cuando">{cuando(fila)}</p>
+              <p class="ed-crono-titulo">
+                <Hito id={fila.hito.id}>{fila.hito.titulo}</Hito>
+              </p>
+            </div>
+            <span class="ed-crono-tiempo" aria-hidden="true">
+              {cronologia.anios.map(({ x }) => (
+                <span class="ed-crono-raya" style={`--x: ${parte(x)}`} />
+              ))}
+              <svg class="ed-crono-hilos" viewBox="0 0 100 100" preserveAspectRatio="none">
+                {fila.hilos.map(({ desde, hasta, tramo }) => (
+                  <path
+                    d={`M${desde * 100} ${tramo === 'sale' ? 50 : 0}L${hasta * 100} ${tramo === 'llega' ? 50 : 100}`}
+                  />
+                ))}
+              </svg>
+              {fila.marcas.length > 1 && (
+                <span
+                  class="ed-crono-tramo"
+                  style={`--x: ${parte(fila.marcas[0]?.x ?? 0)}; --hasta: ${parte(fila.marcas.at(-1)?.x ?? 0)}`}
+                />
+              )}
+              {fila.marcas.map(({ momento, x }) => (
+                <span class="ed-crono-marca" data-momento={momento ?? 'anio'} style={`--x: ${parte(x)}`} />
+              ))}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {otros.length > 0 && (
+        <div class="ed-crono-mientras">
+          <p class="ed-crono-que">
+            {seNombran ? 'Mientras tanto:' : `El libro cuenta otros ${otros.length} momentos de esos años.`}
+          </p>
+          <span class="ed-crono-tiempo" aria-hidden="true">
+            {cronologia.otros.map(({ x, hitos }) => (
+              <span class="ed-crono-otros" style={`--x: ${parte(x)}; --cuantos: ${hitos.length}`} />
+            ))}
+            {cronologia.anios.map(({ anio, x }) => (
+              <span class="ed-crono-anio" style={`--x: ${parte(x)}`}>
+                {anio}
+              </span>
+            ))}
+          </span>
+          {seNombran && (
+            <ul class="ed-crono-nombrados">
+              {otros.map(({ id, anio, titulo }) => (
+                <li>
+                  {anio}. <Hito id={id}>{titulo}</Hito>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {momentosUsados.size > 1 && (
+        <figcaption class="ed-crono-clave">
+          {Object.entries(QUE_PASO).map(
+            ([momento, que]) =>
+              [...momentosUsados].some((usado) => usado === momento) && (
+                <span>
+                  <span class="ed-crono-marca" data-momento={momento} aria-hidden="true" /> {que}
+                </span>
+              ),
+          )}
+        </figcaption>
+      )}
+    </figure>
+  </ed-cronologia>
+)}
+
+<script>
+  import './cliente/cronologia.ts';
+</script>

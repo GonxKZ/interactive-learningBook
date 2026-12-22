@@ -6,6 +6,7 @@
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import type { IdMotor } from '#dominio/compartido/identificadores.ts';
+import EnObras from '#ui/texto/EnObras.astro';
 import papel from '../libro/papel/papel.css?inline';
 import estilos from './banco.css?inline';
 import { Banco } from './Banco.tsx';
@@ -37,6 +38,7 @@ const pintado =
 ---
 
 {hojas.length > 0 && <style is:inline set:html={hojas.join('\n')} />}
+{registrada === null && <EnObras frase="Aquí irá un simulador que ya funciona por dentro y todavía no tiene dibujo." />}
 <figure class="banco-marco" data-mesa={mesa} data-escena={escena} hidden={registrada === null}>
   {registrada !== null && (
     <>

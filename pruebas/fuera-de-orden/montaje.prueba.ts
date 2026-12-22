@@ -16,16 +16,32 @@ const ESTADOS = RECORRIDOS.flatMap((recorrido): readonly Estado[] =>
   [null, ...pasosDe(recorrido).keys()].map((paso) => ({ recorrido, paso })),
 );
 
+/** 0 con la lámina cerrada y 1 con todas las piezas apartadas. */
+const DESPIECES = [0, 1] as const;
+type Despiece = (typeof DESPIECES)[number];
+
 /** Las ocho esquinas de lo que ocupa, contando desde la primera copia hasta la última. */
-function esquinas(solido: Solido): readonly V3[] {
+function esquinas(solido: Solido, abierta: Despiece): readonly V3[] {
   if (!('mide' in solido)) return [solido.en];
-  const { en, mide, copias } = solido;
+  const { en, mide, copias, aparte = [0, 0, 0] } = solido;
   const lado = (eje: 0 | 1 | 2): readonly [number, number] => {
-    const desde = en[eje] - (eje === 1 ? 0 : mide[eje] / 2);
+    const desde = en[eje] + aparte[eje] * abierta - (eje === 1 ? 0 : mide[eje] / 2);
     const copiado = ((copias?.cuantas[eje] ?? 1) - 1) * (copias?.paso[eje] ?? 0);
     return [desde, desde + mide[eje] + copiado];
   };
   return lado(0).flatMap((x) => lado(1).flatMap((y) => lado(2).map((z): V3 => [x, y, z])));
+}
+
+/** El motor acerca la lámina un 5 % al levantarla del papel. */
+const AL_LEVANTARLA = 0.95;
+
+/** Si dos sólidos comparten sitio visto desde arriba y el primero no está por encima del segundo. */
+function sePisan(uno: Solido, otro: Solido, abierta: Despiece): boolean {
+  const [a, b] = [esquinas(uno, abierta), esquinas(otro, abierta)];
+  const coincide = (eje: 0 | 2): boolean =>
+    Math.min(...a.map((v) => v[eje])) < Math.max(...b.map((v) => v[eje])) &&
+    Math.min(...b.map((v) => v[eje])) < Math.max(...a.map((v) => v[eje]));
+  return coincide(0) && coincide(2) && Math.min(...a.map((v) => v[1])) < Math.max(...b.map((v) => v[1]));
 }
 
 const solido = (estado: Estado, id: string): Solido | undefined =>
@@ -63,15 +79,26 @@ describe.each(ESTADOS)('$recorrido, paso $paso', (estado) => {
     { ancho: 390, alto: 620 },
     { ancho: 1200, alto: 900 },
     { ancho: 1440, alto: 900 },
-  ])('nada se sale de un marco de $ancho por $alto', (marco) => {
-    const camara = camaraDe(pose, marco);
+  ])('nada se sale de un marco de $ancho por $alto, ni cerrada ni abierta', (marco) => {
+    const camara = camaraDe({ ...pose, distancia: pose.distancia * AL_LEVANTARLA }, marco);
     const fuera = solidos.filter((cada) =>
-      esquinas(cada).some((esquina) => {
+      DESPIECES.flatMap((abierta) => esquinas(cada, abierta)).some((esquina) => {
         const { x, y } = proyectar(camara, esquina);
         return x < 0 || x > 1 || y < 0 || y > 1;
       }),
     );
     expect(fuera.map(({ id }) => id)).toEqual([]);
+  });
+
+  test('ninguna instrucción se queda dentro de una pieza, ni cerrada ni abierta', () => {
+    const instrucciones = solidos.filter(({ id }) => id === 'instruccion' || id.startsWith('otra-'));
+    const piezas = solidos.filter((cada) => !instrucciones.includes(cada));
+    const tapadas = DESPIECES.flatMap((abierta) =>
+      instrucciones.flatMap((una) =>
+        piezas.filter((pieza) => sePisan(una, pieza, abierta)).map(({ id }) => `${una.id} en ${id}`),
+      ),
+    );
+    expect(tapadas).toEqual([]);
   });
 
   test('la instrucción pertenece a la pieza en la que está', () => {

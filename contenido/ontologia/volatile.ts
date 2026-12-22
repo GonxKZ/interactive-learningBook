@@ -2,7 +2,7 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'volatile',
-  nombre: '`volatile`',
+  nombre: 'volatile',
   ingles: 'volatile',
   variantes: [],
   necesidad:

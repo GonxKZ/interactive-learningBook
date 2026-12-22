@@ -21,7 +21,7 @@
   }
 
   /* A la medida de la página solo si el navegador sabe partir palabras: si no, quedarían ríos blancos. */
-  @media (min-width: 40rem) {
+  @media (min-width: 40rem) and (min-height: 32.01rem) {
     html[data-parte-palabras] .paginas > p {
       text-align: justify;
     }
@@ -63,12 +63,12 @@
   .paginas > :is(figure:not(.codigo, .salida), blockquote),
   .paginas li,
   .paginas tr,
-  .paginas > pre:not(:has(.line:nth-of-type(10))) {
+  .paginas pre.astro-code:not(:has(.line:nth-of-type(7))) {
     break-inside: avoid;
   }
 
   /* Al margen va entera. En un teléfono es un párrafo más y puede seguir en la página siguiente. */
-  @media (min-width: 40rem) {
+  @media (min-width: 40rem) and (min-height: 32.01rem) {
     .paginas > [data-hueco='margen'] {
       break-inside: avoid;
     }
@@ -128,19 +128,19 @@
   }
 
   /* En un libro no hay barras de desplazamiento: un listado que no cabe a lo ancho sigue en la línea de debajo. */
-  .paginas > pre.astro-code {
+  .paginas pre.astro-code {
     padding: calc(var(--renglon) / 4) 0;
     border-block: var(--trazo) solid var(--linea-firme);
     border-radius: 0;
-    overflow: visible;
-    /* Shiki escribe el suyo en el propio elemento. */
+    /* Shiki escribe los suyos en el propio elemento. Con `auto`, un listado largo no se partiría: se cortaría. */
+    overflow: visible !important;
     background: none !important;
     font-size: 0.8em;
     line-height: 1.5;
     text-wrap: wrap;
     overflow-wrap: anywhere;
-    orphans: 4;
-    widows: 4;
+    orphans: 3;
+    widows: 3;
   }
 
   /* Dentro de una frase, el código es solo otra letra. Sin alto propio: no separa el renglón de los demás. */
@@ -460,6 +460,19 @@
     block-size: 1em;
     margin-block-start: 0.3em;
   }
+
+  /* En papel, la portadilla y el índice van en la misma hoja, y el texto empieza en la siguiente. */
+  @media print {
+    .portadilla,
+    .guion {
+      min-block-size: auto;
+      break-after: auto;
+    }
+
+    .guion {
+      break-after: page;
+    }
+  }
 }
 
 /* Los componentes ya hechos, impresos: sin cajas, sin esquinas redondas y sin botones. */
@@ -477,7 +490,7 @@
     --fondo: var(--papel);
   }
 
-  .paginas :is(.codigo, .salida):not(:has(:is(.linea, .sl):nth-child(10))) :is(.codigo-marco, .salida-marco) {
+  .paginas :is(.codigo, .salida):not(:has(:is(.linea, .sl):nth-child(7))) :is(.codigo-marco, .salida-marco) {
     break-inside: avoid;
   }
 
@@ -584,7 +597,7 @@
     font: 600 1em / 1.35 var(--letra-prosa);
   }
 
-  @media (min-width: 40rem) {
+  @media (min-width: 40rem) and (min-height: 32.01rem) {
     .paginas > .ed-nota[data-hueco='margen']:has(+ p + p) {
       float: inline-end;
       clear: inline-end;
@@ -626,7 +639,7 @@
     break-after: avoid;
   }
 
-  .paginas .ed-predice-opciones {
+  .paginas :is(.ed-predice-pregunta, .ed-predice-opciones) {
     break-inside: avoid;
   }
 
@@ -721,6 +734,7 @@
     min-inline-size: 0;
     padding: 0.4em 0.7em 0.4em 0;
     position: static;
+    vertical-align: baseline;
     max-inline-size: none;
     background: none;
     box-shadow: none;
@@ -748,15 +762,35 @@
   }
 
   /*
-   * En un teléfono, una tabla ancha se lee fila a fila: cada una es una ficha con el nombre de la columna
-   * delante de cada dato. Así no hay que llevarla de lado y puede partirse entre dos páginas.
+   * En una página estrecha, una tabla ancha se lee fila a fila: cada una es una ficha con el nombre de la
+   * columna delante de cada dato. Así no hay que llevarla de lado y puede partirse entre dos páginas.
    */
-  @media screen and (max-width: 39.99rem) {
-    .paginas :is(.tabla, .ed-comparativa-marco):has([data-estrecha]) {
-      overflow: visible;
-      background: none;
+  .paginas :is(.tabla, .ed-comparativa-marco):has([data-estrecha]) {
+    overflow: visible;
+    background: none;
+  }
+
+  /* Dentro de una comparativa, `.tabla` no tiene caja, y sin caja no hay ancho que mirar. */
+  .paginas :is(.tabla:not(.ed-comparativa *), .ed-comparativa-marco) {
+    container: tabla / inline-size;
+  }
+
+  /* La que tiene tantas columnas que no cabe ni en una página ancha va con letra menor. */
+  @container tabla (min-width: 24.01rem) {
+    .paginas table[data-ancha] {
+      font-size: 0.74em;
     }
 
+    .paginas table[data-ancha] :is(th, td) {
+      padding-inline-end: 0.5em;
+    }
+
+    .paginas table[data-ancha] :is(th, td) .entero > code {
+      white-space: normal;
+    }
+  }
+
+  @container tabla (max-width: 24rem) {
     .paginas [data-estrecha='fichas'],
     .paginas [data-estrecha='fichas'] :is(tbody, tr, th, td) {
       display: block;
@@ -816,6 +850,45 @@
       max-inline-size: 100%;
       white-space: normal;
     }
+  }
+
+  @container hojas (max-width: 19.5rem) {
+    .temario > li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .temario .entero {
+      white-space: normal;
+    }
+  }
+
+  /* La que cabe con la letra de siempre deja de caber si quien lee la agranda: también se lee por filas. */
+  @container tabla (max-width: 16.8rem) {
+    .paginas [data-estrecha='cabe'],
+    .paginas [data-estrecha='cabe'] :is(tbody, tr, th, td) {
+      display: block;
+      min-inline-size: 0;
+    }
+
+    .paginas [data-estrecha='cabe'] thead:not(:has(button)) {
+      display: none;
+    }
+
+    .paginas [data-estrecha='cabe'] td[data-columna]::before {
+      content: attr(data-columna) ': ';
+      color: var(--tinta-secundaria);
+      font-style: italic;
+    }
+
+    .paginas [data-estrecha='cabe'] .entero > code {
+      max-inline-size: 100%;
+      white-space: normal;
+    }
+  }
+
+  /* Una fórmula que no cabe sigue debajo, partida tras un signo, como se haría a mano. */
+  .paginas .katex-display > .katex {
+    white-space: normal;
   }
 
   /* Las obras citadas cierran el capítulo, también en pantalla. */

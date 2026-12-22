@@ -1,0 +1,20 @@
+{
+  "id": "sin-sistema-operativo/tabla-sin-const",
+  "titulo": "Una tabla de 4096 bytes, con const y sin const",
+  "archivos": ["cuadrados.c"],
+  "pasos": [
+    {
+      "id": "sin-const",
+      "titulo": "Tal como está escrita",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c cuadrados.c && llvm-size -A cuadrados.o | grep -E '^\\.(text|rodata|data) ' | awk '{ print $1 \": \" $2 \" bytes\" }'",
+      "espera": { "clase": "exito", "salida": { "contiene": ".data: 4096 bytes" } }
+    },
+    {
+      "id": "con-const",
+      "titulo": "Con const delante",
+      "orden": "sed 's/^int cuadrados/const int cuadrados/' cuadrados.c > fijos.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c fijos.c && llvm-size -A fijos.o | grep -E '^\\.(text|rodata|data) ' | awk '{ print $1 \": \" $2 \" bytes\" }'",
+      "espera": { "clase": "exito", "salida": { "contiene": ".rodata: 4096 bytes" } }
+    }
+  ],
+  "determinista": true
+}

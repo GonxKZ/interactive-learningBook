@@ -1,0 +1,41 @@
+{
+  "id": "sin-sistema-operativo/cabeceras-de-cpp",
+  "huella": "47420242744e1936523cc8e622ca4a8ec8c9b3e2e806316a290559a45263bdc5",
+  "huellas": {
+    "manifiesto": "5fac463d6aeae2cbc9978e997b7e1bed0285fe09f4fd9921137f5f4bbd1a2cfa",
+    "archivos": [
+      {
+        "nombre": "buscar.cpp",
+        "huella": "4b7a65e5ef5092836631544c5b1e038ce8ebeb3e8a6950773d22e553c7c89802"
+      },
+      {
+        "nombre": "texto.cpp",
+        "huella": "66945d5c6ab3012bbc46e1a6c1995573594e174085f324792e9478c3e34fda3f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:00:08.859Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "optional",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -ffreestanding -c buscar.cpp && echo \"compila; le falta: $(nm -u buscar.o | grep . || echo 'nada')\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila; le falta: nada\n",
+      "errores": ""
+    },
+    {
+      "id": "string",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -ffreestanding -fmax-errors=1 -c texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from /usr/include/c++/15/string:40,\n                 from texto.cpp:1:\n/usr/include/c++/15/bits/requires_hosted.h:34:4: error: #error \"This header is not available in freestanding mode.\"\n   34 | #  error \"This header is not available in freestanding mode.\"\n      |    ^~~~~\ncompilation terminated due to -fmax-errors=1.\n"
+    }
+  ]
+}

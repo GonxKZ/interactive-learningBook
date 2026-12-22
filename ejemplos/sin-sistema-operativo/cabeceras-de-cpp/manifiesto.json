@@ -1,0 +1,20 @@
+{
+  "id": "sin-sistema-operativo/cabeceras-de-cpp",
+  "titulo": "Qué parte de la biblioteca de C++ queda sin sistema operativo",
+  "archivos": ["buscar.cpp", "texto.cpp"],
+  "pasos": [
+    {
+      "id": "optional",
+      "titulo": "optional y array, con GCC en modo autónomo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -ffreestanding -c buscar.cpp && echo \"compila; le falta: $(nm -u buscar.o | grep . || echo 'nada')\"",
+      "espera": { "clase": "exito", "salida": { "contiene": "le falta: nada" } }
+    },
+    {
+      "id": "string",
+      "titulo": "string, con GCC en modo autónomo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -ffreestanding -fmax-errors=1 -c texto.cpp",
+      "espera": { "clase": "no-compila", "diagnostico": "This header is not available in freestanding mode." }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,57 @@
+{
+  "id": "sin-sistema-operativo/cabeceras",
+  "huella": "6fe18e78b6f503e55fcb2fcbd1ff777630c099f7a1547c04c3b06a7700e2eca1",
+  "huellas": {
+    "manifiesto": "b10491c7a0965616a2c0f0e1acbd7325b9998c51b4a858ebe77ebbb1fb9b0dda",
+    "archivos": [
+      {
+        "nombre": "enteros.c",
+        "huella": "cac17619dcd5d2ddab473b22dc4192aa78ac5f64ac80abb5a9ecce1cc9e683f4"
+      },
+      {
+        "nombre": "textos.c",
+        "huella": "08838cbdf16960e03f3f1eb21af7726755ab5335a59e666b91bfb9df5ed3df76"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:17.948Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "quien-soy",
+      "orden": "for modo in '' -ffreestanding; do echo \"clang $modo: $(clang --target=thumbv7em-none-eabi -std=c23 $modo -dM -E -x c /dev/null | grep STDC_HOSTED)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang : #define __STDC_HOSTED__ 1\nclang -ffreestanding: #define __STDC_HOSTED__ 0\n",
+      "errores": ""
+    },
+    {
+      "id": "enteros",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -ffreestanding -c enteros.c && echo 'compila'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "textos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -ffreestanding -c textos.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "textos.c:1:10: fatal error: 'string.h' file not found\n    1 | #include <string.h>\n      |          ^~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "una-a-una",
+      "orden": "for h in float iso646 limits stdalign stdarg stdbit stdbool stddef stdint stdnoreturn string; do echo \"#include <$h.h>\" > una.c; clang --target=thumbv7em-none-eabi -std=c23 -ffreestanding -fsyntax-only una.c 2> /dev/null && echo \"$h.h: la trae Clang\" || echo \"$h.h: falta\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "float.h: la trae Clang\niso646.h: la trae Clang\nlimits.h: la trae Clang\nstdalign.h: la trae Clang\nstdarg.h: la trae Clang\nstdbit.h: falta\nstdbool.h: la trae Clang\nstddef.h: la trae Clang\nstdint.h: la trae Clang\nstdnoreturn.h: la trae Clang\nstring.h: falta\n",
+      "errores": ""
+    }
+  ]
+}

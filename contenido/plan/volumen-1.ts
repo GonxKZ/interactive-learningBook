@@ -2936,7 +2936,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'el-memcpy-que-nadie-pidio',
       compromiso:
-        'Por qué una función que solo copia una estructura de 256 bytes, compilada con Clang 21 para Cortex-M4 sin biblioteca estándar, no enlaza («undefined symbol: __aeabi_memcpy») aunque el programa nunca llame a `memcpy`.',
+        'Por qué una función que solo copia una estructura de 256 bytes, compilada con Clang 21 para Cortex-M4 sin biblioteca estándar, no enlaza («undefined symbol: __aeabi_memcpy4») aunque el programa nunca llame a `memcpy`.',
     },
     {
       id: 'lo-que-hace-un-sistema-operativo',
@@ -2956,7 +2956,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'lo-que-el-compilador-da-por-hecho',
       compromiso:
-        'Qué funciones da por hechas el compilador aunque no haya biblioteca (`memcpy`, `memset` y las funciones de ayuda de la ABI de Arm, como `__aeabi_memcpy`) y quién tiene que escribirlas.',
+        'Qué funciones da por hechas el compilador aunque no haya biblioteca (`memcpy`, `memset` y las funciones de ayuda de la ABI de Arm, como `__aeabi_memcpy4`) y quién tiene que escribirlas.',
     },
     {
       id: 'autonomo-en-cpp-y-en-rust',
@@ -2976,7 +2976,7 @@ const sinSistemaOperativo = planificar({
     {
       id: 'bit-banding',
       compromiso:
-        'Qué es el bit-banding del Cortex-M4, que da a cada bit de ciertas zonas su propia palabra de dirección para cambiarlo sin leer, modificar y escribir la palabra entera.',
+        'Qué es el bit-banding del Cortex-M4, que da a cada bit de ciertas zonas una palabra propia, y por qué escribir en ella cambia el bit sin dejar sitio a una interrupción aunque el hardware siga leyendo y escribiendo la palabra entera.',
     },
     {
       id: 'mpu',
@@ -3010,23 +3010,27 @@ const sinSistemaOperativo = planificar({
   ],
   fuentes: [
     '04-especificacion-2024-wg14-c23-n3220',
-    'arm-2010-cortex-m4-dgug',
-    'st-2020-pm0214-stm32-cortex-m4',
+    '07-spec-2018-wg14-c17-n2310',
+    '07-spec-2020-wg21-cpp20-n4861',
+    '07-spec-2023-wg21-cpp23-n4950',
+    '07-spec-2026-wg21-cpp26-n5050',
     '07-spec-2006-iso-tr18015',
-    'rust-2026-embedonomicon',
-  ],
-  lecturas: [
     'wg21-2019-p0829r4-freestanding',
     'wg21-2022-p1642r11-freestanding-easy',
     'wg21-2023-p2338r4-freestanding-char-clib',
     'wg21-2023-p2407r5-freestanding-partial-classes',
     'wg21-2024-p2976r1-freestanding-algorithms',
-    'rust-2026-embedded-book',
+    'arm-2010-cortex-m4-dgug',
+    'arm-2026-aapcs32',
+    'system-v-2025-amd64-psabi',
+    'st-2020-pm0214-stm32-cortex-m4',
+    'rust-2026-embedonomicon',
     'cpq-2026-bare-metal-guide',
     'brown-2016-discovering-stm32',
     'valvano-2014-ebook-c02-fundamental-concepts',
     'lee-seshia-2025-embedded-systems-2ed',
   ],
+  lecturas: ['rust-2026-embedded-book'],
 });
 
 const arranqueSinSistema = planificar({

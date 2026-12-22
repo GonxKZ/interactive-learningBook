@@ -1,0 +1,30 @@
+{
+  "id": "sin-sistema-operativo/un-bit",
+  "huella": "e3a62fb283df79f2a2eeaf3679b7244f0a24702dbb9bd36d947f30a06c89dacb",
+  "huellas": {
+    "manifiesto": "9ef96d9fa2524e13882009007f19b86b32bf9353ae12f60ba4efc62ddd7f587a",
+    "archivos": [
+      {
+        "nombre": "bandera.c",
+        "huella": "0475f8b837a26cc1d0880dac06560e7b31ea0ac72300ea135bfd2b9e1876097d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:00:12.458Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c bandera.c && llvm-objdump -d --no-show-raw-insn bandera.o | tail -n +6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000 <encender_en_la_palabra>:\n       0:      \tmovw\tr0, #0x100\n       4:      \tmovt\tr0, #0x2000\n       8:      \tldr\tr1, [r0]\n       a:      \torr\tr1, r1, #0x20\n       e:      \tstr\tr1, [r0]\n      10:      \tbx\tlr\n\n00000012 <encender_en_el_alias>:\n      12:      \tmovw\tr0, #0x2014\n      16:      \tmovt\tr0, #0x2200\n      1a:      \tmovs\tr1, #0x1\n      1c:      \tstr\tr1, [r0]\n      1e:      \tbx\tlr\n",
+      "errores": ""
+    }
+  ]
+}

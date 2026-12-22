@@ -1,0 +1,71 @@
+{
+  "id": "sin-sistema-operativo/pantalla-en-la-pila",
+  "titulo": "Una pantalla en la pila que pisa una partícula sin que nadie avise",
+  "archivos": [
+    "dibujar.c",
+    "principal.c",
+    "caja.h",
+    "enviar.c",
+    "arranque.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt",
+    "traza-pila-abajo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "linux",
+      "titulo": "En este ordenador: cuántas partículas se han parado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 principal.c dibujar.c enviar.c -o caja && ./caja; echo \"quietas: $?\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quietas: 0"
+        }
+      }
+    },
+    {
+      "id": "chip",
+      "titulo": "En un Cortex-M4 emulado con 8 KiB de SRAM: cuántas se han parado y qué queda de la última",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld principal.c dibujar.c enviar.c arranque.c -o caja.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quietas, en 0x20000800: 0x1"
+        }
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Lo que dicen las herramientas que ocupa",
+      "orden": "llvm-size caja.elf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2052"
+        }
+      }
+    },
+    {
+      "id": "marco",
+      "titulo": "Pedir a Clang que avise de las funciones que gastan mucha pila",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -Wframe-larger-than=1024 -c dibujar.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "stack frame size"
+      }
+    },
+    {
+      "id": "pila-abajo",
+      "titulo": "El mismo programa con la pila en la parte de abajo de la SRAM y la caja encima",
+      "orden": "sed -e 's/ORIGIN = 0x20000000, LENGTH = 8K/ORIGIN = 0x200017F8, LENGTH = 8K - 6136/' -e 's/ORIGIN(SRAM) + LENGTH(SRAM)/ORIGIN(SRAM)/' enlazado.ld > abajo.ld && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,abajo.ld principal.c dibujar.c enviar.c arranque.c -o abajo.elf && head -n 1 traza-pila-abajo.txt | sha256sum --check --quiet && tail -n +2 traza-pila-abajo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fallo al tocar 0x1ffffff0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

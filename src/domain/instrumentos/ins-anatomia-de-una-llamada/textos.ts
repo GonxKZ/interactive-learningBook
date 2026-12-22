@@ -1,6 +1,6 @@
 /** Lo que se dice de cada paso, antes y después de darlo. */
 import { codigoDe } from './maquina.ts';
-import type { Estado, Hecho, Peticion, Registro, Tarea } from './maquina.ts';
+import type { Estado, Hecho, Peticion, RegistroDeDatos, Tarea } from './maquina.ts';
 
 /** Un número como se escribe en el libro, con su signo menos y no con un guion. */
 export const enTexto = (numero: number): string => (numero < 0 ? `−${-numero}` : String(numero));
@@ -43,7 +43,7 @@ const LLAMADAS: Readonly<Record<Peticion, string>> = {
 
 const PETICIONES: Readonly<Record<number, string>> = { 1: '`write`', 39: '`getpid`', 60: '`exit`' };
 
-function contarCarga(registro: Registro, valor: number): string {
+function contarCarga(registro: RegistroDeDatos, valor: number): string {
   switch (registro) {
     case 'rax': {
       const peticion = PETICIONES[valor];
@@ -55,8 +55,8 @@ function contarCarga(registro: Registro, valor: number): string {
         : `El programa pone ${valor} en \`rdi\`. Es el descriptor por el que quiere escribir.`;
     case 'rsi':
       return `El programa pone ${enHexadecimal(valor)} en \`rsi\`. Es la dirección de lo que quiere escribir.`;
-    default:
-      return `El programa pone ${valor} en \`${registro}\`. Son los bytes que hay que escribir.`;
+    case 'rdx':
+      return `El programa pone ${valor} en \`rdx\`. Son los bytes que hay que escribir.`;
   }
 }
 

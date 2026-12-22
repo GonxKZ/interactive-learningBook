@@ -20,6 +20,8 @@ export interface Configuracion {
 
 export const REGISTROS = ['rax', 'rdi', 'rsi', 'rdx', 'rcx', 'r11'] as const;
 export type Registro = (typeof REGISTROS)[number];
+/** Los que rellena el programa. A `rcx` y `r11` los pisa `syscall`. */
+export type RegistroDeDatos = Exclude<Registro, 'rcx' | 'r11'>;
 export type Registros = Readonly<Record<Registro, number>>;
 
 /** Lo que hará el núcleo en su siguiente paso. */
@@ -57,7 +59,7 @@ export interface Estado {
 }
 
 export type Hecho =
-  | { readonly tipo: 'carga'; readonly registro: Registro; readonly valor: number }
+  | { readonly tipo: 'carga'; readonly registro: RegistroDeDatos; readonly valor: number }
   | { readonly tipo: 'cruza'; readonly vuelta: number }
   | { readonly tipo: 'guarda' | 'restaura' }
   | { readonly tipo: 'encuentra-la-funcion'; readonly numero: number; readonly peticion: Peticion }
@@ -111,10 +113,10 @@ export interface Instruccion {
   readonly texto: string;
   readonly bytes: number;
   /** Lo que deja en un registro; `null` en la que cruza. */
-  readonly carga: { readonly registro: Registro; readonly valor: number } | null;
+  readonly carga: { readonly registro: RegistroDeDatos; readonly valor: number } | null;
 }
 
-const poner = (registro: 'rax' | 'rdi' | 'rdx', corto: string, valor: number): Instruccion => ({
+const poner = (registro: RegistroDeDatos, corto: string, valor: number): Instruccion => ({
   texto: `movl $${valor}, %${corto}`,
   bytes: 5,
   carga: { registro, valor },

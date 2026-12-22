@@ -10,7 +10,7 @@
  *
  * Una unidad son diez nanómetros. La línea de bit va hacia la derecha y las de palabra vienen hacia quien mira.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso, SinCambio } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { DESVIO_AL_REPARTIR } from '#dominio/mundo/banco-ddr3.ts';
@@ -75,10 +75,8 @@ export const PASOS = {
   ],
 } as const satisfies Readonly<Record<string, readonly EstadoDeCelda[]>>;
 
-export const estadoDelPaso = ((recorrido, paso) => {
-  const pasos: readonly EstadoDeCelda[] = PASOS[suRecorrido(PASOS, recorrido)];
-  return pasos[paso] ?? REPOSO;
-}) satisfies EstadoDelPaso<EstadoDeCelda>;
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<EstadoDeCelda>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<EstadoDeCelda>;
 
 export const SIN_CAMBIO: SinCambio = {
   comparar:

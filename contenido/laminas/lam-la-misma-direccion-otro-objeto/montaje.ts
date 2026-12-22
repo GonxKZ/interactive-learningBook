@@ -8,7 +8,7 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es medio centímetro de papel.
  */
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
@@ -32,7 +32,7 @@ const MOMENTO_DEL_PASO = {
 export const estadoDelPaso = ((recorrido, paso) => {
   const suyo = suRecorrido(MOMENTO_DEL_PASO, recorrido);
   return {
-    momento: MOMENTO_DEL_PASO[suyo][paso] ?? REPOSO.momento,
+    momento: suPaso<Momento>(MOMENTO_DEL_PASO[suyo], paso),
     conGeneracion: suyo === 'con-generacion',
   };
 }) satisfies EstadoDelPaso<Estado>;

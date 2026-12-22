@@ -22,8 +22,6 @@ export interface EstadoDeDram {
   readonly bit: number;
   /** El dato que tiene cada chip en sus patas, de 0 a 1. */
   readonly chips?: readonly number[];
-  /** Ancho con el que se dibuja la fila abierta vista de lejos, en metros. De cerca manda el suyo. */
-  readonly grosorDeFila?: number;
 }
 
 /** Donde cae el primer bit de la letra que se sigue. */
@@ -264,7 +262,7 @@ function chip(i: number, luz: number): Solido[] {
       {
         id: `pistillos-${i}-${lado}`,
         pieza: 'modulo',
-        ejemplar: String(i),
+
         forma: 'cilindro',
         en: [x0, CARA, z - 4.8],
         mide: [0.42, 0.025, 0.42],
@@ -285,7 +283,7 @@ function chip(i: number, luz: number): Solido[] {
     ]),
     {
       id: `sustrato-${i}`,
-      luz,
+      luz: luz * 0.35,
       pieza: 'chip',
       ejemplar: String(i),
       forma: 'caja',
@@ -395,23 +393,24 @@ function chip(i: number, luz: number): Solido[] {
 }
 
 /** La fila abierta vista desde el chip: un hilo de luz de lado a lado del banco. */
-function filaEncendida({ abre, fila, grosorDeFila = 0 }: EstadoDeDram): Solido[] {
-  if (abre === 0 || grosorDeFila <= ANCHO_DE_FILA) return [];
+function filaEncendida({ abre, fila }: EstadoDeDram): Solido[] {
+  if (abre === 0) return [];
   const z = enTeselaZ(ABIERTA.subarray) + (((fila + 0.5) * PASO.z) / 1000 - LARGO.z / 2) / 100;
   return [
     {
       id: 'fila-en-el-chip',
       pieza: 'fila',
+      ejemplar: String(CHIP_ABIERTO),
       forma: 'caja',
       en: [
         CHIPS_X[CHIP_ABIERTO] + BANCO_ABIERTO.x,
-        SILICIO + DADO.alto + 0.012,
+        SILICIO + DADO.alto + 0.013,
         CHIP_Z + BANCO_ABIERTO.z + z / 10,
       ],
-      mide: [ANCHO_BANCO / 10, 0.004, grosorDeFila * 1000],
-      canto: 0.0005,
+      mide: [ANCHO_BANCO / 10, ALTO_DE_FILA * 1e3, ANCHO_DE_FILA * 1e3],
       material: 'tungsteno',
       luz: abre,
+      minimo: 2.5,
       ...CAPAS.dado,
     },
   ];
@@ -499,9 +498,13 @@ export function banco(estado: EstadoDeDram): Montaje {
               id: 'fila-abierta',
               pieza: 'fila',
               forma: 'caja',
-              en: [0, T.alto + 0.01, z],
-              mide: [ANCHO_BANCO, 0.012, Math.max(0.026, (estado.grosorDeFila ?? 0) * 1e4)],
-              canto: 0.002,
+              en: [
+                0,
+                T.alto + 0.01 - 0.0007,
+                z + (((estado.fila + 0.5) * PASO.z) / 1000 - LARGO.z / 2) / 100,
+              ],
+              mide: [ANCHO_BANCO, ALTO_DE_FILA * 1e4, ANCHO_DE_FILA * 1e4],
+              minimo: 2.5,
               material: 'tungsteno',
               luz: estado.abre,
             } as const,
@@ -553,8 +556,9 @@ function lineasDeBit({ carga, fila, bit, edicion }: EstadoDeDram): { luces: Uint
 /* ---- La tesela: 512 filas por 512 columnas. Una unidad, una micra ---- */
 
 const PASO = { x: 105, z: 70 } as const;
-/** En metros. */
+/** Lo que mide una línea de palabra, en metros. */
 const ANCHO_DE_FILA = 19e-9;
+const ALTO_DE_FILA = 50e-9;
 const LARGO = { x: (LADO * PASO.x) / 1000, z: (LADO * PASO.z) / 1000 } as const;
 
 export function tesela(estado: EstadoDeDram): Montaje {
@@ -611,20 +615,6 @@ export function tesela(estado: EstadoDeDram): Montaje {
         tono: 0.2,
         copias: { cuantas: [1, 1, LADO / 2], paso: [1, 1, (PASO.z * 2) / 1000] },
       })),
-      ...((estado.grosorDeFila ?? 0) > ANCHO_DE_FILA && estado.abre > 0
-        ? [
-            {
-              id: 'fila-en-la-tesela',
-              pieza: 'fila',
-              forma: 'caja',
-              en: [0, 0.44, ((estado.fila + 0.5) * PASO.z) / 1000 - LARGO.z / 2],
-              mide: [LARGO.x + 2.4, 0.02, (estado.grosorDeFila ?? 0) * 1e6],
-              canto: 0.002,
-              material: 'tungsteno',
-              luz: estado.abre,
-            } as const,
-          ]
-        : []),
     ],
     dentro: {
       pieza: 'tesela',
@@ -705,6 +695,7 @@ export function celdas(estado: EstadoDeDram): Montaje {
         canto: 0.25,
         material: 'tungsteno',
         luz: abre,
+        minimo: abre > 0 ? 2.5 : 0,
       },
       {
         ...comun,

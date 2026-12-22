@@ -648,16 +648,22 @@ export class Escena {
       for (const vivo of nivel.vivos.values()) {
         const luz = vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ_DE_VIVO] ?? 0);
         if (luz < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
-        const esquinas = nivel.esquinas(vivo, this.despieceDe(k));
-        const [a, b] = [esquinas[0], esquinas[7]];
-        if (a === undefined || b === undefined) continue;
-        const lados = [0, 1, 2].map((i) => Math.abs((b[i] ?? 0) - (a[i] ?? 0)) * s).sort((x, y) => y - x);
-        const [largo = 0, ancho = 0] = lados;
-        const trozos = ancho > 0 && largo > ancho * 3 ? 5 : 1;
+        const [o, x, y, , z] = nivel
+          .esquinas(vivo, this.despieceDe(k))
+          .map((p) => suma(girar(por(this.conMano(p, vivo.pieza), s), q), d));
+        if (o === undefined || x === undefined || y === undefined || z === undefined) continue;
+        const lados = [resta(x, o), resta(y, o), resta(z, o)].sort((a, b) => punto(b, b) - punto(a, a));
+        const [largo = o, ancho = o, fino = o] = lados;
+        const [l, w] = [Math.hypot(...largo), Math.hypot(...ancho)];
+        const desde = suma(o, por(suma(ancho, fino), 0.5));
+        // De lo que es más largo que el cuadro solo cuenta el trozo que se ve.
+        const enMedio = punto(resta(this.situacion.ejes.adelante, desde), largo) / (l * l || 1);
+        const [t0, t1] = [limitar(enMedio - 0.9 / l), limitar(enMedio + 0.9 / l)];
+        if (t1 <= t0) continue;
+        const trozos = (t1 - t0) * l > w * 3 ? 5 : 1;
         for (let i = 0; i < trozos; i += 1) {
-          const enMedio = this.conMano(mezclaV(a, b, (i + 0.5) / trozos), vivo.pieza);
-          const p = suma(girar(por(enMedio, s), q), d);
-          const fuerza = (luz * largo * Math.max(ancho, largo * 0.04)) / trozos;
+          const p = suma(desde, por(largo, t0 + ((t1 - t0) * (i + 0.5)) / trozos));
+          const fuerza = (luz * (t1 - t0) * l * limitar(w, 0.006, 0.3)) / trozos;
           if (punto(p, p) < 9) puntos.push({ p, fuerza });
         }
       }
@@ -864,6 +870,12 @@ export class Motor {
     });
   }
 
+  /** Deja compilado lo que hará falta al tocar, para que el primer toque no se note. */
+  private calentar(): void {
+    for (const nombre of ['identidad', 'identidadCorte', 'solidoCorte', 'sombraCorte'])
+      this.programas[nombre]?.u('u_vp');
+  }
+
   /** Levanta un montaje de esta ilustración. Si había otra levantada, la suelta. */
   montar(figura: HTMLElement, montaje: Montaje, opciones: OpcionesDeEscena = {}): Escena {
     if (this.escena !== null) this.soltar(this.escena);
@@ -876,6 +888,7 @@ export class Motor {
     this.reajuste.observe(figura);
     this.letras.olvidar();
     this.pedir();
+    setTimeout(() => this.calentar(), 400);
     return escena;
   }
 
@@ -1129,7 +1142,6 @@ export class Motor {
       gl.uniform4fv(u('u_mat'), ambiente.materiales);
       gl.uniform3fv(u('u_dato'), ambiente.dato);
       gl.uniform3fv(u('u_seccion'), ambiente.seccion);
-      gl.uniform1f(u('u_pixel'), (2 * semi[1]) / lienzos.alto);
       gl.uniform2f(u('u_niebla'), niebla[0], niebla[1]);
       gl.uniform1f(u('u_densidad'), densidad);
       gl.uniform1i(u('u_oscuro'), ambiente.oscuro ? 1 : 0);
@@ -1318,6 +1330,7 @@ export class Motor {
       const programa = this.usar(corta === null ? modo : `${modo}Corte`);
       const { u: en } = programa;
       gl.uniformMatrix4fv(en('u_vp'), false, vp);
+      gl.uniform1f(en('u_pixel'), (2 * semi[1]) / (this.lienzos?.alto ?? alto));
       gl.uniform4f(en('u_rayo'), ...(haciaLaLuz ?? [0, 0, 0]), haciaLaLuz === null ? 0 : 1);
       preparar(programa);
       this.poner(0, this.texturaDePiezas);
@@ -1505,7 +1518,7 @@ export class Motor {
     gl.vertexAttrib4f(5, v(10), v(11), v(12), v(13));
     gl.vertexAttrib4f(6, v(14), v(15), v(16), v(17));
     gl.vertexAttrib4f(7, v(18), v(19), v(20), v(21));
-    gl.vertexAttrib1f(8, v(22));
+    gl.vertexAttrib2f(8, v(22), v(23));
   }
 
   private lanzar(indices: number, copias: number): void {

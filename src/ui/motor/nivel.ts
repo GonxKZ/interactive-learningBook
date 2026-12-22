@@ -136,7 +136,7 @@ const SITIOS = [
   [5, 4],
   [6, 4],
   [7, 4],
-  [8, 1],
+  [8, 2],
 ] as const;
 
 function medidas(solido: Solido): { semi: V3; canto: number; pared: number; lleno: number } {
@@ -288,7 +288,10 @@ export class NivelVivo {
     datos.set(cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]), desde + 6);
     datos.set([v(CANTO), v(PARED), MATERIALES.indexOf(vivo.solido.material), v(TONO)], desde + 10);
     datos.set([v(LUZ), v(LLENO), v(PRESENCIA), vivo.pieza], desde + 14);
-    datos.set([v(APARTE), v(APARTE + 1), v(APARTE + 2), vivo.puesto, vivo.quien], desde + 18);
+    datos.set(
+      [v(APARTE), v(APARTE + 1), v(APARTE + 2), vivo.puesto, vivo.quien, vivo.solido.minimo ?? 0],
+      desde + 18,
+    );
   }
 
   /** Sube lo que ha cambiado. */

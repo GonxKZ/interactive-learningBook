@@ -445,6 +445,11 @@
     inset: 0;
     z-index: 4;
     pointer-events: none;
+  }
+
+  .hoja {
+    position: absolute;
+    inset: 0;
     perspective: calc(2.6 * var(--alto-hoja));
     perspective-origin: 50% 50%;
   }

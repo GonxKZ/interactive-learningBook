@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
-import { filosDe, solapar, sombreadoDe } from './juntas.ts';
+import { filosDe, siluetaDe, solapar, sombreadoDe } from './juntas.ts';
 import type { Filo } from './juntas.ts';
 import { hojaAlPasar } from './pasar.ts';
 import type { Franja, Plano } from './pasar.ts';
@@ -69,5 +69,16 @@ test.prop([hojas])('el vértice del cono está fuera de la página y a la altura
     expect(y < 0 || y > PAGINA.alto).toBe(true);
     expect(sombreado.abre).toBeGreaterThan(0);
     expect(sombreado.abre).toBeLessThan(90);
+  }
+});
+
+test.prop([hojas])('la silueta es de números, y todas sus franjas giran en el mismo sentido', (franjas) => {
+  for (const poligono of siluetaDe(franjas, PAGINA)) {
+    expect(poligono.flat().every(Number.isFinite)).toBe(true);
+    const area = poligono.reduce((suma, [x, y], i) => {
+      const [sx, sy] = poligono[(i + 1) % poligono.length] ?? [x, y];
+      return suma + x * sy - sx * y;
+    }, 0);
+    expect(area).toBeGreaterThanOrEqual(0);
   }
 });

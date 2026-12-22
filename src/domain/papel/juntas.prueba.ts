@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filosDe, solapar, sombreadoDe } from './juntas.ts';
+import { filosDe, siluetaDe, solapar, sombreadoDe } from './juntas.ts';
 import type { Franja, Plano } from './pasar.ts';
 
 const PAGINA = { ancho: 100, alto: 200 } as const;
@@ -96,6 +96,61 @@ describe('el solape', () => {
     const recorte = tira(0.2, 0.4);
     expect(solapar(franja(recorte), franja(tira(0.4, 1), { cara: 'reverso' }), PAGINA)).toBe(recorte);
     expect(solapar(franja(recorte), undefined, PAGINA)).toBe(recorte);
+  });
+});
+
+describe('la silueta', () => {
+  const redonda = (poligono: readonly Plano[] | undefined): readonly Plano[] =>
+    (poligono ?? []).map(([x, y]) => [Number(x.toFixed(6)), Number(y.toFixed(6))] as const);
+
+  it('va un píxel por dentro de los tres bordes libres, y llega entera al lomo', () => {
+    const [entera] = siluetaDe([franja(tira(0, 1))], PAGINA);
+    expect(redonda(entera)).toEqual([
+      [0, 1],
+      [99, 1],
+      [99, 199],
+      [0, 199],
+    ]);
+  });
+
+  it('en el perfil se mete por los dos lados; entre franjas de la misma cara, no', () => {
+    const [una, otra, tercera] = siluetaDe(
+      [
+        franja(tira(0, 0.4)),
+        franja(tira(0.4, 0.6), { cara: 'reverso' }),
+        franja(tira(0.6, 1), { cara: 'reverso' }),
+      ],
+      PAGINA,
+    );
+    const equis = (poligono: readonly Plano[] | undefined): readonly number[] => [
+      ...new Set(redonda(poligono).map(([x]) => x)),
+    ];
+    expect(equis(una)).toEqual([0, 39]);
+    expect(equis(otra)).toEqual([41, 60]);
+    expect(equis(tercera)).toEqual([60, 99]);
+  });
+
+  it('lo que está más cerca del ojo se ve mayor, desde el centro de la página', () => {
+    // A la mitad de la distancia del ojo todo mide el doble.
+    const levantada = PLANA.map((valor, i) => (i === 14 ? 1.3 * PAGINA.alto : valor));
+    const [cerca] = siluetaDe([franja(tira(0, 1), { matriz: levantada })], PAGINA);
+    expect(redonda(cerca)).toEqual([
+      [0, -98],
+      [198, -98],
+      [198, 298],
+      [0, 298],
+    ]);
+  });
+
+  it('una franja dada la vuelta se escribe en el mismo sentido que las demás', () => {
+    const vuelta = PLANA.map((valor, i) => (i === 0 || i === 10 ? -valor : valor));
+    const [suya] = siluetaDe([franja(tira(0, 1), { matriz: vuelta, cara: 'reverso' })], PAGINA);
+    expect(redonda(suya)).toEqual([
+      [0, 199],
+      [-99, 199],
+      [-99, 1],
+      [0, 1],
+    ]);
   });
 });
 

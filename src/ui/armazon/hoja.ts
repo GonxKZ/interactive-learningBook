@@ -3,7 +3,7 @@
  * curva del papel (`#dominio/papel/pasar.ts`). Con ocho no se ven los quiebros, y lo que se dobla sigue
  * siendo el texto de verdad.
  */
-import { solapar, sombreadoDe } from '#dominio/papel/juntas.ts';
+import { siluetaDe, solapar, sombreadoDe } from '#dominio/papel/juntas.ts';
 import { hojaAlPasar } from '#dominio/papel/pasar.ts';
 import type { DeQueHoja, Franja as Trozo } from '#dominio/papel/pasar.ts';
 
@@ -77,7 +77,10 @@ export function levantarHoja(
     elemento.append(borrosa);
     return { pagina, elemento, borrosa, dibujo };
   });
-  vuelo.append(...sombras.map(({ elemento }) => elemento), ...franjas.map(({ elemento }) => elemento));
+  const entera = document.createElement('div');
+  entera.className = 'hoja';
+  entera.append(...franjas.map(({ elemento }) => elemento));
+  vuelo.append(...sombras.map(({ elemento }) => elemento), entera);
 
   const poner = (avance: number): void => {
     const hoja = hojaAlPasar(avance, agarre, { ancho, alto });
@@ -95,6 +98,11 @@ export function levantarHoja(
       franja.reverso.hidden = trozo.cara !== 'reverso';
       luz.style.background = velo(trozo, medidas);
     });
+    const lomo = vuelo.clientWidth / 2;
+    const silueta = siluetaDe(trozos, medidas).map(
+      (puntos) => `M${puntos.map(([x, y]) => `${(lomo + x).toFixed(2)} ${y.toFixed(2)}`).join('L')}Z`,
+    );
+    entera.style.clipPath = `path("${silueta.join('')}")`;
     for (const { pagina, elemento, borrosa, dibujo } of sombras) {
       const suya = hoja.sombra.find((sombra) => sombra.pagina === pagina);
       elemento.hidden = suya === undefined;

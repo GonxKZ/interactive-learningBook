@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .papel { fill: #f8f7f3 }
+    .tinta { fill: #20242c }
+    @media (prefers-color-scheme: dark) {
+      .papel { fill: #17191d }
+      .tinta { fill: #e4e1da }
+    }
+  </style>
+  <rect class="papel" width="32" height="32" rx="6"/>
+  <path class="tinta" d="M5 5h22v3H5zM5 11h22v2H5zM5 16h9v3H5zM17 16h10v3H17zM5 22h4v5H5zM11.500 22h4v5h-4zM18 22h4v5h-4zM24.500 22H27v5h-2.500z"/>
+</svg>

@@ -123,7 +123,7 @@ export const PLAN: readonly PlanDeVolumen[] = [
     carpetas: ['01_fundamentos_calculo_y_maquina'],
     capitulos: [
       capitulo({ id: 'coma-flotante', titulo: 'Números con coma' }),
-      capitulo({ id: 'llamadas-y-pila', titulo: 'Llamar y volver' }),
+      capitulo({ id: 'llamadas-y-pila', titulo: 'Llamar y volver', terminos: ['marco-de-llamada'] }),
     ],
   },
   {

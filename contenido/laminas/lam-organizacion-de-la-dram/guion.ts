@@ -17,21 +17,21 @@ const PARADAS = [
     pose: { mira: [0, 0, 1], distancia: 176, grados: -20, altura: 40 },
     poseEstrecha: { mira: [0, 0, 0], distancia: 252, grados: -56, altura: 42 },
     ancla: [-62, 1.3, -12],
-    rotulo: { en: [9, 24], enEstrecho: [14, 14], senala: [-64, 1.3, -11] },
+    enLaEstampa: 'siempre',
   },
   {
     pieza: 'contacto',
     nivel: 0,
     pose: { mira: [17, 0, 8], distancia: 62, grados: -26, altura: 36 },
     ancla: [3, 1.35, 13],
-    rotulo: { en: [62, 90], enEstrecho: [78, 78], senala: [9, 1.3, 13.6] },
+    enLaEstampa: 'siempre',
   },
   {
     pieza: 'canal/datos',
     nivel: 0,
     pose: { mira: [16, 0, 5], distancia: 44, grados: -12, altura: 52 },
     ancla: [14.6, 1.35, 9.6],
-    rotulo: { en: [38, 92], enEstrecho: [30, 92], senala: [-16, 1.35, 9.8] },
+    enLaEstampa: 'siempre',
   },
   {
     pieza: 'spd',
@@ -39,7 +39,7 @@ const PARADAS = [
     pose: { mira: [0, 0, 4], distancia: 40, grados: -20, altura: 46 },
     ancla: [0, 2.2, 3.6],
     suelta: {},
-    rotulo: { en: [45, 12], senala: [0, 2.4, 3.6] },
+    enLaEstampa: 'a-lo-ancho',
   },
   {
     pieza: 'chip',
@@ -48,15 +48,15 @@ const PARADAS = [
     pose: { mira: [4, 11, -3], distancia: 178, grados: -20, altura: 30 },
     poseEstrecha: { mira: [0, 11, 0], distancia: 296, grados: -56, altura: 34 },
     suelta: { banco: 0.9, 'patas-de-datos': 0.95 },
-    ancla: [12, 27.5, -1],
-    rotulo: { en: [62, 11], enEstrecho: [66, 10], senala: [16, 2.6, -8] },
+    ancla: [14.4, 27.5, -3.4],
+    enLaEstampa: 'siempre',
   },
   {
     pieza: 'patas-de-datos',
     nivel: 0,
     despiece: 0.4,
     pose: { mira: [16, 16, -5], distancia: 84, grados: -30, altura: 24 },
-    ancla: [13, 20, -2],
+    ancla: [13.2, 20.62, -3.33],
     suelta: {},
   },
   {
@@ -73,7 +73,8 @@ const PARADAS = [
     pose: { mira: [-3.4, 0, 2.2], distancia: 11, grados: -34, altura: 34 },
     ancla: [-4.86, 0.18, 2.94],
   },
-  { pieza: 'tesela', nivel: 1, ancla: [0.87, 0.13, 2.94] },
+  // La de al lado de la que está abierta.
+  { pieza: 'tesela', nivel: 1, ancla: [0.29, 0.13, 2.94] },
   {
     pieza: 'fila',
     nivel: 1,

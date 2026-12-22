@@ -85,9 +85,9 @@ describe('el guion de la lámina de la DRAM', () => {
           return hasta(solido, resta(ancla, por(solido.aparte ?? [0, 0, 0], cuanto)));
         }),
       );
-      // Visto desde su cámara, menos de cinco píxeles.
+      // Visto desde su cámara, menos de tres píxeles.
       const { distancia } = parada.pose ?? montaje.pose;
-      return falta / distancia < 0.006 ? [] : [`${parada.pieza}, a ${falta.toFixed(2)}`];
+      return falta / distancia < 0.004 ? [] : [`${parada.pieza}, a ${falta.toFixed(2)}`];
     });
     expect(lejos).toEqual([]);
   });

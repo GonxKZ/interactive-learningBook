@@ -10,15 +10,6 @@ import type { Montaje, Pose, V3 } from '../montaje/montaje.ts';
 import { alLevantar, alPosar, DURACION_AL_LEVANTAR, DURACION_AL_POSAR } from './levantamiento.ts';
 import type { Mandos } from './levantamiento.ts';
 
-export interface RotuloImpreso {
-  /** Dónde se escribe, en tantos por ciento del dibujo. */
-  readonly en: readonly [x: number, y: number];
-  /** Lo mismo en la estampa del teléfono. Si falta, allí no se escribe. */
-  readonly enEstrecho?: readonly [x: number, y: number];
-  /** El punto de la pieza al que llega su línea, con la lámina cerrada. */
-  readonly senala: V3;
-}
-
 export interface Parada {
   readonly pieza: IdPieza;
   /** En qué montaje está: 0 el de fuera, 1 el que hay dentro, y así. De una parada a otra se baja uno como mucho. */
@@ -36,8 +27,11 @@ export interface Parada {
   readonly suelta?: Readonly<Record<IdPieza, number>>;
   /** Punto de la pieza del que sale el hilo de su nombre. Si falta, no se rotula. */
   readonly ancla?: V3;
-  /** Su nombre en la estampa. Si falta, en reposo no se rotula. */
-  readonly rotulo?: RotuloImpreso;
+  /**
+   * Si su nombre se escribe en la estampa: en todas, o solo en la que va a lo ancho del libro. El sitio lo busca
+   * `llamadas.ts`.
+   */
+  readonly enLaEstampa?: 'siempre' | 'a-lo-ancho';
 }
 
 /** Todo lo que se ve de una lámina en un instante. */

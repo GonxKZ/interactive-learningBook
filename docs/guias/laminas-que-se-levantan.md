@@ -16,7 +16,7 @@ En el capítulo se pone así. Lo que va dentro de la etiqueta es el texto que ac
 
 ```astro
 <Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7">
-  <p>Los <Senala pieza="condensador">condensadores</Senala> de esa fila se vacían…</p>
+  <p>Los <Senala lamina={lamina.id} pieza="condensador">condensadores</Senala> de esa fila se vacían…</p>
 </Levantable>
 ```
 
@@ -26,8 +26,12 @@ Una parada es una pieza, el nivel en que está y una cámara. El orden de la lis
 
 - De una parada a la siguiente se baja un nivel como mucho. El lector sí puede saltar: el motor pasa por los de en medio.
 - `ancla` es el punto de la pieza del que sale la línea de su nombre. Tiene que verse desde esa cámara, y no quedar detrás de otra pieza.
-- `rotulo` es para la estampa. `en` dice dónde se escribe el nombre, en tantos por ciento del dibujo, y `enEstrecho`, dónde en el teléfono. No hace falta que lo lleven todas: seis nombres alrededor de un dibujo se leen bien, y quince no.
+- `enLaEstampa` dice si su nombre se escribe en el grabado: `'siempre'`, o `'a-lo-ancho'` si en el teléfono no hay sitio. No hace falta que lo lleven todas: seis nombres alrededor de un dibujo se leen bien, y quince no.
+- `poseEstrecha` es la cámara en una sola página. Ponla cuando la pieza sea alargada y en el teléfono se salga.
+- `suelta` deja coger la pieza con la mano. Dice qué otras piezas de su mismo ejemplar van con ella y cuánto: `{ banco: 0.9 }` es un chip al que siguen sus bancos, un poco más despacio.
 - Deja aire alrededor de la pieza. La lámina es tres veces más ancha que alta, y al filete hay que dejarle sitio.
+
+El sitio de los nombres no se escribe. Lo busca `#dominio/libro/llamadas.ts`, en la estampa y con la lámina levantada, con tres reglas: la línea no pisa otra pieza, nada cruza el pliegue y ningún nombre tapa a otro. Una pieza puede tener debajo otra más grande, como un contacto sobre su placa, y esa sí se cruza. Si una vista está tan llena que no hay sitio limpio, se elige el que menos pisa; una prueba dice en qué paradas ocurre.
 
 ## Los relatos
 
@@ -54,6 +58,7 @@ Los pasos se cuentan en `lamina.ts`, en `recorridos`. Tiene que haber una parada
 
 - Que las líneas del grabado y las de la primera imagen del motor caen en el mismo sitio, en claro y en oscuro.
 - Cada parada, en el libro abierto y en un teléfono de 320 píxeles de ancho.
+- Lo mismo con el dedo, en un contexto con `hasTouch: true`: tocar cada pieza, llevarse una de lado y soltarla, y deslizar de arriba abajo, que es de la página.
 - Que se llega a todo con el tabulador y se vuelve al papel con Escape.
 - Que con menos movimiento se pasa por las mismas paradas.
 - Que al imprimir salen el grabado y todos los relatos.

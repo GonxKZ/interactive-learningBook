@@ -31,6 +31,58 @@ describe('sinLoTapado', () => {
     expect(ids(sinLoTapado([capsula, asoma], () => 10))).toEqual(['capsula', 'asoma']);
   });
 
+  it('asome por donde asome: por cada lado, por arriba o por abajo', () => {
+    const entera = (en: Solido['en'], mide: readonly [number, number, number]): readonly string[] =>
+      ids(sinLoTapado([capsula, caja('otra', en, mide)], () => 10));
+    expect(entera([0, 0, 0], [10, 2, 10])).toEqual(['capsula']);
+    expect(entera([-0.5, 0, 0], [10, 2, 10])).toEqual(['capsula', 'otra']);
+    expect(entera([0.5, 0, 0], [10, 2, 10])).toEqual(['capsula', 'otra']);
+    expect(entera([0, -0.5, 0], [10, 2, 10])).toEqual(['capsula', 'otra']);
+    expect(entera([0, 0.5, 0], [10, 2, 10])).toEqual(['capsula', 'otra']);
+    expect(entera([0, 0, -0.5], [10, 2, 10])).toEqual(['capsula', 'otra']);
+    expect(entera([0, 0, 0.5], [10, 2, 10])).toEqual(['capsula', 'otra']);
+  });
+
+  it('cuenta hasta dónde llegan las copias, vayan hacia donde vayan', () => {
+    const hilera = (en: Solido['en'], paso: readonly [number, number, number]): readonly string[] =>
+      ids(
+        sinLoTapado(
+          [capsula, caja('hilera', en, [1, 0.2, 1], { copias: { cuantas: [3, 3, 3], paso } })],
+          () => 99,
+        ),
+      );
+    expect(hilera([-4, 0.1, -4], [4, 0.8, 4])).toEqual(['capsula']);
+    expect(hilera([4, 1.7, 4], [-4, -0.8, -4])).toEqual(['capsula']);
+    expect(hilera([-4, 0.1, -4], [4.6, 0.8, 4])).toEqual(['capsula', 'hilera']);
+    expect(hilera([-4, 0.1, -4], [4, 0.95, 4])).toEqual(['capsula', 'hilera']);
+    expect(hilera([-4, 0.1, -4], [4, 0.8, 4.6])).toEqual(['capsula', 'hilera']);
+    expect(hilera([4, 1.7, 4], [-4.6, -0.8, -4])).toEqual(['capsula', 'hilera']);
+    expect(hilera([4, 1.7, 4], [-4, -0.9, -4])).toEqual(['capsula', 'hilera']);
+    expect(hilera([4, 1.7, 4], [-4, -0.8, -4.6])).toEqual(['capsula', 'hilera']);
+  });
+
+  it('solo tapa una caja maciza y sola', () => {
+    const dentro = caja('dentro', [0, 0.5, 0], [0.2, 0.2, 0.2]);
+    const bidon: Solido = {
+      id: 'bidon',
+      forma: 'cilindro',
+      en: [0, 0, 0],
+      mide: [10, 2, 10],
+      material: 'resina',
+    };
+    const muchas = caja('muchas', [0, 0, 0], [10, 2, 10], {
+      copias: { cuantas: [2, 1, 1], paso: [20, 1, 1] },
+    });
+    expect(ids(sinLoTapado([bidon, dentro], () => 99))).toEqual(['bidon', 'dentro']);
+    expect(ids(sinLoTapado([muchas, dentro], () => 99))).toEqual(['muchas', 'dentro']);
+  });
+
+  it('de dos iguales queda la primera, y la de fuera aunque vaya después', () => {
+    const [a, b] = [caja('a', [0, 0, 0], [1, 1, 1]), caja('b', [0, 0, 0], [1, 1, 1])];
+    expect(ids(sinLoTapado([a, b], () => 10))).toEqual(['a']);
+    expect(ids(sinLoTapado([a, capsula], () => 10))).toEqual(['capsula']);
+  });
+
   it('no se tapa con vidrio, ni con algo girado, ni consigo mismo', () => {
     const dentro = caja('dentro', [0, 0.5, 0], [1, 1, 1]);
     const urna = caja('urna', [0, 0, 0], [10, 2, 10], { material: 'vidrio' });
@@ -51,5 +103,31 @@ describe('sinLoTapado', () => {
     });
     expect(junta?.copias).toBeUndefined();
     expect(sinLoTapado([menudas], () => 8)[0]).toBe(menudas);
+    // En altura también cuentan, y basta con que se distingan a lo largo de un lado.
+    const pila = caja('pila', [0, 1, 0], [2, 0.5, 2], { copias: { cuantas: [1, 4, 1], paso: [9, 1, 9] } });
+    expect(sinLoTapado([pila], () => 1)[0]).toMatchObject({ en: [0, 1, 0], mide: [2, 3.5, 2] });
+    const larga = caja('larga', [0, 0, 0], [1, 1, 1], { copias: { cuantas: [9, 1, 9], paso: [1, 1, 5] } });
+    expect(sinLoTapado([larga], () => 1)[0]).toBe(larga);
+    const justa = caja('justa', [0, 0, 0], [1, 1, 1], { copias: { cuantas: [9, 1, 1], paso: [2.2, 1, 1] } });
+    expect(sinLoTapado([justa], () => 1)[0]).toBe(justa);
+  });
+
+  it('las que llevan cada una su dato, las redondas y las que son una sola se quedan como están', () => {
+    const copias = { cuantas: [3, 1, 1], paso: [1, 1, 1] } as const;
+    const conDato = caja('con-dato', [0, 0, 0], [1, 1, 1], {
+      copias: { ...copias, luces: Uint8Array.of(1, 2, 3) },
+    });
+    const redondas: Solido = {
+      id: 'r',
+      forma: 'cilindro',
+      en: [0, 0, 0],
+      mide: [1, 1, 1],
+      material: 'oro',
+      copias,
+    };
+    const una = caja('una', [0, 0, 0], [1, 1, 1], { copias: { ...copias, cuantas: [1, 1, 1] } });
+    const girada = caja('girada', [0, 0, 0], [1, 1, 1], { copias, giro: [0, 9, 0] });
+    for (const solido of [conDato, redondas, una, girada])
+      expect(sinLoTapado([solido], () => 1)[0]).toBe(solido);
   });
 });

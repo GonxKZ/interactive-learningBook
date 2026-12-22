@@ -1,8 +1,8 @@
 {
   "id": "bytes-y-texto/longitudes",
-  "huella": "0957a0221baddee6ae4aefac63155cecbfa64d3ac8781fef56b1e6afb4160756",
+  "huella": "75ed2fff1ef7487bd358b43274aa1cb1498c46c5106f9446a6ad1640caa3fa3f",
   "huellas": {
-    "manifiesto": "89f70df2cbaa39161f6f71f2044d472eb14fdf904c22a124ad1dfee9e87c642a",
+    "manifiesto": "0d2e4bb50a3868a62f3a5647f25f96958ec96404aa8a34a2ca51f259a038d86a",
     "archivos": [
       {
         "nombre": "mide.c",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:19:00.503Z",
+  "ejecutado": "2026-12-22T04:36:26.441Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -47,10 +47,10 @@
     },
     {
       "id": "astronauta",
-      "orden": "python3 -c 's = \"👩‍🚀\"; print(len(s.encode()), \"bytes y\", len(s), \"puntos de código:\", *(f\"U+{ord(c):04X}\" for c in s))'",
+      "orden": "python3 -c 's = \"👩‍🚀\"; print(len(s.encode()), \"bytes y\", len(s), \"puntos de código:\", *(f\"U+{ord(c):04X}\" for c in s))' && node -e 'const partes = [...new Intl.Segmenter(\"es\").segment(\"👩‍🚀\")]; console.log(partes.length, \"figura en pantalla\")'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "11 bytes y 3 puntos de código: U+1F469 U+200D U+1F680\n",
+      "salida": "11 bytes y 3 puntos de código: U+1F469 U+200D U+1F680\n1 figura en pantalla\n",
       "errores": ""
     }
   ]

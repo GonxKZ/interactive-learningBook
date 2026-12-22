@@ -54,7 +54,7 @@ Para sacar un entero de «hola», la máquina ha tenido que decidir algo que el 
 
 <Desarrolla tema="orden-de-los-bytes" />
 
-Un entero de cuatro bytes tiene uno que pesa mucho y otro que pesa poco. En `0x01234567`, el `01` cuenta grupos de 16 777 216 y el `67` cuenta unidades. La memoria ofrece cuatro casillas seguidas y hay que decidir qué byte va en la primera, la de dirección más baja.
+Un entero de cuatro bytes tiene uno que pesa mucho y otro que pesa poco. En `0x12ab34cd`, el `12` cuenta grupos de 16 777 216 y el `cd` cuenta unidades. La memoria ofrece cuatro casillas seguidas y hay que decidir qué byte va en la primera, la de dirección más baja.
 
 <Codigo ejemplo="bytes-y-texto/orden" archivo="volcar.c" resalta="6,9" />
 
@@ -64,9 +64,9 @@ Un entero de cuatro bytes tiene uno que pesa mucho y otro que pesa poco. En `0x0
   ejemplo="bytes-y-texto/orden"
   paso="ejecutar"
 >
-  <Opcion salida="01 23 45 67">`01 23 45 67`</Opcion>
-  <Opcion salida="67 45 23 01">`67 45 23 01`</Opcion>
-  <Opcion salida="76 54 32 10">`76 54 32 10`</Opcion>
+  <Opcion salida="12 ab 34 cd">`12 ab 34 cd`</Opcion>
+  <Opcion salida="cd 34 ab 12">`cd 34 ab 12`</Opcion>
+  <Opcion salida="dc 43 ba 21">`dc 43 ba 21`</Opcion>
   <Respuesta>
 
 El de las unidades va el primero. Cada byte conserva sus dos cifras en orden, y lo que se invierte es la fila de bytes.
@@ -80,7 +80,7 @@ La otra posibilidad también se usa. Clang sabe compilar para procesadores que n
 
 <Salida ejemplo="bytes-y-texto/orden" paso="procesadores" />
 
-Ese reparto es la <Define id="endianness">*endianness*</Define> de la máquina, el orden de sus bytes. Es *little-endian* si en la dirección más baja está el byte que menos pesa, y *big-endian* si está el que más. (Los nombres van en inglés porque así los encontrarás en los manuales, y así se dicen al hablar.)
+Ese reparto es la <Define id="endianness">*endianness*</Define> de la máquina, el orden de sus bytes. Es *little-endian* si en la dirección más baja está el byte que menos pesa, y *big-endian* si está el que más. Vale también para los `float` y los `double`. Se da la vuelta cada número por su cuenta, no la memoria entera. Los elementos de un array van en el mismo orden en todas las máquinas, y las letras de un texto, también. (Los nombres van en inglés porque así los encontrarás en los manuales, y así se dicen al hablar.)
 
 x86 es little-endian <F id="intel-2026-sdm-vol1" en="§1.3.1" />. RISC-V deja elegir, y su manual cuenta que empezaron por little-endian porque era lo que dominaba en el mercado, y que además a quienes diseñan el hardware les resultaba algo más natural <F id="riscv-2026-isa-spec" en="§1.5, pág. 24" />. En el Cortex-M4 lo fija quien fabrica cada chip. Hay un registro para preguntarlo <F id="arm-2010-cortex-m4-dgug" en="§2.2.6" />. Hasta en el modo big-endian lee las instrucciones en little-endian <F id="arm-2010-cortex-m4-dgug" en="pág. 2-10" />.
 
@@ -90,7 +90,7 @@ Leer en little-endian es hacer esta suma, donde $b_0$ es el byte de la direcció
 
 El little-endian tiene una ventaja que se ve en esa suma. El byte que está $k$ casillas más allá del primero pesa $256^k$, mida lo que mida el número. Si en la dirección 1000 hay un 80 guardado con cuatro bytes, `50 00 00 00`, quien lea allí solo dos, o uno, también encuentra un 80. En big-endian encontraría un cero. A cambio, el big-endian se lee de corrido en un volcado de memoria, con las cifras en el orden en que tú las escribes.
 
-El orden de los *bits* dentro de un byte es otra pregunta, y un programa no tiene manera de hacerla. Para ver cómo están colocados habría que pedir un bit por su dirección, y los bits no tienen <F id="carter-2019-pc-assembly-language" en="§3.5, pág. 58" />. `x << 1` multiplica por dos en las dos clases de máquina. `x & 0xff` da en todas el byte que menos pesa, esté donde esté. Las operaciones hablan del valor, y el orden solo aparece cuando el valor pasa por la memoria y alguien mira sus casillas una a una.
+El orden de los *bits* dentro de un byte es otra pregunta, y un programa no tiene manera de hacerla. Para ver cómo están colocados habría que pedir un bit por su dirección, y los bits no tienen <F id="carter-2019-pc-assembly-language" en="§3.5, pág. 58" />. `x << 1` multiplica por dos en las dos clases de máquina. `x & 0xff` da en todas el byte que menos pesa, esté donde esté. Las operaciones hablan del valor, y el orden solo aparece cuando el valor pasa por la memoria y alguien mira sus casillas una a una. (En una `struct` se pueden declarar campos de unos pocos bits, y por qué extremo del byte se empieza a repartirlos lo decide cada compilador <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 13" />. Es otro motivo para no mandar una `struct` tal cual a otra máquina.)
 
 <Lamina id="lam-fila-de-bytes" recorrido="los-dos-ordenes" />
 
@@ -148,11 +148,11 @@ Y en un ordenador big-endian, donde el orden de la red coincide con el suyo, que
 
 No todos los formatos eligieron el big-endian. Los que se han diseñado pensando en los procesadores de ahora suelen ir en little-endian, como los números de ancho fijo de Protobuf, el formato de Google para mandar datos entre programas <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Condensed Reference Card»" />. Los dos valen. Lo que no vale es escribir en un archivo los bytes tal como estén en la memoria y no apuntar en ningún sitio qué orden llevaban.
 
-## No todos los bytes de un objeto forman parte de su valor
+## Qué se compara al comparar dos `struct`
 
 <Desarrolla tema="representacion-de-valor" />
 
-Si dos cosas valen lo mismo, parece que sus bytes tendrán que ser iguales. Este programa crea dos `struct`, llena una de ceros y la otra de unos, y les da después los mismos valores a los miembros. `memcmp` compara bytes y devuelve 0 si no encuentra diferencias.
+Este programa crea dos `struct`, llena una de ceros y la otra de unos, y les da después los mismos valores a los miembros. `memcmp` compara bytes y devuelve 0 si no encuentra diferencias.
 
 <Codigo ejemplo="bytes-y-texto/gemelas" archivo="gemelas.c" resalta="14-17,20" />
 
@@ -291,7 +291,7 @@ Fíjate en lo que Unicode no dice. U+00F1 es un número, el 241, y no cuenta cu�
 
 <Desarrolla tema="utf-8-byte-a-byte" />
 
-Lo más sencillo habría sido dar cuatro bytes a cada carácter y acabar. Pero eso multiplica por cuatro cualquier texto en inglés, vuelve a meter el problema del orden de los bytes y llena los textos de bytes a cero, que en C marcan dónde termina una cadena. Los programas de Unix de 1992 no estaban preparados para nada de eso.
+Lo más sencillo habría sido dar cuatro bytes a cada carácter y acabar. Esa receta existe y se llama UTF-32, pero multiplica por cuatro cualquier texto en inglés, vuelve a meter el problema del orden de los bytes y llena los textos de bytes a cero, que en C marcan dónde termina una cadena. Los programas de Unix de 1992 no estaban preparados para nada de eso.
 
 <Define id="utf-8">UTF-8</Define> usa los bytes que hagan falta. Los números pequeños van en uno, y los demás en dos, tres o cuatro. Las equis son los sitios donde van los bits del punto de código <F id="yergeau-2003-rfc3629-utf8" en="§3" />:
 
@@ -332,7 +332,7 @@ Y se puede empezar por cualquier sitio. Si aterrizas en medio de un texto y el b
 
 <Laboratorio id="lab01" escena="texto/empezar-por-la-mitad" />
 
-Hasta el orden se conserva. Si ordenas textos comparando bytes quedan por punto de código, porque a números mayores les tocan primeros bytes mayores <F id="yergeau-2003-rfc3629-utf8" en="§1" />. (No es el del diccionario. La ñ queda detrás de la z.)
+Hasta el orden se conserva. Si ordenas textos comparando bytes quedan por punto de código, porque los bits que más pesan van siempre en el primero <F id="yergeau-2003-rfc3629-utf8" en="§1" />. (No es el del diccionario. La ñ queda detrás de la z.)
 
 Lo que se pierde es ir directo a la letra número mil. Como cada una ocupa lo que ocupa, hay que contarlas desde el principio.
 
@@ -352,7 +352,7 @@ Hoy la norma da la autoría a Thompson, con los criterios de Pike <F id="yergeau
 
 <Desarrolla tema="secuencias-invalidas" />
 
-No toda fila de bytes es UTF-8. Un byte de continuación suelto no lo es, ni un primer byte al que le falten los demás, como el `e9` de un texto en Latin-1. Hay un caso menos evidente. El punto pesa 46, `2e`, y cabe en un byte. Nada impide meter esos mismos bits en la plantilla de dos, rellenando con ceros: `11000000 10101110`, `c0 ae`. Es una forma demasiado larga de escribir un punto, y la norma la prohíbe. Para cada carácter solo vale la más corta <F id="yergeau-2003-rfc3629-utf8" en="§3" />.
+No toda fila de bytes es UTF-8. Un byte de continuación suelto no lo es, ni un primer byte al que le falten los demás, como el `e9` de un texto en Latin-1. Hay un caso menos evidente. El punto pesa 46, `2e`, y cabe en un byte. Nada impide meter esos mismos bits en la plantilla de dos, rellenando con ceros: `11000000 10101110`, `c0 ae`. Es una forma demasiado larga de escribir un punto, y la norma la prohíbe. Para cada carácter solo vale la más corta <F id="yergeau-2003-rfc3629-utf8" en="§3" />. En la plantilla de cuatro caben además números que pasan de U+10FFFF, y tampoco valen, porque la lista se acaba ahí <F id="yergeau-2003-rfc3629-utf8" en="§4" />.
 
 Parece una manía hasta que hay un control de seguridad de por medio. Este programa recibe el nombre de un archivo y se niega si contiene `..`, que en una ruta significa subir a la carpeta de arriba. Luego descodifica el nombre y lo usa:
 
@@ -370,7 +370,7 @@ Parece una manía hasta que hay un control de seguridad de por medio. Este progr
 
 <Salida ejemplo="bytes-y-texto/ingenuo" paso="ejecutar" />
 
-Cuando el filtro mira, en los bytes no hay ningún `2e`. Los puntos aparecen después, al descodificar.
+Cuando el filtro mira, en los bytes no hay ningún `2e`. Los puntos aparecen después, al descodificar. (Fíjate en que el programa pasa cada byte a `unsigned char` antes de compararlo. Un `char` de un PC lleva signo y llega hasta 127, así que `>= 0xc0` no se cumpliría nunca.)
 
   </Respuesta>
 </Predice>
@@ -387,7 +387,7 @@ En el laboratorio hay una colección de secuencias prohibidas. Intenta adivinar 
 
 <Desarrolla tema="utf-16-y-bom" />
 
-Java es de los años en que Unicode iba a caber en 16 bits, y su tipo `char` mide eso. JavaScript hizo lo mismo. Cuando hubo más de 65 536 caracteres hizo falta un apaño que no rompiera lo escrito. Es UTF-16. Los puntos de código hasta U+FFFF siguen en una unidad y los demás van en dos, que se llaman *par sustituto*. Para que no se confundan con nada, Unicode reservó 2048 números que no son de ningún carácter, de U+D800 a U+DFFF <F id="09-2026-jls27" en="§3.1" />.
+Java es de los años en que Unicode iba a caber en 16 bits, y su tipo `char` mide eso. JavaScript hizo lo mismo. Cuando hubo más de 65 536 caracteres hizo falta un apaño que no rompiera lo escrito. Es UTF-16. Los puntos de código hasta U+FFFF siguen en una unidad y los demás van en dos, que se llaman *par sustituto*. Para que no se confundan con nada, Unicode reservó 2048 números que no son de ningún carácter, de U+D800 a U+DFFF <F id="09-2026-jls27" en="§3.1" />. En UTF-8 están prohibidos, aunque quepan en la plantilla de tres bytes <F id="yergeau-2003-rfc3629-utf8" en="§3" />.
 
 La cara sonriente es U+1F600. Se le resta `0x10000` y queda `0xf600`, que en veinte bits es `0000111101 1000000000`. Los diez primeros se suman a `0xd800` y dan `d83d`. Los otros diez, a `0xdc00`, y dan `de00`. Aquí está detrás de una «a», guardada en los dos órdenes y con una marca delante:
 
@@ -395,7 +395,7 @@ La cara sonriente es U+1F600. Se le resta `0x10000` y queda `0xf600`, que en vei
 
 <Salida ejemplo="bytes-y-texto/sustitutos" paso="ejecutar" />
 
-Las unidades son de dos bytes, así que reaparece la pregunta del huevo. La marca es el punto de código U+FEFF puesto al principio del texto, y se llama *marca de orden de bytes* o BOM. Quien lee dos bytes y encuentra `fe ff` sabe que el texto está en big-endian. Si encuentra `ff fe`, está en little-endian, porque U+FFFE no es ningún carácter y no puede ser otra cosa <F id="pike-thompson-1993-utf8-plan9" en="pág. 2" />.
+Las unidades son de dos bytes, así que reaparece la pregunta del huevo. La marca es el punto de código U+FEFF puesto al principio del texto, y se llama *marca de orden de bytes* o BOM. Quien lee dos bytes y encuentra `fe ff` sabe que el texto está en big-endian. Si encuentra `ff fe`, está en little-endian, porque leído al revés sería U+FFFE, que no es ningún carácter <F id="pike-thompson-1993-utf8-plan9" en="pág. 2" />.
 
 En UTF-8 no hay nada que marcar, porque sus unidades son bytes. Aun así, algunos programas ponen la marca al principio, donde se ve como `ef bb bf`, para avisar de que aquello es UTF-8. Un programa que no la espera la toma por parte del texto, y la primera línea de un archivo deja de ser igual a lo que ves en pantalla <F id="yergeau-2003-rfc3629-utf8" en="§6" />.
 
@@ -431,9 +431,11 @@ Falta la cuenta que haría una persona. La astronauta `👩‍🚀` es una sola 
 
 <Salida ejemplo="bytes-y-texto/longitudes" paso="astronauta" />
 
+El 1 de la última línea lo da `Intl.Segmenter`, una pieza de JavaScript que aplica las reglas de Unicode para decir dónde acaba una figura y empieza la siguiente. A cada una la llaman *grafema*, y pocos lenguajes la cuentan si no se lo pides.
+
 <Laboratorio id="lab01" escena="texto/cuanto-mide-esto" />
 
-Antes de pedir una longitud hay que saber para qué la quieres. Para pedir memoria o repartir un texto en paquetes necesitas bytes. Para mover el cursor un lugar a la derecha necesitas lo que ve quien lee, y eso no lo da ninguna de las cinco. Si un formulario corta los nombres a 20 bytes, tarde o temprano partirá una eñe y dejará al final medio carácter.
+Antes de pedir una longitud hay que saber para qué la quieres. Para pedir memoria o repartir un texto en paquetes necesitas bytes. Para mover el cursor un lugar a la derecha necesitas los grafemas. Si un formulario corta los nombres a 20 bytes, tarde o temprano partirá una eñe y dejará al final medio carácter.
 
 Queda la trampa más traicionera. En esta carpeta se han creado dos archivos y el sistema los ha aceptado los dos:
 
@@ -465,7 +467,7 @@ El archivo ha pasado de cinco bytes a siete. Ahora es un texto UTF-8 correcto qu
 
 <Salida ejemplo="bytes-y-texto/cafe" paso="romper-dos-veces" />
 
-Cuando veas una «Ã» o una «Â» donde debería haber una sola letra con tilde, sospecha de esto. En las letras con acento del español, el primer byte en UTF-8 es siempre `c3`, y `c3` en Latin-1 es «Ã».
+Cuando veas una «Ã» o una «Â» donde debería haber una sola letra con tilde, sospecha de esto. En las letras con acento del español, y en la eñe, el primer byte en UTF-8 es siempre `c3`, y `c3` en Latin-1 es «Ã». En «¿» y «¡» es `c2`, que da la «Â».
 
 Se deshace andando el camino hacia atrás. Se pasa el texto roto a Latin-1, con lo que la «Ã» y el «©» vuelven a ser `c3` y `a9`, y esos dos bytes se leen como UTF-8. Una vez por cada vez que se rompió:
 

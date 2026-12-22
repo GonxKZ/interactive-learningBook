@@ -1,0 +1,105 @@
+---
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import '#ui/estilo/tokens.css';
+import { datosDeLamina, idsDeLaminasDibujadas } from '#ui/anatomia/registro.ts';
+import { escribirMetros } from '#ui/anatomia/metros.ts';
+
+const raiz = import.meta.env.BASE_URL;
+// De lo más grande a lo más pequeño, como un descenso. Las que no dicen cuánto miden van al final.
+const laminas = idsDeLaminasDibujadas()
+  .map(datosDeLamina)
+  .sort((a, b) => (b.metros ?? -1) - (a.metros ?? -1) || a.titulo.localeCompare(b.titulo, 'es'));
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <PrecargaDeLetra />
+    <title>Láminas · Estratos</title>
+    <meta name="description" content="Las ilustraciones del libro, de la más grande a la más pequeña." />
+  </head>
+  <body>
+    <main class="atlas">
+      <h1>Láminas</h1>
+      <p class="atlas__entrada">
+        Cada lámina es un dibujo hecho de piezas: se señalan, se abren para ver sus partes y se quitan para
+        ver qué deja de funcionar. Van de lo más grande a lo más pequeño.
+      </p>
+      <ol class="atlas__lista">
+        {laminas.map((lamina) => (
+          <li class="atlas__lamina">
+            <a href={direccionDe(`lamina:${lamina.id}`, raiz)}>{lamina.titulo}</a>
+            <span class="atlas__pregunta">{lamina.pregunta}</span>
+            {lamina.metros !== undefined && (
+              <span class="atlas__tamano">{escribirMetros(lamina.metros)}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+  }
+
+  .atlas {
+    max-inline-size: 48rem;
+    margin-inline: auto;
+    padding: var(--e6) var(--e4) var(--e8);
+    font-family: var(--letra-interfaz);
+  }
+
+  .atlas h1 {
+    font-size: var(--titulo-1);
+    line-height: 1.1;
+    margin: 0 0 var(--e4);
+  }
+
+  .atlas__entrada {
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-prosa);
+    line-height: var(--interlinea-prosa);
+    color: var(--tinta-secundaria);
+  }
+
+  .atlas__lista {
+    display: grid;
+    gap: var(--e4);
+    margin: var(--e6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .atlas__lamina {
+    display: grid;
+    gap: var(--e1);
+    padding: var(--e4);
+    background: var(--papel-elevado);
+    border: var(--trazo) solid var(--linea);
+    border-radius: var(--radio-panel);
+  }
+
+  .atlas__lamina a {
+    font-size: var(--titulo-3);
+    font-weight: 650;
+    color: var(--acento);
+  }
+
+  .atlas__pregunta {
+    font-family: var(--letra-prosa);
+    line-height: 1.5;
+  }
+
+  .atlas__tamano {
+    font-size: var(--cuerpo-nota);
+    color: var(--tinta-secundaria);
+  }
+</style>

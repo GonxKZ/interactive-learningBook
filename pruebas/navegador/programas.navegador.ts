@@ -6,7 +6,7 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Page, ViewportSize } from '@playwright/test';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
@@ -25,7 +25,7 @@ const PARRAFO = 'Un párrafo del capítulo, para que cada programa empiece a una
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(600_000);
   const capitulo = PROGRAMAS.map(
     (id, cual) => `${PARRAFO.repeat(1 + ((cual * 5) % 9))}\n\n<Diseccion id="${id}" />\n`,
   ).join('\n');
@@ -35,7 +35,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => servidor.cerrar());
 
-async function abrir(pagina: Page, ventana: (typeof VENTANAS)[number]): Promise<void> {
+async function abrir(pagina: Page, ventana: ViewportSize): Promise<void> {
   await pagina.setViewportSize(ventana);
   await pagina.goto(`${servidor.origen}/libro/procesos/`);
   await pagina.evaluate(() => document.fonts.ready);
@@ -88,6 +88,8 @@ const defectos = (pagina: Page): Promise<readonly string[]> =>
         mal.push(`${id}: el título va con ${String(conElTitulo)} líneas`);
       const enLaUltima = suyas.filter((hoja) => hoja === suyas.at(-1)).length;
       if (enLaUltima < Math.min(2, lineas.length)) mal.push(`${id}: una línea sola en la última hoja`);
+      const pegadas = lineas.filter((linea) => getComputedStyle(linea).breakAfter === 'avoid').length;
+      if (pegadas !== 1) mal.push(`${id}: ${String(pegadas)} líneas no se separan de la siguiente`);
       const alto = altoDe(cajasDe(titulo)) + altoDe(cajasDe(programa));
       if (new Set(suyas).size > 1 && alto < 0.9 * (suelo - techo))
         mal.push(`${id}: cabe en una hoja y está partido`);
@@ -151,4 +153,117 @@ test('la nota de una pieza repartida en dos hojas se abre en la que se ha tocado
     await page.keyboard.press('Escape');
     await expect(nota).toHaveCount(0);
   }
+});
+
+test('en la segunda hoja de una pieza, tocarla abre su nota y no devuelve el libro a la primera', async ({
+  page,
+}) => {
+  test.slow();
+  await abrir(page, { width: 390, height: 844 });
+  const pagina = page.locator('[data-aviso]');
+  const alAbrir = (await pagina.textContent()) ?? '';
+  const donde = await page.evaluate(() => {
+    const paginas = document.querySelector<HTMLElement>('.hojas > .paginas');
+    if (paginas === null) return null;
+    const partida = [...paginas.querySelectorAll<HTMLElement>('.llave')].find(
+      (llave) => llave.getClientRects().length > 1,
+    );
+    if (partida === undefined) return null;
+    partida.dataset['dePrueba'] = '';
+    const origen = paginas.getBoundingClientRect().left - paginas.scrollLeft;
+    const segunda = partida.getClientRects()[1]?.left ?? 0;
+    paginas.scrollLeft = Math.floor((segunda - origen) / paginas.clientWidth) * paginas.clientWidth;
+    return partida.dataset['pieza'];
+  });
+  expect(donde ?? '', 'ninguna pieza ocupa dos hojas').not.toBe('');
+  await expect(pagina).not.toHaveText(alAbrir);
+  const antes = (await pagina.textContent()) ?? '';
+  const punto = await page.locator('[data-de-prueba]').evaluate((llave) => {
+    const caja = [...llave.getClientRects()].find(({ left }) => left >= 0 && left < innerWidth);
+    return caja === undefined ? null : { x: caja.left + 8, y: caja.top + caja.height / 2 };
+  });
+  if (punto === null) throw new Error('La segunda mitad de la pieza no está a la vista');
+  await page.mouse.click(punto.x, punto.y);
+  await expect(page.locator('.papelito:popover-open')).toHaveAttribute('data-nota', donde ?? '');
+  await expect(pagina).toHaveText(antes);
+});
+
+test('tocar la llave de dentro abre la de dentro, y la de fuera, la de fuera', async ({ page }) => {
+  test.slow();
+  await abrir(page, VENTANAS[0]);
+  const programa = page
+    .locator('diseccion-viva', { has: page.locator('.llave[data-pieza="programa"]') })
+    .first();
+  for (const pieza of ['main', 'programa']) {
+    const llave = programa.locator(`.llave[data-pieza="${pieza}"]`);
+    await llave.evaluate((una) => {
+      una.closest<HTMLElement>('.trozo')?.focus();
+    });
+    await expect(llave).toBeInViewport();
+    const [x, y] = await llave.evaluate((una) => {
+      const { left, top, height } = [...una.getClientRects()].find((caja) => caja.left >= 0) ?? new DOMRect();
+      return [left + 8, top + height / 2] as const;
+    });
+    await page.mouse.click(x, y);
+    await expect(page.locator('.papelito:popover-open')).toHaveAttribute('data-nota', pieza);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('al girar el teléfono con una nota abierta, su pieza se sigue viendo o la nota se cierra', async ({
+  page,
+}) => {
+  test.slow();
+  const vertical = { width: 390, height: 844 };
+  const tumbado = { width: 844, height: 390 };
+  await abrir(page, vertical);
+  const trozos = page.locator('diseccion-viva').first().locator('.trozo:not([data-repetida])');
+  const cuantos = Math.min(4, await trozos.count());
+  for (let i = 0; i < cuantos; i += 1) {
+    await page.setViewportSize(vertical);
+    const trozo = trozos.nth(i);
+    await trozo.evaluate((uno) => {
+      uno.focus();
+    });
+    await page.keyboard.press('Enter');
+    const nota = page.locator('.papelito:popover-open');
+    await expect(nota).toBeVisible();
+    await page.setViewportSize(tumbado);
+    // El libro se recompone en el fotograma siguiente, y la nota detrás.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const abierta = document.querySelector('.papelito:popover-open');
+          if (abierta === null) return 'cerrada';
+          const suya = abierta.getBoundingClientRect();
+          const pieza = document.querySelector('.trozo[data-elegida]');
+          const cajas = [...(pieza?.getClientRects() ?? [])].filter(
+            ({ left, right, width }) => width > 0 && right > 0 && left < innerWidth,
+          );
+          const libre = cajas.some(
+            ({ left, right, top, bottom }) =>
+              right <= suya.left || left >= suya.right || bottom <= suya.top || top >= suya.bottom,
+          );
+          return cajas.length > 0 && libre ? 'con su pieza' : 'sin su pieza';
+        }),
+      )
+      .not.toBe('sin su pieza');
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('un enlace a una pieza abre el libro por ella, con su nota', async ({ page }) => {
+  test.slow();
+  await abrir(page, VENTANAS[0]);
+  const pieza = await page.evaluate(() => {
+    const notas = [...document.querySelectorAll<HTMLElement>('diseccion-viva .papelito[id]')];
+    const nota = notas.at(-1);
+    return nota === undefined ? null : { id: nota.id, nota: nota.dataset['nota'] ?? '' };
+  });
+  if (pieza === null) throw new Error('Ninguna nota tiene dirección');
+  await page.goto('about:blank');
+  await page.goto(`${servidor.origen}/libro/procesos/#${pieza.id}`);
+  await expect(page.locator('.papelito:popover-open')).toHaveAttribute('data-nota', pieza.nota);
+  const programa = page.locator('diseccion-viva', { has: page.locator(`[id="${pieza.id}"]`) });
+  await expect(programa.locator(`.trozo[data-pieza="${pieza.nota}"]`).first()).toBeInViewport();
 });

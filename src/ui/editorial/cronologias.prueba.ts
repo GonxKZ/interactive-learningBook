@@ -93,6 +93,15 @@ describe('componer una cronología', () => {
     expect(filas[0]?.hilos).toEqual([]);
   });
 
+  it('no cuenta como causa ir detrás en una de las listas por temas del grafo', () => {
+    // Así es e-170, que va del Mars Pathfinder a un libro de controladores de Linux.
+    const porQue = '[Embebidos y tiempo real] Exige disciplina estricta de asignación estática';
+    const vinculos = [{ ...causa(a, b), porQue }, causa(b, c)];
+    const { filas } = componerCronologia([a, b, c], historia([a, b, c], vinculos));
+    expect(filas.map(({ causas }) => causas.length)).toEqual([0, 0, 1]);
+    expect(filas[0]?.hilos).toEqual([]);
+  });
+
   it('separa el problema de lo que lo resolvió', () => {
     const vinculo = { ...causa(a, b), porQue: 'Pausas largas -> GC incremental' };
     const { filas } = componerCronologia([a, b], historia([a, b], [vinculo]));

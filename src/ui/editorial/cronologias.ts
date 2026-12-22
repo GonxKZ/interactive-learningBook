@@ -56,6 +56,11 @@ const PASOS = [1, 2, 5, 10, 20, 50, 100] as const;
 const ANIOS_ESCRITOS = 5;
 /** Los vínculos que van de una causa a su efecto. Los demás comparan dos cosas o explican una con otra. */
 const CAUSALES: readonly TipoDeArista[] = ['problem_to_solution', 'historical_influence'];
+/**
+ * «[Embebidos y tiempo real] Exige disciplina…»: el grafo tiene listas por temas con sus hitos puestos en fila
+ * por años, y lo que dicen es de uno solo. Que uno vaya detrás de otro no significa que salga de él.
+ */
+const esDeUnaLista = (porQue: string): boolean => porQue.startsWith('[');
 
 /** De qué año a qué año va la tira y qué años redondos se escriben en ella. */
 export function escalaDeAnios(
@@ -96,6 +101,7 @@ export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaI
     return antecedentesDe(historia, hito.id, { tipos: CAUSALES }).flatMap(({ desde: origen, arista }) => {
       const causa = lugares.get(origen.id);
       if (causa === undefined || causa >= efecto || vistas.has(origen.id)) return [];
+      if (esDeUnaLista(arista.porQue)) return [];
       vistas.add(origen.id);
       return [{ causa, efecto, vinculo: arista.id, hito: origen, ...enPartes(arista.porQue) }];
     });

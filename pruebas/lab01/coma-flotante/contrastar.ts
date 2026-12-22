@@ -1,278 +1,286 @@
 /**
- * Contraste de `lab01/coma-flotante` con GCC 15.2 (`_Float16`, `float` y `double` en los cuatro
- * modos de `fesetround`).
+ * Contraste de la mesa `coma-flotante` con la realidad. Una orden, desde la raíz del repositorio, en una
+ * máquina x86-64 con Linux, GCC y LLVM 21 (`llvm-21-dev`):
  *
- * Uso desde la raíz del repositorio:
- *   nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts [--muestras 2000] [--ampliado 625000]
+ *     nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts [--muestras 2000] [--ampliado 625000]
  *
- * Con `--ampliado 625000`, cada uno de los 16 grupos (4 modos × 4 operaciones) por formato corre
- * 625.000 parejas al azar = 10.000.000 de parejas por formato (30.000.000 en total), además de todos
- * los pares de valores frontera. Se ejecuta repartiendo los 4 modos en 4 hilos como mucho.
+ * Hace tres comparaciones:
+ *
+ * - **El procesador.** `procesador.c` ejecuta cada operación con ensamblador en línea, en binary16,
+ *   binary32 y binary64, con los cuatro modos de redondeo y, en los dos últimos, también con los
+ *   subnormales apagados (FTZ y DAZ). Se compara el patrón entero, `NaN` incluidos, y los avisos de MXCSR.
+ * - **`APFloat`.** Los formatos que el procesador no tiene: las 65.536 parejas del de ocho bits, bfloat16
+ *   y, otra vez, binary16.
+ * - **Los decimales.** Leer un texto en los cuatro modos, contra `strtof`, `strtod` y `APFloat`, y escribir
+ *   un número con todas sus cifras, contra `printf`.
+ *
+ * Si todo coincide, escribe `coma-flotante.json` con una huella de cada grupo, y la integración continua
+ * comprueba el motor contra esas huellas sin compilador. Con `--ampliado N` repite las operaciones con N
+ * parejas al azar más por grupo, en tandas, para que la memoria que gasta no dependa de N.
  */
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { OPERACIONES } from '#dominio/laboratorios/lab01/comun/camino.ts';
 import {
-  crearSorteo,
-  ejecutarOperacionMotor,
-  formatoPorNombre,
-  fronterasDeFormato,
-  gruposDeContraste,
-  normalizarResultadoParaComparar,
-  semillaDeGrupo,
-  sortearPar,
-  type ClaveDeGrupo,
+  decodificar,
+  FORMATOS,
+  MODOS,
+  patronDeTexto,
+  valorDe,
+  type NombreDeFormato,
+} from '#dominio/laboratorios/lab01/comun/flotante.ts';
+import { decimalCompleto } from '#dominio/laboratorios/lab01/comun/racional.ts';
+import { procesador, version } from '../comun/herramientas.ts';
+import {
+  grupos,
+  nombreDelGrupo,
+  parejasAlAzar,
+  parejasFijas,
+  registro,
+  registroDelMotor,
+  textosAlAzar,
+  type Grupo,
+  type Pareja,
 } from './casos.ts';
 
 const AQUI = import.meta.dirname;
 const SEMILLA = 20_261_216n;
 const SEMILLA_AMPLIADA = 12_162_026n;
-const ORDEN = 'nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts --muestras 2000 --ampliado 625000';
+const PAREJAS_POR_TANDA = 50_000;
+const ORDEN = 'nice -n 10 node pruebas/lab01/coma-flotante/contrastar.ts';
 
-export function huellaDeGrupoMotor(
-  clave: ClaveDeGrupo,
-  semillaBase: bigint,
-  muestras: number,
-): {
-  readonly casos: number;
-  readonly huella: string;
-} {
-  const formato = formatoPorNombre(clave.formato);
-  const semilla = semillaDeGrupo(semillaBase, clave.indiceFormato, clave.indiceModo, clave.indiceOperacion);
-  const hash = createHash('sha256');
-  const bordes = fronterasDeFormato(formato);
-  const buf = Buffer.allocUnsafe(8);
-  let casos = 0;
+const DEL_PROCESADOR: readonly NombreDeFormato[] = ['binary16', 'binary32', 'binary64'];
+const DE_APFLOAT: readonly NombreDeFormato[] = ['ocho-bits', 'bfloat16', 'binary16'];
 
-  for (const a of bordes) {
-    for (const b of bordes) {
-      const res = normalizarResultadoParaComparar(
-        formato,
-        ejecutarOperacionMotor(formato, clave.operacion, a, b, clave.modo),
-      );
-      buf.writeBigUInt64LE(res, 0);
-      hash.update(buf);
-      casos += 1;
-    }
-  }
-  const sorteo = crearSorteo(semilla);
-  for (let k = 0; k < muestras; k += 1) {
-    const [a, b] = sortearPar(sorteo, formato);
-    const res = normalizarResultadoParaComparar(
-      formato,
-      ejecutarOperacionMotor(formato, clave.operacion, a, b, clave.modo),
-    );
-    buf.writeBigUInt64LE(res, 0);
-    hash.update(buf);
-    casos += 1;
-  }
-  return { casos, huella: hash.digest('hex') };
+interface Programas {
+  readonly procesador: string;
+  readonly pequenos: string;
+  readonly decimales: string;
 }
 
-interface ResultadoDeGrupo {
+function compilar(carpeta: string): Programas {
+  const [conProcesador, pequenos, decimales] = ['procesador', 'pequenos', 'decimales'].map((nombre) =>
+    join(carpeta, nombre),
+  );
+  if (conProcesador === undefined || pequenos === undefined || decimales === undefined)
+    throw new Error('Faltan rutas');
+  const deC = ['-std=gnu23', '-O2', '-Wall', '-Wextra', '-Werror'];
+  execFileSync('gcc', [...deC, '-mf16c', '-o', conProcesador, join(AQUI, 'procesador.c')]);
+  execFileSync('gcc', [...deC, '-frounding-math', '-o', decimales, join(AQUI, 'decimales.c'), '-lm']);
+  const llvm = (opcion: string): string[] =>
+    execFileSync('/usr/lib/llvm-21/bin/llvm-config', [opcion], { encoding: 'utf8' }).trim().split(/\s+/u);
+  execFileSync('clang++', [
+    ...llvm('--cxxflags'),
+    '-O2',
+    '-o',
+    pequenos,
+    join(AQUI, 'pequenos.cpp'),
+    ...llvm('--ldflags'),
+    ...llvm('--libs'),
+  ]);
+  return { procesador: conProcesador, pequenos, decimales };
+}
+
+function ejecutar(programa: string, argumentos: readonly string[], entrada: Buffer | string): Buffer {
+  const { stdout, status, stderr } = spawnSync(programa, argumentos, { input: entrada, maxBuffer: 1 << 28 });
+  if (status !== 0) throw new Error(`${programa} terminó con ${String(status)}: ${stderr.toString()}`);
+  return stdout;
+}
+
+/** Lo que da el mundo de verdad para una tanda de parejas, ya en la forma en que se compara. */
+function deFuera(programas: Programas, grupo: Grupo, parejas: readonly Pareja[]): readonly string[] {
+  const entrada = Buffer.allocUnsafe(parejas.length * 16);
+  parejas.forEach(([a, b], indice) => {
+    entrada.writeBigUInt64LE(a, indice * 16);
+    entrada.writeBigUInt64LE(b, indice * 16 + 8);
+  });
+  const { quien, formato, modo, operacion, subnormales } = grupo;
+  const argumentos = [
+    (quien === 'procesador' ? DEL_PROCESADOR : DE_APFLOAT).indexOf(formato),
+    MODOS.indexOf(modo),
+    OPERACIONES.indexOf(operacion),
+    ...(quien === 'procesador' ? [subnormales ? 1 : 0] : []),
+  ].map(String);
+  const salida = ejecutar(
+    quien === 'procesador' ? programas.procesador : programas.pequenos,
+    argumentos,
+    entrada,
+  );
+  if (salida.length !== entrada.length) throw new Error(`Esperaba ${parejas.length} resultados`);
+  return parejas.map((_, indice) =>
+    registro(grupo, salida.readBigUInt64LE(indice * 16), Number(salida.readBigUInt64LE(indice * 16 + 8))),
+  );
+}
+
+interface Comparacion {
   readonly casos: number;
   readonly diferencias: number;
   readonly huella: string;
-  readonly ejemplos: readonly string[];
 }
 
-async function contrastarGrupo(
-  ejecutable: string,
-  clave: ClaveDeGrupo,
-  semillaBase: bigint,
-  muestras: number,
-  conFronteras: boolean,
-  calcularHuella: boolean,
-): Promise<ResultadoDeGrupo> {
-  const formato = formatoPorNombre(clave.formato);
-  const semilla = semillaDeGrupo(semillaBase, clave.indiceFormato, clave.indiceModo, clave.indiceOperacion);
-  const bordes = conFronteras ? fronterasDeFormato(formato) : [];
-  const totalFronteras = bordes.length * bordes.length;
-  const sorteo = crearSorteo(semilla);
-
-  const hash = calcularHuella ? createHash('sha256') : null;
-  const buf = Buffer.allocUnsafe(8);
-
-  const hijo = spawn(ejecutable, [
-    String(clave.indiceFormato),
-    String(clave.indiceModo),
-    String(clave.indiceOperacion),
-    semilla.toString(),
-    String(muestras),
-    conFronteras ? '1' : '0',
-  ]);
-
-  let casos = 0;
-  let diferencias = 0;
-  const ejemplos: string[] = [];
-  let residuo = Buffer.alloc(0);
-  let stderr = '';
-
-  hijo.stderr.on('data', (trozo: Buffer) => {
-    stderr += trozo.toString('utf8');
-  });
-
-  const procesarPalabra = (realBruto: bigint): void => {
-    let a: bigint;
-    let b: bigint;
-    if (casos < totalFronteras) {
-      const i = Math.floor(casos / bordes.length);
-      const j = casos % bordes.length;
-      a = bordes[i] ?? 0n;
-      b = bordes[j] ?? 0n;
-    } else {
-      [a, b] = sortearPar(sorteo, formato);
-    }
-    const real = normalizarResultadoParaComparar(formato, realBruto);
-    const motor = normalizarResultadoParaComparar(
-      formato,
-      ejecutarOperacionMotor(formato, clave.operacion, a, b, clave.modo),
-    );
-    if (hash !== null) {
-      buf.writeBigUInt64LE(real, 0);
-      hash.update(buf);
-    }
-    if (real !== motor) {
+function comparar(programas: Programas, grupo: Grupo, parejas: Iterable<Pareja>): Comparacion {
+  const resumen = createHash('sha256');
+  let [casos, diferencias] = [0, 0];
+  let tanda: Pareja[] = [];
+  const vaciar = (): void => {
+    const reales = deFuera(programas, grupo, tanda);
+    tanda.forEach((pareja, indice) => {
+      const real = reales[indice] ?? '';
+      resumen.update(`${real}\n`);
+      const motor = registroDelMotor(grupo, pareja);
+      if (motor === real) return;
       diferencias += 1;
-      if (ejemplos.length < 10) {
-        ejemplos.push(
-          `${clave.formato} ${clave.modo} ${clave.operacion} a=0x${a.toString(16)} b=0x${b.toString(16)} -> GCC=0x${real.toString(16)} motor=0x${motor.toString(16)}`,
+      if (diferencias <= 5) {
+        const [a, b] = pareja.map((patron) => `0x${patron.toString(16)}`);
+        process.stdout.write(
+          `DIFERENCIA ${nombreDelGrupo(grupo)}: ${a} y ${b} → «${real}», motor: «${motor}»\n`,
         );
       }
-    }
-    casos += 1;
+    });
+    casos += tanda.length;
+    tanda = [];
   };
+  for (const pareja of parejas) {
+    tanda.push(pareja);
+    if (tanda.length === PAREJAS_POR_TANDA) vaciar();
+  }
+  if (tanda.length > 0) vaciar();
+  return { casos, diferencias, huella: resumen.digest('hex') };
+}
 
-  for await (const trozo of hijo.stdout) {
-    if (!Buffer.isBuffer(trozo)) throw new Error('Salida no binaria de flotante');
-    const bloque = residuo.length > 0 ? Buffer.concat([residuo, trozo]) : trozo;
-    const completos = Math.floor(bloque.length / 8);
-    for (let i = 0; i < completos; i += 1) {
-      procesarPalabra(bloque.readBigUInt64LE(i * 8));
+function contrastarDecimales(programas: Programas, cuantos: number): { casos: number; diferencias: number } {
+  let [casos, diferencias] = [0, 0];
+  const comprobar = (que: string, entrada: string, real: string, motor: string): void => {
+    casos += 1;
+    if (real === motor) return;
+    diferencias += 1;
+    if (diferencias <= 10)
+      process.stdout.write(`DIFERENCIA ${que} «${entrada}» → «${real}», motor: «${motor}»\n`);
+  };
+  const lineas = (salida: Buffer): readonly string[] => salida.toString().trimEnd().split('\n');
+
+  const lectores = [
+    ...['binary32', 'binary64'].map((n) => [n, 'c'] as const),
+    ...DE_APFLOAT.map((n) => [n, 'apfloat'] as const),
+  ];
+  for (const { nombre, ...f } of Object.values(FORMATOS)) {
+    const textos = textosAlAzar({ nombre, ...f }, SEMILLA, cuantos);
+    for (const [cual, lector] of lectores) {
+      if (cual !== nombre) continue;
+      MODOS.forEach((modo, numero) => {
+        const reales = lineas(
+          lector === 'c'
+            ? ejecutar(
+                programas.decimales,
+                ['leer', String(DEL_PROCESADOR.indexOf(nombre)), String(numero)],
+                `${textos.join('\n')}\n`,
+              )
+            : ejecutar(
+                programas.pequenos,
+                ['texto', String(DE_APFLOAT.indexOf(nombre)), String(numero)],
+                `${textos.join('\n')}\n`,
+              ),
+        );
+        textos.forEach((texto, indice) => {
+          const motor = patronDeTexto({ nombre, ...f }, texto, modo);
+          comprobar(`leer ${nombre} ${modo}`, texto, reales[indice] ?? '', motor?.toString(16) ?? 'nada');
+        });
+      });
     }
-    residuo = bloque.subarray(completos * 8);
   }
 
-  const codigo = await new Promise<number | null>((resolver) => hijo.on('close', resolver));
-  if (codigo !== 0) throw new Error(`flotante terminó con ${String(codigo)}: ${stderr}`);
-  const esperado = totalFronteras + muestras;
-  if (casos !== esperado) throw new Error(`Esperaba ${esperado} resultados y llegaron ${casos}`);
-
-  return { casos, diferencias, huella: hash === null ? '' : hash.digest('hex'), ejemplos };
+  for (const nombre of DEL_PROCESADOR) {
+    const f = FORMATOS[nombre];
+    const patrones = [...parejasAlAzar(f, SEMILLA, cuantos)]
+      .flat()
+      .filter((patron) => !['infinito', 'nan'].includes(decodificar(f, patron).clase))
+      .slice(0, cuantos);
+    const reales = lineas(
+      ejecutar(
+        programas.decimales,
+        ['escribir', String(DEL_PROCESADOR.indexOf(nombre))],
+        `${patrones.map((patron) => patron.toString(16)).join('\n')}\n`,
+      ),
+    );
+    patrones.forEach((patron, indice) => {
+      const valor = valorDe(f, patron);
+      const motor = valor === null ? 'nada' : (decimalCompleto(valor) ?? 'no se acaba');
+      const real = (reales[indice] ?? '').replace(/\.?0+$/u, '');
+      // El signo del cero no está en la fracción: lo lleva el patrón.
+      const deC = motor.replaceAll('.', '').replace(',', '.').replace('−', '-');
+      comprobar(
+        `escribir ${nombre}`,
+        patron.toString(16),
+        real.replace(/^-0?$/u, '0').replace(/^$/u, '0'),
+        deC,
+      );
+    });
+  }
+  return { casos, diferencias };
 }
 
-function version(orden: string): string {
-  return execFileSync(orden, ['--version'], { encoding: 'utf8' }).split('\n')[0]?.trim() ?? '';
-}
-
-function procesador(): string {
-  const linea = readFileSync('/proc/cpuinfo', 'utf8')
-    .split('\n')
-    .find((texto) => texto.startsWith('model name'));
-  return linea?.split(':')[1]?.trim() ?? 'desconocido';
-}
-
-async function principal(): Promise<void> {
+function principal(): void {
   const { values } = parseArgs({
     options: { muestras: { type: 'string', default: '2000' }, ampliado: { type: 'string', default: '0' } },
   });
-  const muestras = Number(values.muestras);
-  const ampliado = Number(values.ampliado);
-  const carpeta = mkdtempSync(join(tmpdir(), 'estratos-lab01-fpu-'));
+  const [muestras, ampliado] = [Number(values.muestras), Number(values.ampliado)];
+  const carpeta = mkdtempSync(join(tmpdir(), 'estratos-lab01-'));
   try {
-    const ejecutable = join(carpeta, 'flotante');
-    execFileSync('gcc', [
-      '-std=c23',
-      '-O2',
-      '-frounding-math',
-      '-Wall',
-      '-Wextra',
-      '-Werror',
-      '-o',
-      ejecutable,
-      join(AQUI, 'flotante.c'),
-      '-lm',
-    ]);
-
-    const grupos = gruposDeContraste();
-    const resumenGrupos: Record<string, string | number>[] = [];
-    let totalCasos = 0;
-    let totalDiferencias = 0;
-
-    for (const clave of grupos) {
-      const r = await contrastarGrupo(ejecutable, clave, SEMILLA, muestras, true, true);
-      for (const ej of r.ejemplos) process.stdout.write(`DIFERENCIA ${ej}\n`);
-      process.stdout.write(
-        `${clave.formato} ${clave.modo} ${clave.operacion}: ${r.casos} casos, ${r.diferencias} diferencias\n`,
+    const programas = compilar(carpeta);
+    const total = { casos: 0, diferencias: 0 };
+    const fijos = grupos().map((grupo) => {
+      const { casos, diferencias, huella } = comparar(
+        programas,
+        grupo,
+        parejasFijas(grupo, SEMILLA, muestras),
       );
-      resumenGrupos.push({
-        formato: clave.formato,
-        modo: clave.modo,
-        operacion: clave.operacion,
-        casos: r.casos,
-        huella: r.huella,
-      });
-      totalCasos += r.casos;
-      totalDiferencias += r.diferencias;
-    }
+      total.casos += casos;
+      total.diferencias += diferencias;
+      return { ...grupo, casos, huella };
+    });
+    process.stdout.write(`Operaciones: ${total.casos} casos, ${total.diferencias} diferencias\n`);
+    const decimales = contrastarDecimales(programas, muestras);
+    process.stdout.write(`Decimales: ${decimales.casos} casos, ${decimales.diferencias} diferencias\n`);
 
-    let casosAmpliados = 0;
-    let diferenciasAmpliadas = 0;
-    const ampliadoPorFormato: Record<string, number> = {};
+    const mas = { casos: 0, diferencias: 0 };
     if (ampliado > 0) {
-      // Ejecutar de 4 en 4 (un grupo por hilo, tope de 4 hilos en paralelo)
-      for (let i = 0; i < grupos.length; i += 4) {
-        const lote = grupos.slice(i, i + 4);
-        const resultados = await Promise.all(
-          lote.map((clave) => contrastarGrupo(ejecutable, clave, SEMILLA_AMPLIADA, ampliado, false, false)),
+      for (const grupo of grupos()) {
+        if (grupo.formato === 'ocho-bits') continue;
+        const f = FORMATOS[grupo.formato];
+        const { casos, diferencias } = comparar(
+          programas,
+          grupo,
+          parejasAlAzar(f, SEMILLA_AMPLIADA, ampliado),
         );
-        resultados.forEach((r, idx) => {
-          const clave = lote[idx];
-          if (clave === undefined) return;
-          for (const ej of r.ejemplos) process.stdout.write(`DIFERENCIA AMPLIADA ${ej}\n`);
-          casosAmpliados += r.casos;
-          diferenciasAmpliadas += r.diferencias;
-          ampliadoPorFormato[clave.formato] = (ampliadoPorFormato[clave.formato] ?? 0) + r.casos;
-        });
-        process.stdout.write(
-          `Ampliado progreso: ${casosAmpliados} casos, ${diferenciasAmpliadas} diferencias\n`,
-        );
+        mas.casos += casos;
+        mas.diferencias += diferencias;
+        process.stdout.write(`${nombreDelGrupo(grupo)}: ${casos} más, ${diferencias} diferencias\n`);
       }
+      process.stdout.write(`Ampliado: ${mas.casos} casos, ${mas.diferencias} diferencias\n`);
     }
 
-    process.stdout.write(
-      `TOTAL: ${totalCasos} casos base (${totalDiferencias} diferencias), ${casosAmpliados} ampliados (${diferenciasAmpliadas} diferencias)\n`,
-    );
-
-    if (totalDiferencias + diferenciasAmpliadas > 0) {
+    if (total.diferencias + decimales.diferencias + mas.diferencias > 0) {
       process.exitCode = 1;
       return;
     }
-
     const informe = {
-      que: 'Aritmética IEEE 754 (_Float16, float y double) en los cuatro modos de fesetround con GCC frente al motor BigInt de lab01/coma-flotante',
-      orden: ORDEN,
-      compilador: version('gcc'),
+      que: 'Operaciones y decimales de coma flotante en el procesador, en APFloat y en glibc frente al motor de lab01/coma-flotante',
+      orden: `${ORDEN} --muestras ${muestras}${ampliado > 0 ? ` --ampliado ${ampliado}` : ''}`,
+      gcc: version('gcc'),
+      clang: version('clang'),
       procesador: procesador(),
       semilla: SEMILLA.toString(),
       muestras,
-      casos: totalCasos,
-      diferencias: totalDiferencias,
+      ...total,
+      decimales,
       ...(ampliado > 0
-        ? {
-            ampliado: {
-              semilla: SEMILLA_AMPLIADA.toString(),
-              muestrasPorGrupo: ampliado,
-              casosPorFormato: ampliadoPorFormato,
-              casos: casosAmpliados,
-              diferencias: diferenciasAmpliadas,
-            },
-          }
+        ? { ampliado: { semilla: SEMILLA_AMPLIADA.toString(), parejasPorGrupo: ampliado, ...mas } }
         : {}),
-      grupos: resumenGrupos,
+      grupos: fijos,
     };
     writeFileSync(join(AQUI, 'coma-flotante.json'), `${JSON.stringify(informe, null, 2)}\n`);
   } finally {
@@ -280,4 +288,4 @@ async function principal(): Promise<void> {
   }
 }
 
-if (import.meta.main) await principal();
+if (import.meta.main) principal();

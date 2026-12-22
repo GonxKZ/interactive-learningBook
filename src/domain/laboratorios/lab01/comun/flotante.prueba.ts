@@ -1,99 +1,195 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FORMATOS_FLOTANTE,
-  codificarDecimal,
   compararFlotantes,
-  decimalExacto,
-  decodificarFlotante,
-  dividirFlotantes,
-  errorDecimal,
-  multiplicarFlotantes,
-  operarConPasos,
-  restarFlotantes,
-  siguienteRepresentable,
-  sumarFlotantes,
-  ulpDe,
+  decodificar,
+  FORMATOS,
+  leerTexto,
+  masCorto,
+  patronDeTexto,
+  redondear,
+  siguienteEnLaRegla,
+  valorDe,
+  type FormatoFlotante,
 } from './flotante.ts';
+import { decimalCompleto, porPotenciaDeDos, racional } from './racional.ts';
 
-const F8 = FORMATOS_FLOTANTE['ocho-bits'];
-const F16 = FORMATOS_FLOTANTE.binary16;
-const BF16 = FORMATOS_FLOTANTE.bfloat16;
-const F32 = FORMATOS_FLOTANTE.binary32;
-const F64 = FORMATOS_FLOTANTE.binary64;
+const { 'ocho-bits': F8, binary16: F16, bfloat16: BF16, binary32: F32, binary64: F64 } = FORMATOS;
+const leido = (formato: FormatoFlotante, texto: string): bigint => patronDeTexto(formato, texto) ?? -1n;
 
-describe('decodificación y codificación IEEE 754 con BigInt', () => {
-  it('decodifica 0,1 en binary64 con todas sus cifras exactas', () => {
-    const bits = codificarDecimal(F64, '0.1', 'mas-cercano-par');
-    expect(bits).toBe(0x3fb9_9999_9999_999an);
-    const dec = decodificarFlotante(F64, bits);
-    expect(dec.clase).toBe('normal');
-    expect(dec.signo).toBe(0);
-    expect(dec.exponenteReal).toBe(-4);
-    expect(decimalExacto(F64, bits)).toBe('0,1000000000000000055511151231257827021181583404541015625');
-  });
-
-  it('0,1 + 0,2 en binary64 produce 0x3FD3333333333334 y difiere de 0,3', () => {
-    const ceroUno = codificarDecimal(F64, '0.1', 'mas-cercano-par');
-    const ceroDos = codificarDecimal(F64, '0.2', 'mas-cercano-par');
-    const ceroTres = codificarDecimal(F64, '0.3', 'mas-cercano-par');
-    expect(ceroUno).not.toBeNull();
-    expect(ceroDos).not.toBeNull();
-    expect(ceroTres).not.toBeNull();
-    const suma = sumarFlotantes(F64, ceroUno ?? 0n, ceroDos ?? 0n, 'mas-cercano-par');
-    expect(suma).toBe(0x3fd3_3333_3333_3334n);
-    expect(ceroTres).toBe(0x3fd3_3333_3333_3333n);
-    expect(compararFlotantes(F64, suma, ceroTres ?? 0n)).toBe('mayor');
-  });
-
-  it('16.777.216 + 1 en binary32 se queda en 16.777.216 en mas-cercano-par y sube a 16.777.218 hacia +∞', () => {
-    const grande = codificarDecimal(F32, '16777216', 'mas-cercano-par') ?? 0n;
-    const uno = codificarDecimal(F32, '1', 'mas-cercano-par') ?? 0n;
-    expect(grande).toBe(0x4b80_0000n);
-    expect(sumarFlotantes(F32, grande, uno, 'mas-cercano-par')).toBe(0x4b80_0000n);
-    expect(sumarFlotantes(F32, grande, uno, 'hacia-mas-infinito')).toBe(0x4b80_0001n);
-    expect(decimalExacto(F32, 0x4b80_0001n)).toBe('16777218');
-    expect(ulpDe(F32, grande)).toBe('2');
-  });
-
-  it('maneja ceros con signo, infinitos, subnormales y NaN según IEEE 754', () => {
-    const posCero = 0n;
-    const negCero = 1n << 31n;
-    const uno = 0x3f80_0000n;
-    expect(compararFlotantes(F32, posCero, negCero)).toBe('igual');
-    expect(dividirFlotantes(F32, uno, negCero, 'mas-cercano-par')).toBe(0xff80_0000n);
-    const nan = dividirFlotantes(F32, posCero, posCero, 'mas-cercano-par');
-    expect(decodificarFlotante(F32, nan).clase).toBe('nan');
-    expect(compararFlotantes(F32, nan, nan)).toBe('desordenado');
-    expect(sumarFlotantes(F32, posCero, negCero, 'mas-cercano-par')).toBe(posCero);
-    expect(sumarFlotantes(F32, posCero, negCero, 'hacia-menos-infinito')).toBe(negCero);
-    expect(restarFlotantes(F32, uno, uno, 'hacia-menos-infinito')).toBe(negCero);
-    expect(restarFlotantes(F32, uno, uno, 'mas-cercano-par')).toBe(posCero);
-
-    const menorNormal = 0x0080_0000n;
-    const dos = 0x4000_0000n;
-    const mitadSubnormal = dividirFlotantes(F32, menorNormal, dos, 'mas-cercano-par');
-    expect(mitadSubnormal).toBe(0x0040_0000n);
-    expect(decodificarFlotante(F32, mitadSubnormal).clase).toBe('subnormal');
-  });
-
-  it('cubre binary16, bfloat16 y el formato de 8 bits con todos sus valores', () => {
-    expect(codificarDecimal(F16, '1.5', 'mas-cercano-par')).toBe(0x3e00n);
-    expect(codificarDecimal(BF16, '1.5', 'mas-cercano-par')).toBe(0x3fc0n);
-    expect(codificarDecimal(F8, '1.5', 'mas-cercano-par')).toBe(0x3cn);
-    expect(decimalExacto(F8, 0x01n)).toBe('0,001953125');
-    expect(siguienteRepresentable(F8, 0x38n, 1)).toBe(0x39n);
-    expect(siguienteRepresentable(F8, 0x00n, -1)).toBe(0x81n);
-    expect(multiplicarFlotantes(F16, 0x3e00n, 0x4000n, 'mas-cercano-par')).toBe(0x4200n);
-  });
-
-  it('expone pasos detallados de suma y multiplicación y calcula el error decimal exacto', () => {
-    const a = codificarDecimal(F64, '0.1', 'mas-cercano-par') ?? 0n;
-    const b = codificarDecimal(F64, '0.2', 'mas-cercano-par') ?? 0n;
-    const traza = operarConPasos(F64, 'sumar', a, b, 'mas-cercano-par');
-    expect(traza.resultado).toBe(sumarFlotantes(F64, a, b, 'mas-cercano-par'));
-    expect(traza.pasos.length).toBeGreaterThanOrEqual(5);
-    expect(errorDecimal(F64, '0.1', a)).toContain(
-      '0,0000000000000000055511151231257827021181583404541015625',
+describe('los formatos', () => {
+  it('reparten sus bits como dice la norma', () => {
+    const reparto = [F8, F16, BF16, F32, F64].map(
+      ({ anchura, bitsExponente, precision, sesgo, eMin, eMax }) => [
+        anchura,
+        bitsExponente,
+        precision,
+        sesgo,
+        eMin,
+        eMax,
+      ],
     );
+    expect(reparto).toEqual([
+      [8, 4, 4, 7, -6, 7],
+      [16, 5, 11, 15, -14, 15],
+      [16, 8, 8, 127, -126, 127],
+      [32, 8, 24, 127, -126, 127],
+      [64, 11, 53, 1023, -1022, 1023],
+    ]);
+  });
+});
+
+describe('leer un patrón', () => {
+  it('distingue las cinco clases y el NaN que avisa del que no', () => {
+    const clases = [0n, 1n, 0x0080_0000n, 0x7f80_0000n, 0x7fc0_0000n].map(
+      (patron) => decodificar(F32, patron).clase,
+    );
+    expect(clases).toEqual(['cero', 'subnormal', 'normal', 'infinito', 'nan']);
+    expect(decodificar(F32, 0x7fc0_0000n).avisa).toBe(false);
+    expect(decodificar(F32, 0x7f80_0001n).avisa).toBe(true);
+    expect(decodificar(F32, 0x7f80_0000n).avisa).toBe(false);
+  });
+
+  it('pone el 1 que no está escrito, menos en los subnormales', () => {
+    expect(decodificar(F32, 0x3fc0_0000n)).toMatchObject({
+      signo: 0,
+      exponente: 0,
+      significando: 0xc0_0000n,
+    });
+    expect(decodificar(F32, 0x8000_0001n)).toMatchObject({ signo: 1, exponente: -126, significando: 1n });
+  });
+
+  it('da el valor exacto', () => {
+    const decimo = valorDe(F64, 0x3fb9_9999_9999_999an);
+    expect(decimo === null ? null : decimalCompleto(decimo)).toBe(
+      '0,1000000000000000055511151231257827021181583404541015625',
+    );
+    expect(valorDe(F8, 1n)).toEqual(racional(1n, 512n));
+    expect(valorDe(F8, 0xf7n)).toEqual(racional(-240n));
+    expect(valorDe(F32, 0x7f80_0000n)).toBeNull();
+    expect(valorDe(F32, 0x7fc0_0000n)).toBeNull();
+    expect(valorDe(F32, 0x8000_0000n)).toEqual(racional(0n));
+  });
+});
+
+describe('escribir un número', () => {
+  it('se queda con el más cercano', () => {
+    expect(leido(F64, '0.1')).toBe(0x3fb9_9999_9999_999an);
+    expect(leido(F64, '0,3')).toBe(0x3fd3_3333_3333_3333n);
+    expect(leido(F32, '16777217')).toBe(0x4b80_0000n);
+    expect(leido(F16, '1.5')).toBe(0x3e00n);
+    expect(leido(BF16, '1,5')).toBe(0x3fc0n);
+    expect(leido(F8, '15e-1')).toBe(0x3cn);
+    expect(leido(F64, '1/3')).toBe(0x3fd5_5555_5555_5555n);
+  });
+
+  it('entiende ceros con signo, infinitos, `NaN` y patrones en hexadecimal', () => {
+    expect(leido(F32, '-0')).toBe(0x8000_0000n);
+    expect(leido(F32, '−0,0')).toBe(0x8000_0000n);
+    expect(leido(F32, '+0')).toBe(0n);
+    expect(leido(F32, 'inf')).toBe(0x7f80_0000n);
+    expect(leido(F32, '−∞')).toBe(0xff80_0000n);
+    expect(leido(F32, 'NaN')).toBe(0x7fc0_0000n);
+    expect(leido(F32, '0x3F80 0001')).toBe(0x3f80_0001n);
+  });
+
+  it('se va a infinito o a cero si se sale del formato', () => {
+    expect(leido(F32, '1e39')).toBe(0x7f80_0000n);
+    expect(leido(F32, '-1e39')).toBe(0xff80_0000n);
+    expect(leido(F32, '1e-50')).toBe(0n);
+    expect(leido(F32, '-1e-50')).toBe(0x8000_0000n);
+    expect(leido(F64, '-1e-4000')).toBe(0x8000_0000_0000_0000n);
+  });
+
+  it('rechaza lo que no es un número, lo que no cabe en un patrón y los exponentes desmedidos', () => {
+    for (const texto of ['', 'hola', '1/0', '0x1FFFFFFFF', '1e99999', '.', '1,2,3', '--1', '9'.repeat(500)]) {
+      expect(leerTexto(F32, texto)).toBeNull();
+      expect(patronDeTexto(F32, texto)).toBeNull();
+    }
+  });
+});
+
+describe('redondear una fracción', () => {
+  const entre = racional(0x100_0001n);
+  it('en los cuatro modos', () => {
+    const [abajo, arriba] = [0x4b80_0000n, 0x4b80_0001n];
+    expect(redondear(F32, entre, 'al-par')).toBe(abajo);
+    expect(redondear(F32, entre, 'hacia-cero')).toBe(abajo);
+    expect(redondear(F32, entre, 'hacia-arriba')).toBe(arriba);
+    expect(redondear(F32, entre, 'hacia-abajo')).toBe(abajo);
+    const negativo = racional(-0x100_0001n);
+    const signo = 0x8000_0000n;
+    expect(redondear(F32, negativo, 'hacia-arriba')).toBe(signo | abajo);
+    expect(redondear(F32, negativo, 'hacia-abajo')).toBe(signo | arriba);
+  });
+
+  it('desborda a infinito o se queda en el mayor, según el modo', () => {
+    const enorme = porPotenciaDeDos(1n, 128);
+    const [mayor, infinito] = [0x7f7f_ffffn, 0x7f80_0000n];
+    expect(redondear(F32, enorme, 'al-par')).toBe(infinito);
+    expect(redondear(F32, enorme, 'hacia-cero')).toBe(mayor);
+    expect(redondear(F32, enorme, 'hacia-arriba')).toBe(infinito);
+    expect(redondear(F32, enorme, 'hacia-abajo')).toBe(mayor);
+    // El último número que todavía redondea al mayor, y el empate, que ya se va a infinito.
+    expect(redondear(F32, racional((1n << 128n) - (1n << 103n) - 1n), 'al-par')).toBe(mayor);
+    expect(redondear(F32, racional((1n << 128n) - (1n << 103n)), 'al-par')).toBe(infinito);
+  });
+
+  it('cerca del cero usa los subnormales, y sin ellos cae a cero', () => {
+    expect(redondear(F32, porPotenciaDeDos(1n, -149), 'al-par')).toBe(1n);
+    expect(redondear(F32, porPotenciaDeDos(1n, -150), 'al-par')).toBe(0n);
+    expect(redondear(F32, porPotenciaDeDos(3n, -151), 'al-par')).toBe(1n);
+    expect(redondear(F32, porPotenciaDeDos(1n, -127), 'al-par', false)).toBe(0n);
+    expect(redondear(F32, porPotenciaDeDos(-1n, -127), 'al-par', false)).toBe(0x8000_0000n);
+    expect(redondear(F32, porPotenciaDeDos(1n, -126), 'al-par', false)).toBe(0x0080_0000n);
+  });
+});
+
+describe('ordenar y recorrer', () => {
+  it('compara como C: los dos ceros son iguales y NaN no se ordena con nadie', () => {
+    const [cero, menosCero, uno, menosUno, menosDos, nan] = ['0', '-0', '1', '-1', '-2', 'NaN'].map((t) =>
+      leido(F32, t),
+    );
+    const comparar = (a = 0n, b = 0n): string => compararFlotantes(F32, a, b);
+    expect(comparar(cero, menosCero)).toBe('igual');
+    expect(comparar(uno, uno)).toBe('igual');
+    expect(comparar(menosUno, uno)).toBe('menor');
+    expect(comparar(uno, menosUno)).toBe('mayor');
+    expect(comparar(menosDos, menosUno)).toBe('menor');
+    expect(comparar(menosUno, menosDos)).toBe('mayor');
+    expect(comparar(cero, uno)).toBe('menor');
+    expect(comparar(nan, nan)).toBe('desordenado');
+    expect(comparar(uno, nan)).toBe('desordenado');
+  });
+
+  it('los vecinos de un número están a un paso, también al cruzar el cero', () => {
+    expect(siguienteEnLaRegla(F8, 0x38n, 1)).toBe(0x39n);
+    expect(siguienteEnLaRegla(F8, 0x38n, -1)).toBe(0x37n);
+    expect(siguienteEnLaRegla(F8, 0n, -1)).toBe(0x81n);
+    expect(siguienteEnLaRegla(F8, 0x80n, 1)).toBe(1n);
+    expect(siguienteEnLaRegla(F8, 1n, -1)).toBe(0n);
+    expect(siguienteEnLaRegla(F8, 0x81n, 1)).toBe(0x80n);
+    expect(siguienteEnLaRegla(F8, 0x81n, -1)).toBe(0x82n);
+    expect(siguienteEnLaRegla(F8, 0x77n, 1)).toBe(0x78n);
+    expect(siguienteEnLaRegla(F8, 0x78n, 1)).toBeNull();
+    expect(siguienteEnLaRegla(F8, 0x78n, -1)).toBe(0x77n);
+    expect(siguienteEnLaRegla(F8, 0xf8n, -1)).toBeNull();
+    expect(siguienteEnLaRegla(F8, 0x7cn, 1)).toBeNull();
+  });
+});
+
+describe('el número más corto que vuelve al mismo patrón', () => {
+  it('es el que escriben los lenguajes', () => {
+    expect(masCorto(F64, 0x3fb9_9999_9999_999an)).toBe('0,1');
+    expect(masCorto(F64, 0x3fd3_3333_3333_3334n)).toBe('0,30000000000000004');
+    expect(masCorto(F32, 0x3dcc_cccdn)).toBe('0,1');
+    expect(masCorto(F32, 0x4b80_0000n)).toBe('16.777.216');
+    expect(masCorto(F64, 1n)).toBe('5 × 10⁻³²⁴');
+    expect(masCorto(F64, 0x7fef_ffff_ffff_ffffn)).toBe('1,7976931348623157 × 10³⁰⁸');
+    expect(masCorto(F8, 0xf7n)).toBe('−240');
+    expect(masCorto(F32, 0x8000_0000n)).toBe('−0');
+    expect(masCorto(F32, 0n)).toBe('0');
+    expect(masCorto(F32, 0x7f80_0000n)).toBe('+∞');
+    expect(masCorto(F32, 0xff80_0000n)).toBe('−∞');
+    expect(masCorto(F32, 0x7fc0_0000n)).toBe('`NaN`');
   });
 });

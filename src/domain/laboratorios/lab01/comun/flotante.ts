@@ -1,923 +1,328 @@
 /**
- * Aritmética IEEE 754 exacta con `BigInt`, sin apoyarse nunca en el tipo `number` de JavaScript.
+ * Los números de coma flotante de IEEE 754, sin usar nunca los de JavaScript para calcular con ellos.
  *
- * Cubre cinco formatos binarios (8 bits 1+4+3, binary16, bfloat16, binary32 y binary64), los cuatro
- * modos de redondeo de IEEE 754-2019, conversión exacta desde y hacia decimal con todas sus cifras,
- * subnormales (y modo opcional sin subnormales para contrastar el desbordamiento gradual) y una traza
- * paso a paso de suma, resta, multiplicación y división.
+ * Un patrón de bits es un entero grande, y su valor, una fracción exacta (`racional.ts`). Aquí están los
+ * formatos, cómo se lee un patrón, cómo se redondea una fracción a un número del formato y qué hay a los
+ * lados de cada uno. Las operaciones paso a paso están en `camino.ts`.
  */
-import { bitDe, patronDe } from './bits.ts';
+import { bitDe, decimal, mascara, patronDe } from './bits.ts';
+import {
+  cifrasSignificativas,
+  compararRacionales,
+  dividirRacionales,
+  porPotenciaDeDos,
+  potenciaDeDiez,
+  racional,
+  valorAbsoluto,
+  type Racional,
+} from './racional.ts';
 
-export type IdFormatoFlotante = 'ocho-bits' | 'binary16' | 'bfloat16' | 'binary32' | 'binary64';
-
-export type ModoDeRedondeo = 'mas-cercano-par' | 'hacia-cero' | 'hacia-mas-infinito' | 'hacia-menos-infinito';
-
-export const MODOS_DE_REDONDEO: readonly ModoDeRedondeo[] = [
-  'mas-cercano-par',
-  'hacia-cero',
-  'hacia-mas-infinito',
-  'hacia-menos-infinito',
-];
-
-export type ClaseFlotante = 'cero' | 'subnormal' | 'normal' | 'infinito' | 'nan';
-
-export type OperacionFlotante = 'sumar' | 'restar' | 'multiplicar' | 'dividir';
+export const NOMBRES_DE_FORMATO = ['ocho-bits', 'binary16', 'bfloat16', 'binary32', 'binary64'] as const;
+export type NombreDeFormato = (typeof NOMBRES_DE_FORMATO)[number];
 
 export interface FormatoFlotante {
-  readonly id: IdFormatoFlotante;
-  readonly nombre: string;
+  readonly nombre: NombreDeFormato;
   readonly anchura: number;
   readonly bitsExponente: number;
+  /** Los que se guardan del significando: uno menos que la precisión, porque el primero se sobrentiende. */
   readonly bitsFraccion: number;
+  readonly precision: number;
   readonly sesgo: number;
-  readonly expMax: number;
+  /** Exponentes del menor y del mayor número normal. */
   readonly eMin: number;
   readonly eMax: number;
-  readonly precision: number;
-  readonly mascaraFrac: bigint;
-  readonly mascaraExp: bigint;
-  readonly bitOculto: bigint;
   readonly bitSigno: bigint;
-  readonly bitSilencioso: bigint;
-  readonly infinitoPositivo: bigint;
-  readonly maxFinitoPositivo: bigint;
-  readonly nanCanonico: bigint;
+  readonly infinito: bigint;
+  /** El mayor número finito. */
+  readonly mayor: bigint;
+  /** El `NaN` que no avisa. */
+  readonly nan: bigint;
 }
 
-function definirFormato(
-  id: IdFormatoFlotante,
-  nombre: string,
-  bitsExponente: number,
-  bitsFraccion: number,
-): FormatoFlotante {
-  const anchura = 1 + bitsExponente + bitsFraccion;
-  const expMax = (1 << bitsExponente) - 1;
-  const sesgo = (1 << (bitsExponente - 1)) - 1;
-  const mascaraFrac = (1n << BigInt(bitsFraccion)) - 1n;
-  const mascaraExp = BigInt(expMax);
-  const bitOculto = 1n << BigInt(bitsFraccion);
-  const bitSigno = 1n << BigInt(anchura - 1);
-  const bitSilencioso = 1n << BigInt(bitsFraccion - 1);
-  const infinitoPositivo = BigInt(expMax) << BigInt(bitsFraccion);
-  const maxFinitoPositivo = (BigInt(expMax - 1) << BigInt(bitsFraccion)) | mascaraFrac;
-  const nanCanonico = infinitoPositivo | bitSilencioso;
+function formato(nombre: NombreDeFormato, bitsExponente: number, bitsFraccion: number): FormatoFlotante {
+  const sesgo = 2 ** (bitsExponente - 1) - 1;
+  const infinito = mascara(bitsExponente) << BigInt(bitsFraccion);
   return {
-    id,
     nombre,
-    anchura,
+    anchura: 1 + bitsExponente + bitsFraccion,
     bitsExponente,
     bitsFraccion,
-    sesgo,
-    expMax,
-    eMin: 1 - sesgo,
-    eMax: expMax - 1 - sesgo,
     precision: bitsFraccion + 1,
-    mascaraFrac,
-    mascaraExp,
-    bitOculto,
-    bitSigno,
-    bitSilencioso,
-    infinitoPositivo,
-    maxFinitoPositivo,
-    nanCanonico,
+    sesgo,
+    eMin: 1 - sesgo,
+    eMax: sesgo,
+    bitSigno: 1n << BigInt(bitsExponente + bitsFraccion),
+    infinito,
+    mayor: infinito - 1n,
+    nan: infinito | (1n << BigInt(bitsFraccion - 1)),
   };
 }
 
-export const FORMATOS_FLOTANTE: Readonly<Record<IdFormatoFlotante, FormatoFlotante>> = {
-  'ocho-bits': definirFormato('ocho-bits', 'Flotante de 8 bits (1+4+3)', 4, 3),
-  binary16: definirFormato('binary16', 'binary16 (IEEE 754)', 5, 10),
-  bfloat16: definirFormato('bfloat16', 'bfloat16', 8, 7),
-  binary32: definirFormato('binary32', 'binary32 (float)', 8, 23),
-  binary64: definirFormato('binary64', 'binary64 (double)', 11, 52),
+export const FORMATOS: Readonly<Record<NombreDeFormato, FormatoFlotante>> = {
+  'ocho-bits': formato('ocho-bits', 4, 3),
+  binary16: formato('binary16', 5, 10),
+  bfloat16: formato('bfloat16', 8, 7),
+  binary32: formato('binary32', 8, 23),
+  binary64: formato('binary64', 11, 52),
 };
 
-export const IDS_FORMATOS_FLOTANTE: readonly IdFormatoFlotante[] = [
-  'ocho-bits',
-  'binary16',
-  'bfloat16',
-  'binary32',
-  'binary64',
-];
+/** Los cuatro modos de redondeo de IEEE 754 que tiene un procesador (§4.3.1 y §4.3.2). */
+export const MODOS = ['al-par', 'hacia-cero', 'hacia-arriba', 'hacia-abajo'] as const;
+export type Modo = (typeof MODOS)[number];
 
-export interface FlotanteDecodificado {
-  readonly patron: bigint;
+export type Clase = 'cero' | 'subnormal' | 'normal' | 'infinito' | 'nan';
+
+export interface Decodificado {
+  readonly clase: Clase;
   readonly signo: 0 | 1;
-  readonly exponenteBruto: number;
-  readonly fraccion: bigint;
-  readonly clase: ClaseFlotante;
-  readonly bitOculto: 0 | 1;
-  /** Entero m tal que el valor finito es (−1)^signo × m × 2^(exponenteDeBit). */
+  /** Los bits del campo del exponente, tal como están escritos. */
+  readonly escrito: number;
+  /** El exponente ya sin sesgo. En ceros y subnormales es el del menor número normal. */
+  readonly exponente: number;
+  /** Con el 1 que no se guarda ya puesto, si lo tiene: un entero de `precision` bits. */
   readonly significando: bigint;
-  /** Exponente real de la ventana (eMin para subnormales); null para cero, infinito y NaN. */
-  readonly exponenteReal: number | null;
-  /** Peso binario del bit menos significativo del significando. */
-  readonly exponenteDeBit: number | null;
-  readonly nanSenalizador: boolean;
-  readonly cargaNan: bigint;
+  /** Un `NaN` que avisa al usarlo («señalizador»): tiene a 0 el primer bit de la fracción. */
+  readonly avisa: boolean;
 }
 
-export function decodificarFlotante(formato: FormatoFlotante, patronBruto: bigint): FlotanteDecodificado {
-  const patron = patronDe(patronBruto, formato.anchura);
-  const signo = bitDe(patron, formato.anchura - 1);
-  const exponenteBruto = Number((patron >> BigInt(formato.bitsFraccion)) & formato.mascaraExp);
-  const fraccion = patron & formato.mascaraFrac;
-
-  if (exponenteBruto === 0) {
-    if (fraccion === 0n) {
-      return {
-        patron,
-        signo,
-        exponenteBruto,
-        fraccion,
-        clase: 'cero',
-        bitOculto: 0,
-        significando: 0n,
-        exponenteReal: null,
-        exponenteDeBit: null,
-        nanSenalizador: false,
-        cargaNan: 0n,
-      };
-    }
-    return {
-      patron,
-      signo,
-      exponenteBruto,
-      fraccion,
-      clase: 'subnormal',
-      bitOculto: 0,
-      significando: fraccion,
-      exponenteReal: formato.eMin,
-      exponenteDeBit: formato.eMin - formato.bitsFraccion,
-      nanSenalizador: false,
-      cargaNan: 0n,
-    };
+export function decodificar(f: FormatoFlotante, patron: bigint): Decodificado {
+  const signo = bitDe(patron, f.anchura - 1);
+  const fraccion = patron & mascara(f.bitsFraccion);
+  const escrito = Number((patron >> BigInt(f.bitsFraccion)) & mascara(f.bitsExponente));
+  const base = { signo, escrito, avisa: false };
+  if (escrito === 0) {
+    const clase = fraccion === 0n ? 'cero' : 'subnormal';
+    return { ...base, clase, exponente: f.eMin, significando: fraccion };
   }
-
-  if (exponenteBruto === formato.expMax) {
-    if (fraccion === 0n) {
-      return {
-        patron,
-        signo,
-        exponenteBruto,
-        fraccion,
-        clase: 'infinito',
-        bitOculto: 0,
-        significando: 0n,
-        exponenteReal: null,
-        exponenteDeBit: null,
-        nanSenalizador: false,
-        cargaNan: 0n,
-      };
-    }
-    const silencioso = (fraccion & formato.bitSilencioso) !== 0n;
-    return {
-      patron,
-      signo,
-      exponenteBruto,
-      fraccion,
-      clase: 'nan',
-      bitOculto: 0,
-      significando: 0n,
-      exponenteReal: null,
-      exponenteDeBit: null,
-      nanSenalizador: !silencioso,
-      cargaNan: fraccion & (formato.bitSilencioso - 1n),
-    };
-  }
-
-  const exponenteReal = exponenteBruto - formato.sesgo;
-  return {
-    patron,
-    signo,
-    exponenteBruto,
-    fraccion,
-    clase: 'normal',
-    bitOculto: 1,
-    significando: formato.bitOculto | fraccion,
-    exponenteReal,
-    exponenteDeBit: exponenteReal - formato.bitsFraccion,
-    nanSenalizador: false,
-    cargaNan: 0n,
-  };
+  const exponente = escrito - f.sesgo;
+  if (exponente <= f.eMax)
+    return { ...base, clase: 'normal', exponente, significando: fraccion | (1n << BigInt(f.bitsFraccion)) };
+  if (fraccion === 0n) return { ...base, clase: 'infinito', exponente, significando: 0n };
+  const avisa = bitDe(fraccion, f.bitsFraccion - 1) === 0;
+  return { ...base, clase: 'nan', exponente, significando: fraccion, avisa };
 }
 
-function longitudEnBits(valor: bigint): number {
-  let x = valor;
-  let bits = 0;
-  while (x > 0xffff_ffffn) {
-    x >>= 32n;
-    bits += 32;
-  }
-  return bits + (32 - Math.clz32(Number(x)));
+export const conSigno = (f: FormatoFlotante, signo: 0 | 1, magnitud: bigint): bigint =>
+  signo === 1 ? magnitud | f.bitSigno : magnitud;
+
+/** El valor exacto de un patrón; `null` si es infinito o `NaN`. */
+export function valorDe(f: FormatoFlotante, patron: bigint): Racional | null {
+  const { clase, signo, exponente, significando } = decodificar(f, patron);
+  if (clase === 'infinito' || clase === 'nan') return null;
+  return porPotenciaDeDos(signo === 1 ? -significando : significando, exponente - f.bitsFraccion);
 }
 
-function empaquetar(formato: FormatoFlotante, signo: 0 | 1, expBruto: number, fraccion: bigint): bigint {
-  return (
-    (signo === 1 ? formato.bitSigno : 0n) |
-    (BigInt(expBruto) << BigInt(formato.bitsFraccion)) |
-    (fraccion & formato.mascaraFrac)
-  );
+export function longitud(valor: bigint): number {
+  return valor === 0n ? 0 : valor.toString(2).length;
 }
 
-function ceroConSigno(formato: FormatoFlotante, signo: 0 | 1): bigint {
-  return signo === 1 ? formato.bitSigno : 0n;
-}
-
-function infinitoConSigno(formato: FormatoFlotante, signo: 0 | 1): bigint {
-  return (signo === 1 ? formato.bitSigno : 0n) | formato.infinitoPositivo;
-}
-
-function desbordeConSigno(formato: FormatoFlotante, signo: 0 | 1, modo: ModoDeRedondeo): bigint {
-  const signoBit = signo === 1 ? formato.bitSigno : 0n;
+/** Si hay que pasar al número siguiente, alejándose del cero. */
+export function hayQueSubir(
+  modo: Modo,
+  signo: 0 | 1,
+  impar: boolean,
+  resto: 'nada' | 'poco' | 'mitad' | 'mucho',
+): boolean {
   switch (modo) {
-    case 'mas-cercano-par':
-      return signoBit | formato.infinitoPositivo;
+    case 'al-par':
+      return resto === 'mucho' || (resto === 'mitad' && impar);
     case 'hacia-cero':
-      return signoBit | formato.maxFinitoPositivo;
-    case 'hacia-mas-infinito':
-      return signo === 0 ? formato.infinitoPositivo : signoBit | formato.maxFinitoPositivo;
-    case 'hacia-menos-infinito':
-      return signo === 1 ? signoBit | formato.infinitoPositivo : formato.maxFinitoPositivo;
+      return false;
+    case 'hacia-arriba':
+      return signo === 0 && resto !== 'nada';
+    case 'hacia-abajo':
+      return signo === 1 && resto !== 'nada';
   }
 }
 
-export interface ResultadoRedondeo {
-  readonly patron: bigint;
-  readonly guarda: 0 | 1;
-  readonly pegajoso: 0 | 1;
-  readonly subio: boolean;
-  readonly inexacto: boolean;
-  readonly desborde: boolean;
-  readonly subnormal: boolean;
+/** Lo que queda cuando el resultado pasa del mayor número: infinito, o el mayor si el modo no deja subir. */
+export function alDesbordar(f: FormatoFlotante, modo: Modo, signo: 0 | 1): bigint {
+  const sube =
+    modo === 'al-par' || (modo === 'hacia-arriba' && signo === 0) || (modo === 'hacia-abajo' && signo === 1);
+  return conSigno(f, signo, sube ? f.infinito : f.mayor);
+}
+
+/** El exponente de la potencia de dos más alta que no pasa de `valor`, que es positivo. */
+function exponenteDe({ num, den }: Racional): number {
+  const e = longitud(num) - longitud(den);
+  const alcanza = e >= 0 ? num >= den << BigInt(e) : num << BigInt(-e) >= den;
+  return alcanza ? e : e - 1;
 }
 
 /**
- * Redondea el valor exacto (−1)^signo × (sig × 2^exp2 + cola) al formato dado, donde `cola` es
- * estrictamente positiva y menor que 2^exp2 cuando `inexactoExtra` es verdadero.
+ * El número del formato que le toca a una fracción distinta de cero. Es la definición de redondear, hecha
+ * con una división exacta. `camino.ts` llega al mismo sitio como lo hace un circuito, y las dos cuentas se
+ * comparan en cada paso.
  */
-function redondearExacto(
-  formato: FormatoFlotante,
-  signo: 0 | 1,
-  sig: bigint,
-  exp2: number,
-  inexactoExtra: boolean,
-  modo: ModoDeRedondeo,
-  subnormales = true,
-): ResultadoRedondeo {
-  const bits = longitudEnBits(sig);
-  let e = exp2 + bits - 1;
-  const esSubnormal = e < formato.eMin;
-
-  if (esSubnormal && !subnormales) {
-    return {
-      patron: ceroConSigno(formato, signo),
-      guarda: 0,
-      pegajoso: 1,
-      subio: false,
-      inexacto: true,
-      desborde: false,
-      subnormal: true,
-    };
-  }
-
-  const expObjetivo = esSubnormal ? formato.eMin : e;
-  const desplazamiento = expObjetivo - formato.bitsFraccion - exp2;
-
-  let q: bigint;
-  let guarda: 0 | 1;
-  let pegajoso: 0 | 1;
-
-  if (desplazamiento <= 0) {
-    q = sig << BigInt(-desplazamiento);
-    guarda = 0;
-    pegajoso = inexactoExtra ? 1 : 0;
-  } else if (desplazamiento > bits + 1) {
-    q = 0n;
-    guarda = 0;
-    pegajoso = 1;
-  } else {
-    const shiftBig = BigInt(desplazamiento);
-    q = sig >> shiftBig;
-    const mascaraResto = (1n << shiftBig) - 1n;
-    const resto = sig & mascaraResto;
-    const mitad = 1n << BigInt(desplazamiento - 1);
-    guarda = resto >= mitad ? 1 : 0;
-    pegajoso = inexactoExtra || (resto & (mitad - 1n)) !== 0n ? 1 : 0;
-  }
-
-  const inexacto = guarda === 1 || pegajoso === 1;
-  let subio = false;
-  switch (modo) {
-    case 'mas-cercano-par':
-      subio = guarda === 1 && (pegajoso === 1 || (q & 1n) === 1n);
-      break;
-    case 'hacia-cero':
-      subio = false;
-      break;
-    case 'hacia-mas-infinito':
-      subio = signo === 0 && inexacto;
-      break;
-    case 'hacia-menos-infinito':
-      subio = signo === 1 && inexacto;
-      break;
-  }
-
-  if (subio) q += 1n;
-
-  if (esSubnormal) {
-    if (q === 0n) {
-      return {
-        patron: ceroConSigno(formato, signo),
-        guarda,
-        pegajoso,
-        subio,
-        inexacto,
-        desborde: false,
-        subnormal: true,
-      };
-    }
-    if (q === formato.bitOculto) {
-      return {
-        patron: empaquetar(formato, signo, 1, 0n),
-        guarda,
-        pegajoso,
-        subio,
-        inexacto,
-        desborde: false,
-        subnormal: false,
-      };
-    }
-    return {
-      patron: empaquetar(formato, signo, 0, q),
-      guarda,
-      pegajoso,
-      subio,
-      inexacto,
-      desborde: false,
-      subnormal: true,
-    };
-  }
-
-  const limiteNormal = 1n << BigInt(formato.precision);
-  if (q === limiteNormal) {
-    q >>= 1n;
-    e += 1;
-  }
-
-  if (e > formato.eMax) {
-    return {
-      patron: desbordeConSigno(formato, signo, modo),
-      guarda,
-      pegajoso,
-      subio,
-      inexacto: true,
-      desborde: true,
-      subnormal: false,
-    };
-  }
-
-  return {
-    patron: empaquetar(formato, signo, e + formato.sesgo, q & formato.mascaraFrac),
-    guarda,
-    pegajoso,
-    subio,
-    inexacto,
-    desborde: false,
-    subnormal: false,
-  };
+export function redondear(f: FormatoFlotante, valor: Racional, modo: Modo, subnormales = true): bigint {
+  const signo = valor.num < 0n ? 1 : 0;
+  const { num, den } = valorAbsoluto(valor);
+  const suyo = exponenteDe({ num, den });
+  const exponente = subnormales ? Math.max(suyo, f.eMin) : suyo;
+  // Cuántas veces cabe el peso del último bit del significando.
+  const escala = exponente - f.bitsFraccion;
+  const [n, d] = escala >= 0 ? [num, den << BigInt(escala)] : [num << BigInt(-escala), den];
+  const entero = n / d;
+  const doble = 2n * (n % d);
+  const resto = doble === 0n ? 'nada' : doble < d ? 'poco' : doble === d ? 'mitad' : 'mucho';
+  const significando = hayQueSubir(modo, signo, entero % 2n === 1n, resto) ? entero + 1n : entero;
+  // Al empaquetar sumando, un significando que se ha llenado pasa solo al exponente siguiente.
+  const magnitud = (BigInt(exponente + f.sesgo - 1) << BigInt(f.bitsFraccion)) + significando;
+  if (magnitud < 1n << BigInt(f.bitsFraccion) && !subnormales) return conSigno(f, signo, 0n);
+  return magnitud >= f.infinito ? alDesbordar(f, modo, signo) : conSigno(f, signo, magnitud);
 }
 
-function propagarNan(
-  formato: FormatoFlotante,
-  decA: FlotanteDecodificado,
-  decB: FlotanteDecodificado,
-): bigint | null {
-  if (decA.clase === 'nan') return decA.patron | formato.bitSilencioso;
-  if (decB.clase === 'nan') return decB.patron | formato.bitSilencioso;
-  return null;
+export type Orden = 'menor' | 'igual' | 'mayor' | 'desordenado';
+
+/** Cómo quedan dos números al compararlos. Con un `NaN` de por medio no hay orden, ni siquiera consigo mismo. */
+export function compararFlotantes(f: FormatoFlotante, a: bigint, b: bigint): Orden {
+  if (decodificar(f, a).clase === 'nan' || decodificar(f, b).clase === 'nan') return 'desordenado';
+  // En signo y magnitud, los patrones se ordenan solos en cuanto se les pone el signo.
+  const lugar = (patron: bigint): bigint => ((patron & f.bitSigno) === 0n ? patron : -(patron ^ f.bitSigno));
+  const [x, y] = [lugar(a), lugar(b)];
+  return x < y ? 'menor' : x > y ? 'mayor' : 'igual';
 }
 
-function normalizarEntrada(
-  formato: FormatoFlotante,
-  patron: bigint,
-  subnormales: boolean,
-): FlotanteDecodificado {
-  const dec = decodificarFlotante(formato, patron);
-  if (!subnormales && dec.clase === 'subnormal') {
-    return decodificarFlotante(formato, ceroConSigno(formato, dec.signo));
-  }
-  return dec;
+/** El número de al lado: hacia arriba con 1 y hacia abajo con −1. `null` después de un infinito o de `NaN`. */
+export function siguienteEnLaRegla(f: FormatoFlotante, patron: bigint, hacia: 1 | -1): bigint | null {
+  const { clase, signo } = decodificar(f, patron);
+  if (clase === 'nan') return null;
+  if (clase === 'cero') return conSigno(f, hacia === 1 ? 0 : 1, 1n);
+  const seAleja = (signo === 0) === (hacia === 1);
+  if (seAleja && clase === 'infinito') return null;
+  return seAleja ? patron + 1n : patron - 1n;
 }
 
-function sumarInterno(
-  formato: FormatoFlotante,
-  a: bigint,
-  b: bigint,
-  modo: ModoDeRedondeo,
-  subnormales: boolean,
-): bigint {
-  const decA = normalizarEntrada(formato, a, subnormales);
-  const decB = normalizarEntrada(formato, b, subnormales);
+/* Escribir y leer --------------------------------------------------------------------------------- */
 
-  const nan = propagarNan(formato, decA, decB);
-  if (nan !== null) return nan;
+/** Lo que ha escrito el lector: una fracción exacta, un cero con su signo, un infinito, `NaN` o un patrón. */
+export type Texto =
+  | { readonly clase: 'numero'; readonly valor: Racional }
+  | { readonly clase: 'cero' | 'infinito' | 'nan'; readonly signo: 0 | 1 }
+  | { readonly clase: 'patron'; readonly patron: bigint };
 
-  if (decA.clase === 'infinito' || decB.clase === 'infinito') {
-    if (decA.clase === 'infinito' && decB.clase === 'infinito') {
-      return decA.signo === decB.signo ? decA.patron : formato.nanCanonico;
-    }
-    return decA.clase === 'infinito' ? decA.patron : decB.patron;
-  }
+const NUMERO = /^(\d*)(?:[.,](\d*))?(?:e([+-]?\d{1,4}))?$/iu;
+const FRACCION = /^(\d+)\/(\d+)$/u;
+const PATRON = /^0x[0-9a-f]+$/iu;
+/** De sobra para escribir cualquier número con todas sus cifras decimales útiles. */
+const LARGO_MAXIMO = 400;
 
-  if (decA.clase === 'cero' && decB.clase === 'cero') {
-    if (decA.signo === decB.signo) return ceroConSigno(formato, decA.signo);
-    return ceroConSigno(formato, modo === 'hacia-menos-infinito' ? 1 : 0);
-  }
-  if (decA.clase === 'cero') return decB.patron;
-  if (decB.clase === 'cero') return decA.patron;
-
-  const expA = decA.exponenteDeBit ?? 0;
-  const expB = decB.exponenteDeBit ?? 0;
-  const eA = expA + longitudEnBits(decA.significando) - 1;
-  const eB = expB + longitudEnBits(decB.significando) - 1;
-
-  // Ordenar para que `mayor` tenga exponente dominante >= `menor`.
-  const [mayor, expMayor, eMayor, menor, expMenor, eMenor] =
-    eA >= eB ? [decA, expA, eA, decB, expB, eB] : [decB, expB, eB, decA, expA, eA];
-
-  const mismoSigno = mayor.signo === menor.signo;
-
-  if (eMayor - eMenor > formato.precision + 2) {
-    const sMayor = mayor.significando << 3n;
-    const expBase = expMayor - 3;
-    const sig = mismoSigno ? sMayor : sMayor - 1n;
-    return redondearExacto(formato, mayor.signo, sig, expBase, true, modo, subnormales).patron;
-  }
-
-  const expBase = Math.min(expMayor, expMenor);
-  const sMayor = mayor.significando << BigInt(expMayor - expBase);
-  const sMenor = menor.significando << BigInt(expMenor - expBase);
-
-  if (mismoSigno) {
-    return redondearExacto(formato, mayor.signo, sMayor + sMenor, expBase, false, modo, subnormales).patron;
-  }
-
-  if (sMayor === sMenor) {
-    return ceroConSigno(formato, modo === 'hacia-menos-infinito' ? 1 : 0);
-  }
-
-  const [signoRes, diff] = sMayor > sMenor ? [mayor.signo, sMayor - sMenor] : [menor.signo, sMenor - sMayor];
-  return redondearExacto(formato, signoRes, diff, expBase, false, modo, subnormales).patron;
+function magnitudDe(texto: string): Racional | null {
+  const fraccion = FRACCION.exec(texto);
+  if (fraccion !== null)
+    return dividirRacionales(racional(BigInt(fraccion[1] ?? 0)), racional(BigInt(fraccion[2] ?? 0)));
+  const partes = NUMERO.exec(texto);
+  if (partes === null) return null;
+  const [, entera = '', decimales = '', exponente = '0'] = partes;
+  if (entera === '' && decimales === '') return null;
+  const { num, den } = diez(Number(exponente) - decimales.length);
+  return racional(BigInt(entera + decimales) * num, den);
 }
 
-export function sumarFlotantes(
-  formato: FormatoFlotante,
-  a: bigint,
-  b: bigint,
-  modo: ModoDeRedondeo,
-  subnormales = true,
-): bigint {
-  return sumarInterno(formato, a, b, modo, subnormales);
-}
-
-export function restarFlotantes(
-  formato: FormatoFlotante,
-  a: bigint,
-  b: bigint,
-  modo: ModoDeRedondeo,
-  subnormales = true,
-): bigint {
-  const bNegado = patronDe(b, formato.anchura) ^ formato.bitSigno;
-  const decA = decodificarFlotante(formato, a);
-  const decB = decodificarFlotante(formato, b);
-  const nan = propagarNan(formato, decA, decB);
-  if (nan !== null) return nan;
-  return sumarInterno(formato, a, bNegado, modo, subnormales);
-}
-
-export function multiplicarFlotantes(
-  formato: FormatoFlotante,
-  a: bigint,
-  b: bigint,
-  modo: ModoDeRedondeo,
-  subnormales = true,
-): bigint {
-  const decA = normalizarEntrada(formato, a, subnormales);
-  const decB = normalizarEntrada(formato, b, subnormales);
-
-  const nan = propagarNan(formato, decA, decB);
-  if (nan !== null) return nan;
-
-  const signo: 0 | 1 = decA.signo !== decB.signo ? 1 : 0;
-
-  if (decA.clase === 'infinito' || decB.clase === 'infinito') {
-    if (decA.clase === 'cero' || decB.clase === 'cero') return formato.nanCanonico;
-    return infinitoConSigno(formato, signo);
+/** Entiende `0,1`, `0.1`, `1e-3`, `1/3`, `-0`, `inf`, `NaN` y un patrón como `0x3F80 0000`. */
+export function leerTexto(f: FormatoFlotante, texto: string): Texto | null {
+  if (texto.length > LARGO_MAXIMO) return null;
+  const limpio = texto.replace(/[\s_]/gu, '').replaceAll('−', '-');
+  if (PATRON.test(limpio)) {
+    const patron = BigInt(limpio);
+    return patron === patronDe(patron, f.anchura) ? { clase: 'patron', patron } : null;
   }
-  if (decA.clase === 'cero' || decB.clase === 'cero') return ceroConSigno(formato, signo);
-
-  const sig = decA.significando * decB.significando;
-  const exp2 = (decA.exponenteDeBit ?? 0) + (decB.exponenteDeBit ?? 0);
-  return redondearExacto(formato, signo, sig, exp2, false, modo, subnormales).patron;
+  const signo = limpio.startsWith('-') ? 1 : 0;
+  const cuerpo = limpio.replace(/^[+-]/u, '');
+  if (/^(?:inf|infinity|infinito|∞)$/iu.test(cuerpo)) return { clase: 'infinito', signo };
+  if (/^nan$/iu.test(cuerpo)) return { clase: 'nan', signo };
+  const magnitud = magnitudDe(cuerpo);
+  if (magnitud === null) return null;
+  if (magnitud.num === 0n) return { clase: 'cero', signo };
+  return { clase: 'numero', valor: signo === 1 ? { num: -magnitud.num, den: magnitud.den } : magnitud };
 }
 
-export function dividirFlotantes(
-  formato: FormatoFlotante,
-  a: bigint,
-  b: bigint,
-  modo: ModoDeRedondeo,
-  subnormales = true,
-): bigint {
-  const decA = normalizarEntrada(formato, a, subnormales);
-  const decB = normalizarEntrada(formato, b, subnormales);
-
-  const nan = propagarNan(formato, decA, decB);
-  if (nan !== null) return nan;
-
-  const signo: 0 | 1 = decA.signo !== decB.signo ? 1 : 0;
-
-  if (decA.clase === 'infinito' && decB.clase === 'infinito') return formato.nanCanonico;
-  if (decA.clase === 'cero' && decB.clase === 'cero') return formato.nanCanonico;
-  if (decA.clase === 'infinito' || decB.clase === 'cero') return infinitoConSigno(formato, signo);
-  if (decA.clase === 'cero' || decB.clase === 'infinito') return ceroConSigno(formato, signo);
-
-  const bitsA = longitudEnBits(decA.significando);
-  const bitsB = longitudEnBits(decB.significando);
-  const k = Math.max(0, formato.precision + 2 + bitsB - bitsA);
-  const numerador = decA.significando << BigInt(k);
-  const cociente = numerador / decB.significando;
-  const resto = numerador % decB.significando;
-  const exp2 = (decA.exponenteDeBit ?? 0) - (decB.exponenteDeBit ?? 0) - k;
-  return redondearExacto(formato, signo, cociente, exp2, resto !== 0n, modo, subnormales).patron;
-}
-
-export type OrdenFlotante = 'menor' | 'igual' | 'mayor' | 'desordenado';
-
-export function compararFlotantes(formato: FormatoFlotante, a: bigint, b: bigint): OrdenFlotante {
-  const decA = decodificarFlotante(formato, a);
-  const decB = decodificarFlotante(formato, b);
-  if (decA.clase === 'nan' || decB.clase === 'nan') return 'desordenado';
-  if (decA.clase === 'cero' && decB.clase === 'cero') return 'igual';
-  if (decA.signo !== decB.signo) return decA.signo === 1 ? 'menor' : 'mayor';
-  const magA = decA.patron & ~formato.bitSigno;
-  const magB = decB.patron & ~formato.bitSigno;
-  if (magA === magB) return 'igual';
-  if (decA.signo === 0) return magA < magB ? 'menor' : 'mayor';
-  return magA > magB ? 'menor' : 'mayor';
-}
-
-/** Siguiente (direccion = 1) o anterior (direccion = -1) flotante representable. */
-export function siguienteRepresentable(
-  formato: FormatoFlotante,
-  patronBruto: bigint,
-  direccion: 1 | -1,
-): bigint {
-  const dec = decodificarFlotante(formato, patronBruto);
-  if (dec.clase === 'nan') return dec.patron;
-  if (dec.clase === 'infinito') {
-    if (dec.signo === 0 && direccion === 1) return dec.patron;
-    if (dec.signo === 1 && direccion === -1) return dec.patron;
-    return (dec.signo === 1 ? formato.bitSigno : 0n) | formato.maxFinitoPositivo;
-  }
-  if (dec.clase === 'cero') {
-    return direccion === 1 ? 1n : formato.bitSigno | 1n;
-  }
-  const haciaFuera = (dec.signo === 0 && direccion === 1) || (dec.signo === 1 && direccion === -1);
-  const mag = dec.patron & ~formato.bitSigno;
-  if (haciaFuera) {
-    return (dec.signo === 1 ? formato.bitSigno : 0n) | (mag + 1n);
-  }
-  if (mag === 1n) return ceroConSigno(formato, dec.signo);
-  return (dec.signo === 1 ? formato.bitSigno : 0n) | (mag - 1n);
-}
-
-/** Convierte un racional decimal entero × 10^(-decimales) en cadena con coma española. */
-function formatearRacionalDecimal(negativo: boolean, numeradorAbs: bigint, decimales: number): string {
-  if (numeradorAbs === 0n) return negativo ? '−0' : '0';
-  const prefijo = negativo ? '−' : '';
-  const texto = numeradorAbs.toString();
-  if (decimales <= 0) {
-    return `${prefijo}${texto}${'0'.repeat(-decimales)}`;
-  }
-  if (texto.length <= decimales) {
-    const fraccion = `${'0'.repeat(decimales - texto.length)}${texto}`.replace(/0+$/u, '');
-    return fraccion === '' ? `${prefijo}0` : `${prefijo}0,${fraccion}`;
-  }
-  const corte = texto.length - decimales;
-  const entera = texto.slice(0, corte);
-  const fraccion = texto.slice(corte).replace(/0+$/u, '');
-  return fraccion === '' ? `${prefijo}${entera}` : `${prefijo}${entera},${fraccion}`;
-}
-
-function potenciaDeDiezExacta(
-  sig: bigint,
-  exp2: number,
-): { readonly num: bigint; readonly decimales: number } {
-  let m = sig;
-  let e = exp2;
-  while (e < 0 && (m & 1n) === 0n) {
-    m >>= 1n;
-    e += 1;
-  }
-  if (e >= 0) return { num: m << BigInt(e), decimales: 0 };
-  const k = -e;
-  return { num: m * 5n ** BigInt(k), decimales: k };
-}
-
-/** El valor exacto que guarda un patrón IEEE 754, con todas sus cifras decimales. */
-export function decimalExacto(formato: FormatoFlotante, patronBruto: bigint): string {
-  const dec = decodificarFlotante(formato, patronBruto);
-  switch (dec.clase) {
-    case 'nan':
-      return dec.nanSenalizador ? 'sNaN' : 'qNaN';
-    case 'infinito':
-      return dec.signo === 1 ? '−∞' : '+∞';
+/** El patrón que se guarda al escribir un texto; `null` si no se entiende. */
+export function patronDeTexto(f: FormatoFlotante, texto: string, modo: Modo = 'al-par'): bigint | null {
+  const leido = leerTexto(f, texto);
+  if (leido === null) return null;
+  switch (leido.clase) {
+    case 'numero':
+      return redondear(f, leido.valor, modo);
+    case 'patron':
+      return leido.patron;
     case 'cero':
-      return dec.signo === 1 ? '−0' : '0';
-    case 'subnormal':
-    case 'normal': {
-      const { num, decimales } = potenciaDeDiezExacta(dec.significando, dec.exponenteDeBit ?? 0);
-      return formatearRacionalDecimal(dec.signo === 1, num, decimales);
-    }
+      return conSigno(f, leido.signo, 0n);
+    case 'infinito':
+      return conSigno(f, leido.signo, f.infinito);
+    case 'nan':
+      return conSigno(f, leido.signo, f.nan);
   }
 }
 
-/** Valor exacto de 1 ULP en la ventana donde vive este número. */
-export function ulpDe(formato: FormatoFlotante, patronBruto: bigint): string {
-  const dec = decodificarFlotante(formato, patronBruto);
-  if (dec.clase === 'nan' || dec.clase === 'infinito') return 'no aplica';
-  const expBit = dec.clase === 'cero' ? formato.eMin - formato.bitsFraccion : (dec.exponenteDeBit ?? 0);
-  const { num, decimales } = potenciaDeDiezExacta(1n, expBit);
-  return formatearRacionalDecimal(false, num, decimales);
-}
-
-interface DecimalAnalizado {
-  readonly signo: 0 | 1;
-  readonly especial: 'inf' | 'nan' | null;
-  readonly digitos: bigint;
-  readonly exp10: number;
-}
-
-const PATRON_DECIMAL = /^([+\-−])?(?:(\d+)(?:[.,](\d*))?|[.,](\d+))(?:e([+\-−]?\d+))?$/iu;
-
-function analizarDecimal(texto: string): DecimalAnalizado | null {
-  const limpio = texto.trim().replaceAll('_', '').replaceAll(' ', '');
-  if (limpio === '') return null;
-  const minuscula = limpio.toLowerCase();
-  if (minuscula === 'nan' || minuscula === '+nan' || minuscula === '-nan' || minuscula === '−nan') {
-    return {
-      signo: minuscula.startsWith('-') || minuscula.startsWith('−') ? 1 : 0,
-      especial: 'nan',
-      digitos: 0n,
-      exp10: 0,
+/**
+ * Las cifras del decimal más corto que vuelve al mismo número, y la potencia de diez de la primera.
+ *
+ * Vuelven a él los decimales que caen en su mitad del hueco, a un lado y al otro. En una potencia de dos el
+ * hueco de abajo es la mitad de ancho, y por eso no basta con redondear el número a menos cifras.
+ */
+function cifrasMasCortas(f: FormatoFlotante, magnitud: bigint): { cifras: bigint; exponente: number } {
+  const { exponente: e, significando } = decodificar(f, magnitud);
+  const primero = significando === 1n << BigInt(f.bitsFraccion) && e > f.eMin;
+  // Todo en cuartos de hueco, para que las dos mitades sean enteros.
+  const [centro, abajo, arriba] = [
+    4n * significando,
+    4n * significando - (primero ? 1n : 2n),
+    4n * significando + 2n,
+  ];
+  const potencia = e - f.bitsFraccion - 2;
+  const [num, den] = potencia >= 0 ? [1n << BigInt(potencia), 1n] : [1n, 1n << BigInt(-potencia)];
+  const incluye = significando % 2n === 0n;
+  const { exponente } = cifrasSignificativas({ num: centro * num, den }, 1);
+  // Al redondear a una cifra, 9,6 pasa a 10: la primera cifra puede estar un lugar más abajo.
+  const suya = diez(exponente);
+  const alto = centro * num * suya.den >= suya.num * den ? exponente : exponente - 1;
+  for (let unidad = alto; ; unidad -= 1) {
+    const { num: n, den: d } = diez(unidad);
+    const [valor, minimo, maximo, paso] = [centro * num * d, abajo * num * d, arriba * num * d, n * den];
+    const suelo = valor / paso;
+    const vuelve = (cifras: bigint): boolean => {
+      const suyo = cifras * paso;
+      return incluye ? suyo >= minimo && suyo <= maximo : suyo > minimo && suyo < maximo;
     };
+    // El más cercano de los dos; si están a la misma distancia, el que acaba en cifra par.
+    const doble = 2n * (valor - suelo * paso);
+    const elDeArriba = doble > paso || (doble === paso && suelo % 2n === 1n);
+    const orden = elDeArriba ? [suelo + 1n, suelo] : [suelo, suelo + 1n];
+    const cifras = orden.find(vuelve);
+    if (cifras !== undefined) return { cifras, exponente: unidad + cifras.toString().length - 1 };
   }
-  if (
-    minuscula === 'inf' ||
-    minuscula === '+inf' ||
-    minuscula === 'infinity' ||
-    minuscula === '+infinity' ||
-    minuscula === '∞' ||
-    minuscula === '+∞'
-  ) {
-    return { signo: 0, especial: 'inf', digitos: 0n, exp10: 0 };
-  }
-  if (
-    minuscula === '-inf' ||
-    minuscula === '−inf' ||
-    minuscula === '-infinity' ||
-    minuscula === '−infinity' ||
-    minuscula === '-∞' ||
-    minuscula === '−∞'
-  ) {
-    return { signo: 1, especial: 'inf', digitos: 0n, exp10: 0 };
-  }
-
-  const m = PATRON_DECIMAL.exec(limpio);
-  if (m === null) return null;
-  const signo: 0 | 1 = m[1] === '-' || m[1] === '−' ? 1 : 0;
-  const entera = m[2] ?? '';
-  const frac = m[3] ?? m[4] ?? '';
-  const expTexto = m[5];
-  const expExplicito = expTexto === undefined ? 0 : Number(expTexto.replace('−', '-'));
-  if (!Number.isSafeInteger(expExplicito)) return null;
-
-  const crudo = `${entera}${frac}`.replace(/^0+/u, '');
-  if (crudo === '') return { signo, especial: null, digitos: 0n, exp10: 0 };
-  const sinCerosFinales = crudo.replace(/0+$/u, '');
-  const cerosQuitados = crudo.length - sinCerosFinales.length;
-  return {
-    signo,
-    especial: null,
-    digitos: BigInt(sinCerosFinales),
-    exp10: expExplicito - frac.length + cerosQuitados,
-  };
 }
 
-/** Convierte un texto decimal exacto al patrón IEEE 754 redondeado según `modo`. */
-export function codificarDecimal(
-  formato: FormatoFlotante,
-  texto: string,
-  modo: ModoDeRedondeo,
-  subnormales = true,
-): bigint | null {
-  const analizado = analizarDecimal(texto);
-  if (analizado === null) return null;
-  if (analizado.especial === 'nan') {
-    return (analizado.signo === 1 ? formato.bitSigno : 0n) | formato.nanCanonico;
-  }
-  if (analizado.especial === 'inf') {
-    return infinitoConSigno(formato, analizado.signo);
-  }
-  if (analizado.digitos === 0n) {
-    return ceroConSigno(formato, analizado.signo);
-  }
+/** 10ᵉ como una fracción. */
+const diez = (e: number): Racional =>
+  e >= 0 ? { num: 10n ** BigInt(e), den: 1n } : { num: 1n, den: 10n ** BigInt(-e) };
 
-  const cifras = analizado.digitos.toString().length;
-  const ordenDecimal = cifras - 1 + analizado.exp10;
-  // Cotas seguras para evitar potencias gigantes de 5 en exponentes extremos.
-  if (ordenDecimal > 400) {
-    return desbordeConSigno(formato, analizado.signo, modo);
-  }
-  if (ordenDecimal < -400) {
-    return redondearExacto(formato, analizado.signo, 1n, -2000, true, modo, subnormales).patron;
-  }
-
-  let numerador: bigint;
-  let denominador: bigint;
-  if (analizado.exp10 >= 0) {
-    numerador = analizado.digitos * 5n ** BigInt(analizado.exp10);
-    denominador = 1n;
-  } else {
-    numerador = analizado.digitos;
-    denominador = 5n ** BigInt(-analizado.exp10);
-  }
-
-  const bitsNum = longitudEnBits(numerador);
-  const bitsDen = longitudEnBits(denominador);
-  const k = Math.max(0, formato.precision + 3 + bitsDen - bitsNum);
-  const numDesplazado = numerador << BigInt(k);
-  const cociente = numDesplazado / denominador;
-  const resto = numDesplazado % denominador;
-  const exp2 = analizado.exp10 - k;
-  return redondearExacto(formato, analizado.signo, cociente, exp2, resto !== 0n, modo, subnormales).patron;
+/** «0,1», «16.777.216», «5 × 10⁻³²⁴»: el decimal con menos cifras que, al leerlo, vuelve al mismo patrón. */
+export function masCorto(f: FormatoFlotante, patron: bigint): string {
+  const { clase, signo } = decodificar(f, patron);
+  const menos = signo === 1 ? '−' : '';
+  if (clase === 'nan') return '`NaN`';
+  if (clase === 'infinito') return signo === 1 ? '−∞' : '+∞';
+  if (clase === 'cero') return `${menos}0`;
+  const { cifras, exponente } = cifrasMasCortas(f, patron & ~f.bitSigno);
+  return `${menos}${escribirCifras(cifras.toString().replace(/0+$/u, ''), exponente)}`;
 }
 
-/** Diferencia exacta (valor guardado − decimal escrito) formateada con signo. */
-export function errorDecimal(
-  formato: FormatoFlotante,
-  textoOriginal: string,
-  patronBruto: bigint,
-): string | null {
-  const analizado = analizarDecimal(textoOriginal);
-  const dec = decodificarFlotante(formato, patronBruto);
-  if (analizado?.especial !== null) return null;
-  if (dec.clase === 'nan' || dec.clase === 'infinito') return null;
-
-  const cifras = analizado.digitos === 0n ? 1 : analizado.digitos.toString().length;
-  if (Math.abs(cifras - 1 + analizado.exp10) > 400) return null;
-
-  const guardado =
-    dec.clase === 'cero'
-      ? { num: 0n, decimales: 0 }
-      : potenciaDeDiezExacta(dec.significando, dec.exponenteDeBit ?? 0);
-  const decOrig = Math.max(0, -analizado.exp10);
-  const numOrig =
-    analizado.exp10 > 0 ? analizado.digitos * 10n ** BigInt(analizado.exp10) : analizado.digitos;
-
-  const comun = Math.max(guardado.decimales, decOrig);
-  const gEscalado = guardado.num * 10n ** BigInt(comun - guardado.decimales);
-  const oEscalado = numOrig * 10n ** BigInt(comun - decOrig);
-  const valorGuardado = dec.signo === 1 ? -gEscalado : gEscalado;
-  const valorOrig = analizado.signo === 1 ? -oEscalado : oEscalado;
-  const diff = valorGuardado - valorOrig;
-  if (diff === 0n) return '0';
-  const cuerpo = formatearRacionalDecimal(false, diff < 0n ? -diff : diff, comun);
-  return diff > 0n ? `+${cuerpo}` : `−${cuerpo}`;
-}
-
-export interface PasoDeOperacionFlotante {
-  readonly etapa: 'desempaquetar' | 'alinear' | 'operar' | 'normalizar' | 'redondear' | 'empaquetar';
-  readonly titulo: string;
-  readonly detalle: string;
-}
-
-export interface TrazaFlotante {
-  readonly resultado: bigint;
-  readonly pasos: readonly PasoDeOperacionFlotante[];
-}
-
-/** Produce la traza paso a paso de una operación IEEE 754 (siempre coincidiendo con el cálculo exacto). */
-export function operarConPasos(
-  formato: FormatoFlotante,
-  operacion: OperacionFlotante,
-  a: bigint,
-  b: bigint,
-  modo: ModoDeRedondeo,
-  subnormales = true,
-): TrazaFlotante {
-  const resultado =
-    operacion === 'sumar'
-      ? sumarFlotantes(formato, a, b, modo, subnormales)
-      : operacion === 'restar'
-        ? restarFlotantes(formato, a, b, modo, subnormales)
-        : operacion === 'multiplicar'
-          ? multiplicarFlotantes(formato, a, b, modo, subnormales)
-          : dividirFlotantes(formato, a, b, modo, subnormales);
-
-  const decA = normalizarEntrada(formato, a, subnormales);
-  const decB = normalizarEntrada(formato, b, subnormales);
-  const decRes = decodificarFlotante(formato, resultado);
-
-  const pasoDesempaquetar: PasoDeOperacionFlotante = {
-    etapa: 'desempaquetar',
-    titulo: 'Desempaquetar signo, exponente y significando',
-    detalle: `A es ${decA.clase} (signo ${decA.signo}, exponente ${decA.exponenteReal ?? 'especial'}, bit oculto ${decA.bitOculto}); B es ${decB.clase} (signo ${decB.signo}, exponente ${decB.exponenteReal ?? 'especial'}, bit oculto ${decB.bitOculto}).`,
-  };
-
-  if (
-    decA.clase === 'nan' ||
-    decB.clase === 'nan' ||
-    decA.clase === 'infinito' ||
-    decB.clase === 'infinito' ||
-    decA.clase === 'cero' ||
-    decB.clase === 'cero'
-  ) {
-    return {
-      resultado,
-      pasos: [
-        pasoDesempaquetar,
-        {
-          etapa: 'operar',
-          titulo: 'Aplicar la regla de casos especiales de IEEE 754',
-          detalle: `Uno de los operandos es cero, infinito o \`NaN\`, así que IEEE 754 fija directamente el resultado como \`${decimalExacto(formato, resultado)}\`.`,
-        },
-        {
-          etapa: 'empaquetar',
-          titulo: 'Empaquetar los campos finales',
-          detalle: `Queda signo ${decRes.signo}, exponente bruto ${decRes.exponenteBruto} y fracción \`0x${decRes.fraccion.toString(16).toUpperCase()}\`.`,
-        },
-      ],
-    };
+/** Con notación científica solo si hace falta: por debajo de una millonésima o a partir de 10²¹. */
+function escribirCifras(cifras: string, exponente: number): string {
+  if (exponente < -7 || exponente >= 21) {
+    const mantisa = cifras.length === 1 ? cifras : `${cifras.slice(0, 1)},${cifras.slice(1)}`;
+    return mantisa === '1' ? potenciaDeDiez(exponente) : `${mantisa} × ${potenciaDeDiez(exponente)}`;
   }
-
-  const eA = decA.exponenteReal ?? 0;
-  const eB = decB.exponenteReal ?? 0;
-  const pasos: PasoDeOperacionFlotante[] = [pasoDesempaquetar];
-
-  if (operacion === 'sumar' || operacion === 'restar') {
-    const diferencia = Math.abs(eA - eB);
-    pasos.push({
-      etapa: 'alinear',
-      titulo: 'Alinear exponentes y calcular bits de guarda y pegajoso',
-      detalle:
-        diferencia === 0
-          ? `Los dos operandos comparten ventana (exponente ${eA}), así que no hay que desplazar ningún significando.`
-          : `El exponente mayor es ${Math.max(eA, eB)} y el menor es ${Math.min(eA, eB)}: el significando pequeño se desplaza ${diferencia} ${diferencia === 1 ? 'posición' : 'posiciones'} a la derecha guardando lo que cae en los bits de guarda y pegajoso.`,
-    });
-    pasos.push({
-      etapa: 'operar',
-      titulo: operacion === 'sumar' ? 'Sumar significandos alineados' : 'Restar significandos alineados',
-      detalle: `Se combinan los significandos de ${formato.precision} bits exactos con sus signos efectivos.`,
-    });
-  } else if (operacion === 'multiplicar') {
-    pasos.push({
-      etapa: 'operar',
-      titulo: 'Multiplicar significandos y sumar exponentes',
-      detalle: `El signo sale de ${decA.signo} XOR ${decB.signo} = ${decA.signo !== decB.signo ? 1 : 0}; el exponente tentativo es ${eA} + ${eB} = ${eA + eB}, y el producto exacto tiene hasta ${2 * formato.precision} bits.`,
-    });
-  } else {
-    pasos.push({
-      etapa: 'operar',
-      titulo: 'Dividir significandos y restar exponentes',
-      detalle: `El signo sale de ${decA.signo} XOR ${decB.signo} = ${decA.signo !== decB.signo ? 1 : 0}; el exponente tentativo es ${eA} − ${eB} = ${eA - eB}, y el resto exacto marca el bit pegajoso.`,
-    });
-  }
-
-  pasos.push({
-    etapa: 'normalizar',
-    titulo: 'Normalizar el significando y ajustar el exponente',
-    detalle:
-      decRes.clase === 'subnormal'
-        ? `El exponente baja por debajo de ${formato.eMin}, así que el resultado entra en la zona subnormal sin bit oculto.`
-        : decRes.clase === 'infinito'
-          ? `El exponente supera el máximo ${formato.eMax} del formato.`
-          : decRes.clase === 'cero'
-            ? 'Los dos significandos se cancelan exactamente y queda cero.'
-            : `El bit más alto se coloca en la posición ${formato.bitsFraccion} con exponente ${decRes.exponenteReal ?? 0}.`,
-  });
-
-  pasos.push({
-    etapa: 'redondear',
-    titulo: `Redondear en modo ${modo}`,
-    detalle: `Con el modo ${modo}, los bits de guarda y pegajoso deciden si la fracción se queda o sube 1 ULP.`,
-  });
-
-  pasos.push({
-    etapa: 'empaquetar',
-    titulo: 'Empaquetar los tres campos del resultado',
-    detalle: `El patrón final vale \`${decimalExacto(formato, resultado)}\` (signo ${decRes.signo}, exponente bruto ${decRes.exponenteBruto}, fracción \`0x${decRes.fraccion.toString(16).toUpperCase()}\`).`,
-  });
-
-  return { resultado, pasos };
+  if (exponente < 0) return `0,${'0'.repeat(-exponente - 1)}${cifras}`;
+  const entera = decimal(BigInt(cifras.slice(0, exponente + 1).padEnd(exponente + 1, '0')));
+  const resto = cifras.slice(exponente + 1);
+  return resto === '' ? entera : `${entera},${resto}`;
 }
+
+/** `0,1 + 0,2` frente a `0,3`: la distancia entre dos números, sin signo. */
+export const distancia = (a: Racional, b: Racional): Racional =>
+  compararRacionales(a, b) < 0
+    ? racional(b.num * a.den - a.num * b.den, a.den * b.den)
+    : racional(a.num * b.den - b.num * a.den, a.den * b.den);

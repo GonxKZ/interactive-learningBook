@@ -1,192 +1,159 @@
 /**
- * Casos reproducibles del contraste de coma flotante: idénticos en C (`flotante.c`), en
- * `contrastar.ts` y en la prueba de integración continua sin compilador (`coma-flotante.prueba.ts`).
+ * Los casos del contraste de `coma-flotante`, iguales en la máquina que los ejecuta y en la integración
+ * continua, que solo vuelve a calcular el motor.
  */
 import {
-  FORMATOS_FLOTANTE,
-  MODOS_DE_REDONDEO,
-  decodificarFlotante,
-  dividirFlotantes,
-  multiplicarFlotantes,
-  restarFlotantes,
-  sumarFlotantes,
+  operar,
+  OPERACIONES,
+  type Avisos,
+  type Operacion,
+} from '#dominio/laboratorios/lab01/comun/camino.ts';
+import {
+  conSigno,
+  decodificar,
+  FORMATOS,
+  MODOS,
   type FormatoFlotante,
-  type ModoDeRedondeo,
-  type OperacionFlotante,
+  type Modo,
+  type NombreDeFormato,
 } from '#dominio/laboratorios/lab01/comun/flotante.ts';
+import { crearSorteo } from '../comun/sorteo.ts';
 
-export const FORMATOS_DE_CONTRASTE = ['binary16', 'binary32', 'binary64'] as const;
-export type FormatoDeContraste = (typeof FORMATOS_DE_CONTRASTE)[number];
+/** Quién hace la cuenta de verdad: el procesador, o `APFloat` en los formatos que el procesador no tiene. */
+export type Quien = 'procesador' | 'apfloat';
 
-export const OPERACIONES_DE_CONTRASTE: readonly OperacionFlotante[] = [
-  'sumar',
-  'restar',
-  'multiplicar',
-  'dividir',
-];
-
-const M64 = (1n << 64n) - 1n;
-
-/** splitmix64 idéntico al de `flotante.c`. */
-export function crearSorteo(semilla: bigint): () => bigint {
-  let estado = semilla & M64;
-  return () => {
-    estado = (estado + 0x9e37_79b9_7f4a_7c15n) & M64;
-    let z = estado;
-    z = ((z ^ (z >> 30n)) * 0xbf58_476d_1ce4_e5b9n) & M64;
-    z = ((z ^ (z >> 27n)) * 0x94d0_49bb_1331_11ebn) & M64;
-    return z ^ (z >> 31n);
-  };
+export interface Grupo {
+  readonly quien: Quien;
+  readonly formato: NombreDeFormato;
+  readonly modo: Modo;
+  readonly operacion: Operacion;
+  readonly subnormales: boolean;
 }
 
-/** Casos frontera IEEE 754 por formato: ceros, subnormales, normales extremos, potencias de dos, ±∞ y NaN. */
-export function fronterasDeFormato(formato: FormatoFlotante): readonly bigint[] {
-  const s = formato.bitSigno;
-  const f = BigInt(formato.bitsFraccion);
-  const sesgo = BigInt(formato.sesgo);
-  const uno = sesgo << f;
-  const dos = (sesgo + 1n) << f;
-  const medio = (sesgo - 1n) << f;
-  const minSub = 1n;
-  const maxSub = formato.mascaraFrac;
-  const minNorm = 1n << f;
-  const maxNorm = formato.maxFinitoPositivo;
-  const inf = formato.infinitoPositivo;
-  const qnan = formato.nanCanonico;
-  const snan = formato.infinitoPositivo | 1n;
-  const casiDos = uno | formato.mascaraFrac;
-  const unoMasUlp = uno | 1n;
+export type Pareja = readonly [bigint, bigint];
+
+export function grupos(): readonly Grupo[] {
+  const deUno = (quien: Quien, formato: NombreDeFormato, subnormales = true): readonly Grupo[] =>
+    MODOS.flatMap((modo) =>
+      OPERACIONES.map((operacion) => ({ quien, formato, modo, operacion, subnormales })),
+    );
+  return [
+    ...deUno('procesador', 'binary16'),
+    ...deUno('procesador', 'binary32'),
+    ...deUno('procesador', 'binary64'),
+    ...deUno('procesador', 'binary32', false),
+    ...deUno('procesador', 'binary64', false),
+    ...deUno('apfloat', 'ocho-bits'),
+    ...deUno('apfloat', 'bfloat16'),
+    ...deUno('apfloat', 'binary16'),
+  ];
+}
+
+/** Los sitios donde algo cambia: ceros, subnormales, potencias de dos, el final y los que no son números. */
+export function fronteras(f: FormatoFlotante): readonly bigint[] {
+  const paso = 1n << BigInt(f.bitsFraccion);
+  const uno = BigInt(f.sesgo) * paso;
   const positivos = [
     0n,
-    minSub,
+    1n,
     2n,
-    maxSub,
-    minNorm,
-    minNorm | 1n,
-    medio,
+    paso - 1n,
+    paso,
+    paso + 1n,
+    uno - paso,
+    uno - 1n,
     uno,
-    unoMasUlp,
-    casiDos,
-    dos,
-    maxNorm - 1n,
-    maxNorm,
-    inf,
-    qnan,
-    snan,
+    uno + 1n,
+    uno + paso - 1n,
+    uno + paso,
+    uno + paso * BigInt(f.bitsFraccion),
+    uno + paso * BigInt(f.bitsFraccion + 1),
+    f.mayor - 1n,
+    f.mayor,
+    f.infinito,
+    f.infinito | 1n,
+    f.nan,
+    f.nan | 1n,
   ];
-  return [...positivos, ...positivos.map((v) => v | s)];
+  return positivos.flatMap((patron) => [patron, conSigno(f, 1, patron)]);
 }
 
 /**
- * Genera una pareja (a, b) de patrones de bits con mezcla de valores uniformes, cercanos en exponente
- * (para forzar cancelación y empates a media ULP) y subnormales. Idéntica a `sortear_par` en C.
+ * Parejas al azar. La mitad, cualesquiera. Las demás, con los exponentes cerca, donde se cancela y se
+ * empata; separados por la precisión, donde deciden los bits de más; o pegados a los extremos.
  */
-export function sortearPar(sorteo: () => bigint, formato: FormatoFlotante): readonly [bigint, bigint] {
-  const mask = (1n << BigInt(formato.anchura)) - 1n;
-  const brutoA = sorteo() & mask;
-  const brutoB = sorteo() & mask;
-  const selector = Number(sorteo() & 7n);
-  if (selector < 4) return [brutoA, brutoB];
-
-  const f = BigInt(formato.bitsFraccion);
-  const signoA = brutoA & formato.bitSigno;
-  const signoB = brutoB & formato.bitSigno;
-  const fracA = brutoA & formato.mascaraFrac;
-  const fracB = brutoB & formato.mascaraFrac;
-
-  if (selector === 4) {
-    // Misma ventana o ventana vecina: fuerza cancelación catastrófica y empates exactos.
-    const expA = (brutoA >> f) & formato.mascaraExp;
-    const delta = (sorteo() & 7n) - 3n;
-    const expB =
-      expA + delta < 0n ? 0n : expA + delta > formato.mascaraExp ? formato.mascaraExp : expA + delta;
-    return [signoA | (expA << f) | fracA, signoB | (expB << f) | fracB];
+export function* parejasAlAzar(f: FormatoFlotante, semilla: bigint, cuantas: number): Generator<Pareja> {
+  const sorteo = crearSorteo(semilla);
+  const todos = (f.bitSigno << 1n) - 1n;
+  const fraccion = BigInt(f.bitsFraccion);
+  const campo = f.infinito >> fraccion;
+  const conExponente = (patron: bigint, exponente: bigint): bigint => {
+    const dentro = exponente < 0n ? 0n : exponente > campo ? campo : exponente;
+    return (patron & ~f.infinito) | (dentro << fraccion);
+  };
+  for (let k = 0; k < cuantas; k += 1) {
+    const [a, b, dado] = [sorteo() & todos, sorteo() & todos, sorteo()];
+    const [forma, x, y] = [Number(dado & 7n), (dado >> 3n) & 7n, (dado >> 6n) & 7n];
+    const suyo = (a & f.infinito) >> fraccion;
+    if (forma < 4) yield [a, b];
+    else if (forma === 4) yield [a, conExponente(b, suyo + x - 3n)];
+    else if (forma === 5) yield [a, conExponente(b, suyo - fraccion - x + 3n)];
+    else if (forma === 6) yield [conExponente(a, x), conExponente(b, y)];
+    else yield [conExponente(a, campo - x), conExponente(b, campo - y)];
   }
-  if (selector === 5) {
-    // Subnormales y transición subnormal <-> normal.
-    const expA = sorteo() & 3n;
-    const expB = sorteo() & 3n;
-    return [signoA | (expA << f) | fracA, signoB | (expB << f) | fracB];
-  }
-  if (selector === 6) {
-    // Zona de desbordamiento cerca de maxFinite.
-    const base = BigInt(formato.expMax - 3);
-    const expA = base + (sorteo() & 3n);
-    const expB = base + (sorteo() & 3n);
-    return [signoA | (expA << f) | fracA, signoB | (expB << f) | fracB];
-  }
-  // Diferencia de exponentes alrededor de la precisión p: fuerza bits de guarda y pegajoso.
-  const expA = BigInt(
-    Math.max(1, Math.min(formato.expMax - 1, formato.sesgo + Number((sorteo() & 31n) - 16n))),
-  );
-  const salto = BigInt(formato.bitsFraccion - 2 + Number(sorteo() & 7n));
-  const expB = expA > salto ? expA - salto : 0n;
-  return [signoA | (expA << f) | fracA, signoB | (expB << f) | fracB];
 }
 
-export function semillaDeGrupo(
-  semillaBase: bigint,
-  indiceFormato: number,
-  indiceModo: number,
-  indiceOperacion: number,
-): bigint {
-  return (
-    (semillaBase +
-      BigInt(indiceFormato + 1) * 0x1000_0000_0001n +
-      BigInt(indiceModo + 1) * 0x0001_0000_0007n +
-      BigInt(indiceOperacion + 1) * 0x0000_0100_0013n) &
-    M64
-  );
+/** Los casos fijos de un grupo: con 8 bits, las 65.536 parejas; con más, las fronteras y `muestras` al azar. */
+export function* parejasFijas({ formato }: Grupo, semilla: bigint, muestras: number): Generator<Pareja> {
+  const f = FORMATOS[formato];
+  if (f.anchura === 8) {
+    for (let a = 0n; a < 256n; a += 1n) for (let b = 0n; b < 256n; b += 1n) yield [a, b];
+    return;
+  }
+  const bordes = fronteras(f);
+  for (const a of bordes) for (const b of bordes) yield [a, b];
+  yield* parejasAlAzar(f, semilla, muestras);
 }
+
+const PESOS = { invalida: 1, entreCero: 2, desborda: 4, seQuedaCorto: 8, inexacta: 16 } as const;
+
+export const avisosEnBits = (avisos: Avisos): number =>
+  (avisos.invalida ? PESOS.invalida : 0) |
+  (avisos.entreCero ? PESOS.entreCero : 0) |
+  (avisos.desborda ? PESOS.desborda : 0) |
+  (avisos.seQuedaCorto ? PESOS.seQuedaCorto : 0) |
+  (avisos.inexacta ? PESOS.inexacta : 0);
 
 /**
- * Canónica de comparación IEEE 754: todo NaN se reduce al mismo marcador (IEEE 754-2019 §6.2 no fija
- * la carga ni el signo de un NaN), mientras que cada finito, subnormal, ±0 y ±∞ se compara bit a bit.
+ * Una línea por caso, la misma venga del motor o de fuera. Del procesador se compara todo, bit a bit.
+ * `APFloat` escribe otros `NaN`, y la norma no fija cuál tiene que salir, así que con él todos valen lo
+ * mismo. Tampoco se miran sus avisos: decide de otra manera cuándo un número se queda corto.
  */
-export function normalizarResultadoParaComparar(formato: FormatoFlotante, patron: bigint): bigint {
-  return decodificarFlotante(formato, patron).clase === 'nan' ? formato.nanCanonico : patron;
+export function registro({ quien, formato }: Grupo, patron: bigint, avisos: number): string {
+  if (quien === 'procesador') return `${patron.toString(16)} ${avisos}`;
+  return decodificar(FORMATOS[formato], patron).clase === 'nan' ? 'nan' : patron.toString(16);
 }
 
-export function ejecutarOperacionMotor(
-  formato: FormatoFlotante,
-  operacion: OperacionFlotante,
-  a: bigint,
-  b: bigint,
-  modo: ModoDeRedondeo,
-): bigint {
-  switch (operacion) {
-    case 'sumar':
-      return sumarFlotantes(formato, a, b, modo);
-    case 'restar':
-      return restarFlotantes(formato, a, b, modo);
-    case 'multiplicar':
-      return multiplicarFlotantes(formato, a, b, modo);
-    case 'dividir':
-      return dividirFlotantes(formato, a, b, modo);
-  }
+export function registroDelMotor(grupo: Grupo, [a, b]: Pareja): string {
+  const { formato, operacion, modo, subnormales } = grupo;
+  const { patron, avisos } = operar({ formato: FORMATOS[formato], operacion, modo, subnormales, a, b });
+  return registro(grupo, patron, avisosEnBits(avisos));
 }
 
-export interface ClaveDeGrupo {
-  readonly formato: FormatoDeContraste;
-  readonly modo: ModoDeRedondeo;
-  readonly operacion: OperacionFlotante;
-  readonly indiceFormato: number;
-  readonly indiceModo: number;
-  readonly indiceOperacion: number;
-}
+export const nombreDelGrupo = ({ quien, formato, modo, operacion, subnormales }: Grupo): string =>
+  `${quien} ${formato} ${operacion} ${modo}${subnormales ? '' : ' sin subnormales'}`;
 
-export function gruposDeContraste(): readonly ClaveDeGrupo[] {
-  const lista: ClaveDeGrupo[] = [];
-  FORMATOS_DE_CONTRASTE.forEach((formato, indiceFormato) => {
-    MODOS_DE_REDONDEO.forEach((modo, indiceModo) => {
-      OPERACIONES_DE_CONTRASTE.forEach((operacion, indiceOperacion) => {
-        lista.push({ formato, modo, operacion, indiceFormato, indiceModo, indiceOperacion });
-      });
-    });
+/* Decimales --------------------------------------------------------------------------------------- */
+
+/** Decimales al azar con mucha variedad de tamaños, y algunos clavados entre dos números vecinos. */
+export function textosAlAzar(f: FormatoFlotante, semilla: bigint, cuantos: number): readonly string[] {
+  const sorteo = crearSorteo(semilla);
+  const alcance = BigInt(Math.ceil((f.eMax + f.bitsFraccion) * 0.31)) + 4n;
+  return Array.from({ length: cuantos }, () => {
+    const dado = sorteo();
+    const cifras = (sorteo() % 10n ** (1n + (dado & 15n))).toString();
+    const exponente = (sorteo() % (2n * alcance)) - alcance - BigInt(cifras.length);
+    const signo = ((dado >> 8n) & 1n) === 1n ? '-' : '';
+    return `${signo}${cifras}e${exponente}`;
   });
-  return lista;
-}
-
-export function formatoPorNombre(nombre: FormatoDeContraste): FormatoFlotante {
-  return FORMATOS_FLOTANTE[nombre];
 }

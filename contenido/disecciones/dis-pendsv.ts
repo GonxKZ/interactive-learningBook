@@ -219,6 +219,13 @@ const diseccion: Diseccion = {
       explicacion: 'R0 ha quedado en la última palabra escrita, y esa es la dirección que se apunta.',
     },
     {
+      tipo: 'apunta',
+      desde: 'guardar/ficha/direccion',
+      hacia: 'decidir',
+      explicacion:
+        'Lleva a la variable que `elegir` va a cambiar. La dirección es la misma antes y después, y lo que hay en ella no.',
+    },
+    {
       tipo: 'controla',
       desde: 'decidir',
       hacia: 'recuperar/ficha',

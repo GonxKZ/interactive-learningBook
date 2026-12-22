@@ -51,6 +51,16 @@ describe('los números como manda la RAE', () => {
     expect(propuestas('(1.024)')).toHaveLength(1);
   });
 
+  it('los millares tampoco llevan comas, si son dos grupos o más: uno solo puede ser un decimal', () => {
+    expect(propuestas('Son 1,048,576 bytes.')).toEqual([
+      [
+        '1,048,576',
+        `«1,048,576» separa los millares con comas: se escribe «1${FINO}048${FINO}576», con espacio fino irrompible.`,
+      ],
+    ]);
+    calla(['Tarda 1,024 ms.', 'Los casos 1, 048, 576.', 'Es 0,125,250.', 'Van 1,048,5761 y 1,048,576,1.']);
+  });
+
   it('cuatro cifras no llevan ningún espacio', () => {
     for (const blanco of [FINO, DURO, ESTRECHO]) {
       expect(propuestas(`Son 1${blanco}840 obras.`)).toEqual([
@@ -93,6 +103,7 @@ describe('los números como manda la RAE', () => {
   it('un nombre, una norma, un puerto o una errata no son cantidades', () => {
     calla([
       'Llega al 80386 en 1985.',
+      'Empieza por 00012 bytes.',
       'La norma ISO 14882 es la de C++.',
       'La UART 16550 que emula QEMU.',
       'Escucha en el puerto 10240 y cambia después.',

@@ -277,7 +277,7 @@ export function cifrasDe(tipo: Tipo): Pick<PiezaViva, 'cifras'> {
         matiz: 'En x86-64 con Linux',
         cita: conMiembro
           ? { recurso: '06-2026-itanium-cxx-abi', lugar: '§2.3, «Member Pointers»' }
-          : { recurso: '06-2025-sysv-amd64-psabi', lugar: 'figura 3.1, «Scalar Types»' },
+          : { recurso: 'system-v-2025-amd64-psabi', lugar: 'figura 3.1, «Scalar Types»' },
       },
     ],
   };

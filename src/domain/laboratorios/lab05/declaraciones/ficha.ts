@@ -49,7 +49,7 @@ export const ficha: FichaDeMesa = {
       recurso: '04-especificacion-2024-wg14-c23-n3220',
       lugar: '§6.7, «Declarations», y §6.7.7, «Declarators»',
     },
-    { recurso: '06-2025-sysv-amd64-psabi', lugar: 'figura 3.1, «Scalar Types»' },
+    { recurso: 'system-v-2025-amd64-psabi', lugar: 'figura 3.1, «Scalar Types»' },
     { recurso: '06-2026-itanium-cxx-abi', lugar: '§2.3, «Member Pointers»' },
   ],
 };

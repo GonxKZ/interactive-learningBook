@@ -245,7 +245,7 @@ const QUIETOS: readonly Solido[] = [
   hilo('hilo-del-asesino', 'asesino', [17.7, 0.2, 6.5], alExtremo('libres', 'viejo', 0.9), 1.2, 0.95),
 ];
 
-/** La de archivo es blanca y la anónima, parda. Las del proceso que va a morir se ponen negras. */
+/** La de archivo es blanca y la anónima, gris. Las del proceso que va a morir se ponen negras. */
 const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, condenada: boolean): Solido => ({
   id: `hoja-${String(numero)}`,
   pieza,
@@ -253,7 +253,7 @@ const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, condenada: 
   en,
   mide: [2.3, 0.14, 2.3],
   material: condenada ? 'resina' : 'papel',
-  tono: condenada ? 0 : guarda === 'archivo' ? 0.3 : -0.45,
+  tono: condenada ? 0 : guarda === 'archivo' ? 0.3 : -0.8,
   aparte: [0, 1.6, 0],
   turno: 0.35,
   impresos: [
@@ -320,7 +320,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [4.8, 1, -4], distancia: 76, grados: -14, altura: 46 },
+    pose: { mira: [5, 1, -4], distancia: 79, grados: -14, altura: 46 },
     solidos: [...QUIETOS, ...solidosDe(estado)].map(conLuz),
   };
 }

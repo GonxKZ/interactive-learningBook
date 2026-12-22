@@ -201,12 +201,12 @@ export default registrarVista(mesaDelTipoEfectivo, {
       clase: 'elegir',
       id: 'sitio',
       rotulo: 'De dónde sale la memoria',
-      ayuda: 'Una variable nace con su tipo y no lo cambia. Lo que da malloc llega sin ninguno.',
+      ayuda: 'Una variable nace con su tipo y no lo cambia. Lo que da `malloc` llega sin ninguno.',
       opciones: [
-        { valor: PEDIDO, rotulo: 'malloc(4)' },
+        { valor: PEDIDO, rotulo: '`malloc(4)`' },
         ...VISTAS.map((tipo) => ({
           valor: tipo,
-          rotulo: nombreDelSitio({ clase: 'declarado', tipo }),
+          rotulo: `\`${nombreDelSitio({ clase: 'declarado', tipo })}\``,
         })),
       ],
       leer: ({ sitio }) => (sitio.clase === 'pedido' ? PEDIDO : sitio.tipo),

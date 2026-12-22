@@ -1,7 +1,19 @@
 import { describe, expect, test } from 'vitest';
 import type { TipoDeBytes } from './formatos.ts';
 import { esTipoDeBytes, TIPOS_DE_BYTES } from './formatos.ts';
-import { enMemoria, enEspanol, explicarBit, leerPatron, mismaAnchura, patronDe, regla } from './valores.ts';
+import {
+  alLado,
+  bienEscrito,
+  enMemoria,
+  enEspanol,
+  explicarBit,
+  leerPatron,
+  mismaAnchura,
+  mitadDe,
+  mitadDeAbajo,
+  patronDe,
+  regla,
+} from './valores.ts';
 import type { Patron } from './valores.ts';
 
 function patron(tipo: TipoDeBytes, escrito: string): Patron {
@@ -121,19 +133,15 @@ describe('leerPatron, enteros', () => {
     ['uint8', '200', 0n, 'Usa los 8 bits.'],
     ['uint8', '255', 0n, 'Es el mayor que cabe en uint8.'],
     ['uint8', '0', 0xffn, 'Todos los bits están a 0.'],
-    [
-      'int8',
-      '5',
-      0xf0n,
-      'Le bastan 4 bits con el del signo: los 4 ceros de la izquierda no cambian el valor.',
-    ],
-    ['int8', '-2', 0xfcn, 'Le bastan 2 bits con el del signo: los 6 unos de la izquierda lo repiten.'],
-    ['int8', '-64', 0x80n, 'Le bastan 7 bits con el del signo: el uno de la izquierda lo repite.'],
-    ['int8', '-1', 0xfen, 'Le basta 1 bit, el del signo: los 7 unos de la izquierda lo repiten.'],
+    ['int8', '5', 0x78n, 'Le bastan 4 bits con el del signo: los 4 ceros que lo siguen no cambian el valor.'],
+    ['int8', '-2', 0x7en, 'Le bastan 2 bits con el del signo: los 6 unos que lo siguen lo repiten.'],
+    ['int8', '-64', 0x40n, 'Le bastan 7 bits con el del signo: el uno que lo sigue lo repite.'],
+    ['int8', '-1', 0x7fn, 'Le basta 1 bit, el del signo: los 7 unos que lo siguen lo repiten.'],
+    ['int8', '0', 0x7fn, 'Todos los bits están a 0.'],
     ['int8', '-128', 0n, 'Es el menor que cabe en int8.'],
     ['int8', '127', 0n, 'Es el mayor que cabe en int8.'],
     ['int8', '-100', 0n, 'Usa los 8 bits.'],
-  ] as const)('en %s, a %s le sobran bits por la izquierda', (tipo, escrito, relleno, nota) => {
+  ] as const)('en %s, los bits que le sobran a %s', (tipo, escrito, relleno, nota) => {
     expect(leer(tipo, escrito)).toMatchObject({ relleno, nota });
   });
 });
@@ -161,7 +169,7 @@ describe('leerPatron, coma flotante', () => {
         mascara: 0x007fffffn,
       },
     ]);
-    expect(nota).toBe('De aquí al siguiente float32 hay 7,45… × 10⁻⁹.');
+    expect(nota).toBe('De aquí al siguiente float32 hay 7,45… ×\u00a010⁻⁹.');
   });
 
   test('si se escribe con todas sus cifras no hace falta repetirlas', () => {
@@ -172,6 +180,11 @@ describe('leerPatron, coma flotante', () => {
       '127 − 127',
       '1 + 0/2²³',
     ]);
+  });
+
+  test('si tiene más de sesenta cifras, se queda en treinta', () => {
+    expect(leer('float32', '1e-45').exacto).toBe('1.40129846432481707092372958328…e-45');
+    expect(leer('float64', '0.1').exacto).toBe('0.1000000000000000055511151231257827021181583404541015625');
   });
 
   test('un subnormal va sin el 1 delante', () => {
@@ -389,6 +402,13 @@ test('mismaAnchura: qué más se puede leer en esos bits', () => {
   expect(mismaAnchura('utf8')).toEqual([]);
 });
 
+test('alLado: el siguiente y el anterior, solo en coma flotante', () => {
+  expect(alLado('float16', { bits: 0x3c00n, anchura: 16 }, 1)).toEqual({ bits: 0x3c01n, anchura: 16 });
+  expect(alLado('float16', { bits: 0x3c00n, anchura: 16 }, -1)).toEqual({ bits: 0x3bffn, anchura: 16 });
+  expect(alLado('float16', { bits: 0x7c00n, anchura: 16 }, 1)).toBeNull();
+  expect(alLado('uint8', { bits: 1n, anchura: 8 }, 1)).toBeNull();
+});
+
 describe('regla', () => {
   const dibujada = (tipo: 'float16' | 'float32' | 'float64', escrito: string) =>
     regla(tipo, patron(tipo, escrito), escrito);
@@ -407,6 +427,15 @@ describe('regla', () => {
     expect(escrito).toBeCloseTo(0.4, 6);
   });
 
+  test('con muchas cifras, se queda en veinte', () => {
+    expect(dibujada('float64', '1e-45').map(({ texto }) => texto)).toEqual([
+      '1,0000000000000001396… ×\u00a010⁻⁴⁵',
+      '10⁻⁴⁵',
+      '9,9999999999999998410… ×\u00a010⁻⁴⁶',
+      '9,9999999999999982852… ×\u00a010⁻⁴⁶',
+    ]);
+  });
+
   test('si lo escrito cabe exacto no hay cuarta marca', () => {
     expect(dibujada('float32', '0.5').map(({ clase }) => clase)).toEqual([
       'siguiente',
@@ -423,9 +452,9 @@ describe('regla', () => {
 
   test('alrededor del cero', () => {
     expect(dibujada('float16', '0').map(({ texto }) => texto)).toEqual([
-      '5,9604644775390625 × 10⁻⁸',
+      '5,9604644775390625 ×\u00a010⁻⁸',
       '0',
-      '−5,9604644775390625 × 10⁻⁸',
+      '−5,9604644775390625 ×\u00a010⁻⁸',
     ]);
   });
 
@@ -448,6 +477,53 @@ describe('regla', () => {
   });
 });
 
+describe('bienEscrito', () => {
+  test.each([
+    ['1024', '1.024'],
+    ['-2', '−2'],
+    ['−2', '−2'],
+    ['1e-45', '10⁻⁴⁵'],
+    ['1e−45', '10⁻⁴⁵'],
+    ['1.5E3', '1,5 ×\u00a010³'],
+    ['0.1', '0,1'],
+    ['1234567,5', '1.234.567,5'],
+    // Ya van como se escriben en el libro, o no son decimales.
+    ['1.024', '1.024'],
+    ['18.446.744.073.709.551.615', '18.446.744.073.709.551.615'],
+    ['0xDEADBEEF', '0xDEADBEEF'],
+    ['NaN', 'NaN'],
+    ['año', 'año'],
+  ])('%s se enseña como «%s»', (escrito, visto) => {
+    expect(bienEscrito(escrito)).toBe(visto);
+  });
+});
+
+describe('doblar un entero por la mitad', () => {
+  test('queda el tipo que mide la mitad, con signo si lo tenía', () => {
+    expect(TIPOS_DE_BYTES.filter(esTipoDeBytes).map((tipo) => [tipo, mitadDe(tipo)])).toEqual([
+      ['uint8', null],
+      ['int8', null],
+      ['uint16', 'uint8'],
+      ['int16', 'int8'],
+      ['uint32', 'uint16'],
+      ['int32', 'int16'],
+      ['uint64', 'uint32'],
+      ['int64', 'int32'],
+      ['float16', null],
+      ['bfloat16', null],
+      ['float32', null],
+      ['float64', null],
+      ['utf8', null],
+      ['utf16', null],
+    ]);
+  });
+
+  test('se quedan los bits de abajo: 1.024 en un byte es 0, y 200 con signo, −56', () => {
+    expect(mitadDeAbajo(patron('uint16', '1024'))).toEqual({ bits: 0n, anchura: 8 });
+    expect(leerPatron('int8', mitadDeAbajo(patron('int16', '200'))).valor).toBe('-56');
+  });
+});
+
 describe('enEspanol', () => {
   test.each([
     ['0.1', '0,1'],
@@ -455,10 +531,10 @@ describe('enEspanol', () => {
     ['65535', '65.535'],
     ['1234567.25', '1.234.567,25'],
     ['0.0001234', '0,0001234'],
-    ['1.4e-45', '1,4 × 10⁻⁴⁵'],
+    ['1.4e-45', '1,4 ×\u00a010⁻⁴⁵'],
     ['1e+21', '10²¹'],
     ['-1e-7', '−10⁻⁷'],
-    ['1.4012…e-45', '1,4012… × 10⁻⁴⁵'],
+    ['1.4012…e-45', '1,4012… ×\u00a010⁻⁴⁵'],
     ['0.1000…', '0,1000…'],
     ['Infinity', 'infinito'],
     ['-Infinity', '−infinito'],

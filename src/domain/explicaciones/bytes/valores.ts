@@ -45,7 +45,7 @@ export interface Lectura {
   readonly terminos: readonly Termino[];
   /** Cómo se juntan los términos para dar el valor. */
   readonly union: '+' | '×' | '';
-  /** Los bits de la izquierda que se podrían quitar sin que cambiara nada. */
+  /** Los bits que se podrían quitar sin que cambiara nada: los de la izquierda o los que siguen al signo. */
   readonly relleno: bigint;
   readonly nota: string;
 }
@@ -53,8 +53,12 @@ export interface Lectura {
 export type OrdenDeBytes = 'little' | 'big';
 
 export const MAXIMO_DE_BYTES = 16;
+/** Las 55 del 0,1 de 64 bits tienen que verse enteras. Lo que pase de aquí se corta mucho antes. */
 const CIFRAS_EXACTAS = 60;
+const CIFRAS_SI_SE_CORTA = 30;
+/** En la regla los números van uno encima de otro, y en un teléfono tienen que caber en una línea. */
 const CIFRAS_DE_LA_REGLA = 28;
+const CIFRAS_DE_LA_REGLA_SI_SE_CORTA = 20;
 const CIFRAS_DE_LA_FRACCION = 12;
 
 const SUPERINDICES: Readonly<Record<string, string>> = {
@@ -84,7 +88,23 @@ export function enEspanol(plano: string): string {
   const cifras = decimales === undefined ? conMillares : `${conMillares},${decimales}`;
   if (exponente === undefined) return cifras;
   const diez = potencia(10, Number(exponente.replace('−', '-')));
-  return /^−?1$/u.test(cifras) ? cifras.replace('1', diez) : `${cifras} × ${diez}`;
+  return /^−?1$/u.test(cifras) ? cifras.replace('1', diez) : `${cifras} ×\u00a0${diez}`;
+}
+
+/**
+ * Lo que ha escrito una persona, como se escribe en el libro: «1e-45» es 10⁻⁴⁵ y «1024», 1.024. Lo que no es un
+ * número decimal, o ya lleva sus puntos de millar, se queda igual.
+ */
+export function bienEscrito(escrito: string): string {
+  const plano = escrito.trim().replace('−', '-').replace(',', '.').toLowerCase();
+  const conMillares = /\.\d{3}$/u.test(escrito);
+  return !conMillares && /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/u.test(plano) ? enEspanol(plano) : escrito;
+}
+
+/** Con todas sus cifras si no pasan de `maximo`; si pasan, solo con `corte`. */
+function hasta(mantisa: bigint, exponente: number, maximo: number, corte: number): string {
+  const todas = exacto(mantisa, exponente, maximo);
+  return todas.includes('…') ? exacto(mantisa, exponente, corte) : todas;
 }
 
 /** Tantos unos seguidos, desde el bit `desde`. */
@@ -179,6 +199,7 @@ function notaDeEntero(tipo: TipoEntero, valor: bigint, sobran: number): string {
   const usados = anchura - sobran;
   const delSigno = conSigno ? (usados === 1 ? ', el del signo' : ' con el del signo') : '';
   const cifra = valor < 0n ? 'uno' : 'cero';
+  const donde = conSigno ? (sobran === 1 ? 'que lo sigue' : 'que lo siguen') : 'de la izquierda';
   const cuales = sobran === 1 ? `el ${cifra}` : `los ${plural(sobran, cifra)}`;
   const queHacen =
     valor < 0n
@@ -186,14 +207,14 @@ function notaDeEntero(tipo: TipoEntero, valor: bigint, sobran: number): string {
         ? 'lo repite'
         : 'lo repiten'
       : `no ${sobran === 1 ? 'cambia' : 'cambian'} el valor`;
-  return `Le ${usados === 1 ? 'basta' : 'bastan'} ${plural(usados, 'bit')}${delSigno}: ${cuales} de la izquierda ${queHacen}.`;
+  return `Le ${usados === 1 ? 'basta' : 'bastan'} ${plural(usados, 'bit')}${delSigno}: ${cuales} ${donde} ${queHacen}.`;
 }
 
 function leerEnteroDe(tipo: TipoEntero, bits: bigint): Lectura {
   const { anchura, conSigno } = ENTEROS[tipo];
   const valor = conSigno ? BigInt.asIntN(anchura, bits) : bits;
   const usados = longitud(valor < 0n ? ~valor : valor) + (conSigno ? 1 : 0);
-  const sobran = valor === 0n ? anchura : anchura - usados;
+  const sobran = anchura - usados;
   const campos: readonly Campo[] = conSigno
     ? [
         { clase: 'signo', nombre: 'el del signo', mascara: unos(1, anchura - 1) },
@@ -206,7 +227,7 @@ function leerEnteroDe(tipo: TipoEntero, bits: bigint): Lectura {
     campos,
     terminos: terminosDeEntero(bits, anchura, conSigno),
     union: '+',
-    relleno: unos(sobran, anchura - sobran),
+    relleno: unos(sobran, anchura - sobran - (conSigno ? 1 : 0)),
     nota: notaDeEntero(tipo, valor, sobran),
   };
 }
@@ -218,7 +239,8 @@ function leerFlotante(tipo: TipoFlotante, bits: bigint): Lectura {
   const delExponente = unos(formato.exponente, formato.fraccion);
   const deLaFraccion = unos(formato.fraccion);
   const valor = corto(bits, formato);
-  const justo = `${negativo ? '-' : ''}${exacto(mantisa, exponente, CIFRAS_EXACTAS)}`;
+  const visibles = hasta(mantisa, exponente, CIFRAS_EXACTAS, CIFRAS_SI_SE_CORTA);
+  const justo = `${negativo ? '-' : ''}${visibles}`;
   const finito = clase !== 'nan' && clase !== 'infinito';
 
   const elSigno: Termino = {
@@ -455,6 +477,24 @@ export function mismaAnchura(tipo: TipoDeBytes): readonly (TipoEntero | TipoFlot
   );
 }
 
+/** El entero que mide la mitad, con signo si este lo tiene. `null` si no lo hay. */
+export function mitadDe(tipo: TipoDeBytes): TipoEntero | null {
+  if (!esEntero(tipo)) return null;
+  const mitad = `${tipo.replace(/\d+$/u, '')}${ENTEROS[tipo].anchura / 2}`;
+  return esEntero(mitad) ? mitad : null;
+}
+
+/** Los bits de abajo: lo que queda al guardar un entero en un tipo que mide la mitad. */
+export function mitadDeAbajo({ bits, anchura }: Patron): Patron {
+  return { bits: BigInt.asUintN(anchura / 2, bits), anchura: anchura / 2 };
+}
+
+/** El siguiente número que tiene patrón, o el anterior. `null` si no hay más o si no es de coma flotante. */
+export function alLado(tipo: TipoDeBytes, { bits, anchura }: Patron, sentido: 1 | -1): Patron | null {
+  const otro = esFlotante(tipo) ? vecino(bits, FLOTANTES[tipo], sentido) : null;
+  return otro === null ? null : { bits: otro, anchura };
+}
+
 // — Los números de al lado ——————————————————————————————————————————————————————————————
 
 export interface Marca {
@@ -489,7 +529,7 @@ export function regla(tipo: TipoFlotante, { bits }: Patron, escrito: string | nu
   const marca = (clase: Marca['clase'], numero: (typeof sitios)[number]): Marca => ({
     clase,
     texto: enEspanol(
-      `${numero.negativo ? '-' : ''}${exacto(numero.mantisa, numero.exponente, CIFRAS_DE_LA_REGLA)}`,
+      `${numero.negativo ? '-' : ''}${hasta(numero.mantisa, numero.exponente, CIFRAS_DE_LA_REGLA, CIFRAS_DE_LA_REGLA_SI_SE_CORTA)}`,
     ),
     altura: Number(contar(numero) - abajo) / Number(tamano),
   });
@@ -504,7 +544,7 @@ export function regla(tipo: TipoFlotante, { bits }: Patron, escrito: string | nu
   const sitio = ((arriba - abajo * entre) << BigInt(DETALLE)) / (tamano * entre);
   const suelto: Marca = {
     clase: 'escrito',
-    texto: escrito.trim().replace('.', ',').replace('-', '−'),
+    texto: bienEscrito(escrito),
     altura: Number(sitio) / 2 ** DETALLE,
   };
   return [...marcas, suelto].sort((una, otra) => otra.altura - una.altura);

@@ -51,7 +51,7 @@ const RUMBOS: Readonly<Record<string, Rumbo>> = {
 const EN_ORDEN: Readonly<Record<string, 1 | -1>> = { PageDown: 1, PageUp: -1 };
 
 /** Lo que ya responde por su cuenta dentro de un dibujo: un clic ahí actúa, no abre una ficha. */
-const CONTROLES = 'button, a, input, select, textarea, label, [data-accion]';
+const CONTROLES = 'button, a, input, select, textarea, label';
 
 interface Eleccion {
   readonly pista: number;
@@ -184,6 +184,8 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
   }, [eleccion]);
 
   const alTocar = (cual: number, evento: MouseEvent<HTMLElement>): void => {
+    // La vista ya ha hecho algo con ese toque y no quiere que además se abra la nota.
+    if (evento.defaultPrevented) return;
     const tocada = piezaTocada(evento.target, evento.currentTarget);
     const id = tocada?.getAttribute('data-pieza') ?? tocada?.getAttribute('data-desde') ?? null;
     if (id === null) return;
@@ -197,15 +199,17 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
     senalar(piezaTocada(evento.target, evento.currentTarget)?.getAttribute('data-pieza') ?? null);
   };
 
-  const recorrer = (cual: number, evento: KeyboardEvent<HTMLElement>): void => {
+  const recorrer = (evento: KeyboardEvent<HTMLElement>): void => {
     const { currentTarget: lienzo, target: objetivo, key: tecla } = evento;
     if (!(objetivo instanceof Element) || evento.ctrlKey || evento.altKey || evento.metaKey) return;
+    // Una tira o un campo del dibujo se quedan con sus teclas.
+    if (objetivo.matches('input, select, textarea')) return;
     const actual = objetivo.getAttribute('data-pieza');
     if (objetivo !== lienzo && actual === null) return;
     if ((tecla === 'Enter' || tecla === ' ') && actual !== null && !(objetivo instanceof HTMLButtonElement)) {
-      // El mismo clic que da un dedo: así también se entera la vista, si esa pieza hace algo al tocarla.
       evento.preventDefault();
-      objetivo.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      // El mismo clic que un dedo: si la vista hace algo al tocar la pieza, también lo hace el teclado.
+      objetivo.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }));
       return;
     }
     const [rumbo, sentidoEnOrden] = [RUMBOS[tecla], EN_ORDEN[tecla]];

@@ -1,0 +1,1 @@
+{ "id": "ambito/colgante", "titulo": "Un puntero que sobrevive a su objeto", "archivos": ["colgante.c"], "pasos": [], "determinista": false }

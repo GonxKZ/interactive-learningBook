@@ -384,7 +384,7 @@ En las dos tablas caben catorce claves y ya hay catorce. Pon otra y mira adónde
    A la clave 22 le toca el grupo 0, con la etiqueta 0x43. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 22 no está. [grupos/0 huella]
    La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
 2. Pide una tabla de 32 casillas
-   Con 14 claves en 16 casillas la tabla está llena. Pide otra de 32, que ocupa 288 bytes, y la deja vacía. [tabla vieja]
+   Con 14 claves en 16 casillas la tabla está llena. Pide otra de 32, que ocupa 288 bytes, y la deja vacía. [tabla casillas vieja control]
    Las líneas 0x10080 y 0x100c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10080 memoria/linea-100c0]
 3. Vacía las casillas 0 a 15 de la tabla vieja
    Copia en la tabla nueva las claves que había en las casillas 0 a 15: la 23, la 1, la 84, la 16, la 3, la 65, la 93, la 28, la 47, la 55, la 61, la 49, la 15 y la 96. A cada una le vuelve a tocar un sitio según su huella. [clave-23 clave-1 clave-84 clave-16 clave-3 clave-65 clave-93 clave-28 clave-47 clave-55 clave-61 clave-49 clave-15 clave-96]
@@ -413,7 +413,7 @@ Al final: 6 líneas traídas.
    En 0x10240 está la 96, que no es la que se busca. La lista acaba aquí: la 22 no está. [nodos/10240]
    La línea 0x10240 no estaba en la caché y llega de la memoria. [memoria/linea-10240]
 3. Pide una tabla de 32 cubos
-   Con 14 claves en 16 cubos la tabla está llena. Pide otra de 32, que ocupa 256 bytes, y la deja vacía. [tabla vieja]
+   Con 14 claves en 16 cubos la tabla está llena. Pide otra de 32, que ocupa 256 bytes, y la deja vacía. [tabla cubos vieja]
    Las líneas 0x10280, 0x102c0, 0x10300 y 0x10340 no estaban en la caché y llegan de la memoria. [memoria/linea-10280 memoria/linea-102c0 memoria/linea-10300 memoria/linea-10340]
 4. Vacía los cubos 0 a 7 de la tabla vieja
    Cuelga de los cubos nuevos los nodos que había en los cubos 0 a 7: la 1, la 61, la 3, la 84, la 96, la 55, la 16, la 15 y la 49. Los nodos no se mueven, solo cambia quién los señala. [nodos/100c0 nodos/101e0 nodos/10120 nodos/100e0 nodos/10240 nodos/101c0 nodos/10100 nodos/10220 nodos/10200]

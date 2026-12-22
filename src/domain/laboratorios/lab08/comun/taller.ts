@@ -6,6 +6,7 @@
  * cuentas, la memoria línea a línea y la caché.
  */
 import type { IdMotor, IdPieza } from '#dominio/compartido/identificadores.ts';
+import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Invariante, Motor, Narracion, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { iniciarMarcha, quedaAlgo, reducirMarcha } from './marcha.ts';
 import type { Accion, Estructura, Marcha, PasoMedido, Suceso } from './marcha.ts';
@@ -97,10 +98,10 @@ function narrarSuceso<Operacion, Paso, Resultado>(
     case 'empieza':
       return { texto: `Toca ${nombrar(suceso.operacion)}.`, piezas: ['operacion'] };
     case 'paso': {
-      const { paso, fugaces } = suceso;
+      const { paso, sinCambio } = suceso;
       const narracion = contar(paso);
-      if (fugaces === undefined) return narracion;
-      return { ...narracion, piezas: narracion.piezas?.filter((pieza) => !fugaces.includes(pieza)) ?? [] };
+      if (sinCambio === undefined) return narracion;
+      return { ...narracion, piezas: narracion.piezas?.filter((pieza) => !sinCambio.includes(pieza)) ?? [] };
     }
     case 'trae': {
       const { lineas } = suceso;
@@ -185,13 +186,16 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
       ? examinarOperacion(relato, marcha)
       : (examinarComun(anatomia, marcha, pieza) ?? anatomia.examinar(marcha, pieza));
 
-  /** Aparta las piezas que un paso crea y otro quita antes de que nadie las vea, como una tabla a medio vaciar. */
-  const sinFugaces = (antes: EstaMarcha, despues: EstaMarcha, suceso: EsteSuceso): EsteSuceso => {
+  /**
+   * Aparta las piezas que un paso cambia y otro deja como estaban: la tabla que se pide y se devuelve, o la
+   * clave que se muda y acaba en la misma casilla. Quien termina la operación de una vez no ve que les pase nada.
+   */
+  const apartar = (antes: EstaMarcha, despues: EstaMarcha, suceso: EsteSuceso): EsteSuceso => {
     if (suceso.tipo !== 'paso') return suceso;
-    const fugaces = (relato.contar(suceso.paso).piezas ?? []).filter(
-      (pieza) => examinar(antes, pieza) === null && examinar(despues, pieza) === null,
+    const sinCambio = (relato.contar(suceso.paso).piezas ?? []).filter(
+      (pieza) => !haCambiado(examinar(antes, pieza), examinar(despues, pieza)),
     );
-    return fugaces.length === 0 ? suceso : { ...suceso, fugaces };
+    return sinCambio.length === 0 ? suceso : { ...suceso, sinCambio };
   };
 
   return {
@@ -199,10 +203,10 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
     iniciar: (configuracion) => iniciarMarcha(estructura, configuracion),
     reducir: (marcha, accion) => {
       const transicion = reducirMarcha(estructura, marcha, accion);
-      // Paso a paso no se aparta nada: citar ahí una pieza que no existe es un error del relato.
+      // Paso a paso no se aparta nada: citar ahí una pieza que no cambia es un error del relato.
       if (accion.tipo !== 'terminar') return transicion;
       const { estado, sucesos } = transicion;
-      return { estado, sucesos: sucesos.map((suceso) => sinFugaces(marcha, estado, suceso)) };
+      return { estado, sucesos: sucesos.map((suceso) => apartar(marcha, estado, suceso)) };
     },
     siguiente: (marcha) => (quedaAlgo(marcha) ? { tipo: 'paso' } : null),
     describir: (accion, marcha) => describirAccion(taller, accion, marcha),

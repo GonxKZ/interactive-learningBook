@@ -90,8 +90,8 @@ export type Accion<Operacion> =
 
 export type Suceso<Operacion, Paso, Resultado> =
   | { readonly tipo: 'empieza'; readonly operacion: Operacion }
-  /** `fugaces` son las piezas del paso que ya no están al acabar la acción, ni estaban al empezarla. */
-  | { readonly tipo: 'paso'; readonly paso: Paso; readonly fugaces?: readonly IdPieza[] }
+  /** `sinCambio` son las piezas del paso que al acabar la acción están igual que al empezarla. */
+  | { readonly tipo: 'paso'; readonly paso: Paso; readonly sinCambio?: readonly IdPieza[] }
   /** Direcciones de las líneas que el paso ha tenido que traer de la memoria. */
   | { readonly tipo: 'trae'; readonly lineas: readonly number[] }
   | {

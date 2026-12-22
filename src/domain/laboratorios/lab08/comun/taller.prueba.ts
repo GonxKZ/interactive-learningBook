@@ -59,7 +59,7 @@ describe('lo que se cuenta después', () => {
     ]);
   });
 
-  it('al terminar de una vez no señala lo que aparece y desaparece por el camino', () => {
+  it('al terminar de una vez no señala lo que acaba como estaba', () => {
     const señaladas = (estado: Estado, accion: Accion<number>): readonly (readonly string[])[] =>
       reducir(estado, accion).sucesos.flatMap((suceso) =>
         suceso.tipo === 'paso' ? [narrar(suceso).piezas ?? []] : [],

@@ -60,6 +60,17 @@ describe('las operaciones hechas de una vez', () => {
     }));
     expect(revisarRecorrido(mesaDeTablas, historia, deUnaVez)).toEqual([]);
   });
+
+  // En unas historias la clave cabe y en otras la tabla tiene que crecer.
+  it.each(historias)('poner otra clave en la historia %i también', (historia) => {
+    const decisiones = [
+      { tipo: 'pedir' as const, operacion: { tipo: 'poner' as const, clave: 0 } },
+      { tipo: 'terminar' as const },
+      { tipo: 'pedir' as const, operacion: { tipo: 'poner' as const, clave: 3 } },
+      { tipo: 'terminar' as const },
+    ].map((accion) => ({ tipo: 'propia' as const, accion }));
+    expect(revisarRecorrido(mesaDeTablas, historia, decisiones)).toEqual([]);
+  });
 });
 
 describe('las búsquedas de las escenas que comparan dos tablas', () => {

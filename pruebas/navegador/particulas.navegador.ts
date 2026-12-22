@@ -32,17 +32,22 @@ interface Apertura {
   readonly props?: Record<string, unknown>;
   readonly ancho?: number;
   readonly sinGuion?: boolean;
+  /** Las propiedades de otras cajas, detrás de la primera. */
+  readonly detras?: readonly Record<string, unknown>[];
 }
 
 /** Abre una caja de 64 partículas en el paso 1, siguiendo a la 37, si no se dice otra cosa. */
 async function abrir(
   pagina: Page,
-  { props = {}, ancho = 1280, sinGuion = false }: Apertura = {},
+  { props = {}, ancho = 1280, sinGuion = false, detras = [] }: Apertura = {},
 ): Promise<void> {
-  const caja = await banco.dibujar(COMPONENTE, {
-    props: { titulo: 'La caja', cuantas: 64, pasos: 1, seguida: 37, ...props },
-  });
-  const cuerpo = caja.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gu, '');
+  let cuerpo = '';
+  for (const suyas of [props, ...detras]) {
+    const caja = await banco.dibujar(COMPONENTE, {
+      props: { titulo: 'La caja', cuantas: 64, pasos: 1, seguida: 37, ...suyas },
+    });
+    cuerpo += caja.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gu, '');
+  }
   const guion = `<script type="module">import '#ui/particulas/elemento.ts';</script>`;
   await pagina.setViewportSize({ width: ancho, height: 1100 });
   await abrirConModulos(
@@ -395,6 +400,26 @@ test.describe('cómo se ve', () => {
       })
       .toBeGreaterThan(6);
   });
+
+  for (const sinGuion of [true, false]) {
+    test(`dos cajas en la misma página no se quitan los mandos, ${sinGuion ? 'sin' : 'con'} JavaScript`, async ({
+      page,
+    }) => {
+      await abrir(page, { sinGuion, detras: [{ version: 'P8', cuantas: 256 }] });
+      const elegidos = (cual: number): Promise<readonly string[]> =>
+        page
+          .locator('caja-de-particulas')
+          .nth(cual)
+          .locator('input[type="radio"]:checked')
+          .evaluateAll((mandos: readonly HTMLInputElement[]) => mandos.map(({ value }) => value));
+      expect(await elegidos(0)).toEqual(['64', 'P1', '16', 'x']);
+      expect(await elegidos(1)).toEqual(['256', 'P8', '0', 'x']);
+      if (sinGuion) return;
+      await page.getByRole('radio', { name: 'P3' }).first().check({ force: true });
+      expect(await elegidos(0)).toEqual(['64', 'P3', '0', 'x']);
+      expect(await elegidos(1)).toEqual(['256', 'P8', '0', 'x']);
+    });
+  }
 
   test('la caja sola no habla de la memoria', async ({ page }) => {
     await abrir(page, { props: { memoria: false } });

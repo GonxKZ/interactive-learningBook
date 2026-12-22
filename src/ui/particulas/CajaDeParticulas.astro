@@ -92,7 +92,8 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
 >
   <figure>
     <figcaption>{titulo}</figcaption>
-    <div class="escena">
+    {/* Un formulario que no se envía: así los mandos de una caja no se mezclan con los de otra. */}
+    <form class="escena" method="dialog">
       <div class="lado-de-la-caja">
         <div class="hojas" role="group" aria-label="Hojas transparentes">
           {HOJAS.filter(([capa]) => memoria || capa === 'vecinas').map(([capa, texto]) => (
@@ -276,7 +277,7 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
         </div>
       )}
       <canvas aria-hidden="true"></canvas>
-    </div>
+    </form>
     <p class="anuncio" role="status"></p>
   </figure>
 </caja-de-particulas>

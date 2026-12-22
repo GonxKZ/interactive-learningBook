@@ -16,15 +16,17 @@ import Senala from '#ui/libro/Senala.astro';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <title>La memoria principal</title>
+    <script is:inline>
+      document.documentElement.dataset.js = '';
+    </script>
     <PrecargaDeLetra />
     <style is:inline set:html={tokens}></style>
   </head>
   <body>
-    <main class="pliego">
+    <main class="pliego" data-libro>
       <p class="cabecera izquierda">Volumen I · La máquina</p>
       <p class="cabecera derecha">La memoria principal</p>
-      <Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7" />
-      <div class="texto">
+      <Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7">
         <p>
           Esta placa mide lo que un bolígrafo, se cambia con las manos y guarda dos gibibytes. No hay manera
           de leer de ella un solo bit: para mirar una celda hay que abrir su{' '}
@@ -35,121 +37,93 @@ import Senala from '#ui/libro/Senala.astro';
           larguísimos, y al final de cada cable un <Senala pieza="amplificador">amplificador</Senala> decide
           si aquello era un 1 o un 0.
         </p>
-      </div>
+      </Levantable>
       <p class="folio izquierda">112</p>
       <p class="folio derecha">113</p>
     </main>
     <style is:global>
+      /* Las medidas de una hoja son las del equipo Página, tal como están en su libro.css. */
       html {
         background: light-dark(oklch(0.86 0.012 80), oklch(0.15 0.008 265));
       }
       body {
         margin: 0;
-        min-block-size: 100dvh;
+        block-size: 100svh;
+        overflow: hidden;
         display: grid;
         place-items: center;
       }
       .pliego {
-        --margen: 3.25rem;
-        --medianil: 3.5rem;
+        --sombra: oklch(0.2 0.02 60);
+        --hojas: 1;
+        --ancho-hoja: calc(100vw - 6px);
+        --alto-hoja: 100svh;
+        --blanco: 1.375rem;
+        --cuerpo-prosa: 1.0625rem;
+        --arriba: 3.5rem;
+        --caja-ancho: calc(var(--hojas) * var(--ancho-hoja) - 2 * var(--blanco));
         position: relative;
-        box-sizing: border-box;
-        inline-size: min(100vw - 3rem, 88rem, (100dvh - 2rem) * 1.52);
-        aspect-ratio: 1.52;
-        padding: 3.5rem var(--margen) 3rem;
-        display: grid;
-        grid-template:
-          'lamina lamina lamina lamina' auto
-          'pie pie pie pie' auto
-          'texto relatos relatos relatos' minmax(0, 1fr) / 1fr 1fr 1fr 1fr;
-        gap: 0.9rem var(--medianil);
-        background:
-          linear-gradient(
-            90deg,
-            transparent 44%,
-            oklch(0 0 0 / 0.05) 48.5%,
-            oklch(0 0 0 / 0.16) 50%,
-            oklch(0 0 0 / 0.05) 51.5%,
-            transparent 56%
-          ),
-          var(--papel);
-        box-shadow:
-          0 1px 2px oklch(0 0 0 / 0.2),
-          0 24px 60px -20px oklch(0 0 0 / 0.45);
+        inline-size: calc(var(--hojas) * var(--ancho-hoja));
+        block-size: var(--alto-hoja);
+        background: var(--papel);
         color: var(--tinta);
       }
       .pliego .levantable {
-        display: contents;
+        position: absolute;
+        inset: var(--arriba) var(--blanco) 3.25rem;
       }
-      .pliego .plancha {
-        grid-area: lamina;
+      @media (min-width: 40rem) {
+        .pliego {
+          --alto-hoja: round(down, calc(100svh - 2.75rem), 1px);
+          --ancho-hoja: round(down, min(100vw - 5rem, 0.8 * var(--alto-hoja)), 1px);
+          --blanco: round(down, calc(0.11 * var(--ancho-hoja)), 1px);
+          --cuerpo-prosa: clamp(1.0625rem, calc(var(--ancho-hoja) / 37), 1.75rem);
+          --arriba: round(down, calc(0.085 * var(--alto-hoja)), 1px);
+          box-shadow: 0 24px 60px -20px oklch(0 0 0 / 0.45);
+        }
       }
-      .pliego .levantable figcaption {
-        grid-area: pie;
-      }
-      .pliego .relatos {
-        grid-area: relatos;
-        --columnas: 3;
-      }
-      .pliego .texto {
-        grid-area: texto;
-        font: 0.9375rem / 1.42 var(--letra-prosa);
-        hyphens: auto;
-      }
-      .pliego .texto p {
-        margin: 0;
-      }
-      .pliego .texto p + p {
-        text-indent: 1.2em;
+      @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+        .pliego {
+          --hojas: 2;
+          --ancho-hoja: round(down, min(50vw - 3.75rem, 0.86 * var(--alto-hoja)), 1px);
+          --cuerpo-prosa: clamp(1rem, calc(var(--ancho-hoja) / 37), 1.75rem);
+          background:
+            linear-gradient(
+              90deg,
+              transparent 41%,
+              color-mix(in oklab, var(--sombra) 3%, transparent) 46%,
+              color-mix(in oklab, var(--sombra) 11%, transparent) 49.4%,
+              color-mix(in oklab, var(--sombra) 24%, transparent) 50%,
+              color-mix(in oklab, var(--sombra) 9%, transparent) 50.6%,
+              color-mix(in oklab, var(--sombra) 2%, transparent) 54%,
+              transparent 59%
+            ),
+            var(--papel);
+        }
       }
       .cabecera,
       .folio {
         position: absolute;
         margin: 0;
-        font: italic 0.875rem / 1 var(--letra-prosa);
+        font: italic calc(0.76 * var(--cuerpo-prosa)) / 1 var(--letra-prosa);
         color: var(--tinta-secundaria);
       }
       .cabecera {
-        inset-block-start: 1.6rem;
+        inset-block-start: calc(0.45 * var(--arriba));
       }
       .folio {
-        inset-block-end: 1.3rem;
+        inset-block-end: 1.4rem;
         font-style: normal;
       }
       .izquierda {
-        inset-inline-start: 3.25rem;
+        inset-inline-start: var(--blanco);
       }
       .derecha {
-        inset-inline-end: 3.25rem;
+        inset-inline-end: var(--blanco);
       }
-      @media (width < 44rem) {
-        .pliego {
-          --margen: 1.25rem;
-          inline-size: 100vw;
-          aspect-ratio: auto;
-          block-size: 100dvh;
-          padding: 2.4rem var(--margen) 2.4rem;
-          grid-template: 'lamina' auto 'pie' auto 'relatos' minmax(0, 1fr) / 1fr;
-          gap: 0.6rem;
-          background: var(--papel);
-          box-shadow: none;
-        }
-        .pliego .relatos {
-          --columnas: 1;
-        }
-        .pliego .texto,
-        .cabecera.izquierda,
-        .folio.izquierda {
+      @media not ((min-width: 64rem) and (min-aspect-ratio: 6/5)) {
+        .izquierda {
           display: none;
-        }
-        .derecha {
-          inset-inline-end: 1.25rem;
-        }
-        .cabecera {
-          inset-block-start: 1rem;
-        }
-        .folio {
-          inset-block-end: 0.9rem;
         }
       }
     </style>

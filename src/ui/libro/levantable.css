@@ -4,9 +4,97 @@
  */
 @layer componentes {
   .levantable {
-    margin: 0;
+    /* Un punto menos que la del capítulo: es el texto de una ilustración. En un libro grande cabe más, no crece más. */
+    --letra-de-relato: min(0.86 * var(--cuerpo-prosa), 1.125rem);
+    container: lamina / inline-size;
     color: var(--tinta);
     font-family: var(--letra-prosa);
+  }
+
+  .levantable figure {
+    margin: 0;
+  }
+
+  /*
+   * En el libro abierto: el dibujo de lado a lado, su pie, y debajo cuatro columnas, dos por página. La primera es del
+   * capítulo y las otras tres, de la pieza que se mira. Sin JavaScript no hay columnas: está todo, una cosa tras otra.
+   */
+  :root[data-js] .levantable .composicion {
+    --medianil: var(--blanco, 3.5rem);
+    --columnas: 3;
+    display: grid;
+    grid-template:
+      'lamina lamina lamina lamina' auto
+      'pie pie pie pie' auto
+      'texto relatos relatos relatos' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
+        0,
+        1fr
+      );
+    gap: 0.8rem var(--medianil);
+    block-size: 100%;
+  }
+
+  :root[data-js] .levantable figure {
+    display: contents;
+  }
+
+  .levantable .plancha {
+    grid-area: lamina;
+  }
+
+  .levantable figcaption {
+    grid-area: pie;
+  }
+
+  .levantable .relatos {
+    grid-area: relatos;
+  }
+
+  .levantable .texto {
+    grid-area: texto;
+  }
+
+  /* El capítulo que rodea la lámina, si no lleva texto, le deja las cuatro columnas. */
+  :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+    --columnas: 4;
+    grid-template-areas: 'lamina lamina lamina lamina' 'pie pie pie pie' 'relatos relatos relatos relatos';
+  }
+
+  /* Un libro abierto pequeño: una columna por página. */
+  @container lamina (720px <= inline-size < 1000px) {
+    :root[data-js] .levantable .composicion {
+      --columnas: 1;
+      grid-template:
+        'lamina lamina' auto
+        'pie pie' auto
+        'texto relatos' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+      --columnas: 2;
+      grid-template-areas: 'lamina lamina' 'pie pie' 'relatos relatos';
+    }
+  }
+
+  /* Una sola página: el texto del capítulo y el de la pieza ocupan el mismo sitio, y se ve el que toca. */
+  @container lamina (inline-size < 720px) {
+    :root[data-js] .levantable .composicion,
+    :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+      --columnas: 1;
+      grid-template: 'lamina' auto 'pie' auto 'relatos' minmax(0, 1fr) / minmax(0, 1fr);
+      row-gap: 0.6rem;
+    }
+
+    .levantable .texto {
+      grid-area: relatos;
+    }
+  }
+
+  @container lamina (480px <= inline-size < 720px) {
+    :root[data-js] .levantable .composicion,
+    :root[data-js] .levantable .composicion:not(:has(> .texto)) {
+      --columnas: 2;
+    }
   }
 
   .levantable button {
@@ -21,7 +109,6 @@
 
   /* — El grabado ——————————————————————————————————————————————— */
   .levantable .plancha {
-    container-type: inline-size;
     user-select: none;
   }
 
@@ -34,7 +121,7 @@
     display: none;
   }
 
-  @container (inline-size < 560px) {
+  @container lamina (inline-size < 720px) {
     .levantable .vista.ancho {
       display: none;
     }
@@ -116,7 +203,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: var(--medianil, var(--e6));
-    font: 0.8125rem / 1.42 var(--letra-prosa);
+    font: calc(0.86 * var(--letra-de-relato)) / 1.42 var(--letra-prosa);
   }
 
   .levantable figcaption :is(p, ul, ol) {
@@ -177,23 +264,24 @@
   }
 
   /* — El relato de cada pieza ——————————————————————————————————— */
-  .relato {
-    --cuerpo: 0.9375rem;
-    font: var(--cuerpo) / 1.42 var(--letra-prosa);
+  .levantable :is(.relato, .texto) {
+    font: var(--letra-de-relato) / 1.42 var(--letra-prosa);
     hyphens: auto;
   }
 
-  .relato :is(p, ul, h3, h4, dl) {
+  .relato :is(p, ul, h3, h4, dl),
+  .levantable .texto p {
     margin: 0;
   }
 
-  .relato p + p {
+  .relato p + p,
+  .levantable .texto p + p {
     text-indent: 1.2em;
   }
 
   .relato h3 {
     margin-block-end: 0.35em;
-    font: var(--peso-normal) 1.625rem / 1.05 var(--letra-prosa);
+    font: var(--peso-normal) 1.74em / 1.05 var(--letra-prosa);
     break-after: avoid;
     hyphens: none;
   }
@@ -211,7 +299,7 @@
 
   .relato h4 {
     margin-block-start: 0.7em;
-    font: italic var(--peso-normal) 1.0625rem / 1.3 var(--letra-prosa);
+    font: italic var(--peso-normal) 1.12em / 1.3 var(--letra-prosa);
     color: var(--acento);
     break-after: avoid;
   }
@@ -283,23 +371,36 @@
   }
 
   /* Con JavaScript se lee uno cada vez, en columnas del alto que haya. Lo que no cabe, a la vuelta. */
-  .levantable[data-viva] .relatos {
+  :root[data-js] .levantable .relatos {
     position: relative;
-    min-block-size: 0;
   }
 
-  .levantable[data-viva] .relato {
+  :root[data-js] .levantable .relato {
     position: absolute;
     inset: 0;
-    columns: var(--columnas, 1);
-    column-gap: var(--medianil, var(--e6));
+    columns: var(--columnas);
+    column-gap: var(--medianil);
     column-fill: auto;
     overflow: hidden;
     visibility: hidden;
   }
 
-  .levantable[data-viva] .relato[data-presente] {
+  :root[data-js] .levantable .relato[data-presente] {
     visibility: visible;
+  }
+
+  @container lamina (inline-size < 720px) {
+    :root[data-js] .levantable .texto {
+      columns: var(--columnas);
+      column-gap: var(--medianil);
+      column-fill: auto;
+      overflow: hidden;
+    }
+
+    :root[data-js] .levantable[data-contando] .texto,
+    :root[data-js] .levantable:not([data-contando]):has(.texto) .relato[data-presente] {
+      visibility: hidden;
+    }
   }
 
   .levantable .dicho {
@@ -375,22 +476,23 @@
     white-space: nowrap;
   }
 
-  /* — En una página estrecha ————————————————————————————————————— */
-  @media (width < 44rem) {
+  /* — En una sola página ———————————————————————————————————————— */
+  @container lamina (inline-size < 720px) {
     .levantable figcaption {
       display: block;
     }
 
     /* Del hilo se ven la pieza en la que se está, la de antes y la de después. */
-    .hilo-de-paradas li:not([data-cerca], :has([aria-current]), :has(+ li [aria-current])) {
+    :root[data-js] .hilo-de-paradas li:not(:has([aria-current]), :has(+ li [aria-current])) {
       display: none;
     }
 
-    .hilo-de-paradas li:has([aria-current]) + li {
+    :root[data-js] .hilo-de-paradas li:has([aria-current]) + li {
       display: inline;
     }
 
-    .levantable[data-viva] .casos {
+    /* Los casos se ofrecen en el papel. Con una pieza delante, el sitio es para leerla. */
+    :root[data-js] .levantable[data-contando] .casos {
       display: none;
     }
   }
@@ -412,10 +514,18 @@
       visibility: visible;
     }
 
-    .levantable[data-viva] .relato {
+    :root[data-js] .levantable .composicion {
+      display: block;
+    }
+
+    :root[data-js] .levantable :is(.texto, .relato) {
       position: static;
       visibility: visible;
       overflow: visible;
+    }
+
+    :root[data-js] .hilo-de-paradas li:not(.nunca) {
+      display: inline;
     }
   }
 }

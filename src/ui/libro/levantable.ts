@@ -50,6 +50,8 @@ class Levantable {
   private readonly raiz: HTMLElement;
   private readonly plancha: HTMLElement;
   private readonly relatos: readonly HTMLElement[];
+  /** El texto del capítulo que va con la lámina. En una sola página ocupa el sitio de los relatos. */
+  private readonly texto: HTMLElement | null;
   private readonly vuelta: HTMLButtonElement;
   private readonly dicho: HTMLElement;
   private guion: Guion | null = null;
@@ -79,6 +81,7 @@ class Levantable {
     this.vuelta = pedir(raiz, '.vuelta', HTMLButtonElement);
     this.dicho = pedir(raiz, '.dicho', HTMLElement);
     this.relatos = [...raiz.querySelectorAll<HTMLElement>('.relato')];
+    this.texto = raiz.querySelector<HTMLElement>('.texto');
     raiz.dataset['viva'] = '';
     this.ensenar(this.relatos[0]);
     this.dicho.textContent = '';
@@ -98,6 +101,7 @@ class Levantable {
     const turno = this.callar();
     const relato = this.relatos.find((uno) => uno.dataset['pieza'] === pieza);
     if (relato === undefined) return;
+    this.raiz.dataset['contando'] = '';
     this.ensenar(relato);
     await this.pedirMotor();
     const seVe = relato.dataset['seVeEn'] ?? pieza;
@@ -109,7 +113,12 @@ class Levantable {
   async irAlPaso(caso: string, parada: number): Promise<void> {
     const relato = this.relatos.find((uno) => uno.dataset['casoDe'] === caso);
     if (relato === undefined) return;
+    this.raiz.dataset['contando'] = '';
     this.ensenar(relato, parada);
+    // Sin nada que levantar, se señala la pieza de la que habla el paso.
+    const pieza = relato.querySelectorAll<HTMLElement>('[data-paso]')[parada]?.dataset['de'];
+    if (this.guion === null && this.pidiendo === null) await this.pedirMotor();
+    if (this.guion === null) this.senalar(pieza ?? null);
     await this.ir({ caso, parada });
   }
 
@@ -136,7 +145,10 @@ class Levantable {
   /** Vuelve al papel. Se cumple cuando ya está impresa otra vez, y si pasa el plazo se recoge de golpe. */
   async posar(plazo = Infinity): Promise<void> {
     this.callar();
-    if (this.aire === null) return;
+    if (this.aire === null) {
+      this.dejarDeContar();
+      return;
+    }
     const llegada = this.ir(null);
     if (plazo === Infinity) return llegada;
     await Promise.race([llegada, new Promise((resolver) => setTimeout(resolver, plazo))]);
@@ -364,6 +376,12 @@ class Levantable {
     this.avance = 0;
     this.volviendo = false;
     delete this.raiz.dataset['levantada'];
+    this.dejarDeContar();
+  }
+
+  private dejarDeContar(): void {
+    delete this.raiz.dataset['contando'];
+    this.medirRelato();
   }
 
   /** Enseña un relato, y marca de quién es y por qué paso va. */
@@ -394,17 +412,26 @@ class Levantable {
     return relato.clientWidth + (Number.parseFloat(getComputedStyle(relato).columnGap) || 0);
   }
 
-  /** Si el relato no cabe en sus columnas, sigue a la vuelta. */
+  /** Lo que se está leyendo: el relato de la pieza o, en una sola página y en reposo, el texto del capítulo. */
+  private get leyendo(): HTMLElement | undefined {
+    const { texto, relatos } = this;
+    const relato = relatos.find((uno) => uno.hasAttribute('data-presente'));
+    return relato !== undefined && texto !== null && getComputedStyle(relato).visibility === 'hidden'
+      ? texto
+      : relato;
+  }
+
+  /** Si no cabe en sus columnas, sigue a la vuelta. */
   private medirRelato(): void {
-    const relato = this.relatos.find((uno) => uno.hasAttribute('data-presente'));
-    if (relato !== undefined) this.vuelta.hidden = relato.scrollWidth <= relato.clientWidth + 8;
+    const { leyendo } = this;
+    if (leyendo !== undefined) this.vuelta.hidden = leyendo.scrollWidth <= leyendo.clientWidth + 8;
   }
 
   private darLaVuelta(): void {
-    const relato = this.relatos.find((uno) => uno.hasAttribute('data-presente'));
-    if (relato === undefined) return;
-    const siguiente = relato.scrollLeft + this.unaVuelta(relato);
-    relato.scrollLeft = siguiente >= relato.scrollWidth - 8 ? 0 : siguiente;
+    const { leyendo } = this;
+    if (leyendo === undefined) return;
+    const siguiente = leyendo.scrollLeft + this.unaVuelta(leyendo);
+    leyendo.scrollLeft = siguiente >= leyendo.scrollWidth - 8 ? 0 : siguiente;
   }
 
   /** Tocar una pieza lleva a ella; tocar la que ya se mira, a la siguiente; tocar el papel, al papel. Arrastrar gira. */
@@ -527,7 +554,8 @@ export function prepararLevantables(): void {
       const suLamina = palabra.closest('.levantable');
       if (suLamina === null || suLamina === raiz) atender(lamina, palabra);
     }
-    document.addEventListener('libro:antes-de-pasar', (suceso) => {
+    // El aviso se da en el libro y no sube de ahí.
+    raiz.closest('[data-libro]')?.addEventListener('libro:antes-de-pasar', (suceso) => {
       if (suceso instanceof CustomEvent) esperar(suceso, lamina.posar(PLAZO_AL_PASAR));
     });
   }

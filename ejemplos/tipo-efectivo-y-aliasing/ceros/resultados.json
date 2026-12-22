@@ -1,8 +1,8 @@
 {
   "id": "tipo-efectivo-y-aliasing/ceros",
-  "huella": "359e70795cbadce06a6f97e85dc5e9b0ca905431e1a11dff5f00a59e9b397ef2",
+  "huella": "4a772b9724ffc0a29abbc0cad4a3601e028add69408c1defddc95fd2388c012a",
   "huellas": {
-    "manifiesto": "c1d64eeaaf4a22be4fea714c57eb8a88a8a0f16abd5c93c6412d7fb0915c0a7f",
+    "manifiesto": "6c40901d56d30a62ff6d8f3981c792e8f996a59a3dd40a4cb8da98f16b6b3ec5",
     "archivos": [
       {
         "nombre": "pista.h",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T07:15:30.259Z",
+  "ejecutado": "2026-12-22T08:10:06.862Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -53,10 +53,10 @@
     },
     {
       "id": "encima",
-      "orden": "gcc -std=c23 -O2 pista.c encima.c -o con && gcc -std=c23 -O2 -fno-strict-aliasing pista.c encima.c -o sin && echo \"con la regla\" && ./con && echo \"sin ella\" && ./sin",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 pista.c encima.c -o con && $c -std=c23 -O2 -fno-strict-aliasing pista.c encima.c -o sin && echo \"$c, con la regla\" && ./con && echo \"$c, sin ella\" && ./sin; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con la regla\nborrados detrás de la pista: 4 de 4\nsin ella\nborrados detrás de la pista: 0 de 4\n",
+      "salida": "gcc, con la regla\nborrados detrás de la pista: 4 de 4\ngcc, sin ella\nborrados detrás de la pista: 0 de 4\nclang, con la regla\nborrados detrás de la pista: 4 de 4\nclang, sin ella\nborrados detrás de la pista: 0 de 4\n",
       "errores": ""
     }
   ]

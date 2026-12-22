@@ -42,12 +42,12 @@
     },
     {
       "id": "encima",
-      "titulo": "GCC con -O2, con la regla y sin ella",
-      "orden": "gcc -std=c23 -O2 pista.c encima.c -o con && gcc -std=c23 -O2 -fno-strict-aliasing pista.c encima.c -o sin && echo \"con la regla\" && ./con && echo \"sin ella\" && ./sin",
+      "titulo": "Con -O2, con la regla y sin ella",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 pista.c encima.c -o con && $c -std=c23 -O2 -fno-strict-aliasing pista.c encima.c -o sin && echo \"$c, con la regla\" && ./con && echo \"$c, sin ella\" && ./sin; done",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "sin ella\nborrados detrás de la pista: 0 de 4"
+          "contiene": "clang, sin ella\nborrados detrás de la pista: 0 de 4"
         }
       }
     }

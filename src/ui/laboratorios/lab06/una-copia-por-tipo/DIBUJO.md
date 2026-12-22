@@ -41,18 +41,21 @@ Lo que tiene que quedarse en la cabeza: **unos repiten la página; el otro envue
 
 ## Medidas
 
-**1440 px, doble página.** Página útil de 620 × 760 px. La hoja de pedidos ocupa la franja de arriba, de 96 px. Debajo, tres columnas de 396 px, con 26 px de separación, que cruzan el lomo por el hueco entre la segunda y la tercera.
+El dibujo va en una página, porque el libro todavía no pone un bloque a doble página. Son unos 516 px de ancho, y de alto `var(--alto-de-dibujo)`: unos 400 en la página ancha y 360 en el teléfono (`interfaces/laboratorios.md`).
 
-- Un cuadrito mide 6 px. Una página va a 32 bytes de ancho, 192 px. La de `int`, una fila; la de los textos en C++, diez filas, 60 px; la de Rust, seis filas, 36 px.
-- Los siete tipos de C++ caben en 192 × 150 px con sus rótulos. Las siete páginas miden 380 bytes.
-- El código de una copia abierta, a 15 px, ocupa como mucho 52 caracteres.
+**Página ancha, 516 × 400 px.** Arriba, la hoja de pedidos, de 56 px. Debajo, tres columnas de 160 px con 18 px de separación.
 
-**320 px, una página.** Ancho útil, 288 px. Un compilador por hoja, y se pasa la hoja para ver el siguiente. Un índice de 44 px al pie lleva las tres en miniatura.
+- En cada columna, el molde (44 px), las carpetillas con sus páginas (200 px) y el cuaderno con la nota de las cuentas (90 px).
+- Un cuadrito mide 5 px y una página va a 32 bytes de ancho, 160 px. La de `int`, una fila; la de los textos en C++, diez filas, 50 px; la de Rust, seis, 30 px.
+- Los siete tipos de C++ caben en 160 × 130 px con sus rótulos. Las siete páginas miden 380 bytes.
+- El código de una copia abierta va a 12 px y ocupa como mucho 52 caracteres: 375 px. Se abre encima de las tres columnas.
+
+**Teléfono, 310 × 360 px.** Un compilador por hoja, y se pasa la hoja para ver el siguiente. Un índice de 44 px al pie lleva las tres en miniatura.
 
 - Un cuadrito mide 8 px y la página va a 32 bytes, 256 px. La de los textos, diez filas, 80 px.
-- Un renglón mide 44 px de alto. El símbolo largo de los textos no cabe: se corta con puntos y se lee entero al tocarlo.
+- Un renglón mide 24 px y se toca en 44. El símbolo largo de los textos no cabe: se corta con puntos y se lee entero al tocarlo.
 
-**Comparación.** `cada-tipo-cuesta` pone las dos historias una al lado de la otra y con la misma escala: una fila de cuadritos frente a la sábana.
+**Comparación.** `cada-tipo-cuesta` pone las dos historias una al lado de la otra y con la misma escala, cada una en la mitad del ancho: una fila de cuadritos frente a la sábana. En cada mitad se ve un compilador, y se pasa la hoja para ver los otros.
 
 ## Sin color y sin pantalla
 

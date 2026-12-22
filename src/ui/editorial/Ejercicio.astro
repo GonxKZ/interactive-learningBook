@@ -11,6 +11,7 @@
  */
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 import { alcanceDe } from './alcance.ts';
 import { comprobarEjercicio, esClaseDeEjercicio, rotuloDePista, TIPOS_DE_EJERCICIO } from './ejercicios.ts';
 import type { ClaseDeEjercicio } from './ejercicios.ts';
@@ -20,6 +21,7 @@ import { separarPiezas } from './piezas.ts';
 
 interface Props {
   id: string;
+  /** Admite `código` y *cursiva*. */
   titulo: string;
   tipo: ClaseDeEjercicio;
 }

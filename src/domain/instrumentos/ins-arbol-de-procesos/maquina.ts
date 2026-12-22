@@ -249,8 +249,8 @@ export const esElInterprete = ({ pid }: Pick<Proceso, 'pid'>): boolean => pid ==
 const procesoDe = (estado: Estado, pid: number): Proceso | undefined =>
   estado.procesos.find((proceso) => proceso.pid === pid);
 
-export const llamadaPendiente = ({ fin, programa, pendientes }: Proceso): Llamada | null => {
-  if (fin !== null) return null;
+/** Su siguiente llamada. Al que ha terminado o ya no le queda trabajo le toca `null`. */
+export const llamadaPendiente = ({ programa, pendientes }: Proceso): Llamada | null => {
   if (pendientes[0] !== undefined) return pendientes[0];
   return programa === null ? null : pedir(programa);
 };
@@ -336,14 +336,19 @@ const conProceso = (estado: Estado, pid: number, cambio: Partial<Proceso>): Esta
   procesos: estado.procesos.map((proceso) => (proceso.pid === pid ? { ...proceso, ...cambio } : proceso)),
 });
 
-/** Olvida los archivos abiertos y las tuberías a los que ya no llega ningún descriptor. */
+/**
+ * Olvida los archivos abiertos y las tuberías a los que ya no llega ningún descriptor. La terminal no se
+ * pierde nunca, porque bash conserva los suyos.
+ */
 function limpiar(estado: Estado): Estado {
   const alcanzados = new Set(
     estado.procesos.flatMap(({ descriptores }) => descriptores.map(({ abierto }) => abierto)),
   );
-  const abiertos = estado.abiertos.filter(({ id, clase }) => clase === 'terminal' || alcanzados.has(id));
-  const conExtremo = new Set(abiertos.flatMap((abierto) => ('tuberia' in abierto ? [abierto.tuberia] : [])));
-  return { ...estado, abiertos, tuberias: estado.tuberias.filter(({ id }) => conExtremo.has(id)) };
+  const abiertos = estado.abiertos.filter(({ id }) => alcanzados.has(id));
+  const tuberias = estado.tuberias.filter(({ id }) =>
+    abiertos.some((abierto) => 'tuberia' in abierto && abierto.tuberia === id),
+  );
+  return { ...estado, abiertos, tuberias };
 }
 
 const terminar = (estado: Estado, pid: number, fin: Fin): Estado =>

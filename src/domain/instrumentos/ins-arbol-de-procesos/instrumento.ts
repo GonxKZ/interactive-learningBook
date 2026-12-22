@@ -32,7 +32,6 @@ type MesaDelArbol = Mesa<Configuracion, Estado, Accion, SucesoConPiezas>;
 type Escena = MesaDelArbol['escenarios'][number];
 
 function piezasCambiadas(antes: Estado, ahora: Estado): readonly string[] {
-  if (antes === ahora) return [];
   return [...new Set([...todasLasPiezas(antes), ...todasLasPiezas(ahora)])].filter((id) =>
     haCambiado(examinar(antes, id), examinar(ahora, id)),
   );

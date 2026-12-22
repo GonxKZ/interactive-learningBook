@@ -39,12 +39,32 @@ describe('los filos de una franja', () => {
   });
 });
 
+it('un filo muy inclinado sigue siendo el de fuera aunque su mitad caiga cerca del lomo', () => {
+  const inclinada: readonly Plano[] = [
+    [0.2, 0],
+    [0.3, 0],
+    [1, 0.6],
+    [1, 1],
+    [0.9, 1],
+  ];
+  expect(filosDe(inclinada)).toEqual({
+    lomo: [
+      [0.9, 1],
+      [0.2, 0],
+    ],
+    fuera: [
+      [0.3, 0],
+      [1, 0.6],
+    ],
+  });
+});
+
 describe('el solape', () => {
   const equis = (recorte: readonly Plano[]): readonly number[] => recorte.map(([x]) => x);
 
   it('mete píxel y medio debajo de la siguiente', () => {
     const nuevo = solapar(franja(tira(0.2, 0.4)), franja(tira(0.4, 0.6)), PAGINA);
-    expect(equis(nuevo)).toEqual([0.2, 0.415, 0.415, 0.2]);
+    expect(nuevo.map(([x]) => Number(x.toFixed(9)))).toEqual([0.2, 0.415, 0.415, 0.2]);
   });
 
   it('estira más la que está de lado, para que en pantalla siga siendo píxel y medio, con un tope', () => {
@@ -56,6 +76,20 @@ describe('el solape', () => {
     expect(
       equis(solapar(franja(tira(0.2, 0.4), { matriz: deCanto }), franja(tira(0.4, 0.6)), PAGINA))[1],
     ).toBeCloseTo(0.64, 9);
+  });
+
+  it('si el filo sale por el canto de la página, resbala por él', () => {
+    const recorte: readonly Plano[] = [
+      [0, 0],
+      [0.5, 0],
+      [1, 0.5],
+      [1, 1],
+      [0, 1],
+    ];
+    const nuevo = solapar(franja(recorte), franja(tira(0.5, 1)), PAGINA);
+    expect(nuevo[1]).toEqual([0.515, 0]);
+    expect(nuevo[2]?.[0]).toBe(1);
+    expect(nuevo[2]?.[1]).toBeCloseTo(0.485, 9);
   });
 
   it('en el perfil de la hoja, y en la última, no asoma nada', () => {

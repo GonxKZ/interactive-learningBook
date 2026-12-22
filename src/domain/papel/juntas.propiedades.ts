@@ -1,7 +1,9 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { filosDe, solapar, sombreadoDe } from './juntas.ts';
+import type { Filo } from './juntas.ts';
 import { hojaAlPasar } from './pasar.ts';
+import type { Franja, Plano } from './pasar.ts';
 
 const PAGINA = { ancho: 660, alto: 856 } as const;
 const hojas = fc
@@ -11,18 +13,28 @@ const hojas = fc
   })
   .map(({ avance, agarre }) => hojaAlPasar(avance, agarre, PAGINA).franjas(8));
 
+/** Dos píxeles: `pasar.ts` ensancha cada franja siete décimas, así que una más estrecha es casi solo eso. */
+const sinAnchura = (franja: Franja | undefined): boolean => {
+  const equis = (franja?.recorte ?? []).map(([x]) => x);
+  return (Math.max(...equis) - Math.min(...equis)) * PAGINA.ancho < 2;
+};
+
+/** De un punto a la recta de un filo, en píxeles de la página. */
+function distancia([x, y]: Plano, [[ax, ay], [bx, by]]: Filo): number {
+  const [dx, dy] = [(bx - ax) * PAGINA.ancho, (by - ay) * PAGINA.alto];
+  return Math.abs(dx * (y - ay) * PAGINA.alto - dy * (x - ax) * PAGINA.ancho) / Math.hypot(dx, dy);
+}
+
 test.prop([hojas])('cada junta tiene un filo a cada lado, y los dos caen en la misma recta', (franjas) => {
   franjas.slice(0, -1).forEach((franja, i) => {
+    // Pegada al lomo o en una esquina puede quedar una franja sin anchura: ahí no hay junta que ver.
+    if (sinAnchura(franja) || sinAnchura(franjas[i + 1])) return;
     const suyo = filosDe(franja.recorte).fuera;
     const delOtro = filosDe(franjas[i + 1]?.recorte ?? []).lomo;
     expect(suyo).toBeDefined();
     expect(delOtro).toBeDefined();
-    const xs = (filo: typeof suyo): readonly number[] =>
-      (filo ?? []).map(([x]) => x).toSorted((a, b) => a - b);
-    xs(suyo).forEach((x, lado) => {
-      // El de `pasar.ts` ya va siete décimas de píxel más allá.
-      expect(Math.abs(x - (xs(delOtro)[lado] ?? 0)) * PAGINA.ancho).toBeLessThan(6);
-    });
+    // El de `pasar.ts` ya va siete décimas de píxel más allá, medidas en el borde por el que se coge.
+    for (const punto of suyo ?? []) expect(distancia(punto, delOtro ?? [punto, punto])).toBeLessThan(6);
   });
 });
 
@@ -32,10 +44,10 @@ test.prop([hojas])('una franja solo se mete debajo de otra que enseña la misma 
     const nuevo = solapar(franja, siguiente, PAGINA);
     nuevo.forEach(([x, y], punto) => {
       const [antes, altura] = franja.recorte[punto] ?? [0, 0];
-      expect(y).toBe(altura);
       expect(x).toBeGreaterThanOrEqual(antes);
       expect(x).toBeLessThanOrEqual(1);
-      if (siguiente?.cara !== franja.cara) expect(x).toBe(antes);
+      if (x < 1) expect(y).toBe(altura);
+      if (siguiente?.cara !== franja.cara) expect([x, y]).toEqual([antes, altura]);
     });
   });
 });

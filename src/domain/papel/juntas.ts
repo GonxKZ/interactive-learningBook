@@ -21,13 +21,15 @@ const medio = (puntos: readonly Plano[]): Plano => [
 
 /** Los dos filos de una franja. Falta el que coincide con el borde de la página. */
 export function filosDe(recorte: readonly Plano[]): { readonly lomo?: Filo; readonly fuera?: Filo } {
-  const [centro] = medio(recorte);
+  const [x, y] = medio(recorte);
+  /** Si el papel queda a su derecha. Los filos van de arriba abajo, más o menos inclinados. */
+  const daAlLomo = ([[px, py], [qx, qy]]: Filo): boolean => px + ((qx - px) * (y - py)) / (qy - py) < x;
   const filos = recorte.flatMap((p, i): readonly Filo[] => {
     const q = recorte[(i + 1) % recorte.length] ?? p;
     return enElBorde(p, q) ? [] : [[p, q]];
   });
-  const lomo = filos.find((filo) => medio(filo)[0] < centro);
-  const fuera = filos.find((filo) => medio(filo)[0] >= centro);
+  const lomo = filos.find(daAlLomo);
+  const fuera = filos.find((filo) => !daAlLomo(filo));
   return { ...(lomo && { lomo }), ...(fuera && { fuera }) };
 }
 
@@ -50,9 +52,14 @@ export function solapar(
   // Cuánto ocupa en pantalla un píxel de la página puesto a lo ancho.
   const escala = Math.hypot(franja.matriz[0] ?? 0, franja.matriz[1] ?? 0);
   const pelo = Math.min(TOPE, SOLAPE / Math.max(escala, MISMO)) / ancho;
-  return franja.recorte.map((punto) =>
-    fuera.includes(punto) ? ([Math.min(1, punto[0] + pelo), punto[1]] as const) : punto,
-  );
+  const [[ax, ay], [bx, by]] = fuera;
+  const cuesta = Math.abs(bx - ax) < MISMO ? 0 : (by - ay) / (bx - ax);
+  return franja.recorte.map((punto) => {
+    if (!fuera.includes(punto)) return punto;
+    // Lo que se saldría por el canto de la página resbala por él.
+    const x = punto[0] + pelo;
+    return x <= 1 ? [x, punto[1]] : [1, Math.min(1, Math.max(0, punto[1] - cuesta * (x - 1)))];
+  });
 }
 
 export type Sombreado =

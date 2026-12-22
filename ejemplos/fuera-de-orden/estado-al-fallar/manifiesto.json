@@ -1,0 +1,21 @@
+{
+  "id": "fuera-de-orden/estado-al-fallar",
+  "titulo": "Lo que se ve cuando falla una instrucción que tiene otras detrás",
+  "archivos": [
+    "fallo.s"
+  ],
+  "pasos": [
+    {
+      "id": "depurar",
+      "titulo": "Ejecutar con el depurador y mirar los registros",
+      "orden": "gcc -no-pie fallo.s -o fallo && gdb -batch -nx -iex 'set debuginfod enabled off' -iex 'set disassembly-flavor intel' -ex run -ex 'printf \"rax = %ld, rcx = %ld\\n\", $rax, $rcx' -ex 'x/i $rip' ./fallo 2> /dev/null | tail -n 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^rax = 10, rcx = 1\\n=> .*mov +rsi,QWORD PTR \\[rdx\\]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -103,9 +103,14 @@ export function abrirLibro(libro: HTMLElement): void {
   let seccion: string | null = null;
   let pendiente = 0;
 
-  /** Algo del texto ha cambiado de tamaño: una respuesta que se abre, una solapa que se levanta. */
-  const vigia = new MutationObserver(() => {
-    pedirRecomponer();
+  /**
+   * Algo del texto ha cambiado de tamaño: una respuesta que se abre, una solapa que se levanta. Una lámina ocupa siempre
+   * su página entera, así que lo que cambie dentro de ella no mueve nada.
+   */
+  const enUnaLamina = ({ target }: MutationRecord): boolean =>
+    target instanceof Element && target.closest('[data-caja]') !== null;
+  const vigia = new MutationObserver((cambios) => {
+    if (!cambios.every(enUnaLamina)) pedirRecomponer();
   });
 
   // — Medir ————————————————————————————————————————————————————————————————

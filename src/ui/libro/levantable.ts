@@ -19,7 +19,7 @@ import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Pose } from '#dominio/montaje/montaje.ts';
 import type { Agarre, Escena, Hallazgo } from '#ui/motor/motor.ts';
 import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
-import { ponerVuelta } from './vuelta.ts';
+import { escribir, ponerVuelta } from './vuelta.ts';
 import type { Vuelta } from './vuelta.ts';
 
 const GUIONES = import.meta.glob<{ guion: Guion }>('/contenido/laminas/*/guion.ts');
@@ -144,7 +144,7 @@ class Levantable {
     });
     raiz.dataset['viva'] = '';
     this.ensenar(this.relatos[0]);
-    this.dicho.textContent = '';
+    escribir(this.dicho, '');
     this.plancha.addEventListener('pointerenter', () => void this.pedirMotor(), { once: true });
     new ResizeObserver(() => {
       this.situar();
@@ -206,7 +206,8 @@ class Levantable {
   async posar(prisa?: number): Promise<void> {
     this.callar();
     if (this.aire === null) {
-      this.dejarDeContar();
+      // El libro lo pide en cada hoja que se pasa. Si no se estaba leyendo nada de ella, se queda como está.
+      if (this.raiz.dataset['contando'] !== undefined) this.dejarDeContar();
       return;
     }
     if (prisa === undefined) return this.ir(null);
@@ -479,7 +480,7 @@ class Levantable {
 
     const { pieza, en, corrido } = colgado;
     const nombre = this.relatos.find((uno) => uno.dataset['pieza'] === pieza)?.dataset['nombre'] ?? '';
-    if (aire.rotulo.textContent !== nombre) aire.rotulo.textContent = nombre;
+    escribir(aire.rotulo, nombre);
     const [ancho, alto] = [aire.marco.clientWidth, aire.marco.clientHeight];
     const quietos = this.bultos(aire);
     const bultos = corrido === undefined ? quietos : llevados(quietos, this.mano?.detras, corrido);
@@ -575,7 +576,7 @@ class Levantable {
     this.vuelta.medir();
     const actual = pasos[paso];
     if (actual !== undefined) this.vuelta.irA(actual);
-    this.dicho.textContent = actual?.textContent ?? relato.dataset['nombre'] ?? '';
+    escribir(this.dicho, actual?.textContent ?? relato.dataset['nombre'] ?? '');
   }
 
   /** Lo que se está leyendo: el relato de la pieza o, en una sola página y en reposo, el texto del capítulo. */
@@ -768,6 +769,7 @@ class Levantable {
 }
 
 function marcar(boton: HTMLElement, como: 'true' | 'step' | null): void {
+  if (boton.getAttribute('aria-current') === como) return;
   if (como === null) boton.removeAttribute('aria-current');
   else boton.setAttribute('aria-current', como);
 }

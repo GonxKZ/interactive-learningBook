@@ -12,6 +12,11 @@ export interface Vuelta {
   readonly irA: (donde: HTMLElement) => void;
 }
 
+/** Escribe algo solo si no es lo que ya pone. */
+export function escribir(donde: HTMLElement, que: string): void {
+  if (donde.textContent !== que) donde.textContent = que;
+}
+
 /**
  * @param raiz Lleva `data-sigue` cuando hay más: es lo que deja libre la última línea.
  * @param boton El que dice «sigue», escondido de partida con `hidden`.
@@ -32,8 +37,9 @@ export function ponerVuelta(
     raiz.toggleAttribute('data-sigue', false);
     const sigue = !acaba(texto, texto.clientWidth);
     raiz.toggleAttribute('data-sigue', sigue);
-    boton.hidden = !sigue;
-    boton.textContent = acaba(texto, texto.scrollLeft + pasoDe(texto)) ? 'desde el principio' : 'sigue';
+    // Escribir lo mismo también cuenta como un cambio para quien vigila la página.
+    if (boton.hidden === sigue) boton.hidden = !sigue;
+    escribir(boton, acaba(texto, texto.scrollLeft + pasoDe(texto)) ? 'desde el principio' : 'sigue');
   };
 
   boton.addEventListener('click', () => {

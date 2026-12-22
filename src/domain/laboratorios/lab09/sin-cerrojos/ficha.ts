@@ -22,10 +22,10 @@ export const ficha: FichaDeMesa = {
   ],
   fuentes: [
     { recurso: 'michael-scott-1996-queues', lugar: '§2, figura 1' },
-    { recurso: 'michael-2004-hazard-pointers-ref' },
+    { recurso: 'wg21-2021-p1121r3', lugar: '§3, p. 4-5' },
     { recurso: 'fraser-2004-epoch', lugar: '§5.2.3' },
-    { recurso: 'linux-2026-whatis-rcu' },
-    { recurso: 'desnoyers-mckenney-2012-urcu' },
+    { recurso: 'linux-2026-whatis-rcu', lugar: '§2' },
+    { recurso: 'desnoyers-mckenney-2012-urcu', lugar: '§2' },
     { recurso: 'herlihy-wing-1990-linearizability', lugar: '§2' },
   ],
 };

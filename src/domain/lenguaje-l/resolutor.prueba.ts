@@ -101,7 +101,7 @@ fn f(b: Ent) {
     expect(codigos('fn f() { sea g = fn() { g(); }; }')).toEqual(['dentro-de-si-misma']);
     expect(codigos('fn f() { b; } sea b = 1; sea b = 2;')).toEqual(['declarado-despues', 'nombre-repetido']);
     expect(codigos('fn f() { para i en 0..1 {} i; }')).toEqual(['fuera-de-su-bloque']);
-    expect(codigos('fn f(a: Ent) {} fn g() { a; }')).toEqual(['fuera-de-su-bloque']);
+    expect(codigos('fn f() { sea g = fn(a: Ent) {}; a; }')).toEqual(['sin-declarar']);
     expect(codigos('fn f() { Particula; }')).toEqual(['estructura-como-valor']);
     expect(codigos('fn f() { true; abd(1); zzz; }')).toEqual([
       'nombre-de-otro-lenguaje',
@@ -117,6 +117,7 @@ fn f(b: Ent) {
     expect(lineas('sea a = 1;\nsea a = 2;')).toEqual([1]);
     expect(lineas('fn f(a: Ent,\n a: Ent) {}')).toEqual([1]);
     expect(lineas('fn f() { b; }\nsea b = 1;\nsea b = 2;')).toEqual([2, 2]);
+    expect(lineas('sea a = 1;\nsea a = 2;\nsea a = 3;\nsea a = 4;')).toEqual([1, 1, 1]);
   });
 
   it('cada nombre repetido cuenta desde entonces', () => {

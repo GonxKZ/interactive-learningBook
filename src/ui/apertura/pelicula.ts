@@ -177,6 +177,8 @@ function montar(t: number, ancho: number): Montaje {
     letras: t < T.chips || t > T.vuelve + 0.8 ? null : RAFAGA[t < T.otraVez ? 0 : 1],
     // Lo que cruza es lo que ha perdido el condensador; al amplificar, el flujo se da la vuelta.
     pasada: antes ? 0 : limitar((1 - carga) / 0.42),
+    // Cuando el corte ya está casi de cara: antes asomarían de canto.
+    cristal: tramo(13.3, 13.9, t) * (1 - tramo(18.3, 18.75, t)),
   });
   const base = placa(
     {

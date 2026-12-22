@@ -18,6 +18,8 @@ export interface EstadoDeLaBajada {
   readonly letras: readonly string[] | null;
   /** Parte de la carga que ha cruzado el transistor. */
   readonly pasada: number;
+  /** De 0 a 1: cuánto sobresalen del corte los átomos del canal. */
+  readonly cristal: number;
 }
 
 const PASO: readonly [x: number, z: number] = [10.5, 7];
@@ -71,7 +73,17 @@ function seguirLaFila(montaje: Montaje, grosor: number, fila: number, palabra: n
     if (grosor < sobra) return [];
     const [largo, alto, ancho] = solido.mide;
     const grueso = grosor / montaje.metros;
-    return [{ ...solido, minimo: 0, mide: [largo, alto, Math.max(ancho, grueso)] }];
+    const [x, y, z] = solido.en;
+    // Crece por igual hacia arriba y hacia abajo: si solo se ensanchara, las teselas la taparían.
+    const crece = Math.max(0, grueso - alto);
+    return [
+      {
+        ...solido,
+        minimo: 0,
+        en: [x, y - crece / 2, z],
+        mide: [largo, alto + crece, Math.max(ancho, grueso)],
+      },
+    ];
   });
   return {
     ...montaje,
@@ -130,7 +142,7 @@ export function bajada(estado: EstadoDeLaBajada): Montaje {
     {
       pieza: 'transistor',
       en: CANAL_EN,
-      montaje: cristal({ palabra: estado.palabra, pasada: estado.pasada }),
+      montaje: cristal({ palabra: estado.palabra, pasada: estado.pasada, sale: estado.cristal }),
     },
   );
 }

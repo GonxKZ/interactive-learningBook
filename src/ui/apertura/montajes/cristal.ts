@@ -32,9 +32,10 @@ const ENLACES: readonly V3[] = [
 const ORIGEN: V3 = [-CUBOS.x * A, -OXIDO - CUBOS.y * A, (-CUBOS.z * A) / 2];
 const en = ([x, y, z]: V3, sube = 0): V3 => [ORIGEN[0] + x * A, ORIGEN[1] + y * A + sube, ORIGEN[2] + z * A];
 
-const CRISTAL: readonly Solido[] = [
+/** Los átomos salen de la cara plana del corte: crecen de nada a su tamaño, cada uno en su sitio. */
+const cristalQueSale = (sale: number): readonly Solido[] => [
   ...ATOMOS.map((sitio, i) =>
-    esfera(`atomo-${i}`, en(sitio), [0.2, 0.2, 0.2], 'silicio', {
+    esfera(`atomo-${i}`, en(sitio, 0.1 * (1 - sale)), [0.2 * sale, 0.2 * sale, 0.2 * sale], 'silicio', {
       pieza: 'cristal',
       tono: 0.5,
       copias: enFila([CUBOS.x, CUBOS.y, CUBOS.z], [A, A, A]),
@@ -50,21 +51,30 @@ const CRISTAL: readonly Solido[] = [
         forma: 'hilo',
         en: de,
         hasta: [de[0] + (dx * A) / 4, de[1] + (dy * A) / 4, de[2] + (dz * A) / 4],
-        radio: 0.028,
+        radio: 0.028 * sale,
         material: 'silicio',
         copias: enFila([2, CUBOS.y, CUBOS.z], [A, A, A]),
       };
     }),
   ),
-  caja('oxido-de-la-puerta', [-1.4, -OXIDO, 0], [2.8, OXIDO, 19], 'oxido', { pieza: 'oxido' }),
+  caja('oxido-de-la-puerta', [-1.4 * sale, -OXIDO, 0], [2.8 * sale, OXIDO, 19], 'oxido', { pieza: 'oxido' }),
 ];
 
 const ELECTRONES = 300;
 /** Qué parte de la carga tiene que pasar para que un electrón cruce de lado a lado. */
-const CRUCE = 0.06;
+const CRUCE = 0.16;
 
-/** `palabra` es la tensión de la puerta; `pasada`, la parte de la carga que ya ha cruzado. Las dos, de 0 a 1. */
-export function cristal({ palabra, pasada }: { readonly palabra: number; readonly pasada: number }): Montaje {
+interface EstadoDelCanal {
+  /** Tensión de la puerta. */
+  readonly palabra: number;
+  /** Parte de la carga que ya ha cruzado. */
+  readonly pasada: number;
+  /** Cuánto sobresale todo del plano de corte. */
+  readonly sale: number;
+}
+
+/** Todo va de 0 a 1. */
+export function cristal({ palabra, pasada, sale }: EstadoDelCanal): Montaje {
   const cruzan = Array.from({ length: ELECTRONES }, (_, i): Solido | null => {
     const f = (pasada - (i / ELECTRONES) * (1 - CRUCE)) / CRUCE;
     if (f <= 0 || f >= 1) return null;
@@ -72,7 +82,7 @@ export function cristal({ palabra, pasada }: { readonly palabra: number; readonl
     const hondo = 0.3 + azar(i + 700) ** 2 * 1.1 + baila * 0.5;
     return esfera(
       `electron-${i}`,
-      [ORIGEN[0] + azar(i) * 0.9, -OXIDO - hondo, 11 - f * 22 + baila],
+      [ORIGEN[0] - 0.12 + azar(i) * 0.62, -OXIDO - hondo, 11 - f * 22 + baila],
       [0.26, 0.26, 0.26],
       'dato',
       {
@@ -84,10 +94,16 @@ export function cristal({ palabra, pasada }: { readonly palabra: number; readonl
   return {
     metros: 1e-9,
     pose: { mira: [0, -OXIDO, 0], distancia: 13.4, grados: -84, altura: 8 },
-    solidos: [
-      ...CRISTAL,
-      caja('puerta', [-1.4, 0, 0], [2.8, 48, 19], 'tungsteno', { pieza: 'puerta', luz: palabra * 0.14 }),
-      ...cruzan,
-    ],
+    solidos:
+      sale < 0.01
+        ? []
+        : [
+            ...cristalQueSale(sale),
+            caja('puerta', [-1.4 * sale, 0, 0], [2.8 * sale, 48, 19], 'tungsteno', {
+              pieza: 'puerta',
+              luz: palabra * 0.14,
+            }),
+            ...cruzan,
+          ],
   };
 }

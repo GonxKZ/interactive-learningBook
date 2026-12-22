@@ -5,7 +5,7 @@
  */
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import { bitsDeFloat } from '#dominio/particulas/binario32.ts';
-import { camposDe } from '#dominio/particulas/memoria.ts';
+import { camposDe, empiezaDondeSea, PRINCIPIOS } from '#dominio/particulas/memoria.ts';
 import { esVersion, VERSIONES, type IdVersion } from '#dominio/particulas/versiones.ts';
 import { RAYADO, sitioDelRotulo } from './geometria.ts';
 import { PASOS_POR_VUELTA, Sesion, ULTIMO_PASO } from './sesion.ts';
@@ -68,6 +68,7 @@ const HOJAS = [
 const puestas = { vecinas: capas.includes('vecinas'), orden: capas.includes('orden') };
 const sesion = new Sesion({ version, cuantas, semilla, pasos, seguida: seguida ?? null });
 const examen = sesion.examinar();
+const dondeSea = empiezaDondeSea(sesion.memoria.disposicion);
 const empujes = examen === null ? [] : filasDeEmpujes(examen);
 const { lado } = sesion.bufer;
 const rotulo = examen === null ? null : sitioDelRotulo(examen.particula.x, examen.particula.y, lado);
@@ -210,6 +211,23 @@ const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
                 </span>
               ))}
             </p>
+            <fieldset class="principio">
+              <legend>Byte de su línea en el que empieza el array</legend>
+              <span aria-hidden="true">el array empieza en el byte</span>
+              {PRINCIPIOS.map((byte) => (
+                <label>
+                  <input
+                    type="radio"
+                    name="principio"
+                    value={byte}
+                    checked={byte === (dondeSea ? sesion.principio : 0)}
+                    disabled={!dondeSea && byte !== 0}
+                  />
+                  <span>{byte}</span>
+                </label>
+              ))}
+              <span aria-hidden="true">de su línea</span>
+            </fieldset>
           </div>
           <p class="lectura">{relatoDeLaMemoria(sesion, examen)}</p>
           {bits && (

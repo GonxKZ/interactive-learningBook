@@ -269,7 +269,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  caja-de-particulas .cantidades {
+  caja-de-particulas :is(.cantidades, .principio) {
     display: flex;
     flex-wrap: wrap;
     grid-column: 1 / -1;
@@ -283,7 +283,8 @@
     font-style: italic;
   }
 
-  caja-de-particulas .cantidades span {
+  caja-de-particulas .cantidades span,
+  caja-de-particulas .principio input + span {
     position: relative;
     display: grid;
     place-items: center;
@@ -294,13 +295,30 @@
   }
 
   /* Rodeado a lápiz: un óvalo que no acaba de cerrar. */
-  caja-de-particulas .cantidades input:checked + span::before {
+  caja-de-particulas :is(.cantidades, .principio) input:checked + span::before {
     content: '';
     position: absolute;
     inset: 0;
     border: 1.5px solid var(--acento);
     border-radius: 48% 52% 55% 45% / 55% 48% 52% 45%;
     rotate: -3deg;
+  }
+
+  caja-de-particulas .principio {
+    margin-block-start: var(--e2);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+    font-style: italic;
+  }
+
+  caja-de-particulas .principio input + span {
+    color: var(--tinta);
+    font-style: normal;
+  }
+
+  caja-de-particulas .principio input:disabled + span {
+    opacity: 0.35;
+    cursor: default;
   }
 
   /* — Quién la empuja ———————————————————————————————————————————————————————————————————————— */

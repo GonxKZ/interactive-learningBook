@@ -2,7 +2,7 @@
  * Lo que hace el lector con la caja: la pone en marcha, sigue a una partícula, la coge, la suelta o le
  * cambia un bit. No sabe nada de la pantalla.
  */
-import { cambiarBit, f32 } from '#dominio/particulas/binario32.ts';
+import { cambiarBit, f32, type NoEsUnNumero } from '#dominio/particulas/binario32.ts';
 import {
   avanzarBufer,
   avanzarContraTodas,
@@ -16,7 +16,15 @@ import {
   type Bufer,
 } from '#dominio/particulas/bufer.ts';
 import { comparar, type Contagio } from '#dominio/particulas/contagio.ts';
-import { lecturaDe, trozosDe, type Lectura, type Trozo } from '#dominio/particulas/memoria.ts';
+import {
+  lecturaDe,
+  PRINCIPIO_HABITUAL,
+  trozosDe,
+  type Lectura,
+  type Memoria,
+  type Principio,
+  type Trozo,
+} from '#dominio/particulas/memoria.ts';
 import {
   CONSTANTES_P,
   crearEstadoInicial,
@@ -65,6 +73,8 @@ export interface OpcionesDeSesion {
   /** Los pasos que ya se han dado cuando el lector llega. */
   readonly pasos: number;
   readonly seguida: number | null;
+  /** En qué byte de su línea empiezan los arrays que no piden línea entera. */
+  readonly principio?: Principio;
 }
 
 export interface Seguida {
@@ -91,6 +101,8 @@ export class Sesion {
   /** La primera partícula que se tocó, y en qué paso. */
   toque: Toque | null = null;
   seguida: number | null;
+  /** El lector puede moverlo. No cambia ningún bit de las partículas, solo dónde están. */
+  principio: Principio;
   /** Por dónde ha pasado la que se sigue, de lo más antiguo a lo más reciente. */
   estela: readonly (readonly [number, number])[] = [];
   #version: IdVersion;
@@ -104,7 +116,15 @@ export class Sesion {
   /** Entre el principio y este paso ya no quedan copias. */
   #olvidadoHasta = 0;
 
-  constructor({ version, cuantas, semilla, pasos, seguida }: OpcionesDeSesion) {
+  constructor({
+    version,
+    cuantas,
+    semilla,
+    pasos,
+    seguida,
+    principio = PRINCIPIO_HABITUAL,
+  }: OpcionesDeSesion) {
+    this.principio = principio;
     this.#version = version;
     this.#cuantas = version === 'P0' ? Math.min(cuantas, MAXIMO_SIN_REJILLA) : cuantas;
     this.#semilla = semilla;
@@ -127,6 +147,11 @@ export class Sesion {
 
   get semilla(): number {
     return this.#semilla;
+  }
+
+  get memoria(): Memoria {
+    const { disposicion } = VERSIONES[this.#version];
+    return { disposicion, cuantas: this.#cuantas, principio: this.principio };
   }
 
   /** Un paso adelante. */
@@ -211,7 +236,6 @@ export class Sesion {
   /** Todo lo que se cuenta de la partícula que se sigue, calculado en este momento. */
   examinar(): Seguida | null {
     if (this.seguida === null) return null;
-    const { disposicion } = VERSIONES[this.#version];
     const sitio = sitioDe(this.bufer, this.seguida);
     const vecindario = vecindarioDe(this.bufer, sitio, this.conRejilla);
     const particula = leerParticula(this.bufer, sitio);
@@ -229,8 +253,8 @@ export class Sesion {
       choca: despues.vx !== sinPared.vx || despues.vy !== sinPared.vy,
       sitio,
       vecindario,
-      trozos: trozosDe(disposicion, this.bufer.cuantas, sitio, this.seguida),
-      lectura: lecturaDe(disposicion, this.bufer.cuantas, vecindario.vecinas),
+      trozos: trozosDe(this.memoria, sitio, this.seguida),
+      lectura: lecturaDe(this.memoria, vecindario.vecinas),
     };
   }
 
@@ -272,10 +296,11 @@ export class Sesion {
    * Cambia un bit de la partícula que se sigue. Si el número que sale la dejaría fuera de la caja, o tan
    * deprisa que la cruzaría entera en un paso, no cambia nada y devuelve ese número.
    */
-  cambiarBit(campo: CampoReal, bit: number): { readonly rechazado: number } | null {
+  cambiarBit(campo: CampoReal, bit: number): { readonly rechazado: number | NoEsUnNumero } | null {
     if (this.seguida === null) return null;
     const { id: _, ...ahora } = leerParticula(this.bufer, sitioDe(this.bufer, this.seguida));
     const nuevo = cambiarBit(ahora[campo], bit);
+    if (typeof nuevo === 'string') return { rechazado: nuevo };
     const { lado } = this.bufer;
     const cabe =
       campo === 'x' || campo === 'y' ? nuevo >= 0 && nuevo <= lado : Math.abs(nuevo) * CONSTANTES_P.DT < lado;
@@ -286,10 +311,10 @@ export class Sesion {
 
   /** De qué partícula es el byte de esa dirección y a qué campo pertenece, o `null` si es un hueco. */
   quienOcupa(direccion: number): Ocupante | null {
-    const { disposicion } = VERSIONES[this.#version];
+    const { memoria } = this;
     for (let sitio = 0; sitio < this.#cuantas; sitio += 1) {
       const { id } = leerParticula(this.bufer, sitio);
-      const trozo = trozosDe(disposicion, this.#cuantas, sitio, id).find(
+      const trozo = trozosDe(memoria, sitio, id).find(
         (suyo) => direccion >= suyo.direccion && direccion < suyo.direccion + suyo.bytes,
       );
       if (trozo !== undefined) return { id, trozo };
@@ -328,6 +353,7 @@ export class Sesion {
       semilla: this.#semilla,
       pasos: 0,
       seguida: this.seguida,
+      principio: this.principio,
       ...cambios,
     });
   }

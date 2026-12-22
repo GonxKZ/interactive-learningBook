@@ -98,15 +98,44 @@ describe('quién la empuja', () => {
 describe('qué se lee de la memoria', () => {
   it('cuenta líneas, bytes traídos y bytes usados', () => {
     expect(relatoDeLaMemoria(abrir(), examen(abrir()))).toBe(
-      'Ocupa el sitio 56. Para saber quién la empuja hay que leer la posición de 24 partículas, la suya incluida. Están en 24 líneas de 64 bytes: se traen 1536 bytes y se usan 192.',
+      'Ocupa el sitio 56. Para saber quién la empuja hay que leer la posición de 24 partículas, la suya incluida. Están en 24 líneas de 64 bytes: se traen 1536 bytes y se usan 192. Sus 64 bytes están partidos entre dos líneas, y al cambiarla de sitio hacen falta las dos.',
     );
+  });
+
+  it('si el array empieza en una línea, la struct de P1 cabe en ella, y la de P2 depende del sitio', () => {
+    const relato = (sesion: Sesion): string => relatoDeLaMemoria(sesion, examen(sesion));
+    expect(relato(abrir({ principio: 0 }))).toMatch(/Sus 64 bytes caben en una línea\.$/u);
+    const enP2 = Array.from({ length: 64 }, (_, id) => relato(abrir({ version: 'P2', seguida: id })));
+    // De cada dieciséis structs de 20 bytes, la línea se acaba en mitad de cuatro.
+    expect(enP2.filter((texto) => /Sus 20 bytes están partidos/u.test(texto))).toHaveLength(16);
+    expect(enP2.filter((texto) => /Sus 20 bytes caben/u.test(texto))).toHaveLength(48);
+    expect(relato(abrir({ version: 'P3' }))).not.toMatch(/Sus \d+ bytes/u);
+    expect(relato(abrir({ version: 'P1p' }))).not.toMatch(/Sus \d+ bytes/u);
   });
 
   it('con SIMD dice cuántos carriles trabajan, y con hilos, de quién es la celda', () => {
     const p9 = abrir({ version: 'P9' });
     const relato = relatoDeLaMemoria(p9, examen(p9));
-    expect(relato).toMatch(/así que de los \d+ carriles trabajan \d+\./u);
-    expect(relato).toMatch(/De su celda se encarga el hilo \d\.$/u);
+    expect(relato).toMatch(/Se calcula a la vez que otras 3: trabajan 4 de los 16 carriles\./u);
+    expect(relato).toMatch(/Las fuerzas de su celda las suma el hilo 7\.$/u);
+  });
+
+  it('en P7 avisa si su celda cae en dos bloques, y en P5 no dice cuántas van juntas', () => {
+    const p7 = Array.from({ length: 64 }, (_, id) => {
+      const sesion = abrir({ version: 'P7', seguida: id });
+      return relatoDeLaMemoria(sesion, examen(sesion));
+    });
+    expect(p7.some((relato) => /Las \d+ de su celda caen en más de un bloque\./u.test(relato))).toBe(true);
+    expect(p7.some((relato) => !relato.includes('más de un bloque'))).toBe(true);
+    const p5 = abrir({ version: 'P5' });
+    expect(relatoDeLaMemoria(p5, examen(p5))).toMatch(/lo decide el compilador\.$/u);
+  });
+
+  it('si está sola en su celda, trabaja un carril', () => {
+    const sola = abrir({ version: 'P6', cuantas: 1, seguida: 0 });
+    expect(relatoDeLaMemoria(sola, examen(sola))).toMatch(
+      /Se calcula ella sola: trabaja 1 de los 16 carriles\.$/u,
+    );
   });
 
   it('el hilo es el que tiene la celda en su tramo', () => {
@@ -130,16 +159,16 @@ describe('qué se lee de la memoria', () => {
   it('nombra un trozo por lo que es y dónde está', () => {
     const [, x] = examen(abrir()).trozos;
     if (x === undefined) throw new Error('falta la x');
-    expect(relatoDelTrozo({ id: 37, trozo: x })).toBe('x de la 37: bytes 3588 a 3591');
+    expect(relatoDelTrozo({ id: 37, trozo: x })).toBe('x de la 37: bytes 3604 a 3607');
   });
 
   it('los bytes de un número van del signo al de menos peso, con las direcciones hacia abajo', () => {
     const visto = examen(abrir());
     expect(bytesDe(visto, 'x')).toEqual([
-      { hexadecimal: '40', direccion: 3591 },
-      { hexadecimal: '13', direccion: 3590 },
-      { hexadecimal: 'EC', direccion: 3589 },
-      { hexadecimal: 'C7', direccion: 3588 },
+      { hexadecimal: '40', direccion: 3607 },
+      { hexadecimal: '13', direccion: 3606 },
+      { hexadecimal: 'EC', direccion: 3605 },
+      { hexadecimal: 'C7', direccion: 3604 },
     ]);
   });
 });
@@ -153,15 +182,15 @@ describe('lo que pasa al tocarla', () => {
     ],
     [
       'vx',
-      Infinity,
+      'infinito',
       'Con ese bit, la velocidad en x sería infinito y la partícula cruzaría la caja entera en un solo paso. Se queda como estaba.',
     ],
     [
       'vy',
-      NaN,
-      'Con ese bit, la velocidad en y sería NaN y la partícula cruzaría la caja entera en un solo paso. Se queda como estaba.',
+      'NaN',
+      'Con ese bit, la velocidad en y dejaría de ser un número: es un NaN. Se queda como estaba.',
     ],
-  ] as const)('explica por qué no se puede: %s = %d', (campo, valor, texto) => {
+  ] as const)('explica por qué no se puede: %s = %s', (campo, valor, texto) => {
     expect(relatoDelRechazo(campo, valor)).toBe(texto);
   });
 

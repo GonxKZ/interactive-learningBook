@@ -6,7 +6,7 @@ import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import { bitsDeFloat } from '#dominio/particulas/binario32.ts';
 import { leerParticula } from '#dominio/particulas/bufer.ts';
 import type { Particula } from '#dominio/particulas/modelo.ts';
-import { camposDe } from '#dominio/particulas/memoria.ts';
+import { camposDe, empiezaDondeSea, PRINCIPIOS } from '#dominio/particulas/memoria.ts';
 import { esVersion, VERSIONES } from '#dominio/particulas/versiones.ts';
 import {
   aLaCaja,
@@ -213,6 +213,9 @@ class CajaDeParticulas extends HTMLElement {
     if (sesion === null) return;
     if (name === 'version' && esVersion(value)) this.#sesion = sesion.cambiarVersion(value);
     if (name === 'cuantas') this.#sesion = sesion.empezarDeNuevo({ cuantas: Number(value) });
+    if (name === 'principio') {
+      sesion.principio = PRINCIPIOS.find((byte) => byte === Number(value)) ?? sesion.principio;
+    }
     this.#senalada = null;
     this.#medir();
     this.#mostrar();
@@ -781,6 +784,12 @@ class CajaDeParticulas extends HTMLElement {
   #marcarElegidas(sesion: Sesion): void {
     for (const opcion of this.querySelectorAll<HTMLInputElement>('input[name="cuantas"]')) {
       opcion.checked = Number(opcion.value) === sesion.cuantas;
+    }
+    // Desde P3 se pide que el array empiece en una línea, y las otras tres opciones no se pueden elegir.
+    const dondeSea = empiezaDondeSea(sesion.memoria.disposicion);
+    for (const opcion of this.querySelectorAll<HTMLInputElement>('input[name="principio"]')) {
+      opcion.checked = Number(opcion.value) === (dondeSea ? sesion.principio : 0);
+      opcion.disabled = !dondeSea && opcion.value !== '0';
     }
     this.querySelector('.caja')?.setAttribute(
       'aria-label',

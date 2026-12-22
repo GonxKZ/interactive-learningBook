@@ -6,7 +6,7 @@
 import { leerParticula } from '#dominio/particulas/bufer.ts';
 import {
   BYTES_POR_LINEA,
-  bytesDeLaMemoria,
+  bytesDeLasParticulas,
   seLee,
   trozosDe,
   type Campo,
@@ -71,11 +71,11 @@ const recto = ({ x, y, ancho, alto }: Rectangulo): string =>
 const trazo = (clase: string, d: string, atributos = ''): string =>
   d === '' ? '' : `<path class="${clase}"${atributos} d="${d}"/>`;
 
-/** Las líneas que ocupa la versión que más memoria gasta, para que todas se dibujen a la misma escala. */
+/** Las líneas que ocupa la versión que más memoria gasta, en el peor caso, para dibujarlas todas a la misma escala. */
 export const lineasComoMucho = (cuantas: number): number =>
   Math.max(
     ...Object.values(VERSIONES).map(
-      ({ disposicion }) => bytesDeLaMemoria(disposicion, cuantas) / BYTES_POR_LINEA,
+      ({ disposicion }) => bytesDeLasParticulas({ disposicion, cuantas, principio: 48 }) / BYTES_POR_LINEA,
     ),
   );
 
@@ -144,8 +144,7 @@ function franjas(
 }
 
 export function svgDeLaMemoria(sesion: Sesion, seguida: Seguida | null, capas: Capas): string {
-  const { cuantas } = sesion;
-  const { disposicion } = VERSIONES[sesion.version];
+  const { cuantas, memoria } = sesion;
   const plano = planoDeLaMemoria(
     { x: 0, y: 0, ancho: ANCHO_DE_LA_MEMORIA, alto: LADO_DE_LA_CAJA },
     lineasComoMucho(cuantas),
@@ -153,7 +152,7 @@ export function svgDeLaMemoria(sesion: Sesion, seguida: Seguida | null, capas: C
   const bytes = (direccion: number, n: number): string =>
     bytesEnPantalla(plano, direccion, n).map(recto).join('');
 
-  const deLaVersion = bytesDeLaMemoria(disposicion, cuantas) / BYTES_POR_LINEA;
+  const deLaVersion = bytesDeLasParticulas(memoria) / BYTES_POR_LINEA;
   const partes = [
     ...franjas(plano, 'renglones', plano.columnas * plano.lineasPorColumna, plano.altoDeLinea, 0.5),
     ...franjas(plano, 'lineas', deLaVersion, 0, plano.altoDeLinea),
@@ -161,7 +160,7 @@ export function svgDeLaMemoria(sesion: Sesion, seguida: Seguida | null, capas: C
   if (cuantas <= MAXIMO_CON_CAMPOS) {
     const porCampo = new Map<Campo, string>();
     for (let i = 0; i < cuantas; i += 1) {
-      for (const { campo, direccion, bytes: n } of trozosDe(disposicion, cuantas, i, i)) {
+      for (const { campo, direccion, bytes: n } of trozosDe(memoria, i, i)) {
         const rayas = bytesEnPantalla(plano, direccion, n).map(
           ({ x, y, ancho, alto }) => `M${redondo(x)} ${redondo(y + alto / 2)}h${redondo(ancho - 1)}`,
         );
@@ -179,7 +178,7 @@ export function svgDeLaMemoria(sesion: Sesion, seguida: Seguida | null, capas: C
       const { lectura, vecindario } = seguida;
       partes.push(trazo('leidas', lectura.lineas.map((l) => recto(lineaEnPantalla(plano, l))).join('')));
       const leidos = vecindario.vecinas.flatMap(({ sitio, id }) =>
-        trozosDe(disposicion, cuantas, sitio, id).filter(({ campo }) => seLee(campo)),
+        trozosDe(memoria, sitio, id).filter(({ campo }) => seLee(campo)),
       );
       partes.push(trazo('leidos', leidos.map((t) => bytes(t.direccion, t.bytes)).join('')));
     }

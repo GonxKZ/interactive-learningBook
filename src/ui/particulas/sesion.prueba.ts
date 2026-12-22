@@ -153,6 +153,36 @@ describe('cambiar un bit', () => {
     const sesion = abrir();
     expect(sesion.cambiarBit('vx', 30)?.rechazado).toSatisfy((v: number) => Math.abs(v) > 512);
   });
+
+  it('un bit que deja de dar un número se rechaza, y en la caja no entra nunca un NaN', () => {
+    const rechazados = new Set<unknown>();
+    for (let id = 0; id < 64; id += 1) {
+      const sesion = abrir({ seguida: id });
+      for (const campo of ['x', 'y', 'vx', 'vy'] as const) {
+        const antes = sesion.huella();
+        const { rechazado } = sesion.cambiarBit(campo, 30) ?? { rechazado: null };
+        if (typeof rechazado !== 'string') continue;
+        rechazados.add(rechazado);
+        expect(sesion.huella()).toBe(antes);
+      }
+    }
+    expect(rechazados).toContain('NaN');
+  });
+});
+
+describe('dónde empieza el array', () => {
+  it('moverlo cambia las direcciones y ningún bit, y se conserva al cambiar de versión y de cantidad', () => {
+    const sesion = abrir({ pasos: 3 });
+    const antes = sesion.huella();
+    const direccion = (): number => sesion.examinar()?.trozos[0]?.direccion ?? -1;
+    const habitual = direccion();
+    expect(sesion.principio).toBe(16);
+    sesion.principio = 48;
+    expect(direccion()).toBe(habitual + 32);
+    expect(sesion.huella()).toBe(antes);
+    expect(sesion.cambiarVersion('P2').principio).toBe(48);
+    expect(sesion.empezarDeNuevo({ cuantas: 4 }).principio).toBe(48);
+  });
 });
 
 describe('cambiar de versión y de cantidad', () => {
@@ -229,7 +259,14 @@ describe('seguir a una partícula', () => {
   });
 
   it('la cabecera que pone malloc delante de cada partícula no es de ninguna', () => {
-    expect(abrir({ version: 'P1p' }).quienOcupa(8 * 64)).toBeNull();
+    // Los 64 punteros van del byte 16 al 527, y la primera partícula empieza en el 544.
+    const p1p = abrir({ version: 'P1p' });
+    expect([527, 528, 543].map((byte) => p1p.quienOcupa(byte)?.trozo.campo)).toEqual([
+      'puntero',
+      undefined,
+      undefined,
+    ]);
+    expect(p1p.quienOcupa(544)?.id).toBe(0);
   });
 });
 

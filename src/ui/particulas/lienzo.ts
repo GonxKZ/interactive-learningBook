@@ -3,11 +3,11 @@ import type { Contagio } from '#dominio/particulas/contagio.ts';
 import { leerParticula, sitioDe } from '#dominio/particulas/bufer.ts';
 import {
   BYTES_POR_LINEA,
-  bytesDeLaMemoria,
+  bytesDeLasParticulas,
   seLee,
   trozosDe,
   type Campo,
-  type Disposicion,
+  type Memoria,
 } from '#dominio/particulas/memoria.ts';
 import { tramoDelHilo, VERSIONES } from '#dominio/particulas/versiones.ts';
 import {
@@ -336,19 +336,18 @@ export class Lienzo {
   #pintarMemoria(cuadro: Cuadro, plano: PlanoDeLaMemoria, alLado: boolean): void {
     const ctx = this.#ctx;
     const { sesion, seguida, senalada, tinta, capas, caja } = cuadro;
-    const { disposicion } = VERSIONES[sesion.version];
-    const { cuantas } = sesion;
+    const { memoria } = sesion;
     const { marco } = plano;
-    const clave = `${disposicion} ${cuantas}`;
+    const clave = Object.values(memoria).join(' ');
     if (this.#fondo?.clave !== clave) {
-      this.#fondo = { clave, dibujo: this.#dibujarFondo(plano, disposicion, cuantas, tinta) };
+      this.#fondo = { clave, dibujo: this.#dibujarFondo(plano, memoria, tinta) };
     }
     const { dibujo } = this.#fondo;
     ctx.drawImage(dibujo, marco.x, marco.y, dibujo.width / this.#densidad, dibujo.height / this.#densidad);
 
     const huecosDe = (sitio: number, id: number, vale: (campo: Campo) => boolean): readonly Rectangulo[] =>
       juntarSeguidos(
-        trozosDe(disposicion, cuantas, sitio, id)
+        trozosDe(memoria, sitio, id)
           .filter(({ campo }) => vale(campo))
           .flatMap(({ direccion, bytes }) => bytesEnPantalla(plano, direccion, bytes)),
       );
@@ -395,12 +394,7 @@ export class Lienzo {
     }
   }
 
-  #dibujarFondo(
-    plano: PlanoDeLaMemoria,
-    disposicion: Disposicion,
-    cuantas: number,
-    tinta: Tinta,
-  ): OffscreenCanvas {
+  #dibujarFondo(plano: PlanoDeLaMemoria, memoria: Memoria, tinta: Tinta): OffscreenCanvas {
     const { marco } = plano;
     const fondo = new OffscreenCanvas(
       Math.max(1, Math.ceil(marco.ancho * this.#densidad)),
@@ -420,7 +414,7 @@ export class Lienzo {
     }
     ctx.globalAlpha = 1;
     ctx.fillStyle = tinta.hundido;
-    const lineas = bytesDeLaMemoria(disposicion, cuantas) / BYTES_POR_LINEA;
+    const lineas = bytesDeLasParticulas(memoria) / BYTES_POR_LINEA;
     for (let linea = 0; linea < lineas; linea += 1) {
       const { x, y, ancho, alto } = lineaEnPantalla(plano, linea);
       ctx.fillRect(x, y, ancho, alto);
@@ -430,8 +424,8 @@ export class Lienzo {
     ctx.lineWidth = plano.altoDeLinea;
     // Con cuatro bytes en menos de cinco píxeles, un rayado sería ruido: se pinta su tono medio.
     const menudo = (4 * plano.anchoDeLinea) / BYTES_POR_LINEA < 5;
-    for (let i = 0; i < cuantas; i += 1) {
-      for (const { campo, direccion, bytes } of trozosDe(disposicion, cuantas, i, i)) {
+    for (let i = 0; i < memoria.cuantas; i += 1) {
+      for (const { campo, direccion, bytes } of trozosDe(memoria, i, i)) {
         const [raya, hueco] = RAYADO[campo];
         ctx.globalAlpha = menudo ? raya / (raya + hueco) : 1;
         ctx.setLineDash(menudo || hueco === 0 ? [] : [raya, hueco]);

@@ -1,11 +1,11 @@
 /** Lo que la caja cuenta con palabras. Todas las cifras vienen calculadas. */
 import { cifra } from '#aplicacion/biblioteca/nombres.ts';
-import { bitsDeFloat } from '#dominio/particulas/binario32.ts';
+import { bitsDeFloat, type NoEsUnNumero } from '#dominio/particulas/binario32.ts';
 import type { Contagio } from '#dominio/particulas/contagio.ts';
-import { BYTES_POR_LINEA, type Campo } from '#dominio/particulas/memoria.ts';
+import { BYTES_POR_LINEA, lineasDe, type Campo } from '#dominio/particulas/memoria.ts';
 import { CONSTANTES_P } from '#dominio/particulas/modelo.ts';
 import { comparacionesPorPaso } from '#dominio/particulas/vecindario.ts';
-import { tramoDelHilo, VERSIONES } from '#dominio/particulas/versiones.ts';
+import { calculadasALaVez, tramoDelHilo, VERSIONES } from '#dominio/particulas/versiones.ts';
 import type { CampoReal, Ocupante, Seguida, Sesion } from './sesion.ts';
 
 /** Un número con cuatro cifras que digan algo, por pequeño que sea. */
@@ -108,16 +108,32 @@ export function relatoDelTrozo({ id, trozo }: Ocupante): string {
   return `${NOMBRES_DE_TROZO[campo]} de la ${cifra(id)}: bytes ${cifra(direccion)} a ${cifra(direccion + bytes - 1)}`;
 }
 
+/** Si una struct cabe en una línea o está partida entre dos. Depende de dónde empiece el array. */
+export function relatoDeLaStruct(sesion: Sesion, { trozos }: Seguida): string | null {
+  const { disposicion } = sesion.memoria;
+  if (disposicion !== 'estructuras' && disposicion !== 'separadas') return null;
+  const suyos = trozos.filter(({ campo }) => disposicion === 'estructuras' || campo !== 'dibujo');
+  const bytes = suyos.reduce((suma, trozo) => suma + trozo.bytes, 0);
+  return lineasDe(suyos).length === 1
+    ? `Sus ${bytes} bytes caben en una línea.`
+    : `Sus ${bytes} bytes están partidos entre dos líneas, y al cambiarla de sitio hacen falta las dos.`;
+}
+
 export function relatoDeLosCarriles(sesion: Sesion, { vecindario }: Seguida): string | null {
-  const { carriles } = VERSIONES[sesion.version];
+  const { carriles, juntas } = VERSIONES[sesion.version];
   if (carriles === 1) return null;
+  const aLaVez = calculadasALaVez(sesion.version, vecindario);
+  if (aLaVez === null) return 'Cuántas se calculan a la vez lo decide el compilador.';
   const { enSuCelda } = vecindario;
-  const todos = Math.ceil(enSuCelda / carriles) * carriles;
-  const juntas =
-    enSuCelda === 1
-      ? 'Es la única de su celda'
-      : `Se calcula a la vez que ${enSuCelda === 2 ? 'la otra' : `las otras ${enSuCelda - 1}`} de su celda`;
-  return `${juntas}, así que de los ${todos} carriles trabajan ${enSuCelda}.`;
+  const partida =
+    juntas === 'las-de-su-celda-en-su-bloque' && aLaVez < enSuCelda
+      ? `Las ${enSuCelda} de su celda caen en más de un bloque. `
+      : '';
+  const cuales =
+    aLaVez === 1
+      ? 'Se calcula ella sola'
+      : `Se calcula a la vez que ${aLaVez === 2 ? 'otra' : `otras ${aLaVez - 1}`}`;
+  return `${partida}${cuales}: ${aLaVez === 1 ? 'trabaja 1' : `trabajan ${aLaVez}`} de los ${carriles} carriles.`;
 }
 
 /** El hilo que mueve a la que se sigue. Las celdas se reparten por filas, en tramos seguidos. */
@@ -141,8 +157,9 @@ export function relatoDeLaMemoria(sesion: Sesion, seguida: Seguida | null): stri
   const hilo = hiloQueLaCalcula(sesion, seguida);
   return [
     relatoDeLaLectura(seguida),
+    relatoDeLaStruct(sesion, seguida),
     relatoDeLosCarriles(sesion, seguida),
-    hilo === null ? null : `De su celda se encarga el hilo ${hilo}.`,
+    hilo === null ? null : `Las fuerzas de su celda las suma el hilo ${hilo}.`,
   ]
     .filter((frase) => frase !== null)
     .join(' ');
@@ -169,8 +186,11 @@ export function bytesDe({ particula, trozos }: Seguida, campo: CampoReal): reado
   }));
 }
 
-export function relatoDelRechazo(campo: CampoReal, valor: number): string {
-  const seria = Number.isFinite(valor) ? corto(valor) : Number.isNaN(valor) ? 'NaN' : 'infinito';
+export function relatoDelRechazo(campo: CampoReal, valor: number | NoEsUnNumero): string {
+  if (valor === 'NaN') {
+    return `Con ese bit, ${NOMBRES_DE_CAMPO[campo]} dejaría de ser un número: es un NaN. Se queda como estaba.`;
+  }
+  const seria = valor === 'infinito' ? valor : corto(valor);
   const motivo =
     campo === 'x' || campo === 'y' ? 'quedaría fuera de la caja' : 'cruzaría la caja entera en un solo paso';
   return `Con ese bit, ${NOMBRES_DE_CAMPO[campo]} sería ${seria} y la partícula ${motivo}. Se queda como estaba.`;

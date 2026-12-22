@@ -144,7 +144,7 @@ test.describe('coger una partícula', () => {
     await expect(page.locator('.numeros')).toBeVisible();
     // Sus bytes no estaban en el HTML, porque al abrir no se seguía a ninguna.
     await expect(page.locator('.numero[data-campo="x"] .donde').first()).toHaveText(
-      /^\s*[0-9A-F]{2}\s+7\s*$/u,
+      /^\s*[0-9A-F]{2}\s+23\s*$/u,
     );
     const { x, y } = await dondeEsta(page);
     const caja = await centro(page, '.caja');
@@ -237,6 +237,25 @@ test.describe('las versiones', () => {
     expect(await huella(page)).toBe(antes);
   });
 
+  test('mover el principio del array parte las partículas, y desde P3 ya no se puede', async ({ page }) => {
+    await abrir(page);
+    const antes = await huella(page);
+    const byte = (cual: string) =>
+      page.getByRole('radio', { name: cual, exact: true }).and(page.locator('[name="principio"]'));
+    await expect(byte('16')).toBeChecked();
+    await expect(page.locator('.lectura')).toContainText('partidos entre dos líneas');
+    await byte('0').check({ force: true });
+    await expect(page.locator('.lectura')).toContainText('Sus 64 bytes caben en una línea.');
+    await expect(page.locator('.numero[data-campo="x"] .donde').last()).toContainText('3588');
+    expect(await huella(page)).toBe(antes);
+    await byte('48').check({ force: true });
+    await page.getByRole('radio', { name: 'P3' }).check({ force: true });
+    await expect(byte('0')).toBeChecked();
+    await expect(byte('48')).toBeDisabled();
+    await page.getByRole('radio', { name: 'P2' }).check({ force: true });
+    await expect(byte('48')).toBeChecked();
+  });
+
   test('P0 empieza otra vez y baja a 1024 partículas si hay más', async ({ page }) => {
     await abrir(page, { props: { cuantas: 4096 } });
     await page.getByRole('radio', { name: 'P0' }).check({ force: true });
@@ -247,7 +266,7 @@ test.describe('las versiones', () => {
 
   test('con diez mil también anda', async ({ page }) => {
     await abrir(page, { props: { version: 'P9', cuantas: 10_000, seguida: 5000 } });
-    await expect(page.locator('.lectura')).toContainText('se encarga el hilo');
+    await expect(page.locator('.lectura')).toContainText('las suma el hilo');
     await manivela(page).click();
     await expect.poll(() => paso(page), { timeout: 10_000 }).toBeGreaterThan(10);
     await manivela(page).click();

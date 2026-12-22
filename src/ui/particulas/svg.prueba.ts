@@ -59,6 +59,6 @@ describe('la estampa', () => {
 });
 
 it('todas las versiones se dibujan a la misma escala, la de la que más ocupa', () => {
-  // En P1′: ocho líneas de punteros y 64 partículas de 80 bytes.
-  expect(lineasComoMucho(64)).toBe(8 + 80);
+  // En P1′, desde el byte 48: 528 bytes de punteros, 63 saltos de 80 y los 64 de la última. Son 5680.
+  expect(lineasComoMucho(64)).toBe(Math.ceil(5680 / 64));
 });

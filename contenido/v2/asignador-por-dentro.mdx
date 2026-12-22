@@ -1,0 +1,642 @@
+Este programa pide cuatrocientos mil bloques de 240 bytes, escribe en todos y los libera uno a uno, en el mismo orden.
+
+<Codigo ejemplo="asignador-por-dentro/cien-megas" archivo="cien.c" region="main" />
+
+Lo que hay entre `#ifdef` y `#endif` solo se compila si se pide, y ahora no lo pedimos. `megas` escribe cuánta memoria física ocupa el proceso, lo que `top` llama RES. Lo lee de `/proc/self/statm` con `read` y sin pasar por `fopen`, que pediría memoria y estropearía la medida.
+
+Con los bloques escritos, el proceso ocupa 107 MB. Falta saber cuánto ocupa cuando ya los ha liberado todos.
+
+<Mito n={7} />
+
+Ahora se compila el mismo programa con la línea que habíamos dejado fuera. Al empezar, antes de pedir nada, se pide un byte y se libera.
+
+<Predice
+  id="una-linea-de-mas"
+  pregunta="Con `free(malloc(1))` como primera línea de `main`, ¿cuánto ocupa el proceso después de liberar los cuatrocientos mil bloques?"
+  ejemplo="asignador-por-dentro/cien-megas"
+  paso="con-una-linea-mas"
+>
+  <Opcion salida="después de free    107 MB">107 MB, como antes</Opcion>
+  <Opcion salida="después de free     53 MB">La mitad, unos 53 MB</Opcion>
+  <Opcion salida="después de free      5 MB">5 MB</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/cien-megas" paso="con-una-linea-mas" />
+
+  Pedir y liberar un byte, que en principio no cambia nada, ha hecho que cien megas vuelvan al sistema.
+
+  </Respuesta>
+</Predice>
+
+Y si los cien millones de bytes se piden de una vez, en un solo bloque, se van enteros en cuanto se liberan, sin necesidad de ninguna línea mágica:
+
+<Salida ejemplo="asignador-por-dentro/cien-megas" paso="de-golpe" />
+
+Los tres programas liberan todo lo que piden. Lo que cambia es cómo queda por dentro la memoria que `malloc` tiene a su cargo. Para entenderlo vamos a construir un `malloc`.
+
+## Repartir sin poder mover nada
+
+<Desarrolla tema="lo-dificil-de-asignar" />
+
+El sistema operativo reparte la memoria por páginas de 4096 bytes. Un programa quiere 24 bytes para un nodo, 100 para un nombre y 5000 para una imagen pequeña. Alguien tiene que pedir páginas al sistema y trocearlas, y ese alguien es una parte de la biblioteca del lenguaje que se ejecuta dentro del propio proceso. Se llama <Define id="asignador">asignador de memoria</Define>. En C son `malloc`, `free` y lo que hay detrás de ellas.
+
+Con la pila, el reparto era fácil. Lo último que se pide es lo primero que se libera, y basta un puntero que sube y baja. Aquí el programa pide y libera en el orden que quiere, con los tamaños que quiere, y el asignador no lo sabe hasta que ocurre. Tampoco puede arreglar una mala elección. Cuando ha entregado una dirección, el programa la copia en variables, en otros bloques o en registros, y nadie lleva la cuenta de dónde. Si moviera el bloque para hacer sitio, todas esas copias apuntarían a donde ya no está <F id="03-libro-2023-ostep-17-vm-freespace" en="pág. 2" />.
+
+Así que el asignador decide una vez, sin saber lo que viene, y se queda con lo decidido hasta que alguien llame a `free`. Paul Wilson y sus colegas, que en 1995 repasaron más de treinta años de trabajos sobre el tema, resumen el encargo ideal en gastar un tiempo despreciable y desperdiciar un espacio despreciable, y ponen las mismas dos condiciones en contra <F id="04-paper-1995-wilson-alloc-1995" en="pág. 5" />.
+
+El nuestro va a trabajar en un terreno pequeño, de 4096 bytes, que se pide una sola vez. Tendrá tres funciones. `iniciar` prepara el terreno, `pedir` hace de `malloc` y `liberar`, de `free`. Cabe entero en poco más de cien líneas, y al terminar reparte los mismos tamaños que el de tu sistema.
+
+## Lo que hay ocho bytes más atrás
+
+<Desarrolla tema="cabecera-del-bloque" />
+
+`free` recibe una dirección y nada más. Tiene que averiguar cuántos bytes había allí, porque el programa no se lo dice. La salida habitual es apuntarlo justo delante de lo que se entrega. Quien pide 100 bytes recibe una dirección, y en los ocho bytes anteriores a esa dirección, que no son suyos, está escrito cuánto mide el bloque.
+
+En el nuestro, esa anotación se llama etiqueta y es un `size_t`:
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="asignador.c" region="bloque" />
+
+Un bloque es la etiqueta más los datos, y siempre mide un múltiplo de 16. Por eso los cuatro bits de abajo del tamaño son cero, y se pueden aprovechar. En el primero se apunta si este bloque está ocupado. En el segundo, si lo está el que tiene justo delante, y más tarde se verá para qué. Los dos punteros solo se usan en los bloques libres.
+
+El múltiplo de 16 viene de lo que promete `malloc`, una dirección que sirva para cualquier tipo corriente, y en x86-64 eso pide direcciones divisibles entre 16. Si los datos de un bloque empiezan en una dirección así y todos los bloques miden múltiplos de 16, los del siguiente también. La etiqueta va en los ocho bytes de antes, de modo que el primer bloque tiene que empezar en el byte 8 del terreno.
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="asignador.c" region="iniciar" />
+
+`mmap` pide al sistema una zona de memoria a cero (<C id="archivos-en-memoria">Archivos que son memoria</C>). Dentro se escribe un único bloque libre que lo ocupa casi todo. `~(size_t)15` es un número con todos los bits a uno menos los cuatro de abajo, y con él `mide` borra las marcas y deja el tamaño. Al final del terreno se escribe una etiqueta suelta, la de un bloque de tamaño cero marcado como ocupado. Quien llegue hasta allí mirando vecinos verá uno que no está libre y no seguirá.
+
+El `malloc` de tu sistema hace lo mismo. Pide 24 bytes, resta ocho a la dirección y mira.
+
+<Codigo ejemplo="asignador-por-dentro/dentro-de-glibc" archivo="cabecera.c" region="main" />
+
+<Predice
+  id="ocho-bytes-antes"
+  pregunta="El programa se para en `free` con el depurador, y se lee el número que hay ocho bytes antes de `a`, el bloque de 24. ¿Cuánto vale?"
+  ejemplo="asignador-por-dentro/dentro-de-glibc"
+  paso="etiqueta"
+>
+  <Opcion salida="$1 = 24">24</Opcion>
+  <Opcion salida="$1 = 32">32</Opcion>
+  <Opcion salida="$1 = 33">33</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/dentro-de-glibc" paso="etiqueta" />
+
+  El 33 son 32 y una marca. El bloque entero mide 32 bytes, 8 de etiqueta y 24 de datos. glibc guarda en el primer bit si el bloque de delante está ocupado, y como `a` es el primero del montón, lo da por ocupado. El segundo número es el del bloque de 100, que mide 112, más el mismo bit.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">Es lo que hace glibc 2.43 en x86-64</Epi>, y la norma de C no dice nada de que haya algo ahí. Un programa que cuente con ello deja de funcionar en cuanto cambie de biblioteca. En los libros se ven otras etiquetas. La de *Operating Systems: Three Easy Pieces* guarda el tamaño y un número mágico, 1234567, que `free` comprueba para detectar que alguien ha escrito encima <F id="03-libro-2023-ostep-17-vm-freespace" en="págs. 5 y 6" />.
+
+De la etiqueta y del redondeo salen los tamaños que se reparten de verdad. Aquí están los dos asignadores contestando a las mismas peticiones. La columna dice cuántos bytes se pueden usar:
+
+<Salida ejemplo="asignador-por-dentro/asignador" paso="comparar" />
+
+Pedir 32 bytes da lo mismo que pedir 40, y pedir cero da 24.
+
+## Una lista escrita dentro de los huecos
+
+<Desarrolla tema="lista-libre" />
+
+Para servir una petición hay que encontrar un bloque libre donde quepa. Se podría recorrer el terreno de bloque en bloque, sumando a cada dirección su tamaño, pero casi todos estarán ocupados y habría que mirarlos para nada. Conviene tener una lista solo con los huecos.
+
+Una lista necesita sitio para sus enlaces, y al asignador no le queda a quién pedírselo. Lo tiene, sin embargo, en los propios huecos. Un hueco es memoria que nadie está usando, así que los dos punteros se escriben dentro, donde irían los datos. Cuando el bloque se entrega, el programa escribe encima y no pasa nada, porque ya no está en la lista.
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="asignador.c" region="lista" />
+
+`lista` es un bloque de mentira que hace de principio y de final. Sin huecos, se apunta a sí misma, y así `meter` y `sacar` no tienen que preguntar si la lista está vacía. Como cada hueco sabe cuál va antes y cuál después, sacar uno del medio son dos escrituras, sin recorrer nada.
+
+De aquí sale el tamaño mínimo. Un bloque que hoy tiene un solo byte dentro mañana será un hueco, y en él tendrán que caber su etiqueta, los dos enlaces y otra cosa que verás enseguida, ocho bytes cada una. Son 32. Por eso `malloc(1)` da 24 bytes útiles.
+
+La memoria de un bloque liberado, por tanto, no se queda como estaba. En cuanto se llama a `free`, el asignador escribe en ella. Leer un bloque después de liberarlo es comportamiento indefinido, y esta es una de las cosas que puedes encontrarte allí (<C id="errores-de-memoria">Catálogo de errores de memoria</C>).
+
+## Partir al servir y juntar al liberar
+
+<Desarrolla tema="partir-y-fusionar" />
+
+El libro que citábamos antes trae una secuencia que se puede seguir con papel <F id="03-libro-2023-ostep-17-vm-freespace" en="págs. 7 a 10, figuras 17.3 a 17.7" />. Su terreno también tiene 4096 bytes, y sus etiquetas ocupan 8. Al empezar hay un hueco de 4088. Alguien pide 100 bytes, y el hueco se parte en un bloque de 108 y un hueco de 3980. Con dos peticiones más iguales quedan 3764. Si se libera el de en medio, la lista pasa a tener dos huecos, uno de 100 y otro de 3764. Y si después se liberan los otros dos sin hacer nada más, ocurre algo absurdo. Todo el terreno está libre, y está hecho trizas en cuatro huecos. Una petición de 3800 bytes fracasaría.
+
+Falta juntar los huecos vecinos cada vez que se libera uno. Con eso, el terreno vuelve a ser de una pieza.
+
+Esto es servir una petición en el nuestro:
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="asignador.c" region="pedir" />
+
+La primera línea suma los 8 de la etiqueta y redondea a un múltiplo de 16. Sumar 15 y borrar los cuatro bits de abajo es la manera corta de redondear hacia arriba. Después se busca un hueco y se saca de la lista. Si lo que sobra llega a 32 bytes, se convierte en un hueco nuevo. Si no llega, se entrega el bloque entero y esos pocos bytes se pierden hasta que se libere.
+
+Y esto es liberar:
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="asignador.c" region="liberar" />
+
+Se mira a los dos lados. Al vecino que empieza donde este bloque acaba lo llamaremos el de detrás, y al que acaba donde este empieza, el de delante. Cada uno que esté libre sale de la lista y suma sus bytes. Lo que queda es un hueco, y se mete en la lista.
+
+Este programa lo pone a trabajar, y `pintar` enseña el terreno después de cada cosa, con los bloques ocupados entre corchetes:
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="usar.c" region="main" />
+
+<Salida ejemplo="asignador-por-dentro/asignador" paso="usar" />
+
+Los 100 bytes hacen bloques de 112. El de 40 ha caído en el hueco de en medio y lo ha partido en 48 y 64. Al liberar el primero no se ha juntado con nada, porque su vecino de detrás estaba ocupado, y al liberar el de 40 se han juntado tres de golpe.
+
+Síguelo línea a línea, con la memoria delante:
+
+<Ejecucion id="asignador-por-dentro/asignador" />
+
+Y ahora hazlo tú. El instrumento es el mismo asignador, con sus mismas direcciones, en un terreno de 512 bytes. Da un paso cada vez y toca las etiquetas para ver qué suman.
+
+<Instrumento id="ins-asignador-de-lista-libre" escena="partir-y-fundir" />
+
+El libro trae además un simulador pequeño, `malloc.py`, con el que hacer ejercicios como los de las figuras. Una de sus opciones es, precisamente, que los huecos se junten o no <F id="03-guia_curso-2023-ostep-hw-vm-freespace" en="«Overview», opción `-C`" />. Aquí tienes esa comparación hecha:
+
+<Instrumento id="ins-asignador-de-lista-libre" escena="sin-juntar" />
+
+## Encontrar al vecino de delante
+
+<Desarrolla tema="etiquetas-de-frontera" />
+
+Al vecino de detrás se llega con una suma. Está en la dirección de este bloque más su tamaño. Para el de delante haría falta una resta, y lo que hay que restar es el tamaño del otro, que está escrito en su principio, justo el sitio que no sabemos encontrar. Se podría recorrer la lista de huecos buscando uno que acabe aquí. Con mil huecos son mil lecturas por cada `free`.
+
+Donald Knuth propuso escribir el tamaño también en la otra punta del bloque <F id="04-paper-1995-wilson-alloc-1995" en="pág. 28" />. Quien está en la frontera entre dos bloques tiene entonces una etiqueta a cada lado, y por eso se llaman etiquetas de frontera. Los ocho bytes de antes de mi etiqueta son el final del vecino, y ahí dice cuánto retroceder.
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="asignador.c" region="vecinos" />
+
+Ocho bytes más por bloque son muchos. Wilson hace la cuenta con objetos de unas diez palabras de media, y sale un 10 % más de memoria solo por esa segunda copia. Pero el pie solo hace falta cuando el vecino está libre, y entonces sus bytes no son de nadie y se puede escribir en ellos gratis. Si está ocupado, basta con saberlo, y para eso es la segunda marca de la etiqueta. Thomas Standish ya describía este ahorro en 1980 <F id="04-paper-1995-wilson-alloc-1995" en="pág. 28, nota 52" />, y el asignador que acabó dentro de Linux también dejó de escribir el pie en los bloques ocupados <F id="04-especificacion-2000-dlmalloc-lea" en="«Boundary Tags»" />.
+
+Este trozo pide dos bloques de 24 bytes, los dos de tamaño 32, y mira sus etiquetas antes y después de liberar el primero:
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="bytes.c" region="main" />
+
+<Salida ejemplo="asignador-por-dentro/asignador" paso="bytes" />
+
+El 35 es 32, más 1 de ocupado, más 2 porque lo de delante está ocupado. Al liberar `a`, su etiqueta pierde el 1 y sus ocho últimos bytes pasan a decir 32. También cambia algo en `b`, que no se ha tocado. Su etiqueta baja a 33, porque el de delante ya no está ocupado.
+
+Con el pie y las marcas, `liberar` hace el mismo trabajo haya diez bloques o diez millones. No tiene ningún bucle.
+
+El precio es que las etiquetas viven pegadas a los datos del programa, y nada las protege. Aquí se copian 24 caracteres en un bloque de 24 bytes.
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="machaca.c" region="main" />
+
+<Predice
+  id="un-byte-de-mas"
+  pregunta="`strcpy` copia los 24 caracteres y el cero que los termina. La primera vez, `pintar` enseña dos bloques de 32 y un hueco de 4016. ¿Qué enseña la segunda?"
+  ejemplo="asignador-por-dentro/asignador"
+  paso="machaca"
+>
+  <Opcion salida="después [32] [32]  4016">Lo mismo, porque ha cabido todo</Opcion>
+  <Opcion salida="después [32]">Un bloque de 32 y nada más</Opcion>
+  <Opcion salida="después [32] [0]">El segundo bloque, con tamaño 0, y después el hueco</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/asignador" paso="machaca" />
+
+  El cero del final ha caído en el byte 25, que es el primero de la etiqueta del bloque siguiente. x86-64 guarda primero el byte de menos peso, así que de 35 ha pasado a 0. `pintar` se para al ver un bloque de tamaño cero, que era la señal del final, y todo lo que había detrás ha desaparecido para el asignador.
+
+  </Respuesta>
+</Predice>
+
+El programa no ha fallado y ha terminado bien. Los fallos de este tipo asoman mucho después, en un `malloc` que no tiene ninguna culpa.
+
+## Espacio que se pierde dentro y espacio que se pierde entre medias
+
+<Desarrolla tema="fragmentacion" />
+
+Un asignador pierde memoria de dos maneras. La primera ocurre dentro de los bloques. Quien pide 25 bytes recibe 40 y no usa 15. Quien pide uno solo recibe 24. A eso se añaden los ocho de cada etiqueta.
+
+La segunda ocurre entre los bloques. Aquí se llena un terreno de 65 536 bytes con bloques de 56, que con su etiqueta miden 64, y después se libera uno sí y uno no.
+
+<Codigo ejemplo="asignador-por-dentro/asignador" archivo="alternos.c" region="main" />
+
+<Predice
+  id="uno-si-y-uno-no"
+  pregunta="Quedan libres 32 704 bytes, la mitad del terreno. ¿Qué contesta `pedir(100)`?"
+  ejemplo="asignador-por-dentro/asignador"
+  paso="alternos"
+>
+  <Opcion salida="pedir(100) encuentra sitio">Encuentra sitio y sobra muchísimo</Opcion>
+  <Opcion salida="pedir(100) no encuentra sitio">No encuentra sitio</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/asignador" paso="alternos" />
+
+  Hay 511 huecos de 64 bytes, y entre cada dos hay un bloque vivo que no se puede mover. Ninguno llega a 112.
+
+  </Respuesta>
+</Predice>
+
+La memoria que está libre y no se puede aprovechar se llama <Define id="fragmentacion">fragmentación</Define>. Es interna cuando se queda dentro de un bloque entregado, y externa cuando está repartida en huecos que no sirven para lo que se pide <F id="04-paper-1995-wilson-alloc-1995" en="págs. 8 y 9" />. La interna se ve venir, porque depende de cómo se redondea. La externa depende del programa y del orden en que hace las cosas, y no se puede calcular mirando el asignador.
+
+Para medirla no basta con contar bytes libres. Lo que importa es compararlos con el hueco más grande, y en el ejemplo de arriba hay 32 704 libres y el mayor mide 64. En el laboratorio puedes provocarla en un terreno pequeño:
+
+<Laboratorio id="lab04" escena="asignadores/un-hueco-que-no-sirve" />
+
+## En qué hueco ponerlo
+
+<Desarrolla tema="politicas-de-ajuste" />
+
+Nuestro asignador se queda con el primer hueco donde quepa la petición, y así mira poco. Pero cuando hay varios que valen, elegir uno u otro cambia lo que queda para los siguientes. Estas son las cuatro reglas clásicas <F id="03-libro-2023-ostep-17-vm-freespace" en="págs. 11 y 12" />.
+
+- Con el **primer ajuste** se coge el primero de la lista que valga.
+- Con el **siguiente ajuste** pasa lo mismo, pero la búsqueda empieza donde se quedó la anterior.
+- Con el **mejor ajuste** se miran todos y se coge el más pequeño de los que valen.
+- Con el **peor ajuste** se miran todos y se coge el más grande.
+
+El ejemplo del libro cabe en una línea. En la lista hay huecos de 10, 30 y 20 bytes, y llega una petición de 15. El mejor ajuste coge el de 20 y deja un resto de 5. El peor coge el de 30 y deja 15. El primero, que empieza por el 10 y no le vale, coge también el de 30, y se ahorra mirar el último.
+
+En el nuestro, con dos huecos de 240 y 176 bytes, el resto del terreno libre al final y una petición de 150 bytes, que necesita 160, pasa esto:
+
+<Salida ejemplo="asignador-por-dentro/politicas" paso="elegir" />
+
+El mejor ajuste ha dado el hueco de 176 entero, porque los 16 bytes que sobraban no llegan para hacer otro. Parece el más sensato de los tres. Compruébalo con dos peticiones:
+
+<Instrumento id="ins-asignador-de-lista-libre" escena="donde-gana-el-mejor" />
+
+Y ahora con los mismos huecos y tres peticiones distintas:
+
+<Instrumento id="ins-asignador-de-lista-libre" escena="donde-pierde-el-mejor" />
+
+Con cualquiera de las cuatro reglas se puede preparar una lista de peticiones en la que pierda. Para saber cuál conviene hay que probarlas con lo que piden los programas de verdad, así que hemos grabado a uno. `apunta.c` se coloca delante del `malloc` de la biblioteca y anota cada petición y cada `free`. Se lo pusimos a GCC mientras compilaba nuestro asignador, y salieron 38 259 peticiones. Después `repite.c` las sirve otra vez, en el mismo orden, con cada regla. El primer ajuste aparece dos veces. En la primera fila, los huecos recién liberados van al principio de la lista, como en `asignador.c`. En la segunda, la lista se mantiene ordenada por dirección.
+
+<Predice
+  id="la-politica-que-menos-gasta"
+  pregunta="En el momento en que GCC tenía más memoria pedida hacían falta 3176 kB. ¿Con qué regla crece más el terreno?"
+  ejemplo="asignador-por-dentro/politicas"
+  paso="repetir"
+>
+  <Opcion>Con el primer ajuste, que no se molesta en comparar</Opcion>
+  <Opcion>Con el mejor ajuste, que deja restos muy pequeños</Opcion>
+  <Opcion salida="116.9 % de más">Con el peor ajuste</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/politicas" paso="repetir" />
+
+  El peor ajuste necesita más del doble de lo que hacía falta. Reparte los huecos grandes en trozos, y cuando llega una petición grande ya no queda ninguno. Además es el que más trabaja, porque mira 512 huecos por petición.
+
+  </Respuesta>
+</Predice>
+
+El mejor ajuste y el primero por dirección empatan, con un 0,8 % de más. Para lograrlo, el mejor mira 27 huecos por petición y el otro 13, y cada hueco es una lectura en un sitio distinto de la memoria, con muchas papeletas de ser un <T id="fallo-de-cache">fallo de caché</T>. Al siguiente ajuste, que se inventó para buscar menos, le ha salido caro.
+
+Las filas uno y dos usan la misma regla. Lo que cambia es dónde se mete en la lista un hueco recién liberado, y el gasto pasa del 25,7 % al 0,8 %. Un detalle que parecía de programación ha importado más que elegir entre el primer ajuste y el mejor.
+
+## La intención, la regla y el código
+
+<Desarrolla tema="estrategia-politica-mecanismo" />
+
+Ese resultado enseña a no mezclar tres cosas. Wilson y sus coautores las separaron así en <Hito id="ms-1995-wilson-dynamic-allocation">su repaso de 1995</Hito> <F id="04-paper-1995-wilson-alloc-1995" en="págs. 6 y 7" />.
+
+La **estrategia** es lo que se pretende, apoyado en una idea de cómo se comportan los programas. Una dice que no conviene dejar que un objeto pequeño que vive mucho impida recuperar una zona grande.
+
+La **política** es la regla concreta que decide dónde va cada bloque, y tiene que contestar a todo. «El hueco más pequeño que valga» no es una política completa mientras no diga cuál se coge si hay dos iguales.
+
+El **mecanismo** son las estructuras y los bucles con los que se lleva a cabo. El mejor ajuste se puede hacer recorriendo una lista o buscando en un árbol. Las dos versiones ponen cada bloque en el mismo sitio, y una tarda mucho menos que la otra.
+
+Su queja era que casi todo lo publicado hablaba de mecanismos. Se comparaban listas con árboles sin preguntarse si los dos estaban colocando bien los bloques. Una política mala hecha con un código rapidísimo desperdicia la misma memoria que hecha con uno lento.
+
+En nuestras medidas, «primero» con dos órdenes de lista son dos políticas distintas, aunque el código de `buscar` sea el mismo. Y mantener la lista ordenada tiene un coste que la tabla no cuenta. `politicas/asignador.c` la recorre entera en cada `liberar` para encontrar su sitio. Ginger Bill enseña a cambiar esa lista por un árbol equilibrado, con lo que la misma política se paga con unas pocas comparaciones <F id="04-guia_curso-2021-gingerbill-5" en="«Red Black Tree Approach»" />.
+
+## Vecinos que no mueren a la vez
+
+<Desarrolla tema="de-donde-sale-la-fragmentacion" />
+
+Cuando dos bloques están juntos y se liberan a la vez, dejan un solo hueco. Cuando uno de los dos sigue vivo, el hueco del otro se queda aislado. Wilson lo dice con una frase, «la fragmentación la causan las muertes aisladas» <F id="04-paper-1995-wilson-alloc-1995" en="pág. 15" />. Depende de qué se puso al lado de qué y de cuándo muere cada uno.
+
+Los programas ayudan, porque no piden al azar. Construyen una lista entera y la tiran entera. Leen un archivo, reservan todo lo que le corresponde y lo sueltan al cerrarlo. Un asignador que pone juntos los bloques que se piden seguidos aprovecha eso sin saberlo.
+
+Se puede medir. Cogemos las mismas 38 259 peticiones de GCC, con los mismos tamaños y los mismos momentos en que se pide y se libera, y barajamos qué tamaño toca cada vez y qué bloque muere en cada `free`. La cantidad de trabajo es la misma. Ha desaparecido lo que había de costumbre.
+
+<Salida ejemplo="asignador-por-dentro/politicas" paso="barajar" />
+
+El primer ajuste por dirección pasa de desperdiciar un 0,8 % a un 15,7 %, y el mejor, a un 11 %. Durante décadas, los asignadores se compararon sobre todo con peticiones inventadas por otro programa <F id="04-paper-1995-wilson-alloc-1995" en="pág. 10" />, y las que se inventan al azar fragmentan más que las de verdad.
+
+En 1998, Mark Johnstone y Wilson midieron con trazas de ocho programas reales en C y C++. Descontando las etiquetas y el redondeo, varios asignadores corrientes casi no perdían nada <F id="04-paper-1998-johnstone-frag-1998" en="pág. 26" />. Con los dos mejores, la fragmentación media no llegaba al 1 % <F id="04-paper-1998-johnstone-frag-1998" en="pág. 33" />. Son solo ocho programas, y los propios autores animan a repetir la prueba con otros <F id="04-paper-1998-johnstone-frag-1998" en="pág. 29" />.
+
+Hay programas que se portan mal, y ningún asignador está a salvo de ellos. John Robson demostró en los años setenta que, para cualquier regla que no mueva los bloques, se puede escribir un programa que la obligue a desperdiciar. En el peor caso, la memoria necesaria crece con lo que el programa tiene vivo multiplicado por el logaritmo de la relación entre el bloque más grande y el más pequeño <F id="04-paper-1995-wilson-alloc-1995" en="pág. 6" />. Si los tamaños van de una palabra a un millón, se puede llegar a necesitar del orden de diez o veinte veces lo que estaba vivo.
+
+Un servidor que lleva semanas en marcha puede acabar pareciéndose más a la segunda tabla que a la primera. Cada petición mezcla objetos que mueren al contestar con otros que se quedan en una caché, y si caen juntos, los que se quedan sujetan los huecos de los que se fueron. Separarlos a mano es una de las cosas para las que sirven los <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>.
+
+## Una lista para cada tamaño
+
+<Desarrolla tema="listas-por-tamano" />
+
+Mirar 27 huecos por petición es demasiado para algo que un programa hace millones de veces. La mayoría de los huecos que se miran no valen, por pequeños o por grandes. Si estuvieran repartidos en listas por tamaños, se iría directo a la que toca.
+
+Doug Lea empezó en 1987 un asignador que hace eso. Tiene 128 contenedores. Los de menos de 512 bytes guardan un solo tamaño cada uno, separados de ocho en ocho, así que cualquier hueco del contenedor sirve sin mirarlo. Los demás abarcan un intervalo cada vez más ancho, y dentro van ordenados. Se empieza por el contenedor del tamaño pedido y se sube hasta encontrar uno que no esté vacío, con lo que el primer hueco que aparece es el más pequeño que vale <F id="04-especificacion-2000-dlmalloc-lea" en="«Binning»" />. Es el mejor ajuste, sin recorrer la lista de huecos.
+
+Un mapa de bits dice qué contenedores tienen algo. Buscar el siguiente que no esté vacío se reduce a buscar un uno en un número de 32 bits, y para eso hay una instrucción.
+
+Otros asignadores van más lejos y no parten ni juntan. Tienen unos cuantos tamaños fijos, redondean cada petición al siguiente y guardan los huecos de cada uno en su lista. Servir y liberar es quitar o poner el primero. A cambio, crece la fragmentación interna, y un hueco de 64 no sirve para una petición de 48, que tiene su propia lista. En un punto intermedio está el sistema de mitades, que parte por dos hasta llegar al tamaño justo y solo vuelve a juntar un trozo con la mitad que salió de la misma partición <F id="04-guia_curso-2021-gingerbill-6" en="«The Algorithm»" />.
+
+En el laboratorio los tienes a todos atendiendo la misma lista de peticiones. Fíjate en qué gasta cada uno y en qué mira.
+
+<Laboratorio id="lab04" escena="asignadores/la-misma-lista-para-los-cinco" />
+
+## Las piezas del `malloc` que usas
+
+<Desarrolla tema="dlmalloc-y-glibc" />
+
+El asignador de Lea se llamó `dlmalloc`. Alguien le añadió soporte para hilos y salió `ptmalloc`, y de ese desciende el `malloc` de glibc, la biblioteca de C de casi todas las distribuciones de Linux <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="«The GNU Allocator»" />. Sus piezas son las que ya conoces, con dos añadidos, y se pueden ver con el depurador. Este es el registro donde apunta el estado de un montón, en la versión 2.43:
+
+<Salida ejemplo="asignador-por-dentro/dentro-de-glibc" paso="arena" />
+
+glibc llama arena a un montón con su lista de huecos y su cerrojo. Hay una principal, y se crean más cuando varios hilos piden a la vez, para que no se estorben (<C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>). `bins` son los contenedores, con dos punteros cada uno, y `binmap`, el mapa de bits.
+
+`top` es la primera pieza que no teníamos. Apunta al último trozo del montón, el que llega hasta el final del terreno. Lo llamaremos la cima. En nuestro asignador era un hueco como los demás. Aquí se trata como si fuera el mayor de todos y solo se recurre a él cuando no sirve ningún otro, porque es el único que puede crecer. Lea tomó la idea de Kiem-Phong Vo <F id="04-especificacion-2000-dlmalloc-lea" en="«Wilderness Preservation»" />.
+
+La segunda es la caché. Delante de todo lo anterior, cada hilo tiene unas listas propias con unos pocos bloques recién liberados de cada tamaño. Un `free` pequeño deja el bloque ahí y termina. No toma ningún cerrojo ni junta nada. El `malloc` siguiente de ese tamaño se lo lleva. Para el resto del asignador, un bloque que está en la caché sigue ocupado.
+
+Este programa pide cuarenta bloques de 24 bytes y libera treinta y nueve.
+
+<Codigo ejemplo="asignador-por-dentro/dentro-de-glibc" archivo="tres.c" region="main" />
+
+El depurador lee cuántos hay en la caché y después las etiquetas del primero, del decimosexto y del decimoséptimo:
+
+<Salida ejemplo="asignador-por-dentro/dentro-de-glibc" paso="cuarenta" />
+
+En la caché caben 16 de cada tamaño. Los dieciséis primeros conservan el 33 de siempre, con la marca puesta, aunque el programa ya los ha liberado. El decimoséptimo no cabía y ha seguido el otro camino. Su etiqueta dice 737, que son los 736 bytes de 23 bloques juntados.
+
+<Nota titulo="Si has leído sobre los fastbins">
+
+Muchos textos y la propia página de manual de `mallopt` hablan de unas listas rápidas, los *fastbins*, que tampoco juntaban <F id="04-especificacion-2025-man3-mallopt" en="«M_MXFAST»" />. En el registro de arriba ya no están. La caché por hilo hacía el mismo trabajo, y glibc 2.43 se ha quedado solo con ella. En una versión anterior verás otros números y otros campos.
+
+</Nota>
+
+La caché explica también un mensaje que quizá conozcas. Al liberar dos veces el mismo bloque, el segundo `free` lo encuentra ya apuntado y para el programa:
+
+<Salida ejemplo="asignador-por-dentro/dentro-de-glibc" paso="dos-veces" />
+
+## De dónde sale el terreno
+
+<Desarrolla tema="brk-o-mmap" />
+
+El nuestro pedía el terreno una vez y se acabó. glibc va pidiendo según le hace falta, de dos maneras.
+
+La antigua es `brk`. Cada proceso tiene un montón, una zona de direcciones con un final móvil, y `brk` cambia ese final de sitio. Subirlo da memoria al proceso y bajarlo se la quita <F id="03-especificacion-2025-man-man2_brk" en="«DESCRIPTION»" />. Solo se puede mover por un extremo, como un acordeón sujeto por el otro lado.
+
+La otra es `mmap`, que da una zona suelta en cualquier parte. Se devuelve entera con `munmap`, sin mirar qué hay alrededor.
+
+<Codigo ejemplo="asignador-por-dentro/brk-o-mmap" archivo="umbral.c" region="main" />
+
+`strace` enseña qué llamadas al sistema hace cada línea. Los rótulos son `write` del propio programa, para saber por dónde va:
+
+<Salida ejemplo="asignador-por-dentro/brk-o-mmap" paso="umbral" />
+
+Con cien bytes, glibc pregunta dónde está el final del montón y lo sube, con 128 KiB de más para no volver enseguida. Los cien mil siguientes caben en ese margen. Los doscientos mil van con `mmap`, y al liberarlos hay un `munmap` en el acto. Los otros dos `free` no llaman a nadie.
+
+La frontera está en 128 KiB y se llama `M_MMAP_THRESHOLD`. Otro número, `M_TRIM_THRESHOLD`, dice cuánto tiene que crecer la cima libre para que `free` baje el final del montón. También empieza en 128 KiB <F id="04-especificacion-2025-man3-mallopt" en="«M_MMAP_THRESHOLD» y «M_TRIM_THRESHOLD»" />.
+
+Empieza, porque los dos cambian mientras el programa corre. Aquí se piden veinte millones de bytes, se liberan, y se vuelve a hacer lo mismo.
+
+<Codigo ejemplo="asignador-por-dentro/brk-o-mmap" archivo="dos-vueltas.c" region="main" />
+
+<Predice
+  id="la-segunda-vuelta"
+  pregunta="La primera vuelta hace un `mmap` y un `munmap`. ¿Qué hace la segunda?"
+  ejemplo="asignador-por-dentro/brk-o-mmap"
+  paso="dos-vueltas"
+>
+  <Opcion>Otro `mmap` y otro `munmap`, porque pide lo mismo</Opcion>
+  <Opcion correcta>Sube el montón con `brk`, y al liberar no lo baja</Opcion>
+  <Opcion>Nada, porque `malloc` se había guardado el bloque</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/brk-o-mmap" paso="dos-vueltas" />
+
+  Al ver que el programa libera un bloque de `mmap` de 20 MB, glibc supone que va a pedir más como ese y sube el umbral hasta su tamaño. El de recorte pasa a ser el doble. La segunda vez, los 20 MB ya no superan el primero, y al liberarlos la cima no llega al segundo. El umbral sube así hasta 32 MiB como mucho <F id="04-especificacion-2025-man3-mallopt" en="«M_MMAP_THRESHOLD»" />.
+
+  </Respuesta>
+</Predice>
+
+Un programa que mide su memoria con un solo bloque grande y otro que repite la operación llegan a conclusiones contrarias, y ninguno se equivoca al medir.
+
+## Un `malloc` de principio a fin
+
+<Desarrolla tema="viaje-de-un-malloc" />
+
+Junta ahora todas las piezas. La lámina sigue una petición de 100 bytes desde la llamada hasta la memoria física. Cada parada se puede abrir.
+
+<Lamina id="lam-un-malloc-de-principio-a-fin" />
+
+1. `malloc(100)` redondea a 112 y mira en la caché del hilo. Si hay uno de ese tamaño, lo entrega y ha terminado.
+2. Si no, mira los contenedores, desde el de 112 hacia arriba, y si encuentra uno mayor lo parte.
+3. Si tampoco, corta los 112 bytes de la cima.
+4. Si la cima no llega, sube el final del montón con `brk`. Es la primera vez que se llama al sistema.
+5. El núcleo apunta que esas direcciones ya son del proceso, y no pone memoria detrás de ninguna.
+6. El programa escribe en el bloque. Si es la primera vez que alguien toca esa página, salta un <T id="fallo-de-pagina">fallo de página</T>, y el núcleo busca un marco, lo llena de ceros y lo pone (<C id="fallos-de-pagina">Fallos que no son errores</C>).
+
+Casi ninguna petición pasa del primer punto. Este bucle hace un millón:
+
+<Codigo ejemplo="asignador-por-dentro/un-millon" archivo="millon.c" region="main" />
+
+`volatile` obliga al compilador a guardar el puntero de verdad, porque si no borraría el bucle entero. `getrusage` cuenta los fallos de página del proceso.
+
+<Predice
+  id="un-millon-de-malloc"
+  pregunta="Entre el primer `getrusage` y el segundo hay un millón de `malloc`, un millón de escrituras y un millón de `free`. ¿Cuántas llamadas al sistema?"
+  ejemplo="asignador-por-dentro/un-millon"
+  paso="llamadas"
+>
+  <Opcion>Un millón, una por `malloc`</Opcion>
+  <Opcion>Unas treinta mil, una por cada página que se llena</Opcion>
+  <Opcion correcta>Dos</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/un-millon" paso="llamadas" />
+
+  Dos `brk`, los dos del primer `malloc`. Uno pregunta dónde está el final y el otro lo sube. Después, el mismo bloque entra y sale de la caché 999 999 veces.
+
+  </Respuesta>
+</Predice>
+
+Y como es siempre el mismo bloque, solo se estrena una página:
+
+<Salida ejemplo="asignador-por-dentro/un-millon" paso="fallos" />
+
+## Qué hace falta para que la memoria vuelva
+
+<Desarrolla tema="free-y-el-sistema" />
+
+Ya se puede contestar a la pregunta del principio. Cuando `free` recibe un bloque, pueden pasar cuatro cosas.
+
+- Si vino de `mmap`, se devuelve en el acto con `munmap`. Es lo que ocurrió con los cien millones de bytes en un solo bloque.
+- Si es pequeño y queda sitio en la caché, se guarda allí.
+- Si no, se junta con sus vecinos libres y va a un contenedor. El sistema no se entera.
+- Si al juntarse llega hasta la cima, y la cima pasa del umbral de recorte, `free` baja el final del montón.
+
+El último caso tiene una condición que se escapa al leer el código. La cima empieza después del último bloque ocupado. Si queda uno vivo arriba del todo, da igual que haya cien megas libres debajo, porque el final del montón no puede bajar más allá de él.
+
+En el programa del principio se liberan los cuatrocientos mil bloques, y sin embargo algo sujeta la cima. Búscalo aquí. Es el mismo caso en pequeño, con las direcciones y las cuentas exactas de glibc.
+
+<Instrumento id="ins-quien-fija-la-cima" escena="una-linea-de-mas" />
+
+El bloque de más es de la propia glibc. La caché necesita un sitio donde apuntar sus listas, y ese sitio se pide como cualquier otro bloque. En este programa se pide con el primer `free`. Como para entonces ya hay cuatrocientos mil bloques, las tablas caen encima de todos y ahí se quedan mientras viva el hilo. Con `free(malloc(1))` al principio, las tablas nacen cuando el montón está vacío y van al fondo.
+
+Hay otras maneras de acabar igual. En estas cuatro, el programa libera los cuatrocientos mil bloques. La segunda cifra es lo que queda después de llamar a `malloc_trim(0)`.
+
+<Codigo ejemplo="asignador-por-dentro/cima" archivo="cima.c" region="casos" />
+
+<Salida ejemplo="asignador-por-dentro/cima" paso="casos" />
+
+La tercera fila sorprende. Liberar desde el último parece lo más limpio, y no baja nada. Los dieciséis primeros que se liberan son los de más arriba, y van a la caché, así que para el resto del asignador siguen ocupados. En la cuarta sujeta la cima un bloque de mil bytes que nadie ha liberado.
+
+Después de `malloc_trim`, las cuatro se quedan en 5 MB. La función recorre los huecos y le dice al sistema qué páginas enteras no hacen falta, estén donde estén <F id="04-especificacion-2025-man3-malloc_trim" en="«NOTES»" />. Se ve con `strace` en el cuarto caso:
+
+<Salida ejemplo="asignador-por-dentro/cima" paso="trim" />
+
+`madvise` no mueve el final del montón. Las direcciones siguen siendo del proceso, y lo que se va es la memoria que había detrás. Pruébalo con un bloque vivo encima:
+
+<Instrumento id="ins-quien-fija-la-cima" escena="uno-vivo-arriba" />
+
+### La línea que el compilador borra
+
+La línea del principio enseña cómo funciona glibc, y como remedio es malo. Depende de un detalle de una versión de una biblioteca. Además, `free(malloc(1))` no hace nada que un programa pueda observar, y la norma no obliga a ejecutar lo que no deja ningún efecto que se note desde fuera <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.4, párr. 4 y 6" />.
+
+<Predice
+  id="con-optimizacion"
+  pregunta="Se compila otra vez el programa con la línea puesta, ahora con `-O2`. ¿Cuánto ocupa al final?"
+  ejemplo="asignador-por-dentro/cien-megas"
+  paso="optimizado"
+>
+  <Opcion salida="después de free      5 MB">5 MB, porque la línea sigue ahí</Opcion>
+  <Opcion salida="después de free    107 MB">107 MB</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="asignador-por-dentro/cien-megas" paso="optimizado" />
+
+  GCC ha visto un bloque que se pide, no se usa y se libera, y ha quitado las dos llamadas.
+
+  </Respuesta>
+</Predice>
+
+Compara lo que genera cada nivel de optimización. En el primero están las dos llamadas de esa línea, y en el segundo solo quedan las de los bucles.
+
+<RayosX id="rx-que-fija-la-cima-del-monton" />
+
+## Por qué quedarse la memoria puede ser buena idea
+
+<Desarrolla tema="soltar-paginas-tambien-cuesta" />
+
+Podría parecer que un buen asignador lo devolvería todo cuanto antes. Este programa usa un bloque de 1 MiB, lo deja y lo vuelve a usar, de tres formas. En la primera se lo queda. En la segunda suelta las páginas con `madvise`. En la tercera lo devuelve con `munmap` y pide otro con `mmap`.
+
+<Codigo ejemplo="asignador-por-dentro/soltar" archivo="soltar.c" region="vueltas" />
+
+<Salida ejemplo="asignador-por-dentro/soltar" paso="medir" />
+
+Soltar la memoria sale cientos de veces más caro que guardarla. Lo que se paga es recuperarla después. Son 256 páginas, y cada una vuelve con su fallo, su marco y sus 4096 ceros.
+
+Con varios hilos hay que sumar otra cosa. Cuando un proceso pierde una página, los demás núcleos pueden tener su traducción apuntada en la <T id="tlb">TLB</T>, y hay que interrumpirlos para que la borren (<C id="tlb">Una caché para las traducciones</C>). El artículo de RadixVM cuenta que un ingeniero de Google les dijo que su asignador se resistía a devolver memoria justo por lo mal que escala `munmap`, y que por eso había aplicaciones con gigabytes sin usar hasta que terminaban <F id="03-paper-2013-clements-radixvm-2013" en="pág. 1" />.
+
+`madvise` es una vía intermedia. Las direcciones no se devuelven y el montón no cambia de forma, así que vale también para los huecos de en medio. jemalloc, otro asignador muy usado, suelta así las páginas que llevan un rato sin usarse, unos diez segundos si no se le dice otra cosa <F id="04-especificacion-2024-jemalloc-man" en="«opt.dirty_decay_ms»" />.
+
+De modo que un proceso que ocupa 2 GB en `top` puede tener una fuga, puede estar fragmentado o puede estar guardando memoria que ya usó para no pagarla dos veces. Son tres problemas distintos. Uno se arregla en el código, otro cambiando cómo se reparte, y el tercero quizá no haya que arreglarlo. Un lenguaje con recolector de basura no se libra de esto, porque debajo también hay alguien que pide terreno al sistema y decide cuándo lo suelta (<C id="recolectar-basura">Saber qué memoria sigue viva</C>, <C id="cuatro-regimenes-de-memoria">El mismo programa con cuatro formas de liberar memoria</C>).
+
+## Ejercicios
+
+<Ejercicio id="leer-un-terreno" titulo="Un terreno en crudo" tipo="lapiz">
+
+En nuestro asignador, un terreno de 256 bytes contiene estas etiquetas. La primera columna es el byte donde están.
+
+| Byte | Etiqueta |
+| ---- | -------- |
+| 8    | 51       |
+| 56   | 66       |
+| 120  | 49       |
+| 168  | 82       |
+| 248  | 1        |
+
+Dibuja los bloques, di cuáles están ocupados y qué número hay en el byte 112. Después, di cómo queda el terreno si se libera el bloque que empieza en el 120.
+
+<Pista>
+
+El tamaño es la etiqueta sin sus cuatro bits de abajo. El 1 dice que el bloque está ocupado y el 2, que lo está el de delante.
+
+</Pista>
+
+<Solucion>
+
+El 51 es 48 + 2 + 1, un bloque ocupado de 48 bytes con el de delante ocupado. El 66 es 64 + 2, un hueco de 64. El 49 es 48 + 1, ocupado y con un hueco delante. El 82 es 80 + 2, un hueco de 80. En el 248 está la señal del final, y su 1 sin el 2 confirma que lo de delante está libre.
+
+`[48]  64  [48]  80`
+
+En el byte 112 empiezan los ocho últimos del hueco que va del 56 al 120. Es su pie, y vale 64.
+
+Al liberar el del 120, sus dos vecinos están libres y se juntan los tres. Queda un hueco de 64 + 48 + 80 = 192 bytes que empieza en el 56. Su etiqueta vale 192 + 2 = 194, y hay un 192 en el byte 240.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arreglarlo-sin-la-linea" titulo="Que baje sin trucos" tipo="instrumento">
+
+En la primera historia de «La línea que lo cambia todo» se piden un bloque de 24 bytes y cuatro grandes, y se libera primero el pequeño. El montón no baja.
+
+<Instrumento id="ins-quien-fija-la-cima" escena="una-linea-de-mas" />
+
+Sin añadir ningún `malloc`, busca un orden en el que liberar los cinco bloques para que el montón baje. Puedes liberar tú los que quieras antes de que lo haga el programa. ¿Cuántos bytes baja el final del montón?
+
+<Pista>
+
+Las tablas aparecen al liberar el primer bloque pequeño, y ese momento lo eliges tú.
+
+</Pista>
+
+<Solucion>
+
+Libera `p` el último. Mientras solo se liberan bloques grandes no hace falta ninguna caché, así que nada nuevo cae encima. Al soltar el cuarto, la cima pasa de 128 KiB y el final del montón baja de 311 296 a 135 168. Son 176 128 bytes. Las tablas nacen después, cuando se libera `p`, y ya no estorban a nadie.
+
+En un programa de verdad no se puede reordenar todo por esto. Sirve para entender por qué dos programas que liberan lo mismo acaban distintos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="crecer-en-el-sitio" titulo="Crecer sin mudarse" tipo="codigo">
+
+A nuestro asignador le falta `realloc`. Escribe `crecer(p, bytes)`, que devuelve un bloque con el contenido de `p` y sitio para `bytes`. Si el vecino de detrás está libre y entre los dos hay bastante, el bloque tiene que crecer donde está, sin copiar nada.
+
+<Pista>
+
+Sacar al vecino de la lista y sumar los tamaños es lo que ya hace `liberar`. Partir lo que sobre es lo que ya hace `pedir`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="asignador-por-dentro/crecer" archivo="asignador.c" region="crecer" />
+
+Cuando se absorbe al vecino hay que acordarse del siguiente a él, que tenía apuntado un hueco delante y ahora tiene un bloque ocupado. Si sobra trozo, el hueco nuevo está en ese sitio y la marca no cambia.
+
+<Codigo ejemplo="asignador-por-dentro/crecer" archivo="probar.c" region="main" />
+
+<Salida ejemplo="asignador-por-dentro/crecer" paso="probar" />
+
+La primera vez ha crecido en su sitio, y la segunda se ha tenido que mudar, porque detrás había un bloque vivo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-pico-de-la-noche" titulo="El pico de la noche" tipo="diseno">
+
+Un servicio escrito en C atiende peticiones con ocho hilos y ocupa 300 MB. Cada noche genera un informe con millones de objetos pequeños, sube a 2 GB y ya no baja hasta que alguien lo reinicia. Un detector de fugas dice que no hay ninguna. ¿Qué mirarías primero, y qué cambiarías?
+
+<Pista>
+
+Antes de cambiar nada, separa tres posibilidades. La memoria puede estar viva, puede estar en huecos o puede estar en otra arena.
+
+</Pista>
+
+<Solucion>
+
+Primero hay que saber dónde está la memoria. `malloc_info` y `mallinfo2` dicen cuánta hay pedida y cuánta en huecos. Si casi todo está en huecos, no es una fuga.
+
+Una prueba barata es llamar a `malloc_trim(0)` al terminar el informe. Si la memoria baja, estaba en páginas enteras sin usar, y puede que baste con dejar esa llamada ahí. Recorre todos los huecos, pero una vez al día se puede pagar. Las páginas que suelte habrá que volver a ponerlas la noche siguiente.
+
+Si baja poco, los huecos están salpicados de objetos vivos. Entonces conviene que el informe no comparta páginas con el resto del servicio. Se puede sacar a otro proceso, que devuelve todo al terminar, o darle una arena propia que se libere de golpe (<C id="arenas-pools-y-slabs">Asignadores con un propósito</C>).
+
+Fijar `M_MMAP_THRESHOLD` y `M_TRIM_THRESHOLD` con `mallopt` hace que dejen de moverse solos. Ayuda si los bloques grandes se quedan en el montón, y no arregla nada con millones de objetos pequeños.
+
+Quizá haya que dejarlo como está. Si la máquina tiene memoria de sobra y mañana hará falta la misma, devolverla y volver a pedirla es trabajo perdido.
+
+</Solucion>
+
+</Ejercicio>

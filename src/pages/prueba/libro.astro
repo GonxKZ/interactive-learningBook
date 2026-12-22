@@ -1,0 +1,138 @@
+---
+// Doble página de prueba del equipo Libro, para ver una lámina en su sitio. Las páginas de verdad son del equipo Página.
+import { guion } from '#contenido/laminas/lam-organizacion-de-la-dram/guion.ts';
+import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import tokens from '#ui/estilo/tokens.css?inline';
+import Levantable from '#ui/libro/Levantable.astro';
+import Senala from '#ui/libro/Senala.astro';
+---
+
+<!doctype html>
+<html lang="es" data-volumen="1">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>La memoria principal</title>
+    <PrecargaDeLetra />
+    <style is:inline set:html={tokens}></style>
+  </head>
+  <body>
+    <main class="pliego">
+      <p class="cabecera izquierda">Volumen I · La máquina</p>
+      <p class="cabecera derecha">La memoria principal</p>
+      <Levantable lamina={lamina} guion={guion} numero="7" />
+      <div class="texto">
+        <p>
+          Esta placa mide lo que un bolígrafo, se cambia con las manos y guarda dos gibibytes. En cada una de
+          sus 17&#8239;179&#8239;869&#8239;184 celdas hay un bit, y no hay manera de leer uno solo.
+        </p>
+        <p>
+          Todo entra y sale por los <Senala pieza="contacto">contactos</Senala> del borde, 120 por cada cara.
+          De ahí salen los <Senala pieza="canal/datos">cables de datos</Senala>, que son 64, y cada
+          <Senala pieza="chip">chip</Senala> se queda con ocho. Si escribes en memoria las ocho letras de
+          «Estratos», cada chip se lleva una.
+        </p>
+        <p>
+          Bajo la resina, el silicio está repartido en ocho <Senala pieza="banco">bancos</Senala>, y cada
+          banco en
+          <Senala pieza="tesela">teselas</Senala> de 512 celdas de lado. Para leer una celda se abre su
+          <Senala pieza="fila">fila</Senala> entera. Los <Senala pieza="condensador">condensadores</Senala> se
+          vacían en los cables, y al final de cada cable un <Senala pieza="amplificador">amplificador</Senala>{' '}
+          decide si aquello era un 1 o un 0.
+        </p>
+        <p>
+          Leer borra lo leído. Por eso la misma maniobra termina siempre escribiendo otra vez en las celdas lo
+          que había en ellas.
+        </p>
+      </div>
+      <p class="folio izquierda">112</p>
+      <p class="folio derecha">113</p>
+    </main>
+    <style is:global>
+      html {
+        background: light-dark(oklch(0.86 0.012 80), oklch(0.15 0.008 265));
+      }
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        display: grid;
+        place-items: center;
+      }
+      .pliego {
+        --margen: 3.25rem;
+        position: relative;
+        box-sizing: border-box;
+        inline-size: min(100vw - 3rem, 88rem, (100dvh - 2rem) * 1.52);
+        aspect-ratio: 1.52;
+        padding: 3.4rem var(--margen) 3rem;
+        display: grid;
+        grid-template:
+          'lamina lamina' auto
+          'texto relatos' minmax(0, 1fr)
+          'texto pie' auto / 1fr 1fr;
+        column-gap: calc(var(--margen) * 2);
+        background:
+          linear-gradient(
+            90deg,
+            transparent 44%,
+            oklch(0 0 0 / 0.05) 48.5%,
+            oklch(0 0 0 / 0.16) 50%,
+            oklch(0 0 0 / 0.05) 51.5%,
+            transparent 56%
+          ),
+          var(--papel);
+        box-shadow:
+          0 1px 2px oklch(0 0 0 / 0.2),
+          0 24px 60px -20px oklch(0 0 0 / 0.45);
+        color: var(--tinta);
+      }
+      .pliego .levantable {
+        display: contents;
+      }
+      .pliego .plancha {
+        grid-area: lamina;
+      }
+      .pliego .levantable figcaption {
+        grid-area: pie;
+        padding-block-start: 0.7rem;
+      }
+      .pliego .relatos {
+        grid-area: relatos;
+      }
+      .pliego .texto {
+        grid-area: texto;
+        columns: 2;
+        column-gap: 1.5rem;
+        font: 1rem / 1.5 var(--letra-prosa);
+        hyphens: auto;
+      }
+      .pliego .texto p {
+        margin: 0;
+      }
+      .pliego .texto p + p {
+        text-indent: 1.2em;
+      }
+      .cabecera,
+      .folio {
+        position: absolute;
+        margin: 0;
+        font: italic 0.875rem / 1 var(--letra-prosa);
+        color: var(--tinta-secundaria);
+      }
+      .cabecera {
+        inset-block-start: 1.6rem;
+      }
+      .folio {
+        inset-block-end: 1.3rem;
+        font-style: normal;
+      }
+      .izquierda {
+        inset-inline-start: 3.25rem;
+      }
+      .derecha {
+        inset-inline-end: 3.25rem;
+      }
+    </style>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+---
+/**
+ * Una lámina del libro.
+ *
+ * En reposo es un grabado con sus nombres escritos alrededor. Se toca una pieza, en el dibujo, en su nombre, en el
+ * hilo de paradas o en el texto, y el dibujo se levanta y va hasta ella; al lado se lee todo lo que se sabe de esa
+ * pieza. Sin JavaScript y en papel están el grabado, los nombres y los relatos de todas, uno detrás de otro.
+ */
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { camaraDeEstampa, proyectar } from '#dominio/grabado/geometria.ts';
+import { grabar } from '#dominio/grabado/grabar.ts';
+import { estampaDe } from '#dominio/libro/recorrido.ts';
+import type { Guion } from '#dominio/libro/recorrido.ts';
+import { relatoDe } from '#dominio/libro/relato.ts';
+import './estampa.css';
+import './levantable.css';
+import Relato from './Relato.astro';
+
+interface Props {
+  readonly lamina: Lamina;
+  readonly guion: Guion;
+  readonly numero: string;
+  readonly ancho?: number;
+  readonly alto?: number;
+}
+
+const { lamina, guion, numero, ancho = 1240, alto = 470 } = Astro.props;
+const relatos = guion.paradas.map(({ pieza }) => relatoDe(lamina, pieza, guion.cuenta));
+const tocables = new Set(guion.paradas.map(({ pieza }) => pieza));
+const montaje = estampaDe(guion);
+const { svg } = grabar(montaje, {
+  ancho,
+  alto,
+  titulo: `${lamina.titulo}. ${relatos[0]?.pieza.queEs ?? ''}`,
+});
+
+const camara = camaraDeEstampa(montaje.pose, ancho, alto);
+const nombres = guion.paradas.flatMap(({ pieza, rotulo }, i) => {
+  if (rotulo === undefined) return [];
+  const [ax, ay] = proyectar(camara, rotulo.senala);
+  const [x, y] = [(rotulo.en[0] / 100) * ancho, (rotulo.en[1] / 100) * alto];
+  return [{ pieza, numero: i + 1, nombre: relatos[i]?.pieza.nombre ?? '', x, y, ax, ay }];
+});
+---
+
+<figure class="levantable" data-lamina={lamina.id} style={`--ancho: ${ancho}; --alto: ${alto}`}>
+  <div class="plancha" data-tocable>
+    <Fragment set:html={svg} />
+    <svg class="lineas" viewBox={`0 0 ${ancho} ${alto}`} aria-hidden="true">
+      {nombres.map(({ x, y, ax, ay }) => {
+        const d = `M${ax} ${ay}L${x} ${y}`;
+        return (
+          <g>
+            <path class="halo" d={d} />
+            <path class="trazo" d={d} />
+            <circle cx={ax} cy={ay} r="2.6" />
+          </g>
+        );
+      })}
+    </svg>
+    {nombres.map(({ pieza, nombre, x, y, ay }) => (
+      <button
+        type="button"
+        class:list={['nombre', y < ay ? 'arriba' : 'abajo']}
+        data-senala={pieza}
+        style={`left: ${(x / ancho) * 100}%; top: ${(y / alto) * 100}%`}
+      >
+        {nombre}
+      </button>
+    ))}
+  </div>
+  <figcaption>
+    <p class="titulo">
+      <b>Lámina {numero}.</b> {lamina.titulo}.
+    </p>
+    <ol class="hilo-de-paradas" aria-label="Paradas de la lámina">
+      {relatos.map(({ pieza }) => (
+        <li>
+          <button type="button" data-senala={pieza.id}>
+            {pieza.nombre}
+          </button>
+        </li>
+      ))}
+    </ol>
+  </figcaption>
+  <div class="relatos">
+    {relatos.map((relato, i) => (
+      <Relato relato={relato} numero={i + 1} tocables={tocables} />
+    ))}
+    <button type="button" class="vuelta" hidden aria-label="Seguir leyendo sobre esta pieza"></button>
+  </div>
+</figure>
+
+<script>
+  import { prepararLevantables } from './levantable.ts';
+  prepararLevantables();
+</script>

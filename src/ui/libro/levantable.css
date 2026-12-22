@@ -1,0 +1,361 @@
+/*
+ * Una lámina dentro de la página: el grabado con sus nombres, el pie con el hilo de paradas y los relatos.
+ * Todo es letra de imprenta. No hay botones con forma de botón: lo que se toca es la pieza o su nombre.
+ */
+@layer componentes {
+  .levantable {
+    margin: 0;
+    color: var(--tinta);
+    font-family: var(--letra-prosa);
+  }
+
+  .levantable button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+
+  /* — El grabado ——————————————————————————————————————————————— */
+  .levantable .plancha {
+    position: relative;
+    aspect-ratio: var(--ancho) / var(--alto);
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  /* Con el dibujo en el aire manda el lienzo. La estampa sigue ahí para quien imprima. */
+  .levantable[data-levantada] :is(.estampa, .plancha .lineas, .plancha .nombre) {
+    visibility: hidden;
+  }
+
+  .levantable[data-levantada] .plancha {
+    cursor: grab;
+  }
+
+  .levantable .estampa g[data-pieza] {
+    transition: translate 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
+    cursor: pointer;
+  }
+
+  /* Al pasar por encima, la pieza se mueve un pelo: se puede coger. */
+  .levantable .estampa g[data-encendida]:not([data-pieza='modulo']) {
+    translate: -6px -22px;
+  }
+
+  .levantable .estampa g[data-encendida] :is(.a, .c) {
+    stroke: var(--acento);
+  }
+
+  .lineas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+  }
+
+  .lineas .halo {
+    stroke: var(--papel);
+    stroke-width: 4;
+  }
+
+  .lineas .trazo {
+    stroke: var(--tinta);
+    stroke-width: 0.8;
+  }
+
+  .lineas circle {
+    fill: var(--tinta);
+    stroke: var(--papel);
+    stroke-width: 1.4;
+  }
+
+  .levantable .plancha .nombre {
+    position: absolute;
+    translate: -50% -100%;
+    padding: 0.35em 0.5em 0.15em;
+    font: italic var(--cuerpo-prosa) / 1.1 var(--letra-prosa);
+    white-space: nowrap;
+  }
+
+  .levantable .plancha .nombre.abajo {
+    translate: -50% 0;
+    padding-block: 0.15em 0.35em;
+  }
+
+  .levantable .nombre:is(:hover, :focus-visible) {
+    color: var(--acento);
+  }
+
+  /* — El pie: título y hilo de paradas ————————————————————————————— */
+  .levantable .titulo {
+    margin: 0 0 0.4em;
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.4;
+  }
+
+  .levantable .titulo b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .hilo-de-paradas {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: parada;
+    font: var(--cuerpo-interfaz) / 1.5 var(--letra-prosa);
+    color: var(--tinta-secundaria);
+  }
+
+  .hilo-de-paradas li {
+    counter-increment: parada;
+  }
+
+  /* El hilo que las une. */
+  .hilo-de-paradas li + li::before {
+    content: '';
+    display: inline-block;
+    inline-size: 1.4em;
+    margin-inline: 0.45em;
+    border-block-start: 1px solid var(--linea-firme);
+    vertical-align: middle;
+  }
+
+  .hilo-de-paradas button::before {
+    content: counter(parada) '\2009';
+    font-size: 0.8em;
+    color: var(--tinta-tenue);
+  }
+
+  .hilo-de-paradas button:is(:hover, :focus-visible) {
+    color: var(--acento);
+  }
+
+  .hilo-de-paradas button[aria-current] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El relato de cada pieza ——————————————————————————————————— */
+  .relato {
+    --cuerpo: 0.9375rem;
+    font: var(--cuerpo) / 1.42 var(--letra-prosa);
+    hyphens: auto;
+  }
+
+  .relato :is(p, ul, h3, h4, dl) {
+    margin: 0;
+  }
+
+  .relato p + p {
+    text-indent: 1.2em;
+  }
+
+  .relato h3 {
+    margin-block-end: 0.35em;
+    font: var(--peso-normal) var(--titulo-2) / 1.05 var(--letra-prosa);
+    break-after: avoid;
+    hyphens: none;
+  }
+
+  .relato h3 .numero {
+    color: var(--acento);
+    font-size: 0.62em;
+    vertical-align: 0.42em;
+  }
+
+  .relato h3 i {
+    color: var(--tinta-tenue);
+    font-size: 0.6em;
+  }
+
+  .relato h4 {
+    margin-block-start: 0.7em;
+    font: italic var(--peso-normal) 1.0625rem / 1.3 var(--letra-prosa);
+    color: var(--acento);
+    break-after: avoid;
+  }
+
+  .relato ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .relato li {
+    padding-inline-start: 1.2em;
+    text-indent: -1.2em;
+  }
+
+  .relato b {
+    font-weight: var(--peso-normal);
+  }
+
+  .relato dl {
+    margin-block-start: 0.7em;
+    border-block: var(--trazo) solid var(--linea-firme);
+    font-size: 0.93em;
+    break-inside: avoid;
+  }
+
+  .relato dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    padding-block: 0.12em;
+  }
+
+  .relato dl div + div {
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  .relato dd {
+    margin: 0;
+    text-align: end;
+  }
+
+  .relato dd small {
+    display: block;
+    color: var(--tinta-tenue);
+    font-size: 0.86em;
+  }
+
+  [data-senala].palabra {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline 1px var(--acento);
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+
+  [data-senala].palabra:is(:hover, :focus-visible) {
+    color: var(--acento);
+  }
+
+  /* Con JavaScript se lee uno cada vez, en columnas del alto que haya. Lo que no cabe, a la vuelta. */
+  .levantable[data-viva] .relatos {
+    position: relative;
+    min-block-size: 0;
+  }
+
+  .levantable[data-viva] .relato {
+    position: absolute;
+    inset: 0;
+    columns: var(--columnas, 2);
+    column-gap: var(--e5);
+    column-fill: auto;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .levantable[data-viva] .relato[data-presente] {
+    visibility: visible;
+  }
+
+  /* Una esquina doblada: hay más por detrás. */
+  .levantable .vuelta {
+    position: absolute;
+    inset-block-end: -0.4rem;
+    inset-inline-end: -0.4rem;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    background: linear-gradient(135deg, transparent 58%, var(--linea) 58% 60%, var(--papel-hundido) 60% 100%);
+    transition: scale 160ms;
+    transform-origin: 100% 100%;
+  }
+
+  .levantable .vuelta:is(:hover, :focus-visible) {
+    scale: 1.25;
+  }
+
+  /* — En el aire —————————————————————————————————————————————— */
+  .capa-de-lamina {
+    --cerca: 0;
+    position: absolute;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .capa-de-lamina .marco {
+    position: absolute;
+    inset: 0;
+  }
+
+  /*
+   * Entero, el dibujo puede volar por encima de la página. De cerca se queda en su sitio y se funde en el papel antes
+   * de llegar al texto y al borde del libro. El lienzo sobresale 0,3 veces la lámina por cada lado.
+   */
+  .capa-de-lamina canvas {
+    --y: calc(18.75% * var(--cerca));
+    --x: calc(var(--borde-x, 0px) * var(--cerca));
+    mask-image:
+      linear-gradient(
+        transparent var(--y),
+        #000 calc(var(--y) + 6% * var(--cerca)),
+        #000 calc(100% - var(--y) - 7% * var(--cerca)),
+        transparent calc(100% - var(--y) - 0.5% * var(--cerca))
+      ),
+      linear-gradient(
+        90deg,
+        transparent var(--x),
+        #000 calc(var(--x) + 5% * var(--cerca)),
+        #000 calc(100% - var(--x) - 5% * var(--cerca)),
+        transparent calc(100% - var(--x))
+      );
+    mask-composite: intersect;
+  }
+
+  .capa-de-lamina .lineas .trazo,
+  .capa-de-lamina .lineas circle {
+    stroke-width: 1;
+  }
+
+  .capa-de-lamina .rotulo {
+    position: absolute;
+    inset: 0 auto auto 0;
+    margin: 0;
+    padding-block-end: 0.12em;
+    color: var(--tinta);
+    font: italic clamp(1.375rem, 1rem + 1.2vw, 2rem) / 1.1 var(--letra-prosa);
+    white-space: nowrap;
+    text-shadow:
+      0 0 3px var(--papel),
+      0 0 3px var(--papel),
+      0 0 8px var(--papel);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .levantable .estampa g[data-pieza],
+    .levantable .vuelta {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .capa-de-lamina,
+    .levantable .vuelta {
+      display: none;
+    }
+
+    .levantable :is(.estampa, .plancha .lineas, .plancha .nombre) {
+      visibility: visible;
+    }
+
+    .levantable[data-viva] .relato {
+      position: static;
+      visibility: visible;
+      overflow: visible;
+    }
+  }
+}

@@ -312,7 +312,7 @@ function laRed(estado: Estado): PiezaViva {
       },
       { nombre: 'Copias invalidadas', valor: numeroEscrito(cuentas.invalidadas), categoria: 'ilustracion' },
       {
-        nombre: 'Peticiones por compartición falsa',
+        nombre: 'Copias pedidas otra vez por la variable de al lado',
         valor: numeroEscrito(cuentas.falsas),
         categoria: 'ilustracion',
       },
@@ -389,7 +389,7 @@ function laMemoria(estado: Estado): PiezaViva {
         categoria: 'ilustracion',
       },
       {
-        nombre: 'Líneas que ha recibido',
+        nombre: 'Líneas que ha recibido, traigan algo nuevo o no',
         valor: numeroEscrito(cuentas.aLaMemoria),
         categoria: 'ilustracion',
       },
@@ -464,7 +464,8 @@ function enPalabrasPropia(
   columna: Columna,
 ): string {
   if (mensaje !== null) {
-    const destino = siEstaSola === undefined ? queda : `${queda}, o a ${siEstaSola} si nadie más la tiene`;
+    const destino =
+      siEstaSola === undefined ? queda : `${queda}, o a ${siEstaSola} si la memoria dice que es la única`;
     if (columna === 'echar') return `Manda ${mensaje}${conLaLinea ? ' con la línea' : ''}`;
     return `Pide ${mensaje} y pasa a ${destino}`;
   }
@@ -527,15 +528,19 @@ function laTabla(estado: Estado, trozos: readonly string[]): PiezaViva | null {
   }
   const columna = [...PROPIOS, ...AJENOS].find((otra) => otra.toLowerCase() === cual);
   if (columna === undefined) return null;
+  // En sus tablas, el libro junta con PutM las devoluciones de E y de O, y lo avisa. Aquí van separadas.
+  const separada = columna === 'echar' && (fila === 'E' || fila === 'O');
   return {
     id: idDeCasilla({ estado: fila, columna }),
     padre: id,
     nombre: COLUMNAS[columna],
     valor: enPalabras(protocolo, fila, columna),
-    explicacion: `Lo que hace una caché que tiene la línea en ${fila}. Vale para cualquier núcleo y cualquier línea.`,
+    explicacion: `Lo que hace una caché que tiene la línea en ${fila}. Vale para cualquier núcleo y cualquier línea.${
+      separada ? ' El libro junta aquí esta devolución con PutM para que la tabla sea más corta.' : ''
+    }`,
     partes: [],
     relaciones: [],
-    cita,
+    cita: separada ? { recurso: PRIMER, lugar: 'tabla 6.4, p. 102' } : cita,
   };
 }
 

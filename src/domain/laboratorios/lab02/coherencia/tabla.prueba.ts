@@ -2,7 +2,8 @@
  * La tabla del motor contra las del libro de Nagarajan, Sorin, Hill y Wood (2020).
  *
  * Aquí está escrita otra vez, casilla a casilla, leyendo las suyas: qué se manda, a quién y en qué estado se
- * queda. De las del bus se toman solo las filas de los estados en los que una línea puede quedarse.
+ * queda. De las del bus se toman solo las filas de los estados en los que una línea puede quedarse. Al echar una
+ * línea en E o en O sus tablas ponen PutM, y aquí van los nombres de su tabla 6.4, PutE y PutO.
  */
 import { describe, expect, it } from 'vitest';
 import { AJENOS, PROPIOS, TABLAS, estaSola, estadosDe, filaDe, responde, sePuedeLeer } from './tabla.ts';
@@ -25,7 +26,7 @@ const escrita = (protocolo: Protocolo): readonly (readonly string[])[] =>
     ];
   });
 
-describe('la tabla de cada protocolo es la del libro', () => {
+describe('la tabla de cada protocolo es la del libro, con PutE y PutO aparte de PutM', () => {
   // Estado, el núcleo lee, escribe, hace falta el sitio, GetS de otro, GetM de otro.
   it('MSI: tabla 7.5', () => {
     expect(escrita('msi')).toEqual([

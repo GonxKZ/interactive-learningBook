@@ -6,6 +6,9 @@
  * (2020), tablas 7.5 (MSI), 7.11 (MESI), 7.14 (el estado O) y 8.3 (MESI con directorio). Aquí cada petición
  * acaba antes de que empiece la siguiente, así que no hacen falta sus estados de paso. El libro no trae una
  * tabla con los cinco estados: MOESI junta la fila de E de la 7.11 con las de M y O de la 7.14.
+ *
+ * Hay dos casillas que no son las suyas. Al echar una línea en E o en O, sus tablas mandan PutM para ser más
+ * cortas (§7.3.3 y §7.4.3). Aquí mandan PutE y PutO, dos mensajes de la tabla 6.4 del mismo libro.
  */
 
 export const PROTOCOLOS = ['msi', 'mesi', 'moesi', 'directorio'] as const;

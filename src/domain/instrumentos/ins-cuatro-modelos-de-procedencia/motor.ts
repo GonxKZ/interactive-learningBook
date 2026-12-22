@@ -61,7 +61,11 @@ export function enC(instruccion: Instruccion): string {
       return `${instruccion.en} = (int *)${instruccion.de};`;
     case 'lee':
       return `printf("%d\\n", *${instruccion.por});`;
-    default:
+    case 'toma':
+    case 'avanza':
+    case 'pone':
+    case 'calcula':
+    case 'escribe':
       return `${escribirInstruccion(instruccion)};`;
   }
 }

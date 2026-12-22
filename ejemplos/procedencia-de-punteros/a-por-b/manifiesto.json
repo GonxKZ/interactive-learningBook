@@ -1,0 +1,33 @@
+{
+  "id": "procedencia-de-punteros/a-por-b",
+  "titulo": "Un entero por otro que vale lo mismo",
+  "archivos": [
+    "con-a.c",
+    "con-b.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "titulo": "Los dos con GCC y -O2",
+      "orden": "for f in con-a con-b; do gcc -std=c23 -O2 $f.c -o p && echo \"$f.c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con-a.c: y=2 *p=11\ncon-b.c: y=11 *p=11"
+        }
+      }
+    },
+    {
+      "id": "volcado",
+      "titulo": "La escritura del 11 después de optimizar",
+      "orden": "for f in con-a con-b; do echo \"$f.c\" && gcc -std=c23 -O2 -fdump-tree-optimized=- -c $f.c -o $f.o | grep '= 11;'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MEM[(int *)&x + 4B] = 11;"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

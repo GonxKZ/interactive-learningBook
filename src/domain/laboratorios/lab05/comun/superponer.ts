@@ -174,6 +174,29 @@ function llenarHueco(molde: Extract<Tipo, { clase: 'parametro' }>, tipo: Tipo, e
   });
 }
 
+/**
+ * Lo mismo, si debajo hay un array al que se le va a ligar una referencia. Un puntero suelto se puede convertir
+ * en otro con más `const` por dentro, y los de un array no: tendría que cambiar el array entero ([temp.deduct.call]
+ * ¶4.2). Por fuera de sus elementos sí se puede añadir uno, porque entonces es la referencia la que lo pide.
+ */
+export function sinConvertirElementos(puesta: CapaPuesta, tipo: Tipo): CapaPuesta {
+  if (tipo.clase !== 'array') return puesta;
+  const cerrar = (capa: CapaPuesta, porDentro: boolean): CapaPuesta => {
+    if (porDentro && capa.pideMas.length > 0)
+      return {
+        ...capa,
+        encaje: 'choca',
+        porque: `El molde pide además ${enLista(capa.pideMas)}. A un puntero suelto se le podría añadir al convertirlo, y los que hay dentro de un array no se convierten.`,
+        regla: '[temp.deduct.call] ¶4.2',
+        respuestas: [],
+        dentro: [],
+      };
+    const esElArray = capa.debajo.startsWith('[');
+    return { ...capa, dentro: capa.dentro.map((una) => cerrar(una, porDentro || !esElArray)) };
+  };
+  return cerrar(puesta, false);
+}
+
 function sinHuecos(molde: Tipo, tipo: Tipo, exacto: boolean): CapaPuesta {
   const datos = { molde: escribirTipo(molde), debajo: escribirTipo(tipo) };
   if (datos.molde === datos.debajo)

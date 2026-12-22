@@ -19,7 +19,7 @@ import { desglosar, escribirValor, huecosDe, mismoValor, rellenar } from './huec
 import type { Biblioteca, Hueco, Valor, Valores } from './huecos.ts';
 import { escribirParametro, ponerEnLosParametros } from './moldes.ts';
 import type { Molde, ParametroDeMolde } from './moldes.ts';
-import { dondeChoca, enPaquete, respuestasDe, superponer } from './superponer.ts';
+import { dondeChoca, enPaquete, respuestasDe, sinConvertirElementos, superponer } from './superponer.ts';
 import type { CapaPuesta } from './superponer.ts';
 import type { Taller } from './taller.ts';
 import { calificar, cvDe, escribirTipo, esVoid, mismoTipo, sinCv } from './tipos.ts';
@@ -275,10 +275,13 @@ class Emparejador {
       tipo: operando.tipo,
       ...listos,
       puesta: conHuecos
-        ? superponer(listos.moldeListo, listos.tipoListo, {
-            huecos: this.huecos,
-            leerArgumento: this.taller.leerCon([...this.huecos.values()]),
-          })
+        ? sinConvertirElementos(
+            superponer(listos.moldeListo, listos.tipoListo, {
+              huecos: this.huecos,
+              leerArgumento: this.taller.leerCon([...this.huecos.values()]),
+            }),
+            listos.tipoListo,
+          )
         : null,
     };
   }

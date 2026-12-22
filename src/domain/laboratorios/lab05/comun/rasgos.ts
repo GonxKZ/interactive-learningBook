@@ -109,6 +109,7 @@ export function preguntar(nombre: string, argumentos: readonly Valor[]): Respond
       suyo.clase === 'puntero' ||
       // Un array y una función llegan a la comparación como punteros.
       suyo.clase === 'funcion' ||
+      suyo.clase === 'array' ||
       (cual === 'equality_comparable' && suyo.clase === 'miembro');
     return {
       cumple,

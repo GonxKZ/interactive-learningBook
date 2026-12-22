@@ -288,6 +288,14 @@ describe('defectos de lo escrito', () => {
     ]);
   });
 
+  test('un listado que se calla cómo acaba el programa', () => {
+    const listado = { ejemplo: 'cap/nota', archivo: 'nota.c' };
+    expect(defectosDe(aparicion('Codigo', { ...listado, sinDesenlace: true }))).toEqual([]);
+    expect(defectosDe(aparicion('Codigo', { ...listado, sinDesenlace: 'sí' }))).toEqual([
+      '7: <Codigo> espera un sí o un no en «sinDesenlace» · Escríbelo solo, sin valor: sinDesenlace',
+    ]);
+  });
+
   test('un ejercicio de una clase que no existe', () => {
     expect(defectosDe(aparicion('Ejercicio', { id: 'e', titulo: 'E', tipo: 'test' }))).toEqual([
       '7: <Ejercicio> no admite «test» en «tipo» · Usa uno de estos valores: lapiz, instrumento, codigo, diseno',

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Montaje, Pose, Solido, V3 } from '../montaje/montaje.ts';
 import { area, camaraDeEstampa, desdeElOjo, estaDentro, proyectar } from './geometria.ts';
 import type { Punto } from './geometria.ts';
+import { vistaDe } from './_pruebas/mirar.ts';
 import { grabar } from './grabar.ts';
 import { TINTAS, tonoDeLuz, tonoFinal } from './rayado.ts';
 
@@ -56,7 +57,7 @@ function leer(d: string): readonly (readonly Punto[])[] {
 }
 
 const trazosDe = (svg: string): readonly Trazo[] =>
-  [...svg.matchAll(/<path class="([^"]+)"([^>]*?) d="([^"]*)"\/>/gu)].map(
+  [...svg.matchAll(/<path class="([^"]+)"([^>]*?) d="([^"]*)"[^>]*\/>/gu)].map(
     ([, clase = '', atributos = '', d = '']) => ({
       clase,
       atributos,
@@ -198,6 +199,41 @@ describe('lo que tapa a lo que tiene detrás', () => {
     ]);
   });
 
+  it('un vaso vacío enseña lo que lleva dentro, y uno lleno lo guarda', () => {
+    const vaso: Solido = {
+      id: 'vaso',
+      pieza: 'vaso',
+      forma: 'vaso',
+      en: [0, 0, 0],
+      mide: [12, 4, 12],
+      pared: 0.4,
+      material: 'carton',
+    };
+    const dentro = caja('dentro', [0, 0.4, 0], [3, 2, 3]);
+    const abierto = orden(estampar([vaso, dentro]).svg);
+    // Por detrás va lo del fondo de la pared, y por delante, lo que tapa al dado.
+    expect(abierto).toContain('dentro');
+    expect([abierto.at(0), abierto.at(-1)]).toEqual(['vaso', 'vaso']);
+    expect(orden(estampar([{ ...vaso, lleno: 1 }, dentro]).svg)).toEqual(['vaso']);
+  });
+
+  it('la pared de un vaso vacío se raya con anillos, como la de uno lleno', () => {
+    const vaso: Solido = {
+      id: 'vaso',
+      forma: 'vaso',
+      en: [0, -4, 0],
+      mide: [8, 8, 8],
+      pared: 0.3,
+      material: 'electrodo',
+    };
+    // De frente, un anillo es una línea tumbada; una arista de la pared iría de pie.
+    const rayas = deClase(estampar([vaso], { ...pose, altura: 0 }).svg, 'r').flatMap(({ lineas }) => lineas);
+    expect(rayas.length).toBeGreaterThan(50);
+    const recorren = (eje: 0 | 1): number =>
+      rayas.reduce((n, [a = [0, 0], b = [0, 0]]) => n + Math.abs(b[eje] - a[eje]), 0);
+    expect(recorren(1)).toBeLessThan(recorren(0) * 0.25);
+  });
+
   it('las que no se pisan van juntas, con sus copias en un solo grupo', () => {
     const fichas = caja('fichas', [-9, 0, 0], [2, 1, 2], { copias: { cuantas: [4, 1, 1], paso: [6, 1, 1] } });
     const { svg } = estampar([fichas]);
@@ -227,6 +263,14 @@ describe('las sombras', () => {
     expect(sombra([suelo])).toEqual([]);
     expect(sombra([suelo, { ...dado, material: 'vidrio' }])).toEqual([]);
     expect(sombra([suelo, caja('sotano', [0, -8, 0], [5, 5, 5])])).toEqual([]);
+  });
+
+  it('lo que atraviesa el suelo echa la misma sombra que lo que asoma de él', () => {
+    const poste = (y: number, alto: number) => sombra([suelo, caja('poste', [0, y, 0], [5, alto, 5])]);
+    const [entera = []] = poste(0, 5);
+    const [asomada = []] = poste(-4, 9);
+    expect(Math.abs(area(entera))).toBeGreaterThan(500);
+    expect(Math.abs(area(asomada))).toBeCloseTo(Math.abs(area(entera)), 0);
   });
 
   it('no se salen de la cara en la que caen', () => {
@@ -369,8 +413,11 @@ it('una hoja con una ventana deja ver lo que hay detrás', () => {
       ],
     },
   };
-  const { svg } = estampar([hoja, caja('debajo', [0, 0, 0], [2, 1, 2])], { ...pose, altura: 80 });
-  expect([...svg.matchAll(/data-pieza="([^"]+)"/gu)].map(([, pieza]) => pieza)).toEqual(['debajo', 'hoja']);
+  const desde: Pose = { ...pose, altura: 80 };
+  const seVe = vistaDe(estampar([hoja, caja('debajo', [0, 0, 0], [2, 1, 2])], desde).svg);
+  const c = camaraDeEstampa(desde, ANCHO, ALTO);
+  expect(seVe(proyectar(c, [0, 1, 0]))).toBe('debajo');
+  expect(seVe(proyectar(c, [6.5, 6.1, 0]))).toBe('hoja');
 });
 
 describe('la estampa de referencia', () => {
@@ -468,7 +515,7 @@ describe('la estampa de referencia', () => {
   );
   /** Para poder abrirla y mirarla, con la tinta que le pone el libro. */
   const TINTA = `<style>
-.f,.p{fill:#faf9f5}.p{stroke:none;opacity:0}.c,.a{fill:none;stroke:#1f2328;stroke-linejoin:round}
+.f,.p{fill:#faf9f5}.p{stroke:none;opacity:0}.f[stroke-width]{stroke:#1f2328}.c,.a{fill:none;stroke:#1f2328;stroke-linejoin:round}
 .r{fill:none;stroke:#1f2328;stroke-width:calc(min(var(--t),.62)*var(--s)*10px)}
 .t{fill:#2f7d4f}.i{font:italic 1000px serif}.claro{fill:#faf9f5}.acento{fill:#2f7d4f}
 </style>`;
@@ -480,7 +527,7 @@ describe('la estampa de referencia', () => {
     await expect(`${suelta.replaceAll('<g', '\n<g').replaceAll('<path', '\n<path')}\n`).toMatchFileSnapshot(
       './_pruebas/estampa.svg',
     );
-    expect(trazos).toMatchInlineSnapshot(`1746`);
+    expect(trazos).toMatchInlineSnapshot(`2178`);
     expect(silueta).toHaveLength(9);
   });
 });

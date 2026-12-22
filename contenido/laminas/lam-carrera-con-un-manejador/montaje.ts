@@ -37,7 +37,7 @@ export interface EstadoDeLaCarrera {
 }
 
 /** El montaje antes de empezar. */
-export const INICIAL: EstadoDeLaCarrera = {
+export const REPOSO: EstadoDeLaCarrera = {
   total: [],
   r0: 'lo de antes',
   r2: null,
@@ -95,7 +95,7 @@ const seguidos =
     pasos.reduce((antes, paso) => paso(antes), estado);
 
 const contar = (...pasos: readonly Paso[]): readonly EstadoDeLaCarrera[] =>
-  pasos.map((_, i) => seguidos(...pasos.slice(0, i + 1))(INICIAL));
+  pasos.map((_, i) => seguidos(...pasos.slice(0, i + 1))(REPOSO));
 
 const igual: Paso = (estado) => estado;
 const entera = seguidos(avisar, entrar, sumarEnElManejador);
@@ -121,6 +121,13 @@ export const HISTORIAS: Readonly<Record<string, readonly EstadoDeLaCarrera[]>> =
     seguidos(entrar, sumarEnElManejador),
   ),
 };
+
+/** Cómo está en el paso `paso`, contado desde 0, de un recorrido de la lámina. */
+export function estadoDelPaso(recorrido: string, paso: number): EstadoDeLaCarrera {
+  const estado = HISTORIAS[recorrido]?.[paso];
+  if (estado === undefined) throw new RangeError(`La carrera no tiene el paso ${paso} de «${recorrido}»`);
+  return estado;
+}
 
 /* ---- El dibujo. Delante, el programa; detrás de la puerta, el manejador; al fondo, los números ---- */
 
@@ -154,6 +161,8 @@ const MANEJADOR: readonly [ancho: number, fondo: number] = [7.6, 4.4];
 /** Lo que se aparta el resto del programa cuando el manejador se mete en medio. */
 const ABERTURA = MANEJADOR[0] + ENTRE_INSTRUCCIONES;
 const LARGO = INSTRUCCIONES.length * PASO;
+/** Le cabe el programa abierto, y a la derecha queda sitio para su nombre. */
+const LARGO_DE_LA_TIRA = LARGO + ABERTURA + 2.6;
 /** Dónde empieza el programa. Está centrado, y al abrirse se va hacia los dos lados. */
 const principioDe = ({ guardada }: EstadoDeLaCarrera): number =>
   -(LARGO + (guardada === null ? 0 : ABERTURA)) / 2;
@@ -185,11 +194,11 @@ function programa(estado: EstadoDeLaCarrera): readonly Solido[] {
       pieza: 'programa',
       forma: 'caja',
       en: [0, SUELO, TIRA_Z],
-      mide: [LARGO + ABERTURA + 1.6, CARTON, 6.4],
+      mide: [LARGO_DE_LA_TIRA, CARTON, 6.4],
       material: 'carton',
       aparte: [0, 1, 0],
       turno: 0.9,
-      impresos: [codigo('main', [0, 2.6], 0.7)],
+      impresos: [codigo('main', [LARGO_DE_LA_TIRA / 2 - 2, 2.6], 0.7)],
     },
     {
       id: 'hueco',
@@ -198,7 +207,7 @@ function programa(estado: EstadoDeLaCarrera): readonly Solido[] {
       en: [(desde + hasta) / 2, SUELO + CARTON, TIRA_Z - 0.4],
       mide: [hasta - desde, RESALTE, 4.8],
       material: 'papel',
-      tono: -0.3,
+      tono: -0.6,
       luz: seCuela(estado) && viaje !== 'a-r0' ? 0.6 : 0,
       aparte: [0, 2, 0],
       turno: 0.7,
@@ -230,7 +239,7 @@ function programa(estado: EstadoDeLaCarrera): readonly Solido[] {
       en: [
         bordeDe(hechas, estado) - ENTRE_INSTRUCCIONES / 2 - (guardada === null ? 0 : ABERTURA),
         SUELO + CARTON,
-        TIRA_Z + 2.4,
+        TIRA_Z + 2.65,
       ],
       mide: [0.7, 0.5, 0.7],
       material: 'cobre',
@@ -273,7 +282,8 @@ const fichas = (
 
 /* El manejador. */
 
-const ESPERA: V3 = [-3.5, SUELO, -0.6];
+/** Detrás de la puerta, lo bastante lejos para que cerrada no le tape el nombre. */
+const ESPERA: V3 = [-3.5, SUELO, -1.6];
 const TURNO_DEL_FONDO = 0.5;
 /** Lo que sube el fondo. Los tres pasos del manejador suben igual, y el hilo que va de ellos a `total` no se suelta. */
 const SUBE: V3 = [0, 3, 0];
@@ -320,7 +330,7 @@ function manejador(estado: EstadoDeLaCarrera): readonly Solido[] {
       id: 'mastil',
       pieza: 'manejador',
       forma: 'cilindro',
-      en: [ESPERA[0] - 5.4, SUELO, ESPERA[2]],
+      en: [ESPERA[0] - 6.4, SUELO, ESPERA[2]],
       mide: [0.16, 3, 0.16],
       material: 'papel',
       aparte: [0, 2, 0],
@@ -330,7 +340,7 @@ function manejador(estado: EstadoDeLaCarrera): readonly Solido[] {
       id: 'aviso',
       pieza: 'manejador',
       forma: 'caja',
-      en: [ESPERA[0] - 4.5, SUELO + (estado.pendiente ? 2 : 0.2), ESPERA[2]],
+      en: [ESPERA[0] - 5.5, SUELO + (estado.pendiente ? 2 : 0.2), ESPERA[2]],
       mide: [1.6, 0.9, 0.08],
       material: 'papel',
       luz: estado.pendiente ? 1 : 0,
@@ -468,7 +478,8 @@ function hilo(estado: EstadoDeLaCarrera): readonly Solido[] {
       pieza: 'suma-del-manejador',
       en: [xManejador + 2.4, yManejador + 2 * HOJA, zManejador - 0.6],
       hasta: [SITIO.total + borde, y, FONDO_Z + 1],
-      arco: 5,
+      // Bajo, para que no cruce por delante de R0.
+      arco: 2,
     },
   };
   const { pieza, en, hasta, arco } = CAMINOS[viaje];
@@ -495,7 +506,7 @@ const laPuerta = ({ primask }: EstadoDeLaCarrera): Solido => ({
   forma: 'caja',
   // Cerrada se levanta entre el manejador y el programa. Abierta es un listón en el suelo.
   en: [0, SUELO, 3.4],
-  mide: [LARGO + ABERTURA + 1.6, primask === 1 ? 2.6 : 0.3, 0.4],
+  mide: [LARGO_DE_LA_TIRA, primask === 1 ? 2.6 : 0.3, 0.4],
   material: 'papel',
   luz: primask,
   aparte: [0, 1, 0],

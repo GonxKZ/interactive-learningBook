@@ -4,8 +4,9 @@ import lamina from '#contenido/laminas/lam-carrera-con-un-manejador/lamina.ts';
 import {
   avisar,
   entrar,
+  estadoDelPaso,
   HISTORIAS,
-  INICIAL,
+  REPOSO,
   INSTRUCCIONES,
   montaje,
   salir,
@@ -24,10 +25,10 @@ const nombres = (estado: EstadoDeLaCarrera): readonly string[] => montaje(estado
 const rotulos = (estado: EstadoDeLaCarrera, id: string): readonly string[] =>
   solido(estado, id)?.impresos?.map(({ texto }) => texto) ?? [];
 const historia = (id: string): readonly EstadoDeLaCarrera[] => HISTORIAS[id] ?? [];
-const TODOS = [INICIAL, ...Object.values(HISTORIAS).flat()];
+const TODOS = [REPOSO, ...Object.values(HISTORIAS).flat()];
 
 /** Ejecuta `cuantas` instrucciones, deja que entre el manejador y sigue hasta el final. */
-const conElAvisoTras = (cuantas: number, inicial = INICIAL): EstadoDeLaCarrera => {
+const conElAvisoTras = (cuantas: number, inicial = REPOSO): EstadoDeLaCarrera => {
   let estado = inicial;
   for (let i = 0; i < cuantas; i += 1) estado = seguir(estado);
   estado = salir(sumarEnElManejador(entrar(avisar(estado))));
@@ -51,7 +52,7 @@ describe('las reglas', () => {
 
   it('se pierde la suma del manejador, y solo cuando cae en el hueco', () => {
     for (let i = 0; i <= INSTRUCCIONES.length; i += 1) {
-      let estado = INICIAL;
+      let estado = REPOSO;
       for (let hechas = 0; hechas < i; hechas += 1) estado = seguir(estado);
       expect(conElAvisoTras(i).total.includes('manejador')).toBe(!seCuela(estado));
       expect(conElAvisoTras(i).total.includes('programa')).toBe(true);
@@ -59,20 +60,20 @@ describe('las reglas', () => {
   });
 
   it('con PRIMASK a 1 el manejador no entra, y con el manejador dentro el programa no sigue', () => {
-    const cerrada = avisar({ ...INICIAL, primask: 1 });
+    const cerrada = avisar({ ...REPOSO, primask: 1 });
     expect(entrar(cerrada)).toBe(cerrada);
-    const dentro = entrar(avisar(INICIAL));
+    const dentro = entrar(avisar(REPOSO));
     expect(seguir(dentro)).toBe(dentro);
   });
 
   it('sin aviso no entra nadie, y fuera de su sitio el manejador ni suma ni sale', () => {
-    expect(entrar(INICIAL)).toBe(INICIAL);
-    expect(sumarEnElManejador(INICIAL)).toBe(INICIAL);
-    expect(salir(INICIAL)).toBe(INICIAL);
+    expect(entrar(REPOSO)).toBe(REPOSO);
+    expect(sumarEnElManejador(REPOSO)).toBe(REPOSO);
+    expect(salir(REPOSO)).toBe(REPOSO);
   });
 
   it('el manejador pisa R0, y al salir vuelve el que había', () => {
-    const leido = seguir({ ...INICIAL, total: ['manejador'] });
+    const leido = seguir({ ...REPOSO, total: ['manejador'] });
     const dentro = sumarEnElManejador(entrar(avisar(leido)));
     expect(dentro.r0).toBe('direccion');
     expect(salir(dentro).r0).toEqual(['manejador']);
@@ -84,6 +85,13 @@ describe('los recorridos', () => {
     expect(
       Object.fromEntries(Object.entries(HISTORIAS).map(([id, estados]) => [id, estados.length])),
     ).toEqual(Object.fromEntries(lamina.recorridos.map(({ id, pasos }) => [id, pasos.length])));
+  });
+
+  it('se piden por su nombre y su paso, y uno que no existe es un error', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const paso of pasos.keys()) expect(estadoDelPaso(id, paso)).toBe(historia(id)[paso]);
+    expect(() => estadoDelPaso('antes', 4)).toThrow('no tiene el paso 4');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('de «otro»');
   });
 
   /** Lo que se lee en el dibujo: memoria, R0, R2, la copia de la pila y si el manejador está dentro. */
@@ -182,14 +190,14 @@ describe('el montaje', () => {
   it('en cada paso está dibujada la pieza de la que se habla', () => {
     for (const { id, pasos } of lamina.recorridos)
       for (const [i, { pieza }] of pasos.entries()) {
-        const estado = historia(id)[i] ?? INICIAL;
+        const estado = historia(id)[i] ?? REPOSO;
         expect(montaje(estado).solidos.some((uno) => uno.pieza === pieza)).toBe(true);
       }
   });
 
   it('el manejador cae entre dos instrucciones sin pisar ninguna', () => {
     for (let hechas = 0; hechas <= INSTRUCCIONES.length; hechas += 1) {
-      let estado = INICIAL;
+      let estado = REPOSO;
       for (let i = 0; i < hechas; i += 1) estado = seguir(estado);
       const dentro = entrar(avisar(estado));
       const puestas = [
@@ -205,8 +213,35 @@ describe('el montaje', () => {
     }
   });
 
+  it('la marca de por dónde va el programa no se sale de la tira ni pisa su nombre', () => {
+    for (const estado of TODOS) {
+      const [desde, hasta] = enX(solido(estado, 'por-donde-va'));
+      const tira = solido(estado, 'tira');
+      const nombre = tira?.impresos?.[0];
+      expect(desde).toBeGreaterThan(enX(tira)[0]);
+      expect(hasta).toBeLessThan((tira?.en[0] ?? 0) + (nombre?.en[0] ?? 0) - 1);
+    }
+  });
+
+  it('la bandera no toca la hoja del manejador que espera', () => {
+    expect(enX(solido(REPOSO, 'aviso'))[1]).toBeLessThan(enX(solido(REPOSO, 'hoja-del-manejador'))[0]);
+  });
+
+  it('con la puerta cerrada se lee el nombre del manejador que espera', () => {
+    const estado = historia('puerta-cerrada')[2] ?? REPOSO;
+    const camara = camaraDe(montaje(estado).pose, { ancho: 4, alto: 3 });
+    const [puerta, hoja] = ['puerta', 'hoja-del-manejador'].map((id) => solido(estado, id));
+    const nombre = hoja?.impresos?.[0];
+    if (puerta === undefined || !('mide' in puerta) || hoja === undefined || nombre === undefined)
+      throw new Error('Falta la puerta o la hoja');
+    const [x, y, z] = hoja.en;
+    const pie = proyectar(camara, [x, y, z + nombre.en[1] + nombre.cuerpo / 2]);
+    const canto = proyectar(camara, [x, puerta.en[1] + puerta.mide[1], puerta.en[2] - puerta.mide[2] / 2]);
+    expect(pie.y).toBeLessThan(canto.y);
+  });
+
   it('las sumas del programa son redondas y las del manejador, cuadradas', () => {
-    const fin = historia('antes').at(-1) ?? INICIAL;
+    const fin = historia('antes').at(-1) ?? REPOSO;
     expect(['total-0-manejador', 'total-1-programa'].map((id) => solido(fin, id)?.forma)).toEqual([
       'caja',
       'cilindro',
@@ -222,7 +257,7 @@ describe('el montaje', () => {
 
   it('la puerta es más alta cerrada', () => {
     const alto = (primask: 0 | 1) => {
-      const puerta = solido({ ...INICIAL, primask }, 'puerta');
+      const puerta = solido({ ...REPOSO, primask }, 'puerta');
       return puerta !== undefined && 'mide' in puerta ? puerta.mide[1] : Number.NaN;
     };
     expect(alto(1)).toBeGreaterThan(alto(0));

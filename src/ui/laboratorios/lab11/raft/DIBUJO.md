@@ -53,23 +53,31 @@ El mandato se distingue por la trama de la ficha y por el número, nunca solo po
 - Consumir la mecha con el dedo: `adelantar`.
 - Arrancar una comanda del taco y llevarla a un letrero: `pedir`. Si no es el líder, se la devuelve.
 - La hoja de las reglas es una solapa en el margen con las nueve impresas. Tachar una con el lápiz la quita y
-  empieza la historia de nuevo. Al pie, «buscar la historia que lo rompe» recorre lo que cabe en cuatro mandatos y
-  dice cuántas situaciones ha mirado.
+  empieza la historia de nuevo. De debajo de la regla tachada asoma entonces una tira doblada, la historia que lo rompe:
+  al tirar de ella se recorre lo que cabe en cuatro mandatos, y en el margen queda escrito cuántas situaciones se han
+  mirado.
 - Con teclado, las piezas se recorren en el orden de la lista de piezas y cada una ofrece sus acciones por su nombre.
 
 ## Medidas
 
-**1.440 px** (doble página, 1.280 × 760 px útiles). Los cinco letreros en un círculo de 210 px de radio con centro en
-la página izquierda, cada uno de 112 × 64 px, con las notas de 18 px y los hilos de 1,5 px. En la página derecha, las
-cinco tiras del registro alineadas, una por fila: 44 px de alto, fichas de 34 px y hasta 13 posiciones, 442 px. La
-figura 7 del artículo tiene 12. Al pie, la línea de tiempo en milisegundos a lo ancho de las dos páginas.
+Las del contrato: una página ancha deja unos 516 × 670 px, y al dibujo le tocan unos 400 px de alto. En un teléfono son
+unos 310 × 480, y 360 para el dibujo.
 
-**320 px** (una página, 288 px útiles). Los letreros en círculo de 104 px de radio, de 64 × 40 px, con las notas de
-12 px y una zona de toque de 44. Debajo, las tiras: fichas de 21 px, 13 posiciones en 273 px, con la letra dentro y
-el mandato solo como trama hasta tocarla. Las historias que se comparan van en dos páginas seguidas y avanzan juntas
-por el reloj.
+Una página, una historia (516 × 400 px). A la izquierda, en 212 px, los cinco letreros en un círculo de 72 px de
+radio. Cada uno mide 72 × 44 px y su cajón, 14 más. Entre dos vecinos quedan 85 px de centro a centro, así que no se
+tocan. Las notas miden 14 px y los hilos, 1,5. A la derecha, en 292 px, las cinco tiras del registro alineadas, una por
+fila de 44 px: el nombre en 24 px y fichas de 20 px hasta 13 posiciones, 284 px. La figura 7 del artículo tiene 12.
+Debajo de las tiras, la línea de tiempo en milisegundos, de 40 px de alto y a lo ancho de la página.
 
-Cinco servidores con doce entradas, diez hilos y ocho notas son unas 130 piezas.
+Doble página, dos historias. Una por página, cada una con las medidas de arriba, y las dos avanzan juntas por el
+reloj. El autor del capítulo tiene que pedir la doble página. Si no hay sitio, van en dos páginas seguidas.
+
+Teléfono (310 × 360 px). Los letreros arriba, con el mismo círculo, en 188 px de alto. Debajo, las tiras: cinco filas
+de 26 px, con el nombre en 24 y fichas de 21, 13 posiciones en 273 px, con la letra dentro y el mandato solo como trama
+hasta tocarla. Quedan 42 px para la línea de tiempo.
+
+Lo que se toca mide 44 px como poco: una nota de 14 px tiene alrededor una zona sensible, y si dos se pisan gana la que
+está más cerca del dedo. Cinco servidores con doce entradas, diez hilos y ocho notas son unas 130 piezas.
 
 ## Quieto, impreso y sin color
 

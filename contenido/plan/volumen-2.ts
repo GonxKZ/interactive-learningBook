@@ -3679,14 +3679,8 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'structs-por-dentro',
     laboratorio: 'lab04',
-    escena: 'struct/los-huecos',
-    queEnsena: 'De dónde sale cada byte de relleno de una struct.',
-  },
-  {
-    capitulo: 'structs-por-dentro',
-    laboratorio: 'lab04',
-    escena: 'struct/mayor-a-menor',
-    queEnsena: 'Mover los campos de una struct y ver al momento cuánto relleno se ahorra.',
+    escena: 'struct/libre',
+    queEnsena: 'De dónde sale cada byte de relleno de una struct, y cuánto se ahorra al mover sus miembros.',
   },
   {
     capitulo: 'structs-por-dentro',

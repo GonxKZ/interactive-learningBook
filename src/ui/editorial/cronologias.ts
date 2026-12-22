@@ -2,10 +2,10 @@
  * Lo que `<Cronologia>` sabe antes de dibujarse: los hitos que se le piden, puestos a escala, los hilos que
  * van de causa a efecto según el grafo de la historia y cuánto más pasó en esos años.
  */
-import { indexarHistoria } from '#dominio/hipergrafo/consultas.ts';
+import { antecedentesDe, indexarHistoria } from '#dominio/hipergrafo/consultas.ts';
 import type { HistoriaIndexada } from '#dominio/hipergrafo/consultas.ts';
 import { MOMENTOS } from '#dominio/hipergrafo/hipergrafo.ts';
-import type { Hipergrafo, Hito, Momento } from '#dominio/hipergrafo/hipergrafo.ts';
+import type { Hipergrafo, Hito, Momento, TipoDeArista } from '#dominio/hipergrafo/hipergrafo.ts';
 import { esperado } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
 
@@ -17,17 +17,28 @@ export interface Anio {
 export interface Marca extends Anio {
   /** `null` si solo se sabe el año con el que se sitúa. */
   readonly momento: Momento | null;
+  /** Cuántas marcas se aparta de su año: dos momentos del mismo año van uno al lado del otro. */
+  readonly aparte: number;
 }
 /** Un trozo del hilo que une una causa con su efecto, dentro de una fila. */
 export interface Hilo {
   readonly desde: number;
   readonly hasta: number;
   readonly tramo: 'sale' | 'pasa' | 'llega';
+  /** Los vínculos que van por este trozo: los que salen del mismo hito bajan juntos. */
+  readonly vinculos: readonly string[];
+}
+/** De dónde sale un hito y por qué, si la causa también está en la tira. */
+export interface Causa {
+  readonly vinculo: string;
+  readonly hito: Hito;
+  readonly porQue: string;
 }
 export interface Fila {
   readonly hito: Hito;
   readonly marcas: readonly Marca[];
   readonly hilos: readonly Hilo[];
+  readonly causas: readonly Causa[];
 }
 export interface Cronologia {
   readonly desde: number;
@@ -41,6 +52,8 @@ export interface Cronologia {
 
 const PASOS = [1, 2, 5, 10, 20, 50, 100] as const;
 const ANIOS_ESCRITOS = 5;
+/** Los vínculos que van de una causa a su efecto. Los demás comparan dos cosas o explican una con otra. */
+const CAUSALES: readonly TipoDeArista[] = ['problem_to_solution', 'historical_influence'];
 
 /** De qué año a qué año va la tira y qué años redondos se escriben en ella. */
 export function escalaDeAnios(
@@ -62,6 +75,8 @@ export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaI
       const fecha = hito.fechas[momento];
       return fecha === undefined ? [] : [{ momento, anio: fecha.anio }];
     });
+    // Algunas ideas llegaron a todo el mundo antes de tener norma: mandan los años.
+    fechas.sort((a, b) => a.anio - b.anio);
     return { hito, fechas: fechas.length > 0 ? fechas : [{ momento: null, anio: hito.anio }] };
   });
   const todos = fechados.flatMap(({ fechas }) => fechas.map(({ anio }) => anio));
@@ -74,23 +89,35 @@ export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaI
   });
 
   const lugares = new Map(hitos.map((hito, lugar) => [hito.id, lugar]));
-  const causas = hitos.flatMap((hito, efecto) =>
-    [...new Set(historia.llegan(hito.id).map((vinculo) => vinculo.desde.id))].flatMap((id) => {
-      const causa = lugares.get(id);
-      return causa === undefined || causa >= efecto ? [] : [{ causa, efecto }];
-    }),
-  );
+  const causas = hitos.flatMap((hito, efecto) => {
+    const vistas = new Set<string>();
+    return antecedentesDe(historia, hito.id, { tipos: CAUSALES }).flatMap(({ desde: origen, arista }) => {
+      const causa = lugares.get(origen.id);
+      if (causa === undefined || causa >= efecto || vistas.has(origen.id)) return [];
+      vistas.add(origen.id);
+      return [{ causa, efecto, vinculo: arista.id, hito: origen, porQue: arista.porQue }];
+    });
+  });
   const filas = fechados.map(({ hito, fechas }, lugar): Fila => {
-    const hilos = causas.flatMap(({ causa, efecto }): readonly Hilo[] => {
+    const hilos = causas.flatMap(({ causa, efecto, vinculo }): readonly Hilo[] => {
+      const vinculos = [vinculo];
       const recto = sitios[causa] ?? 0;
       if (lugar < causa || lugar > efecto) return [];
-      if (lugar === efecto) return [{ desde: recto, hasta: sitios[efecto] ?? recto, tramo: 'llega' }];
-      return [{ desde: recto, hasta: recto, tramo: lugar === causa ? 'sale' : 'pasa' }];
+      if (lugar === efecto)
+        return [{ desde: recto, hasta: sitios[efecto] ?? recto, tramo: 'llega', vinculos }];
+      return [{ desde: recto, hasta: recto, tramo: lugar === causa ? 'sale' : 'pasa', vinculos }];
     });
     return {
       hito,
-      marcas: fechas.map((fecha) => ({ ...fecha, x: x(fecha.anio) })),
-      hilos: sinRepetir(hilos),
+      marcas: fechas.map((fecha, i) => {
+        const delAnio = fechas.filter(({ anio }) => anio === fecha.anio).length;
+        const antes = fechas.slice(0, i).filter(({ anio }) => anio === fecha.anio).length;
+        return { ...fecha, x: x(fecha.anio), aparte: antes - (delAnio - 1) / 2 };
+      }),
+      hilos: juntar(hilos),
+      causas: causas
+        .filter(({ efecto }) => efecto === lugar)
+        .map(({ vinculo, hito: causa, porQue }) => ({ vinculo, hito: causa, porQue })),
     };
   });
 
@@ -108,10 +135,16 @@ export function componerCronologia(pedidos: readonly Hito[], historia: HistoriaI
   };
 }
 
-/** Dos hilos que salen del mismo hito bajan por el mismo sitio: se dibuja uno. */
-const sinRepetir = (hilos: readonly Hilo[]): readonly Hilo[] => [
-  ...new Map(hilos.map((hilo) => [`${hilo.desde} ${hilo.hasta} ${hilo.tramo}`, hilo])).values(),
-];
+/** Dos hilos que salen del mismo hito bajan por el mismo sitio: se dibuja uno, que es de los dos. */
+function juntar(hilos: readonly Hilo[]): readonly Hilo[] {
+  const juntos = new Map<string, Hilo>();
+  for (const hilo of hilos) {
+    const sitio = `${hilo.desde} ${hilo.hasta} ${hilo.tramo}`;
+    const otros = juntos.get(sitio)?.vinculos ?? [];
+    juntos.set(sitio, { ...hilo, vinculos: [...otros, ...hilo.vinculos] });
+  }
+  return [...juntos.values()];
+}
 
 const historias = new WeakMap<Hipergrafo, HistoriaIndexada>();
 function historiaDe(grafo: Hipergrafo): HistoriaIndexada {
@@ -140,6 +173,5 @@ export function prepararCronologia(alcance: Alcance, ids: readonly string[]): Cr
     return [];
   });
   if (hitos.length === 0) return null;
-  const cronologia = componerCronologia(hitos, historia);
-  return cronologia;
+  return componerCronologia(hitos, historia);
 }

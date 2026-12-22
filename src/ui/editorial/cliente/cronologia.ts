@@ -1,4 +1,7 @@
-/** Una cronología que se despliega al llegar a su página: sus filas son los paños de una tira de papel. */
+/**
+ * Una cronología que se despliega al llegar a su página: sus filas son los paños de una tira de papel. Al
+ * tocar un hilo se marcan él y la frase que dice por qué, y al pasar por la frase, su hilo.
+ */
 import { crearResorte, duracion, evaluar } from '#dominio/fisica/resorte.ts';
 import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
 import { desplegar } from '../papel/acordeon.ts';
@@ -11,10 +14,14 @@ const DISTANCIA = 1400;
 class Cronologia extends HTMLElement {
   #lista = false;
   #vigia: IntersectionObserver | null = null;
+  /** Lo que se ha tocado: sigue marcado al apartar el dedo. */
+  #tocados: readonly string[] = [];
 
   connectedCallback(): void {
-    if (this.#lista || prefiereMenosMovimiento()) return;
+    if (this.#lista) return;
     this.#lista = true;
+    this.#atenderHilos();
+    if (prefiereMenosMovimiento()) return;
     // Lo que ya está a la vista al abrir la página se queda como está: solo se despliega al llegar a ello.
     let primera = true;
     this.#vigia = new IntersectionObserver(([vista]) => {
@@ -28,6 +35,36 @@ class Cronologia extends HTMLElement {
 
   disconnectedCallback(): void {
     this.#vigia?.disconnect();
+  }
+
+  #atenderHilos(): void {
+    const suyos = (objeto: EventTarget | null): readonly string[] =>
+      objeto instanceof Element
+        ? (objeto.closest('[data-vinculos]')?.getAttribute('data-vinculos')?.split(' ') ?? [])
+        : [];
+    for (const suceso of ['pointerover', 'focusin'] as const) {
+      this.addEventListener(suceso, ({ target }) => {
+        const otros = suyos(target);
+        this.#senalar(otros.length > 0 ? otros : this.#tocados);
+      });
+    }
+    this.addEventListener('pointerleave', () => {
+      this.#senalar(this.#tocados);
+    });
+    this.addEventListener('click', ({ target }) => {
+      this.#tocados = suyos(target);
+      this.#senalar(this.#tocados);
+    });
+  }
+
+  #senalar(vinculos: readonly string[]): void {
+    for (const uno of this.querySelectorAll('[data-vinculos]')) {
+      const suyos = uno.getAttribute('data-vinculos')?.split(' ') ?? [];
+      uno.toggleAttribute(
+        'data-senalado',
+        suyos.some((suyo) => vinculos.includes(suyo)),
+      );
+    }
   }
 
   #desplegar(): void {

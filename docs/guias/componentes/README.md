@@ -232,7 +232,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. La creencia va en una tira de papel, y se rasga cuando el lector apuesta. Acierta la opción que describe lo que hizo de verdad su contraejemplo: si no la describe ninguna, o la describen dos, la construcción se detiene. Escribe la creencia como se oye y en una sola frase, porque se rasga entre dos de sus palabras. Cada mito tiene además su página, en `/mitos/6/`, y sale en el muro de `/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. La creencia va en una tira de papel, y se rasga cuando el lector apuesta. Antes de apostar se ve entero el programa que la desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la construcción se detiene. Acierta la opción que describe lo que hizo de verdad ese programa: si no la describe ninguna, o la describen dos, también se detiene. Escribe la creencia como se oye y en una sola frase, porque se rasga entre dos de sus palabras. Cada mito tiene además su página, en `/mitos/6/`, y sale con los demás en `/mitos/`.
 
 ```mdx
 <Mito n={6} />

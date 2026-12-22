@@ -1,6 +1,13 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { distancia, enL, masParecido } from './parecidos.ts';
+import {
+  PARECIDOS_MAXIMOS,
+  buscadorDeParecidos,
+  distancia,
+  enL,
+  masParecido,
+  reservadaParecida,
+} from './parecidos.ts';
 
 const palabra = fc.string({ unit: fc.constantFrom('a', 'b', 'c', 'ñ'), maxLength: 6 });
 
@@ -28,6 +35,13 @@ describe('la distancia entre dos palabras', () => {
     expect(distancia(a, b)).toBeLessThanOrEqual(Math.max(a.length, b.length));
     expect(distancia(a, b)).toBeGreaterThanOrEqual(Math.abs(a.length - b.length));
   });
+
+  test.prop([palabra, palabra, fc.integer({ min: 1, max: 6 })])(
+    'con un tope da lo mismo hasta que llega a él',
+    (a, b, tope) => {
+      expect(Math.min(distancia(a, b, tope), tope)).toBe(Math.min(distancia(a, b), tope));
+    },
+  );
 });
 
 describe('el nombre más parecido', () => {
@@ -52,6 +66,33 @@ describe('el nombre más parecido', () => {
   });
 });
 
+describe('buscar muchos parecidos', () => {
+  it('deja de buscar al llegar al máximo', () => {
+    const parecido = buscadorDeParecidos();
+    const encontrados = Array.from({ length: PARECIDOS_MAXIMOS + 2 }, () => parecido('sumaa', ['suma']));
+    expect(encontrados).toEqual([...Array.from({ length: PARECIDOS_MAXIMOS }, () => 'suma'), null, null]);
+  });
+});
+
+describe('las palabras de L a medias o mal escritas', () => {
+  it.each([
+    ['devuel', 'devuelve'],
+    ['devulve', 'devuelve'],
+    ['estruct', 'estructura'],
+    ['fnn', 'fn'],
+    ['pra', 'para'],
+    ['sí', 'si'],
+    ['Si', 'si'],
+    ['dev', 'devuelve'],
+    ['de', null],
+    ['d', null],
+    ['zeta', null],
+    ['si', null],
+  ])('`%s` se parece a %s', (escrita, reservada) => {
+    expect(reservadaParecida(escrita)).toBe(reservada);
+  });
+});
+
 describe('las palabras de otros lenguajes', () => {
   it.each([
     ['si', 'if'],
@@ -60,7 +101,7 @@ describe('las palabras de otros lenguajes', () => {
     ['para', 'for'],
     ['en', 'in'],
     ['sea', 'let const auto'],
-    ['fn', 'function def fun'],
+    ['fn', 'function def fun func función funcion'],
     ['estructura', 'struct class'],
     ['devuelve', 'return'],
     ['cierto', 'true verdadero'],

@@ -143,7 +143,7 @@ console.log(estado.vista.nodos.at(-1)?.rotulo); // `*`: ahora la raíz es el pro
 
 En los cinco primeros el lector tiene dos acciones. `'paso'` aplica el suceso siguiente, y `'salir'` avanza hasta que termina lo último que se ha abierto: una regla, un ámbito, un trozo. `motorLexico` solo tiene `'paso'`, porque cada ficha es una sola cosa.
 
-Los motores de nombres y de tipos necesitan un árbol completo. Si el programa está mal escrito enseñan esos errores y no dan ningún paso. Los dos que ejecutan necesitan un programa sin ningún error, y si lo tiene hacen lo mismo.
+Los motores de sintaxis, de nombres y de tipos enseñan los mismos errores de léxico y de sintaxis que `analizar`, y en el mismo orden. Los de nombres y de tipos necesitan un árbol completo. Si el programa está mal escrito enseñan esos errores y no dan ningún paso. Los dos que ejecutan necesitan un programa sin ningún error, y si lo tiene hacen lo mismo.
 
 ### Los dos que ejecutan
 

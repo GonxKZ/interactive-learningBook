@@ -1,11 +1,10 @@
 /** El resolutor de nombres, búsqueda a búsqueda (`ins-resolutor-de-nombres-de-l`). */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../laboratorios/nucleo/motor.ts';
-import { analizarSintaxis } from './sintactico.ts';
+import { leerPrograma } from './analisis.ts';
 import { codigo, type ErrorDeL } from './errores.ts';
 import type { Fijo } from './errores-de-nombres.ts';
 import { motorDeGuion, numeroDe, pieza, type MotorDeGuion } from './guion.ts';
-import { partirEnFichas } from './lexico.ts';
 import { examinarError, idsDeErrores } from './piezas-de-error.ts';
 import { decirPosicion } from './posicion.ts';
 import {
@@ -301,9 +300,7 @@ function preparar({ fuente }: { readonly fuente: string }): {
   readonly guion: readonly SucesoDeBusqueda[];
   readonly vista: VistaDeNombres;
 } {
-  const lexico = partirEnFichas(fuente);
-  const { programa, errores } = analizarSintaxis(lexico);
-  const mal = [...lexico.errores, ...errores];
+  const { texto, programa, errores } = leerPrograma(fuente);
   const guion: SucesoDeBusqueda[] = [];
   const ambitos = new Map<number, string>();
   const tocado = (suceso: SucesoDeNombres): number => {
@@ -312,14 +309,13 @@ function preparar({ fuente }: { readonly fuente: string }): {
     return suceso.tipo === 'busca' ? (suceso.recorrido.at(-1) ?? 0) : 0;
   };
   // Con la sintaxis mal, el árbol está incompleto y buscar en él daría errores que no lo son.
-  if (mal.length === 0) {
+  if (errores.length === 0) {
     resolverNombres(programa, (suceso) => {
       if (suceso.tipo === 'abre') ambitos.set(suceso.ambito.id, suceso.ambito.nombre);
       guion.push({ ...suceso, donde: ambitos.get(tocado(suceso)) ?? '' });
     });
   }
-  const { texto } = lexico;
-  return { guion, vista: { texto, abiertos: [], cerrados: [], busqueda: null, capturas: [], errores: mal } };
+  return { guion, vista: { texto, abiertos: [], cerrados: [], busqueda: null, capturas: [], errores } };
 }
 
 export const motorDeNombres: MotorDeGuion<{ readonly fuente: string }, VistaDeNombres, SucesoDeBusqueda> =

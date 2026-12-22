@@ -6,6 +6,7 @@ import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { revisarRecorrido, type Decision } from '#aplicacion/laboratorio/revision.ts';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { IDS_DE_ARQUITECTURA } from './arquitecturas.ts';
 import { mesaDeTraduccion } from './mesa.ts';
 import { montar } from './montar.ts';
@@ -158,7 +159,9 @@ describe('los atajos ahorran lecturas y no cambian nada más', () => {
     cacheDeNiveles: fc.nat({ max: 5 }),
     conIdentificador: fc.boolean(),
   });
-  test.prop([fc.constantFrom(...IDS_DE_ARQUITECTURA), paginas, paginas, guion, tamanos], { numRuns: 300 })(
+  test.prop([fc.constantFrom(...IDS_DE_ARQUITECTURA), paginas, paginas, guion, tamanos], {
+    numRuns: casos(300),
+  })(
     'con TLB y sin ella, cada acceso acaba igual y las tablas quedan iguales',
     (arquitectura, deA, deB, ordenesDelGuion, atajos) => {
       const proceso = (nombre: string, identificador: number, suyas: typeof deA) => ({

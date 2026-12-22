@@ -12,8 +12,11 @@ import laminaEdvac from '#contenido/laminas/lam-organos-del-edvac/lamina.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { defectosDeLaminas } from '#dominio/anatomia/lamina.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { NAND_DE_UNA_CIFRA } from '#dominio/instrumentos/ins-cpu-minima/alu.ts';
+import { cuaternion, girar, por, resta, suma } from '#dominio/montaje/algebra.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
-import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 /** Una lámina, con el montaje de reposo y el de cada paso de sus recorridos. */
 const preparar = <Estado>(
@@ -42,6 +45,41 @@ const todos = (montaje: Montaje): readonly Solido[] => niveles(montaje).flatMap(
 const luzDe = (montaje: Montaje, id: string): number | undefined =>
   todos(montaje).find((solido) => solido.id === id)?.luz;
 
+/** Dónde están las copias de las puntas, o el propio sólido si no se repite. */
+function sitios({ en, copias }: Solido): readonly V3[] {
+  if (copias === undefined) return [en];
+  const [x, y, z] = copias.cuantas.map((cuantas) => [0, cuantas - 1]);
+  const [ancho, alto, fondo] = copias.paso;
+  return (x ?? []).flatMap((i) =>
+    (y ?? []).flatMap((j) => (z ?? []).map((k) => suma(en, [i * ancho, j * alto, k * fondo]))),
+  );
+}
+
+/** Los puntos que más sobresalen de un sólido, contados desde donde se apoya. */
+function puntas(solido: Solido): readonly V3[] {
+  switch (solido.forma) {
+    case 'hilo':
+      return [[0, 0, 0], resta(solido.hasta, solido.en)];
+    case 'hoja':
+      return solido.hoja.contorno.flatMap(([x, z]): V3[] => [
+        [x, 0, z],
+        [x, solido.grosor ?? 0, z],
+      ]);
+    case 'nube':
+      return [[0, 0, 0]];
+    default: {
+      const [ancho, alto, fondo] = solido.mide;
+      const giro = cuaternion(solido.giro ?? [0, 0, 0]);
+      return [-0.5, 0.5].flatMap((x) =>
+        [0, 1].flatMap((y) => [-0.5, 0.5].map((z) => girar([x * ancho, y * alto, z * fondo], giro))),
+      );
+    }
+  }
+}
+
+const extremos = (solido: Solido): readonly V3[] =>
+  sitios(solido).flatMap((sitio) => puntas(solido).map((punta) => suma(sitio, punta)));
+
 it('las láminas solo remiten a otras que existen', () => {
   expect(defectosDeLaminas(TODAS.map(({ lamina }) => lamina))).toEqual([]);
 });
@@ -67,6 +105,25 @@ describe.each(TODAS)('$lamina.id', ({ lamina, reposo, pasos }) => {
     for (const nivel of nombres(reposo)) expect(new Set(nivel).size).toBe(nivel.length);
     for (const { montajes } of pasos)
       for (const montaje of montajes) expect(nombres(montaje)).toEqual(nombres(reposo));
+  });
+
+  it.each([
+    ['armada', 0],
+    ['descompuesta', 1],
+  ])('%s, cabe en la pantalla de un móvil en todos los pasos', (_, despiece) => {
+    for (const { pose, solidos } of [reposo, ...pasos.flatMap(({ montajes }) => montajes)]) {
+      // Al levantarse del papel, el motor se acerca un 5 %.
+      const camara = camaraDe({ ...pose, distancia: pose.distancia * 0.95 }, { ancho: 4, alto: 3 });
+      const fuera = solidos.filter(
+        (solido) =>
+          solido.pieza !== undefined &&
+          extremos(solido).some((punto) => {
+            const { x, y } = proyectar(camara, suma(punto, por(solido.aparte ?? [0, 0, 0], despiece)));
+            return Math.min(x, y) < 0 || Math.max(x, y) > 1;
+          }),
+      );
+      expect(fuera.map(({ id }) => id)).toEqual([]);
+    }
   });
 
   it('las medidas son positivas y la luz va de 0 a 1', () => {
@@ -119,6 +176,10 @@ describe('la celda de seis transistores', () => {
     expect(abiertos({ ...sram.GUARDA_UN_UNO, palabra: 1 })).toEqual(['m5', 'm1', 'm4', 'm6']);
   });
 
+  it('al leer, primero está aislada y después se abren los accesos', () => {
+    expect((sram.PASOS['leer'] ?? []).map((estado) => abiertos(estado).length)).toEqual([2, 4, 4, 4, 2]);
+  });
+
   it('leer deja el bit como estaba, y escribir le da la vuelta', () => {
     expect(sram.PASOS['leer']?.at(-1)).toMatchObject({ palabra: 0, q: 1, qBarra: 0 });
     expect(sram.PASOS['escribir']?.at(-1)).toMatchObject({ palabra: 0, q: 0, qBarra: 1 });
@@ -161,6 +222,26 @@ describe('el contador del aparcamiento', () => {
     ]);
   });
 
+  it('la cámara de la entrada tiene su cable hasta la barrera, y el estado vuelve a la lógica', () => {
+    const { solidos } = estados.montaje(estados.PASOS['entra-un-coche']?.[2] ?? estados.DOS_COCHES);
+    const ultimo = (cable: string): Solido | undefined =>
+      solidos.findLast(({ id, forma }) => forma === 'hilo' && id.startsWith(`${cable}-`));
+    const llega = (cable: string): V3 | undefined => {
+      const hilo = ultimo(cable);
+      return hilo?.forma === 'hilo' ? hilo.hasta : undefined;
+    };
+    const donde = (pieza: string): V3 | undefined => solidos.find(({ id }) => id === pieza)?.en;
+    expect(ultimo('sube-a-barrera')?.luz).toBe(1);
+    expect(llega('sube-a-barrera')?.[2]).toBe(donde('barrera-poste')?.[2]);
+    // La cartulina de «estado siguiente» mide 16 por 16 y medio de alto, con el centro en x = -6.
+    for (const cual of ['e0-vuelve', 'e1-vuelve']) {
+      const [x, y, z] = llega(cual) ?? [Infinity, Infinity, Infinity];
+      expect(y).toBe(0.5);
+      expect(Math.abs(x + 6)).toBeLessThan(8);
+      expect(Math.abs(z)).toBeLessThan(8);
+    }
+  });
+
   it('con los dos a la vez el registro copia lo que tenía', () => {
     expect((estados.PASOS['dos-a-la-vez'] ?? []).map(({ ahora }) => ahora.coches)).toEqual([2, 2, 2, 2]);
   });
@@ -172,10 +253,49 @@ describe('la CPU mínima', () => {
   const abiertos = (montaje: Montaje): readonly string[] =>
     montaje.solidos.filter(({ id, luz = 0 }) => /^cajon-\d+$/.test(id) && luz > 0).map(({ id }) => id);
 
-  it('abre el cajón de la orden y después el del dato', () => {
-    expect(abiertos(instante('un-load', 0))).toEqual([]);
-    expect(abiertos(instante('un-load', 1))).toEqual(['cajon-0']);
-    expect(abiertos(instante('un-load', 4))).toEqual(['cajon-10']);
+  /** Los cables de la mesa por los que pasa algo. */
+  const encendidos = ({ solidos }: Montaje): readonly string[] =>
+    solidos
+      .filter(({ id, forma, luz = 0 }) => forma === 'hilo' && id.endsWith('-0') && luz > 0)
+      .map(({ id }) => id);
+
+  it('la dirección llega primero y el cajón se abre después', () => {
+    const pasos = (cpu.PASOS['un-load'] ?? []).map((estado) => cpu.montaje(estado));
+    expect(pasos.map(abiertos)).toEqual([[], ['cajon-0'], [], [], [], ['cajon-10'], [], []]);
+    const [delContador, deLaOrden] = [
+      ['contador-a-elige-0', 'elige-a-memoria-0'],
+      ['direccion-a-elige-0', 'elige-a-memoria-0', 'codigo-a-control-0'],
+    ];
+    expect(pasos.map(encendidos)).toEqual([
+      delContador,
+      [...delContador, 'memoria-a-instruccion-0'],
+      [],
+      ['codigo-a-control-0'],
+      deLaOrden,
+      ['direccion-a-elige-0', 'elige-a-memoria-0', 'memoria-a-dato-0', 'codigo-a-control-0'],
+      ['dato-a-alu-0', 'alu-a-acumulador-0', 'codigo-a-control-0'],
+      [],
+    ]);
+  });
+
+  it('el control pregunta por el cero solo en un salto', () => {
+    const pregunta = (recorrido: string): readonly boolean[] =>
+      (cpu.PASOS[recorrido] ?? []).map((estado) =>
+        encendidos(cpu.montaje(estado)).includes('acumulador-a-cero-0'),
+      );
+    expect(pregunta('un-salto')).toEqual([false, true, true, true, true]);
+    expect(pregunta('un-load')).not.toContain(true);
+    expect(pregunta('hasta-las-puertas')).not.toContain(true);
+  });
+
+  it('cada NAND contesta siempre a lo que llevan sus dos cables, se use la ALU o no', () => {
+    for (const estado of [cpu.ENCENDIDA, ...Object.values(cpu.PASOS).flat()]) {
+      const vista = cpu.montaje(estado);
+      for (const { id } of NAND_DE_UNA_CIFRA) {
+        const [arriba, abajo] = [luzDe(vista, `a-${id}-arriba-0`), luzDe(vista, `a-${id}-abajo-0`)];
+        expect(luzDe(vista, `nand-${id}-burbuja`), id).toBe(arriba === 1 && abajo === 1 ? 0 : 1);
+      }
+    }
   });
 
   it('acaba el LOAD con un 5 en el acumulador', () => {

@@ -40,7 +40,7 @@
 
   .texto__programa {
     position: relative;
-    max-block-size: 7.5rem;
+    max-block-size: 6rem;
     margin: 0;
     padding: 0;
     overflow: hidden auto;
@@ -470,41 +470,55 @@
     color: var(--tinta-secundaria);
   }
 
-  /* — Con sitio, los sobres son más anchos ————————————————————————————————————— */
+  /* — Con sitio, lo que se escribe a un lado y lo que sale, al otro ———————————————————————————— */
 
   @container vista (inline-size >= 27rem) {
+    .texto,
+    .texto[data-lee],
+    .texto:has(> .texto__sitio-de-la-lupa) {
+      grid-template: 'programa letras' auto 'lector bytes' auto 'medidas bytes' minmax(
+          2.75rem,
+          1fr
+        ) 'medidas lupa' auto / 12rem minmax(0, 1fr);
+      column-gap: var(--e3);
+    }
+
     .texto__programa {
+      grid-area: programa;
       max-block-size: 5.25rem;
     }
 
-    .texto__letras {
-      block-size: 3.25rem;
+    .texto__renglon {
+      grid-area: letras;
     }
 
-    .texto__sobre {
-      --alta: 1.375rem;
-      inline-size: 3.375rem;
-      font-size: 0.8125rem;
+    .texto__renglon--bytes {
+      grid-area: bytes;
     }
 
-    .texto__solapa {
-      block-size: 1.3125rem;
+    .texto__sitio-de-la-lupa {
+      grid-area: lupa;
     }
 
-    .texto__sobre[data-papel='sigue'] > .texto__solapa {
-      block-size: 1rem;
-    }
-
-    .texto__hex {
-      font-size: 0.9375rem;
+    .texto__lupa > span {
+      inline-size: 2.25rem;
     }
 
     .texto__lector {
-      grid-template-columns: 12.5rem minmax(0, 1fr);
+      grid-area: lector;
     }
 
-    .texto__lleva {
-      font-size: 0.8125rem;
+    .texto__lector:not(.texto__lector--quieto) {
+      grid-template: 'quien' auto 'espera' 2lh 'bandeja' 2.375rem 'trozos' 2.375rem / minmax(0, 1fr);
+    }
+
+    .texto__lector--quieto {
+      block-size: auto;
+    }
+
+    .texto__medidas {
+      grid-area: medidas;
+      align-self: end;
     }
   }
 

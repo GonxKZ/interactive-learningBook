@@ -174,3 +174,9 @@ export function esPuntero(dato: DatoEnMemoria): boolean {
 
 export const esNulo = ({ apuntaA, valor }: Pick<DatoEnMemoria, 'apuntaA' | 'valor'>): boolean =>
   apuntaA === null && /^(?:0x0|0|nullptr|NULL|\(nil\)|nulo)$/iu.test(valor);
+
+/** La línea en la que se declara una variable, que es parte de su identidad: `marco-1/i:5`. */
+export function naceEn(id: string): number | null {
+  const linea = /:(\d+)(?:-\d+)?$/u.exec(id)?.[1];
+  return linea === undefined ? null : Number(linea);
+}

@@ -1,0 +1,29 @@
+{
+  "id": "bytes-y-texto/paginas",
+  "huella": "e8ed3927a4904a865afcc3d9968af35111bac8f2f218b49d3103e40ac6ca5f9b",
+  "huellas": {
+    "manifiesto": "a90e60ccf615bfb9f3e300832106d2af39c807592d54f86f71954a1da701bda1",
+    "archivos": [
+      {
+        "nombre": "paginas.sh",
+        "huella": "49547f543dcaa938c7c6272e0bc125ed82d19c8dff954c85b9ae9b8bf9e70270"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:59.436Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash paginas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ISO-8859-1  é\nCP437       Θ\nISO-8859-7  ι\nCP1251      й\nISO-8859-8  י\n",
+      "errores": ""
+    }
+  ]
+}

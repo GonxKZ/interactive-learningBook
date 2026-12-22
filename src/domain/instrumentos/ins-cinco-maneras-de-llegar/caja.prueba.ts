@@ -81,6 +81,14 @@ describe('añadir sin sitio', () => {
     expect(tope.cuantas).toBe(16);
     expect(anadir(tope)).toEqual({ mundo: tope, sucesos: [{ tipo: 'no-cabe' }] });
   });
+
+  it('dice que se han acabado las letras cuando aún queda sitio', () => {
+    const gastadas = hacer(llena, ...Array.from({ length: 22 }, () => [quitarLa(0), anadir]).flat());
+    expect(gastadas.cuantas).toBe(4);
+    expect(gastadas.nacidas).toBe(26);
+    const conSitio = hacer(gastadas, quitarLa(0));
+    expect(anadir(conSitio)).toEqual({ mundo: conSitio, sucesos: [{ tipo: 'sin-letras' }] });
+  });
 });
 
 describe('quitar', () => {

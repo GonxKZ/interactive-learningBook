@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mesaDeLasManeras } from './instrumento.ts';
 import type { Accion, Estado } from './instrumento.ts';
 
-const { motor, escenarios } = mesaDeLasManeras;
+const { ficha, motor, escenarios } = mesaDeLasManeras;
 
 const empezarEn = (id: string): Estado => {
   const escena = escenarios.find((una) => una.id === id);
@@ -55,6 +55,19 @@ describe('lo que cuenta', () => {
       'La otra parte del programa ya tiene su trozo.',
     ]);
   });
+
+  it('distingue la caja llena de haberse quedado sin letras', () => {
+    const anadir: Accion = { tipo: 'anadir' };
+    const llena = seguir(crece, ...Array.from({ length: 12 }, () => anadir));
+    expect(contar(llena, anadir)).toEqual([
+      'La caja no crece más. Con dieciséis partículas ya se ve lo que pasa.',
+    ]);
+    const cambios = Array.from({ length: 22 }, (): Accion[] => [{ tipo: 'quitar', posicion: 0 }, anadir]);
+    const conTres = seguir(crece, ...cambios.flat(), { tipo: 'quitar', posicion: 0 });
+    expect(contar(conTres, anadir)).toEqual([
+      'Se han acabado las letras para nombrar partículas. Vuelve al principio para seguir.',
+    ]);
+  });
 });
 
 describe('el guion', () => {
@@ -80,6 +93,15 @@ describe('las piezas', () => {
     expect(motor.examinar(crece, 'particula/c')?.padre).toBe('bloque/1/2');
     expect(motor.examinar(crecida, 'particula/c')?.padre).toBe('bloque/2/2');
     expect(motor.examinar(crecida, 'bloque/1/2')).toMatchObject({ valor: '`c`', partes: [] });
+  });
+
+  it('un trozo liberado no promete que sus bytes sigan como estaban', () => {
+    const crecida = seguir(crece, { tipo: 'anadir' });
+    expect(motor.examinar(crecida, 'bloque/1')?.explicacion).toBe(
+      'Ya no es de nadie, y puede ocuparlo quien pida memoria.',
+    );
+    expect(motor.examinar(crecida, 'bloque/1/2')?.explicacion).toBe('Empieza en `0x1010`.');
+    expect(ficha.omite.some((nota) => nota.includes('`free` apunta sus datos'))).toBe(true);
   });
 
   it('cada manera dice qué guarda y a dónde lleva', () => {

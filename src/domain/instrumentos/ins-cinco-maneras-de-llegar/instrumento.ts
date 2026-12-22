@@ -146,7 +146,7 @@ function examinarBloque(bloque: Bloque): PiezaViva {
     valor: `en ${enHexadecimal(bloque.base)}, ${duenaDe(bloque)}`,
     explicacion:
       bloque.duena === null
-        ? 'Lo que había sigue escrito, pero ya no es de nadie. Puede ocuparlo quien pida memoria.'
+        ? 'Ya no es de nadie, y puede ocuparlo quien pida memoria.'
         : 'Se pidió de una vez. Cada casilla ocupa 8 bytes, y van seguidas.',
     cifras: [{ nombre: 'Casillas', valor: String(bloque.casillas.length), categoria: 'ilustracion' }],
     partes: bloque.casillas.map((_, posicion) => idDeCasilla({ bloque: bloque.id, posicion })),
@@ -163,9 +163,7 @@ function examinarCasilla(mundo: Mundo, bloque: Bloque, posicion: number): PiezaV
     padre: `bloque/${bloque.id}`,
     nombre: `Casilla ${posicion} del trozo ${bloque.id}`,
     valor: letra === null ? 'vacía' : `\`${letra}\``,
-    explicacion: `Empieza en ${enHexadecimal(bloque.base + posicion * 8)}.${
-      bloque.duena === null && letra !== null ? ' Es lo que quedó escrito al liberarlo.' : ''
-    }`,
+    explicacion: `Empieza en ${enHexadecimal(bloque.base + posicion * 8)}.`,
     partes: viva ? [`particula/${letra}`] : [],
     relaciones: [],
   };
@@ -279,6 +277,8 @@ function narrar(suceso: Suceso): { readonly texto: string; readonly piezas?: rea
     }
     case 'no-cabe':
       return { texto: 'La caja no crece más. Con dieciséis partículas ya se ve lo que pasa.' };
+    case 'sin-letras':
+      return { texto: 'Se han acabado las letras para nombrar partículas. Vuelve al principio para seguir.' };
     case 'no-hay-nadie':
       return { texto: 'En esa casilla no hay ninguna partícula que quitar.' };
     case 'no-hay-orden':
@@ -388,6 +388,7 @@ export const mesaDeLasManeras: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'El que reparte la memoria es de juguete. Pone cada trozo en el primer hueco en el que cabe, y no junta los huecos.',
       'Las direcciones empiezan en `0x1000` para que se puedan leer. En un programa cambian de una ejecución a otra.',
       'Usar un puntero a memoria liberada puede tener cualquier efecto. Aquí se dice a dónde lleva y no se inventa qué pasaría.',
+      'En un programa, `free` apunta sus datos en el trozo que libera. Con glibc cambiarían las dos primeras casillas, y aquí se quedan como estaban.',
     ],
     fuentes: [
       { recurso: C23, lugar: '§6.2.4, párr. 2' },

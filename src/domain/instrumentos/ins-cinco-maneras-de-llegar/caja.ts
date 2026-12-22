@@ -23,7 +23,7 @@ export interface Bloque {
   readonly base: number;
   /** De quién es, o `null` si se ha liberado. */
   readonly duena: 'caja' | 'otra' | null;
-  /** Lo que hay en cada casilla. Liberar no borra nada. */
+  /** Lo que hay en cada casilla. Aquí liberar no toca nada; el `free` de un programa sí apunta sus datos. */
   readonly casillas: readonly (string | null)[];
 }
 
@@ -101,6 +101,7 @@ export type Suceso =
   | { readonly tipo: 'lleva'; readonly maneras: readonly Manera[]; readonly hallazgo: Hallazgo }
   | { readonly tipo: 'no-hay-orden' }
   | { readonly tipo: 'no-cabe' }
+  | { readonly tipo: 'sin-letras' }
   | { readonly tipo: 'no-hay-nadie'; readonly posicion: number }
   | { readonly tipo: 'ya-hay-otra' };
 
@@ -262,10 +263,11 @@ function darLugar(
 
 export function anadir(antes: Mundo): Cambio {
   const lleno = antes.cuantas === casillasDe(antes).length;
-  const letra = LETRAS[antes.nacidas];
-  if (letra === undefined || (lleno && antes.cuantas >= CASILLAS_COMO_MUCHO)) {
+  if (lleno && antes.cuantas >= CASILLAS_COMO_MUCHO) {
     return { mundo: antes, sucesos: [{ tipo: 'no-cabe' }] };
   }
+  const letra = LETRAS[antes.nacidas];
+  if (letra === undefined) return { mundo: antes, sucesos: [{ tipo: 'sin-letras' }] };
   const crecida = lleno ? crecer(antes) : null;
   const mundo = crecida?.mundo ?? antes;
   const posicion = mundo.cuantas;

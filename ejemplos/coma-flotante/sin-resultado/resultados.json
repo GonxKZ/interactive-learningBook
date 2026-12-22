@@ -1,0 +1,38 @@
+{
+  "id": "coma-flotante/sin-resultado",
+  "huella": "941ce3b51751952f10da4ac4e03ea8a3fa0f2100ca9bc613745cd120deb78e56",
+  "huellas": {
+    "manifiesto": "adf9165e1cb6ee349a6aa5157040fcd011f74216e4f11d95b777b7c61d8a9316",
+    "archivos": [
+      {
+        "nombre": "nan.c",
+        "huella": "b159dc2edd7aba89f90bba5fa5dc165a779b6c66502b3c278873c605271a1951"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:14.935Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 nan.c -o nan -lm && ./nan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 / 0        -nan\n0 * inf      -nan\ninf - inf    -nan\nraiz de -1   -nan\n0 / 0 + 1    -nan\nx == x es 0, x != x es 1\nx < 1 es 0, x >= 1 es 0\nisnan(x) es 1\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 nan.c -o nan -lm && ./nan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 / 0        nan\n0 * inf      nan\ninf - inf    nan\nraiz de -1   -nan\n0 / 0 + 1    nan\nx == x es 0, x != x es 1\nx < 1 es 0, x >= 1 es 0\nisnan(x) es 1\n",
+      "errores": ""
+    }
+  ]
+}

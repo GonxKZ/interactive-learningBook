@@ -17,6 +17,10 @@
   padding: var(--e5) var(--e3) var(--e7);
 }
 
+.biblioteca__pagina--mapa {
+  max-inline-size: 90rem;
+}
+
 .biblioteca__pagina--ficha {
   max-inline-size: 52rem;
 }

@@ -1,0 +1,907 @@
+/*
+ * El mapa de la biblioteca. Las capas van en una escala de tinta, de la más honda, oscura, a la más
+ * superficial, clara; el acento queda para lo que el lector elige. Los ocho colores de los volúmenes no
+ * sirven aquí: tienen la misma claridad y, juntos y en cuadrados de cinco píxeles, varios no se distinguen,
+ * y menos si se confunden el rojo y el verde.
+ */
+.mapa {
+  display: block;
+  margin-block-end: var(--e7);
+  --alto-de-fila: 6px;
+  --alto-del-mapa: calc(var(--filas) * var(--alto-de-fila));
+}
+
+@media (min-width: 40rem) {
+  .mapa {
+    --alto-de-fila: 8px;
+  }
+}
+
+.mapa [hidden] {
+  display: none;
+}
+
+.mapa__cabecera {
+  grid-column: 1 / -1;
+  max-inline-size: 46rem;
+  margin-block-end: var(--e5);
+}
+
+.mapa__titulo {
+  margin: 0 0 var(--e2);
+  font-family: var(--letra-prosa);
+  font-size: var(--cuerpo-entradilla);
+  line-height: var(--interlinea-titulo);
+  text-wrap: balance;
+}
+
+.mapa__explicacion {
+  margin: 0;
+  color: var(--tinta-secundaria);
+}
+
+.mapa__leyenda {
+  display: grid;
+  gap: var(--e1);
+  margin: var(--e2) 0 0;
+  padding: 0;
+  color: var(--tinta-secundaria);
+  list-style: none;
+}
+
+.mapa__leyenda > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: var(--e2);
+}
+
+.mapa__clave {
+  inline-size: 2rem;
+  margin-block-start: 0.35em;
+  overflow: visible;
+}
+
+.mapa__clave path {
+  fill: none;
+  stroke: var(--tinta-secundaria);
+  stroke-width: 1.25;
+}
+
+.mapa__clave--sucesion path {
+  stroke-width: 1.75;
+  stroke-dasharray: 0 3.5;
+  stroke-linecap: round;
+}
+
+.mapa__cuerpo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  align-items: start;
+}
+
+.mapa__lado {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  margin-block-start: var(--e5);
+}
+
+@media (min-width: 64rem) {
+  .mapa__cuerpo {
+    grid-template-columns: 2.5rem minmax(0, 1fr) clamp(20rem, 30%, 27rem);
+    grid-template-rows: auto 1fr;
+    column-gap: 0;
+  }
+
+  .mapa__cuerpo > .mapa__capas {
+    grid-row: 2;
+    grid-column: 1 / span 2;
+  }
+
+  .mapa__pasos .paso__porque {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  /* Abajo, donde el tronco es estrecho, sobra sitio a su izquierda. */
+  .mapa__cabecera {
+    position: absolute;
+    inset-block-start: calc(var(--alto-del-mapa) - 14.5rem);
+    inset-inline-start: 4.5rem;
+    inline-size: clamp(13rem, 18vw, 17rem);
+    margin: 0;
+    font-size: var(--cuerpo-nota);
+  }
+
+  .mapa__lado {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+    margin-block-start: 0;
+    padding-inline-start: var(--e8);
+  }
+}
+
+/* — El eje de los años. Se arrastra por él para elegir unos cuantos. — */
+.mapa__anios {
+  position: relative;
+  block-size: var(--alto-del-mapa);
+  font-size: var(--cuerpo-nota);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--tinta-tenue);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.mapa__decada,
+.mapa__asa {
+  position: absolute;
+  inset-block-start: calc(var(--fila) * var(--alto-de-fila));
+  inset-inline-start: 0;
+  translate: 0 -50%;
+}
+
+.mapa[data-con-anios] .mapa__decada {
+  opacity: 0.35;
+}
+
+.mapa__asa {
+  z-index: 1;
+  padding: var(--e1);
+  margin-inline-start: calc(-1 * var(--e1));
+  border-radius: var(--radio);
+  background: var(--acento);
+  color: var(--sobre-acento);
+  font-weight: var(--peso-fuerte);
+}
+
+.mapa__asa[data-extremo='hasta'] {
+  translate: 0 -100%;
+}
+
+.mapa__asa[data-extremo='desde'] {
+  translate: 0 0;
+}
+
+/* — Las hojas — */
+.mapa__lienzo {
+  position: relative;
+  block-size: var(--alto-del-mapa);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: crosshair;
+  container-type: inline-size;
+}
+
+.mapa__lienzo:focus-visible {
+  outline: var(--trazo-firme) solid var(--foco);
+  outline-offset: var(--e1);
+  border-radius: var(--radio);
+}
+
+.mapa__dibujo {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.mapa [data-capa='1'] {
+  --tono-de-capa: 90%;
+}
+.mapa [data-capa='2'] {
+  --tono-de-capa: 80%;
+}
+.mapa [data-capa='3'] {
+  --tono-de-capa: 71%;
+}
+.mapa [data-capa='4'] {
+  --tono-de-capa: 63%;
+}
+.mapa [data-capa='5'] {
+  --tono-de-capa: 55%;
+}
+.mapa [data-capa='6'] {
+  --tono-de-capa: 47%;
+}
+.mapa [data-capa='7'] {
+  --tono-de-capa: 40%;
+}
+.mapa [data-capa='8'] {
+  --tono-de-capa: 33%;
+}
+
+/* El trazo, del color del papel, separa cada hoja de las vecinas sin deformarse con el dibujo. */
+.mapa__hojas path,
+.mapa__encendidas path {
+  stroke: var(--papel);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.mapa__hojas path {
+  fill: color-mix(in oklab, var(--tinta) var(--tono-de-capa), var(--papel));
+}
+
+.mapa__encendidas path {
+  fill: var(--acento);
+}
+
+.mapa[data-apagado] .mapa__hojas path,
+.mapa[data-capa-senalada] .mapa__hojas path:not([data-senalada]) {
+  fill: color-mix(in oklab, var(--tinta) 16%, var(--papel));
+}
+
+.mapa__sucesiones path,
+.mapa__curvas path,
+.mapa__hilo path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.mapa__curvas path {
+  stroke: var(--tinta);
+  stroke-width: 1px;
+  stroke-opacity: 0.2;
+}
+
+/* De puntos y por debajo de las hojas: ir detrás no es responder. */
+.mapa__sucesiones path {
+  stroke: var(--tinta);
+  stroke-width: 1.5px;
+  stroke-opacity: 0.4;
+  stroke-dasharray: 0 4;
+  stroke-linecap: round;
+}
+
+.mapa[data-apagado] .mapa__curvas path,
+.mapa[data-apagado] .mapa__sucesiones path {
+  stroke-opacity: 0.07;
+}
+
+.mapa .mapa__sucesiones path[data-dentro] {
+  stroke: var(--acento);
+  stroke-width: 2.5px;
+  stroke-opacity: 1;
+}
+
+.mapa .mapa__curvas path[data-dentro] {
+  stroke: var(--acento);
+  stroke-opacity: 0.6;
+}
+
+.mapa__hilo {
+  pointer-events: none;
+}
+
+/* Mientras se recorren las preguntas, solo cuentan las hojas encendidas. */
+.mapa[data-adelanto] .mapa__hilo,
+.mapa[data-adelanto] .mapa__marcas,
+.mapa[data-adelanto] .mapa__guias {
+  opacity: 0.12;
+}
+
+.mapa__hilo path {
+  stroke: var(--acento);
+  stroke-width: 2.5px;
+}
+
+/* — Lo que se señala — */
+.mapa__marcas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marca {
+  position: absolute;
+  inset-block-start: calc(var(--fila) * var(--alto-de-fila));
+  inset-inline-start: calc(var(--lugar) * 100%);
+  inline-size: 11px;
+  block-size: 11px;
+  box-sizing: border-box;
+  translate: -50% -50%;
+  border: 2px solid var(--papel);
+  border-radius: 50%;
+  background: var(--acento);
+}
+
+/* Con las guías, el año ya está al otro lado de la línea. */
+.mapa[data-con-guias] .marca__anio {
+  display: none;
+}
+
+/* Un momento sin ninguna obra de su año: la marca va hueca. */
+.marca[data-suelta] {
+  border-color: var(--acento);
+  background: var(--papel);
+}
+
+/* La obra que se está mirando. */
+.marca[data-elegida] {
+  inline-size: 17px;
+  block-size: 17px;
+  border: 3px solid var(--acento);
+  background: none;
+  outline: 2px solid var(--papel);
+}
+
+.marca__anio {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + var(--e1));
+  translate: 0 -50%;
+  padding: 1px var(--e1);
+  border-radius: var(--radio);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: var(--cuerpo-rotulo);
+  font-weight: var(--peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.mapa__cursor {
+  position: absolute;
+  inset-block-start: calc(var(--fila) * var(--alto-de-fila) - 3px);
+  inset-inline-start: calc(var(--lugar) * 100%);
+  inline-size: max(11px, calc(100% / var(--hojas-de-ancho, 149) + 5px));
+  block-size: calc(var(--alto-de-fila) + 6px);
+  box-sizing: border-box;
+  translate: -50% 0;
+  border: 2px solid var(--tinta);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--papel);
+  pointer-events: none;
+}
+
+.mapa__nota {
+  --ancho-de-nota: min(19rem, 100cqi);
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--fila) * var(--alto-de-fila) - var(--e3));
+  inset-inline-start: clamp(
+    0px,
+    calc(var(--lugar) * 100cqi - var(--ancho-de-nota) / 2),
+    calc(100cqi - var(--ancho-de-nota))
+  );
+  inline-size: var(--ancho-de-nota);
+  box-sizing: border-box;
+  translate: 0 -100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--e2);
+  margin: 0;
+  padding: var(--e2) var(--e3);
+  border: var(--trazo) solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--papel-elevado);
+  box-shadow: var(--sombra-panel);
+  font-size: var(--cuerpo-nota);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.mapa__nota[data-debajo] {
+  inset-block-start: calc((var(--fila) + 1) * var(--alto-de-fila) + var(--e3));
+  translate: none;
+}
+
+.mapa__nota strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa__nota-titulo {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.mapa__nota-autores {
+  grid-column: 2;
+  color: var(--tinta-secundaria);
+}
+
+/* — Lo que se cuenta al lado — */
+.mapa__guias {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mapa__guias path {
+  fill: none;
+  stroke: var(--acento);
+  stroke-opacity: 0.5;
+}
+
+.preguntas {
+  position: relative;
+  z-index: 3;
+  display: block;
+  margin-block-end: var(--e5);
+}
+
+.preguntas__lista {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(100% + var(--e1));
+  max-block-size: min(24rem, 60vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--e1);
+  border: var(--trazo) solid var(--linea-firme);
+  border-radius: var(--radio);
+  background: var(--papel-elevado);
+  box-shadow: var(--sombra-panel);
+  list-style: none;
+}
+
+.preguntas__opcion {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: var(--e2);
+  padding: var(--e2);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+.preguntas__opcion[aria-selected='true'] {
+  background: var(--acento-suave);
+}
+
+.preguntas__numero {
+  color: var(--tinta-secundaria);
+  font-variant-numeric: tabular-nums;
+}
+
+.preguntas__vacio {
+  padding: var(--e2);
+  color: var(--tinta-secundaria);
+}
+
+.mapa__ficha-mandos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e1) var(--e2);
+  margin-block-end: var(--e2);
+  color: var(--tinta-secundaria);
+  font-size: var(--cuerpo-nota);
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa__paso-a,
+.mapa__cerrar {
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding: 0 var(--e2);
+  border: var(--trazo) solid var(--linea-firme);
+  border-radius: var(--radio);
+  background: var(--papel-elevado);
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mapa__paso-a:disabled {
+  border-color: var(--linea);
+  color: var(--tinta-tenue);
+  cursor: default;
+}
+
+.mapa__cerrar {
+  margin-inline-start: auto;
+}
+
+.mapa__paso-a:hover:not(:disabled),
+.mapa__cerrar:hover {
+  background: var(--papel-hundido);
+}
+
+.mapa__ficha-titulo {
+  margin: 0 0 var(--e3);
+  font-family: var(--letra-prosa);
+  font-size: var(--cuerpo-entradilla);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.mapa__ficha-titulo:focus {
+  outline: none;
+}
+
+.mapa__ficha-titulo a,
+.paso__titulo,
+.mapa__capitulo-nombre {
+  color: var(--tinta);
+  text-decoration-color: var(--acento);
+  text-underline-offset: 0.2em;
+}
+
+.mapa__ficha-autores {
+  margin: 0 0 var(--e4);
+  color: var(--tinta-secundaria);
+}
+
+.mapa__rotulo {
+  margin: var(--e4) 0 var(--e2);
+  color: var(--tinta-secundaria);
+  font-size: var(--cuerpo-nota);
+  font-weight: var(--peso-fuerte);
+}
+
+.mapa__pasos {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paso {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  padding-block-end: var(--e4);
+}
+
+.mapa__pasos[data-colocados] > .paso {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--sitio, 0);
+  padding-block-end: 0;
+}
+
+.paso__anio {
+  align-self: start;
+  padding-inline-start: var(--e1);
+  color: var(--acento);
+  font-weight: var(--peso-fuerte);
+  font-variant-numeric: tabular-nums;
+}
+
+.paso__titulo {
+  font-weight: var(--peso-fuerte);
+  overflow-wrap: anywhere;
+}
+
+.paso__autores,
+.paso__publicada {
+  display: block;
+  color: var(--tinta-secundaria);
+  font-size: var(--cuerpo-nota);
+}
+
+.paso__porque {
+  margin: var(--e1) 0 0;
+  font-family: var(--letra-prosa);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.paso__ramas-titulo {
+  margin: var(--e2) 0 0;
+  color: var(--tinta-secundaria);
+  font-size: var(--cuerpo-nota);
+}
+
+.mapa__otras,
+.mapa__capitulos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mapa__capitulos > li {
+  padding-block-end: var(--e2);
+}
+
+.mapa__capitulo-nombre {
+  display: block;
+  font-weight: var(--peso-fuerte);
+}
+
+.mapa__otra,
+.mapa__pregunta {
+  display: grid;
+  inline-size: 100%;
+  padding: var(--e1);
+  border: 0;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.mapa__otra {
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+}
+
+.mapa__otras > li:has(.mapa__cuando) {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+
+.mapa__cuando {
+  padding-block: var(--e1);
+  color: var(--tinta-secundaria);
+}
+
+.mapa__aparte {
+  margin: var(--e1) 0 0;
+  color: var(--tinta-secundaria);
+  font-size: var(--cuerpo-nota);
+}
+
+.mapa__otra-anio {
+  color: var(--tinta-secundaria);
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa__otra-titulo,
+.mapa__pregunta {
+  text-decoration: underline;
+  text-decoration-color: var(--linea-firme);
+  text-underline-offset: 0.2em;
+}
+
+.mapa__pregunta {
+  display: block;
+  margin-inline-start: calc(-1 * var(--e1));
+  color: var(--tinta-secundaria);
+}
+
+.mapa__otra:hover,
+.mapa__pregunta:hover {
+  background: var(--papel-hundido);
+}
+
+.mapa__plegado {
+  margin-block-start: var(--e3);
+}
+
+.mapa__plegado > summary {
+  inline-size: fit-content;
+  padding-block: var(--e1);
+  color: var(--tinta-secundaria);
+  cursor: pointer;
+}
+
+.mapa__mas {
+  margin: var(--e4) 0 0;
+  color: var(--tinta-secundaria);
+}
+
+.mapa button:focus-visible,
+.mapa summary:focus-visible {
+  outline: var(--trazo-firme) solid var(--foco);
+  outline-offset: 1px;
+}
+
+/* — Las capas, del centro al borde — */
+.mapa__capas {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e2);
+  margin: var(--e4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e2);
+  min-block-size: 2rem;
+  padding: 0 var(--e2);
+  border: var(--trazo) solid transparent;
+  border-radius: var(--radio);
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+}
+
+.capa:disabled {
+  cursor: default;
+}
+
+.capa:hover:not(:disabled) {
+  background: var(--papel-hundido);
+}
+
+.capa[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+}
+
+.capa__muestra {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--tinta) var(--tono-de-capa), var(--papel));
+}
+
+.capa__cuenta {
+  color: var(--tinta-secundaria);
+  font-variant-numeric: tabular-nums;
+}
+
+/* — Los años, con el teclado: no se ven hasta que reciben el foco — */
+.mapa__mandos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e4);
+}
+
+.mapa__mandos:not(:focus-within),
+.mapa__voz {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mapa__mandos:focus-within {
+  margin-block-start: var(--e4);
+}
+
+.mapa__mando {
+  display: grid;
+  gap: var(--e1);
+  font-size: var(--cuerpo-nota);
+}
+
+.mapa__mando input {
+  inline-size: min(20rem, 80vw);
+  accent-color: var(--acento);
+}
+
+.mapa__tabla {
+  margin-block-start: var(--e4);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  color: var(--tinta-secundaria);
+}
+
+.mapa__tabla > summary {
+  inline-size: fit-content;
+  cursor: pointer;
+}
+
+.mapa__tabla table {
+  margin-block-start: var(--e2);
+  border-collapse: collapse;
+  color: var(--tinta);
+  font-variant-numeric: tabular-nums;
+}
+
+.mapa__tabla th,
+.mapa__tabla td {
+  padding: var(--e1) var(--e3);
+  border-block-end: var(--trazo) solid var(--linea);
+  text-align: end;
+}
+
+.mapa__tabla th[scope='row'] {
+  text-align: start;
+}
+
+/* — Movimiento: el mapa crece desde 1936 y después se recorre el hilo — */
+@media (prefers-reduced-motion: no-preference) {
+  .mapa__hojas path {
+    transition: fill 180ms ease-out;
+  }
+
+  .mapa__hojas {
+    animation: mapa-crecer 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  }
+
+  .mapa__sucesiones,
+  .mapa__curvas {
+    animation: mapa-aparecer 0.6s 1.2s ease-out backwards;
+  }
+
+  .mapa__hilo,
+  .mapa__marcas {
+    animation: mapa-destapar 1.1s 1.3s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  }
+
+  .mapa__hilo[data-nuevo] {
+    animation: mapa-destapar 0.8s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+  }
+}
+
+@keyframes mapa-crecer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes mapa-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mapa-destapar {
+  from {
+    clip-path: inset(100% -2rem -1rem -2rem);
+  }
+  to {
+    clip-path: inset(-1rem -2rem -1rem -2rem);
+  }
+}
+
+@media (forced-colors: active) {
+  .mapa__hojas path,
+  .mapa__encendidas path,
+  .marca,
+  .capa__muestra {
+    forced-color-adjust: none;
+  }
+
+  .mapa__hojas path,
+  .capa__muestra {
+    fill: GrayText;
+    background: GrayText;
+  }
+
+  .mapa__encendidas path {
+    fill: Highlight;
+  }
+
+  .mapa__sucesiones path,
+  .mapa__curvas path {
+    stroke: GrayText;
+  }
+
+  .mapa__hilo path,
+  .mapa__guias path {
+    stroke: Highlight;
+  }
+
+  .marca {
+    background: Highlight;
+  }
+}
+
+@media print {
+  .mapa {
+    break-inside: avoid;
+  }
+
+  .mapa__hojas,
+  .mapa__sucesiones,
+  .mapa__curvas,
+  .mapa__hilo,
+  .mapa__marcas {
+    animation: none;
+  }
+
+  .mapa__hojas path,
+  .mapa__encendidas path,
+  .marca {
+    print-color-adjust: exact;
+  }
+
+  .preguntas,
+  .mapa__tabla,
+  .mapa__cursor,
+  .mapa__nota {
+    display: none;
+  }
+}

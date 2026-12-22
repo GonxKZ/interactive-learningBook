@@ -1,0 +1,261 @@
+---
+/**
+ * El mapa de la biblioteca: una hoja por obra y una fila por año, con lo más antiguo abajo. En el centro
+ * van las obras del silicio y hacia fuera las de las demás capas, hasta la GPU. Una curva
+ * seguida une cada obra con la que resolvió lo que dejó pendiente. Una de puntos solo dice que una va detrás
+ * de otra en el mismo asunto: el grafo no sabe si le respondía, y el mapa no lo da a entender.
+ *
+ * Se dibuja entero al construir y se lee sin JavaScript, con un hilo ya contado al lado. `mapa-vivo.ts` le
+ * añade lo demás: señalar una obra, recorrer las hojas con las flechas, elegir años, buscar una pregunta.
+ */
+import { trazarHojas } from '#aplicacion/biblioteca/mapa/disposicion.ts';
+import type { FichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
+import { curvaDe, curvaDeSucesion, repartirPorVolumen } from '#aplicacion/biblioteca/mapa/mapa.ts';
+import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
+import { cifra } from '#aplicacion/biblioteca/nombres.ts';
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
+import PasoDelMapa from './PasoDelMapa.astro';
+
+interface Props {
+  readonly mapa: Mapa;
+  readonly plan: readonly PlanDeVolumen[];
+  /** La ficha con la que se abre: la de una obra de un hilo largo. */
+  readonly ejemplo: FichaDeObra;
+  readonly urlCatalogo: string;
+  readonly urlMapa: string;
+}
+
+const { mapa, plan, ejemplo, urlCatalogo, urlMapa } = Astro.props;
+const { indice, disposicion, datos } = mapa;
+const { anios } = disposicion;
+const filas = disposicion.filas.length;
+const base = import.meta.env.BASE_URL;
+
+/** Hojas de aire a cada lado de la fila más ancha, para que las marcas sueltas no se corten. */
+const AIRE = 2;
+const anchura = disposicion.ancho + 2 * AIRE;
+const caja = `${-anchura / 2} 0 ${anchura} ${filas}`;
+
+const porVolumen = repartirPorVolumen(mapa, indice.catalogo.obras.ids.keys());
+const capas = plan.map(({ numero, nombre }) => ({
+  numero,
+  nombre,
+  cuantas: porVolumen.get(numero)?.length ?? 0,
+  hojas: trazarHojas(disposicion, porVolumen.get(numero) ?? []),
+  carpetas: indice.catalogo.opciones.carpeta.flatMap(({ clave }, k) =>
+    datos.carpetas[k]?.volumen === numero ? [clave] : [],
+  ),
+}));
+
+const decadas = Array.from(
+  { length: Math.floor(anios.hasta / 10) - Math.ceil(anios.desde / 10) + 1 },
+  (_, k) => (Math.ceil(anios.desde / 10) + k) * 10,
+);
+/** Llama la atención, y no porque ese año se escribiera más: `mapa-real.prueba.ts` comprueba el motivo. */
+const masLleno = anios.desde + indice.totalPorAnio.indexOf(Math.max(...indice.totalPorAnio));
+const conObras = indice.totalPorAnio.flatMap((cuantas, k) =>
+  cuantas > 0 ? [{ anio: anios.desde + k, cuantas }] : [],
+);
+
+/** Las respuestas del hilo del ejemplo, para dibujarlas ya encendidas. */
+const hiloDelEjemplo = ejemplo.pasos.flatMap(({ marca }) => {
+  const momento = mapa.marcas.indexOf(marca);
+  return momento === -1 ? [] : [momento];
+});
+const enElHilo = datos.respuestas.filter(({ desde, hacia }) => {
+  const k = hiloDelEjemplo.indexOf(desde);
+  return k > 0 && hiloDelEjemplo[k - 1] === hacia;
+});
+const lugarX = (x: number): number => (x + anchura / 2) / anchura;
+---
+
+<mapa-de-la-biblioteca
+  class="mapa"
+  data-datos={`${urlCatalogo} ${urlMapa}`}
+  data-base={base}
+  data-anchura={anchura}
+  data-desde={anios.desde}
+  data-hasta={anios.hasta}
+  style={`--filas: ${filas}`}
+>
+  <div class="mapa__cuerpo">
+    <header class="mapa__cabecera">
+      <h2 class="mapa__titulo">Noventa años, obra a obra</h2>
+      <p class="mapa__explicacion">
+        Cada hoja es una obra y cada fila, un año, con lo más antiguo abajo. En el centro están las del
+        silicio y hacia fuera las demás capas, hasta la GPU. {masLleno} es el año más ancho porque ahí van dos
+        libros guardados capítulo a capítulo.
+      </p>
+      <ul class="mapa__leyenda">
+        <li>
+          <svg class="mapa__clave" viewBox="0 0 32 8" aria-hidden="true">
+            <path d="M1 7C10 0 22 0 31 7" />
+          </svg>
+          <span>
+            Una obra resolvió lo que otra había dejado pendiente, o partió de su idea. Son{' '}
+            {datos.respuestas.length}.
+          </span>
+        </li>
+        <li>
+          <svg class="mapa__clave mapa__clave--sucesion" viewBox="0 0 32 8" aria-hidden="true">
+            <path d="M1 7C10 0 22 0 31 7" />
+          </svg>
+          <span>
+            Una va detrás de otra en el mismo asunto. Son {datos.sucesiones.length}, y eso no quiere decir que
+            le respondiera.
+          </span>
+        </li>
+      </ul>
+    </header>
+
+    <div class="mapa__anios" aria-hidden="true">
+      {decadas.map((anio) => (
+        <span class="mapa__decada" style={`--fila: ${anios.hasta - anio + 0.5}`}>
+          {anio}
+        </span>
+      ))}
+      <span class="mapa__asa" data-extremo="hasta" hidden></span>
+      <span class="mapa__asa" data-extremo="desde" hidden></span>
+    </div>
+
+    <div class="mapa__lienzo">
+      <svg class="mapa__dibujo" viewBox={caja} preserveAspectRatio="none" aria-hidden="true">
+        <g class="mapa__sucesiones">
+          {datos.sucesiones.map((sucesion) => (
+            <path d={curvaDeSucesion(mapa, sucesion)} />
+          ))}
+        </g>
+        <g class="mapa__hojas">
+          {capas.map(({ numero, hojas }) => (
+            <path data-capa={numero} d={hojas} />
+          ))}
+        </g>
+        <g class="mapa__encendidas">
+          {capas.map(({ numero }) => (
+            <path data-capa={numero} d="" />
+          ))}
+        </g>
+        <g class="mapa__curvas">
+          {datos.respuestas.map((respuesta) => (
+            <path d={curvaDe(mapa, respuesta)} />
+          ))}
+        </g>
+      </svg>
+      <svg class="mapa__dibujo mapa__hilo" viewBox={caja} preserveAspectRatio="none" aria-hidden="true">
+        {enElHilo.map((respuesta) => (
+          <path d={curvaDe(mapa, respuesta)} />
+        ))}
+      </svg>
+      <div class="mapa__marcas" aria-hidden="true">
+        {ejemplo.pasos.map(({ marca, anio }) => (
+          <span
+            class="marca"
+            data-suelta={marca.enSuHoja ? undefined : ''}
+            style={`--lugar: ${lugarX(marca.x)}; --fila: ${marca.y}`}
+          >
+            <span class="marca__anio">{anio}</span>
+          </span>
+        ))}
+      </div>
+      <span class="mapa__cursor" aria-hidden="true" hidden></span>
+      <p class="mapa__nota" aria-hidden="true" hidden></p>
+    </div>
+
+    <svg class="mapa__guias" aria-hidden="true"></svg>
+
+    <ol class="mapa__capas" aria-label="Las capas del mapa, del centro al borde">
+      {capas.map(({ numero, nombre, cuantas, carpetas }) => (
+        <li>
+          <button type="button" class="capa" data-carpetas={carpetas.join(' ')} data-capa={numero} disabled>
+            <span class="capa__muestra" aria-hidden="true"></span>
+            <span class="capa__nombre">{nombre}</span>
+            <span class="capa__cuenta">{cifra(cuantas)}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+
+    <div class="mapa__lado">
+      <buscador-de-preguntas class="preguntas" hidden>
+        <label class="campo">
+          <span class="campo__etiqueta">Buscar por pregunta del libro</span>
+          <input
+            class="campo__entrada"
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="preguntas-lista"
+            placeholder="caché, cerrojo, por qué…"
+          />
+        </label>
+        <ul
+          class="preguntas__lista"
+          id="preguntas-lista"
+          role="listbox"
+          aria-label="Preguntas del libro"
+          hidden
+        ></ul>
+      </buscador-de-preguntas>
+
+      <section class="mapa__ficha" aria-label="Lo que cuenta el mapa" data-ficha>
+        <h3 class="mapa__ficha-titulo">
+          De {ejemplo.pasos.at(-1)?.anio} a {ejemplo.pasos[0]?.anio}, de respuesta en respuesta
+        </h3>
+        <ol class="mapa__pasos" reversed data-pasos>
+          {ejemplo.pasos.map((paso) => (
+            <PasoDelMapa paso={paso} />
+          ))}
+        </ol>
+      </section>
+      <template data-molde-de-paso>
+        <PasoDelMapa paso={null} />
+      </template>
+    </div>
+  </div>
+
+  <div class="mapa__mandos">
+    {(['desde', 'hasta'] as const).map((extremo) => (
+      <label class="mapa__mando">
+        <span>{extremo === 'desde' ? 'Desde el año' : 'Hasta el año'}</span>
+        <input
+          type="range"
+          data-extremo={extremo}
+          min={anios.desde}
+          max={anios.hasta}
+          step="1"
+          value={anios[extremo]}
+          aria-valuetext={String(anios[extremo])}
+        />
+      </label>
+    ))}
+  </div>
+  <p class="mapa__voz" role="status" data-voz></p>
+
+  <details class="mapa__tabla">
+    <summary>Cuántas obras hay de cada año, en una tabla</summary>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Año</th>
+          <th scope="col">En la biblioteca</th>
+          <th scope="col">Con el filtro</th>
+        </tr>
+      </thead>
+      <tbody>
+        {conObras.map(({ anio, cuantas }) => (
+          <tr data-anio={anio}>
+            <th scope="row">{anio}</th>
+            <td>{cifra(cuantas)}</td>
+            <td data-filtradas>{cifra(cuantas)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</mapa-de-la-biblioteca>
+
+<script>
+  import './mapa-vivo.ts';
+</script>

@@ -1,0 +1,29 @@
+{
+  "id": "patrones-empotrados/perro",
+  "huella": "38311dfba3d7ad2b6feebe62dbcbead27ee235defa55a20dbad93da56b9e0a52",
+  "huellas": {
+    "manifiesto": "037891d04f0b62de11e5172f53bf2fda64fc7d647d38538e7ab053adb3509a3d",
+    "archivos": [
+      {
+        "nombre": "perro.c",
+        "huella": "26a7c5fe467d63ac22e9d9e9ed4d34afcac3b60d2cec5471fbbbf146bd8448c0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:26:08.054Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 perro.c -o perro && ./perro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quién recarga             sin avería           bucle sin fin        espera sin fin\nla interrupción del tic   no reinicia          no reinicia          no reinicia        \nla tarea menos urgente    no reinicia          reinicia en el  590  no reinicia        \nsolo si todas dan parte   no reinicia          reinicia en el  590  reinicia en el  590\n",
+      "errores": ""
+    }
+  ]
+}

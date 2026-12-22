@@ -1,12 +1,12 @@
 /** Lo que se levanta del papel en «El proceso hola, un instante antes de fork». */
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-anatomia-de-un-proceso/lamina.ts';
-import { INICIAL, montaje } from '#contenido/laminas/lam-anatomia-de-un-proceso/montaje.ts';
+import { REPOSO, montaje } from '#contenido/laminas/lam-anatomia-de-un-proceso/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-anatomia-de-un-proceso/montaje.ts';
 
 const pasosDe = (recorrido: string): readonly Estado[] =>
   (lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? []).map((_, paso) => ({ recorrido, paso }));
-const ESTADOS: readonly Estado[] = [INICIAL, ...lamina.recorridos.flatMap(({ id }) => pasosDe(id))];
+const ESTADOS: readonly Estado[] = [REPOSO, ...lamina.recorridos.flatMap(({ id }) => pasosDe(id))];
 
 const solido = (estado: Estado, id: string) => montaje(estado).solidos.find((uno) => uno.id === id);
 const escrito = (estado: Estado, id: string): readonly string[] =>
@@ -75,21 +75,21 @@ describe('fork', () => {
   it('va copiando una cosa detrás de otra, y el archivo abierto no', () => {
     expect(pasos.map((estado) => copias(estado).length)).toEqual([1, 2, 4, 6, 6, 5]);
     expect(
-      montaje(pasos[4] ?? INICIAL).solidos.filter(({ pieza }) => pieza === 'archivo-abierto'),
+      montaje(pasos[4] ?? REPOSO).solidos.filter(({ pieza }) => pieza === 'archivo-abierto'),
     ).toHaveLength(1);
   });
 
   it('los dos descriptores llevan a la misma ficha', () => {
-    const [suyo, copia] = ['hilo-del-1', 'hilo-de-la-copia'].map((id) => solido(pasos[3] ?? INICIAL, id));
+    const [suyo, copia] = ['hilo-del-1', 'hilo-de-la-copia'].map((id) => solido(pasos[3] ?? REPOSO, id));
     expect(suyo?.forma === 'hilo' && copia?.forma === 'hilo' ? suyo.hasta : 'no es un hilo').toEqual(
       copia?.forma === 'hilo' ? copia.hasta : undefined,
     );
   });
 
   it('acaban los dos y quedan dos líneas', () => {
-    expect(escrito(pasos[5] ?? INICIAL, 'archivo')).toEqual(['hola', 'hola']);
-    expect(escrito(pasos[5] ?? INICIAL, 'posicion')).toEqual(['10']);
-    expect(solido(pasos[5] ?? INICIAL, 'palabra')).toBeUndefined();
+    expect(escrito(pasos[5] ?? REPOSO, 'archivo')).toEqual(['hola', 'hola']);
+    expect(escrito(pasos[5] ?? REPOSO, 'posicion')).toEqual(['10']);
+    expect(solido(pasos[5] ?? REPOSO, 'palabra')).toBeUndefined();
   });
 });
 

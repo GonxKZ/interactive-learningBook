@@ -94,11 +94,18 @@ function juzgarFichas(estado: EstadoDeRaft): readonly string[] {
     mal.push(`dos letreros se contradicen: ${cliente}`);
   }
   for (const { id, cuentas, registro, letrero } of estado.servidores) {
-    for (const { id: otro } of cuentas) {
+    for (const { id: otro, siguiente, coincide } of cuentas) {
       const ficha = leer(`${id}-cuenta-${otro}`);
       const suyo = quien(estado, otro)?.registro ?? [];
       const todo = registro.every(({ orden }, i) => suyo[i]?.orden === orden);
-      if (ficha.includes('tiene todo el registro') && !todo) mal.push(`${id} y ${otro}: ${ficha}`);
+      const retrocederia = siguiente > coincide + 1;
+      if (
+        (ficha.includes('tiene todo el registro') && !todo) ||
+        (ficha.includes('una posición menos') && !retrocederia) ||
+        (ficha.includes('no retrocede') && retrocederia)
+      ) {
+        mal.push(`${id} y ${otro}: ${ficha}`);
+      }
     }
     registro.forEach(({ orden }, i) => {
       const ficha = leer(`${id}-entrada-${i + 1}`);

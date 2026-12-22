@@ -103,6 +103,9 @@ function contarEfecto(efecto: Efecto, mensaje: MensajeContado, mandato: number):
     case 'rechaza-al-lider-viejo':
       return `${yo} rechaza ${deSuMandato(mensaje)}. ${yo} ya va por el ${mandato}.`;
     case 'sabe-que-coincide': {
+      if (efecto.posicion === 0) {
+        return `${yo} recibe la respuesta de ${nombre(efecto.con)}. Como en su propio registro no hay nada, tampoco hay nada que comparar.`;
+      }
       const sabe = `${yo} sabe que ${nombre(efecto.con)} tiene lo mismo que él hasta la posición ${efecto.posicion}.`;
       if (efecto.aplicadas.length === 0) return sabe;
       return `${sabe} Con eso ${uno(efecto.aplicadas) ? 'queda confirmada' : 'quedan confirmadas'} ${letras(efecto.aplicadas)}: ${yo} ${uno(efecto.aplicadas) ? 'la aplica' : 'las aplica'} ${aplicaYContesta(efecto.aplicadas, mandato)}`;
@@ -111,7 +114,7 @@ function contarEfecto(efecto: Efecto, mensaje: MensajeContado, mandato: number):
       return `${yo} retrocede y le vuelve a mandar a ${nombre(efecto.con)} lo que hay desde la posición ${efecto.siguiente}.`;
     case 'desoye-el-rechazo':
       return efecto.coincide === null
-        ? `${yo} no hace caso del rechazo de ${nombre(efecto.con)}: ya ha retrocedido y le está mandando lo que hay desde la posición ${efecto.siguiente}.`
+        ? `${yo} no hace caso del rechazo de ${nombre(efecto.con)}: ya ha retrocedido hasta la posición ${efecto.siguiente}.`
         : `${yo} no hace caso del rechazo de ${nombre(efecto.con)}, que ya le había dicho que tenía lo mismo que él hasta la posición ${efecto.coincide}.`;
     case 'llega-tarde':
       return `${yo} recibe una respuesta de ${nombre(efecto.de)} que ya no le hace falta.`;

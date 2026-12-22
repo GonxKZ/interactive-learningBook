@@ -329,7 +329,7 @@ describe('lo que el líder sabe de los demás', () => {
       "s1-cuenta-s2, dentro de s1
       norma | raft | nextIndex, matchIndex | sin término
       Lo que S1 tiene apuntado de S2: nada confirmado, le mandará desde la 2
-      S2 todavía no le ha confirmado nada. Si rechaza lo que le manda, S1 probará con una posición menos.
+      S2 todavía no le ha confirmado nada. Si no le casa lo que le manda, S1 probará con una posición menos.
       -> controla s2: Decide qué le manda S1 la próxima vez."
     `);
     expect(ver(hecho, 's1-cuenta-s2')).toMatchInlineSnapshot(`
@@ -339,6 +339,29 @@ describe('lo que el líder sabe de los demás', () => {
       S2 le ha confirmado que tiene todo el registro de S1.
       -> controla s2: Decide qué le manda S1 la próxima vez."
     `);
+  });
+});
+
+describe('qué hará el líder si le rechazan lo que manda', () => {
+  const { estado } = hacer(deTres({ grano: 'mensaje' }), { tipo: 'pedir', servidor: 's1' });
+
+  it.each([
+    [
+      3,
+      0,
+      'S2 todavía no le ha confirmado nada. Si no le casa lo que le manda, S1 probará con una posición menos.',
+    ],
+    [1, 0, 'S2 todavía no le ha confirmado nada, y S1 le mandará el registro desde el principio.'],
+    [3, 1, 'Si a S2 no le casa lo que le manda, S1 probará con una posición menos.'],
+    [2, 1, 'Hasta la 1 ya se lo ha confirmado, y de ahí no retrocede. Le falta por confirmar desde la 2.'],
+  ])('si le toca mandar desde la %i y le han confirmado %i', (siguiente, coincide, dice) => {
+    const servidores = estado.servidores.map((servidor) => ({
+      ...servidor,
+      cuentas: servidor.cuentas.map((cuenta) =>
+        cuenta.id === 's2' ? { ...cuenta, siguiente, coincide } : cuenta,
+      ),
+    }));
+    expect(motorDeRaft.examinar({ ...estado, servidores }, 's1-cuenta-s2')?.explicacion).toBe(dice);
   });
 });
 

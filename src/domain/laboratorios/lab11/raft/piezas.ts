@@ -241,18 +241,28 @@ const examinarPlazo = (
 });
 
 /** La cuenta es lo que el líder cree, y puede no ser verdad: solo se fía de lo que el otro le contestó. */
-function queCreeDe(estado: EstadoDeRaft, { id, registro }: Servidor, { id: otro, coincide }: Cuenta): string {
+function queCreeDe(
+  estado: EstadoDeRaft,
+  { id, registro }: Servidor,
+  { id: otro, siguiente, coincide }: Cuenta,
+): string {
   const [yo, suNombre] = [nombre(id), nombre(otro)];
+  // De lo confirmado no retrocede. Si ya va por la siguiente, un rechazo no le hace probar con otra.
+  const sigueBuscando = siguiente > coincide + 1;
   if (coincide === 0) {
-    return `${suNombre} todavía no le ha confirmado nada. Si rechaza lo que le manda, ${yo} probará con una posición menos.`;
+    return sigueBuscando
+      ? `${suNombre} todavía no le ha confirmado nada. Si no le casa lo que le manda, ${yo} probará con una posición menos.`
+      : `${suNombre} todavía no le ha confirmado nada, y ${yo} le mandará el registro desde el principio.`;
   }
   const suyo = buscarServidor(estado, otro)?.registro ?? [];
   if (!continua(suyo, registro.slice(0, coincide))) {
     return `${suNombre} se lo confirmó, pero ya no lo tiene. ${yo} no puede saberlo, y mientras siga mandando no se lo volverá a mandar.`;
   }
-  return coincide === registro.length
-    ? `${suNombre} le ha confirmado que tiene todo el registro de ${yo}.`
-    : `Si ${suNombre} rechaza lo que le manda, probará con una posición menos.`;
+  if (coincide === registro.length)
+    return `${suNombre} le ha confirmado que tiene todo el registro de ${yo}.`;
+  return sigueBuscando
+    ? `Si a ${suNombre} no le casa lo que le manda, ${yo} probará con una posición menos.`
+    : `Hasta la ${coincide} ya se lo ha confirmado, y de ahí no retrocede. Le falta por confirmar desde la ${siguiente}.`;
 }
 
 const examinarCuenta = (estado: EstadoDeRaft, servidor: Servidor, cuenta: Cuenta): PiezaViva => {

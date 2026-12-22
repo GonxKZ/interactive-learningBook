@@ -709,3 +709,18 @@ describe('quitar una regla', () => {
     expect(trasCada.map(rotas)).toEqual([[], [], [COMPLETO], [COMPLETO], [COMPLETO, IGUALES]]);
   });
 });
+
+describe('un líder con el registro vacío', () => {
+  it('no tiene nada que comparar con lo que le contestan', () => {
+    const servidores = [lider('s1', 1, []), seguidor('s2', 1, []), seguidor('s3', 1, [])];
+    const contestado = hacer(
+      deTres({ grano: 'mensaje', servidores, confirmadas: 0 }),
+      { tipo: 'adelantar', servidor: 's1' },
+      { tipo: 'entregar', mensaje: 's1-s2-1' },
+      { tipo: 'entregar', mensaje: 's2-s1-1' },
+    );
+    expect(contado(contestado)).toBe(
+      'S1 recibe la respuesta de S2. Como en su propio registro no hay nada, tampoco hay nada que comparar.',
+    );
+  });
+});

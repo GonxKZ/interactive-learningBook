@@ -10,8 +10,8 @@ import type {
   ManifiestoDeRayosX,
   Tramo,
 } from '#dominio/evidencia/evidencia.ts';
-import { origenesDe } from '#dominio/evidencia/origenes.ts';
-import type { Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
+import { DESTRUCTOR, origenesDe } from '#dominio/evidencia/origenes.ts';
+import type { NodoDelCodigo, Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
 import { compiladorDe, lenguajeDeRayosX } from '#dominio/evidencia/rayosx.ts';
 import { analizarRegiones } from '#dominio/evidencia/region.ts';
 import { seTocan } from '#dominio/evidencia/radiografia.ts';
@@ -43,7 +43,7 @@ const LEE =
   /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
 
 export const queHace = (instruccion: string): Operacion => {
-  if (LLAMA.test(instruccion)) return 'llama';
+  if (LLAMA.test(instruccion)) return DESTRUCTOR.test(instruccion) ? 'destruye' : 'llama';
   return LEE.test(instruccion) ? 'lee' : 'otra';
 };
 
@@ -264,7 +264,8 @@ async function lineasDe(
     throw error;
   });
   const arbol = declaraciones.map(({ nodo }) => nodo);
-  const origenes = origenesDe(codigo, arbol);
+  const compilador = orden.programa.startsWith('clang') ? 'clang' : orden.programa === 'g++' ? 'g++' : 'gcc';
+  const origenes = origenesDe(codigo, arbol, compilador);
   const tipos = tiposDe(codigo, archivo, arbol);
   const delNodo = (nodo: (typeof arbol)[number] | null): readonly Tramo[] => {
     const tramo = nodo === null ? null : origenes.delNodo(nodo);

@@ -1,0 +1,149 @@
+/**
+ * Contraste de la mesa `bytes` con la realidad. Una orden, desde la raíz del repositorio, en una máquina
+ * x86-64 con Linux, GCC y Clang 21 (`libclang-rt-21-dev`):
+ *
+ *     nice -n 10 node pruebas/lab01/bytes/contrastar.ts
+ *
+ * - **Mover números.** `tira.c` guarda cada tipo en cada sitio y lee con cada tipo desde cada sitio. En
+ *   little-endian lo hace el procesador, y en big-endian, GCC con `scalar_storage_order`.
+ * - **La red.** `htons`, `htonl` y `htobe64`, y las tres instrucciones de dar la vuelta a los bytes.
+ * - **Lo que C permite.** `permisos.c` lee a través de punteros todo lo que se puede haber escrito.
+ *   TypeSanitizer dice si el tipo no era ese, y UBSan, si la dirección no era múltiplo del tamaño.
+ * - **El compilador.** `alias.c` tiene que dar 1 con punteros y 0 con `memcpy`, que es lo que cuenta la
+ *   escena «Leer con otros ojos».
+ *
+ * Si todo coincide, escribe `bytes.json` con una huella de cada grupo, y la integración continua comprueba
+ * el motor contra esas huellas sin compilador.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { huella, procesador, version } from '../comun/herramientas.ts';
+import {
+  entradaDeMovimiento,
+  entradaDePermiso,
+  movimientoEnElMotor,
+  movimientos,
+  patronesDeRed,
+  permisos,
+  redEnElMotor,
+  reglaEnElMotor,
+} from './casos.ts';
+
+const AQUI = import.meta.dirname;
+const SEMILLA = 20_261_222n;
+const PATRONES_DE_RED = 100_000;
+const CLANG = 'clang-21';
+
+function compilar(carpeta: string, compilador: string, opciones: readonly string[], fuente: string): string {
+  const programa = join(carpeta, `${fuente}${opciones.join('').replace(/[^a-z0-9]/giu, '')}-${compilador}`);
+  execFileSync(compilador, ['-std=gnu23', ...opciones, '-o', programa, join(AQUI, `${fuente}.c`)]);
+  return programa;
+}
+
+function preguntar(
+  programa: string,
+  argumentos: readonly string[],
+  lineas: readonly string[],
+): readonly string[] {
+  const { stdout, stderr, status } = spawnSync(programa, argumentos, {
+    input: `${lineas.join('\n')}\n`,
+    maxBuffer: 1 << 28,
+    encoding: 'utf8',
+  });
+  if (status !== 0) throw new Error(`${programa} terminó con ${String(status)}: ${stderr.slice(0, 500)}`);
+  const salida = stdout.trimEnd().split('\n');
+  if (salida.length !== lineas.length)
+    throw new Error(`${salida.length} respuestas para ${lineas.length} casos`);
+  return salida;
+}
+
+interface Comparacion {
+  readonly casos: number;
+  readonly diferencias: number;
+  readonly huella: string;
+}
+
+function comparar(
+  que: string,
+  casos: readonly string[],
+  reales: readonly string[],
+  motor: readonly string[],
+): Comparacion {
+  const distintos = casos.flatMap((caso, i) => (reales[i] === motor[i] ? [] : [[caso, reales[i], motor[i]]]));
+  for (const [caso, real, suyo] of distintos.slice(0, 10))
+    process.stdout.write(
+      `DIFERENCIA ${que}: ${String(caso)} → «${String(real)}», motor: «${String(suyo)}»\n`,
+    );
+  process.stdout.write(`${que}: ${casos.length} casos, ${distintos.length} diferencias\n`);
+  return { casos: casos.length, diferencias: distintos.length, huella: huella(motor) };
+}
+
+function principal(): void {
+  const carpeta = mkdtempSync(join(tmpdir(), 'estratos-lab01-bytes-'));
+  try {
+    const tira = compilar(carpeta, 'gcc', ['-O2', '-Wall', '-Wextra', '-Werror'], 'tira');
+    const todos = [...movimientos(SEMILLA)];
+    const entradas = todos.map(entradaDeMovimiento);
+    const mover = comparar('mover', entradas, preguntar(tira, [], entradas), todos.map(movimientoEnElMotor));
+
+    const patrones = [...patronesDeRed(SEMILLA, PATRONES_DE_RED)];
+    const enHexadecimal = patrones.map((patron) => patron.toString(16));
+    const red = comparar(
+      'red',
+      enHexadecimal,
+      preguntar(tira, ['red'], enHexadecimal),
+      patrones.map(redEnElMotor),
+    );
+
+    const leer = [...permisos()];
+    const lecturas = leer.map(entradaDePermiso);
+    const opciones = ['-O0', '-g', '-Wall', '-Wextra', '-Werror'];
+    const deTipo = compilar(carpeta, CLANG, [...opciones, '-fsanitize=type'], 'permisos');
+    const deSitio = compilar(carpeta, CLANG, [...opciones, '-fsanitize=alignment'], 'permisos');
+    const [tipos, lugares] = [preguntar(deTipo, [], lecturas), preguntar(deSitio, [], lecturas)];
+    const reglas = leer.map(reglaEnElMotor);
+    // El motor da una sola razón, y la primera que mira es la alineación.
+    const protesta = lecturas.map((_, i) =>
+      lugares[i] === '1' ? 'desalineado' : tipos[i] === '1' ? 'otro-tipo' : 'nada',
+    );
+    const delMotor = reglas.map((regla) =>
+      regla.endsWith(' definido') ? 'nada' : (regla.split(' ')[0] ?? ''),
+    );
+    const permitir = {
+      ...comparar('permisos', lecturas, protesta, delMotor),
+      huella: huella(reglas),
+    };
+
+    const alias = ['gcc', CLANG].map((compilador) => {
+      const programa = compilar(carpeta, compilador, ['-O2', '-w'], 'alias');
+      return { compilador: version(compilador), sale: execFileSync(programa, { encoding: 'utf8' }).trim() };
+    });
+    for (const { compilador, sale } of alias) process.stdout.write(`alias con ${compilador}: ${sale}\n`);
+
+    const mal = mover.diferencias + red.diferencias + permitir.diferencias;
+    if (mal > 0 || alias.some(({ sale }) => sale !== '1 0')) {
+      process.exitCode = 1;
+      return;
+    }
+    const informe = {
+      que: 'Guardar y leer números en una tira de bytes, en el procesador, con GCC y con los detectores de Clang, frente al motor de lab01/bytes',
+      orden: 'nice -n 10 node pruebas/lab01/bytes/contrastar.ts',
+      gcc: version('gcc'),
+      clang: version(CLANG),
+      procesador: procesador(),
+      semilla: SEMILLA.toString(),
+      patronesDeRed: PATRONES_DE_RED,
+      mover,
+      red,
+      permisos: permitir,
+      alias,
+    };
+    writeFileSync(join(AQUI, 'bytes.json'), `${JSON.stringify(informe, null, 2)}\n`);
+  } finally {
+    rmSync(carpeta, { recursive: true, force: true });
+  }
+}
+
+if (import.meta.main) principal();

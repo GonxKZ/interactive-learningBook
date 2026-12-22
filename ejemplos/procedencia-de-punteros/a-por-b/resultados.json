@@ -1,35 +1,40 @@
 {
-  "id": "procedencia-de-punteros/tres-pasos",
-  "huella": "5d0e27a50aa8d2f39fc6729633de9bf37a578a158b49048f971120e4a16e48a6",
+  "id": "procedencia-de-punteros/a-por-b",
+  "huella": "8fb2405dc1cf00d311395ab2bdc82240c47ee8d3ab70a9bfa0e6574e26e59a58",
   "huellas": {
-    "manifiesto": "2a6462b09f2a1a9d9166e7d065b3dfaf856bd48641c9f6d0d2ddb7a8fa91bd17",
+    "manifiesto": "2540fe162914154cbfa754ab38190068e36abb2a328cf3253c43cfbb083fffba",
     "archivos": [
       {
-        "nombre": "original.c",
-        "huella": "e9074260df64e452a4e431f497f95f465342dce50fc819cb95a08a055baac2d0"
+        "nombre": "con-a.c",
+        "huella": "62f060ad8d1aec486bb397fdfbcd040230950f3c8874845a1118ea965a876c4a"
       },
       {
-        "nombre": "cambia-iq.c",
-        "huella": "c656fa44a2addcf5cc1e8fb27dc5bdcc7e49a4359d2aa7d5c14f27bcb3af1614"
-      },
-      {
-        "nombre": "sin-ida-y-vuelta.c",
-        "huella": "d3466576fb9379cc6c33ab11681e42543418fceaec8ed54dcc6dcdd2c7b60450"
+        "nombre": "con-b.c",
+        "huella": "09be155bb6fe0d882fa3638807834da361a70e49e237dda0338965e0cf2fe4e2"
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:27:09.380Z",
+  "ejecutado": "2026-12-22T07:18:34.127Z",
   "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
   "pasos": [
     {
       "id": "gcc-o2",
-      "orden": "for f in original cambia-iq sin-ida-y-vuelta; do gcc -std=c23 -O2 -w $f.c -o p && echo \"$f.c: $(./p)\"; done",
+      "orden": "for f in con-a con-b; do gcc -std=c23 -O2 $f.c -o p && echo \"$f.c: $(./p)\"; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "original.c: 10\ncambia-iq.c: 0\nsin-ida-y-vuelta.c: 0\n",
+      "salida": "con-a.c: y=2 *p=11\ncon-b.c: y=11 *p=11\n",
+      "errores": ""
+    },
+    {
+      "id": "volcado",
+      "orden": "for f in con-a con-b; do echo \"$f.c\" && gcc -std=c23 -O2 -fdump-tree-optimized=- -c $f.c -o $f.o | grep '= 11;'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-a.c\n  MEM[(int *)&x + 4B] = 11;\ncon-b.c\n  y = 11;\n",
       "errores": ""
     }
   ]

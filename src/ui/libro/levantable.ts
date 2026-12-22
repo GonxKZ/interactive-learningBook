@@ -201,8 +201,7 @@ class Levantable {
    */
   async posar(prisa?: number): Promise<void> {
     this.callar();
-    const { aire } = this;
-    if (aire === null) {
+    if (this.aire === null) {
       this.dejarDeContar();
       return;
     }
@@ -210,12 +209,9 @@ class Levantable {
     cancelAnimationFrame(this.cuadro);
     this.cuadro = 0;
     this.viaje = null;
-    aire.escena.alPintar = null;
-    delete this.raiz.dataset['levantada'];
-    const duration = prefiereMenosMovimiento() ? 0 : prisa;
-    await aire.capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration, fill: 'forwards' }).finished;
-    this.recoger();
+    const recogida = this.recoger(prefiereMenosMovimiento() ? 0 : prisa);
     this.alLlegar();
+    await recogida;
   }
 
   senalar(pieza: string | null): void {
@@ -371,7 +367,7 @@ class Levantable {
       return;
     }
     this.viaje = null;
-    if (this.volviendo) this.recoger();
+    if (this.volviendo) void this.recoger();
     else this.volverARotular(0);
     this.alLlegar();
   };
@@ -510,15 +506,12 @@ class Levantable {
     }, ms + 20);
   }
 
-  private recoger(): void {
-    if (this.aire !== null) {
-      const { escena, capa } = this.aire;
-      capa.remove();
-      // Vaciar la tarjeta gráfica lleva su tiempo, y la página puede estar esperando para pasarse.
-      setTimeout(() => {
-        escena.retirar();
-      });
-    }
+  /**
+   * Quita lo levantado y deja la lámina en el papel, lista para tocarse otra vez. La capa se funde por su cuenta: si
+   * mientras tanto se toca otra pieza, se levanta de nuevo sin nada de la que se va.
+   */
+  private async recoger(fundido = 0): Promise<void> {
+    const { aire } = this;
     this.aire = null;
     this.vista = null;
     this.sitio = null;
@@ -528,6 +521,18 @@ class Levantable {
     delete this.raiz.dataset['levantada'];
     this.entera.ariaExpanded = 'false';
     this.dejarDeContar();
+    if (aire === null) return;
+    const { escena, capa } = aire;
+    escena.alPintar = null;
+    if (fundido > 0) {
+      capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fundido, fill: 'forwards' });
+      await new Promise((listo) => setTimeout(listo, fundido));
+    }
+    capa.remove();
+    // Vaciar la tarjeta gráfica lleva su tiempo, y la página puede estar esperando para pasarse.
+    setTimeout(() => {
+      escena.retirar();
+    });
   }
 
   private dejarDeContar(): void {

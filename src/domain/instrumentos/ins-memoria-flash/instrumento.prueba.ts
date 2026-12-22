@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { Final, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Final, PiezaViva, Prediccion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { iniciar, reducir } from './controlador.ts';
 import type { Estado, Suceso } from './controlador.ts';
 import registrado, { instrumento } from './instrumento.ts';
@@ -10,6 +10,13 @@ function escena(id: string): (typeof escenarios)[number] {
   const encontrada = escenarios.find((candidata) => candidata.id === id);
   if (encontrada === undefined) throw new Error(`no hay ninguna escena ${id}`);
   return encontrada;
+}
+
+/** La pregunta de una escena que trata de una sola historia. */
+function preguntaDe(id: string): Extract<Prediccion<Estado>, { segun: 'esta-historia' }> {
+  const { prediccion } = escena(id);
+  if (prediccion?.segun !== 'esta-historia') throw new Error(`${id} no pregunta por su historia`);
+  return prediccion;
 }
 
 function final(id: string): Final<Estado> {
@@ -223,13 +230,12 @@ describe('las escenas', () => {
   test.each(['en-su-sitio', 'por-registro', 'sin-sitio', 'con-aviso'])(
     'la pregunta de «%s» tiene una respuesta entre sus opciones',
     (id) => {
-      const { prediccion } = escena(id);
-      if (prediccion === undefined) throw new Error('sin pregunta');
+      const { opciones, correcta, explicacion } = preguntaDe(id);
       const finales = [final(id)] as const;
       const { estado } = finales[0];
-      const elegida = prediccion.opciones[prediccion.correcta(finales)];
+      const elegida = opciones[correcta(finales)];
       expect(elegida).toBe(String(estado.cuentas.programadas));
-      expect(prediccion.explicacion(finales)).toMatch(/\.$/u);
+      expect(explicacion(finales)).toMatch(/\.$/u);
     },
   );
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Final, Prediccion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { iniciar, reducir } from './camino.ts';
 import type { Estado, Suceso } from './camino.ts';
 import registrado, { instrumento } from './instrumento.ts';
@@ -10,6 +10,13 @@ function escena(id: string): (typeof escenarios)[number] {
   const encontrada = escenarios.find((candidata) => candidata.id === id);
   if (encontrada === undefined) throw new Error(`no hay ninguna escena ${id}`);
   return encontrada;
+}
+
+/** La pregunta de una escena que trata de una sola historia. */
+function preguntaDe(id: string): Extract<Prediccion<Estado>, { segun: 'esta-historia' }> {
+  const { prediccion } = escena(id);
+  if (prediccion?.segun !== 'esta-historia') throw new Error(`${id} no pregunta por su historia`);
+  return prediccion;
 }
 
 /** Cómo acaba una escena si nadie interviene. */
@@ -164,31 +171,24 @@ describe('las escenas', () => {
     ['el-segundo-archivo', '1'],
     ['un-enlace-duro', 'El 13, el mismo que nota.txt'],
   ])('la pregunta de «%s» se contesta «%s»', (id, respuesta) => {
-    const { prediccion } = escena(id);
+    const { opciones, correcta, explicacion } = preguntaDe(id);
     const finales = [final(id)] as const;
-    if (prediccion === undefined) throw new Error('sin pregunta');
-    expect(prediccion.opciones[prediccion.correcta(finales)]).toBe(respuesta);
-    expect(prediccion.explicacion(finales)).toMatch(/\.$/u);
+    expect(opciones[correcta(finales)]).toBe(respuesta);
+    expect(explicacion(finales)).toMatch(/\.$/u);
   });
 
   test('la explicación cuenta los bloques que se han leído de verdad', () => {
-    const { prediccion } = escena('cuantas-lecturas');
-    expect(prediccion?.explicacion([final('cuantas-lecturas')])).toContain('0, 1, 4, 6, 11 y 12');
-    expect(escena('el-segundo-archivo').prediccion?.explicacion([final('el-segundo-archivo')])).toContain(
-      'para el bloque 13,',
-    );
-    expect(escena('un-enlace-duro').prediccion?.explicacion([final('un-enlace-duro')])).toContain(
-      'dos entradas con el número 13.',
-    );
+    const explicacion = (id: string): string => preguntaDe(id).explicacion([final(id)]);
+    expect(explicacion('cuantas-lecturas')).toContain('0, 1, 4, 6, 11 y 12');
+    expect(explicacion('el-segundo-archivo')).toContain('para el bloque 13,');
+    expect(explicacion('un-enlace-duro')).toContain('dos entradas con el número 13.');
   });
 
   test('si el final fuera otro, la respuesta también', () => {
-    const { prediccion: enlace } = escena('un-enlace-duro');
-    expect(enlace?.correcta([final('el-segundo-archivo')])).toBe(1);
-    const { prediccion: segundo } = escena('el-segundo-archivo');
+    expect(preguntaDe('un-enlace-duro').correcta([final('el-segundo-archivo')])).toBe(1);
+    const { opciones, correcta } = preguntaDe('el-segundo-archivo');
     const sinLeer = { ...final('el-segundo-archivo').estado, lecturas: 0 };
-    const respuesta = segundo?.correcta([{ estado: sinLeer, terminada: true }]) ?? -1;
-    expect(segundo?.opciones[respuesta]).toBe('Ninguna');
+    expect(opciones[correcta([{ estado: sinLeer, terminada: true }])]).toBe('Ninguna');
   });
 });
 

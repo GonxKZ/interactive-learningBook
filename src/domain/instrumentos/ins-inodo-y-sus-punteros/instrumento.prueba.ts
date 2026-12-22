@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { Final, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Final, PiezaViva, Prediccion } from '#dominio/laboratorios/nucleo/motor.ts';
 import registrado, { instrumento } from './instrumento.ts';
 import { iniciar, reducir } from './lectura.ts';
 import type { Estado, Suceso } from './lectura.ts';
@@ -12,6 +12,13 @@ function escena(id: string): (typeof escenarios)[number] {
   const encontrada = escenarios.find((candidata) => candidata.id === id);
   if (encontrada === undefined) throw new Error(`no hay ninguna escena ${id}`);
   return encontrada;
+}
+
+/** La pregunta de una escena que trata de una sola historia. */
+function preguntaDe(id: string): Extract<Prediccion<Estado>, { segun: 'esta-historia' }> {
+  const { prediccion } = escena(id);
+  if (prediccion?.segun !== 'esta-historia') throw new Error(`${id} no pregunta por su historia`);
+  return prediccion;
 }
 
 function final(id: string): Final<Estado> {
@@ -251,17 +258,16 @@ describe('las escenas', () => {
     ['en-medio-de-un-gibibyte', '3'],
     ['cuatro-kibibytes-despues', '1'],
   ])('la pregunta de «%s» se contesta «%s»', (id, respuesta) => {
-    const { prediccion } = escena(id);
-    if (prediccion === undefined) throw new Error('sin pregunta');
+    const { opciones, correcta, explicacion } = preguntaDe(id);
     const finales = [final(id)] as const;
-    expect(prediccion.opciones[prediccion.correcta(finales)]).toBe(respuesta);
-    expect(prediccion.explicacion(finales)).toMatch(/\.$/u);
+    expect(opciones[correcta(finales)]).toBe(respuesta);
+    expect(explicacion(finales)).toMatch(/\.$/u);
   });
 });
 
 test('la explicación cuenta los trozos que se ha saltado', () => {
-  const { prediccion } = escena('en-medio-de-un-gibibyte');
-  expect(prediccion?.explicacion([final('en-medio-de-un-gibibyte')])).toContain('Los 122\u202F070 trozos');
+  const { explicacion } = preguntaDe('en-medio-de-un-gibibyte');
+  expect(explicacion([final('en-medio-de-un-gibibyte')])).toContain('Los 122\u202F070 trozos');
 });
 
 test('los invariantes notan un estado estropeado', () => {

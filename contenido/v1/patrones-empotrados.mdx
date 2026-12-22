@@ -58,7 +58,7 @@ El `switch` es una forma de escribir una <T id="maquina-de-estados">máquina de 
 
 `[VERDE] = …` coloca esa fila en la posición `VERDE` del array, estén en el orden que estén. Cada una lleva lo que se ve en ese estado y, para cada evento, el estado siguiente. El programa se ha quedado en dos líneas que miran la tabla, y hace lo mismo que el otro.
 
-Valvano escribe así los semáforos en sus clases, con una estructura por estado que lleva las luces, el tiempo de espera y los estados siguientes, y todo guardado en la memoria de solo lectura <F id="valvano-2014-ebook-c10-fsm" en="§10.4, ejemplo 10.1" />. En un microcontrolador es una ventaja, porque la flash sobra más que la RAM. La otra ventaja se ve al repasarla. Un `switch` permite olvidar un caso. En la tabla, un hueco salta a la vista, y las doce casillas se pueden leer de una en una con quien encargó el semáforo, aunque no sepa programar.
+Valvano escribe así los semáforos en sus clases, con una estructura por estado que lleva las luces, el tiempo de espera y los estados siguientes, y todo guardado en la memoria de solo lectura <F id="valvano-2014-ebook-c10-fsm" en="§10.4, ejemplo 10.1" />. En un microcontrolador es una ventaja, porque suele haber mucha más flash que RAM. La otra ventaja se ve al repasarla. En un `switch`, un caso olvidado no deja rastro. En la tabla hay un hueco donde debería haber algo, y las doce casillas se pueden leer de una en una con quien encargó el semáforo, aunque no sepa programar. El hueco tienes que verlo tú. C rellena con ceros lo que falta al inicializar un array, y aquí el 0 es `VERDE`.
 
 La luz depende solo del estado, así que esta es una máquina de Moore. ¿Y si al estropearse tiene que mandar un aviso a la central? El aviso no es algo que se tenga mientras dura la avería. Se manda una vez, al pasar de una luz al parpadeo. Pertenece a la transición, y eso es una máquina de Mealy. En la tabla, cada casilla llevaría dos cosas:
 
@@ -83,6 +83,8 @@ Mira la columna `AVERIA`. Las cuatro casillas dicen `INTERMITENTE`. El semáforo
   <Opcion correcta>5</Opcion>
   <Respuesta>
   «Anochece» desde cada una de las tres luces, «amanece» desde la noche y «avería» desde la noche. La que se suele olvidar es la última. El semáforo iría bien hasta la primera avería nocturna.
+
+  Aprovechar `INTERMITENTE` no vale, aunque la luz sea la misma. Un semáforo averiado volvería a funcionar solo al amanecer. Son dos estados porque hacen cosas distintas con lo que llega.
   </Respuesta>
 </Predice>
 
@@ -100,7 +102,7 @@ Cuando el semáforo está en verde, está también en «funcionando». Cada even
 
 <Lamina id="lam-maquina-jerarquica" recorrido="una-averia-en-verde" />
 
-El dibujo de Harel no dice cómo se programa. Hay herramientas caras que sacan el código del dibujo, y mucha gente cree que hacen falta. El libro de <Hito id="ms-2009-samek-embedded-statecharts">Miro Samek</Hito> enseña a escribirlo a mano en C y C++ para aparatos pequeños <F id="samek-2009-uml-statecharts-cpp-2ed" en="p. 56 del PDF" />. Nuestra versión es más corta que la suya y sigue la misma idea. Cada estado es una estructura que apunta a la que lo contiene:
+El dibujo de Harel no dice cómo se programa. Hay herramientas grandes que sacan el código del dibujo, y mucha gente cree que hacen falta. El libro de <Hito id="ms-2009-samek-embedded-statecharts">Miro Samek</Hito> enseña a escribirlo a mano en C y C++ para aparatos pequeños <F id="samek-2009-uml-statecharts-cpp-2ed" en="p. 56 del PDF" />. Nuestra versión es más corta que la suya y sigue la misma idea. Cada estado es una estructura que apunta a la que lo contiene:
 
 <Codigo ejemplo="patrones-empotrados/jerarquia" archivo="motor.h" region="estado" />
 
@@ -203,9 +205,9 @@ Prohibir las esperas cambia la forma del programa entero. Una tarea de <C id="rt
 
 En un programa dirigido por eventos es al revés. Hay un bucle que no escribes tú, que espera por todos y llama a tu función cuando hay algo para ella. Tu función hace lo suyo y vuelve enseguida. Se le suele llamar el principio de Hollywood, por lo que se les dice a los actores al salir de una prueba, «Don't call us, we'll call you» <F id="samek-2009-uml-statecharts-cpp-2ed" en="introducción, p. 14 del PDF" />. Al código que lleva el bucle y te llama se le dice *marco* (*framework*), y al que llamas tú, biblioteca.
 
-De ahí sale por qué estos programas necesitan máquinas de estados. Al volver de tu función se borra lo que hubiera en la pila. Nada recuerda por dónde ibas, salvo lo que hayas dejado apuntado en una variable que sobreviva, y ese apunte es el estado. Lo que la tarea guardaba sin darse cuenta, aquí se escribe a propósito y con nombre.
+De ahí sale por qué estos programas necesitan máquinas de estados. Al volver de tu función se pierde lo que hubiera en la pila. Nada recuerda por dónde ibas, salvo lo que hayas dejado apuntado en una variable que sobreviva, y ese apunte es el estado. Lo que la tarea guardaba sin darse cuenta, aquí se escribe a propósito y con nombre.
 
-Ganas dos cosas. Un bucle puede esperar mil eventos distintos a la vez, y una tarea dormida solo puede esperar el suyo. Y no hace falta una pila por actividad, que en un chip con 8 KiB de RAM se nota.
+Ganas dos cosas. El bucle espera a la vez todo lo que pueda pasar, y una tarea dormida suele esperar una sola cosa. Y no hace falta una pila por actividad, que en un chip con 8 KiB de RAM se nota.
 
 ## El tiempo también es un evento
 
@@ -257,7 +259,7 @@ Dejar un evento es copiar unos bytes y sumar uno:
 
 <Codigo ejemplo="patrones-empotrados/objetos" archivo="marco.c" region="publicar" />
 
-La cola es un array que se recorre en círculo. Al llegar al final se vuelve al principio, y de eso se encarga el resto de dividir por `SITIOS`. En un chip, esas líneas van con las interrupciones cerradas, porque la interrupción mete y el bucle saca, y los dos cambian `hay`. Son unas pocas instrucciones, y es la única <T id="seccion-critica">sección crítica</T> de todo el programa.
+La cola es un array que se recorre en círculo. Al llegar al final se vuelve al principio, y de eso se encarga el resto de dividir por `SITIOS`. En un chip, meter en la cola y sacar de ella se hace con las interrupciones cerradas, porque la interrupción mete, el bucle saca y los dos cambian `hay`. Son unas pocas instrucciones cada vez, y el programa no necesita más <T id="seccion-critica">secciones críticas</T>.
 
 Si la cola se llena hay que decidir algo. Aquí se dice y se tira el evento. En un aparato, una cola llena suele querer decir que se ha calculado mal, y es mejor enterarse en las pruebas que perder avisos en silencio.
 
@@ -311,7 +313,7 @@ La radio manda letra a letra, y entre letra y letra no hace nada. Tiene dos esta
 
 Cada envío dura 12 ms y sale uno cada 40, así que nunca se encuentra ocupada. Con veinte letras en vez de cuatro tardaría 60 ms, no daría tiempo y tiraría una foto de cada dos, y el integrador no se enteraría. Decidir qué se tira es de la radio, que es quien sabe lo que tarda.
 
-En las variables locales `static` de cada función está todo lo que recuerda cada objeto. Al ser locales, ningún otro objeto puede tocarlas ni queriendo.
+Lo que recuerdan la radio y el integrador está en variables `static` dentro de su función, donde ningún otro objeto puede tocarlas ni queriendo. Las posiciones están fuera solo para que `main` las enseñe al final.
 
 ## El perro guardián solo ve si alguien lo toca
 
@@ -389,7 +391,7 @@ Esta otra versión la ha escrito alguien con prisa, y en una demostración nadie
 
   <Salida ejemplo="patrones-empotrados/semaforo" paso="probar-con-prisas" />
 
-  Dos se encuentran leyendo despacio. El del ámbar, «reparado» cuando no había avería, no se le ocurre a nadie, y basta un botón pulsado de más en la caja de control.
+  Dos se encuentran leyendo despacio. El del ámbar, «reparado» cuando no había avería, cuesta más que se le ocurra a alguien, y basta un botón pulsado de más en la caja de control.
 
   </Respuesta>
 </Predice>

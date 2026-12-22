@@ -2399,7 +2399,7 @@ const jerarquiaDeCaches = planificar({
     {
       id: 'una-lista-desordenada',
       compromiso:
-        'Por qué en el anfitrión cada salto de una lista con los nodos desordenados cuesta unos 1,1 ns si la lista ocupa 16 KiB y unos 185 ns si ocupa 512 MiB, mientras que con los nodos en orden cuesta entre 1 y 2,3 ns sea cual sea el tamaño.',
+        'Por qué en el anfitrión cada salto de una lista con los nodos desordenados cuesta 4 ciclos si la lista ocupa 16 KiB y noventa veces más si ocupa 256 MiB, mientras que con los nodos en orden cuesta entre 4 y 6 ciclos sea cual sea el tamaño.',
     },
     {
       id: 'por-que-varios-niveles',

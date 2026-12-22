@@ -26,6 +26,9 @@ const enOperaciones = (punto: Punto): string => operaciones(gflopsDe(punto));
 
 const deSuTecho = (punto: Punto): string => porcentaje(usoDe(punto, freno(punto)));
 
+/** Las operaciones que haría un programa si llegara a su techo más bajo. */
+const techoMasBajo = (punto: Punto): number => gflopsDe(punto) / usoDe(punto, freno(punto));
+
 /** Lo que harían las unidades si no les faltara nada. */
 const pico = (punto: Punto): number => {
   const suyo = punto.techos.find(({ recurso }) => recurso === 'unidades');
@@ -172,7 +175,7 @@ const subirPorLosBytes: Escena = {
     explicacion: ([final]) => {
       const [grande, pequena] = [128, 16].map((lado) => visto(final, ({ tesela }) => tesela === lado));
       if (grande === undefined || pequena === undefined) return '';
-      return `Va ${decimal(veces(grande, pequena), 1)} veces más deprisa, de ${enOperaciones(pequena)} a ${enOperaciones(grande)}. Una tesela con el doble de lado tiene cuatro veces más resultados y necesita el doble de datos, así que cada byte sirve para el doble de operaciones. Con el lado tres veces doblado saldrían ocho veces. La diferencia está en lo que le falta a cada una para llegar a su techo: las de 16 se quedan al ${deSuTecho(pequena)} y las de 128 van al ${deSuTecho(grande)}.`;
+      return `Va ${decimal(veces(grande, pequena), 1)} veces más deprisa, de ${enOperaciones(pequena)} a ${enOperaciones(grande)}. Una tesela con el doble de lado tiene cuatro veces más resultados y necesita el doble de datos, así que cada byte sirve para el doble de operaciones. Al doblar tres veces el lado, el techo sube ocho veces por los bytes, y llega a ${decimal(techoMasBajo(grande) / techoMasBajo(pequena), 0)} porque algunas de las de 128 comparten sus datos en la L2. Además, las de 16 se quedan al ${deSuTecho(pequena)} del suyo, y las de 128 van al ${deSuTecho(grande)}.`;
     },
   },
 };

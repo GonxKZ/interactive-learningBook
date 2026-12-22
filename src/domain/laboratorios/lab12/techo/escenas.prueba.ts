@@ -123,7 +123,7 @@ const EXPLICACIONES: Readonly<Record<string, string>> = {
   'bajo-lo-llano':
     'Va 1,00 veces más deprisa. Con 256 FMA por número, la memoria solo trabaja el 50 % del tiempo, y darle más caudal no sirve de nada. Lo que mueve el punto es la instrucción: solo con sumas hace 3,20 TFLOP/s, y con números `double`, 80,0 GFLOP/s.',
   'subir-por-los-bytes':
-    'Va 9,0 veces más deprisa, de 200 GFLOP/s a 1,80 TFLOP/s. Una tesela con el doble de lado tiene cuatro veces más resultados y necesita el doble de datos, así que cada byte sirve para el doble de operaciones. Con el lado tres veces doblado saldrían ocho veces. La diferencia está en lo que le falta a cada una para llegar a su techo: las de 16 se quedan al 50 % y las de 128 van al 50 %.',
+    'Va 9,0 veces más deprisa, de 200 GFLOP/s a 1,80 TFLOP/s. Una tesela con el doble de lado tiene cuatro veces más resultados y necesita el doble de datos, así que cada byte sirve para el doble de operaciones. Al doblar tres veces el lado, el techo sube ocho veces por los bytes, y llega a 9 porque algunas de las de 128 comparten sus datos en la L2. Además, las de 16 se quedan al 50 % del suyo, y las de 128 van al 50 %.',
   'debajo-hay-otro-techo':
     'Contra el de la L1, y va al 50 % de él. Al aprovechar cada dato unas 10 veces en la L2, la memoria dejó de estorbar y el programa pasó de 400 GFLOP/s a 1,00 TFLOP/s. Ahora lo frena leer los datos de la memoria compartida: cada hilo lee cuatro números para hacer cuatro FMA. Con teselas de 64 lee ocho para hacer dieciséis, y sube a 2,00 TFLOP/s.',
 };

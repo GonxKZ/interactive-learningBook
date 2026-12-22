@@ -344,11 +344,13 @@ Fíjate en que solo ayuda si las dos filas caen en subarrays distintos. Si son v
 
 <Desarrolla tema="celdas-cada-vez-mas-pequenas" />
 
-Durante décadas, hacer la celda más pequeña lo arreglaba casi todo, porque cabían más en el mismo chip y cada bit salía más barato. En 2013, Onur Mutlu contaba por qué ese camino se estaba cerrando. Fabricarlas es más complicado, las celdas fallan más y pierden la carga antes <F id="mutlu-2013-memory-scaling" en="§II, p. 1" />.
+Vuelve al latido que encontró nuestro programa, un repaso cada dos microsegundos escasos. No depende de cuánta memoria tenga el ordenador. Eso está bien mientras los chips no crecen, y no han hecho otra cosa, porque con celdas más pequeñas caben más y cada gigabyte sale más barato. En 2013 ya se veía el final de ese camino. Cada vez costaba más fabricarlas, y salían menos de fiar <F id="mutlu-2013-memory-scaling" en="§IV, p. 1" />.
 
-La última de las tres tiene una consecuencia fácil de calcular. Si en el chip hay más filas, en los mismos 64 milisegundos hay que refrescar más. Según las cuentas de su grupo, un chip de 4 gigabits de entonces dedicaba el 8 % del tiempo a refrescarse. Uno hipotético de 64 gigabits dedicaría el 46 %, y casi la mitad de la energía <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />.
+Haz la cuenta con el chip de 2 gigabits de antes. Cada banco tiene 32 768 filas, y en los 64 milisegundos llegan 8192 órdenes, así que con cada orden se repasan cuatro filas de cada banco. En un chip con el doble de filas tendrían que ser ocho. El latido no se acelera, pero cada uno trae más trabajo, y mientras dura nadie puede leer. Los chips de 4 gigabits que se vendían en 2013 pasaban así el 8 % del tiempo. El grupo de Onur Mutlu calculó lo que le esperaría a uno de 64, que no existía, y le salió el 46 % <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />.
 
-Y casi todo ese trabajo sobra. Ya has leído que en 32 GB solo unas mil filas necesitan tanta prisa. El resto se repasa al ritmo de las peores porque el controlador no sabe cuáles son. Su propuesta, RAIDR, las apunta en una lista muy compacta y refresca a cada una cuando le hace falta, con lo que se ahorra tres de cada cuatro refrescos <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />. La pega es averiguar qué filas son las débiles, porque cuánto aguanta una celda depende de los datos de sus vecinas y a veces cambia sin avisar.
+Tanta prisa solo la necesitan las mil filas delicadas de la nota del corte de luz, que marcan el paso a millones que no lo son. Si a las demás les basta con un repaso cada 256 milisegundos, sobran tres de cada cuatro. Es más o menos lo que ahorraba RAIDR, un controlador que propuso el mismo grupo y que apunta qué filas tienen prisa <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />.
+
+Lo difícil es hacer esa lista. No sirve probar una fila una noche y darla por buena, porque lo que aguanta una celda depende también de lo que estén guardando sus vecinas, y eso lo decide el programa que las use mañana.
 
 Que una celda dependa de sus vecinas es justo lo que faltaba para volver al principio.
 

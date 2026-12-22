@@ -70,7 +70,7 @@ test('preguntando siempre, a los programas no les queda nada', async ({ page }) 
   await elegir(mesa, 'El núcleo se entera con', 'preguntar siempre');
   await avanzar(page, mesa, PASOS);
   await expect(pieza(mesa, 'programas')).toContainText('0 % del tiempo');
-  await expect(pieza(mesa, 'aparato/avisos')).toContainText('callada');
+  await expect(pieza(mesa, 'aparato/avisos')).toContainText('apagada');
 });
 
 test('tocar la bandeja de la tarjeta cuenta cuánto lleva esperando el primero', async ({ page }) => {

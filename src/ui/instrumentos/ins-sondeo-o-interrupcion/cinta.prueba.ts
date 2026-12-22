@@ -90,10 +90,10 @@ describe('quién tiene el procesador', () => {
     expect(historia('interrupcion', 4).map(ocupacionDe)).not.toContain('ceder');
   });
 
-  it('la campana está apagada mientras se pregunta', () => {
+  it('la campana calla mientras se pregunta, y está quitada si solo se pregunta', () => {
     const vistos = (estrategia: Estrategia) => new Set(historia(estrategia, 4).map(comoEstanLosAvisos));
     expect(vistos('sondeo')).toEqual(new Set(['apagados']));
     expect(vistos('interrupcion')).toEqual(new Set(['encendidos', 'avisa']));
-    expect(vistos('mezcla')).toEqual(new Set(['encendidos', 'avisa', 'apagados']));
+    expect(vistos('mezcla')).toEqual(new Set(['encendidos', 'avisa', 'callados']));
   });
 });

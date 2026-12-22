@@ -64,7 +64,8 @@ function Sitios({ llegadas, cada }: { readonly llegadas: readonly number[]; read
 const DE_LOS_AVISOS: Readonly<Record<Avisos, string>> = {
   avisa: '¡aviso!',
   encendidos: 'avisará',
-  apagados: 'callada',
+  callados: 'callada',
+  apagados: 'apagada',
 };
 
 function Campana({ estado, pieza, relacion }: Dibujo) {
@@ -73,7 +74,7 @@ function Campana({ estado, pieza, relacion }: Dibujo) {
     <span className="avisos__campana" data-como={como} {...pieza('aparato/avisos')}>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M3.4 12C4.6 10.8 4.6 9.4 4.7 7.6 4.9 5 6 3.6 8 3.6S11.1 5 11.3 7.6C11.4 9.4 11.4 10.8 12.6 12ZM6.8 13.6C7.3 14.5 8.7 14.5 9.2 13.6" />
-        {como === 'apagados' && <path d="M2 2 14 14.6" />}
+        {(como === 'apagados' || como === 'callados') && <path d="M2 2 14 14.6" />}
         {como === 'avisa' && (
           <path
             d="M1.4 7C1.4 5 2.2 3.2 3.6 2M14.6 7C14.6 5 13.8 3.2 12.4 2"

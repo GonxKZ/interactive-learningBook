@@ -36,10 +36,11 @@ export function enLaBandeja(llegadas: readonly number[], cada: number): readonly
 }
 
 /** En qué anda la campana de la tarjeta. */
-export type Avisos = 'avisa' | 'encendidos' | 'apagados';
+export type Avisos = 'avisa' | 'encendidos' | 'callados' | 'apagados';
 
 export function comoEstanLosAvisos(estado: Estado): Avisos {
-  if (estado.configuracion.estrategia === 'sondeo' || estado.preguntando) return 'apagados';
+  if (estado.configuracion.estrategia === 'sondeo') return 'apagados';
+  if (estado.preguntando) return 'callados';
   return avisa(estado) ? 'avisa' : 'encendidos';
 }
 

@@ -257,6 +257,7 @@ export class NivelVivo {
   }
 
   poner(montaje: Montaje, deGolpe: boolean): void {
+    if (montaje.solidos !== this.puestos) this.comprobar(montaje.solidos);
     if (montaje.dentro?.releva !== this.montaje.dentro?.releva)
       for (const vivo of this.vivos.values()) this.ensuciar(vivo);
     this.montaje = montaje;
@@ -269,12 +270,9 @@ export class NivelVivo {
     const turnos = turnosDe(montaje.solidos);
     const puestos = new Map(turnos.map((turno, puesto) => [turno, puesto]));
     this.turnos = Math.max(1, turnos.length);
-    const vistos = new Set<string>();
-    if (montaje.solidos.length >= POR_NIVEL) throw new Error(`Más de ${POR_NIVEL} sólidos en un nivel`);
+    const vistos = new Set(montaje.solidos.map(({ id }) => id));
     for (const [i, solido] of montaje.solidos.entries()) {
       const orden = this.deFuera + i + 1;
-      if (vistos.has(solido.id)) throw new Error(`Hay dos sólidos que se llaman «${solido.id}»`);
-      vistos.add(solido.id);
       const puesto = puestos.get(solido.turno ?? 0) ?? 0;
       const vivo = this.vivos.get(solido.id);
       if (vivo === undefined || !this.sirve(vivo, solido)) {
@@ -308,6 +306,21 @@ export class NivelVivo {
         vivo.quieto = false;
         vivo.destino[PRESENCIA] = 0;
       }
+    }
+  }
+
+  /** Un montaje mal escrito se rechaza entero, antes de tocar nada: a medias dejaría cosas sueltas en la tarjeta. */
+  private comprobar(solidos: readonly Solido[]): void {
+    if (solidos.length >= POR_NIVEL) throw new Error(`Hay más de ${String(POR_NIVEL)} sólidos en un nivel`);
+    const vistos = new Set<string>();
+    for (const solido of solidos) {
+      if (vistos.has(solido.id)) throw new Error(`Hay dos sólidos que se llaman «${solido.id}»`);
+      vistos.add(solido.id);
+      // El que ya está puesto se comprobó al llegar, y quien anima trae los mismos en cada imagen.
+      if (this.vivos.get(solido.id)?.solido === solido) continue;
+      // Un número que no lo es no llega nunca a su sitio: el nivel no se pararía jamás.
+      if (!numerosDe(solido).every(Number.isFinite))
+        throw new Error(`A «${solido.id}» le sale una medida que no es un número`);
     }
   }
 

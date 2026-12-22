@@ -1,0 +1,132 @@
+@layer componentes {
+  .deco {
+    display: grid;
+    gap: var(--e2);
+    font-family: var(--letra-codigo);
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .deco-reglamento {
+    justify-self: start;
+    margin: 0;
+    font-family: var(--letra-interfaz);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Los bytes: una cinta de papel, y un corte donde empieza cada instrucción ————————————— */
+
+  .deco-bytes {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    row-gap: 2px;
+  }
+
+  @container vista (min-width: 28rem) {
+    .deco-bytes {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+    }
+  }
+
+  .deco-byte {
+    border-block: var(--trazo) solid var(--linea-firme);
+    border-inline-start: var(--trazo) solid transparent;
+    background: var(--papel);
+    text-align: center;
+  }
+
+  .deco-byte[data-como='leido'] {
+    background: var(--papel-hundido);
+  }
+
+  .deco-byte[data-como='fuera'] {
+    border-block-style: dashed;
+    background: none;
+    color: var(--tinta-tenue);
+  }
+
+  .deco-byte[data-empieza] {
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+  }
+
+  .deco-byte[data-acaba] {
+    box-shadow: inset -1px 0 0 var(--tinta);
+  }
+
+  /* — Lo leído ——————————————————————————————————————————————————————————— */
+
+  /* El sitio de los renglones que faltan está desde el principio. */
+  .deco-lectura {
+    box-sizing: content-box;
+    min-block-size: calc(var(--renglones) * 1.5rem);
+    border-block: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .deco-trozo {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    grid-auto-rows: 1.5rem;
+  }
+
+  .deco-lugar {
+    color: var(--tinta-tenue);
+  }
+
+  .deco-trozo code[data-sin-leer] {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-style: italic;
+  }
+
+  .deco-campos {
+    display: grid;
+    grid-template-columns: var(--columnas);
+    grid-column: 1 / -1;
+    font-size: var(--cuerpo-nota);
+  }
+
+  /* Los 32 bits de RISC-V, en un renglón. */
+  @container vista (max-width: 27.99rem) {
+    .deco-campos[data-apretados] {
+      font-size: 0.6875rem;
+    }
+  }
+
+  .deco-campo {
+    box-sizing: border-box;
+    block-size: 1.5rem;
+    border-block-end: var(--trazo-firme) solid var(--linea-firme);
+    border-inline-start: var(--trazo-firme) solid var(--tinta);
+    background: var(--papel);
+    text-align: center;
+  }
+
+  /* Lo que sigue de un campo partido no abre otro. */
+  .deco-campo[data-sigue] {
+    border-inline-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  /* Con la letra al doble, los campos que no caben en un renglón pasan al de abajo. */
+  @container vista (max-width: 13rem) {
+    .deco-trozo {
+      grid-auto-rows: auto;
+    }
+
+    .deco-trozo code {
+      overflow-wrap: anywhere;
+    }
+
+    .deco-campos {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .deco-campo {
+      flex: 1 1 auto;
+      min-inline-size: 1.5rem;
+      block-size: auto;
+      padding-inline: 2px;
+    }
+  }
+}

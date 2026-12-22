@@ -107,8 +107,8 @@ export function revisarDibujo<Estado>(dibujado: Dibujado<Estado>, donde: string,
     }
     // El nombre de un campo puede estar en su <label>. Eso lo mira axe, en Chrome.
     const conNombre = etiqueta === 'input' || etiqueta === 'select' || etiqueta === 'textarea';
-    const nombre = atributos.get('aria-label') ?? atributos.get('aria-labelledby') ?? texto;
-    if (!conNombre && nombre.trim() === '') {
+    const nombres = ['aria-label', 'aria-labelledby', 'title'].map((uno) => atributos.get(uno) ?? '');
+    if (!conNombre && [...nombres, texto].every((nombre) => nombre.trim() === '')) {
       anotar('controles', donde, `Un <${etiqueta}> no dice qué hace: le falta texto o aria-label`);
     }
   }

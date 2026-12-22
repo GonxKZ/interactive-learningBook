@@ -6,7 +6,7 @@
 export interface Elemento {
   readonly etiqueta: string;
   readonly atributos: ReadonlyMap<string, string>;
-  /** Todo el texto que lleva dentro. */
+  /** Todo el texto que lleva dentro, también el que describe sus imágenes. */
   readonly texto: string;
   /** Si lo primero que lleva dentro es texto. */
   readonly empiezaPorTexto: boolean;
@@ -62,6 +62,7 @@ export function leerDibujo(html: string): readonly Elemento[] {
           ([, nombre = '', valor = '']) => [nombre, sinEntidades(valor)] as const,
         ),
       );
+      for (const abierto of abiertos) abierto.texto += atributos.get('alt') ?? '';
       const pieza = atributos.get('data-pieza');
       const etiqueta = `<${trozo['abre']}${trozo['atributos'] ?? ''}>`;
       const sitio = `${padre?.sitio ?? ''}${lugar}${etiqueta}`;

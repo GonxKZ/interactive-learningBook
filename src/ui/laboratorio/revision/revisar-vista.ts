@@ -13,7 +13,7 @@ import type { Examinador } from '#aplicacion/laboratorio/examen.ts';
 import { intentar, mensajeDe } from '#aplicacion/laboratorio/revisor.ts';
 import type { Escenario, Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { repartir, SIN_ATENCION } from '../atributos.ts';
-import type { Dibujo, PropiedadesDeVista, VistaRegistrada } from '../vista.ts';
+import type { AtributosDePieza, Dibujo, PropiedadesDeVista, VistaRegistrada } from '../vista.ts';
 import { crearLibreta } from './defectos.ts';
 import type { Anotar, DefectoDeVista } from './defectos.ts';
 import { leerDibujo } from './dibujado.ts';
@@ -53,6 +53,14 @@ const SIN_CONTAR_NADA: Pick<PropiedadesDeVista<unknown, unknown, unknown, unknow
     'data-encendida': undefined,
   }),
 };
+
+/** `pieza` con todo encendido: lo que falte en el elemento no llegaría nunca, y al tocar la pieza no se vería nada. */
+const ENCENDIDA = {
+  'data-elegida': '',
+  'data-senalada': '',
+  'data-cambiada': '',
+  'data-vecina': '',
+} as const satisfies Partial<AtributosDePieza>;
 
 const sinHacerNada = (): void => undefined;
 
@@ -118,6 +126,23 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
     revisarDibujo({ examinador, estado, elementos, medio, pieza: propiedades.pieza }, donde, anotar);
     revisarIdentificadores(elementos, leerDibujo(otraVez), donde, anotar);
     return true;
+  };
+
+  const revisarEncendidas = (momento: SuMomento): void => {
+    const donde = enMedio(momento, 'pantalla');
+    const propiedades = propiedadesDe(momento, 'pantalla');
+    const pieza: SusPropiedades['pieza'] = (id) => ({ ...propiedades.pieza(id), ...ENCENDIDA });
+    const pintado = intentarPintar({ ...propiedades, pieza }, donde);
+    for (const { atributos } of pintado === null ? [] : leerDibujo(pintado)) {
+      const id = atributos.get('data-pieza');
+      const faltan = Object.keys(ENCENDIDA).filter((uno) => !atributos.has(uno));
+      if (id === undefined || faltan.length === 0) continue;
+      anotar(
+        'piezas',
+        donde,
+        `El elemento de «${id}» no conserva lo que reparte pieza('${id}'): ${faltan.join(', ')}`,
+      );
+    }
   };
 
   /**
@@ -234,6 +259,14 @@ function crearRevisorDeVista<Configuracion, Estado, Accion, Suceso>(
     }
     const [partida] = momentos;
     if (partida === undefined) return;
+    // Todas las piezas que salen en la escena, cada una en el primer momento en el que está.
+    const miradas = new Set<string>();
+    for (const momento of momentos) {
+      const suyas = examinador.todas(momento.instante.estado).map(({ id }) => id);
+      if (suyas.every((id) => miradas.has(id))) continue;
+      for (const id of suyas) miradas.add(id);
+      revisarEncendidas(momento);
+    }
     const cerrada = { ...propiedadesDe(partida, 'pantalla'), actuar: null, irA: null };
     intentarPintar(cerrada, `${partida.lugar}, con la pregunta sin contestar`);
   };

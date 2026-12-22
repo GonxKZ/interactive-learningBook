@@ -145,8 +145,8 @@ export const vistaDelTurno = con({
 });
 
 /**
- * Tres maneras de poner los mandos en el propio dibujo, como los pone el libro: una pieza que hace algo al tocarla,
- * una pieza que es un botón y una tira que se desliza al lado de lo que mueve.
+ * Maneras de poner los mandos en el propio dibujo, como los pone el libro: una pieza que hace algo al tocarla, una
+ * pieza que es un botón, botones con un icono y una tira que se desliza al lado de lo que mueve.
  */
 export const CON_LOS_MANDOS_EN_EL_DIBUJO: readonly (readonly [que: string, vista: VistaRegistrada])[] = [
   [
@@ -184,6 +184,27 @@ export const CON_LOS_MANDOS_EN_EL_DIBUJO: readonly (readonly [que: string, vista
           </>
         );
       },
+    }),
+  ],
+  [
+    'botones que dicen lo que hacen sin escribirlo',
+    con({
+      Vista: (props) => (
+        <>
+          <Turno {...props} />
+          {props.medio === 'pantalla' && (
+            <>
+              <button type="button">
+                <img src="avanza.svg" alt="Avanza" />
+              </button>
+              <button type="button" title="Avanza" />
+              <button type="button" aria-label="">
+                Avanza
+              </button>
+            </>
+          )}
+        </>
+      ),
     }),
   ],
   [
@@ -302,6 +323,19 @@ export const DEFECTUOSAS: readonly (readonly [
     con({
       Vista: (props) => (
         <Turno {...props} pieza={(id) => ({ ...props.pieza(id), 'aria-label': 'Un dibujo' })} />
+      ),
+    }),
+  ],
+  [
+    'no deja que se encienda lo que toca el lector',
+    'piezas',
+    /«hilo-1» no conserva lo que reparte pieza\('hilo-1'\): data-elegida, data-senalada$/mu,
+    con({
+      Vista: (props) => (
+        <Turno
+          {...props}
+          pieza={(id) => ({ ...props.pieza(id), 'data-elegida': undefined, 'data-senalada': undefined })}
+        />
       ),
     }),
   ],

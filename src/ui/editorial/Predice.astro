@@ -1,7 +1,7 @@
 ---
 /**
- * El lector apuesta antes de ver la respuesta. Sin JavaScript se leen las opciones y la respuesta se abre
- * a mano; con él, elegir una opción la marca, dice si acierta y abre la respuesta.
+ * El lector apuesta antes de ver la respuesta, que está impresa debajo y tapada con papel. Sin JavaScript se
+ * leen las opciones y la solapa se levanta a mano; con él, marcar una casilla dice si acierta y la levanta.
  *
  * Es un grupo y no una sección: una sección con nombre es un punto de referencia, y un capítulo tiene
  * muchas predicciones.
@@ -18,6 +18,8 @@ import { aciertos } from './apuestas.ts';
 import { enumerar } from './cajon/citar.ts';
 import { comprobarPrediccion, salidaDelPaso } from './comprobaciones.ts';
 import { nombrador } from './consultas.ts';
+import Desenlace from './papel/Desenlace.astro';
+import Opcion from './papel/Opcion.astro';
 import { recogerPiezas } from './piezas.ts';
 
 interface Props {
@@ -64,33 +66,21 @@ const laBuena =
     aria-labelledby={`${ancla}-pregunta`}
   >
     <p class="ed-predice-rotulo">Predice</p>
-    <p class="ed-predice-pregunta" id={`${ancla}-pregunta`}>
+    <p class="ed-apuesta-pregunta" id={`${ancla}-pregunta`}>
       <Marcado texto={pregunta} nombrar={nombrar} abre={alcance !== null} />
     </p>
-    <ul class="ed-predice-opciones">
+    <ul class="ed-apuesta-opciones">
       {opciones.map((opcion, lugar) => (
         <li>
-          <button
-            type="button"
-            class="ed-opcion"
-            data-acierta={acierta === null ? undefined : String(acierta[lugar])}
-            disabled
-          >
-            <span class="ed-opcion-texto" set:html={opcion.contenido} />
-          </button>
+          <Opcion de={`${elemento}/${lugar}`} acierta={acierta?.[lugar]} contenido={opcion.contenido} />
         </li>
       ))}
     </ul>
-    <p class="ed-predice-resultado" role="status" data-resultado></p>
     {respuesta !== undefined && (
-      <details class="ed-predice-respuesta" data-respuesta>
-        <summary>
-          <span class="ed-predice-ver">Ver la respuesta</span>
-          <span class="ed-predice-impresa">Respuesta</span>
-        </summary>
+      <Desenlace rotulo="La respuesta">
         {laBuena !== null && <p class="ed-predice-buena" set:html={laBuena} />}
         <Fragment set:html={respuesta.contenido} />
-      </details>
+      </Desenlace>
     )}
   </div>
 </ed-predice>

@@ -11,6 +11,9 @@ const HOJAS = [
   'src/ui/estilo/tokens.css',
   'src/ui/estilo/tramas.css',
   'src/ui/editorial/editorial.css',
+  'src/ui/editorial/papel/lapiz.css',
+  'src/ui/editorial/papel/solapa.css',
+  'src/ui/editorial/apuesta.css',
   'src/ui/editorial/ejercicio.css',
 ];
 const MODULOS = [

@@ -1,11 +1,12 @@
 /**
- * Un ejercicio en Chrome: las pistas llegan de una en una, lo que se escribe y si salió se recuerdan al
- * volver, y nada se sale de su sitio.
+ * Un ejercicio en Chrome: las solapas se levantan sin mover la página, lo que se escribe y si salió se
+ * recuerdan al volver, y nada se sale de su sitio.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { escaparate } from '../editorial/escaparate.ts';
+import { ALMACEN_DE_JUGUETE, marcasGuardadas } from './almacen.ts';
 import { abrirConModulos } from './modulos.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -14,20 +15,7 @@ let cuerpo = '';
 test.beforeAll(async () => {
   test.setTimeout(120_000);
   muestra = await escaparate('/src/ui/editorial/Ejercicio.muestra.astro');
-  // Un almacén de juguete que sobrevive a una recarga, en el sitio del que conecta la página de lectura.
-  cuerpo = `${muestra}<script type="module">
-    import { conectarProgreso } from '#ui/armazon/progreso.ts';
-    const leer = () => JSON.parse(sessionStorage.getItem('marcas') ?? '[]');
-    const escribir = (marcas) => sessionStorage.setItem('marcas', JSON.stringify(marcas));
-    const otras = (marcas, clase, elemento) =>
-      marcas.filter((una) => una.clase !== clase || una.elemento !== elemento);
-    conectarProgreso({
-      todas: async () => leer(),
-      guardar: async (marca) => escribir([...otras(leer(), marca.clase, marca.elemento), marca]),
-      quitar: async (clase, elemento) => escribir(otras(leer(), clase, elemento)),
-      vaciar: async () => escribir([]),
-    });
-  </script>`;
+  cuerpo = muestra + ALMACEN_DE_JUGUETE;
 });
 
 async function abrir(pagina: Page, ancho = 1024): Promise<void> {
@@ -35,38 +23,57 @@ async function abrir(pagina: Page, ancho = 1024): Promise<void> {
   await abrirConModulos(pagina, cuerpo);
   await expect(pagina.locator('textarea').first()).toBeEnabled();
 }
-const marcas = (pagina: Page) => pagina.evaluate(() => sessionStorage.getItem('marcas'));
 
-test('la segunda pista aparece al abrir la primera, y cerrarla no esconde la que ya está abierta', async ({
-  page,
-}) => {
-  await abrir(page);
-  const pistas = page.locator('#ejercicio-cuenta-los-objetos .ed-pista');
-  const visibles = async () => {
-    const todas = await pistas.all();
-    return Promise.all(todas.map((pista) => pista.isVisible()));
-  };
-  expect(await visibles()).toEqual([true, false, false]);
-  await pistas.nth(0).locator('summary').click();
-  expect(await visibles()).toEqual([true, true, false]);
-  await pistas.nth(1).locator('summary').press('Enter');
-  expect(await visibles()).toEqual([true, true, true]);
-  await pistas.nth(0).locator('summary').click();
-  expect(await visibles()).toEqual([true, true, true]);
+test('levantar y bajar las solapas no mueve nada de la página, y lo tapado no se lee', async ({ page }) => {
+  for (const ancho of [320, 1024]) {
+    await abrir(page, ancho);
+    const sitios = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('ed-ejercicio *:not(.ed-hoja, .ed-hoja *, svg *)')].map((elemento) => {
+          const { x, y, width, height } = elemento.getBoundingClientRect();
+          return [elemento.className || elemento.tagName, x, y + scrollY, width, height].join(' ');
+        }),
+      );
+    const antes = await sitios();
+    const solapas = await page.locator('ed-ejercicio details').all();
+    expect(solapas.length).toBeGreaterThan(5);
+    for (const solapa of solapas) {
+      const debajo = solapa.locator('.ed-tramo > :first-child').first();
+      await expect(debajo).toBeHidden();
+      await solapa.locator('summary').click();
+      await expect(debajo).toBeVisible();
+    }
+    expect(await sitios(), `levantadas, a ${ancho} px`).toEqual(antes);
+    for (const solapa of solapas) await solapa.locator('summary').press('Enter');
+    await expect(page.locator('#ejercicio-cuenta-los-objetos').getByText('Cuatro. Una dura')).toBeHidden();
+    expect(await sitios(), `otra vez bajadas, a ${ancho} px`).toEqual(antes);
+  }
 });
 
-test('cerrar una pista con el teclado no pierde el foco, aunque la anterior esté cerrada', async ({
-  page,
-}) => {
+test('una solapa se levanta tocando el papel, y no solo la lengüeta', async ({ page }) => {
   await abrir(page);
-  const rotulos = page.locator('#ejercicio-cuenta-los-objetos .ed-pista summary');
-  await rotulos.nth(0).click();
-  await rotulos.nth(1).click();
-  await rotulos.nth(0).click();
-  await rotulos.nth(1).press('Enter');
-  await expect(rotulos.nth(1)).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(rotulos.nth(1)).toBeHidden();
+  const solucion = page.locator('#ejercicio-cuenta-los-objetos [data-solucion]');
+  await solucion.scrollIntoViewIfNeeded();
+  const caja = await solucion.boundingBox();
+  if (caja === null) throw new Error('La solapa no está en la página');
+  await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height - 20);
+  await expect(solucion).toHaveAttribute('open');
+  // Levantada, lo de debajo responde: tocarlo no la vuelve a bajar.
+  await solucion.getByText('Cuatro. Una dura').click();
+  await expect(solucion).toHaveAttribute('open');
+});
+
+test('el papel se recoge del todo y no deja nada delante del texto', async ({ page }) => {
+  await abrir(page);
+  const solucion = page.locator('#ejercicio-cuenta-los-objetos [data-solucion]');
+  await solucion.locator('summary').click();
+  const enMarcha = () =>
+    solucion.evaluate(
+      (uno) => uno.getAnimations({ subtree: true }).filter((una) => una.playState !== 'finished').length,
+    );
+  expect(await enMarcha()).toBeGreaterThan(0);
+  await expect.poll(enMarcha).toBe(0);
+  for (const hoja of await solucion.locator('.ed-hoja').all()) await expect(hoja).toBeHidden();
 });
 
 test('la respuesta y si salió se recuerdan al volver a la página, y se pueden borrar', async ({ page }) => {
@@ -92,7 +99,7 @@ test('la respuesta y si salió se recuerdan al volver a la página, y se pueden 
   await expect(ejercicio.locator('[data-estado]')).toBeEmpty();
   await respuesta.fill('');
   await respuesta.blur();
-  await expect.poll(() => marcas(page)).toBe('[]');
+  await expect.poll(() => marcasGuardadas(page)).toBe('[]');
 });
 
 test('lo último que se escribe no se pierde aunque se recargue o se cambie de página enseguida', async ({
@@ -120,7 +127,7 @@ test('lo último que se escribe no se pierde aunque se recargue o se cambie de p
 test('lo escrito se guarda sin salir de la caja', async ({ page }) => {
   await abrir(page);
   await page.locator('#ejercicio-dos-contadores textarea').pressSequentially('int n;');
-  await expect.poll(() => marcas(page)).toContain('"texto":"int n;"');
+  await expect.poll(() => marcasGuardadas(page)).toContain('"texto":"int n;"');
 });
 
 test('cabe en todos los anchos, abierto del todo', async ({ page }) => {
@@ -132,20 +139,24 @@ test('cabe en todos los anchos, abierto del todo', async ({ page }) => {
     const sobra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(sobra, `a ${ancho} px`).toBeLessThanOrEqual(0);
     const alturas = await page
-      .locator('#ejercicio-cuenta-los-objetos .ed-veredicto-boton')
+      .locator('#ejercicio-cuenta-los-objetos .ed-veredicto button')
       .evaluateAll((botones) => botones.map((boton) => boton.getBoundingClientRect().top));
     expect(new Set(alturas).size, `«Sí» y «Todavía no» van en la misma fila a ${ancho} px`).toBe(1);
   }
 });
 
-test('compuesto en páginas, ninguna caja se separa de su rótulo ni se parte entre dos', async ({ page }) => {
+test('compuesto en páginas, ningún renglón, lengüeta u hoja de papel se parte entre dos', async ({
+  page,
+}) => {
   await abrir(page, 1440);
   for (const alto of [560, 600, 640, 680, 720]) {
     const partidos = await page.evaluate((altura) => {
       const hoja = document.querySelector<HTMLElement>('.muestra-editorial');
       if (hoja === null) return ['no está la muestra'];
       hoja.style.cssText = `position: absolute; inset: 0 auto auto 0; width: 1380px; max-width: none; height: ${altura}px; columns: 3 420px; column-gap: 60px; column-fill: auto;`;
-      return [...hoja.querySelectorAll('.ed-respuesta, .ed-paso > summary')]
+      return [
+        ...hoja.querySelectorAll('.ed-respuesta, .ed-solapa > summary, .ed-tramo, .ed-ejercicio-cabecera'),
+      ]
         .filter((pieza) => pieza.getClientRects().length > 1)
         .map((pieza) => pieza.className || pieza.textContent.trim());
     }, alto);
@@ -192,7 +203,8 @@ test('al imprimir solo sale lo que el lector tiene abierto, y nada que pulsar', 
   await expect(pista).toBeHidden();
   await expect(solucion).toBeHidden();
   await expect(ejercicio.getByText('La solución')).toBeHidden();
-  await expect(ejercicio.locator('textarea')).toBeHidden();
+  // Los renglones sí: en papel se escribe de verdad.
+  await expect(ejercicio.locator('textarea')).toBeVisible();
 
   await page.emulateMedia({ media: 'screen' });
   await ejercicio.getByText('La solución').click();

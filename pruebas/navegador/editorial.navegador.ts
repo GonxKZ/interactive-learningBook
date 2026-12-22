@@ -201,7 +201,7 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
 
   await opciones.first().click();
   await expect(opciones.first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(resultado).toHaveText('No es esa: acierta «Desde cualquier punto de la función».');
+  await expect(resultado).toHaveText('No es esa. Acierta «Desde cualquier punto de la función».');
   await expect(goto.locator('details')).toHaveAttribute('open', '');
   for (const opcion of await opciones.all()) await expect(opcion).toHaveAttribute('aria-disabled', 'true');
 
@@ -222,10 +222,12 @@ test('al imprimir, la respuesta sale abierta y con su rótulo', async ({ page })
   await abrirPractica(page, 768);
   await page.emulateMedia({ media: 'print' });
   const respuesta = page.locator('#prediccion-etiqueta-de-goto details');
-  await expect(respuesta.locator('p').last()).toBeVisible();
-  expect(await respuesta.locator('summary').innerText()).toBe('Respuesta');
+  const explicacion = respuesta.getByText('Las etiquetas son lo único');
+  await expect(explicacion).toBeVisible();
+  await expect(respuesta.getByRole('button')).toBeHidden();
+  expect(await respuesta.locator('summary').innerText()).toBe('La respuesta');
   await page.emulateMedia({ media: 'screen' });
-  await expect(respuesta.locator('p').last()).toBeHidden();
+  await expect(explicacion).toBeHidden();
 });
 
 test('una tabla se ordena por cualquier columna y vuelve al orden en que se escribió', async ({ page }) => {

@@ -1,0 +1,113 @@
+/*
+ * Apostar en el papel: la pregunta, las casillas y lo que se dice después. Lo usan las predicciones y los
+ * mitos. Las casillas están en papel/lapiz.css y la solapa, en papel/solapa.css.
+ *
+ * Arriba, la forma; abajo, la tinta.
+ */
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————— */
+  ed-predice {
+    display: block;
+    margin-block: var(--e6);
+  }
+  .ed-predice-rotulo {
+    margin: 0;
+    font: italic 1em / 1.4 var(--letra-prosa);
+    break-after: avoid;
+  }
+  .ed-apuesta-pregunta {
+    margin: 0 0 var(--e1);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  /* Son rótulos y no párrafos: ni sangría ni las palabras repartidas a lo ancho. */
+  :is(.ed-predice-rotulo, .ed-apuesta-pregunta, .ed-desenlace-resultado, .ed-otra-vez) {
+    text-align: start;
+    text-indent: 0;
+  }
+  .ed-apuesta-opciones {
+    margin: 0 0 var(--e3);
+    padding: 0;
+    list-style: none;
+  }
+  .ed-apuesta-opciones > li {
+    margin: 0;
+    break-inside: avoid;
+  }
+  .ed-opcion {
+    width: 100%;
+  }
+  :is(.ed-opcion, .ed-apuesta-pregunta, .ed-desenlace) code:not(figure code) {
+    padding: 0 0.2em;
+    font: 0.9em / 1 var(--letra-codigo);
+    border-radius: var(--radio);
+  }
+  .ed-desenlace {
+    position: relative;
+  }
+  .ed-desenlace > .ed-solapa {
+    margin-block: 0;
+  }
+  /* A la derecha de la lengüeta, a su altura: aparece sin pedir sitio. */
+  .ed-desenlace-resultado {
+    position: absolute;
+    inset: 0 0 auto auto;
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    margin: 0;
+    font: italic var(--peso-fuerte) 1em / 1.2 var(--letra-prosa);
+  }
+  .ed-otra-vez {
+    margin: 0;
+    visibility: hidden;
+  }
+  /* El hueco está siempre; se ofrece cuando hay algo que borrar y la solapa está levantada. */
+  [data-apostado] .ed-solapa[open] .ed-otra-vez {
+    visibility: visible;
+  }
+  .ed-otra-vez button {
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
+    font: italic 0.94em / 1.2 var(--letra-prosa);
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.25em;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  /* — Tinta ——————————————————————————————————————————————————————————————— */
+  .ed-predice-rotulo,
+  .ed-desenlace-resultado {
+    color: var(--acento);
+  }
+  :is(.ed-opcion, .ed-apuesta-pregunta, .ed-desenlace) code:not(figure code) {
+    background: var(--papel-hundido);
+  }
+  /* Lo que no se ha marcado y no era se queda atrás. */
+  [data-apostado] .ed-opcion[aria-pressed='false']:not([data-acierta='true']) {
+    color: var(--tinta-secundaria);
+  }
+  .ed-otra-vez button {
+    color: var(--grafito);
+  }
+  .ed-otra-vez button:hover {
+    text-decoration-thickness: var(--trazo-firme);
+  }
+  .ed-otra-vez button:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  @media print {
+    .ed-desenlace-resultado,
+    .ed-otra-vez {
+      display: none;
+    }
+  }
+}

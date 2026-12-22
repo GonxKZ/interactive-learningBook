@@ -75,6 +75,7 @@ describe('las obras añadidas', () => {
     'https://arxiv.org/abs/1812.07527',
     'https://github.com/python/cpython/blob/main/Objects/object.c',
     'https://cassandra.apache.org/doc/stable/cassandra/index.html',
+    'https://raw.githubusercontent.com/python/cpython/refs/heads/3.15/Objects/object.c',
   ])('no se admite %s, porque lo que hay allí cambia', (canonical_url) => {
     expect(problemasDe({ canonical_url })).toContainEqual(
       expect.stringContaining('su dirección cambia de contenido con el tiempo'),

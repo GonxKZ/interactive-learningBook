@@ -51,8 +51,12 @@ const detallesDeArchivo = [
         <a href={base}>Estratos</a>
         <span aria-hidden="true">/</span>
         <a href={`${base}biblioteca/`}>Biblioteca</a>
-        <span aria-hidden="true">/</span>
-        <a href={direccionDe(`carpeta:${pagina.carpeta.id}`, base)}>{pagina.carpeta.titulo}</a>
+        {recurso.anadida === undefined && (
+          <>
+            <span aria-hidden="true">/</span>
+            <a href={direccionDe(`carpeta:${pagina.carpeta.id}`, base)}>{pagina.carpeta.titulo}</a>
+          </>
+        )}
       </nav>
 
       <article data-elemento={`recurso:${recurso.id}`} data-de-pago={pagina.dePago ? '' : undefined}>

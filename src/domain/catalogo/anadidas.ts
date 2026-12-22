@@ -48,7 +48,7 @@ const CAMBIAN: readonly (readonly [direccion: RegExp, arreglo: string])[] = [
   ],
   [/^https:\/\/arxiv\.org\/(?:abs|pdf)\/(?!.*v\d+$)/u, 'acaba en la versión, como «1812.07527v3»'],
   [
-    /\/(?:latest|stable|current|nightly|main|master|trunk|HEAD)(?:\/|$)/u,
+    /\/(?:latest|stable|current|nightly|main|master|trunk|HEAD|refs\/heads)(?:\/|$)/u,
     'lleva el número de versión o la etiqueta en lugar de esa palabra',
   ],
 ];

@@ -15,10 +15,12 @@ const ficha: FichaDeMesa = {
     'Que una tabla se libera cuando se queda sin ninguna línea ocupada.',
   ],
   omite: [
-    'Las páginas de 2 MiB y de 1 GiB, que acaban antes y ahorran tablas.',
+    'Las páginas de 2 MiB y de 1 GiB, con las que se lee una tabla o dos menos.',
+    'Las direcciones de 57 bits. Con ellas hay una tabla más por proceso, y el resto de la cuenta no cambia.',
     'La mitad del espacio que usa el sistema operativo, con sus propias tablas.',
     'En qué marco está cada tabla. Para contarlas no hace falta.',
-    'Que Linux no siempre libera una tabla en cuanto se vacía. Lo hace al quitar una zona del espacio.',
+    'Que Linux no da a un programa corriente ni la primera página ni la última de su mitad. Aquí se pueden poner, porque para contar tablas da igual.',
+    'Que Linux no siempre libera una tabla en cuanto se vacía. Lo hace al quitar una zona del espacio y, desde hace poco, en algún caso más.',
   ],
   fuentes: [
     { recurso: 'intel-2026-sdm-vol3a', lugar: '§5.5.4' },

@@ -53,6 +53,7 @@ describe('lo que señala cada paso', () => {
     expect(senala([tanda])).toEqual(['pagina-5', 'pagina-7', 'pagina-9', 'cuentas']);
     expect(senala([tanda, { tipo: 'quitar', pagina: 7 }])).toEqual(['pagina-7', 'cuentas']);
     expect(senala([{ tipo: 'quitar', pagina: 7 }])).toEqual([]);
+    expect(senala([tanda, { tipo: 'poner', pagina: 9 }])).toEqual(['pagina-9']);
   });
 });
 
@@ -101,9 +102,11 @@ describe('poner muchas', () => {
   });
 
   it.each([
-    ['ninguna', { desde: 0, cuantas: 0, salto: 1 }, 'direccion'],
+    ['ninguna', { desde: 0, cuantas: 0, salto: 1 }, 'cuantas'],
+    ['página y media', { desde: 0, cuantas: 1.5, salto: 1 }, 'cuantas'],
     ['un número roto', { desde: 0.5, cuantas: 2, salto: 1 }, 'direccion'],
-    ['sin salto', { desde: 0, cuantas: 2, salto: 0 }, 'direccion'],
+    ['sin salto', { desde: 0, cuantas: 2, salto: 0 }, 'separacion'],
+    ['salto hacia atrás', { desde: 9, cuantas: 2, salto: -1 }, 'separacion'],
     ['más allá del final', { desde: PAGINAS - 1, cuantas: 2, salto: 1 }, 'direccion'],
     ['demasiadas', { desde: 0, cuantas: 129, salto: 1 }, 'demasiadas'],
   ] as const)('se niega con %s', (_, orden, motivo) => {
@@ -115,7 +118,8 @@ describe('poner muchas', () => {
   it('se niega si alguna ya está', () => {
     const { estado } = hacer(poner(5));
     const paso = motor.reducir(estado, { tipo: 'poner-varias', desde: 4, cuantas: 2, salto: 1 });
-    expect(paso).toEqual({ estado, sucesos: [{ tipo: 'no-procede', motivo: 'ya-esta' }] });
+    expect(paso).toEqual({ estado, sucesos: [{ tipo: 'no-procede', motivo: 'ya-esta', pagina: 5 }] });
+    expect(texto(paso.sucesos)).toBe('La página `0x5000` ya está puesta.');
   });
 
   it('admite 128 justas, y ni una más', () => {
@@ -147,8 +151,7 @@ describe('lo que no procede', () => {
     ['una dirección que no existe', [{ tipo: 'poner', pagina: -1 }], 'direccion'],
     ['la primera de la otra mitad', [{ tipo: 'poner', pagina: PAGINAS }], 'direccion'],
     ['medio número', [{ tipo: 'poner', pagina: 1.5 }], 'direccion'],
-    ['una que ya está', [...poner(7), { tipo: 'poner', pagina: 7 }], 'ya-esta'],
-    ['quitar una que no está', [{ tipo: 'quitar', pagina: 7 }], 'no-esta'],
+    ['quitar una que no existe', [{ tipo: 'quitar', pagina: 0.5 }], 'direccion'],
     [
       'otra orden a medias',
       [
@@ -169,6 +172,25 @@ describe('lo que no procede', () => {
       expect(texto(sucesos)).toMatch(/\.$/u);
     },
   );
+
+  it('dice qué página ya estaba o no está', () => {
+    const { estado } = hacer(poner(7));
+    expect(texto(hacer([{ tipo: 'poner', pagina: 7 }], estado).sucesos)).toBe(
+      'La página `0x7000` ya está puesta.',
+    );
+    expect(texto(hacer([{ tipo: 'quitar', pagina: 8 }], estado).sucesos)).toBe(
+      'La página `0x8000` no está puesta.',
+    );
+  });
+
+  it('no echa la culpa a la dirección cuando lo que falla es la cantidad o la separación', () => {
+    const varias = (cuantas: number, salto: number): string =>
+      texto(hacer([{ tipo: 'poner-varias', desde: 0x401, cuantas, salto }]).sucesos);
+    expect(varias(0, 1)).toBe('Hay que poner un número entero de páginas, y una por lo menos.');
+    expect(varias(5, 0)).toBe(
+      'De una página a la siguiente tiene que haber un número entero de páginas, y una por lo menos. Con cero serían todas la misma.',
+    );
+  });
 
   it('la última página del programa sí existe', () => {
     expect(hacer(poner(PAGINAS - 1)).estado.paginas).toEqual([PAGINAS - 1]);
@@ -220,7 +242,7 @@ describe('las piezas', () => {
 
   it('una tabla dice cuántas líneas tiene ocupadas y cuál lleva a cada sitio', () => {
     const ultima = motor.examinar(estado, `tabla-0-${tablaDe(X, 0).cual}`);
-    expect(ultima?.nombre).toBe('Una PT');
+    expect(ultima?.nombre).toBe('La PT de `0x555555400000`');
     expect(ultima?.valor).toBe('2 líneas ocupadas de 512');
     expect(ultima?.partes).toEqual([
       `tabla-0-${tablaDe(X, 0).cual}/linea-344`,
@@ -230,7 +252,7 @@ describe('las piezas', () => {
     expect(linea?.valor).toBe('Lleva a la página `0x555555558000`');
     expect(linea?.relaciones[0]).toMatchObject({ tipo: 'apunta', hacia: `pagina-${X}` });
     const primera = motor.examinar(estado, 'tabla-3-0/linea-170');
-    expect(primera?.valor).toBe('Lleva a una PDPT');
+    expect(primera?.valor).toBe('Lleva a la PDPT de `0x550000000000`');
     expect(primera?.relaciones[0]).toMatchObject({ tipo: 'apunta', hacia: `tabla-2-${tablaDe(X, 2).cual}` });
   });
 
@@ -258,7 +280,7 @@ describe('lo que se cuenta', () => {
       'La línea 170 de la PML4 está vacía. Se crea una PDPT, otros 4 KiB, y se apunta ahí.',
     );
     expect(texto(hacer([{ tipo: 'poner', pagina: X + 1 }, SEGUIR], estado).sucesos)).toBe(
-      'La línea 170 de la PML4 ya lleva a una PDPT. No hay que crear nada.',
+      'La línea 170 de la PML4 ya lleva a una PDPT. Se baja por ella.',
     );
     expect(texto(hacer(poner(X)).sucesos)).toBe(
       'La página se apunta en la línea 344 de la PT. Ha hecho falta crear 3 tablas. Van 4 tablas para 1 página.',
@@ -277,27 +299,56 @@ describe('lo que se cuenta', () => {
       'La página `0x555555558000` se va. Sus tablas las usan otras páginas, así que siguen ahí. Quedan 4 tablas para 1 página.',
     );
     expect(texto(hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 1 }]).sucesos)).toBe(
-      'Entran 16 páginas seguidas a partir de `0x0`. Han hecho falta 3 tablas nuevas. Van 4 tablas para 16 páginas.',
+      'Entran 16 páginas seguidas a partir de `0x0`. Ha hecho falta crear 3 tablas. Van 4 tablas para 16 páginas.',
     );
     expect(texto(hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 512 }]).sucesos)).toBe(
-      'Entran 16 páginas a partir de `0x0`, una cada 2 MiB. Han hecho falta 18 tablas nuevas. Van 19 tablas para 16 páginas.',
+      'Entran 16 páginas a partir de `0x0`, una cada 2 MiB. Ha hecho falta crear 18 tablas. Van 19 tablas para 16 páginas.',
     );
     expect(texto(hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 2, salto: 3 }]).sucesos)).toMatch(
       /una cada 12 KiB/u,
     );
   });
 
+  it('una tanda que no crea ninguna tabla, y una de una sola página', () => {
+    const { estado } = hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 1 }]);
+    const entra = (desde: number, cuantas: number, salto: number): string =>
+      texto(hacer([{ tipo: 'poner-varias', desde, cuantas, salto }], estado).sucesos);
+    expect(entra(16, 16, 1)).toBe(
+      'Entran 16 páginas seguidas a partir de `0x10000`. No ha hecho falta crear ninguna tabla. Van 4 tablas para 32 páginas.',
+    );
+    expect(entra(16, 1, 1)).toBe(
+      'Entra la página `0x10000`. No ha hecho falta crear ninguna tabla. Van 4 tablas para 17 páginas.',
+    );
+  });
+
+  it('una separación rara se redondea, y una exacta no', () => {
+    const cada = (salto: number): string =>
+      motor.describir({ tipo: 'poner-varias', desde: 0, cuantas: 2, salto }, inicial);
+    expect(cada(10_000_000_000)).toBe('Poner 2 páginas, una cada unos 37 TiB');
+    expect(cada(2499)).toBe('Poner 2 páginas, una cada 9996 KiB');
+    expect(cada(2501)).toBe('Poner 2 páginas, una cada unos 10 MiB');
+    expect(cada(512 ** 3)).toBe('Poner 2 páginas, una cada 512 GiB');
+  });
+
   it.each([Number.NaN, Infinity, 1e300, -1, 0.5, PAGINAS])('con %s no enseña un número imposible', (raro) => {
     const vista = (accion: Accion): string => motor.describir(accion, inicial);
     expect(vista({ tipo: 'poner', pagina: raro })).toBe('Poner una página que no existe');
     expect(vista({ tipo: 'quitar', pagina: raro })).toBe('Quitar una página que no existe');
-    for (const orden of [
-      { desde: raro, cuantas: 2, salto: 1 },
-      { desde: 0, cuantas: raro, salto: 1 },
-      { desde: 0, cuantas: 2, salto: raro },
-    ]) {
-      expect(vista({ tipo: 'poner-varias', ...orden })).toBe('Poner páginas que no existen');
-    }
+    const varias = (desde: number, entran: number, salto: number): string =>
+      vista({ tipo: 'poner-varias', desde, cuantas: entran, salto });
+    expect(varias(raro, 2, 1)).toBe('Poner páginas que no existen');
+    expect(varias(raro, 1, 1)).toBe('Poner una página que no existe');
+    const entero = Number.isInteger(raro) && raro > 0;
+    expect(varias(0, raro, 1)).toBe(
+      raro === PAGINAS
+        ? 'Poner 34\u202F359\u202F738\u202F368 páginas seguidas'
+        : entero
+          ? 'Poner páginas que no existen'
+          : 'Poner un número de páginas que no vale',
+    );
+    expect(varias(0, 2, raro)).toBe(
+      entero ? 'Poner páginas que no existen' : 'Poner páginas con una separación que no vale',
+    );
   });
 
   it('antes de hacerlo, se dice qué va a pasar', () => {
@@ -310,6 +361,13 @@ describe('lo que se cuenta', () => {
     );
     expect(vista({ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 1 })).toBe(
       'Poner 16 páginas seguidas',
+    );
+    expect(vista({ tipo: 'poner-varias', desde: 3, cuantas: 1, salto: 9 })).toBe('Poner la página `0x3000`');
+    expect(vista({ tipo: 'poner-varias', desde: 3, cuantas: 0, salto: 1 })).toBe(
+      'Poner un número de páginas que no vale',
+    );
+    expect(vista({ tipo: 'poner-varias', desde: 3, cuantas: 5, salto: 0 })).toBe(
+      'Poner páginas con una separación que no vale',
     );
     expect(vista(SEGUIR, estado)).toBe('Mirar la línea 170 de la PML4');
     expect(vista(SEGUIR, hacer([SEGUIR, SEGUIR, SEGUIR], estado).estado)).toBe('Apuntar la página en la PT');

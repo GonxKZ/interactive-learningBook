@@ -14,6 +14,9 @@ export const PAGINAS = 2 ** 35;
 export const esPagina = (pagina: number): boolean =>
   Number.isInteger(pagina) && pagina >= 0 && pagina < PAGINAS;
 
+/** Vale para contar páginas y para separarlas: con cero no habría ninguna, o serían todas la misma. */
+export const esCantidad = (cantidad: number): boolean => Number.isInteger(cantidad) && cantidad >= 1;
+
 /** De abajo arriba: el piso 0 es el de la PT, que lleva a las páginas. */
 export const PISOS = [0, 1, 2, 3] as const;
 export type Piso = (typeof PISOS)[number];

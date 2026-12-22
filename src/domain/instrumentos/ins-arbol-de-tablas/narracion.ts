@@ -27,7 +27,7 @@ function senaladas(suceso: Suceso): readonly string[] {
     case 'quitada':
       return [idDePagina(suceso.pagina), 'cuentas'];
     case 'no-procede':
-      return [];
+      return suceso.motivo === 'ya-esta' ? [idDePagina(suceso.pagina)] : [];
   }
 }
 

@@ -1,10 +1,12 @@
 /** Todo lo que se puede señalar en el instrumento, y qué contesta cada cosa. */
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { LINEAS, PAGINA, PISOS, RAIZ, cubreUnaLinea, lineaDe, lineaEnLaDeEncima, tablaDe } from './arbol.ts';
+import { LINEAS, PAGINA, PISOS, cubreUnaLinea, lineaDe, lineaEnLaDeEncima, tablaDe } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Estado } from './estado.ts';
 import { idDeLinea, idDePagina, idDeTabla } from './identificadores.ts';
-import { SIGLAS, cuantas, direccion, tamano } from './textos.ts';
+import { cuantas, direccion, nombreDeTabla, tamano } from './textos.ts';
+
+const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 
 const INTEL = { recurso: 'intel-2026-sdm-vol3a', lugar: '§5.5.4' } as const;
 
@@ -50,7 +52,7 @@ function lineasDe(estado: Estado, tabla: Tabla): readonly { linea: number; hacia
     .map((otra) => ({
       linea: lineaEnLaDeEncima(otra),
       hacia: idDeTabla(otra),
-      lleva: `una ${SIGLAS[otra.piso]}`,
+      lleva: nombreDeTabla(otra),
     }));
 }
 
@@ -67,7 +69,7 @@ function examinarTabla(estado: Estado, tabla: Tabla): PiezaViva {
   return {
     id,
     padre: null,
-    nombre: tabla.piso === RAIZ ? 'La PML4' : `Una ${SIGLAS[tabla.piso]}`,
+    nombre: conMayuscula(nombreDeTabla(tabla)),
     valor: `${cuantas(lineas.length, 'línea ocupada', 'líneas ocupadas')} de 512`,
     explicacion: QUE_ES[tabla.piso],
     cifras: [
@@ -88,7 +90,7 @@ function examinarLinea(estado: Estado, tabla: Tabla, id: string): PiezaViva | nu
   return {
     id,
     padre,
-    nombre: `La línea ${linea} de la ${SIGLAS[tabla.piso]}`,
+    nombre: `La línea ${linea} de ${nombreDeTabla(tabla)}`,
     valor: `Lleva a ${lleva}`,
     explicacion: `Se encarga de ${tamano(cubreUnaLinea(tabla.piso))} de direcciones. Si estuviera vacía, todo eso se daría por vacío sin gastar nada más.`,
     termino: 'entrada-de-tabla-de-paginas',

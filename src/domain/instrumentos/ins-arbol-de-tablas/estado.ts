@@ -42,7 +42,12 @@ export interface Estado {
   readonly guion: readonly Orden[];
 }
 
-export type Motivo = 'direccion' | 'ya-esta' | 'no-esta' | 'demasiadas' | 'ocupado' | 'nada-pendiente';
+/** Por qué no se ha hecho lo que se pedía. En los que hablan de una página, cuál es. */
+export type Motivo =
+  | {
+      readonly motivo: 'direccion' | 'cuantas' | 'separacion' | 'demasiadas' | 'ocupado' | 'nada-pendiente';
+    }
+  | { readonly motivo: 'ya-esta' | 'no-esta'; readonly pagina: number };
 
 interface Cuenta {
   readonly tablas: number;
@@ -62,4 +67,4 @@ export type Suceso =
       readonly nuevas: number;
     } & Cuenta)
   | ({ readonly tipo: 'quitada'; readonly pagina: number; readonly liberadas: number } & Cuenta)
-  | { readonly tipo: 'no-procede'; readonly motivo: Motivo };
+  | ({ readonly tipo: 'no-procede' } & Motivo);

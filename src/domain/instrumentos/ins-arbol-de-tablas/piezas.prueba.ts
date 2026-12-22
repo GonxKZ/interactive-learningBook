@@ -41,10 +41,10 @@ describe('las tablas', () => {
 
   it.each([
     [pml4, 'La PML4', '1 línea ocupada de 512', '256 TiB', [170]],
-    [pdpt, 'Una PDPT', '1 línea ocupada de 512', '512 GiB', [341]],
-    [pd, 'Una PD', '2 líneas ocupadas de 512', '1 GiB', [170, 171]],
-    [pt, 'Una PT', '2 líneas ocupadas de 512', '2 MiB', [344, 345]],
-    [otraPt, 'Una PT', '1 línea ocupada de 512', '2 MiB', [344]],
+    [pdpt, 'La PDPT de `0x550000000000`', '1 línea ocupada de 512', '512 GiB', [341]],
+    [pd, 'La PD de `0x555540000000`', '2 líneas ocupadas de 512', '1 GiB', [170, 171]],
+    [pt, 'La PT de `0x555555400000`', '2 líneas ocupadas de 512', '2 MiB', [344, 345]],
+    [otraPt, 'La PT de `0x555555600000`', '1 línea ocupada de 512', '2 MiB', [344]],
   ] as const)('%s dice cuántas líneas usa y cuánto cubre', (id, nombre, valor, cubre, lineas) => {
     expect(ver(id)).toEqual({
       nombre,
@@ -74,11 +74,11 @@ describe('las tablas', () => {
 
 describe('las líneas', () => {
   it.each([
-    [pml4, 170, 'PML4', 'una PDPT', pdpt, '512 GiB'],
-    [pdpt, 341, 'PDPT', 'una PD', pd, '1 GiB'],
-    [pd, 170, 'PD', 'una PT', pt, '2 MiB'],
-    [pd, 171, 'PD', 'una PT', otraPt, '2 MiB'],
-    [pt, 345, 'PT', 'la página `0x555555559000`', `pagina-${X + 1}`, '4 KiB'],
+    [pml4, 170, 'PML4', 'la PDPT de `0x550000000000`', pdpt, '512 GiB'],
+    [pdpt, 341, 'PDPT de `0x550000000000`', 'la PD de `0x555540000000`', pd, '1 GiB'],
+    [pd, 170, 'PD de `0x555540000000`', 'la PT de `0x555555400000`', pt, '2 MiB'],
+    [pd, 171, 'PD de `0x555540000000`', 'la PT de `0x555555600000`', otraPt, '2 MiB'],
+    [pt, 345, 'PT de `0x555555400000`', 'la página `0x555555559000`', `pagina-${X + 1}`, '4 KiB'],
   ] as const)('en %s, la %i lleva a su sitio', (tabla, linea, siglas, lleva, hacia, cubre) => {
     const id = `${tabla ?? ''}/linea-${linea}`;
     expect(ver(id)).toEqual({

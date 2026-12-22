@@ -1,6 +1,6 @@
 /** El motor de `ins-arbol-de-tablas`: pone y quita páginas, y crea y libera las tablas que hacen falta. */
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { PISOS, RAIZ, esPagina, existe, mismaTabla, tablaDe, tablasPara } from './arbol.ts';
+import { PISOS, RAIZ, esCantidad, esPagina, existe, mismaTabla, tablaDe, tablasPara } from './arbol.ts';
 import type { Piso, Tabla } from './arbol.ts';
 import type { Accion, Configuracion, Estado, Motivo, Orden, Suceso, Tarea } from './estado.ts';
 import { narrar } from './narracion.ts';
@@ -16,7 +16,7 @@ const TOPE = 128;
 
 const noProcede = (estado: Estado, motivo: Motivo): Paso => ({
   estado,
-  sucesos: [{ tipo: 'no-procede', motivo }],
+  sucesos: [{ tipo: 'no-procede', ...motivo }],
 });
 
 const conPaginas = (estado: Estado, nuevas: readonly number[]): Estado => {
@@ -31,9 +31,10 @@ const cuenta = ({ tablas, paginas }: Estado): { readonly tablas: number; readonl
 
 /** Por qué no se pueden poner unas páginas, o `null` si se puede. */
 function pega(estado: Estado, paginas: readonly number[]): Motivo | null {
-  if (!paginas.every(esPagina)) return 'direccion';
-  if (paginas.some((pagina) => estado.paginas.includes(pagina))) return 'ya-esta';
-  return estado.paginas.length + paginas.length > TOPE ? 'demasiadas' : null;
+  if (!paginas.every(esPagina)) return { motivo: 'direccion' };
+  const puesta = paginas.find((pagina) => estado.paginas.includes(pagina));
+  if (puesta !== undefined) return { motivo: 'ya-esta', pagina: puesta };
+  return estado.paginas.length + paginas.length > TOPE ? { motivo: 'demasiadas' } : null;
 }
 
 function empezarAPoner(estado: Estado, pagina: number): Paso {
@@ -73,10 +74,9 @@ function seguirPoniendo(estado: Estado, { pagina, piso, nuevas }: Tarea): Paso {
 
 function ponerVarias(estado: Estado, orden: Extract<Orden, { tipo: 'poner-varias' }>): Paso {
   const { desde, cuantas, salto } = orden;
-  if (![desde, cuantas, salto].every(esPagina) || cuantas === 0 || salto === 0) {
-    return noProcede(estado, 'direccion');
-  }
-  if (cuantas > TOPE) return noProcede(estado, 'demasiadas');
+  if (!esCantidad(cuantas)) return noProcede(estado, { motivo: 'cuantas' });
+  if (!esCantidad(salto)) return noProcede(estado, { motivo: 'separacion' });
+  if (cuantas > TOPE) return noProcede(estado, { motivo: 'demasiadas' });
   const paginas = Array.from({ length: cuantas }, (_, i) => desde + i * salto);
   const motivo = pega(estado, paginas);
   if (motivo !== null) return noProcede(estado, motivo);
@@ -89,7 +89,8 @@ function ponerVarias(estado: Estado, orden: Extract<Orden, { tipo: 'poner-varias
 }
 
 function quitar(estado: Estado, pagina: number): Paso {
-  if (!estado.paginas.includes(pagina)) return noProcede(estado, 'no-esta');
+  if (!esPagina(pagina)) return noProcede(estado, { motivo: 'direccion' });
+  if (!estado.paginas.includes(pagina)) return noProcede(estado, { motivo: 'no-esta', pagina });
   const paginas = estado.paginas.filter((otra) => otra !== pagina);
   const final = { ...estado, paginas, tablas: tablasPara(paginas) };
   const liberadas = estado.tablas.length - final.tablas.length;
@@ -109,12 +110,14 @@ function obedecer(estado: Estado, orden: Orden): Paso {
 
 function reducir(estado: Estado, accion: Accion): Paso {
   if (accion.tipo === 'seguir') {
-    return estado.tarea === null ? noProcede(estado, 'nada-pendiente') : seguirPoniendo(estado, estado.tarea);
+    return estado.tarea === null
+      ? noProcede(estado, { motivo: 'nada-pendiente' })
+      : seguirPoniendo(estado, estado.tarea);
   }
-  if (estado.tarea !== null) return noProcede(estado, 'ocupado');
+  if (estado.tarea !== null) return noProcede(estado, { motivo: 'ocupado' });
   if (accion.tipo !== 'guion') return obedecer(estado, accion);
   const [orden, ...guion] = estado.guion;
-  if (orden === undefined) return noProcede(estado, 'nada-pendiente');
+  if (orden === undefined) return noProcede(estado, { motivo: 'nada-pendiente' });
   return obedecer({ ...estado, guion }, orden);
 }
 

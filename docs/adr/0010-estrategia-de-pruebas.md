@@ -33,6 +33,8 @@ Un simulador incorrecto es peor que ninguno: enseña un error con aspecto de dem
 
 **Repartida.** En un PR, la mutación se reparte en hasta seis trabajos a la vez, uno por cada 250 líneas de código que cambian. Cada archivo va entero a un trabajo y se le exige allí su 75 %. Lo que cambia se mide contra la rama a la que va el PR: una rama que sale de otra sin fusionar abre su PR contra esa otra, y así solo muta lo suyo.
 
+**Después de la revisión.** La mutación ocupa hasta seis máquinas, y casi todos los PR se vuelven a subir después de que alguien los revise. Por eso no corre hasta que el PR lleva la etiqueta `revisado`. Si al ponerla ese mismo commit ya tenía en verde las cuatro primeras comprobaciones, no se repiten. Lo que se suba después con la etiqueta puesta se muta otra vez. El trabajo «Lista para fusionar» falla si el PR toca lógica y le falta la etiqueta, o si alguna parte de la mutación no ha acabado bien, porque GitHub da por bueno un trabajo que se ha saltado. El umbral es el mismo para todos: 75 % en cada archivo.
+
 **Un mutante se compila con el dominio y la aplicación, sin las pruebas ni la interfaz.** Los que no compilan no cuentan, y comprobarlo con el proyecto entero costaba más que ejecutar las pruebas. Un mutante que solo daba un error de tipos en una prueba ahora se ejecuta y tiene que detectarlo una prueba.
 
 **Construir de verdad.** Que el programa compile no dice cómo sale la página. `pnpm pruebas:construccion` construye libros de uno o dos capítulos y mira el HTML: que cada fórmula se vea una vez, que un `--` siga siendo un `--`, que los ejemplos de la guía de componentes se puedan copiar, y que un capítulo repetido o fuera de su carpeta detenga la construcción.

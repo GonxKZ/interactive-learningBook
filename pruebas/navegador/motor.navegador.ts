@@ -381,10 +381,10 @@ test('abierto y sin nada levantado ya compila, para que la primera imagen no esp
     </script>`,
   );
   await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
-  // Todos menos los del corte, y ahí se para.
-  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(9);
+  // Todos, también los del corte, y ahí se para.
+  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(13);
   await page.waitForTimeout(500);
-  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([9, 0]);
+  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([13, 0]);
 });
 
 test('no encarga otra imagen a una tarjeta que no ha acabado la anterior', async ({ page }) => {

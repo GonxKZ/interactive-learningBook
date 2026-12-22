@@ -1,0 +1,33 @@
+{
+  "id": "leer-ensamblador/sin-optimizar",
+  "titulo": "El mismo bucle sin optimizar y optimizado",
+  "archivos": [
+    "suma.c",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "cuantas",
+      "titulo": "Contar instrucciones",
+      "orden": "for o in O0 O2; do gcc -std=c23 -$o -fcf-protection=none -c suma.c -o suma-$o.o; echo \"-$o: $(llvm-objdump -d --no-show-raw-insn suma-$o.o | grep -P '^ *[0-9a-f]+:' | grep -vc nop) instrucciones\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-O2"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medir las dos",
+      "orden": "for o in O0 O2; do gcc -std=gnu23 -O2 -Wall -Wextra medir.c suma-$o.o -o medir-$o && printf \"%s: \" -$o && ./medir-$o; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por número"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

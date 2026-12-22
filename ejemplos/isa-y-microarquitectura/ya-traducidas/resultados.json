@@ -1,0 +1,32 @@
+{
+  "id": "isa-y-microarquitectura/ya-traducidas",
+  "huella": "565f445d5fced952e6fbbccec9e13c65135510d893eba8796f63b9e9f1b6bfd4",
+  "huellas": {
+    "manifiesto": "d8345e10fa4b7960d0623bf8330322ed2f6409087361f12b85c488ebb0652ee3",
+    "archivos": [
+      {
+        "nombre": "bloque.s",
+        "huella": "46a4a2009ca313ea0777abeb94e70c39db997a4bd28cc0be611fa6daa1cf348b"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "338935f8fb7bd4a190f26732b60b555454877b852da80c0e8f424d372665904d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:07.806Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for n in 1000 2000 2500 3000 4000 6000 12000 24000; do gcc -std=gnu23 -O1 -Wall -Wextra -DPARES=$n -Wa,--defsym,PARES=$n medir.c bloque.s -o medir && ./medir; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  2000 instrucciones (  5 KiB de código): 5.8 por ciclo\n  4000 instrucciones ( 11 KiB de código): 5.9 por ciclo\n  5000 instrucciones ( 14 KiB de código): 5.8 por ciclo\n  6000 instrucciones ( 17 KiB de código): 5.2 por ciclo\n  8000 instrucciones ( 23 KiB de código): 4.7 por ciclo\n 12000 instrucciones ( 35 KiB de código): 4.0 por ciclo\n 24000 instrucciones ( 70 KiB de código): 4.0 por ciclo\n 48000 instrucciones (140 KiB de código): 4.0 por ciclo\n",
+      "errores": ""
+    }
+  ]
+}

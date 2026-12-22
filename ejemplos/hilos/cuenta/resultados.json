@@ -1,0 +1,53 @@
+{
+  "id": "hilos/cuenta",
+  "huella": "cf303f59b02f5158bf86005f2ca1ae6ee7e37b363c610ae834aa3952d09fd24d",
+  "huellas": {
+    "manifiesto": "2ee5fd5a5e683226f75f1b8cc0fb0781ed2a030e0c233a3977e23b7822f6f00b",
+    "archivos": [
+      {
+        "nombre": "cuenta.c",
+        "huella": "bf7ad7fca2c4cdbcca4fae0e06e890b37155d32de5b10ea359668fd58432bef5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:46:16.692Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "o0",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 cuenta.c -o cuenta0 && for i in 1 2 3; do ./cuenta0; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "11690645\n10722171\n14154368\n",
+      "errores": ""
+    },
+    {
+      "id": "o2",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuenta.c -o cuenta2 && for i in 1 2 3; do ./cuenta2; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20000000\n20000000\n20000000\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle-o0",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 -S cuenta.c -o - | sed -n '/^.L3:/,/^.L2:/p' | sed '$d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".L3:\n\tmovl\tcontador(%rip), %eax\n\taddl\t$1, %eax\n\tmovl\t%eax, contador(%rip)\n\taddl\t$1, -4(%rbp)\n",
+      "errores": ""
+    },
+    {
+      "id": "suma-o2",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -S cuenta.c -o - | sed -n '/^suma:/,/ret/p' | sed '/^\\s*\\.\\|^\\.L/d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma:\n\tendbr64\n\taddl\t$10000000, contador(%rip)\n\txorl\t%eax, %eax\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

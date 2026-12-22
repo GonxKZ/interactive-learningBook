@@ -18,12 +18,13 @@
  * Una línea de camino ya se llama como se llamará donde va, y si baja conserva el nombre que tenía: solo
  * cambia su `padre`. Así el dibujo puede moverla de un sitio a otro sin que desaparezca y vuelva a salir.
  */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { bitsDe, conjuntosDe, lineasDe, partirDireccion, proximaVia, ubicar } from '../comun/cache.ts';
 import type { Conjunto, Nivel } from '../comun/cache.ts';
-import { contar, enBinario, enumerar, hexadecimal, numero } from '../comun/palabras.ts';
+import { contar, enBinario, enumerar, hexadecimal } from '../comun/palabras.ts';
 import { recordarPiezas } from '../comun/piezas.ts';
 import { copiaDe, datosPorLinea } from './datos.ts';
 import type { Viaje } from './datos.ts';
@@ -145,7 +146,7 @@ function elPrograma(vista: Vista, resto: string): PiezaViva | null {
       id,
       padre,
       nombre: 'Programa',
-      valor: `${numero(carril.empezados)} de ${contar(pasos.length, 'acceso')}`,
+      valor: `${numeroEscrito(carril.empezados)} de ${contar(pasos.length, 'acceso')}`,
       explicacion:
         'El código que se ejecuta. Solo cuentan los accesos a sus datos: los contadores de los bucles están en registros y no pasan por la caché.',
       partes: lineas.map((_, linea) => `${id}/linea-${linea + 1}`),
@@ -177,12 +178,12 @@ const VALOR_DEL_NUCLEO: Readonly<
   Record<ProgramaPreparado['resultado'], (vista: Vista) => { valor: string; explicacion: string }>
 > = {
   suma: ({ carril }) => ({
-    valor: `suma = ${numero(carril.suma)}`,
+    valor: `suma = ${numeroEscrito(carril.suma)}`,
     explicacion:
       'Lee los datos y los va sumando en un registro, que está dentro del núcleo y no gasta accesos.',
   }),
   x: ({ carril }) => ({
-    valor: `x = ${numero(carril.guardado)}`,
+    valor: `x = ${numeroEscrito(carril.guardado)}`,
     explicacion: 'Guarda en un registro el último dato que ha leído.',
   }),
   p: ({ configurado, carril }) => ({
@@ -191,7 +192,7 @@ const VALOR_DEL_NUCLEO: Readonly<
       'Guarda en un registro la dirección del nodo siguiente. Hasta que no la lee no puede pedir otra cosa.',
   }),
   'el dato': ({ carril }) => ({
-    valor: `dato leído: ${numero(carril.guardado)}`,
+    valor: `dato leído: ${numeroEscrito(carril.guardado)}`,
     explicacion: 'Lee un dato de una matriz y lo escribe en la otra.',
   }),
 };
@@ -209,12 +210,12 @@ function elNucleo(vista: Vista): PiezaViva {
       { nombre: 'Tiempo esperando datos', valor: contar(carril.ciclos, 'ciclo'), categoria: 'ilustracion' },
       {
         nombre: 'Aciertos',
-        valor: numero(carril.marcas.filter((marca) => marca === 'acierto').length),
+        valor: numeroEscrito(carril.marcas.filter((marca) => marca === 'acierto').length),
         categoria: 'ilustracion',
       },
       {
         nombre: 'Fallos',
-        valor: numero(carril.marcas.filter((marca) => marca !== 'acierto').length),
+        valor: numeroEscrito(carril.marcas.filter((marca) => marca !== 'acierto').length),
         categoria: 'ilustracion',
       },
     ],
@@ -288,7 +289,7 @@ function laDireccion(vista: Vista, resto: string): PiezaViva | null {
             nombre: 'Conjunto',
             ingles: 'index',
             valor: enBinario(partida.conjunto, indice),
-            explicacion: `Es el ${partida.conjunto}. Con ${indice === 1 ? 'este bit' : `estos ${indice} bits`} se elige uno de los ${numero(conjuntosDe(nivel))} conjuntos, y solo se busca en él.`,
+            explicacion: `Es el ${partida.conjunto}. Con ${indice === 1 ? 'este bit' : `estos ${indice} bits`} se elige uno de los ${numeroEscrito(conjuntosDe(nivel))} conjuntos, y solo se busca en él.`,
             partes: [],
             relaciones: [
               {
@@ -358,10 +359,10 @@ function elNivel(vista: Vista, indice: number): PiezaViva | null {
   const reparto =
     conjuntos === 1
       ? 'Una línea puede ir a cualquier vía.'
-      : `Están repartidas en ${numero(conjuntos)} conjuntos de ${contar(nivel.vias, 'vía')}, y cada línea de la memoria solo puede ir a uno.`;
+      : `Están repartidas en ${numeroEscrito(conjuntos)} conjuntos de ${contar(nivel.vias, 'vía')}, y cada línea de la memoria solo puede ir a uno.`;
   const cifras: Cifra[] = [
-    { nombre: 'Consultas', valor: numero(consultas), categoria: 'ilustracion' },
-    { nombre: 'Fallos', valor: numero(fallos), categoria: 'ilustracion' },
+    { nombre: 'Consultas', valor: numeroEscrito(consultas), categoria: 'ilustracion' },
+    { nombre: 'Fallos', valor: numeroEscrito(fallos), categoria: 'ilustracion' },
     {
       nombre: 'Lo que tarda en contestar',
       valor: contar(latencias[indice] ?? 0, 'ciclo'),
@@ -373,7 +374,7 @@ function elNivel(vista: Vista, indice: number): PiezaViva | null {
     id,
     padre,
     nombre: nivel.nombre,
-    valor: `${numero(dentro)} de ${contar(lineasDe(nivel), 'línea')}`,
+    valor: `${numeroEscrito(dentro)} de ${contar(lineasDe(nivel), 'línea')}`,
     explicacion: `Guarda copias de las líneas que se han usado hace poco. ${reparto}`,
     cifras,
     partes: conjuntosALaVista(vista, indice).map((conjunto) => `${id}/conjunto-${conjunto}`),
@@ -407,7 +408,7 @@ function elConjunto(vista: Vista, indice: number, conjunto: number): PiezaViva |
     explicacion: `${
       total === 1
         ? 'No hay conjuntos: al buscar una línea se miran todas las vías a la vez.'
-        : `Aquí van las líneas cuyo número, dividido entre ${numero(total)}, da de resto ${conjunto}.`
+        : `Aquí van las líneas cuyo número, dividido entre ${numeroEscrito(total)}, da de resto ${conjunto}.`
     } ${POLITICA[nivel.reemplazo]}`,
     partes: estado.vias.map((_, via) => `${id}/via-${via}`),
     relaciones: [],
@@ -625,12 +626,12 @@ function laMemoria(vista: Vista, linea: number | null, dato: number | null): Pie
         },
         {
           nombre: 'Líneas que ha entregado',
-          valor: numero(carril.cache.cuentas.lineasDeMemoria),
+          valor: numeroEscrito(carril.cache.cuentas.lineasDeMemoria),
           categoria: 'ilustracion',
         },
         {
           nombre: 'Escrituras que ha recibido',
-          valor: numero(carril.cache.cuentas.escriturasEnMemoria),
+          valor: numeroEscrito(carril.cache.cuentas.escriturasEnMemoria),
           categoria: 'ilustracion',
         },
       ],
@@ -793,7 +794,7 @@ function elCarril(vista: Vista, id: IdPieza): PiezaViva {
     id,
     padre: null,
     nombre: configurado.nombre,
-    valor: `${numero(carril.empezados)} de ${contar(preparado.pasos.length, 'acceso')}, ${contar(fallos, 'fallo')}, ${contar(carril.ciclos, 'ciclo')}`,
+    valor: `${numeroEscrito(carril.empezados)} de ${contar(preparado.pasos.length, 'acceso')}, ${contar(fallos, 'fallo')}, ${contar(carril.ciclos, 'ciclo')}`,
     explicacion:
       ultimo === null
         ? 'Un programa con su propia caché, que empieza vacía.'

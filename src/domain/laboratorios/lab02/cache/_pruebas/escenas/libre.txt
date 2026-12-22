@@ -8,9 +8,9 @@ Historia (460 pasos)
 1. El núcleo lee `a[0][0]`
    El núcleo pide `a[0][0]`, en la dirección `0x000`. Es el byte 0 de la línea 0, y esa línea solo puede estar en el conjunto 0.
 2. La L1d busca la línea 0
-   En el conjunto 0 de la L1d no está la línea 0. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L1d no está la línea 0. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 3. La L2 busca la línea 0
-   En el conjunto 0 de la L2 no está la línea 0. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L2 no está la línea 0. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 4. La L2 elige una vía
    En el conjunto 0 de la L2 está libre la vía 0, y ahí irá la línea.
 5. La línea 0 entra en la L2
@@ -24,9 +24,9 @@ Historia (460 pasos)
 9. El núcleo lee `a[1][0]`
    El núcleo pide `a[1][0]`, en la dirección `0x040`. Es el byte 0 de la línea 1, y esa línea solo puede estar en el conjunto 1.
 10. La L1d busca la línea 1
-   En el conjunto 1 de la L1d no está la línea 1. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 1 de la L1d no está la línea 1. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 11. La L2 busca la línea 1
-   En el conjunto 1 de la L2 no está la línea 1. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 1 de la L2 no está la línea 1. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 12. La L2 elige una vía
    En el conjunto 1 de la L2 está libre la vía 0, y ahí irá la línea.
 13. La línea 1 entra en la L2
@@ -40,9 +40,9 @@ Historia (460 pasos)
 17. El núcleo lee `a[2][0]`
    El núcleo pide `a[2][0]`, en la dirección `0x080`. Es el byte 0 de la línea 2, y esa línea solo puede estar en el conjunto 0.
 18. La L1d busca la línea 2
-   En el conjunto 0 de la L1d no está la línea 2. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L1d no está la línea 2. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 19. La L2 busca la línea 2
-   En el conjunto 0 de la L2 no está la línea 2. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L2 no está la línea 2. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 20. La L2 elige una vía
    En el conjunto 0 de la L2 está libre la vía 1, y ahí irá la línea.
 21. La línea 2 entra en la L2
@@ -56,9 +56,9 @@ Historia (460 pasos)
 25. El núcleo lee `a[3][0]`
    El núcleo pide `a[3][0]`, en la dirección `0x0c0`. Es el byte 0 de la línea 3, y esa línea solo puede estar en el conjunto 1.
 26. La L1d busca la línea 3
-   En el conjunto 1 de la L1d no está la línea 3. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 1 de la L1d no está la línea 3. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 27. La L2 busca la línea 3
-   En el conjunto 1 de la L2 no está la línea 3. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 1 de la L2 no está la línea 3. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 28. La L2 elige una vía
    En el conjunto 1 de la L2 está libre la vía 1, y ahí irá la línea.
 29. La línea 3 entra en la L2
@@ -72,9 +72,9 @@ Historia (460 pasos)
 33. El núcleo lee `a[4][0]`
    El núcleo pide `a[4][0]`, en la dirección `0x100`. Es el byte 0 de la línea 4, y esa línea solo puede estar en el conjunto 0.
 34. La L1d busca la línea 4
-   En el conjunto 0 de la L1d no está la línea 4. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L1d no está la línea 4. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 35. La L2 busca la línea 4
-   En el conjunto 0 de la L2 no está la línea 4. Fallo forzoso: es la primera vez que alguien pide esa línea.
+   En el conjunto 0 de la L2 no está la línea 4. Fallo obligatorio: es la primera vez que alguien pide esa línea.
 36. La L2 elige una vía
    En el conjunto 0 de la L2 está libre la vía 2, y ahí irá la línea.
 37. La línea 4 entra en la L2

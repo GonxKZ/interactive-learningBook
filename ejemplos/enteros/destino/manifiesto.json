@@ -1,0 +1,20 @@
+{
+  "id": "enteros/destino",
+  "titulo": "Una cuenta que se guarda en un tipo más ancho",
+  "archivos": ["destino.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -Werror destino.c -o destino && ./destino",
+      "espera": { "clase": "exito", "salida": { "contiene": "primera: 755359744 bytes\nsegunda: 48000000000 bytes" } }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -Werror destino.c -o destino && ./destino",
+      "espera": { "clase": "exito", "salida": { "contiene": "primera: 755359744 bytes\nsegunda: 48000000000 bytes" } }
+    }
+  ],
+  "determinista": true
+}

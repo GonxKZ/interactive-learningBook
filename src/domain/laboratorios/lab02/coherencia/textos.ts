@@ -1,5 +1,6 @@
 /** Lo que se lee en la mesa `lab02/coherencia`: qué va a hacer cada núcleo y qué ha pasado en cada paso. */
-import { contar, enumerar, numero } from '../comun/palabras.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
+import { contar, enumerar } from '../comun/palabras.ts';
 import { copiaDe, enMemoria, lineaDe } from './protocolo.ts';
 import type { Efecto } from './protocolo.ts';
 import type { EstadoDeCopia } from './tabla.ts';
@@ -45,7 +46,7 @@ function queQuiere(configuracion: Configuracion, operacion: Operacion): string {
     case 'leer':
       return `leer ${nombre}`;
     case 'escribir':
-      return `escribir ${numero(operacion.valor)} en ${nombre}`;
+      return `escribir ${numeroEscrito(operacion.valor)} en ${nombre}`;
     case 'sumar':
       return `sumar 1 a ${nombre}`;
     case 'echar':
@@ -58,11 +59,11 @@ function queHace(configuracion: Configuracion, operacion: Operacion, valor: numb
   const nombre = nombreDe(configuracion, operacion.variable);
   switch (operacion.tipo) {
     case 'leer':
-      return `lee ${nombre}, que vale ${numero(valor)}`;
+      return `lee ${nombre}, que vale ${numeroEscrito(valor)}`;
     case 'escribir':
-      return `escribe ${numero(valor)} en ${nombre}`;
+      return `escribe ${numeroEscrito(valor)} en ${nombre}`;
     case 'sumar':
-      return `suma 1 a ${nombre}, que pasa a valer ${numero(valor)}`;
+      return `suma 1 a ${nombre}, que pasa a valer ${numeroEscrito(valor)}`;
     case 'echar':
       return `echa la línea ${lineaDeLaVariable(configuracion, operacion.variable)}`;
   }
@@ -78,7 +79,7 @@ export function describirOperacion(
     case 'leer':
       return `El núcleo ${nucleo} lee ${nombre}`;
     case 'escribir':
-      return `El núcleo ${nucleo} escribe ${numero(operacion.valor)} en ${nombre}`;
+      return `El núcleo ${nucleo} escribe ${numeroEscrito(operacion.valor)} en ${nombre}`;
     case 'sumar':
       return `El núcleo ${nucleo} suma 1 a ${nombre}`;
     case 'echar':
@@ -124,7 +125,7 @@ function porQuePide(
     case 'permiso':
       return `Tiene la línea ${linea} en ${DEJA[estaba]}`;
     case 'verdadera':
-      return `Su copia de la línea ${linea} ya no vale, y en ella ${nombre} se quedó en ${numero(caducada ?? 0)}`;
+      return `Su copia de la línea ${linea} ya no vale, y en ella ${nombre} se quedó en ${numeroEscrito(caducada ?? 0)}`;
     case 'falsa':
       return `Su copia de la línea ${linea} ya no vale, aunque nadie ha tocado ${nombre}`;
     case 'sitio':

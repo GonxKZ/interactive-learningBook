@@ -1,7 +1,8 @@
 /** Todo lo que se puede señalar en la mesa `lab02/coherencia`, y qué contesta cada cosa. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { contar, enumerar, numero } from '../comun/palabras.ts';
+import { contar, enumerar } from '../comun/palabras.ts';
 import { recordarPiezas } from '../comun/piezas.ts';
 import { copiaDe, enMemoria, variablesDeLaLinea } from './protocolo.ts';
 import type { Consulta } from './protocolo.ts';
@@ -54,7 +55,7 @@ export const idDeCasilla = ({ estado, columna }: Consulta): IdPieza =>
 
 const datoEn = (datos: readonly Dato[] | null, sitio: number): string => {
   const dato = datos?.[sitio];
-  return dato === undefined ? 'no se sabe' : numero(dato.valor);
+  return dato === undefined ? 'no se sabe' : numeroEscrito(dato.valor);
 };
 
 /** Los identificadores de lo que hay dentro de una línea: sus variables y el resto. */
@@ -161,7 +162,7 @@ function elNucleo(estado: Estado, nucleo: number): PiezaViva | null {
     explicacion: `Lee y escribe solo en su propia caché.${
       leido === null
         ? ''
-        : ` Lo último que ha leído es \`${estado.configuracion.variables[leido.variable]?.nombre ?? '?'}\`, que valía ${numero(leido.dato.valor)}.`
+        : ` Lo último que ha leído es \`${estado.configuracion.variables[leido.variable]?.nombre ?? '?'}\`, que valía ${numeroEscrito(leido.dato.valor)}.`
     }`,
     partes: [
       ...(programa.length === 0 ? [] : [`${id}/programa`]),
@@ -302,17 +303,17 @@ function laRed(estado: Estado): PiezaViva {
       ? 'Cada mensaje va solo a quien lo tiene que recibir. Los demás núcleos no se enteran.'
       : 'Lo que se dice aquí lo oyen todas las cachés y la memoria, y solo cabe una petición cada vez.',
     cifras: [
-      { nombre: 'Peticiones', valor: numero(cuentas.peticiones), categoria: 'ilustracion' },
-      { nombre: 'Mensajes', valor: numero(cuentas.mensajes), categoria: 'ilustracion' },
+      { nombre: 'Peticiones', valor: numeroEscrito(cuentas.peticiones), categoria: 'ilustracion' },
+      { nombre: 'Mensajes', valor: numeroEscrito(cuentas.mensajes), categoria: 'ilustracion' },
       {
         nombre: 'Búsquedas por encargo de otro núcleo',
-        valor: numero(cuentas.busquedas),
+        valor: numeroEscrito(cuentas.busquedas),
         categoria: 'ilustracion',
       },
-      { nombre: 'Copias invalidadas', valor: numero(cuentas.invalidadas), categoria: 'ilustracion' },
+      { nombre: 'Copias invalidadas', valor: numeroEscrito(cuentas.invalidadas), categoria: 'ilustracion' },
       {
         nombre: 'Peticiones por compartición falsa',
-        valor: numero(cuentas.falsas),
+        valor: numeroEscrito(cuentas.falsas),
         categoria: 'ilustracion',
       },
     ],
@@ -382,11 +383,19 @@ function laMemoria(estado: Estado): PiezaViva {
       ? 'Guarda los datos y, al lado de cada línea, la lista de núcleos que la tienen.'
       : 'De cada línea sabe si está repartida o si responde de ella alguna caché, pero no cuál.',
     cifras: [
-      { nombre: 'Líneas que ha mandado', valor: numero(cuentas.deLaMemoria), categoria: 'ilustracion' },
-      { nombre: 'Líneas que ha recibido', valor: numero(cuentas.aLaMemoria), categoria: 'ilustracion' },
+      {
+        nombre: 'Líneas que ha mandado',
+        valor: numeroEscrito(cuentas.deLaMemoria),
+        categoria: 'ilustracion',
+      },
+      {
+        nombre: 'Líneas que ha recibido',
+        valor: numeroEscrito(cuentas.aLaMemoria),
+        categoria: 'ilustracion',
+      },
       {
         nombre: 'Líneas que han ido de una caché a otra',
-        valor: numero(cuentas.entreCaches),
+        valor: numeroEscrito(cuentas.entreCaches),
         categoria: 'ilustracion',
       },
     ],

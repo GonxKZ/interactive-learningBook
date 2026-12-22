@@ -1,6 +1,7 @@
 /** Las escenas de la mesa `lab02/coherencia`, en el orden en que se recorren. */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
-import { contar, enumerar, numero } from '../comun/palabras.ts';
+import { contar, enumerar } from '../comun/palabras.ts';
 import type { Protocolo } from './tabla.ts';
 import type { Accion, Configuracion, Cuentas, Estado, Operacion, Variable } from './tipos.ts';
 
@@ -108,7 +109,7 @@ const sinAvisarANadie: Escena = {
       cual([1, 2, 4], (4 * cuentasDe(mesi.estado).peticiones) / cuentasDe(msi.estado).peticiones),
     explicacion: ([msi, mesi]) => {
       const [sin, con] = [cuentasDe(msi.estado), cuentasDe(mesi.estado)];
-      return `Con MSI son ${numero(sin.peticiones)}: una para leer cada línea y otra para escribir en ella, aunque nadie más la tenga. Con MESI son ${numero(con.peticiones)}. Al leer una línea que no tiene nadie, la copia queda en E, y pasar de E a M no hay que decírselo a nadie. Ha ocurrido ${contar(con.calladas, 'vez', 'veces')}.`;
+      return `Con MSI son ${numeroEscrito(sin.peticiones)}: una para leer cada línea y otra para escribir en ella, aunque nadie más la tenga. Con MESI son ${numeroEscrito(con.peticiones)}. Al leer una línea que no tiene nadie, la copia queda en E, y pasar de E a M no hay que decírselo a nadie. Ha ocurrido ${contar(con.calladas, 'vez', 'veces')}.`;
     },
   },
 };
@@ -151,7 +152,7 @@ const dosContadoresUnaLinea: Escena = {
     correcta: ([{ estado }]) => cual([2, 4, 8], viajes(cuentasDe(estado))),
     explicacion: ([{ estado }]) => {
       const cuentas = cuentasDe(estado);
-      return `Cada suma cuesta un viaje, y son ${numero(viajes(cuentas))}. En ${numero(cuentas.falsas)} de ellos el núcleo encuentra su contador igual que lo dejó: se la habían quitado por el otro contador, que cae al lado. A eso se le llama compartición falsa. Lo hemos contado en un Ryzen 9 8945HS con sumas atómicas. De cada cien veces que la línea cambió de núcleo, en 97 o más sirvió para una sola suma. Si no son atómicas, las escrituras esperan en una cola mientras llega la línea, y cada viaje sirve para varias.`;
+      return `Cada suma cuesta un viaje, y son ${numeroEscrito(viajes(cuentas))}. En ${numeroEscrito(cuentas.falsas)} de ellos el núcleo encuentra su contador igual que lo dejó: se la habían quitado por el otro contador, que cae al lado. A eso se le llama compartición falsa. Lo hemos contado en un Ryzen 9 8945HS con sumas atómicas. De cada cien veces que la línea cambió de núcleo, en 97 o más sirvió para una sola suma. Si no son atómicas, las escrituras esperan en una cola mientras llega la línea, y cada viaje sirve para varias.`;
     },
   },
 };
@@ -171,7 +172,7 @@ const dosContadoresDosLineas: Escena = {
     correcta: ([{ estado }]) => cual([2, 4, 8], viajes(cuentasDe(estado))),
     explicacion: ([{ estado }]) => {
       const cuentas = cuentasDe(estado);
-      return `Solo ${numero(viajes(cuentas))}, la primera de cada núcleo. Desde ese momento cada uno tiene su línea en M y no se la quita nadie. El precio es memoria: ahora son 128 bytes para guardar 16.`;
+      return `Solo ${numeroEscrito(viajes(cuentas))}, la primera de cada núcleo. Desde ese momento cada uno tiene su línea en M y no se la quita nadie. El precio es memoria: ahora son 128 bytes para guardar 16.`;
     },
   },
 };
@@ -195,7 +196,7 @@ const falsoCompartir: Escena = {
     correcta: ([juntos]) => cual([0, 6, 11, 12], cuentasDe(juntos.estado).invalidadas),
     explicacion: ([juntos, separados]) => {
       const [con, sin] = [cuentasDe(juntos.estado), cuentasDe(separados.estado)];
-      return `Se invalidan ${numero(con.invalidadas)}, una por suma menos la primera, que no tenía a quién quitársela. De las ${numero(con.peticiones)} peticiones, ${numero(con.falsas)} son por compartición falsa. Con el relleno ${sin.invalidadas === 0 ? 'no se invalida ninguna' : `se invalidan ${numero(sin.invalidadas)}`}, y bastan ${contar(sin.peticiones, 'petición', 'peticiones')}.`;
+      return `Se invalidan ${numeroEscrito(con.invalidadas)}, una por suma menos la primera, que no tenía a quién quitársela. De las ${numeroEscrito(con.peticiones)} peticiones, ${numeroEscrito(con.falsas)} son por compartición falsa. Con el relleno ${sin.invalidadas === 0 ? 'no se invalida ninguna' : `se invalidan ${numeroEscrito(sin.invalidadas)}`}, y bastan ${contar(sin.peticiones, 'petición', 'peticiones')}.`;
     },
   },
 };
@@ -229,7 +230,7 @@ const elQueTieneElDato: Escena = {
     correcta: ([, moesi]) => cual([0, 2, 6], cuentasDe(moesi.estado).aLaMemoria),
     explicacion: ([mesi, moesi]) => {
       const [sin, con] = [cuentasDe(mesi.estado), cuentasDe(moesi.estado)];
-      return `${con.aLaMemoria === 0 ? 'Ninguna' : numero(con.aLaMemoria)}. El núcleo 0 se queda en O y contesta él a todos: la línea va ${contar(con.entreCaches, 'vez', 'veces')} de una caché a otra. Con MESI contesta a uno, pasa a S y la memoria tiene que guardar la línea (${contar(sin.aLaMemoria, 'vez', 'veces')}) para poder contestar a los demás. A cambio, con MOESI la memoria se queda atrasada, y el día que el núcleo 0 necesite el sitio tendrá que mandársela.`;
+      return `${con.aLaMemoria === 0 ? 'Ninguna' : numeroEscrito(con.aLaMemoria)}. El núcleo 0 se queda en O y contesta él a todos: la línea va ${contar(con.entreCaches, 'vez', 'veces')} de una caché a otra. Con MESI contesta a uno, pasa a S y la memoria tiene que guardar la línea (${contar(sin.aLaMemoria, 'vez', 'veces')}) para poder contestar a los demás. A cambio, con MOESI la memoria se queda atrasada, y el día que el núcleo 0 necesite el sitio tendrá que mandársela.`;
     },
   },
 };
@@ -273,7 +274,7 @@ const muchosNucleos: Escena = {
     },
     explicacion: ([bus, directorio]) => {
       const [sin, con] = [cuentasDe(bus.estado), cuentasDe(directorio.estado)];
-      return `Por el bus, cada petición hace mirar a las otras tres cachés: ${contar(sin.busquedas, 'búsqueda')}. El directorio sabe quién tiene la línea y solo le pregunta a ese, y bastan ${numero(con.busquedas)}. Se paga con mensajes, que son ${numero(con.mensajes)} en lugar de ${numero(sin.mensajes)}, porque el directorio reenvía peticiones y espera acuses. Además tiene que guardar una lista por cada línea.`;
+      return `Por el bus, cada petición hace mirar a las otras tres cachés: ${contar(sin.busquedas, 'búsqueda')}. El directorio sabe quién tiene la línea y solo le pregunta a ese, y bastan ${numeroEscrito(con.busquedas)}. Se paga con mensajes, que son ${numeroEscrito(con.mensajes)} en lugar de ${numeroEscrito(sin.mensajes)}, porque el directorio reenvía peticiones y espera acuses. Además tiene que guardar una lista por cada línea.`;
     },
   },
 };

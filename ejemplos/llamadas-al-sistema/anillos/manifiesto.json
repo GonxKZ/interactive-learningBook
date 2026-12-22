@@ -1,0 +1,20 @@
+{
+  "id": "llamadas-al-sistema/anillos",
+  "titulo": "Sesenta y cuatro escrituras y una sola entrada en el núcleo",
+  "archivos": ["anillos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O1 anillos.c -o anillos && ./anillos",
+      "espera": { "clase": "exito", "salida": { "contiene": "64 respuestas, 320 bytes escritos" } }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas veces entra",
+      "orden": "strace -o peticiones.txt ./anillos > /dev/null && grep -o -E '^(io_uring_setup|io_uring_enter|write)' peticiones.txt | sort | uniq -c",
+      "espera": { "clase": "exito", "salida": { "contiene": "1 io_uring_enter" } }
+    }
+  ],
+  "determinista": true
+}

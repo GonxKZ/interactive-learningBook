@@ -474,6 +474,7 @@ const llamadasAlSistema = planificar({
     '03-libro-2023-ostep-36-file-devices',
     '03-especificacion-2025-man-man2_syscall',
     '03-especificacion-2025-man-man7_vdso',
+    'system-v-2025-amd64-psabi',
     'intel-2026-sdm-vol3a',
     '03-paper-2010-soares-flexsc-2010',
     '03-paper-2017-gruss-kaiser-2017',
@@ -3755,6 +3756,7 @@ export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonl
     'dis-particula-en-typescript',
     'dis-particula-en-bash',
   ],
+  'llamadas-al-sistema': ['dis-write-en-registros'],
   'ambito-y-vida': ['dis-static'],
   'punteros-y-arrays': ['dis-array-de-punteros-y-puntero-a-array'],
 };

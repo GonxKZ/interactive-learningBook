@@ -1,20 +1,38 @@
 /**
- * Los papeles de una tabla, en el navegador: tocar cualquier parte de una fila abre el suyo, que sale debajo
- * de ella sin salirse de la página del libro y enciende las filas con las que se relaciona. Se recoge al
- * tocar otra vez, al tocar fuera, con Escape y al pasar la hoja.
+ * Los papeles de una tabla, en el navegador: tocar una celda abre el suyo, que sale junto a su fila sin
+ * salirse de la página del libro y enciende las celdas y las filas con las que se relaciona. Con las flechas
+ * se pasa a la celda de al lado, y si había un papel abierto se abre el de esa. Se recoge al tocar otra vez,
+ * al tocar fuera, con Escape y al pasar la hoja.
  */
-import { colocar } from './colocar.ts';
 import type { Caja } from './colocar.ts';
+import { SITIOS, sitioDelPapel } from './sitio-del-papel.ts';
+import type { Sitio } from './sitio-del-papel.ts';
 
 const MARGEN = 8;
 const SEPARACION = 2;
 /** Por debajo de esto no se lee bien, aunque la tabla sea más estrecha. */
 const ANCHO_MINIMO = 280;
 
+/** Cuántas filas y cuántas columnas mueve cada flecha. */
+const FLECHAS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+};
+
 const cajaDe = (elemento: Element): Caja => {
   const { left, right, top, bottom } = elemento.getBoundingClientRect();
   return { izquierda: left, derecha: right, arriba: top, abajo: bottom };
 };
+
+/** La misma caja, medida desde la esquina de la hoja. */
+const desde = (hoja: Caja, { izquierda, derecha, arriba, abajo }: Caja): Caja => ({
+  izquierda: izquierda - hoja.izquierda,
+  derecha: derecha - hoja.izquierda,
+  arriba: arriba - hoja.arriba,
+  abajo: abajo - hoja.arriba,
+});
 
 /** Lo que se ve de la página del libro o, si la tabla no está en un libro, de la ventana. */
 function hojaDe(figura: Element): Caja {
@@ -49,43 +67,49 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
     abierto()?.hidePopover();
   };
 
-  const situar = (papel: HTMLElement) => {
+  /** Lo que se enciende con un papel: su celda, o la fila entera si el papel es de la fila. */
+  const suyaDe = (papel: HTMLElement) => {
     const celda = celdaDe(papel);
-    const fila = celda?.closest('tr');
-    const marco = celda?.closest('.ed-comparativa-marco');
-    if (celda === null || fila === null || fila === undefined || marco === null || marco === undefined)
-      return;
+    return papel.dataset['deCelda'] === undefined ? celda?.closest('tr') : celda;
+  };
+  const vecinasDe = (papel: HTMLElement): readonly Element[] =>
+    (papel.dataset['con'] ?? '').split(' ').flatMap((id) => {
+      const otro = papelDe(id);
+      const vecina = otro === undefined ? null : suyaDe(otro);
+      return vecina === null || vecina === undefined ? [] : [vecina];
+    });
+  const sitioDe = (papel: HTMLElement): Sitio | null =>
+    SITIOS.find((sitio) => sitio === papel.dataset['modo']) ?? null;
+
+  const situar = (papel: HTMLElement, previo: Sitio | null = null) => {
+    const fila = celdaDe(papel)?.closest('tr');
+    const marco = fila?.closest('.ed-comparativa-marco');
+    if (fila === null || fila === undefined || marco === null || marco === undefined) return;
     const hoja = hojaDe(figura);
+    const [ancho, alto] = [hoja.derecha - hoja.izquierda, hoja.abajo - hoja.arriba];
     // La tabla puede ser más ancha que su marco: el papel sale a lo ancho de lo que se ve.
-    const { izquierda, derecha } = cajaDe(marco);
-    const { arriba, abajo } = cajaDe(papel.dataset['deCelda'] === undefined ? fila : celda);
-    const ancho = Math.max(ANCHO_MINIMO, derecha - izquierda);
-    papel.style.width = `${Math.min(ancho, hoja.derecha - hoja.izquierda - 2 * MARGEN)}px`;
+    const tabla = desde(hoja, cajaDe(marco));
+    const suyo = Math.min(Math.max(ANCHO_MINIMO, tabla.derecha - tabla.izquierda), ancho - 2 * MARGEN);
+    papel.style.width = `${suyo}px`;
     papel.style.maxHeight = 'none';
-    const sitio = colocar(
+    const { sitio, arriba, altoMaximo } = sitioDelPapel(
       {
-        izquierda: izquierda - hoja.izquierda,
-        derecha: derecha - hoja.izquierda,
-        arriba: arriba - hoja.arriba,
-        abajo: abajo - hoja.arriba,
-      },
-      {
-        ventana: { ancho: hoja.derecha - hoja.izquierda, alto: hoja.abajo - hoja.arriba },
-        reservaArriba: 0,
+        hoja: { ancho, alto },
+        fila: desde(hoja, cajaDe(fila)),
+        tabla,
+        vecinas: vecinasDe(papel).map((vecina) => desde(hoja, cajaDe(vecina))),
+        // El alto sin la vuelta del papel al desplegarse, que `getBoundingClientRect` sí contaría.
+        alto: papel.offsetHeight,
         margen: MARGEN,
         separacion: SEPARACION,
-        columna: null,
       },
-      // El alto sin la vuelta del papel al desplegarse, que `getBoundingClientRect` sí contaría.
-      { anchoPreferido: ancho, altoNatural: papel.offsetHeight, altoMinimo: 0 },
-      { desplazar: false },
+      previo,
     );
-    if (sitio.modo === 'desplazar') return;
-    papel.dataset['modo'] = sitio.modo;
-    papel.style.left = `${sitio.x + hoja.izquierda}px`;
-    papel.style.top = `${sitio.y + hoja.arriba}px`;
-    papel.style.width = `${sitio.ancho}px`;
-    papel.style.maxHeight = `${sitio.altoMaximo}px`;
+    papel.dataset['modo'] = sitio;
+    const izquierda = Math.min(Math.max(tabla.izquierda, MARGEN), ancho - MARGEN - suyo);
+    papel.style.left = `${izquierda + hoja.izquierda}px`;
+    papel.style.top = `${arriba + hoja.arriba}px`;
+    papel.style.maxHeight = `${altoMaximo}px`;
   };
 
   const abrir = (papel: HTMLElement) => {
@@ -98,15 +122,8 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
   };
 
   const marcar = (papel: HTMLElement, tocada: boolean) => {
-    const celda = celdaDe(papel);
-    const suya = papel.dataset['deCelda'] === undefined ? celda?.closest('tr') : celda;
-    suya?.toggleAttribute('data-tocada', tocada);
-    for (const id of (papel.dataset['con'] ?? '').split(' ')) {
-      const otra = papelDe(id);
-      if (otra === undefined) continue;
-      const vecina = otra.dataset['deCelda'] === undefined ? celdaDe(otra)?.closest('tr') : celdaDe(otra);
-      vecina?.toggleAttribute('data-vecina', tocada);
-    }
+    suyaDe(papel)?.toggleAttribute('data-tocada', tocada);
+    for (const vecina of vecinasDe(papel)) vecina.toggleAttribute('data-vecina', tocada);
   };
 
   // Tocar fuera cierra el papel antes de que llegue el clic: hay que recordar cuál estaba abierto.
@@ -138,6 +155,38 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
     { signal },
   );
 
+  /** El botón de la celda de al lado, sin contar las filas que estén escondidas. */
+  const alLado = (celda: HTMLElement, [filas, columnas]: readonly [number, number]) => {
+    const rejilla = [...figura.querySelectorAll('tbody tr')].flatMap((fila) =>
+      fila.checkVisibility() ? [[...fila.querySelectorAll<HTMLElement>('[data-papel]')]] : [],
+    );
+    const lugar = rejilla.findIndex((fila) => fila.includes(celda));
+    const columna = rejilla[lugar]?.indexOf(celda) ?? -1;
+    return rejilla[lugar + filas]?.[columna + columnas]?.querySelector<HTMLElement>('.ed-toca');
+  };
+
+  figura.addEventListener(
+    'keydown',
+    (evento) => {
+      const flecha = FLECHAS[evento.key];
+      if (flecha === undefined || evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey)
+        return;
+      const objetivo = evento.target instanceof Element ? evento.target : null;
+      const leido = objetivo?.closest<HTMLElement>('.ed-papel') ?? null;
+      // Un papel que no cabe entero se lee desplazándolo, y para eso son las flechas de arriba y abajo.
+      if (leido !== null && flecha[0] !== 0 && leido.scrollHeight > leido.clientHeight + 1) return;
+      const celda =
+        leido === null ? objetivo?.closest('.ed-toca')?.closest<HTMLElement>('[data-papel]') : celdaDe(leido);
+      const boton = celda === null || celda === undefined ? null : alLado(celda, flecha);
+      if (boton === null || boton === undefined) return;
+      evento.preventDefault();
+      const papel = abierto() === undefined ? undefined : papelDe(boton.getAttribute('popovertarget'));
+      boton.focus();
+      if (papel !== undefined) abrir(papel);
+    },
+    { signal },
+  );
+
   for (const papel of papeles) {
     papel.addEventListener(
       'beforetoggle',
@@ -152,7 +201,7 @@ export function montarPapeles(figura: HTMLElement): (() => void) | null {
     const papel = abierto();
     // Quien se desplaza por dentro del papel lo está leyendo: ahí no hay que tocar nada.
     if (papel === undefined || evento.target === papel) return;
-    situar(papel);
+    situar(papel, sitioDe(papel));
   };
   window.addEventListener('resize', recolocar, { signal });
   window.addEventListener('scroll', recolocar, { signal, capture: true, passive: true });

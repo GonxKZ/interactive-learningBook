@@ -884,7 +884,13 @@
     overscroll-behavior: contain;
     color: var(--tinta);
     font: 0.94em / 1.5 var(--letra-prosa);
-    background: var(--papel-elevado);
+    /* Si no cabe entero, una sombra en el borde dice que sigue. La tapa el propio papel al llegar al final. */
+    background:
+      linear-gradient(transparent, var(--papel-elevado) 80%) 0 100% / 100% 2.4rem no-repeat local,
+      linear-gradient(var(--papel-elevado) 20%, transparent) 0 0 / 100% 2.4rem no-repeat local,
+      linear-gradient(transparent, var(--linea-firme)) 0 100% / 100% 0.7rem no-repeat,
+      linear-gradient(var(--linea-firme), transparent) 0 0 / 100% 0.7rem no-repeat,
+      var(--papel-elevado);
     border: 0;
     border-block-start: 2px solid var(--acento);
     box-shadow: var(--sombra-panel);
@@ -896,7 +902,7 @@
     transform-origin: 50% 0;
     animation: ed-despliega 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.08);
   }
-  .ed-papel[data-modo='encima'] {
+  .ed-papel:is([data-modo='encima'], [data-modo='a-la-cabeza']) {
     border-block-start: 0;
     border-block-end: 2px solid var(--acento);
     transform-origin: 50% 100%;
@@ -941,10 +947,10 @@
   }
   .ed-papel-visto {
     display: block;
-    overflow-x: auto;
     color: var(--tinta-secundaria);
     font: 0.82em / 1.6 var(--letra-codigo);
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   .ed-papel-enlace {
     display: inline;
@@ -1061,12 +1067,10 @@
       margin-block-start: var(--e3);
       padding: var(--e2) 0 0;
       overflow: visible;
+      background: none;
       box-shadow: none;
       animation: none;
       break-inside: avoid;
-    }
-    .ed-papel-visto {
-      white-space: pre-wrap;
     }
     .ed-toca[data-esquina] {
       display: none;

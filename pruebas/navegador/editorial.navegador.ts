@@ -297,8 +297,7 @@ test.describe('una tabla que se toca', () => {
       await abrirPractica(page, ancho);
       const fila = tocable(page).locator('tbody tr').first();
       await fila.scrollIntoViewIfNeeded();
-      // La celda sin papel propio abre el de su fila.
-      await fila.locator('td').click();
+      await fila.locator('th').click();
       await expect(papel(page)).toContainText('Una variable de un bloque');
       await page.waitForFunction(() => document.getAnimations().length === 0);
       const [caja, suya] = [await papel(page).boundingBox(), await fila.boundingBox()];
@@ -311,7 +310,7 @@ test.describe('una tabla que se toca', () => {
       await expect(fila).toHaveAttribute('data-tocada', '');
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
 
-      await fila.locator('td').click();
+      await fila.locator('th').click();
       await expect(papel(page)).toHaveCount(0);
       await expect(fila).not.toHaveAttribute('data-tocada');
     }
@@ -342,6 +341,47 @@ test.describe('una tabla que se toca', () => {
     await page.keyboard.press('Escape');
     await expect(papel(page)).toHaveCount(0);
     await expect(boton).toBeFocused();
+  });
+
+  test('las flechas pasan a la celda de al lado, y si hay un papel abierto se abre el de esa', async ({
+    page,
+  }) => {
+    await abrirPractica(page);
+    const botones = tocable(page).locator('tbody .ed-toca');
+    const titulo = papel(page).locator('.ed-papel-titulo');
+    await botones.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(botones.nth(1)).toBeFocused();
+    await expect(papel(page)).toHaveCount(0);
+    // En el borde de la tabla no hay adónde ir.
+    await page.keyboard.press('ArrowRight');
+    await expect(botones.nth(1)).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await expect(titulo).toHaveText('Una variable de un bloque: Cuándo acaba');
+    await page.keyboard.press('ArrowDown');
+    await expect(titulo).toHaveText('Lo que devuelve malloc: Cuándo acaba');
+    await expect(titulo).toBeFocused();
+    await expect(papel(page)).toHaveCount(1);
+    await page.keyboard.press('ArrowLeft');
+    await expect(titulo).toHaveText('Lo que devuelve malloc');
+    await page.keyboard.press('Escape');
+    await expect(botones.nth(2)).toBeFocused();
+  });
+
+  test('el papel no tapa las filas que se encienden con él, si cabe en otro lado', async ({ page }) => {
+    await abrirPractica(page);
+    const fila = tocable(page).locator('tbody tr').first();
+    await fila.scrollIntoViewIfNeeded();
+    await fila.locator('th').click();
+    await page.waitForFunction(() => document.getAnimations().length === 0);
+    const caja = await papel(page).boundingBox();
+    if (caja === null) throw new Error('El papel no se ve');
+    for (const vecina of await tocable(page).locator('[data-vecina]').all()) {
+      const suya = await vecina.boundingBox();
+      if (suya === null) throw new Error('No se ve lo que se ha encendido');
+      expect(caja.y >= suya.y + suya.height || caja.y + caja.height <= suya.y).toBe(true);
+    }
   });
 
   test('una celda con su papel se enciende sola, y se encienden las que se relacionan con ella', async ({

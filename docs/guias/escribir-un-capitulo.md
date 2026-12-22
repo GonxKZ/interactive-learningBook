@@ -200,10 +200,10 @@ Van de menos a más y cubren lo importante del capítulo. Al menos uno se resuel
 
 ## Terminado significa
 
-Las órdenes `contenido:comprobar`, `prosa` y `visual` se están construyendo, cada una en su rama. Hasta que estén en `main`, esas comprobaciones se hacen a mano.
+`contenido:comprobar` te va diciendo lo que falta mientras escribes ([cómo se usa](comprobar-el-contenido.md)).
 
 - [ ] Todos los temas del plan están desarrollados y reclamados con `<Desarrolla>`.
-- [ ] `pnpm contenido:comprobar` no encuentra huecos en el capítulo.
+- [ ] `pnpm contenido:comprobar <capítulo>` no encuentra hilos sueltos.
 - [ ] `pnpm prosa` no encuentra errores, y has mirado cada aviso.
 - [ ] Has abierto cada fuente que citas y el lugar citado dice lo que afirmas.
 - [ ] Todos los ejemplos se han ejecutado, con `--forzar` la última vez, y sus resultados están guardados.

@@ -1,0 +1,28 @@
+{
+  "id": "leer-un-programa/sangria",
+  "titulo": "Una sangría que no dice la verdad",
+  "archivos": [
+    "sangria.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar pidiendo avisos y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sangria.c -o sangria && ./sangria",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wmisleading-indentation]"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sangria.c -o sangria && ./sangria",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wmisleading-indentation]"
+      }
+    }
+  ],
+  "determinista": true
+}

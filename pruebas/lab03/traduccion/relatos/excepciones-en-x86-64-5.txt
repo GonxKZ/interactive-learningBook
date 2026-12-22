@@ -27,10 +27,10 @@ El núcleo 0 termina lo que tiene a medias (13 accesos a la RAM)
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x1234568678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x1234568678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas, nucleo-0/niveles]
-  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas, nucleo-0/niveles]
-  La línea 72 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1003. [cuentas, nucleo-0/niveles]
-  La línea 418 del PD dice que la tabla siguiente, un PT, está en el marco 0x1004. [cuentas, nucleo-0/niveles]
+  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas]
+  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas]
+  La línea 72 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1003. [cuentas]
+  La línea 418 del PD dice que la tabla siguiente, un PT, está en el marco 0x1004. [cuentas]
   Esta página no se puede escribir en modo usuario. El acceso se detiene y el sistema operativo recibe #PF con el código 0x7. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 El núcleo 0 quiere leer 0x1234569678 (13 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer 0x1234569678 en modo usuario. [nucleo-0/tarea]
@@ -38,10 +38,10 @@ El núcleo 0 termina lo que tiene a medias (18 accesos a la RAM)
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x1234569678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x1234569678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas, nucleo-0/niveles]
-  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas, nucleo-0/niveles]
-  La línea 72 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1003. [cuentas, nucleo-0/niveles]
-  La línea 418 del PD dice que la tabla siguiente, un PT, está en el marco 0x1004. [cuentas, nucleo-0/niveles]
+  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas]
+  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas]
+  La línea 72 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1003. [cuentas]
+  La línea 418 del PD dice que la tabla siguiente, un PT, está en el marco 0x1004. [cuentas]
   Esta página no se puede leer en modo usuario. El acceso se detiene y el sistema operativo recibe #PF con el código 0x5. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 El núcleo 0 quiere leer 0x1234569678 (18 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer 0x1234569678 en modo supervisor. [nucleo-0/tarea]
@@ -80,10 +80,10 @@ El núcleo 0 termina lo que tiene a medias (33 accesos a la RAM)
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x123456f678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x123456f678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas, nucleo-0/niveles]
-  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas, nucleo-0/niveles]
-  La línea 72 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1003. [cuentas, nucleo-0/niveles]
-  La línea 418 del PD dice que la tabla siguiente, un PT, está en el marco 0x1004. [cuentas, nucleo-0/niveles]
+  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas]
+  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas]
+  La línea 72 del PDPT dice que la tabla siguiente, un PD, está en el marco 0x1003. [cuentas]
+  La línea 418 del PD dice que la tabla siguiente, un PT, está en el marco 0x1004. [cuentas]
   La línea 367 del PT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x4. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 El núcleo 0 quiere ejecutar lo que hay en 0x2234567678 (33 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere ejecutar lo que hay en 0x2234567678 en modo usuario. [nucleo-0/tarea]
@@ -91,8 +91,8 @@ El núcleo 0 termina lo que tiene a medias (36 accesos a la RAM)
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x2234567678.
   La TLB grande del núcleo 0 no sabe dónde está la página de 0x2234567678.
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera.
-  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas, nucleo-0/niveles]
-  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas, nucleo-0/niveles]
+  La línea 0 del PML5 dice que la tabla siguiente, un PML4, está en el marco 0x1001. [cuentas]
+  La línea 0 del PML4 dice que la tabla siguiente, un PDPT, está en el marco 0x1002. [cuentas]
   La línea 136 del PDPT no es válida: esa dirección no lleva a ninguna página. El acceso se detiene y el sistema operativo recibe #PF con el código 0x14. El procesador borra de la TLB lo que supiera de esa página. [cuentas]
 El núcleo 0 quiere leer 0x1000000000000000 (36 accesos a la RAM)
   0x1000000000000000 no es una dirección válida, porque los bits que sobran por arriba no son todos iguales. El acceso se detiene y el sistema operativo recibe #GP. [cuentas]

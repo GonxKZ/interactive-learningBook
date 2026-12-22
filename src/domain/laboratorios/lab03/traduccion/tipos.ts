@@ -283,6 +283,7 @@ type Ocurrido =
       readonly nombre: string;
       readonly siguiente: string;
       readonly hacia: number;
+      /** Si, al acabar la acción, el núcleo recuerda tablas que antes no recordaba. */
       readonly recordada: boolean;
       readonly marcada: boolean;
     })

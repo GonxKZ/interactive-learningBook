@@ -92,8 +92,9 @@ jobs:
 
   mutacion:
     name: Mutación de lo que cambia (${{ matrix.parte }} de ${{ strategy.job-total }})
-    # Sin pruebas en verde, Stryker no puede empezar. Un PR sin lógica nueva no ocupa ninguna máquina.
-    needs: [higiene, pruebas]
+    # Es lo que más máquinas ocupa. Si algo de lo demás falla, habrá que volver a subir, así que espera a todo.
+    # Un PR sin lógica nueva no ocupa ninguna.
+    needs: [higiene, calidad, pruebas, construccion]
     if: github.event_name == 'pull_request' && needs.higiene.outputs.partes-de-mutacion != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 45

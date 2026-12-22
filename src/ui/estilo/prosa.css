@@ -1,0 +1,287 @@
+/*
+ * El texto corrido: párrafos, títulos de apartado, listas, citas, tablas, código y enlaces.
+ *
+ * Todo cuelga de .prosa y va en la capa «armazon»: un componente que vaya en medio escribe en
+ * «componentes», que manda sobre esta, y no tiene que deshacer nada.
+ */
+@layer armazon {
+  .prosa {
+    font-family: var(--letra-prosa);
+    font-size: var(--cuerpo-prosa);
+    line-height: var(--interlinea-prosa);
+    color: var(--tinta);
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures;
+    /* Con lang="es" en <html>, el navegador parte las palabras por sus sílabas. */
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+    orphans: 2;
+    widows: 2;
+  }
+
+  /* Un ritmo: cada bloque se separa del anterior lo mismo, salvo los párrafos seguidos, que sangran. */
+  .prosa > * {
+    margin-block: 0;
+  }
+
+  .prosa > * + * {
+    margin-block-start: var(--e4);
+  }
+
+  .prosa > p + p {
+    margin-block-start: 0;
+    text-indent: 1.5em;
+  }
+
+  .prosa :where(h2, h3, h4) {
+    font-family: var(--letra-interfaz);
+    font-weight: 700;
+    line-height: var(--interlinea-titulo);
+    color: var(--tinta);
+    /* Solo las palabras largas, y con trozos que se lean: en un teléfono con la letra grande no caben. */
+    hyphens: auto;
+    hyphenate-limit-chars: 8 4 4;
+    text-wrap: balance;
+    scroll-margin-block-start: var(--e6);
+    break-after: avoid;
+  }
+
+  /* Como el título del capítulo: en una columna muy estrecha, sin bajar del cuerpo del texto. */
+  .prosa > h2 {
+    margin-block-start: var(--e8);
+    font-size: max(1.15em, min(var(--titulo-2), 10cqi));
+  }
+
+  .prosa > h3 {
+    margin-block-start: var(--e7);
+    font-size: max(1.05em, min(var(--titulo-3), 8.5cqi));
+  }
+
+  .prosa > h4 {
+    margin-block-start: var(--e6);
+    font-size: var(--cuerpo-prosa);
+  }
+
+  .prosa > :is(h2, h3, h4) + * {
+    margin-block-start: var(--e3);
+  }
+
+  .prosa :where(strong, b) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Siglas y números romanos de siglo, en versalitas, como en un libro impreso. */
+  .prosa :where(abbr, .sigla) {
+    font-variant-caps: all-small-caps;
+    letter-spacing: var(--espaciado-versalitas);
+    text-decoration: none;
+  }
+
+  .prosa a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: max(1px, 0.07em);
+    text-underline-offset: 0.2em;
+  }
+
+  .prosa a:hover {
+    text-decoration-thickness: max(2px, 0.12em);
+  }
+
+  .prosa :where(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+
+  .prosa :is(ul, ol):not([class]) > li + li {
+    margin-block-start: var(--e2);
+  }
+
+  .prosa li::marker {
+    color: var(--tinta-secundaria);
+  }
+
+  .prosa ol > li::marker {
+    font-family: var(--letra-interfaz);
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prosa blockquote {
+    margin-inline: 0;
+    padding-inline-start: var(--e5);
+    border-inline-start: var(--trazo-firme) solid var(--linea);
+  }
+
+  .prosa hr {
+    margin-block: var(--e7);
+    border: 0;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+
+  /* El código en línea, fuera de los visores, que tienen el suyo: la letra de código no se parte por sílabas, pero sí donde haga falta. */
+  .prosa code:not(pre *, .codigo *, .salida *) {
+    padding: 0.08em 0.22em;
+    border-radius: var(--radio);
+    background: var(--papel-hundido);
+    font-family: var(--letra-codigo);
+    font-size: 0.86em;
+    hyphens: none;
+    overflow-wrap: anywhere;
+    box-decoration-break: clone;
+  }
+
+  .prosa pre.astro-code {
+    /* En una columna estrecha el relleno de los lados se come el código: encoge con ella. */
+    padding: var(--e4) max(var(--e3), min(var(--e5), 5cqi));
+    border-radius: var(--radio-panel);
+    overflow-x: auto;
+    background-color: var(--astro-code-background);
+    font-family: var(--letra-codigo);
+    font-size: 0.82em;
+    line-height: 1.55;
+    tab-size: 4;
+    hyphens: none;
+    text-wrap: nowrap;
+  }
+
+  /*
+   * Cuando una línea no cabe, el bloque se desplaza de lado. Una sombra en el borde avisa de que hay más,
+   * y se va al llegar al final: los dos primeros fondos se mueven con el código y la tapan.
+   * Solo en los bloques del Markdown: los componentes pintan sus propios fondos.
+   */
+  .prosa > pre.astro-code {
+    --sombra-de-codigo: color-mix(in oklch, var(--tinta) 22%, transparent);
+
+    background-image:
+      linear-gradient(to right, var(--astro-code-background) 40%, transparent),
+      linear-gradient(to left, var(--astro-code-background) 40%, transparent),
+      radial-gradient(farthest-side at 0 50%, var(--sombra-de-codigo), transparent),
+      radial-gradient(farthest-side at 100% 50%, var(--sombra-de-codigo), transparent);
+    background-position:
+      left center,
+      right center,
+      left center,
+      right center;
+    background-repeat: no-repeat;
+    background-size:
+      var(--e6) 100%,
+      var(--e6) 100%,
+      var(--e3) 100%,
+      var(--e3) 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  /* <code> trae de serie la letra monoespaciada del sistema: hay que decírselo a él. */
+  .prosa pre.astro-code code {
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+  }
+
+  /*
+   * El margen es estrecho: lo que va en él, algo más pequeño y en la tinta de las notas. Cuando no hay
+   * sitio para el margen y la nota se queda entre los párrafos, una raya la separa del texto.
+   */
+  .prosa > [data-hueco='margen'] {
+    padding-inline-start: var(--e3);
+    border-inline-start: var(--trazo-firme) solid var(--linea);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+  }
+
+  @container lectura (min-width: 57rem) {
+    .prosa > [data-hueco='margen'] {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+  }
+
+  /*
+   * Las columnas nunca parten las palabras por cualquier letra: por sílabas, y solo las largas. Si aun así
+   * la tabla no cabe, se desplaza dentro de su marco, con una sombra en el lado por el que sigue.
+   */
+  .prosa .tabla {
+    --papel-de-tabla: var(--papel);
+    --sombra-de-tabla: color-mix(in oklch, var(--tinta) 22%, transparent);
+
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background:
+      linear-gradient(to right, var(--papel-de-tabla) 40%, transparent) left / var(--e6) 100% local,
+      linear-gradient(to left, var(--papel-de-tabla) 40%, transparent) right / var(--e6) 100% local,
+      radial-gradient(farthest-side at 0 50%, var(--sombra-de-tabla), transparent) left / var(--e3) 100%
+        scroll,
+      radial-gradient(farthest-side at 100% 50%, var(--sombra-de-tabla), transparent) right / var(--e3) 100%
+        scroll;
+    background-repeat: no-repeat;
+  }
+
+  .prosa table {
+    border-collapse: collapse;
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--interlinea-interfaz);
+  }
+
+  .prosa :is(th, td) {
+    padding: var(--e2) max(var(--e2), min(var(--e3), 3cqi));
+    border-block-end: var(--trazo) solid var(--linea);
+    text-align: start;
+    vertical-align: baseline;
+  }
+
+  .prosa :is(th, td):first-child {
+    padding-inline-start: 0;
+  }
+
+  .prosa :is(th, td) code {
+    font-size: 0.95em;
+  }
+
+  .prosa th {
+    border-block-end-color: var(--linea-firme);
+    font-weight: 700;
+  }
+
+  .prosa :focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  @media print {
+    .prosa {
+      font-size: 10.5pt;
+      line-height: 1.5;
+    }
+
+    .prosa a[href^='http']::after {
+      content: ' (' attr(href) ')';
+      color: var(--tinta-secundaria);
+      font-family: var(--letra-interfaz);
+      font-size: 0.82em;
+      overflow-wrap: anywhere;
+    }
+
+    .prosa > [data-hueco='margen'] {
+      margin-block: var(--e3);
+      padding-inline-start: var(--e3);
+      border-inline-start: var(--trazo-firme) solid var(--linea-firme);
+      break-inside: avoid;
+    }
+
+    /* En papel no se puede desplazar: las líneas largas siguen debajo. */
+    .prosa pre.astro-code {
+      overflow: visible;
+      text-wrap: wrap;
+      word-break: break-all;
+    }
+
+    .prosa :is(pre, table, figure, blockquote) {
+      break-inside: avoid;
+    }
+  }
+}

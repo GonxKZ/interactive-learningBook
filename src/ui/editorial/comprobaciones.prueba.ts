@@ -16,6 +16,9 @@ import {
   usarTermino,
 } from './comprobaciones.ts';
 
+/** El plan se lo asigna a `llamadas-y-pila`, y nadie ha escrito aún qué es. */
+const SIN_FICHA = 'marco-de-llamada';
+
 const enCapitulo = (capitulo?: string): Alcance =>
   abrirAlcance({}, '/libro/prueba/', { libro: libroDePrueba, capitulo });
 
@@ -39,6 +42,27 @@ describe('<T>', () => {
     expect(problemas(alcance)).toEqual([
       '<T id="vida-utl">: no hay ningún término «vida-utl». Se esperaba el identificador de un término. El más parecido es «vida-util».',
     ]);
+  });
+
+  it('un término que el plan asigna a otro capítulo y aún no tiene ficha está pendiente, y no es un error', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(alcance.informe()).toBeNull();
+  });
+
+  it('un término pendiente que se construye más adelante pide su adelanto igual que los demás', () => {
+    const alcance = enCapitulo('coma-flotante');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(problemas(alcance)[0]).toMatch(/se construye más adelante/u);
+    usarTermino(alcance, SIN_FICHA, 'lo imprescindible');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(alcance.informe()).toBeNull();
+  });
+
+  it('un término del propio capítulo sin ficha es un error: la tiene que escribir quien escribe el capítulo', () => {
+    const alcance = enCapitulo('llamadas-y-pila');
+    usarTermino(alcance, SIN_FICHA, undefined);
+    expect(problemas(alcance)[0]).toMatch(/no hay ningún término/u);
   });
 
   it('un término que se construye más adelante pide un adelanto la primera vez', () => {

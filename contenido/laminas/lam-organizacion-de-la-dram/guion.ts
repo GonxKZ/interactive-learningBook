@@ -198,7 +198,7 @@ function conEstado(suyo: EstadoDeDram): Montaje {
 
 function trazado(caso: Caso): Trazado {
   const hechos = new Map<number, Montaje>();
-  const miradas = new Map(PARADAS.map(({ pieza }) => [String(pieza), pieza]));
+  const miradas = new Map<string, Nombre>(PARADAS.map(({ pieza }) => [pieza, pieza]));
   return {
     paradas: RECORRIDOS[caso].map((pieza) => {
       const suya = miradas.get(pieza);

@@ -5,6 +5,9 @@ import type { Punto } from './geometria.ts';
 import { grabar } from './grabar.ts';
 import { TINTAS, tonoDeLuz, tonoFinal } from './rayado.ts';
 
+/** Igual, salvo el redondeo. */
+const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
+
 const ANCHO = 600;
 const ALTO = 450;
 const pose: Pose = { mira: [0, 0, 0], distancia: 40, grados: -30, altura: 35 };
@@ -151,7 +154,7 @@ describe('una caja sola', () => {
       // Las paredes se oscurecen un poco hacia el pie: de media, 0,04. El cruce añade lo que pasa del tono de cruce.
       const pie = normal[1] === 0 ? 0.04 : 0;
       const cruce = Math.max(0, tono - 0.42) * 0.9;
-      expect([normal, cubierto]).toEqual([normal, expect.closeTo(tono + pie + cruce, 1)]);
+      expect([normal, cubierto]).toEqual([normal, casi(tono + pie + cruce, 1)]);
       expect(Math.abs(cubierto - tono - pie - cruce)).toBeLessThan(0.04);
     }
   });
@@ -322,14 +325,9 @@ describe('la letra impresa', () => {
         [0, 1, 0.03],
       ] as const
     ).map((p) => proyectar(camara, p));
-    expect([x / 10, y / 10]).toEqual([
-      expect.closeTo(centro?.[0] ?? NaN, 1),
-      expect.closeTo(centro?.[1] ?? NaN, 1),
-    ]);
-    expect([a, b]).toEqual(
-      [0, 1].map((i) => expect.closeTo((derecha?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)),
-    );
-    expect([c, d]).toEqual([0, 1].map((i) => expect.closeTo((fondo?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)));
+    expect([x / 10, y / 10]).toEqual([casi(centro?.[0] ?? NaN, 1), casi(centro?.[1] ?? NaN, 1)]);
+    expect([a, b]).toEqual([0, 1].map((i) => casi((derecha?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)));
+    expect([c, d]).toEqual([0, 1].map((i) => casi((fondo?.[i] ?? NaN) - (centro?.[i] ?? NaN), 3)));
   });
 
   it('si no se iba a leer, no se imprime', () => {

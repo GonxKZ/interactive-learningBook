@@ -17,6 +17,9 @@ import {
 } from './geometria.ts';
 import type { Punto } from './geometria.ts';
 
+/** Igual, salvo el redondeo. */
+const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
+
 /** Nunca caen justo encima de un borde de las figuras de abajo, que están en números enteros. */
 const coordenada = fc.integer({ min: -2000, max: 2000 }).map((n) => n / 100 + 0.0037);
 const punto2 = fc.tuple(coordenada, coordenada);
@@ -43,7 +46,7 @@ describe('la cámara de la estampa', () => {
 
   it('pone en el centro lo que mira, en puntos de la estampa', () => {
     const [x, y] = proyectar(camara, [1, 2, 3]);
-    expect([x, y]).toEqual([expect.closeTo(400, 9), expect.closeTo(150, 9)]);
+    expect([x, y]).toEqual([casi(400, 9), casi(150, 9)]);
     expect(proyectar(camara, [1, 4, 3])[1]).toBeLessThan(150);
   });
 
@@ -54,13 +57,13 @@ describe('la cámara de la estampa', () => {
 
   it('pasar una dirección a los ejes de quien mira y volver no la cambia', () => {
     const vuelta = haciaElMundo(camara, desdeElOjo(camara, LUZ));
-    expect(vuelta).toEqual(LUZ.map((n) => expect.closeTo(n, 12)));
-    expect(desdeElOjo(camara, camara.fuera)).toEqual([0, 0, 1].map((n) => expect.closeTo(n, 12)));
+    expect(vuelta).toEqual(LUZ.map((n) => casi(n, 12)));
+    expect(desdeElOjo(camara, camara.fuera)).toEqual([0, 0, 1].map((n) => casi(n, 12)));
   });
 
   it('girar sin giro no hace nada, y con giro va en grados', () => {
     expect(girar([1, 2, 3], undefined)).toEqual([1, 2, 3]);
-    expect(girar([1, 0, 0], [0, 0, 90])).toEqual([0, 1, 0].map((n) => expect.closeTo(n, 12)));
+    expect(girar([1, 0, 0], [0, 0, 90])).toEqual([0, 1, 0].map((n) => casi(n, 12)));
   });
 });
 
@@ -112,12 +115,12 @@ describe('estar dentro', () => {
 
   it('una recta que cruza la U entra y sale dos veces, y solo cuenta el trozo pedido', () => {
     expect(dentroDe(u, [-1, 6], [11, 6])).toEqual([
-      [1, 4].map((x) => expect.closeTo(x / 12, 9)),
-      [7, 10].map((x) => expect.closeTo(x / 12, 9)),
+      [1, 4].map((x) => casi(x / 12, 9)),
+      [7, 10].map((x) => casi(x / 12, 9)),
     ]);
     expect(dentroDe(u, [1, 6], [2, 6])).toEqual([[0, 1]]);
     expect(dentroDe(u, [4, 6], [5, 6])).toEqual([]);
-    expect(dentroDe(cuadrado, [5, -10], [5, 30])).toEqual([[0.25, 0.5].map((x) => expect.closeTo(x, 9))]);
+    expect(dentroDe(cuadrado, [5, -10], [5, 30])).toEqual([[0.25, 0.5].map((x) => casi(x, 9))]);
     expect(dentroDe(cuadrado, [20, 0], [20, 10])).toEqual([]);
   });
 

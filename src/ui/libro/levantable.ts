@@ -516,8 +516,10 @@ interface AntesDePasar {
   readonly esperar: (promesa: Promise<void>) => void;
 }
 
-function esperar(suceso: CustomEvent<AntesDePasar>, promesa: Promise<void>): void {
-  suceso.detail.esperar(promesa);
+declare global {
+  interface HTMLElementEventMap {
+    'libro:antes-de-pasar': CustomEvent<AntesDePasar>;
+  }
 }
 
 /** Lo que se puede tocar fuera del dibujo: nombres, palabras del texto, casos y sus pasos. */
@@ -555,8 +557,8 @@ export function prepararLevantables(): void {
       if (suLamina === null || suLamina === raiz) atender(lamina, palabra);
     }
     // El aviso se da en el libro y no sube de ahí.
-    raiz.closest('[data-libro]')?.addEventListener('libro:antes-de-pasar', (suceso) => {
-      if (suceso instanceof CustomEvent) esperar(suceso, lamina.posar(PLAZO_AL_PASAR));
+    raiz.closest<HTMLElement>('[data-libro]')?.addEventListener('libro:antes-de-pasar', ({ detail }) => {
+      detail.esperar(lamina.posar(PLAZO_AL_PASAR));
     });
   }
 }

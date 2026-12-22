@@ -135,7 +135,7 @@ export function cuerposDe(solido: Solido): readonly Cuerpo[] {
       for (let z = 0; z < nz; z += 1) {
         for (let x = 0; x < nx; x += 1) {
           const { menos, luces, paso } = copias;
-          if (menos !== undefined && menos[0] === x && menos[1] === y && menos[2] === z) continue;
+          if (menos?.[0] === x && menos[1] === y && menos[2] === z) continue;
           const desvio: V3 = [x * paso[0], y * paso[1], z * paso[2]];
           const luz = luces === undefined ? (solido.luz ?? 0) : (luces[(y * nz + z) * nx + x] ?? 0) / 255;
           sueltos.push({ en: mas(solido.en, girar(desvio, solido.giro)), luz });

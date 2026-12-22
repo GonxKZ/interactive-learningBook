@@ -4,6 +4,9 @@ import type { Montaje, Pose } from '../montaje/montaje.ts';
 import { conPoses, entrePoses, impresa, viajar, vistaDe } from './recorrido.ts';
 import type { Parada, Vista } from './recorrido.ts';
 
+/** Igual, salvo el redondeo. */
+const casi = (n: number, decimales = 9): unknown => expect.closeTo(n, decimales);
+
 const lejos: Pose = { mira: [0, 0, 0], distancia: 200, grados: -20, altura: 40 };
 const cerca: Pose = { mira: [30, 5, -4], distancia: 12, grados: 10, altura: 30 };
 const dentro: Pose = { mira: [1, 0, 2], distancia: 21, grados: -28, altura: 38 };
@@ -76,7 +79,7 @@ describe('viajar', () => {
     const [juntas, separadas] = [vista(1), { ...vista(1), despieces: [0.9, 0, 0] }];
     const { duracion, en } = viajar(juntas, separadas);
     expect(duracion).toBe(900);
-    expect(en(450).despieces).toEqual([expect.closeTo(0.65, 9), 0, 0]);
+    expect(en(450).despieces).toEqual([casi(0.65, 9), 0, 0]);
   });
 
   it('al bajar, la cámara de fuera espera quieta; al subir, la de dentro', () => {

@@ -10,9 +10,8 @@ export const LETRA_ESENCIAL = [
 ] as const;
 
 /**
- * Todos los archivos, con los caracteres que trae cada uno. Con `font-display: optional`, un archivo
- * que no llega a tiempo no se usa en toda la visita: la página que lleve caracteres de una parte que
- * no es esencial (una «ł», una flecha rara) precarga también ese archivo.
+ * Todos los archivos, con los caracteres que trae cada uno. La página que lleve caracteres de una parte
+ * que no es esencial (una «ł», una flecha rara) puede precargar también ese archivo.
  */
 export const ARCHIVOS_DE_LETRA = [
   {

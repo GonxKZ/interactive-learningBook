@@ -1,0 +1,33 @@
+{
+  "id": "renombrado-de-registros/que-corta-la-cadena",
+  "huella": "a7f2289f344ebd7e215bc58abc8d01ea1f51a701f222eccb23b6fd20bd8a5fbc",
+  "huellas": {
+    "manifiesto": "190794f159fe5457e8931b39d60fa3e75eccf0d245ea093c17221304b72e2e64",
+    "archivos": [
+      {
+        "nombre": "cadenas.s",
+        "huella": "e66d80ace04524f97652d55e3bde4ffb93047f77b460a47ffecb5b0074183859"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "f12ee8f66682069a250a7c681c31f898e26bc54f59cb23463799ea111ab042ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:19:22.751Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c cadenas.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mov rax, [rdx]     1.0 ciclos por multiplicación\nlea rax, [rsi + 3] 1.0 ciclos por multiplicación\nlea rax, [rax + 3] 4.0 ciclos por multiplicación\nsub rax, rax       1.0 ciclos por multiplicación\nmov ax, 3          4.0 ciclos por multiplicación\n",
+      "errores": ""
+    }
+  ]
+}

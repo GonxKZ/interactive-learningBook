@@ -36,6 +36,7 @@ Es la exigencia principal. La construcción detecta cinco clases de hueco ([ADR 
 - **Cada símbolo se presenta:** qué es, cómo se lee en voz alta, qué unidades tiene y un ejemplo con números pequeños hecho a mano.
 - **Cada línea de código se entiende.** La primera vez que aparece una construcción de un lenguaje, se desmonta.
 - **Cada tema del plan se desarrolla.** Debajo del titular que le corresponde va `<Desarrolla tema="…">`, y hasta el siguiente titular hacen falta al menos 80 palabras. Es un mínimo para detectar los temas despachados en una frase; casi todos necesitan bastante más.
+- **Lo que hace falta para seguir está en el texto.** Una nota, la respuesta de una predicción o una solución se pueden quedar cerradas. Si una definición solo está ahí dentro, para muchos lectores no existe.
 - **Lo difícil se explica.** «Queda fuera del alcance de este libro» está prohibido. Si algo corresponde a otro capítulo, di cuál y da ahora lo imprescindible para seguir.
 
 Si al escribir descubres que falta un paso previo que ningún capítulo da, escríbelo y avisa a quien coordina.
@@ -47,7 +48,7 @@ El lector lee una idea y, unas líneas más abajo, la ve funcionar.
 - **Nunca pasan más de dos pantallas sin algo que tocar:** una predicción, una lámina, un programa que avanza línea a línea, unos bytes que se editan.
 - **Cada elemento interactivo enseña algo que el texto solo no puede.** Si al quitarlo no se pierde nada, sobra.
 - **El texto y el instrumento se hablan.** El párrafo dice qué mirar y qué tocar. El siguiente explica lo que el lector acaba de ver.
-- **Primero predecir, después mirar.** Cuando apuestas y fallas, te acuerdas.
+- **Primero predecir, después mirar.** Cuando apuestas y fallas, te acuerdas. Para eso, la respuesta no puede estar a la vista, ni antes ni justo debajo ([cómo se coloca](#predicciones-que-no-se-destripan)).
 - **Todo lo dibujado se puede abrir.** Cada componente de una lámina tiene ficha, partes y relaciones ([ADR 0012](../adr/0012-laminas-hechas-de-piezas.md)). Ocho rectángulos con rótulo son un boceto.
 
 Si un mecanismo se puede poner en marcha, se pone en marcha. Cuando ningún laboratorio lo cubre, el capítulo construye su propio instrumento: un motor pequeño con el mismo contrato, que ya trae la reproducción, el retroceso, la comparación y la ficha de cada pieza.
@@ -56,7 +57,7 @@ Como mínimo, cada capítulo lleva una pieza principal (una lámina, un laborato
 
 ## Extensión
 
-La que haga falta para que no queden huecos. Un capítulo completo suele tener entre 5.000 y 9.000 palabras, sin contar fichas ni código. Uno de 2.000 casi siempre es un resumen y se devuelve. Uno de 15.000 son dos capítulos.
+La que haga falta para que no queden huecos. Un capítulo completo suele tener entre 5000 y 9000 palabras, sin contar fichas ni código. Uno de 2000 casi siempre es un resumen y se devuelve. Uno de 15.000 son dos capítulos.
 
 ## Cómo suena
 
@@ -73,7 +74,7 @@ Español claro, tuteo y frases que se puedan leer en voz alta. Las reglas están
 - **Cada analogía lleva su límite.** Di en qué punto deja de funcionar.
 - **El humor vale si sale solo** y no se ríe de quien no sabe.
 
-Los titulares van como una frase normal, con mayúscula solo al principio. Los decimales llevan coma, los millares punto, y entre el número y la unidad hay un espacio: «2,5 GHz», «1.840 obras», «64 KiB». Un KiB son 1.024 bytes y un kB son 1.000.
+Los titulares van como una frase normal, con mayúscula solo al principio. Los decimales llevan coma. Los números de cinco cifras o más se separan de tres en tres con un espacio fino, y los de cuatro van seguidos: «16 384», «4096». Entre el número y la unidad hay un espacio: «2,5 GHz», «1840 obras», «64 KiB». Un KiB son 1024 bytes y un kB son 1000. En el código los escribe así `numeroEscrito`, de `#dominio/texto/numeros.ts`; para redondear, `escritor`. No hagas otra.
 
 ## Rigor
 
@@ -90,6 +91,10 @@ Cada afirmación técnica relevante dice de qué clase es, con `<Epi c="…">`:
 | `ilustracion` | Es un modelo simplificado | El dibujo de una caché de cuatro líneas |
 
 El error más habitual de los libros de sistemas es presentar una como si fuera otra. Aquí es un defecto grave.
+
+La marca envuelve el hecho y deja fuera la opinión. En «Clang sin optimizar es el peor de los tres, porque imprime 42», lo que se observó es que imprime 42.
+
+Quien demuestra que una frase es falsa suele traer un «siempre», un «nunca» o un «cualquiera» que nadie había comprobado. Busca tú antes el contraejemplo, sobre todo en las tablas, donde cada celda es una afirmación y las excepciones no caben. Las filas corrientes van en la tabla, y lo raro, en una nota debajo. Cuando corrijas un error, reescribe la frase entera. Si metes la excepción entre paréntesis, a la tercera corrección no hay quien la lea.
 
 ### Fuentes
 
@@ -109,7 +114,12 @@ Todo lo que el libro muestra como resultado sale de haberlo ejecutado ([ADR 0008
 
 - Cada programa vive en `ejemplos/<capítulo>/<nombre>/`, se compila y se ejecuta, y el texto muestra la salida guardada.
 - Cada paso del ejemplo dice qué se espera de él: que termine bien, que el compilador avise, que no compile, que muera por una señal.
-- Mejor quince líneas que hagan visible una sola cosa que cien que lo hagan todo.
+- Mejor quince líneas que hagan visible una sola cosa que cien que lo hagan todo. Si una construcción no se ha explicado y no aporta nada, quítala del programa.
+- Las líneas, de 75 caracteres como mucho, que son los que caben en la columna. En un móvil caben unos 45 y el resto se desplaza.
+- Cuenta lo que hace el programa que se ve. El capítulo modelo decía «toma el último número que diste» delante de un programa que guardaba otro número, y un lector atento se atasca justo ahí.
+- `pnpm ejemplos` no ejecuta lo que no ha cambiado y contesta «al día». Para volver a verlo con tus ojos, `pnpm ejemplos <capítulo> --forzar`.
+- Si lo que enseñas es que cada vez sale una cosa, ejecútalo tres veces en el mismo paso (`./p && ./p && ./p`) y pon `"determinista": false`. Una sola salida no demuestra que cambie.
+- El comportamiento indefinido no se cuenta de memoria. «Aparece lo que había antes en la pila» suena bien, y en el capítulo modelo era falso, porque el compilador había quitado hasta la lectura. Mira el ensamblador, prueba con dos compiladores y con dos niveles de optimización, y di qué versión hizo qué.
 - Si una medición contradice lo que esperabas, averigua por qué y cuéntalo. Suele ser la mejor parte del capítulo.
 
 ## Los elementos del capítulo
@@ -151,11 +161,32 @@ Las predicciones y los ejercicios llevan `id` porque el navegador recuerda lo qu
   <Opcion salida="intentos 2">saldo 70, intentos 2</Opcion>
   <Opcion salida="intentos 98">saldo 70, intentos 98</Opcion>
   <Opcion salida="intentos 99">saldo 70, intentos 99</Opcion>
-  <Respuesta>El intento se descuenta, pero del otro `intentos`.</Respuesta>
+  <Respuesta>
+
+El intento se descuenta, pero del otro `intentos`.
+
+<Salida ejemplo="ambito-y-vida/dos-archivos" paso="ejecutar" />
+
+  </Respuesta>
 </Predice>
 ```
 
 Acierta la opción cuya `salida` aparece en lo que el programa escribió. Si aparecen dos o no aparece ninguna, la construcción se detiene. Cuando no hay un programa detrás, la buena se marca con `correcta`.
+
+### Predicciones que no se destripan
+
+Quien lee ve a la vez la pregunta y media pantalla de lo que viene detrás. Si la `<Salida>` que contesta está justo debajo, ya ha leído la respuesta antes de elegir.
+
+- La salida, la tabla o el dibujo que contestan van dentro de `<Respuesta>`. Al elegir una opción se abre sola.
+- Las opciones no se explican. «El 0, porque las variables empiezan a cero» regala el razonamiento. Pon «0» y deja el porqué para la respuesta.
+- El párrafo anterior no da la regla. Enseña el programa, pregunta y explica después.
+- El texto que sigue se entiende con la respuesta cerrada. Nombra las cosas («Clang optimizando imprime un número cualquiera») en lugar de señalarlas («el segundo de arriba»).
+
+### Lo que el capítulo trae además del texto
+
+- Cada `<Define>` necesita su ficha en `contenido/ontologia/<id>.ts`, y sin ella la página no se construye. Es del capítulo que construye el término. Comprueba en cada lenguaje lo que la ficha dice de él, igual que en el texto.
+- Los mitos que el plan asigna al capítulo van en `contenido/mitos/NN.ts`. El reto se decide con un programa, y solo una de sus opciones puede describir lo que hizo.
+- El título de una `<Nota>` es texto corrido y no admite marcas. Escribe «Con constexpr, el ámbito empieza más tarde», sin comillas invertidas.
 
 ## Los dos sentidos de la lectura
 
@@ -169,13 +200,14 @@ Van de menos a más y cubren lo importante del capítulo. Al menos uno se resuel
 
 ## Terminado significa
 
-Las órdenes `contenido:comprobar`, `prosa` y `visual` se están construyendo, cada una en su rama. Hasta que estén en `main`, esas comprobaciones se hacen a mano.
+`contenido:comprobar` te va diciendo lo que falta mientras escribes ([cómo se usa](comprobar-el-contenido.md)).
 
 - [ ] Todos los temas del plan están desarrollados y reclamados con `<Desarrolla>`.
-- [ ] `pnpm contenido:comprobar` no encuentra huecos en el capítulo.
+- [ ] `pnpm contenido:comprobar <capítulo>` no encuentra hilos sueltos.
 - [ ] `pnpm prosa` no encuentra errores, y has mirado cada aviso.
 - [ ] Has abierto cada fuente que citas y el lugar citado dice lo que afirmas.
-- [ ] Todos los ejemplos se han ejecutado y sus resultados están guardados.
+- [ ] Todos los ejemplos se han ejecutado, con `--forzar` la última vez, y sus resultados están guardados.
+- [ ] Ninguna predicción tiene la respuesta a la vista, y el texto se sigue con todas cerradas.
 - [ ] `pnpm visual <capítulo>` no encuentra ningún defecto en ninguna combinación de tamaño y tema.
 - [ ] Lo has leído entero en el navegador, en claro y en oscuro, en pantalla ancha y en móvil, y has usado cada elemento interactivo con ratón y con teclado.
 - [ ] Lo has vuelto a leer de principio a fin como si no supieras nada del tema.

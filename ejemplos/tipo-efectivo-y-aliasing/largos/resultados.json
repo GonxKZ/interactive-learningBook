@@ -1,0 +1,46 @@
+{
+  "id": "tipo-efectivo-y-aliasing/largos",
+  "huella": "cfee57593f595876d2a17a07b4fc1dc7291b15d983a9969c01fb81cbc35bfddb",
+  "huellas": {
+    "manifiesto": "37eaf7d0101008cea716101b00c9a5ff2b83e4ffc7102b8fee1cc282f72b0b23",
+    "archivos": [
+      {
+        "nombre": "largos.c",
+        "huella": "2f27249def49c85c482b265528b377a5a45d2074b9c0f1c90abdacc316f00d21"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:52.524Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -std=c23 -O0 largos.c -o largos && ./largos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 2 y x vale 2\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 largos.c -o largos && ./largos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 1 y x vale 2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 largos.c -o largos && ./largos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 1 y x vale 2\n",
+      "errores": ""
+    }
+  ]
+}

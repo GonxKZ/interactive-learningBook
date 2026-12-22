@@ -2,9 +2,11 @@
 /** La ficha de cualquier elemento que se abre en el visor. */
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
+import { alcanceObligatorio } from '../alcance.ts';
 import FichaDeObra from '../cajon/FichaDeObra.astro';
 import FichaDeHito from './FichaDeHito.astro';
 import FichaDeTermino from './FichaDeTermino.astro';
+import FichaPendiente from './FichaPendiente.astro';
 
 interface Props {
   elemento: Elemento;
@@ -15,8 +17,9 @@ const id = elemento.slice(clase.length + 1);
 if (clase !== 'termino' && clase !== 'hito' && clase !== 'recurso') {
   throw new Error(`El visor editorial no tiene ficha para «${elemento}».`);
 }
+const { terminos } = alcanceObligatorio(Astro.locals, 'Ficha').libro.contenido;
 ---
 
-{clase === 'termino' && <FichaDeTermino id={id} />}
+{clase === 'termino' && (terminos.has(id) ? <FichaDeTermino id={id} /> : <FichaPendiente id={id} />)}
 {clase === 'hito' && <FichaDeHito id={id} />}
 {clase === 'recurso' && <FichaDeObra id={id} />}

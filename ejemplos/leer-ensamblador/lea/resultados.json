@@ -1,0 +1,59 @@
+{
+  "id": "leer-ensamblador/lea",
+  "huella": "2d4d07b8c84c9195a6fb1bafa5a508892b7bbdf6bd5920bb0179ccea5bfb16e6",
+  "huellas": {
+    "manifiesto": "7ed05e1b7d166c33929e549405e184c09c111df87e6295378a6ecec1ba9eb9c0",
+    "archivos": [
+      {
+        "nombre": "lea.s",
+        "huella": "36307610e32d21af2c3d91f8f659c943cd1b9295faf34f3cb2bffad6ce7b7490"
+      },
+      {
+        "nombre": "calcula.c",
+        "huella": "5dd697da07acf763109aee62ad8258a2fbffddf6312f0202baa79556b29c6be3"
+      },
+      {
+        "nombre": "lee.c",
+        "huella": "bd3fe3efecfc2f18eb02cce701671f4a635a0cc76c27ddf83dbdba69fc8bb269"
+      },
+      {
+        "nombre": "cuentas.c",
+        "huella": "05a9675e2e9011d0f83e8e3335fe9284276f9e48a58c98787349de1af1cfff5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:44:39.741Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "calcula",
+      "orden": "gcc -std=c23 -Wall -Wextra calcula.c lea.s -Wa,--noexecstack -o calcula && ./calcula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1024\n",
+      "errores": ""
+    },
+    {
+      "id": "lee",
+      "orden": "gcc -std=c23 -Wall -Wextra lee.c lea.s -Wa,--noexecstack -o lee && ./lee",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "cuentas",
+      "orden": "clang -std=c23 -O2 -c cuentas.c -o cuentas.o && llvm-objdump -d --no-show-raw-insn cuentas.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncuentas.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <por_nueve>:\n       0:      \tleaq\t(%rdi,%rdi,8), %rax\n       4:      \tretq\n       5:      \tnopw\t%cs:(%rax,%rax)\n\n0000000000000010 <mezcla>:\n      10:      \tleaq\t(%rdi,%rsi,8), %rax\n      14:      \taddq\t$0x3, %rax\n      18:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

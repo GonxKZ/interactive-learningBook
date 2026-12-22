@@ -1,0 +1,29 @@
+{
+  "id": "archivos-en-memoria/cuantas-en-memoria",
+  "huella": "86b968a8f0af83f2125db0011bf7779a01aa3e2cb967690aff3cb13e4511a27e",
+  "huellas": {
+    "manifiesto": "7575808a39167974163c8c39963cbd0474566a5a0c3feda9060a2d7db6577619",
+    "archivos": [
+      {
+        "nombre": "cuantas.c",
+        "huella": "45c4ec8a196aa250bb4050284748614aee54ebd2e751147b3a15f783c0175a93"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:16:42.324Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuantas.c -o cuantas && head -c 100000 /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && ./cuantas datos && head -c 1 datos > uno && ./cuantas datos && true > nada && ./cuantas nada 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "datos: 0 de 25 páginas\ndatos: 4 de 25 páginas\nnada: Invalid argument\n",
+      "errores": ""
+    }
+  ]
+}

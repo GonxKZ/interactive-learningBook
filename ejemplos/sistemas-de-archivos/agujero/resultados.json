@@ -1,17 +1,22 @@
 {
   "id": "sistemas-de-archivos/agujero",
-  "huella": "09f7862882aafdf161a9f0b7089e52c7988a1f9a5496f93a3cf01546cf4a454f",
+  "huella": "1759574917c5e257d22c5684dacc5b685213a830a76b5f657a7a5deb73bc0a85",
   "huellas": {
-    "manifiesto": "f738cd41154eb798e907e1cd43cab68c9c9d76fab0b96433ed776e8865b181ff",
+    "manifiesto": "387c76c2dc0728cc9bda62b9124dd59c116c5e4a3b555aad8044c3f44cd80900",
     "archivos": [
       {
         "nombre": "agujero.c",
         "huella": "21d82ee108b354af950192a3072ff8b400e55c300174b6892a00afb5cdc6c53b"
+      },
+      {
+        "nombre": "en-disco.sh",
+        "huella": "53a83b77b28bf0a5db79d6905bfbf2eb32f8160502285235992db6415529ebc9"
       }
     ]
   },
-  "ejecutado": "2026-12-21T22:54:38.294Z",
+  "ejecutado": "2026-12-22T07:17:44.570Z",
   "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -26,11 +31,19 @@
       "errores": ""
     },
     {
-      "id": "contar",
-      "orden": "wc -c hueco.dat; tr -d '\\0' < hueco.dat; echo",
+      "id": "en-disco",
+      "orden": "bash en-disco.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "100000001 hueco.dat\nx\n",
+      "salida": "== ext2\nBLOCKS:\n(DIND):266, (IND):267, (24414):268\nTOTAL: 3\n== ext4\nEXTENTS:\n(24414):1323\n",
+      "errores": ""
+    },
+    {
+      "id": "copias",
+      "orden": "truncate -s 10M diez.dat; printf x >> diez.dat; cp diez.dat con-cp.dat; cat diez.dat > con-cat.dat; stat -c '%n: %s bytes, ocupa %b trozos de 512' diez.dat con-cp.dat con-cat.dat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "diez.dat: 10485761 bytes, ocupa 8 trozos de 512\ncon-cp.dat: 10485761 bytes, ocupa 8 trozos de 512\ncon-cat.dat: 10485761 bytes, ocupa 20488 trozos de 512\n",
       "errores": ""
     }
   ]

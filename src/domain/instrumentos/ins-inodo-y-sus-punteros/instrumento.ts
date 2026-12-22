@@ -12,7 +12,8 @@ import type {
   PiezaViva,
 } from '../../laboratorios/nucleo/motor.ts';
 import { PUNTEROS_DIRECTOS } from '../comun-discos/ext2.ts';
-import { cuenta, enTexto, tamano as enTamano } from '../comun-discos/numeros.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
+import { cuenta, tamano as enTamano } from '../comun-discos/numeros.ts';
 import { bloquesQueGasta, mayorArchivo, primerTrozoDe } from './geometria.ts';
 import { iniciar, paradas, reducir, siguiente, vale } from './lectura.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './lectura.ts';
@@ -23,7 +24,7 @@ const TROZO = /^trozo-(\d+)$/u;
 /** «El trozo 12» si es de datos, «el bloque de punteros del doble» si no. */
 function trozoDelBloque(bloque: string): string | null {
   const [, numero] = TROZO.exec(bloque) ?? [];
-  return numero === undefined ? null : enTexto(Number(numero));
+  return numero === undefined ? null : numeroEscrito(Number(numero));
 }
 
 function destino(suceso: Extract<Suceso, { tipo: 'sigue-puntero' }>): string {
@@ -46,16 +47,16 @@ function contar(suceso: Suceso): string {
         suceso.lecturas === 0
           ? 'No ha hecho falta ir al disco.'
           : `Ha costado ${cuenta(suceso.lecturas, 'lectura', 'lecturas')} del disco.`;
-      return `El byte ${enTexto(suceso.posicion)} es el ${enTexto(suceso.resto)} del trozo ${enTexto(suceso.trozo)}. ${coste}`;
+      return `El byte ${numeroEscrito(suceso.posicion)} es el ${numeroEscrito(suceso.resto)} del trozo ${numeroEscrito(suceso.trozo)}. ${coste}`;
     }
     case 'pide':
-      return `Pides el byte ${enTexto(suceso.posicion)}, que cae en el trozo ${enTexto(suceso.trozo)}.`;
+      return `Pides el byte ${numeroEscrito(suceso.posicion)}, que cae en el trozo ${numeroEscrito(suceso.trozo)}.`;
     case 'fin-del-archivo': {
       const mide =
         suceso.tamano === 0
           ? 'El archivo está vacío'
-          : `El archivo mide ${enTamano(suceso.tamano)} y el último es el ${enTexto(suceso.tamano - 1)}`;
-      return `${mide}. Al pedir el ${enTexto(suceso.posicion)}, read devuelve cero.`;
+          : `El archivo mide ${enTamano(suceso.tamano)} y el último es el ${numeroEscrito(suceso.tamano - 1)}`;
+      return `${mide}. Al pedir el ${numeroEscrito(suceso.posicion)}, read devuelve cero.`;
     }
     case 'nada-que-leer':
       return 'No hay nada pendiente. Pide un byte.';
@@ -64,11 +65,11 @@ function contar(suceso: Suceso): string {
       const dePunteros =
         ahora.punteros === 0
           ? 'sin ninguno de punteros'
-          : `de los que ${enTexto(ahora.punteros)} ${ahora.punteros === 1 ? 'es' : 'son'} de punteros`;
-      return `Ahora mide ${enTamano(suceso.tamano)}. Gastaba ${cuenta(antes.datos + antes.punteros, 'bloque', 'bloques')} y gasta ${enTexto(ahora.datos + ahora.punteros)}, ${dePunteros}.`;
+          : `de los que ${numeroEscrito(ahora.punteros)} ${ahora.punteros === 1 ? 'es' : 'son'} de punteros`;
+      return `Ahora mide ${enTamano(suceso.tamano)}. Gastaba ${cuenta(antes.datos + antes.punteros, 'bloque', 'bloques')} y gasta ${numeroEscrito(ahora.datos + ahora.punteros)}, ${dePunteros}.`;
     }
     case 'no-cabe':
-      return `Con estos punteros no se llega más allá del byte ${enTexto(suceso.mayor)}.`;
+      return `Con estos punteros no se llega más allá del byte ${numeroEscrito(suceso.mayor)}.`;
     case 'no-vale':
       return `${suceso.que === 'tamano' ? 'El tamaño' : 'La posición'} tiene que ser un número entero, de cero en adelante.`;
     case 'olvida':
@@ -99,8 +100,8 @@ function alcance(orden: number, { bytesPorBloque, tamano }: Estado): string {
   const ultimo = Math.min(fin, Math.ceil(tamano / bytesPorBloque)) - 1;
   if (ultimo < primero) return 'Vacío';
   return ultimo === primero
-    ? `Trozo ${enTexto(primero)}`
-    : `Trozos del ${enTexto(primero)} al ${enTexto(ultimo)}`;
+    ? `Trozo ${numeroEscrito(primero)}`
+    : `Trozos del ${numeroEscrito(primero)} al ${numeroEscrito(ultimo)}`;
 }
 
 function punteroDelInodo(estado: Estado, orden: number): PiezaViva {
@@ -154,13 +155,13 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       padre: null,
       nombre: 'Lo que gasta el archivo',
       valor: cuenta(datos + punteros, 'bloque', 'bloques'),
-      explicacion: `Los bloques son de ${enTexto(bytesPorBloque)} bytes, y en uno caben ${enTexto(bytesPorBloque / 4)} punteros de cuatro bytes.`,
+      explicacion: `Los bloques son de ${numeroEscrito(bytesPorBloque)} bytes, y en uno caben ${numeroEscrito(bytesPorBloque / 4)} punteros de cuatro bytes.`,
       cifras: [
-        { nombre: 'bloques de datos', valor: enTexto(datos), categoria: 'implementacion' },
-        { nombre: 'bloques de punteros', valor: enTexto(punteros), categoria: 'implementacion' },
+        { nombre: 'bloques de datos', valor: numeroEscrito(datos), categoria: 'implementacion' },
+        { nombre: 'bloques de punteros', valor: numeroEscrito(punteros), categoria: 'implementacion' },
         {
           nombre: 'archivo más grande',
-          valor: `${enTexto(mayorArchivo(bytesPorBloque))} bytes`,
+          valor: `${numeroEscrito(mayorArchivo(bytesPorBloque))} bytes`,
           categoria: 'implementacion',
           matiz: 'por los punteros; el formato pone otros topes antes',
         },
@@ -181,7 +182,7 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
     valor: enMemoria.includes(id) ? 'En la memoria' : 'En el disco',
     explicacion: esDeDatos
       ? 'El bloque que tiene el byte pedido.'
-      : `Un bloque entero de números: ${enTexto(bytesPorBloque / 4)} punteros y ningún dato del archivo.`,
+      : `Un bloque entero de números: ${numeroEscrito(bytesPorBloque / 4)} punteros y ningún dato del archivo.`,
     partes: [],
     relaciones: camino
       .filter(({ desde }) => desde === id)
@@ -228,7 +229,7 @@ const motor = {
       }
       case 'pedir':
         return vale(accion.posicion)
-          ? `Pedir el byte ${enTexto(accion.posicion)}`
+          ? `Pedir el byte ${numeroEscrito(accion.posicion)}`
           : 'Pedir un byte que no puede existir';
       case 'cambiar-tamano':
         return vale(accion.tamano)
@@ -318,7 +319,7 @@ const escenarios: readonly [
       segun: 'esta-historia',
       correcta: porLecturas,
       explicacion: ([{ estado }]: Finales<Estado>) =>
-        `Hay que traer ${estado.lecturas}, dos de punteros y el de los datos. Los ${enTexto(Math.floor((estado.posicion ?? 0) / estado.bytesPorBloque))} trozos anteriores del archivo no se tocan.`,
+        `Hay que traer ${estado.lecturas}, dos de punteros y el de los datos. Los ${numeroEscrito(Math.floor((estado.posicion ?? 0) / estado.bytesPorBloque))} trozos anteriores del archivo no se tocan.`,
     },
   },
   {

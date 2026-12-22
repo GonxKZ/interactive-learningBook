@@ -1,0 +1,29 @@
+{
+  "id": "traducir-direcciones/partir",
+  "huella": "bb66aca58aff46574d685013782038fd05b62c3f13c194c14ce14054a0e5d3ae",
+  "huellas": {
+    "manifiesto": "6a1b50051bcf37d1fb5313368e4bff5d175d154bc0139f09624c260731ba1779",
+    "archivos": [
+      {
+        "nombre": "parte.c",
+        "huella": "8fc5874066b266aec3b973bb8ce7c9554d78ab32f84b449ad5d692640b041c6c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:58:18.181Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "la-de-x",
+      "orden": "gcc -std=c23 -Wall -Wextra parte.c -o parte && ./parte 555555558010",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "PML4  170\nPDPT  341\nPD    170\nPT    344\nbyte   16\nde vuelta: 555555558010\n",
+      "errores": ""
+    }
+  ]
+}

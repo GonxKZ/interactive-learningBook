@@ -53,19 +53,19 @@ const diseccion: Diseccion = {
       porQue: 'Los nombres no miden todos lo mismo, así que hay que decir dónde acaba cada entrada.',
       detalle: [
         'Es un múltiplo de cuatro. Los ocho bytes del principio y los ocho del nombre suman 16 justos, y con un nombre de nueve letras serían 20.',
-        'La última entrada del bloque dice aquí un número mucho mayor, para llegar hasta el final. Al borrar un archivo, basta con sumar lo que ocupaba al de la entrada anterior.',
+        'La última entrada del bloque dice aquí un número mucho mayor, para llegar hasta el final. Al borrar un archivo se suma lo que ocupaba al de la entrada anterior. Si era la primera del bloque no hay ninguna delante, y entonces se le pone un cero en el número de inodo.',
       ],
     },
     {
       id: 'entrada/letras',
       padre: 'entrada',
-      nombre: 'Cuántas letras tiene el nombre',
+      nombre: 'Cuántos bytes mide el nombre',
       categoria: 'implementacion',
       queEs: 'Un byte: 8.',
       porQue: 'El nombre no termina en un cero, así que hay que decir hasta dónde llega.',
       sinElla: 'No se sabría dónde acaba el nombre y dónde empieza el relleno.',
       detalle: [
-        'En un solo byte cabe como mucho el 255, y ese es el tope de lo que puede medir un nombre en ext2 y en ext4.',
+        'En un solo byte cabe como mucho el 255, y ese es el tope de lo que puede medir un nombre en ext2 y en ext4. Una `ñ` o una vocal con tilde ocupan dos.',
       ],
     },
     {
@@ -82,7 +82,8 @@ const diseccion: Diseccion = {
       padre: 'entrada',
       nombre: 'El nombre',
       categoria: 'implementacion',
-      queEs: 'Las ocho letras de `nota.txt`, una por byte.',
+      queEs:
+        'Las ocho letras de `nota.txt`. Estas caben en un byte cada una, y las que llevan tilde necesitan dos.',
       porQue: 'Es lo único de todo el disco que escribió una persona para acordarse de su archivo.',
       sinElla: 'El archivo seguiría entero, pero nadie sabría pedirlo.',
       detalle: [
@@ -134,7 +135,7 @@ const diseccion: Diseccion = {
       tipo: 'alimenta',
       desde: 'entrada/nombre/punto',
       hacia: 'entrada/letras',
-      explicacion: 'Cuenta como una letra más de las ocho.',
+      explicacion: 'Cuenta como uno más de los ocho bytes.',
     },
   ],
   recorridos: [
@@ -145,7 +146,7 @@ const diseccion: Diseccion = {
         { pieza: 'entrada/inodo', texto: 'No es cero, así que la entrada está en uso.' },
         {
           pieza: 'entrada/letras',
-          texto: 'Son ocho letras, las mismas que tiene lo que busca. Merece la pena comparar.',
+          texto: 'Son ocho bytes, los mismos que mide lo que busca. Merece la pena comparar.',
         },
         { pieza: 'entrada/nombre', texto: 'Las compara una a una. Coinciden, y se queda con el 13.' },
         {

@@ -11,9 +11,12 @@ import type {
   Invariante,
   PiezaViva,
 } from '../../laboratorios/nucleo/motor.ts';
-import { cuenta, enTexto } from '../comun-discos/numeros.ts';
+import { escritor, numeroEscrito } from '../../texto/numeros.ts';
+import { cuenta } from '../comun-discos/numeros.ts';
 import { iniciar, leerPagina, paginasDelBloque, reducir, siguiente } from './controlador.ts';
 import type { Accion, Configuracion, Estado, Pedido, Sitio, Suceso } from './controlador.ts';
+
+const conDosDecimales = escritor({ maximumFractionDigits: 2 });
 
 const ID = 'ins-memoria-flash';
 
@@ -26,7 +29,7 @@ function contar(suceso: Suceso): string {
         ? `El controlador copia a su memoria la otra página del bloque ${suceso.bloque}.`
         : `El controlador copia a su memoria las otras ${suceso.paginas} páginas del bloque ${suceso.bloque}.`;
     case 'borra':
-      return `Borra el bloque ${suceso.bloque} entero. ${suceso.veces === 1 ? 'Es la primera vez' : `Ya van ${enTexto(suceso.veces)} veces`}.`;
+      return `Borra el bloque ${suceso.bloque} entero. ${suceso.veces === 1 ? 'Es la primera vez' : `Ya van ${numeroEscrito(suceso.veces)} veces`}.`;
     case 'programa':
       return `Programa \`${suceso.valor}\` en la página ${suceso.fisica} de la flash. ${suceso.motivo === 'pedido' ? 'Es lo que había pedido el ordenador' : 'Es una copia que nadie ha pedido'}.`;
     case 'recoge': {
@@ -118,19 +121,16 @@ function cuentasVivas({ cuentas: { pedidas, programadas, borradas } }: Estado): 
     id: 'cuentas',
     padre: null,
     nombre: 'Lo pedido y lo hecho',
-    valor: `Pedidas ${enTexto(pedidas)}, programadas ${enTexto(programadas)}`,
+    valor: `Pedidas ${numeroEscrito(pedidas)}, programadas ${numeroEscrito(programadas)}`,
     explicacion: 'Las páginas que ha escrito el ordenador y las que ha tenido que programar el SSD.',
     cifras: [
       {
         nombre: 'amplificación de la escritura',
-        valor:
-          pedidas === 0
-            ? 'sin escrituras'
-            : new Intl.NumberFormat('es', { maximumFractionDigits: 2 }).format(programadas / pedidas),
+        valor: pedidas === 0 ? 'sin escrituras' : conDosDecimales(programadas / pedidas),
         categoria: 'observacion',
         matiz: 'páginas programadas por cada una que se pide',
       },
-      { nombre: 'bloques borrados', valor: enTexto(borradas), categoria: 'observacion' },
+      { nombre: 'bloques borrados', valor: numeroEscrito(borradas), categoria: 'observacion' },
     ],
     partes: [],
     relaciones: [],
@@ -156,7 +156,7 @@ function bloqueVivo(estado: Estado, id: IdPieza): PiezaViva | null {
     cifras: [
       {
         nombre: 'veces que se ha borrado',
-        valor: enTexto(estado.borrados[bloque] ?? 0),
+        valor: numeroEscrito(estado.borrados[bloque] ?? 0),
         categoria: 'observacion',
       },
     ],

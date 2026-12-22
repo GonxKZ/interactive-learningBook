@@ -2269,7 +2269,7 @@ const cache = planificar({
   id: 'cache',
   titulo: 'El muro de memoria',
   pregunta:
-    '¿Por qué el mismo bucle tarda siete veces más cuando los datos que toca están separados justo 4096 bytes?',
+    '¿Por qué el mismo bucle tarda cinco veces más cuando los datos que toca están separados justo 4096 bytes?',
   promesa:
     'Sabrás partir una dirección en etiqueta, índice y desplazamiento, explicar por qué una caché trae líneas enteras, por qué falla y cómo se clasifican sus fallos, qué gana con más vías y qué hace con las escrituras.',
   bloques: ['F'],
@@ -2292,7 +2292,7 @@ const cache = planificar({
     {
       id: 'linea-de-cache',
       compromiso:
-        'Por qué la caché trae los datos de 64 en 64 bytes y por qué, como mostró Ostrovsky, tocar uno de cada 16 enteros tarda casi lo mismo que tocarlos todos.',
+        'Por qué la caché trae los datos de 64 en 64 bytes y por qué, como mostró Ostrovsky, tocar uno de cada 16 enteros tarda casi lo mismo que tocar uno de cada 4.',
     },
     {
       id: 'filas-o-columnas',
@@ -2347,7 +2347,7 @@ const cache = planificar({
     {
       id: 'nueve-que-se-estorban',
       compromiso:
-        'Por qué en el anfitrión ocho direcciones separadas 4096 bytes se leen a 1,0 ns y nueve a 7,4 ns, mientras que con 4160 bytes de separación siempre se leen a 1,0 ns, explicado con índices y vías.',
+        'Por qué en el anfitrión ocho direcciones separadas 4096 bytes se leen en cuatro ciclos y nueve cuestan más de cuatro veces eso, mientras que con 4160 bytes de separación siempre se leen en cuatro ciclos, explicado con índices y vías.',
     },
   ],
   prerrequisitos: ['programa-almacenado', 'enteros'],
@@ -2369,6 +2369,7 @@ const cache = planificar({
     'politica-de-reemplazo',
     'escritura-directa',
     'escritura-diferida',
+    'cache-de-victimas',
   ],
   fuentes: [
     'hill-smith-1989-cache-associativity',
@@ -2481,7 +2482,6 @@ const jerarquiaDeCaches = planificar({
   terminos: [
     'jerarquia-de-memoria',
     'cache-inclusiva',
-    'cache-de-victimas',
     'prebusqueda',
     'persecucion-de-punteros',
     'paralelismo-de-memoria',
@@ -2510,7 +2510,7 @@ const coherencia = planificar({
     {
       id: 'dos-contadores',
       compromiso:
-        'Por qué dos hilos que incrementan cada uno su propio contador tardan entre 0,22 y 0,30 s si los contadores están en la misma línea de 64 bytes y entre 0,07 y 0,11 s si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
+        'Por qué dos hilos que incrementan cada uno su propio contador tardan unos 1,6 nanosegundos por suma si los contadores están en la misma línea de 64 bytes y unos 0,5 si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
     },
     {
       id: 'copias-que-envejecen',
@@ -2610,7 +2610,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión los dos hilos leyeron 0 en decenas de miles de los dos millones de rondas de la prueba SB, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',
@@ -3144,7 +3144,8 @@ const registrosDelHardware = planificar({
     },
     {
       id: 'volatile-en-cpp',
-      compromiso: 'Qué usos de `volatile` retiró C++20 con la propuesta P1152 de JF Bastien, y por qué.',
+      compromiso:
+        'Qué usos de `volatile` declaró obsoletos C++20 con la propuesta P1152 de JF Bastien, por qué, y cuál de ellos rehabilitó C++23.',
     },
     {
       id: 'tipos-de-memoria-y-barreras',
@@ -3323,7 +3324,7 @@ const rtosPorDentro = planificar({
     {
       id: 'diez-millones-de-cambios',
       compromiso:
-        'Por qué dos funciones que se ceden el procesador diez millones de veces tardan unos 417 ns por cambio con `swapcontext` de glibc y entre 8 y 15 ns con un cambio escrito a mano, y qué llamada al sistema explica la diferencia.',
+        'Por qué dos funciones que se ceden el procesador diez millones de veces tardan algo más de 500 ns por cambio con `swapcontext` de glibc y entre 8 y 10 ns con un cambio escrito a mano, y qué llamada al sistema explica la diferencia.',
     },
     {
       id: 'cuando-el-superbucle-no-basta',

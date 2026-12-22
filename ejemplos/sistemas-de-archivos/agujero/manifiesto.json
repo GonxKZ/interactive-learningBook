@@ -1,19 +1,25 @@
 {
   "id": "sistemas-de-archivos/agujero",
-  "titulo": "Un archivo de cien millones de bytes que ocupa un bloque",
-  "archivos": ["agujero.c"],
+  "titulo": "Un archivo de cien millones de bytes que casi no ocupa",
+  "archivos": ["agujero.c", "en-disco.sh"],
   "pasos": [
     {
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 agujero.c -o agujero && ./agujero",
-      "espera": { "clase": "exito", "salida": { "contiene": "en el disco: 4096 bytes" } }
+      "espera": { "clase": "exito", "salida": { "contiene": "tamaño: 100000001 bytes" } }
     },
     {
-      "id": "contar",
-      "titulo": "Leerlo entero",
-      "orden": "wc -c hueco.dat; tr -d '\\0' < hueco.dat; echo",
-      "espera": { "clase": "exito", "salida": { "contiene": "100000001" } }
+      "id": "en-disco",
+      "titulo": "Los bloques que gasta en un ext2 y en un ext4",
+      "orden": "bash en-disco.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "TOTAL: 3" } }
+    },
+    {
+      "id": "copias",
+      "titulo": "Copiar un agujero de dos maneras",
+      "orden": "truncate -s 10M diez.dat; printf x >> diez.dat; cp diez.dat con-cp.dat; cat diez.dat > con-cat.dat; stat -c '%n: %s bytes, ocupa %b trozos de 512' diez.dat con-cp.dat con-cat.dat",
+      "espera": { "clase": "exito", "salida": { "contiene": "con-cat.dat: 10485761 bytes" } }
     }
   ],
   "determinista": true

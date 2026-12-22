@@ -1,6 +1,6 @@
 /**
- * Todo lo que se puede señalar en el disco: los 64 bloques, lo que hay dentro de cada uno y el núcleo,
- * que dice qué está buscando. Los valores se leen de los bytes del disco.
+ * Todo lo que se puede señalar: el núcleo, que dice qué está buscando; el camino, nombre a nombre; los 64 bloques, y lo
+ * que hay dentro del que está abierto. De los demás solo se sabe el número. Los valores se leen de los bytes del disco.
  */
 import type { Cifra } from '../../anatomia/anatomia.ts';
 import type { IdPieza } from '../../compartido/identificadores.ts';
@@ -27,12 +27,16 @@ import {
 import type { Inodo, Papel } from '../comun-discos/ext2.ts';
 import { numeroEscrito } from '../../texto/numeros.ts';
 import { cuenta } from '../comun-discos/numeros.ts';
-import { bloqueNecesario } from './camino.ts';
-import type { Estado } from './camino.ts';
+import { bloqueNecesario, escalonesDe } from './camino.ts';
+import type { Contenido, Escalon, Estado } from './camino.ts';
 
 const BLOQUES = Array.from({ length: BLOQUES_DEL_DISCO }, (_, numero) => numero);
 
-export const piezas = (): readonly IdPieza[] => ['nucleo', ...BLOQUES.map((numero) => `bloque-${numero}`)];
+export const piezas = (): readonly IdPieza[] => [
+  'nucleo',
+  'camino',
+  ...BLOQUES.map((numero) => `bloque-${numero}`),
+];
 
 /** Un byte como letra si se puede imprimir; si no, `null`. */
 export function letra(byte: number): string | null {
@@ -131,6 +135,128 @@ function nucleo(estado: Estado): PiezaViva {
             },
           ],
   };
+}
+
+// — El camino —————————————————————————————————————————————————————————————————
+
+function loQueSeSabe(contenido: Contenido): Pick<PiezaViva, 'valor' | 'explicacion'> {
+  switch (contenido.clase) {
+    case 'por-mirar':
+      return { valor: 'Por mirar', explicacion: 'Lo dice su inodo, que está sin leer.' };
+    case 'bloque':
+      return {
+        valor: `Bloque ${contenido.bloque}`,
+        explicacion: 'Es el número que hay en los punteros de su inodo.',
+      };
+    case 'ruta':
+      return {
+        valor: `La ruta ${contenido.ruta}`,
+        explicacion: 'Su inodo tiene una ruta escrita en el sitio de los punteros.',
+      };
+    case 'no-es-directorio':
+      return {
+        valor: 'No es un directorio',
+        explicacion: 'Es un archivo, y dentro de un archivo no hay nombres que buscar.',
+      };
+  }
+}
+
+function contenidoVivo({ nombre, contenido }: Escalon, lugar: number, hayMas: boolean): PiezaViva {
+  return {
+    id: `camino/${lugar}/contenido`,
+    padre: `camino/${lugar}`,
+    nombre: nombre === '/' ? 'El contenido de la raíz' : `El contenido de «${nombre}»`,
+    ...loQueSeSabe(contenido),
+    partes: [],
+    relaciones: [
+      ...(contenido.clase === 'bloque'
+        ? [
+            {
+              tipo: 'apunta',
+              hacia: `bloque-${contenido.bloque}`,
+              explicacion: 'Está en ese bloque.',
+            } as const,
+          ]
+        : []),
+      ...(hayMas
+        ? [
+            {
+              tipo: 'apunta',
+              hacia: `camino/${lugar + 1}`,
+              explicacion:
+                contenido.clase === 'ruta'
+                  ? 'La ruta se sigue desde el directorio en el que está el enlace.'
+                  : 'Al lado del nombre siguiente está su número de inodo.',
+            } as const,
+          ]
+        : []),
+    ],
+  };
+}
+
+function escalonVivo(estado: Estado, { nombre, inodo, falta }: Escalon, lugar: number): PiezaViva {
+  const id = `camino/${lugar}`;
+  const comun = {
+    id,
+    padre: 'camino',
+    nombre: nombre === '/' ? 'La raíz' : `El nombre «${nombre}»`,
+    partes: [`${id}/contenido`],
+  } as const;
+  const contenido: RelacionViva = {
+    tipo: 'apunta',
+    hacia: `${id}/contenido`,
+    explicacion: 'Su inodo dice dónde está el contenido.',
+  };
+  if (inodo === null) {
+    return {
+      ...comun,
+      valor: falta ? 'No está' : 'Por buscar',
+      explicacion: falta
+        ? 'Se han mirado todos los bloques del directorio y ninguno tiene este nombre.'
+        : 'Todavía no se sabe qué número de inodo tiene.',
+      relaciones: [contenido],
+    };
+  }
+  const bloque = Math.floor(sitioDelInodo(estado.disco, inodo) / BYTES_DE_UN_BLOQUE);
+  return {
+    ...comun,
+    valor: `Inodo ${inodo}`,
+    explicacion:
+      nombre === '/'
+        ? 'La raíz no está apuntada en ningún directorio. Su inodo es siempre el 2.'
+        : `En el directorio, al lado de «${nombre}», pone ${inodo}.`,
+    // Sin el descriptor no se sabe dónde está la tabla, así que tampoco el inodo.
+    relaciones: estado.enMemoria.includes(1)
+      ? [
+          contenido,
+          {
+            tipo: 'apunta',
+            hacia: `bloque-${bloque}`,
+            explicacion: 'Su inodo está en ese trozo de la tabla.',
+          },
+        ]
+      : [contenido],
+  };
+}
+
+function camino(estado: Estado): readonly PiezaViva[] {
+  const escalones = escalonesDe(estado);
+  return [
+    {
+      id: 'camino',
+      padre: null,
+      nombre: 'El camino',
+      valor: estado.ruta,
+      explicacion:
+        'Un nombre lleva a un inodo, y el inodo, al bloque donde está el nombre siguiente. Así hasta el archivo.',
+      partes: escalones.map((_, lugar) => `camino/${lugar}`),
+      relaciones: [],
+    },
+    ...escalones.flatMap((escalon, lugar) => [
+      escalonVivo(estado, escalon, lugar),
+      contenidoVivo(escalon, lugar, lugar < escalones.length - 1),
+    ]),
+  ];
 }
 
 // — Superbloque y descriptor ——————————————————————————————————————————————————
@@ -335,7 +461,7 @@ function inodoVivo(disco: NombreDeDisco, numero: number): PiezaViva {
 
 // — Bloques ———————————————————————————————————————————————————————————————————
 
-function entradasVivas(disco: NombreDeDisco, bloque: number): readonly PiezaViva[] {
+function entradasVivas(disco: NombreDeDisco, bloque: number, directorio: string): readonly PiezaViva[] {
   const padre = `bloque-${bloque}`;
   return entradasDelBloque(disco, bloque)
     .filter(({ inodo }) => inodo !== 0)
@@ -343,12 +469,13 @@ function entradasVivas(disco: NombreDeDisco, bloque: number): readonly PiezaViva
       hoja({
         id: `${padre}/entrada-${posicion - bloque * BYTES_DE_UN_BLOQUE}`,
         padre,
-        nombre: `Entrada \`${nombre}\``,
+        nombre: `Entrada \`${nombre}\` de ${directorio === 'raíz' ? 'la raíz' : directorio}`,
         valor: `Inodo ${inodo}`,
         explicacion: `Un nombre de ${cuenta(nombre.length, 'byte', 'bytes')} y un número de inodo. La entrada siguiente está ${numeroEscrito(ocupa)} bytes más allá.`,
-        relaciones: [
-          { tipo: 'apunta', hacia: `inodo-${inodo}`, explicacion: 'Guarda su número, y nada más de él.' },
-        ],
+        relaciones: apuntaA(
+          Math.floor(sitioDelInodo(disco, inodo) / BYTES_DE_UN_BLOQUE),
+          `En ese bloque está el inodo ${inodo}.`,
+        ),
       }),
     );
 }
@@ -385,7 +512,9 @@ function partesDelBloque(disco: NombreDeDisco, bloque: number, papel: Papel): re
     case 'punteros':
       return punterosVivos(disco, bloque);
     case 'datos':
-      return inodoDelDisco(disco, papel.inodo).tipo === 'directorio' ? entradasVivas(disco, bloque) : [];
+      return inodoDelDisco(disco, papel.inodo).tipo === 'directorio'
+        ? entradasVivas(disco, bloque, nombresDelInodo(disco, papel.inodo))
+        : [];
     case 'mapa-de-bloques':
     case 'mapa-de-inodos':
     case 'libre':
@@ -456,8 +585,26 @@ function rotulo(disco: NombreDeDisco, papel: Papel): Rotulo {
 
 const PRIMEROS_BYTES = 16;
 
-/** Un bloque, menos lo único que cambia al leer: si ya está en la memoria. */
+/** Un bloque ya leído, menos lo que cambia al abrir otro. */
 type BloqueFijo = Omit<PiezaViva, 'valor'>;
+
+/** De un bloque sin leer solo se sabe dónde está. */
+const sinLeer = (numero: number): PiezaViva => ({
+  id: `bloque-${numero}`,
+  padre: null,
+  nombre: `Bloque ${numero}`,
+  valor: 'En el disco',
+  explicacion: 'Todavía no se ha leído, y desde fuera es igual que los demás.',
+  cifras: [
+    {
+      nombre: 'empieza en el byte',
+      valor: numeroEscrito(numero * BYTES_DE_UN_BLOQUE),
+      categoria: 'observacion',
+    },
+  ],
+  partes: [],
+  relaciones: [],
+});
 
 function bloqueFijo(disco: NombreDeDisco, bloque: number, partes: readonly PiezaViva[]): BloqueFijo {
   const papel = papelDelBloque(disco, bloque);
@@ -485,26 +632,30 @@ function bloqueFijo(disco: NombreDeDisco, bloque: number, partes: readonly Pieza
 
 // — Buscar una pieza por su identificador ———————————————————————————————————————
 
-/** Todo lo que se sabe del disco sin haberlo leído. El disco no cambia, así que se averigua una vez. */
-interface Plano {
-  readonly bloques: ReadonlyMap<IdPieza, { readonly numero: number; readonly fijo: BloqueFijo }>;
-  readonly interiores: ReadonlyMap<IdPieza, PiezaViva>;
+interface BloqueDelPlano {
+  readonly numero: number;
+  readonly fijo: BloqueFijo;
+  /** Todo lo que hay dentro, hasta los campos de cada inodo. */
+  readonly interior: ReadonlyMap<IdPieza, PiezaViva>;
 }
 
+/** El disco no cambia, así que lo que hay en cada bloque se averigua una vez. */
+type Plano = ReadonlyMap<IdPieza, BloqueDelPlano>;
+
 function levantarPlano(disco: NombreDeDisco): Plano {
-  const conPartes = BLOQUES.map((numero) => {
-    const partes = partesDelBloque(disco, numero, papelDelBloque(disco, numero));
-    return { numero, partes, fijo: bloqueFijo(disco, numero, partes) };
-  });
-  const { inodos } = leerSuperbloque(disco);
-  const dentroDeInodos = Array.from({ length: inodos }, (_, i) =>
-    partesDelInodo(inodoDelDisco(disco, i + 1)),
-  ).flat();
-  const interiores = [...conPartes.flatMap(({ partes }) => partes), ...dentroDeInodos];
-  return {
-    bloques: new Map(conPartes.map(({ numero, fijo }) => [fijo.id, { numero, fijo }])),
-    interiores: new Map(interiores.map((pieza) => [pieza.id, pieza])),
-  };
+  return new Map(
+    BLOQUES.map((numero) => {
+      const papel = papelDelBloque(disco, numero);
+      const partes = partesDelBloque(disco, numero, papel);
+      const deSusInodos =
+        papel.clase === 'tabla'
+          ? partes.flatMap((_, i) => partesDelInodo(inodoDelDisco(disco, papel.primero + i)))
+          : [];
+      const fijo = bloqueFijo(disco, numero, partes);
+      const interior = new Map([...partes, ...deSusInodos].map((pieza) => [pieza.id, pieza]));
+      return [fijo.id, { numero, fijo, interior }];
+    }),
+  );
 }
 
 const planos = new Map<NombreDeDisco, Plano>();
@@ -516,10 +667,14 @@ function planoDe(disco: NombreDeDisco): Plano {
 }
 
 export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
+  const { disco, enMemoria, abierto } = estado;
   if (id === 'nucleo') return nucleo(estado);
-  const { bloques, interiores } = planoDe(estado.disco);
-  const bloque = bloques.get(id);
-  if (bloque === undefined) return interiores.get(id) ?? null;
-  const leido = estado.enMemoria.includes(bloque.numero);
-  return { ...bloque.fijo, valor: leido ? 'En la memoria' : 'En el disco' };
+  if (id === 'camino' || id.startsWith('camino/')) return camino(estado).find((una) => una.id === id) ?? null;
+  const plano = planoDe(disco);
+  const bloque = plano.get(id);
+  if (bloque === undefined) return plano.get(`bloque-${abierto ?? ''}`)?.interior.get(id) ?? null;
+  if (!enMemoria.includes(bloque.numero)) return sinLeer(bloque.numero);
+  return bloque.numero === abierto
+    ? { ...bloque.fijo, valor: 'Abierto, en la memoria' }
+    : { ...bloque.fijo, valor: 'En la memoria', partes: [] };
 }

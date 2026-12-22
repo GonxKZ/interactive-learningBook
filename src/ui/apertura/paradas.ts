@@ -9,6 +9,8 @@ export interface Parada {
   readonly tramo: 'baja' | 'fondo' | 'sube';
   readonly titulo: string;
   readonly texto: string;
+  /** Cuánto tarda, y qué pasaría si algo fuera de otra manera. */
+  readonly ademas: string;
 }
 
 export const PARADAS: readonly Parada[] = [
@@ -19,7 +21,9 @@ export const PARADAS: readonly Parada[] = [
     tramo: 'baja',
     titulo: 'Los ocho chips',
     texto:
-      'La petición sale del procesador por las pistas de la placa y llega a los ocho chips del módulo a la vez. Cada uno pone un byte de los ocho que viajan juntos. La H está en el quinto.',
+      'El procesador no tiene la frase en ninguna de sus cachés y pide a la memoria los 64 bytes en los que está. La orden llega a la vez a los ocho chips. Cada uno guarda un byte de cada ocho, y la H está en el quinto.',
+    ademas:
+      'El reloj de la memoria da un golpe cada 1,25 nanosegundos, y la orden cabe en uno. Si un chip no respondiera, a esos 64 bytes les faltarían ocho.',
   },
   {
     t: 8.65,
@@ -28,7 +32,9 @@ export const PARADAS: readonly Parada[] = [
     tramo: 'baja',
     titulo: 'Una fila de un banco',
     texto:
-      'Dentro del chip hay ocho bancos, y en cada banco, 32 768 filas. Para leer un solo byte hay que abrir una fila entera, de lado a lado: es la línea encendida.',
+      'Cada chip tiene ocho bancos, y cada banco, 32 768 filas. No se puede leer un byte suelto: se abre la fila entera, la línea que cruza el dibujo. Son 8192 celdas en cada chip y 65 536 entre los ocho.',
+    ademas:
+      'Hasta que se puede leer pasan 13,75 nanosegundos. Abrirla muchas veces seguidas descarga las filas de al lado: en uno de los módulos que se estudiaron en 2014 bastaron 139 000 para estropear un bit.',
   },
   {
     t: 11,
@@ -37,7 +43,9 @@ export const PARADAS: readonly Parada[] = [
     tramo: 'baja',
     titulo: 'Ocho condensadores',
     texto:
-      'Cada bit es un condensador, un vaso de carga con un transistor debajo. Aquí lleno es 1 y vacío es 0. Estos ocho dicen 0 1 0 0 1 0 0 0, que es la letra H.',
+      'Cada bit es un condensador, un vaso de carga con un transistor debajo. Aquí lleno es 1 y vacío es 0, y estos ocho dicen 0 1 0 0 1 0 0 0, la letra H. En uno lleno hay unas decenas de miles de electrones.',
+    ademas:
+      'El vaso se vacía aunque nadie lo toque. Tiene que aguantar 64 milésimas de segundo, y antes de que pasen el chip lo rellena. Si no lo hiciera, lleno y vacío acabarían pareciéndose y la letra se perdería.',
   },
   {
     t: 16.3,
@@ -46,16 +54,20 @@ export const PARADAS: readonly Parada[] = [
     tramo: 'fondo',
     titulo: 'El canal del transistor',
     texto:
-      'Al abrir la fila, la tensión de la puerta deja un paso por el silicio, justo debajo del óxido, y la carga se va del vaso a la línea de bit. Leer una celda la vacía.',
+      'Al subir la tensión de la fila, la puerta del transistor abre un paso por el silicio, justo debajo del óxido. Por ahí la celda reparte su carga con la línea de bit, que es mucho más grande. Leerla la estropea: se queda cerca de la mitad.',
+    ademas:
+      'En el chip dura unos nanosegundos, y en la película, más de seis segundos. Cerrado, el transistor tampoco aísla del todo: parte de la carga se escapa por él, y por eso hay que rellenar los vasos.',
   },
   {
-    t: 20.6,
+    t: 21.5,
     id: 'repuesta',
-    corto: 'llenos',
+    corto: 'se llenan',
     tramo: 'sube',
-    titulo: 'La letra, repuesta',
+    titulo: 'La letra vuelve',
     texto:
-      'La línea de bit apenas se ha movido. Un amplificador nota hacia qué lado, la empuja hasta el final y, al hacerlo, vuelve a llenar los vasos que estaban llenos.',
+      'Un amplificador nota hacia qué lado se ha movido la línea de bit y la empuja hasta el final. El vaso sigue unido a ella y vuelve a llenarse, o a vaciarse si guardaba un 0. Lo hacen a la vez los 8192 amplificadores de la fila.',
+    ademas:
+      'A los 13,75 nanosegundos va por el 90 % y ya se puede leer. La fila no se cierra hasta los 35. Sin amplificador no habría manera de leer la diferencia, y el vaso se quedaría a medias.',
   },
   {
     t: 24.8,
@@ -64,6 +76,8 @@ export const PARADAS: readonly Parada[] = [
     tramo: 'sube',
     titulo: 'La frase, de vuelta',
     texto:
-      'Los ocho chips sueltan sus bytes a la vez: primero 01 00 02 00 y «Hola»; después, el resto de la frase. El procesador ya la tiene, y la pantalla la escribe.',
+      'Los ocho chips ponen sus datos en las patas a la vez, ocho veces seguidas. En la primera van 01 00 02 00 y «Hola»; en la segunda, el resto de la frase. En cuanto le llega, el procesador sigue, y la pantalla la escribe.',
+    ademas:
+      'El primer dato sale a los 27,5 nanosegundos y el último, a los 32,5. Si en ese banco hubiera habido otra fila abierta, el primero habría tardado 41,25.',
   },
 ];

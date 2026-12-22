@@ -2,27 +2,47 @@
 /** A la vuelta de la hoja: la película parada en sus seis sitios, grabada. Los dibujos los hace el motor, en tinta. */
 import type { ImageMetadata } from 'astro';
 import { PARADAS } from './paradas.ts';
+import { HORAS } from './pelicula.ts';
 
 const GRABADOS = import.meta.glob<ImageMetadata>('./grabados/*.webp', { eager: true, import: 'default' });
-const grabado = (id: string, tema: 'claro' | 'oscuro'): string => {
-  const imagen = GRABADOS[`./grabados/${id}-${tema}.webp`];
-  if (imagen === undefined) throw new Error(`Falta el grabado de «${id}» en ${tema}`);
+const grabado = (cual: string): string => {
+  const imagen = GRABADOS[`./grabados/${cual}.webp`];
+  if (imagen === undefined) throw new Error(`Falta el grabado «${cual}»`);
   return `url('${imagen.src}')`;
 };
+/** El chico tiene menos rayas y más separadas, y va en dos tamaños: el justo y el de las pantallas finas. */
+const chico = (cual: string): string =>
+  `image-set(${grabado(`${cual}-chico`)} 1x,${grabado(`${cual}-chico-3x`)} 3x)`;
+const dibujos = (id: string): string =>
+  (['claro', 'oscuro'] as const)
+    .map((tema) => `--grande-${tema}:${grabado(`${id}-${tema}`)};--chico-${tema}:${chico(`${id}-${tema}`)}`)
+    .join(';');
+
+const POR_PAGINA = 3;
+const decimales = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
+const [abre, , leible, primero] = HORAS;
+const ultimo = HORAS[HORAS.length - 1] ?? abre;
+/** Lo que tarda cada paso en los chips, en nanosegundos, y en la película, en segundos. */
+const tiempos = [
+  ['La celda reparte su carga y el amplificador la empuja: ya se puede leer', abre, leible],
+  ['Se pide la columna y sale el primer dato', leible, primero],
+  ['Salen los ocho datos', primero, ultimo],
+  ['En total', abre, ultimo],
+] as const;
 ---
 
 <h2 id="descenso">El descenso, en seis grabados</h2>
-{PARADAS.map(({ id, titulo, texto }, i) => (
-  <figure class="parada" data-lado={i % 2 === 0 ? 'izquierda' : 'derecha'}>
-    <div
-      class="parada__grabado"
-      data-parada={id}
-      role="img"
-      aria-label={titulo}
-      style={`--claro:${grabado(id, 'claro')};--oscuro:${grabado(id, 'oscuro')}`}
-    />
+{PARADAS.map(({ id, titulo, texto, ademas }, i) => (
+  <figure
+    class="parada"
+    data-lado={i < POR_PAGINA ? 'izquierda' : 'derecha'}
+    data-acaba={i % POR_PAGINA === POR_PAGINA - 1 ? '' : undefined}
+  >
+    <div class="parada__grabado" data-parada={id} role="img" aria-label={titulo} style={dibujos(id)} />
     <figcaption>
-      <b>{titulo}.</b> {texto}
+      <h3>{titulo}</h3>
+      <p>{texto}</p>
+      <p>{ademas}</p>
     </figcaption>
   </figure>
 ))}
@@ -30,17 +50,52 @@ const grabado = (id: string, tema: 'claro' | 'oscuro'): string => {
 <h3>Lo que se ha cambiado para poder verlo</h3>
 <p>
   Entre pulsar la tecla y ver la frase, el ordenador ejecuta millones de instrucciones. Aquí se cuenta una
-  sola lectura de memoria, y mientras se baja hasta ella el reloj está parado. Donde pasa algo, corre entre
-  180 y 1600 millones de veces más despacio que en la realidad.
+  sola lectura de memoria, desde que la orden llega a los chips. Un programa espera bastante más, porque antes
+  se mira en las cachés y se hace cola: 116,5 nanosegundos en el ordenador con el que se ha medido el capítulo
+  de la memoria. Mientras se baja, el reloj está parado, y donde pasa algo corre entre 180 y 1600 millones de
+  veces más despacio que en la realidad.
 </p>
 <p>
   Los ocho bits de la H se han dibujado uno al lado de otro. En un chip de verdad están repartidos, y los
   fabricantes no publican dónde. La luz se dibuja más ancha de lo que es. De los electrones se ve, más o
-  menos, uno de cada cien, y van tan despacio que se pueden seguir con la vista. La forma de los
-  condensadores, la del transistor y lo grueso que es el óxido son ilustraciones, y lo que llevan dentro los
-  armarios de la sala es inventado.
+  menos, uno de cada cien. La forma de los condensadores, la del transistor y lo grueso que es el óxido son
+  ilustraciones, y lo que llevan dentro los armarios de la sala es inventado.
 </p>
 <p>
   Lo demás está a su tamaño: el teclado, la placa, los ocho chips, los bancos, las filas y la distancia entre
   un átomo y el siguiente.
+</p>
+
+<h3>El reloj de la película</h3>
+<div class="tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Lo que pasa</th>
+        <th>Tarda</th>
+        <th>En la película</th>
+      </tr>
+    </thead>
+    <tbody>
+      {tiempos.map(([paso, [t0, ns0], [t1, ns1]]) => (
+        <tr>
+          <td>{paso}</td>
+          <td>{decimales.format(ns1 - ns0)} ns</td>
+          <td>{decimales.format(t1 - t0)} s</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<h3>De dónde salen las cifras</h3>
+<p>
+  Los tiempos son los que da Micron para la memoria DDR3-1600, y caben en los que resumen Yoongu Kim y otros
+  en «A Case for Exploiting Subarray-Level Parallelism (SALP) in DRAM» (2012). El tamaño del módulo, de los
+  bancos y de las filas es el de los módulos de «Flipping Bits in Memory Without Accessing Them», del mismo
+  autor y otros (2014). De ahí salen también las 139 000 veces y las 64 milésimas de segundo.
+</p>
+<p>
+  Los electrones de un vaso lleno los cuenta Ulrich Drepper en «What Every Programmer Should Know About
+  Memory» (2007). El silicio se repite cada 0,543 nanómetros, según las constantes que publica CODATA.
 </p>

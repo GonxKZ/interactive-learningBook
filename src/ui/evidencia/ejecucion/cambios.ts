@@ -1,0 +1,397 @@
+/**
+ * Qué ha hecho cada línea: lo que cambia entre dos instantes seguidos y de dónde ha salido.
+ *
+ * Lo primero es comparar dos fotografías de la memoria. Lo segundo se deduce leyendo la línea: `linea.ts` dice
+ * qué puede escribir y en qué orden, `expresiones.ts` calcula e `impresion.ts` casa lo que sale por pantalla.
+ * Un origen solo se afirma si da lo que el depurador vio y no hay otra explicación.
+ */
+import type { DatoEnMemoria, InstanteDeEjecucion } from '#dominio/evidencia/evidencia.ts';
+import { mismoValor, trocear, valorDeDato } from './expresiones.ts';
+import type { Ambito, Fuente, Resultado, Simbolo } from './expresiones.ts';
+import { acabaEnSalto, datosImpresos, puedeEscribir } from './impresion.ts';
+import type { DatoImpreso } from './impresion.ts';
+import { cuadra, Linea } from './linea.ts';
+import type { Fase } from './linea.ts';
+import { destinoDe, esTexto, hiloActivo, indexar } from './memoria.ts';
+import type { Memoria } from './memoria.ts';
+import type { Tramo } from './reparto.ts';
+
+export type Origen =
+  /** Calculado con estos datos y estos números de la línea. Si es uno solo, es una copia. */
+  | { readonly clase: 'fuentes'; readonly fuentes: readonly Fuente[] }
+  /** La dirección de algo que ya estaba: `&x`. */
+  | { readonly clase: 'direccion'; readonly de: string }
+  /** La dirección de un bloque que acaba de nacer. */
+  | { readonly clase: 'reserva'; readonly bloque: string }
+  /** Lo ha escrito esta línea, y no se sabe más. */
+  | { readonly clase: 'linea' };
+
+export interface Escritura {
+  readonly id: string;
+  /** `null` si no tenía valor. */
+  readonly antes: DatoEnMemoria | null;
+  readonly despues: DatoEnMemoria;
+  /** En un texto, los bytes que han cambiado. En lo demás, vacío. */
+  readonly bytes: readonly number[];
+  readonly origen: Origen;
+}
+
+export interface Impresion {
+  /** Lo nuevo de la salida. */
+  readonly texto: string;
+  /** Los datos que se han escrito en ella y en qué posición de lo nuevo han quedado. */
+  readonly datos: readonly DatoImpreso[];
+}
+
+export interface Cambios {
+  /** La línea que se ha ejecutado, o `null` si no se sabe cuál. */
+  readonly linea: { readonly archivo: string; readonly numero: number } | null;
+  readonly escrituras: readonly Escritura[];
+  readonly marcosNuevos: readonly string[];
+  readonly marcosIdos: readonly string[];
+  readonly bloquesNuevos: readonly string[];
+  readonly bloquesLiberados: readonly string[];
+  readonly impresion: Impresion | null;
+  /** De dónde sale lo que ha devuelto la función que acaba de volver. */
+  readonly devuelto: readonly Fuente[];
+}
+
+/** El marco, el bloque o la región en que está lo que señala un puntero. */
+function contenedorDe(memoria: Memoria, apuntaA: string | null): string | null {
+  const destino = apuntaA === null ? null : destinoDe(memoria, apuntaA);
+  if (destino === null) return null;
+  return memoria.fichas.get(destino.id)?.contenedor.id ?? destino.id;
+}
+
+/** Cómo se guarda un byte de un texto en el que no ha escrito nadie. */
+export const SIN_ESCRIBIR = '__';
+
+function bytesDistintos(antes: string | null, despues: string | null): readonly number[] {
+  const cuantos = (despues?.length ?? 0) / 2;
+  const byteDe = (representacion: string | null, byte: number): string =>
+    representacion?.slice(byte * 2, byte * 2 + 2) ?? SIN_ESCRIBIR;
+  return Array.from({ length: cuantos }, (_, byte) => byte).filter(
+    (byte) => byteDe(antes, byte) !== byteDe(despues, byte),
+  );
+}
+
+function haCambiado(antes: DatoEnMemoria | undefined, despues: DatoEnMemoria): boolean {
+  if (despues.estado === 'sin-inicializar') return false;
+  if (antes === undefined || antes.estado === 'sin-inicializar') return true;
+  // Una dirección que no cambia puede pasar a señalar otra cosa: el bloque que malloc ha puesto ahí.
+  return antes.valor !== despues.valor || antes.representacion !== despues.representacion;
+}
+
+/** Lo que se entiende leyendo una línea suelta. En otros lenguajes, el orden y las reglas son otros. */
+const DE_C = /\.(?:c|h|cc|cpp|cxx|hh|hpp|hxx|ipp)$/iu;
+
+/** `cola<int>::meter(int)` se llama en el código `meter`. */
+const nombreCorto = (funcion: string): string =>
+  funcion
+    .replace(/\(.*$/u, '')
+    .replaceAll(/<[^<>]*>/gu, '')
+    .split('::')
+    .at(-1) ?? funcion;
+
+/** Los cambios de una ejecución entera. Cada paso se calcula la primera vez que se pide. */
+export class Historia {
+  readonly instantes: readonly InstanteDeEjecucion[];
+  readonly #lineas: ReadonlyMap<string, readonly string[]>;
+  readonly #calculados = new Map<number, Cambios>();
+  /** Las funciones que salen en alguna pila. */
+  readonly #propias: ReadonlySet<string>;
+
+  /** `fuentes` es el texto de cada archivo del ejemplo, por su nombre. */
+  constructor(instantes: readonly InstanteDeEjecucion[], fuentes: ReadonlyMap<string, string>) {
+    this.instantes = instantes;
+    this.#lineas = new Map([...fuentes].map(([archivo, texto]) => [archivo, texto.split(/\r?\n/u)]));
+    this.#propias = new Set(
+      instantes.flatMap(({ hilos }) =>
+        hilos.flatMap(({ pila }) => pila.map(({ funcion }) => nombreCorto(funcion))),
+      ),
+    );
+  }
+
+  memoria(indice: number): Memoria {
+    const instante = this.instantes[indice];
+    if (instante === undefined) throw new RangeError(`La ejecución no tiene un instante ${indice}`);
+    return indexar(instante);
+  }
+
+  textoDeLinea(archivo: string, numero: number): string {
+    return this.#lineas.get(archivo)?.[numero - 1] ?? '';
+  }
+
+  /** Lo que cambia del instante `indice` al siguiente. */
+  cambios(indice: number): Cambios {
+    let cambios = this.#calculados.get(indice);
+    if (cambios === undefined) {
+      cambios = this.#calcular(indice);
+      this.#calculados.set(indice, cambios);
+    }
+    return cambios;
+  }
+
+  #simbolos(indice: number): readonly Simbolo[] {
+    const instante = this.instantes[indice];
+    if (instante === undefined) return [];
+    const { archivo, linea } = hiloActivo(instante);
+    return linea === null || !DE_C.test(archivo) ? [] : trocear(this.textoDeLinea(archivo, linea));
+  }
+
+  /** La parada anterior de la misma llamada, o −1 si es la primera. */
+  #paradaAnterior(indice: number): number {
+    const marco = this.memoria(indice).activo?.id;
+    for (let k = indice - 1; marco !== undefined && k >= 0; k--) {
+      const memoria = this.memoria(k);
+      if (memoria.activo?.id === marco) return k;
+      if (!memoria.contenedores.has(marco)) return -1;
+    }
+    return -1;
+  }
+
+  /** Lo que ha dejado en el registro la última función, si la línea no la llama dos veces. */
+  #devuelto(indice: number, simbolos: readonly Simbolo[]): NonNullable<Ambito['devuelto']> | null {
+    const { devuelto } = this.memoria(indice).instante;
+    const valor = devuelto === undefined ? null : valorDeDato(devuelto);
+    if (devuelto === undefined || valor === null || indice === 0) return null;
+    const ido = this.memoria(indice - 1).contenedores.get(devuelto.marco);
+    if (ido?.clase !== 'marco') return null;
+    const funcion = nombreCorto(ido.marco.funcion);
+    const veces = simbolos.filter(
+      ({ clase, texto }, lugar) =>
+        clase === 'nombre' && texto === funcion && simbolos[lugar + 1]?.texto === '(',
+    ).length;
+    return veces === 1 ? { funcion, valor } : null;
+  }
+
+  /** La línea que se ejecuta en un paso, con la memoria de antes y la de después. */
+  #linea(indice: number): Linea {
+    const simbolos = this.#simbolos(indice);
+    const memoria = this.memoria(indice);
+    const devuelto = this.#devuelto(indice, simbolos);
+    const antes = { memoria, marco: memoria.activo?.id ?? '', devuelto };
+    return new Linea({
+      simbolos,
+      antes,
+      despues: { ...antes, memoria: this.memoria(indice + 1) },
+      propias: this.#propias,
+      fase: this.#fase(indice, simbolos),
+      alEmpezar: this.#aMedias(indice) ? this.memoria(Math.max(0, this.#paradaAnterior(indice))) : null,
+    });
+  }
+
+  /** El paso empieza en mitad de una línea, porque vuelve de una función a la que ha llamado. */
+  #aMedias(indice: number): boolean {
+    if (indice === 0) return false;
+    const marco = this.memoria(indice).activo?.id;
+    const previo = this.memoria(indice - 1).activo?.id;
+    return marco !== previo && this.#paradaAnterior(indice) >= 0;
+  }
+
+  /** Si a un `for` se llega de fuera o de dar una vuelta. Lo dice la última línea por la que se pasó. */
+  #fase(indice: number, simbolos: readonly Simbolo[]): Fase {
+    const { archivo, linea } = hiloActivo(this.memoria(indice).instante);
+    if (linea === null || !simbolos.some(({ clase, texto }) => clase === 'nombre' && texto === 'for')) {
+      return 'no-se-sabe';
+    }
+    const fin = this.#finDelBucle(archivo, linea);
+    for (let k = this.#paradaAnterior(indice); k >= 0; k = this.#paradaAnterior(k)) {
+      const previa = hiloActivo(this.memoria(k).instante).linea;
+      if (previa === linea) continue;
+      if (previa === null || fin === null) return 'no-se-sabe';
+      return previa > linea && previa <= fin ? 'vuelve' : 'entra';
+    }
+    return 'no-se-sabe';
+  }
+
+  /** La última línea del cuerpo del bucle que se abre en una. */
+  #finDelBucle(archivo: string, numero: number): number | null {
+    const lineas = this.#lineas.get(archivo) ?? [];
+    let abiertos = 0;
+    let enCabecera = true;
+    let acabado: number | null = null;
+    for (let actual = numero; actual <= lineas.length; actual++) {
+      const simbolos = trocear(this.textoDeLinea(archivo, actual));
+      for (const [lugar, { clase, texto }] of simbolos.entries()) {
+        if (actual === numero && lugar < simbolos.findIndex((simbolo) => simbolo.texto === 'for')) continue;
+        // Detrás de un `if` sin llaves puede venir su `else`, que también es del bucle.
+        if (acabado !== null && texto !== 'else') return acabado;
+        acabado = null;
+        if (clase !== 'signo') continue;
+        if (['(', '[', '{'].includes(texto)) abiertos++;
+        if ([')', ']', '}'].includes(texto)) abiertos--;
+        if (abiertos < 0) return null;
+        if (enCabecera) {
+          enCabecera = !(texto === ')' && abiertos === 0);
+          continue;
+        }
+        if (abiertos === 0 && (texto === ';' || texto === '}')) acabado = actual;
+      }
+    }
+    return acabado;
+  }
+
+  #calcular(indice: number): Cambios {
+    const antes = this.memoria(indice);
+    const despues = this.memoria(indice + 1);
+    const hilo = hiloActivo(antes.instante);
+    const linea = this.#linea(indice);
+
+    const marcosNuevos = this.#soloEn(despues, antes, 'marco');
+    const bloquesNuevos = this.#soloEn(despues, antes, 'bloque');
+    const argumentos = this.#argumentos(linea, marcosNuevos, despues);
+    const escrituras: Escritura[] = [];
+    for (const { dato, contenedor } of despues.fichas.values()) {
+      if (dato.partes.length > 0) continue;
+      const previo = antes.fichas.get(dato.id)?.dato;
+      if (!haCambiado(previo, dato)) continue;
+      // Lo global que solo ahora se ve (una cadena literal a la que apunta alguien) ya estaba ahí.
+      if (previo === undefined && contenedor.clase === 'region') continue;
+      const conValor = previo !== undefined && previo.estado !== 'sin-inicializar' ? previo : null;
+      const bytes = esTexto(dato)
+        ? bytesDistintos(conValor?.representacion ?? null, dato.representacion)
+        : [];
+      const apuntado = contenedorDe(despues, dato.apuntaA);
+      const origen: Origen =
+        apuntado !== null && bloquesNuevos.includes(apuntado)
+          ? { clase: 'reserva', bloque: apuntado }
+          : (this.#aOrigen(
+              contenedor.clase === 'marco' && marcosNuevos.includes(contenedor.id)
+                ? (argumentos.get(dato.id) ?? null)
+                : this.#origenEn(linea, dato, bytes, conValor === null),
+            ) ?? { clase: 'linea' });
+      escrituras.push({ id: dato.id, antes: conValor, despues: dato, bytes, origen });
+    }
+    return {
+      linea: hilo.linea === null ? null : { archivo: hilo.archivo, numero: hilo.linea },
+      escrituras,
+      marcosNuevos,
+      marcosIdos: this.#soloEn(antes, despues, 'marco'),
+      bloquesNuevos,
+      bloquesLiberados: despues.instante.dinamica
+        .filter(({ id, estado }) => {
+          const previo = antes.contenedores.get(id);
+          return estado === 'liberado' && previo?.clase === 'bloque' && previo.bloque.estado === 'reservado';
+        })
+        .map(({ id }) => id),
+      impresion: this.#impresion(indice, linea, marcosNuevos.length === 0),
+      devuelto: this.#fuentesDeLoDevuelto(indice + 1),
+    };
+  }
+
+  #soloEn(donde: Memoria, ausente: Memoria, clase: 'marco' | 'bloque'): readonly string[] {
+    return [...donde.contenedores.values()]
+      .filter((contenedor) => contenedor.clase === clase && !ausente.contenedores.has(contenedor.id))
+      .map(({ id }) => id);
+  }
+
+  #aOrigen(resultado: Resultado | null): Origen | null {
+    if (resultado === null) return null;
+    const { valor, fuentes, direccion } = resultado;
+    if (direccion !== true && fuentes.length > 0) return { clase: 'fuentes', fuentes };
+    return valor.clase === 'puntero' && valor.apuntaA !== null
+      ? { clase: 'direccion', de: valor.apuntaA }
+      : null;
+  }
+
+  /** De un texto en el que cambia un solo byte se busca quién ha escrito ese byte. */
+  #origenEn(
+    linea: Linea,
+    dato: DatoEnMemoria,
+    bytes: readonly number[],
+    sinValor: boolean,
+  ): Resultado | null {
+    const [byte] = bytes;
+    const entero = linea.origenDe(dato.id, dato, sinValor);
+    if (entero !== null || !esTexto(dato) || bytes.length !== 1 || byte === undefined) return entero;
+    const crudo = Number.parseInt(dato.representacion?.slice(byte * 2, byte * 2 + 2) ?? '', 16);
+    const caracter = { ...dato, tipo: 'char', bytes: 1, valor: String(crudo > 127 ? crudo - 256 : crudo) };
+    return linea.origenDe(`${dato.id}[${byte}]`, caracter, sinValor);
+  }
+
+  /**
+   * De dónde sale cada parámetro de la función a la que se acaba de entrar. Si la línea la llama varias veces,
+   * se descartan las llamadas que no darían esos valores, y las que quedan tienen que decir lo mismo.
+   */
+  #argumentos(
+    linea: Linea,
+    nuevos: readonly string[],
+    despues: Memoria,
+  ): ReadonlyMap<string, Resultado | null> {
+    const contenedor = despues.contenedores.get(nuevos[0] ?? '');
+    if (contenedor?.clase !== 'marco') return new Map();
+    const { funcion, datos } = contenedor.marco;
+    const parametros = datos.filter(({ nombre }) => nombre !== 'this');
+    const posibles = linea
+      .llamadas()
+      .filter((llamada) => llamada.funcion === nombreCorto(funcion))
+      .map(({ argumentos }) =>
+        argumentos.map((argumento: Tramo, lugar) => {
+          const parametro = parametros[lugar];
+          const resultado = linea.evaluarAlEntrar(argumento, argumentos)?.resultado ?? null;
+          const como =
+            parametro === undefined || resultado === null
+              ? 'puede'
+              : cuadra(despues, resultado.valor, parametro);
+          return { id: parametro?.id ?? '', resultado: como === 'si' ? resultado : null, como };
+        }),
+      )
+      .filter((argumentos) => argumentos.every(({ como }) => como !== 'no'));
+    const [primera = [], ...otras] = posibles;
+    return new Map(
+      primera.map(({ id, resultado }, lugar) => {
+        const coinciden = otras.every(
+          (otra) => JSON.stringify(otra[lugar]?.resultado) === JSON.stringify(resultado),
+        );
+        return [id, coinciden ? resultado : null];
+      }),
+    );
+  }
+
+  #impresion(indice: number, linea: Linea, hastaElFinal: boolean): Impresion | null {
+    const previa = this.instantes[indice]?.salida ?? '';
+    const salida = this.instantes[indice + 1]?.salida ?? '';
+    if (salida === previa || !salida.startsWith(previa)) return null;
+    const texto = salida.slice(previa.length);
+    const situacion = {
+      desdeElPrincipio: !this.#aMedias(indice),
+      hastaElFinal,
+      pendiente: this.#quedaPorVer(indice),
+    };
+    return { texto, datos: datosImpresos(linea, texto, situacion) };
+  }
+
+  /** En un terminal, lo que se escribe no se ve hasta que hay un salto de línea. */
+  #quedaPorVer(indice: number): boolean {
+    const visto = (k: number): string => this.instantes[k]?.salida ?? '';
+    // Si se ha visto media línea, es que no se guarda nada.
+    if (visto(indice) !== '' && !visto(indice).endsWith('\n')) return false;
+    for (let k = indice - 1; k >= 0; k--) {
+      const linea = this.#linea(k);
+      if (!puedeEscribir(linea)) continue;
+      return visto(k) === visto(k + 1) || !acabaEnSalto(linea);
+    }
+    return false;
+  }
+
+  /** Lo que se leyó para calcular lo devuelto: se busca hacia atrás el `return` de ese marco. */
+  #fuentesDeLoDevuelto(indice: number): readonly Fuente[] {
+    const devuelto = this.instantes[indice]?.devuelto;
+    const esperado = devuelto === undefined ? null : valorDeDato(devuelto);
+    if (devuelto === undefined || esperado === null) return [];
+    for (let k = indice - 1; k >= 0; k--) {
+      const memoria = this.memoria(k);
+      if (!memoria.contenedores.has(devuelto.marco)) return [];
+      if (memoria.activo?.id !== devuelto.marco) continue;
+      const simbolos = this.#simbolos(k);
+      // La llave que cierra la función es la última parada; la de antes es la del `return`.
+      if (simbolos.length > 0 && simbolos.every(({ texto }) => texto === '}')) continue;
+      const linea = this.#linea(k);
+      const retorno = linea.retorno();
+      const resultado = retorno === null ? null : (linea.evaluar(retorno)?.resultado ?? null);
+      return resultado !== null && mismoValor(memoria, resultado.valor, esperado) ? resultado.fuentes : [];
+    }
+    return [];
+  }
+}

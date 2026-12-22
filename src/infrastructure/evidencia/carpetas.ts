@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import { ARCHIVOS_DE_EVIDENCIA, defectosDeEjemplo } from '#dominio/evidencia/defectos.ts';
 import type { CarpetaDeEjemplo, Guardado } from '#dominio/evidencia/defectos.ts';
+import { enAhorro } from '#dominio/evidencia/evidencia.ts';
 import type { HuellaDeArchivo, HuellasDeFuentes, ManifiestoDeEjemplo } from '#dominio/evidencia/evidencia.ts';
 import { jsonCanonico, materialDeHuella, queSeEjecuta } from '#dominio/evidencia/huella.ts';
 import { leerManifiesto, leerResultado } from './esquemas.ts';
@@ -204,4 +205,22 @@ export async function revisarEjemplos(
     problemas.push(...defectos.map((defecto) => `ejemplos/${id}: ${defecto}`));
   }
   return problemas;
+}
+
+/** Los resultados que se tomaron con el procesador en ahorro de energía: valen, pero sus tiempos no. */
+export async function medidasEnAhorro(raiz: string): Promise<readonly string[]> {
+  const avisos: string[] = [];
+  for (const id of (await buscarEjemplos(raiz)).ejemplos) {
+    const lectura = await leerEjemplo(raiz, id);
+    const estado =
+      lectura.bien && lectura.carpeta.resultado.estado === 'leido'
+        ? lectura.carpeta.resultado.valor.estado
+        : undefined;
+    if (estado === undefined || !enAhorro(estado)) continue;
+    const frecuencia = estado.megahercios === null ? '' : `, a ${String(estado.megahercios)} MHz como mucho`;
+    avisos.push(
+      `ejemplos/${id}: se ejecutó en ahorro de energía («${String(estado.perfil)}»${frecuencia}). Si enseña tiempos, repítelo con el perfil normal: «pnpm ejemplos ${id} --forzar»`,
+    );
+  }
+  return avisos;
 }

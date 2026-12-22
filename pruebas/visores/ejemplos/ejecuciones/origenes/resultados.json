@@ -1,0 +1,18 @@
+{
+  "id": "ejecuciones/origenes",
+  "huella": "81c4087a31e85c6ed5dd94f47ddcfb2f89604dc07be904a989691ebac5a0e948",
+  "ejecutado": "2026-12-22T00:26:08.686Z",
+  "herramientas": {
+    "g++": "15.2.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++20 -Wall -Wextra -g -O0 origenes.cpp -o origenes && ./origenes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Paso 1: 1\n1 de 1\n1% de 1\n",
+      "errores": ""
+    }
+  ]
+}

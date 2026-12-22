@@ -1,0 +1,33 @@
+{
+  "id": "leer-ensamblador/anchos",
+  "huella": "df39d54cae8be438b273f40ffcaae4faafca306d5364fe3e713e1c9b4db010e7",
+  "huellas": {
+    "manifiesto": "a73598a362e76676b649bc09a82f2adffe992e6126408c6c42b9ee2ae5825baa",
+    "archivos": [
+      {
+        "nombre": "anchos.s",
+        "huella": "956ca24014202ba802c7b877f067741e3dde96f03311bd2414fcb22b7a7ec463"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "837ba5e4c4a0c375be2a3fee0465c9fa7597610735c1420e6400f3809ac18673"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:51.190Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra principal.c anchos.s -Wa,--noexecstack -o anchos && ./anchos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al:  ffffffffffffff00\nax:  ffffffffffff0000\neax: 0000000000000000\n",
+      "errores": ""
+    }
+  ]
+}

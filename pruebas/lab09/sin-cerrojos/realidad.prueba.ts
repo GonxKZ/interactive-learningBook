@@ -21,6 +21,13 @@ describe('todas las maneras de intercalar tres hilos con dos operaciones cada un
     })
     .parse(leer('exploracion.json'));
 
+  it('están las tres estructuras con las seis maneras, menos el contador en lo publicado', () => {
+    const nombres = recorridos.map(({ estructura, recuperacion }) => `${estructura}-${recuperacion}`);
+    expect(new Set(nombres).size).toBe(17);
+    expect(nombres).toHaveLength(17);
+    expect(nombres).not.toContain('publicado-contador');
+  });
+
   it.each(recorridos.filter(({ recuperacion }) => recuperacion !== 'inmediata'))(
     '$estructura con $recuperacion: se han mirado todas y no falla nada',
     ({ recuperacion, enteros, fallos }) => {

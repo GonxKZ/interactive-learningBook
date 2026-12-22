@@ -4,7 +4,8 @@
  *
  *   node pruebas/lab09/sin-cerrojos/ejecutar.ts [--operaciones 4000000] [--hilos 4]
  *
- * Con cada manera de esperar no se pierde ni se repite nada, y ni AddressSanitizer ni ThreadSanitizer avisan.
+ * Con cada manera de esperar no se pierde ni se repite nada, y ni AddressSanitizer ni ThreadSanitizer avisan. Al
+ * final se borra todo, así que AddressSanitizer avisaría también de un nodo que se hubiera quedado sin dueño.
  * Liberando en el acto, AddressSanitizer tiene que avisar. La historia de `todo-parece-igual` se repite con la
  * memoria que da `malloc`, sin nada preparado. Y el código que enseña la mesa, línea a línea, se compila y se
  * ejecuta también (`generar.ts`).
@@ -58,7 +59,8 @@ const lanzar = (binario: string, ...argumentos: readonly string[]) =>
   spawnSync(binario, argumentos, { encoding: 'utf8', timeout: 280_000, maxBuffer: 2 ** 26 });
 const avisa = (binario: string, que: string, argumentos: readonly string[]): boolean => {
   const { stderr, status } = lanzar(binario, ...argumentos);
-  if (status !== 0 && !stderr.includes(que))
+  // Liberando en el acto pueden avisar antes de otra cosa, como un nodo al que ya no llega nadie.
+  if (status !== 0 && !stderr.includes('Sanitizer'))
     throw new Error(`${argumentos.join(' ')}: ${stderr.slice(0, 500)}`);
   return stderr.includes(que);
 };

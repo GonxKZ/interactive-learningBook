@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <string>
 #include <thread>
+#include <type_traits>
 #include <vector>
 
 constexpr int MAXIMO_DE_HILOS = 16;
@@ -51,9 +52,13 @@ struct ConDirecciones {
   static bool anotar(int, Puntero, const std::atomic<Puntero>&, Puntero) { return true; }
   static void soltar() {}
   static void acabar() {}
+  static void entreLeerYSeguir() {}
 };
 
 struct Inmediata : ConDirecciones {
+  // Entre leer un puntero y seguirlo hay un par de instrucciones, y ahí es donde otro hilo puede borrar el nodo.
+  // Ceder el procesador en ese sitio no cambia lo que puede pasar: hace que pase en segundos y no en horas.
+  static void entreLeerYSeguir() { std::this_thread::yield(); }
   static void retirar(Nodo* n) { delete n; }
 };
 
@@ -179,6 +184,7 @@ struct Pila {
       Nodo* n = R::seguir(viejo);
       if (n == nullptr) { R::soltar(); R::salir(); return false; }
       if (!R::anotar(0, viejo, cabeza, viejo)) continue;
+      R::entreLeerYSeguir();
       Puntero sig = n->sig.load();
       if (!cabeza.compare_exchange_strong(viejo, R::marcar(R::seguir(sig), viejo))) { repetidos.fetch_add(1); continue; }
       v = n->valor.load();
@@ -226,6 +232,7 @@ struct Cola {
       if (!R::anotar(0, viejo, cabeza, viejo)) continue;
       Puntero ultimo = final.load();
       Nodo* n = R::seguir(viejo);
+      R::entreLeerYSeguir();
       Puntero sig = n->sig.load();
       if (!R::anotar(1, sig, cabeza, viejo) || cabeza.load() != viejo) continue;
       Nodo* detras = R::seguir(sig);
@@ -275,6 +282,9 @@ static int probar(long operaciones, bool esCola) {
     R::acabar();
   });
   for (std::thread& uno : todos) uno.join();
+  // En la cola queda siempre un nodo, el que ya se sacó. Con todo devuelto, un nodo perdido sería una fuga.
+  if constexpr (!std::is_same_v<R, Contador>) delete R::seguir(e->cabeza.load());
+  delete e;
   const long total = operaciones / hilos * hilos;
   std::vector<char> visto(total, 0);
   long fuera = 0, dobles = 0, salidos = 0;
@@ -311,6 +321,7 @@ static int probarPublicado(long operaciones) {
       Puntero p = actual.load();
       while (!R::anotar(0, p, actual, p)) p = actual.load();
       Nodo* n = R::seguir(p);
+      R::entreLeerYSeguir();
       const long v = n->valor.load();
       if (n->sig.load() != ~static_cast<Puntero>(v)) rotas.fetch_add(1);
       R::soltar();

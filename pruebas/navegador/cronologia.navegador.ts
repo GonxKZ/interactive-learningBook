@@ -72,6 +72,24 @@ test('se despliega al llegar a ella y no mueve el resto de la página', async ({
   await expect.poll(animadas).toBe(0);
 });
 
+test('mientras se despliega no ensancha la página en un teléfono', async ({ page }) => {
+  for (const ancho of [320, 390, 768]) {
+    await abrir(page, ancho);
+    const sobras = await page.evaluate(async () => {
+      const tira = document.querySelector('ed-cronologia:last-of-type');
+      tira?.scrollIntoView();
+      while (tira?.getAnimations({ subtree: true }).length === 0) await new Promise(requestAnimationFrame);
+      const animaciones = document.getAnimations();
+      for (const una of animaciones) una.pause();
+      return [0, 60, 120, 200, 320, 480].map((momento) => {
+        for (const una of animaciones) una.currentTime = momento;
+        return document.documentElement.scrollWidth - innerWidth;
+      });
+    });
+    expect(Math.max(...sobras), `a ${String(ancho)} px`).toBeLessThanOrEqual(0);
+  }
+});
+
 test('con movimiento reducido está desplegada desde el principio', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrir(page, 1024);

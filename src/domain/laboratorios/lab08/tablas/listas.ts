@@ -76,7 +76,7 @@ export const listas: Manera = {
     if (g.cabecera().n >= maximoDe(forma, g.cabecera().tabla.capacidad)) crecer(g, forma, traslado(forma));
     const { tabla, n, libres } = g.cabecera();
     const cubo = sitioDe(forma, tabla, clave);
-    const nodo = reservar(g, NODO);
+    const nodo = reservar(g, forma, NODO);
     const siguiente = g.leer(direccionDeCasilla(tabla, cubo), CASILLA);
     g.escribir(nodo, CASILLA, siguiente);
     g.escribir(nodo + CLAVE_DE_NODO, CASILLA, clave);
@@ -92,7 +92,7 @@ export const listas: Manera = {
     const { tabla, n, libres } = g.cabecera();
     const siguiente = g.leer(nodo, CASILLA);
     g.escribir(anterior ?? direccionDeCasilla(tabla, cubo), CASILLA, siguiente);
-    devolver(g, nodo);
+    devolver(g, forma, nodo);
     g.ponerCabecera({ n: n - 1, libres: libres + 1 });
     g.paso({ tipo: 'descuelga-nodo', clave, cubo, nodo, anterior, siguiente });
     return true;

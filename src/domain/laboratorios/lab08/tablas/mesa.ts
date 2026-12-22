@@ -13,7 +13,7 @@ export const mesaDeTablas: MesaDeTablas = {
       'Una tabla con listas enlazadas y tres que guardan las claves en sus propias casillas: con bytes de control, como las de Abseil, con sondeo lineal y con Robin Hood.',
     representa: [
       'Cada lectura y cada escritura del programa equivalente en C++, en el mismo orden y en los mismos bytes.',
-      'Dónde deja el `malloc` de glibc 2.43 los arrays y los nodos, también cuando el montón ya se ha usado.',
+      'Dónde deja el `malloc` de glibc 2.43 los arrays y los nodos, también cuando el montón ya se ha usado. Lo primero que da empieza a 16 bytes del principio de una línea, y se puede cambiar a 0, 32 o 48.',
       'Los bytes de control con siete bits de la huella, la comparación de dieciséis a la vez, las lápidas y el límite de siete octavos.',
       'El crecimiento entero: la tabla nueva, el traslado de cada clave y la devolución de la vieja.',
       'Una caché de un nivel con LRU, la del laboratorio de microarquitectura, por la que pasan todos los accesos.',

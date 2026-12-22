@@ -103,6 +103,7 @@ test.prop(
       deUnVistazo: fc.boolean(),
       bitsDeEtiqueta: fc.integer({ min: 0, max: 7 }),
       montonUsado: fc.boolean(),
+      principio: fc.constantFrom(0, 16, 32, 48),
     }),
     fc
       .constantFrom(12, 60, 400)

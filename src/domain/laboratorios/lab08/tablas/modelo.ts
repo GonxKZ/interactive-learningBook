@@ -5,7 +5,14 @@
  * Todo lo que guardan está en la memoria, en las direcciones que da el asignador. Lo que un programa
  * llevaría en registros (dónde empiezan los arrays, cuántas claves hay) va aparte, en la cabecera.
  */
-import { MONTON_NUEVO, liberar, pedir } from '../comun/asignador.ts';
+import {
+  MONTON_NUEVO,
+  direccionEnElMonton,
+  liberar,
+  normalizarPrincipio,
+  pedir,
+  posicionEnElMonton,
+} from '../comun/asignador.ts';
 import type { Monton } from '../comun/asignador.ts';
 import { mezclar } from '../comun/celdas.ts';
 import type { ConMemoria, Grabadora, Memoria } from '../comun/grabadora.ts';
@@ -33,6 +40,8 @@ export interface Forma {
   readonly bitsDeEtiqueta: number;
   /** Si el montón ya lo ha usado antes otra parte del programa. */
   readonly montonUsado: boolean;
+  /** A cuántos bytes del principio de una línea empieza el montón: véase `normalizarPrincipio`. */
+  readonly principio: number;
 }
 
 export interface Tabla {
@@ -63,8 +72,6 @@ export type Operacion =
   | { readonly tipo: 'buscar'; readonly clave: number }
   | { readonly tipo: 'quitar'; readonly clave: number };
 
-/** Dónde empieza el montón de la mesa. */
-export const BASE = 0x1_0000;
 export const GRUPO = 16;
 /** Lo que ocupa una casilla o un cubo: una clave de 64 bits o un puntero. */
 export const CASILLA = 8;
@@ -102,6 +109,7 @@ export function normalizar(forma: Forma): Forma {
     semilla: enteroEntre(forma.semilla, 0, CLAVE_MAXIMA),
     borrado: suyos.includes(borrado) ? borrado : (suyos[0] ?? 'desplazar'),
     bitsDeEtiqueta: enteroEntre(forma.bitsDeEtiqueta, 0, 7),
+    principio: normalizarPrincipio(forma.principio),
   };
 }
 
@@ -134,14 +142,22 @@ export const distancia = (forma: Forma, tabla: Tabla, clave: number, casilla: nu
 type GrabadoraDeTabla = Grabadora<unknown, Cabecera>;
 
 /** `malloc`: apunta el sitio en el montón y devuelve la dirección. */
-export function reservar(g: Pick<GrabadoraDeTabla, 'cabecera' | 'ponerCabecera'>, bytes: number): number {
+export function reservar(
+  g: Pick<GrabadoraDeTabla, 'cabecera' | 'ponerCabecera'>,
+  { principio }: Forma,
+  bytes: number,
+): number {
   const { monton, posicion } = pedir(g.cabecera().monton, bytes);
   g.ponerCabecera({ monton });
-  return BASE + posicion;
+  return direccionEnElMonton(principio, posicion);
 }
 
-export function devolver(g: Pick<GrabadoraDeTabla, 'cabecera' | 'ponerCabecera'>, direccion: number): void {
-  g.ponerCabecera({ monton: liberar(g.cabecera().monton, direccion - BASE) });
+export function devolver(
+  g: Pick<GrabadoraDeTabla, 'cabecera' | 'ponerCabecera'>,
+  { principio }: Forma,
+  direccion: number,
+): void {
+  g.ponerCabecera({ monton: liberar(g.cabecera().monton, posicionEnElMonton(principio, direccion)) });
 }
 
 /** Lo que hay que pedir para una tabla de `capacidad` casillas, con sus bytes de control delante. */
@@ -183,7 +199,7 @@ export function iniciarTabla(forma: Forma): EstadoDeTabla {
     forma.montonUsado ? usarMonton(MONTON_NUEVO) : MONTON_NUEVO,
     bytesDeTabla(forma, capacidad),
   );
-  const tabla = tablaEn(forma, capacidad, BASE + posicion);
+  const tabla = tablaEn(forma, capacidad, direccionEnElMonton(forma.principio, posicion));
   const memoria: Record<string, number> = {};
   for (let casilla = 0; casilla < capacidad; casilla += 1) {
     if (tabla.control === null)

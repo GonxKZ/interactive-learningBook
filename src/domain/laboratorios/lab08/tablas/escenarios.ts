@@ -17,6 +17,7 @@ const CON_CONTROL: Configuracion = {
   deUnVistazo: true,
   bitsDeEtiqueta: 7,
   montonUsado: false,
+  principio: 16,
   inicial: [],
   programa: [],
   geometria: L1D_ZEN4,

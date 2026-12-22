@@ -37,7 +37,7 @@ export function crecer(g: GrabadoraDeTabla, forma: Forma, { tanda, limpiar, muda
   const capacidad = bastaLimpiar ? antes : Math.min(CAPACIDAD_MAXIMA, 2 * antes);
   const bytes = bytesDeTabla(forma, capacidad);
   const que = forma.estrategia === 'listas' ? 'cubos' : 'casillas';
-  const tabla = tablaEn(forma, capacidad, reservar(g, bytes));
+  const tabla = tablaEn(forma, capacidad, reservar(g, forma, bytes));
   limpiar(g, tabla);
   g.ponerCabecera({ tabla, vieja, libres: maximoDe(forma, capacidad) });
   g.paso({ tipo: 'pide-tabla', que, antes, capacidad, bytes, n });
@@ -47,7 +47,7 @@ export function crecer(g: GrabadoraDeTabla, forma: Forma, { tanda, limpiar, muda
     g.ponerCabecera({ libres: g.cabecera().libres - claves.length });
     g.paso({ tipo: 'muda', que, desde, hasta: hasta - 1, claves });
   }
-  devolver(g, principioDe(vieja));
+  devolver(g, forma, principioDe(vieja));
   g.ponerCabecera({ vieja: null });
   g.paso({ tipo: 'suelta-vieja', que, capacidad: antes });
 }

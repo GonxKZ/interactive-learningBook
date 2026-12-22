@@ -16,6 +16,7 @@
  * 16 bytes después de donde empieza el trozo. `pruebas/lab08/asignador` lo compara con el `malloc` de
  * verdad.
  */
+import { enteroEntre } from './numeros.ts';
 
 type Lista = readonly number[];
 type PorPosicion = Readonly<Record<string, number>>;
@@ -23,8 +24,11 @@ type PorPosicion = Readonly<Record<string, number>>;
 export interface Monton {
   /** Dónde empieza lo que nadie ha usado nunca. */
   readonly cima: number;
-  /** Lo que mide cada trozo pedido y sin liberar, por su posición. */
-  readonly enUso: PorPosicion;
+  /**
+   * Lo que mide cada trozo pedido y sin liberar, por su posición. Van por páginas para no copiarlos todos
+   * cada vez que cambia uno: véase `trozosEnUso`.
+   */
+  readonly enUso: Readonly<Record<string, PorPosicion>>;
   /** La caché del hilo, por tamaño. El último que entró es el primero que sale. */
   readonly recientes: Readonly<Record<string, Lista>>;
   /** Lo que mide cada trozo libre que no está en la caché del hilo. */
@@ -57,6 +61,24 @@ export const MONTON_NUEVO: Monton = {
   porOrdenar: [],
   resto: null,
 };
+
+/** Dónde empieza el montón de las mesas. */
+export const BASE = 0x1_0000;
+const LINEA = 64;
+/** `malloc` solo promete direcciones múltiplo de 16. */
+const ALINEACION = 16;
+
+/**
+ * A cuántos bytes del principio de una línea de caché cae lo primero que da `malloc`: 0, 16, 32 o 48. Un
+ * programa no lo elige, y de eso depende qué queda a caballo entre dos líneas.
+ */
+export const normalizarPrincipio = (principio: number): number =>
+  Math.floor(enteroEntre(principio, 0, LINEA - 1) / ALINEACION) * ALINEACION;
+
+export const direccionEnElMonton = (principio: number, posicion: number): number =>
+  BASE + principio + posicion - CABECERA;
+export const posicionEnElMonton = (principio: number, direccion: number): number =>
+  direccion - BASE - principio + CABECERA;
 
 /** Lo que ocupa de verdad un trozo de `bytes`: con 8 de cabecera y redondeado a 16. */
 export const trozoDe = (bytes: number): number => Math.max(TROZO_MINIMO, Math.ceil((bytes + 8) / 16) * 16);
@@ -116,10 +138,18 @@ export interface Entrega {
   readonly posicion: number;
 }
 
-const entregar = (monton: Monton, posicion: number, trozo: number): Entrega => ({
-  monton: { ...monton, enUso: { ...monton.enUso, [posicion]: trozo } },
-  posicion,
-});
+const PAGINA = 1024;
+const paginaDe = (posicion: number): number => Math.floor(posicion / PAGINA);
+
+/** Los trozos pedidos y sin liberar: lo que mide cada uno, por su posición. */
+export const trozosEnUso = ({ enUso }: Monton): PorPosicion =>
+  Object.fromEntries(Object.values(enUso).flatMap((pagina) => Object.entries(pagina)));
+
+function entregar(monton: Monton, posicion: number, trozo: number): Entrega {
+  const pagina = paginaDe(posicion);
+  const suya = { ...monton.enUso[pagina], [posicion]: trozo };
+  return { monton: { ...monton, enUso: { ...monton.enUso, [pagina]: suya } }, posicion };
+}
 
 /** Entrega el principio de un trozo libre y deja el resto por ordenar, si da para otro. */
 function cortar(monton: Monton, posicion: number, trozo: number, apuntarResto: boolean): Entrega {
@@ -229,9 +259,11 @@ export function pedir(monton: Monton, bytes: number): Entrega {
 
 /** `free` de lo que hay en una posición. Lo que no se ha pedido no se puede liberar: se queda igual. */
 export function liberar(monton: Monton, posicion: number): Monton {
-  const trozo = monton.enUso[posicion];
+  const pagina = paginaDe(posicion);
+  const suyos = monton.enUso[pagina] ?? {};
+  const trozo = suyos[posicion];
   if (trozo === undefined) return monton;
-  let actual: Monton = { ...monton, enUso: sin(monton.enUso, posicion) };
+  let actual: Monton = { ...monton, enUso: { ...monton.enUso, [pagina]: sin(suyos, posicion) } };
   if (cabeReciente(actual, trozo)) return guardarReciente(actual, posicion, trozo);
   let [desde, suya] = [posicion, trozo];
   const anterior = Object.entries(actual.libres).find(([otro, mide]) => Number(otro) + mide === posicion);

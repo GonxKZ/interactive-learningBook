@@ -84,6 +84,7 @@ export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atribu
     resalta: opcional(),
     llamadas: opcional('lista'),
     compara: opcional(),
+    sinDesenlace: opcional('logico'),
   },
   Comparativa: { id: opcional(), titulo: obligatorio() },
   Cronologia: { hitos: obligatorio('lista') },

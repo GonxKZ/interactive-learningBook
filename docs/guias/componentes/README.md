@@ -163,7 +163,7 @@ Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
 
 ## Código y evidencia
 
-### `<Codigo ejemplo archivo region? resalta?>` y `<Salida ejemplo paso?>`
+### `<Codigo ejemplo archivo region? resalta? sinDesenlace?>` y `<Salida ejemplo paso?>`
 
 Código de `ejemplos/` y lo que produjo al ejecutarlo. Las regiones se marcan en el código con comentarios `// region: nombre` y `// endregion`.
 

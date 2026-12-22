@@ -1,0 +1,424 @@
+@layer componentes {
+  /*
+   * El tiempo va de izquierda a derecha y cada calle es de uno. El instante que se está viendo sale de `--paso`, así
+   * que el papel se destapa poco a poco y también hacia atrás.
+   */
+  .crono {
+    --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
+    --instante: calc(var(--antes) + (var(--ahora) - var(--antes)) * var(--parte));
+    /* 40 unidades a lo ancho, y 5 en blanco cuando la historia ya no cabe. */
+    --principio: max(0, var(--instante) - 35);
+    --rotulos: 5.5rem;
+    --ultimo-numero: 37;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--e1);
+    font-size: var(--cuerpo-nota);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .crono p,
+  .crono ul {
+    margin: 0;
+    padding: 0;
+  }
+
+  .crono i {
+    font-style: normal;
+  }
+
+  /* — Los rótulos ————————————————————————————————————————————————————————— */
+
+  .crono-titulo {
+    display: flex;
+    justify-content: space-between;
+    inline-size: var(--rotulos);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .crono-titulo span {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    font-weight: var(--peso-normal);
+  }
+
+  .crono-nvic {
+    display: grid;
+    gap: var(--e1);
+    padding-block-end: var(--e1);
+  }
+
+  .crono-fila,
+  .crono-pila,
+  .crono-eje {
+    display: grid;
+    grid-template-columns: var(--rotulos) minmax(0, 1fr);
+    column-gap: var(--e2);
+    align-items: center;
+  }
+
+  .crono-fila {
+    min-block-size: 2.375rem;
+  }
+
+  .crono-eje .crono-pista {
+    grid-column: 2;
+  }
+
+  .crono-rotulo {
+    display: grid;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  .crono-rotulo b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .crono-segundo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+  }
+
+  /* Una casilla del chip, con lo que hay en ella. Llena es un 1. */
+  .crono-bit {
+    display: inline-grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    border: var(--trazo) solid color-mix(in oklab, var(--acento) calc(var(--luz) * 100%), var(--linea-firme));
+    background: color-mix(in oklab, var(--acento) calc(var(--luz) * 100%), var(--papel));
+    /* Mientras la casilla cambia de color, el número nuevo no se ve. */
+    color: color-mix(in oklab, var(--acento) calc(var(--luz) * 100%), var(--tinta));
+    font-family: var(--letra-codigo);
+    line-height: 1;
+  }
+
+  .crono-bit {
+    --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
+    --luz: 0;
+  }
+
+  .crono-bit[data-puesto] {
+    --luz: 1;
+    color: var(--papel);
+  }
+
+  .crono-bit[data-cambia='enciende'] {
+    --luz: var(--llega);
+  }
+
+  .crono-bit[data-cambia='apaga'] {
+    --luz: calc(1 - var(--llega));
+  }
+
+  /* — Las calles ——————————————————————————————————————————————————————————— */
+
+  .crono-pista {
+    display: grid;
+    block-size: 100%;
+    min-block-size: 1.5rem;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .crono-calle {
+    position: relative;
+    grid-area: 1 / 1;
+    overflow: hidden;
+  }
+
+  /* Lo que cae a la derecha del instante sigue tapado. El papel corre cuando la historia ya no cabe. */
+  .crono-tira,
+  .crono-senales,
+  .crono-numeros {
+    position: absolute;
+    inset: 0;
+    translate: calc(var(--principio) * -2.5%);
+  }
+
+  .crono-tira {
+    clip-path: inset(0 calc(100% - var(--instante) * 2.5%) 0 0);
+  }
+
+  /* El borde del instante, a lo alto de cada calle. */
+  .crono-pista::after {
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: 0;
+    margin-inline-start: calc((var(--instante) - var(--principio)) * 2.5%);
+    border-inline-start: var(--trazo) solid var(--acento);
+  }
+
+  .crono-bloque,
+  .crono-espera,
+  .crono-a-medias {
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline-start: calc(var(--desde) * 2.5%);
+    inline-size: calc(var(--dura) * 2.5%);
+  }
+
+  .crono-bloque {
+    inset-block: 0.5rem 0;
+    display: grid;
+    place-content: center;
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-hundido);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1;
+  }
+
+  .crono-bloque[data-hace='manejador'] {
+    border-color: var(--acento);
+    background: var(--acento);
+  }
+
+  .crono-bloque[data-hace='cerrado'] {
+    border-block-start-width: 4px;
+  }
+
+  .crono-bloque:is([data-hace='apila'], [data-hace='desapila']) {
+    background: var(--papel);
+  }
+
+  .crono-bloque[data-hace='encadena'] {
+    border-style: dashed;
+    background: var(--papel);
+  }
+
+  .crono-espera {
+    inset-block: 0.5rem 0;
+    border: var(--trazo) solid var(--acento);
+    background: repeating-linear-gradient(135deg, var(--acento-suave) 0 3px, var(--papel) 3px 6px);
+  }
+
+  .crono-a-medias {
+    inset-block-end: 0;
+    block-size: 3px;
+    background: repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 4px, transparent 4px 7px);
+  }
+
+  .crono-senal {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--desde) * 2.5%);
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    /* Aparece cuando el tiempo llega a su instante, y no antes. */
+    opacity: clamp(0, (var(--instante) - var(--desde)) * 4 + 1, 1);
+    fill: var(--acento);
+    stroke: var(--acento);
+    stroke-width: 1.25;
+  }
+
+  /* Cuántas se han perdido en ese instante, si son varias. */
+  .crono-veces {
+    position: absolute;
+    inset-block-start: -0.0625rem;
+    inset-inline-start: calc(var(--desde) * 2.5% + 0.5625rem);
+    opacity: clamp(0, (var(--instante) - var(--desde)) * 4 + 1, 1);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 0.625rem;
+  }
+
+  .crono-senal[data-perdida] {
+    stroke: var(--tinta);
+    stroke-width: 1.75;
+  }
+
+  /* — La puerta entre el controlador y el programa ————————————————————————————— */
+
+  .crono-puerta {
+    min-block-size: 1.5rem;
+  }
+
+  .crono-puerta .crono-pista {
+    border-block-end: 0;
+    background: linear-gradient(var(--linea), var(--linea)) center / 100% var(--trazo) no-repeat;
+  }
+
+  .crono-puerta .crono-bloque {
+    inset-block: 0.375rem;
+    border: 0;
+    background: var(--tinta);
+  }
+
+  /* — Los números del eje ——————————————————————————————————————————————————— */
+
+  .crono-eje .crono-pista {
+    min-block-size: 1rem;
+    border-block-end: 0;
+  }
+
+  .crono-eje .crono-pista::after {
+    content: none;
+  }
+
+  .crono-numeros i {
+    position: absolute;
+    inset-inline-start: calc(var(--desde) * 2.5%);
+    padding-inline-start: 2px;
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1rem;
+    /* Un número a medias, en un borde o en el otro, no se lee. */
+    opacity: clamp(
+      0,
+      min(var(--desde) - var(--principio) + 1, var(--principio) + var(--ultimo-numero) - var(--desde)),
+      1
+    );
+  }
+
+  /* — La pila ——————————————————————————————————————————————————————————————— */
+
+  .crono-pila {
+    min-block-size: 3.25rem;
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+    padding-block-start: var(--e1);
+  }
+
+  .crono-marcos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--e2);
+    align-items: end;
+    block-size: 100%;
+  }
+
+  /* Ocho renglones, uno por palabra. */
+  .crono-marco {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    block-size: 2.5625rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: repeating-linear-gradient(
+      var(--papel) 0 calc(12.5% - 1px),
+      var(--linea) calc(12.5% - 1px) 12.5%
+    );
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.125;
+  }
+
+  .crono-marco span {
+    padding-inline: 2px;
+    background: var(--papel);
+    text-align: center;
+  }
+
+  /* — Qué es cada cosa ——————————————————————————————————————————————————————— */
+
+  .crono-leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
+    list-style: none;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25rem;
+  }
+
+  .crono-leyenda li {
+    display: flex;
+    align-items: center;
+    gap: var(--e1);
+  }
+
+  .crono-leyenda i {
+    position: static;
+    inline-size: 0.875rem;
+    block-size: 0.625rem;
+  }
+
+  .crono-leyenda .crono-a-medias {
+    block-size: 3px;
+  }
+
+  .crono-leyenda .crono-senal {
+    position: static;
+    opacity: 1;
+  }
+
+  /* A media página, y en un teléfono, la pila va a todo lo ancho para que quepan los nombres. */
+  @container vista (max-width: 27.99rem) {
+    .crono {
+      --ultimo-numero: 33;
+      row-gap: 2px;
+    }
+
+    .crono-nvic {
+      gap: 2px;
+      padding-block-end: 2px;
+    }
+
+    .crono-fila {
+      min-block-size: 2.0625rem;
+    }
+
+    .crono-puerta {
+      min-block-size: 1.5rem;
+    }
+
+    .crono-pila,
+    .crono-pila .crono-rotulo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Lo que ocupa con un marco, para que no crezca al apilar el primero. */
+    .crono-pila {
+      min-block-size: 4.0625rem;
+    }
+
+    .crono-pila .crono-rotulo {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .crono-pila .crono-segundo {
+      gap: 0.5ch;
+    }
+  }
+
+  /* Con la letra muy grande no caben el rótulo y la calle a la par. */
+  @container vista (max-width: 13rem) {
+    .crono {
+      --ultimo-numero: 30;
+    }
+
+    .crono-fila,
+    .crono-pila,
+    .crono-eje {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .crono-eje .crono-pista {
+      grid-column: 1;
+    }
+
+    .crono-marcos {
+      grid-template-columns: minmax(0, 1fr);
+      block-size: auto;
+    }
+
+    .crono-pila .crono-rotulo {
+      flex-wrap: wrap;
+    }
+  }
+
+  /* En papel, el color puede no estar: lo que corre va relleno, y lo que espera, rayado. */
+  @media (forced-colors: active) {
+    .crono-bloque[data-hace='manejador'],
+    .crono-bit[data-puesto] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

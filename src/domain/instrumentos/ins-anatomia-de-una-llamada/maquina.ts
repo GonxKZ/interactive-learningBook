@@ -1,0 +1,295 @@
+/**
+ * Una petición a Linux en x86-64, registro a registro: desde las instrucciones que preparan los datos
+ * hasta el número que devuelve la función de la biblioteca.
+ *
+ * Los errores no están escritos caso por caso. Salen de las comprobaciones, en el orden en que las hace el
+ * núcleo, así que dos datos malos a la vez dan el error de la primera.
+ */
+
+export type Peticion = 'write' | 'getpid' | 'exit' | 'inventada';
+export type Direccion = 'texto' | 'ocho' | 'nucleo';
+
+export interface Configuracion {
+  readonly peticion: Peticion;
+  readonly descriptor: 1 | 2 | 7;
+  readonly direccion: Direccion;
+  readonly cuantos: number;
+  /** El núcleo mira si la dirección es del programa antes de usarla. */
+  readonly comprueba: boolean;
+}
+
+export const REGISTROS = ['rax', 'rdi', 'rsi', 'rdx', 'rcx', 'r11'] as const;
+export type Registro = (typeof REGISTROS)[number];
+export type Registros = Readonly<Record<Registro, number>>;
+
+/** Lo que hará el núcleo en su siguiente paso. */
+export type Tarea =
+  | 'guardar'
+  | 'buscar-la-funcion'
+  | 'buscar-el-archivo'
+  | 'copiar'
+  | 'escribir'
+  | 'apuntar-el-numero'
+  | 'acabar'
+  | 'restaurar'
+  | 'volver';
+
+export interface Estado {
+  readonly configuracion: Configuracion;
+  /** Instrucción del programa por la que va, contada desde cero. */
+  readonly linea: number;
+  readonly nivel: 0 | 3;
+  /** `null` mientras corre el programa. */
+  readonly tarea: Tarea | null;
+  readonly registros: Registros;
+  /** La copia que hace el núcleo al entrar; `null` si no hay ninguna. */
+  readonly guardados: Registros | null;
+  /** Los bytes que ha copiado el núcleo en su memoria. */
+  readonly bufer: string;
+  readonly pantalla: string;
+  /** Lo que contesta el núcleo. */
+  readonly respuesta: number | null;
+  /** Lo que devuelve la función de la biblioteca, ya traducido. */
+  readonly resultado: number | null;
+  readonly errno: number | null;
+  readonly terminado: boolean;
+  readonly estrellado: boolean;
+}
+
+export type Hecho =
+  | { readonly tipo: 'carga'; readonly registro: Registro; readonly valor: number }
+  | { readonly tipo: 'cruza'; readonly vuelta: number }
+  | { readonly tipo: 'guarda' | 'restaura' }
+  | { readonly tipo: 'encuentra-la-funcion'; readonly numero: number; readonly peticion: Peticion }
+  | { readonly tipo: 'no-hay-funcion'; readonly numero: number }
+  | { readonly tipo: 'encuentra-el-archivo' | 'no-hay-archivo'; readonly descriptor: number }
+  | { readonly tipo: 'copia'; readonly cuantos: number; readonly deQuien: 'programa' | 'nucleo' }
+  | { readonly tipo: 'no-es-suya' | 'se-estrella'; readonly direccion: number }
+  | { readonly tipo: 'escribe'; readonly cuantos: number }
+  | { readonly tipo: 'apunta-el-numero'; readonly pid: number }
+  | { readonly tipo: 'acaba' }
+  | { readonly tipo: 'vuelve'; readonly respuesta: number }
+  | { readonly tipo: 'traduce'; readonly respuesta: number; readonly errno: number | null }
+  | { readonly tipo: 'ya-ha-terminado'; readonly como: 'vuelto' | 'acabado' | 'estrellado' };
+
+export interface Paso {
+  readonly estado: Estado;
+  readonly hecho: Hecho;
+}
+
+/** Donde el enlazador deja el programa y sus datos cuando no se le pide otra cosa. */
+const DEL_CODIGO = 0x401000;
+export const DEL_TEXTO = 0x402000;
+const PAGINA = 4096;
+export const DEL_NUCLEO = 0xffffffff81000000;
+const LA_OCHO = 8;
+
+/** Las banderas de un programa corriente: el bit 9, el de las interrupciones, está encendido. */
+const BANDERAS = 0x206;
+const PID = 4137;
+
+const NUMEROS: Readonly<Record<Peticion, number>> = { write: 1, getpid: 39, exit: 60, inventada: 9999 };
+const DIRECCIONES: Readonly<Record<Direccion, number>> = {
+  texto: DEL_TEXTO,
+  ocho: LA_OCHO,
+  nucleo: DEL_NUCLEO,
+};
+/** Los descriptores que un programa recibe abiertos y llevan a la pantalla. */
+const ABIERTOS: readonly number[] = [1, 2];
+
+const EBADF = 9;
+const EFAULT = 14;
+const ENOSYS = 38;
+
+export const BYTES_DEL_PROGRAMA = 'hola\nclave=tortilla\n';
+const MEMORIA_DEL_NUCLEO = 'datos de otro usuario\n';
+
+/** Lee bytes de una página que empieza por `texto` y sigue con ceros. */
+const leer = (texto: string, cuantos: number): string => texto.slice(0, cuantos).padEnd(cuantos, '\0');
+
+export interface Instruccion {
+  readonly texto: string;
+  readonly bytes: number;
+  /** Lo que deja en un registro; `null` en la que cruza. */
+  readonly carga: { readonly registro: Registro; readonly valor: number } | null;
+}
+
+const poner = (registro: 'rax' | 'rdi' | 'rdx', corto: string, valor: number): Instruccion => ({
+  texto: `movl $${valor}, %${corto}`,
+  bytes: 5,
+  carga: { registro, valor },
+});
+
+function apuntar(direccion: Direccion): Instruccion {
+  const textos = {
+    texto: 'leaq texto(%rip), %rsi',
+    ocho: 'movq $8, %rsi',
+    nucleo: 'movq $0xffffffff81000000, %rsi',
+  };
+  return {
+    texto: textos[direccion],
+    bytes: 7,
+    carga: { registro: 'rsi', valor: DIRECCIONES[direccion] },
+  };
+}
+
+const CRUZAR: Instruccion = { texto: 'syscall', bytes: 2, carga: null };
+
+/** Las instrucciones del programa, hasta la que entra en el núcleo. */
+export function codigoDe({
+  peticion,
+  descriptor,
+  direccion,
+  cuantos,
+}: Configuracion): readonly Instruccion[] {
+  const numero = poner('rax', 'eax', NUMEROS[peticion]);
+  if (peticion === 'getpid') return [numero, CRUZAR];
+  if (peticion === 'exit') return [numero, poner('rdi', 'edi', 0), CRUZAR];
+  return [numero, poner('rdi', 'edi', descriptor), apuntar(direccion), poner('rdx', 'edx', cuantos), CRUZAR];
+}
+
+export function iniciar(configuracion: Configuracion): Estado {
+  return {
+    configuracion,
+    linea: 0,
+    nivel: 3,
+    tarea: null,
+    registros: { rax: 0, rdi: 0, rsi: 0, rdx: 0, rcx: 0, r11: 0 },
+    guardados: null,
+    bufer: '',
+    pantalla: '',
+    respuesta: null,
+    resultado: null,
+    errno: null,
+    terminado: false,
+    estrellado: false,
+  };
+}
+
+/** El núcleo ya sabe qué contestar: lo apunta en el sitio de `rax`, para cuando restaure los registros. */
+const contestar = (estado: Estado, respuesta: number): Estado => ({
+  ...estado,
+  tarea: 'restaurar',
+  respuesta,
+  guardados: estado.guardados === null ? null : { ...estado.guardados, rax: respuesta },
+});
+
+function ejecutar(estado: Estado): Paso {
+  const codigo = codigoDe(estado.configuracion);
+  const instruccion = codigo[estado.linea];
+  const siguiente = { ...estado, linea: estado.linea + 1 };
+  if (instruccion === undefined) return traducir(estado);
+  if (instruccion.carga !== null) {
+    const { registro, valor } = instruccion.carga;
+    return {
+      estado: { ...siguiente, registros: { ...estado.registros, [registro]: valor } },
+      hecho: { tipo: 'carga', registro, valor },
+    };
+  }
+  const vuelta = codigo.reduce((direccion, { bytes }) => direccion + bytes, DEL_CODIGO);
+  return {
+    estado: {
+      ...siguiente,
+      nivel: 0,
+      tarea: 'guardar',
+      registros: { ...estado.registros, rcx: vuelta, r11: BANDERAS },
+    },
+    hecho: { tipo: 'cruza', vuelta },
+  };
+}
+
+function buscarLaFuncion(estado: Estado): Paso {
+  const numero = estado.registros.rax;
+  const { peticion } = estado.configuracion;
+  if (peticion === 'inventada') {
+    return { estado: contestar(estado, -ENOSYS), hecho: { tipo: 'no-hay-funcion', numero } };
+  }
+  const tareas = { write: 'buscar-el-archivo', getpid: 'apuntar-el-numero', exit: 'acabar' } as const;
+  return {
+    estado: { ...estado, tarea: tareas[peticion] },
+    hecho: { tipo: 'encuentra-la-funcion', numero, peticion },
+  };
+}
+
+function copiar(estado: Estado): Paso {
+  const { rsi: direccion, rdx: cuantos } = estado.registros;
+  const esDelNucleo = direccion >= DEL_NUCLEO;
+  const esDelPrograma = direccion >= DEL_TEXTO && direccion + cuantos <= DEL_TEXTO + PAGINA;
+  if (esDelPrograma || (esDelNucleo && !estado.configuracion.comprueba)) {
+    const memoria = esDelNucleo ? MEMORIA_DEL_NUCLEO : BYTES_DEL_PROGRAMA;
+    return {
+      estado: { ...estado, tarea: 'escribir', bufer: leer(memoria, cuantos) },
+      hecho: { tipo: 'copia', cuantos, deQuien: esDelNucleo ? 'nucleo' : 'programa' },
+    };
+  }
+  return estado.configuracion.comprueba
+    ? { estado: contestar(estado, -EFAULT), hecho: { tipo: 'no-es-suya', direccion } }
+    : {
+        estado: { ...estado, tarea: null, terminado: true, estrellado: true },
+        hecho: { tipo: 'se-estrella', direccion },
+      };
+}
+
+function trabajar(estado: Estado, tarea: Tarea): Paso {
+  switch (tarea) {
+    case 'guardar':
+      return {
+        estado: { ...estado, tarea: 'buscar-la-funcion', guardados: estado.registros },
+        hecho: { tipo: 'guarda' },
+      };
+    case 'buscar-la-funcion':
+      return buscarLaFuncion(estado);
+    case 'buscar-el-archivo': {
+      const descriptor = estado.registros.rdi;
+      return ABIERTOS.includes(descriptor)
+        ? { estado: { ...estado, tarea: 'copiar' }, hecho: { tipo: 'encuentra-el-archivo', descriptor } }
+        : { estado: contestar(estado, -EBADF), hecho: { tipo: 'no-hay-archivo', descriptor } };
+    }
+    case 'copiar':
+      return copiar(estado);
+    case 'escribir': {
+      const cuantos = estado.bufer.length;
+      return {
+        estado: { ...contestar(estado, cuantos), pantalla: estado.pantalla + estado.bufer, bufer: '' },
+        hecho: { tipo: 'escribe', cuantos },
+      };
+    }
+    case 'apuntar-el-numero':
+      return { estado: contestar(estado, PID), hecho: { tipo: 'apunta-el-numero', pid: PID } };
+    case 'acabar':
+      return { estado: { ...estado, tarea: null, terminado: true }, hecho: { tipo: 'acaba' } };
+    case 'restaurar':
+      return {
+        estado: {
+          ...estado,
+          tarea: 'volver',
+          registros: estado.guardados ?? estado.registros,
+          guardados: null,
+        },
+        hecho: { tipo: 'restaura' },
+      };
+    case 'volver':
+      return {
+        estado: { ...estado, tarea: null, nivel: 3 },
+        hecho: { tipo: 'vuelve', respuesta: estado.registros.rax },
+      };
+  }
+}
+
+/** La función de la biblioteca mira si el número es uno de los que quieren decir error. */
+function traducir(estado: Estado): Paso {
+  const respuesta = estado.registros.rax;
+  const errno = respuesta < 0 && respuesta >= -4095 ? -respuesta : null;
+  return {
+    estado: { ...estado, resultado: errno === null ? respuesta : -1, errno, terminado: true },
+    hecho: { tipo: 'traduce', respuesta, errno },
+  };
+}
+
+export function dar(estado: Estado): Paso {
+  if (estado.terminado) {
+    const como = estado.estrellado ? 'estrellado' : estado.resultado === null ? 'acabado' : 'vuelto';
+    return { estado, hecho: { tipo: 'ya-ha-terminado', como } };
+  }
+  return estado.tarea === null ? ejecutar(estado) : trabajar(estado, estado.tarea);
+}

@@ -1,0 +1,38 @@
+{
+  "id": "enteros/sin-signo",
+  "huella": "06b1acbe5add86a7a855defb5499a8e428b2897b17a70f17e6c17613cd20eedb",
+  "huellas": {
+    "manifiesto": "3f3af24f10ab82a4a1f1857833e6464e55fd661cd970345084de741173f7222f",
+    "archivos": [
+      {
+        "nombre": "sin_signo.c",
+        "huella": "a38189d81a92a8bd8b0cd3af9008033309a2df7d26ff6fa8e24684ab40a3e59d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:50:25.282Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin_signo.c -o sin_signo && ./sin_signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mayor:   4294967295\nuno más:    0\n0 menos 1:  4294967295\nsuma:       705032704\nla suma no cabía\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilar",
+      "orden": "clang -std=c23 -fsanitize=undefined sin_signo.c -o sin_signo && ./sin_signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mayor:   4294967295\nuno más:    0\n0 menos 1:  4294967295\nsuma:       705032704\nla suma no cabía\n",
+      "errores": ""
+    }
+  ]
+}

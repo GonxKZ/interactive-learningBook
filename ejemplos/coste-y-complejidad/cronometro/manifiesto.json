@@ -1,0 +1,32 @@
+{
+  "id": "coste-y-complejidad/cronometro",
+  "titulo": "Lo que tarda la definición de Fibonacci",
+  "archivos": [
+    "cronometro.c"
+  ],
+  "pasos": [
+    {
+      "id": "optimizado",
+      "titulo": "Con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cronometro.c -o cronometro && ./cronometro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^fib\\(44\\) = 701408733 en \\d+\\.\\d\\d s$"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "Con -O0",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 cronometro.c -o cronometro && ./cronometro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^fib\\(44\\) = 701408733 en \\d+\\.\\d\\d s$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

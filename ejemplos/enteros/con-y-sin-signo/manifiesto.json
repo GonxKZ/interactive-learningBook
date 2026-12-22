@@ -1,0 +1,20 @@
+{
+  "id": "enteros/con-y-sin-signo",
+  "titulo": "Comparar -1 con un cero sin signo",
+  "archivos": ["comparar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con `-Wall` y ejecutar",
+      "orden": "gcc -std=c23 -Wall comparar.c -o comparar && ./comparar",
+      "espera": { "clase": "exito", "salida": { "contiene": "con unsigned:       0" } }
+    },
+    {
+      "id": "avisar",
+      "titulo": "Añadir `-Wextra`",
+      "orden": "gcc -std=c23 -Wall -Wextra -c comparar.c",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wsign-compare]" }
+    }
+  ],
+  "determinista": true
+}

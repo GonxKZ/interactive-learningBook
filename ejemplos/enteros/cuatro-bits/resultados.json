@@ -1,0 +1,38 @@
+{
+  "id": "enteros/cuatro-bits",
+  "huella": "554115a3339b43f6726af6a86b6a0176afae94001e05b82141dd53c6241f3ab1",
+  "huellas": {
+    "manifiesto": "52acfd1ecdcbb530e5852f05812e0ea4464fc893e463bc794f5096ee64b4f7dc",
+    "archivos": [
+      {
+        "nombre": "vuelta.c",
+        "huella": "908f12b33551304f72d874117b0da9869ba91730e0e7c876d8c38826e198e10a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:50:23.940Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra vuelta.c -o vuelta && ./vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 0 1 2 3 \n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra vuelta.c -o vuelta && ./vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 0 1 2 3 \n",
+      "errores": ""
+    }
+  ]
+}

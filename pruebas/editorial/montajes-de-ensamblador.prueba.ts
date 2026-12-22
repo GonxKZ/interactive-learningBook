@@ -130,8 +130,9 @@ function letrasDe(solido: Solido, despiezado: boolean): readonly { texto: string
   const { en, mide, impresos = [] } = solido;
   return impresos.map(({ texto, en: [a, b], cuerpo, letra }) => ({
     texto,
-    puntos: Array.from(texto).flatMap((_, cual) =>
-      [-0.37, 0, 0.37].map((alto): V3 => [
+    puntos: Array.from(texto).flatMap((una, cual) =>
+      // El guion bajo cuelga más que las demás.
+      [-0.37, 0, una === '_' ? 0.55 : 0.37].map((alto): V3 => [
         x + en[0] + a + (cual - (texto.length - 1) / 2) * cuerpo * (letra === 'codigo' ? 0.6 : 0.5),
         y + en[1] + mide[1] + 0.001,
         z + en[2] + b + alto * cuerpo,

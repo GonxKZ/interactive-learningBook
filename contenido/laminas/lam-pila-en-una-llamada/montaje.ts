@@ -67,7 +67,8 @@ const FONDO = PALABRAS * FILA;
 const ANCHO = 8 * FICHA.paso + 0.5;
 /** Lo que sobresale la placa de un marco por la izquierda, donde va el nombre de su función. */
 const PESTANA = 2.2;
-const NOMBRE = { ancho: 1.8, alto: 0.06, fondo: 0.62 } as const;
+/** El nombre de un marco. Va hacia el fondo de su fila, para que el hilo que llega a la de debajo no lo tape. */
+const NOMBRE = { ancho: 1.8, alto: 0.06, fondo: 0.56, atras: 0.2 } as const;
 const LINEA = { ancho: 5, paso: 0.47, entreFunciones: 0.25 } as const;
 const CODIGO_X = -ANCHO / 2 - PESTANA - 1.9 - LINEA.ancho / 2;
 const TARJETA = { ancho: 3.6, alto: 0.3, fondo: 1.4 } as const;
@@ -195,7 +196,7 @@ function bandejas(ahora: Ejecucion): readonly Solido[] {
       {
         ...suyo,
         id: `marco-${numero}-nombre`,
-        en: [-(PESTANA + ANCHO) / 2, BANDEJA + MARCO, zDeLaFila(primera)],
+        en: [-(PESTANA + ANCHO) / 2, BANDEJA + MARCO, zDeLaFila(primera) - NOMBRE.atras],
         mide: [NOMBRE.ancho, NOMBRE.alto, NOMBRE.fondo],
         material: 'papel',
         impresos: [{ texto: funcion, en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],

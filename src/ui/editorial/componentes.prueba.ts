@@ -399,7 +399,8 @@ describe('<Comparativa>', () => {
 
     it('el papel cuenta la causa, el momento, lo que sigue, los casos y las relaciones, sin espacios de más', async () => {
       const { html } = await conPapeles(impresa);
-      const papel = leido(html.slice(html.indexOf('<div popover'), html.indexOf('id="tab-x--c--1"')));
+      const primero = html.indexOf('<div popover');
+      const papel = leido(html.slice(primero, html.indexOf('<div popover', primero + 1)));
       expect(papel.trim()).toBe(
         'C Por el reloj. Cuándo pasa. Siempre. Qué pasa después. Primero. Luego. Sin ello. Nada. Un caso. Un caso Lo mismo. sale 1 Con qué se relaciona. Java. Van juntas.',
       );

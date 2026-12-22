@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Conjunto de las [[direccion-virtual|direcciones virtuales]] que puede usar un [[proceso]], con lo que hay en cada una: a qué marco o archivo corresponde, y con qué permisos.',
   frontera:
-    'Que una dirección esté en el espacio no quiere decir que haya memoria detrás. Un proceso puede tener un terabyte de espacio y 8 KiB de RAM. Los hilos de un proceso comparten el mismo espacio.',
+    'Que una dirección esté en el espacio no quiere decir que haya memoria detrás. Un proceso puede tener un terabyte de espacio y 8 KiB de datos en la RAM. Los hilos de un proceso comparten el mismo espacio.',
   falsosAmigos: [
     {
       palabra: 'address space',

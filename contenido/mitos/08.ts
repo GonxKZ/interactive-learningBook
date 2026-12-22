@@ -24,7 +24,7 @@ export default definirMito({
         ocurriria: { clase: 'exito', salida: { patron: '^disco nuevo: [1-9]\\d* KiB$' } },
       },
       {
-        texto: 'Funciona, gasta 8 KiB de RAM y nada de disco',
+        texto: 'Funciona, gasta 8 KiB de RAM en datos y nada de disco',
         razonamiento:
           'Un terabyte de direcciones es un terabyte de números que se pueden usar. Memoria hace falta para las dos páginas en las que se ha escrito.',
         ocurriria: { clase: 'exito', salida: { patron: '^RAM nueva: 8 KiB\\ndisco nuevo: 0 KiB$' } },
@@ -33,7 +33,7 @@ export default definirMito({
   },
   contraejemplo: { ejemplo: 'memoria-virtual/terabyte', paso: 'ejecutar' },
   queHaPasado:
-    'La llamada a `mmap` solo apunta en las notas del sistema operativo que ese terabyte de direcciones es del programa. No hay ningún marco detrás. Al escribir en `p[0]`, la MMU no encuentra la página y avisa, el núcleo pone un marco y la escritura se repite. Con el último byte pasa lo mismo. Dos páginas de 4 KiB son los 8 KiB. El disco no ha intervenido porque no ha hecho falta. En la llamada, `MAP_NORESERVE` pide que no se aparte sitio de intercambio por si acaso. Sin ella, el núcleo se habría negado a una petición tan exagerada.',
+    'La llamada a `mmap` solo apunta en las notas del sistema operativo que ese terabyte de direcciones es del programa. No hay ningún marco detrás. Al escribir en `p[0]`, la MMU no encuentra la página y avisa, el núcleo pone un marco y la escritura se repite. Con el último byte pasa lo mismo. Dos páginas de 4 KiB son los 8 KiB. Aparte van las tablas que dicen dónde están esas dos páginas, otros 16 KiB en esta máquina, que se cuentan en el capítulo siguiente. El disco no ha intervenido porque no ha hecho falta. En la llamada, `MAP_NORESERVE` pide que no se aparte sitio de intercambio por si acaso. Sin ella, el núcleo se habría negado a una petición tan exagerada.',
   verdad:
     'La memoria virtual es la traducción que da a cada proceso su propio espacio de direcciones. El disco es uno de los sitios donde puede estar una página cuando no está en la RAM.',
   dondeSeRompe:

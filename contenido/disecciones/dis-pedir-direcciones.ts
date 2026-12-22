@@ -95,8 +95,11 @@ const diseccion: Diseccion = {
       nombre: '`PROT_READ`',
       categoria: 'implementacion',
       queEs: 'Las páginas se podrán leer.',
-      porQue: 'Sin este permiso, hasta una lectura termina en `SIGSEGV`.',
-      cita: { recurso: MANUAL, lugar: 'DESCRIPTION' },
+      porQue: 'Con `PROT_NONE`, que no da ningún permiso, hasta una lectura termina en `SIGSEGV`.',
+      detalle: [
+        'En x86-64 no se puede tener una página en la que se escriba y no se lea. Quien pide solo `PROT_WRITE` recibe los dos permisos.',
+      ],
+      cita: { recurso: MANUAL, lugar: 'DESCRIPTION y VERSIONS' },
     },
     {
       id: 'llamada/permisos/escribir',

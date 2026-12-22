@@ -54,7 +54,7 @@ Y después, para la `5000`.
 
 <Salida ejemplo="memoria-virtual/reubicar" paso="en-20480" />
 
-El `a1` es la instrucción y los cuatro bytes siguientes son la dirección, que x86 escribe empezando por el byte de menos peso. En el primer ejecutable pone `00 30 00 00`, que es `3000`. En el segundo, `00 70 00 00`, que es `7000`. Es el mismo programa, con un byte distinto, y cada versión solo funciona en su sitio. Si cargas la primera donde debería ir la segunda, leerá lo que haya en la `3000`, que ya no es su `x`.
+El `a1` es la instrucción y los cuatro bytes siguientes son la dirección, que x86 escribe empezando por el byte de menos peso. En el primer ejecutable pone `00 30 00 00`, que es `3000`. En el segundo, `00 70 00 00`, que es `7000`. Son las mismas instrucciones, con un byte distinto, y cada versión solo funciona en su sitio. Si cargas la primera donde debería ir la segunda, leerá lo que haya en la `3000`, que ya no es su `x`.
 
 Hubo sistemas que hacían ese arreglo al cargar el programa. El cargador recorría la lista de notas y sumaba a cada dirección el sitio que le había tocado. Se llama *reubicación estática* <F id="03-libro-2023-ostep-15-vm-mechanism" en="§15.3, recuadro" />, y se queda corta por dos motivos.
 
@@ -170,7 +170,7 @@ La memoria rápida, de núcleos de ferrita, era carísima. El primer Atlas tení
 
 Partieron las direcciones en bloques de 512 palabras y los núcleos en 32 *páginas* del mismo tamaño. Con cada una de esas 32 iba un registro, el *page address register*, que guardaba qué bloque la estaba ocupando. En cada acceso, los 32 registros comparaban a la vez su número con el que pedía el programa. Si uno contestaba que sí, el acceso seguía. Si ninguno contestaba, el circuito lanzaba una interrupción y una rutina traía el bloque del tambor <F id="03-ref-1962-kilburn-atlas-one-level-storage" en="§3" />.
 
-Se reconoce casi todo. El trozo de tamaño fijo, la dirección partida en dos, un circuito que traduce sin que el programa lo sepa y un aviso al sistema cuando falta algo. Hasta tenían en cada página un dígito que se ponía a 1 al usarla, para decidir después a cuál echar <F id="03-ref-1962-kilburn-atlas-one-level-storage" en="§5" />, y tu procesador pone ese mismo bit en cada línea de la tabla. Una cosa sí ha cambiado. El Atlas guardaba un registro por marco, y con 32 marcos se podían comparar todos a la vez. Un ordenador con 32 GiB tiene más de ocho millones, así que hoy la lista va al revés, ordenada por página y guardada en la propia RAM.
+Se reconoce casi todo. El trozo de tamaño fijo, la dirección partida en dos, un circuito que traduce sin que el programa lo sepa y un aviso al sistema cuando falta algo. Hasta tenían en cada página un dígito que se ponía a 1 al usarla, para decidir después a cuál echar <F id="03-ref-1962-kilburn-atlas-one-level-storage" en="§5" />, y tu procesador pone ese mismo bit en cada línea de la tabla. Una cosa sí ha cambiado. El Atlas guardaba un registro por marco, y con 32 marcos se podían comparar todos a la vez. Un ordenador con 32 GiB tiene más de ocho millones, así que hoy la lista va casi siempre al revés, ordenada por página y guardada en la propia RAM.
 
 Cuidado con una palabra que ha cambiado de sentido. En el artículo del Atlas, *page* es el sitio y *block* lo que se guarda en él. Hoy la página es lo que se guarda y el sitio es el marco.
 
@@ -204,7 +204,7 @@ Casi nada. Justo después de `fork`, las dos tablas llevaban a los mismos marcos
 
 <Desarrolla tema="mapa-de-un-espacio" />
 
-Un proceso de Linux puede leer su propio mapa. Está en `/proc/self/maps`, un archivo que el núcleo del sistema operativo escribe en el momento en que lo abres <F id="03-especificacion-2025-man-man5_proc_pid_maps" en="DESCRIPTION" />. Este programa imprime primero la dirección de siete cosas suyas y después copia el mapa. (`malloc` pide memoria mientras el programa corre y da la dirección del primer byte. Se cuenta entera en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>.)
+Un proceso de Linux puede leer su propio mapa. Está en `/proc/self/maps`, un archivo que el núcleo del sistema operativo escribe en el momento en que lo lees <F id="03-especificacion-2025-man-man5_proc_pid_maps" en="DESCRIPTION" />. Este programa imprime primero la dirección de siete cosas suyas y después copia el mapa. (`malloc` pide memoria mientras el programa corre y da la dirección del primer byte. Se cuenta entera en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>.)
 
 <Codigo ejemplo="memoria-virtual/mapa" archivo="mapa.c" region="main" />
 
@@ -257,7 +257,7 @@ Linux lo sabe, porque lleva una ficha de cada marco de la máquina <F id="03-esp
 
 <Codigo ejemplo="memoria-virtual/marco" archivo="marco.c" resalta="10-19" />
 
-Los `uint64_t` son enteros sin signo de 64 bits. `ficha >> 63` baja el bit más alto hasta la última posición, y `& 1` tira los demás. La línea de `marco` hace una máscara con los 55 bits de abajo a uno y se queda con ellos. Según la documentación, el bit 63 dice que la página está en la RAM, el 56, que ningún otro proceso la tiene, y los bits 0 a 54 son el número de marco <F id="03-especificacion-2025-kdoc-admin_mm_pagemap" en="«pagemap»" />. El programa pregunta por `x`, por el código de `main`, por el de `printf` y dos veces por un array enorme, antes y después de escribir en él.
+Los `uint64_t` son enteros sin signo de 64 bits. `ficha >> 63` baja el bit más alto hasta la última posición, y `& 1` tira los demás. La línea de `marco` hace una máscara con los 55 bits de abajo a uno y se queda con ellos. Según la documentación, el bit 63 dice que la página está en la RAM, el 56, que solo hay una línea de tabla que lleve a ella, y los bits 0 a 54 son el número de marco <F id="03-especificacion-2025-kdoc-admin_mm_pagemap" en="«pagemap»" />. El programa pregunta por `x`, por el código de `main`, por el de `printf` y dos veces por un array enorme, antes y después de escribir en él.
 
 <Predice
   id="que-marco"
@@ -305,7 +305,7 @@ El procesador no es el único que lee y escribe en la memoria. La tarjeta de red
 
 Piensa en cómo escribirías un programa que estropee la `x` de otro proceso. Necesitas una dirección. Pruebas con la misma que imprime él, y acabas en tu propia `x`. Pruebas todas las demás, de la 0 a la última. Cada una se traduce con tu tabla, y en tu tabla no hay ninguna línea con el marco del otro. No hay ningún número que puedas escribir en un puntero para llegar allí.
 
-Un candado se abre si das con la llave. Aquí no hay dónde probar llaves, porque el marco del otro no tiene nombre en tu espacio. Esa es la forma en que la traducción aísla, y funciona mientras se cumplan tres condiciones. Que la tabla la escriba el núcleo y nadie más. Que el registro que dice dónde empieza solo se pueda cambiar en modo núcleo. Y que ningún proceso pueda tocar, en modo usuario, los marcos en los que están las propias tablas, porque quien pudiera escribir en su tabla se daría permiso para todo.
+Un candado se abre si das con la llave. Aquí no hay dónde probar llaves, porque el marco del otro no tiene nombre en tu espacio. Esa es la forma en que la traducción aísla, y para que funcione hacen falta cuatro cosas. Que la tabla la escriba el núcleo y nadie más. Que el registro que dice dónde empieza solo se pueda cambiar en modo núcleo. Que ningún proceso pueda tocar, en modo usuario, los marcos en los que están las propias tablas, porque quien pudiera escribir en su tabla se daría permiso para todo. Y que el procesador, que se guarda copias de lo que va leyendo en ella, no siga usando una vieja, que es asunto de <C id="tlb">Una caché para las traducciones</C>.
 
 El sistema operativo sí puede abrir una puerta cuando le conviene. Un depurador lee y escribe la memoria de otro proceso con una llamada al sistema, `ptrace`, y el núcleo comprueba antes quién es quién. Por eso, si `x` está en otro proceso, hay que pedírselo a alguien que ve los dos.
 
@@ -379,7 +379,7 @@ La línea 11 escribe un 7 a través de `p`. A través de `q` no escribe nadie.
 
 <Salida ejemplo="memoria-virtual/dos-direcciones" paso="ejecutar" />
 
-Las dos direcciones son distintas, aquí con una página justa entre ellas, y el 7 está en las dos porque es el mismo byte de la RAM. Si las dos líneas estuvieran en las tablas de dos procesos, tendrían un trozo de memoria en común y todo lo demás separado. Es la forma más rápida que tienen dos procesos de pasarse datos, porque nadie copia nada. A cambio, les tocan los problemas de dos hilos que escriben en el mismo sitio.
+Las dos direcciones son distintas, aquí a una página de distancia, y el 7 está en las dos porque es el mismo byte de la RAM. Si las dos líneas estuvieran en las tablas de dos procesos, tendrían un trozo de memoria en común y todo lo demás separado. Es la forma más rápida que tienen dos procesos de pasarse datos, porque nadie copia nada. A cambio, les tocan los problemas de dos hilos que escriben en el mismo sitio.
 
 El caso más corriente lo has tenido delante todo el capítulo. En un ordenador encendido hay cientos de procesos, y casi todos usan la biblioteca de C. Su código mide en esta máquina 1,6 MiB, los que hay entre `7ffff7c28000` y `7ffff7dc0000` en el mapa. No hay un ejemplar en la RAM para cada proceso. Está una vez, y las tablas de todos llevan a los mismos marcos. Por eso `pagemap` decía que la página de `printf` no era solo mía, y la de `main` sí.
 
@@ -420,7 +420,7 @@ Y una máquina virtual lleva su propia memoria virtual dentro. Allí hay dos tra
 
 Queda por ver cuánto cuesta. Hay dos cuentas que hacer, y las dos asustan.
 
-La primera es de espacio. Una dirección de 32 bits con páginas de 4096 bytes deja 20 bits para el número de página, así que la tabla tiene $2^{20}$ líneas. A 4 bytes cada una son 4 MiB, y cada proceso tiene la suya. Con cien procesos son 400 MiB de tablas <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />, y casi todas las líneas están vacías, porque casi todo el espacio es hueco. Con las direcciones de 48 bits de un x86-64 la cuenta sale a 512 GiB por proceso.
+La primera es de espacio. Una dirección de 32 bits con páginas de 4096 bytes deja 20 bits para el número de página, así que la tabla tiene $2^{20}$ líneas. A 4 bytes cada una son 4 MiB, y cada proceso tiene la suya. Con cien procesos son 400 MiB de tablas <F id="03-libro-2023-ostep-18-vm-paging" en="§18.2" />, y casi todas las líneas están vacías, porque casi todo el espacio es hueco. Con las direcciones de 48 bits de un x86-64 quedan 36 bits para el número de página y cada línea ocupa 8 bytes. La cuenta sale a 512 GiB por proceso.
 
 La segunda es de tiempo. La tabla no cabe en el procesador, así que está en la RAM. Para leer un entero hay que leer antes la línea de la tabla que dice dónde está. Donde había un acceso a la memoria ahora hay dos, y el programa iría a la mitad de velocidad o peor <F id="03-libro-2023-ostep-18-vm-paging" en="§18.4" />.
 

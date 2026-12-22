@@ -6,7 +6,7 @@ Es un montaje (`.equipo/interfaces/motor.md`): una función del estado del motor
 
 ## Tinta
 
-La tira cruza la página de lado a lado, con las direcciones impresas debajo, de `0x1000` a `0x100F`. Encima está la variable, `x`, con sus fichas cosidas de más a menos importante, como se escribe un número. Cada ficha es de un cartón más grueso cuanto más pesa su byte. Se ve sin leer nada cuál es la de los millares y cuál la de las unidades.
+La tira cruza la página de lado a lado, con las direcciones impresas debajo, de `0x1000` a `0x100f`. Encima está la variable, `x`, con sus fichas cosidas de más a menos importante, como se escribe un número. Cada ficha es de un cartón más grueso cuanto más pesa su byte. Se ve sin leer nada cuál es la de los millares y cuál la de las unidades.
 
 A la izquierda está el programa, impreso como un listado. En la esquina, la máquina: una caja pequeña con una flecha troquelada que dice por qué ficha empieza a repartir.
 

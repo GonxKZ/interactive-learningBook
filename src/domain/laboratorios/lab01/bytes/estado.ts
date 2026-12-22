@@ -1,6 +1,6 @@
 /** El estado de la mesa `bytes`: una tira de 16 bytes, unas variables y un programa que copia entre ellas. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import type { Huella, Regla } from './norma.ts';
+import type { Huella, Regla, Suelto } from './norma.ts';
 import type { Tipo } from './tipos.ts';
 
 export const LARGO = 16;
@@ -43,6 +43,8 @@ export interface ConfiguracionDeBytes {
 export interface Celda {
   readonly valor: number;
   readonly huella: Huella;
+  /** Lo que dejó ahí el programa. Es otra cosa si el lector ha cambiado después algún bit. */
+  readonly escrito: number;
 }
 
 export interface VariableDeBytes {
@@ -81,6 +83,7 @@ type Hecho =
   | {
       readonly tipo: 'byte-guardado';
       readonly linea: LineaDe<'guarda'>;
+      readonly con: Tipo;
       readonly direccion: number;
       readonly valor: number;
       /** Qué byte de la variable es, contando desde el menos importante. */
@@ -117,7 +120,7 @@ type Hecho =
       readonly direccion: number;
       readonly lee: boolean;
       /** Con qué se habían escrito los bytes que se leen. */
-      readonly habia: Tipo | 'texto' | null;
+      readonly habia: Tipo | Suelto | null;
     }
   | { readonly tipo: 'orden-elegido'; readonly orden: Orden }
   | { readonly tipo: 'linea-cambiada'; readonly linea: Linea }

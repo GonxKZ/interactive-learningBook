@@ -12,6 +12,8 @@
  *   TypeSanitizer dice si el tipo no era ese, y UBSan, si la dirección no era múltiplo del tamaño. El primero
  *   no apunta lo que se copia de una variable de caracteres (`uint8_t`, `int8_t` o un texto): leer eso con
  *   otro tipo no se puede comprobar así, y se cuenta aparte.
+ * - **Lo que se lee en la mesa.** Cientos de programas, con sus líneas de C tal como las enseña `escribirLinea`,
+ *   compilados con GCC y con Clang. Las variables y la tira tienen que acabar con los mismos bytes.
  * - **El compilador.** `alias.c` tiene que dar 1 con punteros y 0 con `memcpy`, que es lo que cuenta la
  *   escena «Leer con otros ojos».
  *
@@ -27,10 +29,14 @@ import {
   copiadoComoCaracteres,
   entradaDeMovimiento,
   entradaDePermiso,
+  enUnaLinea,
+  finalEnElMotor,
+  fuenteEnC,
   movimientoEnElMotor,
   movimientos,
   patronesDeRed,
   permisos,
+  programasEscritos,
   redEnElMotor,
   reglaEnElMotor,
 } from './casos.ts';
@@ -38,6 +44,7 @@ import {
 const AQUI = import.meta.dirname;
 const SEMILLA = 20_261_222n;
 const PATRONES_DE_RED = 100_000;
+const PROGRAMAS = 2000;
 const CLANG = 'clang-21';
 
 function compilar(carpeta: string, compilador: string, opciones: readonly string[], fuente: string): string {
@@ -127,13 +134,33 @@ function principal(): void {
       huella: huella(reglas),
     };
 
+    const escritos = programasEscritos(SEMILLA, PROGRAMAS);
+    writeFileSync(join(carpeta, 'escritos.c'), fuenteEnC(escritos));
+    const lineasDe = escritos.map(enUnaLinea);
+    const finales = escritos.map(finalEnElMotor);
+    const compilados = ['gcc', CLANG].map((compilador) => {
+      const programa = join(carpeta, `escritos-${compilador}`);
+      const fuente = join(carpeta, 'escritos.c');
+      const avisos = ['-std=c23', '-D_DEFAULT_SOURCE', '-Wall', '-Wextra', '-Werror', '-pedantic-errors'];
+      execFileSync(compilador, ['-O2', ...avisos, fuente, '-o', programa]);
+      const salida = execFileSync(programa, { encoding: 'utf8', maxBuffer: 2 ** 26 })
+        .trimEnd()
+        .split('\n');
+      return comparar(`escritos con ${compilador}`, lineasDe, salida, finales);
+    });
+    const escrito = {
+      programas: escritos.length,
+      diferencias: compilados.reduce((suma, { diferencias }) => suma + diferencias, 0),
+      huella: huella([...lineasDe, ...finales]),
+    };
+
     const alias = ['gcc', CLANG].map((compilador) => {
       const programa = compilar(carpeta, compilador, ['-O2', '-w'], 'alias');
       return { compilador: version(compilador), sale: execFileSync(programa, { encoding: 'utf8' }).trim() };
     });
     for (const { compilador, sale } of alias) process.stdout.write(`alias con ${compilador}: ${sale}\n`);
 
-    const mal = mover.diferencias + red.diferencias + permitir.diferencias;
+    const mal = mover.diferencias + red.diferencias + permitir.diferencias + escrito.diferencias;
     if (mal > 0 || alias.some(({ sale }) => sale !== '1 0')) {
       process.exitCode = 1;
       return;
@@ -149,6 +176,7 @@ function principal(): void {
       mover,
       red,
       permisos: permitir,
+      escritos: { semilla: SEMILLA.toString(), alAzar: PROGRAMAS, ...escrito },
       alias,
     };
     writeFileSync(join(AQUI, 'bytes.json'), `${JSON.stringify(informe, null, 2)}\n`);

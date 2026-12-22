@@ -12,12 +12,12 @@ import type {
   SucesoDeBytes,
   VariableDeBytes,
 } from './estado.ts';
-import { estaDefinido, type Regla } from './norma.ts';
-import { cuantosMueve } from './programa.ts';
-import { bitsDe, bytesDe, valorEscrito, type Tipo } from './tipos.ts';
+import { estaDefinido, type Regla, type Suelto } from './norma.ts';
+import { literalEnC } from './literal.ts';
+import { cuantosMueve, esImprimible, sonTexto } from './programa.ts';
+import { bitsDe, bytesDe, comoSeLee, valorEscrito, type Tipo } from './tipos.ts';
 
-export const direccionEscrita = (direccion: number): string =>
-  `\`0x${direccion.toString(16).toUpperCase()}\``;
+export const direccionEscrita = (direccion: number): string => `\`0x${direccion.toString(16)}\``;
 export const byteEscrito = (valor: number): string => `\`${hexadecimal(BigInt(valor), 8)}\``;
 export const patronDeVariable = ({ tipo, patron }: VariableDeBytes): string =>
   `\`${hexadecimal(patron, bitsDe(tipo))}\``;
@@ -26,8 +26,6 @@ export const NOMBRES_DE_ORDEN: Readonly<Record<Orden, string>> = {
   little: 'little-endian',
   big: 'big-endian',
 };
-
-const esImprimible = (byte: number): boolean => byte >= 0x20 && byte < 0x7f && byte !== 0x22 && byte !== 0x5c;
 
 /** El carácter ASCII de un byte, o un punto si no se puede imprimir, como en `xxd`. */
 export const caracterDe = (byte: number): string =>
@@ -55,7 +53,7 @@ const REDES: Readonly<Record<number, string>> = { 16: 'htons', 32: 'htonl', 64: 
 export function escribirLinea(estado: Pick<EstadoDeBytes, 'variables'>, linea: Linea): string {
   switch (linea.clase) {
     case 'declara':
-      return `${linea.tipo} ${linea.nombre} = ${linea.texto.trim().replaceAll(',', '.')};`;
+      return `${linea.tipo} ${linea.nombre} = ${literalEnC(linea.tipo, linea.texto) ?? linea.texto};`;
     case 'guarda': {
       const { nombre, en, como } = linea;
       const tipo = estado.variables.find((una) => una.nombre === nombre)?.tipo ?? 'uint8_t';
@@ -65,7 +63,7 @@ export function escribirLinea(estado: Pick<EstadoDeBytes, 'variables'>, linea: L
     }
     case 'copia': {
       const { en, bytes } = linea;
-      return bytes.every(esImprimible)
+      return sonTexto(bytes)
         ? `memcpy(${sitio(en)}, "${String.fromCharCode(...bytes)}", ${bytes.length});`
         : `memcpy(${sitio(en)}, (uint8_t[]){${bytes.map((byte) => hexadecimal(BigInt(byte), 8)).join(', ')}}, ${bytes.length});`;
     }
@@ -85,16 +83,36 @@ export function escribirLinea(estado: Pick<EstadoDeBytes, 'variables'>, linea: L
 
 /* Los sucesos ------------------------------------------------------------------------------------- */
 
-/** «el menos importante», «el más importante» o cuánto pesa, para los de en medio. */
-export function importancia(peso: number, de: number): string {
+const susBits = (peso: number): string => `los bits ${8 * peso} a ${8 * peso + 7}`;
+
+/** «el menos importante», «el más importante» o, para los de en medio, cuánto pesa o qué bits lleva. */
+export function importancia(peso: number, tipo: Tipo): string {
+  const de = bytesDe(tipo);
   if (de === 1) return 'el único';
   if (peso === 0) return 'el menos importante';
   if (peso === de - 1) return 'el más importante';
-  return `el que pesa ${potenciaDeDos(8 * peso)}`;
+  return typeof comoSeLee(tipo) === 'string'
+    ? `el que pesa ${potenciaDeDos(8 * peso)}`
+    : `el que lleva ${susBits(peso)}`;
 }
 
-const TIPO_QUE_HABIA = (tipo: Tipo | 'texto' | null): string =>
-  tipo === 'texto' ? 'un texto, un array de `char`' : `un \`${tipo ?? ''}\``;
+/** Qué hace un byte dentro de su número. En coma flotante no multiplica por nada: lleva una parte del patrón. */
+export function queHaceElByte(peso: number, tipo: Tipo): string {
+  const de = bytesDe(tipo);
+  if (de === 1) return 'Es todo el número.';
+  const cual = peso === 0 || peso === de - 1 ? `Es ${importancia(peso, tipo)}` : 'Está en medio';
+  const como = comoSeLee(tipo);
+  if (typeof como !== 'string') return `${cual}: lleva ${susBits(peso)} del patrón.`;
+  const veces = `${cual}: se multiplica por ${potenciaDeDos(8 * peso)}`;
+  return como === 'con-signo' && peso === de - 1
+    ? `${veces}, y su primer bit resta en vez de sumar.`
+    : `${veces}.`;
+}
+
+const seHabiaEscrito = (tipo: Tipo | Suelto | null): string => {
+  if (tipo === 'bytes') return 'se habían escrito unos bytes sueltos, un array de `uint8_t`';
+  return `se había escrito ${tipo === 'texto' ? 'un texto, un array de `char`' : `un \`${tipo ?? ''}\``}`;
+};
 
 function contarNorma({ regla, con, direccion, lee, habia }: HechoDeBytes & { tipo: 'norma' }): string {
   const tipo = con === null ? '' : `\`${con}\``;
@@ -107,24 +125,24 @@ function contarNorma({ regla, con, direccion, lee, habia }: HechoDeBytes & { tip
         : 'C lo define siempre, porque un byte se puede escribir suelto en cualquier sitio. Escribirlo así no le da un tipo a la memoria.';
     case 'su-tipo':
       return lee
-        ? `C lo define: ahí se había escrito ${TIPO_QUE_HABIA(habia)}, y con ${tipo} se puede leer.`
+        ? `C lo define: ahí ${seHabiaEscrito(habia)}, y con ${tipo} se puede leer.`
         : `C lo define, porque ${direccionEscrita(direccion)} es múltiplo de ${con === null ? 1 : bytesDe(con)}. Desde ahora esos bytes son un ${tipo}.`;
     case 'sin-tipo':
       return `C lo define: es memoria pedida con \`calloc\`, nadie le ha dado un tipo todavía, y se puede leer como ${tipo}.`;
     case 'desalineado':
       return `Para C es comportamiento indefinido. Un puntero a ${tipo} tiene que apuntar a un múltiplo de ${con === null ? 1 : bytesDe(con)}, y ${direccionEscrita(direccion)} no lo es. x86-64 lo hace igual, pero el compilador puede dar por hecho que esto no pasa.`;
     case 'otro-tipo':
-      return `Para C es comportamiento indefinido. Ahí se había escrito ${TIPO_QUE_HABIA(habia)}, y no se puede leer con ${tipo} a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.`;
+      return `Para C es comportamiento indefinido. Ahí ${seHabiaEscrito(habia)}, y no se puede leer con ${tipo} a través de un puntero. El número que se ve es el que dan los bytes. El compilador puede dar otro.`;
     case 'a-caballo':
-      return `C no lo deja claro. Ahí hay trozos de ${TIPO_QUE_HABIA(habia)} que empieza en otra dirección, y la regla solo habla de leer un objeto entero. El número que se ve es el que dan los bytes.`;
+      return `C no lo deja claro. Ahí hay trozos de un \`${habia ?? ''}\` que empieza en otra dirección, y la regla solo habla de leer un objeto entero. El número que se ve es el que dan los bytes.`;
   }
 }
 
 function contar(suceso: SucesoDeBytes): string {
   switch (suceso.tipo) {
     case 'byte-guardado': {
-      const { linea, direccion, valor, peso, de } = suceso;
-      return `En ${direccionEscrita(direccion)} se escribe ${byteEscrito(valor)}, ${importancia(peso, de)} de \`${linea.nombre}\`.`;
+      const { linea, con, direccion, valor, peso } = suceso;
+      return `En ${direccionEscrita(direccion)} se escribe ${byteEscrito(valor)}, ${importancia(peso, con)} de \`${linea.nombre}\`.`;
     }
     case 'byte-copiado': {
       const { direccion, valor } = suceso;
@@ -132,16 +150,16 @@ function contar(suceso: SucesoDeBytes): string {
       return `En ${direccionEscrita(direccion)} se escribe ${byteEscrito(valor)}${letra}.`;
     }
     case 'byte-leido': {
-      const { linea, orden, direccion, valor, peso, de } = suceso;
+      const { linea, orden, direccion, valor, peso } = suceso;
       const quien =
         linea.como === 'memcpy' || linea.como === 'puntero'
           ? `Para una máquina ${NOMBRES_DE_ORDEN[orden]}`
           : 'En esta cuenta';
-      return `En ${direccionEscrita(direccion)} hay ${byteEscrito(valor)}. ${quien} es ${importancia(peso, de)} de \`${linea.nombre}\`.`;
+      return `En ${direccionEscrita(direccion)} hay ${byteEscrito(valor)}. ${quien} es ${importancia(peso, linea.tipo)} de \`${linea.nombre}\`.`;
     }
     case 'declarada': {
       const { variable } = suceso;
-      return `\`${variable.nombre}\` vale ${valorEscrito(variable.tipo, variable.patron)}, que en bits es ${patronDeVariable(variable)}. Está en un registro, y ahí los bytes no tienen dirección ni orden.`;
+      return `\`${variable.nombre}\` vale ${valorEscrito(variable.tipo, variable.patron)}, que en bits es ${patronDeVariable(variable)}. Como número, sus bytes no tienen orden. El orden aparece al guardarlo en la memoria.`;
     }
     case 'leida': {
       const { variable } = suceso;

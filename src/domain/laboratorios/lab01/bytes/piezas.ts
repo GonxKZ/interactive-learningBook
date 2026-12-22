@@ -1,9 +1,9 @@
 /** Las piezas de la mesa `bytes`: qué es cada cosa que se ve, cuánto vale y con qué se relaciona. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { binarioAgrupado, bitDe, potenciaDeDos } from '../comun/bits.ts';
+import { binarioAgrupado, bitDe } from '../comun/bits.ts';
 import { LARGO, type EstadoDeBytes, type Linea, type Orden } from './estado.ts';
-import type { Regla } from './norma.ts';
+import type { Regla, Suelto } from './norma.ts';
 import {
   byteDe,
   cuantosMueve,
@@ -18,7 +18,7 @@ import {
   caracterDe,
   direccionEscrita,
   escribirLinea,
-  importancia,
+  queHaceElByte,
   NOMBRES_DE_ORDEN,
   patronDeVariable,
   veredictoCorto,
@@ -160,11 +160,7 @@ function examinarVariable(estado: EstadoDeBytes, id: IdPieza): PiezaViva | null 
     `var-${nombre}`,
     `Byte ${peso} de ${nombre}`,
     llegados[peso] === true ? byteEscrito(byteDe(patron, peso)) : 'sin llegar',
-    cuantos === 1
-      ? 'Es todo el número.'
-      : peso === 0 || peso === cuantos - 1
-        ? `Es ${importancia(peso, cuantos)}: se multiplica por ${potenciaDeDos(8 * peso)}.`
-        : `Está en medio: se multiplica por ${potenciaDeDos(8 * peso)}.`,
+    queHaceElByte(peso, tipo),
     {
       relaciones:
         en === undefined
@@ -193,12 +189,19 @@ function memoria({ direccion, memoria: celdas }: EstadoDeBytes): PiezaViva {
   );
 }
 
+function parteDe(tipo: Tipo | Suelto): string {
+  if (tipo === 'texto') return 'Se copió como parte de un texto que empieza';
+  return tipo === 'bytes'
+    ? 'Se copió como parte de unos bytes sueltos que empiezan'
+    : `Es parte de un \`${tipo}\` que empieza`;
+}
+
 function examinarByte(estado: EstadoDeBytes, id: IdPieza): PiezaViva | null {
   const [, byte = '', bit] = /^memoria\/byte-(0|[1-9]\d?)(?:\/bit-([0-7]))?$/u.exec(id) ?? [];
   const en = Number(byte);
   const celda = byte === '' ? undefined : estado.memoria[en];
   if (celda === undefined) return null;
-  const { valor, huella } = celda;
+  const { valor, escrito: dejado, huella } = celda;
   if (bit !== undefined) {
     const posicion = Number(bit);
     return pieza(
@@ -212,15 +215,13 @@ function examinarByte(estado: EstadoDeBytes, id: IdPieza): PiezaViva | null {
   const escrito =
     huella === null
       ? 'Nadie le ha dado un tipo todavía. La memoria que entrega `calloc` está a cero.'
-      : huella.tipo === 'texto'
-        ? `Se copió como parte de un texto que empieza en ${direccionEscrita(estado.direccion + huella.desde)}.`
-        : `Es parte de un \`${huella.tipo}\` que empieza en ${direccionEscrita(estado.direccion + huella.desde)}.`;
+      : `${parteDe(huella.tipo)} en ${direccionEscrita(estado.direccion + huella.desde)}.`;
   return pieza(
     id,
     'memoria',
     `Byte ${en}`,
     `${byteEscrito(valor)} en ${direccionEscrita(estado.direccion + en)}`,
-    escrito,
+    valor !== dejado ? `${escrito} Después le has cambiado algún bit.` : escrito,
     {
       partes: Array.from({ length: 8 }, (_, k): IdPieza => `memoria/byte-${en}/bit-${7 - k}`),
       cifras: [
@@ -310,7 +311,8 @@ const maquina = ({ orden }: EstadoDeBytes): PiezaViva =>
 const EXPLICACION_DE_REGLA: Readonly<Record<Regla, string>> = {
   copia: '`memcpy` copia los bytes sin mirar de qué tipo son ni dónde empiezan.',
   'byte-a-byte': 'Cualquier objeto se puede leer y escribir byte a byte, con `unsigned char`.',
-  'su-tipo': 'Se usa el tipo con el que se escribió, y la dirección es múltiplo de su tamaño.',
+  'su-tipo':
+    'Se usa el tipo con el que se escribió, o el mismo cambiando el signo, y la dirección es múltiplo de su tamaño.',
   'sin-tipo': 'Nadie ha dado un tipo a esos bytes, y la memoria que entrega `calloc` no lo trae puesto.',
   desalineado: 'El puntero apunta a una dirección que no es múltiplo del tamaño de su tipo (§6.3.2.3 ¶7).',
   'otro-tipo': 'Los bytes se escribieron con un tipo y se leen con otro (§6.5.1 ¶7).',
@@ -318,15 +320,27 @@ const EXPLICACION_DE_REGLA: Readonly<Record<Regla, string>> = {
     'El tipo es el mismo, pero se leen trozos de un número que empieza en otra dirección. La norma no dice con claridad qué pasa (§6.5.1 ¶6 y ¶7).',
 };
 
+/** De qué línea hay que hablar: de la primera que no está permitida o, si todas lo están, de la última. */
+function lineaQueManda(reglas: EstadoDeBytes['reglas']): number {
+  const prohibida = reglas.findIndex((regla) => regla === 'desalineado' || regla === 'otro-tipo');
+  if (prohibida >= 0) return prohibida;
+  const dudosa = reglas.indexOf('a-caballo');
+  return dudosa >= 0 ? dudosa : reglas.findLastIndex((regla) => regla !== null);
+}
+
 function norma({ reglas }: EstadoDeBytes): PiezaViva {
-  const cual = reglas.findLastIndex((regla) => regla !== null);
+  const cual = lineaQueManda(reglas);
   const regla = reglas[cual] ?? null;
+  const explicacion = regla === null ? 'Todavía no se ha tocado la tira.' : EXPLICACION_DE_REGLA[regla];
+  const estropea = regla === 'desalineado' || regla === 'otro-tipo';
   return pieza(
     'norma',
     null,
     'Lo que dice C',
     regla === null ? veredictoCorto(null) : `línea ${cual + 1}: ${veredictoCorto(regla)}`,
-    regla === null ? 'Todavía no se ha tocado la tira.' : EXPLICACION_DE_REGLA[regla],
+    estropea
+      ? `${explicacion} Con una línea así, C no promete nada de lo que haga el programa entero.`
+      : explicacion,
     {
       categoria: 'norma',
       termino: 'alineacion',

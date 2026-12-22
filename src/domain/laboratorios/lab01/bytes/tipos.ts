@@ -38,6 +38,9 @@ const FICHAS: Readonly<Record<Tipo, FichaDeTipo>> = {
 export const bytesDe = (tipo: Tipo): number => FICHAS[tipo].bytes;
 export const bitsDe = (tipo: Tipo): number => 8 * bytesDe(tipo);
 
+/** Un entero, con signo o sin él, o el formato de coma flotante. */
+export const comoSeLee = (tipo: Tipo): Signo | FormatoFlotante => FICHAS[tipo].como;
+
 /** `uint8_t` e `int8_t` son `unsigned char` y `signed char` con otro nombre. */
 export const esDeCaracteres = (tipo: Tipo): boolean => bytesDe(tipo) === 1;
 

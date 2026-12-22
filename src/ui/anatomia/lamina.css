@@ -537,21 +537,37 @@
       cursor: grab;
     }
 
-    /* En un recorrido, lo que sube desde abajo es el paso, no la ficha: el paso es lo que se lee. */
+    /*
+     * En un recorrido, lo que sube desde abajo es el paso, no la ficha: el paso es lo que se lee. Va detrás del dibujo,
+     * así que se pinta encima de él, y se queda al pie de la ventana solo mientras el dibujo está delante.
+     */
+    .lamina[data-viva][data-en-recorrido] .lamina__mesa {
+      display: flex;
+      flex-direction: column;
+    }
+
     .lamina[data-viva][data-en-recorrido] .lamina__paso {
-      position: fixed;
-      inset-inline: 0;
+      order: 1;
+      position: sticky;
       inset-block-end: 0;
-      max-block-size: 45dvh;
+      max-block-size: 60dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
-      margin: 0;
-      padding: var(--e3);
+      padding: var(--e3) var(--e3) 0;
       background: var(--papel);
-      border: 0;
-      border-block-start: var(--trazo) solid var(--linea-firme);
+      border-color: var(--linea-firme);
+      border-block-end: 0;
       border-radius: var(--radio-panel) var(--radio-panel) 0 0;
       box-shadow: var(--sombra-panel);
+    }
+
+    /* Con la letra grande el texto del paso no cabe y se desliza. Los botones se quedan a mano. */
+    .lamina[data-viva][data-en-recorrido] .lamina__mandos-del-paso {
+      position: sticky;
+      inset-block-end: 0;
+      margin-block-start: calc(-1 * var(--e2));
+      padding-block: var(--e2) var(--e3);
+      background: var(--papel);
     }
 
     .lamina__hoja-asa::before {

@@ -13,7 +13,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import subsetFont from 'subset-font';
-import { AMPLIACIONES, NUCLEO, rangoUnicode } from './caracteres.ts';
+import { AMPLIACIONES, EXPONENTES, NUCLEO, rangoUnicode } from './caracteres.ts';
 import { reglaDeCara, reglaDeRespaldo } from './css.ts';
 import type { CaraDeRespaldo, CaraWeb } from './css.ts';
 import { textoDeLicencia } from './licencias.ts';
@@ -272,6 +272,33 @@ async function respaldosDe(
   return caras;
 }
 
+/** Hasta qué peso de la interfaz sirve cada peso de la letra de lectura para sus exponentes. */
+const PESOS_DE_EXPONENTES = new Map([
+  [400, [400, 500]],
+  [600, [600, 700]],
+] as const);
+
+/**
+ * La letra de la interfaz solo trae «¹», «²» y «³»: el resto lo pondría el sistema, a otra altura. Sus exponentes y
+ * subíndices salen todos de la letra de lectura, de los mismos archivos que ya usa la prosa. Las métricas son las de
+ * la interfaz, para que un exponente no abra el renglón.
+ */
+function reglasDeExponentes(
+  generados: readonly Generado[],
+  metricas: CaraWeb['metricas'],
+): readonly string[] {
+  return generados.flatMap(({ familia, cara: { peso, estilo }, ruta, fuente }) => {
+    const pesos = peso === 400 || peso === 600 ? PESOS_DE_EXPONENTES.get(peso) : undefined;
+    const suyos = [...caracteres(fuente)].filter((codigo) => EXPONENTES.has(codigo));
+    if (familia.clave !== 'texto' || estilo !== 'normal' || pesos === undefined || suyos.length === 0)
+      return [];
+    const rango = rangoUnicode(suyos);
+    return [
+      reglaDeCara({ familia: 'Estratos Exponentes', peso: pesos, estilo, archivo: ruta, rango, metricas }),
+    ];
+  });
+}
+
 async function formatear(texto: string, ruta: string): Promise<string> {
   const opciones = await resolveConfig(ruta);
   return format(texto, { ...opciones, filepath: ruta });
@@ -319,6 +346,7 @@ async function preparar(): Promise<void> {
         // El «+» de la letra de lectura es tan ancho que «C++» parece «C + +»: el del texto sale de aquí.
         if (familia.clave === 'interfaz' && parte === 'nucleo') {
           reglas.push(reglaDeCara({ ...web, familia: 'Estratos Signos', rango: rangoUnicode([0x2b]) }));
+          reglas.push(...reglasDeExponentes(generados, web.metricas));
         }
         if (parte === 'nucleo') {
           for (const respaldo of await respaldosDe(familia, cara, medidas))

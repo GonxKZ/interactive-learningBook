@@ -1,0 +1,20 @@
+{
+  "id": "nucleo-y-privilegios/nivel",
+  "titulo": "Un programa lee su nivel de privilegio e intenta cambiarlo",
+  "archivos": ["nivel.c", "nivel.s"],
+  "pasos": [
+    {
+      "id": "leer",
+      "titulo": "Leer el nivel",
+      "orden": "gcc -std=c23 -Wall -O0 nivel.c nivel.s -o nivel && ./nivel",
+      "espera": { "clase": "exito", "salida": { "contiene": "nivel 3" } }
+    },
+    {
+      "id": "subir",
+      "titulo": "Pedir el nivel 0",
+      "orden": "./nivel subir",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    }
+  ],
+  "determinista": true
+}

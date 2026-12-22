@@ -1,5 +1,6 @@
 /** Lo que se puede señalar en el dibujo y cómo está cada cosa en un instante. */
-import type { CifraViva, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import type { Cifra } from '#dominio/anatomia/anatomia.ts';
+import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { CAPACIDAD, avisa, haTerminado } from './maquina.ts';
 import type { Estado, Tarea } from './maquina.ts';
 import { NOMBRES, contarPaquetes, describirPaso, enMicrosegundos, enPorcentaje } from './textos.ts';
@@ -8,12 +9,12 @@ export const PRIMER_NIVEL = ['aparato', 'procesador', 'nucleo', 'programas'] as 
 const EN_EL_APARATO = ['aparato/cola', 'aparato/avisos'] as const;
 const EN_EL_NUCLEO = ['nucleo/cola', 'nucleo/estrategia'] as const;
 
-const rato = (nombre: string, cuartos: number): CifraViva => ({
+const rato = (nombre: string, cuartos: number): Cifra => ({
   nombre,
   valor: enMicrosegundos(cuartos),
   categoria: 'ilustracion',
 });
-const paquetes = (nombre: string, cuantos: number): CifraViva => ({
+const paquetes = (nombre: string, cuantos: number): Cifra => ({
   nombre,
   valor: String(cuantos),
   categoria: 'ilustracion',

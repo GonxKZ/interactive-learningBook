@@ -40,6 +40,9 @@ export function dibujarFormula(ecuacion: Ecuacion): FormulaDibujada {
   return { letras: dibujar(tex, 'htmlAndMathml'), numeros: dibujar(conHuecos.tex, 'html'), faltan };
 }
 
+/** La fórmula sin marcar, para una lista. */
+export const dibujarSuelta = (tex: string): string => dibujar(tex, 'htmlAndMathml');
+
 /** Un símbolo suelto, para la tira en la que se mueve. */
 export const dibujarSimbolo = (tex: string): string =>
   katex.renderToString(tex, { output: 'html', strict: 'error' });

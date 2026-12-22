@@ -66,7 +66,7 @@ describe('<Ecuacion>', () => {
   });
 
   it('las tiras llegan quietas, con su valor y su unidad para quien no las ve', async () => {
-    const { html } = await dibujar('ec-tiempo-medio-de-acceso');
+    const { html } = await dibujar('ec-prueba-tiempo-medio');
     const mandos = html.match(/<input[^>]*>/gu) ?? [];
     expect(mandos).toHaveLength(3);
     expect(mandos.filter((mando) => !/\sdisabled[\s>]/u.test(mando))).toEqual([]);

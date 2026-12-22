@@ -217,6 +217,24 @@
     display: none;
   }
 
+  .ed-donde-sale {
+    margin-block: var(--e6);
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .ed-donde-sale h2 {
+    margin: 0 0 var(--e2);
+    font: 700 1em / var(--interlinea-titulo) var(--letra-interfaz);
+  }
+  .ed-donde-sale ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ed-donde-sale a {
+    display: inline-block;
+    padding-block: var(--e2);
+  }
+
   @container ec (width < 24rem) {
     .ec-lamina {
       --filas-abajo: var(--abajo-estrecha);

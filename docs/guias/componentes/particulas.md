@@ -165,7 +165,11 @@ Los bits que se ven los calcula `bufer.ts`, y la huella de debajo es la que escr
 
 La caja va igual de deprisa en todas las versiones, porque todas dan los mismos bits y el libro las mueve con el mismo motor. Lo que tarda cada una en una máquina de verdad está en las medidas de su capítulo. P0 es la excepción: suma en otro orden, así que tiene su propio paso, y no admite más de 1024 partículas.
 
-Las direcciones se cuentan desde el principio del primer array. En P1′ se supone que `malloc` ha puesto las partículas una detrás de otra, a 80 bytes, que es lo que hace glibc en un programa recién empezado. En uno que lleva un rato pueden estar en cualquier sitio.
+Las direcciones se cuentan desde el principio de la línea de caché en la que empieza el primer array. De P0 a P2 los arrays son `std::vector` a secas, y `malloc` solo promete múltiplos de 16. Con glibc, uno de más de 128 KiB suele empezar en el byte 16 de su línea, y la caja se abre así. El lector puede moverlo a 0, 32 o 48 y ver cómo se parten las partículas. Desde P3 los programas piden que cada array empiece en una línea.
+
+En P1′ se supone que `malloc` ha puesto las partículas una detrás de otra, a 80 bytes: 64 de cada una, 8 en los que apunta el tamaño y 8 que se van en redondear a un múltiplo de 16. Es lo que hace glibc en un programa recién empezado que ha reservado antes el array de punteros. En uno que lleva un rato pueden estar en cualquier sitio.
+
+La memoria que se dibuja es la de las partículas. No están la segunda copia, a la que se ordenan, ni los arrays de las fuerzas, salvo en los bloques de P7, que las llevan dentro.
 
 ### Los casos
 
@@ -181,7 +185,7 @@ Cada uno tiene su prueba en `pruebas/navegador/particulas.navegador.ts` o junto 
 | Pulsa donde no hay ninguna | Deja de seguir |
 | Arrastra una y la suelta | Sale con la velocidad de la mano, hasta un máximo. Una copia de la caja sigue sin tocar, y se tiñen las que ya no son iguales |
 | Arrastra con el dedo | Solo se lleva la que ya se seguía. Desde cualquier otra se pasa la página |
-| Cambia un bit | Cambia ese número. Si la partícula se saliera de la caja, o la cruzara en un paso, se queda como estaba y se dice por qué |
+| Cambia un bit | Cambia ese número. Si la partícula se saliera de la caja, la cruzara en un paso o el número dejara de serlo, se queda como estaba y se dice por qué |
 | Cambia un bit y lo devuelve | Se dice que todas son iguales otra vez |
 | Vuelve al paso en que la tocó | La encuentra sin tocar |
 | Pone dos en el mismo punto | No se empujan, y se explica |
@@ -189,6 +193,7 @@ Cada uno tiene su prueba en `pruebas/navegador/particulas.navegador.ts` o junto 
 | Está a punto de dar contra una pared | Se dice que la velocidad va a cambiar por eso |
 | Deja una sola partícula | Solo queda la gravedad |
 | Pide 10 000 | Anda, más despacio si hace falta. El grabado pasa de rayas a puntos |
+| Mueve el principio del array | Cambian las direcciones, y se dice si la partícula cabe en una línea o está partida entre dos. Desde P3 solo vale el 0 |
 | Pasa a P0 con más de 1024 | Empieza otra vez con 1024 |
 | Prefiere que nada se mueva | La manivela da la vuelta entera de una vez |
 | No tiene JavaScript | Ve la estampa del paso que haya pedido el capítulo, con sus bytes y sus textos |

@@ -60,6 +60,7 @@ export function trozo(elemento: number, tinta: Caja, parcial: Partial<TrozoDeTex
     fijo: false,
     enCapaSuperior: false,
     enDesplazable: false,
+    desplazables: [],
     ...parcial,
   };
 }
@@ -73,6 +74,7 @@ export function control(elemento: number, caja: Caja, parcial: Partial<Control> 
     alcance: caja,
     tapadoPor: null,
     enLinea: false,
+    desplazables: [],
     pieza: false,
     enSvg: false,
     deshabilitado: false,

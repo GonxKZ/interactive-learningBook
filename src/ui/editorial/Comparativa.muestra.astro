@@ -1,7 +1,7 @@
 ---
 /**
- * Una tabla estrecha, que cabe en cualquier pantalla, una ancha, que se desplaza y tiene filas iguales, y
- * una que se toca.
+ * Una tabla estrecha, que cabe en cualquier pantalla, una ancha, que se desplaza y tiene filas iguales, una
+ * que se toca y otra con código dentro de las cabeceras.
  */
 import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
@@ -206,6 +206,33 @@ const memoria: TablaExplicada = {
             <td>
               Al llamar a <code>free</code>
             </td>
+          </tr>
+        </tbody>
+      </table>
+    </Comparativa>
+    <Comparativa titulo="Cuánto ocupa un entero en cada sistema">
+      <table>
+        <thead>
+          <tr>
+            <th>Sistema de 64 bits</th>
+            <th>
+              Lo que ocupa un <code>int</code> de C
+            </th>
+            <th>
+              Lo que ocupa un <code>long</code> de C
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Linux</td>
+            <td>4 bytes</td>
+            <td>8 bytes</td>
+          </tr>
+          <tr>
+            <td>Windows</td>
+            <td>4 bytes</td>
+            <td>4 bytes</td>
           </tr>
         </tbody>
       </table>

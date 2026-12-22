@@ -253,11 +253,20 @@ describe('las preguntas de las escenas', () => {
     return prediccion.opciones[indice];
   };
 
-  it('MOESI escribe menos en la memoria cuando otro lee lo modificado, y si no, empatan', () => {
-    const id = 'uno-escribe-y-otro-lee';
-    expect(contesta(id, tras(empezar(), escribe(0), lee(1)).estado)).toBe('MOESI');
-    expect(contesta(id, empezar())).toBe('Los tres la escriben las mismas veces');
-  });
+  it.each([
+    [0, 'Ninguna'],
+    [1, 'Una'],
+    [4, 'Una'],
+    [5, 'Cinco'],
+    [9, 'Cinco'],
+    [10, 'Diez'],
+  ])(
+    'MESI escribe la línea en la memoria cada vez que otro lee lo modificado: con %i, «%s»',
+    (veces, opcion) => {
+      const lista = Array.from({ length: veces }, () => [escribe(0), lee(1)]).flat();
+      expect(contesta('uno-escribe-y-otro-lee', tras(empezar(), ...lista).estado)).toBe(opcion);
+    },
+  );
 
   it('la compartición falsa sale en la historia que la tiene', () => {
     const id = 'dos-contadores-a-turnos';

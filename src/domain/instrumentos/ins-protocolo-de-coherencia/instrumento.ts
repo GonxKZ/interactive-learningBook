@@ -345,6 +345,7 @@ export const mesaDeProtocolos: Mesa<Configuracion, Estado, Acceso, Suceso> = {
       'La cola de escrituras de cada núcleo, que en una máquina de verdad junta muchas sumas en cada viaje.',
       'Los reemplazos: las cachés son tan grandes que nunca echan una línea, y por eso las cuentas de escrituras en memoria salen más bajas que en una máquina.',
       'El tiempo que tarda cada mensaje. Se cuentan, no se cronometran.',
+      'Las molestias del vecino que no quitan la línea. Si lee su dato mientras este núcleo la tiene en M, la baja a S y obliga a pedir permiso otra vez. Esa petición sale apuntada como permiso y no como compartición falsa.',
     ],
     fuentes: [
       {
@@ -365,12 +366,12 @@ export const mesaDeProtocolos: Mesa<Configuracion, Estado, Acceso, Suceso> = {
       horizonte: 2 * VECES,
       fotogramas: [0, 1, 2, 3, 2 * VECES],
       prediccion: {
-        pregunta: '¿Qué protocolo escribe menos veces la línea en la memoria?',
-        opciones: ['MSI', 'MESI', 'MOESI', 'Los tres la escriben las mismas veces'],
+        pregunta: 'En estos diez accesos, ¿cuántas veces escribe MESI la línea en la memoria?',
+        opciones: ['Ninguna', 'Una', 'Cinco', 'Diez'],
         segun: 'esta-historia',
         correcta: ([{ estado }]) => {
-          const cuentas = PROTOCOLOS.map((protocolo) => escrituras(estado, protocolo));
-          return new Set(cuentas).size === 1 ? 3 : cuentas.indexOf(Math.min(...cuentas));
+          const cuantas = escrituras(estado, 'mesi');
+          return [1, VECES, 2 * VECES].filter((tope) => cuantas >= tope).length;
         },
         explicacion: ([{ estado }]) =>
           `MSI y MESI la escriben ${escrituras(estado, 'mesi')} veces, una por cada lectura, porque en S la memoria tiene que estar al día. MOESI la escribe ${escrituras(estado, 'moesi')} veces: el núcleo 0 se queda en O y contesta él.`,

@@ -17,7 +17,6 @@ import { ordenesDeLaPagina } from '#ui/buscador/mandos.ts';
 import type { OrdenDeLaPagina } from '#ui/buscador/mandos.ts';
 import { montarPaleta } from '#ui/buscador/paleta.ts';
 import type { PaletaAbierta } from '#ui/buscador/paleta.ts';
-import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
 
 const raiz = import.meta.env.BASE_URL;
 const CLAVE = 'estratos:buscado';
@@ -85,10 +84,8 @@ export function irA({ elemento }: Hallazgo, aparte: boolean): void {
     else location.assign(destino.direccion);
     return;
   }
-  laminaDibujada(destino.lamina)?.scrollIntoView({
-    block: 'center',
-    behavior: prefiereMenosMovimiento() ? 'auto' : 'smooth',
-  });
+  // De una vez, también con movimiento: el libro coloca la hoja en la que cae y desharía un viaje por etapas.
+  laminaDibujada(destino.lamina)?.scrollIntoView({ block: 'center', behavior: 'instant' });
   if (claseDe(elemento) === 'pieza') canal.enviar({ tipo: 'abrir', elemento });
 }
 

@@ -46,12 +46,28 @@ const raiz = import.meta.env.BASE_URL;
       } catch {
         // El navegador no deja leer lo guardado: la página sigue el tema del sistema.
       }
+      // Chrome trae aparte el diccionario para partir palabras. Se sabe si está probando con una.
+      const prueba = document.createElement('div');
+      prueba.style.cssText = 'position:absolute;width:5em;line-height:1em;hyphens:auto;visibility:hidden';
+      prueba.textContent = 'independientemente';
+      document.documentElement.append(prueba);
+      if (prueba.offsetHeight > 1.5 * parseFloat(getComputedStyle(prueba).fontSize))
+        document.documentElement.dataset.partePalabras = '';
+      prueba.remove();
     </script>
     <PrecargaDeLetra />
     {letras.map((ruta) => (
       <link rel="preload" href={ruta} as="font" type="font/woff2" crossorigin />
     ))}
     <style is:inline set:html={[tokens, tramas, armazon, prosa, libro, composicion].join('\n')}></style>
+    {/* Sin JavaScript, la tira se para en cada página. Va aparte porque Vite aún no conoce `::column` y avisa. */}
+    <noscript>
+      <style is:inline>
+        .paginas::column {
+          scroll-snap-align: start;
+        }
+      </style>
+    </noscript>
   </head>
   <body data-capitulo={capitulo}>
     <slot />

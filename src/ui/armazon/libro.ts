@@ -17,7 +17,6 @@ import {
   reposa,
 } from '#aplicacion/lectura/paginas.ts';
 import type { Caida, Hojas, Paso } from '#aplicacion/lectura/paginas.ts';
-import { GUION_BLANDO, sinGuionesBlandos } from '#dominio/texto/silabas.ts';
 import { escribirPie, repartirNotas } from './adornos.ts';
 import { calcar, medirBloques } from './calco.ts';
 import type { Bloque } from './calco.ts';
@@ -145,8 +144,8 @@ export function abrirLibro(libro: HTMLElement): void {
   }
 
   /** Una página entera, para doblarla: su texto y lo que la rodea. */
-  function cara(cual: number): HTMLElement {
-    const suya = calcar(paginas, bloques, cual, ancho);
+  function cara(cual: number, donde: HTMLElement): HTMLElement {
+    const suya = calcar(paginas, bloques, cual, ancho, donde);
     const lado = hojas === 1 || cual % 2 === 0 ? 1 : 0;
     const adorno = adornos[lado].cloneNode(true);
     if (adorno instanceof HTMLElement) {
@@ -237,6 +236,7 @@ export function abrirLibro(libro: HTMLElement): void {
     const salida = pagina;
     const elemento = document.createElement('div');
     elemento.className = 'vuelo';
+    hojasDelLibro.append(elemento);
     const enBlanco = (): HTMLElement => {
       const papel = document.createElement('div');
       papel.className = 'cara';
@@ -245,18 +245,19 @@ export function abrirLibro(libro: HTMLElement): void {
     let caras: { readonly anverso: HTMLElement; readonly reverso: HTMLElement };
     // Lo que ya está debajo antes de que caiga la hoja: el pliego al que se va, menos la página que tapa.
     if (hojas === 2) {
-      const quieta = cara(adelante ? salida : salida + 1);
+      const quieta = cara(adelante ? salida : salida + 1, elemento);
       quieta.dataset['quieta'] = adelante ? 'izquierda' : 'derecha';
-      elemento.append(quieta);
       caras = adelante
-        ? { anverso: cara(salida + 1), reverso: cara(destino) }
-        : { anverso: cara(destino + 1), reverso: cara(salida) };
+        ? { anverso: cara(salida + 1, elemento), reverso: cara(destino, elemento) }
+        : { anverso: cara(destino + 1, elemento), reverso: cara(salida, elemento) };
       mostrar(destino);
     } else {
-      caras = { anverso: cara(adelante ? salida : destino), reverso: enBlanco() };
+      caras = { anverso: cara(adelante ? salida : destino, elemento), reverso: enBlanco() };
       if (adelante) mostrar(destino);
     }
-    hojasDelLibro.append(elemento);
+    // Estas dos solo hacían falta para componerlas: cada franja lleva la suya.
+    caras.anverso.remove();
+    caras.reverso.remove();
     const hoja = levantarHoja(elemento, caras, { ancho, alto, agarre });
     libro.dataset['pasando'] = '';
     return {
@@ -384,18 +385,16 @@ export function abrirLibro(libro: HTMLElement): void {
     });
   }
   // Con el dedo vale cualquier parte de la página que no sea de otro. Con el ratón, no: ahí se selecciona.
+  /** Una tabla más ancha que la página se lleva de lado con el dedo: ahí no se coge la hoja. */
+  const seDesplaza = (elemento: Element): boolean => {
+    const marco = elemento.closest('.tabla, .ed-comparativa-marco');
+    return marco !== null && marco.scrollWidth > marco.clientWidth + 1;
+  };
   const ajeno = ({ pointerType, target }: PointerEvent): boolean =>
-    pointerType === 'mouse' || (target instanceof Element && target.closest(AJENOS) !== null);
+    pointerType === 'mouse' ||
+    (target instanceof Element && (target.closest(AJENOS) !== null || seDesplaza(target)));
   seguirElPuntero(paginas, { umbral: 10, ajeno }, conElDedo);
   atenderMandos(libro, pasar);
-
-  // Las marcas de por dónde se parte una palabra son de la página, no de lo que se copia de ella.
-  libro.addEventListener('copy', (evento) => {
-    const elegido = document.getSelection()?.toString() ?? '';
-    if (evento.clipboardData === null || !elegido.includes(GUION_BLANDO)) return;
-    evento.clipboardData.setData('text/plain', sinGuionesBlandos(elegido));
-    evento.preventDefault();
-  });
 
   // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————
   document.addEventListener('click', (evento) => {

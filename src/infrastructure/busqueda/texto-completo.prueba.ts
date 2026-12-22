@@ -32,12 +32,17 @@ const TLB: PaginaEncontrada = {
   meta: { title: 'La TLB' },
   excerpt: 'La <mark>TLB</mark> guarda traducciones',
   sub_results: [
-    { title: 'La TLB', url: '/libro/tlb/', excerpt: 'La <mark>TLB</mark>', locations: [4] },
+    {
+      title: 'La TLB',
+      url: '/libro/tlb/',
+      excerpt: 'La <mark>TLB</mark>',
+      weighted_locations: [{ balanced_score: 0.2 }, { balanced_score: 0.2 }, { balanced_score: 0.2 }],
+    },
     {
       title: 'Qué cuesta un fallo',
       url: '/libro/tlb/#fallo',
       excerpt: 'un <mark>fallo</mark>',
-      locations: [30, 41],
+      weighted_locations: [{ balanced_score: 40 }, { balanced_score: 0.2 }],
     },
   ],
 };
@@ -63,7 +68,7 @@ describe('partir un extracto', () => {
 });
 
 describe('buscar en el texto de las páginas', () => {
-  it('de cada página da el apartado que más lo dice, con su frase', async () => {
+  it('de cada página da el apartado que más lo dice, con su frase, y no el que más coincidencias tiene', async () => {
     const { buscador } = conPaginas(TLB);
     expect(await buscador.buscar(consulta('fallo'))).toEqual([
       {

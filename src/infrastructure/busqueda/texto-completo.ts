@@ -10,8 +10,8 @@ interface ApartadoEncontrado {
   readonly title: string;
   readonly url: string;
   readonly excerpt: string;
-  /** Las palabras de la página que coinciden, por su posición. */
-  readonly locations: readonly number[];
+  /** Cada palabra que coincide, con lo que cuenta: «electrones» mucho más que «en». */
+  readonly weighted_locations: readonly { readonly balanced_score: number }[];
 }
 
 export interface PaginaEncontrada {
@@ -62,14 +62,18 @@ export function trocearExtracto(html: string): readonly Fragmento[] {
     .filter(({ texto }) => texto !== '');
 }
 
+const cuantoDice = ({ weighted_locations: palabras }: ApartadoEncontrado): number =>
+  palabras.reduce((suma, { balanced_score: cuenta }) => suma + cuenta, 0);
+
+/** El apartado que más dice de lo buscado. Contar coincidencias daría el que más repite «un» y «en». */
 function comoHallazgo(
   { url, meta, excerpt, sub_results: apartados }: PaginaEncontrada,
   raiz: string,
 ): readonly Hallazgo[] {
   const pagina = meta['title'] ?? '';
-  const propio = { title: pagina, url, excerpt, locations: [] };
+  const propio = { title: pagina, url, excerpt, weighted_locations: [] };
   const mejor = apartados.reduce<ApartadoEncontrado>(
-    (uno, otro) => (otro.locations.length > uno.locations.length ? otro : uno),
+    (uno, otro) => (cuantoDice(otro) > cuantoDice(uno) ? otro : uno),
     propio,
   );
   const elemento = elementoEn(mejor.url, raiz);

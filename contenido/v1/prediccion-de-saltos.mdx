@@ -75,7 +75,7 @@ La diferencia entre las dos parejas es que en la segunda el compilador ve a la v
 
 El cauce de cinco etapas de <C id="segmentacion" /> ya tenía este problema. Un salto condicional se resolvía en la tercera etapa, y para entonces habían entrado otras dos instrucciones. Si el salto se tomaba, no eran las que tocaban y había que tirarlas. Era un <T id="riesgo-de-control">riesgo de control</T> y costaba dos ciclos.
 
-En un procesador de verdad, desde que se busca una instrucción hasta que se ejecuta hay bastante más camino. <Epi c="implementacion">En un núcleo Zen 4, equivocarse con un salto cuesta entre 11 y 18 ciclos, y lo más corriente son 13</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8, p. 21" />. Y no se pierde una instrucción por ciclo, porque ese núcleo puede poner en marcha seis. En trece ciclos caben hasta 78.
+En un procesador de verdad, desde que se busca una instrucción hasta que se ejecuta hay bastante más camino. <Epi c="implementacion">En un núcleo Zen 4, equivocarse con un salto cuesta entre 11 y 18 ciclos, y lo más corriente son 13</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8, p. 21" />. Y no se pierde una instrucción por ciclo, porque ese núcleo puede poner en marcha seis <F id="amd-2023-sog-zen4-57647" en="§2.9.8, p. 31" />. En trece ciclos caben hasta 78.
 
 Esperar a saberlo costaría más o menos lo mismo, solo que en todos los saltos. Dan Luu hace la cuenta en una charla de 2017 con un procesador inventado y números redondos. Una de cada cinco instrucciones es un salto. Las demás cuestan un ciclo, y un salto que no se ha adivinado cuesta 20. De media, cada instrucción sale a 0,8 · 1 + 0,2 · 20 = 4,8 ciclos <F id="danluu-2017-branch-prediction" en="introducción" />. El cauce estaba pensado para terminar una por ciclo, y los saltos solos lo dejan casi cinco veces más lento.
 
@@ -164,13 +164,13 @@ lo que apuesta         S  S  S  S  S  S  S  S  S  S  S  S
                                 x           x           x
 ```
 
-La salida lo baja a 2, que todavía dice que sí. Al volver a entrar acierta y sube otra vez a 3. Para que cambie de opinión tiene que equivocarse dos veces seguidas. A eso se le llama histéresis. Un termostato hace lo mismo, y gracias a eso no enciende y apaga la calefacción a cada décima de grado.
+La salida lo baja a 2, que todavía dice que sí. Al volver a entrar acierta y sube otra vez a 3. Para que un 3 cambie de opinión hacen falta dos fallos seguidos. A eso se le llama histéresis. Un termostato hace lo mismo, y gracias a eso no enciende y apaga la calefacción a cada décima de grado.
 
 En el laboratorio está el mismo bucle con los dos predictores. Avanza hasta la primera salida y mira qué hay guardado en cada tabla justo antes de la vuelta siguiente.
 
 <Laboratorio id="lab02" escena="prediccion/el-bucle-de-siempre" />
 
-James Smith lo describió en 1981, en un congreso, en un artículo que comparaba estrategias para predecir saltos <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 23" />. El Alpha 21064, de 1992, usaba un bit por salto, y el primer Pentium, de 1993, dos <F id="danluu-2017-branch-prediction" en="«One-bit» y «Two-bit»" />. Con dos bits, en muchos programas se acierta entre el 85 y el 90 % <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 28" />. Con tres bits apenas mejora.
+James Smith lo describió en 1981, en un congreso, en un artículo que comparaba estrategias para predecir saltos <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 23" />. El Alpha 21064, de 1992, usaba un bit por salto, y el primer Pentium, de 1993, dos <F id="danluu-2017-branch-prediction" en="«One-bit» y «Two-bit»" />. Con dos bits, en muchos programas se acierta entre el 85 y el 90 % <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 28" />. Con tres bits apenas mejora <F id="danluu-2017-branch-prediction" en="«Two-bit»" />.
 
 Hay cosas que ningún contador aprende. Un salto que se toma una vez sí y otra no, SNSN, es lo más regular del mundo, y el contador va de 2 a 3 y vuelve a 2 sin enterarse. También tiene problemas quien comparte contador. En esta escena, dos saltos que no varían nunca se estropean el uno al otro.
 
@@ -236,7 +236,7 @@ En las otras dos tiras, gshare no falla ninguna vez. El laboratorio tiene una es
 
 <Laboratorio id="lab02" escena="prediccion/uno-depende-del-otro" />
 
-### Un programa corto se lo aprende de memoria
+### Los mismos mil números, veinte veces
 
 La historia tiene una consecuencia que estropea muchas medidas, y a nosotros nos estropeó las primeras. Vuelve a la función que copia los números de 128 en adelante. Esta vez le damos mil números al azar y la llamamos veinte veces con los mismos mil. Después, otros mil nuevos, y así.
 
@@ -266,7 +266,7 @@ El error de quien mide es fácil de cometer. Escribes la prueba con un array peq
 
 <Desarrolla tema="predictores-hibridos" />
 
-La historia global también estorba. Imagina un salto que alterna SNSN dentro de un bucle en el que hay otros cinco saltos, todos caprichosos. En la historia global, su último resultado está mezclado con los de los demás, y hay tantas combinaciones que ninguna se repite lo bastante para aprender. Un predictor con historia **local**, que guarda por separado los últimos resultados de cada salto, lo acertaría siempre. A cambio, ese no vería que un `if` contesta lo contrario que el anterior.
+La historia global también estorba. Imagina un salto que alterna SNSN dentro de un bucle en el que hay otros cinco saltos, todos caprichosos. En la historia global, su último resultado está mezclado con los de los demás, y hay tantas combinaciones que ninguna se repite lo bastante para aprender. Un predictor con historia **local**, que guarda por separado los últimos resultados de cada salto, acabaría acertándolo siempre. A cambio, ese no vería que un `if` contesta lo contrario que el anterior.
 
 Cada uno es bueno en lo que el otro no ve, así que se ponen los dos. Falta decidir a quién se hace caso, y para eso hay otra tabla de contadores saturados de dos bits, indexada igual que las demás. Aquí el contador no dice sí o no. Dice «el de la historia local» o «el de la historia global», y se mueve hacia el que acierta cuando los dos no están de acuerdo <F id="danluu-2017-branch-prediction" en="«Hybrid»" />. Un predictor que elige entre predictores se llama **híbrido** o de torneo.
 
@@ -289,9 +289,9 @@ Fuente: <F id="danluu-2017-branch-prediction" />. Son números de ejemplo para c
 
 <Desarrolla tema="tage" />
 
-¿Cuánta historia conviene guardar? Un bucle de diez vueltas necesita once resultados para saber que toca salir, porque tiene que ver la salida anterior. Hay saltos que dependen de algo que pasó cientos de saltos atrás. La tentación es usar mucha.
+¿Cuánta historia conviene guardar? El salto que cierra un bucle de diez vueltas se toma nueve veces y a la décima no. Para saber que toca salir hay que ver las nueve seguidas, porque con ocho la última vuelta y la penúltima parecen la misma. Y hay saltos que dependen de algo que pasó cientos de saltos atrás. La tentación es usar mucha.
 
-El problema es que cada bit de historia duplica las combinaciones. Un salto que solo depende del anterior tiene, con una historia de un bit, dos casos que aprender. Con diez bits, esos dos casos se reparten en 1024 contadores, y cada uno tiene que aprender por su cuenta lo mismo que los demás. Con cien no acaba nunca. La historia larga hace falta para unos pocos saltos y estropea a todos los otros.
+El problema es que cada bit de historia duplica las combinaciones. Un salto que solo depende del anterior tiene, con una historia de un bit, dos casos que aprender. Con diez bits, esos dos casos pueden acabar repartidos en 1024 contadores, y cada uno tiene que aprender por su cuenta lo mismo que los demás. Con cien no acaba nunca. La historia larga hace falta para unos pocos saltos y estropea a todos los otros.
 
 En 2006, André Seznec y Pierre Michaud publicaron una solución que sigue en uso, <Hito id="ms-2006-tage-branch-prediction">TAGE</Hito>. Hay varias tablas, y cada una se consulta con una cantidad distinta de historia. La primera no usa ninguna y es la de siempre, con un contador de dos bits por salto. La siguiente usa la dirección y los dos últimos resultados, la otra los cuatro últimos, y así hasta la más larga. Se consultan todas a la vez.
 
@@ -334,7 +334,11 @@ Aprende con una regla de una línea. Cuando se equivoca, o cuando acierta por mu
 
 Al tercer intento ya lo sabe. El peso negativo dice «lo contrario que el anterior», que es justo la regla. Con cien resultados de historia bastan ciento un pesos. Una tabla con todas las combinaciones necesitaría 2¹⁰⁰ contadores.
 
-A cambio, hay cosas sencillísimas que no puede aprender. Supón un salto que se toma cuando los dos anteriores han hecho cosas **distintas**. Busca los pesos. Cuando los dos se han tomado la suma tiene que salir negativa, y cuando ninguno se ha tomado, también:
+Ahora ponlo a competir. El instrumento corre cinco predictores sobre la misma tira, y uno es un perceptrón. Los dos primeros saltos van al azar, y el tercero se toma si han hecho cosas **distintas**.
+
+<Instrumento id="ins-predictores-en-carrera" escena="solo-si-son-distintos" />
+
+Mira los pesos del salto C mientras corre, y busca después cuáles harían falta para acertarlo. Cuando los dos se han tomado la suma tiene que salir negativa, y cuando ninguno se ha tomado, también:
 
 ```txt
 w0 + w1 + w2 < 0
@@ -348,13 +352,7 @@ w0 + w1 - w2 > 0
 w0 - w1 + w2 > 0
 ```
 
-Suma otra vez y queda que *w*₀ es positivo. No puede ser las dos cosas, así que no hay pesos que valgan. Una tabla con historia lo aprende sin esfuerzo, porque son cuatro casos y tiene cuatro contadores.
-
-El instrumento pone a correr cinco predictores sobre la misma tira, y uno es un perceptrón. En esta escena, los dos primeros saltos van al azar y el tercero se toma si han sido distintos.
-
-<Instrumento id="ins-predictores-en-carrera" escena="solo-si-son-distintos" />
-
-El de gshare acaba sin fallar el tercer salto. El perceptrón mueve los pesos arriba y abajo hasta el final.
+Suma otra vez y queda que *w*₀ es positivo. No puede ser las dos cosas, así que no hay pesos que valgan. El perceptrón los mueve arriba y abajo y no llega a ninguna parte. A una tabla con historia le da lo mismo que la regla sea rara, porque son cuatro casos y tiene un contador para cada uno.
 
 Sobre lo que llevan dentro los procesadores de verdad hay más de una versión. Agner Fog dice que la predicción de los Zen 1 a 4 se basa en perceptrones <F id="agner-fog-2026-microarchitecture" en="§3.13, p. 36" />. En las transparencias de Mutlu, el Zen 2 lleva un perceptrón rápido y detrás un TAGE que lo corrige <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 72" />. La guía de AMD para Zen 4 dice que usa la historia global, y nada más <F id="amd-2023-sog-zen4-57647" en="§2.8.1.5, p. 23" />. Los fabricantes cuentan poco de esto, y lo que se sabe viene en buena parte de gente que mide desde fuera. Lo que Agner ha medido es que un Zen 4 acierta la salida de los bucles de hasta 64 vueltas, y que se aprende patrones que se repiten sin que haya encontrado un límite para su longitud <F id="agner-fog-2026-microarchitecture" en="§3.13, p. 36" />.
 
@@ -390,7 +388,7 @@ Godbolt usó la misma idea en su Arrandale, con más paciencia. Además del núm
 
 <Desarrolla tema="pila-de-direcciones-de-vuelta" />
 
-Con `ret`, recordar el último destino no sirve. Una función a la que se llama desde tres sitios vuelve cada vez a uno distinto, y el último es muchas veces el único al que seguro que no va a volver.
+Con `ret`, recordar el último destino no sirve. Una función a la que llaman por turnos desde tres sitios vuelve cada vez a uno distinto, y el último es el único al que seguro que no toca volver.
 
 Pero `ret` no es un salto cualquiera. En <C id="llamadas-y-pila" /> viste que vuelve a la <T id="direccion-de-vuelta">dirección</T> que dejó apilada el `call` que le corresponde, y que la última función en empezar es la primera en acabar. El predictor hace lo mismo por su cuenta. Tiene una pila pequeña dentro del núcleo, y cuando busca un `call` apila en ella la dirección de la instrucción de debajo. Cuando busca un `ret`, saca la de arriba y sigue buscando por ahí. Es la <Define id="pila-de-direcciones-de-vuelta">pila de direcciones de vuelta</Define>, *return address stack* o RAS.
 
@@ -410,7 +408,7 @@ En la escena siguiente la pila es de dos, para que se desborde enseguida.
 
 <Laboratorio id="lab02" escena="prediccion/mas-hondo-que-la-pila" />
 
-¿Quiere decir esto que haya que evitar la recursión profunda? Casi nunca. La mayoría de las llamadas de un programa recursivo están cerca de las hojas, entran y salen enseguida, y para ellas basta lo que hay arriba de la pila.
+¿Quiere decir esto que haya que evitar la recursión profunda? Casi nunca. En un árbol binario de treinta niveles caben mil millones de nodos, y recorrerlo no llega a las 32 direcciones. Una función que se llame a sí misma mil veces seguidas sí se sale. Pero si lo hace siempre desde el mismo sitio, casi todas sus vueltas van a la misma dirección, y repetir la última acierta.
 
 ## Cuando el destino sale de una tabla
 
@@ -670,7 +668,7 @@ Las candidatas están repartidas por un cuadrado de lado 3, y cumplen las que ca
 
 <Solucion>
 
-El círculo tiene un área de π y el cuadrado, de 9. Cumple π/9, un 35 %, sin ningún orden que se pueda aprender. Apostando siempre que no, se falla el 35 % de las veces. Con 16 ciclos por fallo son casi seis ciclos por candidata, más que todas las cuentas de dentro.
+El círculo tiene un área de π y el cuadrado, de 9. Cumple π/9, un 35 %, sin ningún orden que se pueda aprender. Apostando siempre que no, se falla el 35 % de las veces. Con 16 ciclos por fallo son casi seis ciclos por candidata, y se pagan aunque las cuentas de dentro no se hagan.
 
 Sin salto se calcula *w* siempre y se deja en 0 cuando la partícula está lejos. Entonces la fuerza es 0 y sumarla no hace nada:
 

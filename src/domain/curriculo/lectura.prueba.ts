@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { capitulo, volumen } from './_pruebas/plan.ts';
 import type { BorradorDeCapitulo, PlanDeCapitulo } from './capitulo.ts';
-import { comprobarLectura, dependencias, PALABRAS_MINIMAS_POR_TEMA, prometidos } from './lectura.ts';
+import {
+  comprobarLectura,
+  dependencias,
+  PALABRAS_MINIMAS_POR_TEMA,
+  prometidos,
+  revisarLectura,
+} from './lectura.ts';
 import type { TextoDeCapitulo, Uso } from './lectura.ts';
 
 const define = (termino: string): Uso => ({ clase: 'define', termino });
@@ -245,6 +251,223 @@ describe('dependencias entre capítulos', () => {
     ];
     expect(dependencias(plan, textos)).toEqual([
       { capitulo: 'el-byte', necesita: 'el-bit', terminos: ['bit'] },
+    ]);
+  });
+});
+
+describe('cada hueco, con su sitio y su arreglo', () => {
+  const temas = { temas: [{ id: 'medir', compromiso: 'Sabrás medir' }] } as const;
+  const sitio = (plan2: Parameters<typeof revisarLectura>[0], textos: readonly TextoDeCapitulo[]) =>
+    revisarLectura(plan2, textos).huecos.map(({ capitulo: cual, que, arreglo, donde }) => ({
+      cual,
+      que,
+      arreglo,
+      donde,
+    }));
+
+  it('lo que salta en un uso señala ese uso', () => {
+    const textos = [
+      texto(bit, [usa('byte'), define('bit'), adelanta('bit'), usa('bit'), usa('qubit')]),
+      texto(byte, [define('bit'), define('byte'), define('byte'), consulta('nada')]),
+    ];
+    expect(sitio(plan, textos)).toEqual([
+      {
+        cual: 'el-bit',
+        que: 'da por sabido «byte» antes de construirlo (el-byte)',
+        arreglo:
+          'Lo construye el-byte, y aquí el lector aún no lo ha leído: adelanta lo imprescindible con <T id="byte" adelanto="…">',
+        donde: { en: 'uso', indice: 0 },
+      },
+      {
+        cual: 'el-bit',
+        que: 'adelanta «bit», que el lector ya conoce de el-bit',
+        arreglo: 'Quita «adelanto»: basta con <T id="bit">',
+        donde: { en: 'uso', indice: 2 },
+      },
+      {
+        cual: 'el-bit',
+        que: 'da por sabido «qubit», que ningún capítulo construye',
+        arreglo:
+          'Comprueba el identificador. Si es un término nuevo, añádelo a «terminos» en el plan del capítulo que lo construye',
+        donde: { en: 'uso', indice: 4 },
+      },
+      {
+        cual: 'el-byte',
+        que: 'define «bit», que corresponde a el-bit',
+        arreglo: 'Ya lo construye el-bit: aquí basta con <T id="bit">',
+        donde: { en: 'uso', indice: 0 },
+      },
+      {
+        cual: 'el-byte',
+        que: 'define «byte», que ya estaba definido',
+        arreglo: 'Defínelo una sola vez y usa <T id="byte"> en las demás',
+        donde: { en: 'uso', indice: 2 },
+      },
+      {
+        cual: 'el-byte',
+        que: 'enlaza «nada», que ningún capítulo construye',
+        arreglo:
+          'Comprueba el identificador. Si es un término nuevo, añádelo a «terminos» en el plan del capítulo que lo construye',
+        donde: { en: 'uso', indice: 3 },
+      },
+    ]);
+  });
+
+  it('de un término mal escrito se propone el que sí existe', () => {
+    expect(sitio(plan, [texto(bit, [define('bit'), usa('bits')])]).map(({ arreglo }) => arreglo)).toEqual([
+      'Quizá querías escribir «bit»',
+    ]);
+  });
+
+  it('definir antes de que llegue su capítulo, o lo que nadie construye, tiene otro arreglo', () => {
+    const textos = [
+      texto(bit, [define('bit'), define('byte'), usa('bit')]),
+      texto(byte, [define('byte'), define('nibble')]),
+    ];
+    expect(sitio(plan, textos).map(({ arreglo }) => arreglo)).toEqual([
+      'Lo construye el-byte, y aquí el lector aún no lo ha leído: adelanta lo imprescindible con <T id="byte" adelanto="…">',
+      'Si este capítulo es el que lo construye, añádelo a «terminos» en su plan',
+    ]);
+  });
+
+  it('usar un término antes de su definición en el mismo capítulo pide moverla', () => {
+    const textos = [texto(bit, [usa('bit'), define('bit')]), texto(byte, [define('byte')])];
+    expect(sitio(plan, textos)).toEqual([
+      {
+        cual: 'el-bit',
+        que: 'da por sabido «bit» antes de construirlo (el-bit)',
+        arreglo:
+          'Se define más abajo en este mismo capítulo: lleva la definición antes o adelanta aquí lo imprescindible con <T id="bit" adelanto="…">',
+        donde: { en: 'uso', indice: 0 },
+      },
+    ]);
+  });
+
+  it('una palabra sin enlazar se arregla enlazándola', () => {
+    const nombra = (palabra: string, termino: string | null): Uso => ({ clase: 'nombra', palabra, termino });
+    const textos = [
+      texto(bit, [
+        define('bit'),
+        nombra('octeto', 'byte'),
+        nombra('cúbit', null),
+        nombra('nibble', 'nibble'),
+      ]),
+      texto(byte, [define('byte')]),
+    ];
+    expect(sitio(plan, textos).map(({ arreglo, donde }) => [arreglo, donde])).toEqual([
+      [
+        'Lo construye el-byte, y aquí el lector aún no lo ha leído: adelanta lo imprescindible con <T id="byte" adelanto="…">',
+        { en: 'uso', indice: 1 },
+      ],
+      [
+        'Si es un término del libro, añádelo a «terminos» en el plan del capítulo que lo construye',
+        { en: 'uso', indice: 2 },
+      ],
+      [
+        'Ningún capítulo construye «nibble»: añádelo a «terminos» en el plan del que deba hacerlo',
+        { en: 'uso', indice: 3 },
+      ],
+    ]);
+  });
+
+  it('usar un término que el propio capítulo nunca define pide definirlo', () => {
+    const textos = [texto(bit, [usa('bit')]), texto(byte, [define('byte')])];
+    expect(sitio(plan, textos).map(({ que, arreglo }) => [que, arreglo])).toEqual([
+      [
+        'da por sabido «bit» antes de construirlo (el-bit)',
+        'Este capítulo es el que lo construye: defínelo con <Define id="bit"> antes de usarlo',
+      ],
+      [
+        'no construye «bit», como prometía',
+        'Defínelo con <Define id="bit"> en el punto en que se entiende por primera vez',
+      ],
+    ]);
+  });
+
+  it('lo que falta del plan se señala en el capítulo, y un tema escrito, en su sitio', () => {
+    const medir = capitulo('medir', {
+      ...temas,
+      terminos: ['ciclo'],
+      laminas: ['lam-reloj'],
+      rayosx: ['rx-reloj'],
+      laboratorios: ['lab01'],
+      instrumentos: ['ins-cronometro'],
+      mitos: [3],
+      hitos: ['ms-1946-eniac'],
+      fuentes: ['obra-a', 'obra-b'],
+    });
+    const textos = [
+      texto(medir, [], {
+        desarrolla: [
+          { tema: 'medir', palabras: PALABRAS_MINIMAS_POR_TEMA - 1 },
+          { tema: 'contar', palabras: 200 },
+        ],
+        presentes: new Set(['recurso:obra-a']),
+      }),
+      texto(capitulo('otro'), [], { desarrolla: [] }),
+    ];
+    expect(sitio([volumen(1, medir, capitulo('otro'))], textos)).toEqual([
+      {
+        cual: 'medir',
+        que: 'no construye «ciclo», como prometía',
+        arreglo: 'Defínelo con <Define id="ciclo"> en el punto en que se entiende por primera vez',
+        donde: { en: 'capitulo' },
+      },
+      {
+        cual: 'medir',
+        que: `despacha el tema «medir» en ${String(PALABRAS_MINIMAS_POR_TEMA - 1)} palabras`,
+        arreglo: `Hacen falta al menos ${String(PALABRAS_MINIMAS_POR_TEMA)} palabras desde <Desarrolla> hasta el siguiente titular`,
+        donde: { en: 'tema', tema: 'medir' },
+      },
+      {
+        cual: 'medir',
+        que: 'dice desarrollar «contar», que no está en su plan',
+        arreglo: 'Usa uno de los temas de su plan: medir',
+        donde: { en: 'tema', tema: 'contar' },
+      },
+      ...[
+        ['lamina:lam-reloj', 'Incrústala con <Lamina id="lam-reloj" /> donde toque'],
+        ['rayosx:rx-reloj', 'Incrústalo con <RayosX id="rx-reloj" /> donde toque'],
+        ['laboratorio:lab01', 'Ábrelo con <Laboratorio id="lab01" /> donde toque'],
+        ['instrumento:ins-cronometro', 'Ábrelo con <Instrumento id="ins-cronometro" /> donde toque'],
+        ['mito:3', 'Cuéntalo con <Mito n={3} /> donde toque'],
+        ['hito:ms-1946-eniac', 'Cuenta su historia con <Hito id="ms-1946-eniac">…</Hito>'],
+        ['recurso:obra-b', 'Cítala con <F id="obra-b" en="…" /> en la frase que se apoya en ella'],
+      ].map(([elemento, arreglo]) => ({
+        cual: 'medir',
+        que: `promete ${elemento ?? ''} y no aparece en su texto`,
+        arreglo,
+        donde: { en: 'capitulo' },
+      })),
+      {
+        cual: 'otro',
+        que: 'no desarrolla el tema «unico»',
+        arreglo: 'Escribe <Desarrolla tema="unico" /> justo después del titular del apartado que lo cuenta',
+        donde: { en: 'capitulo' },
+      },
+    ]);
+  });
+
+  it('un texto sin plan o repetido se señala entero', () => {
+    const textos = [
+      texto(bit, [define('bit')]),
+      texto(byte, [define('byte')]),
+      texto(capitulo('suelto'), []),
+    ];
+    const huecos = sitio(plan, [...textos, texto(bit, [define('bit')])]);
+    expect(huecos).toEqual([
+      {
+        cual: 'suelto',
+        que: 'tiene texto pero no figura en el plan',
+        arreglo: 'Comprueba que el nombre del archivo es el identificador de su capítulo en el plan',
+        donde: { en: 'capitulo' },
+      },
+      {
+        cual: 'el-bit',
+        que: 'tiene más de un texto',
+        arreglo: 'Deja un solo texto para ese capítulo',
+        donde: { en: 'capitulo' },
+      },
     ]);
   });
 });

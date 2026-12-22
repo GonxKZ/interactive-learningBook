@@ -19,8 +19,21 @@ export interface Defecto {
 }
 
 export type Carga<T> =
-  | { readonly valor: T; readonly fuente: string; readonly defectos?: undefined }
-  | { readonly valor?: undefined; readonly defectos: readonly Defecto[] };
+  | {
+      readonly valor: T;
+      readonly fuente: string;
+      readonly defectos?: undefined;
+      readonly rescatado?: undefined;
+    }
+  | {
+      readonly valor?: undefined;
+      readonly defectos: readonly Defecto[];
+      /**
+       * Sin `export default`, la única exportación con nombre que cumple el esquema, si la hay. El defecto
+       * se dice igual; quien carga decide si la usa para no culpar a otros de lo que falta aquí.
+       */
+      readonly rescatado?: { readonly valor: T; readonly fuente: string; readonly exportacion: string };
+    };
 
 type Problema = z.core.$ZodIssue;
 
@@ -179,15 +192,25 @@ export async function cargar<T>(ruta: string, archivo: string, esquema: z.ZodTyp
   const exportado: unknown =
     typeof modulo === 'object' && modulo !== null ? Reflect.get(modulo, 'default') : undefined;
   if (exportado === undefined) {
+    const validas = Object.entries(typeof modulo === 'object' && modulo !== null ? modulo : {}).flatMap(
+      ([exportacion, valor]: readonly [string, unknown]) => {
+        const leido = esquema.safeParse(valor);
+        return leido.success ? [{ valor: leido.data, fuente, exportacion }] : [];
+      },
+    );
+    const [unica, ...otras] = validas;
+    const rescatado = otras.length === 0 ? unica : undefined;
+    const final = rescatado === undefined ? '…' : `${rescatado.exportacion};`;
     return {
       defectos: [
         {
           archivo,
           linea: null,
           que: 'No exporta nada por defecto',
-          arreglo: 'Acaba el archivo con «export default …»',
+          arreglo: `Acaba el archivo con «export default ${final}»`,
         },
       ],
+      ...(rescatado === undefined ? {} : { rescatado }),
     };
   }
   // Sin reportInput, la biblioteca no dice qué valor falló y no se distingue un campo vacío de uno mal escrito.

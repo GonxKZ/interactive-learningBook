@@ -43,27 +43,42 @@ function cargar(cuanto: number): number {
 }
 const limite = (v: number): number => Math.min(1, Math.max(0, v));
 
-/** Ancho de la línea de palabra en el dibujo de las celdas, en metros. */
+/** Lo que mide de verdad una línea de palabra, en metros. */
 const ANCHO_REAL = 19e-9;
+/** Por debajo de este grosor cada marca de la fila sobra, porque ya se ve la del nivel siguiente. */
+const RELEVO: ReadonlyMap<string, number> = new Map([
+  ['fila-en-el-chip', 1.5e-6],
+  ['fila-abierta', ANCHO_REAL * 1.2],
+]);
+/** Entre estos dos grosores la línea de palabra deja de ser una marca de luz y se queda en metal. */
+const DE_CERCA = [2.6e-9, 1.2e-8] as const;
 
 /**
- * La banda que marca la fila en el banco. Allí tiene un ancho mínimo pensado para verlo entero; al bajar a las celdas
- * sería una viga delante de la cámara, así que se estrecha con la distancia y desaparece cuando se ve la de verdad.
+ * La fila encendida, con el mismo grueso en la imagen en todas las escalas. El motor lo mide hasta el centro de la
+ * fila, que al bajar queda lejos de la cámara; aquí se mide donde se mira. Junto a los vasos lo que brilla es la carga,
+ * y la línea solo se tiñe con su tensión.
  */
-function estrechar(montaje: Montaje, grosor: number): Montaje {
+function seguirLaFila(montaje: Montaje, grosor: number, fila: number, palabra: number): Montaje {
   const { dentro } = montaje;
+  const [cerca, lejos] = DE_CERCA;
   const solidos = montaje.solidos.flatMap((solido): readonly Solido[] => {
-    if (solido.id !== 'fila-abierta' || solido.forma !== 'caja') return [solido];
-    if (grosor < ANCHO_REAL * 1.2) return [];
-    const ancho = grosor / montaje.metros;
-    return [
-      { ...solido, mide: [solido.mide[0], Math.min(solido.mide[1], ancho), ancho], canto: ancho * 0.1 },
-    ];
+    if (solido.id === `palabra-${LETRA.fila}`) {
+      const u = limite((grosor - cerca) / (lejos - cerca));
+      return [{ ...solido, luz: Math.max(palabra * 0.3, fila * u * u * (3 - 2 * u)) }];
+    }
+    const sobra = RELEVO.get(solido.id);
+    if (sobra === undefined || solido.forma !== 'caja') return [solido];
+    if (grosor < sobra) return [];
+    const [largo, alto, ancho] = solido.mide;
+    const grueso = grosor / montaje.metros;
+    return [{ ...solido, minimo: 0, mide: [largo, alto, Math.max(ancho, grueso)] }];
   });
   return {
     ...montaje,
     solidos,
-    ...(dentro !== undefined && { dentro: { ...dentro, montaje: estrechar(dentro.montaje, grosor) } }),
+    ...(dentro !== undefined && {
+      dentro: { ...dentro, montaje: seguirLaFila(dentro.montaje, grosor, fila, palabra) },
+    }),
   };
 }
 
@@ -77,7 +92,7 @@ function alFondo(montaje: Montaje, fondo: NonNullable<Montaje['dentro']>): Monta
 
 export function bajada(estado: EstadoDeLaBajada): Montaje {
   const { tapa, letras, chips } = estado;
-  const montaje = estrechar(
+  const montaje = seguirLaFila(
     dram({
       fila: LETRA.fila,
       abre: Math.max(estado.fila, estado.palabra),
@@ -85,9 +100,10 @@ export function bajada(estado: EstadoDeLaBajada): Montaje {
       edicion: cargar(estado.carga),
       bit: estado.bit,
       chips,
-      grosorDeFila: estado.grosor,
     }),
     estado.grosor,
+    estado.fila,
+    estado.palabra,
   );
   const solidos = montaje.solidos.map((solido): Solido => {
     const [, cual] = /^capsula-(\d)$/u.exec(solido.id) ?? [];

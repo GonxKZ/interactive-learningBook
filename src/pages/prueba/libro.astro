@@ -2,9 +2,11 @@
 // Doble página de prueba del equipo Libro, para ver una lámina en su sitio. Las páginas de verdad son del equipo Página.
 import { guion } from '#contenido/laminas/lam-organizacion-de-la-dram/guion.ts';
 import lamina from '#contenido/laminas/lam-organizacion-de-la-dram/lamina.ts';
+import { OBRAS, RELATOS } from '#contenido/laminas/lam-organizacion-de-la-dram/relatos.ts';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import tokens from '#ui/estilo/tokens.css?inline';
 import Levantable from '#ui/libro/Levantable.astro';
+import '#ui/editorial/editorial.css';
 import Senala from '#ui/libro/Senala.astro';
 ---
 
@@ -21,29 +23,17 @@ import Senala from '#ui/libro/Senala.astro';
     <main class="pliego">
       <p class="cabecera izquierda">Volumen I · La máquina</p>
       <p class="cabecera derecha">La memoria principal</p>
-      <Levantable lamina={lamina} guion={guion} numero="7" />
+      <Levantable lamina={lamina} guion={guion} relatos={RELATOS} obras={OBRAS} numero="7" />
       <div class="texto">
         <p>
-          Esta placa mide lo que un bolígrafo, se cambia con las manos y guarda dos gibibytes. En cada una de
-          sus 17&#8239;179&#8239;869&#8239;184 celdas hay un bit, y no hay manera de leer uno solo.
+          Esta placa mide lo que un bolígrafo, se cambia con las manos y guarda dos gibibytes. No hay manera
+          de leer de ella un solo bit: para mirar una celda hay que abrir su{' '}
+          <Senala pieza="fila">fila</Senala> entera.
         </p>
         <p>
-          Todo entra y sale por los <Senala pieza="contacto">contactos</Senala> del borde, 120 por cada cara.
-          De ahí salen los <Senala pieza="canal/datos">cables de datos</Senala>, que son 64, y cada
-          <Senala pieza="chip">chip</Senala> se queda con ocho. Si escribes en memoria las ocho letras de
-          «Estratos», cada chip se lleva una.
-        </p>
-        <p>
-          Bajo la resina, el silicio está repartido en ocho <Senala pieza="banco">bancos</Senala>, y cada
-          banco en
-          <Senala pieza="tesela">teselas</Senala> de 512 celdas de lado. Para leer una celda se abre su
-          <Senala pieza="fila">fila</Senala> entera. Los <Senala pieza="condensador">condensadores</Senala> se
-          vacían en los cables, y al final de cada cable un <Senala pieza="amplificador">amplificador</Senala>{' '}
-          decide si aquello era un 1 o un 0.
-        </p>
-        <p>
-          Leer borra lo leído. Por eso la misma maniobra termina siempre escribiendo otra vez en las celdas lo
-          que había en ellas.
+          Los <Senala pieza="condensador">condensadores</Senala> de esa fila se vacían en unos cables
+          larguísimos, y al final de cada cable un <Senala pieza="amplificador">amplificador</Senala> decide
+          si aquello era un 1 o un 0.
         </p>
       </div>
       <p class="folio izquierda">112</p>
@@ -61,17 +51,18 @@ import Senala from '#ui/libro/Senala.astro';
       }
       .pliego {
         --margen: 3.25rem;
+        --medianil: 3.5rem;
         position: relative;
         box-sizing: border-box;
         inline-size: min(100vw - 3rem, 88rem, (100dvh - 2rem) * 1.52);
         aspect-ratio: 1.52;
-        padding: 3.4rem var(--margen) 3rem;
+        padding: 3.5rem var(--margen) 3rem;
         display: grid;
         grid-template:
-          'lamina lamina' auto
-          'texto relatos' minmax(0, 1fr)
-          'texto pie' auto / 1fr 1fr;
-        column-gap: calc(var(--margen) * 2);
+          'lamina lamina lamina lamina' auto
+          'pie pie pie pie' auto
+          'texto relatos relatos relatos' minmax(0, 1fr) / 1fr 1fr 1fr 1fr;
+        gap: 0.9rem var(--medianil);
         background:
           linear-gradient(
             90deg,
@@ -95,16 +86,14 @@ import Senala from '#ui/libro/Senala.astro';
       }
       .pliego .levantable figcaption {
         grid-area: pie;
-        padding-block-start: 0.7rem;
       }
       .pliego .relatos {
         grid-area: relatos;
+        --columnas: 3;
       }
       .pliego .texto {
         grid-area: texto;
-        columns: 2;
-        column-gap: 1.5rem;
-        font: 1rem / 1.5 var(--letra-prosa);
+        font: 0.9375rem / 1.42 var(--letra-prosa);
         hyphens: auto;
       }
       .pliego .texto p {
@@ -132,6 +121,36 @@ import Senala from '#ui/libro/Senala.astro';
       }
       .derecha {
         inset-inline-end: 3.25rem;
+      }
+      @media (width < 44rem) {
+        .pliego {
+          --margen: 1.25rem;
+          inline-size: 100vw;
+          aspect-ratio: auto;
+          block-size: 100dvh;
+          padding: 2.4rem var(--margen) 2.4rem;
+          grid-template: 'lamina' auto 'pie' auto 'relatos' minmax(0, 1fr) / 1fr;
+          gap: 0.6rem;
+          background: var(--papel);
+          box-shadow: none;
+        }
+        .pliego .relatos {
+          --columnas: 1;
+        }
+        .pliego .texto,
+        .cabecera.izquierda,
+        .folio.izquierda {
+          display: none;
+        }
+        .derecha {
+          inset-inline-end: 1.25rem;
+        }
+        .cabecera {
+          inset-block-start: 1rem;
+        }
+        .folio {
+          inset-block-end: 0.9rem;
+        }
       }
     </style>
   </body>

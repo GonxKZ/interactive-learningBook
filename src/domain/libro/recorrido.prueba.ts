@@ -80,6 +80,14 @@ describe('viajar', () => {
     );
   });
 
+  it('si solo cambia lo que ocurre dentro, dura lo que se le pida y la cámara no se mueve', () => {
+    const { duracion, en, parte } = viajar(vista(4), vista(4), 800);
+    expect(duracion).toBe(800);
+    expect(en(400)).toEqual(vista(4));
+    expect([parte(0), parte(400), parte(800)]).toEqual([0, 0.5, 1]);
+    expect(viajar(vista(4), vista(4)).duracion).toBe(0);
+  });
+
   it('se despega antes de volverse materia, y vuelve a ser tinta antes de posarse', () => {
     const { en: sube } = viajar(vista(-1), vista(0));
     expect(sube(200).levanta).toBeGreaterThan(0.5);

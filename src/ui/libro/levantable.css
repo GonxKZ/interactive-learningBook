@@ -21,10 +21,27 @@
 
   /* — El grabado ——————————————————————————————————————————————— */
   .levantable .plancha {
-    position: relative;
-    aspect-ratio: var(--ancho) / var(--alto);
-    touch-action: pan-y;
+    container-type: inline-size;
     user-select: none;
+  }
+
+  .levantable .vista {
+    position: relative;
+  }
+
+  /* En una página estrecha, el dibujo del ancho del libro no se vería. Lleva el suyo. */
+  .levantable .vista.estrecho {
+    display: none;
+  }
+
+  @container (inline-size < 560px) {
+    .levantable .vista.ancho {
+      display: none;
+    }
+
+    .levantable .vista.estrecho {
+      display: block;
+    }
   }
 
   /* Con el dibujo en el aire manda el lienzo. La estampa sigue ahí para quien imprima. */
@@ -34,6 +51,7 @@
 
   .levantable[data-levantada] .plancha {
     cursor: grab;
+    touch-action: none;
   }
 
   .levantable .estampa g[data-pieza] {
@@ -93,40 +111,54 @@
     color: var(--acento);
   }
 
-  /* — El pie: título y hilo de paradas ————————————————————————————— */
-  .levantable .titulo {
-    margin: 0 0 0.4em;
-    font-size: var(--cuerpo-interfaz);
-    line-height: 1.4;
+  /* — El pie: título, casos y hilo de paradas ———————————————————————— */
+  .levantable figcaption {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--medianil, var(--e6));
+    font: 0.8125rem / 1.42 var(--letra-prosa);
+  }
+
+  .levantable figcaption :is(p, ul, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .levantable .titulo b {
     font-weight: var(--peso-fuerte);
   }
 
+  .levantable .casos {
+    color: var(--tinta-secundaria);
+  }
+
+  .levantable .casos li {
+    display: inline;
+  }
+
+  .levantable .casos li + li::before {
+    content: ' · ';
+    color: var(--tinta-tenue);
+  }
+
+  .levantable .casos button {
+    display: inline;
+    font-style: italic;
+  }
+
   .hilo-de-paradas {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0;
-    padding: 0;
-    list-style: none;
     counter-reset: parada;
-    font: var(--cuerpo-interfaz) / 1.5 var(--letra-prosa);
     color: var(--tinta-secundaria);
   }
 
   .hilo-de-paradas li {
+    display: inline;
     counter-increment: parada;
   }
 
-  /* El hilo que las une. */
-  .hilo-de-paradas li + li::before {
-    content: '';
-    display: inline-block;
-    inline-size: 1.4em;
-    margin-inline: 0.45em;
-    border-block-start: 1px solid var(--linea-firme);
-    vertical-align: middle;
+  .hilo-de-paradas li:not(:last-child) {
+    margin-inline-end: 0.9em;
   }
 
   .hilo-de-paradas button::before {
@@ -135,11 +167,11 @@
     color: var(--tinta-tenue);
   }
 
-  .hilo-de-paradas button:is(:hover, :focus-visible) {
+  .levantable figcaption button:is(:hover, :focus-visible) {
     color: var(--acento);
   }
 
-  .hilo-de-paradas button[aria-current] {
+  .levantable figcaption button[aria-current] {
     color: var(--acento);
     font-weight: var(--peso-fuerte);
   }
@@ -161,7 +193,7 @@
 
   .relato h3 {
     margin-block-end: 0.35em;
-    font: var(--peso-normal) var(--titulo-2) / 1.05 var(--letra-prosa);
+    font: var(--peso-normal) 1.625rem / 1.05 var(--letra-prosa);
     break-after: avoid;
     hyphens: none;
   }
@@ -184,50 +216,57 @@
     break-after: avoid;
   }
 
-  .relato ul {
+  .relato h3 + h4 {
+    margin-block-start: 0;
+  }
+
+  /* Los pasos de un caso son un hilo: se toca cualquiera. */
+  .relato ol {
+    margin: 0;
     padding: 0;
     list-style: none;
+    counter-reset: paso;
   }
 
   .relato li {
-    padding-inline-start: 1.2em;
-    text-indent: -1.2em;
-  }
-
-  .relato b {
-    font-weight: var(--peso-normal);
-  }
-
-  .relato dl {
-    margin-block-start: 0.7em;
-    border-block: var(--trazo) solid var(--linea-firme);
-    font-size: 0.93em;
+    counter-increment: paso;
     break-inside: avoid;
   }
 
-  .relato dl div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1em;
-    padding-block: 0.12em;
-  }
-
-  .relato dl div + div {
-    border-block-start: var(--trazo) solid var(--linea);
-  }
-
-  .relato dd {
-    margin: 0;
-    text-align: end;
-  }
-
-  .relato dd small {
+  .relato [data-paso] {
+    position: relative;
     display: block;
-    color: var(--tinta-tenue);
-    font-size: 0.86em;
+    inline-size: 100%;
+    padding: 0 0 0.45em 1.5em;
+    hyphens: auto;
   }
 
-  [data-senala].palabra {
+  .relato [data-paso]::before {
+    content: counter(paso);
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--tinta-tenue);
+  }
+
+  /* La línea que une un paso con el siguiente. */
+  .relato li:not(:last-child) [data-paso]::after {
+    content: '';
+    position: absolute;
+    inset: 1.5em auto 0.1em 0.27em;
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  .relato [data-paso]:is(:hover, :focus-visible)::before,
+  .relato [data-paso][aria-current]::before {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .relato.caso:has([aria-current]) [data-paso]:not([aria-current]) {
+    color: var(--tinta-secundaria);
+  }
+
+  .palabra:is([data-senala], [data-caso]) {
     display: inline;
     padding: 0;
     border: 0;
@@ -239,7 +278,7 @@
     cursor: pointer;
   }
 
-  [data-senala].palabra:is(:hover, :focus-visible) {
+  .palabra:is([data-senala], [data-caso]):is(:hover, :focus-visible) {
     color: var(--acento);
   }
 
@@ -252,8 +291,8 @@
   .levantable[data-viva] .relato {
     position: absolute;
     inset: 0;
-    columns: var(--columnas, 2);
-    column-gap: var(--e5);
+    columns: var(--columnas, 1);
+    column-gap: var(--medianil, var(--e6));
     column-fill: auto;
     overflow: hidden;
     visibility: hidden;
@@ -261,6 +300,15 @@
 
   .levantable[data-viva] .relato[data-presente] {
     visibility: visible;
+  }
+
+  .levantable .dicho {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   /* Una esquina doblada: hay más por detrás. */
@@ -293,27 +341,22 @@
   }
 
   /*
-   * Entero, el dibujo puede volar por encima de la página. De cerca se queda en su sitio y se funde en el papel antes
-   * de llegar al texto y al borde del libro. El lienzo sobresale 0,3 veces la lámina por cada lado.
+   * Entero, el dibujo puede volar por encima de la página. De cerca se queda en su sitio, recortado por un filete
+   * como el de cualquier lámina impresa. El lienzo es mayor que la lámina: se recorta lo que sobra por cada lado.
    */
   .capa-de-lamina canvas {
-    --y: calc(18.75% * var(--cerca));
-    --x: calc(var(--borde-x, 0px) * var(--cerca));
-    mask-image:
-      linear-gradient(
-        transparent var(--y),
-        #000 calc(var(--y) + 6% * var(--cerca)),
-        #000 calc(100% - var(--y) - 7% * var(--cerca)),
-        transparent calc(100% - var(--y) - 0.5% * var(--cerca))
-      ),
-      linear-gradient(
-        90deg,
-        transparent var(--x),
-        #000 calc(var(--x) + 5% * var(--cerca)),
-        #000 calc(100% - var(--x) - 5% * var(--cerca)),
-        transparent calc(100% - var(--x))
-      );
-    mask-composite: intersect;
+    clip-path: inset(
+      calc(var(--arriba, 0px) * var(--cerca)) calc(var(--derecha, 0px) * var(--cerca))
+        calc(var(--abajo, 0px) * var(--cerca)) calc(var(--izquierda, 0px) * var(--cerca))
+    );
+  }
+
+  .capa-de-lamina::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--tinta);
+    opacity: clamp(0, (var(--cerca) - 0.9) * 10, 1);
   }
 
   .capa-de-lamina .lineas .trazo,
@@ -325,14 +368,31 @@
     position: absolute;
     inset: 0 auto auto 0;
     margin: 0;
-    padding-block-end: 0.12em;
+    padding: 0.1em 0.4em 0.16em;
+    background: var(--papel);
     color: var(--tinta);
-    font: italic clamp(1.375rem, 1rem + 1.2vw, 2rem) / 1.1 var(--letra-prosa);
+    font: italic clamp(1.25rem, 1rem + 0.8vw, 1.75rem) / 1.1 var(--letra-prosa);
     white-space: nowrap;
-    text-shadow:
-      0 0 3px var(--papel),
-      0 0 3px var(--papel),
-      0 0 8px var(--papel);
+  }
+
+  /* — En una página estrecha ————————————————————————————————————— */
+  @media (width < 44rem) {
+    .levantable figcaption {
+      display: block;
+    }
+
+    /* Del hilo se ven la pieza en la que se está, la de antes y la de después. */
+    .hilo-de-paradas li:not([data-cerca], :has([aria-current]), :has(+ li [aria-current])) {
+      display: none;
+    }
+
+    .hilo-de-paradas li:has([aria-current]) + li {
+      display: inline;
+    }
+
+    .levantable[data-viva] .casos {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -3,83 +3,233 @@
  * bit. Las cámaras están en las unidades de cada nivel: milímetros, décimas de milímetro, micras y centésimas de
  * micra.
  */
-import type { Guion } from '#dominio/libro/recorrido.ts';
+import type { Guion, Parada, Trazado } from '#dominio/libro/recorrido.ts';
 import type { Montaje } from '#dominio/montaje/montaje.ts';
-import { dram, enReposo } from './montaje.ts';
+import { estadoEn } from './casos.ts';
+import type { Caso } from './casos.ts';
+import { banco, dram, enReposo } from './montaje.ts';
+import type { EstadoDeDram } from './montaje.ts';
+
+const PARADAS = [
+  {
+    pieza: 'modulo',
+    nivel: 0,
+    pose: { mira: [0, 0, 1], distancia: 176, grados: -20, altura: 40 },
+    ancla: [-62, 1.3, -12],
+    rotulo: { en: [9, 24], enEstrecho: [14, 14], senala: [-64, 1.3, -11] },
+  },
+  {
+    pieza: 'contacto',
+    nivel: 0,
+    pose: { mira: [17, 0, 8], distancia: 62, grados: -26, altura: 36 },
+    ancla: [3, 1.35, 13],
+    rotulo: { en: [62, 90], enEstrecho: [78, 78], senala: [9, 1.3, 13.6] },
+  },
+  {
+    pieza: 'canal/datos',
+    nivel: 0,
+    pose: { mira: [16, 0, 5], distancia: 44, grados: -12, altura: 52 },
+    ancla: [14.6, 1.35, 9.6],
+    rotulo: { en: [38, 92], enEstrecho: [30, 92], senala: [-16, 1.35, 9.8] },
+  },
+  {
+    pieza: 'spd',
+    nivel: 0,
+    pose: { mira: [0, 0, 4], distancia: 40, grados: -20, altura: 46 },
+    ancla: [0, 2.2, 3.6],
+    rotulo: { en: [45, 12], senala: [0, 2.4, 3.6] },
+  },
+  {
+    pieza: 'chip',
+    nivel: 0,
+    despiece: 0.2,
+    pose: { mira: [4, 11, -3], distancia: 178, grados: -20, altura: 30 },
+    ancla: [12, 27.5, -1],
+    rotulo: { en: [62, 11], enEstrecho: [66, 10], senala: [16, 2.6, -8] },
+  },
+  {
+    pieza: 'patas-de-datos',
+    nivel: 0,
+    despiece: 0.4,
+    pose: { mira: [16, 16, -5], distancia: 84, grados: -30, altura: 24 },
+    ancla: [13, 20, -2],
+  },
+  {
+    pieza: 'banco',
+    nivel: 0,
+    despiece: 0.6,
+    pose: { mira: [15.6, 16.2, -5.2], distancia: 34, grados: -24, altura: 56 },
+    ancla: [13.9, 15.8, -8.5],
+  },
+  {
+    pieza: 'descodificador-de-filas',
+    nivel: 1,
+    pose: { mira: [-3.4, 0, 2.2], distancia: 11, grados: -34, altura: 34 },
+    ancla: [-4.86, 0.18, 2.94],
+  },
+  { pieza: 'tesela', nivel: 1, ancla: [0.87, 0.13, 2.94] },
+  {
+    pieza: 'fila',
+    nivel: 1,
+    pose: { mira: [0.4, 0, 2.94], distancia: 9, grados: -30, altura: 34 },
+    ancla: [-0.6, 0.14, 2.94],
+  },
+  {
+    pieza: 'bufer-de-fila',
+    nivel: 1,
+    pose: { mira: [0.2, 0, 3.1], distancia: 5, grados: -22, altura: 36 },
+    ancla: [-0.3, 0.16, 3.17],
+  },
+  {
+    pieza: 'descodificador-de-columnas',
+    nivel: 1,
+    pose: { mira: [0.4, 0, 8.4], distancia: 17, grados: -24, altura: 40 },
+    ancla: [-0.8, 0.18, 9.4],
+  },
+  {
+    pieza: 'bufer-global',
+    nivel: 1,
+    pose: { mira: [0.2, 0, 14.4], distancia: 6, grados: -24, altura: 38 },
+    ancla: [-0.4, 0.2, 14.86],
+  },
+  {
+    pieza: 'amplificador',
+    nivel: 2,
+    pose: { mira: [0, 0, 19.6], distancia: 9, grados: -26, altura: 36 },
+    ancla: [-0.79, 0.42, 20.4],
+  },
+  {
+    pieza: 'linea-de-bit',
+    nivel: 3,
+    pose: { mira: [2726, 3, 1785], distancia: 84, grados: -26, altura: 13 },
+    ancla: [2719.6, 5.8, 1785],
+  },
+  {
+    pieza: 'linea-de-palabra',
+    nivel: 3,
+    pose: { mira: [2726, -1, 1785], distancia: 74, grados: -14, altura: 10 },
+    ancla: [2714.8, -3.9, 1785],
+  },
+  {
+    pieza: 'transistor',
+    nivel: 3,
+    pose: { mira: [2730, -2, 1785], distancia: 54, grados: -16, altura: 12 },
+    ancla: [2730, -0.7, 1785],
+  },
+  {
+    pieza: 'condensador',
+    nivel: 3,
+    pose: { mira: [2728, 18, 1785], distancia: 150, grados: -23, altura: 20 },
+    ancla: [2730, 30, 1785],
+  },
+] as const satisfies readonly Parada[];
+
+type Nombre = (typeof PARADAS)[number]['pieza'];
+
+const parada = (pieza: Nombre): Parada => {
+  const hallada = PARADAS.find((una) => una.pieza === pieza);
+  if (hallada === undefined) throw new Error(`No hay parada para «${pieza}»`);
+  return hallada;
+};
+
+/** Desde dónde se ve cada paso de un caso. Lo que no está dibujado se cuenta mirando lo que tiene al lado. */
+const MIRADAS: Readonly<Record<string, Nombre>> = {
+  controlador: 'contacto',
+  rango: 'modulo',
+  'registro-de-fila': 'descodificador-de-filas',
+  'contador-de-refresco': 'descodificador-de-filas',
+  precarga: 'linea-de-bit',
+  'fila-vecina': 'condensador',
+  'linea-de-cache': 'canal/datos',
+};
+const RECORRIDOS: Readonly<Record<Caso, readonly string[]>> = {
+  subir: [
+    'condensador',
+    'linea-de-bit',
+    'amplificador',
+    'bufer-de-fila',
+    'descodificador-de-columnas',
+    'patas-de-datos',
+    'canal/datos',
+    'linea-de-cache',
+  ],
+  'leer-con-el-banco-cerrado': [
+    'precarga',
+    'controlador',
+    'registro-de-fila',
+    'linea-de-palabra',
+    'condensador',
+    'linea-de-bit',
+    'amplificador',
+    'descodificador-de-columnas',
+    'canal/datos',
+    'condensador',
+  ],
+  'leer-de-la-fila-abierta': ['bufer-de-fila', 'descodificador-de-columnas', 'canal/datos'],
+  'conflicto-de-fila': [
+    'bufer-de-fila',
+    'linea-de-palabra',
+    'precarga',
+    'registro-de-fila',
+    'amplificador',
+    'canal/datos',
+  ],
+  refrescar: [
+    'condensador',
+    'controlador',
+    'contador-de-refresco',
+    'linea-de-palabra',
+    'amplificador',
+    'rango',
+  ],
+  martillear: ['linea-de-palabra', 'fila', 'fila-vecina', 'condensador', 'amplificador'],
+};
 
 const estado = enReposo();
 const cerrada = dram(estado);
-let abierta: Montaje | null = null;
+const abierta = dram({ ...estado, abre: 1, bit: 1 });
+
+/** El chip no cambia de un paso a otro: solo se rehacen los niveles de dentro. */
+function conEstado(suyo: EstadoDeDram): Montaje {
+  const fuera = suyo.abre > 0 ? abierta : cerrada;
+  return fuera.dentro === undefined ? fuera : { ...fuera, dentro: { ...fuera.dentro, montaje: banco(suyo) } };
+}
+
+function trazado(caso: Caso): Trazado {
+  const hechos = new Map<number, Montaje>();
+  const miradas = new Map(PARADAS.map(({ pieza }) => [String(pieza), pieza]));
+  return {
+    paradas: RECORRIDOS[caso].map((pieza) => {
+      const suya = miradas.get(pieza);
+      if (suya !== undefined) return parada(suya);
+      const { ancla: _, ...sinRotulo } = parada(MIRADAS[pieza] ?? 'modulo');
+      return { ...sinRotulo, pieza };
+    }),
+    montajeEn: (avance) => {
+      if (!Number.isInteger(avance)) return conEstado(estadoEn(caso, avance));
+      const hecho = hechos.get(avance) ?? conEstado(estadoEn(caso, avance));
+      hechos.set(avance, hecho);
+      return hecho;
+    },
+  };
+}
+
+/** La fila se abre al llegar a ella y sigue abierta hasta el final. */
+const AL_ABRIR = PARADAS.findIndex(({ pieza }) => pieza === 'fila') - 0.5;
 
 export const guion: Guion = {
-  reposo: { mira: [0, 0, 1], distancia: 176, grados: -17, altura: 47 },
-  cuenta: ['bajar'],
-  // La fila se abre al llegar a ella y sigue abierta hasta el final.
-  montajeEn: (parada) => (parada < 8 ? cerrada : (abierta ??= dram({ ...estado, abre: 1, bit: 1 }))),
-  paradas: [
-    {
-      pieza: 'modulo',
-      nivel: 0,
-      pose: { mira: [0, 0, 1], distancia: 172, grados: -24, altura: 42 },
-      ancla: [-60, 1.3, -12],
-      rotulo: { en: [9, 24], senala: [-64, 1.3, -11] },
-    },
-    {
-      pieza: 'contacto',
-      nivel: 0,
-      pose: { mira: [17, 0, 8], distancia: 62, grados: -26, altura: 36 },
-      ancla: [3, 1.3, 13],
-      rotulo: { en: [62, 86], senala: [9, 1.3, 13.6] },
-    },
-    {
-      pieza: 'canal/datos',
-      nivel: 0,
-      pose: { mira: [16, 0, 5], distancia: 44, grados: -12, altura: 52 },
-      ancla: [14.6, 1.35, 9.6],
-      rotulo: { en: [38, 88], senala: [-16, 1.35, 9.8] },
-    },
-    {
-      pieza: 'spd',
-      nivel: 0,
-      pose: { mira: [0, 0, 4], distancia: 40, grados: -20, altura: 46 },
-      ancla: [0, 2.2, 3.6],
-      rotulo: { en: [45, 12], senala: [0, 2.4, 3.6] },
-    },
-    {
-      pieza: 'chip',
-      nivel: 0,
-      despiece: 0.2,
-      pose: { mira: [16, 13, -5], distancia: 96, grados: -26, altura: 26 },
-      ancla: [12, 27.5, -1],
-      rotulo: { en: [62, 9], senala: [16, 2.6, -8] },
-    },
-    {
-      pieza: 'patas-de-datos',
-      nivel: 0,
-      despiece: 0.4,
-      pose: { mira: [16, 15, -5], distancia: 66, grados: -34, altura: 24 },
-      ancla: [13, 20, -2],
-    },
-    {
-      pieza: 'banco',
-      nivel: 0,
-      despiece: 0.6,
-      pose: { mira: [16, 15.5, -5.2], distancia: 36, grados: -24, altura: 46 },
-      ancla: [13.2, 15.7, -8],
-    },
-    { pieza: 'tesela', nivel: 1, ancla: [-4, 0.1, 0] },
-    {
-      pieza: 'fila',
-      nivel: 1,
-      pose: { mira: [0.4, 0, 2.94], distancia: 9, grados: -30, altura: 34 },
-      ancla: [-0.6, 0.05, 2.94],
-    },
-    { pieza: 'amplificador', nivel: 2 },
-    { pieza: 'condensador', nivel: 3 },
-    {
-      pieza: 'transistor',
-      nivel: 3,
-      pose: { mira: [2726, 2, 1785], distancia: 74, grados: -20, altura: 14 },
-    },
-  ],
+  reposo: {
+    ancho: { mira: [0, 0, 1], distancia: 164, grados: -17, altura: 47 },
+    estrecho: { mira: [0, 0, 0], distancia: 262, grados: -56, altura: 48 },
+  },
+  paradas: PARADAS,
+  montajeEn: (avance) => (avance < AL_ABRIR ? cerrada : abierta),
+  casos: {
+    subir: trazado('subir'),
+    'leer-con-el-banco-cerrado': trazado('leer-con-el-banco-cerrado'),
+    'leer-de-la-fila-abierta': trazado('leer-de-la-fila-abierta'),
+    'conflicto-de-fila': trazado('conflicto-de-fila'),
+    refrescar: trazado('refrescar'),
+    martillear: trazado('martillear'),
+  },
 };

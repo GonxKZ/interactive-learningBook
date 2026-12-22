@@ -211,7 +211,13 @@ describe('cambiar de programa', () => {
     expect(estado).toEqual({ ...antes, mirado: 'ecs' });
     const { rastro } = marcha(antes, 'ecs');
     expect(ocurrido).toEqual([
-      { tipo: 'mirado', programa: 'ecs', lineas: rastro.lineas.length, bytes: bytesUsados(rastro) },
+      {
+        tipo: 'mirado',
+        programa: 'ecs',
+        lineas: rastro.lineas.length,
+        bytes: bytesUsados(rastro),
+        aMedias: false,
+      },
     ]);
   });
 
@@ -223,6 +229,7 @@ describe('cambiar de programa', () => {
     expect(estado).toMatchObject({ mirado: 'tabla', visita: null, fotograma: 1 });
     expect(ocurrido.map(({ tipo }) => tipo)).toEqual(['fotograma', 'recorrido', 'mirado']);
     expect(ocurrido[1]).toMatchObject({ programa: 'objetos' });
+    expect(ocurrido[2]).toMatchObject({ aMedias: true });
   });
 
   it('al que ya se mira, o a uno que no está, no cambia nada', () => {

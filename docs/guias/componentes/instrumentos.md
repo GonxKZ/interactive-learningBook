@@ -33,7 +33,7 @@ Solo importan del dominio. Ni navegador, ni `Date`, ni `Math.random`.
 | `escenas.ts`, `ficha.ts` | Las situaciones que cita el capítulo, y qué representa el modelo y qué deja fuera |
 | `instrumento.ts` | `export default registrar(mesa)`. Con ese nombre y en esa carpeta, el libro lo encuentra solo |
 
-Un instrumento más sencillo cabe en tres: `motor.ts`, `escenas.ts` e `instrumento.ts`. Separa uno cuando pase de unas doscientas líneas o cuando quieras probar una parte sin el resto.
+Un instrumento más sencillo cabe en tres: `motor.ts`, `escenas.ts` e `instrumento.ts`. Separa una parte cuando quieras probarla sin las demás o cuando haga dos cosas. El largo no decide: `maquina.ts` pasa de mil líneas y hace una sola, ejecutar.
 
 ## El orden que funciona
 
@@ -97,6 +97,10 @@ Hay tres clases de movimiento, y ninguna la programa la vista. Todas van hacia d
   inline-size: calc(100% * clamp(0, var(--paso) + 1 - var(--en), var(--dura)) / var(--w));
   ```
 
+  Lo que aparece poco a poco recuerda el paso en que nació, no el de ahora. Si lleva el de ahora, se borra y vuelve a salir en cada paso.
+
+`--paso` cuenta los pasos de la tira. Si una acción hace avanzar el motor varias veces, o la escena trae `preparacion`, tus columnas ya no son esos pasos: el dibujo va atrasado y ninguna prueba de geometría lo nota. Exige en una prueba que los dos números sean el mismo en cada paso.
+
 ## El estilo
 
 En `vista.css`, al lado de la vista y dentro de `@layer componentes`. No lo importes: el libro lo pone solo en las páginas que enseñan ese instrumento.
@@ -131,7 +135,7 @@ expect(historia('dos-llamadas')).toEqual([
 
 ### Compararlo con el sistema real
 
-El visor ha ejecutado 3000 programas al azar y ha dado siempre el mismo resultado que GCC y Clang. Se hace con cuatro archivos:
+El visor ha ejecutado 3000 programas al azar y no contradice a GCC ni a Clang en ninguno. De ellos, 1504 acaban, y los tres imprimen lo mismo. En los otros 1496 el visor se para donde la norma deja de decir qué ocurre, y lo impreso hasta ahí es lo mismo que imprimen los compiladores sin optimizar. Se hace con cuatro archivos:
 
 - `generador.ts` escribe programas a partir de una semilla. La misma semilla da siempre el mismo.
 - `oraculo.ts` los compila y los ejecuta con los dos compiladores, con y sin detectores de errores.
@@ -172,6 +176,8 @@ Pon al lado de la vista un `Vista.muestra.astro` con todas las escenas, una detr
 **Pedirle al sistema real algo que no promete.** GCC simplifica `e - *p + *p` aunque no optimice y nunca llega a leer `*p`. El desacuerdo no era del motor. Investiga cada uno hasta saber quién tiene razón, y escribe el porqué junto a la regla.
 
 **Calcular en la vista.** Empieza con un `if` para decidir si algo está vivo y acaba con dos motores que no dicen lo mismo.
+
+**Dar dos pasos con una sola acción.** En la escena de los tres bloques, abrir uno ejecutaba dos líneas y la preparación había dado ya otra. La frase decía que `free` había liberado el bloque y la memoria lo seguía pintando. Todas las pruebas pasaban, porque ninguna comparaba el paso de la tira con el de la máquina.
 
 **Contar un paso con palabras de programador.** «Entra en contar#2» no lo dice nadie. La frase es «Empieza la 2.ª llamada a `contar`».
 

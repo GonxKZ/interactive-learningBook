@@ -432,8 +432,9 @@
   }
 
   /* — A la vuelta: los seis grabados —————————————————————————————————————— */
-  /* Uno por página, con el dibujo hasta los dos bordes y el texto debajo. */
-  .paginas > #descenso {
+  /* Uno por página, con el dibujo hasta los dos bordes y el texto debajo. El título va por su atributo y no por su
+     `id`, porque la hoja que gira es una copia y a las copias se les quita. */
+  .paginas > [data-descenso] {
     margin: 0 0 calc(0.5 * var(--renglon));
   }
 
@@ -447,7 +448,7 @@
     break-after: column;
   }
 
-  .paginas > #descenso + .parada {
+  .paginas > [data-descenso] + .parada {
     block-size: calc(var(--caja-alto) - 3 * var(--renglon));
   }
 
@@ -494,7 +495,7 @@
 
   /* Con altura de sobra se ven los seis a la vez, tres por página: el dibujo por fuera y el texto hacia el lomo. */
   @media (min-width: 64rem) and (min-aspect-ratio: 6/5) and (min-height: 55rem) {
-    .paginas > #descenso {
+    .paginas > [data-descenso] {
       block-size: calc(1.5 * var(--renglon));
     }
 
@@ -510,7 +511,7 @@
       break-after: auto;
     }
 
-    .paginas > #descenso + .parada,
+    .paginas > [data-descenso] + .parada,
     .paginas > .parada[data-lado='izquierda'] {
       block-size: calc((var(--caja-alto) - 2 * var(--renglon) - 2 * var(--entre)) / 3 - 1px);
     }
@@ -898,7 +899,7 @@
     }
 
     .paginas > .parada,
-    .paginas > #descenso + .parada {
+    .paginas > [data-descenso] + .parada {
       display: grid;
       grid-template-columns: 58mm minmax(0, 1fr);
       gap: 7mm;

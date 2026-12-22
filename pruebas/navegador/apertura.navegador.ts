@@ -241,6 +241,30 @@ function unMilisegundo(): number {
 const mediana = (valores: readonly number[]): number =>
   valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
 
+test('la hoja que gira lleva los grabados en el mismo sitio que la página que se queda', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto(`${servidor.origen}#p1`);
+  await abierto(page);
+  /** A qué altura están el título y los grabados de su página, en el libro o en la hoja que se dobla. */
+  const alturas = (donde: string) =>
+    page.waitForFunction((selector) => {
+      const titulo = document.querySelector<HTMLElement>(`${selector} h2:has(+ .parada)`);
+      const texto = titulo?.parentElement;
+      if (titulo === null || !(texto instanceof HTMLElement)) return null;
+      const grabados = texto.querySelectorAll<HTMLElement>('.parada[data-lado="izquierda"]');
+      return [titulo, ...grabados].map(({ offsetParent, offsetTop, offsetHeight }) => [
+        offsetTop - (offsetParent === texto ? 0 : texto.offsetTop),
+        offsetHeight,
+      ]);
+    }, donde);
+  await page.keyboard.press('ArrowRight');
+  const alGirar = await (await alturas('.franja')).jsonValue();
+  await expect(page.locator('.franja')).toHaveCount(0);
+  const quieta = await (await alturas('main')).jsonValue();
+  expect(quieta).toHaveLength(4);
+  expect(alGirar).toEqual(quieta);
+});
+
 /** Lleva un dedo de un sitio a otro. Playwright solo sabe dar toques. */
 async function arrastrar(pagina: Page, [x0, y0]: Punto, [x1, y1]: Punto): Promise<void> {
   const cdp = await pagina.context().newCDPSession(pagina);

@@ -1,0 +1,66 @@
+{
+  "id": "rx-mayor-sin-saltos",
+  "titulo": "El mayor de dos números, sin saltar",
+  "archivo": "mayor.c",
+  "capas": [
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "bytes-x86-64",
+      "genera": "codigo-maquina",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "aarch64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -march=rv64gc -O2"
+    },
+    {
+      "id": "riscv-zbb",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -march=rv64gc_zbb -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-64",
+      "de": "return a > b ? a : b;",
+      "contiene": "cmovgq",
+      "texto": "Copia a en el registro del resultado solo si a es mayor. No salta."
+    },
+    {
+      "capa": "aarch64",
+      "de": "return a > b ? a : b;",
+      "contiene": "csel",
+      "texto": "Elige entre los dos registros según las banderas."
+    },
+    {
+      "capa": "riscv",
+      "de": "return a > b ? a : b;",
+      "contiene": "blt",
+      "texto": "Sin la extensión Zbb no hay otra manera: compara y salta."
+    },
+    {
+      "capa": "riscv-zbb",
+      "de": "return a > b ? a : b;",
+      "contiene": "max",
+      "texto": "La extensión Zbb trae una instrucción que hace justo esto."
+    }
+  ]
+}

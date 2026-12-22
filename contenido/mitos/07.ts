@@ -32,7 +32,7 @@ export default definirMito({
       },
     ],
   },
-  contraejemplo: { ejemplo: 'asignador-por-dentro/cien-megas', paso: 'en-trozos' },
+  contraejemplo: { ejemplo: 'asignador-por-dentro/cien-megas', paso: 'en-trozos', archivo: 'cien.c' },
   queHaPasado:
     'Los bloques han vuelto al [[asignador]], que los ha juntado en un hueco enorme. El montón solo puede encoger por arriba, y encima de ese hueco se ha quedado un trozo ocupado que el programa no ha pedido. El sistema sigue contando los 107 MB como memoria del proceso.',
   verdad:

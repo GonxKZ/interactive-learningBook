@@ -64,7 +64,7 @@ El múltiplo de 16 viene de lo que promete `malloc`, una dirección que sirva pa
 
 <Codigo ejemplo="asignador-por-dentro/asignador" archivo="asignador.c" region="iniciar" />
 
-`mmap` pide al sistema una zona de memoria a cero (<C id="archivos-en-memoria">Archivos que son memoria</C>). Dentro se escribe un único bloque libre que lo ocupa casi todo. `~(size_t)15` es un número con todos los bits a uno menos los cuatro de abajo, y con él `mide` borra las marcas y deja el tamaño. Al final del terreno se escribe una etiqueta suelta, la de un bloque de tamaño cero marcado como ocupado. Quien llegue hasta allí mirando vecinos verá uno que no está libre y no seguirá.
+`mmap` pide al sistema una zona de memoria a cero (<C id="archivos-en-memoria">Archivos en la memoria</C>). Dentro se escribe un único bloque libre que lo ocupa casi todo. `~(size_t)15` es un número con todos los bits a uno menos los cuatro de abajo, y con él `mide` borra las marcas y deja el tamaño. Al final del terreno se escribe una etiqueta suelta, la de un bloque de tamaño cero marcado como ocupado. Quien llegue hasta allí mirando vecinos verá uno que no está libre y no seguirá.
 
 El `malloc` de tu sistema hace lo mismo. Pide 24 bytes, resta ocho a la dirección y mira.
 

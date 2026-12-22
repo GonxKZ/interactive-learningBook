@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { encender, escriturasDe, METODOS } from './disco.ts';
 import type { Configuracion, IdEscritura } from './disco.ts';
 import type { Accion } from './historia.ts';
@@ -29,6 +30,8 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
   { weight: 1, arbitrary: fc.constant({ tipo: 'encender' as const }) },
   { weight: 1, arbitrary: configuracion.map((otra) => ({ tipo: 'empezar' as const, configuracion: otra })) },
 );
+
+probarAccionesDelLector(instrumento, accion);
 
 test.prop([configuracion, fc.array(accion, { maxLength: 60 })])(
   'haga lo que haga el lector, el motor responde, lo cuenta y cumple lo que promete',

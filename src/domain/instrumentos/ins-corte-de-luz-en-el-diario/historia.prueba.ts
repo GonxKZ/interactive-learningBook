@@ -86,9 +86,17 @@ describe('al encender', () => {
       dictamen,
     });
     expect(sucesos).toEqual([
-      { tipo: 'repaso', repaso: 'no-hay' },
+      { tipo: 'repaso', repaso: 'no-hay', copiados: [] },
       { tipo: 'dictamen', dictamen },
     ]);
+  });
+
+  test('dice qué bloques se vuelven a escribir desde el diario', () => {
+    const confirmado = ['datos', 'lista', 'copia-mapa', 'copia-inodo', 'confirmacion'] as const;
+    const [, [repetido]] = tras(ORDENADO, ...confirmado.map(llega), CORTAR, ENCENDER);
+    expect(repetido).toEqual({ tipo: 'repaso', repaso: 'repetido', copiados: ['mapa', 'inodo'] });
+    const [, [descartado]] = tras(ORDENADO, ...confirmado.slice(0, 4).map(llega), CORTAR, ENCENDER);
+    expect(descartado).toEqual({ tipo: 'repaso', repaso: 'sin-confirmar', copiados: [] });
   });
 
   test('hace falta que se haya ido la luz', () => {

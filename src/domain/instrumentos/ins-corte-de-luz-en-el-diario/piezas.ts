@@ -7,9 +7,9 @@ import type { Estado } from './historia.ts';
 
 export const NOMBRES: Readonly<Record<IdEscritura, string>> = {
   lista: 'La lista',
-  'copia-mapa': 'Copia del mapa',
-  'copia-inodo': 'Copia del inodo',
-  'copia-datos': 'Copia de los datos',
+  'copia-mapa': 'La copia del mapa',
+  'copia-inodo': 'La copia del inodo',
+  'copia-datos': 'La copia de los datos',
   confirmacion: 'La confirmación',
   mapa: 'El mapa de libres',
   inodo: 'El inodo de la nota',

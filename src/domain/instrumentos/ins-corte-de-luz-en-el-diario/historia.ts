@@ -1,6 +1,6 @@
 /** La historia de un corte: van llegando escrituras, se va la luz y vuelve. */
-import { dictaminar, encender, escriturasDe, pendientesQuePuedenLlegar } from './disco.ts';
-import type { Configuracion, Dictamen, Disco, IdEscritura, Llegadas, Repaso } from './disco.ts';
+import { dictaminar, encender, escriturasDe, pendientesQuePuedenLlegar, SITIOS } from './disco.ts';
+import type { Configuracion, Dictamen, Disco, IdEscritura, Llegadas, Repaso, Sitio } from './disco.ts';
 
 export type Fase =
   | { readonly tipo: 'escribiendo' }
@@ -28,7 +28,12 @@ export type Accion =
 export type Suceso =
   | { readonly tipo: 'llega'; readonly escritura: IdEscritura; readonly faltan: number }
   | { readonly tipo: 'corte'; readonly llegadas: number; readonly perdidas: number }
-  | { readonly tipo: 'repaso'; readonly repaso: Repaso }
+  | {
+      readonly tipo: 'repaso';
+      readonly repaso: Repaso;
+      /** Los bloques que tienen una copia confirmada en el diario, y se vuelven a escribir. */
+      readonly copiados: readonly Sitio[];
+    }
   | { readonly tipo: 'dictamen'; readonly dictamen: Dictamen }
   | { readonly tipo: 'empieza'; readonly configuracion: Configuracion }
   | { readonly tipo: 'tiene-que-esperar'; readonly escritura: IdEscritura }
@@ -92,10 +97,13 @@ function volver(estado: Estado): Paso {
   }
   const { repaso, disco } = encender(estado.configuracion, estado.llegadas);
   const dictamen = dictaminar(disco);
+  const conCopia = SITIOS.filter((sitio) =>
+    escriturasDe(estado.configuracion).some(({ id }) => id === `copia-${sitio}`),
+  );
   return {
     estado: { ...estado, fase: { tipo: 'encendido', repaso, disco, dictamen } },
     sucesos: [
-      { tipo: 'repaso', repaso },
+      { tipo: 'repaso', repaso, copiados: repaso === 'repetido' ? conCopia : [] },
       { tipo: 'dictamen', dictamen },
     ],
   };

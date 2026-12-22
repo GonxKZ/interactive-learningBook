@@ -51,7 +51,10 @@ describe('lo que se cuenta', () => {
     [{ tipo: 'corte', llegadas: 0, perdidas: 3 }, 'Se va la luz. No había llegado nada, y se pierden 3.'],
     [{ tipo: 'corte', llegadas: 2, perdidas: 1 }, 'Se va la luz. Han llegado 2, y se pierde una.'],
     [{ tipo: 'corte', llegadas: 3, perdidas: 0 }, 'Se va la luz. Han llegado 3, y no se pierde ninguna.'],
-    [{ tipo: 'repaso', repaso: 'vacio' }, 'En el diario no hay ninguna lista. No se toca nada.'],
+    [
+      { tipo: 'repaso', repaso: 'vacio', copiados: [] },
+      'En el diario no hay ninguna lista. No se toca nada.',
+    ],
     [
       { tipo: 'dictamen', dictamen: { nota: 'nueva', queja: 'bloque-sin-marcar' } },
       'En la nota se lee esto. La nota nueva, entera. Al revisar el disco, `fsck` encuentra un bloque en uso que figura como libre.',
@@ -69,16 +72,24 @@ describe('lo que se cuenta', () => {
 
   test('señala las piezas que ha tocado', () => {
     const piezas = (suceso: Suceso): readonly string[] => motor.narrar(suceso).piezas;
-    expect(piezas({ tipo: 'llega', escritura: 'mapa', faltan: 2 })).toEqual(['mapa']);
+    expect(piezas({ tipo: 'llega', escritura: 'mapa', faltan: 2 })).toEqual(['disco', 'mapa']);
     expect(piezas({ tipo: 'tiene-que-esperar', escritura: 'inodo' })).toEqual(['inodo']);
     expect(piezas({ tipo: 'corte', llegadas: 0, perdidas: 3 })).toEqual(['disco']);
-    expect(piezas({ tipo: 'repaso', repaso: 'no-hay' })).toEqual(['en-su-sitio']);
-    expect(piezas({ tipo: 'repaso', repaso: 'repetido' })).toEqual(['diario', 'en-su-sitio']);
+    expect(piezas({ tipo: 'no-procede', motivo: 'sin-luz' })).toEqual(['disco']);
+    expect(piezas({ tipo: 'empieza', configuracion: con('sin-diario') })).toEqual([]);
+    expect(piezas({ tipo: 'repaso', repaso: 'no-hay', copiados: [] })).toEqual(['disco']);
+    expect(piezas({ tipo: 'repaso', repaso: 'no-cuadra', copiados: [] })).toEqual(['disco', 'diario']);
+    expect(piezas({ tipo: 'repaso', repaso: 'repetido', copiados: ['mapa', 'inodo'] })).toEqual([
+      'disco',
+      'diario',
+      'mapa',
+      'inodo',
+    ]);
     expect(piezas({ tipo: 'dictamen', dictamen: { nota: 'nueva', queja: 'ninguna' } })).toEqual(['nota']);
   });
 
   test('nombra cada acción antes de hacerla', () => {
-    expect(motor.describir({ tipo: 'llega', escritura: 'copia-mapa' })).toBe('Que llegue: copia del mapa');
+    expect(motor.describir({ tipo: 'llega', escritura: 'copia-mapa' })).toBe('Que llegue la copia del mapa');
     expect(motor.describir(CORTAR)).toBe('Cortar la luz');
     expect(motor.describir(ENCENDER)).toBe('Encender y mirar');
     expect(motor.describir({ tipo: 'empezar', configuracion: con('diario-completo') })).toBe(
@@ -185,17 +196,18 @@ describe('las piezas', () => {
 
 describe('las escenas', () => {
   test.each([
-    ['sin-diario', 2],
-    ['con-diario', 0],
-    ['sin-esperas', 1],
-    ['con-suma', 0],
-    ['solo-metadatos', 0],
-    ['sin-orden', 2],
-  ])('la respuesta de %s sale de mirar todos los cortes', (id, opcion) => {
+    ['sin-diario', 2, 'La carta. Se queda en una de las 8 '],
+    ['con-diario', 0, 'Ninguno. Salen bien 24 de las 24 '],
+    ['sin-esperas', 1, 'Sí. Salen mal 176 de las 256 '],
+    ['con-suma', 0, 'Ninguno. Salen bien 39 de las 39 '],
+    ['solo-metadatos', 0, 'Ninguno. Salen bien 20 de las 20 '],
+    ['sin-orden', 2, 'La carta otra vez. Se queda en 4 de las 24 '],
+  ])('la respuesta de %s sale de mirar todos los cortes', (id, opcion, principio) => {
     const escenario = escenarios.find((candidato) => candidato.id === id);
     if (escenario === undefined) throw new Error(`no hay ninguna escena ${id}`);
     const respuesta = responder(motor, escenario, { claveDe: JSON.stringify, maximo: 10_000 });
     expect(respuesta).toMatchObject({ clase: 'respondida', opcion });
+    expect(respuesta?.clase === 'respondida' && respuesta.explicacion).toContain(principio);
   });
 
   test('la libre es la única sin pregunta', () => {

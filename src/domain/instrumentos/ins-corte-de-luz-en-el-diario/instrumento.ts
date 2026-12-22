@@ -4,7 +4,7 @@
  */
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
-import type { Escenario, FichaDeLaboratorio, Finales, Invariante } from '../../laboratorios/nucleo/motor.ts';
+import type { Escenario, FichaDeMesa, Finales, Invariante } from '../../laboratorios/nucleo/motor.ts';
 import { dictaminar, encender, escriturasDe, estaBien } from './disco.ts';
 import type { Configuracion, Dictamen, Metodo } from './disco.ts';
 import { alternativas, iniciar, reducir, siguiente } from './historia.ts';
@@ -65,23 +65,25 @@ function contar(suceso: Suceso): string {
 function afectadas(suceso: Suceso): readonly IdPieza[] {
   switch (suceso.tipo) {
     case 'llega':
+      return ['disco', suceso.escritura];
     case 'tiene-que-esperar':
       return [suceso.escritura];
     case 'corte':
-    case 'empieza':
     case 'no-procede':
       return ['disco'];
     case 'repaso':
-      return suceso.repaso === 'no-hay' ? ['en-su-sitio'] : ['diario', 'en-su-sitio'];
+      return ['disco', ...(suceso.repaso === 'no-hay' ? [] : ['diario']), ...suceso.copiados];
     case 'dictamen':
       return ['nota'];
+    case 'empieza':
+      return [];
   }
 }
 
 function describir(accion: Accion): string {
   switch (accion.tipo) {
     case 'llega':
-      return `Que llegue: ${NOMBRES[accion.escritura].toLowerCase()}`;
+      return `Que llegue ${NOMBRES[accion.escritura].toLowerCase()}`;
     case 'cortar':
       return 'Cortar la luz';
     case 'encender':
@@ -151,7 +153,7 @@ const motor = {
 
 const OSTEP = '03-libro-2023-ostep-42-file-journaling';
 
-const ficha: FichaDeLaboratorio = {
+const ficha: FichaDeMesa = {
   id: ID,
   titulo: 'Un corte de luz a mitad de guardar',
   resumen: 'Añade un bloque a una nota, corta la corriente cuando quieras y mira qué queda.',
@@ -206,6 +208,13 @@ function haySustos(finales: Finales<Estado>): number {
   return malos === finales.length ? 2 : 1;
 }
 
+/** Cada final es una combinación distinta de escrituras que habían llegado, desde ninguna hasta todas. */
+const cuantas = (finales: Finales<Estado>, cumple: (dictamen: Dictamen) => boolean): string => {
+  const suyas = dictamenes(finales).filter(cumple).length;
+  return `${suyas === 1 ? 'una' : suyas} de las ${finales.length} combinaciones de escrituras que pueden haber llegado`;
+};
+const conLaCarta = ({ nota, queja }: Dictamen): boolean => nota === 'con-la-carta' && queja === 'ninguna';
+
 const PREGUNTA = '¿Hay algún corte que deje la nota mezclada o el disco contradiciéndose?';
 
 const escenarios: readonly [
@@ -225,8 +234,8 @@ const escenarios: readonly [
       opciones: PEORES,
       segun: 'todas-las-historias',
       correcta: loPeorSinAviso,
-      explicacion: () =>
-        'La carta. Pasa si llegan el mapa y el inodo y no llegan los datos. El mapa dice que el bloque está ocupado y el inodo dice que es de la nota, así que las dos partes están de acuerdo. Nadie apunta qué debería haber dentro.',
+      explicacion: (finales: Finales<Estado>) =>
+        `La carta. Se queda en ${cuantas(finales, conLaCarta)}, la del mapa y el inodo sin los datos. El mapa dice que el bloque está ocupado y el inodo dice que es de la nota, así que están de acuerdo. Nadie apunta qué debería haber dentro.`,
     },
   },
   {
@@ -242,8 +251,8 @@ const escenarios: readonly [
       opciones: SEGURO,
       segun: 'todas-las-historias',
       correcta: haySustos,
-      explicacion: () =>
-        'Ninguno. Hasta que llega la confirmación, los bloques de siempre no se han tocado. Desde que llega, todo lo que hace falta está en el diario y se puede repetir las veces que haga falta.',
+      explicacion: (finales: Finales<Estado>) =>
+        `Ninguno. Salen bien ${cuantas(finales, estaBien)}. Hasta que llega la confirmación, los bloques de siempre no se han tocado. Desde que llega, todo lo necesario está en el diario y se puede repetir las veces que haga falta.`,
     },
   },
   {
@@ -259,8 +268,8 @@ const escenarios: readonly [
       opciones: SEGURO,
       segun: 'todas-las-historias',
       correcta: haySustos,
-      explicacion: () =>
-        'Sí. Si la confirmación adelanta a una copia, al encender se da por bueno un diario con un hueco. Y si el inodo adelanta a la confirmación, su sitio ha cambiado sin que haya nada apuntado que lo respalde.',
+      explicacion: (finales: Finales<Estado>) =>
+        `Sí. Salen mal ${cuantas(finales, (dictamen) => !estaBien(dictamen))}. Si la confirmación adelanta a una copia, al encender se da por bueno un diario con un hueco. Y si el inodo adelanta a la confirmación, su sitio ha cambiado sin que haya nada apuntado que lo respalde.`,
     },
   },
   {
@@ -276,8 +285,8 @@ const escenarios: readonly [
       opciones: SEGURO,
       segun: 'todas-las-historias',
       correcta: haySustos,
-      explicacion: () =>
-        'Ninguno. Si falta una copia, la suma no cuadra y lo apuntado se descarta. Se ahorra una espera de las dos.',
+      explicacion: (finales: Finales<Estado>) =>
+        `Ninguno. Salen bien ${cuantas(finales, estaBien)}. Si falta una copia, la suma no cuadra y lo apuntado se descarta. Se ahorra una espera de las dos.`,
     },
   },
   {
@@ -293,8 +302,8 @@ const escenarios: readonly [
       opciones: SEGURO,
       segun: 'todas-las-historias',
       correcta: haySustos,
-      explicacion: () =>
-        'Ninguno. Mientras no está confirmado el inodo, nadie sabe que ese bloque es de la nota, y da igual que se haya escrito ya. Cuando se confirma, los datos llevan un rato allí.',
+      explicacion: (finales: Finales<Estado>) =>
+        `Ninguno. Salen bien ${cuantas(finales, estaBien)}. Mientras no está confirmado el inodo, nadie sabe que ese bloque es de la nota, y da igual que se haya escrito ya. Cuando se confirma, los datos llevan un rato allí.`,
     },
   },
   {
@@ -309,8 +318,8 @@ const escenarios: readonly [
       opciones: PEORES,
       segun: 'todas-las-historias',
       correcta: loPeorSinAviso,
-      explicacion: () =>
-        'La carta otra vez. El diario mantiene de acuerdo al mapa y al inodo, y eso es todo lo que sabe. De lo que hay dentro del bloque no ha apuntado nada.',
+      explicacion: (finales: Finales<Estado>) =>
+        `La carta otra vez. Se queda en ${cuantas(finales, conLaCarta)}, las que tienen la confirmación y no los datos. El diario mantiene de acuerdo al mapa y al inodo, y de lo que hay dentro del bloque no ha apuntado nada.`,
     },
   },
   {

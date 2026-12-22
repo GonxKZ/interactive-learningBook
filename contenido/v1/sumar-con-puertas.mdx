@@ -467,7 +467,7 @@ En decimal, cada fila es el primer número por una cifra del segundo, corrida un
 
 <Salida ejemplo="sumar-con-puertas/multiplicar" paso="ejecutar" />
 
-Hay una suma por cada 1 del segundo número. Si es 0 no hace ninguna, para multiplicar por 1024 basta una, y con todos los bits a 1 hacen falta 32. El resultado puede ocupar 64 bits, y por eso `fila` y `total` son el doble de anchos. Si los declaras de 32, los productos grandes pierden la mitad de arriba, y las cuatro millones de parejas pequeñas del programa no lo notan. Por eso prueba también con números cercanos al mayor.
+Hay una suma por cada 1 del segundo número. Si es 0 no hace ninguna, para multiplicar por 1024 basta una, y con todos los bits a 1 hacen falta 32. El resultado puede ocupar 64 bits, y por eso `fila` y `total` son el doble de anchos. Si los declaras de 32, los productos grandes pierden la mitad de arriba, y los cuatro millones de parejas pequeñas del programa no lo notan. Por eso prueba también con números cercanos al mayor.
 
 Un procesador no hace las sumas de una en una. Puede preparar las 32 filas a la vez, porque cada una es la Y del primer número con un bit del segundo, y lo que le queda es sumar 32 números. El ejercicio siguiente explica cómo se hace esperando a un solo acarreo largo.
 

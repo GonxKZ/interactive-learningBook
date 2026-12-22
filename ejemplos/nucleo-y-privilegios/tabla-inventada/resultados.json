@@ -1,0 +1,33 @@
+{
+  "id": "nucleo-y-privilegios/tabla-inventada",
+  "huella": "bd69282a6d81cfb4b0655911b9e43576b6d25e7b88fedca44f2a72f5df1d7bf7",
+  "huellas": {
+    "manifiesto": "138096d65f5a0c5f0de6b6c0e7a92307816b64ba8bb2f00544920b5bb5f415b2",
+    "archivos": [
+      {
+        "nombre": "tabla.c",
+        "huella": "f45571bb478de5de16fd26f278fc4e651bb24f7b6ab40bbec82cfd6029a71d57"
+      },
+      {
+        "nombre": "guardar.s",
+        "huella": "d05a1c724fdc0e56e826a6b48714564da9befa8055a54383d721ee286b0c1f11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:54.595Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 tabla.c guardar.s -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la tabla está en 0xffffffffffff0000\nguardar el nivel cuesta 40\nguardar la tabla cuesta 2880\n",
+      "errores": ""
+    }
+  ]
+}

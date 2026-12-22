@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/misma-llave",
+  "huella": "47c648aad52ae31c7c1e73f582a7642dbf35867040aac231b846793627832c01",
+  "huellas": {
+    "manifiesto": "aa0f855c4f4b294861cc03a2aff45551a29c3dcecc07d53c3aad8b2b742bc332",
+    "archivos": [
+      {
+        "nombre": "faros.cpp",
+        "huella": "a56802168ae05f4bb407dc33ba3044475ac0af9075dd978129661a876cc76e2e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:16:20.381Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra faros.cpp -o faros && ./faros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se enciende el faro del puerto\nse enciende el faro del cabo\nse apaga el faro del cabo\n-- fuera de encender --\nse apaga el faro del puerto\n",
+      "errores": ""
+    }
+  ]
+}

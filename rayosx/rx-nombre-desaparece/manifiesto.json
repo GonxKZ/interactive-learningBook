@@ -1,0 +1,26 @@
+{
+  "id": "rx-nombre-desaparece",
+  "titulo": "El nombre saldo desaparece al compilar",
+  "archivo": "retirar.c",
+  "capas": [
+    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c23" },
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "x86-o0", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O0" },
+    { "id": "x86-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "int saldo = 100;",
+      "contiene": "100",
+      "texto": "El valor 100 va directo al registro de retorno, sin reservar sitio en la pila ni conservar el nombre saldo."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "saldo = saldo - cuanto;",
+      "contiene": "sub",
+      "texto": "Resta el primer parámetro, que llega en edi según la ABI de System V."
+    }
+  ]
+}

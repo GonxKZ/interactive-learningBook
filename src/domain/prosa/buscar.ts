@@ -2,10 +2,17 @@
 import type { ClaseDeBloque } from './documento.ts';
 import { alEmpezar, expresion } from './expresiones.ts';
 import type { Tramo } from './lectura.ts';
-import type { BloqueLeido, Descripcion, Marca, Regla } from './regla.ts';
+import type { BloqueLeido, Contexto, Descripcion, Marca, Regla } from './regla.ts';
 
 /** Los bloques que forman frases seguidas, donde tiene sentido mirar cómo empieza o acaba una. */
 export const TEXTO_CORRIDO: readonly ClaseDeBloque[] = ['parrafo', 'dato'];
+
+/**
+ * Si el texto se lee de corrido, como un capítulo. Los campos de un archivo de datos se leen cada uno en su
+ * sitio (una ficha, un compromiso del plan), y lo que se repite de uno a otro no lo ve nadie seguido.
+ */
+export const seLeeDeCorrido = (bloques: readonly BloqueLeido[]): boolean =>
+  bloques.some((bloque) => bloque.bloque.clase === 'parrafo');
 
 /** Todos los tramos que encuentra una expresión global. */
 export function coincidencias(patron: RegExp, texto: string): Tramo[] {
@@ -50,15 +57,15 @@ export interface Hallado extends Tramo {
 /** Una regla que mira cada bloque por separado; si se dan clases, solo los bloques de esas clases. */
 export function reglaPorBloque(
   descripcion: Descripcion,
-  buscar: (bloque: BloqueLeido) => readonly Hallado[],
+  buscar: (bloque: BloqueLeido, contexto: Contexto) => readonly Hallado[],
   clases?: readonly ClaseDeBloque[],
 ): Regla {
   return {
     ...descripcion,
-    buscar: (bloques) =>
+    buscar: (bloques, contexto) =>
       bloques
         .filter((bloque) => clases === undefined || clases.includes(bloque.bloque.clase))
-        .flatMap((bloque): Marca[] => buscar(bloque).map((hallado) => ({ bloque, ...hallado }))),
+        .flatMap((bloque): Marca[] => buscar(bloque, contexto).map((hallado) => ({ bloque, ...hallado }))),
   };
 }
 
@@ -67,8 +74,8 @@ export interface Frases {
   /** Frases que solo cuentan al principio de una frase del texto: «Para terminar, …». */
   readonly alEmpezar?: readonly string[];
   readonly mensaje: (cita: string) => string;
-  /** Para descartar una coincidencia mirando lo que la rodea en la voz del autor. */
-  readonly descartar?: (voz: string, tramo: Tramo) => boolean;
+  /** Para descartar una coincidencia mirando lo que la rodea en la voz del autor o en el texto entero. */
+  readonly descartar?: (voz: string, tramo: Tramo, original: string) => boolean;
 }
 
 /** Una regla que busca frases hechas en todo lo que se lee. */
@@ -80,7 +87,7 @@ export function reglaDeFrases(descripcion: Descripcion, frases: Frases): Regla {
       ...coincidencias(enCualquierSitio, bloque.voz),
       ...(alComienzo === null ? [] : alPrincipioDeFrase(bloque, alComienzo)),
     ]
-      .filter((tramo) => frases.descartar?.(bloque.voz, tramo) !== true)
+      .filter((tramo) => frases.descartar?.(bloque.voz, tramo, bloque.original) !== true)
       .map((tramo) => ({ ...tramo, mensaje: frases.mensaje(citar(bloque, tramo)) })),
   );
 }

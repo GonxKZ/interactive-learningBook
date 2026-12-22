@@ -1,0 +1,26 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/tres-lenguajes",
+  "titulo": "La caja que crece, en C++, Rust y Java",
+  "archivos": ["crece.cpp", "crece.rs", "Crece.java"],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "espera": {"clase": "exito", "salida": {"contiene": "¿sigue en el mismo sitio? false"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 crece.rs",
+      "espera": {"clase": "no-compila", "diagnostico": "E0499"}
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Crece.java && java Crece",
+      "espera": {"clase": "exito", "salida": {"contiene": "la partícula 2 va a 0"}}
+    }
+  ],
+  "determinista": true
+}

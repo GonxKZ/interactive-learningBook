@@ -62,12 +62,12 @@ describe('el montaje', () => {
     expect(primeros.filter((id) => id.startsWith('byte'))).toHaveLength(112);
     for (const estado of todos) expect(fijos(estado)).toEqual(primeros);
   });
-  it('da luz solo a los bytes que acaban de cambiar', () => {
+  it('da luz solo a los bytes y a los registros que acaban de cambiar', () => {
     const [antes, ahora] = [paso('entrar', 0), paso('entrar', 1)];
     const conLuz = montaje(ahora, antes)
       .solidos.filter((uno) => uno.pieza !== 'codigo' && (uno.luz ?? 0) > 0)
       .map(({ id }) => id);
-    expect(conLuz).toEqual(['byte-4-0', 'byte-4-1', 'byte-4-2']);
+    expect(conLuz).toEqual(['byte-4-0', 'byte-4-1', 'byte-4-2', 'tarjeta-rsp']);
     expect(montaje(ahora).solidos.filter((uno) => uno.pieza === 'vuelta' && uno.luz === 1)).toEqual([]);
   });
 });
@@ -115,10 +115,40 @@ describe('lo que se ve', () => {
     const marcos = montaje(paso('desbordar', 0)).solidos.filter((uno) => uno.pieza === 'marco');
     expect(marcos.map(({ impresos }) => impresos?.[0]?.texto)).toEqual(['_start', 'main', 'saluda', 'lee']);
   });
+  it('rip va al lado de la instrucción que toca', () => {
+    for (const estado of todos) {
+      const linea = montaje(estado).solidos.find((uno) => uno.pieza === 'codigo' && uno.luz === 1);
+      expect(solido(estado, 'tarjeta-rip')?.en[2]).toBe(linea?.en[2]);
+    }
+  });
+  it('rsp y rbp van a la altura de lo que señalan, y no se pisan', () => {
+    // Al entrar en `saluda`, rbp todavía es el de `main`: señala la fila 3, y rsp, la 5.
+    const dentro = paso('entrar', 2);
+    expect(solido(dentro, 'tarjeta-rbp')?.en[2]).toBe(solido(dentro, 'byte-3-0')?.en[2]);
+    expect(solido(dentro, 'tarjeta-rsp')?.en[2]).toBe(solido(dentro, 'byte-5-0')?.en[2]);
+    for (const estado of todos) {
+      const [rbp = 0, rsp = 0] = ['rbp', 'rsp'].map((id) => solido(estado, `tarjeta-${id}`)?.en[2]);
+      expect(Math.abs(rsp - rbp)).toBeGreaterThan(1.4);
+    }
+  });
+  it('un rbp machacado no señala nada, y se lee entero', () => {
+    const roto = trasEjecutar('A'.repeat(48), 40);
+    const cruzado = Object.values(PASOS).flat().concat(roto);
+    for (const estado of cruzado) {
+      const escrito = solido(estado, 'tarjeta-rbp')?.impresos?.[1]?.texto ?? '';
+      if (escrito.startsWith('0x7f')) expect(solido(estado, 'hilo-rbp')).toBeDefined();
+      else expect(solido(estado, 'hilo-rbp')).toBeUndefined();
+    }
+  });
+  it('cada función lleva su nombre en su primera línea, y está la que se ejecuta si falla el canario', () => {
+    const nombres = montaje(paso('entrar', 0)).solidos.flatMap(({ pieza, impresos }) =>
+      pieza === 'codigo' ? (impresos ?? []).slice(1).map(({ texto }) => texto) : [],
+    );
+    expect(nombres).toEqual(['_start', 'main', 'saluda', 'lee', 'aborta']);
+  });
   it('cuando el programa acaba, ninguna instrucción toca', () => {
     const acabado = trasEjecutar('Ada', 60);
     expect(acabado.maquina.final).toEqual({ tipo: 'termina', codigo: 0 });
-    expect(solido(acabado, 'hilo-rip')).toBeUndefined();
     expect(montaje(acabado).solidos.filter((uno) => uno.pieza === 'codigo' && uno.luz === 1)).toEqual([]);
   });
 });

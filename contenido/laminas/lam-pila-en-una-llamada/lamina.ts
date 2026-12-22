@@ -8,6 +8,7 @@ const lamina: Lamina = {
   pregunta: '¿Qué hay en la pila cuando una función ha llamado a otra, y quién lo ha puesto ahí?',
   omite: [
     'Se ven 112 bytes de la pila, los de más arriba. En Linux puede crecer hasta 8 MiB.',
+    'La zona roja ocupa dieciséis filas y aquí caben menos. Por delante queda abierta.',
     'Las direcciones son siempre las mismas. En Linux cambian en cada ejecución.',
     'De los dieciséis registros solo están los tres que hacen falta para seguir una llamada.',
     'La función `lee` de este programa cabe en siete instrucciones. La de una biblioteca de verdad llama a su vez a otras.',

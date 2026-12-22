@@ -3,12 +3,12 @@
  *
  * Los bytes no los escribe esta lámina: los saca de la máquina de `ins-pila-paso-a-paso`, que ejecuta el programa
  * instrucción a instrucción. Cada ficha de la bandeja es un byte de la memoria, con el valor que tiene en ese paso.
- * Las que acaban de cambiar llevan luz. El material dice qué se guardó en cada sitio: cobre para una dirección de
+ * Lo que acaba de cambiar lleva luz. El material dice qué se guardó en cada sitio: cobre para una dirección de
  * vuelta, aluminio para un registro, oro para el canario y papel para las letras.
  */
 import { valorDe } from '#dominio/instrumentos/ins-paso-a-paso/maquina.ts';
 import { comoDireccion, deHex } from '#dominio/instrumentos/ins-paso-a-paso/numeros.ts';
-import { idDeLinea, lineaEn } from '#dominio/instrumentos/ins-paso-a-paso/programa.ts';
+import { funcionesDe, idDeLinea, lineaEn } from '#dominio/instrumentos/ins-paso-a-paso/programa.ts';
 import { mesaDeLaPila } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
 import type { Estado } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
 import { marcoDe, RSP, zonaDeLaPila } from '#dominio/instrumentos/ins-pila-paso-a-paso/marcos.ts';
@@ -36,7 +36,11 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   desbordar: [16, 17, 18, 21, 23].map((cuantas) => trasEjecutar(LARGO, cuantas)),
 };
 
-/* ---- Medidas, en centímetros de papel ---- */
+/* ---- Medidas, en centímetros de papel ----
+ *
+ * De izquierda a derecha: `rip`, el programa, la pila y los dos registros que la señalan. Cada registro va al lado
+ * de lo que señala y se mueve con ello, así que ningún hilo cruza por encima de los bytes.
+ */
 
 const FICHA = { ancho: 1, alto: 0.24, fondo: 0.86, paso: 1.06 } as const;
 const FILA = 1.08;
@@ -45,11 +49,15 @@ const MARCO = 0.16;
 const PALABRAS = 14;
 const FONDO = PALABRAS * FILA;
 const ANCHO = 8 * FICHA.paso + 0.5;
-const CODIGO_X = -12.4;
-const REGISTROS_X = 9.2;
-const LINEA = 0.52;
-/** Los 128 bytes de la zona roja, de 8 en 8. */
-const ZONA_ROJA = 16;
+/** Lo que sobresale la placa de un marco por la izquierda, donde va el nombre de su función. */
+const PESTANA = 2.2;
+const LINEA = { ancho: 5, paso: 0.47, entreFunciones: 0.25 } as const;
+const CODIGO_X = -ANCHO / 2 - PESTANA - 1.9 - LINEA.ancho / 2;
+const TARJETA = { ancho: 3.6, alto: 0.3, fondo: 1.4 } as const;
+const REGISTROS_X = ANCHO / 2 + 1.1 + TARJETA.ancho / 2;
+const CONTADOR = { ancho: 1.9, fondo: 1.1 } as const;
+const CONTADOR_X = CODIGO_X - LINEA.ancho / 2 - 0.1 - CONTADOR.ancho / 2;
+const LARGUERO = 0.16;
 
 /** La fila 0 es la de direcciones más altas, y está al fondo. */
 const zDeLaFila = (fila: number): number => -FONDO / 2 + (fila + 0.5) * FILA;
@@ -77,7 +85,8 @@ function claseDe(nota: Nota | undefined, marco: Marco | null, fila: number): Cla
       return { pieza: 'guardado', material: 'aluminio' };
     case 'canario':
       return { pieza: 'canario', material: 'oro' };
-    default:
+    case 'datos':
+    case undefined:
       break;
   }
   if (marco.techo === null) return { pieza: 'pila', material: 'carton' };
@@ -96,9 +105,14 @@ const TECHO = ((): number => {
 const filaDe = (direccion: number): number => (TECHO - direccion) / 8 - 1;
 const direccionDe = (fila: number): number => TECHO - 8 * (fila + 1);
 
+const ESCALON = 1.1;
 /** Cuánto se levanta cada marco: los de arriba más, para que se vean todos desde delante. */
 const subeEl = (marco: Marco | null, cuantos: number): number =>
-  marco === null ? 0 : 1.6 * (cuantos - marco.numero);
+  marco === null ? 0 : ESCALON * (cuantos - marco.numero);
+
+/** Cuánto se levantan los bytes de una fila, que van encima de su marco. */
+const subenLosBytes = (marco: Marco | null, cuantos: number): number =>
+  marco === null ? 0 : subeEl(marco, cuantos) + 0.8;
 
 const comoTexto = (byte: number): string => byte.toString(16).padStart(2, '0');
 const esLetra = (byte: number): boolean => byte > 32 && byte < 127;
@@ -117,6 +131,7 @@ function fichas(estado: Estado, antes: Estado): readonly Solido[] {
     return Array.from({ length: 8 }, (_nada, lugar): Solido => {
       const donde = bytes.length - 8 * (fila + 1) + lugar;
       const byte = bytes[donde] ?? 0;
+      const seLee = marco !== null && esLetra(byte);
       return {
         id: `byte-${fila}-${lugar}`,
         pieza,
@@ -126,21 +141,11 @@ function fichas(estado: Estado, antes: Estado): readonly Solido[] {
         material,
         tono: marco === null ? -0.25 : 0,
         luz: byte === (deAntes[donde] ?? 0) ? 0 : 1,
-        aparte: [0, subeEl(marco, marcos.length) + (marco === null ? 0 : 1.1), 0],
+        aparte: [0, subenLosBytes(marco, marcos.length), 0],
         turno: TURNOS.fichas,
         impresos: [
-          { texto: comoTexto(byte), en: [esLetra(byte) ? -0.16 : 0, 0], cuerpo: 0.42, letra: 'codigo' },
-          ...(esLetra(byte) && marco !== null
-            ? [
-                {
-                  texto: String.fromCodePoint(byte),
-                  en: [0.32, 0.2] as const,
-                  cuerpo: 0.3,
-                  tinta: 'acento' as const,
-                  letra: 'codigo' as const,
-                },
-              ]
-            : []),
+          { texto: comoTexto(byte), en: [seLee ? -0.18 : 0, 0], cuerpo: 0.44, letra: 'codigo' },
+          ...(seLee ? [{ texto: String.fromCodePoint(byte), en: [0.31, 0] as const, cuerpo: 0.4 }] : []),
         ],
       };
     });
@@ -158,18 +163,17 @@ function bandejas({ marcos, ...estado }: Estado): readonly Solido[] {
       id: `marco-${numero}`,
       pieza: 'marco',
       forma: 'caja',
-      en: [-1.3, BANDEJA, zDeLaFila(primera) + ((filas - 1) * FILA) / 2],
-      mide: [ANCHO + 2.6, MARCO, filas * FILA - 0.1],
+      en: [-PESTANA / 2, BANDEJA, zDeLaFila(primera) + ((filas - 1) * FILA) / 2],
+      mide: [ANCHO + PESTANA, MARCO, filas * FILA - 0.1],
       material: 'laca',
       tono: numero % 2 === 0 ? 0.25 : -0.2,
-      aparte: [0, 1.6 * (marcos.length - numero), 0],
+      aparte: [0, ESCALON * (marcos.length - numero), 0],
       turno: TURNOS.marcos,
       impresos: [
         {
           texto: funcion,
-          en: [-ANCHO / 2 + 0.05, -(filas * FILA) / 2 + 0.45],
-          cuerpo: 0.36,
-          tinta: 'claro',
+          en: [-ANCHO / 2, Math.min(0, -(filas * FILA) / 2 + 0.54)],
+          cuerpo: 0.42,
           letra: 'codigo',
         },
       ],
@@ -186,22 +190,39 @@ const TABLERO: Solido = {
   material: 'carton',
 };
 
-/** Una línea del programa. No se dibuja la función a la que nadie llama. */
+/** El programa sin la función a la que nadie llama. Cada función, un poco apartada de la anterior. */
 interface Tira {
   readonly numero: number;
   readonly z: number;
+  /** El nombre de la función, en la primera de las suyas. */
+  readonly abre: string | null;
 }
 const TIRAS = ((): readonly Tira[] => {
-  const { programa } = trasEjecutar('', 0);
-  const hasta = programa.etiquetas.find(({ nombre }) => nombre === 'nadie_la_llama')?.direccion ?? 0;
-  const lineas = programa.lineas.filter(({ direccion }) => direccion < hasta);
-  return lineas.map(({ numero }, cual) => ({ numero, z: (cual - (lineas.length - 1) / 2) * LINEA }));
+  const funciones = funcionesDe(trasEjecutar('', 0).programa).filter(
+    ({ nombre }) => nombre !== 'nadie_la_llama',
+  );
+  const cuantas = funciones.reduce((suma, { lineas }) => suma + lineas.length, 0);
+  const fondo = (cuantas - 1) * LINEA.paso + (funciones.length - 1) * LINEA.entreFunciones;
+  return funciones
+    .flatMap(({ nombre, lineas }, funcion) =>
+      lineas.map(({ numero }, cual) => ({ numero, funcion, abre: cual === 0 ? nombre : null })),
+    )
+    .map(({ numero, funcion, abre }, puesto) => ({
+      numero,
+      abre,
+      z: puesto * LINEA.paso + funcion * LINEA.entreFunciones - fondo / 2,
+    }));
 })();
+const FONDO_DEL_PROGRAMA = 2 * Math.abs(TIRAS[0]?.z ?? 0) + LINEA.paso;
 const zDeLaLinea = (numero: number): number | null => TIRAS.find((tira) => tira.numero === numero)?.z ?? null;
+
+/** El centro de un texto de código que empieza a `desde` del canto izquierdo. */
+const alineado = (texto: string, cuerpo: number, ancho: number, desde: number): number =>
+  -ancho / 2 + desde + (texto.length * cuerpo * 0.6) / 2;
 
 function programa({ maquina, programa: { lineas } }: Estado): readonly Solido[] {
   const pc = deHex(maquina.pc);
-  return TIRAS.flatMap(({ numero, z }): readonly Solido[] => {
+  return TIRAS.flatMap(({ numero, z, abre }): readonly Solido[] => {
     const linea = lineas.find((una) => una.numero === numero);
     if (linea === undefined) return [];
     const toca = BigInt(linea.direccion) === pc && maquina.final === null;
@@ -211,83 +232,133 @@ function programa({ maquina, programa: { lineas } }: Estado): readonly Solido[] 
         pieza: 'codigo',
         forma: 'caja',
         en: [CODIGO_X, toca ? 0.12 : 0, z],
-        mide: [6.6, 0.16, LINEA - 0.08],
+        mide: [LINEA.ancho, 0.16, LINEA.paso - 0.07],
         material: 'papel',
         luz: toca ? 1 : 0,
-        aparte: [-2.5, 0, 0],
+        aparte: [0, 1.4, 0],
         turno: TURNOS.lados,
-        impresos: [{ texto: linea.texto, en: [0, 0], cuerpo: 0.3, letra: 'codigo' }],
+        impresos: [
+          {
+            texto: linea.texto,
+            en: [alineado(linea.texto, 0.32, LINEA.ancho, 0.2), 0],
+            cuerpo: 0.32,
+            letra: 'codigo',
+          },
+          ...(abre === null
+            ? []
+            : [
+                {
+                  texto: abre,
+                  en: [LINEA.ancho / 2 - 0.75, 0] as const,
+                  cuerpo: 0.3,
+                  tinta: 'acento' as const,
+                },
+              ]),
+        ],
       },
     ];
   });
 }
 
-interface Tarjeta {
-  readonly pieza: 'rsp' | 'rbp' | 'rip';
+const enElTablero = (direccion: number): boolean => {
+  const fila = filaDe(direccion);
+  return Number.isInteger(fila) && fila >= 0 && fila < PALABRAS;
+};
+/** Dónde espera un registro que no señala nada de lo que se ve. */
+const APARCADO = -FONDO / 2 + TARJETA.fondo / 2;
+
+interface Puntero {
+  readonly pieza: 'rsp' | 'rbp';
   readonly z: number;
   readonly valor: number;
 }
-const tarjetasDe = (estado: Estado): readonly Tarjeta[] => [
-  { pieza: 'rip', z: -5.4, valor: Number(deHex(estado.maquina.pc)) },
-  { pieza: 'rbp', z: 0, valor: Number(valorDe(estado.maquina, RBP)) },
-  { pieza: 'rsp', z: 3.6, valor: cimaDe(estado) },
+/** `rsp` y `rbp`, cada uno a la altura de lo que señala. Si están muy cerca, `rsp` se queda más abajo. */
+function punterosDe(estado: Estado): readonly [Puntero, Puntero] {
+  const [marco, cima] = [Number(valorDe(estado.maquina, RBP)), cimaDe(estado)];
+  const alturaDe = (direccion: number): number =>
+    enElTablero(direccion) ? Math.max(APARCADO, zDeLaFila(filaDe(direccion))) : APARCADO;
+  const zDelMarco = alturaDe(marco);
+  const zDeLaCima = alturaDe(cima);
+  const hueco = TARJETA.fondo + 0.15;
+  return [
+    { pieza: 'rbp', z: zDelMarco, valor: marco },
+    {
+      pieza: 'rsp',
+      z: Math.abs(zDeLaCima - zDelMarco) < hueco ? zDelMarco + hueco : zDeLaCima,
+      valor: cima,
+    },
+  ];
+}
+
+const dosRenglones = (primero: string, segundo: string, ancho: number): NonNullable<Solido['impresos']> => [
+  { texto: primero, en: [0, -0.3], cuerpo: 0.46, letra: 'codigo' },
+  // Un registro machacado tiene cuatro cifras más, y también tiene que caber.
+  {
+    texto: segundo,
+    en: [0, 0.32],
+    cuerpo: Math.min(0.38, (ancho - 0.3) / (0.6 * segundo.length)),
+    letra: 'codigo',
+  },
 ];
 
-const enElTablero = (direccion: number): boolean => {
-  const fila = filaDe(direccion);
-  return fila >= 0 && fila < PALABRAS;
-};
-
-function registros(estado: Estado): readonly Solido[] {
-  const { maquina } = estado;
+function registros(estado: Estado, antes: Estado): readonly Solido[] {
+  const { maquina, programa: suPrograma } = estado;
   const original = maquina.zonas.find(({ id }) => id === 'hilo')?.bytes.slice(40, 48) ?? [];
+  const valores = new Map(punterosDe(antes).map(({ pieza, valor }) => [pieza, valor]));
+  const linea = maquina.final === null ? lineaEn(suPrograma, deHex(maquina.pc)) : null;
+  const zDelContador = linea === null ? null : zDeLaLinea(linea.numero);
+  const soporte = (id: string, x: number, ancho: number, fondo: number, z: number): Solido => ({
+    id,
+    pieza: 'registros',
+    forma: 'caja',
+    en: [x, 0, z],
+    mide: [ancho, 0.12, fondo],
+    material: 'carton',
+  });
   return [
+    soporte('soporte-del-contador', CONTADOR_X, CONTADOR.ancho, FONDO_DEL_PROGRAMA + 0.7, 0),
+    soporte('soporte-de-registros', REGISTROS_X, TARJETA.ancho + 0.3, FONDO - 1.9, -0.95),
     {
-      id: 'soporte-de-registros',
-      pieza: 'registros',
+      id: 'tarjeta-rip',
+      pieza: 'rip',
       forma: 'caja',
-      en: [REGISTROS_X, 0, -0.9],
-      mide: [5.4, 0.12, 11.6],
-      material: 'carton',
-      aparte: [2.5, 0, 0],
+      en: [CONTADOR_X, 0.12, zDelContador ?? (FONDO_DEL_PROGRAMA - CONTADOR.fondo) / 2],
+      mide: [CONTADOR.ancho, 0.3, CONTADOR.fondo],
+      material: 'aluminio',
+      aparte: [0, 1.4, 0],
       turno: TURNOS.lados,
+      impresos: [
+        { texto: 'rip', en: [0, -0.22], cuerpo: 0.42, letra: 'codigo' },
+        { texto: comoDireccion(deHex(maquina.pc)), en: [0, 0.28], cuerpo: 0.32, letra: 'codigo' },
+      ],
     },
-    ...tarjetasDe(estado).map(({ pieza, z, valor }): Solido => ({
+    ...punterosDe(estado).map(({ pieza, z, valor }): Solido => ({
       id: `tarjeta-${pieza}`,
       pieza,
       forma: 'caja',
       en: [REGISTROS_X, 0.12, z],
-      mide: [4.8, 0.3, 1.9],
-      material: 'electrodo',
-      aparte: [2.5, 1.2, 0],
+      mide: [TARJETA.ancho, TARJETA.alto, TARJETA.fondo],
+      material: 'aluminio',
+      luz: valores.get(pieza) === valor ? 0 : 1,
+      aparte: [0, 1.4, 0],
       turno: TURNOS.lados,
-      impresos: [
-        { texto: pieza, en: [0, -0.45], cuerpo: 0.5, tinta: 'claro', letra: 'codigo' },
-        { texto: comoDireccion(valor), en: [0, 0.35], cuerpo: 0.42, tinta: 'claro', letra: 'codigo' },
-      ],
+      impresos: dosRenglones(pieza, comoDireccion(valor), TARJETA.ancho),
     })),
     {
       id: 'canario-original',
       pieza: 'original',
       forma: 'caja',
-      en: [REGISTROS_X, 0, 7],
-      mide: [5.4, 0.3, 1.3],
+      en: [REGISTROS_X, 0, FONDO / 2 - TARJETA.fondo / 2],
+      mide: [TARJETA.ancho + 0.3, TARJETA.alto, TARJETA.fondo],
       material: 'oro',
-      aparte: [2.5, 0, 0],
+      aparte: [0, 1.4, 0],
       turno: TURNOS.lados,
-      impresos: [
-        {
-          texto: original.toReversed().map(comoTexto).join(' '),
-          en: [0, 0],
-          cuerpo: 0.38,
-          letra: 'codigo',
-        },
-      ],
+      impresos: dosRenglones('%fs:40', original.toReversed().map(comoTexto).join(''), TARJETA.ancho),
     },
   ];
 }
 
-const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number): Solido => ({
+const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number, sube: number): Solido => ({
   id,
   pieza,
   forma: 'hilo',
@@ -296,33 +367,29 @@ const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number): Solid
   radio: 0.06,
   arco,
   material: 'cobre',
-  aparte: [0, 9, 0],
+  aparte: [0, sube, 0],
   turno: TURNOS.hilos,
 });
 
-/** Los que van de un número al sitio que señala. Si el sitio no se ve, no hay hilo. */
+/** Los que van de un número al sitio que señala. Si el sitio no se ve, no hay hilo. Se levantan con sus bytes. */
 function hilos(estado: Estado): readonly Solido[] {
   const { marcos, maquina, programa: suPrograma } = estado;
   const alto = BANDEJA + MARCO + FICHA.alto;
-  const deTarjetas = tarjetasDe(estado).flatMap(({ pieza, z, valor }): readonly Solido[] =>
-    pieza !== 'rip' && enElTablero(valor)
+  const conLaFila = (direccion: number): number => subenLosBytes(marcoDe(marcos, direccion), marcos.length);
+  const dePunteros = punterosDe(estado).flatMap(({ pieza, z, valor }): readonly Solido[] =>
+    enElTablero(valor)
       ? [
           hilo(
             `hilo-${pieza}`,
             pieza,
-            [REGISTROS_X - 2.4, 0.4, z],
-            [ANCHO / 2, alto, zDeLaFila(filaDe(valor))],
-            1.4,
+            [REGISTROS_X - TARJETA.ancho / 2 + 0.1, 0.42, z],
+            [xDelByte(0) + 0.35, alto, zDeLaFila(filaDe(valor))],
+            0.5,
+            conLaFila(valor),
           ),
         ]
       : [],
   );
-  const linea = lineaEn(suPrograma, deHex(maquina.pc));
-  const zDelContador = linea === null ? null : zDeLaLinea(linea.numero);
-  const delContador =
-    zDelContador === null || maquina.final !== null
-      ? []
-      : [hilo('hilo-rip', 'rip', [REGISTROS_X - 2.4, 0.4, -5.4], [CODIGO_X + 3.3, 0.3, zDelContador], 5)];
   const deVuelta = marcos.flatMap(({ numero, techo }): readonly Solido[] => {
     if (techo === null) return [];
     const zona = zonaDeLaPila(maquina);
@@ -340,36 +407,51 @@ function hilos(estado: Estado): readonly Solido[] {
             `hilo-vuelta-${numero}`,
             'vuelta',
             [-ANCHO / 2 + 0.1, alto, zDeLaFila(filaDe(techo))],
-            [CODIGO_X + 3.3, 0.16, z],
-            2,
+            [CODIGO_X + LINEA.ancho / 2 - 0.05, 0.16, z],
+            0.9,
+            conLaFila(techo),
           ),
         ];
   });
-  return [...deTarjetas, ...delContador, ...deVuelta];
+  return [...dePunteros, ...deVuelta];
 }
 
-const zonaRoja = (estado: Estado): Solido => ({
-  id: 'zona-roja',
-  pieza: 'zona-roja',
-  forma: 'caja',
-  en: [0, BANDEJA + 0.2, zDeLaFila(filaDe(cimaDe(estado)) + 1) + ((ZONA_ROJA - 1) * FILA) / 2],
-  mide: [ANCHO, 0.05, ZONA_ROJA * FILA - 0.1],
-  material: 'vidrio',
-  aparte: [0, 6, 0],
-  turno: TURNOS.zona,
-});
+/**
+ * Un marco abierto alrededor de los primeros bytes libres. Mide 128 bytes, o sea, 16 filas, y el dibujo tiene menos:
+ * por delante queda sin cerrar.
+ */
+function zonaRoja(estado: Estado): readonly Solido[] {
+  const desde = zDeLaFila(filaDe(cimaDe(estado)) + 1) - FILA / 2;
+  const fondo = FONDO / 2 - desde;
+  const larguero = (id: string, x: number, z: number, ancho: number, largo: number): Solido => ({
+    id,
+    pieza: 'zona-roja',
+    forma: 'caja',
+    en: [x, BANDEJA, z],
+    mide: [ancho, 0.4, largo],
+    material: 'tungsteno',
+    aparte: [0, 1.4, 0],
+    turno: TURNOS.zona,
+  });
+  const alLado = 4 * FICHA.paso + 0.02 + LARGUERO / 2;
+  return [
+    larguero('zona-roja', 0, desde + 0.05, 2 * alLado + LARGUERO, 0.1),
+    larguero('zona-roja-izquierda', -alLado, desde + 0.1 + (fondo - 0.1) / 2, LARGUERO, fondo - 0.1),
+    larguero('zona-roja-derecha', alLado, desde + 0.1 + (fondo - 0.1) / 2, LARGUERO, fondo - 0.1),
+  ];
+}
 
-/** Lo que hay en la mesa después de una instrucción. Llevan luz los bytes que no valen lo mismo que en `antes`. */
+/** Lo que hay en la mesa después de una instrucción. Lleva luz lo que no vale lo mismo que en `antes`. */
 export const montaje = (estado: Estado, antes: Estado = estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [-1.6, 0, 0.6], distancia: 34, grados: -12, altura: 56 },
+  pose: { mira: [-2.3, 0, 0], distancia: 47.5, grados: -8, altura: 60 },
   solidos: [
     TABLERO,
     ...bandejas(estado),
     ...fichas(estado, antes),
-    zonaRoja(estado),
+    ...zonaRoja(estado),
     ...programa(estado),
-    ...registros(estado),
+    ...registros(estado, antes),
     ...hilos(estado),
   ],
 });

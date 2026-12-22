@@ -21,9 +21,10 @@ const lotesDe = (familia: Familia): readonly number[] =>
   Array.from({ length: Math.ceil(realidad[familia].length / LOTE) }, (_, lote) => lote * LOTE);
 
 /**
- * Los que no salen iguales. En todos, el mismo préstamo tiene que durar demasiado por dos motivos, porque se devuelve en
- * dos sitios o porque se devuelve y además se guarda. `rustc` señala uno solo, el que le queda a menos pasos, y cuenta
- * los pasos de su propio código intermedio, donde hay temporales que la mesa no imita. Aquí se señala el otro.
+ * Los que no salen iguales. En todos, el mismo préstamo dura demasiado por más de un motivo: se devuelve en varios
+ * sitios (124 y 1281), se guarda en dos (1219) o se guarda y además se devuelve (2720). `rustc` señala uno solo, el que
+ * le queda a menos pasos en su código intermedio, que tiene temporales que la mesa no imita. En 1281 le empatan tres y
+ * se queda con el primero. Se ha mirado en el grafo que escribe con `-Zdump-mir=nll`.
  */
 const DIFERENTES: Readonly<Partial<Record<Familia, readonly number[]>>> = {
   sueltos: [124, 1219, 1281, 2720],

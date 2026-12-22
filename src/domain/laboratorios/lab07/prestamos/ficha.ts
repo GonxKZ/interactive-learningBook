@@ -16,7 +16,7 @@ export const ficha: FichaDeMesa = {
     'Solo entiende un trozo de Rust: números, `bool`, `String`, `Vec`, `Box`, referencias y estructuras. No hay enumeraciones, `match`, cierres, rasgos ni genéricos propios.',
     'Los tipos se comprueban lo justo. Si no casan, la mesa lo dice y no da el código de `rustc`.',
     'Los hilos y los cierres no están todavía.',
-    'Si un préstamo dura demasiado por dos motivos, `rustc` señala uno solo, y a veces no es el que señala la mesa. Ha pasado en 5 de los 7621 programas comparados.',
+    'Si un préstamo dura demasiado por más de un motivo, `rustc` señala uno solo, y a veces no es el que señala la mesa. Ha pasado en 5 de los 7621 programas comparados.',
     'Las reglas de antes de 2018 son una aproximación: cada variable se da por usada hasta su llave. El `rustc` de hoy ya no las tiene y no se han podido comparar.',
   ],
   fuentes: [

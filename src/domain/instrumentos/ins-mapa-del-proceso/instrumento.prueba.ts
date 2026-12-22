@@ -278,7 +278,7 @@ describe('las escenas', () => {
 
   test('la pregunta del ejecutable estático la contesta el motor', () => {
     const { prediccion, configuracion, horizonte } = escena('estatico');
-    if (prediccion === undefined) throw new Error('falta la pregunta');
+    if (prediccion?.segun !== 'esta-historia') throw new Error('falta la pregunta');
     const respuesta = (final: Estado): string | undefined =>
       prediccion.opciones[prediccion.correcta([{ estado: final, terminada: true }])];
     const { estado } = solo(configuracion, horizonte);

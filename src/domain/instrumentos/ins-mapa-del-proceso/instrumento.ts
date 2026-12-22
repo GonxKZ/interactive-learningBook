@@ -5,9 +5,10 @@
 import type { IdPieza } from '../../compartido/identificadores.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type {
-  Escenario,
-  Finales,
+  FichaDeMesa,
   Invariante,
+  Mesa,
+  Motor,
   Narracion,
   PiezaViva,
   RelacionViva,
@@ -141,10 +142,7 @@ function describir(accion: Accion, estado: Estado): string {
     : `Decir que ${cual} es de «${rotuloDe(accion.dueno)}»`;
 }
 
-/** Además del texto, las piezas que se iluminan al leerlo. */
-type NarracionConPiezas = Narracion & { readonly piezas?: readonly IdPieza[] };
-
-function narrar(suceso: Suceso): NarracionConPiezas {
+function narrar(suceso: Suceso): Narracion {
   switch (suceso.tipo) {
     case 'paso':
       return { texto: contarPaso(suceso), piezas: suceso.regiones.map(({ id }) => id) };
@@ -294,22 +292,22 @@ const invariantes: readonly Invariante<Estado>[] = [
   },
 ];
 
-const motor = {
+const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   id: ID,
   iniciar,
   reducir,
   siguiente,
   describir,
   narrar,
-  piezas: (estado: Estado): readonly IdPieza[] => [
+  piezas: (estado) => [
     ...archivosDe(estado).map((archivo) => `archivo-${archivo}`),
     ...estado.regiones.map(({ id }) => id),
   ],
   examinar,
   invariantes,
-} as const;
+};
 
-const ficha = {
+const ficha: FichaDeMesa = {
   id: ID,
   titulo: 'El mapa del proceso',
   resumen:
@@ -331,7 +329,7 @@ const ficha = {
     { recurso: '03-especificacion-2025-man-man5_proc_pid_maps', lugar: '«Description»' },
     { recurso: '03-especificacion-2011-drepper-dsohowto', lugar: '§1.5' },
   ],
-} as const;
+};
 
 const FIJO: Configuracion = { forma: 'dinamico', lanzamiento: 0, adivinar: false };
 
@@ -339,15 +337,7 @@ const despuesDeExecve = (forma: Forma): number =>
   pasosDe(forma).filter(({ id, quien }) => quien !== 'execve' && !(forma !== 'estatico' && id === 'monton'))
     .length;
 
-/** La otra mitad de una comparación, para ver las dos historias a la vez. */
-type Escena = Escenario<Configuracion, Estado, Accion> & {
-  readonly comparar?: {
-    readonly rotulos: readonly [string, string];
-    readonly configuracion: Configuracion;
-  };
-};
-
-const escenarios: readonly [Escena, ...Escena[]] = [
+const escenarios: Mesa<Configuracion, Estado, Accion, Suceso>['escenarios'] = [
   {
     id: 'hasta-main',
     titulo: 'Hasta main',
@@ -369,8 +359,8 @@ const escenarios: readonly [Escena, ...Escena[]] = [
         '¿Cuántas veces cambia el mapa entre `execve` y `main` si el ejecutable lo lleva todo dentro?',
       opciones: ['Ninguna', 'Tres', 'Doce, las mismas que en uno dinámico'],
       segun: 'esta-historia',
-      correcta: ([{ estado }]: Finales<Estado>) => [0, 3, 12].indexOf(despuesDeExecve(estado.forma)),
-      explicacion: ([{ estado }]: Finales<Estado>) =>
+      correcta: ([{ estado }]) => [0, 3, 12].indexOf(despuesDeExecve(estado.forma)),
+      explicacion: ([{ estado }]) =>
         `Cambia ${despuesDeExecve(estado.forma)} veces. El código de arranque pide la memoria del hilo principal, llama a \`malloc\` y cierra sus tablas. En uno dinámico son ${despuesDeExecve('dinamico')}, casi todas para traer la biblioteca.`,
     },
   },
@@ -407,6 +397,6 @@ const escenarios: readonly [Escena, ...Escena[]] = [
   },
 ];
 
-export const mapaDelProceso = { ficha, motor, escenarios } as const;
+export const mapaDelProceso: Mesa<Configuracion, Estado, Accion, Suceso> = { ficha, motor, escenarios };
 
-export default registrar<Configuracion, Estado, Accion, Suceso>(mapaDelProceso);
+export default registrar(mapaDelProceso);

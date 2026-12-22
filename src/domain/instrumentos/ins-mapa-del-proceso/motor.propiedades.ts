@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mapaDelProceso } from './instrumento.ts';
 import type { Accion, Configuracion } from './instrumento.ts';
 import { DUENOS } from './nombres.ts';
@@ -21,6 +22,8 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
     dueno: fc.constantFrom(...DUENOS.map(({ id }) => id)),
   }),
 );
+
+probarAccionesDelLector(mapaDelProceso, accion);
 
 describe('el motor', () => {
   test.prop([configuracion, fc.array(accion, { maxLength: 40 })])(

@@ -1,16 +1,16 @@
 {
   "id": "tiempo-real/respuesta",
-  "huella": "5bc7869219fdc24760a39fcc11607af5d9ef7793bb276be7d4fbb7cf7fcd2787",
+  "huella": "812ffab1c7220a4f4335aa32ee2471484416d9f00709fabbd5996e97674a582f",
   "huellas": {
-    "manifiesto": "a7b8252843bb94d958e9b0cce5977ac02e5a74f0f6a096524998336789c2a1b9",
+    "manifiesto": "6f62cd387a759bc7bac882db20c4815eb22e11ac1007f624f173f0f96e223d14",
     "archivos": [
       {
         "nombre": "respuesta.c",
-        "huella": "bbdda51840935245a3d8289879e053d4f8191051c8e185040a2377d4167fdf8b"
+        "huella": "2d973be51a4460b33ce7d6a9ffce6ba15cd2f719971cea5c1a1f75dab35e31bd"
       }
     ]
   },
-  "ejecutado": "2026-12-22T00:09:17.630Z",
+  "ejecutado": "2026-12-22T04:20:44.881Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -47,6 +47,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "uso del procesador: 0.8333\nA         1   cabe en 4\nB         2 -> 3   cabe en 6\nC         3 -> 6 -> 7 -> 9 -> 10   cabe en 12\n",
+      "errores": ""
+    },
+    {
+      "id": "particulas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 respuesta.c -o respuesta && ./respuesta 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uso del procesador: 0.9100\nsensor    1   cabe en 10\nsimula    9 -> 10   cabe en 20\ndibuja    14 -> 25 -> 35 -> 36   cabe en 40\nradio     5 -> 29 -> 40 -> 41 -> 65 -> 76 -> 77   cabe en 500\n",
       "errores": ""
     }
   ]

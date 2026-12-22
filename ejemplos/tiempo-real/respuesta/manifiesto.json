@@ -48,6 +48,17 @@
           "contiene": "cabe en 12"
         }
       }
+    },
+    {
+      "id": "particulas",
+      "titulo": "El reparto del ejercicio de las partículas",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 respuesta.c -o respuesta && ./respuesta 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cabe en 500"
+        }
+      }
     }
   ],
   "determinista": true

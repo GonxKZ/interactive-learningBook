@@ -38,9 +38,11 @@ int main(int cuantos, char **argumentos) {
     Tarea aparato[] = {{"motor", 1, 5}, {"sensor", 2, 7}, {"pantalla", 20, 40}, {"radio", 1, 100}};
     Tarea dos[] = {{"A", 2, 5}, {"B", 4, 7}};
     Tarea ejercicio[] = {{"A", 1, 4}, {"B", 2, 6}, {"C", 3, 12}};
+    Tarea particulas[] = {{"sensor", 1, 10}, {"simula", 9, 20}, {"dibuja", 14, 40}, {"radio", 5, 500}};
     // endregion
     if (cual == 1) analizar(aparato, 3);      // sin la radio
     if (cual == 2) analizar(aparato, 4);
     if (cual == 3) analizar(dos, 2);
     if (cual == 4) analizar(ejercicio, 3);
+    if (cual == 5) analizar(particulas, 4);
 }

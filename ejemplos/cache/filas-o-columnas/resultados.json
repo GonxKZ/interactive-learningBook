@@ -1,8 +1,8 @@
 {
   "id": "cache/filas-o-columnas",
-  "huella": "4f6258e4fb1c1ddcc984262c4ead2e03ac82e7dff914ca1c5c5e4735f2e953fd",
+  "huella": "8a5a10ab9d8ee4e565c992d34aa62b19f00c01fc5e5d138a0a1823440ccb4168",
   "huellas": {
-    "manifiesto": "c1702377b1d0c7daa89303dbf20feaaf7b6a52e9096cb62e7b2826ed63d3dff6",
+    "manifiesto": "5fccbb3cb4b744b2b1a3172ac7bde9d5e6e73e37dd4649cdab400fabf4e2dfd3",
     "archivos": [
       {
         "nombre": "matriz.c",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:28:51.485Z",
+  "ejecutado": "2026-12-21T23:35:17.445Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,15 +27,15 @@
       "orden": "gcc -Wall -Wextra -O2 matriz.c -o matriz && ./matriz 5000 filas 15 && ./matriz 5000 columnas 15",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "5000 × 5000 por filas: suma 25000000, 10.45 ms\n5000 × 5000 por columnas: suma 25000000, 70.28 ms\n",
+      "salida": "5000 × 5000 por filas: suma 25000000, 11.97 ms\n5000 × 5000 por columnas: suma 25000000, 77.19 ms\n",
       "errores": ""
     },
     {
       "id": "doce-mas",
-      "orden": "./matriz 500 columnas 3000 && ./matriz 512 columnas 3000",
+      "orden": "for n in 500 512 520; do ./matriz $n columnas 3000; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "500 × 500 por columnas: suma 250000, 0.15 ms\n512 × 512 por columnas: suma 262144, 0.36 ms\n",
+      "salida": "500 × 500 por columnas: suma 250000, 0.15 ms\n512 × 512 por columnas: suma 262144, 0.37 ms\n520 × 520 por columnas: suma 270400, 0.17 ms\n",
       "errores": ""
     },
     {
@@ -51,7 +51,7 @@
       "orden": "valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,8,64 --LL=1048576,8,64 ./matriz 512 columnas 100 2>&1 | sed -n 's/^==[0-9]*== \\(D.*\\)/\\1/p'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "D refs:         26,523,871  (26,248,284 rd   + 275,587 wr)\nD1  misses:     26,233,558  (26,216,655 rd   +  16,903 wr)\nD1  miss rate:        98.9% (      99.9%     +     6.1%  )\n",
+      "salida": "D refs:         26,523,923  (26,248,329 rd   + 275,594 wr)\nD1  misses:     26,233,565  (26,216,662 rd   +  16,903 wr)\nD1  miss rate:        98.9% (      99.9%     +     6.1%  )\n",
       "errores": ""
     },
     {

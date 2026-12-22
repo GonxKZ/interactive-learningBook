@@ -20,9 +20,9 @@ La `separacion` es la distancia en bytes entre un dato y el siguiente. `memoria 
   </Respuesta>
 </Predice>
 
-Los nueve datos ocupan 72 bytes, de modo que tampoco es que no quepan en algún sitio. La diferencia tiene que estar en *dónde* caen. Para encontrarla hay que abrir la pieza que hay entre el procesador y la memoria, y este capítulo la abre entera.
+Los nueve datos ocupan 72 bytes, así que no será por falta de sitio. Lo único que cambia es *dónde* está cada uno. Para saber por qué importa hay que abrir una pieza que está entre el procesador y la memoria y que ningún programa ve.
 
-Pruébalo en tu ordenador, que solo hace falta `gcc -O2 vecinos.c -o vecinos`. Si te salen los dos tiempos iguales, no has hecho nada mal. Cambia el 9 de `DATOS` por un 13 o por un 17 y vuelve a medir. Antes de acabar sabrás de dónde salen esos números.
+Pruébalo en tu ordenador con `gcc -O2 vecinos.c -o vecinos`. Si te salen dos tiempos iguales, cambia el 9 de `DATOS` por un 13 o por un 17 y vuelve a medir. Antes de acabar sabrás de dónde salen esos números.
 
 ## La memoria se quedó atrás
 
@@ -56,18 +56,18 @@ Una memoria pequeña solo sirve de algo si los programas usan pocos datos cada v
 
 <Epi c="observacion">GCC lee o escribe datos 56 283 714 veces.</Epi> Si dividimos la memoria en trozos de 64 bytes, todas esas veces caen en 109 450 trozos, unos siete megabytes. Cada trozo se usa, de media, más de quinientas veces.
 
-Y no se usan repartidas a lo largo de la ejecución, sino a rachas. Un programa que toca un dato suele volver a tocarlo enseguida, y suele tocar también los que tiene al lado. Es la <Define id="localidad">localidad</Define>, y las dos mitades de la frase tienen nombre propio <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 44" />:
+Además se usan a rachas. Si en la memoria simulada solo caben 512 trozos, los últimos que se han tocado, el 98 % de las veces lo que GCC pide está entre ellos. Un programa que toca un dato suele volver a tocarlo enseguida, y suele tocar también los que tiene al lado. Es la <Define id="localidad">localidad</Define>, y las dos mitades de la frase tienen nombre propio <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 44" />:
 
 - **Localidad temporal** es volver al mismo sitio poco después. El contador de un bucle, la variable en la que se va sumando y las instrucciones del propio bucle se usan una vez por vuelta.
 - **Localidad espacial** es ir a un sitio cercano al anterior. Pasa al recorrer un array, al leer los campos de una misma `struct` y al ejecutar una instrucción detrás de otra.
 
-No es una ley de la naturaleza. Sale de cómo se escriben los programas, con bucles, con funciones que trabajan sobre sus variables locales y con datos que se piden juntos porque se usan juntos. Un programa que busca palabras sueltas en una tabla enorme salta de un lado a otro sin ninguna localidad, y pagará por ello. En el capítulo siguiente vas a escribir uno a propósito.
+La costumbre sale de cómo escribimos los programas, con bucles, con funciones que trabajan sobre sus variables locales y con datos que se piden juntos porque se usan juntos. Un programa que busca palabras sueltas en una tabla enorme salta de un lado a otro sin ninguna localidad, y pagará por ello. En el capítulo siguiente vas a escribir uno a propósito.
 
 ## Una memoria pequeña que se llena sola
 
 <Desarrolla tema="una-memoria-pequena-delante" />
 
-Con esa costumbre de los programas ya se puede hacer algo. Se pone una memoria pequeña y rápida, de celdas SRAM, pegada al núcleo, y se deja en ella una copia de lo último que se ha usado. Si la localidad se cumple, casi todo lo que el programa pida estará ahí. Es la <Define id="cache">caché</Define>.
+Con esa costumbre ya se puede hacer algo. Se pone una memoria pequeña y rápida, de celdas SRAM, pegada al núcleo, y se deja en ella una copia de lo último que se ha usado. Si la localidad se cumple, casi todo lo que el programa pida estará ahí. Es la <Define id="cache">caché</Define>.
 
 Maurice Wilkes la describió en 1965 con otro nombre, memoria esclava, y con la idea entera en una frase. Es la que «acumula por su cuenta las palabras que llegan de una memoria principal más lenta y las tiene a mano para usarlas después» sin volver a pagar el viaje <F id="mutlu-eth-2022-lec23-caches" en="p. 57" />.
 

@@ -19,8 +19,8 @@
     },
     {
       "id": "doce-mas",
-      "titulo": "Por columnas, con 500 y con 512",
-      "orden": "./matriz 500 columnas 3000 && ./matriz 512 columnas 3000",
+      "titulo": "Por columnas, con 500, con 512 y con 520",
+      "orden": "for n in 500 512 520; do ./matriz $n columnas 3000; done",
       "espera": {
         "clase": "exito",
         "salida": {

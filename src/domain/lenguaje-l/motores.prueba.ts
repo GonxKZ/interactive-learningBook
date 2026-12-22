@@ -48,6 +48,15 @@ describe('los motores cuentan lo que hace cada etapa', () => {
     await expect(historia).toMatchFileSnapshot('_pruebas/historias/descenso-recursivo.txt');
   });
 
+  it('el descenso recursivo, con las demás construcciones', async () => {
+    const fuente = `estructura P { x: Num }
+regla r(p: Particula, dt: Num) -> Particula { para i en 0..1 { devuelve p; } devuelve p con { x: dt }; }`;
+    const { relato, defectos } = revisarMotor(motorDescensoRecursivo, { fuente });
+    expect(defectos).toEqual([]);
+    const abre = relato.filter((linea) => linea.startsWith('Entrar'));
+    await expect(`${abre.join('\n')}\n`).toMatchFileSnapshot('_pruebas/historias/construcciones.txt');
+  });
+
   it('Pratt', async () => {
     const historia = contar(motorPratt, { fuente: '-a.b * (2 + 3) < f(1) y no c' }, 12, -1);
     await expect(historia).toMatchFileSnapshot('_pruebas/historias/pratt.txt');
@@ -120,6 +129,57 @@ describe('las acciones', () => {
       'Seguir hasta el final |  | true',
       'No queda nada por hacer |  | true',
     ]);
+  });
+
+  it('`salir` acaba también un trozo por comprobar, con lo que lleve dentro', () => {
+    let estado = motorDeTipos.iniciar({ fuente: 'sea a = 1 + 2 * 3; sea b = 4;' });
+    while (estado.vista.esperan.length < 2) ({ estado } = motorDeTipos.reducir(estado, 'paso'));
+    const relato = (['salir', 'paso', 'salir', 'salir', 'salir'] as const).map((accion) => {
+      const anuncio = motorDeTipos.describir(accion, estado);
+      ({ estado } = motorDeTipos.reducir(estado, accion));
+      return `${anuncio} | ${estado.vista.esperan.map(({ trozo }) => trozo).join(' > ')}`;
+    });
+    expect(relato).toMatchInlineSnapshot(`
+      [
+        "Seguir hasta acabar con \`1 + 2 * 3\` | sea a = 1 + 2 * 3;",
+        "Apuntar el tipo de \`a\` | sea a = 1 + 2 * 3;",
+        "Seguir hasta acabar con \`sea a = 1 + 2 * 3;\` | ",
+        "Seguir hasta el final | ",
+        "No queda nada por hacer | ",
+      ]
+    `);
+  });
+
+  it('los trozos largos se citan cortados y en una sola línea', () => {
+    const citado = (valor: string): string | undefined =>
+      motorDeTipos
+        .iniciar({ fuente: `sea a = ${valor};` })
+        .guion.flatMap((suceso) =>
+          suceso.tipo === 'entra' && suceso.trozo.startsWith('"') ? [suceso.trozo] : [],
+        )[0];
+    expect(citado(`"${'x'.repeat(38)}"`)).toBe(`"${'x'.repeat(38)}"`);
+    expect(citado(`"${'x'.repeat(39)}"`)).toBe(`"${'x'.repeat(38)}…`);
+    const { guion } = motorDeTipos.iniciar({ fuente: 'sea a = 1 +\n    2;' });
+    expect(guion.flatMap((suceso) => (suceso.tipo === 'entra' ? [suceso.trozo] : []))).toContain('1 + 2');
+  });
+
+  it('un programa mal escrito enseña sus errores en los motores que necesitan el árbol entero', () => {
+    for (const motor of [motorDeNombres, motorDeTipos]) {
+      expect(motor.iniciar({ fuente: 'sea a = ;' }).vista.errores.map(({ codigo }) => codigo)).toEqual([
+        'falta-expresion',
+      ]);
+    }
+  });
+
+  it('una pieza con un número mal escrito no existe', () => {
+    const { estado } = motorDescensoRecursivo.reducir(
+      motorDescensoRecursivo.iniciar({ fuente: 'sea a = 1;' }),
+      'salir',
+    );
+    for (const id of ['ficha-0', 'nodo-1']) expect(motorDescensoRecursivo.examinar(estado, id)?.id).toBe(id);
+    for (const id of ['ficha-00', 'ficha-', 'ficha-1x', 'ficha-x1', 'ficha', 'nodo-01']) {
+      expect(motorDescensoRecursivo.examinar(estado, id)).toBeNull();
+    }
   });
 
   it('al acabar dejan el estado como está y lo dicen', () => {

@@ -100,6 +100,8 @@ describe('los conflictos', () => {
       { regla: 'a', caminos: ['NOMBRE', '"y"'], fichas: ['y'] },
     ]);
     expect(conflictosLL1(gramatica(f('+')))).toEqual([]);
+    const alReves: Gramatica = new Map([['a', alt(f('o'), f('nombre'))]]);
+    expect(conflictosLL1(alReves)).toEqual([{ regla: 'a', caminos: ['"o"', 'NOMBRE'], fichas: ['o'] }]);
   });
 
   it('miran lo que viene detrás de una opción que puede quedarse en nada', () => {
@@ -108,6 +110,18 @@ describe('los conflictos', () => {
       ['b', alt(f('+'), sec())],
     ]);
     expect(conflictosLL1(gramatica)).toEqual([{ regla: 'b', caminos: ['"+"', ''], fichas: ['+'] }]);
+  });
+});
+
+describe('una opción', () => {
+  it('es un conflicto si lo que viene detrás puede empezar igual', () => {
+    for (const tipo of ['opcional', 'repetida'] as const) {
+      const gramatica: Gramatica = new Map([['a', sec({ tipo, dentro: f('+') }, f('+'))]]);
+      const abre = tipo === 'opcional' ? '[ "+" ]' : '{ "+" }';
+      expect(conflictosLL1(gramatica)).toEqual([
+        { regla: 'a', caminos: [abre, 'seguir adelante'], fichas: ['+'] },
+      ]);
+    }
   });
 });
 

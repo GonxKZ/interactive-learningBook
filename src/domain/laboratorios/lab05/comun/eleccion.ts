@@ -12,7 +12,7 @@ import type { Valor } from './huecos.ts';
 import type { Molde } from './moldes.ts';
 import { dondeChoca, respuestasDe, superponer } from './superponer.ts';
 import { Taller } from './taller.ts';
-import { cvDe, escribirTipo, mismoTipo, sinCv } from './tipos.ts';
+import { cvDe, escribirTipo, sinCv } from './tipos.ts';
 import type { Tipo } from './tipos.ts';
 
 export type EleccionDeMolde =
@@ -151,11 +151,13 @@ export function elegirMolde(
 const unico = (posicion: number): string => `tipo_inventado_${posicion + 1}`;
 const NUMERO_INVENTADO = 918_273;
 
+type Respuestas = ReturnType<typeof respuestasDe>;
+
 /**
- * ¿Encaja el molde de `otra` sobre los parámetros de `una`? Entonces todo lo que admite `una` lo admite `otra`,
- * y `una` es al menos tan concreta ([temp.deduct.partial] ¶10).
+ * Pone el molde de `otra` encima de los parámetros de `una`, con un tipo inventado en cada hueco de esta. De
+ * cada parámetro da lo que contesta cada hueco, o `null` si no encaja.
  */
-function esAlMenosTanConcreta(una: Molde, otra: Molde, dados: number, taller: Taller): boolean {
+function ponerEncima(una: Molde, otra: Molde, taller: Taller): (posicion: number) => Respuestas | null {
   const inventados = una.huecos.map((_, posicion) => `struct ${unico(posicion)};`).join(' ');
   const suTaller = new Taller(`${taller.analisis.texto}\n${inventados}`);
   const valores = new Map(
@@ -175,24 +177,36 @@ function esAlMenosTanConcreta(una: Molde, otra: Molde, dados: number, taller: Ta
     leerArgumento: suTaller.leerCon(otra.huecos),
   };
   const biblioteca = { leerArgumento: suTaller.leerCon(una.huecos), resolver: suTaller.resolver };
+  return (posicion) => {
+    const [suyo, molde] = [elDe(una, posicion), elDe(otra, posicion)];
+    if (suyo === undefined || molde === undefined) return null;
+    // Un paquete puede traer cualquier número de cosas: sobre un parámetro suelto no encaja.
+    if (suyo.paquete && !molde.paquete) return null;
+    const relleno = rellenar(suyo.tipo, valores, biblioteca);
+    if (!relleno.ok) return null;
+    const puesta = superponer(sinAdornos(molde.tipo), sinAdornos(relleno.tipo), tablero, true);
+    return dondeChoca(puesta) === null ? respuestasDe(puesta) : null;
+  };
+}
+
+/**
+ * ¿Encaja el molde de `otra` sobre los parámetros de `una`? Entonces todo lo que admite `una` lo admite `otra`,
+ * y `una` es al menos tan concreta ([temp.deduct.partial] ¶10).
+ */
+function esAlMenosTanConcreta(una: Molde, otra: Molde, dados: number, taller: Taller): boolean {
+  const [encima, alReves] = [ponerEncima(una, otra, taller), ponerEncima(otra, una, taller)];
   const dichos = new Map<string, Valor>();
   for (let posicion = 0; posicion < dados; posicion += 1) {
-    const [suyo, molde] = [elDe(una, posicion), elDe(otra, posicion)];
-    if (suyo === undefined || molde === undefined) return false;
-    // Un paquete puede traer cualquier número de cosas: sobre un parámetro suelto no encaja.
-    if (suyo.paquete && !molde.paquete) return false;
-    const relleno = rellenar(suyo.tipo, valores, biblioteca);
-    if (!relleno.ok) return false;
-    const [p, a] = [sinAdornos(molde.tipo), sinAdornos(relleno.tipo)];
-    const puesta = superponer(p, a, tablero, true);
-    if (dondeChoca(puesta) !== null) return false;
-    for (const { hueco, valor } of respuestasDe(puesta)) {
-      const sitio = molde.paquete ? `${hueco} ${posicion}` : hueco;
+    const respuestas = encima(posicion);
+    if (respuestas === null) return false;
+    for (const { hueco, valor } of respuestas) {
+      const sitio = elDe(otra, posicion)?.paquete === true ? `${hueco} ${posicion}` : hueco;
       const anterior = dichos.get(sitio);
       if (anterior !== undefined && !mismoValor(anterior, valor)) return false;
       dichos.set(sitio, valor);
     }
-    if (pierdePorLaReferencia(suyo.tipo, molde.tipo, a, rellenarConDichos(p, dichos, suTaller, otra)))
+    // Solo si encajan los dos, uno sobre otro, se mira en qué se distinguen por fuera (¶9).
+    if (alReves(posicion) !== null && pierdePorLaReferencia(elDe(una, posicion), elDe(otra, posicion)))
       return false;
   }
   // Con un paquete de más, y siendo iguales en lo demás, es menos concreta (¶11).
@@ -200,7 +214,9 @@ function esAlMenosTanConcreta(una: Molde, otra: Molde, dados: number, taller: Ta
   return !(conPaquete(una) && !conPaquete(otra));
 }
 
-const elDe = ({ parametros }: Molde, posicion: number) => {
+type Parametro = Molde['parametros'][number];
+
+const elDe = ({ parametros }: Molde, posicion: number): Parametro | undefined => {
   const ultimo = parametros.at(-1);
   return parametros[posicion] ?? (ultimo?.paquete === true ? ultimo : undefined);
 };
@@ -208,27 +224,14 @@ const elDe = ({ parametros }: Molde, posicion: number) => {
 /** Sin la referencia ni los calificadores de fuera ([temp.deduct.partial] ¶5 y ¶7). */
 const sinAdornos = (tipo: Tipo): Tipo => sinCv(tipo.clase === 'referencia' ? tipo.a : tipo);
 
-function rellenarConDichos(
-  molde: Tipo,
-  dichos: ReadonlyMap<string, Valor>,
-  taller: Taller,
-  { huecos }: Molde,
-): Tipo {
-  const relleno = rellenar(molde, dichos, {
-    leerArgumento: taller.leerCon(huecos),
-    resolver: taller.resolver,
-  });
-  return relleno.ok ? relleno.tipo : molde;
-}
-
 /**
- * Si los dos parámetros son referencias al mismo tipo, `&` es más concreta que `&&`, y la que lleva más
- * `const`, más que la otra ([temp.deduct.partial] ¶9). Aquí se pregunta si la que pierde es la primera.
+ * Entre dos referencias que por dentro piden lo mismo, `&` es más concreta que `&&`, y la que lleva más `const`,
+ * más que la otra ([temp.deduct.partial] ¶9). Aquí se pregunta si la que pierde es la primera.
  */
-function pierdePorLaReferencia(suyo: Tipo, molde: Tipo, uno: Tipo, otro: Tipo): boolean {
-  if (suyo.clase !== 'referencia' || molde.clase !== 'referencia' || !mismoTipo(uno, otro)) return false;
-  if (molde.valor === 'lvalue' && suyo.valor === 'rvalue') return true;
-  if (molde.valor !== suyo.valor) return false;
+function pierdePorLaReferencia(una: Parametro | undefined, otra: Parametro | undefined): boolean {
+  const [suyo, molde] = [una?.tipo, otra?.tipo];
+  if (suyo?.clase !== 'referencia' || molde?.clase !== 'referencia') return false;
+  if (molde.valor !== suyo.valor) return molde.valor === 'lvalue';
   const [deAqui, deAlla] = [cvDe(suyo.a), cvDe(molde.a)];
   return deAlla.length > deAqui.length && deAqui.every((cual) => deAlla.includes(cual));
 }

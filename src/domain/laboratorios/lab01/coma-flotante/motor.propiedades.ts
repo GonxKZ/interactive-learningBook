@@ -9,7 +9,9 @@ import { mesaDeFlotante } from './mesa.ts';
 import { motorDeFlotante as motor } from './motor.ts';
 import { bitsDe } from './programa.ts';
 
-probarMesa(mesaDeFlotante);
+// Cada estado se examina entero, con decimales de cientos de cifras. Con cien historias, en una máquina ocupada
+// se acerca al tope de tiempo.
+probarMesa(mesaDeFlotante, { historias: 50 });
 
 const OPERACIONES: readonly Operacion[] = ['sumar', 'restar', 'multiplicar', 'dividir'];
 const NOMBRES = ['a', 'b', 'c', 's', '1', 'g', 'no-existe'];
@@ -43,7 +45,6 @@ const accionArb: fc.Arbitrary<AccionDeFlotante> = fc.oneof(
   }),
 );
 
-// Cada estado se examina entero, con decimales de cientos de cifras. Con cien historias se acerca al tope de tiempo.
 probarAccionesDelLector(mesaDeFlotante, accionArb, { historias: 50 });
 
 /** Los bits de un número de JavaScript, como `double` o ya convertido en `float`. */

@@ -351,7 +351,11 @@ class Levantable {
     if (volumen !== undefined) capa.dataset['volumen'] = volumen;
     document.body.append(capa);
     this.situar(capa);
-    const escena = motor.montar(marco, conPoses(montada, this.poses), { margen: MARGEN });
+    const puntos = this.puntosEn(marco);
+    const escena = motor.montar(marco, conPoses(montada, this.poses), {
+      margen: MARGEN,
+      ...(puntos !== null && { puntos }),
+    });
     escena.fijar({ levanta: 0, materia: 0, despiece: 0 });
     escena.alPintar = () => {
       this.raiz.dataset['levantada'] = '';
@@ -362,6 +366,14 @@ class Levantable {
     };
     this.vista = impresa(this.poses);
     return { escena, capa, marco, hilo, rotulo, estrecha, montada };
+  }
+
+  /** Los puntos de la estampa que caben a lo ancho de un marco. Con ellos, el motor raya como el grabado. */
+  private puntosEn(marco: HTMLElement): number | null {
+    const { estampa } = this;
+    const puntos = estampa.querySelector<SVGSVGElement>('svg.lineas')?.viewBox.baseVal.width ?? 0;
+    const suyo = estampa.getBoundingClientRect().width;
+    return puntos > 0 && suyo > 0 ? (puntos * marco.getBoundingClientRect().width) / suyo : null;
   }
 
   /** La capa va encima de la estampa, en coordenadas del documento. */

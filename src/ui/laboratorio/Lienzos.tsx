@@ -1,6 +1,6 @@
 /** Los dibujos de la escena, uno por historia, y la película que los lleva de una marca a otra. */
 import { Component, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import { flushSync } from 'react-dom';
 import type { Examinador } from '#aplicacion/laboratorio/examen.ts';
 import { estadoEn } from '#aplicacion/laboratorio/pista.ts';
@@ -14,6 +14,14 @@ import type { Dibujo } from './vista.ts';
 
 /** Al construir no hay página que medir, y React avisaría de que este efecto no hace nada. */
 export const useEfectoDeDibujo = typeof document === 'undefined' ? useEffect : useLayoutEffect;
+
+/**
+ * El paso exacto que se ve en un dibujo: 3,5 es a mitad de camino entre el 3 y el 4. Su hoja de estilos lo tiene en
+ * `--paso`, para lo que crece poco a poco en vez de moverse.
+ */
+export const enElPaso = (paso: number): CSSProperties & Readonly<Record<'--paso', number>> => ({
+  '--paso': paso,
+});
 
 export interface GestosDeLienzo {
   readonly alTocar: (cual: number, evento: MouseEvent<HTMLElement>) => void;
@@ -79,6 +87,8 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
   const { marca, marcas, pistas, escena } = reproduccion;
   /** La marca dibujada, que mientras algo se mueve va por detrás o por delante de la elegida. */
   const [pintada, pintar] = useState(marca);
+  /** Con qué paso se escribió cada dibujo. Desde ahí lo lleva la película, sin pasar por React. */
+  const [alPrincipio] = useState(() => marcas[marca] ?? []);
   const visible = Math.min(pintada, marcas.length - 1);
   const vistas = instantes({ ...reproduccion, marca: visible });
   const rotulos = escena.comparar?.rotulos;
@@ -100,6 +110,14 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
         },
         lienzos: () => lienzos.current.filter((lienzo) => lienzo !== null),
         alMover: (posicion) => {
+          const { marcas: suyas } = actual.current.reproduccion;
+          lienzos.current.forEach((lienzo, cual) => {
+            // Entre dos marcas puede avanzar una historia y la otra esperar.
+            const antes = suyas[Math.floor(posicion)]?.[cual] ?? 0;
+            const despues = suyas[Math.ceil(posicion)]?.[cual] ?? antes;
+            const paso = antes + (despues - antes) * (posicion % 1);
+            lienzo?.dibujo.style.setProperty('--paso', String(paso));
+          });
           actual.current.alMover(posicion);
         },
         viajes: (hasta, cual) => {
@@ -180,6 +198,7 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
                 tabIndex={0}
                 aria-label={`Dibujo${rotulo === undefined ? '' : ` de «${rotulo}»`}. Con las flechas se va a la pieza de al lado; con Av Pág y Re Pág se recorren todas.`}
                 data-cerrado={cerrada ? '' : undefined}
+                style={enElPaso(alPrincipio[cual] ?? 0)}
                 ref={(elemento) => {
                   const encima = elemento?.lastElementChild;
                   lienzos.current[cual] =

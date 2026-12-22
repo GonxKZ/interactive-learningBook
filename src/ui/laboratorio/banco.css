@@ -300,6 +300,11 @@
 
   /* Dos historias se comparan de un vistazo: una en cada cara, y el pliegue las separa. */
   @container banco (min-width: 28rem) {
+    /* A media página, los renglones se parten más. La hoja se queda la página entera, y lo que se lee va enfrente. */
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 11rem);
+    }
+
     .banco__historias[data-dos] {
       position: relative;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -338,6 +343,20 @@
   @container banco (min-width: 46rem) {
     .banco:not([data-dos]) {
       grid-template: 'cabeza hoja' auto 'pie hoja' 1fr 'suelo hoja' auto / 17rem minmax(0, 1fr);
+    }
+
+    /* La cabeza y el pie están al margen: el dibujo tiene toda la página, menos la tira. */
+    .banco:not([data-dos]) .banco__hoja {
+      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 8.5rem);
+    }
+
+    /* En la columna estrecha cada frase ocupa un renglón más. Lo ponen las casillas de la pregunta. */
+    .banco:not([data-dos]) .banco__leyenda {
+      min-block-size: calc(5lh + var(--e4) + min(var(--casillas), 4) * 2.25rem);
+    }
+
+    .banco:not([data-dos]) .banco-apuesta .casilla {
+      min-block-size: 2.25rem;
     }
 
     .banco:not([data-dos]) > .nota {

@@ -272,14 +272,15 @@ export class Pelicula {
   }
 
   #proyectar(posicion: number): void {
-    this.#proyector.alMover(posicion);
     const hasta = Math.ceil(posicion);
     if (hasta === posicion) {
-      // En una marca justa no hay nada apartado: se ve lo que dibuja la vista.
+      // En una marca justa no hay nada apartado: se ve lo que dibuja la vista. Se avisa después, con cada pieza quieta.
       this.#recoger();
       this.#pintar(hasta);
+      this.#proyector.alMover(posicion);
       return;
     }
+    this.#proyector.alMover(posicion);
     if (this.#abierta !== hasta) this.#abrir(hasta);
     this.#aplicar(posicion);
   }

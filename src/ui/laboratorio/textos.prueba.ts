@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avisoDeFuturo, hastaElHorizonte, resultadoDeApuesta, rotuloDePaso } from './textos.ts';
+import { avisoDeFuturo, hastaElHorizonte, noEsEsa, resultadoDeApuesta, rotuloDePaso } from './textos.ts';
 
 describe('las frases del banco', () => {
   it('sitúan el paso, con su momento si el motor tiene reloj', () => {
@@ -18,6 +18,10 @@ describe('las frases del banco', () => {
     expect(resultadoDeApuesta(opciones, 1, 1)).toBe('Aciertas: «Dos».');
     expect(resultadoDeApuesta(opciones, 0, 1)).toBe('No es esa: acierta «Dos».');
     expect(resultadoDeApuesta(opciones, 'pasada', 0)).toBe('La respuesta es «Una».');
+    for (const apostada of [0, 1, 'pasada'] as const)
+      expect(noEsEsa(opciones, 1).length).toBeGreaterThanOrEqual(
+        resultadoDeApuesta(opciones, apostada, 1).length,
+      );
   });
 
   it('limitan la pregunta a los pasos que se ven', () => {

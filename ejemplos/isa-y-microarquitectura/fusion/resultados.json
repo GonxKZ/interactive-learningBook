@@ -1,0 +1,33 @@
+{
+  "id": "isa-y-microarquitectura/fusion",
+  "huella": "439bcaf40f101458bd52287d7408441de2a36478f7fb2ee748953f7871d0bc5d",
+  "huellas": {
+    "manifiesto": "39c1433b4a3676ccfe6532a4e80c103c554a79c45c30c41a9bde17c90fca334c",
+    "archivos": [
+      {
+        "nombre": "bloques.s",
+        "huella": "d00bf673a6012b1fa5e148542d6a1e48022fbe30ba971fce55214437d39ed7ec"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "3c98f2f9a61489e5001acd244de94efa40cebfd3e1a006934246f930d42095d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:23.585Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O1 -Wall -Wextra medir.c bloques.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un ciclo de reloj:       0.252 ns\ncomparar y saltar juntas:   1.06 ciclos por bloque\ncon un mov en medio:        1.34 ciclos por bloque\n",
+      "errores": ""
+    }
+  ]
+}

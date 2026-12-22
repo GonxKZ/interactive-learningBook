@@ -6,16 +6,20 @@ import { useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 
 interface Props {
+  /** De qué es la nota, para quien la oye en vez de verla. */
+  readonly nombre: string;
   readonly caras: readonly ReactNode[];
+  /** La cara por la que se abre. */
+  readonly primera?: number;
   readonly alQuitar: () => void;
   readonly ref?: Ref<HTMLDivElement>;
 }
 
-export function Nota({ caras, alQuitar, ref }: Props) {
-  const [vuelta, girar] = useState(0);
+export function Nota({ nombre, caras, primera = 0, alQuitar, ref }: Props) {
+  const [vuelta, girar] = useState(primera);
   const visible = vuelta % caras.length;
   return (
-    <div className="nota" ref={ref}>
+    <div className="nota" role="dialog" aria-label={nombre} tabIndex={-1} ref={ref}>
       <button type="button" className="nota__cinta" aria-label="Quitar la nota" onClick={alQuitar} />
       {caras.map((cara, lugar) => (
         <div

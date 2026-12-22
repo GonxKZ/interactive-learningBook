@@ -215,7 +215,8 @@
     box-sizing: border-box;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 var(--e2);
-    align-items: center;
+    /* Al subir por el rollo, lo último que se pierde de un acceso es si estaba permitido. */
+    align-items: end;
     min-block-size: 1.5rem;
     padding: 2px var(--e2);
     border-inline-start: var(--trazo-firme) solid var(--linea-firme);

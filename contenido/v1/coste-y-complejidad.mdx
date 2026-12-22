@@ -242,14 +242,14 @@ De la definición salen tres reglas que ahorran casi todas las cuentas <F id="dp
 
 O(1) también existe. Es lo que cuesta algo que no depende de `n`, como leer un elemento de un array.
 
-Al quitar todo eso se pierde algo, y conviene verlo una vez con cartas en la mano. Con una baraja española de 40 hay otra manera de ordenar. Le guardas en la mesa un hueco a cada carta, dejas cada una de las tuyas en el suyo y, al final, recorres los 40 huecos recogiendo las que haya. Son `n + 40` pasos, que es Θ(n).
+Al quitar todo eso se pierde algo, y conviene verlo una vez con cartas en la mano. Con una baraja española de 40 hay otra manera de ordenar. Le guardas en la mesa un hueco a cada carta, dejas cada una de las tuyas en el suyo y, al final, miras los 40 huecos por orden y recoges las que haya. Cada carta se mueve dos veces y los huecos son siempre 40, así que los pasos son Θ(n).
 
-<Predice id="ocho-cartas" pregunta="Te dan ocho cartas, puestas al revés. ¿Con cuál de las dos maneras haces menos pasos?">
+<Predice id="cinco-cartas" pregunta="Te dan cinco cartas, puestas al revés. Es un paso comparar dos cartas, mover una o mirar un hueco. ¿Con cuál de las dos maneras haces menos?">
   <Opcion>Con la de los huecos, porque es Θ(n)</Opcion>
   <Opcion correcta>Con la inserción</Opcion>
   <Opcion>Con las dos igual</Opcion>
   <Respuesta>
-  La inserción hace 8 · 7 / 2, que son 28 comparaciones, y la otra, 48 pasos. Con diez cartas son 45 contra 50, y con once, 55 contra 51. A partir de ahí gana siempre la de los huecos.
+  La inserción hace 5 · 4 / 2, que son 10 comparaciones. Mueve cartas 14 veces, 10 para hacer sitio y 4 para dejar en el suyo de la segunda a la quinta. Son 24 pasos. Con los huecos hay que mirar los 40, aunque casi todos estén vacíos, y con los 10 movimientos se llega a 50. Con ocho cartas ya gana la de los huecos, 56 contra 63.
   </Respuesta>
 </Predice>
 
@@ -425,7 +425,7 @@ Con lo que ya sabes puedes tirar un algoritmo a la basura sin ejecutarlo. Elegir
   </Respuesta>
 </Predice>
 
-El programa solo pide números que están. Si pidiera uno que falta, mirar de una en una tendría que recorrer la lista entera, casi el doble de casillas que de media cuando está. La otra manera ni se enteraría, porque la que hemos medido no se para al dar con el número y sigue partiendo hasta el final. Con esas búsquedas el cruce tiene que llegar antes de 32. Lo que antes cambiaba la cuenta de pasos cambia aquí quién gana.
+El programa solo pide números que están. Si pidiera uno que falta, mirar de una en una tendría que recorrer la lista entera, casi el doble de casillas que de media cuando está. La otra manera ni se enteraría, porque la que hemos medido no se para al dar con el número y sigue partiendo hasta el final. Con 16 números, los 14,8 nanosegundos se acercarían al doble y pasarían de los 17,1 de la otra, así que el cruce tiene que llegar antes. Lo que antes cambiaba la cuenta de pasos cambia aquí quién gana.
 
 Todo esto es en este ordenador, con este compilador y con números de 4 bytes. En otro, el cruce estará en otra parte. Con la O no se puede saber. Hay que medirlo, y medir bien tiene su técnica y su capítulo, <C id="medir">Medir de verdad</C>.
 

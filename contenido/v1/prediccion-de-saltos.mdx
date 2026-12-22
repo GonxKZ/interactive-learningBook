@@ -1,0 +1,704 @@
+Tienes un millón de números del 0 al 255, desordenados, y quieres quedarte con los que valen 128 o más. La función los mira de uno en uno y copia los que cumplen.
+
+<Codigo ejemplo="prediccion-de-saltos/filtrar" archivo="filtrar.c" />
+
+`fuera[k++] = v[i]` guarda el número en el primer hueco libre y mueve `k` al siguiente, así que al terminar `k` dice cuántos se han copiado. El programa que la llama la cronometra dos veces. Primero le da los números tal como han salido del generador. Después los ordena con `qsort`, que queda fuera del cronómetro, y vuelve a llamarla.
+
+<Predice
+  id="los-mismos-ordenados"
+  pregunta="Con los números desordenados, cada uno cuesta 3,40 ns. Ahora son los mismos números, ordenados de menor a mayor. ¿Cuánto cuesta cada uno?"
+>
+  <Opcion>Los mismos 3,40 ns</Opcion>
+  <Opcion>Unos 2,8 ns</Opcion>
+  <Opcion correcta>Menos de 1 ns</Opcion>
+  <Opcion>Más de 3,40 ns</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prediccion-de-saltos/filtrar" paso="medir" />
+
+Casi cinco veces menos. La función compara el mismo millón de números y copia los mismos 499 057.
+
+  </Respuesta>
+</Predice>
+
+El trabajo es el mismo en los dos órdenes, con las mismas lecturas, las mismas comparaciones y las mismas copias. Tampoco influye la memoria, porque el array se recorre siempre de principio a fin. Lo único que cambia es lo que va contestando el `if`. Con los números ordenados contesta que no medio millón de veces seguidas, y después que sí otro medio millón. Con los números revueltos, cada respuesta es una sorpresa.
+
+A una máquina que compara números, una sorpresa no debería costarle nada. Le cuesta porque el procesador no espera a la comparación. Apuesta, sigue trabajando como si hubiera acertado y, cuando falla, tira lo que llevaba hecho.
+
+## Con una suma, el orden deja de notarse
+
+<Desarrolla tema="ordenado-o-desordenado" />
+
+Si buscas este experimento, casi siempre lo encontrarás con una suma en lugar de una copia. Es una función todavía más corta:
+
+<Codigo ejemplo="prediccion-de-saltos/ordenado" archivo="sumar.c" />
+
+Pruébala con el mismo millón de números, los mismos dos órdenes y las mismas opciones del compilador:
+
+<Salida ejemplo="prediccion-de-saltos/ordenado" paso="medir" />
+
+No hay diferencia. Si habías leído que ordenados van mucho más deprisa y te sale esto, lo primero que piensas es que has medido mal.
+
+Lo que pasa es que en este programa ya no hay `if`. Está en el C, pero el compilador ha encontrado una manera de sumar solo los grandes sin saltar por encima de la suma. Aquí está la misma función compilada de tres formas. Empieza por la primera y busca una instrucción que empiece por `j`, dentro del bucle, que no sea la que lo cierra.
+
+<RayosX id="rx-salto-o-cmov" />
+
+Con `-O1`, GCC suma siempre en un registro aparte y después decide con un <T id="movimiento-condicional">movimiento condicional</T> si se queda con la suma nueva o con la vieja. `cmovs` copia cuando el resultado anterior tiene el signo encendido, y si no, deja las cosas como están. En los dos casos se ejecuta, y la instrucción siguiente es siempre la de debajo. No hay camino que adivinar. Con `-O2` va más lejos y suma los números de dieciséis en dieciséis, con las instrucciones que verás en <C id="vectorizacion" />.
+
+Para volver a ver el efecto hay que prohibirle a GCC esa transformación:
+
+<Salida ejemplo="prediccion-de-saltos/ordenado" paso="otras-opciones" />
+
+<Epi c="observacion">Con el movimiento condicional, 0,56 ns en los dos órdenes. Con el salto, 3,41 y 0,51.</Epi> El salto es mucho peor cuando las respuestas vienen revueltas y un poco mejor cuando vienen ordenadas.
+
+La copia del principio sí conserva su salto, y hay un motivo. Una suma que no toca se puede calcular y olvidar. Escribir en `fuera` cuando no toca pisaría una casilla, y ni siquiera es seguro que esa casilla exista. El compilador no se arriesga y deja el salto.
+
+<Salida ejemplo="prediccion-de-saltos/filtrar" paso="bucle" />
+
+`test al, al` mira el byte que se acaba de leer. Los números de 128 en adelante son los que tienen encendido el bit más alto, que en un byte con signo sería el signo, y `jns` (*jump if not sign*, salta si no hay signo) se va a la vuelta siguiente sin copiar cuando está apagado. Esa es la instrucción que en el array desordenado se toma la mitad de las veces, sin ningún orden.
+
+La lección sirve para cualquier medida con saltos. Antes de explicar un tiempo, mira si el salto del que hablas sigue en el programa.
+
+<Nota titulo="Una medida que parecía buena y no lo era">
+
+Con Clang, la función que copia tampoco notaba el orden en nuestras primeras pruebas. Daba 0,3 ns en los dos casos, y durante un rato pensamos que había encontrado un truco mejor que el de GCC.
+
+<Salida ejemplo="prediccion-de-saltos/filtrar" paso="con-clang" />
+
+La diferencia entre las dos parejas es que en la segunda el compilador ve a la vez los dos archivos. Sabe que el programa nunca lee lo que hay en `fuera`, así que no copia nada y se limita a contar. <Epi c="observacion">Clang 21 deja el salto cuando compila `filtrar.c` por separado.</Epi> Por eso la función y el cronómetro están en dos archivos en todos los ejemplos de este capítulo.
+
+</Nota>
+
+## Hay que buscar la siguiente antes de saber cuál es
+
+<Desarrolla tema="por-que-adivinar" />
+
+El cauce de cinco etapas de <C id="segmentacion" /> ya tenía este problema. Un salto condicional se resolvía en la tercera etapa, y para entonces habían entrado otras dos instrucciones. Si el salto se tomaba, no eran las que tocaban y había que tirarlas. Era un <T id="riesgo-de-control">riesgo de control</T> y costaba dos ciclos.
+
+En un procesador de verdad, desde que se busca una instrucción hasta que se ejecuta hay bastante más camino. <Epi c="implementacion">En un núcleo Zen 4, equivocarse con un salto cuesta entre 11 y 18 ciclos, y lo más corriente son 13</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8, p. 21" />. Y no se pierde una instrucción por ciclo, porque ese núcleo puede poner en marcha seis. En trece ciclos caben hasta 78.
+
+Esperar a saberlo costaría más o menos lo mismo, solo que en todos los saltos. Dan Luu hace la cuenta en una charla de 2017 con un procesador inventado y números redondos. Una de cada cinco instrucciones es un salto. Las demás cuestan un ciclo, y un salto que no se ha adivinado cuesta 20. De media, cada instrucción sale a 0,8 · 1 + 0,2 · 20 = 4,8 ciclos <F id="danluu-2017-branch-prediction" en="introducción" />. El cauce estaba pensado para terminar una por ciclo, y los saltos solos lo dejan casi cinco veces más lento.
+
+Si se adivinan todos, vuelve a ser un ciclo por instrucción. Entre los dos extremos manda la proporción de fallos, y se puede poner en una fórmula. Un salto fallado cuesta 20 ciclos donde uno acertado cuesta 1, así que lo que se pierde en cada fallo son 19:
+
+<Ecuacion id="ec-ciclos-con-saltos" />
+
+Mueve *t*, que es la parte de los saltos que se falla. Pasar de fallar la mitad a fallar uno de cada diez baja de 2,9 ciclos a 1,38. Pasar de uno de cada diez a uno de cada veinte todavía quita casi otras dos décimas. Por eso nadie se conforma con acertar el 90 %.
+
+A apostar por el camino que seguirá un salto antes de que se resuelva se le llama <Define id="prediccion-de-saltos">predicción de saltos</Define>, y el circuito que lo hace es el predictor. Cada vez que apuesta mal hay un <Define id="fallo-de-prediccion">fallo de predicción</Define>. Las instrucciones que habían entrado detrás se tiran y se empieza a buscar por el otro lado.
+
+Fallar no estropea el resultado. Es la misma condición que ponía el cauce de cinco etapas para poder tirar instrucciones, que ninguna de las que van detrás haya cambiado nada que no se pueda deshacer. En un núcleo que tiene cientos de instrucciones a medias, cumplirla da para dos capítulos enteros, y son los dos siguientes.
+
+## Cada salto hace dos preguntas
+
+<Desarrolla tema="direccion-y-destino" />
+
+Para seguir buscando instrucciones después de un salto hay que saber si se toma y, si se toma, adónde va. A lo primero se le llama **dirección** del salto y a lo segundo, **destino**. La palabra dirección es mala, porque también se usa para el número que señala un sitio de la memoria. Aquí quiere decir solo sí o no.
+
+Según la clase de salto, se ignora una cosa, la otra o ninguna <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 116" />:
+
+<Comparativa titulo="Qué hay que adivinar en cada clase de salto">
+
+| Salto en x86-64 | ¿Se toma? | ¿A cuántos sitios puede ir? |
+| --- | --- | --- |
+| Condicional, como `jns` | Unas veces sí y otras no | A dos: el que lleva escrito o la instrucción de debajo |
+| `jmp` o `call` a una etiqueta | Siempre | A uno, el que lleva escrito |
+| `ret` | Siempre | A cualquier sitio desde el que se haya llamado a la función |
+| `jmp` o `call` a través de un registro o de la memoria | Siempre | A lo que haya en ese registro o en esa posición |
+
+</Comparativa>
+
+La segunda fila parece la fácil, porque un `jmp` a una etiqueta lleva su destino dentro. Pero hay que haberlo leído. Cuando el núcleo pide los próximos bytes de instrucciones, los anteriores acaban de llegar y nadie los ha decodificado. Todavía no se sabe dónde empieza cada instrucción, y menos aún que una de ellas sea un salto. Así que hay que adivinar hasta que ahí hay un salto.
+
+Los próximos apartados tratan solo de la primera pregunta, sí o no, que es la que más se ha estudiado. El destino vuelve después.
+
+## Apostar sin haber visto nada
+
+<Desarrolla tema="prediccion-estatica" />
+
+La apuesta más barata es decir siempre lo mismo. Con «nunca se toma» basta con seguir buscando hacia abajo, y es lo que hacía nuestro cauce de cinco etapas. No necesita ningún circuito y acierta entre el 30 y el 40 % de los saltos condicionales. Con «siempre se toma» sube al 60 o al 70 % <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 9" />, porque los programas están llenos de bucles, y el salto que cierra un bucle vuelve arriba en todas las vueltas menos en la última.
+
+De ahí sale una regla un poco mejor. Los saltos **hacia atrás**, a una dirección más baja, casi siempre cierran un bucle, y se dan por tomados. Los que van **hacia delante** suelen saltarse el cuerpo de un `if`, y se dan por no tomados. En inglés se llama BTFNT, *backward taken, forward not taken*, y Dan Luu le calcula un 80 % <F id="danluu-2017-branch-prediction" en="«Backwards taken forwards not taken»" />. Con la fórmula de antes, son 1,76 ciclos por instrucción.
+
+Estas reglas no recuerdan nada de lo que ha pasado, y por eso se llaman **estáticas**. ¿Se usan todavía? En 2016, Matt Godbolt leyó que sí, le sonaba que no, y se puso a medirlo en sus Intel <F id="godbolt-2016-bpu-part1" />. Escribió mil saltos seguidos que el procesador no había visto nunca y contó los fallos. Probó las cuatro combinaciones de ir hacia delante o hacia atrás y de tomarse o no:
+
+| Fallos en mil saltos nuevos | Hacia delante, no se toma | Hacia atrás, no se toma | Hacia delante, se toma | Hacia atrás, se toma |
+| --- | --- | --- | --- | --- |
+| Arrandale | 3 | 1011 | 1003 | 2 |
+| Haswell | 133 | 119 | 1123 | 1086 |
+
+Fuente: <F id="godbolt-2016-bpu-part2" en="tablas «Arrendale» y «Haswell»" />. Los fallos pasan de mil porque también cuentan los saltos del propio programa de medida.
+
+Lee la primera fila. El Arrandale, que es el más viejo, acierta justo cuando el salto se comporta como dice la regla, y falla los mil cuando le lleva la contraria. Usa BTFNT. El Haswell falla cuando el salto se toma, vaya hacia donde vaya. Da por no tomado todo lo que no conoce.
+
+<Epi c="implementacion">Un Zen 4 hace lo mismo que ese Haswell. Mientras no ha visto tomarse un salto, da por hecho que no se toma</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8.1.5, p. 23" />. La regla fija solo cuenta la primera vez. En cuanto el salto se repite, manda lo que se recuerda de él.
+
+## Recordar la última vez, y no fiarse del todo
+
+<Desarrolla tema="uno-y-dos-bits" />
+
+Lo mínimo que se puede recordar de un salto es qué hizo la última vez. Basta un bit. Si la última vez se tomó, se apuesta por que se tomará.
+
+Los bits se guardan en una tabla pequeña y muy rápida, dentro del núcleo, y cada salto busca el suyo con los bits bajos de su dirección. Con 1024 bits en la tabla se usan los diez bits más bajos, y dos saltos cuyas direcciones acaben igual comparten bit. Nadie comprueba de quién es. Volveremos a esos choques.
+
+Prueba el bit con un bucle de cuatro vueltas que se ejecuta muchas veces. El salto que lo cierra se toma tres veces y la cuarta no. Escribo S cuando se toma y N cuando no:
+
+```txt
+lo que hace el salto   S  S  S  N  S  S  S  N  S  S  S  N
+lo que dice el bit     .  S  S  S  N  S  S  S  N  S  S  S
+                                x  x        x  x        x
+```
+
+Falla dos veces en cada bucle. Una al salir, que era de esperar. La otra al volver a entrar, porque lo último que recuerda es la salida. Dos de cada cuatro es la mitad, y la regla de «hacia atrás se toma» habría fallado solo una.
+
+El arreglo es no cambiar de opinión por una sola excepción. En vez de un bit se guarda un número del 0 al 3. Con 2 o 3 se apuesta que sí, y con 0 o 1, que no. Cada vez que el salto se toma, el número sube uno, y cada vez que no, baja uno. Al llegar a un extremo se queda ahí, y por eso se llama <Define id="contador-saturado">contador saturado</Define> de dos bits. En C son dos funciones:
+
+<Codigo ejemplo="prediccion-de-saltos/predictores" archivo="predictores.c" region="contador" />
+
+Vuelve al bucle, con el contador ya en 3:
+
+```txt
+lo que hace el salto   S  S  S  N  S  S  S  N  S  S  S  N
+el contador            3  3  3  3  2  3  3  3  2  3  3  3
+lo que apuesta         S  S  S  S  S  S  S  S  S  S  S  S
+                                x           x           x
+```
+
+La salida lo baja a 2, que todavía dice que sí. Al volver a entrar acierta y sube otra vez a 3. Para que cambie de opinión tiene que equivocarse dos veces seguidas. A eso se le llama histéresis. Un termostato hace lo mismo, y gracias a eso no enciende y apaga la calefacción a cada décima de grado.
+
+En el laboratorio está el mismo bucle con los dos predictores. Avanza hasta la primera salida y mira qué hay guardado en cada tabla justo antes de la vuelta siguiente.
+
+<Laboratorio id="lab02" escena="prediccion/el-bucle-de-siempre" />
+
+James Smith lo describió en 1981, en un congreso, en un artículo que comparaba estrategias para predecir saltos <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 23" />. El Alpha 21064, de 1992, usaba un bit por salto, y el primer Pentium, de 1993, dos <F id="danluu-2017-branch-prediction" en="«One-bit» y «Two-bit»" />. Con dos bits, en muchos programas se acierta entre el 85 y el 90 % <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 28" />. Con tres bits apenas mejora.
+
+Hay cosas que ningún contador aprende. Un salto que se toma una vez sí y otra no, S N S N, es lo más regular del mundo, y el contador va de 2 a 3 y vuelve a 2 sin enterarse. También tiene problemas quien comparte contador. En esta escena, dos saltos que no varían nunca se estropean el uno al otro.
+
+<Laboratorio id="lab02" escena="prediccion/dos-saltos-un-contador" />
+
+## Lo que acaban de hacer los demás saltos
+
+<Desarrolla tema="historia-global" />
+
+Mira estas dos preguntas seguidas:
+
+```c
+if (x < 0)
+    negativos++;
+if (x >= 0)
+    positivos++;
+```
+
+Si los números llegan al azar, un contador falla la mitad de las veces en el primer `if`, y nadie puede hacerlo mejor. Pero también falla la mitad en el segundo, y eso no tiene perdón, porque cuando le llega el turno la respuesta ya se sabe. Es la contraria de la que acaba de dar el otro.
+
+El contador no puede verlo porque solo mira su propio salto. Hace falta recordar qué han hecho los últimos saltos del programa, sean los que sean. Se guarda en un registro, un bit por resultado, y cada resultado nuevo entra por la derecha y empuja a los demás. Es la <Define id="historia-de-saltos">historia de saltos</Define>, y cuando la comparten todos se llama historia global.
+
+¿Cómo se usa? Para elegir contador. En vez de un contador por salto hay uno por cada combinación de salto y de historia. El segundo `if` tiene ahora un contador para cuando el anterior se ha tomado y otro para cuando no, y cada uno de los dos ve siempre lo mismo. Un predictor de este tipo es el que propusieron Tse-Yu Yeh y Yale Patt en 1991 <F id="mutlu-eth-2022-lec18-branch-prediction" en="pp. 30 a 35" />.
+
+Falta encajar dos cosas en el número de la entrada, la dirección del salto y la historia. Si pones una detrás de otra, los bits que das a la historia se los quitas a la dirección. En 1993, Scott McFarling propuso mezclarlas con un XOR, y llamó *gshare* al predictor <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 40" />.
+
+<Codigo ejemplo="prediccion-de-saltos/predictores" archivo="predictores.c" region="indices" />
+
+Hazlo a mano con el bucle de cuatro vueltas y cuatro bits de historia. El salto está en la dirección 100, que en binario es 1100100. En la historia, 1 quiere decir que se tomó, y el más reciente está a la derecha.
+
+| Lo que toca ahora | Los cuatro últimos | 100 XOR historia | Qué aprende ese contador |
+| --- | --- | --- | --- |
+| Primera vuelta, S | 1110 | 106 | S |
+| Segunda vuelta, S | 1101 | 105 | S |
+| Tercera vuelta, S | 1011 | 111 | S |
+| Salida, N | 0111 | 99 | N |
+
+Un solo salto ocupa cuatro contadores, y cada uno se especializa en un momento del bucle. El 99 solo se consulta cuando toca salir, y dice que no. Después de dar unas cuantas vueltas, no falla nunca.
+
+Hemos puesto los dos predictores en un programa de cien líneas y les hemos dado tres tiras de saltos. Una es ese bucle, otra es S N S N, y la última son dos saltos contrarios, con el primero al azar.
+
+<Codigo ejemplo="prediccion-de-saltos/predictores" archivo="predictores.c" region="tiras" />
+
+<Predice
+  id="dos-contrarios"
+  pregunta="El contador de dos bits falla unas 497 veces de cada 1000 con los dos contrarios. ¿Y gshare?"
+  ejemplo="prediccion-de-saltos/predictores"
+  paso="ejecutar"
+>
+  <Opcion>Ninguna</Opcion>
+  <Opcion salida="497     251">Unas 250</Opcion>
+  <Opcion>Unas 500</Opcion>
+  <Respuesta>
+
+El primero de los dos es al azar y sigue fallando la mitad de sus veces. El segundo ya no falla. La mitad de una mitad son 250 de cada 1000.
+
+<Salida ejemplo="prediccion-de-saltos/predictores" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+En las otras dos tiras, gshare no falla ninguna vez. El laboratorio tiene una escena con dos preguntas contrarias sobre números al azar, y en ella se ve qué contador consulta cada una.
+
+<Laboratorio id="lab02" escena="prediccion/uno-depende-del-otro" />
+
+### Un programa corto se lo aprende de memoria
+
+La historia tiene una consecuencia que estropea muchas medidas, y a nosotros nos estropeó las primeras. Vuelve a la función que copia los números de 128 en adelante. Esta vez le damos mil números al azar y la llamamos veinte veces con los mismos mil. Después, otros mil nuevos, y así.
+
+<Predice
+  id="de-memoria"
+  pregunta="En la primera pasada por mil números al azar, cada uno cuesta unos 3,1 ns. ¿Cuánto cuesta cada uno en la quinta pasada por esos mismos mil?"
+>
+  <Opcion>Unos 3,1 ns</Opcion>
+  <Opcion>Unos 2 ns</Opcion>
+  <Opcion correcta>Menos de 1 ns</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prediccion-de-saltos/de-memoria" paso="medir" />
+
+La fila de los mil es la primera. En la quinta pasada cuestan lo mismo que si estuvieran ordenados, y siguen igual de revueltos que en la primera.
+
+  </Respuesta>
+</Predice>
+
+En una tira de mil resultados, los últimos veinte casi nunca se repiten en otro punto. Sirven de marcapáginas, porque dicen por dónde va el programa, y en el contador que les toca está apuntado lo que vino después la vez anterior. A partir de la segunda pasada, el predictor empieza a acertar una tira en la que no hay ninguna regla. Se la ha aprendido de memoria.
+
+<Epi c="observacion">Con 16 000 números todavía lo consigue, con 64 000 empieza a olvidar y con 256 000 no aprende nada</Epi>, porque ya no hay contadores para todos.
+
+El error de quien mide es fácil de cometer. Escribes la prueba con un array pequeño, repites la llamada un millón de veces para que el cronómetro tenga algo que medir, y concluyes que el salto no cuesta. En tu programa de verdad los datos llegan una sola vez, y cuesta cuatro o cinco veces más de lo que dijiste. Nuestro array tiene un millón de números para que eso no ocurra.
+
+## Dos predictores y un árbitro
+
+<Desarrolla tema="predictores-hibridos" />
+
+La historia global también estorba. Imagina un salto que alterna S N S N dentro de un bucle en el que hay otros cinco saltos, todos caprichosos. En la historia global, su último resultado está mezclado con los de los demás, y hay tantas combinaciones que ninguna se repite lo bastante para aprender. Un predictor con historia **local**, que guarda por separado los últimos resultados de cada salto, lo acertaría siempre. A cambio, ese no vería que un `if` contesta lo contrario que el anterior.
+
+Cada uno es bueno en lo que el otro no ve, así que se ponen los dos. Falta decidir a quién se hace caso, y para eso hay otra tabla de contadores saturados de dos bits, indexada igual que las demás. Aquí el contador no dice sí o no. Dice «el de la historia local» o «el de la historia global», y se mueve hacia el que acierta cuando los dos no están de acuerdo <F id="danluu-2017-branch-prediction" en="«Hybrid»" />. Un predictor que elige entre predictores se llama **híbrido** o de torneo.
+
+El Alpha 21264, de 1998, llevaba uno. Su parte local guardaba diez resultados de cada uno de 1024 saltos, y la global, los últimos doce de todo el programa <F id="danluu-2017-branch-prediction" en="«Hybrid»" />. Equivocarse le costaba siete ciclos como poco, y lo normal eran más de once <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 54" />.
+
+Con los porcentajes orientativos de Dan Luu se ve lo que ha ido dando cada idea. Usa el mismo procesador inventado, con uno de cada cinco saltos y 20 ciclos por fallo:
+
+| Qué recuerda el predictor | Acierta | Ciclos por instrucción |
+| --- | --- | --- |
+| Nada, y dice siempre que sí | 70 % | 2,14 |
+| Nada, y mira si va hacia atrás | 80 % | 1,76 |
+| La última vez de cada salto | 85 % | 1,57 |
+| Un contador de dos bits por salto | 90 % | 1,38 |
+| La historia de todos, con gshare | 94 % | 1,23 |
+| Dos predictores y un árbitro | 96 % | 1,15 |
+
+Fuente: <F id="danluu-2017-branch-prediction" />. Son números de ejemplo para comparar entre sí. Los de verdad dependen del programa y del tamaño de las tablas.
+
+## Varias tablas, y cada una mira más atrás
+
+<Desarrolla tema="tage" />
+
+¿Cuánta historia conviene guardar? Un bucle de diez vueltas necesita once resultados para saber que toca salir, porque tiene que ver la salida anterior. Hay saltos que dependen de algo que pasó cientos de saltos atrás. La tentación es usar mucha.
+
+El problema es que cada bit de historia duplica las combinaciones. Un salto que solo depende del anterior tiene, con una historia de un bit, dos casos que aprender. Con diez bits, esos dos casos se reparten en 1024 contadores, y cada uno tiene que aprender por su cuenta lo mismo que los demás. Con cien no acaba nunca. La historia larga hace falta para unos pocos saltos y estropea a todos los otros.
+
+En 2006, André Seznec y Pierre Michaud publicaron una solución que sigue en uso, <Hito id="ms-2006-tage-branch-prediction">TAGE</Hito>. Hay varias tablas, y cada una se consulta con una cantidad distinta de historia. La primera no usa ninguna y es la de siempre, con un contador de dos bits por salto. La siguiente usa la dirección y los dos últimos resultados, la otra los cuatro últimos, y así hasta la más larga. Se consultan todas a la vez.
+
+¿Y a cuál se hace caso? En las tablas con historia, cada entrada lleva además del contador una **etiqueta**, unos bits que resumen de qué salto y de qué historia se apuntó aquello. Si al consultarla la etiqueta no coincide, la tabla no opina. Manda la que coincide con la historia más larga <F id="seznec-michaud-2006-tage" en="§3.2.1, p. 5" />. Ella ha visto esta misma situación con más detalle que ninguna.
+
+Así cada salto acaba usando la historia que necesita. Al principio todo se predice con la tabla sin historia. Cuando falla, se estrena una entrada en una tabla que mire un poco más atrás, y solo si vuelve a fallar se busca otra más larga <F id="seznec-michaud-2006-tage" en="§3.2.2, p. 7" />. A los saltos fáciles les basta con la primera, y no gastan sitio en las demás.
+
+Falta decidir cuánto mira cada tabla. Se usa una progresión geométrica, en la que cada longitud es la anterior multiplicada por un número fijo:
+
+<Ecuacion id="ec-historias-geometricas" />
+
+Con el doble cada vez, siete tablas llegan a 128 resultados. Es el ejemplo que ponen los autores, 0, 2, 4, 8, 16, 32, 64 y 128, y dicen que la fórmula exacta da igual mientras tenga esa forma <F id="seznec-michaud-2006-tage" en="§3.1, p. 5" />. Hay muchas tablas de historia corta, que es la que casi todos necesitan, y una llega lejísimos. El nombre lo cuenta entero, *TAgged GEometric history length*, historias de longitud geométrica con etiqueta.
+
+En el laboratorio, un TAGE pequeño se enfrenta a un bucle de diez vueltas. El rival solo mira cuatro resultados, y desde ahí todas las vueltas del medio son iguales.
+
+<Laboratorio id="lab02" escena="prediccion/mirar-mas-atras" />
+
+Las cuentas del artículo se dan en fallos por cada mil instrucciones, y no por cada cien saltos, porque eso es lo que se nota en el tiempo. En las trazas de un concurso de predictores de 2004, un TAGE con 64 Kbit de tablas (8 KiB) fallaba 2,61 veces por cada mil instrucciones, y con dieciséis veces más memoria, 2,05 <F id="seznec-michaud-2006-tage" en="§3.4.1, p. 9" />. Casi todo lo que se podía aprender ya estaba aprendido.
+
+## Votos con distinto peso
+
+<Desarrolla tema="perceptrones" />
+
+Hay otra forma de aprovechar una historia larga sin que las combinaciones se disparen. En lugar de un contador para cada combinación, se guarda un número para cada **posición** de la historia, que dice cuánto pesa ese resultado en la decisión. Un peso grande y positivo quiere decir «cuando aquel se toma, este también». Uno negativo, «cuando aquel se toma, este no». Uno cercano a cero, que no tienen nada que ver.
+
+Para apostar se hace una suma. Cada resultado de la historia vale +1 si se tomó y −1 si no, y se multiplica por su peso. Se añade un peso suelto, *w*₀, que recoge lo que hace el salto sin mirar a nadie. Si el total sale positivo, se apuesta que sí. Con dos resultados de historia queda así:
+
+<Ecuacion id="ec-perceptron" />
+
+A esto se le llama **perceptrón**. El nombre viene de un modelo de neurona que Frank Rosenblatt explicó en un libro de 1962, y Daniel Jiménez y Calvin Lin lo propusieron para predecir saltos en 2001 <F id="mutlu-eth-2022-lec18-branch-prediction" en="pp. 61 y 62" />.
+
+Aprende con una regla de una línea. Cuando se equivoca, o cuando acierta por muy poco, a cada peso se le suma 1 si su resultado coincidió con lo que ha hecho el salto y se le resta 1 si no. Al suelto se le suma cuando el salto se ha tomado y se le resta cuando no <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 63" />. Sigue a los dos `if` contrarios, con todos los pesos a cero y un solo resultado de historia:
+
+| Lo que hizo el primero | *w*₀ | *w*₁ | Suma | Apuesta | Lo que hace el segundo | Pesos después |
+| --- | --- | --- | --- | --- | --- | --- |
+| Se tomó, +1 | 0 | 0 | 0 | No | No, −1 | −1 y −1 |
+| No se tomó, −1 | −1 | −1 | −1 + 1 = 0 | No | Sí, +1 | 0 y −2 |
+| Se tomó, +1 | 0 | −2 | −2 | No | No, −1 | 0 y −2 |
+| No se tomó, −1 | 0 | −2 | 2 | Sí | Sí, +1 | 0 y −2 |
+
+Al tercer intento ya lo sabe. El peso negativo dice «lo contrario que el anterior», que es justo la regla. Con cien resultados de historia bastan ciento un pesos. Una tabla con todas las combinaciones necesitaría 2¹⁰⁰ contadores.
+
+A cambio, hay cosas sencillísimas que no puede aprender. Supón un salto que se toma cuando los dos anteriores han hecho cosas **distintas**. Busca los pesos. Cuando los dos se han tomado la suma tiene que salir negativa, y cuando ninguno se ha tomado, también:
+
+```txt
+w0 + w1 + w2 < 0
+w0 - w1 - w2 < 0
+```
+
+Suma las dos líneas y queda que *w*₀ es negativo. Con uno sí y el otro no, la suma tiene que ser positiva:
+
+```txt
+w0 + w1 - w2 > 0
+w0 - w1 + w2 > 0
+```
+
+Suma otra vez y queda que *w*₀ es positivo. No puede ser las dos cosas, así que no hay pesos que valgan. Una tabla con historia lo aprende sin esfuerzo, porque son cuatro casos y tiene cuatro contadores.
+
+El instrumento pone a correr cinco predictores sobre la misma tira, y uno es un perceptrón. En esta escena, los dos primeros saltos van al azar y el tercero se toma si han sido distintos.
+
+<Instrumento id="ins-predictores-en-carrera" escena="solo-si-son-distintos" />
+
+El de gshare acaba sin fallar el tercer salto. El perceptrón mueve los pesos arriba y abajo hasta el final.
+
+Sobre lo que llevan dentro los procesadores de verdad hay más de una versión. Agner Fog dice que la predicción de los Zen 1 a 4 se basa en perceptrones <F id="agner-fog-2026-microarchitecture" en="§3.13, p. 36" />. En las transparencias de Mutlu, el Zen 2 lleva un perceptrón rápido y detrás un TAGE que lo corrige <F id="mutlu-eth-2022-lec18-branch-prediction" en="p. 72" />. La guía de AMD para Zen 4 dice que usa la historia global, y nada más <F id="amd-2023-sog-zen4-57647" en="§2.8.1.5, p. 23" />. Los fabricantes cuentan poco de esto, y lo que se sabe viene en buena parte de gente que mide desde fuera. Lo que Agner ha medido es que un Zen 4 acierta la salida de los bucles de hasta 64 vueltas, y que se aprende patrones que se repiten sin que haya encontrado un límite para su longitud <F id="agner-fog-2026-microarchitecture" en="§3.13, p. 36" />.
+
+## Saber adónde va sin haberlo leído
+
+<Desarrolla tema="btb" />
+
+Ya sabemos adivinar si un salto se toma. Falta el destino, y falta también lo que dejamos a medias, que a esas alturas ni siquiera se sabe que hay un salto.
+
+Las dos cosas se resuelven con otra tabla. Cada vez que se ejecuta un salto, se apunta la dirección en la que estaba y la dirección a la que fue. La próxima vez que toque buscar instrucciones en ese sitio, se mira la tabla a la vez. Si está, ahí hay un salto, y se sabe adónde fue la última vez. La búsqueda del ciclo siguiente ya puede empezar en el destino. Se llama <Define id="btb">BTB</Define>, *branch target buffer*, búfer de destinos de salto.
+
+La lámina junta las piezas que han ido saliendo, puestas como están en la parte del núcleo que busca instrucciones. Sigue una dirección desde que sale del contador de programa.
+
+<Lamina id="lam-predictor-de-saltos" recorrido="un-salto-conocido" />
+
+La tabla tiene un tamaño, y un programa grande puede tener más saltos de los que caben. <Epi c="implementacion">En un Zen 4 hay dos niveles, uno pequeño y otro grande. En el primero caben 1536 entradas, y cuando el salto está ahí no se pierde ningún ciclo. En el segundo caben 7680, y corregir con él la apuesta del primero cuesta tres</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8.1.2, p. 22" />.
+
+Eso se puede medir desde un programa. Escribimos una fila de `jmp`, cada uno al siguiente, y la recorremos entera muchas veces. No hay nada que decidir, así que lo único que puede fallar es la tabla.
+
+<Codigo ejemplo="prediccion-de-saltos/cuantos-saltos" archivo="cadena.s" />
+
+`.rept` le pide al ensamblador que repita el trozo tantas veces como le digamos, y `.p2align 4` deja cada salto al principio de un bloque de 16 bytes.
+
+<Salida ejemplo="prediccion-de-saltos/cuantos-saltos" paso="medir" />
+
+Se ven los dos escalones. <Epi c="observacion">Hasta 1536 saltos, cada uno cuesta menos de dos ciclos. A partir de ahí, unos tres. Y entre 8192 y 9216 se dispara hasta diez o doce</Epi>, porque los saltos ya no caben en ninguna de las dos tablas y hay que esperar a que se decodifique cada uno para saber adónde va.
+
+El primer escalón cae en el número de AMD. El segundo llega después de 7680, y no sabemos bien por qué. Si lo que está en el nivel pequeño no estuviera también en el grande, cabrían 1536 + 7680 = 9216 saltos entre los dos, que es donde se dispara, pero la guía no lo dice. Agner Fog da otras cifras para el mismo procesador, 2 × 1536 y 2 × 7168 <F id="agner-fog-2026-microarchitecture" en="§3.13, p. 37" />. El dos puede venir de que, en algunos casos, cada entrada guarda dos saltos <F id="amd-2023-sog-zen4-57647" en="§2.8.1.2, p. 22" />. El 7168 no cuadra con el 7680, y ahí lo dejamos.
+
+Godbolt usó la misma idea en su Arrandale, con más paciencia. Además del número de saltos fue cambiando la separación entre ellos, y con eso dedujo que la tabla tenía 2048 entradas repartidas en grupos de cuatro <F id="godbolt-2016-bpu-part3" />. Es la forma de una caché, y verás el mismo método en <C id="cache" />.
+
+## Para volver basta con una pila
+
+<Desarrolla tema="pila-de-direcciones-de-vuelta" />
+
+Con `ret`, recordar el último destino no sirve. Una función a la que se llama desde tres sitios vuelve cada vez a uno distinto, y el último es muchas veces el único al que seguro que no va a volver.
+
+Pero `ret` no es un salto cualquiera. En <C id="llamadas-y-pila" /> viste que vuelve a la <T id="direccion-de-vuelta">dirección</T> que dejó apilada el `call` que le corresponde, y que la última función en empezar es la primera en acabar. El predictor hace lo mismo por su cuenta. Tiene una pila pequeña dentro del núcleo, y cuando busca un `call` apila en ella la dirección de la instrucción de debajo. Cuando busca un `ret`, saca la de arriba y sigue buscando por ahí. Es la <Define id="pila-de-direcciones-de-vuelta">pila de direcciones de vuelta</Define>, *return address stack* o RAS.
+
+La pila de verdad está en la memoria, y habría que leerla. Esta es una copia para ir adelantando trabajo. Cuando el `ret` se ejecuta, lee la dirección buena y se compara con la que se apostó.
+
+<Laboratorio id="lab02" escena="prediccion/la-pila-de-retornos" />
+
+<Epi c="implementacion">En Zen 4 caben 32 direcciones por hilo</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8.1.3, p. 22" />. Si las llamadas llegan más hondo, las primeras que se apilaron se pierden y sus vueltas se fallan. Para verlo escribimos una función que se llama a sí misma desde dos sitios distintos, según un bit, para que no valga con repetir el último destino. Bajamos hasta ocho llamadas de fondo, hasta dieciséis, y así hasta 64.
+
+<Codigo ejemplo="prediccion-de-saltos/pila-de-vueltas" archivo="baja.c" />
+
+<Salida ejemplo="prediccion-de-saltos/pila-de-vueltas" paso="medir" />
+
+Hasta 32 cada llamada cuesta lo mismo, y con 40 sube de golpe. El manual decía 32 y el cronómetro también. ¿Es mucha subida o poca? Con 64 de fondo hay 32 vueltas que se han quedado sin su dirección. Como la función solo puede volver a dos sitios, quien apueste por el último falla más o menos la mitad, unas dieciséis. A unos 4 ns por fallo son 64 ns, que repartidos entre 64 llamadas dan 1 ns más cada una, y es lo que sale. Parece que, con la pila vacía, el núcleo repite el último destino.
+
+En la escena siguiente la pila es de dos, para que se desborde enseguida.
+
+<Laboratorio id="lab02" escena="prediccion/mas-hondo-que-la-pila" />
+
+¿Quiere decir esto que haya que evitar la recursión profunda? Casi nunca. La mayoría de las llamadas de un programa recursivo están cerca de las hojas, entran y salen enseguida, y para ellas basta lo que hay arriba de la pila.
+
+## Cuando el destino sale de una tabla
+
+<Desarrolla tema="saltos-indirectos" />
+
+Queda la última fila de la tabla de clases, los saltos **indirectos**, que van a donde diga un registro o una posición de memoria. Salen de tres sitios muy corrientes. Un `switch` con muchos casos se compila con una <T id="tabla-de-saltos">tabla de saltos</T>. Una llamada a través de un puntero a función lee la dirección de una variable. Y una llamada a un método <T id="metodo-virtual" adelanto="un método cuya versión se elige al ejecutar, según el tipo real del objeto">virtual</T> de C++ la saca de una tabla que tiene cada clase.
+
+Aquí hay que acertar una dirección entera. Si el salto va siempre al mismo sitio, la BTB lo tiene. Si cambia, se hace lo que con los condicionales, elegir entre los destinos que se han visto según la historia global. <Epi c="implementacion">Zen 4 tiene una tabla aparte para eso, con 3072 entradas</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.8.1.4, p. 23" />. Seznec y Michaud mostraron en el mismo artículo que TAGE sirve casi igual si en cada entrada se guarda un destino en lugar de un contador <F id="seznec-michaud-2006-tage" en="p. 2" />.
+
+El programa de prueba recorre una lista de órdenes y, según la que toque, llama a una de cuatro funciones que hacen una cuenta mínima.
+
+<Codigo ejemplo="prediccion-de-saltos/indirectos" archivo="ordenes.c" />
+
+<Predice
+  id="por-turnos"
+  pregunta="Las órdenes pueden ser siempre la misma, 0 0 0 0, ir por turnos, 0 1 2 3 0 1 2 3, o salir al azar. ¿Qué lista crees que es la más lenta?"
+>
+  <Opcion>La de siempre la misma</Opcion>
+  <Opcion correcta>La de por turnos</Opcion>
+  <Opcion>La de al azar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prediccion-de-saltos/indirectos" paso="medir" />
+
+Ir por turnos es lo más regular que hay después de no cambiar, y cuesta más que ir al azar. Nosotros tampoco lo esperábamos.
+
+  </Respuesta>
+</Predice>
+
+Piensa en un predictor que apostara siempre por el último destino. Con la misma orden repetida acierta siempre. Al azar entre cuatro, acierta por casualidad una de cada cuatro. Y por turnos no acierta ninguna, porque el último sitio al que ha ido es el único al que no va a ir ahora. Los tiempos que medimos encajan con eso.
+
+¿Por qué no aprende un ciclo de cuatro, cuando con los condicionales se aprendía tiras de mil? Estuvimos un buen rato con esto. Al compilar con `-O1` lo aprendía y con `-O2` no, y el bucle era el mismo en los dos programas. Lo que cambiaba era el sitio en el que quedaban las cuatro funciones. Con `-O2`, GCC empieza cada función en una dirección múltiplo de 16. Si le pedimos que las ponga seguidas, el mismo programa se comporta de otra manera:
+
+<Salida ejemplo="prediccion-de-saltos/indirectos" paso="otro-sitio" />
+
+Los números de la izquierda son las direcciones de las cuatro funciones, en hexadecimal. En el primer programa acaban todas en 0. En el segundo, cada una acaba en algo distinto, y <Epi c="observacion">la llamada baja de unos 7 ns a menos de 2</Epi>.
+
+Lo que sigue es una suposición nuestra, porque AMD no publica el detalle. En este bucle los demás saltos hacen siempre lo mismo, así que lo único que puede distinguir una vuelta de otra es a qué función se fue antes. Si la historia guarda solo unos pocos bits bajos de la dirección de destino, para ella las cuatro funciones que acaban en 0 son la misma. Probamos varias separaciones. <Epi c="observacion">Con las funciones en múltiplos de 2 y de 4 lo aprende, y con 8, 16 y 32, no.</Epi>
+
+No pongas `-falign-functions=2` en tus programas por esto. En uno normal, entre llamada y llamada hay otros saltos que cambian la historia. Lo que sí te puede pasar es algo más general. Dos programas con las mismas instrucciones pueden tardar tiempos muy distintos por el sitio en el que caen, y si un cambio que no debería importar cambia tu medida, la respuesta puede estar ahí.
+
+## Contar los ciclos de un fallo con un cronómetro
+
+<Desarrolla tema="coste-de-un-fallo" />
+
+Los procesadores llevan contadores que dicen cuántos saltos han fallado, y en <C id="medir-un-programa" /> los usarás. En el ordenador de este libro están cerrados para los programas corrientes. Se puede averiguar sin ellos, con una resta.
+
+Hacen falta dos bucles que ejecuten lo mismo y que solo se diferencien en los fallos. En estos, `mascara` decide si el salto se toma. Con 0 no se toma nunca y no falla casi nunca. Con 16 depende de un bit que cambia sin orden y falla la mitad de las veces.
+
+<Codigo ejemplo="prediccion-de-saltos/coste-de-un-fallo" archivo="saltos.c" />
+
+La primera función saca el bit de tres cuentas entre registros. La segunda lo lee de la memoria. Los tiempos están en ciclos, y para eso el programa mide antes cuánto tarda una suma encadenada, como hicimos en <C id="circuitos-con-memoria" />.
+
+<Salida ejemplo="prediccion-de-saltos/coste-de-un-fallo" paso="medir" />
+
+La última columna es la resta multiplicada por dos, porque falla uno de cada dos. <Epi c="observacion">Cada fallo cuesta unos 16 ciclos en la primera función y unos 21 en la segunda.</Epi> La horquilla de AMD era de 11 a 18, y Agner Fog mide de 15 a 18 en Zen 4 <F id="agner-fog-2026-microarchitecture" en="§3.13, p. 37" />. La primera cuadra con los dos.
+
+¿De dónde salen los cuatro o cinco ciclos de más de la segunda? El fallo se descubre al ejecutar el salto, y el salto tiene que esperar a su dato. Leerlo de la caché más cercana tarda cuatro o cinco ciclos <F id="amd-2023-sog-zen4-57647" en="§2.6.2, p. 17" />. Si el predictor acierta, nadie nota esa espera, porque el trabajo de detrás ya va adelantado. Si falla, ese trabajo no valía, y la espera se paga entera.
+
+De ahí sale algo que no viene en las tablas de costes. Un salto que depende de un dato lejano cuesta mucho más cuando falla. Si el número está en la memoria principal en vez de en la caché, entre el fallo y su descubrimiento pueden pasar cientos de ciclos trabajando en balde. El núcleo ha pasado ese tiempo ejecutando instrucciones que no tocaban, y lo que esas instrucciones dejan a su paso, aunque se deshagan, resultó ser un problema de seguridad. Se cuenta en <C id="especulacion-y-spectre" />.
+
+Con estos números ya se entiende la medida del principio. Copiar con los números revueltos costaba 2,7 ns más por número que con los números ordenados. Como falla uno de cada dos, son 5,4 ns por fallo, unos 21 ciclos.
+
+## Quitar el salto, cambiar los datos o dejarlo como está
+
+<Desarrolla tema="que-hacer-en-el-codigo" />
+
+Lo primero es saber si tienes un problema. Un salto que casi siempre va al mismo lado sale prácticamente gratis, y la mayoría son así <F id="danluu-2017-branch-prediction" en="«agree»" />. Las comprobaciones de error, los límites de un array o el salto que cierra un bucle largo no molestan a nadie. Solo cuestan los que dependen de datos sin orden, se ejecutan muchas veces y están en la parte del programa donde se va el tiempo.
+
+Si has encontrado uno, hay dos caminos. Uno es quitar el salto. Se calculan los dos resultados posibles y se elige con una instrucción que no salta, un movimiento condicional o una cuenta con máscaras. El otro es darle al predictor algo que pueda predecir, por ejemplo ordenando los datos o separándolos en grupos. Ordenar un millón de números para filtrarlos una vez no compensa, porque ordenar está lleno de saltos imprevisibles. Si vas a filtrarlos mil veces, puede que sí.
+
+Quitar el salto tampoco es gratis. Con el salto, el procesador se ahorra el trabajo del lado que no toca. Sin él, lo hace siempre. En este programa ese trabajo es una división, que es cara:
+
+<Codigo ejemplo="prediccion-de-saltos/cuando-compensa" archivo="repartos.c" />
+
+La segunda versión divide siempre y después pone a cero lo que no cuenta. Vamos cambiando `tope` para que cumplan la condición desde ninguno hasta todos los números, sin ningún orden entre ellos.
+
+<Predice
+  id="diez-de-cada-cien"
+  pregunta="Si cumplen 10 de cada 100, sin ningún orden, ¿qué versión es más rápida?"
+>
+  <Opcion correcta>La que tiene el salto</Opcion>
+  <Opcion>La que no lo tiene</Opcion>
+  <Opcion>Empatan</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="prediccion-de-saltos/cuando-compensa" paso="medir" />
+
+Con un 10 % gana el salto, y con un 50 % pierde por más del doble. <Epi c="observacion">En este programa se cruzan entre el 10 y el 25 %.</Epi>
+
+  </Respuesta>
+</Predice>
+
+Sin salto se hace siempre el mismo trabajo, y se tarda lo mismo sean como sean los datos. Con salto, el tiempo dibuja una joroba. En las puntas, cuando cumplen casi todos o casi ninguno, el predictor falla poco. Si cumplen pocos, además se ahorra casi todas las divisiones. En el centro falla la mitad de las veces y no hay ahorro que lo compense. El porcentaje en el que se cruzan las dos versiones depende de lo que cueste el trabajo que te ahorras, y en tu programa será otro.
+
+Hay otra diferencia que no sale en esa tabla. Un salto acertado permite seguir trabajando antes de tener el dato. Un movimiento condicional espera a sus dos entradas y a la condición, como cualquier instrucción que las necesita, y quien use su resultado espera detrás. Ha cambiado un riesgo de control por uno de datos. Si ese resultado hace falta para dar la vuelta siguiente, como al buscar en un árbol, los tiempos se ponen en fila, y un salto que se acierte a menudo puede ir más deprisa.
+
+El compilador elige sin conocer tus datos, así que a veces elige mal. Escribir `c ? a : b` en lugar de `if` no obliga a nada. En la práctica se mide con datos que se parezcan a los de verdad, y se mira el ensamblador para saber qué se ha medido.
+
+## Jugar contra el predictor
+
+<Desarrolla tema="predictores-en-el-laboratorio" />
+
+Para comparar predictores en serio se usa una **traza**, la lista de los saltos que ejecutó un programa, con lo que hizo cada uno. Se la das a varios predictores y cuentas los fallos. Así se hicieron las cuentas de TAGE, y es lo que hacía nuestro programa de cien líneas con sus tres tiras. Todos ven los mismos saltos en el mismo orden, y la diferencia entre ellos es solo suya.
+
+En esta escena la traza la escribes tú. Decide cada vez si el salto se toma y mira qué había apostado.
+
+<Laboratorio id="lab02" escena="prediccion/engana-al-predictor" />
+
+Empieza intentando ser imprevisible sin mirar la apuesta. Si acierta bastante más de la mitad, es que tienes costumbres. Mira cuántas veces has repetido cuatro iguales seguidas. En cuarenta tiradas de una moneda, lo raro es que no pase ninguna vez, y cuando queremos parecer imprevisibles solemos evitarlo.
+
+Después mira cada apuesta y haz lo contrario. Fallará siempre, y fallaría igual cualquier otro, por bueno que fuera. Un predictor es una regla fija, y a una regla fija se le puede llevar la contraria si se la conoce. Funcionan porque los programas no juegan contra ellos.
+
+La escena libre trae un programa que sube y baja un número hasta llegar a 1. Cambia de predictor, dale más memoria o escribe tu propio programa. Los fallos aparecen separados por salto, y así debes mirarlos. Un total del 2 % de fallos puede ser un poco de todos o puede ser uno solo que falla la mitad de las veces, y solo en el segundo caso sabes qué arreglar.
+
+<Laboratorio id="lab02" escena="prediccion/libre" />
+
+## Ejercicios
+
+<Ejercicio id="contador-a-mano" titulo="Lleva el contador a mano" tipo="lapiz">
+
+Un contador de dos bits empieza en 1. Sigue su valor, apunta la apuesta y cuenta los fallos con estas dos tiras:
+
+1. S S S N S S S N S S S N
+2. S N S N S N S N
+
+Después repite la segunda empezando en 2. ¿Qué ha cambiado?
+
+<Pista>
+
+Apunta tres filas. En la primera va lo que hace el salto. En la segunda, el contador antes de apostar. En la tercera, la apuesta, que es S si el contador vale 2 o 3.
+
+</Pista>
+
+<Solucion>
+
+La primera tira falla cuatro veces de doce:
+
+```txt
+salto      S  S  S  N  S  S  S  N  S  S  S  N
+contador   1  2  3  3  2  3  3  3  2  3  3  3
+apuesta    N  S  S  S  S  S  S  S  S  S  S  S
+           x        x           x           x
+```
+
+Una es del principio, cuando no sabía nada, y las otras tres son las salidas. En una tira larga queda una de cada cuatro.
+
+La segunda, empezando en 1, falla las ocho. El primer S encuentra un 1, apuesta N, falla y sube a 2. El N siguiente encuentra un 2, apuesta S, falla y baja a 1. Y vuelta a empezar. El contador cambia de opinión siempre un paso tarde.
+
+Empezando en 2, el primer S acierta y sube a 3, y el N falla y baja a 2. A partir de ahí falla solo los N, cuatro de ocho. Con el mismo predictor y la misma tira, los aciertos van del 0 al 50 % según un valor inicial que nadie elige.
+
+El error más común es apuntar el contador después de moverlo y apostar con el valor nuevo. Se apuesta con el que había, porque cuando hay que apostar el resultado todavía no existe.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tira-para-gshare" titulo="Una tira que solo entienda uno" tipo="instrumento">
+
+En esta escena puedes cambiar cada salto de una tira que se repite. Busca una en la que el contador de dos bits falle al menos la mitad de las veces y gshare acabe sin fallar ninguna. Después busca una en la que gshare falle más que el contador durante las primeras vueltas.
+
+<Instrumento id="ins-predictores-en-carrera" escena="tu-tira" />
+
+<Pista>
+
+El contador solo sabe si el salto se toma más veces de las que no. Para gshare, lo importante es que después de los mismos cuatro resultados venga siempre lo mismo.
+
+</Pista>
+
+<Solucion>
+
+Para la primera sirve cualquier tira con tantas S como N en la que cada grupo de cuatro resultados tenga un único continuador. S N S N es la más corta. S S N N también vale, y con ella el contador falla tres de cada cuatro, empiece donde empiece.
+
+La segunda está delante desde el principio. Con S S S S S S S N, el contador falla dos saltos en la primera vuelta y uno en cada una de las siguientes. Gshare falla seis en la primera y cuatro en la segunda, porque reparte la tira en varios contadores y cada uno tiene que fallar por su cuenta antes de saber algo. A la tercera vuelta empatan. Hemos probado las 256 tiras de ocho saltos, y en ninguna sigue gshare por detrás del contador cuando ya ha aprendido.
+
+Por eso TAGE conserva una tabla sin historia. Lo sencillo se aprende antes en ella.
+
+El error habitual es mirar el total desde el principio. Los primeros fallos son del aprendizaje. Mira los de las últimas vueltas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sumar-sin-saltar" titulo="Quita el salto con una máscara" tipo="codigo">
+
+Reescribe `suma_grandes` sin ningún salto dentro del bucle y sin fiarte de que el compilador lo quite por ti. Compílala con `-fno-if-conversion -fno-if-conversion2`, las opciones que le prohíben hacerlo, y comprueba que tarda lo mismo con los números ordenados y desordenados.
+
+<Pista>
+
+En C, `v[i] >= 128` vale 1 o 0. Piensa qué número es −1 en binario y qué hace un `&` con él.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="prediccion-de-saltos/sin-saltos" archivo="sumar.c" />
+
+Si el número es grande, la comparación vale 1 y su contrario es −1, que en binario tiene todos los bits a uno. Un `&` con eso deja el número como estaba. Si es pequeño, la máscara es 0 y se suma 0.
+
+<Salida ejemplo="prediccion-de-saltos/sin-saltos" paso="medir" />
+
+El orden ya no se nota. Tarda algo más que la versión con salto cuando los números vienen ordenados, y muchísimo menos cuando no.
+
+El error más frecuente es darlo por hecho sin mirar el ensamblador. Fíjate en lo que ha escrito GCC:
+
+<Salida ejemplo="prediccion-de-saltos/sin-saltos" paso="bucle" />
+
+De la máscara no queda nada. El compilador ha entendido lo que hacías y ha puesto un `cmovns`, que elige entre el número y un 0. Las opciones le prohíben convertir un `if`, y aquí no había ninguno. No hay saltos, que es lo que querías, pero la instrucción la ha elegido él.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mil-medidas-de-nada" titulo="Encuentra el fallo de esta prueba" tipo="lapiz">
+
+Alguien quiere saber si en su programa merece la pena quitar un salto que depende de los datos. Genera 500 números al azar, llama a la función un millón de veces con ellos y divide el tiempo total. Le sale 0,7 ns por número con el salto y 0,8 sin él. Con eso decide dejar el salto. Explica qué ha medido y cómo lo arreglarías.
+
+<Pista>
+
+Mira la primera fila de la tabla de los números repetidos.
+
+</Pista>
+
+<Solucion>
+
+Ha medido cuánto tarda el salto cuando el predictor se sabe los 500 resultados de memoria. En la primera pasada fallaba la mitad, y en la quinta ya casi ninguno. De un millón de pasadas, las de antes de aprender no se notan en la media. En el programa de verdad los datos llegan una vez, y con un salto que falla la mitad serían unos 3 ns por número. La decisión correcta era la contraria.
+
+Se arregla con más números de los que puede recordar, y en nuestro Zen 4 bastan 256 000, o con números nuevos en cada pasada. Lo segundo es mejor, porque no depende de la memoria del predictor, que en el procesador siguiente será mayor. Si generas los números dentro de la prueba, deja la generación fuera del cronómetro.
+
+Otro error muy común es arreglarlo quedándose con la primera pasada. Es la que tiene los datos fuera de la caché y el reloj todavía subiendo, y mide otras cosas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="vecinas" titulo="El if que más se repite en la simulación" tipo="diseno">
+
+En la simulación de partículas, cada una mira a las que tiene alrededor y se aparta de las que están a menos de una distancia 1. Las candidatas salen de las nueve celdas más cercanas de una cuadrícula de lado 1, y la mayoría no cumplen. El bucle se ejecuta millones de veces por fotograma:
+
+```c
+float r2 = dx * dx + dy * dy;
+if (r2 < 1.0f) {
+    float w = 1.0f - r2;
+    float f = RIGIDEZ * w * w;
+    fuerza.x = fuerza.x + f * dx;
+    fuerza.y = fuerza.y + f * dy;
+}
+```
+
+¿Qué parte de las candidatas cumple, más o menos? ¿Puede el predictor con ese salto? Propón una versión sin él y di en qué caso no la usarías.
+
+<Pista>
+
+Las candidatas están repartidas por un cuadrado de lado 3, y cumplen las que caen dentro de un círculo de radio 1. Si la fuerza sale 0 cuando la partícula está lejos, sumarla no cambia nada.
+
+</Pista>
+
+<Solucion>
+
+El círculo tiene un área de π y el cuadrado, de 9. Cumple π/9, un 35 %, sin ningún orden que se pueda aprender. Apostando siempre que no, se falla el 35 % de las veces. Con 16 ciclos por fallo son casi seis ciclos por candidata, más que todas las cuentas de dentro.
+
+Sin salto se calcula *w* siempre y se deja en 0 cuando la partícula está lejos. Entonces la fuerza es 0 y sumarla no hace nada:
+
+```c
+float w = 1.0f - r2;
+w = w > 0.0f ? w : 0.0f;
+```
+
+Hay una trampa. La forma que primero se le ocurre a uno es `float w = r2 < 1.0f ? 1.0f - r2 : 0.0f`, y con ella GCC deja el salto donde estaba. Con el máximo no lo deja ninguno de los dos compiladores:
+
+<Salida ejemplo="prediccion-de-saltos/vecinas" paso="preguntas" />
+
+`maxss` es una instrucción que se queda con el mayor de dos `float`. `comiss` compara y prepara un salto. Los tiempos van detrás del ensamblador:
+
+<Salida ejemplo="prediccion-de-saltos/vecinas" paso="medir" />
+
+Los tres resultados son idénticos bit a bit, y la versión con el máximo va unas cinco veces más rápido.
+
+Si casi ninguna candidata cumpliera, dejaría el salto, porque entonces acierta y se ahorra el trabajo. Es lo que pasa con celdas mucho mayores que el radio. Pero en ese caso lo que hay que arreglar son las celdas. Y si el trabajo de dentro fuera largo, por ejemplo con una raíz y una llamada a otra función, la cuenta también cambiaría, como en la joroba de las divisiones.
+
+El error de fondo es discutir esto sin haber medido. Hemos escrito tres versiones que dicen lo mismo, y cuál es la rápida no se ve en el C.
+
+</Solucion>
+
+</Ejercicio>
+
+## Lo que se apuesta hay que poder deshacerlo
+
+El predictor dice por dónde seguir. Para ganar algo con el consejo hay que ejecutar instrucciones que quizá no tocaban y guardar sus resultados en algún sitio, y mientras tanto seguir apostando en los saltos que vengan detrás. Si la primera apuesta era mala, todo tiene que quedar como si no hubiera pasado nada.
+
+El cauce de cinco etapas no sabe hacerlo. Solo puede tirar lo que aún no ha llegado a escribir, y con cientos de instrucciones a medias alguna habrá escrito ya en un registro que otra necesitaba. Hace falta que haya más registros que nombres, y es lo que se construye en <C id="renombrado-de-registros" />. Después, <C id="fuera-de-orden" /> pone en marcha todo a la vez y cuenta cómo se vuelve atrás.

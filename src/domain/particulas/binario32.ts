@@ -35,3 +35,10 @@ export function camposDeFloat(valor: number): CamposDeFloat {
   const bits = bitsDeFloat(valor);
   return { signo: bits >>> 31, exponente: (bits >>> 23) & 0xff, fraccion: bits & 0x7f_ffff };
 }
+
+/** El `float` que resulta de cambiar un solo bit. El 0 es el último de la fracción y el 31, el signo. */
+export function cambiarBit(valor: number, bit: number): number {
+  const bits = bitsDeFloat(valor);
+  VISTA.setUint32(0, (bits ^ (1 << bit)) >>> 0);
+  return VISTA.getFloat32(0);
+}

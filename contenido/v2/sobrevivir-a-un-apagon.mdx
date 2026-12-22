@@ -19,11 +19,11 @@ Hemos puesto además una trampa. Antes de todo esto, alguien guardó en ese disc
   <Opcion salida="mapa+inodo           con errores antiguo">
     Que hay un error. La nota sigue como estaba
   </Opcion>
-  <Opcion salida="mapa+inodo           limpio      antiguo,ceros">
-    Que todo está bien. La nota tiene un bloque de ceros al final
-  </Opcion>
   <Opcion salida="mapa+inodo           limpio      antiguo,clave Ana: 4821">
     Que todo está bien. En la nota sale la carta de otra persona
+  </Opcion>
+  <Opcion salida="mapa+inodo           limpio      antiguo,ceros">
+    Que todo está bien. La nota tiene un bloque de ceros al final
   </Opcion>
   <Respuesta>
 
@@ -68,7 +68,7 @@ La primera respuesta fue dejar que pasara y arreglarlo después. Si el disco no 
 
 Cada *Pass* es una vuelta. En la primera lee todos los inodos y va anotando qué bloques dice cada uno que son suyos. En la segunda y la tercera recorre los directorios y comprueba que se llega a todos desde la raíz. En la cuarta cuenta cuántos nombres tiene cada archivo. Con lo que ha reunido construye su propio mapa de bloques, y en la quinta lo compara con el del disco. `+12` quiere decir que en el del disco falta el 12.
 
-¿A quién hacer caso, al mapa o al inodo? `fsck` se fía del inodo, porque de él se puede deducir el mapa y al revés no <F id="03-libro-2023-ostep-42-file-journaling" en="§42.2, pp. 5-6" />. Con `-y` contesta que sí a cada arreglo:
+El mapa y el inodo dicen cosas distintas y hay que elegir. `fsck` se fía del inodo, porque de él se puede deducir el mapa y al revés no <F id="03-libro-2023-ostep-42-file-journaling" en="§42.2, pp. 5-6" />. Con `-y` contesta que sí a cada arreglo:
 
 <Salida ejemplo="sobrevivir-a-un-apagon/tres-escrituras" paso="reparar" />
 
@@ -205,9 +205,9 @@ Vamos a cortar la luz en cada punto. En el disco de mentira el diario empieza en
   ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad"
   paso="cortes"
 >
+  <Opcion salida="antiguo,moderno  corte tras el bloque 17, confirmación">En ninguno</Opcion>
   <Opcion>En los cinco en que las copias están a medias</Opcion>
   <Opcion>En los que caen mientras se escribe en su sitio</Opcion>
-  <Opcion salida="antiguo,moderno  corte tras el bloque 17, confirmación">En ninguno</Opcion>
   <Respuesta>
 
 <Salida ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad" paso="cortes" />
@@ -245,7 +245,7 @@ Si cada archivo que se crea pagara dos barreras, guardar mil archivos sería ete
 
 El diario tiene un tamaño fijo, y cuando se llega al final se vuelve al principio. Un cambio se puede borrar de él cuando todo lo que decía ya está escrito en su sitio.
 
-Y aquí está el malentendido más corriente sobre los diarios. El tuyo no evita que pierdas lo último que has escrito. Si la luz se va a los tres segundos de guardar, ese cambio estaba en la memoria esperando compañía, y el disco volverá como estaba antes, perfectamente coherente y sin tu texto. Para no perderlo está `fsync`, que obliga a confirmar en ese momento.
+De aquí sale un malentendido corriente. El diario no evita que pierdas lo último que has escrito. Si la luz se va a los tres segundos de guardar, ese cambio estaba en la memoria esperando compañía, y el disco volverá como estaba antes, perfectamente coherente y sin tu texto. Para no perderlo está `fsync`, que obliga a confirmar en ese momento.
 
 ## El diario de casi todos los discos no guarda lo que escribes
 
@@ -262,10 +262,10 @@ Falta decidir cuándo. Este es el mismo ext3 con un diario en el que no están l
   paso="metadatos"
 >
   <Opcion salida="confirmado sin haber escrito los datos: antiguo">La nota de antes, porque el diario lo arregla</Opcion>
-  <Opcion salida="confirmado sin haber escrito los datos: antiguo,ceros">La nota de antes y un bloque de ceros</Opcion>
   <Opcion salida="confirmado sin haber escrito los datos: antiguo,clave Ana: 4821">
     La nota de antes y la carta de Ana
   </Opcion>
+  <Opcion salida="confirmado sin haber escrito los datos: antiguo,ceros">La nota de antes y un bloque de ceros</Opcion>
   <Respuesta>
 
 <Salida ejemplo="sobrevivir-a-un-apagon/un-diario-de-verdad" paso="metadatos" />
@@ -317,9 +317,9 @@ Supón que todo ha ido bien. El programa guarda con sus dos `fsync`, el sistema 
   ejemplo="sobrevivir-a-un-apagon/un-bit"
   paso="ejecutar"
 >
+  <Opcion salida="e2fsck termina con 0">Que está todo bien</Opcion>
   <Opcion salida="e2fsck termina con 4">Que hay un error en `saldo.txt`</Opcion>
   <Opcion salida="e2fsck termina con 1">Que había un error y lo ha corregido</Opcion>
-  <Opcion salida="e2fsck termina con 0">Que está todo bien</Opcion>
   <Respuesta>
 
 <Salida ejemplo="sobrevivir-a-un-apagon/un-bit" paso="ejecutar" />
@@ -331,7 +331,7 @@ El sistema de archivos no sabe qué debería poner en `saldo.txt`. Solo lo sabe 
 
 En 1984, Jerome Saltzer, David Reed y David Clark contaron una avería que ocurrió en el MIT. Varias redes estaban unidas por máquinas que pasaban los mensajes de una a otra, y cada tramo del viaje llevaba su suma de comprobación. Los programadores sabían que la había y dejaron de preocuparse. Una de las máquinas intermedias tenía un fallo al copiar de una memoria a otra, y cada millón de bytes, más o menos, cambiaba dos de sitio. Las sumas cubrían los cables, y el error ocurría dentro de la máquina, entre una suma y la siguiente. Durante un tiempo pasaron por ella los programas fuente de un sistema operativo. Hubo que corregirlos a mano, comparándolos con listados viejos en papel <F id="03-paper-1984-saltzer-end2end-1984" en="«A too-real example», pp. 3-4" />.
 
-De ahí sacaron lo que llamaron el **argumento de extremo a extremo**. Si quieres saber que un archivo ha llegado bien, tiene que comprobarlo la aplicación, en la punta donde se usa, con una suma calculada en la punta de donde salió. Todo lo que comprueben las piezas de en medio está bien y ahorra trabajo, porque los fallos se descubren antes. Pero por muy fiable que se haga cada pieza, la comprobación del final sigue haciendo falta, y si está la del final, las otras no cambian el resultado <F id="03-paper-1984-saltzer-end2end-1984" en="«End-to-end caretaking», pp. 2-3" />.
+De ahí sacaron lo que llamaron el argumento **de extremo a extremo**. Si quieres saber que un archivo ha llegado bien, tiene que comprobarlo la aplicación, en la punta donde se usa, con una suma calculada en la punta de donde salió. Todo lo que comprueben las piezas de en medio está bien y ahorra trabajo, porque los fallos se descubren antes. Pero por muy fiable que se haga cada pieza, la comprobación del final sigue haciendo falta, y si está la del final, las otras no cambian el resultado <F id="03-paper-1984-saltzer-end2end-1984" en="«End-to-end caretaking», pp. 2-3" />.
 
 Guardar un archivo es un viaje del mismo tipo. Tus bytes pasan por la caché, por la memoria del disco, por el diario, por la capa de traducción de un SSD, y un día vuelven. Cada parada tiene sus comprobaciones y ninguna cubre el recorrido completo. Una copia de seguridad que nadie ha probado a restaurar es un caso corriente. Que la copia terminara sin errores dice algo del programa que la hizo. Que los archivos se abren y sus huellas coinciden dice algo de tus archivos.
 
@@ -437,7 +437,7 @@ El programa entero corta en cada byte, prueba también a dejar ceros en lo que n
 
 <Salida ejemplo="sobrevivir-a-un-apagon/registro-con-suma" paso="ejecutar" />
 
-Aquí la confirmación y los datos viajan juntos, y la suma hace de confirmación. Rechazar la longitud cero no es un adorno. La suma FNV-1a de un texto vacío no es cero, pero otras sí lo son, y entonces ocho ceros parecerían un apunte vacío y correcto.
+Aquí la confirmación y los datos viajan juntos, y la suma hace de confirmación. Con esta suma sobraría rechazar la longitud cero, porque la de un texto vacío no da cero. Con otras sí da cero, y entonces ocho ceros seguidos parecerían un apunte vacío y correcto.
 
 </Solucion>
 
@@ -471,6 +471,6 @@ En los dos casos se pierde como mucho lo escrito desde el último guardado, y nu
 
 ## Lo que todavía puede salir mal
 
-Con un diario, un disco solo y un programa que llama a `fsync` donde debe, un corte de luz se queda en unos segundos de trabajo perdidos. Falta el caso en que el disco no vuelve a encenderse. Entonces hacen falta varias máquinas con una copia cada una, y a la pregunta de qué quedó escrito se le suma la de quién lo vio primero.
+Con un diario, un disco solo y un programa que llama a `fsync` donde debe, un corte de luz se queda en unos segundos de trabajo perdidos. Falta el caso en que el disco no vuelve a encenderse. Entonces hacen falta copias en otros discos y en otras máquinas, y hay que averiguar cuál de ellas tiene lo último que se escribió.
 
 Antes de llegar ahí hay que subir otra vez al código. En <C id="datos-y-operaciones">Datos y operaciones</C> vuelve la tabla de funciones con la que el núcleo leía igual un disco que `/proc`, y esta vez la escribes tú.

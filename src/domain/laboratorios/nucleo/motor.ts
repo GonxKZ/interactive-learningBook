@@ -270,6 +270,11 @@ export interface Laboratorio {
   readonly resumen: string;
   /** Carpetas de sus mesas, en el orden en que se presentan: «cache» es la mesa `lab02/cache`. */
   readonly mesas: readonly [string, ...string[]];
+  /**
+   * Las mesas que faltan por hacer, por su carpeta. Los capítulos pueden citar ya sus escenas, que quedan a
+   * la espera. Cuando una está hecha pasa a `mesas`, y dejarla aquí es un defecto.
+   */
+  readonly previstas?: readonly string[];
 }
 
 export function idsDeMesas({ id, mesas }: Laboratorio): readonly IdMesa[] {

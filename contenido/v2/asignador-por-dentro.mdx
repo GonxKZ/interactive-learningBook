@@ -292,7 +292,7 @@ La **política** es lo que decide en qué direcciones caen. Las filas uno y dos 
 
 La **estrategia** es lo que se espera conseguir. Con la lista ordenada por dirección se busca que lo vivo se vaya apretando al principio del terreno y quede despejado el final <F id="04-paper-1995-wilson-alloc-1995" en="pág. 32" />. Puede salir bien o mal, y por eso hay que medirla.
 
-Aquel repaso era también una protesta, porque casi todo el esfuerzo se había ido en el mecanismo <F id="04-paper-1995-wilson-alloc-1995" en="pág. 1" />. Nuestra tabla da un motivo para quejarse. Con el árbol más rápido del mundo, el peor ajuste seguiría necesitando más del doble de memoria.
+Aquel repaso era también una protesta, porque se había cuidado mucho el mecanismo y poco lo demás <F id="04-paper-1995-wilson-alloc-1995" en="pág. 1" />. Nuestra tabla da un motivo para quejarse. Con el árbol más rápido del mundo, el peor ajuste seguiría necesitando más del doble de memoria.
 
 Mantener la lista ordenada tiene un coste que la tabla no cuenta. `politicas/asignador.c` la recorre entera en cada `liberar` para encontrar su sitio. Ginger Bill enseña a cambiar esa lista por un árbol equilibrado, con lo que la misma política se paga con unas pocas comparaciones <F id="04-guia_curso-2021-gingerbill-5" en="«Red Black Tree Approach»" />.
 
@@ -533,7 +533,7 @@ Podría parecer que un buen asignador lo devolvería todo cuanto antes. Este pro
 
 Soltar la memoria sale cientos de veces más caro que guardarla. Lo que se paga es recuperarla después. Son 256 páginas, y cada una vuelve con su fallo, su marco y sus 4096 ceros.
 
-Con varios hilos hay que sumar otra cosa. Cuando un proceso pierde una página, los demás núcleos pueden tener su traducción apuntada en la <T id="tlb">TLB</T>, y hay que interrumpirlos para que la borren (<C id="tlb">Una caché para las traducciones</C>). No es una rareza de glibc. En 2013, el asignador que usaba Google también se resistía a devolver memoria, y por esta misma razón <F id="03-paper-2013-clements-radixvm-2013" en="pág. 1" />.
+Con varios hilos hay que sumar otra cosa. Cuando un proceso pierde una página, los demás núcleos pueden tener su traducción apuntada en la <T id="tlb">TLB</T>, y hay que interrumpirlos para que la borren (<C id="tlb">Una caché para las traducciones</C>). No es una rareza de glibc. En 2013, el asignador que usaba Google también se resistía a devolver memoria, por lo mal que `munmap` se llevaba con muchos núcleos <F id="03-paper-2013-clements-radixvm-2013" en="pág. 1" />.
 
 `madvise` es una vía intermedia. Las direcciones no se devuelven y el montón no cambia de forma, así que vale también para los huecos de en medio. jemalloc, otro asignador muy usado, suelta así las páginas que llevan un rato sin usarse, unos diez segundos si no se le dice otra cosa <F id="04-especificacion-2024-jemalloc-man" en="«opt.dirty_decay_ms»" />.
 

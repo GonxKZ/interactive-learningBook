@@ -1,0 +1,38 @@
+{
+  "id": "nucleo-y-privilegios/hola",
+  "huella": "b0aa041d82e544304ee16a7c49dcdafe4c867b454e89a252138652669bb93e9a",
+  "huellas": {
+    "manifiesto": "c715b93da0e819be477bd6267bd34cc2503c3802c777be8fce36f4679a86cdd9",
+    "archivos": [
+      {
+        "nombre": "hola.c",
+        "huella": "cc5762211c66b18978bc9fe4e89f62cd15350ee8c02c53842ceb0f7a0f47accf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:56:51.151Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "strace",
+      "orden": "gcc -std=c23 -O2 hola.c -o hola && strace -e trace=write ./hola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": "write(1, \"hola\\n\", 5)                   = 5\n+++ exited with 0 +++\n"
+    },
+    {
+      "id": "cuantas",
+      "orden": "strace -o peticiones.txt ./hola > /dev/null && grep -c '(' peticiones.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "36\n",
+      "errores": ""
+    }
+  ]
+}

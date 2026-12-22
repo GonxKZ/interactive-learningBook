@@ -75,12 +75,12 @@ const haParado = (final: UnFinal): boolean => paradas(final)[0] !== null;
 const cuantosVivos = ({ estado }: UnFinal): number => estado.verdad.bloques.filter(({ vivo }) => vivo).length;
 
 const INQUILINO: readonly Instruccion[] = [
-  pide('ana', 16),
-  texto('ana', 'Ana Ruiz Gil'),
+  pide('ana', 24),
+  texto('ana', 'Ana Ruiz Gil de Lugo'),
   copia('vieja', 'ana'),
   libera('ana'),
-  lee('vieja', 9),
-  pide('benito', 16),
+  lee('vieja', 16),
+  pide('benito', 24),
   texto('benito', 'Benito Roca'),
   lee('vieja', 0),
   escribe('vieja', 0, 88),
@@ -100,9 +100,9 @@ const DOS_VECES: readonly Instruccion[] = [
 ];
 
 const UN_BYTE: readonly Instruccion[] = [
-  pide('nombre', 8),
+  pide('nombre', 24),
   pide('otro', 16),
-  texto('nombre', 'estratos'),
+  texto('nombre', 'capas de tierra y piedra'),
   copia('sitio', 'otro'),
   libera('otro'),
   pide('nuevo', 16),
@@ -132,11 +132,11 @@ const VUELVE_ENSEGUIDA: readonly Instruccion[] = [
 ];
 
 const RESTOS: readonly Instruccion[] = [
-  pide('clave', 16),
-  texto('clave', 'gato azul 42'),
+  pide('clave', 24),
+  texto('clave', 'gato azul de Lugo 42'),
   libera('clave'),
-  pide('total', 16),
-  lee('total', 10),
+  pide('total', 24),
+  lee('total', 18),
   libera('total'),
   ACABA,
 ];
@@ -248,14 +248,14 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
       segun: 'esta-historia',
       correcta: ([final]) => (direccionEn(final, 'b') === direccionEn(final, 'c') ? 1 : 0),
       explicacion: ([final]) =>
-        `En el byte ${numero(direccionEn(final, 'c'))} viven ahora ${enumerar(vecesQueSale(final, direccionEn(final, 'c')))}. Al liberarlo dos veces, el bloque se quedó en la lista apuntándose a sí mismo, y la lista lo entrega cada vez que se le pide uno. Lo que se escribe en \`c\` aparece en \`b\`.`,
+        `En el byte ${numero(direccionEn(final, 'c'))} viven ahora ${enumerar(vecesQueSale(final, direccionEn(final, 'c')))}. Al liberarlo dos veces, el bloque se quedó en la lista apuntándose a sí mismo, y la lista lo entrega cada vez que se le pide uno. Lo que se escribe en \`c\` aparece en \`b\`. glibc deja una marca en los bloques pequeños que libera, y con dos \`free\` seguidos la ve y para el programa. Si entre los dos se escribe encima de la marca, pasa lo que has visto aquí.`,
     },
   },
   {
     id: 'un-byte-de-mas',
     titulo: 'Un byte de más',
     invitacion:
-      '«estratos» tiene 8 letras y su bloque, 8 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.',
+      '«capas de tierra y piedra» tiene 24 letras y su bloque, 24 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.',
     configuracion: con(UN_BYTE, NADA),
     comparar: { rotulos: ['Sin protección', 'AddressSanitizer'], configuracion: con(UN_BYTE, ASAN) },
     horizonte: UN_BYTE.length,
@@ -267,7 +267,7 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
       segun: 'esta-historia',
       correcta: ([final]) => (direccionEn(final, 'nuevo') === direccionEn(final, 'sitio') ? 0 : 1),
       explicacion: ([final]) =>
-        `\`otro\` estaba en el byte ${numero(direccionEn(final, 'sitio'))} y \`nuevo\` cae en el ${numero(direccionEn(final, 'nuevo'))}. El cero de «estratos» puso a cero la cabecera de \`otro\`, que decía cuánto medía. Cuando \`free\` la leyó, no supo en qué lista ponerlo. El error está en el \`strcpy\` y se nota en un \`free\` que es correcto.`,
+        `\`otro\` estaba en el byte ${numero(direccionEn(final, 'sitio'))} y \`nuevo\` cae en el ${numero(direccionEn(final, 'nuevo'))}. El cero del texto puso a cero la cabecera de \`otro\`, que decía cuánto medía. Cuando \`free\` la leyó, no supo en qué lista ponerlo. El error está en el \`strcpy\` y se nota en un \`free\` que es correcto. glibc mira ese tamaño antes de fiarse, y ahí para el programa. Con \`-O2\`, el GCC de Ubuntu vigila además el \`strcpy\`, y lo para antes.`,
     },
   },
   {
@@ -352,7 +352,7 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
     horizonte: RESTOS.length,
     fotogramas: [3, 4, 5],
     prediccion: {
-      pregunta: '¿Quién se da cuenta de que `total[10]` no tiene ningún valor?',
+      pregunta: '¿Quién se da cuenta de que `total[18]` no tiene ningún valor?',
       opciones: ['Los dos sanitizadores', 'Solo AddressSanitizer', 'Solo MemorySanitizer', 'Ninguno'],
       segun: 'esta-historia',
       correcta: ([final]) => {
@@ -360,7 +360,7 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
         return asan === null ? (msan === null ? 3 : 2) : msan === null ? 1 : 0;
       },
       explicacion: ([final]) =>
-        `Sin protección, el programa lee ${letra(byteEn(final, 'total', 10))}, un resto de la clave que había antes. AddressSanitizer lee el relleno \`be\` y sigue: el byte es de un bloque vivo, y a él le basta. De los tres, solo MemorySanitizer lleva la cuenta de qué bytes se han escrito.`,
+        `Sin protección, el programa lee ${letra(byteEn(final, 'total', 18))}, un resto de la clave que había antes. AddressSanitizer lee el relleno \`be\` y sigue: el byte es de un bloque vivo, y a él le basta. De los tres, solo MemorySanitizer lleva la cuenta de qué bytes se han escrito.`,
     },
   },
   {
@@ -478,7 +478,7 @@ export const escenariosDeErrores: readonly [Escena, ...Escena[]] = [
         return Math.min(cuantas, 3);
       },
       explicacion: ([final]) =>
-        `Los errores están en las líneas ${enumerar(final.estado.faltas.map(({ linea }) => numero(linea)))}. El primero, decidir con un byte sin valor, solo lo ve MemorySanitizer. Los handles no miran si un acceso se sale de su casilla, y sin protección el programa llega hasta el final.`,
+        `Los errores están en las líneas ${enumerar(final.estado.faltas.map(({ linea }) => numero(linea)))}. El primero, decidir con un byte sin valor, lo ve MemorySanitizer y ninguna otra de las cuatro. Los handles no miran si un acceso se sale de su casilla, y sin protección el programa llega hasta el final.`,
     },
   },
   {

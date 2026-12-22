@@ -19,16 +19,16 @@ Un programa usa mal su memoria. Se ve qué queda en esos bytes, a quién se entr
 Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que escribir por el puntero viejo cambia los datos del dueño nuevo. Ninguna de las dos líneas falla. Lo raro se ve mucho después, en un sitio que no tiene la culpa.
 
 ### Sin protección
-1. Ejecutar `ana = malloc(16);`
-   Se ejecuta `ana = malloc(16);`.
+1. Ejecutar `ana = malloc(24);`
+   Se ejecuta `ana = malloc(24);`.
    (programa, programa/1)
-   `ana` recibe 16 bytes en el byte 8 del montón: es el bloque ana1.
-   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/ana, nada/trozo/8, nada/trozo/8/cabecera, nada/trozo/8/0, nada/trozo/8/8)
-2. Ejecutar `strcpy(ana, "Ana Ruiz Gil");`
-   Se ejecuta `strcpy(ana, "Ana Ruiz Gil");`.
+   `ana` recibe 24 bytes en el byte 8 del montón: es el bloque ana1.
+   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/ana, nada/trozo/8, nada/trozo/8/cabecera, nada/trozo/8/0, nada/trozo/8/8, nada/trozo/8/16)
+2. Ejecutar `strcpy(ana, "Ana Ruiz Gil de Lugo");`
+   Se ejecuta `strcpy(ana, "Ana Ruiz Gil de Lugo");`.
    (programa, programa/2)
-   Escribe 13 bytes a partir del byte 0 de `ana`.
-   (nada/trozo/8/0, nada/trozo/8/8)
+   Escribe 21 bytes a partir del byte 0 de `ana`.
+   (nada/trozo/8/0, nada/trozo/8/8, nada/trozo/8/16)
 3. Ejecutar `vieja = ana;`
    Se ejecuta `vieja = ana;`.
    (programa, programa/3)
@@ -38,17 +38,17 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
    Se ejecuta `free(ana);`.
    (programa, programa/4)
    El bloque ana1 queda libre, y `ana` sigue guardando lo mismo que antes.
-   (nada/trozo/8, nada/trozo/8/0, nada/listas, nada/listas/16)
-5. Ejecutar `if (vieja[9]) puts("distinto de cero");`
-   Se ejecuta `if (vieja[9]) puts("distinto de cero");`. El bloque de `vieja` ya estaba liberado, así que esto es un uso tras liberar.
+   (nada/trozo/8, nada/trozo/8/0, nada/listas, nada/listas/24)
+5. Ejecutar `if (vieja[16]) puts("distinto de cero");`
+   Se ejecuta `if (vieja[16]) puts("distinto de cero");`. El bloque de `vieja` ya estaba liberado, así que esto es un uso tras liberar.
    (programa, programa/5)
-   Lee 71. Es lo que ha quedado en el bloque ana1, que está libre.
+   Lee 76. Es lo que ha quedado en el bloque ana1, que está libre.
    ()
-6. Ejecutar `benito = malloc(16);`
-   Se ejecuta `benito = malloc(16);`.
+6. Ejecutar `benito = malloc(24);`
+   Se ejecuta `benito = malloc(24);`.
    (programa, programa/6)
-   `benito` recibe 16 bytes en el byte 8 del montón: es el bloque benito2. Ahí estuvo antes el bloque ana1.
-   (nada/variables, nada/trozo/8, nada/listas/16, nada/variable/benito)
+   `benito` recibe 24 bytes en el byte 8 del montón: es el bloque benito2. Ahí estuvo antes el bloque ana1.
+   (nada/variables, nada/trozo/8, nada/listas/24, nada/variable/benito)
 7. Ejecutar `strcpy(benito, "Benito Roca");`
    Se ejecuta `strcpy(benito, "Benito Roca");`.
    (programa, programa/7)
@@ -78,11 +78,11 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
 [programa] El programa: 11 líneas ejecutadas de 11
   Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
-    [programa/1] Línea 1: `ana = malloc(16);`
+    [programa/1] Línea 1: `ana = malloc(24);`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/2] Línea 2: `strcpy(ana, "Ana Ruiz Gil");`
+    [programa/2] Línea 2: `strcpy(ana, "Ana Ruiz Gil de Lugo");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
@@ -94,11 +94,11 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/5] Línea 5: `if (vieja[9]) puts("distinto de cero");`
+    [programa/5] Línea 5: `if (vieja[16]) puts("distinto de cero");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.2.4, párr. 2, p. 37
       · Según C: Uso tras liberar
-    [programa/6] Línea 6: `benito = malloc(16);`
+    [programa/6] Línea 6: `benito = malloc(24);`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
@@ -144,41 +144,45 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
       Los trozos van seguidos, cada uno con su cabecera delante.
       Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
         [nada/trozo/8] Trozo del byte 8: Es de benito2
-          Mide 16 bytes, sin contar su cabecera.
+          Mide 24 bytes, sin contar su cabecera.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-            [nada/trozo/8/cabecera] Cabecera: 16
+            [nada/trozo/8/cabecera] Cabecera: 24
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-              · Sus bytes: `10 00 00 00 00 00 00 00`
+              · Sus bytes: `18 00 00 00 00 00 00 00`
             [nada/trozo/8/0] Bytes 8 a 15: `58 65 6e 69 74 6f 20 52`
               Datos del programa.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Como texto: `Xenito·R`
-            [nada/trozo/8/8] Bytes 16 a 23: `6f 63 61 00 00 00 00 00`
+            [nada/trozo/8/8] Bytes 16 a 23: `6f 63 61 00 20 64 65 20`
               Datos del programa.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-              · Como texto: `oca·····`
-        [nada/sin-cortar] Sin repartir: 232 bytes
+              · Como texto: `oca··de·`
+            [nada/trozo/8/16] Bytes 24 a 31: `4c 75 67 6f 00 00 00 00`
+              Datos del programa.
+              Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
+              · Como texto: `Lugo····`
+        [nada/sin-cortar] Sin repartir: 224 bytes
           De aquí se corta un trozo nuevo cuando no hay ninguno libre de ese tamaño.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
     [nada/listas] Las listas de libres: 1 lista
       Hay una por cada tamaño. Aquí solo está el principio: el resto va dentro de los propios bloques libres.
       Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-        [nada/listas/16] Libres de 16 bytes: Ninguno
+        [nada/listas/24] Libres de 24 bytes: Ninguno
           El último que se libera es el primero que se vuelve a entregar.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
 
 ### AddressSanitizer
-1. Ejecutar `ana = malloc(16);`
-   Se ejecuta `ana = malloc(16);`.
+1. Ejecutar `ana = malloc(24);`
+   Se ejecuta `ana = malloc(24);`.
    (programa, programa/1)
-   `ana` recibe 16 bytes en `0x5020 0000 0010`: es el bloque ana1.
-   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/ana, sombra/trozo/2-0, sombra/trozo/2-0/0, sombra/trozo/2-0/0/sombra, sombra/trozo/2-0/8, sombra/trozo/2-0/8/sombra, sombra/trozo/2-0/16, sombra/trozo/2-0/16/sombra, sombra/trozo/2-0/24, sombra/trozo/2-0/24/sombra)
-2. Ejecutar `strcpy(ana, "Ana Ruiz Gil");`
-   Se ejecuta `strcpy(ana, "Ana Ruiz Gil");`.
+   `ana` recibe 24 bytes en `0x5030 0000 0010`: es el bloque ana1.
+   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/ana, sombra/trozo/3-0, sombra/trozo/3-0/0, sombra/trozo/3-0/0/sombra, sombra/trozo/3-0/8, sombra/trozo/3-0/8/sombra, sombra/trozo/3-0/16, sombra/trozo/3-0/16/sombra, sombra/trozo/3-0/24, sombra/trozo/3-0/24/sombra, sombra/trozo/3-0/32, sombra/trozo/3-0/32/sombra, sombra/trozo/3-0/40, sombra/trozo/3-0/40/sombra)
+2. Ejecutar `strcpy(ana, "Ana Ruiz Gil de Lugo");`
+   Se ejecuta `strcpy(ana, "Ana Ruiz Gil de Lugo");`.
    (programa, programa/2)
-   Escribe 13 bytes a partir del byte 0 de `ana`.
-   (sombra/trozo/2-0/16, sombra/trozo/2-0/24)
+   Escribe 21 bytes a partir del byte 0 de `ana`.
+   (sombra/trozo/3-0/16, sombra/trozo/3-0/24, sombra/trozo/3-0/32)
 3. Ejecutar `vieja = ana;`
    Se ejecuta `vieja = ana;`.
    (programa, programa/3)
@@ -188,21 +192,21 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
    Se ejecuta `free(ana);`.
    (programa, programa/4)
    El bloque ana1 queda libre, y `ana` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie.
-   (sombra/trozo/2-0, sombra/trozo/2-0/16/sombra, sombra/trozo/2-0/24/sombra, sombra/cuarentena)
-5. Ejecutar `if (vieja[9]) puts("distinto de cero");`
-   Se ejecuta `if (vieja[9]) puts("distinto de cero");`. El bloque de `vieja` ya estaba liberado, así que esto es un uso tras liberar.
+   (sombra/trozo/3-0, sombra/trozo/3-0/16/sombra, sombra/trozo/3-0/24/sombra, sombra/trozo/3-0/32/sombra, sombra/cuarentena)
+5. Ejecutar `if (vieja[16]) puts("distinto de cero");`
+   Se ejecuta `if (vieja[16]) puts("distinto de cero");`. El bloque de `vieja` ya estaba liberado, así que esto es un uso tras liberar.
    (programa, programa/5)
-   Antes de tocar `0x5020 0000 0019` mira su sombra, en `0xa04 7fff 8003`: es memoria liberada (`fd`). Para el programa y lo llama `heap-use-after-free`.
+   Antes de tocar `0x5030 0000 0020` mira su sombra, en `0xa06 7fff 8004`: es memoria liberada (`fd`). Para el programa y lo llama `heap-use-after-free`.
    (sombra)
 
 [programa] El programa: 5 líneas ejecutadas de 11
   Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
-    [programa/1] Línea 1: `ana = malloc(16);`
+    [programa/1] Línea 1: `ana = malloc(24);`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/2] Línea 2: `strcpy(ana, "Ana Ruiz Gil");`
+    [programa/2] Línea 2: `strcpy(ana, "Ana Ruiz Gil de Lugo");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
@@ -214,12 +218,12 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/5] Línea 5: `if (vieja[9]) puts("distinto de cero");`
+    [programa/5] Línea 5: `if (vieja[16]) puts("distinto de cero");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.2.4, párr. 2, p. 37
       · Según C: Uso tras liberar
       · AddressSanitizer: Avisa y para
-    [programa/6] Línea 6: `benito = malloc(16);`
+    [programa/6] Línea 6: `benito = malloc(24);`
       Es la siguiente.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Todavía no se ha ejecutado
@@ -244,70 +248,89 @@ Hay una `X`. `vieja` y `benito` guardan la misma dirección, el byte 8, así que
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Todavía no se ha ejecutado
 [sombra] AddressSanitizer: Avisa y para en la línea 5
-  El compilador añade una comprobación antes de cada acceso. Un byte de sombra dice, por cada ocho de memoria, cuáles se pueden tocar. Antes de tocar `0x5020 0000 0019` mira su sombra, en `0xa04 7fff 8003`: es memoria liberada (`fd`). Para el programa y lo llama `heap-use-after-free`.
+  El compilador añade una comprobación antes de cada acceso. Un byte de sombra dice, por cada ocho de memoria, cuáles se pueden tocar. Antes de tocar `0x5030 0000 0020` mira su sombra, en `0xa06 7fff 8004`: es memoria liberada (`fd`). Para el programa y lo llama `heap-use-after-free`.
   Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
     [sombra/variables] Las variables del programa: 2 variables
       Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/variable/ana] `ana`: `0x5020 0000 0010`
+        [sombra/variable/ana] `ana`: `0x5030 0000 0010`
           Es un puntero corriente, sin nada añadido. Lo que sabe ASan está en la sombra.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          → apunta sombra/trozo/2-0. Es la dirección que guarda.
-        [sombra/variable/vieja] `vieja`: `0x5020 0000 0010`
+          → apunta sombra/trozo/3-0. Es la dirección que guarda.
+        [sombra/variable/vieja] `vieja`: `0x5030 0000 0010`
           Es un puntero corriente, sin nada añadido. Lo que sabe ASan está en la sombra.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          → apunta sombra/trozo/2-0. Es la dirección que guarda.
+          → apunta sombra/trozo/3-0. Es la dirección que guarda.
     [sombra/memoria] La memoria: 1 bloque
       Cada bloque va entre dos zonas rojas.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/trozo/2-0] Bloque ana1: En cuarentena
-          Pide 16 bytes y ocupa 32 bytes: lo demás son zonas rojas.
+        [sombra/trozo/3-0] Bloque ana1: En cuarentena
+          Pide 24 bytes y ocupa 48 bytes: lo demás son zonas rojas.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-            [sombra/trozo/2-0/0] Zona roja: Prohibida
+            [sombra/trozo/3-0/0] Zona roja: Prohibida
               Está para que quien se salga del bloque caiga aquí.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0000`
-            [sombra/trozo/2-0/8] Zona roja: Prohibida
+              · Dirección: `0x5030 0000 0000`
+            [sombra/trozo/3-0/8] Zona roja: Prohibida
               Está para que quien se salga del bloque caiga aquí.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0008`
-            [sombra/trozo/2-0/16] Bytes 0 a 7: `41 6e 61 20 52 75 69 7a`
+              · Dirección: `0x5030 0000 0008`
+            [sombra/trozo/3-0/16] Bytes 0 a 7: `41 6e 61 20 52 75 69 7a`
               Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0010`
+              · Dirección: `0x5030 0000 0010`
               · Como texto: `Ana·Ruiz`
-            [sombra/trozo/2-0/24] Bytes 8 a 15: `20 47 69 6c 00 be be be`
+            [sombra/trozo/3-0/24] Bytes 8 a 15: `20 47 69 6c 20 64 65 20`
               Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0018`
-              · Como texto: `·Gil····`
-    [sombra/bytes] La sombra: 4 bytes
+              · Dirección: `0x5030 0000 0018`
+              · Como texto: `·Gil·de·`
+            [sombra/trozo/3-0/32] Bytes 16 a 23: `4c 75 67 6f 00 be be be`
+              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0020`
+              · Como texto: `Lugo····`
+            [sombra/trozo/3-0/40] Zona roja: Prohibida
+              Está para que quien se salga del bloque caiga aquí.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0028`
+    [sombra/bytes] La sombra: 6 bytes
       Está en otro sitio de la memoria, y a cada dirección le toca siempre el mismo byte.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/trozo/2-0/0/sombra] Byte de sombra: `fa`
+        [sombra/trozo/3-0/0/sombra] Byte de sombra: `fa`
           Los ocho están prohibidos: no son de ningún bloque.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8000`
-          → describe sombra/trozo/2-0/0. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-0/8/sombra] Byte de sombra: `fa`
+          · Su dirección: `0xa06 7fff 8000`
+          → describe sombra/trozo/3-0/0. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/8/sombra] Byte de sombra: `fa`
           Los ocho están prohibidos: no son de ningún bloque.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8001`
-          → describe sombra/trozo/2-0/8. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-0/16/sombra] Byte de sombra: `fd`
+          · Su dirección: `0xa06 7fff 8001`
+          → describe sombra/trozo/3-0/8. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/16/sombra] Byte de sombra: `fd`
           Los ocho son de un bloque liberado que está en cuarentena.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8002`
-          → describe sombra/trozo/2-0/16. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-0/24/sombra] Byte de sombra: `fd`
+          · Su dirección: `0xa06 7fff 8002`
+          → describe sombra/trozo/3-0/16. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/24/sombra] Byte de sombra: `fd`
           Los ocho son de un bloque liberado que está en cuarentena.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8003`
-          → describe sombra/trozo/2-0/24. Un byte de sombra dice cómo están ocho bytes.
+          · Su dirección: `0xa06 7fff 8003`
+          → describe sombra/trozo/3-0/24. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/32/sombra] Byte de sombra: `fd`
+          Los ocho son de un bloque liberado que está en cuarentena.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8004`
+          → describe sombra/trozo/3-0/32. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/40/sombra] Byte de sombra: `fa`
+          Los ocho están prohibidos: no son de ningún bloque.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8005`
+          → describe sombra/trozo/3-0/40. Un byte de sombra dice cómo están ocho bytes.
     [sombra/cuarentena] La cuarentena: ana1
       Los bloques liberados esperan aquí. Mientras tanto nadie los recibe, y usarlos es un error que se ve. La de verdad tiene un tope, y cuando se llena salen los más viejos.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-      → posee sombra/trozo/2-0. No se puede volver a entregar todavía.
+      → posee sombra/trozo/3-0. No se puede volver a entregar todavía.
 
 ## dos-veces-no: Dos veces no
 El programa libera `a` dos veces. Sigue la lista de libres: después de la segunda, el bloque se apunta a sí mismo.
@@ -315,7 +338,7 @@ El programa libera `a` dos veces. Sigue la lista de libres: después de la segun
 ¿Dónde caen `b` y `c`, los dos bloques que se piden después?
   ( ) Cada uno en un sitio
   (x) Los dos en el mismo
-En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en la lista apuntándose a sí mismo, y la lista lo entrega cada vez que se le pide uno. Lo que se escribe en `c` aparece en `b`.
+En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en la lista apuntándose a sí mismo, y la lista lo entrega cada vez que se le pide uno. Lo que se escribe en `c` aparece en `b`. glibc deja una marca en los bloques pequeños que libera, y con dos `free` seguidos la ve y para el programa. Si entre los dos se escribe encima de la marca, pasa lo que has visto aquí.
 
 ### Sin protección
 1. Ejecutar `a = malloc(16);`
@@ -557,29 +580,29 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
       → posee sombra/trozo/2-0. No se puede volver a entregar todavía.
 
 ## un-byte-de-mas: Un byte de más
-«estratos» tiene 8 letras y su bloque, 8 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.
+«capas de tierra y piedra» tiene 24 letras y su bloque, 24 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.
 
 ¿Se aprovecha el sitio de `otro` cuando, después de liberarlo, se pide un bloque igual de grande?
   ( ) Sí, `nuevo` cae en el mismo sitio
   (x) No, ese sitio se pierde
-`otro` estaba en el byte 24 y `nuevo` cae en el 48. El cero de «estratos» puso a cero la cabecera de `otro`, que decía cuánto medía. Cuando `free` la leyó, no supo en qué lista ponerlo. El error está en el `strcpy` y se nota en un `free` que es correcto.
+`otro` estaba en el byte 40 y `nuevo` cae en el 64. El cero del texto puso a cero la cabecera de `otro`, que decía cuánto medía. Cuando `free` la leyó, no supo en qué lista ponerlo. El error está en el `strcpy` y se nota en un `free` que es correcto. glibc mira ese tamaño antes de fiarse, y ahí para el programa. Con `-O2`, el GCC de Ubuntu vigila además el `strcpy`, y lo para antes.
 
 ### Sin protección
-1. Ejecutar `nombre = malloc(8);`
-   Se ejecuta `nombre = malloc(8);`.
+1. Ejecutar `nombre = malloc(24);`
+   Se ejecuta `nombre = malloc(24);`.
    (programa, programa/1)
-   `nombre` recibe 8 bytes en el byte 8 del montón: es el bloque nombre1.
-   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/nombre, nada/trozo/8, nada/trozo/8/cabecera, nada/trozo/8/0)
+   `nombre` recibe 24 bytes en el byte 8 del montón: es el bloque nombre1.
+   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/nombre, nada/trozo/8, nada/trozo/8/cabecera, nada/trozo/8/0, nada/trozo/8/8, nada/trozo/8/16)
 2. Ejecutar `otro = malloc(16);`
    Se ejecuta `otro = malloc(16);`.
    (programa, programa/2)
-   `otro` recibe 16 bytes en el byte 24 del montón: es el bloque otro2.
-   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/otro, nada/trozo/24, nada/trozo/24/cabecera, nada/trozo/24/0, nada/trozo/24/8)
-3. Ejecutar `strcpy(nombre, "estratos");`
-   Se ejecuta `strcpy(nombre, "estratos");`. Se sale del bloque de `nombre`: es un acceso fuera de límites.
+   `otro` recibe 16 bytes en el byte 40 del montón: es el bloque otro2.
+   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/otro, nada/trozo/40, nada/trozo/40/cabecera, nada/trozo/40/0, nada/trozo/40/8)
+3. Ejecutar `strcpy(nombre, "capas de tierra y piedra");`
+   Se ejecuta `strcpy(nombre, "capas de tierra y piedra");`. Se sale del bloque de `nombre`: es un acceso fuera de límites.
    (programa, programa/3)
-   Escribe 9 bytes a partir del byte 0 de `nombre`. Pisa la cabecera del bloque otro2, donde el asignador apunta cuánto mide.
-   (nada/trozo/8/0, nada/trozo/24/cabecera)
+   Escribe 25 bytes a partir del byte 0 de `nombre`. Pisa la cabecera del bloque otro2, donde el asignador apunta cuánto mide.
+   (nada/trozo/8/0, nada/trozo/8/8, nada/trozo/8/16, nada/trozo/40/cabecera)
 4. Ejecutar `sitio = otro;`
    Se ejecuta `sitio = otro;`.
    (programa, programa/4)
@@ -589,27 +612,27 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
    Se ejecuta `free(otro);`.
    (programa, programa/5)
    La cabecera dice un tamaño que no existe. El bloque no entra en ninguna lista y su sitio se pierde.
-   (nada/trozo/24)
+   (nada/trozo/40)
 6. Ejecutar `nuevo = malloc(16);`
    Se ejecuta `nuevo = malloc(16);`.
    (programa, programa/6)
-   `nuevo` recibe 16 bytes en el byte 48 del montón: es el bloque nuevo3.
-   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/nuevo, nada/trozo/48, nada/trozo/48/cabecera, nada/trozo/48/0, nada/trozo/48/8)
+   `nuevo` recibe 16 bytes en el byte 64 del montón: es el bloque nuevo3.
+   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/nuevo, nada/trozo/64, nada/trozo/64/cabecera, nada/trozo/64/0, nada/trozo/64/8)
 7. Ejecutar `free(nuevo);`
    Se ejecuta `free(nuevo);`.
    (programa, programa/7)
    El bloque nuevo3 queda libre, y `nuevo` sigue guardando lo mismo que antes.
-   (nada/trozo/48, nada/listas, nada/listas/16)
+   (nada/trozo/64, nada/listas, nada/listas/16)
 8. Ejecutar `free(nombre);`
    Se ejecuta `free(nombre);`.
    (programa, programa/8)
    El bloque nombre1 queda libre, y `nombre` sigue guardando lo mismo que antes.
-   (nada/trozo/8, nada/trozo/8/0, nada/listas, nada/listas/8)
+   (nada/trozo/8, nada/trozo/8/0, nada/listas, nada/listas/24)
 
 [programa] El programa: 8 líneas ejecutadas de 8
   Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
-    [programa/1] Línea 1: `nombre = malloc(8);`
+    [programa/1] Línea 1: `nombre = malloc(24);`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
@@ -617,7 +640,7 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/3] Línea 3: `strcpy(nombre, "estratos");`
+    [programa/3] Línea 3: `strcpy(nombre, "capas de tierra y piedra");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.5.7, párr. 9, p. 85
       · Según C: Se sale del bloque
@@ -651,98 +674,106 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
           Guarda la dirección de un trozo que ya está libre, y nada en ella lo dice.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
           → apunta nada/trozo/8. Es la dirección que guarda.
-        [nada/variable/otro] `otro`: Byte 24
+        [nada/variable/otro] `otro`: Byte 40
           Guarda la dirección de un trozo que ya está libre, y nada en ella lo dice.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-          → apunta nada/trozo/24. Es la dirección que guarda.
-        [nada/variable/sitio] `sitio`: Byte 24
+          → apunta nada/trozo/40. Es la dirección que guarda.
+        [nada/variable/sitio] `sitio`: Byte 40
           Guarda la dirección de un trozo que ya está libre, y nada en ella lo dice.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-          → apunta nada/trozo/24. Es la dirección que guarda.
-        [nada/variable/nuevo] `nuevo`: Byte 48
+          → apunta nada/trozo/40. Es la dirección que guarda.
+        [nada/variable/nuevo] `nuevo`: Byte 64
           Guarda la dirección de un trozo que ya está libre, y nada en ella lo dice.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-          → apunta nada/trozo/48. Es la dirección que guarda.
+          → apunta nada/trozo/64. Es la dirección que guarda.
     [nada/memoria] El montón: 256 bytes
       Los trozos van seguidos, cada uno con su cabecera delante.
       Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
         [nada/trozo/8] Trozo del byte 8: Libre
-          Mide 8 bytes, sin contar su cabecera.
+          Mide 24 bytes, sin contar su cabecera.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-            [nada/trozo/8/cabecera] Cabecera: 8
+            [nada/trozo/8/cabecera] Cabecera: 24
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-              · Sus bytes: `08 00 00 00 00 00 00 00`
+              · Sus bytes: `18 00 00 00 00 00 00 00`
             [nada/trozo/8/0] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
               En un bloque libre, aquí guarda el asignador dónde está el siguiente libre. Un cero es que no hay más.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Como texto: `········`
-        [nada/trozo/24] Trozo del byte 24: Libre
+            [nada/trozo/8/8] Bytes 16 a 23: `20 74 69 65 72 72 61 20`
+              El bloque está libre, y estos bytes siguen como los dejó el último que escribió.
+              Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
+              · Como texto: `·tierra·`
+            [nada/trozo/8/16] Bytes 24 a 31: `79 20 70 69 65 64 72 61`
+              El bloque está libre, y estos bytes siguen como los dejó el último que escribió.
+              Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
+              · Como texto: `y·piedra`
+        [nada/trozo/40] Trozo del byte 40: Libre
           Mide 16 bytes, sin contar su cabecera.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-            [nada/trozo/24/cabecera] Cabecera: 0
+            [nada/trozo/40/cabecera] Cabecera: 0
               El bloque mide 16 bytes, pero alguien ha escrito encima y `free` leerá lo que hay ahora.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Sus bytes: `00 00 00 00 00 00 00 00`
-            [nada/trozo/24/0] Bytes 24 a 31: `00 00 00 00 00 00 00 00`
+            [nada/trozo/40/0] Bytes 40 a 47: `00 00 00 00 00 00 00 00`
               En un bloque libre, aquí guarda el asignador dónde está el siguiente libre. Un cero es que no hay más.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Como texto: `········`
-            [nada/trozo/24/8] Bytes 32 a 39: `00 00 00 00 00 00 00 00`
+            [nada/trozo/40/8] Bytes 48 a 55: `00 00 00 00 00 00 00 00`
               El bloque está libre, y estos bytes siguen como los dejó el último que escribió.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Como texto: `········`
-        [nada/trozo/48] Trozo del byte 48: Libre
+        [nada/trozo/64] Trozo del byte 64: Libre
           Mide 16 bytes, sin contar su cabecera.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-            [nada/trozo/48/cabecera] Cabecera: 16
+            [nada/trozo/64/cabecera] Cabecera: 16
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Sus bytes: `10 00 00 00 00 00 00 00`
-            [nada/trozo/48/0] Bytes 48 a 55: `00 00 00 00 00 00 00 00`
+            [nada/trozo/64/0] Bytes 64 a 71: `00 00 00 00 00 00 00 00`
               En un bloque libre, aquí guarda el asignador dónde está el siguiente libre. Un cero es que no hay más.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Como texto: `········`
-            [nada/trozo/48/8] Bytes 56 a 63: `00 00 00 00 00 00 00 00`
+            [nada/trozo/64/8] Bytes 72 a 79: `00 00 00 00 00 00 00 00`
               El bloque está libre, y estos bytes siguen como los dejó el último que escribió.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Como texto: `········`
-        [nada/sin-cortar] Sin repartir: 192 bytes
+        [nada/sin-cortar] Sin repartir: 176 bytes
           De aquí se corta un trozo nuevo cuando no hay ninguno libre de ese tamaño.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
     [nada/listas] Las listas de libres: 2 listas
       Hay una por cada tamaño. Aquí solo está el principio: el resto va dentro de los propios bloques libres.
       Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-        [nada/listas/8] Libres de 8 bytes: Byte 8
+        [nada/listas/16] Libres de 16 bytes: Byte 64
+          El último que se libera es el primero que se vuelve a entregar.
+          Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
+          → apunta nada/trozo/64. Es el que se entregará primero.
+        [nada/listas/24] Libres de 24 bytes: Byte 8
           El último que se libera es el primero que se vuelve a entregar.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
           → apunta nada/trozo/8. Es el que se entregará primero.
-        [nada/listas/16] Libres de 16 bytes: Byte 48
-          El último que se libera es el primero que se vuelve a entregar.
-          Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-          → apunta nada/trozo/48. Es el que se entregará primero.
 
 ### AddressSanitizer
-1. Ejecutar `nombre = malloc(8);`
-   Se ejecuta `nombre = malloc(8);`.
+1. Ejecutar `nombre = malloc(24);`
+   Se ejecuta `nombre = malloc(24);`.
    (programa, programa/1)
-   `nombre` recibe 8 bytes en `0x5020 0000 0010`: es el bloque nombre1.
-   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/nombre, sombra/trozo/2-0, sombra/trozo/2-0/0, sombra/trozo/2-0/0/sombra, sombra/trozo/2-0/8, sombra/trozo/2-0/8/sombra, sombra/trozo/2-0/16, sombra/trozo/2-0/16/sombra, sombra/trozo/2-0/24, sombra/trozo/2-0/24/sombra)
+   `nombre` recibe 24 bytes en `0x5030 0000 0010`: es el bloque nombre1.
+   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/nombre, sombra/trozo/3-0, sombra/trozo/3-0/0, sombra/trozo/3-0/0/sombra, sombra/trozo/3-0/8, sombra/trozo/3-0/8/sombra, sombra/trozo/3-0/16, sombra/trozo/3-0/16/sombra, sombra/trozo/3-0/24, sombra/trozo/3-0/24/sombra, sombra/trozo/3-0/32, sombra/trozo/3-0/32/sombra, sombra/trozo/3-0/40, sombra/trozo/3-0/40/sombra)
 2. Ejecutar `otro = malloc(16);`
    Se ejecuta `otro = malloc(16);`.
    (programa, programa/2)
-   `otro` recibe 16 bytes en `0x5020 0000 0030`: es el bloque otro2.
-   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/otro, sombra/trozo/2-1, sombra/trozo/2-1/0, sombra/trozo/2-1/0/sombra, sombra/trozo/2-1/8, sombra/trozo/2-1/8/sombra, sombra/trozo/2-1/16, sombra/trozo/2-1/16/sombra, sombra/trozo/2-1/24, sombra/trozo/2-1/24/sombra)
-3. Ejecutar `strcpy(nombre, "estratos");`
-   Se ejecuta `strcpy(nombre, "estratos");`. Se sale del bloque de `nombre`: es un acceso fuera de límites.
+   `otro` recibe 16 bytes en `0x5020 0000 0010`: es el bloque otro2.
+   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/otro, sombra/trozo/2-0, sombra/trozo/2-0/0, sombra/trozo/2-0/0/sombra, sombra/trozo/2-0/8, sombra/trozo/2-0/8/sombra, sombra/trozo/2-0/16, sombra/trozo/2-0/16/sombra, sombra/trozo/2-0/24, sombra/trozo/2-0/24/sombra)
+3. Ejecutar `strcpy(nombre, "capas de tierra y piedra");`
+   Se ejecuta `strcpy(nombre, "capas de tierra y piedra");`. Se sale del bloque de `nombre`: es un acceso fuera de límites.
    (programa, programa/3)
-   Antes de tocar `0x5020 0000 0018` mira su sombra, en `0xa04 7fff 8003`: es zona roja (`fa`). Para el programa y lo llama `heap-buffer-overflow`.
+   Antes de tocar `0x5030 0000 0028` mira su sombra, en `0xa06 7fff 8005`: es zona roja (`fa`). Para el programa y lo llama `heap-buffer-overflow`.
    (sombra)
 
 [programa] El programa: 3 líneas ejecutadas de 8
   Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
-    [programa/1] Línea 1: `nombre = malloc(8);`
+    [programa/1] Línea 1: `nombre = malloc(24);`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
@@ -750,7 +781,7 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/3] Línea 3: `strcpy(nombre, "estratos");`
+    [programa/3] Línea 3: `strcpy(nombre, "capas de tierra y piedra");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.5.7, párr. 9, p. 85
       · Según C: Se sale del bloque
@@ -776,24 +807,54 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Todavía no se ha ejecutado
 [sombra] AddressSanitizer: Avisa y para en la línea 3
-  El compilador añade una comprobación antes de cada acceso. Un byte de sombra dice, por cada ocho de memoria, cuáles se pueden tocar. Antes de tocar `0x5020 0000 0018` mira su sombra, en `0xa04 7fff 8003`: es zona roja (`fa`). Para el programa y lo llama `heap-buffer-overflow`.
+  El compilador añade una comprobación antes de cada acceso. Un byte de sombra dice, por cada ocho de memoria, cuáles se pueden tocar. Antes de tocar `0x5030 0000 0028` mira su sombra, en `0xa06 7fff 8005`: es zona roja (`fa`). Para el programa y lo llama `heap-buffer-overflow`.
   Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
     [sombra/variables] Las variables del programa: 2 variables
       Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/variable/nombre] `nombre`: `0x5020 0000 0010`
+        [sombra/variable/nombre] `nombre`: `0x5030 0000 0010`
+          Es un puntero corriente, sin nada añadido. Lo que sabe ASan está en la sombra.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          → apunta sombra/trozo/3-0. Es la dirección que guarda.
+        [sombra/variable/otro] `otro`: `0x5020 0000 0010`
           Es un puntero corriente, sin nada añadido. Lo que sabe ASan está en la sombra.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
           → apunta sombra/trozo/2-0. Es la dirección que guarda.
-        [sombra/variable/otro] `otro`: `0x5020 0000 0030`
-          Es un puntero corriente, sin nada añadido. Lo que sabe ASan está en la sombra.
-          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          → apunta sombra/trozo/2-1. Es la dirección que guarda.
     [sombra/memoria] La memoria: 2 bloques
       Cada bloque va entre dos zonas rojas.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/trozo/2-0] Bloque nombre1: Vivo
-          Pide 8 bytes y ocupa 32 bytes: lo demás son zonas rojas.
+        [sombra/trozo/3-0] Bloque nombre1: Vivo
+          Pide 24 bytes y ocupa 48 bytes: lo demás son zonas rojas.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+            [sombra/trozo/3-0/0] Zona roja: Prohibida
+              Está para que quien se salga del bloque caiga aquí.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0000`
+            [sombra/trozo/3-0/8] Zona roja: Prohibida
+              Está para que quien se salga del bloque caiga aquí.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0008`
+            [sombra/trozo/3-0/16] Bytes 0 a 7: `be be be be be be be be`
+              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0010`
+              · Como texto: `········`
+            [sombra/trozo/3-0/24] Bytes 8 a 15: `be be be be be be be be`
+              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0018`
+              · Como texto: `········`
+            [sombra/trozo/3-0/32] Bytes 16 a 23: `be be be be be be be be`
+              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0020`
+              · Como texto: `········`
+            [sombra/trozo/3-0/40] Zona roja: Prohibida
+              Está para que quien se salga del bloque caiga aquí.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0028`
+        [sombra/trozo/2-0] Bloque otro2: Vivo
+          Pide 16 bytes y ocupa 32 bytes: lo demás son zonas rojas.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
             [sombra/trozo/2-0/0] Zona roja: Prohibida
               Está para que quien se salga del bloque caiga aquí.
@@ -808,34 +869,44 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
               · Dirección: `0x5020 0000 0010`
               · Como texto: `········`
-            [sombra/trozo/2-0/24] Zona roja: Prohibida
-              Está para que quien se salga del bloque caiga aquí.
+            [sombra/trozo/2-0/24] Bytes 8 a 15: `be be be be be be be be`
+              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
               · Dirección: `0x5020 0000 0018`
-        [sombra/trozo/2-1] Bloque otro2: Vivo
-          Pide 16 bytes y ocupa 32 bytes: lo demás son zonas rojas.
-          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-            [sombra/trozo/2-1/0] Zona roja: Prohibida
-              Está para que quien se salga del bloque caiga aquí.
-              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0020`
-            [sombra/trozo/2-1/8] Zona roja: Prohibida
-              Está para que quien se salga del bloque caiga aquí.
-              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0028`
-            [sombra/trozo/2-1/16] Bytes 0 a 7: `be be be be be be be be`
-              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
-              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0030`
               · Como texto: `········`
-            [sombra/trozo/2-1/24] Bytes 8 a 15: `be be be be be be be be`
-              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
-              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0038`
-              · Como texto: `········`
-    [sombra/bytes] La sombra: 8 bytes
+    [sombra/bytes] La sombra: 10 bytes
       Está en otro sitio de la memoria, y a cada dirección le toca siempre el mismo byte.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+        [sombra/trozo/3-0/0/sombra] Byte de sombra: `fa`
+          Los ocho están prohibidos: no son de ningún bloque.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8000`
+          → describe sombra/trozo/3-0/0. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/8/sombra] Byte de sombra: `fa`
+          Los ocho están prohibidos: no son de ningún bloque.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8001`
+          → describe sombra/trozo/3-0/8. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/16/sombra] Byte de sombra: `00`
+          Los ocho bytes se pueden tocar.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8002`
+          → describe sombra/trozo/3-0/16. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/24/sombra] Byte de sombra: `00`
+          Los ocho bytes se pueden tocar.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8003`
+          → describe sombra/trozo/3-0/24. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/32/sombra] Byte de sombra: `00`
+          Los ocho bytes se pueden tocar.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8004`
+          → describe sombra/trozo/3-0/32. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/40/sombra] Byte de sombra: `fa`
+          Los ocho están prohibidos: no son de ningún bloque.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8005`
+          → describe sombra/trozo/3-0/40. Un byte de sombra dice cómo están ocho bytes.
         [sombra/trozo/2-0/0/sombra] Byte de sombra: `fa`
           Los ocho están prohibidos: no son de ningún bloque.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
@@ -851,31 +922,11 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
           · Su dirección: `0xa04 7fff 8002`
           → describe sombra/trozo/2-0/16. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-0/24/sombra] Byte de sombra: `fa`
-          Los ocho están prohibidos: no son de ningún bloque.
+        [sombra/trozo/2-0/24/sombra] Byte de sombra: `00`
+          Los ocho bytes se pueden tocar.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
           · Su dirección: `0xa04 7fff 8003`
           → describe sombra/trozo/2-0/24. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/0/sombra] Byte de sombra: `fa`
-          Los ocho están prohibidos: no son de ningún bloque.
-          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8004`
-          → describe sombra/trozo/2-1/0. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/8/sombra] Byte de sombra: `fa`
-          Los ocho están prohibidos: no son de ningún bloque.
-          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8005`
-          → describe sombra/trozo/2-1/8. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/16/sombra] Byte de sombra: `00`
-          Los ocho bytes se pueden tocar.
-          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8006`
-          → describe sombra/trozo/2-1/16. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/24/sombra] Byte de sombra: `00`
-          Los ocho bytes se pueden tocar.
-          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8007`
-          → describe sombra/trozo/2-1/24. Un byte de sombra dice cómo están ocho bytes.
     [sombra/cuarentena] La cuarentena: Vacía
       Los bloques liberados esperan aquí. Mientras tanto nadie los recibe, y usarlos es un error que se ve. La de verdad tiene un tope, y cuando se llena salen los más viejos.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
@@ -1671,65 +1722,65 @@ La sombra solo dice cómo está ese sitio ahora. Si ya es de otro bloque, está 
 ## lo-que-nadie-ha-escrito: Lo que nadie ha escrito
 El programa pide `total` y decide con él sin haber escrito nada. Compara lo que encuentra cada uno en ese byte.
 
-¿Quién se da cuenta de que `total[10]` no tiene ningún valor?
+¿Quién se da cuenta de que `total[18]` no tiene ningún valor?
   ( ) Los dos sanitizadores
   ( ) Solo AddressSanitizer
   (x) Solo MemorySanitizer
   ( ) Ninguno
 Sin protección, el programa lee `4`, un resto de la clave que había antes. AddressSanitizer lee el relleno `be` y sigue: el byte es de un bloque vivo, y a él le basta. De los tres, solo MemorySanitizer lleva la cuenta de qué bytes se han escrito.
 
-1. Ejecutar `clave = malloc(16);`
-   Se ejecuta `clave = malloc(16);`.
+1. Ejecutar `clave = malloc(24);`
+   Se ejecuta `clave = malloc(24);`.
    (programa, programa/1)
-   Sin protección. `clave` recibe 16 bytes en el byte 8 del montón: es el bloque clave1.
-   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/clave, nada/trozo/8, nada/trozo/8/cabecera, nada/trozo/8/0, nada/trozo/8/8)
-   AddressSanitizer. `clave` recibe 16 bytes en `0x5020 0000 0010`: es el bloque clave1.
-   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/clave, sombra/trozo/2-0, sombra/trozo/2-0/0, sombra/trozo/2-0/0/sombra, sombra/trozo/2-0/8, sombra/trozo/2-0/8/sombra, sombra/trozo/2-0/16, sombra/trozo/2-0/16/sombra, sombra/trozo/2-0/24, sombra/trozo/2-0/24/sombra)
-   MemorySanitizer. `clave` recibe 16 bytes en `0x7010 0000 0000`: es el bloque clave1.
-   (valores/variables, valores/memoria, valores/variable/clave, valores/trozo/701000000000, valores/trozo/701000000000/0, valores/trozo/701000000000/8)
-2. Ejecutar `strcpy(clave, "gato azul 42");`
-   Se ejecuta `strcpy(clave, "gato azul 42");`.
+   Sin protección. `clave` recibe 24 bytes en el byte 8 del montón: es el bloque clave1.
+   (nada/variables, nada/memoria, nada/sin-cortar, nada/variable/clave, nada/trozo/8, nada/trozo/8/cabecera, nada/trozo/8/0, nada/trozo/8/8, nada/trozo/8/16)
+   AddressSanitizer. `clave` recibe 24 bytes en `0x5030 0000 0010`: es el bloque clave1.
+   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/clave, sombra/trozo/3-0, sombra/trozo/3-0/0, sombra/trozo/3-0/0/sombra, sombra/trozo/3-0/8, sombra/trozo/3-0/8/sombra, sombra/trozo/3-0/16, sombra/trozo/3-0/16/sombra, sombra/trozo/3-0/24, sombra/trozo/3-0/24/sombra, sombra/trozo/3-0/32, sombra/trozo/3-0/32/sombra, sombra/trozo/3-0/40, sombra/trozo/3-0/40/sombra)
+   MemorySanitizer. `clave` recibe 24 bytes en `0x7020 0000 0000`: es el bloque clave1.
+   (valores/variables, valores/memoria, valores/variable/clave, valores/trozo/702000000000, valores/trozo/702000000000/0, valores/trozo/702000000000/8, valores/trozo/702000000000/16)
+2. Ejecutar `strcpy(clave, "gato azul de Lugo 42");`
+   Se ejecuta `strcpy(clave, "gato azul de Lugo 42");`.
    (programa, programa/2)
-   Sin protección. Escribe 13 bytes a partir del byte 0 de `clave`.
-   (nada/trozo/8/0, nada/trozo/8/8)
-   AddressSanitizer. Escribe 13 bytes a partir del byte 0 de `clave`.
-   (sombra/trozo/2-0/16, sombra/trozo/2-0/24)
-   MemorySanitizer. Escribe 13 bytes a partir del byte 0 de `clave`.
-   (valores/trozo/701000000000/0, valores/trozo/701000000000/8)
+   Sin protección. Escribe 21 bytes a partir del byte 0 de `clave`.
+   (nada/trozo/8/0, nada/trozo/8/8, nada/trozo/8/16)
+   AddressSanitizer. Escribe 21 bytes a partir del byte 0 de `clave`.
+   (sombra/trozo/3-0/16, sombra/trozo/3-0/24, sombra/trozo/3-0/32)
+   MemorySanitizer. Escribe 21 bytes a partir del byte 0 de `clave`.
+   (valores/trozo/702000000000/0, valores/trozo/702000000000/8, valores/trozo/702000000000/16)
 3. Ejecutar `free(clave);`
    Se ejecuta `free(clave);`.
    (programa, programa/3)
    Sin protección. El bloque clave1 queda libre, y `clave` sigue guardando lo mismo que antes.
-   (nada/trozo/8, nada/trozo/8/0, nada/listas, nada/listas/16)
+   (nada/trozo/8, nada/trozo/8/0, nada/listas, nada/listas/24)
    AddressSanitizer. El bloque clave1 queda libre, y `clave` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie.
-   (sombra/trozo/2-0, sombra/trozo/2-0/16/sombra, sombra/trozo/2-0/24/sombra, sombra/cuarentena)
+   (sombra/trozo/3-0, sombra/trozo/3-0/16/sombra, sombra/trozo/3-0/24/sombra, sombra/trozo/3-0/32/sombra, sombra/cuarentena)
    MemorySanitizer. El bloque clave1 queda libre, y `clave` sigue guardando lo mismo que antes.
-   (valores/trozo/701000000000, valores/trozo/701000000000/0, valores/trozo/701000000000/8)
-4. Ejecutar `total = malloc(16);`
-   Se ejecuta `total = malloc(16);`.
+   (valores/trozo/702000000000, valores/trozo/702000000000/0, valores/trozo/702000000000/8, valores/trozo/702000000000/16)
+4. Ejecutar `total = malloc(24);`
+   Se ejecuta `total = malloc(24);`.
    (programa, programa/4)
-   Sin protección. `total` recibe 16 bytes en el byte 8 del montón: es el bloque total2. Ahí estuvo antes el bloque clave1.
-   (nada/variables, nada/trozo/8, nada/listas/16, nada/variable/total)
-   AddressSanitizer. `total` recibe 16 bytes en `0x5020 0000 0030`: es el bloque total2.
-   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/total, sombra/trozo/2-1, sombra/trozo/2-1/0, sombra/trozo/2-1/0/sombra, sombra/trozo/2-1/8, sombra/trozo/2-1/8/sombra, sombra/trozo/2-1/16, sombra/trozo/2-1/16/sombra, sombra/trozo/2-1/24, sombra/trozo/2-1/24/sombra)
-   MemorySanitizer. `total` recibe 16 bytes en `0x7010 0000 0000`: es el bloque total2. Ahí estuvo antes el bloque clave1.
-   (valores/variables, valores/trozo/701000000000, valores/variable/total)
-5. Ejecutar `if (total[10]) puts("distinto de cero");`
-   Se ejecuta `if (total[10]) puts("distinto de cero");`. Decide con bytes de `total` en los que nadie ha escrito: es una lectura sin inicializar.
+   Sin protección. `total` recibe 24 bytes en el byte 8 del montón: es el bloque total2. Ahí estuvo antes el bloque clave1.
+   (nada/variables, nada/trozo/8, nada/listas/24, nada/variable/total)
+   AddressSanitizer. `total` recibe 24 bytes en `0x5030 0000 0040`: es el bloque total2.
+   (sombra/variables, sombra/memoria, sombra/bytes, sombra/variable/total, sombra/trozo/3-1, sombra/trozo/3-1/0, sombra/trozo/3-1/0/sombra, sombra/trozo/3-1/8, sombra/trozo/3-1/8/sombra, sombra/trozo/3-1/16, sombra/trozo/3-1/16/sombra, sombra/trozo/3-1/24, sombra/trozo/3-1/24/sombra, sombra/trozo/3-1/32, sombra/trozo/3-1/32/sombra, sombra/trozo/3-1/40, sombra/trozo/3-1/40/sombra)
+   MemorySanitizer. `total` recibe 24 bytes en `0x7020 0000 0000`: es el bloque total2. Ahí estuvo antes el bloque clave1.
+   (valores/variables, valores/trozo/702000000000, valores/variable/total)
+5. Ejecutar `if (total[18]) puts("distinto de cero");`
+   Se ejecuta `if (total[18]) puts("distinto de cero");`. Decide con bytes de `total` en los que nadie ha escrito: es una lectura sin inicializar.
    (programa, programa/5)
    Sin protección. Lee 52.
    ()
    AddressSanitizer. Lee 190.
    ()
-   MemorySanitizer. El byte 10 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
+   MemorySanitizer. El byte 18 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
    (valores)
 6. Ejecutar `free(total);`
    Se ejecuta `free(total);`.
    (programa, programa/6)
    Sin protección. El bloque total2 queda libre, y `total` sigue guardando lo mismo que antes.
-   (nada/trozo/8, nada/listas/16)
+   (nada/trozo/8, nada/listas/24)
    AddressSanitizer. El bloque total2 queda libre, y `total` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie.
-   (sombra/trozo/2-1, sombra/trozo/2-1/16/sombra, sombra/trozo/2-1/24/sombra, sombra/cuarentena)
+   (sombra/trozo/3-1, sombra/trozo/3-1/16/sombra, sombra/trozo/3-1/24/sombra, sombra/trozo/3-1/32/sombra, sombra/cuarentena)
 7. Ejecutar `return 0;`
    Se ejecuta `return 0;`.
    (programa, programa/7)
@@ -1741,11 +1792,11 @@ Sin protección, el programa lee `4`, un resto de la clave que había antes. Add
 [programa] El programa: 7 líneas ejecutadas de 7
   Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
   Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
-    [programa/1] Línea 1: `clave = malloc(16);`
+    [programa/1] Línea 1: `clave = malloc(24);`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/2] Línea 2: `strcpy(clave, "gato azul 42");`
+    [programa/2] Línea 2: `strcpy(clave, "gato azul de Lugo 42");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
@@ -1753,11 +1804,11 @@ Sin protección, el programa lee `4`, un resto de la clave que había antes. Add
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/4] Línea 4: `total = malloc(16);`
+    [programa/4] Línea 4: `total = malloc(24);`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
       · Según C: Está bien
-    [programa/5] Línea 5: `if (total[10]) puts("distinto de cero");`
+    [programa/5] Línea 5: `if (total[18]) puts("distinto de cero");`
       Ya se ha ejecutado.
       Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3.6, párr. 2, p. 366
       · Según C: Lee lo que nadie ha escrito
@@ -1788,27 +1839,31 @@ Sin protección, el programa lee `4`, un resto de la clave que había antes. Add
       Los trozos van seguidos, cada uno con su cabecera delante.
       Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
         [nada/trozo/8] Trozo del byte 8: Libre
-          Mide 16 bytes, sin contar su cabecera.
+          Mide 24 bytes, sin contar su cabecera.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-            [nada/trozo/8/cabecera] Cabecera: 16
+            [nada/trozo/8/cabecera] Cabecera: 24
               Es lo que mide el bloque. `free` lo lee para saber en qué lista ponerlo.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-              · Sus bytes: `10 00 00 00 00 00 00 00`
+              · Sus bytes: `18 00 00 00 00 00 00 00`
             [nada/trozo/8/0] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
               En un bloque libre, aquí guarda el asignador dónde está el siguiente libre. Un cero es que no hay más.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
               · Como texto: `········`
-            [nada/trozo/8/8] Bytes 16 a 23: `6c 20 34 32 00 00 00 00`
+            [nada/trozo/8/8] Bytes 16 a 23: `6c 20 64 65 20 4c 75 67`
               El bloque está libre, y estos bytes siguen como los dejó el último que escribió.
               Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-              · Como texto: `l·42····`
-        [nada/sin-cortar] Sin repartir: 232 bytes
+              · Como texto: `l·de·Lug`
+            [nada/trozo/8/16] Bytes 24 a 31: `6f 20 34 32 00 00 00 00`
+              El bloque está libre, y estos bytes siguen como los dejó el último que escribió.
+              Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
+              · Como texto: `o·42····`
+        [nada/sin-cortar] Sin repartir: 224 bytes
           De aquí se corta un trozo nuevo cuando no hay ninguno libre de ese tamaño.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
     [nada/listas] Las listas de libres: 1 lista
       Hay una por cada tamaño. Aquí solo está el principio: el resto va dentro de los propios bloques libres.
       Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
-        [nada/listas/16] Libres de 16 bytes: Byte 8
+        [nada/listas/24] Libres de 24 bytes: Byte 8
           El último que se libera es el primero que se vuelve a entregar.
           Fuente: 04-paper-1995-wilson-alloc-1995, p. 27-28
           → apunta nada/trozo/8. Es el que se entregará primero.
@@ -1818,131 +1873,172 @@ Sin protección, el programa lee `4`, un resto de la clave que había antes. Add
     [sombra/variables] Las variables del programa: 2 variables
       Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/variable/clave] `clave`: `0x5020 0000 0010`
+        [sombra/variable/clave] `clave`: `0x5030 0000 0010`
           Es un puntero corriente, sin nada añadido. Lo que sabe ASan está en la sombra.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          → apunta sombra/trozo/2-0. Es la dirección que guarda.
-        [sombra/variable/total] `total`: `0x5020 0000 0030`
+          → apunta sombra/trozo/3-0. Es la dirección que guarda.
+        [sombra/variable/total] `total`: `0x5030 0000 0040`
           Es un puntero corriente, sin nada añadido. Lo que sabe ASan está en la sombra.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          → apunta sombra/trozo/2-1. Es la dirección que guarda.
+          → apunta sombra/trozo/3-1. Es la dirección que guarda.
     [sombra/memoria] La memoria: 2 bloques
       Cada bloque va entre dos zonas rojas.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/trozo/2-0] Bloque clave1: En cuarentena
-          Pide 16 bytes y ocupa 32 bytes: lo demás son zonas rojas.
+        [sombra/trozo/3-0] Bloque clave1: En cuarentena
+          Pide 24 bytes y ocupa 48 bytes: lo demás son zonas rojas.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-            [sombra/trozo/2-0/0] Zona roja: Prohibida
+            [sombra/trozo/3-0/0] Zona roja: Prohibida
               Está para que quien se salga del bloque caiga aquí.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0000`
-            [sombra/trozo/2-0/8] Zona roja: Prohibida
+              · Dirección: `0x5030 0000 0000`
+            [sombra/trozo/3-0/8] Zona roja: Prohibida
               Está para que quien se salga del bloque caiga aquí.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0008`
-            [sombra/trozo/2-0/16] Bytes 0 a 7: `67 61 74 6f 20 61 7a 75`
+              · Dirección: `0x5030 0000 0008`
+            [sombra/trozo/3-0/16] Bytes 0 a 7: `67 61 74 6f 20 61 7a 75`
               Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0010`
+              · Dirección: `0x5030 0000 0010`
               · Como texto: `gato·azu`
-            [sombra/trozo/2-0/24] Bytes 8 a 15: `6c 20 34 32 00 be be be`
+            [sombra/trozo/3-0/24] Bytes 8 a 15: `6c 20 64 65 20 4c 75 67`
               Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0018`
-              · Como texto: `l·42····`
-        [sombra/trozo/2-1] Bloque total2: En cuarentena
-          Pide 16 bytes y ocupa 32 bytes: lo demás son zonas rojas.
+              · Dirección: `0x5030 0000 0018`
+              · Como texto: `l·de·Lug`
+            [sombra/trozo/3-0/32] Bytes 16 a 23: `6f 20 34 32 00 be be be`
+              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0020`
+              · Como texto: `o·42····`
+            [sombra/trozo/3-0/40] Zona roja: Prohibida
+              Está para que quien se salga del bloque caiga aquí.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0028`
+        [sombra/trozo/3-1] Bloque total2: En cuarentena
+          Pide 24 bytes y ocupa 48 bytes: lo demás son zonas rojas.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-            [sombra/trozo/2-1/0] Zona roja: Prohibida
+            [sombra/trozo/3-1/0] Zona roja: Prohibida
               Está para que quien se salga del bloque caiga aquí.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0020`
-            [sombra/trozo/2-1/8] Zona roja: Prohibida
+              · Dirección: `0x5030 0000 0030`
+            [sombra/trozo/3-1/8] Zona roja: Prohibida
               Está para que quien se salga del bloque caiga aquí.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0028`
-            [sombra/trozo/2-1/16] Bytes 0 a 7: `be be be be be be be be`
+              · Dirección: `0x5030 0000 0038`
+            [sombra/trozo/3-1/16] Bytes 0 a 7: `be be be be be be be be`
               Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0030`
+              · Dirección: `0x5030 0000 0040`
               · Como texto: `········`
-            [sombra/trozo/2-1/24] Bytes 8 a 15: `be be be be be be be be`
+            [sombra/trozo/3-1/24] Bytes 8 a 15: `be be be be be be be be`
               Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
               Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-              · Dirección: `0x5020 0000 0038`
+              · Dirección: `0x5030 0000 0048`
               · Como texto: `········`
-    [sombra/bytes] La sombra: 8 bytes
+            [sombra/trozo/3-1/32] Bytes 16 a 23: `be be be be be be be be`
+              Datos del programa. ASan llena de `be` lo que se acaba de pedir, para que se note si nadie ha escrito.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0050`
+              · Como texto: `········`
+            [sombra/trozo/3-1/40] Zona roja: Prohibida
+              Está para que quien se salga del bloque caiga aquí.
+              Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+              · Dirección: `0x5030 0000 0058`
+    [sombra/bytes] La sombra: 12 bytes
       Está en otro sitio de la memoria, y a cada dirección le toca siempre el mismo byte.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-        [sombra/trozo/2-0/0/sombra] Byte de sombra: `fa`
+        [sombra/trozo/3-0/0/sombra] Byte de sombra: `fa`
           Los ocho están prohibidos: no son de ningún bloque.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8000`
-          → describe sombra/trozo/2-0/0. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-0/8/sombra] Byte de sombra: `fa`
+          · Su dirección: `0xa06 7fff 8000`
+          → describe sombra/trozo/3-0/0. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/8/sombra] Byte de sombra: `fa`
           Los ocho están prohibidos: no son de ningún bloque.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8001`
-          → describe sombra/trozo/2-0/8. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-0/16/sombra] Byte de sombra: `fd`
+          · Su dirección: `0xa06 7fff 8001`
+          → describe sombra/trozo/3-0/8. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/16/sombra] Byte de sombra: `fd`
           Los ocho son de un bloque liberado que está en cuarentena.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8002`
-          → describe sombra/trozo/2-0/16. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-0/24/sombra] Byte de sombra: `fd`
+          · Su dirección: `0xa06 7fff 8002`
+          → describe sombra/trozo/3-0/16. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/24/sombra] Byte de sombra: `fd`
           Los ocho son de un bloque liberado que está en cuarentena.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8003`
-          → describe sombra/trozo/2-0/24. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/0/sombra] Byte de sombra: `fa`
+          · Su dirección: `0xa06 7fff 8003`
+          → describe sombra/trozo/3-0/24. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/32/sombra] Byte de sombra: `fd`
+          Los ocho son de un bloque liberado que está en cuarentena.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8004`
+          → describe sombra/trozo/3-0/32. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-0/40/sombra] Byte de sombra: `fa`
           Los ocho están prohibidos: no son de ningún bloque.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8004`
-          → describe sombra/trozo/2-1/0. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/8/sombra] Byte de sombra: `fa`
+          · Su dirección: `0xa06 7fff 8005`
+          → describe sombra/trozo/3-0/40. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-1/0/sombra] Byte de sombra: `fa`
           Los ocho están prohibidos: no son de ningún bloque.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8005`
-          → describe sombra/trozo/2-1/8. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/16/sombra] Byte de sombra: `fd`
+          · Su dirección: `0xa06 7fff 8006`
+          → describe sombra/trozo/3-1/0. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-1/8/sombra] Byte de sombra: `fa`
+          Los ocho están prohibidos: no son de ningún bloque.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 8007`
+          → describe sombra/trozo/3-1/8. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-1/16/sombra] Byte de sombra: `fd`
           Los ocho son de un bloque liberado que está en cuarentena.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8006`
-          → describe sombra/trozo/2-1/16. Un byte de sombra dice cómo están ocho bytes.
-        [sombra/trozo/2-1/24/sombra] Byte de sombra: `fd`
+          · Su dirección: `0xa06 7fff 8008`
+          → describe sombra/trozo/3-1/16. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-1/24/sombra] Byte de sombra: `fd`
           Los ocho son de un bloque liberado que está en cuarentena.
           Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-          · Su dirección: `0xa04 7fff 8007`
-          → describe sombra/trozo/2-1/24. Un byte de sombra dice cómo están ocho bytes.
+          · Su dirección: `0xa06 7fff 8009`
+          → describe sombra/trozo/3-1/24. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-1/32/sombra] Byte de sombra: `fd`
+          Los ocho son de un bloque liberado que está en cuarentena.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 800a`
+          → describe sombra/trozo/3-1/32. Un byte de sombra dice cómo están ocho bytes.
+        [sombra/trozo/3-1/40/sombra] Byte de sombra: `fa`
+          Los ocho están prohibidos: no son de ningún bloque.
+          Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
+          · Su dirección: `0xa06 7fff 800b`
+          → describe sombra/trozo/3-1/40. Un byte de sombra dice cómo están ocho bytes.
     [sombra/cuarentena] La cuarentena: clave1 y total2
       Los bloques liberados esperan aquí. Mientras tanto nadie los recibe, y usarlos es un error que se ve. La de verdad tiene un tope, y cuando se llena salen los más viejos.
       Fuente: 04-paper-2012-serebryany-asan-2012, §3.1, p. 3
-      → posee sombra/trozo/2-0. No se puede volver a entregar todavía.
-      → posee sombra/trozo/2-1. No se puede volver a entregar todavía.
+      → posee sombra/trozo/3-0. No se puede volver a entregar todavía.
+      → posee sombra/trozo/3-1. No se puede volver a entregar todavía.
 [valores] MemorySanitizer: Avisa y para en la línea 5
-  Lleva apuntado qué bytes tienen un valor, y solo avisa cuando el programa decide algo con uno que no lo tiene. El byte 10 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
+  Lleva apuntado qué bytes tienen un valor, y solo avisa cuando el programa decide algo con uno que no lo tiene. El byte 18 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
   Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
     [valores/variables] Las variables del programa: 2 variables
       Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
       Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
-        [valores/variable/clave] `clave`: `0x7010 0000 0000`
+        [valores/variable/clave] `clave`: `0x7020 0000 0000`
           Es un puntero corriente.
           Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
-          → apunta valores/trozo/701000000000. Es la dirección que guarda.
-        [valores/variable/total] `total`: `0x7010 0000 0000`
+          → apunta valores/trozo/702000000000. Es la dirección que guarda.
+        [valores/variable/total] `total`: `0x7020 0000 0000`
           Es un puntero corriente.
           Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
-          → apunta valores/trozo/701000000000. Es la dirección que guarda.
+          → apunta valores/trozo/702000000000. Es la dirección que guarda.
     [valores/memoria] La memoria: 1 trozo
       Sin zonas rojas ni cuarentena: un trozo liberado vuelve a salir enseguida.
       Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
-        [valores/trozo/701000000000] Trozo en `0x7010 0000 0000`: Es de total2
+        [valores/trozo/702000000000] Trozo en `0x7020 0000 0000`: Es de total2
           A cada byte le toca otro de sombra, en otra zona de la memoria, que dice cuáles de sus bits tienen valor.
           Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
-            [valores/trozo/701000000000/0] Bytes 0 a 7: `·· ·· ·· ·· ·· ·· ·· ··`
+            [valores/trozo/702000000000/0] Bytes 0 a 7: `·· ·· ·· ·· ·· ·· ·· ··`
               Los que están marcados con puntos no tienen valor: 8 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
               Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
-            [valores/trozo/701000000000/8] Bytes 8 a 15: `·· ·· ·· ·· ·· ·· ·· ··`
+            [valores/trozo/702000000000/8] Bytes 8 a 15: `·· ·· ·· ·· ·· ·· ·· ··`
+              Los que están marcados con puntos no tienen valor: 8 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
+              Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+            [valores/trozo/702000000000/16] Bytes 16 a 23: `·· ·· ·· ·· ·· ·· ·· ··`
               Los que están marcados con puntos no tienen valor: 8 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
               Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
 
@@ -3390,7 +3486,7 @@ El mismo programa, con tres errores, ejecutado de cinco maneras. Apunta en qué 
   (x) Una
   ( ) Dos
   ( ) Las cuatro
-Los errores están en las líneas 3, 5 y 7. El primero, decidir con un byte sin valor, solo lo ve MemorySanitizer. Los handles no miran si un acceso se sale de su casilla, y sin protección el programa llega hasta el final.
+Los errores están en las líneas 3, 5 y 7. El primero, decidir con un byte sin valor, lo ve MemorySanitizer y ninguna otra de las cuatro. Los handles no miran si un acceso se sale de su casilla, y sin protección el programa llega hasta el final.
 
 1. Ejecutar `a = malloc(16);`
    Se ejecuta `a = malloc(16);`.

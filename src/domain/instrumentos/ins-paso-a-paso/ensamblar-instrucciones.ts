@@ -110,6 +110,11 @@ type DeModrm = EnRegistro | MemoriaEscrita;
 const esDeModrm = (operando: OperandoEscrito): operando is DeModrm =>
   operando.tipo === 'registro' || operando.tipo === 'memoria';
 
+const enBytes = (ancho: Ancho): string => (ancho === 1 ? '1 byte' : `${ancho} bytes`);
+const noMide = (registro: EnRegistro, ancho: Ancho): { readonly error: string } => ({
+  error: `%${nombreDeRegistro(registro)} no tiene ${enBytes(ancho)}.`,
+});
+
 /** Una cuenta con destino y origen, ya con su tamaño. */
 interface Pareja {
   readonly ancho: Ancho;
@@ -167,7 +172,7 @@ function copiar(pareja: Pareja): Leido<Forma> {
     return forma({ grande: true, codigo: [0xb8], enElCodigo: destino, inmediato: { valor, bytes: 8 } });
   }
   if (ancho === 8 ? !cabe(valor, 32) : !cabenSusBits(valor, 8 * ancho)) {
-    return { error: `${valor} no cabe en ${ancho === 8 ? 'los 32 bits que admite mov' : `${ancho} bytes`}.` };
+    return { error: `${valor} no cabe en ${ancho === 8 ? 'los 32 bits que admite mov' : enBytes(ancho)}.` };
   }
   if (destino.tipo === 'registro' && ancho !== 8) {
     return forma(conAncho(ancho), {
@@ -271,13 +276,14 @@ function extender(
       error: 'El destino tiene que ser un registro, y el origen un registro o un sitio de la memoria.',
     };
   }
-  const modrm = { reg: a, rm: desde };
-  if (origen === 4) {
-    return signo && destino === 8
-      ? forma({ grande: true, codigo: [0x63], modrm })
-      : { error: 'Para copiar 32 bits rellenando con ceros basta movl: ya borra la mitad de arriba.' };
+  if (origen === 4 && !(signo && destino === 8)) {
+    return { error: 'Para copiar 32 bits rellenando con ceros basta movl: ya borra la mitad de arriba.' };
   }
   if (origen >= destino) return { error: 'El destino tiene que ser mayor que el origen.' };
+  if (desde.tipo === 'registro' && desde.ancho !== origen) return noMide(desde, origen);
+  if (a.ancho !== destino) return noMide(a, destino);
+  const modrm = { reg: a, rm: desde };
+  if (origen === 4) return forma({ grande: true, codigo: [0x63], modrm });
   return forma(conAncho(destino), {
     codigo: [0x0f, (signo ? 0xbe : 0xb6) + (origen === 2 ? 1 : 0)],
     modrm,
@@ -295,9 +301,7 @@ function tamanoDe(letra: Ancho | null, operandos: readonly OperandoEscrito[], no
     };
   }
   const distinto = registros.find((uno) => uno.ancho !== ancho);
-  return distinto === undefined
-    ? { valor: ancho }
-    : { error: `%${nombreDeRegistro(distinto)} no tiene ${ancho === 1 ? '1 byte' : `${ancho} bytes`}.` };
+  return distinto === undefined ? { valor: ancho } : noMide(distinto, ancho);
 }
 
 const CON_TAMANO = new Set([
@@ -358,6 +362,12 @@ function saltar(nombre: string, operandos: readonly OperandoEscrito[]): Leido<Fo
   if (a.tipo === 'etiqueta') {
     const { nombre: etiqueta } = a;
     if (llama) return { valor: { corto: null, largo: [0xe8], etiqueta } };
+    if (nombre === 'jmpq') {
+      return {
+        error:
+          'jmpq va a la dirección que haya en un sitio, con un asterisco. A una etiqueta se salta con jmp.',
+      };
+    }
     return condicion < 0
       ? { valor: { corto: [0xeb], largo: [0xe9], etiqueta } }
       : { valor: { corto: [0x70 + condicion], largo: [0x0f, 0x80 + condicion], etiqueta } };

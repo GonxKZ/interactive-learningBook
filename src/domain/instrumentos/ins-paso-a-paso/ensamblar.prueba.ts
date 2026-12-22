@@ -86,6 +86,19 @@ describe('ensamblar', () => {
     ['movq , %rax', 'Falta un operando.'],
     ['movq a, a\na: ret', 'Una instrucción no puede tener dos operandos en la memoria.'],
     ['movq nada, %rax', 'No hay ninguna etiqueta «nada».'],
+    // GNU tampoco admite estas, y con otro registro serían otra instrucción.
+    ['movsbq %al, %ebx', '%ebx no tiene 8 bytes.'],
+    ['movzbl %ax, %ebx', '%ax no tiene 1 byte.'],
+    ['movslq %rax, %rbx', '%rax no tiene 4 bytes.'],
+    ['movslq %eax, %ebx', '%ebx no tiene 8 bytes.'],
+    ['movswl (%rcx), %bx', '%bx no tiene 4 bytes.'],
+    [
+      'fin: jmpq fin',
+      'jmpq va a la dirección que haya en un sitio, con un asterisco. A una etiqueta se salta con jmp.',
+    ],
+    ['movb $300, %bl', '300 no cabe en 1 byte.'],
+    ['movw $70000, %bx', '70000 no cabe en 2 bytes.'],
+    ['movq $4294967296, (%rax)', '4294967296 no cabe en los 32 bits que admite mov.'],
   ])('explica qué hay mal en «%s»', (texto, motivo) => {
     const ensamblado = ensamblar(texto, 0);
     expect(ensamblado.tipo === 'con-errores' ? ensamblado.errores.map((uno) => uno.motivo) : []).toEqual([

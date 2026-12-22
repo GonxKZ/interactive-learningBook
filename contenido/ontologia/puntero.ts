@@ -28,7 +28,7 @@ export default definirTermino({
       como: 'Los de C, y además clases como `std::unique_ptr`, que guardan un puntero y se ocupan de liberar el objeto.',
     },
     java: {
-      como: 'La especificación dice que una referencia es un puntero a un objeto. No se le puede sumar nada ni convertirla en un número.',
+      como: 'La especificación dice que una referencia es un puntero a un objeto. No se le puede sumar 1 para pasar al objeto de al lado, ni convertirla en un número.',
     },
     python: {
       como: 'No se ven en el lenguaje. En CPython, cada nombre es por dentro un puntero a un objeto.',

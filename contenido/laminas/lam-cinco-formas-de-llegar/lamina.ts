@@ -16,7 +16,8 @@ const memoria: readonly Pieza[] = [
     porQue: 'Se quedó pequeño al llegar la quinta partícula.',
     sinElla: 'Las cuatro primeras partículas no habrían tenido dónde estar.',
     detalle: [
-      'Liberar no borra. Lo que había sigue escrito hasta que alguien ponga otra cosa encima.',
+      'Liberar no borra, pero `free` apunta sus datos en el trozo. En glibc ocupan los 16 primeros bytes, donde estaban `a` y `b`.',
+      '`c` y `d` siguen escritas hasta que alguien ponga otra cosa encima.',
       'Otra parte del programa puede recibir estas mismas casillas la próxima vez que pida memoria.',
     ],
     cita: c23('§6.2.4, párr. 2'),
@@ -87,7 +88,7 @@ const maneras: readonly Pieza[] = [
     categoria: 'norma',
     termino: 'puntero',
     queEs: 'La misma dirección, con un tipo y con un trozo de memoria del que ha salido.',
-    porQue: 'Se sigue directamente, sin preguntar a nadie. Es la manera más rápida de volver.',
+    porQue: 'Se sigue directamente, sin preguntar a nadie. Ninguna otra manera es más rápida.',
     capitulo: 'procedencia-de-punteros',
   },
   {
@@ -180,7 +181,7 @@ const maneras: readonly Pieza[] = [
     queEs: 'Una fila por partícula. Cada una dice en qué casilla está ahora y qué generación es.',
     porQue: 'Es el único sitio que hay que corregir cuando una partícula se mueve.',
     sinElla: 'Nadie sabría a qué partícula se refiere un handle.',
-    detalle: ['Cada acceso con un handle pasa por aquí, y eso cuesta una lectura más.'],
+    detalle: ['Cada acceso con un handle pasa por aquí antes de ir a la partícula.'],
   },
   {
     id: 'fila',

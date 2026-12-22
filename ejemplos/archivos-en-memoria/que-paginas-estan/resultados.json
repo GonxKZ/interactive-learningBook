@@ -1,0 +1,37 @@
+{
+  "id": "archivos-en-memoria/que-paginas-estan",
+  "huella": "074e3ed92ee4ce18375eced59aa768cb2daf71cd5d990c83533646e508f058b1",
+  "huellas": {
+    "manifiesto": "038b1397eacb5d21ad53abde41c7fead7725541d679ccacdf944413ec233d3ed",
+    "archivos": [
+      {
+        "nombre": "mapa.c",
+        "huella": "ec152659b7dc8dac0faa0cdc5797e8f310b10b527a87a676443434557b3615e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:13:30.511Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "preparar",
+      "orden": "stat -f -c %T . && head -c 1M /dev/urandom > datos && sync datos && dd of=datos oflag=nocache conv=notrunc count=0 status=none && fincore -n datos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2/ext3\n   0B 0    1M datos\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O1 mapa.c -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0 ####............................................................\n 1 ############....................................................\n 2 ############....................................................\n 3 ############....................................................\n 4 ################................................................\n 5 ################................................................\n50 ################..................................#.............\n",
+      "errores": ""
+    }
+  ]
+}

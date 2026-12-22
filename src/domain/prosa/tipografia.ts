@@ -163,6 +163,8 @@ function enMayusculas(texto: string): boolean {
       FUNCIONALES.has(palabra.toLowerCase()) &&
       MAYUSCULA.test(palabra) &&
       MAYUSCULA.test(anterior.palabra) &&
+      // Una letra sola puede ser un nombre: «Una O exclusiva», «La Y lógica». En «Unix Y Linux» no lo es.
+      (palabra.length > 1 || MAYUSCULA.test(lista[indice + 2]?.palabra ?? '')) &&
       !PUNTUACION_QUE_REINICIA.test(texto.slice(anterior.fin, inicio))
     );
   });

@@ -214,6 +214,8 @@ describe('títulos en mayúsculas', () => {
         titulo(2, 'Memoria: La pila'),
         titulo(2, 'Memoria Virtual'),
         titulo(2, 'El *Network File System* de Sun'),
+        titulo(2, 'Una O exclusiva con cuatro NAND'),
+        titulo(2, 'La Y'),
         parrafo('Cómo Funciona La Memoria Virtual'),
       ),
     ).toEqual([]);

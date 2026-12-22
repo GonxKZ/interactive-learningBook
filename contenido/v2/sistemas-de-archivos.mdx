@@ -15,8 +15,8 @@ Las primeras líneas preparan una carpeta `raiz` con lo que irá en el disco. `e
   paso="buscar"
 >
   <Opcion>Pegado al contenido, justo delante, como una etiqueta</Opcion>
-  <Opcion>En ninguna parte, porque el nombre no se guarda en el disco</Opcion>
   <Opcion salida="45088:nota.txt">Lejos del contenido, en otro trozo del disco</Opcion>
+  <Opcion>En ninguna parte, porque el nombre no se guarda en el disco</Opcion>
   <Respuesta>
 
 <Salida ejemplo="sistemas-de-archivos/disco-de-64-bloques" paso="buscar" />
@@ -124,9 +124,9 @@ El inodo es el mismo y dice que tiene dos nombres. A cada uno se le llama **enla
   ejemplo="sistemas-de-archivos/dos-nombres"
   paso="rm"
 >
-  <Opcion>Falla, porque se ha borrado el archivo al que llevaba</Opcion>
-  <Opcion>Sale vacío, porque el nombre sigue pero los datos no</Opcion>
   <Opcion salida="nombres 1">Sale el contenido entero, como si nada</Opcion>
+  <Opcion>Sale vacío, porque el nombre sigue pero los datos no</Opcion>
+  <Opcion>Falla, porque se ha borrado el archivo al que llevaba</Opcion>
   <Respuesta>
 
 <Salida ejemplo="sistemas-de-archivos/dos-nombres" paso="rm" />
@@ -188,9 +188,9 @@ La posición pertenece a la entrada. Este programa abre dos veces el mismo archi
   ejemplo="sistemas-de-archivos/misma-posicion"
   paso="ejecutar"
 >
-  <Opcion>La `a` a los dos, porque cada descriptor empieza por el principio</Opcion>
-  <Opcion>La `c` y la `d`, porque el archivo es el mismo</Opcion>
   <Opcion salida={'b lee a\nc lee c'}>La `a` a `b`, y la `c` a `c`</Opcion>
+  <Opcion>La `c` y la `d`, porque el archivo es el mismo</Opcion>
+  <Opcion>La `a` a los dos, porque cada descriptor empieza por el principio</Opcion>
   <Respuesta>
 
 <Salida ejemplo="sistemas-de-archivos/misma-posicion" paso="ejecutar" />
@@ -419,9 +419,9 @@ Todo lo que has visto es de ext2 y de sus descendientes. Un lápiz USB puede lle
   ejemplo="sistemas-de-archivos/mismo-read"
   paso="leer"
 >
-  <Opcion>Lo que mide esa línea</Opcion>
-  <Opcion>4096 bytes, un bloque</Opcion>
   <Opcion salida={'/proc/version\n  tamaño según el inodo: 0;'}>Cero</Opcion>
+  <Opcion>4096 bytes, un bloque</Opcion>
+  <Opcion>Lo que mide esa línea</Opcion>
   <Respuesta>
 
 <Salida ejemplo="sistemas-de-archivos/mismo-read" paso="leer" />

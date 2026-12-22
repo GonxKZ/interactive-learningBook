@@ -1,0 +1,161 @@
+Apuntar el tipo de `RADIO`
+  Apunta que `RADIO` es `Num`.
+Apuntar el tipo de `LADO`
+  Apunta que `LADO` es `Num`.
+Apuntar el tipo de `escribe`
+  Apunta que `escribe` es `fn(Texto)`.
+Apuntar el tipo de `raiz`
+  Apunta que `raiz` es `fn(Num) -> Num`.
+Apuntar el tipo de `suelo`
+  Apunta que `suelo` es `fn(Num) -> Num`.
+Apuntar el tipo de `num`
+  Apunta que `num` es `fn(Ent) -> Num`.
+Apuntar el tipo de `ent`
+  Apunta que `ent` es `fn(Num) -> Ent`.
+Entrar en `sea a = 1 + 2.0;`
+  Entra en `sea a = 1 + 2.0;`.
+Entrar en `1 + 2.0`
+  Entra en `1 + 2.0`.
+Entrar en `1`
+  Entra en `1`.
+Aplicar la regla de entero a `1`
+  Regla de entero: `1` es `Ent`.
+Entrar en `2.0`
+  Entra en `2.0`.
+Aplicar la regla de real a `2.0`
+  Regla de real: `2.0` es `Num`.
+Avisar de un error
+  `+` no puede con un `Ent` y un `Num`.
+Aplicar la regla de aritmética a `1 + 2.0`
+  La regla de aritmética no se puede aplicar a `1 + 2.0`. Falla esto: los dos lados son del mismo tipo.
+Apuntar el tipo de `a`
+  Apunta que `a` es `?`.
+Aplicar la regla de declaración a `sea a = 1 + 2.0;`
+  La regla de declaración no se puede aplicar a `sea a = 1 + 2.0;`. Falla esto: `1 + 2.0` ya tiene un error.
+Entrar en `fn f(b: Ent) -> Num { var c = -b; devue…`
+  Entra en `fn f(b: Ent) -> Num { var c = -b; devue…`.
+Apuntar el tipo de `b`
+  Apunta que `b` es `Ent`.
+Entrar en `var c = -b;`
+  Entra en `var c = -b;`.
+Entrar en `-b`
+  Entra en `-b`.
+Entrar en `b`
+  Entra en `b`.
+Aplicar la regla de nombre a `b`
+  Regla de nombre: `b` es `Ent`.
+Aplicar la regla de cambio de signo a `-b`
+  Regla de cambio de signo: `-b` es `Ent`.
+Apuntar el tipo de `c`
+  Apunta que `c` es `Ent`.
+Aplicar la regla de declaración que cambia a `var c = -b;`
+  Regla de declaración que cambia: `var c = -b;` está bien.
+Entrar en `devuelve c;`
+  Entra en `devuelve c;`.
+Entrar en `c`
+  Entra en `c`.
+Aplicar la regla de nombre a `c`
+  Regla de nombre: `c` es `Ent`.
+Avisar de un error
+  Lo que devuelve esta función es `Num` y esto es `Ent`.
+Aplicar la regla de devolución a `devuelve c;`
+  La regla de devolución no se puede aplicar a `devuelve c;`. Falla esto: `c` es `Ent`, y aquí va `Num`.
+Aplicar la regla de función a `fn f(b: Ent) -> Num { var c = -b; devue…`
+  Regla de función: `fn f(b: Ent) -> Num { var c = -b; devue…` es `fn(Ent) -> Num`.
+Apuntar el tipo de `f`
+  Apunta que `f` es `fn(Ent) -> Num`.
+
+--- Tras el paso 12
+conocidos: Nombres con su tipo = 7
+  Lo que el comprobador sabe hasta ahora. En los libros esta lista se llama Γ, gamma.
+    conocido-1: Nombre `RADIO` = `Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-2: Nombre `LADO` = `Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-3: Nombre `escribe` = `fn(Texto)`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-4: Nombre `raiz` = `fn(Num) -> Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-5: Nombre `suelo` = `fn(Num) -> Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-6: Nombre `num` = `fn(Ent) -> Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-7: Nombre `ent` = `fn(Num) -> Ent`
+      Cada vez que aparezca este nombre tendrá este tipo.
+espera-4: Trozo por comprobar = `sea a = 1 + 2.0;`
+  Se ha entrado en él, y espera a que se comprueben sus partes.
+  espera -> espera-3: Es una de sus partes.
+espera-3: Trozo por comprobar = `1 + 2.0`
+  Se ha entrado en él, y espera a que se comprueben sus partes.
+  espera -> espera-2: Es una de sus partes.
+espera-2: Trozo por comprobar = `2.0`
+  Se ha entrado en él, y espera a que se comprueben sus partes.
+juicio-1: Regla de entero = `Ent`
+  Un número sin punto es `Ent`. Aquí se mira `1`.
+  [empieza en: línea 1, columna 9]
+
+--- Al final
+conocidos: Nombres con su tipo = 11
+  Lo que el comprobador sabe hasta ahora. En los libros esta lista se llama Γ, gamma.
+    conocido-1: Nombre `RADIO` = `Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-2: Nombre `LADO` = `Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-3: Nombre `escribe` = `fn(Texto)`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-4: Nombre `raiz` = `fn(Num) -> Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-5: Nombre `suelo` = `fn(Num) -> Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-6: Nombre `num` = `fn(Ent) -> Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-7: Nombre `ent` = `fn(Num) -> Ent`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-8: Nombre `a` = `?`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-9: Nombre `b` = `Ent`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-10: Nombre `c` = `Ent`
+      Cada vez que aparezca este nombre tendrá este tipo.
+    conocido-11: Nombre `f` = `fn(Ent) -> Num`
+      Cada vez que aparezca este nombre tendrá este tipo.
+juicio-1: Regla de entero = `Ent`
+  Un número sin punto es `Ent`. Aquí se mira `1`.
+  [empieza en: línea 1, columna 9]
+juicio-2: Regla de real = `Num`
+  Un número con punto es `Num`. Aquí se mira `2.0`.
+  [empieza en: línea 1, columna 13]
+juicio-3: Regla de aritmética = no se puede aplicar
+  Los dos lados son `Ent`, o los dos son `Num`, y el resultado es del mismo tipo. Aquí se mira `1 + 2.0`.
+  [empieza en: línea 1, columna 9]
+  necesita -> juicio-1: De ahí sale que `1` es `Ent`.
+  necesita -> juicio-2: De ahí sale que `2.0` es `Num`.
+juicio-4: Regla de declaración = no se puede aplicar
+  La variable queda apuntada con el tipo de su valor. Si lleva un tipo escrito, es el mismo. Aquí se mira `sea a = 1 + 2.0;`.
+  [empieza en: línea 1, columna 1]
+  necesita -> juicio-3: De ahí sale que `1 + 2.0` ya tiene un error.
+juicio-8: Regla de nombre = `Ent`
+  Un nombre tiene el tipo con el que se declaró. Aquí se mira `b`.
+  [empieza en: línea 1, columna 49]
+juicio-9: Regla de cambio de signo = `Ent`
+  El `-` delante de un número da otro del mismo tipo. Aquí se mira `-b`.
+  [empieza en: línea 1, columna 48]
+  necesita -> juicio-8: De ahí sale que `b` es `Ent`.
+juicio-10: Regla de declaración que cambia = está bien
+  Como `sea`, y además su tipo no puede llevar funciones dentro. Aquí se mira `var c = -b;`.
+  [empieza en: línea 1, columna 40]
+  necesita -> juicio-9: De ahí sale que `-b` es `Ent`.
+juicio-11: Regla de nombre = `Ent`
+  Un nombre tiene el tipo con el que se declaró. Aquí se mira `c`.
+  [empieza en: línea 1, columna 61]
+juicio-12: Regla de devolución = no se puede aplicar
+  Se devuelve un valor del tipo que promete la función. Aquí se mira `devuelve c;`.
+  [empieza en: línea 1, columna 52]
+  necesita -> juicio-11: De ahí sale que `c` es `Ent`, y aquí va `Num`.
+juicio-14: Regla de función = `fn(Ent) -> Num`
+  Con los parámetros apuntados, el cuerpo devuelve por todos los caminos lo que se ha prometido. Aquí se mira `fn f(b: Ent) -> Num { var c = -b; devue…`.
+  [empieza en: línea 1, columna 18]
+error-0: Error en la línea 1, columna 9 = `+` no puede con un `Ent` y un `Num`.
+  L no pasa un `Ent` a `Num` por su cuenta, porque un entero de más de 53 bits puede perder cifras al convertirse. Escribe `1.0`, que ya es un `Num`.
+error-1: Error en la línea 1, columna 61 = Lo que devuelve esta función es `Num` y esto es `Ent`.
+  Lo dice su cabecera, detrás de `->`. Conviértelo con `num(…)`.

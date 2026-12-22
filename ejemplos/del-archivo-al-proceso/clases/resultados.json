@@ -1,0 +1,30 @@
+{
+  "id": "del-archivo-al-proceso/clases",
+  "huella": "e0a588b3571ac281be3e98dcbc63b3c64c5843812a5f8a64f71102f149585712",
+  "huellas": {
+    "manifiesto": "3461bbb534a88c303593bcb3e6ac2bfd7a48f375b4e6573e129c6254dd863d1c",
+    "archivos": [
+      {
+        "nombre": "clases.c",
+        "huella": "dc1b43d005a0f1ed42634b5a69147a3301126f196dcdf53bd3b1f91823b653ae"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:05.797Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "simbolos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -c clases.c && nm -f sysv clases.o | grep -v UND",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\n\nSymbols from clases.o:\n\nName                  Value           Class        Type         Size             Line  Section\n\ncero                |0000000000000000|   B  |            OBJECT|0000000000000004|     |.bss\ncontador            |0000000000000000|   D  |            OBJECT|0000000000000004|     |.data\nmia                 |0000000000000000|   D  |               TLS|0000000000000004|     |.tdata\nmia_cero            |0000000000000000|   B  |               TLS|0000000000000004|     |.tbss\npaso.1              |0000000000000004|   d  |            OBJECT|0000000000000004|     |.data\nsiete               |0000000000000000|   R  |            OBJECT|0000000000000004|     |.rodata\nsumar               |0000000000000000|   T  |              FUNC|0000000000000060|     |.text\nveces.0             |0000000000000004|   b  |            OBJECT|0000000000000004|     |.bss\n",
+      "errores": ""
+    }
+  ]
+}

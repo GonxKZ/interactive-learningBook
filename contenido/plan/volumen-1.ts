@@ -1371,7 +1371,7 @@ const bytesYTexto = planificar({
     {
       id: 'secuencias-invalidas',
       compromiso:
-        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `C0 80`, y qué problemas trae aceptarlas.',
+        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `c0 ae`, y qué problemas trae aceptarlas.',
     },
     {
       id: 'longitud-y-normalizacion',
@@ -1423,6 +1423,13 @@ const bytesYTexto = planificar({
     'pike-thompson-1993-utf8-plan9',
     'pike-2003-utf8-history',
     'yergeau-2003-rfc3629-utf8',
+    'carter-2019-pc-assembly-language',
+    '05-1975-ritchie-c-reference-manual',
+    'slotin-2022-alg-07_alignment',
+    '09-2026-jls27',
+    '09-2017-jep-254-compact-strings',
+    '16_esp_2026_protobuf_binary_wire_encoding',
+    '06-2026-gcc-using-gnu-compiler-collection',
   ],
 });
 
@@ -3247,7 +3254,7 @@ const interrupciones = planificar({
     {
       id: 'sumas-que-desaparecen',
       compromiso:
-        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, de 3028 sumas que hizo el manejador sobre una variable compartida solo sobrevivió una, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
+        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, desaparecen más de nueve de cada diez sumas que hace el manejador sobre una variable compartida, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
     },
     {
       id: 'sondeo-o-aviso',
@@ -3287,7 +3294,7 @@ const interrupciones = planificar({
     {
       id: 'seccion-critica',
       compromiso:
-        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en 20 millones de vueltas.',
+        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en dos millones de vueltas.',
     },
     {
       id: 'compartir-datos-con-un-manejador',
@@ -3451,7 +3458,7 @@ const tiempoReal = planificar({
     {
       id: 'pathfinder',
       compromiso:
-        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, perdiendo datos cada vez.',
+        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, y cada vez se quedaba sin hacer lo que faltaba de ese día.',
     },
     {
       id: 'que-es-tiempo-real',
@@ -3496,7 +3503,7 @@ const tiempoReal = planificar({
     {
       id: 'inversion-de-prioridades',
       compromiso:
-        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y una de media que no deja correr a la baja, hasta que el perro guardián reinicia todo.',
+        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y unas de media que no dejan correr a la baja, hasta que la tarea que vigila el bus da el ciclo por perdido y reinicia el ordenador.',
     },
     {
       id: 'herencia-y-techo',
@@ -3516,7 +3523,7 @@ const tiempoReal = planificar({
     {
       id: 'linux-no-acota',
       compromiso:
-        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 58 µs de retraso en la mediana y con 4,8 ms en el peor de 10 000 intentos.',
+        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 82 µs de retraso en la mediana y con 6,9 ms en el peor de 10 000 intentos.',
     },
   ],
   prerrequisitos: ['rtos-por-dentro'],

@@ -91,6 +91,33 @@ const POR_UN_ESCALON = {
   holgura: 2.999999999999998,
 };
 
+/** También suyo: con el número más pequeño que existe, k · año no cambia aunque k baje un poco. */
+const EL_MAS_PEQUENO = {
+  rotulos: [
+    {
+      id: 'r0',
+      carril: 'bajo',
+      candidatos: [
+        {
+          lado: 'izquierda',
+          caja: { izquierda: { anio: 0, desfase: -0.5 }, derecha: { anio: 0, desfase: 0 } },
+        },
+      ],
+    },
+  ] satisfies readonly Rotulo[],
+  obstaculos: [
+    {
+      carril: 'bajo',
+      caja: {
+        izquierda: { anio: Number.MIN_VALUE, desfase: 0 },
+        derecha: { anio: Number.MIN_VALUE, desfase: 0 },
+      },
+    },
+  ],
+  limites: { izquierda: { anio: 0, desfase: -0.5 }, derecha: { anio: 20, desfase: 0 } },
+  holgura: Number.MIN_VALUE,
+};
+
 // Todo lo que sigue se calcula a mano, punto por punto, sin pasar por el código que se prueba.
 
 const x = ({ anio, desfase }: Punto, k: number): number => k * anio + desfase;
@@ -201,7 +228,7 @@ describe('leyes de la colocación de rótulos', () => {
 
   // La ley anterior dice que desde ahí ya no choca. Si además en ese momento toca algo que se veía, justo
   // antes chocaba. Mirar un poco antes no sirve: a veces esa diferencia se pierde al redondear.
-  test.prop([escenarios], { examples: [[POR_UN_ESCALON]] })(
+  test.prop([escenarios], { examples: [[POR_UN_ESCALON], [EL_MAS_PEQUENO]] })(
     'ningún rótulo podría aparecer antes: cuando aparece, aún toca lo que se lo impedía',
     ({ rotulos: lista, obstaculos: fijos, limites: bordes, holgura }) => {
       const colocados = colocarRotulos(lista, fijos, bordes, holgura);

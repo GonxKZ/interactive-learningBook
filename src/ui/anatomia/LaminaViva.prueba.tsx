@@ -85,7 +85,7 @@ describe('LaminaViva en HTML estático', () => {
       }),
     );
     expect(html).toContain('data-cabida="16384 líneas|64 bytes"');
-    expect(html).toContain('16.384 líneas × 64 bytes');
+    expect(html).toContain('16\u202F384 líneas × 64 bytes');
     expect(html).toContain('data-regla="bits de la dirección" data-desde="0" data-hasta="0x3f"');
     expect(html).toContain('<dt>Bits de la dirección</dt><dd class="cifra__valor">0 a 0x3f</dd>');
   });

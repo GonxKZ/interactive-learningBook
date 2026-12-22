@@ -60,8 +60,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # La fusión del PR y la rama de destino: con eso se sabe qué propiedades cambian.
+          fetch-depth: 2
       - uses: ./.github/actions/preparar
       - run: pnpm pruebas:cobertura
+        env:
+          # En un PR, siempre los mismos casos. En `main` no hay número y son nuevos cada vez.
+          SEMILLA: ${{ github.event.pull_request.number }}
+      - name: Las propiedades que cambian, con mil casos al azar
+        if: github.event_name == 'pull_request'
+        env:
+          CASOS: '1000'
+        run: |
+          git diff -z --name-only --diff-filter=d HEAD^1 -- '*.propiedades.ts' '*.propiedades.tsx' |
+            xargs -0 --no-run-if-empty pnpm exec vitest run --testTimeout=120000
       - name: Tiempos del explorador, sin nada más en marcha
         env:
           EXPLORADOR_MEDIDAS: coverage/tiempos-del-explorador.json

@@ -1,12 +1,19 @@
 /** Que el núcleo Zen 4 se levante entero en todos los pasos, y que la instrucción esté donde dice el texto. */
 import { describe, expect, test } from 'vitest';
 import lamina from '#contenido/laminas/lam-nucleo-superescalar-zen-4/lamina.ts';
-import { dondeEsta, montaje } from '#contenido/laminas/lam-nucleo-superescalar-zen-4/montaje.ts';
+import { dondeEsta, montaje, REPOSO } from '#contenido/laminas/lam-nucleo-superescalar-zen-4/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-nucleo-superescalar-zen-4/montaje.ts';
 import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-const RECORRIDOS = ['una-suma', 'una-lectura-que-falla', 'un-salto-mal-predicho'] as const;
+const RECORRIDOS = [
+  'una-suma',
+  'una-lectura-que-falla',
+  'un-salto-mal-predicho',
+  'un-bucle',
+  'una-lectura-de-la-l2',
+  'una-escritura',
+] as const;
 
 const pasosDe = (recorrido: Estado['recorrido']) =>
   lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
@@ -53,8 +60,9 @@ const lucesDelBufer = (estado: Estado): readonly number[] => [
 
 const ocupadas = (estado: Estado): number => lucesDelBufer(estado).filter((luz) => luz > 0).length;
 
-test('se miran los veintitrés estados', () => {
-  expect(ESTADOS).toHaveLength(23);
+test('se miran los seis recorridos, que son todos los que hay, en sus cuarenta y siete estados', () => {
+  expect([...RECORRIDOS]).toEqual(lamina.recorridos.map(({ id }) => id));
+  expect(ESTADOS).toHaveLength(47);
 });
 
 describe.each(ESTADOS)('$recorrido, paso $paso', (estado) => {
@@ -106,6 +114,42 @@ describe.each(ESTADOS)('$recorrido, paso $paso', (estado) => {
   });
 });
 
+/** Lo que dice la guía, menos los sitios de los planificadores de enteros, que son de LLVM. */
+test.each([
+  ['pila-de-retornos', 32],
+  ['ventanas', 96],
+  ['itlb-l1', 64],
+  ['itlb-l2', 64],
+  ['cache-de-instrucciones', 64 * 8],
+  ['cola-de-bytes', 24],
+  ['ranura', 4],
+  ['entrada-de-operaciones', 64 * 12],
+  ['despacho', 6],
+  ['bufer', 320],
+  ['retiro', 8],
+  ['planificadores', 4 * 24],
+  ['registro-fisico', 224],
+  ['banderas', 108],
+  ['cola-sin-planificar', 64],
+  ['planificador-vectorial', 2 * 32],
+  ['combinacion', 8],
+  ['fallos-en-curso', 24],
+  ['precarga', 5],
+  ['recorredor', 6],
+  ['cache-de-directorios', 64],
+  ['dtlb-l1', 72],
+  ['dtlb-l2', 128],
+  ['cola-de-escrituras', 64],
+  ['cola-de-lecturas', 48 + 88],
+  ['cache-de-datos', 64 * 8],
+  ['l2', 8],
+])('«%s» tiene %i fichas', (pieza, cuantas) => {
+  const suyas = montaje(REPOSO).solidos.flatMap((cada) =>
+    cada.pieza === pieza && cada.copias !== undefined ? [cada.copias.cuantas] : [],
+  );
+  expect(suyas.map(([x, y, z]) => x * y * z)).toEqual([cuantas]);
+});
+
 describe('dónde está la instrucción', () => {
   const sitios = (recorrido: Estado['recorrido']): readonly string[] =>
     [...pasosDe(recorrido).keys()].map((paso) => dondeEsta({ recorrido, paso }));
@@ -127,6 +171,38 @@ describe('dónde está la instrucción', () => {
 
   test('un salto no se mueve de su unidad cuando ya se ha resuelto', () => {
     expect(sitios('un-salto-mal-predicho')).toEqual(['predictor', 'bufer', 'saltos', 'saltos', 'saltos']);
+  });
+
+  test('una vuelta del bucle no va al predictor: espera traducida', () => {
+    const cache = 'cache-de-operaciones';
+    expect(sitios('un-bucle').slice(0, 5)).toEqual([
+      'decodificador',
+      cache,
+      cache,
+      cache,
+      'entrada-de-operaciones',
+    ]);
+  });
+
+  test('una lectura espera en su cola, y después en la caché hasta que llega la línea', () => {
+    expect(sitios('una-lectura-de-la-l2')).toEqual([
+      'direcciones',
+      'cola-de-lecturas',
+      'cola-de-lecturas',
+      'cola-de-lecturas',
+      'cache-de-datos',
+      'cache-de-datos',
+      'cache-de-datos',
+      'registros',
+      'retiro',
+    ]);
+  });
+
+  test('la lectura que pide lo que lleva una escritura está en su cola hasta que se lo dan', () => {
+    const suya = [0, 1, 2, 3, 4].map(
+      (paso) => solido({ recorrido: 'una-escritura', paso }, 'otra-mov rcx, [rbx]')?.pieza,
+    );
+    expect(suya).toEqual(['cola-de-lecturas', 'cola-de-lecturas', 'cola-de-lecturas', undefined, undefined]);
   });
 
   test('las que no necesitan el dato la adelantan y se quedan en el búfer', () => {

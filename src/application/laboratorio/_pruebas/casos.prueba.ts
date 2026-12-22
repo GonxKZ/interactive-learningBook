@@ -52,6 +52,7 @@ describe.each([
     registrar();
     fc.configureGlobal(deAntes);
 
+    // Cuenta lo que han hecho las pruebas que acaba de registrar el arnés: a solas, con `-t`, no ve ninguna.
     it(`prueba ${son}`, () => {
       expect(visto.historias).toBe(son);
     });

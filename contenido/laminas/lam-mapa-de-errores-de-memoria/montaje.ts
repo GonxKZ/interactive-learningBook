@@ -8,6 +8,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
@@ -16,7 +18,18 @@ export interface Estado {
 }
 
 export const FIN = 24;
-export const INICIAL: Estado = { ahora: FIN };
+export const REPOSO: Estado = { ahora: FIN };
+
+/** Hasta qué momento está hecho el mapa en cada paso: el del acceso o el borde del que habla, y nada posterior. */
+const AHORA = {
+  'por-el-sitio': [4, 5, 5, 6, 7.5],
+  'por-el-tiempo': [10, 12.5, 16, 18, 20],
+  'los-demas': [3.5, 8, 17, FIN],
+} as const satisfies Readonly<Record<string, readonly number[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => ({
+  ahora: suPaso<number>(AHORA[suRecorrido(AHORA, recorrido)], paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 /** Media unidad por byte, con el primero del objeto en −6. */
 export const POR_BYTE = 0.5;
@@ -110,7 +123,7 @@ export const LOSAS: readonly Losa[] = [
   },
   {
     pieza: 'perdido',
-    desde: -40,
+    desde: -32,
     bytes: 24,
     nace: 0,
     muere: null,

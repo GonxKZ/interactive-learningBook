@@ -1,0 +1,29 @@
+{
+  "id": "planificacion/billetes",
+  "huella": "d8e5a08de350c0c4af5123404130054943bf4c3693fbf869106503c962de7742",
+  "huellas": {
+    "manifiesto": "2d40f299a7c6316e6f2f80cf89429844e3fab2d6885cba48d9736c1ed68a7f9f",
+    "archivos": [
+      {
+        "nombre": "reparto.c",
+        "huella": "78b3a6ec8cede9c34b2188950e345ca603b016015948951e79e73f92c9d36bf7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:41:47.667Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra reparto.c -o reparto && ./reparto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por lotería\n      12 turnos:  A  16.7 %  B  50.0 %  C  33.3 %\n     100 turnos:  A  53.0 %  B  25.0 %  C  22.0 %\n    1000 turnos:  A  50.6 %  B  27.0 %  C  22.4 %\n  100000 turnos:  A  50.0 %  B  25.0 %  C  25.0 %\npor pasos\n      12 turnos:  A  50.0 %  B  25.0 %  C  25.0 %\n     100 turnos:  A  50.0 %  B  25.0 %  C  25.0 %\n    1000 turnos:  A  50.0 %  B  25.0 %  C  25.0 %\n  100000 turnos:  A  50.0 %  B  25.0 %  C  25.0 %\n",
+      "errores": ""
+    }
+  ]
+}

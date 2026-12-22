@@ -1,0 +1,33 @@
+{
+  "id": "del-archivo-al-proceso/espejo",
+  "huella": "90d6f9088af84068ea91b846f447a36d28f4bc8835d51ac60d85ed7ccf798a37",
+  "huellas": {
+    "manifiesto": "348e6ff391dcd85a9aec6b2138aab29b83d7b1e21b345808d332533055affb5f",
+    "archivos": [
+      {
+        "nombre": "espejo.c",
+        "huella": "c717bcac5ba3e6775294f1958a1d9b8d6a1b6dd5ea4fe1928143c1fe581aca63"
+      },
+      {
+        "nombre": "donde.h",
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:26:49.421Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 espejo.c -o espejo && setarch -R ./espejo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "main     555555555000-555555556000 r-xp 00001000 00:26 829908                     espejo\nsiete    555555556000-555555557000 r--p 00002000 00:26 829908                     espejo\ncontador 555555558000-555555559000 rw-p 00003000 00:26 829908                     espejo\ncero     555555558000-555555559000 rw-p 00003000 00:26 829908                     espejo\npedida   555555559000-55555557a000 rw-p 00000000 00:00 0                          [heap]\nprintf   7ffff7c28000-7ffff7dc0000 r-xp 00028000 103:04 28319770                  /usr/lib/x86_64-linux-gnu/libc.so.6\nlocal    7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\n",
+      "errores": ""
+    }
+  ]
+}

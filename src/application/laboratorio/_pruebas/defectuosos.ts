@@ -29,8 +29,10 @@ export interface Defectuosa {
   readonly mensaje: string;
 }
 
+/** Con dos escenas de pocos estados basta para ver cada defecto, y las pruebas acaban antes. */
 const conMotor = (cambios: Partial<MotorDeCuenta>): MesaDeCuenta => ({
   ...mesaDeCuenta,
+  escenarios: [dosHilos, { ...libre, configuracion: { hilos: 3, vueltas: 1 } }],
   motor: { ...motorDeCuenta, ...cambios },
 });
 

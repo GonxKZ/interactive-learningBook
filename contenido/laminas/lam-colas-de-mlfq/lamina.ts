@@ -8,7 +8,7 @@ const lamina: Lamina = {
   pregunta: '¿Cómo acaba cada trabajo en la cola que le conviene, si nadie dice cuánto va a durar?',
   omite: [
     'Tres colas y tres trabajos. Un sistema de verdad tiene decenas de colas, y cientos de trabajos casi todos dormidos.',
-    'Los tiempos de cada cola son los del ejemplo del libro de OSTEP. Cada sistema elige los suyos.',
+    'Los tiempos de cada cola son inventados, y cada sistema elige los suyos. En el simulador del capítulo las tres dan 10 ms, para que las cuentas se sigan mejor.',
     'Un trabajo que corre se ha dibujado en el procesador. En la cola conserva su sitio.',
     'Los trabajos entran, bajan y suben enteros. Lo que se mueve en un sistema de verdad es un puntero de una lista a otra.',
   ],
@@ -44,7 +44,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Cada varilla son 10 ms. Los de la misma cola se turnan.',
       porQue: 'Aquí están los que contestan a una persona, y la persona nota la espera.',
-      cita: { recurso: OSTEP, lugar: '§8.5, figura 8.6' },
+      cita: { recurso: OSTEP, lugar: '§8.5' },
     },
     {
       id: 'colas/media',
@@ -58,11 +58,11 @@ const lamina: Lamina = {
     {
       id: 'colas/media/turno',
       padre: 'colas/media',
-      nombre: 'Turnos de 20 ms',
+      nombre: 'Turnos de 30 ms',
       categoria: 'implementacion',
-      queEs: 'El doble que arriba.',
+      queEs: 'El triple que arriba.',
       porQue: 'Cuanto más largo es el turno, menos veces hay que cambiar de trabajo.',
-      cita: { recurso: OSTEP, lugar: '§8.5, figura 8.6' },
+      cita: { recurso: OSTEP, lugar: '§8.5' },
     },
     {
       id: 'colas/baja',
@@ -76,11 +76,11 @@ const lamina: Lamina = {
     {
       id: 'colas/baja/turno',
       padre: 'colas/baja',
-      nombre: 'Turnos de 40 ms',
+      nombre: 'Turnos de 50 ms',
       categoria: 'implementacion',
-      queEs: 'Cuatro veces los de arriba.',
+      queEs: 'Cinco veces los de arriba.',
       porQue: 'Aquí nadie espera delante de la pantalla, y se aprovecha mejor la caché.',
-      cita: { recurso: OSTEP, lugar: '§8.5, figura 8.6' },
+      cita: { recurso: OSTEP, lugar: '§8.5' },
     },
     {
       id: 'colas/bajada',

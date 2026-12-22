@@ -78,8 +78,8 @@ const actual = ({ recorrido, paso }: Estado): Instante =>
 
 const COLAS = [
   { cola: 'alta', y: 8, z: -8, decenas: 1 },
-  { cola: 'media', y: 4, z: 0, decenas: 2 },
-  { cola: 'baja', y: 0, z: 8, decenas: 4 },
+  { cola: 'media', y: 4, z: 0, decenas: 3 },
+  { cola: 'baja', y: 0, z: 8, decenas: 5 },
 ] as const;
 const PELDANO = 0.6;
 const LARGO = 25;

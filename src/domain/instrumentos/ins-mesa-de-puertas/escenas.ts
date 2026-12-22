@@ -3,10 +3,10 @@ import { BIBLIOTECA, enCascada, tablero } from '../../circuitos/biblioteca.ts';
 import { bitDe, TENSIONES } from '../../circuitos/conduccion.ts';
 import type { Tablero } from '../../circuitos/red.ts';
 import { aEntero, deEntero } from '../../circuitos/tabla.ts';
+import { voltios } from '../../circuitos/tension.ts';
 import type { Escenario } from '../../laboratorios/nucleo/motor.ts';
 import { redDe } from './circuito.ts';
 import { gasta } from './piezas.ts';
-import { voltios } from './textos.ts';
 import type { Accion, Configuracion, Estado } from './tipos.ts';
 
 type Escena = Escenario<Configuracion, Estado, Accion>;

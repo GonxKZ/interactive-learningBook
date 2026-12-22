@@ -1,0 +1,32 @@
+{
+  "id": "detectores-de-memoria/codigo-ajeno",
+  "titulo": "Un aviso falso porque falta la mitad del programa",
+  "archivos": [
+    "ajeno.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "a-medias",
+      "titulo": "Con ajeno.c compilado sin MemorySanitizer",
+      "orden": "gcc -std=c23 -g -c ajeno.c && clang -std=c23 -g -fsanitize=memory principal.c ajeno.o -o juego && ./juego 2>&1 | grep -E 'WARNING|principal.c:' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "memory",
+        "aviso": "use-of-uninitialized-value"
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "Con los dos archivos vigilados",
+      "orden": "clang -std=c23 -g -fsanitize=memory principal.c ajeno.c -o juego && ./juego",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigues jugando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

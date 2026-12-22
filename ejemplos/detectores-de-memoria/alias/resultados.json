@@ -1,0 +1,55 @@
+{
+  "id": "detectores-de-memoria/alias",
+  "huella": "db629e890f54d99eb953ad01ba1577b08d48b6e221b0f6e7bffdd828a77cb604",
+  "huellas": {
+    "manifiesto": "df2cc7e3cfb6513d82eabe0a5cdc3155f0a4ba777128a4181c6ff664c09f273f",
+    "archivos": [
+      {
+        "nombre": "alias.c",
+        "huella": "aa41103b85b2614e19a634726470eb5909e5826c89607f9e04a621400adb214e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:28:37.912Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "sin-ayuda",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra alias.c -o alias && ./alias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "devuelve 1 y x vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "en-verde",
+      "orden": "for d in address undefined thread; do echo \"-fsanitize=$d\"; gcc -std=c23 -g -O2 -fsanitize=$d alias.c -o alias && ./alias; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-fsanitize=address\ndevuelve 1 y x vale 0\n-fsanitize=undefined\ndevuelve 1 y x vale 0\n-fsanitize=thread\ndevuelve 1 y x vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con-memcheck",
+      "orden": "gcc -std=c23 -g -O2 alias.c -o alias && valgrind -q ./alias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "devuelve 1 y x vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "typesanitizer",
+      "orden": "clang -std=c23 -g -O0 -fsanitize=type alias.c -o alias && ./alias 2>&1 | grep -E 'ERROR|WRITE|alias.c:|devuelve'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "==7==ERROR: TypeSanitizer: type-aliasing-violation on address ‹A› (pc ‹B› bp ‹A-0x15c› sp ‹A-0x1cc› tid 7)\nWRITE of size 4 at ‹A› with type float accesses an existing object of type int\n    #0 ‹B-0x1› in poner alias.c:5:14\ndevuelve 0 y x vale 0\n",
+      "errores": ""
+    }
+  ]
+}

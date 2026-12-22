@@ -1,0 +1,46 @@
+{
+  "id": "detectores-de-memoria/entrar",
+  "huella": "439472e64411d3f567439b9a93f13d274c091d69e217bf7e27abfc197519460a",
+  "huellas": {
+    "manifiesto": "4a5a7d1c820eda91e60ca78ed6211f2f27c6d347bb35b156e66d4f78dfd98d19",
+    "archivos": [
+      {
+        "nombre": "entrar.c",
+        "huella": "160910c614d4b498d63090779a6a341031487a27e4267bd54a42bfac5bc177f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:24:26.317Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "con-asan",
+      "orden": "gcc -std=c23 -g -fsanitize=address,undefined entrar.c -o entrar && ./entrar \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel de administración\n",
+      "errores": ""
+    },
+    {
+      "id": "con-memcheck",
+      "orden": "gcc -std=c23 -g entrar.c -o entrar && valgrind -q ./entrar \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel de administración\n",
+      "errores": ""
+    },
+    {
+      "id": "con-los-demas",
+      "orden": "for d in memory thread type; do clang -std=c23 -g -fsanitize=$d entrar.c -o entrar && ./entrar \"Reinas de los Siete Mares\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel de administración\npanel de administración\npanel de administración\n",
+      "errores": ""
+    }
+  ]
+}

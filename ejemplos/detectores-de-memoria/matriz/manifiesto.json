@@ -1,0 +1,22 @@
+{
+  "id": "detectores-de-memoria/matriz",
+  "titulo": "Catorce errores delante de seis detectores",
+  "archivos": [
+    "errores.c",
+    "matriz.sh"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Provocar cada error bajo cada detector",
+      "orden": "sh matriz.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera-del-bloque"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

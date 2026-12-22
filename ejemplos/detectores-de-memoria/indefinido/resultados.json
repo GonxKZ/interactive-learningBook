@@ -1,0 +1,29 @@
+{
+  "id": "detectores-de-memoria/indefinido",
+  "huella": "e794afe5d1d629f3c80e3b56a151ddd204db9c69f3687a9330ceda3f575240b7",
+  "huellas": {
+    "manifiesto": "7da67e5f3b530075bcf9a39efe4d6a5e15b391a1434e0c399cbed132091ee721",
+    "archivos": [
+      {
+        "nombre": "cuentas.c",
+        "huella": "816d90d27e2c164c03f82e4c1e89f5fb831b9978d0c706ba0338d936e7226511"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:27:53.025Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined,float-cast-overflow cuentas.c -o cuentas && ./cuentas 2>&1 | grep 'runtime error' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "cuentas.c:9:9: runtime error: signed integer overflow: 1 + 2147483647 cannot be represented in type 'int'\ncuentas.c:10:21: runtime error: shift exponent 32 is too large for 32-bit type 'int'\ncuentas.c:11:22: runtime error: index 4 out of bounds for type 'int [4]'\ncuentas.c:11:9: runtime error: load of address ‹A› with insufficient space for an object of type 'int'\ncuentas.c:12:9: runtime error: load of misaligned address ‹A+0x1› for type 'int', which requires 4 byte alignment\ncuentas.c:13:5: runtime error: 1e+10 is outside the range of representable values of type 'int'\n"
+    }
+  ]
+}

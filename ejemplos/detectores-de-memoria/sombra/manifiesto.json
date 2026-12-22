@@ -1,0 +1,32 @@
+{
+  "id": "detectores-de-memoria/sombra",
+  "titulo": "La sombra de un bloque de 13 bytes",
+  "archivos": [
+    "sombra.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -g -fsanitize=address sombra.c -o sombra && ./sombra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vivo: fa fa 00 05 fa fa"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -g -fsanitize=address sombra.c -o sombra && ./sombra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vivo: fa fa 00 05 fa fa"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

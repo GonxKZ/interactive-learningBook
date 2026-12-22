@@ -1,0 +1,23 @@
+{
+  "id": "detectores-de-memoria/borrado",
+  "titulo": "Dos errores que el optimizador se lleva",
+  "archivos": [
+    "dos-veces.c",
+    "corto.c",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Con cada compilador y cada nivel",
+      "orden": "sh probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-O0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

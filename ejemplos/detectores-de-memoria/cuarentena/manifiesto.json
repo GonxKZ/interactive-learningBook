@@ -1,0 +1,41 @@
+{
+  "id": "detectores-de-memoria/cuarentena",
+  "titulo": "Un uso tras liberar que envejece",
+  "archivos": [
+    "nota.c"
+  ],
+  "pasos": [
+    {
+      "id": "cien",
+      "titulo": "Con 100 MB de por medio",
+      "orden": "gcc -std=c23 -g -fsanitize=address nota.c -o nota && ./nota 100 2>&1 | grep -E 'ERROR|nota.c:|located|freed|allocated' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "trescientos",
+      "titulo": "Con 300 MB de por medio",
+      "orden": "gcc -std=c23 -g -fsanitize=address nota.c -o nota && ./nota 300",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la nota dice: abracadabra"
+        }
+      }
+    },
+    {
+      "id": "cuarentena-grande",
+      "titulo": "Con 300 MB y una cuarentena de 1000",
+      "orden": "gcc -std=c23 -g -fsanitize=address nota.c -o nota && ASAN_OPTIONS=quarantine_size_mb=1000 ./nota 300 2>&1 | grep -E 'ERROR|nota.c:' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    }
+  ],
+  "determinista": true
+}

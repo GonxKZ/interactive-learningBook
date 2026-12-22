@@ -1,0 +1,38 @@
+{
+  "id": "detectores-de-memoria/vecinas",
+  "huella": "b0602e221f13438e6c82147b470013a08815b5f5d3f8714c1a3141deafcb0d8c",
+  "huellas": {
+    "manifiesto": "882cc6eaefe2c9c2d69b57cac486f0aa3cb9bba4d53ec8f20add4485154d1018",
+    "archivos": [
+      {
+        "nombre": "vecinas.c",
+        "huella": "a66fbeafa8e79d04704df6f628a19eaf824e73294d740355154d54e3e4c516f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:26:32.104Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "con-memcheck",
+      "orden": "gcc -std=c23 -g vecinas.c -o vecinas && valgrind ./vecinas 2>&1 >/dev/null | grep SUMMARY",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "==9== HEAP SUMMARY:\n==9== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)\n",
+      "errores": ""
+    },
+    {
+      "id": "con-asan",
+      "orden": "gcc -std=c23 -g -fsanitize=address -fsanitize-recover=address vecinas.c -o vecinas && ASAN_OPTIONS=halt_on_error=0 ./vecinas 2>&1 | grep -E 'ERROR|vecinas.c:|located' >&2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: global-buffer-overflow on address ‹A› at pc ‹A-0x2d26› bp ‹B› sp ‹B-0x10›\n    #0 ‹A-0x2d27› in main vecinas.c:8\n‹A› is located 0 bytes after global variable 'global' defined in 'vecinas.c:3:5' (‹A-0x28›) of size 40\nSUMMARY: AddressSanitizer: global-buffer-overflow vecinas.c:8 in main\n==‹pid›==ERROR: AddressSanitizer: stack-buffer-overflow on address ‹C› at pc ‹A-0x2caf› bp ‹B› sp ‹B-0x10›\n    #0 ‹A-0x2cb0› in main vecinas.c:9\nAddress ‹C› is located in stack of thread T0 at offset 88 in frame\n    #0 ‹A-0x2eb0› in main vecinas.c:5\nSUMMARY: AddressSanitizer: stack-buffer-overflow vecinas.c:9 in main\n"
+    }
+  ]
+}

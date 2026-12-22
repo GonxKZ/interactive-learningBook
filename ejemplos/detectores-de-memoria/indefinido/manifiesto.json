@@ -1,0 +1,20 @@
+{
+  "id": "detectores-de-memoria/indefinido",
+  "titulo": "Cinco cuentas que C no define",
+  "archivos": [
+    "cuentas.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined,float-cast-overflow cuentas.c -o cuentas && ./cuentas 2>&1 | grep 'runtime error' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow"
+      }
+    }
+  ],
+  "determinista": true
+}

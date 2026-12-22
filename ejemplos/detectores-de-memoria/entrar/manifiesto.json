@@ -1,0 +1,43 @@
+{
+  "id": "detectores-de-memoria/entrar",
+  "titulo": "El apodo que no cabe, dentro de una struct",
+  "archivos": [
+    "entrar.c"
+  ],
+  "pasos": [
+    {
+      "id": "con-asan",
+      "titulo": "Con AddressSanitizer y UndefinedBehaviorSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address,undefined entrar.c -o entrar && ./entrar \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "panel de administración"
+        }
+      }
+    },
+    {
+      "id": "con-memcheck",
+      "titulo": "Con Memcheck",
+      "orden": "gcc -std=c23 -g entrar.c -o entrar && valgrind -q ./entrar \"Reinas de los Siete Mares\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "panel de administración"
+        }
+      }
+    },
+    {
+      "id": "con-los-demas",
+      "titulo": "Con MemorySanitizer, ThreadSanitizer y TypeSanitizer",
+      "orden": "for d in memory thread type; do clang -std=c23 -g -fsanitize=$d entrar.c -o entrar && ./entrar \"Reinas de los Siete Mares\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "panel de administración"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

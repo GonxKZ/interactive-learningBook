@@ -1,0 +1,31 @@
+{
+  "id": "detectores-de-memoria/salto",
+  "titulo": "Un índice que salta por encima de la zona roja",
+  "archivos": [
+    "salto.c"
+  ],
+  "pasos": [
+    {
+      "id": "cien",
+      "titulo": "Con el índice 100",
+      "orden": "gcc -std=c23 -g -fsanitize=address salto.c -o salto && ./salto 100 2>&1 | grep -E 'empieza|ERROR|salto.c:|located' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-buffer-overflow"
+      }
+    },
+    {
+      "id": "justo",
+      "titulo": "Con el índice 176",
+      "orden": "gcc -std=c23 -g -fsanitize=address salto.c -o salto && ./salto 176",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Xbracadabra"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

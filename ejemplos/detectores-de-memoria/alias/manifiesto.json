@@ -1,0 +1,54 @@
+{
+  "id": "detectores-de-memoria/alias",
+  "titulo": "Un entero escrito como si fuera decimal",
+  "archivos": [
+    "alias.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-ayuda",
+      "titulo": "Sin ayuda, con -O2",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra alias.c -o alias && ./alias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve 1 y x vale 0"
+        }
+      }
+    },
+    {
+      "id": "en-verde",
+      "titulo": "Con cada detector de GCC",
+      "orden": "for d in address undefined thread; do echo \"-fsanitize=$d\"; gcc -std=c23 -g -O2 -fsanitize=$d alias.c -o alias && ./alias; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve 1 y x vale 0"
+        }
+      }
+    },
+    {
+      "id": "con-memcheck",
+      "titulo": "Con Memcheck",
+      "orden": "gcc -std=c23 -g -O2 alias.c -o alias && valgrind -q ./alias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve 1 y x vale 0"
+        }
+      }
+    },
+    {
+      "id": "typesanitizer",
+      "titulo": "Con TypeSanitizer, el experimental de Clang",
+      "orden": "clang -std=c23 -g -O0 -fsanitize=type alias.c -o alias && ./alias 2>&1 | grep -E 'ERROR|WRITE|alias.c:|devuelve'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "type-aliasing-violation"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

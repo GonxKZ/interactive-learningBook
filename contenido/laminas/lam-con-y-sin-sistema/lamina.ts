@@ -224,7 +224,8 @@ const lamina: Lamina = {
       tipo: 'equivale',
       desde: 'ordenador/programa',
       hacia: 'chip/main',
-      explicacion: 'Las mismas funciones. Las que solo calculan dan el mismo resultado en los dos sitios.',
+      explicacion:
+        'Las mismas funciones. Las que solo calculan se pueden probar en el ordenador, aunque en el chip el resultado puede cambiar. Al final del capítulo hay una.',
     },
     {
       tipo: 'alimenta',

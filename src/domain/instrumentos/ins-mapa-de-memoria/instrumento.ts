@@ -30,6 +30,7 @@ export const mesaDelMapa: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'El sitio y el tamaño de la flash, la SRAM y el puerto A de un STM32F429.',
     ],
     omite: [
+      'Otros 64 KiB de SRAM que el STM32F429 tiene en otra parte del mapa. Aquí, en esas direcciones, no contesta nadie.',
       'Casi todos los periféricos del chip, que son decenas. Donde el modelo dice que nadie contesta puede haber uno.',
       'La copia de la flash que aparece en la dirección 0 al arrancar, que es asunto del capítulo siguiente.',
       'Los accesos de uno y de dos bytes. Aquí se lee y se escribe siempre la palabra entera que contiene la dirección.',

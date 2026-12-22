@@ -107,14 +107,14 @@ function decimales(resto: Racional, cuantos: number): { readonly texto: string; 
 const DESDE = racional(1n, 10n ** 6n);
 const HASTA = racional(10n ** 15n);
 
-/** El exponente de diez de la primera cifra: 2 para 640 y −3 para 0,0064. */
-function magnitud({ n, d }: Racional): number {
+/** El exponente de diez de la primera cifra de un número mayor que cero: 2 para 640 y −3 para 0,0064. */
+export function exponenteDeDiez({ n, d }: Racional): number {
   let exponente = String(n).length - String(d).length;
-  if (comparar({ n, d }, diezALa(exponente)) < 0) exponente -= 1;
+  if (comparar({ n, d }, potenciaDeDiez(exponente)) < 0) exponente -= 1;
   return exponente;
 }
 
-const diezALa = (exponente: number): Racional =>
+export const potenciaDeDiez = (exponente: number): Racional =>
   exponente >= 0 ? racional(10n ** BigInt(exponente)) : racional(1n, 10n ** BigInt(-exponente));
 
 /**
@@ -124,9 +124,9 @@ const diezALa = (exponente: number): Racional =>
 export function escribir(valor: Racional, cifras: number): string {
   if (valor.n < 0n) return `−${escribir(negar(valor), cifras)}`;
   if (valor.n === 0n) return '0';
-  const orden = magnitud(valor);
+  const orden = exponenteDeDiez(valor);
   if (comparar(valor, DESDE) < 0 || comparar(valor, HASTA) >= 0) {
-    return `${escribir(dividir(valor, diezALa(orden)), cifras)} · 10${enSuperindice(orden)}`;
+    return `${escribir(dividir(valor, potenciaDeDiez(orden)), cifras)} · 10${enSuperindice(orden)}`;
   }
   const entera = parteEntera(valor);
   const { texto, sobra } = decimales(restar(valor, racional(entera)), Math.max(1, cifras - 1 - orden));

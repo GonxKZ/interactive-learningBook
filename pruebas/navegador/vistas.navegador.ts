@@ -250,7 +250,7 @@ for (const [que, alto, estilo, dice] of [
   [
     'que se va a otra página sin su papel',
     370,
-    '.banco__hoja { break-inside: auto } .banco__dibujo { break-inside: avoid } .tira { break-before: avoid }',
+    '.banco__hoja { break-inside: auto; padding-block-start: 10px } .banco__dibujo { break-inside: avoid }',
     ['hay papel en una página y lo que va encima, en otra'],
   ],
   [

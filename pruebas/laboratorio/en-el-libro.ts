@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import type { SSRLoadedRendererValue } from 'astro';
 import { experimental_AstroContainer } from 'astro/container';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
-import type { ViteDevServer } from 'vite';
+import type { createViteServer } from 'vitest/node';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 
 /** Una ventana del lector. La letra, en tanto por ciento de la de siempre. */
@@ -26,7 +26,7 @@ const esRenderizador = (valor: unknown): valor is SSRLoadedRendererValue =>
   typeof valor === 'object' && valor !== null && 'renderToStaticMarkup' in valor;
 
 /** Dibuja componentes con el servidor que ya está abierto. Las piezas `.tsx`, con React. */
-export async function abrirDibujante(vite: ViteDevServer): Promise<Dibujante> {
+export async function abrirDibujante(vite: Awaited<ReturnType<typeof createViteServer>>): Promise<Dibujante> {
   const contenedor = await experimental_AstroContainer.create();
   const { default: react } = await vite.ssrLoadModule('@astrojs/react/server.js');
   if (!esRenderizador(react)) throw new Error('No se ha podido cargar el dibujante de React.');
@@ -126,7 +126,7 @@ export function laminasQueNoCaben(): readonly string[] {
       ['el dibujo', '.banco__dibujo'],
       ['la tira', '.tira'],
     ] as const) {
-      for (const suyo of lamina.querySelectorAll(clase)) {
+      for (const suyo of vistos.filter((elemento) => elemento.matches(clase))) {
         const partes = [...suyo.getClientRects()];
         const alto = partes.reduce((suma, { height }) => suma + height, 0);
         const cabe = partes.length === 1 && partes.every(({ bottom }) => bottom <= abajo + MARGEN);
@@ -135,9 +135,8 @@ export function laminasQueNoCaben(): readonly string[] {
       }
     }
     // En una ventana muy baja no caben juntos, y el banco los separa a propósito.
-    const [ultimo] = [...lamina.querySelectorAll('.banco__dibujo')].slice(-1);
-    const [suTira] = lamina.querySelector('.tira')?.getClientRects() ?? [];
-    const [suCaja] = ultimo?.getClientRects() ?? [];
+    const [suCaja] = vistos.findLast((uno) => uno.matches('.banco__dibujo'))?.getClientRects() ?? [];
+    const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
     if (suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja))
       defectos.push('el dibujo y su tira no caben juntos en una página');
 
@@ -148,7 +147,7 @@ export function laminasQueNoCaben(): readonly string[] {
     if (sobra > MARGEN && lamina.querySelector('.banco__desliza') === null)
       defectos.push(`algo se sale ${px(sobra)} por la derecha`);
 
-    for (const papel of lamina.querySelectorAll('.banco__hoja, .banco__historia')) {
+    for (const papel of vistos.filter((uno) => uno.matches('.banco__hoja, .banco__historia'))) {
       if (getComputedStyle(papel).boxShadow === 'none') continue;
       if ([...papel.getClientRects()].some((trozo) => !tinta.some((caja) => seTocan(caja, trozo))))
         defectos.push('hay papel en una página y lo que va encima, en otra');

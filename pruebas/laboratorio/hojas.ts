@@ -44,11 +44,16 @@ export interface Hojas {
 
 export async function abrirHojas(): Promise<Hojas> {
   const configurar = getViteConfig(
-    // Durante una prueba no cambia ningún archivo, y vigilarlos todos agota los que deja vigilar el sistema.
-    { server: { middlewareMode: true, ws: false, watch: null }, appType: 'custom', logLevel: 'error' },
+    { server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' },
     { logLevel: 'error' },
   );
-  const vite = await createViteServer(await configurar({ command: 'serve', mode: 'test' }));
+  const configuracion = await configurar({ command: 'serve', mode: 'test' });
+  // Durante una prueba no cambia ningún archivo, y vigilarlos todos agota los que deja vigilar el sistema. Se quita
+  // después de juntar la configuración, porque Vite no hace caso de un `null` antes.
+  const vite = await createViteServer({
+    ...configuracion,
+    server: { ...configuracion.server, watch: null },
+  });
   const modulo = await vite.ssrLoadModule('/src/ui/laboratorio/revision/hoja.tsx');
   if (!esModuloDeHoja(modulo)) throw new Error('No se han podido cargar las hojas');
   const carpeta = await mkdtemp(join(tmpdir(), 'hojas-'));

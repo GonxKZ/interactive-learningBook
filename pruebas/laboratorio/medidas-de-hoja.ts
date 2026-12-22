@@ -152,6 +152,10 @@ export function dibujosFueraDePagina(): readonly string[] {
     readonly cabeDeAlto: number;
     readonly cabeDeAncho: number;
   }
+  // Lo que se desliza asoma unos píxeles del dibujo para que no se corte el contorno de sus piezas. Ahí no hay nada.
+  for (const parte of document.querySelectorAll<HTMLElement>('.banco__desliza')) {
+    parte.style.setProperty('--contorno', '0px');
+  }
   const historias = new Map<string, Medido[]>();
   for (const dibujo of document.querySelectorAll('[data-momento]')) {
     const tope = dibujo

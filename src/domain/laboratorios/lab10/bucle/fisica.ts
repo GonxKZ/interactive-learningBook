@@ -62,16 +62,16 @@ export function avanzar(
   let apoyado = false;
   for (const obstaculo of NIVELES[nivel]) {
     const { id, desde, hasta, alto } = obstaculo;
-    if (x > desde && x < hasta && y < alto) {
-      if (cuerpo.y >= alto) {
-        y = alto;
-        vy = 0;
-        apoyado = true;
-        if (!cuerpo.apoyado) contactos.push({ tipo: 'aterriza', en: id });
-      } else {
-        if (cuerpo.x < desde) contactos.push({ tipo: 'choca', con: id });
-        x = desde;
-      }
+    const encima = x > desde && x < hasta;
+    // Un paso de una trillonésima de segundo baja tan poco que la altura no cambia, y también tiene que sostenerlo.
+    if (encima && vy <= 0 && cuerpo.y >= alto && y <= alto) {
+      y = alto;
+      vy = 0;
+      apoyado = true;
+      if (!cuerpo.apoyado) contactos.push({ tipo: 'aterriza', en: id });
+    } else if (encima && y < alto) {
+      if (cuerpo.x < desde) contactos.push({ tipo: 'choca', con: id });
+      x = desde;
     } else if (cuerpo.x <= desde && x >= hasta && y < alto) {
       contactos.push({ tipo: 'atraviesa', que: obstaculo, recorrido: x - cuerpo.x });
     }

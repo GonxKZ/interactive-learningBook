@@ -1,4 +1,5 @@
-// El bucle del juego en C++, escrito como lo escribe Fiedler: dos `while` y un acumulador de `double`. Lo
+// El bucle del juego en C++, escrito como lo escribe Fiedler: dos `while` y un acumulador de `double`. En el
+// semifijo él guarda en un `float` lo que dura cada paso, y aquí también es `double`. Lo
 // único que no es de verdad es la máquina. Su reloj avanza lo que se le dice que cuesta cada cosa, y así
 // el motor del libro puede repetir la misma partida y tienen que salir los mismos bits.
 //
@@ -43,13 +44,12 @@ static Cuerpo integrar(const Cuerpo &antes, const std::vector<Obstaculo> &nivel,
     c.y += c.vy * dt;
     c.apoyado = false;
     for (const Obstaculo &o : nivel) {
-        const bool dentro = c.x > o.desde && c.x < o.hasta && c.y < o.alto;
-        if (!dentro) continue;
-        if (antes.y >= o.alto) {
+        if (c.x <= o.desde || c.x >= o.hasta) continue;
+        if (c.vy <= 0.0 && antes.y >= o.alto && c.y <= o.alto) {
             c.y = o.alto;
             c.vy = 0.0;
             c.apoyado = true;
-        } else {
+        } else if (c.y < o.alto) {
             c.x = o.desde;
         }
     }

@@ -72,6 +72,17 @@ describe('la cornisa', () => {
     expect(avanzar(cuerpo, 'cornisa', 0.05, true).cuerpo.y).toBeGreaterThan(1.5);
   });
 
+  it('sostiene también en un paso tan corto que la altura no cambia', () => {
+    const encima: Cuerpo = { x: 3, y: 1.5, vy: 0, apoyado: true };
+    // Los trozos que deja el semifijo al restar pueden durar esto.
+    const trozo = avanzar(encima, 'cornisa', 1e-18, false);
+    expect(trozo).toEqual({ cuerpo: encima, contactos: [] });
+    // Y un salto que empieza en uno de ellos no se pierde.
+    const salto = avanzar(encima, 'cornisa', 1e-18, true).cuerpo;
+    expect(salto).toMatchObject({ vy: 8, apoyado: false });
+    expect(avanzar(salto, 'cornisa', 1 / 64, false).cuerpo.y).toBeGreaterThan(1.6);
+  });
+
   it('al acabarse, se cae al suelo', () => {
     const borde: Cuerpo = { x: 5.49, y: 1.5, vy: 0, apoyado: true };
     const { cuerpo } = avanzar(borde, 'cornisa', 0.01, false);

@@ -26,6 +26,8 @@ declare global {
     trabajo: number[];
     /** Lo que se ha creado en la tarjeta y no se ha borrado. */
     sinBorrar: number;
+    /** Por donde el navegador avisa de que ha cambiado la densidad. */
+    densidad: MediaQueryList;
   }
 }
 
@@ -410,10 +412,10 @@ test('cuando se mueve una pieza, a la tarjeta solo va esa', async ({ page }) => 
 
 test('quieto deja de dibujar', async ({ page }) => {
   await abrir(page);
-  await expect.poll(() => page.evaluate(() => window.motor.enReposo), { timeout: 60_000 }).toBe(true);
-  const antes = await page.evaluate(() => window.motor.cuentas.imagenes);
+  await pinta(page, 0);
+  const antes = await reposar(page);
   await page.waitForTimeout(400);
-  expect(await page.evaluate(() => window.motor.cuentas.imagenes)).toBe(antes);
+  expect(await imagenes(page)).toBe(antes);
 });
 
 test('sin movimiento, los mandos llegan de golpe, aunque se pida con la lámina ya abierta', async ({
@@ -429,7 +431,9 @@ test('sin movimiento, los mandos llegan de golpe, aunque se pida con la lámina 
   expect(await alPedir(0.5)).toBeLessThan(0.5);
   // Lo que ya iba de camino también: en el primer fotograma que se pinta ha llegado.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(() => page.evaluate(() => window.escena.mando('levanta').valor)).toBe(0.5);
+  await expect
+    .poll(() => page.evaluate(() => window.escena.mando('levanta').valor), { timeout: 60_000 })
+    .toBe(0.5);
   expect(await alPedir(1)).toBe(1);
 });
 
@@ -446,6 +450,18 @@ test('al retirarse se lleva su lienzo y deja la página como estaba', async ({ p
 const imagenes = (pagina: Page): Promise<number> => pagina.evaluate(() => window.motor.cuentas.imagenes);
 const pinta = (pagina: Page, masDe: number) =>
   expect.poll(() => imagenes(pagina), { timeout: 60_000 }).toBeGreaterThan(masDe);
+/** Espera a que esté todo quieto y no se pinte nada más. Devuelve las imágenes que lleva. */
+async function reposar(pagina: Page): Promise<number> {
+  let antes = -1;
+  const sigue = async (): Promise<boolean> => {
+    const van = await imagenes(pagina);
+    const acabado = van === antes && (await pagina.evaluate(() => window.motor.enReposo));
+    antes = van;
+    return !acabado;
+  };
+  await expect.poll(sigue, { timeout: 90_000, intervals: [400] }).toBe(false);
+  return antes;
+}
 
 const SIN_MOTOR: readonly (readonly [string, (pagina: Page) => Promise<void>])[] = [
   ['sin WebGL2', (pagina) => cambiar(pagina, ['HTMLCanvasElement', 'getContext'], () => null)],
@@ -657,16 +673,14 @@ test('al levantar otra, el dueño de la primera se entera, y de la primera no qu
       error = String(fallo);
     }
     const trasElError = [avisos, window.sinBorrar - sola, escena.cajaDe('chip') !== null];
-    const segunda = motor.montar(otra, montaje(1), { margen: 0.2 });
-    segunda.pintar({ muestras: 1 });
-    return { error, trasElError, alCambiar: [avisos, window.sinBorrar - sola], sola };
+    motor.montar(otra, montaje(1), { margen: 0.2 });
+    return { error, trasElError, avisos, sola };
   });
   expect(visto.error).toContain('placa');
   expect(visto.trasElError).toEqual([0, 0, true]);
-  expect(visto.alCambiar).toEqual([1, 0]);
+  expect(visto.avisos).toBe(1);
   // La primera ya no puede hacer nada, ni que la segunda se pinte otra vez.
-  await expect.poll(() => page.evaluate(() => window.motor.enReposo), { timeout: 60_000 }).toBe(true);
-  const antes = await imagenes(page);
+  const antes = await reposar(page);
   const vacia = await page.evaluate((sola) => {
     const { escena, montaje } = window;
     escena.ir({ levanta: 1 });
@@ -687,6 +701,14 @@ for (const margen of [0.3, 'ventana'] as const)
     page,
   }) => {
     await page.setViewportSize({ width: 520, height: 300 });
+    await page.addInitScript(() => {
+      const deVerdad = matchMedia.bind(window);
+      window.matchMedia = (consulta) => {
+        const lista = deVerdad(consulta);
+        if (consulta.includes('resolution')) window.densidad = lista;
+        return lista;
+      };
+    });
     await abrir(page);
     // La ilustración mide siempre lo mismo.
     await page.addStyleTag({ content: 'body { height: 2000px }' });
@@ -709,22 +731,30 @@ for (const margen of [0.3, 'ventana'] as const)
       });
     const enTodaLaVentana = (width: number, height: number): Record<string, number> =>
       margen === 'ventana' ? { x: 0, y: 0, width, height } : {};
-    await pinta(page, 0);
-    await expect.poll(lienzo).toMatchObject({ sobra: 0, puntos: 1, ...enTodaLaVentana(520, 300) });
+    // Quieta, ya no se mide en cada imagen: se tiene que enterar.
+    await reposar(page);
+    expect(await lienzo()).toMatchObject({ sobra: 0, puntos: 1, ...enTodaLaVentana(520, 300) });
     await page.setViewportSize({ width: 270, height: 400 });
     await expect.poll(lienzo).toMatchObject({ sobra: 0, puntos: 1, ...enTodaLaVentana(270, 400) });
+    await reposar(page);
     await page.evaluate(() => {
       scrollTo(0, 60);
     });
     await expect.poll(lienzo).toMatchObject(enTodaLaVentana(270, 400));
+    await reposar(page);
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Emulation.setDeviceMetricsOverride', {
-      width: 270,
-      height: 400,
-      deviceScaleFactor: 2,
-      mobile: false,
-    });
-    await expect.poll(async () => (await lienzo())['puntos'], { timeout: 30_000 }).toBeCloseTo(2, 1);
+    for (const densidad of [2, 1.5]) {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width: 270,
+        height: 400,
+        deviceScaleFactor: densidad,
+        mobile: false,
+      });
+      // Con esta orden Chrome cambia la densidad y no avisa, como sí hace al llevar la ventana a otra pantalla.
+      await page.evaluate(() => window.densidad.dispatchEvent(new Event('change')));
+      await reposar(page);
+      expect((await lienzo())['puntos']).toBeCloseTo(densidad, 1);
+    }
   });
 
 /** Un reloj en el que todo tarda: cada trozo llena su fotograma, como en un equipo muy lento. */

@@ -22,7 +22,7 @@ export const textoDe = (html: string): string =>
     .replace(/&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/giu, (entera, decimal, hexadecimal, nombre) => {
       if (typeof decimal === 'string') return String.fromCodePoint(Number(decimal));
       if (typeof hexadecimal === 'string') return String.fromCodePoint(Number.parseInt(hexadecimal, 16));
-      return ENTIDADES[String(nombre).toLowerCase()] ?? String(entera);
+      return ENTIDADES[String(nombre).toLowerCase()] ?? entera;
     })
     .replace(/\s+/gu, ' ')
     .trim();

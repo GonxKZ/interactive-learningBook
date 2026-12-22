@@ -92,9 +92,9 @@ const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque })
     {relaciones.map((relacion) => (
       <li>
         <button type="button" class="ed-papel-enlace" popovertarget={relacion.id}>
-          <Marcado texto={relacion.nombre} nombrar={nombrar} />
+          <Marcado texto={`${relacion.nombre}.`} nombrar={nombrar} />
         </button>
-        . <Marcado texto={relacion.porque} nombrar={nombrar} abre />
+        <Marcado texto={relacion.porque} nombrar={nombrar} abre />
       </li>
     ))}
   </ul>

@@ -9,7 +9,7 @@ import type {
   Totales,
 } from '#dominio/instrumentos/ins-protocolo-de-coherencia/protocolo.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
-import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { AtributosDePieza, AtributosDeRelacion, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
   centroDe,
   curvaDe,
@@ -25,6 +25,13 @@ import type { Nota } from './geometria.ts';
 import { escribirLista, leerLista } from './lista-escrita.ts';
 
 type Props = PropsDeVista<typeof mesaDeProtocolos>;
+/** Lo que hace tocable cada cosa, o nada si se está enseñando lo de antes. */
+interface Manos {
+  readonly pieza: (id: string) => Partial<AtributosDePieza>;
+  readonly relacion: (desde: string, hacia: string) => Partial<AtributosDeRelacion>;
+  /** Si es lo de antes: todavía no ha llegado nada. */
+  readonly antes: boolean;
+}
 type Medidas = CSSProperties & Readonly<Record<`--${string}`, number | string>>;
 
 /** Las medidas que la hoja de estilos necesita saber de una pieza. */
@@ -79,7 +86,8 @@ function Numeros({
   valores,
   tocada,
   vigentes,
-}: {
+  antes,
+}: Pick<Manos, 'antes'> & {
   readonly sistema: Sistema;
   readonly linea: number;
   readonly valores: readonly number[] | null;
@@ -90,7 +98,7 @@ function Numeros({
 }) {
   if (valores === null) return <span className="pro-numeros" />;
   const suyas = variablesDe(sistema, linea);
-  const conValor = tocada ?? suyas[0]?.lugar;
+  const conValor = antes ? null : (tocada ?? suyas[0]?.lugar);
   return (
     <span className="pro-numeros">
       {suyas.map(({ lugar, nombre }) => (
@@ -114,7 +122,8 @@ function Hoja({
   tocada,
   vigentes,
   pieza,
-}: Pick<Props, 'pieza'> & {
+  antes,
+}: Pick<Manos, 'pieza' | 'antes'> & {
   readonly sistema: Sistema;
   readonly copia: Copia;
   readonly id: string;
@@ -132,7 +141,14 @@ function Hoja({
       {...pieza(id)}
     >
       <b className="pro-letra">{estado}</b>
-      <Numeros sistema={sistema} linea={linea} valores={valores} tocada={tocada} vigentes={vigentes} />
+      <Numeros
+        sistema={sistema}
+        linea={linea}
+        valores={valores}
+        tocada={tocada}
+        vigentes={vigentes}
+        antes={antes}
+      />
     </div>
   );
 }
@@ -142,7 +158,8 @@ function Carril({
   sistema,
   sucesos,
   relacion,
-}: Pick<Props, 'sucesos' | 'relacion'> & { readonly sistema: Sistema }) {
+  antes,
+}: Pick<Props, 'sucesos'> & Pick<Manos, 'relacion' | 'antes'> & { readonly sistema: Sistema }) {
   const { protocolo, variables, lineas } = sistema;
   const nucleos = lineas[0]?.copias.length ?? 0;
   const suyo = hechoDe(sucesos, protocolo);
@@ -152,8 +169,15 @@ function Carril({
   const linea = variable === undefined ? 0 : lineaDe(variable);
   const idDe = (lugar: number | 'memoria'): string =>
     `${protocolo}/${lugar === 'memoria' ? 'memoria' : `nucleo-${lugar}`}/linea-${linea}`;
-  const { da, invalidados, escribeMemoria } = hecho;
+  // La petición sale al empezar. De lo demás no se sabe nada hasta que llega.
+  const { da, invalidados, escribeMemoria } = antes ? { ...hecho, da: null, invalidados: [] } : hecho;
   const calla = sinMensajes(hecho);
+  /** Una flecha es una relación si une una copia con la memoria. De una caché a otra es solo por donde va. */
+  const flecha = (lugar: number | 'memoria') => {
+    if (da === 'memoria') return { d: curvaDe(lugar, da, nucleos), ...relacion(idDe(lugar), idDe(da)) };
+    const suya = lugar === 'memoria' && da !== null ? relacion(idDe(da), idDe(lugar)) : {};
+    return { d: curvaDe(da ?? lugar, lugar, nucleos), ...suya };
+  };
   const llega = [
     ...(da === null ? [] : [acceso.nucleo]),
     ...(da !== null && escribeMemoria ? (['memoria'] as const) : []),
@@ -169,7 +193,7 @@ function Carril({
           focusable="false"
         >
           {llega.map((lugar) => (
-            <path key={lugar} d={curvaDe(da, lugar, nucleos)} {...relacion(idDe(da), idDe(lugar))} />
+            <path key={lugar} {...flecha(lugar)} />
           ))}
         </svg>
       )}
@@ -201,9 +225,11 @@ function Banda({
   sucesos,
   pieza,
   relacion,
-}: Pick<Props, 'sucesos' | 'pieza' | 'relacion'> & {
-  readonly sistema: Sistema;
-}) {
+  antes,
+}: Pick<Props, 'sucesos'> &
+  Manos & {
+    readonly sistema: Sistema;
+  }) {
   const { protocolo, variables, lineas } = sistema;
   const acceso = hechoDe(sucesos, protocolo)?.acceso ?? null;
   const variable = acceso === null ? undefined : variables[acceso.variable];
@@ -228,6 +254,7 @@ function Banda({
                   tocada={tocadaEn(numero)}
                   vigentes={vigentesDe(linea)}
                   pieza={pieza}
+                  antes={antes}
                 />
               )
             );
@@ -247,11 +274,12 @@ function Banda({
               valores={linea.memoria}
               tocada={tocadaEn(numero)}
               vigentes={vigentesDe(linea)}
+              antes={antes}
             />
           </div>
         ))}
       </div>
-      <Carril sistema={sistema} sucesos={sucesos} relacion={relacion} />
+      <Carril sistema={sistema} sucesos={sucesos} relacion={relacion} antes={antes} />
     </div>
   );
 }
@@ -266,7 +294,7 @@ const CUENTAS: readonly { readonly que: keyof Totales; readonly rotulo: string }
 ];
 
 /** Las cuentas de los tres, a la par: un palote por cada vez. */
-function Cuentas({ sistemas, pieza }: Pick<Props, 'pieza'> & { readonly sistemas: Estado['sistemas'] }) {
+function Cuentas({ sistemas, pieza }: Pick<Manos, 'pieza'> & { readonly sistemas: Estado['sistemas'] }) {
   return (
     <div className="pro-cuentas" style={con({ '--protocolos': sistemas.length })}>
       <div className="pro-cuentas__que">
@@ -290,15 +318,50 @@ function Cuentas({ sistemas, pieza }: Pick<Props, 'pieza'> & { readonly sistemas
   );
 }
 
-function Vista({ estado, anterior, configuracion, sucesos, paso, pieza, relacion }: Props) {
+function Sistemas({
+  sistemas,
+  sucesos,
+  ...manos
+}: Pick<Props, 'sucesos'> & Manos & { readonly sistemas: Estado['sistemas'] }) {
+  const nucleos = sistemas[0]?.lineas[0]?.copias ?? [];
+  return (
+    <div className="pro-sistemas">
+      <p className="pro-cabecera">
+        <span />
+        {nucleos.map((_, nucleo) => (
+          <span key={nucleo}>Núcleo {nucleo}</span>
+        ))}
+        <span>Memoria</span>
+      </p>
+      {sistemas.map((sistema) => (
+        <Banda key={sistema.protocolo} sistema={sistema} sucesos={sucesos} {...manos} />
+      ))}
+    </div>
+  );
+}
+
+const SIN_TOCAR: Manos = { pieza: () => ({}), relacion: () => ({}), antes: true };
+
+/** Cuándo se da el cambio: al llegar la línea o, si no viaja nada, a la mitad del paso. */
+const AL_LLEGAR = 0.94;
+const A_MEDIAS = 0.5;
+
+function Vista({ estado, anterior, configuracion, sucesos, paso, medio, pieza, relacion }: Props) {
   const { nucleos, variables, lista } = configuracion;
   // Con una sola variable en cada línea, las hojas caben de dos en dos.
   const lineas = variables.map(lineaDe);
   const deDosEnDos = lineas.length > 1 && new Set(lineas).size === lineas.length;
+  // Mientras el mensaje va de camino, cada caché sigue teniendo lo suyo.
+  const deAntes = medio === 'pantalla' ? anterior : null;
+  const viaja = anterior !== null && viajesDe(sucesos, anterior).length > 0;
   return (
     <div
       className="pro"
-      style={con({ '--este-paso': paso, '--columnas': nucleos + 1 })}
+      style={con({
+        '--este-paso': paso,
+        '--columnas': nucleos + 1,
+        '--hasta': viaja ? AL_LLEGAR : A_MEDIAS,
+      })}
       data-de-dos-en-dos={deDosEnDos ? '' : undefined}
     >
       <div className="pro-arriba">
@@ -307,26 +370,29 @@ function Vista({ estado, anterior, configuracion, sucesos, paso, pieza, relacion
           notas={partituraDe(lista, estado, anterior, sucesos)}
           nombres={variables.map(({ nombre }) => nombre)}
         />
-        <div className="pro-sistemas">
-          <p className="pro-cabecera">
-            <span />
-            {Array.from({ length: nucleos }, (_, nucleo) => (
-              <span key={nucleo}>Núcleo {nucleo}</span>
-            ))}
-            <span>Memoria</span>
-          </p>
-          {estado.sistemas.map((sistema) => (
-            <Banda
-              key={sistema.protocolo}
-              sistema={sistema}
-              sucesos={sucesos}
-              pieza={pieza}
-              relacion={relacion}
-            />
-          ))}
+        <div className="pro-sitio">
+          <Sistemas
+            sistemas={estado.sistemas}
+            sucesos={sucesos}
+            pieza={pieza}
+            relacion={relacion}
+            antes={false}
+          />
+          {deAntes !== null && (
+            <div className="pro-antes" aria-hidden>
+              <Sistemas sistemas={deAntes.sistemas} sucesos={sucesos} {...SIN_TOCAR} />
+            </div>
+          )}
         </div>
       </div>
-      <Cuentas sistemas={estado.sistemas} pieza={pieza} />
+      <div className="pro-sitio">
+        <Cuentas sistemas={estado.sistemas} pieza={pieza} />
+        {deAntes !== null && (
+          <div className="pro-antes" aria-hidden>
+            <Cuentas sistemas={deAntes.sistemas} pieza={SIN_TOCAR.pieza} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -338,11 +404,16 @@ const ACCIONES_COMO_MUCHO = 4;
 function acciones({ sistemas }: Estado): readonly Acceso[] {
   const [sistema] = sistemas;
   if (sistema === undefined || sistema.variables.length !== 1) return [];
-  const todos = (sistema.lineas[0]?.copias ?? []).flatMap((_, nucleo): readonly Acceso[] => [
-    { nucleo, clase: 'lee', variable: 0 },
-    { nucleo, clase: 'escribe', variable: 0 },
-  ]);
-  return todos.length > ACCIONES_COMO_MUCHO ? [] : todos;
+  const nucleos = sistema.lineas[0]?.copias ?? [];
+  if (2 * nucleos.length > ACCIONES_COMO_MUCHO) return [];
+  return nucleos.flatMap((_, nucleo): readonly Acceso[] => {
+    // Leer lo que ya se tiene en los tres no cambia nada.
+    const leCuesta = sistemas.some(({ lineas }) => lineas[0]?.copias[nucleo]?.estado === 'I');
+    return [
+      ...(leCuesta ? [{ nucleo, clase: 'lee' as const, variable: 0 }] : []),
+      { nucleo, clase: 'escribe', variable: 0 },
+    ];
+  });
 }
 
 export default registrarVista(mesaDeProtocolos, {

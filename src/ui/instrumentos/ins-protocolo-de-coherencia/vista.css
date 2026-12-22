@@ -27,6 +27,19 @@
     font-family: var(--letra-codigo);
   }
 
+  .pro-sitio {
+    position: relative;
+  }
+
+  /* Lo de antes tapa a lo nuevo hasta que llega lo que viaja. Con el paso acabado no se ve nunca. */
+  .pro-antes {
+    position: absolute;
+    inset: 0;
+    background: var(--papel-elevado);
+    opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+    pointer-events: none;
+  }
+
   .pro-arriba {
     display: grid;
     gap: 0.6em;

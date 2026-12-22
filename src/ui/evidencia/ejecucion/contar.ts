@@ -5,10 +5,11 @@
  * Solo dice lo que hay en `Cambios`. Si no se sabe de dónde sale un valor, se cuenta el cambio y nada más.
  * Los nombres van entre comillas invertidas, para `Marcado`.
  */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import type { Cambios, Escritura, Historia } from './cambios.ts';
 import type { Fuente } from './expresiones.ts';
-import { destinoDe, esPuntero, esTexto, nombrar } from './memoria.ts';
+import { destinoDe, esNulo, esPuntero, esTexto, nombrar } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
 
 /** A partir de aquí no se cuentan una a una: un bucle entero en una línea escribe muchas casillas. */
@@ -29,9 +30,6 @@ const deAlgo = (nombre: string): string => `de ${conArticulo(nombre)}`.replace(/
 
 /** Lo que vale un dato que no es un puntero. GDB escribe un `char` con su número y su letra: se deja la letra. */
 const valorDe = (dato: DatoEnMemoria): string => `\`${dato.valor.replace(/^-?\d+ ('.*')$/u, '$1')}\``;
-
-const esNulo = ({ apuntaA, valor }: DatoEnMemoria): boolean =>
-  apuntaA === null && /^(?:0x0|0|nullptr|NULL|\(nil\)|nulo)$/iu.test(valor);
 
 /** «`cuenta`», «el bloque 2», «la casilla `[0]` del bloque 2». */
 function sujeto(memoria: Memoria, id: string): string {
@@ -145,7 +143,11 @@ function contarVueltas(historia: Historia, indice: number, cambios: Cambios): re
     if (devuelto?.marco !== id) return `${nombre} termina y su hoja desaparece.`;
     const destino = devuelto.apuntaA === null ? null : destinoDe(posterior, devuelto.apuntaA);
     const que =
-      destino === null ? `\`${devuelto.valor}\`` : `la dirección ${deAlgo(nombrar(posterior, destino.id))}`;
+      destino !== null
+        ? `la dirección ${deAlgo(nombrar(posterior, destino.id))}`
+        : devuelto.valor.startsWith('‹')
+          ? 'una dirección'
+          : `\`${devuelto.valor}\``;
     return `${nombre} termina y devuelve ${que}.`;
   });
 }
@@ -176,7 +178,7 @@ export function contarPaso(historia: Historia, indice: number): string {
     ...cambios.bloquesNuevos.map((id) => {
       const contenedor = posterior.contenedores.get(id);
       const bytes = contenedor?.clase === 'bloque' ? contenedor.bloque.bytes : 0;
-      return `Se reserva ${conArticulo(nombrar(posterior, id))}, de ${bytes} ${bytes === 1 ? 'byte' : 'bytes'}.`;
+      return `Se reserva ${conArticulo(nombrar(posterior, id))}, de ${numeroEscrito(bytes)} ${bytes === 1 ? 'byte' : 'bytes'}.`;
     }),
     ...contarEscrituras(historia, indice, propias),
     ...cambios.bloquesLiberados.map((id) => `Se libera ${conArticulo(nombrar(posterior, id))}.`),

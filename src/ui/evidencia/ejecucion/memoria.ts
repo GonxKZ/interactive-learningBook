@@ -171,3 +171,6 @@ export function hojas(dato: DatoEnMemoria): readonly DatoEnMemoria[] {
 export function esPuntero(dato: DatoEnMemoria): boolean {
   return dato.partes.length === 0 && (dato.apuntaA !== null || /[*&]\s*(?:const)?$/u.test(dato.tipo));
 }
+
+export const esNulo = ({ apuntaA, valor }: Pick<DatoEnMemoria, 'apuntaA' | 'valor'>): boolean =>
+  apuntaA === null && /^(?:0x0|0|nullptr|NULL|\(nil\)|nulo)$/iu.test(valor);

@@ -1,5 +1,6 @@
 /** Los dos jueces: compilan un archivo y dicen qué líneas no aceptan. */
 import { execFile } from 'node:child_process';
+import { readFile, writeFile } from 'node:fs/promises';
 import { promisify } from 'node:util';
 
 export const correr = promisify(execFile);
@@ -37,6 +38,46 @@ function erroresPorLinea(stderr: string, archivo: string): readonly (readonly [n
   return errores;
 }
 
+interface Compilado {
+  readonly salida: string;
+  readonly errores: Map<number | string, string>;
+  readonly falla: boolean;
+  /** La línea en la que GCC deja de mirar: «confused by earlier errors, bailing out». */
+  readonly seRinde: number | null;
+}
+
+/** Cada función de prueba va en una línea, y quitarla no cambia las demás. */
+const DE_PRUEBA = /^void t\d+\(\)/u;
+
+/**
+ * Lo mismo que `compilar`, hasta el final. Con muchos errores, GCC a veces se rinde a mitad del archivo y de lo
+ * que queda no dice nada, como si compilara. Aquí se le vuelve a dar desde esa línea.
+ */
+export async function compilarEntero(
+  orden: readonly string[],
+  extra: readonly string[],
+  archivo: string,
+): Promise<Compilado> {
+  let suyo = await compilar(orden, extra, archivo);
+  const errores = new Map(suyo.errores);
+  const lineas = (await readFile(archivo, 'utf8')).split('\n');
+  let anterior = 0;
+  while (suyo.seRinde !== null) {
+    const donde = suyo.seRinde;
+    // Si se rinde dos veces en la misma línea, el problema es ella.
+    const desde = donde === anterior ? donde + 1 : donde;
+    if (donde === anterior) errores.set(donde, 'se rinde');
+    else errores.delete(donde);
+    anterior = donde;
+    const resto = `${archivo}.resto.cpp`;
+    const texto = lineas.map((linea, cual) => (cual + 1 < desde && DE_PRUEBA.test(linea) ? '' : linea));
+    await writeFile(resto, texto.join('\n'));
+    suyo = await compilar(orden, extra, resto);
+    for (const [linea, mensaje] of suyo.errores) if (!errores.has(linea)) errores.set(linea, mensaje);
+  }
+  return { ...suyo, errores };
+}
+
 /**
  * Compila y devuelve los errores por línea. No le importa que falle: es lo que se mide. Cuando construye
  * algunos tipos imposibles, GCC se queda sin saber la línea y solo dice el nombre: se busca por él.
@@ -45,7 +86,7 @@ export async function compilar(
   orden: readonly string[],
   extra: readonly string[],
   archivo: string,
-): Promise<{ salida: string; errores: Map<number | string, string>; falla: boolean }> {
+): Promise<Compilado> {
   const [programa = '', ...opciones] = orden;
   const argumentos = [...opciones, ...AVISOS, ...extra, archivo];
   let falla = false;
@@ -67,7 +108,8 @@ export async function compilar(
   for (const [linea, mensaje] of erroresPorLinea(stderr, archivo)) {
     if (!errores.has(linea)) errores.set(linea, mensaje);
   }
-  return { salida: stdout, errores, falla };
+  const [, donde] = /^[^\n:]+:(\d+): confused by earlier errors, bailing out$/mu.exec(stderr) ?? [];
+  return { salida: stdout, errores, falla, seRinde: donde === undefined ? null : Number(donde) };
 }
 
 export async function version(programa: string): Promise<string> {

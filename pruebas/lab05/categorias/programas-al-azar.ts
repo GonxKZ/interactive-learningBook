@@ -7,6 +7,8 @@ interface Nombre {
   readonly tipo: 'T' | 'const T' | 'T&' | 'const T&' | 'T&&' | 'int' | 'bool';
 }
 
+const AUTOS = ['auto', 'const auto', 'auto&', 'const auto&', 'auto&&', 'decltype(auto)'] as const;
+
 /** Un programa de unas pocas líneas. Casi todo compila; lo que no, falla por una ligadura o por un `const`. */
 export function escribirPrograma(semilla: number): string {
   const dados = new Dados(semilla);
@@ -44,6 +46,9 @@ export function escribirPrograma(semilla: number): string {
         ? [
             () => `vuelta(${objeto(hondo - 1)})`,
             () => `laMisma(${objeto(hondo - 1)})`,
+            () => `laMisma(${entero(hondo - 1)})`,
+            () => `static_cast<${dados.uno(['T&&', 'const T&'])}>(${entero(hondo - 1)})`,
+            () => `(const T&)${postfijo(entero(hondo - 1))}`,
             () => `T(${entero(hondo - 1)})`,
             () => `T(${objeto(hondo - 1)})`,
             () => `std::move(${objeto(hondo - 1)})`,
@@ -75,11 +80,15 @@ export function escribirPrograma(semilla: number): string {
         'T&&',
         'int',
       ] as const);
-      const valor = tipo === 'int' || dados.sale(6) ? entero(2) : objeto(2);
-      const forma =
-        dados.sale(80) || valor.startsWith('T(') || valor.includes(',') ? ` = ${valor}` : `(${valor})`;
-      lineas.push(`${tipo} ${nombre}${forma};`);
-      nombres.push({ nombre, tipo });
+      const deInt = tipo === 'int' || dados.sale(6);
+      const valor = deInt ? entero(2) : objeto(2);
+      const llaves = dados.sale(12);
+      const conIgual = dados.sale(80) || (!llaves && (valor.startsWith('T(') || valor.includes(',')));
+      const escrito = llaves ? `{${valor}}` : conIgual ? valor : `(${valor})`;
+      // Con llaves, `auto` se lee de otra manera ([dcl.type.auto.deduct] ¶4).
+      const auto = !llaves && dados.sale(20) ? dados.uno(AUTOS) : null;
+      lineas.push(`${auto ?? tipo} ${nombre}${conIgual ? ' = ' : ''}${escrito};`);
+      nombres.push({ nombre, tipo: auto === null ? tipo : deInt ? 'int' : 'T' });
     } else {
       lineas.push(
         `${dados.sale(75) ? objeto(2) : `${nombres.length > 0 ? 'mirar' : 'guardar'}(${objeto(2)})`};`,

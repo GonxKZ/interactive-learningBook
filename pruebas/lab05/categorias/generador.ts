@@ -4,7 +4,8 @@
  * Se construyen de dentro hacia fuera: cada operación se aplica a lo que ya se sabe que compila, así que
  * salen muchas que valen, y las que no valen fallan por una sola razón. La lista de nombres es la misma
  * para todas, y tiene al menos una cosa de cada: referencias de las dos clases, punteros, arrays, métodos
- * con `const`, con `&` y con `&&`, sobrecargas, constructores, operadores y tipos incompletos.
+ * con `const`, con `&` y con `&&`, sobrecargas, constructores, operadores, campos de bits, enumerados con sus
+ * propios operadores y tipos incompletos.
  */
 import { analizar } from '#dominio/laboratorios/lab05/comun/analizador.ts';
 import { juzgar } from '#dominio/laboratorios/lab05/comun/categorias.ts';
@@ -22,12 +23,14 @@ export const CABECERA = [
   'V operator-(const V&, const V&);',
   'enum E { e1, e2 };',
   'enum class K { k1, k2 };',
+  'struct B { int b3 : 3; unsigned u3 : 3; const int k2 : 2; bool b1 : 1; long l40 : 40; int n; };',
+  'enum M { m1, m2 }; M operator|(M, M); M& operator++(M&); long operator-(M);',
   'extern int i; extern const int ci; extern int& ri; extern const int& rci; extern int&& rri;',
   'extern bool b; extern char ch; extern short sh; extern unsigned u; extern long l; extern float fl; extern double d;',
   'extern int* p; extern const int* pc; extern int* const cp; extern int** pp; extern void* v; extern const void* cv; extern Q* pq;',
   'extern int a[3]; extern const int ca[2]; extern int (*pa)[3]; extern int (&ra)[3];',
   'extern S s; extern const S cs; extern S& rs; extern S&& rrs; extern S* ps; extern const S* pcs; extern R r; extern C c; extern V w; extern const V cw;',
-  'extern int S::* pm; extern int (S::*pmf)(); extern E e; extern K k; extern volatile int vi;',
+  'extern int S::* pm; extern int (S::*pmf)(); extern E e; extern K k; extern volatile int vi; extern B bi; extern const B cbi; extern M mm; B fB();',
   'int f(); int& fr(); int&& fx(); void fv(); int f1(int); int fc(const int&); int fm(int&&); int fp(const int*); int fd(double, int = 1); int f3(int, ...);',
   'S g(); S& gr(); S&& gx(); const S gc(); int gs(S); int gcs(const S&); int gm(S&&); C hc(C);',
   'int o(int&); long o(const int&); char o(int&&);',
@@ -37,10 +40,11 @@ export const CABECERA = [
 ].join('\n');
 
 const ATOMOS = [
-  ...'i ci ri rci rri b ch sh u l fl d p pc cp pp v cv pq a ca pa ra s cs rs rrs ps pcs r c w cw pm pmf e k vi'.split(
+  ...'i ci ri rci rri b ch sh u l fl d p pc cp pp v cv pq a ca pa ra s cs rs rrs ps pcs r c w cw pm pmf e k vi mm bi.b3 bi.u3 bi.k2 bi.b1 bi.l40 bi cbi'.split(
     ' ',
   ),
   ...'0 1 42 1u 2l 3ull 2.5 1.5f 0x1F true nullptr "hola" \'x\' e1 K::k1 S::t &S::n &S::a'.split(' '),
+  ...'fB() m1 cbi.b3 fB().b3 std::move(bi).u3'.split(' '),
   ...'f() fr() fx() g() gr() gx() gc() fv() f f1 pf rf S{} S() int() int{}'.split(' '),
 ];
 const TIPOS =
@@ -109,12 +113,16 @@ function componer(dados: Dados, reserva: readonly Trozo[]): Trozo {
       fuerza: 15,
     }),
     () => ({
-      texto: `${con(15)}${dados.uno(['.', '.', '->'])}${dados.uno(['n', 'n', 'a', 'm', 't', 'r', 'c', 'met()', 'izq()', 'der()', 'est(1)', 'yo()', 'x'])}`,
+      texto: `${con(15)}${dados.uno(['.', '.', '->'])}${dados.uno(['n', 'n', 'a', 'm', 't', 'r', 'c', 'met()', 'izq()', 'der()', 'est(1)', 'yo()', 'x', 'b3', 'k2'])}`,
       fuerza: 15,
     }),
     () => ({ texto: `${con(15)}[${con(1)}]`, fuerza: 15 }),
     () => ({ texto: `${con(13)}${dados.uno(['.*', '->*'])}${con(14)}`, fuerza: 13 }),
     () => ({ texto: `(${con(13)}${dados.uno(['.*', '->*'])}pmf)()`, fuerza: 15 }),
+    () => ({
+      texto: `(${dados.uno(['S()', 'S{}', 'g()'])}${dados.uno(['.*pmf)()', '.*pm)', '.n)'])}`,
+      fuerza: 15,
+    }),
     () => ({
       texto: `${dados.uno(['static_cast', 'static_cast', 'const_cast'])}<${dados.uno(TIPOS)}>(${con(1)})`,
       fuerza: 15,

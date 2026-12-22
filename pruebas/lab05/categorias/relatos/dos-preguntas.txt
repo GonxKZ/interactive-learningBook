@@ -22,9 +22,9 @@ expresion · La expresión = 3 de 3 trozos clasificados
   nodo-17 · `std::move(s).n` = xvalue de tipo `int`
     Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &&`.
     nodo-15 · `std::move(s)` = xvalue de tipo `S`
-      Es un `static_cast` a `S &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶6. Con `decltype((…))` sale `S &&`.
+      Es un `static_cast` a `S &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶9. Con `decltype((…))` sale `S &&`.
       nodo-14 · `std::move` = No se clasifica sola
-        Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.
+        `std::move` no se clasifica sola: qué función es lo decide la llamada.
       nodo-16 · `s` = lvalue de tipo `S`
         Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
 casilla-lvalue · La casilla de los lvalue = 1 expresión
@@ -52,7 +52,7 @@ llamada · La llamada a una función con tres versiones = `f(int &&)`
   → necesita referencia-3: El parámetro de la versión elegida es esta referencia.
 
 ── La pregunta
-`n` es un miembro corriente de `s`. ¿Qué es `std::move(s).n`?
+¿Qué es `std::move(s).n`, si `n` es un miembro corriente de `s`?
 ( ) Un lvalue
 (x) Un xvalue
 ( ) Un prvalue

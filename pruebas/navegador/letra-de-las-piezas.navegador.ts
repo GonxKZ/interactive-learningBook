@@ -86,6 +86,11 @@ const pagina = (tokens: string): string => `
     const claridadEn = ({ datos }, i) =>
       0.2126 * lineal(datos[i] / 255) + 0.7152 * lineal(datos[i + 1] / 255) + 0.0722 * lineal(datos[i + 2] / 255);
     const contraste = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    // Un punto de la cara de arriba de una pieza, que puede estar inclinada, en la imagen.
+    const enLaCara = (x, z, giro) => ([a, b]) => {
+      const [y, rad] = [0.6, (giro * Math.PI) / 180];
+      return escena.enLienzo(0, [x + a, y * Math.cos(rad) - b * Math.sin(rad), z + y * Math.sin(rad) + b * Math.cos(rad)]);
+    };
     const parte = (lista, k) => [...lista].sort((a, b) => a - b)[Math.floor((lista.length - 1) * k)] ?? 0;
     // Los puntos que cambian al escribir un texto y no están en la letra ni pegados a ella: dos píxeles, como mucho.
     globalThis.manchas = (como) => {
@@ -94,14 +99,10 @@ const pagina = (tokens: string): string => `
       const cambia = Uint8Array.from({ length: ancho * alto }, (_, i) =>
         Math.max(...[0, 1, 2].map((k) => Math.abs(sin.datos[i * 4 + k] - con.datos[i * 4 + k]))));
       const escala = ancho / motor.gl.canvas.getBoundingClientRect().width;
-      const rad = (como.giro * Math.PI) / 180;
       return piezas.flatMap(({ id, x, z }) =>
         tintas.map((tinta, i) => {
-          const en = ([a, b]) => {
-            const [y, c] = [0.6, sitio(i) + b];
-            return escena.enLienzo(0, [x + a, y * Math.cos(rad) - c * Math.sin(rad), z + y * Math.sin(rad) + c * Math.cos(rad)]);
-          };
-          const esquinas = [[-1.5, -0.38], [1.5, -0.38], [1.5, 0.38], [-1.5, 0.38]].map(en);
+          const renglon = [[-1.5, -0.38], [1.5, -0.38], [1.5, 0.38], [-1.5, 0.38]].map(([a, b]) => [a, sitio(i) + b]);
+          const esquinas = renglon.map(enLaCara(x, z, como.giro));
           const [xs, ys] = [esquinas.map((p) => p.x * escala), esquinas.map((p) => alto - 1 - p.y * escala)];
           const suyos = [];
           for (let py = Math.ceil(Math.min(...ys)); py <= Math.max(...ys); py += 1)
@@ -143,8 +144,9 @@ const pagina = (tokens: string): string => `
       const borron = puntos('███', como, mandos, destacadas);
       const letra = puntos('HTH', como, mandos, destacadas);
       const escala = letra.ancho / motor.gl.canvas.getBoundingClientRect().width;
-      const claridades = (imagen, x, z, w, h) => {
-        const esquinas = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([a, b]) => escena.enLienzo(0, [x + a, 0.6, z + b]));
+      const claridades = (imagen, x, z, i, w, h) => {
+        const renglon = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([a, b]) => [a, sitio(i) + b]);
+        const esquinas = renglon.map(enLaCara(x, z, como.giro));
         const [xs, ys] = [esquinas.map((p) => p.x * escala), esquinas.map((p) => p.y * escala)];
         const salida = [];
         for (let py = Math.ceil(Math.min(...ys)); py <= Math.max(...ys); py += 1)
@@ -154,8 +156,8 @@ const pagina = (tokens: string): string => `
       };
       return piezas.flatMap(({ id, x, z }) =>
         tintas.map((tinta, i) => {
-          const impresa = parte(claridades(borron, x, z + sitio(i), 0.1, 0.1), 0.5);
-          const todas = claridades(letra, x, z + sitio(i), 0.6, 0.2);
+          const impresa = parte(claridades(borron, x, z, i, 0.1, 0.1), 0.5);
+          const todas = claridades(letra, x, z, i, 0.6, 0.2);
           // La letra ocupa algo menos de la mitad de su hueco. Lo demás es la pieza.
           const [razon, debajo] = [parte(todas.map((c) => contraste(c, impresa)), 0.7), parte(todas, 0.7)];
           return { quien: id + ', en ' + tinta, contraste: razon, impresa, debajo };
@@ -247,25 +249,30 @@ for (const tema of ['light', 'dark'] as const)
 
 // Las que lleva alguna pieza en las láminas. Levantar una no cambia el color de su letra: es la misma que en la estampa.
 const LUCES = [0, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 1];
-for (const tema of ['light', 'dark'] as const)
-  test(`se lee en el grabado con cualquier luz, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({
-    page,
-  }) => {
-    await abrir(page, tema);
-    const medidas = await page.evaluate(
-      (luces) => window.medir({ tapado: false, giro: 0, luces }, { materia: 0 }, []),
-      LUCES,
-    );
-    const carpeta = process.env['CAPTURA'];
-    if (carpeta !== undefined) await page.screenshot({ path: `${carpeta}/${tema}-grabado.png` });
-    expect(medidas).toHaveLength(PIEZAS.length * TINTAS.length);
-    const mal = medidas.flatMap(({ quien, contraste, impresa, debajo }, i) => {
-      const luz = String(LUCES[Math.floor(i / TINTAS.length) % LUCES.length]);
-      const cifras = [contraste, impresa, debajo].map((x) => x.toFixed(3)).join(', ');
-      return contraste < CONTRASTE ? [`${quien}, con luz ${luz}: ${cifras}`] : [];
+// Las paredes llevan muchas más líneas que las caras tumbadas.
+for (const [cara, giro] of [
+  ['tumbada', 0],
+  ['de pie', 90],
+] as const)
+  for (const tema of ['light', 'dark'] as const)
+    test(`se lee en el grabado con cualquier luz, ${cara}, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({
+      page,
+    }) => {
+      await abrir(page, tema);
+      const medidas = await page.evaluate(
+        ([luces, grados]) => window.medir({ tapado: false, giro: grados, luces }, { materia: 0 }, []),
+        [LUCES, giro] as const,
+      );
+      const carpeta = process.env['CAPTURA'];
+      if (carpeta !== undefined) await page.screenshot({ path: `${carpeta}/${tema}-grabado-${cara}.png` });
+      expect(medidas).toHaveLength(PIEZAS.length * TINTAS.length);
+      const mal = medidas.flatMap(({ quien, contraste, impresa, debajo }, i) => {
+        const luz = String(LUCES[Math.floor(i / TINTAS.length) % LUCES.length]);
+        const cifras = [contraste, impresa, debajo].map((x) => x.toFixed(3)).join(', ');
+        return contraste < CONTRASTE ? [`${quien}, con luz ${luz}: ${cifras}`] : [];
+      });
+      expect(mal).toEqual([]);
     });
-    expect(mal).toEqual([]);
-  });
 
 // A la distancia más grande, entre una hoja y la siguiente no llega a haber ni un píxel.
 for (const distancia of [14, 45, 140])

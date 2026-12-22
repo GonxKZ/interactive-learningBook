@@ -2,7 +2,9 @@ Un club guarda la ficha de cada jugador en la <T id="memoria-dinamica">memoria d
 
 <Codigo ejemplo="errores-de-memoria/apodo" archivo="apodo.c" />
 
-Lleva meses en marcha sin un solo fallo. «Rey de los Siete Mares», que tiene 22 letras, entra sin problemas.
+(Los programas de este capítulo se compilan sin optimizar, para que cada instrucción ocurra donde está escrita. Con `-O2`, varios cambian de resultado, y cuando eso cuente algo lo verás.)
+
+Lleva meses en marcha sin un solo fallo. «Rey de los Siete Mares», que tiene 22 letras si cuentas también los espacios, entra sin problemas.
 
 <Salida ejemplo="errores-de-memoria/apodo" paso="corto" />
 
@@ -44,7 +46,7 @@ Al vecino lo conoces de <C id="asignador-por-dentro">Un asignador por dentro</C>
 
 <Instrumento id="ins-errores-paso-a-paso" escena="el-apodo" />
 
-El instrumento lleva dos cuentas a la vez, lo que dicen las reglas de C sobre cada instrucción y lo que sabe glibc, que es bastante menos. El error ocurre en el primer `strcpy`. glibc se entera en `free(lema)`, si se entera.
+El instrumento lleva dos cuentas a la vez, lo que dicen las reglas de C sobre cada instrucción y lo que sabe glibc, que es bastante menos. Compara los dos comentarios de la línea 3.
 
 ### Lo que glibc lee en una cabecera pisada
 
@@ -143,7 +145,7 @@ El método sirve para casi todo este capítulo. Encuentra unos bytes que estén 
 
 <Desarrolla tema="espaciales-y-temporales" />
 
-Para que `*p` esté bien hacen falta dos cosas a la vez. La dirección que guarda `p` tiene que caer dentro del objeto del que salió, y ese objeto tiene que existir todavía. Cada una puede fallar por su cuenta.
+Para que `*p` esté bien hacen falta, como poco, dos cosas a la vez. La dirección que guarda `p` tiene que caer dentro del objeto del que salió, y ese objeto tiene que existir todavía. Cada una puede fallar por su cuenta.
 
 Szekeres y sus coautores usan esas dos condiciones para ordenar los errores en su repaso de 2013. Usar un puntero que se ha salido de su objeto es un <Define id="error-espacial">error espacial</Define>, y usar uno cuyo objeto ya no existe es un <Define id="error-temporal">error temporal</Define> <F id="04-paper-2013-szekeres-sok-2013" en="pág. 2" />. El apodo largo es de los primeros. De los segundos aún no has visto ninguno.
 
@@ -152,6 +154,24 @@ La separación tiene consecuencias prácticas. Comprobar el sitio exige saber d�
 En este plano las direcciones van de izquierda a derecha y el tiempo, de arriba abajo. Un objeto es un rectángulo, tan ancho como los bytes que se pidieron y tan alto como el tiempo que va del `malloc` al `free`, y cada acceso es un punto. Los errores espaciales se salen por un lado y los temporales, por abajo. Quedan unos pocos que no se salen, y todos están en el capítulo.
 
 <Lamina id="lam-mapa-de-errores-de-memoria" />
+
+### El puntero nulo no sale de ningún objeto
+
+En ese dibujo falta el error que más gente ha visto. `buscar` devuelve la dirección de un jugador, y `nullptr` si no lo encuentra. A quien escribió `main` se le olvidó lo segundo.
+
+<Codigo ejemplo="errores-de-memoria/nulo" archivo="buscar.c" resalta="19" />
+
+Con «Eva» escribe `7 puntos`. Con «Luz», que no está en el equipo, muere.
+
+<Salida ejemplo="errores-de-memoria/nulo" paso="luz" />
+
+Un puntero nulo no lleva a ningún sitio, y <Epi c="norma">usarlo para llegar a la memoria es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.4.2, párr. 4" />. Aquí muere en el acto. <Epi c="implementacion">`nullptr` se guarda como la dirección 0, y Linux no deja que un programa corriente tenga nada por debajo de la 65 536</Epi>, así que el procesador no encuentra memoria y el sistema operativo para el programa. GDB dice qué dirección se quería leer.
+
+<Salida ejemplo="errores-de-memoria/nulo" paso="direccion" />
+
+Es la `0x10`, o sea, la 16. El campo `puntos` va detrás de los 16 bytes del apodo, y esa distancia se ha contado desde cero. Cuando un fallo te hable de una dirección así de baja, busca un puntero nulo y el campo que esté a esa distancia.
+
+De todos los errores del capítulo es el que menos cuesta encontrar, porque el programa se para en la línea que falla y no le ha dado tiempo a estropear nada. Hay dos excepciones. Con un índice enorme, `tabla[i]` puede caer más allá de esas primeras direcciones aunque `tabla` sea nulo, y encontrarse con memoria de verdad. Y si lees `j->puntos` y en la línea siguiente preguntas si `j` era nulo, un compilador que optimiza puede borrar la pregunta, porque después de la lectura ya da por hecho que no lo era (<C id="comportamiento-indefinido">Comportamiento indefinido</C>).
 
 ## En la pila, el vecino puede ser el contador del bucle
 
@@ -211,7 +231,7 @@ Ahí está la clave de otro bloque, que `responder` no ha nombrado. Nadie ha esc
   </Respuesta>
 </Predice>
 
-Un servidor con este fallo responde a cualquiera con lo que tenga en la memoria, tantas veces como se lo pidan, y no deja rastro en ningún sitio. Szekeres y otros señalan que con cualquier clase de error de memoria se puede llegar a sacar datos del programa <F id="04-paper-2013-szekeres-sok-2013" en="pág. 5" />.
+Un servidor con este fallo responde a cualquiera con lo que tenga en la memoria, tantas veces como se lo pidan, y en su memoria no queda ningún rastro. Szekeres y otros señalan que con cualquier clase de error de memoria se puede llegar a sacar datos del programa <F id="04-paper-2013-szekeres-sok-2013" en="pág. 5" />.
 
 ## Un puntero colgante guarda la dirección de algo que terminó
 
@@ -274,17 +294,17 @@ Sigue los punteros paso a paso. Cuando nazca la 8, compara la dirección que dev
 
 <Ejecucion id="errores-de-memoria/camara" />
 
-Esto es un <Define id="uso-tras-liberar">uso tras liberar</Define>: leer o escribir por un puntero colgante cuyo bloque se había liberado. Hacen falta cuatro cosas, y en este orden. Alguien guarda una segunda copia de la dirección, se libera el bloque, `malloc` se lo entrega a otro y se usa la copia. El compilador no ha avisado, ni con `-Wall -Wextra`, porque cada paso está en una función distinta y todas son correctas por separado.
+Esto es un <Define id="uso-tras-liberar">uso tras liberar</Define>: leer o escribir por un puntero colgante cuyo bloque se había liberado. Con el `free` y el uso ya está el error. Para que además lo leído sea de otro, como aquí, tienen que pasar cuatro cosas en este orden. Alguien guarda una segunda copia de la dirección, se libera el bloque, `malloc` se lo entrega a otro y se usa la copia. El compilador no ha avisado, ni con `-Wall -Wextra`, porque cada paso está en una función distinta y todas son correctas por separado.
 
 Tampoco ayuda que `muere` ponga su puntero a `nullptr`. Anula el de la lista, que es el que conoce, y de la copia de la cámara no sabe nada. La causa del error es que dos partes del programa guardaban la misma dirección y solo una se enteró de la muerte.
 
 <Instrumento id="ins-errores-paso-a-paso" escena="otro-dueno" />
 
-El programa tampoco se nota nada raro por dentro. Mira qué instrucciones salen de las dos lecturas de este otro, una antes de liberar y otra después.
+Al programa tampoco se le nota nada raro por dentro. Mira qué instrucciones salen de las dos lecturas de este otro, una antes de liberar y otra después.
 
 <RayosX id="rx-uso-tras-liberar-lee-otro-dueno" />
 
-Son las mismas. Una dirección es un número, y en él no pone de quién era el bloque ni si sigue vivo. Fíjate también en lo que pasa con `-O2`: el compilador borra el segundo bloque, porque nadie lo lee, y el puntero viejo ya no encuentra «abracadabra», sino los apuntes que `free` dejó en el bloque.
+Son las mismas. Una dirección es un número, y en él no pone de quién era el bloque ni si sigue vivo. (El compilador sí lleva una cuenta de qué objeto salió cada puntero, y puede tratar como distintos dos que guarden el mismo número. Es la <C id="procedencia-de-punteros">procedencia de los punteros</C>.) Fíjate también en lo que pasa con `-O2`: el compilador borra el segundo bloque, porque nadie lo lee, y el puntero viejo ya no encuentra «abracadabra», sino los apuntes que `free` dejó en el bloque.
 
 En el laboratorio de la memoria dinámica puedes hacer lo mismo con las defensas puestas y ver cuál de ellas para a la cámara.
 
@@ -316,7 +336,7 @@ La 7 tiene masa 2 y va a 3 metros por segundo, así que su energía es $2 \cdot 
   </Respuesta>
 </Predice>
 
-El programa contesta con la energía de la 7, y nadie ha leído memoria liberada ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
+El programa contesta con la energía de la 7, y nadie ha leído memoria liberada ni ha escrito donde no debía. `ultima` está colgante, pero el programa no la usa para llegar a ninguna parte y solo compara su valor con otro. (Por la nota de antes, eso ya es comportamiento indefinido en C. Es el único que hay en este programa.) La comparación dice la verdad, las dos direcciones son iguales. Lo falso era la idea de que una dirección identifica a un objeto para siempre. Lo identifica mientras vive.
 
 Se llama <Define id="problema-aba">problema ABA</Define> por la forma que tiene desde fuera. Miras y hay un valor A, dejas de mirar, cambia a B, vuelve a A, y cuando miras otra vez das por hecho que no ha pasado nada. El caso clásico es de varios hilos que comparten una pila sin cerrojos, y Drepper lo dibuja paso a paso <F id="drepper-2007-memory" en="pág. 90" />. Se cuenta en <C id="sin-cerrojos">Estructuras sin cerrojos</C>. El nuestro tiene un solo hilo, y lo único que hace falta es un `malloc` que reutilice direcciones.
 
@@ -336,7 +356,7 @@ Una <Define id="doble-liberacion">doble liberación</Define> es pasarle a `free`
 
 <Salida ejemplo="errores-de-memoria/dos-veces" paso="seguidas-24" />
 
-Lo pilla gracias a una señal. <Epi c="implementacion">Al guardar un bloque pequeño en la lista de libres, glibc escribe en sus bytes 8 a 15 un número elegido al azar, el mismo para todo el proceso</Epi>. Cuando le llega un bloque que ya lleva ese número, recorre las listas y, si lo encuentra, aborta. La señal se borra en cuanto el bloque se entrega a otro, y también la borra quien escriba encima.
+Lo pilla gracias a una señal. <Epi c="implementacion">Al guardar un bloque pequeño en la lista de libres, glibc escribe en sus bytes 8 a 15 un número elegido al azar, el mismo para todo el proceso</Epi>. Cuando le llega un bloque que ya lleva ese número, recorre las listas y, si lo encuentra, aborta. La señal se borra en cuanto el bloque se entrega a otro, y también la borra quien escriba encima de esos ocho bytes.
 
 <Codigo ejemplo="errores-de-memoria/dos-veces" archivo="otro-dueno.c" resalta="7,11" />
 
@@ -363,18 +383,19 @@ Para glibc no ha habido ninguna doble liberación. Ha visto un bloque ocupado, l
 | Cuándo llega el segundo `free` | Qué ocurre |
 |---|---|
 | Justo después, con un bloque de 24 bytes | «free(): double free detected in tcache 2» |
-| Justo después, con uno de 2000 bytes | «double free or corruption (top)» |
+| Justo después, con uno de 2000 bytes, si es el último del montón | «double free or corruption (top)» |
 | Justo después, con uno de 200 000 bytes | Muere con `SIGSEGV`, porque el primer `free` entregó esas páginas al sistema operativo y ya no hay cabecera que leer |
 | Cuando otro ya ha recibido el bloque | No avisa. El bloque acaba con dos dueños |
-| Cuando alguien ha escrito en el bloque liberado | No avisa. Los dos `malloc` siguientes dan la misma dirección |
+| Cuando alguien ha escrito en los bytes 8 a 15 del bloque liberado | No avisa. Los dos `malloc` siguientes dan la misma dirección |
+| Cuando alguien ha escrito solo en los ocho primeros | «free(): double free detected in tcache 2» |
 
 </Comparativa>
 
-Haz la prueba de las dos últimas filas.
+Prueba a que alguien pida el bloque en medio, y a que no lo pida nadie.
 
 <Instrumento id="ins-errores-paso-a-paso" escena="dos-veces" />
 
-## Leer lo que nadie ha escrito tampoco está permitido
+## Leer lo que nadie ha escrito
 
 <Desarrolla tema="sin-inicializar" />
 
@@ -414,7 +435,7 @@ Así que `main` cae en `_start`, `_start` llama a `main`, `main` cae en `_start`
 
 <Salida ejemplo="errores-de-memoria/una-casilla-de-mas" paso="arranques" />
 
-El <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que el compilador puede suponer que nunca ocurre">comportamiento indefinido</T> no es un valor raro ni un fallo garantizado. Todos los errores de este capítulo salvo las fugas lo son, y por eso cada uno ha dado resultados distintos según el compilador, las opciones y los datos. John Regehr lo resume diciendo que, si una ejecución llega a una operación indefinida, la ejecución entera deja de tener significado, incluida la parte anterior <F id="04-guia_curso-2010-regehr-ub" en="«A Model for Undefined Behavior»" />. Cómo saca partido de eso un compilador se cuenta en <C id="comportamiento-indefinido">Comportamiento indefinido</C>.
+El <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que el compilador puede suponer que nunca ocurre">comportamiento indefinido</T> no es un valor raro ni un fallo garantizado. Casi todos los errores de este capítulo lo son, y por eso cada uno ha dado resultados distintos según el compilador, las opciones y los datos. John Regehr lo resumía en 2010 diciendo que, si una ejecución llega a una operación indefinida, la ejecución entera deja de tener significado, incluida la parte anterior <F id="04-guia_curso-2010-regehr-ub" en="«A Model for Undefined Behavior»" />. <Epi c="norma">C23 ha salvado esa parte: lo que el programa haya mostrado antes de llegar a la operación tiene que salir como manda la norma</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3, nota 3" />. Cómo saca partido de eso un compilador se cuenta en <C id="comportamiento-indefinido">Comportamiento indefinido</C>.
 
 ### Un bloque recién pedido trae los restos del anterior
 
@@ -425,6 +446,8 @@ En la memoria dinámica pasa además otra cosa. <Epi c="norma">`malloc` no prome
 <Salida ejemplo="errores-de-memoria/herencia" paso="ejecutar" />
 
 `entrar` liberó sus datos y terminó. La nota, que se acaba de pedir y en la que nadie ha escrito, trae la clave puesta. Empezamos a leer en el byte 16 porque los 16 primeros los usa `free` para sus cuentas, los ocho del enlace con el bloque libre siguiente y los ocho de la señal contra las dobles liberaciones. El resto queda intacto.
+
+La regla que dejó a `main` sin instrucciones solo habla de variables locales. <Epi c="norma">En un bloque de `malloc` hay un valor cualquiera, y leerlo es comportamiento indefinido solo si esos bits no son ningún valor del tipo con el que se lee</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 5" />. En un `char` o en un `int` de x86-64 todas las combinaciones de bits son un valor, así que la nota puede leerse. Sigue siendo un error, porque nadie sabe qué va a salir. Con `-O2` sale una línea vacía. El compilador ve que `entrar` libera la clave sin que nadie la haya leído y no llega a escribirla.
 
 <Instrumento id="ins-errores-paso-a-paso" escena="lo-que-dejo-el-anterior" />
 
@@ -468,7 +491,7 @@ Queda un error en el que la dirección cae dentro del objeto, el objeto está vi
 
 El tercer «radio» son los ocho bytes de un puntero leídos como un número con decimales. No parece gran cosa, pero quien sepa deshacer la conversión acaba de averiguar en qué dirección está el texto. El cuarto dibujo es peor. Toma los ocho bytes del 2,5, los usa como dirección, y el programa muere al ir a leer allí.
 
-Es una confusión de tipos, y rompe la tercera de las seguridades de las que se habla junto a la espacial y la temporal, la seguridad de tipos: cada objeto se usa solo con las operaciones de su <T id="tipo">tipo</T>. Van tan juntas que el repaso de Szekeres y otros empieza hablando de la falta de «seguridad de memoria (o seguridad de tipos)» de C y C++, y entre los ataques recientes de su tabla hay uno que se apoya en una confusión de tipos <F id="04-paper-2013-szekeres-sok-2013" en="págs. 1 y 7" />.
+Es una confusión de tipos, y rompe la tercera de las seguridades de las que se habla junto a la espacial y la temporal, la seguridad de tipos: cada objeto se usa solo con las operaciones de su <T id="tipo">tipo</T>. Con qué tipos deja C llegar a cada objeto se cuenta en <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>. Van tan juntas que el repaso de Szekeres y otros empieza hablando de la falta de «seguridad de memoria (o seguridad de tipos)» de C y C++, y entre los ataques recientes de su tabla hay uno que se apoya en una confusión de tipos <F id="04-paper-2013-szekeres-sok-2013" en="págs. 1 y 7" />.
 
 Un error de una clase suele traer otro. Si el rótulo fuera más grande que el círculo, leer un campo del final sería además un error espacial. Y un uso tras liberar suele ser también una confusión de tipos, porque el nuevo dueño del bloque guarda allí otra cosa.
 
@@ -487,6 +510,8 @@ Los autores de OSTEP dan clase de sistemas operativos y tienen una lista de los 
 5. Liberarlo antes de terminar de usarlo.
 6. Liberarlo dos veces.
 7. Pasar a `free` una dirección que no dio `malloc`.
+
+El segundo tiene una variante que no se ve leyendo el código. En `malloc(n * sizeof(int))`, si `n` vale 4 611 686 018 427 387 905, el producto no cabe en 64 bits, da la vuelta y se piden 4 bytes. `calloc` comprueba esa cuenta por ti (<C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>).
 
 Cada uno cabe en un programa de diez líneas, así que los hemos escrito y se los hemos dado a los compiladores de hoy.
 
@@ -528,7 +553,7 @@ Fíjate también en la última columna. Cuatro de los siete terminan con código
 
 <Desarrolla tema="la-pregunta-que-falla" />
 
-En <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C> aprendiste a preguntar por separado en qué líneas se ve un nombre, cuánto dura el sitio reservado y cuándo hay algo vivo en él. Casi todos los errores de este capítulo son una de esas preguntas mal contestada, y a dos les hace falta una pregunta nueva.
+En <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C> aprendiste a preguntar por separado en qué líneas se ve un nombre, cuánto dura el sitio reservado y cuándo hay algo vivo en él. Casi todos los errores de este capítulo son una de esas preguntas mal contestada, y a tres les hace falta una pregunta nueva.
 
 | Error | Lo que alguien dio por hecho | Qué pregunta falló |
 |---|---|---|
@@ -538,6 +563,7 @@ En <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C> aprendiste a pregu
 | Fuga, ciclo | Si ya no se ve ningún nombre, ya no ocupa | Dónde se ve y cuánto dura, que no acaban a la vez |
 | Desbordamiento | El objeto sigue más allá de aquí | Hasta dónde llega (nueva) |
 | Confusión de tipos | Lo que hay ahí es lo que yo espero | Qué hay (nueva) |
+| Puntero nulo | Al otro lado siempre hay algo | Qué hay. Aquí, nada |
 
 Sirve para depurar porque cada pregunta la contesta un sitio distinto del código. Cuando tengas un puntero sospechoso, hazlas en este orden:
 
@@ -718,7 +744,7 @@ Comparar direcciones ya no hace falta. Si el contador es único para todas las p
 
 <Ejercicio id="tres-escondidos" titulo="Un programa correcto con tres errores" tipo="codigo">
 
-Este programa compila sin avisos en Clang con `-Wall -Wextra`, imprime lo que tiene que imprimir y termina con código 0. Tiene tres errores de memoria. Encuéntralos, di de qué clase es cada uno y explica por qué ninguno se nota en esta máquina.
+Este programa compila sin avisos en Clang con `-Wall -Wextra`. Sin optimizar, imprime lo que tiene que imprimir y termina con código 0. Tiene tres errores de memoria. Encuéntralos, di de qué clase es cada uno y explica por qué así no se nota ninguno.
 
 <Codigo ejemplo="errores-de-memoria/tres-escondidos" archivo="jugadores.c" />
 
@@ -735,6 +761,14 @@ Mide cada `malloc` en bytes y compáralo con lo que se escribe dentro. Después 
 1. `malloc(sizeof(struct jugador *))` pide 8 bytes, lo que mide un puntero, para una `struct` de 24. Es un error espacial de escritura. No se nota porque glibc da 24 bytes útiles como poco, y la `struct` cabe justa.
 2. `malloc(strlen(nombre))` pide 3 bytes para «Ana», y el cero final va al cuarto. Es otro error espacial de escritura, y lo tapa la misma generosidad.
 3. `free(j)` va antes de `free(j->nombre)`, así que `j->nombre` se lee de un bloque liberado. Es un error temporal de lectura. No se nota porque `free` solo pisa los 16 primeros bytes del bloque y `nombre` está en el 16, justo detrás. Si `nombre` fuera el primer campo, el segundo `free` recibiría basura.
+
+Con `-O2` el programa deja de disimular. El GCC de Ubuntu sabe que el segundo bloque mide 3 bytes, cambia `strcpy` por la versión que lo comprueba y el programa muere ahí.
+
+<Salida ejemplo="errores-de-memoria/tres-escondidos" paso="gcc-o2" />
+
+Clang ve que se escribe fuera del primer bloque, ya no llega a crear la `struct` y llama a `printf` sin darle los puntos. El 0 es lo que había en ese registro.
+
+<Salida ejemplo="errores-de-memoria/tres-escondidos" paso="clang-o2" />
 
 El arreglo son tres cambios de una línea.
 

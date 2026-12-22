@@ -11,6 +11,7 @@ const lamina: Lamina = {
   omite: [
     'Las direcciones no están a escala de tiempo ni el tiempo a escala de direcciones. Solo importa quién está al lado, antes o después de quién.',
     'Los bloques son los de `malloc(24)` en glibc 2.43. Con otro asignador, entre un objeto y su vecino habría otra cosa, o nada.',
+    'No está el puntero nulo, porque no sale de ningún objeto y aquí no tendría sitio.',
     'No está el error de una variable local que se usa después de volver su función. Sería igual que el uso tras liberar, con la pila en lugar del montón.',
   ],
   fuentes: [
@@ -259,7 +260,7 @@ const lamina: Lamina = {
       tipo: 'precede',
       desde: 'sin-escribir',
       hacia: 'bueno',
-      explicacion: 'Hasta que alguien escribe, leer no está permitido.',
+      explicacion: 'Hasta que alguien escribe, al leer puede salir cualquier cosa.',
     },
     {
       tipo: 'precede',

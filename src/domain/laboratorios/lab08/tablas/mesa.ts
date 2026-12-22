@@ -21,7 +21,7 @@ export const mesaDeTablas: MesaDeTablas = {
     omite: [
       'Lo que tarda cada acceso, y lo que el procesador adelanta mientras espera.',
       'Que en Abseil un grupo puede empezar en cualquier casilla. Aquí empiezan de dieciséis en dieciséis, que es como se explican mejor.',
-      'Que Abseil puede quitar las lápidas sin pedir otra tabla. Aquí se muda a otra del mismo tamaño.',
+      'Que Abseil limpia las lápidas sin pedir otra tabla mientras las claves no pasen de 25 de cada 32 casillas. Aquí solo se rehace del mismo tamaño si las claves, con la que entra, no pasan de la mitad de las que caben. Si pasan, se dobla.',
       'Los accesos del propio asignador, y los de la cabecera de la tabla, que se supone en registros.',
       'Una función hash resistente. La de la mesa mezcla bien, pero quien viera bastantes huellas podría averiguar la semilla. Para eso están funciones como SipHash.',
     ],

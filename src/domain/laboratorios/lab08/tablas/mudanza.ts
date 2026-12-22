@@ -32,7 +32,7 @@ export interface Traslado {
  * cabe por lo menos una clave más.
  */
 export function crecer(g: GrabadoraDeTabla, forma: Forma, { tanda, limpiar, mudar }: Traslado): void {
-  const { tabla: vieja, n } = g.cabecera();
+  const { tabla: vieja, n, libres } = g.cabecera();
   const antes = vieja.capacidad;
   const capacidad = bastaConRehacerla(forma, vieja, n) ? antes : Math.min(CAPACIDAD_MAXIMA, 2 * antes);
   const bytes = bytesDeTabla(forma, capacidad);
@@ -40,7 +40,9 @@ export function crecer(g: GrabadoraDeTabla, forma: Forma, { tanda, limpiar, muda
   const tabla = tablaEn(forma, capacidad, reservar(g, forma, bytes));
   limpiar(g, tabla);
   g.ponerCabecera({ tabla, vieja, libres: maximoDe(forma, capacidad) });
-  g.paso({ tipo: 'pide-tabla', que, antes, capacidad, bytes, n, conControl: tabla.control !== null });
+  const lapidas = maximoDe(forma, antes) - n - libres;
+  const conControl = tabla.control !== null;
+  g.paso({ tipo: 'pide-tabla', que, antes, capacidad, bytes, n, lapidas, conControl });
   for (let desde = 0; desde < antes; desde += tanda) {
     const hasta = Math.min(antes, desde + tanda);
     const claves = mudar(g, vieja, tabla, desde, hasta);

@@ -6,11 +6,14 @@ import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import type { Hecho } from './hechos.ts';
 import {
+  CONTROL_LAPIDA,
+  LAPIDA,
   VACIA,
   clavesDe,
   direccionDeCasilla,
   claveEn,
   iniciarTabla,
+  maximoDe,
   mirar,
   normalizar,
   sitioDe,
@@ -35,6 +38,17 @@ function revisar(antes: EstadoDeTabla, hecho: Hecho, texto: string): void {
     });
     expect(fuera, texto).toEqual([]);
   }
+  if (hecho.tipo === 'pide-tabla') {
+    const { tabla } = antes.cabecera;
+    const lapidas = Array.from({ length: tabla.capacidad }, (_, casilla) =>
+      tabla.control === null
+        ? mirar(antes.memoria, direccionDeCasilla(tabla, casilla)) === LAPIDA
+        : mirar(antes.memoria, tabla.control + casilla) === CONTROL_LAPIDA,
+    ).filter(Boolean).length;
+    expect([hecho.n, hecho.lapidas], texto).toEqual([clavesDe(antes, tabla).length, lapidas]);
+    // Llena de verdad: entre claves y lápidas no cabe ni una más.
+    expect(hecho.n + hecho.lapidas, texto).toBe(maximoDe(antes.forma, tabla.capacidad));
+  }
   if (texto.includes('primera casilla libre') && hecho.tipo === 'busca-hueco') {
     const { tabla } = antes.cabecera;
     if (tabla.control === null)
@@ -54,6 +68,7 @@ test.prop(
       ['lineal', 'a-lo-bruto'] as const,
       ['control', 'a-lo-bruto'] as const,
       ['control', 'lapidas'] as const,
+      ['lineal', 'lapidas'] as const,
       ['robin-hood', 'desplazar'] as const,
       ['listas', 'desplazar'] as const,
     ),

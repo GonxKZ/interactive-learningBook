@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { vigilar } from '../laboratorio/despertar.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -25,10 +26,11 @@ const siguiente = (donde: Locator) => donde.getByRole('button', { name: /^Escrib
 
 async function abrir(pagina: Page, escena: Escena, ancho = 1024): Promise<Locator> {
   await pagina.setViewportSize({ width: ancho, height: 900 });
+  const despertar = vigilar(pagina);
   await pagina.goto(sitio?.url ?? '');
   const suya = lamina(pagina, escena);
   await suya.scrollIntoViewIfNeeded();
-  await expect(suya).toHaveAttribute('data-viva', '', { timeout: 30_000 });
+  await despertar(suya);
   return suya;
 }
 

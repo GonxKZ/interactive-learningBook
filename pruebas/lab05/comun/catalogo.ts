@@ -141,7 +141,7 @@ const MAL_EN_CPP = lista(
   'falta el nombre tras el asterisco': `int *;`,
   'falta el nombre tras el ampersand': `int &;`,
   'falta el nombre tras dos ampersand': `int &&;`,
-  'falta el nombre en un paréntesis': `int ();`,
+  'falta el nombre en un paréntesis': `int (*);`,
   'falta el nombre tras una coma': `int a, ;`,
   'falta el nombre tras un número': `int 3;`,
   'falta el punto y coma': `int a int b;`,

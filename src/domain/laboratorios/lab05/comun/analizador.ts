@@ -254,6 +254,11 @@ function sinArgumentos(nombre: string): string {
   return resultado.replace(/^::/u, '').replace(/\s+/gu, '');
 }
 
+/** Lo que puede ir en un declarador antes del nombre. */
+const DELANTE_DEL_NOMBRE = ['*', '&', '&&', 'const', 'volatile', '...'];
+/** Lo que puede venir detrás de un declarador en una declaración. */
+const TRAS_UN_DECLARADOR = ['=', ';', ',', '(', '{', '->', 'requires'];
+
 class Analizador {
   readonly simbolos: Simbolo[];
   readonly nodos: Record<IdNodo, Nodo> = {};
@@ -624,12 +629,116 @@ class Analizador {
 
   /** ¿Es una declaración lo que empieza aquí? Si puede serlo, lo es ([stmt.ambig] ¶1). */
   private esDeclaracion(): boolean {
+    if (this.esConstruccion()) return false;
     if (this.empiezaEspecificador() || this.empiezaConstructor() || this.es('operator')) return true;
     const nombre = this.medirNombre(0);
     if (nombre?.clase !== null) return false;
     // Un nombre que nadie ha declarado y tras el que solo puede venir un declarador: como hace Clang, se
     // toma por un tipo que no se conoce, y se avisa.
     return this.pareceDeclarador(nombre.fin);
+  }
+
+  /**
+   * `T(5);` hace un `T` y lo tira, y `T(a);` declara `a`. Es lo primero solo si lo que sigue al tipo no se puede
+   * leer como un declarador ([stmt.ambig] ¶1).
+   */
+  private esConstruccion(): boolean {
+    if (this.lenguaje === 'c' || this.claseActual !== null || this.empiezaConstructor()) return false;
+    const abre = this.trasElTipo(0);
+    if (abre === null) return false;
+    if (this.es('{', abre)) return true;
+    if (!this.es('(', abre)) return false;
+    const fin = this.medirDeclarador(abre, 'exige');
+    if (fin !== null) return !TRAS_UN_DECLARADOR.some((texto) => this.es(texto, fin));
+    // `T(*);` está mal de las dos maneras. Lo que se quería era declarar, y falta el nombre.
+    const conPrefijo =
+      DELANTE_DEL_NOMBRE.some((texto) => this.es(texto, abre + 1)) || this.medirMiembro(abre + 1) !== null;
+    if (!conPrefijo) return true;
+    // En `int (*a;` falta un paréntesis: se lee como lo que parece, y el error sale en su sitio.
+    return this.trasLaPareja(abre) !== null && this.medirDeclarador(abre, 'admite') === null;
+  }
+
+  /** `T{…}` y `T(5)` hacen un valor. `T()`, `T(int)` y `T(*)(int)`, a solas, son tipos. */
+  private haceUnValor(adelante: number, nombre: 'admite' | 'prohibe'): boolean {
+    const tras = this.lenguaje === 'c' ? null : this.trasElTipo(adelante);
+    if (tras === null) return false;
+    if (this.es('{', tras)) return true;
+    return this.es('(', tras) && this.medirDeclarador(tras, nombre) === null;
+  }
+
+  /** Dónde acaba un tipo de una sola palabra o con nombre, o `null` si aquí no hay uno. */
+  private trasElTipo(adelante: number): number | null {
+    const simbolo = this.mirar(adelante);
+    if (simbolo.clase === 'palabra') return TIPOS_SIMPLES.has(simbolo.texto) ? adelante + 1 : null;
+    const nombre = this.medirNombre(adelante);
+    return nombre?.clase === 'tipo' ? nombre.fin - this.posicion : null;
+  }
+
+  /**
+   * Cuántos símbolos hay hasta el final del declarador que empieza `adelante`, o `null` si no se puede leer
+   * como uno. Con `prohibe` se busca el declarador sin nombre de un tipo escrito a solas.
+   */
+  private medirDeclarador(adelante: number, nombre: 'exige' | 'admite' | 'prohibe'): number | null {
+    let paso = adelante;
+    for (;;) {
+      const punteros = this.medirMiembro(paso);
+      if (punteros !== null) paso = punteros;
+      else if (DELANTE_DEL_NOMBRE.some((texto) => this.es(texto, paso))) paso += 1;
+      else break;
+    }
+    const propio = this.medirNombre(paso);
+    if (propio !== null) {
+      if (nombre === 'prohibe') return null;
+      paso = propio.fin - this.posicion;
+    } else {
+      const dentro = this.es('(', paso) && !this.empiezanParametros(paso + 1);
+      const fin = dentro ? this.medirDeclarador(paso + 1, nombre) : null;
+      if (fin !== null && this.es(')', fin)) paso = fin + 1;
+      else if (dentro || nombre === 'exige') return null;
+    }
+    return this.trasLosSufijos(paso);
+  }
+
+  /** Pasa los `[…]` y las listas de parámetros. Unos paréntesis con un valor dentro ya no son del declarador. */
+  private trasLosSufijos(adelante: number): number | null {
+    let paso = adelante;
+    while (this.es('[', paso) || (this.es('(', paso) && this.empiezanParametros(paso + 1))) {
+      const cierre = this.trasLaPareja(paso);
+      if (cierre === null) return null;
+      paso = cierre;
+      while (['const', 'volatile', '&', '&&', 'noexcept'].some((texto) => this.es(texto, paso))) paso += 1;
+    }
+    return paso;
+  }
+
+  /** `S::*`, con todos los nombres que lleve delante. */
+  private medirMiembro(adelante: number): number | null {
+    let paso = this.es('::', adelante) ? adelante + 1 : adelante;
+    while (this.mirar(paso).clase === 'identificador') {
+      const cierre = this.es('<', paso + 1) ? this.saltarAngulos(paso + 1) : paso + 1;
+      if (cierre === null || !this.es('::', cierre)) return null;
+      if (this.es('*', cierre + 1)) return cierre + 2;
+      paso = cierre + 1;
+    }
+    return null;
+  }
+
+  private empiezanParametros(adelante: number): boolean {
+    if (this.es(')', adelante) || this.es('...', adelante)) return true;
+    if (this.medirMiembro(adelante) !== null) return false;
+    return this.empiezaEspecificador(adelante) && !this.haceUnValor(adelante, 'admite');
+  }
+
+  /** Cuántos símbolos hay hasta pasado el cierre del `(` o el `[` que hay `adelante`, o `null` si no cierra. */
+  private trasLaPareja(adelante: number): number | null {
+    let abiertos = 0;
+    for (let paso = adelante; this.mirar(paso).clase !== 'fin'; paso += 1) {
+      if (this.es('(', paso) || this.es('[', paso)) abiertos += 1;
+      else if (this.es(')', paso) || this.es(']', paso)) abiertos -= 1;
+      if (abiertos === 0) return paso + 1;
+      if (this.es(';', paso)) return null;
+    }
+    return null;
   }
 
   /** ¿Lo que hay en la posición absoluta `desde` solo puede ser un declarador? */
@@ -1783,7 +1892,8 @@ class Analizador {
           operando,
         }));
       }
-      if (operador !== 'noexcept' && this.es('(') && this.empiezaEspecificador(1)) {
+      const deTipo = this.es('(') && this.empiezaEspecificador(1) && !this.haceUnValor(1, 'prohibe');
+      if (operador !== 'noexcept' && deTipo) {
         const abre = this.consumir();
         const tipo = this.enSilencio(() => this.idDeTipo());
         this.cerrarPareja(abre);
@@ -1810,7 +1920,7 @@ class Analizador {
 
   /** ¿Es `(tipo) valor`? Lo es si entre paréntesis hay un tipo y detrás empieza un operando. */
   private esMoldeDeC(): boolean {
-    if (!this.empiezaEspecificador(1)) return false;
+    if (!this.empiezaEspecificador(1) || this.haceUnValor(1, 'prohibe')) return false;
     let profundidad = 0;
     for (let paso = 0; ; paso += 1) {
       const simbolo = this.mirar(paso);

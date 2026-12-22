@@ -11,6 +11,7 @@ export const enHexadecimal = (numero: number): string => `0x${numero.toString(16
 export const enMemoria = (base: string, mas: number, ancho: 'QWORD' | 'DWORD' = 'QWORD'): string =>
   `${ancho} PTR [${base}${mas === 0 ? '' : `+${enHexadecimal(mas)}`}]`;
 
+/** Lo que le queda por hacer a un `call [rax]` o a un `jmp [rbx]` después de leer la dirección. */
 export const saltar: Orden = { tipo: 'saltar', instrucciones: [] };
 
 /**

@@ -1,0 +1,20 @@
+{
+  "id": "datos-y-operaciones/tabla-equivocada",
+  "titulo": "Un círculo con la tabla de los rectángulos",
+  "archivos": ["mezcla.c"],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con todos los avisos",
+      "orden": "gcc -std=c23 -Wall -Wextra -c mezcla.c && echo sin avisos",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin avisos" } }
+    },
+    {
+      "id": "vigilado",
+      "titulo": "Ejecutar con AddressSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address mezcla.c -o mezcla && ./mezcla 2>&1 >/dev/null | sed -n '1,12p' >&2",
+      "espera": { "clase": "detectado-por", "herramienta": "address", "aviso": "stack-buffer-overflow" }
+    }
+  ],
+  "determinista": true
+}

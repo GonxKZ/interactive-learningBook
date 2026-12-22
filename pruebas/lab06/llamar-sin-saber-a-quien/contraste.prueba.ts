@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { escenarios } from '#dominio/laboratorios/lab06/llamar-sin-saber-a-quien/escenarios.ts';
 import { motor } from '#dominio/laboratorios/lab06/llamar-sin-saber-a-quien/motor.ts';
+import { crearMundo } from '#dominio/laboratorios/lab06/llamar-sin-saber-a-quien/mundo/mundo.ts';
 import type { Configuracion } from '#dominio/laboratorios/lab06/llamar-sin-saber-a-quien/tipos.ts';
 import { casosDe, LISTAS, MODOS, SEMILLA, VARIANTES } from './casos.ts';
 import { huellaDe } from './imagen.ts';
@@ -75,5 +76,52 @@ describe('las instrucciones', () => {
     const codigo = codigos[clave] ?? {};
     expect(Object.keys(codigo).length).toBeGreaterThan(0);
     expect(faltan(variante, codigo)).toEqual([]);
+  });
+
+  /** `movsd QWORD PTR [rsp+0x8],xmm1`: guardar la suma en la pila antes de llamar. */
+  const GUARDAR = /^v?movsd QWORD PTR \[rsp.*\],xmm/u;
+
+  it('la suma espera en la pila si hay una llamada, y sigue en su registro si el cuerpo está copiado', () => {
+    for (const { modo, familia } of una) {
+      const codigo = codigos[`${modo.lenguaje}/${modo.llamada}/${familia}`] ?? {};
+      const bucles = Object.entries(codigo).filter(([nombre]) => nombre.startsWith('sumar'));
+      expect(bucles.length).toBeGreaterThan(0);
+      for (const [nombre, instrucciones] of bucles) {
+        const enLaPila = instrucciones.some((instruccion) => GUARDAR.test(instruccion));
+        expect(enLaPila, `${modo.llamada} ${familia} ${nombre}`).toBe(nombre === 'sumar');
+      }
+    }
+  });
+});
+
+describe('el reparto de Java', () => {
+  const medido = z
+    .object({ en0: z.string(), en8: z.string(), fueraDelBucle: z.boolean(), compartido: z.boolean() })
+    .parse(leer('reparto.json'));
+  const { funciones, palabras } = crearMundo(
+    'java',
+    { lenguaje: 'java', llamada: 'virtual' },
+    {
+      franjas: [{ lenguaje: 'java', llamada: 'virtual' }],
+      figuras: [{ tipo: 'circulo', medidas: [1] }],
+      operaciones: 1,
+      familia: 'nombrado-y-forma',
+      ajuste: true,
+    },
+  );
+
+  it('es un trozo de código que está fuera del bucle y que comparten todos', () => {
+    expect(medido).toMatchObject({ fueraDelBucle: true, compartido: true });
+    expect(funciones.filter(({ papel }) => papel === 'reparto')).toHaveLength(1);
+  });
+
+  it('busca un par de interfaces: delante la que declara el método, y detrás la de la llamada', () => {
+    // En el programa, `Plana` es el tipo de la lista y hereda `area` de `Forma`, que es quien la declara.
+    const deCada = { Forma: 'interfaz-que-declara', Plana: 'interfaz-de-la-llamada' };
+    expect([medido.en0, medido.en8]).toEqual(['Forma', 'Plana']);
+    expect(palabras.filter(({ bloque }) => bloque === 'java/busqueda').map(({ papel }) => papel)).toEqual([
+      deCada.Forma,
+      deCada.Plana,
+    ]);
   });
 });

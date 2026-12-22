@@ -1,0 +1,71 @@
+{
+  "id": "isa-y-microarquitectura/otra-maquina",
+  "huella": "df5911c1f054fe17d62a47e062c7640630e979b2b3af597b4ec25bc7050e3b92",
+  "huellas": {
+    "manifiesto": "29321dfbf5ea8f0f77597b9ff4042e48f672b46aaafaf0c566c606466259d0b0",
+    "archivos": [
+      {
+        "nombre": "salir.s",
+        "huella": "4b4a31450e8c9545852134cfb3c373b511e4b731e0308e8793e583d5ab05521a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:04.132Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "construir",
+      "orden": "clang --target=aarch64-linux-gnu -c salir.s && ld.lld salir.o -o salir && readelf -h salir | grep Machine",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Machine:                           AArch64\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./salir",
+      "codigoDeSalida": 126,
+      "senal": null,
+      "salida": "",
+      "errores": "bash: line 1: ./salir: cannot execute binary file: Exec format error\n"
+    },
+    {
+      "id": "etiqueta",
+      "orden": "cp salir falso && printf '\\x3e' | dd of=falso bs=1 seek=18 conv=notrunc status=none && xxd -g 1 -s 16 -l 4 salir && xxd -g 1 -s 16 -l 4 falso && readelf -h falso | grep Machine",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000010: 02 00 b7 00                                      ....\n00000010: 02 00 3e 00                                      ..>.\n  Machine:                           Advanced Micro Devices X86-64\n",
+      "errores": ""
+    },
+    {
+      "id": "mentir",
+      "orden": "./falso",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "como-arm",
+      "orden": "llvm-objdump -d salir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nsalir:\tfile format elf64-littleaarch64\n\nDisassembly of section .text:\n\n0000000000210120 <_start>:\n  210120: d2800540     \tmov\tx0, #0x2a               // =42\n  210124: d2800ba8     \tmov\tx8, #0x5d               // =93\n  210128: d4000001     \tsvc\t#0\n",
+      "errores": ""
+    },
+    {
+      "id": "como-x86",
+      "orden": "llvm-objdump -d --triple=x86_64 falso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nfalso:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000210120 <_start>:\n  210120: 40 05 80 d2 a8 0b            \taddl\t$0xba8d280, %eax        # imm = 0xBA8D280\n  210126: 80 d2 01                     \tadcb\t$0x1, %dl\n  210129: 00 00                        \taddb\t%al, (%rax)\n  21012b: d4                           \t<unknown>\n",
+      "errores": ""
+    }
+  ]
+}

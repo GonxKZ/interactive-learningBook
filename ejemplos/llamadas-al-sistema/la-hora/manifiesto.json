@@ -1,0 +1,43 @@
+{
+  "id": "llamadas-al-sistema/la-hora",
+  "titulo": "Mil consultas a la hora que el núcleo no ve",
+  "archivos": [
+    "hora.c"
+  ],
+  "pasos": [
+    {
+      "id": "strace",
+      "titulo": "Contar lo que le pide al núcleo",
+      "orden": "gcc -std=gnu23 -O0 hora.c -o hora && strace -o peticiones.txt ./hora && echo \"clock_gettime aparece $(grep -c clock_gettime peticiones.txt) veces\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aparece"
+        }
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "De dónde sale el código",
+      "orden": "grep -o '\\[vdso\\]' /proc/self/maps && ldd hora",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[vdso]"
+        }
+      }
+    },
+    {
+      "id": "funciones",
+      "titulo": "Las funciones que trae el vDSO de este núcleo",
+      "orden": "grep -a -o '__vdso_[a-z_]*' /usr/lib/modules/$(uname -r)/vdso/vdso64.so | sort -u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "__vdso_getrandom"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

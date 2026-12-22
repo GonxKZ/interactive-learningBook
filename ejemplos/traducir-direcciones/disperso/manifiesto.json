@@ -1,0 +1,21 @@
+{
+  "id": "traducir-direcciones/disperso",
+  "titulo": "Las tablas que hacen falta para las mismas páginas, juntas y separadas",
+  "archivos": [
+    "disperso.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar con las direcciones sin sortear",
+      "orden": "gcc -std=c23 -Wall -Wextra disperso.c -o disperso && setarch -R ./disperso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65664 KiB"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,610 @@
+Tienes un aparato con un motor y una pantalla. El motor necesita un paso cada 5 ms, y dar un paso cuesta 1 ms de procesador. La pantalla se redibuja entera cada 40 ms, y dibujarla cuesta 20 ms. Haz la cuenta de lo que se gasta: una quinta parte del tiempo en el motor y la mitad en la pantalla. Queda libre un 30 %.
+
+Lo programas con el <T id="superbucle">superbucle</T> de <C id="interrupciones">Que el hardware te avise</C>. En cada vuelta mira si toca mover el motor, y lo mueve. Mira después si toca la pantalla, y la dibuja. Vuelta a empezar.
+
+<Predice id="paso-tarde" pregunta="En el milisegundo 0 tocan las dos cosas: el motor da su paso y luego empieza el dibujo. ¿En qué milisegundo da el motor el paso que le tocaba en el 5?">
+  <Opcion>En el 5, porque sobra procesador</Opcion>
+  <Opcion>En el 6, en cuanto acabe lo que esté haciendo</Opcion>
+  <Opcion correcta>En el 21</Opcion>
+  <Opcion>En el 40, con la pantalla siguiente</Opcion>
+  <Respuesta>
+  El dibujo empieza en el 1 y dura 20 ms. Hasta que esa función no vuelve, el bucle no puede mirar nada más, y vuelve en el 21. Para entonces han vencido cuatro pasos, los de 5, 10, 15 y 20.
+  </Respuesta>
+</Predice>
+
+## Un procesador con tiempo libre que llega tarde
+
+<Desarrolla tema="cuando-el-superbucle-no-basta" />
+
+Aquí están las dos versiones del aparato, una al lado de la otra. En la primera manda el superbucle. En la segunda, el motor puede quitarle el procesador al dibujo cuando le toca, y el dibujo sigue después por donde iba. Antes de avanzarlas, contesta a lo que te preguntan.
+
+<Instrumento id="ins-planificador-de-juguete" escena="superbucle" />
+
+El trabajo es el mismo y el procesador también. En la primera historia el motor llega a esperar 16 ms por algo que no le importa. En la segunda entra siempre a su hora, y el precio lo paga el dibujo, que acaba un poco después sin que nadie que mire la pantalla lo note.
+
+Un superbucle atiende bien mientras una vuelta entera quepa en el hueco de la función más impaciente, y en la peor vuelta les toca a todas a la vez. Que cada una sea corta no basta. Cuatro funciones de 3 ms caben por separado en los 4 ms que deja el motor, y juntas lo hacen esperar 12. Cuando la vuelta no cabe, hay un arreglo que se hace a mano, que es partir las funciones largas. El dibujo se hace en trozos de menos de 1 ms, uno por línea de la pantalla, y en cada vuelta se dibuja uno. Funciona, y muchos aparatos van así. Pero la función queda del revés, porque su bucle `for` ha desaparecido y en su lugar hay una variable `static` que recuerda por qué línea iba. Con dos bucles anidados hacen falta dos variables. Si en medio había que esperar a un periférico, hace falta otra que diga en qué punto de la función estabas.
+
+Todo eso lo sabía ya el procesador mientras dibujaba. Sería más cómodo poder dejar la función a medias en cualquier línea, sin que ella se entere, y volver luego a esa misma línea con todas sus variables.
+
+## Dejar una función a medias
+
+<Desarrolla tema="que-hay-que-guardar" />
+
+Una función a medias es poca cosa. Su código no cambia, así que no hay que guardarlo. Tiene una instrucción por la que seguir, unos valores en los registros y un trozo de <T id="pila">pila</T> con sus variables, las direcciones de vuelta y lo que hayan apilado quienes la llamaron.
+
+La pila se puede dejar donde está, a condición de que nadie más escriba en ella. Basta con que cada función que se vaya a quedar a medias tenga una pila propia, un array corriente apartado para eso, y con apuntar en qué dirección se quedó su <T id="puntero-de-pila">puntero de pila</T>.
+
+Faltan los registros, y aquí la <T id="convencion-de-llamada">convención de llamada</T> hace la mitad del trabajo. Si el cambio ocurre dentro de una función, llamémosla `cambiar`, quien la llama ya sabe que `rax`, `rcx`, `rdx` y otros cuantos pueden volver machacados, y ha puesto a salvo lo que le importaba de ellos. Solo espera encontrar intactos los <T id="registro-preservado">registros preservados</T>, que en System V son `rbx`, `rbp`, de `r12` a `r15` y el propio puntero de pila <F id="system-v-2025-amd64-psabi" en="§3.2.1" />. La instrucción por la que seguir la ha apilado el `call`.
+
+Con eso, dejar una función y retomar otra son quince instrucciones:
+
+<Diseccion id="dis-cambiar" />
+
+Léelo despacio, porque hace algo que ninguna función del libro había hecho hasta ahora. `cambiar` recibe dos cosas: la dirección donde apuntar la pila de quien llama (en `rdi`) y la pila de la otra (en `rsi`). Apila los seis registros, guarda `rsp` y, en la línea siguiente, se lo cambia por el otro. Desde ahí, los `pop` ya no sacan lo que metieron los `push` de arriba. Sacan lo que metió la otra función el día en que llamó a `cambiar`, y el `ret` del final vuelve a la línea desde la que lo hizo. Una función entra y otra sale.
+
+Pruébalo con dos funciones que se van cediendo el turno:
+
+<Codigo ejemplo="rtos-por-dentro/a-medias" archivo="turnos.c" region="funciones" />
+
+<Predice
+  id="quien-recuerda-n"
+  pregunta="`main` arranca `pares`. Cada una tiene su variable local `n` y se queda a medias en cada vuelta de su bucle. ¿Qué se imprime?"
+  ejemplo="rtos-por-dentro/a-medias"
+  paso="ejecutar"
+>
+  <Opcion salida="0 1 0 1 0 1">`0 1 0 1 0 1`, porque cada vez empiezan de nuevo</Opcion>
+  <Opcion salida="0 2 4 1 3 5">`0 2 4 1 3 5`, primero una entera y luego la otra</Opcion>
+  <Opcion salida="0 1 2 3 4 5 fin">`0 1 2 3 4 5 fin`</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/a-medias" paso="ejecutar" />
+
+  Cada `n` sigue donde estaba cuando su función vuelve a tener el procesador. Nadie ha empezado de nuevo, porque nadie había terminado.
+
+  </Respuesta>
+</Predice>
+
+`impares` es un bucle infinito y `main` termina igual. Cuando `pares` acaba su cuenta, cambia a la pila de `main`, y de `impares` no se vuelve a acordar nadie. Se queda para siempre dentro de una llamada a `cambiar`.
+
+### El registro que no guardaste
+
+Seis `push` y seis `pop` parecen muchos para un programa tan corto. Esta otra versión solo guarda `rbp` y deja vacío el hueco de los demás:
+
+<Codigo ejemplo="rtos-por-dentro/a-medias" archivo="olvida.s" resalta="6,9" />
+
+La compilas con el mismo `turnos.c`, sin optimizar, y acierta:
+
+<Salida ejemplo="rtos-por-dentro/a-medias" paso="olvida-sin-optimizar" />
+
+<Predice
+  id="sin-guardar-rbx"
+  pregunta="Funciona con `-O0`. ¿Qué imprime el mismo programa con GCC 15.2 y `-O2`?"
+  ejemplo="rtos-por-dentro/a-medias"
+  paso="olvida-optimizado"
+>
+  <Opcion salida="0 1 2 3 4 5 fin">Lo mismo, porque el código de las dos funciones no ha cambiado</Opcion>
+  <Opcion salida="0 1 3 5 7 9 11">`0`, y después impares sin parar</Opcion>
+  <Opcion>Nada, porque se estrella en el primer cambio</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/a-medias" paso="olvida-optimizado" />
+
+  Con `-O2`, el compilador ya no guarda `n` en la pila. La guarda en un registro, y las dos funciones han elegido el mismo.
+
+  </Respuesta>
+</Predice>
+
+Mira dónde ha puesto GCC la `n` de cada una:
+
+<Salida ejemplo="rtos-por-dentro/a-medias" paso="ensamblador" />
+
+Las dos están en `ebx`, la mitad baja de `rbx`. El compilador hizo bien al elegirlo, porque es un registro preservado y confiaba en que `cambiar` se lo devolviera como estaba. Al no guardarlo nadie, dos variables de dos funciones se han convertido en una sola. `pares` escribe el 0, suma dos y cede. `impares` pone un 1 encima, lo escribe, suma dos y cede. `pares` se encuentra un 3 donde había dejado un 2, y desde ahí todo es impar. Y además no para, porque el compilador ha traducido `n < 6` por «repite mientras no sea exactamente 6» (`cmp` y `jne`), que da lo mismo contando de dos en dos desde cero, y un número impar no pasa por el 6.
+
+Clang 21 reparte los registros de otra manera. En `rbx` guarda `pares` la dirección del texto que le pasa a `printf`, y ahí mismo lleva `impares` su cuenta. Cuando `pares` vuelve, `printf` recibe un 1 donde esperaba una dirección:
+
+<Salida ejemplo="rtos-por-dentro/a-medias" paso="olvida-clang" />
+
+El mismo descuido acierta sin optimizar, cuenta mal con un compilador y se estrella con otro. Se esconde en las pruebas y aparece en la versión optimizada, la que se graba en el aparato. Los registros que hay que guardar los dice la convención de llamada, y mirar qué registros usa hoy tu programa no sirve.
+
+<Nota titulo="¿Y los registros de coma flotante?">
+
+System V no conserva ningún `xmm`, así que `cambiar` no los toca. Sí pide conservar los bits de control de `mxcsr` y la palabra de control del x87, que dicen, entre otras cosas, hacia dónde se redondea <F id="system-v-2025-amd64-psabi" en="§3.2.1" />. Si una de tus funciones cambia el redondeo y la otra no, a este `cambiar` le faltan dos instrucciones.
+
+</Nota>
+
+## Una tarea nace con una pila falsificada
+
+<Desarrolla tema="tarea-de-un-rtos" />
+
+Queda un cabo suelto. `cambiar` vuelve a donde lo dejó la otra función, y la primera vez la otra no ha dejado nada en ninguna parte. `pares` nunca ha llamado a `cambiar`. Su pila está en blanco.
+
+Se arregla fabricando a mano la pila que tendría si la hubiera llamado:
+
+<Codigo ejemplo="rtos-por-dentro/a-medias" archivo="turnos.c" region="nacer" />
+
+`sitio + PALABRAS` es la dirección que hay justo detrás del array, y como la pila crece hacia abajo, `*--cima = …` retrocede una palabra y escribe en ella. Desde arriba van un cero, la dirección de la función (el molde `(uint64_t)` la convierte en un número para poder guardarla) y seis ceros. Cuando alguien cambie a esta pila, los seis `pop` se llevarán los ceros y el `ret` sacará la dirección de la función y saltará a ella. La función empezará por su primera línea, convencida de que la han llamado.
+
+Gracias a esa pila, `cambiar` se queda en sus quince instrucciones y no pregunta si la que entra es nueva. FreeRTOS, el sistema que nos va a acompañar en este capítulo, usa el mismo truco <F id="16_lib_2012_aosa_v2_freertos" en="§3.4, «Task Setup»" />.
+
+Una función con su pila propia y su turno es una <T id="tarea" adelanto="una función con su propia pila, que se puede dejar a medias y retomar después">tarea</T>. Dos consecuencias salen directamente de cómo ha nacido:
+
+- No puede terminar. El cero que hay encima de su dirección ocupa el lugar en el que una función corriente tendría a dónde volver. Si `impares` ejecutara `return`, saltaría a la dirección 0. Por eso su bucle no tiene salida, y `pares`, que sí la tiene, acaba cambiando a la pila de `main`. En FreeRTOS está prohibido volver <F id="barry-2024-mastering-freertos" en="§4.2, p. 49" />, y la que ha acabado su trabajo se borra a sí misma con `vTaskDelete`.
+- Dos tareas pueden ser la misma función. En un ejercicio del final harás tres así. Cada una lleva su propia cuenta porque la variable está en su pila. Si la declaras `static`, sale de ahí y pasa a haber una sola cuenta para todas <F id="barry-2024-mastering-freertos" en="§4.2, p. 50" />.
+
+<Nota titulo="Tarea, hilo, proceso">
+
+Richard Barry, el autor de FreeRTOS, reconoce que en el mundo empotrado nadie se pone de acuerdo con los nombres, y él prefiere *task* a *thread* <F id="barry-2024-mastering-freertos" en="§1.1.3, p. 20" />. Lo que aquí llamamos tarea se parece mucho a lo que un sistema operativo grande llama <T id="hilo" adelanto="una ejecución con su propia pila y sus registros que comparte la memoria con las demás del mismo programa">hilo</T>, que verás en <C id="hilos">Hilos y cambios de contexto</C>. En el volumen 6, *tarea* querrá decir otra cosa, un trabajo suelto que alguien ejecuta cuando puede.
+
+</Nota>
+
+## Ocho nanosegundos
+
+<Desarrolla tema="diez-millones-de-cambios" />
+
+La biblioteca de C de Linux trae este mismo mecanismo hecho. `swapcontext(&aqui, &alli)` guarda en `aqui` por dónde va quien llama y continúa por donde diga `alli`, que es lo que hace `cambiar`. Los dos programas siguientes se devuelven el turno una y otra vez, un millón de idas y vueltas por tanda, uno con cada función:
+
+<Codigo ejemplo="rtos-por-dentro/cuanto-cuesta" archivo="cuanto.c" region="a-mano" />
+
+<Codigo ejemplo="rtos-por-dentro/cuanto-cuesta" archivo="cuanto.c" region="con-glibc" />
+
+<Predice id="cuanto-mas-lento" pregunta="Las dos funciones guardan y recuperan más o menos los mismos registros. ¿Cuántas veces más tarda la de la biblioteca?">
+  <Opcion>Ninguna, tardan casi lo mismo</Opcion>
+  <Opcion>Dos o tres, porque guarda más cosas</Opcion>
+  <Opcion correcta>Más de cincuenta veces</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/cuanto-cuesta" paso="medir" />
+
+  Los registros son una parte muy pequeña de la diferencia. La otra parte se ve contando otra cosa.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">En este Ryzen 9 8945HS, cada cambio a mano cuesta entre 8 y 10 ns, y cada `swapcontext` de glibc 2.43, algo más de 500.</Epi> Para averiguar en qué se van, `strace` cuenta las veces que un programa le pide algo al sistema operativo. Con mil idas y vueltas por tanda hay diez mil cambios con cada función:
+
+<Salida ejemplo="rtos-por-dentro/cuanto-cuesta" paso="llamadas" />
+
+Diez mil cambios y diez mil llamadas (la que sobra es de `getcontext`, que prepara el primer contexto). `rt_sigprocmask` cambia la lista de avisos que el programa no quiere recibir de momento. Dos contextos podrían tener listas distintas, así que `swapcontext` guarda una y pone la otra cada vez, y esa lista la tiene el <T id="nucleo-del-sistema-operativo" adelanto="la parte del sistema operativo que manda sobre el hardware y sobre los demás programas">núcleo del sistema operativo</T>. Pedírselo es una <T id="llamada-al-sistema" adelanto="la forma que tiene un programa de pedirle algo al sistema operativo; el procesador cambia de modo para atenderla y vuelve a cambiar al terminar">llamada al sistema</T>, y ahí se van los 500 ns.
+
+En un microcontrolador no hay frontera que cruzar. El programa y quien reparte el procesador se enlazan juntos en el mismo binario, y cambiar de tarea es lo que has visto: guardar unos registros en una pila y cargar los de otra.
+
+## Quién va después
+
+Hasta ahora cada función nombra a la que va detrás. Con dos se puede llevar. Con siete, cada una tendría que saber qué están haciendo las otras seis. Hace falta un <T id="planificador" adelanto="quien decide qué tarea corre en cada momento">planificador</T> que lleve la lista y decida, y así las tareas pueden limitarse a decir que ya no necesitan el procesador.
+
+Para eso hay que saber tres cosas de cada tarea, además de dónde está su pila:
+
+<Codigo ejemplo="rtos-por-dentro/de-bolsillo" archivo="bolsillo.h" region="tarea" />
+
+En FreeRTOS esta ficha se llama TCB, de *Task Control Block*, y su primer campo también es la dirección donde se quedó la pila <F id="16_lib_2012_aosa_v2_freertos" en="§3.4, «Task Control Block (TCB)»" />. El nuestro lleva también la prioridad y el momento en que la tarea quiere volver a correr. Elegir es recorrer la lista y quedarse, de las que ya pueden, con la de más prioridad:
+
+<Codigo ejemplo="rtos-por-dentro/de-bolsillo" archivo="bolsillo.c" region="elegir" />
+
+Una tarea que no tiene nada que hacer durante un rato llama a `dormir`. Apunta en su ficha cuándo hay que despertarla y le pasa el turno a la que elija `planificar`. Con esas veinte líneas ya se puede escribir un aparato:
+
+<Codigo ejemplo="rtos-por-dentro/de-bolsillo" archivo="aparato.c" />
+
+<Salida ejemplo="rtos-por-dentro/de-bolsillo" paso="ejecutar" />
+
+El primer número de cada línea es el momento. Fíjate en `led`: enciende, espera, apaga, espera y vuelta a empezar, escrito en ese orden. En un superbucle habría que cortarla por los dos `dormir` y anotar en una variable por qué lado del corte vas. Aquí ese dato está en su pila, sin que nadie lo haya apuntado.
+
+Un programa que reparte el procesador entre tareas según su urgencia, y que cuesta un tiempo que se puede acotar, es un <Define id="rtos">sistema operativo de tiempo real</Define>, casi siempre RTOS por sus siglas en inglés. (Lo de «tiempo real» se gana en el capítulo siguiente. Quiere decir «a tiempo», y no «deprisa».) El nuestro cabe en una pantalla. FreeRTOS, que Richard Barry empezó hacia 2003 <F id="barry-2024-mastering-freertos" en="§1.1.1, p. 19" />, no es tan distinto: en 2012 lo imprescindible eran tres archivos de C, algo menos de 9000 líneas contando comentarios, y ocupaba menos de 10 kB <F id="16_lib_2012_aosa_v2_freertos" en="§3.2" />. Christopher Svec, que lo desmontó entonces, llama «el corazón absoluto de FreeRTOS» a nueve de esas líneas <F id="16_lib_2012_aosa_v2_freertos" en="§3.3" />. Hacen lo que nuestro `elegir`.
+
+### Lista, en ejecución, bloqueada y suspendida
+
+<Desarrolla tema="estados-de-una-tarea" />
+
+En cada momento, una tarea de FreeRTOS está en uno de cuatro estados <F id="barry-2024-mastering-freertos" en="§4.7, p. 64 a 66" />. Toca cada uno, y las flechas que los unen:
+
+<Lamina id="lam-estados-de-una-tarea" />
+
+La `led` de `aparato.c` pasa casi toda su vida *bloqueada*. Ha llamado a `dormir`, y hasta la hora que tiene en su ficha `elegir` se la salta. En FreeRTOS también puede bloquearse una tarea hasta que llegue algo, como un dato o el turno para usar la pantalla, y la espera admite un plazo por si ese algo no llega.
+
+Cuando le toca despertar, `led` no corre todavía. Pasa a *lista*, y ahí sigue mientras haya otra con más prioridad que también pueda. Fíjate en el momento 5 de la salida, en el que despiertan las dos y el sensor escribe antes. La elegida está *en ejecución*. Si el chip tiene un solo núcleo, en ese estado no hay nunca más de una.
+
+El cuarto estado no hace falta en nuestro aparato. *Suspendida* está la tarea que alguien ha apartado con `vTaskSuspend()`, y no la despiertan ni un dato ni un plazo. Sigue así hasta que otra la reclame con `vTaskResume()`, o un manejador con la versión para interrupciones. La guía dice que la mayoría de los programas no la usan.
+
+Ninguna tarea lleva anotado su estado. FreeRTOS tiene una lista enlazada para las que están listas en cada prioridad, otra para las que esperan un momento y otra para las suspendidas, y el estado de una tarea es la lista en la que está <F id="16_lib_2012_aosa_v2_freertos" en="§3.4" />. Cambiarla de estado es sacarla de una y meterla en otra.
+
+En el momento 1, `led` y `sensor` duermen, y `elegir` tiene que dar con alguna. Encuentra una que `main` no ha creado, la *inactiva*. La pone `arrancar` con la prioridad más baja, no duerme nunca y, como en este programa no hay reloj, es la que hace avanzar el tiempo. FreeRTOS también trae la suya <F id="barry-2024-mastering-freertos" en="§4.8, p. 75" />, y muchos aparatos aprovechan que solo corre cuando nadie tiene trabajo para dormir el chip ahí y ahorrar batería.
+
+## La tarea que no suelta el procesador
+
+<Desarrolla tema="tic-del-sistema" />
+
+Todo lo anterior funciona porque las tareas son educadas. Mira esta:
+
+<Codigo ejemplo="rtos-por-dentro/tic" archivo="tic.c" region="tareas" />
+
+(`volatile` está para que el compilador no se lleve la cuenta a un registro y la escriba al final, que aquí no llega nunca.) Con dos tareas así y el planificador que tenemos, corre la primera y no hay segunda. Le damos un segundo antes de matar el programa:
+
+<Salida ejemplo="rtos-por-dentro/tic" paso="sin-tic" />
+
+El código 124 es el que devuelve `timeout` cuando tiene que cortar él. A esto se le llama reparto *cooperativo*, y le basta una tarea con un bucle largo para dejar sin sitio a todas las demás.
+
+El mismo problema tenía en Eindhoven el grupo de Edsger Dijkstra, seis personas a media jornada, cuando hacían el sistema THE para un ordenador holandés con 32K palabras de memoria. Le pusieron un reloj que interrumpe, y en 1968 Dijkstra daba el motivo, «impedir que un proceso monopolice la potencia de cálculo». THE ya tenía también prioridades <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="«System hierarchy», p. 5 del manuscrito" />.
+
+La pieza que falta ya la conoces de <C id="interrupciones">Que el hardware te avise</C>. Un temporizador interrumpe cada cierto tiempo, y su manejador cambia de tarea. En Linux, el papel de la interrupción lo hace una <T id="senal" adelanto="un aviso que el sistema operativo entrega a un programa interrumpiéndolo entre dos instrucciones para ejecutar una función suya">señal</T>, como entonces:
+
+<Codigo ejemplo="rtos-por-dentro/tic" archivo="tic.c" region="tic" />
+
+<Codigo ejemplo="rtos-por-dentro/tic" archivo="tic.c" region="temporizador" />
+
+`setitimer` pide una señal `SIGALRM` cada `MICROS` microsegundos, que son 1000, y `sigaction` dice que la atienda `tic` (`SA_NODEFER` deja que llegue otra aunque un `tic` anterior siga a medias, que aquí es lo normal, porque hay uno a medias en cada tarea que no corre). Los dos `acapara` siguen sin ceder y sin saber que hay otro:
+
+<Salida ejemplo="rtos-por-dentro/tic" paso="con-tic" />
+
+Las dos avanzan, y más o menos lo mismo. A cada una le han quitado el procesador cincuenta veces, en cualquier punto del bucle. Ninguna suma se estropea por eso, porque cada contador lo escribe una sola tarea y, cuando vuelve, encuentra sus registros como los dejó. Con un contador para las dos pasaría lo que viste en <C id="interrupciones">Que el hardware te avise</C>.
+
+Fíjate en que aquí el trato con los registros es otro. Cuando una función llama a `cambiar`, el compilador lo sabe y ha puesto a salvo lo suyo. Una interrupción cae entre dos instrucciones cualesquiera, con valores a medio usar en todos los registros, y nadie ha guardado nada. Tiene que hacerlo quien interrumpe. Aquí lo hace el núcleo de Linux, que antes de llamar a `tic` deja en la pila de la tarea una copia de todos sus registros y los repone cuando `tic` vuelve. `cambiar` añade los seis suyos encima. Quédate con ese reparto en dos mitades, porque el Cortex-M hace el mismo.
+
+Esa interrupción periódica es el <Define id="tic-del-sistema">tic del sistema</Define>. En un Cortex-M la da SysTick, un temporizador que viene con el núcleo del procesador, y Arm lo pone en su guía pensando en esto <F id="arm-2010-cortex-m4-dgug" en="§2.3.2, p. 2-22" />. FreeRTOS deja elegir la frecuencia, y su guía da 100 Hz como valor típico <F id="barry-2024-mastering-freertos" en="§4.6, p. 60" />. Con 100 Hz hay un tic cada 10 ms, y todos los tiempos se miden en tics enteros. De ahí sale una trampa. `vTaskDelay(1)` promete dormir hasta el primer tic que llegue <F id="barry-2024-mastering-freertos" en="§4.7.5, p. 70" />, y si lo llamas justo antes de uno, duermes unos microsegundos. Quien quiera esperar 10 ms como mínimo tiene que pedir dos.
+
+## A quién le toca cuando varias pueden correr
+
+<Desarrolla tema="quien-corre" />
+
+La regla de FreeRTOS tiene dos partes, y con su configuración habitual se aplica así <F id="barry-2024-mastering-freertos" en="§4.12, p. 88 a 90" />.
+
+Entre tareas de distinta prioridad corre siempre la lista de más prioridad. No espera al tic: en cuanto una tarea más urgente pasa a lista, porque otra le ha mandado un dato, le quita el procesador a la que corría. (Si quien la despierta es el manejador de una interrupción, hay que pedir el cambio. Lo verás más abajo.) Eso es <T id="expropiacion" adelanto="quitarle el procesador a quien lo tiene, sin que lo ceda, para dárselo a otro">expropiar</T>. Entre tareas de la misma prioridad, el procesador va por turnos y el turno dura un tic.
+
+En FreeRTOS la tarea de prioridad 3 es más urgente que la de prioridad 1. Vienes de las interrupciones de un Cortex-M, donde es al revés y manda el número más bajo. Barry le dedica un apartado porque se olvida con facilidad <F id="barry-2024-mastering-freertos" en="§7.8.1, p. 196" />. Las dos escalas tampoco se mezclan. Cuando llega una letra por el puerto serie, el procesador salta al manejador sin preguntar al planificador, y la tarea que corría se queda a medias aunque sea la más urgente de todas <F id="barry-2024-mastering-freertos" en="§7.8, p. 194" />. Lo único que puede hacer para evitarlo es cerrar las interrupciones.
+
+La segunda parte de la regla, la de los turnos, se puede apagar (`configUSE_TIME_SLICING`). Prueba las dos formas con tres tareas idénticas que nunca se bloquean:
+
+<Instrumento id="ins-planificador-de-juguete" escena="turnos" />
+
+Con turnos hay un cambio por tic, y las tres avanzan a la par. Sin turnos no hay ninguno. La que entró primero no se bloquea nunca, así que sigue, y las otras dos no llegan a correr. La guía deja lo de apagar los turnos para quien tenga experiencia <F id="barry-2024-mastering-freertos" en="§4.12.4, p. 93" />. Que aquí las tres avancen lo mismo se debe a que ninguna se bloquea. Si la primera se durmiera a mitad de su tic, la segunda gastaría su turno en la mitad que queda. Ir por turnos no asegura el mismo tiempo a todas <F id="barry-2024-mastering-freertos" en="§4.12.2, p. 89" />.
+
+La primera parte no se puede apagar, y tiene un filo:
+
+<Instrumento id="ins-planificador-de-juguete" escena="inanicion" />
+
+La tarea de prioridad alta no espera nunca nada, así que siempre está lista, y las de abajo no llegan a correr ni una vez. Una tarea urgente solo cabe en un RTOS si pasa casi todo el tiempo bloqueada, esperando el aviso que la hace urgente. Las que siempre tienen algo que calcular van abajo del todo, con la inactiva.
+
+## El cambio en un Cortex-M4, instrucción a instrucción
+
+<Desarrolla tema="cambio-de-tarea-en-cortex-m" />
+
+Ya puedes seguir uno de verdad. Al entrar en una <T id="excepcion-del-procesador" adelanto="lo que hace que el procesador deje lo que está ejecutando y salte a un manejador; las interrupciones son un caso">excepción del procesador</T>, el Cortex-M4 apila él solo ocho palabras, como viste en <C id="interrupciones">Que el hardware te avise</C>: R0, R1, R2, R3, R12, LR, PC y xPSR. Las seis primeras son las que una función de C puede machacar, y las otras dos dicen por dónde iba el programa y cómo estaba. Faltan de R4 a R11, los preservados de Arm <F id="arm-2026-aapcs32" en="§6.1.1" />. Los guarda el RTOS. Es el reparto que hacían Linux y `cambiar`.
+
+El Cortex-M trae otra ayuda. Tiene dos punteros de pila, MSP y PSP. Los manejadores usan siempre el primero, y el programa puede usar el segundo <F id="arm-2010-cortex-m4-dgug" en="§2.1.2, p. 2-2" />. Un RTOS le da el PSP a las tareas y se queda el MSP para las interrupciones. Así, la pila de cada tarea no necesita sitio para los manejadores que puedan caerle encima, solo para esas ocho palabras.
+
+Una tarea nace aquí con diecisiete palabras inventadas:
+
+<Codigo ejemplo="rtos-por-dentro/pendsv" archivo="nucleo.c" region="nacer" />
+
+Las ocho de arriba son las que sacará el procesador, y las nueve de abajo, las que cargará nuestro código. Entre medias va `0xFFFFFFFD`, el valor `EXC_RETURN` que, al cargarse en el PC, le dice al procesador que vuelva a la tarea y que encontrará el resto en la pila del PSP <F id="arm-2010-cortex-m4-dgug" en="tabla 2-17, p. 2-28" />. A los registros les hemos puesto valores que se reconozcan de un vistazo en la memoria: `0xAAAA0004` para el R4 de la primera tarea, `0xBBBB0004` para el de la segunda.
+
+El manejador del tic cuenta uno y pide que se cambie de tarea. No cambia él:
+
+<Codigo ejemplo="rtos-por-dentro/pendsv" archivo="nucleo.c" region="tic" />
+
+Escribir ese bit deja pendiente PendSV, otra excepción, que Arm recomienda para cambiar de tarea «cuando no haya ninguna otra activa» <F id="arm-2010-cortex-m4-dgug" en="§2.3.2, p. 2-22" />. El rodeo tiene su motivo. El cambio no lo pide solo el tic. Lo pide también una tarea que se duerme, o el manejador de un puerto serie que acaba de despertar a otra más urgente, y ese manejador puede haber interrumpido a otro. Con un manejador a medias no se puede volver a una tarea. El Cortex-M lo trata como un error y salta al manejador de fallos, salvo que se le haya dado permiso en un registro <F id="arm-2010-cortex-m4-dgug" en="tablas 4-20 y 4-27" />. Así que todos dejan apuntado que hay que cambiar, y el cambio se hace una sola vez, en PendSV. A PendSV se le da la prioridad más baja de todas, el número más alto, y no empieza hasta que no queda ningún otro manejador.
+
+<Diseccion id="dis-pendsv" />
+
+Compáralo con `cambiar`: guardar, apuntar la pila, poner la otra, cargar. Hay una llamada en medio porque aquí quien elige es `elegir`, y las direcciones viajan en registros porque el puntero que se cambia es el PSP y no el que está en uso.
+
+Arrancar la primera tarea es la segunda mitad de un cambio, la que solo carga. Por eso `SVC_Handler`, la excepción que provoca `main` con la instrucción `svc`, salta directamente a `cargar`. FreeRTOS arranca igual.
+
+El programa entero son <Epi c="observacion">522 bytes de código y constantes, compilado con Clang 21 y `-O1`</Epi>. Lo hemos ejecutado en Unicorn 2.1.4, un emulador que usa el código de QEMU, y esto es lo que pasa en el tercer tic. A la derecha, los registros que cambia cada instrucción:
+
+<Salida ejemplo="rtos-por-dentro/pendsv" paso="cambio" />
+
+Treinta y cinco instrucciones, y más de la mitad son de `elegir` y del propio tic. El cambio de tarea está en dos sitios. En `stmdb`, `r0` baja 36 bytes, nueve palabras, por la pila de `tarea_a`. En `msr psp, r0`, el PSP salta de `200000f8` a `200001f8`. El `bx lr` siguiente parece volver a donde se interrumpió a `tarea_a`, y el procesador saca sus ocho palabras de otra pila y aparece en `tarea_b`.
+
+Así han quedado las dos en la memoria:
+
+<Salida ejemplo="rtos-por-dentro/pendsv" paso="pilas" />
+
+<Lamina id="lam-cambio-de-tarea-cortex-m" recorrido="tercer-tic" />
+
+Y esto es lo mismo puesto en el tiempo, con las instrucciones como reloj:
+
+<Secuencia id="sec-cambio-de-tarea" />
+
+<Nota titulo="Qué parte de esto es de verdad">
+
+Unicorn ejecuta cada instrucción tal como está en el binario. De la entrada y la salida de las excepciones, de SysTick y de PendSV se encarga un programa nuestro que sigue el manual de Arm. Unicorn tampoco mide el tiempo, así que aquí se cuentan instrucciones y no ciclos. En un chip real hay además una diferencia que ya conoces. Entre SysTick y PendSV, el procesador no saca las ocho palabras para volver a meterlas: encadena un manejador con el otro.
+
+</Nota>
+
+El manejador de FreeRTOS para Cortex-M4 tiene esta forma, con dos añadidos <F id="memfault-2020-cortex-m-rtos-context-switch" en="«Context Switching»" />. Antes de llamar a la función que elige, sube el nivel de interrupción para que ningún manejador que use FreeRTOS toque las listas mientras se leen. Y si la tarea ha usado la unidad de coma flotante, hay que guardar también sus registros. El procesador aparta dieciocho palabras más <F id="valvano-2014-ebook-c12-interrupts" en="§12.1" /> y el manejador guarda otras dieciséis, así que la misma tarea pasa a necesitar el triple de sitio para un cambio. Una tarea que iba justa de pila se sale de ella el día que alguien le añade una multiplicación de `float`. Chris Coleman, que recorre este código con el depurador, dice que ha visto muchos casos.
+
+## Las tareas se hablan por colas
+
+<Desarrolla tema="colas-semaforos-y-mutex" />
+
+Aquí todas las tareas ven la misma memoria, así que podrían pasarse datos en variables globales. Ya sabes cómo acaba eso: el tic puede caer entre la lectura y la escritura de una suma, igual que caía la interrupción en <C id="interrupciones">Que el hardware te avise</C>. Y aunque el dato llegara entero, la tarea que lo espera tendría que preguntar por él una y otra vez.
+
+Una *cola* resuelve las dos cosas. Es un array de huecos iguales, y el tamaño y el número de huecos se deciden al crearla <F id="barry-2024-mastering-freertos" en="§5.2.1, p. 97 a 99" />. Pon que una tarea lee un puerto serie y otra escribe en la pantalla. Si llegan cuatro letras mientras la pantalla está con otra cosa, las cuatro se quedan en la cola, y saldrán en el orden en que entraron. Si la pantalla va más deprisa y la encuentra vacía, se bloquea. El RTOS sabe quién espera en cada cola, así que la siguiente letra la despierta. Con la cola llena, la que espera es la del puerto serie.
+
+En el hueco queda una copia. Después de enviar una letra, la tarea puede usar esa misma variable para la siguiente. Copiar una letra no cuesta casi nada. Copiar una imagen de 4 KiB, sí. Para la imagen se envía su dirección, y entonces las dos tareas tienen que ponerse de acuerdo en quién la libera y cuándo.
+
+A veces no hay dato que pasar, solo el hecho de que algo ha ocurrido. Para eso está el <T id="semaforo" adelanto="un contador que una tarea sube para avisar y otra baja para darse por enterada, y que hace esperar a quien intenta bajarlo cuando está a cero">semáforo</T>. Una tarea lo da y otra lo toma, y si no hay nada que tomar, se bloquea.
+
+Y a veces lo que hay es un recurso para una sola. Si dos tareas escriben a la vez en la pantalla, sale media hora mezclada con media temperatura. Para eso está el <T id="mutex" adelanto="un permiso único para usar un recurso, que una tarea toma antes de usarlo y suelta al acabar">mutex</T>. La que va a escribir lo toma, escribe su línea entera y lo suelta, y la otra espera mientras tanto <F id="barry-2024-mastering-freertos" en="§8.3, p. 205" />. Con un semáforo, una tarea da y otra toma. Con un mutex, la misma que toma tiene que soltar, y si se le olvida, en esa pantalla no vuelve a escribir nadie. Por dentro se parecen más. FreeRTOS hace los dos con el código de la cola, y un semáforo es una cola cuyos huecos no guardan ningún dato <F id="16_lib_2012_aosa_v2_freertos" en="§3.6, «Semaphores and Mutexes»" />.
+
+Cómo se construyen sin que se rompan ellos mismos lo cuentan <C id="exclusion-mutua">Uno cada vez</C> y <C id="esperar-y-avisar">Esperar y avisar</C>. El mutex trae un problema de prioridades que en 1997 hizo reiniciarse a una sonda en Marte, y es la historia con la que empieza el capítulo siguiente.
+
+## Un manejador no puede esperar
+
+<Desarrolla tema="desde-una-interrupcion" />
+
+El aparato tiene ahora un sensor lento. Pides una conversión, tarda 4 tics y entonces el dato está listo. Alguien escribe el manejador de la interrupción que la pone en marcha y, ya que está dentro, espera el resultado con el `dormir` que ha visto usar a las tareas:
+
+<Codigo ejemplo="rtos-por-dentro/manejador-que-espera" archivo="mal.c" region="manejador" />
+
+La interrupción (otra vez una señal de Linux, que aquí provocamos con `raise` para que caiga siempre en el mismo sitio) llega en el tic 2, mientras corre el motor:
+
+<Codigo ejemplo="rtos-por-dentro/manejador-que-espera" archivo="mal.c" region="motor" />
+
+<Predice
+  id="quien-se-duerme"
+  pregunta="El manejador llama a `dormir(4)`. ¿Quién se duerme?"
+  ejemplo="rtos-por-dentro/manejador-que-espera"
+  paso="mal"
+>
+  <Opcion salida=" 3  motor: un paso">El manejador, y el motor sigue dando pasos</Opcion>
+  <Opcion salida=" 6      manejador: dato listo">El motor, que pasaba por allí</Opcion>
+  <Opcion>Nadie, porque en un manejador `dormir` no hace nada</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/manejador-que-espera" paso="mal" />
+
+  `dormir` duerme a la tarea actual. El manejador no es una tarea: no tiene ficha, ni prioridad, ni pila propia. La tarea actual es la que estaba corriendo cuando llegó la interrupción.
+
+  </Respuesta>
+</Predice>
+
+El motor ha perdido los pasos 3, 4, 5 y 6 por una espera que no era suya. En otro momento le habría tocado a otra tarea, y con la inactiva habría sido peor, porque dormir a la que nunca puede dormirse deja al planificador sin nadie a quien elegir.
+
+Con FreeRTOS, el despiste se ve en el nombre. `xQueueSendToBack` puede esperar a que haya hueco y es para tareas. Dentro de un manejador hay que llamar a `xQueueSendToBackFromISR` (*from interrupt service routine*), que no espera: si no hay hueco, vuelve diciendo que no ha podido. Toda función de FreeRTOS que veas en un manejador tiene que acabar en `FromISR` <F id="barry-2024-mastering-freertos" en="§7.2.1, p. 158" />.
+
+Y no vale cualquier manejador. ¿Te acuerdas del nivel que sube FreeRTOS antes de leer sus listas? Lo fija `configMAX_SYSCALL_INTERRUPT_PRIORITY`. Los manejadores que están por encima no se detienen ni en ese momento, y a cambio no pueden llamar a ninguna de sus funciones, tampoco a las `FromISR`, porque podrían encontrarse las listas a medio cambiar <F id="barry-2024-mastering-freertos" en="§7.8, p. 194 a 196" />. Uno de esos puede leer un sensor a su hora exacta y dejar el dato en una variable. Para despertar a una tarea tiene que pasarle el encargo a otro manejador menos urgente.
+
+En el RTOS de bolsillo, la versión para manejadores es la primera función de este trozo:
+
+<Codigo ejemplo="rtos-por-dentro/manejador-que-espera" archivo="bien.c" region="cola" />
+
+El manejador deja el aviso y se va. La espera la hace una tarea, que para eso está:
+
+<Codigo ejemplo="rtos-por-dentro/manejador-que-espera" archivo="bien.c" region="manejador" />
+
+<Salida ejemplo="rtos-por-dentro/manejador-que-espera" paso="bien" />
+
+El motor no pierde un paso.
+
+<Secuencia id="sec-interrupcion-a-cola" />
+
+A esto se le llama aplazar el trabajo de la interrupción, y es la forma habitual de escribir manejadores cuando hay un RTOS.
+
+Hay un detalle fácil de pasar por alto. En esta versión, la lectora corre cuando el motor se duerme, porque es menos urgente. Si fuera más urgente, tendría que entrar nada más acabar el manejador. FreeRTOS no lo hace por su cuenta. Las funciones `FromISR` rellenan una variable, `pxHigherPriorityTaskWoken`, que dice si han despertado a alguien más urgente que la tarea interrumpida, y al final del manejador hay que mirarla y pedir el cambio con `portYIELD_FROM_ISR`. Si te olvidas, no falla nada. La tarea urgente entra igual, pero en el tic siguiente, hasta 10 ms más tarde <F id="barry-2024-mastering-freertos" en="§7.2.4, p. 159" />.
+
+<Nota titulo="Al `recibir` de este ejemplo le falta algo">
+
+Entre mirar que `hay` vale cero y apuntarse en `en_espera` cabe una interrupción. Si el aviso llega justo ahí, nadie despierta a la tarea, y la tarea se bloquea con un dato en la cola. Aquí no puede pasar porque la señal llega siempre desde el motor. En un aparato, esas líneas van dentro de una <T id="seccion-critica">sección crítica</T>.
+
+</Nota>
+
+## La memoria se reparte antes de empezar
+
+<Desarrolla tema="memoria-de-un-rtos" />
+
+Cada tarea necesita una ficha y una pila, y cada cola, sus huecos. En nuestros programas todo eso son arrays `static`, con su tamaño escrito en el código y su sitio decidido por el enlazador. Si no caben en la memoria del chip, te lo dice el enlazador en tu mesa, antes de grabar nada. FreeRTOS admite también esa forma <F id="barry-2024-mastering-freertos" en="§3.1.3, p. 33" />. La otra es ir pidiendo memoria mientras el programa corre y soltarla después.
+
+Vamos a probarla. Este programa reparte 1 KiB en dieciséis bloques de 64 bytes. Cada letra es un bloque ocupado y cada punto, uno libre:
+
+<Codigo ejemplo="rtos-por-dentro/fragmentacion" archivo="trozos.c" region="main" />
+
+<Predice
+  id="caben-ocho"
+  pregunta="Al llegar a la última línea solo están ocupados el bloque de `b` y el de `d`. Quedan catorce libres. ¿Puede llevarse `e` ocho seguidos?"
+  ejemplo="rtos-por-dentro/fragmentacion"
+  paso="ejecutar"
+>
+  <Opcion salida="e pide 8: no hay sitio">No</Opcion>
+  <Opcion salida="eeeeeeee">Sí, sobran seis</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/fragmentacion" paso="ejecutar" />
+
+  Los catorce libres están en tres huecos, de 5, 5 y 4 bloques. Los dos ocupados son pequeños y están justo en medio.
+
+  </Respuesta>
+</Predice>
+
+Eso es la <T id="fragmentacion" adelanto="que la memoria libre esté repartida en huecos tan pequeños que no sirvan para lo que se pide">fragmentación</T>. Un programa que se reinicia cada noche la lleva bien. Un termostato que estará encendido ocho años puede tardar siete en llegar a la petición que no cabe, y no habrá nadie delante para verlo.
+
+Si aun así quieres pedir memoria mientras el programa corre, FreeRTOS trae cinco repartidores y te deja elegir <F id="barry-2024-mastering-freertos" en="§3.2, p. 34 a 39" />:
+
+<Comparativa titulo="Los cinco repartidores de FreeRTOS">
+
+| Archivo | Cómo elige | ¿Se puede liberar? | Para qué |
+|---|---|---|---|
+| `heap_1` | Da el siguiente trozo de un array | No | Crear todo al arrancar y no soltar nada. «Siempre determinista», y no se fragmenta |
+| `heap_2` | El hueco que mejor ajusta | Sí, pero no junta huecos vecinos | Programas antiguos. La guía ya no lo recomienda |
+| `heap_3` | Lo que hagan `malloc` y `free` del compilador, con el planificador parado mientras tanto | Sí | Quien ya tenga una biblioteca que le guste |
+| `heap_4` | El primer hueco que sirva | Sí, y junta los huecos vecinos | Pedir y liberar tamaños distintos |
+| `heap_5` | Como `heap_4` | Igual | Una memoria repartida en varias zonas separadas |
+
+</Comparativa>
+
+`heap_1` parece una broma, y es el que más se parece a lo que hace un aparato serio: pedir al principio lo que va a necesitar toda su vida. Cómo se construye un repartidor que sí libera es el asunto de <C id="asignador-por-dentro">Un asignador por dentro</C>.
+
+## La pila que se queda corta
+
+<Desarrolla tema="pila-desbordada" />
+
+Repartir la memoria al principio obliga a contestar una pregunta incómoda: ¿cuánta pila necesita cada tarea? Si pones de más, se acaba la memoria del chip. Si pones de menos, la tarea escribe por debajo de su array y no se entera. No hay un sistema operativo que vigile esas páginas. Lo que haya debajo es de otro.
+
+Aquí hay dos tareas con 64 palabras de pila cada una, y la pila de `glotona` está justo encima de la de `prudente`. `prudente` solo cede. `glotona` se llama a sí misma tantas veces como diga `hondura`, vuelve de todas y cede:
+
+<Codigo ejemplo="rtos-por-dentro/desbordada" archivo="desbordada.c" region="tareas" />
+
+`main` les da turnos y, después de cada uno, hace dos comprobaciones a la tarea que acaba de ceder:
+
+<Codigo ejemplo="rtos-por-dentro/desbordada" archivo="desbordada.c" region="revisar" />
+
+<Predice id="quien-muere" pregunta="Con hondura 16, `glotona` se sale de su pila y pisa la de `prudente`. Después vuelve de todas las llamadas y cede con normalidad. ¿Qué tarea se estrella?">
+  <Opcion>`glotona`, en el momento en que escribe fuera</Opcion>
+  <Opcion>`glotona`, al volver de las llamadas</Opcion>
+  <Opcion correcta>`prudente`, en cuanto le toca correr</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="rtos-por-dentro/desbordada" paso="ejecutar" />
+
+  Escribir en el array de al lado no hace saltar ninguna alarma. Lo que ha pisado `glotona` es la dirección de vuelta de `prudente`, que sigue sin haber hecho nada, y que al volver de `cambiar` salta a donde le diga esa basura.
+
+  </Respuesta>
+</Predice>
+
+El programa muere con `SIGSEGV` en el último turno de `prudente`. Si te llega este fallo por un depurador, vas a pasar la tarde leyendo el código de la tarea que no ha hecho nada.
+
+Las dos comprobaciones son las que ofrece FreeRTOS con `configCHECK_FOR_STACK_OVERFLOW` <F id="barry-2024-mastering-freertos" en="§13.3, p. 300 y 301" />, y se ve que no valen lo mismo:
+
+- El método 1 mira si el puntero de pila está dentro de los límites al guardar la tarea. Es barato y aquí dice «dentro» las cinco veces, porque `glotona` ya había vuelto cuando cedió.
+- El método 2 rellena la pila con un patrón al crear la tarea y comprueba si los últimos 20 bytes siguen intactos. Nosotros contamos todas las palabras que conservan el patrón, y la última línea dice 0.
+
+Contar las palabras sin estrenar sirve también para lo contrario, para saber cuánta pila sobra. FreeRTOS lo llama marca de agua (`uxTaskGetStackHighWaterMark`), y es la manera práctica de ajustar los tamaños: se pone de más, se deja correr el aparato con todo lo que pueda pasarle, se mira la marca y se recorta con margen.
+
+Las dos comprobaciones se hacen en cada cambio de tarea, así que lo alargan siempre, también los años en que ninguna pila se desborda. Si tu chip tiene <T id="mpu">MPU</T>, puedes poner una región sin permiso de escritura debajo de la pila en uso. La excepción salta en el momento de escribir, con la culpable todavía en marcha, y a cambio hay que mover la región en cada cambio de tarea.
+
+## Lo que añade un sistema operativo grande
+
+<Desarrolla tema="lo-mismo-con-mas-piezas" />
+
+Tu portátil hace todo esto: fichas de tareas con su pila guardada, un temporizador que interrumpe, alguien que elige y listas de los que esperan. En <C id="hilos">Hilos y cambios de contexto</C> reconocerás el `cambiar` del principio dentro del núcleo de Linux. Le añade tres piezas, y cada una responde a algo que has visto fallar aquí.
+
+Las tareas de un RTOS como este comparten una sola memoria, y `glotona` puede matar a `prudente`. Un sistema operativo grande mete cada programa en un <T id="proceso" adelanto="un programa en marcha con su propia memoria, separada de la de los demás">proceso</T> con <T id="memoria-virtual" adelanto="un espacio de direcciones propio para cada programa, que el procesador traduce a la memoria de verdad en cada acceso">memoria virtual</T>, y el que escribe donde no debe muere él. Cuesta una MMU en el chip y algo de tiempo en cada cambio.
+
+Aquí los programas y el RTOS se enlazan juntos, y cualquiera puede apagar las interrupciones y quedarse con la máquina. Allí las instrucciones peligrosas están reservadas al núcleo del sistema operativo, y a los demás les toca pedirlo por favor. Son los 500 ns de `swapcontext`.
+
+La tercera es el planificador. El de FreeRTOS obedece: tú pones las prioridades y él las cumple, aunque una tarea se quede sin correr para siempre. El de un sistema de propósito general no sabe qué programas va a tener delante y procura que todos avancen, lo que va muy bien para navegar mientras compilas y muy mal para mover un motor cada 5 ms. No te dice cuánto puede llegar a tardar, y en el capítulo siguiente lo verás llegar tarde.
+
+Tampoco nuestro RTOS te lo ha dicho. Sabemos que el motor va antes que la pantalla. Si añades un segundo motor, un sensor cada 7 ms y una radio, ¿llegan todos? Las prioridades deciden quién espera a quién, y cuánto espera hay que calcularlo. De eso trata <C id="tiempo-real">Llegar a tiempo</C>.
+
+## Ejercicios
+
+<Ejercicio id="cambios-por-segundo" titulo="Cuánto se va en cambiar" tipo="lapiz">
+
+Un RTOS con un tic de 1 ms tiene tres tareas de la misma prioridad que nunca se bloquean. Cada cambio de tarea cuesta 5 µs, contando la interrupción.
+
+1. ¿Cuántos cambios hay por segundo con reparto por turnos? ¿Y sin él? ¿Qué parte del procesador se va en cambiar en cada caso?
+2. Llega una cuarta tarea, más urgente, que despierta cada 10 ms, trabaja 200 µs y se vuelve a dormir. ¿Cuántos cambios añade por segundo?
+3. ¿A partir de qué frecuencia de tic se iría en cambios la décima parte del procesador?
+
+<Pista>
+
+En la segunda, mira qué ocurre en el tic en el que despierta la tarea urgente, con ella y sin ella.
+
+</Pista>
+
+<Solucion>
+
+1. Con turnos hay un cambio en cada tic, 1000 por segundo, que son 1000 × 5 µs = 5 ms de cada segundo, el 0,5 %. Sin turnos la primera tarea corre siempre y no hay ninguno.
+2. Despierta 100 veces por segundo. Entra y sale, que son dos cambios, pero despierta en un tic, y en ese tic ya iba a haber un cambio de turno. Se añade uno por visita, 100 por segundo, otro 0,05 %. Sin turnos sí serían 200.
+3. Con un cambio por tic, hace falta que 5 µs sean la décima parte del periodo, o sea un tic cada 50 µs, 20 000 por segundo. A 1 kHz estás muy lejos. Lo que se gana con un tic más lento es otra cosa, que el chip puede dormir más rato seguido entre dos interrupciones.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="nunca-corre" titulo="La tarea que no corre nunca" tipo="instrumento">
+
+En el planificador, abre la escena «Libre». Tiene tres tareas de prioridades distintas y las tres llegan a correr.
+
+1. Cambia un solo número para que la de menos prioridad no corra nunca.
+2. Arréglalo sin tocar las prioridades ni ese número.
+3. ¿Se habría arreglado con un tic más rápido?
+
+<Pista>
+
+Suma, para las dos tareas de arriba, lo que trabajan dividido entre cada cuánto les toca.
+
+</Pista>
+
+<Solucion>
+
+1. Sube el trabajo de la tarea más urgente hasta que iguale su periodo, o acorta el periodo hasta que iguale su trabajo. Desde ese momento siempre está lista. También vale repartir la culpa: si entre las dos de arriba suman todo el tiempo, a la de abajo no le llega nada aunque ninguna de las dos lo ocupe entero.
+2. La única salida es que las de arriba necesiten menos procesador: que trabajen menos en cada visita o que les toque con menos frecuencia. Lo que ayuda en un aparato de verdad es pasar parte de ese trabajo a una tarea de menos prioridad.
+3. No. El tic decide cuándo se mira el reloj y cuándo se turnan las iguales. A una tarea menos urgente que nunca encuentra un hueco le da igual cada cuánto se mire.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-por-turnos" titulo="Tres tareas y un planificador por turnos" tipo="codigo">
+
+Con `cambiar.s` y el `nacer` de este capítulo, escribe un programa con tres tareas que compartan la misma función. Cada una cuenta hacia atrás desde un número distinto, escribe una línea por vuelta y cede. Nadie nombra a la siguiente: hay una función `ceder()` que da el turno a la que toque. Cuando una acaba su cuenta, deja de recibir turnos, y cuando acaban las tres, el programa termina.
+
+<Pista>
+
+Una tarea que ha terminado no puede volver con `return`. Necesita una función que la marque como acabada y ceda por última vez.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="rtos-por-dentro/tres-por-turnos" archivo="turnos.c" region="planificador" />
+
+<Codigo ejemplo="rtos-por-dentro/tres-por-turnos" archivo="turnos.c" region="tarea" />
+
+<Salida ejemplo="rtos-por-dentro/tres-por-turnos" paso="ejecutar" />
+
+`terminar` llama a `ceder` y no vuelve, porque nadie cambiará ya a esa pila. En `ceder` hay que comprobar que la elegida no sea la misma que cede. Con `cambiar.s` no pasaría nada por cambiar a uno mismo, salvo que el argumento `cima[turno]` se lee antes de que `cambiar` escriba el valor nuevo, así que volverías a una pila vieja y el programa se iría a cualquier parte. El fallo no se ve mientras queden dos tareas vivas, y aparece cuando solo queda una.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuanta-pila" titulo="Cuánta pila le pongo" tipo="lapiz">
+
+En un Cortex-M4, la cadena de llamadas más honda de una tarea ocupa 180 bytes de pila. Además hay tres interrupciones, cada una más urgente que la anterior, y sus manejadores necesitan 96 bytes cada uno.
+
+1. ¿Cuántos bytes hay que reservar como mínimo para la pila de la tarea si no usa coma flotante? ¿Y si la usa?
+2. ¿Y para la pila principal, la de los manejadores?
+3. ¿Qué cambiaría si el chip tuviera un solo puntero de pila?
+
+<Pista>
+
+En la pila de la tarea caen las palabras de la primera excepción y las que guarda el RTOS. A partir de ahí, el procesador ya usa el MSP.
+
+</Pista>
+
+<Solucion>
+
+1. Sin coma flotante, 180 bytes más las 17 palabras de un cambio, 68 bytes: 248. Con coma flotante hay que añadir las 18 palabras que aparta el procesador y las 16 que guarda el RTOS, 136 bytes más: 384. En los dos casos conviene sumar 4 por si el procesador tiene que meter una palabra de relleno para alinear la pila a 8 bytes, y redondear a un múltiplo de 8.
+2. En el peor caso las tres interrupciones están una dentro de otra. Son tres manejadores de 96 bytes, más el estado que apila el procesador al entrar en la segunda y en la tercera, ocho palabras cada vez: 288 + 64 = 352 bytes. El estado de la primera está en la pila de la tarea. Falta sumar SysTick y PendSV, que también usan el MSP.
+3. Todo caería en la pila de la tarea que estuviera corriendo. Como no se sabe cuál será, habría que sumar esos 352 bytes a la pila de todas. Con diez tareas son más de 3 kB. Con dos punteros, esos bytes se reservan una sola vez.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="repartir-el-aparato" titulo="Repartir un aparato en tareas" tipo="diseno">
+
+Vas a llevar una simulación de partículas a un microcontrolador. Cada 10 ms llega por una interrupción la inclinación que mide un acelerómetro. Con ella hay que recalcular la posición de 200 partículas, que cuesta 6 ms, y enviar las posiciones por un puerto serie, que tarda 7 ms y casi todo es esperar a que el puerto acepte el byte siguiente. Hay además un botón para reiniciar la simulación.
+
+Decide qué tareas hay, con qué prioridad, qué espera cada una y por dónde se pasan los datos. Después contesta: ¿qué pasa si un día el cálculo cuesta 11 ms?
+
+<Pista>
+
+Pregúntate qué partes tienen que esperar por su cuenta. Una actividad que nunca espera a la vez que otra no necesita una tarea propia.
+
+</Pista>
+
+<Solucion>
+
+Una posibilidad es esta. El manejador del acelerómetro lee el dato, lo deja en una cola y se va. Una tarea *calcula* espera en esa cola, mueve las partículas y pone el resultado en otra. Una tarea *envía* espera en la segunda cola y va dando bytes al puerto. El botón es otra interrupción que deja en la primera cola un aviso de «reinicia», así que no necesita tarea ni mutex: *calcula* es la única que toca las partículas.
+
+*Envía* debería ser la más urgente, aunque suene al revés. Necesita muy poco procesador, y si se retrasa, el puerto se queda parado. Si fuera menos urgente que *calcula*, no tendría el procesador durante los 6 ms de cálculo y los 7 de envío no cabrían en lo que queda. Con ella arriba, los 7 ms de espera se solapan con el cálculo de la muestra siguiente.
+
+Si las posiciones viajan por copia, cada cola necesita sitio para 200 partículas. Si viaja la dirección, hacen falta dos arrays, uno que se calcula mientras el otro se envía, y nadie toca un array que no le hayan pasado.
+
+Cuando el cálculo cuesta 11 ms, llega más trabajo del que se hace. La primera cola se llena, por larga que sea, y el manejador empieza a recibir un «no cabe». Ninguna prioridad lo arregla. Hay que decidir qué se pierde: la muestra más vieja, la más nueva, o la mitad de las partículas. Alargar la cola parece un arreglo y solo retrasa el fallo unos segundos, en los que se envían posiciones cada vez más viejas.
+
+</Solucion>
+
+</Ejercicio>

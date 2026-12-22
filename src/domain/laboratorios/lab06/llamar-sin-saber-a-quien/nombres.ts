@@ -25,8 +25,10 @@ export function nombreDeModo(modo: Modo): string {
 }
 
 /** El nombre de una función tal como se escribe en el código, o de quién es el ajuste. */
-export const nombreDeFuncion = ({ nombre, papel }: Funcion): string =>
-  papel === 'ajuste' ? `Ajuste de \`${nombre}\`` : `\`${nombre}\``;
+export function nombreDeFuncion({ nombre, papel }: Funcion): string {
+  if (papel === 'reparto') return nombre;
+  return papel === 'ajuste' ? `Ajuste de \`${nombre}\`` : `\`${nombre}\``;
+}
 
 const CON_ARTICULO: readonly (readonly [RegExp, string])[] = [
   [/^Círculo/u, 'el círculo'],
@@ -34,6 +36,7 @@ const CON_ARTICULO: readonly (readonly [RegExp, string])[] = [
   [/^Triángulo/u, 'el triángulo'],
   [/^Parte/u, 'la parte'],
   [/^Ajuste/u, 'el ajuste'],
+  [/^El reparto/u, 'el reparto'],
   [/^`std::function`/u, 'la `std::function`'],
   [/^Tabla/u, 'la tabla'],
   [/^Segunda/u, 'la segunda'],

@@ -10,6 +10,12 @@ describe('plegar', () => {
     ['Über', 'uber'],
     ['Façade', 'facade'],
     ['ﬁchero', 'fichero'],
+    ['Weiß', 'weiss'],
+    ['WEIẞ', 'weiss'],
+    ['ısı', 'isi'],
+    ['İstanbul', 'istanbul'],
+    ['ΟΔΟΣ', 'οδοσ'],
+    ['οδός', 'οδοσ'],
   ])('«%s» se compara como «%s»', (texto, plegado) => {
     expect(plegar(texto)).toBe(plegado);
   });
@@ -38,6 +44,8 @@ describe('palabras de un texto', () => {
 
   it('el genitivo sajón no deja una «s» suelta y el apóstrofo no parte la palabra', () => {
     expect(formas("Belady's anomaly")).toEqual(['belady', 'anomaly']);
+    expect(formas("BELADY'S ANOMALY")).toEqual(['belady', 'anomaly']);
+    expect(formas('BELADY’S')).toEqual(['belady']);
     expect(formas('O’Hearn')).toEqual(['ohearn']);
     expect(formas("d'souza")).toEqual(['dsouza']);
   });
@@ -48,6 +56,46 @@ describe('palabras de un texto', () => {
     ]);
     expect(palabrasDe('XMLHttpRequest')[0]?.partes).toEqual(['xml', 'http', 'request']);
     expect(palabrasDe('AArch64')[0]?.partes).toEqual(['a', 'arch64']);
+  });
+
+  it.each([
+    ['behaviour', 'behavior'],
+    ['colours', 'colors'],
+    ['optimisations', 'optimizations'],
+    ['initialise', 'initialize'],
+    ['virtualisation', 'virtualization'],
+    ['analysed', 'analyzed'],
+    ['modelling', 'modeling'],
+    ['marshalling', 'marshaling'],
+    ['cancelled', 'canceled'],
+    ['defence', 'defense'],
+    ['licences', 'licenses'],
+    ['colouring', 'coloring'],
+    ['behavioural', 'behavioral'],
+    ['neighbourhood', 'neighborhood'],
+    ['unlabelled', 'unlabeled'],
+    ['defenceless', 'defenseless'],
+  ])('«%s», en inglés británico, se lee como el americano «%s»', (britanico, americano) => {
+    expect(formas(britanico)).toEqual([americano]);
+  });
+
+  it.each([
+    'four',
+    'hour',
+    'our',
+    'flour',
+    'rise',
+    'noise',
+    'precisa',
+    'precisely',
+    'lyse',
+    'encourages',
+    'análisis',
+    'calling',
+    'filling',
+    'controllers',
+  ])('«%s» no cambia, aunque acabe parecido', (palabra) => {
+    expect(formas(palabra)).toEqual([plegar(palabra)]);
   });
 
   it('las siglas en plural no se parten', () => {

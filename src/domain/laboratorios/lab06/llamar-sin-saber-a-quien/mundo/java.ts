@@ -13,7 +13,7 @@ import {
   TABLA_DE_OBJECT,
 } from '../../comun/java.ts';
 import type { ClaseJava, MetodoJava, PalabraDeInterfaz } from '../../comun/java.ts';
-import { OPERACIONES } from '../tipos.ts';
+import { DESTINO, OPERACIONES } from '../tipos.ts';
 import type { Configuracion, Familia, Modo, Mundo, Orden, Visita } from '../tipos.ts';
 import { calcular, enHexadecimal, enMemoria, saltar } from './instrucciones.ts';
 import { camposDePlano, numerar, Obra } from './obra.ts';
@@ -23,6 +23,8 @@ type ModoJava = Extract<Modo, { lenguaje: 'java' }>;
 
 const MONTON = 0x63c72ef80;
 const CODIGO = 0x7fffe0340600;
+/** La JVM pide aparte, con `malloc`, el par de interfaces que se busca. */
+const BUSQUEDA = 0x7fffd8114650;
 /** A esta dirección se le suman los cuatro bytes de cada cabecera para llegar a la clase. */
 const BASE_DE_CLASES = 0x7fff73000000;
 const CLASES = 0x7fff74001a10;
@@ -125,15 +127,31 @@ const LEER_ELEMENTO: Orden = {
 const LEER_ENTRADA: Orden = {
   tipo: 'leer',
   idea: 'entrada',
-  lecturas: [{ registro: 'rip', base: 'rbx', mas: ENTRADA_COMPILADA_JAVA, octetos: 8 }],
+  lecturas: [{ registro: DESTINO, base: 'rbx', mas: ENTRADA_COMPILADA_JAVA, octetos: 8 }],
   instrucciones: [`jmp ${enMemoria('rbx', ENTRADA_COMPILADA_JAVA)}`],
 };
+
+/**
+ * El bucle no hace las lecturas que faltan: llama a un trozo de código de la JVM que comparten todas las
+ * llamadas del mismo tipo. Si va por una interfaz, antes le deja en `rax` dónde está lo que se busca.
+ */
+const llamarAlReparto = (reparto: number, busqueda: number | null): readonly Orden[] => [
+  LEER_ELEMENTO,
+  {
+    tipo: 'saltar',
+    a: reparto,
+    ...(busqueda === null ? {} : { valores: { rax: busqueda } }),
+    instrucciones: [
+      ...(busqueda === null ? [] : [`movabs rax,${enHexadecimal(busqueda)}`]),
+      `call ${enHexadecimal(reparto)}`,
+    ],
+  },
+];
 
 /** Por la tabla de métodos: el hueco se sabe al compilar. */
 function porTabla(hueco: number): readonly Orden[] {
   const donde = INICIO_DE_TABLA_JAVA + 8 * hueco;
   return [
-    LEER_ELEMENTO,
     {
       tipo: 'leer',
       idea: 'clase',
@@ -156,8 +174,7 @@ function porTabla(hueco: number): readonly Orden[] {
 }
 
 /** Por la tabla de interfaces: hay que encontrarla detrás de la de métodos y buscar en ella. */
-const porInterfaz = (busqueda: number): readonly Orden[] => [
-  { ...LEER_ELEMENTO, valores: { rax: busqueda } },
+const POR_INTERFAZ: readonly Orden[] = [
   {
     tipo: 'leer',
     idea: 'clase-e-interfaz',
@@ -327,6 +344,15 @@ export function mundoDeJava(franja: string, modo: ModoJava, configuracion: Confi
     clase += tamano;
   }
 
+  const escribirBucle = (reparto: readonly Orden[], busqueda: number | null): void => {
+    obra.funcion('reparto', { nombre: 'El reparto', papel: 'reparto', figura: null, ordenes: reparto });
+    obra.funcion('sumar', {
+      nombre: 'sumar(Forma[])',
+      papel: 'bucle',
+      figura: null,
+      ordenes: llamarAlReparto(obra.direccionDe('reparto'), busqueda),
+    });
+  };
   if (cerrada) {
     for (const tipo of tipos) {
       obra.funcion(`sumar-${tipo}`, {
@@ -348,37 +374,27 @@ export function mundoDeJava(franja: string, modo: ModoJava, configuracion: Confi
     obra.bloque('busqueda', {
       nombre: 'Lo que se busca',
       papel: 'busqueda',
-      direccion: CODIGO - 0x100,
+      direccion: BUSQUEDA,
       tamano: 16,
       figura: null,
     });
     obra.tabla('busqueda', [
       {
-        corto: 'interfaz',
-        nombre: 'Interfaz de la llamada',
-        papel: 'interfaz-buscada',
+        corto: 'declara',
+        nombre: 'Interfaz que declara el método',
+        papel: 'interfaz-que-declara',
         valor: { hacia: 'interfaz' },
       },
       {
-        corto: 'declara',
-        nombre: 'Interfaz que declara el método',
-        papel: 'interfaz-buscada',
+        corto: 'llamada',
+        nombre: 'Interfaz de la llamada',
+        papel: 'interfaz-de-la-llamada',
         valor: { hacia: 'interfaz' },
       },
     ]);
-    obra.funcion('sumar', {
-      nombre: 'sumar(Forma[])',
-      papel: 'bucle',
-      figura: null,
-      ordenes: porInterfaz(obra.direccionDe('busqueda')),
-    });
+    escribirBucle(POR_INTERFAZ, obra.direccionDe('busqueda'));
   } else {
-    obra.funcion('sumar', {
-      nombre: 'sumar(Forma[])',
-      papel: 'bucle',
-      figura: null,
-      ordenes: porTabla(TABLA_DE_OBJECT.length),
-    });
+    escribirBucle(porTabla(TABLA_DE_OBJECT.length), null);
   }
 
   return obra.terminar(colocarEnElMonton(obra, configuracion, planos, cerrada), BYTES_DE_REFERENCIA);

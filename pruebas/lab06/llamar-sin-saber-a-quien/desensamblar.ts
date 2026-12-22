@@ -161,9 +161,9 @@ function correrJava(variantes: readonly Variante[]): Readonly<Record<string, Cod
         const [, figura] = new RegExp(`^${clase}\\$(\\w+)::area$`, 'u').exec(nombre) ?? [];
         if (figura !== undefined) return [[`funcion-${figura.toLowerCase()}-area`, codigo] as const];
         if (bucle === undefined) return [];
-        const conReparto = variante.modo.llamada === 'virtual' ? [...codigo, ...repartidores] : codigo;
-        return [[bucle.replace('_', '-'), conReparto] as const];
+        return [[bucle.replace('_', '-'), codigo] as const];
       });
+      if (variante.modo.llamada === 'virtual') bucles.push(['reparto', repartidores]);
       return [claveDe(variante), Object.fromEntries(bucles)];
     }),
   );

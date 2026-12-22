@@ -1,6 +1,8 @@
 /** Qué es cada pieza y qué quiere decir lo que vale. */
 import { FIGURAS } from '../comun/figuras.ts';
+import { enumerar } from '../comun/frases.ts';
 import type { Franja } from './maquina.ts';
+import { DESTINO } from './tipos.ts';
 import type { Bloque, Funcion, Modo, Palabra } from './tipos.ts';
 
 export function explicarFranja(modo: Modo): string {
@@ -11,7 +13,8 @@ export function explicarFranja(modo: Modo): string {
           'Cada `struct` lleva la dirección de una tabla con sus funciones. Lo escribe todo el programador, y el compilador no comprueba que la tabla sea la suya.',
         'funcion-en-el-objeto':
           'Cada `struct` lleva dentro las direcciones de sus funciones. Se lee una palabra menos en cada llamada, y el objeto crece con cada función.',
-        directa: 'El programa sabe de qué tipo es cada lista y llama a la función por su nombre.',
+        directa:
+          'El programa sabe de qué tipo es cada lista y llama a la función por su nombre. Con eso el compilador puede copiar su cuerpo en el bucle.',
       }[modo.llamada];
     case 'cpp':
       return {
@@ -20,7 +23,7 @@ export function explicarFranja(modo: Modo): string {
         final:
           'Nadie puede heredar de una clase `final`, así que el compilador sabe a qué función va la llamada y la copia en el bucle. El objeto sigue llevando su puntero a la tabla.',
         plantilla:
-          'Sin funciones virtuales. El compilador escribe un bucle para cada tipo, y las figuras van una detrás de otra en la lista.',
+          'Sin funciones virtuales. El compilador escribe un bucle para cada tipo, y las figuras van una detrás de otra en la lista. Lo que se pierde es la elección: quien llame a través de una base irá siempre a la función de la base.',
         function:
           'Cada elemento sabe llamar a su figura y copiarla, y la figura no tiene que heredar de nada. Se paga en la lista: treinta y dos bytes por elemento.',
       }[modo.llamada];
@@ -40,19 +43,71 @@ export function explicarFranja(modo: Modo): string {
   }
 }
 
-function explicarObjeto({ modo }: Franja, { figura }: Bloque): string {
-  const { clase } = FIGURAS[figura ?? 'circulo'];
+const esId = ({ id }: Palabra): boolean => id.endsWith('/id');
+const nombreDeCampo = ({ nombre }: Palabra): string => nombre.replace('Campo ', '');
+
+/** Cómo se cuentan las palabras de un objeto que hacen el mismo papel. */
+function contarPalabras(palabras: readonly Palabra[]): string {
+  const [primera] = palabras;
+  if (primera === undefined) return '';
+  const { papel, octetos } = primera;
+  if (papel === 'marca' || papel === 'clase') return '12 bytes de cabecera';
+  if (papel === 'relleno') return `${octetos.length} de relleno`;
+  if (papel === 'puntero-a-tabla') return 'el puntero a su tabla';
+  if (papel === 'funcion') {
+    return palabras.length === 1
+      ? 'la dirección de su función'
+      : `las direcciones de sus ${palabras.length} funciones`;
+  }
+  if (esId(primera)) return 'su `id`';
+  return `${palabras.length === 1 ? 'su medida' : 'sus medidas'} ${enumerar(palabras.map(nombreDeCampo))}`;
+}
+
+const grupoDe = (palabra: Palabra): string => {
+  if (palabra.papel === 'marca' || palabra.papel === 'clase') return 'cabecera';
+  return esId(palabra) ? 'id' : palabra.papel;
+};
+
+/** Lo que hay en un bloque, en el orden en que está. Lo que añade `malloc` se explica aparte. */
+function loQueLleva({ mundo }: Pick<Franja, 'mundo'>, bloque: Bloque): readonly string[] {
+  const suyas = mundo.palabras.filter(
+    (palabra) => palabra.bloque === bloque.id && palabra.papel !== 'trozo' && palabra.papel !== 'sobrante',
+  );
+  const grupos = Map.groupBy(suyas, grupoDe);
+  const partes = mundo.bloques.filter(({ padre }) => padre === bloque.id);
+  return [
+    ...partes.map((parte) => ({
+      direccion: parte.direccion,
+      texto: `la ${parte.nombre.replace(/^Parte (`[^`]+`).*$/u, 'parte $1')} (${enumerar(loQueLleva({ mundo }, parte))})`,
+    })),
+    ...[...grupos.values()].map((palabras) => ({
+      direccion: Math.min(...palabras.map(({ direccion }) => direccion)),
+      texto: contarPalabras(palabras),
+    })),
+  ]
+    .toSorted((uno, otro) => uno.direccion - otro.direccion)
+    .map(({ texto }) => texto);
+}
+
+function explicarObjeto(franja: Franja, bloque: Bloque): string {
+  const { modo, mundo } = franja;
+  const figura = bloque.figura ?? 'circulo';
+  const { clase } = FIGURAS[figura];
+  const lleva = enumerar(loQueLleva(franja, bloque));
   switch (modo.lenguaje) {
     case 'c':
-      return `Un \`struct ${figura ?? ''}\`: lo que dice qué funciones son las suyas y, detrás, sus medidas.`;
-    case 'cpp':
-      return modo.llamada === 'plantilla' || modo.llamada === 'function'
-        ? `Un \`${clase}\` sin funciones virtuales: solo están sus medidas.`
-        : `Un objeto \`${clase}\`: el puntero que añade el compilador y sus medidas.`;
+      return `Un \`struct ${figura}\`: ${lleva}.`;
+    case 'cpp': {
+      if (modo.llamada === 'plantilla' || modo.llamada === 'function') {
+        return `Un \`${clase}\` sin funciones virtuales: ${lleva}. Nada más.`;
+      }
+      const partido = mundo.bloques.some(({ padre }) => padre === bloque.id);
+      return `Un objeto \`${clase}\`: ${lleva}. ${partido ? 'Los dos punteros los' : 'El puntero lo'} añade el compilador.`;
+    }
     case 'java':
-      return `Un objeto \`${clase}\`: doce bytes de cabecera, sus medidas y lo que haga falta para acabar en un múltiplo de ocho.`;
+      return `Un objeto \`${clase}\`: ${lleva}.`;
     case 'rust':
-      return `Un \`${clase}\`: solo sus medidas. No hay nada en él que diga de qué tipo es.`;
+      return `Un \`${clase}\`: ${lleva}. No hay nada en él que diga de qué tipo es.`;
   }
 }
 
@@ -93,24 +148,25 @@ export function explicarBloque(franja: Franja, bloque: Bloque): string {
         return 'La que usa un puntero a la segunda base. Está pegada a la primera, y sus funciones reciben una dirección que hay que corregir.';
       }
       return modo.lenguaje === 'rust'
-        ? 'Hay una por cada pareja de tipo y rasgo que se usa con `dyn`. La comparten todos los punteros a ese tipo.'
+        ? 'Una para cada tipo que se usa como `dyn Forma`. Si el programa se compila por partes puede haber copias repetidas: por eso no conviene comparar dos punteros `dyn` para saber si son del mismo tipo.'
         : 'Hay una sola, y la comparten todos los objetos de ese tipo.';
     case 'clase':
       return 'Lo que la JVM sabe de la clase. Aquí están la tabla de métodos y, pegada detrás, la de interfaces.';
     case 'descripcion':
       return modo.lenguaje === 'java'
         ? 'Lo que la JVM sabe de la interfaz. En la llamada solo se usa su dirección, para compararla.'
-        : 'El nombre del tipo y el de sus bases. Lo usan `typeid`, `dynamic_cast` y las excepciones.';
+        : 'El nombre del tipo y dónde están las descripciones de sus bases. La usan `typeid` y `dynamic_cast`, con las que el programa pregunta de qué tipo es un objeto, y también las excepciones.';
     case 'metodo':
-      return 'La ficha de un método: su bytecode, sus contadores y por dónde se entra a su código compilado.';
+      return 'La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.';
     case 'busqueda':
-      return 'Lo que deja preparado quien llama, para que el reparto sepa qué interfaz tiene que buscar.';
+      return 'Lo prepara la JVM cuando ve que por esta llamada pasan muchas clases. En la llamada solo va escrita la dirección de este par.';
     case 'resto':
       return 'Memoria que el sistema ya ha dado al programa y que nadie ha pedido todavía.';
   }
 }
 
-export function explicarPalabra({ modo }: Franja, { papel, id }: Palabra): string {
+export function explicarPalabra({ modo, mundo }: Franja, palabra: Palabra): string {
+  const { papel, id, bloque } = palabra;
   switch (papel) {
     case 'elemento':
       if (modo.lenguaje === 'java') {
@@ -130,7 +186,7 @@ export function explicarPalabra({ modo }: Franja, { papel, id }: Palabra): strin
     case 'puntero-a-tabla':
       return modo.lenguaje === 'c'
         ? 'Lo pone a mano quien crea la figura. Si se equivoca de tabla, el compilador no lo nota.'
-        : 'Lo añade el compilador y lo escribe el constructor. Lleva a la primera función de la tabla de su clase.';
+        : 'Lo añade el compilador y lo escriben los constructores. Mientras trabaja el de la base lleva a la tabla de la base, y al final, a la primera función de la de su clase.';
     case 'funcion':
       return modo.lenguaje === 'c' && id.includes('/objeto-')
         ? 'La dirección de una función, repetida en cada objeto.'
@@ -142,15 +198,16 @@ export function explicarPalabra({ modo }: Franja, { papel, id }: Palabra): strin
     case 'longitud':
       return 'Cuántos elementos tiene. En Java, una lista siempre lleva encima su longitud.';
     case 'campo':
-      return id.endsWith('/id')
+      if (!esId(palabra)) return 'Una medida de la figura, en ocho bytes.';
+      return mundo.bloques.some((uno) => uno.id === bloque && uno.papel === 'base')
         ? 'El número que distingue a la figura. Es lo que aporta `Nombrado`.'
-        : 'Una medida de la figura, en ocho bytes.';
+        : 'El número que distingue a la figura.';
     case 'relleno':
       return 'Bytes que no guardan nada. Están para que lo que viene detrás empiece en un múltiplo de ocho.';
     case 'cima':
       return 'Cuánto hay que sumar para llegar al principio del objeto desde donde está el puntero a esta tabla.';
     case 'tipo':
-      return 'Dónde está la descripción del tipo. La necesitan `typeid` y `dynamic_cast`.';
+      return 'Dónde está la descripción del tipo. Con ella puede preguntar el programa de qué tipo es un objeto.';
     case 'destructor':
       return 'Destruye el objeto y deja su memoria como está. Es lo que se usa con una variable local.';
     case 'destructor-con-borrado':
@@ -167,8 +224,10 @@ export function explicarPalabra({ modo }: Franja, { papel, id }: Palabra): strin
       return 'A cuántos bytes del principio de la clase están los métodos de esa interfaz.';
     case 'fin':
       return 'Un cero que cierra la lista de interfaces.';
-    case 'interfaz-buscada':
-      return 'Una dirección que escribe el compilador en el sitio de la llamada.';
+    case 'interfaz-que-declara':
+      return 'La interfaz en la que está escrita `area`. De su tabla sale el método.';
+    case 'interfaz-de-la-llamada':
+      return 'La interfaz del tipo de la lista. Aquí es la misma. Serían dos si `Forma` hubiera heredado `area` de otra interfaz.';
     case 'destruir':
       return 'Qué función destruye el valor. Una figura hecha de números no necesita ninguna, y `rustc` deja un cero.';
     case 'tamano':
@@ -186,7 +245,32 @@ export function explicarPalabra({ modo }: Franja, { papel, id }: Palabra): strin
   }
 }
 
-export function explicarFuncion({ papel, figura, ordenes }: Funcion): string {
+/** Cuánto hay que restar en C para ir de la parte que recibe la función al principio de su `struct`. */
+function restaEnC({ mundo }: Franja, figura: Funcion['figura']): number {
+  const parte = mundo.bloques.find(
+    (bloque) => bloque.papel === 'base' && bloque.figura === figura && bloque.id.endsWith('/forma'),
+  );
+  const objeto = mundo.bloques.find(({ id }) => id === parte?.padre);
+  return (parte?.direccion ?? 0) - (objeto?.direccion ?? 0);
+}
+
+function explicarArea(franja: Franja, { figura, ordenes }: Funcion): string {
+  const { clase } = FIGURAS[figura ?? 'circulo'];
+  const { modo } = franja;
+  if (modo.llamada === 'function') {
+    return `Calcula el área. Recibe la dirección de la \`std::function\` y sabe dónde está la figura: ${ordenes.length === 1 ? 'ahí dentro, porque cabe' : 'en la dirección que hay guardada ahí, porque no cabía'}.`;
+  }
+  if (modo.lenguaje !== 'c') {
+    return `Calcula el área. Da por hecho que la dirección que recibe es la de un \`${clase}\`.`;
+  }
+  const resta = restaEnC(franja, figura);
+  return resta === 0
+    ? `Calcula el área. Da por hecho que la dirección que recibe es la de un \`struct ${figura ?? ''}\`.`
+    : `Calcula el área. Recibe la dirección de la parte \`struct forma\` y resta ${resta} para llegar al principio del \`struct ${figura ?? ''}\`. El compilador junta esa resta con la lectura de cada campo.`;
+}
+
+export function explicarFuncion(franja: Franja, funcion: Funcion): string {
+  const { papel, figura, ordenes } = funcion;
   switch (papel) {
     case 'bucle':
       return figura === null
@@ -197,6 +281,28 @@ export function explicarFuncion({ papel, figura, ordenes }: Funcion): string {
     case 'funcion':
       return figura === null || ordenes.length === 0
         ? 'Otra función de la figura. Esta llamada no la usa.'
-        : `Calcula el área. Da por hecho que la dirección que recibe es la de un \`${FIGURAS[figura].clase}\`.`;
+        : explicarArea(franja, funcion);
+    case 'reparto':
+      return `Un trozo de código de la JVM, fuera de \`sumar\`. Lo usan todas las llamadas ${franja.mundo.bloques.some((bloque) => bloque.papel === 'busqueda') ? 'al mismo puesto de una tabla de interfaces' : 'a este hueco de la tabla'}. Busca el método y salta a su código.`;
   }
+}
+
+export function explicarRegistro(registro: string): string {
+  switch (registro) {
+    case 'rip':
+      return 'Dice por dónde va el programa. Aquí se ve dónde empieza la función en la que está; dentro de ella avanza instrucción a instrucción.';
+    case DESTINO:
+      return 'La dirección que se ha leído para saltar a ella. En la máquina no pasa por ningún registro que se pueda nombrar: la misma instrucción la lee y salta.';
+    case 'rdi':
+    case 'rsi':
+      return 'Lleva la dirección que recibe la función, y se queda ahí hasta que se leen los campos.';
+    default:
+      return 'Guarda lo que se acaba de leer hasta que otro paso lo use.';
+  }
+}
+
+export function explicarSuma({ mundo }: Franja): string {
+  return mundo.funciones.some(({ papel, figura }) => papel === 'bucle' && figura === null)
+    ? 'Cada área vuelve en `xmm0` y se suma después. Mientras dura la llamada, la suma espera en la pila, porque la función puede cambiar los registros de decimales.'
+    : 'Va en un registro de los que guardan decimales durante todo el bucle.';
 }

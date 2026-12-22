@@ -37,7 +37,13 @@ export interface PuntoDeDepuracion {
  * Qué hace la instrucción. Hace falta porque los compiladores sitúan varias expresiones en su primera letra:
  * en «v > 0 ? v : 0», leer «v» y elegir el resultado tienen el mismo punto.
  */
-export type Operacion = 'llama' | 'lee' | 'otra';
+export type Operacion = 'llama' | 'destruye' | 'lee' | 'otra';
+
+/** En C++, un destructor se llama «_ZN4CajaD1Ev». Nadie escribe la llamada: la pone el compilador. */
+export const DESTRUCTOR = /\b_ZN\w+D[0-2]Ev\b/u;
+
+/** Quién ha apuntado los puntos: cada compilador sitúa las expresiones a su manera. */
+export type Compilador = 'gcc' | 'g++' | 'clang';
 
 /** Nodos que gobiernan otras líneas: de ellos solo cuenta la palabra o la llave donde cae el punto. */
 const GOBIERNAN: ReadonlySet<string> = new Set([
@@ -61,14 +67,33 @@ const GOBIERNAN: ReadonlySet<string> = new Set([
   'ClassTemplateDecl',
   'FunctionTemplateDecl',
 ]);
+const CON_CONDICION: ReadonlySet<string> = new Set(['IfStmt', 'WhileStmt', 'DoStmt', 'SwitchStmt']);
 const LLAMADAS: ReadonlySet<string> = new Set(['CallExpr', 'CXXMemberCallExpr', 'CXXOperatorCallExpr']);
-const CONDICIONALES: ReadonlySet<string> = new Set(['ConditionalOperator', 'BinaryConditionalOperator']);
+/** Los que g++ sitúa en su última pieza, además de lo que devuelve un «return» y de una variable con su valor. */
+const POR_EL_FINAL: ReadonlySet<string> = new Set([
+  'VarDecl',
+  'CXXOperatorCallExpr',
+  'CXXNewExpr',
+  'CXXDeleteExpr',
+  'CXXThrowExpr',
+]);
+/** Lo que ocupa sitio en el programa: una función o una variable, y no un tipo que se llame igual. */
+const CON_SITIO = /(?:Var|Function|Method|Constructor|Destructor|Conversion)Decl$/u;
+/** Los que Clang sitúa en su primera letra cuando no lee ni llama. */
+const POR_EL_PRINCIPIO: ReadonlySet<string> = new Set([
+  'ConditionalOperator',
+  'BinaryConditionalOperator',
+  'ImplicitCastExpr',
+  'ArraySubscriptExpr',
+]);
 const SIMBOLOS = [
   ...['<<=', '>>=', '<=>', '...', '->*'],
   ...['->', '++', '--', '<<', '>>', '<=', '>=', '==', '!=', '&&', '||', '::', '.*'],
   ...['+=', '-=', '*=', '/=', '%=', '&=', '|=', '^='],
 ];
-const PALABRA = /[\p{L}\p{N}_$]+/uy;
+/** Un número con sus puntos, sus comillas y su exponente, o una palabra. */
+const PALABRA = /\.?\d(?:[eEpP][+-]|[\p{L}\p{N}_.'])*|[\p{L}\p{N}_$]+/uy;
+const CON_ARGUMENTOS = /^[ \t]*#[ \t]*define[ \t]+(\w+)\(/gmu;
 const COMILLAS = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/uy;
 
 const bytesDe = (letra: string): number => {
@@ -130,8 +155,30 @@ export interface Origenes {
   readonly delNodo: (nodo: NodoDelCodigo) => Tramo | null;
 }
 
+/**
+ * Un constructor se compila varias veces, una por cada forma de usarlo, y los nombres solo se distinguen en una
+ * cifra: «_ZN1PC1Ei» y «_ZN1PC2Ei». Contesta el nombre sin ella, o `null` si no es un constructor ni un destructor.
+ */
+function sinVersion(simbolo: string): string | null {
+  const PIEZA = /\d+|[CD]\d/uy;
+  let lugar = /^_ZN[KVRO]*/u.exec(simbolo)?.[0].length ?? 0;
+  while (lugar > 0) {
+    PIEZA.lastIndex = lugar;
+    const pieza = PIEZA.exec(simbolo)?.[0];
+    if (pieza === undefined) return null;
+    if (/\D/u.test(pieza)) return `${simbolo.slice(0, lugar + 1)}*${simbolo.slice(lugar + 2)}`;
+    // Delante de cada nombre va cuántas letras tiene.
+    lugar += pieza.length + Number(pieza);
+  }
+  return null;
+}
+
 /** Prepara las búsquedas en un archivo. Sin árbol (`[]`), el origen es el símbolo donde cae el punto. */
-export function origenesDe(codigo: string, arbol: readonly NodoDelCodigo[]): Origenes {
+export function origenesDe(
+  codigo: string,
+  arbol: readonly NodoDelCodigo[],
+  compilador: Compilador = 'clang',
+): Origenes {
   const comienzos = [0, ...[...codigo.matchAll(/\n/gu)].map(({ index }) => index + 1)];
   const textoDe = (linea: number): string =>
     codigo.slice(comienzos[linea - 1], (comienzos[linea] ?? codigo.length + 1) - 1);
@@ -148,8 +195,6 @@ export function origenesDe(codigo: string, arbol: readonly NodoDelCodigo[]): Ori
   const recortado = (desde: number, hasta: number): Tramo =>
     tramo(desde, desde + codigo.slice(desde, hasta).trimEnd().length);
 
-  const cabecera = ({ tramo: suyo, hijos }: NodoDelCodigo): Tramo | null =>
-    suyo === null ? null : recortado(suyo.desde, cuerpoDe(hijos)?.tramo?.desde ?? suyo.hasta);
   const delNodo = (nodo: NodoDelCodigo): Tramo | null =>
     nodo.tramo === null ? null : tramo(nodo.tramo.desde, nodo.tramo.hasta);
 
@@ -161,6 +206,39 @@ export function origenesDe(codigo: string, arbol: readonly NodoDelCodigo[]): Ori
     const compuesto = SIMBOLOS.find((simbolo) => codigo.startsWith(simbolo, posicion));
     return tramo(posicion, posicion + (compuesto?.length ?? 1));
   };
+
+  const finDeLaCabecera = ({ tramo: suyo, hijos }: NodoDelCodigo): number =>
+    suyo === null
+      ? 0
+      : suyo.desde + codigo.slice(suyo.desde, cuerpoDe(hijos)?.tramo?.desde ?? suyo.hasta).trimEnd().length;
+  const cabecera = (nodo: NodoDelCodigo): Tramo | null => {
+    if (nodo.tramo === null) return null;
+    const { desde } = nodo.tramo;
+    const hasta = finDeLaCabecera(nodo);
+    // Las funciones que escribe el compilador, como un destructor, están en el nombre de su clase.
+    return hasta > desde ? tramo(desde, hasta) : simboloEn(desde);
+  };
+
+  const devueltos = new Set(
+    nodos.filter(({ clase }) => clase === 'ReturnStmt').flatMap(({ hijos }) => hijos),
+  );
+  const condiciones = new Set(
+    nodos.map(({ clase, hijos }) => {
+      if (clase === 'WhileStmt') return hijos.at(-2);
+      if (clase === 'DoStmt') return hijos[1];
+      return clase === 'ForStmt' ? hijos[2] : undefined;
+    }),
+  );
+  const macros = new Set([...codigo.matchAll(CON_ARGUMENTOS)].map(([, nombre]) => nombre));
+  /** Dónde acaba la pieza que empieza en esa posición. Una macro es una sola, con sus argumentos. */
+  const finDeLaPieza = (posicion: number): number => {
+    const { lineaFinal, columnaFinal } = simboloEn(posicion);
+    const fin = (comienzos[lineaFinal - 1] ?? 0) + columnaFinal - 1;
+    return macros.has(codigo.slice(posicion, fin)) ? finDeLaMacro(codigo, fin) : fin;
+  };
+  /** Lo que g++ sitúa por el final. La variable que esconde un «for» de rango no la ha escrito nadie. */
+  const porElFinal = (nodo: NodoDelCodigo): boolean =>
+    devueltos.has(nodo) || (POR_EL_FINAL.has(nodo.clase) && !nodo.simbolo.startsWith('__'));
 
   const deLaLinea = (linea: number): Tramo => {
     const funcion = nodos.find(
@@ -191,11 +269,65 @@ export function origenesDe(codigo: string, arbol: readonly NodoDelCodigo[]): Ori
     const alrededor = nodos.filter(contiene);
     const elegido = menor(alrededor);
     if (elegido === undefined) return simboloEn(posicion);
-    // Nombrar una función no cuesta ninguna instrucción: lo que las produce es llamarla.
-    const soloLaNombra = alrededor.some(
-      (nodo) => nodo.nombra === 'funcion' && largo(nodo) === largo(elegido),
+    const mayor = (candidatos: readonly NodoDelCodigo[]): NodoDelCodigo | undefined =>
+      candidatos.toSorted((uno, otro) => largo(otro) - largo(uno))[0];
+    if (compilador === 'g++' && elegido.clase !== 'CompoundStmt') {
+      // En «return a + b», g++ sitúa la suma en la «b», donde también está leer «b».
+      const fin = finDeLaPieza(posicion);
+      // Todo lo que un constructor hace antes de su primera llave está en la última pieza de su cabecera.
+      const constructor = alrededor.find(
+        (nodo) => nodo.clase === 'CXXConstructorDecl' && finDeLaCabecera(nodo) === fin,
+      );
+      if (constructor !== undefined) return cabecera(constructor);
+      const entera = mayor(alrededor.filter((nodo) => nodo.tramo?.hasta === fin && porElFinal(nodo)));
+      if (entera !== undefined) return delNodo(entera);
+    }
+    // Cuando GCC pierde el sitio de lo que se devuelve, da el del nombre de la función. Un constructor no devuelve
+    // nada, y en su nombre está su entrada.
+    const pierdeElSitio = compilador !== 'clang' && elegido.clase !== 'CXXConstructorDecl';
+    if (pierdeElSitio && esFuncion(elegido) && elegido.lugar === posicion) return null;
+    const empiezanAqui = alrededor.filter(({ tramo: suyo }) => suyo?.desde === posicion);
+    const nombraUnaFuncion = (uno: NodoDelCodigo): boolean =>
+      alrededor.some((nodo) => nodo.nombra === 'funcion' && largo(nodo) === largo(uno));
+    // En «p->t->area(p)», una lectura busca a quién llamar, y lo demás prepara los argumentos o llama. En
+    // «p->sig(1)->area(p)» empiezan dos. La llamada a un método no empieza aquí: Clang la sitúa en su nombre.
+    // Con GCC, la lectura puede ser también la de un argumento, y los paréntesis de delante no cuentan.
+    const empieza = ({ tramo: suyo }: NodoDelCodigo): boolean =>
+      suyo?.desde === posicion ||
+      (compilador !== 'clang' && suyo !== null && /^[\s(]+$/u.test(codigo.slice(suyo.desde, posicion)));
+    const calculada = mayor(
+      alrededor.filter(
+        ({ clase, hijos: [llamado] }) =>
+          LLAMADAS.has(clase) && llamado !== undefined && empieza(llamado) && !nombraUnaFuncion(llamado),
+      ),
     );
-    if (hace === 'llama' || soloLaNombra) {
+    // Clang sitúa en su primera letra convertir el resultado de una cuenta, destruir sus temporales, una
+    // condicional, «m[i][j]» y una llamada. Si empiezan varias en el mismo sitio y no se sabe de cuál es la
+    // instrucción, cuenta la que contiene a las demás.
+    const porElPrincipio = (nodo: NodoDelCodigo): boolean => {
+      if (nodo.clase === 'ExprWithCleanups') return hace !== 'llama';
+      if (nodo.clase === 'CXXOperatorCallExpr') return hace !== 'lee';
+      return (
+        hace === 'otra' &&
+        (nodo === calculada || (POR_EL_PRINCIPIO.has(nodo.clase) && !nombraUnaFuncion(nodo)))
+      );
+    };
+    // La vuelta de un «do» sin llaves está donde empieza lo que repite.
+    const repetido = alrededor.find(
+      ({ clase, hijos: [cuerpo] }) =>
+        clase === 'DoStmt' && cuerpo?.clase !== 'CompoundStmt' && cuerpo?.tramo?.desde === posicion,
+    );
+    if (compilador === 'clang' && repetido !== undefined && hace === 'otra') return delNodo(repetido);
+    // GCC sitúa la vuelta de un bucle donde empieza su condición.
+    const decideLaVuelta = (nodo: NodoDelCodigo): boolean => hace === 'otra' && condiciones.has(nodo);
+    const entera = mayor(empiezanAqui.filter(compilador === 'clang' ? porElPrincipio : decideLaVuelta));
+    if (entera !== undefined) return delNodo(entera);
+    if (calculada !== undefined)
+      return delNodo(
+        (hace === 'lee' && compilador === 'clang' ? calculada.hijos[0] : undefined) ?? calculada,
+      );
+    // Nombrar una función no cuesta ninguna instrucción: lo que las produce es llamarla.
+    if (hace === 'llama' || hace === 'destruye' || nombraUnaFuncion(elegido)) {
       // Clang la sitúa en lo que se llama y g++, en el paréntesis: en cualquier sitio menos en un argumento.
       const llamada = menor(
         alrededor.filter(
@@ -205,14 +337,16 @@ export function origenesDe(codigo: string, arbol: readonly NodoDelCodigo[]): Ori
       );
       if (llamada !== undefined) return delNodo(llamada);
     }
-    // Clang sitúa «m[i][j]» en la «m», y una condicional, en la primera letra de su condición.
-    const empiezanAqui = alrededor.filter(({ tramo: suyo }) => suyo?.desde === posicion);
-    const elemento = empiezanAqui
-      .filter(({ clase }) => clase === 'ArraySubscriptExpr')
-      .toSorted((uno, otro) => largo(otro) - largo(uno))[0];
+    const elemento = mayor(empiezanAqui.filter(({ clase }) => clase === 'ArraySubscriptExpr'));
     if (elemento !== undefined) return delNodo(elemento);
-    const condicional = menor(empiezanAqui.filter(({ clase }) => CONDICIONALES.has(clase)));
-    if (condicional !== undefined && hace !== 'lee') return delNodo(condicional);
+    // GCC sitúa la comparación de un «if» en el paréntesis que abre su condición.
+    if (CON_CONDICION.has(elegido.clase) && codigo[posicion] === '(') {
+      const cierra = finDeLaMacro(codigo, posicion);
+      const condicion = elegido.hijos.findLast(
+        ({ tramo: suyo }) => suyo !== null && suyo.desde > posicion && suyo.hasta < cierra,
+      );
+      if (condicion !== undefined) return delNodo(condicion);
+    }
     if (GOBIERNAN.has(elegido.clase)) return simboloEn(posicion);
     return esFuncion(elegido) ? cabecera(elegido) : delNodo(elegido);
   };
@@ -221,18 +355,33 @@ export function origenesDe(codigo: string, arbol: readonly NodoDelCodigo[]): Ori
     const declarado = (nombre: string): Tramo | null => {
       const funcion = nodos.find((nodo) => nodo.simbolo === nombre && esFuncion(nodo));
       if (funcion !== undefined) return cabecera(funcion);
-      const global = arbol.find((nodo) => nodo.simbolo === nombre);
+      const globales = arbol.filter(({ clase, simbolo }) => simbolo === nombre && CON_SITIO.test(clase));
+      // De varias declaraciones de una variable, la que le da su valor.
+      const global = globales.find(({ hijos }) => hijos.length > 0) ?? globales.at(-1);
       return global === undefined ? null : delNodo(global);
     };
     // La que hay dentro de una función. Con dos del mismo nombre no se sabe cuál es.
     const estatica = (nombre: string): Tramo | null => {
+      if (nombre === '') return null;
       const [una, otra] = nodos.filter((nodo) => nodo.nombra === 'estatica' && nodo.simbolo === nombre);
       return una === undefined || otra !== undefined ? null : delNodo(una);
     };
     // Clang llama «contar.veces» a la estática «veces» de «contar», y GCC, «veces.0». A un trozo que separa
     // de «suma», GCC lo llama «suma.part.0».
     const [base = '', ...resto] = simbolo.split('.');
-    return declarado(simbolo) ?? estatica(resto.join('.')) ?? declarado(base) ?? estatica(base);
+    // Las etiquetas del compilador, como «.L2», no las ha escrito nadie.
+    if (base === '') return null;
+    const constructor = (): Tramo | null => {
+      const buscado = sinVersion(base);
+      const suyo =
+        buscado === null
+          ? undefined
+          : nodos.find((nodo) => esFuncion(nodo) && sinVersion(nodo.simbolo) === buscado);
+      return suyo === undefined ? null : cabecera(suyo);
+    };
+    return (
+      declarado(simbolo) ?? estatica(resto.join('.')) ?? declarado(base) ?? estatica(base) ?? constructor()
+    );
   };
 
   return { delPunto, delSimbolo, delNodo };

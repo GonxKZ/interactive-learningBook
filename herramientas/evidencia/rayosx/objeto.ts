@@ -6,8 +6,8 @@ export interface LineaDeObjeto {
   readonly direccion: number;
   /** El nombre de la función, en su cabecera. */
   readonly simbolo: string | null;
-  /** Los bytes de la instrucción, en hexadecimal y seguidos. */
-  readonly bytes: string;
+  /** Los bytes de la instrucción, en hexadecimal y en el orden en que están en memoria. */
+  readonly bytes: readonly string[];
   /** Relleno para alinear lo que viene después: no sale de ninguna línea del código. */
   readonly relleno: boolean;
 }
@@ -17,6 +17,13 @@ const FUNCION = /^([0-9a-f]+) <(.+)>:$/u;
 const INSTRUCCION = /^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2,8} ?)+)(?:\s+(.*))?$/u;
 const REUBICACION = /^\s*([0-9a-f]+):\s+(R_\S+)/u;
 const NADA = /^(?:(?:data16|cs|ds|rex\S*)\s+)*(?:c\.)?(?:nop[wlq]?|xchg\s+%ax,\s*%ax|xchg\s+ax,\s*ax)\b/u;
+
+/** En AArch64 y RISC-V, llvm-objdump escribe cada instrucción como un número, y en memoria va del revés. */
+const enMemoria = (escritos: string): readonly string[] =>
+  escritos
+    .trim()
+    .split(/\s+/u)
+    .flatMap((numero) => (numero.match(/../gu) ?? []).toReversed());
 
 export function leerObjeto(texto: string): readonly LineaDeObjeto[] {
   const lineas: LineaDeObjeto[] = [];
@@ -28,7 +35,7 @@ export function leerObjeto(texto: string): readonly LineaDeObjeto[] {
       seccion = nueva;
       continue;
     }
-    const comun = { texto: linea, seccion, simbolo: null, bytes: '', relleno: false };
+    const comun = { texto: linea, seccion, simbolo: null, bytes: [], relleno: false };
     const funcion = FUNCION.exec(linea);
     if (funcion !== null) {
       const [, direccion = '', simbolo = ''] = funcion;
@@ -48,15 +55,20 @@ export function leerObjeto(texto: string): readonly LineaDeObjeto[] {
       ...comun,
       clase: 'instruccion',
       direccion: Number.parseInt(direccion, 16),
-      bytes: bytes.replaceAll(' ', ''),
+      bytes: enMemoria(bytes),
       relleno: NADA.test(orden),
     });
   }
   return lineas;
 }
 
-/** Dónde está cada instrucción y qué bytes tiene, sin el relleno, que cada ensamblador escribe a su manera. */
+/**
+ * Qué hay en cada byte, sin el relleno, que cada ensamblador escribe a su manera. Va byte a byte porque una etiqueta
+ * en mitad de unos bytes sueltos hace que se desensamblen partidos.
+ */
 export const contenidoDe = (lineas: readonly LineaDeObjeto[]): readonly string[] =>
   lineas
     .filter(({ clase, relleno }) => clase === 'instruccion' && !relleno)
-    .map(({ seccion, direccion, bytes }) => `${seccion}+${direccion.toString(16)} ${bytes}`);
+    .flatMap(({ seccion, direccion, bytes }) =>
+      bytes.map((byte, lugar) => `${seccion}+${(direccion + lugar).toString(16)} ${byte}`),
+    );

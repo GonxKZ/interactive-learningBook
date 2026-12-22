@@ -1,4 +1,4 @@
-{"id":"rx-volatile-en-un-bucle","huella":"2644e2cd789c10733125240c4e403415543f2cfdc300e04bce2f1c539516915f","huellas":{"manifiesto":"59ebacea545a665662a974429f18d437d9484778591a28291c21f6b49a91c0a8","archivos":[{"nombre":"bucle.c","huella":"c0f8a51854d22ffd3c15c901bf4606813d03bff2546bd0fe7a9f8a64dc408ced"}]},"generado":"2026-12-22T08:11:05.374Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"rx-volatile-en-un-bucle","huella":"2644e2cd789c10733125240c4e403415543f2cfdc300e04bce2f1c539516915f","huellas":{"manifiesto":"59ebacea545a665662a974429f18d437d9484778591a28291c21f6b49a91c0a8","archivos":[{"nombre":"bucle.c","huella":"c0f8a51854d22ffd3c15c901bf4606813d03bff2546bd0fe7a9f8a64dc408ced"}]},"generado":"2026-12-22T12:59:43.393Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
 {"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=c23 -fsyntax-only -Xclang -ast-dump bucle.c"},"lineas":[
 {"texto":"FunctionDecl esperar_sin 'void (uint32_t *)'","origenes":[{"linea":3,"columna":1,"lineaFinal":6,"columnaFinal":2}]},
 {"texto":"|-ParmVarDecl used memoria 'uint32_t *'","origenes":[{"linea":3,"columna":18,"lineaFinal":3,"columnaFinal":35}]},
@@ -68,7 +68,7 @@
 {"texto":"\tpushq\t%rbp","origenes":[{"linea":3,"columna":37,"lineaFinal":3,"columnaFinal":38}]},
 {"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":3,"columna":37,"lineaFinal":3,"columnaFinal":38}]},
 {"texto":"\tmovq\t%rdi, -8(%rbp)","origenes":[{"linea":3,"columna":37,"lineaFinal":3,"columnaFinal":38}]},
-{"texto":"\tnop","origenes":[{"linea":4,"columna":11,"lineaFinal":4,"columnaFinal":12}]},
+{"texto":"\tnop","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":32}]},
 {"texto":".L2:","origenes":[]},
 {"texto":"\tmovq\t-8(%rbp), %rax","origenes":[{"linea":4,"columna":13,"lineaFinal":4,"columnaFinal":21}]},
 {"texto":"\tmovl\t(%rax), %eax","origenes":[{"linea":4,"columna":13,"lineaFinal":4,"columnaFinal":21}]},
@@ -85,7 +85,7 @@
 {"texto":"\tpushq\t%rbp","origenes":[{"linea":8,"columna":47,"lineaFinal":8,"columnaFinal":48}]},
 {"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":8,"columna":47,"lineaFinal":8,"columnaFinal":48}]},
 {"texto":"\tmovq\t%rdi, -8(%rbp)","origenes":[{"linea":8,"columna":47,"lineaFinal":8,"columnaFinal":48}]},
-{"texto":"\tnop","origenes":[{"linea":9,"columna":11,"lineaFinal":9,"columnaFinal":12}]},
+{"texto":"\tnop","origenes":[{"linea":9,"columna":12,"lineaFinal":9,"columnaFinal":33}]},
 {"texto":".L4:","origenes":[]},
 {"texto":"\tmovq\t-8(%rbp), %rax","origenes":[{"linea":9,"columna":13,"lineaFinal":9,"columnaFinal":22}]},
 {"texto":"\tmovl\t(%rax), %eax","origenes":[{"linea":9,"columna":13,"lineaFinal":9,"columnaFinal":22}]},
@@ -104,7 +104,7 @@
 {"texto":"\tje\t.L3","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":32}]},
 {"texto":"\tret","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":2}]},
 {"texto":".L3:","origenes":[]},
-{"texto":"\tjmp\t.L3","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":32}]},
+{"texto":"\tjmp\t.L3","origenes":[]},
 {"texto":"","origenes":[]},
 {"texto":"esperar_con:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":46}]},
 {"texto":"\tendbr64","origenes":[{"linea":8,"columna":47,"lineaFinal":8,"columnaFinal":48}]},
@@ -135,7 +135,7 @@
 {"texto":"   4:\tf6 07 20             \ttestb  $0x20,(%rdi)","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":32}]},
 {"texto":"   7:\t74 01                \tje     a <esperar_sin+0xa>","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":32}]},
 {"texto":"   9:\tc3                   \tret","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":2}]},
-{"texto":"   a:\teb fe                \tjmp    a <esperar_sin+0xa>","origenes":[{"linea":4,"columna":12,"lineaFinal":4,"columnaFinal":32}]},
+{"texto":"   a:\teb fe                \tjmp    a <esperar_sin+0xa>","origenes":[]},
 {"texto":"   c:\t0f 1f 40 00          \tnopl   0x0(%rax)","origenes":[]},
 {"texto":"","origenes":[]},
 {"texto":"0000000000000010 <esperar_con>:","origenes":[{"linea":8,"columna":1,"lineaFinal":8,"columnaFinal":46}]},

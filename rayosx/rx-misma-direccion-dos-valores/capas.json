@@ -1,4 +1,4 @@
-{"id":"rx-misma-direccion-dos-valores","huella":"612f7ce159f204e725001371bcb7be7ab632d502a6159c9bebb458305f9d618f","huellas":{"manifiesto":"186201e33e34b6e1a4d50591e651bae8799ca63d8881365144e723d29e5d7a3b","archivos":[{"nombre":"misma.c","huella":"9b7eb3b3ee6fb6829a9770ef1aed42464f9e0f69c8c61c5f0914ede5e2a0c5a5"}]},"generado":"2026-12-22T08:10:49.274Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"rx-misma-direccion-dos-valores","huella":"612f7ce159f204e725001371bcb7be7ab632d502a6159c9bebb458305f9d618f","huellas":{"manifiesto":"186201e33e34b6e1a4d50591e651bae8799ca63d8881365144e723d29e5d7a3b","archivos":[{"nombre":"misma.c","huella":"9b7eb3b3ee6fb6829a9770ef1aed42464f9e0f69c8c61c5f0914ede5e2a0c5a5"}]},"generado":"2026-12-22T12:58:31.711Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
 {"id":"ir-o0","profundidad":"intermedia","variante":"Clang 21.1 · -O0","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O0 -fno-discard-value-names -S -emit-llvm -o - misma.c"},"lineas":[
 {"texto":"@x = dso_local global i32 1, align 4","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":10}]},
 {"texto":"@.str = private unnamed_addr constant [24 x i8] c\"hijo:  &x = %p, x = %d\\0A\\00\", align 1","origenes":[]},
@@ -49,8 +49,8 @@
 {"texto":"\tpushq\t%rbp","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":17}]},
 {"texto":"\tmovq\t%rsp, %rbp","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":17}]},
 {"texto":"\tcall\tfork@PLT","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":15}]},
-{"texto":"\ttestl\t%eax, %eax","origenes":[{"linea":8,"columna":8,"lineaFinal":8,"columnaFinal":9}]},
-{"texto":"\tjne\t.L2","origenes":[{"linea":8,"columna":8,"lineaFinal":8,"columnaFinal":9}]},
+{"texto":"\ttestl\t%eax, %eax","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":20}]},
+{"texto":"\tjne\t.L2","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":20}]},
 {"texto":"\tmovl\t$2, x(%rip)","origenes":[{"linea":9,"columna":9,"lineaFinal":9,"columnaFinal":14}]},
 {"texto":"\tmovl\tx(%rip), %eax","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":58}]},
 {"texto":"\tleaq\tx(%rip), %rsi","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":58}]},
@@ -81,8 +81,8 @@
 {"texto":"   0:\t55                   \tpush   %rbp","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":17}]},
 {"texto":"   1:\t48 89 e5             \tmov    %rsp,%rbp","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":17}]},
 {"texto":"   4:\te8 00 00 00 00       \tcall   9 <main+0x9>\t5: R_X86_64_PLT32\tfork-0x4","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":15}]},
-{"texto":"   9:\t85 c0                \ttest   %eax,%eax","origenes":[{"linea":8,"columna":8,"lineaFinal":8,"columnaFinal":9}]},
-{"texto":"   b:\t75 34                \tjne    41 <main+0x41>","origenes":[{"linea":8,"columna":8,"lineaFinal":8,"columnaFinal":9}]},
+{"texto":"   9:\t85 c0                \ttest   %eax,%eax","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":20}]},
+{"texto":"   b:\t75 34                \tjne    41 <main+0x41>","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":20}]},
 {"texto":"   d:\tc7 05 00 00 00 00 02 00 00 00 \tmovl   $0x2,0x0(%rip)        # 17 <main+0x17>\tf: R_X86_64_PC32\tx-0x8","origenes":[{"linea":9,"columna":9,"lineaFinal":9,"columnaFinal":14}]},
 {"texto":"  17:\t8b 05 00 00 00 00    \tmov    0x0(%rip),%eax        # 1d <main+0x1d>\t19: R_X86_64_PC32\tx-0x4","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":58}]},
 {"texto":"  1d:\t48 8d 35 00 00 00 00 \tlea    0x0(%rip),%rsi        # 24 <main+0x24>\t20: R_X86_64_PC32\tx-0x4","origenes":[{"linea":10,"columna":9,"lineaFinal":10,"columnaFinal":58}]},

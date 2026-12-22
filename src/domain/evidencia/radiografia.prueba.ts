@@ -123,6 +123,15 @@ describe('lo guardado', () => {
     ]);
   });
 
+  it('una capa sin nada que leer no se enseña', () => {
+    for (const lineas of [[], [{ texto: '', origenes: [] }]]) {
+      const valor = { ...generado, capas: [ensamblador, { ...ensamblador, id: 'o3', lineas }] };
+      expect(defectosDeRadiografia(carpeta({}, { capas: { estado: 'leido', valor } }))).toEqual([
+        'capas.json trae vacía la capa «o3»: vuelve a generarlo con «pnpm rayosx rx-suma»',
+      ]);
+    }
+  });
+
   it('no puede llevar el nombre de quien lo generó, y lo dice una vez', () => {
     const lineas = [
       { texto: '.string "hola, ana"', origenes: [] },
@@ -144,6 +153,29 @@ describe('las notas del autor', () => {
       { ...ensamblador.lineas[1], nota: 'Suma sin tocar las banderas.', sigueEn: ['termino:entero'] },
       ...ensamblador.lineas.slice(2),
     ]);
+  });
+
+  it('no parten un número por la mitad, ni por delante ni por detrás', () => {
+    const conLinea = (texto: string, contiene: string): boolean => {
+      const capa = { ...ensamblador, lineas: [{ texto, origenes: [SUMA] }] };
+      return (
+        defectosDeRadiografia(
+          carpeta(
+            { notas: [nota({ contiene })] },
+            { capas: { estado: 'leido', valor: { ...generado, capas: [capa] } } },
+          ),
+        ).length === 0
+      );
+    };
+    expect(conLinea('\taddl\t$12, %eax', 'addl $1')).toBe(false);
+    expect(conLinea('\taddl\t$12, %eax', '2, %eax')).toBe(false);
+    expect(conLinea('\taddl\t$12, %eax', 'addl $12')).toBe(true);
+    expect(conLinea('\tpxor\t%xmm10, %xmm1', '%xmm1')).toBe(true);
+    expect(conLinea('\tpxor\t%xmm10, %xmm0', '%xmm1')).toBe(false);
+    expect(conLinea('\tandl\t$0x1f, %eax', '$0x1')).toBe(false);
+    expect(conLinea('  %m = fmul double %a, 1.5', 'double %a, 1')).toBe(false);
+    // Una palabra sí se puede dejar a medias.
+    expect(conLinea('\tmovslq\t%edi, %rax', 'mov')).toBe(true);
   });
 
   it('sin enlaces, la línea no los inventa', () => {

@@ -10,11 +10,12 @@ import type {
   ManifiestoDeRayosX,
   Tramo,
 } from '#dominio/evidencia/evidencia.ts';
-import { origenesDe } from '#dominio/evidencia/origenes.ts';
-import type { Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
+import { DESTRUCTOR, origenesDe } from '#dominio/evidencia/origenes.ts';
+import type { NodoDelCodigo, Operacion, Origenes } from '#dominio/evidencia/origenes.ts';
 import { compiladorDe, lenguajeDeRayosX } from '#dominio/evidencia/rayosx.ts';
 import { analizarRegiones } from '#dominio/evidencia/region.ts';
 import { seTocan } from '#dominio/evidencia/radiografia.ts';
+import { elUnico, tiposDe } from '#dominio/evidencia/tipos.ts';
 import type { Entorno } from '../aislamiento.ts';
 import { leerArbol, lineasDelArbol } from './arbol.ts';
 import type { Declaracion } from './arbol.ts';
@@ -42,7 +43,7 @@ const LEE =
   /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
 
 export const queHace = (instruccion: string): Operacion => {
-  if (LLAMA.test(instruccion)) return 'llama';
+  if (LLAMA.test(instruccion)) return DESTRUCTOR.test(instruccion) ? 'destruye' : 'llama';
   return LEE.test(instruccion) ? 'lee' : 'otra';
 };
 
@@ -149,6 +150,32 @@ const deUnSimbolo = ({ delSimbolo }: Origenes, simbolo: string | null): readonly
 
 const VACIA: LineaDeCapaGenerada = { texto: '', origenes: [] };
 
+/** Lo que hace g++ para dar valor a las variables globales antes de «main». */
+const PREPARA_LAS_GLOBALES = /^(?:_GLOBAL__|_Z\d+__static_initialization_and_destruction)/u;
+
+/**
+ * g++ escribe esas funciones al acabar de leer el archivo, y las sitúa en su última pieza, que suele ser la llave de
+ * una función que no tiene nada que ver.
+ */
+function sinElFinalDelArchivo(
+  listado: readonly LineaCompilada[],
+  codigo: string,
+  arbol: readonly NodoDelCodigo[],
+): readonly LineaCompilada[] {
+  const acaba = arbol.at(-1)?.tramo?.hasta ?? codigo.trimEnd().length;
+  const puntoYComa = /^\s*;/u.exec(codigo.slice(acaba))?.[0].length ?? 0;
+  const lineas = codigo.slice(0, acaba + puntoYComa).split('\n');
+  const columna = Buffer.byteLength(lineas.at(-1) ?? '');
+  let prepara = false;
+  return listado.map((una) => {
+    const { clase, simbolo } = una.linea;
+    if (clase === 'etiqueta' && simbolo?.startsWith('.L') === false) prepara = PREPARA_LAS_GLOBALES.test(simbolo);
+    if (!prepara) return una;
+    const puntos = una.puntos.filter((punto) => punto.linea !== lineas.length || punto.columna !== columna);
+    return { ...una, puntos };
+  });
+}
+
 function capaDeEnsamblador(
   { listado }: Compilado,
   origenes: Origenes,
@@ -156,12 +183,13 @@ function capaDeEnsamblador(
 ): readonly LineaDeCapaGenerada[] {
   // Los datos de una etiqueta salen de donde salga ella.
   let deLaEtiqueta: readonly Tramo[] = [];
-  return listado.flatMap(({ linea: { clase, texto, simbolo }, puntos }, indice) => {
-    if (clase === 'instruccion') {
+  return listado.flatMap(({ linea: { clase, texto, simbolo, enCodigo }, puntos }, indice) => {
+    if (enCodigo) {
       return [{ texto, origenes: origenesDeLosPuntos(origenes, puntos, archivo, queHace(texto)) }];
     }
     if (simbolo !== null) deLaEtiqueta = deUnSimbolo(origenes, simbolo);
-    const propia = clase === 'etiqueta' && simbolo?.startsWith('.L') !== true;
+    // Las que son un número las pone el autor dentro de «__asm__».
+    const propia = clase === 'etiqueta' && !/^(?:\.L|\d+$)/u.test(simbolo ?? '');
     return [...(propia && indice > 0 ? [VACIA] : []), { texto, origenes: deLaEtiqueta }];
   });
 }
@@ -170,24 +198,32 @@ function capaDeCodigoMaquina(
   { listado, objeto, bases }: Compilado,
   origenes: Origenes,
   archivo: string,
+  arquitectura: Arquitectura,
 ): readonly LineaDeCapaGenerada[] {
   const situadas = listado
     .filter((una): una is LineaCompilada & { direccion: number } => una.direccion !== null)
     .sort((una, otra) => una.direccion - otra.direccion);
-  const deLaDireccion = (direccion: number): readonly Tramo[] => {
-    // Una línea del listado puede dar varias instrucciones, como «call» en RISC-V.
-    const suya = situadas.findLast((una) => una.direccion <= direccion);
-    if (suya === undefined) return [];
+  /** Una línea del listado da varias instrucciones si lleva varias, o si es una de las que RISC-V parte, como «call». */
+  const seExpande = ({ linea: { clase, texto } }: LineaCompilada): boolean =>
+    clase === 'instruccion' && (arquitectura === 'riscv64' || texto.includes(';'));
+  const deLaDireccion = (direccion: number, base: number): readonly Tramo[] => {
+    const suya = situadas.findLast((una) => una.direccion <= direccion && una.direccion >= base);
+    // Una dirección que no es de ninguna línea no se sabe de dónde sale.
+    if (suya === undefined || (suya.direccion !== direccion && !seExpande(suya))) return [];
     return origenesDeLosPuntos(origenes, suya.puntos, archivo, queHace(suya.linea.texto));
   };
   const marcadas = new Set(situadas.map(({ direccion }) => direccion));
+  let instruccion = 0;
   return objeto.flatMap(({ clase, texto, seccion, direccion, simbolo, relleno }, indice) => {
     if (clase === 'funcion') {
       return [...(indice > 0 ? [VACIA] : []), { texto, origenes: deUnSimbolo(origenes, simbolo) }];
     }
-    const absoluta = (bases.get(seccion) ?? 0) + direccion;
+    const base = bases.get(seccion) ?? 0;
+    const absoluta = base + direccion;
+    if (clase === 'instruccion') instruccion = absoluta;
     const esRelleno = relleno && !marcadas.has(absoluta);
-    return [{ texto, origenes: esRelleno ? [] : deLaDireccion(absoluta) }];
+    // Una reubicación cae dentro de los bytes de su instrucción.
+    return [{ texto, origenes: esRelleno ? [] : deLaDireccion(instruccion, base) }];
   });
 }
 
@@ -254,7 +290,9 @@ async function lineasDe(
     throw error;
   });
   const arbol = declaraciones.map(({ nodo }) => nodo);
-  const origenes = origenesDe(codigo, arbol);
+  const compilador = orden.programa.startsWith('clang') ? 'clang' : orden.programa === 'g++' ? 'g++' : 'gcc';
+  const origenes = origenesDe(codigo, arbol, compilador);
+  const tipos = tiposDe(codigo, archivo, arbol);
   const delNodo = (nodo: (typeof arbol)[number] | null): readonly Tramo[] => {
     const tramo = nodo === null ? null : origenes.delNodo(nodo);
     return tramo === null ? [] : [tramo];
@@ -266,7 +304,7 @@ async function lineasDe(
     case 'disposicion':
       return enElTaller(taller, async (ejecutar, ruta) => {
         await ejecutar(`${orden.completa} > $T/disposicion.txt`, `«${orden.completa}»`);
-        return leerDisposicion(await readFile(ruta('disposicion.txt'), 'utf8'), arbol).map(
+        return leerDisposicion(await readFile(ruta('disposicion.txt'), 'utf8'), tipos).map(
           ({ texto, nodo }) => ({ texto, origenes: delNodo(nodo) }),
         );
       });
@@ -285,13 +323,24 @@ async function lineasDe(
             `«${orden.compilador}» genera otro código al pedirle información de depuración («${limpio[distinta]?.texto ?? 'nada'}» y «${depurado[distinta]?.texto ?? 'nada'}»), así que no se sabe de dónde sale cada línea`,
           );
         }
-        return depurado.map(({ texto, simbolo, puntos, hace }) => ({
-          texto,
-          origenes:
-            simbolo === null
-              ? origenesDeLosPuntos(origenes, puntos, archivo, hace)
-              : deUnSimbolo(origenes, simbolo.replace(/^(?:struct|class|union)\./u, '')),
-        }));
+        const nombresDeTipo = depurado.map(({ simbolo }) => TIPO_DE_LLVM.exec(simbolo ?? '') ?? []);
+        const numerados = new Set(nombresDeTipo.flatMap(([, tipo, numero]) => (numero ? [tipo] : [])));
+        return depurado.map(({ texto, simbolo, puntos, hace }, indice) => {
+          const tipo = nombresDeTipo[indice]?.[1];
+          if (tipo !== undefined) {
+            const suyos = tipos(tipo);
+            // Si hay dos y el archivo solo declara uno, el otro es de una cabecera, y no se sabe cuál es cada uno.
+            const seSabe = tipo !== 'anon' && !(numerados.has(tipo) && suyos.length < 2);
+            return { texto, origenes: delNodo(seSabe ? elUnico(suyos) : null) };
+          }
+          return {
+            texto,
+            origenes:
+              simbolo === null
+                ? origenesDeLosPuntos(origenes, puntos, archivo, hace)
+                : deUnSimbolo(origenes, simbolo),
+          };
+        });
       });
     case 'ensamblador':
     case 'codigo-maquina': {
@@ -300,9 +349,10 @@ async function lineasDe(
         archivo,
         desensamblador: orden.desensamblador,
       });
+      const suyo = { ...compilado, listado: sinElFinalDelArchivo(compilado.listado, codigo, arbol) };
       return capa.genera === 'ensamblador'
-        ? capaDeEnsamblador(compilado, origenes, archivo)
-        : capaDeCodigoMaquina(compilado, origenes, archivo);
+        ? capaDeEnsamblador(suyo, origenes, archivo)
+        : capaDeCodigoMaquina(suyo, origenes, archivo, orden.arquitectura);
     }
     case 'mir':
     case 'bytecode-jvm':
@@ -320,7 +370,10 @@ const pistaDeCabeceras = (mensaje: string, arquitectura: Arquitectura): string =
     ? `\nPara ${arquitectura} no hay biblioteca de C: declara tú la función que uses, o pon «-ffreestanding» si te bastan las cabeceras del compilador, como <stdint.h>`
     : '';
 
-/** De una capa, lo que sale de la región: sus líneas y la cabecera de la función en que están. */
+/** Clang numera los tipos que se llaman igual, «struct.P» y «struct.P.0», y a los que no tienen nombre los llama «anon». */
+const TIPO_DE_LLVM = /^(?:struct|class|union)\.(.+?)(\.\d+)?$/u;
+
+/** De una capa, las líneas que salen de la región. */
 function soloDeLaRegion(
   lineas: readonly LineaDeCapaGenerada[],
   codigo: string,
@@ -357,6 +410,12 @@ export async function generarCapas(
       codigo,
       manifiesto.region,
     );
+    if (lineas.every(({ texto }) => texto === '')) {
+      const deDonde = manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
+      throw new NoSePuedeRadiografiar(
+        `la capa «${capa.id}» sale vacía: de ${deDonde} no queda nada con «${completa}»`,
+      );
+    }
     capas.push({
       id: capa.id,
       profundidad: PROFUNDIDAD_DE_CAPA[capa.genera],

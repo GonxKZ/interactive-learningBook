@@ -40,6 +40,20 @@ export const seTocan = (uno: Tramo, otro: Tramo): boolean =>
 /** Los compiladores separan con tabuladores y las personas, con espacios. */
 const conEspacios = (texto: string): string => texto.replaceAll(/\s+/gu, ' ').trim();
 
+const NUMERO = /0x[\da-f]+|\d+(?:\.\d+)?(?:e[+-]?\d+)?/giu;
+/** Si una línea dice algo sin partir ningún número: «addl $1» no está en «addl $12». */
+function dice(texto: string, buscado: string): boolean {
+  const linea = conEspacios(texto);
+  const numeros = [...linea.matchAll(NUMERO)].map(
+    ({ 0: { length }, index }) => [index, index + length] as const,
+  );
+  const parte = (corte: number): boolean => numeros.some(([desde, hasta]) => desde < corte && corte < hasta);
+  for (let lugar = linea.indexOf(buscado); lugar !== -1; lugar = linea.indexOf(buscado, lugar + 1)) {
+    if (!parte(lugar) && !parte(lugar + buscado.length)) return true;
+  }
+  return false;
+}
+
 const CUANTAS_SE_ENSENAN = 6;
 const citar = (lineas: readonly LineaDeCapa[]): string => {
   const citadas = lineas.slice(0, CUANTAS_SE_ENSENAN).map(({ texto }) => `«${conEspacios(texto)}»`);
@@ -66,14 +80,14 @@ function lineaDeLaNota(
     ({ origenes }) => tramo === undefined || origenes.some((origen) => seTocan(origen, tramo)),
   );
   const buscado = conEspacios(contiene);
-  const encontradas = candidatas.filter(({ texto }) => conEspacios(texto).includes(buscado));
+  const encontradas = candidatas.filter(({ texto }) => dice(texto, buscado));
   const [primera, segunda] = encontradas;
   const deDonde = de === undefined ? '' : ` que sale de «${conEspacios(de)}»`;
   if (primera === undefined) {
     const pistas = [
       candidatas.length === 0 ? 'no sale ninguna de ahí' : `las que hay son ${citar(candidatas)}`,
       ...lineas
-        .filter(({ texto }) => tramo !== undefined && conEspacios(texto).includes(buscado))
+        .filter(({ texto }) => tramo !== undefined && dice(texto, buscado))
         .slice(0, CUANTAS_OTRAS)
         .map(({ texto, origenes: [origen] }) => {
           const suyo =
@@ -200,6 +214,8 @@ export function defectosDeRadiografia(carpeta: CarpetaDeRadiografia): readonly s
       cambios.length === 0 ? 'ha cambiado el manifiesto o el archivo de la construcción' : cambios.join(', ');
     return [`capas.json es de una versión anterior (${motivo}): ${rehaz}`];
   }
+  const vacia = generado.capas.find(({ lineas }) => lineas.every(({ texto }) => texto === ''));
+  if (vacia !== undefined) return [`capas.json trae vacía la capa «${vacia.id}»: ${rehaz}`];
   const textos = generado.capas.flatMap(({ lineas }) => lineas.map(({ texto }) => texto));
   return [
     ...[...new Set(delatoresEn(textos, carpeta.nombresDeLaMaquina))].map(

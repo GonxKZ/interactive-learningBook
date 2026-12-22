@@ -134,6 +134,36 @@ describe('defectos de unos rayos X', () => {
     expect(conOpciones('-std=gnu23  -O2 -fno-omit-frame-pointer -march=x86-64-v3 -Og')).toEqual([]);
   });
 
+  it('no se compila para el procesador de quien genera', () => {
+    const conOpciones = (opciones: string): readonly string[] =>
+      defectos({ capas: [{ id: 'o2', genera: 'ensamblador', opciones }] });
+    expect(conOpciones('-O2 -march=native -mtune=native')).toEqual([
+      'la capa «o2» pasa -march=native y -mtune=native, que compila para el procesador de esta máquina, y quien copie la orden verá otra cosa: di cuál, como «-march=x86-64-v4»',
+    ]);
+    expect(conOpciones('-mcpu=native')).toHaveLength(1);
+    expect(conOpciones('-march=x86-64-v4 -mtune=generic')).toEqual([]);
+  });
+
+  it('el código no puede decir que sale de otras líneas', () => {
+    const con = (directiva: string): readonly string[] =>
+      defectos({}, { codigo: `int x;\n${directiva}\n${codigo}` });
+    expect(con('#line 1 "otro.c"')).toEqual([
+      'suma.c lleva una directiva #line (línea 2): con ella el compilador dice que el código sale de otras líneas, y los orígenes serían falsos. Quítala',
+    ]);
+    for (const directiva of ['  # line 7', '# 7 "otro.c"', '#7', '%:line 7']) {
+      expect(con(directiva)).toHaveLength(1);
+    }
+    for (const otra of ['#define line 7', '#if 1\n#endif', '// #line 7', '#pragma line 7', '#linea']) {
+      expect(con(otra)).toEqual([]);
+    }
+    expect(
+      defectos(
+        { archivo: 'suma.py', capas: [{ id: 'b', genera: 'bytecode-cpython' }] },
+        { presentes: ['manifiesto.json', 'suma.py'], codigo: '# line 7\n# 3 veces\n' },
+      ),
+    ).toEqual([]);
+  });
+
   it('el compilador solo se elige en C y C++', () => {
     expect(
       defectos(

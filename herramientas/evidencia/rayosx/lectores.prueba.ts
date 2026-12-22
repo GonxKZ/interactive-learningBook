@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { NodoDelCodigo } from '#dominio/evidencia/origenes.ts';
+import { tiposDe } from '#dominio/evidencia/tipos.ts';
 import { leerArbol, lineasDelArbol, limpiarLinea } from './arbol.ts';
 import { queHace } from './capas.ts';
 import { leerDisposicion } from './disposicion.ts';
 import { leerIntermedia } from './intermedia.ts';
-import { basesDe, guionDeEnlace, leerListado, marcar, sinNumerar } from './listado.ts';
+import { basesDe, guionDeEnlace, leerListado, marcar, sinNumerar, sinSituar } from './listado.ts';
 import { contenidoDe, leerObjeto } from './objeto.ts';
 
 const DE_GCC = `	.file	"a.c"
@@ -114,6 +115,98 @@ describe('el listado del compilador', () => {
     expect(marcado[marcado.indexOf('\tcli') - 1]).toBe('estratos_linea_18:');
   });
 
+  describe('lo que va dentro de «__asm__»', () => {
+    const cerrojo = leerListado(
+      [
+        'entrar:',
+        '\t.loc 1 6 5',
+        '\tleal\t(%rdi,%rdi,2), %eax',
+        '\t.loc 1 7 5',
+        '#APP',
+        '# 7 "cerrojo.c" 1',
+        '\t1: lock decl libre(%rip)',
+        '\tjne 1b',
+        '2:',
+        '\t.byte 0xf3, 0x90',
+        '# 0 "" 2',
+        '#NO_APP',
+        '\tret',
+        '.L3:\t# comentario',
+        '\t.long\t.L3',
+      ].join('\n'),
+    );
+
+    it('una instrucción con su etiqueta en la misma línea es una instrucción', () => {
+      expect(cerrojo.lineas.map(({ clase, enCodigo }) => `${clase} ${enCodigo ? 'en el código' : '-'}`)).toEqual([
+        'etiqueta -',
+        'instruccion en el código',
+        'instruccion en el código',
+        'instruccion en el código',
+        'etiqueta -',
+        'dato en el código',
+        'instruccion en el código',
+        'etiqueta -',
+        'dato -',
+      ]);
+      expect(cerrojo.lineas[2]).toMatchObject({ simbolo: null, punto: { linea: 7, columna: 5 } });
+      expect(cerrojo.lineas[5]?.punto).toEqual({ linea: 7, columna: 5 });
+      expect(cerrojo.lineas[8]?.punto).toBeNull();
+    });
+
+    it('y todo lo que ocupa sitio lleva su marca, también los datos', () => {
+      const texto = '\tret\n\t.byte 0x90\n\t.data\n\t.byte 1';
+      expect(marcar(texto, leerListado(texto))).toBe(
+        'estratos_linea_0:\n\tret\nestratos_linea_1:\n\t.byte 0x90\n\t.data\n\t.byte 1',
+      );
+    });
+
+    it.each(['.size\tf, .-f', '.cfi_endproc'])('detrás de «%s», ya no es de esa función', (final) => {
+      const { lineas } = leerListado(`f:\n\t.loc 1 2 3\n\tret\n\t${final}\nsuelta:\n\tnop\n\t.loc 1 9 1\n\tret`);
+      expect(lineas.map(({ punto }) => punto?.linea ?? null)).toEqual([null, 2, null, null, 9]);
+    });
+
+    it('unos bytes detrás de una instrucción son código aunque los escriba el compilador', () => {
+      const { lineas } = leerListado('f:\n\tnop\n\t.byte 0x66\n\t.value 0x6666\nt:\n\t.long 1');
+      expect(lineas.map(({ enCodigo }) => enCodigo)).toEqual([false, true, true, true, false, false]);
+    });
+  });
+
+  it('lo que GCC no sabe de dónde sale se queda sin sitio', () => {
+    const porDentro = `f:
+	.loc 1 5 1 view -0
+	.cfi_startproc
+#(insn 27 26 4 2 (unspec_volatile [
+#            (const_int 0 [0])
+#        ] UNSPECV_NOP_ENDBR) 1968 {nop_endbr}
+#     (nil))
+	endbr64		# 27	[c=0 l=4]  nop_endbr
+	.loc 1 8 15 is_stmt 1
+#(insn:TI 9 24 10 2 (set (reg:SI 0 ax [orig:102 _1 ] [102])
+#        (reg:SI 5 di [orig:103 v ] [103])) "f.c":8:15 2
+#     (nil))
+	cmpl	$9, %eax	# 9	[c=8 l=3]  *cmpsi
+#(insn 27 207 216 4 (set (mem:SI (symbol_ref:DI ("cuenta") [flags 0x2]))
+#        (const_int 9 [0x9])) 96 {*movsi_internal}
+#     (nil))
+	movl	$9, (%rdi)	# 27	[c=4 l=6]  *movsi_internal/1
+	.loc 1 9 5
+#APP
+# 9 "f.c" 1
+	nop
+# 0 "" 2
+#NO_APP
+	.cfi_endproc
+`;
+    const lineas = sinSituar(porDentro);
+    expect(lineas.map(({ texto, punto }) => [texto.trim(), punto?.linea ?? null])).toEqual([
+      ['f:', null],
+      ['endbr64', 5],
+      ['cmpl\t$9, %eax', 8],
+      ['movl\t$9, (%rdi)', null],
+      ['nop', 9],
+    ]);
+  });
+
   it('dos listados con otra numeración son el mismo', () => {
     const otro = DE_GCC.replaceAll('.L3', '.L30').replaceAll('.LC0', '.LC7');
     expect(sinNumerar(leerListado(otro))).toEqual(sinNumerar(listado));
@@ -162,7 +255,9 @@ Disassembly of section .text.startup:
 `);
 
   it('cada instrucción, con su sección, su dirección y sus bytes', () => {
-    expect(lineas.map(({ clase, seccion, direccion, bytes }) => [clase, seccion, direccion, bytes])).toEqual([
+    expect(
+      lineas.map(({ clase, seccion, direccion, bytes }) => [clase, seccion, direccion, bytes.join('')]),
+    ).toEqual([
       ['funcion', '.text', 0, ''],
       ['instruccion', '.text', 0, 'f30f1efa'],
       ['instruccion', '.text', 4, 'c3'],
@@ -170,19 +265,32 @@ Disassembly of section .text.startup:
       ['funcion', '.text.startup', 0, ''],
       ['instruccion', '.text.startup', 0, 'e800000000'],
       ['reubicacion', '.text.startup', 1, ''],
-      ['instruccion', '.text.startup', 8, 'd65f03c0'],
+      // «d65f03c0» es el número. En memoria va primero el byte de menos peso.
+      ['instruccion', '.text.startup', 8, 'c0035fd6'],
     ]);
     expect(lineas[4]?.simbolo).toBe('main');
   });
 
   it('el relleno entre funciones no cuenta al comparar', () => {
     expect(lineas.filter(({ relleno }) => relleno).map(({ direccion }) => direccion)).toEqual([5]);
-    expect(contenidoDe(lineas)).toEqual([
-      '.text+0 f30f1efa',
+    expect(contenidoDe(lineas).slice(0, 7)).toEqual([
+      '.text+0 f3',
+      '.text+1 0f',
+      '.text+2 1e',
+      '.text+3 fa',
       '.text+4 c3',
-      '.text.startup+0 e800000000',
-      '.text.startup+8 d65f03c0',
+      '.text.startup+0 e8',
+      '.text.startup+1 00',
     ]);
+  });
+
+  it('dos objetos con los mismos bytes son el mismo aunque se partan por otro sitio', () => {
+    const cabeza = 'Disassembly of section .text:\n\n';
+    const entero = leerObjeto(`${cabeza}   3:\t0f 0b                	ud2\n   5:\tc3                   	ret`);
+    const partido = leerObjeto(
+      `${cabeza}   3:\t0f                   	.byte 0xf\n   4:\t0b c3                	or     %ebx,%eax`,
+    );
+    expect(contenidoDe(partido)).toEqual(contenidoDe(entero));
   });
 });
 
@@ -258,6 +366,34 @@ attributes #0 = { nounwind }
     ]);
     expect(lineas[8]).toMatchObject({ hace: 'llama', puntos: [{ archivo: 'a.c', linea: 14, columna: 5 }] });
     expect(lineas[9]).toMatchObject({ hace: 'otra', puntos: [{ archivo: 'a.c', linea: 0, columna: 0 }] });
+  });
+
+  it('una instrucción de varias líneas tiene en todas el sitio de la última', () => {
+    const varias = leerIntermedia(`define void @f() {
+entry:
+  %a = load i32, ptr %p, !dbg !5
+  %call = invoke i32 @_Z1gi(i32 %a)
+          to label %sigue unwind label %falla, !dbg !6
+  invoke void @_ZN4CajaD1Ev(ptr %c)
+          to label %fin unwind label %falla, !dbg !5
+  switch i32 %a, label %fin [
+    i32 1, label %uno
+  ], !dbg !6
+}
+!1 = !DIFile(filename: "a.cpp", directory: "")
+!4 = distinct !DISubprogram(name: "f", scope: !1, file: !1, line: 1)
+!5 = !DILocation(line: 2, column: 3, scope: !4)
+!6 = !DILocation(line: 3, column: 4, scope: !4)
+`);
+    expect(varias.map(({ hace, puntos }) => `${hace} ${puntos.map(({ linea }) => linea).join(' ')}`)).toEqual([
+      'otra ',
+      'otra ',
+      'lee 2',
+      ...['llama 3', 'llama 3'],
+      ...['destruye 2', 'destruye 2'],
+      ...['otra 3', 'otra 3', 'otra 3'],
+      'otra ',
+    ]);
   });
 });
 
@@ -370,7 +506,7 @@ describe('la disposición de los tipos', () => {
          4 |   int y
            | [sizeof=8, align=4]
 `,
-    [par, nodo],
+    tiposDe('', 'a.c', [par, nodo]),
   );
 
   it('solo los tipos del archivo, separados', () => {
@@ -395,10 +531,127 @@ describe('la disposición de los tipos', () => {
   });
 });
 
+describe('dos tipos que se llaman igual', () => {
+  const codigo = `namespace a { struct P { int x; int y; }; }
+struct P { char c; double y; };
+struct fuera { char c; union { int i; float f; }; };
+struct /*ñ*/ caja { struct { int lado; } dentro; };
+`;
+  const campo = (escrito: string): NodoDelCodigo => {
+    const desde = codigo.indexOf(escrito);
+    return {
+      clase: 'FieldDecl',
+      simbolo: escrito.split(' ').at(-1) ?? '',
+      nombra: null,
+      lugar: null,
+      tramo: { desde, hasta: desde + escrito.length },
+      hijos: [],
+    };
+  };
+  const tipo = (clase: string, simbolo: string, desde: string, hijos: readonly NodoDelCodigo[]) => ({
+    ...campo(desde),
+    clase,
+    simbolo,
+    hijos,
+  });
+  const deA = tipo('CXXRecordDecl', 'P', 'struct P { int', [campo('int x'), campo('int y')]);
+  const suelto = tipo('CXXRecordDecl', 'P', 'struct P { char', [campo('char c'), campo('double y')]);
+  const union = tipo('CXXRecordDecl', '', 'union', [campo('int i'), campo('float f')]);
+  const anonimo = { ...campo('union'), simbolo: '' };
+  const fuera = tipo('CXXRecordDecl', 'fuera', 'struct fuera', [campo('char c'), union, anonimo]);
+  const lado = tipo('CXXRecordDecl', '', 'struct { int lado', [campo('int lado')]);
+  const caja = tipo('CXXRecordDecl', 'caja', 'struct /*', [lado, campo('struct { int lado; } dentro')]);
+  const arbol = [tipo('NamespaceDecl', 'a', 'namespace', [deA]), suelto, fuera, caja];
+  const leer = (texto: string, deQue: readonly NodoDelCodigo[] = arbol) =>
+    leerDisposicion(`*** Dumping AST Record Layout\n${texto}`, tiposDe(codigo, 'p.cpp', deQue)).map(
+      ({ nodo }) => nodo && codigo.slice(nodo.tramo?.desde, nodo.tramo?.hasta),
+    );
+
+  it('se distinguen por su nombre completo', () => {
+    expect(leer(' 0 | struct a::P\n 0 |   int x\n 4 |   int y')).toEqual(['struct P { int', 'int x', 'int y']);
+    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y')).toEqual([
+      'struct P { char',
+      'char c',
+      'double y',
+    ]);
+  });
+
+  it('uno de una cabecera que se llama como uno del archivo tiene otros campos, y no se enseña', () => {
+    expect(leer(' 0 | struct P\n 0 |   long z')).toEqual([]);
+    expect(leer(' 0 | struct std::P\n 0 |   char c\n 8 |   double y')).toEqual([]);
+  });
+
+  it('si aun así puede ser cualquiera de los dos, se enseña sin origen', () => {
+    const otro = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('char c'), campo('double y')]);
+    const funcion = tipo('FunctionDecl', 'f', 'struct', [otro]);
+    expect(leer(' 0 | struct P\n 0 |   char c\n 8 |   double y', [...arbol, funcion])).toEqual([null, null, null]);
+    // Con otros campos, el que está dentro de una función ya no se confunde.
+    const corto = tipo('CXXRecordDecl', 'P', 'struct fuera', [campo('int x')]);
+    expect(leer(' 0 | struct P\n 0 |   int x', [...arbol, { ...funcion, hijos: [corto] }])).toEqual([
+      'struct fuera',
+      'int x',
+    ]);
+  });
+
+  it('las versiones de una plantilla salen del mismo código', () => {
+    const hasta = suelto.tramo?.hasta ?? 0;
+    // Clang sitúa el principio de una versión en «template», y el de la plantilla, en «struct».
+    const version = {
+      ...suelto,
+      clase: 'ClassTemplateSpecializationDecl',
+      tramo: { desde: hasta - 1, hasta },
+    };
+    expect(leer(' 0 | struct P<struct a::P>\n 0 |   char c\n 8 |   double y', [suelto, version])).toEqual([
+      'struct P { char',
+      'char c',
+      'double y',
+    ]);
+  });
+
+  it('los que no tienen nombre se buscan por su sitio, que el compilador cuenta en bytes', () => {
+    expect(
+      leer(
+        [
+          ' 0 | struct fuera',
+          ' 0 |   char c',
+          ' 4 |   union fuera::(anonymous at p.cpp:3:24) ',
+          ' 4 |     int i',
+          ' 4 |     float f',
+          '   | [sizeof=8]',
+        ].join('\n'),
+      ),
+    ).toEqual(['struct fuera', 'char c', 'union', 'int i', 'float f', null]);
+    expect(
+      leer(' 0 | struct caja\n 0 |   struct caja::(unnamed at p.cpp:4:22) dentro\n 0 |     int lado'),
+    ).toEqual(['struct /*', 'struct { int lado; } dentro', 'int lado']);
+    expect(leer(' 0 | union fuera::(unnamed at otro.h:3:24)\n 0 |   int i\n 0 |   float f')).toEqual([]);
+  });
+
+  it('de quien hereda no es un campo, y los suyos se buscan en la base', () => {
+    const hija = tipo('CXXRecordDecl', 'hija', 'struct fuera', [campo('int lado')]);
+    expect(
+      leer(
+        [
+          ' 0 | struct hija',
+          ' 0 |   (hija vtable pointer)',
+          ' 8 |   struct a::P (base)',
+          ' 8 |     int x',
+          '12 |     int y',
+          '16 |   int lado',
+        ].join('\n'),
+        [...arbol, hija],
+      ),
+    ).toEqual(['struct fuera', null, null, 'int x', 'int y', 'int lado']);
+  });
+});
+
 describe('qué hace una instrucción', () => {
   it.each([
     ['\tcall\tprintf@PLT', 'llama'],
     ['\tcallq\t*8(%rax)', 'llama'],
+    ['\tcall\t_ZN4CajaD1Ev', 'destruye'],
+    ['\tcall\t_ZN4CajaC1Ev', 'llama'],
+    ['\tleaq\t_ZN4CajaD1Ev(%rip), %rdi', 'otra'],
     ['\tjmp\tputs@PLT', 'llama'],
     ['\tjmp\t.L4', 'otra'],
     ['\tbl\tputs', 'llama'],

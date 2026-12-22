@@ -175,6 +175,78 @@ describe('de un punto de depuración al código', () => {
       expect(en('m[i][j]', 'otra')).toBe('m[i][j]');
     });
 
+    describe('si empiezan varias en el mismo sitio', () => {
+      const varias =
+        'w = p->t->area(p) ; z = v[i]->t(1) ? 7 : 8 ; if (q[0] == 3) k(q) ; haz(1) ? 2 : 4 ; da(1)->sig(2)(3) ;';
+      const de = (clase: string, trozo: string, ...hijos: NodoDelCodigo[]): NodoDelCodigo =>
+        nodo(clase, trozo, { hijos }, varias);
+      const llamadaCalculada = de(
+        'CallExpr',
+        'p->t->area(p)',
+        de('MemberExpr', 'p->t->area', de('MemberExpr', 'p->t', de('DeclRefExpr', 'p'))),
+      );
+      const condicional = de(
+        'ConditionalOperator',
+        'v[i]->t(1) ? 7 : 8',
+        de('CallExpr', 'v[i]->t(1)', de('MemberExpr', 'v[i]->t', de('ArraySubscriptExpr', 'v[i]'))),
+      );
+      const si = de(
+        'IfStmt',
+        'if (q[0] == 3) k(q)',
+        de('BinaryOperator', 'q[0] == 3', de('ArraySubscriptExpr', 'q[0]')),
+        de('CallExpr', 'k(q)'),
+      );
+      const nombrada = de(
+        'ConditionalOperator',
+        'haz(1) ? 2 : 4',
+        de('CallExpr', 'haz(1)', nodo('DeclRefExpr', 'haz', { nombra: 'funcion' }, varias)),
+      );
+      const encadenadas = de(
+        'CallExpr',
+        'da(1)->sig(2)(3)',
+        de(
+          'CallExpr',
+          'da(1)->sig(2)',
+          de(
+            'MemberExpr',
+            'da(1)->sig',
+            de('CallExpr', 'da(1)', nodo('DeclRefExpr', 'da', { nombra: 'funcion' }, varias)),
+          ),
+        ),
+      );
+      const buscar = (trozo: string, hace: Operacion): string => {
+        const { delPunto } = origenesDe(varias, [llamadaCalculada, condicional, si, nombrada, encadenadas]);
+        const tramo = delPunto({ linea: 1, columna: varias.indexOf(trozo) + 1 }, hace);
+        return tramo === null ? '' : textoDeTramo(varias, tramo);
+      };
+
+      it.each<readonly [string, Operacion, string]>([
+        // La lectura busca a quién llamar, y no se sabe en qué paso está.
+        ['p->t', 'lee', 'p->t->area'],
+        // Preparar los argumentos es parte de llamar.
+        ['p->t', 'otra', 'p->t->area(p)'],
+        ['p->t', 'llama', 'p->t->area(p)'],
+        ['v[i]', 'lee', 'v[i]->t'],
+        ['v[i]', 'llama', 'v[i]->t(1)'],
+        ['v[i]', 'otra', 'v[i]->t(1) ? 7 : 8'],
+        ['haz(1)', 'otra', 'haz(1) ? 2 : 4'],
+        ['haz(1)', 'llama', 'haz(1)'],
+        // De varias llamadas encadenadas no se sabe cuál es: la que las contiene.
+        ['da(1)', 'llama', 'da(1)->sig(2)(3)'],
+        ['da(1)', 'otra', 'da(1)->sig(2)(3)'],
+        ['da(1)', 'lee', 'da(1)->sig(2)'],
+      ])('en «%s», lo que %s sale de «%s»', (trozo, hace, esperado) => {
+        expect(buscar(trozo, hace)).toBe(esperado);
+      });
+
+      it('en el paréntesis de un «if», su condición', () => {
+        expect(buscar('(q[0]', 'otra')).toBe('q[0] == 3');
+        expect(buscar('if (', 'otra')).toBe('if');
+        // Los demás paréntesis no abren ninguna condición.
+        expect(buscar(') k(q)', 'otra')).toBe(')');
+      });
+    });
+
     it('elegir el resultado de una condicional no es leer su primera variable', () => {
       expect(en('a > b', 'otra')).toBe('a > b ? a : b');
       expect(en('a > b', 'lee')).toBe('a');
@@ -270,6 +342,45 @@ describe('dónde se declara un símbolo', () => {
     expect(origenes.delSimbolo('.LC0')).toBeNull();
     expect(origenes.delSimbolo('v')).toBeNull();
     expect(origenes.delSimbolo('s')).toBeNull();
+  });
+
+  it('una declaración sin nombre no se queda con las etiquetas del compilador', () => {
+    const anonima = nodo('EnumDecl', 'static long total', { simbolo: '' });
+    const { delSimbolo } = origenesDe(CODIGO, [anonima, ...arbol]);
+    for (const etiqueta of ['.L2', '.LC0', '.Lpcrel_hi0', '.text', ''])
+      expect(delSimbolo(etiqueta)).toBeNull();
+    // Ni una unión estática sin nombre, con lo que el archivo no declara.
+    const union = nodo('VarDecl', 'static long veces', { simbolo: '', nombra: 'estatica' });
+    expect(origenesDe(CODIGO, [union, ...arbol]).delSimbolo('printf')).toBeNull();
+  });
+
+  describe('un constructor', () => {
+    const cuerpoVacio = nodo('CompoundStmt', '{\n        s += v[i];\n    }');
+    const de = (simbolo: string) => nodo('CXXConstructorDecl', BUCLE, { simbolo, hijos: [cuerpoVacio] });
+    const buscar = (declarado: string, compilado: string) =>
+      origenesDe(CODIGO, [de(declarado)]).delSimbolo(compilado);
+
+    it.each([
+      ['_ZN1PC1Ei', '_ZN1PC2Ei'],
+      ['_ZN1PD1Ev', '_ZN1PD2Ev'],
+      ['_ZN1a5ClaseC1Ev', '_ZN1a5ClaseC2Ev'],
+      ['_ZN1PC1Ei', '_ZN1PC2Ei.part.0'],
+    ])('«%s» es también «%s»', (declarado, compilado) => {
+      expect(leer(buscar(declarado, compilado))).toBe('for (long i = 0; i < n; i++)');
+    });
+
+    it.each([
+      // De otra clase, que se llama casi igual.
+      ['_ZN2C1C1Ev', '_ZN2C2C1Ev'],
+      // Uno construye y el otro destruye.
+      ['_ZN1PC1Ev', '_ZN1PD1Ev'],
+      ['_ZN1PC1Ei', '_ZN1PC2El'],
+      // «D1» y «D2» son el nombre de dos funciones.
+      ['_ZN1P2D1Ev', '_ZN1P2D2Ev'],
+      ['_Z2C1v', '_Z2C2v'],
+    ])('«%s» no es «%s»', (declarado, compilado) => {
+      expect(buscar(declarado, compilado)).toBeNull();
+    });
   });
 
   it('dos estáticas con el mismo nombre no se distinguen: ninguna', () => {

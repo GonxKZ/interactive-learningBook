@@ -10,12 +10,12 @@ type Props = PropsDeVista<typeof mesaDelCompilador>;
 
 const FORMAS: readonly { readonly valor: Forma; readonly rotulo: string }[] = [
   { valor: 'asignar', rotulo: 'Con una asignación' },
-  { valor: 'copiar', rotulo: 'Con memcpy' },
+  { valor: 'copiar', rotulo: 'Con `memcpy`' },
 ];
 const OPCIONES: readonly { readonly valor: Opcion; readonly rotulo: string }[] = [
-  { valor: 'sin-optimizar', rotulo: '-O0' },
-  { valor: 'o2', rotulo: '-O2' },
-  { valor: 'o2-sin-regla', rotulo: '-O2 -fno-strict-aliasing' },
+  { valor: 'sin-optimizar', rotulo: '`-O0`' },
+  { valor: 'o2', rotulo: '`-O2`' },
+  { valor: 'o2-sin-regla', rotulo: '`-O2 -fno-strict-aliasing`' },
 ];
 
 /** El tipo del segundo puntero, declarado como en C: `int **b` y no `int * *b`. */
@@ -129,7 +129,7 @@ export default registrarVista(mesaDelCompilador, {
       id: 'tipo',
       rotulo: 'Tipo del segundo puntero',
       ayuda:
-        'struct caja lleva dentro un int, struct ajena lleva un float, y real_libre es un float con may_alias.',
+        '`struct caja` lleva dentro un `int`, `struct ajena` lleva un `float`, y `real_libre` es un `float` con `may_alias`.',
       minimo: 0,
       maximo: TIPOS.length - 1,
       escribir: (lugar) => EN_C[TIPOS[lugar] ?? 'int'],

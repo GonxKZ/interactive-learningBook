@@ -1,0 +1,61 @@
+{
+  "id": "sistemas-de-archivos/nombres-raros",
+  "huella": "c761f95ca2b9eb4b671d694edd00080a5d61239b5de1c8880668813220d4b511",
+  "huellas": {
+    "manifiesto": "5ca792921f0ad10e1fe439fb8f5e5450bdb0d841fb031558a2924c999225cfa6",
+    "archivos": [
+      {
+        "nombre": "largo.sh",
+        "huella": "370bba7dfa6c2749e636de918b1e2f2bd0a919b99a3d4ad9c1ff5f3352b4484c"
+      },
+      {
+        "nombre": "cortos.sh",
+        "huella": "14e9ac556fdb053c1a4bf9dced1813689235b8cfb638e87841f321bb0f006ce0"
+      },
+      {
+        "nombre": "subir.sh",
+        "huella": "03eceb7ed03860e505af8f08026c26fc919caa0ae054fb4307329fe691a3cf7a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:53:55.756Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "largo",
+      "orden": "bash largo.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "255 veces a, 255 bytes: bien\n256 veces a, 256 bytes: File name too long\n127 veces ñ, 254 bytes: bien\n128 veces ñ, 256 bytes: File name too long\n",
+      "errores": ""
+    },
+    {
+      "id": "cortos",
+      "orden": "bash cortos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ruta de 59 bytes: Blockcount: 0\nruta de 60 bytes: Blockcount: 8\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "export LC_ALL=C.UTF-8; ln -s y x; ln -s x y; cat x 2>&1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "cat: x: Too many levels of symbolic links\n",
+      "errores": ""
+    },
+    {
+      "id": "subir",
+      "orden": "bash subir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cd ..     te deja en principio\ncd -P ..  te deja en casa\n",
+      "errores": ""
+    }
+  ]
+}

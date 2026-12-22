@@ -3,6 +3,7 @@
  * de glibc, con los bloques, su cabecera y sus bytes, las listas de libres y la cima.
  */
 import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '../../texto/numeros.ts';
 import { autorDe, leerByte, leerCabecera, listasConBloques, tamanoDeBloque } from './glibc.ts';
 import type { Autor, Cabecera, ListaDeLibres, Monton } from './glibc.ts';
 import type { Estado, Objeto } from './maquina.ts';
@@ -16,14 +17,8 @@ const TABLA_DE_LISTAS = 768;
 
 const enHexadecimal = (numero: number | bigint): string => `0x${numero.toString(16)}`;
 
-/** Los de cinco cifras o más llevan un espacio cada tres. */
-function enCifras(numero: number | bigint): string {
-  const cifras = String(numero);
-  return cifras.length < 5 ? cifras : cifras.replace(/\B(?=(?:\d{3})+$)/gu, '\u202f');
-}
-
 const enBytes = (cuantos: number | bigint): string =>
-  Number(cuantos) === 1 ? '1 byte' : `${enCifras(cuantos)} bytes`;
+  Number(cuantos) === 1 ? '1 byte' : `${numeroEscrito(cuantos)} bytes`;
 
 const ENUMERACION = new Intl.ListFormat('es');
 const enumerar = (cosas: readonly string[]): string => ENUMERACION.format(cosas);
@@ -135,7 +130,7 @@ function piezasDePunteros({ punteros, objetos }: Estado): readonly PiezaViva[] {
 
 function decirEscritos(escritos: number, bytes: number): string {
   if (escritos === 0) return 'no ha escrito nada en él';
-  return escritos === bytes ? 'lo ha escrito entero' : `ha escrito ${enCifras(escritos)} de ellos`;
+  return escritos === bytes ? 'lo ha escrito entero' : `ha escrito ${numeroEscrito(escritos)} de ellos`;
 }
 
 function piezaDeObjeto({ id, variable, en, bytes, nace, muere, escritos }: Objeto): PiezaViva {
@@ -149,8 +144,8 @@ function piezaDeObjeto({ id, variable, en, bytes, nace, muere, escritos }: Objet
       ? `Mide ${enBytes(bytes)}. El programa ${decirEscritos(escritos.size, bytes)}.`
       : 'Lo terminó `free`. Usarlo desde entonces es un error, aunque sus bytes sigan ahí.',
     cifras: [
-      { nombre: 'Bytes pedidos', valor: enCifras(bytes), categoria: 'ilustracion' },
-      { nombre: 'Bytes escritos', valor: enCifras(escritos.size), categoria: 'ilustracion' },
+      { nombre: 'Bytes pedidos', valor: numeroEscrito(bytes), categoria: 'ilustracion' },
+      { nombre: 'Bytes escritos', valor: numeroEscrito(escritos.size), categoria: 'ilustracion' },
     ],
     partes: [],
     relaciones: [
@@ -257,7 +252,7 @@ function piezasDeBloque(
       padre: 'monton',
       nombre: `El bloque de ${enHexadecimal(en)}`,
       valor: duenos.length === 0 ? 'libre' : `de ${enumerar(duenos)}`,
-      explicacion: `Mide ${enBytes(caben + PALABRA)}, ocho de cabecera y ${enCifras(caben)} para quien lo pide. ${
+      explicacion: `Mide ${enBytes(caben + PALABRA)}, ocho de cabecera y ${numeroEscrito(caben)} para quien lo pide. ${
         todos.length === 1
           ? `Solo lo ha tenido ${enumerar(todos)}.`
           : `Lo han tenido, por orden, ${enumerar(todos)}.`

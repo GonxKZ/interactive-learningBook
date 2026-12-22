@@ -35,7 +35,7 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '02-bakhvalov-2024-perf-book-2ed', lugar: '§3.2, p. 39' },
-    { recurso: 'agner-fog-2025-instruction-tables', lugar: '«Definition of terms», p. 9' },
+    { recurso: 'agner-fog-2025-instruction-tables', lugar: '«Definition of terms», pp. 2-4' },
     { recurso: 'dive-into-systems-2020-c5-pipelining', lugar: '§5.7' },
   ],
 });

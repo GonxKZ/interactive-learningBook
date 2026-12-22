@@ -80,6 +80,17 @@
       }
     },
     {
+      "id": "la-copia",
+      "titulo": "Lo que vale datos_en_flash",
+      "orden": "llvm-nm programa.elf | grep datos_en_flash",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "080000e4"
+        }
+      }
+    },
+    {
       "id": "imagen",
       "titulo": "Lo que se graba en la flash, entero",
       "orden": "xxd -c 16 -g 4 programa.bin | sed -n \"1p; 2,14d; 15,\\$p\" && wc -c < programa.bin",

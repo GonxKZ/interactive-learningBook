@@ -1,20 +1,13 @@
 {
   "id": "arranque-sin-sistema/mover-la-tabla",
   "titulo": "Copiar la tabla de vectores a la SRAM y decírselo al procesador",
-  "archivos": [
-    "mover.c"
-  ],
+  "archivos": ["mover.c", "main.c", "arranque.c", "enlazado.ld", "seguir.py"],
   "pasos": [
     {
-      "id": "instrucciones",
-      "titulo": "Las instrucciones, sin ejecutar",
-      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c mover.c && llvm-objdump -d --no-show-raw-insn mover.o",
-      "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "#0xed08"
-        }
-      }
+      "id": "chip",
+      "titulo": "En un Cortex-M4 simulado, con el reloj en marcha",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld mover.c main.c arranque.c -o programa.elf && cortexm seguir.py programa.elf",
+      "espera": { "clase": "exito", "salida": { "contiene": "al final hay 3 tics de la primera función y 5 de la otra" } }
     }
   ],
   "determinista": true

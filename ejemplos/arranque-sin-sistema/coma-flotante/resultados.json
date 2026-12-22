@@ -1,0 +1,55 @@
+{
+  "id": "arranque-sin-sistema/coma-flotante",
+  "huella": "4047e8b8ba9396396d786ef803a2d4b638943e5086f46c18e8b66b0740aa4919",
+  "huellas": {
+    "manifiesto": "56c3204ecd25fbfd58871349ee1b475ca899eabcb93eb807808fee2a51b95610",
+    "archivos": [
+      {
+        "nombre": "main.c",
+        "huella": "344a28df7097b06edf9f795e43ab4172768b4e3eb03b897ae88615cb86aeacb6"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "9bd51454018b7bb65cf59da8af95f8d80b6f7c83d110b8ae7050757460e34ca0"
+      },
+      {
+        "nombre": "sin-encender.c",
+        "huella": "533499699fd101f331485fbd0015bba04dd6aecd38a02560ef6c6cc3522eb998"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "594658f83e8c90d658e0864ccd7b991de2d5f7fefe0963b2d03d5b640476ba03"
+      },
+      {
+        "nombre": "seguir.py",
+        "huella": "490949fba043aeb7594bb4308a5d963863bb2c167c1aee27d0406402b4d24b2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T12:15:18.351Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "cortexm": "cortexm f712a22ceed9 (unicorn 2.1.4, capstone 5.0.9)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "encendida",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld main.c arranque.c -o programa.elf && cortexm seguir.py programa.elf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "area = 2.25\n",
+      "errores": ""
+    },
+    {
+      "id": "apagada",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld main.c sin-encender.c -o apagada.elf && cortexm seguir.py apagada.elf && llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main apagada.elf | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fallo: usa la coma flotante sin haberla encendido en CPACR, en 0x08000010\n 8000008:      \tmovw\tr0, #0x0\n 800000c:      \tmovt\tr0, #0x2000\n 8000010:      \tvldr\ts0, [r0]\n 8000014:      \tmovw\tr0, #0x4\n 8000018:      \tvmul.f32\ts0, s0, s0\n 800001c:      \tmovt\tr0, #0x2000\n 8000020:      \tvstr\ts0, [r0]\n 8000024:      \tb\t0x8000024 <main+0x1c>   @ imm = #-0x4\n 8000026:      \tbmi\t0x7ffffd2               @ imm = #-0x58\n",
+      "errores": ""
+    }
+  ]
+}

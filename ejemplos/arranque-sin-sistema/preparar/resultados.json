@@ -1,8 +1,8 @@
 {
   "id": "arranque-sin-sistema/preparar",
-  "huella": "b70e1bfd75a3ea24b8e01043246b54abc10b11bebc3ff714221e3fbca313f63a",
+  "huella": "68fc49f63408d62728f9d013cbcee0020c401b3de7593c6a248686d0021ac56b",
   "huellas": {
-    "manifiesto": "2618952fef6645b4a86a0d9166938a7399b5106d0cb957aa83719f1980cd16c8",
+    "manifiesto": "cdde683e137e91853555703377a868fdd098de983b17a513d581eea27095d9ef",
     "archivos": [
       {
         "nombre": "caja.c",
@@ -42,7 +42,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:05:47.047Z",
+  "ejecutado": "2026-12-22T12:15:06.326Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -95,6 +95,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "     VMA      LMA     Size AOut     In      Symbol\n       0        0        0  tope_de_la_pila = ORIGIN(SRAM) + LENGTH(SRAM)\n 8000000  8000000        8  .vectores\n 8000000  8000000        8          arranque.o:(.vectores)\n 8000000  8000000        8                  vectores\n 8000008  8000008       da  .text\n 8000008  8000008       52          caja.o:(.text)\n 8000009  8000009       34                  paso\n 800003d  800003d       1e                  huella_de_la_caja\n 800005c  800005c       2e          main.o:(.text)\n 800005d  800005d       2e                  main\n 800008c  800008c       56          arranque.o:(.text)\n 800008d  800008d       56                  arrancar\n20000000  80000e4       20  .data\n20000000  80000e4        0          datos_inicio = .\n20000000  80000e4       20          caja.o:(.data)\n20000000  80000e4       20                  caja\n20000020  8000104        0          . = ALIGN(4)\n20000020  8000104        0          datos_fin = .\n20000020  8000104        0  datos_en_flash = LOADADDR(.data)\n20000020 20000020        8  .bss\n20000020 20000020        0          ceros_inicio = .\n20000020 20000020        8          main.o:(.bss)\n20000020 20000020        4                  pasos\n20000024 20000024        4                  huella\n20000028 20000028        0          . = ALIGN(4)\n20000028 20000028        0          ceros_fin = .\n       0        0      150          <internal>:(.symtab)\n       0        0       4f          <internal>:(.shstrtab)\n       0        0       b0          <internal>:(.strtab)\n",
+      "errores": ""
+    },
+    {
+      "id": "la-copia",
+      "orden": "llvm-nm programa.elf | grep datos_en_flash",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "080000e4 A datos_en_flash\n",
       "errores": ""
     },
     {

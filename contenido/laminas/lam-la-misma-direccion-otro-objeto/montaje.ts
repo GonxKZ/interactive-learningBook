@@ -23,6 +23,9 @@ export const INICIAL: Estado = { momento: 'vive-la-8', conGeneracion: true };
 
 /** Lo que mide una partícula en el programa: 24 bytes. */
 export const BYTES = 24;
+/** Dónde está la generación en la `struct`, detrás de los cuatro bytes de `id`. */
+export const GENERACION = { desde: 4, bytes: 4 } as const;
+const enElByte = (centro: number, byte: number): number => centro - BYTES / 2 + byte;
 const HUECO = { x: -10, z: 0 } as const;
 const CACHE = { x: 20, z: 0 } as const;
 const COMPARAR = { x: 6, z: 15 } as const;
@@ -62,8 +65,8 @@ function particula({ pieza, generacion, rotulo, energia }: Particula, estado: Es
     tono: viva ? 0.15 : -0.35,
     luz: viva ? 0.4 : 0,
     impresos: [
-      { texto: rotulo, en: [-5, -0.9], cuerpo: 1.5 },
-      { texto: energia, en: [-5, 1.3], cuerpo: 1.3 },
+      { texto: rotulo, en: [4, -0.9], cuerpo: 1.5 },
+      { texto: energia, en: [4, 1.3], cuerpo: 1.3 },
     ],
     aparte: [0, viva ? 5 : 9, 0],
     turno: viva ? 0.4 : 0.1,
@@ -75,8 +78,8 @@ function particula({ pieza, generacion, rotulo, energia }: Particula, estado: Es
       id: `generacion-${pieza}`,
       pieza: `generacion-${pieza}`,
       forma: 'cilindro',
-      en: [x + 7, y + 2.45, z],
-      mide: [4, 0.6, 4],
+      en: [enElByte(x, GENERACION.desde + GENERACION.bytes / 2), y + 2.45, z],
+      mide: [GENERACION.bytes, 0.6, 4],
       material: 'dato',
       luz: viva ? 1 : 0.2,
       impresos: [{ texto: String(generacion), en: [0, 0], cuerpo: 2.4 }],

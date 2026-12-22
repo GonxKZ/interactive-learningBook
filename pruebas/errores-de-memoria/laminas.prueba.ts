@@ -14,6 +14,7 @@ import {
 import direccion from '#contenido/laminas/lam-la-misma-direccion-otro-objeto/lamina.ts';
 import {
   BYTES,
+  GENERACION,
   INICIAL as CON_LA_OCHO,
   MOMENTOS,
   comparaciones,
@@ -65,12 +66,29 @@ describe('el mapa de los errores', () => {
     expect(new Set(idsDe(entero)).size).toBe(entero.solidos.length);
   });
 
-  it('al empezar solo están las reglas y lo que ya vivía', () => {
+  it('al empezar solo están las reglas y el primer bloque', () => {
     expect([...piezasDe(montajeDelMapa({ ahora: 0.5 }))].sort()).toEqual([
-      'cabecera',
       'direcciones',
+      'perdido',
       'tiempo',
-      'vecino',
+    ]);
+  });
+
+  it('los bloques nuevos nacen de menor a mayor dirección, como los corta glibc', () => {
+    const nuevos = ['perdido', 'objeto', 'vecino'].map((pieza) => losaDe(pieza));
+    const nacen = nuevos.map((losa) => losa?.nace ?? NaN);
+    expect(nuevos.map((losa) => losa?.desde ?? NaN)).toEqual([-40, 0, 32]);
+    expect(nacen).toEqual([...nacen].sort((uno, otro) => uno - otro));
+    expect(new Set(nacen).size).toBe(3);
+  });
+
+  it('en el hueco del objeto nunca hay dos losas a la vez ni un rato sin ninguna', () => {
+    const tramos = LOSAS.filter(({ desde }) => desde === 0).map(({ nace, muere }) => [nace, muere ?? FIN]);
+    expect(tramos).toEqual([
+      [1, 10],
+      [10, 15],
+      [15, 20],
+      [20, FIN],
     ]);
   });
 
@@ -85,8 +103,8 @@ describe('el mapa de los errores', () => {
 
   it('el ancho de una losa son sus bytes', () => {
     for (const { solidos } of [montajeDelMapa(MAPA_ENTERO)]) {
-      for (const { pieza, bytes } of LOSAS) {
-        const losa = solidos.find(({ id }) => id === `losa-${pieza}`);
+      for (const { pieza, nace, bytes } of LOSAS) {
+        const losa = solidos.find(({ id }) => id === `losa-${pieza}-${String(nace)}`);
         expect(losa?.forma === 'caja' ? losa.mide[0] : null).toBeCloseTo(bytes * POR_BYTE - 0.1);
       }
     }
@@ -98,6 +116,8 @@ describe('el mapa de los errores', () => {
     expect(cae('escritura-fuera', 'cabecera')).toBe(true);
     expect(cae('lectura-fuera', 'vecino')).toBe(true);
     expect(cae('uso-pronto', 'libre')).toBe(true);
+    // Los 16 primeros bytes los usa glibc. Los datos de antes solo quedan detrás.
+    expect(BANDERAS.find(({ pieza }) => pieza === 'uso-pronto')?.byte).toBeGreaterThanOrEqual(16);
     expect(cae('uso-tarde', 'otro-dueno')).toBe(true);
   });
 
@@ -105,7 +125,7 @@ describe('el mapa de los errores', () => {
     const segundo = BORDES.find(({ pieza }) => pieza === 'segundo-final')?.momento ?? NaN;
     const otro = losaDe('otro-dueno');
     expect(segundo).toBeGreaterThan(otro?.nace ?? NaN);
-    expect(segundo).toBeLessThan(otro?.muere ?? NaN);
+    expect(segundo).toBe(otro?.muere);
   });
 });
 
@@ -135,6 +155,17 @@ describe('la misma dirección con otro objeto', () => {
     expect(casan('libre', true)).toEqual([]);
     expect(casan('vive-la-8', true)).toEqual([true, false]);
     expect(casan('vive-la-8', false)).toEqual([true]);
+  });
+
+  it('la generación está en los bytes 4 a 7 de su partícula', () => {
+    const { solidos } = montajeDeLaDireccion(CON_LA_OCHO);
+    const [ocho, generacion] = ['ocho', 'generacion-ocho'].map((buscado) =>
+      solidos.find(({ id }) => id === buscado),
+    );
+    if (ocho?.forma !== 'caja' || generacion?.forma !== 'cilindro') throw new Error('faltan sólidos');
+    const primerByte = ocho.en[0] - BYTES / 2;
+    expect(generacion.en[0] - generacion.mide[0] / 2 - primerByte).toBe(GENERACION.desde);
+    expect(generacion.mide[0]).toBe(GENERACION.bytes);
   });
 
   it('una partícula cabe en su hueco, que mide 24 bytes', () => {

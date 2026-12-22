@@ -37,7 +37,10 @@ interface Losa {
   readonly rotulo: string;
 }
 
-/** Bytes contados desde el principio del objeto. Los de `malloc(24)` en glibc son 24 útiles y 8 de cabecera. */
+/**
+ * Bytes contados desde el principio del objeto. Los de `malloc(24)` en glibc son 24 útiles y 8 de cabecera.
+ * Nacen por orden de dirección, que es como glibc corta los bloques nuevos.
+ */
 export const LOSAS: readonly Losa[] = [
   {
     pieza: 'objeto',
@@ -54,7 +57,7 @@ export const LOSAS: readonly Losa[] = [
     pieza: 'cabecera',
     desde: 24,
     bytes: 8,
-    nace: 0,
+    nace: 2,
     muere: null,
     material: 'carton',
     tono: -0.2,
@@ -65,7 +68,7 @@ export const LOSAS: readonly Losa[] = [
     pieza: 'vecino',
     desde: 32,
     bytes: 24,
-    nace: 0,
+    nace: 2,
     muere: null,
     material: 'papel',
     tono: -0.1,
@@ -88,17 +91,28 @@ export const LOSAS: readonly Losa[] = [
     desde: 0,
     bytes: 24,
     nace: 15,
-    muere: 22,
+    muere: 20,
     material: 'papel',
     tono: -0.3,
     alto: 0.8,
     rotulo: 'otro dueño',
   },
   {
+    pieza: 'libre',
+    desde: 0,
+    bytes: 24,
+    nace: 20,
+    muere: null,
+    material: 'carton',
+    tono: 0.2,
+    alto: 0.12,
+    rotulo: 'libre',
+  },
+  {
     pieza: 'perdido',
     desde: -40,
     bytes: 24,
-    nace: 3,
+    nace: 0,
     muere: null,
     material: 'papel',
     tono: 0.1,
@@ -121,7 +135,7 @@ export const BANDERAS: readonly Bandera[] = [
   { pieza: 'tipo-equivocado', byte: 16, momento: 8, rotulo: 'otro tipo', mal: true },
   { pieza: 'escritura-fuera', byte: 27, momento: 5, rotulo: 'escribe', mal: true },
   { pieza: 'lectura-fuera', byte: 42, momento: 7.5, rotulo: 'lee', mal: true },
-  { pieza: 'uso-pronto', byte: 6, momento: 12.5, rotulo: 'usa', mal: true },
+  { pieza: 'uso-pronto', byte: 20, momento: 12.5, rotulo: 'usa', mal: true },
   { pieza: 'uso-tarde', byte: 6, momento: 18, rotulo: 'usa', mal: true },
 ];
 
@@ -138,7 +152,7 @@ function losa(
   const ancho = bytes * POR_BYTE;
   return [
     {
-      id: `losa-${pieza}`,
+      id: `losa-${pieza}-${String(nace)}`,
       pieza,
       forma: 'caja',
       en: [enX(desde) + ancho / 2, 0, enZ(nace + largo / 2)],

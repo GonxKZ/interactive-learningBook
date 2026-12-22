@@ -60,85 +60,92 @@ const leyenda = conIntervalo
 {conHoja && <style is:inline set:html={hojaDeMedicion} />}
 <es-medicion>
   <figure class="medicion" id={ancla} data-elemento={`medicion:${nombre}`} aria-label={pregunta}>
-    <p class="md-magnitud">
-      {magnitud}, en {unidad}
-    </p>
-    {varias && (
-      <ul class="md-series">
-        {series.map((serie, i) => (
-          <li data-serie={i}>
-            <svg viewBox="0 0 28 10" aria-hidden="true">
-              <path class="md-linea" d="M0 5H28" />
-              <path class="md-mediana" d="M14 5h0" />
-            </svg>
-            {serie}
-          </li>
-        ))}
-      </ul>
-    )}
-    <div class="md-grafica" style={`--hueco:${eje.hueco.toFixed(5)}`}>
-      <div class="md-marcas" aria-hidden="true">
-        {marcas.map((marca) => (
-          <span style={`top:${porcentaje(1 - marca / tope)}`}>{numeroEscrito(marca)}</span>
-        ))}
-      </div>
-      <div class="md-lienzo">
-        <svg viewBox={`0 0 ${LIENZO} ${LIENZO}`} preserveAspectRatio="none" aria-hidden="true">
-          <path
-            class="md-renglones"
-            d={marcas
-              .slice(1)
-              .map((marca) => `M0 ${alturaDe(marca, tope)}H${LIENZO}`)
-              .join('')}
-          />
-          <path class="md-suelo" d={`M0 ${LIENZO}H${LIENZO}`} />
-          {dibujos.map(({ puntos, linea, medianas, intervalos }, i) => (
-            <g data-serie={i}>
-              <path class="md-intervalo" d={intervalos} />
-              {puntos.map((punto) => (
-                <path
-                  class="md-medidas"
-                  data-columna={punto.columna}
-                  data-x={punto.x.toFixed(1)}
-                  data-y={punto.medidas.join(' ')}
-                  data-entre={
-                    punto.intervalo === null ? undefined : `${punto.intervalo.desde} ${punto.intervalo.hasta}`
-                  }
-                  data-mediana={punto.mediana}
-                  d={medidasEn(punto, 0, 0)}
-                />
-              ))}
-              <path class="md-linea" d={linea} />
-              <path class="md-mediana" d={medianas} />
-            </g>
+    <div class="md-lamina">
+      <p class="md-magnitud">
+        {magnitud}, en {unidad}
+      </p>
+      {varias && (
+        <ul class="md-series">
+          {series.map((serie, i) => (
+            <li data-serie={i}>
+              <svg viewBox="0 0 28 10" aria-hidden="true">
+                <path class="md-linea" d="M0 5H28" />
+                <path class="md-mediana" d="M14 5h0" />
+              </svg>
+              {serie}
+            </li>
           ))}
-        </svg>
-        {columnas.map(({ sitio, frase }, i) => (
-          <span class="md-columna" data-columna={i} data-frase={frase} style={`left:${porcentaje(sitio)}`} />
-        ))}
+        </ul>
+      )}
+      <div class="md-grafica" style={`--hueco:${eje.hueco.toFixed(5)}`}>
+        <div class="md-marcas" aria-hidden="true">
+          {marcas.map((marca) => (
+            <span style={`top:${porcentaje(1 - marca / tope)}`}>{numeroEscrito(marca)}</span>
+          ))}
+        </div>
+        <div class="md-lienzo">
+          <svg viewBox={`0 0 ${LIENZO} ${LIENZO}`} preserveAspectRatio="none" aria-hidden="true">
+            <path
+              class="md-renglones"
+              d={marcas
+                .slice(1)
+                .map((marca) => `M0 ${alturaDe(marca, tope)}H${LIENZO}`)
+                .join('')}
+            />
+            <path class="md-suelo" d={`M0 ${LIENZO}H${LIENZO}`} />
+            {dibujos.map(({ puntos, linea, medianas, intervalos }, i) => (
+              <g data-serie={i}>
+                <path class="md-intervalo" d={intervalos} />
+                {puntos.map((punto) => (
+                  <path
+                    class="md-medidas"
+                    data-columna={punto.columna}
+                    data-x={punto.x.toFixed(1)}
+                    data-y={punto.medidas.join(' ')}
+                    data-entre={
+                      punto.intervalo === null
+                        ? undefined
+                        : `${punto.intervalo.desde} ${punto.intervalo.hasta}`
+                    }
+                    data-mediana={punto.mediana}
+                    d={medidasEn(punto, 0, 0)}
+                  />
+                ))}
+                <path class="md-linea" d={linea} />
+                <path class="md-mediana" d={medianas} />
+              </g>
+            ))}
+          </svg>
+          {columnas.map(({ sitio, frase }, i) => (
+            <span
+              class="md-columna"
+              data-columna={i}
+              data-frase={frase}
+              style={`left:${porcentaje(sitio)}`}
+            />
+          ))}
+        </div>
+        <div class="md-rotulos" aria-hidden="true">
+          {columnas.map(({ sitio, rotulo, seEscribe }) => (
+            <span
+              style={`left:${porcentaje(sitio)}`}
+              data-estrecha={seEscribe.estrecha ? '' : undefined}
+              data-ancha={seEscribe.ancha ? '' : undefined}
+            >
+              {rotulo}
+            </span>
+          ))}
+        </div>
       </div>
-      <div class="md-rotulos" aria-hidden="true">
-        {columnas.map(({ sitio, rotulo, seEscribe }) => (
-          <span
-            style={`left:${porcentaje(sitio)}`}
-            data-estrecha={seEscribe.estrecha ? '' : undefined}
-            data-ancha={seEscribe.ancha ? '' : undefined}
-          >
-            {rotulo}
-          </span>
-        ))}
-      </div>
-    </div>
-    <p class="md-variable">{debajo}</p>
-    <figcaption>
+      <p class="md-variable">{debajo}</p>
       <p class="md-frase" data-lo-que-dice aria-live="polite">
         {leyenda} <span class="md-invita">Toca una columna para abrirla.</span>
       </p>
-      <p class="md-condiciones">
-        <b title={FICHAS_EPISTEMICAS.observacion.noSignifica}>{FICHAS_EPISTEMICAS.observacion.etiqueta}.</b>{' '}
-        {condicionesEnTrozos.map((trozo, i) => (i % 2 === 0 ? trozo : <span class="md-junto">{trozo}</span>))}
-      </p>
-    </figcaption>
+    </div>
+    <p class="md-condiciones">
+      <b title={FICHAS_EPISTEMICAS.observacion.noSignifica}>{FICHAS_EPISTEMICAS.observacion.etiqueta}.</b>{' '}
+      {condicionesEnTrozos.map((trozo, i) => (i % 2 === 0 ? trozo : <span class="md-junto">{trozo}</span>))}
+    </p>
     <details class="md-detalle">
       <summary>Qué puede estar engañando en esta medida</summary>
       <ul>

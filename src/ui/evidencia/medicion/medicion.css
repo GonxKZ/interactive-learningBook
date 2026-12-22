@@ -23,6 +23,10 @@
     text-align: center;
     text-wrap: balance;
   }
+  /* La gráfica no se separa ni de su leyenda ni de la frase que dice lo que se ha tocado. */
+  .md-lamina {
+    break-inside: avoid;
+  }
   .md-series {
     display: flex;
     flex-wrap: wrap;
@@ -48,7 +52,6 @@
     grid-template-columns: max-content minmax(0, 1fr);
     gap: 0.4rem 0.5rem;
     margin-block-start: var(--e3);
-    break-inside: avoid;
   }
   .md-marcas {
     position: relative;
@@ -63,7 +66,8 @@
   }
   .md-lienzo {
     position: relative;
-    height: 17rem;
+    /* En una página baja cede sitio, para que la frase siga debajo. */
+    height: clamp(10rem, calc(var(--caja-alto, 60rem) - 17rem), 17rem);
   }
   .md-lienzo > svg {
     position: absolute;
@@ -119,7 +123,7 @@
       min-height: calc(5 * var(--interlinea-prosa) * 1em);
     }
     .md-lienzo {
-      height: 14rem;
+      height: clamp(10rem, calc(var(--caja-alto, 60rem) - 19rem), 14rem);
     }
   }
   .medicion .md-condiciones {

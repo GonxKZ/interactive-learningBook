@@ -5,7 +5,7 @@ import type { Locator, Page } from '@playwright/test';
 import { abrirBanco } from '../editorial/banco.ts';
 import { abrirConModulos } from './modulos.ts';
 
-test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: 'serial', timeout: 90_000 });
 let cuerpo = '';
 
 test.beforeAll(async () => {
@@ -113,6 +113,27 @@ test('cabe en todos los anchos, y con la letra al doble', async ({ page }) => {
       expect(Math.max(...pasos) - Math.min(...pasos), `a ${ancho}`).toBeLessThan(2);
       // Con la letra al doble la gráfica no crece, y los rótulos del eje se eligen al construirla.
       if (extra === '') expect(pisados, `a ${ancho}`).toHaveLength(0);
+    }
+  }
+});
+
+test('entre dos páginas, la gráfica no se separa de su leyenda ni de su frase', async ({ page }) => {
+  for (const [ancho, alto] of [
+    [340, 500],
+    [516, 676],
+  ] as const) {
+    await abrir(
+      page,
+      1400,
+      `<style>main { --caja-alto: ${alto}px; max-width: none !important; padding: 0 !important; height: ${alto}px; column-width: ${ancho}px; column-fill: auto; }</style>`,
+    );
+    const detalle = page.locator('.md-detalle > summary').first();
+    for (const vez of ['cerrado', 'abierto']) {
+      const trozos = await page
+        .locator('.md-lamina')
+        .evaluateAll((laminas) => laminas.map((lamina) => lamina.getClientRects().length));
+      expect(trozos, `a ${ancho} por ${alto}, con lo primero ${vez}`).toEqual([1, 1]);
+      await detalle.click();
     }
   }
 });

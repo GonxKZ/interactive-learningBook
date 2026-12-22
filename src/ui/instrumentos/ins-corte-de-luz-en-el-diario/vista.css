@@ -460,13 +460,25 @@
     color: var(--tinta);
   }
 
-  /* Lo que se descarta al encender: tachado de esquina a esquina. */
-  .luz__columna[data-descartado] {
+  /* Lo que se descarta al encender: a cada hoja se le corta una esquina, como a un documento anulado. */
+  .luz__columna[data-descartado] > .luz__bloque {
+    position: relative;
+  }
+
+  .luz__columna[data-descartado] > .luz__bloque::after {
+    --esquina: 0.4375rem;
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-end: -1px;
+    inset-inline-end: -1px;
+    inline-size: var(--esquina);
+    block-size: var(--esquina);
     background: linear-gradient(
-      to top right,
+      to bottom right,
       transparent calc(50% - 0.75px),
-      var(--tinta-secundaria) calc(50% - 0.75px) calc(50% + 0.75px),
-      transparent calc(50% + 0.75px)
+      var(--tinta) calc(50% - 0.75px) calc(50% + 0.75px),
+      var(--papel) calc(50% + 0.75px)
     );
   }
 
@@ -607,6 +619,10 @@
 
     .luz__papeleta {
       padding-inline-start: 0.25rem;
+    }
+
+    .luz__columna[data-descartado] > .luz__bloque::after {
+      --esquina: 0.75rem;
     }
 
     .luz__sello {

@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/cifras",
+  "huella": "b73648225403b3c470a15cded1f44af6a46ac1dfb620821ebb09e5a39003a152",
+  "huellas": {
+    "manifiesto": "60c867c30996c3c9a1f58f7691947f63de3185f807645cbe1e984d9f775546ae",
+    "archivos": [
+      {
+        "nombre": "cifras.c",
+        "huella": "6c663c978bf642f1298e05bde3ae7f3a03f347cc8727fa869facaae97ea1fe32"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:11:03.420Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cifras.c -o cifras && ./cifras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fib(  100):    3 celdas,      168 sumas de celdas, vale 354224848179261915075\nfib(  200):    5 celdas,      565 sumas de celdas, vale 280571172992510140037611932413038677189525\nfib(10000):  233 celdas,  1165773 sumas de celdas\nfib(20000):  465 celdas,  4653630 sumas de celdas\nfib(40000):  929 celdas, 18595593 sumas de celdas\nfib(80000): 1858 celdas, 74344543 sumas de celdas\n",
+      "errores": ""
+    }
+  ]
+}

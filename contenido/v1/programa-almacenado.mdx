@@ -1,0 +1,492 @@
+En la celda 10 hay un 5 y en la 11, un 3. Tienes que dejar su suma en la 12. La máquina tiene una ALU, un acumulador y un registro donde cae lo que se lee de la memoria, y no sabe hacer nada sola. En cada ciclo mueves tú los mandos que quieras, y cuando sube el reloj pasa lo que hayas dejado puesto.
+
+<Instrumento id="ins-cpu-minima" escena="mando-a-mano" />
+
+Se puede hacer en cinco ciclos:
+
+| Ciclo | Lo que has hecho | Dónde está cada cosa después |
+|---|---|---|
+| 1 | Leer la celda 10 y copiarla en el registro de dato | El 5, en el registro de dato |
+| 2 | Pedirle a la ALU que lo deje pasar y copiarlo en el acumulador | El 5, en el acumulador |
+| 3 | Leer la celda 11 y copiarla en el registro de dato | El 3, en el registro de dato |
+| 4 | Pedirle a la ALU que sume y copiar el resultado | El 8, en el acumulador |
+| 5 | Escribir el acumulador en la celda 12 | El 8, en la celda 12 |
+
+Se puede ahorrar uno, porque todos los registros copian en el mismo instante lo que había antes. Mientras el 5 pasa del registro de dato al acumulador, la memoria puede estar enseñando ya la celda 11, y el 3 cae en el registro de dato justo cuando el 5 sale de él. Con los ciclos 2 y 3 juntos son cuatro.
+
+En <C id="circuitos-con-memoria">Circuitos que recuerdan</C> quedó una pregunta pendiente. El registro, la ALU y el reloj sumaban la lista, y alguien iba poniendo los números y eligiendo la operación. Ese alguien sigues siendo tú, y a cuatro mil millones de ciclos por segundo no vas a dar abasto.
+
+Pero mira la columna del medio. Es una lista de cosas que hacer, siempre en el mismo orden y sin nada que pensar. Si se pudiera escribir de una forma que entendiera un circuito, la podría seguir la propia máquina. Lo que queda es decidir dónde se escribe y cómo.
+
+## Dónde se apunta lo que hay que hacer
+
+<Desarrolla tema="programar-era-cablear" />
+
+El <Hito id="ms-1945-von-neumann-edvac">informe del EDVAC</Hito> lleva fecha del 30 de junio de 1945. Lo firma John von Neumann y describe la máquina que preparaba la Moore School, la escuela de ingeniería eléctrica de la Universidad de Pensilvania, por encargo del departamento de armamento del ejército de Estados Unidos. Tu lista de cinco ciclos se podía dejar entonces en un montón de tarjetas perforadas, o montada con cables en un panel de clavijas <F id="von-neumann-1945-edvac" en="§1.2, p. 1" />.
+
+Vuelve un momento a la mesa y mira qué era de este problema y qué no. Las celdas 10, 11 y 12 y la orden de sumar solo le sirven a él. La ALU, los registros y los caminos que los unen valdrían igual para sumar las celdas 4 y 5. En una máquina que tenga que hacer hoy una cosa y mañana otra, lo segundo se queda soldado y lo primero cambia, así que tiene que estar escrito en algún sitio. El informe hace esta misma separación, y de las órdenes concluye que «hay que guardarlas de alguna manera» <F id="von-neumann-1945-edvac" en="§2.3, p. 2" />.
+
+Queda por ver dónde. Una máquina muy rápida que tuviera que esperar a las tarjetas serviría de poco, dice dos páginas después, así que las órdenes tienen que estar dentro, en una memoria igual de rápida que ella <F id="von-neumann-1945-edvac" en="§2.9, p. 4" />.
+
+<Nota titulo="Quién tuvo la idea">
+
+El informe lleva una sola firma y recoge el trabajo de un equipo. No dice qué puso cada uno, así que aquí hablamos de lo que cuenta y no de a quién se le ocurrió.
+
+</Nota>
+
+## Un armario de cajones numerados
+
+<Desarrolla tema="memoria-y-direccion" />
+
+Ya sabes hacer una memoria. Un <T id="banco-de-registros">banco de registros</T> guarda varios números, un multiplexor deja leer el que diga una entrada y un decodificador elige cuál se escribe. La <Define id="memoria">memoria</Define> de esta máquina es eso con dieciséis filas de ocho cifras. A cada fila la llamaremos celda, y al número que la distingue, su <Define id="direccion">dirección</Define>. Con dieciséis celdas bastan cuatro cifras binarias para dar la dirección de cualquiera.
+
+La del EDVAC iba a tener 8192 celdas, de 32 cifras cada una <F id="von-neumann-1945-edvac" en="§14.5, p. 38 y 39" />. Son 32 KiB, justo lo que mide hoy la caché de datos más pequeña de un núcleo Zen 4 <F id="amd-2023-sog-zen4-57647" en="§2.6.2" />. En los ordenadores actuales cada celda es de un byte y hay miles de millones.
+
+Cada celda tiene entonces dos números que no hay que mezclar, el que la señala y el que lleva dentro. Es fácil confundirlos, y si algún día un puntero de C te da guerra, empieza por mirar si has mezclado los dos.
+
+<Predice
+  id="direccion-o-contenido"
+  pregunta="En la celda 3 hay un 7 y en la celda 7 hay un 12. A la orden de cargar la celda 3, ¿con qué contesta la memoria?"
+>
+  <Opcion>Con un 3</Opcion>
+  <Opcion correcta>Con un 7</Opcion>
+  <Opcion>Con un 12</Opcion>
+  <Respuesta>
+
+Con un 7. El 3 dice qué celda se abre, y lo que sale es lo que hay dentro. Para llegar al 12 hay que volver a preguntar, usando ese 7 como dirección. Es legal y se hace constantemente, pero hacen falta dos viajes, y el segundo lo tiene que pedir alguien.
+
+  </Respuesta>
+</Predice>
+
+## Las órdenes, en el mismo armario
+
+<Desarrolla tema="un-solo-organo" />
+
+Hasta ahora en el armario solo había números, dos datos y un resultado. A las órdenes hay que hacerles sitio, y lo primero que se ocurre es comprar otro armario. El informe también empieza contando por separado todo lo que hay que recordar, y al acabar la lista le parece «tentador tratar la memoria entera como un solo órgano» <F id="von-neumann-1945-edvac" en="§2.5, p. 3" />. Con un armario solo, el sitio que le sobra a un programa corto lo aprovechan los datos, y al revés.
+
+La consecuencia tarda un poco en verse. Si las órdenes ocupan las mismas celdas que los números, las órdenes *son* números. A una máquina así la llamamos de <Define id="programa-almacenado">programa almacenado</Define>, y tiene de particular que para cambiarla de oficio basta con escribir otros números en ella. No hace falta tocar un cable. Un libro que enseña a programar desde el ensamblador lo resume en una frase: «no hay ninguna diferencia entre un programa y los datos de un programa, salvo el uso que hace de ellos el ordenador» <F id="bartlett-2004-programming-ground-up" en="cap. 2, p. 9" />.
+
+Nueve años antes del informe, Alan Turing había descrito en un artículo una máquina imaginaria que lee en su cinta la tabla de otra y hace lo que haría esa otra <F id="turing-1936-computable-numbers" en="§6" />. También ahí las instrucciones de una máquina son datos para la parte que no cambia. De aquella se habla en <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>. Cuando le tocó proponer una de verdad, también en 1945, Turing citó el informe del EDVAC como la fuente donde entender cómo es un ordenador de uso general <F id="von-neumann-1945-edvac" en="introducción de M. D. Godfrey, p. 27" />.
+
+## Cómo se convierte una orden en un número
+
+<Desarrolla tema="instruccion-como-numero" />
+
+Tenemos ocho cifras. Cada orden tiene que decir qué hay que hacer y con qué celda. La celda se lleva cuatro cifras, y con las otras cuatro se pueden distinguir dieciséis operaciones. Nos bastan siete.
+
+<Comparativa titulo="Las siete órdenes de la máquina">
+
+| Código | Nombre | Qué hace con la celda *d* |
+|---|---|---|
+| 0 | HALT | Para la máquina. La dirección no se mira |
+| 1 | LOAD | Copia la celda *d* en el acumulador |
+| 2 | STORE | Copia el acumulador en la celda *d* |
+| 3 | ADD | Suma la celda *d* al acumulador |
+| 4 | AND | Hace la Y, cifra a cifra, del acumulador y la celda *d* |
+| 5 | JUMP | Sigue por la celda *d* |
+| 6 | JZ | Sigue por la celda *d* si el acumulador es 0 |
+
+</Comparativa>
+
+Los códigos del 7 al 15 no significan nada. Si la máquina se encuentra uno, se para.
+
+A cada orden de estas se le llama <Define id="instruccion">instrucción</Define>, y a la parte que dice qué hacer, <Define id="codigo-de-operacion">código de operación</Define>. Los nombres en inglés son para nosotros. En la memoria solo está el número.
+
+<Diseccion id="dis-orden-de-la-cpu-minima" />
+
+Como el código está cuatro lugares a la izquierda, vale dieciséis veces más. LOAD 10 es 1 · 16 + 10, o sea, 26. Con la misma cuenta, la suma del principio queda escrita así:
+
+| Celda | Orden | Número |
+|---|---|---|
+| 0 | LOAD 10 | 26 |
+| 1 | ADD 11 | 59 |
+| 2 | STORE 12 | 44 |
+| 3 | HALT | 0 |
+
+Los cinco movimientos de antes se han quedado en tres órdenes y una para acabar, porque LOAD y ADD hacen cada una dos cosas, traer el dato y usarlo.
+
+Haz ahora la cuenta al revés. Un 26 en la celda 0 es una orden. ¿Y si estuviera en la celda 10, entre los datos? Seguiría siendo un 26. Lo que decide es quién lo lee, y eso abre una posibilidad incómoda.
+
+<Predice
+  id="un-dato-como-orden"
+  pregunta="Si por un error del programa la máquina va a buscar la siguiente orden a la celda 10, donde hay un 5, ¿qué hace?"
+>
+  <Opcion>Avisa del error</Opcion>
+  <Opcion>Suma 5 al acumulador</Opcion>
+  <Opcion correcta>Se para</Opcion>
+  <Opcion>Salta a la celda 5</Opcion>
+  <Respuesta>
+
+El 5 es 0000 0101. Las cuatro cifras altas son un 0, que es el código de HALT, y HALT no mira las otras cuatro. Cualquier número menor que 16, leído como orden, para esta máquina. Con un 100 en esa celda habría hecho otra cosa, porque 100 es 6 · 16 + 4, y habría saltado a la celda 4 si el acumulador fuera 0.
+
+  </Respuesta>
+</Predice>
+
+La máquina no puede notar la diferencia, porque no está escrita en ninguna parte. En el EDVAC sí iba a estarlo. La primera de las 32 cifras de cada palabra decía si era un número, con un 0, o una orden, con un 1 <F id="von-neumann-1945-edvac" en="§15.1, p. 39" />. Si el control llegaba a un número, tampoco se paraba. Salvo en un caso, lo tomaba como la orden de llevar ese número a la unidad de cálculo <F id="von-neumann-1945-edvac" en="tabla de la p. 43" />. Los procesadores de ahora se parecen en esto a nuestra máquina.
+
+### Los números de una función de verdad
+
+Se puede comprobar con cualquier programa. En C, el nombre de una función sirve también como la dirección de su primera instrucción. La norma no promete que se pueda mirar lo que hay allí como si fueran datos. Lo recoge entre las extensiones que muchos compiladores permiten <F id="04-especificacion-2024-wg14-c23-n3220" en="§J.5.8" />, y GCC y Clang son de esos. `doble` multiplica por dos, y el programa enseña sus ocho primeros bytes. La última parte, la que escribe en `bytes[7]`, déjala para más adelante.
+
+<Codigo ejemplo="programa-almacenado/codigo" archivo="codigo.c" />
+
+La primera línea que escribe es `doble(21) = 42`, y la segunda, esta fila de números en base dieciséis: `f3 0f 1e fa 8d 04 3f c3`. Con este compilador, son una función entera. También aquí hay un código de operación y unos campos que dicen con qué se trabaja, aunque más apretados <F id="intel-2025-sdm-vol2a" en="§2.1.2 y §2.1.3" />.
+
+<Diseccion id="dis-bytes-de-doble" />
+
+El compilador podía haber usado una multiplicación y ha preferido sumar un registro consigo mismo. Por qué los campos están repartidos de esa manera se cuenta en <C id="isa-y-microarquitectura">El contrato entre software y hardware</C>, y cómo leer un listado entero, en <C id="leer-ensamblador">Leer ensamblador</C>.
+
+## Quién mueve los mandos cuando no estás
+
+<Desarrolla tema="organos-del-procesador" />
+
+Las órdenes ya están en la memoria. Falta quien las lea, y para eso hay que añadirle a la máquina algo de memoria propia.
+
+Lo primero es saber por cuál se va. Un registro de cuatro cifras guarda la dirección de la próxima orden, y se llama <Define id="contador-de-programa">contador de programa</Define>. Al encender vale 0.
+
+La orden, una vez leída, tiene que quedarse en algún sitio. La memoria enseña una celda cada vez, y en cuanto se le pida el dato dejará de enseñar la orden. Ese sitio es el registro de instrucción, de ocho cifras. Cuatro de ellas son el código y las otras cuatro, la dirección.
+
+Y falta lo que hacías tú con la mano, mirar qué toca y mover los mandos. De eso se ocupa la unidad de control. Puedes pensarla como una tabla con una fila por cada situación posible:
+
+| Fase | Código | Mandos que mueve |
+|---|---|---|
+| Buscar | da igual | La memoria lee la celda que diga el contador, la instrucción copia, el contador sube uno |
+| Preparar | LOAD, ADD, AND | La memoria lee la celda que diga la orden, el dato copia |
+| Preparar | los demás | Ninguno |
+| Ejecutar | LOAD | La ALU deja pasar el dato, el acumulador copia |
+| Ejecutar | ADD | La ALU suma, el acumulador copia |
+| Ejecutar | AND | La ALU hace la Y, el acumulador copia |
+| Ejecutar | STORE | La memoria escribe el acumulador en la celda que diga la orden |
+| Ejecutar | JUMP | El contador copia la dirección de la orden |
+| Ejecutar | JZ | Lo mismo, solo si el acumulador es 0 |
+| Ejecutar | HALT | Ninguno, y pasa a la fase de estar parada |
+
+Una tabla con entradas a un lado y salidas al otro ya sabes convertirla en puertas (<C id="sumar-con-puertas">De la puerta a la suma</C>). La fase es lo único que hay que recordar de un ciclo para otro, y como son tres y la de estar parada, bastan dos biestables. La unidad de control es una <T id="maquina-de-estados">máquina de estados</T> pequeña, prima hermana de la del aparcamiento.
+
+<Lamina id="lam-cpu-minima" recorrido="un-load" />
+
+A todo lo que no es el control, es decir, los registros, los multiplexores, la ALU y los cables que los unen, se le llama <Define id="camino-de-datos">camino de datos</Define> <F id="dive-into-systems-2020-c5-cpu" en="§5.5.3" />. Los números van por él, y el control decide en cada ciclo qué puertas de paso se abren.
+
+Haz la cuenta de lo que lleva dentro. El contador tiene 4 cifras y la instrucción, el dato y el acumulador, 8 cada uno. Con los dos biestables de la fase salen 30, a 32 transistores cada uno si se hacen como los nuestros, 960. La ALU son 80 NAND, otros 320. Con menos de mil trescientos transistores, la máquina calcula y sabe por dónde va. La memoria, que son 128 cifras hechas con los mismos biestables, se lleva otros 4096, más del triple. Quedan sin contar el control, los multiplexores, el circuito que le suma uno al contador y la puerta de la bandera de cero.
+
+## Buscar, preparar, ejecutar
+
+<Desarrolla tema="buscar-decodificar-ejecutar" />
+
+Cada orden son tres ciclos de reloj. En el primero se busca, y el contador avanza ya, sin esperar a saber qué orden ha llegado. En el segundo, el control ve el código, a lo que se suele llamar decodificar, y si hace falta un dato lo trae. En el tercero hace lo que toque. Luego se vuelve a empezar con la celda que diga el contador.
+
+<Secuencia id="sec-una-orden-en-tres-ciclos" />
+
+A esta vuelta se le llama <Define id="ciclo-de-instruccion">ciclo de instrucción</Define>, y es lo único que sabe hacer un procesador desde que se enciende hasta que se apaga <F id="bartlett-2004-programming-ground-up" en="cap. 2, p. 9 y 10" />. Ejecuta con ella la suma del principio.
+
+<Instrumento id="ins-cpu-minima" escena="dos-numeros" />
+
+A mano gastaste cinco ciclos, y ella ha gastado doce. De los siete de más, cuatro se han ido en traer las órdenes, que tú ya sabías, y en tres no ha hecho nada, porque STORE no tiene dato que preparar, y HALT ni prepara ni ejecuta.
+
+Párate en el sexto ciclo, el de ejecutar el ADD, y abre la ALU. Dentro hay ocho cifras iguales. Abre la primera, la de las unidades. Le entran un 1 del 5 y un 1 del 3. Ahí están las nueve NAND del sumador completo, cada una con el valor que tiene en este momento, y una décima que da la vuelta a la primera para sacar la Y. La puerta `n1` ve dos unos y contesta 0. La del acarreo mira a `n1`, ve ese 0 y contesta 1, y ese 1 es el que entra en la cifra siguiente.
+
+Ese es todo el recorrido que hay desde una orden escrita en una memoria hasta un transistor que se abre, y lo has construido entero. El 59 de la celda 1 es ADD 11, porque sus cuatro cifras altas son un 3. El 3 hace que el control ponga la ALU a sumar, y la suma la hacen ochenta NAND.
+
+<Nota titulo="Por qué tres ciclos y no uno">
+
+La memoria enseña una celda cada vez, así que la orden y el dato no pueden llegar en el mismo ciclo. Traer el dato y sumarlo sí cabrían juntos, pero el ciclo tendría que durar lo que tarda la memoria más lo que tarda el sumador, y se alargaría también para todas las demás órdenes. Es la misma cuenta del <T id="camino-critico">camino crítico</T>. En esta máquina, cada orden espera a que acabe la anterior, y en todos los ciclos hay piezas sin nada que hacer. En <C id="segmentacion">La cadena de montaje</C> se ponen todas a trabajar a la vez.
+
+</Nota>
+
+## Volver atrás
+
+<Desarrolla tema="saltos" />
+
+Con lo que hay hasta aquí, cada orden se ejecuta una vez. Para sumar mil números harían falta mil órdenes de sumar.
+
+El contador es un registro, y se puede escribir en él como en cualquier otro. JUMP 0 copia un 0 en el contador, y la próxima orden que se busque será la de la celda 0. A una orden que cambia el contador se le llama <Define id="salto">salto</Define>. El informe de 1945 ya cuenta con ello, y trata el salto como una excepción: lo normal es que el control siga las órdenes en su orden, y de vez en cuando una le manda conectarse a otro sitio <F id="von-neumann-1945-edvac" en="§14.3, p. 37" />.
+
+Un salto que ocurre siempre da un bucle que no acaba nunca. Hace falta otro que dependa de algo. El nuestro es JZ, que salta solo si el acumulador es 0. Las ocho cifras entran en una puerta que da un 1 cuando todas son 0, la <T id="bandera">bandera</T> de cero, y el control la mira al ejecutar.
+
+Con eso se puede multiplicar aunque la ALU solo sume. Este programa calcula 7 · 3 sumando tres veces el 7. En la celda 15 lleva la cuenta de las vueltas que faltan.
+
+| Celda | Orden | Qué hace |
+|---|---|---|
+| 0 | LOAD 13 | Trae lo que se lleva sumado |
+| 1 | ADD 14 | Le suma otro 7 |
+| 2 | STORE 13 | Lo guarda |
+| 3 | LOAD 15 | Trae las vueltas que faltan |
+| 4 | ADD 12 | Le suma 255 |
+| 5 | STORE 15 | Lo guarda |
+| 6 | JZ 8 | Si ya no falta ninguna, a la celda 8 |
+| 7 | JUMP 0 | Si falta alguna, otra vuelta |
+| 8 | HALT | Se acabó |
+
+La quinta línea merece una parada. Queremos restar 1 y no tenemos con qué restar. Con ocho cifras, 255 es −1, porque sumarlo da la vuelta y deja uno menos (<C id="enteros">Cómo se guarda un entero</C>). 3 + 255 son 258, que sin la novena cifra es 2.
+
+<Instrumento id="ins-cpu-minima" escena="siete-por-tres" />
+
+<Nota titulo="Elegir entre dos números es elegir entre dos caminos">
+
+En el EDVAC no iba a haber una orden como JZ. Había una operación, `s`, que miraba el signo de una cuenta y según fuera se quedaba con un número o con otro, y el informe asegura que con eso basta para decidir entre dos maneras de seguir <F id="von-neumann-1945-edvac" en="§11.3, p. 24" />. Se entiende al recordar que las órdenes son números. Si los dos números son dos direcciones, y el elegido se guarda dentro de una orden de salto, la máquina seguirá por un camino o por el otro.
+
+</Nota>
+
+## Una orden que cambia en cada vuelta
+
+<Desarrolla tema="un-programa-completo" />
+
+Vuelve a la lista del capítulo anterior, 5, 3, 1, 4 y 2, ahora en las celdas 10 a 14. En la primera vuelta hay que sumar la celda 10, en la segunda la 11, en la tercera la 12. Pero la dirección está dentro de la orden, y LOAD 10 será siempre LOAD 10.
+
+O quizá no. LOAD 10 es un 26 guardado en la celda 0, y la máquina sabe traer lo que hay en una celda, sumarle 1 y volverlo a guardar. 26 y 1 son 27, y 27 es LOAD 11.
+
+| Celda | Contenido | |
+|---|---|---|
+| 0 | LOAD 10 | Trae un número de la lista |
+| 1 | JZ 15 | Si es un 0, la lista ha acabado |
+| 2 | ADD 9 | Le suma lo que se llevaba |
+| 3 | STORE 9 | Lo guarda |
+| 4 | LOAD 0 | Trae la orden de la celda 0 |
+| 5 | ADD 8 | Le suma 1 |
+| 6 | STORE 0 | La vuelve a guardar |
+| 7 | JUMP 0 | Otra vuelta |
+| 8 | 1 | El uno que se suma a la orden |
+| 9 | 0 | La suma |
+| 10 a 14 | 5, 3, 1, 4, 2 | La lista |
+| 15 | 0 | El final de la lista |
+
+En las celdas 4, 5 y 6 la máquina trata una orden como un dato, y al volver a la celda 0 trata ese dato como una orden. No hay ninguna contradicción, porque nunca hubo dos clases de números.
+
+La celda 15 hace dos papeles sin cambiar de valor. Para la orden de la celda 1 es el 0 que marca el final de la lista. Y JZ 15 salta allí, así que la máquina lo busca como orden, encuentra un código 0 y se para.
+
+<Instrumento id="ins-cpu-minima" escena="sumar-una-lista" />
+
+## Cuando falta el cero
+
+<Desarrolla tema="codigo-que-se-modifica" />
+
+El programa llena las dieciséis celdas y todo encaja. Quita ahora una sola cosa. Pon un 7 donde estaba el 0 del final.
+
+<Instrumento id="ins-cpu-minima" escena="sin-el-cero" />
+
+La orden de la celda 0 va por LOAD 15, que es el número 31. Se le suma 1. 32 es 0010 0000, y el acarreo que ha salido de las cuatro cifras de la dirección ha entrado en las del código. Donde había un LOAD ahora hay un STORE. Nadie ha escrito esa orden, ha salido de una suma, y desde ese momento el programa se va tapando a sí mismo.
+
+Tampoco se va a parar, y se puede demostrar sin esperar para siempre. Después de 92 órdenes, la memoria, el contador y el acumulador valen exactamente lo mismo que después de 100. Con el mismo <T id="estado">estado</T>, esta máquina hace siempre lo mismo, así que repetirá esas ocho órdenes hasta que alguien la apague.
+
+El informe del EDVAC lo tenía previsto. Si el resultado de una cuenta se guardaba encima de una orden, solo cambiaban las trece cifras de la dirección, y las demás se quedaban como estaban <F id="von-neumann-1945-edvac" en="nota de la p. 43" />. Un programa podía ir pasando de una celda a la siguiente, y no convertir una orden en otra.
+
+Ponte a buscar el fallo sin saber que faltaba el 0. En tu papel, la celda 0 dice LOAD 10. En la máquina dice LOAD 13, o STORE 0, según cuándo la pares. Ya no te sirve leer el programa, tienes que saber además cuántas vueltas lleva. Niklaus Wirth, el autor de Pascal, puso los programas que se cambian solos en un repaso de ideas que habían parecido buenas, y los llamó «una fuente inagotable de trampas» <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§3.2" />.
+
+En cada vuelta solo tiene que cambiar el 10, y está metido dentro de la orden. Hay que sacarlo de ahí. Podría estar en una celda corriente, como la suma, que cambia en cada vuelta y no estropea nada. Haría falta una orden que abriera esa celda, encontrara el 10 y volviera a salir a por lo que hay en la 10. Es el viaje doble del 7 y el 12, y la mayoría de los ordenadores lo tuvo hasta mediados de los años setenta <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§3.2" />. Pero si el 10 está en un registro, dentro del procesador, el viaje de más desaparece. A ese registro se le llama registro índice, y es lo que hay detrás de `lista[i]`. En el último ejercicio se lo pondrás tú a la máquina.
+
+### Y hoy, ¿se puede?
+
+Queda por ver el final de `codigo.c`. Después de enseñar los bytes de `doble`, el programa intenta cambiar el último, el `c3` con el que la función vuelve.
+
+<Predice
+  id="escribir-en-una-funcion"
+  pregunta="¿Qué pasa cuando codigo.c escribe un byte dentro de la función doble?"
+>
+  <Opcion>La segunda llamada hace algo raro</Opcion>
+  <Opcion>No compila</Opcion>
+  <Opcion correcta>El sistema mata el programa</Opcion>
+  <Opcion>Las dos llamadas dan 42</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="programa-almacenado/codigo" paso="ejecutar" />
+
+El programa llega a escribir dos líneas gracias al `fflush`, que las manda antes de arriesgarse. `printf` puede guardarse lo que escribe para mandarlo todo junto más tarde, y lo que tuviera guardado se perdería con el programa. Al intentar cambiar el byte, el procesador avisa a Linux de que esa parte de la memoria es solo para leer y ejecutar, y Linux acaba con el programa con una señal que se llama SIGSEGV, «violación de segmento».
+
+  </Respuesta>
+</Predice>
+
+El impedimento no lo pone la memoria, que es la misma para todo. Lo pone el <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre los demás; aquí, Linux">sistema operativo</T>, que reparte permisos por trozos de 4096 bytes. Linux los enseña en un archivo, `/proc/self/maps`, y este programa busca en él tres direcciones, la de una función, la de una variable global y la de una local. Hay dos piezas nuevas. `uintptr_t` es un tipo de entero en el que cabe una dirección, y `sscanf` saca de cada línea dónde empieza el trozo, dónde acaba y las cuatro letras de su permiso.
+
+<Codigo ejemplo="programa-almacenado/permisos" archivo="permisos.c" />
+
+<Salida ejemplo="programa-almacenado/permisos" paso="ejecutar" />
+
+La `r` es de leer, la `w` de escribir y la `x` de ejecutar. Donde hay órdenes se puede leer y ejecutar, y donde hay datos, leer y escribir. Ninguno de los tres trozos deja a la vez escribir y ejecutar. Así, si un error como el de antes, o alguien con malas intenciones, consigue escribir unos números en los datos, el procesador se niega a tomarlos por órdenes.
+
+Eso son las costumbres de la casa, y se puede pedir otra cosa. El programa siguiente escribe cuatro números en una página nueva, como quien guarda datos, le pide a Linux que cambie el permiso con `mprotect` <F id="03-especificacion-2025-man-man2_mprotect" en="«DESCRIPTION»" /> y después la llama como si fuera una función.
+
+<Codigo ejemplo="programa-almacenado/pagina" archivo="pagina.c" />
+
+<Salida ejemplo="programa-almacenado/pagina" paso="ejecutar" />
+
+`8d 04 3f c3` son los bytes de `doble` sin la marca del principio. Un dato de tipo `unsigned char[]` se ha convertido en una función que nadie ha compilado. Los navegadores hacen esto sin parar. Mientras lees una página, traducen su JavaScript a instrucciones de tu procesador, las guardan y las ejecutan, y lo mismo hace la máquina virtual de Java. Es una idea vieja. El artículo de 1960 en el que John McCarthy presentó Lisp habla ya de traducir una función a órdenes de la máquina en el momento de usarla <F id="05-2003-aycock-brief-history-of-jit" en="§2.1" />.
+
+<Nota titulo="El procesador puede haber leído ya la orden vieja">
+
+Un procesador rápido lee las órdenes mucho antes de ejecutarlas. Si un programa cambia una que ya está leída, ¿cuál se ejecuta? Intel reconoce que depende del modelo y de lo lejos que esté, y pide que después de escribir se salte a las órdenes nuevas, o se ejecute una instrucción que lo obligue a empezar de limpio. También avisa de que un programa que se modifica va más despacio <F id="intel-2026-sdm-vol3a" en="§11.1.3" />. En nuestra máquina no puede pasar, porque no busca una orden hasta que ha acabado con la anterior.
+
+</Nota>
+
+## Todo pasa por el mismo sitio
+
+<Desarrolla tema="cuello-de-botella" />
+
+El programa de la lista suma cinco números. Cuenta ahora cuántas veces ha tenido que ir a la memoria para eso.
+
+<Instrumento id="ins-cuello-de-botella" escena="el-bucle" />
+
+Por cada número de la lista son catorce viajes, ocho para traer órdenes y seis para datos. De esos seis, tres no tienen que ver con la suma. Traen la orden de la celda 0, traen un 1 y se llevan la orden nueva, solo para averiguar dónde está el número siguiente.
+
+<Ecuacion id="ec-viajes-del-bucle" />
+
+Suma los otros tres viajes que hacen falta para traer esas tres órdenes. De los catorce, seis solo sirven para encontrar la celda siguiente. John Backus, que había dirigido la creación de Fortran veinte años antes, se quejó de esto mismo en 1977, al recibir un premio. Entre el procesador y la memoria hay un tubo por el que tiene que pasar todo, y él lo llamó el cuello de botella de von Neumann. Su queja llegaba hasta los lenguajes. Lo que tú querías decir era «suma esta lista», y has tenido que escribir ocho órdenes que van número a número. Los lenguajes corrientes, el suyo incluido, seguían obligando a pensar así <F id="05-1978-backus-liberated-from-von-neumann-style" en="§3 y §4, p. 615 y 616" />.
+
+Se puede hacer algo sin cambiar la máquina. Si la lista tiene siempre cinco números, el programa puede nombrarlos uno por uno y ahorrarse el bucle.
+
+<Instrumento id="ins-cuello-de-botella" escena="sin-bucle" />
+
+Los compiladores hacen esto a menudo, en dosis pequeñas, y se llama desenrollar un bucle. Aquí el precio es que cada número de más cuesta una celda, y en dieciséis no caben muchos.
+
+El tubo sigue ahí, y con los años se ha notado más, porque los procesadores se han acelerado mucho más que la memoria. En tu ordenador, ir hasta la memoria principal cuesta cientos de ciclos. Buena parte de lo que queda de este volumen trata de no tener que ir, y empieza por guardar cerca una copia de lo que se acaba de usar (<C id="cache">El muro de memoria</C>).
+
+## Dos armarios y dos puertas
+
+<Desarrolla tema="harvard" />
+
+Hay un remedio más directo, que es poner otro tubo. Una memoria para las órdenes, otra para los datos, y cada una con su camino. Mientras viaja el dato de una orden puede ir viajando ya la orden siguiente.
+
+<Instrumento id="ins-cuello-de-botella" escena="dos-tubos" />
+
+A esto se le llama <Define id="arquitectura-harvard">arquitectura Harvard</Define>. El nombre se lo dio una máquina de relés de 1944 que separaba las dos cosas a la fuerza, porque las órdenes iban en una cinta perforada y los números, en contadores. La hizo IBM para la Universidad de Harvard <F id="lee-seshia-2025-embedded-systems-2ed" en="recuadro de la p. 241" />. Muchos microcontroladores son así, entre ellos los que llevan un Cortex-M4 <F id="arm-2010-cortex-m4-dgug" en="§1.1" />. Suelen tener el programa en una <T id="memoria-flash" adelanto="la memoria que guarda lo escrito sin corriente, como la de un lápiz USB">memoria flash</T>, que no se borra al apagar, y los datos en RAM, y ya que las dos están separadas sale a cuenta leerlas a la vez (<C id="sin-sistema-operativo">Un ordenador sin sistema operativo</C>).
+
+En un Cortex-M4 las dos memorias comparten numeración. La flash empieza en la dirección 0 y la RAM, en `0x20000000`, así que cada celda tiene un número distinto, y un programa puede escribir órdenes en la RAM y saltar a ellas <F id="arm-2010-cortex-m4-dgug" en="§2.2.3, tabla 2-11" />. En la máquina que vas a probar ahora, las dos empiezan en 0.
+
+Separarlas tiene un precio. Prueba el programa de la lista, el que se cambia a sí mismo, con dos memorias.
+
+<Instrumento id="ins-cuello-de-botella" escena="bucle-partido" />
+
+Aquí las dos memorias tienen una celda 0. El programa guarda su orden nueva en la de los datos, y el control sigue leyendo la vieja en la de las órdenes. Lo que hemos ganado en velocidad lo hemos perdido en libertad, y para recorrer una lista hay que sacar la dirección de la orden, con un registro índice o dejándola en una celda de datos.
+
+Tu ordenador se ha quedado con un poco de cada cosa. Cada núcleo tiene dos cachés pequeñas pegadas a él, una para instrucciones y otra para datos, de 32 KiB cada una en un Zen 4 <F id="amd-2023-sog-zen4-57647" en="§2.6.1 y §2.6.2" />, y detrás hay una sola memoria. De cerca es una Harvard y de lejos, la máquina de 1945.
+
+## Por dónde entra el programa
+
+<Desarrolla tema="entrada-y-salida" />
+
+En todas las escenas el programa estaba ya en su sitio. Alguien tuvo que ponerlo.
+
+<Lamina id="lam-organos-del-edvac" recorrido="un-problema" />
+
+El informe reserva dos órganos para tratar con el mundo, uno de entrada y otro de salida, y propone que los dos hablen siempre con la memoria. Lo que entra va de la cinta a la memoria, y nunca derecho a la parte que calcula. Lo que sale, igual <F id="von-neumann-1945-edvac" en="§2.7 y §2.8, p. 3" />. Las órdenes para manejarlos las deja para más adelante, y el informe se acaba antes.
+
+Aquella preferencia sigue viva. En muchos ordenadores, un aparato se maneja leyendo y escribiendo en direcciones que parecen de memoria y no lo son. Un STORE a una de ellas enciende una luz o manda una letra por un cable, y el procesador no necesita ninguna orden nueva (<C id="registros-del-hardware">Hablar con el hardware</C>). Y un disco o una tarjeta de red pueden dejar los datos en la memoria por su cuenta mientras el procesador hace otra cosa.
+
+Queda el primer programa de todos, el que carga a los demás. Ese no lo puede cargar nadie, así que se deja grabado en una memoria que no se borra, y al encender el contador empieza apuntando allí (<C id="arranque-sin-sistema">Del botón de encendido a main</C>).
+
+## Lo que no cabe en una celda
+
+Esta máquina suma, compara con cero, repite y se para. Con todas las celdas que hicieran falta, y direcciones bastante anchas para nombrarlas, estas siete órdenes bastan para calcular cualquier cosa que se pueda calcular, y hay preguntas que no puede contestar ninguna máquina (<C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>).
+
+Hay algo más modesto que tampoco sabe hacer. Prueba a guardar un 0,1 en una celda. Caben los números del 0 al 255, y entre el 0 y el 1 no hay sitio para nada. Con cifras no se arregla solo poniendo más, y lo que se inventó para salir del paso tiene su propio capítulo (<C id="coma-flotante">Números con coma</C>).
+
+## Ejercicios
+
+<Ejercicio id="a-numeros" titulo="Traducir a mano" tipo="lapiz">
+
+1. Pasa a números este programa: LOAD 12, ADD 13, ADD 13, STORE 14, HALT. ¿Qué deja en la celda 14?
+2. En las celdas 0 a 4 hay 29, 109, 46, 0 y 80, y en la 13 hay un 9. ¿Qué órdenes son, y qué hace la máquina?
+3. ¿Qué hay que sumarle a LOAD 3 para convertirlo en STORE 3? ¿Y para convertirlo en ADD 3?
+
+<Pista>
+
+Divide entre 16. El cociente es el código y el resto, la dirección.
+
+</Pista>
+
+<Solucion>
+
+1. 28, 61, 61, 46 y 0. Deja lo que hubiera en la celda 12 más dos veces lo de la 13.
+2. 29 es LOAD 13. 109 es 6 · 16 + 13, JZ 13. 46 es STORE 14. Luego HALT y JUMP 0. Carga el 9, no salta porque no es 0, lo copia en la celda 14 y se para. El 80 no llega a leerse nunca como orden.
+3. Hay que sumarle 16, porque el código está cuatro lugares a la izquierda. Para llegar a ADD, 32.
+
+En la segunda, si en la celda 13 hubiera un 0, JZ 13 saltaría a la celda 13, donde hay precisamente un 0, y la máquina se pararía allí sin copiar nada. Es el mismo truco del final de la lista.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="otra-multiplicacion" titulo="Multiplicar, y multiplicar por cero" tipo="instrumento">
+
+En «Multiplicar sin saber multiplicar», cambia lo que hay en las celdas 14 y 15.
+
+1. ¿Cuántos ciclos tarda 7 · 3? ¿Y 3 · 7? ¿Por qué no es lo mismo?
+2. ¿Qué da 7 · 0, con el 0 en la celda 15? ¿Cuántas vueltas da? Calcúlalo antes de probarlo.
+3. Cambia el orden de las órdenes para que 7 · 0 se resuelva en la primera vuelta. Caben en las celdas que hay.
+
+<Pista>
+
+Con un 0 en la celda 15, la primera resta deja 255. Piensa cuántas vueltas faltan entonces y cuánto suman todas juntas, acordándote de que el acumulador tiene ocho cifras.
+
+</Pista>
+
+<Solucion>
+
+1. 72 ciclos y 168. Cada vuelta son ocho órdenes de tres ciclos, y el número de vueltas es lo que haya en la celda 15. En la última, JZ salta y en lugar de JUMP se ejecuta HALT, así que sale la misma cuenta, 24 ciclos por vuelta.
+2. Da 0, que es lo correcto, después de 256 vueltas y 6144 ciclos. El programa resta antes de mirar, y con 0 − 1 se va a 255. Suma 7 en total 256 veces, y 7 · 256 es múltiplo de 256, así que con ocho cifras queda un 0. Acierta por casualidad y tarda una barbaridad.
+3. Hay que mirar primero y sumar después. Por ejemplo LOAD 15, JZ 8, ADD 12, STORE 15, LOAD 13, ADD 14, STORE 13, JUMP 0 y HALT. Con 0 vueltas son tres órdenes, 9 ciclos. A cambio, 7 · 3 tarda ahora 81, porque después de la última vuelta hay que volver a mirar.
+
+Un bucle que mira al final hace siempre al menos una vuelta. En C es la diferencia entre `do … while` y `while`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="interprete-de-la-cpu" titulo="La máquina, en C" tipo="codigo">
+
+Escribe un programa en C que haga de esta máquina. Guarda la memoria en un array de 16 `unsigned char`, y el contador y el acumulador en dos variables. Carga en él el programa que suma la lista, ejecútalo hasta el HALT y escribe la suma, lo que ha quedado en la celda 0 y cuántas veces se ha leído o escrito la memoria.
+
+<Pista>
+
+El bucle principal hace siempre lo mismo. Lee `memoria[contador]`, avanza el contador, separa el código (`>> 4`) de la dirección (`& 15`) y entra en un `switch`. Acuérdate de recortar a ocho cifras después de sumar y de dar la vuelta al contador después de la celda 15.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="programa-almacenado/maquina" archivo="maquina.c" />
+
+<Salida ejemplo="programa-almacenado/maquina" paso="ejecutar" />
+
+Los números son los del instrumento, 43 órdenes y 31 datos, y en la celda 0 ha quedado 0x1F, LOAD 15.
+
+Acabas de escribir una máquina de programa almacenado dentro de otra. Para tu procesador, el array `memoria` son datos. Para el `switch`, la mitad son órdenes. Los intérpretes de muchos lenguajes tienen por dentro un bucle como este (<C id="interprete">El intérprete</C>).
+
+Es fácil olvidar el `& 255` de la suma. En C la cuenta se hace con `int`, que tiene más de ocho cifras, y el acumulador podría valer 256, un número que en la máquina no existe. Con ese valor, JZ no saltaría.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="registro-indice" titulo="Un registro para no tocar el programa" tipo="diseno">
+
+Añádele a la máquina un registro índice, X, de cuatro cifras, que empieza en 0. Te sobran nueve códigos.
+
+1. ¿Qué órdenes nuevas hacen falta para recorrer la lista sin modificar ninguna orden? Busca el menor número posible.
+2. ¿Qué piezas hay que añadir al camino de datos?
+3. Escribe el programa. ¿Cuántos viajes a la memoria cuesta cada número, y cuántos en total con cinco?
+4. ¿Funciona ahora en una máquina con dos memorias?
+
+<Pista>
+
+La dirección de la celda que se lee tiene que salir de sumar la que trae la orden y lo que haya en X. Y alguien tiene que hacer que X avance.
+
+</Pista>
+
+<Solucion>
+
+1. Una. LOADX *d* carga la celda *d* + X y, en el mismo flanco, le suma 1 a X. Es lo que hace el contador mientras se busca la orden, avanzar en el ciclo en que se usa. Le damos el código 7. Si pensaste en dos, una para cargar y otra para que X avance, también funciona, y cuesta un viaje más por cada número.
+2. El registro X, con su permiso para copiar, un sumador de cuatro cifras que calcule *d* + X, y un camino más en el multiplexor de la dirección. A X le hace falta también poder sumarse uno, como el contador.
+3. LOADX 10, JZ 5, ADD 9, STORE 9, JUMP 0 y HALT. Son cinco órdenes por vuelta y tres datos, ocho viajes en vez de catorce. En total, 8 · 5 + 4, que son 44.
+4. Sí, porque ya no escribe en ninguna celda con órdenes. El programa que sigue lo hace así, y declara `const` el array de las órdenes para que el compilador proteste si alguien intenta cambiarlas.
+
+<Codigo ejemplo="programa-almacenado/con-indice" archivo="con-indice.c" />
+
+<Salida ejemplo="programa-almacenado/con-indice" paso="ejecutar" />
+
+En cada vuelta sobran las tres órdenes que cambiaban la dirección y los tres datos que movían. A cambio hay un registro y un sumador más, y la suma de la dirección la hace un circuito que está siempre calculando.
+
+Se podría pedir más. Si X contara hacia atrás y JZ pudiera mirar a X, la lista no necesitaría un 0 al final y podría contener ceros. Las máquinas que vinieron después fueron añadiendo registros de este tipo, y el IBM 360 los juntó en un solo banco con los de hacer cuentas <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§3.2" />. Una parte de cada orden tuvo que decir entonces en qué registro mirar.
+
+</Solucion>
+
+</Ejercicio>

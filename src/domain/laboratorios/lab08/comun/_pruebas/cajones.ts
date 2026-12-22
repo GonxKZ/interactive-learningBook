@@ -1,6 +1,7 @@
 /**
  * Una estructura de juguete para probar lo que comparten las mesas: cuatro cajones de 64 bytes, uno por
- * línea. Abrir uno son dos pasos: leer la etiqueta y seguirla hasta el fondo del cajón.
+ * línea. Abrir uno son dos pasos: leer la etiqueta y seguirla hasta el fondo del cajón. La llave solo está
+ * puesta entre uno y otro.
  */
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Estructura } from '../marcha.ts';
@@ -64,15 +65,30 @@ export const motorDeCajones = crearMotor({
     rotular: ({ tipo }) => (tipo === 'etiqueta' ? 'Lee la etiqueta' : 'Mira el fondo'),
     contar: ({ tipo, cajon }) => ({
       texto: tipo === 'etiqueta' ? 'La etiqueta dice dónde mirar.' : 'Está abierto.',
-      piezas: [`cajon-${cajon}`],
+      piezas: [`cajon-${cajon}`, 'llave'],
     }),
     resolver: (cajon, resultado) => `El cajón ${cajon} está ${resultado}.`,
   },
   anatomia: {
     ocupa: () => [{ desde: BASE, bytes: CAJONES * 64 }],
     quienVive: (_, { desde }) => [`cajon-${(desde - BASE) / 64}`],
-    piezas: ({ datos }) => datos.map((_, cajon) => `cajon-${cajon}`),
+    piezas: ({ datos, enCurso }) => [
+      ...datos.map((_, cajon) => `cajon-${cajon}`),
+      ...(enCurso === null ? [] : ['llave']),
+    ],
     examinar: (marcha, id): PiezaViva | null => {
+      if (id === 'llave')
+        return marcha.enCurso === null
+          ? null
+          : {
+              id,
+              padre: null,
+              nombre: 'La llave',
+              valor: 'puesta',
+              explicacion: 'Se quita al acabar.',
+              partes: [],
+              relaciones: [],
+            };
       const cajon = Number(id.replace('cajon-', ''));
       const veces = marcha.datos[cajon];
       if (veces === undefined) return null;

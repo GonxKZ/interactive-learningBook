@@ -10,8 +10,13 @@ import type { BloqueLeido, Marca, Regla } from './regla.ts';
 const NUMERALES =
   'dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|cien|mil';
 const CANTIDADES = `un|una|${NUMERALES}|muchos|muchas|pocos|pocas|varios|varias|ningún|ninguna|\\d+`;
-/** «Dos archivos, un objeto»: el titular inglés con dos cantidades. */
-const MOLDE_INGLES = new RegExp(`^(?:${CANTIDADES})\\s+[^,]+,\\s+(?:${CANTIDADES})\\s+\\p{L}`, 'iu');
+/** Lo que sigue a «una» cuando reparte o enumera: «Dos raíces, una para cada mitad», «…, una detrás de otra». */
+const REPARTE = 'para|por|de|del|en|con|sin|a|al|detrás|tras|encima|dentro|junto|sobre|entre';
+/** «Dos archivos, un objeto»: el titular inglés con dos cantidades. Con una «o» o una «y» es una lista. */
+const MOLDE_INGLES = new RegExp(
+  `^(?:${CANTIDADES})\\s+[^,]+,\\s+(?:${CANTIDADES})\\s+(?!(?:${REPARTE})\\s)(?:(?!(?:o|u|y|e)\\s)\\p{L}+\\s*)+$`,
+  'iu',
+);
 const N_MANERAS = new RegExp(
   `^(?:${NUMERALES}|\\d+)\\s+(?:maneras|formas|modos|razones|claves|pasos|trucos|cosas|ideas|motivos)\\s+de(?![\\p{L}\\p{N}])`,
   'iu',

@@ -63,6 +63,22 @@ describe('títulos que se apoyan en un número', () => {
     ]);
   });
 
+  it('una lista o un reparto no son el titular inglés', () => {
+    const buenos = [
+      'Un número, un registro o un sitio de la memoria',
+      'Dos raíces, una para cada mitad',
+      'Cuatro lecturas, una detrás de otra',
+      'Dos hilos, un cerrojo y una espera',
+    ];
+    const relleno = Array.from({ length: 20 }, () => titulo(2, 'La fuga'));
+    expect(fragmentosDe(titularConNumero, ...buenos.map((texto) => titulo(2, texto)), ...relleno)).toEqual(
+      [],
+    );
+    expect(fragmentosDe(titularConNumero, titulo(2, 'Una instrucción, muchos datos'), ...relleno)).toEqual([
+      'Una instrucción, muchos datos',
+    ]);
+  });
+
   it('un número más adentro es un dato, o parte de un nombre', () => {
     expect(
       fragmentosDe(

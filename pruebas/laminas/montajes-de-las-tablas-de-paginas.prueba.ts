@@ -83,6 +83,26 @@ describe('los montajes de las tablas de páginas', () => {
     expect(enCadaPaso('los-permisos')).toEqual([22, 23, 24, 25, 26, 27]);
   });
 
+  it('la dirección, sus trozos y lo que hay al lado de cada tabla dicen lo que da la cuenta', () => {
+    const { solidos } = bajada.montaje(bajada.INICIAL);
+    const escrito = (id: string): readonly string[] =>
+      solidos.find((uno) => uno.id === id)?.impresos?.map(({ texto }) => texto) ?? [];
+    const [entera = ''] = escrito('direccion/entera');
+    const indice = (bit: number): string => String((BigInt(entera) >> BigInt(bit)) & 511n);
+    for (const [tabla, bit] of [
+      ['pml4', 39],
+      ['pdpt', 30],
+      ['pd', 21],
+      ['pt', 12],
+    ] as const) {
+      expect(escrito(`direccion/${tabla}`)).toEqual([indice(bit)]);
+      expect(escrito(`${tabla}/linea/rotulo`)[0]).toBe(`línea ${indice(bit)}`);
+    }
+    expect(escrito('direccion/byte')).toEqual([String(BigInt(entera) & 4095n)]);
+    const lleva = ['pml4', 'pdpt', 'pd', 'pt'].map((tabla) => escrito(`${tabla}/linea/rotulo`)[1]);
+    expect(lleva).toEqual(['0x4000', '0x2000', '0x7000', ...escrito('marco/nombre')]);
+  });
+
   it('la ficha dice en cada paso la dirección que se lee, y es la pieza de la que se habla', () => {
     const fichas = DE_LA_BAJADA.filter(({ paso }) => paso !== null).map((momento) => {
       const ficha = solido(bajada.montaje(momento), 'ficha');

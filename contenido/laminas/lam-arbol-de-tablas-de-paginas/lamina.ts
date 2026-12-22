@@ -32,7 +32,8 @@ interface Piso {
   readonly cita: string;
 }
 
-const PISOS: readonly [Piso, Piso, Piso, Piso] = [
+/** De aquí salen también los números del montaje. */
+export const PISOS: readonly [Piso, Piso, Piso, Piso] = [
   {
     id: 'pml4',
     siglas: 'PML4',

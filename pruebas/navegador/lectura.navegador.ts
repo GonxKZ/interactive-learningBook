@@ -287,6 +287,56 @@ test.describe('con el dedo', () => {
   });
 });
 
+test('deslizar en la última página lleva al capítulo siguiente', async ({ browser }) => {
+  const contexto = await browser.newContext({ hasTouch: true });
+  const page = await contexto.newPage();
+  await abrir(page, EN_TELEFONO, `${CAPITULO}#final`);
+  const chrome = await contexto.newCDPSession(page);
+  const tocar = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number): Promise<unknown> =>
+    chrome.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: 300 }] });
+  await tocar('touchStart', 300);
+  for (const x of [280, 240, 200, 150]) await tocar('touchMove', x);
+  await tocar('touchEnd');
+  await expect(page).toHaveURL(/\/libro\/hilos\/$/u);
+  await contexto.close();
+});
+
+test('si alguien pide esperar, varias pulsaciones seguidas levantan una sola hoja', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    document.querySelector('[data-libro]')?.addEventListener('libro:antes-de-pasar', (evento) => {
+      if (evento instanceof CustomEvent)
+        evento.detail.esperar(new Promise((listo) => setTimeout(listo, 200)));
+    });
+  });
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press('ArrowRight');
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+});
+
+test('un enlace del índice pasa la hoja y avisa antes', async ({ page }) => {
+  await abrir(page);
+  await page.evaluate(() => {
+    document.querySelector('[data-libro]')?.addEventListener('libro:antes-de-pasar', () => {
+      document.documentElement.toggleAttribute('data-avisado', true);
+    });
+  });
+  await page.locator('.portadilla__indice a').last().click();
+  await expect(hojaEnElAire(page)).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('data-avisado', '');
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(page.locator('.paginas > :focus')).toHaveCount(1);
+});
+
+test('en un navegador sin caretPositionFromPoint se pasa igual de página', async ({ page }) => {
+  await page.addInitScript(() => Reflect.deleteProperty(Document.prototype, 'caretPositionFromPoint'));
+  await abrir(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+  await expect(libro(page)).not.toHaveAttribute('data-pasando');
+});
+
 test('con movimiento reducido la página cambia sin doblarse', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrir(page);
@@ -320,7 +370,8 @@ for (const [nombre, ventana] of [
         const tramo = document.createRange();
         while (textos.nextNode() !== null) {
           const texto = textos.currentNode.textContent?.trim() ?? '';
-          if (texto === '') continue;
+          // La fórmula repetida para quien no ve la página está recortada: no se ve, y su final cae en otra.
+          if (texto === '' || textos.currentNode.parentElement?.closest('.katex-mathml') !== null) continue;
           tramo.selectNodeContents(textos.currentNode);
           for (const { left, top, width, height } of tramo.getClientRects())
             if (width > 1 && height > 1) lineas.push([texto.slice(0, 30), left - x, top - y]);
@@ -362,8 +413,12 @@ for (const [nombre, ventana] of [
             .filter(([, x]) => Math.floor(x / ancho) === cual)
             .map(([texto, x, y]): Linea => [texto, x - cual * ancho, y]);
           miradas.add(cual + 1);
-          for (const [texto] of [...faltan(buenas, suyas), ...faltan(suyas, buenas)])
-            distintas.push(`página ${cual + 2}: ${texto}`);
+          for (const [de, lineas] of [
+            ['en la página', faltan(buenas, suyas)],
+            ['en la copia', faltan(suyas, buenas)],
+          ] as const)
+            for (const [texto, x, y] of lineas)
+              distintas.push(`${cual + 2}, ${de}: «${texto}» en ${x.toFixed(1)}, ${y.toFixed(1)}`);
         }
         while (document.querySelector('.vuelo') !== null)
           await new Promise((listo) => requestAnimationFrame(listo));

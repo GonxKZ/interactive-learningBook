@@ -33,6 +33,8 @@ const ESPERA = 300;
 const ALCANZA = 0.3;
 /** Lo que tiene que estar quieto el dedo, en milisegundos, para que la hoja se suelte sin impulso. */
 const PARADA = 90;
+/** Lo que hay que llevar el dedo para salir del capítulo, en anchos de página. */
+const SALIR = 0.2;
 /** Lo que se mueve con el dedo por su cuenta. Un enlace no: deslizar desde él también pasa la página. */
 const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
@@ -167,7 +169,8 @@ export function abrirLibro(libro: HTMLElement): void {
     const x = marco.left + Number.parseFloat(estilo.paddingInlineStart) + 2;
     const y =
       marco.top + Number.parseFloat(estilo.paddingBlockStart) + Number.parseFloat(estilo.lineHeight) / 2;
-    const punto = document.caretPositionFromPoint(x, y);
+    // Safari no lo tuvo hasta la versión 26.2: sin él se recuerda el bloque, y no la línea.
+    const punto = 'caretPositionFromPoint' in document ? document.caretPositionFromPoint(x, y) : null;
     if (punto !== null && paginas.contains(punto.offsetNode) && punto.offsetNode !== paginas) {
       marca = { nodo: punto.offsetNode, lugar: punto.offset };
       return;
@@ -298,6 +301,10 @@ export function abrirLibro(libro: HTMLElement): void {
     requestAnimationFrame(pintar);
   }
 
+  /** Lo que se está esperando a que se recoja, y cuántas veces se ha pedido pasar: solo vale la última. */
+  let esperando: Promise<unknown> | null = null;
+  let peticion = 0;
+
   /** Avisa de que se va a pasar y, si alguien tiene algo levantado, le da un momento para recogerlo. */
   function pedirPaso(): Promise<unknown> | null {
     const esperas: Promise<unknown>[] = [];
@@ -316,8 +323,9 @@ export function abrirLibro(libro: HTMLElement): void {
 
   function irA(primera: number, agarre = 0.92): void {
     vuelo?.acabar(cumplida(vuelo));
+    peticion += 1;
+    const esta = peticion;
     if (primera === pagina) return;
-    const espera = pedirPaso();
     const salir = (): void => {
       if (quieto.matches) {
         quedarse(primera);
@@ -327,8 +335,15 @@ export function abrirLibro(libro: HTMLElement): void {
       vuelo.hoja.poner(vuelo.caida.avance);
       dejarCaer();
     };
-    if (espera === null) salir();
-    else void espera.then(salir);
+    esperando ??= pedirPaso();
+    if (esperando === null) {
+      salir();
+      return;
+    }
+    void esperando.then(() => {
+      esperando = null;
+      if (esta === peticion) salir();
+    });
   }
 
   function pasar(paso: Paso, agarre?: number): void {
@@ -346,6 +361,8 @@ export function abrirLibro(libro: HTMLElement): void {
   /** Cuándo se movió por última vez la hoja que se lleva con el dedo. */
   let movida = 0;
   let cogidaEn = 0;
+  /** En la última hoja, o en la primera hacia atrás: el capítulo al que se va y hasta dónde ha llegado el dedo. */
+  let fuera: { readonly otro: string; x: number } | null = null;
   /** Hasta dónde tendría que llegar la hoja para que su borde esté bajo el dedo. Con una página, se va por la izquierda. */
   const hastaElDedo = (x: number): number => {
     const { right, width } = hojasDelLibro.getBoundingClientRect();
@@ -354,8 +371,15 @@ export function abrirLibro(libro: HTMLElement): void {
   const conElDedo: QueHacer = {
     coger: (paso, { x, y, cuando }) => {
       const destino = moverse(paso, { pagina, total, hojas });
-      if (typeof destino === 'string') return false;
+      cogidaEn = x;
+      if (typeof destino === 'string') {
+        const otro = vecino(destino);
+        fuera = otro === null ? null : { otro, x };
+        return otro !== null;
+      }
       vuelo?.acabar(cumplida(vuelo));
+      // Lo que se hubiera pedido con las teclas y aún esperaba ya no vale.
+      peticion += 1;
       void pedirPaso();
       if (quieto.matches) {
         quedarse(destino);
@@ -365,10 +389,10 @@ export function abrirLibro(libro: HTMLElement): void {
       vuelo.cogida = true;
       // Un golpe muy rápido puede llegar en un solo aviso: su velocidad se cuenta desde que se posó el dedo.
       movida = cuando;
-      cogidaEn = x;
       return true;
     },
     llevar: (x, cuando) => {
+      if (fuera !== null) fuera.x = x;
       if (vuelo === null) return;
       // Cogida por mitad del texto, el borde de la hoja está lejos del dedo: lo alcanza en el primer tramo.
       const lejos = hastaElDedo(cogidaEn) - (vuelo.adelante ? 0 : 1);
@@ -381,12 +405,16 @@ export function abrirLibro(libro: HTMLElement): void {
       vuelo.hoja.poner(avance);
     },
     dejar: () => {
+      fuera = null;
       if (vuelo === null) return;
       vuelo.cogida = false;
       vuelo.meta = vuelo.adelante ? 0 : 1;
       dejarCaer();
     },
     soltar: (cuando) => {
+      const salida = fuera;
+      fuera = null;
+      if (salida !== null && Math.abs(salida.x - cogidaEn) > SALIR * ancho) location.assign(salida.otro);
       if (vuelo === null) return;
       const { avance } = vuelo.caida;
       // Si el dedo se ha parado antes de levantarse, no hay impulso.
@@ -439,6 +467,8 @@ export function abrirLibro(libro: HTMLElement): void {
   atenderMandos(libro, pasar);
 
   // — Lo que mueve el navegador por su cuenta: enlaces, búsqueda y foco ——————————————
+  /** Mientras el foco lo pone el libro: ya está yendo a esa página, y con su hoja. */
+  let enfocando = false;
   document.addEventListener('click', (evento) => {
     if (evento.defaultPrevented || evento.button !== 0 || evento.metaKey || evento.ctrlKey || evento.shiftKey)
       return;
@@ -448,15 +478,17 @@ export function abrirLibro(libro: HTMLElement): void {
     if (destino === null || suya === null) return;
     evento.preventDefault();
     history.pushState(null, '', `#${destino.id}`);
-    if (!destino.hasAttribute('tabindex')) destino.tabIndex = -1;
-    destino.focus({ preventScroll: true });
     irA(pliegoDe(suya, hojas));
+    if (!destino.hasAttribute('tabindex')) destino.tabIndex = -1;
+    enfocando = true;
+    destino.focus({ preventScroll: true });
+    enfocando = false;
   });
   window.addEventListener('popstate', () => {
     irA(pliegoDe(paginaDeLaDireccion() ?? 1, hojas));
   });
   paginas.addEventListener('focusin', ({ target }) => {
-    if (vuelo !== null || !(target instanceof HTMLElement) || target === paginas) return;
+    if (vuelo !== null || enfocando || !(target instanceof HTMLElement) || target === paginas) return;
     const suya = paginaDe(target);
     if (suya !== null && pliegoDe(suya, hojas) !== pagina) quedarse(pliegoDe(suya, hojas));
   });

@@ -7,7 +7,7 @@
       "id": "ejecutar",
       "titulo": "Compilar y ejecutar",
       "orden": "gcc -std=c23 -Wall -Wextra pide_menos.c -o pide_menos && ./pide_menos",
-      "espera": { "clase": "exito", "salida": { "contiene": "se copiarían 18446744073709551088 bytes" } }
+      "espera": { "clase": "exito", "salida": { "contiene": "leería 18446744073709551615" } }
     },
     {
       "id": "avisar",

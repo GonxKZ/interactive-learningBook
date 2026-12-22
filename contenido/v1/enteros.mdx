@@ -585,13 +585,13 @@ Para comparar `-1` con `0u`, C convierte −1 en `unsigned`. Los bits no cambian
 
 `unsigned short` se promociona a `int` y ya no hay mezcla. En la tercera línea manda `long`, porque con 64 bits puede guardar cualquier `unsigned int`. En Windows, donde `long` tiene 32, se aplicaría la cuarta regla y la línea acabaría en 0. GCC avisa de la primera con `-Wextra`. En C no basta con `-Wall`.
 
-Esta conversión ha abierto agujeros de seguridad. La función siguiente quiere copiar lo que le pidan con un tope de 1024 bytes, y calcula el menor de los dos números. Después guarda el resultado en un `size_t`, el tipo con el que `memcpy` recibe cuántos bytes copiar:
+Esta conversión ha abierto agujeros de seguridad. La función siguiente va a leer partículas de un archivo y tiene sitio para 300, así que se queda con el menor de dos números, las que le piden y las que caben. Después lo guarda en un `size_t`, el tipo con el que `fread` recibe cuántas tiene que leer:
 
 <Codigo ejemplo="enteros/pide-menos" archivo="pide_menos.c" resalta="7,8" />
 
 <Salida ejemplo="enteros/pide-menos" paso="ejecutar" />
 
-−528 es menor que 1024, así que pasa el tope sin problemas. Al convertirse en `size_t` se vuelve un número de veinte cifras. En FreeBSD, la función `getpeername` tenía un código parecido, y quien pasaba un tamaño negativo podía llevarse una copia de la memoria del sistema operativo <F id="cmu-15213-2015-02-bits-ints" en="págs. 67 a 69" />. Aquí tampoco avisan `-Wall` ni `-Wextra`. Hay que pedir `-Wsign-conversion`.
+Un −1 es lo que devuelven muchas funciones para decir que algo ha ido mal, y basta con que nadie lo compruebe para que acabe aquí. Es menor que 300, así que pasa el tope sin problemas, y al convertirse en `size_t` se vuelve un número de veinte cifras. En FreeBSD, la función `getpeername` tenía un código parecido, y quien pasaba un tamaño negativo podía llevarse una copia de la memoria del sistema operativo <F id="cmu-15213-2015-02-bits-ints" en="págs. 67 a 69" />. Aquí tampoco avisan `-Wall` ni `-Wextra`. Hay que pedir `-Wsign-conversion`.
 
 ## Lo que C no promete cuando un int se pasa
 

@@ -1,16 +1,16 @@
 #include <stddef.h>
 #include <stdio.h>
 
-#define TOPE 1024
+#define HUECOS 300
 
-void copiar(int pedidos) {
-    int cuantos = pedidos < TOPE ? pedidos : TOPE;
-    size_t n = cuantos;
-    printf("pide %5d, se copiarían %zu bytes\n", pedidos, n);
+void leer(int pedidas) {
+    int cuantas = pedidas < HUECOS ? pedidas : HUECOS;
+    size_t n = cuantas;
+    printf("pide %4d, leería %zu\n", pedidas, n);
 }
 
 int main(void) {
-    copiar(528);
-    copiar(5000);
-    copiar(-528);
+    leer(120);
+    leer(4000);
+    leer(-1);
 }

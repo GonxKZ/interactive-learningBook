@@ -173,7 +173,7 @@
   .caja-papel__nota {
     position: relative;
     display: grid;
-    grid-template: 1.5rem 1.5rem 1.5rem / 3rem repeat(var(--cuantas), minmax(0, 1fr));
+    grid-template: 1.5rem 1.5rem 1.5rem / 3.875rem repeat(var(--cuantas), minmax(0, 1fr));
     align-items: center;
     justify-items: start;
     padding-inline: var(--e2);

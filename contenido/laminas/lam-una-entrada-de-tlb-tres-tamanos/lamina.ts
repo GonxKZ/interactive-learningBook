@@ -256,9 +256,11 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Una traducción para un gibibyte entero.',
       porQue: 'La usan programas que ocupan decenas de gigas, como las bases de datos.',
-      detalle: ['En Zen 4 solo cabe en el primer nivel, y nunca en el segundo.'],
+      detalle: [
+        'En Zen 4 cabe en el primer nivel y no en el segundo. Si sale de allí, puede quedarse en la caché de 64 entradas que ayuda a recorrer las tablas.',
+      ],
       cifras: [{ nombre: 'Para cubrir 1 GiB', valor: '1 entrada', categoria: 'norma' }],
-      cita: { recurso: ZEN4, lugar: '§2.7.2' },
+      cita: { recurso: ZEN4, lugar: '§2.7.2 y §2.7.3' },
     },
     {
       id: 'memoria',

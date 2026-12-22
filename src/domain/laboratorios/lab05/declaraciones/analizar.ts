@@ -1,6 +1,7 @@
 /** La actividad en la que se ve trabajar al analizador: símbolos, árbol y frase, un paso cada vez. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { IdNodo, Nodo } from '../comun/arbol.ts';
 import { textoDe } from '../comun/frase.ts';
 import { bytesDe, escribirTipo } from '../comun/tipos.ts';
@@ -270,7 +271,7 @@ export function cifrasDe(tipo: Tipo): Pick<PiezaViva, 'cifras'> {
     cifras: [
       {
         nombre: '`sizeof`',
-        valor: bytes === 1 ? '1 byte' : `${bytes} bytes`,
+        valor: bytes === 1 ? '1 byte' : `${numeroEscrito(bytes)} bytes`,
         categoria: 'abi',
         matiz: 'En x86-64 con Linux',
         cita: conMiembro

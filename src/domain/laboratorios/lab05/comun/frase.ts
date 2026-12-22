@@ -5,6 +5,7 @@
  * analizador trabaja: cada trozo sabe qué nodo del árbol lo dice y en qué paso queda claro. Lo que se ve
  * de la frase en un paso es siempre el principio de la frase entera.
  */
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Analisis, ClaseDePaso } from './analizador.ts';
 import type { IdNodo } from './arbol.ts';
 import type {
@@ -351,7 +352,7 @@ function cuantos({ limite }: CapaArray, contado: boolean): string {
   if (limite === null) return `(${contado ? 'tan largo como su valor inicial' : 'sin decir de cuántos'}) de `;
   if (seDecideAlEjecutar(limite))
     return `de tamaño variable (\`${limite.variable === '*' ? '[*]' : limite.variable}\`) de `;
-  return typeof limite === 'number' ? `de ${limite} ` : `de \`${limite}\` `;
+  return typeof limite === 'number' ? `de ${numeroEscrito(limite)} ` : `de \`${limite}\` `;
 }
 
 function clausulasDe({ cv, referencia, noLanza, noexcept }: CapaFuncion, plural: boolean): string[] {

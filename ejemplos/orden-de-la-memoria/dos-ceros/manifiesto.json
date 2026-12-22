@@ -1,0 +1,154 @@
+{
+  "id": "orden-de-la-memoria/dos-ceros",
+  "titulo": "Dos hilos que escriben y miran",
+  "archivos": [
+    "dos-ceros.c",
+    "con-barrera.c",
+    "reenvio.c",
+    "aviso.c",
+    "del-futuro.c",
+    "misma-linea.c",
+    "misma-direccion.c",
+    "seq-cst.c",
+    "una-barrera.c",
+    "tornasol.h"
+  ],
+  "pasos": [
+    {
+      "id": "dos-ceros",
+      "titulo": "Cada hilo levanta su bandera y mira la del otro",
+      "orden": "gcc -std=c23 -Wall -O2 dos-ceros.c -o dos-ceros -pthread && ./dos-ceros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido en 1 de cada"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "con-barrera",
+      "titulo": "Lo mismo, con una barrera en cada hilo",
+      "orden": "gcc -std=c23 -Wall -O2 con-barrera.c -o con-barrera -pthread && ./con-barrera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha salido en ninguna"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "reenvio",
+      "titulo": "Cada hilo lee también lo que acaba de escribir",
+      "orden": "gcc -std=c23 -Wall -O2 reenvio.c -o reenvio -pthread && ./reenvio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido en 1 de cada"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Un dato y la bandera que avisa de que está",
+      "orden": "gcc -std=c23 -Wall -O2 aviso.c -o aviso -pthread && ./aviso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha salido en ninguna"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "del-futuro",
+      "titulo": "Leer un valor que todavía no se ha escrito",
+      "orden": "gcc -std=c23 -Wall -O2 del-futuro.c -o del-futuro -pthread && ./del-futuro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha salido en ninguna"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "misma-linea",
+      "titulo": "Las dos banderas en la misma línea",
+      "orden": "gcc -std=c23 -Wall -O2 misma-linea.c -o misma-linea -pthread && ./misma-linea",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido en 1 de cada"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "misma-direccion",
+      "titulo": "Dos lecturas seguidas de la misma variable",
+      "orden": "gcc -std=c23 -Wall -O2 misma-direccion.c -o misma-direccion -pthread && ./misma-direccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha salido en ninguna"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "seq-cst",
+      "titulo": "Sin decir ningún orden de memoria",
+      "orden": "gcc -std=c23 -Wall -O2 seq-cst.c -o seq-cst -pthread && ./seq-cst",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha salido en ninguna"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "una-barrera",
+      "titulo": "Con la barrera en un solo hilo",
+      "orden": "gcc -std=c23 -Wall -O2 una-barrera.c -o una-barrera -pthread && ./una-barrera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido en 1 de cada"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

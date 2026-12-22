@@ -1,0 +1,41 @@
+{
+  "id": "punteros-y-arrays/no-se-asigna",
+  "huella": "aa6ba7f26a1db9e23d36d9bc313239a428818230ab6e6704b67fa4c421333ca4",
+  "huellas": {
+    "manifiesto": "d2d6100e9fd3f35ffc7d223ff621afc8a8b8a12a80b8422b42faa080a8ff03c9",
+    "archivos": [
+      {
+        "nombre": "asigna.c",
+        "huella": "5f273b0bc1498234382de09ddacd81442f13c65ef0072de5b3d697c82c2e7b2d"
+      },
+      {
+        "nombre": "con-struct.c",
+        "huella": "2c4fb2952e9967e78545743faf94b8092d9e2d5e3acd24f5caa8888913225450"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:50.434Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -c asigna.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "asigna.c: In function ‘main’:\nasigna.c:5:5: error: assignment to expression with array type\n    5 |   b = a;\n      |     ^\nasigna.c:6:4: error: lvalue required as increment operand\n    6 |   a++;\n      |    ^~\n"
+    },
+    {
+      "id": "con-struct",
+      "orden": "gcc -std=c23 -Wall -Wextra con-struct.c -o con-struct && ./con-struct",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en borrar: 0, sizeof = 20\nen main:   1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "punteros-y-arrays/solapadas",
+  "huella": "5d3ad0790cd7bbe5b328a0f9c25a17e1b5004420130a6886e79cee50f202e890",
+  "huellas": {
+    "manifiesto": "1e4bd27f929394dc5bc92af6d8dca970708f9b89c438809e6f67acee6e2ec75b",
+    "archivos": [
+      {
+        "nombre": "copiar.c",
+        "huella": "9a23aa2c79bd2cf64aa8ea0d5f44fda69a3429e0b429f5cedeb3e93447014455"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "bf4dcdb5d3c5484c4986ed6612d28fb34e894fbca031233f8c79c055f951c095"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:01.705Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 main.c copiar.c -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aparte:  abcdefghijklmnopqrstuvwxyz\npisado:  aaaaaaaaaaaaaaaaaaaaavwxyz\nmemmove: aabcdefghijklmnopqrstvwxyz\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 main.c copiar.c -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aparte:  abcdefghijklmnopqrstuvwxyz\npisado:  aabcdefghijklmnopqrstvwxyz\nmemmove: aabcdefghijklmnopqrstvwxyz\n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables copiar.c -o - | grep -vE '^[[:space:]]+[.]|^[.]LF'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copiar:\n\ttest\trdx, rdx\n\tje\t.L1\n\tjmp\tmemcpy@PLT\n.L1:\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

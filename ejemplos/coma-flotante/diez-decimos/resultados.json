@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/diez-decimos",
+  "huella": "81d7dd0cb6bb5dd199ea4d97dc982de6fd66ef79e766d1af9f48723de96b060f",
+  "huellas": {
+    "manifiesto": "cf299596007d9f3c6fd606561a904b2e4f63b00ee3bd219af96a6f77bf22daf7",
+    "archivos": [
+      {
+        "nombre": "diez.c",
+        "huella": "45044d231452a4d14f7c2e6bcd2da1482188cd241b3864ee0d4b019167e43a38"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:10.835Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 diez.c -o diez && ./diez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.99999999999999989\nigual a 1: 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "enteros/mascaras",
+  "huella": "7c79b964f8b5bf96a8f101f147acfbd6d8f03e887cbe40c3166a1d297971109a",
+  "huellas": {
+    "manifiesto": "c2b3177ccc02b56a37fee70d441a9cb539e314a491c85e1eb0a6e4a188b1ed7a",
+    "archivos": [
+      {
+        "nombre": "mascaras.c",
+        "huella": "9c6c625d7a63f537a7faf18e19c68f1fb3e9e2e41be32adc5cc43d15a28bcf69"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:49.942Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mascaras.c -o mascaras && ./mascaras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar        110100100\n¿bit 7?           1\nenciende el 6     111100100\napaga el 2        111100000\ncambia el 7       101100000\n",
+      "errores": ""
+    },
+    {
+      "id": "permisos",
+      "orden": "touch nota.txt && chmod 644 nota.txt && stat -c '%A %a' nota.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-rw-r--r-- 644\n",
+      "errores": ""
+    }
+  ]
+}

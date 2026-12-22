@@ -21,6 +21,8 @@ export interface Pieza {
   readonly inicio: number;
   readonly negrita?: boolean;
   readonly cursiva?: boolean;
+  /** Va dentro de un `<T>` o de un `<Define>`: al tocarlo se abre la ficha de la palabra. */
+  readonly enlazada?: boolean;
 }
 
 /**
@@ -44,6 +46,11 @@ export interface Bloque {
   readonly nivel?: number;
   /** Los puntos de una misma lista, o las celdas de una misma tabla, comparten grupo. */
   readonly grupo?: number;
+  /**
+   * El párrafo va justo antes de algo que no es un párrafo, como un programa, una cita o una lista, y
+   * puede acabar en dos puntos, en coma o sin signo: «Lo compila con» y debajo la orden.
+   */
+  readonly presenta?: boolean;
 }
 
 /** Un comentario del archivo que habla con la revisión de estilo: `prosa-permite triada: …`. */

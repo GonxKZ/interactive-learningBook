@@ -1,0 +1,14 @@
+{
+  "id": "transistores-y-puertas/moore",
+  "titulo": "Cada cuánto se duplicaron los transistores de Intel",
+  "archivos": ["moore.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra moore.c -o moore -lm && ./moore",
+      "espera": { "clase": "exito", "salida": { "contiene": "duplicando cada 18 meses, en 2011 tocaban" } }
+    }
+  ],
+  "determinista": true
+}

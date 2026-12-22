@@ -1,0 +1,32 @@
+{
+  "id": "tiempo-real/planificar",
+  "titulo": "Dos reglas para repartir el procesador",
+  "archivos": [
+    "planificar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "A necesita 2 de cada 5 y B, 4 de cada 7",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 planificar.c -o planificar && ./planificar 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "A incumple 0 de 7, B 0 de 5"
+        }
+      }
+    },
+    {
+      "id": "sobrecarga",
+      "titulo": "A pasa a necesitar 3",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 planificar.c -o planificar && ./planificar 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "A incumple 2 de 7, B 2 de 5"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

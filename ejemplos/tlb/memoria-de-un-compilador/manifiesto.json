@@ -1,0 +1,21 @@
+{
+  "id": "tlb/memoria-de-un-compilador",
+  "titulo": "Cuánta memoria ocupa GCC para compilar un programa de una línea",
+  "archivos": [
+    "hola.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar midiendo la memoria",
+      "orden": "/usr/bin/time -f \"GCC ha llegado a ocupar %M KiB\" gcc -O2 hola.c -o hola && ./hola",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,55 @@
+{
+  "id": "pedir-y-devolver-memoria/sin-tocar",
+  "titulo": "`malloc` da mucha más memoria de la que hay",
+  "archivos": [
+    "cuanta.c",
+    "de-una-vez.c"
+  ],
+  "pasos": [
+    {
+      "id": "maquina",
+      "titulo": "La memoria que tiene la máquina",
+      "orden": "awk '/MemTotal/ { printf \"%d GiB\\n\", $2 / 1048576 }' /proc/meminfo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GiB"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Pedir hasta que diga que no",
+      "orden": "gcc -std=c23 -Wall -Wextra cuanta.c -o cuanta && ./cuanta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "127 TiB"
+        }
+      }
+    },
+    {
+      "id": "de-una-vez",
+      "titulo": "Pedir 1 TiB de una vez",
+      "orden": "gcc -std=c23 -Wall -Wextra de-una-vez.c -o de-una-vez && ./de-una-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 TiB de una vez: no"
+        }
+      }
+    },
+    {
+      "id": "con-limite",
+      "titulo": "Con un límite de memoria puesto desde fuera",
+      "orden": "(ulimit -v 1000000; ./cuanta)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 TiB"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

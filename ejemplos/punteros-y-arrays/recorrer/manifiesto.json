@@ -1,0 +1,24 @@
+{
+  "id": "punteros-y-arrays/recorrer",
+  "titulo": "Un puntero recorre el array y se para una casilla más allá del último",
+  "archivos": ["recorrer.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra recorrer.c -o recorrer && ./recorrer",
+      "espera": { "clase": "exito", "salida": { "contiene": "suma 27" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 recorrer.c -o recorrer",
+    "programa": "./recorrer",
+    "comentarios": [
+      { "en": "int *fin = casillas + 5;", "texto": "`fin` guarda la dirección que sigue al último elemento. Nadie la va a leer. Solo dice dónde parar." },
+      { "en": "p != fin", "texto": "Cada `p++` suma 4 a la dirección, que es lo que mide un `int`. Cuando `p` y `fin` guardan lo mismo, el bucle acaba." },
+      { "en": "suma += *p;", "texto": "`*p` es el elemento al que apunta `p` ahora." }
+    ]
+  }
+}

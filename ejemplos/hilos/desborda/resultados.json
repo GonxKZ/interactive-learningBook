@@ -1,0 +1,29 @@
+{
+  "id": "hilos/desborda",
+  "huella": "58ea80a7de22905b980ada393846bffbb65e090c819a1dbb8701b4f0b9d6393c",
+  "huellas": {
+    "manifiesto": "0b488bc5ddea642763fd0ae0318fee5abeae2754df04abe1db1ca09e3b27d17a",
+    "archivos": [
+      {
+        "nombre": "desborda.c",
+        "huella": "44508564379a40ab8c27b746f85f5ffbc1df48cb6c9e40fbe836db171b937ba7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:46:04.843Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra desborda.c -o desborda && ./desborda",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "main sigue bien\n",
+      "errores": ""
+    }
+  ]
+}

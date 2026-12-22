@@ -1,0 +1,37 @@
+{
+  "id": "coste-y-complejidad/cronometro",
+  "huella": "63a0ad27a1d77b99548094f99e7f12ded69fd39ce2eacf643fb154af4e270daf",
+  "huellas": {
+    "manifiesto": "cb6a8438db9f7f28405f94dcaa0b731eb095dfa5216911ebd388f9738501af37",
+    "archivos": [
+      {
+        "nombre": "cronometro.c",
+        "huella": "3c2df0ff6f17c36c815632c1362a4d86f95a8cc96c2cc1b33c98b0141606077a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:12.337Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "optimizado",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 cronometro.c -o cronometro && ./cronometro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fib(36) = 14930352 en 0.10 s\nfib(38) = 39088169 en 0.32 s\nfib(40) = 102334155 en 0.77 s\nfib(42) = 267914296 en 1.88 s\nfib(44) = 701408733 en 4.88 s\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 cronometro.c -o cronometro && ./cronometro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fib(36) = 14930352 en 0.27 s\nfib(38) = 39088169 en 0.67 s\nfib(40) = 102334155 en 2.03 s\nfib(42) = 267914296 en 5.21 s\nfib(44) = 701408733 en 13.03 s\n",
+      "errores": ""
+    }
+  ]
+}

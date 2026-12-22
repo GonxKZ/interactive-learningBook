@@ -1,0 +1,29 @@
+{
+  "id": "sobrevivir-a-un-apagon/un-bit",
+  "huella": "aeaf180a30789cf916eaf5d49d1a68a1f81ae14b807fc7335e3d10e6903358fe",
+  "huellas": {
+    "manifiesto": "9be28e2ee98cdc41728f21c24c6f6064be3d4678d5e06f3e209e2109fa4b2d86",
+    "archivos": [
+      {
+        "nombre": "estropear.sh",
+        "huella": "a15ea1cbeeeaa25fc0b3967dd1273f51e94ac567671ba2708525aea0ca6b5996"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:29.331Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash estropear.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saldo de Ana: 1000 euros\nhuella antes:   cc3a375e98193a90\ne2fsck termina con 0: disco.img: 13/4096 files (7.7% non-contiguous), 1324/4096 blocks\nsaldo de Ana: 9000 euros\nhuella después: 63fab9818affe7ad\n",
+      "errores": ""
+    }
+  ]
+}

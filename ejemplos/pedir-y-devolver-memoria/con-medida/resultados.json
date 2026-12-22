@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/con-medida",
+  "huella": "a271683e4c2ae80bffd438f77a4ee8aa44b58565208ed73f02dc46a7bfb27381",
+  "huellas": {
+    "manifiesto": "a0321d4d034b056ae5d3029df8b8969ff04c2a70fa2ef9fb65fd88513177f120",
+    "archivos": [
+      {
+        "nombre": "con-medida.c",
+        "huella": "bbd8dfe091cb9c5ee7ac048c83593568b308b4f7c9aa7f29cf2d9637ae11b07a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:53:16.730Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra con-medida.c -o con-medida && ./con-medida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "liberado\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "fuera-de-orden/lo-primero-que-se-acaba",
+  "huella": "642555e48040e5325a1729f119c54e59b3123e31f3c2331f85d2c86899c9dcdd",
+  "huellas": {
+    "manifiesto": "3a777a0f67866593ce4d33ca49627c697b501ef87bc33158a8c263536480394a",
+    "archivos": [
+      {
+        "nombre": "relleno.s",
+        "huella": "a32c747d29ed47599d5bbbe1ac3e91813e01fdebd711156c3d7050172aef828e"
+      },
+      {
+        "nombre": "relleno.c",
+        "huella": "8ffd0dfe3b545e42c4bc1c9dd59d5e186fad3db3a43b0da62f3715b5b70826f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:25:55.980Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 relleno.c relleno.s -o relleno && ./relleno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por vuelta\ninstrucciones   xor a cero   escribe un registro   espera el dato   escribe en memoria\n           40          284                   285              290                  307\n           60          285                   289              299                  298\n           80          290                   302              302                  550\n          100          295                   302              545                  560\n          180          304                   336              562                  600\n          200          307                   550              567                  610\n          300          334                   576              591                  660\n          320          559                   587              605                  721\n",
+      "errores": ""
+    }
+  ]
+}

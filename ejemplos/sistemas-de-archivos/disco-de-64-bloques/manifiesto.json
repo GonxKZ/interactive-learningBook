@@ -1,0 +1,166 @@
+{
+  "id": "sistemas-de-archivos/disco-de-64-bloques",
+  "titulo": "Un disco de 64 bloques metido en un archivo",
+  "archivos": [
+    "fabricar.sh",
+    "camino.c"
+  ],
+  "pasos": [
+    {
+      "id": "fabricar",
+      "titulo": "Fabricar el disco",
+      "orden": "bash fabricar.sh && ls -l disco.img | cut -d' ' -f5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "262144"
+        }
+      }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Dónde está cada cosa",
+      "orden": "grep -abo -e nota.txt -e hola disco.img",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "49152:hola"
+        }
+      }
+    },
+    {
+      "id": "disposicion",
+      "titulo": "Qué hay en cada bloque",
+      "orden": "dumpe2fs disco.img 2>/dev/null | tail -n 9",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Inode table at 4-5"
+        }
+      }
+    },
+    {
+      "id": "superbloque",
+      "titulo": "El superbloque, por encima",
+      "orden": "dumpe2fs -h disco.img 2>/dev/null | grep -E 'magic|^Inode count|^Block count|^Free|^Block size|^Inode size'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0xEF53"
+        }
+      }
+    },
+    {
+      "id": "inodo",
+      "titulo": "Los 256 bytes del inodo 13",
+      "orden": "od -A d -t x1 -j $((4 * 4096 + 12 * 256)) -N 64 disco.img",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0019456"
+        }
+      }
+    },
+    {
+      "id": "directorio",
+      "titulo": "Los primeros bytes del directorio apuntes",
+      "orden": "od -A d -t x1z -j $((11 * 4096)) -N 64 disco.img",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nota.txt"
+        }
+      }
+    },
+    {
+      "id": "camino",
+      "titulo": "Del nombre al byte",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 camino.c -o camino && ./camino apuntes nota.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el primer byte está en 49152 y es 'h'"
+        }
+      }
+    },
+    {
+      "id": "camino-de-numeros",
+      "titulo": "Con el otro archivo",
+      "orden": "./camino apuntes numeros.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "numeros.txt es el inodo 14"
+        }
+      }
+    },
+    {
+      "id": "no-existe",
+      "titulo": "Con un nombre que no está",
+      "orden": "./camino apuntes carta.txt",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "carta.txt no está"
+        }
+      }
+    },
+    {
+      "id": "numeros",
+      "titulo": "Los punteros de un archivo de 17 bloques",
+      "orden": "debugfs -R 'stat /apuntes/numeros.txt' disco.img 2>/dev/null | tail -n 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(IND):25"
+        }
+      }
+    },
+    {
+      "id": "indirecto",
+      "titulo": "El bloque de punteros",
+      "orden": "od -A d -t u4 -j $((25 * 4096)) -N 32 disco.img",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "26"
+        }
+      }
+    },
+    {
+      "id": "huella",
+      "titulo": "La huella del disco entero",
+      "orden": "sha256sum disco.img",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^[0-9a-f]{64}  disco.img$"
+        }
+      }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Borrar la nota y mirar el directorio otra vez",
+      "orden": "cp disco.img borrado.img && debugfs -w -R 'rm /apuntes/nota.txt' borrado.img 2>/dev/null; od -A d -t x1z -j $((11 * 4096)) -N 64 borrado.img",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0045072 1c 00"
+        }
+      }
+    },
+    {
+      "id": "sigue-ahi",
+      "titulo": "Buscar lo borrado",
+      "orden": "grep -abo -e nota.txt -e hola borrado.img",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "49152:hola"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,44 @@
+{
+  "id": "paginas-enormes/la-primera-escritura",
+  "titulo": "Lo que espera cada primera escritura",
+  "archivos": [
+    "esperas.c"
+  ],
+  "pasos": [
+    {
+      "id": "huecos",
+      "titulo": "Mirar cuántos bloques libres hay de cada tamaño",
+      "orden": "cat /proc/buddyinfo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Normal"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra esperas.c -o esperas && ./esperas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "512 fallos"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ejecutar",
+    "pregunta": "¿Cuánto espera un programa en cada primera escritura?",
+    "magnitud": "espera por fallo",
+    "unidad": "µs",
+    "variable": "tamaño de página",
+    "amenazas": [
+      "La máquina estaba compartida: parte de las esperas largas son turnos que el sistema dio a otros programas.",
+      "El contador compact_stall es de todo el sistema, así que puede contar compactaciones que provocaron otros.",
+      "Lo fragmentada que esté la memoria cambia de un momento a otro, y con ella el resultado de la primera vuelta."
+    ]
+  }
+}

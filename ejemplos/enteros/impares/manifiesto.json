@@ -1,0 +1,20 @@
+{
+  "id": "enteros/impares",
+  "titulo": "Contar impares con el resto de dividir entre dos",
+  "archivos": ["impares.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra impares.c -o impares && ./impares",
+      "espera": { "clase": "exito", "salida": { "contiene": "impares entre -3 y 3: 2" } }
+    },
+    {
+      "id": "python",
+      "titulo": "La misma división en Python",
+      "orden": "python3 -c 'print(-7 // 2, -7 % 2)'",
+      "espera": { "clase": "exito", "salida": { "contiene": "-4 1" } }
+    }
+  ],
+  "determinista": true
+}

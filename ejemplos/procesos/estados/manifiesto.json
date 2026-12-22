@@ -1,0 +1,14 @@
+{
+  "id": "procesos/estados",
+  "titulo": "El estado de cuatro hijos, visto en /proc",
+  "archivos": ["estados.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los cuatro en el mismo procesador",
+      "orden": "gcc -std=gnu23 -Wall -Wextra estados.c -o estados && taskset -c 0 ./estados",
+      "espera": { "clase": "exito", "salida": { "patron": "R \\(running\\)\\n.*R \\(running\\)\\n.*S \\(sleeping\\)\\n.*Z \\(zombie\\)" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,10 +1,10 @@
 ---
 /**
- * Un ejercicio: el enunciado, las pistas de una en una, un sitio para escribir la respuesta y la solución.
+ * Un ejercicio impreso: el enunciado, unas líneas para escribir a lápiz y, tapadas con papel, las pistas y
+ * la solución. Todo tiene ya su sitio en la página, así que levantar una solapa no mueve nada.
  *
- * Nada se destripa. La segunda pista no aparece hasta abrir la primera, y su rótulo solo dice cuántas hay.
- * Eso lo hace la hoja de estilos, así que sin JavaScript funciona igual. Con él, además, lo que el lector
- * escribe y si le salió se guardan en su navegador.
+ * Sin JavaScript funciona igual, menos escribir. Con él, lo que el lector escribe y si le salió se guardan
+ * en su navegador.
  *
  * Es un grupo y no una sección por lo mismo que `<Predice>`: un capítulo tiene muchos, y cada sección con
  * nombre es una parada más para quien se mueve de región en región con un lector de pantalla.
@@ -12,8 +12,10 @@
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { alcanceDe } from './alcance.ts';
-import { comprobarEjercicio, esClaseDeEjercicio, ordenDePista, TIPOS_DE_EJERCICIO } from './ejercicios.ts';
+import { comprobarEjercicio, esClaseDeEjercicio, rotuloDePista, TIPOS_DE_EJERCICIO } from './ejercicios.ts';
 import type { ClaseDeEjercicio } from './ejercicios.ts';
+import Casilla from './papel/Casilla.astro';
+import Solapa from './papel/Solapa.astro';
 import { separarPiezas } from './piezas.ts';
 
 interface Props {
@@ -46,62 +48,58 @@ const solucion = separado.piezas.find(({ clase }) => clase === 'solucion');
     aria-labelledby={`${ancla}-titulo`}
   >
     <div class="ed-ejercicio-cabecera">
-      <h3 class="ed-ejercicio-titulo" id={`${ancla}-titulo`}>
-        {titulo}
-      </h3>
       <p class="ed-ejercicio-tipo">
         {rotulo}
         <span class="ed-ejercicio-estado" data-estado></span>
       </p>
+      <h3 class="ed-ejercicio-titulo" id={`${ancla}-titulo`}>
+        {titulo}
+      </h3>
     </div>
     <div class="ed-ejercicio-enunciado" set:html={separado.antes} />
-    <div class="ed-pasos">
-      {pistas.map((pista, lugar) => (
-        <details class="ed-paso ed-pista">
-          <summary>
-            <span>{ordenDePista(lugar, pistas.length)}</span>
-          </summary>
-          <div class="ed-paso-cuerpo" set:html={pista.contenido} />
-        </details>
-      ))}
-      <div class="ed-respuesta">
-        <label class="ed-respuesta-rotulo" for={`${ancla}-respuesta`}>
-          Tu respuesta
-        </label>
-        <p class="ed-respuesta-ayuda" id={`${ancla}-ayuda`}>
-          {invita}. Lo que escribas se queda en este navegador.
-        </p>
-        <textarea
-          class="ed-respuesta-texto"
-          id={`${ancla}-respuesta`}
-          aria-describedby={`${ancla}-ayuda`}
-          rows="3"
-          autocomplete="off"
-          spellcheck={tipo === 'codigo' ? 'false' : 'true'}
-          data-respuesta
-          disabled
-        ></textarea>
-      </div>
-      {solucion !== undefined && (
-        <details class="ed-paso ed-solucion" data-solucion>
-          <summary>
-            <span>La solución</span>
-          </summary>
-          <div class="ed-paso-cuerpo">
-            <Fragment set:html={solucion.contenido} />
-            <fieldset class="ed-veredicto" data-veredicto disabled>
-              <legend>¿Te había salido?</legend>
-              <button type="button" class="ed-veredicto-boton" aria-pressed="false" data-resuelto="true">
-                Sí
-              </button>
-              <button type="button" class="ed-veredicto-boton" aria-pressed="false" data-resuelto="false">
-                Todavía no
-              </button>
-            </fieldset>
-          </div>
-        </details>
-      )}
+    <div class="ed-respuesta">
+      <label class="ed-respuesta-rotulo" for={`${ancla}-respuesta`}>
+        Tu respuesta
+      </label>
+      <textarea
+        class="ed-respuesta-texto"
+        id={`${ancla}-respuesta`}
+        aria-describedby={`${ancla}-ayuda`}
+        rows="3"
+        autocomplete="off"
+        spellcheck={tipo === 'codigo' ? 'false' : 'true'}
+        data-respuesta
+        disabled
+      ></textarea>
+      <p class="ed-respuesta-ayuda" id={`${ancla}-ayuda`}>
+        {invita}. Lo que escribas se queda en este navegador.
+      </p>
     </div>
+    {pistas.length > 0 && (
+      <div class="ed-pistas">
+        {pistas.map((pista, lugar) => (
+          <Solapa rotulo={rotuloDePista(lugar, pistas.length)} corta class="ed-pista">
+            <Fragment set:html={pista.contenido} />
+          </Solapa>
+        ))}
+      </div>
+    )}
+    {solucion !== undefined && (
+      <Solapa rotulo="La solución" class="ed-solucion" data-solucion>
+        <Fragment set:html={solucion.contenido} />
+        <fieldset class="ed-veredicto" data-veredicto disabled>
+          <legend>¿Te había salido?</legend>
+          <button type="button" class="ed-marcable" aria-pressed="false" data-resuelto="true">
+            <Casilla de={`${elemento}/si`} />
+            <span>Sí</span>
+          </button>
+          <button type="button" class="ed-marcable" aria-pressed="false" data-resuelto="false">
+            <Casilla de={`${elemento}/no`} />
+            <span>Todavía no</span>
+          </button>
+        </fieldset>
+      </Solapa>
+    )}
   </div>
 </ed-ejercicio>
 

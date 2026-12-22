@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/capas",
+  "titulo": "Un asignador montado con dos capas",
+  "archivos": [
+    "capas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mil peticiones de 48 bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 capas.cpp -o capas && ./capas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 peticiones, 1 llegan a malloc"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

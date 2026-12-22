@@ -1,0 +1,29 @@
+{
+  "id": "hilos/ping-pong",
+  "huella": "8c582a060652e115ce9ac979421c434758dd9f959b8b07be5d372678a358a2e6",
+  "huellas": {
+    "manifiesto": "1dd93e2d9d5428eea40dd8b7834ad82e2e59278f6874a86188971741fea727a8",
+    "archivos": [
+      {
+        "nombre": "pingpong.c",
+        "huella": "33d3065fb1a8edc999f85383608b980f272926cecb4ca0a33ba49055d1d5efa0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:28:43.399Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 pingpong.c -o pingpong && ./pingpong",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ida y vuelta entre dos hilos, con un futex  16702 ns\n",
+      "errores": ""
+    }
+  ]
+}

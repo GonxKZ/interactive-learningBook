@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/una-hora",
+  "titulo": "Hasta qué tamaño se llega en una hora",
+  "archivos": [
+    "una-hora.c"
+  ],
+  "pasos": [
+    {
+      "id": "calcular",
+      "titulo": "Compilar y calcular",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 una-hora.c -o una-hora -lm && ./una-hora",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^2\\^n +41 +51$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "planificacion/mudanza",
+  "huella": "25e4ab5c0153e398263dec0a1ac80124dc3474c0078f1ede7a6641338edfe36c",
+  "huellas": {
+    "manifiesto": "4c5c8ac671105ca3180fc9882f11cd041e79b1f78e0b69a7d881fe26522fe56c",
+    "archivos": [
+      {
+        "nombre": "mudanza.c",
+        "huella": "7254034cbea2fc9e94dedfcf0cac283a5399c1c0306e60447ca3117fae4f36b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:42:14.765Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 mudanza.c -o mudanza && ./mudanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién llegado:   556 us\notra vez:         303 us\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "llamadas-y-pila/marco",
+  "titulo": "Lo que guarda una función que llama a otra",
+  "archivos": [
+    "marco.c",
+    "locales.c"
+  ],
+  "pasos": [
+    {
+      "id": "registros",
+      "titulo": "Con dos registros guardados",
+      "orden": "gcc -std=c23 -Og -fcf-protection=none -c marco.c -o marco.o && llvm-objdump -d --no-show-raw-insn marco.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pushq"
+        }
+      }
+    },
+    {
+      "id": "sin-marco",
+      "titulo": "Una variable local, sin puntero de marco",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -fno-stack-protector -c locales.c -o sin.o && llvm-objdump -d --no-show-raw-insn sin.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "subq"
+        }
+      }
+    },
+    {
+      "id": "con-marco",
+      "titulo": "Lo mismo, con puntero de marco",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -fno-stack-protector -fno-omit-frame-pointer -c locales.c -o con.o && llvm-objdump -d --no-show-raw-insn con.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "%rbp"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,20 @@
+{
+  "id": "procesos/cinco-senales",
+  "titulo": "Cinco avisos iguales a un proceso parado",
+  "archivos": ["cuenta.c", "seguidas.sh", "espaciadas.sh"],
+  "pasos": [
+    {
+      "id": "espaciadas",
+      "titulo": "Cinco señales, con una pausa entre una y otra",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuenta.c -o cuenta && bash espaciadas.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "manejador: 5" } }
+    },
+    {
+      "id": "seguidas",
+      "titulo": "Cinco señales mientras está parado",
+      "orden": "bash seguidas.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "manejador: 1" } }
+    }
+  ],
+  "determinista": true
+}

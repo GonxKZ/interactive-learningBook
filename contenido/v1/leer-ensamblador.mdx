@@ -260,7 +260,7 @@ Las letras son las iniciales de *less* y *greater* para los números con signo, 
   <Opcion correcta>`jg` no salta y `ja` sí</Opcion>
   <Opcion>`jg` salta y `ja` no</Opcion>
   <Respuesta>
-  Con signo, −1 es menor que 1 y `jg` no salta. Sin signo, esos 64 unos son 18 446 744 073 709 551 615, bastante más que 1, y `ja` salta. El registro es el mismo y la comparación también. El tipo de la variable ha acabado en la letra del salto.
+  Con signo, −1 es menor que 1 y `jg` no salta. Sin signo, esos 64 unos son 18 446 744 073 709 551 615, bastante más que 1, y `ja` salta. El registro es el mismo y la comparación también. El tipo de la variable ha acabado en la letra del salto.
   </Respuesta>
 </Predice>
 
@@ -424,7 +424,7 @@ Los ocho primeros bytes son otra cosa. Desde `402008` están las direcciones, co
 
 Mira otra vez la única comparación, `cmpl $0x7, %edi` y `ja`. `orden` es un `int`, con signo, y aun así el salto es el de los números sin signo. Es un truco. Si `orden` fuera −3, leído sin signo sería un número enorme, mayor que 7, y saltaría al `default` como los demás que se salen. Con una comparación se comprueban las dos puntas. El manual de RISC-V propone lo mismo para vigilar los límites de un array <F id="riscv-2026-isa-spec" en="§2.1.5.2" />.
 
-Una tabla solo compensa si los casos están juntos. Con los casos 1, 40, 900, 5000 y 70 000 haría falta una de setenta mil direcciones, casi todas repetidas, y el compilador vuelve a las comparaciones:
+Una tabla solo compensa si los casos están juntos. Con los casos 1, 40, 900, 5000 y 70 000 haría falta una de setenta mil direcciones, casi todas repetidas, y el compilador vuelve a las comparaciones:
 
 <Salida ejemplo="leer-ensamblador/tabla-de-saltos" paso="salteado" />
 

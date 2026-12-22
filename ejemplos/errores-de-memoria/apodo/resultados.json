@@ -1,0 +1,102 @@
+{
+  "id": "errores-de-memoria/apodo",
+  "huella": "bdc8d2ec407377fed3951862882b419f2ab12ddf98b4c1c8bef317dfdce616a8",
+  "huellas": {
+    "manifiesto": "e07d485cd8f82d675ede8cb2a6a38fc0d4abe8c6e4c1cfee585687ca570ae5f5",
+    "archivos": [
+      {
+        "nombre": "apodo.c",
+        "huella": "daeac3c0479ea0ccb5c96cb3d3d27978ad1bbbd723b2fecdd298542691a9c681"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:33:41.205Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corto",
+      "orden": "gcc -std=c23 -Wall apodo.c -o apodo && ./apodo \"Rey de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "veinticuatro",
+      "orden": "./apodo \"Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "free(): invalid size\n"
+    },
+    {
+      "id": "veinticinco",
+      "orden": "./apodo \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "veintisiete",
+      "orden": "./apodo \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "munmap_chunk(): invalid pointer\n"
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 apodo.c -o rapido && ./rapido \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** buffer overflow detected ***: terminated\n"
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 apodo.c -o rapido && ./rapido \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-letras",
+      "orden": "for letra in a b d; do ./apodo $(printf \"$letra%.0s\" {1..31}); echo \"con la $letra termina con $?\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con la a termina con 134\ncon la b termina con 134\ncon la d termina con 139\n",
+      "errores": "double free or corruption (out)\nbash: line 1: ‹pid› Aborted ./apodo $(printf \"$letra%.0s\" {1..31})\nmunmap_chunk(): invalid pointer\nbash: line 1: ‹pid› Aborted ./apodo $(printf \"$letra%.0s\" {1..31})\nbash: line 1: ‹pid› Segmentation fault ./apodo $(printf \"$letra%.0s\" {1..31})\n"
+    },
+    {
+      "id": "admiracion",
+      "orden": "./apodo \"Reina de los Siete Mares!\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ficha guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-admiraciones",
+      "orden": "./apodo \"Reina de los Siete Mares!!\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "double free or corruption (!prev)\n"
+    },
+    {
+      "id": "analizador",
+      "orden": "gcc -std=c23 -Wall -Wextra -fanalyzer -c apodo.c -o analizado.o 2>&1 | grep -o 'Wanalyzer-[a-z-]*' | sort -u; true",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Wanalyzer-possible-null-argument\n",
+      "errores": ""
+    }
+  ]
+}

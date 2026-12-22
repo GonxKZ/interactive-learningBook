@@ -1,0 +1,32 @@
+{
+  "id": "fuera-de-orden/acumuladores",
+  "titulo": "Sumar mil números con uno, dos, cuatro y ocho acumuladores",
+  "archivos": [
+    "sumar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar sin que el compilador reordene nada",
+      "orden": "gcc -std=gnu23 -Wall -O2 -fno-tree-vectorize sumar.c -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con 1: .*\\ncon 2: (1\\.9|2\\.0) veces .*\\ncon 4: (3\\.[789]|4\\.0) veces .*\\ncon 8: [56]\\.\\d veces"
+        }
+      }
+    },
+    {
+      "id": "reordenar",
+      "titulo": "Dejar que GCC reordene las sumas",
+      "orden": "gcc -std=gnu23 -Wall -O3 -ffast-math sumar.c -o sumar && ./sumar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con 1: "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

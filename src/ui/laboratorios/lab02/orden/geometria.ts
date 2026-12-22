@@ -259,3 +259,11 @@ export function viajesDe(anterior: Estado, estado: Estado): readonly Viaje[] {
   }));
   return [...primeros, ...fichas, ...enMemoria];
 }
+
+/** Cuándo le llega a cada pieza lo último que recibe en este paso. */
+export function llegadasDe(viajes: readonly Viaje[]): ReadonlyMap<string, number> {
+  const llegadas = new Map<string, number>();
+  for (const { hacia, tramo = [0, 0.9] } of viajes)
+    llegadas.set(hacia, Math.max(tramo[1], llegadas.get(hacia) ?? 0));
+  return llegadas;
+}

@@ -89,6 +89,24 @@
   }
 
   /* Cada registro, al lado de la instrucción que lo llena. */
+  .ord-sitio {
+    position: relative;
+  }
+
+  /* Lo de antes tapa a lo nuevo hasta que llega lo que viaja. Con el paso acabado no se ve nunca. */
+  .ord-antes {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    background: var(--papel);
+    opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+    pointer-events: none;
+  }
+
+  .ord-variable > .ord-antes {
+    background: var(--papel-hundido);
+  }
+
   .ord-programa {
     display: grid;
     grid-template-columns: minmax(0, max-content) max-content;
@@ -163,10 +181,6 @@
 
   .ord-instruccion[data-hecha] .ord-liston__brazo {
     rotate: -58deg;
-  }
-
-  .ord-instruccion[data-recien] .ord-liston__brazo {
-    rotate: calc(var(--parte) * -58deg);
   }
 
   /* La ventanilla de un registro. */
@@ -266,6 +280,11 @@
     white-space: nowrap;
   }
 
+  /* Una escritura nueva no está en su sitio hasta que llega. */
+  .ord-cuartilla[data-nueva] {
+    clip-path: inset(0 calc((1 - var(--llega)) * 100%) 0 0);
+  }
+
   .ord-cuartilla small {
     font-size: 1em;
     word-spacing: normal;
@@ -313,6 +332,7 @@
   }
 
   .ord-hoja {
+    position: relative;
     display: grid;
     grid-template-columns: 1.45em minmax(0, 1fr);
     block-size: 1.7em;
@@ -394,6 +414,7 @@
   }
 
   .ord-variable {
+    position: relative;
     display: grid;
     min-inline-size: 0;
   }
@@ -415,12 +436,12 @@
     background: radial-gradient(circle at 35% 35%, var(--acento-suave) 0 18%, var(--acento) 22%);
   }
 
-  .ord-variable[data-atrasada] .ord-valor {
+  .ord-valor[data-atrasada] {
     border-style: dashed;
     border-color: var(--tinta-secundaria);
   }
 
-  .ord-variable[data-atrasada] b {
+  .ord-valor[data-atrasada] b {
     font-weight: var(--peso-normal);
     text-decoration: line-through;
   }

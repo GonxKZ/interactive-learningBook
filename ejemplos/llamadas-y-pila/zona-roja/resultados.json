@@ -1,0 +1,38 @@
+{
+  "id": "llamadas-y-pila/zona-roja",
+  "huella": "0d2ae07affc3a6c325bb6762b6a5c72527eb39c399041d134afa1bf393472a15",
+  "huellas": {
+    "manifiesto": "a129dd138264423ed732eaea6a485b7ada8039f5235cc272b096a0741bd13ead",
+    "archivos": [
+      {
+        "nombre": "hoja.c",
+        "huella": "b1eddc0a60f907ef427381d70e4f32205f823cd35f693f5e151101db8945fd2b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:12:03.737Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "con",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -c hoja.c -o con.o && llvm-objdump -d --no-show-raw-insn con.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncon.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <hoja>:\n       0:      \tleaq\t(%rdi,%rsi), %rax\n       4:      \tsubq\t%rsi, %rdi\n       7:      \tmovq\t%rax, -0x18(%rsp)\n       c:      \tmovq\t%rdi, -0x10(%rsp)\n      11:      \tmovq\t-0x18(%rsp), %rax\n      16:      \tmovq\t-0x10(%rsp), %rdx\n      1b:      \timulq\t%rdx, %rax\n      1f:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "sin",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -fno-stack-protector -mno-red-zone -c hoja.c -o sin.o && llvm-objdump -d --no-show-raw-insn sin.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nsin.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <hoja>:\n       0:      \tsubq\t$0x18, %rsp\n       4:      \tleaq\t(%rdi,%rsi), %rax\n       8:      \tsubq\t%rsi, %rdi\n       b:      \tmovq\t%rax, (%rsp)\n       f:      \tmovq\t%rdi, 0x8(%rsp)\n      14:      \tmovq\t(%rsp), %rax\n      18:      \tmovq\t0x8(%rsp), %rdx\n      1d:      \taddq\t$0x18, %rsp\n      21:      \timulq\t%rdx, %rax\n      25:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

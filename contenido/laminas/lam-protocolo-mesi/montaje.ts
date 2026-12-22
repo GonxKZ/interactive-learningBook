@@ -101,6 +101,10 @@ export const CONJUNTOS = 64;
 export const VIAS = 8;
 const ENTRE_VIAS = 0.68;
 
+/** La mitad de las vías. El motor solo da volumen a todas las copias de una retícula si no pasan de 256. */
+const VIAS_POR_BANDA = VIAS / 2;
+const BANDAS = [0, 1] as const;
+
 /** La línea ampliada: etiqueta, estado y 64 bytes, a tercio de centímetro por byte. */
 export const BYTES = 64;
 const BYTE = 0.26;
@@ -192,18 +196,26 @@ function circuitos(nucleo: Nucleo): readonly Solido[] {
       aparte: [0, 1.4, -0.6],
       turno: 0.2,
     },
-    {
-      id: `${este}-lineas`,
+    ...BANDAS.map((banda): Solido => ({
+      id: `${este}-lineas-${banda}`,
       pieza: `${este}/cache`,
       forma: 'caja',
-      en: [x - ((CONJUNTOS - 1) * RANURA) / 2, SUELO + 0.3, FILA.cache - ((VIAS - 1) * ENTRE_VIAS) / 2],
+      en: [
+        x - ((CONJUNTOS - 1) * RANURA) / 2,
+        SUELO + 0.3,
+        FILA.cache + (banda * VIAS_POR_BANDA - (VIAS - 1) / 2) * ENTRE_VIAS,
+      ],
       mide: [0.2, 0.35, 0.5],
       material: 'papel',
-      // El hueco es el de la línea ampliada.
-      copias: { cuantas: [CONJUNTOS, 1, VIAS], paso: [RANURA, 0, ENTRE_VIAS], menos: [0, 0, VIAS - 1] },
+      copias: {
+        cuantas: [CONJUNTOS, 1, VIAS_POR_BANDA],
+        paso: [RANURA, 0, ENTRE_VIAS],
+        // El hueco es el de la línea ampliada.
+        ...(banda === 1 && { menos: [0, 0, VIAS_POR_BANDA - 1] as const }),
+      },
       aparte: [0, 2.6, -0.6],
       turno: 0.25,
-    },
+    })),
     {
       id: `${este}-linea`,
       pieza: `${este}/linea`,

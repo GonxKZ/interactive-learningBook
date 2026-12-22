@@ -59,6 +59,7 @@ describe('las piezas', () => {
     expect(examinar(inicial, 'array-a/final')).toMatchObject({
       padre: 'array-a',
       nombre: 'Uno más allá del final de `a`',
+      termino: 'uno-mas-alla-del-final',
       valor: 'byte 8',
       explicacion:
         'Un puntero de `a` puede estar aquí y compararse con los demás, pero no leer. En este mismo byte empieza `b`, y eso no cambia nada.',
@@ -104,6 +105,7 @@ describe('las piezas', () => {
     const parado = tras({ tipo: 'leer', puntero: 'p' }, { tipo: 'mover', puntero: 'p', cuanto: 5 });
     expect(examinar(parado, 'programa')).toMatchObject({
       valor: 'Detenido en `p += 5`',
+      termino: 'comportamiento-indefinido',
       explicacion:
         'C no define esta operación. Un compilador puede suponer que nunca ocurre, así que lo que haría un programa real a partir de aquí no se puede deducir del código.',
     });

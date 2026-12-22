@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { bytesHasta } from './maquina.ts';
 import type { Accion, Estado } from './maquina.ts';
 import { insAritmeticaDePunteros } from './instrumento.ts';
 import { motor } from './motor.ts';
@@ -70,22 +71,31 @@ it('después de detenerse no propone nada, aunque quede guion', () => {
 });
 
 describe('los invariantes notan un estado estropeado', () => {
-  const estado = motor.iniciar(escena('libre').configuracion);
-  const estropear = (cambio: object): Estado => ({
-    ...estado,
-    punteros: estado.punteros.map((puntero) => ({ ...puntero, ...cambio })),
+  const sano = motor.iniciar(escena('el-vecino').configuracion);
+  /** Mueve un solo puntero, el último, para que los demás sigan bien. */
+  const estropear = (indice: number, error = 0): Estado => ({
+    ...sano,
+    punteros: sano.punteros.map((puntero, lugar) =>
+      lugar === sano.punteros.length - 1
+        ? { ...puntero, indice, direccion: puntero.sobre.base + bytesHasta(puntero.sobre, indice) + error }
+        : puntero,
+    ),
   });
-  const rotos = (roto: Estado) => motor.invariantes.filter(({ seCumple }) => !seCumple(roto)).length;
+  const cumple = (estado: Estado) => motor.invariantes.map(({ seCumple }) => seCumple(estado));
+  const cuantos = sano.punteros.at(-1)?.sobre.valores.length ?? 0;
 
-  it('los dos se cumplen al empezar', () => {
-    expect(rotos(estado)).toBe(0);
+  it('hay más de un puntero, y al empezar se cumplen los dos', () => {
+    expect(sano.punteros.length).toBeGreaterThan(1);
+    expect(cumple(sano)).toEqual([true, true]);
   });
 
   it.each([
-    ['fuera por detrás', { indice: 9, direccion: 36 }],
-    ['fuera por delante', { indice: -1, direccion: -4 }],
-    ['con una dirección que no es la suya', { direccion: 3 }],
-  ])('%s', (_, cambio) => {
-    expect(rotos(estropear(cambio))).toBeGreaterThan(0);
+    ['en el primer elemento', 0, 0, [true, true]],
+    ['justo detrás del último', cuantos, 0, [true, true]],
+    ['fuera por detrás', cuantos + 1, 0, [false, true]],
+    ['fuera por delante', -1, 0, [false, true]],
+    ['con una dirección que no es la suya', 0, 3, [true, false]],
+  ])('%s', (_, indice, error, esperado) => {
+    expect(cumple(estropear(indice, error))).toEqual(esperado);
   });
 });

@@ -1,0 +1,41 @@
+{
+  "id": "ambito-y-vida/extern-tras-local",
+  "titulo": "Un extern que en C y en C++ no lleva al mismo nombre",
+  "archivos": [
+    "tres-enes.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En C, con GCC",
+      "orden": "gcc -std=c23 tres-enes.c -o tres-enes",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "variable previously declared"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En C, con Clang",
+      "orden": "clang -std=c23 tres-enes.c -o tres-enes && ./tres-enes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^7$"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Compilado como C++",
+      "orden": "g++ -std=c++23 -x c++ tres-enes.c -o tres-enes && ./tres-enes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^7$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -3,17 +3,18 @@ import { explorar } from './exploracion.ts';
 import { CATALOGO, dosCerrojos } from './programas.ts';
 
 /** Cómo llaman a cada programa en los artículos, y todos los finales que permite C++. */
-const ESPERADOS: Readonly<Record<string, readonly [sigla: string | undefined, finales: readonly string[]]>> = {
-  cruzados: ['SB', ['r1 = 0, r2 = 0', 'r1 = 0, r2 = 1', 'r1 = 1, r2 = 0', 'r1 = 1, r2 = 1']],
-  mensaje: ['MP', ['r1 = 0, r2 = 0', 'r1 = 0, r2 = 1', 'r1 = 1, r2 = 0', 'r1 = 1, r2 = 1']],
-  bandera: [undefined, ['r1 = 0', 'r1 = 1, r2 = 42']],
-  // El final en que los dos leen un 1 lo permite la norma y lo prohíbe RC11, que es lo que sigue la mesa.
-  adelantados: ['LB', ['r1 = 0, r2 = 0', 'r1 = 0, r2 = 1', 'r1 = 1, r2 = 0']],
-  cadena: ['WRC', ['r1 = 0, r2 = 0', 'r1 = 1, r2 = 0', 'r1 = 1, r2 = 1, r3 = 42']],
-  'cuatro-escrituras': ['2+2W', ['x = 1, y = 1', 'x = 1, y = 2', 'x = 2, y = 1', 'x = 2, y = 2']],
-  'dos-cerrojos': [undefined, ['n = 2', 'se quedan esperando']],
-  giratorio: [undefined, ['n = 2']],
-};
+const ESPERADOS: Readonly<Record<string, readonly [sigla: string | undefined, finales: readonly string[]]>> =
+  {
+    cruzados: ['SB', ['r1 = 0, r2 = 0', 'r1 = 0, r2 = 1', 'r1 = 1, r2 = 0', 'r1 = 1, r2 = 1']],
+    mensaje: ['MP', ['r1 = 0, r2 = 0', 'r1 = 0, r2 = 1', 'r1 = 1, r2 = 0', 'r1 = 1, r2 = 1']],
+    bandera: [undefined, ['r1 = 0', 'r1 = 1, r2 = 42']],
+    // El final en que los dos leen un 1 lo permite la norma y lo prohíbe RC11, que es lo que sigue la mesa.
+    adelantados: ['LB', ['r1 = 0, r2 = 0', 'r1 = 0, r2 = 1', 'r1 = 1, r2 = 0']],
+    cadena: ['WRC', ['r1 = 0, r2 = 0', 'r1 = 1, r2 = 0', 'r1 = 1, r2 = 1, r3 = 42']],
+    'cuatro-escrituras': ['2+2W', ['x = 1, y = 1', 'x = 1, y = 2', 'x = 2, y = 1', 'x = 2, y = 2']],
+    'dos-cerrojos': [undefined, ['n = 2', 'se quedan esperando']],
+    giratorio: [undefined, ['n = 2']],
+  };
 
 describe('el catálogo', () => {
   it.each(Object.entries(ESPERADOS))('%s', (id, [sigla, finales]) => {
@@ -45,7 +46,10 @@ describe('el catálogo', () => {
   });
 
   it('en «Un tercero suma en medio», la suma no corta la sincronización', () => {
-    const finales = explorar(CATALOGO.find(({ id }) => id === 'en-medio-de-dos')?.programa ?? dosCerrojos, 'cpp');
+    const finales = explorar(
+      CATALOGO.find(({ id }) => id === 'en-medio-de-dos')?.programa ?? dosCerrojos,
+      'cpp',
+    );
     expect(finales?.finales.toSorted()).toEqual(['r1 = 0', 'r1 = 1', 'r1 = 2, r2 = 42']);
   });
 });

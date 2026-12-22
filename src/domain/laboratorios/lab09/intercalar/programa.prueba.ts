@@ -164,9 +164,13 @@ describe('las declaraciones', () => {
 
 it('un operando es un número, un registro o una cuenta corta con él', () => {
   expect(
-    [4, { registro: 'r1' }, { registro: 'r1', mas: 0 }, { registro: 'r1', mas: 2 }, { registro: 'r1', mas: -2 }].map(
-      textoDeOperando,
-    ),
+    [
+      4,
+      { registro: 'r1' },
+      { registro: 'r1', mas: 0 },
+      { registro: 'r1', mas: 2 },
+      { registro: 'r1', mas: -2 },
+    ].map(textoDeOperando),
   ).toEqual(['4', 'r1', 'r1', 'r1 + 2', 'r1 - 2']);
 });
 
@@ -176,7 +180,12 @@ describe('cambiar el orden de una línea', () => {
     hilos.flat().map((linea) => ordenDe({ hilos, ...resto }, linea));
 
   it('cambia esa línea y ninguna más', () => {
-    expect(ordenes(conOrden(programa, 2, 1, 'release'))).toEqual(['seq_cst', 'seq_cst', 'release', 'seq_cst']);
+    expect(ordenes(conOrden(programa, 2, 1, 'release'))).toEqual([
+      'seq_cst',
+      'seq_cst',
+      'release',
+      'seq_cst',
+    ]);
   });
 
   it('no hace nada con un orden que esa línea no admite ni con una línea que no existe', () => {

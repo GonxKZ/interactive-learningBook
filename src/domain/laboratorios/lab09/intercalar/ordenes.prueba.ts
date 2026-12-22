@@ -41,7 +41,8 @@ const idDe = (breve: string): IdEvento =>
     ? `hilo-${breve.replace('.', '/linea-')}`
     : `variable-${breve.replace(/0$/u, '')}/inicial`;
 
-const breve = (id: IdEvento): string => id.replace(/hilo-(\d+)\/linea-(\d+)/u, '$1.$2').replace('#escribe', 'w');
+const breve = (id: IdEvento): string =>
+  id.replace(/hilo-(\d+)\/linea-(\d+)/u, '$1.$2').replace('#escribe', 'w');
 
 /** Una historia escrita como «hilo, de dónde lee o detrás de qué escribe»: `['1 x0', '2 1.1', '2']`. */
 function seguir(programa: Programa, regla: Regla, pasos: readonly string[]): Ejecucion {
@@ -228,11 +229,7 @@ describe('la fila de las operaciones seq_cst en C++', () => {
       ],
       hilos: [
         [valla('seq_cst'), { tipo: 'guardar', variable: 'd', valor: 1 }, guardar('y', 1, 'release')],
-        [
-          cargar('y', 'r1', 'acquire'),
-          { tipo: 'cargar', variable: 'd', registro: 'r2' },
-          valla('seq_cst'),
-        ],
+        [cargar('y', 'r1', 'acquire'), { tipo: 'cargar', variable: 'd', registro: 'r2' }, valla('seq_cst')],
       ],
     };
     const pasos = ['1', '1 d0', '1 y0', '2 1.3', '2 1.2', '2'];
@@ -349,9 +346,9 @@ describe('lo que un ARMv8 respeta dentro de un hilo', () => {
   });
 
   it('un salto cuenta para todo lo que viene detrás, también si la línea no se hace', () => {
-    expect(
-      ordenaUnHilo('armv8', cargar('x', 'r1'), si('r1', 1, guardar('y', 1)), guardar('z', 1)),
-    ).toEqual(['1.1 → 1.3 programa']);
+    expect(ordenaUnHilo('armv8', cargar('x', 'r1'), si('r1', 1, guardar('y', 1)), guardar('z', 1))).toEqual([
+      '1.1 → 1.3 programa',
+    ]);
   });
 
   it('el valor es el de la última lectura que ha dejado algo en el registro', () => {
@@ -423,9 +420,9 @@ describe('lo que en ARMv8 se hereda de una escritura del propio hilo', () => {
       '1.1 → 1.2 programa',
       '1.1 → 1.3 programa',
     ]);
-    expect(
-      ordenaUnHilo('armv8', cargar('x', 'r1'), si('r1', 0, guardar('y', 1)), cargar('y', 'r2')),
-    ).toEqual(['1.1 → 1.2 programa']);
+    expect(ordenaUnHilo('armv8', cargar('x', 'r1'), si('r1', 0, guardar('y', 1)), cargar('y', 'r2'))).toEqual(
+      ['1.1 → 1.2 programa'],
+    );
   });
 
   it('quien la sobrescribe espera a las dos cosas', () => {
@@ -440,9 +437,10 @@ describe('lo que en ARMv8 se hereda de una escritura del propio hilo', () => {
   });
 
   it('quien sobrescribe un `stlr` espera a todo lo que ese `stlr` tenía delante', () => {
-    expect(
-      ordenaUnHilo('armv8', guardar('x', 1), guardar('y', 1, 'release'), guardar('y', 2)),
-    ).toEqual(['1.1 → 1.2 programa', '1.1 → 1.3 programa']);
+    expect(ordenaUnHilo('armv8', guardar('x', 1), guardar('y', 1, 'release'), guardar('y', 2))).toEqual([
+      '1.1 → 1.2 programa',
+      '1.1 → 1.3 programa',
+    ]);
     expect(ordenaUnHilo('armv8', guardar('x', 1), guardar('y', 1, 'release'), guardar('z', 2))).toEqual([
       '1.1 → 1.2 programa',
     ]);

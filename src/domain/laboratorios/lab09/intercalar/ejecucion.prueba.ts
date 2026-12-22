@@ -333,7 +333,10 @@ describe('dónde se queda cada hilo', () => {
     expect(
       finales({
         variables: atomicas('x', 'y'),
-        hilos: [[{ tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' }], [guardar('y', 1, 'relaxed')]],
+        hilos: [
+          [{ tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' }],
+          [guardar('y', 1, 'relaxed')],
+        ],
       }),
     ).toEqual(['se quedan esperando']);
   });

@@ -194,9 +194,7 @@ function sincronizar(
   const ajenas = liberaciones.filter((una) => una.hilo !== hilo);
   return {
     reloj: liberaciones.reduce((suyo, una) => unir(suyo, una.reloj), reloj),
-    sincronizaCon: ajenas
-      .filter((una) => !ajenas.some((otra) => ocurreAntes(una, otra)))
-      .map(({ id }) => id),
+    sincronizaCon: ajenas.filter((una) => !ajenas.some((otra) => ocurreAntes(una, otra))).map(({ id }) => id),
   };
 }
 

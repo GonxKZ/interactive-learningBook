@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { CARRERA, ESPERA, SIN_OBSERVAR } from './ejecucion.ts';
 import { ficha } from './ficha.ts';
 import type { Arista } from './ordenes.ts';
-import { contarFinal, decirFinal, enumerar, explicarMotivo, narrar, nombrar, rotularFinal } from './textos.ts';
+import {
+  contarFinal,
+  decirFinal,
+  enumerar,
+  explicarMotivo,
+  narrar,
+  nombrar,
+  rotularFinal,
+} from './textos.ts';
 
 describe('los nombres', () => {
   it('una línea o un valor inicial', () => {
@@ -54,7 +62,10 @@ describe('un final', () => {
 describe('por qué se cierra un círculo', () => {
   const [a, b, c, d] = ['hilo-1/linea-1', 'hilo-2/linea-1', 'hilo-3/linea-1', 'hilo-3/linea-2'] as const;
   const contar = (regla: 'cpp' | 'norma' | 'sc' | 'armv8', arista: Partial<Arista>): string =>
-    explicarMotivo(regla, { clase: 'ciclo', aristas: [{ desde: a, hasta: b, porque: 'programa', ...arista }] });
+    explicarMotivo(regla, {
+      clase: 'ciclo',
+      aristas: [{ desde: a, hasta: b, porque: 'programa', ...arista }],
+    });
   const EN_FILA = 'Las operaciones `seq_cst` tienen que caber en una sola fila, y así se cierra en círculo: ';
 
   it.each<[Arista['porque'], string]>([
@@ -98,15 +109,41 @@ describe('las piezas que señala cada suceso', () => {
       ['hilo-1', lineaDos, 'variable-x'],
     ],
     [
-      { tipo: 'lee', ...suya, variable: 'x', valor: 0, fuente: inicial, registro: 'r1', atrasada: false, sale: false },
+      {
+        tipo: 'lee',
+        ...suya,
+        variable: 'x',
+        valor: 0,
+        fuente: inicial,
+        registro: 'r1',
+        atrasada: false,
+        sale: false,
+      },
       ['hilo-1', lineaDos, inicial, 'hilo-1/registro-r1'],
     ],
     [
-      { tipo: 'lee', ...suya, variable: 'x', valor: 0, fuente: inicial, registro: null, atrasada: false, sale: true },
+      {
+        tipo: 'lee',
+        ...suya,
+        variable: 'x',
+        valor: 0,
+        fuente: inicial,
+        registro: null,
+        atrasada: false,
+        sale: true,
+      },
       ['hilo-1', lineaDos, inicial],
     ],
     [
-      { tipo: 'lee-y-escribe', ...suya, variable: 'x', leido: 0, escrito: 1, fuente: inicial, registro: 'r1' },
+      {
+        tipo: 'lee-y-escribe',
+        ...suya,
+        variable: 'x',
+        leido: 0,
+        escrito: 1,
+        fuente: inicial,
+        registro: 'r1',
+      },
       ['hilo-1', lineaDos, 'variable-x', inicial, 'hilo-1/registro-r1'],
     ],
     [{ tipo: 'pasa-valla', ...suya, orden: 'seq_cst' }, ['hilo-1', lineaDos]],

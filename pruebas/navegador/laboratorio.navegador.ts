@@ -298,6 +298,22 @@ test('decidir otra cosa y volver a la historia del libro no mueve lo que viene d
   expect((await uno.boundingBox())?.height).toBe(alto);
 });
 
+/** Al levantar el dedo, la página sigue un poco por su cuenta. Mientras, nada está donde se ha medido. */
+async function sinDesplazarse(pagina: Page): Promise<void> {
+  let antes = Number.NaN;
+  await expect
+    .poll(
+      async () => {
+        const ahora = await pagina.evaluate(() => window.scrollY);
+        const parada = ahora === antes;
+        antes = ahora;
+        return parada;
+      },
+      { intervals: [150] },
+    )
+    .toBe(true);
+}
+
 test('desplazar la página con el dedo encima de la tira no cambia de paso', async ({ browser }) => {
   const contexto = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 700 } });
   const pagina = await contexto.newPage();
@@ -323,6 +339,7 @@ test('desplazar la página con el dedo encima de la tira no cambia de paso', asy
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => pagina.evaluate(() => window.scrollY)).not.toBe(antes);
     await expect(comparado.locator('.banco__paso')).toHaveText('Paso 0 de 10');
+    await sinDesplazarse(pagina);
   }
   // Un toque sin mover el dedo sí lleva a ese paso.
   const caja = await comparado.locator('.tira__cuerpo').boundingBox();

@@ -300,6 +300,11 @@
 
   /* Dos historias se comparan de un vistazo: una en cada cara, y el pliegue las separa. */
   @container banco (min-width: 28rem) {
+    /* A media página, los renglones se parten más. La hoja se queda la página entera, y lo que se lee va enfrente. */
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 11rem);
+    }
+
     .banco__historias[data-dos] {
       position: relative;
       grid-template-columns: repeat(2, minmax(0, 1fr));

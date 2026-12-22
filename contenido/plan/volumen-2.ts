@@ -702,12 +702,12 @@ const memoriaVirtual = planificar({
     '03-especificacion-2025-kdoc-memory-model',
     '03-especificacion-2025-kdoc-mm_process_addrs',
     '03-guia_curso-2009-duarte-anatomy',
-  ],
-  lecturas: [
+    '03-especificacion-2025-man-man5_proc_pid_maps',
+    '03-especificacion-2025-man-man2_mmap',
     '03-ref-1962-kilburn-atlas-one-level-storage',
-    '03-ref-1970-denning-virtual-memory',
-    '03-libro-2023-ostep-12-vm-dialogue',
+    'intel-2026-sdm-vol3a',
   ],
+  lecturas: ['03-ref-1970-denning-virtual-memory', '03-libro-2023-ostep-12-vm-dialogue'],
 });
 
 const traducirDirecciones = planificar({

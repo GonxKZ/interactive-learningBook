@@ -12,7 +12,7 @@ Este programa mira el reloj sin parar. Si entre una mirada y la siguiente pasa m
 
 <Salida ejemplo="planificacion/huecos" paso="ejecutar" />
 
-Se turnan unas ciento sesenta veces por segundo. Cada pausa del que escribe es un rato del otro.
+Se turnan unas ciento sesenta veces por segundo. Cada pausa del que escribe es un rato del otro. Si en ese procesador hay más programas con ganas de correr, las pausas salen más largas y más desiguales. Esta ejecución es de un momento tranquilo.
 
   </Respuesta>
 </Predice>
@@ -174,9 +174,9 @@ La alternativa sin azar es la *planificación por pasos*. A cada trabajo se le d
 A tiene 50 billetes, y B y C, 25 cada uno. El programa reparte cien mil turnos con cada método y va enseñando las cuentas.
 
 <Predice id="doce-turnos" pregunta="A tiene la mitad de los billetes. ¿Cuántos de los 12 primeros turnos se lleva con la lotería?">
-  <Opcion>Seis</Opcion>
-  <Opcion>Cinco o siete</Opcion>
   <Opcion correcta>Dos</Opcion>
+  <Opcion>Cinco</Opcion>
+  <Opcion>Seis</Opcion>
   <Respuesta>
 
 <Salida ejemplo="planificacion/billetes" paso="ejecutar" />
@@ -386,7 +386,7 @@ En cada sitio, la primera pasada tiene que traer los datos de donde estaban, y l
 
 <Salida ejemplo="planificacion/mudanza" paso="medir" />
 
-Mudarse le ha costado un cuarto de milisegundo. Por un hueco más corto que eso no sale a cuenta. Además no todos los viajes cuestan igual. Hay cachés que comparten varios procesadores, como viste en <C id="jerarquia-de-caches" />, y mudarse entre ellos sale más barato. En un servidor con varios chips, cada uno tiene además su memoria cerca y la de los otros, lejos. Equilibrar bien consiste en igualar las colas moviendo poco y a sitios cercanos, y esas dos cosas tiran en direcciones contrarias.
+Mudarse le ha costado un cuarto de milisegundo, con el procesador a 1,4 GHz, porque el portátil estaba en modo de ahorro. Por un hueco más corto que eso no sale a cuenta. Además no todos los viajes cuestan igual. Hay cachés que comparten varios procesadores, como viste en <C id="jerarquia-de-caches" />, y mudarse entre ellos sale más barato. En un servidor con varios chips, cada uno tiene además su memoria cerca y la de los otros, lejos. Equilibrar bien consiste en igualar las colas moviendo poco y a sitios cercanos, y esas dos cosas tiran en direcciones contrarias.
 
 ## Procesadores parados con hilos esperando
 
@@ -409,7 +409,20 @@ En 2016, Jean-Pierre Lozi y otros cinco investigadores publicaron que en Linux d
 
 Los tres primeros salen de optimizaciones razonables. Mirar la media de un grupo cuesta menos que mirar todos sus procesadores, y despertar cerca aprovecha la caché. Con las cargas para las que se pensaron iban bien.
 
-El cuarto llegó a hacer 138 veces más lento un programa de cálculo <F id="03-paper-2016-lozi-linux-sched-2016" en="§3.4, tabla 3" />. Sus 64 hilos corrían en ocho procesadores, y además se esperaban unos a otros dando vueltas, con lo que gastaban el poco tiempo que les tocaba. Los demás eran más discretos. En trabajos corrientes se perdía entre un 13 y un 24 %.
+El cuarto fue el que más daño hizo. Con los nodos sin equilibrar, un programa que se reparte en 64 hilos corría entero en el nodo en el que había empezado, en ocho procesadores de 64.
+
+<Predice id="ocho-de-sesenta-y-cuatro" pregunta="¿Cuánto más lento llegó a ir un programa de cálculo así?">
+  <Opcion correcta>Unas 138 veces</Opcion>
+  <Opcion>Unas ocho veces, porque tenía la octava parte de los procesadores</Opcion>
+  <Opcion>Menos de ocho veces, porque los hilos se ahorraban viajes a la memoria de otros nodos</Opcion>
+  <Respuesta>
+
+Con la octava parte de los procesadores se esperaría que tardara ocho veces más. Pero los hilos de ese programa se esperaban unos a otros dando vueltas, y el que da vueltas gasta su turno. El que tenía que llegar primero no podía correr, porque los que lo esperaban ocupaban los procesadores <F id="03-paper-2016-lozi-linux-sched-2016" en="§3.4 y tabla 3" />.
+
+  </Respuesta>
+</Predice>
+
+Los demás errores eran más discretos. En trabajos corrientes se perdía entre un 13 y un 24 %.
 
 Llevaban años ahí porque nada se rompía. El programa acababa y el resultado era correcto. Las herramientas de siempre enseñan medias por segundo, y muchos de aquellos huecos duraban unas décimas. Los autores escribieron una comprobación que se parece a los <T id="invariante">invariantes</T> del primer volumen. Una vez por segundo mira si hay algún procesador parado mientras otro tiene hilos esperando, y si los hay vigila durante 100 ms. Si para entonces nadie lo ha arreglado, avisa <F id="03-paper-2016-lozi-linux-sched-2016" en="§4.1" />.
 

@@ -217,7 +217,9 @@ function juzgarFichas(estado: EstadoDeAlmacen): readonly string[] {
     const pagina = estado.datos.cache.find((marco) => `marco-${marco.pagina.id}` === id)?.pagina;
     const suyas = pagina?.tipo === 'hoja' ? pagina.celdas : [];
     // A medio recuperar, la página todavía puede tener una versión que otro apunte va a cambiar.
-    if (explicacion.includes('habrá que rehacerlos') && atiende(estado)) {
+    // Sin apuntar antes de escribir la página, un número se puede dar dos veces, y entonces no se rehacen.
+    const seRepiten = estado.escena.quitadas.includes('apuntar-antes-de-escribir-la-pagina');
+    if (explicacion.includes('habrá que rehacerlos') && atiende(estado) && !seRepiten) {
       exigir(suyas.every((celda) => visible(despues, celda.clave) === celda.version));
     }
     if (explicacion.includes('no habrá dónde')) {

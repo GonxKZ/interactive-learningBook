@@ -1,0 +1,41 @@
+{
+  "id": "enteros/escribir-el-minimo",
+  "huella": "f6164736b4703ab34cba0317e706d6618f950a34de5aad7017e18b3e3dd32924",
+  "huellas": {
+    "manifiesto": "71713a4a8fb59c297ef011a835d48864a62a817433d5f6777ad04bad6519efbc",
+    "archivos": [
+      {
+        "nombre": "minimo.c",
+        "huella": "a70c9a5acc645acca952883660431d724f6a3cdbe98597de7ab738706242fb67"
+      },
+      {
+        "nombre": "noventa.c",
+        "huella": "8f9c9e595497b52fbf210a4f7fc37267d4e68c14b6feade7600f988788fb9597"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:10:56.560Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra minimo.c -o minimo && ./minimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-2147483648 ocupa 8 bytes\nINT_MIN ocupa     4 bytes\n¿son iguales? sí\n¿0x80000000 > 0? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "noventa",
+      "orden": "gcc -m32 -std=c90 -S -o - noventa.c | grep -A1 mitad:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mitad:\n\t.long\t1073741824\n",
+      "errores": "noventa.c:1:1: warning: this decimal constant is unsigned only in ISO C90\n    1 | int mitad = -2147483648 / 2;\n      | ^~~\n"
+    }
+  ]
+}

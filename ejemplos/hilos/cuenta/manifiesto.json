@@ -1,0 +1,54 @@
+{
+  "id": "hilos/cuenta",
+  "titulo": "Dos hilos y un contador",
+  "archivos": [
+    "cuenta.c"
+  ],
+  "pasos": [
+    {
+      "id": "o0",
+      "titulo": "Sin optimizar, tres veces",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 cuenta.c -o cuenta0 && for i in 1 2 3; do ./cuenta0; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1\\d{7}\\n"
+        }
+      }
+    },
+    {
+      "id": "o2",
+      "titulo": "Con -O2, tres veces",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 cuenta.c -o cuenta2 && for i in 1 2 3; do ./cuenta2; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20000000\n20000000\n20000000"
+        }
+      }
+    },
+    {
+      "id": "bucle-o0",
+      "titulo": "El bucle sin optimizar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O0 -S cuenta.c -o - | sed -n '/^.L3:/,/^.L2:/p' | sed '$d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addl"
+        }
+      }
+    },
+    {
+      "id": "suma-o2",
+      "titulo": "La función entera con -O2",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -S cuenta.c -o - | sed -n '/^suma:/,/ret/p' | sed '/^\\s*\\.\\|^\\.L/d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addl\t$10000000"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

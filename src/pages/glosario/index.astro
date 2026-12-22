@@ -51,8 +51,8 @@ const porLetra = [...Map.groupBy(red.palabras, inicial)];
       Por orden alfabético
     </h2>
     {porLetra.map(([letra, palabras]) => (
-      <section class="glo-letra" aria-label={letra}>
-        <h3 aria-hidden="true">{letra}</h3>
+      <section class="glo-letra">
+        <h3>{letra}</h3>
         <ul>
           {palabras.map((id) => (
             <li>

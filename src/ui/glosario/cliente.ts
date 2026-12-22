@@ -26,6 +26,7 @@ interface Lamina {
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ANCLA = '#palabra-';
+const PASOS = 'palabrasMiradas';
 
 class Estratos extends HTMLElement {
   #red: Red = crearRed([]);
@@ -36,9 +37,10 @@ class Estratos extends HTMLElement {
   /** Para qué tamaño está puesta la lámina: si cambia, se vuelven a elegir las que caben. */
   #medida = '';
   #centro: string | null = null;
-  /** La que se tocó en la página, y la dirección que tenía el libro: ahí se vuelve al devolver la lámina. */
+  /** La que se tocó en la página: a ella vuelve el foco al devolver la lámina. */
   #tocada: string | null = null;
-  #direccion = '';
+  /** La página que hay debajo, para cuando se ha llegado con la lámina ya puesta y no se puede ir hacia atrás. */
+  #debajo = '';
   readonly #medidor = new ResizeObserver(() => {
     if (this.#centro === null || this.#lamina === null || medidaDe(this.#lamina.corte) === this.#medida)
       return;
@@ -54,16 +56,29 @@ class Estratos extends HTMLElement {
     suceso.stopImmediatePropagation();
     this.#mirar(pedida, true);
   };
+  /** El libro apunta en la dirección la página que enseña. Mientras la lámina está fuera, manda la palabra. */
+  readonly #alReescribir = ({ navigationType }: NavigationCurrentEntryChangeEvent): void => {
+    if (navigationType !== 'replace' || this.#centro === null) return;
+    const suya = `${ANCLA}${this.#centro}`;
+    if (location.hash === suya) return;
+    this.#debajo = location.pathname + location.search + location.hash;
+    history.replaceState(history.state, '', suya);
+  };
 
   connectedCallback(): void {
     if (this.#enPagina.size === 0) this.#preparar();
     addEventListener('popstate', this.#alVolver, { capture: true });
+    if ('navigation' in window) navigation.addEventListener('currententrychange', this.#alReescribir);
     const pedida = this.#pedida();
-    if (pedida !== null) this.#mirar(pedida, false);
+    if (pedida === null) return;
+    this.#tocada = pedida;
+    this.#debajo = location.pathname + location.search;
+    this.#mirar(pedida, false);
   }
 
   disconnectedCallback(): void {
     removeEventListener('popstate', this.#alVolver, { capture: true });
+    if ('navigation' in window) navigation.removeEventListener('currententrychange', this.#alReescribir);
     this.#medidor.disconnect();
   }
 
@@ -142,12 +157,18 @@ class Estratos extends HTMLElement {
     return this.#enPagina.has(id) ? id : null;
   }
 
+  /** Cada palabra es un paso más en el historial, y devolver la lámina los deshace todos. */
   #elegir(id: string | null): void {
-    if (this.#centro === null) {
-      this.#tocada = id;
-      this.#direccion = location.pathname + location.search + location.hash;
+    const pasos = this.#centro === null ? 0 : pasosDados(history.state);
+    if (id === null && pasos > 0) {
+      history.go(-pasos);
+      return;
     }
-    history.pushState(null, '', id === null ? this.#direccion : `${ANCLA}${id}`);
+    if (id === null) history.replaceState(null, '', this.#debajo);
+    else {
+      if (this.#centro === null) this.#tocada = id;
+      history.pushState({ [PASOS]: pasos + 1 }, '', `${ANCLA}${id}`);
+    }
     this.#mirar(id, true);
   }
 
@@ -295,6 +316,12 @@ class Estratos extends HTMLElement {
       hilo.toggleAttribute('data-senalado', suyo);
     }
   }
+}
+
+/** Cuántas palabras se han mirado desde la página: va en el historial, y así vale aunque se recargue. */
+function pasosDados(estado: unknown): number {
+  if (typeof estado !== 'object' || estado === null || !(PASOS in estado)) return 0;
+  return typeof estado[PASOS] === 'number' ? estado[PASOS] : 0;
 }
 
 function seVe(elemento: Element): boolean {

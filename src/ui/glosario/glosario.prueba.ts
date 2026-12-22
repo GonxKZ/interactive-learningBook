@@ -24,13 +24,15 @@ const red = crearRed([
 ]);
 
 describe('el vocabulario en estratos', () => {
-  it('pone abajo del todo las que se entienden solas y encima las que descansan sobre ellas', async () => {
+  it('pone abajo del todo las que no piden ninguna otra y encima las que descansan sobre ellas', async () => {
     const html = await banco.dibujar('/src/ui/glosario/Estratos.astro', { props: { red, plan } });
     const palabras = [...html.matchAll(/data-palabra="([^"]+)"/gu)].map(([, id]) => id);
     expect(palabras).toEqual(['objeto', 'byte', 'ámbito', 'bit']);
     expect([...html.matchAll(/Estrato (\d)/gu)].map(([, numero]) => numero)).toEqual(['3', '2', '1']);
     expect(html).toContain('href="/glosario/objeto/"');
     expect(html).toContain('data-necesita="byte bit"');
+    // Solo el de abajo dice por dónde se empieza: que no pidan otra palabra no quiere decir que se entiendan solas.
+    expect(html.match(/Por aquí se puede empezar/gu)).toHaveLength(1);
   });
 
   it('cuantas más palabras sostiene una, más grande va, hasta un tope', async () => {

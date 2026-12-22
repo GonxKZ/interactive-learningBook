@@ -1,38 +1,72 @@
 /**
- * El vocabulario en Chrome: al tocar una palabra quedan ella, lo que la sostiene y lo que sostiene, sin que se
- * pise nada, con sus hilos tendidos de caja a caja. Se vuelve con Escape, con «atrás» y con el botón.
+ * El glosario construido de verdad y abierto en Chrome. El vocabulario está impreso en las páginas del libro, y
+ * al tocar una palabra sale una lámina con ella, lo que la sostiene y lo que sostiene, sin que se pise nada y
+ * con sus hilos de caja a caja. Se devuelve al libro con Escape, con «atrás», con el botón o tocando fuera.
+ *
+ * Las palabras son las que haya en `contenido/ontologia`: se eligen por lo que sostienen, no por su nombre.
  */
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
-import { escaparate } from '../editorial/escaparate.ts';
-import { abrirConModulos } from './modulos.ts';
+import type { Locator, Page } from '@playwright/test';
+import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
+import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
+import { construir } from '../construccion/construir.ts';
 
 test.describe.configure({ mode: 'serial' });
-let cuerpo = '';
+let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(120_000);
-  cuerpo = await escaparate('/src/ui/glosario/Estratos.muestra.astro');
+  test.setTimeout(180_000);
+  const { bien, avisos } = await construir('glosario', { 'v2/procesos.mdx': 'Un programa en marcha.' });
+  expect(bien, avisos).toBe(true);
+  servidor = await servirCarpeta(
+    fileURLToPath(new URL('../../.cache/construccion/glosario/dist/', import.meta.url)),
+  );
 });
+test.afterAll(() => servidor.cerrar());
 
-const abrir = async (pagina: Page, ancho = 1024) => {
+const abrir = async (pagina: Page, ancho = 1024, almohadilla = '') => {
   await pagina.emulateMedia({ reducedMotion: 'reduce' });
   await pagina.setViewportSize({ width: ancho, height: 800 });
-  await abrirConModulos(pagina, cuerpo);
+  // Con otra almohadilla el navegador no carga la página de nuevo.
+  await pagina.goto('about:blank');
+  await pagina.goto(`${servidor.origen}/glosario/${almohadilla}`);
+  await pagina.evaluate(() => document.fonts.ready);
 };
-const palabra = (pagina: Page, id: string) => pagina.locator(`[data-palabra="${id}"]`);
-const visibles = (pagina: Page) =>
-  pagina
-    .locator('[data-palabra]:visible')
+const enPagina = (pagina: Page, id: string): Locator => pagina.locator(`#palabra-${id}`);
+const lamina = (pagina: Page): Locator => pagina.locator('[data-lamina]');
+const enLamina = (pagina: Page, id: string): Locator => lamina(pagina).locator(`[data-palabra="${id}"]`);
+const lasDeLaLamina = (pagina: Page): Promise<readonly string[]> =>
+  lamina(pagina)
+    .locator('[data-palabra]')
     .evaluateAll((todas) => todas.map((una) => una.getAttribute('data-palabra') ?? ''));
+const lugar = (pagina: Page) => pagina.locator('[data-aviso]').textContent();
+const almohadilla = (pagina: Page): string => new URL(pagina.url()).hash;
 
-/** Las que se pisan, las que se salen y los hilos que no llegan a la caja de su palabra. */
-const defectos = (pagina: Page) =>
+/** La que más palabras sostiene, y la que más palabras pide de las que sostienen a alguna. */
+const elegidas = (pagina: Page) =>
   pagina.evaluate(() => {
-    const cajas = [...document.querySelectorAll<HTMLElement>('[data-palabra]')].flatMap((una) => {
-      const caja = una.getBoundingClientRect();
-      return caja.width === 0 ? [] : [{ id: una.dataset['palabra'] ?? '', caja }];
-    });
+    const todas = [...document.querySelectorAll<HTMLElement>('.paginas [data-palabra]')].map((una) => ({
+      id: una.dataset['palabra'] ?? '',
+      necesita: (una.dataset['necesita'] ?? '').split(' ').filter((otra) => otra !== ''),
+    }));
+    const pedida = (id: string) => todas.filter(({ necesita }) => necesita.includes(id)).length;
+    const [base] = todas.toSorted((a, b) => pedida(b.id) - pedida(a.id));
+    const [media] = todas
+      .filter(({ id }) => pedida(id) > 0)
+      .toSorted((a, b) => b.necesita.length - a.necesita.length);
+    if (base === undefined || media === undefined) throw new Error('El glosario no tiene palabras');
+    return { base: base.id, media: media.id, pide: media.necesita };
+  });
+
+/** Las que se pisan o se salen, los hilos que no llegan a su palabra y los rótulos que un hilo taparía. */
+const defectos = (pagina: Page) =>
+  lamina(pagina).evaluate((hoja) => {
+    const papel = hoja.getBoundingClientRect();
+    const cajas = [...hoja.querySelectorAll<HTMLElement>('[data-palabra]')].map((una) => ({
+      id: una.dataset['palabra'] ?? '',
+      caja: una.getBoundingClientRect(),
+    }));
     const pisan = cajas.flatMap(({ id, caja: a }, i) =>
       cajas
         .slice(i + 1)
@@ -42,7 +76,17 @@ const defectos = (pagina: Page) =>
         )
         .map((otra) => `${id} pisa a ${otra.id}`),
     );
-    const sueltos = [...document.querySelectorAll<SVGPathElement>('[data-hilos] path')].flatMap((hilo) => {
+    const boton = hoja.querySelector('[data-devolver]')?.getBoundingClientRect();
+    const fuera = cajas
+      .filter(
+        ({ caja }) =>
+          caja.left < papel.left ||
+          caja.right > papel.right ||
+          caja.top < papel.top ||
+          caja.bottom > (boton?.top ?? papel.bottom),
+      )
+      .map(({ id }) => id);
+    const sueltos = [...hoja.querySelectorAll<SVGPathElement>('[data-hilos] path')].flatMap((hilo) => {
       const matriz = hilo.getScreenCTM();
       if (matriz === null) return ['sin matriz'];
       const puntas = [
@@ -59,88 +103,140 @@ const defectos = (pagina: Page) =>
         return toca ? [] : [`el hilo de ${id ?? '?'} acaba en el aire`];
       });
     });
-    // Un hilo puede pasar por detrás de una palabra o de un rótulo, nunca por delante.
-    const rotulos = [...document.querySelectorAll<HTMLElement>('[data-estrato] h2')].filter(
-      (uno) => uno.offsetHeight > 0,
-    );
-    const tapados = rotulos.flatMap((uno) => {
+    const tapados = [...hoja.querySelectorAll('h2')].flatMap((uno) => {
       const { zIndex, backgroundColor } = getComputedStyle(uno);
-      return Number(zIndex) > 1 && backgroundColor !== 'rgba(0, 0, 0, 0)' ? [] : [uno.textContent.trim()];
+      return Number(zIndex) > 1 && backgroundColor !== 'rgba(0, 0, 0, 0)' ? [] : [uno.textContent];
     });
-    return { sobra: document.documentElement.scrollWidth - innerWidth, pisan, sueltos, tapados };
+    return { sobra: document.documentElement.scrollWidth - innerWidth, pisan, fuera, sueltos, tapados };
   });
-const NINGUNO = { sobra: 0, pisan: [], sueltos: [], tapados: [] };
+const NINGUNO = { sobra: 0, pisan: [], fuera: [], sueltos: [], tapados: [] };
 
-test('al tocar una quedan ella, las que hay que saber antes y las que descansan sobre ella', async ({
+test('en las páginas, cada palabra se lee entera y sin que ninguna se parta entre dos hojas', async ({
+  page,
+}) => {
+  for (const ancho of [320, 390, 768, 1024, 1440]) {
+    await abrir(page, ancho);
+    const partidas = await page.locator('.paginas [data-palabra]').evaluateAll((todas) =>
+      todas.flatMap((una) => {
+        const trozos = [...(una.closest('li')?.getClientRects() ?? [])];
+        return trozos.length === 1 ? [] : [una.textContent.trim()];
+      }),
+    );
+    expect(partidas, `a ${String(ancho)} px`).toEqual([]);
+  }
+});
+
+test('al tocar una sale su lámina, con las que hay que saber antes, y el libro no se mueve', async ({
   page,
 }) => {
   await abrir(page);
-  const todas = (await visibles(page)).length;
-  await palabra(page, 'palabra-6').click();
-  // La 6 pide la 3 y la 2, y por ellas la 1 y la 0; la piden la 12, la 13, la 18…
-  expect(await visibles(page)).toEqual(
-    expect.arrayContaining(['palabra-0', 'palabra-1', 'palabra-3', 'palabra-12']),
-  );
-  expect(await visibles(page)).not.toContain('palabra-5');
-  await expect(page.getByRole('status')).toContainText('«palabra 6» descansa sobre 4 palabras');
-  await expect(palabra(page, 'palabra-6')).toHaveAttribute('aria-current', 'true');
-  expect(new URL(page.url()).hash).toBe('#palabra-palabra-6');
-
-  // Al reordenarse no se pierde el foco: quien usa el teclado sigue donde estaba.
-  await expect(palabra(page, 'palabra-6')).toBeFocused();
+  const { media, pide } = await elegidas(page);
+  await abrir(page, 1024, `#palabra-${media}`);
   await page.keyboard.press('Escape');
-  expect(await visibles(page)).toHaveLength(todas);
-  await expect(palabra(page, 'palabra-6')).toBeFocused();
-  await expect(page.locator('[data-hilos] path')).toHaveCount(0);
+  await expect(lamina(page)).toBeHidden();
+  const [antes, donde] = [await lugar(page), almohadilla(page)];
+
+  await enPagina(page, media).click();
+  await expect(lamina(page)).toBeVisible();
+  expect(await lasDeLaLamina(page)).toEqual(expect.arrayContaining([media, ...pide]));
+  await expect(lamina(page).getByRole('status')).toContainText('descansa sobre');
+  await expect(enLamina(page, media)).toHaveAttribute('aria-current', 'true');
+  await expect(enLamina(page, media)).toBeFocused();
+  expect(almohadilla(page)).toBe(`#palabra-${media}`);
+
+  // Ni las flechas ni la rueda pasan las hojas de debajo.
+  await page.keyboard.press('ArrowRight');
+  await page.mouse.move(512, 400);
+  await page.mouse.wheel(0, 600);
+  expect(await lugar(page)).toBe(antes);
+
+  await page.keyboard.press('Escape');
+  await expect(lamina(page)).toBeHidden();
+  await expect(enPagina(page, media)).toBeFocused();
+  expect([await lugar(page), almohadilla(page)]).toEqual([antes, donde]);
 });
 
-test('con «atrás» se vuelve a la palabra de antes, y con el botón, a todas', async ({ page }) => {
+test('con «atrás» se vuelve a la palabra de antes; con el botón o tocando fuera, al libro', async ({
+  page,
+}) => {
   await abrir(page);
-  const orden = await visibles(page);
-  await palabra(page, 'palabra-6').click();
-  await palabra(page, 'palabra-3').click();
-  await expect(palabra(page, 'palabra-3')).toHaveAttribute('aria-current', 'true');
+  const { media, pide } = await elegidas(page);
+  const [debajo = ''] = pide;
+  await abrir(page, 1024, `#palabra-${media}`);
+  // Al recargar o al compartir la dirección se llega a la misma lámina, y debajo está la página de su palabra.
+  await expect(enLamina(page, media)).toHaveAttribute('aria-current', 'true');
+  expect(almohadilla(page)).toBe(`#palabra-${media}`);
+  await page.getByRole('button', { name: 'Devolver la lámina al libro' }).click();
+  await expect(lamina(page)).toBeHidden();
+  await expect(enPagina(page, media)).toBeInViewport();
+  const donde = almohadilla(page);
+
+  await enPagina(page, media).click();
+  await enLamina(page, debajo).click();
+  await expect(enLamina(page, debajo)).toHaveAttribute('aria-current', 'true');
   await page.goBack();
-  await expect(palabra(page, 'palabra-6')).toHaveAttribute('aria-current', 'true');
-  await page.getByRole('button', { name: 'Volver a todas las palabras' }).click();
-  // Todas, y en el mismo orden que al principio.
-  expect(await visibles(page)).toEqual(orden);
+  await expect(enLamina(page, media)).toHaveAttribute('aria-current', 'true');
+  await enLamina(page, debajo).click();
+  await page.mouse.click(4, 4);
+  await expect(lamina(page)).toBeHidden();
+  // Por muchas palabras que se hayan mirado, no queda ninguna detrás.
+  await expect.poll(() => almohadilla(page)).toBe(donde);
+  await expect(enPagina(page, media)).toBeFocused();
 });
 
 test('ni se pisan, ni se salen, ni queda un hilo suelto, en ningún ancho', async ({ page }) => {
-  for (const ancho of [320, 390, 768, 1024, 1440]) {
-    await abrir(page, ancho);
-    expect(await defectos(page), `todas, a ${String(ancho)} px`).toEqual(NINGUNO);
-    for (const id of ['palabra-0', 'palabra-6', 'palabra-59']) {
-      await palabra(page, id).click();
-      await expect(page.locator('[data-hilos] path').first()).toBeAttached();
-      expect(await defectos(page), `${id}, a ${String(ancho)} px`).toEqual(NINGUNO);
-      await page.keyboard.press('Escape');
+  await abrir(page);
+  const { base, media } = await elegidas(page);
+  for (const [ancho, letra] of [
+    [320, 100],
+    [390, 100],
+    [390, 200],
+    [768, 100],
+    [1024, 100],
+    [1440, 100],
+  ] as const) {
+    for (const id of [base, media]) {
+      await abrir(page, ancho, `#palabra-${id}`);
+      await page.addStyleTag({ content: `html { font-size: ${letra}% !important }` });
+      await expect(lamina(page).locator('[data-hilos] path').first()).toBeAttached();
+      await expect
+        .poll(() => defectos(page), { message: `${id}, a ${String(ancho)} px y ${String(letra)} %` })
+        .toEqual(NINGUNO);
     }
   }
+  // Al girar el teléfono con la lámina fuera se vuelven a elegir las que caben.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.setViewportSize({ width: 800, height: 390 });
+  await expect.poll(() => defectos(page)).toEqual(NINGUNO);
 });
 
 test('con movimiento, cada una llega a su sitio y los hilos se tienden después', async ({ page }) => {
   await abrir(page);
+  const { media } = await elegidas(page);
+  await abrir(page, 1024, `#palabra-${media}`);
+  await page.keyboard.press('Escape');
+  await expect(lamina(page)).toBeHidden();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await palabra(page, 'palabra-6').click();
-  await expect(page.locator('[data-hilos] path').first()).toBeAttached();
+  await enPagina(page, media).click();
+  await expect(lamina(page).locator('[data-hilos] path').first()).toBeAttached();
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect(await defectos(page)).toEqual(NINGUNO);
   // No queda nada del viaje: otro toque empieza de cero.
   expect(await page.locator('[style*="view-transition-name"]').count()).toBe(0);
 });
 
-test('sin fallos de accesibilidad, con todas y con una, en los dos temas', async ({ page }) => {
+test('sin fallos de accesibilidad, en la página y con la lámina, en los dos temas', async ({ page }) => {
+  await abrir(page);
+  const { media } = await elegidas(page);
   for (const colorScheme of ['light', 'dark'] as const) {
-    await abrir(page, 768);
-    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-    for (const paso of ['todas', 'una']) {
-      if (paso === 'una') await palabra(page, 'palabra-6').click();
-      const { violations } = await new AxeBuilder({ page }).include('glo-estratos').analyze();
+    await page.emulateMedia({ colorScheme });
+    for (const donde of ['#palabra-nada', `#palabra-${media}`]) {
+      await abrir(page, 768, donde);
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      const { violations } = await new AxeBuilder({ page }).include('[data-libro]').analyze();
       expect(
         violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ''}`),
-        `${colorScheme}, ${paso}`,
+        `${colorScheme}, ${donde}`,
       ).toEqual([]);
     }
   }
@@ -149,8 +245,13 @@ test('sin fallos de accesibilidad, con todas y con una, en los dos temas', async
 test('sin JavaScript, cada palabra lleva a su página', async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const pagina = await contexto.newPage();
-  await pagina.setContent(cuerpo);
-  await expect(palabra(pagina, 'palabra-6')).toHaveAttribute('href', '/glosario/palabra-6/');
-  await expect(pagina.getByRole('button', { name: 'Volver a todas las palabras' })).toBeHidden();
+  await pagina.goto(`${servidor.origen}/glosario/`);
+  const primera = pagina.locator('[data-palabra]').first();
+  await expect(primera).toHaveAttribute(
+    'href',
+    `/glosario/${(await primera.getAttribute('data-palabra')) ?? ''}/`,
+  );
+  await expect(lamina(pagina)).toBeHidden();
+  await expect(pagina.getByText('Toca cualquiera')).toBeHidden();
   await contexto.close();
 });

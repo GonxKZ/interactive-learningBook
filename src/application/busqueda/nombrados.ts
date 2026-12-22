@@ -120,10 +120,13 @@ export function nombrarLibro(libro: Libro, escenas: EscenasDeCadaMesa = new Map(
     ),
   ];
 
-  for (const termino of [...contenido.terminos.values()].sort(porId)) {
-    anotar(`termino:${termino.id}`, {
-      alias: distintos([termino.ingles, ...termino.variantes], termino.nombre),
-    });
+  // En el orden en que los explican los capítulos: así cada uno los señala con un número muy pequeño.
+  const enOrdenDelPlan = capitulosDe(contenido.plan).flatMap(({ terminos }) => terminos);
+  const porAlfabeto = [...contenido.terminos.values()].sort(porId).map(({ id }) => id);
+  for (const id of new Set([...enOrdenDelPlan, ...porAlfabeto])) {
+    const termino = contenido.terminos.get(id);
+    if (termino === undefined) continue;
+    anotar(`termino:${id}`, { alias: distintos([termino.ingles, ...termino.variantes], termino.nombre) });
   }
 
   const numeracion = numerar(contenido.plan);

@@ -81,6 +81,32 @@ test.describe('con el dedo', () => {
   });
 });
 
+for (const ancho of [320, 390, 768, 1024]) {
+  test(`a ${ancho} píxeles el código cabe entero y el hilo no cruza ninguna letra`, async ({ page }) => {
+    const mesa = await abrir(page, 'elige-decisor', ancho);
+    const medidas = await mesa.locator('.diagonal').evaluate((dibujo) => {
+      const caja = (cual: string) => dibujo.querySelector(cual)?.getBoundingClientRect() ?? new DOMRect();
+      const lineas = [...dibujo.querySelectorAll('.diagonal__programa > code')].map((linea) => {
+        const letras = document.createRange();
+        letras.selectNodeContents(linea);
+        return letras.getBoundingClientRect();
+      });
+      const curva = caja('.diagonal__hilo > svg');
+      const segunda = lineas[1] ?? new DOMRect();
+      return {
+        delCodigoAlHilo: curva.left - Math.max(...lineas.map(({ right }) => right)),
+        delNombreAlHilo: caja('.diagonal__hilo').left - caja('.diagonal__decisor > p').right,
+        porLaDerecha: caja('.diagonal').right - curva.right,
+        aLaAltura: Math.abs(curva.bottom - (segunda.top + segunda.bottom) / 2),
+      };
+    });
+    expect(medidas.delCodigoAlHilo).toBeGreaterThan(-2);
+    expect(medidas.delNombreAlHilo).toBeGreaterThan(0);
+    expect(medidas.porLaDerecha).toBeGreaterThanOrEqual(-0.5);
+    expect(medidas.aLaAltura).toBeLessThan(3);
+  });
+}
+
 for (const ancho of [320, 390, 768, 1440]) {
   test(`a ${ancho} píxeles nada se sale`, async ({ page }) => {
     await abrir(page, 'elige-decisor', ancho);

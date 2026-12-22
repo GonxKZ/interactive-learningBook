@@ -21,10 +21,15 @@ import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { enLaRegla, MARCAS } from './regla.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaDiagonal>;
-type Medidas = CSSProperties & Readonly<Record<'--hasta', number>>;
+type Medidas<Cual extends `--${string}`> = CSSProperties & Readonly<Record<Cual, number>>;
 
 const preguntaPorSiMisma = ({ decisor, programa }: Props['estado']): boolean =>
   programa.tipo === 'contraria' && mismoDato(programa.de, decisor);
+
+/** Los espacios con los que empieza una línea. En un papel estrecho se juntan, para que quepa entera. */
+const sangriaDe = (codigo: string): Medidas<'--sangria'> => ({
+  '--sangria': codigo.length - codigo.trimStart().length,
+});
 
 function Listado({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { programa, juicio, vistos } = estado;
@@ -34,6 +39,7 @@ function Listado({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       {lineasDe(programa).map(({ codigo }, lugar) => (
         <code
           key={codigo}
+          style={sangriaDe(codigo)}
           data-aqui={ultima === lugar + 1 ? '' : undefined}
           {...pieza(`programa/linea-${lugar + 1}`)}
         >
@@ -53,7 +59,7 @@ function Barra({
   readonly pasos: number | 'sin-fin' | null;
 }) {
   if (pasos === null) return <div className="diagonal__barra" data-de={de} data-vacia="" />;
-  const medidas: Medidas = { '--hasta': pasos === 'sin-fin' ? 1 : enLaRegla(pasos) };
+  const medidas: Medidas<'--hasta'> = { '--hasta': pasos === 'sin-fin' ? 1 : enLaRegla(pasos) };
   return (
     <div
       className="diagonal__barra"
@@ -143,9 +149,11 @@ function Vista(props: Props) {
           </b>
         </p>
         {preguntaPorSiMisma(estado) && (
-          <svg className="diagonal__hilo" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M2 98C44 96 44 20 6 3" {...relacion('programa', 'decisor')} />
-          </svg>
+          <div className="diagonal__hilo" aria-hidden="true">
+            <svg viewBox="0 0 24 64" preserveAspectRatio="none">
+              <path d="M3 63.4C26 62 28 1.6 2 0.6H-900" {...relacion('programa', 'decisor')} />
+            </svg>
+          </div>
         )}
       </div>
       <Listado {...props} />

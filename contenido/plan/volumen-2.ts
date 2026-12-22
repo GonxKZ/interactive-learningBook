@@ -1555,6 +1555,7 @@ const sobrevivirAUnApagon = planificar({
   instrumentos: ['ins-corte-de-luz-en-el-diario'],
   terminos: ['registro-por-diario'],
   fuentes: [
+    '03-especificacion-2025-kdoc-vfs',
     '03-libro-2023-ostep-39-file-intro',
     '03-libro-2023-ostep-42-file-journaling',
     '03-libro-2023-ostep-43-file-lfs',

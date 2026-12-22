@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { documento } from './_pruebas/documentos.ts';
 import { revisarConTodas } from './catalogo.ts';
 import type { Hallazgo } from './documento.ts';
@@ -56,7 +57,7 @@ const lugar = ({ regla, gravedad, inicio, fin }: Hallazgo): string => `${regla} 
  * Con mutation testing esto se repite entero por cada mutante de cualquier regla, siempre con la misma
  * semilla. Ahí bastan unos pocos casos: los demás ya los explora cada ejecución normal.
  */
-const CASOS = { numRuns: process.env['STRYKER_MUTATOR_WORKER'] === undefined ? 100 : 10 };
+const CASOS = { numRuns: casos(process.env['STRYKER_MUTATOR_WORKER'] === undefined ? 100 : 10) };
 
 describe('leyes de la revisión', () => {
   test.prop([parrafos, fc.nat(), fc.nat(), opacos], CASOS)(

@@ -1,0 +1,70 @@
+{
+  "id": "structs-por-dentro/empaquetar",
+  "huella": "a1d800dfd936d6b0bcf16c5c59c8049764867526a3b56edd7035301994e89342",
+  "huellas": {
+    "manifiesto": "fb9716e7c20642fbfa647de60607dc6416a65f01029f3fbdc4a6334d170c74eb",
+    "archivos": [
+      {
+        "nombre": "vertice.c",
+        "huella": "167b2f29d2b770030b13d45142f79ff38552a1e21156df183ba0176367b06c80"
+      },
+      {
+        "nombre": "color.c",
+        "huella": "b269815cad2f2ea7045db71a30ac1b015d173d9bdf90c0e32e0e932b022f1bff"
+      },
+      {
+        "nombre": "color.h",
+        "huella": "486e92b84e117c59cc2737718f5ac4b654cb6d647daca8915b14119482ad8969"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:53.545Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wno-address-of-packed-member -O2 vertice.c color.c -o con-gcc && ./con-gcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el vértice ocupa 17 bytes\nel rojo pasa de 0.1 a 0.2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wno-address-of-packed-member -O2 vertice.c color.c -o con-clang && ./con-clang",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "el vértice ocupa 17 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "instruccion",
+      "orden": "llvm-objdump-21 -d --no-show-raw-insn --disassemble-symbols=aclarar con-clang | grep -m1 movaps",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    11b0:      \tmovaps\t(%rdi), %xmm0\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -c vertice.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "vertice.c: In function ‘main’:\nvertice.c:10:34: warning: taking address of packed member of ‘struct vertice’ may result in an unaligned pointer value [-Waddress-of-packed-member]\n   10 |     struct color claro = aclarar(&v.color);\n      |                                  ^~~~~~~~\n"
+    },
+    {
+      "id": "detector",
+      "orden": "gcc -std=c23 -Wno-address-of-packed-member -fsanitize=undefined vertice.c color.c -o vigilado && ./vigilado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el vértice ocupa 17 bytes\nel rojo pasa de 0.1 a 0.2\n",
+      "errores": "color.c:4:18: runtime error: load of misaligned address ‹A› for type 'const struct color', which requires 16 byte alignment\n‹A›: note: pointer points here\n 70 00 00  78 cd cc cc 3d cd cc 4c  3e 9a 99 99 3e 00 00 80  3f 20 01 00 00 00 00 00  00 eb b9 e9 21\n              ^ \n"
+    }
+  ]
+}

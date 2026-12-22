@@ -243,13 +243,13 @@ function cinta({ mirada }: Estado): Solido {
   };
 }
 
-/** `v` está guardado, así que su hilo no se recoge nunca. */
+/** `v` está guardado, así que su hilo no se recoge nunca. Sale de la izquierda de la caja para no tachar el 0. */
 const hiloDelParametro = ({ mirada }: Estado): Solido => ({
   ...hilo(
     'hilo-v',
     'parametro',
     [xDe(0) + 0.08, MESA + TARJETA.alto, TARJETA.fondo / 2],
-    [FUNCION[0], 0.05 + MESA, FUNCION[2] - 0.6],
+    [FUNCION[0] - 1.25, 0.05 + MESA, FUNCION[2] - 0.6],
     true,
   ),
   luz: mirada === 'parametro' ? 1 : 0.3,

@@ -149,6 +149,29 @@ describe('el array y los punteros que se sacan de él', () => {
     expect(tendidos(con('tamano'))).toEqual(['hilo-v']);
   });
 
+  it('el hilo de `v` llega al byte 0 sin tachar su número', () => {
+    const uno = tira.montaje(tira.INICIAL);
+    const [hilo, carton] = [solido(uno, 'hilo-v'), solido(uno, 'tira')];
+    const cero = carton.impresos?.find(({ texto }) => texto === '0');
+    if (hilo.forma !== 'hilo' || carton.forma !== 'caja' || cero === undefined)
+      throw new Error('Tiene que haber un hilo, y un cartón con su 0');
+    const camara = camaraDe(uno.pose, { ancho: 4, alto: 3 });
+    const enElMarco = (donde: V3): readonly [number, number] => {
+      const { x, y } = proyectar(camara, donde);
+      return [x * 4, y * 3];
+    };
+    const numero = enElMarco(suma(carton.en, [cero.en[0], carton.mide[1], cero.en[1]]));
+    const borde = enElMarco(suma(carton.en, [cero.en[0] + cero.cuerpo / 2, carton.mide[1], cero.en[1]]));
+    const lejos = Array.from({ length: 101 }, (_, i) => {
+      const [x = 0, y = 0, z = 0] = hilo.en.map(
+        (desde, eje) => desde + (((hilo.hasta[eje] ?? 0) - desde) * i) / 100,
+      );
+      const [a, b] = enElMarco([x, y, z]);
+      return Math.hypot(a - numero[0], b - numero[1]);
+    });
+    expect(Math.min(...lejos)).toBeGreaterThan(Math.hypot(borde[0] - numero[0], borde[1] - numero[1]));
+  });
+
   it('la caja de `v` ocupa ocho bytes en la misma escala que el array', () => {
     expect(ancho(solido(con('parametro'), 'caja-de-v'))).toBeCloseTo(8 * tira.BYTE);
     expect(encendidos(con('parametro'))).toEqual(['elemento-0']);

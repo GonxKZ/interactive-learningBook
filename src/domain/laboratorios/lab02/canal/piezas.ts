@@ -32,27 +32,25 @@ const NOMBRE_DE_ETAPA: Readonly<Record<Etapa, readonly [string, string]>> = {
   wb: ['WB, escribir el registro', 'write back'],
 };
 
-const QUE_HACE: Readonly<Record<Exclude<Etapa, 'id' | 'mem'>, string>> = {
-  if: 'Lee de la memoria la instrucción que dice el contador de programa y le suma 4 para la siguiente.',
-  ex: 'La ALU suma, compara o calcula la dirección de una carga con los valores que le llegan.',
-  wb: 'Escribe el resultado en su registro. Es el último sitio por el que pasa una instrucción.',
-};
-
 function queHace(etapa: Etapa, { detectaRiesgos, resolucionDeSalto }: ConfiguracionDeCanal): string {
   switch (etapa) {
+    case 'if':
+      return 'Lee de la memoria la instrucción que dice el contador de programa y le suma 4 para la siguiente.';
     case 'id': {
       const lee = detectaRiesgos
         ? 'Averigua qué instrucción es, lee sus registros en el banco y comprueba si alguno está pendiente.'
         : 'Averigua qué instrucción es y lee sus registros en el banco. Nadie comprueba si alguno está pendiente.';
       return resolucionDeSalto === 'id' ? `${lee} Los saltos se deciden aquí.` : lee;
     }
+    case 'ex':
+      return 'La ALU suma, compara o calcula la dirección de una carga con los valores que le llegan.';
     case 'mem': {
       const accede = 'Las cargas leen aquí su dato y los almacenamientos lo escriben.';
       const saltos = resolucionDeSalto === 'mem' ? ' Los saltos cambian aquí el contador de programa.' : '';
       return `${accede}${saltos} Las demás instrucciones pasan sin hacer nada.`;
     }
-    default:
-      return QUE_HACE[etapa];
+    case 'wb':
+      return 'Escribe el resultado en su registro. Es el último sitio por el que pasa una instrucción.';
   }
 }
 

@@ -83,7 +83,7 @@ export const anglicismo: Regla = {
   gravedad: 'aviso',
   familia: 'jerga',
   detecta:
-    'Palabras inglesas, o calcos del inglés, que tienen una palabra corriente en español: «overhead», «setear», «performance».',
+    'Palabras inglesas, o calcos del inglés, que tienen una palabra corriente en español: «overhead», «setear», «performance». Con mayúscula en medio de una frase son un nombre propio y no cuentan.',
   porQue: 'Son jerga de oficina: quien no la comparte tropieza, y quien la comparte no gana nada con ella.',
   arreglo:
     'Usa la palabra española que propone el aviso. Si el término inglés es lo que se está presentando, escríbelo en cursiva, y si es un tecnicismo del libro, ya estará en la ontología y no saldrá el aviso.',
@@ -91,6 +91,8 @@ export const anglicismo: Regla = {
     bloques.flatMap((bloque) =>
       coincidencias(CUALQUIER_ANGLICISMO, bloque.voz).flatMap((tramo): Marca[] => {
         const palabra = bloque.voz.slice(tramo.inicio, tramo.fin).replace(/\s+/gu, ' ');
+        const empiezaFrase = bloque.frases.some(({ inicio }) => inicio === tramo.inicio);
+        if (/^\p{Lu}/u.test(palabra) && !empiezaFrase) return [];
         const enCursiva = bloque.cursivas.some(({ inicio, fin }) => inicio < tramo.fin && tramo.inicio < fin);
         if (enCursiva || contexto.terminos.has(palabra.toLowerCase())) return [];
         const alternativa = EXACTOS.filter(({ exacto }) => exacto.test(palabra))

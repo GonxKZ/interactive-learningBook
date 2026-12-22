@@ -27,7 +27,7 @@
     },
     {
       "id": "seguidas-200000",
-      "titulo": "Lo mismo con uno de 200 000 bytes",
+      "titulo": "Lo mismo con uno de 200 000 bytes",
       "orden": "./seguidas 200000",
       "espera": {
         "clase": "muere-por",

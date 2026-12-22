@@ -12,7 +12,7 @@ El libro cita una biblioteca de 1.840 obras que vive fuera de este repositorio, 
 | `datos/correcciones/grafo.json` | Erratas y errores de contenido del grafo | A mano |
 | `datos/correcciones/catalogo.json` | Lo que el catálogo dice mal de una obra, comprobado en su archivo | A mano |
 | `datos/ortografia/grafo.es.json` | Las tildes que faltan en los textos del grafo | Equipo de ortografía |
-| `datos/textos/obras/<NN>.jsonl` | La ficha de cada obra: `{id, resumen, porQueImporta}` | Equipos de fichas, uno por carpeta |
+| `datos/textos/obras/<NN>.jsonl` | La ficha de cada obra que se publica: `{id, resumen, porQueImporta}`. Los dos documentos de `00_fuentes_origen` no tienen, porque nadie los ve | Equipos de fichas, uno por carpeta |
 
 La biblioteca se busca subiendo carpetas desde el repositorio hasta encontrar `CATALOGO_MAESTRO.json`. `BIBLIOTECA_RAIZ` la señala a mano; si apunta a una carpeta sin catálogo, es como no tenerla. No se escribe la ruta en ningún sitio.
 

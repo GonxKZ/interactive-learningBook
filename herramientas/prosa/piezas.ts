@@ -6,6 +6,7 @@ import { alinear } from './alinear.ts';
 export interface Marcas {
   readonly negrita?: boolean;
   readonly cursiva?: boolean;
+  readonly enlazada?: boolean;
 }
 
 /** Las piezas de un texto visible, colocadas sobre lo escrito a partir de `inicio`. */
@@ -22,6 +23,7 @@ export function piezasDe(
     inicio: donde,
     ...(marcas.negrita === true ? { negrita: true } : {}),
     ...(marcas.cursiva === true ? { cursiva: true } : {}),
+    ...(marcas.enlazada === true ? { enlazada: true } : {}),
   }));
 }
 
@@ -44,6 +46,7 @@ export function piezasDeMarcado(texto: string, fuente: string, inicio: number): 
     const nuevas = piezasDe(clase, visible, fuente, cursor, {
       negrita: fragmento.clase === 'fuerza',
       cursiva: fragmento.clase === 'enfasis',
+      enlazada: fragmento.clase === 'termino',
     });
     const ultima = nuevas.at(-1);
     if (ultima !== undefined) cursor = ultima.inicio + ultima.texto.length;

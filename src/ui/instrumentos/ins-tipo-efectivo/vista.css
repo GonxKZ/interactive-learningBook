@@ -126,6 +126,7 @@
 
   .efectivo-casilla {
     display: grid;
+    position: relative;
     box-sizing: border-box;
     align-content: center;
     inline-size: 100%;
@@ -151,11 +152,20 @@
     cursor: default;
   }
 
-  .efectivo-leer :is(span, small) {
+  .efectivo-dicho {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .efectivo-leer :is(.efectivo-leido, small) {
     display: block;
   }
 
-  .efectivo-leer span {
+  .efectivo-leido {
     font-family: var(--letra-codigo);
     white-space: nowrap;
   }
@@ -166,7 +176,7 @@
   }
 
   /* Lo prohibido se tacha además de decirlo: no depende del color. */
-  .efectivo-tabla tr:not([data-permitido]) .efectivo-leer span {
+  .efectivo-tabla tr:not([data-permitido]) .efectivo-leido {
     color: var(--tinta-secundaria);
     text-decoration: line-through;
   }
@@ -179,7 +189,8 @@
   .efectivo-rollo {
     display: flex;
     flex-direction: column-reverse;
-    block-size: 3.25rem;
+    box-sizing: content-box;
+    block-size: 3rem;
     overflow-y: auto;
     border-block: var(--trazo) dashed var(--linea-firme);
     background: var(--papel-elevado);
@@ -287,7 +298,7 @@
   @media print {
     .efectivo-rollo {
       block-size: auto;
-      min-block-size: 3.25rem;
+      min-block-size: 3rem;
       overflow: visible;
       contain: none;
     }

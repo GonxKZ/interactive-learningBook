@@ -10,10 +10,19 @@ import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelTipoEfectivo>;
 
-/** Lo que se escribe con cada tipo al tocar su casilla. El rótulo largo dice por dónde se puede partir. */
-const MUESTRAS: Readonly<Record<Tipo, { readonly valor: number; readonly rotulo: string }>> = {
+/** Lo que se escribe con cada tipo al tocar su casilla. */
+const MUESTRAS: Readonly<Record<Tipo, { readonly valor: number; readonly rotulo: ReactNode }>> = {
   int: { valor: 7, rotulo: '7' },
-  unsigned: { valor: 0x3f800000, rotulo: '0x3f80\u200b0000' },
+  unsigned: {
+    valor: 0x3f800000,
+    rotulo: (
+      <>
+        0x3f80
+        <wbr />
+        0000
+      </>
+    ),
+  },
   float: { valor: 2.5, rotulo: '2.5f' },
   'unsigned-char': { valor: 255, rotulo: '0xff' },
 };
@@ -53,16 +62,20 @@ function Objeto({ estado: { memoria }, pieza, relacion }: Props) {
   );
 }
 
+/** Lo que la tabla dice con el sitio de cada casilla, para quien la escucha. */
+const Dicho = ({ children }: { readonly children: string }) => (
+  <span className="efectivo-dicho">{children}</span>
+);
+
 /** Un renglón por tipo. Se toca el valor para leerlo así, y lo que hay a su derecha para escribirlo. */
 function Accesos({ estado: { memoria }, actuar, medio }: Props) {
   const enPantalla = medio === 'pantalla';
-  const casilla = (operacion: Operacion, nombre: string, contenido: ReactNode) =>
+  const casilla = (operacion: Operacion, contenido: ReactNode) =>
     enPantalla ? (
       <button
         type="button"
         className="efectivo-casilla"
         disabled={actuar === null}
-        aria-label={nombre}
         onClick={() => actuar?.(operacion)}
       >
         {contenido}
@@ -88,7 +101,6 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
           const leido = acceso?.leido ?? 'sin valor';
           const { valor, rotulo } = MUESTRAS[tipo];
           const nombre = EN_C[tipo];
-          const dicho = rotulo.replace('\u200b', '');
           return (
             <tr key={tipo} data-permitido={permitido ? '' : undefined}>
               <th scope="row">
@@ -97,9 +109,9 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
               <td className="efectivo-leer">
                 {casilla(
                   { clase: 'leer', como: tipo },
-                  `Leer como ${nombre}: ${leido}, ${veredicto}`,
                   <>
-                    <span>{leido}</span>
+                    {enPantalla && <Dicho>{`Leer como ${nombre}: `}</Dicho>}
+                    <span className="efectivo-leido">{leido} </span>
                     <small>{veredicto}</small>
                   </>,
                 )}
@@ -108,8 +120,11 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
                 <td>
                   {casilla(
                     { clase: 'escribir', como: tipo, valor },
-                    `Escribir ${dicho} como ${nombre}`,
-                    rotulo,
+                    <span>
+                      <Dicho>{'Escribir '}</Dicho>
+                      {rotulo}
+                      <Dicho>{` como ${nombre}`}</Dicho>
+                    </span>,
                   )}
                 </td>
               )}
@@ -117,8 +132,10 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
                 <td>
                   {casilla(
                     { clase: 'copiar', desde: tipo, valor },
-                    `Copiar con memcpy un ${nombre} que vale ${dicho}`,
-                    rotulo,
+                    <span>
+                      <Dicho>{`Copiar con memcpy un ${nombre} que vale `}</Dicho>
+                      {rotulo}
+                    </span>,
                   )}
                 </td>
               )}
@@ -130,7 +147,7 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
   );
 }
 
-const SE_SUBE = { role: 'region', tabIndex: 0, 'aria-label': 'Los accesos, del primero al último' };
+const SE_SUBE = { role: 'group', tabIndex: 0, 'aria-label': 'Los accesos, del primero al último' };
 
 /**
  * Los accesos ya hechos, en un rollo de papel que mide siempre lo mismo. Se coloca de abajo arriba para que

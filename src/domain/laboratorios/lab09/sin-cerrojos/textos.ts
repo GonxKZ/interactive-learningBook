@@ -17,7 +17,7 @@ export const losHilos = (hilos: readonly number[]): string =>
   hilos.length === 1 ? `el hilo ${hilos[0]}` : `los hilos ${enumerar(hilos.map(String))}`;
 
 export const idDeNodo = (direccion: Direccion): string => `nodo-${direccion.toLowerCase()}`;
-const idDeHilo = (hilo: number): string => `hilo-${hilo}`;
+export const idDeHilo = (hilo: number): string => `hilo-${hilo}`;
 const idDeLugar = (donde: Compartido): string => (donde === 'publicado' ? 'cabeza' : donde);
 
 /** «A», «A con el número 2» o «nada». */
@@ -40,8 +40,8 @@ function contarCas({ hilo, donde, de, esperado, encontrado, nuevo, acierta, iba,
   if (para === 'ayudar' || para === 'mover-final') {
     if (!acierta) return `El hilo ${hilo} iba a mover el final, pero ya no está en ${nombrar(esperado)}.`;
     return para === 'ayudar'
-      ? `El final se había quedado atrás. El hilo ${hilo} lo mueve de ${nombrar(esperado)} a ${nombrar(nuevo)} y vuelve a empezar.`
-      : `El hilo ${hilo} mueve el final de ${nombrar(esperado)} a ${nombrar(nuevo)}.`;
+      ? `El final se había quedado atrás. El hilo ${hilo} lo mueve desde ${nombrar(esperado)} hasta ${nombrar(nuevo)} y vuelve a empezar.`
+      : `El hilo ${hilo} mueve el final desde ${nombrar(esperado)} hasta ${nombrar(nuevo)}.`;
   }
   if (!acierta) {
     return `El hilo ${hilo} espera ${nombrar(esperado)} en ${lugar} y encuentra ${nombrar(encontrado)}. No cambia nada y lo intenta otra vez.`;
@@ -70,7 +70,7 @@ function contarMotivo(hilo: number, motivo: Motivo): string {
     case 'terminado':
       return `El hilo ${hilo} ya ha acabado.`;
     case 'roto':
-      return `El hilo ${motivo.rotura.hilo} ha seguido un puntero a ${motivo.rotura.direccion}, que estaba liberado. Desde ahí el programa puede hacer cualquier cosa.`;
+      return `El hilo ${motivo.rotura.hilo} ha seguido un puntero al nodo ${motivo.rotura.direccion}, que estaba liberado. Desde ahí el programa puede hacer cualquier cosa.`;
     case 'nada-que-recoger':
       return motivo.esperan.length === 0
         ? 'No hay nada retirado que se pueda liberar.'
@@ -134,13 +134,13 @@ function contar(suceso: Suceso): string {
     case 'acaba':
       return `El hilo ${suceso.hilo} ha acabado.`;
     case 'lee-liberado':
-      return `El hilo ${suceso.hilo} sigue su puntero a ${suceso.direccion}, que está liberado. Lo que lea puede ser cualquier cosa, y desde aquí C++ no promete nada.`;
+      return `El hilo ${suceso.hilo} sigue su puntero al nodo ${suceso.direccion}, que está liberado. Lo que lea puede ser cualquier cosa, y desde aquí C++ no promete nada.`;
     case 'no-procede':
       return contarMotivo(suceso.hilo, suceso.motivo);
   }
 }
 
-/** Las piezas que cambian con un suceso. */
+/** Las piezas de las que habla un suceso: también las que solo se miran. */
 function piezasDe(suceso: Suceso): readonly string[] {
   const nodo = (puntero: Puntero): readonly string[] => (puntero.a === null ? [] : [idDeNodo(puntero.a)]);
   switch (suceso.tipo) {
@@ -183,7 +183,7 @@ function piezasDe(suceso: Suceso): readonly string[] {
 }
 
 export function narrar(suceso: Suceso): Narracion {
-  const piezas = [...new Set(piezasDe(suceso))];
+  const piezas = [...new Set([...piezasDe(suceso), ...(suceso.ademas ?? [])])];
   const texto = contar(suceso);
   return piezas.length === 0 ? { texto } : { texto, piezas };
 }

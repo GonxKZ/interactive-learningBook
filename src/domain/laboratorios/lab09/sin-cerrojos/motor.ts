@@ -1,5 +1,6 @@
 /** Motor de la mesa `lab09/sin-cerrojos`: pilas y colas que nadie cierra, y cuándo se puede borrar un nodo. */
 import type { Invariante, Motor, Transicion } from '../../nucleo/motor.ts';
+import { loQueCambia } from './cambios.ts';
 import { ponerEnFila } from './historia.ts';
 import {
   alcanzables,
@@ -21,18 +22,27 @@ const rechazar = (estado: Estado, hilo: number, motivo: Motivo): Transicion<Esta
   sucesos: [{ tipo: 'no-procede', hilo, motivo }],
 });
 
+/** El primer suceso del paso lleva también lo que cambia sin que se cuente. */
+function conLoQueCambia(antes: Estado, { estado, sucesos }: Transicion<Estado, Suceso>) {
+  const ademas = loQueCambia(antes, estado);
+  return { estado, sucesos: sucesos.map((suceso, orden) => (orden === 0 ? { ...suceso, ademas } : suceso)) };
+}
+
 function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
   const { rotura, marcha, retirados } = estado;
   const hilo = accion.tipo === 'avanzar' ? accion.hilo : 0;
   if (rotura !== null) return rechazar(estado, hilo, { tipo: 'roto', rotura });
   if (accion.tipo === 'recoger') {
     const esperan = [...new Set(retirados.flatMap((retirado) => quienImpide(estado, retirado)))].sort();
-    return recoger(estado) ?? rechazar(estado, 0, { tipo: 'nada-que-recoger', esperan });
+    const recogida = recoger(estado);
+    return recogida === null
+      ? rechazar(estado, 0, { tipo: 'nada-que-recoger', esperan })
+      : conLoQueCambia(estado, recogida);
   }
-  return (
-    avanzar(estado, hilo) ??
-    rechazar(estado, hilo, { tipo: marcha[hilo - 1] === undefined ? 'no-hay-hilo' : 'terminado' })
-  );
+  const avance = avanzar(estado, hilo);
+  return avance === null
+    ? rechazar(estado, hilo, { tipo: marcha[hilo - 1] === undefined ? 'no-hay-hilo' : 'terminado' })
+    : conLoQueCambia(estado, avance);
 }
 
 function alternativas(estado: Estado): readonly Accion[] {

@@ -1,4 +1,5 @@
 /** Lo que la mesa `sin-cerrojos` recuerda, lo que se le puede pedir y lo que cuenta. */
+import type { IdPieza } from '../../../compartido/identificadores.ts';
 
 export type Estructura = 'pila' | 'cola' | 'publicado';
 
@@ -149,7 +150,7 @@ export type Accion =
 /** `publicado` es la cabeza de la estructura que solo tiene un nodo. */
 export type Compartido = 'cabeza' | 'final' | 'siguiente' | 'publicado';
 
-export type Suceso =
+type Hecho =
   | {
       readonly tipo: 'crea';
       readonly hilo: number;
@@ -231,6 +232,9 @@ export type Suceso =
   | { readonly tipo: 'acaba'; readonly hilo: number }
   | { readonly tipo: 'lee-liberado'; readonly hilo: number; readonly direccion: Direccion }
   | { readonly tipo: 'no-procede'; readonly hilo: number; readonly motivo: Motivo };
+
+/** `ademas`: las piezas que el paso cambia sin que ningún suceso hable de ellas. */
+export type Suceso = Hecho & { readonly ademas?: readonly IdPieza[] };
 
 export type Motivo =
   | { readonly tipo: 'no-hay-hilo' }

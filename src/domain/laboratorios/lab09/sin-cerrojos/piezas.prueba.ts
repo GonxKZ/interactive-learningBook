@@ -80,7 +80,7 @@ describe('un hilo', () => {
   it('dice qué va a hacer, qué está haciendo o que ha acabado', () => {
     expect(valor(pila, 'hilo-2')).toBe('Va a hacer `sacar()`');
     expect(explicacion(pila, 'hilo-2')).toBe(
-      'Lo siguiente: `viejo = cabeza.load(); if (!viejo) { peligro[yo] = nullptr; return vacia; }`',
+      'Lo siguiente: `viejo = cabeza.load(); if (!viejo) { peligro[yo] = nullptr; return vacia; }`.',
     );
     const haciendo = mover(pila, 2);
     expect(valor(haciendo, 'hilo-2')).toBe('Haciendo `sacar()`');

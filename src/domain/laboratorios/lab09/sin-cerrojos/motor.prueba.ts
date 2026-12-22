@@ -179,12 +179,12 @@ describe('lo que se cuenta', () => {
       'El hilo 1 mira detrás de B y no hay ningún nodo.',
       'El hilo 1 vuelve a mirar el final, y sigue siendo B.',
       'El hilo 1 espera nada en el siguiente de B, encuentra nada y pone C.',
-      'El hilo 1 mueve el final de B a C.',
+      'El hilo 1 mueve el final desde B hasta C.',
       'El hilo 1 ha acabado.',
     ]);
     const atrasado = mover(inicio, 1, 1, 1, 1, 1, 2, 2, 2, 2);
     expect(loQueCuenta(atrasado, avanzar(2))).toEqual([
-      'El final se había quedado atrás. El hilo 2 lo mueve de B a C y vuelve a empezar.',
+      'El final se había quedado atrás. El hilo 2 lo mueve desde B hasta C y vuelve a empezar.',
     ]);
     expect(loQueCuenta(mover(atrasado, 2), avanzar(1))).toEqual([
       'El hilo 1 iba a mover el final, pero ya no está en B.',
@@ -289,11 +289,11 @@ describe('lo que se cuenta', () => {
     );
     const liberado = mover(publicado, 1, 2, 2, 2);
     expect(loQueCuenta(liberado, avanzar(1))).toEqual([
-      'El hilo 1 sigue su puntero a A, que está liberado. Lo que lea puede ser cualquier cosa, y desde aquí C++ no promete nada.',
+      'El hilo 1 sigue su puntero al nodo A, que está liberado. Lo que lea puede ser cualquier cosa, y desde aquí C++ no promete nada.',
     ]);
     const roto = mover(liberado, 1);
     const porque =
-      'El hilo 1 ha seguido un puntero a A, que estaba liberado. Desde ahí el programa puede hacer cualquier cosa.';
+      'El hilo 1 ha seguido un puntero al nodo A, que estaba liberado. Desde ahí el programa puede hacer cualquier cosa.';
     expect([rechazo(roto, avanzar(3)), rechazo(roto, RECOGER)]).toEqual([porque, porque]);
     expect([motor.alternativas?.(roto), motor.siguiente(roto)]).toEqual([[], null]);
   });
@@ -326,68 +326,98 @@ describe('lo que no se puede', () => {
 describe('las piezas que señala', () => {
   const senaladas = (estado: Estado, accion: Accion): readonly (readonly string[] | undefined)[] =>
     motor.reducir(estado, accion).sucesos.map((suceso) => motor.narrar(suceso).piezas);
+  /** Las que están de otra manera después del paso, mirándolas todas una a una. */
+  const distintas = (antes: Estado, accion: Accion): readonly string[] => {
+    const { estado: ahora } = motor.reducir(antes, accion);
+    const conPartes = (estado: Estado): readonly string[] =>
+      motor.piezas(estado).flatMap((id) => [id, ...(motor.examinar(estado, id)?.partes ?? [])]);
+    const como = (estado: Estado, id: string): string => JSON.stringify(motor.examinar(estado, id));
+    return [...new Set([...conPartes(antes), ...conPartes(ahora)])].filter(
+      (id) => como(antes, id) !== como(ahora, id),
+    );
+  };
 
-  it('al meter y al sacar, el hilo, el sitio y los nodos', () => {
+  it('al empezar a meter, el nodo nuevo, los registros y la operación', () => {
     const inicio = empezar({ hilos: [[meter(2), SACAR]], inicial: [1] });
     expect(senaladas(inicio, avanzar(1))).toEqual([
-      ['hilo-1', 'nodo-b'],
+      ['hilo-1', 'nodo-b', 'hilo-1/operacion-1', 'hilo-1/registro-nuevo', 'hilo-1/registro-viejo', 'nodo-a'],
       ['hilo-1', 'cabeza', 'nodo-a'],
-    ]);
-    expect(senaladas(mover(inicio, 1), avanzar(1))).toEqual([['hilo-1', 'cabeza', 'nodo-b']]);
-    expect(senaladas(mover(inicio, 1, 1, 1), avanzar(1))).toEqual([['hilo-1', 'nodo-b', 'nodo-a']]);
-    expect(senaladas(mover(inicio, 1, 1, 1, 1, 1), avanzar(1))).toEqual([
-      ['hilo-1', 'nodo-b'],
-      ['hilo-1', 'nodo-b'],
-      ['hilo-1'],
-      ['hilo-1'],
     ]);
   });
 
-  it('en un CAS que falla, lo que se ha encontrado', () => {
-    const cruzados = mover(empezar({ hilos: [[meter(2)], [meter(3)]], inicial: [1] }), 1, 2, 2);
-    expect(senaladas(cruzados, avanzar(1))).toEqual([['hilo-1', 'cabeza', 'nodo-c']]);
+  it('un puntero que se lee se señala aunque no cambie', () => {
+    const inicio = mover(empezar({ hilos: [[meter(2)], [meter(3)]], inicial: [1] }), 1, 2, 2);
+    // El CAS falla: la cabeza sigue igual, pero es de lo que se habla.
+    expect(senaladas(inicio, avanzar(1))[0]?.slice(0, 3)).toEqual(['hilo-1', 'cabeza', 'nodo-c']);
+    expect(distintas(inicio, avanzar(1))).not.toContain('cabeza');
   });
 
   it('en la cola, el final y el nodo en el que se enlaza', () => {
     const inicio = empezar({ estructura: 'cola', hilos: [[meter(2)]] });
-    expect(senaladas(mover(inicio, 1), avanzar(1))).toEqual([['hilo-1', 'final', 'nodo-a']]);
-    expect(senaladas(mover(inicio, 1, 1), avanzar(1))).toEqual([['hilo-1', 'nodo-a']]);
-    expect(senaladas(mover(inicio, 1, 1, 1), avanzar(1))).toEqual([['hilo-1', 'final', 'nodo-a']]);
-    expect(senaladas(mover(inicio, 1, 1, 1, 1), avanzar(1))).toEqual([['hilo-1', 'nodo-a', 'nodo-b']]);
+    expect(senaladas(mover(inicio, 1), avanzar(1))[0]?.slice(0, 3)).toEqual(['hilo-1', 'final', 'nodo-a']);
+    const enlace = senaladas(mover(inicio, 1, 1, 1, 1), avanzar(1))[0];
+    expect(enlace?.slice(0, 3)).toEqual(['hilo-1', 'nodo-a', 'nodo-b']);
+    // La cabeza dice qué hay guardado, y ahora hay uno más.
+    expect(enlace).toContain('cabeza');
   });
 
-  it('al publicar y al liberar, los nodos y quien tiene su dirección', () => {
+  it('al liberar, quien tiene todavía su dirección', () => {
     const inicio = empezar({
       estructura: 'publicado',
       recuperacion: 'inmediata',
       hilos: [[LEER], [publicar(2)]],
       inicial: [1],
     });
-    expect(senaladas(inicio, avanzar(1))).toEqual([['hilo-1', 'cabeza', 'nodo-a']]);
-    const publicado = mover(inicio, 1, 2);
-    expect(senaladas(publicado, avanzar(2))).toEqual([['hilo-2', 'cabeza', 'nodo-b', 'nodo-a']]);
-    expect(senaladas(mover(publicado, 2), avanzar(2))[0]).toEqual(['nodo-a', 'hilo-1']);
-    expect(senaladas(mover(publicado, 2, 2), avanzar(1))).toEqual([['hilo-1', 'nodo-a']]);
+    const liberacion = senaladas(mover(inicio, 1, 2, 2), avanzar(2))[0];
+    expect(liberacion?.slice(0, 2)).toEqual(['nodo-a', 'hilo-1']);
+    expect(liberacion).toContain('hilo-1/registro-viejo');
+    expect(liberacion).toContain('hilo-2/cajon');
+  });
+
+  it('al pasar de época, la época, y si no se puede dar el paso, nada', () => {
+    const inicio = empezar({ recuperacion: 'epocas', hilos: [[SACAR]], inicial: [1] });
+    expect(senaladas(mover(inicio, 1, 1, 1, 1, 1), RECOGER)).toEqual([['epoca']]);
     expect(senaladas(inicio, avanzar(9))).toEqual([undefined]);
   });
 
-  it('al anotar, el nodo, y al pasar de época, la época', () => {
-    const anotando = mover(empezar({ recuperacion: 'peligro', hilos: [[SACAR]], inicial: [1] }), 1);
-    expect(senaladas(anotando, avanzar(1))).toEqual([['hilo-1', 'nodo-a']]);
-    const vacia = empezar({ estructura: 'cola', recuperacion: 'peligro', hilos: [[SACAR]] });
-    expect(senaladas(mover(vacia, 1, 1, 1, 1, 1), avanzar(1))).toEqual([['hilo-1']]);
-    const conEpocas = mover(
-      empezar({ recuperacion: 'epocas', hilos: [[SACAR]], inicial: [1] }),
-      1,
-      1,
-      1,
-      1,
-      1,
-    );
-    expect(senaladas(conEpocas, RECOGER)).toEqual([['epoca']]);
-    expect(senaladas(empezar({ recuperacion: 'epocas', hilos: [[SACAR]] }), avanzar(1))).toEqual([
-      ['hilo-1'],
-    ]);
+  it.each([
+    [
+      'la pila',
+      {
+        hilos: [
+          [meter(2), SACAR],
+          [SACAR, meter(3)],
+        ],
+        inicial: [1],
+      },
+    ],
+    [
+      'la cola',
+      {
+        estructura: 'cola',
+        hilos: [
+          [meter(2), SACAR],
+          [SACAR, meter(3)],
+        ],
+        inicial: [1],
+      },
+    ],
+    ['lo publicado', { estructura: 'publicado', hilos: [[publicar(2)], [LEER, LEER]], inicial: [1] }],
+  ] as const)('en %s no cambia ninguna que no se señale', (_, configuracion) => {
+    for (const recuperacion of ['nunca', 'inmediata', 'contador', 'peligro', 'epocas', 'rcu'] as const) {
+      for (let semilla = 1; semilla <= 12; semilla += 1) {
+        let estado = empezar({ ...configuracion, recuperacion });
+        for (let paso = semilla; ; paso = (paso * 75 + 74) % 65_537) {
+          const pueden = motor.alternativas?.(estado) ?? [];
+          const accion = pueden[paso % pueden.length];
+          if (accion === undefined) break;
+          const citadas = senaladas(estado, accion).flat();
+          const calladas = distintas(estado, accion).filter((id) => !citadas.includes(id));
+          expect(calladas, `${recuperacion}, ${motor.describir(accion, estado)}`).toEqual([]);
+          estado = motor.reducir(estado, accion).estado;
+        }
+      }
+    }
   });
 });
 
@@ -472,7 +502,6 @@ describe('el piloto', () => {
 
 describe('lo que se comprueba', () => {
   const inicio = empezar({ recuperacion: 'peligro', hilos: [[SACAR], [SACAR]], inicial: [1, 2] });
-  const anotado = mover(inicio, 1, 1);
   const conA = (estado: Estado, como: 'libre' | 'en-uso' | 'retirado'): Estado => ({
     ...estado,
     nodos: estado.nodos.map((nodo) => (nodo.direccion === 'A' ? { ...nodo, estado: como } : nodo)),
@@ -485,6 +514,7 @@ describe('lo que se comprueba', () => {
   });
 
   it('un puntero de peligro vale desde que se comprueba', () => {
+    const anotado = mover(empezar({ recuperacion: 'peligro', hilos: [[SACAR]], inicial: [1] }), 1, 1);
     expect(seRompen(conA(anotado, 'libre'))).toEqual([]);
     expect(seRompen(conA(mover(anotado, 1), 'libre'))).toEqual([PROTEGIDOS]);
   });

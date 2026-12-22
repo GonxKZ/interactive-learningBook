@@ -62,7 +62,7 @@ function examinarHilo(estado: Estado, hilo: number, suyo: Hilo): PiezaViva {
     explicacion:
       operacion === undefined || paso === null || haRoto
         ? 'No va a hacer nada más.'
-        : `Lo siguiente: \`${codigoDelPaso(estado, operacion, paso)}\``,
+        : `Lo siguiente: \`${codigoDelPaso(estado, operacion, paso)}\`.`,
     partes: [
       ...(estado.hilos[hilo - 1] ?? []).map((_, orden) => `${id}/operacion-${orden + 1}`),
       ...REGISTROS.filter((registro) => suyo.registros[registro] !== undefined).map(

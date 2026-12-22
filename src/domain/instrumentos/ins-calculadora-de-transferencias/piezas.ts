@@ -100,7 +100,6 @@ function tarjeta({ configuracion, copiados, calculados }: Estado): PiezaViva {
     explicacion: calcula
       ? 'Tiene su propia memoria, y solo calcula con lo que ya está en ella.'
       : 'Tiene su propia memoria. En esta escena solo recibe.',
-    termino: 'gpu',
     partes: calcula
       ? ['calculo', ...seguidos(1, buferesDe(configuracion)).map((bufer) => `bufer-${bufer}`), 'acabados']
       : idsDeLotes(1, copiados),

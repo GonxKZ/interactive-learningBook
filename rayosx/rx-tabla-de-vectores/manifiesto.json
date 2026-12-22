@@ -1,0 +1,58 @@
+{
+  "id": "rx-tabla-de-vectores",
+  "titulo": "Una tabla que no usa nadie del programa",
+  "archivo": "tabla.c",
+  "capas": [
+    {
+      "id": "x86-os",
+      "genera": "ensamblador",
+      "opciones": "-std=gnu23 -Os"
+    },
+    {
+      "id": "ir-os",
+      "genera": "llvm-ir",
+      "opciones": "-std=gnu23 -Os"
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "al-salir-del-reinicio",
+      "explica": "maquina",
+      "variante": "Arm DUI 0553A, §2.1.3 y §2.3",
+      "categoria": "implementacion",
+      "cita": {
+        "recurso": "arm-2010-cortex-m4-dgug",
+        "lugar": "§2.3.4, pp. 2-23 y 2-24"
+      },
+      "lineas": [
+        {
+          "texto": "El procesador lee la palabra 0 y la pone en el puntero de pila. No es una función, es el sitio donde empieza la pila.",
+          "en": "&tope_de_la_pila"
+        },
+        {
+          "texto": "Lee la palabra 1 y la pone en el contador de programa. El bit más bajo, que tiene que ser un 1, dice que son instrucciones de Thumb.",
+          "en": "(const void *)arrancar",
+          "sigueEn": [
+            "termino:manejador-de-reinicio"
+          ]
+        },
+        {
+          "texto": "La palabra 2 es de la interrupción que no se puede desactivar. Aquí hay un cero. Si llegara una, el procesador saltaría a la dirección 0 con el bit de Thumb apagado, y sería un fallo.",
+          "en": "nullptr"
+        },
+        {
+          "texto": "La palabra 3 es la de los fallos. El procesador guarda en la pila los registros que estaba usando el programa y salta aquí.",
+          "en": "(const void *)al_fallar"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-os",
+      "de": "for (;;) {",
+      "contiene": "jmp",
+      "texto": "El bucle vacío es un salto a sí mismo. De aquí no se sale."
+    }
+  ]
+}

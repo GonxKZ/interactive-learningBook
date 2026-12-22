@@ -1,0 +1,27 @@
+{
+  "id": "arranque-sin-sistema/solo-main",
+  "titulo": "Un arranque que solo llama a main",
+  "archivos": [
+    "caja.c",
+    "caja.h",
+    "main.c",
+    "arranque.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt"
+  ],
+  "pasos": [
+    {
+      "id": "chip",
+      "titulo": "En un Cortex-M4 emulado, tres encendidos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "encendido 1: pasos = 0x7ed4d57b, huella = 0x293f2e02"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

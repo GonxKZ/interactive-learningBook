@@ -22,7 +22,7 @@ export default definirTermino({
       palabra: 'herencia',
       idioma: 'es',
       aclaracion:
-        'Se parece, porque el de dentro solo escribe en qué se diferencia. Pero un estado no es una clase de otro. «Rojo» no es un tipo de «funcionando», es una de las formas de estar funcionando.',
+        'Se parece, porque el de dentro solo escribe en qué se diferencia. Pero la herencia dice que una cosa es un tipo de otra, y «rojo» es una de las formas de estar funcionando.',
     },
   ],
   lenguajes: null,

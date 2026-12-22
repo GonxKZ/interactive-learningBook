@@ -108,7 +108,7 @@ export const mesaDeMaquinas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'La versión sin estados dentro de otros la calcula el propio instrumento a partir de la primera.',
     ],
     omite: [
-      'Lo que se hace al entrar y al salir de cada estado, como encender una luz. Se ve el orden, no las acciones.',
+      'Lo que se hace al entrar y al salir de cada estado, como encender una luz. Solo se ve el orden.',
       'Las condiciones. En un programa, una transición puede depender también de una variable.',
       'Que un estado puede ir a sí mismo saliendo y volviendo a entrar. Aquí se queda donde está.',
       'Los estados que están activos a la vez uno al lado del otro, que la notación de Harel también permite.',

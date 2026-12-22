@@ -4,11 +4,17 @@ import * as anatomia from '#contenido/laminas/lam-anatomia-de-una-instruccion/mo
 import * as banderas from '#contenido/laminas/lam-banderas-y-saltos/montaje.ts';
 import * as nucleos from '#contenido/laminas/lam-isa-frente-a-microarquitectura/montaje.ts';
 import * as pila from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
-import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import { camaraDe, PROPORCION, proyectar } from '#dominio/montaje/camara.ts';
+import type { Camara } from '#dominio/montaje/camara.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const todos = <E>(pasos: Readonly<Record<string, readonly E[]>>, montar: (estado: E) => Montaje) =>
   Object.entries(pasos).flatMap(([recorrido, estados]) =>
-    estados.map((estado, paso) => ({ donde: `${recorrido}, paso ${paso + 1}`, ...montar(estado) })),
+    estados.flatMap((estado, paso) => {
+      // Muchos pasos solo cambian lo que se cuenta: con mirar el primero de los iguales basta.
+      const visto = estados.slice(0, paso).some((otro) => JSON.stringify(otro) === JSON.stringify(estado));
+      return visto ? [] : [{ donde: `${recorrido}, paso ${paso + 1}`, ...montar(estado) }];
+    }),
   );
 const MONTAJES = [
   ['anatomia', todos(anatomia.PASOS, anatomia.montaje)],
@@ -17,6 +23,7 @@ const MONTAJES = [
   ['pila', todos(pila.PASOS, (estado) => pila.montaje(estado))],
 ] as const;
 
+const CERO: V3 = [0, 0, 0];
 /** Lo que ocupa cada sólido que no es un hilo, contando todas sus copias. */
 function caja(
   solido: Solido,
@@ -29,6 +36,116 @@ function caja(
     hasta: [en[0] + mide[0] / 2 + alLado(0), en[1] + mide[1] + alLado(1), en[2] + mide[2] / 2 + alLado(2)],
   };
 }
+
+/** Los puntos entre los que está un sólido, ya apartado si se ha despiezado. */
+function puntos(solido: Solido, despiezado: boolean): readonly V3[] {
+  const [x, y, z] = apartado(solido, despiezado);
+  const suya = caja(solido);
+  const { en } = solido;
+  const cantos: readonly (readonly number[])[] =
+    suya === null
+      ? [en, solido.forma === 'hilo' ? solido.hasta : en]
+      : [0, 1, 2, 3, 4, 5, 6, 7].map((cual) =>
+          [0, 1, 2].map((eje) => ((cual >> eje) % 2 === 0 ? suya.desde : suya.hasta)[eje] ?? 0),
+        );
+  return cantos.map(([a = 0, b = 0, c = 0]): V3 => [a + x, b + y, c + z]);
+}
+
+const apartado = ({ aparte }: Solido, despiezado: boolean): V3 => (despiezado ? (aparte ?? CERO) : CERO);
+
+/** Un hilo, como lo dibuja el motor: una parábola que sube `arco` en el centro. */
+function puntosDelHilo(solido: Solido, despiezado: boolean): readonly V3[] {
+  if (solido.forma !== 'hilo') return [];
+  const { en, hasta, arco = 0 } = solido;
+  const [x, y, z] = apartado(solido, despiezado);
+  return Array.from({ length: 33 }, (_, cual): V3 => {
+    const t = cual / 32;
+    return [
+      x + en[0] + (hasta[0] - en[0]) * t,
+      y + en[1] + (hasta[1] - en[1]) * t + 4 * arco * t * (1 - t),
+      z + en[2] + (hasta[2] - en[2]) * t,
+    ];
+  });
+}
+
+/** El recuadro de la página en el que caen unos puntos. */
+type Recuadro = readonly [izquierda: number, arriba: number, derecha: number, abajo: number];
+function recuadro(camara: Camara, donde: readonly V3[]): Recuadro {
+  const vistos = donde.map((punto) => proyectar(camara, punto));
+  const [xs, ys] = [vistos.map(({ x }) => x), vistos.map(({ y }) => y)];
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+/** Con un poco de margen, que es lo que abulta un hilo. */
+const seCruzan = (uno: Recuadro, otro: Recuadro): boolean =>
+  uno[0] < otro[2] + 0.01 && otro[0] < uno[2] + 0.01 && uno[1] < otro[3] + 0.01 && otro[1] < uno[3] + 0.01;
+
+/** Lo que estorba al mirar: una caja, o los puntos de un hilo con su grueso. */
+interface Estorbo {
+  readonly id: string;
+  readonly tapa: (ojo: V3, donde: V3) => boolean;
+}
+function estorbo(solido: Solido, despiezado: boolean): Estorbo {
+  const { id } = solido;
+  const suya = caja(solido);
+  if (suya === null) {
+    const radio = solido.forma === 'hilo' ? solido.radio : 0;
+    const suyos = puntosDelHilo(solido, despiezado);
+    return { id, tapa: (ojo, donde) => suyos.some((punto) => estaDelante(ojo, donde, punto, radio)) };
+  }
+  const aparte = apartado(solido, despiezado);
+  const ejes = [0, 1, 2].map((eje) => ({
+    eje,
+    desde: (suya.desde[eje] ?? 0) + (aparte[eje] ?? 0),
+    hasta: (suya.hasta[eje] ?? 0) + (aparte[eje] ?? 0),
+  }));
+  return {
+    id,
+    tapa: (ojo, donde) => {
+      // Entre qué dos momentos del camino, de 0 en el ojo a 1 en la letra, se está dentro de la caja.
+      let [entra, sale] = [0, 1 - 1e-4];
+      for (const { eje, desde, hasta } of ejes) {
+        const [de = 0, a = 0] = [ojo[eje], donde[eje]];
+        const [uno, otro] = [(desde - de) / (a - de), (hasta - de) / (a - de)];
+        entra = Math.max(entra, Math.min(uno, otro));
+        sale = Math.min(sale, Math.max(uno, otro));
+      }
+      return entra < sale;
+    },
+  };
+}
+/** Si un punto con ese radio está entre el ojo y lo que se mira. */
+function estaDelante(ojo: V3, donde: V3, punto: V3, radio: number): boolean {
+  const camino = [0, 1, 2].map((eje) => (donde[eje] ?? 0) - (ojo[eje] ?? 0));
+  const hacia = [0, 1, 2].map((eje) => (punto[eje] ?? 0) - (ojo[eje] ?? 0));
+  const largo = camino.reduce((suma, lado) => suma + lado * lado, 0);
+  const t = camino.reduce((suma, lado, eje) => suma + lado * (hacia[eje] ?? 0), 0) / largo;
+  const lejos = Math.hypot(...camino.map((lado, eje) => lado * t - (hacia[eje] ?? 0)));
+  return t > 0 && t < 1 - 1e-4 && lejos < radio;
+}
+
+/** El centro de cada letra impresa, y un poco por encima y por debajo. */
+function letrasDe(solido: Solido, despiezado: boolean): readonly { texto: string; puntos: readonly V3[] }[] {
+  if (!('mide' in solido)) return [];
+  const [x, y, z] = apartado(solido, despiezado);
+  const { en, mide, impresos = [] } = solido;
+  return impresos.map(({ texto, en: [a, b], cuerpo, letra }) => ({
+    texto,
+    puntos: Array.from(texto).flatMap((_, cual) =>
+      [-0.3, 0, 0.3].map((alto): V3 => [
+        x + en[0] + a + (cual - (texto.length - 1) / 2) * cuerpo * (letra === 'codigo' ? 0.6 : 0.5),
+        y + en[1] + mide[1] + 0.001,
+        z + en[2] + b + alto * cuerpo,
+      ]),
+    ),
+  }));
+}
+
+/** El motor dibuja cada texto en una lámina de 2048 puntos, a 64 de alto: lo que pasa de aquí lo recorta. */
+const LETRAS_QUE_CABEN = 51;
+const COMO = [
+  ['junto', false],
+  ['despiezado', true],
+] as const;
 
 describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
   it('no mete un sólido dentro de otro', () => {
@@ -49,6 +166,76 @@ describe.each(MONTAJES)('el montaje de %s', (_, montajes) => {
       );
     });
     expect(mezclados).toEqual([]);
+  });
+
+  it.each(COMO)('%s, cabe entero en la página', (_como, despiezado) => {
+    const fuera = montajes.flatMap(({ donde, solidos, pose }) => {
+      const camara = camaraDe(pose, { ancho: PROPORCION, alto: 1 });
+      return solidos.flatMap((solido) =>
+        puntos(solido, despiezado).some((punto) => {
+          const { x, y } = proyectar(camara, punto);
+          return Math.min(x, y) < 0.01 || Math.max(x, y) > 0.99;
+        })
+          ? [`${donde}: ${solido.id}`]
+          : [],
+      );
+    });
+    expect(fuera).toEqual([]);
+  });
+
+  it.each(COMO)('%s, no tiene ninguna letra tapada', (_como, despiezado) => {
+    const tapadas = montajes.flatMap(({ donde, solidos, pose }) => {
+      const camara = camaraDe(pose, { ancho: PROPORCION, alto: 1 });
+      const estorbos = solidos.map((solido) => ({
+        ...estorbo(solido, despiezado),
+        cae: recuadro(
+          camara,
+          solido.forma === 'hilo' ? puntosDelHilo(solido, despiezado) : puntos(solido, despiezado),
+        ),
+      }));
+      return solidos.flatMap((solido) =>
+        letrasDe(solido, despiezado).flatMap(({ texto, puntos: suyos }) => {
+          const suyo = recuadro(camara, suyos);
+          const quien = estorbos.find(
+            ({ id, tapa, cae }) =>
+              id !== solido.id && seCruzan(cae, suyo) && suyos.some((punto) => tapa(camara.ojo, punto)),
+          );
+          return quien === undefined ? [] : [`${donde}: ${quien.id} tapa «${texto}» en ${solido.id}`];
+        }),
+      );
+    });
+    expect(tapadas).toEqual([]);
+  });
+
+  it.each(COMO)('%s, ningún hilo atraviesa una pieza', (_como, despiezado) => {
+    const atravesadas = montajes.flatMap(({ donde, solidos }) => {
+      const cajas = solidos.flatMap((solido) => {
+        const suya = caja(solido);
+        return suya === null ? [] : [{ id: solido.id, suya, aparte: apartado(solido, despiezado) }];
+      });
+      return solidos.flatMap((solido) => {
+        // Las puntas sí tocan lo que unen.
+        const porDentro = puntosDelHilo(solido, despiezado).slice(3, -3);
+        return cajas
+          .filter(({ suya, aparte }) =>
+            porDentro.some((punto) =>
+              [0, 1, 2].every((eje) => {
+                const lugar = (punto[eje] ?? 0) - (aparte[eje] ?? 0);
+                return lugar > (suya.desde[eje] ?? 0) && lugar < (suya.hasta[eje] ?? 0);
+              }),
+            ),
+          )
+          .map(({ id }) => `${donde}: ${solido.id} atraviesa ${id}`);
+      });
+    });
+    expect(atravesadas).toEqual([]);
+  });
+
+  it('no imprime nada tan largo que el motor lo recorte', () => {
+    const largos = montajes.flatMap(({ solidos }) =>
+      solidos.flatMap(({ impresos = [] }) => impresos.map(({ texto }) => texto)),
+    );
+    expect(largos.filter((texto) => texto.length > LETRAS_QUE_CABEN)).toEqual([]);
   });
 
   it('no deja que ninguna letra se salga de su sólido', () => {

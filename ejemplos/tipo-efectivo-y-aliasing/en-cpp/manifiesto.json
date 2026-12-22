@@ -1,0 +1,14 @@
+{
+  "id": "tipo-efectivo-y-aliasing/en-cpp",
+  "titulo": "Qué tipos pueden mirar un int en C++",
+  "archivos": ["pareja.cpp", "todas.sh"],
+  "pasos": [
+    {
+      "id": "todas",
+      "titulo": "Lo que devuelve la función con cada tipo, a -O2",
+      "orden": "bash todas.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "g++, char8_t: 1" } }
+    }
+  ],
+  "determinista": true
+}

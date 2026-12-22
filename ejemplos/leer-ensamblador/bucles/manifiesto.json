@@ -1,0 +1,32 @@
+{
+  "id": "leer-ensamblador/bucles",
+  "titulo": "El mismo bucle escrito de tres maneras",
+  "archivos": [
+    "bucles.c"
+  ],
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -ffunction-sections -c bucles.c -o bucles.o && llvm-objdump -d --no-show-raw-insn bucles.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_goto"
+        }
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Comparar los bytes de las dos primeras",
+      "orden": "for f in con_while con_for; do objcopy -O binary -j .text.$f bucles.o $f.bin; done; cmp con_while.bin con_for.bin && echo iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "iguales"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

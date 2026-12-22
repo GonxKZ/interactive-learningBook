@@ -36,7 +36,7 @@ Aquí \`a\` se usa, y no se declara.
 Aquí \`[\` elige un elemento del array.
 Aquí \`0\` es un valor escrito tal cual.
 Aquí \`]\` cierra el índice.
-Aquí \`<\` compara los dos.
+Aquí \`<\` pregunta si lo de su izquierda es menor.
 Aquí \`3\` es un valor escrito tal cual.
 Aquí \`?\` pregunta por lo que tiene a la izquierda.
 Aquí \`1\` es un valor escrito tal cual.

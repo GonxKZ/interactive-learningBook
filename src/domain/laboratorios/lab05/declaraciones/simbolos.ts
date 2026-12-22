@@ -11,7 +11,7 @@ import { codigo } from './modelo.ts';
 /** Lo que puede ser cada signo antes de leerlo. */
 const SIN_SABER: Readonly<Record<string, string>> = {
   '*': 'puede hacer un puntero, multiplicar o ir a donde apunta otro',
-  '&': 'puede hacer una referencia, tomar una dirección o juntar los bits de dos números',
+  '&': 'puede hacer una referencia, tomar una dirección o comparar los bits de dos números',
   '&&': 'puede hacer una referencia a rvalue o preguntar si dos cosas son ciertas',
   '(': 'puede agrupar, abrir unos parámetros o llamar a una función',
   ')': 'depende de lo que haya abierto el suyo',
@@ -55,16 +55,33 @@ const DE_DOS: Readonly<Record<string, string>> = {
   '%': 'da el resto de dividir',
   '+': 'suma',
   '-': 'resta',
-  '&': 'junta los bits de los dos',
-  '|': 'reúne los bits de los dos',
-  '^': 'deja los bits en los que son distintos',
+  '&': 'deja a 1 los bits que están a 1 en los dos',
+  '|': 'pone a 1 los bits que están a 1 en alguno de los dos',
+  '^': 'pone a 1 los bits en los que son distintos',
   '&&': 'pregunta si los dos son ciertos',
   '||': 'pregunta si alguno es cierto',
   '<<': 'corre los bits hacia la izquierda',
   '>>': 'corre los bits hacia la derecha',
   '=': 'cambia el valor de lo que tiene a la izquierda',
   ',': 'calcula lo de su izquierda, lo tira y se queda con lo de su derecha',
+  '.*': 'coge del objeto de su izquierda el miembro que dice el puntero de su derecha',
+  '->*': 'va al objeto al que apunta lo de su izquierda y coge el miembro que dice el puntero de su derecha',
+  '==': 'pregunta si los dos son iguales',
+  '!=': 'pregunta si los dos son distintos',
+  '<': 'pregunta si lo de su izquierda es menor',
+  '>': 'pregunta si lo de su izquierda es mayor',
+  '<=': 'pregunta si lo de su izquierda es menor o igual',
+  '>=': 'pregunta si lo de su izquierda es mayor o igual',
+  '<=>': 'compara los dos y dice cuál va delante',
 };
+
+/** `+=` hace lo que `+` y lo guarda. */
+function entreDos(texto: string): string | null {
+  const directo = DE_DOS[texto];
+  if (directo !== undefined) return directo;
+  const cuenta = texto.endsWith('=') ? DE_DOS[texto.slice(0, -1)] : undefined;
+  return cuenta === undefined ? null : `${cuenta} y guarda el resultado en lo que tiene a la izquierda`;
+}
 
 const DE_UNO: Readonly<Record<string, string>> = {
   '*': 'va al objeto al que apunta lo que tiene detrás',
@@ -78,7 +95,7 @@ const DE_UNO: Readonly<Record<string, string>> = {
 function enExpresion(nodo: Expresion, texto: string): string | null {
   switch (nodo.clase) {
     case 'binaria':
-      return DE_DOS[texto] ?? 'compara los dos';
+      return entreDos(texto);
     case 'unaria':
       return texto === nodo.operador ? (DE_UNO[texto] ?? null) : null;
     case 'llamada':
@@ -171,7 +188,10 @@ function enEspecificador(nodo: Especificador, texto: string): string {
       return `califica al tipo base: ${DE_CALIFICADOR[texto] ?? 'lo cambia'}`;
     case 'almacenamiento':
     case 'suelto':
-      return 'habla del nombre y no del tipo';
+      // En C, con el tipo al lado.
+      return texto === 'auto'
+        ? 'no hace nada: dice que la variable vive mientras dura su bloque, y eso ya pasaba'
+        : 'habla del nombre y no del tipo';
     case 'atributo':
       return 'forma parte de un aviso para el compilador';
     case 'nombre': {
@@ -208,7 +228,10 @@ function loQueHace(nodo: Nodo, texto: string, enParametro: boolean): string | nu
       return texto === '=' ? 'da el valor que se usa si nadie da otro' : null;
     case 'sentencia':
       if (texto === ';') return 'termina la sentencia';
-      return texto === ',' ? 'separa dos nombres, y cada uno lleva sus propios `*`' : null;
+      if (texto !== ',') return null;
+      return nodo.clase === 'plantilla'
+        ? 'separa dos parámetros de la plantilla'
+        : 'separa dos nombres, y cada uno lleva sus propios `*`';
     case 'enumerador':
     case 'id-de-tipo':
     case 'definicion':

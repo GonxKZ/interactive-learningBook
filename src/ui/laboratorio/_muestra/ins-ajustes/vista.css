@@ -1,0 +1,7 @@
+@layer componentes {
+  .ajustes-cuenta {
+    inline-size: fit-content;
+    padding: var(--e4);
+    border: 1px solid var(--linea-firme);
+  }
+}

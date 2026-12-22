@@ -1,30 +1,60 @@
 /**
  * Dónde se pega la nota de una pieza. La figura no puede crecer, porque movería el texto que viene detrás, así que
- * la nota va encima. Tapa lo que menos falta hace y nunca, si hay sitio, la pieza de la que habla.
+ * la nota va encima. Sale donde está mirando quien ha tocado, y deja ver la pieza de la que habla y los mandos con
+ * los que se para la historia.
  */
 
 /** De dónde a dónde llega algo, en píxeles contados desde el borde de arriba de la lámina. */
-interface Tramo {
+export interface Tramo {
   readonly desde: number;
   readonly hasta: number;
 }
 
-export function sitioDeLaNota({
-  alto,
-  hoja,
-  nota,
-  pieza,
-}: {
+interface Lamina {
   /** Lo que mide la lámina entera, con su leyenda. */
   readonly alto: number;
-  readonly hoja: Tramo;
+  /** El trozo que hay en la pantalla. */
+  readonly aLaVista: Tramo;
   readonly nota: number;
-  readonly pieza: Tramo;
-}): number {
-  const abajo = Math.max(0, alto - nota);
-  if (abajo >= pieza.hasta) return abajo;
-  // Pegada al borde de la hoja, para no tapar el título; más arriba, solo si hace falta.
-  const arriba = Math.min(hoja.desde, Math.max(0, pieza.desde - nota));
-  if (arriba + nota <= pieza.desde) return arriba;
-  return pieza.desde > alto - pieza.hasta ? 0 : abajo;
+  /** Ninguno, si la pieza queda a un lado de la nota. */
+  readonly pieza: Tramo | null;
+  /** La tira y la rueda, si la nota puede caerles encima. */
+  readonly mandos: readonly Tramo[];
+}
+
+/** Menos de medio píxel es cosa del redondeo. */
+const tapa = (arriba: number, nota: number, { desde, hasta }: Tramo): boolean =>
+  arriba + 0.5 < hasta && desde + 0.5 < arriba + nota;
+
+/** Lo malo de un sitio, de lo más grave a lo más leve. Cero en todo es un sitio perfecto. */
+export function reparos(arriba: number, { aLaVista, nota, pieza, mandos }: Lamina): readonly number[] {
+  const seVe = Math.max(0, Math.min(arriba + nota, aLaVista.hasta) - Math.max(arriba, aLaVista.desde));
+  return [
+    seVe * 2 < nota ? 1 : 0,
+    pieza !== null && tapa(arriba, nota, pieza) ? 1 : 0,
+    Math.round(nota - seVe),
+    mandos.filter((mando) => tapa(arriba, nota, mando)).length,
+  ];
+}
+
+function esMejor(uno: readonly number[], otro: readonly number[]): boolean {
+  const distinto = uno.findIndex((reparo, cual) => reparo !== otro[cual]);
+  return distinto !== -1 && (uno[distinto] ?? 0) < (otro[distinto] ?? 0);
+}
+
+export function sitioDeLaNota(lamina: Lamina): number {
+  const { alto, aLaVista, nota, pieza, mandos } = lamina;
+  const elMasBajo = Math.max(0, alto - nota);
+  // Por orden de preferencia: al pie, sobre la leyenda, es donde menos estorba.
+  const sitios = [
+    alto - nota,
+    aLaVista.hasta - nota,
+    ...mandos.map(({ desde }) => desde - nota),
+    ...(pieza === null ? [] : [pieza.desde - nota, pieza.hasta]),
+    ...mandos.map(({ hasta }) => hasta),
+    aLaVista.desde,
+  ].map((sitio) => Math.min(Math.max(0, sitio), elMasBajo));
+  return sitios.reduce((mejor, sitio) =>
+    esMejor(reparos(sitio, lamina), reparos(mejor, lamina)) ? sitio : mejor,
+  );
 }

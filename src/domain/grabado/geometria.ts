@@ -1,4 +1,5 @@
 /** Geometría para grabar: de sólidos del montaje a caras vistas desde la cámara de la estampa. */
+import { cruz, cuaternion, girar as girarCon, largo, punto, unidad } from '../montaje/algebra.ts';
 import { camaraDe, enElMontaje, proyectar as enElMarco } from '../montaje/camara.ts';
 import type { Camara as CamaraDelMontaje } from '../montaje/camara.ts';
 import type { Pose, V3 } from '../montaje/montaje.ts';
@@ -6,29 +7,11 @@ import type { Pose, V3 } from '../montaje/montaje.ts';
 export type Punto = readonly [x: number, y: number];
 
 export const mas = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-export const punto = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-export const cruz = (a: V3, b: V3): V3 => [
-  a[1] * b[2] - a[2] * b[1],
-  a[2] * b[0] - a[0] * b[2],
-  a[0] * b[1] - a[1] * b[0],
-];
-export const largo = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
-export const unidad = (a: V3): V3 => mas([0, 0, 0], a, 1 / (largo(a) || 1));
+export { cruz, largo, punto, unidad };
 
-const RADIANES = Math.PI / 180;
-
-/** Gira alrededor de x, de y y de z, en ese orden. */
-export function girar(p: V3, giro: V3 | undefined): V3 {
-  if (giro === undefined) return p;
-  let [x, y, z] = p;
-  const [cx, sx] = [Math.cos(giro[0] * RADIANES), Math.sin(giro[0] * RADIANES)];
-  [y, z] = [y * cx - z * sx, y * sx + z * cx];
-  const [cy, sy] = [Math.cos(giro[1] * RADIANES), Math.sin(giro[1] * RADIANES)];
-  [x, z] = [x * cy + z * sy, z * cy - x * sy];
-  const [cz, sz] = [Math.cos(giro[2] * RADIANES), Math.sin(giro[2] * RADIANES)];
-  [x, y] = [x * cz - y * sz, x * sz + y * cz];
-  return [x, y, z];
-}
+/** Gira alrededor de x, de y y de z, en ese orden. En grados. */
+export const girar = (p: V3, giro: V3 | undefined): V3 =>
+  giro === undefined ? p : girarCon(p, cuaternion(giro));
 
 /** La cámara del montaje, en puntos de la estampa. */
 export interface Camara {

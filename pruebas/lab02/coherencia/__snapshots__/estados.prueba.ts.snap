@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`tres núcleos y dos líneas, recorridos enteros > directorio: se cumplen todos los invariantes, también a mitad de una petición 1`] = `61429`;
+
+exports[`tres núcleos y dos líneas, recorridos enteros > mesi: se cumplen todos los invariantes, también a mitad de una petición 1`] = `51561`;
+
+exports[`tres núcleos y dos líneas, recorridos enteros > moesi: se cumplen todos los invariantes, también a mitad de una petición 1`] = `102825`;
+
+exports[`tres núcleos y dos líneas, recorridos enteros > msi: se cumplen todos los invariantes, también a mitad de una petición 1`] = `38745`;

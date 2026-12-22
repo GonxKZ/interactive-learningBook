@@ -243,6 +243,14 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
     PACIENCIA,
   );
 
+  it('un programa en Rust todavía no se graba, y dice por qué', async () => {
+    const enRust = { lenguaje: 'rust', preparar: 'rustc -g prueba.rs', programa: './prueba' } as const;
+    expect(await grabar('en-rust', 'prueba.rs', 'fn main() {}\n', enRust)).toEqual({
+      clase: 'fallo',
+      errores: [expect.stringContaining('no sabe cuándo deja una variable de tener su valor')],
+    });
+  });
+
   /** De cada bloque, si sigue vivo. */
   const vidas = ({ dinamica }: Ejecucion['instantes'][number]): readonly boolean[] =>
     dinamica.map(({ estado }) => estado === 'reservado');
@@ -272,7 +280,8 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
             expect(enLaLinea(grabada, 4, `marco-1/${nombre}`)).toMatchObject({
               tipo: 'list',
               apuntaA: 'bloque-1',
-              bytes: 0,
+              desplazamiento: null,
+              bytes: null,
               representacion: null,
             });
           }
@@ -333,6 +342,43 @@ describe.skipIf(!disponible)('grabar una ejecución', () => {
           expect(
             grabada.instantes.find(({ devuelto }) => devuelto?.valor === '1')?.devuelto?.apuntaA,
           ).toBeNull();
+        },
+        PACIENCIA,
+      );
+
+      it(
+        'en una comprensión de un módulo o de una clase, las demás variables siguen a la vista',
+        async () => {
+          const codigo = [
+            'class Tabla:',
+            '    base = 2',
+            '    filas = [n for n in range(2)]',
+            'n = 7',
+            'medir = len',
+            'dobles = [n * 2 for n in range(2)]',
+            'print(n, dobles)',
+          ].join('\n');
+          expect(await grabar('comprension', 'comprension.py', codigo)).toMatchObject({ clase: 'guardado' });
+          const { instantes } = await leer('comprension');
+          const variables = (linea: number): readonly (readonly string[])[] =>
+            instantes
+              .filter(({ hilos }) => hilos[0].linea === linea)
+              .map(
+                ({ hilos }) =>
+                  hilos[0].pila.at(-1)?.datos.map(({ id, valor }) => `${id} ${valor}`.trim()) ?? [],
+              );
+          expect(variables(3)).toEqual([
+            ['marco-2/base:2 2'],
+            ['marco-2/base:2 2', 'marco-2/n:3 0'],
+            ['marco-2/base:2 2', 'marco-2/n:3 1'],
+          ]);
+          const delModulo = ['marco-1/Tabla:1', 'marco-1/n:4 7', 'marco-1/medir:5 len'];
+          expect(variables(6)).toEqual([
+            delModulo,
+            [...delModulo, 'marco-1/n:6 0'],
+            [...delModulo, 'marco-1/n:6 1'],
+          ]);
+          expect(variables(7)).toEqual([[...delModulo, 'marco-1/dobles:6']]);
         },
         PACIENCIA,
       );

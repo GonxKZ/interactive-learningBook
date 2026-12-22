@@ -271,27 +271,45 @@ def seguir(configuracion):
     declaradas = {}
 
     def lineas_de_las_variables(codigo):
-        """La línea y la columna en las que cada variable recibe su primer valor, según el texto y no según por dónde pase el programa."""
+        """
+        La línea y la columna en las que cada variable recibe su primer valor, según el texto y no según por dónde pase
+        el programa. Las de una comprensión escrita en un módulo o en una clase van aparte: pueden llamarse como otra.
+        """
         if codigo not in declaradas:
             lineas = {}
+            enteras = codigo.co_flags & inspect.CO_OPTIMIZED
             funcion = leer_archivo(codigo.co_filename)[0].get((codigo.co_firstlineno, codigo.co_name))
             if funcion is not None and not isinstance(funcion, ast.ClassDef):
                 todos = funcion.args
                 for uno in [*todos.posonlyargs, *todos.args, *todos.kwonlyargs, todos.vararg, todos.kwarg]:
                     if uno is not None:
-                        lineas[uno.arg] = (uno.lineno, uno.col_offset)
+                        lineas[uno.arg, False] = (uno.lineno, uno.col_offset)
             for instruccion in dis.get_instructions(codigo):
                 guarda = instruccion.opname.startswith('STORE_') and isinstance(instruccion.argval, (str, tuple))
                 if not guarda or instruccion.opname == 'STORE_ATTR' or instruccion.positions.lineno is None:
                     continue
                 nombres = instruccion.argval if isinstance(instruccion.argval, tuple) else (instruccion.argval,)
                 sitio = (instruccion.positions.lineno, instruccion.positions.col_offset or 0)
+                de_comprension = not enteras and instruccion.opname.startswith('STORE_FAST')
                 for nombre in nombres:
-                    lineas[nombre] = min(lineas.get(nombre, sitio), sitio)
+                    lineas[nombre, de_comprension] = min(lineas.get((nombre, de_comprension), sitio), sitio)
             declaradas[codigo] = lineas
         return declaradas[codigo]
 
-    def se_ensena(dato):
+    importados = {}
+
+    def solo_se_importa(codigo, nombre):
+        """Si a esa variable solo le da valor un «import»."""
+        if codigo not in importados:
+            suyos, puestos, anterior = set(), set(), ''
+            for instruccion in dis.get_instructions(codigo):
+                if instruccion.opname.startswith('STORE_') and isinstance(instruccion.argval, str):
+                    (suyos if anterior in ('IMPORT_NAME', 'IMPORT_FROM') else puestos).add(instruccion.argval)
+                anterior = instruccion.opname
+            importados[codigo] = suyos - puestos
+        return nombre in importados[codigo]
+
+    def se_ensena(dato, importado):
         """Lo que ha llegado con un «import» no es una variable del programa."""
         if type(dato) is types.ModuleType:
             return False
@@ -299,10 +317,10 @@ def seguir(configuracion):
             return es_clase_del_ejemplo(dato)
         if type(dato) is types.FunctionType:
             return archivo_de(dato.__code__) is not None
-        return type(dato) is not types.BuiltinFunctionType
+        return type(dato) is not types.BuiltinFunctionType or not importado
 
-    def es_variable(nombre, dato):
-        return nombre.isidentifier() and not (nombre.startswith('__') and nombre.endswith('__')) and se_ensena(dato)
+    def es_variable(nombre, dato, importado=True):
+        return nombre.isidentifier() and not (nombre.startswith('__') and nombre.endswith('__')) and se_ensena(dato, importado)
 
     def modulos_importados(marco):
         """Los archivos del ejemplo que ya se han importado enteros. El que se ha lanzado está en la pila."""
@@ -317,11 +335,18 @@ def seguir(configuracion):
         lineas_suyas = lineas_de_las_variables(codigo)
         ajenas = set(codigo.co_freevars)  # son de la función de fuera, y se ven en el objeto de esta
         variables = []
-        for nombre, dato in marco.f_locals.items():
-            if nombre not in ajenas and es_variable(nombre, dato):
-                variables.append((nombre, lineas_suyas.get(nombre, (codigo.co_firstlineno, 0))[0], dato))
+        a_la_vista, espacio = marco.f_locals, marco.f_trace.espacio
+        # Mientras corre una comprensión escrita en un módulo o en una clase, «f_locals» solo da las variables de ella.
+        en_comprension = espacio is not None and type(a_la_vista) is not type(espacio)
+        for de_comprension, suyas in ((False, espacio), (True, a_la_vista)) if en_comprension else ((False, a_la_vista),):
+            for nombre, dato in suyas.items():
+                if nombre not in ajenas and es_variable(nombre, dato, solo_se_importa(codigo, nombre)):
+                    donde = lineas_suyas.get((nombre, de_comprension), (codigo.co_firstlineno, 0))
+                    variables.append((nombre, donde[0], dato))
         # En una función, Python pone al final las que recuerda una función de dentro.
-        return sorted(variables, key=lambda una: lineas_suyas.get(una[0], (0, 0))) if codigo.co_flags & inspect.CO_OPTIMIZED else variables
+        if codigo.co_flags & inspect.CO_OPTIMIZED:
+            variables.sort(key=lambda una: lineas_suyas.get((una[0], False), (0, 0)))
+        return variables
 
     # — Los instantes ———————————————————————————————————————————————————————————————————
 
@@ -334,11 +359,14 @@ def seguir(configuracion):
     class Llamada:
         """Lo que se cuelga de un marco para reconocerlo: dura lo que dura él, aunque un generador lo pare y lo siga."""
 
-        __slots__ = ('numero', 'ultima')
+        __slots__ = ('numero', 'ultima', 'espacio')
 
-        def __init__(self, numero):
+        def __init__(self, numero, espacio):
             self.numero = numero
             self.ultima = None
+            # El diccionario en el que un módulo o el cuerpo de una clase guarda sus variables. Las de una función no
+            # están en ninguno.
+            self.espacio = espacio
 
         def empieza_sentencia(self, marco):
             """Python avisa de cada línea de una sentencia que ocupa varias, y vuelve a la primera para acabarla."""
@@ -460,7 +488,7 @@ def seguir(configuracion):
         if isinstance(marco.f_trace, Llamada):
             return marco.f_trace  # un generador que sigue por donde iba
         llamadas += 1
-        return Llamada(llamadas)
+        return Llamada(llamadas, None if marco.f_code.co_flags & inspect.CO_OPTIMIZED else marco.f_locals)
 
     def en_otro_hilo(marco, _suceso, _dato):
         nonlocal avisado

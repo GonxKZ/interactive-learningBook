@@ -30,13 +30,15 @@ Han intervenido dos. El procesador se ha negado a ejecutar `cli`. Otro programa,
 
 <Desarrolla tema="de-los-lotes-al-nucleo" />
 
-Si en la máquina hay un solo programa, que apague las interrupciones es asunto suyo. Así vivían los de la placa y así vivieron los primeros ordenadores. Lo que hacía de sistema operativo era una biblioteca, un montón de rutinas para leer y escribir que cada programa llamaba si le convenía. Una persona, el operador, juntaba los trabajos y los ponía a correr uno detrás de otro, por lotes (*batch*) <F id="03-libro-2023-ostep-02-intro" en="pág. 12 y 13" />. Con el tiempo, un programa pequeño que se quedaba siempre en la memoria, el *monitor*, se encargó de cargar el trabajo siguiente sin esperar a que el operador llegara.
+En la placa mandabas tú. Las tareas eran todas tuyas, y si una apagaba las interrupciones un momento, sabías cuál era y por qué lo hacía. Carga ahora en esa memoria un programa que ha escrito otra persona. Un día apaga las interrupciones para que no le estorben y se olvida de encenderlas. Tus tareas se quedan sin tic, y por mucho que repases su código no encontrarás el fallo, porque no está en él.
 
-El primer problema fue de confianza. Si las rutinas que leen los archivos son una biblioteca, cualquiera puede saltárselas, escribirse las suyas y leer los archivos de otro. Hacía falta que ciertas cosas solo las hiciera el sistema, y que un programa pudiera pedírselas. El ordenador Atlas, de Mánchester, estrenó una instrucción para eso, que salta al sistema y a la vez le sube los permisos al procesador <F id="03-libro-2023-ostep-02-intro" en="pág. 13" />.
+Lo más sencillo es que los dos programas no coincidan nunca. Así se trabajó durante años. Se cargaba uno, se esperaba a que acabara y se cargaba el siguiente, por lotes (*batch*). Del cambio se encargaba una persona, el operador <F id="03-libro-2023-ostep-02-intro" en="pág. 13" />, y más tarde un programa pequeño, el *monitor*, que no se iba nunca de la memoria. Con él aparece un problema nuevo. El monitor está al lado del programa que acaba de cargar, y si ese programa escribe encima de él, no habrá quien cargue el siguiente.
 
-El segundo fue de tiempo. Una cinta tarda una eternidad en contestar, y mientras tanto el procesador no hacía nada. La salida consistió en tener varios programas en la memoria y pasar a otro cuando uno espera, la *multiprogramación* <F id="03-libro-2023-ostep-02-intro" en="pág. 14" />. Eso trajo un problema nuevo, porque ahora hay que repartir el procesador entre programas que no se conocen y que comparten la memoria.
+El otro problema es el tiempo. Mientras un programa espera a una cinta, el procesador no hace nada, y si hubiera otro cargado podría darle ese rato. A eso se le llama *multiprogramación* <F id="03-libro-2023-ostep-02-intro" en="pág. 14" />, y con ella vuelves a tener dos dueños en la misma placa. Alguien tiene que decidir quién corre, qué memoria es de cada uno y quién habla con los aparatos, y tiene que ser alguien a quien los demás no puedan saltarse.
 
-En la Universidad Técnica de Eindhoven, seis personas a media jornada construyeron uno de esos sistemas para un EL X8, una máquina holandesa con 32K palabras de memoria. Debía tragar sin parar los programas que mandaban los usuarios de la universidad <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-0 y EWD196-1" />. En el artículo que <Hito id="ms-1968-dijkstra-the-layered-os">Edsger Dijkstra</Hito> publicó en 1968, la capa más baja del sistema, la que está pegada a la máquina, atiende a un reloj. Lo pusieron ahí, dice, para impedir que un <T id="proceso" adelanto="un programa que se está ejecutando, con su memoria y todo lo que lleva entre manos">proceso</T> monopolice la capacidad de cálculo <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-5" />. Más abajo nos hará falta ese mismo reloj.
+Falta la manera de pedirle las cosas. El ordenador Atlas, de Mánchester, estrenó una instrucción para eso <F id="03-libro-2023-ostep-02-intro" en="pág. 13" />. El salto al sistema y la subida de permisos van en el mismo paso, de manera que el programa que pide no los tiene ni un instante.
+
+En la Universidad Técnica de Eindhoven, seis personas a media jornada construyeron un sistema de multiprogramación para un EL X8, una máquina holandesa con 32K palabras de memoria. Debía tragar sin parar los programas que mandaban los usuarios de la universidad <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-0 y EWD196-1" />. En el artículo que <Hito id="ms-1968-dijkstra-the-layered-os">Edsger Dijkstra</Hito> publicó en 1968, la capa más baja del sistema, la que está pegada a la máquina, atiende a un reloj. Lo pusieron ahí, dice, para impedir que un <T id="proceso" adelanto="un programa que se está ejecutando, con su memoria y todo lo que lleva entre manos">proceso</T> monopolice la capacidad de cálculo <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-5" />. Más abajo nos hará falta ese mismo reloj.
 
 La protección tardó en llegar a todas partes. La segunda versión de Unix corría en una PDP-11/20 a la que sus autores llaman, sin más, «desprotegida» <F id="03-paper-1974-ritchie-unix-1974" en="pág. 365" />, y años más tarde DOS dejaba que un programa escribiera encima de la memoria de otro <F id="03-libro-2023-ostep-02-intro" en="pág. 15" />. Un fallo de cualquiera era un fallo de todos.
 
@@ -46,9 +48,9 @@ La protección tardó en llegar a todas partes. La segunda versión de Unix corr
 
 Un <Define id="sistema-operativo">sistema operativo</Define> es el conjunto de programas que reparte una máquina entre todos los demás. También les ahorra trabajo, porque nadie quiere escribir un controlador de disco para guardar una carta, pero lo que nadie más puede hacer es el reparto.
 
-Se reparte el procesador, y ahí el reparto es de tiempo: ahora tú, luego otro. Se reparte la memoria, y ahí es de espacio, un trozo para cada uno. Y se reparten los dispositivos, unos por turnos, como la red, y otros troceados, como el disco. El libro de xv6, el sistema de enseñanza del MIT, le pide a ese reparto tres cosas a la vez. Tiene que alcanzar para todos aunque haya más programas que procesadores, tiene que impedir que el fallo de uno estropee a los demás y tiene que dejar que se hablen cuando quieran <F id="03-libro-2025-xv6-riscv-rev5" en="cap. 2, pág. 21" />.
+Se reparte el procesador, y ahí el reparto es de tiempo: ahora tú, luego otro. Se reparte la memoria, y ahí es de espacio, un trozo para cada uno. Y se reparten los dispositivos, unos por turnos, como la red, y otros troceados, como el disco. Tu navegador y tu reproductor de música enseñan lo que se le exige a ese reparto. Los dos avanzan aunque solo haya un procesador libre. Si el navegador se cuelga, la canción sigue. Y aun así puedes arrastrar un archivo del uno al otro. El libro de xv6, el sistema de enseñanza del MIT, llama a las tres cosas multiplexar, aislar e interactuar <F id="03-libro-2025-xv6-riscv-rev5" en="cap. 2, pág. 21" />.
 
-Imagina que el reparto lo llevara uno de los programas que compiten, con una lista de turnos y las mejores intenciones. Los demás tendrían que consultarla antes de usar el procesador, y el que no la consultara saldría ganando. Podrías ponerlo en una biblioteca que todos enlazaran. Seguiría dependiendo de que nadie se la saltara y de que nadie tuviera un fallo, y un bucle que no acaba no llega nunca a la línea en la que cede el turno <F id="03-libro-2025-xv6-riscv-rev5" en="§2.1, pág. 22" />.
+Imagina que el reparto lo llevara uno de los programas que compiten, con una lista de turnos y las mejores intenciones. Los demás tendrían que consultarla antes de usar el procesador, y el que no la consultara saldría ganando. Repartir copias de la lista en una biblioteca no cambia nada. El programa que se olvidó de encender las interrupciones la tendría enlazada como los demás, y no la llamaría. Un arreglo así vale entre programas que se fían unos de otros, y hay sistemas empotrados que funcionan de esa manera <F id="03-libro-2025-xv6-riscv-rev5" en="§2.1, pág. 22" />.
 
 Quien reparte necesita que se le obedezca. Según los apuntes del curso de sistemas del MIT, quien diseña uno supone que el código de los usuarios es malicioso a propósito <F id="03-guia_curso-2024-mit-61810-l-os" en="«What do OS designers assume about security?»" />, porque quien resiste a un enemigo resiste también a un despistado.
 
@@ -80,7 +82,7 @@ El tiempo que el núcleo trabaja para ti también se cuenta. La orden `time` del
 
 <Salida ejemplo="nucleo-y-privilegios/dentro-y-fuera" paso="leer" />
 
-El primero no le ha costado al sistema ni una milésima. En el segundo, el bucle es tuyo, pero los ceros los escribe el núcleo, y casi todo el tiempo está en su columna.
+El primero no le ha costado al sistema ni una milésima. En el segundo, el bucle es tuyo, pero los ceros los escribe el núcleo, y tres cuartas partes del tiempo están en su columna.
 
 ## El núcleo está parado mientras corre tu programa
 
@@ -114,7 +116,7 @@ El procesador lleva apuntado a todas horas con qué permiso está trabajando. En
 
 El `& 3u` se queda con los dos bits bajos, y sale 3, el nivel de los programas corrientes. El del núcleo es el 0. Ese nivel 0 es el <Define id="modo-privilegiado">modo privilegiado</Define>, el estado del procesador en el que obedece todas las instrucciones y llega a todos los registros. Al otro se le llama *modo usuario*.
 
-En modo usuario, el procesador se niega a dormirse hasta la próxima interrupción (`hlt`), a cambiar los registros de control, entre ellos el que dice dónde está el mapa de la memoria (`cr3`), y a cargar la tabla que dice por dónde se entra al núcleo (`lidt`). El manual da la lista completa <F id="intel-2026-sdm-vol3a" en="§6.9, págs. 6-23 y 6-24" />. Todas tienen algo en común: con cualquiera de ellas, un programa podría quitarse de encima los límites que le han puesto.
+En modo usuario, el procesador se niega a dormirse hasta la próxima interrupción (`hlt`), a cambiar los registros de control, entre ellos el que dice dónde está el mapa de la memoria (`cr3`), y a cargar la tabla que dice por dónde se entra al núcleo (`lidt`). El manual da la lista completa <F id="intel-2026-sdm-vol3a" en="§6.9, págs. 6-23 y 6-24" />. Todas tocan algo que es de la máquina entera. Quien durmiera el procesador se lo dormiría a los demás programas, y quien pudiera cambiar el mapa o esa tabla se quitaría de encima los límites que le han puesto.
 
 Si el nivel está en un registro, la tentación es cambiarlo. No hay ninguna instrucción que copie un valor a `cs`, pero sí una, `lretq`, que vuelve de una función sacando de la pila la dirección de vuelta y, además, un `cs` nuevo. `seguir_con_cs` la aprovecha. Pone en la pila `0x30`, que es el mismo número con los dos bits a cero, y vuelve. Si le funciona, seguirá en la línea siguiente de `main` y en el nivel 0.
 
@@ -126,7 +128,7 @@ Con `cli` la comprobación es otra. No está en la lista de las privilegiadas, p
 
 <RayosX id="rx-instruccion-privilegiada-en-usuario" />
 
-### Un no que no se oye
+### Otra manera de apagarlas
 
 Las interrupciones se apagan en realidad poniendo a cero un bit, el 9, de ese registro de banderas. Y hay una instrucción, `popfq`, que saca un número de la pila y lo carga entero en el registro. El programa siguiente lee las banderas, borra ese bit, las vuelve a cargar y mira cómo han quedado.
 
@@ -165,7 +167,7 @@ Y hay un caso más raro. `sidt` guarda en memoria la dirección de la tabla que 
 
 <Salida ejemplo="nucleo-y-privilegios/tabla-inventada" paso="ejecutar" />
 
-Guardar `cs` y guardar la dirección de la tabla son dos copias de unos pocos bytes. La segunda ha costado setenta veces más. El procesador se ha negado, ha entrado en el núcleo, y el núcleo, que podía matar al programa, ha preferido escribir él una respuesta y dejarlo seguir. La respuesta es falsa. `0xffffffffffff0000` es una constante escrita en el código de Linux, en `arch/x86/kernel/umip.c`, donde un comentario explica por qué se molestan: hay programas, como Wine, que ejecutan estas instrucciones y se romperían sin ellas.
+Guardar `cs` y guardar la dirección de la tabla son dos copias de unos pocos bytes. La segunda ha costado setenta veces más, y se queda corto, porque en esos 40 pulsos entra también lo que cuesta medir. El procesador se ha negado, ha entrado en el núcleo, y el núcleo, que podía matar al programa, ha preferido escribir él una respuesta y dejarlo seguir. La respuesta es falsa. `0xffffffffffff0000` es una constante escrita en el código de Linux, en `arch/x86/kernel/umip.c`, donde un comentario explica por qué se molestan: hay programas, como Wine, que ejecutan estas instrucciones y se romperían sin ellas.
 
 ### Quién te ha parado
 
@@ -217,7 +219,7 @@ Otras arquitecturas les pusieron letras o números que crecen al revés, y añad
 
 </Comparativa>
 
-En RISC-V el único nivel obligatorio es M. Un procesador pequeño puede tener solo ese, y entonces todo el código llega a todo, como en la placa que no protegía nada. Con M y U ya se puede separar el sistema de los programas, y los tres juntos son para los que van a llevar un Unix <F id="03-especificacion-2021-riscv-priv" en="§1.2, tablas 1.1 y 1.2" />. xv6 arranca en M, programa allí el reloj y baja a S para siempre <F id="03-libro-2025-xv6-riscv-rev5" en="§2.6, pág. 28" />. En AArch64 los niveles se llaman *de excepción*, y el sistema y los programas ocupan los dos de abajo <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§3.2, pág. 11" />.
+En RISC-V el único nivel obligatorio es M. Un procesador pequeño puede tener solo ese, y entonces todo el código llega a todo, como en la placa que no protegía nada. Con M y U ya se puede separar el sistema de los programas, y los tres juntos son para los que van a llevar un Unix <F id="03-especificacion-2021-riscv-priv" en="§1.2, tablas 1.1 y 1.2" />. xv6 arranca en M, programa allí el reloj y baja a S para siempre <F id="03-libro-2025-xv6-riscv-rev5" en="§2.6, pág. 28" />. En AArch64 los niveles se llaman *de excepción*, y el sistema y los programas ocupan los dos de abajo <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§3.2, pág. 11" />. Linux se sale de ese reparto cuando el procesador se lo permite. Al arrancar sube su propio núcleo de EL1 a EL2, para llevar él mismo las máquinas virtuales. Lo cuenta su documentación, en `Documentation/virt/kvm/arm/hyp-abi.rst`.
 
 La última columna le quita algo de majestad al núcleo. En un servidor alquilado, el núcleo que instalas tiene encima un <T id="hipervisor" adelanto="un programa que reparte una máquina entre varios sistemas operativos, como estos la reparten entre programas">hipervisor</T> que lo trata más o menos como él te trata a ti.
 
@@ -234,6 +236,8 @@ La primera línea dice que en esa dirección hay una función que no recibe ni d
 <Salida ejemplo="nucleo-y-privilegios/memoria-del-nucleo" paso="saltar" />
 
 Esta vez `si_addr` sí trae una dirección, la que has intentado usar. La memoria del núcleo está marcada como prohibida para el nivel 3, tanto para leerla como para ejecutarla, y de esas marcas trata <C id="memoria-virtual" />.
+
+El motivo, `SEGV_MAPERR`, dice otra cosa, que en esa dirección no hay nada. Es otra respuesta fingida. Linux contesta lo mismo con cualquier dirección de su mitad, la use o no, para que nadie averigüe a base de probar dónde tiene cada cosa. Se ve en `arch/x86/mm/fault.c`, en la versión 7.0. Así que este programa no demuestra que ahí haya código del núcleo. Puede que no lo haya, porque Linux se coloca en un sitio distinto cada vez que arranca.
 
 Supón que se pudiera, que el salto subiera el nivel y te dejara en la dirección que has elegido. El código del núcleo que lee un archivo se parece a esto:
 
@@ -267,7 +271,11 @@ Queda el programa que no vuelve.
 for (;;) {}
 ```
 
-No ejecuta nada prohibido, no pide nada y no se equivoca. Nunca usará ninguna de las puertas, y el núcleo, que está parado, no puede hacer nada por mucho que tenga todos los permisos. Hubo sistemas que confiaban en que cada programa cediera el procesador de vez en cuando, y se llamaban *cooperativos*. Así eran las primeras versiones del Macintosh y el Alto de Xerox, y lo que se hacía con un bucle infinito era reiniciar la máquina <F id="03-libro-2023-ostep-06-cpu-mechanisms" en="págs. 7 y 8" />.
+Ponlo a correr antes de seguir leyendo. En este tablero hay dos programas, A y B, y un núcleo que los reparte en un solo procesador. Cada paso es una instrucción. El bucle es A, y lo único que cambia de una máquina a la otra es la tercera pieza, la que falta por contar.
+
+<Instrumento id="ins-ejecucion-directa-limitada" escena="las-tres-piezas" />
+
+El bucle no ejecuta nada prohibido, no pide nada y no se equivoca. En la máquina sin reloj has visto que B no llega a empezar. El núcleo tiene todos los permisos y no le sirven, porque para usarlos tendría que estar corriendo, y A no va a entrar nunca por una puerta. Con las dos primeras piezas y nada más, solo queda confiar en que todos los programas pidan algo de vez en cuando. A los sistemas que lo hacían se los llama *cooperativos*, y lo fueron las primeras versiones del Macintosh <F id="03-libro-2023-ostep-06-cpu-mechanisms" en="pág. 7" />.
 
 La salida es la que Dijkstra puso en la capa más baja de su sistema. Antes de soltar a un programa, el núcleo pone un temporizador, igual que ponías tú el <T id="tic-del-sistema">tic del sistema</T> en la placa. Cuando salta, el procesador deja lo que estuviera haciendo y entra en el núcleo por la puerta del reloj. El programa no ha cooperado ni se ha enterado. Quitarle así el procesador se llama <T id="expropiacion" adelanto="quitarle el procesador a un programa que no lo ha soltado, para dárselo a otro">expropiarlo</T>.
 
@@ -285,7 +293,7 @@ Todo esto deja rastro, y un programa corriente puede encontrarlo. Este se pasa u
   <Opcion correcta>Alrededor de mil</Opcion>
   <Opcion>Alrededor de un millón</Opcion>
   <Respuesta>
-  Este núcleo está configurado con `CONFIG_HZ=1000`, así que programa el reloj para que lo despierte mil veces por segundo, haga falta o no. Los huecos que pasan de mil son de otras interrupciones y de los demás programas de la máquina.
+  Este núcleo está configurado con `CONFIG_HZ=1000`, así que, mientras corre un programa, el reloj lo despierta mil veces por segundo. Los huecos que pasan de mil son de otras interrupciones y de los demás programas de la máquina.
 
   <Salida ejemplo="nucleo-y-privilegios/huecos" paso="solo" />
   </Respuesta>
@@ -297,11 +305,9 @@ Con dos copias atadas al mismo procesador cambia el reparto:
 
 <Salida ejemplo="nucleo-y-privilegios/huecos" paso="compartido" />
 
-A cada una le falta medio segundo de su segundo. Ninguna ha hecho nada para cederlo, y el hueco más largo es de unos cuatro milisegundos, lo que dura el turno de la otra.
+A cada una le falta medio segundo de su segundo, y ninguna ha hecho nada para cederlo. De esos números sale lo que dura un turno. La primera ha estado 509 418 microsegundos sin el procesador, repartidos casi del todo entre las 183 veces que se lo han quitado, y eso da unos 2,8 milisegundos cada vez. Con la otra sale lo mismo. Es lo que este Linux tiene apuntado para sus programas corrientes, 2 800 000 nanosegundos, y se puede leer en la línea `se.slice` de `/proc/self/sched`. Alguno se alarga, y de ahí los huecos de cuatro milisegundos.
 
-Con las tres piezas ya se puede seguir la partida entera. En este tablero hay dos programas, A y B, y un núcleo que los reparte en un solo procesador. Cada paso es una instrucción. Quita los modos, las puertas fijas o el reloj y mira por dónde se escapa A.
-
-<Instrumento id="ins-ejecucion-directa-limitada" escena="las-tres-piezas" />
+Con las tres piezas ya se puede seguir la partida entera. Vuelve al tablero, elige la escena «Libre», quita los modos, las puertas fijas o el reloj y mira por dónde se escapa A.
 
 <Nota titulo="Cuando el reloj se calla">
 
@@ -319,9 +325,11 @@ En xv6 se ve en el código. El cambio de un programa a otro está en `swtch.S`, 
 
 Ya has visto otras dos parejas. El bit que prohíbe `rdtsc` es un mecanismo, y ponérselo solo al programa que lo pide es una política. El bit que atrapa `sidt` es un mecanismo. Contestar una mentira para que Wine siga funcionando es una política, y bastante discutible.
 
-Un mecanismo perfecto no te salva de una política mala. En el tablero, vuelve a poner las tres piezas y elige que el turno sea siempre para A. El reloj salta a su hora, el núcleo recupera el procesador cada vez y se lo vuelve a dar a A. B no ejecuta nunca nada, y no hay ningún fallo de protección que señalar.
+En esta escena del tablero, los mecanismos están enteros en las dos máquinas. Lo que cambia es la política.
 
 <Instrumento id="ins-ejecucion-directa-limitada" escena="siempre-el-mismo" />
+
+El reloj salta a su hora, el núcleo recupera el procesador cada vez y se lo vuelve a dar a A. B no ejecuta nunca nada, y no hay ningún fallo de protección que señalar. Un mecanismo perfecto no te salva de una política mala.
 
 ## Todo dentro
 
@@ -329,15 +337,17 @@ Un mecanismo perfecto no te salva de una política mala. En el tablero, vuelve a
 
 Los dos modos dicen que hay cosas que solo puede hacer el núcleo. No dicen qué más conviene meter dentro, y ahí los sistemas operativos no se ponen de acuerdo.
 
-Linux lo mete casi todo: los archivos, la red, la memoria y los controladores de los dispositivos. Es un solo programa en modo privilegiado, un núcleo *monolítico*. Cuando la parte de los archivos necesita algo del disco, llama a una función y comparte con ella las estructuras que quiera. Entre ellas no hay fronteras que cruzar, y eso se nota en los programas que le piden mucho al sistema <F id="03-libro-2025-xv6-riscv-rev5" en="§2.3, págs. 23 y 24" />.
+Linux lo mete casi todo. Cuando tu programa lee un archivo, el código que averigua en qué bloques está, el que mira si ya estaban en la memoria y el que le da órdenes al disco corren los tres en el nivel 0, y se llaman unos a otros como funciones corrientes. La lectura entera cuesta una entrada y una salida, intervengan las partes que intervengan. A un núcleo así, que es un solo programa con todo dentro, se le llama *monolítico*, y lo son muchos de los de la familia de Unix <F id="03-libro-2025-xv6-riscv-rev5" en="§2.3, pág. 24" />.
 
-El precio está en la misma frase. Si no hay fronteras, un fallo en cualquier parte tiene todos los permisos. Linux carga trozos de sí mismo con la máquina en marcha, los *módulos*, casi siempre controladores, y `/proc/modules` da la lista con su tamaño en bytes. Una orden de `awk` los cuenta y los suma:
+El precio es que entre esas partes tampoco hay fronteras, y un fallo en cualquiera de ellas tiene todos los permisos. Linux carga trozos de sí mismo con la máquina en marcha, los *módulos*, casi siempre controladores, y `/proc/modules` da la lista con su tamaño en bytes. Una orden de `awk` los cuenta y los suma:
 
 <Codigo ejemplo="nucleo-y-privilegios/modulos" archivo="contar.sh" />
 
 <Salida ejemplo="nucleo-y-privilegios/modulos" paso="contar" />
 
-Los dos más grandes son los de las dos tarjetas gráficas, que entre los dos pasan de 34 MiB. Todo ese código corre en el nivel 0. Un <T id="puntero" adelanto="una variable que guarda una dirección de memoria">puntero</T> equivocado en el controlador del wifi puede escribir encima de la lista de programas, y el procesador lo verá bien, porque quien escribe tiene permiso. Cuando el núcleo descubre que algo suyo está mal, lo prudente es parar la máquina entera antes que seguir con datos rotos. En xv6 la función que lo hace se llama `panic` <F id="03-libro-2025-xv6-riscv-rev5" en="§2.7, pág. 29" />, y en Linux también.
+<Salida ejemplo="nucleo-y-privilegios/modulos" paso="mayores" />
+
+Los dos más grandes son los de las dos tarjetas gráficas, que entre los dos pasan de 34 MiB. Todo ese código corre en el nivel 0. Un <T id="puntero" adelanto="una variable que guarda una dirección de memoria">puntero</T> equivocado en el controlador del wifi puede escribir encima de la lista de programas, y el procesador lo verá bien, porque quien escribe tiene permiso. xv6, si llega a darse cuenta, escribe un mensaje y se para del todo, con una función que se llama `panic` <F id="03-libro-2025-xv6-riscv-rev5" en="§2.7, pág. 29" />. Linux tiene otra con ese nombre y la deja para lo peor. Si el puntero malo falla mientras el núcleo atiende a un programa, lo normal es que cierre ese programa, lo deje apuntado y siga, aunque se le puede pedir que se pare (`/proc/sys/kernel/panic_on_oops`, que aquí vale 0).
 
 <Nota titulo="Código de usuario dentro del núcleo">
 
@@ -355,9 +365,9 @@ Leer un archivo se convierte entonces en una conversación. Tu programa le manda
 
 Hasta la memoria funciona así. Cuando un hilo toca un trozo de memoria que todavía no tiene, el núcleo L4 lo para y manda un mensaje a otro programa, su *paginador*, que contesta con el trozo que quiera prestarle. Qué memoria se da y a quién lo decide un programa corriente.
 
-Cada mensaje entra y sale del núcleo, y cada entrada cuesta. En los años ochenta costaba tanto que muchos descartaron la idea. En 1993 Jochen Liedtke rediseñó el envío. El que manda espera a que el otro esté escuchando, los mensajes cortos viajan en los registros sin pasar por la memoria, y el que recibe sigue donde el otro lo dejó. Fue veinte veces más rápido <F id="03-guia_curso-2024-mit-61810-l-org" en="«L4's fast IPC»" />. Un Linux entero montado encima de L4 quedó solo algo por detrás del Linux de siempre.
+Cada mensaje pasa por el núcleo. La lectura de antes necesita cuatro, tuyo al servidor de archivos, de él al del disco, y las dos respuestas de vuelta. Con los primeros micronúcleos salía tan caro que la idea parecía perdida. La rescató Jochen Liedtke en 1993 con un envío veinte veces más barato. El núcleo no guarda nunca el mensaje, porque hace esperar al que manda hasta que el otro esté escuchando. Si además es corto, ni siquiera pasa por la memoria. El que recibe se despierta con los registros del que manda tal como estaban <F id="03-guia_curso-2024-mit-61810-l-org" en="«L4's fast IPC»" />. Un Linux entero montado encima de L4 quedó solo algo por detrás del Linux de siempre.
 
-Aun así, en los ordenadores corrientes no ganaron. Los mismos apuntes dicen dónde sí hay micronúcleos, en sistemas empotrados y en el procesador aparte que Apple dedica a guardar secretos, y por qué no hay más: nadie ha tenido una razón de peso para cambiarse. El libro de xv6 nombra tres con uso real, Minix, L4 y QNX, y avisa de que no hay pruebas concluyentes a favor de ningún bando, entre otras cosas porque depende de qué quieras decir con «mejor» <F id="03-libro-2025-xv6-riscv-rev5" en="§2.3, pág. 24" />.
+Aun así, en los ordenadores corrientes no ganaron. Hoy corren donde no los ves. Los hay en aparatos empotrados y, según los mismos apuntes, en el procesador aparte que Apple dedica a guardar secretos <F id="03-guia_curso-2024-mit-61810-l-org" en="«What's the current situation?»" />. Si esperabas un ganador, no lo hay. El libro de xv6, que ha elegido ser monolítico, dice que nadie ha podido demostrar cuál de las dos organizaciones es mejor <F id="03-libro-2025-xv6-riscv-rev5" en="§2.3, pág. 24" />.
 
 <Lamina id="lam-donde-vive-cada-servicio" />
 
@@ -369,11 +379,11 @@ Los dos bandos discuten dónde poner los archivos y dan por hecho que alguien ti
 
 Su *exonúcleo* solo hace la parte que nadie más puede hacer, que es comprobar de quién es cada cosa. Reparte bloques de disco, páginas de memoria y trozos de tiempo, con sus números de verdad a la vista, y vigila que nadie toque lo que no es suyo. No sabe qué es un archivo. Los archivos, los procesos y la <T id="memoria-virtual" adelanto="hacer que cada programa vea sus propias direcciones, que el procesador convierte en las de la memoria que hay">memoria virtual</T> los pone una biblioteca enlazada con cada programa, que puede ser distinta para cada uno, y de la que el núcleo no se fía. Los autores lo resumen como separar la protección de la gestión <F id="03-paper-1995-engler-exokernel-1995" en="pág. 1" />.
 
-La dificultad es comprobar sin entender. Un ejemplo es la red. Llega un paquete y hay que dárselo a su dueño, pero el exonúcleo no sabe de protocolos. Lo que hace es aceptar de cada programa, por adelantado, una función que mira un paquete y dice si es suyo, y pasársela a los que lleguen. Decide de quién es algo una vez, al principio, y después solo mira <F id="03-paper-1995-engler-exokernel-1995" en="pág. 4" />.
+La dificultad es comprobar sin entender. Pon dos programas que esperan paquetes de la red, un servidor web en el puerto 80 y un juego en el 4000. Linux sabe a cuál dárselos porque lleva TCP dentro. Para el exonúcleo, un paquete es una fila de bytes y nada más. Así que cada programa le entrega al empezar una función que mira esos bytes y contesta si el paquete es suyo <F id="03-paper-1995-engler-exokernel-1995" en="pág. 4" />. La del servidor comprobaría que el 36 y el 37 formen un 80, porque ahí cae el puerto de destino en un paquete TCP corriente por Ethernet, contando desde cero. El núcleo la ejecuta y obedece, sin saber qué es un puerto.
 
 Con ese núcleo tan delgado, las operaciones básicas iban entre diez y cien veces más rápido que en Ultrix, el Unix que DEC vendía para la misma máquina <F id="03-paper-1995-engler-exokernel-1995" en="pág. 1" />. El reverso es que cada programa carga con decisiones que antes tomaba el sistema, y dos programas con bibliotecas distintas tienen que ponerse de acuerdo si quieren compartir un archivo.
 
-Vuelves a la biblioteca de rutinas del principio, la de los primeros ordenadores, con una diferencia. Ahora, si te la saltas, solo te estropeas a ti.
+Al principio descartamos que el reparto lo llevara una biblioteca, porque cualquiera podía saltársela. La de aquí te la puedes saltar cuando quieras. De quién es cada cosa lo sigue vigilando el núcleo, así que solo te estropeas a ti.
 
 ## Un núcleo con demostración
 
@@ -385,7 +395,7 @@ Un micronúcleo es tan pequeño que se puede intentar algo impensable con Linux,
 
 La demostración ocupa 200 000 líneas y costó unos veinte años de trabajo de una persona, contando las herramientas. Por el camino salieron 160 defectos en el código, 16 de ellos al usar el núcleo antes de ponerse a verificarlo y los otros 144 durante la verificación <F id="03-paper-2009-klein-sel4-2009" en="§5.2" />. Al pasar al C, la mayoría eran erratas y descuidos corrientes, de los que cualquiera firma en un mal día.
 
-Un teorema vale lo que valgan sus supuestos, y el artículo los enumera. Se fían del compilador, del ensamblador escrito a mano, del hardware y de cómo se manejan sus cachés, y dejaron fuera las 1200 líneas del arranque. La prueba era para un ARMv6. Había una versión para x86 sin demostrar <F id="03-paper-2009-klein-sel4-2009" en="§1 y §4.5" />. Y si la definición de «bien» tiene un error, el código tiene el mismo, demostrado.
+Un teorema vale lo que valgan sus supuestos, y el artículo los enumera. Se fían del compilador, del ensamblador escrito a mano, del hardware y de cómo se manejan sus cachés, y dejaron fuera las 1200 líneas del arranque. La prueba era para un ARMv6. Había una versión para x86 sin demostrar <F id="03-paper-2009-klein-sel4-2009" en="§1 y §4.5" />. Y si la definición dijera por descuido que un hilo puede leer una página ajena, el código le dejaría leerla, y habría una demostración de que está bien hecho.
 
 Lo que hacen los programas que corren encima no entra en la cuenta. Si el servidor de archivos está mal, seL4 garantiza que solo estropeará lo que le hayan dejado tocar.
 
@@ -407,7 +417,7 @@ Con dieciséis cambios de ese estilo, 3002 líneas en total, y algunos retoques 
 
 Linux es demasiado grande para leerlo. xv6 se escribió para que un estudiante pueda, y su versión actual corre sobre RISC-V. Es monolítico, sigue la estructura de la sexta versión de Unix y cada pieza de este capítulo está en un archivo con nombre. Junto con el libro de Remzi y Andrea Arpaci-Dusseau, OSTEP, es con lo que hoy se aprende <Hito id="ms-2023-ostep-xv6-pedagogy">cómo es un sistema operativo por dentro</Hito>.
 
-Para orientarte en él, sigue el orden en el que ocurren las cosas <F id="03-libro-2025-xv6-riscv-rev5" en="fig. 2.2 y §2.6, págs. 25 a 28" />. El cargador deja el núcleo en la memoria y salta a `_entry`, en `entry.S`, que prepara una pila. De ahí pasa a `start`, en modo M, que programa el reloj y ejecuta `mret`, una vuelta que baja de nivel. `main` pone en marcha la memoria, los dispositivos y las puertas, y `userinit` crea el primer programa. A partir de ese momento el núcleo está parado, salvo cuando alguien llama a una de ellas.
+Para orientarte en él, busca las tres piezas <F id="03-libro-2025-xv6-riscv-rev5" en="fig. 2.2 y §2.6, págs. 25 a 28" />. La del nivel está en `start.c`, en el `mret` con el que acaba `start`, que es donde xv6 baja de M a S. La del reloj se prepara en ese mismo archivo, en `timerinit`, unas líneas antes de bajar, porque hacen falta los permisos de M. Las puertas son dos y se turnan. Una es para lo que ocurra mientras corre el núcleo, y se apunta en `stvec` al arrancar. La otra es la de los programas, y la pone `prepare_return`, en `trap.c`, justo antes de volver a uno. Mientras ese programa corre, no hay otro camino para llegar al núcleo.
 
 <Comparativa titulo="Dónde está cada cosa en xv6 y dónde se cuenta aquí">
 
@@ -426,9 +436,9 @@ Cuando un capítulo cite un archivo de xv6, ábrelo. Ninguno es tan largo que no
 
 ## Todo hay que pedirlo
 
-El reparto tiene un precio que pagan los programas bien educados. Escribir una letra, saber qué hora es, pedir memoria o abrir un archivo son cosas que ya no puedes hacer tú. Hay que pararse, entrar por una puerta, esperar a que comprueben quién eres y volver. En el programa de la tabla inventada, una sola entrada con su vuelta costó 2880 pulsos del contador, y guardar un registro costó 40.
+El reparto tiene un precio que pagan los programas bien educados. Escribir una letra, saber qué hora es, pedir memoria o abrir un archivo son cosas que ya no puedes hacer tú. Hay que pararse, entrar por una puerta, esperar a que comprueben quién eres y volver. En el programa de la tabla inventada, una sola negativa con su respuesta inventada costó 2880 pulsos del contador.
 
-Un programa que escriba de letra en letra puede pasarse más tiempo cruzando la frontera que trabajando. Por eso los sistemas llevan décadas buscando cómo cruzar menos, y el primer paso es saber qué ocurre exactamente en esos 2880 pulsos. Lo verás en <C id="llamadas-al-sistema" />. Antes hace falta una palabra más, porque aquí he llamado «programa» a dos cosas, al archivo que está en el disco y a lo que se está ejecutando, y a quien el núcleo le da los turnos es a lo segundo. De eso va <C id="procesos" />.
+Un programa que escriba de letra en letra puede pasarse más tiempo cruzando la frontera que trabajando. Por eso los sistemas llevan décadas buscando cómo cruzar menos, y el primer paso es saber qué ocurre al cruzarla. Lo verás en <C id="llamadas-al-sistema" />, con la petición más barata que hay, que cuesta bastante menos. En aquellos 2880 pulsos, además de entrar y salir, el núcleo tuvo que leer la instrucción, reconocerla y escribir la respuesta. Antes hace falta una palabra más, porque aquí he llamado «programa» a dos cosas, al archivo que está en el disco y a lo que se está ejecutando, y a quien el núcleo le da los turnos es a lo segundo. De eso va <C id="procesos" />.
 
 ## Ejercicios
 
@@ -465,7 +475,7 @@ En el tablero, elige la escena «Libre». Pon los dos modos, las puertas fijas, 
 
 1. Inténtalo cambiando solo el programa de A.
 2. Ahora puedes quitar una sola pieza, la que quieras. ¿Con qué programa de A lo consigues en cada caso?
-3. Deja las tres piezas puestas y consíguelo sin tocar el programa de A.
+3. Ahora, lo contrario. Deja las tres piezas y pon el turno siempre para A. Cambiando solo el programa de A, consigue que B ejecute alguna instrucción.
 
 <Pista>
 
@@ -477,7 +487,7 @@ Con las puertas libres, A puede aterrizar en cualquier rutina del núcleo. ¿Hay
 
 1. No se puede. Si A ejecuta algo prohibido, el núcleo entra y lo cierra. Si no hace nada, entra el reloj.
 2. Sin reloj, basta con el bucle vacío. Sin los dos modos, A ejecuta `cli` y después el bucle, porque nadie le niega la instrucción. Con las puertas libres, A salta a la rutina con la que el propio núcleo apaga las interrupciones, vuelve y se queda en su bucle. En este tablero la vuelta no toca las interrupciones. En x86-64, `iret` las repondría como estaban <F id="intel-2026-sdm-vol3a" en="§7.12.1.3, pág. 7-18" />, y A necesitaría encadenar más de una rutina. En los tres casos lo que pierde el núcleo es lo mismo, la seguridad de que volverá a ejecutarse.
-3. Cambiando la política a «siempre A». El núcleo recupera el procesador a cada tic y se lo devuelve a A. Los mecanismos funcionan, y B no corre.
+3. Basta con que A haga algo prohibido, como `cli`. El núcleo lo cierra, y cuando le toca elegir otra vez solo queda B. Cambiar el programa de B no serviría de nada. Sin el procesador no llega a ejecutar ni su primera instrucción.
 
 </Solucion>
 

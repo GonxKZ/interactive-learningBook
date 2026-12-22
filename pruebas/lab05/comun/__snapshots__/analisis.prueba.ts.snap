@@ -6817,7 +6817,7 @@ especificador(1) especificador(1) nombre(1) array(3) fin-de-declarador(0) fin-de
 variable a: sin tipo; ? bytes; paso 4; extern
  \`a\` es un array de 0 \`int\`
 variable b: sin tipo; ? bytes; paso 10; extern
- \`b\` es un array de -1 \`int\`
+ \`b\` es un array de −1 \`int\`
 variable c: sin tipo; ? bytes; paso 16; extern
  \`c\` es un array de 0 \`int\`
 variable d: int[1 / 0]; ? bytes; paso 22; extern

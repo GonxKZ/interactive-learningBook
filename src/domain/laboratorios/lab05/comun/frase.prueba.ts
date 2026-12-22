@@ -10,6 +10,13 @@ function frases(texto: string, lenguaje: Lenguaje = 'cpp'): string[] {
   return entender(analisis).declarados.map((declarado) => textoDe(fraseDe(declarado, analisis)));
 }
 
+it('los números largos se escriben como en el resto del libro', () => {
+  expect(frases('extern int a[1000], b[0x186A0];')).toEqual([
+    '`a` es un array de 1000 `int`',
+    '`b` es un array de 100\u202F000 `int`',
+  ]);
+});
+
 describe('lo que un alias no deja ver', () => {
   it.each([
     // Un alias que esconde el puntero en el que se convierte un parámetro

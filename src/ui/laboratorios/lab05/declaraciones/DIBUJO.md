@@ -35,6 +35,7 @@ Las relaciones `forma-parte` y `dice` no llevan hilos ni flechas. El símbolo es
 ## Qué se toca
 
 - **Una solapa**: tirar de ella envía `elegir` con su `nodo-N`. Con teclado, Tab recorre las solapas del nombre hacia fuera e Intro tira. El rechazo se lee en la región viva.
+- **Un símbolo**: antes de que pase la regla dice lo que puede llegar a hacer («puede hacer un puntero, multiplicar o ir a donde apunta otro»), y después, lo que ha hecho ahí. Con el dedo se toca su carácter; con teclado, las flechas recorren los símbolos dentro de la tira.
 - **La regla de lectura**: se arrastra por la tira y recorre los pasos hacia delante y hacia atrás.
 - **El texto**: en `libre` la tira se escribe. Al dejar de teclear se analiza, y si hay un error la parte buena se pliega igual y el resto se queda liso, con el mensaje debajo del carácter que falla.
 - **El menú de capas** en `escribir`: seis solapas en blanco (`*`, `&`, `&&`, `[n]`, `(…)`, `S::*`), con lo que dicen por detrás. Las imposibles en ese momento se pueden coger: al fallar explican la regla.

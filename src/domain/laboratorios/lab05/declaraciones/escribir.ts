@@ -1,6 +1,7 @@
 /** La actividad del camino contrario: se encadenan capas en español y la declaración se escribe sola. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { pideParentesis, prohibicionDe, signoDe, textoDeTrozos, trozosDe } from '../comun/escritura.ts';
 import type { CapaElegida, Trozo } from '../comun/escritura.ts';
 import { textoDe } from '../comun/frase.ts';
@@ -38,7 +39,7 @@ export const vocablo = (capa: CapaElegida): string => {
     case 'miembro':
       return `puntero a un miembro de \`${capa.de}\``;
     case 'array':
-      return `array de ${capa.limite}`;
+      return `array de ${numeroEscrito(capa.limite)}`;
     case 'funcion':
       return capa.parametros.length === 0
         ? 'función que no recibe nada y devuelve'

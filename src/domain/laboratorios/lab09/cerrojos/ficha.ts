@@ -14,9 +14,9 @@ export const ficha: FichaDeMesa = {
     'La variable de condición y `futex`, que se duermen y sueltan o comprueban en un solo paso.',
   ],
   omite: [
-    'Cada hilo entra una sola vez. Las pruebas comprueban lo mismo dejándolos volver sin fin, pero aquí la historia no acabaría nunca.',
+    'Cada hilo entra una sola vez. Las pruebas comprueban lo mismo dejándolos volver sin fin (en la panadería, unas pocas veces, porque los números crecen), pero aquí la historia no acabaría nunca.',
     'Que el búfer se llene. El de un procesador tiene un tamaño, y el de esta mesa no. Aquí no se nota, porque un hilo que entra una vez escribe poco. En las pruebas, sí: con `release` y `acquire`, un hilo de Dekker o de Peterson puede entrar y salir una y otra vez sin que llegue a la memoria nada de lo que escribe. Cada vuelta sería una situación nueva y la búsqueda no acabaría. Allí caben cuatro escrituras.',
-    'Las vueltas de un bucle de espera que no salen. No cambian nada, y solo se cuenta la lectura con la que el hilo sale.',
+    'Las vueltas de un bucle de espera que no salen. No cambian ningún valor, y solo se cuenta la lectura con la que el hilo sale. Con `exchange`, cada una de esas vueltas también es una escritura, y ese tráfico no se ve aquí.',
     'ARMv8 y los demás órdenes que C++ permite.',
     'Lo que tarda cada cosa y a quién le da procesador el sistema. Un cerrojo giratorio va muy mal si el que lo tiene se queda sin núcleo, y aquí no se nota.',
     'Los despertares sin aviso, que POSIX permite. Por eso hay que volver a mirar la condición al despertar, como hace el bucle.',

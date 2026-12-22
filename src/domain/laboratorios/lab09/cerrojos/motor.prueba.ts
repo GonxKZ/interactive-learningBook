@@ -67,7 +67,16 @@ describe('entrar dos a la vez', () => {
     const antes = hacer(empezar(comprobar), avanzar(1), avanzar(2), avanzar(1));
     expect(seRompen(antes)).toEqual([]);
     expect(motor.reducir(antes, avanzar(2)).sucesos).toEqual([
-      { tipo: 'escribe', hilo: 2, lugar: 'echado', valor: 1, antes: 1, enElBufer: null, releen: [] },
+      {
+        tipo: 'escribe',
+        hilo: 2,
+        lugar: 'echado',
+        valor: 1,
+        antes: 1,
+        enElBufer: null,
+        releen: [],
+        prueban: [],
+      },
       { tipo: 'entra', hilo: 2, con: [1], choca: true },
     ]);
     expect(loQueCuenta(antes, avanzar(2))).toEqual([
@@ -80,10 +89,10 @@ describe('entrar dos a la vez', () => {
   it('con `exchange`, el que llega tarde se queda en el bucle', () => {
     const uno = hacer(empezar(giratorio(2)), avanzar(1));
     expect(rechazo(uno, avanzar(2))).toBe(
-      'El hilo 2 da vueltas leyendo 1 en `echado`. Con eso no sale del bucle, y nada cambia.',
+      'El hilo 2 da vueltas leyendo 1 en `echado`. Con eso no sale del bucle, y ningún valor cambia.',
     );
     expect(loQueCuenta(hacer(uno, avanzar(1)), avanzar(1))).toEqual([
-      'El hilo 1 escribe 0 en `echado`. El hilo 2 daba vueltas leyéndola y tiene que traerla otra vez.',
+      'El hilo 1 escribe 0 en `echado`. El hilo 2 daba vueltas con ella, escribiendo en cada una.',
       'El hilo 1 ha acabado.',
     ]);
   });
@@ -293,9 +302,24 @@ describe('las operaciones indivisibles', () => {
     );
     expect(hacer(cola, avanzar(1)).cuentas).toEqual({ entradas: [1], relecturas: 3, llamadas: 0 });
   });
+
+  it('con `exchange`, quien espera no relee: escribe en cada vuelta', () => {
+    const uno = hacer(empezar(giratorio(3), 'en-orden', null, true), avanzar(1), avanzar(1));
+    expect(loQueCuenta(uno, avanzar(1))[0]).toBe(
+      'El hilo 1 escribe 0 en `echado`. Los hilos 2 y 3 daban vueltas con ella, escribiendo en cada una.',
+    );
+    expect(hacer(uno, avanzar(1)).cuentas).toEqual({ entradas: [1], relecturas: 0, llamadas: 0 });
+  });
 });
 
 describe('el piloto', () => {
+  it('no busca nada donde se llevan cuentas', () => {
+    const contando = empezar(conTurno(2), 'en-orden', null, true);
+    const { estado, sucesos } = motor.reducir(contando, { tipo: 'buscar', meta: 'atasco' });
+    expect(estado).toBe(contando);
+    expect(contar(sucesos)).toEqual(['Aquí se cuentan cosas y no se busca nada.']);
+  });
+
   it('va a lo que se busca por el camino más corto', () => {
     const inicial = empezar(comprobar, 'en-orden', 'dos-dentro');
     const [uno, dos, tres] = [1, 2, 3].map((pasos) => {

@@ -73,11 +73,16 @@ describe('las piezas a la vista', () => {
       'dentro',
       'meta-atasco',
     ]);
-    expect(motor.piezas(jugar(mcs(2), [], 'en-orden', true)).slice(-3)).toEqual([
-      'entradas',
-      'relecturas',
-      'llamadas',
-    ]);
+  });
+
+  it('donde se cuentan cosas no se busca nada, y con `exchange` no se cuentan relecturas', () => {
+    const cola = jugar(mcs(2), [], 'en-orden', true);
+    expect(motor.piezas(cola).slice(-4)).toEqual(['dentro', 'entradas', 'relecturas', 'llamadas']);
+    expect(motor.examinar(cola, 'meta-atasco')).toBeNull();
+    expect(motor.examinar(cola, 'meta-dos-dentro')).toBeNull();
+    const girando = jugar(giratorio(2), [], 'en-orden', true);
+    expect(motor.piezas(girando).slice(-3)).toEqual(['dentro', 'entradas', 'llamadas']);
+    expect(motor.examinar(girando, 'relecturas')).toBeNull();
   });
 
   it.each([
@@ -263,10 +268,18 @@ describe('la memoria', () => {
       valor: '0',
       explicacion: 'Todos los hilos leen aquí este valor.',
     });
-    expect(cifras(cola, 'lugar-atendiendo')).toEqual({ 'Hilos que dan vueltas leyéndola': '2' });
+    expect(cifras(cola, 'lugar-atendiendo')).toEqual({ 'Hilos que dan vueltas con ella': '2' });
     expect(vinculos(cola, 'lugar-atendiendo')).toEqual([
       'alimenta hilo-2: El hilo 2 la lee en cada vuelta. Si alguien la escribe, tiene que traerla otra vez.',
       'alimenta hilo-3: El hilo 3 la lee en cada vuelta. Si alguien la escribe, tiene que traerla otra vez.',
+    ]);
+  });
+
+  it('con `exchange`, quien gira la escribe en cada vuelta', () => {
+    const girando = jugar(giratorio(2), [1, 1]);
+    expect(cifras(girando, 'lugar-echado')).toEqual({ 'Hilos que dan vueltas con ella': '1' });
+    expect(vinculos(girando, 'lugar-echado')).toEqual([
+      'alimenta hilo-2: El hilo 2 la escribe en cada vuelta para ver qué había, y así se la quita a los demás.',
     ]);
   });
 

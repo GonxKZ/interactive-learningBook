@@ -74,7 +74,9 @@ export type Motivo =
   | Freno
   | { readonly tipo: 'no-hay-hilo' }
   | { readonly tipo: 'bufer-vacio' }
-  | { readonly tipo: 'ya-se-busca' };
+  | { readonly tipo: 'ya-se-busca' }
+  /** La escena lleva cuentas y no mide distancias. */
+  | { readonly tipo: 'no-se-busca' };
 
 /** Lo que un hilo tiene en su búfer para un lugar, y que por ahora solo ve él. */
 export interface LecturaPropia {
@@ -82,8 +84,16 @@ export interface LecturaPropia {
   readonly valor: number;
 }
 
+/** Los hilos que daban vueltas con una variable cuando otro la ha escrito. */
+export interface Esperando {
+  /** Solo la leían, y ahora tienen que traerla otra vez. */
+  readonly releen: readonly number[];
+  /** La probaban con `exchange`, que escribe en cada vuelta. */
+  readonly prueban: readonly number[];
+}
+
 export type Suceso =
-  | {
+  | ({
       readonly tipo: 'escribe';
       readonly hilo: number;
       readonly lugar: string;
@@ -92,8 +102,7 @@ export type Suceso =
       readonly antes: number;
       /** Lo que sigue habiendo en la memoria, si se ha quedado en el búfer. */
       readonly enElBufer: number | null;
-      readonly releen: readonly number[];
-    }
+    } & Esperando)
   | {
       readonly tipo: 'lee';
       readonly hilo: number;
@@ -103,16 +112,15 @@ export type Suceso =
       readonly deSuBufer: boolean;
       readonly sinLlegar: LecturaPropia | null;
     }
-  | {
+  | ({
       readonly tipo: 'sale-del-bucle';
       readonly hilo: number;
       readonly lugar: string;
       readonly valor: number;
       readonly deja: number | null;
       readonly sinLlegar: LecturaPropia | null;
-      readonly releen: readonly number[];
-    }
-  | {
+    } & Esperando)
+  | ({
       readonly tipo: 'cambia';
       readonly hilo: number;
       readonly lugar: string;
@@ -121,8 +129,7 @@ export type Suceso =
       /** Lo que esperaba encontrar un `compare_exchange`; `null` en las demás. */
       readonly esperado: number | null;
       readonly registro: string;
-      readonly releen: readonly number[];
-    }
+    } & Esperando)
   | { readonly tipo: 'valla'; readonly hilo: number }
   | {
       readonly tipo: 'entra';
@@ -148,7 +155,7 @@ export type Suceso =
       readonly hay: number;
     }
   | { readonly tipo: 'avisa'; readonly hilo: number; readonly en: string; readonly a: number | null }
-  | {
+  | ({
       readonly tipo: 'llega';
       readonly hilo: number;
       readonly lugar: string;
@@ -157,8 +164,7 @@ export type Suceso =
       readonly antes: number;
       /** Los que siguen leyendo otra cosa en su propio búfer. */
       readonly salvo: readonly LecturaPropia[];
-      readonly releen: readonly number[];
-    }
+    } & Esperando)
   | { readonly tipo: 'termina'; readonly hilo: number }
   | { readonly tipo: 'atasco'; readonly frenos: readonly { readonly hilo: number; readonly freno: Freno }[] }
   | { readonly tipo: 'busca'; readonly meta: Meta | null }

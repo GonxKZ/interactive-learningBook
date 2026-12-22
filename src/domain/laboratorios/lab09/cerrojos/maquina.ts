@@ -17,7 +17,7 @@ import {
   type Linea,
   type Registros,
 } from './programa.ts';
-import type { Escritura, Freno, Hilo, LecturaPropia, Maquina, Memoria, Suceso } from './tipos.ts';
+import type { Escritura, Esperando, Freno, Hilo, LecturaPropia, Maquina, Memoria, Suceso } from './tipos.ts';
 
 export interface Avance {
   readonly maquina: Maquina;
@@ -73,17 +73,25 @@ function sinLlegar({ hilos }: Maquina, hilo: number, lugar: string): LecturaProp
   return null;
 }
 
+/** Si el bucle de una línea es de `exchange`, que escribe en cada vuelta aunque no salga. */
+export const giraEscribiendo = (linea: Linea | undefined): boolean =>
+  linea?.tipo === 'girar' && linea.dejando !== undefined;
+
 /**
- * Los hilos que dan vueltas leyendo ese lugar en la memoria. No cuenta quien saldría del bucle en cuanto le
+ * Los hilos que dan vueltas con ese lugar de la memoria. No cuenta quien saldría del bucle en cuanto le
  * tocara, ni quien tiene en su búfer una escritura del mismo lugar, porque lee esa.
  */
-export function losQueGiran(algoritmo: Algoritmo, maquina: Maquina, lugar: string): readonly number[] {
-  return maquina.hilos.flatMap(({ bufer }, orden) => {
+export function losQueGiran(algoritmo: Algoritmo, maquina: Maquina, lugar: string): Esperando {
+  const giran = maquina.hilos.flatMap(({ bufer }, orden) => {
     const freno = frenoDe(algoritmo, maquina, orden + 1);
     const gira = freno?.tipo === 'girando' && freno.lecturas.some((lectura) => lectura.lugar === lugar);
     return gira && !bufer.some((escritura) => escritura.lugar === lugar) ? [orden + 1] : [];
   });
+  const escribe = (hilo: number): boolean => giraEscribiendo(lineaDe(algoritmo, maquina, hilo));
+  return { releen: giran.filter((hilo) => !escribe(hilo)), prueban: giran.filter(escribe) };
 }
+
+const NADIE: Esperando = { releen: [], prueban: [] };
 
 /** Los que, aunque la memoria diga una cosa, leen otra porque la tienen en su propio búfer. */
 function losQueLeenOtra(maquina: Maquina, lugar: string): readonly LecturaPropia[] {
@@ -112,7 +120,7 @@ function vaciaElBufer(linea: Linea): boolean {
     case 'escribir':
       return linea.orden === 'seq_cst';
     case 'girar':
-      return linea.dejando !== undefined;
+      return giraEscribiendo(linea);
     case 'cambiar':
     case 'sumar':
     case 'comparar':
@@ -197,13 +205,13 @@ function ejecutar(
         const enElBufer = maquina.memoria[lugar] ?? 0;
         return {
           maquina: conHilo(maquina, hilo, { bufer }),
-          sucesos: [{ tipo: 'escribe', hilo, lugar, valor, antes, enElBufer, releen: [] }],
+          sucesos: [{ tipo: 'escribe', hilo, lugar, valor, antes, enElBufer, ...NADIE }],
         };
       }
-      const releen = losQueGiran(algoritmo, maquina, lugar);
+      const giran = losQueGiran(algoritmo, maquina, lugar);
       return {
         maquina: conMemoria(maquina, lugar, valor),
-        sucesos: [{ tipo: 'escribe', hilo, lugar, valor, antes, enElBufer: null, releen }],
+        sucesos: [{ tipo: 'escribe', hilo, lugar, valor, antes, enElBufer: null, ...giran }],
       };
     }
     case 'leer': {
@@ -236,7 +244,7 @@ function ejecutar(
         valor,
         deja: dejando,
         sinLlegar: sinLlegar(maquina, hilo, lugar),
-        releen: dejando === null ? [] : losQueGiran(algoritmo, maquina, lugar),
+        ...(dejando === null ? NADIE : losQueGiran(algoritmo, maquina, lugar)),
       };
       return { maquina: dejando === null ? leido : conMemoria(leido, lugar, dejando), sucesos: [suceso] };
     }
@@ -252,10 +260,10 @@ function ejecutar(
         return antes === linea.esperado ? linea.nuevo : antes;
       })();
       const escribe = esperado === null || antes === esperado;
-      const releen = escribe ? losQueGiran(algoritmo, maquina, lugar) : [];
+      const giran = escribe ? losQueGiran(algoritmo, maquina, lugar) : NADIE;
       return {
         maquina: guardar(conMemoria(maquina, lugar, despues), linea.en, antes),
-        sucesos: [{ tipo: 'cambia', hilo, lugar, antes, despues, esperado, registro: linea.en, releen }],
+        sucesos: [{ tipo: 'cambia', hilo, lugar, antes, despues, esperado, registro: linea.en, ...giran }],
       };
     }
     case 'valla':
@@ -326,7 +334,7 @@ export function vaciar(algoritmo: Algoritmo, maquina: Maquina, hilo: number): Av
         valor,
         antes: maquina.memoria[lugar] ?? 0,
         salvo: losQueLeenOtra(llegada, lugar),
-        releen: losQueGiran(algoritmo, maquina, lugar),
+        ...losQueGiran(algoritmo, maquina, lugar),
       },
     ],
   };

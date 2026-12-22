@@ -60,6 +60,7 @@ function reducir(estado: Estado, accion: Accion): Transicion<Estado, Suceso> {
   const { algoritmo, memoria, maquina } = estado;
   if (accion.tipo === 'buscar') {
     const { meta } = accion;
+    if (estado.cuenta && meta !== null) return rechazar(estado, 0, { tipo: 'no-se-busca' });
     if (meta === estado.busca) return rechazar(estado, 0, { tipo: 'ya-se-busca' });
     return { estado: { ...estado, busca: meta }, sucesos: [{ tipo: 'busca', meta }] };
   }
@@ -125,8 +126,8 @@ const invariantes: readonly Invariante<Estado>[] = [
   },
   {
     nombre: 'la búsqueda encuentra un estado justo cuando se ha llegado a él',
-    seCumple: ({ algoritmo, memoria, maquina }) => {
-      const tabla = buscar(algoritmo, memoria);
+    seCumple: ({ algoritmo, memoria, maquina, cuenta }) => {
+      const tabla = cuenta ? null : buscar(algoritmo, memoria);
       return (
         tabla === null ||
         ((tabla.faltan(maquina, 'atasco') === 0) === estaAtascada(algoritmo, maquina) &&

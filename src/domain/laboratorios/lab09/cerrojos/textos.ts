@@ -4,6 +4,7 @@ import { escribirLinea } from './programa.ts';
 import type {
   Accion,
   Escritura,
+  Esperando,
   Estado,
   Freno,
   LecturaPropia,
@@ -75,8 +76,10 @@ function explicarMotivo(hilo: number, motivo: Motivo): string {
       return `El hilo ${hilo} no tiene nada en su búfer.`;
     case 'ya-se-busca':
       return 'Ya se estaba buscando eso.';
+    case 'no-se-busca':
+      return 'Aquí se cuentan cosas y no se busca nada.';
     case 'girando':
-      return `El hilo ${hilo} ${contarFreno(motivo)}. Con eso no sale del bucle, y nada cambia.`;
+      return `El hilo ${hilo} ${contarFreno(motivo)}. Con eso no sale del bucle, y ningún valor cambia.`;
     case 'dormido':
       return `El hilo ${hilo} ${contarFreno(motivo)}. Tiene que despertarlo otro.`;
     case 'bufer-lleno':
@@ -86,10 +89,17 @@ function explicarMotivo(hilo: number, motivo: Motivo): string {
   }
 }
 
-const releer = (hilos: readonly number[]): string =>
-  hilos.length === 0
-    ? ''
-    : ` ${conMayuscula(losHilos(hilos))} ${hilos.length === 1 ? 'daba' : 'daban'} vueltas leyéndola y ${hilos.length === 1 ? 'tiene' : 'tienen'} que traerla otra vez.`;
+function contarQuienGiraba({ releen, prueban }: Esperando): string {
+  const leyendo =
+    releen.length === 0
+      ? ''
+      : ` ${conMayuscula(losHilos(releen))} ${releen.length === 1 ? 'daba' : 'daban'} vueltas leyéndola y ${releen.length === 1 ? 'tiene' : 'tienen'} que traerla otra vez.`;
+  const probando =
+    prueban.length === 0
+      ? ''
+      : ` ${conMayuscula(losHilos(prueban))} ${prueban.length === 1 ? 'daba' : 'daban'} vueltas con ella, escribiendo en cada una.`;
+  return leyendo + probando;
+}
 
 const aunNoLlega = (otra: LecturaPropia | null): string =>
   otra === null ? '' : ` El hilo ${otra.hilo} ya ha escrito ${otra.valor}, pero sigue en su búfer.`;
@@ -102,9 +112,9 @@ const quienLoLee = (salvo: readonly LecturaPropia[]): string =>
 function contar(suceso: Suceso): string {
   switch (suceso.tipo) {
     case 'escribe': {
-      const { hilo, lugar, valor, enElBufer, releen } = suceso;
+      const { hilo, lugar, valor, enElBufer } = suceso;
       return enElBufer === null
-        ? `El hilo ${hilo} escribe ${valor} en \`${lugar}\`.${releer(releen)}`
+        ? `El hilo ${hilo} escribe ${valor} en \`${lugar}\`.${contarQuienGiraba(suceso)}`
         : `El hilo ${hilo} escribe ${valor} en \`${lugar}\`, y se queda en su búfer. En la memoria sigue habiendo ${enElBufer}.`;
     }
     case 'lee': {
@@ -113,18 +123,18 @@ function contar(suceso: Suceso): string {
       return `El hilo ${hilo} lee ${valor} en \`${lugar}\`${donde} y lo guarda en \`${registro}\`.${aunNoLlega(suceso.sinLlegar)}`;
     }
     case 'sale-del-bucle': {
-      const { hilo, lugar, valor, deja, releen } = suceso;
+      const { hilo, lugar, valor, deja } = suceso;
       return deja === null
         ? `El hilo ${hilo} lee ${valor} en \`${lugar}\` y sale del bucle.${aunNoLlega(suceso.sinLlegar)}`
-        : `El hilo ${hilo} encuentra ${valor} en \`${lugar}\`, deja un ${deja} en la misma operación y sale del bucle.${releer(releen)}`;
+        : `El hilo ${hilo} encuentra ${valor} en \`${lugar}\`, deja un ${deja} en la misma operación y sale del bucle.${contarQuienGiraba(suceso)}`;
     }
     case 'cambia': {
-      const { hilo, lugar, antes, despues, esperado, registro, releen } = suceso;
+      const { hilo, lugar, antes, despues, esperado, registro } = suceso;
       if (esperado !== null && antes !== esperado) {
         return `El hilo ${hilo} esperaba ${esperado} en \`${lugar}\` y encuentra ${antes}. No escribe nada y se guarda el ${antes} en \`${registro}\`.`;
       }
       const loQueHabia = esperado === null ? '' : ', como esperaba,';
-      return `El hilo ${hilo} encuentra ${antes} en \`${lugar}\`${loQueHabia} y deja ${despues}. Lo que había va a \`${registro}\`.${releer(releen)}`;
+      return `El hilo ${hilo} encuentra ${antes} en \`${lugar}\`${loQueHabia} y deja ${despues}. Lo que había va a \`${registro}\`.${contarQuienGiraba(suceso)}`;
     }
     case 'valla':
       return `El hilo ${suceso.hilo} pasa la valla con el búfer vacío.`;
@@ -158,7 +168,7 @@ function contar(suceso: Suceso): string {
         ? `El hilo ${suceso.hilo} avisa en \`${suceso.en}\` y no hay nadie dormido. El aviso se pierde.`
         : `El hilo ${suceso.hilo} avisa en \`${suceso.en}\` y despierta al hilo ${suceso.a}.`;
     case 'llega':
-      return `El ${suceso.valor} que el hilo ${suceso.hilo} escribió en \`${suceso.lugar}\` llega a la memoria. ${quienLoLee(suceso.salvo)}${releer(suceso.releen)}`;
+      return `El ${suceso.valor} que el hilo ${suceso.hilo} escribió en \`${suceso.lugar}\` llega a la memoria. ${quienLoLee(suceso.salvo)}${contarQuienGiraba(suceso)}`;
     case 'termina':
       return `El hilo ${suceso.hilo} ha acabado.`;
     case 'atasco':
@@ -172,13 +182,13 @@ function contar(suceso: Suceso): string {
   }
 }
 
-/** El lugar y los que daban vueltas leyéndolo, si se escribe un valor distinto del que había. */
+/** El lugar y los que daban vueltas con él, si se escribe un valor distinto del que había. */
 const loEscrito = (
   lugar: string,
   antes: number,
   ahora: number,
-  releen: readonly number[],
-): readonly string[] => (antes === ahora ? [] : [idDeLugar(lugar), ...releen.map(idDeHilo)]);
+  { releen, prueban }: Esperando,
+): readonly string[] => (antes === ahora ? [] : [idDeLugar(lugar), ...[...releen, ...prueban].map(idDeHilo)]);
 
 /**
  * Las piezas que cambian con un suceso. No están las que solo se leen, ni los hilos que ya estaban parados
@@ -192,21 +202,21 @@ function piezasDe(suceso: Suceso): readonly string[] {
     case 'atasco':
       return ['meta-atasco'];
     case 'escribe': {
-      const { hilo, lugar, antes, valor, enElBufer, releen } = suceso;
+      const { hilo, lugar, antes, valor, enElBufer } = suceso;
       if (enElBufer !== null) return [idDeHilo(hilo), idDeBufer(hilo)];
-      return [idDeHilo(hilo), ...loEscrito(lugar, antes, valor, releen)];
+      return [idDeHilo(hilo), ...loEscrito(lugar, antes, valor, suceso)];
     }
     case 'llega': {
-      const { hilo, lugar, antes, valor, releen } = suceso;
-      return [idDeBufer(hilo), ...loEscrito(lugar, antes, valor, releen)];
+      const { hilo, lugar, antes, valor } = suceso;
+      return [idDeBufer(hilo), ...loEscrito(lugar, antes, valor, suceso)];
     }
     case 'cambia': {
-      const { hilo, lugar, antes, despues, releen } = suceso;
-      return [idDeHilo(hilo), ...loEscrito(lugar, antes, despues, releen)];
+      const { hilo, lugar, antes, despues } = suceso;
+      return [idDeHilo(hilo), ...loEscrito(lugar, antes, despues, suceso)];
     }
     case 'sale-del-bucle': {
-      const { hilo, lugar, valor, deja, releen } = suceso;
-      return [idDeHilo(hilo), ...loEscrito(lugar, valor, deja ?? valor, releen)];
+      const { hilo, lugar, valor, deja } = suceso;
+      return [idDeHilo(hilo), ...loEscrito(lugar, valor, deja ?? valor, suceso)];
     }
     case 'toma':
     case 'suelta':

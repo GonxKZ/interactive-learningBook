@@ -2,7 +2,7 @@
 import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
 import { buscar, pasoHacia } from './busqueda.ts';
-import { dentro, frenoDe, hayDosDentro, lineaDe, losQueGiran } from './maquina.ts';
+import { dentro, frenoDe, giraEscribiendo, hayDosDentro, lineaDe, losQueGiran } from './maquina.ts';
 import {
   cerrojosDe,
   escribirLinea,
@@ -33,6 +33,13 @@ const METAS: Readonly<Record<string, Meta>> = { 'meta-dos-dentro': 'dos-dentro',
 const seDuerme = ({ algoritmo }: Estado): boolean =>
   algoritmo.hilos.flat().some(({ tipo }) => tipo === 'dormir');
 
+/**
+ * Con `exchange` no se cuentan relecturas. Quien espera escribe en cada vuelta, y cuántas veces molesta a los
+ * demás depende de lo que dure la espera.
+ */
+const cuentaRelecturas = ({ algoritmo, cuenta }: Estado): boolean =>
+  cuenta && !algoritmo.hilos.flat().some(giraEscribiendo);
+
 export function piezas(estado: Estado): readonly string[] {
   const { algoritmo, cuenta } = estado;
   return [
@@ -41,9 +48,10 @@ export function piezas(estado: Estado): readonly string[] {
     ...cerrojosDe(algoritmo).map(idDeCerrojo),
     ...(algoritmo.hilos.flat().some(({ tipo }) => tipo === 'dentro') ? ['dentro'] : []),
     ...(seDuerme(estado) ? ['dormidos'] : []),
-    ...(esDeUnoEnUno(algoritmo) ? ['meta-dos-dentro'] : []),
-    'meta-atasco',
-    ...(cuenta ? ['entradas', 'relecturas', 'llamadas'] : []),
+    ...(!cuenta && esDeUnoEnUno(algoritmo) ? ['meta-dos-dentro'] : []),
+    ...(cuenta ? ['entradas'] : ['meta-atasco']),
+    ...(cuentaRelecturas(estado) ? ['relecturas'] : []),
+    ...(cuenta ? ['llamadas'] : []),
   ];
 }
 
@@ -128,7 +136,7 @@ function explicarLinea(linea: Linea): string {
     return `Suelta \`${linea.suelta}\` y se duerme en un solo paso. Al despertar tiene que volver a cogerlo.`;
   }
   if (linea.tipo === 'girar' && linea.dejando !== undefined) {
-    return `En cada vuelta deja un ${linea.dejando} y mira qué había. Si ya estaba cerrado, dejar otro ${linea.dejando} no cambia nada.`;
+    return `En cada vuelta deja un ${linea.dejando} y mira qué había. Si ya estaba cerrado, el valor queda igual, pero cada vuelta es una escritura y les quita la variable a los demás núcleos. Por eso muchos cerrojos leen primero y solo prueban con \`exchange\` cuando lo ven libre.`;
   }
   return POR_QUE[linea.tipo];
 }
@@ -211,7 +219,7 @@ function examinarLugar(estado: Estado, id: string): PiezaViva | null {
   const { algoritmo, maquina } = estado;
   const lugar = lugaresDe(algoritmo).find((uno) => idDeLugar(uno) === id);
   if (lugar === undefined) return null;
-  const miran = losQueGiran(algoritmo, maquina, lugar);
+  const { releen, prueban } = losQueGiran(algoritmo, maquina, lugar);
   const valor = maquina.memoria[lugar] ?? 0;
   const pendientes = maquina.hilos.flatMap(({ bufer }, orden) => {
     const suya = bufer.findLast((una) => una.lugar === lugar);
@@ -227,14 +235,25 @@ function examinarLugar(estado: Estado, id: string): PiezaViva | null {
         ? 'Todos los hilos leen aquí este valor.'
         : `Es lo que hay en la memoria. Pero ${enumerar(pendientes)}.`,
     cifras: [
-      { nombre: 'Hilos que dan vueltas leyéndola', valor: String(miran.length), categoria: 'ilustracion' },
+      {
+        nombre: 'Hilos que dan vueltas con ella',
+        valor: String(releen.length + prueban.length),
+        categoria: 'ilustracion',
+      },
     ],
     partes: [],
-    relaciones: miran.map((hilo) => ({
-      tipo: 'alimenta',
-      hacia: `hilo-${hilo}`,
-      explicacion: `El hilo ${hilo} la lee en cada vuelta. Si alguien la escribe, tiene que traerla otra vez.`,
-    })),
+    relaciones: [
+      ...releen.map((hilo): RelacionViva => ({
+        tipo: 'alimenta',
+        hacia: `hilo-${hilo}`,
+        explicacion: `El hilo ${hilo} la lee en cada vuelta. Si alguien la escribe, tiene que traerla otra vez.`,
+      })),
+      ...prueban.map((hilo): RelacionViva => ({
+        tipo: 'alimenta',
+        hacia: `hilo-${hilo}`,
+        explicacion: `El hilo ${hilo} la escribe en cada vuelta para ver qué había, y así se la quita a los demás.`,
+      })),
+    ],
   };
 }
 
@@ -303,7 +322,8 @@ const TITULO_DE_META: Readonly<Record<Meta, string>> = {
 };
 
 function examinarMeta(estado: Estado, id: string, meta: Meta): PiezaViva | null {
-  const { algoritmo, memoria, maquina } = estado;
+  const { algoritmo, memoria, maquina, cuenta } = estado;
+  if (cuenta) return null;
   if (meta === 'dos-dentro' && !esDeUnoEnUno(algoritmo)) return null;
   const tabla = buscar(algoritmo, memoria);
   const comun = { id, padre: null, nombre: TITULO_DE_META[meta], partes: [], relaciones: [] };
@@ -339,8 +359,9 @@ function examinarMeta(estado: Estado, id: string, meta: Meta): PiezaViva | null 
   };
 }
 
-function examinarCuentas({ cuenta, cuentas }: Estado, id: string): PiezaViva | null {
-  if (!cuenta) return null;
+function examinarCuentas(estado: Estado, id: string): PiezaViva | null {
+  const { cuenta, cuentas } = estado;
+  if (!cuenta || (id === 'relecturas' && !cuentaRelecturas(estado))) return null;
   if (id === 'entradas') {
     return {
       id,

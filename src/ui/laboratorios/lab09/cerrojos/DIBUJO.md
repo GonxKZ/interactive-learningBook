@@ -4,6 +4,8 @@ Un cuarto de papel con una puerta, y dentro solo cabe uno. Los hilos llegan leye
 
 El fuelle es lo que hace jugar. En `comprobar-y-entrar` empieza con cuatro pliegues y se cierra en cuatro toques. En `peterson` no hay fuelle, solo el rasgón, y lo primero que hace cualquiera es probar a llevarle la contraria.
 
+Como los pliegues son ya la respuesta, el fuelle está tapado con una tira de papel hasta que el lector contesta la pregunta de la escena. No sale en `cola-con-turno`, `cada-uno-en-su-sitio` ni `dormir-en-vez-de-girar`, que llevan cuentas y no buscan nada.
+
 ## Qué es cada cosa
 
 | Pieza del motor | De qué está hecha | Qué le pasa |
@@ -16,7 +18,7 @@ El fuelle es lo que hace jugar. En `comprobar-y-entrar` empieza con cuatro plieg
 | `dentro` | El **cuarto**: una caja sin tapa con la puerta en el canto | Al entrar, la ficha del hilo pasa por la puerta. Si hay dos, las paredes se abomban y la caja se abre por las esquinas |
 | `dormidos` | Una **balda** con las tiras dobladas, por orden de llegada | Un aviso desdobla la primera. Si no hay nadie, el aviso cae al suelo y se queda ahí a la vista |
 | `meta-dos-dentro`, `meta-atasco` | Un **fuelle** con un pliegue por cada paso que falta | Se cierra al acercarse, se estira al alejarse y se rasga cuando ya no hay camino |
-| `entradas`, `relecturas`, `llamadas` | **Rayas a lápiz** en el margen, de cinco en cinco | Se añade una por cada vez |
+| `entradas`, `relecturas`, `llamadas` | **Rayas a lápiz** en el margen, de cinco en cinco | Se añade una por cada vez. El cerrojo de `exchange` no lleva las de `relecturas`: quien espera escribe en cada vuelta, y la cuenta dependería de lo que dure la espera |
 
 Lo único con luz es el dato que se lee o se escribe.
 
@@ -50,7 +52,7 @@ En reposo es un grabado de `peterson` con los dos hilos ante la puerta y uno den
 
 ## Dos historias
 
-Van una al lado de otra a doble página, o una encima de otra en un teléfono, con el mismo número de paso. El fotograma que hay que cuidar es el último de `cada-uno-en-su-sitio`: a la izquierda, una casilla de la que tiran tres hilos de coser; a la derecha, uno solo entre cada dos cartulinas.
+Van una al lado de otra a doble página, o una encima de otra en un teléfono, con el mismo número de paso. El fotograma que hay que cuidar es el último de `cada-uno-en-su-sitio`: a la izquierda, las cartulinas de MCS, con un solo hilo de coser entre cada dos; a la derecha, una casilla de la que tiran tres.
 
 ## Medidas
 

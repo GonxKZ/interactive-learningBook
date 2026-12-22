@@ -11,6 +11,7 @@ const lamina: Lamina = {
   omite: [
     'Las cantidades son las de Zen 4. En otro procesador cambian los números y puede cambiar el reparto entre niveles.',
     'La dirección, la entrada y las tablas son de papel porque no son objetos: son números guardados en circuitos. Los circuitos van en silicio y su forma no está a escala, porque AMD no publica el plano.',
+    'En la entrada abierta, el número de página, el identificador y el marco miden según sus bits: 36, 12 y los 40 que como mucho admite la arquitectura. Los permisos y el bit global están agrandados para poder cogerlos.',
     'No dibuja que la L1 empieza a buscar el dato a la vez que se traduce la dirección. Se cuenta con las cachés.',
     'La TLB de segundo nivel guarda también entradas de los niveles de en medio de las tablas. En el dibujo están todas juntas.',
   ],

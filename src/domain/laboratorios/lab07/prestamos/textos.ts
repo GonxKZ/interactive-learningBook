@@ -4,6 +4,28 @@ import { codigo, juntar } from '../comun/lenguaje.ts';
 import { comoSeDice, explicarFallo, nombreDeError, quienes } from './explicar.ts';
 import type { Accion, Banda, Estado, Fallo, Suceso, Variable } from './tipos.ts';
 
+const noHayLinea = (linea: number): string => `No hay ninguna línea ${linea}`;
+
+/** Lo que va a pasar con una línea del programa. Se cuentan desde 1, como las ve quien lee. */
+function describirLinea(accion: Extract<Accion, { linea: number }>, cuantas: number): string {
+  const { linea } = accion;
+  if (linea < 1 || linea > cuantas) return noHayLinea(linea);
+  switch (accion.tipo) {
+    case 'cambiar-linea': {
+      const texto = accion.texto.trim();
+      return texto === ''
+        ? `La línea ${linea} se queda vacía`
+        : `La línea ${linea} pasa a ser ${codigo(texto)}`;
+    }
+    case 'quitar-linea':
+      return `Se quita la línea ${linea}`;
+    case 'subir-linea':
+      return linea === 1 ? 'La línea 1 ya es la primera' : `La línea ${linea} sube un puesto`;
+    case 'bajar-linea':
+      return linea === cuantas ? `La línea ${linea} ya es la última` : `La línea ${linea} baja un puesto`;
+  }
+}
+
 export function describir(accion: Accion, { codigo: escrito, leidas }: Estado): string {
   switch (accion.tipo) {
     case 'leer': {
@@ -18,13 +40,10 @@ export function describir(accion: Accion, { codigo: escrito, leidas }: Estado): 
     case 'escribir':
       return 'Se escribe otro programa';
     case 'cambiar-linea':
-      return `La línea ${accion.linea} pasa a ser ${codigo(accion.texto.trim())}`;
     case 'quitar-linea':
-      return `Se quita la línea ${accion.linea}`;
     case 'subir-linea':
-      return `La línea ${accion.linea} sube un puesto`;
     case 'bajar-linea':
-      return `La línea ${accion.linea} baja un puesto`;
+      return describirLinea(accion, escrito.split('\n').length);
     case 'reglas':
       return accion.reglas === 'usos'
         ? 'Los préstamos pasan a acabar en su último uso'
@@ -141,7 +160,9 @@ export function narrar(suceso: Suceso): Narracion {
         piezas: suceso.piezas,
       };
     case 'no-hay-linea':
-      return { texto: `No hay ninguna línea ${suceso.linea}.` };
+      return { texto: `${noHayLinea(suceso.linea)}.` };
+    case 'en-el-borde':
+      return { texto: `La línea ${suceso.linea} ya es la ${suceso.borde}.` };
     case 'todo-leido':
       return { texto: 'El programa ya está leído entero.' };
     case 'igual':

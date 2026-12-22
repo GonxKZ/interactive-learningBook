@@ -488,10 +488,10 @@
    Con este cambio, el programa compila. {programa prestamos veredicto linea-4 linea-5 prestamo-1 variable-1 fallo-1}
 6. La línea 4 baja un puesto
    Con este cambio no compila: E0502 en la línea 4. {veredicto linea-4 linea-5 prestamo-1 fallo-1}
-7. La línea 1 sube un puesto
-   No hay ninguna línea 0.
-8. La línea 6 baja un puesto
-   No hay ninguna línea 7.
+7. La línea 1 ya es la primera
+   La línea 1 ya es la primera.
+8. La línea 6 ya es la última
+   La línea 6 ya es la última.
 9. Se vuelve a la primera línea
    Se vuelve a leer desde la primera línea. {programa prestamos variables veredicto prestamo-1 variable-1 variable-2 fallo-1}
 10. Se vuelve a la primera línea
@@ -508,7 +508,7 @@
    Con este cambio no compila: E0499 en la línea 4. {prestamo-1}
 16. Se quita la línea 5
    Con este cambio, el programa compila. {programa prestamos veredicto linea-5 linea-6 prestamo-1 fallo-1}
-17. Se quita la línea 12
+17. No hay ninguna línea 12
    No hay ninguna línea 12.
 18. No quedan líneas
    El programa ya está leído entero.

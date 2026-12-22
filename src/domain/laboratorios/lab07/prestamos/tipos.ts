@@ -135,4 +135,5 @@ export type Suceso =
       readonly piezas: readonly string[];
     }
   | { readonly tipo: 'no-hay-linea'; readonly linea: number }
+  | { readonly tipo: 'en-el-borde'; readonly linea: number; readonly borde: 'primera' | 'última' }
   | { readonly tipo: 'todo-leido' | 'igual' };

@@ -1,5 +1,5 @@
 import { fc, test } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { comprobarPrograma, erroresDe } from './rust.ts';
 import { mesaDePrestamos as mesa } from './mesa.ts';
@@ -29,7 +29,7 @@ const linea = fc.constantFrom(...LINEAS);
 const programa = fc
   .array(linea, { maxLength: 9 })
   .map((lineas) => ['fn main() {', 'let mut a = 1;', 'let mut b = vec![1];', ...lineas, '}'].join('\n'));
-const donde = fc.integer({ min: 0, max: 14 });
+const donde = fc.integer({ min: -1, max: 14 });
 const accion: fc.Arbitrary<Accion> = fc.oneof(
   { weight: 5, arbitrary: fc.constant<Accion>({ tipo: 'leer' }) },
   { weight: 2, arbitrary: programa.map((codigo): Accion => ({ tipo: 'escribir', codigo })) },
@@ -47,6 +47,24 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
 
 describe('lo que hace el lector', () => {
   probarAccionesDelLector(mesa, accion, { historias: 60 });
+});
+
+describe('lo que se dice de una línea antes de tocarla', () => {
+  const estado = motor.iniciar({ codigo: 'fn main() {\n    let a = 1;\n}' });
+  it.each<[string, Accion]>([
+    ['La línea 1 se queda vacía', { tipo: 'cambiar-linea', linea: 1, texto: '' }],
+    ['La línea 2 se queda vacía', { tipo: 'cambiar-linea', linea: 2, texto: '   ' }],
+    ['La línea 2 pasa a ser `let b = 2;`', { tipo: 'cambiar-linea', linea: 2, texto: '    let b = 2;' }],
+    ['No hay ninguna línea 0', { tipo: 'cambiar-linea', linea: 0, texto: '' }],
+    ['No hay ninguna línea 4', { tipo: 'quitar-linea', linea: 4 }],
+    ['Se quita la línea 3', { tipo: 'quitar-linea', linea: 3 }],
+    ['La línea 2 sube un puesto', { tipo: 'subir-linea', linea: 2 }],
+    ['La línea 1 ya es la primera', { tipo: 'subir-linea', linea: 1 }],
+    ['La línea 2 baja un puesto', { tipo: 'bajar-linea', linea: 2 }],
+    ['La línea 3 ya es la última', { tipo: 'bajar-linea', linea: 3 }],
+  ])('«%s»', (dice, accion) => {
+    expect(motor.describir(accion, estado)).toBe(dice);
+  });
 });
 
 describe('un programa cualquiera', () => {

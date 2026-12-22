@@ -142,7 +142,10 @@ function actuar(estado: Estado, accion: Accion): Paso {
         return escribir(estado, lineas.with(lugar, accion.texto).join('\n'));
       const destino = accion.tipo === 'subir-linea' ? lugar - 1 : lugar + 1;
       if (destino < 0 || destino >= lineas.length)
-        return { estado, sucesos: [{ tipo: 'no-hay-linea', linea: destino + 1 }] };
+        return {
+          estado,
+          sucesos: [{ tipo: 'en-el-borde', linea: accion.linea, borde: destino < 0 ? 'primera' : 'última' }],
+        };
       return escribir(estado, otras.toSpliced(destino, 0, suya).join('\n'));
     }
   }

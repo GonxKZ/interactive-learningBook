@@ -16,7 +16,7 @@ import type {
   Lectura,
   ParametroLeido,
 } from './significado.ts';
-import { esVoid } from './tipos.ts';
+import { cvDe, esVoid } from './tipos.ts';
 import type { Cv } from './tipos.ts';
 
 export interface Fragmento {
@@ -310,8 +310,18 @@ function clausulasDe({ cv, referencia, noLanza, noexcept }: CapaFuncion, plural:
   return clausulas;
 }
 
+/** ¿Se ha escrito `const` en la capa de fuera, o en la base si no hay capas? En un array, en sus elementos. */
+function esConstante({ capas, base }: Lectura): boolean {
+  const fuera = capas.find(({ clase }) => clase !== 'array');
+  if (fuera === undefined) return base.tipo !== null && cvDe(base.tipo).includes('const');
+  return 'cv' in fuera && fuera.cv.includes('const');
+}
+
 /** La frase de un nombre declarado, en trozos. */
-export function fraseDe({ nombre, que, lectura }: Declarado, analisis: Analisis): readonly Fragmento[] {
+export function fraseDe(
+  { nombre, que, lectura, sueltas }: Declarado,
+  analisis: Analisis,
+): readonly Fragmento[] {
   const redactor = new Redactor(analisis);
   const nodoDelNombre = Object.values(analisis.nodos).find(
     (nodo) =>
@@ -324,6 +334,10 @@ export function fraseDe({ nombre, que, lectura }: Declarado, analisis: Analisis)
   const esAlias = que === 'alias';
   redactor.decir(`\`${nombre}\` ${esAlias ? 'nombra el tipo ' : 'es '}`, nodo, 'nombre');
   redactor.resto(lectura, 0, esAlias ? { tras: 'nada', plural: false } : TRAS_VERBO, que);
+  // El `const` que pone `constexpr` no está escrito en ninguna capa.
+  if (sueltas.includes('constexpr') && ['variable', 'miembro'].includes(que) && !esConstante(lectura)) {
+    redactor.decir(`, y \`${nombre}\` es constante por ser \`constexpr\``, lectura.nodo, 'fin-de-declarador');
+  }
   return redactor.fragmentos;
 }
 

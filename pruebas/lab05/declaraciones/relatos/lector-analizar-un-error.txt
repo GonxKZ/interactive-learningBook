@@ -1,0 +1,830 @@
+[Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+texto · La declaración = 1 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Sin leer
+    Un signo.
+  simbolo-3 · Símbolo 3: `*` = Sin leer
+    Un signo.
+  simbolo-4 · Símbolo 4: `f` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-5 · Símbolo 5: `)` = Sin leer
+    Un signo.
+  simbolo-6 · Símbolo 6: `(` = Sin leer
+    Un signo.
+  simbolo-7 · Símbolo 7: `int` = Sin leer
+    Una palabra reservada del lenguaje.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 2 nodos, 1 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+[Leer `(`] Lee `(` cuando esperaba el nombre: este paréntesis agrupa. Lo de dentro se aplicará antes que lo de fuera.
+     · texto arbol simbolo-2 nodo-4 nodo-3 nodo-1
+texto · La declaración = 2 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Sin leer
+    Un signo.
+  simbolo-4 · Símbolo 4: `f` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-5 · Símbolo 5: `)` = Sin leer
+    Un signo.
+  simbolo-6 · Símbolo 6: `(` = Sin leer
+    Un signo.
+  simbolo-7 · Símbolo 7: `int` = Sin leer
+    Una palabra reservada del lenguaje.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 4 nodos, 1 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = A medio leer
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+[Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-3 nodo-5 nodo-4
+texto · La declaración = 3 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-5 · Símbolo 5: `)` = Sin leer
+    Un signo.
+  simbolo-6 · Símbolo 6: `(` = Sin leer
+    Un signo.
+  simbolo-7 · Símbolo 7: `int` = Sin leer
+    Una palabra reservada del lenguaje.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 5 nodos, 1 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = A medio leer
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = A medio leer
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+[Leer `f`] Encuentra el nombre que se declara, `f`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-4 nodo-6 nodo-5
+texto · La declaración = 4 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Sin leer
+    Un signo.
+  simbolo-6 · Símbolo 6: `(` = Sin leer
+    Un signo.
+  simbolo-7 · Símbolo 7: `int` = Sin leer
+    Una palabra reservada del lenguaje.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 6 nodos, 2 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = A medio leer
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = A medio leer
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+[Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente.
+     · arbol nodo-5
+texto · La declaración = 4 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Sin leer
+    Un signo.
+  simbolo-6 · Símbolo 6: `(` = Sin leer
+    Un signo.
+  simbolo-7 · Símbolo 7: `int` = Sin leer
+    Una palabra reservada del lenguaje.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 6 nodos, 3 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = A medio leer
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+[Leer `)`] Lee `)`: lo de dentro del paréntesis ya está leído, y ahora toca lo de fuera.
+     · texto arbol simbolo-5 nodo-4
+texto · La declaración = 5 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Sin leer
+    Un signo.
+  simbolo-7 · Símbolo 7: `int` = Sin leer
+    Una palabra reservada del lenguaje.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 6 nodos, 4 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+[Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ahora vienen sus parámetros.
+     · texto arbol simbolo-6 nodo-7 nodo-3
+texto · La declaración = 6 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Sin leer
+    Una palabra reservada del lenguaje.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 7 nodos, 4 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+[Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-7 nodo-9 nodo-8 nodo-7
+texto · La declaración = 7 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Sin leer
+    Un signo.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 9 nodos, 5 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-8 · Parámetro (nodo 8) = A medio leer
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-9 · Tipo base (nodo 9) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+[Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-8 nodo-10 nodo-8
+texto · La declaración = 8 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `a` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 10 nodos, 5 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-8 · Parámetro (nodo 8) = A medio leer
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-9 · Tipo base (nodo 9) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-10 · Puntero (nodo 10) = A medio leer
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+[Leer `a`] Encuentra el nombre del parámetro, `a`. Es para quien escribe la función: no entra en el tipo.
+     · texto arbol simbolo-9 nodo-11 nodo-10
+texto · La declaración = 9 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `a` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 11 nodos, 6 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-8 · Parámetro (nodo 8) = A medio leer
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-9 · Tipo base (nodo 9) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-10 · Puntero (nodo 10) = A medio leer
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+            nodo-11 · Nombre (nodo 11) = `a`
+              Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+[Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente.
+     · arbol nodo-10
+texto · La declaración = 9 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `a` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 11 nodos, 7 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-8 · Parámetro (nodo 8) = A medio leer
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-9 · Tipo base (nodo 9) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-10 · Puntero (nodo 10) = `*a`
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+            nodo-11 · Nombre (nodo 11) = `a`
+              Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+[Cerrar lo que está completo] El parámetro `int *a` es de un tipo que no se entiende.
+     · arbol nodo-8
+texto · La declaración = 9 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `a` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `,` = Sin leer
+    Un signo.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 11 nodos, 8 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-8 · Parámetro (nodo 8) = `int *a`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-9 · Tipo base (nodo 9) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-10 · Puntero (nodo 10) = `*a`
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+            nodo-11 · Nombre (nodo 11) = `a`
+              Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+[Leer `,`] Lee la coma: viene otro parámetro.
+     · texto simbolo-10
+texto · La declaración = 10 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `a` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `,` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 11 nodos, 8 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-8 · Parámetro (nodo 8) = `int *a`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-9 · Tipo base (nodo 9) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-10 · Puntero (nodo 10) = `*a`
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+            nodo-11 · Nombre (nodo 11) = `a`
+              Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+[Seguir leyendo] Aquí se para. Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.
+     · arbol nodo-12 nodo-7 error-1
+texto · La declaración = 10 de 15 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `a` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `,` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `3` = Sin leer
+    Un número.
+  simbolo-12 · Símbolo 12: `)` = Sin leer
+    Un signo.
+  simbolo-13 · Símbolo 13: `,` = Sin leer
+    Un signo.
+  simbolo-14 · Símbolo 14: `b` = Sin leer
+    Un nombre que ha elegido quien escribe el programa.
+  simbolo-15 · Símbolo 15: `;` = Sin leer
+    Un signo.
+arbol · El árbol = 12 nodos, 8 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Grupo (nodo 4) = `(*f)`
+        Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+        nodo-5 · Puntero (nodo 5) = `*f`
+          Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+          nodo-6 · Nombre (nodo 6) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Nodo sin terminar (nodo 7) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-8 · Parámetro (nodo 8) = `int *a`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-9 · Tipo base (nodo 9) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-10 · Puntero (nodo 10) = `*a`
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+            nodo-11 · Nombre (nodo 11) = `a`
+              Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+        nodo-12 · Nodo sin terminar (nodo 12) = A medio leer
+          Un error cortó la lectura antes de que se cerrara.
+error-1 · Error 1 = En `3`
+  Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.
+  → senala simbolo-11: Aquí es donde deja de encajar.

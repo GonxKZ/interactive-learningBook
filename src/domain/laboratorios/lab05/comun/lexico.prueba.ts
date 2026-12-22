@@ -94,6 +94,94 @@ describe('el análisis léxico', () => {
     ]);
   });
 
+  // N4950 [lex.key], tabla 5, y N3220 §6.4.2 ¶1.
+  const DE_LOS_DOS = `alignas alignof auto bool break case char const constexpr continue default do double
+    else enum extern false float for goto if inline int long nullptr register return short signed sizeof
+    static static_assert struct switch thread_local true typedef union unsigned void volatile while`;
+  const SOLO_DE_C = `restrict typeof typeof_unqual _Alignas _Alignof _Atomic _BitInt _Bool _Complex
+    _Decimal32 _Decimal64 _Decimal128 _Generic _Imaginary _Noreturn _Static_assert _Thread_local`;
+  const SOLO_DE_CPP = `asm catch char8_t char16_t char32_t class concept consteval constinit const_cast
+    co_await co_return co_yield decltype delete dynamic_cast explicit export friend mutable namespace new
+    noexcept operator private protected public reinterpret_cast requires static_cast template this throw
+    try typeid typename using virtual wchar_t`;
+  it.each([
+    ['los dos', DE_LOS_DOS, 'palabra', 'palabra'],
+    ['C', SOLO_DE_C, 'palabra', 'identificador'],
+    ['C++', SOLO_DE_CPP, 'identificador', 'palabra'],
+  ])('las palabras reservadas de %s, una por una', (_, lista, enC, enCpp) => {
+    for (const palabra of lista.split(/\s+/u)) {
+      expect(clasesYTextos(palabra, 'c')).toEqual([`${enC}:${palabra}`, 'fin:']);
+      expect(clasesYTextos(palabra, 'cpp')).toEqual([`${enCpp}:${palabra}`, 'fin:']);
+    }
+  });
+
+  it('un nombre puede llevar letras de cualquier alfabeto, y no empezar por una cifra', () => {
+    expect(clasesYTextos('ñandú 变量 𝒳 _a1 a·b')).toEqual([
+      'identificador:ñandú',
+      'identificador:变量',
+      'identificador:𝒳',
+      'identificador:_a1',
+      'identificador:a·b',
+      'fin:',
+    ]);
+    expect(tokenizar('😀x', 'cpp')).toEqual({
+      simbolos: [
+        { clase: 'identificador', texto: 'x', desde: 2, hasta: 3 },
+        { clase: 'fin', texto: '', desde: 3, hasta: 3 },
+      ],
+      errores: [{ mensaje: 'El carácter «😀» no forma parte de C ni de C++.', desde: 0, hasta: 2 }],
+    });
+  });
+
+  it('un signo pegado a un número solo es suyo si es de su exponente', () => {
+    expect(clasesYTextos('1e+3 1E-3 0x1p-2 0x1P+2 1.5e3')).toEqual([
+      'numero:1e+3',
+      'numero:1E-3',
+      'numero:0x1p-2',
+      'numero:0x1P+2',
+      'numero:1.5e3',
+      'fin:',
+    ]);
+    expect(clasesYTextos("1+2-3'4")).toEqual([
+      'numero:1',
+      'signo:+',
+      'numero:2',
+      'signo:-',
+      "numero:3'4",
+      'fin:',
+    ]);
+  });
+
+  it('dice qué tiene de malo un número', () => {
+    expect(tokenizar('int a = 08;', 'cpp').errores).toEqual([
+      {
+        mensaje: '`08` empieza por 0, así que está en octal, y en octal solo hay cifras del 0 al 7.',
+        desde: 8,
+        hasta: 10,
+      },
+    ]);
+    expect(tokenizar('12ab', 'c').errores).toEqual([
+      { mensaje: '`12ab` no es un número: detrás de `12` no puede ir `ab`.', desde: 0, hasta: 4 },
+    ]);
+    expect(tokenizar('1.5e', 'c').errores[0]?.mensaje).toBe(
+      '`1.5e` no es un número: detrás de `1.5` no puede ir `e`.',
+    );
+  });
+
+  it('un comentario no se cierra con el asterisco que lo abre, y `#` solo abre línea si es lo primero', () => {
+    expect(clasesYTextos('a /*/ b */ c')).toEqual(['identificador:a', 'identificador:c', 'fin:']);
+    expect(clasesYTextos('a # b')).toEqual(['identificador:a', 'signo:#', 'identificador:b', 'fin:']);
+    expect(clasesYTextos('a;\n  # b\nc')).toEqual(['identificador:a', 'signo:;', 'identificador:c', 'fin:']);
+    expect(clasesYTextos('#')).toEqual(['fin:']);
+  });
+
+  it('una cadena sin cerrar llega hasta el final de su línea, y lo demás se lee', () => {
+    const { simbolos, errores } = tokenizar('"a\nint "b"', 'c');
+    expect(errores.map(({ desde, hasta }) => [desde, hasta])).toEqual([[0, 2]]);
+    expect(simbolos.map(({ texto }) => texto)).toEqual(['int', '"b"', '']);
+    expect(tokenizar('"a\\', 'c').errores).toHaveLength(1);
+  });
+
   it('señala un carácter que no pertenece al lenguaje y sigue leyendo', () => {
     const { simbolos, errores } = tokenizar('int @x;', 'cpp');
     expect(errores).toEqual([

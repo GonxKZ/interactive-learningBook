@@ -85,9 +85,20 @@ const CONCEPTOS_DE_CPP = [
   'std::default_initializable',
 ];
 
-const VALORES_DE_CPP = ['std::move', 'std::forward', 'std::cout', 'std::endl', 'std::swap', 'std::declval'];
+const VALORES_DE_CPP = ['std::cout', 'std::endl'];
 
+/** Lo que puede llevar argumentos entre `<` y `>` y es un valor o una función: `std::forward<T>`. */
 const PLANTILLAS_DE_VALOR_DE_CPP = [
+  'std::move',
+  'std::forward',
+  'std::swap',
+  'std::declval',
+  'std::as_const',
+  'std::max',
+  'std::min',
+  'std::get',
+  'std::make_unique',
+  'std::make_shared',
   'std::is_same_v',
   'std::is_integral_v',
   'std::is_const_v',

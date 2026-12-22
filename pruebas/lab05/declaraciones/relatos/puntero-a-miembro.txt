@@ -32,7 +32,7 @@ Dos punteros a miembros de `S`: uno a un dato y otro a una función. Mira qué o
      · texto arbol simbolo-13 nodo-7
 15. [Leer `}`] Lee `}`: la clase está completa, y desde aquí se pueden declarar objetos suyos.
      · texto arbol simbolo-14 nodo-2
-16. [Cerrar lo que está completo] Con la clase `S` definida, ese nombre ya es un tipo.
+16. [Cerrar lo que está completo] Con la clase `S` definida, ese nombre ya es un tipo completo.
 17. [Leer `;`] Lee `;` y da la sentencia por terminada.
      · texto arbol simbolo-15 nodo-1
 18. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.

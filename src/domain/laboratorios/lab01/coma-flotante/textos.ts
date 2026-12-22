@@ -5,7 +5,7 @@ import { BITS_DE_MAS, type Etapa, type Operacion, type Regla, type Separado } fr
 import {
   decodificar,
   FORMATOS,
-  masCorto,
+  legible,
   valorDe,
   type FormatoFlotante,
   type Modo,
@@ -73,7 +73,7 @@ function compararConExacto(
   patron: bigint,
   exacto: Racional | null,
 ): string {
-  const [valor, suTexto] = [valorDe(f, patron), masCorto(f, patron)];
+  const [valor, suTexto] = [valorDe(f, patron), legible(f, patron)];
   const vale = `\`${nombre}\` vale ${suTexto}`;
   if (valor === null || exacto === null) return `${vale}.`;
   const error = restarRacionales(valor, exacto);
@@ -233,16 +233,16 @@ function contarJuntar({ formato, modo }: Contexto, { cierre, patron }: Etapa & {
     case 'subnormal':
       return `Se juntan los campos. Como no hay un 1 delante, el exponente se escribe con todos los bits a 0. ${guarda}.`;
     case 'a-cero':
-      return `No ha quedado ningún bit: el resultado es más pequeño que la primera marca de la regla y se guarda ${masCorto(f, patron)}.`;
+      return `No ha quedado ningún bit: el resultado es más pequeño que la primera marca de la regla y se guarda ${legible(f, patron)}.`;
     case 'volcado':
-      return `El resultado es más pequeño que el menor número normal. Como los subnormales están apagados, se guarda ${masCorto(f, patron)} y se pierde entero.`;
+      return `El resultado es más pequeño que el menor número normal. Como los subnormales están apagados, se guarda ${legible(f, patron)} y se pierde entero.`;
     case 'cancelado':
       return `Queda cero. El signo lo pone el modo de redondeo: ${modo === 'hacia-abajo' ? 'hacia −∞ es −0' : 'es +0'}.`;
     case 'desbordado':
       return `El exponente pasa de ${f.eMax}, que es el mayor. ${
         patron === (patron & f.bitSigno) + f.infinito
-          ? `Se guarda ${masCorto(f, patron)}`
-          : `Este modo no deja llegar a infinito, y se guarda el mayor número que hay, ${masCorto(f, patron)}`
+          ? `Se guarda ${legible(f, patron)}`
+          : `Este modo no deja llegar a infinito, y se guarda el mayor número que hay, ${legible(f, patron)}`
       }.`;
   }
 }
@@ -284,7 +284,7 @@ function contarComparada({
   volcado,
 }: SucesoDeFlotante & { tipo: 'comparada' }): string {
   const f = FORMATOS[formato];
-  const [x, y] = [masCorto(f, a), masCorto(f, b)];
+  const [x, y] = [legible(f, a), legible(f, b)];
   const texto = `\`${escribirLinea(linea)}\``;
   const ceros = volcado ? ' Los subnormales están apagados, así que al comparar cuentan como 0.' : '';
   if (orden === 'desordenado')
@@ -314,13 +314,13 @@ function contar(suceso: SucesoDeFlotante): string {
       return contarComparada(suceso);
     case 'siguiente': {
       const f = FORMATOS[suceso.formato];
-      return `\`${enHexadecimal(f, suceso.patron)}\` es ${masCorto(f, suceso.patron)}.`;
+      return `\`${enHexadecimal(f, suceso.patron)}\` es ${legible(f, suceso.patron)}.`;
     }
     case 'dato-cambiado': {
       const { formato, nombre, posicion, patron, exacto } = suceso;
       const f = FORMATOS[formato];
       const cambio = posicion === null ? '' : `Cambia el bit ${posicion}. `;
-      return `${cambio}Ahora \`${nombre}\` guarda ${masCorto(f, patron)}.${compararConEscrito(f, patron, exacto)} El programa vuelve al principio.`;
+      return `${cambio}Ahora \`${nombre}\` guarda ${legible(f, patron)}.${compararConEscrito(f, patron, exacto)} El programa vuelve al principio.`;
     }
     case 'operacion-elegida':
       return `La línea pasa a ser \`${escribirLinea(suceso.linea)}\`. El programa vuelve al principio.`;

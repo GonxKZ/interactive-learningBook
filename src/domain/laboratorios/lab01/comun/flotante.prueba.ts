@@ -5,6 +5,7 @@ import {
   FORMATOS,
   leerTexto,
   MODOS,
+  legible,
   masCorto,
   patronDeTexto,
   redondear,
@@ -193,5 +194,24 @@ describe('el número más corto que vuelve al mismo patrón', () => {
     expect(masCorto(F32, 0x7f80_0000n)).toBe('+∞');
     expect(masCorto(F32, 0xff80_0000n)).toBe('−∞');
     expect(masCorto(F32, 0x7fc0_0000n)).toBe('`NaN`');
+  });
+
+  it('en los formatos pequeños se enseña entero, para no confundirlo con lo que pidió el lector', () => {
+    expect([masCorto(F8, 0x1dn), legible(F8, 0x1dn)]).toEqual(['0,1', '0,1015625']);
+    expect([1n, 0x81n, 0x77n].map((patron) => legible(F8, patron))).toEqual([
+      '0,001953125',
+      '−0,001953125',
+      '240',
+    ]);
+    expect([0n, 0x80n, 0x78n, 0x7cn].map((patron) => legible(F8, patron))).toEqual([
+      '0',
+      '−0',
+      '+∞',
+      '`NaN`',
+    ]);
+    // El menor de binary16 tiene 24 decimales, y entero no se puede leer.
+    expect(legible(F16, 1n)).toBe(masCorto(F16, 1n));
+    expect(legible(F16, 0x2e66n)).toBe('0,0999755859375');
+    expect(legible(F64, 0x3fb9_9999_9999_999an)).toBe('0,1');
   });
 });

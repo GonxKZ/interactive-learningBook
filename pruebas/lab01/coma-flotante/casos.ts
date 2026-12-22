@@ -9,6 +9,7 @@ import {
   type Operacion,
 } from '#dominio/laboratorios/lab01/comun/camino.ts';
 import {
+  compararFlotantes,
   conSigno,
   decodificar,
   FORMATOS,
@@ -16,6 +17,7 @@ import {
   type FormatoFlotante,
   type Modo,
   type NombreDeFormato,
+  type Orden,
 } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import { crearSorteo } from '../comun/sorteo.ts';
 
@@ -31,6 +33,19 @@ export interface Grupo {
 }
 
 export type Pareja = readonly [bigint, bigint];
+
+/** Quién compara, y si trata los subnormales como ceros. El modo de redondeo no cuenta. */
+export type GrupoDeOrden = Pick<Grupo, 'quien' | 'formato' | 'subnormales'>;
+
+export const gruposDeOrden: readonly GrupoDeOrden[] = [
+  { quien: 'procesador', formato: 'binary16', subnormales: true },
+  { quien: 'procesador', formato: 'binary32', subnormales: true },
+  { quien: 'procesador', formato: 'binary64', subnormales: true },
+  { quien: 'procesador', formato: 'binary32', subnormales: false },
+  { quien: 'procesador', formato: 'binary64', subnormales: false },
+  { quien: 'apfloat', formato: 'ocho-bits', subnormales: true },
+  { quien: 'apfloat', formato: 'bfloat16', subnormales: true },
+];
 
 export function grupos(): readonly Grupo[] {
   const deUno = (quien: Quien, formato: NombreDeFormato, subnormales = true): readonly Grupo[] =>
@@ -103,8 +118,12 @@ export function* parejasAlAzar(f: FormatoFlotante, semilla: bigint, cuantas: num
   }
 }
 
-/** Los casos fijos de un grupo: con 8 bits, las 65.536 parejas; con más, las fronteras y `muestras` al azar. */
-export function* parejasFijas({ formato }: Grupo, semilla: bigint, muestras: number): Generator<Pareja> {
+/** Los casos fijos de un grupo: con 8 bits, las 65 536 parejas; con más, las fronteras y `muestras` al azar. */
+export function* parejasFijas(
+  { formato }: Pick<Grupo, 'formato'>,
+  semilla: bigint,
+  muestras: number,
+): Generator<Pareja> {
   const f = FORMATOS[formato];
   if (f.anchura === 8) {
     for (let a = 0n; a < 256n; a += 1n) for (let b = 0n; b < 256n; b += 1n) yield [a, b];
@@ -138,6 +157,16 @@ export function registroDelMotor(grupo: Grupo, [a, b]: Pareja): string {
   const { formato, operacion, modo, subnormales } = grupo;
   const { patron, avisos } = operar({ formato: FORMATOS[formato], operacion, modo, subnormales, a, b });
   return registro(grupo, patron, avisosEnBits(avisos));
+}
+
+/** En este orden contestan `procesador.c` y `pequenos.cpp`. */
+export const ORDENES: readonly Orden[] = ['igual', 'menor', 'mayor', 'desordenado'];
+
+export function ordenDelMotor({ formato, subnormales }: GrupoDeOrden, [a, b]: Pareja): Orden {
+  const f = FORMATOS[formato];
+  const comoLoVe = (patron: bigint): bigint =>
+    !subnormales && decodificar(f, patron).clase === 'subnormal' ? patron & f.bitSigno : patron;
+  return compararFlotantes(f, comoLoVe(a), comoLoVe(b));
 }
 
 export const nombreDelGrupo = ({ quien, formato, modo, operacion, subnormales }: Grupo): string =>

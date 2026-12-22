@@ -50,7 +50,21 @@ En `un-lector-dormido` la diferencia se ve de lejos: cuatro letras en la pinza d
 
 ## Medidas
 
-@@MEDIDAS@@
+La lámina va en una página del libro: 516 px de ancho y 400 de alto en la ancha, 288 y 360 en el teléfono. Se ha probado con papel plano en una página suelta, con las nueve escenas en un paso sacado del motor, las dos historias de `un-lector-dormido` y dos operaciones desenrolladas. Nada se sale por la derecha, y sobra sitio por abajo: lo que más ocupa en el teléfono es la tira abierta de `libre`, con 313 px de los 360. Sin abrir nada, el máximo son 244.
+
+**A 1.440 px (página de 516):**
+
+- Las tiras se reparten el ancho, de dos en dos o de tres en tres, con 8 px de separación. El código va a 11 px con renglones de 15, y cuatro renglones bastan para el paso más largo.
+- Casillas de 56 × 60, a 70 una de otra: caben seis en un renglón. La letra del marco va a 11 px y el valor a 19.
+- Las etiquetas de la cabeza y del final miden 62 × 44 y van a la izquierda, una debajo de otra.
+- Al pie, la pinza de lo que espera y la fila de operaciones. Con cinco operaciones, la fila ocupa dos renglones.
+
+**A 320 px (página de 288):**
+
+- Las tiras van una debajo de otra. Solo enseña su código la del último hilo que se ha movido; las demás se quedan en un renglón de 22 px con la operación y los alfileres.
+- Casillas de 44 × 52, a 49 una de otra: caben cuatro. `un-lector-dormido` usa cinco y baja a un segundo renglón.
+- La tira abierta tapa la pared entera. El código a 10 px, con renglones de 13.
+- Lo que se toca mide 44 px como poco. Una tira cerrada mide 22, así que su zona sensible se alarga por arriba y por abajo, y si dos se pisan gana la del hilo al que le toca.
 
 ## Sin movimiento, sin JavaScript y en papel
 

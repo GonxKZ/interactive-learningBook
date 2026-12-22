@@ -23,6 +23,7 @@ import type { Bloque } from './calco.ts';
 import { canal } from './canal.ts';
 import { seguirElPuntero } from './gesto.ts';
 import type { QueHacer } from './gesto.ts';
+import { ponerEnSuPliego } from '../libro/en-su-pliego.ts';
 import { levantarHoja } from './hoja.ts';
 import type { HojaEnElAire } from './hoja.ts';
 import { atenderMandos } from './mandos.ts';
@@ -102,10 +103,11 @@ export function abrirLibro(libro: HTMLElement): void {
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
     ancho = paginas.clientWidth / hojas;
     alto = paginas.clientHeight;
+    ponerEnSuPliego(paginas, ancho, hojas);
     total = cuantasPaginas(paginas.scrollWidth, ancho);
     libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
     bloques = medirBloques(paginas, ancho);
-    notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f'), paginaDe);
+    notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f:not([data-caja] .ed-f)'), paginaDe);
     for (const cifra of paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')) {
       const destino = document.getElementById(cifra.dataset['paginaDe'] ?? '');
       const suya = destino === null ? null : paginaDe(destino);

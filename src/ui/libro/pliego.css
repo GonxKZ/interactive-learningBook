@@ -1,0 +1,46 @@
+/*
+ * Una lámina en su pliego: ocupa las dos páginas del libro abierto, o la única que haya, y empieza siempre en la
+ * izquierda (`en-su-pliego.ts`). La otra mitad guarda el sitio de la segunda página, para que el texto no se meta debajo.
+ */
+@layer componentes {
+  .otra-mitad {
+    display: none;
+  }
+
+  html[data-js] .paginas > .levantable {
+    box-sizing: border-box;
+    inline-size: var(--caja-ancho);
+    block-size: calc(var(--alto-hoja) - var(--arriba) - 1.75rem);
+    margin-block: 0;
+    break-before: column;
+    break-after: column;
+  }
+
+  @media (min-width: 64rem) and (min-aspect-ratio: 6/5) {
+    html[data-js] .paginas > .levantable {
+      inline-size: calc(2 * var(--ancho-hoja) - 2 * var(--blanco));
+    }
+
+    html[data-js] .paginas > .otra-mitad {
+      display: block;
+      block-size: var(--caja-alto);
+      break-before: column;
+      break-after: column;
+      pointer-events: none;
+    }
+  }
+
+  .a-la-lamina {
+    font-style: italic;
+  }
+
+  .a-la-lamina a {
+    color: inherit;
+    text-decoration-color: var(--acento);
+    text-underline-offset: 0.2em;
+  }
+
+  .a-la-lamina b {
+    font-style: normal;
+  }
+}

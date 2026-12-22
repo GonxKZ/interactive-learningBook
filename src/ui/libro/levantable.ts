@@ -768,11 +768,33 @@ interface AntesDePasar {
 declare global {
   interface HTMLElementEventMap {
     'libro:antes-de-pasar': CustomEvent<AntesDePasar>;
+    'libro:pagina-quieta': CustomEvent<unknown>;
   }
 }
 
+/**
+ * Va a algo de la lámina. Si se ha tocado desde otra página, primero se deja pasar la hoja: de eso se encarga el libro,
+ * porque es un enlace, y al quedarse quieto se levanta.
+ */
+function ir(suceso: Event, palabra: HTMLElement, raiz: HTMLElement, llegar: () => void): void {
+  const libro = raiz.closest<HTMLElement>('[data-libro]');
+  if (libro === null || raiz.contains(palabra)) {
+    suceso.preventDefault();
+    llegar();
+    return;
+  }
+  const { left, right } = raiz.getBoundingClientRect();
+  const hojas = (libro.querySelector('.hojas') ?? libro).getBoundingClientRect();
+  if (left < hojas.right && right > hojas.left) {
+    suceso.preventDefault();
+    llegar();
+    return;
+  }
+  libro.addEventListener('libro:pagina-quieta', llegar, { once: true });
+}
+
 /** Lo que se puede tocar fuera del dibujo: nombres, palabras del texto, casos y sus pasos. */
-function atender(lamina: Levantable, palabra: HTMLElement): void {
+function atender(lamina: Levantable, raiz: HTMLElement, palabra: HTMLElement): void {
   const { senala, caso } = palabra.dataset;
   if (senala !== undefined) {
     const senalar = (suceso: Event): void => {
@@ -783,15 +805,13 @@ function atender(lamina: Levantable, palabra: HTMLElement): void {
     for (const cual of ['pointerenter', 'focus', 'pointerleave', 'blur'])
       palabra.addEventListener(cual, senalar);
     palabra.addEventListener('click', (suceso) => {
-      suceso.preventDefault();
-      void lamina.irA(senala);
+      ir(suceso, palabra, raiz, () => void lamina.irA(senala));
     });
     return;
   }
   if (caso !== undefined) {
     palabra.addEventListener('click', (suceso) => {
-      suceso.preventDefault();
-      void lamina.contar(caso);
+      ir(suceso, palabra, raiz, () => void lamina.contar(caso));
     });
     return;
   }
@@ -809,7 +829,7 @@ export function prepararLevantables(): void {
     for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso], [data-paso]')) {
       const suLamina =
         palabra.dataset['deLamina'] ?? palabra.closest<HTMLElement>('.levantable')?.dataset['lamina'];
-      if (suLamina === raiz.dataset['lamina']) atender(lamina, palabra);
+      if (suLamina === raiz.dataset['lamina']) atender(lamina, raiz, palabra);
     }
     // El aviso se da en el libro y no sube de ahí.
     raiz.closest<HTMLElement>('[data-libro]')?.addEventListener('libro:antes-de-pasar', ({ detail }) => {

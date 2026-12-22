@@ -58,6 +58,15 @@ describe('escribir un error', () => {
     expect(flechas(tramoVacio(avanzar(PRINCIPIO, texto)))).toBe('        ^');
   });
 
+  it('con tabuladores delante, señala debajo aunque midan otra cosa', () => {
+    const texto = '\tsea a\t= b;';
+    const error = errorEn('nombres')({ ...datos, tramo: tramoEn(texto, 'b') });
+    expect(escribirError(texto, error).split('\n').slice(1, 3)).toEqual([
+      '1 | \tsea a\t= b;',
+      '    \t     \t  ^',
+    ]);
+  });
+
   it('añade el otro lugar si lo hay', () => {
     const texto = 'a b';
     const relacionado = { tramo: tramoEn(texto, 'a'), texto: 'Aquí.' };

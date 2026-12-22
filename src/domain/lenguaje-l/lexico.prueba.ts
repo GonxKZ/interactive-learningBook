@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { aplicarArreglo } from './errores.ts';
 import { PALABRAS_RESERVADAS, SIMBOLOS, decirFicha } from './fichas.ts';
 import { avanzar, candidatas, leerPaso, partirEnFichas } from './lexico.ts';
 import { PRINCIPIO, bytesDeTexto, trozoDe } from './posicion.ts';
@@ -130,13 +131,7 @@ describe('los números', () => {
   it('no confunde el rango `0..10` ni el campo `1.x` con un real', () => {
     expect(clases('0..10')).toEqual(['entero', '..', 'entero', 'fin']);
     expect(clases('1.x')).toEqual(['entero', '.', 'nombre', 'fin']);
-    expect(clases('1.')).toEqual(['entero', '.', 'fin']);
-    expect(clases('.5')).toEqual(['.', 'entero', 'fin']);
-  });
-
-  it('separa el número del nombre que lleve pegado', () => {
-    expect(lexemas('3x')).toEqual(['3', 'x', '']);
-    expect(lexemas('2.5em')).toEqual(['2.5', 'em', '']);
+    expect(clases('1 .')).toEqual(['entero', '.', 'fin']);
   });
 
   it.each([
@@ -237,9 +232,14 @@ describe('lo que L no conoce', () => {
     ['«hola»', ['texto', 'fin']],
     ['“hola', ['nombre', 'fin']],
     ['a@b', ['nombre', 'nombre', 'fin']],
-    ['a[1]', ['nombre', 'entero', 'fin']],
+    ['a[1]', ['nombre', 'fin']],
+    ['a[1', ['nombre', 'entero', 'fin']],
     ['a & b', ['nombre', 'nombre', 'fin']],
-    ["'a'", ['nombre', 'fin']],
+    ["'a'", ['texto', 'fin']],
+    ["'a", ['nombre', 'fin']],
+    ['＂a＂', ['texto', 'fin']],
+    ['а + ｂ；', ['nombre', '+', 'nombre', ';', 'fin']],
+    ['＝＝', ['==', 'fin']],
   ])('en `%s` pone la ficha que tocaba, si la sabe', (fuente, esperadas) => {
     expect(clases(fuente)).toEqual(esperadas);
     expect(codigos(fuente).length).toBeGreaterThan(0);
@@ -255,12 +255,119 @@ describe('lo que L no conoce', () => {
   });
 
   it('salta enteros los comentarios de C', () => {
-    expect(lexemas('a // b c\nd /* e\n f */ g /* h')).toEqual(['a', 'd', 'g', '']);
-    expect(codigos('a // b\n/* c */ /* d')).toEqual([
+    expect(lexemas('a // b c\nd /* e\n f */ g // h')).toEqual(['a', 'd', 'g', '']);
+    expect(codigos('a // b\n/* c */ // d')).toEqual([
       'comentario-de-c',
       'comentario-de-c',
       'comentario-de-c',
     ]);
+  });
+
+  it('del que no se cierra salta solo su línea', () => {
+    expect(lexemas('a /* b c\nd')).toEqual(['a', 'd', '']);
+    expect(codigos('a /* b c\nd')).toEqual(['comentario-sin-cerrar']);
+  });
+
+  it('salta la marca de orden de bytes, si es lo primero', () => {
+    expect(codigos('\uFEFFsea')).toEqual([]);
+    expect(codigos('sea\uFEFF')).toEqual(['espacio-raro']);
+  });
+
+  it('dice el número de los caracteres que no se ven, y no los escribe', () => {
+    for (const invisible of ['\u200B', '\u0000', '\u202E', '\u0301', '\u200B\u200D']) {
+      const [error] = partirEnFichas(`a ${invisible} b`).errores;
+      expect(error?.codigo).toBe('caracter-invisible');
+      expect(error?.mensaje).not.toContain(invisible);
+      for (const letra of invisible) {
+        const numero = (letra.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0');
+        expect(error?.mensaje).toContain(`U+${numero}`);
+      }
+    }
+    expect(partirEnFichas('\u200B\u200B').errores[0]?.mensaje.match(/U\+/gu)).toHaveLength(1);
+    // No se lleva el salto de línea, que también es invisible.
+    expect(partirEnFichas('\u200B\nb').fichas[0].tramo.inicio.linea).toBe(2);
+  });
+
+  it('marca como huecos los sitios en los que se ha perdido algo', () => {
+    const huecosDe = (fuente: string): readonly string[] => {
+      const { texto, huecos } = partirEnFichas(fuente);
+      return huecos.map((tramo) => trozoDe(texto, tramo));
+    };
+    expect(huecosDe('a @ b [1] “ \' "c')).toEqual(['@', '[1]', '“', "'", '"c']);
+    expect(huecosDe('a && b // c\n1e5 \u200B 01 "\\q" ≤ а "hola”')).toEqual([]);
+  });
+});
+
+describe('los números de otros lenguajes', () => {
+  it.each<readonly [fuente: string, clase: string, valor: string | number, arreglo: string | null]>([
+    ['0xFF', 'entero', '255', '255'],
+    ['0X_f_f', 'entero', '255', '255'],
+    ['0b101', 'entero', '5', '5'],
+    ['0B1_1', 'entero', '3', '3'],
+    ['0o17', 'entero', '15', '15'],
+    ['0O7', 'entero', '7', '7'],
+    ['0x7FFFFFFFFFFFFFFF', 'entero', '9223372036854775807', '9223372036854775807'],
+    ['0x8000000000000000', 'entero', '0', null],
+    ['1e5', 'real', 100_000, '1.0e5'],
+    ['1_0E-2', 'real', 0.1, '1_0.0e-2'],
+    ['1e+3', 'real', 1000, '1.0e+3'],
+    ['.5', 'real', 0.5, '0.5'],
+    ['.5e1', 'real', 5, '0.5e1'],
+    ['5.', 'real', 5, '5.0'],
+    ['3u', 'entero', '3', null],
+    ['10px2', 'entero', '10', null],
+    ['2.5f', 'real', 2.5, null],
+    ['2.5ex', 'real', 2.5, null],
+    ['1e5x', 'entero', '1', null],
+    ['0b12', 'entero', '0', null],
+    ['0x', 'entero', '0', null],
+    ['0xFG', 'entero', '0', null],
+  ])('`%s` es una sola ficha', (fuente, clase, valor, arreglo) => {
+    const { fichas, errores } = partirEnFichas(`${fuente};`);
+    expect(fichas.map((ficha) => ficha.lexema)).toEqual([fuente, ';', '']);
+    expect(fichas[0]).toMatchObject({ clase, valor });
+    expect(errores.map((error) => error.arreglo?.cambios[0]?.nuevo ?? null)).toEqual([arreglo]);
+  });
+
+  it.each(['0..5', '1...5', 'p.x.5', 'f().5', '1.5.5', '5.x', '0 .x'])(
+    'no se inventa ninguno en `%s`',
+    (fuente) => {
+      expect(codigos(fuente)).toEqual([]);
+    },
+  );
+});
+
+describe('una comilla de otra clase al cerrar', () => {
+  it.each([
+    ['"hola”);', '"hola”', 'hola', '"hola");'],
+    ['"hola»', '"hola»', 'hola', '"hola"'],
+    ['"ho”la”', '"ho”', 'ho', '"ho"la”'],
+  ])('en `%s` el texto acaba en ella', (fuente, lexema, valor, arreglada) => {
+    const { texto, fichas, errores } = partirEnFichas(fuente);
+    expect(fichas[0]).toMatchObject({ clase: 'texto', lexema, valor });
+    const [error] = errores;
+    expect(error?.codigo).toBe('simbolo-de-imprenta');
+    expect(error?.arreglo && aplicarArreglo(texto, error.arreglo)).toBe(arreglada);
+  });
+
+  it('no se confunde con las que hay dentro de un texto bien cerrado', () => {
+    expect(codigos('"dijo “hola” y se fue"')).toEqual([]);
+    expect(codigos('"dijo “hola” y se fue')).toEqual(['texto-sin-cerrar']);
+  });
+});
+
+describe('los corchetes', () => {
+  it.each([
+    ['[1, [2, 3], 4] a', '[1, [2, 3], 4]'],
+    ['[1, 2\n]', '['],
+    ['[[1]', '[['],
+    [']] ]', ']]'],
+    ['[]', '[]'],
+    [`[${'1'.repeat(300)}]`, '['],
+  ])('en `%s` se juntan los de una lista', (fuente, senalado) => {
+    const { texto, errores } = partirEnFichas(fuente);
+    expect(errores[0]?.codigo).toBe('corchete');
+    expect(trozoDe(texto, errores[0]?.tramo ?? { inicio: PRINCIPIO, fin: PRINCIPIO })).toBe(senalado);
   });
 });
 

@@ -40,6 +40,11 @@ const casiL = fc
         '[',
         "'",
         'e+',
+        '\uFEFF',
+        '\u200B',
+        'а',
+        '；',
+        ']',
         '🚀',
         'n\u0303',
       ),
@@ -79,6 +84,7 @@ describe('partir en fichas cualquier texto', () => {
       for (const { tramo } of fichas) {
         const hueco = texto
           .slice(desde, tramo.inicio.indice)
+          .replace(/^\uFEFF/u, () => (desde === 0 ? ' ' : '\uFEFF'))
           .replace(/#[^\n\r]*/gu, (nota) => ' '.repeat(nota.length));
         for (const [lugar, letra] of hueco.split('').entries()) {
           expect(/[ \t\n\r]/u.test(letra) || senalado(desde + lugar)).toBe(true);

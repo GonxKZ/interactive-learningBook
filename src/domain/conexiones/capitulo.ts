@@ -78,7 +78,7 @@ export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atribu
   },
   C: { id: obligatorio(), a: opcional() },
   Codigo: { ejemplo: obligatorio(), archivo: obligatorio(), region: opcional(), resalta: opcional() },
-  Comparativa: { titulo: obligatorio() },
+  Comparativa: { id: opcional(), titulo: obligatorio() },
   Cronologia: { hitos: obligatorio('lista') },
   Define: { id: obligatorio() },
   Desarrolla: { tema: obligatorio() },

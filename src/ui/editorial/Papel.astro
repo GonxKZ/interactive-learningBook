@@ -1,0 +1,95 @@
+---
+/**
+ * El papel que sale al tocar una fila o una celda: por qué dice lo que dice, cuándo pasa, qué viene después,
+ * qué pasaría sin ello, los casos en los que cambia y con qué se relaciona. Está ya en la página, así que se
+ * abre sin red y se imprime debajo de la tabla.
+ */
+import { nombreDePapel } from '#dominio/explicaciones/tabla.ts';
+import type { Papel } from '#dominio/explicaciones/tabla.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { alcanceObligatorio } from './alcance.ts';
+import { nombrador } from './consultas.ts';
+import Fuentes from './en-linea/Fuentes.astro';
+
+interface Props {
+  papel: Papel;
+  /** Todos los papeles de la tabla, para nombrar aquellos con los que se relaciona. */
+  papeles: readonly Papel[];
+  ids: ReadonlyMap<string, string>;
+}
+const { papel, papeles, ids } = Astro.props;
+const { fila, celda } = papel;
+const explicacion = celda ?? fila;
+const nombrar = nombrador(alcanceObligatorio(Astro.locals, 'Papel').libro);
+const id = ids.get(papel.clave) ?? papel.clave;
+// Una relación con algo que no existe ya ha detenido la construcción en `comprobarExplicacion`.
+const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque }) =>
+  papeles
+    .filter(({ clave }) => clave === con)
+    .map((otro) => ({ id: ids.get(con) ?? con, nombre: nombreDePapel(otro), porque })),
+);
+---
+
+<div
+  popover
+  id={id}
+  class="ed-papel"
+  role="note"
+  aria-labelledby={`${id}--titulo`}
+  data-de-celda={celda !== null}
+  data-con={relaciones.map((relacion) => relacion.id).join(' ')}
+>
+  <p class="ed-papel-titulo" id={`${id}--titulo`} tabindex="-1" autofocus>
+    <Marcado texto={nombreDePapel(papel)} nombrar={nombrar} />
+  </p>
+  <p>
+    <Marcado texto={explicacion.causa} nombrar={nombrar} abre />
+  </p>
+  <p>
+    <b>Cuándo pasa.</b>
+    <Marcado texto={explicacion.cuando} nombrar={nombrar} abre />
+  </p>
+  {explicacion.despues !== undefined && (
+    <>
+      <p class="ed-papel-entrada"><b>Qué pasa después.</b></p>
+      <ol>
+        {explicacion.despues.map((paso) => (
+          <li>
+            <Marcado texto={paso} nombrar={nombrar} abre />
+          </li>
+        ))}
+      </ol>
+    </>
+  )}
+  {explicacion.sinEllo !== undefined && (
+    <p>
+      <b>Sin ello.</b>
+      <Marcado texto={explicacion.sinEllo} nombrar={nombrar} abre />
+    </p>
+  )}
+  <p class="ed-papel-entrada"><b>Los casos.</b></p>
+  <dl class="ed-papel-casos">
+    {explicacion.casos.map(({ cuando, pasa, visto }) => (
+      <div>
+        <dt>
+          <Marcado texto={cuando} nombrar={nombrar} abre />
+        </dt>
+        <dd>
+          <Marcado texto={pasa} nombrar={nombrar} abre />
+          {visto !== null && <code class="ed-papel-visto">{visto.linea.trim()}</code>}
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <p class="ed-papel-entrada"><b>Con qué se relaciona.</b></p>
+  <ul>
+    {relaciones.map((relacion) => (
+      <li>
+        <button type="button" class="ed-papel-enlace" popovertarget={relacion.id}>
+          <Marcado texto={relacion.nombre} nombrar={nombrar} />
+        </button>. <Marcado texto={relacion.porque} nombrar={nombrar} abre />
+      </li>
+    ))}
+  </ul>
+  <Fuentes citas={explicacion.citas} rotulo={explicacion.citas.length === 1 ? 'Fuente' : 'Fuentes'} />
+</div>

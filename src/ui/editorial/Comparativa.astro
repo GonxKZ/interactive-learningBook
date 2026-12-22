@@ -4,19 +4,35 @@
  * Markdown no sabe escribir. La tabla se desplaza dentro de su marco sin mover la página y su primera
  * columna se queda fija. Con JavaScript, cada columna se ordena pulsando su cabecera y, si hay filas en las
  * que todas las columnas dicen lo mismo, un botón las quita para dejar solo las diferencias.
+ *
+ * Con `id`, la tabla se toca: cada fila y las celdas que lo merecen abren un papel con su porqué, escrito en
+ * `contenido/tablas/<id>.ts`.
  */
+import { papelesDe } from '#dominio/explicaciones/tabla.ts';
+import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { alcanceDe } from './alcance.ts';
-import { comprobarComparativa } from './comprobaciones.ts';
+import { comprobarComparativa, comprobarExplicacion } from './comprobaciones.ts';
+import Papel from './Papel.astro';
+import { idsDePapeles, leerTabla, ponerBotones } from './papeles.ts';
+import { tablas } from './registro-de-tablas.ts';
 import { rotularTabla } from './tablas.ts';
 
 interface Props {
+  id?: string;
   titulo: string;
+  /** Solo para las muestras y las pruebas: explicaciones que no están en el libro. */
+  explicadas?: ReadonlyMap<string, TablaExplicada>;
 }
-const { titulo } = Astro.props;
+const { id, titulo, explicadas = tablas } = Astro.props;
 const escrita = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
 const alcance = alcanceDe(Astro.locals);
 if (alcance !== null) comprobarComparativa(alcance, titulo, escrita);
-const tabla = rotularTabla(escrita);
+const rotulada = rotularTabla(escrita);
+const explicada =
+  id === undefined || alcance === null ? null : comprobarExplicacion(alcance, id, rotulada, explicadas);
+const tabla = explicada === null ? rotulada : ponerBotones(rotulada, explicada);
+const papeles = explicada === null ? [] : papelesDe(explicada);
+const ids = explicada === null ? new Map() : idsDePapeles(explicada, leerTabla(rotulada));
 // Con una columna de rótulos y dos de datos ya hay algo que comparar.
 const primeraFila = /<tr\b[\s\S]*?<\/tr>/iu.exec(tabla)?.[0] ?? '';
 const columnas = primeraFila.match(/<t[hd]\b/giu)?.length ?? 0;
@@ -31,6 +47,7 @@ const columnas = primeraFila.match(/<t[hd]\b/giu)?.length ?? 0;
       </button>
     )}
     <div class="ed-comparativa-marco" role="region" aria-label={titulo} tabindex="0" set:html={tabla} />
+    {papeles.map((papel) => <Papel papel={papel} papeles={papeles} ids={ids} />)}
   </figure>
 </ed-comparativa>
 

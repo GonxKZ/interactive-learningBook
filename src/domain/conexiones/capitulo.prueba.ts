@@ -108,6 +108,7 @@ describe('aportaCapitulo', () => {
     ['Nota', { titulo: 'Un aparte' }, []],
     ['Nota', {}, []],
     ['Comparativa', { titulo: 'C frente a C++' }, []],
+    ['Comparativa', { id: 'tab-lenguajes', titulo: 'C frente a C++' }, []],
     ['Bytes', { valor: 255, tipo: 'uint8_t', orden: 'little', editable: true }, []],
   ])('<%s> %j', (componente, atributos, esperadas) => {
     expect(conexionesDe(componente, atributos)).toEqual(esperadas);

@@ -3,10 +3,12 @@ import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
 import { abrirAlcance } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
+import type { FilaExplicada, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import {
   citarObra,
   clasificar,
   comprobarComparativa,
+  comprobarExplicacion,
   comprobarPrediccion,
   construirTermino,
   enlazarCapitulo,
@@ -318,5 +320,48 @@ describe('<Comparativa>', () => {
       '<Comparativa titulo="Dos">: tiene 2 tablas. Se esperaba una sola.',
       '<Comparativa titulo="Suelto">: hay texto fuera de la tabla: «Una nota.». Se esperaba solo la tabla: lo demás va antes o después de <Comparativa>.',
     ]);
+  });
+});
+
+describe('<Comparativa id>', () => {
+  const escrita =
+    '<table><thead><tr><th>Lenguaje</th><th>Quién</th></tr></thead><tbody><tr><td>C</td><td>free</td></tr><tr><td>Java</td><td>El recolector</td></tr></tbody></table>';
+  const [obra] = libroDePrueba.biblioteca.recursos.keys();
+  const fila = (id: string, rotulo: string, con: string, recurso = obra ?? ''): FilaExplicada => ({
+    id,
+    rotulo,
+    causa: 'Porque sí.',
+    cuando: 'Siempre.',
+    casos: [{ cuando: 'Siempre', pasa: 'Lo mismo.', visto: null }],
+    relaciones: [{ con, explicacion: 'Van juntas.' }],
+    citas: [{ recurso, lugar: 'cap. 1' }],
+  });
+
+  it('si casa con lo impreso, no dice nada y la página lleva las obras que cita', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    const tabla: TablaExplicada = { id: 'tab-x', filas: [fila('c', 'C', 'java'), fila('java', 'Java', 'c')] };
+    expect(comprobarExplicacion(alcance, 'tab-x', escrita, new Map([['tab-x', tabla]]))).toBe(tabla);
+    expect(alcance.informe()).toBeNull();
+    expect(alcance.pendientes()).toEqual([`recurso:${obra ?? ''}`]);
+  });
+
+  it('una tabla que nadie ha explicado', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    expect(comprobarExplicacion(alcance, 'tab-z', escrita, new Map())).toBeNull();
+    expect(problemas(alcance)).toEqual([
+      '<Comparativa id="tab-z">: no hay ninguna tabla «tab-z» en contenido/tablas/. Se esperaba el nombre de uno de sus archivos.',
+    ]);
+  });
+
+  it('lo que no casa y las obras que no existen llegan al informe', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    const tabla: TablaExplicada = { id: 'tab-x', filas: [fila('c', 'C', 'rust', 'no-existe')] };
+    comprobarExplicacion(alcance, 'tab-x', escrita, new Map([['tab-x', tabla]]));
+    const [impresa, relacion, cita] = problemas(alcance);
+    expect(impresa).toBe(
+      '<Comparativa id="tab-x">: la fila «Java» está impresa y no se explica. Se esperaba que contenido/tablas/tab-x.ts dijera lo mismo que la tabla.',
+    );
+    expect(relacion).toContain('«c» se relaciona con «rust», que no se explica');
+    expect(cita).toContain('no hay ninguna obra «no-existe» en la biblioteca');
   });
 });

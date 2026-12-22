@@ -182,7 +182,7 @@ Gráfica de una medición propia, con todas sus repeticiones, la máquina en la 
 <Medicion id="memoria-cache/salto-de-linea" />
 ```
 
-### `<Comparativa titulo>`
+### `<Comparativa id? titulo>`
 
 Rodea una tabla de Markdown y la hace explorable: fijar columnas, resaltar diferencias, ordenar.
 
@@ -196,6 +196,12 @@ Rodea una tabla de Markdown y la hace explorable: fijar columnas, resaltar difer
 | Java     | El recolector, cuando puede    |
 
 </Comparativa>
+```
+
+Con `id`, la tabla se toca. Cada fila, y las celdas que tengan algo propio que contar, abren un papel con la causa, cuándo pasa, qué viene después, qué pasaría sin ello, los casos raros y con qué se relaciona. Se escribe en `contenido/tablas/<id>.ts`, con el tipo `TablaExplicada`, y no hay que registrarlo. La construcción se detiene si una fila impresa se queda sin explicar o si la explicación nombra algo que ya no está en la tabla.
+
+```mdx
+<Comparativa id="tab-tres-maneras-de-entrar" titulo="Las tres maneras de entrar en el núcleo">
 ```
 
 ## Para aprender haciendo

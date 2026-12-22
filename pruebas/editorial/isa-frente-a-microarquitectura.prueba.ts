@@ -64,6 +64,21 @@ describe('los dos núcleos', () => {
     expect(enUso.has(0)).toBe(false);
     expect(enUso.has(16 + 6)).toBe(true);
   });
+  it('al terminar, cuatro casillas son otras y las demás son las del principio', () => {
+    const nuevas = [...casillasEnUso(ZEN_4, planificar(ZEN_4), 6)].filter((casilla) => casilla >= 16);
+    expect(nuevas).toHaveLength(4);
+    const texto = lamina.recorridos.find(({ id }) => id === 'muchas-casillas')?.pasos.at(-1)?.texto;
+    expect(texto).toContain('Cuatro son otras');
+  });
+});
+
+describe('la lámina', () => {
+  it('los registros dan los números a las AGU, y no al revés', () => {
+    const conAgus = lamina.relaciones.filter(({ desde, hacia }) => [desde, hacia].includes('z-agus'));
+    expect(conAgus.map(({ tipo, desde, hacia }) => [tipo, desde, hacia])).toEqual([
+      ['alimenta', 'z-registros', 'z-agus'],
+    ]);
+  });
 });
 
 describe('el montaje', () => {

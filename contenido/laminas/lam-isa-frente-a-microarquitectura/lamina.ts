@@ -335,9 +335,9 @@ const lamina: Lamina = {
     },
     {
       tipo: 'alimenta',
-      desde: 'z-agus',
-      hacia: 'z-registros',
-      explicacion: 'Lo que se lee de la memoria acaba en una casilla.',
+      desde: 'z-registros',
+      hacia: 'z-agus',
+      explicacion: 'De ahí salen los números con los que se calcula cada dirección.',
     },
     {
       tipo: 'controla',
@@ -397,7 +397,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'z-registros',
-          texto: 'Al terminar vuelven a ser dieciséis. Son otras: `rax` ya no está donde estaba.',
+          texto:
+            'Al terminar vuelven a ser dieciséis. Cuatro son otras: `rax`, por ejemplo, ya no está donde estaba.',
         },
       ],
     },

@@ -56,7 +56,7 @@ const medir = (page: Page): Promise<Medida> =>
       return [...new Set(cajas.map(({ left, width }) => Math.floor((left + width / 2 - origen) / ancho)))];
     };
     const nombre = (cosa: Element): string =>
-      `${cosa.textContent?.trim().replace(/\s+/gu, ' ').slice(0, 40) ?? ''} (${hojasDe(cosa).join(', ')})`;
+      `${cosa.textContent.trim().replace(/\s+/gu, ' ').slice(0, 40)} (${hojasDe(cosa).join(', ')})`;
     const quieta = (): Promise<unknown> =>
       new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
 

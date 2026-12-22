@@ -27,6 +27,7 @@ En una pantalla ancha y en un teléfono tumbado el libro se abre por dos página
 - Un listado o una salida de hasta seis líneas no se parte. Uno más largo sí, con tres líneas a cada lado como poco.
 - Una tabla se parte entre filas, con dos a cada lado como poco, y repite su cabecera. En una página estrecha, como la de un teléfono, una de tres columnas o más se lee por filas: cada una lleva delante de cada dato el nombre de su columna. Una de dos también, si quien lee agranda la letra.
 - El enunciado de una pregunta no se parte y va con todas sus opciones. Su respuesta puede empezar en la página siguiente.
+- Una solapa cerrada va entera en una página y tapa el primer tramo de lo que guarda, unas seis líneas. Al abrirla empieza en el mismo sitio, sigue en las páginas que haga falta y corre lo que viene detrás.
 - La frase que presenta un listado, una lista o una tabla se va con ellos.
 - Una fórmula que no cabe en el renglón sigue debajo, partida tras un signo.
 
@@ -93,6 +94,18 @@ Entre uno y otro, el libro lleva `data-pasando`. Mientras la hoja está en el ai
 
 Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el libro se vuelve a componer y sigue por la misma línea. Las animaciones van con `transform` y `opacity`, que no lo provocan.
 
+## Una página sin hojas
+
+Una página que no se puede repartir en hojas, como un mapa ancho, no usa `Libro.astro`. Pasa sus estilos a `Documento` y se desplaza de arriba abajo, con un enlace al índice general encima:
+
+```astro
+<Documento titulo="Mitos" estilos={[volumenesCss, mitosCss]}>
+  <main id="texto" class="hoja" tabindex="-1">…</main>
+</Documento>
+```
+
+`volumenes.css` trae el marco, los títulos y las listas de esas páginas. Las que llevan `Libro.astro` no ponen `estilos`.
+
 ## Para quien toca el libro
 
 | Archivo de `src/ui/armazon/` | Qué lleva |
@@ -109,4 +122,4 @@ Las cuentas que no necesitan navegador están en `#aplicacion/lectura/`: `pagina
 
 Los estilos van dentro del HTML. Sin JavaScript se lee, se navega y se imprime todo; los mandos que lo necesitan llevan `data-solo-js` y no aparecen. `libro.ts` avisa por el [canal de lectura](../adr/0015-dos-sentidos-de-lectura.md) cada vez que se llega a un apartado (`{ tipo: 'llegar', seccion: 'procesos#fork' }`).
 
-Las pruebas están en `pruebas/navegador/lectura.navegador.ts`. Construyen un capítulo y lo hojean en Chrome de 320 a 1920 px, con la letra al 200 %, sin JavaScript, con teclado, con el dedo y arrastrando la hoja.
+Las pruebas están en `pruebas/navegador/lectura.navegador.ts`. Construyen un capítulo y lo hojean en Chrome de 320 a 1920 px, con la letra al 200 %, sin JavaScript, con teclado, con el dedo y arrastrando la hoja. `paginas.navegador.ts` recorre tres capítulos del libro y falla si algo cerrado cae en dos páginas, si al abrirlo se mueve la hoja o si la dirección de una página lleva a otra.

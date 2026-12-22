@@ -1,0 +1,46 @@
+{
+  "id": "procedencia-de-punteros/indice",
+  "titulo": "Un índice que se sale",
+  "archivos": [
+    "indice.c",
+    "datos.c",
+    "principal.c",
+    "indice.cu"
+  ],
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 -w indice.c datos.c principal.c -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i=1, f devuelve 2, y[0]=11"
+        }
+      }
+    },
+    {
+      "id": "clang-o0",
+      "titulo": "Clang sin optimizar",
+      "orden": "clang -std=c23 -O0 -w indice.c datos.c principal.c -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i=1, f devuelve 11, y[0]=11"
+        }
+      }
+    },
+    {
+      "id": "gpu",
+      "titulo": "El código intermedio que escribe nvcc para f",
+      "orden": "nvcc -rdc=true -ptx indice.cu -o indice.ptx 2>/dev/null && sed -n '/func.* _Z1fl(/,/^}/p' indice.ptx",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[func_retval0+0], %r1;"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

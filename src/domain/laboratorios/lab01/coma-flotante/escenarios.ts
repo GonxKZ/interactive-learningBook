@@ -1,11 +1,10 @@
 /** La ficha y las escenas de la mesa `coma-flotante`. */
 import type { Escenario, FichaDeMesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { laQueSeCumple } from '../comun/apuestas.ts';
-import { masCorto, valorDe } from '../comun/flotante.ts';
-import { compararRacionales, restarRacionales, type Racional } from '../comun/racional.ts';
+import { decodificar, masCorto, valorDe } from '../comun/flotante.ts';
+import { compararRacionales, restarRacionales, type Racional, enPocasCifras } from '../comun/racional.ts';
 import type { AccionDeFlotante, ConfiguracionDeFlotante, Dato, EstadoDeFlotante, Linea } from './estado.ts';
-import { bitsDe, censoHasta, formatoDe, recorrido, variable } from './programa.ts';
-import { enUnaFrase } from './textos.ts';
+import { bitsDe, censoHasta, enterosVistos, formatoDe, recorrido, variable } from './programa.ts';
 
 export const fichaDeFlotante: FichaDeMesa = {
   id: 'lab01/coma-flotante',
@@ -65,7 +64,7 @@ const loQueCrece = (estado: EstadoDeFlotante): Racional | null => {
   const [antes, despues] = [valor(estado, 'x'), valor(estado, 's')];
   return antes === null || despues === null ? null : restarRacionales(despues, antes);
 };
-const enFrase = (numero: Racional | null): string => (numero === null ? '`NaN`' : enUnaFrase(numero));
+const enFrase = (numero: Racional | null): string => (numero === null ? '`NaN`' : enPocasCifras(numero, 5));
 
 /* Las escenas ------------------------------------------------------------------------------------- */
 
@@ -113,10 +112,10 @@ const elHueco: EscenarioDeFlotante = {
   id: 'el-hueco',
   titulo: 'Sumar uno y que no cambie nada',
   invitacion:
-    'Se le suma 1 a 16.777.216 y, al lado, a 16.777.218, los dos en `float`. Mira en la regla dónde cae cada resultado exacto.',
+    'Se le suma 1 a 16\u202F777\u202F216 y, al lado, a 16\u202F777\u202F218, los dos en `float`. Mira en la regla dónde cae cada resultado exacto.',
   configuracion: { ...EN_FLOAT, datos: [dato('x', '16777216'), dato('1')], lineas: MAS_UNO },
   comparar: {
-    rotulos: ['16.777.216 + 1', '16.777.218 + 1'],
+    rotulos: ['16\u202F777\u202F216 + 1', '16\u202F777\u202F218 + 1'],
     configuracion: { ...EN_FLOAT, datos: [dato('x', '16777218'), dato('1')], lineas: MAS_UNO },
   },
   horizonte: 6,
@@ -142,15 +141,61 @@ const elHueco: EscenarioDeFlotante = {
       );
     },
     explicacion: ([{ estado: uno }, { estado: dos }]) =>
-      `A partir de 16.777.216, que es 2²⁴, los \`float\` van de dos en dos. Sumar 1 deja el resultado justo en medio de un hueco, y en un empate gana la marca con el último bit a 0. Una vez es la de abajo, ${escrito(uno, 's')}, y la otra es la de arriba, ${escrito(dos, 's')}. El primer número crece ${enFrase(loQueCrece(uno))} y el segundo, ${enFrase(loQueCrece(dos))}.`,
+      `A partir de 16\u202F777\u202F216, que es 2²⁴, los \`float\` van de dos en dos. Sumar 1 deja el resultado justo en medio de un hueco, y en un empate gana la marca con el último bit a 0. Una vez es la de abajo, ${escrito(uno, 's')}, y la otra es la de arriba, ${escrito(dos, 's')}. El primer número crece ${enFrase(loQueCrece(uno))} y el segundo, ${enFrase(loQueCrece(dos))}.`,
+  },
+};
+
+const MITADES = {
+  formato: 'ocho-bits',
+  modo: 'al-par',
+  porDentro: false,
+  datos: [dato('x', '0.1015625'), dato('2')],
+  lineas: programa(...Array.from({ length: 6 }, () => 'x = x / 2')),
+} as const;
+
+const cercaDelCero: EscenarioDeFlotante = {
+  id: 'cerca-del-cero',
+  titulo: 'Dividir entre dos hasta que no quede nada',
+  invitacion:
+    'Un número pequeño del formato de 8 bits se divide entre dos seis veces. Al lado, lo mismo sin subnormales. Fíjate en los tres bits de la fracción.',
+  configuracion: { ...MITADES, subnormales: true },
+  comparar: {
+    rotulos: ['Con subnormales', 'Sin subnormales'],
+    configuracion: { ...MITADES, subnormales: false },
+  },
+  horizonte: 6,
+  fotogramas: [0, 2, 3, 6],
+  prediccion: {
+    pregunta: '¿Qué queda en `x` después de dividir entre dos seis veces?',
+    opciones: [
+      'Su sesentaicuatroava parte exacta, en los dos',
+      'Con subnormales, un número que ya no es el exacto, y sin ellos, un 0',
+      'Un 0 en los dos',
+    ],
+    segun: 'las-dos-historias',
+    correcta: (finales) => {
+      const [con, sin] = finales.map(({ estado }) => {
+        const queda = valor(estado, 'x');
+        if (queda === null) return null;
+        if (queda.num === 0n) return 'cero';
+        return mismoValor(queda, variable(estado, 'x')?.exacto ?? null) ? 'exacto' : 'otro';
+      });
+      return laQueSeCumple(
+        con === 'exacto' && sin === 'exacto',
+        con === 'otro' && sin === 'cero',
+        con === 'cero' && sin === 'cero',
+      );
+    },
+    explicacion: ([{ estado: con }, { estado: sin }]) =>
+      `Mientras el exponente puede bajar, dividir entre dos no toca la fracción y la cuenta es exacta. Cuando ya no puede, son los bits los que se corren a la derecha, y el que se cae por el borde obliga a redondear. Al final queda un solo bit a 1, que vale ${escrito(con, 'x')}, y tendría que haber ${enFrase(variable(con, 'x')?.exacto ?? null)}. Otra división más y da 0. Sin subnormales, \`x\` pasa a ${escrito(sin, 'x')} en cuanto se acaba el exponente.`,
   },
 };
 
 const RESTA = programa('d = x - y', 'x == y', 'd == 0');
 const CERCANOS = [dato('x', '1.2e-38'), dato('y', '1.18e-38'), dato('0')];
 
-const cercaDelCero: EscenarioDeFlotante = {
-  id: 'cerca-del-cero',
+const laRestaQueDaCero: EscenarioDeFlotante = {
+  id: 'la-resta-que-da-cero',
   titulo: 'Lo que hay entre el cero y el primer número',
   invitacion:
     'Se restan dos `float` muy pequeños y distintos. Al lado, la misma resta con los subnormales apagados, como los ponen muchos programas de sonido y de gráficos para ir más deprisa.',
@@ -183,34 +228,44 @@ const cercaDelCero: EscenarioDeFlotante = {
   },
 };
 
-const DIVISION = programa('r = a / b', 'r == r');
+const SEGUIR = programa('r = a / b', 's = r + 1', 't = 1 / s', 't == t');
 
 const sinResultado: EscenarioDeFlotante = {
   id: 'sin-resultado',
   titulo: 'Dividir entre cero y seguir',
   invitacion:
-    'Dos divisiones entre cero: 0/0 y, al lado, 1/−0. Después el programa compara el resultado consigo mismo.',
-  configuracion: { ...EN_FLOAT, datos: [dato('a', '0'), dato('b', '0')], lineas: DIVISION },
+    'Dos divisiones entre cero: 0/0 y, al lado, 1/−0. El programa sigue adelante con lo que haya salido: le suma 1, divide 1 entre eso y compara el final consigo mismo.',
+  configuracion: { ...EN_FLOAT, datos: [dato('a', '0'), dato('b', '0'), dato('1')], lineas: SEGUIR },
   comparar: {
     rotulos: ['0 / 0', '1 / −0'],
-    configuracion: { ...EN_FLOAT, datos: [dato('a', '1'), dato('b', '-0')], lineas: DIVISION },
+    configuracion: { ...EN_FLOAT, datos: [dato('a', '1'), dato('b', '-0'), dato('1')], lineas: SEGUIR },
   },
-  horizonte: 3,
+  horizonte: 12,
   fotogramas: [0, 1, 2, 3],
   prediccion: {
-    pregunta: '¿Qué contesta `r == r`?',
+    pregunta: '¿Qué hay en `t` al final de cada cuenta?',
     opciones: [
-      'Que sí en los dos: cualquier cosa es igual a sí misma',
-      'Que no con 0/0 y que sí con 1/−0',
-      'Que no en ninguno de los dos',
+      'Un `NaN` en las dos',
+      'Un `NaN` con 0/0 y un infinito con 1/−0',
+      'Un `NaN` con 0/0 y un número corriente con 1/−0',
+      'Nada, porque el programa se para en la división',
     ],
     segun: 'las-dos-historias',
-    correcta: ([ceros, uno]) => {
-      const [a, b] = [respuesta(ceros.estado), respuesta(uno.estado)];
-      return laQueSeCumple(a === true && b === true, a === false && b === true, a === false && b === false);
+    correcta: (finales) => {
+      const [ceros, uno] = finales.map(({ estado }) =>
+        (variable(estado, 't')?.patron ?? null) === null
+          ? 'nada'
+          : decodificar(formatoDe(estado), bitsDe(estado, 't')).clase,
+      );
+      return laQueSeCumple(
+        ceros === 'nan' && uno === 'nan',
+        ceros === 'nan' && uno === 'infinito',
+        ceros === 'nan' && uno !== 'nan' && uno !== 'infinito' && uno !== 'nada',
+        ceros === 'nada' && uno === 'nada',
+      );
     },
     explicacion: ([{ estado: ceros }, { estado: uno }]) =>
-      `0/0 no tiene respuesta y da ${escrito(ceros, 'r')}, que no es igual a nada, ni a sí mismo. 1/−0 da ${escrito(uno, 'r')}, un infinito como otro cualquiera, igual a sí mismo. El signo del cero, que al comparar no cuenta, aquí decide hacia qué lado se va. En ningún caso se para el programa: eso pasa con enteros.`,
+      `0/0 no tiene respuesta y da ${escrito(ceros, 'r')}, que pasa por la suma y por la división y llega al final. Al compararlo consigo mismo contesta que no es igual. 1/−0 da ${escrito(uno, 'r')}, y sumarle 1 lo deja como estaba. Pero 1 entre ${escrito(uno, 's')} es ${escrito(uno, 't')}, un número con el que se puede seguir calculando. En ninguna de las dos se para el programa. Eso pasa al dividir enteros.`,
   },
 };
 
@@ -298,7 +353,7 @@ const sumarEnOtroOrden: EscenarioDeFlotante = {
   horizonte: 22,
   fotogramas: [0, 4, 8],
   prediccion: {
-    pregunta: '¿Qué sumas llegan al resultado exacto, 16.777.220?',
+    pregunta: '¿Qué sumas llegan al resultado exacto, 16\u202F777\u202F220?',
     opciones: [
       'Todas: en una suma el orden da igual',
       'Solo la de Kahan',
@@ -354,7 +409,7 @@ const elContadorQueSePara: EscenarioDeFlotante = {
       );
     },
     explicacion: ([{ estado }]) =>
-      `Con cuatro cifras binarias se pueden escribir todos los enteros hasta 16. Desde ahí van de dos en dos, y 16 + 1 vuelve a redondearse a ${escrito(estado, 'x')}. Un bucle que espere a que pase de 16 no termina nunca. Con \`float\` ocurre lo mismo al llegar a 16.777.216.`,
+      `Con cuatro cifras binarias se pueden escribir todos los enteros hasta 16. Desde ahí van de dos en dos, y 16 + 1 vuelve a redondearse a ${escrito(estado, 'x')}. Un bucle que espere a que pase de 16 no termina nunca. Con \`float\` ocurre lo mismo al llegar a 16\u202F777\u202F216.`,
   },
 };
 
@@ -362,7 +417,7 @@ const todosLosDeOchoBits: EscenarioDeFlotante = {
   id: 'todos-los-de-ocho-bits',
   titulo: 'Todos los números de 8 bits',
   invitacion:
-    'Con 8 bits solo hay 256 patrones, así que se pueden ver todos. Se recorren uno a uno sumando 1 al patrón. Mira cómo se separan las marcas de la regla.',
+    'Con 8 bits solo hay 256 patrones, así que se pueden ver todos. Se recorren uno a uno sumando 1 al patrón. El mayor número es el 240. Mira cómo se separan las marcas de la regla.',
   configuracion: {
     formato: 'ocho-bits',
     modo: 'al-par',
@@ -374,26 +429,16 @@ const todosLosDeOchoBits: EscenarioDeFlotante = {
   horizonte: 255,
   fotogramas: [0, 56, 119, 255],
   prediccion: {
-    pregunta: '¿Cuántos de los números positivos, que llegan hasta 240, están entre 0 y 1?',
-    opciones: [
-      'Ninguno: con 8 bits no hay sitio para los decimales',
-      'Uno de cada 240, más o menos',
-      'Casi la mitad',
-    ],
+    pregunta: '¿Cuántos enteros de 0 a 240 se pueden guardar?',
+    opciones: ['Los 241', '48', '17, del 0 al 16'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => {
-      const cuentas = censoHasta(formatoDe(estado), recorrido(estado) ?? 0n);
-      const dentro = cuentas['entre-cero-y-uno'];
-      const positivos = dentro + cuentas['de-uno-a-dos'] + cuentas['desde-dos'];
-      return laQueSeCumple(
-        dentro === 0,
-        dentro > 0 && dentro * 100 < positivos,
-        dentro * 5 > positivos * 2 && dentro * 2 < positivos,
-      );
+      const cuantos = enterosVistos(formatoDe(estado), recorrido(estado) ?? 0n);
+      return laQueSeCumple(cuantos === 241, cuantos === 48, cuantos === 17);
     },
     explicacion: ([{ estado }]) => {
       const cuentas = censoHasta(formatoDe(estado), recorrido(estado) ?? 0n);
-      return `Hay ${cuentas['entre-cero-y-uno']} entre 0 y 1, y ${cuentas['de-uno-a-dos'] + cuentas['desde-dos']} desde 1 hasta 240. Cada potencia de dos tiene los mismos números, ${cuentas['de-uno-a-dos']}, y entre 0 y 1 hay muchas potencias de dos: 1/2, 1/4, 1/8 y las que siguen. Por eso se apiñan cerca del cero. En \`float\` y en \`double\` pasa lo mismo.`;
+      return `Hay ${enterosVistos(formatoDe(estado), recorrido(estado) ?? 0n)}. Hasta el 16 están todos, porque caben en cuatro cifras binarias. De ahí al 32 van de dos en dos, luego de cuatro en cuatro, y los últimos, de dieciséis en dieciséis. En cada ventana hay los mismos números, ${cuentas['de-uno-a-dos']}, y por eso se separan. Hacia el cero hay muchas ventanas pequeñas: entre 0 y 1 hay ${cuentas['entre-cero-y-uno']} números, casi tantos como los ${cuentas['de-uno-a-dos'] + cuentas['desde-dos']} que van del 1 al 240.`;
     },
   },
 };
@@ -416,6 +461,7 @@ export const escenariosDeFlotante: readonly [EscenarioDeFlotante, ...EscenarioDe
   unDecimo,
   elHueco,
   cercaDelCero,
+  laRestaQueDaCero,
   sinResultado,
   restarCasiIguales,
   sumarEnOtroOrden,

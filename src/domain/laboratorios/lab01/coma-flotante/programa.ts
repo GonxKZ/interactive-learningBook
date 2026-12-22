@@ -140,13 +140,14 @@ export function huecoDe(estado: EstadoDeFlotante): Hueco | null {
   const [x, y] = [valorDe(f, comoLoVe(estado, a)), valorDe(f, comoLoVe(estado, b))];
   const exacto = hacerExacta(operacion, x, y);
   if (exacto === null) return null;
-  if (exacto.num === 0n) return { exacto, abajo: 0n, arriba: 0n };
   const [abajo, arriba] = [redondear(f, exacto, 'hacia-abajo'), redondear(f, exacto, 'hacia-arriba')];
-  // Sin subnormales, entre el cero y el menor normal no hay nada.
+  // Sin subnormales, entre el cero y el menor normal no hay ninguna marca.
   const menor = 1n << BigInt(f.bitsFraccion);
-  if (estado.subnormales || (arriba & ~f.bitSigno) > menor || (abajo & ~f.bitSigno) > menor)
-    return { exacto, abajo, arriba };
-  if (abajo === arriba && (abajo & ~f.bitSigno) === menor) return { exacto, abajo, arriba };
+  const existe = (patron: bigint): boolean => {
+    const magnitud = patron & ~f.bitSigno;
+    return estado.subnormales || magnitud === 0n || magnitud >= menor;
+  };
+  if (existe(abajo) && existe(arriba)) return { exacto, abajo, arriba };
   return exacto.num > 0n
     ? { exacto, abajo: 0n, arriba: menor }
     : { exacto, abajo: menor | f.bitSigno, arriba: f.bitSigno };
@@ -315,6 +316,14 @@ export function censoHasta(f: FormatoFlotante, hasta: bigint): Readonly<Record<Z
     nan: cuantos(f.infinito + 1n, f.bitSigno),
     negativos: cuantos(f.bitSigno, f.bitSigno << 1n),
   };
+}
+
+/** Cuántos enteros hay entre los patrones que van del 0 a `hasta`, sin contar los que llevan signo menos. */
+export function enterosVistos(f: FormatoFlotante, hasta: bigint): number {
+  let cuantos = 0;
+  for (let patron = 0n; patron <= hasta && patron < f.infinito; patron += 1n)
+    if (valorDe(f, patron)?.den === 1n) cuantos += 1;
+  return cuantos;
 }
 
 /** Si el programa recorre los patrones, hasta dónde ha llegado. */

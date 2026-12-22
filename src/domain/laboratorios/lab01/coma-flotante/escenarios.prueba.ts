@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
-import { patronDeTexto } from '../comun/flotante.ts';
+import { FORMATOS, patronDeTexto, valorDe } from '../comun/flotante.ts';
+import { CERO, compararRacionales } from '../comun/racional.ts';
 import { escenariosDeFlotante, type EscenarioDeFlotante } from './escenarios.ts';
 import type { ConfiguracionDeFlotante, EstadoDeFlotante } from './estado.ts';
 import { motorDeFlotante as motor } from './motor.ts';
-import { formatoDe } from './programa.ts';
+import { bitsDe, enterosVistos, formatoDe } from './programa.ts';
 
 const buscar = (id: string): EscenarioDeFlotante => {
   const escena = escenariosDeFlotante.find((una) => una.id === id);
@@ -56,11 +57,12 @@ function contestando(estado: EstadoDeFlotante, ...nuevas: readonly (boolean | nu
 }
 
 describe('las escenas de `coma-flotante`', () => {
-  it('son las del encargo, y dos más', () => {
+  it('son las del encargo, y tres más', () => {
     expect(escenariosDeFlotante.map(({ id }) => id)).toEqual([
       'un-decimo',
       'el-hueco',
       'cerca-del-cero',
+      'la-resta-que-da-cero',
       'sin-resultado',
       'restar-casi-iguales',
       'sumar-en-otro-orden',
@@ -75,18 +77,30 @@ describe('las escenas de `coma-flotante`', () => {
       const respuesta = responderEscena(motor, una);
       return respuesta === null
         ? []
-        : [[una.id, respuesta.clase === 'respondida' ? respuesta.correcta : respuesta]];
+        : [[una.id, respuesta.clase === 'respondida' ? respuesta.opcion : respuesta]];
     });
     expect(Object.fromEntries(correctas)).toEqual({
       'un-decimo': 1,
       'el-hueco': 2,
       'cerca-del-cero': 1,
-      'sin-resultado': 1,
+      'la-resta-que-da-cero': 1,
+      'sin-resultado': 2,
       'restar-casi-iguales': 0,
       'sumar-en-otro-orden': 2,
       'el-contador-que-se-para': 1,
-      'todos-los-de-ocho-bits': 2,
+      'todos-los-de-ocho-bits': 1,
     });
+  });
+
+  it('los enteros que se dicen existir, contados de otra manera: al guardarlos no cambian', () => {
+    const f = FORMATOS['ocho-bits'];
+    const quedan = Array.from({ length: 241 }, (_, n) => BigInt(n)).filter((n) => {
+      const patron = patronDeTexto(f, String(n));
+      return patron !== null && compararRacionales(valorDe(f, patron) ?? CERO, { num: n, den: 1n }) === 0;
+    });
+    expect(quedan).toHaveLength(48);
+    expect(enterosVistos(f, 255n)).toBe(48);
+    expect(quedan.slice(0, 18)).toEqual([...Array.from({ length: 17 }, (_, n) => BigInt(n)), 18n]);
   });
 
   it('el ejemplo contrario que cita «un décimo» es cierto: 0,1 + 0,6 es 0,7 con `double` y no con `float`', () => {
@@ -143,8 +157,54 @@ describe('la respuesta de cada pregunta sale de lo que ha pasado', () => {
     expect([a, b].map((x) => Math.fround(x + 1) - x)).toEqual([0, 2]);
   });
 
-  it('cerca del cero: solo pregunta por la resta si los dos números son distintos', () => {
+  it('cerca del cero: distingue el resultado exacto, el redondeado y el cero', () => {
     const { fin, responder } = escena('cerca-del-cero');
+    // Seis divisiones de 13/128: tendría que quedar 13/8192, que está entre 1/512 y 0.
+    const exacto = (estado: EstadoDeFlotante): EstadoDeFlotante => ({
+      ...con(estado, 'x', '1/512'),
+      variables: con(estado, 'x', '1/512').variables.map((una) =>
+        una.nombre === 'x' ? { ...una, exacto: { num: 1n, den: 512n } } : una,
+      ),
+    });
+    const cero = con(fin[0], 'x', '0');
+    expect(responder(...fin)).toBe(1);
+    expect(responder(exacto(fin[0]), exacto(fin[1]))).toBe(0);
+    expect(responder(cero, fin[1])).toBe(2);
+    expect(responder(con(fin[0], 'x', '-0'), con(fin[1], 'x', '-0'))).toBe(2);
+    expect(responder(fin[0], fin[0])).toBe(-1);
+    expect(responder(exacto(fin[0]), fin[1])).toBe(-1);
+    expect(responder(cero, fin[0])).toBe(-1);
+    expect(responder(con(fin[0], 'x', 'NaN'), fin[1])).toBe(-1);
+  });
+
+  it('cerca del cero: los subnormales van perdiendo cifras y sin ellos se acaba de golpe', () => {
+    const { configuracion, comparar } = buscar('cerca-del-cero');
+    const pasos = (una: ConfiguracionDeFlotante): string[] => {
+      const vistos: string[] = [];
+      let estado = motor.iniciar(una);
+      for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+        estado = motor.reducir(estado, accion).estado;
+        vistos.push(bitsDe(estado, 'x').toString(2).padStart(8, '0').replace(/^.(....)/u, '$1 '));
+      }
+      return vistos;
+    };
+    expect(pasos(configuracion)).toEqual([
+      '0010 101',
+      '0001 101',
+      '0000 110',
+      '0000 011',
+      '0000 010',
+      '0000 001',
+    ]);
+    expect(comparar === undefined ? [] : pasos(comparar.configuracion)).toEqual([
+      '0010 101',
+      '0001 101',
+      ...Array.from({ length: 4 }, () => '0000 000'),
+    ]);
+  });
+
+  it('la resta que da cero: solo pregunta por la resta si los dos números son distintos', () => {
+    const { fin, responder } = escena('la-resta-que-da-cero');
     const respuesta = (una: readonly [boolean, boolean], otra: readonly [boolean, boolean]): number =>
       responder(contestando(fin[0], ...una), contestando(fin[1], ...otra));
     expect(respuesta([false, false], [false, false])).toBe(0);
@@ -156,17 +216,20 @@ describe('la respuesta de cada pregunta sale de lo que ha pasado', () => {
     expect(respuesta([true, true], [true, true])).toBe(-1);
   });
 
-  it('sin resultado: mira si cada uno es igual a sí mismo', () => {
+  it('sin resultado: mira de qué clase es lo que queda en `t`', () => {
     const { fin, responder } = escena('sin-resultado');
-    const respuesta = (una: boolean | null, otra: boolean | null): number =>
-      responder(contestando(fin[0], una), contestando(fin[1], otra));
-    expect([respuesta(true, true), respuesta(false, true), respuesta(false, false)]).toEqual([0, 1, 2]);
-    expect([
-      respuesta(true, false),
-      respuesta(null, true),
-      respuesta(false, null),
-      respuesta(true, null),
-    ]).toEqual([-1, -1, -1, -1]);
+    const respuesta = (una: string, otra: string): number =>
+      responder(con(fin[0], 't', una), con(fin[1], 't', otra));
+    expect(respuesta('NaN', 'NaN')).toBe(0);
+    expect([respuesta('NaN', 'inf'), respuesta('NaN', '-inf')]).toEqual([1, 1]);
+    expect(['-0', '0', '1.5', '1e-45'].map((otra) => respuesta('NaN', otra))).toEqual([2, 2, 2, 2]);
+    expect([respuesta('0', 'NaN'), respuesta('inf', '-0'), respuesta('1', '1')]).toEqual([-1, -1, -1]);
+    const sinNada = (estado: EstadoDeFlotante): EstadoDeFlotante => ({
+      ...estado,
+      variables: estado.variables.map((una) => (una.nombre === 't' ? { ...una, patron: null } : una)),
+    });
+    expect(responder(sinNada(fin[0]), sinNada(fin[1]))).toBe(3);
+    expect([responder(sinNada(fin[0]), fin[1]), responder(fin[0], sinNada(fin[1]))]).toEqual([-1, -1]);
   });
 
   it('restar casi iguales: distingue qué cuenta redondea', () => {
@@ -207,14 +270,13 @@ describe('la respuesta de cada pregunta sale de lo que ha pasado', () => {
     expect([respuesta('18'), respuesta('NaN')]).toEqual([-1, -1]);
   });
 
-  it('todos los de ocho bits: cuenta los que ya se han visto', () => {
+  it('todos los de ocho bits: cuenta los enteros que ya se han visto', () => {
     const { responder, fin } = escena('todos-los-de-ocho-bits');
     const hasta = (patron: string): number => responder(con(fin[0], 'x', patron));
-    expect(hasta('0x00')).toBe(0);
-    expect(hasta('0xFF')).toBe(2);
-    // Con todos los que hay hasta 1 y ninguno mayor, son todos: no es ninguna de las tres.
-    expect(hasta('0x37')).toBe(-1);
-    // Con 55 de 110 son la mitad justa.
-    expect([hasta('0x6D'), hasta('0x6E'), hasta('0x6F')]).toEqual([-1, -1, 2]);
+    expect(hasta('0xFF')).toBe(1);
+    // El 0x58 es el 16, el 0x59 es el 18 y el 0x77, el 240.
+    expect([hasta('0x57'), hasta('0x58'), hasta('0x59')]).toEqual([-1, 2, -1]);
+    expect([hasta('0x76'), hasta('0x77'), hasta('0x78')]).toEqual([-1, 1, 1]);
+    expect(hasta('0x00')).toBe(-1);
   });
 });

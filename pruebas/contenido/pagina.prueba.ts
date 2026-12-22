@@ -174,6 +174,17 @@ test('un tema reclamado lejos de su titular', async () => {
   ]);
 });
 
+test('una disección que no existe la dice la lectura, con su línea', () => {
+  const texto = 'Uno.\n\n<Diseccion id="dis-que-no-existe" />';
+  const capitulos = lectura.capitulos.map((uno) =>
+    uno.id === 'ambito' ? { ...uno, ...leerCapitulo('ambito', texto), fuente: texto } : uno,
+  );
+  const { hallazgos } = revisarContenido({ ...lectura, capitulos }, biblioteca);
+  expect(hallazgos.map(({ linea, que }) => `${String(linea)}: ${que}`)).toContainEqual(
+    expect.stringMatching(/^3: .*no existe la disección «dis-que-no-existe»/u),
+  );
+});
+
 test('lo que ya dice la lectura no se repite, y lo mismo se dice una sola vez', async () => {
   const texto = 'La <T id="pla">pila</T>.\n\nOtra <T id="pla">pila</T>.';
   expect(await revisar(texto)).toEqual(['1: <T id="pla">: no hay ningún término «pla»']);
@@ -194,7 +205,7 @@ test('ningún componente de la página comprueba algo que la orden no mire', asy
       return COMPRUEBA.test(guion) ? [nombre] : [];
     }),
   );
-  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro.
-  const aqui = [...Object.keys(DIBUJANTES), 'Lamina'].toSorted();
+  // Las piezas y los recorridos de una lámina los comprueba la lectura del libro, y que exista una disección también.
+  const aqui = [...Object.keys(DIBUJANTES), 'Diseccion', 'Lamina'].toSorted();
   expect(queComprueban.flat().toSorted()).toEqual(aqui);
 });

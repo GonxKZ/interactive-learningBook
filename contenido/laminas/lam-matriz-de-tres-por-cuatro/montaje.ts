@@ -40,7 +40,7 @@ export interface Estado {
   readonly desplegada: number;
 }
 
-export const EN_REPOSO: Estado = { mirada: null, desplegada: 0 };
+export const INICIAL: Estado = { mirada: null, desplegada: 0 };
 
 /** El byte de la matriz que está a tantos bytes del principio de una fila. */
 export const byteDe = (fila: number, desplaza: number): number => fila * FILA + desplaza;
@@ -88,6 +88,8 @@ function fila(i: number, { mirada, desplegada }: Estado): readonly Solido[] {
   const cogida = EXPRESIONES.find(({ id }) => id === mirada);
   const cubierto = (desplaza: number): boolean =>
     cogida?.fila === i && desplaza >= cogida.desplaza && desplaza < cogida.desplaza + cogida.abarca;
+  // Al separarse, las filas se abren hacia delante. Si no, las tarjetas de una taparían los bytes de la de encima.
+  const abre = i * 0.9 * (1 - desplegada);
   return [
     {
       id: `fila-${i}`,
@@ -98,7 +100,7 @@ function fila(i: number, { mirada, desplegada }: Estado): readonly Solido[] {
       material: 'carton',
       tono: i % 2 === 0 ? 0 : 0.35,
       canto: 0.02,
-      aparte: [0, 0.9, 0],
+      aparte: [0, 0.5, abre],
       turno: TURNOS.filas,
       impresos: COLUMNAS.map((j) => ({
         texto: String(byteDe(i, INT * j)),
@@ -116,7 +118,7 @@ function fila(i: number, { mirada, desplegada }: Estado): readonly Solido[] {
       material: 'papel',
       tono: 0.2,
       luz: cubierto(INT * j) ? 1 : 0.1,
-      aparte: [0, 2.2, 0],
+      aparte: [0, 1.6, abre],
       turno: TURNOS.elementos,
       impresos: [{ texto: String(10 * i + j), en: [0, 0], cuerpo: 0.5, letra: 'codigo' }],
     })),
@@ -143,7 +145,8 @@ function ficha(una: Expresion, lugar: number, { mirada, desplegada }: Estado): r
       tono: 0.3,
       // La que se coge se enciende. El hilo alumbra a las de al lado, y sin esto parecerían escogidas ellas.
       luz: cogida ? 1 : 0,
-      aparte: [0, 1.2, -1.2],
+      // La cogida no se aparta, que su hilo se quedaría sin llegar a ella.
+      aparte: cogida ? [0, 0, 0] : [0, 1.2, -1.2],
       turno: TURNOS.fichas,
       impresos: [{ texto: codigo, en: [0, 0], cuerpo: 0.44, letra: 'codigo' }],
     },
@@ -176,7 +179,7 @@ const ATRIL_DE_PAPEL: Solido = {
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,
-  pose: { mira: [0, 0.4, -1.4], distancia: 27, grados: -14, altura: 46 },
+  pose: { mira: [-0.5, 0.4, 0.6], distancia: 30.5, grados: -14, altura: 46 },
   solidos: [
     plancha(estado.desplegada),
     ...FILAS.flatMap((i) => fila(i, estado)),

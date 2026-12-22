@@ -40,7 +40,7 @@ export interface Estado {
   readonly bytes: boolean;
 }
 
-export const EN_REPOSO: Estado = { mirada: null, bytes: false };
+export const INICIAL: Estado = { mirada: null, bytes: false };
 
 /** Los bytes del array que quedan bajo la cinta. `&a + 1` señala otro array entero, y ahí ya no hay ninguno. */
 export function cubiertos(mirada: Mirada | null): { readonly desde: number; readonly hasta: number } {
@@ -57,7 +57,8 @@ const MESA = 0.3;
 const TARJETA = { alto: 0.14, fondo: 1.2 } as const;
 const ATRIL = { z: -4.4, ancho: 17, paso: 2.8 } as const;
 const FICHA = { ancho: 2.6, fondo: 1, inclinada: 58, alto: 0.55 } as const;
-const FUNCION: V3 = [-4.8, 0, 4.6];
+/** Debajo del principio del array, para que el hilo de `v` baje casi recto y no cruce los bytes que salen. */
+const FUNCION: V3 = [-7, 0, 4.6];
 /** Primero salen las fichas, que no sujetan nada, y al final los bytes, que están debajo de todo. */
 const TURNOS = { fichas: 0, parametro: 0.2, final: 0.35, elementos: 0.5, bytes: 0.8 } as const;
 
@@ -85,7 +86,8 @@ const FIJOS: readonly Solido[] = [
     id: 'final',
     pieza: 'uno-mas-alla',
     forma: 'hoja',
-    en: [xDe(ARRAY + INT / 2) + 0.35, 0, 0],
+    // Su lado izquierdo queda metido en el cartón, y el hueco empieza donde acaba el array.
+    en: [xDe(ARRAY + INT / 2) + 0.15, 0, 0],
     grosor: 0.03,
     material: 'papel',
     tono: -0.3,
@@ -94,20 +96,20 @@ const FIJOS: readonly Solido[] = [
     // Un marco sin nada dentro: aquí se puede estar, pero no hay ningún entero.
     hoja: {
       contorno: [
-        [-0.8, -0.6],
-        [0.8, -0.6],
-        [0.8, 1.1],
-        [-0.8, 1.1],
+        [-1.1, -0.9],
+        [0.8, -0.9],
+        [0.8, 1.2],
+        [-1.1, 1.2],
       ],
       huecos: [
         [
-          [-0.7, -0.5],
-          [0.7, -0.5],
+          [-1, -0.8],
+          [0.7, -0.8],
           [0.7, 0.5],
-          [-0.7, 0.5],
+          [-1, 0.5],
         ],
       ],
-      impresos: [{ texto: String(ARRAY), en: [-0.5, 0.82], cuerpo: 0.26, letra: 'codigo' }],
+      impresos: [{ texto: String(ARRAY), en: [-0.1, 0.92], cuerpo: 0.26, letra: 'codigo' }],
     },
   },
   {
@@ -124,7 +126,7 @@ const FIJOS: readonly Solido[] = [
     pieza: 'parametro',
     forma: 'caja',
     en: FUNCION,
-    mide: [6.4, 0.05, 2.6],
+    mide: [5.4, 0.05, 2.6],
     material: 'papel',
     tono: -0.2,
     // La caja se queda donde está, con su hilo, y de debajo sale la hoja de la función.
@@ -172,21 +174,22 @@ const bytesDelSegundo = ({ bytes }: Estado): readonly Solido[] =>
     mide: [BYTE - 0.05, 0.1, TARJETA.fondo],
     material: 'papel',
     luz: 0.4,
-    aparte: [(i - 1.5) * 0.15 + 1.3, 0.4, 2.3],
+    aparte: [(i - 1.5) * 0.12, 0.4, 2.3],
     turno: TURNOS.bytes,
     impresos: [{ texto, en: [0, 0], cuerpo: 0.25, letra: 'codigo' }],
   }));
 
 /** Un hilo recogido en su pie, o tendido hasta quien guarda o calcula la dirección. */
-const hilo = (id: string, pieza: string, pie: V3, mano: V3, tendido: boolean): Solido => ({
+const hilo = (id: string, pieza: string, pie: V3, mano: V3, tendido: boolean, luz = 1, arco = 0): Solido => ({
   id,
   pieza,
   forma: 'hilo',
   en: pie,
   hasta: tendido ? mano : [pie[0], pie[1] + 0.01, pie[2]],
   radio: tendido ? 0.035 : 0.001,
+  arco: tendido ? arco : 0,
   material: 'papel',
-  luz: tendido ? 1 : 0,
+  luz: tendido ? luz : 0,
 });
 
 function ficha({ id, codigo, byte }: Expresion, lugar: number, { mirada }: Estado): readonly Solido[] {
@@ -205,21 +208,22 @@ function ficha({ id, codigo, byte }: Expresion, lugar: number, { mirada }: Estad
     tono: 0.3,
     // La que se coge se enciende. El hilo alumbra a las de al lado, y sin esto parecerían escogidas ellas.
     luz: cogida ? 1 : 0,
-    aparte: [0, 1.2, -1.2],
+    // La cogida no se aparta, que su hilo se quedaría sin llegar a ella.
+    aparte: cogida ? [0, 0, 0] : [0, 1.2, -1.2],
     turno: TURNOS.fichas,
     impresos: [{ texto: codigo, en: [0, 0], cuerpo: 0.45, letra: 'codigo' }],
   };
   if (byte === null) return [papel];
   const dentro = byte < ARRAY;
   const pie: V3 = [
-    xDe(byte) + (dentro ? 0.08 : 0.75),
+    xDe(byte) + (dentro ? 0.08 : 0.85),
     dentro ? MESA + TARJETA.alto : 0.03,
-    dentro ? -TARJETA.fondo / 2 : -0.55,
+    dentro ? -TARJETA.fondo / 2 : -0.5,
   ];
   // El hilo sale del canto de abajo, para no tachar lo que pone en la ficha.
-  const suelto = hilo(`hilo-${id}`, pieza, pie, [x, y - 0.42, z + 0.27], cogida);
-  // El que va más allá del final llega al borde del marco por fuera del cartón, que si no lo taparía.
-  return [papel, { ...suelto, luz: cogida ? 0.35 : 0, arco: cogida && !dentro ? 0.15 : 0 }];
+  // El que va más allá del final acaba en medio del hueco. Pegado al cartón, su canto lo taparía.
+  const mano: V3 = [x, y - 0.42, z + 0.27];
+  return [papel, hilo(`hilo-${id}`, pieza, pie, mano, cogida, 0.35, dentro ? 0 : 0.15)];
 }
 
 /** Lo que abarca aquello a lo que se apunta, estirado delante del array. */
@@ -231,7 +235,7 @@ function cinta({ mirada }: Estado): Solido {
     id: 'cinta',
     forma: 'caja',
     // Sin nada que medir, se queda guardada dentro del cartón.
-    en: [xDe((desde + hasta) / 2) + (bytes === 0 ? 0.3 : 0), bytes === 0 ? 0.1 : 0, bytes === 0 ? 0 : 1.6],
+    en: bytes === 0 ? [0, 0.1, 0] : [xDe((desde + hasta) / 2), 0, 1.6],
     mide: [Math.max(bytes * BYTE - 0.1, 0.02), 0.1, 0.55],
     material: 'papel',
     luz: bytes === 0 ? 0 : 0.8,
@@ -253,7 +257,7 @@ const hiloDelParametro = ({ mirada }: Estado): Solido => ({
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,
-  pose: { mira: [0, 0.6, 0.5], distancia: 28, grados: -14, altura: 44 },
+  pose: { mira: [-1, 0.6, 2.75], distancia: 30.6, grados: -14, altura: 44 },
   solidos: [
     ...FIJOS,
     ...LUGARES.map((i) => elemento(i, estado)),
@@ -268,7 +272,7 @@ const mirando = (mirada: Mirada): Estado => ({ mirada, bytes: false });
 
 /** Un estado por cada paso de «Qué se pierde al pasar un array a una función». */
 export const DEL_ARRAY_A_LA_FUNCION: readonly Estado[] = [
-  EN_REPOSO,
+  INICIAL,
   mirando('tamano'),
   mirando('a'),
   mirando('parametro'),

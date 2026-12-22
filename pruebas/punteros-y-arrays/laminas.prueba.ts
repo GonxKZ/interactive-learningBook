@@ -3,10 +3,12 @@ import array from '#contenido/laminas/lam-array-y-puntero-al-primero/lamina.ts';
 import * as tira from '#contenido/laminas/lam-array-y-puntero-al-primero/montaje.ts';
 import matriz from '#contenido/laminas/lam-matriz-de-tres-por-cuatro/lamina.ts';
 import * as filas from '#contenido/laminas/lam-matriz-de-tres-por-cuatro/montaje.ts';
-import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import { cuaternion, girar, suma } from '#dominio/montaje/algebra.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const estadosDelArray: readonly tira.Estado[] = [
-  tira.EN_REPOSO,
+  tira.INICIAL,
   { mirada: null, bytes: true },
   ...tira.EXPRESIONES.map(({ id }) => ({ mirada: id, bytes: false })),
   { mirada: 'parametro', bytes: false },
@@ -21,6 +23,31 @@ const LAMINAS = [
   { nombre: 'la matriz', lamina: matriz, montajes: estadosDeLaMatriz.map(filas.montaje) },
 ] as const;
 
+/** Las esquinas de lo que tiene bulto, giradas si está girado. De una hoja, las de su contorno. */
+function esquinas(uno: Solido): readonly V3[] {
+  const q = cuaternion(uno.giro ?? [0, 0, 0]);
+  const suyas = (): readonly V3[] => {
+    if (uno.forma === 'hoja') return uno.hoja.contorno.map(([x, z]): V3 => [x, 0, z]);
+    if (!('mide' in uno)) return [];
+    const [ancho, alto, fondo] = uno.mide;
+    return [-ancho / 2, ancho / 2].flatMap((x) =>
+      [0, alto].flatMap((y) => [-fondo / 2, fondo / 2].map((z): V3 => [x, y, z])),
+    );
+  };
+  return suyas().map((esquina) => suma(uno.en, girar(esquina, q)));
+}
+
+/** Lo que se sale de un marco de 4:3, posada la lámina o levantada, que es cuando el motor se acerca un 5 %. */
+const loQueSeSale = ({ pose, solidos }: Montaje): readonly string[] =>
+  [pose.distancia, pose.distancia * 0.95].flatMap((distancia) => {
+    const camara = camaraDe({ ...pose, distancia }, { ancho: 4, alto: 3 });
+    const seSale = (esquina: V3): boolean => {
+      const { x, y } = proyectar(camara, esquina);
+      return Math.min(x, y) < 0 || Math.max(x, y) > 1;
+    };
+    return solidos.filter((uno) => esquinas(uno).some(seSale)).map(({ id }) => id);
+  });
+
 const ids = ({ solidos }: Montaje): readonly string[] => solidos.map(({ id }) => id);
 
 describe.each(LAMINAS)('el montaje de $nombre', ({ lamina, montajes }) => {
@@ -34,6 +61,18 @@ describe.each(LAMINAS)('el montaje de $nombre', ({ lamina, montajes }) => {
     const [reposo, ...otros] = montajes.map(ids);
     expect(new Set(reposo).size).toBe(reposo?.length);
     for (const otro of otros) expect(otro).toEqual(reposo);
+  });
+
+  it('cabe entero en el marco en todos los estados, posado y levantado', () => {
+    for (const uno of montajes) expect(loQueSeSale(uno)).toEqual([]);
+  });
+
+  it('la ficha que se coge no se aparta al separar la lámina, y su hilo llega a ella', () => {
+    const cogidas = montajes.flatMap(({ solidos }) =>
+      solidos.filter(({ id, luz }) => id.startsWith('ficha-') && luz === 1),
+    );
+    expect(cogidas.length).toBeGreaterThan(0);
+    for (const { aparte } of cogidas) expect(aparte).toEqual([0, 0, 0]);
   });
 });
 
@@ -62,11 +101,41 @@ describe('el array y los punteros que se sacan de él', () => {
     expect(larga / corta).toBeCloseTo(10);
   });
 
+  it('sin nada que medir, la cinta no asoma del cartón', () => {
+    for (const uno of [tira.montaje(tira.INICIAL), con('direccion-del-array-mas-uno')]) {
+      const [cinta, carton] = [solido(uno, 'cinta'), solido(uno, 'tira')];
+      expect(Math.abs(cinta.en[0]) + ancho(cinta) / 2).toBeLessThan(ancho(carton) / 2);
+      expect(cinta.en[1]).toBeGreaterThan(carton.en[1]);
+    }
+  });
+
   it('sumar 1 lleva cuatro bytes más allá con `a` y al final del array con `&a`', () => {
     const pie = (id: Exclude<tira.Mirada, 'tamano' | 'parametro'>) => solido(con(id), `hilo-${id}`).en[0];
     expect((pie('a-mas-uno') - pie('a')) / tira.BYTE).toBeCloseTo(4);
     expect(pie('direccion-del-array')).toBeCloseTo(pie('a'));
-    expect(pie('direccion-del-array-mas-uno')).toBeGreaterThan(tira.xDe(40));
+  });
+
+  it('el hilo de `&a + 1` cae en el hueco del 40, pegado al array, y no atraviesa el cartón', () => {
+    const { solidos } = con('direccion-del-array-mas-uno');
+    const hilo = solidos.find(({ id }) => id === 'hilo-direccion-del-array-mas-uno');
+    const marco = solidos.find(({ id }) => id === 'final');
+    const carton = solidos.find(({ id }) => id === 'tira');
+    if (hilo?.forma !== 'hilo' || marco?.forma !== 'hoja' || carton?.forma !== 'caja')
+      throw new Error('Tiene que haber un hilo, un marco y un cartón');
+    const canto = carton.en[0] + carton.mide[0] / 2;
+    const hueco = marco.hoja.huecos?.[0] ?? [];
+    const [xs, zs] = [hueco.map(([x]) => marco.en[0] + x), hueco.map(([, z]) => marco.en[2] + z)];
+    expect(Math.min(...xs) - canto).toBeLessThan(tira.BYTE / 2);
+    const [x, , z] = hilo.en;
+    expect(x).toBeGreaterThan(Math.min(...xs));
+    expect(x).toBeLessThan(Math.max(...xs));
+    expect(z).toBeGreaterThan(Math.min(...zs));
+    expect(z).toBeLessThan(Math.max(...zs));
+    const fondo = carton.en[2] - carton.mide[2] / 2;
+    for (let t = 0; t <= 1; t += 0.01) {
+      const [a = 0, b = 0, c = 0] = hilo.en.map((desde, eje) => desde + ((hilo.hasta[eje] ?? 0) - desde) * t);
+      expect(a < canto && b < carton.mide[1] && c > fondo, `a ${String(t)} del pie`).toBe(false);
+    }
   });
 
   it('`&a + 1` no enciende nada, porque después del array no hay ningún elemento', () => {
@@ -75,7 +144,7 @@ describe('el array y los punteros que se sacan de él', () => {
   });
 
   it('solo el parámetro tiene el hilo puesto cuando nadie toca nada', () => {
-    expect(tendidos(tira.montaje(tira.EN_REPOSO))).toEqual(['hilo-v']);
+    expect(tendidos(tira.montaje(tira.INICIAL))).toEqual(['hilo-v']);
     expect(tendidos(con('a'))).toEqual(['hilo-a', 'hilo-v']);
     expect(tendidos(con('tamano'))).toEqual(['hilo-v']);
   });
@@ -90,6 +159,15 @@ describe('el array y los punteros que se sacan de él', () => {
     expect(altura(true) - altura(false)).toBeGreaterThan(1);
     const escritos = [0, 1, 2, 3].map((i) => solido(con('a'), `byte-${i}`).impresos?.[0]?.texto);
     expect(Number.parseInt(escritos.toReversed().join(''), 16)).toBe(11);
+  });
+
+  it('separados, los bytes del segundo elemento quedan delante de su sitio y no del vecino', () => {
+    const { solidos } = tira.montaje(tira.INICIAL);
+    for (const { en, aparte } of solidos.filter(({ id }) => id.startsWith('byte-'))) {
+      const x = en[0] + (aparte?.[0] ?? 0);
+      expect(x).toBeGreaterThan(tira.xDe(4));
+      expect(x).toBeLessThan(tira.xDe(8));
+    }
   });
 
   it('tiene un estado por cada paso de sus recorridos', () => {
@@ -107,6 +185,24 @@ describe('la matriz, en filas y en una tira', () => {
     const [primero = 0, ...saltos] = xs.slice(1).map((x, i) => x - (xs[i] ?? 0));
     expect(primero).toBeGreaterThan(0);
     for (const salto of saltos) expect(salto).toBeCloseTo(primero);
+  });
+
+  it('separada, ninguna tarjeta tapa los números de byte de la fila de encima', () => {
+    const { solidos, pose } = filas.montaje(filas.INICIAL);
+    const altura = (pose.altura * Math.PI) / 180;
+    const enLaHoja = (y: number, z: number) => y * Math.cos(altura) - z * Math.sin(altura);
+    const suelto = (cual: string) => {
+      const uno = solidos.find(({ id }) => id === cual);
+      if (uno === undefined || !('mide' in uno)) throw new Error(`«${cual}» tiene que ser una caja`);
+      const [, sube = 0, sale = 0] = uno.aparte ?? [];
+      return { y: uno.en[1] + sube + uno.mide[1], z: uno.en[2] + sale, fondo: uno.mide[2] };
+    };
+    for (const i of [0, 1]) {
+      const carton = suelto(`fila-${i}`);
+      const tarjeta = suelto(`elemento-${i + 1}-0`);
+      const numeros = enLaHoja(carton.y, carton.z + carton.fondo / 2);
+      expect(enLaHoja(tarjeta.y, tarjeta.z - tarjeta.fondo / 2)).toBeLessThan(numeros);
+    }
   });
 
   it('en filas, cada columna cae debajo de la anterior', () => {
@@ -139,7 +235,7 @@ describe('la matriz, en filas y en una tira', () => {
 
   it('los números de las tarjetas y del cartón son los de la lámina', () => {
     expect(elemento(1, 2, 0).impresos?.[0]?.texto).toBe('12');
-    const deLaUltima = solido(filas.montaje(filas.EN_REPOSO), 'fila-2').impresos?.map(({ texto }) => texto);
+    const deLaUltima = solido(filas.montaje(filas.INICIAL), 'fila-2').impresos?.map(({ texto }) => texto);
     expect(deLaUltima).toEqual(['32', '36', '40', '44']);
   });
 

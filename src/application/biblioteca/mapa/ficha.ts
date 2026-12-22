@@ -7,6 +7,7 @@
  */
 import type { IdCapitulo, IdRecurso } from '#dominio/compartido/identificadores.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { autoresBreves } from '../fila.ts';
 import { coincide, palabrasDe, textoDeBusqueda } from '../texto.ts';
 import type { Pareja } from './datos.ts';
@@ -259,6 +260,9 @@ export function fichaDeSeleccion(
   };
 }
 
+/** Una pregunta como se lee en voz alta y como se busca: el código, sin sus comillas invertidas. */
+export const sinMarcas = (pregunta: string): string => aTextoPlano(pregunta, (id) => id);
+
 /** Las preguntas del libro que llevan todas esas palabras, en el orden de los capítulos. */
 export function buscarPreguntas(mapa: Mapa, busqueda: string): readonly CapituloNombrado[] {
   const palabras = palabrasDe(busqueda);
@@ -266,6 +270,6 @@ export function buscarPreguntas(mapa: Mapa, busqueda: string): readonly Capitulo
     const capitulo = nombrarCapitulo(mapa, lugar);
     if (capitulo === null) return [];
     const { numero, titulo, pregunta } = capitulo;
-    return coincide(palabras, textoDeBusqueda([pregunta, titulo, numero])) ? [capitulo] : [];
+    return coincide(palabras, textoDeBusqueda([sinMarcas(pregunta), titulo, numero])) ? [capitulo] : [];
   });
 }

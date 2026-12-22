@@ -7,7 +7,7 @@ import { buscarPreguntas } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import type { CapituloNombrado } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import type { IdCapitulo } from '#dominio/compartido/identificadores.ts';
-import { nodo } from './nodos.ts';
+import { conMarcado, nodo } from './nodos.ts';
 
 /** La pregunta que el lector tiene señalada en la lista, o `null` si ya no señala ninguna. */
 export class PreguntaSenalada extends Event {
@@ -89,7 +89,7 @@ export class BuscadorDePreguntas extends HTMLElement {
         'li',
         'preguntas__opcion',
         nodo('span', 'preguntas__numero', numero),
-        nodo('span', 'preguntas__texto', pregunta),
+        nodo('span', 'preguntas__texto', ...conMarcado(pregunta)),
       );
       opcion.id = `pregunta-${String(lugar)}`;
       opcion.role = 'option';

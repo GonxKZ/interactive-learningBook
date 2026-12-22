@@ -20,12 +20,13 @@ import {
   fichaDePregunta,
   fichaDeSeleccion,
   nombrarObra,
+  sinMarcas,
 } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import { momentosDe } from '#aplicacion/biblioteca/mapa/hilo.ts';
 import { curvaDeSucesion, curvasDelHilo, repartirPorVolumen } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
-import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import { sitioDeLaNota } from '#aplicacion/biblioteca/mapa/sitio-de-la-nota.ts';
+import { cifra } from '#aplicacion/biblioteca/nombres.ts';
 import type { IdCapitulo, IdRecurso } from '#dominio/compartido/identificadores.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
 import { BuscadorDePreguntas, PreguntaElegida, PreguntaSenalada } from './buscador-de-preguntas.ts';
@@ -60,9 +61,9 @@ interface MarcaDibujada extends Punto {
 const ARRASTRE = 5;
 /** Hasta dónde alcanza un dedo alrededor del punto que toca, en píxeles. */
 const DEDO = 22;
-/** Aire entre dos pasos de la ficha, en píxeles. */
 /** De la hoja de una obra a su nota, el menor ancho de la nota y cada cuánto se mira por dónde va el hilo, en píxeles. */
 const NOTA = { aire: 14, minimo: 128, muestra: 4 } as const;
+/** Aire entre dos pasos de la ficha, en píxeles. */
 const ENTRE_PASOS = 14;
 const RUMBOS: Readonly<Record<string, Rumbo>> = {
   ArrowLeft: 'izquierda',
@@ -290,7 +291,7 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       seccion.replaceChildren(...escribirFichaDePregunta(entorno, dePregunta));
       this.#pintarHilo([]);
       this.#pintarMarcas(dePregunta.fuentes.map(({ hoja }) => hoja));
-      anuncio = dePregunta.capitulo.pregunta;
+      anuncio = sinMarcas(dePregunta.capitulo.pregunta);
     } else if (encendidas !== null) {
       const ficha = fichaDeSeleccion(mapa, new Set(Array.from(encendidas)), anios);
       seccion.replaceChildren(...escribirFichaDeSeleccion(entorno, ficha, encendidas.length, anios));
@@ -311,8 +312,8 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     this.#loQueSeCuenta = clave;
     if (teniaElFoco) seccion.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
     this.#colocarPasos();
-  }
     this.#apartarLaNota();
+  }
 
   /** Las respuestas del hilo y, de puntos, las obras que solo van delante o detrás. */
   #pintarHilo(respuestas: readonly string[], sucesiones: readonly string[] = []): void {
@@ -452,7 +453,6 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       nodo('span', 'mapa__nota-titulo', nombrada.titulo),
       ...(nombrada.autores === '' ? [] : [nodo('span', 'mapa__nota-autores', nombrada.autores)]),
     );
-  }
     this.#apartarLaNota();
   }
 
@@ -514,6 +514,7 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     nota.style.setProperty('--ancho-de-nota', `${sitio.ancho}px`);
     nota.style.setProperty('--x', `${sitio.x}px`);
     nota.style.setProperty('--y', `${sitio.y}px`);
+  }
 
   #decir(texto: string): void {
     const voz = this.querySelector<HTMLElement>('[data-voz]');

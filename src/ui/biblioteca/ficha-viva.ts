@@ -15,7 +15,7 @@ import type {
 import { cifra, cuantasObras } from '#aplicacion/biblioteca/nombres.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { Intervalo } from '#dominio/hipergrafo/hipergrafo.ts';
-import { nodo } from './nodos.ts';
+import { conMarcado, nodo } from './nodos.ts';
 
 export interface EntornoDeFicha {
   readonly base: string;
@@ -110,7 +110,7 @@ function usos(capitulos: readonly UsoEnCapitulo[], base: string): readonly Node[
           'li',
           '',
           nombreDelCapitulo(uso, base),
-          boton('mapa__pregunta', 'pregunta', uso.id, uso.pregunta),
+          boton('mapa__pregunta', 'pregunta', uso.id, nodo('span', '', ...conMarcado(uso.pregunta))),
         ),
       ),
     );
@@ -176,8 +176,8 @@ function mandosDeObra(anio: number, { lugar, de, cerrar }: CabezaDeObra): HTMLEl
   );
 }
 
-function titular(contenido: Node | string): HTMLHeadingElement {
-  const titulo = nodo('h3', 'mapa__ficha-titulo', contenido);
+function titular(...contenido: readonly (Node | string)[]): HTMLHeadingElement {
+  const titulo = nodo('h3', 'mapa__ficha-titulo', ...contenido);
   titulo.tabIndex = -1;
   return titulo;
 }
@@ -244,7 +244,7 @@ export function escribirFichaDePregunta(
         ];
   return [
     nodo('div', 'mapa__ficha-mandos', nombreDelCapitulo(capitulo, entorno.base), quitar),
-    titular(capitulo.pregunta),
+    titular(...conMarcado(capitulo.pregunta)),
     nodo(
       'h4',
       'mapa__rotulo',

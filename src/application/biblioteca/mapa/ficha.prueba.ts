@@ -5,7 +5,14 @@ import { compactar } from '../catalogo.ts';
 import { indexar } from '../indice.ts';
 import { BIBLIOTECA, ESCRITOS, hito, PLAN, POR_QUE, responde } from './_pruebas/biblioteca.ts';
 import { prepararDatosDelMapa } from './datos.ts';
-import { buscarPreguntas, fichaDeObra, fichaDePregunta, fichaDeSeleccion, nombrarObra } from './ficha.ts';
+import {
+  buscarPreguntas,
+  fichaDeObra,
+  fichaDePregunta,
+  fichaDeSeleccion,
+  nombrarObra,
+  sinMarcas,
+} from './ficha.ts';
 import { curvaDe, curvaDeSucesion, curvasDelHilo, prepararMapa, repartirPorVolumen } from './mapa.ts';
 
 function mapaDe(biblioteca: typeof BIBLIOTECA, porQue: ReadonlyMap<IdArista, string> = POR_QUE) {
@@ -312,5 +319,11 @@ describe('buscar una pregunta', () => {
     expect(ids(buscarPreguntas(mapa, 'capitulo pregunta'))).toHaveLength(3);
     expect(ids(buscarPreguntas(mapa, '6·1'))).toEqual(['orden']);
     expect(buscarPreguntas(mapa, 'zzz')).toEqual([]);
+  });
+
+  it('el código se busca y se lee en voz alta sin sus comillas', () => {
+    expect(sinMarcas('¿Por qué `int* a, b;` declara un puntero y un `int`?')).toBe(
+      '¿Por qué int* a, b; declara un puntero y un int?',
+    );
   });
 });

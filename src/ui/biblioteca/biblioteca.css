@@ -455,7 +455,7 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.ficha__prosa code {
+:is(.ficha__prosa, .ficha__pregunta, .mapa__ficha-titulo, .mapa__pregunta, .preguntas__texto) code {
   font-family: var(--letra-codigo);
   font-size: 0.875em;
 }

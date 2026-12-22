@@ -52,7 +52,8 @@ const ARO = { grosor: 0.05 } as const;
 const FUERA = { de: 5.35, a: 6.45, letra: 5.9 } as const;
 const MEDIO = { de: 3.95, a: 5.25, letra: 4.6 } as const;
 const DENTRO = { de: 2.75, a: 3.85, letra: 3.3 } as const;
-const TURNOS = { fuera: 0, dentro: 0.33, patrones: 0.66, aguja: 1 } as const;
+/** Como una tarta: lo de dentro sube más y nada tapa a lo que tiene detrás. */
+const TURNOS = { aguja: 0, dentro: 0.33, patrones: 0.66, fuera: 1 } as const;
 /** Cuántos lados tiene un aro. Muchos, para que se vea redondo. */
 const LADOS = 96;
 
@@ -90,6 +91,8 @@ function aro(
   };
 }
 
+/** Una vuelta entera, para lo que no lleva corte. */
+const PUNTOS = Array.from({ length: LADOS }, (_, i) => (i / LADOS) * MARCAS);
 const TODAS = Array.from({ length: MARCAS }, (_, marca) => marca);
 const HOJA_SIN_SIGNO = aro(FUERA, MARCAS - 0.5, TODAS.map(String));
 const HOJA_CON_SIGNO = aro(DENTRO, MARCAS / 2 - 0.5, []);
@@ -109,9 +112,10 @@ const HOJA_DE_LA_AGUJA: Hoja = {
 const FIJOS: readonly Solido[] = [
   {
     id: 'mesa',
-    forma: 'cilindro',
+    forma: 'hoja',
     en: [0, 0, 0],
-    mide: [16.4, MESA, 16.4],
+    hoja: { contorno: PUNTOS.map((marca) => enElCirculo(8.2, marca)) },
+    grosor: MESA,
     material: 'carton',
   },
   {
@@ -141,7 +145,7 @@ const FIJOS: readonly Solido[] = [
     grosor: ARO.grosor,
     material: 'papel',
     tono: -0.15,
-    aparte: [0, 4.4, 0],
+    aparte: [0, 0.35, 0],
     turno: TURNOS.fuera,
   },
   {
@@ -153,7 +157,7 @@ const FIJOS: readonly Solido[] = [
     grosor: ARO.grosor,
     material: 'papel',
     tono: 0.25,
-    aparte: [0, 2.9, 0],
+    aparte: [0, 1.15, 0],
     turno: TURNOS.dentro,
   },
 ];
@@ -188,8 +192,10 @@ const cruza = (desde: number, suma: number, marca: number): boolean =>
 /** Al doblar, las siete marcas de la izquierda saltan por encima del eje y caen delante de su opuesta. */
 function sitioDe(marca: number, radio: number, doblada: boolean): V3 {
   if (doblada && marca > MARCAS / 2) {
-    const [x, z] = enElCirculo(radio, MARCAS - marca);
-    return [x, MESA + 0.3, z + 0.68];
+    const enfrente = MARCAS - marca;
+    const [x, z] = enElCirculo(radio, enfrente);
+    // Abajo a la derecha se arriman al eje, para no tapar los números del aro de fuera.
+    return [enfrente > MARCAS / 4 ? x - 0.3 : x, MESA + 0.3, z + 0.56];
   }
   const [x, z] = enElCirculo(radio, marca);
   return [x, MESA, z];
@@ -205,7 +211,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
     ejemplar: bits,
     forma: 'caja',
     material: 'papel',
-    aparte: [0, 1.4, 0],
+    aparte: [0, 0.5, 0],
     turno: TURNOS.patrones,
   } as const;
   const luz = senalada ? 1 : 0.1;
@@ -220,7 +226,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       mide: [0.36, 0.1, 0.52],
       tono: negativo ? 0.6 : 0.1,
       luz: negativo ? luz : 0,
-      aparte: [-0.12, 2.1, 0],
+      aparte: [-0.06, 0.85, 0],
       impresos: [{ texto: bits.slice(0, 1), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
     },
     {
@@ -231,7 +237,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       mide: [0.86, 0.06, 0.52],
       tono: 0.2,
       luz,
-      aparte: [0, 1.75, 0],
+      aparte: [0, 0.68, 0],
       impresos: [{ texto: bits.slice(1), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
     },
     {
@@ -244,7 +250,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       material: 'papel',
       tono: 0.35,
       luz: senalada ? 1 : 0,
-      aparte: [0, 2.9, 0],
+      aparte: [0, 1.15, 0],
       turno: TURNOS.dentro,
       impresos: [{ texto: conMenos(conSigno(marca)), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
     },
@@ -282,16 +288,16 @@ export function montaje(estado: EstadoDeLaRueda): Montaje {
   const antes = avance - suma;
   return {
     metros: 1e-2,
-    pose: { mira: [0, 0.4, 0.3], distancia: 30, grados: 0, altura: 58 },
+    pose: { mira: [0, 0.4, 0.3], distancia: 33, grados: 0, altura: 58 },
     solidos: [
       ...FIJOS,
       ...TODAS.flatMap((marca) => marcaDeLaRueda(marca, estado)),
       costura('costura-sin-signo', FUERA, MARCAS - 0.5, cruza(antes, suma, 0), {
-        aparte: [0, 4.4, 0],
+        aparte: [0, 0.35, 0],
         turno: TURNOS.fuera,
       }),
       costura('costura-con-signo', DENTRO, MARCAS / 2 - 0.5, cruza(antes, suma, MARCAS / 2), {
-        aparte: [0, 2.9, 0],
+        aparte: [0, 1.15, 0],
         turno: TURNOS.dentro,
       }),
       {
@@ -304,7 +310,7 @@ export function montaje(estado: EstadoDeLaRueda): Montaje {
         grosor: 0.06,
         material: 'papel',
         luz: 1,
-        aparte: [0, 0.8, 0],
+        aparte: [0, 1.6, 0],
         turno: TURNOS.aguja,
       },
       ...bandera('bandera-de-acarreo', 'CF', MARCAS - 0.5, hayAcarreo(estado)),

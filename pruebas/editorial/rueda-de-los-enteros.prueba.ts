@@ -76,9 +76,21 @@ describe('el montaje de la rueda', () => {
     for (let n = 1; n < 8; n += 1) {
       const suyo = sitio(true, n.toString(2).padStart(4, '0'));
       const opuesto = sitio(true, (16 - n).toString(2).padStart(4, '0'));
-      expect(opuesto?.[0]).toBeCloseTo(suyo?.[0] ?? Number.NaN);
+      expect(Math.abs((opuesto?.[0] ?? Number.NaN) - (suyo?.[0] ?? Number.NaN))).toBeLessThan(0.36);
       expect(Math.abs((opuesto?.[2] ?? 0) - (suyo?.[2] ?? 0))).toBeLessThan(0.8);
     }
+  });
+
+  it('al doblar no tapa ningún patrón con otro', () => {
+    const tiras = montaje({ ...en(0), doblada: true }).solidos.filter(({ id }) => id.startsWith('tira-'));
+    expect(tiras).toHaveLength(16);
+    const tapadas = tiras.flatMap((una, i) =>
+      tiras
+        .slice(i + 1)
+        .filter((otra) => Math.abs(una.en[0] - otra.en[0]) < 0.7 && Math.abs(una.en[2] - otra.en[2]) < 0.5)
+        .map((otra) => [una.id, otra.id]),
+    );
+    expect(tapadas).toEqual([]);
   });
 
   it('tiene un estado por cada paso de sus recorridos', () => {

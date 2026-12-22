@@ -101,18 +101,16 @@ export type SucesoDeEnvios =
       readonly trozo: number;
       readonly fase: Fase;
       readonly stream: number;
-      readonly orden: number;
       readonly ns: number;
       /** La memoria es paginable, y la llamada sigue sin volver mientras el procesador copia. */
       readonly sinVolver: boolean;
     }
-  | { readonly tipo: 'anota'; readonly trozo: number; readonly stream: number; readonly orden: number }
-  | { readonly tipo: 'no-espera'; readonly orden: number }
-  | { readonly tipo: 'espera'; readonly motivo: MotivoContado; readonly orden: number }
+  | { readonly tipo: 'anota'; readonly trozo: number; readonly stream: number }
+  | { readonly tipo: 'no-espera'; readonly orden: Instruccion }
+  | { readonly tipo: 'espera'; readonly motivo: MotivoContado }
   | {
       readonly tipo: 'despierta';
       readonly motivo: MotivoContado;
-      readonly orden: number;
       readonly ns: number;
     }
   | {
@@ -127,7 +125,6 @@ export type SucesoDeEnvios =
       readonly tipo: 'usa';
       readonly trozo: number;
       readonly aTiempo: boolean;
-      readonly orden: number;
       readonly ns: number;
     }
   | {
@@ -581,7 +578,7 @@ function rematar(paso: Paso): Paso {
   const { procesador, turno, ahora } = paso.estado;
   if (procesador.tipo === 'espera') {
     const motivo = contar(paso.estado, procesador.motivo);
-    return { ...paso, sucesos: [...paso.sucesos, { tipo: 'espera', motivo, orden: turno }] };
+    return { ...paso, sucesos: [...paso.sucesos, { tipo: 'espera', motivo }] };
   }
   if (procesador.tipo === 'termina') {
     return { ...paso, sucesos: [...paso.sucesos, { tipo: 'termina', ns: ahora }] };
@@ -599,33 +596,31 @@ function sigueElProcesador(estado: EstadoDeEnvios, medidas: MedidasDeEnvios): Pa
   const { procesador, turno, ahora } = estado;
   if (procesador.tipo === 'termina') return { estado, sucesos: [] };
   const orden = estado.programa[turno];
+  if (orden === undefined) return { estado, sucesos: [] };
   const hecho = conRato(estado, procesador.tipo, procesador.desde);
   const siguienteOrden = (desde: EstadoDeEnvios): EstadoDeEnvios =>
     emprender({ ...desde, turno: turno + 1 }, medidas);
   const ns = ahora - procesador.desde;
   switch (procesador.tipo) {
     case 'llama': {
-      if (orden?.tipo === 'encolar') {
+      if (orden.tipo === 'encolar') {
         const indice = posicion(orden.trozo, orden.fase);
         const { stream } = laOperacion(estado, indice);
         const encolada = cambiarOperacion(hecho, indice, { encolada: ahora });
         const sinVolver = esEscondida(estado.plan, orden.fase);
         return rematar({
           estado: sinVolver ? seguirCopia(encolada, indice, medidas) : siguienteOrden(encolada),
-          sucesos: [
-            { tipo: 'encola', trozo: orden.trozo, fase: orden.fase, stream, orden: turno, ns, sinVolver },
-          ],
+          sucesos: [{ tipo: 'encola', trozo: orden.trozo, fase: orden.fase, stream, ns, sinVolver }],
         });
       }
       const suceso: SucesoDeEnvios =
-        orden?.tipo === 'anotar-evento'
+        orden.tipo === 'anotar-evento'
           ? {
               tipo: 'anota',
               trozo: orden.trozo,
               stream: laOperacion(estado, posicion(orden.trozo, 'vuelta')).stream,
-              orden: turno,
             }
-          : { tipo: 'no-espera', orden: turno };
+          : { tipo: 'no-espera', orden };
       return rematar({ estado: siguienteOrden(hecho), sucesos: [suceso] });
     }
     case 'llena':
@@ -654,14 +649,13 @@ function sigueElProcesador(estado: EstadoDeEnvios, medidas: MedidasDeEnvios): Pa
           ...hecho,
           usos: [...estado.usos, { trozo: procesador.trozo, aTiempo: procesador.aTiempo }],
         }),
-        sucesos: [{ tipo: 'usa', trozo: procesador.trozo, aTiempo: procesador.aTiempo, orden: turno, ns }],
+        sucesos: [{ tipo: 'usa', trozo: procesador.trozo, aTiempo: procesador.aTiempo, ns }],
       });
     case 'espera': {
       const { motivo } = procesador;
       const suceso: SucesoDeEnvios = {
         tipo: 'despierta',
         motivo: contar(estado, motivo),
-        orden: turno,
         ns,
       };
       const seguido =

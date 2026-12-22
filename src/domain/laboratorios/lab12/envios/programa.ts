@@ -46,7 +46,8 @@ export type Instruccion =
   | { readonly tipo: 'anotar-evento'; readonly trozo: number }
   | { readonly tipo: 'esperar-evento'; readonly trozo: number }
   | { readonly tipo: 'esperar-stream'; readonly trozo: number; readonly stream: number }
-  | { readonly tipo: 'esperar-todo' }
+  /** La del programa es la 0. Las que mete el lector se numeran según las va metiendo. */
+  | { readonly tipo: 'esperar-todo'; readonly numero: number }
   | { readonly tipo: 'usar'; readonly trozo: number };
 
 /** Alineación de los trozos: así cada uno empieza donde le conviene a la copia. */
@@ -120,9 +121,9 @@ export function programa(plan: Plan): readonly Instruccion[] {
   }
   switch (plan.espera) {
     case 'al-final':
-      return [...instrucciones, { tipo: 'esperar-todo' }, ...usarTodos(plan)];
+      return [...instrucciones, { tipo: 'esperar-todo', numero: 0 }, ...usarTodos(plan)];
     case 'ninguna':
-      return [...instrucciones, ...usarTodos(plan), { tipo: 'esperar-todo' }];
+      return [...instrucciones, ...usarTodos(plan), { tipo: 'esperar-todo', numero: 0 }];
     case 'por-evento':
       for (let trozo = 1; trozo <= plan.trozos; trozo += 1) {
         instrucciones.push({ tipo: 'esperar-evento', trozo });

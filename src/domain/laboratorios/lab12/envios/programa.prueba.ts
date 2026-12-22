@@ -40,13 +40,13 @@ describe('el programa que ejecuta el procesador', () => {
       { tipo: 'encolar', trozo: 2, fase: 'ida' },
       { tipo: 'encolar', trozo: 2, fase: 'calculo' },
       { tipo: 'encolar', trozo: 2, fase: 'vuelta' },
-      { tipo: 'esperar-todo' },
+      { tipo: 'esperar-todo', numero: 0 },
     ]);
   });
 
   it('al final usa cada resultado si se lo piden', () => {
     expect(programa(plan({ usar: true })).slice(-3)).toEqual([
-      { tipo: 'esperar-todo' },
+      { tipo: 'esperar-todo', numero: 0 },
       { tipo: 'usar', trozo: 1 },
       { tipo: 'usar', trozo: 2 },
     ]);
@@ -83,7 +83,7 @@ describe('el programa que ejecuta el procesador', () => {
     expect(programa(plan({ espera: 'ninguna', usar: true })).slice(-3)).toEqual([
       { tipo: 'usar', trozo: 1 },
       { tipo: 'usar', trozo: 2 },
-      { tipo: 'esperar-todo' },
+      { tipo: 'esperar-todo', numero: 0 },
     ]);
   });
 });
@@ -125,7 +125,7 @@ describe('escribir una instrucción', () => {
     expect(escribir({ tipo: 'anotar-evento', trozo: 2 }, suyo)).toBe('cudaEventRecord(listo[2], s3)');
     expect(escribir({ tipo: 'esperar-evento', trozo: 2 }, suyo)).toBe('cudaEventSynchronize(listo[2])');
     expect(escribir({ tipo: 'esperar-stream', trozo: 2, stream: 3 }, suyo)).toBe('cudaStreamSynchronize(s3)');
-    expect(escribir({ tipo: 'esperar-todo' }, suyo)).toBe('cudaDeviceSynchronize()');
+    expect(escribir({ tipo: 'esperar-todo', numero: 0 }, suyo)).toBe('cudaDeviceSynchronize()');
     expect(escribir({ tipo: 'usar', trozo: 1 }, suyo)).toBe('total += sumar(datos.trozo[1])');
   });
 });

@@ -22,7 +22,22 @@ export const LA_ORDEN: Readonly<Record<Fase, string>> = {
 
 export const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-export const orden = (numero: number): string => `orden-${String(numero + 1)}`;
+/** El identificador de una orden del programa. No depende de su sitio, que cambia si el lector mete una espera. */
+export function orden(instruccion: Instruccion): string {
+  switch (instruccion.tipo) {
+    case 'encolar':
+      return `orden-${instruccion.fase}-${String(instruccion.trozo)}`;
+    case 'anotar-evento':
+      return `orden-evento-${String(instruccion.trozo)}`;
+    case 'esperar-evento':
+    case 'esperar-stream':
+      return `orden-espera-${String(instruccion.trozo)}`;
+    case 'esperar-todo':
+      return `orden-espera-total-${String(instruccion.numero)}`;
+    case 'usar':
+      return `orden-uso-${String(instruccion.trozo)}`;
+  }
+}
 export const operacion = (trozo: number, fase: Fase): string => `trozo-${String(trozo)}/${fase}`;
 const elTrozo = (trozo: number): string => `el trozo ${String(trozo)}`;
 export const delTrozo = (trozo: number): string => `del trozo ${String(trozo)}`;
@@ -102,7 +117,7 @@ const OTRO_SENTIDO: Readonly<Record<Fase, string>> = {
 
 export type SucesoDelLector =
   | { readonly tipo: 'mueve'; readonly trozo: number; readonly desde: number; readonly stream: number }
-  | { readonly tipo: 'manda-esperar'; readonly orden: number }
+  | { readonly tipo: 'manda-esperar'; readonly orden: Instruccion }
   | { readonly tipo: 'de-golpe'; readonly pasos: number; readonly ns: number }
   | {
       readonly tipo: 'no-procede';
@@ -137,12 +152,16 @@ export function narrar(suceso: SucesoDeEnvios | SucesoDelLector): Narracion {
       }
       return {
         texto: `El procesador encola ${LA_ORDEN[suceso.fase]} ${delTrozo(suceso.trozo)} en el stream ${String(suceso.stream)}. La llamada le ha costado ${tiempo(suceso.ns)}.`,
-        piezas: [orden(suceso.orden), operacion(suceso.trozo, suceso.fase), 'procesador'],
+        piezas: [
+          orden({ tipo: 'encolar', trozo: suceso.trozo, fase: suceso.fase }),
+          operacion(suceso.trozo, suceso.fase),
+          'procesador',
+        ],
       };
     case 'anota':
       return {
         texto: `El procesador deja un evento en el stream ${String(suceso.stream)}, detrás ${delTrozo(suceso.trozo)}: ocurrirá cuando la GPU llegue a él.`,
-        piezas: [orden(suceso.orden), 'procesador'],
+        piezas: [orden({ tipo: 'anotar-evento', trozo: suceso.trozo }), 'procesador'],
       };
     case 'no-espera':
       return {
@@ -174,7 +193,7 @@ export function narrar(suceso: SucesoDeEnvios | SucesoDelLector): Narracion {
         texto: suceso.aTiempo
           ? `El procesador suma el resultado ${delTrozo(suceso.trozo)} en ${tiempo(suceso.ns)}.`
           : `El procesador suma ${elTrozo(suceso.trozo)} antes de que el resultado haya llegado. La suma sale con lo que hubiera antes en esa memoria, y nadie avisa del error.`,
-        piezas: [orden(suceso.orden), `trozo-${String(suceso.trozo)}`, 'procesador'],
+        piezas: [orden({ tipo: 'usar', trozo: suceso.trozo }), `trozo-${String(suceso.trozo)}`, 'procesador'],
       };
     case 'empieza': {
       const cual = elPedazo(suceso.trozo, suceso.tramo, suceso.tramos);

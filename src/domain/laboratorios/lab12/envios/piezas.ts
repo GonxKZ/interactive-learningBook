@@ -3,7 +3,7 @@
  *
  *   reloj                    lo que llevamos y cuánto se ha solapado
  *   procesador               lo que hace ahora, y dentro su programa
- *   orden-7                  una instrucción del programa
+ *   orden-ida-3              una instrucción del programa: orden-evento-3, orden-espera-3, orden-uso-3…
  *   stream-2                 una cola de órdenes
  *   motor-de-ida, sm, motor-de-vuelta   lo que trabaja en la GPU
  *   buferes, bufer-1         los búferes fijados del controlador (solo con memoria paginable)
@@ -18,7 +18,7 @@ import { bytes as enBytes, caudal, porcentaje, tiempo } from '../comun/cifras.ts
 import { aLaVez, carrilMasOcupado, delProcesador, ocupado, unoTrasOtro } from './cuentas.ts';
 import type { MedidasDeEnvios } from './maquina.ts';
 import { FASES } from './programa.ts';
-import type { Fase } from './programa.ts';
+import type { Fase, Instruccion } from './programa.ts';
 import { acabo, anteriorDe, empezo, esEscondida, llego } from './simulacion.ts';
 import type { EstadoDeEnvios, Operacion } from './simulacion.ts';
 import {
@@ -160,26 +160,43 @@ function elProcesador(estado: EstadoDeEnvios): PiezaViva {
       ...(estado.plan.usar ? [cifra('Usando resultados', tiempo(usa))] : []),
       cifra('Parado', tiempo(espera)),
     ],
-    partes: estado.programa.map((_, i) => idDeOrden(i)),
+    partes: estado.programa.map(idDeOrden),
     relaciones: aQuienEspera(estado),
   };
 }
 
+function nombreDeOrden(instruccion: Instruccion): string {
+  switch (instruccion.tipo) {
+    case 'encolar':
+      return `Encolar ${LA_ORDEN[instruccion.fase]} ${delTrozo(instruccion.trozo)}`;
+    case 'anotar-evento':
+      return `Dejar un evento detrás ${delTrozo(instruccion.trozo)}`;
+    case 'esperar-evento':
+      return `Esperar el evento ${delTrozo(instruccion.trozo)}`;
+    case 'esperar-stream':
+      return `Esperar al stream ${String(instruccion.stream)}`;
+    case 'esperar-todo':
+      return 'Esperar a toda la GPU';
+    case 'usar':
+      return `Sumar el resultado ${delTrozo(instruccion.trozo)}`;
+  }
+}
+
 function unaOrden(estado: EstadoDeEnvios, id: IdPieza): PiezaViva | null {
-  const numero = Number(/^orden-([1-9]\d*)$/u.exec(id)?.[1]);
-  const instruccion = estado.programa[numero - 1];
+  const sitio = estado.programa.findIndex((una) => idDeOrden(una) === id);
+  const instruccion = estado.programa[sitio];
   if (instruccion === undefined) return null;
   const { turno, ratos, procesador } = estado;
-  const suyos = ratos.filter(({ orden }) => orden === numero - 1);
+  const suyos = ratos.filter(({ orden }) => orden === sitio);
   const primero = suyos[0];
   const ultimo = suyos.at(-1);
   const cuando = ((): string => {
-    if (numero - 1 < turno) {
+    if (sitio < turno) {
       return ultimo === undefined || primero === undefined
         ? 'Hecha'
         : `Hecha en ${tiempo(ultimo.hasta - primero.desde)}`;
     }
-    return numero - 1 === turno && procesador.tipo !== 'termina' ? 'En marcha' : 'Pendiente';
+    return sitio === turno && procesador.tipo !== 'termina' ? 'En marcha' : 'Pendiente';
   })();
   const explicacion = {
     encolar:
@@ -196,7 +213,7 @@ function unaOrden(estado: EstadoDeEnvios, id: IdPieza): PiezaViva | null {
   return {
     id,
     padre: 'procesador',
-    nombre: `Orden ${String(numero)}`,
+    nombre: nombreDeOrden(instruccion),
     valor: enCodigo(instruccion, estado),
     explicacion,
     cifras: [cifra('Estado', cuando)],

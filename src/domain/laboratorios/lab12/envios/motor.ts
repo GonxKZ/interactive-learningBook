@@ -62,10 +62,11 @@ function mover(estado: EstadoDeEnvios, trozo: number, stream: number): Cambio {
 
 function mandarEsperar(estado: EstadoDeEnvios): Cambio {
   if (estado.procesador.tipo === 'termina') return igual(estado, 'ha-terminado');
-  const orden = estado.turno + 1;
+  const numeros = estado.programa.map((una) => (una.tipo === 'esperar-todo' ? una.numero : 0));
+  const espera = { tipo: 'esperar-todo', numero: Math.max(...numeros) + 1 } as const;
   return {
-    estado: { ...estado, programa: estado.programa.toSpliced(orden, 0, { tipo: 'esperar-todo' }) },
-    sucesos: [{ tipo: 'manda-esperar', orden }],
+    estado: { ...estado, programa: estado.programa.toSpliced(estado.turno + 1, 0, espera) },
+    sucesos: [{ tipo: 'manda-esperar', orden: espera }],
   };
 }
 

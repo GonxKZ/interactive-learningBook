@@ -14,18 +14,18 @@ describe('las piezas', () => {
     expect(piezas(motor.iniciar(DOS)).map(ficha)).toEqual([
       'reloj | suelta | El reloj | 0 µs | Uno detrás de otro: 0 µs; El motor más ocupado: 0 µs; Con dos motores o más a la vez: 0 µs; Con los tres a la vez: 0 µs | ',
       'procesador | suelta | El procesador | Encolando la copia de ida del trozo 1 | Encolando y anotando: 0 µs; Usando resultados: 0 µs; Parado: 0 µs | ',
-      'orden-1 | procesador | Orden 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: En marcha | controla trozo-1/ida',
-      'orden-2 | procesador | Orden 2 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Pendiente | controla trozo-1/calculo',
-      'orden-3 | procesador | Orden 3 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: Pendiente | controla trozo-1/vuelta',
-      'orden-4 | procesador | Orden 4 | `cudaEventRecord(listo[1], s1)` | Estado: Pendiente | ',
-      'orden-5 | procesador | Orden 5 | `cudaMemcpyAsync(gpu.trozo[2], datos.trozo[2], bytes, cudaMemcpyHostToDevice, s2)` | Estado: Pendiente | controla trozo-2/ida',
-      'orden-6 | procesador | Orden 6 | `trabajar<<<bloques, 256, 0, s2>>>(gpu.trozo[2])` | Estado: Pendiente | controla trozo-2/calculo',
-      'orden-7 | procesador | Orden 7 | `cudaMemcpyAsync(datos.trozo[2], gpu.trozo[2], bytes, cudaMemcpyDeviceToHost, s2)` | Estado: Pendiente | controla trozo-2/vuelta',
-      'orden-8 | procesador | Orden 8 | `cudaEventRecord(listo[2], s2)` | Estado: Pendiente | ',
-      'orden-9 | procesador | Orden 9 | `cudaEventSynchronize(listo[1])` | Estado: Pendiente | ',
-      'orden-10 | procesador | Orden 10 | `total += sumar(datos.trozo[1])` | Estado: Pendiente | ',
-      'orden-11 | procesador | Orden 11 | `cudaEventSynchronize(listo[2])` | Estado: Pendiente | ',
-      'orden-12 | procesador | Orden 12 | `total += sumar(datos.trozo[2])` | Estado: Pendiente | ',
+      'orden-ida-1 | procesador | Encolar la copia de ida del trozo 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: En marcha | controla trozo-1/ida',
+      'orden-calculo-1 | procesador | Encolar el cálculo del trozo 1 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Pendiente | controla trozo-1/calculo',
+      'orden-vuelta-1 | procesador | Encolar la copia de vuelta del trozo 1 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: Pendiente | controla trozo-1/vuelta',
+      'orden-evento-1 | procesador | Dejar un evento detrás del trozo 1 | `cudaEventRecord(listo[1], s1)` | Estado: Pendiente | ',
+      'orden-ida-2 | procesador | Encolar la copia de ida del trozo 2 | `cudaMemcpyAsync(gpu.trozo[2], datos.trozo[2], bytes, cudaMemcpyHostToDevice, s2)` | Estado: Pendiente | controla trozo-2/ida',
+      'orden-calculo-2 | procesador | Encolar el cálculo del trozo 2 | `trabajar<<<bloques, 256, 0, s2>>>(gpu.trozo[2])` | Estado: Pendiente | controla trozo-2/calculo',
+      'orden-vuelta-2 | procesador | Encolar la copia de vuelta del trozo 2 | `cudaMemcpyAsync(datos.trozo[2], gpu.trozo[2], bytes, cudaMemcpyDeviceToHost, s2)` | Estado: Pendiente | controla trozo-2/vuelta',
+      'orden-evento-2 | procesador | Dejar un evento detrás del trozo 2 | `cudaEventRecord(listo[2], s2)` | Estado: Pendiente | ',
+      'orden-espera-1 | procesador | Esperar el evento del trozo 1 | `cudaEventSynchronize(listo[1])` | Estado: Pendiente | ',
+      'orden-uso-1 | procesador | Sumar el resultado del trozo 1 | `total += sumar(datos.trozo[1])` | Estado: Pendiente | ',
+      'orden-espera-2 | procesador | Esperar el evento del trozo 2 | `cudaEventSynchronize(listo[2])` | Estado: Pendiente | ',
+      'orden-uso-2 | procesador | Sumar el resultado del trozo 2 | `total += sumar(datos.trozo[2])` | Estado: Pendiente | ',
       'stream-1 | suelta | Stream 1 | Vacío |  | ',
       'stream-2 | suelta | Stream 2 | Vacío |  | ',
       'motor-de-ida | suelta | El motor de copia de ida | Parado | Ha trabajado: 0 µs; Del tiempo total: 0 % | alimenta sm',
@@ -46,18 +46,18 @@ describe('las piezas', () => {
     expect(piezas(cuando(DOS, ({ ahora }) => ahora >= 25_000)).map(ficha)).toEqual([
       'reloj | suelta | El reloj | 25,0 µs | Uno detrás de otro: 25,0 µs; El motor más ocupado: 22,0 µs; Con dos motores o más a la vez: 3,0 µs; Con los tres a la vez: 0 µs | ',
       'procesador | suelta | El procesador | Parado, esperando a la GPU | Encolando y anotando: 14,0 µs; Usando resultados: 0 µs; Parado: 11,0 µs | espera trozo-1/vuelta',
-      'orden-1 | procesador | Orden 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: Hecha en 2,0 µs | controla trozo-1/ida',
-      'orden-2 | procesador | Orden 2 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Hecha en 2,0 µs | controla trozo-1/calculo',
-      'orden-3 | procesador | Orden 3 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: Hecha en 2,0 µs | controla trozo-1/vuelta',
-      'orden-4 | procesador | Orden 4 | `cudaEventRecord(listo[1], s1)` | Estado: Hecha en 1,0 µs | ',
-      'orden-5 | procesador | Orden 5 | `cudaMemcpyAsync(gpu.trozo[2], datos.trozo[2], bytes, cudaMemcpyHostToDevice, s2)` | Estado: Hecha en 2,0 µs | controla trozo-2/ida',
-      'orden-6 | procesador | Orden 6 | `trabajar<<<bloques, 256, 0, s2>>>(gpu.trozo[2])` | Estado: Hecha en 2,0 µs | controla trozo-2/calculo',
-      'orden-7 | procesador | Orden 7 | `cudaMemcpyAsync(datos.trozo[2], gpu.trozo[2], bytes, cudaMemcpyDeviceToHost, s2)` | Estado: Hecha en 2,0 µs | controla trozo-2/vuelta',
-      'orden-8 | procesador | Orden 8 | `cudaEventRecord(listo[2], s2)` | Estado: Hecha en 1,0 µs | ',
-      'orden-9 | procesador | Orden 9 | `cudaEventSynchronize(listo[1])` | Estado: En marcha | ',
-      'orden-10 | procesador | Orden 10 | `total += sumar(datos.trozo[1])` | Estado: Pendiente | ',
-      'orden-11 | procesador | Orden 11 | `cudaEventSynchronize(listo[2])` | Estado: Pendiente | ',
-      'orden-12 | procesador | Orden 12 | `total += sumar(datos.trozo[2])` | Estado: Pendiente | ',
+      'orden-ida-1 | procesador | Encolar la copia de ida del trozo 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: Hecha en 2,0 µs | controla trozo-1/ida',
+      'orden-calculo-1 | procesador | Encolar el cálculo del trozo 1 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Hecha en 2,0 µs | controla trozo-1/calculo',
+      'orden-vuelta-1 | procesador | Encolar la copia de vuelta del trozo 1 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: Hecha en 2,0 µs | controla trozo-1/vuelta',
+      'orden-evento-1 | procesador | Dejar un evento detrás del trozo 1 | `cudaEventRecord(listo[1], s1)` | Estado: Hecha en 1,0 µs | ',
+      'orden-ida-2 | procesador | Encolar la copia de ida del trozo 2 | `cudaMemcpyAsync(gpu.trozo[2], datos.trozo[2], bytes, cudaMemcpyHostToDevice, s2)` | Estado: Hecha en 2,0 µs | controla trozo-2/ida',
+      'orden-calculo-2 | procesador | Encolar el cálculo del trozo 2 | `trabajar<<<bloques, 256, 0, s2>>>(gpu.trozo[2])` | Estado: Hecha en 2,0 µs | controla trozo-2/calculo',
+      'orden-vuelta-2 | procesador | Encolar la copia de vuelta del trozo 2 | `cudaMemcpyAsync(datos.trozo[2], gpu.trozo[2], bytes, cudaMemcpyDeviceToHost, s2)` | Estado: Hecha en 2,0 µs | controla trozo-2/vuelta',
+      'orden-evento-2 | procesador | Dejar un evento detrás del trozo 2 | `cudaEventRecord(listo[2], s2)` | Estado: Hecha en 1,0 µs | ',
+      'orden-espera-1 | procesador | Esperar el evento del trozo 1 | `cudaEventSynchronize(listo[1])` | Estado: En marcha | ',
+      'orden-uso-1 | procesador | Sumar el resultado del trozo 1 | `total += sumar(datos.trozo[1])` | Estado: Pendiente | ',
+      'orden-espera-2 | procesador | Esperar el evento del trozo 2 | `cudaEventSynchronize(listo[2])` | Estado: Pendiente | ',
+      'orden-uso-2 | procesador | Sumar el resultado del trozo 2 | `total += sumar(datos.trozo[2])` | Estado: Pendiente | ',
       'stream-1 | suelta | Stream 1 | Vacío |  | ',
       'stream-2 | suelta | Stream 2 | 2 órdenes en cola |  | alimenta sm; alimenta motor-de-vuelta',
       'trozo-2/calculo | stream-2 | El cálculo del trozo 2 | En cola | Tamaño: 97,8 KiB; Entró en la cola: a los 11,0 µs | ',
@@ -78,10 +78,10 @@ describe('las piezas', () => {
     expect(piezas(cuando(PAGINABLE, ({ ahora }) => ahora >= 5000)).map(ficha)).toEqual([
       'reloj | suelta | El reloj | 5,5 µs | Uno detrás de otro: 2,0 µs; El motor más ocupado: 2,0 µs; Con dos motores o más a la vez: 0 µs; Con los tres a la vez: 0 µs | ',
       'procesador | suelta | El procesador | Parado, esperando a la GPU | Encolando y anotando: 2,0 µs; Copiando de un búfer a otro: 1,0 µs; Parado: 2,5 µs | espera buferes',
-      'orden-1 | procesador | Orden 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: En marcha | controla trozo-1/ida',
-      'orden-2 | procesador | Orden 2 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Pendiente | controla trozo-1/calculo',
-      'orden-3 | procesador | Orden 3 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: Pendiente | controla trozo-1/vuelta',
-      'orden-4 | procesador | Orden 4 | `cudaDeviceSynchronize()` | Estado: Pendiente | ',
+      'orden-ida-1 | procesador | Encolar la copia de ida del trozo 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: En marcha | controla trozo-1/ida',
+      'orden-calculo-1 | procesador | Encolar el cálculo del trozo 1 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Pendiente | controla trozo-1/calculo',
+      'orden-vuelta-1 | procesador | Encolar la copia de vuelta del trozo 1 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: Pendiente | controla trozo-1/vuelta',
+      'orden-espera-total-0 | procesador | Esperar a toda la GPU | `cudaDeviceSynchronize()` | Estado: Pendiente | ',
       'buferes | suelta | Los búferes del controlador | 1 de 2 ocupados | Tamaño de cada uno: 9,77 KiB | alimenta motor-de-ida',
       'bufer-1 | buferes | Búfer 1 | Libre |  | ',
       'bufer-2 | buferes | Búfer 2 | Trozo 1, tramo 2 |  | ',
@@ -106,10 +106,10 @@ describe('las piezas', () => {
     expect(piezas(cuando(PAGINABLE, ({ ahora }) => ahora >= 15_100)).map(ficha)).toEqual([
       'reloj | suelta | El reloj | 15,2 µs | Uno detrás de otro: 10,8 µs; El motor más ocupado: 5,5 µs; Con dos motores o más a la vez: 0 µs; Con los tres a la vez: 0 µs | ',
       'procesador | suelta | El procesador | Vaciando un búfer | Encolando y anotando: 6,0 µs; Copiando de un búfer a otro: 1,4 µs; Parado: 7,8 µs | ',
-      'orden-1 | procesador | Orden 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: Hecha en 5,8 µs | controla trozo-1/ida',
-      'orden-2 | procesador | Orden 2 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Hecha en 2,0 µs | controla trozo-1/calculo',
-      'orden-3 | procesador | Orden 3 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: En marcha | controla trozo-1/vuelta',
-      'orden-4 | procesador | Orden 4 | `cudaDeviceSynchronize()` | Estado: Pendiente | ',
+      'orden-ida-1 | procesador | Encolar la copia de ida del trozo 1 | `cudaMemcpyAsync(gpu.trozo[1], datos.trozo[1], bytes, cudaMemcpyHostToDevice, s1)` | Estado: Hecha en 5,8 µs | controla trozo-1/ida',
+      'orden-calculo-1 | procesador | Encolar el cálculo del trozo 1 | `trabajar<<<bloques, 256, 0, s1>>>(gpu.trozo[1])` | Estado: Hecha en 2,0 µs | controla trozo-1/calculo',
+      'orden-vuelta-1 | procesador | Encolar la copia de vuelta del trozo 1 | `cudaMemcpyAsync(datos.trozo[1], gpu.trozo[1], bytes, cudaMemcpyDeviceToHost, s1)` | Estado: En marcha | controla trozo-1/vuelta',
+      'orden-espera-total-0 | procesador | Esperar a toda la GPU | `cudaDeviceSynchronize()` | Estado: Pendiente | ',
       'buferes | suelta | Los búferes del controlador | 2 de 2 ocupados | Tamaño de cada uno: 9,77 KiB | alimenta motor-de-ida',
       'bufer-1 | buferes | Búfer 1 | Trozo 1, tramo 1 |  | ',
       'bufer-2 | buferes | Búfer 2 | Trozo 1, tramo 2 |  | ',
@@ -144,15 +144,15 @@ describe('las explicaciones', () => {
         'Un hilo del programa, que reparte el trabajo. Encolar una orden le cuesta un par de microsegundos, y la GPU la hará cuando le toque. Si espera un resultado, no encola nada mientras tanto.',
         'espera trozo-1/vuelta: No seguirá con su programa hasta que esta orden acabe.',
       ],
-      'orden-1': [
+      'orden-ida-1': [
         'Pone una orden al final de un stream y vuelve. La orden se hará cuando le toque.',
         'controla trozo-1/ida: Esta llamada es la que la pone en su stream.',
       ],
-      'orden-4': [
+      'orden-evento-1': [
         'Pone un evento al final de un stream. Ocurre cuando la GPU ha acabado todo lo que había delante.',
       ],
-      'orden-9': ['Para al procesador hasta que ocurra ese evento.'],
-      'orden-10': ['El procesador lee el resultado y suma todos sus números.'],
+      'orden-espera-1': ['Para al procesador hasta que ocurra ese evento.'],
+      'orden-uso-1': ['El procesador lee el resultado y suma todos sus números.'],
       'stream-1': [
         'Una cola de órdenes. Dentro de un stream, cada orden empieza cuando ha acabado la anterior. Entre dos streams no hay ningún orden, y por eso sus órdenes pueden ir a la vez.',
       ],
@@ -199,15 +199,15 @@ describe('las explicaciones', () => {
         'Un hilo del programa, que reparte el trabajo. Encolar una orden le cuesta un par de microsegundos, y la GPU la hará cuando le toque. Si espera un resultado, no encola nada mientras tanto.',
         'espera buferes: Sin un búfer en el que trabajar no puede seguir con la copia.',
       ],
-      'orden-1': [
+      'orden-ida-1': [
         'Pide una copia. Como la memoria del programa es paginable, la llamada no vuelve hasta que el procesador ha pasado los datos por los búferes del controlador.',
         'controla trozo-1/ida: Esta llamada es la que la pone en su stream.',
       ],
-      'orden-2': [
+      'orden-calculo-1': [
         'Pone una orden al final de un stream y vuelve. La orden se hará cuando le toque.',
         'controla trozo-1/calculo: Esta llamada es la que la pone en su stream.',
       ],
-      'orden-4': ['Para al procesador hasta que todos los streams se queden sin órdenes.'],
+      'orden-espera-total-0': ['Para al procesador hasta que todos los streams se queden sin órdenes.'],
       buferes: [
         'Memoria fijada que el controlador tiene reservada. El motor de copia no puede leer la memoria paginable del programa, así que el procesador pasa los datos por aquí de 9,77 KiB en 9,77 KiB.',
         'alimenta motor-de-ida: De aquí sí puede leer el motor de copia sin que el sistema operativo le mueva las páginas.',
@@ -354,10 +354,10 @@ describe('dónde está cada cosa en cada momento', () => {
   it('las esperas explican a qué esperan', () => {
     const explicacion = (espera: Plan['espera'], orden: string) =>
       motor.examinar(motor.iniciar({ ...DOS, espera }), orden)?.explicacion;
-    expect(explicacion('cada-trozo', 'orden-4')).toBe(
+    expect(explicacion('cada-trozo', 'orden-espera-1')).toBe(
       'Para al procesador hasta que ese stream se quede sin órdenes.',
     );
-    expect(explicacion('al-final', 'orden-7')).toBe(
+    expect(explicacion('al-final', 'orden-espera-total-0')).toBe(
       'Para al procesador hasta que todos los streams se queden sin órdenes.',
     );
   });
@@ -392,8 +392,8 @@ describe('dónde está cada cosa en cada momento', () => {
     const inicio = motor.iniciar(DOS);
     for (const id of [
       'nada',
-      'orden-0',
-      'orden-13',
+      'orden-ida-3',
+      'orden-espera-total-0',
       'stream-3',
       'trozo-3',
       'trozo-0',

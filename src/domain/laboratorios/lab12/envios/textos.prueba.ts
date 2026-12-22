@@ -9,15 +9,15 @@ const DOS = plan({ bytes: 200_192, trozos: 2, streams: [1, 2], espera: 'por-even
 describe('lo que se cuenta mientras corre el programa', () => {
   it('dos trozos en dos streams, cada uno con su evento', () => {
     expect(relato(DOS)).toEqual([
-      'El procesador encola la copia de ida del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-1, trozo-1/ida, procesador]',
+      'El procesador encola la copia de ida del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-ida-1, trozo-1/ida, procesador]',
       'El motor de ida empieza a subir el trozo 1. Tardará 11,0 µs en mover 97,8 KiB si nada lo frena. [trozo-1/ida, motor-de-ida]',
-      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-2, trozo-1/calculo, procesador]',
-      'El procesador encola la copia de vuelta del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-3, trozo-1/vuelta, procesador]',
-      'El procesador deja un evento en el stream 1, detrás del trozo 1: ocurrirá cuando la GPU llegue a él. [orden-4, procesador]',
-      'El procesador encola la copia de ida del trozo 2 en el stream 2. La llamada le ha costado 2,0 µs. [orden-5, trozo-2/ida, procesador]',
-      'El procesador encola el cálculo del trozo 2 en el stream 2. La llamada le ha costado 2,0 µs. [orden-6, trozo-2/calculo, procesador]',
-      'El procesador encola la copia de vuelta del trozo 2 en el stream 2. La llamada le ha costado 2,0 µs. [orden-7, trozo-2/vuelta, procesador]',
-      'El procesador deja un evento en el stream 2, detrás del trozo 2: ocurrirá cuando la GPU llegue a él. [orden-8, procesador]',
+      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-calculo-1, trozo-1/calculo, procesador]',
+      'El procesador encola la copia de vuelta del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-vuelta-1, trozo-1/vuelta, procesador]',
+      'El procesador deja un evento en el stream 1, detrás del trozo 1: ocurrirá cuando la GPU llegue a él. [orden-evento-1, procesador]',
+      'El procesador encola la copia de ida del trozo 2 en el stream 2. La llamada le ha costado 2,0 µs. [orden-ida-2, trozo-2/ida, procesador]',
+      'El procesador encola el cálculo del trozo 2 en el stream 2. La llamada le ha costado 2,0 µs. [orden-calculo-2, trozo-2/calculo, procesador]',
+      'El procesador encola la copia de vuelta del trozo 2 en el stream 2. La llamada le ha costado 2,0 µs. [orden-vuelta-2, trozo-2/vuelta, procesador]',
+      'El procesador deja un evento en el stream 2, detrás del trozo 2: ocurrirá cuando la GPU llegue a él. [orden-evento-2, procesador]',
       'El procesador se para hasta que ocurra el evento que va detrás del trozo 1. [procesador]',
       'El trozo 1 ya está en la memoria de la GPU. Ha tardado 11,0 µs. [trozo-1/ida, motor-de-ida]',
       'El motor de ida empieza a subir el trozo 2. Tardará 11,0 µs en mover 97,8 KiB si nada lo frena. [trozo-2/ida, motor-de-ida]',
@@ -31,41 +31,41 @@ describe('lo que se cuenta mientras corre el programa', () => {
       'El motor de vuelta empieza a bajar el trozo 2. Tardará 11,0 µs en mover 97,8 KiB si nada lo frena. [trozo-2/vuelta, motor-de-vuelta]',
       'Ha ocurrido el evento del trozo 1. El procesador, que llevaba parado 25,5 µs, vuelve a trabajar. [procesador]',
       'El trozo 2 ya ha bajado de la GPU. Ha tardado 11,0 µs. [trozo-2/vuelta, motor-de-vuelta]',
-      'El procesador suma el resultado del trozo 1 en 10,1 µs. [orden-10, trozo-1, procesador]',
-      'Lo que el procesador iba a esperar ya había ocurrido, así que sigue enseguida. [orden-11, procesador]',
-      'El procesador suma el resultado del trozo 2 en 10,1 µs. [orden-12, trozo-2, procesador]',
+      'El procesador suma el resultado del trozo 1 en 10,1 µs. [orden-uso-1, trozo-1, procesador]',
+      'Lo que el procesador iba a esperar ya había ocurrido, así que sigue enseguida. [orden-espera-2, procesador]',
+      'El procesador suma el resultado del trozo 2 en 10,1 µs. [orden-uso-2, trozo-2, procesador]',
       'El programa termina a los 59,9 µs. [procesador]',
     ]);
   });
 
   it('esperando dentro del bucle', () => {
     expect(relato(plan({ bytes: 4096, espera: 'cada-trozo', usar: true }))).toEqual([
-      'El procesador encola la copia de ida del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-1, trozo-1/ida, procesador]',
+      'El procesador encola la copia de ida del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-ida-1, trozo-1/ida, procesador]',
       'El motor de ida empieza a subir el trozo 1. Tardará 1,4 µs en mover 4 KiB si nada lo frena. [trozo-1/ida, motor-de-ida]',
-      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-2, trozo-1/calculo, procesador]',
+      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-calculo-1, trozo-1/calculo, procesador]',
       'El trozo 1 ya está en la memoria de la GPU. Ha tardado 1,4 µs. [trozo-1/ida, motor-de-ida]',
       'Los SM empiezan a calcular el trozo 1. Tardarán 1,0 µs. [trozo-1/calculo, sm]',
-      'El procesador encola la copia de vuelta del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-3, trozo-1/vuelta, procesador]',
+      'El procesador encola la copia de vuelta del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-vuelta-1, trozo-1/vuelta, procesador]',
       'El procesador se para hasta que la GPU acabe todo lo que hay en el stream 1. [procesador]',
       'Los SM han calculado el trozo 1. Han tardado 1,0 µs. [trozo-1/calculo, sm]',
       'El motor de vuelta empieza a bajar el trozo 1. Tardará 1,4 µs en mover 4 KiB si nada lo frena. [trozo-1/vuelta, motor-de-vuelta]',
       'El trozo 1 ya ha bajado de la GPU. Ha tardado 1,4 µs. [trozo-1/vuelta, motor-de-vuelta]',
       'El stream 1 ha acabado. El procesador, que llevaba parado 4,4 µs, vuelve a trabajar. [procesador]',
-      'El procesador suma el resultado del trozo 1 en 510 ns. [orden-5, trozo-1, procesador]',
+      'El procesador suma el resultado del trozo 1 en 510 ns. [orden-uso-1, trozo-1, procesador]',
       'El programa termina a los 10,9 µs. [procesador]',
     ]);
   });
 
   it('usando el resultado sin esperar', () => {
     expect(relato(plan({ bytes: 4096, espera: 'ninguna', usar: true }))).toEqual([
-      'El procesador encola la copia de ida del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-1, trozo-1/ida, procesador]',
+      'El procesador encola la copia de ida del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-ida-1, trozo-1/ida, procesador]',
       'El motor de ida empieza a subir el trozo 1. Tardará 1,4 µs en mover 4 KiB si nada lo frena. [trozo-1/ida, motor-de-ida]',
-      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-2, trozo-1/calculo, procesador]',
+      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-calculo-1, trozo-1/calculo, procesador]',
       'El trozo 1 ya está en la memoria de la GPU. Ha tardado 1,4 µs. [trozo-1/ida, motor-de-ida]',
       'Los SM empiezan a calcular el trozo 1. Tardarán 1,0 µs. [trozo-1/calculo, sm]',
-      'El procesador encola la copia de vuelta del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-3, trozo-1/vuelta, procesador]',
+      'El procesador encola la copia de vuelta del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-vuelta-1, trozo-1/vuelta, procesador]',
       'Los SM han calculado el trozo 1. Han tardado 1,0 µs. [trozo-1/calculo, sm]',
-      'El procesador suma el trozo 1 antes de que el resultado haya llegado. La suma sale con lo que hubiera antes en esa memoria, y nadie avisa del error. [orden-4, trozo-1, procesador]',
+      'El procesador suma el trozo 1 antes de que el resultado haya llegado. La suma sale con lo que hubiera antes en esa memoria, y nadie avisa del error. [orden-uso-1, trozo-1, procesador]',
       'El procesador se para hasta que la GPU acabe todo lo que tiene en cola. [procesador]',
       'El motor de vuelta empieza a bajar el trozo 1. Tardará 1,4 µs en mover 4 KiB si nada lo frena. [trozo-1/vuelta, motor-de-vuelta]',
       'El trozo 1 ya ha bajado de la GPU. Ha tardado 1,4 µs. [trozo-1/vuelta, motor-de-vuelta]',
@@ -80,7 +80,7 @@ describe('lo que se cuenta mientras corre el programa', () => {
       'El procesador ha copiado el tramo 1 de 2 del trozo 1, 9,77 KiB, a un búfer fijado del controlador en 500 ns. [trozo-1/ida, trozo-1/ida/tramo-1, procesador]',
       'El procesador ha copiado el tramo 2 de 2 del trozo 1, 1000 B, a un búfer fijado del controlador en 50 ns. Era lo último, y la llamada por fin vuelve. [trozo-1/ida, trozo-1/ida/tramo-2, procesador]',
       'El motor de ida empieza a subir el tramo 1 de 2 del trozo 1. Tardará 2,0 µs en mover 9,77 KiB si nada lo frena. [trozo-1/ida, trozo-1/ida/tramo-1, motor-de-ida]',
-      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-2, trozo-1/calculo, procesador]',
+      'El procesador encola el cálculo del trozo 1 en el stream 1. La llamada le ha costado 2,0 µs. [orden-calculo-1, trozo-1/calculo, procesador]',
       'El tramo 1 de 2 del trozo 1 ya está en la memoria de la GPU. Ha tardado 2,0 µs. [trozo-1/ida/tramo-1, motor-de-ida]',
       'El motor de ida empieza a subir el tramo 2 de 2 del trozo 1. Tardará 1,1 µs en mover 1000 B si nada lo frena. [trozo-1/ida/tramo-2, motor-de-ida]',
       'El procesador pide la copia de vuelta del trozo 1 en el stream 1. La memoria del programa es paginable, así que la llamada no volverá hasta que los datos hayan pasado por los búferes del controlador. [trozo-1/vuelta, procesador]',
@@ -95,7 +95,7 @@ describe('lo que se cuenta mientras corre el programa', () => {
       'El tramo 1 ya está en su búfer. El procesador, que llevaba parado 7,8 µs, vuelve a trabajar. [procesador]',
       'El procesador ha pasado el tramo 1 de 2 del trozo 1, 9,77 KiB, del búfer a la memoria del programa en 1,0 µs. [trozo-1/vuelta, trozo-1/vuelta/tramo-1, procesador]',
       'El procesador ha pasado el tramo 2 de 2 del trozo 1, 1000 B, del búfer a la memoria del programa en 100 ns. Era lo último, y la llamada por fin vuelve. [trozo-1/vuelta, trozo-1/vuelta/tramo-2, procesador]',
-      'Lo que el procesador iba a esperar ya había ocurrido, así que sigue enseguida. [orden-4, procesador]',
+      'Lo que el procesador iba a esperar ya había ocurrido, así que sigue enseguida. [orden-espera-total-0, procesador]',
       'El programa termina a los 15,7 µs. [procesador]',
     ]);
   });
@@ -134,7 +134,7 @@ describe('lo que se cuenta cuando toca algo el lector', () => {
         { tipo: 'esperar' },
       ),
     ).toEqual([
-      'Has metido un `cudaDeviceSynchronize()` en el programa: cuando llegue a él, el procesador no encolará nada más hasta que la GPU acabe todo. [orden-5]',
+      'Has metido un `cudaDeviceSynchronize()` en el programa: cuando llegue a él, el procesador no encolará nada más hasta que la GPU acabe todo. [orden-espera-total-1]',
     ]);
   });
 

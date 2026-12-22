@@ -49,6 +49,22 @@ describe('meter una espera', () => {
   });
 });
 
+describe('meter más de una espera', () => {
+  it('cada una tiene su identificador, y las órdenes que ya había conservan el suyo', () => {
+    const inicio = motor.iniciar(DOS);
+    const una = hacer(inicio, { tipo: 'esperar' }).estado;
+    const dos = hacer(una, { tipo: 'esperar' }).estado;
+    const partes = (estado: EstadoDeEnvios) => motor.examinar(estado, 'procesador')?.partes ?? [];
+    expect(partes(una)).toEqual(['orden-ida-1', 'orden-espera-total-1', ...partes(inicio).slice(1)]);
+    expect(partes(dos)).toEqual([
+      'orden-ida-1',
+      'orden-espera-total-2',
+      'orden-espera-total-1',
+      ...partes(inicio).slice(1),
+    ]);
+  });
+});
+
 describe('dejar que pase el tiempo', () => {
   it('de un tirón se llega al mismo sitio que paso a paso', () => {
     expect(hacer(motor.iniciar(DOS), { tipo: 'terminar' }).estado).toEqual(final(DOS));

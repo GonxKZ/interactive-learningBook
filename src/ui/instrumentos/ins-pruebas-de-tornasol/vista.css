@@ -1,0 +1,293 @@
+@layer componentes {
+  /*
+   * Arriba, los programas, cada uno en su orden. Debajo, la fila en la que sus accesos llegan a la memoria. Un cable
+   * une los dos sitios de cada acceso: donde se cruzan dos de un mismo hilo, uno ha adelantado al otro. Al pie, la
+   * tira, que se tiñe si sale lo que se busca.
+   */
+  .tor {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: 42em;
+    margin-inline: auto;
+    font-size: min(4.2cqi, clamp(0.5625rem, 0.4rem + 1.45cqi, 1rem));
+    line-height: 1.2;
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tor p {
+    margin: 0;
+  }
+
+  .tor :is(.tor-tarjeta, .tor-hueco, .tor-trozo__leido) {
+    font-family: var(--letra-codigo);
+  }
+
+  .tor svg {
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .tor path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* — Los programas ——————————————————————————————————————————————————————— */
+
+  .tor-programas {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    grid-template-rows: 1.5em 1.9em auto;
+  }
+
+  .tor-arcos {
+    position: absolute;
+    inset-block-start: 1.5em;
+    block-size: 1.9em;
+    pointer-events: none;
+  }
+
+  .tor-arcos path {
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+
+  /* El de antes ya ha entrado: la atadura no sujeta a nadie. */
+  .tor-arcos [data-suelta] {
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
+  }
+
+  .tor-hilo {
+    position: relative;
+    display: grid;
+    grid-column: span var(--accesos);
+    grid-row: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    margin-inline: 0.15em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .tor-arcos {
+    z-index: 1;
+  }
+
+  .tor-hilo__nombre {
+    grid-column: 1 / -1;
+    align-self: center;
+    font-weight: var(--peso-fuerte);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .tor-sitio {
+    grid-row: 3;
+    min-inline-size: 0;
+    padding: 0 0.12em 0.35em;
+  }
+
+  .tor-tarjeta,
+  .tor-hueco {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    block-size: 1.9em;
+    word-spacing: -0.35em;
+    white-space: nowrap;
+  }
+
+  .tor-tarjeta {
+    border: 1.5px solid var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+    font-weight: 700;
+  }
+
+  /* Escribir es dejar tinta. */
+  .tor-tarjeta[data-clase='escribe'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .tor-hueco {
+    border: var(--trazo) dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .tor-barrera {
+    position: absolute;
+    inset-block: 1.6em 0.15em;
+    inset-inline-start: calc(100% / var(--accesos));
+    border-inline-start: 0.28em solid var(--acento);
+    translate: -0.14em 0;
+    z-index: 2;
+  }
+
+  .tor-barrera > span {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: -0.14em;
+    padding-inline: 0.25em;
+    background: var(--acento);
+    color: var(--sobre-acento);
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  /* — Los cables —————————————————————————————————————————————————————————— */
+
+  .tor-cables {
+    block-size: 4.2em;
+  }
+
+  .tor-cables path {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.5px;
+  }
+
+  /* El que ha pasado delante de otro de su hilo, con trazo grueso: es el que cruza. */
+  .tor-cables [data-se-adelanta] {
+    stroke: var(--tinta);
+    stroke-width: 3px;
+  }
+
+  .tor-cables [data-ultimo] {
+    stroke: var(--acento);
+  }
+
+  .tor-cables [data-ultimo]:not([data-se-adelanta]) {
+    stroke-width: 2px;
+  }
+
+  .tor-cables [data-propia] {
+    stroke: var(--acento);
+    stroke-width: 2px;
+    stroke-dasharray: 5 4;
+  }
+
+  /* — La fila ————————————————————————————————————————————————————————————— */
+
+  .tor-fila {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    padding-block: 0.25em;
+    border-block: var(--trazo-firme) solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .tor-puesto {
+    display: grid;
+    min-inline-size: 0;
+    min-block-size: 1.9em;
+    padding-inline: 0.27em;
+  }
+
+  .tor-numero {
+    display: grid;
+    place-content: center;
+    border: var(--trazo) dotted var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .tor-lecturas {
+    position: relative;
+    block-size: 2.5em;
+  }
+
+  .tor-fuentes {
+    position: absolute;
+    inset: 0;
+    block-size: 1.3em;
+  }
+
+  .tor-fuentes path {
+    stroke: var(--acento);
+    stroke-width: 2px;
+  }
+
+  .tor-leido {
+    position: absolute;
+    inset-block-start: 1.15em;
+    inset-inline-start: var(--x);
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+
+  .tor-rotulo {
+    color: var(--tinta-secundaria);
+    text-align: center;
+  }
+
+  /* — La tira ————————————————————————————————————————————————————————————— */
+
+  .tor-tira {
+    display: flex;
+    flex-wrap: wrap;
+    margin-block-start: 0.8em;
+  }
+
+  .tor-trozo {
+    display: grid;
+    flex: 1 1 0;
+    justify-items: center;
+    padding-block: 0.25em 0.3em;
+    border: var(--trazo) solid var(--linea-firme);
+    background:
+      linear-gradient(var(--acento) 0 0) 0 100% / 100% 0 no-repeat,
+      var(--papel-elevado);
+    white-space: nowrap;
+  }
+
+  .tor-trozo + .tor-trozo {
+    border-inline-start: 0;
+  }
+
+  .tor-trozo__leido {
+    font-size: 1.15em;
+    word-spacing: -0.3em;
+  }
+
+  .tor-trozo__busca {
+    color: var(--tinta-secundaria);
+  }
+
+  /* El papel se tiñe de abajo arriba. */
+  .tor-trozo[data-tenida] {
+    background-size: 100% 100%;
+  }
+
+  .tor-trozo[data-tenida] > * {
+    color: var(--sobre-acento);
+  }
+
+  .tor-trozo[data-recien][data-tenida] {
+    background-size: 100% calc(var(--llega) * 100%);
+  }
+
+  .tor-trozo[data-recien][data-tenida] > * {
+    color: color-mix(in oklab, var(--sobre-acento) calc(var(--llega) * 100%), var(--tinta));
+  }
+
+  .tor-trozo[data-otro] .tor-trozo__busca {
+    color: var(--tinta);
+    font-weight: 700;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .tor-tira__dicho {
+    flex: 1 0 100%;
+    padding-block-start: 0.35em;
+    text-align: center;
+  }
+
+  .tor-tira__dicho[data-ha-salido] {
+    font-weight: 700;
+  }
+}

@@ -90,7 +90,8 @@ interface Propio {
   readonly medio: MallaArmada | null;
   readonly lejos: MallaArmada | null;
   luces: WebGLTexture | null;
-  edicion: number;
+  /** La última que se ha subido. `null` si no se ha subido ninguna. */
+  edicion: number | null;
   puntos: WebGLBuffer | null;
   letreros: readonly Letrero[];
   mallaPropia: MallaEnGpu | null;
@@ -616,7 +617,8 @@ export class NivelVivo {
     this.vivos.set(solido.id, vivo);
     if (vivo.propio !== null) {
       this.propios.push(vivo);
-      this.refrescarPropio(vivo);
+      // La malla de una hoja ya la ha hecho `crearPropio`.
+      this.refrescarPropio(vivo, solido);
       return;
     }
     const clave = claveDeGrupo(solido);
@@ -658,7 +660,7 @@ export class NivelVivo {
       medio: null,
       lejos: null,
       luces: null,
-      edicion: -1,
+      edicion: null,
       puntos: null,
       letreros: [],
       mallaPropia: null,
@@ -701,7 +703,8 @@ export class NivelVivo {
     const { gl } = this.taller;
     if (solido.forma === 'nube') {
       const edicion = solido.edicion ?? 0;
-      if (edicion !== propio.edicion) {
+      const otroTamano = antes?.forma === 'nube' && antes.puntos.length !== solido.puntos.length;
+      if (edicion !== propio.edicion || otroTamano) {
         propio.edicion = edicion;
         gl.bindBuffer(gl.ARRAY_BUFFER, propio.puntos);
         gl.bufferData(gl.ARRAY_BUFFER, solido.puntos, gl.DYNAMIC_DRAW);
@@ -724,9 +727,9 @@ export class NivelVivo {
     }
     const { copias } = solido;
     if (copias?.luces !== undefined && propio.luces !== null && propio.edicion !== (copias.edicion ?? 0)) {
-      const primera = propio.edicion === -1;
+      const primera = propio.edicion === null;
       propio.edicion = copias.edicion ?? 0;
-      const filas = Math.ceil(copias.luces.length / ANCHO_DE_LUCES);
+      const filas = Math.max(1, Math.ceil(copias.luces.length / ANCHO_DE_LUCES));
       gl.bindTexture(gl.TEXTURE_2D, propio.luces);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       if (primera) gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8, ANCHO_DE_LUCES, filas);

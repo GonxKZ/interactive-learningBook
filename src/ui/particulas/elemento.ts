@@ -57,6 +57,8 @@ const MAXIMO_DE_PIXELES = 16_000_000;
 const ALCANCE_DEL_DEDO = 24;
 /** Lo que se mueve el puntero sin querer al pulsar. */
 const TEMBLOR = 4;
+/** Los milisegundos antes de soltar que cuentan para saber a qué velocidad iba la mano. */
+const RECIENTE = 80;
 
 const CAMPOS = ['x', 'y', 'vx', 'vy'] as const satisfies readonly CampoReal[];
 const esCampo = (texto: string | undefined): texto is CampoReal => CAMPOS.some((campo) => campo === texto);
@@ -69,6 +71,7 @@ const entero = (texto: string | undefined, siNo: number): number => {
 /** Lo que se lleva en la mano: la partícula, con los últimos sitios por los que ha pasado. */
 interface EnLaMano {
   readonly puntero: number;
+  readonly cual: number;
   readonly desde: Punto;
   readonly rastro: readonly { readonly t: number; readonly en: Punto }[];
   readonly movida: boolean;
@@ -226,6 +229,8 @@ class CajaDeParticulas extends HTMLElement {
   #atenderCaja(caja: HTMLElement, signal: AbortSignal): void {
     /** El navegador manda una pulsación al soltar lo que se arrastraba, y esa no es para elegir otra. */
     let arrastrada = false;
+    /** La que había debajo al pulsar. En marcha, al levantar el dedo ya hay otra en ese sitio. */
+    let apuntada: number | null | undefined;
     // Con el dedo solo se lleva la que ya se sigue. Así, pasar la página desde encima de la caja no arrastra nada.
     caja.addEventListener(
       'touchstart',
@@ -244,10 +249,11 @@ class CajaDeParticulas extends HTMLElement {
         if (suceso.button !== 0 || !suceso.isPrimary) return;
         arrastrada = false;
         const en = this.#enElLienzo(suceso);
+        apuntada = this.#masCercana(en);
         const seguida = this.#dondeEstaLaSeguida();
         const encima =
           seguida !== null && Math.hypot(en[0] - seguida[0], en[1] - seguida[1]) <= ALCANCE_DEL_DEDO;
-        const cual = encima && suceso.pointerType === 'touch' ? this.#sesion?.seguida : this.#masCercana(en);
+        const cual = encima && suceso.pointerType === 'touch' ? this.#sesion?.seguida : apuntada;
         if (cual === undefined || cual === null) return;
         if (suceso.pointerType === 'touch' && !encima) return;
         this.#sesion?.seguir(cual);
@@ -256,6 +262,7 @@ class CajaDeParticulas extends HTMLElement {
         caja.setPointerCapture(suceso.pointerId);
         this.#enLaMano = {
           puntero: suceso.pointerId,
+          cual,
           desde: en,
           rastro: [{ t: suceso.timeStamp, en }],
           movida: false,
@@ -269,7 +276,8 @@ class CajaDeParticulas extends HTMLElement {
       (suceso) => {
         // Un toque con el dedo elige al levantarlo, cuando ya se sabe que no era para pasar la página.
         if (arrastrada) return;
-        this.#sesion?.seguir(this.#masCercana(this.#enElLienzo(suceso)));
+        this.#sesion?.seguir(apuntada === undefined ? this.#masCercana(this.#enElLienzo(suceso)) : apuntada);
+        apuntada = undefined;
         this.#mostrar();
       },
       { signal },
@@ -283,12 +291,18 @@ class CajaDeParticulas extends HTMLElement {
           caja.toggleAttribute('data-hay', this.#masCercana(en) !== null);
           return;
         }
+        if (this.#sesion?.seguida !== mano.cual) {
+          // Con el teclado o con otro dedo se ha elegido otra, y la de antes ya está suelta.
+          this.#enLaMano = null;
+          caja.removeAttribute('data-cogida');
+          return;
+        }
         const movida = mano.movida || Math.hypot(en[0] - mano.desde[0], en[1] - mano.desde[1]) > TEMBLOR;
-        const reciente = mano.rastro.filter(({ t }) => suceso.timeStamp - t < 80);
+        const reciente = mano.rastro.filter(({ t }) => suceso.timeStamp - t < RECIENTE);
         this.#enLaMano = { ...mano, movida, rastro: [...reciente, { t: suceso.timeStamp, en }] };
         if (!movida || this.#plano === null) return;
         caja.toggleAttribute('data-cogida', true);
-        this.#sesion?.coger(...aLaCaja(this.#plano, ...en));
+        this.#sesion.coger(...aLaCaja(this.#plano, ...en));
         this.#mostrar();
       },
       { signal },
@@ -300,8 +314,10 @@ class CajaDeParticulas extends HTMLElement {
       caja.removeAttribute('data-cogida');
       if (!mano.movida || this.#plano === null) return;
       arrastrada = true;
-      const [primero] = mano.rastro;
-      const ultimo = mano.rastro.at(-1);
+      // Si la mano se ha parado antes de soltar, no queda nada reciente y la deja quieta.
+      const reciente = mano.rastro.filter(({ t }) => suceso.timeStamp - t < RECIENTE);
+      const [primero] = reciente;
+      const ultimo = reciente.at(-1);
       const segundos =
         primero === undefined || ultimo === undefined ? 0 : (suceso.timeStamp - primero.t) / 1000;
       if (primero === undefined || ultimo === undefined || segundos < 0.01) {
@@ -474,7 +490,8 @@ class CajaDeParticulas extends HTMLElement {
     if (this.#sesion === null) return;
     if (this.#quieto.matches) {
       // Quien prefiere que nada se mueva ve el final de la vuelta, sin el camino.
-      this.#irA(this.#sesion.bufer.paso + PASOS_POR_VUELTA);
+      const { paso } = this.#sesion.bufer;
+      this.#irA(paso >= ULTIMO_PASO ? 0 : paso + PASOS_POR_VUELTA);
       this.#mostrar();
       this.#anunciar();
       return;

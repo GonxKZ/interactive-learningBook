@@ -77,7 +77,7 @@ export interface PaginaDeObra {
   readonly acceso: FichaDeAcceso;
   readonly carpeta: EnlaceDeCarpeta;
   readonly original: { readonly id: IdRecurso; readonly titulo: string } | null;
-  /** Solo existe cuando la obra no es comercial y tiene copia local. */
+  /** Solo si la obra no es comercial y su documento está en la máquina en la que se construye. */
   readonly enlaceLocal: string | null;
   readonly enlaceOficial: string | null;
   readonly formato: string | null;
@@ -169,7 +169,7 @@ function citasDeObra(id: IdRecurso, opciones?: OpcionesDeObra): readonly CitaEnL
 }
 
 export function prepararObra(
-  biblioteca: Pick<Biblioteca, 'recursos' | 'hipergrafo'>,
+  biblioteca: Pick<Biblioteca, 'modo' | 'recursos' | 'hipergrafo'>,
   id: IdRecurso,
   opciones?: OpcionesDeObra,
 ): PaginaDeObra | null {
@@ -199,7 +199,9 @@ export function prepararObra(
       copiaOriginal === undefined || !sePublica(copiaOriginal)
         ? null
         : { id: copiaOriginal.id, titulo: copiaOriginal.titulo },
-    enlaceLocal: enlaceDeArchivo(archivoLocal, dePago, opciones?.base ?? '/'),
+    // En las demás máquinas el documento no está, y el enlace no llevaría a ninguna parte.
+    enlaceLocal:
+      biblioteca.modo === 'completa' ? enlaceDeArchivo(archivoLocal, dePago, opciones?.base ?? '/') : null,
     enlaceOficial: recurso.url.trim() === '' ? null : recurso.url,
     formato: archivoLocal === null ? null : nombreDeFormato(archivoLocal.formato),
     paginas: archivoLocal?.paginas ?? null,

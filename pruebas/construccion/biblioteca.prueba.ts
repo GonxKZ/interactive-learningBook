@@ -1,62 +1,59 @@
 /**
- * La construcción con la biblioteca y sin ella. Aquí solo se mira si sigue adelante y qué cuenta; que cada
- * documento es el suyo se prueba en `src/infrastructure/biblioteca/`.
+ * La construcción con la biblioteca y sin ella. Aquí solo se mira si sigue adelante, qué cuenta y qué
+ * enlaza; que cada documento es el suyo se prueba en `src/infrastructure/biblioteca/`.
  */
-import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { construir, SIN_BIBLIOTECA } from './construir.ts';
+import type { Construccion } from './construir.ts';
 
-const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const CARPETA = join('.cache', 'construccion', 'biblioteca');
+const CAPITULOS = { 'v1/uno.mdx': '## Uno\n\nUn capítulo.' };
+/** Una dirección bajo `/documentos/`, en un enlace o en los datos de un programa de la página. */
+const LLEVA_A_UN_DOCUMENTO = /["'=(]\/documentos\//u;
 
-let temporal = '';
+describe('sin la biblioteca en disco', () => {
+  const nombre = 'sin-biblioteca';
+  const dist = fileURLToPath(new URL(`../../.cache/construccion/${nombre}/dist/`, import.meta.url));
+  let construccion: Construccion;
 
-beforeAll(async () => {
-  temporal = await mkdtemp(join(tmpdir(), 'estratos-biblioteca-'));
-  await rm(join(RAIZ, CARPETA), { recursive: true, force: true });
-  await mkdir(join(RAIZ, CARPETA, 'capitulos/v1'), { recursive: true });
-  await writeFile(join(RAIZ, CARPETA, 'capitulos/v1/uno.mdx'), '## Uno\n\nUn capítulo.');
+  beforeAll(async () => {
+    construccion = await construir(nombre, CAPITULOS, SIN_BIBLIOTECA);
+  }, 120_000);
+
+  it('el libro se construye con la instantánea, y se dice', () => {
+    expect(construccion.bien, construccion.avisos).toBe(true);
+    expect(construccion.registro).toContain('Sin la biblioteca en disco');
+  });
+
+  it('ninguna página lleva a un documento: solo se abren en la máquina que los tiene', async () => {
+    const archivos = await readdir(dist, { recursive: true });
+    const paginas = archivos.filter((archivo) => /\.(?:html|json|js)$/u.test(archivo));
+    // Hay una página por obra. Si faltasen, aquí no se miraría nada.
+    expect(archivos.filter((archivo) => /^biblioteca.+\.html$/u.test(archivo)).length).toBeGreaterThan(1800);
+    const enlazan: string[] = [];
+    for (const pagina of paginas) {
+      if (LLEVA_A_UN_DOCUMENTO.test(await readFile(join(dist, pagina), 'utf8'))) enlazan.push(pagina);
+    }
+    expect(enlazan).toEqual([]);
+  });
 });
 
-afterAll(() => rm(temporal, { recursive: true, force: true }));
+describe('con una biblioteca que no es la del libro', () => {
+  let rota = '';
 
-async function construirCon(biblioteca: string): Promise<{ codigo: number | null; registro: string }> {
-  const opciones = { root: RAIZ, outDir: join(CARPETA, 'dist'), cacheDir: join(CARPETA, 'cache') };
-  const orden = `import { build } from 'astro'; await build(${JSON.stringify(opciones)});`;
-  const proceso = spawn(process.execPath, ['--input-type=module', '--eval', orden], {
-    cwd: RAIZ,
-    env: {
-      PATH: process.env['PATH'],
-      HOME: process.env['HOME'],
-      ASTRO_TELEMETRY_DISABLED: '1',
-      NO_COLOR: '1',
-      ESTRATOS_CAPITULOS: `./${join(CARPETA, 'capitulos')}`,
-      BIBLIOTECA_RAIZ: biblioteca,
-    },
-  });
-  const trozos: string[] = [];
-  for (const flujo of [proceso.stdout, proceso.stderr])
-    flujo.setEncoding('utf8').on('data', (trozo: string) => trozos.push(trozo));
-  const codigo = await new Promise<number | null>((listo, fallo) => {
-    proceso.on('error', fallo).on('close', listo);
-  });
-  return { codigo, registro: trozos.join('') };
-}
-
-describe('la biblioteca al construir', () => {
-  it('si no está, se construye con la instantánea y se dice', async () => {
-    const { codigo, registro } = await construirCon('/no/existe');
-    expect(registro).toContain('Sin la biblioteca en disco');
-    expect(codigo).toBe(0);
+  beforeAll(async () => {
+    rota = await mkdtemp(join(tmpdir(), 'estratos-biblioteca-'));
+    await writeFile(join(rota, 'CATALOGO_MAESTRO.json'), '{}');
   });
 
-  it('si está y no es la del libro, la construcción se detiene y dice por qué', async () => {
-    await writeFile(join(temporal, 'CATALOGO_MAESTRO.json'), '{}');
-    const { codigo, registro } = await construirCon(temporal);
-    expect(codigo).not.toBe(0);
+  afterAll(() => rm(rota, { recursive: true, force: true }));
+
+  it('la construcción se detiene y dice por qué', async () => {
+    const { bien, registro } = await construir('biblioteca-rota', CAPITULOS, { BIBLIOTECA_RAIZ: rota });
+    expect(bien).toBe(false);
     expect(registro).toContain('La biblioteca no se puede abrir');
     expect(registro).toContain('Falta GRAFO_RELACIONAL_Y_CRONOLOGIA.json en la biblioteca.');
   });

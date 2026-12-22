@@ -5,7 +5,7 @@ import { conjuntosDe } from '../comun/cache.ts';
 import type { Registro } from '../comun/riscv/instrucciones.ts';
 import { palabraEn } from '../comun/riscv/memoria.ts';
 import { aNumero } from '../comun/riscv/semantica.ts';
-import { contar, hexadecimal } from '../comun/textos.ts';
+import { contar, hexadecimal, listar } from '../comun/textos.ts';
 import {
   capacidadDelFrente,
   efectoDe,
@@ -20,7 +20,7 @@ import {
   pendientesDe,
 } from './nucleo.ts';
 import { motivoDelAtasco, nombreDeFisico, nombreDeRegistro } from './relato.ts';
-import type { EnVuelo, EstadoDeNucleo, Fuente, Salida } from './tipos.ts';
+import type { Atasco, EnVuelo, EstadoDeNucleo, Fuente, Salida } from './tipos.ts';
 
 const SIN_CACHE = [
   'frente',
@@ -41,8 +41,6 @@ export const raices = ({ cache }: EstadoDeNucleo): readonly string[] =>
 
 const valorEn = (banco: Registro['banco'], valor: number): string =>
   banco === 'x' ? String(valor) : `${String(aNumero(valor))} (${hexadecimal(valor)})`;
-
-const listar = (nombres: readonly string[]): string => nombres.join(nombres.length === 2 ? ' y ' : ', ');
 
 const sencilla = (
   id: string,
@@ -154,7 +152,7 @@ function dondeEsta(estado: EstadoDeNucleo, una: EnVuelo): Pick<PiezaViva, 'padre
   }
 }
 
-const cuando = ({ buscada, renombrada, empieza, acaba }: EnVuelo | Salida): string =>
+const cuando = ({ buscada, renombrada, empieza, acaba }: EnVuelo | Salida, verbo: string): string =>
   [
     `Se buscó en el ciclo ${String(buscada)}`,
     ...(renombrada === null ? [] : [`se renombró en el ${String(renombrada)}`]),
@@ -162,8 +160,8 @@ const cuando = ({ buscada, renombrada, empieza, acaba }: EnVuelo | Salida): stri
       ? []
       : [
           empieza === acaba
-            ? `se ejecutó en el ${String(empieza)}`
-            : `se ejecuta del ${String(empieza)} al ${String(acaba)}`,
+            ? `${verbo} en el ${String(empieza)}`
+            : `${verbo} del ${String(empieza)} al ${String(acaba)}`,
         ]),
   ].join(', ');
 
@@ -174,7 +172,7 @@ function piezaDeInstruccion(estado: EstadoDeNucleo, id: number): PiezaViva | nul
     id: idDeInstruccion(una),
     nombre: `Instrucción ${String(id)}, ${una.texto}`,
     ...dondeEsta(estado, una),
-    explicacion: `Está en la dirección ${hexadecimal(una.pc)} y fue la número ${String(id)} en entrar. ${cuando(una)}.`,
+    explicacion: `Está en la dirección ${hexadecimal(una.pc)} y fue la número ${String(id)} en entrar. ${cuando(una, 'se ejecuta')}.`,
     partes: partesDeInstruccion(una),
   };
 }
@@ -197,7 +195,7 @@ function piezaDeSalida({ salidas }: EstadoDeNucleo, id: number): PiezaViva | nul
     'salida',
     `Instrucción ${String(id)}, ${texto}`,
     valor ?? '',
-    `${cuando(una)} y ${final ?? ''}`,
+    `${cuando(una, 'se ejecutó')} y ${final ?? ''}`,
   );
 }
 
@@ -245,6 +243,16 @@ function piezaDelDestino({ destino, id, texto }: EnVuelo, propia: string): Pieza
 // ---------------------------------------------------------------------------------------------------
 // La entrada y el mapa
 
+/** La pieza que está llena cuando algo no entra. */
+const QUIEN_LO_IMPIDE = {
+  bufer: 'bufer',
+  estaciones: 'estaciones',
+  cargas: 'cola',
+  almacenamientos: 'cola',
+  fisicos: 'fisicos',
+  'nombre-ocupado': 'fisicos',
+} as const satisfies Readonly<Record<Atasco, string>>;
+
 function piezaDelFrente(estado: EstadoDeNucleo): PiezaViva {
   const { enVuelo, configuracion, pc, atasco, parada } = estado;
   const dentro = enVuelo.filter(({ fase }) => fase === 'buscada');
@@ -270,7 +278,7 @@ function piezaDelFrente(estado: EstadoDeNucleo): PiezaViva {
         : [
             {
               tipo: 'espera',
-              hacia: atasco.causa === 'estaciones' ? 'estaciones' : 'bufer',
+              hacia: QUIEN_LO_IMPIDE[atasco.causa],
               explicacion: `La primera no puede pasar: ${motivoDelAtasco(atasco, cabeza)}.`,
             },
           ],
@@ -368,10 +376,27 @@ function piezaDeLosFisicos(estado: EstadoDeNucleo): PiezaViva {
   };
 }
 
-function piezaDelFisico(estado: EstadoDeNucleo, id: string): PiezaViva | null {
-  const fuente = fisicosALaVista(estado).find((cual) => idDeFisico(cual) === id);
-  if (fuente === undefined) return null;
-  const { banco } = fuente.registro;
+/** El nombre que ese registro físico tiene, tuvo o tendrá para las instrucciones que siguen dentro. */
+function nombreQueLleva(
+  { registros, mapa, mapaRetirado, enVuelo }: EstadoDeNucleo,
+  banco: Registro['banco'],
+  fisico: number,
+): Registro | undefined {
+  const esSuyo = (registro: Registro, ...suyos: readonly (number | undefined)[]): boolean =>
+    registro.banco === banco && suyos.includes(fisico);
+  return (
+    registros.find((cual) => esSuyo(cual, mapa[banco][cual.numero], mapaRetirado[banco][cual.numero])) ??
+    enVuelo.find(
+      ({ destino }) => destino !== null && esSuyo(destino.registro, destino.fisico, destino.anterior),
+    )?.destino?.registro
+  );
+}
+
+function piezaDelFisico(estado: EstadoDeNucleo, banco: Registro['banco'], fisico: number): PiezaViva | null {
+  const registro = nombreQueLleva(estado, banco, fisico);
+  if (registro === undefined) return null;
+  const fuente = { registro, fisico };
+  const id = idDeFisico(fuente);
   const { valor, listo } = estado.fisicos[banco][fuente.fisico] ?? { valor: 0, listo: true };
   const nombre = nombreDeRegistro(fuente.registro);
   const productora = quienCalcula(estado, fuente);
@@ -452,6 +477,7 @@ function piezaDeLasEstaciones({ enVuelo, configuracion }: EstadoDeNucleo): Pieza
 
 const NOMBRE_DE_CLASE = {
   entera: 'sumas y comparaciones',
+  desplazamiento: 'desplazamientos',
   multiplicacion: 'multiplicaciones',
   division: 'divisiones',
   carga: 'cargas',
@@ -698,7 +724,7 @@ function piezaDePalabra({ palabras, memoria }: EstadoDeNucleo, id: string): Piez
 // ---------------------------------------------------------------------------------------------------
 // Las cuentas y las que han salido
 
-const dosDecimales = (numero: number): string => numero.toLocaleString('es-ES', { maximumFractionDigits: 2 });
+const DOS_DECIMALES = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
 
 function piezaDeCuentas({ ciclo, cuentas, configuracion }: EstadoDeNucleo): PiezaViva {
   const { retiradas, tiradas, fallos, adelantos, reenvios, fallosDeCache, masEnVuelo } = cuentas;
@@ -715,7 +741,7 @@ function piezaDeCuentas({ ciclo, cuentas, configuracion }: EstadoDeNucleo): Piez
     valor:
       ciclo === 0
         ? 'Sin empezar'
-        : `${contar(retiradas, 'instrucción', 'instrucciones')} en ${contar(ciclo, 'ciclo', 'ciclos')}: ${dosDecimales(retiradas / ciclo)} por ciclo`,
+        : `${contar(retiradas, 'instrucción', 'instrucciones')} en ${contar(ciclo, 'ciclo', 'ciclos')}: ${DOS_DECIMALES.format(retiradas / ciclo)} por ciclo`,
     explicacion: `Este núcleo puede renombrar hasta ${String(configuracion.busca ?? configuracion.anchura)} por ciclo. Lo que falta para llegar se ha perdido esperando.`,
     cifras: [
       cifra('Instrucciones retiradas', retiradas),
@@ -747,11 +773,12 @@ function piezaDeLaSalida({ salidas }: EstadoDeNucleo): PiezaViva {
 
 /** Las que hay de cada clase, que se distinguen por su número, su registro o su dirección. */
 function piezaPorSuNombre(estado: EstadoDeNucleo, id: string): PiezaViva | null {
+  const fisico = /^fis-(x|f)-(0|[1-9]\d*)$/u.exec(id);
+  if (fisico !== null) return piezaDelFisico(estado, fisico[1] === 'x' ? 'x' : 'f', Number(fisico[2]));
   const numerada = /^(inst|rob|cola|puerto)-(0|[1-9]\d*)(?:\/(a|b|destino))?$/u.exec(id);
   if (numerada === null)
     return (
       piezaDelNombre(estado, id) ??
-      piezaDelFisico(estado, id) ??
       piezaDeLibres(estado, id) ??
       piezaDeLinea(estado, id) ??
       piezaDePalabra(estado, id)

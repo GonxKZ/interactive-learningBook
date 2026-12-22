@@ -2,7 +2,7 @@
 import type { Narracion } from '../../nucleo/motor.ts';
 import { nombreDe } from '../comun/riscv/registros.ts';
 import type { Registro } from '../comun/riscv/instrucciones.ts';
-import { contar, contarParada, hexadecimal } from '../comun/textos.ts';
+import { contar, contarParada, hexadecimal, listar } from '../comun/textos.ts';
 import type { AccionDeNucleo, EstadoDeNucleo, Fuente, Nombrada, SucesoDeNucleo, Tapon } from './tipos.ts';
 
 export const nombreDeRegistro = ({ banco, numero }: Registro): string => nombreDe(banco, numero);
@@ -69,7 +69,7 @@ function contarPrevision(suceso: Extract<SucesoDeNucleo, { readonly tipo: 'previ
   const mapa =
     vuelven.length === 0
       ? ''
-      : ` ${vuelven.join(', ')} ${vuelven.length === 1 ? 'vuelve a su registro' : 'vuelven a sus registros'} de antes.`;
+      : ` ${listar(vuelven)} ${vuelven.length === 1 ? 'vuelve a su registro' : 'vuelven a sus registros'} de antes.`;
   const cache =
     huellas === 0
       ? ''

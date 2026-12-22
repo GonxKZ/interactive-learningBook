@@ -20,6 +20,7 @@ const ficha: FichaDeMesa = {
   omite: [
     'Las cargas esperan a que todos los almacenamientos de delante tengan dirección. Los núcleos reales suelen apostar por que no chocan y repiten la carga si se equivocan.',
     'En Zen 4 cada grupo de puertos tiene sus propias estaciones. Aquí solo están separadas las de enteros y las de coma flotante, y por eso una instrucción nunca espera en la cola equivocada.',
+    'En Zen 4 solo dos de las tres cargas de un ciclo pueden ser de coma flotante, y uno de los dos almacenamientos. Aquí no se distinguen.',
     'La búsqueda siempre encuentra la instrucción en su caché y reconoce los saltos a la primera. Un programa grande también espera por ahí.',
     'Las operaciones del procesador x86 que hacen dos cosas a la vez, como sumar un dato de la memoria, y las parejas que el núcleo junta en una.',
   ],

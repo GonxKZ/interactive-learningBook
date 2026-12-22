@@ -61,8 +61,8 @@ export const laQueSeAdelanta: EscenaDeNucleo = {
     explicacion: ([{ estado: suelto }, { estado: enFila }]) =>
       `Acaban ${String(antesQueLaPrimera(suelto).length)}: las que no necesitan nada de ella. En orden no acaba ${antesQueLaPrimera(enFila).length === 0 ? 'ninguna' : String(antesQueLaPrimera(enFila).length)}, porque la suma de \`t1\` está esperando y tapa el paso a las demás. El programa tarda ${ciclos(suelto.ciclo)} en vez de ${String(enFila.ciclo)}, y las cinco se retiran en su orden de siempre.`,
   },
-  horizonte: 30,
-  fotogramas: [3, 6, 16],
+  horizonte: 20,
+  fotogramas: [3, 6, 11],
 };
 
 const DOS_VECES_T0 = lineas(
@@ -97,8 +97,8 @@ export const elMismoNombreDosVeces: EscenaDeNucleo = {
     explicacion: ([{ estado: con }, { estado: sin }]) =>
       `Queda ${String(enteroEn(con, T1))}. Al renombrarse, la suma apuntó el registro físico en el que iba a escribir la división, y eso no cambia aunque el nombre \`t0\` pase a otro. Sin renombrado sale lo mismo, pero \`li t0, 5\` tiene que esperar a que nadie necesite el valor viejo: ${ciclos(sin.ciclo)} en vez de ${String(con.ciclo)}. Entre esas dos instrucciones no viaja ningún dato; solo comparten el nombre.`,
   },
-  horizonte: 40,
-  fotogramas: [3, 5, 16],
+  horizonte: 20,
+  fotogramas: [3, 5, 13],
 };
 
 const VUELTAS = 6;
@@ -141,8 +141,8 @@ export const cadenaOAbanico: EscenaDeNucleo = {
     explicacion: ([{ estado: cadena }, { estado: abanico }]) =>
       `Tarda ${ciclos(cadena.ciclo)} frente a ${String(abanico.ciclo)}. Una suma tarda 3 ciclos en dar su resultado, y en la cadena cada una espera a la anterior. En el abanico hay tres cadenas que no se necesitan entre sí, y por el puerto entra una suma nueva en cada ciclo. El tiempo de una suma no ha cambiado, y salen tres veces más por ciclo. El compilador no hace este cambio con números de coma flotante si no se lo permites, porque sumar en otro orden puede cambiar el redondeo.`,
   },
-  horizonte: 80,
-  fotogramas: [6, 14, 30],
+  horizonte: 60,
+  fotogramas: [6, 14, 52],
 };
 
 const FALLA_LA_DE_EN_MEDIO = lineas('div t0, a0, a1', 'lw t1, 0(zero)', 'li t2, 7', 'add t3, t2, t2');
@@ -161,8 +161,8 @@ export const seRetiraEnOrden: EscenaDeNucleo = {
     explicacion: ([{ estado }]) =>
       `Queda ${String(enteroEn(estado, T2))}, y en \`t0\` queda ${String(enteroEn(estado, T0))}. El 7 llegó a estar en un registro físico, pero \`li\` nunca se retiró. El fallo tampoco se atiende al verlo: espera a que la carga sea la más vieja, en el ciclo ${String(estado.ciclo)}, porque hasta entonces no se sabe si el programa habría llegado a ella. Así lo de delante está hecho entero y lo de detrás no se nota.`,
   },
-  horizonte: 30,
-  fotogramas: [4, 8, 16],
+  horizonte: 15,
+  fotogramas: [4, 6, 8],
 };
 
 const DE_RELLENO = Array.from(
@@ -215,8 +215,8 @@ export const unFalloLargoEnMedio: EscenaDeNucleo = {
     explicacion: ([{ estado: corto }, { estado: largo }]) =>
       `Tarda ${ciclos(largo.ciclo)}, y el otro ${String(corto.ciclo)}. La primera carga no se retira hasta que llega su dato, y detrás de ella no se retira nadie. Con 12 sitios el búfer se llena antes de llegar a la segunda carga, y el núcleo se queda parado aunque le quede trabajo que no depende de nada. Con 32 la segunda sale enseguida y las dos esperas se solapan. Por eso los núcleos rápidos tienen búferes tan grandes: el de Zen 4 tiene 320 sitios.`,
   },
-  horizonte: 60,
-  fotogramas: [4, 9, 20],
+  horizonte: 30,
+  fotogramas: [4, 9, 22],
 };
 
 const GUARDAR_Y_LEER = lineas('div t0, a0, a1', 'sw a0, 0(s0)', 'lw t1, 0(s0)', 'addi t2, t1, 1');
@@ -240,8 +240,8 @@ export const antesDeLlegarALaMemoria: EscenaDeNucleo = {
     explicacion: ([{ estado }]) =>
       `Lee ${String(enteroEn(estado, T1))}. Antes de ir a la memoria, la carga mira la cola, donde \`sw\` ya ha dejado su dirección y su valor. Si leyera 21, el resultado dependería de lo que tarde una división que no tiene nada que ver.`,
   },
-  horizonte: 30,
-  fotogramas: [4, 6, 17],
+  horizonte: 15,
+  fotogramas: [4, 5, 9],
 };
 
 const LEER_SI_CABE = lineas(
@@ -294,7 +294,7 @@ export const loQueSeTira: EscenaDeNucleo = {
     pregunta: '¿Queda algún rastro del secreto cuando el núcleo descubre su error y tira esas instrucciones?',
     opciones: [
       'No, los registros vuelven a estar como antes',
-      'Sí, en qué línea de la memoria se ha quedado en la caché',
+      'Sí: cuál es la línea que se ha quedado en la caché',
     ],
     segun: 'las-dos-historias',
     correcta: ([{ estado: tres }, { estado: cinco }]) =>
@@ -302,8 +302,8 @@ export const loQueSeTira: EscenaDeNucleo = {
     explicacion: ([{ estado: tres }, { estado: cinco }]) =>
       `En los registros no queda nada: \`t2\` vale ${String(enteroEn(tres, T2))} en los dos lados. En la caché hay una línea de más, y no es la misma: la que empieza en ${lugarDe(tres)} si el secreto es 3 y en ${lugarDe(cinco)} si es 5. Quien mida luego cuánto se tarda en leer cada una sabrá cuál es el secreto sin haberlo leído. Es la idea del ataque Spectre, publicado en 2018.`,
   },
-  horizonte: 40,
-  fotogramas: [6, 12, 20],
+  horizonte: 25,
+  fotogramas: [8, 11, 13, 17],
 };
 
 function lugarDe({ huellas }: EstadoDeNucleo): string {
@@ -322,15 +322,18 @@ const sumasEnZen4 = (cuentas: number): string =>
     [],
   );
 
+/** Estas sumas no tocan la memoria, y los tres niveles harían pesar dos megas a cada estado. */
+const ZEN4_SIN_CACHE = { ...NUCLEO_ZEN4, cache: null };
+
 export const enUnZen4: EscenaDeNucleo = {
   id: 'en-un-zen-4',
   titulo: 'Las mismas sumas en un Zen 4',
   invitacion:
     'Un núcleo con las cifras publicadas de Zen 4: renombra seis por ciclo y tiene dos sumadores de coma flotante. Cada vuelta hace seis sumas. A un lado, en una sola cuenta; al otro, en seis. Mira cuánto se llena el búfer en cada uno.',
-  configuracion: { ...NUCLEO_ZEN4, programa: sumasEnZen4(1), registros: SUMANDOS },
+  configuracion: { ...ZEN4_SIN_CACHE, programa: sumasEnZen4(1), registros: SUMANDOS },
   comparar: {
     rotulos: ['Una cuenta', 'Seis cuentas'],
-    configuracion: { ...NUCLEO_ZEN4, programa: sumasEnZen4(SUMAS_DE_ZEN4), registros: SUMANDOS },
+    configuracion: { ...ZEN4_SIN_CACHE, programa: sumasEnZen4(SUMAS_DE_ZEN4), registros: SUMANDOS },
   },
   prediccion: {
     pregunta: '¿Cuántas cuentas separadas hacen falta para que no descansen dos sumadores de 3 ciclos?',
@@ -340,8 +343,8 @@ export const enUnZen4: EscenaDeNucleo = {
     explicacion: ([{ estado: una }, { estado: seis }]) =>
       `Hacen falta ${String(sumasALaVez(seis.configuracion))}: dos sumas nuevas por ciclo durante los 3 que tarda la primera en dar su resultado. Con seis cuentas el programa acaba en ${ciclos(seis.ciclo)} y con una en ${String(una.ciclo)}. Antes de la primera suma hay 13 ciclos que se van en llenar la entrada, y en un bucle de verdad, con miles de vueltas, no se notan.`,
   },
-  horizonte: 200,
-  fotogramas: [14, 24, 40],
+  horizonte: 120,
+  fotogramas: [10, 24, 111],
 };
 
 /** Las sumas que caben en marcha: tantas como sumadores por los ciclos que tarda cada una. */
@@ -377,8 +380,8 @@ export const libre: EscenaDeNucleo = {
     prevision: 'dos-bits',
     cache: CACHE_PEQUENA,
   },
-  horizonte: 120,
-  fotogramas: [5, 12, 30, 40],
+  horizonte: 60,
+  fotogramas: [5, 12, 30, 35],
 };
 
 export const escenas = [

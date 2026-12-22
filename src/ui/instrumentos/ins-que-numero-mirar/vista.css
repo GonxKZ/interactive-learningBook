@@ -31,6 +31,10 @@
     white-space: nowrap;
   }
 
+  .numero .banco__desliza {
+    --contorno: 0px;
+  }
+
   /* — Lo que hay en la memoria, medido a lo largo ———————————————————————————————————————————————— */
 
   .numero-regla {
@@ -214,6 +218,7 @@
 
   .numero-cuentas {
     block-size: calc(4 * 1.45em);
+    scroll-padding-block-start: 1.45em;
     overflow: hidden auto;
     scrollbar-width: none;
   }

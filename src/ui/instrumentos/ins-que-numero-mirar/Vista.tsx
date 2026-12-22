@@ -112,7 +112,7 @@ function Copias({ estado, pieza }: DeEstado) {
           <i key={parte}>{parte + 1}</i>
         ))}
       </p>
-      <div className="numero-ventana" ref={ventana}>
+      <div className="numero-ventana banco__desliza" ref={ventana}>
         <div className="numero-filas">
           {procesos.map(({ n }, fila) => (
             <div
@@ -143,7 +143,12 @@ const CUENTAS = [
 function Cuentas({ estado }: Pick<DeEstado, 'estado'>) {
   const juntas = cuentasJuntas(estado);
   return (
-    <div className="numero-cuentas">
+    <div
+      className="numero-cuentas banco__desliza"
+      role="group"
+      tabIndex={0}
+      aria-label="Las tres cuentas de cada copia"
+    >
       <table>
         <thead>
           <tr>

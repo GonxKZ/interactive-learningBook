@@ -298,8 +298,9 @@ function proponer({ pieza, ancho, alto }: Pedido, ancla: Ancla, rumbo: Rumbo): P
     desde,
     hasta,
     caja: [x0, y0, x0 + ancho, y0 + alto],
-    // Mejor corta, mejor hacia arriba y mejor inclinada que tumbada.
-    fea: Math.abs(lejos) * (lejos < 0 ? 1.4 : 1) + (dy > 0 ? 0.7 : 0) + dx ** 4 * 1.2 + (ancla.peor ?? 0) * 3,
+    // Mejor corta, mejor hacia arriba y mejor inclinada que tumbada. El seno de 180 grados no da cero justo.
+    fea:
+      Math.abs(lejos) * (lejos < 0 ? 1.4 : 1) + (dy > 1e-9 ? 0.7 : 0) + dx ** 4 * 1.2 + (ancla.peor ?? 0) * 3,
   };
 }
 

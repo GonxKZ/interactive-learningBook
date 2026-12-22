@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/mayor",
+  "huella": "dc1e79ce53cd878982a38cd712e85d56fdbed6665a41d1835baa0e2f238f27cb",
+  "huellas": {
+    "manifiesto": "e5cb5401db8e44817441a156d6cd8b2270d60d497c2a190e37f634e7fa31023e",
+    "archivos": [
+      {
+        "nombre": "mayor.c",
+        "huella": "722778452290337afb47ef01b5a5d0a0cb0072476bb042424574ab5d8a2a2863"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:03:23.557Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra mayor.c -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a < b da 1\nmemcmp(&a, &b) < 0 da 0\n",
+      "errores": ""
+    }
+  ]
+}

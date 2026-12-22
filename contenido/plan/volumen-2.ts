@@ -790,7 +790,7 @@ const traducirDirecciones = planificar({
   hiperaristas: ['he-os-virtual-memory-and-isolation'],
   laboratorios: ['lab03'],
   laminas: ['lam-arbol-de-tablas-de-paginas', 'lam-entrada-de-tabla-de-paginas'],
-  instrumentos: ['ins-traductor-de-direcciones'],
+  instrumentos: ['ins-arbol-de-tablas'],
   rayosx: ['rx-escribir-en-solo-lectura'],
   terminos: ['tabla-de-paginas', 'entrada-de-tabla-de-paginas', 'recorrido-de-tablas'],
   fuentes: [
@@ -803,15 +803,18 @@ const traducirDirecciones = planificar({
     '03-guia_curso-2024-mit-61810-l-vm',
     '03-especificacion-2019-arm-mmu-guide-2020',
     '03-especificacion-2025-linux-page-tables',
+    '03-especificacion-2025-kdoc-x86_64_mm_memory_map',
     '03-especificacion-2025-kdoc-x86_64_5level_paging',
     '03-especificacion-2017-intel-5level-wp',
     '03-guia_curso-2005-lwn-4level',
     '03-guia_curso-2017-lwn-5level',
+  ],
+  lecturas: [
     '03-guia_curso-2023-ostep-hw-vm-paging',
     '03-guia_curso-2023-ostep-hw-vm-smalltables',
     '03-libro-2004-gorman-understand',
+    '03-ref-2005-bovet-cesati-understanding-linux-kernel',
   ],
-  lecturas: ['03-ref-2005-bovet-cesati-understanding-linux-kernel'],
 });
 
 const tlb = planificar({

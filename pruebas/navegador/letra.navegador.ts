@@ -161,6 +161,27 @@ test('en cada letra, las cifras de un exponente están a la misma altura', async
   }
 });
 
+test('un exponente en la interfaz no abre el renglón', async ({ page }) => {
+  await page.addStyleTag({ content: await readFile(join(RAIZ, 'src/ui/estilo/tokens.css'), 'utf8') });
+  for (const peso of [400, 700]) {
+    const altos = await page.evaluate(async (peso) => {
+      const alto = (texto: string): number => {
+        const caja = document.createElement('p');
+        caja.style.cssText = `margin: 0; font: ${peso} 100px / normal var(--letra-interfaz)`;
+        caja.textContent = texto;
+        document.body.append(caja);
+        return caja.getBoundingClientRect().height;
+      };
+      const sin = document.createElement('p');
+      sin.style.fontFamily = 'var(--letra-interfaz)';
+      document.body.append(sin);
+      await document.fonts.load(`${peso} 100px ${getComputedStyle(sin).fontFamily}`, '10⁻¹⁷x₀');
+      return [alto('10'), alto('10⁻¹⁷'), alto('x₀')];
+    }, peso);
+    expect(new Set(altos).size, `${peso}: ${altos.join(', ')}`).toBe(1);
+  }
+});
+
 test('Estratos Código: flechas y rayas ocupan una sola columna, igual que las letras', async ({ page }) => {
   const muestras = ['A', '0', ' ', '→', '←', '↑', '↓', '…', '—'] as const;
   const anchos = await page.evaluate(

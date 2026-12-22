@@ -31,8 +31,8 @@ El dato que se copia es lo que tiene luz. Al lado de cada mueble hay una tira de
 
 - **Poner.** Arriba, la ficha entra al final y se marca su ranura. Abajo, la tira sale de su bandeja con todos sus valores encendidos, cruza y entra al final de otra. Después, la última de la bandeja de antes baja a tapar el hueco. Son dos movimientos seguidos, no a la vez: el segundo es el que se olvida.
 - **Quitar.** Arriba, la ficha sale, queda el hueco y lo tapa la última. Abajo, otra mudanza.
-- **Con grupo.** Antes de nada, la entidad cambia su sitio con otra en los tres ficheros a la vez, y la cinta se corre una ficha.
-- **Crear y destruir.** El resguardo vuelve al gancho. El siguiente que nace coge el último que se colgó, con la generación cambiada.
+- **Con grupo.** Al poner, la ficha entra primero al final, como siempre, y después la entidad pasa delante en los tres ficheros a la vez y la cinta se corre una ficha. Al quitar es al revés: antes de nada cambia su sitio con la última de dentro, y luego sale.
+- **Crear y destruir.** Arriba se mueven todas sus fichas a la vez, y abajo, su tira. El resguardo vuelve al gancho. El siguiente que nace coge el último que se colgó, con la generación cambiada.
 - **La consulta.** Un dedo de papel recorre los dos muebles. Arriba, en cada parada, va a mirar la regleta de los demás ficheros: la ranura llena contesta que sí y la vacía, que no. Abajo pasa por las bandejas de su lista sin preguntar nada.
 - **Una ráfaga** no se dibuja cambio a cambio. Se ve cómo queda todo y cuánto han crecido las dos tiras de bytes.
 

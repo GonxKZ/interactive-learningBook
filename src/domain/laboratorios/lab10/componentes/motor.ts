@@ -6,10 +6,10 @@
  * a EnTT y a Flecs, y comprueba que dejan cada cosa en el mismo sitio.
  */
 import type { Motor, Transicion } from '../../nucleo/motor.ts';
-import { ordenar } from './componentes.ts';
-import type { Componente, Movimiento } from './componentes.ts';
+import { ordenar, sumar } from './componentes.ts';
+import type { Componente } from './componentes.ts';
 import { grupoPara, lugarDe, poner, quitar } from './dispersos.ts';
-import type { Dispersos } from './dispersos.ts';
+import type { Dispersos, Hecho } from './dispersos.ts';
 import { crear, destruir, lasVivas, vivaEn } from './entidades.ts';
 import {
   anotar,
@@ -22,7 +22,7 @@ import {
   TODOS,
   unaViva,
 } from './estado.ts';
-import type { Accion, Configuracion, Estado, Orden, Suceso } from './estado.ts';
+import type { Accion, Configuracion, Cuenta, Estado, Orden, Suceso } from './estado.ts';
 import { queToca } from './guion.ts';
 import { describir, narrar } from './palabras.ts';
 import { examinar, piezas } from './piezas.ts';
@@ -86,7 +86,7 @@ function cambiar(estado: Estado, { indice, componente, orden }: Cambio): Paso {
       : [{ tipo: 'en-el-grupo', entra: orden === 'poner', indice, cuantas, bytes: enElGrupo.bytes }];
   const enDispersos: Suceso[] =
     orden === 'poner'
-      ? [{ tipo: 'puesto', indice, componente, lugar }, ...delGrupo]
+      ? [{ tipo: 'puesto', indice, componente, lugar, entra: enElGrupo !== null }, ...delGrupo]
       : [
           ...delGrupo,
           {
@@ -119,6 +119,25 @@ function cambiar(estado: Estado, { indice, componente, orden }: Cambio): Paso {
   };
 }
 
+/** Lo que han hecho los conjuntos con una entidad entera. Si no tenía nada, no hay nada que contar. */
+function contarConjuntos(orden: 'crear' | 'destruir', hechos: readonly Hecho[]): readonly Suceso[] {
+  if (hechos.length === 0) return [];
+  const delGrupo = hechos.flatMap(({ enElGrupo }) => enElGrupo ?? []);
+  return [
+    {
+      tipo: 'en-los-conjuntos',
+      orden,
+      cuantos: hechos.length,
+      bytes: sumar(...hechos.map(({ movimiento }) => movimiento)).bytes,
+      delGrupo: delGrupo.length === 0 ? null : sumar(...delGrupo).bytes,
+    },
+  ];
+}
+
+/** Una orden es un solo cambio: la línea que se toca en dos conjuntos del grupo se cuenta una vez. */
+const anotarTodos = (cuenta: Cuenta, hechos: readonly Hecho[]): Cuenta =>
+  anotar(cuenta, sumar(...hechos.map(({ movimiento }) => movimiento)));
+
 function ponerOQuitar(estado: Estado, cambio: Cambio): Paso {
   const { indice, componente, orden } = cambio;
   const negar = (motivo: 'ya-lo-tiene' | 'no-lo-tiene' | 'no-existe'): Paso => ({
@@ -143,12 +162,12 @@ function nacer(estado: Estado, pedidos: readonly Componente[]): Paso {
   const { entidades: despues, entidad, reciclada } = crear(entidades);
   const { indice, generacion } = entidad;
   const valores: Partial<Record<Componente, number>> = {};
-  const movimientos: Movimiento[] = [];
+  const hechos: Hecho[] = [];
   let { dispersos, escritos } = estado;
   for (const componente of ordenar(pedidos)) {
     valores[componente] = escritos;
     const hecho = poner(dispersos, { indice, componente, valor: escritos }, medidas);
-    movimientos.push(hecho.movimiento);
+    hechos.push(hecho);
     dispersos = hecho.dispersos;
     escritos += 1;
   }
@@ -161,13 +180,14 @@ function nacer(estado: Estado, pedidos: readonly Componente[]): Paso {
       escritos,
       tablas: mudanza.tablas,
       gasto: {
-        dispersos: movimientos.reduce(anotar, gasto.dispersos),
+        dispersos: anotarTodos(gasto.dispersos, hechos),
         tablas: anotar(gasto.tablas, mudanza.movimiento),
       },
       consulta: null,
     },
     sucesos: [
       { tipo: 'nace', indice, generacion: generacionQueVe(estado.configuracion, generacion), reciclada },
+      ...contarConjuntos('crear', hechos),
       ...contarMudanza(indice, estado.tablas, mudanza),
     ],
   };
@@ -179,13 +199,13 @@ function morir(estado: Estado, indice: number): Paso {
     return { estado, sucesos: [{ tipo: 'no-procede', motivo: 'no-existe', indice, componente: null }] };
   }
   const medidas = medidasDe(configuracion);
-  const movimientos: Movimiento[] = [];
+  const hechos: Hecho[] = [];
   let { dispersos } = estado;
   // EnTT pasa por todos los conjuntos que conoce, del último que se creó al primero.
   for (const componente of TODOS.toReversed()) {
     if (lugarDe(dispersos, componente, indice) === null) continue;
     const hecho = quitar(dispersos, { indice, componente }, medidas);
-    movimientos.push(hecho.movimiento);
+    hechos.push(hecho);
     dispersos = hecho.dispersos;
   }
   const mudanza = sacar(estado.tablas, indice, medidas);
@@ -197,7 +217,7 @@ function morir(estado: Estado, indice: number): Paso {
       dispersos,
       tablas: mudanza.tablas,
       gasto: {
-        dispersos: movimientos.reduce(anotar, gasto.dispersos),
+        dispersos: anotarTodos(gasto.dispersos, hechos),
         tablas: anotar(gasto.tablas, mudanza.movimiento),
       },
       consulta: null,
@@ -208,6 +228,7 @@ function morir(estado: Estado, indice: number): Paso {
         indice,
         generacion: generacionQueVe(estado.configuracion, despues.lista[despues.vivas]?.generacion ?? 0),
       },
+      ...contarConjuntos('destruir', hechos),
       ...contarMudanza(indice, estado.tablas, mudanza),
     ],
   };

@@ -128,7 +128,7 @@ function llevarEnElGrupo(
 export interface Hecho {
   readonly dispersos: Dispersos;
   readonly movimiento: Movimiento;
-  /** En qué lugar ha quedado lo que se ha puesto, o de qué lugar se ha quitado. */
+  /** En qué lugar se ha escrito lo que se pone, antes de entrar en el grupo, o de cuál se ha quitado. */
   readonly lugar: number;
   /** La entidad que ha tapado el hueco al quitar. */
   readonly tapa: number | null;
@@ -170,7 +170,7 @@ export function poner(
   return {
     dispersos: { ...dispersos, grupo: { ...grupo, cuantas: grupo.cuantas + 1 } },
     movimiento: sumar(escrito, mirar, movimiento),
-    lugar: grupo.cuantas,
+    lugar,
     tapa: null,
     enElGrupo: movimiento,
   };

@@ -1,5 +1,6 @@
 import type { Escenario, Final, Finales, Mesa } from '../../nucleo/motor.ts';
 import { alcanzables, huecosDe, largo, objetoDe, zonaDeReserva } from './monton.ts';
+import { motorDeTresColores as motor } from './motor.ts';
 import { enCeldas, enumerar, enObjetos } from './textos.ts';
 import type {
   Accion,
@@ -101,6 +102,25 @@ const EN_MAL_MOMENTO: readonly Quien[] = ['recolector', 'recolector', 'programa'
 const enUso = (finales: Finales<Estado>): number =>
   finales.filter(({ estado }) => estado.liberados.some((liberado) => liberado.enUso)).length;
 
+interface Ordenes {
+  readonly todos: number;
+  readonly malos: number;
+}
+
+/** De cuántas maneras se pueden ordenar los pasos de principio a fin, y en cuántas se libera algo en uso. */
+export function ordenes(configuracion: Configuracion): Ordenes {
+  const seguir = (estado: Estado): Ordenes => {
+    const posibles = motor.alternativas?.(estado) ?? [];
+    if (posibles.length === 0) {
+      return { todos: 1, malos: estado.liberados.some((liberado) => liberado.enUso) ? 1 : 0 };
+    }
+    return posibles
+      .map((accion) => seguir(motor.reducir(estado, accion).estado))
+      .reduce((suma, { todos, malos }) => ({ todos: suma.todos + todos, malos: suma.malos + malos }));
+  };
+  return seguir(motor.iniciar(configuracion));
+}
+
 const marcadoSinBarrera: Escena = {
   id: 'marcado-concurrente-sin-barrera',
   titulo: 'Un puntero cambia de sitio mientras se marca',
@@ -121,8 +141,10 @@ const marcadoSinBarrera: Escena = {
       const malos = enUso(finales);
       return malos === 0 ? 0 : malos < finales.length ? 1 : 2;
     },
-    explicacion: (finales) =>
-      `Según quién avance en cada paso hay ${finales.length} finales distintos, y en ${enUso(finales)} el recolector libera \`c\`. Siempre hay un puntero que lleva hasta él, pero el recolector mira cada objeto una sola vez: cuando mira \`b\` todavía no está, y cuando mira \`a\` ya no está.`,
+    explicacion: (finales) => {
+      const { todos, malos } = ordenes(mudanza('ninguna', []));
+      return `Los pasos se pueden ordenar de ${todos} maneras, y ${enUso(finales) === 0 ? 'en ninguna' : `en ${malos}`} el recolector libera \`c\`. Siempre hay un puntero que lleva hasta él, pero el recolector mira cada objeto una sola vez: cuando mira \`b\` todavía no está, y cuando mira \`a\` ya no está.`;
+    },
   },
 };
 
@@ -168,8 +190,10 @@ const barreraSatb: Escena = {
     opciones: ['Sí, si el programa escribe justo cuando no mira nadie', 'No, en ningún orden'],
     segun: 'todas-las-historias',
     correcta: (finales) => (enUso(finales) > 0 ? 0 : 1),
-    explicacion: (finales) =>
-      `Con la barrera hay ${finales.length} finales posibles y se pierde un objeto en uso en ${enUso(finales)}. Para esconder \`c\` hay que borrar el puntero por el que el recolector iba a llegar, y en ese momento la barrera lo pinta de gris.`,
+    explicacion: (finales) => {
+      const { todos, malos } = ordenes(mudanza('borrado', []));
+      return `Con la barrera, los pasos se pueden ordenar de ${todos} maneras, y ${enUso(finales) === 0 ? 'en ninguna' : `en ${malos}`} se pierde un objeto en uso. Para esconder \`c\` hay que borrar el puntero por el que el recolector iba a llegar, y en ese momento la barrera lo pinta de gris.`;
+    },
   },
 };
 

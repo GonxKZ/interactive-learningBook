@@ -36,7 +36,7 @@ export interface Generaciones {
   readonly umbral: number;
   /** Celdas de la generación vieja que cubre cada tarjeta. */
   readonly tarjeta: number;
-  /** Si una escritura en un objeto viejo marca su tarjeta (la barrera de Hölzle). */
+  /** Si una escritura en un objeto viejo marca su tarjeta (el marcado de tarjetas de Wilson). */
   readonly barreraDeTarjetas: boolean;
 }
 
@@ -253,7 +253,7 @@ export interface Estado {
   readonly supervivientes: 0 | 1;
   /** Veces que se ha elegido entre el programa y el recolector cuando podían avanzar los dos. */
   readonly elecciones: number;
-  /** Unidades de trabajo hechas por cada uno: celdas leídas, escritas o copiadas. */
+  /** Trabajo de cada uno: una unidad por celda leída y otra por celda escrita. Copiar una celda son dos. */
   readonly trabajo: Trabajo;
   readonly pausas: readonly Pausa[];
   /** Momento en que empezó la pausa en curso; `null` si el programa no está parado. */
@@ -292,7 +292,12 @@ export type Suceso =
       readonly libres: number;
       readonly mayorHueco: number;
     }
-  | { readonly tipo: 'pide-recoleccion'; readonly porFaltaDeSitio: boolean }
+  | {
+      readonly tipo: 'pide-recoleccion';
+      readonly porFaltaDeSitio: boolean;
+      /** Si al acabar se vuelve a intentar sin que nadie haga nada: el programa sí, el lector no. */
+      readonly reintenta: boolean;
+    }
   | { readonly tipo: 'ya-recolecta' }
   | { readonly tipo: 'espera-al-ciclo' }
   | { readonly tipo: 'sin-memoria'; readonly tamano: number }
@@ -304,7 +309,7 @@ export type Suceso =
       readonly antes: string | null;
     }
   | { readonly tipo: 'apunta'; readonly raiz: string; readonly hacia: string | null }
-  | { readonly tipo: 'usa'; readonly objeto: string }
+  | { readonly tipo: 'usa'; readonly objeto: string; readonly dir: number }
   | { readonly tipo: 'usa-liberado'; readonly objeto: string }
   | { readonly tipo: 'instruccion-imposible'; readonly instruccion: Instruccion; readonly motivo: Motivo }
   | { readonly tipo: 'fin-del-programa' }
@@ -345,7 +350,8 @@ export type Suceso =
     }
   | { readonly tipo: 'blanquea'; readonly objeto: string }
   | { readonly tipo: 'destino'; readonly objeto: string; readonly desde: number; readonly hacia: number }
-  | { readonly tipo: 'corrige-raices'; readonly raices: readonly string[] }
+  /** `apuntan` dice si alguna raíz lleva a algún sitio. */
+  | { readonly tipo: 'corrige-raices'; readonly raices: readonly string[]; readonly apuntan: boolean }
   | { readonly tipo: 'corrige'; readonly objeto: string; readonly campos: readonly number[] }
   | { readonly tipo: 'mueve'; readonly objeto: string; readonly desde: number; readonly hacia: number }
   | {

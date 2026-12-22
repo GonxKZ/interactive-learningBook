@@ -192,6 +192,7 @@ function pedirSitio(estado: Estado, tamano: number, propia: boolean): Paso {
   return de(propia ? con(pausar(pedido), { espera: 'recoleccion-pedida' }) : pedido, sinSitio, {
     tipo: 'pide-recoleccion',
     porFaltaDeSitio: true,
+    reintenta: propia,
   });
 }
 
@@ -224,11 +225,14 @@ function enlazar(
   };
   const conTarjeta = marcarTarjeta(escrito, objeto, campo, destino);
   if (!marcaALaVez(estado)) return de(conTarjeta.estado, enlaza, ...conTarjeta.sucesos);
-  const avisado = avisar(estado, escrito, objeto, viejo, destino);
+  const avisado = avisar(escrito, objeto, viejo, destino);
   return de(avisado.estado, enlaza, ...avisado.sucesos);
 }
 
-/** La barrera de Hölzle: escribir en un objeto viejo ensucia la tarjeta del campo escrito. */
+/**
+ * El marcado de tarjetas de Wilson: escribir en un objeto viejo ensucia la tarjeta de la celda escrita. Lo
+ * cuenta Hölzle, que después lo abarata marcando la del principio del objeto.
+ */
 function marcarTarjeta(estado: Estado, objeto: Objeto, campo: number, destino: Objeto | undefined): Paso {
   const { algoritmo, generaciones } = estado.ajustes;
   if (algoritmo !== 'generacional' || generaciones === undefined) return de(estado);
@@ -249,29 +253,20 @@ function marcarTarjeta(estado: Estado, objeto: Objeto, campo: number, destino: O
 }
 
 /** Lo que hace la barrera del marcado, o lo que pasa cuando no la hay. */
-function avisar(
-  antes: Estado,
-  escrito: Estado,
-  objeto: Objeto,
-  viejo: number | null,
-  destino: Objeto | undefined,
-): Paso {
+function avisar(escrito: Estado, objeto: Objeto, viejo: number | null, destino: Objeto | undefined): Paso {
   const { barrera } = escrito.ajustes;
   if (barrera === 'ninguna') {
     const estado = { ...escrito, sinBarrera: true };
-    const yaPerdidos = escondidos(antes);
-    const perdidos = escondidos(estado).filter((id) => !yaPerdidos.includes(id));
-    if (perdidos.length > 0) return de(estado, { tipo: 'esconde', objetos: perdidos });
     return destino?.color === 'blanco' && objeto.color === 'negro'
       ? de(estado, { tipo: 'a-ciegas', objeto: objeto.id, hacia: destino.id })
       : de(estado);
   }
   const mirado = barrera === 'insercion' ? (destino?.dir ?? null) : viejo;
-  const { estado, pintados } = sombrear(trabajar(escrito, 1), [mirado]);
-  const [pintado] = pintados;
-  return pintado === undefined
-    ? de(estado)
-    : de(trabajar(estado, 1), { tipo: 'barrera', barrera, objeto: pintado });
+  const { estado: pintado, pintados, celdas } = sombrear(escrito, [mirado]);
+  // La de borrado tiene que leer antes lo que va a pisar; la de inserción ya tiene el puntero nuevo.
+  const estado = trabajar(pintado, celdas + (barrera === 'borrado' ? 1 : 0));
+  const [objetivo] = pintados;
+  return objetivo === undefined ? de(estado) : de(estado, { tipo: 'barrera', barrera, objeto: objetivo });
 }
 
 function apuntar(estado: Estado, { raiz, hacia }: Extract<Instruccion, { tipo: 'apuntar' }>): Paso {
@@ -284,11 +279,39 @@ function pedirRecoleccion(estado: Estado): Paso {
   if (estado.recolector.fase !== 'reposo') return de(estado, { tipo: 'ya-recolecta' });
   return de(
     { ...estado, recolector: { ...estado.recolector, pedida: true } },
-    { tipo: 'pide-recoleccion', porFaltaDeSitio: false },
+    { tipo: 'pide-recoleccion', porFaltaDeSitio: false, reintenta: false },
   );
 }
 
+/** Lee una celda del objeto que se nombra. */
+function usar(estado: Estado, id: string): Paso {
+  const dir = objetoDe(estado, id)?.dir;
+  return dir === undefined
+    ? de(estado, { tipo: 'usa-liberado', objeto: id })
+    : de(trabajar(estado, 1), { tipo: 'usa', objeto: id, dir });
+}
+
+/**
+ * Si la instrucción acaba de dejar algo escondido, lo cuenta. Se esconde al escribir un campo y también al
+ * soltar una raíz, así que se mira después de cualquier instrucción.
+ */
+function contarEscondidos(antes: Estado, { estado, sucesos }: Paso): Paso {
+  const yaLoEstaban = escondidos(antes);
+  const objetos = escondidos(estado).filter((id) => !yaLoEstaban.includes(id));
+  if (objetos.length === 0) return { estado, sucesos };
+  return de(estado, ...sucesos.filter(({ tipo }) => tipo !== 'a-ciegas'), { tipo: 'esconde', objetos });
+}
+
 function ejecutar(
+  estado: Estado,
+  instruccion: Instruccion,
+  propia: boolean,
+): { readonly paso: Paso; readonly hecha: boolean } {
+  const { paso, hecha } = ejecutarSinMirar(estado, instruccion, propia);
+  return { paso: contarEscondidos(estado, paso), hecha };
+}
+
+function ejecutarSinMirar(
   estado: Estado,
   instruccion: Instruccion,
   propia: boolean,
@@ -301,7 +324,7 @@ function ejecutar(
     case 'apuntar':
       return { paso: apuntar(estado, instruccion), hecha: true };
     case 'usar':
-      return { paso: de(trabajar(estado, 1), { tipo: 'usa', objeto: instruccion.objeto }), hecha: true };
+      return { paso: usar(estado, instruccion.objeto), hecha: true };
     case 'recolectar':
       return { paso: pedirRecoleccion(estado), hecha: true };
   }

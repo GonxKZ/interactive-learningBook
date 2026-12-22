@@ -43,28 +43,34 @@ La vista es un montaje: una función del estado que da la tira, las solapas (`ob
 
 ## Medidas
 
-**1.440 px** (columna de 1.080):
+La lámina va en una página del libro, no en una columna. En la página grande, el dibujo dispone de unos **516 × 400 px**; la tira del tiempo y la leyenda se reparten el resto. En un teléfono, de unos **310 × 360 px**, y la leyenda pasa a la página siguiente. El alto no cambia de un paso a otro.
 
-- Tira de 64 casillas en dos renglones de 32: 32 px por casilla y 56 px de alto, con el número cada 4 casillas en cifras de 11 px. Con 32 celdas o menos, un renglón.
-- Solapa de 3 celdas: 96 × 84 px en pie. Nombre en 20 px. Muescas de 28 px de ancho con el nombre del campo en 12 px.
-- Alfileres en una franja de 72 px por encima. Los hilos se arquean por encima de la tira con una altura proporcional a su largo, entre 24 y 96 px, y los que van hacia atrás, por debajo.
-- Cola de grises: 72 px a la izquierda. Programa: 264 px a la derecha, con la instrucción siguiente marcada y las que se ejecutan a la vez que el marcado sobre el mismo papel que la pista de arriba del rollo.
-- Rollo del tiempo: 88 px de alto, dos pistas de 28.
+**Página grande (516 × 400), con hasta 40 celdas en un renglón:**
 
-**320 px** (columna de 288):
+- Franja de alfileres: 44 px. Franja de hilos: 96 px. Tira: 516 px de ancho y 72 de alto. Con 32 celdas, cada casilla mide 16 px; con 36, 14.
+- Solapa de 3 celdas: 48 × 56 px en pie, con el nombre en 16 px. Los campos son dos muescas en el borde de arriba, sin rótulo: `izq` y `der` se leen al señalar la solapa, porque a 16 px no caben.
+- Debajo, la cola de grises en una línea de 28 px, con los nombres en el orden en que se mirarán.
+- Rollo del tiempo: 72 px, dos pistas de 24. Los números de celda van cada 4 casillas en cifras de 11 px.
+- Quedan 80 px de aire, que se los queda la franja de hilos cuando hay más de seis.
 
-- Casillas de 18 px, 16 por renglón: 64 celdas en cuatro renglones de 76 px. Una solapa que no cabe en su renglón se parte por la línea de casillas y lleva el mismo nombre en los dos trozos, unidos por una línea de puntos.
-- Solapa de 3 celdas: 54 × 60 px. El nombre queda en 17 px y los campos se tocan en la solapa entera: el primer toque la elige y despliega `izq` y `der` a 44 px de alto.
-- La cola de grises pasa a una línea encima de la tira; el programa, a tres renglones debajo, con la instrucción siguiente en medio.
-- Los hilos entre renglones distintos bajan por el margen izquierdo, uno por canal de 6 px. A partir de seis hilos a la vez, los que no tocan al objeto elegido se quedan en trazo fino.
-- El rollo mide 56 px y se desliza con el dedo dentro de su marco. La página nunca se mueve de lado.
+**Página grande, con más de 40 celdas:** dos renglones de tira. Con 48, 24 casillas de 21 px; con 64, 32 de 16; con 72, 36 de 14. Cada renglón mide 60 px y lleva encima su propia franja de hilos, de 48. Al copiar, los dos renglones son las dos mitades: el calco baja de una a otra. Los hilos entre renglones van por el margen izquierdo, uno por canal de 6 px.
+
+**Teléfono (310 × 360):**
+
+- Casillas de 19 px, 16 por renglón: 32 celdas son dos renglones de 64 px y 64 celdas son cuatro de 52. Una solapa que no cabe en su renglón se parte por la línea de casillas y lleva el mismo nombre en los dos trozos, unidos por una línea de puntos.
+- Alfileres en 36 px. Rollo en 40, que se desliza con el dedo dentro de su marco. La página nunca se mueve de lado.
+- La cola de grises no se dibuja aparte: cada solapa gris lleva en el lomo el número de su turno.
+- El primer toque en una solapa la elige y despliega `izq` y `der` a 44 px de alto por encima de la tira.
+- A partir de seis hilos a la vez, los que no tocan al objeto elegido se quedan en trazo fino.
+
+**Lo que se va a la otra página.** El programa no cabe al lado de la tira y no hace falta: la instrucción que toca ya la dice la leyenda. El listado entero se imprime en la página de enfrente, como cualquier listado del libro, con la línea siguiente señalada en el margen. En un teléfono va en la página anterior. Las escenas que comparan dos historias (`barrera-satb`, `insercion-o-borrado`, `barrido-y-huecos`, `copiar-o-barrer`, `el-orden-de-las-copias`, `los-jovenes-mueren-pronto` y `generaciones-y-cartas`) piden doble página: una historia en cada una, a la misma altura. En un teléfono van una detrás de otra y se comparan pasando la hoja.
 
 ## Sin movimiento, sin JavaScript y en papel
 
-Con movimiento reducido, cada paso cambia el estado sin trayecto y un trazo discontinuo une el sitio de antes con el de ahora. En papel se imprimen los `fotogramas` de cada escena uno debajo de otro, con su narración, y en las comparaciones las dos tiras juntas. Los tres colores se distinguen por la trama, y un objeto escondido lleva la palabra al pie de su solapa.
+Con movimiento reducido, cada paso cambia el estado sin trayecto y un trazo discontinuo une el sitio de antes con el de ahora. En papel se imprimen los `fotogramas` de cada escena uno debajo de otro, con su narración, y en las comparaciones una historia en cada página. Los tres colores se distinguen por la trama, y un objeto escondido lleva la palabra al pie de su solapa.
 
 ## Lo que hay que probar primero
 
-1. Que el gris y el negro se distingan a 320 px y a un metro de la pantalla.
+1. Que el gris y el negro se distingan con casillas de 16 px y a un metro de la pantalla.
 2. Que diez hilos cruzados se sigan con la vista. Si no, se destaca el camino desde las raíces hasta el objeto señalado y los demás bajan a trazo fino.
 3. Que pasar la página, al copiar, se entienda sin leer: es el momento más bonito de la mesa.

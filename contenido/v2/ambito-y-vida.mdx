@@ -136,7 +136,7 @@ Vas a volver a este dibujo varias veces. Toca cualquier barra, franja o flecha y
 
 El <Define id="ambito">ámbito</Define> de un nombre es la parte del texto en la que puedes escribirlo para referirte a lo que nombra. Responde solo a la primera pregunta.
 
-<Epi c="norma">C distingue cuatro clases</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.1" />:
+<Epi c="norma">C distingue cuatro clases</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1" />:
 
 | Ámbito | Qué abarca | Quién lo tiene |
 |---|---|---|
@@ -151,7 +151,7 @@ C++ conserva la idea y añade más lugares donde declarar un nombre, como las cl
 
 <Nota titulo="Una struct y una variable pueden llamarse igual">
 
-C lleva por separado las etiquetas de `goto`, los nombres que van detrás de `struct`, `union` o `enum`, los miembros de cada `struct` y los nombres corrientes <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.3" />. Dos palabras iguales pueden convivir en el mismo bloque si son de listas distintas, porque la posición en la frase ya dice de cuál se habla. Lo verás en <C id="structs-por-dentro">Una struct por dentro</C>.
+C lleva por separado las etiquetas de `goto`, los nombres que van detrás de `struct`, `union` o `enum`, los miembros de cada `struct` y los nombres corrientes <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.3" />. Dos palabras iguales pueden convivir en el mismo bloque si son de listas distintas, porque la posición en la frase ya dice de cuál se habla. Lo verás en <C id="structs-por-dentro">Una struct por dentro</C>.
 
 </Nota>
 
@@ -168,9 +168,9 @@ Vuelve ahora a la palabra *desde*, que en la tabla sale sin más explicación. E
   </Respuesta>
 </Predice>
 
-El ámbito de una variable empieza al terminar de escribir su *declarador*, que es el nombre con los asteriscos, corchetes o paréntesis que lleve pegados <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.1, párr. 7" />. Cuando el compilador llega a la segunda `x` de la línea, ya ha leído el declarador de la nueva, así que las dos `x` de esa línea son la misma.
+El ámbito de una variable empieza al terminar de escribir su *declarador*, que es el nombre con los asteriscos, corchetes o paréntesis que lleve pegados <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1, párr. 7" />. Cuando el compilador llega a la segunda `x` de la línea, ya ha leído el declarador de la nueva, así que las dos `x` de esa línea son la misma.
 
-Leer una variable local que todavía no tiene valor es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que el compilador puede suponer que nunca ocurre y el programa puede hacer cualquier cosa">comportamiento indefinido</T>, tanto en C <F id="07-spec-2024-wg14-c23-n3220" en="anexo J.2, punto 11" /> como en C++ <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.2, párr. 1" />. Cada compilador hace lo que le viene bien. <Epi c="observacion">En esta máquina, GCC 15.2 imprime 0 con y sin optimizar, y Clang 21 optimizando imprime un número distinto en cada ejecución</Epi>:
+Leer una variable local que todavía no tiene valor es <T id="comportamiento-indefinido" adelanto="lo que la norma deja sin definir, de modo que el compilador puede suponer que nunca ocurre y el programa puede hacer cualquier cosa">comportamiento indefinido</T>, tanto en C <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 11" /> como en C++ <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.2, párr. 1" />. Cada compilador hace lo que le viene bien. <Epi c="observacion">En esta máquina, GCC 15.2 imprime 0 con y sin optimizar, y Clang 21 optimizando imprime un número distinto en cada ejecución</Epi>:
 
 <Salida ejemplo="ambito-y-vida/empieza-despues" paso="ejecutar-gcc" />
 
@@ -184,7 +184,7 @@ GCC, con ese mismo `-Wall`, compila este archivo de C sin decir nada, y para que
 
 <Nota titulo="Con constexpr, el ámbito empieza más tarde">
 
-C23 hace una excepción con las variables declaradas con `constexpr` y con las que deducen su tipo con `auto`, cuyo nombre no se puede usar hasta que la definición entera ha terminado, aunque el de fuera ya haya quedado tapado <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.1, párr. 7" />. Por eso `constexpr int x = x;` ni siquiera compila con GCC 15.2 ni con Clang 21.
+C23 hace una excepción con las variables declaradas con `constexpr` y con las que deducen su tipo con `auto`, cuyo nombre no se puede usar hasta que la definición entera ha terminado, aunque el de fuera ya haya quedado tapado <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1, párr. 7" />. Por eso `constexpr int x = x;` ni siquiera compila con GCC 15.2 ni con Clang 21.
 
 </Nota>
 
@@ -204,7 +204,7 @@ En la línea 8 hay dos objetos, los dos vivos, cada uno con su valor. Lo que ha 
 
 Al objeto de fuera no le ha ocurrido nada. Conserva su sitio y su valor, aunque en cuatro líneas no haya un nombre para él. Tampoco está protegido, porque el puntero `exterior` sigue llevando hasta allí y el `+= 100` le llega. Al cerrar la llave, la `x` de siempre vuelve con 101.
 
-La norma de C usa esa misma palabra, *hidden*, y para ella el ámbito de fuera sigue entero aunque el nombre quede tapado <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.1, párr. 4" />. Nosotros seguimos a BCPL y contamos solo las líneas en las que el nombre lleva a ese dato. Así que, en el dibujo de dos ejes, la franja de fuera tendría un hueco de cuatro líneas y la barra del objeto no se cortaría por ninguna parte.
+La norma de C usa esa misma palabra, *hidden*, y para ella el ámbito de fuera sigue entero aunque el nombre quede tapado <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.1, párr. 4" />. Nosotros seguimos a BCPL y contamos solo las líneas en las que el nombre lleva a ese dato. Así que, en el dibujo de dos ejes, la franja de fuera tendría un hueco de cuatro líneas y la barra del objeto no se cortaría por ninguna parte.
 
 <Nota titulo="Pide el aviso">
 
@@ -252,9 +252,9 @@ Hasta aquí, un nombre y lo que nombraba cabían en el mismo archivo. Un program
 
 En BCPL se arreglaba con números. Los trozos de un programa compilados por separado solo podían comunicarse por el *vector global*, una especie de armario de cajones numerados, y en cada trozo había que declarar a mano qué cajón correspondía a cada nombre <F id="05-1967-richards-bcpl-reference-manual-mac-m-352" en="§7.3" />. Quien se equivocaba de número abría el cajón de otro. Dennis Ritchie lo recordaba como una carga para quien programaba, y las versiones posteriores de B, y todas las de C, dejaron ese trabajo al <T id="enlazador" adelanto="el programa que une los archivos ya compilados en un solo ejecutable">enlazador</T>, que une los trozos ya compilados y empareja los nombres por cómo se escriben <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 3" />.
 
-El <Define id="enlace">enlace</Define> de un nombre dice hasta dónde llega ese emparejamiento <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.2" />. Con enlace *externo* llega a todo el programa, y todos los archivos que digan `saldo` hablan del mismo `saldo`. Con enlace *interno* se queda dentro de su unidad de traducción, así que otro archivo puede usar la misma palabra para otra cosa. Y hay nombres *sin enlace*, como los de las variables locales y los parámetros, con los que cada declaración estrena una entidad. C++ añade el enlace de módulo, que solo llega a los archivos del mismo <T id="modulo" adelanto="un grupo de archivos que declara qué ofrece a los demás y qué se guarda">módulo</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.6" />.
+El <Define id="enlace">enlace</Define> de un nombre dice hasta dónde llega ese emparejamiento <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.2" />. Con enlace *externo* llega a todo el programa, y todos los archivos que digan `saldo` hablan del mismo `saldo`. Con enlace *interno* se queda dentro de su unidad de traducción, así que otro archivo puede usar la misma palabra para otra cosa. Y hay nombres *sin enlace*, como los de las variables locales y los parámetros, con los que cada declaración estrena una entidad. C++ añade el enlace de módulo, que solo llega a los archivos del mismo <T id="modulo" adelanto="un grupo de archivos que declara qué ofrece a los demás y qué se guarda">módulo</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.6" />.
 
-Para leer los dos archivos que vienen hay que separar *declarar* de *definir*. `int saldo = 100;` reserva el sitio del objeto, y a eso se le llama *definición*. `extern int saldo;` solo declara. Le dice al compilador que ese objeto existe en alguna parte del programa, casi siempre en otro archivo, y de qué tipo es. Una función escrita sin cuerpo, como `void retirar(int cuanto);`, también es solo una declaración, y no necesita `extern` porque las funciones se tratan como si lo llevaran <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.2, párr. 5" />.
+Para leer los dos archivos que vienen hay que separar *declarar* de *definir*. `int saldo = 100;` reserva el sitio del objeto, y a eso se le llama *definición*. `extern int saldo;` solo declara. Le dice al compilador que ese objeto existe en alguna parte del programa, casi siempre en otro archivo, y de qué tipo es. Una función escrita sin cuerpo, como `void retirar(int cuanto);`, también es solo una declaración, y no necesita `extern` porque las funciones se tratan como si lo llevaran <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.2, párr. 5" />.
 
 En un programa más grande, esas declaraciones se escriben una sola vez en una *cabecera*, `banco.h`, y cada archivo la trae con `#include "banco.h"`, que pega allí su texto antes de compilar (<C id="unidades-de-traduccion">Unidades de traducción</C>). Aquí las hemos dejado a la vista. Fíjate en qué declaraciones llevan `static` y cuáles no.
 
@@ -300,9 +300,9 @@ Si dos archivos definen el mismo nombre con enlace externo, el enlazador tendrí
 
 <Salida ejemplo="ambito-y-vida/dos-archivos" paso="duplicado" />
 
-¿Y si quitas el `extern` de `cajero.c` y dejas `int saldo;`? En C eso es una *definición provisional*, que pasa a ser una definición de verdad si el archivo no trae otra <F id="07-spec-2024-wg14-c23-n3220" en="§6.9.3, párr. 2" />. Vuelve a haber dos, la norma solo admite una en todo el programa <F id="07-spec-2024-wg14-c23-n3220" en="§6.9.1, párr. 5" /> y GCC 15.2 se niega con el mismo mensaje. Con la opción `-fcommon`, en cambio, el enlazador las funde en una y el programa vuelve a imprimir 70 y 99. Es una extensión que la norma recoge en un anexo <F id="07-spec-2024-wg14-c23-n3220" en="anexo J.5.13" />, y el manual de GCC la guarda para el código antiguo <F id="06-2026-gcc-using-gnu-compiler-collection" en="pág. 292, -fcommon" />.
+¿Y si quitas el `extern` de `cajero.c` y dejas `int saldo;`? En C eso es una *definición provisional*, que pasa a ser una definición de verdad si el archivo no trae otra <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.9.3, párr. 2" />. Vuelve a haber dos, la norma solo admite una en todo el programa <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.9.1, párr. 5" /> y GCC 15.2 se niega con el mismo mensaje. Con la opción `-fcommon`, en cambio, el enlazador las funde en una y el programa vuelve a imprimir 70 y 99. Es una extensión que la norma recoge en un anexo <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.5.13" />, y el manual de GCC la guarda para el código antiguo <F id="06-2026-gcc-using-gnu-compiler-collection" en="pág. 292, -fcommon" />.
 
-Esta tabla contesta a la segunda pregunta para las variables y las funciones que no están dentro de una clase. Una de sus filas es solo de C++, donde se puede encerrar un trozo del archivo en un `namespace` sin nombre para que lo de dentro no salga de él. Lo demás que se declara en C, como un `typedef`, la etiqueta de un `struct` o las constantes de un `enum`, no tiene enlace <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.2, párr. 6" />.
+Esta tabla contesta a la segunda pregunta para las variables y las funciones que no están dentro de una clase. Una de sus filas es solo de C++, donde se puede encerrar un trozo del archivo en un `namespace` sin nombre para que lo de dentro no salga de él. Lo demás que se declara en C, como un `typedef`, la etiqueta de un `struct` o las constantes de un `enum`, no tiene enlace <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.2, párr. 6" />.
 
 <Comparativa titulo="Qué enlace recibe cada declaración">
 
@@ -333,7 +333,7 @@ En este programa hay tres `n` declaradas y la duda es a cuál se une la del `ext
 
 <Codigo ejemplo="ambito-y-vida/extern-tras-local" archivo="tres-enes.c" resalta="3,6,8" />
 
-En C, la declaración anterior que se ve es la local, que no tiene enlace, así que a la nueva le toca externo. El mismo nombre acaba en un archivo con los dos enlaces, y eso es comportamiento indefinido <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.2, párr. 4 y 7" />. <Epi c="observacion">GCC 15.2 lo rechaza y Clang 21 lo compila e imprime 7.</Epi> C++ se salta la local, une la `n` de la línea 8 con la de la línea 3 y el programa está bien <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.6, párr. 6" />.
+En C, la declaración anterior que se ve es la local, que no tiene enlace, así que a la nueva le toca externo. El mismo nombre acaba en un archivo con los dos enlaces, y eso es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.2, párr. 4 y 7" />. <Epi c="observacion">GCC 15.2 lo rechaza y Clang 21 lo compila e imprime 7.</Epi> C++ se salta la local, une la `n` de la línea 8 con la de la línea 3 y el programa está bien <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.6, párr. 6" />.
 
 </Nota>
 
@@ -343,7 +343,7 @@ En C++ encontrarás también `extern "C"`, donde *enlace* quiere decir otra cosa
 
 <Desarrolla tema="duraciones" />
 
-La tercera pregunta es desde cuándo y hasta cuándo tiene un objeto sus bytes reservados. La contesta su <Define id="duracion-de-almacenamiento">duración de almacenamiento</Define>, que es lo que más se parece a la extensión de BCPL y que depende de cómo hayas creado el objeto. <Epi c="norma">Hay cuatro</Epi>, las mismas en C y en C++ con otro nombre para la última <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4" /> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.5" />:
+La tercera pregunta es desde cuándo y hasta cuándo tiene un objeto sus bytes reservados. La contesta su <Define id="duracion-de-almacenamiento">duración de almacenamiento</Define>, que es lo que más se parece a la extensión de BCPL y que depende de cómo hayas creado el objeto. <Epi c="norma">Hay cuatro</Epi>, las mismas en C y en C++ con otro nombre para la última <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4" /> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.5" />:
 
 | Duración | Quién la tiene | El sitio se reserva | El sitio se suelta |
 |---|---|---|---|
@@ -354,7 +354,7 @@ La tercera pregunta es desde cuándo y hasta cuándo tiene un objeto sus bytes r
 
 El lenguaje reserva y suelta por su cuenta las tres primeras, y solo la última depende de que tú la pidas y la liberes.
 
-Tres detalles que no caben en la tabla. Un array de longitud variable no reserva su sitio al entrar en el bloque, sino al llegar a su declaración, porque hasta entonces no se sabe cuánto mide <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 7" />. Un texto entre comillas, como `"hola"`, también es un objeto. No tiene nombre y su duración es estática <F id="07-spec-2024-wg14-c23-n3220" en="§6.4.5, párr. 6" />. Y en C, dentro de una función, no basta con `thread_local`. Hay que escribir `static thread_local` o `extern thread_local` <F id="07-spec-2024-wg14-c23-n3220" en="§6.7.2, párr. 3" />.
+Tres detalles que no caben en la tabla. Un array de longitud variable no reserva su sitio al entrar en el bloque, sino al llegar a su declaración, porque hasta entonces no se sabe cuánto mide <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 7" />. Un texto entre comillas, como `"hola"`, también es un objeto. No tiene nombre y su duración es estática <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.5, párr. 6" />. Y en C, dentro de una función, no basta con `thread_local`. Hay que escribir `static thread_local` o `extern thread_local` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.2, párr. 3" />.
 
 <Nota titulo="BCPL llamaba dinámico a lo automático">
 
@@ -368,15 +368,15 @@ Con esto, el generador del principio se arregla con una palabra:
 
 <Salida ejemplo="ambito-y-vida/generador" paso="recuerda" />
 
-`x` se puede usar solo dentro de `azar`, igual que antes, así que la primera respuesta no se mueve. Cambia la tercera. Con `static`, el sitio existe desde antes de `main` hasta el final, y lo que dejas escrito sigue ahí en la llamada siguiente. Y la primera vez vale 1, porque una variable estática se inicializa una sola vez, antes de que el programa arranque <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 3" />. Si no le pones valor inicial, empieza en cero <F id="07-spec-2024-wg14-c23-n3220" en="§6.7.11, párr. 11" />. <Epi c="implementacion">Lo normal es que el compilador la coloque entonces en `.bss`, la sección que el sistema operativo entrega llena de ceros.</Epi> La primera duda que dejó `own` tiene por fin una respuesta escrita.
+`x` se puede usar solo dentro de `azar`, igual que antes, así que la primera respuesta no se mueve. Cambia la tercera. Con `static`, el sitio existe desde antes de `main` hasta el final, y lo que dejas escrito sigue ahí en la llamada siguiente. Y la primera vez vale 1, porque una variable estática se inicializa una sola vez, antes de que el programa arranque <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 3" />. Si no le pones valor inicial, empieza en cero <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 11" />. <Epi c="implementacion">Lo normal es que el compilador la coloque entonces en `.bss`, la sección que el sistema operativo entrega llena de ceros.</Epi> La primera duda que dejó `own` tiene por fin una respuesta escrita.
 
-En C, el valor inicial de una estática tiene que ser una constante, porque hay que saberlo antes de arrancar <F id="07-spec-2024-wg14-c23-n3220" en="§6.7.11, párr. 5" />. C++ admite cualquier expresión. Si es constante, pasa lo mismo que en C <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 2" />. Si no lo es, una `static` local se inicializa la primera vez que la ejecución llega a su declaración, y si llegan dos hilos a la vez, uno espera a que el otro acabe <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.8, párr. 3" />. Cuando hay varias así fuera de las funciones, repartidas en archivos distintos, hace falta saber cuál va antes, y eso se cuenta en <C id="evaluar-al-compilar">Calcular al compilar</C>.
+En C, el valor inicial de una estática tiene que ser una constante, porque hay que saberlo antes de arrancar <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.11, párr. 5" />. C++ admite cualquier expresión. Si es constante, pasa lo mismo que en C <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 2" />. Si no lo es, una `static` local se inicializa la primera vez que la ejecución llega a su declaración, y si llegan dos hilos a la vez, uno espera a que el otro acabe <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.8, párr. 3" />. Cuando hay varias así fuera de las funciones, repartidas en archivos distintos, hace falta saber cuál va antes, y eso se cuenta en <C id="evaluar-al-compilar">Calcular al compilar</C>.
 
 <Instrumento id="ins-texto-y-tiempo" escena="recuerda" />
 
 Compáralo con el dibujo de antes. La franja es la misma. La barra, en cambio, atraviesa la ejecución de punta a punta, también mientras el programa pasa por líneas en las que `x` no se puede nombrar.
 
-Queda una molestia. Para empezar la secuencia en otro punto, y que no salgan siempre los mismos números, habría que darle a `x` otro valor de partida, la *semilla*, pero `x` está encerrada dentro de `azar` y nadie más la alcanza. La norma de C enseña una salida en el ejemplo con el que explica `rand` y `srand` <F id="07-spec-2024-wg14-c23-n3220" en="§7.24.2.2, párr. 5" />, del que hemos tomado las constantes de la cuenta. Es esta misma idea:
+Queda una molestia. Para empezar la secuencia en otro punto, y que no salgan siempre los mismos números, habría que darle a `x` otro valor de partida, la *semilla*, pero `x` está encerrada dentro de `azar` y nadie más la alcanza. La norma de C enseña una salida en el ejemplo con el que explica `rand` y `srand` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.2.2, párr. 5" />, del que hemos tomado las constantes de la cuenta. Es esta misma idea:
 
 <Codigo ejemplo="ambito-y-vida/generador" archivo="comparte.c" region="azar" />
 
@@ -424,7 +424,7 @@ En el punto más hondo hay cuatro objetos vivos y los cuatro se llaman `marca`. 
 
 Con esto se cierra la otra duda que dejó `own`. En una función recursiva, una variable `static` es una sola para todas las llamadas, y si quieres una por llamada basta con quitar la palabra.
 
-Con los hilos también hay varios objetos a la vez bajo un mismo nombre. Cuando dos <T id="hilo">hilos</T> ejecutan la misma función, cada uno tiene su pila y, por tanto, sus propias variables automáticas. Las estáticas las comparten. Por eso, cuando llegaron los hilos, funciones que llevaban años sin dar problemas se volvieron peligrosas. La norma de C advierte de que `rand` no tiene por qué evitar carreras de datos si la llaman dos hilos a la vez <F id="07-spec-2024-wg14-c23-n3220" en="§7.24.2.1, párr. 3" />, y de `strtok`, que trocea un texto y recuerda por dónde iba, dice que continuar desde otro hilo lo que empezó uno es comportamiento indefinido <F id="07-spec-2024-wg14-c23-n3220" en="§7.26.5.9, párr. 2" />.
+Con los hilos también hay varios objetos a la vez bajo un mismo nombre. Cuando dos <T id="hilo">hilos</T> ejecutan la misma función, cada uno tiene su pila y, por tanto, sus propias variables automáticas. Las estáticas las comparten. Por eso, cuando llegaron los hilos, funciones que llevaban años sin dar problemas se volvieron peligrosas. La norma de C advierte de que `rand` no tiene por qué evitar carreras de datos si la llaman dos hilos a la vez <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.2.1, párr. 3" />, y de `strtok`, que trocea un texto y recuerda por dónde iba, dice que continuar desde otro hilo lo que empezó uno es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.5.9, párr. 2" />.
 
 Para casos así existe la duración de hilo. Con `thread_local`, que en C se escribía `_Thread_local` hasta C23, cada hilo tiene su propio objeto bajo el mismo nombre. En este programa, `thrd_create` y `thrd_join` hacen lo que `pthread_create` y `pthread_join`, solo que vienen con la biblioteca de C.
 
@@ -457,7 +457,7 @@ La cuarta pregunta es la que más se confunde con la tercera. Que haya un sitio 
 
 La <Define id="vida-util">vida útil</Define> de un objeto es el intervalo en el que existe con su tipo. Puede estar vivo sin tener todavía un valor que leer. Aquí C y C++ toman caminos distintos.
 
-En C, las dos preguntas tienen la misma respuesta por definición, porque la vida útil es la parte de la ejecución en la que el sitio está garantizado <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. Una variable local vive desde que se entra en su bloque, aunque su declaración esté tres líneas más abajo y nadie le haya dado valor <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 6" />.
+En C, las dos preguntas tienen la misma respuesta por definición, porque la vida útil es la parte de la ejecución en la que el sitio está garantizado <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. Una variable local vive desde que se entra en su bloque, aunque su declaración esté tres líneas más abajo y nadie le haya dado valor <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 6" />.
 
 En C++ se pueden separar. Un objeto empieza a vivir cuando tiene sitio *y además* ha terminado de inicializarse. Deja de vivir cuando se destruye, que en una clase es cuando arranca su <T id="destructor" adelanto="la función que un objeto ejecuta al morir, para dejar las cosas en orden">destructor</T>, o cuando su sitio se suelta o se reutiliza <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 1" />. A un `int x;` sin valor inicial no le queda nada por hacer, así que vive desde su declaración. Leerlo es comportamiento indefinido por otro motivo, porque su valor es indeterminado <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.4, párr. 2" />.
 
@@ -484,7 +484,7 @@ En el dibujo de dos ejes, el almacenamiento es el contorno de la barra y la vida
 
 <Nota titulo="Objetos que mueren con su expresión">
 
-Hay objetos que nadie ha declarado y que desaparecen en cuanto acaba la expresión en la que nacen, los *temporales*. En C salen, por ejemplo, cuando una función devuelve una `struct` que lleva un array dentro <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 8" />. En C++ son mucho más frecuentes, y un nombre puede alargarles la vida. Con `const Faro &atado = Faro{"atado"};`, el faro vive mientras viva la referencia <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 6" />. Sus reglas están en <C id="categorias-de-valor">Categorías de valor</C> y en <C id="mover">Mover un objeto</C>.
+Hay objetos que nadie ha declarado y que desaparecen en cuanto acaba la expresión en la que nacen, los *temporales*. En C salen, por ejemplo, cuando una función devuelve una `struct` que lleva un array dentro <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 8" />. En C++ son mucho más frecuentes, y un nombre puede alargarles la vida. Con `const Faro &atado = Faro{"atado"};`, el faro vive mientras viva la referencia <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.7, párr. 6" />. Sus reglas están en <C id="categorias-de-valor">Categorías de valor</C> y en <C id="mover">Mover un objeto</C>.
 
 </Nota>
 
@@ -524,7 +524,7 @@ Los dos últimos son errores siempre, y vas a verlos ocurrir.
 
 <Codigo ejemplo="ambito-y-vida/colgante" archivo="colgante.c" resalta="5" />
 
-`mala` devuelve la dirección de una variable automática. Al volver, el bloque se cierra y la vida de `x` termina. En la memoria, `p` guarda todavía un número, pero para la norma ese número ya no vale nada. En C, usarlo de cualquier manera, aunque solo sea para copiarlo, es comportamiento indefinido, así que el programa está roto desde `int *p = mala();` <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. C++ es algo menos estricto. Seguir el puntero o pasárselo a `delete` es indefinido, y copiarlo o compararlo depende de la implementación <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.5.1, párr. 4" />.
+`mala` devuelve la dirección de una variable automática. Al volver, el bloque se cierra y la vida de `x` termina. En la memoria, `p` guarda todavía un número, pero para la norma ese número ya no vale nada. En C, usarlo de cualquier manera, aunque solo sea para copiarlo, es comportamiento indefinido, así que el programa está roto desde `int *p = mala();` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. C++ es algo menos estricto. Seguir el puntero o pasárselo a `delete` es indefinido, y copiarlo o compararlo depende de la implementación <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.5.1, párr. 4" />.
 
 `return "hola";`, en cambio, sería correcto, porque ese texto tiene duración estática. Con `char s[] = "hola"; return s;` volverías a caer. Ahí `s` es un array automático con una copia del texto.
 
@@ -556,7 +556,7 @@ Aquí nadie llama a `mala`, nadie escribe el 42 y nadie lee la pila. Como usar u
 
 GCC, por su parte, ha cambiado la dirección por un cero, y su programa se estrella. La dirección 0 no pertenece a ninguna página del proceso, el procesador no la puede traducir y el núcleo del sistema operativo mata el programa en el acto con `SIGSEGV`, que es lo mejor que te podía pasar. <Epi c="observacion">Todo esto es lo que hacen hoy estas versiones, y mañana pueden hacer otra cosa.</Epi>
 
-Los tres resultados son válidos, porque <Epi c="norma">ante un comportamiento indefinido la norma no exige nada</Epi> <F id="07-spec-2024-wg14-c23-n3220" en="§3.5.3" />. Por qué existe un terreno así, y qué gana el compilador con él, es el asunto de <C id="comportamiento-indefinido">Comportamiento indefinido</C>.
+Los tres resultados son válidos, porque <Epi c="norma">ante un comportamiento indefinido la norma no exige nada</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3" />. Por qué existe un terreno así, y qué gana el compilador con él, es el asunto de <C id="comportamiento-indefinido">Comportamiento indefinido</C>.
 
 No hay que fiarse del ojo. AddressSanitizer es una herramienta que vigila cada acceso a memoria y sabe qué bloques han terminado. Se activa al compilar con `-fsanitize=address`, y en <C id="detectores-de-memoria">Detectarlos</C> verás cómo lo consigue:
 
@@ -596,11 +596,11 @@ Los dos vienen de la misma creencia, que lo nombrado dura lo que se ve su nombre
 
 <Diseccion id="dis-static" />
 
-Fuera de las funciones, delante de una variable o de una función, contesta a la segunda pregunta y pone enlace interno. No toca la duración, porque la de una variable de archivo ya es estática sin ella, salvo que lleve `thread_local` <F id="07-spec-2024-wg14-c23-n3220" en="§6.2.4, párr. 3" />. Dentro de una función pasa lo contrario. El nombre no tenía enlace y sigue sin tenerlo, y lo que cambia es la tercera respuesta, de automática a estática.
+Fuera de las funciones, delante de una variable o de una función, contesta a la segunda pregunta y pone enlace interno. No toca la duración, porque la de una variable de archivo ya es estática sin ella, salvo que lleve `thread_local` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 3" />. Dentro de una función pasa lo contrario. El nombre no tenía enlace y sigue sin tenerlo, y lo que cambia es la tercera respuesta, de automática a estática.
 
 El de la clase despista más. Un *miembro* es cada uno de los datos que forman un objeto, y uno marcado con `static` ya no está dentro de ninguno. Hay una sola copia para toda la clase, y dura lo que el programa aunque no crees ni un faro <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.9.3, párr. 1 y 3" />. Es otra vez la tercera pregunta.
 
-El de los corchetes no contesta a ninguna de las cuatro. En `int lados[static 3]`, quien llama se compromete a pasar un puntero a tres elementos como mínimo, y si no lo cumple, el comportamiento es indefinido <F id="07-spec-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 6" />.
+El de los corchetes no contesta a ninguna de las cuatro. En `int lados[static 3]`, quien llama se compromete a pasar un puntero a tres elementos como mínimo, y si no lo cumple, el comportamiento es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 6" />.
 
 Dennis Ritchie, al repasar los defectos de su propio lenguaje, reconoció que C apenas se ocupa de ese nivel intermedio de visibilidad, el de un solo archivo, y que por eso cada proyecto tiene que inventarse sus propias reglas para dividirse en módulos <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 13" />. El enlace de módulo de C++20 es una respuesta a ese hueco, casi treinta años después.
 
@@ -627,7 +627,7 @@ En Python se nota todavía más que los nombres van por un lado y los objetos po
 
 <Salida ejemplo="ambito-y-vida/nombres-en-python" paso="ejecutar" />
 
-La lista sigue entera porque `b` también la señalaba. Y tras el bucle, `i` y `doble` se pueden seguir usando. En Python, el bloque de un `for` no limita el ámbito de nada. Quien viene de C espera un error y encuentra un 2. Cuándo se recupera un objeto al que ya no llega nadie lo decide cada implementación <F id="09-2026-python-datamodel" en="§3.1" />. CPython lleva la cuenta de cuántas referencias tiene cada uno y suele soltarlo en el acto, salvo que varios se señalen en círculo, y entonces esperan al recolector.
+La lista sigue entera porque `b` también la señalaba. Y tras el bucle, `i` y `doble` se pueden seguir usando. En Python, el bloque de un `for` no limita el ámbito de nada. Quien viene de C espera un error y encuentra un 2. Cuándo se recupera un objeto al que ya no llega nadie lo decide cada implementación <F id="08-guide-2026-python-datamodel" en="§3.1" />. CPython lleva la cuenta de cuántas referencias tiene cada uno y suele soltarlo en el acto, salvo que varios se señalen en círculo, y entonces esperan al recolector.
 
 En Java, una variable local desaparece al salir de su bloque, como en C <F id="09-2026-jls27" en="§4.12.3" />, aunque la máquina virtual no hila tan fino y guarda el marco entero hasta que el método termina <F id="09-2026-jvms27" en="§2.6" />. El objeto que señalaba dura más. Vive mientras algún camino lleve hasta él desde un hilo en marcha <F id="09-2026-jls27" en="§12.6.1" />, y después el recolector recupera su sitio cuando le conviene, si le conviene. Es la historia de <C id="recolectar-basura">Saber qué memoria sigue viva</C>.
 
@@ -687,7 +687,7 @@ Devolver la dirección de `copia` es correcto, porque este puntero, a diferencia
 
 <Salida ejemplo="ambito-y-vida/recordar" paso="ejecutar" />
 
-Hay una sola `copia` y los dos punteros llevan a ella, así que la segunda llamada ha cambiado lo que creías tener de la primera. Es la variable que cambia sola de la que hablaba el principio del capítulo. En la biblioteca de C hay funciones con este mismo defecto. La norma avisa de que, al convertir fechas con `asctime` o `localtime`, una llamada puede machacar lo que devolvió la anterior, y ofrece otras acabadas en `_r` que escriben donde tú les digas <F id="07-spec-2024-wg14-c23-n3220" en="§7.29.3, párr. 1 y 2" />.
+Hay una sola `copia` y los dos punteros llevan a ella, así que la segunda llamada ha cambiado lo que creías tener de la primera. Es la variable que cambia sola de la que hablaba el principio del capítulo. En la biblioteca de C hay funciones con este mismo defecto. La norma avisa de que, al convertir fechas con `asctime` o `localtime`, una llamada puede machacar lo que devolvió la anterior, y ofrece otras acabadas en `_r` que escriben donde tú les digas <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.29.3, párr. 1 y 2" />.
 
 ## La memoria dinámica necesita que alguien la libere
 
@@ -837,7 +837,7 @@ En los dos primeros diseños, el ámbito es la función, no hay enlace y lo que 
 
 El diseño 1 falla con dos hilos y con dos recorridos anidados, porque solo hay un estado. El 2 arregla los hilos, pero para anidar hacen falta dos estados en el mismo hilo y ahí hay uno. El 3 funciona en los dos casos, ya que cada recorrido puede tener el suyo.
 
-A cambio, el diseño 3 obliga a escribir un argumento más. Es el que siguen `strtok_r`, de POSIX, y `strtok_s`, del anexo K de C, donde el último argumento apunta a una variable de quien llama y la función guarda en ella por dónde iba <F id="07-spec-2024-wg14-c23-n3220" en="K.3.7.4.1, párr. 4" />. Con los generadores de números al azar pasó lo mismo. En la biblioteca de C++, el generador es un objeto que declaras tú, con su semilla a la vista <F id="07-spec-2023-wg21-cpp23-n4950" en="§28.5.3.4, párr. 2" />.
+A cambio, el diseño 3 obliga a escribir un argumento más. Es el que siguen `strtok_r`, de POSIX, y `strtok_s`, del anexo K de C, donde el último argumento apunta a una variable de quien llama y la función guarda en ella por dónde iba <F id="04-especificacion-2024-wg14-c23-n3220" en="K.3.7.4.1, párr. 4" />. Con los generadores de números al azar pasó lo mismo. En la biblioteca de C++, el generador es un objeto que declaras tú, con su semilla a la vista <F id="07-spec-2023-wg21-cpp23-n4950" en="§28.5.3.4, párr. 2" />.
 
 </Solucion>
 

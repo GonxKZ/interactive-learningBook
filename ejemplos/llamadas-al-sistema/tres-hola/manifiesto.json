@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-al-sistema/tres-hola",
+  "titulo": "Tres maneras de saludar y una sola puerta",
+  "archivos": [
+    "hola.c",
+    "mi_write.s"
+  ],
+  "pasos": [
+    {
+      "id": "strace",
+      "titulo": "Lo que llega al núcleo",
+      "orden": "gcc -std=c23 -Wall -O0 hola.c mi_write.s -o hola && strace -e trace=write ./hola 2>&1 > /dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "write(1"
+        }
+      }
+    },
+    {
+      "id": "glibc",
+      "titulo": "Un write de la biblioteca de C, por dentro",
+      "orden": "gcc -std=c23 -O0 -static hola.c mi_write.s -o hola-estatico && objdump -d --no-show-raw-insn hola-estatico | grep -A 11 '<__write_nocancel>:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "syscall"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

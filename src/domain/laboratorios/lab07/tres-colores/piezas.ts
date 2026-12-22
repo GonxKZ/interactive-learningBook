@@ -17,6 +17,7 @@ import {
 } from './monton.ts';
 import type { Dueno, NombreDeZona, Tramo, Zona } from './monton.ts';
 import {
+  celdasTocadas,
   enCeldas,
   enObjetos,
   escribirInstruccion,
@@ -152,8 +153,11 @@ function significado(estado: Estado, { id, color }: Objeto): string {
     case 'negro':
       return 'El recolector sabe que está vivo y ya ha terminado con él.';
     case 'blanco':
-      return escondidos(estado).includes(id) || estado.recolector.escondidos.includes(id)
-        ? 'El programa todavía llega hasta él, pero el recolector ya no lo va a encontrar.'
+      if (estado.recolector.escondidos.includes(id)) {
+        return 'El programa todavía llega hasta él, pero el recolector ya no lo va a encontrar.';
+      }
+      return escondidos(estado).includes(id)
+        ? 'El programa todavía llega hasta él, pero ningún objeto gris lo hace. Si nadie guarda otro puntero donde el recolector vaya a mirar, lo borrará.'
         : 'El recolector no ha llegado hasta él. Si sigue blanco al acabar, lo liberará.';
   }
 }
@@ -368,7 +372,7 @@ function verBarrera({ ajustes: { algoritmo, barrera, generaciones } }: Estado): 
   return generaciones?.barreraDeTarjetas === true
     ? {
         ...comun,
-        valor: 'De tarjetas (Hölzle)',
+        valor: 'De tarjetas (Wilson)',
         explicacion: 'Escribir un puntero en un objeto viejo ensucia la tarjeta de la celda escrita.',
       }
     : { ...comun, valor: 'Ninguna', explicacion: 'Nadie apunta qué objetos viejos se escriben.' };
@@ -483,7 +487,7 @@ function verTarjeta(estado: Estado, numero: number): PiezaViva | null {
       {
         tipo: 'describe',
         hacia: 'vieja',
-        explicacion: 'Resume en un bit lo que se ha escrito en esas celdas.',
+        explicacion: 'Resume en una sola marca lo que se ha escrito en esas celdas.',
       },
     ],
   };
@@ -504,8 +508,9 @@ function verTiempo({ trabajo, pausas, pausaDesde }: Estado): Resto {
   const mayor = Math.max(0, ...pausas.map(({ desde, hasta }) => hasta - desde));
   return {
     nombre: 'Línea de tiempo',
-    valor: `${enCeldas(trabajo.programa + trabajo.recolector)} tocadas${pausaDesde === null ? '' : ', con el programa parado'}`,
-    explicacion: 'El tiempo se mide en trabajo: cada celda que se lee o se escribe cuenta uno.',
+    valor: `${celdasTocadas(trabajo.programa + trabajo.recolector)}${pausaDesde === null ? '' : ', con el programa parado'}`,
+    explicacion:
+      'El tiempo se mide en trabajo: cada celda que se lee cuenta uno, y cada celda que se escribe, otro. Copiar una celda son dos.',
     cifras: [
       { nombre: 'Trabajo del programa', valor: enCeldas(trabajo.programa), categoria: 'ilustracion' },
       { nombre: 'Trabajo del recolector', valor: enCeldas(trabajo.recolector), categoria: 'ilustracion' },
@@ -556,7 +561,7 @@ function examinarDePrimerNivel(estado: Estado, id: string): Resto | null {
             ingles: 'card table',
             valor: `${estado.tarjetas.filter((sucia) => sucia).length} sucias de ${estado.tarjetas.length}`,
             explicacion:
-              'Un bit por cada trozo de la generación vieja. Evita recorrerla entera para buscar punteros a objetos jóvenes.',
+              'Una marca por cada trozo de la generación vieja. Evita recorrerla entera para buscar punteros a objetos jóvenes. Wilson usaba un bit; con un byte la barrera es más corta, porque no tiene que leer antes de escribir.',
             partes: estado.tarjetas.map((_, lugar) => `tarjeta-${lugar + 1}`),
             relaciones: [],
           }

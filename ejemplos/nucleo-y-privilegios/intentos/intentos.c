@@ -9,7 +9,8 @@
 #include <unistd.h>
 
 void cli(void), sti(void), mandar(void), preguntar(void), contador(void);
-unsigned long apagar_con_popfq(void), acarreo_con_popfq(void), tabla(void);
+unsigned long apagar_con_popfq(void), acarreo_con_popfq(void), subir_iopl(void);
+unsigned long tabla(void), segmentos(void), local(void), tarea(void), estado(void);
 void seguir_con_cs(unsigned long cs);
 
 static const char *intento;
@@ -50,14 +51,19 @@ static void probar(int cual) {
     case 11: intento = "sidt"; sigue_con("la tabla está en", tabla()); break;
     case 12: intento = "abrir /etc/shadow"; devuelve(open("/etc/shadow", O_RDONLY)); break;
     case 13: intento = "abrir /etc/passwd"; devuelve(open("/etc/passwd", O_RDONLY)); break;
-    case 14: intento = "abrir /etc/no-existe"; devuelve(open("/etc/no-existe", O_RDONLY)); break;
+    case 14: intento = "popfq, bits 12 y 13 a uno"; sigue_con("los bits valen", subir_iopl() >> 12 & 3); break;
+    case 15: intento = "sgdt"; sigue_con("la tabla está en", segmentos()); break;
+    case 16: intento = "sldt"; sigue_con("recibe", local()); break;
+    case 17: intento = "str"; sigue_con("recibe", tarea()); break;
+    case 18: intento = "smsw"; sigue_con("recibe", estado()); break;
+    case 19: intento = "abrir /etc/no-existe"; devuelve(open("/etc/no-existe", O_RDONLY)); break;
     }
 }
 
 int main(void) {
     struct sigaction plan = {.sa_sigaction = contar, .sa_flags = SA_SIGINFO};
     sigaction(SIGSEGV, &plan, nullptr);
-    for (int cual = 0; cual < 15; cual++) {
+    for (int cual = 0; cual < 20; cual++) {
         if (fork() == 0) { // cada intento, en un proceso suyo
             probar(cual);
             exit(0);

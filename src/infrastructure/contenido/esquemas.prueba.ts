@@ -43,12 +43,22 @@ test('una pieza cuenta lo que le puede pasar, con su recorrido y su fuente', () 
   expect(lamina.parse(datos)).toEqual(datos);
 });
 
+test('una pieza dice de qué está hecha y qué la sujeta a su vecina', () => {
+  const datos = con({
+    material: 'cobre',
+    union: { a: 'placa', con: 'soldadura', explicacion: 'Por el estaño pasa la corriente.' },
+  });
+  expect(lamina.parse(datos)).toEqual(datos);
+});
+
 test.each([
   ['una cabida sin nada', { cabida: [] }],
   ['una cabida sin nombre', { cabida: [{ cuantos: 8 }] }],
   ['un sitio en decimal y entre comillas', { ocupa: { regla: 'bits', desde: '6', hasta: 11 } }],
   ['un trozo sin final', { ocupa: { regla: 'bits', desde: 6 } }],
   ['un caso que no dice qué pasa', { casos: [{ cuando: 'Está llena' }] }],
+  ['un material que no hay', { material: 'mithril' }],
+  ['una unión que no hay', { union: { a: 'placa', con: 'chicle', explicacion: 'Se pega.' } }],
   ['un campo que no existe', { capacidad: 8 }],
 ])('rechaza %s', (_, campos) => {
   const datos = con({});

@@ -112,6 +112,19 @@ ocupa: { regla: 'bits de la dirección', desde: 6, hasta: 11 },
 
 Las direcciones de memoria van en hexadecimal y entre comillas: `desde: '0x7ffff7fc1000'`. Un número así de grande perdería cifras si se escribiera sin ellas.
 
+### Lo que se coge con las manos
+
+Al desmontar una lámina en el papel, el dibujo tiene que saber de qué es cada pieza y qué la sujeta:
+
+```ts
+material: 'cobre',
+union: { a: 'placa', con: 'soldadura', explicacion: 'Por el estaño pasa la corriente.' },
+```
+
+`material` se pone en la pieza de fuera y vale para las de dentro mientras no digan otro. Los que hay están en `src/domain/montaje/montaje.ts`. Si nadie dice ninguno, es de papel, que es lo que toca para una idea o una estructura de datos.
+
+`union` lleva a su madre o a una hermana. Las clases están en `src/domain/anatomia/union.ts`. La explicación se lee en el momento de separarlas, así que cuenta qué pasa por ahí o por qué hace falta. De las uniones sale el orden en que se desmonta: antes lo que no sujeta a nadie. Las partes de un chip son un solo cristal. No les pongas unión, y di en `omite` que se separan solo para verlas.
+
 ## Las relaciones
 
 ```ts
@@ -162,6 +175,7 @@ La construcción se para, y dice por qué, si:
 - un trozo se sale del de su madre, o pisa el de una hermana en la misma regla;
 - no hay recorridos, o alguno pasa por una pieza que no existe;
 - un caso está repetido, a medio escribir o pide un recorrido que no existe;
+- una unión lleva a una pieza que no es su madre ni su hermana, se cierra en círculo o usa papel para coger lo que no lo es;
 - `abre` lleva a una lámina que no existe, que es mayor o que acaba volviendo a esta.
 
 Con dibujo se comprueba además que estén todas las piezas, que cada una esté dentro de su madre y que ningún rótulo pise a otro. Luego `pruebas/navegador/laminas.navegador.ts` abre la lámina en Chrome, elige cada pieza, entra en cada una y da cada paso, en seis anchos y en los dos temas.

@@ -13,6 +13,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
 import type { Matiz, Relacion } from '#dominio/anatomia/relacion.ts';
 import { TIPOS_DE_RELACION } from '#dominio/anatomia/relacion.ts';
+import { UNIONES } from '#dominio/anatomia/union.ts';
 import { BLOQUES, CARPETAS, LABORATORIOS, MITOS, VOLUMENES } from '#dominio/compartido/identificadores.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
 import type { PlanDeCapitulo, PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
@@ -22,6 +23,7 @@ import type { Ecuacion, Simbolo } from '#dominio/explicaciones/ecuacion.ts';
 import type { Secuencia } from '#dominio/explicaciones/secuencia.ts';
 import type { FichaDeMesa, Laboratorio, MesaRegistrada } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mito } from '#dominio/mitos/mito.ts';
+import { MATERIALES } from '#dominio/montaje/montaje.ts';
 import { LENGUAJES_COMPARADOS, VINCULOS_ENTRE_TERMINOS } from '#dominio/ontologia/termino.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
 import { exacto } from './exacto.ts';
@@ -170,6 +172,8 @@ const pieza: z.ZodType<Pieza> = exacto<Pieza>()(
     cabida: opcional(z.tuple([cuantos], cuantos)),
     ocupa: opcional(z.strictObject({ regla: texto, desde: lugar, hasta: lugar })),
     casos: opcional(z.array(caso)),
+    material: opcional(z.enum(MATERIALES)),
+    union: opcional(z.strictObject({ a: texto, con: z.enum(UNIONES), explicacion: texto })),
   }),
 );
 

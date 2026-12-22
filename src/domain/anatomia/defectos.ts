@@ -6,6 +6,7 @@
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { Anatomia, Lugar, Pieza, Recorrido, Tramo } from './anatomia.ts';
+import { defectosDeUniones } from './desmontar.ts';
 import { LECTURAS } from './relacion.ts';
 import type { Relacion } from './relacion.ts';
 
@@ -21,6 +22,7 @@ export function defectosDeAnatomia(anatomia: Anatomia): readonly string[] {
     ...defectosDeMedidas(anatomia.piezas, porId),
     ...defectosDeRelaciones(anatomia, porId),
     ...defectosDeRecorridos(anatomia.recorridos, porId),
+    ...defectosDeUniones(anatomia),
   ];
 }
 

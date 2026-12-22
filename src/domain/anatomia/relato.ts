@@ -12,6 +12,7 @@
 import type { Cita, IdPieza } from '../compartido/identificadores.ts';
 import type { Anatomia, Caso, Cifra, IndiceDeAnatomia, Pieza, Vinculo } from './anatomia.ts';
 import { LECTURAS } from './relacion.ts';
+import { LECTURAS_DE_UNION } from './union.ts';
 
 export interface Apartado {
   /** El primero no lo lleva. */
@@ -95,6 +96,13 @@ function deUnVinculo({ relacion, otra, lamina, sentido }: Vinculo, indice: Indic
   return `${verbo} ${nombre}. ${conPunto(relacion.explicacion)}${citar(relacion.cita)}`;
 }
 
+function deSuUnion({ union }: Pieza, indice: IndiceDeAnatomia): readonly string[] {
+  const vecina = union === undefined ? null : indice.pieza(union.a);
+  if (union === undefined || vecina === null) return [];
+  const nombre = `[${sinMarcas(vecina.nombre)}](${vecina.id})`;
+  return [`${LECTURAS_DE_UNION[union.con]} ${nombre}. ${conPunto(union.explicacion)}`];
+}
+
 /** El relato de una pieza, compuesto con lo que dicen sus datos. */
 export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia): Relato {
   const { id, queEs, porQue, familia, detalle = [], casos = [], cifras = [], sinElla, cita } = pieza;
@@ -109,10 +117,10 @@ export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia): Relato {
       { parrafos: [`${queEs}${citar(cita)}`, ...iguales] },
       ...apartado('Por qué está', [porQue, ...detalle]),
       ...apartado('Según lo que pase', casos.map(deUnCaso)),
-      ...apartado(
-        'Con qué está unida',
-        indice.vinculos(id).map((vinculo) => deUnVinculo(vinculo, indice)),
-      ),
+      ...apartado('Con qué está unida', [
+        ...deSuUnion(pieza, indice),
+        ...indice.vinculos(id).map((vinculo) => deUnVinculo(vinculo, indice)),
+      ]),
       ...apartado('En cifras', cifras.map(deUnaCifra)),
       ...apartado('Si faltara', sinElla === undefined ? [] : [sinElla]),
     ],

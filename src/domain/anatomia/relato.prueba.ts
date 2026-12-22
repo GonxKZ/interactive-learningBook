@@ -54,6 +54,15 @@ it('destinosDe reúne a dónde se puede ir desde un relato', () => {
 });
 
 describe('relatoDe', () => {
+  it('de una unión con una pieza que no existe no dice nada', () => {
+    const suelta = pieza('suelta', null, { union: { a: 'nadie', con: 'hilo', explicacion: 'Se pierde.' } });
+    const { apartados } = relatoDe(
+      suelta,
+      indexarAnatomia({ piezas: [suelta], relaciones: [], recorridos: [] }),
+    );
+    expect(apartados.map(({ titulo }) => titulo)).not.toContain('Con qué está unida');
+  });
+
   const cita = { recurso: 'la-guia', lugar: '§2, p. 3' };
   const cola = pieza('cola', null, {
     nombre: 'La cola, `rob`',
@@ -70,6 +79,7 @@ describe('relatoDe', () => {
       { nombre: 'Ancho', valor: '6', categoria: 'implementacion' },
     ],
     sinElla: 'Habría que parar.',
+    union: { a: 'nucleo', con: 'encaje', explicacion: 'Así no se mueve' },
     cita,
   });
   const anatomia: Anatomia = {
@@ -109,6 +119,7 @@ describe('relatoDe', () => {
         {
           titulo: 'Con qué está unida',
           parrafos: [
+            'Encaja en [nucleo](nucleo). Así no se mueve.',
             'Entrega datos a [nucleo](nucleo). Le da trabajo.{la-guia §2, p. 3}',
             'Obedece a [nucleo](nucleo). nucleo y cola.',
             'cola y nucleo.',

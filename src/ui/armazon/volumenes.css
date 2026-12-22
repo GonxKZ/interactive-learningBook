@@ -1,14 +1,36 @@
-/* Los índices del libro: el de los ocho volúmenes y el de los capítulos de cada uno. */
+/*
+ * Las páginas de una sola tira, sin hojas que pasar: las de mitos y la del glosario. Las que usan
+ * `Libro.astro` no lo necesitan. El color y la trama de cada volumen no están aquí: los da `data-volumen`.
+ */
 @layer armazon {
+  body {
+    --margen-pagina: clamp(var(--e4), 4vw, var(--e7));
+  }
+
+  main:focus {
+    outline: 0;
+  }
+
+  .volver {
+    display: flex;
+    gap: var(--e5);
+    box-sizing: border-box;
+    max-inline-size: 60rem;
+    margin-inline: auto;
+    padding: var(--e3) var(--margen-pagina) 0;
+  }
+
+  .volver a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: inherit;
+  }
+
   .hoja {
     max-inline-size: 60rem;
     margin-inline: auto;
     padding: var(--e7) var(--margen-pagina) var(--e9);
-  }
-
-  /* La barra se alinea con la columna de estas páginas, más estrecha que la de lectura. */
-  .armazon:has(.hoja) {
-    --ancho-pagina: 60rem;
   }
 
   .portadilla .numero {
@@ -153,6 +175,10 @@
   }
 
   @media print {
+    .volver {
+      display: none;
+    }
+
     .hoja {
       padding: 0;
     }

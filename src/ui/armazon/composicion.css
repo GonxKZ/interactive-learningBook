@@ -622,6 +622,61 @@
     clear: both;
   }
 
+  /*
+   * Una solapa cerrada va entera en una página. Solo tapa el principio de lo que guarda, porque una respuesta
+   * larga dejaría páginas llenas de papel: el resto sale debajo al levantarla. El rótulo y ese principio van
+   * juntos también abierta, y así empieza en el mismo sitio y la página que se lee no se mueve.
+   */
+  @media not print {
+    .paginas .ed-solapa:is(:not([open]), [data-corta]) {
+      break-inside: avoid;
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo {
+      max-block-size: calc(var(--caja-alto) - 3.5rem);
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo:nth-child(n + 2) {
+      display: none;
+    }
+
+    /* Con más debajo, el papel acaba en el primer tramo, y ahí lleva la esquina doblada. */
+    .paginas .ed-tramo:first-child:not(:last-child) .ed-pliegue:not(:has(.ed-pliegue))::before {
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - var(--esquina)),
+        calc(100% - var(--esquina)) 100%,
+        0 100%
+      );
+    }
+
+    .paginas .ed-solapa:not([open]) .ed-tramo:first-child:not(:last-child) .ed-hoja::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0 auto;
+      inline-size: var(--esquina);
+      block-size: var(--esquina);
+      background: linear-gradient(
+        135deg,
+        color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 4%),
+        color-mix(in oklch, var(--papel-de-solapa), var(--tinta) 22%) 50%
+      );
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    /* Lo que no cabía bajo el papel aparece mientras se levanta. */
+    @media (prefers-reduced-motion: no-preference) {
+      .paginas .ed-tramo:nth-child(n + 2) {
+        transition: opacity var(--levantar);
+
+        @starting-style {
+          opacity: 0;
+        }
+      }
+    }
+  }
+
   /* Una pregunta de libro: sus respuestas son a), b) y c), y se responde señalando una. */
   .paginas .ed-predice {
     margin-block: var(--renglon);
@@ -723,6 +778,11 @@
     background: none;
     color: var(--acento);
     font: italic 0.94em var(--letra-prosa);
+  }
+
+  /* En una línea de texto, un botón no puede pedir que la tabla vaya con él. */
+  .paginas .ed-comparativa-diferencias:not([hidden]) {
+    display: block;
   }
 
   .paginas .ed-comparativa-diferencias[aria-pressed='true'] {

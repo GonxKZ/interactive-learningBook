@@ -123,16 +123,17 @@ export class DiseccionViva extends HTMLElement {
       trozo.setAttribute('aria-selected', 'false');
       // Su nombre y su código: quien maneja la página por voz dice lo que ve escrito.
       const nombre = nota?.querySelector('[data-nombre]')?.textContent.trim() ?? '';
-      // La que empieza o acaba a mitad de una línea está escrita en varios trozos.
-      const sigue = this.#marcasDe(trozo.dataset['pieza'] ?? '').filter(({ dataset }) => 'sigue' in dataset);
-      const codigo = [trozo, ...sigue]
-        .map(({ textContent }) => textContent)
-        .join(' ')
-        .trim()
-        .replace(/\s+/gu, ' ');
+      const codigo = trozo.textContent.trim().replace(/\s+/gu, ' ');
       trozo.setAttribute('aria-label', nombre.includes(codigo) ? nombre : `${nombre}: ${codigo}`);
-      const queEs = nota?.querySelector('[data-que-es]')?.id;
-      if (queEs !== undefined && queEs !== '') trozo.setAttribute('aria-describedby', queEs);
+      const queEs = nota?.querySelector('[data-que-es]')?.id ?? '';
+      // La que empieza a mitad de una línea y acaba en otra está escrita en varios trozos. El nombre lleva el que se
+      // toca, y el resto se oye detrás, antes de lo que es.
+      const sigue = this.#marcasDe(trozo.dataset['pieza'] ?? '').filter(({ dataset }) => 'sigue' in dataset);
+      if (queEs !== '') {
+        for (const [i, trozoQueSigue] of sigue.entries())
+          trozoQueSigue.id = `${queEs}-sigue-${String(i + 1)}`;
+        trozo.setAttribute('aria-describedby', [...sigue.map(({ id }) => id), queEs].join(' '));
+      }
       if (trozo.dataset['conPartes'] !== undefined) trozo.firstElementChild?.setAttribute('role', 'group');
       trozo.tabIndex = -1;
     }

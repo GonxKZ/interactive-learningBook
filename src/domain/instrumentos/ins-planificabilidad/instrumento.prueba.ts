@@ -70,6 +70,7 @@ describe('las preguntas de las escenas', () => {
 
   it('la más frecuente paga con el plazo más cercano lo que gana la otra', () => {
     const [rm, edf] = finales('dos-reglas');
+    if (edf === undefined) throw new Error('la escena no compara dos reglas');
     const { opcion, explicacion } = contestar('dos-reglas', rm, edf);
     expect(opcion).toBe('4 ms');
     expect(explicacion).toMatch(/^Tarda 4\. /u);

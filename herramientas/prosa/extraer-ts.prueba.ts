@@ -1,6 +1,6 @@
 import type { Bloque, Documento } from '#dominio/prosa/documento.ts';
 import { describe, expect, it } from 'vitest';
-import { extraerJsonl, extraerTs, terminosDe } from './extraer-ts.ts';
+import { extraerJson, extraerJsonl, extraerTextos, extraerTs, terminosDe } from './extraer-ts.ts';
 
 const leer = (fuente: string): Documento => extraerTs(fuente, 'datos.ts');
 const textoDe = (bloque: Bloque): string => bloque.piezas.map((pieza) => pieza.texto).join('');
@@ -118,6 +118,98 @@ describe('datos escritos en TypeScript', () => {
     const [comentario] = leer(fuente).comentarios;
     expect(comentario?.texto).toBe(' prosa-permite triada: cita ');
     expect(comentario?.alcance).toEqual({ inicio: fuente.indexOf("'Uno"), fin: fuente.indexOf(", 'Otro") });
+  });
+});
+
+describe('textos de un laboratorio o de un instrumento', () => {
+  const FUENTE = [
+    "import type { Estado } from '#dominio/laboratorios/lab02/estado.ts';",
+    'const cuenta = (n: number): string => `Quedan ${numero(n)} trozos de **${kib(n)}** libres`;',
+    'function describir(orden: Orden): string {',
+    "  if (orden.tipo === 'cargar') return 'El sistema carga el programa';",
+    '  // prosa-permite resumen: lo dice así el lector',
+    "  return 'En resumen, acaba';",
+    '}',
+    'const escena = {',
+    "  id: 'sin-limite',",
+    "  titulo: 'La máquina sin el límite',",
+    '  explicacion: ({ limite }) => `El límite es ${limite}`,',
+    "  valor: '4.096',",
+    "  texto: 'extern int *p;\\nextern int *q;',",
+    "  codigo: 'struct S { int n; }',",
+    '};',
+  ].join('\n');
+
+  it('lee toda cadena que sea una frase o un número, y deja los identificadores, las rutas y el código', () => {
+    const leido = extraerTextos(FUENTE, 'textos.ts');
+    expect(resumen(leido).filter((texto) => !texto.includes('#dominio'))).toEqual([
+      'dato | Quedan ${…} trozos de ${…} libres',
+      'dato | El sistema carga el programa',
+      'dato | En resumen, acaba',
+      'titulo | La máquina sin el límite',
+      'dato | El límite es ${…}',
+      'dato | 4.096',
+    ]);
+    comprobarPosiciones(FUENTE, leido);
+  });
+
+  it('un hueco cuenta como código, está en su sitio y conserva la negrita que lo rodea', () => {
+    const [bloque] = extraerTextos(FUENTE, 'textos.ts').bloques.filter((leido) =>
+      textoDe(leido).includes('Quedan'),
+    );
+    const huecos = bloque?.piezas.filter(({ clase }) => clase === 'codigo') ?? [];
+    expect(huecos.map(({ inicio }) => FUENTE.slice(inicio, inicio + 6))).toEqual(['${nume', '${kib(']);
+    expect(huecos.map(({ negrita }) => negrita)).toEqual([undefined, true]);
+  });
+
+  it('un código que se abre antes de un hueco y se cierra después sigue siendo código', () => {
+    const [bloque] = extraerTextos(
+      'const x = `Llama a \\`free(${p}, 4.096)\\` y sale`;',
+      'textos.ts',
+    ).bloques;
+    expect(bloque?.piezas.filter(({ clase }) => clase === 'texto').map(({ texto }) => texto)).toEqual([
+      'Llama a ',
+      ' y sale',
+    ]);
+  });
+
+  it('un comentario delante de un campo o de un return vale para lo que hay dentro, y se lee una vez', () => {
+    const { comentarios } = extraerTextos(FUENTE, 'textos.ts');
+    expect(comentarios.map(({ texto }) => texto)).toEqual([' prosa-permite resumen: lo dice así el lector']);
+    const enCampo = "const x = {\n  // prosa-permite resumen: así es\n  otro: () => 'En resumen, acaba',\n};";
+    const [comentario, ...resto] = extraerTextos(enCampo, 'textos.ts').comentarios;
+    expect(resto).toEqual([]);
+    expect(enCampo.slice(comentario?.alcance.inicio, comentario?.alcance.fin)).toBe(
+      "otro: () => 'En resumen, acaba'",
+    );
+  });
+});
+
+describe('manifiesto de un ejemplo, en JSON', () => {
+  it('lee los títulos, las notas y las amenazas, y deja las órdenes y lo que imprime', () => {
+    const fuente = JSON.stringify(
+      {
+        id: 'a/b',
+        titulo: 'Uno de 200 000 bytes',
+        pasos: [
+          { titulo: 'Con GCC', orden: 'gcc -O2 a.c', espera: { salida: { contiene: ['Cabe destacar'] } } },
+        ],
+        medicion: { amenazas: ['La máquina estaba compartida.'] },
+      },
+      null,
+      2,
+    );
+    const leido = extraerJson(fuente, 'manifiesto.json');
+    expect(resumen(leido)).toEqual([
+      'titulo | Uno de 200 000 bytes',
+      'titulo | Con GCC',
+      'dato | La máquina estaba compartida.',
+    ]);
+    comprobarPosiciones(fuente, leido);
+  });
+
+  it('dice que no es JSON', () => {
+    expect(() => extraerJson('{ "titulo": ', 'manifiesto.json')).toThrow('El archivo no es JSON.');
   });
 });
 

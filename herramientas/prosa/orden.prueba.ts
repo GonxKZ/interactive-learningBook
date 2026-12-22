@@ -58,6 +58,52 @@ describe('la orden de revisión', () => {
     expect(salida).toContain('1 error y ningún aviso en 1 de 2 archivos.');
   });
 
+  it('revisa los textos de laboratorios e instrumentos y los manifiestos de los ejemplos, y nada más de ahí', () => {
+    const mal = "export const x = () => 'Son 40 000 bytes';\n";
+    escribir('src/domain/laboratorios/lab02/comun/textos.ts', mal);
+    escribir('src/domain/instrumentos/ins-uno/piezas.ts', mal);
+    escribir('src/domain/instrumentos/ins-uno/escenas.ts', mal);
+    escribir('src/ui/laboratorio/textos.ts', mal);
+    escribir('src/domain/instrumentos/ins-uno/piezas.prueba.ts', mal);
+    escribir('src/domain/instrumentos/ins-uno/motor.ts', mal);
+    escribir('src/domain/hipergrafo/textos.ts', mal);
+    escribir('ejemplos/uno/manifiesto.json', '{ "titulo": "Son 40 000 bytes" }\n');
+    escribir('ejemplos/uno/resultados.json', '{ "titulo": "Son 40 000 bytes" }\n');
+    escribir('ejemplos/uno/programa.ts', "const x = { titulo: 'Son 40 000 bytes' };\n");
+    const { salida, codigo } = ejecutar([], raiz);
+    expect(codigo).toBe(1);
+    expect(salida.split('\n').filter((linea) => linea.includes('error  numeros'))).toEqual([
+      'ejemplos/uno/manifiesto.json:1:18  error  numeros',
+      'src/domain/instrumentos/ins-uno/escenas.ts:1:29  error  numeros',
+      'src/domain/instrumentos/ins-uno/piezas.ts:1:29  error  numeros',
+      'src/domain/laboratorios/lab02/comun/textos.ts:1:29  error  numeros',
+      'src/ui/laboratorio/textos.ts:1:29  error  numeros',
+    ]);
+    expect(salida).toContain('se escribe «40\u202f000», con espacio fino irrompible.');
+  });
+
+  it('en un capítulo, un número mal separado es un error, salvo en los sitios donde no es prosa', () => {
+    const texto = [
+      'Son 40 000 bytes, 9.000 líneas y 2.5 GHz.',
+      '',
+      'Imprime `40 000`, con GCC 15.2.0, según el apartado 6.5.6 y https://ejemplo.org/9.000.',
+      '',
+      '```text',
+      'Son 40 000 bytes y 9.000 líneas',
+      '```',
+      '',
+    ].join('\n');
+    for (const ruta of ['contenido/v1/uno.mdx', 'contenido/v1/uno.md']) {
+      escribir(ruta, texto);
+      const { salida } = ejecutar([ruta], raiz);
+      expect(salida.split('\n').filter((linea) => / {2}(?:error|aviso) {2}/u.test(linea))).toEqual([
+        `${ruta}:1:5  error  numeros`,
+        `${ruta}:1:19  error  numeros`,
+        `${ruta}:1:34  error  numeros`,
+      ]);
+    }
+  });
+
   it('una línea que no es JSON es un error con su sitio', () => {
     escribir('datos/textos/obras/05.jsonl', '{"id":"a"}\n{"id":\n');
     expect(ejecutar([], raiz).salida).toContain('datos/textos/obras/05.jsonl:2:1  error  archivo-ilegible');
@@ -89,7 +135,7 @@ describe('la orden de revisión', () => {
 
   it('una opción que no existe se explica sin traza y con el uso', () => {
     const uso =
-      'Uso: pnpm prosa [--json] [archivo o carpeta…]\nSin rutas revisa contenido/ y datos/textos/. Con --json da el resultado en JSON.\n';
+      'Uso: pnpm prosa [--json] [archivo o carpeta…]\nSin rutas revisa contenido/, las fichas de datos/textos/, los manifiestos de ejemplos/ y los textos de\nlaboratorios e instrumentos. Con --json da el resultado en JSON.\n';
     expect(ejecutar(['--libro'], raiz)).toEqual({
       salida: `pnpm prosa no tiene la opción --libro.\n${uso}`,
       codigo: 1,

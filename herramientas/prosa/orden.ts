@@ -5,15 +5,27 @@
 import { DESCRIPCIONES, revisarConTodas } from '#dominio/prosa/catalogo.ts';
 import type { Documento, Hallazgo } from '#dominio/prosa/documento.ts';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, resolve, sep } from 'node:path';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { extraerMdx } from './extraer-mdx.ts';
-import { extraerJsonl, extraerTs, terminosDe } from './extraer-ts.ts';
+import { extraerJson, extraerJsonl, extraerTextos, extraerTs, terminosDe } from './extraer-ts.ts';
 import { aJson, aTexto, type Revisado } from './informe.ts';
 
 const EXTENSIONES = ['.mdx', '.md', '.ts', '.jsonl'];
 /** Lo que se revisa cuando no se pide nada en concreto: todo lo que escribe el equipo y ve el lector. */
-const CARPETAS = ['contenido', 'datos/textos'];
+const CARPETAS = [
+  'contenido',
+  'datos/textos',
+  'ejemplos',
+  'src/domain/instrumentos',
+  'src/domain/laboratorios',
+  'src/ui/laboratorio',
+];
+/** De un ejemplo se lee el manifiesto. Lo demás son programas y lo que imprimieron. */
+const MANIFIESTO = 'manifiesto.json';
+/** De un laboratorio, los archivos donde están sus frases. Los demás son el motor y sus estados. */
+const TEXTOS_DE_LABORATORIO =
+  /(?:^|\/)src\/(?:domain|ui)\/(?:instrumentos|laboratorios?)\/(?:.+\/)?(?:textos|piezas|escenas)\.ts$/u;
 const NO_SON_TEXTO = ['.prueba.ts', '.propiedades.ts', '.d.ts'];
 const ARCHIVO_ILEGIBLE = 'archivo-ilegible';
 
@@ -22,17 +34,26 @@ const ARREGLOS: ReadonlyMap<string, string> = new Map([
   [ARCHIVO_ILEGIBLE, 'Corrige la sintaxis del archivo: el mensaje dice qué falla y dónde.'],
 ]);
 
-const seRevisa = (ruta: string): boolean =>
-  EXTENSIONES.some((extension) => ruta.endsWith(extension)) &&
-  !NO_SON_TEXTO.some((extension) => ruta.endsWith(extension));
+/** Si un archivo encontrado dentro de una carpeta tiene texto para el lector. La ruta es la del libro. */
+function seRevisa(ruta: string): boolean {
+  const carpetas = ruta.split('/');
+  if (basename(ruta) === MANIFIESTO) return true;
+  if (carpetas.includes('ejemplos')) return false;
+  if (carpetas.includes('src') && ruta.endsWith('.ts')) return TEXTOS_DE_LABORATORIO.test(ruta);
+  return (
+    EXTENSIONES.some((extension) => ruta.endsWith(extension)) &&
+    !NO_SON_TEXTO.some((extension) => ruta.endsWith(extension))
+  );
+}
 
 /** Los archivos que hay dentro de una ruta, en orden, sin carpetas ocultas ni dependencias. */
-function archivosDe(ruta: string): string[] {
-  if (!statSync(ruta).isDirectory()) return [ruta];
+function archivosDe(ruta: string, raiz: string): string[] {
+  const relativa = relative(raiz, ruta).split(sep).join('/');
+  if (!statSync(ruta).isDirectory()) return [relativa];
   return readdirSync(ruta)
     .filter((nombre) => !nombre.startsWith('.') && nombre !== 'node_modules')
     .sort()
-    .flatMap((nombre) => archivosDe(join(ruta, nombre)))
+    .flatMap((nombre) => archivosDe(join(ruta, nombre), raiz))
     .filter(seRevisa);
 }
 
@@ -41,14 +62,16 @@ function terminosDelLibro(raiz: string): Set<string> {
   const carpeta = join(raiz, 'contenido', 'ontologia');
   if (!existsSync(carpeta)) return new Set();
   return new Set(
-    archivosDe(carpeta)
+    archivosDe(carpeta, raiz)
       .filter((ruta) => ruta.endsWith('.ts'))
-      .flatMap((ruta) => terminosDe(readFileSync(ruta, 'utf8'), ruta)),
+      .flatMap((ruta) => terminosDe(readFileSync(resolve(raiz, ruta), 'utf8'), ruta)),
   );
 }
 
 function leerDocumento(ruta: string, fuente: string): Documento {
+  if (TEXTOS_DE_LABORATORIO.test(ruta)) return extraerTextos(fuente, ruta);
   if (ruta.endsWith('.ts')) return extraerTs(fuente, ruta);
+  if (ruta.endsWith('.json')) return extraerJson(fuente, ruta);
   if (ruta.endsWith('.jsonl')) return extraerJsonl(fuente, ruta);
   const enElLibro = ruta.split('/').includes('contenido');
   return ruta.endsWith('.mdx')
@@ -89,7 +112,8 @@ export interface Resultado {
 
 const USO = [
   'Uso: pnpm prosa [--json] [archivo o carpeta…]',
-  'Sin rutas revisa contenido/ y datos/textos/. Con --json da el resultado en JSON.',
+  'Sin rutas revisa contenido/, las fichas de datos/textos/, los manifiestos de ejemplos/ y los textos de',
+  'laboratorios e instrumentos. Con --json da el resultado en JSON.',
 ].join('\n');
 
 type Argumentos =
@@ -126,8 +150,7 @@ export function ejecutar(argumentos: readonly string[], raiz: string): Resultado
   if (ausentes.length > 0) {
     return { salida: ausentes.map((ruta) => `No existe: ${ruta}\n`).join(''), codigo: 1 };
   }
-  const relativa = (ruta: string): string => relative(raiz, ruta).split(sep).join('/');
-  const rutas = pedidas.flatMap((ruta) => archivosDe(resolve(raiz, ruta))).map(relativa);
+  const rutas = pedidas.flatMap((ruta) => archivosDe(resolve(raiz, ruta), raiz));
   const terminos = terminosDelLibro(raiz);
   const revisados = rutas.map((ruta) => revisarArchivo(ruta, raiz, terminos));
   const hayErrores = revisados.some(({ hallazgos }) =>

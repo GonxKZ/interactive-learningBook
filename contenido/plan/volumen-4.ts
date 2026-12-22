@@ -8,7 +8,7 @@
  *
  * Cambios respecto al esqueleto (41 capítulos, ahora 50). No se ha quitado nada:
  * - Capítulos nuevos para cubrir huecos: `conversiones` y `operadores`.
- * - Capítulos partidos para que ninguno pase de unas 9.000 palabras: `c-frente-a-cpp` sale de
+ * - Capítulos partidos para que ninguno pase de unas 9000 palabras: `c-frente-a-cpp` sale de
  *   `historia-de-cpp` y se lleva el mito 2; `herencia-multiple-y-rtti` sale de
  *   `herencia-y-despacho`; `subsuncion-de-restricciones` sale de `conceptos`;
  *   `contenedores-iteradores-y-algoritmos` sale de `iteradores-y-rangos`; `borrado-de-tipos` sale

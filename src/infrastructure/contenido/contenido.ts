@@ -49,7 +49,11 @@ export { olvidarContenido } from './generacion.ts';
 export interface OpcionesDeContenido {
   /** Carpeta del proyecto. Por omisión, la carpeta desde la que se ejecuta. */
   readonly raiz?: string;
+  /** Quién analiza cada MDX. Por omisión, aquí mismo; la orden de la terminal lo reparte entre hilos. */
+  readonly analizar?: Analizador;
 }
+
+export type Analizador = (id: IdCapitulo, fuente: string) => LecturaDelMdx | Promise<LecturaDelMdx>;
 
 export interface CapituloLeido extends LecturaDelMdx {
   readonly id: IdCapitulo;
@@ -68,15 +72,26 @@ export interface ConexionRota {
   readonly linea: number | null;
 }
 
+export interface PlanLeido {
+  readonly archivo: string;
+  readonly fuente: string;
+  /** La constante de la que se leyó, si el archivo no tiene `export default`. */
+  readonly exportacion: string | null;
+}
+
 export interface Lectura {
   readonly contenido: Contenido;
   readonly capitulos: readonly CapituloLeido[];
   /** Texto de cada archivo del plan, por número de volumen, para situar sus capítulos. */
-  readonly planes: ReadonlyMap<number, { readonly archivo: string; readonly fuente: string }>;
+  readonly planes: ReadonlyMap<number, PlanLeido>;
+  /** El texto de cada archivo de datos cargado, para situar lo que se diga de él. */
+  readonly fuentes: ReadonlyMap<string, string>;
   /** Los laboratorios y los instrumentos, como los ve la interfaz: con sus escenas a mano. */
   readonly registro: Registro;
   readonly defectos: readonly Defecto[];
   readonly rotas: readonly ConexionRota[];
+  /** Las citas a una obra repetida en la biblioteca, que tiene su página en otra; una por archivo y obra. */
+  readonly copias: readonly ConexionRota[];
 }
 
 /**
@@ -152,6 +167,7 @@ export async function leerContenido(
   const archivos = await descubrir(raiz);
   const defectos: Defecto[] = [...archivos.defectos];
   const origenes: Origen[] = [];
+  const fuentes = new Map<string, string>();
   /** En un archivo de datos, una conexión está en la línea que nombra su destino. */
   const nombrando =
     (fuente: string) =>
@@ -188,14 +204,15 @@ export async function leerContenido(
   ]);
 
   const plan: PlanDeVolumen[] = [];
-  const fuentesDelPlan = new Map<number, { readonly archivo: string; readonly fuente: string }>();
+  const fuentesDelPlan = new Map<number, PlanLeido>();
   for (const { origen, carga } of planes) {
-    if (carga.defectos !== undefined) {
-      defectos.push(...carga.defectos);
-      continue;
-    }
-    const volumen = carga.valor;
-    const localizar = crearLocalizador(carga.fuente);
+    // Un plan sin «export default» se usa igual si se puede: si no, cada capítulo suyo que otro nombre
+    // saldría como inexistente, y el defecto es solo de este archivo.
+    if (carga.defectos !== undefined) defectos.push(...carga.defectos);
+    const leido = carga.defectos === undefined ? { ...carga, exportacion: null } : (carga.rescatado ?? null);
+    if (leido === null) continue;
+    const volumen = leido.valor;
+    const localizar = crearLocalizador(leido.fuente, leido.exportacion);
     if (volumen.numero !== origen.volumen) {
       defectos.push({
         archivo: origen.archivo,
@@ -206,7 +223,11 @@ export async function leerContenido(
       continue;
     }
     plan.push(volumen);
-    fuentesDelPlan.set(volumen.numero, { archivo: origen.archivo, fuente: carga.fuente });
+    fuentesDelPlan.set(volumen.numero, {
+      archivo: origen.archivo,
+      fuente: leido.fuente,
+      exportacion: leido.exportacion,
+    });
     origenes.push({
       aportacion: aportaPlan([volumen]),
       archivo: origen.archivo,
@@ -254,6 +275,7 @@ export async function leerContenido(
     const mapa = new Map<Id, T>();
     for (const { id, dato, origen, fuente } of validos(lista, idDe, caminoDelId, esperado)) {
       mapa.set(id, dato);
+      fuentes.set(origen.archivo, fuente);
       origenes.push({ aportacion: aporta(dato), archivo: origen.archivo, linea: nombrando(fuente) });
     }
     return mapa;
@@ -329,7 +351,7 @@ export async function leerContenido(
   const secciones = new Map<IdCapitulo, readonly Seccion[]>();
   const vistosCapitulos = new Map<IdCapitulo, string>();
   const incrustados = new Map<Elemento, string>();
-  for (const origen of archivos.capitulos) {
+  const unicos = archivos.capitulos.filter((origen) => {
     const otro = vistosCapitulos.get(origen.nombre);
     if (otro !== undefined) {
       defectos.push({
@@ -338,19 +360,26 @@ export async function leerContenido(
         que: `Ya hay un capítulo «${origen.nombre}» en ${otro}`,
         arreglo: 'Cambia el nombre de uno de los dos archivos',
       });
-      continue;
+      return false;
     }
     vistosCapitulos.set(origen.nombre, origen.archivo);
-    const capitulo = await leerUnCapitulo(origen, planDe.get(origen.nombre) ?? null);
+    return true;
+  });
+  const analizar = opciones.analizar ?? leerCapitulo;
+  const leidos = await Promise.all(
+    unicos.map((origen) => leerUnCapitulo(origen, planDe.get(origen.nombre) ?? null, analizar)),
+  );
+  for (const capitulo of leidos) {
+    const { archivo } = capitulo;
     capitulos.push(capitulo);
     secciones.set(capitulo.id, capitulo.secciones);
     for (const { linea, que, arreglo } of [...capitulo.defectos, ...capitulo.aportado.defectos]) {
-      defectos.push({ archivo: origen.archivo, linea, que, arreglo });
+      defectos.push({ archivo, linea, que, arreglo });
     }
     for (const [elemento, titulo] of capitulo.aportado.incrustados) incrustados.set(elemento, titulo);
     origenes.push({
       aportacion: capitulo.aportado,
-      archivo: origen.archivo,
+      archivo,
       linea: capitulo.aportado.lineaDe,
     });
   }
@@ -405,9 +434,21 @@ export async function leerContenido(
   // Cada conexión rota se sitúa en el primer archivo que la escribe.
   const pendientes = new Set(rotas.map(claveDe));
   const situadas: ConexionRota[] = [];
+  const repetidas = new Set<Elemento>(
+    [...biblioteca.recursos.values()].flatMap(({ id, copiaDe }) =>
+      copiaDe === null ? [] : [`recurso:${id}` as const],
+    ),
+  );
+  const copias: ConexionRota[] = [];
   for (const { aportacion, archivo, linea } of origenes) {
+    const dichas = new Set<Elemento>();
     for (const conexion of aportacion.conexiones) {
+      const { hacia } = conexion;
       if (pendientes.delete(claveDe(conexion))) situadas.push({ conexion, archivo, linea: linea(conexion) });
+      if (repetidas.has(hacia) && !dichas.has(hacia)) {
+        dichas.add(hacia);
+        copias.push({ conexion, archivo, linea: linea(conexion) });
+      }
     }
   }
 
@@ -428,18 +469,21 @@ export async function leerContenido(
     },
     capitulos,
     planes: fuentesDelPlan,
+    fuentes,
     registro,
     defectos,
     rotas: situadas,
+    copias,
   };
 }
 
 async function leerUnCapitulo(
   origen: Capitulo,
   plan: Parameters<typeof aportaCapitulo>[1],
+  analizar: Analizador,
 ): Promise<CapituloLeido> {
   const fuente = await readFile(origen.ruta, 'utf8');
-  const leido = leerCapitulo(origen.nombre, fuente);
+  const leido = await analizar(origen.nombre, fuente);
   return {
     ...leido,
     id: origen.nombre,

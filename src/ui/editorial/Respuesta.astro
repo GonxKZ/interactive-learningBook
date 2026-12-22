@@ -1,11 +1,8 @@
 ---
 /** La explicación de `<Predice>`. Como `<Opcion>`, deja una marca que la predicción pone en su sitio. */
-import { dejarPieza } from './apuestas.ts';
+import { dejarPieza, enBloque } from './piezas.ts';
 
-const dibujado = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
-// Escrita en la misma línea que sus etiquetas, MDX no la mete en un párrafo: se lo pone aquí.
-const enBloque = /^<(p|ul|ol|pre|div|table|blockquote|figure|dl|h[2-6])[\s>]/u.test(dibujado);
-const contenido = enBloque || dibujado === '' ? dibujado : `<p>${dibujado}</p>`;
+const contenido = enBloque(Astro.slots.has('default') ? await Astro.slots.render('default') : '');
 const marca = dejarPieza(Astro.locals, { clase: 'respuesta', contenido });
 ---
 

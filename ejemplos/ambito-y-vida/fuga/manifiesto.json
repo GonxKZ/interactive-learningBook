@@ -1,0 +1,20 @@
+{
+  "id": "ambito-y-vida/fuga",
+  "titulo": "Tres trozos de memoria sin nombre que los alcance",
+  "archivos": [
+    "fuga.c"
+  ],
+  "pasos": [
+    {
+      "id": "detectar",
+      "titulo": "Con AddressSanitizer y LeakSanitizer",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=address fuga.c -o fuga && ./fuga",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "leak",
+        "aviso": "300 byte(s) leaked in 3 allocation(s)"
+      }
+    }
+  ],
+  "determinista": false
+}

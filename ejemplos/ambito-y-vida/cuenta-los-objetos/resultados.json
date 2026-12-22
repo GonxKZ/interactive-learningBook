@@ -1,0 +1,29 @@
+{
+  "id": "ambito-y-vida/cuenta-los-objetos",
+  "huella": "46574a41ea9184e65c2d73b6d7cf5ae25efcd6fc178175c3763a81b68ffa5831",
+  "huellas": {
+    "manifiesto": "de72bf559acfca11a236ad15e9c0f822d2c9b74cc273183a01ce67142bdca00a",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "6d7f60c075e1ca472dc6c007905eb21e110f3b4726a896c7101a5ada45c19723"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:39.482Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 3 1 10\n",
+      "errores": ""
+    }
+  ]
+}

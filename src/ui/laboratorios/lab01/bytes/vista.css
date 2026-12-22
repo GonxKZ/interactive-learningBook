@@ -409,10 +409,9 @@
 
   @container vista (inline-size >= 27rem) {
     .bytes {
-      grid-template: 'programa arbitros' auto 'taller taller' minmax(
-          6rem,
-          auto
-        ) 'lupa lecturas' auto / minmax(0, 1fr) minmax(0, 13rem);
+      grid-template:
+        'programa arbitros' auto 'taller taller' minmax(6rem, auto)
+        'lupa lecturas' auto / minmax(0, 1fr) minmax(0, 13rem);
       column-gap: var(--e3);
     }
 

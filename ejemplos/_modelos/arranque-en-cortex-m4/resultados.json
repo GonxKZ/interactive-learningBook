@@ -22,10 +22,10 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:28:52.523Z",
+  "ejecutado": "2026-12-22T07:47:35.327Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
-    "cortexm": "cortexm 172df88d4963 (unicorn 2.1.4, capstone 5.0.9)",
+    "cortexm": "cortexm 2642eecf5b2a (unicorn 2.1.4, capstone 5.0.9)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },

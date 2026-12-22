@@ -105,7 +105,7 @@ Valgrind escribe un resumen también cuando no encuentra nada, así que de él c
 
 Lo que escribe un programa no va a una terminal, sino a una tubería, y la biblioteca de C lo guarda en un búfer hasta que se llena o el programa termina bien. Si lo mata una señal, lo que quedaba en el búfer se pierde: el `printf` de justo antes del fallo no aparece en `resultados.json`, aunque en tu terminal sí lo veas. Si el capítulo lo necesita, escríbelo en los errores con `fprintf(stderr, …)` o llama a `fflush(stdout)` antes.
 
-Los mensajes salen en inglés: los pasos se ejecutan con `LANG=C.UTF-8`, que es lo que verá la mayoría de los lectores y lo que encontrarán si lo buscan. GCC escribe algunos nombres entre comillas tipográficas, ‘así’. Elige un trozo del mensaje sin comillas, o cópialo de `resultados.json`.
+Los mensajes salen en inglés: los pasos se ejecutan con `LANG=C.UTF-8`, que es lo que verá la mayoría de los lectores y lo que encontrarán si lo buscan. GCC escribe algunos nombres entre comillas tipográficas, como `‘int’`. Elige un trozo del mensaje sin comillas, o cópialo de `resultados.json`.
 
 ## Dónde se ejecuta
 
@@ -139,9 +139,11 @@ En el manifiesto se usa como cualquier otro programa. El guion y el archivo de e
 
 `_modelos/arranque-en-cortex-m4` es un ejemplo entero, y lo que sabe hacer el procesador está al principio de `cortexm.py`. Para probar un guion fuera de `pnpm ejemplos`, llama a `herramientas/evidencia/cortexm/cortexm` con los mismos argumentos.
 
-Al contar un resultado, di quién ha hecho cada parte. Unicorn ejecuta las instrucciones. El arranque, SysTick y la entrada y la salida de las interrupciones los pone `cortexm.py`, que es un modelo nuestro escrito siguiendo el manual: enseña lo que dice el manual, y no demuestra cómo se porta un chip. Tampoco hay tiempo, porque se cuentan instrucciones y no ciclos.
+Al contar un resultado, di quién ha hecho cada parte. Unicorn ejecuta las instrucciones. El arranque, SysTick, el NVIC y la entrada y la salida de las interrupciones los pone `cortexm.py`, que es un modelo nuestro escrito siguiendo la guía de Arm: enseña la parte de la guía que está en la lista de su cabecera, y no demuestra cómo se porta un chip. Tampoco hay tiempo, porque se cuentan instrucciones y no ciclos.
 
-Dos tropiezos conocidos. Con `-O1`, si `main` está en el mismo archivo que el arranque, Clang la mete dentro y nadie salta a ella: ponlas en archivos distintos. Y la memoria empieza llena de ruido, como en una placa: si el arranque no pone a cero `.bss`, se nota.
+Esa lista dice también qué pasa con lo que falta. Si el programa hace algo que en el chip es un fallo, se para con `ErrorDelPrograma`. Si llega a algo que el chip sabe hacer y el arnés no, como la MPU o el contador de ciclos, se para con `LimiteDelArnes`. Y hay cosas que siguen como si nada: que un programa funcione aquí no quiere decir que funcione en la placa.
+
+Tres tropiezos conocidos. Una interrupción que pides con `cpu.pedir()` se queda esperando si el programa no la ha permitido en `NVIC_ISER`, como en la placa. Con `-O1`, si `main` está en el mismo archivo que el arranque, Clang la mete dentro y nadie salta a ella: ponlas en archivos distintos. Y la memoria empieza llena de ruido, como en una placa: si el arranque no pone a cero `.bss`, se nota.
 
 ## Dos ejecuciones, y qué se guarda
 

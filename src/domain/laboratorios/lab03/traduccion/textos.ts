@@ -1,15 +1,16 @@
 /** Lo que la mesa cuenta con palabras: qué va a hacer cada acción y qué ha pasado en cada suceso. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { hex, tamano } from '../comun/direcciones.ts';
-import { conPuntos, enumerar } from '../comun/numeros.ts';
+import { enumerar, unaOVarias } from '../comun/numeros.ts';
 import type { Acceso, Clase } from './arquitecturas.ts';
-import { arquitecturaDe, ordenPendiente } from './consultas.ts';
+import { arquitecturaDe, estaEsperando, ordenPendiente } from './consultas.ts';
 import type {
   AccionDeTraduccion,
   EstadoDeTraduccion,
   LineaLeida,
   MotivoDeNoProceder,
   Orden,
+  Recordado,
   SucesoDeTraduccion,
   Tarea,
 } from './tipos.ts';
@@ -26,9 +27,6 @@ export const idDeLinea = ({ marco, linea }: Pick<LineaLeida, 'marco' | 'linea'>)
   `${idDeTabla(marco)}/linea-${linea}`;
 export const idDeMarco = (marco: number | bigint): string => `ram/marco-${sinPrefijo(marco)}`;
 
-export const unaOVarias = (cuantas: number, singular: string, plural: string): string =>
-  `${conPuntos(cuantas)} ${cuantas === 1 ? singular : plural}`;
-
 /** «el PML4» o «la tabla de nivel 2». */
 export const laTabla = (nombre: string): string =>
   nombre.startsWith('Nivel') ? `la tabla de ${nombre.toLowerCase()}` : `el ${nombre}`;
@@ -40,6 +38,7 @@ const unaTabla = (nombre: string): string =>
   nombre.startsWith('Nivel') ? `una de ${nombre.toLowerCase()}` : `un ${nombre}`;
 
 const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
+const minuscula = (texto: string): string => texto.charAt(0).toLowerCase() + texto.slice(1);
 
 export const nombreDeTlb = (cual: 1 | 2): string => (cual === 1 ? 'la TLB pequeña' : 'la TLB grande');
 
@@ -82,7 +81,9 @@ function describirTarea(estado: EstadoDeTraduccion, nucleo: number, tarea: Tarea
         return `${quien} avisa a los demás de que ${direccion} ya no vale`;
       case 'esperar':
       case 'soltar':
-        return `${quien} deja libre el marco ${hex(tarea.marco)}`;
+        return estaEsperando(estado, nucleo)
+          ? `${quien} espera a que contesten los demás`
+          : `${quien} deja libre el marco ${hex(tarea.marco)}`;
     }
   }
   switch (tarea.fase) {
@@ -196,6 +197,27 @@ const contarDe = (nombres: readonly string[]): string =>
 const enciende = (marcada: boolean, que: string): string =>
   marcada ? ` El procesador le enciende ${que}.` : '';
 
+/** «2 traducciones y 3 líneas de tablas», o nada. */
+const cuanto = ({ traducciones, lineas }: Recordado): string =>
+  enumerar([
+    ...(traducciones === 0 ? [] : [unaOVarias(traducciones, 'traducción', 'traducciones')]),
+    ...(lineas === 0 ? [] : [unaOVarias(lineas, 'línea de tablas', 'líneas de tablas')]),
+  ]);
+
+const conNumero = (queda: Recordado): string =>
+  cuanto(queda) === ''
+    ? 'No recordaba nada.'
+    : `Se queda lo que recordaba, ${cuanto(queda)}, con el número de su proceso.`;
+
+const sinNumero = (olvida: Recordado, { traducciones }: Recordado): string => {
+  const globales = traducciones === 1 ? 'Se queda la página global.' : 'Se quedan las páginas globales.';
+  const olvidado =
+    cuanto(olvida) === ''
+      ? 'No había nada que olvidar.'
+      : `Olvida lo que recordaba del otro: ${cuanto(olvida)}.`;
+  return traducciones === 0 ? olvidado : `${olvidado} ${globales}`;
+};
+
 function contar(suceso: SucesoDeTraduccion): Narracion {
   switch (suceso.tipo) {
     case 'pide': {
@@ -261,17 +283,9 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
       };
     }
     case 'cambia-de-proceso': {
-      const { nucleo, proceso, registro, marco, borradas, quedan, conIdentificador } = suceso;
-      const conservadas = `Las ${conPuntos(quedan)} que recordaba se quedan, cada una con el número de su proceso.`;
-      const perdidas =
-        borradas === 0
-          ? 'No había nada que olvidar.'
-          : `Olvida ${unaOVarias(borradas, 'traducción', 'traducciones')}, que eran del otro proceso.`;
-      const unica = 'La que recordaba se queda, con el número de su proceso.';
-      const conNumero =
-        quedan === 0 ? 'No recordaba ninguna traducción.' : quedan === 1 ? unica : conservadas;
+      const { nucleo, proceso, registro, marco, olvida, queda, conIdentificador } = suceso;
       return {
-        texto: `El núcleo ${nucleo} pasa al proceso ${proceso}: ${registro} apunta ahora a su primera tabla, en el marco ${hex(marco)}. ${conIdentificador ? conNumero : perdidas}`,
+        texto: `El núcleo ${nucleo} pasa al proceso ${proceso}: ${registro} apunta ahora a su primera tabla, en el marco ${hex(marco)}. ${conIdentificador ? conNumero(queda) : sinNumero(olvida, queda)}`,
         piezas: [idDeNucleo(nucleo), idDeRegistro(nucleo)],
       };
     }
@@ -310,14 +324,14 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
       };
     case 'vacia':
       return {
-        texto: `El núcleo ${suceso.nucleo} vacía su TLB${suceso.borradas === 0 ? ', que ya estaba vacía' : `: olvida ${unaOVarias(suceso.borradas, 'traducción', 'traducciones')}`}.`,
+        texto: `El núcleo ${suceso.nucleo} vacía su TLB${cuanto(suceso.olvida) === '' ? ', que ya estaba vacía' : `: olvida ${cuanto(suceso.olvida)}`}.`,
       };
     case 'direccion-escrita':
       return { texto: `Ahora miras la dirección ${hex(suceso.direccion)}.`, piezas: ['direccion'] };
     case 'bit-cambiado': {
       const { bit, direccion, trozo, canonica } = suceso;
       return {
-        texto: `El bit ${bit} es del trozo «${trozo.nombre.toLowerCase()}», que ahora vale ${trozo.valor}. La dirección es ${hex(direccion)}${canonica ? '' : ', que no es válida: los bits que sobran por arriba no son todos iguales'}.`,
+        texto: `El bit ${bit} es del trozo «${minuscula(trozo.nombre)}», que ahora vale ${trozo.valor}. La dirección es ${hex(direccion)}${canonica ? '' : ', que no es válida: los bits que sobran por arriba no son todos iguales'}.`,
         piezas: [trozo.id],
       };
     }
@@ -332,11 +346,12 @@ function contar(suceso: SucesoDeTraduccion): Narracion {
 }
 
 /**
- * Cuando una orden se cumple en un solo paso, lo que estaba haciendo el núcleo empieza y acaba dentro de
- * él: esa pieza no existe ni antes ni después, y no se puede señalar.
+ * Cuando una orden se cumple en un solo paso, lo que estaba haciendo el núcleo y los avisos que manda
+ * empiezan y acaban dentro de él: no se ven ni antes ni después, y no se pueden señalar.
  */
+const PASAJERAS = /\/(?:tarea|avisos)$/u;
 export function narrar(suceso: SucesoDeTraduccion): Narracion {
   const { piezas = [], ...resto } = contar(suceso);
-  const visibles = suceso.deUnaVez === true ? piezas.filter((id) => !id.endsWith('/tarea')) : piezas;
+  const visibles = suceso.deUnaVez === true ? piezas.filter((id) => !PASAJERAS.test(id)) : piezas;
   return visibles.length === 0 ? resto : { ...resto, piezas: visibles };
 }

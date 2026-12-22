@@ -6,7 +6,7 @@ import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { Cita, IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { hex, tamano } from '../comun/direcciones.ts';
-import { conPuntos, enumerar } from '../comun/numeros.ts';
+import { enCifras, enumerar, unaOVarias } from '../comun/numeros.ts';
 import { esCanonica, LINEAS_POR_TABLA, mirarLinea, tieneBit } from './arquitecturas.ts';
 import type { IdDeArquitectura, Lectura, Permisos } from './arquitecturas.ts';
 import {
@@ -33,7 +33,6 @@ import {
   idDeTabla,
   idDeTlb,
   laTabla,
-  unaOVarias,
 } from './textos.ts';
 import type { EntradaDeTlb, EstadoDeTraduccion, NivelRecordado, Nucleo, Tarea } from './tipos.ts';
 
@@ -51,7 +50,7 @@ const CITA_DEL_RECORRIDO: Readonly<Record<IdDeArquitectura, Cita>> = {
 /** Las cifras de la mesa salen de simular un ejemplo, no de medir una máquina. */
 const cifra = (nombre: string, valor: number): Cifra => ({
   nombre,
-  valor: conPuntos(valor),
+  valor: enCifras(valor),
   categoria: 'ilustracion',
 });
 
@@ -70,7 +69,7 @@ const QUE_DICE: Readonly<Record<'altos' | 'indice' | 'desplazamiento', string>> 
   altos: 'El procesador no los usa para buscar.',
   indice: 'Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.',
   desplazamiento:
-    'Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.',
+    'Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.',
 };
 
 function trozoDeLaDireccion(estado: EstadoDeTraduccion, trozo: Trozo): PiezaViva {
@@ -317,7 +316,7 @@ function registro(estado: EstadoDeTraduccion, { proceso }: Nucleo, indice: numbe
   return pieza(
     idDeRegistro(indice),
     idDeNucleo(indice),
-    `${id === 'aarch64' ? 'Registros' : 'Registro'} ${nombre}`,
+    id === 'aarch64' ? 'Registros TTBR0 y TTBR1' : `Registro ${nombre}`,
     `Marco ${hex(marco)}${numero}`,
     `Dice en qué marco está la primera tabla del proceso que corre. Cambiar de proceso es, para la traducción, cambiar este registro.${mitades}`,
     {
@@ -339,7 +338,7 @@ function avisos(nucleo: Nucleo, indice: number): PiezaViva {
       ? 'Ninguno'
       : enumerar(nucleo.avisos.map(({ de, direccion: cual }) => `el núcleo ${de}: ${hex(cual)} ya no vale`)),
     'Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.',
-    { cita: { recurso: '03-paper-2019-amit-abis-2019', lugar: '§2' } },
+    { cita: { recurso: '03-paper-2013-clements-radixvm-2013', lugar: '§3.3' } },
   );
 }
 

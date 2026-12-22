@@ -1,5 +1,5 @@
 UNA TABLA MÁS
-Con 48 bits se llega a 256 TiB, y ya hay máquinas que se quedan cortas. Los procesadores con 57 bits ponen una quinta tabla delante de las otras cuatro. El programa lee la misma variable en los dos.
+Con 48 bits se llega a 256 TiB de direcciones y Linux puede usar 64 TiB de RAM, que algunos servidores ya tienen. Los procesadores con 57 bits ponen una quinta tabla delante de las otras cuatro. El programa lee la misma variable en los dos.
 
 ¿Cuánto costará de más un recorrido entero, si hay 512 veces más direcciones?
   · Nada
@@ -44,8 +44,8 @@ Se leen 5 líneas y no 4. Cada tabla nueva multiplica por 512 las direcciones y 
     direccion/indice-4 · Índice en el PT: 325
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1004/linea-325: Es la línea que se lee con este índice.
-    direccion/desplazamiento · Desplazamiento: 1.656
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso A
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1000, PCID 1

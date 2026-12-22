@@ -26,7 +26,7 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-326]
   El núcleo 0 lee lo que hay en 0xa01678: «y de A». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 3. El núcleo 0 deja el proceso A y pasa al proceso B (7 accesos a la RAM)
-  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Las 7 que recordaba se quedan, cada una con el número de su proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Se queda lo que recordaba, 2 traducciones y 3 líneas de tablas, con el número de su proceso. [nucleo-0, nucleo-0/registro]
 4. El núcleo 0 quiere leer `x` (0x7f3a12345678) (12 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `x` (0x7f3a12345678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
@@ -45,7 +45,7 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-326]
   El núcleo 0 lee lo que hay en 0xb01678: «y de B». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 6. El núcleo 0 deja el proceso B y pasa al proceso A (14 accesos a la RAM)
-  El núcleo 0 pasa al proceso A: CR3 apunta ahora a su primera tabla, en el marco 0x1000. Las 12 que recordaba se quedan, cada una con el número de su proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso A: CR3 apunta ahora a su primera tabla, en el marco 0x1000. Se queda lo que recordaba, 4 traducciones y 4 líneas de tablas, con el número de su proceso. [nucleo-0, nucleo-0/registro]
 7. El núcleo 0 quiere leer `x` (0x7f3a12345678) (15 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x7f3a12345678) en modo usuario.
   La TLB pequeña del núcleo 0 lo sabe: 0x7f3a12345678 está en 0xa00678. [cuentas]
@@ -55,7 +55,7 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La TLB pequeña del núcleo 0 lo sabe: 0x7f3a12346678 está en 0xa01678. [cuentas]
   El núcleo 0 lee lo que hay en 0xa01678: «y de A». No ha hecho falta leer ninguna tabla. [cuentas]
 9. El núcleo 0 deja el proceso A y pasa al proceso B (16 accesos a la RAM)
-  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Las 12 que recordaba se quedan, cada una con el número de su proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Se queda lo que recordaba, 4 traducciones y 4 líneas de tablas, con el número de su proceso. [nucleo-0, nucleo-0/registro]
 10. El núcleo 0 quiere leer `x` (0x7f3a12345678) (17 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `x` (0x7f3a12345678) en modo usuario.
   La TLB pequeña del núcleo 0 lo sabe: 0x7f3a12345678 está en 0xb00678. [cuentas]
@@ -82,8 +82,8 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
     direccion/indice-3 · Índice en el PT: 326
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1007/linea-326: Es la línea que se lee con este índice.
-    direccion/desplazamiento · Desplazamiento: 1.656
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso B
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1004, PCID 2
@@ -360,7 +360,7 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-326]
   El núcleo 0 lee lo que hay en 0xa01678: «y de A». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 3. El núcleo 0 deja el proceso A y pasa al proceso B (7 accesos a la RAM)
-  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Olvida 7 traducciones, que eran del otro proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Olvida lo que recordaba del otro: 2 traducciones y 3 líneas de tablas. [nucleo-0, nucleo-0/registro]
 4. El núcleo 0 quiere leer `x` (0x7f3a12345678) (12 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `x` (0x7f3a12345678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
@@ -379,7 +379,7 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xb01. Con el desplazamiento detrás, la dirección física es 0xb01678. La TLB lo apunta para la próxima vez. [cuentas, tabla-1007/linea-326]
   El núcleo 0 lee lo que hay en 0xb01678: «y de B». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 6. El núcleo 0 deja el proceso B y pasa al proceso A (14 accesos a la RAM)
-  El núcleo 0 pasa al proceso A: CR3 apunta ahora a su primera tabla, en el marco 0x1000. Olvida 7 traducciones, que eran del otro proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso A: CR3 apunta ahora a su primera tabla, en el marco 0x1000. Olvida lo que recordaba del otro: 2 traducciones y 3 líneas de tablas. [nucleo-0, nucleo-0/registro]
 7. El núcleo 0 quiere leer `x` (0x7f3a12345678) (19 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x7f3a12345678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
@@ -398,7 +398,7 @@ Con el número son 10 y vaciando, 20. En su segundo turno, cada proceso encuentr
   La línea 326 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01678. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xa01678: «y de A». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
 9. El núcleo 0 deja el proceso A y pasa al proceso B (21 accesos a la RAM)
-  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Olvida 7 traducciones, que eran del otro proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Olvida lo que recordaba del otro: 2 traducciones y 3 líneas de tablas. [nucleo-0, nucleo-0/registro]
 10. El núcleo 0 quiere leer `x` (0x7f3a12345678) (26 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `x` (0x7f3a12345678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.

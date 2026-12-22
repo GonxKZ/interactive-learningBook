@@ -6,7 +6,7 @@ El programa lee una variable, y el núcleo todavía no recuerda nada de ella. La
   · Dos: la tabla y el dato
   · Cuatro
   ✓ Cinco
-Lee 4 líneas, una de cada tabla, y después el dato: 5 en total. Una sola tabla para los 48 bits tendría 68.719 millones de líneas en cada proceso. Con cuatro niveles solo existen las tablas que se usan, a cambio de leer una línea de cada una. Para no pagarlo siempre está la TLB.
+Lee 4 líneas, una de cada tabla, y después el dato: 5 en total. Una sola tabla para los 48 bits tendría 68 719 millones de líneas en cada proceso. Con cuatro niveles solo existen las tablas que se usan, a cambio de leer una línea de cada una. Para no pagarlo siempre está la TLB.
 
 1. El núcleo 0 quiere leer `x` (0x7f3a12345678) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x7f3a12345678) en modo usuario. [nucleo-0/tarea]
@@ -44,8 +44,8 @@ Lee 4 líneas, una de cada tabla, y después el dato: 5 en total. Una sola tabla
     direccion/indice-3 · Índice en el PT: 325
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1003/linea-325: Es la línea que se lee con este índice.
-    direccion/desplazamiento · Desplazamiento: 1.656
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso A
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1000, PCID 1

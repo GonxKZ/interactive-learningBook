@@ -23,20 +23,20 @@ Con cuatro páginas, la segunda vuelta acierta 4 veces; con cinco, ninguna. Al l
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 1 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01000. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-1]
   El núcleo 0 lee lo que hay en 0xa01000: «trozo 1 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-3. El núcleo 0 quiere leer `lista[1.024]` (0x7f3a12402000) (9 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.024]` (0x7f3a12402000) en modo usuario.
+3. El núcleo 0 quiere leer `lista[1024]` (0x7f3a12402000) (9 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1024]` (0x7f3a12402000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12402000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 2 del PT lleva a una página de 4 KiB, en el marco 0xa02. Con el desplazamiento detrás, la dirección física es 0xa02000. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-2]
   El núcleo 0 lee lo que hay en 0xa02000: «trozo 2 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-4. El núcleo 0 quiere leer `lista[1.536]` (0x7f3a12403000) (11 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.536]` (0x7f3a12403000) en modo usuario.
+4. El núcleo 0 quiere leer `lista[1536]` (0x7f3a12403000) (11 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1536]` (0x7f3a12403000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12403000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 3 del PT lleva a una página de 4 KiB, en el marco 0xa03. Con el desplazamiento detrás, la dirección física es 0xa03000. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-3]
   El núcleo 0 lee lo que hay en 0xa03000: «trozo 3 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-5. El núcleo 0 quiere leer `lista[2.048]` (0x7f3a12404000) (13 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[2.048]` (0x7f3a12404000) en modo usuario.
+5. El núcleo 0 quiere leer `lista[2048]` (0x7f3a12404000) (13 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[2048]` (0x7f3a12404000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12404000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 4 del PT lleva a una página de 4 KiB, en el marco 0xa04. Con el desplazamiento detrás, la dirección física es 0xa04000. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-4]
@@ -53,20 +53,20 @@ Con cuatro páginas, la segunda vuelta acierta 4 veces; con cinco, ninguna. Al l
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 1 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01000. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xa01000: «trozo 1 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-8. El núcleo 0 quiere leer `lista[1.024]` (0x7f3a12402000) (19 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.024]` (0x7f3a12402000) en modo usuario.
+8. El núcleo 0 quiere leer `lista[1024]` (0x7f3a12402000) (19 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1024]` (0x7f3a12402000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12402000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 2 del PT lleva a una página de 4 KiB, en el marco 0xa02. Con el desplazamiento detrás, la dirección física es 0xa02000. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xa02000: «trozo 2 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-9. El núcleo 0 quiere leer `lista[1.536]` (0x7f3a12403000) (21 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.536]` (0x7f3a12403000) en modo usuario.
+9. El núcleo 0 quiere leer `lista[1536]` (0x7f3a12403000) (21 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1536]` (0x7f3a12403000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12403000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 3 del PT lleva a una página de 4 KiB, en el marco 0xa03. Con el desplazamiento detrás, la dirección física es 0xa03000. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0xa03000: «trozo 3 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-10. El núcleo 0 quiere leer `lista[2.048]` (0x7f3a12404000) (23 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[2.048]` (0x7f3a12404000) en modo usuario.
+10. El núcleo 0 quiere leer `lista[2048]` (0x7f3a12404000) (23 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[2048]` (0x7f3a12404000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12404000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 4 del PT lleva a una página de 4 KiB, en el marco 0xa04. Con el desplazamiento detrás, la dirección física es 0xa04000. La TLB lo apunta para la próxima vez. [cuentas]
@@ -90,7 +90,7 @@ Con cuatro páginas, la segunda vuelta acierta 4 veces; con cinco, ninguna. Al l
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1003/linea-4: Es la línea que se lee con este índice.
     direccion/desplazamiento · Desplazamiento: 0
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso A
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1000, PCID 1
@@ -307,14 +307,14 @@ Con cuatro páginas, la segunda vuelta acierta 4 veces; con cinco, ninguna. Al l
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 1 del PT lleva a una página de 4 KiB, en el marco 0xa01. Con el desplazamiento detrás, la dirección física es 0xa01000. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-1]
   El núcleo 0 lee lo que hay en 0xa01000: «trozo 1 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-3. El núcleo 0 quiere leer `lista[1.024]` (0x7f3a12402000) (9 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.024]` (0x7f3a12402000) en modo usuario.
+3. El núcleo 0 quiere leer `lista[1024]` (0x7f3a12402000) (9 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1024]` (0x7f3a12402000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12402000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 2 del PT lleva a una página de 4 KiB, en el marco 0xa02. Con el desplazamiento detrás, la dirección física es 0xa02000. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-2]
   El núcleo 0 lee lo que hay en 0xa02000: «trozo 2 de la lista». Antes ha tenido que leer 1 línea de las tablas. [cuentas]
-4. El núcleo 0 quiere leer `lista[1.536]` (0x7f3a12403000) (11 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.536]` (0x7f3a12403000) en modo usuario.
+4. El núcleo 0 quiere leer `lista[1536]` (0x7f3a12403000) (11 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1536]` (0x7f3a12403000) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12403000.
   El núcleo 0 recuerda dónde está el PT de esta dirección, en el marco 0x1003, y se ahorra leer 3 líneas. [cuentas]
   La línea 3 del PT lleva a una página de 4 KiB, en el marco 0xa03. Con el desplazamiento detrás, la dirección física es 0xa03000. La TLB lo apunta para la próxima vez. [cuentas, tabla-1003/linea-3]
@@ -327,11 +327,11 @@ Con cuatro páginas, la segunda vuelta acierta 4 veces; con cinco, ninguna. Al l
   El núcleo 0, que corre el proceso A, quiere leer `lista[512]` (0x7f3a12401000) en modo usuario.
   La TLB pequeña del núcleo 0 lo sabe: 0x7f3a12401000 está en 0xa01000. [cuentas]
   El núcleo 0 lee lo que hay en 0xa01000: «trozo 1 de la lista». No ha hecho falta leer ninguna tabla. [cuentas]
-7. El núcleo 0 quiere leer `lista[1.024]` (0x7f3a12402000) (14 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.024]` (0x7f3a12402000) en modo usuario.
+7. El núcleo 0 quiere leer `lista[1024]` (0x7f3a12402000) (14 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1024]` (0x7f3a12402000) en modo usuario.
   La TLB pequeña del núcleo 0 lo sabe: 0x7f3a12402000 está en 0xa02000. [cuentas]
   El núcleo 0 lee lo que hay en 0xa02000: «trozo 2 de la lista». No ha hecho falta leer ninguna tabla. [cuentas]
-8. El núcleo 0 quiere leer `lista[1.536]` (0x7f3a12403000) (15 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `lista[1.536]` (0x7f3a12403000) en modo usuario.
+8. El núcleo 0 quiere leer `lista[1536]` (0x7f3a12403000) (15 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer `lista[1536]` (0x7f3a12403000) en modo usuario.
   La TLB pequeña del núcleo 0 lo sabe: 0x7f3a12403000 está en 0xa03000. [cuentas]
   El núcleo 0 lee lo que hay en 0xa03000: «trozo 3 de la lista». No ha hecho falta leer ninguna tabla. [cuentas]

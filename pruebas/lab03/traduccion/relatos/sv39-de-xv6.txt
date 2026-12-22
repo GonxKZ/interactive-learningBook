@@ -39,7 +39,7 @@ Son la 255, 511 y 511. La primera se queda en la mitad porque el bit 38 tiene qu
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1004/linea-511: Es la línea que se lee con este índice.
     direccion/desplazamiento · Desplazamiento: 0
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso sh
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro satp: Marco 0x1000, ASID 1

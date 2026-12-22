@@ -48,8 +48,8 @@ La lectura funciona y la escritura no. En x86-64 hacen falta los permisos de tod
     direccion/indice-3 · Índice en el PT: 325
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1003/linea-325: Es la línea que se lee con este índice.
-    direccion/desplazamiento · Desplazamiento: 1.656
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso A
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1000, PCID 1

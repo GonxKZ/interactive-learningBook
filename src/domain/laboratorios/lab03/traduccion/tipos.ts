@@ -236,6 +236,14 @@ export type MotivoDeNoProceder =
   | 'marco-ocupado'
   | 'pagina-puesta';
 
+/** Cuánto sabe un núcleo de las tablas sin tener que leerlas. */
+export interface Recordado {
+  /** Páginas distintas que hay en sus TLB. */
+  readonly traducciones: number;
+  /** Líneas de las tablas intermedias. */
+  readonly lineas: number;
+}
+
 /** Dónde está la línea que se cuenta. */
 interface DeLinea {
   readonly marco: number;
@@ -315,8 +323,8 @@ type Ocurrido =
       readonly proceso: string;
       readonly registro: string;
       readonly marco: number;
-      readonly borradas: number;
-      readonly quedan: number;
+      readonly olvida: Recordado;
+      readonly queda: Recordado;
       readonly conIdentificador: boolean;
     }
   | (DeLinea & {
@@ -347,7 +355,7 @@ type Ocurrido =
       readonly direccion: bigint;
       readonly hacia: number;
     })
-  | { readonly tipo: 'vacia'; readonly nucleo: number; readonly borradas: number }
+  | { readonly tipo: 'vacia'; readonly nucleo: number; readonly olvida: Recordado }
   | { readonly tipo: 'direccion-escrita'; readonly direccion: bigint }
   | {
       readonly tipo: 'bit-cambiado';

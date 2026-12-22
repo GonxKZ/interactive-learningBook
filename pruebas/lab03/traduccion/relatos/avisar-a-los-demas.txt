@@ -58,8 +58,8 @@ Lee «la contraseña de B». La tabla está bien, pero el núcleo 1 no la mira: 
     direccion/indice-3 · Índice en el PT: 325
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1003/linea-325: Es la línea que se lee con este índice.
-    direccion/desplazamiento · Desplazamiento: 1.656
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso A
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1000, PCID 1
@@ -79,7 +79,7 @@ Lee «la contraseña de B». La tabla está bien, pero el núcleo 1 no la mira: 
       (03-paper-2010-barr-pwc-2010, §3)
     nucleo-0/avisos · Avisos de otros núcleos: Ninguno
       Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.
-      (03-paper-2019-amit-abis-2019, §2)
+      (03-paper-2013-clements-radixvm-2013, §3.3)
   nucleo-1 · Núcleo 1: Corre el proceso A
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-1/registro · Registro CR3: Marco 0x1000, PCID 1
@@ -114,7 +114,7 @@ Lee «la contraseña de B». La tabla está bien, pero el núcleo 1 no la mira: 
         apunta → tabla-1001: Es la tabla en la que se puede empezar.
     nucleo-1/avisos · Avisos de otros núcleos: Ninguno
       Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.
-      (03-paper-2019-amit-abis-2019, §2)
+      (03-paper-2013-clements-radixvm-2013, §3.3)
   tabla-1000 · PML4 de A: En el marco 0x1000, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (intel-2026-sdm-vol3a, §5.5.4)

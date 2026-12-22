@@ -33,7 +33,7 @@ import {
   mismaPagina,
   mismoNivel,
   prefijoDe,
-  recordadasEn,
+  recordadoEn,
 } from './tlb.ts';
 import type {
   AccesoHecho,
@@ -465,6 +465,8 @@ function cambiarDeProceso(estado: EstadoDeTraduccion, indice: number, nombre: st
   if (nucleo.proceso === nombre) return noProcede(estado, 'ya-corre');
   const { conIdentificador } = estado.configuracion;
   const cambiado = conIdentificador ? nucleo : borrarTodo(nucleo);
+  const antes = recordadoEn(nucleo);
+  const queda = recordadoEn(cambiado);
   return {
     estado: cambiarNucleo(estado, indice, () => ({ ...cambiado, proceso: nombre })),
     sucesos: [
@@ -474,8 +476,11 @@ function cambiarDeProceso(estado: EstadoDeTraduccion, indice: number, nombre: st
         proceso: nombre,
         registro: arquitecturaDe(estado).registro,
         marco: proceso.raiz,
-        borradas: recordadasEn(nucleo) - recordadasEn(cambiado),
-        quedan: recordadasEn(cambiado),
+        olvida: {
+          traducciones: antes.traducciones - queda.traducciones,
+          lineas: antes.lineas - queda.lineas,
+        },
+        queda,
         conIdentificador,
       },
     ],
@@ -581,10 +586,10 @@ function dar(estado: EstadoDeTraduccion, orden: Extract<Orden, { tipo: 'dar' }>)
 }
 
 function vaciar(estado: EstadoDeTraduccion, indice: number): Paso {
-  const nucleo = estado.nucleos[indice];
+  const olvida = recordadoEn(estado.nucleos[indice] ?? { tlb1: [], tlb2: [], niveles: [] });
   return {
     estado: cambiarNucleo(estado, indice, (antes) => ({ ...antes, tlb1: [], tlb2: [], niveles: [] })),
-    sucesos: [{ tipo: 'vacia', nucleo: indice, borradas: nucleo === undefined ? 0 : recordadasEn(nucleo) }],
+    sucesos: [{ tipo: 'vacia', nucleo: indice, olvida }],
   };
 }
 

@@ -1,7 +1,7 @@
 /** Las escenas de la mesa de traducción. Cada explicación usa las cifras que ha calculado el motor. */
 import type { Escenario, Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { hex } from '../comun/direcciones.ts';
-import { conPuntos, enumerar } from '../comun/numeros.ts';
+import { enCifras, enumerar } from '../comun/numeros.ts';
 import { recorrer } from './consultas.ts';
 import { montar, type PaginaDeclarada } from './montar.ts';
 import type {
@@ -41,7 +41,7 @@ const cambiarA = (proceso: string): Orden => ({ tipo: 'cambiar-de-proceso', nucl
 const SIN_ATAJOS = { tlb1: 0, tlb2: 0, cacheDeNiveles: 0 };
 
 const lineasLeidas = ({ estado }: FinalDeTraduccion): number => estado.cuentas.lecturasDeTablas;
-const lineas = (cuantas: number): string => `${conPuntos(cuantas)} ${cuantas === 1 ? 'línea' : 'líneas'}`;
+const lineas = (cuantas: number): string => `${enCifras(cuantas)} ${cuantas === 1 ? 'línea' : 'líneas'}`;
 /** Qué línea se lee en cada tabla para la dirección que se está mirando. */
 const indices = ({ estado }: FinalDeTraduccion): readonly number[] =>
   recorrer(estado, estado.nucleos[0]?.proceso ?? '', estado.direccion).leidas.map(({ linea }) => linea);
@@ -76,7 +76,7 @@ const nueveNueveNueveNueveDoce: EscenaDeTraduccion = {
   horizonte: 6,
   fotogramas: [0, 1, 3, 5, 6],
   prediccion: {
-    pregunta: '¿En cuántas tablas se leerá una línea distinta para `y`, que está 4.096 bytes después de `x`?',
+    pregunta: '¿En cuántas tablas se leerá una línea distinta para `y`, que está 4096 bytes después de `x`?',
     opciones: ['En las cuatro', 'Solo en la última', 'En ninguna: solo cambia el desplazamiento'],
     segun: 'las-dos-historias',
     correcta: (finales) => {
@@ -85,7 +85,7 @@ const nueveNueveNueveNueveDoce: EscenaDeTraduccion = {
       return distintas === 4 ? 0 : distintas === 1 ? 1 : 2;
     },
     explicacion: ([deX, deY]) =>
-      `Para \`x\` se leen las líneas ${enumerar(indices(deX).map(conPuntos))}; para \`y\`, las líneas ${enumerar(indices(deY).map(conPuntos))}. Una página mide 4.096 bytes, así que avanzar 4.096 deja igual el desplazamiento y suma uno al último índice. Por eso las páginas vecinas comparten casi todo el camino.`,
+      `Para \`x\` se leen las líneas ${enumerar(indices(deX).map(enCifras))}; para \`y\`, las líneas ${enumerar(indices(deY).map(enCifras))}. Una página mide 4096 bytes, así que avanzar 4096 deja igual el desplazamiento y suma uno al último índice. Por eso las páginas vecinas comparten casi todo el camino.`,
   },
 };
 
@@ -106,7 +106,7 @@ const cuatroLecturasParaUna: EscenaDeTraduccion = {
       return total === 1 ? 0 : total === 2 ? 1 : total === 4 ? 2 : 3;
     },
     explicacion: ([final]) =>
-      `Lee ${lineas(lineasLeidas(final))}, una de cada tabla, y después el dato: ${lineasLeidas(final) + final.estado.cuentas.datos} en total. Una sola tabla para los 48 bits tendría 68.719 millones de líneas en cada proceso. Con cuatro niveles solo existen las tablas que se usan, a cambio de leer una línea de cada una. Para no pagarlo siempre está la TLB.`,
+      `Lee ${lineas(lineasLeidas(final))}, una de cada tabla, y después el dato: ${lineasLeidas(final) + final.estado.cuentas.datos} en total. Una sola tabla para los 48 bits tendría 68\u202F719 millones de líneas en cada proceso. Con cuatro niveles solo existen las tablas que se usan, a cambio de leer una línea de cada una. Para no pagarlo siempre está la TLB.`,
   },
 };
 
@@ -123,7 +123,7 @@ const laLista = (cuantas: number, bits?: 21) =>
 /** Lee elementos de ocho bytes: 512 caben en una página. */
 const leerLista = (...posiciones: readonly number[]): readonly Orden[] =>
   posiciones.map((posicion) =>
-    acceder(LISTA + BigInt(posicion) * 8n, { variable: `lista[${conPuntos(posicion)}]` }),
+    acceder(LISTA + BigInt(posicion) * 8n, { variable: `lista[${enCifras(posicion)}]` }),
   );
 
 const laChuleta: EscenaDeTraduccion = {
@@ -190,7 +190,7 @@ const unaPaginaDeMas: EscenaDeTraduccion = {
     correcta: ([{ estado }]) =>
       estado.cuentas.aciertosEnTlb1 === 4 ? 0 : estado.cuentas.aciertosEnTlb1 === 0 ? 2 : 1,
     explicacion: ([cinco, cuatro]) =>
-      `Con cuatro páginas, la segunda vuelta acierta ${conPuntos(cuatro.estado.cuentas.aciertosEnTlb1)} veces; con cinco, ${cinco.estado.cuentas.aciertosEnTlb1 === 0 ? 'ninguna' : conPuntos(cinco.estado.cuentas.aciertosEnTlb1)}. Al llegar la quinta se olvida la primera, que es justo la que toca después. Si mides cuánto tarda un acceso según crece la lista, verás un salto brusco cuando deja de caber en la TLB.`,
+      `Con cuatro páginas, la segunda vuelta acierta ${enCifras(cuatro.estado.cuentas.aciertosEnTlb1)} veces; con cinco, ${cinco.estado.cuentas.aciertosEnTlb1 === 0 ? 'ninguna' : enCifras(cinco.estado.cuentas.aciertosEnTlb1)}. Al llegar la quinta se olvida la primera, que es justo la que toca después. Si mides cuánto tarda un acceso según crece la lista, verás un salto brusco cuando deja de caber en la TLB.`,
   },
 };
 
@@ -433,7 +433,7 @@ const cincoNiveles: EscenaDeTraduccion = {
   id: 'cinco-niveles',
   titulo: 'Una tabla más',
   invitacion:
-    'Con 48 bits se llega a 256 TiB, y ya hay máquinas que se quedan cortas. Los procesadores con 57 bits ponen una quinta tabla delante de las otras cuatro. El programa lee la misma variable en los dos.',
+    'Con 48 bits se llega a 256 TiB de direcciones y Linux puede usar 64 TiB de RAM, que algunos servidores ya tienen. Los procesadores con 57 bits ponen una quinta tabla delante de las otras cuatro. El programa lee la misma variable en los dos.',
   configuracion: configurar({ ...CON_CINCO, ...SIN_ATAJOS, nucleos: ['A'], guion: [leerX] }),
   comparar: {
     rotulos: ['Cinco niveles', 'Cuatro niveles'],
@@ -484,7 +484,7 @@ const sv39DeXv6: EscenaDeTraduccion = {
     segun: 'esta-historia',
     correcta: ([final]) => ['511-511-511', '255-511-511', '255-255-255'].indexOf(indices(final).join('-')),
     explicacion: ([final]) =>
-      `Son la ${enumerar(indices(final).map(conPuntos))}. La primera se queda en la mitad porque el bit 38 tiene que repetirse en todos los de arriba, y xv6 prefiere no usarlo. Solo el sistema operativo puede ejecutar esta página: el bit U de su línea está apagado.`,
+      `Son la ${enumerar(indices(final).map(enCifras))}. La primera se queda en la mitad porque el bit 38 tiene que repetirse en todos los de arriba, y xv6 prefiere no usarlo. Solo el sistema operativo puede ejecutar esta página: el bit U de su línea está apagado.`,
   },
 };
 
@@ -570,7 +570,7 @@ const libre: EscenaDeTraduccion = {
       acceder(0x40_1000n, { clase: 'ejecutar', variable: 'main' }),
       { ...leerX, nucleo: 1 },
       acceder(0x7f3a_4012_3456n, { clase: 'escribir', valor: 'algo nuevo' }),
-      acceder(0xffff_8880_0123_4567n, { variable: 'jiffies' }),
+      acceder(0xffff_8880_0123_4560n),
     ],
   }),
   horizonte: 60,

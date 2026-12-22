@@ -26,7 +26,7 @@ Las dos direcciones acaban en 0xabc678, así que B lee lo que A acaba de escribi
 9. El núcleo 0 llega a 0xabc678 (5 accesos a la RAM)
   El núcleo 0 escribe en 0xabc678: «adiós». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 10. El núcleo 0 deja el proceso A y pasa al proceso B (5 accesos a la RAM)
-  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Las 5 que recordaba se quedan, cada una con el número de su proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso B: CR3 apunta ahora a su primera tabla, en el marco 0x1004. Se queda lo que recordaba, 1 traducción y 3 líneas de tablas, con el número de su proceso. [nucleo-0, nucleo-0/registro]
 11. El núcleo 0 quiere leer `buzon` (0x560000002678) (5 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `buzon` (0x560000002678) en modo usuario. [nucleo-0/tarea]
 12. El núcleo 0 mira en la TLB pequeña (5 accesos a la RAM)
@@ -63,8 +63,8 @@ Las dos direcciones acaban en 0xabc678, así que B lee lo que A acaba de escribi
     direccion/indice-3 · Índice en el PT: 2
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1007/linea-2: Es la línea que se lee con este índice.
-    direccion/desplazamiento · Desplazamiento: 1.656
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso B
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1004, PCID 2

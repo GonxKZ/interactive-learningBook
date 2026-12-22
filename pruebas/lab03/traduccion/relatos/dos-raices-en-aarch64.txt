@@ -29,7 +29,7 @@ Cambiar de proceso solo cambia el registro TTBR0, el de las direcciones bajas. E
   La línea 325 de la tabla de nivel 3 lleva a una página de 4 KiB, en el marco 0x777. Con el desplazamiento detrás, la dirección física es 0x777678. La TLB lo apunta para la próxima vez. [cuentas]
   El núcleo 0 lee lo que hay en 0x777678: «una tabla del sistema operativo». Antes ha tenido que leer 4 líneas de las tablas. [cuentas]
 3. El núcleo 0 deja el proceso A y pasa al proceso B (10 accesos a la RAM)
-  El núcleo 0 pasa al proceso B: TTBR apunta ahora a su primera tabla, en el marco 0x1008. Las 8 que recordaba se quedan, cada una con el número de su proceso. [nucleo-0, nucleo-0/registro]
+  El núcleo 0 pasa al proceso B: TTBR0 apunta ahora a su primera tabla, en el marco 0x1008. Se queda lo que recordaba, 2 traducciones y 4 líneas de tablas, con el número de su proceso. [nucleo-0, nucleo-0/registro]
 4. El núcleo 0 quiere leer `x` (0x7f3a12345678) (15 accesos a la RAM)
   El núcleo 0, que corre el proceso B, quiere leer `x` (0x7f3a12345678) en modo usuario.
   La TLB pequeña del núcleo 0 no sabe dónde está la página de 0x7f3a12345678.
@@ -62,11 +62,11 @@ Cambiar de proceso solo cambia el registro TTBR0, el de las direcciones bajas. E
     direccion/indice-3 · Índice en la tabla de nivel 3: 325
       Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
       apunta → tabla-1007/linea-325: Es la línea que se lee con este índice.
-    direccion/desplazamiento · Desplazamiento: 1.656
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1656
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso B
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
-    nucleo-0/registro · Registros TTBR: Marco 0x1000, ASID 2
+    nucleo-0/registro · Registros TTBR0 y TTBR1: Marco 0x1000, ASID 2
       Dice en qué marco está la primera tabla del proceso que corre. Cambiar de proceso es, para la traducción, cambiar este registro. Hay dos: uno para las direcciones que empiezan por ceros y otro para las que empiezan por unos.
       apunta → tabla-1000: Aquí empiezan todos los recorridos.
       (03-especificacion-2019-arm-mmu-guide-2020, §3 y §4)

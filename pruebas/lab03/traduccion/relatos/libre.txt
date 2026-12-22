@@ -71,8 +71,8 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
       apunta → tabla-1007/linea-0: Es la línea que se lee con este índice.
     direccion/indice-3 · Índice en el PT: 291
       Bits 12 a 20. La página es tan grande que el recorrido acaba antes de llegar aquí: estos bits forman parte del desplazamiento.
-    direccion/desplazamiento · Desplazamiento: 1.110
-      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4.096 bytes.
+    direccion/desplazamiento · Desplazamiento: 1110
+      Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.
   nucleo-0 · Núcleo 0: Corre el proceso A
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-0/registro · Registro CR3: Marco 0x1000, PCID 1
@@ -116,7 +116,7 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
         apunta → tabla-1002: Es la tabla en la que se puede empezar.
     nucleo-0/avisos · Avisos de otros núcleos: Ninguno
       Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.
-      (03-paper-2019-amit-abis-2019, §2)
+      (03-paper-2013-clements-radixvm-2013, §3.3)
   nucleo-1 · Núcleo 1: Corre el proceso B
     Cada vez que una instrucción usa una dirección, el núcleo tiene que averiguar a qué sitio de la RAM corresponde.
     nucleo-1/registro · Registro CR3: Marco 0x1009, PCID 2
@@ -151,7 +151,7 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
         apunta → tabla-100d: Es la tabla en la que se puede empezar.
     nucleo-1/avisos · Avisos de otros núcleos: Ninguno
       Cada núcleo tiene su propia TLB y solo él puede borrarla. Cuando otro quita una página, le manda una interrupción para que lo haga.
-      (03-paper-2019-amit-abis-2019, §2)
+      (03-paper-2013-clements-radixvm-2013, §3.3)
   tabla-1000 · PML4 de A: En el marco 0x1000, con 3 líneas escritas de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 512 GiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (intel-2026-sdm-vol3a, §5.5.4)
@@ -599,12 +599,12 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
     Recorridos que empezaron más abajo: 0
     Excepciones: 0
     Avisos a otros núcleos: 0
-27. El núcleo 0 quiere leer `jiffies` (0xffff888001234567) (14 accesos a la RAM)
-  El núcleo 0, que corre el proceso A, quiere leer `jiffies` (0xffff888001234567) en modo usuario. [nucleo-0/tarea]
+27. El núcleo 0 quiere leer 0xffff888001234560 (14 accesos a la RAM)
+  El núcleo 0, que corre el proceso A, quiere leer 0xffff888001234560 en modo usuario. [nucleo-0/tarea]
 28. El núcleo 0 mira en la TLB pequeña (14 accesos a la RAM)
-  La TLB pequeña del núcleo 0 no sabe dónde está la página de 0xffff888001234567. [nucleo-0/tarea]
+  La TLB pequeña del núcleo 0 no sabe dónde está la página de 0xffff888001234560. [nucleo-0/tarea]
 29. El núcleo 0 mira en la TLB grande (14 accesos a la RAM)
-  La TLB grande del núcleo 0 no sabe dónde está la página de 0xffff888001234567. [nucleo-0/tarea]
+  La TLB grande del núcleo 0 no sabe dónde está la página de 0xffff888001234560. [nucleo-0/tarea]
 30. El núcleo 0 mira si recuerda alguna tabla del camino (14 accesos a la RAM)
   El núcleo 0 tampoco recuerda ninguna tabla del camino: hay que empezar por la primera. [nucleo-0/tarea]
 31. El núcleo 0 lee una línea del PML4 (15 accesos a la RAM)

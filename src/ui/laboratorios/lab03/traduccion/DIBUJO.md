@@ -59,7 +59,7 @@ Al tocar la lámina se levanta en este orden, y cada pieza trae su texto (la `ex
 
 ## Medidas
 
-**1.440 px**, doble página con 1.120 px útiles. La tira cruza las dos páginas arriba: 64 casillas de 14 px, 896 px, con 6 px entre trozos. Debajo, cuatro cuadernos de 176 × 260 px (cinco de 148) en la mitad alta y la pila de marcos, de 200 px, a la derecha. La chuleta, de 224 px, ocupa el margen izquierdo, junto a la chincheta. Los rótulos van al margen de su pieza. En las comparaciones, cada historia ocupa una página: tira de 7 px por casilla y cuadernos de 104 px.
+**1440 px**, doble página con 1120 px útiles. La tira cruza las dos páginas arriba: 64 casillas de 14 px, 896 px, con 6 px entre trozos. Debajo, cuatro cuadernos de 176 × 260 px (cinco de 148) en la mitad alta y la pila de marcos, de 200 px, a la derecha. La chuleta, de 224 px, ocupa el margen izquierdo, junto a la chincheta. Los rótulos van al margen de su pieza. En las comparaciones, cada historia ocupa una página: tira de 7 px por casilla y cuadernos de 104 px.
 
 **320 px**, una página con 288 px útiles. La tira se parte en cinco renglones, uno por trozo, con casillas de 24 × 28 px en los de nueve (216 px) y en el de doce (288 px); tocar una casilla abre su renglón a 44 px. Los cuadernos van apilados como fichas de archivador, con 32 px de solapa a la vista y el que toca abierto a 288 × 168 px. La chuleta se despliega desde el borde izquierdo. Las comparaciones ocupan dos páginas seguidas.
 

@@ -1,7 +1,7 @@
 /** Lo que cambia el lector con sus manos: la dirección que está mirando y los bits de las tablas. */
 import type { Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { hex } from '../comun/direcciones.ts';
-import { conPuntos } from '../comun/numeros.ts';
+import { enCifras } from '../comun/numeros.ts';
 import { esCanonica, LINEAS_POR_TABLA, tieneBit } from './arquitecturas.ts';
 import type { Arquitectura } from './arquitecturas.ts';
 import { empezar, esDireccion, noProcede } from './atender.ts';
@@ -39,7 +39,7 @@ export const valorDelTrozo = ({ bit, ancho }: Trozo, direccion: bigint): number 
 
 export const leerTrozo = (trozo: Trozo, direccion: bigint): string => {
   const valor = valorDelTrozo(trozo, direccion);
-  return trozo.id === 'direccion/altos' ? hex(valor) : conPuntos(valor);
+  return trozo.id === 'direccion/altos' ? hex(valor) : enCifras(valor);
 };
 
 export function escribirDireccion(estado: EstadoDeTraduccion, direccion: bigint): Paso {

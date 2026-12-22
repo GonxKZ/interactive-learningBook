@@ -142,7 +142,7 @@ export const ARQUITECTURAS: Readonly<Record<IdDeArquitectura, Arquitectura>> = {
       nivel('Nivel 2', 21, 21),
       nivel('Nivel 3', 12, 12),
     ],
-    registro: 'TTBR',
+    registro: 'TTBR0',
     identificador: 'ASID',
     invalidar: 'TLBI',
   },

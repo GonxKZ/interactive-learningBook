@@ -15,7 +15,7 @@ export const fichaDeTraduccion: FichaDeMesa = {
     'Al quitar una página, el orden real: borrar la línea, borrar la propia TLB, avisar a los demás núcleos, esperar a que contesten y soltar el marco.',
   ],
   omite: [
-    'Los tamaños de la TLB son de juguete, para que se llene a la vista. La de datos de un Zen 4 tiene 72 entradas en el primer nivel y 3.072 en el segundo.',
+    'Los tamaños de la TLB son de juguete, para que se llene a la vista. La de datos de un Zen 4 tiene 72 entradas en el primer nivel y 3072 en el segundo.',
     'Al llenarse, se olvida la entrada que lleva más tiempo sin usarse, y cualquier página cabe en cualquier hueco. La TLB grande de verdad se divide en conjuntos, y los fabricantes no publican a quién echan.',
     'Un procesador real adelanta trabajo: recorre las tablas de direcciones que quizá no use y recuerda varias páginas seguidas en una sola entrada. Aquí solo se busca lo que se pide.',
     'Las líneas de las tablas pasan por las cachés como cualquier otro dato, así que leerlas no siempre cuesta un viaje a la RAM.',
@@ -29,7 +29,9 @@ export const fichaDeTraduccion: FichaDeMesa = {
     { recurso: '03-especificacion-2019-arm-mmu-guide-2020', lugar: '§2 a §4, §7 y §8' },
     { recurso: 'amd-2023-sog-zen4-57647', lugar: '§2.7' },
     { recurso: '03-paper-2010-barr-pwc-2010', lugar: '§3' },
-    { recurso: '03-paper-2019-amit-abis-2019', lugar: '§2' },
+    { recurso: '03-paper-2013-clements-radixvm-2013', lugar: '§3.3' },
+    { recurso: '03-especificacion-2025-kdoc-x86_64_5level_paging', lugar: '§30.3.1' },
+    { recurso: '03-libro-2025-xv6-riscv-rev5', lugar: '§2.5' },
     { recurso: '03-libro-2023-ostep-19-vm-tlbs', lugar: '§19.1 a §19.5' },
   ],
 };

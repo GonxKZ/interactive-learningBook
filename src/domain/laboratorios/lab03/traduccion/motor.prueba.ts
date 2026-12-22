@@ -252,6 +252,15 @@ describe('cambiar de proceso', () => {
     const inicio = partir(conNucleo, [llamar, cambiar('B'), llamar], { conIdentificador: false });
     expect(hastaElFinal(inicio).hechos.map(({ por }) => por)).toEqual(['tablas', 'tlb1']);
   });
+  it.each([
+    [true, 'Se queda lo que recordaba, 1 traducción y 3 líneas de tablas, con el número de su proceso.'],
+    [false, 'Olvida lo que recordaba del otro: 1 traducción y 3 líneas de tablas.'],
+  ])('cada página cuenta una vez, aunque esté en las dos TLB (con número: %s)', (conIdentificador, dice) => {
+    let estado = partir(dos, [acceder(X), cambiar('B')], { conIdentificador, detalle: 'ordenes' });
+    estado = hacer(estado, { tipo: 'orden-entera', nucleo: 0 });
+    const [suceso] = motor.reducir(estado, { tipo: 'orden-entera', nucleo: 0 }).sucesos;
+    expect(suceso === undefined ? '' : motor.narrar(suceso).texto).toContain(dice);
+  });
 });
 
 describe('quitar una página con dos núcleos', () => {
@@ -281,6 +290,15 @@ describe('quitar una página con dos núcleos', () => {
     const final = hastaElFinal(inicio);
     expect(final.hechos.at(-1)).toMatchObject({ fallo: { motivo: 'ausente' }, contenido: null });
     expect(final.cuentas).toMatchObject({ ajenos: 0, avisos: 1 });
+  });
+  it('de una vez, no señala lo que empieza y acaba dentro del paso, como el aviso ya contestado', () => {
+    const leido = hacer(partirCon(true), { tipo: 'orden-entera', nucleo: 1 });
+    const { sucesos } = motor.reducir(leido, { tipo: 'orden-entera', nucleo: 0 });
+    expect(sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? [])).toEqual([
+      'tabla-1003/linea-325',
+      'cuentas',
+      'ram/marco-a',
+    ]);
   });
   it('sin avisar, el otro núcleo lee lo que ya es de otro proceso', () => {
     const final = hastaElFinal(partirCon(false));
@@ -347,7 +365,7 @@ describe('lo que hace el lector', () => {
       { canonica: false },
     ]);
     expect(motor.reducir(inicio, { tipo: 'cambiar-bit', bit: 3 }).sucesos).toMatchObject([
-      { trozo: { id: 'direccion/desplazamiento', valor: '1.648' } },
+      { trozo: { id: 'direccion/desplazamiento', valor: '1648' } },
     ]);
   });
   it('cambia una línea a mano y la TLB no se entera', () => {

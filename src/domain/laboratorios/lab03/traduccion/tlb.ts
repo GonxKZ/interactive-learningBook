@@ -3,7 +3,7 @@
  * Todas son listas de la entrada usada hace menos a la usada hace más, y al llenarse olvidan la última.
  */
 import type { Arquitectura } from './arquitecturas.ts';
-import type { EntradaDeTlb, NivelRecordado, Nucleo } from './tipos.ts';
+import type { EntradaDeTlb, NivelRecordado, Nucleo, Recordado } from './tipos.ts';
 
 /** A quién pertenece una búsqueda: con identificador, cada proceso solo ve lo suyo y lo global. */
 const esSuya = (entrada: EntradaDeTlb, identificador: number): boolean =>
@@ -81,5 +81,14 @@ export const borrarTodo = (nucleo: Nucleo): Nucleo => ({
   niveles: [],
 });
 
-export const recordadasEn = ({ tlb1, tlb2, niveles }: Nucleo): number =>
-  tlb1.length + tlb2.length + niveles.length;
+/** Lo que recuerda un núcleo. Una página cuenta una vez aunque esté en las dos TLB. */
+export const recordadoEn = ({
+  tlb1,
+  tlb2,
+  niveles,
+}: Pick<Nucleo, 'tlb1' | 'tlb2' | 'niveles'>): Recordado => ({
+  traducciones: new Set(
+    [...tlb1, ...tlb2].map(({ pagina, bits, identificador }) => `${pagina}/${bits}/${identificador}`),
+  ).size,
+  lineas: niveles.length,
+});

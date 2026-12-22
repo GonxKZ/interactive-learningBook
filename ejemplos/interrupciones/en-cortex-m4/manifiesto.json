@@ -11,27 +11,15 @@
     "dormir-protegido.c",
     "arranque.c",
     "enlazado.ld",
-    "trazar.py",
-    "huellas.txt",
-    "traza-contar.txt",
-    "traza-protegido.txt",
-    "traza-entrada.txt",
-    "traza-desahogado.txt",
-    "traza-ocupado.txt",
-    "traza-fallo.txt",
-    "traza-dormir.txt",
-    "traza-dormir-protegido.txt"
+    "trazar.py"
   ],
   "pasos": [
     {
       "id": "compilar",
-      "titulo": "Compilar para Cortex-M4 y comprobar que son los binarios de las trazas",
-      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar.c arranque.c -o contar.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar-protegido.c arranque.c -o contar-protegido.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld superbucle.c arranque.c -o superbucle.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -g -fdebug-compilation-dir=. -O1 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld fallo.c arranque.c -o fallo.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir.c arranque.c -o dormir.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir-protegido.c arranque.c -o dormir-protegido.elf && sha256sum -c huellas.txt",
+      "titulo": "Compilar para Cortex-M4",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar.c arranque.c -o contar.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar-protegido.c arranque.c -o contar-protegido.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld superbucle.c arranque.c -o superbucle.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -g -fdebug-compilation-dir=. -O1 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld fallo.c arranque.c -o fallo.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir.c arranque.c -o dormir.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir-protegido.c arranque.c -o dormir-protegido.elf",
       "espera": {
-        "clase": "exito",
-        "salida": {
-          "contiene": "fallo.elf: OK"
-        }
+        "clase": "exito"
       }
     },
     {
@@ -48,7 +36,7 @@
     {
       "id": "en-cada-hueco",
       "titulo": "La misma interrupción, pedida antes de cada instrucción",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-contar.txt",
+      "orden": "cortexm trazar.py contar",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -59,7 +47,7 @@
     {
       "id": "entrada",
       "titulo": "Qué se apila al entrar y qué vuelve al salir",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-entrada.txt",
+      "orden": "cortexm trazar.py entrada",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -70,7 +58,7 @@
     {
       "id": "protegido",
       "titulo": "Lo mismo con las interrupciones cerradas durante la suma",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-protegido.txt",
+      "orden": "cortexm trazar.py protegido",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -81,7 +69,7 @@
     {
       "id": "desahogado",
       "titulo": "El superbucle cuando llega a todo",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-desahogado.txt",
+      "orden": "cortexm trazar.py desahogado",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -92,7 +80,7 @@
     {
       "id": "ocupado",
       "titulo": "El superbucle mientras dibuja",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-ocupado.txt",
+      "orden": "cortexm trazar.py ocupado",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -103,7 +91,7 @@
     {
       "id": "fallo",
       "titulo": "Lo que se encuentra en la pila al fallar",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-fallo.txt",
+      "orden": "cortexm trazar.py fallo",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -125,7 +113,7 @@
     {
       "id": "dormir",
       "titulo": "Una letra que llega mientras el programa se va a dormir",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir.txt",
+      "orden": "cortexm trazar.py dormir",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -136,7 +124,7 @@
     {
       "id": "dormir-protegido",
       "titulo": "Lo mismo, cerrando antes de mirar",
-      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir-protegido.txt",
+      "orden": "cortexm trazar.py dormir-protegido",
       "espera": {
         "clase": "exito",
         "salida": {

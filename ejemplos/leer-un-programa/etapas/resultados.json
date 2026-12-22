@@ -1,0 +1,63 @@
+{
+  "id": "leer-un-programa/etapas",
+  "huella": "d1acc721286b47277b68c3592a67785ade1faf2d913c7e16b8378ceaeca0e398",
+  "huellas": {
+    "manifiesto": "ab663a4f88bd704d688779d3f59c229225b2cab2b1fb3ce7cc3489809701c664",
+    "archivos": [
+      {
+        "nombre": "particulas.c",
+        "huella": "289653430fb2d894086b67f1799a444f6b84ccc8203c58582a6ca8e1465d401a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T13:30:32.097Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && wc -c particulas.c particulas.i particulas.s particulas.o particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 2614 particulas.c\n16955 particulas.i\n 6390 particulas.s\n 3352 particulas.o\n16104 particulas\n45415 total\n",
+      "errores": ""
+    },
+    {
+      "id": "printf",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && grep -bm1 'printf(' particulas.c && grep -b 'printf(' particulas.i | head -1 && grep -bm1 'call.*printf' particulas.s && objdump -dr particulas.o | grep -m1 -B1 'PLT32.*printf' && objdump -d particulas | grep -m1 'printf@plt>$'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "761:    printf(\"t=%d %s\\n\", t, fila);\n15453:    printf(\"t=%d %s\\n\", t, fila);\n1200:\tcall\tprintf@PLT\n  9e:\te8 00 00 00 00       \tcall   a3 <main+0xa3>\n\t\t\t9f: R_X86_64_PLT32\tprintf-0x4\n    1207:\te8 64 fe ff ff       \tcall   1070 <printf@plt>\n",
+      "errores": ""
+    },
+    {
+      "id": "trozos",
+      "orden": "gcc -std=c23 -O0 particulas.c -o particulas && readelf -lW particulas | grep LOAD",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x000668 0x000668 R   0x1000\n  LOAD           0x001000 0x0000000000001000 0x0000000000001000 0x00053d 0x00053d R E 0x1000\n  LOAD           0x002000 0x0000000000002000 0x0000000000002000 0x0002b0 0x0002b0 R   0x1000\n  LOAD           0x002db0 0x0000000000003db0 0x0000000000003db0 0x000260 0x000268 RW  0x1000\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "gcc -std=c23 -O0 -E particulas.c -o particulas.i && gcc -std=c23 -O0 -S particulas.i -o particulas.s && gcc -c particulas.s -o particulas.o && gcc particulas.o -o particulas && readelf -SW particulas.o | grep -F ' .rela.text' && readelf -SW particulas | grep -E ' \\.(plt|text) '",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  [ 2] .rela.text        RELA            0000000000000000 000710 0001b0 18   I 11   1  8\n  [11] .plt              PROGBITS        0000000000001020 001020 000030 10  AX  0   0 16\n  [14] .text             PROGBITS        0000000000001080 001080 0004ad 00  AX  0   0 16\n",
+      "errores": ""
+    },
+    {
+      "id": "programa-en-el-preprocesado",
+      "orden": "gcc -std=c23 -E particulas.c | grep -b '^struct particula {'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14993:struct particula {\n",
+      "errores": ""
+    }
+  ]
+}

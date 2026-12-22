@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/nada",
+  "titulo": "Un NaN y su copia",
+  "archivos": ["nada.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra nada.c -o nada && ./nada",
+      "espera": {"clase": "exito", "salida": {"contiene": "a == b da 0\nmemcmp da 0"}}
+    }
+  ],
+  "determinista": true
+}

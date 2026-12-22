@@ -1,0 +1,395 @@
+/*
+ * Una caja de imprenta vista desde arriba. Los huecos están hundidos en la bandeja y las piezas, levantadas. Las
+ * medidas salen del lado de un hueco: así la misma caja sirve para tres bandejas y para seis.
+ */
+@layer componentes {
+  .fragmentos {
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    --pagina: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
+    /* Bandejas por fila, el papel que tienen para ellas y el lado de un hueco. */
+    --por-fila: 3;
+    --papel-de-la-caja: 100cqi;
+    --entre: 0.5rem;
+    --rotulo: 1.0625rem;
+    --lado: min(
+      2.25rem,
+      calc((var(--papel-de-la-caja) - (var(--por-fila) - 1) * var(--entre)) / (4 * var(--por-fila)))
+    );
+    display: grid;
+    gap: var(--e3);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    max-block-size: var(--pagina);
+    margin: -4px;
+    overflow: hidden auto;
+    padding: 4px;
+    scrollbar-width: thin;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .fragmentos[data-bloques='4'] {
+    --por-fila: 2;
+  }
+
+  .fragmentos :is(p, small, b, i) {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .fragmentos [data-valor] {
+    font-family: var(--letra-codigo);
+  }
+
+  .fragmentos b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La caja —————————————————————————————————————————————————————————————— */
+
+  .fragmentos__caja {
+    /* Lo que ocupa una bandeja con su rótulo y su separación, a lo ancho y a lo alto. */
+    --salto-x: calc(4 * var(--lado) + var(--entre));
+    --salto-y: calc(4 * var(--lado) + var(--rotulo) + 0.375rem);
+    position: relative;
+    inline-size: calc(var(--por-fila) * var(--salto-x) - var(--entre));
+    block-size: calc(var(--filas, 1) * var(--salto-y) - 0.375rem);
+    margin-inline: auto;
+  }
+
+  .fragmentos[data-bloques='4'] .fragmentos__caja,
+  .fragmentos[data-bloques='6'] .fragmentos__caja {
+    --filas: 2;
+  }
+
+  .fragmentos :is(.fragmentos__bandeja, .fragmentos__pieza, .fragmentos__busca) {
+    --x: calc(mod(var(--bloque), var(--por-fila)) * var(--salto-x));
+    --y: calc(round(down, var(--bloque) / var(--por-fila), 1) * var(--salto-y));
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+  }
+
+  .fragmentos__bandeja {
+    inline-size: calc(4 * var(--lado));
+    block-size: calc(4 * var(--lado) + var(--rotulo));
+  }
+
+  .fragmentos__bandeja::before {
+    content: '';
+    position: absolute;
+    inset: var(--rotulo) 0 0;
+    outline: 1.5px solid var(--linea-firme);
+    background: var(--papel-hundido);
+    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
+  }
+
+  /* Un bloque libre entero: es lo que hace falta, y se ve sin contar. */
+  .fragmentos__bandeja[data-entera]::before {
+    outline: 2px solid var(--tinta);
+  }
+
+  /* Guardado para una región: la cinta lo cierra, aunque esté casi vacío. */
+  .fragmentos__bandeja[data-forma='reservada']::before {
+    outline: 2px dashed var(--tinta);
+  }
+
+  .fragmentos__bandeja > small {
+    display: flex;
+    gap: 0.25rem;
+    block-size: var(--rotulo);
+    color: var(--tinta-secundaria);
+    font: 0.75rem / var(--rotulo) var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .fragmentos__bandeja > small > i {
+    color: var(--tinta);
+    font: italic 0.8125rem / var(--rotulo) var(--letra-prosa);
+  }
+
+  .fragmentos__marco {
+    position: absolute;
+    inset-block-start: calc(var(--rotulo) + var(--fila) * var(--lado));
+    inset-inline-start: calc(var(--columna) * var(--lado));
+    inline-size: var(--lado);
+    block-size: var(--lado);
+  }
+
+  .fragmentos__marco::before {
+    content: '';
+    position: absolute;
+    inset: 1.5px;
+    border-radius: 1px;
+    background: var(--papel-hundido);
+    box-shadow:
+      inset 0 1px 2px var(--sombra-de-papel),
+      0 0 0 0.5px var(--linea);
+  }
+
+  /* — Las piezas ———————————————————————————————————————————————————————————— */
+
+  .fragmentos .fragmentos__pieza,
+  .fragmentos .fragmentos__busca {
+    inset-block-start: calc(var(--y) + var(--rotulo) + var(--fila) * var(--lado));
+    inset-inline-start: calc(var(--x) + var(--columna) * var(--lado));
+    inline-size: var(--lado);
+    block-size: var(--lado);
+  }
+
+  .fragmentos__pieza {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .fragmentos__pieza::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 1.5px;
+    border: 1px solid var(--tinta);
+    border-radius: 1.5px;
+    background: var(--papel-elevado);
+    box-shadow: 0 1.5px 2px var(--sombra-de-papel);
+    print-color-adjust: exact;
+  }
+
+  /* De otro proceso: papel rayado. */
+  .fragmentos__pieza[data-de='otro']::before {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--tinta) 38%, transparent) 0 1px,
+      transparent 1px 4px
+    );
+  }
+
+  /* Del sistema: oscura y clavada. No se mueve. */
+  .fragmentos__pieza[data-de='sistema']::before {
+    background: var(--tinta);
+    box-shadow: none;
+  }
+
+  .fragmentos__pieza > svg {
+    inline-size: 80%;
+    fill: var(--papel);
+    stroke: var(--tinta);
+    stroke-width: 1.6;
+  }
+
+  .fragmentos__pieza > b {
+    font: var(--peso-fuerte) max(9px, calc(var(--lado) * 0.4)) / 1 var(--letra-codigo);
+    letter-spacing: -0.04em;
+  }
+
+  /* Vino con el bloque y nadie la ha pedido: papel en blanco. */
+  .fragmentos__pieza[data-esta='sin-usar'] > b {
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  .fragmentos__pieza[data-esta='usada']::before {
+    background: var(--acento-tenue, var(--papel-elevado));
+    border-width: 1.5px;
+  }
+
+  /* Una página enorme es una sola hoja: las dieciséis piezas se tocan y no se ve la junta. */
+  .fragmentos__pieza[data-forma='enorme']::before {
+    inset: 0;
+    border-color: transparent;
+    border-radius: 0;
+    background-clip: padding-box;
+    box-shadow: 0 0 0 0.5px var(--papel-elevado);
+  }
+
+  .fragmentos__pieza[data-forma='enorme'][data-esta='usada']::before {
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .fragmentos__bandeja[data-forma='enorme']::before {
+    outline: 2.5px solid var(--acento);
+    outline-offset: 0;
+    box-shadow: 0 4px 8px -2px var(--sombra-de-papel);
+  }
+
+  /* — Las dos búsquedas de la compactación ————————————————————————————————————— */
+
+  .fragmentos__busca {
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .fragmentos__busca::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border: 2px solid var(--acento);
+    border-radius: 3px;
+  }
+
+  .fragmentos__busca[data-que='hueco']::before {
+    border-style: dashed;
+  }
+
+  /* — El proceso ———————————————————————————————————————————————————————————— */
+
+  .fragmentos__proceso {
+    align-self: start;
+  }
+
+  .fragmentos__proceso > p > .toque {
+    margin-inline-start: 0.75rem;
+  }
+
+  .fragmentos__regiones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 7rem));
+    gap: var(--e2) var(--e3);
+  }
+
+  .fragmentos__region > p {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .fragmentos__region > p > svg {
+    inline-size: 1rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .fragmentos__region [data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 2.4;
+  }
+
+  .fragmentos__hoja {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border: 1px solid var(--tinta);
+    background: var(--papel);
+    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
+  }
+
+  .fragmentos__hoja > button {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    aspect-ratio: 1.15;
+    margin: 0;
+    border: 0 solid var(--linea);
+    border-width: 0 1px 1px 0;
+    padding: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font: max(9px, 0.6875rem) / 1 var(--letra-codigo);
+    cursor: pointer;
+  }
+
+  .fragmentos__hoja > button:disabled {
+    cursor: default;
+  }
+
+  /* Escrita: se ve lo escrito. */
+  .fragmentos__hoja > [data-esta='usada'] {
+    background: var(--acento-tenue, var(--papel-elevado));
+    color: var(--tinta);
+    box-shadow: inset 0 0 0 1.5px var(--tinta);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .fragmentos__hoja > [data-esta='sin-usar'] {
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .fragmentos__hoja > [data-esta='sin-marco'] {
+    background: var(--papel-hundido);
+  }
+
+  /* — Lo que el lector pone a mano ———————————————————————————————————————————— */
+
+  .fragmentos__cajetin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+
+  .fragmentos__cajetin > [aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--papel);
+    text-decoration: none;
+  }
+
+  .fragmentos[data-mano] .fragmentos__caja [data-pieza] {
+    cursor: copy;
+  }
+
+  .fragmentos[data-mano='nada'] .fragmentos__caja [data-pieza] {
+    cursor: pointer;
+  }
+
+  /* Media página de un libro abierto es ancha y baja: el proceso va al lado de la memoria. */
+  @container vista (min-width: 26rem) {
+    .fragmentos {
+      --papel-de-la-caja: 57cqi;
+      gap: var(--e2) var(--e4);
+      grid-template-columns: 57cqi minmax(0, 1fr);
+    }
+
+    .fragmentos__cajetin {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+
+    .fragmentos__regiones {
+      grid-template-columns: repeat(2, minmax(0, 6rem));
+    }
+
+    /* Con cuatro bandejas caben en fila, y el proceso debajo. */
+    .fragmentos[data-bloques='4'] {
+      --por-fila: 4;
+      --papel-de-la-caja: 100cqi;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fragmentos[data-bloques='4'] .fragmentos__caja {
+      --filas: 1;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .fragmentos {
+      font-size: 1rem;
+    }
+
+    .fragmentos__regiones {
+      grid-template-columns: repeat(2, minmax(0, 8rem));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fragmentos__pieza {
+      transition:
+        inset-block-start 480ms cubic-bezier(0.3, 0, 0.2, 1),
+        inset-inline-start 480ms cubic-bezier(0.3, 0, 0.2, 1);
+    }
+
+    .fragmentos__pieza[data-cambiada] {
+      z-index: 3;
+    }
+  }
+
+  @media print {
+    .fragmentos {
+      max-block-size: none;
+      overflow: visible;
+    }
+  }
+}

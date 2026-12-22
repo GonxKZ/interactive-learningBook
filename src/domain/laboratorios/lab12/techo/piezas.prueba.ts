@@ -80,16 +80,16 @@ describe('las piezas', () => {
     expect(
       piezas(hacer(inicio({ nombre: 'matriz-matriz', orden: 'filas' }), CORRER).estado).map(ficha),
     ).toEqual([
-      'programa | suelta | El programa | Matriz por matriz, con teselas de 16 × 16 | FLOP por byte de la memoria: 7,8; FLOP por byte de la L2: 4; FLOP por byte de la L1: 0,25 | espera techo-memoria: Es el techo contra el que choca. Subir los demás no lo haría ir más deprisa.',
+      'programa | suelta | El programa | Matriz por matriz, con teselas de 16 × 16 | FLOP por byte de la memoria: 8,0; FLOP por byte de la L2: 4; FLOP por byte de la L1: 0,25 | espera techo-l1: Es el techo contra el que choca. Subir los demás no lo haría ir más deprisa.',
       'mando-nombre | programa | Qué programa | Matriz por matriz, con teselas de 16 × 16 |  | ',
       'mando-tesela | programa | Lado de la tesela | 16 |  | ',
       'mando-orden | programa | Qué teselas van a la vez | Teselas de una fila |  | ',
-      'techo-memoria | suelta | El techo de la memoria | 778 GFLOP/s | Da como mucho: 100 GB/s; Trabaja: 50 % del tiempo | controla programa: Es el más bajo de sus techos.',
-      'techo-l2 | suelta | El techo de la L2 | 3,20 TFLOP/s | Da como mucho: 800 GB/s; Trabaja: 12 % del tiempo | ',
-      'techo-l1 | suelta | El techo de la L1 | 1,00 TFLOP/s | Da como mucho: 4,00 TB/s; Trabaja: 39 % del tiempo | ',
-      'techo-unidades | suelta | El techo de las unidades | 8,00 TFLOP/s | Da como mucho: 8,00 TFLOP/s; Trabaja: 5 % del tiempo | ',
+      'techo-memoria | suelta | El techo de la memoria | 796 GFLOP/s | Da como mucho: 100 GB/s; Trabaja: 31 % del tiempo | ',
+      'techo-l2 | suelta | El techo de la L2 | 3,20 TFLOP/s | Da como mucho: 800 GB/s; Trabaja: 8 % del tiempo | ',
+      'techo-l1 | suelta | El techo de la L1 | 500 GFLOP/s | Da como mucho: 2,00 TB/s; Trabaja: 50 % del tiempo | controla programa: Es el más bajo de sus techos.',
+      'techo-unidades | suelta | El techo de las unidades | 8,00 TFLOP/s | Da como mucho: 8,00 TFLOP/s; Trabaja: 3 % del tiempo | ',
       'grafico | suelta | El tejado | 1 programa |  | ',
-      'punto-matriz-matriz-16-filas | grafico | Matriz por matriz, con teselas de 16 × 16 | 389 GFLOP/s | Del techo más bajo: 50 %; Lee de la memoria: 50,0 GB/s | espera techo-memoria: El recurso que no da más de sí mientras corre este programa.',
+      'punto-matriz-matriz-16-filas | grafico | Matriz por matriz, con teselas de 16 × 16 | 250 GFLOP/s | Del techo más bajo: 50 %; Lee de la memoria: 31,4 GB/s | espera techo-l1: El recurso que no da más de sí mientras corre este programa.',
     ]);
   });
 });
@@ -104,7 +104,7 @@ it('cada pieza se explica', () => {
     'mando-cuentas':
       'Hacer más cosas con el mismo dato es más trabajo sin traer nada nuevo. Mientras mande la memoria, no cuesta tiempo.',
     'mando-operacion':
-      'Una FMA multiplica y suma en una sola instrucción, y tarda lo mismo que una suma. Un programa que solo suma se queda en la mitad de lo que podrían hacer las unidades.',
+      'Una FMA multiplica y suma en una sola instrucción. En la RTX 4070 Laptop salen las mismas por ciclo que sumas, así que un programa que solo suma se queda en la mitad de lo que podrían hacer las unidades.',
     'mando-precision':
       'Un `double` ocupa el doble que un `float`, y en esta tarjeta hay 64 veces menos unidades para él.',
     'mando-sitio':
@@ -114,16 +114,34 @@ it('cada pieza se explica', () => {
     'techo-l2':
       'La caché que comparten todos los SM. En esta tarjeta guarda hasta 32 MiB y da más de seis veces los bytes por segundo de la memoria.',
     'techo-l1':
-      'La memoria que hay dentro de cada SM, que hace de caché L1 y de memoria compartida. De ella salen los datos que se cargan en los registros.',
+      'La memoria que hay dentro de cada SM, que hace de caché L1 y de memoria compartida. De ella salen los datos que se cargan en los registros. Si cada lectura trae 4 bytes a cada hilo, da la mitad que si trae 8 o 16.',
     'techo-unidades':
-      'Las unidades que suman y multiplican. No depende de cuántos bytes hagan falta, y por eso en el gráfico es plano. Lo baja usar solo sumas o números `double`.',
+      'Las unidades que suman y multiplican: 128 en cada uno de los 36 SM para los `float`. No depende de cuántos bytes hagan falta, y por eso en el gráfico es plano. Lo baja usar solo sumas o números `double`.',
     grafico:
       'A lo ancho, las operaciones que hace cada programa por byte. A lo alto, las que hace por segundo. Las vertientes son las memorias y lo llano son las unidades. Ningún programa puede estar por encima.',
     'mando-tesela':
       'La parte del resultado que calcula cada bloque de hilos. Con el doble de lado hay cuatro veces más resultados y hacen falta solo el doble de datos.',
     'mando-orden':
-      'Dos teselas de la misma fila necesitan los mismos datos de A. Si se calculan a la vez, esos datos se leen de la memoria una vez y la segunda los encuentra en la L2.',
+      'Dos teselas de la misma fila necesitan los mismos datos de A. Si se calculan a la vez, esos datos se leen de la memoria una vez y la segunda los encuentra en la L2. En un SM caben 6 teselas de 16 o de 32, 4 de las de 64 y 2 de las de 128.',
     'punto-matriz-matriz-16-disperso':
-      'Lo que hace este programa en la GPU, medido. Lo frena el de la memoria.',
+      'Se ha medido lo que tarda en la GPU. Las operaciones que hace están contadas en su código. Lo frena el de la memoria.',
   });
+});
+
+it('cada cifra dice si se ha medido o se ha calculado', () => {
+  const vistas = piezas(hacer(inicio({ nombre: 'matriz-matriz' }), CORRER).estado);
+  const deCada = new Map(vistas.flatMap(({ cifras }) => cifras ?? []).map((una) => [una.nombre, una]));
+  expect([...deCada.values()].map(({ nombre, categoria, matiz }) => [nombre, categoria, matiz])).toEqual([
+    ['FLOP por byte de la memoria', 'ilustracion', 'calculado leyendo el código'],
+    ['FLOP por byte de la L2', 'ilustracion', 'calculado leyendo el código'],
+    ['FLOP por byte de la L1', 'ilustracion', 'calculado leyendo el código'],
+    ['Da como mucho', 'observacion', 'medido'],
+    ['Trabaja', 'ilustracion', 'calculado con lo que ha tardado y lo que le pide'],
+    [
+      'Del techo más bajo',
+      'ilustracion',
+      'el tiempo está medido, en la mejor repetición; lo que pide el programa, calculado',
+    ],
+    ['Lee de la memoria', 'ilustracion', 'con los bytes calculados y el tiempo medido'],
+  ]);
 });

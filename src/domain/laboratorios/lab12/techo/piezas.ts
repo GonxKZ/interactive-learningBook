@@ -26,11 +26,19 @@ interface Vista {
   readonly corrido: boolean;
 }
 
-const cifra = (nombre: string, valor: string, matiz?: string): Cifra => ({
+/** Lo que se ha visto en la GPU. */
+const medida = (nombre: string, valor: string, matiz: string): Cifra => ({
   nombre,
   valor,
   categoria: 'observacion',
-  ...(matiz === undefined ? {} : { matiz }),
+  matiz,
+});
+/** Lo que sale de contar en el código de un programa. */
+const calculada = (nombre: string, valor: string, matiz: string): Cifra => ({
+  nombre,
+  valor,
+  categoria: 'ilustracion',
+  matiz,
 });
 
 /** Los mandos que usa cada programa. */
@@ -53,7 +61,9 @@ function elPrograma({ programa, corrido, rastro }: Vista): PiezaViva {
   const { flop, memoria, l2, l1 } = gastoDe(programa);
   const ultimo = rastro.at(-1);
   const de = (nombre: string, bytes: number): readonly Cifra[] =>
-    bytes === 0 || flop === 0 ? [] : [cifra(nombre, conDecimales(flop / bytes))];
+    bytes === 0 || flop === 0
+      ? []
+      : [calculada(nombre, conDecimales(flop / bytes), 'calculado leyendo el código')];
   return {
     id: 'programa',
     padre: null,
@@ -104,7 +114,7 @@ function elMando({ programa }: Vista, mando: Mando): PiezaViva {
       nombre: 'Instrucción',
       valor: programa.operacion === 'fma' ? 'FMA' : 'Suma',
       explicacion:
-        'Una FMA multiplica y suma en una sola instrucción, y tarda lo mismo que una suma. Un programa que solo suma se queda en la mitad de lo que podrían hacer las unidades.',
+        'Una FMA multiplica y suma en una sola instrucción. En la RTX 4070 Laptop salen las mismas por ciclo que sumas, así que un programa que solo suma se queda en la mitad de lo que podrían hacer las unidades.',
     },
     precision: {
       nombre: 'Tipo de los números',
@@ -128,7 +138,7 @@ function elMando({ programa }: Vista, mando: Mando): PiezaViva {
       nombre: 'Qué teselas van a la vez',
       valor: ORDENES[programa.orden],
       explicacion:
-        'Dos teselas de la misma fila necesitan los mismos datos de A. Si se calculan a la vez, esos datos se leen de la memoria una vez y la segunda los encuentra en la L2.',
+        'Dos teselas de la misma fila necesitan los mismos datos de A. Si se calculan a la vez, esos datos se leen de la memoria una vez y la segunda los encuentra en la L2. En un SM caben 6 teselas de 16 o de 32, 4 de las de 64 y 2 de las de 128.',
     },
   }[mando];
   return {
@@ -156,12 +166,12 @@ const QUE_ES: Readonly<Record<Recurso, { readonly nombre: string; readonly expli
   l1: {
     nombre: 'El techo de la L1',
     explicacion:
-      'La memoria que hay dentro de cada SM, que hace de caché L1 y de memoria compartida. De ella salen los datos que se cargan en los registros.',
+      'La memoria que hay dentro de cada SM, que hace de caché L1 y de memoria compartida. De ella salen los datos que se cargan en los registros. Si cada lectura trae 4 bytes a cada hilo, da la mitad que si trae 8 o 16.',
   },
   unidades: {
     nombre: 'El techo de las unidades',
     explicacion:
-      'Las unidades que suman y multiplican. No depende de cuántos bytes hagan falta, y por eso en el gráfico es plano. Lo baja usar solo sumas o números `double`.',
+      'Las unidades que suman y multiplican: 128 en cada uno de los 36 SM para los `float`. No depende de cuántos bytes hagan falta, y por eso en el gráfico es plano. Lo baja usar solo sumas o números `double`.',
   },
 };
 
@@ -183,10 +193,16 @@ function unTecho(vista: Vista, recurso: Recurso, { tejados, momento }: Maquina):
     ...QUE_ES[recurso],
     valor,
     cifras: [
-      cifra('Da como mucho', recurso === 'unidades' ? operaciones(da) : caudal(da)),
+      medida('Da como mucho', recurso === 'unidades' ? operaciones(da) : caudal(da), 'medido'),
       ...(ultimo === undefined || pide === 0
         ? []
-        : [cifra('Trabaja', `${porcentaje(usoDe(ultimo, recurso))} del tiempo`)]),
+        : [
+            calculada(
+              'Trabaja',
+              `${porcentaje(usoDe(ultimo, recurso))} del tiempo`,
+              'calculado con lo que ha tardado y lo que le pide',
+            ),
+          ]),
     ],
     partes: [],
     relaciones:
@@ -220,10 +236,16 @@ function unPunto({ rastro }: Vista, id: IdPieza): PiezaViva | null {
     padre: 'grafico',
     nombre: titulo(punto.programa),
     valor: punto.gasto.flop === 0 ? caudal(memoria) : operaciones(gflopsDe(punto)),
-    explicacion: `Lo que hace este programa en la GPU, medido. Lo frena ${EL_DEL[suyo]}.`,
+    explicacion: `Se ha medido lo que tarda en la GPU. Las operaciones que hace están contadas en su código. Lo frena ${EL_DEL[suyo]}.`,
     cifras: [
-      cifra('Del techo más bajo', porcentaje(usoDe(punto, suyo)), 'en la mejor repetición'),
-      ...(memoria > 0 && punto.gasto.flop > 0 ? [cifra('Lee de la memoria', caudal(memoria))] : []),
+      calculada(
+        'Del techo más bajo',
+        porcentaje(usoDe(punto, suyo)),
+        'el tiempo está medido, en la mejor repetición; lo que pide el programa, calculado',
+      ),
+      ...(memoria > 0 && punto.gasto.flop > 0
+        ? [calculada('Lee de la memoria', caudal(memoria), 'con los bytes calculados y el tiempo medido')]
+        : []),
     ],
     partes: [],
     relaciones: [

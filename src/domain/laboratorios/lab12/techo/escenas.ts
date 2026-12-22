@@ -2,7 +2,7 @@
 import type { Escenario, Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { caudal, decimal, operaciones, porcentaje } from '../comun/cifras.ts';
 import type { AccionDeTecho, Cambio, ConfiguracionDeTecho, EstadoDeTecho } from './motor.ts';
-import { PROGRAMA } from './programa.ts';
+import { PROGRAMA, aprovecha } from './programa.ts';
 import type { Programa } from './programa.ts';
 import { caudalDeMemoria, freno, gflopsDe, usoDe } from './punto.ts';
 import type { Punto } from './punto.ts';
@@ -24,6 +24,8 @@ const veces = (rapido: Punto, lento: Punto): number => gflopsDe(rapido) / gflops
 
 const enOperaciones = (punto: Punto): string => operaciones(gflopsDe(punto));
 
+const deSuTecho = (punto: Punto): string => porcentaje(usoDe(punto, freno(punto)));
+
 /** Lo que harían las unidades si no les faltara nada. */
 const pico = (punto: Punto): number => {
   const suyo = punto.techos.find(({ recurso }) => recurso === 'unidades');
@@ -40,7 +42,7 @@ const cuantoDaDeSi: Escena = {
   id: 'cuanto-da-de-si',
   titulo: 'Cuánto da de sí',
   invitacion:
-    'La GPU de esta máquina puede hacer unos veinte billones de operaciones por segundo. Ponle cuatro programas, uno detrás de otro, y mira cuántas hace con cada uno.',
+    'La GPU de esta máquina puede hacer unos veintidós billones de operaciones por segundo. Ponle cuatro programas, uno detrás de otro, y mira cuántas hace con cada uno.',
   configuracion: {
     programa: { ...PROGRAMA, nombre: 'copia', tesela: 128, orden: 'cuadro' },
     guion: [
@@ -64,7 +66,7 @@ const cuantoDaDeSi: Escena = {
     explicacion: ([final]) => {
       const escalar = visto(final, ({ nombre }) => nombre === 'escalar');
       const matrices = visto(final, ({ nombre }) => nombre === 'matriz-matriz');
-      return `Hace ${enOperaciones(escalar)} de los ${operaciones(pico(escalar))} que podrían hacer las unidades. Necesita 8 bytes para cada dos operaciones, y la memoria le da ${caudal(caudalDeMemoria(escalar))}: ya va al ${porcentaje(usoDe(escalar, freno(escalar)))} de su techo. En la misma GPU, multiplicar dos matrices hace ${enOperaciones(matrices)}, porque usa cada dato muchas veces.`;
+      return `Hace ${enOperaciones(escalar)} de los ${operaciones(pico(escalar))} que podrían hacer las unidades. Necesita 8 bytes para cada dos operaciones, y la memoria le da ${caudal(caudalDeMemoria(escalar))}: ya va al ${deSuTecho(escalar)} de su techo. En la misma GPU, multiplicar dos matrices hace ${enOperaciones(matrices)}, porque usa cada dato muchas veces.`;
     },
   },
 };
@@ -116,7 +118,7 @@ const bajoLoLlano: Escena = {
   fotogramas: [0, 1, 5, 11],
   prediccion: {
     pregunta: '¿Cuánto gana el programa cuando sus datos pasan de la memoria a la L1?',
-    opciones: ['Unas cuarenta veces, lo que gana el caudal', 'El doble', 'Casi nada'],
+    opciones: ['Unas cuarenta y cinco veces, lo que gana el caudal', 'El doble', 'Casi nada'],
     segun: 'esta-historia',
     correcta: ([final]) => {
       const enFma = (sitio: Programa['sitio']): Punto =>
@@ -170,7 +172,7 @@ const subirPorLosBytes: Escena = {
     explicacion: ([final]) => {
       const [grande, pequena] = [128, 16].map((lado) => visto(final, ({ tesela }) => tesela === lado));
       if (grande === undefined || pequena === undefined) return '';
-      return `Va ${decimal(veces(grande, pequena), 1)} veces más deprisa, de ${enOperaciones(pequena)} a ${enOperaciones(grande)}. Una tesela con el doble de lado tiene cuatro veces más resultados y necesita el doble de datos, así que cada byte sirve para el doble de operaciones. El punto sube porque el programa pide menos a la memoria, y la memoria sigue siendo la misma.`;
+      return `Va ${decimal(veces(grande, pequena), 1)} veces más deprisa, de ${enOperaciones(pequena)} a ${enOperaciones(grande)}. Una tesela con el doble de lado tiene cuatro veces más resultados y necesita el doble de datos, así que cada byte sirve para el doble de operaciones. Con el lado tres veces doblado saldrían ocho veces. La diferencia está en lo que le falta a cada una para llegar a su techo: las de 16 se quedan al ${deSuTecho(pequena)} y las de 128 van al ${deSuTecho(grande)}.`;
     },
   },
 };
@@ -202,7 +204,7 @@ const otroTecho: Escena = {
       const de = (tesela: number, orden: Programa['orden']): Punto =>
         visto(final, (cual) => cual.tesela === tesela && cual.orden === orden);
       const cuadro = de(32, 'cuadro');
-      return `Contra ${EL_DEL[freno(cuadro)]}, y va al ${porcentaje(usoDe(cuadro, freno(cuadro)))} de él. Al aprovechar cada dato seis veces en la L2, la memoria dejó de estorbar y el programa pasó de ${enOperaciones(de(32, 'disperso'))} a ${enOperaciones(cuadro)}. Ahora lo frena leer los datos de la memoria compartida: cada hilo lee cuatro números para hacer cuatro FMA. Con teselas de 64 lee ocho para hacer dieciséis, y sube a ${enOperaciones(de(64, 'cuadro'))}.`;
+      return `Contra ${EL_DEL[freno(cuadro)]}, y va al ${deSuTecho(cuadro)} de él. Al aprovechar cada dato unas ${decimal(aprovecha(32, 'cuadro'), 0)} veces en la L2, la memoria dejó de estorbar y el programa pasó de ${enOperaciones(de(32, 'disperso'))} a ${enOperaciones(cuadro)}. Ahora lo frena leer los datos de la memoria compartida: cada hilo lee cuatro números para hacer cuatro FMA. Con teselas de 64 lee ocho para hacer dieciséis, y sube a ${enOperaciones(de(64, 'cuadro'))}.`;
     },
   },
 };

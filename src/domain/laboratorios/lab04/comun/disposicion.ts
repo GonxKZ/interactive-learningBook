@@ -293,7 +293,7 @@ export function colocarMiembro(
       bits: Math.max(parcial.bits, 8 * forma.bytes),
       bytes: Math.max(parcial.bytes, forma.bytes),
       alineacion: crecer,
-      vacios: parcial.vacios,
+      vacios: [...parcial.vacios, ...forma.vacios],
       colocados: [
         ...parcial.colocados,
         { ...comun, desde: 0, bits: 8 * forma.bytes, antes: 0, motivo: 'union', choques: 0 },

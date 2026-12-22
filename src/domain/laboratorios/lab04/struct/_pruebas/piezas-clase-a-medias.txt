@@ -15,25 +15,25 @@
       → describe miembro/v. Es lo que se coloca en la regla.
 [regla] `Hija` en la memoria: 8 bytes, a medio colocar
   Van puestos 2 de 4 componentes. El tamaño no se sabe hasta el final, cuando se redondea.
-  Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+  Fuente: 06-2026-itanium-cxx-abi, §2.4
   · Alineación: 16 bytes
   · Relleno: 3 bytes
   · El mejor orden posible: 16 bytes
     [base/etiqueta] Clase base `Etiqueta`: Byte 0, sin ocupar nada
       Es la parte heredada, de tipo `Etiqueta`. No tiene datos, así que comparte el byte 0 con lo que haya allí y no gasta sitio.
-      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+      Fuente: 06-2026-itanium-cxx-abi, §2.4
     [base/base] Clase base `Base`: Bytes 0 a 7: 8 bytes
       Es la parte heredada, de tipo `Base`. Empieza en el primer sitio libre, que ya le vale.
-      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+      Fuente: 06-2026-itanium-cxx-abi, §2.4
         [base/base/i] `Base.i`: Bytes 0 a 3: 4 bytes
           Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
-          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+          Fuente: 06-2026-itanium-cxx-abi, §2.4
         [base/base/c] `Base.c`: Byte 4: 1 byte
           Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
-          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+          Fuente: 06-2026-itanium-cxx-abi, §2.4
         [relleno-final/base/base] Relleno del final de `Base`: Bytes 5 a 7: 3 bytes sin usar
           Es de `Base`, que ocupa un número entero de veces su alineación. Nadie más puede guardar nada aquí.
-          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+          Fuente: 06-2026-itanium-cxx-abi, §2.4
     [miembro/otra] `otra`: Sin colocar
       Es de tipo `Etiqueta` y espera su turno: los miembros se colocan en el orden en que se declaran.
       Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273

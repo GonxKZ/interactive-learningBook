@@ -17,7 +17,7 @@ import { UN_MILLON, crucesDeLinea } from './optimizar.ts';
 import type { EstadoDeStruct } from './motor.ts';
 
 export const CITA_ABI: Cita = { recurso: 'system-v-2025-amd64-psabi', lugar: '§3.1.2, p. 17-20' };
-export const CITA_ITANIUM: Cita = { recurso: '07-spec-2026-itanium-cxx-abi', lugar: '§2.4' };
+export const CITA_ITANIUM: Cita = { recurso: '06-2026-itanium-cxx-abi', lugar: '§2.4' };
 const N4950 = '07-spec-2023-wg21-cpp23-n4950';
 const N3220 = '04-especificacion-2024-wg14-c23-n3220';
 export const CITA_C23: Cita = { recurso: N3220, lugar: '§6.7.3.2, párr. 17, p. 107' };

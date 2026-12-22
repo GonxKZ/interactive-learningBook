@@ -15,6 +15,7 @@ import type { Relacion, TipoDeRelacion } from '#dominio/anatomia/relacion.ts';
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import type { Cita } from '#dominio/compartido/identificadores.ts';
 import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { Marcado } from '../texto/Marcado.tsx';
 import type { LaminaCompuesta } from './componer-lamina.ts';
 import type { Estampa } from './estampa.ts';
@@ -75,11 +76,9 @@ function datosDeRelacion(relacion: Relacion, numero: number): Record<`data-${str
   };
 }
 
-const enNumeros = new Intl.NumberFormat('es-ES');
-
 /** «64 conjuntos × 8 vías × 64 bytes». */
 const escribirCabida = (cabida: readonly Cuantos[]): string =>
-  cabida.map(({ cuantos, de }) => `${enNumeros.format(cuantos)} ${de}`).join(' × ');
+  cabida.map(({ cuantos, de }) => `${numeroEscrito(cuantos)} ${de}`).join(' × ');
 
 /** Los datos que un dibujo necesita y que el texto de la ficha no dice de una forma que se pueda leer. */
 function datosDeMedida({ cabida, familia, ocupa }: Pieza): Record<`data-${string}`, string> {

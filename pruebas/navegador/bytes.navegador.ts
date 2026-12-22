@@ -104,8 +104,9 @@ test('en un texto con dos bytes por fila, la flecha baja recta', async ({ page }
 test('al romper un carácter se sigue leyendo el bit que se ha tocado', async ({ page }) => {
   for (const ancho of [320, 1440]) {
     const tira = (await abrir(page, ancho)).nth(3);
+    // La ñ es c3 b1. Sin ese bit, b1 pasa a ser 31, que es un «1», y c3 se queda solo.
     await tira.locator('[data-bit="55"]').click();
-    await expect(tira.locator('.by-caracter[data-campo="roto"]')).toHaveCount(2);
+    await expect(tira.locator('.by-caracter[data-campo="roto"]')).toHaveCount(1);
     await expect(tira.locator('.by-del-bit')).toContainText('Bit 7 del byte +2');
   }
   // Las palabras que tapa la explicación vuelven al acercarse a ellas.

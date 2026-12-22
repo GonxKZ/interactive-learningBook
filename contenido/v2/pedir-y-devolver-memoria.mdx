@@ -365,7 +365,7 @@ Esta función compone un aviso, lo imprime y termina:
 
 <Codigo ejemplo="pedir-y-devolver-memoria/fuga" archivo="fuga.c" region="avisar" resalta="2,7" />
 
-Funciona, y cada llamada deja cuarenta bytes pedidos a los que ya nadie puede llegar. Es una <Define id="fuga-de-memoria">fuga de memoria</Define>. Jens Gustedt propone buscarlas contando, porque por cada petición tiene que haber un `free`, y avisa de que con `realloc` la cuenta engaña, porque libera un trozo y pide otro en la misma llamada <F id="04-libro-2024-modern-c" en="§13.1.2" />. Al compilar con `-fsanitize=address`, GCC añade al programa un vigilante que lleva la cuenta de cada petición y, al terminar, mira cuáles siguen sin liberar y sin ningún puntero que apunte a ellas:
+Funciona, y cada llamada deja cuarenta bytes pedidos a los que ya nadie puede llegar. Es una <Define id="fuga-de-memoria">fuga de memoria</Define>. Jens Gustedt propone buscarlas contando, porque por cada petición tiene que haber un `free`, y avisa de que con `realloc` la cuenta engaña, porque libera un trozo y pide otro en la misma llamada <F id="04-libro-2024-modern-c" en="§13.1.2" />. Al compilar con `-fsanitize=address`, GCC añade al programa un vigilante que lleva la cuenta de cada petición y, al terminar, mira cuáles siguen sin liberar y sin ningún puntero que apunte a ellas. Si queda alguno, aunque el programa ya no vaya a usarlo, se calla. De `avisar` dice esto:
 
 <Salida ejemplo="pedir-y-devolver-memoria/fuga" paso="detectar" />
 

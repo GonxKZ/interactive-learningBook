@@ -1,0 +1,14 @@
+{
+  "id": "leer-un-programa/solo-lectura",
+  "titulo": "Dar otro valor a una variable const",
+  "archivos": ["solo-lectura.c"],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 solo-lectura.c -o solo-lectura",
+      "espera": { "clase": "no-compila", "diagnostico": "assignment of read-only variable" }
+    }
+  ],
+  "determinista": true
+}

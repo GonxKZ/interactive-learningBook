@@ -325,8 +325,11 @@ describe('en qué orden y sin repetir', () => {
       .filter((elemento) => elemento.startsWith(`${clase}:`))
       .map((elemento) => elemento.slice(clase.length + 1));
 
+  it('primero los términos que construye el plan, en su orden, y después los demás por el alfabeto', () => {
+    expect(elementosDe('termino')).toEqual(['subproceso', 'hilo', 'marco']);
+  });
+
   it('por orden alfabético del identificador, llegue como llegue, para que el índice no cambie solo', () => {
-    expect(elementosDe('termino')).toEqual(['hilo', 'marco', 'subproceso']);
     expect(elementosDe('laboratorio')).toEqual(['lab03', 'lab05', 'lab12']);
     expect(elementosDe('instrumento')).toEqual(['ins-cola', 'ins-reloj', 'ins-turnos']);
     expect(elementosDe('recurso')).toEqual(['adve-1996', 'marr-1982', 'zuse-1936']);

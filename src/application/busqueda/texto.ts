@@ -6,9 +6,21 @@
  * libro como lo que escribe el lector, para que los dos lados se parezcan de la misma manera.
  */
 
-/** Sin mayúsculas, sin tildes ni diéresis; la eñe cuenta como ene y las ligaduras se separan. */
+/**
+ * Sin mayúsculas, sin tildes ni diéresis; la eñe cuenta como ene y las ligaduras se separan.
+ *
+ * Va a minúsculas, a mayúsculas y otra vez a minúsculas porque hay letras que solo así acaban siendo la misma
+ * se escriban como se escriban: «Weiß», «WEIẞ» y «WEISS» dan «weiss», y la «ı» turca, «i». La sigma griega
+ * tiene dos minúsculas, y la del final de palabra cuenta como la otra.
+ */
 export function plegar(texto: string): string {
-  return texto.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+  return texto
+    .normalize('NFKD')
+    .toLowerCase()
+    .toUpperCase()
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replaceAll('ς', 'σ');
 }
 
 export interface Palabra {
@@ -27,13 +39,33 @@ export interface Palabra {
  */
 const PALABRA = /[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*(?:\+\+\p{N}*|#(?![\p{L}\p{N}]))?/gu;
 
-/** «Belady's» se busca como «Belady»; «C++», como «cpp»; «C#», como «csharp». */
+/** «Belady's» y «BELADY'S» se buscan como «Belady»; «C++», como «cpp»; «C#», como «csharp». */
 function sinSignos(escrita: string): string {
   return escrita
-    .replace(/['’]s$/u, '')
+    .replace(/['’]s$/iu, '')
     .replace(/['’]/gu, '')
     .replace('++', 'pp')
     .replace(/#$/u, 'sharp');
+}
+
+/**
+ * El inglés británico escribe distinto algunas terminaciones, y las dos formas aparecen en las obras del
+ * libro: «behaviour» y «behavior», «graph colouring» y «graph coloring». Se comparan como las americanas.
+ * Las reglas piden delante una raíz de tres letras o una conocida, para no tocar «four», «rise» ni «filling».
+ */
+const BRITANICAS: readonly (readonly [RegExp, string])[] = [
+  [/(?<=\p{L}{3})our(s|ed|ing|al|hood)?$/u, 'or$1'],
+  [/(?<=\p{L}{3})is(e|es|ed|ing|er|ers|ation|ations)$/u, 'iz$1'],
+  [/(?<=\p{L}{2})ys(e|es|ed|ing|er|ers)$/u, 'yz$1'],
+  [/(model|label|signal|marshal|travel|cancel|tunnel|channel|level|fuel)l(ed|ing|er|ers)$/u, '$1$2'],
+  [/(def|off|lic)ence/u, '$1ense'],
+];
+
+function aLaAmericana(forma: string): string {
+  return BRITANICAS.reduce(
+    (cambiada, [britanica, americana]) => cambiada.replace(britanica, americana),
+    forma,
+  );
 }
 
 /** «SwissTable» → «Swiss Table»; «XMLHttpRequest» → «XML Http Request». «TLBs» no se parte. */
@@ -49,8 +81,8 @@ export function palabrasDe(texto: string): readonly Palabra[] {
     const escrita = sinSignos(encontrada[0]);
     const partes = trozos(escrita);
     return {
-      forma: plegar(escrita),
-      partes: partes.length > 1 ? partes.map(plegar) : [],
+      forma: aLaAmericana(plegar(escrita)),
+      partes: partes.length > 1 ? partes.map((parte) => aLaAmericana(plegar(parte))) : [],
       inicio: encontrada.index,
       fin: encontrada.index + encontrada[0].length,
     };
@@ -66,8 +98,7 @@ const MENOS_LETRAS_DE_UNA_RAIZ = 3;
  */
 export function raizDe(forma: string): string {
   let raiz = forma;
-  if (raiz.length >= MENOS_LETRAS_DE_UNA_RAIZ + 2 && raiz.endsWith('es')) raiz = raiz.slice(0, -2);
-  else if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[^s]s$/u.test(raiz)) raiz = raiz.slice(0, -1);
+  if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[^s]s$/u.test(raiz)) raiz = raiz.slice(0, -1);
   if (raiz.length > MENOS_LETRAS_DE_UNA_RAIZ && /[aeo]$/u.test(raiz)) raiz = raiz.slice(0, -1);
   return raiz;
 }

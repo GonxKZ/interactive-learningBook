@@ -30,7 +30,7 @@ const seguido = (cambios: readonly Partial<Estado>[]): readonly Estado[] =>
 
 /** Un estado por cada paso escrito en la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  leer: seguido([{ palabra: 1 }, {}, { bitNegada: 0.8 }, { bitNegada: 0.6 }, { palabra: 0 }]),
+  leer: seguido([{}, { palabra: 1 }, { bitNegada: 0.8 }, { bitNegada: 0.6 }, { palabra: 0 }]),
   escribir: seguido([
     { bit: 0, bitNegada: 1 },
     { palabra: 1 },
@@ -287,7 +287,7 @@ export function montaje(estado: Estado): Montaje {
   } as const;
   return {
     metros: 1e-8,
-    pose: { mira: [0, 5.5, 0], distancia: 94, grados: -32, altura: 38 },
+    pose: { mira: [1, 5.7, 0.5], distancia: 100, grados: -32, altura: 38 },
     solidos: [
       ...FIJOS,
       ...TIRAS,

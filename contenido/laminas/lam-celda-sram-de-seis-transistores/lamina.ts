@@ -227,9 +227,12 @@ const lamina: Lamina = {
       pasos: [
         {
           pieza: 'linea-de-palabra',
-          texto: 'La celda guarda un 1 y está aislada. Sube la línea de palabra de su fila.',
+          texto: 'Mientras la línea de palabra de su fila vale 0, la celda está aislada. Guarda un 1.',
         },
-        { pieza: 'm6', texto: 'Los dos accesos se encienden, y Q queda unida a la línea de bit.' },
+        {
+          pieza: 'm6',
+          texto: 'Sube la línea de palabra. Se encienden los dos accesos, y Q queda unida a la línea de bit.',
+        },
         { pieza: 'm5', texto: 'Q̄, que vale 0, queda unida a la otra línea y empieza a bajarla.' },
         { pieza: 'linea-de-bit-negada', texto: 'La diferencia entre las dos líneas dice qué bit había.' },
         {

@@ -1,0 +1,554 @@
+Este programa tiene una función, `gira`, que da vueltas tres segundos sin hacer nada. `main` la pone en marcha tres veces y espera a que acaben las tres.
+
+<Codigo ejemplo="hilos/un-pid" archivo="gira.c" />
+
+`pthread_create` arranca una función y vuelve enseguida, sin esperar a que termine. `pthread_join` es la que espera. Más abajo desmontamos esas dos líneas. Mientras el programa da vueltas, le preguntamos a `ps` por él y por la parte de procesador que está usando. Uno ocupado del todo cuenta como un 100 %.
+
+<Predice id="cuanto-gasta" pregunta="¿Qué dice `ps` de `gira`?">
+  <Opcion>Que hay tres procesos `gira`, cada uno cerca del 100 %</Opcion>
+  <Opcion>Que hay uno, con el 100 % como mucho</Opcion>
+  <Opcion correcta>Que hay uno, y que usa más del 100 %</Opcion>
+  <Respuesta>
+
+Hay un proceso, con un solo PID. Usa varios procesadores a la vez.
+
+<Salida ejemplo="hilos/un-pid" paso="ps" />
+
+La segunda lista es la misma pregunta con `-L`, que enseña lo que hay dentro. Son cuatro filas, todas con el mismo PID y cada una con otro número en la columna `LWP`.
+
+  </Respuesta>
+</Predice>
+
+Esas cuatro filas son los hilos del proceso. Tres giran y el cuarto es `main`, que no gasta nada porque está esperando. `/proc` los enseña también, en una carpeta que se llama `task` dentro de la del proceso, con otra carpeta para cada uno.
+
+## Cada hilo va por su instrucción
+
+<Desarrolla tema="que-es-un-hilo" />
+
+En <C id="procesos" />, cada proceso iba por una sola instrucción. Si se quedaba esperando un dato, esperaba todo él. Había dos salidas, conformarse o crear otro proceso con otra memoria.
+
+Un <Define id="hilo">hilo</Define> es una línea de ejecución. Va por una instrucción concreta, con unos valores en los registros y unas llamadas a medias. Para describirlo hacen falta tres cosas: el <T id="contador-de-programa">contador de programa</T>, los <T id="registro">registros</T> y una <T id="pila">pila</T>. Un proceso es entonces una memoria, unos archivos abiertos y uno o más hilos que andan por ella. Los programas del capítulo anterior tenían uno, el que ejecuta `main`, y no hacía falta nombrarlo.
+
+Hay dos motivos para querer más de uno <F id="03-libro-2023-ostep-26-threads-intro" en="§26.1" />. Uno es la prisa. Si hay que sumar mil millones de números y el ordenador tiene ocho procesadores, ocho hilos pueden repartirse la lista. El otro es no quedarse parado. Un programa que recibe mensajes por la red y a la vez dibuja en la pantalla puede tener un hilo en cada cosa, y cuando el primero espere, el segundo seguirá dibujando. Este segundo motivo vale también en una máquina con un solo procesador.
+
+Las dos cosas se podrían hacer con procesos. La diferencia está en lo que tienen en común.
+
+## Comparten más de lo que parece
+
+<Desarrolla tema="que-se-comparte" />
+
+El hilo de este programa cambia tres cosas: una variable global, otra variable declarada con `thread_local` y la carpeta en la que está, con `chdir`. `main` lo espera y mira cómo han quedado las suyas. Cuando era un hijo de `fork` quien cambiaba la `x`, el padre no se enteraba de nada.
+
+<Codigo ejemplo="hilos/compartir" archivo="compartir.c" />
+
+<Predice id="que-ve-main" pregunta="¿Qué encuentra `main` después?">
+  <Opcion>Todo como estaba, igual que con `fork`</Opcion>
+  <Opcion>La `x` cambiada, y lo demás como estaba</Opcion>
+  <Opcion correcta>La `x` cambiada, `mia` como estaba y otra carpeta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="hilos/compartir" paso="ejecutar" />
+
+La `x` es una sola, y la carpeta también. De `mia` hay una por hilo, porque eso es lo que pide `thread_local`.
+
+  </Respuesta>
+</Predice>
+
+Lo de la carpeta suele sorprender. Los hilos se crean para compartir la memoria, y nadie pensaba en mover a `main` de sitio. Pero la carpeta está apuntada en la ficha del proceso, y el proceso es uno. Lo mismo ocurre con la tabla de descriptores. Si un hilo abre un archivo, los demás pueden leerlo con el mismo número, y si uno lo cierra, se queda cerrado para todos.
+
+<Comparativa titulo="De quién es cada cosa">
+
+| Una para todo el proceso                              | Una para cada hilo                                |
+| ----------------------------------------------------- | ------------------------------------------------- |
+| La memoria: instrucciones, variables globales y montón | La pila                                           |
+| Los descriptores abiertos                             | Los registros, con el contador de programa        |
+| La carpeta y el dueño                                 | Las variables `thread_local`, entre ellas `errno` |
+| Qué función atiende cada señal                        | Qué señales tiene bloqueadas                      |
+| El PID                                                | Su propio número, el TID                          |
+
+</Comparativa>
+
+A las variables de la columna de la derecha se les llama <T id="almacenamiento-local-de-hilo" adelanto="variables con un solo nombre en el programa y una copia distinta para cada hilo">almacenamiento local de hilo</T>. `errno`, donde queda apuntado el último error de una llamada al sistema, es el caso que mejor explica para qué sirven. Con una sola para todos, un hilo leería el error de otro.
+
+La segunda columna promete menos de lo que parece. La pila de un hilo es suya porque los demás no tienen motivos para tocarla, pero está en la memoria de todos. Si un hilo le da a otro la dirección de una variable local, el otro puede leerla y escribirla.
+
+En la lámina está el programa `cuenta`, que veremos dentro de un momento, con sus tres hilos parados en el mismo instante. Empieza por el recorrido de lo que A no comparte.
+
+<Lamina id="lam-un-proceso-con-tres-hilos" recorrido="lo-de-uno-solo" />
+
+## Crear un hilo es llamar a una función sin esperarla
+
+<Desarrolla tema="crear-y-esperar" />
+
+Estas son las dos líneas de antes:
+
+```c
+pthread_create(&hilos[i], nullptr, gira, nullptr);
+pthread_join(hilos[i], nullptr);
+```
+
+`pthread_create` lleva cuatro argumentos. El primero es la dirección de una variable de tipo `pthread_t`, donde deja apuntado cuál es el hilo nuevo. El segundo sirve para ajustar detalles, como el tamaño de la pila, y casi siempre es nulo. El tercero es el nombre de la función, sin paréntesis detrás, porque no se la está llamando. Lo que se entrega es la dirección donde empieza. El cuarto es lo que recibirá esa función cuando arranque.
+
+La biblioteca no puede saber qué va a querer pasarle cada programa a sus hilos, así que lo que admite es un `void *`, la dirección de algo cuyo tipo no se dice. Quien la recibe tiene que saber qué hay ahí y decirlo. `nullptr` es la dirección que no apunta a nada, y en programas anteriores a C23 la verás escrita `NULL`.
+
+`pthread_join` espera a que ese hilo termine, como `wait` con los procesos. Su segundo argumento recoge lo que haya devuelto la función <F id="03-libro-2023-ostep-27-threads-api" en="§27.1 y §27.2" />. Con esto se puede escribir un programa que cree cuatro hilos y le diga a cada uno qué número tiene:
+
+<Codigo ejemplo="hilos/misma-i" archivo="mal.c" />
+
+`*(int *)p` se lee de dentro afuera. `(int *)p` dice que en esa dirección hay un `int`, y el asterisco de delante lo lee. El programa compila sin avisos y parece correcto. Antes de seguir, piensa qué imprime.
+
+<Predice id="que-numero-tiene" pregunta="¿Qué números salen?">
+  <Opcion>0, 1, 2 y 3, por orden</Opcion>
+  <Opcion>0, 1, 2 y 3, en un orden cualquiera</Opcion>
+  <Opcion correcta>Otra cosa, con números repetidos o que no deberían estar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="hilos/misma-i" paso="mal" />
+
+Cambia de una vez a otra. En esta los cuatro dicen ser el 4, y el 4 no se lo ha dado nadie a ningún hilo.
+
+  </Respuesta>
+</Predice>
+
+Lo que recibe cada hilo es la dirección de `i`, y de `i` hay una. Entre que `main` crea el hilo y el hilo llega a leerla, `main` ha seguido con su bucle. El que tarda se encuentra el valor que tenga en ese momento, y si el bucle ha acabado, un 4. `main` no le ha dado un número a cada hilo. Les ha dicho a los cuatro dónde mirarlo, y el sitio es el mismo.
+
+Se arregla dándole a cada uno la dirección de algo que sea suyo y que no vaya a cambiar:
+
+<Codigo ejemplo="hilos/misma-i" archivo="bien.c" />
+
+<Salida ejemplo="hilos/misma-i" paso="bien" />
+
+Ahora están los cuatro. El orden sigue sin ser el de creación, y eso no es un fallo. Nadie ha dicho cuál va primero.
+
+### Linux solo tiene una manera de crear cosas
+
+`pthread_create` es una función de la biblioteca de C. Por debajo está `clone`, la misma llamada con la que Linux hace `fork`. Lleva una lista de banderas que dicen, pieza a pieza, qué comparte el nuevo con quien lo crea <F id="03-especificacion-2025-man-man2_clone" en="«CLONE_VM», «CLONE_SIGHAND» y «CLONE_THREAD»" />. En este programa se la llama tres veces con banderas distintas. Las barras las juntan en un solo número.
+
+<Codigo ejemplo="hilos/clona" archivo="clona.c" />
+
+El que se crea pone un 2 en `x` y apunta su número en `suyo`. Quien lo ha creado mira después.
+
+<Salida ejemplo="hilos/clona" paso="ejecutar" />
+
+Sin compartir nada, lo que sale es lo que hace `fork`. Con todo compartido y el mismo PID, sale un hilo. En medio hay algo que no tiene nombre, dos procesos distintos con la misma memoria. Para el núcleo de Linux los tres casos son lo mismo, una ficha nueva en la que unos punteros llevan a cosas propias y otros a las de quien la creó. Por eso Linux reparte el procesador entre hilos y no entre programas, y por eso la columna `LWP` de `ps` y el PID son números de la misma clase. El PID de un proceso es el número de su primer hilo.
+
+## La pila de un hilo tiene el tamaño puesto de antemano
+
+<Desarrolla tema="una-pila-por-hilo" />
+
+Los hilos comparten la memoria y cada uno necesita su pila, así que las pilas tienen que caber todas en la misma memoria. Este programa crea dos hilos, apunta la dirección de una variable local de cada uno y las resta.
+
+<Codigo ejemplo="hilos/pilas" archivo="pilas.c" />
+
+<Salida ejemplo="hilos/pilas" paso="ejecutar" />
+
+8 392 704 son 8 MiB y 4096 bytes. Con `strace` se ve de dónde salen. Estas son las tres llamadas que hace `pthread_create` para el primero:
+
+<Salida ejemplo="hilos/pilas" paso="traza" />
+
+`mmap` pide un trozo de memoria de ese tamaño, sin nada especial. `madvise` prohíbe tocar sus primeros 4096 bytes. `clone3`, la versión nueva de `clone`, crea el hilo y le dice que use ese trozo como pila. La pila crece hacia abajo, así que esos primeros bytes son los últimos a los que llegaría.
+
+La página prohibida está para cuando un hilo se pasa. Aquí hay uno que se llama a sí mismo sin parar, y en cada llamada ocupa 1 KiB más:
+
+<Codigo ejemplo="hilos/desborda" archivo="desborda.c" />
+
+<Predice id="quien-cae" pregunta="El hilo agota su pila. ¿Qué escribe `main`?">
+  <Opcion>Las dos líneas, porque el que se ha estropeado es el otro</Opcion>
+  <Opcion correcta>Solo la primera</Opcion>
+  <Opcion>Las dos, y el hilo sigue porque la pila crece cuando hace falta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="hilos/desborda" paso="ejecutar" />
+
+La señal la provoca un hilo y la recibe el proceso, y se acaba para todos.
+
+  </Respuesta>
+</Predice>
+
+La pila de `main` sí crece mientras el programa se ejecuta, porque debajo de ella el núcleo deja sitio libre. Las de los hilos no pueden, ya que justo debajo suele estar la de otro hilo. El tamaño se decide al crearlas, y <Epi c="implementacion">glibc toma el límite que tenga el proceso para la suya</Epi>, el que enseña `ulimit -s`. Quien necesite otro lo pide en el segundo argumento de `pthread_create`.
+
+Podría pensarse que mil hilos cuestan entonces 8 GiB. Con doscientos ya se ve que no:
+
+<Salida ejemplo="hilos/doscientos" paso="ejecutar" />
+
+`VmSize` cuenta las direcciones apartadas, y ha subido 1,6 GiB. `VmRSS` cuenta la memoria que se ha usado de verdad, y ha subido dos mebibytes, unos 10 KiB por hilo. Las páginas de una pila que nadie ha tocado son un permiso, y no ocupan. Cómo se puede prometer memoria sin tenerla es asunto de <C id="memoria-virtual" />.
+
+## Dos hilos suman y se pierden sumas
+
+<Desarrolla tema="carrera-en-un-contador" />
+
+Que la memoria sea común tiene un precio. Dos hilos suman uno diez millones de veces cada uno, en la misma variable:
+
+<Codigo ejemplo="hilos/cuenta" archivo="cuenta.c" />
+
+<Predice id="veinte-millones" pregunta="Lo compilamos sin optimizar y lo ejecutamos tres veces. ¿Qué imprime?">
+  <Opcion>20000000 las tres veces</Opcion>
+  <Opcion>Un número algo menor que 20000000, y el mismo las tres veces</Opcion>
+  <Opcion correcta>Tres números distintos, los tres lejos de 20000000</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="hilos/cuenta" paso="o0" />
+
+En el mejor de los tres casos faltan casi seis millones de sumas.
+
+  </Respuesta>
+</Predice>
+
+`contador++` parece una cosa y son tres. Este es el bucle, tal como lo deja el compilador, y las tres primeras instrucciones son la suma:
+
+<Salida ejemplo="hilos/cuenta" paso="bucle-o0" />
+
+La primera copia el contador a un registro, la segunda le suma uno al registro y la tercera lo guarda. Cada hilo tiene sus registros, así que durante la segunda instrucción hay dos ideas de cuánto vale el contador, la que está en la memoria y la que lleva el hilo. Si el otro guarda algo entre medias, la segunda se ha quedado vieja y nadie se lo dice.
+
+Tú decides quién da cada paso. Haz que se pierda una suma.
+
+<Instrumento id="ins-contador-compartido" escena="perder-una" />
+
+No hace falta que los dos coincidan en el mismo instante. Basta con que uno se quede parado con un valor viejo en su registro, y puede quedarse parado mucho rato. Con tres sumas por hilo, ¿cuánto se puede llegar a perder?
+
+<Instrumento id="ins-contador-compartido" escena="el-minimo" />
+
+El resultado depende de quién llegue antes, así que es una <T id="condicion-de-carrera" adelanto="el resultado depende de cuál de los dos llegue antes, y nadie ha fijado cuál tiene que ser">condición de carrera</T>, como la de `ls | wc -l > cuenta.txt`. Allí se competía por una carpeta y aquí, por una variable. Cuando es por una variable, la norma de C lo llama <T id="carrera-de-datos" adelanto="dos hilos usan el mismo sitio de la memoria, uno al menos escribe y nada ordena los dos accesos">carrera de datos</T>.
+
+### Con el optimizador sale bien, y es peor
+
+Ahora el mismo archivo, compilado con `-O2`:
+
+<Salida ejemplo="hilos/cuenta" paso="o2" />
+
+Exacto las tres veces. Podrías concluir que el error estaba en compilar sin optimizar. Compara las capas y fíjate en qué ha sido del bucle.
+
+<RayosX id="rx-el-optimizador-esconde-la-carrera" capas={['x86-o0', 'x86-o2', 'norma']} />
+
+GCC ha visto que sumar uno diez millones de veces es sumar diez millones, y lo hace con una instrucción. Los dos hilos tendrían que coincidir en un instante cortísimo para estorbarse, y como el primero acaba casi antes de que nazca el segundo, no coinciden. La carrera sigue ahí. Un procesador hace por dentro los mismos tres pasos con esa instrucción, y otro procesador puede meterse. Si pasa, lo que se pierde no es una suma.
+
+<Instrumento id="ins-contador-compartido" escena="de-golpe" />
+
+El compilador tiene derecho a hacer esto y cosas mucho más raras. <Epi c="norma">Un programa con una carrera de datos no tiene ningún significado definido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5, párr. 35" />, de modo que no hay ningún resultado que el compilador esté obligado a respetar. Un programa así puede pasar todas las pruebas y fallar el día que se cambia de máquina, de versión del compilador o de cantidad de trabajo. Cómo se evita ocupa el volumen de concurrencia entero, que empieza por este mismo contador en <C id="concurrencia-y-paralelismo" />.
+
+## Con guardar los registros basta
+
+<Desarrolla tema="que-hay-que-guardar" />
+
+En la máquina de estas pruebas hay dieciséis procesadores y, con el escritorio abierto, más de dos mil hilos. La mayoría está esperando algo, pero en cuanto hay más hilos listos que procesadores toca repartirse. El núcleo quita a uno y pone a otro. A esa operación se le llama <Define id="cambio-de-contexto">cambio de contexto</Define>.
+
+Para poder seguir más tarde a un hilo hay que guardar todo lo que el siguiente vaya a estropear. Su memoria no la estropea, porque el que entra tiene su pila y sus variables en otra parte, y lo que comparten lo comparten a propósito. Con sus archivos pasa lo mismo. Los registros sí los estropea, porque el procesador solo tiene un juego <F id="03-libro-2025-xv6-riscv-rev5" en="§8.3, pág. 76" />. Uno de ellos es la cima de la pila y otro dice cuál es la siguiente instrucción, y de esos dos cuelga todo lo demás. Con la cima de la pila se encuentran las funciones que están a medias y sus variables.
+
+En xv6 el cambio lo hace una función en ensamblador de RISC-V que se llama `swtch`. Se le dan dos direcciones, la de donde hay que guardar los registros del que sale y la de donde están los del que entra.
+
+<Diseccion id="dis-swtch" />
+
+Guarda catorce registros y RISC-V tiene 32. Los que faltan no se han olvidado. Para el compilador, `swtch` es una función como cualquier otra, y hay un reparto acordado entre quien llama y quien es llamado, la <T id="convencion-de-llamada">convención de llamada</T>. Doce registros, de `s0` a `s11`, tienen que volver como estaban. Los demás los puede pisar cualquier función, y si quien llama tenía algo ahí, ya lo ha dejado en su pila antes de llamar <F id="03-libro-2025-xv6-riscv-rev5" en="§8.3, pág. 77" />. La pila no se mueve, así que con guardar la cima queda guardado también eso.
+
+Falta el contador de programa, y su ausencia es lo más bonito de la función. No hace falta, porque cualquiera que esté parado se paró aquí dentro. Lo que distingue a uno de otro es adónde tiene que volver, y eso está en `ra`. La función entra llamada por un hilo, cambia `ra` y `sp` por los de otro y termina con un `ret` corriente. Quien la llamó no la ve volver. Vuelve otro, que la había llamado hacía rato y que tampoco notó nada.
+
+## De un programa a otro hay cuatro mudanzas
+
+<Desarrolla tema="swtch-de-xv6" />
+
+`swtch` la llama el núcleo cuando ya está dentro. Antes hay que entrar, y después, salir. En xv6 cada proceso tiene un hilo que se ejecuta a veces en modo usuario, con la pila del programa, y a veces en el núcleo, con otra pila que el núcleo guarda para él <F id="03-guia_curso-2024-mit-61810-l-threads" en="«xv6 context switching»" />. Los registros de uno y otro lado van a sitios distintos. Los del programa se guardan en el `trapframe`, y los del núcleo, en el `context`. Son dos campos de la ficha que ya viste.
+
+Hay además un hilo que no es de ningún proceso. Cada procesador tiene el suyo, que ejecuta la función `scheduler`. Es un bucle que recorre las fichas, busca una lista y se pasa a ella:
+
+```c
+if (p->state == RUNNABLE) {
+  p->state = RUNNING;
+  c->proc = p;
+  swtch(&c->context, &p->context);
+  …
+}
+```
+
+Para ir de un proceso a otro se pasa por él. El que sale llama a `swtch` para irse al planificador, y el planificador la llama otra vez para irse al elegido. Contando la entrada y la salida, son cuatro mudanzas de registros. Avanza paso a paso y mira en cada uno de quién es lo que hay en el procesador.
+
+<Instrumento id="ins-cambio-de-contexto-paso-a-paso" escena="un-cambio" />
+
+La parada intermedia parece un rodeo, porque el que sale podría elegir él mismo al siguiente, desde su pila. El problema es que a veces sale para no volver. Un proceso que ha terminado deja su ficha y su pila para que alguien las recoja, y no puede ser él quien las tire mientras está de pie encima. Con el planificador en una pila aparte, siempre hay suelo <F id="03-libro-2025-xv6-riscv-rev5" en="§8.4, pág. 77" />. <Epi c="implementacion">Linux sí elige desde la pila del que sale</Epi>, y se ahorra una mudanza. A cambio, cuando un hilo muere, es el siguiente quien tiene que recoger sus restos.
+
+Otra rareza sale al estrenar un proceso. `swtch` siempre vuelve a un sitio donde alguien la llamó, y uno recién creado no la ha llamado nunca. Al crearlo, el núcleo le escribe un `context` falso en el que `ra` lleva la dirección de una función, `forkret`. Cuando le toca por primera vez, `swtch` «vuelve» a ella sin que nadie haya salido de allí.
+
+Todo lo anterior depende de no saltarse ningún paso. En la siguiente comparación, la segunda historia se salta uno.
+
+<Instrumento id="ins-cambio-de-contexto-paso-a-paso" escena="sin-guardar" />
+
+## Al cambiar de proceso cambian también las tablas
+
+<Desarrolla tema="hilo-o-proceso-al-cambiar" />
+
+Entre dos hilos del mismo proceso, los registros son todo lo que cambia. Entre dos procesos hay algo más, porque la misma dirección tiene que llevar a sitios distintos. Eso lo consiguen unas tablas que el procesador consulta en cada acceso, y cambiar de proceso obliga a decirle que use otras. Es también un registro, `satp` en RISC-V y `cr3` en x86-64, así que la orden en sí es corta.
+
+La consecuencia es más larga que la orden. Consultar las tablas es lento, y el procesador se guarda las últimas traducciones en una memoria pequeña, la <T id="tlb" adelanto="una memoria muy pequeña del procesador con las últimas traducciones de direcciones, para no consultar las tablas en cada acceso">TLB</T>. Las traducciones de un proceso no le sirven a otro. En su forma más simple, al cambiar de tablas hay que vaciarla, y el que entra paga por llenarla otra vez. Los procesadores actuales evitan el vaciado apuntando al lado de cada traducción de quién es, y así pueden convivir las de varios. Siguen compitiendo por el sitio. Cuánto ayuda eso lo mide <C id="tlb" />.
+
+Dentro de un proceso no hay nada de esto. Las traducciones que dejó un hilo le valen al siguiente, y muchos de los datos que hay en la <T id="cache">caché</T> también, si los dos trabajan en lo mismo.
+
+## Lo caro empieza cuando ya has vuelto
+
+<Desarrolla tema="coste-de-un-cambio" />
+
+Para medir un cambio de contexto hace falta que ocurra cuando queremos y muchas veces. Un truco viejo es que dos se pasen un byte por una tubería. Quien lee de una vacía se duerme, y con los dos obligados a usar el mismo procesador, cada byte trae un cambio.
+
+<Codigo ejemplo="hilos/ida-y-vuelta" archivo="vueltas.c" region="vueltas" />
+
+Un `write` y un `read` también cuestan, aunque nadie espere. Por eso la primera medida hace las cuatro llamadas en un solo hilo. Lo que le falte para llegar a las otras dos es de los cambios, y hay dos en cada vuelta.
+
+<Salida ejemplo="hilos/ida-y-vuelta" paso="medir" />
+
+Cada cambio sale por unos siete microsegundos. El portátil iba en modo de ahorro, a 1,4 GHz, así que son unos diez mil ciclos. Entre dos procesos cuesta algo más, y mucho menos de lo que hacía esperar lo de las tablas. Estos programas no tocan casi memoria, y tienen muy pocas traducciones que perder.
+
+Este es el *coste directo*, lo que se tarda en dormir a uno, elegir, cambiar los registros y volver. Falta el otro. Mientras un hilo no estaba, el que ocupaba el procesador ha llenado la caché con lo suyo. Al volver encuentra sus registros, pero sus datos ya no están cerca. En el programa siguiente un proceso recorre una lista de un tamaño dado, le cede el turno a otro y, al volver, la recorre otra vez con el reloj en la mano. El otro unas veces no toca nada y otras lee 4 MiB.
+
+<Codigo ejemplo="hilos/frio" archivo="frio.c" region="mide" />
+
+<Predice id="cuanto-se-enfria" pregunta="La lista ocupa 256 KiB. ¿Qué pesa más, el cambio de contexto o volver a traer los datos?">
+  <Opcion>El cambio, que son varios microsegundos</Opcion>
+  <Opcion>Más o menos lo mismo</Opcion>
+  <Opcion correcta>Volver a traer los datos, y por mucho</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="hilos/frio" paso="medir" />
+
+Con 256 KiB, la segunda pasada va de 54 µs a más de un milisegundo. La diferencia equivale a unos ciento cuarenta cambios de contexto. Al otro le han bastado 4 MiB para echar lo mío de las cachés cercanas, y hay que ir a buscarlo línea a línea. Otra parte la ponen los demás programas que había en marcha, porque la caché grande es de todos los núcleos.
+
+  </Respuesta>
+</Predice>
+
+A esto se le llama *coste indirecto*, y no aparece en ninguna medida del cambio en sí. Lo paga después el programa, repartido entre instrucciones que tardan más de lo que deberían. Depende de cuánto cabe en la caché, de cuánto usa cada uno y de cuánto tiempo ha estado fuera, así que no existe «lo que cuesta un cambio de contexto» como una cifra. Existe para dos programas concretos en una máquina concreta.
+
+De aquí sale una regla práctica. Si un hilo va a hacer cinco microsegundos de trabajo y después esperar, cambiar de hilo por él sale más caro que el trabajo.
+
+## Un programa puede repartir sus propios hilos
+
+<Desarrolla tema="hilos-del-nucleo-y-de-usuario" />
+
+`swtch` no usa ninguna instrucción prohibida. Guarda registros, carga otros y vuelve. Nada impide que un programa corriente haga lo mismo por su cuenta, sin que el núcleo se entere. Esta es la versión para x86-64, donde los registros que hay que conservar son seis y se guardan en la propia pila:
+
+<Codigo ejemplo="hilos/a-mano" archivo="cambia.S" />
+
+Con ella, dos funciones se turnan dentro de un solo hilo. `prepara` monta una pila que parece la de alguien que ya hubiera llamado a `cambia`, el mismo engaño que `forkret`.
+
+<Codigo ejemplo="hilos/a-mano" archivo="dos.c" region="prepara" />
+
+<Salida ejemplo="hilos/a-mano" paso="ejecutar" />
+
+Ninguna de las dos funciones termina antes de que empiece la otra, y van alternándose con sus variables intactas. Al núcleo solo le ha llegado esto:
+
+<Salida ejemplo="hilos/a-mano" paso="traza" />
+
+Un `write` y el final. Los nueve cambios no aparecen, porque para el sistema no ha pasado nada. Lo que tardan es de otro orden:
+
+<Salida ejemplo="hilos/a-mano" paso="medir" />
+
+Es unas trescientas veces menos que entre dos hilos del núcleo. No hay que entrar en él, ni dormir a nadie, ni elegir. Se cambian seis registros y la cima de la pila.
+
+Lo malo aparece en cuanto una de las dos espera de verdad. Si `uno` llamara a `read` y no hubiera nada que leer, el núcleo dormiría al hilo, y como solo hay uno se pararía también `dos`. Tampoco se ejecutarían nunca las dos a la vez, tenga la máquina los procesadores que tenga. Y si `uno` no quisiera ceder, no habría reloj que se lo quitase.
+
+<Comparativa titulo="Quién reparte los hilos">
+
+| Modelo                                       | Qué se gana                                                       | Qué se pierde                                                                     |
+| -------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Uno del núcleo por cada hilo (1:1)           | Uno espera y los demás siguen. Usan todos los procesadores        | Cada cambio pasa por el núcleo, y cada hilo ocupa una ficha y dos pilas            |
+| Todos sobre uno (N:1)                        | Cambiar cuesta lo que una llamada a función. Pueden ser millones  | Si uno se bloquea se paran todos, y solo se usa un procesador                      |
+| Muchos sobre unos pocos (M:N)                | Las dos cosas, si la biblioteca consigue que nadie se bloquee     | Hay dos repartidores, el de la biblioteca y el del núcleo, que no saben uno de otro |
+
+</Comparativa>
+
+`pthread_create` en Linux es 1:1, y por eso `ps -L` los ve todos. Go y los hilos virtuales de Java son M:N. La biblioteca intercepta las llamadas que podrían bloquear, las cambia por otras que no esperan y pasa a otro hilo mientras tanto. Soares y Stumm hicieron lo mismo en 2010 con programas que ya existían. Pusieron un reparto M:N debajo de la interfaz de `pthread`, sin recompilar nada, y aprovechaban para juntar las llamadas al sistema de muchos hilos <F id="03-paper-2010-soares-flexsc-2010" en="pág. 7" />.
+
+## Dos procesadores que son medio procesador cada uno
+
+<Desarrolla tema="hilos-hardware" />
+
+La palabra tiene otro significado, y se confunden. El fabricante anuncia el procesador de estas pruebas con «8 núcleos y 16 hilos», y Linux ve dieciséis procesadores. Un *hilo hardware* es un juego de registros. Cada <T id="nucleo-de-procesador">núcleo del procesador</T> tiene dos, y puede ir ejecutando a la vez las instrucciones de dos hilos distintos. Lo demás lo tienen a medias: las unidades que suman y multiplican, las cachés y casi todo el resto <F id="drepper-2007-memory" en="pág. 29, «Special Case: Hyper-Threads»" />. La idea se llama *SMT* (*simultaneous multithreading*), y su sentido es aprovechar los huecos. Cuando un hilo espera un dato de la memoria, las unidades de cálculo se quedan libres, y el otro las usa.
+
+El sistema operativo los presenta como procesadores iguales. Para comprobar si lo son, este programa mide dos trabajos. El primero hace cuatro multiplicaciones que no dependen unas de otras. En el segundo cada una necesita el resultado de la anterior.
+
+<Codigo ejemplo="hilos/hermanos" archivo="hermanos.c" region="trabajos" />
+
+Cada trabajo se mide solo, después con otro hilo haciendo lo mismo en otro núcleo y después con el otro en el mismo núcleo.
+
+<Predice id="hermanos" pregunta="Con el otro hilo en el mismo núcleo del procesador, ¿cuánto más tarda cada trabajo?">
+  <Opcion>Los dos el doble, porque hay la mitad de procesador para cada uno</Opcion>
+  <Opcion>Ninguno tarda más, porque son dos procesadores</Opcion>
+  <Opcion correcta>El primero, casi el doble. El segundo, nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="hilos/hermanos" paso="medir" />
+
+Cada núcleo del procesador tiene un multiplicador que admite una operación nueva en cada ciclo. Las cuatro cuentas sueltas lo tienen siempre ocupado, y un segundo hilo le quita cerca de la mitad. En la cadena, cada multiplicación tarda tres ciclos y la siguiente no puede empezar antes. El multiplicador queda libre dos ciclos de cada tres, y el otro hilo cabe en el hueco sin que nadie lo note.
+
+  </Respuesta>
+</Predice>
+
+Así que dieciséis hilos hardware no son dieciséis procesadores ni tampoco ocho. Depende de cuántos huecos deje el programa. Uno que esté muy bien ajustado apenas gana nada con el segundo hilo, y puede perder, porque la caché también se reparte.
+
+## Dormir hasta que cambie un número
+
+<Desarrolla tema="esperar-sin-girar" />
+
+Muchas veces un hilo tiene que esperar a otro. Lo más simple es mirar una variable una y otra vez hasta que cambie. Funciona, y gasta un procesador entero en no hacer nada. Este programa espera un segundo de las dos maneras y cuenta el tiempo de procesador que ha usado.
+
+<Codigo ejemplo="hilos/futex" archivo="espera.c" region="esperas" />
+
+<Salida ejemplo="hilos/futex" paso="espera" />
+
+`atomic_load` y `atomic_store` leen y escriben la variable de manera que otro hilo pueda hacerlo a la vez sin que haya una carrera. La novedad está en `syscall(SYS_futex, …)`, que llama a `futex` por su nombre porque la biblioteca de C no trae una función para ella. Con `FUTEX_WAIT` se le dice al núcleo: duérmeme mientras en esta dirección haya un 0. Con `FUTEX_WAKE`, despierta a uno de los que duermen aquí.
+
+El segundo argumento, ese 0, evita un accidente. Entre que `durmiendo` mira la variable y se duerme, el otro podría cambiarla y avisar, y el aviso se perdería, porque todavía no había nadie dormido. El núcleo vuelve a mirar el valor justo antes de dormir al hilo, y si ya no es 0, la llamada vuelve sin esperar <F id="03-paper-2011-drepper-futex-2011" en="pág. 1" />. Además se mira en bucle, porque un hilo puede despertar sin que haya cambiado nada.
+
+Con eso se construyen los cerrojos, que sirven para que solo un hilo a la vez pueda tocar algo. `pthread_mutex_lock` cierra uno, y si lo tiene otro, espera. Aquí un hilo lo cierra y lo abre un millón de veces. Nadie más lo quiere. `strace` apunta las veces que se llama a `futex`:
+
+<Salida ejemplo="hilos/futex" paso="solo" />
+
+Ninguna. El cerrojo es un entero en la memoria del proceso. Cerrarlo cuando está libre es cambiar un 0 por un 1 con una instrucción que nadie puede partir, y para eso no hay que pedir permiso. La llamada queda para cuando hay que esperar. Si otro hilo lo tiene cogido, sí aparece:
+
+<Salida ejemplo="hilos/futex" paso="compiten" />
+
+Un hilo se duerme mientras en el entero haya un 2, que quiere decir «cerrado, y hay alguien esperando». El que lo suelta ve ese 2 y sabe que tiene que avisar. El nombre viene de *fast userspace mutex*. Cómo se escribe un cerrojo que use bien estas dos llamadas, que es más difícil de lo que parece, lo cuenta <C id="cerrojos" />.
+
+## Qué se juega cada uno
+
+<Desarrolla tema="hilos-o-procesos" />
+
+Con todo lo anterior se puede contestar cuándo conviene cada cosa. Quedan dos medidas. Una es qué pasa cuando algo falla. En estos dos programas alguien escribe en la dirección nula. En el primero es un hilo, y en el segundo, un proceso hijo.
+
+<Codigo ejemplo="hilos/se-cae" archivo="hilo.c" />
+
+<Salida ejemplo="hilos/se-cae" paso="hilo" />
+
+<Salida ejemplo="hilos/se-cae" paso="proceso" />
+
+El hilo se lleva por delante el programa entero. El proceso muere solo. Los navegadores reparten las páginas en procesos distintos por esto, y porque una página maliciosa que se haga con su proceso no tiene delante la memoria de las otras.
+
+La otra medida es lo que cuesta crearlos, con un programa pequeño y con otro que ya tiene 256 MiB en uso:
+
+<Salida ejemplo="hilos/crear" paso="medir" />
+
+Un hilo cuesta unos cien microsegundos, tenga el programa la memoria que tenga. Un proceso cuesta seis veces más en el programa pequeño y cuatrocientas en el grande, por lo que ya viste con `fork`. Hay que apuntar, página a página, que ahora es de dos. Compara estas cifras entre sí y no con las de <C id="procesos" />, que se tomaron con el portátil a toda velocidad.
+
+<Comparativa titulo="Repartir un trabajo entre hilos o entre procesos">
+
+|                       | Hilos                                            | Procesos                                                 |
+| --------------------- | ------------------------------------------------ | -------------------------------------------------------- |
+| Pasarse un dato       | Escribirlo en la memoria                         | Copiarlo por una tubería, o preparar memoria compartida  |
+| Estropear al otro     | Fácil, con un puntero equivocado o una carrera   | Solo a través de lo que se haya compartido               |
+| Si uno se estrella    | Caen todos                                       | Cae uno                                                  |
+| Crear uno             | No depende de la memoria que use el programa     | Con `fork`, crece con ella                               |
+| Permisos distintos    | No, son del proceso                              | Sí                                                       |
+
+</Comparativa>
+
+Los hilos convienen cuando el trabajo gira alrededor de unos mismos datos, como filtrar una imagen o atender consultas sobre un índice que está en la memoria. Los procesos, cuando los trabajos son independientes, cuando uno puede fallar o cuando no te fías de alguno <F id="03-libro-2023-ostep-26-threads-intro" en="§26.1" />. Se pueden mezclar, con unos pocos procesos y varios hilos en cada uno.
+
+Y ninguna de las dos cosas da procesadores que no hay. Ocho hilos que hacen cuentas en una máquina con ocho núcleos pueden ir casi ocho veces más deprisa, si no se estorban. Con ochenta, los otros setenta y dos solo añaden cambios de contexto y cachés frías.
+
+## Alguien elige
+
+Hemos visto cómo se pasa de un hilo a otro y hemos dejado sin mirar una palabra, «elige». El planificador de xv6 recorre la lista y coge el primero que esté listo. Con los dos mil hilos de un ordenador de verdad eso no serviría. Uno es la música, que necesita muy poco procesador y lo necesita ya. Otro es una compilación, que lo quiere todo y no tiene prisa. Si le quitas el turno demasiado a menudo, pagas el coste que acabamos de medir. Si se lo dejas mucho tiempo, la música se corta. A quién le toca, cuánto rato y quién lo decide lo cuenta <C id="planificacion" />.
+
+## Ejercicios
+
+<Ejercicio id="tres-ordenes" titulo="Tres órdenes posibles" tipo="lapiz">
+
+Dos hilos hacen dos sumas de uno cada uno sobre un contador que empieza en 0. C es cargar, S es sumar en el registro y G es guardar. El número dice qué hilo da el paso. ¿Cuánto vale el contador al final en cada orden?
+
+1. `C1 S1 G1 C2 S2 G2 C1 S1 G1 C2 S2 G2`
+2. `C1 C2 S1 G1 S2 G2 C1 C2 S1 G1 S2 G2`
+3. `C1 C2 S2 G2 C2 S2 G2 S1 G1 C1 S1 G1`
+
+¿Hay algún orden en el que acabe en 1? ¿Y en 5?
+
+<Pista>
+
+Haz una tabla con tres columnas, el registro del hilo 1, el del hilo 2 y el contador. Cada letra cambia una sola casilla.
+
+</Pista>
+
+<Solucion>
+
+El primero da 4, porque ninguna suma se cruza con otra. El segundo da 2. En cada ronda los dos leen lo mismo y guardan lo mismo. El tercero también da 2, y es el más interesante. El hilo 1 lee un 0 y se queda parado mientras el 2 hace sus dos sumas y deja un 2. Entonces guarda su 1 encima y borra las dos de golpe. Después suma otra.
+
+En 1 no puede acabar. Quien guarde el último valor lo hace en su segunda suma, y para entonces ya había guardado la primera, así que lo que leyó era como poco un 1. En 5 tampoco, porque se hacen cuatro sumas de uno y ninguna puede añadir más.
+
+El error más corriente es creer que solo se puede perder una suma en cada coincidencia. En el tercer orden, un solo valor viejo borra dos. En la escena «La peor de todas las historias» se ve lo mismo con más sumas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="nadie-en-el-procesador" titulo="Ni uno ni otro" tipo="instrumento">
+
+En el instrumento del cambio de contexto, abre la escena «El instante en que no hay nadie».
+
+1. ¿Entre qué dos pasos no está en marcha ni shell ni cat? ¿Sobre qué pila se trabaja entonces?
+2. En ese momento, ¿dónde están los valores que tenía shell en `pc` y en `a0`? ¿Y los de `ra` y `sp` del núcleo cuando trabajaba para shell?
+3. En «Tres procesos, y el reloj en tu mano», haz saltar el reloj y elige otra vez al que acaba de salir. ¿Qué se ha guardado y cargado para nada?
+
+<Pista>
+
+Mira de quién es la pila que hay en `sp` después de cada paso. Para la segunda pregunta, abre las dos partes que cuelgan del proceso shell.
+
+</Pista>
+
+<Solucion>
+
+1. Entre «Cargar los del planificador» y «Cargar los del núcleo para cat». La pila es la del planificador, que no es de ningún proceso.
+2. Los del programa, `pc` y `a0`, están en su `trapframe`. Los del núcleo están en su `context`. Son dos sitios porque shell se ha quedado a medias dos veces, una en su propio código y otra dentro del núcleo.
+3. Todo. Se han guardado los registros del programa y los del núcleo, se han cargado los del planificador, se han vuelto a guardar y a cargar, y shell sigue por la misma instrucción. Linux lo comprueba antes, y si el elegido es el mismo que estaba no cambia nada.
+
+Es fácil contestar a la primera que cat está en marcha desde que lo eligen. Desde ese momento es el siguiente, pero el procesador todavía trabaja con los registros del planificador.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="pasarse-el-turno" titulo="Pasarse el turno sin tuberías" tipo="codigo">
+
+Escribe un programa con dos hilos que se pasen el turno cien mil veces. Usa una variable `turno`, que valga 0 cuando le toca a `main` y 1 cuando le toca al otro, y `futex` para esperar y para avisar, como en `espera.c`. Ponlos los dos en el mismo procesador y mide lo que tarda una ida y vuelta.
+
+Antes de medirlo, apuesta. ¿Cuánto menos tardará que con las tuberías?
+
+<Pista>
+
+Cada hilo hace dos cosas, esperar a que `turno` valga lo suyo y ponerlo a lo del otro avisando. El valor que le das a `FUTEX_WAIT` tiene que ser el que acabas de leer y no el que esperas ver.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="hilos/ping-pong" archivo="pingpong.c" region="turno" />
+
+<Salida ejemplo="hilos/ping-pong" paso="medir" />
+
+Tarda alrededor de un 20 % menos que con las tuberías. Sigue habiendo dos llamadas para esperar y dos para avisar, y cada una hace menos, porque no hay ningún byte que copiar. Se gana tan poco porque lo caro es dormir a uno y despertar al otro, y eso está en los dos programas.
+
+El error más frecuente es cambiar el orden y avisar antes de cambiar `turno`. El otro hilo despierta, ve que no le toca y vuelve a dormirse, y cuando por fin cambia el valor ya nadie avisa. El programa se queda parado para siempre, y puede tardar un buen rato en hacerlo. El segundo es sustituir el `while` por un `if`, que falla el día que un hilo despierta sin motivo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cien-mil-conexiones" titulo="Cien mil conexiones" tipo="diseno">
+
+Vas a escribir un servidor de mensajes. Tendrá 100 000 clientes conectados a la vez, casi todos callados casi todo el tiempo. De cada cliente hay que guardar unos pocos cientos de bytes. La máquina tiene 16 procesadores y 64 GiB de memoria.
+
+Compara un hilo del sistema por conexión con un reparto M:N de cien mil hilos ligeros sobre dieciséis del sistema. Di qué mirarías para decidir, con números, y qué pasa en cada diseño cuando un cliente manda un mensaje y para contestarle hay que leer un archivo del disco.
+
+<Pista>
+
+En «La pila de un hilo tiene el tamaño puesto de antemano» está medido cuánta memoria usa de verdad un hilo dormido. Un hilo que duerme no gasta procesador. ¿Cuándo empieza a pesar el número de hilos?
+
+</Pista>
+
+<Solucion>
+
+La memoria no decide por sí sola. Con unos 10 KiB por hilo, cien mil ocupan alrededor de 1 GB. Hay que sumar lo que guarda el núcleo de cada uno, otra pila de 16 KiB en Linux sobre x86-64 y la ficha, que como viste son casi 10. En total, unos 3,6 GB. Las direcciones apartadas, 8 MiB por cien mil, son 800 GB y caben de sobra en los 128 TiB que tiene un proceso, aunque quizá haya que subir algún límite del sistema.
+
+El tiempo tampoco importa mientras estén callados. Importa cuando llegan muchos mensajes a la vez. Si contestar cuesta 5 µs, con un hilo por conexión cada mensaje trae un cambio de contexto que cuesta más o menos lo mismo, y encima con la caché fría. Con el reparto M:N, un hilo del sistema puede encadenar cien respuestas sin pasar por el planificador del núcleo.
+
+La lectura del disco le da la vuelta a la comparación. En el diseño 1:1 no hay nada que hacer, porque se duerme ese hilo y los demás siguen. En el M:N, si la biblioteca hace un `read` corriente, se duerme uno de los dieciséis hilos del sistema con todos los ligeros que tenía encima. Con dieciséis lecturas a la vez se para el servidor entero. Hace falta que la biblioteca mande esas lecturas a unos hilos aparte o que use una interfaz que no espere.
+
+Una respuesta razonable es empezar por 1:1, que es más fácil de escribir y de depurar, medir con la carga esperada y pasar al otro si el planificador del núcleo se lleva una parte importante del tiempo. La respuesta floja es descartar los hilos del sistema «porque ocupan 8 MiB cada uno», que confunde las direcciones con la memoria.
+
+</Solucion>
+
+</Ejercicio>

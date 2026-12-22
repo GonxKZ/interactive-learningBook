@@ -230,11 +230,14 @@
   --tono-de-capa: 33%;
 }
 
-/* El trazo, del color del papel, separa cada hoja de las vecinas sin deformarse con el dibujo. */
+/*
+ * El trazo, del color del papel, separa cada hoja de las vecinas sin deformarse con el dibujo. Se lleva como
+ * mucho una cuarta parte de la hoja: en un teléfono mide menos de dos píxeles, y un trazo de uno la borraba.
+ */
 .mapa__hojas path,
 .mapa__encendidas path {
   stroke: var(--papel);
-  stroke-width: 1px;
+  stroke-width: min(1px, 25cqi / var(--hojas-de-ancho));
   vector-effect: non-scaling-stroke;
 }
 
@@ -382,7 +385,7 @@
   position: absolute;
   inset-block-start: calc(var(--fila) * var(--alto-de-fila) - 3px);
   inset-inline-start: calc(var(--lugar) * 100%);
-  inline-size: max(11px, calc(100% / var(--hojas-de-ancho, 149) + 5px));
+  inline-size: max(11px, calc(100% / var(--hojas-de-ancho) + 5px));
   block-size: calc(var(--alto-de-fila) + 6px);
   box-sizing: border-box;
   translate: -50% 0;

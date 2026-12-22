@@ -67,11 +67,13 @@ const sueltos = mapa.marcas.flatMap(({ x, y, enSuHoja }) => (enSuHoja ? [] : [`M
   data-anchura={anchura}
   data-desde={anios.desde}
   data-hasta={anios.hasta}
-  style={`--filas: ${filas}`}
+  style={`--filas: ${filas}; --hojas-de-ancho: ${anchura}`}
 >
   <div class="mapa__cuerpo">
     <header class="mapa__cabecera">
-      <h2 class="mapa__titulo">Noventa años, obra a obra</h2>
+      <h2 class="mapa__titulo">
+        De {anios.desde} a {anios.hasta}, obra a obra
+      </h2>
       <p class="mapa__explicacion">
         Cada hoja es una obra y cada fila, un año, con lo más antiguo abajo. En el centro están las del
         silicio y hacia fuera las demás capas, hasta la GPU. {masLleno} es el año más ancho porque ahí van dos

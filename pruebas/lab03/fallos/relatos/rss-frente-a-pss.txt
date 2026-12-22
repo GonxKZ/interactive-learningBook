@@ -33,16 +33,16 @@ Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido s
       Con marco: 4
       (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
       proceso-a/datos/pagina-0 · Página 0 de `datos`, en A: Marco 0, solo leer
-        Empieza en `0x7f3a00000000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00000000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
       proceso-a/datos/pagina-1 · Página 1 de `datos`, en A: Marco 1, solo leer
-        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
       proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Marco 2, solo leer
-        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
       proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Marco 3, solo leer
-        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-3: Es donde está la página, según la tabla de páginas.
   proceso-b · Proceso B: 4 páginas de direcciones, 4 en la memoria
     Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
@@ -59,16 +59,16 @@ Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido s
       Con marco: 4
       (03-especificacion-2025-man-man2_mmap, DESCRIPTION)
       proceso-b/datos/pagina-0 · Página 0 de `datos`, en B: Marco 0, solo leer
-        Empieza en `0x7f3a00000000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00000000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
       proceso-b/datos/pagina-1 · Página 1 de `datos`, en B: Marco 1, solo leer
-        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
       proceso-b/datos/pagina-2 · Página 2 de `datos`, en B: Marco 2, solo leer
-        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
       proceso-b/datos/pagina-3 · Página 3 de `datos`, en B: Marco 3, solo leer
-        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-3: Es donde está la página, según la tabla de páginas.
   proceso-c · Proceso C: 4 páginas de direcciones, 4 en la memoria
     Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
@@ -88,13 +88,13 @@ Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido s
         Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
         apunta → ram/marco-4: Es donde está la página, según la tabla de páginas.
       proceso-c/datos/pagina-1 · Página 1 de `datos`, en C: Marco 1, solo leer
-        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00001000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
       proceso-c/datos/pagina-2 · Página 2 de `datos`, en C: Marco 2, solo leer
-        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00002000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
       proceso-c/datos/pagina-3 · Página 3 de `datos`, en C: Marco 3, solo leer
-        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
+        Empieza en `0x7f3a00003000`. Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.
         apunta → ram/marco-3: Es donde está la página, según la tabla de páginas.
   ram · Memoria: 5 marcos ocupados de 8
     La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
@@ -123,7 +123,7 @@ Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido s
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
       Páginas que la usan: 0
   cuentas · Cuentas: 5 fallos menores y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.

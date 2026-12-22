@@ -131,11 +131,11 @@ function queHaceFalta({
 }: Extract<SucesoDeFallos, { tipo: 'region-encontrada' }>): string {
   switch (que) {
     case 'ceros-prestada':
-      return 'Nadie ha escrito ahí todavía, así que solo puede leer ceros.';
+      return 'Ahí no hay nada guardado, así que solo puede leer ceros.';
     case 'a-cero':
       return porPermiso
-        ? 'Hasta ahora leía de la página de ceros, que es de todos. Para escribir necesita un marco suyo.'
-        : 'Todavía no tiene marco. Hay que darle uno, lleno de ceros.';
+        ? 'En la tabla tiene la página de ceros, que es de todos. Para escribir necesita un marco suyo.'
+        : 'No tiene marco. Hay que darle uno, lleno de ceros.';
     case 'copia':
       if (!deArchivo) return 'Ese marco lo usa alguien más, así que hay que copiarlo antes de escribir.';
       return porPermiso

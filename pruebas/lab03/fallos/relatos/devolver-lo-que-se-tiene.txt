@@ -7,28 +7,28 @@ El proceso A reserva 100 páginas privadas, en `enorme` (0 fallos)
 El proceso A escribe «uno» en la página 0 de `datos` (0 fallos)
   El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (1 fallo)
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
   La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «uno» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
 El proceso A escribe «dos» en la página 1 de `datos` (1 fallo)
   El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (2 fallos)
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 3 y lo llena de ceros. [ram/marco-3]
   La tabla de páginas de A lleva ahora al marco 3, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
   El procesador repite la instrucción, y ahora el proceso A escribe «dos» en la página 1 de `datos`, en el marco 3. [cuentas, ram/marco-3]
 El proceso A escribe «tres» en la página 0 de `comun` (2 fallos)
   El proceso A quiere escribir en la página 0 de `comun`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (3 fallos)
-  La dirección es de `comun` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `comun` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 4 y lo llena de ceros. [ram/marco-4]
   La tabla de páginas de A lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/comun/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «tres» en la página 0 de `comun`, en el marco 4. [cuentas, ram/marco-4]
 El proceso A escribe «lejos» en la página 70 de `enorme` (3 fallos)
   El proceso A quiere escribir en la página 70 de `enorme`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (4 fallos)
-  La dirección es de `enorme` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `enorme` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 5 y lo llena de ceros. [ram/marco-5]
   La tabla de páginas de A lleva ahora al marco 5, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/enorme/pagina-70]
   El procesador repite la instrucción, y ahora el proceso A escribe «lejos» en la página 70 de `enorme`, en el marco 5. [cuentas, ram/marco-5]
@@ -43,7 +43,7 @@ El proceso A devuelve el contenido de la página 0 de `comun` (4 fallos)
 El proceso A escribe «otra vez» en la página 0 de `datos` (4 fallos)
   El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (5 fallos)
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
   La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «otra vez» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
@@ -94,7 +94,7 @@ ram · Memoria: 2 marcos ocupados de 12
   ram/marco-11 · Marco 11: Libre
     Son 4096 bytes de RAM que no está usando nadie.
   ram/ceros · Página de ceros: Ahora no la usa nadie
-    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
     Páginas que la usan: 0
 archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
   Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
@@ -105,7 +105,7 @@ archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
   archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «vino», también en el marco 1
     Ya está en la memoria. Usarla será un fallo menor, o ninguno.
   archivo-notas-txt/pagina-2 · Página 2 de `notas.txt`: «queso», solo en el disco
-    Para usarla hay que leerla del disco. Será un fallo mayor.
+    Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
 cuentas · Cuentas: 5 fallos menores y 0 mayores
   Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo acepta cualquier petición, quepa o no.
   Accesos: 5

@@ -33,11 +33,11 @@ Lee «del hijo». B tiene permiso y escribe sin que el sistema operativo se ente
         Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
         apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
       proceso-a/datos/pagina-1 · Página 1 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
   proceso-b · Proceso B: 4 páginas de direcciones, 1 en la memoria
     Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
     Reservado: 4 páginas
@@ -56,11 +56,11 @@ Lee «del hijo». B tiene permiso y escribe sin que el sistema operativo se ente
         Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
         apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
       proceso-b/datos/pagina-1 · Página 1 de `datos`, en B: Sin marco
-        Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-b/datos/pagina-2 · Página 2 de `datos`, en B: Sin marco
-        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-b/datos/pagina-3 · Página 3 de `datos`, en B: Sin marco
-        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
   ram · Memoria: 1 marco ocupado de 8
     La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
     Ocupados: 1
@@ -84,7 +84,7 @@ Lee «del hijo». B tiene permiso y escribe sin que el sistema operativo se ente
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
       Páginas que la usan: 0
   cuentas · Cuentas: 1 fallo menor y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.

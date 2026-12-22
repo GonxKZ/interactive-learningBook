@@ -14,43 +14,43 @@ Una escritura no puede devolver un error, así que alguien tiene que dejar su si
   El proceso B ya tiene 5 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-b/datos, proceso-b, cuentas]
 3. El proceso A escribe «a» en la página 0 de `datos` (1 fallo)
   El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 0 y lo llena de ceros. [ram/marco-0]
   La tabla de páginas de A lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «a» en la página 0 de `datos`, en el marco 0. [cuentas, ram/marco-0]
 4. El proceso A escribe «b» en la página 1 de `datos` (2 fallos)
   El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 1 y lo llena de ceros. [ram/marco-1]
   La tabla de páginas de A lleva ahora al marco 1, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
   El procesador repite la instrucción, y ahora el proceso A escribe «b» en la página 1 de `datos`, en el marco 1. [cuentas, ram/marco-1]
 5. El proceso A escribe «c» en la página 2 de `datos` (3 fallos)
   El proceso A quiere escribir en la página 2 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
   La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-2]
   El procesador repite la instrucción, y ahora el proceso A escribe «c» en la página 2 de `datos`, en el marco 2. [cuentas, ram/marco-2]
 6. El proceso A escribe «d» en la página 3 de `datos` (4 fallos)
   El proceso A quiere escribir en la página 3 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 3 y lo llena de ceros. [ram/marco-3]
   La tabla de páginas de A lleva ahora al marco 3, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-3]
   El procesador repite la instrucción, y ahora el proceso A escribe «d» en la página 3 de `datos`, en el marco 3. [cuentas, ram/marco-3]
 7. El proceso B escribe «x» en la página 0 de `datos` (5 fallos)
   El proceso B quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 4 y lo llena de ceros. [ram/marco-4]
   La tabla de páginas de B lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-b, proceso-b/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso B escribe «x» en la página 0 de `datos`, en el marco 4. [cuentas, ram/marco-4]
 8. El proceso B escribe «y» en la página 1 de `datos` (6 fallos)
   El proceso B quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 5 y lo llena de ceros. [ram/marco-5]
   La tabla de páginas de B lleva ahora al marco 5, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-b, proceso-b/datos/pagina-1]
   El procesador repite la instrucción, y ahora el proceso B escribe «y» en la página 1 de `datos`, en el marco 5. [cuentas, ram/marco-5]
 9. El proceso B escribe «z» en la página 2 de `datos` (7 fallos)
   El proceso B quiere escribir en la página 2 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   No queda ningún marco ni nada que se pueda soltar. El sistema operativo elige al que más ocupa, el proceso A, con 4 páginas en la memoria, y lo termina con SIGKILL. Quedan libres los marcos 0, 1, 2 y 3. [proceso-a]
   El sistema operativo coge el marco 0 y lo llena de ceros. [ram/marco-0]
   La tabla de páginas de B lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-b, proceso-b/datos/pagina-2]
@@ -89,9 +89,9 @@ Una escritura no puede devolver un error, así que alguien tiene que dejar su si
         Empieza en `0x7f3a00002000`. El programa la usa sin que el sistema operativo se entere.
         apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
       proceso-b/datos/pagina-3 · Página 3 de `datos`, en B: Sin marco
-        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-b/datos/pagina-4 · Página 4 de `datos`, en B: Sin marco
-        Empieza en `0x7f3a00004000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00004000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
   ram · Memoria: 3 marcos ocupados de 6
     La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
     Ocupados: 3
@@ -113,7 +113,7 @@ Una escritura no puede devolver un error, así que alguien tiene que dejar su si
       Solo lo usa un proceso.
       Líneas de tablas que lo usan: 1
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
       Páginas que la usan: 0
   cuentas · Cuentas: 7 fallos menores y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
@@ -134,25 +134,25 @@ Una escritura no puede devolver un error, así que alguien tiene que dejar su si
   El proceso B pide 5 páginas, ya hay 5 prometidas y la memoria entera tiene 6 marcos. El sistema operativo se niega, y `mmap` devuelve un error.
 3. El proceso A escribe «a» en la página 0 de `datos` (1 fallo)
   El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 0 y lo llena de ceros. [ram/marco-0]
   La tabla de páginas de A lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «a» en la página 0 de `datos`, en el marco 0. [cuentas, ram/marco-0]
 4. El proceso A escribe «b» en la página 1 de `datos` (2 fallos)
   El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 1 y lo llena de ceros. [ram/marco-1]
   La tabla de páginas de A lleva ahora al marco 1, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
   El procesador repite la instrucción, y ahora el proceso A escribe «b» en la página 1 de `datos`, en el marco 1. [cuentas, ram/marco-1]
 5. El proceso A escribe «c» en la página 2 de `datos` (3 fallos)
   El proceso A quiere escribir en la página 2 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
   La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-2]
   El procesador repite la instrucción, y ahora el proceso A escribe «c» en la página 2 de `datos`, en el marco 2. [cuentas, ram/marco-2]
 6. El proceso A escribe «d» en la página 3 de `datos` (4 fallos)
   El proceso A quiere escribir en la página 3 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 3 y lo llena de ceros. [ram/marco-3]
   La tabla de páginas de A lleva ahora al marco 3, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-3]
   El procesador repite la instrucción, y ahora el proceso A escribe «d» en la página 3 de `datos`, en el marco 3. [cuentas, ram/marco-3]

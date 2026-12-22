@@ -479,3 +479,32 @@ describe('un marco que usan varios desde `fork`', () => {
     expect(motor.examinar(estado, `ram/marco-${marco}`)?.explicacion).toMatch(dice);
   });
 });
+
+describe('lo que se dice de una página que ya ha tenido otra vida', () => {
+  const contarTodo = (guion: readonly Orden[]): string => {
+    const textos: string[] = [];
+    let estado = partir(guion);
+    for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+      const paso = motor.reducir(estado, accion);
+      textos.push(...paso.sucesos.map((suceso) => motor.narrar(suceso).texto));
+      ({ estado } = paso);
+    }
+    const piezas = estado.procesos.map(({ nombre }) =>
+      motor.examinar(estado, `proceso-${nombre.toLowerCase()}/datos/pagina-0`),
+    );
+    return [...textos, ...piezas.map((una) => una?.explicacion ?? '')].join('\n');
+  };
+  const olvidar: Orden = { tipo: 'olvidar', proceso: 'A', pagina: P, cuantas: 1 };
+
+  it('tras escribir y devolverla, no se dice que nadie haya escrito', () => {
+    const dicho = contarTodo([reservar(anonima()), escribir(P, 'uno'), olvidar, leer(P)]);
+    expect(dicho).toContain('página de ceros');
+    expect(dicho).not.toMatch(/nadie ha escrito|primera vez/iu);
+  });
+  it('de un hijo que hereda la página de ceros no se dice que la haya leído', () => {
+    const conPropias = [reservar(anonima()), escribir(P + 1, 'uno'), leer(P), fork];
+    const dicho = contarTodo(conPropias);
+    expect(dicho.split('\n').at(-1)).toContain('página de ceros');
+    expect(dicho).not.toMatch(/la ha leído/iu);
+  });
+});

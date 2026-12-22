@@ -41,7 +41,7 @@ A escribe en el marco 0, que es el del archivo y el que usa cualquiera que lo ab
         Empieza en `0x7f3a01000000`. El programa la usa sin que el sistema operativo se entere.
         apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
       proceso-a/lista/pagina-1 · Página 1 de `lista`, en A: Sin marco
-        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
   proceso-b · Proceso B: 2 páginas de direcciones, 1 en la memoria
     Tiene las direcciones que ha pedido. Los marcos llegan después, cuando las usa.
     Reservado: 2 páginas
@@ -61,7 +61,7 @@ A escribe en el marco 0, que es el del archivo y el que usa cualquiera que lo ab
         Empieza en `0x7f3a01000000`. El programa la usa sin que el sistema operativo se entere.
         apunta → ram/marco-1: Es donde está la página, según la tabla de páginas.
       proceso-b/lista/pagina-1 · Página 1 de `lista`, en B: Sin marco
-        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
   ram · Memoria: 2 marcos ocupados de 8
     La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
     Ocupados: 2
@@ -87,7 +87,7 @@ A escribe en el marco 0, que es el del archivo y el que usa cualquiera que lo ab
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
       Páginas que la usan: 0
   archivo-notas-txt · Archivo `notas.txt`: 2 páginas, 1 en la memoria
     Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
@@ -96,7 +96,7 @@ A escribe en el marco 0, que es el del archivo y el que usa cualquiera que lo ab
     archivo-notas-txt/pagina-0 · Página 0 de `notas.txt`: «leche», y en el marco 0, algo más nuevo
       Ya está en la memoria. Usarla será un fallo menor, o ninguno.
     archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «huevos», solo en el disco
-      Para usarla hay que leerla del disco. Será un fallo mayor.
+      Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
   cuentas · Cuentas: 2 fallos menores y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
     Accesos: 2

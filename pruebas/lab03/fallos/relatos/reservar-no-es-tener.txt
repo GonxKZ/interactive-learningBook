@@ -19,13 +19,13 @@ Tiene 16 páginas de direcciones. El sistema operativo se ha comprometido a enco
   El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `programa`, que está en el marco 0: «inicio». [cuentas]
 4. El proceso A escribe «ancho» en la página 0 de `datos` (2 fallos)
   El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 1 y lo llena de ceros. [ram/marco-1]
   La tabla de páginas de A lleva ahora al marco 1, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «ancho» en la página 0 de `datos`, en el marco 1. [cuentas, ram/marco-1]
 5. El proceso A escribe «alto» en la página 1 de `datos` (3 fallos)
   El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
   La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
   El procesador repite la instrucción, y ahora el proceso A escribe «alto» en la página 1 de `datos`, en el marco 2. [cuentas, ram/marco-2]
@@ -51,21 +51,21 @@ Tiene 16 páginas de direcciones. El sistema operativo se ha comprometido a enco
         Empieza en `0x7f3a00001000`. El programa la usa sin que el sistema operativo se entere.
         apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
       proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-4 · Página 4 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00004000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00004000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-5 · Página 5 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00005000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00005000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-6 · Página 6 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00006000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00006000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-7 · Página 7 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00007000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00007000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-8 · Página 8 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00008000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00008000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/datos/pagina-9 · Página 9 de `datos`, en A: Sin marco
-        Empieza en `0x7f3a00009000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a00009000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
     proceso-a/programa · Región `programa` de A: 6 páginas, 1 con marco
       Lo que hay en ella es lo que hay en `visor`. Solo se puede leer.
       Páginas: 6
@@ -76,22 +76,22 @@ Tiene 16 páginas de direcciones. El sistema operativo se ha comprometido a enco
         Empieza en `0x7f3a01000000`. Se puede leer sin avisar a nadie. Escribir en ella termina el proceso, porque la región es solo para leer.
         apunta → ram/marco-0: Es donde está la página, según la tabla de páginas.
       proceso-a/programa/pagina-1 · Página 1 de `programa`, en A: Sin marco
-        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a01001000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/programa/pagina-2 · Página 2 de `programa`, en A: Sin marco
-        Empieza en `0x7f3a01002000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a01002000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/programa/pagina-3 · Página 3 de `programa`, en A: Sin marco
-        Empieza en `0x7f3a01003000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a01003000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/programa/pagina-4 · Página 4 de `programa`, en A: Sin marco
-        Empieza en `0x7f3a01004000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a01004000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
       proceso-a/programa/pagina-5 · Página 5 de `programa`, en A: Sin marco
-        Empieza en `0x7f3a01005000`. La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.
+        Empieza en `0x7f3a01005000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
   ram · Memoria: 3 marcos ocupados de 16
     La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
     Ocupados: 3
     Libres: 13
     Con páginas de archivos: 1
     ram/marco-0 · Marco 0: «inicio», de `visor`
-      Es la página 0 de `visor`. Todos los que la usan tienen el mismo marco.
+      Es la página 0 de `visor`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-visor/pagina-0: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-1 · Marco 1: «ancho», de A
@@ -127,7 +127,7 @@ Tiene 16 páginas de direcciones. El sistema operativo se ha comprometido a enco
     ram/marco-15 · Marco 15: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
       Páginas que la usan: 0
   archivo-visor · Archivo `visor`: 6 páginas, 1 en la memoria
     Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
@@ -136,15 +136,15 @@ Tiene 16 páginas de direcciones. El sistema operativo se ha comprometido a enco
     archivo-visor/pagina-0 · Página 0 de `visor`: «inicio», también en el marco 0
       Ya está en la memoria. Usarla será un fallo menor, o ninguno.
     archivo-visor/pagina-1 · Página 1 de `visor`: «abrir», solo en el disco
-      Para usarla hay que leerla del disco. Será un fallo mayor.
+      Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
     archivo-visor/pagina-2 · Página 2 de `visor`: «leer», solo en el disco
-      Para usarla hay que leerla del disco. Será un fallo mayor.
+      Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
     archivo-visor/pagina-3 · Página 3 de `visor`: «pintar», solo en el disco
-      Para usarla hay que leerla del disco. Será un fallo mayor.
+      Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
     archivo-visor/pagina-4 · Página 4 de `visor`: «cerrar», solo en el disco
-      Para usarla hay que leerla del disco. Será un fallo mayor.
+      Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
     archivo-visor/pagina-5 · Página 5 de `visor`: «textos», solo en el disco
-      Para usarla hay que leerla del disco. Será un fallo mayor.
+      Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
   cuentas · Cuentas: 3 fallos menores y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
     Accesos: 3

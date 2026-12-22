@@ -9,7 +9,7 @@ El proceso A crea al proceso B con `fork` (0 fallos)
 El proceso A escribe «uno» en la página 0 de `datos` (0 fallos)
   El proceso A quiere escribir en la página 0 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (1 fallo)
-  La dirección es de `datos` y el acceso está permitido. Todavía no tiene marco. Hay que darle uno, lleno de ceros.
+  La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
   La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «uno» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
@@ -32,11 +32,11 @@ proceso-a · Proceso A: 4 páginas de direcciones, 1 en la memoria
       Empieza en `0x7f3a00000000`. El programa la usa sin que el sistema operativo se entere.
       apunta → ram/marco-2: Es donde está la página, según la tabla de páginas.
     proceso-a/datos/pagina-1 · Página 1 de `datos`, en A: Sin marco
-      Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+      Empieza en `0x7f3a00001000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
     proceso-a/datos/pagina-2 · Página 2 de `datos`, en A: Sin marco
-      Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+      Empieza en `0x7f3a00002000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
     proceso-a/datos/pagina-3 · Página 3 de `datos`, en A: Sin marco
-      Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.
+      Empieza en `0x7f3a00003000`. Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.
 ram · Memoria: 3 marcos ocupados de 6
   La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
   Ocupados: 3
@@ -60,7 +60,7 @@ ram · Memoria: 3 marcos ocupados de 6
   ram/marco-5 · Marco 5: Libre
     Son 4096 bytes de RAM que no está usando nadie.
   ram/ceros · Página de ceros: Ahora no la usa nadie
-    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
     Páginas que la usan: 0
 archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
   Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
@@ -71,7 +71,7 @@ archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
   archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «vino», también en el marco 1
     Ya está en la memoria. Usarla será un fallo menor, o ninguno.
   archivo-notas-txt/pagina-2 · Página 2 de `notas.txt`: «queso», solo en el disco
-    Para usarla hay que leerla del disco. Será un fallo mayor.
+    Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
 cuentas · Cuentas: 1 fallo menor y 0 mayores
   Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo no promete más marcos de los que tiene.
   Accesos: 1

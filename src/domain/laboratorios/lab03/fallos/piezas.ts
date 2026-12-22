@@ -75,22 +75,22 @@ function siLaUsa(
 ): string {
   if (enchufe === undefined) {
     if (archivo === null) {
-      return 'Por ahora solo es una dirección. La primera vez que el programa la use habrá un fallo de página.';
+      return 'Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.';
     }
     return archivo.desde + indice < (estado.disco[archivo.nombre]?.length ?? 0)
-      ? 'La tabla de páginas no dice dónde está. La primera vez que el programa la use habrá un fallo de página.'
+      ? 'La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.'
       : 'El archivo se acaba antes de llegar aquí, así que usarla termina el proceso con SIGBUS.';
   }
   if (!escribir) {
-    return `${enchufe.marco === null ? 'Nadie ha escrito en ella, así que lee de la página de ceros.' : 'Se puede leer sin avisar a nadie.'} Escribir en ella termina el proceso, porque la región es solo para leer.`;
+    return `${enchufe.marco === null ? 'Se lee en la página de ceros.' : 'Se puede leer sin avisar a nadie.'} Escribir en ella termina el proceso, porque la región es solo para leer.`;
   }
   if (enchufe.marco === null) {
-    return 'El programa la ha leído antes de escribir en ella. Lee de la página de ceros, y no gasta ningún marco hasta que escriba.';
+    return 'No guarda nada, así que se lee en la página de ceros. No gasta ningún marco hasta que el programa escriba en ella.';
   }
   if (enchufe.escribible) return 'El programa la usa sin que el sistema operativo se entere.';
   return compartida
-    ? 'Se puede leer sin avisar a nadie. La primera escritura será un fallo, y así el sistema operativo sabrá que hay que guardarla.'
-    : 'Se puede leer sin avisar a nadie. La primera escritura será un fallo, y el sistema operativo mirará si hay que copiarla.';
+    ? 'Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y así el sistema operativo sabrá que hay que guardarla.'
+    : 'Se puede leer sin avisar a nadie. La próxima escritura será un fallo, y el sistema operativo mirará si hay que copiarla.';
 }
 
 const comoEsta = (enchufe: Enchufe | undefined): string => {
@@ -252,12 +252,13 @@ function queGuarda(estado: EstadoDeFallos, { cache, sucio }: Marco, usos: number
       ? 'Solo lo usa un proceso.'
       : `Lo usan varios procesos desde \`fork\`. ${estado.configuracion.protegerAlCopiar ? 'Ninguno puede escribir en él sin que se copie antes.' : 'Si alguno tiene permiso para escribir, los demás verán lo que escriba.'}`;
   }
-  if (!(cache.objeto in estado.disco)) return 'Es memoria compartida: lo que escribe uno lo ven los demás.';
+  if (!(cache.objeto in estado.disco))
+    return 'Es memoria compartida: lo que escribe un proceso lo ven todos los que la comparten.';
   const deArchivo = `Es la página ${numeroEscrito(cache.pagina)} de \`${cache.objeto}\`.`;
   if (sucio) return `${deArchivo} Alguien la ha cambiado, y el disco todavía no lo sabe.`;
   return usos === 0
     ? `${deArchivo} Ahora no la usa nadie. Se queda por si alguien la vuelve a pedir, y se suelta si hace falta el sitio.`
-    : `${deArchivo} Todos los que la usan tienen el mismo marco.`;
+    : `${deArchivo} La usan todos los que leen esa página, menos quien ya tenga una copia suya.`;
 }
 
 function unMarco(estado: EstadoDeFallos, marco: Marco | null, cual: number, usos: number): PiezaViva {
@@ -324,7 +325,7 @@ function laRam(estado: EstadoDeFallos): readonly PiezaViva[] {
       leenCeros === 0
         ? 'Ahora no la usa nadie'
         : `La ${leenCeros === 1 ? 'usa' : 'usan'} ${enPaginas(leenCeros)}`,
-      'Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.',
+      'Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.',
       { cifras: [cifra('Páginas que la usan', leenCeros)] },
     ),
   ];
@@ -352,7 +353,7 @@ function piezasDeArchivo(estado: EstadoDeFallos, nombre: string): readonly Pieza
       `Página ${numeroEscrito(pagina)} de \`${nombre}\``,
       `«${paginas[pagina] ?? ''}», ${donde}`,
       marco === null
-        ? 'Para usarla hay que leerla del disco. Será un fallo mayor.'
+        ? 'Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.'
         : 'Ya está en la memoria. Usarla será un fallo menor, o ninguno.',
     );
   });

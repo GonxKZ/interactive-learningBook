@@ -35,7 +35,7 @@ El proceso A lee la página 0 de `datos` (0 fallos)
 El proceso A lee la página 1 de `datos` (0 fallos)
   Hay un fallo de página a medias. Deja que acabe.
 El sistema operativo mira de qué región es la dirección (0 fallos)
-  La dirección es de `datos` y el acceso está permitido. Nadie ha escrito ahí todavía, así que solo puede leer ceros. [fallo]
+  La dirección es de `datos` y el acceso está permitido. Ahí no hay nada guardado, así que solo puede leer ceros. [fallo]
 El sistema operativo recurre a la página de ceros (0 fallos)
   Le vale la página de ceros, un marco que comparten todos los procesos. No se gasta ninguno. [fallo]
 El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
@@ -80,7 +80,7 @@ ram · Memoria: 2 marcos ocupados de 6
   ram/marco-5 · Marco 5: Libre
     Son 4096 bytes de RAM que no está usando nadie.
   ram/ceros · Página de ceros: Ahora no la usa nadie
-    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
     Páginas que la usan: 0
 archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
   Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
@@ -91,7 +91,7 @@ archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
   archivo-notas-txt/pagina-1 · Página 1 de `notas.txt`: «vino», también en el marco 1
     Ya está en la memoria. Usarla será un fallo menor, o ninguno.
   archivo-notas-txt/pagina-2 · Página 2 de `notas.txt`: «queso», solo en el disco
-    Para usarla hay que leerla del disco. Será un fallo mayor.
+    Solo está en el disco. El próximo acceso que la necesite será un fallo mayor.
 cuentas · Cuentas: 1 fallo menor y 0 mayores
   Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
   Accesos: 2

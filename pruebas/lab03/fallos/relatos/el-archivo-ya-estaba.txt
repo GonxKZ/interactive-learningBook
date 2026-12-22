@@ -74,35 +74,35 @@ Hay 1, y es menor. Al atender la primera página, el sistema operativo apunta ta
     Libres: 8
     Con páginas de archivos: 8
     ram/marco-0 · Marco 0: «centro», de `calles.map`
-      Es la página 0 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 0 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-0: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-1 · Marco 1: «norte», de `calles.map`
-      Es la página 1 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 1 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-1: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-2 · Marco 2: «sur», de `calles.map`
-      Es la página 2 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 2 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-2: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-3 · Marco 3: «este», de `calles.map`
-      Es la página 3 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 3 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-3: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-4 · Marco 4: «oeste», de `calles.map`
-      Es la página 4 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 4 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-4: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-5 · Marco 5: «puerto», de `calles.map`
-      Es la página 5 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 5 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-5: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-6 · Marco 6: «monte», de `calles.map`
-      Es la página 6 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 6 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-6: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-7 · Marco 7: «leyenda», de `calles.map`
-      Es la página 7 de `calles.map`. Todos los que la usan tienen el mismo marco.
+      Es la página 7 de `calles.map`. La usan todos los que leen esa página, menos quien ya tenga una copia suya.
       Líneas de tablas que lo usan: 1
       copia → archivo-calles-map/pagina-7: Es la copia que hay en la memoria de esta página del archivo.
     ram/marco-8 · Marco 8: Libre
@@ -122,7 +122,7 @@ Hay 1, y es menor. Al atender la primera página, el sistema operativo apunta ta
     ram/marco-15 · Marco 15: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que nadie ha escrito. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
       Páginas que la usan: 0
   archivo-calles-map · Archivo `calles.map`: 8 páginas, 8 en la memoria
     Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.

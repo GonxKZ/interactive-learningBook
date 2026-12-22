@@ -33,7 +33,9 @@ export function ponerVuelta(
     const sigue = !acaba(texto, texto.clientWidth);
     raiz.toggleAttribute('data-sigue', sigue);
     boton.hidden = !sigue;
-    boton.textContent = acaba(texto, texto.scrollLeft + pasoDe(texto)) ? 'desde el principio' : 'sigue';
+    const dice = acaba(texto, texto.scrollLeft + pasoDe(texto)) ? 'desde el principio' : 'sigue';
+    // Escribir lo mismo también cuenta como un cambio, y el libro volvería a componer sus páginas.
+    if (boton.textContent !== dice) boton.textContent = dice;
   };
 
   boton.addEventListener('click', () => {

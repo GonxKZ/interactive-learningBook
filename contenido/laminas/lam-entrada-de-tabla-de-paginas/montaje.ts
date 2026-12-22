@@ -4,6 +4,8 @@
  * Un bloque por bit, 64 en cada fila, y encendidos los que valen 1. Cada grupo va en su tarjeta de papel, y un hilo
  * une los que significan lo mismo. Donde los hilos se cruzan es donde las dos arquitecturas eligieron otro orden.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { bloquesDe, centroDe } from './bits.ts';
 import type { Grupo } from './bits.ts';
@@ -17,7 +19,13 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'leer-067', paso: null };
+export const REPOSO: Estado = { recorrido: 'leer-067', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(RECORRIDOS, recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 const X86 = 0x800000000009a067n;
 const SV39 = 0x21fcf45bn;

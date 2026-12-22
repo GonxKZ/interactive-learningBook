@@ -1,0 +1,41 @@
+{
+  "id": "cache/vias-con-gcc",
+  "huella": "340c9890f54e117ef09f9c85b75f238347184b17a975743f91969681ace26cfb",
+  "huellas": {
+    "manifiesto": "c8d3dd6235613e134f081f6e5670e701a8b38a2aad9ba2f442375de2d56469e8",
+    "archivos": [
+      {
+        "nombre": "vecinos.c",
+        "huella": "d78a1ba383490ab1552bba5246f5a908681c138cfaf740406ef23a6f9fdd2783"
+      },
+      {
+        "nombre": "fallos.awk",
+        "huella": "b15f8ddcc465df6ac2503fee35a49749729cce074a4677d203bc94635d5081cd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:22:55.994Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "una-a-cuatro",
+      "orden": "for v in 1 2 4; do valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,$v,64 --LL=1073741824,16,64 $(gcc -print-prog-name=cc1) -quiet -imultiarch x86_64-linux-gnu -O2 vecinos.c -o /dev/null 2>&1 | awk -v vias=$v -f fallos.awk; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1 vías    56283714 accesos   2291224 fallos  4.07 %   (líneas distintas: 109450)\n   2 vías    56283714 accesos   1273365 fallos  2.26 %   (líneas distintas: 109450)\n   4 vías    56283714 accesos   1025827 fallos  1.82 %   (líneas distintas: 109450)\n",
+      "errores": ""
+    },
+    {
+      "id": "ocho-o-mas",
+      "orden": "for v in 8 16 512; do valgrind --tool=cachegrind --cache-sim=yes --cachegrind-out-file=/dev/null --I1=32768,8,64 --D1=32768,$v,64 --LL=1073741824,16,64 $(gcc -print-prog-name=cc1) -quiet -imultiarch x86_64-linux-gnu -O2 vecinos.c -o /dev/null 2>&1 | awk -v vias=$v -f fallos.awk; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   8 vías    56283714 accesos    956948 fallos  1.70 %   (líneas distintas: 109450)\n  16 vías    56283714 accesos    930847 fallos  1.65 %   (líneas distintas: 109450)\n 512 vías    56283714 accesos    920318 fallos  1.64 %   (líneas distintas: 109450)\n",
+      "errores": ""
+    }
+  ]
+}

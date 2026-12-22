@@ -1,0 +1,63 @@
+{
+  "id": "leer-un-programa/formato",
+  "titulo": "Un double escrito con el formato de los enteros",
+  "archivos": [
+    "formato.c"
+  ],
+  "pasos": [
+    {
+      "id": "avisa",
+      "titulo": "Compilar con avisos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 formato.c -o formato",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wformat=]"
+      }
+    },
+    {
+      "id": "tres-veces",
+      "titulo": "Ejecutar tres veces",
+      "orden": "gcc -std=c23 -O0 formato.c -o formato 2> /dev/null && ./formato && ./formato && ./formato",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^-?\\d+$"
+        }
+      }
+    },
+    {
+      "id": "sin-aleatorizar",
+      "titulo": "Ejecutar dos veces con la colocación al azar apagada",
+      "orden": "gcc -std=c23 -O0 formato.c -o formato 2> /dev/null && setarch -R ./formato && setarch -R ./formato",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^-?\\d+$"
+        }
+      }
+    },
+    {
+      "id": "depurador",
+      "titulo": "Mirar con GDB qué encuentra printf",
+      "orden": "gcc -std=c23 -g -O0 formato.c -o formato 2> /dev/null && gdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break main' -ex 'run' -ex 'print/x $rsi' -ex 'x/s *(char **) $rsi' -ex 'break printf' -ex 'continue' -ex 'print/x $rsi' -ex 'print (int) $rsi' -ex 'continue' ./formato",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Breakpoint 2"
+        }
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Con el formato de los double",
+      "orden": "sed 's/%d/%f/' formato.c > arreglado.c && gcc -std=c23 -Wall -Wextra -O0 arreglado.c -o arreglado && ./arreglado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^4\\.250000$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

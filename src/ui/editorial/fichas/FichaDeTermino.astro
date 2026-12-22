@@ -156,10 +156,12 @@ const nombrar = nombrador(alcance.libro);
   <footer class="ed-ficha-pie">
     {responsable !== null && <Responsable verbo="Lo construye" capitulo={responsable} />}
     <Fuentes rotulo="Fuentes" citas={termino.citas} />
-    <p>
-      <a class="ed-ficha-pagina" href={pagina}>
-        Su página en el glosario
-      </a>
-    </p>
+    {Astro.url.pathname !== pagina && (
+      <p>
+        <a class="ed-ficha-pagina" href={pagina}>
+          Su página en el glosario
+        </a>
+      </p>
+    )}
   </footer>
 </article>

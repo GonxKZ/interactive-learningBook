@@ -1,0 +1,19 @@
+{
+  "id": "renombrado-de-registros/poner-a-cero",
+  "titulo": "Poner un registro a cero para que la siguiente no espere",
+  "archivos": ["cero.s", "medir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensamblar, compilar y medir",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c cero.s -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^seguidas: +(5\\.9|6\\.\\d) ciclos por vuelta\\ncon and eax, 0: +(6\\.9|7\\.\\d) ciclos por vuelta\\ncon mov eax, 0: +(1\\.9|2\\.\\d) ciclos por vuelta\ncon xor eax, eax: +(1\\.9|2\\.\\d) ciclos por vuelta$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

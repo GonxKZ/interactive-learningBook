@@ -9,6 +9,7 @@ import {
   PASOS,
 } from '#contenido/laminas/lam-capas-de-un-sistema-de-archivos/montaje.ts';
 import type { EstadoDeLasCapas } from '#contenido/laminas/lam-capas-de-un-sistema-de-archivos/montaje.ts';
+import { camaraDe, PROPORCION, proyectar } from '#dominio/montaje/camara.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
 const TODOS = Object.values(PASOS).flat();
@@ -18,6 +19,9 @@ function solido(estado: EstadoDeLasCapas, id: string): Solido {
   if (encontrado === undefined) throw new Error(`no hay ${id}`);
   return encontrado;
 }
+/** Lo que se apoya entero en una capa: las bandejas y la caja del disco. */
+const esBandeja = (uno: Solido): uno is Extract<Solido, { forma: 'caja' | 'cilindro' | 'esfera' }> =>
+  uno.forma === 'caja' && (uno.id.startsWith('bandeja-') || uno.id === 'caja-del-disco');
 const encendidas = (estado: EstadoDeLasCapas): readonly number[] =>
   [...(solido(estado, 'paginas').copias?.luces ?? [])].flatMap((luz, i) => (luz > 0 ? [i] : []));
 
@@ -71,7 +75,7 @@ describe('el montaje', () => {
     }
   });
 
-  it('las capas se apartan sin tapar la de debajo, con el proceso arriba y el disco quieto', () => {
+  it('las capas se apartan hacia arriba por orden, del disco al proceso', () => {
     const sube = (id: string): number => solido(AL_LLAMAR, id).aparte?.[1] ?? 0;
     const alturas = [
       'caja-del-disco',
@@ -105,5 +109,21 @@ describe('el montaje', () => {
     // Aparcado, queda fuera del plato, que tiene 3,4 de radio.
     const [xFuera, zFuera] = punta(AL_LLAMAR);
     expect(Math.hypot(xFuera + 2.5, zFuera)).toBeGreaterThan(3.4);
+  });
+
+  it('cabe entero en el cuadro, cerrado y abierto', () => {
+    const { pose, solidos } = montaje(AL_LLAMAR);
+    const camara = camaraDe(pose, { ancho: PROPORCION, alto: 1 });
+    for (const abierto of [0, 1])
+      for (const { id, en, mide, aparte = [0, 0, 0] } of solidos.filter(esBandeja))
+        for (const lado of [-0.5, 0.5])
+          for (const fondo of [-0.5, 0.5]) {
+            const { x, y } = proyectar(camara, [
+              en[0] + aparte[0] * abierto + mide[0] * lado,
+              en[1] + aparte[1] * abierto,
+              en[2] + aparte[2] * abierto + mide[2] * fondo,
+            ]);
+            expect(Math.min(x, y, 1 - x, 1 - y), id).toBeGreaterThan(0);
+          }
   });
 });

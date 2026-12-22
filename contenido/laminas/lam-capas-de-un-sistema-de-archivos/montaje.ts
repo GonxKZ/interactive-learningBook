@@ -282,27 +282,35 @@ const pedido = ({ en, conBytes }: EstadoDeLasCapas): Solido => ({
   minimo: 6,
 });
 
-/* ---- El despiece: una escalera ---- */
+/* ---- El despiece: una escalera de dos tramos ---- */
 
-/** Las capas de abajo arriba. La primera no se mueve, y las demás suben y se retiran para que se vea la de debajo. */
+/**
+ * Las capas de abajo arriba. Se apartan a la derecha y a la izquierda por turnos, y las de abajo se vienen hacia quien
+ * mira. Así ninguna tapa a otra ni le da sombra, y la pila abierta cabe en el mismo cuadro que la cerrada.
+ */
 const PELDANOS = ['aparato', 'bloques', 'cache', 'concretos', 'comun', 'proceso'] as const;
-const PELDANO = { sube: 4.2, atras: 3.2, ficha: 0.9 } as const;
+const PELDANO = { lado: 8, sube: 2, atras: 2.4, ficha: 0.6 } as const;
 
 function apartar(solido: Solido): Solido {
   const [capa = '', dentro] = (solido.pieza ?? '').split('/');
   const puesto = PELDANOS.findIndex((una) => una === capa);
-  if (puesto <= 0) return solido;
+  if (puesto < 0) return solido;
+  const ultimo = PELDANOS.length - 1;
   return {
     ...solido,
-    // Las fichas se despegan además de su bandeja.
-    aparte: [0, puesto * PELDANO.sube + (dentro === undefined ? 0 : PELDANO.ficha), -puesto * PELDANO.atras],
-    turno: 1 - puesto / (PELDANOS.length - 1),
+    aparte: [
+      puesto % 2 === 0 ? PELDANO.lado : -PELDANO.lado,
+      // Las fichas se despegan además de su bandeja.
+      puesto * PELDANO.sube + (dentro === undefined ? 0 : PELDANO.ficha),
+      (ultimo / 2 - puesto) * PELDANO.atras,
+    ],
+    turno: 1 - puesto / ultimo,
   };
 }
 
 export const montaje = (estado: EstadoDeLasCapas): Montaje => ({
   metros: 0.01,
-  pose: { mira: [0, 4, -2], distancia: 52, grados: -24, altura: 38 },
+  pose: { mira: [0, 5, 0], distancia: 64, grados: -12, altura: 34 },
   solidos: [
     ...FIJOS,
     brazo(estado),

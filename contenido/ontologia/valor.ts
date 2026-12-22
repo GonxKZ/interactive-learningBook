@@ -56,8 +56,8 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§3.22' },
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.6.1, párr. 4 y 5' },
-    { recurso: '09-2026-python-datamodel', lugar: '§3.1' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§3.22' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.6.1, párr. 4 y 5' },
+    { recurso: '08-guide-2026-python-datamodel', lugar: '§3.1' },
   ],
 });

@@ -67,7 +67,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.5, párr. 25, y §6.3.2.3' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.5, párr. 25, y §6.3.2.3' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.8.4, párr. 3' },
     { recurso: '09-2026-jls27', lugar: '§4.3.1' },
     { recurso: '10-2026-the-rust-reference-print', lugar: '«Pointer types»' },

@@ -56,7 +56,7 @@ export default definirTermino({
   ],
   citas: [
     {
-      recurso: 'weissflog-2018-handles',
+      recurso: '04-guia_curso-2018-floooh-handles',
       lugar: '«Public index-handles instead of pointers» y «Memory safety considerations»',
     },
     { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§2.5.2.1 y §3.3' },

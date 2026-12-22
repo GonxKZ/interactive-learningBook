@@ -49,7 +49,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.5, párr. 1' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.5, párr. 1' },
     { recurso: '09-2026-jls27', lugar: 'cap. 4' },
     { recurso: '10-2026-the-rust-reference-print', lugar: '«Types»' },
   ],

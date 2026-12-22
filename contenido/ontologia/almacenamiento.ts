@@ -54,7 +54,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '07-spec-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 1 y 2' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 1 y 2' },
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.1 a §6.7.3' },
     { recurso: '09-2026-jls27', lugar: '§4.12' },
   ],

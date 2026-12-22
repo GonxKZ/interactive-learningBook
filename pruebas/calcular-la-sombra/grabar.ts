@@ -30,7 +30,7 @@ try {
   const respuesta = preguntar('gcc');
   if (preguntar('clang') !== respuesta) throw new Error('GCC y Clang no contestan lo mismo');
   writeFileSync(ARCHIVO, `# ${version('gcc')}\n# ${version('clang')}\n${respuesta}`);
-  console.log(`Guardadas ${String(respuesta.trimEnd().split('\n').length)} respuestas.`);
+  process.stdout.write(`Guardadas ${String(respuesta.trimEnd().split('\n').length)} respuestas.\n`);
 } finally {
   rmSync(carpeta, { recursive: true });
 }

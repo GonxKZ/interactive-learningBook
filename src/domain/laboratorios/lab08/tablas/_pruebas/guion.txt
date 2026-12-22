@@ -1,0 +1,798 @@
+# dieciseis-de-un-vistazo: Dieciséis casillas de un vistazo
+Las dos historias buscan las mismas claves en la misma tabla. La primera compara los dieciséis bytes de control con una sola instrucción y la segunda, uno a uno.
+
+## De una vez
+1. Buscar la clave 47: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 47. [operacion]
+   A la clave 47 le toca el grupo 0, con la etiqueta 0x1f. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 8. [grupos/0 control/8 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Lee la clave de la casilla 8
+   En la casilla 8 está la 47. [casillas/8]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+   La clave 47 está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+3. Buscar la clave 61: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 61. [operacion]
+   A la clave 61 le toca el grupo 0, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 4 y 10. [grupos/0 control/4 control/10 huella]
+4. Lee la clave de la casilla 4
+   En la casilla 4 está la 3: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/4]
+5. Lee la clave de la casilla 10
+   En la casilla 10 está la 61. [casillas/10]
+   La clave 61 está. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+6. Buscar la clave 18: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 18. [operacion]
+   A la clave 18 le toca el grupo 0, con la etiqueta 0x11. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 2. [grupos/0 control/2 huella]
+7. Lee la clave de la casilla 2
+   En la casilla 2 está la 84: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 18 no está. [casillas/2]
+   La clave 18 no está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+Al final: 2 líneas traídas.
+
+## Uno a uno
+1. Buscar la clave 47: compara uno a uno los dieciséis bytes del grupo 0
+   Toca buscar la clave 47. [operacion]
+   A la clave 47 le toca el grupo 0, con la etiqueta 0x1f. Compara la etiqueta con sus dieciséis bytes de control, uno detrás de otro. Coincide la casilla 8. [grupos/0 control/8 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Lee la clave de la casilla 8
+   En la casilla 8 está la 47. [casillas/8]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+   La clave 47 está. Ha costado 17 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+3. Buscar la clave 61: compara uno a uno los dieciséis bytes del grupo 0
+   Toca buscar la clave 61. [operacion]
+   A la clave 61 le toca el grupo 0, con la etiqueta 0x01. Compara la etiqueta con sus dieciséis bytes de control, uno detrás de otro. Coinciden las casillas 4 y 10. [grupos/0 control/4 control/10 huella]
+4. Lee la clave de la casilla 4
+   En la casilla 4 está la 3: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/4]
+5. Lee la clave de la casilla 10
+   En la casilla 10 está la 61. [casillas/10]
+   La clave 61 está. Ha costado 18 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+6. Buscar la clave 18: compara uno a uno los dieciséis bytes del grupo 0
+   Toca buscar la clave 18. [operacion]
+   A la clave 18 le toca el grupo 0, con la etiqueta 0x11. Compara la etiqueta con sus dieciséis bytes de control, uno detrás de otro. Coincide la casilla 2. [grupos/0 control/2 huella]
+7. Lee la clave de la casilla 2
+   En la casilla 2 está la 84: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 18 no está. [casillas/2]
+   La clave 18 no está. Ha costado 17 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+Al final: 2 líneas traídas.
+
+¿Qué se ahorra la que compara los dieciséis bytes con una instrucción?
+( ) Comparaciones y líneas de caché
+(x) Solo comparaciones
+( ) Solo líneas de caché
+En las tres búsquedas hace 7 comparaciones frente a 52, y las dos tocan 5 líneas. Los dieciséis bytes están juntos y llegan en el mismo viaje se miren como se miren. Lo que se ahorra es trabajo del procesador cuando ya los tiene.
+
+# siete-bits-bastan: Siete bits bastan
+Busca seis claves que no están en una tabla con veintiséis. Cada vez que una etiqueta coincide hay que ir a leer la clave. La segunda historia guarda etiquetas de dos bits.
+
+## Siete bits
+1. Buscar la clave 5: compara de una vez los dieciséis bytes del grupo 1
+   Toca buscar la clave 5. [operacion]
+   A la clave 5 le toca el grupo 1, con la etiqueta 0x51. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 5 no está. [grupos/1 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+   La clave 5 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+2. Buscar la clave 62: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 62. [operacion]
+   A la clave 62 le toca el grupo 0, con la etiqueta 0x1e. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 62 no está. [grupos/0 huella]
+   La clave 62 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+3. Buscar la clave 70: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 70. [operacion]
+   A la clave 70 le toca el grupo 0, con la etiqueta 0x6f. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 70 no está. [grupos/0 huella]
+   La clave 70 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+4. Buscar la clave 13: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 13. [operacion]
+   A la clave 13 le toca el grupo 0, con la etiqueta 0x6c. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 13 no está. [grupos/0 huella]
+   La clave 13 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+5. Buscar la clave 98: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 98. [operacion]
+   A la clave 98 le toca el grupo 0, con la etiqueta 0x15. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 98 no está. [grupos/0 huella]
+   La clave 98 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+6. Buscar la clave 36: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 36. [operacion]
+   A la clave 36 le toca el grupo 0, con la etiqueta 0x29. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 36 no está. [grupos/0 huella]
+   La clave 36 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+Al final: 1 línea traída.
+
+## Dos bits
+1. Buscar la clave 5: compara de una vez los dieciséis bytes del grupo 1
+   Toca buscar la clave 5. [operacion]
+   A la clave 5 le toca el grupo 1, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 19, 29 y 30. [grupos/1 control/19 control/29 control/30 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Lee la clave de la casilla 19
+   En la casilla 19 está la 24: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/19]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+3. Lee la clave de la casilla 29
+   En la casilla 29 está la 18: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/29]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+4. Lee la clave de la casilla 30
+   En la casilla 30 está la 82: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 5 no está. [casillas/30]
+   La clave 5 no está. Ha costado 4 comparaciones, 0 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
+5. Buscar la clave 62: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 62. [operacion]
+   A la clave 62 le toca el grupo 0, con la etiqueta 0x02. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 0 y 4. [grupos/0 control/0 control/4 huella]
+6. Lee la clave de la casilla 0
+   En la casilla 0 está la 4: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/0]
+7. Lee la clave de la casilla 4
+   En la casilla 4 está la 94: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 62 no está. [casillas/4]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+   La clave 62 no está. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+8. Buscar la clave 70: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 70. [operacion]
+   A la clave 70 le toca el grupo 0, con la etiqueta 0x03. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 9. [grupos/0 control/9 huella]
+9. Lee la clave de la casilla 9
+   En la casilla 9 está la 14: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 70 no está. [casillas/9]
+   La clave 70 no está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+10. Buscar la clave 13: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 13. [operacion]
+   A la clave 13 le toca el grupo 0, con la etiqueta 0x00. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 1, 2, 3, 7 y 10. [grupos/0 control/1 control/2 control/3 control/7 control/10 huella]
+11. Lee la clave de la casilla 1
+   En la casilla 1 está la 1: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/1]
+12. Lee la clave de la casilla 2
+   En la casilla 2 está la 89: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/2]
+13. Lee la clave de la casilla 3
+   En la casilla 3 está la 39: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/3]
+14. Lee la clave de la casilla 7
+   En la casilla 7 está la 93: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/7]
+15. Lee la clave de la casilla 10
+   En la casilla 10 está la 52: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 13 no está. [casillas/10]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+   La clave 13 no está. Ha costado 6 comparaciones, 0 saltos de puntero y 3 líneas, con 1 fallo de caché. [operacion]
+16. Buscar la clave 98: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 98. [operacion]
+   A la clave 98 le toca el grupo 0, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 5, 6 y 8. [grupos/0 control/5 control/6 control/8 huella]
+17. Lee la clave de la casilla 5
+   En la casilla 5 está la 11: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/5]
+18. Lee la clave de la casilla 6
+   En la casilla 6 está la 57: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/6]
+19. Lee la clave de la casilla 8
+   En la casilla 8 está la 29: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 98 no está. [casillas/8]
+   La clave 98 no está. Ha costado 4 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+20. Buscar la clave 36: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 36. [operacion]
+   A la clave 36 le toca el grupo 0, con la etiqueta 0x01. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 5, 6 y 8. [grupos/0 control/5 control/6 control/8 huella]
+21. Lee la clave de la casilla 5
+   En la casilla 5 está la 11: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/5]
+22. Lee la clave de la casilla 6
+   En la casilla 6 está la 57: la misma etiqueta y otra clave. Queda por mirar otra de las que coinciden. [casillas/6]
+23. Lee la clave de la casilla 8
+   En la casilla 8 está la 29: la misma etiqueta y otra clave. Ya no quedan más y al grupo le sobran casillas vacías: la 36 no está. [casillas/8]
+   La clave 36 no está. Ha costado 4 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+Al final: 5 líneas traídas.
+
+¿Cuántas claves tiene que leer la tabla de siete bits para saber que las seis no están?
+(x) Ninguna
+( ) Seis, una por búsqueda
+( ) Unas ochenta, todas las de cada grupo
+Con siete bits lee 0; con dos, 17. Dos claves cualesquiera coinciden en siete bits una vez de cada 128, así que en un grupo con sus dieciséis casillas llenas hay una falsa alarma cada ocho búsquedas. Cada bit que se quita las duplica.
+
+# la-lapida: Para qué sirve una lápida
+El grupo 0 se llenó y la clave 45, que también era suya, tuvo que irse al otro. Quita la 14 del grupo lleno y busca la 45. Una historia deja una lápida y la otra vacía la casilla sin más.
+
+## Con lápida
+1. Quitar la clave 14: compara de una vez los dieciséis bytes del grupo 0
+   Toca quitar la clave 14. [operacion]
+   A la clave 14 le toca el grupo 0, con la etiqueta 0x47. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 4. [grupos/0 control/4 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Lee la clave de la casilla 4
+   En la casilla 4 está la 14. [casillas/4]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+3. Deja una lápida en la casilla 4
+   Deja una lápida en la casilla 4. Si quedara vacía, las búsquedas que pasan por ella se pararían ahí. [casillas/4 clave-14]
+   La clave 14 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+4. Buscar la clave 45: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 45. [operacion]
+   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide, pero no hay ninguna casilla vacía, y una lápida no cuenta como vacía: la 45 puede haber ido a otro grupo. [grupos/0 huella]
+5. Compara de una vez los dieciséis bytes del grupo 1
+   Toca el grupo 1. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 16. [grupos/1 control/16]
+6. Lee la clave de la casilla 16
+   En la casilla 16 está la 45. [casillas/16]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+   La clave 45 está. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+7. Poner la clave 45: compara de una vez los dieciséis bytes del grupo 0
+   Toca poner la clave 45. [operacion]
+   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide, pero no hay ninguna casilla vacía, y una lápida no cuenta como vacía: la 45 puede haber ido a otro grupo. [grupos/0 huella]
+8. Compara de una vez los dieciséis bytes del grupo 1
+   Toca el grupo 1. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 16. [grupos/1 control/16]
+9. Lee la clave de la casilla 16
+   En la casilla 16 está la 45. [casillas/16]
+   La clave 45 ya estaba, y no se ha escrito nada. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+Al final: 3 líneas traídas.
+
+## Vaciando la casilla
+1. Quitar la clave 14: compara de una vez los dieciséis bytes del grupo 0
+   Toca quitar la clave 14. [operacion]
+   A la clave 14 le toca el grupo 0, con la etiqueta 0x47. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 4. [grupos/0 control/4 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Lee la clave de la casilla 4
+   En la casilla 4 está la 14. [casillas/4]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+3. Marca como vacía la casilla 4
+   Marca como vacía la casilla 4 sin mirar si alguna búsqueda pasa por ella. [casillas/4 clave-14]
+   La clave 14 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+4. Buscar la clave 45: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 45. [operacion]
+   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 45 no está. [grupos/0 huella]
+   La clave 45 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+5. Poner la clave 45: compara de una vez los dieciséis bytes del grupo 0
+   Toca poner la clave 45. [operacion]
+   A la clave 45 le toca el grupo 0, con la etiqueta 0x05. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 45 no está. [grupos/0 huella]
+6. Guarda la 45 en la casilla 4
+   Guarda la 45 en la casilla 4, y su etiqueta, 0x05, en el byte de control. [casillas/4 clave-45 control/4]
+   La clave 45 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+Al final: 2 líneas traídas.
+
+¿En cuál de las dos se encuentra la 45, que nadie ha tocado?
+( ) En las dos
+(x) Solo con lápida
+( ) Solo vaciando la casilla
+( ) En ninguna
+Una búsqueda pasa a otro grupo solo si el suyo está lleno. Al vaciar la casilla de la 14, el grupo 0 parece uno en el que siempre hubo sitio, y la búsqueda de la 45 se para ahí. Como no la encuentra, al volver a ponerla queda 2 veces en la tabla. La lápida dice las dos cosas: aquí no hay clave, y sigue buscando.
+
+# borrado-con-lapidas: Una tabla llena de lápidas
+Se quitan seis de las doce claves de una tabla con sondeo lineal y luego se buscan tres que no están. Una historia deja lápidas y la otra corre las claves de detrás para cerrar el hueco.
+
+## Lápidas
+1. Quitar la clave 18: mira la casilla 1
+   Toca quitar la clave 18. [operacion]
+   A la clave 18 le toca la casilla 1. Ahí está. [casillas/1 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Deja una lápida en la casilla 1
+   Deja una lápida en la casilla 1. Si quedara vacía, las búsquedas que pasan por ella se pararían ahí. [casillas/1 clave-18]
+   La clave 18 ya no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+3. Quitar la clave 86: mira la casilla 8
+   Toca quitar la clave 86. [operacion]
+   A la clave 86 le toca la casilla 8. Ahí está. [casillas/8 huella]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+4. Deja una lápida en la casilla 8
+   Deja una lápida en la casilla 8. Si quedara vacía, las búsquedas que pasan por ella se pararían ahí. [casillas/8 clave-86]
+   La clave 86 ya no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+5. Quitar la clave 33: mira la casilla 2
+   Toca quitar la clave 33. [operacion]
+   A la clave 33 le toca la casilla 2. Ahí está. [casillas/2 huella]
+6. Deja una lápida en la casilla 2
+   Deja una lápida en la casilla 2. Si quedara vacía, las búsquedas que pasan por ella se pararían ahí. [casillas/2 clave-33]
+   La clave 33 ya no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+7. Quitar la clave 6: mira la casilla 6
+   Toca quitar la clave 6. [operacion]
+   A la clave 6 le toca la casilla 6. Ahí está. [casillas/6 huella]
+8. Deja una lápida en la casilla 6
+   Deja una lápida en la casilla 6. Si quedara vacía, las búsquedas que pasan por ella se pararían ahí. [casillas/6 clave-6]
+   La clave 6 ya no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+9. Quitar la clave 30: mira la casilla 5
+   Toca quitar la clave 30. [operacion]
+   A la clave 30 le toca la casilla 5. Ahí está. [casillas/5 huella]
+10. Deja una lápida en la casilla 5
+   Deja una lápida en la casilla 5. Si quedara vacía, las búsquedas que pasan por ella se pararían ahí. [casillas/5 clave-30]
+   La clave 30 ya no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+11. Quitar la clave 95: mira la casilla 4
+   Toca quitar la clave 95. [operacion]
+   A la clave 95 le toca la casilla 4. Ahí está. [casillas/4 huella]
+12. Deja una lápida en la casilla 4
+   Deja una lápida en la casilla 4. Si quedara vacía, las búsquedas que pasan por ella se pararían ahí. [casillas/4 clave-95]
+   La clave 95 ya no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+13. Buscar la clave 12: mira las casillas 1 a 5
+   Toca buscar la clave 12. [operacion]
+   A la clave 12 le toca la casilla 1. Mira hasta la 5. Hay 4 lápidas y otras claves, y ninguna está vacía. [casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 huella]
+14. Mira las casillas 6 a 11
+   Sigue por las casillas 6 a 11. La 11 está vacía: la 12 no puede estar más allá. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11]
+   La clave 12 no está. Ha costado 11 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+15. Buscar la clave 76: mira las casillas 1 a 5
+   Toca buscar la clave 76. [operacion]
+   A la clave 76 le toca la casilla 1. Mira hasta la 5. Hay 4 lápidas y otras claves, y ninguna está vacía. [casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 huella]
+16. Mira las casillas 6 a 11
+   Sigue por las casillas 6 a 11. La 11 está vacía: la 76 no puede estar más allá. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11]
+   La clave 76 no está. Ha costado 11 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+17. Buscar la clave 75: mira las casillas 2 a 5
+   Toca buscar la clave 75. [operacion]
+   A la clave 75 le toca la casilla 2. Mira hasta la 5. Hay 3 lápidas y otras claves, y ninguna está vacía. [casillas/2 casillas/3 casillas/4 casillas/5 huella]
+18. Mira las casillas 6 a 11
+   Sigue por las casillas 6 a 11. La 11 está vacía: la 75 no puede estar más allá. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11]
+   La clave 75 no está. Ha costado 10 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+Al final: 2 líneas traídas.
+
+## Cerrar el hueco
+1. Quitar la clave 18: mira la casilla 1
+   Toca quitar la clave 18. [operacion]
+   A la clave 18 le toca la casilla 1. Ahí está. [casillas/1 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Mira si la 33 tiene que retroceder
+   La 33 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 2. [casillas/2]
+3. Retrocede la 77 a la casilla 1
+   La 77 retrocede de la casilla 3 a la 1. Con una vacía en medio, nadie la encontraría. [casillas/3 casillas/1 clave-77]
+4. Mira si la 95 tiene que retroceder
+   La 95 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 4. [casillas/4]
+5. Mira si la 30 tiene que retroceder
+   La 30 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 5. [casillas/5]
+6. Mira si la 6 tiene que retroceder
+   La 6 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 6. [casillas/6]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+7. Mira si la 66 tiene que retroceder
+   La 66 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 7. [casillas/7]
+8. Mira si la 86 tiene que retroceder
+   La 86 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 8. [casillas/8]
+9. Mira si la 63 tiene que retroceder
+   La 63 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 9. [casillas/9]
+10. Mira si la 73 tiene que retroceder
+   La 73 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 10. [casillas/10]
+11. Deja vacía la casilla 3
+   Detrás ya no queda ninguna clave que dependa del hueco. La casilla 3 queda vacía. [casillas/3 casillas/11]
+   La clave 18 ya no está. Ha costado 11 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+12. Quitar la clave 86: mira la casilla 8
+   Toca quitar la clave 86. [operacion]
+   A la clave 86 le toca la casilla 8. Ahí está. [casillas/8 huella]
+13. Retrocede la 63 a la casilla 8
+   La 63 retrocede de la casilla 9 a la 8. Con una vacía en medio, nadie la encontraría. [casillas/9 casillas/8 clave-63]
+14. Mira si la 73 tiene que retroceder
+   La 73 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 10. [casillas/10]
+15. Deja vacía la casilla 9
+   Detrás ya no queda ninguna clave que dependa del hueco. La casilla 9 queda vacía. [casillas/9 casillas/11]
+   La clave 86 ya no está. Ha costado 4 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+16. Quitar la clave 33: mira la casilla 2
+   Toca quitar la clave 33. [operacion]
+   A la clave 33 le toca la casilla 2. Ahí está. [casillas/2 huella]
+17. Deja vacía la casilla 2
+   Detrás ya no queda ninguna clave que dependa del hueco. La casilla 2 queda vacía. [casillas/2 casillas/3]
+   La clave 33 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+18. Quitar la clave 6: mira la casilla 6
+   Toca quitar la clave 6. [operacion]
+   A la clave 6 le toca la casilla 6. Ahí está. [casillas/6 huella]
+19. Retrocede la 66 a la casilla 6
+   La 66 retrocede de la casilla 7 a la 6. Con una vacía en medio, nadie la encontraría. [casillas/7 casillas/6 clave-66]
+20. Mira si la 63 tiene que retroceder
+   La 63 se busca desde después del hueco, así que no le estorba. Se queda en la casilla 8. [casillas/8]
+21. Deja vacía la casilla 7
+   Detrás ya no queda ninguna clave que dependa del hueco. La casilla 7 queda vacía. [casillas/7 casillas/9]
+   La clave 6 ya no está. Ha costado 4 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+22. Quitar la clave 30: mira la casilla 5
+   Toca quitar la clave 30. [operacion]
+   A la clave 30 le toca la casilla 5. Ahí está. [casillas/5 huella]
+23. Retrocede la 66 a la casilla 5
+   La 66 retrocede de la casilla 6 a la 5. Con una vacía en medio, nadie la encontraría. [casillas/6 casillas/5 clave-66]
+24. Deja vacía la casilla 6
+   Detrás ya no queda ninguna clave que dependa del hueco. La casilla 6 queda vacía. [casillas/6 casillas/7]
+   La clave 30 ya no está. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+25. Quitar la clave 95: mira la casilla 4
+   Toca quitar la clave 95. [operacion]
+   A la clave 95 le toca la casilla 4. Ahí está. [casillas/4 huella]
+26. Retrocede la 66 a la casilla 4
+   La 66 retrocede de la casilla 5 a la 4. Con una vacía en medio, nadie la encontraría. [casillas/5 casillas/4 clave-66]
+27. Deja vacía la casilla 5
+   Detrás ya no queda ninguna clave que dependa del hueco. La casilla 5 queda vacía. [casillas/5 casillas/6]
+   La clave 95 ya no está. Ha costado 3 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+28. Buscar la clave 12: mira las casillas 1 a 2
+   Toca buscar la clave 12. [operacion]
+   A la clave 12 le toca la casilla 1. Mira hasta la 2. La 2 está vacía: la 12 no puede estar más allá. [casillas/1 casillas/2 huella]
+   La clave 12 no está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+29. Buscar la clave 76: mira las casillas 1 a 2
+   Toca buscar la clave 76. [operacion]
+   A la clave 76 le toca la casilla 1. Mira hasta la 2. La 2 está vacía: la 76 no puede estar más allá. [casillas/1 casillas/2 huella]
+   La clave 76 no está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+30. Buscar la clave 75: mira la casilla 2
+   Toca buscar la clave 75. [operacion]
+   A la clave 75 le toca la casilla 2. Está vacía: la 75 no puede estar más allá. [casillas/2 huella]
+   La clave 75 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+Al final: 2 líneas traídas.
+
+¿Cuántas casillas miran las tres últimas búsquedas en la tabla con lápidas, que está medio vacía?
+( ) Tres o cuatro
+( ) Unas diez
+(x) Más de veinte
+Miran 32 casillas, y 5 en la otra tabla, que guarda las mismas seis claves. Quitar una clave dejando una lápida cuesta una escritura, y la pagan después todas las búsquedas que pasan por ella. La tabla está medio vacía y se recorre como si siguiera llena.
+
+# cuando-se-llena: Cuando se llena
+En las dos tablas caben catorce claves y ya hay catorce. Pon otra y mira adónde va a parar cada una.
+
+## Bytes de control
+1. Poner la clave 22: compara de una vez los dieciséis bytes del grupo 0
+   Toca poner la clave 22. [operacion]
+   A la clave 22 le toca el grupo 0, con la etiqueta 0x43. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 22 no está. [grupos/0 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Pide una tabla de 32 casillas
+   Con 14 claves en 16 casillas la tabla está llena. Pide otra de 32, que ocupa 288 bytes, y la deja vacía. [tabla vieja]
+   Las líneas 0x10080 y 0x100c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10080 memoria/linea-100c0]
+3. Vacía las casillas 0 a 15 de la tabla vieja
+   Copia en la tabla nueva las claves que había en las casillas 0 a 15: la 23, la 1, la 84, la 16, la 3, la 65, la 93, la 28, la 47, la 55, la 61, la 49, la 15 y la 96. A cada una le vuelve a tocar un sitio según su huella. [clave-23 clave-1 clave-84 clave-16 clave-3 clave-65 clave-93 clave-28 clave-47 clave-55 clave-61 clave-49 clave-15 clave-96]
+   Las líneas 0x10140, 0x10040 y 0x10180 no estaban en la caché y llegan de la memoria. [memoria/linea-10140 memoria/linea-10040 memoria/linea-10180]
+4. Devuelve la tabla vieja
+   Devuelve la tabla vieja. Todas las claves han cambiado de dirección, y las que alguien tuviera apuntadas ya no valen. [vieja]
+5. Busca sitio para la 22 en la tabla nueva
+   En la tabla nueva, la primera casilla libre para la 22 es la 24. [control/24]
+6. Guarda la 22 en la casilla 24
+   Guarda la 22 en la casilla 24, y su etiqueta, 0x43, en el byte de control. [casillas/24 clave-22 control/24]
+   La clave 22 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 6 líneas, con 6 fallos de caché. [operacion]
+7. Buscar la clave 23: compara de una vez los dieciséis bytes del grupo 1
+   Toca buscar la clave 23. [operacion]
+   A la clave 23 le toca el grupo 1, con la etiqueta 0x0f. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 16. [grupos/1 control/16 huella]
+8. Lee la clave de la casilla 16
+   En la casilla 16 está la 23. [casillas/16]
+   La clave 23 está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+Al final: 6 líneas traídas.
+
+## Listas
+1. Poner la clave 22: mira el cubo 3
+   Toca poner la clave 22. [operacion]
+   A la clave 22 le toca el cubo 3. Su lista empieza en 0x10240. [cubos/3 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Sigue el puntero hasta 0x10240
+   En 0x10240 está la 96, que no es la que se busca. La lista acaba aquí: la 22 no está. [nodos/10240]
+   La línea 0x10240 no estaba en la caché y llega de la memoria. [memoria/linea-10240]
+3. Pide una tabla de 32 cubos
+   Con 14 claves en 16 cubos la tabla está llena. Pide otra de 32, que ocupa 256 bytes, y la deja vacía. [tabla vieja]
+   Las líneas 0x10280, 0x102c0, 0x10300 y 0x10340 no estaban en la caché y llegan de la memoria. [memoria/linea-10280 memoria/linea-102c0 memoria/linea-10300 memoria/linea-10340]
+4. Vacía los cubos 0 a 7 de la tabla vieja
+   Cuelga de los cubos nuevos los nodos que había en los cubos 0 a 7: la 1, la 61, la 3, la 84, la 96, la 55, la 16, la 15 y la 49. Los nodos no se mueven, solo cambia quién los señala. [nodos/100c0 nodos/101e0 nodos/10120 nodos/100e0 nodos/10240 nodos/101c0 nodos/10100 nodos/10220 nodos/10200]
+   Las líneas 0x100c0, 0x101c0, 0x10100, 0x10040 y 0x10200 no estaban en la caché y llegan de la memoria. [memoria/linea-100c0 memoria/linea-101c0 memoria/linea-10100 memoria/linea-10040 memoria/linea-10200]
+5. Vacía los cubos 8 a 15 de la tabla vieja
+   Cuelga de los cubos nuevos los nodos que había en los cubos 8 a 15: la 93, la 28, la 65, la 47 y la 23. Los nodos no se mueven, solo cambia quién los señala. [nodos/10160 nodos/10180 nodos/10140 nodos/101a0 nodos/100a0]
+   Las líneas 0x10140, 0x10180 y 0x10080 no estaban en la caché y llegan de la memoria. [memoria/linea-10140 memoria/linea-10180 memoria/linea-10080]
+6. Devuelve la tabla vieja
+   Devuelve los cubos viejos. Cada nodo sigue en la dirección de siempre, y quien la tuviera apuntada puede seguir usándola. [vieja]
+7. Pide un nodo y lo cuelga del cubo 3
+   El asignador le da los bytes de 0x10370. Escribe allí la 22 y pone el nodo el primero del cubo 3, delante del que había en 0x10240. [nodos/10370 clave-22 cubos/3]
+   La clave 22 ya está dentro. Ha costado 1 comparación, 15 saltos de puntero y 14 líneas, con 14 fallos de caché. [operacion]
+8. Buscar la clave 23: mira el cubo 15
+   Toca buscar la clave 23. [operacion]
+   A la clave 23 le toca el cubo 15. Su lista empieza en 0x100a0. [cubos/15 huella]
+9. Sigue el puntero hasta 0x100a0
+   En 0x100a0 está la 23. [nodos/100a0]
+   La clave 23 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas que ya estaban en la caché. [operacion]
+Al final: 14 líneas traídas.
+
+¿Dónde sigue valiendo la dirección de la clave 23 que otra parte del programa tenía apuntada?
+( ) En las dos
+( ) Solo en la de bytes de control
+(x) Solo en la de listas
+( ) En ninguna
+Las dos piden un array nuevo y recorren las catorce claves, así que poner la decimoquinta toca 8 y 16 líneas contando la búsqueda. La diferencia está en qué se mueve. Una tabla copia las claves en casillas nuevas y la otra vuelve a colgar los mismos nodos. Por eso `std::unordered_map` promete que las referencias a sus elementos aguantan un crecimiento y `absl::flat_hash_map` no.
+
+# todas-al-mismo-sitio: Todas al mismo sitio
+Alguien que conoce la función hash ha elegido doce claves que caen en el mismo cubo. En la segunda historia, la tabla arranca con una semilla que esa persona no sabe. Busca la primera que entró.
+
+## Semilla conocida
+1. Buscar la clave 23: mira el cubo 3
+   Toca buscar la clave 23. [operacion]
+   A la clave 23 le toca el cubo 3. Su lista empieza en 0x10200. [cubos/3 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Sigue el puntero hasta 0x10200
+   En 0x10200 está la 188, que no es la que se busca. El siguiente está en 0x101e0, y no se puede pedir hasta haber leído este. [nodos/10200]
+   La línea 0x10200 no estaba en la caché y llega de la memoria. [memoria/linea-10200]
+3. Sigue el puntero hasta 0x101e0
+   En 0x101e0 está la 169, que no es la que se busca. El siguiente está en 0x101c0, y no se puede pedir hasta haber leído este. [nodos/101e0]
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+4. Sigue el puntero hasta 0x101c0
+   En 0x101c0 está la 166, que no es la que se busca. El siguiente está en 0x101a0, y no se puede pedir hasta haber leído este. [nodos/101c0]
+5. Sigue el puntero hasta 0x101a0
+   En 0x101a0 está la 165, que no es la que se busca. El siguiente está en 0x10180, y no se puede pedir hasta haber leído este. [nodos/101a0]
+   La línea 0x10180 no estaba en la caché y llega de la memoria. [memoria/linea-10180]
+6. Sigue el puntero hasta 0x10180
+   En 0x10180 está la 148, que no es la que se busca. El siguiente está en 0x10160, y no se puede pedir hasta haber leído este. [nodos/10180]
+7. Sigue el puntero hasta 0x10160
+   En 0x10160 está la 147, que no es la que se busca. El siguiente está en 0x10140, y no se puede pedir hasta haber leído este. [nodos/10160]
+   La línea 0x10140 no estaba en la caché y llega de la memoria. [memoria/linea-10140]
+8. Sigue el puntero hasta 0x10140
+   En 0x10140 está la 97, que no es la que se busca. El siguiente está en 0x10120, y no se puede pedir hasta haber leído este. [nodos/10140]
+9. Sigue el puntero hasta 0x10120
+   En 0x10120 está la 65, que no es la que se busca. El siguiente está en 0x10100, y no se puede pedir hasta haber leído este. [nodos/10120]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+10. Sigue el puntero hasta 0x10100
+   En 0x10100 está la 50, que no es la que se busca. El siguiente está en 0x100e0, y no se puede pedir hasta haber leído este. [nodos/10100]
+11. Sigue el puntero hasta 0x100e0
+   En 0x100e0 está la 49, que no es la que se busca. El siguiente está en 0x100c0, y no se puede pedir hasta haber leído este. [nodos/100e0]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+12. Sigue el puntero hasta 0x100c0
+   En 0x100c0 está la 26, que no es la que se busca. El siguiente está en 0x100a0, y no se puede pedir hasta haber leído este. [nodos/100c0]
+13. Sigue el puntero hasta 0x100a0
+   En 0x100a0 está la 23. [nodos/100a0]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+   La clave 23 está. Ha costado 12 comparaciones, 12 saltos de puntero y 8 líneas, con 8 fallos de caché. [operacion]
+14. Buscar la clave 97: mira el cubo 3
+   Toca buscar la clave 97. [operacion]
+   A la clave 97 le toca el cubo 3. Su lista empieza en 0x10200. [cubos/3 huella]
+15. Sigue el puntero hasta 0x10200
+   En 0x10200 está la 188, que no es la que se busca. El siguiente está en 0x101e0, y no se puede pedir hasta haber leído este. [nodos/10200]
+16. Sigue el puntero hasta 0x101e0
+   En 0x101e0 está la 169, que no es la que se busca. El siguiente está en 0x101c0, y no se puede pedir hasta haber leído este. [nodos/101e0]
+17. Sigue el puntero hasta 0x101c0
+   En 0x101c0 está la 166, que no es la que se busca. El siguiente está en 0x101a0, y no se puede pedir hasta haber leído este. [nodos/101c0]
+18. Sigue el puntero hasta 0x101a0
+   En 0x101a0 está la 165, que no es la que se busca. El siguiente está en 0x10180, y no se puede pedir hasta haber leído este. [nodos/101a0]
+19. Sigue el puntero hasta 0x10180
+   En 0x10180 está la 148, que no es la que se busca. El siguiente está en 0x10160, y no se puede pedir hasta haber leído este. [nodos/10180]
+20. Sigue el puntero hasta 0x10160
+   En 0x10160 está la 147, que no es la que se busca. El siguiente está en 0x10140, y no se puede pedir hasta haber leído este. [nodos/10160]
+21. Sigue el puntero hasta 0x10140
+   En 0x10140 está la 97. [nodos/10140]
+   La clave 97 está. Ha costado 7 comparaciones, 7 saltos de puntero y 5 líneas que ya estaban en la caché. [operacion]
+Al final: 8 líneas traídas.
+
+## Semilla secreta
+1. Buscar la clave 23: mira el cubo 15
+   Toca buscar la clave 23. [operacion]
+   A la clave 23 le toca el cubo 15. Su lista empieza en 0x10200. [cubos/15 huella]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+2. Sigue el puntero hasta 0x10200
+   En 0x10200 está la 188, que no es la que se busca. El siguiente está en 0x100a0, y no se puede pedir hasta haber leído este. [nodos/10200]
+   La línea 0x10200 no estaba en la caché y llega de la memoria. [memoria/linea-10200]
+3. Sigue el puntero hasta 0x100a0
+   En 0x100a0 está la 23. [nodos/100a0]
+   La clave 23 está. Ha costado 2 comparaciones, 2 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+4. Buscar la clave 97: mira el cubo 13
+   Toca buscar la clave 97. [operacion]
+   A la clave 97 le toca el cubo 13. Su lista empieza en 0x10140. [cubos/13 huella]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+5. Sigue el puntero hasta 0x10140
+   En 0x10140 está la 97. [nodos/10140]
+   La línea 0x10140 no estaba en la caché y llega de la memoria. [memoria/linea-10140]
+   La clave 97 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+Al final: 4 líneas traídas.
+
+¿Cuántos nodos lee la tabla de la semilla conocida para encontrar la clave 23?
+( ) Uno o dos
+( ) Unos seis, la mitad
+(x) Los doce
+Lee 12, porque cada nodo nuevo se cuelga el primero y la 23 fue la primera en entrar. Con otra semilla lee 2. Las claves son las mismas en las dos. Quien no conoce la semilla no puede calcular a qué cubo irá cada una, y por eso muchas tablas la eligen al azar cada vez que arranca el programa.
+
+# swisstable-frente-a-lista: Bytes de control frente a listas
+Las dos tablas tienen las mismas veinticuatro claves. Las cuatro que se buscan cuestan lo que la media. Los nodos de las listas se pidieron en un montón que ya se había usado, y están donde había hueco.
+
+## Bytes de control
+1. Buscar la clave 725: compara de una vez los dieciséis bytes del grupo 1
+   Toca buscar la clave 725. [operacion]
+   A la clave 725 le toca el grupo 1, con la etiqueta 0x3a. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coinciden las casillas 23 y 26. [grupos/1 control/23 control/26 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Lee la clave de la casilla 23
+   En la casilla 23 está la 725. [casillas/23]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+   La clave 725 está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+3. Buscar la clave 8: compara de una vez los dieciséis bytes del grupo 1
+   Toca buscar la clave 8. [operacion]
+   A la clave 8 le toca el grupo 1, con la etiqueta 0x2b. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 28. [grupos/1 control/28 huella]
+4. Lee la clave de la casilla 28
+   En la casilla 28 está la 8. [casillas/28]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+   La clave 8 está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+5. Buscar la clave 128: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 128. [operacion]
+   A la clave 128 le toca el grupo 0, con la etiqueta 0x5e. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 6. [grupos/0 control/6 huella]
+6. Lee la clave de la casilla 6
+   En la casilla 6 está la 128. [casillas/6]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+   La clave 128 está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+7. Buscar la clave 334: compara de una vez los dieciséis bytes del grupo 1
+   Toca buscar la clave 334. [operacion]
+   A la clave 334 le toca el grupo 1, con la etiqueta 0x0e. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 24. [grupos/1 control/24 huella]
+8. Lee la clave de la casilla 24
+   En la casilla 24 está la 334. [casillas/24]
+   La clave 334 está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+Al final: 4 líneas traídas.
+
+## Listas
+1. Buscar la clave 725: mira el cubo 26
+   Toca buscar la clave 725. [operacion]
+   A la clave 725 le toca el cubo 26. Su lista empieza en 0x101d0. [cubos/26 huella]
+   La línea 0x106c0 no estaba en la caché y llega de la memoria. [memoria/linea-106c0]
+2. Sigue el puntero hasta 0x101d0
+   En 0x101d0 está la 905, que no es la que se busca. El siguiente está en 0x10090, y no se puede pedir hasta haber leído este. [nodos/101d0]
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+3. Sigue el puntero hasta 0x10090
+   En 0x10090 está la 290, que no es la que se busca. El siguiente está en 0x10330, y no se puede pedir hasta haber leído este. [nodos/10090]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+4. Sigue el puntero hasta 0x10330
+   En 0x10330 está la 725. [nodos/10330]
+   La línea 0x10300 no estaba en la caché y llega de la memoria. [memoria/linea-10300]
+   La clave 725 está. Ha costado 3 comparaciones, 3 saltos de puntero y 4 líneas, con 4 fallos de caché. [operacion]
+5. Buscar la clave 8: mira el cubo 11
+   Toca buscar la clave 8. [operacion]
+   A la clave 8 le toca el cubo 11. Su lista empieza en 0x10590. [cubos/11 huella]
+   La línea 0x10640 no estaba en la caché y llega de la memoria. [memoria/linea-10640]
+6. Sigue el puntero hasta 0x10590
+   En 0x10590 está la 8. [nodos/10590]
+   La línea 0x10580 no estaba en la caché y llega de la memoria. [memoria/linea-10580]
+   La clave 8 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+7. Buscar la clave 128: mira el cubo 30
+   Toca buscar la clave 128. [operacion]
+   A la clave 128 le toca el cubo 30. Su lista empieza en 0x10410. [cubos/30 huella]
+   La línea 0x10700 no estaba en la caché y llega de la memoria. [memoria/linea-10700]
+8. Sigue el puntero hasta 0x10410
+   En 0x10410 está la 128. [nodos/10410]
+   La línea 0x10400 no estaba en la caché y llega de la memoria. [memoria/linea-10400]
+   La clave 128 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+9. Buscar la clave 334: mira el cubo 14
+   Toca buscar la clave 334. [operacion]
+   A la clave 334 le toca el cubo 14. Su lista empieza en 0x10310. [cubos/14 huella]
+   La línea 0x10680 no estaba en la caché y llega de la memoria. [memoria/linea-10680]
+10. Sigue el puntero hasta 0x10310
+   En 0x10310 está la 334. [nodos/10310]
+   La clave 334 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+Al final: 9 líneas traídas.
+
+¿Cuántos saltos de puntero da la tabla con bytes de control en las cuatro búsquedas?
+(x) Ninguno
+( ) Cuatro, uno por búsqueda
+( ) Los mismos que la de listas
+Da 0 y la de listas, 6. En líneas son 8 frente a 10. La tabla de bytes de control también tiene que esperar, pero una vez: hasta que los ve no sabe qué casilla leer. En una lista se espera en cada nodo, porque dentro está la dirección del siguiente. En la más larga de las cuatro hay 3 seguidos, y ninguno se puede adelantar.
+
+# encadenamiento-frente-a-sondeo: Seguir la lista o probar la siguiente
+Cincuenta y siete claves en 64 sitios, casi el noventa por ciento. Una tabla cuelga las que chocan de una lista y la otra las deja en la primera casilla libre que haya detrás. Busca seis, que juntas cuestan lo que la media.
+
+## Sondeo lineal
+1. Buscar la clave 360: mira las casillas 51 a 53
+   Toca buscar la clave 360. [operacion]
+   A la clave 360 le toca la casilla 51. Mira hasta la 53. Está en la 53. [casillas/51 casillas/52 casillas/53 huella]
+   La línea 0x10180 no estaba en la caché y llega de la memoria. [memoria/linea-10180]
+   La clave 360 está. Ha costado 3 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+2. Buscar la clave 956: mira la casilla 40
+   Toca buscar la clave 956. [operacion]
+   A la clave 956 le toca la casilla 40. Ahí está. [casillas/40 huella]
+   La línea 0x10140 no estaba en la caché y llega de la memoria. [memoria/linea-10140]
+   La clave 956 está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+3. Buscar la clave 916: mira las casillas 25 a 29
+   Toca buscar la clave 916. [operacion]
+   A la clave 916 le toca la casilla 25. Mira hasta la 29. Todas las ocupan otras claves. [casillas/25 casillas/26 casillas/27 casillas/28 casillas/29 huella]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+4. Mira las casillas 30 a 31
+   Sigue por las casillas 30 a 31. Está en la 31. [casillas/30 casillas/31]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+   La clave 916 está. Ha costado 7 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+5. Buscar la clave 704: mira la casilla 49
+   Toca buscar la clave 704. [operacion]
+   A la clave 704 le toca la casilla 49. Ahí está. [casillas/49 huella]
+   La clave 704 está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+6. Buscar la clave 693: mira las casillas 43 a 44
+   Toca buscar la clave 693. [operacion]
+   A la clave 693 le toca la casilla 43. Mira hasta la 44. Está en la 44. [casillas/43 casillas/44 huella]
+   La clave 693 está. Ha costado 2 comparaciones, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+7. Buscar la clave 427: mira la casilla 56
+   Toca buscar la clave 427. [operacion]
+   A la clave 427 le toca la casilla 56. Ahí está. [casillas/56 huella]
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+   La clave 427 está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+Al final: 5 líneas traídas.
+
+## Listas
+1. Buscar la clave 360: mira el cubo 51
+   Toca buscar la clave 360. [operacion]
+   A la clave 360 le toca el cubo 51. Su lista empieza en 0x108e0. [cubos/51 huella]
+   La línea 0x10780 no estaba en la caché y llega de la memoria. [memoria/linea-10780]
+2. Sigue el puntero hasta 0x108e0
+   En 0x108e0 está la 402, que no es la que se busca. El siguiente está en 0x101d0, y no se puede pedir hasta haber leído este. [nodos/108e0]
+   La línea 0x108c0 no estaba en la caché y llega de la memoria. [memoria/linea-108c0]
+3. Sigue el puntero hasta 0x101d0
+   En 0x101d0 está la 360. [nodos/101d0]
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+   La clave 360 está. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
+4. Buscar la clave 956: mira el cubo 40
+   Toca buscar la clave 956. [operacion]
+   A la clave 956 le toca el cubo 40. Su lista empieza en 0x101b0. [cubos/40 huella]
+   La línea 0x10740 no estaba en la caché y llega de la memoria. [memoria/linea-10740]
+5. Sigue el puntero hasta 0x101b0
+   En 0x101b0 está la 956. [nodos/101b0]
+   La línea 0x10180 no estaba en la caché y llega de la memoria. [memoria/linea-10180]
+   La clave 956 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+6. Buscar la clave 916: mira el cubo 25
+   Toca buscar la clave 916. [operacion]
+   A la clave 916 le toca el cubo 25. Su lista empieza en 0x10b00. [cubos/25 huella]
+   La línea 0x106c0 no estaba en la caché y llega de la memoria. [memoria/linea-106c0]
+7. Sigue el puntero hasta 0x10b00
+   En 0x10b00 está la 916. [nodos/10b00]
+   La línea 0x10b00 no estaba en la caché y llega de la memoria. [memoria/linea-10b00]
+   La clave 916 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+8. Buscar la clave 704: mira el cubo 49
+   Toca buscar la clave 704. [operacion]
+   A la clave 704 le toca el cubo 49. Su lista empieza en 0x10ba0. [cubos/49 huella]
+9. Sigue el puntero hasta 0x10ba0
+   En 0x10ba0 está la 704. [nodos/10ba0]
+   La línea 0x10b80 no estaba en la caché y llega de la memoria. [memoria/linea-10b80]
+   La clave 704 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+10. Buscar la clave 693: mira el cubo 43
+   Toca buscar la clave 693. [operacion]
+   A la clave 693 le toca el cubo 43. Su lista empieza en 0x105d0. [cubos/43 huella]
+11. Sigue el puntero hasta 0x105d0
+   En 0x105d0 está la 693. [nodos/105d0]
+   La línea 0x105c0 no estaba en la caché y llega de la memoria. [memoria/linea-105c0]
+   La clave 693 está. Ha costado 1 comparación, 1 salto de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+12. Buscar la clave 427: mira el cubo 56
+   Toca buscar la clave 427. [operacion]
+   A la clave 427 le toca el cubo 56. Su lista empieza en 0x109c0. [cubos/56 huella]
+   La línea 0x107c0 no estaba en la caché y llega de la memoria. [memoria/linea-107c0]
+13. Sigue el puntero hasta 0x109c0
+   En 0x109c0 está la 846, que no es la que se busca. El siguiente está en 0x10390, y no se puede pedir hasta haber leído este. [nodos/109c0]
+   La línea 0x109c0 no estaba en la caché y llega de la memoria. [memoria/linea-109c0]
+14. Sigue el puntero hasta 0x10390
+   En 0x10390 está la 427. [nodos/10390]
+   La línea 0x10380 no estaba en la caché y llega de la memoria. [memoria/linea-10380]
+   La clave 427 está. Ha costado 2 comparaciones, 2 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
+Al final: 12 líneas traídas.
+
+¿Cuál de las dos toca menos líneas de caché en las seis búsquedas?
+(x) La de sondeo lineal
+( ) La de listas
+( ) Las mismas
+La de sondeo lineal toca 7 líneas y la de listas, 14, aunque la primera compara 15 claves y la segunda 8. En una línea caben ocho casillas seguidas, y mirar la de al lado casi nunca cuesta otro viaje. Contar comparaciones no dice qué tabla es más rápida.
+
+# robin-hood: Quitarle el sitio al que está cerca
+Las dos tablas tienen las mismas veintiocho claves en 32 casillas. En la segunda, una clave que llega de lejos se queda la casilla de otra que está más cerca de la suya. Busca la 89 y después la 102, que no está.
+
+## Sondeo lineal
+1. Buscar la clave 89: mira las casillas 0 a 5
+   Toca buscar la clave 89. [operacion]
+   A la clave 89 le toca la casilla 0. Mira hasta la 5. Todas las ocupan otras claves. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Mira las casillas 6 a 13
+   Sigue por las casillas 6 a 13. Está en la 13. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+   La clave 89 está. Ha costado 14 comparaciones, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+3. Buscar la clave 102: mira las casillas 27 a 29
+   Toca buscar la clave 102. [operacion]
+   A la clave 102 le toca la casilla 27. Mira hasta la 29. Todas las ocupan otras claves. [casillas/27 casillas/28 casillas/29 huella]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+4. Mira las casillas 30 a 31
+   Sigue por las casillas 30 a 31. Todas las ocupan otras claves. [casillas/30 casillas/31]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+5. Mira las casillas 0 a 5
+   Sigue por las casillas 0 a 5. Todas las ocupan otras claves. [casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5]
+6. Mira las casillas 6 a 13
+   Sigue por las casillas 6 a 13. Todas las ocupan otras claves. [casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13]
+7. Mira las casillas 14 a 18
+   Sigue por las casillas 14 a 18. La 18 está vacía: la 102 no puede estar más allá. [casillas/14 casillas/15 casillas/16 casillas/17 casillas/18]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+   La clave 102 no está. Ha costado 24 comparaciones, 0 saltos de puntero y 5 líneas, con 3 fallos de caché. [operacion]
+Al final: 5 líneas traídas.
+
+## Robin Hood
+1. Buscar la clave 89: mira las casillas 0 a 2
+   Toca buscar la clave 89. [operacion]
+   A la clave 89 le toca la casilla 0. Mira hasta la 2. Está en la 2. [casillas/0 casillas/1 casillas/2 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+   La clave 89 está. Ha costado 3 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+2. Buscar la clave 102: mira las casillas 27 a 29
+   Toca buscar la clave 102. [operacion]
+   A la clave 102 le toca la casilla 27. Mira hasta la 29. En la 29 hay una clave más cerca de su sitio que la 102 del suyo. De estar dentro, la 102 le habría quitado la casilla. [casillas/27 casillas/28 casillas/29 huella]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+   La clave 102 no está. Ha costado 3 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+Al final: 2 líneas traídas.
+
+¿Cuánto baja con Robin Hood la media de casillas que hay que mirar para encontrar una clave?
+(x) Nada
+( ) Un poco
+( ) A la mitad o menos
+La media es de 2,1 casillas en una y de 2,1 en la otra: lo que gana una clave lo pierde la que se va. Cambia el reparto. La que peor está pasa de 14 casillas a 4. Buscar la 102, que no está, pasa de 24 a 3, porque basta con ver una clave más cerca de su sitio para saber que no puede estar más allá.
+
+# libre: Libre
+Elige la tabla, cuánto se llena antes de crecer y cómo borra. Pon, busca y quita las claves que quieras.
+
+1. Poner la clave 7: compara de una vez los dieciséis bytes del grupo 0
+   Toca poner la clave 7. [operacion]
+   A la clave 7 le toca el grupo 0, con la etiqueta 0x3b. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 7 no está. [grupos/0 huella]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+2. Guarda la 7 en la casilla 12
+   Guarda la 7 en la casilla 12, y su etiqueta, 0x3b, en el byte de control. [casillas/12 clave-7 control/12]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+   La clave 7 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 2 líneas, con 2 fallos de caché. [operacion]
+3. Buscar la clave 28: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 28. [operacion]
+   A la clave 28 le toca el grupo 0, con la etiqueta 0x79. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 7. [grupos/0 control/7 huella]
+4. Lee la clave de la casilla 7
+   En la casilla 7 está la 28. [casillas/7]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+   La clave 28 está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+5. Quitar la clave 65: compara de una vez los dieciséis bytes del grupo 0
+   Toca quitar la clave 65. [operacion]
+   A la clave 65 le toca el grupo 0, con la etiqueta 0x3a. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Coincide la casilla 5. [grupos/0 control/5 huella]
+6. Lee la clave de la casilla 5
+   En la casilla 5 está la 65. [casillas/5]
+7. Marca como vacía la casilla 5
+   Marca como vacía la casilla 5. A su grupo le quedaban otras vacías, así que ninguna búsqueda pasa de él y no hace falta lápida. [casillas/5 clave-65]
+   La clave 65 ya no está. Ha costado 2 comparaciones, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+8. Poner la clave 90: compara de una vez los dieciséis bytes del grupo 0
+   Toca poner la clave 90. [operacion]
+   A la clave 90 le toca el grupo 0, con la etiqueta 0x19. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 90 no está. [grupos/0 huella]
+9. Guarda la 90 en la casilla 5
+   Guarda la 90 en la casilla 5, y su etiqueta, 0x19, en el byte de control. [casillas/5 clave-90 control/5]
+   La clave 90 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+10. Poner la clave 33: compara de una vez los dieciséis bytes del grupo 0
+   Toca poner la clave 33. [operacion]
+   A la clave 33 le toca el grupo 0, con la etiqueta 0x52. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 33 no está. [grupos/0 huella]
+11. Guarda la 33 en la casilla 13
+   Guarda la 33 en la casilla 13, y su etiqueta, 0x52, en el byte de control. [casillas/13 clave-33 control/13]
+   La clave 33 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 2 líneas que ya estaban en la caché. [operacion]
+12. Buscar la clave 65: compara de una vez los dieciséis bytes del grupo 0
+   Toca buscar la clave 65. [operacion]
+   A la clave 65 le toca el grupo 0, con la etiqueta 0x3a. Una instrucción compara la etiqueta con sus dieciséis bytes de control. Ninguno coincide y al grupo le quedan casillas vacías: la 65 no está. [grupos/0 huella]
+   La clave 65 no está. Ha costado 1 comparación, 0 saltos de puntero y 1 línea que ya estaba en la caché. [operacion]
+Al final: 3 líneas traídas.

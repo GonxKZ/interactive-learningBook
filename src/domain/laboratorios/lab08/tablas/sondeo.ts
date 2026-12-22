@@ -49,15 +49,20 @@ function sondear(g: GrabadoraDeTabla, forma: Forma, clave: number): Sondeo {
   const sitio = sitioDe(forma, tabla, clave);
   let lapida: number | null = null;
   let desde = sitio;
+  let lapidas = 0;
   for (let casilla = sitio; ; casilla = siguienteA(tabla, casilla)) {
     const contenido = lee(g, tabla, casilla);
     g.comparar();
     const fin = finDe(forma, tabla, clave, { casilla, contenido });
-    if (contenido === LAPIDA) lapida ??= casilla;
+    if (contenido === LAPIDA) {
+      lapida ??= casilla;
+      lapidas += 1;
+    }
     if (fin === 'sigue' && !cambiaDeLinea(tabla, casilla)) continue;
-    g.paso({ tipo: 'sondea', clave, desde, hasta: casilla, fin, empieza: desde === sitio });
+    g.paso({ tipo: 'sondea', clave, desde, hasta: casilla, fin, lapidas, empieza: desde === sitio });
     if (fin !== 'sigue') return { esta: fin === 'esta', parada: { casilla, contenido }, lapida };
     desde = siguienteA(tabla, casilla);
+    lapidas = 0;
   }
 }
 

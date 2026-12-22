@@ -1,0 +1,1012 @@
+# dieciseis-de-un-vistazo, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca buscar la clave 47.
+      · Terminadas: 0
+      · En la lista: 3
+  tabla · La tabla = 12 claves en 16 casillas
+      Puede ocupar 2 casillas vacías más antes de crecer.
+      · Llena al: 75 %
+      · Lápidas: 0
+  control · Los bytes de control = 16 bytes desde 0x10010
+      Uno por casilla, todos juntos. Dicen si la casilla está vacía y, si no, guardan 7 bits de la huella de su clave.
+      partes: grupos/0
+  grupos/0 (en control) · Grupo 0 = 12 ocupadas de 16
+      Le quedan 4 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  control/0 (en grupos/0) · Control de la casilla 0 = 0x0f
+      La casilla está ocupada, y estos son los bits bajos de la huella de su clave.
+      describe: Habla de ella sin tener que leerla. → casillas/0
+  control/12 (en grupos/0) · Control de la casilla 12 = 0x80
+      La casilla está vacía. Una búsqueda que ve este byte no pasa a otro grupo.
+      describe: Habla de ella sin tener que leerla. → casillas/12
+  casillas · Las casillas = 16 casillas de 8 bytes desde 0x10020
+      Las claves están aquí mismo, sin punteros. Solo se leen las que coinciden en el byte de control.
+      partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15
+  casillas/0 (en casillas) · Casilla 0 = 23
+      Por su huella le toca el grupo 0, y ahí está.
+      partes: clave-23
+  clave-23 (en casillas/0) · La clave 23 = Dentro
+      Por su huella le toca el grupo 0, y ahí está.
+  casillas/12 (en casillas) · Casilla 12 = Vacía
+      Aquí no hay ninguna clave.
+  cuentas · Lo que cuesta = 0 lecturas y 0 escrituras
+      La operación aún no ha tocado la memoria.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+  cuentas/comparaciones (en cuentas) · Comparaciones = 0
+      Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/saltos (en cuentas) · Saltos de puntero = 0
+      Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 0
+      Líneas distintas en las que ha leído o escrito algo.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/fallos (en cuentas) · Fallos de caché = 0
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria · La memoria = 0 líneas tocadas de 3
+      La estructura ocupa 3 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      partes: memoria/linea-10000 memoria/linea-10040 memoria/linea-10080
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10000 a 0x1003f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15 casillas/0 casillas/1 casillas/2 casillas/3
+  cache · La caché = 0 líneas de 512
+      Guarda copias de las últimas líneas que se han usado: 32 KiB en 64 conjuntos de 8 vías, como la L1 de datos de un núcleo Zen 4. Un acceso a una línea que está aquí no sale del núcleo.
+      · Aciertos: 0
+      · Fallos de primera vez: 0
+      · Fallos de capacidad: 0
+      · Fallos de conflicto: 0
+# dieciseis-de-un-vistazo, historia 1, paso 1
+  operacion · La operación = Buscar la clave 47, paso 1 de 2
+      Después toca buscar la clave 61.
+      · Terminadas: 0
+      · En la lista: 2
+  huella · La huella de la clave 47 = 0xda24bc9f
+      La función hash mezcla la clave con una semilla y siempre da lo mismo. Los siete bits de abajo dan la etiqueta, 0x1f. Los de encima eligen el grupo 0.
+      · La pide: la operación 1
+      apunta: Es donde hay que empezar a mirar. → grupos/0
+  grupos/0 (en control) · Grupo 0 = 12 ocupadas de 16
+      Le quedan 4 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  control/0 (en grupos/0) · Control de la casilla 0 = 0x0f
+      La casilla está ocupada, y estos son los bits bajos de la huella de su clave.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      describe: Habla de ella sin tener que leerla. → casillas/0
+  control/12 (en grupos/0) · Control de la casilla 12 = 0x80
+      La casilla está vacía. Una búsqueda que ve este byte no pasa a otro grupo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      describe: Habla de ella sin tener que leerla. → casillas/12
+  cuentas · Lo que cuesta = 1 lectura y 0 escrituras
+      La operación usa 16 bytes de los 64 que hay en las líneas que toca.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+  memoria · La memoria = 1 línea tocada de 3
+      La estructura ocupa 3 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      partes: memoria/linea-10000 memoria/linea-10040 memoria/linea-10080
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15 casillas/0 casillas/1 casillas/2 casillas/3
+      alimenta: La caché tiene ahora una copia entera. → cache
+  cache · La caché = 1 línea de 512
+      Guarda copias de las últimas líneas que se han usado: 32 KiB en 64 conjuntos de 8 vías, como la L1 de datos de un núcleo Zen 4. Un acceso a una línea que está aquí no sale del núcleo.
+      · Aciertos: 0
+      · Fallos de primera vez: 1
+      · Fallos de capacidad: 0
+      · Fallos de conflicto: 0
+# dieciseis-de-un-vistazo, historia 1, paso 2
+  operacion · La operación = Buscar la clave 47, terminada
+      La clave 47 está. Después toca buscar la clave 61.
+      · Terminadas: 1
+      · En la lista: 2
+  casillas/8 (en casillas) · Casilla 8 = 47
+      Por su huella le toca el grupo 0, y ahí está.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      partes: clave-47
+  cuentas · Lo que cuesta = 2 lecturas y 0 escrituras
+      La operación usa 24 bytes de los 128 que hay en las líneas que toca.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+  cuentas/comparaciones (en cuentas) · Comparaciones = 2
+      Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.
+      · En las operaciones terminadas: 2
+      · De media en cada una: 2
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/saltos (en cuentas) · Saltos de puntero = 0
+      Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
+      · En las operaciones terminadas: 0
+      · De media en cada una: 0
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 2
+      Líneas distintas en las que ha leído o escrito algo.
+      · En las operaciones terminadas: 2
+      · De media en cada una: 2
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/fallos (en cuentas) · Fallos de caché = 2
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      · En las operaciones terminadas: 2
+      · De media en cada una: 2
+      describe: Se pone a cero al empezar cada operación. → operacion
+# dieciseis-de-un-vistazo, historia 1, paso 5
+  cuentas/comparaciones (en cuentas) · Comparaciones = 3
+      Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.
+      · En las operaciones terminadas: 5
+      · De media en cada una: 2,5
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-10040 (en memoria) · Línea 0x10040 = En la caché, 2 accesos
+      Son los 64 bytes que van de 0x10040 a 0x1007f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 3.º de la operación 2
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11
+      alimenta: La caché tiene ahora una copia entera. → cache
+# dieciseis-de-un-vistazo, historia 2, paso 0
+# dieciseis-de-un-vistazo, historia 2, paso 1
+  grupos/0 (en control) · Grupo 0 = 12 ocupadas de 16
+      Le quedan 4 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 16 lecturas
+      · Último acceso: el 16.º de la operación 1
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+# dieciseis-de-un-vistazo, historia 2, paso 2
+# dieciseis-de-un-vistazo, historia 2, paso 5
+# siete-bits-bastan, historia 1, paso 0
+  control · Los bytes de control = 32 bytes desde 0x10010
+      Uno por casilla, todos juntos. Dicen si la casilla está vacía y, si no, guardan 7 bits de la huella de su clave.
+      partes: grupos/0 grupos/1
+  grupos/1 (en control) · Grupo 1 = 15 ocupadas de 16
+      Le queda 1 casilla vacía: quien no encuentre aquí su clave ha terminado.
+      partes: control/16 control/17 control/18 control/19 control/20 control/21 control/22 control/23 control/24 control/25 control/26 control/27 control/28 control/29 control/30 control/31
+# siete-bits-bastan, historia 1, paso 1
+  operacion · La operación = Buscar la clave 5, terminada
+      La clave 5 no está. Después toca buscar la clave 62.
+      · Terminadas: 1
+      · En la lista: 5
+  grupos/1 (en control) · Grupo 1 = 15 ocupadas de 16
+      Le queda 1 casilla vacía: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: control/16 control/17 control/18 control/19 control/20 control/21 control/22 control/23 control/24 control/25 control/26 control/27 control/28 control/29 control/30 control/31
+# siete-bits-bastan, historia 1, paso 3
+  cuentas/fallos (en cuentas) · Fallos de caché = 0
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      · En las operaciones terminadas: 1
+      · De media en cada una: 0,3
+      describe: Se pone a cero al empezar cada operación. → operacion
+# siete-bits-bastan, historia 1, paso 6
+  operacion · La operación = Buscar la clave 36, terminada
+      La clave 36 no está. No hay ninguna esperando.
+      · Terminadas: 6
+      · En la lista: 0
+# siete-bits-bastan, historia 2, paso 0
+# siete-bits-bastan, historia 2, paso 1
+# siete-bits-bastan, historia 2, paso 3
+# siete-bits-bastan, historia 2, paso 6
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/18 casillas/19 casillas/20 casillas/21 casillas/22 casillas/23 casillas/24 casillas/25
+      alimenta: La caché tiene ahora una copia entera. → cache
+# la-lapida, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca quitar la clave 14.
+      · Terminadas: 0
+      · En la lista: 3
+  grupos/0 (en control) · Grupo 0 = 16 ocupadas de 16
+      No le queda ninguna casilla vacía: quien no encuentre aquí su clave tiene que mirar en otro grupo.
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  grupos/1 (en control) · Grupo 1 = 1 ocupada de 16
+      Le quedan 15 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      partes: control/16 control/17 control/18 control/19 control/20 control/21 control/22 control/23 control/24 control/25 control/26 control/27 control/28 control/29 control/30 control/31
+  casillas/16 (en casillas) · Casilla 16 = 45
+      Por su huella le toca el grupo 0, que estaba lleno, y fue a otro.
+      partes: clave-45
+  clave-45 (en casillas/16) · La clave 45 = Dentro
+      Por su huella le toca el grupo 0, que estaba lleno, y fue a otro.
+# la-lapida, historia 1, paso 3
+  operacion · La operación = Quitar la clave 14, terminada
+      La clave 14 ya no está. Después toca buscar la clave 45.
+      · Terminadas: 1
+      · En la lista: 2
+  grupos/0 (en control) · Grupo 0 = 15 ocupadas de 16
+      No le queda ninguna casilla vacía: quien no encuentre aquí su clave tiene que mirar en otro grupo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 3.º de la operación 1
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  control/4 (en grupos/0) · Control de la casilla 4 = 0xfe
+      La casilla tiene una lápida: se puede ocupar, pero no corta las búsquedas.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 3.º de la operación 1
+      describe: Habla de ella sin tener que leerla. → casillas/4
+  casillas/4 (en casillas) · Casilla 4 = Lápida
+      Aquí hubo una clave. La marca dice que se puede volver a ocupar, pero que quien busca tiene que seguir.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+  cuentas · Lo que cuesta = 2 lecturas y 1 escritura
+      La operación usa 24 bytes de los 128 que hay en las líneas que toca.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 2 accesos
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 3.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15 control/16 control/17 control/18 control/19 control/20 control/21 control/22 control/23 control/24 control/25 control/26 control/27 control/28 control/29 control/30 control/31 casillas/0 casillas/1
+      alimenta: La caché tiene ahora una copia entera. → cache
+# la-lapida, historia 1, paso 4
+  operacion · La operación = Buscar la clave 45, paso 1 de 3
+      Después toca poner la clave 45.
+      · Terminadas: 1
+      · En la lista: 1
+  grupos/0 (en control) · Grupo 0 = 15 ocupadas de 16
+      No le queda ninguna casilla vacía: quien no encuentre aquí su clave tiene que mirar en otro grupo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 2
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  control/4 (en grupos/0) · Control de la casilla 4 = 0xfe
+      La casilla tiene una lápida: se puede ocupar, pero no corta las búsquedas.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 2
+      describe: Habla de ella sin tener que leerla. → casillas/4
+  casillas/4 (en casillas) · Casilla 4 = Lápida
+      Aquí hubo una clave. La marca dice que se puede volver a ocupar, pero que quien busca tiene que seguir.
+# la-lapida, historia 1, paso 6
+  operacion · La operación = Buscar la clave 45, terminada
+      La clave 45 está. Después toca poner la clave 45.
+      · Terminadas: 2
+      · En la lista: 1
+  grupos/1 (en control) · Grupo 1 = 1 ocupada de 16
+      Le quedan 15 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 2
+      partes: control/16 control/17 control/18 control/19 control/20 control/21 control/22 control/23 control/24 control/25 control/26 control/27 control/28 control/29 control/30 control/31
+  casillas/16 (en casillas) · Casilla 16 = 45
+      Por su huella le toca el grupo 0, que estaba lleno, y fue a otro.
+      · En esta operación: 1 lectura
+      · Último acceso: el 3.º de la operación 2
+      partes: clave-45
+# la-lapida, historia 2, paso 0
+  tabla · La tabla = 17 claves en 32 casillas
+      Puede ocupar 11 casillas vacías más antes de crecer.
+      · Llena al: 53,1 %
+# la-lapida, historia 2, paso 3
+  grupos/0 (en control) · Grupo 0 = 15 ocupadas de 16
+      Le queda 1 casilla vacía: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 3.º de la operación 1
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  control/4 (en grupos/0) · Control de la casilla 4 = 0x80
+      La casilla está vacía. Una búsqueda que ve este byte no pasa a otro grupo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 3.º de la operación 1
+      describe: Habla de ella sin tener que leerla. → casillas/4
+  casillas/4 (en casillas) · Casilla 4 = Vacía
+      Aquí no hay ninguna clave.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+# la-lapida, historia 2, paso 4
+  operacion · La operación = Buscar la clave 45, terminada
+      La clave 45 no está. Después toca poner la clave 45.
+      · Terminadas: 2
+      · En la lista: 1
+  cuentas/lineas (en cuentas) · Líneas tocadas = 1
+      Líneas distintas en las que ha leído o escrito algo.
+      · En las operaciones terminadas: 3
+      · De media en cada una: 1,5
+      describe: Se pone a cero al empezar cada operación. → operacion
+# la-lapida, historia 2, paso 6
+  operacion · La operación = Poner la clave 45, terminada
+      La clave 45 ya está dentro. No hay ninguna esperando.
+      · Terminadas: 3
+      · En la lista: 0
+  control/4 (en grupos/0) · Control de la casilla 4 = 0x05
+      La casilla está ocupada, y estos son los bits bajos de la huella de su clave.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 3
+      describe: Habla de ella sin tener que leerla. → casillas/4
+  casillas/4 (en casillas) · Casilla 4 = 45
+      Por su huella le toca el grupo 0, y ahí está.
+      · En esta operación: 1 escritura
+      · Último acceso: el 3.º de la operación 3
+      partes: clave-45
+  casillas/16 (en casillas) · Casilla 16 = 45
+      La 45 está también en otra casilla, y las búsquedas encuentran la otra.
+  memoria/linea-10040 (en memoria) · Línea 0x10040 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10040 a 0x1007f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 escritura
+      · Último acceso: el 3.º de la operación 3
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9
+      alimenta: La caché tiene ahora una copia entera. → cache
+# borrado-con-lapidas, historia 1, paso 0
+  casillas · Las casillas = 16 casillas de 8 bytes desde 0x10010
+      Las claves están aquí mismo, sin punteros. Si a una le toca una casilla ocupada, se prueba con la siguiente.
+      partes: casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5 casillas/6 casillas/7 casillas/8 casillas/9 casillas/10 casillas/11 casillas/12 casillas/13 casillas/14 casillas/15
+  casillas/1 (en casillas) · Casilla 1 = 18
+      Por su huella le toca la casilla 1, y ahí está.
+      partes: clave-18
+  clave-18 (en casillas/1) · La clave 18 = Dentro
+      Por su huella le toca la casilla 1, y ahí está.
+  casillas/3 (en casillas) · Casilla 3 = 77
+      Por su huella le toca la casilla 1, y ha quedado 2 casillas más allá.
+      partes: clave-77
+  clave-77 (en casillas/3) · La clave 77 = Dentro
+      Por su huella le toca la casilla 1, y ha quedado 2 casillas más allá.
+  casillas/9 (en casillas) · Casilla 9 = 63
+      Por su huella le toca la casilla 8, y ha quedado 1 casilla más allá.
+      partes: clave-63
+  clave-63 (en casillas/9) · La clave 63 = Dentro
+      Por su huella le toca la casilla 8, y ha quedado 1 casilla más allá.
+# borrado-con-lapidas, historia 1, paso 2
+  operacion · La operación = Quitar la clave 18, terminada
+      La clave 18 ya no está. Después toca quitar la clave 86.
+      · Terminadas: 1
+      · En la lista: 8
+  huella · La huella de la clave 18 = 0x1abb2f91
+      La función hash mezcla la clave con una semilla y siempre da lo mismo. Sus 4 bits más bajos eligen la casilla 1, donde empieza la búsqueda.
+      · La pide: la operación 1
+      apunta: Es donde hay que empezar a mirar. → casillas/1
+  casillas/1 (en casillas) · Casilla 1 = Lápida
+      Aquí hubo una clave. La marca dice que se puede volver a ocupar, pero que quien busca tiene que seguir.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 1
+  cuentas · Lo que cuesta = 1 lectura y 1 escritura
+      La operación usa 8 bytes de los 64 que hay en las líneas que toca.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+# borrado-con-lapidas, historia 1, paso 12
+# borrado-con-lapidas, historia 1, paso 16
+  casillas/3 (en casillas) · Casilla 3 = 77
+      Por su huella le toca la casilla 1, y ha quedado 2 casillas más allá.
+      · En esta operación: 1 lectura
+      · Último acceso: el 3.º de la operación 8
+      partes: clave-77
+  casillas/9 (en casillas) · Casilla 9 = 63
+      Por su huella le toca la casilla 8, y ha quedado 1 casilla más allá.
+      · En esta operación: 1 lectura
+      · Último acceso: el 9.º de la operación 8
+      partes: clave-63
+  casillas/10 (en casillas) · Casilla 10 = 73
+      Por su huella le toca la casilla 10, y ahí está.
+      · En esta operación: 1 lectura
+      · Último acceso: el 10.º de la operación 8
+      partes: clave-73
+# borrado-con-lapidas, historia 2, paso 0
+# borrado-con-lapidas, historia 2, paso 2
+  operacion · La operación = Quitar la clave 18, paso 2 de 11
+      Después toca quitar la clave 86.
+      · Terminadas: 0
+      · En la lista: 8
+# borrado-con-lapidas, historia 2, paso 12
+# borrado-con-lapidas, historia 2, paso 16
+# cuando-se-llena, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca poner la clave 22.
+      · Terminadas: 0
+      · En la lista: 2
+  tabla · La tabla = 14 claves en 16 casillas
+      La próxima clave que necesite una casilla vacía la hará crecer.
+      · Llena al: 87,5 %
+      · Lápidas: 0
+# cuando-se-llena, historia 1, paso 2
+  operacion · La operación = Poner la clave 22, paso 2 de 6
+      Después toca buscar la clave 23.
+      · Terminadas: 0
+      · En la lista: 1
+  tabla · La tabla = 14 claves en 32 casillas
+      Está creciendo: las claves pasan de una tabla de 16 casillas a esta.
+      · Llena al: 43,8 %
+      · Lápidas: 0
+  grupos/0 (en control) · Grupo 0 = 0 ocupadas de 16
+      Le quedan 16 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 1 escritura
+      · Último acceso: el 2.º de la operación 1
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  control/0 (en grupos/0) · Control de la casilla 0 = 0x80
+      La casilla está vacía. Una búsqueda que ve este byte no pasa a otro grupo.
+      · En esta operación: 1 escritura
+      · Último acceso: el 2.º de la operación 1
+      describe: Habla de ella sin tener que leerla. → casillas/0
+  vieja · La tabla vieja = 16 casillas de 8 bytes desde 0x10020
+      Se queda hasta que todas las claves hayan pasado a la nueva.
+      partes: vieja/0 vieja/1 vieja/2 vieja/3 vieja/4 vieja/5 vieja/6 vieja/7 vieja/8 vieja/9 vieja/10 vieja/11 vieja/12 vieja/13 vieja/14 vieja/15
+  vieja/0 (en vieja) · Casilla 0 de la tabla vieja = 23
+      Su clave aún no ha pasado a la tabla nueva.
+      partes: clave-23
+  clave-23 (en vieja/0) · La clave 23 = Dentro
+      Por su huella le toca el grupo 1.
+  vieja/14 (en vieja) · Casilla 14 de la tabla vieja = Vacía
+      Aquí no hay ninguna clave.
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → vieja/0 vieja/1 vieja/2 vieja/3
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10040 (en memoria) · Línea 0x10040 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10040 a 0x1007f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → vieja/4 vieja/5 vieja/6 vieja/7 vieja/8 vieja/9 vieja/10 vieja/11
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 1 escritura
+      · Último acceso: el 2.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15 vieja/12 vieja/13 vieja/14 vieja/15
+      alimenta: La caché tiene ahora una copia entera. → cache
+# cuando-se-llena, historia 1, paso 3
+  grupos/0 (en control) · Grupo 0 = 6 ocupadas de 16
+      Le quedan 10 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 6 lecturas y 7 escrituras
+      · Último acceso: el 59.º de la operación 1
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+  control/0 (en grupos/0) · Control de la casilla 0 = 0x00
+      La casilla está ocupada, y estos son los bits bajos de la huella de su clave.
+      · En esta operación: 6 lecturas y 2 escrituras
+      · Último acceso: el 58.º de la operación 1
+      describe: Habla de ella sin tener que leerla. → casillas/0
+  control/6 (en grupos/0) · Control de la casilla 6 = 0x80
+      La casilla está vacía. Una búsqueda que ve este byte no pasa a otro grupo.
+      · En esta operación: 6 lecturas y 1 escritura
+      · Último acceso: el 58.º de la operación 1
+      describe: Habla de ella sin tener que leerla. → casillas/6
+  vieja/0 (en vieja) · Casilla 0 de la tabla vieja = 23
+      Su clave ya está copiada en la tabla nueva.
+      · En esta operación: 1 lectura
+      · Último acceso: el 5.º de la operación 1
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 6 lecturas
+      · Último acceso: el 17.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → vieja/0 vieja/1 vieja/2 vieja/3
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 15 accesos
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 8 lecturas y 7 escrituras
+      · Último acceso: el 59.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15 vieja/12 vieja/13 vieja/14 vieja/15
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 23 accesos
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 64 de 64
+      · En esta operación: 8 lecturas y 15 escrituras
+      · Último acceso: el 60.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → control/16 control/17 control/18 control/19 control/20 control/21 control/22 control/23 control/24 control/25 control/26 control/27 control/28 control/29 control/30 control/31 casillas/0 casillas/1 casillas/2 casillas/3 casillas/4 casillas/5
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10140 (en memoria) · Línea 0x10140 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x10140 a 0x1017f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 6 escrituras
+      · Último acceso: el 40.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/14 casillas/15 casillas/16 casillas/17 casillas/18 casillas/19 casillas/20 casillas/21
+      alimenta: La caché tiene ahora una copia entera. → cache
+# cuando-se-llena, historia 1, paso 6
+  operacion · La operación = Poner la clave 22, terminada
+      La clave 22 ya está dentro. Después toca buscar la clave 23.
+      · Terminadas: 1
+      · En la lista: 1
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 6 lecturas
+      · Último acceso: el 17.º de la operación 1
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 15 accesos
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 8 lecturas y 7 escrituras
+      · Último acceso: el 59.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+      alimenta: La caché tiene ahora una copia entera. → cache
+# cuando-se-llena, historia 2, paso 0
+  tabla · La tabla = 14 claves en 16 cubos
+      La próxima clave que necesite una casilla vacía la hará crecer.
+      · Llena al: 87,5 %
+  cubos · Los cubos = 16 cubos de 8 bytes desde 0x10010
+      Un array de direcciones. Cada una lleva al primer nodo de una lista, que está en otra parte del montón.
+      partes: cubos/0 cubos/1 cubos/2 cubos/3 cubos/4 cubos/5 cubos/6 cubos/7 cubos/8 cubos/9 cubos/10 cubos/11 cubos/12 cubos/13 cubos/14 cubos/15
+  cubos/0 (en cubos) · Cubo 0 = 1 nodo
+      Guarda la dirección 0x100c0, donde está el primer nodo de su lista.
+      partes: nodos/100c0
+  nodos/100c0 (en cubos/0) · Nodo de 0x100c0 = La 1, la última
+      Son dieciséis bytes: la clave y un puntero a cero, que dice que la lista acaba aquí.
+      partes: clave-1
+  clave-1 (en nodos/100c0) · La clave 1 = Dentro
+      Por su huella le toca el cubo 0.
+  cubos/1 (en cubos) · Cubo 1 = 3 nodos
+      Guarda la dirección 0x101e0, donde está el primer nodo de su lista.
+      partes: nodos/101e0 nodos/10120 nodos/100e0
+  nodos/101e0 (en cubos/1) · Nodo de 0x101e0 = La 61
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x10120.
+      partes: clave-61
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/10120
+  nodos/10120 (en cubos/1) · Nodo de 0x10120 = La 3
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x100e0.
+      partes: clave-3
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/100e0
+  cubos/2 (en cubos) · Cubo 2 = 0 nodos
+      No señala a ningún nodo. Una búsqueda que cae aquí ha acabado.
+  cubos/3 (en cubos) · Cubo 3 = 1 nodo
+      Guarda la dirección 0x10240, donde está el primer nodo de su lista.
+      partes: nodos/10240
+  cubos/6 (en cubos) · Cubo 6 = 2 nodos
+      Guarda la dirección 0x10220, donde está el primer nodo de su lista.
+      partes: nodos/10220 nodos/10200
+  cubos/15 (en cubos) · Cubo 15 = 2 nodos
+      Guarda la dirección 0x101a0, donde está el primer nodo de su lista.
+      partes: nodos/101a0 nodos/100a0
+  nodos/101a0 (en cubos/15) · Nodo de 0x101a0 = La 47
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x100a0.
+      partes: clave-47
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/100a0
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10000 a 0x1003f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/0 cubos/1 cubos/2 cubos/3 cubos/4 cubos/5
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10080 a 0x100bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/14 cubos/15 nodos/100a0
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100c0 nodos/100e0
+  memoria/linea-10100 (en memoria) · Línea 0x10100 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10100 a 0x1013f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10120 nodos/10100
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101e0 nodos/101c0
+  memoria/linea-10240 (en memoria) · Línea 0x10240 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10240 a 0x1027f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10240
+# cuando-se-llena, historia 2, paso 2
+  huella · La huella de la clave 22 = 0x2adbcac3
+      La función hash mezcla la clave con una semilla y siempre da lo mismo. Sus 4 bits más bajos eligen el cubo 3.
+      · La pide: la operación 1
+      apunta: Es donde hay que empezar a mirar. → cubos/3
+  cubos/3 (en cubos) · Cubo 3 = 1 nodo
+      Guarda la dirección 0x10240, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: nodos/10240
+  nodos/10240 (en cubos/3) · Nodo de 0x10240 = La 96, la última
+      Son dieciséis bytes: la clave y un puntero a cero, que dice que la lista acaba aquí.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 3.º de la operación 1
+      partes: clave-96
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/0 cubos/1 cubos/2 cubos/3 cubos/4 cubos/5
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10240 (en memoria) · Línea 0x10240 = En la caché, 2 accesos
+      Son los 64 bytes que van de 0x10240 a 0x1027f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 3.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10240
+      alimenta: La caché tiene ahora una copia entera. → cache
+# cuando-se-llena, historia 2, paso 3
+  tabla · La tabla = 14 claves en 32 cubos
+      Está creciendo: las claves pasan de una tabla de 16 cubos a esta.
+      · Llena al: 43,8 %
+  cubos/0 (en cubos) · Cubo 0 = 0 nodos
+      No señala a ningún nodo. Una búsqueda que cae aquí ha acabado.
+      · En esta operación: 1 escritura
+      · Último acceso: el 4.º de la operación 1
+  vieja · La tabla vieja = 16 cubos de 8 bytes desde 0x10010
+      Se queda hasta que todas las claves hayan pasado a la nueva.
+      partes: vieja/0 vieja/1 vieja/2 vieja/3 vieja/4 vieja/5 vieja/6 vieja/7 vieja/8 vieja/9 vieja/10 vieja/11 vieja/12 vieja/13 vieja/14 vieja/15
+  vieja/0 (en vieja) · Cubo 0 de la tabla vieja = 1 nodo
+      Guarda la dirección 0x100c0, donde está el primer nodo de su lista.
+      partes: nodos/100c0
+  vieja/1 (en vieja) · Cubo 1 de la tabla vieja = 3 nodos
+      Guarda la dirección 0x101e0, donde está el primer nodo de su lista.
+      partes: nodos/101e0 nodos/10120 nodos/100e0
+  vieja/2 (en vieja) · Cubo 2 de la tabla vieja = 0 nodos
+      No señala a ningún nodo. Una búsqueda que cae aquí ha acabado.
+  vieja/3 (en vieja) · Cubo 3 de la tabla vieja = 1 nodo
+      Guarda la dirección 0x10240, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: nodos/10240
+  vieja/5 (en vieja) · Cubo 5 de la tabla vieja = 1 nodo
+      Guarda la dirección 0x10100, donde está el primer nodo de su lista.
+      partes: nodos/10100
+  vieja/6 (en vieja) · Cubo 6 de la tabla vieja = 2 nodos
+      Guarda la dirección 0x10220, donde está el primer nodo de su lista.
+      partes: nodos/10220 nodos/10200
+  vieja/15 (en vieja) · Cubo 15 de la tabla vieja = 2 nodos
+      Guarda la dirección 0x101a0, donde está el primer nodo de su lista.
+      partes: nodos/101a0 nodos/100a0
+  memoria/linea-10240 (en memoria) · Línea 0x10240 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x10240 a 0x1027f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 2 lecturas y 4 escrituras
+      · Último acceso: el 7.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/0 cubos/1 cubos/2 cubos/3 nodos/10240
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10280 (en memoria) · Línea 0x10280 = En la caché, 8 accesos
+      Son los 64 bytes que van de 0x10280 a 0x102bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 64 de 64
+      · En esta operación: 8 escrituras
+      · Último acceso: el 15.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/4 cubos/5 cubos/6 cubos/7 cubos/8 cubos/9 cubos/10 cubos/11
+      alimenta: La caché tiene ahora una copia entera. → cache
+# cuando-se-llena, historia 2, paso 6
+  tabla · La tabla = 14 claves en 32 cubos
+      Puede ocupar 14 nodos más antes de crecer.
+      · Llena al: 43,8 %
+  cubos/0 (en cubos) · Cubo 0 = 1 nodo
+      Guarda la dirección 0x100c0, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura y 2 escrituras
+      · Último acceso: el 41.º de la operación 1
+      partes: nodos/100c0
+  nodos/100c0 (en cubos/0) · Nodo de 0x100c0 = La 1, la última
+      Son dieciséis bytes: la clave y un puntero a cero, que dice que la lista acaba aquí.
+      · En esta operación: 2 lecturas y 1 escritura
+      · Último acceso: el 40.º de la operación 1
+      partes: clave-1
+  cubos/1 (en cubos) · Cubo 1 = 2 nodos
+      Guarda la dirección 0x10120, donde está el primer nodo de su lista.
+      · En esta operación: 2 lecturas y 3 escrituras
+      · Último acceso: el 52.º de la operación 1
+      partes: nodos/10120 nodos/101e0
+  nodos/10120 (en cubos/1) · Nodo de 0x10120 = La 3
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101e0.
+      · En esta operación: 2 lecturas y 1 escritura
+      · Último acceso: el 51.º de la operación 1
+      partes: clave-3
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101e0
+  cubos/3 (en cubos) · Cubo 3 = 1 nodo
+      Guarda la dirección 0x10240, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura y 2 escrituras
+      · Último acceso: el 64.º de la operación 1
+      partes: nodos/10240
+  cubos/15 (en cubos) · Cubo 15 = 1 nodo
+      Guarda la dirección 0x100a0, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura y 2 escrituras
+      · Último acceso: el 121.º de la operación 1
+      partes: nodos/100a0
+  cubos/17 (en cubos) · Cubo 17 = 1 nodo
+      Guarda la dirección 0x100e0, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura y 2 escrituras
+      · Último acceso: el 57.º de la operación 1
+      partes: nodos/100e0
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 5 accesos
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 4 lecturas y 1 escritura
+      · Último acceso: el 120.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100a0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 4 lecturas y 2 escrituras
+      · Último acceso: el 56.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100c0 nodos/100e0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10180 (en memoria) · Línea 0x10180 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x10180 a 0x101bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 4 lecturas y 2 escrituras
+      · Último acceso: el 115.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10180 nodos/101a0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 4 lecturas y 2 escrituras
+      · Último acceso: el 69.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101e0 nodos/101c0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10280 (en memoria) · Línea 0x10280 = En la caché, 14 accesos
+      Son los 64 bytes que van de 0x10280 a 0x102bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 64 de 64
+      · En esta operación: 3 lecturas y 11 escrituras
+      · Último acceso: el 94.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/4 cubos/5 cubos/6 cubos/7 cubos/8 cubos/9 cubos/10 cubos/11
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10340 (en memoria) · Línea 0x10340 = En la caché, 6 accesos
+      Son los 64 bytes que van de 0x10340 a 0x1037f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 1 lectura y 5 escrituras
+      · Último acceso: el 116.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/28 cubos/29 cubos/30 cubos/31
+      alimenta: La caché tiene ahora una copia entera. → cache
+# todas-al-mismo-sitio, historia 1, paso 0
+  nodos/101e0 (en cubos/3) · Nodo de 0x101e0 = La 169
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101c0.
+      partes: clave-169
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101c0
+# todas-al-mismo-sitio, historia 1, paso 2
+  cubos/3 (en cubos) · Cubo 3 = 12 nodos
+      Guarda la dirección 0x10200, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: nodos/10200 nodos/101e0 nodos/101c0 nodos/101a0 nodos/10180 nodos/10160 nodos/10140 nodos/10120 nodos/10100 nodos/100e0 nodos/100c0 nodos/100a0
+  nodos/10200 (en cubos/3) · Nodo de 0x10200 = La 188
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101e0.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 3.º de la operación 1
+      partes: clave-188
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101e0
+# todas-al-mismo-sitio, historia 1, paso 13
+  nodos/101e0 (en cubos/3) · Nodo de 0x101e0 = La 169
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101c0.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 5.º de la operación 1
+      partes: clave-169
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101c0
+  nodos/101c0 (en cubos/3) · Nodo de 0x101c0 = La 166
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101a0.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 7.º de la operación 1
+      partes: clave-166
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101a0
+  nodos/101a0 (en cubos/3) · Nodo de 0x101a0 = La 165
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x10180.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 9.º de la operación 1
+      partes: clave-165
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/10180
+  nodos/100a0 (en cubos/3) · Nodo de 0x100a0 = La 23, la última
+      Son dieciséis bytes: la clave y un puntero a cero, que dice que la lista acaba aquí.
+      · En esta operación: 1 lectura
+      · Último acceso: el 24.º de la operación 1
+      partes: clave-23
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 24.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/14 cubos/15 nodos/100a0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 4 accesos
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 4 lecturas
+      · Último acceso: el 23.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100e0 nodos/100c0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10100 (en memoria) · Línea 0x10100 = En la caché, 4 accesos
+      Son los 64 bytes que van de 0x10100 a 0x1013f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 4 lecturas
+      · Último acceso: el 19.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10120 nodos/10100
+      alimenta: La caché tiene ahora una copia entera. → cache
+# todas-al-mismo-sitio, historia 2, paso 0
+  cubos/4 (en cubos) · Cubo 4 = 1 nodo
+      Guarda la dirección 0x100e0, donde está el primer nodo de su lista.
+      partes: nodos/100e0
+  cubos/9 (en cubos) · Cubo 9 = 2 nodos
+      Guarda la dirección 0x101a0, donde está el primer nodo de su lista.
+      partes: nodos/101a0 nodos/100c0
+# todas-al-mismo-sitio, historia 2, paso 2
+# todas-al-mismo-sitio, historia 2, paso 13
+  operacion · La operación = Buscar la clave 97, terminada
+      La clave 97 está. No hay ninguna esperando.
+      · Terminadas: 2
+      · En la lista: 0
+  cuentas/saltos (en cuentas) · Saltos de puntero = 1
+      Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
+      · En las operaciones terminadas: 3
+      · De media en cada una: 1,5
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/14 cubos/15 nodos/100a0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10140 (en memoria) · Línea 0x10140 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10140 a 0x1017f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 2
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10160 nodos/10140
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10200 (en memoria) · Línea 0x10200 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x10200 a 0x1023f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10200
+      alimenta: La caché tiene ahora una copia entera. → cache
+# swisstable-frente-a-lista, historia 1, paso 0
+# swisstable-frente-a-lista, historia 1, paso 2
+# swisstable-frente-a-lista, historia 1, paso 4
+# swisstable-frente-a-lista, historia 1, paso 8
+# swisstable-frente-a-lista, historia 2, paso 0
+  cubos/1 (en cubos) · Cubo 1 = 1 nodo
+      Guarda la dirección 0x103f0, donde está el primer nodo de su lista.
+      partes: nodos/103f0
+  cubos/5 (en cubos) · Cubo 5 = 2 nodos
+      Guarda la dirección 0x10110, donde está el primer nodo de su lista.
+      partes: nodos/10110 nodos/104f0
+  nodos/10110 (en cubos/5) · Nodo de 0x10110 = La 911
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x104f0.
+      partes: clave-911
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/104f0
+  cubos/8 (en cubos) · Cubo 8 = 1 nodo
+      Guarda la dirección 0x105b0, donde está el primer nodo de su lista.
+      partes: nodos/105b0
+  cubos/12 (en cubos) · Cubo 12 = 1 nodo
+      Guarda la dirección 0x104d0, donde está el primer nodo de su lista.
+      partes: nodos/104d0
+  cubos/14 (en cubos) · Cubo 14 = 2 nodos
+      Guarda la dirección 0x10310, donde está el primer nodo de su lista.
+      partes: nodos/10310 nodos/101b0
+  nodos/10310 (en cubos/14) · Nodo de 0x10310 = La 334
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101b0.
+      partes: clave-334
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101b0
+  memoria/linea-10180 (en memoria) · Línea 0x10180 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10180 a 0x101bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101b0
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101d0
+  memoria/linea-102c0 (en memoria) · Línea 0x102c0 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x102c0 a 0x102ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/102f0
+  memoria/linea-104c0 (en memoria) · Línea 0x104c0 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x104c0 a 0x104ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/104f0 nodos/104d0
+# swisstable-frente-a-lista, historia 2, paso 2
+  cubos/26 (en cubos) · Cubo 26 = 4 nodos
+      Guarda la dirección 0x101d0, donde está el primer nodo de su lista.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: nodos/101d0 nodos/10090 nodos/10330 nodos/10070
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 2 accesos
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 3.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101d0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# swisstable-frente-a-lista, historia 2, paso 4
+  nodos/10330 (en cubos/26) · Nodo de 0x10330 = La 725
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x10070.
+      · En esta operación: 1 lectura
+      · Último acceso: el 6.º de la operación 1
+      partes: clave-725
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/10070
+# swisstable-frente-a-lista, historia 2, paso 8
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100b0 nodos/10090
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101d0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10400 (en memoria) · Línea 0x10400 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x10400 a 0x1043f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 3
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10410
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10640 (en memoria) · Línea 0x10640 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x10640 a 0x1067f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → cubos/6 cubos/7 cubos/8 cubos/9 cubos/10 cubos/11 cubos/12 cubos/13
+      alimenta: La caché tiene ahora una copia entera. → cache
+# encadenamiento-frente-a-sondeo, historia 1, paso 0
+# encadenamiento-frente-a-sondeo, historia 1, paso 1
+# encadenamiento-frente-a-sondeo, historia 1, paso 3
+# encadenamiento-frente-a-sondeo, historia 1, paso 6
+# encadenamiento-frente-a-sondeo, historia 2, paso 0
+  cubos/3 (en cubos) · Cubo 3 = 1 nodo
+      Guarda la dirección 0x109a0, donde está el primer nodo de su lista.
+      partes: nodos/109a0
+  nodos/10b00 (en cubos/25) · Nodo de 0x10b00 = La 916
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x10ae0.
+      partes: clave-916
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/10ae0
+  cubos/49 (en cubos) · Cubo 49 = 1 nodo
+      Guarda la dirección 0x10ba0, donde está el primer nodo de su lista.
+      partes: nodos/10ba0
+  nodos/108e0 (en cubos/51) · Nodo de 0x108e0 = La 402
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101d0.
+      partes: clave-402
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101d0
+  memoria/linea-103c0 (en memoria) · Línea 0x103c0 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x103c0 a 0x103ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/103d0 nodos/103f0
+  memoria/linea-10580 (en memoria) · Línea 0x10580 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10580 a 0x105bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10590 nodos/105b0
+  memoria/linea-10ac0 (en memoria) · Línea 0x10ac0 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10ac0 a 0x10aff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10ac0 nodos/10ae0
+  memoria/linea-10b80 (en memoria) · Línea 0x10b80 = Solo en la memoria, 0 accesos
+      Son los 64 bytes que van de 0x10b80 a 0x10bbf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10b80 nodos/10ba0
+# encadenamiento-frente-a-sondeo, historia 2, paso 1
+# encadenamiento-frente-a-sondeo, historia 2, paso 3
+  nodos/108e0 (en cubos/51) · Nodo de 0x108e0 = La 402
+      Son dieciséis bytes: la clave y la dirección del nodo siguiente, 0x101d0.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 3.º de la operación 1
+      partes: clave-402
+      apunta: Es la única manera de saber dónde está el siguiente. → nodos/101d0
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 1 acceso
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101d0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-108c0 (en memoria) · Línea 0x108c0 = En la caché, 2 accesos
+      Son los 64 bytes que van de 0x108c0 a 0x108ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 3.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/108c0 nodos/108e0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# encadenamiento-frente-a-sondeo, historia 2, paso 6
+  memoria/linea-10180 (en memoria) · Línea 0x10180 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x10180 a 0x101bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101b0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-108c0 (en memoria) · Línea 0x108c0 = En la caché, 0 accesos
+      Son los 64 bytes que van de 0x108c0 a 0x108ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/108c0 nodos/108e0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# robin-hood, historia 1, paso 0
+  tabla · La tabla = 28 claves en 32 casillas
+      La próxima clave que necesite una casilla vacía la hará crecer.
+      · Llena al: 87,5 %
+# robin-hood, historia 1, paso 2
+# robin-hood, historia 1, paso 4
+  operacion · La operación = Buscar la clave 102, paso 2 de 5
+      No hay ninguna esperando.
+      · Terminadas: 1
+      · En la lista: 0
+# robin-hood, historia 2, paso 0
+# robin-hood, historia 2, paso 2
+# robin-hood, historia 2, paso 4
+# libre, historia 1, paso 0
+# libre, historia 1, paso 2
+  tabla · La tabla = 13 claves en 16 casillas
+      Puede ocupar 1 casilla vacía más antes de crecer.
+      · Llena al: 81,3 %
+      · Lápidas: 0
+  grupos/0 (en control) · Grupo 0 = 13 ocupadas de 16
+      Le quedan 3 casillas vacías: quien no encuentre aquí su clave ha terminado.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 2.º de la operación 1
+      partes: control/0 control/1 control/2 control/3 control/4 control/5 control/6 control/7 control/8 control/9 control/10 control/11 control/12 control/13 control/14 control/15
+# libre, historia 1, paso 6
+  operacion · La operación = Quitar la clave 65, paso 2 de 3
+      Después toca poner la clave 90.
+      · Terminadas: 2
+      · En la lista: 3

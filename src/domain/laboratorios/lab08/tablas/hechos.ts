@@ -53,6 +53,8 @@ export type Hecho =
       readonly hasta: number;
       readonly fin: FinDeSondeo;
       /** Si es la primera casilla que se mira, la que le toca a la clave. */
+      /** Cuántas de las casillas que mira tienen una lápida. */
+      readonly lapidas: number;
       readonly empieza: boolean;
     }
   | {
@@ -90,6 +92,7 @@ export type Hecho =
       readonly coinciden: readonly number[];
       /** Si al grupo le queda alguna casilla vacía. */
       readonly hayVacia: boolean;
+      readonly lapidas: number;
       readonly juntos: boolean;
       readonly empieza: boolean;
     }

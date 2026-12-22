@@ -3,7 +3,14 @@ import { aplicarGrabados, crearGrabadora } from '../comun/grabadora.ts';
 import { control } from './control.ts';
 import type { Hecho, Manera, Paso, Resultado } from './hechos.ts';
 import { listas } from './listas.ts';
-import { CAPACIDAD_MAXIMA, CLAVE_MAXIMA, clavesDe, maximoDe } from './modelo.ts';
+import {
+  CAPACIDAD_MAXIMA,
+  CLAVE_DE_NODO,
+  CLAVE_MAXIMA,
+  clavesDe,
+  direccionDeCasilla,
+  maximoDe,
+} from './modelo.ts';
 import type { Cabecera, EstadoDeTabla, Estrategia, Operacion } from './modelo.ts';
 import { sondeo } from './sondeo.ts';
 

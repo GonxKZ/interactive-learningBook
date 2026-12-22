@@ -6,7 +6,7 @@ const portada: Laboratorio = {
   titulo: 'Lo que toca cada estructura de datos',
   resumen:
     'La misma operación vista a la vez en el dibujo de los libros y en la memoria, con las líneas de 64 bytes que se van encendiendo.',
-  mesas: ['conjunto-disperso'],
+  mesas: ['conjunto-disperso', 'tablas'],
 };
 
 export default portada;

@@ -68,7 +68,27 @@ function rotular({ hecho }: Paso): string {
   }
 }
 
-function contarSondeo({ clave, desde, hasta, fin, empieza }: Hecho & { readonly tipo: 'sondea' }): Narracion {
+/** Lo que hay en unas casillas en las que la búsqueda no puede parar. */
+function sinVacias(cuantasSon: number, lapidas: number): string {
+  if (cuantasSon === 1) {
+    return lapidas === 1 ? 'Hay una lápida, y en una lápida no se para.' : 'La ocupa otra clave.';
+  }
+  if (lapidas === 0) return 'Todas las ocupan otras claves.';
+  const hay =
+    lapidas === cuantasSon
+      ? 'Solo hay lápidas'
+      : `Hay ${cuantas(lapidas, 'lápida', 'lápidas')} y otras claves`;
+  return `${hay}, y ninguna está vacía.`;
+}
+
+function contarSondeo({
+  clave,
+  desde,
+  hasta,
+  fin,
+  lapidas,
+  empieza,
+}: Hecho & { readonly tipo: 'sondea' }): Narracion {
   const donde = empieza
     ? `A la clave ${entero(clave)} le toca la casilla ${desde}.`
     : `Sigue por ${tramo('casillas', desde, hasta)}.`;
@@ -79,7 +99,7 @@ function contarSondeo({ clave, desde, hasta, fin, empieza }: Hecho & { readonly 
         ? `Está vacía: ${la(clave)} no puede estar más allá.`
         : `La ${hasta} está vacía: ${la(clave)} no puede estar más allá.`,
     'mas-cerca': `En la ${hasta} hay una clave más cerca de su sitio que ${la(clave)} del suyo. De estar dentro, ${la(clave)} le habría quitado la casilla.`,
-    sigue: desde === hasta ? 'La ocupa otra clave.' : 'Todas las ocupan otras claves o lápidas.',
+    sigue: sinVacias(hasta - desde + 1, lapidas),
   }[fin];
   const camino = empieza && desde !== hasta ? ` Mira hasta la ${hasta}.` : '';
   // Un tramo no pasa de una línea, así que no da la vuelta a la tabla.
@@ -95,6 +115,7 @@ function contarGrupo({
   grupo,
   coinciden,
   hayVacia,
+  lapidas,
   juntos,
   empieza,
 }: Hecho & { readonly tipo: 'mira-grupo' }): Narracion {
@@ -111,7 +132,9 @@ function contarGrupo({
         ? `Coinciden las casillas ${enumerar(coinciden.map(String))}.`
         : hayVacia
           ? `Ninguno coincide y al grupo le quedan casillas vacías: ${la(clave)} no está.`
-          : `Ninguno coincide, pero el grupo está lleno: ${la(clave)} puede haber ido a otro.`;
+          : lapidas === 0
+            ? `Ninguno coincide, pero el grupo está lleno: ${la(clave)} puede haber ido a otro.`
+            : `Ninguno coincide, pero no hay ninguna casilla vacía, y una lápida no cuenta como vacía: ${la(clave)} puede haber ido a otro grupo.`;
   return {
     texto: `${donde} ${mira} ${ve}`,
     piezas: [`grupos/${grupo}`, ...coinciden.map((una) => `control/${una}`), ...(empieza ? ['huella'] : [])],
@@ -138,9 +161,9 @@ function contar({ hecho }: Paso): Narracion {
     case 'mira-cubo': {
       const { clave, cubo, nodo } = hecho;
       return {
-        texto:
-          `A la clave ${entero(clave)} le toca el cubo ${cubo}. ${ 
-          nodo === NINGUNO ? `No tiene lista: ${la(clave)} no está.` : `Su lista empieza en ${hex(nodo)}.`}`,
+        texto: `A la clave ${entero(clave)} le toca el cubo ${cubo}. ${
+          nodo === NINGUNO ? `No tiene lista: ${la(clave)} no está.` : `Su lista empieza en ${hex(nodo)}.`
+        }`,
         piezas: [`cubos/${cubo}`, 'huella'],
       };
     }
@@ -181,9 +204,11 @@ function contar({ hecho }: Paso): Narracion {
     case 'ocupa': {
       const { clave, casilla: donde, era, etiqueta } = hecho;
       return {
-        texto:
-          `${era === 'lapida' ? `Aprovecha la lápida de la casilla ${donde} y guarda ahí ${la(clave)}` : `Guarda ${la(clave)} en la casilla ${donde}` 
-          }${etiqueta === null ? '' : `, y su etiqueta, ${etiquetaEn(etiqueta)}, en el byte de control`}.`,
+        texto: `${
+          era === 'lapida'
+            ? `Aprovecha la lápida de la casilla ${donde} y guarda ahí ${la(clave)}`
+            : `Guarda ${la(clave)} en la casilla ${donde}`
+        }${etiqueta === null ? '' : `, y su etiqueta, ${etiquetaEn(etiqueta)}, en el byte de control`}.`,
         piezas: [casilla(donde), piezaDeClave(clave), ...(etiqueta === null ? [] : [`control/${donde}`])],
       };
     }
@@ -231,7 +256,7 @@ function contar({ hecho }: Paso): Narracion {
       const sigue = {
         esta: '',
         otra: ' Queda por mirar otra de las que coinciden.',
-        'otro-grupo': ` Ya no quedan más, pero el grupo está lleno: ${la(clave)} puede haber ido a otro.`,
+        'otro-grupo': ` Ya no quedan más, pero al grupo no le queda ninguna vacía: ${la(clave)} puede haber ido a otro.`,
         'no-esta': ` Ya no quedan más y al grupo le sobran casillas vacías: ${la(clave)} no está.`,
       }[despues];
       return {
@@ -257,7 +282,7 @@ function contar({ hecho }: Paso): Narracion {
           hecho.que === 'cubos'
             ? 'Devuelve los cubos viejos. Cada nodo sigue en la dirección de siempre, y quien la tuviera apuntada puede seguir usándola.'
             : 'Devuelve la tabla vieja. Todas las claves han cambiado de dirección, y las que alguien tuviera apuntadas ya no valen.',
-        piezas: ['vieja', 'tabla'],
+        piezas: ['vieja'],
       };
     case 'busca-hueco': {
       const { clave, casilla: donde, conControl } = hecho;

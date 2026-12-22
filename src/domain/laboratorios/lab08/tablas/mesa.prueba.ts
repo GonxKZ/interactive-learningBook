@@ -1,7 +1,23 @@
 /** El contrato lo comprueba `pruebas/laboratorio`; aquí está lo que se lee en la mesa. */
 import { describe, expect, it } from 'vitest';
 import { guionDeMesa, guionDePiezas } from '../comun/_pruebas/guion.ts';
+import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
+import { escenaComparada } from '#dominio/laboratorios/nucleo/historias.ts';
 import { mesaDeTablas } from './mesa.ts';
+import type { Configuracion, Estado } from './tipos.ts';
+
+/** Lo que cuesta de media cada operación de una historia, de principio a fin. */
+function costeMedio(configuracion: Configuracion): readonly number[] {
+  const { motor } = mesaDeTablas;
+  let estado: Final<Estado>['estado'] = motor.iniciar(configuracion);
+  for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+    ({ estado } = motor.reducir(estado, accion));
+  }
+  const { terminadas } = estado;
+  const media = (cuenta: 'lineas' | 'comparaciones' | 'saltos'): number =>
+    terminadas.reduce((suma, { cuentas }) => suma + cuentas[cuenta], 0) / terminadas.length;
+  return [media('lineas'), media('comparaciones'), media('saltos')];
+}
 
 describe('lo que se lee en la mesa', () => {
   it('es lo que dice su guion', async () => {
@@ -11,4 +27,22 @@ describe('lo que se lee en la mesa', () => {
   it('cada pieza cuenta cómo está', async () => {
     await expect(guionDePiezas(mesaDeTablas)).toMatchFileSnapshot('_pruebas/piezas.txt');
   });
+});
+
+describe('las búsquedas de las escenas que comparan dos tablas', () => {
+  it.each(['swisstable-frente-a-lista', 'encadenamiento-frente-a-sondeo'])(
+    'en «%s» cuestan lo que la media de todas las claves',
+    (id) => {
+      const escena = mesaDeTablas.escenarios.find((una) => una.id === id);
+      const otra = escena === undefined ? null : escenaComparada(escena);
+      expect(otra).not.toBeNull();
+      for (const { configuracion } of [escena, otra].filter((una) => una !== null && una !== undefined)) {
+        const todas = configuracion.inicial.map((clave) => ({ tipo: 'buscar', clave }) as const);
+        const deTodas = costeMedio({ ...configuracion, programa: todas });
+        for (const [cual, coste] of costeMedio(configuracion).entries()) {
+          expect(Math.abs(coste - (deTodas[cual] ?? NaN))).toBeLessThan(0.15);
+        }
+      }
+    },
+  );
 });

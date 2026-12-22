@@ -68,6 +68,7 @@ function recorrer(g: GrabadoraDeTabla, forma: Forma, clave: number): Busqueda {
       grupo,
       coinciden,
       hayVacia,
+      lapidas: bytes.filter((control) => control === CONTROL_LAPIDA).length,
       juntos,
       empieza: vuelta === 1,
     });

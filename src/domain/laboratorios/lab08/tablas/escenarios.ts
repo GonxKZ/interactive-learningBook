@@ -184,7 +184,8 @@ const borradoConLapidas: Escena = {
   horizonte: 70,
   fotogramas: [0, 2, 12, 16],
   prediccion: {
-    pregunta: '¿Cuántas casillas miran las tres últimas búsquedas en la tabla con lápidas, que está medio vacía?',
+    pregunta:
+      '¿Cuántas casillas miran las tres últimas búsquedas en la tabla con lápidas, que está medio vacía?',
     opciones: ['Tres o cuatro', 'Unas diez', 'Más de veinte'],
     segun: 'las-dos-historias',
     correcta: ([lapidas]) => enCual(sumar(lapidas, 'comparaciones', 6), 6, 20),
@@ -223,8 +224,7 @@ const cuandoSeLlena: Escena = {
   horizonte: 30,
   fotogramas: [0, 2, 3, 6],
   prediccion: {
-    pregunta:
-      '¿Dónde sigue valiendo la dirección de la clave 23 que otra parte del programa tenía apuntada?',
+    pregunta: '¿Dónde sigue valiendo la dirección de la clave 23 que otra parte del programa tenía apuntada?',
     opciones: ['En las dos', 'Solo en la de bytes de control', 'Solo en la de listas', 'En ninguna'],
     segun: 'las-dos-historias',
     correcta: ([control, listas]) => {
@@ -277,23 +277,25 @@ const todasAlMismoSitio: Escena = {
 };
 
 const VEINTICUATRO = [
-  891, 640, 465, 417, 181, 762, 295, 61, 531, 375, 989, 754, 139, 128, 725, 691, 334, 911, 290, 13, 905, 936, 8,
-  821,
+  891, 640, 465, 417, 181, 762, 295, 61, 531, 375, 989, 754, 139, 128, 725, 691, 334, 911, 290, 13, 905, 936,
+  8, 821,
 ];
+/** Cuatro búsquedas que en las dos tablas cuestan lo que la media de las veinticuatro. */
+const CUATRO_CORRIENTES = buscar(725, 8, 128, 334);
 
 const swisstableFrenteALista: Escena = {
   id: 'swisstable-frente-a-lista',
   titulo: 'Bytes de control frente a listas',
   invitacion:
-    'Las mismas veinticuatro claves y las mismas cuatro búsquedas. Los nodos de las listas se pidieron en un montón que ya se había usado, y están donde había hueco.',
-  configuracion: { ...CON_CONTROL, inicial: VEINTICUATRO, programa: buscar(762, 465, 891, 417) },
+    'Las dos tablas tienen las mismas veinticuatro claves. Las cuatro que se buscan cuestan lo que la media. Los nodos de las listas se pidieron en un montón que ya se había usado, y están donde había hueco.',
+  configuracion: { ...CON_CONTROL, inicial: VEINTICUATRO, programa: CUATRO_CORRIENTES },
   comparar: {
     rotulos: ['Bytes de control', 'Listas'],
     configuracion: {
       ...CON_LISTAS,
       montonUsado: true,
       inicial: VEINTICUATRO,
-      programa: buscar(762, 465, 891, 417),
+      programa: CUATRO_CORRIENTES,
     },
   },
   horizonte: 40,
@@ -308,7 +310,8 @@ const swisstableFrenteALista: Escena = {
     },
     explicacion: ([control, listas]) =>
       `Da ${sumar(control, 'saltos')} y la de listas, ${sumar(listas, 'saltos')}. En líneas son ${sumar(control, 'lineas')} frente a ${sumar(listas, 'lineas')}. ` +
-      'La casilla se calcula a partir de la huella, así que el procesador puede pedirla sin esperar. En una lista hay que tener un nodo para saber dónde está el siguiente, y cada uno está en una línea distinta.',
+      'La tabla de bytes de control también tiene que esperar, pero una vez: hasta que los ve no sabe qué casilla leer. ' +
+      `En una lista se espera en cada nodo, porque dentro está la dirección del siguiente. En la más larga de las cuatro hay ${Math.max(...listas.estado.terminadas.map(({ cuentas }) => cuentas.saltos))} seguidos, y ninguno se puede adelantar.`,
   },
 };
 
@@ -317,14 +320,15 @@ const CINCUENTA_Y_SIETE = [
   822, 991, 693, 427, 66, 396, 765, 608, 312, 644, 903, 641, 402, 568, 238, 255, 547, 729, 96, 846, 772, 981,
   834, 678, 129, 684, 411, 600, 563, 916, 302, 106, 753, 425, 704,
 ];
-const SEIS_DE_ELLAS = buscar(203, 790, 871, 999, 693, 547);
+/** Seis búsquedas que en las dos tablas cuestan lo que la media de las cincuenta y siete. */
+const SEIS_CORRIENTES = buscar(360, 956, 916, 704, 693, 427);
 
 const encadenamientoFrenteASondeo: Escena = {
   id: 'encadenamiento-frente-a-sondeo',
   titulo: 'Seguir la lista o probar la siguiente',
   invitacion:
-    'Cincuenta y siete claves en 64 sitios, casi el noventa por ciento. Una tabla cuelga las que chocan de una lista y la otra las deja en la primera casilla libre que haya detrás. Busca seis.',
-  configuracion: { ...LINEAL, capacidad: 64, inicial: CINCUENTA_Y_SIETE, programa: SEIS_DE_ELLAS },
+    'Cincuenta y siete claves en 64 sitios, casi el noventa por ciento. Una tabla cuelga las que chocan de una lista y la otra las deja en la primera casilla libre que haya detrás. Busca seis, que juntas cuestan lo que la media.',
+  configuracion: { ...LINEAL, capacidad: 64, inicial: CINCUENTA_Y_SIETE, programa: SEIS_CORRIENTES },
   comparar: {
     rotulos: ['Sondeo lineal', 'Listas'],
     configuracion: {
@@ -332,11 +336,11 @@ const encadenamientoFrenteASondeo: Escena = {
       capacidad: 64,
       montonUsado: true,
       inicial: CINCUENTA_Y_SIETE,
-      programa: SEIS_DE_ELLAS,
+      programa: SEIS_CORRIENTES,
     },
   },
   horizonte: 40,
-  fotogramas: [0, 1, 4, 9],
+  fotogramas: [0, 1, 3, 6],
   prediccion: {
     pregunta: '¿Cuál de las dos toca menos líneas de caché en las seis búsquedas?',
     opciones: ['La de sondeo lineal', 'La de listas', 'Las mismas'],
@@ -354,9 +358,7 @@ const VEINTIOCHO = [
 /** Casillas que mira la búsqueda de cada una de las claves que hay dentro. */
 const miradas = ({ estado: { datos } }: Final<Estado>): readonly number[] =>
   VEINTIOCHO.map(
-    (clave) =>
-      1 +
-      distancia(datos.forma, datos.cabecera.tabla, clave, dondeSeEncuentra(datos, clave) ?? 0),
+    (clave) => 1 + distancia(datos.forma, datos.cabecera.tabla, clave, dondeSeEncuentra(datos, clave) ?? 0),
   );
 const media = (numeros: readonly number[]): number =>
   numeros.reduce((suma, numero) => suma + numero, 0) / numeros.length;

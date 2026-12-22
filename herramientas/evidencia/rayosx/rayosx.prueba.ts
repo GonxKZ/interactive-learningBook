@@ -422,7 +422,16 @@ int ultima(int a) { return a; } // Aquí acaba.
       expect(lineas.find((una) => una.startsWith(`${String(tipo)} = `))).toContain('"int"');
       expect(await generar('rx-fichas', 'f.c', codigo, con('-O0'))).toMatchObject({
         clase: 'fallo',
-        errores: [expect.stringContaining('ninguna línea lleva la etiqueta «!tbaa»')],
+        errores: [
+          expect.stringMatching(/^la capa «ir»: pide las fichas «tbaa», y ninguna línea lleva la etiqueta «!tbaa»/u),
+        ],
+      });
+      // La ficha de un bucle lleva además su línea cuando se pide información de depuración.
+      const bucle = 'int g(void);\nvoid f(void) {\n    while (g()) {}\n}\n';
+      const deBucle = { capas: [{ id: 'ir', genera: 'llvm-ir', opciones: '-O2', fichas: ['llvm.loop'] }] } as const;
+      expect(await generar('rx-ficha-de-bucle', 'g.c', bucle, deBucle)).toMatchObject({
+        clase: 'fallo',
+        errores: [expect.stringContaining('las fichas «llvm.loop» no son las mismas')],
       });
     },
     PACIENCIA,

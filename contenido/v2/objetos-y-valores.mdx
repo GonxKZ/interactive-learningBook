@@ -1,0 +1,526 @@
+Una partícula está quieta junto a la pared, con la velocidad a 0. El programa la hace rebotar, que es cambiarle el signo a la velocidad, y después comprueba si algo ha cambiado. Lo pregunta de dos maneras. Primero compara los miembros con `==`, y luego usa `memcmp`, una función de `<string.h>` que mira dos trozos de memoria byte a byte y da 0 si son iguales.
+
+<Codigo ejemplo="objetos-y-valores/quieta" archivo="quieta.c" />
+
+<Predice
+  id="particula-quieta"
+  pregunta="Cada línea escribe un 1 si la respuesta es sí y un 0 si es no. ¿Qué sale?"
+  ejemplo="objetos-y-valores/quieta"
+  paso="ejecutar"
+>
+  <Opcion salida="mismos bytes: 1">Tres veces 1, porque la partícula sigue quieta en el mismo lugar</Opcion>
+  <Opcion salida={'misma v: 1\nmismos bytes: 0'}>1, 1 y 0. Todo es igual menos los bytes</Opcion>
+  <Opcion salida="misma v: 0">1, 0 y 0, porque la velocidad ha cambiado de signo</Opcion>
+  <Respuesta>
+  Al cambiarle el signo, el 0 pasa a ser −0. Para `==` son iguales, pero en la memoria se guardan con bytes distintos.
+
+  <Salida ejemplo="objetos-y-valores/quieta" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Un editor que use `memcmp` para saber si tienes cambios sin guardar te preguntará por una partícula que no se ha movido. Las dos comparaciones están bien hechas y contestan a preguntas distintas. Para decir cuál contesta cada una hacen falta unas palabras que en el capítulo anterior se usaron sin definir. Una es *valor*, y la última será la más corriente de todas, *variable*.
+
+## El valor y los bytes que lo guardan
+
+<Desarrolla tema="valor-y-representacion" />
+
+En <C id="coma-flotante">Números con coma</C> viste que un `double` tiene un bit aparte para el signo, y que por eso tiene dos ceros. Este programa crea los dos, más un `int` que vale 1, y enseña sus bytes en hexadecimal:
+
+<Codigo ejemplo="objetos-y-valores/bytes" archivo="bytes.c" region="valores" />
+
+<Salida ejemplo="objetos-y-valores/bytes" paso="ejecutar" />
+
+En el −0, el único byte que no es cero vale `80`, que en binario es un 1 seguido de siete ceros. Ese 1 es el bit del signo. Está en el último byte porque esta máquina guarda primero los que menos pesan, como contaba <C id="bytes-y-texto">El orden de los bytes y el texto</C>, y por eso también el 1 del `int` está al principio.
+
+Lo que significa el contenido se llama <Define id="valor">valor</Define>. La norma de C lo define como el significado preciso del contenido de un objeto cuando se interpreta con un tipo determinado <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.22" />. Los bytes que lo guardan son su <Define id="representacion-de-objeto">representación de objeto</Define>, y para verla basta con copiar el objeto en un array de `unsigned char` del mismo tamaño <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 4" />.
+
+El valor no se deduce de los bytes ni los bytes del valor sin más datos, y a veces la correspondencia ni siquiera es de uno a uno. La norma lo dice sin rodeos. Dos valores con los mismos bytes se comparan iguales, salvo los NaN, pero dos que se comparan iguales pueden tener bytes distintos <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 4" />. Con los dos ceros pasa siempre, porque está escrito que el positivo y el negativo se comparan iguales <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.10, párr. 5" />.
+
+Aquí tienes un `double` con sus 64 bits. Cambia uno y mira qué valor sale. Con el primero llegas al −0, y con el último, al número positivo más pequeño que cabe:
+
+<Bytes valor="0" tipo="float64" editable />
+
+El caso contrario también existe. `NAN`, de `<math.h>`, es lo que da una cuenta sin respuesta, como 0 entre 0. El programa siguiente copia uno y compara la copia con el original.
+
+<Codigo ejemplo="objetos-y-valores/nada" archivo="nada.c" resalta="6, 7" />
+
+<Predice
+  id="nada"
+  pregunta="`b` es una copia exacta de `a`. ¿Qué escribe?"
+  ejemplo="objetos-y-valores/nada"
+  paso="ejecutar"
+>
+  <Opcion salida={'a == b da 1\nmemcmp da 0'}>Que son iguales, las dos veces</Opcion>
+  <Opcion salida={'a == b da 0\nmemcmp da 0'}>Que son distintos según `==` e iguales según `memcmp`</Opcion>
+  <Opcion salida={'a == b da 1\nmemcmp da 1'}>Que son iguales según `==` y distintos según `memcmp`</Opcion>
+  <Respuesta>
+  Un NaN no es igual a nada, ni siquiera a sí mismo. `a` y `b` no se diferencian en un solo bit, y aun así `==` da 0.
+
+  <Salida ejemplo="objetos-y-valores/nada" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+<Comparativa titulo="Qué contesta cada comparación">
+
+| Qué se compara | `==` | `memcmp` |
+|---|---|---|
+| 5 y 5 | iguales | iguales |
+| 5 y 6 | distintos | distintos |
+| 0 y −0 | iguales | distintos |
+| Un NaN y su copia | distintos | iguales |
+
+</Comparativa>
+
+`==` compara valores con la regla que ponga el tipo, y `memcmp`, bytes. Ni siquiera `==` es el último juez del valor. En la salida de antes, `printf` escribe `0` y `-0`, así que hay al menos una operación que distingue a los dos ceros. La norma lo avisa en una nota, donde dice que de `x == y` no se sigue que `x` e `y` tengan el mismo valor <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, nota 44" />.
+
+La diferencia entre los dos ceros llega hasta las instrucciones. Compara cómo se fabrica cada uno:
+
+<RayosX id="rx-mismo-valor-distintos-bytes" />
+
+Para el 0 basta con borrar un registro. El −0 hay que traerlo de la memoria, porque ninguna operación de borrado deja un 1 en el primer bit. La función que los compara no hace nada especial, porque la propia instrucción del procesador los toma por iguales.
+
+## Mirar un objeto byte a byte
+
+<Desarrolla tema="ver-los-bytes" />
+
+Los bytes de antes los ha escrito esta función, que saldrá muchas veces en el libro:
+
+<Codigo ejemplo="objetos-y-valores/bytes" archivo="bytes.c" region="mostrar" />
+
+`const void *donde` es un puntero que no dice a qué apunta. Acepta la dirección de cualquier objeto y a cambio no deja leer a través de él, porque sin tipo no se sabe ni cuántos bytes hay que coger. La primera línea lo convierte en un puntero a `unsigned char`, y con eso `byte[i]` es el byte número `i`. `%02x` lo escribe con dos cifras hexadecimales, y `%-5s` escribe el rótulo en cinco columnas para que los bytes queden alineados.
+
+El tipo tiene que ser `unsigned char` por dos razones. La norma deja mirar los bytes de un objeto de cualquier tipo a través de un tipo carácter <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />, un permiso que no da para los demás. Leer un `double` a través de un `int *` compila y es comportamiento indefinido, por lo que se cuenta en <C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>. La segunda razón es que un `unsigned char` guarda un número en binario y nada más <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 3" />, así que sus 256 combinaciones son 256 valores y ninguna se queda sin significado.
+
+`memcmp` hace ese mismo recorrido con dos objetos a la vez. Busca la primera pareja de bytes que no coincide, los compara como `unsigned char`, y el signo de lo que devuelve dice cuál es mayor <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.4, párr. 1" />. <Epi c="observacion">Aquí ha dado −128</Epi>, pero la norma solo promete un número menor que 0, y un programa que espere justo −128 (o −1) está confiando en una casualidad.
+
+Lo que la norma no te promete es qué bytes vas a ver. El orden y la forma de guardar cada tipo dependen de la máquina y del compilador. Si copias los bytes de un `int` en un archivo y lo abres en un ordenador que los guarda al revés, el 1 se convierte en 16 777 216.
+
+Pon dos objetos del mismo tipo uno al lado del otro y cambia sus bits. El instrumento dice qué contesta cada comparación y cuántas representaciones más tendrían el mismo valor:
+
+<Instrumento id="ins-bytes-de-un-valor" escena="dos-ceros" />
+
+Empieza con los dos ceros. Después elige `bool` y busca una combinación de bits que no signifique nada, porque hará falta enseguida.
+
+## Los bytes que no cuentan
+
+<Desarrolla tema="representacion-de-valor" />
+
+Las partículas ahora tienen color, que cabe en un `char`, así que cada una lleva 5 bytes de datos, 1 del color y 4 de la posición:
+
+<Codigo ejemplo="objetos-y-valores/relleno" archivo="relleno.c" region="dos" />
+
+`memset` llena un trozo de memoria con el mismo byte repetido. Antes de darles valor, `a` queda entera a `00` y `b`, a `aa`. Después las dos reciben el mismo color y la misma posición.
+
+<Predice
+  id="relleno"
+  pregunta="¿Qué dicen las dos últimas líneas?"
+  ejemplo="objetos-y-valores/relleno"
+  paso="ejecutar"
+>
+  <Opcion salida="mismos bytes: 1">Mismos miembros y mismos bytes, porque se han escrito todos</Opcion>
+  <Opcion salida={'mismos miembros: 1\nmismos bytes: 0'}>Mismos miembros y distintos bytes</Opcion>
+  <Opcion salida="mismos miembros: 0">Ni los miembros, porque los `aa` se cuelan en la posición de `b`</Opcion>
+  <Respuesta>
+  Una partícula mide 8 bytes y solo usa 5. En `b`, los tres que sobran siguen valiendo `aa`.
+
+  <Salida ejemplo="objetos-y-valores/relleno" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Los tres bytes de más van detrás del color para que la posición empiece en un múltiplo de 4, que es donde esta máquina quiere los `int`. Se llaman <T id="relleno" adelanto="los bytes que el compilador deja sin usar para que cada miembro empiece donde le conviene a la máquina">relleno</T>, y dónde va cada uno se calcula en <C id="structs-por-dentro">Una struct por dentro</C>. Los bits que sí participan en el valor son la <T id="representacion-de-valor">representación de valor</T>, y los que quedan fuera son relleno, tal como los separa la norma de C++ <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 4" />. Con tres bytes que pueden valer cualquier cosa, el color rojo en la casilla 7 tiene $2^{24}$ representaciones distintas, 16 777 216.
+
+<Epi c="observacion">Que los `aa` sigan ahí es lo que ha pasado esta vez, con GCC 15.2.</Epi> Cuando guardas algo en una `struct` o en uno de sus miembros, los bytes de relleno toman valores que la norma no especifica <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 6" />. Otro compilador, o este mismo con otras opciones, puede escribir cuatro bytes donde solo hacía falta uno. Por eso comparar dos `struct` con `memcmp` puede dar bien en todas tus pruebas y mal en el ordenador de otra persona, y la norma lo advierte en la propia descripción de `memcmp` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.4.1, nota 363" />.
+
+En C no hay `==` para las `struct`, así que se comparan sus miembros de uno en uno. En C++ se puede pedir al compilador que lo haga él. Dentro de la clase se escribe `bool operator==(const Particula&) const = default;`, y desde entonces `a == b` compara cada miembro con el suyo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.10.2, párr. 3" />.
+
+### Una combinación que no significa nada
+
+Un `bool` ocupa 8 bits y solo uno cuenta <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.2, párr. 1" />. Quedan siete que tendrían que estar a cero, y nadie te impide poner otra cosa. Aquí el byte de `parada` vale 2, y después se le hacen a `parada` las dos preguntas posibles.
+
+<Codigo ejemplo="objetos-y-valores/ni-cierto-ni-falso" archivo="dos.c" />
+
+<Predice
+  id="ni-cierto-ni-falso"
+  pregunta="¿Qué escribe, compilado con GCC sin optimizar?"
+  ejemplo="objetos-y-valores/ni-cierto-ni-falso"
+  paso="gcc"
+>
+  <Opcion salida={'sí\ncomo número'}>Solo `sí`, porque en C lo que no es cero es cierto</Opcion>
+  <Opcion salida={'¿parada?\nno'}>Solo `no`, porque `true` es 1 y aquí hay un 2</Opcion>
+  <Opcion salida={'sí\nno'}>`sí` y también `no`</Opcion>
+  <Respuesta>
+  La partícula está parada y no está parada. Para la primera pregunta, GCC mira si el byte es distinto de 0, y lo es. Para la segunda le da la vuelta al último bit y vuelve a mirar. Con un 1 quedaría 0, pero el 2 se convierte en 3, que tampoco es 0.
+
+  <Salida ejemplo="objetos-y-valores/ni-cierto-ni-falso" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+Ningún `bool` se guarda así. Hay representaciones de objeto que no representan ningún valor de su tipo <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.24" />, y leer una con ese tipo es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.6.1, párr. 5" />. El compilador da por hecho que no va a pasar, y cada uno lo aprovecha a su manera. El mismo programa con GCC y `-O2`:
+
+<Salida ejemplo="objetos-y-valores/ni-cierto-ni-falso" paso="gcc-o2" />
+
+Y con Clang y `-O2`:
+
+<Salida ejemplo="objetos-y-valores/ni-cierto-ni-falso" paso="clang-o2" />
+
+Un byte leído de un archivo o de la red puede traer cualquier cosa. Si va a acabar en un `bool`, se lee como `unsigned char` y se compara, `parada = (byte != 0)`. Para encontrar los que se te escapen, el compilador puede añadir comprobaciones con `-fsanitize=undefined`:
+
+<Salida ejemplo="objetos-y-valores/ni-cierto-ni-falso" paso="detectar" />
+
+## El tipo dice qué significan unos bytes
+
+<Desarrolla tema="tipo" />
+
+Alguien te da cuatro bytes seguidos, copiados de la memoria de un programa, `63 61 6a 61`.
+
+<Predice id="que-hay-guardado" pregunta="¿Qué había guardado el programa ahí?">
+  <Opcion>Un texto, porque los cuatro son letras</Opcion>
+  <Opcion>Un entero, porque un `int` mide cuatro bytes</Opcion>
+  <Opcion correcta>Con eso no se puede saber</Opcion>
+  <Respuesta>
+  Falta saber con qué tipo los usaba el programa. Los bytes no lo llevan apuntado en ninguna parte.
+  </Respuesta>
+</Predice>
+
+Este programa copia esos bytes en un `int` y en un `float`, y los lee también uno a uno:
+
+<Codigo ejemplo="objetos-y-valores/cuatro-bytes" archivo="cuatro.c" />
+
+<Salida ejemplo="objetos-y-valores/cuatro-bytes" paso="ejecutar" />
+
+Son 1 634 361 699, unos 270 trillones o la palabra «caja», y las tres lecturas son correctas. El significado de lo que hay guardado en un objeto lo determina el tipo de la expresión con la que se lee <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 1" />. Un <Define id="tipo">tipo</Define> dice qué combinaciones de bits son un valor y cuál, cuánto ocupan y qué se puede hacer con ellos.
+
+Mira lo que pasa al sumar 1. Las dos sumas se escriben igual, `entero + 1` y `real + 1`, y el compilador pone instrucciones distintas porque los tipos son distintos. El entero crece en uno. El `float` se queda como estaba, porque el siguiente que se puede guardar está a más de 17 billones de distancia y el 1 se pierde al redondear, como en <C id="error-numerico">Cuando sumar está mal</C>.
+
+En C, los tipos sirven para elegir esas instrucciones y después desaparecen. Salvo que pidas datos para el depurador, en el programa compilado no queda nada que diga que ahí había un `float`. Otros lenguajes guardan el tipo junto a cada objeto, y así puede Python contestar a `type(x)` mientras el programa corre (<C id="pyobject">Qué hay dentro de un objeto de Python</C>).
+
+Los bytes se han copiado con `memcpy`, que copia de una dirección a otra tantos bytes como se le pidan. Convertir el puntero y leer, `*(float *)&entero`, parece más corto y choca con la regla del apartado anterior, porque un `float` no puede leer lo que se guardó como `int`.
+
+En el instrumento, cambia de tipo sin tocar los bytes:
+
+<Instrumento id="ins-bytes-de-un-valor" escena="otro-tipo" />
+
+## Un sitio donde guardar cosas
+
+<Desarrolla tema="almacenamiento" />
+
+Los bytes de todos estos ejemplos están en alguna parte. <Define id="almacenamiento">Almacenamiento</Define> es eso, una fila de bytes con dirección en los que se puede guardar algo. Un <Define id="objeto">objeto</Define>, para la norma de C, es una región de almacenamiento del entorno de ejecución cuyo contenido puede representar valores <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.18" />.
+
+Esa definición pide muy poco. Un objeto puede no tener nombre ni clase, y puede que ahora mismo no guarde nada con sentido, porque basta con que *pueda* representar valores. `int x;` reserva 4 bytes sin escribir nada en ellos, y desde ese momento hay un objeto que aún no tiene un valor que se pueda leer.
+
+Hay dos caminos habituales para conseguir almacenamiento. Uno es declarar una variable. El otro es pedirlo con `malloc(8)`, que da la dirección de 8 bytes en los que cabe un objeto, y sin nada útil escrito <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.6, párr. 2" />. En el primer caso el tipo lo pone la declaración. En el segundo no hay declaración, y se lo pone quien escribe por primera vez. Si guardas ahí una `struct particula`, eso es lo que hay desde entonces <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 6" />.
+
+«Con dirección» quiere decir la dirección virtual de <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>. Dos programas pueden tener un objeto en la misma y no tocarse. Cuánto tiempo sigue reservado el sitio es otra pregunta, la que contesta <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>.
+
+## C mira el sitio y C++ mira lo que se crea en él
+
+<Desarrolla tema="objeto-en-c-y-en-cpp" />
+
+En C, mientras el sitio esté reservado hay objeto <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. C++ lo cuenta de otra manera. Allí un objeto se crea, y ocupa una región de almacenamiento mientras se construye, durante su vida y mientras se destruye <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 1" />. La región puede estar ahí antes y seguir después.
+
+Para verlo hay que separar las dos cosas a mano:
+
+<Codigo ejemplo="objetos-y-valores/sitio" archivo="sitio.cpp" />
+
+`sitio` es un array de bytes con el tamaño justo de una `Particula`, y `alignas` hace que empiece en una dirección en la que pueda ir una. `new (sitio) Particula{0, 3}` construye la partícula en la dirección que se le da entre paréntesis, sin pedir memoria. `p->~Particula()` llama al destructor, cosa que casi nunca se hace a mano. Al convertir `q` en `void*` se queda solo la dirección, para compararla con la de `sitio`.
+
+<Salida ejemplo="objetos-y-valores/sitio" paso="ejecutar" />
+
+Han pasado dos partículas por los mismos 8 bytes, una detrás de otra, y entre las dos ha habido un momento sin ninguna. Un vector de C++ vive así. Tiene sitio de sobra reservado y va creando y destruyendo objetos en él.
+
+Con una `struct` que solo lleva enteros, la diferencia no se nota, porque C++ da por creado el objeto cuando reservas sitio con `malloc` o copias bytes con `memcpy` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 10" />. Se nota en cuanto un miembro necesita que se ejecute su constructor. Aquí alguien trae de C la costumbre de poner a cero una `struct` con `memset`, y la partícula lleva dentro un `std::string`:
+
+<Codigo ejemplo="objetos-y-valores/limpiar" archivo="limpiar.cpp" />
+
+<Salida ejemplo="objetos-y-valores/limpiar" paso="avisar" />
+
+Compila, y GCC avisa de que ese tipo no es de los que se pueden copiar byte a byte. Los bytes del `std::string` los había puesto su constructor, y los necesita su destructor. Al pisarlos queda un texto a medias, que ningún constructor ha preparado. Lo que se quería escribir es `p = Particula{};`.
+
+<Comparativa titulo="Qué cuenta como objeto">
+
+| Pregunta | C | C++ |
+|---|---|---|
+| ¿Qué es? | Una región de almacenamiento | Algo que se crea y ocupa una región |
+| ¿Cuándo empieza? | Al reservarse el sitio | Cuando hay sitio y termina su inicialización |
+| ¿Cuándo acaba? | Al dejar de estar reservado | Cuando empieza su destructor, o cuando el sitio se libera o se reutiliza |
+| ¿Quién pone el tipo? | La declaración o, si no la hay, quien escribe | Lo que se creó |
+| ¿Se puede copiar byte a byte? | Sí | Solo si el tipo es trivialmente copiable |
+
+</Comparativa>
+
+La fila del final habla de las clases, porque un `int` no tiene destructor y acaba cuando se destruye sin más <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.3, párr. 1" />. Los tipos *trivialmente copiables* son los que no necesitan que nadie intervenga al copiarlos, como un `int` o una `struct` que solo lleva números, y con ellos C++ garantiza que copiar los bytes copia el valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 3" />.
+
+## Objetos dentro de otros
+
+<Desarrolla tema="subobjetos" />
+
+Vuelve la caja con dos partículas. El programa escribe la dirección y el tamaño de la caja, de una partícula y de un número:
+
+<Codigo ejemplo="objetos-y-valores/dentro" archivo="dentro.c" />
+
+<Predice id="cuantos-empiezan-ahi" pregunta="¿Cuántos objetos empiezan en la misma dirección que `caja`?">
+  <Opcion>Uno, la propia caja</Opcion>
+  <Opcion>Dos, la caja y su primera partícula</Opcion>
+  <Opcion correcta>Tres</Opcion>
+  <Respuesta>
+  La caja, la primera partícula y la `x` de la primera partícula. Miden 16, 8 y 4 bytes, y los tres empiezan en `‹A›`, la letra que pone el libro en lugar de una dirección que cambia en cada ejecución.
+
+  <Salida ejemplo="objetos-y-valores/dentro" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Un objeto que está dentro de otro es un *subobjeto*. Puede ser un miembro, un elemento de un array o, en C++, la clase base de otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 2" />. En esa caja hay siete objetos, la caja, las dos partículas y cuatro enteros, y con $n$ partículas serían $1 + 3n$.
+
+Dos objetos vivos a la vez no pueden tener la misma dirección, salvo que uno esté dentro del otro, que es lo que pasa aquí <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 9" />. En C, la norma garantiza además que delante del primer miembro de una `struct` no hay relleno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />. Una dirección, por sí sola, no dice de qué objeto se habla. Hace falta también el tipo, y eso lo aprovecha <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>.
+
+Las partes viven dentro de la vida del todo. En C empiezan y acaban con él. En C++, cada una se construye y se destruye, y el orden se puede ver:
+
+<Codigo ejemplo="objetos-y-valores/orden" archivo="orden.cpp" region="caja" />
+
+`Parte` es una clase que guarda un nombre y avisa al nacer y al morir. El texto entre llaves es el valor inicial de cada miembro.
+
+<Predice
+  id="orden"
+  pregunta="`main` declara una `Caja` y termina. ¿Qué se escribe primero?"
+  ejemplo="objetos-y-valores/orden"
+  paso="ejecutar"
+>
+  <Opcion salida={'nace la caja\nnace la pared'}>`nace la caja`, porque primero hace falta el todo</Opcion>
+  <Opcion salida={'nace la pared\nnace la partícula\nnace la caja'}>`nace la pared`, porque las partes van antes</Opcion>
+  <Opcion salida={'nace la partícula\nnace la pared'}>`nace la partícula`, porque se empieza por el final</Opcion>
+  <Respuesta>
+  Los miembros se construyen en el orden en que están declarados, y después se ejecuta el cuerpo del constructor de la caja. Al morir, al revés.
+
+  <Salida ejemplo="objetos-y-valores/orden" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El orden tiene una razón práctica. Cuando empieza el cuerpo del constructor de la caja, la pared y la partícula ya existen y las puede usar <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 13" />. Y como se destruyen en orden contrario <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.7, párr. 14" />, siguen vivas mientras el destructor de la caja las necesita.
+
+## Un `int` es tan objeto como una partícula
+
+<Desarrolla tema="instancia" />
+
+Si has programado en Java o en Python, es fácil que *objeto* te suene a algo creado con `new`, con sus métodos y su clase. En C, el 1 guardado en `int uno` es un objeto, y también lo es cada byte de un array de caracteres. Ninguno tiene clase, porque C no tiene clases.
+
+Para la idea que traes hay otra palabra. Una <Define id="instancia">instancia</Define> es un objeto visto como ejemplar de un tipo. Decir «`p` es una instancia de `Particula`» no añade nada a la memoria. Señala que hay un tipo del que salen muchos objetos parecidos, y que `p` es uno de ellos. Con un `int` se puede decir lo mismo y casi nadie lo dice, porque hablar de «una instancia de `int`» no aclara nada.
+
+La palabra sirve cuando importa el tipo como molde. «Hay mil instancias de `Particula`» cuenta objetos, y «`mover` está en la clase y no en cada instancia» explica que el código está una sola vez aunque haya mil partículas. En Java la definición va por ahí. Un objeto es una instancia de una clase o un array, y un `int` no es ninguna de las dos cosas. Qué se considera objeto en cada lenguaje se compara en <C id="formas-de-llegar-a-un-objeto" a="objeto-en-otros-lenguajes">Cómo se llega a un objeto</C>.
+
+## Una variable es un objeto con nombre, o casi
+
+<Desarrolla tema="variable" />
+
+Queda la palabra más usada. En C, `int x` declara una variable, que es un objeto con nombre. En C++ hay un caso más, porque una referencia también es una variable y no es un objeto. La norma define la <Define id="variable">variable</Define> por cómo se introduce, con la declaración de un objeto o de una referencia que no sea miembro de una clase <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.1, párr. 6" />.
+
+En este programa hay tres variables, `p`, `copia` y `alias`:
+
+<Codigo ejemplo="objetos-y-valores/otro-nombre" archivo="otro-nombre.cpp" />
+
+<Predice
+  id="otro-nombre"
+  pregunta="¿Qué escribe la primera línea?"
+  ejemplo="objetos-y-valores/otro-nombre"
+  paso="ejecutar"
+>
+  <Opcion salida="p.x = 0, copia.x = 50, alias.x = 100">`p.x = 0, copia.x = 50, alias.x = 100`</Opcion>
+  <Opcion salida="p.x = 100, copia.x = 50, alias.x = 100">`p.x = 100, copia.x = 50, alias.x = 100`</Opcion>
+  <Opcion salida="p.x = 100, copia.x = 100, alias.x = 100">`p.x = 100, copia.x = 100, alias.x = 100`</Opcion>
+  <Respuesta>
+  Hay tres variables y dos partículas. `copia` es una partícula nueva con su propio sitio. `alias` es otro nombre para la de `p`.
+
+  <Salida ejemplo="objetos-y-valores/otro-nombre" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+También hay objetos sin nombre, y son más de los que parece:
+
+<Comparativa titulo="Guardan valores y no son variables">
+
+| Qué | Dónde aparece | Cómo se llega a él |
+|---|---|---|
+| Un elemento | `caja[1]` | Por el array y su posición |
+| Un miembro | `p.x` | Por el objeto que lo contiene |
+| Lo que da `malloc` o `new` | `new Particula{0, 3}` | Por un puntero |
+| Un temporal de C++ | `Particula{0, 3}.x` | Dentro de la expresión que lo crea |
+| Un literal de cadena | `"caja"` | Escribiendo el literal o guardando su dirección |
+
+</Comparativa>
+
+Por eso la frase «una variable es una caja donde se guarda un valor» se queda corta. Vale para un `int` de C, falla con `alias` y no dice nada de los objetos que nadie ha nombrado.
+
+## El sitio y lo que contiene
+
+<Desarrolla tema="el-sitio-y-lo-que-contiene" />
+
+`x = x + 1` desconcierta a quien viene de las matemáticas, donde ningún número es igual a sí mismo más uno. La `x` está escrita dos veces y no quiere decir lo mismo las dos. <Hito id="ms-1966-landin-strachey-pl-concepts">Christopher Strachey</Hito> lo explicó en un curso de verano de 1967. Una expresión a la izquierda de una asignación representa, más o menos, una dirección, y a la derecha, el valor que se va a guardar en ella. Propuso dos nombres neutros, *L-value* para el sitio y *R-value* para su contenido <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.1" />.
+
+Toca la línea por partes:
+
+<Diseccion id="dis-asignacion-en-c" />
+
+El programa compilado hace justo eso. Esta es la función `sumar`, cuyo único trabajo es `x = x + 1`:
+
+<Salida ejemplo="objetos-y-valores/sumar-uno" paso="ensamblador" />
+
+Las dos `mov` llevan la misma dirección, la de `x`. La primera saca lo que hay dentro y la segunda guarda ahí el resultado. Lo que cambia es el contenido. La relación entre el nombre `x` y su sitio no la altera ninguna asignación, y Strachey señalaba que por eso el L-value importa <F id="05-1967-strachey-fundamental-concepts-in-programming-languages" en="§2.3" />.
+
+La norma de C conserva la primera palabra, y llama <T id="lvalue" adelanto="la expresión que designa un sitio y puede ir a la izquierda de una asignación">lvalue</T> a la expresión que puede designar un objeto <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 1" />. `x`, `caja[2]` y `p->v` lo son, y `x + 1` no, porque su resultado no está en ningún sitio al que se le pueda asignar algo. De ahí sale un error que verás alguna vez. En el mismo apartado, Strachey ponía un ejemplo raro en CPL, el lenguaje de su curso, donde a la izquierda va una condición que elige a cuál de dos variables se asigna. En C se escribiría así:
+
+<Codigo ejemplo="objetos-y-valores/a-la-izquierda" archivo="izquierda.c" resalta="6" />
+
+<Predice id="a-la-izquierda" pregunta="Si `a` es mayor que `b`, el 10 tendría que ir a `j` y, si no, a `k`. La misma línea está en un programa de C y en otro de C++. ¿Cuáles compilan?">
+  <Opcion>Los dos</Opcion>
+  <Opcion>Solo el de C</Opcion>
+  <Opcion correcta>Solo el de C++</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Respuesta>
+  En C, el resultado de `? :` es un valor y ya no se sabe de qué sitio salió. GCC protesta porque a la izquierda le falta un lvalue.
+
+  <Salida ejemplo="objetos-y-valores/a-la-izquierda" paso="c" />
+
+  </Respuesta>
+</Predice>
+
+En C++, si las dos ramas son sitios del mismo tipo, el resultado también es un sitio <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.16, párr. 5" />, y el programa escribe `j = 10, k = 0`, como lo habría hecho el de Strachey. En C hay que elegir entre direcciones y seguir la que salga, `*(a > b ? &j : &k) = 10;`.
+
+Con esto ya se puede leer la línea con la que acababa el capítulo anterior. En C y en C++, `otra = p` saca el contenido del sitio de `p` y lo guarda en el sitio de `otra`, y por eso acaba habiendo dos partículas. Si en Java hay una sola es porque el contenido de `p` es otra cosa, una manera de llegar a la partícula. De las que hay, y de cuáles siguen sirviendo cuando el objeto se muda, trata <C id="formas-de-llegar-a-un-objeto">Cómo se llega a un objeto</C>.
+
+## Ejercicios
+
+<Ejercicio id="huecos" titulo="Dibuja los huecos" tipo="lapiz">
+
+Dibuja byte a byte esta `struct`, con un `double` que quiere empezar en un múltiplo de 8:
+
+```c
+struct ficha {
+    char a;
+    double b;
+    char c;
+};
+```
+
+¿Cuánto mide? ¿Cuántos bytes son relleno? ¿Y si pones los dos `char` juntos al final?
+
+<Pista>
+
+Detrás de `c` también puede haber relleno. Piensa en un array de fichas y en dónde tiene que empezar la `b` de la segunda.
+
+</Pista>
+
+<Solucion>
+
+`a` ocupa el byte 0 y `b` no puede empezar hasta el 8, así que hay 7 bytes de relleno. `b` llega hasta el 15 y `c` está en el 16. Si la ficha acabara ahí mediría 17, y en un array la segunda empezaría en el 17 y su `b` en el 25, que no es múltiplo de 8. Hacen falta otros 7 bytes al final. Mide 24, y 14 son relleno.
+
+<Salida ejemplo="objetos-y-valores/huecos" paso="ejecutar" />
+
+Con `b` delante y los dos `char` detrás mide 16, y solo 6 son relleno. El error más probable es olvidar los del final.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-objetos" titulo="Cuenta los objetos" tipo="lapiz">
+
+Una función empieza con estas líneas de C++, donde `Particula` tiene dos `int` y nada más:
+
+```cpp
+Particula caja[3];
+Particula& primera = caja[0];
+Particula* ultima = &caja[2];
+```
+
+¿Cuántas variables hay? ¿Y cuántos objetos?
+
+<Pista>
+
+Cuenta por separado la caja con todo lo que lleva dentro. Después mira si `primera` y `ultima` tienen un sitio propio.
+
+</Pista>
+
+<Solucion>
+
+Hay tres variables, `caja`, `primera` y `ultima`. En la caja hay diez objetos, el array, las tres partículas y seis enteros. `ultima` es un puntero, que es un objeto más, con su sitio y su contenido, una dirección. `primera` es una referencia y no cuenta. Son once.
+
+El error más probable es contar `primera` como otra partícula, o no contar `ultima`. Un puntero guarda la dirección de un objeto y él mismo es otro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="float-iguales" titulo="Bits distintos, valores iguales" tipo="instrumento">
+
+En el instrumento, elige `float`. Busca dos objetos con bits distintos que `==` dé por iguales. ¿Cuántas parejas así hay? Haz lo mismo con `unsigned char` y con la partícula que tiene color.
+
+<Pista>
+
+Empieza por los dos ceros y pregunta a la línea que dice cuántas representaciones más tienen el mismo valor.
+
+</Pista>
+
+<Solucion>
+
+En un `float` solo hay una pareja, 0 y −0. Los demás números tienen una única representación, y los NaN no son iguales a nada. En `unsigned char` no hay ninguna, porque cada combinación es un número distinto.
+
+La partícula con color tiene tres bytes de relleno, y cada valor suyo se puede guardar de 16 777 216 maneras. Sale de aquí una regla práctica. Con `memcmp` se pueden comparar los tipos en los que cada valor tiene una sola representación, y ni los `float` ni las `struct` con relleno son de esos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-float-siguiente" titulo="El número de al lado" tipo="codigo">
+
+Los `float` positivos están ordenados igual que sus bits leídos como un entero sin signo. Escribe en C una función `float siguiente(float f)` que dé el `float` que va detrás de `f`, sumando 1 a esos bits. Pruébala con 1, con 1000, con 16 777 216 y con 0.
+
+<Pista>
+
+Dos `memcpy`, uno de ida y otro de vuelta. El entero tiene que ser `uint32_t`, de `<stdint.h>`, que mide lo mismo que un `float`. Para ver la diferencia, imprime con `%.9g`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="objetos-y-valores/siguiente" archivo="siguiente.c" region="siguiente" />
+
+<Salida ejemplo="objetos-y-valores/siguiente" paso="ejecutar" />
+
+Detrás de 1 hay un número a poco más de una diezmillonésima. Detrás de 16 777 216, el siguiente está a 2 de distancia, y el 16 777 217 no existe. Detrás del 0 está el más pequeño que se puede guardar.
+
+El error más probable es escribir `uint32_t bits = f;`. Eso convierte el valor, y de 1,5 saldría 1. Lo que hace falta es copiar los bytes y leerlos con otro tipo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="huella-del-estado" titulo="Reconocer un estado por su huella" tipo="diseno">
+
+Una simulación guarda la huella de cada estado por el que pasa, un número calculado a partir de la caja, para parar cuando se repita uno. La primera versión recorre los bytes de cada partícula, que tiene un `char color` y dos `double`, `x` y `v`. A veces no reconoce un estado repetido. Explica todas las causas que puedas y diseña una huella que no falle.
+
+<Pista>
+
+Hay una causa en los huecos y otra en los rebotes. Y piensa qué tendría que pasar con un NaN.
+
+</Pista>
+
+<Solucion>
+
+Los 7 bytes de relleno que hay detrás del color pueden cambiar sin que cambie la partícula. Y una velocidad de 0 puede volver como −0. En los dos casos el estado es el mismo y la huella, otra. Se arregla mezclando los miembros uno a uno, sin el relleno, y convirtiendo antes el −0 en 0:
+
+<Codigo ejemplo="objetos-y-valores/huella" archivo="huella.c" region="huella" />
+
+`valor == 0.0` es cierto con los dos ceros, y dentro del `if` se queda siempre con el positivo. Con dos partículas iguales por fuera y distintas por dentro sale esto:
+
+<Salida ejemplo="objetos-y-valores/huella" paso="ejecutar" />
+
+Con un NaN hay que decidir. Si aparece uno es que una cuenta ha salido mal, y lo más útil es pararse ahí y decirlo, porque una partícula en ninguna parte no va a volver a un estado conocido. Queda un problema que esta huella no quita. Dos estados distintos pueden tener la misma, así que cuando coincidan hay que comparar los estados de verdad, miembro a miembro.
+
+</Solucion>
+
+</Ejercicio>

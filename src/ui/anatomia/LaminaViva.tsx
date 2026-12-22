@@ -27,25 +27,39 @@ export interface PropsLaminaViva {
   readonly raiz: string;
   /** Nombre de cada pieza de otra lámina, por «lámina#pieza». */
   readonly ajenas: ReadonlyMap<string, string>;
+  /** La biblioteca: de ella sale el título de cada obra que se cita. */
+  readonly obras: Obras;
+}
+
+/** Las obras por su identificador, que es para nosotros. Quien lee ve el título. */
+export type Obras = ReadonlyMap<string, { readonly titulo: string }>;
+
+interface PropsDeCita {
+  readonly cita: Cita;
+  readonly raiz: string;
+  readonly obras: Obras;
 }
 
 const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 
-function Fuente({ cita, raiz }: { readonly cita: Cita; readonly raiz: string }) {
+function Fuente({ cita, raiz, obras }: PropsDeCita) {
   return (
-    <cite className="fuente">
-      <a href={direccionDe(`recurso:${cita.recurso}`, raiz)}>{cita.recurso}</a>, {cita.lugar}
-    </cite>
+    <span className="fuente">
+      <a href={direccionDe(`recurso:${cita.recurso}`, raiz)}>
+        <cite>{obras.get(cita.recurso)?.titulo ?? 'La obra citada'}</cite>
+      </a>
+      , {cita.lugar}
+    </span>
   );
 }
 
 /** Solo el apartado: la obra se nombra una vez, al pie de la ficha y en las fuentes de la lámina. */
-function Lugar({ cita, raiz }: { readonly cita: Cita; readonly raiz: string }) {
+function Lugar({ cita, raiz, obras }: PropsDeCita) {
   return (
     <a
       className="fuente fuente--lugar"
       href={direccionDe(`recurso:${cita.recurso}`, raiz)}
-      title={cita.recurso}
+      title={obras.get(cita.recurso)?.titulo}
     >
       {cita.lugar}
     </a>
@@ -109,7 +123,7 @@ function Ocupa({ tramo: { regla, desde, hasta } }: { readonly tramo: Tramo }) {
   );
 }
 
-function Casos({ casos, raiz }: { readonly casos: readonly Caso[]; readonly raiz: string }) {
+function Casos({ casos, ...resto }: Omit<PropsDeCita, 'cita'> & { readonly casos: readonly Caso[] }) {
   return (
     <dl className="ficha__casos">
       {casos.map(({ cuando, pasa, cita }) => (
@@ -119,7 +133,7 @@ function Casos({ casos, raiz }: { readonly casos: readonly Caso[]; readonly raiz
           </dt>
           <dd>
             <Marcado texto={pasa} />
-            {cita === undefined ? null : <Lugar cita={cita} raiz={raiz} />}
+            {cita === undefined ? null : <Lugar cita={cita} {...resto} />}
           </dd>
         </div>
       ))}
@@ -132,6 +146,7 @@ interface ContextoDeFicha {
   readonly indice: ReturnType<typeof indexarAnatomia>;
   readonly entrantes: LaminaCompuesta['entrantes'];
   readonly raiz: string;
+  readonly obras: Obras;
   readonly ancla: (id: string) => string;
   readonly numeroDe: (id: string) => number;
   readonly nombreDe: (id: string, enLamina: string | null) => string;
@@ -159,7 +174,7 @@ function Camino({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto:
 }
 
 function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: ContextoDeFicha }) {
-  const { lamina, indice, entrantes, raiz, ancla, numeroDe, nombreDe, enlaceA } = contexto;
+  const { lamina, indice, entrantes, raiz, obras, ancla, numeroDe, nombreDe, enlaceA } = contexto;
   const partes = indice.partes(pieza.id);
   const propios = indice.vinculos(pieza.id);
   const ajenosQueLlegan = entrantes.get(pieza.id) ?? [];
@@ -211,7 +226,7 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
             <Marcado texto={parrafo} />
           </p>
         ))}
-        {pieza.casos === undefined ? null : <Casos casos={pieza.casos} raiz={raiz} />}
+        {pieza.casos === undefined ? null : <Casos casos={pieza.casos} raiz={raiz} obras={obras} />}
         <p className="ficha__sin-ella" data-sin-texto={pieza.sinElla === undefined ? '' : undefined}>
           <button type="button" data-mando="quitar" data-pieza-del-mando={pieza.id} aria-pressed="false">
             {pieza.sinElla === undefined ? '¿Y si faltara?' : 'Si faltara.'}
@@ -237,7 +252,7 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
                   {cifra.categoria === pieza.categoria ? null : (
                     <span className="cifra__clase">{FICHAS_EPISTEMICAS[cifra.categoria].etiqueta}</span>
                   )}
-                  {cifra.cita === undefined ? null : <Lugar cita={cifra.cita} raiz={raiz} />}
+                  {cifra.cita === undefined ? null : <Lugar cita={cifra.cita} raiz={raiz} obras={obras} />}
                 </dd>
               </div>
             ))}
@@ -320,7 +335,7 @@ function Ficha({ pieza, contexto }: { readonly pieza: Pieza; readonly contexto: 
           {pieza.cita === undefined ? null : (
             <>
               {' · '}
-              <Fuente cita={pieza.cita} raiz={raiz} />
+              <Fuente cita={pieza.cita} raiz={raiz} obras={obras} />
             </>
           )}
         </p>
@@ -373,7 +388,7 @@ function Hilo({ recorrido }: { readonly recorrido: Recorrido }) {
   );
 }
 
-export function LaminaViva({ compuesta, modo, raiz, ajenas }: PropsLaminaViva) {
+export function LaminaViva({ compuesta, modo, raiz, ajenas, obras }: PropsLaminaViva) {
   const { lamina, estampa, numeros, entrantes } = compuesta;
   const indice = indexarAnatomia(lamina);
   const ancla = (id: string): string => (modo === 'pagina' ? id : `${lamina.id}--${id}`);
@@ -384,7 +399,7 @@ export function LaminaViva({ compuesta, modo, raiz, ajenas }: PropsLaminaViva) {
   const enlaceA = (id: string, enLamina: string | null): string =>
     enLamina === null ? `#${ancla(id)}` : direccionDe(`pieza:${enLamina}#${id}`, raiz);
   const titulo = `${lamina.id}-titulo`;
-  const contexto: ContextoDeFicha = { lamina, indice, entrantes, raiz, ancla, numeroDe, nombreDe, enlaceA };
+  const contexto: ContextoDeFicha = { lamina, indice, entrantes, raiz, obras, ancla, numeroDe, nombreDe, enlaceA };
   const Titulo = modo === 'pagina' ? 'h1' : 'span';
 
   const piezas = (
@@ -435,7 +450,7 @@ export function LaminaViva({ compuesta, modo, raiz, ajenas }: PropsLaminaViva) {
         ))}
         <p className="lamina__fuentes">
           {lamina.fuentes.map((cita, i) => (
-            <Fuente key={i} cita={cita} raiz={raiz} />
+            <Fuente key={i} cita={cita} raiz={raiz} obras={obras} />
           ))}
         </p>
       </section>

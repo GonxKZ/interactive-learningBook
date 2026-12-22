@@ -10,6 +10,7 @@ import { alcanceDe } from '../editorial/alcance.ts';
 import dibujoCss from '../dibujo/dibujo.css?inline';
 import laminaCss from './lamina.css?inline';
 import { LaminaViva } from './LaminaViva.tsx';
+import type { Obras } from './LaminaViva.tsx';
 import { defectosAlNombrar, explicarDefectos } from './previstas.ts';
 import { laminaCompuesta, laminasConDatos, nombresDePiezas, planDeLasLaminas } from './registro.ts';
 
@@ -24,10 +25,13 @@ interface Props {
   recorrido?: string;
   /** `pagina` en su propia página, donde cada pieza tiene su ancla; dentro de un capítulo, se omite. */
   modo?: 'pagina' | 'incrustada';
+  /** La biblioteca, si no la ha abierto ya un `<Editorial>`. */
+  obras?: Obras;
 }
 
 const { id, pieza, recorrido, modo = 'incrustada' } = Astro.props;
 const alcance = alcanceDe(Astro.locals);
+const obras: Obras = Astro.props.obras ?? alcance?.libro.biblioteca.recursos ?? new Map();
 const plan = alcance?.libro.contenido.plan ?? planDeLasLaminas;
 const defectos = defectosAlNombrar({ id, pieza, recorrido }, laminasConDatos(), plan);
 if (defectos.length > 0) {
@@ -63,6 +67,7 @@ const estilos = compuesta?.estampa?.estilos ?? '';
         modo={modo}
         raiz={import.meta.env.BASE_URL}
         ajenas={nombresDePiezas()}
+        obras={obras}
       />
     </anatomia-viva>
     <script>

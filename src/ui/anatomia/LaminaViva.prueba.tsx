@@ -15,7 +15,7 @@ describe('LaminaViva en HTML estático', () => {
         compuesta,
         modo: 'pagina',
         raiz: '/',
-        ajenas: new Map(),
+        ajenas: new Map(), obras: new Map(),
       }),
     );
     expect(html).toContain('<h1 class="lamina__titulo"');
@@ -35,12 +35,14 @@ describe('LaminaViva en HTML estático', () => {
         modo: 'incrustada',
         raiz: '/estratos/',
         ajenas: new Map(),
+        obras: new Map([['amd-2023-sog-zen4-57647', { titulo: 'Guía de Zen 4' }]]),
       }),
     );
     expect(html).not.toContain('<h1');
     expect(html).toContain('<span class="lamina__titulo"');
     expect(html).toContain('id="lam-linea-de-cache--indice"');
-    expect(html).toContain('href="/estratos/biblioteca/amd-2023-sog-zen4-57647/"');
+    expect(html).toContain('href="/estratos/biblioteca/amd-2023-sog-zen4-57647/"><cite>Guía de Zen 4</cite>');
+    expect(html).not.toMatch(/>[^<]*amd-2023-sog-zen4-57647[^<]*</u);
   });
 
   it('sin dibujo enseña el texto de las piezas: entero en su página, plegado dentro de un capítulo', () => {
@@ -51,7 +53,7 @@ describe('LaminaViva en HTML estático', () => {
           compuesta: { ...compuesta, estampa: null },
           modo,
           raiz: '/',
-          ajenas: new Map(),
+          ajenas: new Map(), obras: new Map(),
         }),
       ),
     );
@@ -81,7 +83,7 @@ describe('LaminaViva en HTML estático', () => {
         compuesta: { ...compuesta, lamina: { ...compuesta.lamina, piezas: [pieza, ...resto] } },
         modo: 'pagina',
         raiz: '/',
-        ajenas: new Map(),
+        ajenas: new Map(), obras: new Map(),
       }),
     );
     expect(html).toContain('data-cabida="16384 líneas|64 bytes"');
@@ -94,7 +96,7 @@ describe('LaminaViva en HTML estático', () => {
     const { compuesta, problemas } = componerPorId('lam-nucleo-moderno');
     expect(problemas).toEqual([]);
     const html = renderToStaticMarkup(
-      createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map() }),
+      createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map(), obras: new Map() }),
     );
     const ficha = html.slice(html.indexOf('id="entrada-de-operaciones"'));
     expect(ficha.slice(0, ficha.indexOf('</p>'))).toMatch(

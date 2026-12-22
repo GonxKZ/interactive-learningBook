@@ -116,7 +116,7 @@ async function abrirLamina(pagina: Page, id: string, enLienzo: boolean): Promise
   if (!esLamina(lamina) || !esDibujo(Dibujo)) throw new Error(`A ${id} le falta su lámina o su dibujo`);
   const { compuesta } = componerLamina(lamina, createElement(Dibujo), [lamina]);
   const html = renderToStaticMarkup(
-    createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map() }),
+    createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map(), obras: new Map() }),
   );
   const estilos = await Promise.all(
     ['ui/estilo/letra.css', 'ui/estilo/tokens.css', 'ui/dibujo/dibujo.css', 'ui/anatomia/lamina.css'].map(

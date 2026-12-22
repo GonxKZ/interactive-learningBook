@@ -65,7 +65,7 @@ El `double` mide lo mismo, pero en la ABI de Linux para 32 bits se conforma con 
   </Respuesta>
 </Predice>
 
-La misma línea de C da 24, 16, 12 y 6 bytes, y en los cinco casos se cumple la norma. Por eso en el resto del capítulo los números llevan apellido: son los de x86-64 con la ABI de System V.
+La misma línea de C da 24, 16, 12 y 6 bytes, y en los cinco casos se cumplen las cuatro reglas de arriba. Por eso en el resto del capítulo los números llevan apellido: son los de x86-64 con la ABI de System V.
 
 ### Un lenguaje que sí cambia el orden
 
@@ -196,7 +196,7 @@ En C no se puede escribir `una == otra` con dos `struct`, y mucha gente recurre 
 
 <Desarrolla tema="ordenar-campos" />
 
-Si el relleno sale de poner un miembro pequeño delante de uno exigente, se quita poniendo primero los más exigentes. En x86-64 la alineación de los tipos básicos es siempre una potencia de dos igual a su tamaño, así que ordenarlos de mayor a menor no deja ningún hueco en medio. Cuando acabas con los de 8 bytes estás en un múltiplo de 8, que también lo es de 4, y así hasta los `char`. Solo puede quedar el hueco del final.
+Si el relleno sale de poner un miembro pequeño delante de uno exigente, se quita poniendo primero los más exigentes. En x86-64 la alineación de los tipos de aquella tabla es una potencia de dos igual a su tamaño, así que ordenarlos de mayor a menor no deja ningún hueco en medio. Cuando acabas con los de 8 bytes estás en un múltiplo de 8, que también lo es de 4, y así hasta los `char`. Solo puede quedar el hueco del final.
 
 Ocho bytes en una `struct` no son nada. En un array de un millón se notan:
 
@@ -220,7 +220,7 @@ Antes de tocar una `struct` que ya existe, mira quién más la conoce. Si está 
 
 <Desarrolla tema="empaquetar" />
 
-GCC y Clang tienen un atributo que rebaja la alineación de todos los miembros a un byte <F id="04-especificacion-2025-gcc-type-attrs" en="`packed`" />. Se escribe `[[gnu::packed]]` o, a la antigua, `__attribute__((packed))`, y no forma parte de la norma. En `apretada`, la tercera `struct` del principio, `b` pasa al byte 1, `c` al 9, y el total se queda en 10 porque ya no hay ninguna alineación que respetar. En un array que empiece en una dirección par, todos los `double` empiezan en una impar.
+GCC y Clang tienen un atributo que rebaja a un byte la alineación de cada miembro, salvo la que se haya pedido en él con `alignas` <F id="04-especificacion-2025-gcc-type-attrs" en="`packed`" />. Se escribe `[[gnu::packed]]` o, a la antigua, `__attribute__((packed))`, y no forma parte de la norma. En `apretada`, la tercera `struct` del principio, `b` pasa al byte 1, `c` al 9, y el total se queda en 10 porque ya no hay ninguna alineación que respetar. En un array que empiece en una dirección par, todos los `double` empiezan en una impar.
 
 Mientras escribas `v.b`, el compilador sabe que ese miembro puede estar mal puesto y elige instrucciones que lo admitan. Estos rayos X leen el mismo miembro del cuarto elemento de las tres `struct`. Fíjate en la distancia desde el principio del array, que en la de 24 bytes es 80, en la de 16 es 48 y en la empaquetada es 31.
 
@@ -263,7 +263,7 @@ GCC había avisado al compilar, aunque lo hayamos callado para el experimento:
 
 Y con `-fsanitize=undefined` el programa lo dice en marcha, también cuando parece que funciona.
 
-`packed` tiene sentido para describir bytes que ya vienen dispuestos por otro, como la cabecera de un protocolo o un registro del hardware, y para nada más que leerlos y copiarlos a una `struct` corriente. Para ahorrar memoria casi siempre basta con cambiar el orden.
+`packed` tiene sentido para describir bytes que ya vienen dispuestos por otro, como la cabecera de un protocolo o un registro del hardware, y para nada más que leerlos y copiarlos a una `struct` corriente. Si lo que quieres es ahorrar memoria, prueba antes a cambiar el orden.
 
 ## Pedir más alineación de la necesaria
 
@@ -401,7 +401,7 @@ Un `char` puede empezar en cualquier sitio, así que el array aprovecha el relle
   </Respuesta>
 </Predice>
 
-<Epi c="norma">El tamaño de la `struct` es el que tendría sin el array, salvo que puede llevar más relleno al final</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 20" />. Por eso hay que sumar el texto al pedir la memoria, `sizeof *m + largo`. Con esta `struct` sobran siete bytes en cada mensaje, que se podrían ahorrar pidiendo `offsetof(struct mensaje, texto) + largo`. La norma usa la primera forma en su ejemplo, y es la que menos disgustos da.
+<Epi c="norma">El tamaño de la `struct` es el que tendría sin el array, salvo que puede llevar más relleno al final</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 20" />. Por eso hay que sumar el texto al pedir la memoria, `sizeof *m + largo`. Con esta `struct` sobran siete bytes en cada mensaje. Se pueden ahorrar pidiendo `offsetof(struct mensaje, texto) + largo`, pero nunca menos de `sizeof *m`. «hola» se quedaría en 13 bytes, y al copiar `*m` se leerían 16. La norma usa la primera forma en su ejemplo, y es la que menos disgustos da.
 
 El programa no sabe cuántos elementos tiene el array, y `largo` es solo un acuerdo entre personas. GCC 15 y Clang aceptan un atributo que lo convierte en algo que el compilador entiende <F id="04-especificacion-2025-gcc-type-attrs" en="`counted_by`" />:
 
@@ -492,7 +492,7 @@ struct particula {
 
 Los cinco miembros miden 4 bytes y se alinean a 4. Van en los bytes 0, 4, 8, 12 y 16, no hay ningún hueco y el total es 20, que ya es múltiplo de 4. Cualquier otro orden daría el mismo tamaño, así que el orden se elige por el uso. `x` y `y` van juntos porque se leen siempre a la vez, al buscar qué partículas están cerca. La velocidad va detrás porque solo hace falta cuando ya se sabe la fuerza.
 
-El identificador podría ser un `size_t`, y sería un error caro. Con 8 bytes de alineación la partícula subiría a 24. Con `uint32_t` caben más de cuatro mil millones de partículas, y el modelo no pasa de 16 777 216. Con las coordenadas en `double`, cada partícula mediría 40 bytes, contando los cuatro de relleno que harían falta detrás del identificador.
+El identificador podría ser un `size_t`, y sería un error caro. Con 8 bytes de alineación la partícula subiría a 24. Con `uint32_t` caben más de cuatro mil millones de partículas, y el modelo no pasa de 16 777 216. Con la posición y la velocidad en `double`, cada partícula mediría 40 bytes, contando los cuatro de relleno que harían falta detrás del identificador.
 
 Queda una decisión que no es evidente. Veinte no divide a 64. En cada grupo de cinco líneas caben dieciséis partículas justas, y cuatro de ellas quedan repartidas entre dos líneas. Sin el identificador medirían 16 y cabrían exactamente cuatro por línea. El simulador lo necesita porque en cada paso cambia las partículas de sitio, para que las vecinas queden cerca en la memoria, y tiene que seguir sabiendo cuál es cuál. Las versiones rápidas del simulador parten la `struct` en varios arrays, y empiezan justo por ahí.
 
@@ -560,7 +560,7 @@ Reconstruye primero un `uint64_t` con ocho bytes y ocho desplazamientos. Para pa
 
 <Salida ejemplo="structs-por-dentro/ida-y-vuelta" paso="ejecutar" />
 
-`*(double *)(b + 1)` falla por dos motivos. `b + 1` puede no ser múltiplo de 8, y ya has visto lo que hace `movaps` con un puntero así. Y en una máquina con el otro orden de bytes daría otro número. `memcpy` no pide ninguna alineación, y el bucle fija el orden.
+`*(double *)(b + 1)` falla por tres motivos. `b + 1` puede no ser múltiplo de 8, y ya has visto lo que hace `movaps` con un puntero así. En una máquina con el otro orden de bytes daría otro número. Y aunque la dirección y el orden fueran buenos, un array de `unsigned char` no se puede leer como si guardara un `double`, por lo que se cuenta en <C id="tipo-efectivo-y-aliasing" />. `memcpy` no pide ninguna alineación, y el bucle fija el orden.
 
 Convertir el entero en `int64_t` cuando no cabe lo define la implementación. GCC y Clang se quedan con los mismos bits, que es lo que hace falta aquí.
 
@@ -614,7 +614,7 @@ El instante necesita 37 bits, porque 2³⁶ son unos 68 700 millones y se queda 
 
 Con miembros corrientes serían un `uint64_t`, dos de 16 bits y un `bool`, 16 bytes contando el relleno. Es el doble, y a cambio cada campo se lee y se escribe sin máscaras.
 
-Si cuatro hilos marcan medidas a la vez, los campos de bits dejan de servir. Dos hilos con eventos distintos no chocan, porque cada evento es su propia palabra. Pero si otro hilo está cambiando algo del mismo evento, se pisan. La marca puede ir en un array aparte, con un byte por evento. Un bit por evento volvería a juntar los de ocho vecinos en el mismo byte, con el mismo problema que `par` y `vueltas`.
+Si cuatro hilos marcan medidas a la vez, los campos de bits dejan de servir. Dos hilos con eventos distintos no chocan, porque cada evento es su propia palabra. Pero si otro hilo está cambiando algo del mismo evento, se pisan. La marca puede ir en un array aparte, con un byte por evento, y ese byte tiene que ser atómico (`_Atomic bool`) por si dos hilos marcan el mismo. Un bit por evento volvería a juntar los de ocho vecinos en el mismo byte, con el mismo problema que `par` y `vueltas`.
 
 No hay una única respuesta buena. Si los eventos llegan en orden, se puede guardar solo la diferencia con el anterior, y entonces cambian todas las cuentas.
 

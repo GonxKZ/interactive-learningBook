@@ -48,8 +48,9 @@ if (defectos.length > 0) {
   if (alcance === null) throw new Error(await explicarDefectos(defectos, Astro.url.pathname, plan));
   for (const defecto of defectos) alcance.anotar(defecto);
 }
-/** Dentro de un capítulo, la que tiene guion se levanta del papel. En su propia página sigue siendo la de siempre. */
-const levantada = modo === 'incrustada' && laminasConDatos().has(id) ? levantadaDe(id) : null;
+const datos = laminasConDatos().get(id);
+/** Dentro de un capítulo, la que está montada se levanta del papel. En su propia página sigue siendo la de siempre. */
+const levantada = modo === 'incrustada' && datos !== undefined ? levantadaDe(datos) : null;
 const compuesta = levantada === null && laminasConDatos().has(id) ? laminaCompuesta(id) : null;
 const primeraEnPagina = compuesta !== null && !conEstilos.has(Astro.request);
 if (primeraEnPagina) conEstilos.add(Astro.request);

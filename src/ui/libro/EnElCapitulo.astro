@@ -4,6 +4,7 @@
  * veces es una línea que pasa la hoja hasta ella y enseña la pieza o el caso del que se habla.
  */
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { Marcado } from '../texto/Marcado.tsx';
 import { numerar } from './guiones.ts';
 import type { Levantada } from './guiones.ts';
 import Levantable from './Levantable.astro';
@@ -17,7 +18,7 @@ interface Props {
 }
 
 const { lamina, levantada, pieza, recorrido } = Astro.props;
-const { guion, relatos } = levantada;
+const { guion, plano, relatos } = levantada;
 
 const { numero, primera } = numerar(Astro.request, lamina.id);
 const caso = lamina.recorridos.find(({ id }) => id === recorrido && guion.casos[id] !== undefined);
@@ -30,6 +31,7 @@ const cual = lamina.piezas.find(({ id }) => id === (pieza ?? guion.paradas[0]?.p
       lamina={lamina}
       guion={guion}
       numero={numero}
+      plano={plano}
       {...(relatos === undefined ? {} : { relatos: relatos.RELATOS, obras: relatos.OBRAS })}
     />
     <div class="otra-mitad" aria-hidden="true"></div>
@@ -38,11 +40,11 @@ const cual = lamina.piezas.find(({ id }) => id === (pieza ?? guion.paradas[0]?.p
   <p class="a-la-lamina">
     {caso !== undefined ? (
       <a href={`#${lamina.id}-${caso.id}`} data-caso={caso.id} data-de-lamina={lamina.id}>
-        <b>Lámina {numero}.</b> {caso.titulo}
+        <b>Lámina {numero}.</b> <Marcado texto={caso.titulo} />
       </a>
     ) : (
       <a href={`#${lamina.id}-${cual?.id ?? ''}`} data-senala={cual?.id} data-de-lamina={lamina.id}>
-        <b>Lámina {numero}.</b> {cual?.nombre}
+        <b>Lámina {numero}.</b> <Marcado texto={cual?.nombre ?? ''} />
       </a>
     )}
   </p>

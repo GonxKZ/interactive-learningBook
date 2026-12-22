@@ -552,6 +552,8 @@ Para usar las capas se escriben unas dentro de otras.
 
 Esta `ConLista` tiene la trampa que ya le conoces al pool. Si un día alguien pide 100 bytes, le dará el bloque de 48 que tiene guardado, sin mirar el tamaño.
 
+Tampoco recoge al acabar. El bloque que le queda en la lista se pierde con ella. A una de verdad le haría falta un destructor, que es la función que C++ llama cuando un objeto deja de existir.
+
 ## Cuando el asignador propio no gana nada
 
 <Desarrolla tema="la-advertencia-de-berger" />
@@ -583,7 +585,7 @@ Lo que ellos proponían era una mezcla, el *reap*, una región que además deja 
 
 <Desarrolla tema="cinco-asignadores-una-secuencia" />
 
-Falta ponerlos juntos. Este programa se inventa una lista de 5724 pasos, cada uno una petición o una liberación, con seis tamaños de 24 a 500 bytes y con objetos que casi todos viven poco. Se la da sin cambiar nada a una arena, a un pool de casillas de 512 bytes, a unos slabs con una caché por tamaño, a un sistema buddy y al `malloc` de glibc, que aquí representa a las listas separadas por tamaños. Solo compara la memoria, porque el tiempo ya lo hemos medido con la cuadrícula.
+Falta ponerlos juntos. Este programa se inventa una lista de 5724 pasos, cada uno una petición o una liberación, con seis tamaños de 24 a 500 bytes y con objetos que casi todos viven poco. Se la da sin cambiar nada a una arena, a un pool de casillas de 512 bytes, a unos slabs con una caché por tamaño, a un sistema buddy y al `malloc` de glibc, que aquí representa a las listas separadas por tamaños. Solo compara la memoria.
 
 <Salida ejemplo="arenas-pools-y-slabs/cinco" paso="ejecutar" />
 

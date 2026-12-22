@@ -1,4 +1,5 @@
 /** Lo que el lector puede señalar: las dos memorias, sus bloques, cada dato y la cuenta. */
+import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { bloqueDe, datosDe } from './motor.ts';
@@ -11,6 +12,9 @@ const cuantosBloques = ({ configuracion, orden }: Estado): number =>
 
 const rango = ({ desde, hasta }: Bloque): string =>
   desde === hasta ? `dato ${String(desde)}` : `datos ${String(desde)} a ${String(hasta)}`;
+
+/** Todo lo que se cuenta aquí es del modelo, no de un ordenador. */
+const cifra = (nombre: string, valor: string): Cifra => ({ nombre, valor, categoria: 'ilustracion' });
 
 const cuantosCaben = (n: number): string => (n === 1 ? '1 bloque' : `${String(n)} bloques`);
 
@@ -25,7 +29,7 @@ function cerca({ cerca: copias, configuracion }: Estado): PiezaViva {
       copias.length < caben
         ? 'Todavía queda sitio. Trabajar con lo que hay aquí no se cuenta.'
         : 'Está llena. Para traer otro bloque se olvida el que lleva más tiempo sin usarse.',
-    cifras: [{ nombre: '`M`, los datos que caben', valor: String(caben * porBloque) }],
+    cifras: [cifra('`M`, los datos que caben', String(caben * porBloque))],
     partes: copias.map(({ bloque }) => `cerca/${String(bloque)}`),
     relaciones: [],
   };
@@ -42,8 +46,8 @@ function lejos(estado: Estado): PiezaViva {
     explicacion:
       'Aquí está la tabla entera, fila detrás de fila. Solo se puede traer de ella un bloque cada vez.',
     cifras: [
-      { nombre: '`N`, los datos de la tabla', valor: String(orden.length) },
-      { nombre: '`B`, los datos de un bloque', valor: String(configuracion.porBloque) },
+      cifra('`N`, los datos de la tabla', String(orden.length)),
+      cifra('`B`, los datos de un bloque', String(configuracion.porBloque)),
     ],
     partes: Array.from({ length: bloques }, (_, i) => `lejos/${String(i)}`),
     relaciones: [],
@@ -58,9 +62,9 @@ function cuenta({ viajes, gratis, hechas, orden }: Estado): PiezaViva {
     valor: viajes === 1 ? '1 viaje' : `${String(viajes)} viajes`,
     explicacion: 'En este modelo el coste es el número de viajes. Lo que sale gratis no suma nada.',
     cifras: [
-      { nombre: 'viajes', valor: String(viajes) },
-      { nombre: 'lecturas gratis', valor: String(gratis) },
-      { nombre: 'lecturas', valor: `${String(hechas)} de ${String(orden.length)}` },
+      cifra('viajes', String(viajes)),
+      cifra('lecturas gratis', String(gratis)),
+      cifra('lecturas', `${String(hechas)} de ${String(orden.length)}`),
     ],
     partes: [],
     relaciones: [],

@@ -6,9 +6,9 @@ import type { Prueba } from './contar.ts';
 import { mesaDelContador } from './instrumento.ts';
 import type { Accion } from './motor.ts';
 
-const accion: fc.Arbitrary<Accion> = fc.oneof(
+const accion = fc.oneof(
   fc.constant<Accion>({ tipo: 'probar' }),
-  fc.record<Accion>({ tipo: fc.constant('probar-con'), n: fc.integer({ min: -5, max: 300 }) }),
+  fc.integer({ min: -5, max: 300 }).map((n): Accion => ({ tipo: 'probar-con', n })),
 );
 
 probarAccionesDelLector(mesaDelContador, accion, { historias: 20 });

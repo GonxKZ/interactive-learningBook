@@ -71,7 +71,10 @@ function fila(estado: Estado, cual: Fila): PiezaViva {
     nombre: `\`n\` = ${cifra(cual.n)}`,
     valor: pasos(algoritmo, cual.pasos),
     explicacion: 'El algoritmo se ha ejecutado entero con este tamaño, y esto es lo que marca el contador.',
-    cifras: comparada === null ? [] : [{ nombre: comparada.que, valor: comparada.cuantas }],
+    cifras:
+      comparada === null
+        ? []
+        : [{ nombre: comparada.que, valor: comparada.cuantas, categoria: 'ilustracion' }],
     partes: [],
     relaciones:
       anterior === null
@@ -94,7 +97,7 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
       ...base,
       nombre: 'El algoritmo',
       ...ALGORITMO[algoritmo],
-      cifras: [{ nombre: 'qué se cuenta', valor: queCuenta(algoritmo) }],
+      cifras: [{ nombre: 'qué se cuenta', valor: queCuenta(algoritmo), categoria: 'ilustracion' }],
     };
   }
   if (id === 'entrada') return { ...base, nombre: 'Con qué se prueba', ...entradaDe(estado) };

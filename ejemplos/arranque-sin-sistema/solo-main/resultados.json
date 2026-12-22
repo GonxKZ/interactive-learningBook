@@ -1,0 +1,53 @@
+{
+  "id": "arranque-sin-sistema/solo-main",
+  "huella": "ca4652f5b22c25a4d0f17acd828f5cc53f889c03b2111d3c2ff6c7aae8d1f479",
+  "huellas": {
+    "manifiesto": "8b0b2db04e55994495e159ff35e9b518213416eae7f24ce662b1b7c4833b0c97",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "eb37f91a8eae8803f272e1047ba402bdc37022b3d7b0af7ed97a2c3222e63ccf"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "5ef40c25a1eb017a4dd7e7a8d0b8a702858015a07b2fb2205888a939e727357d"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "0c30982fc36ae3bc3e594ead95a8b2264934789d5916d38c5766c9f036856143"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "73a62120ea3dd4b7a99d3470d59d6d3d7a158f46d9aa3e2a9205c5399331f48b"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "594658f83e8c90d658e0864ccd7b991de2d5f7fefe0963b2d03d5b640476ba03"
+      },
+      {
+        "nombre": "emular.py",
+        "huella": "6357d8416b9556a3d880a00874c630a41810618bc0eaee6f8915dadc052845a2"
+      },
+      {
+        "nombre": "traza.txt",
+        "huella": "e98069c2e78f9bdf69a033c4fcd5501996e7a0f76df982206989a8bf8d184e77"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:40.402Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "chip",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encendido 1: pasos = 0x7ed4d57b, huella = 0x293f2e02\nencendido 2: pasos = 0xd5e34cfa, huella = 0x2b491044\nencendido 3: pasos = 0xa02f407c, huella = 0x94b2b8fd\n",
+      "errores": ""
+    }
+  ]
+}

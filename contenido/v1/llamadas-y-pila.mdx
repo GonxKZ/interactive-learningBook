@@ -125,7 +125,7 @@ En un marco puede haber además variables locales, las que no caben en registros
 
 <Salida ejemplo="llamadas-y-pila/marco" paso="sin-marco" />
 
-Reservar sitio para `texto` es una resta, `subq $0x38, %rsp`, y soltarlo es la suma del final. Con un array de 4000 bytes sigue siendo una sola resta. (<Epi c="implementacion">Con uno de 40 000, el GCC de Ubuntu baja `rsp` de 4096 en 4096 bytes y toca la memoria en cada parada</Epi>. Si bajara de golpe, podría pasar por encima de la zona que avisa de que la pila se ha acabado.) El array empieza en la cima, y por eso su primera letra se lee en `(%rsp)`.
+Reservar sitio para `texto` es una resta, `subq $0x38, %rsp`, y soltarlo es la suma del final. Con un array de 4000 bytes sigue siendo una sola resta. (<Epi c="implementacion">Con uno de 40 000, el GCC de Ubuntu baja `rsp` de 4096 en 4096 bytes y toca la memoria en cada parada</Epi>. Si bajara de golpe, podría pasar por encima de la zona que avisa de que la pila se ha acabado.) El array empieza en la cima, y por eso su primera letra se lee en `(%rsp)`.
 
 Compilada con `-fno-omit-frame-pointer`, la misma función sale así:
 
@@ -162,17 +162,17 @@ La pila tiene un tamaño. En Linux, si nadie dice otra cosa, la del programa pri
 <Salida ejemplo="llamadas-y-pila/recursion" paso="marco" />
 
 <Predice id="cuantas-llamadas" pregunta="¿Cuántas veces puede llamarse a sí misma antes de que el programa muera?">
-  <Opcion>Unas 9 000</Opcion>
-  <Opcion correcta>Unas 87 000</Opcion>
+  <Opcion>Unas 9 000</Opcion>
+  <Opcion correcta>Unas 87 000</Opcion>
   <Opcion>Unos ocho millones</Opcion>
   <Opcion>Las que hagan falta</Opcion>
   <Respuesta>
 
-8 MiB son 8 388 608 bytes, y entre 96 salen 87 381. El sistema va dando memoria a medida que la pila crece, pero solo hasta ese límite. Con 80 000 llamadas el programa termina bien.
+8 MiB son 8 388 608 bytes, y entre 96 salen 87 381. El sistema va dando memoria a medida que la pila crece, pero solo hasta ese límite. Con 80 000 llamadas el programa termina bien.
 
 <Salida ejemplo="llamadas-y-pila/recursion" paso="caben" />
 
-Con 90 000, el sistema lo mata con `SIGSEGV`.
+Con 90 000, el sistema lo mata con `SIGSEGV`.
 
   </Respuesta>
 </Predice>
@@ -343,11 +343,11 @@ Cuando `escribe` termina, `avisa` ya no tiene nada que hacer. Su marco no guarda
 
 En la cima sigue estando la dirección a la que tenía que volver `avisa`. `escribe` la encontrará allí al terminar y volverá directamente a quien llamó a `avisa`. (Las líneas con `R_X86_64_PLT32` son notas para el enlazador: dicen que ahí va la dirección de `escribe`, que todavía no se conoce.)
 
-Esta otra suma los números del 1 al 10 000 000 llamándose a sí misma:
+Esta otra suma los números del 1 al 10 000 000 llamándose a sí misma:
 
 <Codigo ejemplo="llamadas-y-pila/llamada-final" archivo="suma.c" />
 
-<Predice id="diez-millones" pregunta="Antes has visto morir a una función con 90 000 llamadas, y esta hace diez millones. Compilada con `-O2`, ¿qué pasa?">
+<Predice id="diez-millones" pregunta="Antes has visto morir a una función con 90 000 llamadas, y esta hace diez millones. Compilada con `-O2`, ¿qué pasa?">
   <Opcion>Muere mucho antes de llegar</Opcion>
   <Opcion correcta>Termina y da el resultado</Opcion>
   <Respuesta>
@@ -526,7 +526,7 @@ Suma los 8 bytes de la dirección de vuelta a lo que reste el `subq`. Y busca el
 
 <Solucion>
 
-Salen 262 144, 87 381 y 8065 llamadas. <Epi c="observacion">En la máquina del libro, la última profundidad que no falló fue 261 801, 87 268 y 8051</Epi>. En `baja.c`, `hueco[16]`, `hueco[80]` y `hueco[1024]` dan los marcos de 32, 96 y 1040 bytes con GCC y `-O1 -fno-stack-protector`; compruébalo en el tuyo, porque el relleno lo decide el compilador.
+Salen 262 144, 87 381 y 8065 llamadas. <Epi c="observacion">En la máquina del libro, la última profundidad que no falló fue 261 801, 87 268 y 8051</Epi>. En `baja.c`, `hueco[16]`, `hueco[80]` y `hueco[1024]` dan los marcos de 32, 96 y 1040 bytes con GCC y `-O1 -fno-stack-protector`; compruébalo en el tuyo, porque el relleno lo decide el compilador.
 
 El programa muere unas cuantas llamadas antes, porque la pila no está vacía cuando empieza `baja`. Arriba del todo el núcleo ha dejado los argumentos del programa y las variables de entorno, después está el marco de la función que llama a `main`, y después el de `main`. El sitio donde empieza la pila también cambia un poco en cada ejecución, por las direcciones al azar, y por eso el límite no es el mismo dos veces seguidas.
 

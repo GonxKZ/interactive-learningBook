@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/elegida-vigilada",
+  "titulo": "El puntero viejo, señalado por el compilador y por un detector",
+  "archivos": [
+    "elegida.c"
+  ],
+  "pasos": [
+    {
+      "id": "aviso",
+      "titulo": "El aviso que sale con `-Wall`",
+      "orden": "gcc -std=c23 -Wall -c elegida.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuse-after-free]"
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con AddressSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=address elegida.c -o elegida && ./elegida",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    }
+  ],
+  "determinista": true
+}

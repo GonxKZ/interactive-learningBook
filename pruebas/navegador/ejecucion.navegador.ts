@@ -40,13 +40,27 @@ const sitios = (uno: Locator) =>
       return [x - (mesa?.x ?? 0), y - (mesa?.y ?? 0), width, height].map(Math.round);
     }),
   );
+/** Las hojas y los hilos: al copiar un puntero, su hilo sigue de camino cuando las hojas ya se han parado. */
+const dibujado = async (uno: Locator): Promise<string> => {
+  const hilos = await uno
+    .locator('.ej-mesa:visible .ej-hilo path')
+    .evaluateAll((trazos) => trazos.map((trazo) => trazo.getAttribute('d')));
+  return JSON.stringify([await sitios(uno), hilos]);
+};
 const quieta = (uno: Locator) =>
   expect
     .poll(
       async () => {
-        const antes = await sitios(uno);
+        const antes = await dibujado(uno);
         await uno.page().waitForTimeout(120);
-        return JSON.stringify(antes) === JSON.stringify(await sitios(uno));
+        // Con el equipo cargado puede no haberse pintado nada en ese rato: se esperan además dos cuadros.
+        await uno.page().evaluate(
+          () =>
+            new Promise((lista) => {
+              requestAnimationFrame(() => requestAnimationFrame(lista));
+            }),
+        );
+        return antes === (await dibujado(uno));
       },
       { timeout: 8000 },
     )

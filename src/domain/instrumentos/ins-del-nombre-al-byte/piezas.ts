@@ -344,7 +344,7 @@ function entradasVivas(disco: NombreDeDisco, bloque: number): readonly PiezaViva
         padre,
         nombre: `Entrada \`${nombre}\``,
         valor: `Inodo ${inodo}`,
-        explicacion: `Un nombre de ${cuenta(nombre.length, 'letra', 'letras')} y un número de inodo. La entrada siguiente está ${enTexto(ocupa)} bytes más allá.`,
+        explicacion: `Un nombre de ${cuenta(nombre.length, 'byte', 'bytes')} y un número de inodo. La entrada siguiente está ${enTexto(ocupa)} bytes más allá.`,
         relaciones: [
           { tipo: 'apunta', hacia: `inodo-${inodo}`, explicacion: 'Guarda su número, y nada más de él.' },
         ],

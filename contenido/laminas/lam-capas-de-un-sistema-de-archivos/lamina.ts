@@ -232,7 +232,8 @@ const lamina: Lamina = {
       tipo: 'necesita',
       desde: 'concretos/tmpfs',
       hacia: 'cache',
-      explicacion: 'Sus páginas son el archivo. No hay otra copia en ninguna parte.',
+      explicacion:
+        'Sus páginas son el archivo, y no hay otra copia. Si falta memoria, el núcleo puede llevarlas al espacio de intercambio.',
     },
     {
       tipo: 'traduce',

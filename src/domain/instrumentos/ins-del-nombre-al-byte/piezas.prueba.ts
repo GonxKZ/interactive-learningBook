@@ -247,7 +247,7 @@ describe('dentro de los bloques', () => {
     expect(pieza(sencillo, 'bloque-11/entrada-24')).toMatchObject({
       nombre: 'Entrada `nota.txt`',
       valor: 'Inodo 13',
-      explicacion: 'Un nombre de 8 letras y un número de inodo. La entrada siguiente está 16 bytes más allá.',
+      explicacion: 'Un nombre de 8 bytes y un número de inodo. La entrada siguiente está 16 bytes más allá.',
       relaciones: [expect.objectContaining({ tipo: 'apunta', hacia: 'inodo-13' })],
     });
   });

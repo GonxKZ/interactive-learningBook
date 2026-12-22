@@ -307,7 +307,7 @@ type Ocurrido =
       readonly linea: (DeLinea & { readonly nombre: string }) | null;
       readonly recibe: string;
       readonly olvida: boolean;
-      /** Lo ha prohibido la TLB con un permiso viejo: las tablas ya dejan hacerlo. */
+      /** Lo ha prohibido un permiso viejo, recordado en la TLB o en una línea intermedia: las tablas ya dejan. */
       readonly yaSePermite: boolean;
     }
   | {

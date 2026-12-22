@@ -470,6 +470,23 @@ describe('lo que se le dice al lector cuando toca las tablas', () => {
   });
 });
 
+describe('un permiso recién dado en una tabla intermedia que el núcleo recuerda', () => {
+  it('la página de al lado, que no está en la TLB, tampoco se puede escribir todavía, y se dice por qué', () => {
+    const PD = { tipo: 'cambiar-bit-de-linea', marco: 0x1002, linea: 145, bit: 1 } as const;
+    const vecinas = [proceso('A', 1, [pagina(X, 0xa), pagina(X + 4096n, 0xb)])];
+    const leida = hastaElFinal(hacer(partir(vecinas, [acceder(X)]), PD));
+    const escritura: Orden = acceder(X + 4096n, { clase: 'escribir' });
+    const dada = hacer(leida, PD, { tipo: 'mandar', orden: escritura });
+    const { estado, sucesos } = motor.reducir(dada, { tipo: 'orden-entera', nucleo: 0 });
+    expect(estado.hechos.at(-1)?.fallo?.motivo).toBe('permiso');
+    expect(sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ')).toContain(
+      'El núcleo recuerda que esta página no se podía escribir',
+    );
+    const otraVez = hastaElFinal(hacer(estado, { tipo: 'mandar', orden: escritura }));
+    expect(otraVez.hechos.at(-1)?.fallo).toBeNull();
+  });
+});
+
 describe('un fallo de página y las tablas intermedias', () => {
   it('solo olvida las del camino de esa dirección, y su vecina sigue costando una línea', () => {
     const LEJOS = 0x5600_0000_0000n;

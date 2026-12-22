@@ -175,7 +175,7 @@ function porQueFalla({
       return `${cual} lleva a la página, pero su bit de acceso está apagado.`;
     case 'permiso':
       if (yaSePermite) {
-        return `La TLB recuerda que esta página no se podía ${PROHIBIDO[acceso.clase]} en modo ${acceso.modo}, aunque las tablas ya lo permiten.`;
+        return `El núcleo recuerda que esta página no se podía ${PROHIBIDO[acceso.clase]} en modo ${acceso.modo}, aunque las tablas ya lo permiten.`;
       }
       return `Esta página no se puede ${PROHIBIDO[acceso.clase]} en modo ${acceso.modo}${linea === null ? ', y la TLB ya lo sabía' : ''}.`;
   }

@@ -3681,7 +3681,7 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'del-archivo-al-proceso',
     laboratorio: 'lab04',
-    escena: 'donde-cae-cada-una',
+    escena: 'mapa/donde-cae-cada-una',
     queEnsena:
       'Variables de todas las clases y la región del mapa en la que cae cada una: código, datos, TLS, pila o montón.',
   },

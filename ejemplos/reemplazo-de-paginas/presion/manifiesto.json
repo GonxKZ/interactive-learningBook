@@ -1,0 +1,32 @@
+{
+  "id": "reemplazo-de-paginas/presion",
+  "titulo": "Cuánto tiempo se ha pasado esperando memoria",
+  "archivos": [
+    "presion.c"
+  ],
+  "pasos": [
+    {
+      "id": "mirar",
+      "titulo": "La presión de memoria de toda la máquina",
+      "orden": "cat /proc/pressure/memory",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "full avg10="
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Restar dos lecturas separadas seis segundos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra presion.c -o presion && ./presion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en 6 segundos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

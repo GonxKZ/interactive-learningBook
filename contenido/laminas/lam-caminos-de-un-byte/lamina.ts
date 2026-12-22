@@ -14,12 +14,12 @@ const lamina: Lamina = {
   titulo: 'Los caminos de un byte',
   pregunta:
     '¿Por dónde pasa un byte para llegar a otro núcleo, a otro zócalo, a la red o a la tarjeta gráfica, y quién lo lleva?',
-  metros: 0.1,
+  metros: 0.3,
   omite: [
     'El ordenador en el que se han hecho las medidas del capítulo tiene un solo zócalo. El segundo se dibuja para explicar qué es NUMA.',
     'De los núcleos de cada procesador se dibujan cuatro. El del libro tiene ocho.',
     'La red que une los núcleos dentro del chip se dibuja como un anillo. Cada fabricante la hace a su manera, y no siempre lo publica.',
-    'Las distancias no guardan proporción. Un procesador mide un par de centímetros y la placa, más de veinte.',
+    'Las distancias no guardan proporción. Un procesador mide un par de centímetros y la placa, unos treinta.',
     'Faltan el disco, el puente que reúne los dispositivos lentos y la alimentación.',
     'El búfer y el anillo de fichas se dibujan enormes. Dentro de la memoria no se verían.',
   ],

@@ -92,7 +92,8 @@ function Casillas({
           data-vieja={viejas(variable, sitio) ? '' : undefined}
           {...pieza(`${id}/dato-${variable}`)}
         >
-          <i>{nombre}</i> <b data-valor>{numeroEscrito(datos[sitio]?.valor ?? 0)}</b>
+          <i>{nombre}</i> {/* Lo que se ve de antes no es un dato: no espera a que llegue nada. */}
+          <b data-valor={pieza === INERTE ? undefined : ''}>{numeroEscrito(datos[sitio]?.valor ?? 0)}</b>
         </span>
       ))}
       {huecos > 0 && (

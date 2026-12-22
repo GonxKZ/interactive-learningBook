@@ -31,15 +31,36 @@ describe('los invariantes de la mesa', () => {
     expect(rotos({ ...estado, juzgados: [...estado.juzgados, ...estado.juzgados] })).toEqual([DE_DENTRO]);
   });
 
-  it('usar un objeto muerto deja de exigir que no quede nadie vivo', () => {
-    const [ultima] = motor.invariantes.filter(({ nombre }) => nombre.startsWith('cuando el programa acaba'));
-    const programa = (lineas: string): Estado =>
-      motor.reducir(motor.iniciar({ actividad: 'ejecutar', lineas, modo: 'cpp23' }), TERMINAR).estado;
-    const bien = programa('const T& r = crear();\nint n = r.n;');
-    const mal = programa('const T& r = laMisma(crear());\nint n = r.n;\nT a(1);');
-    expect(ultima?.exigible?.(bien)).toBe(true);
-    expect(ultima?.seCumple(bien)).toBe(true);
-    expect(ultima?.exigible?.(mal)).toBe(false);
+  const programa = (lineas: string): Estado =>
+    motor.reducir(motor.iniciar({ actividad: 'ejecutar', lineas, modo: 'cpp23' }), TERMINAR).estado;
+  const VIVO = 'todo objeto que se usa sigue vivo';
+  const exigido = (estado: Estado): boolean | undefined =>
+    motor.invariantes.find(({ nombre }) => nombre === VIVO)?.exigible?.(estado);
+
+  it.each([
+    ['const T& r = crear();\nint n = r.n;', true],
+    ['const T& r = crear();\nconst T& q = r;\nint n = q.n;', true],
+    ['T a(1);\nconst T& r = laMisma(a);\nint n = r.n;', true],
+    ['const T& r = laMisma(crear());', false],
+  ])('`%s` acaba con todo en orden', (lineas, seExige) => {
+    const estado = programa(lineas);
+    expect(rotos(estado)).toEqual([]);
+    expect(exigido(estado)).toBe(seExige);
+  });
+
+  it('usar un objeto muerto rompe uno, y solo se permite si una referencia se quedó colgando', () => {
+    const estado = programa('const T& r = laMisma(crear());\nint n = r.n;\nT a(1);');
+    expect(rotos(estado)).toEqual([VIVO]);
+    expect(exigido(estado)).toBe(false);
+  });
+
+  it.each([
+    ['un desborde', 'T a(1);\nint n = 2147483647 + 1;'],
+    ['algo que la mesa no sabe ejecutar', 'T a(1);\nint n = mirar(crear()) + mirar(crear());'],
+  ])('si la historia se corta por %s, los objetos que quedan no cuentan', (_, lineas) => {
+    const estado = programa(lineas);
+    expect(rotos(estado)).toEqual([]);
+    expect(motor.siguiente(estado)).toBeNull();
   });
 });
 

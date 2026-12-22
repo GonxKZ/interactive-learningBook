@@ -79,4 +79,4 @@ casilla-prvalue · La casilla de los prvalue = Vacía
 ( ) Las dos
 (x) Solo `&s.n`
 ( ) Ninguna
-`s.b` tiene identidad: se lee, se cambia y se vuelve a usar. Pero ocupa tres bits dentro de un byte que comparte con otros, y un puntero solo sabe señalar bytes. Por lo mismo, tampoco se le puede ligar una `int&`. Una `const int&` sí se liga, y a lo que se liga es a una copia de su valor.
+`&s.n` compila y `&s.b` no compila. `s.b` tiene identidad: se lee, se cambia y se vuelve a usar. Pero ocupa tres bits dentro de un byte que comparte con otros, y un puntero solo sabe señalar bytes. Por lo mismo, tampoco se le puede ligar una `int&`. Una `const int&` sí se liga, y a lo que se liga es a una copia de su valor.

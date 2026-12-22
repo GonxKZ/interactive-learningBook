@@ -176,8 +176,8 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       opciones: ['Las dos', 'Solo `&s.n`', 'Ninguna'],
       correcta: ([una, otra]) =>
         cual(['sí y sí', 'sí y no', 'no y no'], `${siCompila(una)} y ${siCompila(otra)}`),
-      explicacion: () =>
-        '`s.b` tiene identidad: se lee, se cambia y se vuelve a usar. Pero ocupa tres bits dentro de un byte que comparte con otros, y un puntero solo sabe señalar bytes. Por lo mismo, tampoco se le puede ligar una `int&`. Una `const int&` sí se liga, y a lo que se liga es a una copia de su valor.',
+      explicacion: ([una, otra]) =>
+        `\`&s.n\` ${siCompila(una) === 'sí' ? 'compila' : 'no compila'} y \`&s.b\` ${siCompila(otra) === 'sí' ? 'compila' : 'no compila'}. \`s.b\` tiene identidad: se lee, se cambia y se vuelve a usar. Pero ocupa tres bits dentro de un byte que comparte con otros, y un puntero solo sabe señalar bytes. Por lo mismo, tampoco se le puede ligar una \`int&\`. Una \`const int&\` sí se liga, y a lo que se liga es a una copia de su valor.`,
     },
     fotogramas: [0, 1, 2, 3],
   },
@@ -324,7 +324,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       explicacion: ([una, otra]) =>
         `\`return x;\` ${movimientos(una) === 0 ? 'no hace' : 'hace'} ${enPalabras(movimientos(una))}, y \`return std::move(x);\` hace ${enPalabras(movimientos(otra))}. Si lo que se devuelve es el nombre de una variable de la función, el compilador puede construirla ya en el sitio de quien llama, y GCC y Clang lo hacen. \`std::move(x)\` ya no es un nombre, así que ese permiso se pierde. Los dos compiladores avisan de ello con \`-Wall\`.`,
     },
-    fotogramas: [0, 1, 2, 3],
+    fotogramas: [0, 1, 2],
   },
   {
     id: 'libre',

@@ -497,9 +497,9 @@
 ? rci(c ? fb.b3 : cfb.n)
     Con un campo de bits y distinto `const` a cada lado, la norma da un lvalue, y GCC y Clang no se ponen de acuerdo.
 ? c ? std::move(s) : cs
-    Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. Por el texto de la norma sale un lvalue. GCC y Clang dan un prvalue, y al ejecutarlo GCC mueve y Clang copia.
+    Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. La norma da un lvalue desde que se corrigió en 2024. GCC 15 y Clang 21 siguen dando un prvalue, como en C++14, y al ejecutarlo GCC mueve y Clang copia.
 ? c ? cs : std::move(s)
-    Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. Por el texto de la norma sale un lvalue. GCC y Clang dan un prvalue, y al ejecutarlo GCC mueve y Clang copia.
+    Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. La norma da un lvalue desde que se corrigió en 2024. GCC 15 y Clang 21 siguen dando un prvalue, como en C++14, y al ejecutarlo GCC mueve y Clang copia.
 ✓ c ? std::move(s) : s · prvalue · S
     Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
 ✓ c ? std::move(cs) : s · prvalue · const S

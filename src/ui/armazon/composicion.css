@@ -613,11 +613,34 @@
       .codigo-cabecera,
       .salida-cabecera,
       .salida-flujo-nombre,
+      .diseccion__cabecera,
       .ed-nota-titulo,
       .ed-comparativa-titulo,
       .ed-comparativa-diferencias
     ) {
     break-after: avoid;
+  }
+
+  /*
+   * Un programa que se toca no se parte si cabe en una página con su título, como cualquier otra figura. El que
+   * no cabe empieza debajo del título y sigue en la página de al lado, partido entre renglones. Quien no se
+   * parte es la figura: si lo pidiera el programa, Chrome dejaría el título solo.
+   */
+  .paginas :is(.diseccion__cabecera, .diseccion__hilo, .renglon) {
+    break-inside: avoid;
+  }
+
+  /* En línea, sus renglones no serían bloques seguidos y no se tendrían en cuenta las dos reglas de abajo. */
+  .paginas .diseccion__texto > code {
+    display: block;
+  }
+
+  .paginas .renglon:first-child {
+    break-after: avoid;
+  }
+
+  .paginas .renglon:last-child {
+    break-before: avoid;
   }
 
   .paginas .lamina__cabecera {

@@ -2,6 +2,8 @@
 
 Una disección es un programa corto, una declaración o unas líneas de ensamblador que se tocan pieza a pieza. En la página se ve el programa impreso, con una llave en el margen por cada parte de varias líneas. Al tocar un trozo se despliega un papelito que dice qué es, por qué está, qué pasaría si faltara y con qué otras piezas está unido, y esas piezas quedan subrayadas en el programa. Los recorridos son números que se tocan en orden.
 
+En un capítulo, el programa que cabe en una página con su título no se parte. El que no cabe empieza debajo del título y sigue en la página de al lado, cortado entre líneas y con la llave abierta a los dos lados del corte. El papelito se abre en la página que se ha tocado.
+
 Sin JavaScript y en papel, las notas de todas las piezas se leen seguidas debajo del programa, cada una con su línea.
 
 ## Dónde va

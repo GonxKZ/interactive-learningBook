@@ -1,0 +1,265 @@
+La función `mayor` = Pide a `T` que se compare
+  Comparar los dos argumentos = Está pedido · necesita → tipo/comparar
+  Mostrar el primero = No está pedido · necesita → tipo/mostrar
+El tipo con el que se usa = `Carta`
+  Saber compararse = Lo tiene y lo declara
+  Saber mostrarse = No lo tiene
+Los seis lenguajes = Nadie se ha quejado
+  C++ sin restricciones = Sin escribir · Lo que pide a `T`: Nada
+  C++ con conceptos = Sin escribir · Lo que pide a `T`: `Comparable`
+  Rust = Sin escribir · Lo que pide a `T`: `PartialOrd`
+  Java = Sin escribir · Lo que pide a `T`: `Comparable`
+  TypeScript = Sin escribir · Lo que pide a `T`: `Comparable`
+  Python = Sin escribir · Lo que pide a `T`: Nada
+
+La función `mayor`: Recibe dos cosas del mismo tipo, `T`, y devuelve la mayor. Si empatan, muestra la primera y la devuelve.
+Comparar los dos argumentos: Lo hace siempre, y a veces dos veces. La función lo dice en su cabecera.
+Mostrar el primero: Solo lo hace si empatan. La función lo usa y no lo dice en su cabecera.
+El tipo con el que se usa: La función se usa con dos cartas que empatan.
+Saber compararse: Sirve en todos los lenguajes.
+Saber mostrarse: Quien lo necesite se quejará, antes o después.
+Los seis lenguajes: La misma función y el mismo uso. Cada tira pasa por los cuatro momentos y se corta donde se queja.
+C++ sin restricciones: Gana que la función sirve para cualquier tipo que tenga lo que usa, sin declarar nada. Paga que nadie la comprueba hasta que se usa, y que el error señala dentro de una función que quizá no has escrito tú.
+C++ con conceptos: Gana que el error señala tu línea si el concepto pide todo lo que se usa. Paga que GCC no comprueba que lo pida.
+Rust: Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que cada tipo tiene que decir con un `impl` que lo cumple.
+Java: Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que el `implements` va escrito en la propia clase.
+TypeScript: Gana que se entera antes de que nadie la use y que al tipo le basta con tener los métodos. Paga que la comprobación se acaba al compilar: Node quita los tipos y ejecuta lo que queda.
+Python: Gana que no hay nada que pedir ni que declarar. Paga que solo se entera si la línea llega a ejecutarse.
+
+La función `mayor` = Pide a `T` que se compare
+  Comparar los dos argumentos = Está pedido · necesita → tipo/comparar
+  Mostrar el primero = No está pedido · necesita → tipo/mostrar
+El tipo con el que se usa = `Carta`
+  Saber compararse = Lo tiene y lo declara
+  Saber mostrarse = No lo tiene
+Los seis lenguajes = 6 quejas
+  C++ sin restricciones = Se ha parado al usarla · Lo que pide a `T`: Nada · Lo que ocupa el error: 7 líneas
+    C++ sin restricciones, línea 1 = `template <typename T>`
+    C++ sin restricciones, línea 2 = `T mayor(T a, T b) {`
+    C++ sin restricciones, línea 3 = `if (a > b) return a;` · necesita → funcion/comparar
+    C++ sin restricciones, línea 4 = `if (b > a) return b;` · necesita → funcion/comparar
+    C++ sin restricciones, línea 5 = `a.mostrar();` · necesita → funcion/mostrar
+    C++ sin restricciones, línea 6 = `return a;`
+    C++ sin restricciones, línea 7 = `}`
+    C++ sin restricciones, la línea que la usa = `mayor(Carta{7}, Carta{7})` · necesita → tipo
+    La queja de C++ sin restricciones = «error: 'struct Carta' has no member named 'mostrar'» · Todo lo que escribe: 7 líneas · Lo que falta: `mostrar` · apunta → franjas/cpp/linea-5
+  C++ con conceptos = Se ha parado al usarla · Lo que pide a `T`: `Comparable` · Lo que ocupa el error: 7 líneas
+    C++ con conceptos, línea 1 = `template <Comparable T>`
+    C++ con conceptos, línea 2 = `T mayor(T a, T b) {`
+    C++ con conceptos, línea 3 = `if (a > b) return a;` · necesita → funcion/comparar
+    C++ con conceptos, línea 4 = `if (b > a) return b;` · necesita → funcion/comparar
+    C++ con conceptos, línea 5 = `a.mostrar();` · necesita → funcion/mostrar
+    C++ con conceptos, línea 6 = `return a;`
+    C++ con conceptos, línea 7 = `}`
+    C++ con conceptos, la línea que la usa = `mayor(Carta{7}, Carta{7})` · necesita → tipo
+    La queja de C++ con conceptos = «error: 'struct Carta' has no member named 'mostrar'» · Todo lo que escribe: 7 líneas · Lo que falta: `mostrar` · apunta → franjas/conceptos/linea-5
+  Rust = Se ha parado al compilarla · Lo que pide a `T`: `PartialOrd` · Lo que ocupa el error: 18 líneas
+    Rust, línea 1 = `fn mayor<T: PartialOrd>(a: T, b: T) -> T {`
+    Rust, línea 2 = `if a > b { return a; }` · necesita → funcion/comparar
+    Rust, línea 3 = `if b > a { return b; }` · necesita → funcion/comparar
+    Rust, línea 4 = `a.mostrar();` · necesita → funcion/mostrar
+    Rust, línea 5 = `a`
+    Rust, línea 6 = `}`
+    La queja de `rustc` = «error\[E0599\]: no method named `mostrar` found for type parameter `T` in the current scope» · Todo lo que escribe: 18 líneas · Lo que falta: `mostrar` · apunta → franjas/rust/linea-4
+  Java = Se ha parado al compilarla · Lo que pide a `T`: `Comparable` · Lo que ocupa el error: 8 líneas
+    Java, línea 1 = `static <T extends Comparable<T>> T mayor(T a, T b) {`
+    Java, línea 2 = `if (a.compareTo(b) > 0) return a;` · necesita → funcion/comparar
+    Java, línea 3 = `if (b.compareTo(a) > 0) return b;` · necesita → funcion/comparar
+    Java, línea 4 = `a.mostrar();` · necesita → funcion/mostrar
+    Java, línea 5 = `return a;`
+    Java, línea 6 = `}`
+    La queja de `javac` = «error: cannot find symbol … symbol: method mostrar()» · Todo lo que escribe: 8 líneas · Lo que falta: `mostrar` · apunta → franjas/java/linea-4
+  TypeScript = Se ha parado al compilarla · Lo que pide a `T`: `Comparable` · Lo que ocupa el error: 1 línea
+    TypeScript, línea 1 = `function mayor<T extends Comparable<T>>(a: T, b: T): T {`
+    TypeScript, línea 2 = `if (a.comparar(b) > 0) return a;` · necesita → funcion/comparar
+    TypeScript, línea 3 = `if (b.comparar(a) > 0) return b;` · necesita → funcion/comparar
+    TypeScript, línea 4 = `a.mostrar();` · necesita → funcion/mostrar
+    TypeScript, línea 5 = `return a;`
+    TypeScript, línea 6 = `}`
+    La queja de `tsc` = «error TS2339: Property 'mostrar' does not exist on type 'T'» · Todo lo que escribe: 1 línea · Lo que falta: `mostrar` · apunta → franjas/typescript/linea-4
+  Python = Se ha parado al ejecutarla · Lo que pide a `T`: Nada · Lo que ocupa el error: 8 líneas
+    Python, línea 1 = `def mayor(a, b):`
+    Python, línea 2 = `if a > b: return a` · necesita → funcion/comparar
+    Python, línea 3 = `if b > a: return b` · necesita → funcion/comparar
+    Python, línea 4 = `a.mostrar()` · necesita → funcion/mostrar
+    Python, línea 5 = `return a`
+    Python, la línea que la usa = `mayor(Carta(7), Carta(7))` · necesita → tipo
+    La queja de Python = «AttributeError: 'Carta' object has no attribute 'mostrar'» · Todo lo que escribe: 8 líneas · Lo que falta: `mostrar` · apunta → franjas/python/linea-4
+
+La función `mayor`: Recibe dos cosas del mismo tipo, `T`, y devuelve la mayor. Si empatan, muestra la primera y la devuelve.
+Comparar los dos argumentos: Lo hace siempre, y a veces dos veces. La función lo dice en su cabecera.
+Mostrar el primero: Solo lo hace si empatan. La función lo usa y no lo dice en su cabecera.
+El tipo con el que se usa: La función se usa con dos cartas que empatan.
+Saber compararse: Sirve en todos los lenguajes.
+Saber mostrarse: Quien lo necesite se quejará, antes o después.
+Los seis lenguajes: La misma función y el mismo uso. Cada tira pasa por los cuatro momentos y se corta donde se queja.
+C++ sin restricciones: Gana que la función sirve para cualquier tipo que tenga lo que usa, sin declarar nada. Paga que nadie la comprueba hasta que se usa, y que el error señala dentro de una función que quizá no has escrito tú.
+C++ sin restricciones, línea 1: No necesita nada de `T`.
+C++ sin restricciones, línea 2: No necesita nada de `T`.
+C++ sin restricciones, línea 3: Necesita que `T` tenga `>`.
+C++ sin restricciones, línea 4: Necesita que `T` tenga `>`.
+C++ sin restricciones, línea 5: Necesita que `T` tenga `mostrar`.
+C++ sin restricciones, línea 6: No necesita nada de `T`.
+C++ sin restricciones, línea 7: No necesita nada de `T`.
+C++ sin restricciones, la línea que la usa: Aquí se sabe por fin qué es `T`: `Carta`.
+La queja de C++ sin restricciones: Señala dentro de la función.
+C++ con conceptos: Gana que el error señala tu línea si el concepto pide todo lo que se usa. Paga que GCC no comprueba que lo pida.
+C++ con conceptos, línea 1: Aquí está escrito lo que se pide a `T`: `Comparable`.
+C++ con conceptos, línea 2: No necesita nada de `T`.
+C++ con conceptos, línea 3: Necesita que `T` tenga `>`.
+C++ con conceptos, línea 4: Necesita que `T` tenga `>`.
+C++ con conceptos, línea 5: Necesita que `T` tenga `mostrar`.
+C++ con conceptos, línea 6: No necesita nada de `T`.
+C++ con conceptos, línea 7: No necesita nada de `T`.
+C++ con conceptos, la línea que la usa: Aquí se sabe por fin qué es `T`: `Carta`.
+La queja de C++ con conceptos: Señala dentro de la función.
+Rust: Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que cada tipo tiene que decir con un `impl` que lo cumple.
+Rust, línea 1: Aquí está escrito lo que se pide a `T`: `PartialOrd`.
+Rust, línea 2: Necesita que `T` tenga `>`.
+Rust, línea 3: Necesita que `T` tenga `>`.
+Rust, línea 4: Necesita que `T` tenga `mostrar`.
+Rust, línea 5: No necesita nada de `T`.
+Rust, línea 6: No necesita nada de `T`.
+La queja de `rustc`: Señala dentro de la función.
+Java: Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que el `implements` va escrito en la propia clase.
+Java, línea 1: Aquí está escrito lo que se pide a `T`: `Comparable`.
+Java, línea 2: Necesita que `T` tenga `compareTo`.
+Java, línea 3: Necesita que `T` tenga `compareTo`.
+Java, línea 4: Necesita que `T` tenga `mostrar`.
+Java, línea 5: No necesita nada de `T`.
+Java, línea 6: No necesita nada de `T`.
+La queja de `javac`: Señala dentro de la función.
+TypeScript: Gana que se entera antes de que nadie la use y que al tipo le basta con tener los métodos. Paga que la comprobación se acaba al compilar: Node quita los tipos y ejecuta lo que queda.
+TypeScript, línea 1: Aquí está escrito lo que se pide a `T`: `Comparable`.
+TypeScript, línea 2: Necesita que `T` tenga `comparar`.
+TypeScript, línea 3: Necesita que `T` tenga `comparar`.
+TypeScript, línea 4: Necesita que `T` tenga `mostrar`.
+TypeScript, línea 5: No necesita nada de `T`.
+TypeScript, línea 6: No necesita nada de `T`.
+La queja de `tsc`: Señala dentro de la función.
+Python: Gana que no hay nada que pedir ni que declarar. Paga que solo se entera si la línea llega a ejecutarse.
+Python, línea 1: No necesita nada de `T`.
+Python, línea 2: Necesita que `T` tenga `>`.
+Python, línea 3: Necesita que `T` tenga `>`.
+Python, línea 4: Necesita que `T` tenga `mostrar`.
+Python, línea 5: No necesita nada de `T`.
+Python, la línea que la usa: Aquí se sabe por fin qué es `T`: `Carta`.
+La queja de Python: Señala dentro de la función.
+
+La función `mayor` = Pide a `T` que se compare y se muestre
+  Comparar los dos argumentos = Está pedido · necesita → tipo/comparar
+  Mostrar el primero = Está pedido · necesita → tipo/mostrar
+El tipo con el que se usa = `Sello`
+  Saber compararse = Lo tiene y lo declara
+  Saber mostrarse = Lo tiene sin declararlo
+Los seis lenguajes = 2 quejas
+  C++ sin restricciones = Ha llegado al final · Lo que pide a `T`: Nada · Escribe: 9
+    C++ sin restricciones, línea 1 = `template <typename T>`
+    C++ sin restricciones, línea 2 = `T mayor(T a, T b) {`
+    C++ sin restricciones, línea 3 = `if (a > b) return a;` · necesita → funcion/comparar
+    C++ sin restricciones, línea 4 = `if (b > a) return b;` · necesita → funcion/comparar
+    C++ sin restricciones, línea 5 = `a.mostrar();` · necesita → funcion/mostrar
+    C++ sin restricciones, línea 6 = `return a;`
+    C++ sin restricciones, línea 7 = `}`
+    C++ sin restricciones, la línea que la usa = `mayor(Sello{7}, Sello{9})` · necesita → tipo
+  C++ con conceptos = Ha llegado al final · Lo que pide a `T`: `Comparable` y `Mostrable` · Escribe: 9
+    C++ con conceptos, línea 1 = `template <typename T> requires Comparable<T> && Mostrable<T>`
+    C++ con conceptos, línea 2 = `T mayor(T a, T b) {`
+    C++ con conceptos, línea 3 = `if (a > b) return a;` · necesita → funcion/comparar
+    C++ con conceptos, línea 4 = `if (b > a) return b;` · necesita → funcion/comparar
+    C++ con conceptos, línea 5 = `a.mostrar();` · necesita → funcion/mostrar
+    C++ con conceptos, línea 6 = `return a;`
+    C++ con conceptos, línea 7 = `}`
+    C++ con conceptos, la línea que la usa = `mayor(Sello{7}, Sello{9})` · necesita → tipo
+  Rust = Se ha parado al usarla · Lo que pide a `T`: `PartialOrd` y `Mostrable` · Lo que ocupa el error: 25 líneas
+    Rust, línea 1 = `fn mayor<T: PartialOrd + Mostrable>(a: T, b: T) -> T {`
+    Rust, línea 2 = `if a > b { return a; }` · necesita → funcion/comparar
+    Rust, línea 3 = `if b > a { return b; }` · necesita → funcion/comparar
+    Rust, línea 4 = `a.mostrar();` · necesita → funcion/mostrar
+    Rust, línea 5 = `a`
+    Rust, línea 6 = `}`
+    Rust, la línea que la usa = `mayor(Sello { n: 7 }, Sello { n: 9 })` · necesita → tipo
+    La queja de `rustc` = «error\[E0277\]: the trait bound `Sello: Mostrable` is not satisfied» · Todo lo que escribe: 25 líneas · Lo que falta: `mostrar` · apunta → franjas/rust/llamada
+  Java = Se ha parado al usarla · Lo que pide a `T`: `Comparable` y `Mostrable` · Lo que ocupa el error: 11 líneas
+    Java, línea 1 = `static <T extends Comparable<T> & Mostrable> T mayor(T a, T b) {`
+    Java, línea 2 = `if (a.compareTo(b) > 0) return a;` · necesita → funcion/comparar
+    Java, línea 3 = `if (b.compareTo(a) > 0) return b;` · necesita → funcion/comparar
+    Java, línea 4 = `a.mostrar();` · necesita → funcion/mostrar
+    Java, línea 5 = `return a;`
+    Java, línea 6 = `}`
+    Java, la línea que la usa = `mayor(new Sello(7), new Sello(9))` · necesita → tipo
+    La queja de `javac` = «error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds» · Todo lo que escribe: 11 líneas · Lo que falta: `mostrar` · apunta → franjas/java/llamada
+  TypeScript = Ha llegado al final · Lo que pide a `T`: `Comparable` y `Mostrable` · Escribe: 9
+    TypeScript, línea 1 = `function mayor<T extends Comparable<T> & Mostrable>(a: T, b: T): T {`
+    TypeScript, línea 2 = `if (a.comparar(b) > 0) return a;` · necesita → funcion/comparar
+    TypeScript, línea 3 = `if (b.comparar(a) > 0) return b;` · necesita → funcion/comparar
+    TypeScript, línea 4 = `a.mostrar();` · necesita → funcion/mostrar
+    TypeScript, línea 5 = `return a;`
+    TypeScript, línea 6 = `}`
+    TypeScript, la línea que la usa = `mayor(new Sello(7), new Sello(9))` · necesita → tipo
+  Python = Ha llegado al final · Lo que pide a `T`: Nada · Escribe: 9
+    Python, línea 1 = `def mayor(a, b):`
+    Python, línea 2 = `if a > b: return a` · necesita → funcion/comparar
+    Python, línea 3 = `if b > a: return b` · necesita → funcion/comparar
+    Python, línea 4 = `a.mostrar()` · necesita → funcion/mostrar
+    Python, línea 5 = `return a`
+    Python, la línea que la usa = `mayor(Sello(7), Sello(9))` · necesita → tipo
+
+La función `mayor`: Recibe dos cosas del mismo tipo, `T`, y devuelve la mayor. Si empatan, muestra la primera y la devuelve.
+Comparar los dos argumentos: Lo hace siempre, y a veces dos veces. La función lo dice en su cabecera.
+Mostrar el primero: Solo lo hace si empatan. La función lo dice en su cabecera.
+El tipo con el que se usa: La función se usa con dos sellos distintos.
+Saber compararse: Sirve en todos los lenguajes.
+Saber mostrarse: El método está escrito, pero ningún `impl` ni `implements` dice que sea `Mostrable`.
+Los seis lenguajes: La misma función y el mismo uso. Cada tira pasa por los cuatro momentos y se corta donde se queja.
+C++ sin restricciones: Gana que la función sirve para cualquier tipo que tenga lo que usa, sin declarar nada. Paga que nadie la comprueba hasta que se usa, y que el error señala dentro de una función que quizá no has escrito tú.
+C++ sin restricciones, línea 1: No necesita nada de `T`.
+C++ sin restricciones, línea 2: No necesita nada de `T`.
+C++ sin restricciones, línea 3: Necesita que `T` tenga `>`.
+C++ sin restricciones, línea 4: Necesita que `T` tenga `>`.
+C++ sin restricciones, línea 5: Necesita que `T` tenga `mostrar`.
+C++ sin restricciones, línea 6: No necesita nada de `T`.
+C++ sin restricciones, línea 7: No necesita nada de `T`.
+C++ sin restricciones, la línea que la usa: Aquí se sabe por fin qué es `T`: `Sello`.
+C++ con conceptos: Gana que el error señala tu línea si el concepto pide todo lo que se usa. Paga que GCC no comprueba que lo pida.
+C++ con conceptos, línea 1: Aquí está escrito lo que se pide a `T`: `Comparable` y `Mostrable`.
+C++ con conceptos, línea 2: No necesita nada de `T`.
+C++ con conceptos, línea 3: Necesita que `T` tenga `>`.
+C++ con conceptos, línea 4: Necesita que `T` tenga `>`.
+C++ con conceptos, línea 5: Necesita que `T` tenga `mostrar`.
+C++ con conceptos, línea 6: No necesita nada de `T`.
+C++ con conceptos, línea 7: No necesita nada de `T`.
+C++ con conceptos, la línea que la usa: Aquí se sabe por fin qué es `T`: `Sello`.
+Rust: Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que cada tipo tiene que decir con un `impl` que lo cumple.
+Rust, línea 1: Aquí está escrito lo que se pide a `T`: `PartialOrd` y `Mostrable`.
+Rust, línea 2: Necesita que `T` tenga `>`.
+Rust, línea 3: Necesita que `T` tenga `>`.
+Rust, línea 4: Necesita que `T` tenga `mostrar`.
+Rust, línea 5: No necesita nada de `T`.
+Rust, línea 6: No necesita nada de `T`.
+Rust, la línea que la usa: Aquí se sabe por fin qué es `T`: `Sello`.
+La queja de `rustc`: Señala a quien usa la función, que es quien puede arreglarlo.
+Java: Gana que, si la función compila, sirve para cualquier tipo que cumpla lo pedido. Paga que hay que pedirlo todo, y que el `implements` va escrito en la propia clase.
+Java, línea 1: Aquí está escrito lo que se pide a `T`: `Comparable` y `Mostrable`.
+Java, línea 2: Necesita que `T` tenga `compareTo`.
+Java, línea 3: Necesita que `T` tenga `compareTo`.
+Java, línea 4: Necesita que `T` tenga `mostrar`.
+Java, línea 5: No necesita nada de `T`.
+Java, línea 6: No necesita nada de `T`.
+Java, la línea que la usa: Aquí se sabe por fin qué es `T`: `Sello`.
+La queja de `javac`: Señala a quien usa la función, que es quien puede arreglarlo.
+TypeScript: Gana que se entera antes de que nadie la use y que al tipo le basta con tener los métodos. Paga que la comprobación se acaba al compilar: Node quita los tipos y ejecuta lo que queda.
+TypeScript, línea 1: Aquí está escrito lo que se pide a `T`: `Comparable` y `Mostrable`.
+TypeScript, línea 2: Necesita que `T` tenga `comparar`.
+TypeScript, línea 3: Necesita que `T` tenga `comparar`.
+TypeScript, línea 4: Necesita que `T` tenga `mostrar`.
+TypeScript, línea 5: No necesita nada de `T`.
+TypeScript, línea 6: No necesita nada de `T`.
+TypeScript, la línea que la usa: Aquí se sabe por fin qué es `T`: `Sello`.
+Python: Gana que no hay nada que pedir ni que declarar. Paga que solo se entera si la línea llega a ejecutarse.
+Python, línea 1: No necesita nada de `T`.
+Python, línea 2: Necesita que `T` tenga `>`.
+Python, línea 3: Necesita que `T` tenga `>`.
+Python, línea 4: Necesita que `T` tenga `mostrar`.
+Python, línea 5: No necesita nada de `T`.
+Python, la línea que la usa: Aquí se sabe por fin qué es `T`: `Sello`.

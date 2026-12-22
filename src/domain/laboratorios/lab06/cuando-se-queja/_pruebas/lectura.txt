@@ -1,0 +1,241 @@
+# Cuándo se queja cada uno
+Una función genérica usa algo que no ha pedido. La misma función, en C++ sin restricciones y con conceptos, en Rust, en Java, en TypeScript y en Python, pasa por cuatro momentos: escribirla, compilarla, usarla y ejecutarla. Cada lenguaje se entera en uno distinto y señala una línea distinta.
++ En qué momento se queja cada lenguaje, qué líneas señala y qué escribe el programa si llega al final. Está comprobado en los 192 casos que se pueden preparar aquí.
++ El primer error de cada caso, copiado de lo que escribieron GCC 15.2, `rustc` 1.98.1, `javac` 21, `tsc` 6.0.3 y Python 3.14, y cuántas líneas ocupa todo lo que dijeron.
++ La diferencia entre tener un método y declarar que se cumple una interfaz o un rasgo.
+- El editor avisa mientras escribes, porque va comprobando el código por detrás. Aquí ese aviso cuenta como del momento de compilar.
+- Hay comprobadores de tipos para Python que se ejecutan aparte. El intérprete no mira las anotaciones.
+- Con un `any` en TypeScript o una conversión en Java se puede esquivar lo que aquí se comprueba, y entonces el fallo aparece al ejecutar.
+- Una plantilla de C++ también se queja al compilarla si el error no depende de `T`, como un nombre suelto que no existe.
+
+## el-fallo-escondido: El fallo escondido
+La función devuelve el mayor de los dos y, si empatan, lo muestra. A `T` solo le pide que se compare: ahí está el fallo. Después se usa con dos cartas distintas, que se comparan y no saben mostrarse. Mira dónde se corta cada tira.
+
+¿Cuántos de los seis avisan antes de que nadie use la función?
+  ( ) Ninguno
+  ( ) Uno
+  (x) Tres
+  ( ) Los seis
+Avisan Rust, Java y TypeScript: comparan lo que la función hace con lo que ha pedido, sin esperar a que alguien la use. C++ sin restricciones y C++ con conceptos se quejan al usarla con una carta, y señalan dentro de la función. El concepto no ayuda, porque pide menos de lo que se usa y GCC no lo comprueba. Python llega al final y escribe un 9. El fallo sigue ahí, esperando a que dos cartas empaten.
+
+1. Se escribe la función en los seis lenguajes
+   La función ya está escrita en los seis lenguajes. Devuelve el mayor de los dos y, si empatan, lo muestra. Pide a `T` que se compare, y se calla que también lo muestra. Python y la plantilla sin restricciones no piden nada.
+2. GCC compila la plantilla sin restricciones
+   GCC lee la plantilla sin restricciones. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+3. GCC compila la plantilla con conceptos
+   GCC lee la plantilla con conceptos. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`. No avisa de que `mostrar` se usa sin pedirlo.
+4. `rustc` compila la función de Rust
+   `rustc` no acepta la función de Rust: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error\[E0599\]: no method named `mostrar` found for type parameter `T` in the current scope».
+5. `javac` compila la función de Java
+   `javac` no acepta la función de Java: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error: cannot find symbol … symbol: method mostrar()».
+6. `tsc` compila la función de TypeScript
+   `tsc` no acepta la función de TypeScript: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error TS2339: Property 'mostrar' does not exist on type 'T'».
+7. Python compila la función de Python
+   Python traduce la función a bytecode. Solo mira que esté bien escrita.
+8. Se usa la plantilla sin restricciones con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. Estos dos no empatan y esa línea no se ejecutaría, pero tiene que compilar igual. Dice «error: 'struct Carta' has no member named 'mostrar'».
+9. Se usa la plantilla con conceptos con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. `Carta` cumplía `Comparable`, que era todo lo que se pedía. Estos dos no empatan y esa línea no se ejecutaría, pero tiene que compilar igual. Dice «error: 'struct Carta' has no member named 'mostrar'».
+10. Se usa la función de Python con `Carta`
+   Python no mira con qué se usa la función hasta que la ejecuta.
+11. Se ejecuta la función de Python
+   Se ejecuta la función de Python y sale un 9. A `Carta` le falta `mostrar`, pero no han empatado y esa línea no se ha ejecutado.
+   Al final no se cumple: quien comprueba lo que se pide señala la llamada y no la función.
+
+## solo-si-empatan: Solo si empatan
+La misma función con el mismo fallo. En la primera historia las dos cartas son distintas; en la segunda empatan, y la función llega a la línea que muestra.
+
+¿A quién le cambia algo que las cartas empaten?
+  ( ) A ninguno
+  (x) Solo a Python
+  ( ) A Python y a las dos versiones de C++
+  ( ) A los seis
+Python escribe un 9 con las distintas y se para con las que empatan: «AttributeError: 'Carta' object has no attribute 'mostrar'». Los demás dicen lo mismo en las dos historias, porque se quejan antes de saber qué valores van a llegar. C++ compila la copia entera, también la línea que esta vez no se iba a ejecutar. En Python, para encontrar este fallo hace falta una prueba en la que empaten dos cartas.
+
+[Dos cartas distintas]
+1. Se escribe la función en los seis lenguajes
+   La función ya está escrita en los seis lenguajes. Devuelve el mayor de los dos y, si empatan, lo muestra. Pide a `T` que se compare, y se calla que también lo muestra. Python y la plantilla sin restricciones no piden nada.
+2. GCC compila la plantilla sin restricciones
+   GCC lee la plantilla sin restricciones. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+3. GCC compila la plantilla con conceptos
+   GCC lee la plantilla con conceptos. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`. No avisa de que `mostrar` se usa sin pedirlo.
+4. `rustc` compila la función de Rust
+   `rustc` no acepta la función de Rust: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error\[E0599\]: no method named `mostrar` found for type parameter `T` in the current scope».
+5. `javac` compila la función de Java
+   `javac` no acepta la función de Java: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error: cannot find symbol … symbol: method mostrar()».
+6. `tsc` compila la función de TypeScript
+   `tsc` no acepta la función de TypeScript: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error TS2339: Property 'mostrar' does not exist on type 'T'».
+7. Python compila la función de Python
+   Python traduce la función a bytecode. Solo mira que esté bien escrita.
+8. Se usa la plantilla sin restricciones con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. Estos dos no empatan y esa línea no se ejecutaría, pero tiene que compilar igual. Dice «error: 'struct Carta' has no member named 'mostrar'».
+9. Se usa la plantilla con conceptos con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. `Carta` cumplía `Comparable`, que era todo lo que se pedía. Estos dos no empatan y esa línea no se ejecutaría, pero tiene que compilar igual. Dice «error: 'struct Carta' has no member named 'mostrar'».
+10. Se usa la función de Python con `Carta`
+   Python no mira con qué se usa la función hasta que la ejecuta.
+11. Se ejecuta la función de Python
+   Se ejecuta la función de Python y sale un 9. A `Carta` le falta `mostrar`, pero no han empatado y esa línea no se ha ejecutado.
+   Al final no se cumple: quien comprueba lo que se pide señala la llamada y no la función.
+[Dos cartas que empatan]
+1. Se escribe la función en los seis lenguajes
+   La función ya está escrita en los seis lenguajes. Devuelve el mayor de los dos y, si empatan, lo muestra. Pide a `T` que se compare, y se calla que también lo muestra. Python y la plantilla sin restricciones no piden nada.
+2. GCC compila la plantilla sin restricciones
+   GCC lee la plantilla sin restricciones. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+3. GCC compila la plantilla con conceptos
+   GCC lee la plantilla con conceptos. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`. No avisa de que `mostrar` se usa sin pedirlo.
+4. `rustc` compila la función de Rust
+   `rustc` no acepta la función de Rust: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error\[E0599\]: no method named `mostrar` found for type parameter `T` in the current scope».
+5. `javac` compila la función de Java
+   `javac` no acepta la función de Java: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error: cannot find symbol … symbol: method mostrar()».
+6. `tsc` compila la función de TypeScript
+   `tsc` no acepta la función de TypeScript: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error TS2339: Property 'mostrar' does not exist on type 'T'».
+7. Python compila la función de Python
+   Python traduce la función a bytecode. Solo mira que esté bien escrita.
+8. Se usa la plantilla sin restricciones con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. Dice «error: 'struct Carta' has no member named 'mostrar'».
+9. Se usa la plantilla con conceptos con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. `Carta` cumplía `Comparable`, que era todo lo que se pedía. Dice «error: 'struct Carta' has no member named 'mostrar'».
+10. Se usa la función de Python con `Carta`
+   Python no mira con qué se usa la función hasta que la ejecuta.
+11. Se ejecuta la función de Python
+   Han empatado, y Python llega a `a.mostrar()`. `Carta` no tiene ningún `mostrar`. Dice «AttributeError: 'Carta' object has no attribute 'mostrar'».
+   Al final no se cumple: quien comprueba lo que se pide señala la llamada y no la función.
+
+## pedir-lo-que-se-usa: Pedir lo que se usa
+En la primera historia, la función pide que `T` se compare y se calla que también lo muestra. En la segunda pide las dos cosas. En las dos se usa con una carta, que no sabe mostrarse. Mira qué línea señala cada queja.
+
+¿Qué señalan los lenguajes en los que se puede pedir, cuando la función pide todo lo que usa?
+  ( ) La línea de dentro que muestra
+  (x) La línea que usa la función
+  ( ) Nada: ya compila
+Señalan la línea que la usa: quien ha elegido una carta es quien puede arreglarlo. Antes, C++ con conceptos, Rust, Java y TypeScript señalaban dentro de la función. El mensaje no es más corto: en C++ con conceptos pasa de 7 líneas a 20, porque GCC cuenta qué concepto falla y por qué. Lo que mejora es a quién señala. La plantilla sin restricciones no puede pedir nada y sigue señalando dentro. Python tampoco pide, y con dos cartas distintas ni se entera. A cambio, ahora la función no sirve para ninguna carta, ni siquiera para las que nunca empatan.
+
+[Pide comparar]
+1. Se escribe la función en los seis lenguajes
+   La función ya está escrita en los seis lenguajes. Devuelve el mayor de los dos y, si empatan, lo muestra. Pide a `T` que se compare, y se calla que también lo muestra. Python y la plantilla sin restricciones no piden nada.
+2. GCC compila la plantilla sin restricciones
+   GCC lee la plantilla sin restricciones. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+3. GCC compila la plantilla con conceptos
+   GCC lee la plantilla con conceptos. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`. No avisa de que `mostrar` se usa sin pedirlo.
+4. `rustc` compila la función de Rust
+   `rustc` no acepta la función de Rust: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error\[E0599\]: no method named `mostrar` found for type parameter `T` in the current scope».
+5. `javac` compila la función de Java
+   `javac` no acepta la función de Java: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error: cannot find symbol … symbol: method mostrar()».
+6. `tsc` compila la función de TypeScript
+   `tsc` no acepta la función de TypeScript: usa `mostrar` sin haberlo pedido. Señala `a.mostrar();`, y todavía no la ha usado nadie. Dice «error TS2339: Property 'mostrar' does not exist on type 'T'».
+7. Python compila la función de Python
+   Python traduce la función a bytecode. Solo mira que esté bien escrita.
+8. Se usa la plantilla sin restricciones con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. Estos dos no empatan y esa línea no se ejecutaría, pero tiene que compilar igual. Dice «error: 'struct Carta' has no member named 'mostrar'».
+9. Se usa la plantilla con conceptos con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. `Carta` cumplía `Comparable`, que era todo lo que se pedía. Estos dos no empatan y esa línea no se ejecutaría, pero tiene que compilar igual. Dice «error: 'struct Carta' has no member named 'mostrar'».
+10. Se usa la función de Python con `Carta`
+   Python no mira con qué se usa la función hasta que la ejecuta.
+11. Se ejecuta la función de Python
+   Se ejecuta la función de Python y sale un 9. A `Carta` le falta `mostrar`, pero no han empatado y esa línea no se ha ejecutado.
+   Al final no se cumple: quien comprueba lo que se pide señala la llamada y no la función.
+[Pide comparar y mostrar]
+1. Se escribe la función en los seis lenguajes
+   La función ya está escrita en los seis lenguajes. Devuelve el mayor de los dos y, si empatan, lo muestra. Pide a `T` que se compare y se muestre, las dos cosas que usa. Python y la plantilla sin restricciones no piden nada.
+2. GCC compila la plantilla sin restricciones
+   GCC lee la plantilla sin restricciones. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+3. GCC compila la plantilla con conceptos
+   GCC lee la plantilla con conceptos. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+4. `rustc` compila la función de Rust
+   `rustc` repasa la función de Rust. Todo lo que hace con `T` está pedido, así que la acepta sin saber quién la va a usar.
+5. `javac` compila la función de Java
+   `javac` repasa la función de Java. Todo lo que hace con `T` está pedido, así que la acepta sin saber quién la va a usar.
+6. `tsc` compila la función de TypeScript
+   `tsc` repasa la función de TypeScript. Todo lo que hace con `T` está pedido, así que la acepta sin saber quién la va a usar.
+7. Python compila la función de Python
+   Python traduce la función a bytecode. Solo mira que esté bien escrita.
+8. Se usa la plantilla sin restricciones con `Carta`
+   GCC hace una copia de la función con `Carta` en el sitio de `T` y al compilarla no encuentra `mostrar`. Señala `a.mostrar();`, dentro de la función. Estos dos no empatan y esa línea no se ejecutaría, pero tiene que compilar igual. Dice «error: 'struct Carta' has no member named 'mostrar'».
+9. Se usa la plantilla con conceptos con `Carta`
+   `Carta` no tiene `mostrar`, y la función lo pide. GCC no entra en la función: señala la línea que la usa, `mayor(Carta{7}, Carta{9})`. Dice «error: no matching function for call to 'mayor(Carta, Carta)' … the required expression 'a.mostrar()' is invalid».
+10. Se usa la función de Rust con `Carta`
+   `Carta` no es `Mostrable`. `rustc` no entra en la función: señala la línea que la usa, `mayor(Carta { n: 7 }, Carta { n: 9 })`. Dice «error\[E0277\]: the trait bound `Carta: Mostrable` is not satisfied».
+11. Se usa la función de Java con `Carta`
+   `Carta` no es `Mostrable`. `javac` no entra en la función: señala la línea que la usa, `mayor(new Carta(7), new Carta(9))`. Dice «error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds».
+12. Se usa la función de TypeScript con `Carta`
+   `Carta` no tiene `mostrar`, y la función lo pide. `tsc` no entra en la función: señala la línea que la usa, `mayor(new Carta(7), new Carta(9))`. Dice «error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Comparable<Carta> & Mostrable'».
+13. Se usa la función de Python con `Carta`
+   Python no mira con qué se usa la función hasta que la ejecuta.
+14. Se ejecuta la función de Python
+   Se ejecuta la función de Python y sale un 9. A `Carta` le falta `mostrar`, pero no han empatado y esa línea no se ha ejecutado.
+
+## tenerlo-o-declararlo: Tenerlo o declararlo
+La función pide las dos cosas que usa. Los sellos se comparan y tienen su método `mostrar`, pero en ningún sitio pone que un sello sea `Mostrable`.
+
+¿Quién acepta los sellos?
+  ( ) Solo Python
+  ( ) Python y TypeScript
+  (x) Python, TypeScript y las dos versiones de C++
+  ( ) Los seis
+Los aceptan C++ sin restricciones, C++ con conceptos, TypeScript y Python: les basta con que el tipo tenga lo que se usa. Rust y Java quieren que alguien lo haya declarado, con un `impl` o un `implements`. Así ningún tipo cumple por casualidad, porque dos métodos pueden llamarse igual y hacer cosas distintas. Se paga al usar un tipo ajeno: en Rust puedes escribir el `impl` si el rasgo es tuyo; en Java, `implements` va en la clase, y si no es tuya tienes que envolverla.
+
+1. Se escribe la función en los seis lenguajes
+   La función ya está escrita en los seis lenguajes. Devuelve el mayor de los dos y, si empatan, lo muestra. Pide a `T` que se compare y se muestre, las dos cosas que usa. Python y la plantilla sin restricciones no piden nada.
+2. GCC compila la plantilla sin restricciones
+   GCC lee la plantilla sin restricciones. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+3. GCC compila la plantilla con conceptos
+   GCC lee la plantilla con conceptos. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+4. `rustc` compila la función de Rust
+   `rustc` repasa la función de Rust. Todo lo que hace con `T` está pedido, así que la acepta sin saber quién la va a usar.
+5. `javac` compila la función de Java
+   `javac` repasa la función de Java. Todo lo que hace con `T` está pedido, así que la acepta sin saber quién la va a usar.
+6. `tsc` compila la función de TypeScript
+   `tsc` repasa la función de TypeScript. Todo lo que hace con `T` está pedido, así que la acepta sin saber quién la va a usar.
+7. Python compila la función de Python
+   Python traduce la función a bytecode. Solo mira que esté bien escrita.
+8. Se usa la plantilla sin restricciones con `Sello`
+   GCC hace una copia de la función con `Sello` en el sitio de `T`, la compila y no echa nada en falta.
+9. Se usa la plantilla con conceptos con `Sello`
+   `Sello` cumple `Comparable` y `Mostrable`. GCC hace una copia de la función con `Sello` en el sitio de `T`, la compila y no echa nada en falta.
+10. Se usa la función de Rust con `Sello`
+   `Sello` tiene `mostrar`, pero en ningún sitio pone que sea `Mostrable`. `rustc` no entra en la función: señala la línea que la usa, `mayor(Sello { n: 7 }, Sello { n: 7 })`. Dice «error\[E0277\]: the trait bound `Sello: Mostrable` is not satisfied».
+11. Se usa la función de Java con `Sello`
+   `Sello` tiene `mostrar`, pero en ningún sitio pone que sea `Mostrable`. `javac` no entra en la función: señala la línea que la usa, `mayor(new Sello(7), new Sello(7))`. Dice «error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds».
+12. Se usa la función de TypeScript con `Sello`
+   `tsc` mira si `Sello` tiene `comparar` y `mostrar`. Los tiene, y le basta: nadie ha tenido que declararlo.
+13. Se usa la función de Python con `Sello`
+   Python no mira con qué se usa la función hasta que la ejecuta.
+14. Se ejecuta la plantilla sin restricciones
+   Se ejecuta la plantilla sin restricciones. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.
+15. Se ejecuta la plantilla con conceptos
+   Se ejecuta la plantilla con conceptos. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.
+16. Se ejecuta la función de TypeScript
+   Se ejecuta la función de TypeScript. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.
+17. Se ejecuta la función de Python
+   Se ejecuta la función de Python. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.
+
+## libre: Mesa libre
+Cambia lo que pide la función, el tipo con el que se usa y si empatan. Busca un caso en el que se quejen los seis, y otro en el que no se queje nadie.
+
+1. Se escribe la función en los seis lenguajes
+   La función ya está escrita en los seis lenguajes. Devuelve el mayor de los dos y, si empatan, lo muestra. En ninguno dice qué le hace falta a `T`.
+2. GCC compila la plantilla sin restricciones
+   GCC lee la plantilla sin restricciones. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+3. GCC compila la plantilla con conceptos
+   GCC lee la plantilla con conceptos. Deja `>` y `mostrar` para cuando alguien la use, porque dependen de lo que sea `T`.
+4. `rustc` compila la función de Rust
+   `rustc` no acepta la función de Rust: usa `>` y `mostrar` sin haberlo pedido. Señala `if a > b { return a; }`, `if b > a { return b; }` y `a.mostrar();`, y todavía no la ha usado nadie. Dice «error\[E0369\]: binary operation `>` cannot be applied to type `T`».
+5. `javac` compila la función de Java
+   `javac` no acepta la función de Java: usa `compareTo` y `mostrar` sin haberlo pedido. Señala `if (a.compareTo(b) > 0) return a;`, `if (b.compareTo(a) > 0) return b;` y `a.mostrar();`, y todavía no la ha usado nadie. Dice «error: cannot find symbol … symbol: method compareTo(T)».
+6. `tsc` compila la función de TypeScript
+   `tsc` no acepta la función de TypeScript: usa `comparar` y `mostrar` sin haberlo pedido. Señala `if (a.comparar(b) > 0) return a;`, `if (b.comparar(a) > 0) return b;` y `a.mostrar();`, y todavía no la ha usado nadie. Dice «error TS2339: Property 'comparar' does not exist on type 'T'».
+7. Python compila la función de Python
+   Python traduce la función a bytecode. Solo mira que esté bien escrita.
+8. Se usa la plantilla sin restricciones con `Moneda`
+   GCC hace una copia de la función con `Moneda` en el sitio de `T`, la compila y no echa nada en falta.
+9. Se usa la plantilla con conceptos con `Moneda`
+   GCC hace una copia de la función con `Moneda` en el sitio de `T`, la compila y no echa nada en falta.
+10. Se usa la función de Python con `Moneda`
+   Python no mira con qué se usa la función hasta que la ejecuta.
+11. Se ejecuta la plantilla sin restricciones
+   Se ejecuta la plantilla sin restricciones. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.
+12. Se ejecuta la plantilla con conceptos
+   Se ejecuta la plantilla con conceptos. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.
+13. Se ejecuta la función de Python
+   Se ejecuta la función de Python. Empatan: la función muestra un 7, y el programa escribe el resultado, otro 7.
+   Al final no se cumple: quien comprueba lo que se pide señala la llamada y no la función.

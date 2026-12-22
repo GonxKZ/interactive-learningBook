@@ -556,6 +556,25 @@ describe('las fichas', () => {
     expect(sinDocumento).toContain('Página oficial');
   });
 
+  it('el cajón de una obra añadida dice que no está descargada, y no ofrece ningún documento', async () => {
+    const id = '04-especificacion-2024-wg14-c23-n3220';
+    const libro = crearLibroDePrueba();
+    const obra = libro.biblioteca.recursos.get(id);
+    if (obra === undefined) throw new Error('Falta la obra de prueba');
+    const anadida = { edicion: 'borrador N3220', abierta: '2026-12-22', capitulos: [] };
+    const recursos = new Map([[id, { ...obra, archivo: null, anadida }]]);
+    const locals = {};
+    await banco.abrirAlcance(locals, '/', {
+      libro: { ...libro, biblioteca: { ...libro.biblioteca, recursos } },
+    });
+    const html = await dibujar('cajon/FichaDeObra', { locals, props: { id } });
+    expect(leido(html)).toContain(
+      'No está descargada: se consulta en su sitio. Edición: borrador N3220. La abrimos el 22 de diciembre de 2026.',
+    );
+    expect(html).toContain('Página oficial');
+    expect(html).not.toContain('/documentos/');
+  });
+
   it('la de una clase de afirmación dice qué se puede concluir y qué no', async () => {
     const html = await dibujar('fichas/FichaDeCategoria', { props: { categoria: 'observacion' } });
     expect(html).toContain('Observación medida');

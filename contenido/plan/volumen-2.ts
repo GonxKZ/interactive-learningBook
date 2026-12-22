@@ -2852,7 +2852,7 @@ const asignadoresMultinucleo = planificar({
     {
       id: 'un-cerrojo-para-todos',
       compromiso:
-        'Explicar por qué un asignador con un solo cerrojo deja de ir más rápido al añadir hilos, y medir que el `malloc` de glibc sí sigue ganando hasta 16 hilos en una prueba sencilla.',
+        'Explicar por qué un asignador con un solo cerrojo deja de ir más rápido al añadir hilos, y medir que el `malloc` de glibc sí sigue ganando hasta cuatro hilos en una prueba sencilla.',
     },
     {
       id: 'comparticion-falsa-en-el-asignador',
@@ -2934,7 +2934,6 @@ const asignadoresMultinucleo = planificar({
     '04-paper-2006-berger-diehard-2006',
     '04-paper-2019-powers-mesh-2019',
     '04-paper-2005-feng-vam-2005',
-    '04-paper-2002-berger-phd-2002',
     '04-especificacion-2026-gnu-glibc-memory-manual',
   ],
 });

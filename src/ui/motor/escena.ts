@@ -170,6 +170,8 @@ const esDe = (quien: string, { pieza, ejemplar }: Solido): boolean =>
 
 /** Segundos que tarda en entrar o en salir un letrero. */
 const LO_QUE_FUNDE = 0.18;
+/** Segundos en los que cualquier resorte ha llegado. */
+const DE_SOBRA = 10;
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
 
 /** Lo que una escena le pide a quien la pinta. */
@@ -191,12 +193,13 @@ export class Escena {
   /** Después de cada imagen en la que algo se ha movido. */
   alPintar: (() => void) | null = null;
   /**
-   * El navegador le ha quitado la tarjeta al motor, o la tarjeta no puede con él. El lienzo ya no está en la página:
-   * toca volver a la estampa. Esta escena no se puede volver a usar.
+   * Se ha quedado sin lienzo: otra ilustración se ha levantado y el motor es uno solo, el navegador le ha quitado la
+   * tarjeta, o la tarjeta no puede con él. Toca volver a la estampa. Esta escena ya está retirada.
    */
   alPerder: (() => void) | null = null;
   private readonly motor: Pintor;
   private niveles: NivelVivo[] = [];
+  private retirada = false;
   private readonly mandos: Record<Exclude<Mando, 'despiece' | 'corte' | 'gradosDeCorte'>, Movil> = {
     levanta: quieto(0),
     materia: quieto(0),
@@ -267,7 +270,13 @@ export class Escena {
     };
     const { width, height } = figura.getBoundingClientRect();
     this.medida = { ancho: Math.max(1, width), alto: Math.max(1, height) };
-    this.colocar(montaje, true);
+    try {
+      this.colocar(montaje, true);
+    } catch (error) {
+      // Los niveles de fuera pueden estar bien: lo suyo no se queda en la tarjeta.
+      for (const nivel of this.niveles) nivel.retirar();
+      throw error;
+    }
     this.situacion = this.situar();
   }
 
@@ -275,8 +284,9 @@ export class Escena {
 
   /** Lleva cada sólido a su sitio en el montaje nuevo. */
   poner(montaje: Montaje, como: 'moviendo' | 'de-golpe' = 'moviendo'): void {
+    if (this.retirada) return;
     this.colocar(montaje, como === 'de-golpe' || this.motor.sinMovimiento);
-    this.motor.pedir();
+    this.pedir();
   }
 
   /** Mueve los mandos hacia ahí, desde donde estén y con la velocidad que lleven. */
@@ -286,7 +296,7 @@ export class Escena {
       return;
     }
     for (const [movil, valor] of this.moviles(mandos)) movil.destino = valor;
-    this.motor.pedir();
+    this.pedir();
   }
 
   /** Pone los mandos ahí ahora mismo. */
@@ -296,7 +306,7 @@ export class Escena {
       movil.destino = valor;
       movil.velocidad = 0;
     }
-    this.motor.pedir();
+    this.pedir();
   }
 
   /** Dónde está ahora cada mando, y a dónde va. */
@@ -306,7 +316,7 @@ export class Escena {
 
   destacar(piezas: Iterable<string>): void {
     this.destacadas = new Set([...piezas].flatMap((quien) => this.elegidas(quien)));
-    this.motor.pedir();
+    this.pedir();
   }
 
   /** La aparta de su sitio, en unidades del montaje. Va con su peso: tarda un poco en llegar. */
@@ -359,7 +369,7 @@ export class Escena {
 
   /** Qué hay en un punto de la ventana. */
   piezaEn(x: number, y: number): Hallazgo | null {
-    const huella = this.motor.pisar(this, x, y);
+    const huella = this.retirada ? null : this.motor.pisar(this, x, y);
     if (huella === null) return null;
     const quien = this.quienes.get(huella.quien);
     if (quien === undefined) return null;
@@ -424,7 +434,7 @@ export class Escena {
 
   /** Una imagen acabada, ahora. Con `en`, cada muestra cae en un instante distinto y el movimiento deja su estela. */
   pintar({ muestras = MUESTRAS, en }: { muestras?: number; en?: (fraccion: number) => void } = {}): void {
-    this.motor.pintarAhora(this, muestras, en ?? null);
+    if (!this.retirada) this.motor.pintarAhora(this, muestras, en ?? null);
   }
 
   /** Deja el dibujo como está y no pinta más. Para cuando se va a tapar o a fundir: afinarlo sería trabajo tirado. */
@@ -433,9 +443,22 @@ export class Escena {
   }
 
   retirar(): void {
+    this.retirada = true;
     this.motor.soltar(this);
     for (const nivel of this.niveles) nivel.retirar();
     this.niveles = [];
+  }
+
+  /** La retira el motor, y se entera quien la tenía. */
+  perder(): void {
+    if (this.retirada) return;
+    this.retirar();
+    this.alPerder?.();
+  }
+
+  /** Que la pinten. De una retirada ya no hay nada que pintar, y el lienzo puede ser de otra. */
+  private pedir(): void {
+    if (!this.retirada) this.motor.pedir();
   }
 
   /* ---- Lo que usa el motor ---- */
@@ -461,7 +484,9 @@ export class Escena {
     return Math.max(suyo, limitar((this.mandos.hondura.valor - k) / 0.5));
   }
 
-  avanzar(dt: number): boolean {
+  avanzar(lapso: number): boolean {
+    // Si se pide menos movimiento a mitad de un viaje, lo que falta llega de golpe.
+    const dt = this.motor.sinMovimiento ? DE_SOBRA : lapso;
     let vivo = false;
     let mira = this.aMano;
     this.aMano = false;
@@ -693,7 +718,7 @@ export class Escena {
       });
       this.manos.set(i, mano);
     }
-    this.motor.pedir();
+    this.pedir();
   }
 
   private conMano(p: V3, pieza: number): V3 {

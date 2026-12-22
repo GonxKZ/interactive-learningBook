@@ -47,6 +47,11 @@ export class Programas {
     return faltan.every((nombre) => !conCorte && esDelCorte(nombre));
   }
 
+  /** Si ese se puede usar sin esperar a la tarjeta. */
+  esta(nombre: string): boolean {
+    return this.hechos.has(nombre) && this.enMarcha?.nombre !== nombre;
+  }
+
   /**
    * Si el último ya está, empieza el siguiente; los del corte, solo si se piden. Se llama en cada fotograma y no espera a
    * nadie. Devuelve si ha empezado uno.

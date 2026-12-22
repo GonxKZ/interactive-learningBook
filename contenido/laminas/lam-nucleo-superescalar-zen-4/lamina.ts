@@ -24,6 +24,7 @@ const lamina: Lamina = {
   omite: [
     'No dice dónde está cada parte en el chip. La guía de AMD publica qué partes hay y cómo se conectan, pero no su sitio ni su tamaño en el silicio, así que aquí van colocadas por lo que hacen.',
     'La guía no dice cuántas entradas tiene cada planificador entero, cuántas la cola de operaciones ni cuántos registros vectoriales hay. Aquí tampoco se dice.',
+    'Las partes de un núcleo están hechas en un solo cristal de silicio y no se pueden separar. Aquí se apartan unas de otras para verlas mejor.',
     'No sale la L3, que está fuera del núcleo y la comparten ocho.',
     'Con dos hilos en marcha, los dos se reparten casi todo lo que se ve. Las cifras son para un solo hilo salvo donde se avisa.',
   ],
@@ -33,6 +34,7 @@ const lamina: Lamina = {
     {
       id: 'prediccion',
       padre: null,
+      material: 'silicio',
       nombre: 'Predicción de saltos',
       ingles: 'branch prediction',
       categoria: 'implementacion',
@@ -253,6 +255,7 @@ const lamina: Lamina = {
     {
       id: 'busqueda',
       padre: null,
+      material: 'silicio',
       nombre: 'Búsqueda y decodificación',
       ingles: 'fetch and decode',
       categoria: 'implementacion',
@@ -536,6 +539,7 @@ const lamina: Lamina = {
     {
       id: 'enteros',
       padre: null,
+      material: 'silicio',
       nombre: 'Unidad de enteros',
       ingles: 'integer execution unit',
       categoria: 'implementacion',
@@ -773,6 +777,7 @@ const lamina: Lamina = {
     {
       id: 'vectores',
       padre: null,
+      material: 'silicio',
       nombre: 'Unidad de vectores',
       ingles: 'floating-point unit (FPU)',
       categoria: 'implementacion',
@@ -915,6 +920,7 @@ const lamina: Lamina = {
     {
       id: 'memoria',
       padre: null,
+      material: 'silicio',
       nombre: 'Cargas y almacenamientos',
       ingles: 'load-store unit',
       categoria: 'implementacion',
@@ -1185,6 +1191,7 @@ const lamina: Lamina = {
     {
       id: 'retiro',
       padre: null,
+      material: 'silicio',
       nombre: 'Retiro',
       ingles: 'retire control unit',
       categoria: 'implementacion',
@@ -1246,6 +1253,7 @@ const lamina: Lamina = {
     {
       id: 'l2',
       padre: null,
+      material: 'silicio',
       nombre: 'Caché L2',
       ingles: 'L2 cache',
       categoria: 'implementacion',

@@ -388,8 +388,9 @@ const servicio = (
   cual: Dibujo,
   texto: string,
   cuerpo = 1.25,
+  resto: Parameters<typeof tarjeta>[5] = {},
 ): readonly Solido[] => [
-  tarjeta(`tarjeta-${id}`, pieza, donde, texto, cuerpo),
+  tarjeta(`tarjeta-${id}`, pieza, donde, texto, cuerpo, resto),
   ...dibujo(cual, id, pieza, sobre(donde, 0, -donde.fondo / 2 + 1.2)),
 ];
 
@@ -488,7 +489,7 @@ const isla = (cual: Diseno): Solido =>
   });
 
 /** El suelo de quien tiene todos los permisos. Lo grande que es se ve de un vistazo. */
-const suelo = (cual: Diseno, pieza: string, desde: number, hasta: number): Solido => {
+const suelo = (cual: Diseno, pieza: string, desde: number, hasta: number, lado = 0): Solido => {
   const fondo = hasta - desde;
   return caja(
     `oro-${cual}`,
@@ -497,7 +498,7 @@ const suelo = (cual: Diseno, pieza: string, desde: number, hasta: number): Solid
     [16.8, ORO, fondo],
     'oro',
     {
-      impresos: [letra('núcleo', 1.3, [0, fondo / 2 - 0.95])],
+      impresos: [letra('núcleo', 1.3, [lado, fondo / 2 - 0.95])],
     },
   );
 };
@@ -584,7 +585,7 @@ function monolitico({ mono, averia }: Estado): readonly Solido[] {
     hilo(
       'mono-entra',
       'mono-programa',
-      [sobre(MONO.programa, 0, -2.8), sobre(MONO.archivos, 0, 2)],
+      [sobre(MONO.programa, -1.2, -3.1), sobre(MONO.archivos, -2.6, 2.35)],
       1.6,
       va >= 1,
     ),
@@ -630,34 +631,37 @@ const BUZON: Readonly<Record<Mensaje['id'], number>> = {
   'mensaje-2': -2.55,
   aviso: 2.35,
   'mensaje-3': 2.6,
-  'mensaje-4': -2.6,
+  'mensaje-4': 2.6,
 };
 
+/** El nombre de los que están detrás del núcleo se aparta del borde por el que les llegan los hilos. */
+const LEJOS_DEL_BORDE = { dz: 0.95 } as const;
+/** El borde de una tarjeta que da al núcleo. Por ahí entran y salen los hilos, sin cruzar su nombre. */
+const enElBorde = (donde: Sitio, dx: number): V3 =>
+  sobre(donde, dx, (donde.fondo / 2 + 0.1) * (donde.z > 0 ? -1 : 1));
 /** Un mensaje que ya ha llegado. */
 const PASADO = { radio: 0.07, luz: 0.3 } as const;
 const bajo = ([x, y, z]: V3, cuanto: number): V3 => [x, y - cuanto, z];
 
 function sobres({ micro }: Estado): readonly Solido[] {
   const va = ETAPAS_MICRO.indexOf(micro);
-  const enElNucleo = sobre(MICRO.mensajes, 0.9, -0.85, 0.25);
   return MENSAJES.flatMap(({ id, texto, de: quien, a }, i): readonly Solido[] => {
     const suyo = ETAPAS_MICRO.indexOf(id);
     const quienLoManda = quien === 'disco' ? placaDelDisco('micro') : MICRO[quien];
     const llega = sobre(MICRO[a], BUZON[id], 0.3);
+    const buzon = sobre(MICRO.mensajes, -2.2 + i * 1.1, 0.25);
     const en: V3 =
       va < suyo
         ? // Los dos del servidor de archivos esperan uno encima de otro.
           [quienLoManda.x, quienLoManda.base + (id === 'mensaje-4' ? 0.45 : 0.1), quienLoManda.z]
         : va === suyo
-          ? enElNucleo
+          ? // Encima de los hilos, que entran y salen por debajo.
+            [buzon[0], buzon[1] + 1.1, buzon[2]]
           : llega;
     // El hilo de cada mensaje va del que lo manda al núcleo y del núcleo al que lo recibe.
     const desde: V3 =
-      quien === 'disco'
-        ? sobre(quienLoManda, -2, 2.2)
-        : sobre(quienLoManda, BUZON[id] * 0.6, quienLoManda.z > 0 ? -2.8 : 2.2);
-    const buzon = sobre(MICRO.mensajes, -2.2 + i * 1.1, 0.25);
-    const hasta = sobre(MICRO[a], BUZON[id], MICRO[a].z > 0 ? -2.8 : 2.2);
+      quien === 'disco' ? sobre(quienLoManda, 1, 2.2) : enElBorde(quienLoManda, BUZON[id] * 0.6);
+    const hasta = enElBorde(MICRO[a], BUZON[id]);
     return [
       caja(`sobre-${id}`, id, en, [texto.length > 1 ? 2.4 : 2.1, 0.3, 1.7], 'papel', {
         tono: 0.45,
@@ -675,7 +679,7 @@ function sobres({ micro }: Estado): readonly Solido[] {
         // Hasta que se manda está recogido en su pie. Los que ya han pasado se quedan finos.
         va < suyo
           ? hilo(`${id}-${tramo}`, id, [bajo(uno, 0.5), bajo(uno, 0.49)], 0, false)
-          : hilo(`${id}-${tramo}`, id, [uno, otro], 1.6, va === suyo, va === suyo ? {} : PASADO),
+          : hilo(`${id}-${tramo}`, id, [uno, otro], 0.1, va === suyo, va === suyo ? {} : PASADO),
       ),
       // Un sello por cada mensaje que ha pasado por aquí.
       cilindro(
@@ -701,7 +705,8 @@ function micronucleo(estado: Estado): readonly Solido[] {
   const va = ETAPAS_MICRO.indexOf(micro);
   const roto = averia >= 3;
   const cerrado = averia >= 4;
-  const enElBuzon = sobre(MICRO.mensajes, -2.2, -0.9);
+  // Al otro lado del sobre que hay en ese momento.
+  const enElBuzon = sobre(MICRO.mensajes, va <= 6 ? 2.3 : -2.3, -0.7);
   const lugar = (): V3 => {
     switch (micro) {
       case 'programa':
@@ -721,7 +726,15 @@ function micronucleo(estado: Estado): readonly Solido[] {
         return enElBuzon;
     }
   };
-  const archivos = servicio('micro-archivos', 'micro-archivos', MICRO.archivos, 'archivos', 'archivos');
+  const archivos = servicio(
+    'micro-archivos',
+    'micro-archivos',
+    MICRO.archivos,
+    'archivos',
+    'archivos',
+    1.25,
+    LEJOS_DEL_BORDE,
+  );
   const nucleo: Sitio = { ...MICRO.mensajes, x: ISLA_X.micro, z: 0.3, ancho: 16, fondo: 3.7 };
   return [
     isla('micro'),
@@ -829,7 +842,7 @@ function exonucleo({ exo, averia }: Estado): readonly Solido[] {
   const lugar: Readonly<Record<EtapaExo, V3>> = {
     programa: sobre(programa, 4.4, 3.2),
     archivos: enLaEsquina(archivos),
-    comprobar: sobre(comprobar, 2.3, 0.8),
+    comprobar: sobre(comprobar, 2.7, -0.7),
     duenos: sobre(duenos, 3.9, -2.3),
     disco: sobre(placaDelDisco('exo'), 3.6, -1.5),
     leido: enLaEsquina(archivos),
@@ -837,7 +850,8 @@ function exonucleo({ exo, averia }: Estado): readonly Solido[] {
   const losArchivos = servicio('exo-archivos', 'exo-archivos', archivos, 'archivos', 'archivos', 1.05);
   return [
     isla('exo'),
-    suelo('exo', 'exo-nucleo', -6.2, 2.7),
+    // A un lado, para que no lo cruce el hilo con el que se pide que se devuelva algo.
+    suelo('exo', 'exo-nucleo', -6.2, 2.7, 4),
     ...paredes(
       'paredes-del-nucleo-exo',
       'exo-nucleo',
@@ -936,7 +950,13 @@ function exonucleo({ exo, averia }: Estado): readonly Solido[] {
       exo === 'disco' ? 'leyendo' : exo === 'leido' ? 'leido' : 'quieto',
       sobre(archivos, 0, -0.55, 1.5),
     ),
-    hilo('exo-pide', 'exo-archivos', [sobre(archivos, -1.2, -1.6), sobre(comprobar, 0.6, 1.3)], 1.4, va >= 2),
+    hilo(
+      'exo-pide',
+      'exo-archivos',
+      [sobre(archivos, -1.8, -1.6), sobre(comprobar, -2.8, 1.3)],
+      0.4,
+      va >= 2,
+    ),
     hilo(
       'exo-mira',
       'exo-comprobar',

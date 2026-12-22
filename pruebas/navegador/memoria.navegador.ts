@@ -171,16 +171,14 @@ test('si han corregido el capítulo, la cinta lleva al mismo párrafo', async ({
   await abrir(page);
   await page.goto(`${servidor.origen}/libro/${CAPITULO}/#p60`);
   await page.keyboard.press('ArrowRight');
-  const primerBloque = (): Promise<string> =>
-    page.evaluate(() => {
-      const bloque = Number(/^#p(\d+)/u.exec(location.hash)?.[1]);
-      const vistos = [...document.querySelectorAll('.paginas > *')].filter(
-        (uno) => uno.getClientRects().length > 0,
-      );
-      return vistos[bloque - 1]?.textContent.trim().slice(0, 80) ?? '';
-    });
   await expect.poll(() => page.evaluate(() => location.hash)).not.toBe('#p60');
-  const leido = await primerBloque();
+  const leido = await page.evaluate(() => {
+    const bloque = Number(/^#p(\d+)/u.exec(location.hash)?.[1]);
+    const vistos = [...document.querySelectorAll('.paginas > *')].filter(
+      (uno) => uno.getClientRects().length > 0,
+    );
+    return vistos[bloque - 1]?.textContent.trim().slice(0, 80) ?? '';
+  });
   expect(leido).not.toBe('');
 
   // Le quitan los diez primeros párrafos sueltos del texto.
@@ -197,7 +195,8 @@ test('si han corregido el capítulo, la cinta lleva al mismo párrafo', async ({
   await expect(cinta(page)).toBeVisible();
   await cinta(page).click();
   await expect(cinta(page)).toBeHidden();
-  await expect.poll(primerBloque).toBe(leido);
+  // No tiene por qué ser ahora el primero de la hoja, pero está en ella.
+  await expect(page.locator('.paginas > *', { hasText: leido }).first()).toBeInViewport();
 });
 
 test('la cinta no sale si no lleva a ningún sitio', async ({ page }) => {

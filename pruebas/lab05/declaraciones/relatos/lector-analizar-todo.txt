@@ -171,7 +171,7 @@ texto · La declaración = 91 de 91 símbolos leídos
     Un signo.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-13 · Símbolo 13: `>` = Leído
-    Aquí `>` compara los dos.
+    Aquí `>` pregunta si lo de su izquierda es mayor.
     → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-14 · Símbolo 14: `1` = Leído
     Aquí `1` es un valor escrito tal cual.
@@ -207,7 +207,7 @@ texto · La declaración = 91 de 91 símbolos leídos
     Un nombre que ha elegido quien escribe el programa.
     → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-25 · Símbolo 25: `,` = Leído
-    Aquí `,` separa dos nombres, y cada uno lleva sus propios `*`.
+    Aquí `,` separa dos parámetros de la plantilla.
     → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-26 · Símbolo 26: `class` = Leído
     Una palabra reservada del lenguaje.
@@ -712,7 +712,7 @@ texto · La declaración = 25 de 25 símbolos leídos
     Un signo.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-13 · Símbolo 13: `>` = Leído
-    Aquí `>` compara los dos.
+    Aquí `>` pregunta si lo de su izquierda es mayor.
     → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-14 · Símbolo 14: `1` = Leído
     Aquí `1` es un valor escrito tal cual.
@@ -1843,7 +1843,7 @@ texto · La declaración = 36 de 36 símbolos leídos
     Aquí `T` se usa, y no se declara.
     → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-11 · Símbolo 11: `&` = Leído
-    Aquí `&` junta los bits de los dos.
+    Aquí `&` deja a 1 los bits que están a 1 en los dos.
     → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-12 · Símbolo 12: `x` = Leído
     Aquí `x` se usa, y no se declara.

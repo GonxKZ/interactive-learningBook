@@ -4,8 +4,8 @@
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { cvDe, escribirTipo, esVoid } from '../comun/tipos.ts';
-import type { Tipo } from '../comun/tipos.ts';
+import { cvDe, escribirTipo, esVoid, identidadDe } from '../comun/tipos.ts';
+import type { Nombrado, Tipo } from '../comun/tipos.ts';
 import type { Lenguaje } from '../comun/lexico.ts';
 import { cifrasDe } from './analizar.ts';
 import { estudiar, ultimoNombre } from './estudio.ts';
@@ -51,10 +51,10 @@ export function objetosDesde(
 const esClase = (tipo: Tipo): boolean => tipo.clase === 'nombrado' && tipo.clave !== 'enum';
 
 /** Un objeto que no es `const` tampoco se cambia entero si no se puede cambiar uno de sus miembros. */
-function porSuClase(nombre: string, { candados }: Clases, expresion: string): string | null {
+function porSuClase(tipo: Nombrado, { candados }: Clases, expresion: string): string | null {
   // De la biblioteca, el único de los que se conocen aquí que no se asigna de ninguna manera.
-  if (nombre === 'std::mutex') return 'su clase no deja asignarlo: su `operator=` está borrado';
-  const candado = candados.get(nombre);
+  if (tipo.nombre === 'std::mutex') return 'su clase no deja asignarlo: su `operator=` está borrado';
+  const candado = candados.get(identidadDe(tipo));
   if (candado === undefined) return null;
   const { miembro, causa, libre } = candado;
   if (causa === 'operador') {
@@ -62,6 +62,7 @@ function porSuClase(nombre: string, { candados }: Clases, expresion: string): st
       ? 'su clase no deja asignarlo: su `operator=` está borrado'
       : `lleva dentro ${codigo(miembro)}, y su clase no deja asignarlo`;
   }
+  if (miembro === '') return 'lleva dentro un relleno sin nombre que es `const`';
   const porque =
     causa === 'const' ? 'que es `const`' : 'que es una referencia y siempre nombra al mismo objeto';
   const salida = libre === null ? '' : `. En ${codigo(`${expresion}.${libre}`)} sí se puede`;
@@ -72,13 +73,13 @@ function porQueCerrado(tipo: Tipo, lenguaje: Lenguaje, clases: Clases, expresion
   if (tipo.clase === 'array') return 'un array no se asigna entero, solo elemento a elemento';
   const cv = cvDe(tipo);
   if (cv.includes('const')) return 'ese `const` lo cierra';
-  if (tipo.clase === 'nombrado' && !tipo.completo && !clases.completas.has(tipo.nombre))
+  if (tipo.clase === 'nombrado' && !tipo.completo && !clases.completas.has(identidadDe(tipo)))
     return `de ${codigo(tipo.nombre)} solo se conoce el nombre`;
   // Las clases se asignan con su `operator=`, que por omisión no admite un objeto `volatile`.
   if (lenguaje === 'cpp' && esClase(tipo) && cv.includes('volatile')) {
     return 'el `operator=` de su clase no admite objetos `volatile`';
   }
-  return tipo.clase === 'nombrado' ? porSuClase(tipo.nombre, clases, expresion) : null;
+  return tipo.clase === 'nombrado' ? porSuClase(tipo, clases, expresion) : null;
 }
 
 /** Los objetos a los que se llega desde el último nombre que declara un texto. */

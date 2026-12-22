@@ -228,7 +228,7 @@ texto · La declaración = 30 de 30 símbolos leídos
     Un nombre que ha elegido quien escribe el programa.
     → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-5 · Símbolo 5: `,` = Leído
-    Aquí `,` separa dos nombres, y cada uno lleva sus propios `*`.
+    Aquí `,` separa dos parámetros de la plantilla.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-6 · Símbolo 6: `int` = Leído
     Aquí `int` forma parte del tipo base.

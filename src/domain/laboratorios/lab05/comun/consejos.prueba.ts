@@ -25,6 +25,8 @@ describe('en C, lo que es de C++', () => {
     ['int f(int...);', '«...» En C, delante de `...` va una coma'],
     ['void f(particula p);', '«particula» `particula` no está declarado. Si es una estructura'],
     ['struct particula; void f(particula *p);', '«particula» `particula` a secas no es un tipo.'],
+    ['struct S { int n; }; int S::*p;', '«::» `::` es de C++.'],
+    ['int operator+(int, int);', '`operator` es de C++.'],
     ['int x(3);', '«(» En C, los paréntesis que van detrás del nombre solo llevan parámetros.'],
     ['int x{3};', '«{» En C el valor inicial va detrás de un `=`, también cuando son unas llaves.'],
     [
@@ -46,6 +48,7 @@ describe('en C, lo que es de C++', () => {
 describe('en C++, lo que es de C', () => {
   it.each([
     ['_Atomic int x;', '«_Atomic» `_Atomic` es de C. En C++ se usa `std::atomic<int>`.'],
+    ['int *restrict p;', '«restrict» `restrict` es de C. En C++ no hay nada que haga lo mismo.'],
     ['restrict int *p;', '«restrict» `restrict` es de C. En C++ no hay nada que haga lo mismo.'],
     ['typeof(int) x;', '«typeof» `typeof` es de C. En C++ se escribe `decltype`.'],
     ['void f(_Bool b);', '`_Bool` es de C. En C++ se escribe `bool`.'],
@@ -61,10 +64,10 @@ describe('en C++, lo que es de C', () => {
 describe('lo que añaden los compiladores', () => {
   it('dice cuál es el de la norma y si es de este lenguaje', () => {
     expect(errores('int *__restrict p;', 'cpp')).toEqual([
-      '«p» `__restrict` no está en la norma: lo añaden los compiladores. Lo que sí está es `restrict`, y solo en C.',
+      '«__restrict» `__restrict` no está en la norma: lo añaden los compiladores. Lo que sí está es `restrict`, y solo en C.',
     ]);
     expect(errores('int *__restrict p;', 'c')).toEqual([
-      '«p» `__restrict` no está en la norma: lo añaden los compiladores. Lo que sí está es `restrict`.',
+      '«__restrict» `__restrict` no está en la norma: lo añaden los compiladores. Lo que sí está es `restrict`.',
     ]);
     expect(errores('__inline int f(int);', 'cpp')).toEqual([
       '«__inline» `__inline` no está en la norma: lo añaden los compiladores. Lo que sí está es `inline`.',

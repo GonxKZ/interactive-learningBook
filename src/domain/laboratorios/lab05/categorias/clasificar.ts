@@ -14,7 +14,7 @@ import { hijosDe } from '../comun/arbol.ts';
 import type { Expresion, IdNodo } from '../comun/arbol.ts';
 import { decltypeDe, juzgar } from '../comun/categorias.ts';
 import type { FalloDeExpresion, Juicio } from '../comun/categorias.ts';
-import { convertir, elegir } from '../comun/conversiones.ts';
+import { convertir, elegir, ligar } from '../comun/conversiones.ts';
 import type { Categoria, Conversion } from '../comun/conversiones.ts';
 import { noSeLee } from '../comun/consejos.ts';
 import { citar, codigo } from '../comun/citas.ts';
@@ -137,29 +137,44 @@ export interface Ligadura {
   readonly tipo: Tipo;
   /** Cómo se liga, o `null` si no compila. */
   readonly conversion: Conversion | null;
+  /**
+   * Con lo que cuenta una función al elegir entre sus versiones. Ahí no se mira si es un campo de bits: se
+   * elige como si no lo fuera, y puede que después no compile ([over.best.ics.general] ¶2).
+   */
+  readonly alElegir: Conversion | null;
 }
 
 /** Las cuatro referencias al tipo de la expresión, y si cada una se le puede ligar. */
 export function ligadurasDe({ raiz, juicios, fallo }: EstudioDeExpresion): readonly Ligadura[] {
   const juicio = raiz === null || fallo !== null ? undefined : juicios.get(raiz.id);
-  if (juicio === undefined || esVoid(juicio.tipo) || juicio.tipo.clase === 'funcion') return [];
+  return juicio === undefined ? [] : ligadurasDelJuicio(juicio);
+}
+
+export function ligadurasDelJuicio(juicio: Juicio): readonly Ligadura[] {
+  if (esVoid(juicio.tipo) || juicio.tipo.clase === 'funcion') return [];
   const suyo = sinCv(juicio.tipo);
   return REFERENCIAS.map(({ valor, constante }) => {
     const a = constante ? calificar(suyo, ['const']) : suyo;
     const tipo: Tipo = { clase: 'referencia', valor, a };
-    return { tipo, conversion: convertir(juicio, tipo, () => []) };
+    return {
+      tipo,
+      conversion: ligar(juicio, tipo, () => []),
+      alElegir: convertir(juicio, tipo, () => []),
+    };
   });
 }
 
 /** Si una función tuviera las tres versiones de siempre, `T&`, `const T&` y `T&&`, a cuál llamaría. */
 export function elegidaEntreTres(ligaduras: readonly Ligadura[]): Ligadura | null {
-  const validas = ligaduras.slice(0, 3).filter(({ conversion }) => conversion !== null);
-  const eleccion = elegir(validas.map(({ conversion }) => (conversion === null ? [] : [conversion])));
+  const validas = ligaduras.slice(0, 3).filter(({ alElegir }) => alElegir !== null);
+  const eleccion = elegir(validas.map(({ alElegir }) => (alElegir === null ? [] : [alElegir])));
   return eleccion.clase === 'una' ? (validas[eleccion.cual] ?? null) : null;
 }
 
-function porQueNo({ tipo }: Ligadura, juicio: Juicio): string {
+function porQueNo({ tipo, alElegir }: Ligadura, juicio: Juicio): string {
   if (tipo.clase !== 'referencia') return '';
+  if (alElegir !== null)
+    return 'Es un campo de bits y no tiene dirección propia, así que no hay a qué ligarla.';
   if (cvDe(juicio.tipo).includes('const') && !cvDe(tipo.a).includes('const'))
     return 'Por ella se podría cambiar algo que es `const`.';
   return tipo.valor === 'lvalue'
@@ -167,7 +182,9 @@ function porQueNo({ tipo }: Ligadura, juicio: Juicio): string {
     : 'Un `&&` solo se liga a lo que permite que lo vacíen, y un lvalue no lo permite.';
 }
 
-function porQueSi({ tipo, conversion }: Ligadura, { categoria }: Juicio): string {
+function porQueSi({ tipo, conversion }: Ligadura, { categoria, bits }: Juicio): string {
+  if (bits !== null)
+    return 'Un campo de bits no tiene dirección propia: se copia su valor a un temporal, y la referencia se liga a ese temporal.';
   if (conversion?.enlace?.aUnTemporal === true || categoria === 'prvalue')
     return 'Todavía no hay objeto: se crea un temporal y la referencia se liga a él.';
   if (tipo.clase === 'referencia' && tipo.valor === 'lvalue' && categoria === 'xvalue')
@@ -188,7 +205,7 @@ function contarEleccion(ligaduras: readonly Ligadura[]): string {
   const elegida = elegidaEntreTres(ligaduras);
   if (elegida === null) return 'Ninguna de las tres versiones habituales de una función la recibiría.';
   const [una, otra, tercera] = ligaduras.map(({ tipo }) => codigo(`f(${escribirTipo(tipo)})`));
-  return `Entre ${una ?? ''}, ${otra ?? ''} y ${tercera ?? ''}, la llamada elegiría ${codigo(`f(${escribirTipo(elegida.tipo)})`)}.`;
+  return `Entre ${una ?? ''}, ${otra ?? ''} y ${tercera ?? ''}, la llamada elegiría ${codigo(`f(${escribirTipo(elegida.tipo)})`)}${elegida.conversion === null ? ', y entonces no compilaría: al elegir no se mira que es un campo de bits' : ''}.`;
 }
 
 // ─── La máquina ─────────────────────────────────────────────────────────────────────────────────
@@ -212,7 +229,7 @@ function clasificarNodo(estado: Clasificando, id: IdNodo) {
   if (!orden.includes(id)) {
     return noProcede(
       estudio.fallo === null
-        ? `${escrito} no se clasifica sola: qué función es lo decide la llamada.`
+        ? porQueNoSola(estudio, nodo)
         : `${escrito} no llega a clasificarse, porque algo de dentro no compila.`,
     );
   }
@@ -239,6 +256,16 @@ function clasificarNodo(estado: Clasificando, id: IdNodo) {
       ...(acaba ? ['decltype', ...ligadurasDe(estudio).map((_, posicion) => idDeReferencia(posicion))] : []),
     ],
   } as const;
+}
+
+/** Lo que hay dentro de una expresión y no llega a tener categoría. */
+function porQueNoSola(estudio: EstudioDeExpresion, nodo: Expresion): string {
+  const escrito = codigo(textoDe(estudio, nodo));
+  if (nodo.clase === 'binaria' && nodo.operador === ',')
+    return `En ${escrito}, la coma separa argumentos y no es un operador: no hay una expresión que clasificar.`;
+  return nodo.clase === 'llaves'
+    ? `${escrito} es una lista entre llaves, y una lista no tiene tipo ni categoría.`
+    : `${escrito} no se clasifica sola: qué función es lo decide la llamada.`;
 }
 
 function dentroDe({ padres }: EstudioDeExpresion, dentro: IdNodo, fuera: IdNodo): boolean {
@@ -395,7 +422,7 @@ function unNodo(estado: Clasificando, estudio: EstudioDeExpresion, nodo: Expresi
         : seClasifica
           ? 'Todavía no se han contestado sus dos preguntas.'
           : estudio.fallo === null
-            ? 'Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.'
+            ? porQueNoSola(estudio, nodo)
             : 'Algo de lo que contiene no compila, así que no se llega a clasificar.'
       : `${juicio.porque} Lo dice ${citar(juicio.regla)}. Con \`decltype((…))\` sale ${tipoEscrito(decltypeDe(juicio).conParentesis)}.`;
   return {

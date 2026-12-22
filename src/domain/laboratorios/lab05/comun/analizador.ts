@@ -40,7 +40,7 @@ import type {
 import { hijosDe } from './arbol.ts';
 import { nombreDeLaBiblioteca } from './biblioteca.ts';
 import type { ClaseDeNombre } from './biblioteca.ts';
-import { consejoDe, loQueSobra } from './consejos.ts';
+import { consejoDe, loQueSobra, noEsDeAqui } from './consejos.ts';
 import { lineaYColumna, tokenizar } from './lexico.ts';
 import type { ErrorDeAnalisis, Lenguaje, Simbolo } from './lexico.ts';
 
@@ -235,6 +235,9 @@ const PRECEDENCIA: Readonly<Record<string, number>> = {
 };
 const ASIGNACIONES = new Set(['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>=']);
 const UNARIOS = new Set(['+', '-', '!', '~', '*', '&', '++', '--']);
+/** Lo que sigue a un valor para sacar algo de él, y no puede seguir a un tipo. */
+const TRAS_UN_VALOR = ['.', '->', '.*', '->*', '++', '--'];
+
 /** Lo que puede empezar el operando de un molde de C: si tras `(tipo)` viene otra cosa, no es un molde. */
 const EMPIEZAN_OPERANDO = new Set(['(', '{', '+', '-', '!', '~', '*', '&', '++', '--']);
 
@@ -365,9 +368,10 @@ class Analizador {
     return new FalloDeSintaxis({ mensaje, desde: simbolo.desde, hasta: simbolo.hasta });
   }
 
-  private esperar(texto: string, mensaje: string): number {
+  /** Consume lo que tiene que haber. Si no está, el error señala `culpable`, que suele ser lo que hay en su sitio. */
+  private esperar(texto: string, mensaje: string, culpable?: Simbolo): number {
     if (texto === '>' && this.es('>>')) this.partirMayorMayor();
-    if (!this.es(texto)) throw this.fallo(mensaje);
+    if (!this.es(texto)) throw this.fallo(mensaje, culpable);
     return this.consumir();
   }
 
@@ -744,7 +748,10 @@ class Analizador {
     const tras = this.lenguaje === 'c' ? null : this.trasElTipo(adelante);
     if (tras === null) return false;
     if (this.es('{', tras)) return true;
-    return this.es('(', tras) && this.medirDeclarador(tras, nombre) === null;
+    if (!this.es('(', tras)) return false;
+    const fin = this.medirDeclarador(tras, nombre);
+    // En `(S().n)`, `S()` parece un tipo hasta que llega el punto: detrás de un tipo no puede haber ninguno.
+    return fin === null || TRAS_UN_VALOR.some((texto) => this.es(texto, fin));
   }
 
   /** Dónde acaba un tipo de una sola palabra o con nombre, o `null` si aquí no hay uno. */
@@ -1059,10 +1066,12 @@ class Analizador {
         this.paso('otro-nombre', marco.id);
       }
     }
+    const anterior = this.mirar(-1);
     this.esperar(
       ';',
-      loQueSobra(this.mirar(-1).texto, this.mirar().texto, this.lenguaje, this.claseActual !== null) ??
+      loQueSobra(anterior.texto, this.mirar().texto, this.lenguaje, this.claseActual !== null) ??
         'Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.',
+      noEsDeAqui(anterior.texto, this.lenguaje) ? anterior : undefined,
     );
     this.paso('fin-de-sentencia', marco.id);
     return this.cerrar(marco, (base) => ({
@@ -1241,7 +1250,9 @@ class Analizador {
           );
         }
         nuevo = this.palabraSuelta(ALMACENAMIENTO.has(palabra) ? 'almacenamiento' : 'suelto');
-      } else if (palabra === 'auto') nuevo = this.marcador(null);
+      } else if (palabra === 'auto' && this.autoSinDeducir(hayTipo))
+        nuevo = this.palabraSuelta('almacenamiento');
+      else if (palabra === 'auto') nuevo = this.marcador(null);
       else if (palabra === 'decltype' || palabra === 'typeof' || palabra === 'typeof_unqual')
         nuevo = this.decltype();
       else if (CLAVES.has(palabra)) nuevo = this.especificadorDeClase();
@@ -1291,6 +1302,27 @@ class Analizador {
     return nombre.startsWith('std::')
       ? `Esta mesa no conoce \`${nombre}\`: de la biblioteca solo sabe los nombres más corrientes, como \`std::vector\`.`
       : `\`${nombre}\` no está declarado. Se lee como una plantilla porque detrás de los \`<…>\` viene un nombre.`;
+  }
+
+  /** En C, `auto` con otro tipo al lado no deduce nada: es una palabra como `static` (§6.7.2 ¶2). */
+  private autoSinDeducir(hayTipo: boolean): boolean {
+    if (this.lenguaje === 'cpp' || hayTipo) return hayTipo && this.lenguaje === 'c';
+    let paso = 1;
+    while (
+      [CALIFICADORES, ALMACENAMIENTO, SUELTOS].some((lista) => lista.has(this.mirar(paso).texto)) &&
+      !this.es('(', paso + 1)
+    )
+      paso += 1;
+    const { clase, texto } = this.mirar(paso);
+    if (clase === 'palabra')
+      return (
+        TIPOS_SIMPLES.has(texto) ||
+        CLAVES.has(texto) ||
+        ['typeof', 'typeof_unqual', '_Atomic'].includes(texto)
+      );
+    // En `auto Lado = 3;` se declara `Lado`, aunque fuera sea el nombre de un tipo.
+    const nombre = this.medirNombre(paso);
+    return nombre?.clase === 'tipo' && !this.es('=', nombre.fin - this.posicion);
   }
 
   private palabraSuelta(clase: 'calificador' | 'tipo' | 'almacenamiento' | 'suelto'): Especificador {

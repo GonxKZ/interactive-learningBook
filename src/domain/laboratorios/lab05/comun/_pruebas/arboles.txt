@@ -2554,7 +2554,7 @@ c: static_cast<int>(3); int c;
       declarador nombre c «c»
 
 c: int S::*p; int c;
-  ERROR en 5-7 «::»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+  ERROR en 5-7 «::»: `::` es de C++. En C no hay clases ni espacios de nombres dentro de los que buscar, ni punteros a miembro.
   sentencia declaracion
     especificador tipo int «int»
     declarador-completo

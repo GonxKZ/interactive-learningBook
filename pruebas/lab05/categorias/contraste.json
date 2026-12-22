@@ -1,171 +1,1139 @@
 {
-  "orden": "node pruebas/lab05/categorias/contrastar.ts 2000 3",
+  "orden": "node pruebas/lab05/categorias/contrastar.ts 2000 20261222",
   "versiones": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
   },
   "casos": 2000,
-  "lvalues": 114,
-  "xvalues": 134,
-  "prvalues": 1086,
+  "lvalues": 122,
+  "xvalues": 141,
+  "prvalues": 1071,
   "rechazadas": 666,
   "diferencias": 0,
-  "soloDeGcc": 2,
+  "soloDeGcc": 10,
   "muestra": [
     {
-      "texto": "static_cast<void>(b)",
-      "decltype": "void"
+      "texto": "(S{}.*pm)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "noexcept(((rri) ? (S{}.*pm) : (S{}.*pm)))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "o(E(double(1u)))",
+      "decltype": "char"
+    },
+    {
+      "texto": "noexcept((S)e)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "(int)ci",
+      "decltype": "int"
+    },
+    {
+      "texto": "pc += double(1u) == o(E(double(1u)))",
+      "decltype": "const int *&"
+    },
+    {
+      "texto": "C(d)",
+      "decltype": "C"
+    },
+    {
+      "texto": "std::move(fx())",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "(g().*pm)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "fc(3ull)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(S{}.n)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "(g().*pmf)()",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof((pa))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "2.5 ? bi.u3 : C(d)",
+      "decltype": "C"
+    },
+    {
+      "texto": "static_cast<S*>(v)",
+      "decltype": "S *"
+    },
+    {
+      "texto": "(S().*pm)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "long(l)",
+      "decltype": "long"
+    },
+    {
+      "texto": "(S().*pm) && p",
+      "decltype": "bool"
+    },
+    {
+      "texto": "S{gc()}",
+      "decltype": "S"
+    },
+    {
+      "texto": "int() != ((S().*pm) && p)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "& (k)",
+      "decltype": "K *"
+    },
+    {
+      "texto": "42.*bool((S{}.*pm))",
+      "decltype": "double"
+    },
+    {
+      "texto": "pcs--",
+      "decltype": "const S *"
+    },
+    {
+      "texto": "o(rci)",
+      "decltype": "long"
+    },
+    {
+      "texto": "noexcept(cw)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "sh = sizeof((static_cast<S>(g()).*pmf)())",
+      "decltype": "short &"
+    },
+    {
+      "texto": "double(u)",
+      "decltype": "double"
+    },
+    {
+      "texto": "std::move((S(int() != ((S().*pm) && p))))",
+      "decltype": "S &&"
+    },
+    {
+      "texto": "double(d ? rri : S::t)",
+      "decltype": "double"
+    },
+    {
+      "texto": "const_cast<const int*>(std::move(cp))",
+      "decltype": "const int *"
+    },
+    {
+      "texto": "static_cast<K>((S().*pm) && p)",
+      "decltype": "K"
+    },
+    {
+      "texto": "(static_cast<V>(42))[b]",
+      "decltype": "int &"
+    },
+    {
+      "texto": "long(fx())",
+      "decltype": "long"
+    },
+    {
+      "texto": "static_cast<V>((sh))",
+      "decltype": "V"
+    },
+    {
+      "texto": "bool(42)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "noexcept(b)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "C(fr())",
+      "decltype": "C"
+    },
+    {
+      "texto": "(S().*pmf)()",
+      "decltype": "int"
+    },
+    {
+      "texto": "noexcept((double(1u) == o(E(double(1u)))))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "std::move(f1)",
+      "decltype": "int (&)(int)"
+    },
+    {
+      "texto": "(unsigned)2l",
+      "decltype": "unsigned int"
+    },
+    {
+      "texto": "S((bi.b3))",
+      "decltype": "S"
+    },
+    {
+      "texto": "fc(rci)",
+      "decltype": "int"
+    },
+    {
+      "texto": "int{0}",
+      "decltype": "int"
+    },
+    {
+      "texto": "fd(1.5f, (S{}.*pmf)())",
+      "decltype": "int"
+    },
+    {
+      "texto": "std::move(cbi)",
+      "decltype": "const B &&"
+    },
+    {
+      "texto": "(S().n)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "sizeof(sizeof((pa)))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "noexcept(pa)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "2.5 >= cbi.b3",
+      "decltype": "bool"
+    },
+    {
+      "texto": "+ pc",
+      "decltype": "const int *"
+    },
+    {
+      "texto": "bool(\"hola\")",
+      "decltype": "bool"
+    },
+    {
+      "texto": "- (S().n)",
+      "decltype": "int"
+    },
+    {
+      "texto": "S::est(S::t)",
+      "decltype": "int"
+    },
+    {
+      "texto": "f1 ? int(S::t) : 0x1F",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof(\"hola\")",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "vi = noexcept(42)",
+      "decltype": "volatile int &"
+    },
+    {
+      "texto": "+ bool(42)",
+      "decltype": "int"
+    },
+    {
+      "texto": "C(fx())",
+      "decltype": "C"
+    },
+    {
+      "texto": "(unsigned)(g().*pm)",
+      "decltype": "unsigned int"
+    },
+    {
+      "texto": "noexcept(2l)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "sizeof((C(d)))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "std::as_const(rf) ? int(o(E(double(1u)))) : e1",
+      "decltype": "int"
+    },
+    {
+      "texto": "f3(2l, (static_cast<V>(42))[b])",
+      "decltype": "int"
+    },
+    {
+      "texto": "(K)(1 ? sizeof(fr()) : noexcept(int(0x1F)))",
+      "decltype": "K"
+    },
+    {
+      "texto": "o(double(d ? rri : S::t)) ? 0x1F : bi.b3",
+      "decltype": "int"
+    },
+    {
+      "texto": "E(- (S().n))",
+      "decltype": "E"
+    },
+    {
+      "texto": "ri && std::forward<int>((unsigned)u)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "(pp++) - ('x')",
+      "decltype": "int **"
+    },
+    {
+      "texto": "+ sizeof(\"hola\")",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "* ra",
+      "decltype": "int &"
     },
     {
       "texto": "sizeof(fl)",
       "decltype": "unsigned long"
     },
     {
-      "texto": "long((noexcept(rri)))",
-      "decltype": "long"
+      "texto": "(const int&)mm",
+      "decltype": "const int &"
     },
     {
-      "texto": "noexcept(w)",
-      "decltype": "bool"
+      "texto": "static_cast<const int&&>(ri)",
+      "decltype": "const int &&"
     },
     {
-      "texto": "f3(noexcept(w), pcs)",
-      "decltype": "int"
-    },
-    {
-      "texto": "f3((rri), S{})",
-      "decltype": "int"
-    },
-    {
-      "texto": "noexcept(w) == int{}",
-      "decltype": "bool"
-    },
-    {
-      "texto": "std::as_const(f1)",
-      "decltype": "int (&)(int)"
-    },
-    {
-      "texto": "fm('x')",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(c)",
-      "decltype": "C &&"
-    },
-    {
-      "texto": "sizeof(std::move(1))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "int(f())",
-      "decltype": "int"
-    },
-    {
-      "texto": "fl++",
-      "decltype": "float"
-    },
-    {
-      "texto": "sizeof(s)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "1 == l",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(cs).met()",
-      "decltype": "long"
-    },
-    {
-      "texto": "S(bool(\"hola\"))",
-      "decltype": "S"
-    },
-    {
-      "texto": "noexcept(k)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "f1(f3((rri), S{}))",
-      "decltype": "int"
-    },
-    {
-      "texto": "vi++",
-      "decltype": "int"
-    },
-    {
-      "texto": "++ d",
-      "decltype": "double &"
-    },
-    {
-      "texto": "hc(fx())",
-      "decltype": "C"
-    },
-    {
-      "texto": "f3(0, std::move(cs))",
-      "decltype": "int"
-    },
-    {
-      "texto": "d++",
-      "decltype": "double"
-    },
-    {
-      "texto": "hc((true))",
-      "decltype": "C"
-    },
-    {
-      "texto": "noexcept((std::move(c)))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "noexcept(f3((rri), S{}))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "std::move(i)",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "sizeof(0x1F)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "(sh)++",
-      "decltype": "short"
-    },
-    {
-      "texto": "sizeof(f())",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "E((f3(2.5, C((1u)))))",
+      "texto": "E(long(e))",
       "decltype": "E"
     },
     {
-      "texto": "static_cast<void>(pm)",
+      "texto": "m1 ? (2.5) : (ri)",
+      "decltype": "double"
+    },
+    {
+      "texto": "sizeof(m1)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "sizeof(ci)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "C((f3(2l, (static_cast<V>(42))[b])))",
+      "decltype": "C"
+    },
+    {
+      "texto": "(void)(mm)",
       "decltype": "void"
+    },
+    {
+      "texto": "(long)(o(rci) < true)",
+      "decltype": "long"
+    },
+    {
+      "texto": "f3((int{}), bi.l40)",
+      "decltype": "int"
+    },
+    {
+      "texto": "noexcept(&S::a)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "E(sizeof(e))",
+      "decltype": "E"
+    },
+    {
+      "texto": "noexcept(r)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "((pp++) - ('x')) || bi.k2",
+      "decltype": "bool"
+    },
+    {
+      "texto": "(C)o(E(double(1u)))",
+      "decltype": "C"
+    },
+    {
+      "texto": "S((sizeof((C(d)))))",
+      "decltype": "S"
+    },
+    {
+      "texto": "V{std::move(cp) ? bi.u3 : fx()}",
+      "decltype": "V"
+    },
+    {
+      "texto": "pm ? double(u) : sizeof(d)",
+      "decltype": "double"
+    },
+    {
+      "texto": "& gr()",
+      "decltype": "S *"
+    },
+    {
+      "texto": "f3('x', mm)",
+      "decltype": "int"
+    },
+    {
+      "texto": "ri++",
+      "decltype": "int"
+    },
+    {
+      "texto": "bool(d)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "sizeof(std::forward<int>((S().n)))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "hc(bi.l40 >> sizeof(std::move((v))))",
+      "decltype": "C"
+    },
+    {
+      "texto": "f3(u, &S::a)",
+      "decltype": "int"
+    },
+    {
+      "texto": "static_cast<bool>(noexcept(V{ri}))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "E(2.5)",
+      "decltype": "E"
+    },
+    {
+      "texto": "(const S&&)gx().*&S::n",
+      "decltype": "const int &&"
+    },
+    {
+      "texto": "static_cast<K>(f3((int{}), bi.l40))",
+      "decltype": "K"
+    },
+    {
+      "texto": "double((rri) ? (S{}.*pm) : (S{}.*pm))",
+      "decltype": "double"
+    },
+    {
+      "texto": "ch--",
+      "decltype": "char"
+    },
+    {
+      "texto": "i--",
+      "decltype": "int"
+    },
+    {
+      "texto": "pf(2l)",
+      "decltype": "int"
+    },
+    {
+      "texto": "double('x')",
+      "decltype": "double"
+    },
+    {
+      "texto": "E(e)",
+      "decltype": "E"
+    },
+    {
+      "texto": "sizeof(&S::n)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "~ (std::move(bi).u3)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(int)sizeof(fl)",
+      "decltype": "int"
+    },
+    {
+      "texto": "std::move(std::move(fx()))",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "S('x')",
+      "decltype": "S"
+    },
+    {
+      "texto": "sizeof(42.*bool((S{}.*pm)))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "(cw)[(g().*pm)]",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "bool(f3('x', mm))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "sizeof(std::forward<int>((S().n))) && f3(u, &S::a)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "ps + b",
+      "decltype": "S *"
+    },
+    {
+      "texto": "(void)nullptr",
+      "decltype": "void"
+    },
+    {
+      "texto": "sizeof(std::move(1.5f))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "sizeof(int{})",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "* ps",
+      "decltype": "S &"
+    },
+    {
+      "texto": "bool(d) ? bool(pm) : std::move(bi).u3",
+      "decltype": "int"
+    },
+    {
+      "texto": "~ sizeof(& (k))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "pa++",
+      "decltype": "int (*)[3]"
+    },
+    {
+      "texto": "sizeof(noexcept((S(bi.k2))))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "fm(double(u))",
+      "decltype": "int"
+    },
+    {
+      "texto": "z(0x1F ^ (std::move(cp) ? bi.u3 : fx()))",
+      "decltype": "int"
+    },
+    {
+      "texto": "std::forward<int>(0)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "std::move(g())",
+      "decltype": "S &&"
+    },
+    {
+      "texto": "const_cast<const int&&>(ri)",
+      "decltype": "const int &&"
+    },
+    {
+      "texto": "C(e)",
+      "decltype": "C"
+    },
+    {
+      "texto": "static_cast<E>((s.*pmf)())",
+      "decltype": "E"
+    },
+    {
+      "texto": "((S)(g().*pm).*pmf)()",
+      "decltype": "int"
+    },
+    {
+      "texto": "noexcept(sizeof((static_cast<S>(g()).*pmf)()))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "E(o(2.5))",
+      "decltype": "E"
+    },
+    {
+      "texto": "* (sizeof(sizeof((pa))) ? nullptr : cp)",
+      "decltype": "int &"
+    },
+    {
+      "texto": "C(noexcept(cbi.b3))",
+      "decltype": "C"
+    },
+    {
+      "texto": "o(E(double(1u))) ? (noexcept(2l)) : rri",
+      "decltype": "int"
+    },
+    {
+      "texto": "~ bi.l40",
+      "decltype": "long"
+    },
+    {
+      "texto": "std::move(std::move(static_cast<V>((sh))))",
+      "decltype": "V &&"
+    },
+    {
+      "texto": "bi.k2 , 1.5f",
+      "decltype": "float"
+    },
+    {
+      "texto": "static_cast<K>(static_cast<int>((cw)[(g().*pm)]))",
+      "decltype": "K"
+    },
+    {
+      "texto": "bi.l40 ? fd(1.5f, (S{}.*pmf)()) : e1",
+      "decltype": "int"
+    },
+    {
+      "texto": "C(c)",
+      "decltype": "C"
+    },
+    {
+      "texto": "sizeof(v)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "(V)sizeof(g())",
+      "decltype": "V"
+    },
+    {
+      "texto": "sizeof(rrs)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "int(double(S::t--))",
+      "decltype": "int"
+    },
+    {
+      "texto": "int(i) ? d : c",
+      "decltype": "C"
+    },
+    {
+      "texto": "~ * (sizeof(sizeof((pa))) ? nullptr : cp)",
+      "decltype": "int"
+    },
+    {
+      "texto": "static_cast<long>(sizeof(ci)) % noexcept(o(2l))",
+      "decltype": "long"
+    },
+    {
+      "texto": "f3(y(gr()), (cw)[(g().*pm)] ? cp : cv)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(C)~ bi.u3",
+      "decltype": "C"
+    },
+    {
+      "texto": "0 * f3(true, fx())",
+      "decltype": "int"
+    },
+    {
+      "texto": "ca[2.5 < std::as_const(d)]",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "(S)+ (vi)",
+      "decltype": "S"
+    },
+    {
+      "texto": "S(noexcept(2l))",
+      "decltype": "S"
+    },
+    {
+      "texto": "(long)fB().b3",
+      "decltype": "long"
+    },
+    {
+      "texto": "(sizeof((pa)))[ra]",
+      "decltype": "int &"
+    },
+    {
+      "texto": "static_cast<E>((cbi.b3))",
+      "decltype": "E"
+    },
+    {
+      "texto": "+ ((vi = noexcept(42)) |= int{})",
+      "decltype": "int"
+    },
+    {
+      "texto": "noexcept(gc())",
+      "decltype": "bool"
+    },
+    {
+      "texto": "noexcept(fr())",
+      "decltype": "bool"
+    },
+    {
+      "texto": "fd(bi.b1, 3ull)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(V)(0 * f3(true, fx()))",
+      "decltype": "V"
+    },
+    {
+      "texto": "hc(bi.k2)",
+      "decltype": "C"
+    },
+    {
+      "texto": "o(fB().b3)",
+      "decltype": "char"
+    },
+    {
+      "texto": "std::forward<int>(static_cast<S>(g()).met())",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "(sizeof(std::move((v))))[pcs]",
+      "decltype": "const S &"
+    },
+    {
+      "texto": "std::move(pcs--)",
+      "decltype": "const S *&&"
+    },
+    {
+      "texto": "long(fm(bi.b1))",
+      "decltype": "long"
+    },
+    {
+      "texto": "a && pm",
+      "decltype": "bool"
+    },
+    {
+      "texto": "noexcept(g())",
+      "decltype": "bool"
+    },
+    {
+      "texto": "std::move(static_cast<K>(std::move(bi).u3))",
+      "decltype": "K &&"
+    },
+    {
+      "texto": "sizeof(pc)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "S::est(1u)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(int()) % (const int&)mm",
+      "decltype": "int"
+    },
+    {
+      "texto": "bi.l40++",
+      "decltype": "long"
+    },
+    {
+      "texto": "std::forward<int>(0x1F)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "std::move(u)",
+      "decltype": "unsigned int &&"
+    },
+    {
+      "texto": "0x1F , bi",
+      "decltype": "B &"
+    },
+    {
+      "texto": "static_cast<const int&&>(((bi.l40)--))",
+      "decltype": "const int &&"
+    },
+    {
+      "texto": "f1(bi.k2)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(K)int()",
+      "decltype": "K"
+    },
+    {
+      "texto": "int{(f3(42, std::move(bi).u3))}",
+      "decltype": "int"
+    },
+    {
+      "texto": "static_cast<const int&>(int{})",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "(S)l",
+      "decltype": "S"
+    },
+    {
+      "texto": "V{0x1F}",
+      "decltype": "V"
+    },
+    {
+      "texto": "int((S::t >= rri))",
+      "decltype": "int"
+    },
+    {
+      "texto": "pf(std::move(b))",
+      "decltype": "int"
+    },
+    {
+      "texto": "int{fB().b3}",
+      "decltype": "int"
+    },
+    {
+      "texto": "f3(e1)",
+      "decltype": "int"
+    },
+    {
+      "texto": "std::move(bool(d))",
+      "decltype": "bool &&"
+    },
+    {
+      "texto": "C(ci)",
+      "decltype": "C"
+    },
+    {
+      "texto": "ch < bi.k2",
+      "decltype": "bool"
+    },
+    {
+      "texto": "static_cast<const int*>(v)",
+      "decltype": "const int *"
+    },
+    {
+      "texto": "+ (d ? rri : S::t)",
+      "decltype": "int"
+    },
+    {
+      "texto": "ca[std::move(bi).u3]",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "l = (noexcept((S)e))",
+      "decltype": "long &"
+    },
+    {
+      "texto": "bool(pa[+ ((vi = noexcept(42)) |= int{})])",
+      "decltype": "bool"
+    },
+    {
+      "texto": "(1u) , noexcept(fr())",
+      "decltype": "bool"
+    },
+    {
+      "texto": "! cp",
+      "decltype": "bool"
+    },
+    {
+      "texto": "sizeof(cp)",
+      "decltype": "unsigned long"
     },
     {
       "texto": "std::move(r)",
       "decltype": "R &&"
     },
     {
-      "texto": "p[e1]",
-      "decltype": "int &"
+      "texto": "mm ? sizeof(g()) : vi",
+      "decltype": "unsigned long"
     },
     {
-      "texto": "& ps",
-      "decltype": "S **"
+      "texto": "long(int(double(S::t--)))",
+      "decltype": "long"
     },
     {
-      "texto": "(C)i",
+      "texto": "f() ? pa : pa",
+      "decltype": "int (*&)[3]"
+    },
+    {
+      "texto": "& \"hola\"",
+      "decltype": "const char (*)[5]"
+    },
+    {
+      "texto": "std::forward<int>(fl)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "& (k) || v",
+      "decltype": "bool"
+    },
+    {
+      "texto": "(i) < u",
+      "decltype": "bool"
+    },
+    {
+      "texto": "noexcept(true)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "bi.b1 / sizeof(std::forward<int>((S().n)))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "d >= noexcept(r)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "E(z(std::move(1.5f)))",
+      "decltype": "E"
+    },
+    {
+      "texto": "sizeof(mm)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "static_cast<const S&>(cs)",
+      "decltype": "const S &"
+    },
+    {
+      "texto": "std::move((1u))",
+      "decltype": "unsigned int &&"
+    },
+    {
+      "texto": "double((static_cast<bool>((\"hola\"))))",
+      "decltype": "double"
+    },
+    {
+      "texto": "E(0)",
+      "decltype": "E"
+    },
+    {
+      "texto": "int((S().n))",
+      "decltype": "int"
+    },
+    {
+      "texto": "static_cast<V>(~ (std::move(bi).u3))",
+      "decltype": "V"
+    },
+    {
+      "texto": "std::as_const(ch) ? bi.b1 : sizeof(2l)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "o(E(double(1u))) & (bi.k2)",
+      "decltype": "int"
+    },
+    {
+      "texto": "bool(noexcept(S(3ull)))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "C((e))",
       "decltype": "C"
     },
     {
-      "texto": "f3(noexcept(w), pcs) + 1.5f",
-      "decltype": "float"
+      "texto": "(S::t++) >= f1(bi.k2)",
+      "decltype": "bool"
     },
     {
-      "texto": "f1(std::move(++ d))",
+      "texto": "0 ? (sizeof(int{})) : (E)noexcept(cw)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "(C)u",
+      "decltype": "C"
+    },
+    {
+      "texto": "(int)(static_cast<S*>(v) ? 0x1F : 'x')",
+      "decltype": "int"
+    },
+    {
+      "texto": "gcs(gc())",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof(static_cast<S*>(v))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "(const int)1u",
+      "decltype": "int"
+    },
+    {
+      "texto": "~ rri",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof(std::forward<S>(gx()))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "sizeof(cs)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "fc(ch)",
+      "decltype": "int"
+    },
+    {
+      "texto": "C(bool(sizeof(c)))",
+      "decltype": "C"
+    },
+    {
+      "texto": "d - sizeof((bi.k2 , 1.5f))",
+      "decltype": "double"
+    },
+    {
+      "texto": "long((0x1F))",
+      "decltype": "long"
+    },
+    {
+      "texto": "ps--",
+      "decltype": "S *"
+    },
+    {
+      "texto": "++ pc",
+      "decltype": "const int *&"
+    },
+    {
+      "texto": "(S)(gx())",
+      "decltype": "S"
+    },
+    {
+      "texto": "C(bi.u3)",
+      "decltype": "C"
+    },
+    {
+      "texto": "sizeof(S{})",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "static_cast<const int&>(bool(pm))",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "rri ? (std::move(cp)) : v",
+      "decltype": "void *"
+    },
+    {
+      "texto": "! f()",
+      "decltype": "bool"
+    },
+    {
+      "texto": "sizeof(~ sizeof(& (k)))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "! bi.u3",
+      "decltype": "bool"
+    },
+    {
+      "texto": "int(std::move(3ull))",
+      "decltype": "int"
+    },
+    {
+      "texto": "V{fd(e1)}",
+      "decltype": "V"
+    },
+    {
+      "texto": "(const int&)'x'",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "C((bi.l40)--)",
+      "decltype": "C"
+    },
+    {
+      "texto": "f3((S().*pmf)(), nullptr)",
+      "decltype": "int"
+    },
+    {
+      "texto": "o(fm(b))",
+      "decltype": "char"
+    },
+    {
+      "texto": "V{rci}",
+      "decltype": "V"
+    },
+    {
+      "texto": "sizeof(std::move(static_cast<V>((sh))))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "sizeof(0x1F)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "~ 1u",
+      "decltype": "unsigned int"
+    },
+    {
+      "texto": "(unsigned)(g().*pm) ? fx() : sizeof(fr())",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "(rrs.*pmf)()",
+      "decltype": "int"
+    },
+    {
+      "texto": "o(ri)",
+      "decltype": "int"
+    },
+    {
+      "texto": "C(double(bool(ri)))",
+      "decltype": "C"
+    },
+    {
+      "texto": "l--",
+      "decltype": "long"
+    },
+    {
+      "texto": "* V{0x1F}",
+      "decltype": "long"
+    },
+    {
+      "texto": "std::as_const(p)",
+      "decltype": "int *const &"
+    },
+    {
+      "texto": "c = fl",
+      "decltype": "C &"
+    },
+    {
+      "texto": "((g()).*pmf)()",
+      "decltype": "int"
+    },
+    {
+      "texto": "(vi = noexcept(42)) |= int{} , int(i)",
+      "decltype": "int"
+    },
+    {
+      "texto": "long('x')",
+      "decltype": "long"
+    },
+    {
+      "texto": "int(b)",
+      "decltype": "int"
+    },
+    {
+      "texto": "double(double(d ? rri : S::t))",
+      "decltype": "double"
+    },
+    {
+      "texto": "f3(mm)",
+      "decltype": "int"
+    },
+    {
+      "texto": "bool(bool((S{}.*pm)))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "static_cast<const int&&>(ri)[ra]",
+      "decltype": "int &"
+    },
+    {
+      "texto": "fc(mm ? sizeof(g()) : vi)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(double)(S::t)",
+      "decltype": "double"
+    },
+    {
+      "texto": "std::move(pa)",
+      "decltype": "int (*&&)[3]"
+    },
+    {
+      "texto": "sizeof((V)* ra)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "f3((int()))",
       "decltype": "int"
     },
     {
@@ -173,835 +1141,627 @@
       "decltype": "bool"
     },
     {
-      "texto": "e ? d : noexcept(w)",
-      "decltype": "double"
+      "texto": "V{(V{0x1F})}",
+      "decltype": "V"
     },
     {
-      "texto": "std::as_const(pp)",
-      "decltype": "int **const &"
-    },
-    {
-      "texto": "std::move(p)",
-      "decltype": "int *&&"
-    },
-    {
-      "texto": "long(i)",
-      "decltype": "long"
-    },
-    {
-      "texto": "std::move(rs)",
-      "decltype": "S &&"
-    },
-    {
-      "texto": "sizeof(cp)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "hc((true)) = f1(f3((rri), S{}))",
-      "decltype": "C &"
-    },
-    {
-      "texto": "E(true)",
-      "decltype": "E"
-    },
-    {
-      "texto": "sizeof(static_cast<long>(fl))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "fd(l, noexcept(1u))",
+      "texto": "int{fc(m1)}",
       "decltype": "int"
     },
     {
-      "texto": "ch--",
-      "decltype": "char"
-    },
-    {
-      "texto": "pf(fx())",
-      "decltype": "int"
-    },
-    {
-      "texto": "+ true",
-      "decltype": "int"
-    },
-    {
-      "texto": "+ p",
-      "decltype": "int *"
-    },
-    {
-      "texto": "sizeof('x')",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "+ p[E(std::forward<int>(1.5f))]",
-      "decltype": "int"
-    },
-    {
-      "texto": "(g().*pmf)()",
-      "decltype": "int"
-    },
-    {
-      "texto": "static_cast<K>(f1(std::move(++ d)))",
-      "decltype": "K"
-    },
-    {
-      "texto": "noexcept(r)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "fd(e1, int())",
-      "decltype": "int"
-    },
-    {
-      "texto": "noexcept(v)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(const S&)S(2l)",
-      "decltype": "const S &"
-    },
-    {
-      "texto": "o(0x1F)",
-      "decltype": "char"
-    },
-    {
-      "texto": "o(f1(++ fl))",
-      "decltype": "char"
-    },
-    {
-      "texto": "const_cast<const S&&>(S{})",
-      "decltype": "const S &&"
-    },
-    {
-      "texto": "i--",
-      "decltype": "int"
-    },
-    {
-      "texto": "(const int&)d",
-      "decltype": "const int &"
-    },
-    {
-      "texto": "static_cast<E>(std::move(i))",
-      "decltype": "E"
-    },
-    {
-      "texto": "bool(noexcept(std::move(cs)) != e1)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "int(int{})",
-      "decltype": "int"
-    },
-    {
-      "texto": "static_cast<void>((noexcept(1u)))",
-      "decltype": "void"
-    },
-    {
-      "texto": "sizeof((0x1F))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "C{std::forward<int>(ri < 0x1F)}",
-      "decltype": "C"
-    },
-    {
-      "texto": "C((+ p[E(std::forward<int>(1.5f))]))",
-      "decltype": "C"
-    },
-    {
-      "texto": "pp--",
-      "decltype": "int **"
-    },
-    {
-      "texto": "p[e1] |= ch",
+      "texto": "bi.b3",
       "decltype": "int &"
     },
     {
-      "texto": "noexcept(sizeof(l))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "C{0}",
-      "decltype": "C"
-    },
-    {
-      "texto": "int{fd(e1, int())}",
+      "texto": "f3(2.5, a)",
       "decltype": "int"
     },
     {
-      "texto": "(unsigned)sizeof(bool(\"hola\"))",
-      "decltype": "unsigned int"
-    },
-    {
-      "texto": "ri < (ch)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "o(S::t)",
-      "decltype": "int"
-    },
-    {
-      "texto": "- 1u ? (g().*pmf)() : 1",
-      "decltype": "int"
-    },
-    {
-      "texto": "ps ? ri < 0x1F : e ? d : noexcept(w)",
-      "decltype": "double"
-    },
-    {
-      "texto": "vi << std::forward<int>(+ true)",
-      "decltype": "int"
-    },
-    {
-      "texto": "o(fl++)",
-      "decltype": "char"
-    },
-    {
-      "texto": "b * S::t",
-      "decltype": "int"
-    },
-    {
-      "texto": "(C)(cs).met()",
-      "decltype": "C"
-    },
-    {
-      "texto": "C((vi))",
-      "decltype": "C"
-    },
-    {
-      "texto": "static_cast<E>(std::move(1))",
-      "decltype": "E"
-    },
-    {
-      "texto": "long(sh)",
-      "decltype": "long"
-    },
-    {
-      "texto": "(const int&&)bool((std::forward<int>(1.5f)))",
-      "decltype": "const int &&"
-    },
-    {
-      "texto": "rrs = (S)std::move(rs)",
-      "decltype": "S &"
-    },
-    {
-      "texto": "o(fr())",
-      "decltype": "int"
-    },
-    {
-      "texto": "(E)! cv",
-      "decltype": "E"
-    },
-    {
-      "texto": "! noexcept(sizeof(1 == l)) && e",
-      "decltype": "bool"
-    },
-    {
-      "texto": "sizeof((3ull))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "std::move((i--))",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "fm(E(int()))",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move((rs))",
-      "decltype": "S &&"
-    },
-    {
-      "texto": "long(vi++)",
-      "decltype": "long"
-    },
-    {
-      "texto": "sizeof(o(noexcept(std::move(cs)) != e1))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "& cp",
-      "decltype": "int *const *"
-    },
-    {
-      "texto": "(S{i}.*pmf)()",
-      "decltype": "int"
-    },
-    {
-      "texto": "sizeof(noexcept(w))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "(bool)((rrs.*pmf)() % (const int&)fm('x'))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "c = p[e1] |= ch",
-      "decltype": "C &"
-    },
-    {
-      "texto": "static_cast<unsigned>(E(std::forward<int>(1.5f)))",
-      "decltype": "unsigned int"
-    },
-    {
-      "texto": "bool(sizeof(0x1F))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "std::move((l))",
-      "decltype": "long &&"
-    },
-    {
-      "texto": "E(f())",
-      "decltype": "E"
-    },
-    {
-      "texto": "f3(std::move(i), hc((true))) / noexcept(sizeof(1 == l))",
-      "decltype": "int"
-    },
-    {
-      "texto": "~ bool(2l)",
-      "decltype": "int"
-    },
-    {
-      "texto": "bool(b)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "f3((rri), S{}) ? fl : fd(l, noexcept(1u))",
-      "decltype": "float"
-    },
-    {
-      "texto": "(long)noexcept(\"hola\")",
-      "decltype": "long"
-    },
-    {
-      "texto": "S((bool)i)",
-      "decltype": "S"
-    },
-    {
-      "texto": "C{fx()}",
-      "decltype": "C"
-    },
-    {
-      "texto": "(C)(const int&)d",
-      "decltype": "C"
-    },
-    {
-      "texto": "1u ? vi : ++ d",
-      "decltype": "double"
-    },
-    {
-      "texto": "(S*)v",
-      "decltype": "S *"
-    },
-    {
-      "texto": "pf(d++)",
-      "decltype": "int"
-    },
-    {
-      "texto": "(u <<= int(noexcept(fd(l))))++",
-      "decltype": "unsigned int"
-    },
-    {
-      "texto": "static_cast<unsigned>(sizeof(ri)) ? 42 : ! y(S{(g())})",
-      "decltype": "int"
-    },
-    {
-      "texto": "y(S(2l))",
-      "decltype": "char"
-    },
-    {
-      "texto": "static_cast<const int&&>(ch--)",
-      "decltype": "const int &&"
-    },
-    {
-      "texto": "S{(static_cast<long>(fl))[cp]}",
-      "decltype": "S"
-    },
-    {
-      "texto": "S::est((f1(++ fl)))",
-      "decltype": "int"
-    },
-    {
-      "texto": "noexcept((gr()))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "cs.a",
+      "texto": "(cs).a",
       "decltype": "const int (&)[3]"
     },
     {
-      "texto": "S::t = noexcept(i) ? (42) : fl",
-      "decltype": "int &"
+      "texto": "bool(noexcept(gc()))",
+      "decltype": "bool"
     },
     {
-      "texto": "(S)S()",
-      "decltype": "S"
+      "texto": "noexcept(fd(! bi.l40))",
+      "decltype": "bool"
     },
     {
-      "texto": "l ? y(S{(g())}) : ci",
+      "texto": "std::move(pp)",
+      "decltype": "int **&&"
+    },
+    {
+      "texto": "E(+ (vi))",
+      "decltype": "E"
+    },
+    {
+      "texto": "std::forward<const S&>(rrs)",
+      "decltype": "const S &"
+    },
+    {
+      "texto": "pf((const int&)mm)",
       "decltype": "int"
     },
     {
-      "texto": "C(S::est((f1(++ fl))))",
-      "decltype": "C"
+      "texto": "sizeof(e) ? 1 : vi++",
+      "decltype": "int"
     },
     {
-      "texto": "noexcept((bool(\"hola\")))",
-      "decltype": "bool"
+      "texto": "sizeof((pmf))",
+      "decltype": "unsigned long"
     },
     {
-      "texto": "(sizeof(noexcept(rri)) ? fx() : 42) < noexcept(i)",
-      "decltype": "bool"
+      "texto": "f3((noexcept((pcs)->n)), fr())",
+      "decltype": "int"
     },
     {
-      "texto": "o(fx())",
-      "decltype": "char"
+      "texto": "f3(ri++, bi.b3[(++ pcs)])",
+      "decltype": "int"
     },
     {
-      "texto": "int(static_cast<K>(i)) ? (E)! cv : (u <<= int(noexcept(fd(l))))++",
+      "texto": "static_cast<unsigned>(S::est(1u))",
       "decltype": "unsigned int"
     },
     {
-      "texto": "& pp",
-      "decltype": "int ***"
-    },
-    {
-      "texto": "bool(f1)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(C)vi",
-      "decltype": "C"
-    },
-    {
-      "texto": "std::move(S{(g())}) , e1",
-      "decltype": "E"
-    },
-    {
-      "texto": "* pq",
-      "decltype": "Q &"
-    },
-    {
-      "texto": "& b",
-      "decltype": "bool *"
-    },
-    {
-      "texto": "* p++ ? o(fr()) : ps ? ri < 0x1F : e ? d : noexcept(w)",
-      "decltype": "double"
-    },
-    {
-      "texto": "E(1u)",
-      "decltype": "E"
-    },
-    {
-      "texto": "ch *= bool(ci)",
-      "decltype": "char &"
-    },
-    {
-      "texto": "std::move(~ f1(f3((rri), S{})))",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "~ int(f3(noexcept(w), pcs))",
-      "decltype": "int"
-    },
-    {
-      "texto": "noexcept(pmf)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "pf((bool)bool(\"hola\"))",
-      "decltype": "int"
-    },
-    {
-      "texto": "b = int{}",
-      "decltype": "bool &"
-    },
-    {
-      "texto": "noexcept(cs)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "noexcept(0x1F)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "f3(int(b), int(f()))",
-      "decltype": "int"
-    },
-    {
-      "texto": "& cv",
-      "decltype": "const void **"
-    },
-    {
-      "texto": "sizeof(S{})",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "+ p[E(std::forward<int>(1.5f))] ? sh : rri",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(p[E(std::forward<int>(1.5f))])",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "cp ? 42 : std::move(l)",
-      "decltype": "long"
-    },
-    {
-      "texto": "(1) && long(sizeof(std::move(1)))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(const int)3ull",
-      "decltype": "int"
-    },
-    {
-      "texto": "sizeof(ci)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "S(0x1F)",
+      "texto": "(S)((+ pc)[(std::move(bi).u3)])",
       "decltype": "S"
     },
     {
-      "texto": "pf(i)",
+      "texto": "int(bi.u3++ + bool(f3('x', mm)))",
       "decltype": "int"
     },
     {
-      "texto": "bool((S::t))",
+      "texto": "static_cast<K>(int(f3(o(2l), 'x')))",
+      "decltype": "K"
+    },
+    {
+      "texto": "int{(int&&)u}",
+      "decltype": "int"
+    },
+    {
+      "texto": "* pa",
+      "decltype": "int (&)[3]"
+    },
+    {
+      "texto": "(gr().*pmf)() ? std::move(fd(1.5f, fc(3ull))) : i--",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof((S)(gx()))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "(S)static_cast<long>(! fr())",
+      "decltype": "S"
+    },
+    {
+      "texto": "bi.l40--",
+      "decltype": "long"
+    },
+    {
+      "texto": "std::move((f))",
+      "decltype": "int (&)()"
+    },
+    {
+      "texto": "S(e)",
+      "decltype": "S"
+    },
+    {
+      "texto": "~ fd((bi.l40), int((S().n)))",
+      "decltype": "int"
+    },
+    {
+      "texto": "int(b) - sh++",
+      "decltype": "int"
+    },
+    {
+      "texto": "C{std::move(static_cast<const int&&>(ri))}",
+      "decltype": "C"
+    },
+    {
+      "texto": "fp(0)",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof(pf)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "S(((pp++) - ('x')) || bi.k2)",
+      "decltype": "S"
+    },
+    {
+      "texto": "(long)m1",
+      "decltype": "long"
+    },
+    {
+      "texto": "static_cast<void>(f1)",
+      "decltype": "void"
+    },
+    {
+      "texto": "sizeof(double(ch))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "fd(int(S::t))",
+      "decltype": "int"
+    },
+    {
+      "texto": "noexcept(2l) < (2l)",
       "decltype": "bool"
     },
     {
-      "texto": "(l) -= d",
-      "decltype": "long &"
+      "texto": "(int&&)rri",
+      "decltype": "int &&"
     },
     {
-      "texto": "std::as_const(ci)",
+      "texto": "sizeof(sizeof(e) ? 1 : vi++)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "noexcept(& bi)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "C{(+ o(f()))}",
+      "decltype": "C"
+    },
+    {
+      "texto": "0x1F - cbi.b3",
+      "decltype": "int"
+    },
+    {
+      "texto": "std::move(std::forward<S>(S(noexcept(2l))))",
+      "decltype": "S &&"
+    },
+    {
+      "texto": "noexcept(pa) >> fr()",
+      "decltype": "int"
+    },
+    {
+      "texto": "static_cast<const int&>(sizeof(0x1F))",
       "decltype": "const int &"
     },
     {
-      "texto": "(std::move(int())) / noexcept(ps--)",
+      "texto": "std::move((1))",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "s.n--",
       "decltype": "int"
     },
     {
-      "texto": "int((K::k1))",
-      "decltype": "int"
-    },
-    {
-      "texto": "double(u)",
-      "decltype": "double"
-    },
-    {
-      "texto": "double(noexcept(u))",
-      "decltype": "double"
-    },
-    {
-      "texto": "f3(int() - sizeof(noexcept(w)), double(u))",
-      "decltype": "int"
-    },
-    {
-      "texto": "f3(int{fm(E(int()))}, sizeof((E(true))))",
-      "decltype": "int"
-    },
-    {
-      "texto": "bool(u)",
+      "texto": "noexcept(2.5)",
       "decltype": "bool"
     },
     {
-      "texto": "std::move(std::move(r).c)",
+      "texto": "pc ? (S().*pm) : sizeof(c)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "std::move(u) >= S::est(S::t)",
+      "decltype": "bool"
+    },
+    {
+      "texto": "std::move(int(o(f()))[(ca)])",
       "decltype": "const int &&"
     },
     {
-      "texto": "S::est(noexcept(sh))",
+      "texto": "fd(std::move(bi).u3)",
       "decltype": "int"
     },
     {
-      "texto": "fd(std::move(sizeof(s)), 0x1F)",
+      "texto": "hc((g().*pmf)())",
+      "decltype": "C"
+    },
+    {
+      "texto": "std::forward<int>(fx())",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "fd(bi.u3)",
       "decltype": "int"
     },
     {
-      "texto": "noexcept(S::est(noexcept(sh)))",
+      "texto": "(fc(sizeof(&S::a))) || p",
       "decltype": "bool"
     },
     {
-      "texto": "(bool)&S::n",
+      "texto": "(ci ? ri : bool(bool(ch--))) < f1(bi.k2)",
       "decltype": "bool"
+    },
+    {
+      "texto": "(void)- ci",
+      "decltype": "void"
+    },
+    {
+      "texto": "- 1",
+      "decltype": "int"
+    },
+    {
+      "texto": "S(bi.b1)",
+      "decltype": "S"
+    },
+    {
+      "texto": "& \"hola\" ? 1 : l",
+      "decltype": "long"
+    },
+    {
+      "texto": "fd((unsigned)2.5)",
+      "decltype": "int"
+    },
+    {
+      "texto": "~ b",
+      "decltype": "int"
+    },
+    {
+      "texto": "S(E(double(1u)))",
+      "decltype": "S"
+    },
+    {
+      "texto": "pcs ? ((double)(S::t)) : C{fd(f3(true, fx()), rri)}",
+      "decltype": "C"
+    },
+    {
+      "texto": "(rrs).met()",
+      "decltype": "int"
+    },
+    {
+      "texto": "! pa",
+      "decltype": "bool"
+    },
+    {
+      "texto": "(true) == f()",
+      "decltype": "bool"
+    },
+    {
+      "texto": "* V{int()}",
+      "decltype": "long"
+    },
+    {
+      "texto": "std::as_const(p) ? std::move(bi).u3 : fB().b3",
+      "decltype": "int"
+    },
+    {
+      "texto": "S{static_cast<S>(g())}",
+      "decltype": "S"
+    },
+    {
+      "texto": "sizeof(int(0x1F))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "K::k1 , f3(static_cast<E>((true)), 1)",
+      "decltype": "int"
+    },
+    {
+      "texto": "S{std::move(int())}",
+      "decltype": "S"
+    },
+    {
+      "texto": "f3(2l)",
+      "decltype": "int"
+    },
+    {
+      "texto": "std::move(vi)",
+      "decltype": "volatile int &&"
+    },
+    {
+      "texto": "(const int)(int())",
+      "decltype": "int"
+    },
+    {
+      "texto": "pp[1]",
+      "decltype": "int *&"
+    },
+    {
+      "texto": "double(e)",
+      "decltype": "double"
+    },
+    {
+      "texto": "f3(1.5f, int(b))",
+      "decltype": "int"
+    },
+    {
+      "texto": "rri--",
+      "decltype": "int"
+    },
+    {
+      "texto": "C{f3((S().*pmf)(), nullptr)}",
+      "decltype": "C"
+    },
+    {
+      "texto": "sizeof((g().*pmf)())",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "S(l).der()",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "std::as_const(l = (noexcept((S)e)))",
+      "decltype": "const long &"
+    },
+    {
+      "texto": "static_cast<const int&>(fd(std::move(sh), E(sizeof(e))))",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "y(S{f3((int()))})",
+      "decltype": "char"
+    },
+    {
+      "texto": "bool((cv))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "static_cast<double>(bi.b1)",
+      "decltype": "double"
+    },
+    {
+      "texto": "std::forward<int>(42)",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "(long)vi",
+      "decltype": "long"
+    },
+    {
+      "texto": "S(bool((cv)))",
+      "decltype": "S"
+    },
+    {
+      "texto": "static_cast<int&>((rri))",
+      "decltype": "int &"
+    },
+    {
+      "texto": "+ d",
+      "decltype": "double"
+    },
+    {
+      "texto": "fd(ci, rci)",
+      "decltype": "int"
+    },
+    {
+      "texto": "+ (bi.k2 , 1.5f)",
+      "decltype": "float"
+    },
+    {
+      "texto": "(int)(K::k1)",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof(noexcept(& bi))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "static_cast<const int>(sizeof(v))",
+      "decltype": "int"
+    },
+    {
+      "texto": "C{fB().b3}",
+      "decltype": "C"
+    },
+    {
+      "texto": "sizeof(rri)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "f3(fr() ? (int&&)rri : noexcept(int(0x1F)), int())",
+      "decltype": "int"
+    },
+    {
+      "texto": "sizeof(int(b))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "sizeof(1.5f)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "S((l))",
+      "decltype": "S"
+    },
+    {
+      "texto": "m1[E(long(e))[pa]]",
+      "decltype": "int &"
+    },
+    {
+      "texto": "S(f1(e))",
+      "decltype": "S"
+    },
+    {
+      "texto": "\"hola\"[cbi.b3]",
+      "decltype": "const char &"
+    },
+    {
+      "texto": "sizeof(pp)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "sizeof((std::move((rrs))))",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "std::move(~ (mm || bool(ri)))",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "~ 3ull",
+      "decltype": "unsigned long long"
+    },
+    {
+      "texto": "bool(std::move(u) >= S::est(S::t))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "f1(42)",
+      "decltype": "int"
+    },
+    {
+      "texto": "std::move(nullptr)",
+      "decltype": "std::nullptr_t &&"
+    },
+    {
+      "texto": "double(d ? rri : S::t) ? fr() : ~ b",
+      "decltype": "int"
+    },
+    {
+      "texto": "static_cast<E>(f())",
+      "decltype": "E"
+    },
+    {
+      "texto": "* std::move(ps--)",
+      "decltype": "S &"
+    },
+    {
+      "texto": "sizeof(vi)",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "std::move(C{fd(f3(true, fx()), rri)})",
+      "decltype": "C &&"
+    },
+    {
+      "texto": "S(0)",
+      "decltype": "S"
+    },
+    {
+      "texto": "a[i]",
+      "decltype": "int &"
+    },
+    {
+      "texto": "std::as_const(cp)[* (sizeof(sizeof((pa))) ? nullptr : cp)]",
+      "decltype": "int &"
+    },
+    {
+      "texto": "static_cast<long>((true))",
+      "decltype": "long"
+    },
+    {
+      "texto": "pf(ch)",
+      "decltype": "int"
+    },
+    {
+      "texto": "(const int&)- E(double(d ? rri : S::t))",
+      "decltype": "const int &"
+    },
+    {
+      "texto": "f3(u, 1.5f)",
+      "decltype": "int"
+    },
+    {
+      "texto": "bool((fl))",
+      "decltype": "bool"
+    },
+    {
+      "texto": "fd(f3(0, fr()))",
+      "decltype": "int"
+    },
+    {
+      "texto": "static_cast<S*>(nullptr)",
+      "decltype": "S *"
+    },
+    {
+      "texto": "& w",
+      "decltype": "V *"
+    },
+    {
+      "texto": "fd(sizeof(static_cast<int&&>(42)), noexcept(2.5))",
+      "decltype": "int"
+    },
+    {
+      "texto": "(int&&)int{0}",
+      "decltype": "int &&"
+    },
+    {
+      "texto": "(K)f()",
+      "decltype": "K"
+    },
+    {
+      "texto": "0 + 0",
+      "decltype": "int"
     },
     {
       "texto": "long(42)",
       "decltype": "long"
     },
     {
-      "texto": "std::move(int((! rri)))",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "E('x')",
-      "decltype": "E"
-    },
-    {
-      "texto": "sizeof(e)",
+      "texto": "sizeof('x')",
       "decltype": "unsigned long"
     },
     {
-      "texto": "* pf",
-      "decltype": "int (&)(int)"
+      "texto": "C{std::move(fd(1.5f, fc(3ull)))}",
+      "decltype": "C"
     },
     {
-      "texto": "static_cast<const int&>(1u)",
-      "decltype": "const int &"
-    },
-    {
-      "texto": "noexcept(pm)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "f3(0x1F)",
-      "decltype": "int"
-    },
-    {
-      "texto": "& pf",
-      "decltype": "int (**)(int)"
-    },
-    {
-      "texto": "noexcept(pf)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "long(ri)",
-      "decltype": "long"
-    },
-    {
-      "texto": "z(std::move(std::move(r).c))",
-      "decltype": "int"
-    },
-    {
-      "texto": "& ++ u",
-      "decltype": "unsigned int *"
-    },
-    {
-      "texto": "(E)b",
-      "decltype": "E"
-    },
-    {
-      "texto": "sizeof(K::k1)",
+      "texto": "sizeof(bool(f3('x', mm)))",
       "decltype": "unsigned long"
     },
     {
-      "texto": "o(f1(std::move(++ d)))",
-      "decltype": "char"
+      "texto": "S(noexcept(fr()))",
+      "decltype": "S"
     },
     {
-      "texto": "C{hc(long((noexcept(rri))))}",
-      "decltype": "C"
-    },
-    {
-      "texto": "bool(int((! rri)))",
+      "texto": "noexcept((f1))",
       "decltype": "bool"
     },
     {
-      "texto": "noexcept(nullptr)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "sh--",
-      "decltype": "short"
-    },
-    {
-      "texto": "~ true",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::as_const(pq)",
-      "decltype": "Q *const &"
-    },
-    {
-      "texto": "(C)static_cast<const int&>(int())",
-      "decltype": "C"
-    },
-    {
-      "texto": "static_cast<int>(1.5f)",
-      "decltype": "int"
-    },
-    {
-      "texto": "(u <<= int(noexcept(fd(l))))--",
+      "texto": "static_cast<unsigned>(+ o(f()))",
       "decltype": "unsigned int"
     },
     {
-      "texto": "std::as_const(fl)",
-      "decltype": "const float &"
+      "texto": "sizeof(std::move(C{fd(f3(true, fx()), rri)}))",
+      "decltype": "unsigned long"
     },
     {
-      "texto": "+ noexcept(w)",
-      "decltype": "int"
-    },
-    {
-      "texto": "bool(pq)",
+      "texto": "pm && (const int)(true)",
       "decltype": "bool"
     },
     {
-      "texto": "int{int(0)}",
+      "texto": "double(1)",
+      "decltype": "double"
+    },
+    {
+      "texto": "long(f3(d, cbi.b3))",
+      "decltype": "long"
+    },
+    {
+      "texto": "sizeof(gr())",
+      "decltype": "unsigned long"
+    },
+    {
+      "texto": "(const int)ci",
       "decltype": "int"
     },
     {
-      "texto": "S{+ noexcept(w)}",
-      "decltype": "S"
+      "texto": "std::move(static_cast<bool>((\"hola\")))",
+      "decltype": "bool &&"
     },
     {
-      "texto": "- bool(f1)",
-      "decltype": "int"
-    },
-    {
-      "texto": "++ p",
-      "decltype": "int *&"
-    },
-    {
-      "texto": "f3(1u, bool(noexcept(std::move(cs)) != e1))",
-      "decltype": "int"
-    },
-    {
-      "texto": "S{S()}",
-      "decltype": "S"
-    },
-    {
-      "texto": "z('x')",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(f3(int{}, rf))",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "o((rri))",
-      "decltype": "int"
-    },
-    {
-      "texto": "f3(1u)",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(ci)",
-      "decltype": "const int &&"
-    },
-    {
-      "texto": "(ra)[sizeof(l)]",
+      "texto": "ri = u",
       "decltype": "int &"
     },
     {
-      "texto": "(int&&)d",
-      "decltype": "int &&"
+      "texto": "V{int((S().n))}",
+      "decltype": "V"
     },
     {
-      "texto": "long(noexcept(w))",
-      "decltype": "long"
-    },
-    {
-      "texto": "+ ch",
+      "texto": "S{}.est(1)",
       "decltype": "int"
     },
     {
-      "texto": "sizeof(rs)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "~ (static_cast<int>(1.5f))",
-      "decltype": "int"
-    },
-    {
-      "texto": "int(ri < (ch))",
-      "decltype": "int"
-    },
-    {
-      "texto": "bool(&S::n)",
+      "texto": "noexcept((E(0)))",
       "decltype": "bool"
     },
     {
-      "texto": "f3(b, rci) / 2l",
-      "decltype": "long"
-    },
-    {
-      "texto": "int{- (cv ? (bool)bool(\"hola\") : true)}",
+      "texto": "~ int{}",
       "decltype": "int"
     },
     {
-      "texto": "(v) , gx()",
-      "decltype": "S &&"
-    },
-    {
-      "texto": "sh ? sh : ! fr()",
-      "decltype": "int"
-    },
-    {
-      "texto": "bool(i--)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "E(b)",
-      "decltype": "E"
-    },
-    {
-      "texto": "0x1F + ps",
-      "decltype": "S *"
-    },
-    {
-      "texto": "(rrs).est(1)",
-      "decltype": "int"
-    },
-    {
-      "texto": "e1 == int{}",
-      "decltype": "bool"
-    },
-    {
-      "texto": "& rci",
-      "decltype": "const int *"
-    },
-    {
-      "texto": "C(l)",
-      "decltype": "C"
-    },
-    {
-      "texto": "- o(S::t)",
-      "decltype": "int"
-    },
-    {
-      "texto": "rri * 0x1F",
-      "decltype": "int"
-    },
-    {
-      "texto": "S{((C(d)).n)}",
-      "decltype": "S"
-    },
-    {
-      "texto": "sizeof(pcs)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "C{f3(e1, (fl--))}",
-      "decltype": "C"
-    },
-    {
-      "texto": "sizeof(f3(int(b), int(f())))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "static_cast<const int>(double(! noexcept(sizeof(1 == l)) && e))",
-      "decltype": "int"
-    },
-    {
-      "texto": "C(fd(l, noexcept(1u)))",
-      "decltype": "C"
-    },
-    {
-      "texto": "+ (vi)",
-      "decltype": "int"
-    },
-    {
-      "texto": "noexcept(1.5f)",
+      "texto": "! e1",
       "decltype": "bool"
     },
     {
@@ -1009,1675 +1769,915 @@
       "decltype": "const S &&"
     },
     {
-      "texto": "bool(sizeof(0x1F)) ? fr() : fr() ? (true , sh) : C(nullptr)",
-      "decltype": "C"
+      "texto": "&S::n ? b : noexcept(S(3ull))",
+      "decltype": "bool"
     },
     {
-      "texto": "sizeof(nullptr)",
-      "decltype": "unsigned long"
+      "texto": "(K)noexcept(2.5)",
+      "decltype": "K"
     },
     {
-      "texto": "(void)fx()",
-      "decltype": "void"
+      "texto": "std::move(v)",
+      "decltype": "void *&&"
     },
     {
-      "texto": "sizeof(o(u <<= int(noexcept(fd(l)))))",
-      "decltype": "unsigned long"
+      "texto": "((vi = noexcept(42)) |= int{}) ? b : 0",
+      "decltype": "int"
     },
     {
-      "texto": "std::move(d++)",
-      "decltype": "double &&"
-    },
-    {
-      "texto": "long(3ull)",
+      "texto": "long(m1 >= long(int()))",
       "decltype": "long"
     },
     {
-      "texto": "e ^ int((f()))",
-      "decltype": "int"
-    },
-    {
-      "texto": "! ((l) -= d)",
+      "texto": "noexcept(S(1))",
       "decltype": "bool"
     },
     {
-      "texto": "sizeof(f3(int(b), int(f()))) / ch",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "noexcept(fm('x')) ? fx() : c",
-      "decltype": "C"
-    },
-    {
-      "texto": "f3(noexcept(k), p)",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(3ull)",
-      "decltype": "unsigned long long &&"
-    },
-    {
-      "texto": "bool((pp))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "C(static_cast<int&&>((ps->*pmf)()))",
-      "decltype": "C"
-    },
-    {
-      "texto": "(ps)[vi]",
-      "decltype": "S &"
-    },
-    {
-      "texto": "f1 ? 0 : 1",
-      "decltype": "int"
-    },
-    {
-      "texto": "bool(d++)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(pp -= noexcept((std::move(c)))) >= cv",
-      "decltype": "bool"
-    },
-    {
-      "texto": "+ noexcept(bool(fl))",
-      "decltype": "int"
-    },
-    {
-      "texto": "gx().met()",
-      "decltype": "int"
-    },
-    {
-      "texto": "fd(ci, 0)",
-      "decltype": "int"
-    },
-    {
-      "texto": "sizeof((g()))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "noexcept((fx() , 1u))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "fr() = fl",
-      "decltype": "int &"
-    },
-    {
-      "texto": "(unsigned)fr()",
-      "decltype": "unsigned int"
-    },
-    {
-      "texto": "E(z(std::move(1)))",
-      "decltype": "E"
-    },
-    {
-      "texto": "a || pcs",
-      "decltype": "bool"
-    },
-    {
-      "texto": "std::move(C(std::move(sizeof(f()))))",
-      "decltype": "C &&"
-    },
-    {
-      "texto": "(long)((u <<= int(noexcept(fd(l))))++ | 3ull)",
-      "decltype": "long"
-    },
-    {
-      "texto": "gcs(gr())",
-      "decltype": "int"
-    },
-    {
-      "texto": "((S)S().*pmf)()",
-      "decltype": "int"
-    },
-    {
-      "texto": "o(((\"hola\")[std::move(1)]))",
-      "decltype": "char"
-    },
-    {
-      "texto": "E((true))",
-      "decltype": "E"
-    },
-    {
-      "texto": "fm(int{int(0)})",
-      "decltype": "int"
-    },
-    {
-      "texto": "noexcept(E(std::forward<int>(1.5f)))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(C)e",
-      "decltype": "C"
-    },
-    {
-      "texto": "pcs++",
-      "decltype": "const S *"
-    },
-    {
-      "texto": "* & ++ u",
-      "decltype": "unsigned int &"
-    },
-    {
-      "texto": "double(vi << std::forward<int>(+ true))",
-      "decltype": "double"
-    },
-    {
-      "texto": "sh || static_cast<int&&>((ps->*pmf)())",
-      "decltype": "bool"
-    },
-    {
-      "texto": "E(2l)",
-      "decltype": "E"
-    },
-    {
-      "texto": "sizeof(fl) && (f1)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "y(S{std::forward<int>(+ true)})",
-      "decltype": "char"
-    },
-    {
-      "texto": "cp ? i : noexcept((! cp))",
-      "decltype": "int"
-    },
-    {
-      "texto": "f3(int(f()))",
-      "decltype": "int"
-    },
-    {
-      "texto": "(void)sizeof(noexcept(w))",
-      "decltype": "void"
-    },
-    {
-      "texto": "std::forward<int>(3ull)",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "f3(double(k), 3ull)",
-      "decltype": "int"
-    },
-    {
-      "texto": "(bool)pmf",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(const int*)ca",
-      "decltype": "const int *"
-    },
-    {
-      "texto": "noexcept((pf))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "fd('x', std::move(sh))",
-      "decltype": "int"
-    },
-    {
-      "texto": "static_cast<long>(e1)",
-      "decltype": "long"
-    },
-    {
-      "texto": "double(l)",
-      "decltype": "double"
-    },
-    {
-      "texto": "o(static_cast<const int&&>(sizeof(fl)))",
-      "decltype": "long"
-    },
-    {
-      "texto": "sizeof(bool(ca))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "C(int())",
-      "decltype": "C"
-    },
-    {
-      "texto": "int{i}",
-      "decltype": "int"
-    },
-    {
-      "texto": "f3(f3(noexcept(w), pcs))",
-      "decltype": "int"
-    },
-    {
-      "texto": "((sizeof(fl))[ps].*pmf)()",
-      "decltype": "int"
-    },
-    {
-      "texto": "cs , (ci + noexcept(1.5f))",
-      "decltype": "int"
-    },
-    {
-      "texto": "fd((f()), e1)",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::forward<int>(int((f())))",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "sizeof(cw)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "! 3ull",
-      "decltype": "bool"
-    },
-    {
-      "texto": "y(gc())",
-      "decltype": "long"
-    },
-    {
-      "texto": "int((unsigned)ci ^ rri)",
-      "decltype": "int"
-    },
-    {
-      "texto": "C((unsigned)sizeof(bool(\"hola\")))",
-      "decltype": "C"
-    },
-    {
-      "texto": "sizeof(C((vi))) / p[E(std::forward<int>(1.5f))]",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "f3(noexcept(i), 0.*d)",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(sizeof(cw))",
-      "decltype": "unsigned long &&"
-    },
-    {
-      "texto": "S{g()}",
-      "decltype": "S"
-    },
-    {
-      "texto": "(S::t)--",
-      "decltype": "int"
-    },
-    {
-      "texto": "f1((pf((bool)bool(\"hola\"))))",
-      "decltype": "int"
-    },
-    {
-      "texto": "rf || 2l",
-      "decltype": "bool"
-    },
-    {
-      "texto": "int() ? true : sh",
-      "decltype": "int"
-    },
-    {
-      "texto": "! + noexcept(bool(fl))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "fd(sizeof((g())))",
-      "decltype": "int"
-    },
-    {
-      "texto": "l[pa]",
-      "decltype": "int (&)[3]"
-    },
-    {
-      "texto": "fc(rri)",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(cs.a)",
-      "decltype": "const int (&&)[3]"
-    },
-    {
-      "texto": "S::est(! 0)",
-      "decltype": "int"
-    },
-    {
-      "texto": "p + ! int{}",
-      "decltype": "int *"
-    },
-    {
-      "texto": "! gcs(s)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "E((s , 1.5f))",
-      "decltype": "E"
-    },
-    {
-      "texto": "((const int*)ca)[sizeof(C((vi)))]",
-      "decltype": "const int &"
-    },
-    {
-      "texto": "fd(S::t, 2.5)",
-      "decltype": "int"
-    },
-    {
-      "texto": "fc(2.5)",
-      "decltype": "int"
-    },
-    {
-      "texto": "sizeof(cv ? (bool)bool(\"hola\") : true)",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "int(noexcept(p))",
-      "decltype": "int"
-    },
-    {
-      "texto": "static_cast<double>(ri)",
-      "decltype": "double"
-    },
-    {
-      "texto": "f3(sizeof(0), std::move(0x1F))",
-      "decltype": "int"
-    },
-    {
-      "texto": "sizeof((ps))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "static_cast<const int&&>(int{})",
-      "decltype": "const int &&"
-    },
-    {
-      "texto": "gcs((gc()))",
-      "decltype": "int"
-    },
-    {
-      "texto": "S(sizeof(pc))",
-      "decltype": "S"
-    },
-    {
-      "texto": "3ull - (rri %= fr() < (fr() && 3ull))",
-      "decltype": "unsigned long long"
-    },
-    {
-      "texto": "S(d)",
-      "decltype": "S"
-    },
-    {
-      "texto": "static_cast<void>(noexcept(std::move(cs)) != e1)",
-      "decltype": "void"
-    },
-    {
-      "texto": "S((int{}))",
-      "decltype": "S"
-    },
-    {
-      "texto": "std::move(fc(2.5))",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "long(42) * - 1u",
-      "decltype": "long"
-    },
-    {
-      "texto": "C{ci}",
-      "decltype": "C"
-    },
-    {
-      "texto": "pmf ? static_cast<long>(e1) : fd(! E('x'), std::forward<int>(3ull))",
-      "decltype": "long"
-    },
-    {
-      "texto": "-- ri",
-      "decltype": "int &"
-    },
-    {
-      "texto": "std::move(S{})",
-      "decltype": "S &&"
-    },
-    {
-      "texto": "int{V{0}[int(k)]}",
-      "decltype": "int"
-    },
-    {
-      "texto": "f3((f()), E(int((o(fr())))))",
-      "decltype": "int"
-    },
-    {
-      "texto": "E(std::move(0))",
-      "decltype": "E"
-    },
-    {
-      "texto": "V{0}[int(k)]++",
-      "decltype": "int"
-    },
-    {
-      "texto": "(std::forward<int>(int()))[ra]",
-      "decltype": "int &"
-    },
-    {
-      "texto": "gcs(s) ? v : (pcs++)",
-      "decltype": "const void *"
-    },
-    {
-      "texto": "(S&&)gc()",
-      "decltype": "S &&"
-    },
-    {
-      "texto": "S(fd(++ fl))",
-      "decltype": "S"
-    },
-    {
-      "texto": "std::move(ch)",
-      "decltype": "char &&"
-    },
-    {
-      "texto": "S(sizeof(double(u)))",
-      "decltype": "S"
-    },
-    {
-      "texto": "((const int*)ca)[sizeof(C((vi)))] ? (++ d)++ : double(k)",
-      "decltype": "double"
-    },
-    {
-      "texto": "std::forward<int>(u)",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "f3(2l, noexcept(((const int&)fr())))",
-      "decltype": "int"
-    },
-    {
-      "texto": "2.5 < (long)noexcept(\"hola\") + true",
-      "decltype": "bool"
-    },
-    {
-      "texto": "bool((int() ? true : sh))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "sizeof(int{int()})",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "(long)(sizeof(static_cast<long>(fl)))",
-      "decltype": "long"
-    },
-    {
-      "texto": "o((o((rri))))",
-      "decltype": "char"
-    },
-    {
-      "texto": "noexcept(fx())",
-      "decltype": "bool"
-    },
-    {
-      "texto": "f3(f())",
-      "decltype": "int"
-    },
-    {
-      "texto": "~ noexcept(ci)",
-      "decltype": "int"
-    },
-    {
-      "texto": "sizeof(noexcept(1.5f))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "o(rs.n ? (int(f())) : 'x')",
-      "decltype": "char"
-    },
-    {
-      "texto": "l == (d)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(int&&)fx()",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "(std::move(S(std::as_const(l)))) = s",
-      "decltype": "S &"
-    },
-    {
-      "texto": "f3(fr(), pp)",
-      "decltype": "int"
-    },
-    {
-      "texto": "long(ch)",
-      "decltype": "long"
-    },
-    {
-      "texto": "bool(noexcept(E(std::forward<int>(1.5f))))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(unsigned)ri",
-      "decltype": "unsigned int"
-    },
-    {
-      "texto": "E(rri)",
-      "decltype": "E"
-    },
-    {
-      "texto": "f1('x') ? fd(+ l, - (unsigned)2l) : i",
-      "decltype": "int"
-    },
-    {
-      "texto": "C{0x1F}",
-      "decltype": "C"
-    },
-    {
-      "texto": "sizeof(S(bool(\"hola\")))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "(double)int{}",
-      "decltype": "double"
-    },
-    {
-      "texto": "f3(fx(), f3(noexcept(w), (bool)bool(\"hola\")))",
-      "decltype": "int"
-    },
-    {
-      "texto": "hc(int())",
-      "decltype": "C"
-    },
-    {
-      "texto": "sizeof(l++ && (p ? ri : ch))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "std::move(ca)",
-      "decltype": "const int (&&)[2]"
-    },
-    {
-      "texto": "double(0x1F)",
-      "decltype": "double"
-    },
-    {
-      "texto": "(int{})[pc]",
-      "decltype": "const int &"
-    },
-    {
-      "texto": "double(sh)",
-      "decltype": "double"
-    },
-    {
-      "texto": "& vi",
-      "decltype": "volatile int *"
-    },
-    {
-      "texto": "+ & ++ u",
-      "decltype": "unsigned int *"
-    },
-    {
-      "texto": "~ e",
-      "decltype": "int"
-    },
-    {
-      "texto": "cp ? 3ull : (c)",
-      "decltype": "C"
-    },
-    {
-      "texto": "s.t",
-      "decltype": "int &"
-    },
-    {
-      "texto": "std::move(E(1u))",
-      "decltype": "E &&"
-    },
-    {
-      "texto": "static_cast<void>(sizeof((noexcept(1u)) ? 0x1F : 0x1F))",
-      "decltype": "void"
-    },
-    {
-      "texto": "C(42)",
-      "decltype": "C"
-    },
-    {
-      "texto": "int{fm((s , 1.5f))}",
-      "decltype": "int"
-    },
-    {
-      "texto": "S(E('x'))",
-      "decltype": "S"
-    },
-    {
-      "texto": "E(double(d)) >> (! 2.5)",
-      "decltype": "int"
-    },
-    {
-      "texto": "int(true)",
-      "decltype": "int"
-    },
-    {
-      "texto": "rci << std::move(ch)",
-      "decltype": "int"
-    },
-    {
-      "texto": "int{ri}",
-      "decltype": "int"
-    },
-    {
-      "texto": "static_cast<int&&>(noexcept(std::move(cs)) != e1)",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "std::as_const(b)",
-      "decltype": "const bool &"
-    },
-    {
-      "texto": "long(fr())",
-      "decltype": "long"
-    },
-    {
-      "texto": "pa--",
-      "decltype": "int (*)[3]"
-    },
-    {
-      "texto": "S{int(3ull)}",
-      "decltype": "S"
-    },
-    {
-      "texto": "(long)o(u <<= int(noexcept(fd(l))))",
-      "decltype": "long"
-    },
-    {
-      "texto": "o(int{})",
-      "decltype": "char"
-    },
-    {
-      "texto": "int{ci}",
-      "decltype": "int"
-    },
-    {
-      "texto": "S(int{})",
-      "decltype": "S"
-    },
-    {
-      "texto": "noexcept(a)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "fd(f3(f()), f3(0x1F))",
-      "decltype": "int"
-    },
-    {
-      "texto": "bool(int(std::move(fl)))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "ch % noexcept(fx())",
-      "decltype": "int"
-    },
-    {
-      "texto": "V{(f3(3ull, S{(g())}))}",
-      "decltype": "V"
-    },
-    {
-      "texto": "(rs.n ? (int(f())) : 'x') ? ch : (unsigned)2l",
-      "decltype": "unsigned int"
-    },
-    {
-      "texto": "fc(sh)",
-      "decltype": "int"
-    },
-    {
-      "texto": "2l - int{int()} < (long(std::move(++ d)))",
-      "decltype": "bool"
-    },
-    {
-      "texto": "C{gcs(s)}",
-      "decltype": "C"
-    },
-    {
-      "texto": "fd(E(double(d)), int((o(fr()))))",
-      "decltype": "int"
-    },
-    {
-      "texto": "&S::a ? ri : gcs(gx())",
-      "decltype": "int"
-    },
-    {
-      "texto": "noexcept(1)",
-      "decltype": "bool"
-    },
-    {
-      "texto": "l ? double(sh) : noexcept(std::move(cs)) != e1",
-      "decltype": "double"
-    },
-    {
-      "texto": "S{}.der()",
-      "decltype": "int &&"
-    },
-    {
-      "texto": "b & o(rs.n ? (int(f())) : 'x')",
-      "decltype": "int"
-    },
-    {
-      "texto": "(C)fd(0x1F, ! 0)",
-      "decltype": "C"
-    },
-    {
-      "texto": "S(gx())",
-      "decltype": "S"
-    },
-    {
-      "texto": "sizeof((S{s}))",
-      "decltype": "unsigned long"
-    },
-    {
-      "texto": "noexcept(C{f()})",
-      "decltype": "bool"
-    },
-    {
-      "texto": "(ch , noexcept(1u)) ? d : ((l) -= d)--",
-      "decltype": "double"
-    },
-    {
-      "texto": "(const int&&)bool(f)",
-      "decltype": "const int &&"
-    },
-    {
-      "texto": "noexcept(v) / std::forward<int>((bool)fd(ri))",
-      "decltype": "int"
-    },
-    {
-      "texto": "- (int&&)noexcept(ps)",
-      "decltype": "int"
-    },
-    {
-      "texto": "std::move(cp)",
-      "decltype": "int *const &&"
-    },
-    {
-      "texto": "std::move('x')",
-      "decltype": "char &&"
-    },
-    {
-      "texto": "static_cast<void>(b)--",
+      "texto": "(2l).izq()",
       "decltype": null
     },
     {
-      "texto": "o(i, static_cast<void>(b))",
+      "texto": "std::forward<int&>(rs)",
       "decltype": null
     },
     {
-      "texto": "S(ca)",
+      "texto": "fm(cbi)",
       "decltype": null
     },
     {
-      "texto": "(noexcept(rri))[static_cast<void>(b)]",
+      "texto": "std::forward<S>(pa)",
       "decltype": null
     },
     {
-      "texto": "3ull + K::k1",
+      "texto": "fd(o(E(double(1u))), k)",
       "decltype": null
     },
     {
-      "texto": "std::forward<S>(cw)",
+      "texto": "const_cast<int&>(pp)",
       "decltype": null
     },
     {
-      "texto": "2l[int()]",
+      "texto": "std::forward<int>(w)",
       "decltype": null
     },
     {
-      "texto": "sizeof(pc) = sizeof(pc)",
+      "texto": "f()--",
       "decltype": null
     },
     {
-      "texto": "static_cast<const int*>(pm)",
+      "texto": "((rri) ? (S{}.*pm) : (S{}.*pm))[(pf)]",
       "decltype": null
     },
     {
-      "texto": "1u--",
+      "texto": "* ((rri) ? (S{}.*pm) : (S{}.*pm))",
       "decltype": null
     },
     {
-      "texto": "&S::a << noexcept(i)",
+      "texto": "++ rrs",
       "decltype": null
     },
     {
-      "texto": "3ull.a",
+      "texto": "f3(bi, S{})",
       "decltype": null
     },
     {
-      "texto": "(fl) = c",
+      "texto": "(double(1u)->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "z(sizeof(fl))",
+      "texto": "+ w",
       "decltype": null
     },
     {
-      "texto": "true.*e1",
+      "texto": "(S{}.*pm) ? f1 : bool(sizeof(c))",
       "decltype": null
     },
     {
-      "texto": "ri < 0x1F -= cv",
+      "texto": "(fB().b3)[(S{}.*pmf)()]",
       "decltype": null
     },
     {
-      "texto": "(cp)++",
+      "texto": "fB().b3 + ((S)e)",
       "decltype": null
     },
     {
-      "texto": "(fd(l)->*pmf)()",
+      "texto": "(pcs).*pmf",
       "decltype": null
     },
     {
-      "texto": "r & int{}",
+      "texto": "(f->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "42 ? noexcept(i) ? (42) : fl : S(2l)",
+      "texto": "o(K::k1, std::move(fx()))",
       "decltype": null
     },
     {
-      "texto": "~ gr()",
+      "texto": "cw < C(d)",
       "decltype": null
     },
     {
-      "texto": "C{pp}",
+      "texto": "rf |= std::move(cp)",
       "decltype": null
     },
     {
-      "texto": "rri->der()",
+      "texto": "c--",
       "decltype": null
     },
     {
-      "texto": "ri ? noexcept(i) : pp",
+      "texto": "+ noexcept(rri) = sizeof((pa))",
       "decltype": null
     },
     {
-      "texto": "(sizeof(std::move(1))->*pmf)()",
+      "texto": "* ch",
       "decltype": null
     },
     {
-      "texto": "f3(ri < 0x1F, noexcept(fd(l)))->*true",
+      "texto": "z(fc(3ull), fc(3ull))",
       "decltype": null
     },
     {
-      "texto": "f3(s, cs)",
+      "texto": "fB() | cp",
       "decltype": null
     },
     {
-      "texto": "u.*long((noexcept(rri)))",
+      "texto": "f().*(S)e",
       "decltype": null
     },
     {
-      "texto": "std::forward<S>(long((noexcept(rri))))",
+      "texto": "o(c)",
       "decltype": null
     },
     {
-      "texto": "r++",
+      "texto": "-- static_cast<S>(g())",
       "decltype": null
     },
     {
-      "texto": "(sizeof(pc))[rri]",
+      "texto": "'x' ? static_cast<V>(42) : o(E(double(1u)))",
       "decltype": null
     },
     {
-      "texto": "std::forward<int&>(sizeof(std::move(1)))",
+      "texto": "mm.*rf",
       "decltype": null
     },
     {
-      "texto": "C{std::move(pmf)}",
+      "texto": "r + noexcept(rri)",
       "decltype": null
     },
     {
-      "texto": "(S{})--",
+      "texto": "(S{}.*pm).*ps",
       "decltype": null
     },
     {
-      "texto": "std::as_const(noexcept(i))",
+      "texto": "* (long((noexcept(42))))",
       "decltype": null
     },
     {
-      "texto": "((void)sizeof(fl)).est(1)",
+      "texto": "z(1u)",
       "decltype": null
     },
     {
-      "texto": "fr().est(1)",
+      "texto": "(f()->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "2.5 ? fr() : static_cast<S>((gr()))",
+      "texto": "c[gr()]",
       "decltype": null
     },
     {
-      "texto": "d.*fl",
+      "texto": "(bi.k2)++",
       "decltype": null
     },
     {
-      "texto": "std::move(2.5) ? fm('x') : ca",
+      "texto": "pa | 2.5",
       "decltype": null
     },
     {
-      "texto": "C{rf}",
+      "texto": "(ra.*pmf)()",
       "decltype": null
     },
     {
-      "texto": "fd(l) ^ pcs",
+      "texto": "fc(3ull)->*3ull",
       "decltype": null
     },
     {
-      "texto": "& (gx())",
+      "texto": "std::forward<S>(ca)",
       "decltype": null
     },
     {
-      "texto": "S((p++))",
+      "texto": "3ull & (fB())",
       "decltype": null
     },
     {
-      "texto": "(noexcept(fm('x'))->*pmf)()",
+      "texto": "o(E(double(1u)))->*f()",
       "decltype": null
     },
     {
-      "texto": "static_cast<int&>((\"hola\")[std::move(1)])",
+      "texto": "(S{}.*pmf)().t",
       "decltype": null
     },
     {
-      "texto": "(int().*pmf)()",
+      "texto": "cv.izq()",
       "decltype": null
     },
     {
-      "texto": "std::forward<int>(static_cast<S>((gr())))",
+      "texto": "ra.x",
       "decltype": null
     },
     {
-      "texto": "\"hola\".*(std::move(ra))",
+      "texto": "p += V{ri}",
       "decltype": null
     },
     {
-      "texto": "(((cs).met()).*pmf)()",
+      "texto": "S() ? ri : gc()",
       "decltype": null
     },
     {
-      "texto": "fd(rf, (1))",
+      "texto": "ra.n",
       "decltype": null
     },
     {
-      "texto": "static_cast<K>(i)->a",
+      "texto": "static_cast<S>(g()) ? int(o(E(double(1u)))) : ((int)ci)",
       "decltype": null
     },
     {
-      "texto": "static_cast<int&&>(std::as_const(f1))",
+      "texto": "42.*bool((S{}.*pm)) ? (S{}.*pm) : S()",
       "decltype": null
     },
     {
-      "texto": "(sizeof(1 == l))++",
+      "texto": "f3(rrs, sizeof(g()))",
       "decltype": null
     },
     {
-      "texto": "-- nullptr",
+      "texto": "S(2.5 ? bi.u3 : C(d))",
       "decltype": null
     },
     {
-      "texto": "fv()++",
+      "texto": "0--",
       "decltype": null
     },
     {
-      "texto": "S{}++",
+      "texto": "(static_cast<int&&>(42).*pmf)()",
       "decltype": null
     },
     {
-      "texto": "const_cast<int*>(rs)",
+      "texto": "e--",
       "decltype": null
     },
     {
-      "texto": "(&S::a.*pmf)()",
+      "texto": "((g().*pm))++",
       "decltype": null
     },
     {
-      "texto": "const_cast<long>('x')",
+      "texto": "std::move(bi).u3--",
       "decltype": null
     },
     {
-      "texto": "f(\"hola\", noexcept(i) ? (42) : fl)",
+      "texto": "(noexcept(rri))->*cs",
       "decltype": null
     },
     {
-      "texto": "static_cast<int&>((bool)bool(\"hola\"))",
+      "texto": "(noexcept(& (k))->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "long((noexcept(rri)))->*long((noexcept(rri)))",
+      "texto": "C(d) += b",
       "decltype": null
     },
     {
-      "texto": "(fr() < (fr() && 3ull))->*&S::a",
+      "texto": "std::move(bi.b3)",
       "decltype": null
     },
     {
-      "texto": "fl %= std::move(1)",
+      "texto": "fd((std::as_const((cbi))), (C(d)))",
       "decltype": null
     },
     {
-      "texto": "ri < 0x1F -= e1",
+      "texto": "e1 = bi.l40",
       "decltype": null
     },
     {
-      "texto": "sizeof((std::as_const(f1)))",
+      "texto": "V{pcs += std::move(bi).u3}",
       "decltype": null
     },
     {
-      "texto": "(fr() && 3ull)[w]",
+      "texto": "true->t",
       "decltype": null
     },
     {
-      "texto": "(p.*pmf)()",
+      "texto": "std::forward<int&>(fl)",
       "decltype": null
     },
     {
-      "texto": "int(noexcept(fd(l)))--",
+      "texto": "y(\"hola\")",
       "decltype": null
     },
     {
-      "texto": "42[sh]",
+      "texto": "std::forward<int>(rf)",
       "decltype": null
     },
     {
-      "texto": "static_cast<int&&>(hc(fx()))",
+      "texto": "o(0x1F, f)",
       "decltype": null
     },
     {
-      "texto": "u[sizeof(noexcept(rri))]",
+      "texto": "gm((const S&&)gx())",
       "decltype": null
     },
     {
-      "texto": "o(pcs, 42)",
+      "texto": "const_cast<void*>(fv())",
       "decltype": null
     },
     {
-      "texto": "noexcept(k) = gc()",
+      "texto": "o(rci) = (bi.b3)",
       "decltype": null
     },
     {
-      "texto": "static_cast<S>((gr())) %= noexcept(std::move(cs)) != e1",
+      "texto": "z(cv, ch)",
       "decltype": null
     },
     {
-      "texto": "u ? std::move(ra) : true",
+      "texto": "- static_cast<V>((sh))",
       "decltype": null
     },
     {
-      "texto": "pcs.*1u",
+      "texto": "fv().*sizeof(& (k))",
       "decltype": null
     },
     {
-      "texto": "const_cast<S&>(pm)",
+      "texto": "int{} = 'x'",
       "decltype": null
     },
     {
-      "texto": "e1--",
+      "texto": "((C)(bool((S{}.*pm))))++",
       "decltype": null
     },
     {
-      "texto": "& &S::a",
+      "texto": "f(u, gr())",
       "decltype": null
     },
     {
-      "texto": "ci.*sizeof(v)",
+      "texto": "1++",
       "decltype": null
     },
     {
-      "texto": "std::forward<S>(sizeof(f()))",
+      "texto": "o(pm, f)",
       "decltype": null
     },
     {
-      "texto": "~ 0 *= sizeof(1 == l)",
+      "texto": "fd((pc++), d ? rri : S::t)",
       "decltype": null
     },
     {
-      "texto": "((std::move(cs)).*pmf)()",
+      "texto": "(sizeof(noexcept(& (k))).*pmf)()",
       "decltype": null
     },
     {
-      "texto": "& sizeof(s)",
+      "texto": "const_cast<unsigned>(pa)",
       "decltype": null
     },
     {
-      "texto": "std::forward<int>(1.5f)->*p++",
+      "texto": "o(E(double(1u))) ? (bi.b1) : pp++",
       "decltype": null
     },
     {
-      "texto": "std::forward<S>(fr() < (fr() && 3ull))",
+      "texto": "static_cast<int*>(sizeof(noexcept(& (k))))",
       "decltype": null
     },
     {
-      "texto": "V{fv()}",
+      "texto": "&S::n ? fx() : a",
       "decltype": null
     },
     {
-      "texto": "a == ! cv",
+      "texto": "((noexcept(o(2l)))->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "(1u->*pmf)()",
+      "texto": "1.5f.met()",
       "decltype": null
     },
     {
-      "texto": "rf *= int{}",
+      "texto": "~ pm",
       "decltype": null
     },
     {
-      "texto": "sizeof(noexcept(rri)) ? 'x' : v",
+      "texto": "& (k)->*noexcept(cw)",
       "decltype": null
     },
     {
-      "texto": "((int)noexcept(K::k1).*pmf)()",
+      "texto": "f3(true, fx())->*(fr())",
       "decltype": null
     },
     {
-      "texto": "z(sh++, gx())",
+      "texto": "std::forward<S>(k)",
       "decltype": null
     },
     {
-      "texto": "std::forward<S>((C)i)",
+      "texto": "z(o(E(double(1u))), cv)",
       "decltype": null
     },
     {
-      "texto": "std::move(c) %= pc",
+      "texto": "(S().n) %= (S{gc()})",
       "decltype": null
     },
     {
-      "texto": "ri < 0x1F >= hc((true))",
+      "texto": "std::forward<const S&>(static_cast<S>(g()).met())",
       "decltype": null
     },
     {
-      "texto": "i.est(1)",
+      "texto": "o(r)",
       "decltype": null
     },
     {
-      "texto": "(int() + fl).*(void)sizeof(fl)",
+      "texto": "K::k1 ? std::move((unsigned)2l) : p",
       "decltype": null
     },
     {
-      "texto": "k ^ fm('x')",
+      "texto": "* ((static_cast<V>(42))[b])",
       "decltype": null
     },
     {
-      "texto": "f.r",
+      "texto": "(pa->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "(&S::n.*pmf)()",
+      "texto": "+ pc.*std::forward<int>((unsigned)u)",
       "decltype": null
     },
     {
-      "texto": "o(v)",
+      "texto": "std::forward<int&>(pf)",
       "decltype": null
     },
     {
-      "texto": "y(pmf)",
+      "texto": "rci.t",
       "decltype": null
     },
     {
-      "texto": "r[ra]",
+      "texto": "(2.5 >= cbi.b3).*static_cast<S*>(v)",
       "decltype": null
     },
     {
-      "texto": "fm('x') |= (l)",
+      "texto": "(sizeof((pa)))[int()]",
       "decltype": null
     },
     {
-      "texto": "p[e1].t",
+      "texto": "fd(d, static_cast<const S&>(gc()))",
       "decltype": null
     },
     {
-      "texto": "p[S(bool(\"hola\"))]",
+      "texto": "fx()[(3ull)]",
       "decltype": null
     },
     {
-      "texto": "ci->n",
+      "texto": "std::as_const((cbi)) = (fB())",
       "decltype": null
     },
     {
-      "texto": "o(pc)",
+      "texto": "const_cast<const int&&>(cbi.b3)",
       "decltype": null
     },
     {
-      "texto": "cv & pa - noexcept(rri)",
+      "texto": "cp.met()",
       "decltype": null
     },
     {
-      "texto": "S(pcs)",
+      "texto": "(static_cast<S*>(v) ? 0x1F : 'x') -= cp",
       "decltype": null
     },
     {
-      "texto": "(1.5f.*pmf)()",
+      "texto": "o(E(double(d ? rri : S::t)), + pc)",
       "decltype": null
     },
     {
-      "texto": "rs.*1u",
+      "texto": "cp++",
       "decltype": null
     },
     {
-      "texto": "const_cast<E>(pa)",
+      "texto": "const_cast<int*>(S{gc()})",
       "decltype": null
     },
     {
-      "texto": "ps = e1",
+      "texto": "ra--",
       "decltype": null
     },
     {
-      "texto": "static_cast<void>(b) %= noexcept(std::move(cs)) != e1",
+      "texto": "(cp).*'x'",
       "decltype": null
     },
     {
-      "texto": "std::forward<S>(pc)",
+      "texto": "static_cast<S*>(C{cbi.b3})",
       "decltype": null
     },
     {
-      "texto": "1u->m",
+      "texto": "cv += i",
       "decltype": null
     },
     {
-      "texto": "S{cv}",
+      "texto": "& (g())",
       "decltype": null
     },
     {
-      "texto": "p ? noexcept(k) : S()",
+      "texto": "mm.*w",
       "decltype": null
     },
     {
-      "texto": "const_cast<const int&&>(S())",
+      "texto": "(noexcept((rf))).est(1)",
       "decltype": null
     },
     {
-      "texto": "(sizeof(0x1F))->der()",
+      "texto": "(noexcept(42))--",
       "decltype": null
     },
     {
-      "texto": "pf++",
+      "texto": "fd(pa, (unsigned)(g().*pm))",
       "decltype": null
     },
     {
-      "texto": "(sizeof(v))->r",
+      "texto": "(c.*pmf)()",
       "decltype": null
     },
     {
-      "texto": "* sh++",
+      "texto": "3ull ? 1 : fB()",
       "decltype": null
     },
     {
-      "texto": "f ? static_cast<void>(b) : w",
+      "texto": "double(d ? rri : S::t)[1]",
       "decltype": null
     },
     {
-      "texto": "- std::move(cs)",
+      "texto": "const_cast<unsigned>(noexcept((S)e))",
       "decltype": null
     },
     {
-      "texto": "k->*(ri < 0x1F)",
+      "texto": "f - ca",
       "decltype": null
     },
     {
-      "texto": "(~ 0)->est(1)",
+      "texto": "bool((S{}.*pm))->*noexcept(42)",
       "decltype": null
     },
     {
-      "texto": "pp / (fd(l))",
+      "texto": "f() | (std::move(f1))",
       "decltype": null
     },
     {
-      "texto": "(cw.*pmf)()",
+      "texto": "static_cast<C>(bi)",
       "decltype": null
     },
     {
-      "texto": "(e.*pmf)()",
+      "texto": "f1++",
       "decltype": null
     },
     {
-      "texto": "std::forward<S>(ri < 0x1F)",
+      "texto": "& rri++",
       "decltype": null
     },
     {
-      "texto": "3ull->*'x'",
+      "texto": "(((g().*pm) | l)->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "42[sizeof(f())]",
+      "texto": "r->*S(int() != ((S().*pm) && p))",
       "decltype": null
     },
     {
-      "texto": "sizeof(static_cast<long>(fl)) -= std::move(i)",
+      "texto": "y(noexcept(o(2l)))",
       "decltype": null
     },
     {
-      "texto": "y((g().*pmf)())",
+      "texto": "(noexcept(o(2l))).c",
       "decltype": null
     },
     {
-      "texto": "((ps).*pmf)()",
+      "texto": "(&S::a)[42]",
       "decltype": null
     },
     {
-      "texto": "((sizeof(noexcept(rri)) ? fx() : 42)->*pmf)()",
+      "texto": "(noexcept((K)noexcept(42))).r",
       "decltype": null
     },
     {
-      "texto": "S{}--",
+      "texto": "((1 ? sizeof(fr()) : noexcept(int(0x1F))).*pmf)()",
       "decltype": null
     },
     {
-      "texto": "* cv",
+      "texto": "C(fx()) | (42)",
       "decltype": null
     },
     {
-      "texto": "r.der()",
+      "texto": "K::k1 / cbi",
       "decltype": null
     },
     {
-      "texto": "const_cast<double>(std::move(l))",
+      "texto": "(d.*pmf)()",
       "decltype": null
     },
     {
-      "texto": "(int{}).a",
+      "texto": "cv.r",
       "decltype": null
     },
     {
-      "texto": "f(e, 1.5f)",
+      "texto": "(g()) <<= std::forward<int>(true)",
       "decltype": null
     },
     {
-      "texto": "++ 2.5",
+      "texto": "- pq",
       "decltype": null
     },
     {
-      "texto": "2l ? 'x' : pp",
+      "texto": "fd(ca, fm(bi.b1))",
       "decltype": null
     },
     {
-      "texto": "S() * fx()",
+      "texto": "fp(mm)",
       "decltype": null
     },
     {
-      "texto": "((noexcept(std::move(cs)) != e1)->*pmf)()",
+      "texto": "bi.u3[S{}]",
       "decltype": null
     },
     {
-      "texto": "static_cast<double>(pcs)",
+      "texto": "f1->*nullptr",
       "decltype": null
     },
     {
-      "texto": "& ! rri",
+      "texto": "(sizeof(sizeof((pa))) ? nullptr : cp) -= gc()",
       "decltype": null
     },
     {
-      "texto": "gc()++",
+      "texto": "std::move(fx()) && cs",
       "decltype": null
     },
     {
-      "texto": "V{\"hola\"}",
+      "texto": "(int(m1).*pmf)()",
       "decltype": null
     },
     {
-      "texto": "noexcept(v) = noexcept(sizeof(1 == l))",
+      "texto": "(bi.l40->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "S::est(rrs)",
+      "texto": "(fx()).met()",
       "decltype": null
     },
     {
-      "texto": "((const S&)S(2l))++",
+      "texto": "std::forward<int&>(mm)",
       "decltype": null
     },
     {
-      "texto": "rci->*cs",
+      "texto": "std::forward<const S&>(e1)",
       "decltype": null
     },
     {
-      "texto": "o(rf, bool((std::forward<int>(1.5f))))",
+      "texto": "bi.k2 |= (vi = noexcept(42)) |= int{}",
       "decltype": null
     },
     {
-      "texto": "const_cast<long>(int{std::forward<int>(1.5f)})",
+      "texto": "static_cast<void*>(42)",
       "decltype": null
     },
     {
-      "texto": "(bool)i << pcs",
+      "texto": "& bool(pm)",
       "decltype": null
     },
     {
-      "texto": "f(cv, f3(int{}, rf))",
+      "texto": "(sizeof(m1))++",
       "decltype": null
     },
     {
-      "texto": "pcs == std::move(ra)",
+      "texto": "fB().b3.*(noexcept(+ noexcept(rri)))",
       "decltype": null
     },
     {
-      "texto": "(noexcept(1u))--",
+      "texto": "(&S::a) *= rf",
       "decltype": null
     },
     {
-      "texto": "b ? p : hc((true)) = f1(f3((rri), S{}))",
+      "texto": "static_cast<S&>(pq)",
       "decltype": null
     },
     {
-      "texto": "fd(l)[fm('x')]",
+      "texto": "cs ? cv : V{ri}",
       "decltype": null
     },
     {
-      "texto": "fc(a)",
+      "texto": "f(mm, ps)",
       "decltype": null
     },
     {
-      "texto": "static_cast<S*>(fl)",
+      "texto": "C{cp}",
       "decltype": null
     },
     {
-      "texto": "std::forward<int&>(pp)",
+      "texto": "std::forward<int&>(o(double(d ? rri : S::t)))",
       "decltype": null
     },
     {
-      "texto": "* gr()",
+      "texto": "42->*(S().*pmf)()",
       "decltype": null
     },
     {
-      "texto": "u->*g()",
+      "texto": "(long(2.5)->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "0x1F.x",
+      "texto": "static_cast<const S&>(& gr())",
       "decltype": null
     },
     {
-      "texto": "z(static_cast<E>(bool(1 == l)), 1u)",
+      "texto": "std::move(cp)++",
       "decltype": null
     },
     {
-      "texto": "fd((S{int{int()}}), ~ rci)",
+      "texto": "&S::n * S::t",
       "decltype": null
     },
     {
-      "texto": "((cs).*pmf)()",
+      "texto": "f().met()",
       "decltype": null
     },
     {
-      "texto": "gr()--",
+      "texto": "fd((C)o(E(double(1u))), bi.b3)",
       "decltype": null
     },
     {
-      "texto": "(d++).n",
+      "texto": "sizeof(m1) ? + pc : (bi.k2)",
       "decltype": null
     },
     {
-      "texto": "o(++ d, o(f1(++ fl)))",
+      "texto": "S::t++--",
       "decltype": null
     },
     {
-      "texto": "cw = S{int{int()}}",
+      "texto": "const_cast<const int&&>(bi)",
       "decltype": null
     },
     {
-      "texto": "r = pf",
+      "texto": "(bi.l40)-- & (&S::n)",
       "decltype": null
     },
     {
-      "texto": "+ std::move(r)",
+      "texto": "& (int() != ((S().*pm) && p))",
       "decltype": null
     },
     {
-      "texto": "(std::move(i)).est(1)",
+      "texto": "z(& cw, ri && std::forward<int>((unsigned)u))",
       "decltype": null
     },
     {
-      "texto": "nullptr ? 1 : g()",
+      "texto": "(sizeof(g()))->der()",
       "decltype": null
     },
     {
-      "texto": "y(S{(g())}) ? (fd(sizeof(fl), 2.5)) : f",
+      "texto": "bool((S{}.*pm))[gc()]",
       "decltype": null
     },
     {
-      "texto": "gx() = S::est(rci)",
+      "texto": "f3((int{}), bi.l40)->izq()",
       "decltype": null
     },
     {
-      "texto": "f3((ca), fx())",
+      "texto": "std::as_const(bool(sizeof(c)))",
       "decltype": null
     },
     {
-      "texto": "K::k1 ? S(bool(\"hola\")) : ri < 0x1F",
+      "texto": "(S)e += p",
       "decltype": null
     },
     {
-      "texto": "rri->*sizeof(0x1F)",
+      "texto": "(cbi.b3.*pmf)()",
       "decltype": null
     },
     {
-      "texto": "vi[2.5]",
+      "texto": "((S{}.*pm) << o(double(d ? rri : S::t))).r",
       "decltype": null
     },
     {
-      "texto": "(std::as_const(f1).*pmf)()",
+      "texto": "* std::move(cbi)",
       "decltype": null
     },
     {
-      "texto": "'x' - r",
+      "texto": "double(u) || gx()",
       "decltype": null
     },
     {
-      "texto": "p = f",
+      "texto": "c -= 3ull",
       "decltype": null
     },
     {
-      "texto": "(noexcept(w) == int{})--",
+      "texto": "y(fx())",
       "decltype": null
     },
     {
-      "texto": "&S::a.*(fr() < (fr() && 3ull))",
+      "texto": "fd(K::k1, static_cast<V>(42) += e)",
       "decltype": null
     },
     {
-      "texto": "p[E(std::forward<int>(1.5f))][fl]",
+      "texto": "(std::move(cp) ? bi.u3 : fx())[rs]",
       "decltype": null
     },
     {
-      "texto": "sh++ ? cs : (rri)",
+      "texto": "ca[(fB())]",
       "decltype": null
     },
     {
-      "texto": "pp[nullptr]",
+      "texto": "ci.b3",
       "decltype": null
     },
     {
-      "texto": "b--",
+      "texto": "cw ? fd(f3(true, fx()), rri) : (v)",
       "decltype": null
     },
     {
-      "texto": "fr().*(1.5f)",
+      "texto": "rrs.*fc(3ull)",
       "decltype": null
     },
     {
-      "texto": "z(fr() ? (true , sh) : C(nullptr), a)",
+      "texto": "C(S{})",
       "decltype": null
     },
     {
-      "texto": "S{pcs}",
+      "texto": "(long(e) ? noexcept(cbi.b3) : mm)++",
       "decltype": null
     },
     {
-      "texto": "(ch->*pmf)()",
+      "texto": "(&S::n)[noexcept(o(2l))]",
       "decltype": null
     },
     {
-      "texto": "rs[(noexcept(std::move(cs)) != e1)]",
+      "texto": "(2l)--",
       "decltype": null
     },
     {
-      "texto": "! s",
+      "texto": "rri[((S)e)]",
       "decltype": null
     },
     {
-      "texto": "C(k)",
+      "texto": "(S().*pm) ? bool(ch--) : gx()",
       "decltype": null
     },
     {
-      "texto": "u.t",
+      "texto": "cbi.*cv",
       "decltype": null
     },
     {
-      "texto": "C{cs}",
+      "texto": "int{}->*\"hola\"",
       "decltype": null
     },
     {
-      "texto": "E(true)->t",
+      "texto": "f()++",
       "decltype": null
     },
     {
-      "texto": "0[f3(0, std::move(cs))]",
+      "texto": "(cp.*pmf)()",
       "decltype": null
     },
     {
-      "texto": "rrs++",
+      "texto": "(m1 ? (2.5) : (ri))--",
       "decltype": null
     },
     {
-      "texto": "0x1F.yo()",
+      "texto": "pmf.m",
       "decltype": null
     },
     {
-      "texto": "* C(nullptr)",
+      "texto": "(std::forward<int>((S().n))->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "hc((&S::n))",
+      "texto": "1.5f += S()",
       "decltype": null
     },
     {
-      "texto": "(const int&)fm('x') ? 3ull : gc()",
+      "texto": "e1 ? C((f3(2l, (static_cast<V>(42))[b]))) : gx()",
       "decltype": null
     },
     {
-      "texto": "std::forward<const S&>(sizeof((E(true))))",
+      "texto": "(m1)[static_cast<S>(g()).met()]",
       "decltype": null
     },
     {
-      "texto": "(sizeof((E(true))))++",
+      "texto": "(k->*pmf)()",
       "decltype": null
     },
     {
-      "texto": "C(cp)",
+      "texto": "& noexcept(ri)",
       "decltype": null
     },
     {
-      "texto": "std::forward<int>(ri < 0x1F)[f()]",
+      "texto": "fl.t",
       "decltype": null
     },
     {
-      "texto": "((noexcept(1u)) ? 0x1F : 0x1F) |= v",
+      "texto": "((rri) ? (S{}.*pm) : (S{}.*pm))++",
       "decltype": null
     },
     {
-      "texto": "v--",
+      "texto": "(S)(g().*pm) -= sizeof(((rri) ? (S{}.*pm) : (S{}.*pm)))",
       "decltype": null
     },
     {
-      "texto": "(& fl)->*f1",
+      "texto": "V{ra}",
       "decltype": null
     }
   ]

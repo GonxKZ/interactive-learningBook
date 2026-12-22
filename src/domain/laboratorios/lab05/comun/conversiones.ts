@@ -6,7 +6,16 @@
  * lenguaje y [over.ics.rank] para ordenarlas. Las clases solo se convierten con sus constructores.
  */
 import type { ValorDeReferencia } from './arbol.ts';
-import { calificar, cvDe, escribirTipo, fundamental, mismoTipo, sinCv, SIN_CV } from './tipos.ts';
+import {
+  calificar,
+  cvDe,
+  escribirTipo,
+  fundamental,
+  identidadDe,
+  mismoTipo,
+  sinCv,
+  SIN_CV,
+} from './tipos.ts';
 import type { Cv, Tipo, TipoFuncion } from './tipos.ts';
 
 export type Categoria = 'lvalue' | 'xvalue' | 'prvalue';
@@ -18,6 +27,8 @@ export interface Operando {
   readonly categoria: Categoria;
   /** Un `0` o un `nullptr`: se convierte en cualquier puntero. */
   readonly nulo: boolean;
+  /** Los bits que ocupa, si es un campo de bits ([class.bit] ¶1). */
+  readonly bits?: number | null;
 }
 
 /** De mejor a peor: [over.ics.scs], tabla 17; después las que pasan por un constructor, y los `...`. */
@@ -42,7 +53,7 @@ export interface Conversion {
   readonly hacia: Tipo;
 }
 
-/** Los constructores de una clase que valen para convertir: los que reciben un argumento y no son `explicit`. */
+/** Los constructores de una clase que valen para convertir: reciben un argumento y no son `explicit`. */
 export type Constructores = (clase: string) => readonly TipoFuncion[];
 
 const ENTEROS_PEQUENOS = new Set([
@@ -87,6 +98,17 @@ export function promocionar(tipo: Tipo): Tipo {
   if (tipo.clase !== 'fundamental') return tipo;
   if (tipo.nombre === 'char32_t') return fundamental('unsigned int');
   return ENTEROS_PEQUENOS.has(tipo.nombre) ? fundamental('int') : sinCv(tipo);
+}
+
+/**
+ * El tipo con el que un campo de bits entra en una cuenta: si todos sus valores caben en un `int`, es un
+ * `int`, aunque se declarase `unsigned` o `long` ([conv.prom] ¶5).
+ */
+export function promocionarBits(tipo: Tipo, bits: number | null | undefined): Tipo {
+  if (bits === null || bits === undefined || !esEntero(tipo)) return promocionar(tipo);
+  const sinSigno = tipo.clase === 'fundamental' && /^unsigned|^char\d|^bool$/u.test(tipo.nombre);
+  if (bits < 32 || (bits === 32 && !sinSigno)) return fundamental('int');
+  return bits === 32 ? fundamental('unsigned int') : promocionar(tipo);
 }
 
 /** El tipo común de dos operandos aritméticos ([expr.arith.conv] ¶1). */
@@ -219,7 +241,7 @@ function aValor(desde: Operando, hacia: Tipo, constructores: Constructores): Con
     if (mismoTipo(tipo, sinCv(hacia))) return conversion(hacia, 'exacta');
     if (esAritmetico(tipo) || esEnumSuelto(tipo)) {
       const promociona =
-        mismoTipo(promocionar(tipo), sinCv(hacia)) ||
+        mismoTipo(promocionarBits(tipo, desde.bits), sinCv(hacia)) ||
         (tipo.clase === 'fundamental' && tipo.nombre === 'float' && escribirTipo(sinCv(hacia)) === 'double');
       return conversion(hacia, promociona ? 'promocion' : 'conversion');
     }
@@ -251,7 +273,7 @@ function aClase(desde: Operando, hacia: Tipo, constructores: Constructores): Con
       : conversion(hacia, 'exacta');
   }
   if (hacia.clase !== 'nombrado') return null;
-  const sirven = constructores(hacia.nombre).flatMap((constructor) => {
+  const sirven = constructores(identidadDe(hacia)).flatMap((constructor) => {
     const [parametro] = constructor.parametros;
     const suya = parametro === undefined ? null : convertir(desde, parametro.tipo, () => []);
     return suya === null ? [] : [suya];
@@ -299,20 +321,38 @@ export type Eleccion =
  * La mejor de varias candidatas, cada una con las conversiones de sus argumentos: la que no es peor en
  * ninguno y es mejor en alguno que todas las demás ([over.match.best.general] ¶2).
  */
-export function elegir(candidatas: readonly (readonly Conversion[])[]): Eleccion {
+export function elegir(
+  candidatas: readonly (readonly Conversion[])[],
+  /** Cuánto se ha retocado cada una para que valga. A igualdad de conversiones, gana la menos retocada. */
+  retoques: readonly number[] = [],
+): Eleccion {
   if (candidatas.length === 0) return { clase: 'ninguna' };
-  const gana = (una: readonly Conversion[], otra: readonly Conversion[]): boolean => {
-    const cuentas = una.map((suya, posicion) => {
-      const rival = otra[posicion];
+  const gana = (i: number, j: number): boolean => {
+    const cuentas = (candidatas[i] ?? []).map((suya, posicion) => {
+      const rival = candidatas[j]?.[posicion];
       return rival === undefined ? 0 : comparar(suya, rival);
     });
-    return cuentas.every((cuenta) => cuenta <= 0) && cuentas.some((cuenta) => cuenta < 0);
+    if (cuentas.some((cuenta) => cuenta > 0)) return false;
+    return cuentas.some((cuenta) => cuenta < 0) || (retoques[i] ?? 0) < (retoques[j] ?? 0);
   };
-  const cual = candidatas.findIndex((una, i) => candidatas.every((otra, j) => i === j || gana(una, otra)));
+  const cual = candidatas.findIndex((_, i) => candidatas.every((__, j) => i === j || gana(i, j)));
   if (cual !== -1) return { clase: 'una', cual };
-  const entre = candidatas.flatMap((una, i) => (candidatas.some((otra) => gana(otra, una)) ? [] : [i]));
+  const entre = candidatas.flatMap((_, i) => (candidatas.some((__, j) => gana(j, i)) ? [] : [i]));
   return { clase: 'ambigua', entre };
 }
 
 /** El tipo de un operando con más calificadores, para construir `const T&` y compañía. */
 export const constante = (tipo: Tipo): Tipo => calificar(tipo, ['const']);
+
+/**
+ * Lo mismo que `convertir`, mirando además que un campo de bits no tiene dirección: una referencia a él sin
+ * `const` no compila, y con `const` se liga a una copia de su valor ([class.bit] ¶3). Va aparte porque al
+ * elegir entre varias funciones no se tiene en cuenta ([over.best.ics.general] ¶2): se elige, y luego falla.
+ */
+export function ligar(desde: Operando, hacia: Tipo, constructores: Constructores): Conversion | null {
+  const suya = convertir(desde, hacia, constructores);
+  const enlace = suya?.enlace ?? null;
+  if (suya === null || enlace === null || enlace.aUnTemporal || (desde.bits ?? null) === null) return suya;
+  const admite = enlace.valor === 'rvalue' || cvDe(enlace.a).join() === 'const';
+  return admite ? { ...suya, enlace: { ...enlace, aUnTemporal: true } } : null;
+}

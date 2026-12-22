@@ -178,6 +178,7 @@ const HABLAN_DEL_NOMBRE: Readonly<Record<string, string>> = {
   consteval: 'obliga a calcularla al compilar',
   constinit: 'exige que su valor inicial se calcule al compilar',
   friend: 'da permiso para ver lo privado de la clase',
+  auto: 'dice que la variable vive mientras dura su bloque, y eso ya pasaba sin ponerlo',
   register: 'pide que la variable esté a mano, y prohíbe tomar su dirección',
   _Noreturn: 'promete que la función no vuelve a quien la llamó',
 };

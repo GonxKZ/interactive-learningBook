@@ -4,9 +4,10 @@ export const ficha: FichaDeMesa = {
   id: 'lab05/categorias',
   titulo: 'Qué es cada expresión, y qué le pasa al objeto',
   resumen:
-    'Clasifica cualquier expresión de C++ trozo a trozo, prueba qué referencias se le ligan y ejecuta programas pequeños en los que cada objeto cuenta cuándo nace, de quién se copia, a quién vacía y cuándo muere.',
+    'Clasifica expresiones de C++ trozo a trozo, prueba qué referencias se le ligan y ejecuta programas pequeños en los que cada objeto cuenta cuándo nace, de quién se copia, a quién vacía y cuándo muere.',
   representa: [
-    'La categoría y el tipo de cada expresión en C++23, con el párrafo de la norma que lo decide: nombres, literales, operadores, accesos a miembros, moldes, llamadas, constructores y operadores definidos por una clase.',
+    'La categoría y el tipo de cada expresión en C++23, con el párrafo de la norma que lo decide: nombres, literales, operadores, accesos a miembros, campos de bits, moldes, llamadas, constructores y operadores definidos por una clase.',
+    'Las copias, los movimientos y las asignaciones que pone el compilador en cada clase, y las que borra. Coincide con GCC y Clang en miles de clases al azar.',
     'Qué referencia se liga a qué, y cuál de varias versiones de una función elige una llamada.',
     'Lo que dan `decltype(e)` y `decltype((e))`. Coincide con GCC 15 y Clang 21 en las expresiones al azar con las que se compara.',
     'Cuándo nace y muere cada objeto, también los temporales y los parámetros, con C++23 y con C++14, y con el compilador ahorrándose copias o sin hacerlo. Coincide, suceso a suceso, con los programas compilados.',
@@ -14,7 +15,8 @@ export const ficha: FichaDeMesa = {
   ],
   omite: [
     'Las plantillas que hay que deducir: `std::move`, `std::forward` y `std::as_const` se conocen de antemano, y las demás se rechazan con un aviso. La deducción tiene su propia mesa.',
-    'La herencia y las conversiones que define una clase con `operator`.',
+    'La herencia y las conversiones que define una clase con `operator`. Si una expresión depende de ellas, la mesa lo dice y no la juzga.',
+    'Los compiladores no siempre siguen la norma. `const int& k = static_cast<T&&>(crear()).n;` alarga la vida del temporal, y eso hacen la mesa y Clang; GCC 15 lo destruye antes. Donde no hay una respuesta clara, la mesa se para y lo cuenta.',
     'Los programas usan siempre la misma clase `T` y las mismas funciones, y no tienen condiciones, bucles ni excepciones.',
     'Cuándo muere un parámetro lo decide cada compilador. Aquí se sigue lo que hacen GCC y Clang en Linux.',
     'Qué pasa después de usar un objeto muerto. La norma no lo dice, y la historia se corta ahí.',

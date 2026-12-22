@@ -44,4 +44,4 @@ objeto-2 · `a` = Ha muerto
 ( ) 1 y 0
 (x) 0 y 1
 ( ) 0 y 0
-`return x;` hace ningún movimiento y `return std::move(x);`, un movimiento. Si lo que se devuelve es el nombre de una variable de la función, el compilador puede construirla ya en el sitio de quien llama, y GCC y Clang lo hacen. `std::move(x)` ya no es un nombre, así que ese permiso se pierde. Los dos compiladores avisan de ello con `-Wall`.
+`return x;` no hace ningún movimiento, y `return std::move(x);` hace un movimiento. Si lo que se devuelve es el nombre de una variable de la función, el compilador puede construirla ya en el sitio de quien llama, y GCC y Clang lo hacen. `std::move(x)` ya no es un nombre, así que ese permiso se pierde. Los dos compiladores avisan de ello con `-Wall`.

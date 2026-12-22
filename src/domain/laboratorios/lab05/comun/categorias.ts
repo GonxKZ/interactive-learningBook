@@ -10,6 +10,7 @@
  */
 import { analizar } from './analizador.ts';
 import type { Analisis } from './analizador.ts';
+import { hijosDe } from './arbol.ts';
 import type {
   AccesoAMiembro,
   Binaria,
@@ -26,6 +27,8 @@ import type {
   Sufija,
   Unaria,
 } from './arbol.ts';
+import { claseDelTipo } from './clases.ts';
+import type { Clase, Conocido } from './clases.ts';
 import {
   admiteCalificar,
   comoValor,
@@ -40,18 +43,29 @@ import {
   esEnum,
   esEnumSuelto,
   esNulo,
-  promocionar,
+  ligar,
+  promocionarBits,
   similares,
   tipoComun,
 } from './conversiones.ts';
 import type { Categoria, Constructores, Conversion, Operando } from './conversiones.ts';
 import { entornoDe } from './entorno.ts';
-import type { Conocido, Entorno } from './entorno.ts';
+import type { Entorno } from './entorno.ts';
 import { largoDeCadena } from './inicializar.ts';
 import { entender, marcadorDe, valorDeLiteral } from './significado.ts';
 import type { Significado } from './significado.ts';
-import { calificar, cvDe, escribirTipo, esVoid, fundamental, mismoTipo, sinCv, SIN_CV } from './tipos.ts';
-import type { Tipo, TipoFuncion } from './tipos.ts';
+import {
+  calificar,
+  capasDe,
+  cvDe,
+  escribirTipo,
+  esVoid,
+  fundamental,
+  mismoTipo,
+  sinCv,
+  SIN_CV,
+} from './tipos.ts';
+import type { Nombrado, Tipo, TipoFuncion } from './tipos.ts';
 
 export interface Juicio extends Operando {
   /** Por qué es eso y no otra cosa, en una frase. */
@@ -62,6 +76,7 @@ export interface Juicio extends Operando {
   readonly declarado: Tipo | null;
   /** La función que se ha elegido, si la expresión llama a una. */
   readonly elegida: Conocido | null;
+  readonly bits: number | null;
 }
 
 export interface FalloDeExpresion {
@@ -79,6 +94,10 @@ export interface Juicios {
   readonly juicios: ReadonlyMap<IdNodo, Juicio>;
   readonly fallo: FalloDeExpresion | null;
 }
+
+/** Qué se le ha hecho a un `==` escrito para que valga, de menos a más ([over.match.best.general] ¶2). */
+const RETOQUES = ['ninguno', 'negado', 'al-reves'] as const;
+type Retoque = (typeof RETOQUES)[number];
 
 class FalloAlJuzgar extends Error {
   readonly fallo: FalloDeExpresion;
@@ -123,9 +142,16 @@ interface Datos {
   readonly nulo?: boolean;
   readonly declarado?: Tipo | null;
   readonly elegida?: Conocido | null;
+  readonly bits?: number | null;
 }
 
-const juicioDe = (datos: Datos): Juicio => ({ nulo: false, declarado: null, elegida: null, ...datos });
+const juicioDe = (datos: Datos): Juicio => ({
+  nulo: false,
+  declarado: null,
+  elegida: null,
+  bits: null,
+  ...datos,
+});
 
 /** Una función que se puede llamar: su tipo, de quién es y sobre qué objeto. */
 interface Llamable {
@@ -134,30 +160,109 @@ interface Llamable {
   readonly objeto: Operando | null;
 }
 
+/** Los tipos que no se conocen con solo leerlos: `auto`, `decltype(e)` y `T`. */
+const POR_CALCULAR = new Set<Tipo['clase']>(['marcador', 'expresion', 'parametro']);
+
+/** Lo que no cambia de una expresión a otra del mismo programa. */
+interface Programa {
+  readonly analisis: Analisis;
+  readonly entorno: Entorno;
+  readonly tipos: Significado['tipos'];
+  readonly enumeradores: Significado['enumeradores'];
+  readonly leerTipo: (texto: string) => Tipo | null;
+}
+
+/** Una candidata que admite los argumentos, con lo que le cuesta a cada operando, en el orden en que se escriben. */
+interface Viable {
+  readonly llamable: Llamable;
+  readonly argumentos: readonly Operando[];
+  readonly conversiones: readonly Conversion[];
+  readonly retoque: Retoque;
+}
+
 class Juez {
   readonly juicios = new Map<IdNodo, Juicio>();
-  private readonly texto: string;
+  private readonly programa: Programa;
   private readonly entorno: Entorno;
-  private readonly tipos: Significado['tipos'];
-  private readonly enumeradores: Significado['enumeradores'];
-  private readonly leerTipo: (texto: string) => Tipo | null;
   private readonly constructores: Constructores;
+  /** Los `decltype(e)` que se están calculando: uno que dependa de sí mismo no tiene respuesta. */
+  private readonly enCurso: ReadonlySet<IdNodo>;
+  /** Dentro de `sizeof`, `noexcept` y `decltype` nada se ejecuta, y no hace falta ningún objeto. */
+  private sinEjecutar = false;
+  /** Lo que hay delante de los paréntesis de cada llamada. */
+  private readonly llamadas = new Set<IdNodo>();
 
-  constructor(
-    texto: string,
-    entorno: Entorno,
-    { tipos, enumeradores }: Pick<Significado, 'tipos' | 'enumeradores'>,
-    leerTipo: (texto: string) => Tipo | null,
-  ) {
-    this.texto = texto;
-    this.entorno = entorno;
-    this.tipos = tipos;
-    this.enumeradores = enumeradores;
-    this.leerTipo = leerTipo;
+  constructor(programa: Programa, enCurso: ReadonlySet<IdNodo> = new Set()) {
+    this.programa = programa;
+    this.entorno = programa.entorno;
+    this.enCurso = enCurso;
+    this.sinEjecutar = enCurso.size > 0;
     this.constructores = (clase) =>
-      this.constructoresDe(clase).flatMap(({ tipo, explicito, obligatorios }) =>
-        tipo.clase === 'funcion' && !explicito && obligatorios <= 1 ? [tipo] : [],
-      );
+      (this.entorno.clases.get(clase)?.constructores ?? []).flatMap((conocido) => {
+        const { tipo } = this.resuelto(conocido);
+        return tipo.clase === 'funcion' && !conocido.explicito && conocido.obligatorios <= 1 ? [tipo] : [];
+      });
+  }
+
+  // ─── Tipos que hay que calcular ─────────────────────────────────────────────────────────────
+
+  /** Lo mismo que se declaró, con los `decltype(e)` de su tipo ya calculados. */
+  private resuelto(conocido: Conocido): Conocido {
+    const tipo = this.calcular(conocido.tipo);
+    return tipo === conocido.tipo ? conocido : { ...conocido, tipo };
+  }
+
+  /** Cambia cada `decltype(e)` por el tipo que da. Lo que no se puede calcular se queda como está. */
+  private calcular(tipo: Tipo): Tipo {
+    if (!capasDe(tipo).some(({ clase }) => clase === 'expresion')) return tipo;
+    switch (tipo.clase) {
+      case 'expresion': {
+        const suyo = this.decltypeDeDentro(tipo.de);
+        return suyo === null ? tipo : calificar(suyo, tipo.cv);
+      }
+      case 'referencia': {
+        const a = this.calcular(tipo.a);
+        if (a.clase !== 'referencia') return { ...tipo, a };
+        // Referencia a referencia: solo `&&` con `&&` da `&&` ([dcl.ref] ¶6).
+        return { ...a, valor: tipo.valor === 'rvalue' ? a.valor : 'lvalue' };
+      }
+      case 'puntero':
+      case 'miembro': {
+        const a = this.calcular(tipo.a);
+        return a.clase === 'referencia' ? tipo : { ...tipo, a };
+      }
+      case 'array': {
+        const de = this.calcular(tipo.de);
+        return de.clase === 'referencia' ? tipo : { ...tipo, de };
+      }
+      case 'funcion':
+        return {
+          ...tipo,
+          parametros: tipo.parametros.map((uno) => ({ ...uno, tipo: decaer(this.calcular(uno.tipo)) })),
+          devuelve: tipo.devuelve === null ? null : this.calcular(tipo.devuelve),
+        };
+      case 'fundamental':
+      case 'nombrado':
+      case 'parametro':
+      case 'marcador':
+        return tipo;
+    }
+  }
+
+  private decltypeDeDentro(id: IdNodo | undefined): Tipo | null {
+    const { nodos, padres } = this.programa.analisis;
+    const nodo = id === undefined ? undefined : nodos[id];
+    if (id === undefined || nodo?.regla !== 'expresion' || this.enCurso.has(id)) return null;
+    // Dentro de una clase, los nombres son antes los suyos que los de fuera, y aquí solo se buscan fuera.
+    for (let fuera = padres[id] ?? null; fuera !== null; fuera = padres[fuera] ?? null)
+      if (nodos[fuera]?.regla === 'especificador' && fuera !== padres[id]) return null;
+    const otro = new Juez(this.programa, new Set([...this.enCurso, id]));
+    try {
+      return decltypeDe(otro.juzgar(nodo)).sinParentesis;
+    } catch (error) {
+      if (error instanceof FalloAlJuzgar) return null;
+      throw error;
+    }
   }
 
   // ─── Fallos ─────────────────────────────────────────────────────────────────────────────────
@@ -172,8 +277,135 @@ class Juez {
     return new FalloAlJuzgar({ clase: 'limite', mensaje, regla: null, nodo, desde, hasta });
   }
 
+  /**
+   * Por qué un «no compila» sobre esta expresión no sería de fiar: en ella hay una clase que hereda o que no
+   * está escrita aquí, o un tipo que no se ha calculado. `null` si todo lo que hay se conoce.
+   */
+  loQueNoSeSigue({ nodo }: FalloDeExpresion): string | null {
+    const { nodos } = this.programa.analisis;
+    const raiz = nodos[nodo];
+    if (raiz?.regla !== 'expresion') return null;
+    const tipos: Tipo[] = [];
+    const recorrer = (donde: Expresion): void => {
+      const juicio = this.juicios.get(donde.id);
+      if (juicio !== undefined) tipos.push(juicio.tipo);
+      const escrito = 'tipo' in donde ? this.programa.tipos.get(donde.tipo.id) : null;
+      if (escrito !== null && escrito !== undefined) tipos.push(this.calcular(escrito));
+      if (donde.clase === 'nombre') tipos.push(...this.buscar(donde.nombre).map(({ tipo }) => tipo));
+      const clase = this.claseDe(tipos.at(-1) ?? BOOL);
+      if (clase !== undefined && 'tipo' in donde) tipos.push(...clase.constructores.map(({ tipo }) => tipo));
+      if (donde.clase === 'acceso') {
+        const objeto = this.juicios.get(donde.objeto.id)?.tipo ?? BOOL;
+        const suya = this.claseDe(objeto.clase === 'puntero' ? objeto.a : objeto);
+        tipos.push(...(suya?.miembros.get(donde.miembro) ?? []).map(({ tipo }) => tipo));
+      }
+      for (const hijo of hijosDe(donde)) if (hijo.regla === 'expresion') recorrer(hijo);
+    };
+    recorrer(raiz);
+    for (const capa of tipos.flatMap(capasDe)) {
+      if (POR_CALCULAR.has(capa.clase))
+        return `\`${escribirTipo(capa)}\` es un tipo que aquí no se ha calculado, y sin él no se puede decir más.`;
+      if (capa.clase !== 'nombrado' || capa.clave === 'enum') continue;
+      const porque = this.porQueNoSeSigue(capa);
+      if (porque !== null) return porque;
+    }
+    return null;
+  }
+
+  private porQueNoSeSigue(tipo: Nombrado): string | null {
+    const { nombre } = tipo;
+    if (esNulo(tipo)) return null;
+    if (nombre.startsWith('std::')) return `Esta mesa no sabe cómo es \`${nombre}\` por dentro.`;
+    if (nombre.includes('<'))
+      return `\`${nombre}\` sale de una plantilla, y aquí no se sabe qué tiene dentro.`;
+    const clase = this.claseDe(tipo);
+    const [base] = clase?.bases ?? [];
+    return base === undefined
+      ? null
+      : `\`${nombre}\` hereda de \`${base}\`, y la herencia no se sigue en esta mesa.`;
+  }
+
+  private claseDe(tipo: Tipo): Clase | undefined {
+    return claseDelTipo(this.entorno.clases, tipo);
+  }
+
+  // ─── Lo que se mira después de elegir ───────────────────────────────────────────────────────
+
+  /** Que una función sea la que toca no quiere decir que se pueda usar ([dcl.fct.def.delete] ¶2). */
+  private exigirUsable(donde: Expresion, { nombre, que, borrada, publico, dudosa }: Conocido): void {
+    const cual = que === 'constructor' ? `El constructor de \`${nombre}\` que hace falta` : `\`${nombre}\``;
+    if (borrada !== null) throw this.mal(donde, borrada.mensaje, borrada.regla);
+    if (!publico)
+      throw this.mal(
+        donde,
+        `${cual} no es público: solo se puede nombrar desde dentro de su clase.`,
+        '[class.access.general] ¶1',
+      );
+    if (dudosa)
+      throw this.limite(
+        donde,
+        `${cual} depende de lo que haya dentro de otra clase, y esa no se sigue en esta mesa.`,
+      );
+  }
+
+  /** Lo que pasa al dar algo a un parámetro: puede que haya que copiarlo, y puede que no se deje. */
+  private exigirLlegada(donde: Expresion, dado: Operando, destino: Tipo): void {
+    const deReferencia = destino.clase === 'referencia';
+    const a = deReferencia ? destino.a : destino;
+    const conversion = ligar(dado, destino, this.constructores);
+    if (conversion === null)
+      throw this.mal(
+        donde,
+        `Un campo de bits no tiene dirección, y \`${escribirTipo(destino)}\` necesita un objeto al que ligarse.`,
+        '[class.bit] ¶3',
+      );
+    if (!esClase(a) || esNulo(a) || conversion.enlace?.aUnTemporal === false) return;
+    // Un prvalue de la misma clase no se copia: es ya la receta de lo que hay que construir.
+    if (mismoTipo(sinCv(a), sinCv(dado.tipo)) && dado.categoria === 'prvalue') return;
+    this.elegirConstructor(donde, sinCv(a), [dado], false);
+  }
+
+  /** Todo valor de una clase acaba siendo un objeto, y ese objeto tendrá que morir ([class.dtor] ¶14). */
+  private exigirQueMuera(donde: Expresion, tipo: Tipo): void {
+    const impide = this.claseDe(tipo)?.alMorir ?? null;
+    if (impide === null) return;
+    if (this.sinEjecutar)
+      throw this.limite(
+        donde,
+        `Si ${this.escrita(donde)} llega a ser un objeto hay que destruirlo, y su clase no deja. Dentro de \`sizeof\` no todos los compiladores lo miran.`,
+      );
+    throw this.mal(donde, impide.mensaje, impide.regla);
+  }
+
+  /** El constructor que se llama con esos argumentos, si se puede usar. */
+  private elegirConstructor(
+    donde: Expresion,
+    tipo: Tipo,
+    argumentos: readonly Operando[],
+    directo: boolean,
+  ): Llamable | null {
+    const clase = this.claseDe(tipo);
+    if (clase === undefined) return null;
+    this.exigirQueMuera(donde, tipo);
+    const todos = clase.constructores.flatMap((escrito): Llamable[] => {
+      const conocido = this.resuelto(escrito);
+      return conocido.tipo.clase === 'funcion' ? [{ conocido, tipo: conocido.tipo, objeto: null }] : [];
+    });
+    const candidatas = directo ? todos : todos.filter(({ conocido }) => conocido?.explicito !== true);
+    const admiten = (unas: readonly Llamable[]) =>
+      unas.some((una) => this.conversionesDe(una, argumentos) !== null);
+    const nombre = `\`${escribirTipo(tipo)}\``;
+    if (!admiten(candidatas) && admiten(todos))
+      throw this.mal(
+        donde,
+        `El constructor de ${nombre} que haría falta es \`explicit\`: solo se usa cuando se escribe ${nombre} para pedirlo, y aquí nadie lo escribe.`,
+        '[class.conv.ctor] ¶2',
+      );
+    return this.resolver(donde, `el constructor de ${nombre}`, candidatas, argumentos);
+  }
+
   private escrita({ desde, hasta }: Expresion): string {
-    return `\`${this.texto.slice(desde, hasta).replace(/\s+/gu, ' ')}\``;
+    return `\`${this.programa.analisis.texto.slice(desde, hasta).replace(/\s+/gu, ' ')}\``;
   }
 
   // ─── El recorrido ───────────────────────────────────────────────────────────────────────────
@@ -265,13 +497,31 @@ class Juez {
   private buscar(nombre: string): readonly Conocido[] {
     const normal = nombre.replace(/^::/u, '');
     const corte = normal.lastIndexOf('::');
-    if (corte === -1) return this.entorno.libres.get(normal) ?? [];
-    return this.entorno.clases.get(normal.slice(0, corte))?.get(normal.slice(corte + 2)) ?? [];
+    const suyos =
+      corte === -1
+        ? this.entorno.libres.get(normal)
+        : this.claseLlamada(normal.slice(0, corte))?.miembros.get(normal.slice(corte + 2));
+    return (suyos ?? []).map((conocido) => this.resuelto(conocido));
+  }
+
+  /** La clase con ese nombre, aunque sea el que le puso un `using`. */
+  private claseLlamada(nombre: string): Clase | undefined {
+    const alias = this.entorno.alias.get(nombre);
+    return alias === undefined ? this.entorno.clases.get(nombre) : this.claseDe(alias);
+  }
+
+  private enumeradorDe(nombre: string): Tipo | undefined {
+    const normal = nombre.replace(/^::/u, '');
+    const corte = normal.lastIndexOf('::');
+    const alias = corte === -1 ? undefined : this.entorno.alias.get(normal.slice(0, corte));
+    return this.programa.enumeradores.get(
+      alias?.clase === 'nombrado' ? `${alias.nombre}${normal.slice(corte)}` : normal,
+    );
   }
 
   private nombre(expresion: NombreEnExpresion): Juicio {
     const [conocido, otro] = this.buscar(expresion.nombre);
-    const deEnum = this.enumeradores.get(expresion.nombre.replace(/^::/u, ''));
+    const deEnum = this.enumeradorDe(expresion.nombre);
     if (conocido === undefined && deEnum !== undefined) {
       return this.valor(
         deEnum,
@@ -292,7 +542,8 @@ class Juez {
       );
     }
     this.comprobarConocido(expresion, conocido);
-    if (conocido.que === 'miembro' && !conocido.estatico) {
+    this.exigirUsable(expresion, conocido);
+    if (conocido.que === 'miembro' && !conocido.estatico && !this.sinEjecutar) {
       throw this.mal(
         expresion,
         `${this.escrita(expresion)} es un dato de cada objeto: hay que decir de cuál, como en \`s.n\`.`,
@@ -302,22 +553,25 @@ class Juez {
     return this.loNombrado(conocido);
   }
 
-  private comprobarConocido(expresion: Expresion, { tipo, nombre, enPlantilla }: Conocido): void {
+  private comprobarConocido(expresion: Expresion, { tipo, nombre, enPlantilla, bits }: Conocido): void {
     if (enPlantilla) {
       throw this.limite(
         expresion,
         `\`${nombre}\` es una plantilla, y deducir sus tipos es cosa de la otra mesa.`,
       );
     }
-    if (
-      marcadorDe(tipo) !== null ||
-      (tipo.clase === 'funcion' && tipo.devuelve !== null && marcadorDe(tipo.devuelve) !== null)
-    ) {
+    if (marcadorDentroDe(tipo))
       throw this.limite(
         expresion,
         `El tipo de \`${nombre}\` lo deduce el compilador, y eso es cosa de la otra mesa.`,
       );
-    }
+    if (capasDe(tipo).some(({ clase }) => clase === 'expresion'))
+      throw this.limite(
+        expresion,
+        `El tipo de \`${nombre}\` sale de un \`decltype\` que esta mesa no sabe calcular.`,
+      );
+    if (Number.isNaN(bits))
+      throw this.limite(expresion, `No se sabe cuántos bits ocupa \`${nombre}\`, y de eso depende su tipo.`);
   }
 
   private loNombrado(conocido: Conocido): Juicio {
@@ -328,7 +582,9 @@ class Juez {
         ? 'Es el nombre de una función: dice de cuál se habla.'
         : deReferencia && tipo.valor === 'rvalue'
           ? 'Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo.'
-          : 'Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.';
+          : conocido.que === 'miembro' && !conocido.estatico
+            ? 'Aquí dentro no se ejecuta nada: se pregunta por el miembro, y no hace falta decir de qué objeto.'
+            : 'Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después.';
     return juicioDe({
       tipo: deReferencia ? tipo.a : tipo,
       categoria: 'lvalue',
@@ -336,6 +592,7 @@ class Juez {
       regla: '[expr.prim.id.unqual] ¶3',
       declarado: tipo,
       elegida: tipo.clase === 'funcion' ? conocido : null,
+      bits: conocido.bits,
     });
   }
 
@@ -347,15 +604,24 @@ class Juez {
     if (operador === 'throw' || operador === 'delete' || operador === 'new' || operador === 'co_await') {
       throw this.limite(expresion, `\`${operador}\` no se tasa en esta mesa.`);
     }
-    const suyo = this.juzgar(operando);
-    if (operador === 'sizeof' || operador === 'alignof') return this.medida(expresion, suyo.tipo);
+    const pregunta = operador === 'sizeof' || operador === 'alignof' || operador === 'noexcept';
+    const suyo = pregunta ? this.juzgarSinEjecutar(operando) : this.juzgar(operando);
+    if (operador === 'sizeof' || operador === 'alignof') {
+      if (suyo.bits !== null)
+        throw this.mal(
+          expresion,
+          `${this.escrita(sinParentesis(operando))} es un campo de bits. Su tamaño no se cuenta en bytes enteros, y \`${operador}\` solo sabe contar bytes.`,
+          '[expr.sizeof] ¶1',
+        );
+      return this.medida(expresion, suyo.tipo);
+    }
     if (operador === 'noexcept')
       return this.valor(
         BOOL,
         'Una pregunta al compilador: su respuesta es un valor.',
         '[expr.unary.noexcept] ¶2',
       );
-    if (esClase(suyo.tipo) && !esNulo(suyo.tipo)) return this.operadorDeClase(expresion, operador, [suyo]);
+    if (this.loDefineAlguien(operador, [suyo])) return this.operadorEscrito(expresion, operador, [suyo]);
     const tipo = comoValor(suyo.tipo);
     switch (operador) {
       case '*':
@@ -388,6 +654,7 @@ class Juez {
           categoria: 'lvalue',
           porque: `Cambia ${this.escrita(operando)} y devuelve ese mismo objeto, ya cambiado.`,
           regla: '[expr.pre.incr] ¶1',
+          bits: suyo.bits,
         });
       case '!':
         this.exigirCondicion(expresion, operando, suyo);
@@ -395,7 +662,8 @@ class Juez {
       default: {
         const sirve =
           esAritmetico(tipo) || esEnumSuelto(tipo) || (operador === '+' && tipo.clase === 'puntero');
-        if (!sirve || (operador === '~' && !esEntero(promocionar(tipo)))) {
+        const calculado = promocionarBits(tipo, suyo.bits);
+        if (!sirve || (operador === '~' && !esEntero(calculado))) {
           throw this.mal(
             expresion,
             `\`${operador}\` no se puede aplicar a un \`${escribirTipo(suyo.tipo)}\`.`,
@@ -403,12 +671,20 @@ class Juez {
           );
         }
         return this.valor(
-          promocionar(tipo),
+          calculado,
           'El resultado es un número recién calculado. No está en ningún objeto.',
           '[expr.unary.op] ¶2',
         );
       }
     }
+  }
+
+  private juzgarSinEjecutar(expresion: Expresion): Juicio {
+    const antes = this.sinEjecutar;
+    this.sinEjecutar = true;
+    const juicio = this.juzgar(expresion);
+    this.sinEjecutar = antes;
+    return juicio;
   }
 
   private valor(tipo: Tipo, porque: string, regla: string): Juicio {
@@ -421,10 +697,19 @@ class Juez {
       const [conocido, otro] = this.buscar(operando.nombre);
       const deObjeto = conocido !== undefined && !conocido.estatico && !conocido.conObjeto;
       if (deObjeto && otro === undefined && (conocido.que === 'miembro' || conocido.que === 'metodo')) {
+        this.comprobarConocido(operando, conocido);
+        this.exigirUsable(operando, conocido);
         if (conocido.tipo.clase === 'referencia') {
           throw this.mal(expresion, 'No hay punteros a un miembro que sea una referencia.', '[dcl.mptr] ¶4');
         }
-        const de = operando.nombre.slice(0, operando.nombre.lastIndexOf('::')).replace(/^::/u, '');
+        if (conocido.bits !== null)
+          throw this.mal(
+            expresion,
+            `No hay punteros a \`${conocido.nombre}\`: es un campo de bits, comparte bytes con sus vecinos y no tiene dirección propia.`,
+            '[class.bit] ¶3',
+          );
+        const prefijo = operando.nombre.slice(0, operando.nombre.lastIndexOf('::')).replace(/^::/u, '');
+        const de = this.claseLlamada(prefijo)?.tipo.nombre ?? prefijo;
         return this.valor(
           { clase: 'miembro', de, a: conocido.tipo, cv: SIN_CV },
           'No es una dirección: dice qué miembro es, para usarlo después con cualquier objeto de la clase.',
@@ -444,10 +729,21 @@ class Juez {
         '[expr.unary.op] ¶3',
       );
     }
+    if (suyo.bits !== null) throw this.sinDireccion(expresion, operando);
+    if (this.hayOperador('&', [suyo]))
+      throw this.limite(expresion, 'Su clase define qué hace `&`, y eso no se sigue en esta mesa.');
     return this.valor(
       { clase: 'puntero', a: suyo.tipo, cv: SIN_CV },
       'La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba.',
       '[expr.unary.op] ¶3',
+    );
+  }
+
+  private sinDireccion(expresion: Expresion, operando: Expresion): FalloAlJuzgar {
+    return this.mal(
+      expresion,
+      `${this.escrita(sinParentesis(operando))} es un campo de bits: comparte bytes con sus vecinos y no tiene dirección propia. Es un lvalue, y ni así se le puede poner un \`&\` delante.`,
+      '[class.bit] ¶3',
     );
   }
 
@@ -456,10 +752,9 @@ class Juez {
     const suyo = this.juzgar(operando);
     if (operador !== '++' && operador !== '--')
       throw this.limite(expresion, `\`${operador}\` no se tasa en esta mesa.`);
-    if (esClase(suyo.tipo)) {
-      const cero = { tipo: fundamental('int'), categoria: 'prvalue', nulo: true } as const;
-      return this.operadorDeClase(expresion, operador, [suyo, cero]);
-    }
+    const cero = { tipo: fundamental('int'), categoria: 'prvalue', nulo: true } as const;
+    if (this.loDefineAlguien(operador, [suyo, cero]))
+      return this.operadorEscrito(expresion, operador, [suyo, cero]);
     this.exigirModificable(expresion, operando, suyo);
     return this.valor(
       sinCv(suyo.tipo),
@@ -501,11 +796,6 @@ class Juez {
       suyo.clase === 'miembro'
     )
       return;
-    if (esClase(suyo))
-      throw this.limite(
-        expresion,
-        `Para usar ${this.escrita(operando)} como condición, su clase necesita un \`operator bool\`, y aquí no se miran.`,
-      );
     throw this.mal(
       expresion,
       `${this.escrita(operando)} no se puede leer como un sí o un no.`,
@@ -522,10 +812,12 @@ class Juez {
     if (operador === '.*' || operador === '->*') return this.porPunteroAMiembro(expresion, una, otra);
     if (operador === '=' || /^(?:[-+*/%&|^]|<<|>>)=$/u.test(operador))
       return this.asignacion(expresion, una, otra);
-    const conClase = [una, otra].some(({ tipo }) => esClase(tipo) && !esNulo(tipo));
-    if (conClase && (operador !== ',' || this.hayOperador(',', [una, otra]))) {
-      return this.operadorDeClase(expresion, operador, [una, otra]);
-    }
+    // La coma es la única que, si nadie la ha escrito para esa clase, sigue haciendo lo de siempre.
+    if (
+      this.loDefineAlguien(operador, [una, otra]) &&
+      (operador !== ',' || this.hayOperador(',', [una, otra]))
+    )
+      return this.operadorEscrito(expresion, operador, [una, otra]);
     if (operador === ',') {
       return {
         ...otra,
@@ -536,7 +828,7 @@ class Juez {
     }
     const regla = REGLA_BINARIA[operador];
     if (regla === undefined) throw this.limite(expresion, `\`${operador}\` no se tasa en esta mesa.`);
-    const [a, b] = [comoValor(una.tipo), comoValor(otra.tipo)];
+    const [a, b] = [enCuentas(una), enCuentas(otra)];
     const no = () =>
       this.mal(
         expresion,
@@ -562,9 +854,9 @@ class Juez {
     const porque = 'El resultado es un valor recién calculado. No está en ningún objeto.';
     if (numeros) {
       const deEnteros = ['%', '&', '|', '^', '<<', '>>'].includes(operador);
-      if (deEnteros && ![a, b].every((tipo) => esEntero(promocionar(tipo)))) throw no();
+      if (deEnteros && ![a, b].every((tipo) => esEntero(tipoComun(tipo, tipo)))) throw no();
       const desplaza = operador === '<<' || operador === '>>';
-      return this.valor(desplaza ? promocionar(a) : tipoComun(a, b), porque, regla);
+      return this.valor(desplaza ? tipoComun(a, a) : tipoComun(a, b), porque, regla);
     }
     const conPuntero = this.aritmeticaDePunteros(operador, a, b);
     if (conPuntero === null) throw no();
@@ -615,11 +907,9 @@ class Juez {
     const { operador, izquierda } = expresion;
     const regla = '[expr.ass] ¶1';
     const { tipo } = una;
-    if (esClase(tipo) && !esNulo(tipo)) {
-      if (operador !== '=' || this.hayOperador('=', [una, otra]))
-        return this.operadorDeClase(expresion, operador, [una, otra]);
-      return this.asignacionImplicita(expresion, una, otra);
-    }
+    // Al asignar solo cuenta la clase de la izquierda, salvo que haya una función escrita aparte.
+    if ((esClase(tipo) && !esNulo(tipo)) || this.viables(operador, [una, otra]).length > 0)
+      return this.operadorEscrito(expresion, operador, [una, otra]);
     if (una.categoria !== 'lvalue') {
       throw this.mal(
         expresion,
@@ -642,6 +932,7 @@ class Juez {
       categoria: 'lvalue',
       porque: `Asignar devuelve el objeto de la izquierda, ${this.escrita(izquierda)}, ya con su valor nuevo.`,
       regla,
+      bits: una.bits,
     });
   }
 
@@ -662,41 +953,10 @@ class Juez {
     const b = comoValor(otra.tipo);
     const numeros = esAritmetico(destino) && (esAritmetico(b) || esEnumSuelto(b));
     const deEnteros = ['%', '&', '|', '^', '<<', '>>'].includes(simple);
-    if (numeros && (!deEnteros || (esEntero(destino) && esEntero(promocionar(b))))) return;
+    if (numeros && (!deEnteros || (esEntero(destino) && esEntero(tipoComun(b, b))))) return;
     const mueve =
       (simple === '+' || simple === '-') && destino.clase === 'puntero' && !(b.clase === 'puntero');
     if (!mueve || this.aritmeticaDePunteros(simple, destino, b) === null) throw no();
-  }
-
-  /** Una clase que no declara su `operator=` tiene los que pone el compilador ([class.copy.assign] ¶2). */
-  private asignacionImplicita(expresion: Binaria, una: Juicio, otra: Juicio): Juicio {
-    const { izquierda, derecha } = expresion;
-    const cv = cvDe(una.tipo);
-    if (cv.length > 0) {
-      throw this.mal(
-        expresion,
-        `${this.escrita(izquierda)} es \`${cv.join(' ')}\`, y el \`operator=\` de su clase no lo admite.`,
-        '[class.copy.assign] ¶2',
-      );
-    }
-    const aConst: Tipo = { clase: 'referencia', valor: 'lvalue', a: constante(una.tipo) };
-    if (convertir(otra, aConst, this.constructores) === null) {
-      throw this.mal(
-        expresion,
-        `${this.escrita(derecha)}, de tipo \`${escribirTipo(otra.tipo)}\`, no vale para un \`${escribirTipo(una.tipo)}\`.`,
-        '[class.copy.assign] ¶2',
-      );
-    }
-    return juicioDe({
-      tipo: una.tipo,
-      categoria: 'lvalue',
-      porque:
-        'En una clase, `=` llama a su `operator=`, que devuelve `S&`: el objeto de la izquierda.'.replace(
-          'S&',
-          `${escribirTipo(una.tipo)}&`,
-        ),
-      regla: '[class.copy.assign] ¶6',
-    });
   }
 
   private porPunteroAMiembro(expresion: Binaria, una: Juicio, otra: Juicio): Juicio {
@@ -712,6 +972,12 @@ class Juez {
       );
     }
     if (tipo.a.clase === 'funcion') {
+      if (!this.llamadas.has(expresion.id))
+        throw this.mal(
+          expresion,
+          `${this.escrita(expresion)} es un método ya unido a su objeto, y lo único que se puede hacer con él es llamarlo: \`(${this.programa.analisis.texto.slice(expresion.desde, expresion.hasta)})()\`.`,
+          regla,
+        );
       return juicioDe({
         tipo: tipo.a,
         categoria: 'prvalue',
@@ -732,8 +998,8 @@ class Juez {
   private condicional(expresion: Condicional): Juicio {
     const { condicion, siEs, siNo } = expresion;
     this.exigirCondicion(expresion, condicion, this.juzgar(condicion));
-    let una: Operando = this.juzgar(siEs);
-    let otra: Operando = this.juzgar(siNo);
+    const ramas = [this.juzgar(siEs), this.juzgar(siNo)] as const;
+    let [una, otra]: readonly [Operando, Operando] = ramas;
     if (esVoid(una.tipo) || esVoid(otra.tipo)) {
       if (esVoid(una.tipo) && esVoid(otra.tipo))
         return this.valor(fundamental('void'), 'Las dos ramas son `void`.', '[expr.cond] ¶2');
@@ -744,7 +1010,17 @@ class Juez {
       una.categoria === otra.categoria &&
       una.categoria !== 'prvalue' &&
       mismoTipo(sinCv(una.tipo), sinCv(otra.tipo));
+    if (glvaluesParecidos && !mismoTipo(una.tipo, otra.tipo) && ramas.some(({ bits }) => bits !== null))
+      throw this.limite(
+        expresion,
+        'Con un campo de bits y distinto `const` a cada lado, la norma da un lvalue, y GCC y Clang no se ponen de acuerdo.',
+      );
     if (!mismoTipo(una.tipo, otra.tipo) && (conClase || glvaluesParecidos)) {
+      if (conClase && [[una, otra] as const, [otra, una] as const].some(([a, b]) => esElCasoDudoso(a, b)))
+        throw this.limite(
+          expresion,
+          'Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. Por el texto de la norma sale un lvalue. GCC y Clang dan un prvalue, y al ejecutarlo GCC mueve y Clang copia.',
+        );
       const aLaOtra = this.haciaLaOtraRama(una, otra, conClase);
       const aLaUna = this.haciaLaOtraRama(otra, una, conClase);
       if (aLaOtra !== null && aLaUna !== null) {
@@ -763,9 +1039,12 @@ class Juez {
         categoria: una.categoria,
         porque: `Las dos ramas son un ${una.categoria} del mismo tipo, así que el resultado es uno de esos dos objetos.`,
         regla: '[expr.cond] ¶5',
+        bits: una.bits ?? otra.bits ?? null,
       });
     }
     const tipo = this.tipoDeLasRamas(expresion, una, otra);
+    // El resultado es un objeto nuevo, y si la rama que toque ya era un objeto, hay que copiarlo.
+    if (esClase(tipo)) for (const rama of ramas) this.exigirLlegada(expresion, rama, tipo);
     return this.valor(
       tipo,
       'Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque.',
@@ -797,7 +1076,8 @@ class Juez {
   private tipoDeLasRamas(expresion: Condicional, una: Operando, otra: Operando): Tipo {
     const [a, b] = [comoValor(una.tipo), comoValor(otra.tipo)];
     if (mismoTipo(a, b)) return a;
-    if ([a, b].every((tipo) => esAritmetico(tipo) || esEnumSuelto(tipo))) return tipoComun(a, b);
+    if ([a, b].every((tipo) => esAritmetico(tipo) || esEnumSuelto(tipo)))
+      return tipoComun(enCuentas(una), enCuentas(otra));
     const comun = this.punteroComun(una, otra);
     if (comun !== null) return comun;
     throw this.mal(
@@ -813,18 +1093,23 @@ class Juez {
   private seguir(expresion: Expresion, objeto: Expresion, { tipo }: Juicio): Operando {
     const puntero = decaer(tipo);
     if (puntero.clase !== 'puntero') {
-      if (esClase(puntero))
-        throw this.limite(expresion, 'Los `operator->` de una clase no se siguen en esta mesa.');
+      if (this.hayOperador('->', [{ tipo, categoria: 'lvalue', nulo: false }]))
+        throw this.limite(expresion, 'Su clase define qué hace `->`, y eso no se sigue en esta mesa.');
       throw this.mal(
         expresion,
-        `\`->\` va detrás de un puntero, y ${this.escrita(objeto)} es de tipo \`${escribirTipo(tipo)}\`.`,
+        `\`->\` va detrás de un puntero, y ${this.escrita(objeto)} es de tipo \`${escribirTipo(tipo)}\`${esClase(tipo) ? ', que no tiene ningún `operator->`' : ''}.`,
         '[expr.ref] ¶2',
       );
     }
     return { tipo: puntero.a, categoria: 'lvalue', nulo: false };
   }
 
-  private miembros(expresion: AccesoAMiembro): { objeto: Operando; versiones: readonly Conocido[] } {
+  private miembros(expresion: AccesoAMiembro): {
+    readonly objeto: Operando;
+    readonly versiones: readonly Conocido[];
+    /** Si lo que se nombra es uno de los valores de un `enum` de la clase. */
+    readonly deEnum: Tipo | null;
+  } {
     const suyo = this.juzgar(expresion.objeto);
     const objeto = expresion.operador === '->' ? this.seguir(expresion, expresion.objeto, suyo) : suyo;
     const { tipo } = objeto;
@@ -835,29 +1120,43 @@ class Juez {
         '[expr.ref] ¶4',
       );
     }
-    const clase = this.entorno.clases.get(tipo.nombre);
-    if (clase === undefined && tipo.nombre.startsWith('std::')) {
-      throw this.limite(expresion, `Esta mesa no sabe qué tiene dentro \`${tipo.nombre}\`.`);
-    }
-    const versiones = clase?.get(expresion.miembro) ?? [];
-    if (versiones.length === 0) {
+    const versiones = (this.claseDe(tipo)?.miembros.get(expresion.miembro) ?? []).map((uno) =>
+      this.resuelto(uno),
+    );
+    const deEnum = this.programa.enumeradores.get(`${tipo.nombre}::${expresion.miembro}`) ?? null;
+    if (versiones.length === 0 && deEnum === null) {
       throw this.mal(
         expresion,
         `\`${tipo.nombre}\` no tiene ningún miembro \`${expresion.miembro}\`${tipo.completo ? '' : ': solo se conoce su nombre'}.`,
         '[expr.ref] ¶4',
       );
     }
-    return { objeto, versiones };
+    return { objeto, versiones, deEnum };
   }
 
   private acceso(expresion: AccesoAMiembro): Juicio {
-    const { objeto, versiones } = this.miembros(expresion);
-    const [conocido] = versiones;
-    if (conocido === undefined || conocido.tipo.clase === 'funcion') {
-      throw this.limite(expresion, `\`${expresion.miembro}\` es un método: solo se puede llamar.`);
-    }
+    const { objeto, versiones, deEnum } = this.miembros(expresion);
+    const [conocido, otro] = versiones;
+    if (deEnum !== null)
+      return this.valor(
+        deEnum,
+        'Es uno de los valores de un `enum` de la clase, y no una parte del objeto.',
+        '[expr.ref] ¶6',
+      );
+    if (conocido === undefined || otro !== undefined)
+      throw this.limite(
+        expresion,
+        `Hay varios \`${expresion.miembro}\`, y solo se sabe cuál es al llamarlo con sus argumentos.`,
+      );
     this.comprobarConocido(expresion, conocido);
-    const { tipo, estatico, mutable } = conocido;
+    this.exigirUsable(expresion, conocido);
+    const { tipo, estatico, mutable, bits } = conocido;
+    if (tipo.clase === 'funcion' && !estatico)
+      throw this.mal(
+        expresion,
+        `\`${expresion.miembro}\` es un método, y lo único que se puede hacer con él detrás del punto es llamarlo.`,
+        '[expr.ref] ¶6',
+      );
     if (tipo.clase === 'referencia') {
       return juicioDe({
         tipo: tipo.a,
@@ -871,7 +1170,10 @@ class Juez {
       return juicioDe({
         tipo,
         categoria: 'lvalue',
-        porque: 'Es un dato de la clase y no del objeto: hay uno solo, y sigue ahí.',
+        porque:
+          tipo.clase === 'funcion'
+            ? 'Es una función de la clase, y no necesita ningún objeto. Dice de cuál se habla.'
+            : 'Es un dato de la clase y no del objeto: hay uno solo, y sigue ahí.',
         regla: '[expr.ref] ¶6',
         declarado: tipo,
       });
@@ -880,16 +1182,29 @@ class Juez {
     return juicioDe({
       tipo: calificar(tipo, cv),
       categoria: objeto.categoria === 'lvalue' ? 'lvalue' : 'xvalue',
-      porque: porqueDelMiembro(objeto.categoria),
+      porque:
+        bits === null
+          ? porqueDelMiembro(objeto.categoria)
+          : `${porqueDelMiembro(objeto.categoria)} Ocupa ${bits === 1 ? 'un bit' : `${bits} bits`}, y no tiene dirección propia.`,
       regla: '[expr.ref] ¶6',
       declarado: tipo,
+      bits,
     });
   }
 
   private indice(expresion: Indice): Juicio {
     const una = this.juzgar(expresion.array);
-    const otra = this.juzgar(expresion.indice);
-    if (esClase(una.tipo) && !esNulo(una.tipo)) return this.operadorDeClase(expresion, '[]', [una, otra]);
+    const [indice, ...mas] = separados(expresion.indice);
+    if (indice === undefined) throw this.limite(expresion, 'Entre los corchetes no hay nada.');
+    const otra = this.juzgar(indice);
+    if (esClase(una.tipo) && !esNulo(una.tipo))
+      return this.operadorEscrito(expresion, '[]', [una, otra, ...mas.map((uno) => this.juzgar(uno))]);
+    if (mas.length > 0)
+      throw this.mal(
+        expresion,
+        'Desde C++23, la coma dentro de los corchetes separa argumentos, y un array solo admite uno. Entre paréntesis, `[(1, 2)]`, vuelve a ser la coma de siempre.',
+        '[expr.sub] ¶2',
+      );
     const cuenta = ({ tipo }: Juicio) => esEntero(comoValor(tipo)) || esEnumSuelto(tipo);
     // `a[2]` y `2[a]` son lo mismo: uno es el array o el puntero, y el otro, la cuenta.
     const base = cuenta(otra) ? una : cuenta(una) ? otra : null;
@@ -929,6 +1244,7 @@ class Juez {
     if (funcion.clase === 'nombre' && funcion.nombre.replace(/^::/u, '').startsWith('std::')) {
       return this.deLaBiblioteca(expresion, funcion.nombre.replace(/^::/u, ''));
     }
+    this.llamadas.add(funcion.id);
     const candidatas = this.candidatas(funcion);
     const argumentos = expresion.argumentos.map((uno) => this.juzgar(uno));
     const nombre = this.escrita(funcion);
@@ -954,7 +1270,7 @@ class Juez {
             }),
       );
     }
-    return this.loQueDevuelve(elegida);
+    return this.loQueDevuelve(expresion, elegida);
   }
 
   /** Lo que hay delante de los paréntesis: una función con sus versiones, un método o un puntero a función. */
@@ -985,7 +1301,8 @@ class Juez {
     const { tipo } = this.juzgar(funcion);
     const directa = tipo.clase === 'puntero' ? tipo.a : tipo;
     if (directa.clase === 'funcion') return [{ conocido: null, tipo: directa, objeto: null }];
-    if (esClase(tipo)) throw this.limite(funcion, 'Los objetos con `operator()` no se llaman en esta mesa.');
+    if (this.hayOperador('()', [this.juzgar(funcion)]))
+      throw this.limite(funcion, 'Su clase define qué pasa al llamarlo, y eso no se sigue en esta mesa.');
     throw this.mal(
       funcion,
       `${this.escrita(funcion)} es de tipo \`${escribirTipo(tipo)}\`, y eso no se puede llamar.`,
@@ -993,9 +1310,10 @@ class Juez {
     );
   }
 
+  /** De las candidatas, la que se llama. `quien` es como se la nombra en una frase: «el constructor de `C`». */
   private resolver(
     expresion: Expresion,
-    nombre: string,
+    quien: string,
     candidatas: readonly Llamable[],
     argumentos: readonly Operando[],
   ): Llamable {
@@ -1003,12 +1321,12 @@ class Juez {
     if (dePlantilla !== undefined)
       throw this.limite(
         expresion,
-        `${nombre} es una plantilla, y deducir sus tipos es cosa de la otra mesa.`,
+        `${mayuscula(quien)} es una plantilla, y deducir sus tipos es cosa de la otra mesa.`,
       );
     if (argumentos.some(({ tipo }) => esVoid(tipo)))
       throw this.mal(
         expresion,
-        `A ${nombre} no se le puede pasar un \`void\`: no es nada.`,
+        `${mayuscula(aQuien(quien))} no se le puede pasar un \`void\`: no es nada.`,
         '[expr.call] ¶7',
       );
     const viables = candidatas.flatMap((llamable) => {
@@ -1018,26 +1336,85 @@ class Juez {
     const eleccion = elegir(viables.map(({ conversiones }) => conversiones));
     if (eleccion.clase === 'una') {
       const una = viables[eleccion.cual];
-      if (una !== undefined) return una.llamable;
+      if (una !== undefined) {
+        this.exigirUso(expresion, una.llamable, argumentos);
+        return una.llamable;
+      }
     }
     if (eleccion.clase === 'ambigua') {
       const suyas = eleccion.entre.map((cual) => `\`${escribirTipo(viables[cual]?.llamable.tipo ?? BOOL)}\``);
       throw this.mal(
         expresion,
-        `Hay varias versiones de ${nombre} igual de buenas: ${suyas.join(' y ')}. El compilador no elige por ti.`,
+        `Hay varias versiones ${deQuien(quien)} igual de buenas: ${suyas.join(' y ')}. El compilador no elige por ti.`,
         '[over.match.best.general] ¶2',
       );
     }
+    const impide = this.elObjetoNoVale(quien, candidatas, argumentos);
+    if (impide !== null) throw this.mal(expresion, impide, '[over.match.funcs.general] ¶4');
     const dados = argumentos
       .map(({ tipo, categoria }) => `un ${categoria} de tipo \`${escribirTipo(tipo)}\``)
       .join(' y ');
     throw this.mal(
       expresion,
       candidatas.length > 1
-        ? `Ninguna versión de ${nombre} admite ${dados === '' ? 'que no se le dé nada' : dados}.`
-        : `${nombre} es de tipo \`${escribirTipo(candidatas[0]?.tipo ?? BOOL)}\`, y no admite ${dados === '' ? 'que no se le dé nada' : dados}.`,
+        ? `Ninguna versión ${deQuien(quien)} ${dados === '' ? 'se puede llamar sin darle nada' : `admite ${dados}`}.`
+        : `${mayuscula(quien)} es de tipo \`${escribirTipo(candidatas[0]?.tipo ?? BOOL)}\`, y ${dados === '' ? 'no se puede llamar sin darle nada' : `no admite ${dados}`}.`,
       '[over.match.viable] ¶1',
     );
+  }
+
+  /** Si lo que estorba es el objeto sobre el que se llama a un método, qué le pasa; o `null` si es otra cosa. */
+  private elObjetoNoVale(
+    quien: string,
+    candidatas: readonly Llamable[],
+    argumentos: readonly Operando[],
+  ): string | null {
+    const [una, otra] = candidatas.filter(({ conocido, tipo, objeto }) => {
+      if (objeto === null) return false;
+      // Con `this`, el objeto es el primer parámetro. Se quita, y se mira si los demás argumentos valían.
+      const demas = conocido?.conObjeto === true ? { ...tipo, parametros: tipo.parametros.slice(1) } : tipo;
+      const suyo =
+        conocido === null
+          ? null
+          : {
+              ...conocido,
+              conObjeto: false,
+              obligatorios: conocido.obligatorios - Number(conocido.conObjeto),
+            };
+      return this.conversionesDe({ conocido: suyo, tipo: demas, objeto: null }, argumentos) !== null;
+    });
+    if (una === undefined || una.objeto === null) return null;
+    const { tipo, categoria } = una.objeto;
+    if (otra !== undefined)
+      return `Ninguna versión ${deQuien(quien)} se puede llamar sobre un ${categoria} de tipo \`${escribirTipo(tipo)}\`.`;
+    if (una.conocido?.conObjeto === true)
+      return `${mayuscula(quien)} recibe su objeto en un \`${escribirTipo(una.tipo.parametros[0]?.tipo ?? tipo)}\`, y eso no admite un ${categoria} de tipo \`${escribirTipo(tipo)}\`.`;
+    const { cv, referencia } = una.tipo;
+    const falta = cvDe(tipo).find((cual) => !cv.includes(cual));
+    if (falta !== undefined)
+      return `El objeto es \`${falta}\`, y ${quien} no lleva \`${falta}\` detrás de los paréntesis: no promete respetarlo.`;
+    return referencia === 'rvalue'
+      ? `${mayuscula(quien)} lleva \`&&\` detrás de los paréntesis: solo se puede llamar sobre algo que se pueda vaciar, y aquí el objeto es un lvalue.`
+      : `${mayuscula(quien)} lleva \`&\` detrás de los paréntesis: solo se puede llamar sobre un lvalue, y aquí el objeto es un ${categoria}.`;
+  }
+
+  /** La que se ha elegido tiene que poder usarse, y cada argumento, llegar a su parámetro. */
+  private exigirUso(
+    expresion: Expresion,
+    { conocido, tipo, objeto }: Llamable,
+    argumentos: readonly Operando[],
+  ): void {
+    if (conocido !== null) this.exigirUsable(expresion, conocido);
+    const dados = conocido?.conObjeto === true && objeto !== null ? [objeto, ...argumentos] : argumentos;
+    for (const [posicion, dado] of dados.entries()) {
+      const parametro = tipo.parametros[posicion];
+      if (parametro !== undefined) this.exigirLlegada(expresion, dado, parametro.tipo);
+      else if (this.claseDe(dado.tipo)?.conCopiaPropia === true)
+        throw this.limite(
+          expresion,
+          'Pasar por los puntos suspensivos un objeto que se copia a su manera depende de cada compilador.',
+        );
+    }
   }
 
   private conversionesDe(
@@ -1064,7 +1441,7 @@ class Juez {
     return conversiones;
   }
 
-  private loQueDevuelve({ tipo: { devuelve }, conocido }: Llamable): Juicio {
+  private loQueDevuelve(expresion: Expresion, { tipo: { devuelve }, conocido }: Llamable): Juicio {
     const elegida = conocido;
     if (devuelve?.clase === 'referencia') {
       if (devuelve.valor === 'lvalue' || devuelve.a.clase === 'funcion') {
@@ -1085,6 +1462,7 @@ class Juez {
       });
     }
     const tipo = devuelve ?? fundamental('void');
+    this.exigirQueMuera(expresion, tipo);
     return juicioDe({
       tipo: esClase(tipo) ? tipo : sinCv(tipo),
       categoria: 'prvalue',
@@ -1113,11 +1491,20 @@ class Juez {
         '[dcl.ref] ¶1',
       );
     if (nombre === 'std::move') {
+      const deFuncion = suyo.tipo.clase === 'funcion';
+      if (suyo.categoria === 'lvalue')
+        this.exigirLlegada(expresion, suyo, { clase: 'referencia', valor: 'lvalue', a: suyo.tipo });
+      const que =
+        suyo.categoria === 'prvalue' || suyo.bits !== null
+          ? `Antes, el valor de ${this.escrita(argumento)} se guarda en un temporal, porque una referencia necesita un objeto. De ese temporal habla el resultado.`
+          : 'El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo.';
       return juicioDe({
         tipo: suyo.tipo,
-        categoria: suyo.tipo.clase === 'funcion' ? 'lvalue' : 'xvalue',
-        porque: `Es un \`static_cast\` a \`${escribirTipo({ clase: 'referencia', valor: 'rvalue', a: suyo.tipo })}\`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo.`,
-        regla: '[forward] ¶6',
+        categoria: deFuncion ? 'lvalue' : 'xvalue',
+        porque: deFuncion
+          ? 'Una referencia a una función da siempre un lvalue: una función no tiene nada que se pueda vaciar.'
+          : `Es un \`static_cast\` a \`${escribirTipo({ clase: 'referencia', valor: 'rvalue', a: suyo.tipo })}\`, y nada más. ${que}`,
+        regla: '[forward] ¶9',
       });
     }
     if (nombre === 'std::as_const') {
@@ -1127,14 +1514,18 @@ class Juez {
           '`std::as_const` está borrada para lo que no es un lvalue: devolvería una referencia a algo que se va.',
           '[utility.as.const] ¶1',
         );
+      this.exigirLlegada(expresion, suyo, { clase: 'referencia', valor: 'lvalue', a: suyo.tipo });
       return juicioDe({
         tipo: constante(suyo.tipo),
         categoria: 'lvalue',
-        porque: 'El mismo objeto, visto con un `const` delante.',
+        porque:
+          suyo.bits === null
+            ? 'El mismo objeto, visto con un `const` delante.'
+            : 'Un campo de bits no tiene dirección: su valor se copia a un temporal, y de él habla el resultado.',
         regla: '[utility.as.const] ¶1',
       });
     }
-    const pedido = this.leerTipo(nombre.slice('std::forward<'.length, -1));
+    const pedido = this.programa.leerTipo(nombre.slice('std::forward<'.length, -1));
     if (pedido === null) throw this.limite(expresion, `No se entiende el tipo de \`${nombre}\`.`);
     const deReferencia = pedido.clase === 'referencia';
     const a = deReferencia ? pedido.a : pedido;
@@ -1156,6 +1547,7 @@ class Juez {
         `\`${nombre}\` haría pasar por lvalue lo que no lo es: ${loDado}.`,
         '[forward] ¶2',
       );
+    this.exigirLlegada(expresion, suyo, { clase: 'referencia', valor: elegida.valor, a });
     return juicioDe({
       tipo: a,
       categoria: aLvalue || a.clase === 'funcion' ? 'lvalue' : 'xvalue',
@@ -1168,76 +1560,128 @@ class Juez {
 
   // ─── Operadores de una clase ────────────────────────────────────────────────────────────────
 
-  private constructoresDe(clase: string): readonly Conocido[] {
-    return this.entorno.clases.get(clase)?.get(clase) ?? [];
-  }
-
   private versionesDelOperador(operador: string, [objeto]: readonly Operando[]): readonly Llamable[] {
     const nombre = `operator${operador}`;
-    const tipo = objeto?.tipo;
-    const deClase =
-      tipo?.clase === 'nombrado' ? (this.entorno.clases.get(tipo.nombre)?.get(nombre) ?? []) : [];
+    const suya = objeto === undefined ? undefined : this.claseDe(objeto.tipo);
     const llamables = (conocidos: readonly Conocido[], suyo: Operando | null): Llamable[] =>
-      conocidos.flatMap((conocido) =>
-        conocido.tipo.clase === 'funcion' ? [{ conocido, tipo: conocido.tipo, objeto: suyo }] : [],
-      );
-    return [...llamables(deClase, objeto ?? null), ...llamables(this.entorno.libres.get(nombre) ?? [], null)];
+      conocidos.flatMap((escrito) => {
+        const conocido = this.resuelto(escrito);
+        return conocido.tipo.clase === 'funcion' ? [{ conocido, tipo: conocido.tipo, objeto: suyo }] : [];
+      });
+    return [
+      ...llamables(suya?.miembros.get(nombre) ?? [], objeto ?? null),
+      ...llamables(this.entorno.libres.get(nombre) ?? [], null),
+    ];
   }
 
   private hayOperador(operador: string, operandos: readonly Operando[]): boolean {
     return this.versionesDelOperador(operador, operandos).length > 0;
   }
 
-  private operadorDeClase(expresion: Expresion, operador: string, operandos: readonly Operando[]): Juicio {
-    const versiones = this.versionesDelOperador(operador, operandos);
-    if (versiones.length === 0) {
-      const deFuera = operandos.some(
-        ({ tipo }) => tipo.clase === 'nombrado' && tipo.nombre.startsWith('std::'),
-      );
-      if (deFuera)
-        throw this.limite(
-          expresion,
-          `Esta mesa no sabe qué hace \`${operador}\` con esa clase de la biblioteca.`,
-        );
-      throw this.mal(
-        expresion,
-        `Nadie ha escrito un \`operator${operador}\` para eso.`,
-        '[over.match.oper] ¶2',
-      );
-    }
+  /** Las versiones de un operador que admiten esos operandos, con las que se consiguen dándoles la vuelta. */
+  private viables(operador: string, operandos: readonly Operando[]): readonly Viable[] {
     // Un miembro recibe su objeto por la izquierda; una función suelta los recibe todos.
-    const viables = versiones.flatMap((llamable) => {
-      const conversiones =
-        llamable.objeto === null
-          ? this.conversionesDe(llamable, operandos)
-          : this.conversionesDe(llamable, operandos.slice(1));
-      return conversiones === null ? [] : [{ llamable, conversiones }];
-    });
-    const eleccion = elegir(viables.map(({ conversiones }) => conversiones));
+    const admiten = (
+      versiones: readonly Llamable[],
+      dados: readonly Operando[],
+      retoque: Retoque,
+    ): Viable[] =>
+      versiones.flatMap((llamable) => {
+        const argumentos = llamable.objeto === null ? dados : dados.slice(1);
+        const conversiones = this.conversionesDe(llamable, argumentos);
+        if (conversiones === null) return [];
+        const enOrden = retoque === 'al-reves' ? conversiones.toReversed() : conversiones;
+        return [{ llamable, argumentos, conversiones: enOrden, retoque }];
+      });
+    const suyas = admiten(this.versionesDelOperador(operador, operandos), operandos, 'ninguno');
+    if (operador !== '==' && operador !== '!=') return suyas;
+    // Desde C++20, `a != b` se prueba también como `!(a == b)`, y los dos, con los operandos cambiados.
+    const cambiados = operandos.toReversed();
+    const reescribibles = (dados: readonly Operando[]) =>
+      this.versionesDelOperador('==', dados).filter((version) => !this.tieneSuContrario(version));
+    return [
+      ...suyas,
+      ...(operador === '!=' ? admiten(reescribibles(operandos), operandos, 'negado') : []),
+      ...admiten(reescribibles(cambiados), cambiados, 'al-reves'),
+    ];
+  }
+
+  /** Si junto a un `operator==` hay un `operator!=` igual, el `==` no se usa para otra cosa ([over.match.oper] ¶4). */
+  private tieneSuContrario({ tipo, objeto }: Llamable): boolean {
+    const contrarios =
+      objeto === null
+        ? (this.entorno.libres.get('operator!=') ?? [])
+        : (this.claseDe(objeto.tipo)?.miembros.get('operator!=') ?? []);
+    const recibe = (suyo: Tipo): string =>
+      suyo.clase === 'funcion' ? escribirTipo({ ...suyo, devuelve: null, noLanza: false, noexcept: '' }) : '';
+    return contrarios.some((otro) => recibe(this.resuelto(otro).tipo) === recibe(tipo));
+  }
+
+  /**
+   * ¿Lo que hace ese operador lo decide una función? Con una clase, siempre. Con un `enum`, si hay alguna
+   * escrita que lo admita; si no, vale el que trae el lenguaje ([over.match.oper] ¶1 y ¶3).
+   */
+  private loDefineAlguien(operador: string, operandos: readonly Operando[]): boolean {
+    if (operandos.some(({ tipo }) => esClase(tipo) && !esNulo(tipo))) return true;
+    return operandos.some(({ tipo }) => esEnum(tipo)) && this.viables(operador, operandos).length > 0;
+  }
+
+  private operadorEscrito(expresion: Expresion, operador: string, operandos: readonly Operando[]): Juicio {
+    const [primero] = operandos;
+    if (/^[<>]=?$/u.test(operador) && this.hayOperador('<=>', operandos))
+      throw this.limite(
+        expresion,
+        `\`${operador}\` se puede sacar del \`operator<=>\`, y eso no se sigue en esta mesa.`,
+      );
+    const viables = this.viables(operador, operandos);
+    const eleccion = elegir(
+      viables.map(({ conversiones }) => conversiones),
+      viables.map(({ retoque }) => RETOQUES.indexOf(retoque)),
+    );
     const una = eleccion.clase === 'una' ? viables[eleccion.cual] : undefined;
     if (una === undefined) {
+      const deConst =
+        operador === '=' && primero !== undefined && cvDe(primero.tipo).length > 0
+          ? `Lo de la izquierda es \`${cvDe(primero.tipo).join(' ')}\`, y el \`operator=\` de su clase no lo admite.`
+          : null;
       throw this.mal(
         expresion,
         eleccion.clase === 'ambigua'
           ? `Hay varios \`operator${operador}\` igual de buenos.`
-          : `Ningún \`operator${operador}\` admite esos operandos.`,
+          : (deConst ??
+              (this.hayOperador(operador, operandos)
+                ? `Ningún \`operator${operador}\` admite esos operandos.`
+                : `Nadie ha escrito un \`operator${operador}\` para eso.`)),
         '[over.match.oper] ¶2',
       );
     }
-    const juicio = this.loQueDevuelve(una.llamable);
-    return { ...juicio, porque: `\`${operador}\` es aquí una función de la clase. ${juicio.porque}` };
+    const { llamable, argumentos, retoque } = una;
+    this.exigirUso(expresion, llamable, argumentos);
+    if (llamable.conocido !== null) this.comprobarConocido(expresion, llamable.conocido);
+    if (retoque === 'ninguno') {
+      const juicio = this.loQueDevuelve(expresion, llamable);
+      const deQue = llamable.objeto === null ? 'escrita aparte' : 'de la clase';
+      return { ...juicio, porque: `\`${operador}\` es aquí una función ${deQue}. ${juicio.porque}` };
+    }
+    const { devuelve } = llamable.tipo;
+    if (devuelve === null || !mismoTipo(sinCv(devuelve), BOOL))
+      throw this.limite(
+        expresion,
+        'El `operator==` que toca no devuelve un `bool`. La norma pide que lo devuelva para poder darle la vuelta, y no todos los compiladores lo exigen.',
+      );
+    const comoSeLee =
+      retoque === 'negado'
+        ? 'Nadie ha escrito un `operator!=`, y no hace falta: `a != b` se lee como `!(a == b)`.'
+        : `El \`operator==\` que hay recibe los operandos en el otro orden, y el compilador les da la vuelta: \`a ${operador} b\` se lee como \`${operador === '==' ? 'b == a' : '!(b == a)'}\`.`;
+    return { ...this.valor(BOOL, comoSeLee, '[over.match.oper] ¶10'), elegida: llamable.conocido };
   }
 
   // ─── Tipos escritos ─────────────────────────────────────────────────────────────────────────
 
   private tipoEscrito(expresion: Expresion, id: IdNodo): Tipo {
-    const tipo = this.tipos.get(id) ?? null;
-    if (
-      tipo === null ||
-      marcadorDe(tipo) !== null ||
-      tipo.clase === 'expresion' ||
-      tipo.clase === 'parametro'
-    ) {
+    const escrito = this.programa.tipos.get(id) ?? null;
+    const tipo = escrito === null ? null : this.calcular(escrito);
+    if (tipo === null || capasDe(tipo).some(({ clase }) => POR_CALCULAR.has(clase))) {
       throw this.limite(expresion, 'Ese tipo no se conoce del todo, y sin él no se puede decir más.');
     }
     return tipo;
@@ -1276,7 +1720,7 @@ class Juez {
           '[expr.type.conv] ¶2',
         );
       }
-      return this.convertido(expresion, 'static_cast', tipo, argumento);
+      return this.convertido(expresion, 'static_cast', tipo, argumento, primero);
     }
     if (tipo.clase === 'array' || tipo.clase === 'funcion')
       throw this.limite(expresion, 'Construir un array así no se tasa en esta mesa.');
@@ -1284,8 +1728,8 @@ class Juez {
       ? 'Tira lo que le den y no es nada.'
       : 'Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno.';
     const valor = this.valor(esClase(tipo) ? tipo : sinCv(tipo), porque, '[expr.type.conv] ¶2');
-    if (esClase(tipo)) {
-      this.exigirConstructor(expresion, tipo, argumentos);
+    if (tipo.clase === 'nombrado' && esClase(tipo)) {
+      this.construirClase(expresion, tipo, argumentos, expresion.llaves);
       return valor;
     }
     if (argumento === undefined || esVoid(tipo)) return valor;
@@ -1301,68 +1745,125 @@ class Juez {
         'Con llaves, el compilador mira si el valor cabe, y esta mesa no lo calcula.',
       );
     }
-    return { ...this.convertido(expresion, '(tipo)', tipo, argumento), porque };
+    return { ...this.convertido(expresion, '(tipo)', tipo, argumento, expresion), porque };
   }
 
-  private exigirConstructor(expresion: Construccion, tipo: Tipo, argumentos: readonly Juicio[]): void {
-    if (tipo.clase !== 'nombrado') return;
-    if (tipo.nombre.startsWith('std::'))
-      throw this.limite(expresion, `Esta mesa no sabe qué constructores tiene \`${tipo.nombre}\`.`);
+  private construirClase(
+    expresion: Expresion,
+    tipo: Nombrado,
+    argumentos: readonly Juicio[],
+    llaves: boolean,
+  ): void {
+    const nombre = `\`${tipo.nombre}\``;
+    const clase = this.claseDe(tipo);
     if (!tipo.completo)
       throw this.mal(
         expresion,
-        `De \`${tipo.nombre}\` solo se conoce el nombre: no se puede construir ninguno.`,
+        `De ${nombre} solo se conoce el nombre: no se puede construir ninguno.`,
         '[expr.type.conv] ¶2',
       );
-    const [unico, otro] = argumentos;
-    if (
-      unico !== undefined &&
-      otro === undefined &&
-      convertir(unico, tipo, this.constructores)?.rango === 'exacta'
-    )
-      return;
-    const constructores = this.constructoresDe(tipo.nombre);
-    if (constructores.length > 0) {
-      const candidatas = constructores.flatMap((conocido): Llamable[] =>
-        conocido.tipo.clase === 'funcion' ? [{ conocido, tipo: conocido.tipo, objeto: null }] : [],
-      );
-      const elegido = this.resolver(
+    const [base] = clase?.bases ?? [];
+    if (clase === undefined || base !== undefined)
+      throw this.limite(
         expresion,
-        `El constructor de \`${tipo.nombre}\``,
-        candidatas,
-        argumentos,
+        this.porQueNoSeSigue(tipo) ?? `Aquí no se sabe qué hay dentro de ${nombre}.`,
       );
-      const parametros = elegido.tipo.parametros.map(({ tipo: suyo }) => suyo);
-      if (expresion.llaves) this.exigirQueQuepan(expresion, argumentos, parametros);
-      return;
-    }
-    const datos = [...(this.entorno.clases.get(tipo.nombre)?.values() ?? [])]
-      .flat()
-      .filter(({ que, estatico }) => que === 'miembro' && !estatico);
-    const caben = argumentos.every((dado, posicion) => {
-      const dato = datos[posicion];
-      return dato !== undefined && convertir(dado, dato.tipo, this.constructores) !== null;
-    });
-    if (!caben)
+    if (clase.abstracta)
       throw this.mal(
         expresion,
-        `Un \`${tipo.nombre}\` no se puede construir con eso.`,
-        '[dcl.init.general] ¶16',
+        `${nombre} tiene una función sin escribir, con \`= 0\`. Solo sirve de base para otras clases, y no se puede construir ninguno.`,
+        '[class.abstract] ¶2',
       );
-    if (expresion.llaves)
-      this.exigirQueQuepan(
+    this.exigirQueMuera(expresion, tipo);
+    const [unico, otro] = argumentos;
+    const deOtro = unico !== undefined && otro === undefined && mismoTipo(sinCv(unico.tipo), sinCv(tipo));
+    // Un prvalue de la misma clase ya es la receta de lo que hay que construir ([dcl.init.general] ¶16.6).
+    if (deOtro && unico.categoria === 'prvalue') return;
+    const candidatas = clase.constructores.map((uno) => this.resuelto(uno));
+    if (llaves && candidatas.some(({ tipo: suyo }) => escribirTipo(suyo).includes('std::initializer_list')))
+      throw this.limite(
         expresion,
-        argumentos,
-        datos.map(({ tipo: suyo }) => suyo),
+        'Con llaves se mira antes el constructor que recibe una lista, y aquí no.',
       );
+    const valeAlguno = candidatas.some(
+      (conocido) =>
+        conocido.tipo.clase === 'funcion' &&
+        this.conversionesDe({ conocido, tipo: conocido.tipo, objeto: null }, argumentos) !== null,
+    );
+    if (clase.esAgregado && !deOtro && (llaves || !valeAlguno)) {
+      this.rellenarDatos(expresion, clase, argumentos, llaves);
+      return;
+    }
+    const elegido = this.elegirConstructor(expresion, tipo, argumentos, true);
+    const parametros = elegido?.tipo.parametros.map(({ tipo: suyo }) => suyo) ?? [];
+    if (llaves) this.exigirQueQuepan(expresion, argumentos, parametros);
+  }
+
+  /** Un agregado se construye dando un valor a cada dato, en orden ([dcl.init.aggr] ¶4). */
+  private rellenarDatos(
+    expresion: Expresion,
+    clase: Clase,
+    argumentos: readonly Juicio[],
+    llaves: boolean,
+  ): void {
+    const nombre = `\`${clase.tipo.nombre}\``;
+    // De una unión solo se puede dar valor al primero.
+    const datos = clase.esUnion ? clase.datos.slice(0, 1) : clase.datos;
+    if (clase.conSinNombre && argumentos.length > 0)
+      throw this.limite(
+        expresion,
+        `Dentro de ${nombre} hay algo sin nombre, y aquí no se reparte entre sus datos.`,
+      );
+    if (
+      argumentos.length > datos.length &&
+      !(llaves && datos.some(({ conocido }) => seReparte(conocido.tipo)))
+    )
+      throw this.mal(
+        expresion,
+        `${nombre} tiene ${datos.length === 1 ? 'un dato' : `${datos.length} datos`} a los que dar valor, y aquí hay ${argumentos.length}.`,
+        '[dcl.init.aggr] ¶8',
+      );
+    const tipos = datos.map(({ conocido }) => this.calcular(conocido.tipo));
+    for (const [posicion, dado] of argumentos.entries()) {
+      const destino = tipos[posicion];
+      if (destino !== undefined && convertir(dado, destino, this.constructores) !== null) {
+        this.exigirLlegada(expresion, dado, destino);
+        continue;
+      }
+      if (llaves && (destino === undefined || seReparte(destino)))
+        throw this.limite(
+          expresion,
+          'Aquí los valores se reparten entre los datos de dentro, y eso no se sigue.',
+        );
+      throw this.mal(
+        expresion,
+        `\`${datos[posicion]?.conocido.nombre ?? ''}\` es de tipo \`${escribirTipo(destino ?? BOOL)}\`, y no admite un ${dado.categoria} de tipo \`${escribirTipo(dado.tipo)}\`.`,
+        '[dcl.init.aggr] ¶4',
+      );
+    }
+    for (const { conocido, conValor } of datos.slice(argumentos.length)) {
+      if (conValor) continue;
+      const suyo = elementoDe(this.calcular(conocido.tipo));
+      if (suyo.clase === 'referencia')
+        throw this.mal(
+          expresion,
+          `\`${conocido.nombre}\` es una referencia, y se queda sin ningún objeto al que ligarse.`,
+          '[dcl.init.aggr] ¶5',
+        );
+      // Entre paréntesis, un dato sin valor se construye como `A()`, y entre llaves como `A{}`: si es otro
+      // agregado, las llaves reparten dentro y no llaman a su constructor ([dcl.init.aggr] ¶5, [dcl.init.general] ¶16).
+      if (suyo.clase === 'nombrado' && esClase(suyo) && !(llaves && this.claseDe(suyo)?.esAgregado === true))
+        this.elegirConstructor(expresion, suyo, [], !llaves);
+      else if (esClase(suyo)) {
+        const dentro = this.claseDe(suyo);
+        if (dentro !== undefined) this.rellenarDatos(expresion, dentro, [], true);
+      }
+    }
+    if (llaves) this.exigirQueQuepan(expresion, argumentos, tipos);
   }
 
   /** Entre llaves no se admite un número que quizá no quepa. Si cabe depende de cuánto vale, y eso no se calcula. */
-  private exigirQueQuepan(
-    expresion: Construccion,
-    dados: readonly Operando[],
-    destinos: readonly Tipo[],
-  ): void {
+  private exigirQueQuepan(expresion: Expresion, dados: readonly Operando[], destinos: readonly Tipo[]): void {
     const dudoso = dados.some((dado, posicion) => {
       const destino = destinos[posicion];
       if (destino === undefined) return false;
@@ -1379,11 +1880,23 @@ class Juez {
 
   private molde(expresion: Molde): Juicio {
     const tipo = this.tipoEscrito(expresion, expresion.tipo.id);
-    return this.convertido(expresion, expresion.operador, tipo, this.juzgar(expresion.operando));
+    return this.convertido(
+      expresion,
+      expresion.operador,
+      tipo,
+      this.juzgar(expresion.operando),
+      expresion.operando,
+    );
   }
 
   /** El resultado de un molde: lo que diga el tipo al que se convierte ([expr.static.cast] ¶1). */
-  private convertido(expresion: Expresion, operador: string, tipo: Tipo, suyo: Juicio): Juicio {
+  private convertido(
+    expresion: Expresion,
+    operador: string,
+    tipo: Tipo,
+    suyo: Juicio,
+    operando: Expresion,
+  ): Juicio {
     const regla =
       {
         '(tipo)': '[expr.cast] ¶1',
@@ -1392,8 +1905,20 @@ class Juez {
       }[operador] ?? '[expr.static.cast] ¶1';
     if (operador === 'dynamic_cast')
       throw this.limite(expresion, '`dynamic_cast` necesita herencia, y aquí no se mira.');
+    if (tipo.clase === 'nombrado' && esClase(tipo) && !esNulo(tipo) && !esVoid(suyo.tipo)) {
+      if (operador === 'static_cast' || operador === '(tipo)') {
+        this.construirClase(expresion, tipo, [suyo], false);
+        return this.valor(tipo, 'Convertir a una clase es construir un objeto nuevo de ella.', regla);
+      }
+    }
     const vale = this.valeElMolde(operador, tipo, suyo);
     if (vale === null) throw this.limite(expresion, 'Esta conversión depende de cosas que la mesa no mira.');
+    if (!vale && suyo.bits !== null && tipo.clase === 'referencia')
+      throw this.mal(
+        expresion,
+        `Un campo de bits no tiene dirección, y \`${escribirTipo(tipo)}\` necesita un objeto al que ligarse.`,
+        '[class.bit] ¶3',
+      );
     if (!vale) {
       throw this.mal(
         expresion,
@@ -1403,12 +1928,19 @@ class Juez {
     }
     if (tipo.clase === 'referencia') {
       const aLvalue = tipo.valor === 'lvalue' || tipo.a.clase === 'funcion';
+      const deUnTemporal = convertir(suyo, tipo, this.constructores)?.enlace?.aUnTemporal === true;
+      if (deUnTemporal) this.exigirLlegada(expresion, suyo, tipo);
+      const que = aLvalue ? 'lvalue' : 'xvalue';
+      const mismo = suyo.categoria !== 'prvalue' && suyo.bits === null && !deUnTemporal;
+      const deQue = mismo
+        ? `${que}: el mismo objeto, ${aLvalue ? 'nombrado de otra manera' : 'con permiso para vaciarlo'}.`
+        : suyo.categoria === 'prvalue' && !deUnTemporal
+          ? `${que}. ${this.escrita(operando)} no era ningún objeto todavía: su valor se guarda en un temporal, y la expresión habla de él.`
+          : `${que} de un temporal nuevo, hecho con el valor de ${this.escrita(operando)}. A ${this.escrita(operando)} no le pasa nada.`;
       return juicioDe({
         tipo: tipo.a,
-        categoria: aLvalue ? 'lvalue' : 'xvalue',
-        porque: aLvalue
-          ? `Convertir a \`${escribirTipo(tipo)}\` da un lvalue: el mismo objeto, nombrado de otra manera.`
-          : `Convertir a \`${escribirTipo(tipo)}\` da un xvalue: el mismo objeto, con permiso para vaciarlo.`,
+        categoria: que,
+        porque: `Convertir a \`${escribirTipo(tipo)}\` da un ${deQue}`,
         regla,
       });
     }
@@ -1427,6 +1959,9 @@ class Juez {
     const estatico = this.valeStatic(tipo, suyo);
     if (operador === 'static_cast') return estatico;
     const deReferencia = tipo.clase === 'referencia';
+    // Los campos de bits se dejan leer por una referencia, y no que se les quite el `const` por ella.
+    if (suyo.bits !== null && deReferencia && operador !== 'static_cast')
+      return operador === '(tipo)' && estatico === true;
     const quita = deReferencia
       ? similares(tipo.a, suyo.tipo) &&
         suyo.tipo.clase !== 'funcion' &&
@@ -1443,7 +1978,7 @@ class Juez {
     if (esVoid(tipo)) return true;
     if (tipo.clase === 'referencia') {
       if (tipo.valor === 'rvalue' && similares(tipo.a, suyo.tipo)) return admiteCalificar(suyo.tipo, tipo.a);
-      return convertir(suyo, tipo, this.constructores) !== null;
+      return ligar(suyo, tipo, this.constructores) !== null;
     }
     if (convertir(suyo, tipo, this.constructores) !== null) return true;
     const desde = comoValor(suyo.tipo);
@@ -1457,10 +1992,46 @@ class Juez {
     ) {
       return cvDe(desde.a).every((cual) => cvDe(tipo.a).includes(cual));
     }
-    // Con constructores `explicit` también se llega, y eso se mira al construir.
-    return esClase(tipo) || esClase(desde) ? null : false;
+    return false;
   }
 }
+
+/**
+ * `c ? std::move(a) : b`, con `b` constante. Una `const T&` se liga directamente a un xvalue, así que por
+ * [expr.cond] ¶4.1 el xvalue pasa a ser un lvalue. Los compiladores siguen la redacción antigua, que pedía
+ * ligarla a un lvalue.
+ */
+const esElCasoDudoso = (uno: Operando, otro: Operando): boolean =>
+  uno.categoria === 'xvalue' &&
+  otro.categoria === 'lvalue' &&
+  mismoTipo(sinCv(uno.tipo), sinCv(otro.tipo)) &&
+  admiteCalificar(uno.tipo, otro.tipo);
+
+/** El tipo de un operando al entrar en una cuenta: sin `const`, y con sus bits promocionados si los tiene. */
+const enCuentas = ({ tipo, bits }: Operando): Tipo =>
+  (bits ?? null) === null ? comoValor(tipo) : promocionarBits(sinCv(tipo), bits);
+
+/** `[1, 2]`: desde C++23, las comas sueltas de unos corchetes separan argumentos ([expr.sub] ¶1). */
+const separados = (indice: Expresion): readonly Expresion[] =>
+  indice.clase === 'binaria' && indice.operador === ','
+    ? [...separados(indice.izquierda), indice.derecha]
+    : [indice];
+
+const sinParentesis = (expresion: Expresion): Expresion =>
+  expresion.clase === 'parentesis' ? sinParentesis(expresion.dentro) : expresion;
+
+const elementoDe = (tipo: Tipo): Tipo => (tipo.clase === 'array' ? elementoDe(tipo.de) : tipo);
+
+/** Entre llaves, los valores de una lista se pueden repartir entre los datos de un dato ([dcl.init.aggr] ¶15). */
+const seReparte = (tipo: Tipo): boolean => tipo.clase === 'array' || esClase(tipo);
+
+const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
+const deQuien = (quien: string): string => (quien.startsWith('el ') ? `d${quien}` : `de ${quien}`);
+const aQuien = (quien: string): string => (quien.startsWith('el ') ? `a${quien.slice(1)}` : `a ${quien}`);
+
+/** ¿Lleva dentro, en algún sitio, un `auto` por deducir? */
+const marcadorDentroDe = (tipo: Tipo): boolean =>
+  marcadorDe(tipo) !== null || capasDe(tipo).some(({ clase }) => clase === 'marcador');
 
 /** La conversión de un objeto al que se le llama un método, según lo que el método lleve detrás. */
 function conversionDelObjeto(objeto: Operando, { cv, referencia }: TipoFuncion): Conversion | null {
@@ -1532,13 +2103,26 @@ export function juzgar(expresion: Expresion, analisis: Analisis, significado: Si
     );
     return entender(con).declarados.at(-1)?.lectura.tipo ?? null;
   };
-  const juez = new Juez(texto, entornoDe(analisis, significado), significado, leerTipo);
+  const { tipos, enumeradores } = significado;
+  const juez = new Juez({
+    analisis,
+    entorno: entornoDe(analisis, significado),
+    tipos,
+    enumeradores,
+    leerTipo,
+  });
   try {
     juez.juzgar(expresion);
     return { juicios: juez.juicios, fallo: null };
   } catch (error) {
-    if (error instanceof FalloAlJuzgar) return { juicios: juez.juicios, fallo: error.fallo };
-    throw error;
+    if (!(error instanceof FalloAlJuzgar)) throw error;
+    const { fallo } = error;
+    // Decir que algo no compila pide estar seguro: si hay algo que aquí no se sigue, se dice eso.
+    const duda = fallo.clase === 'error' ? juez.loQueNoSeSigue(fallo) : null;
+    return {
+      juicios: juez.juicios,
+      fallo: duda === null ? fallo : { ...fallo, clase: 'limite', mensaje: duda, regla: null },
+    };
   }
 }
 

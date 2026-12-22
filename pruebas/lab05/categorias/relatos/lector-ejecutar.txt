@@ -416,28 +416,28 @@ objeto-8 · `m` = Ha muerto
   Es de tipo `int`. Nació de un número, sin copiar ni mover nada.
 
 {"actividad":"ejecutar","lineas":"const T a(1);\na = crear();","modo":"cpp23"}
-[Seguir en `a = crear();`] La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+[Seguir en `a = crear();`] La línea 2 no compila. Lo de la izquierda es `const`, y el `operator=` de su clase no lo admite. Lo dice `[over.match.oper]` ¶2.
      · programa
 [Seguir en `a = crear();`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
 programa · El programa = Parado
-  Se compila con `-std=c++23`. La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+  Se compila con `-std=c++23`. La línea 2 no compila. Lo de la izquierda es `const`, y el `operator=` de su clase no lo admite. Lo dice `[over.match.oper]` ¶2.
   linea-1 · Línea 1 = `const T a(1);`
     Todavía no se ha llegado a ella.
   linea-2 · Línea 2 = `a = crear();`
-    La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+    La línea 2 no compila. Lo de la izquierda es `const`, y el `operator=` de su clase no lo admite. Lo dice `[over.match.oper]` ¶2.
 cuentas · Las cuentas = Ninguna copia y ningún movimiento
   El compilador construye cada objeto en su sitio definitivo siempre que puede.
 
 {"actividad":"ejecutar","lineas":"const T a(1);\na = crear();","modo":"cpp14-sin-elidir"}
-[Seguir en `a = crear();`] La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+[Seguir en `a = crear();`] La línea 2 no compila. Lo de la izquierda es `const`, y el `operator=` de su clase no lo admite. Lo dice `[over.match.oper]` ¶2.
      · programa
 [Seguir en `a = crear();`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
 programa · El programa = Parado
-  Se compila con `-std=c++14 -fno-elide-constructors`. La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+  Se compila con `-std=c++14 -fno-elide-constructors`. La línea 2 no compila. Lo de la izquierda es `const`, y el `operator=` de su clase no lo admite. Lo dice `[over.match.oper]` ¶2.
   linea-1 · Línea 1 = `const T a(1);`
     Todavía no se ha llegado a ella.
   linea-2 · Línea 2 = `a = crear();`
-    La línea 2 no compila. Ningún `operator=` admite esos operandos. Lo dice `[over.match.oper]` ¶2.
+    La línea 2 no compila. Lo de la izquierda es `const`, y el `operator=` de su clase no lo admite. Lo dice `[over.match.oper]` ¶2.
 cuentas · Las cuentas = Ninguna copia y ningún movimiento
   Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
 

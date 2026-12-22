@@ -144,9 +144,9 @@ expresion · La expresión = 49 de 49 trozos clasificados
     nodo-73 · `r` = lvalue de tipo `int`
       Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
     nodo-75 · `std::move(r)` = xvalue de tipo `int`
-      Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶6. Con `decltype((…))` sale `int &&`.
+      Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶9. Con `decltype((…))` sale `int &&`.
       nodo-74 · `std::move` = No se clasifica sola
-        Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.
+        `std::move` no se clasifica sola: qué función es lo decide la llamada.
       nodo-76 · `r` = lvalue de tipo `int`
         Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
     nodo-78 · `s.m` = lvalue de tipo `int`
@@ -160,9 +160,9 @@ expresion · La expresión = 49 de 49 trozos clasificados
     nodo-87 · `std::move(s).m` = xvalue de tipo `int`
       Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &&`.
       nodo-85 · `std::move(s)` = xvalue de tipo `S`
-        Es un `static_cast` a `S &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶6. Con `decltype((…))` sale `S &&`.
+        Es un `static_cast` a `S &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶9. Con `decltype((…))` sale `S &&`.
         nodo-84 · `std::move` = No se clasifica sola
-          Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.
+          `std::move` no se clasifica sola: qué función es lo decide la llamada.
         nodo-86 · `s` = lvalue de tipo `S`
           Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S &`.
     nodo-89 · `g()` = xvalue de tipo `int`

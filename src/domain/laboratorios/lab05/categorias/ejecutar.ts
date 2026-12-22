@@ -149,6 +149,8 @@ function contar(suceso: Suceso, { objetos }: Instante): string {
     }
     case 'indefinido':
       return `Aquí se usa ${suyo(suceso.objeto)}, que ya ha muerto. La norma no dice qué pasa a partir de este punto (\`[basic.life]\` ¶7).`;
+    case 'desborda':
+      return 'La cuenta da un número que no cabe en un `int`. La norma no dice qué pasa a partir de este punto (`[expr.pre]` ¶4).';
   }
 }
 

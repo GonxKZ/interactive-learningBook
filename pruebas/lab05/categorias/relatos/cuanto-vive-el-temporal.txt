@@ -59,4 +59,4 @@ referencia-r · La referencia `r` = Lleva a un objeto muerto
 ( ) Solo en el segundo
 ( ) En los dos
 ( ) En ninguno
-En el primero vive hasta que se cierra la llave, y en el segundo murió en el `;` de la línea anterior. Un temporal muere al acabar la expresión en la que nace, salvo si una referencia se liga a él directamente. `laMisma` devuelve otra referencia, y el compilador, que solo mira su tipo, no puede saber que detrás hay un temporal.
+En el primero vive hasta que se cierra la llave, y en el segundo murió en el `;` de la línea anterior. Un temporal muere al acabar la expresión en la que nace, salvo si una referencia se liga a él directamente. `laMisma` devuelve otra referencia, y las reglas solo miran su tipo: no pueden saber que detrás hay un temporal. GCC sospecha que podría haberlo y avisa, si se compila con `-Wextra`.

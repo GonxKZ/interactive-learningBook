@@ -19,6 +19,8 @@ function corto(suceso: Suceso): string {
       return `x${suceso.objeto}${suceso.porque === 'bloque' ? '}' : suceso.porque === 'expresion' ? ';' : ''}`;
     case 'indefinido':
       return `!${suceso.objeto}`;
+    case 'desborda':
+      return 'desborda';
   }
 }
 const contar = ({ sucesos }: Ejecucion): string => sucesos.map(corto).join(' ');
@@ -45,6 +47,43 @@ describe('lo que nace y lo que muere', () => {
     ['T a(1);\na = 7;', '1=1 2=7 1:<~2 x2; x1}'],
     ['T a(1);\na = a;', '1=1 1:<-1 x1}'],
   ])('%s', (lineas, esperada) => {
+    expect(historia(lineas)).toBe(esperada);
+  });
+
+  it('de un número que se liga a una `const T&` nace primero un `T`', () => {
+    expect(historia('T a = laMisma(5);')).toBe('1=5 2<-1 x1; x2}');
+    expect(historia('int n = mirar(laMisma(5));')).toBe('1=5 2=5 x1; x2}');
+    expect(historia('T a(1);\na = (const T&)6;')).toBe('1=1 2=6 1:<-2 x2; x1}');
+    expect(historia('const T& r = laMisma(5);')).toBe('1=5 r@1 x1;');
+    expect(historia('int&& r = std::move(5);')).toBe('1=5 move(1) r@1 x1;');
+  });
+
+  it('una cuenta que se sale de un `int` corta la historia', () => {
+    expect(historia('int n = 2147483647 + 1;')).toBe('desborda');
+    expect(historia('int n = -2147483647 - 1;')).toBe('1=-2147483648 x1}');
+    expect(historia('int n = 2147483647;\n++n;')).toBe('1=2147483647 desborda');
+    expect(historia('int n = 2147483647;\nn += 1;')).toBe('1=2147483647 desborda');
+    expect(historia('int n = 2147483647;\nn++;')).toBe('1=2147483647 desborda');
+    expect(historia('int n = -2147483647 - 1;\nint m = -n;')).toBe('1=-2147483648 desborda');
+  });
+
+  it('entre llaves, un número construye el objeto sin pasar por un temporal', () => {
+    expect(historia('T a = {5};', 'cpp14-sin-elidir')).toBe('1=5 x1}');
+    expect(historia('T a = 5;', 'cpp14-sin-elidir')).toBe('1=5 2<~1 x1; x2}');
+  });
+
+  it.each([
+    ['auto a = crear();', '1=1 x1}'],
+    ['T a(1);\nauto b = a;', '1=1 2<-1 x2} x1}'],
+    ['T a(1);\nauto& b = a;', '1=1 b@1 x1}'],
+    ['const T a(1);\nauto& b = a;\nT c = std::move(b);', '1=1 b@1 move(1) 2<-1 x2} x1}'],
+    ['T a(1);\nconst auto& b = a;', '1=1 b@1 x1}'],
+    ['T a(1);\nauto&& b = a;', '1=1 b@1 x1}'],
+    ['auto&& b = crear();', '1=1 b@1+ x1}'],
+    ['T a(1);\ndecltype(auto) b = (a);', '1=1 b@1 x1}'],
+    ['T a(1);\ndecltype(auto) b = a;', '1=1 2<-1 x2} x1}'],
+    ['const int n = 3;\nauto m = n;\n++m;', '1=3 2=3 2:=4 x2} x1}'],
+  ])('%s: el tipo se deduce de lo que se le da', (lineas, esperada) => {
     expect(historia(lineas)).toBe(esperada);
   });
 
@@ -105,6 +144,17 @@ describe('lo que no se ejecuta', () => {
     if (regla !== null) expect(fallo?.regla).toBe(regla);
   });
 
+  it('`std::as_const` llegó con C++17', () => {
+    const lineas = 'T a(1);\nT b = std::as_const(a);';
+    expect(historia(lineas)).toBe('1=1 2<-1 x2} x1}');
+    expect(ejecutar(lineas, 'cpp14-sin-elidir').fallo).toEqual({
+      clase: 'error',
+      mensaje: '`std::as_const` llegó con C++17, y aquí se compila con C++14.',
+      regla: null,
+      linea: 2,
+    });
+  });
+
   it('un error después de usar un objeto muerto sigue siendo un error', () => {
     const { fallo } = ejecutar('T&& r = std::move(crear());\nint n = r.n;\nT& c = crear();', 'cpp23');
     expect(fallo).toMatchObject({ clase: 'error', linea: 3 });
@@ -116,6 +166,18 @@ describe('lo que no se ejecuta', () => {
     [
       'int n = mirar(crear()) + mirar(crear());',
       'La norma no dice qué lado se calcula antes, y aquí importa. Sepáralo en dos líneas.',
+    ],
+    [
+      'static T a(5);',
+      'Con `static`, `a` no muere al cerrar la llave, y esta mesa solo cuenta lo que vive en el bloque.',
+    ],
+    [
+      'thread_local T a(5);',
+      'Con `thread_local`, `a` no muere al cerrar la llave, y esta mesa solo cuenta lo que vive en el bloque.',
+    ],
+    [
+      'auto* p = 5;',
+      'El tipo de `p` lo deduce el compilador, y de esa forma lo cuenta la mesa de la deducción.',
     ],
   ])('`%s` se queda fuera de la mesa, y se dice por qué', (lineas, mensaje) => {
     expect(ejecutar(lineas, 'cpp23').fallo).toMatchObject({ clase: 'limite', mensaje, linea: 1 });

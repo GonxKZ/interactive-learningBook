@@ -44,9 +44,9 @@ expresion · La expresión = 4 de 4 trozos clasificados
     nodo-27 · `f` = lvalue de tipo `void (int &&)`
       Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `void (&)(int &&)`.
     nodo-30 · `std::move(r)` = xvalue de tipo `int`
-      Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶6. Con `decltype((…))` sale `int &&`.
+      Es un `static_cast` a `int &&`, y nada más. El objeto es el mismo y no se ha movido: solo se da permiso para vaciarlo. Lo dice `[forward]` ¶9. Con `decltype((…))` sale `int &&`.
       nodo-29 · `std::move` = No se clasifica sola
-        Es el nombre de una función con varias versiones. Cuál de ellas es lo decide la llamada.
+        `std::move` no se clasifica sola: qué función es lo decide la llamada.
       nodo-31 · `r` = lvalue de tipo `int`
         Tiene nombre, así que se puede volver a usar. Que se declarase con `&&` dice a qué se puede ligar, y no lo que es al nombrarlo. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `int &`.
 casilla-lvalue · La casilla de los lvalue = 2 expresiones
@@ -61,8 +61,8 @@ casilla-prvalue · La casilla de los prvalue = 1 expresión
   → clasifica nodo-28: Sus dos respuestas son las de esta casilla.
 
 ── La pregunta
-`r` es de tipo `int&&`. ¿A qué versión llaman `f(r)` y `f(std::move(r))`?
+¿A qué versión llaman `f(r)` y `f(std::move(r))`, si `r` es de tipo `int&&`?
 ( ) Las dos a `f(int&&)`
-( ) `f(r)` a `f(int&)` y la otra a `f(int&&)`
+(x) `f(r)` a `f(int&)` y la otra a `f(int&&)`
 ( ) Las dos a `f(int&)`
-«la-referencia-que-es-un-lvalue» contesta con la opción -1 y solo hay 3, contando desde cero
+`f(r)` llama a `f(int&)` y `f(std::move(r))`, a `f(int&&)`. El tipo con el que se declaró `r` cuenta a qué se pudo ligar cuando nació. La expresión `r` es el nombre de algo que se puede volver a usar en la línea siguiente, y eso es un lvalue. Si `r` se vaciara con solo nombrarla, nadie podría usarla dos veces.

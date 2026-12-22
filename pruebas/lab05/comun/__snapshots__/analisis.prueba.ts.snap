@@ -6645,7 +6645,7 @@ miembro n: int; 4 bytes; paso 3;
  \`n\` es un \`int\`
 variable b: int; 4 bytes; paso 14; 
  \`b\` es un \`int\`
-paso 11, 26:28 «::» sintaxis: Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente."
+paso 11, 26:28 «::» sintaxis: \`::\` es de C++. En C no hay clases ni espacios de nombres dentro de los que buscar, ni punteros a miembro."
 `;
 
 exports[`el catálogo > mal: array de funciones 1`] = `
@@ -8750,5 +8750,5 @@ miembro d: int; 4 bytes; paso 31;
 paso 4, 19:20 «a» §6.7.1: \`struct Q\` solo está anunciado: sin su definición no se sabe cuánto ocupa \`a\`.
 paso 11, 29:33 «void» §6.7.7.4: Un parámetro no puede ser \`void\`. Para decir que no recibe nada se deja vacío, o \`(void)\` sin nada más.
 paso 23, 56:59 «b[]» §6.7.3.2 ¶3: \`b\` no dice cuántos elementos tiene, y eso solo se le deja al último miembro de una estructura: detrás de él no se sabría dónde empieza otro.
-paso 27, 66:67 «c» §6.7.1: \`c\` sería un miembro de tipo \`void\`, que no tiene valores ni ocupa nada. Un \`void*\` sí se puede declarar."
+paso 27, 66:67 «c» §6.7.3.2 ¶3: \`c\` sería un miembro de tipo \`void\`, que no tiene valores ni ocupa nada. Un \`void*\` sí se puede declarar."
 `;

@@ -263,13 +263,13 @@ casilla-prvalue · La casilla de los prvalue = 1 expresión
      · nodo-91 expresion casilla-lvalue
 [Clasificar `crear()`] `crear()`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `S`. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno.
      · nodo-92 expresion casilla-prvalue
-[Clasificar `crear().izq()`] `crear().izq` es de tipo `int &() &`, y no admite que no se le dé nada. Lo dice `[over.match.viable]` ¶1.
+[Clasificar `crear().izq()`] `crear().izq` lleva `&` detrás de los paréntesis: solo se puede llamar sobre un lvalue, y aquí el objeto es un prvalue. Lo dice `[over.match.funcs.general]` ¶4.
      · nodo-94 expresion
 [Seguir clasificando] La expresión no compila, y no se puede seguir. Cámbiala para empezar otra vez.
 expresion · La expresión = 3 de 3 trozos clasificados
-  `crear().izq()` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene. `crear().izq` es de tipo `int &() &`, y no admite que no se le dé nada. Lo dice `[over.match.viable]` ¶1.
+  `crear().izq()` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene. `crear().izq` lleva `&` detrás de los paréntesis: solo se puede llamar sobre un lvalue, y aquí el objeto es un prvalue. Lo dice `[over.match.funcs.general]` ¶4.
   nodo-94 · `crear().izq()` = No compila
-    `crear().izq` es de tipo `int &() &`, y no admite que no se le dé nada. Lo dice `[over.match.viable]` ¶1.
+    `crear().izq` lleva `&` detrás de los paréntesis: solo se puede llamar sobre un lvalue, y aquí el objeto es un prvalue. Lo dice `[over.match.funcs.general]` ¶4.
     nodo-93 · `crear().izq` = No se clasifica sola
       Algo de lo que contiene no compila, así que no se llega a clasificar.
       nodo-92 · `crear()` = prvalue de tipo `S`

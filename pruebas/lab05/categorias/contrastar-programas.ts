@@ -20,6 +20,13 @@ import { escribirPrograma, relato } from './programas-al-azar.ts';
 const MODOS: readonly Modo[] = ['cpp23', 'cpp23-sin-elidir', 'cpp14-sin-elidir'];
 const POR_ARCHIVO = 250;
 
+/**
+ * Un miembro de una conversión a referencia: `const int& k = static_cast<T&&>(crear()).n;`. El temporal vive
+ * lo que viva la referencia ([class.temporary] ¶6.4 y ¶6.6), y así lo hace Clang. GCC 15 lo destruye en el `;`.
+ * Se perdona solo si Clang cuenta lo mismo que la mesa.
+ */
+const VIDA_DE_GCC = /&&? \w+ = .*(?:static_cast<(?:T&&|const T&)>|\(const T&\)).*\.n;/u;
+
 /** El mismo `T` del lector, con un número para cada objeto y una línea por cada cosa que hace. */
 const TESTIGO = `#include <cstdio>
 #include <utility>
@@ -79,15 +86,19 @@ async function lote(casos: readonly Caso[], modo: Modo, carpeta: string): Promis
     const ejecutable = join(carpeta, 'casos');
     await correr(programa, [...opciones, '-w', '-O0', '-o', ejecutable, archivo]);
     const { stdout } = await correr(ejecutable, [], { maxBuffer: 2 ** 28 });
+    const deClang = new Set(diferencias.map(({ lineas }) => lineas));
     const reales = stdout.split('#\n').slice(1);
     for (const [posicion, [caso]] of buenos.entries()) {
       const real = (reales[posicion] ?? '').trimEnd();
-      if (real !== relato(caso.ejecucion).join('\n'))
-        diferencias.push({ ...caso, juez: `${programa} ${modo}`, real });
+      if (real === relato(caso.ejecucion).join('\n')) continue;
+      if (programa === 'g++' && !deClang.has(caso.lineas) && VIDA_DE_GCC.test(caso.lineas)) rarezasDeGcc += 1;
+      else diferencias.push({ ...caso, juez: `${programa} ${modo}`, real });
     }
   }
   return diferencias;
 }
+
+let rarezasDeGcc = 0;
 
 const [, , pedidos = '1000', escrita = '20261222'] = process.argv;
 const cuantos = Number(pedidos);
@@ -127,7 +138,7 @@ try {
     for (const { lineas, ejecucion } of casos.slice(0, 60))
       muestra.push({ lineas, modo, relato: ejecucion.fallo?.mensaje ?? relato(ejecucion) });
   }
-  process.stdout.write(`${JSON.stringify({ ...cifras, diferencias: diferencias.length })}\n`);
+  process.stdout.write(`${JSON.stringify({ ...cifras, rarezasDeGcc, diferencias: diferencias.length })}\n`);
   for (const { lineas, ejecucion, juez, real } of diferencias.slice(0, 25)) {
     const mesa = ejecucion.fallo?.mensaje ?? relato(ejecucion).join(' · ');
     process.stdout.write(`\n${lineas}\n  mesa: ${mesa}\n  ${juez}: ${real.replaceAll('\n', ' · ')}\n`);
@@ -138,6 +149,7 @@ try {
       orden: `node pruebas/lab05/categorias/contrastar-programas.ts ${pedidos} ${escrita}`,
       versiones: { clang: await version('clang++'), gcc: await version('g++') },
       cifras,
+      rarezasDeGcc,
       diferencias: 0,
       muestra,
     };

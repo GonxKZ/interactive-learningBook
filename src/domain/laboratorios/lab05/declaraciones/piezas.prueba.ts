@@ -243,6 +243,22 @@ describe('asignar', () => {
       'lleva dentro `d.k`, que es `const`',
     ],
     ['struct S { const int k[2]; }; extern struct S *p;', 'lleva dentro `k`, que es `const`'],
+    [
+      'struct S { struct { const int k; int m; }; int n; }; extern struct S *p;',
+      'lleva dentro `k`, que es `const`. En `(*p).n` sí se puede',
+    ],
+    [
+      'struct S { union { const int k; int m; }; }; extern struct S *p;',
+      'lleva dentro `k`, que es `const`. En `(*p).m` sí se puede',
+    ],
+    [
+      'struct S { const int : 3; int n; }; extern struct S *p;',
+      'lleva dentro un relleno sin nombre que es `const`',
+    ],
+    [
+      'typedef struct { const int k; } A; typedef struct { int n; } B; extern A *p;',
+      'lleva dentro `k`, que es `const`',
+    ],
     ['struct S { const int *k; struct S *otro; }; extern struct S *p;', null],
     ['struct S; typedef struct S *PS; struct S { int n; }; extern PS p;', null],
     ['struct S; extern struct S *p;', 'de `S` solo se conoce el nombre'],

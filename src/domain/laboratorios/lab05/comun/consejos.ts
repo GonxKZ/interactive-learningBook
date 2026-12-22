@@ -70,6 +70,10 @@ export function consejoDe(palabra: string, lenguaje: Lenguaje): string | null {
   return null;
 }
 
+/** Una palabra que se ha leído como un nombre y es del otro lenguaje o de algún compilador. */
+export const noEsDeAqui = (palabra: string, lenguaje: Lenguaje): boolean =>
+  DE_LOS_COMPILADORES[palabra] !== undefined || esDelOtro(palabra, lenguaje);
+
 /** Lo que hay donde una declaración tenía que terminar, si se sabe por qué está ahí. */
 export function loQueSobra(
   anterior: string,
@@ -77,7 +81,10 @@ export function loQueSobra(
   lenguaje: Lenguaje,
   enUnaClase: boolean,
 ): string | null {
-  if (DE_LOS_COMPILADORES[anterior] !== undefined) return consejoDe(anterior, lenguaje);
+  // `int *restrict p;` en C++: `restrict` se ha leído como el nombre, y lo que sobra es el nombre de verdad.
+  if (noEsDeAqui(anterior, lenguaje)) return consejoDe(anterior, lenguaje);
+  if (lenguaje === 'c' && sobra === '::')
+    return '`::` es de C++. En C no hay clases ni espacios de nombres dentro de los que buscar, ni punteros a miembro.';
   if (lenguaje === 'c' && anterior === ')') {
     if (TRAS_LOS_PARAMETROS.has(sobra))
       return `\`${sobra}\` detrás de los parámetros es de C++. Habla del objeto sobre el que se llama a la función, y en C una función no es de ningún objeto.`;

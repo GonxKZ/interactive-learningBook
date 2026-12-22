@@ -13,7 +13,7 @@ constexpr int TANDAS = 2'001;
 alignas(64) static atomic_int x;
 alignas(64) static atomic_int y;
 
-// region maneras
+// region: maneras
 static void sin_barrera(void) {
   atomic_store_explicit(&x, 1, memory_order_relaxed);
   (void)atomic_load_explicit(&y, memory_order_relaxed);

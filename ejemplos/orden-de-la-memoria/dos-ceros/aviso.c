@@ -1,6 +1,6 @@
 #include "tornasol.h"
 
-// region variables
+// region: variables
 // Cada una en su línea.
 alignas(64) static atomic_int x;
 alignas(64) static atomic_int y;
@@ -11,7 +11,7 @@ static void limpiar(void) {
   atomic_store(&y, 0);
 }
 
-// region hilos
+// region: hilos
 static void hilo_0(void) {
   atomic_store_explicit(&x, 1, memory_order_relaxed);
   atomic_store_explicit(&y, 1, memory_order_relaxed);

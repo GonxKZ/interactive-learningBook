@@ -44,7 +44,7 @@ static void perder_un_rato(unsigned vueltas) {
   }
 }
 
-// region rondas
+// region: rondas
 static void *rondas(void *arg) {
   hilo const *yo = arg;
   cpu_set_t solo;

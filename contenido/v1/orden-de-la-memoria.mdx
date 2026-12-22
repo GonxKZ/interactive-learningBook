@@ -36,7 +36,7 @@ Cada fila es un resultado, con las rondas que han acabado en él. La flecha señ
   </Respuesta>
 </Predice>
 
-<Epi c="observacion">Una de cada 35 rondas, en un Ryzen 9 8945HS.</Epi> Si lo ejecutas tú saldrá otra cantidad, y si lo repites, también, porque depende de lo cargada que esté la máquina y de cómo coincidan los hilos. Lo que no depende de eso es que salga alguna vez.
+<Epi c="observacion">Más de una de cada cien, en un Ryzen 9 8945HS.</Epi> Si lo ejecutas tú saldrá otra cantidad, y si lo repites, también, porque depende de lo cargada que esté la máquina y de cómo coincidan los hilos. Lo que no depende de eso es que salga alguna vez.
 
 La demostración del principio está bien hecha y la cuenta también. Lo que falla es algo que la demostración daba por sabido: que las cuatro operaciones ocurren en una sola fila, y que en esa fila la escritura de cada hilo va delante de su lectura.
 
@@ -467,7 +467,7 @@ La primera de la fila solo puede ser una de las dos escrituras. Haz las tres que
 
 Cuatro de las seis acaban en dos unos, y ninguna en dos ceros.
 
-Si has pensado que entonces los dos unos tendrían que ser lo más frecuente, compáralo con la salida de `con-barrera`. Salen en una de cada once rondas. Las seis filas son posibles, pero no igual de probables. Lo normal es que un hilo salga un poco antes y haga sus dos accesos seguidos.
+Si has pensado que entonces los dos unos tendrían que ser lo más frecuente, compáralo con la salida de `con-barrera`. Salen en menos de una de cada diez rondas. Las seis filas son posibles, pero no igual de probables. Lo normal es que un hilo salga un poco antes y haga sus dos accesos seguidos.
 
 </Solucion>
 

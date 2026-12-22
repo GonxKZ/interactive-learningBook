@@ -67,7 +67,10 @@ function puntas(solido: Solido): readonly V3[] {
       ]);
     case 'nube':
       return [[0, 0, 0]];
-    default: {
+    case 'caja':
+    case 'cilindro':
+    case 'esfera':
+    case 'vaso': {
       const [ancho, alto, fondo] = solido.mide;
       const giro = cuaternion(solido.giro ?? [0, 0, 0]);
       return [-0.5, 0.5].flatMap((x) =>

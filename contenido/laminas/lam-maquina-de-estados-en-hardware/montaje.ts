@@ -114,8 +114,8 @@ const FIJOS: readonly Solido[] = [
     mide: [16, SUELO, 16],
     material: 'carton',
     impresos: [
-      { texto: 'estado siguiente', en: [-2, -6.8], cuerpo: 1 },
-      { texto: 'e₁', en: [6.4, -6.8], cuerpo: 0.9, letra: 'codigo' },
+      { texto: 'estado siguiente', en: [-2.8, 6.8], cuerpo: 1 },
+      { texto: 'e₁', en: [1.5, -6.6], cuerpo: 0.9, letra: 'codigo' },
       { texto: 'e₀', en: [6.4, 6.8], cuerpo: 0.9, letra: 'codigo' },
     ],
     aparte: [0, 3, 0],
@@ -209,8 +209,8 @@ function casilla(
 
 const cifra = (numero: number, lugar: 0 | 1): number => Math.floor(numero / 2 ** lugar) % 2;
 
-/** Por dónde entra en la cartulina de la lógica el estado que vuelve. */
-const VUELVE = -1.4;
+/** Por dónde entra en la cartulina de la lógica cada cifra que vuelve, en los huecos que dejan las casillas. */
+const VUELVE = [-1.4, -6] as const;
 
 const ARRIBA = { aparte: [0, 7, 0], turno: 0.3 } as const;
 const HILOS = { aparte: [0, 11, 0], turno: 0 } as const;
@@ -223,6 +223,7 @@ function deUnaCifra(
   { mas, menos, siguiente }: Logica,
 ): readonly Solido[] {
   const z = lugar === 0 ? 4 : -4;
+  const vuelve = VUELVE[lugar];
   const [d, e] = [cifra(siguiente, lugar), cifra(ahora.coches, lugar)];
   const deD: DeQuien = { pieza: `d${lugar}`, ...HILOS };
   const deE: DeQuien = { pieza: `e${lugar}`, ...HILOS };
@@ -254,9 +255,9 @@ function deUnaCifra(
       [
         alto([8.5, z * 1.4]),
         alto([8.5, z * 2.3]),
-        alto([VUELVE, z * 2.3]),
-        alto([VUELVE, z * 1.7]),
-        [VUELVE, SUELO, z * 1.7],
+        alto([vuelve, z * 2.3]),
+        alto([vuelve, z * 1.7]),
+        [vuelve, SUELO, z * 1.7],
       ],
       e,
       deE,

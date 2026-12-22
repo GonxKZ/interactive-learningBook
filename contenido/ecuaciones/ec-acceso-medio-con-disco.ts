@@ -39,7 +39,7 @@ const ecuacion: Ecuacion = {
       nombre: 'el disco',
       seLee: 'de',
       queEs:
-        'Lo que tarda en llegar una página que no estaba. Unos 34 000 ns en el SSD de `vueltas.c` y unos 10 000 000 en un disco que gira.',
+        'Lo que tarda en llegar una página que no estaba. Unos 34 000 ns en el SSD de `vueltas.c` y unos 10 000 000 en un disco que gira.',
       unidad: 'ns',
       minimo: 10000,
       maximo: 10000000,
@@ -58,10 +58,10 @@ const ecuacion: Ecuacion = {
   calcular: ({ m = 16, p = 0.001, d = 34000 }) => m + p * d,
   ejemplo: {
     valores: { m: 16, p: 0.001, d: 34000 },
-    desarrollo: ['16 + 0,001 · 34 000', '16 + 34', '50'],
+    desarrollo: ['16 + 0,001 · 34 000', '16 + 34', '50'],
   },
   limites:
-    'Supone que mientras se espera al disco no se hace nada más. Si el sistema pide varias páginas a la vez o las adelanta, la espera se reparte y la media baja. Con un tiempo sacado de la ficha de un disco faltaría sumar lo que tarda el sistema operativo en atender el fallo. Los 34 000 ns de `vueltas.c` ya lo llevan dentro.',
+    'Supone que mientras se espera al disco no se hace nada más. Si el sistema pide varias páginas a la vez o las adelanta, la espera se reparte y la media baja. Con un tiempo sacado de la ficha de un disco faltaría sumar lo que tarda el sistema operativo en atender el fallo. Los 34 000 ns de `vueltas.c` ya lo llevan dentro.',
   cita: { recurso: '03-libro-2023-ostep-22-vm-beyondphys-policy', lugar: '§22.1' },
 };
 

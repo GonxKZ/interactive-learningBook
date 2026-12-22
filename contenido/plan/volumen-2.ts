@@ -2272,7 +2272,7 @@ const structsPorDentro = planificar({
 const punterosYArrays = planificar({
   id: 'punteros-y-arrays',
   titulo: 'Punteros y arrays en C',
-  pregunta: '¿Por qué sizeof de mi array da 40 en main y 8 dentro de la función a la que se lo paso?',
+  pregunta: '¿Por qué una función no sabe cuántos elementos tiene el array que le paso?',
   promesa:
     'Sabrás explicar cuándo un array se convierte en un puntero y cuándo no, hacer aritmética de punteros sin salirte de lo permitido, recorrer arrays de varias dimensiones y cadenas, y decir qué promete `restrict`.',
   bloques: ['G'],

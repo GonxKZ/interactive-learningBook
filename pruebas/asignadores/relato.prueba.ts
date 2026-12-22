@@ -28,7 +28,9 @@ describe('el sistema buddy', () => {
     desde: EstadoDelBuddy,
     ...acciones: readonly AccionDelBuddy[]
   ): readonly Paso<EstadoDelBuddy>[] =>
-    contar(motor, desde, acciones, ({ tarea }) => (tarea === null ? null : { tipo: 'seguir' }));
+    contar(motor, desde, acciones, ({ tarea }): AccionDelBuddy | null =>
+      tarea === null ? null : { tipo: 'seguir' },
+    );
   const repartido = ultimo(historia(VACIO, pedir(5), pedir(12), pedir(3), pedir(20), liberar('b')));
 
   test('cuenta cada corte, cada entrega y cada unión', () => {

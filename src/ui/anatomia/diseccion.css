@@ -76,6 +76,7 @@
 
   .diseccion__texto {
     position: relative;
+    isolation: isolate;
     margin: 0;
     margin-inline-start: var(--margen-de-llaves);
     padding: 0;
@@ -91,7 +92,10 @@
     font: inherit;
   }
 
-  /* El sitio de cada trozo es el de su letra. Los pequeños se pueden tocar un poco alrededor. */
+  /*
+   * El sitio de cada trozo es el de su letra. Los pequeños se pueden tocar un poco alrededor, y ese alrededor queda
+   * por debajo de las letras de los demás: en `k)`, tocar la `k` es tocar la `k`.
+   */
   .trozo > span {
     position: relative;
     border-radius: 2px;
@@ -109,6 +113,7 @@
   .trozo:not([data-con-partes], [data-renglones]) > span::after {
     content: '';
     position: absolute;
+    z-index: -1;
     inset: -0.3em;
   }
 

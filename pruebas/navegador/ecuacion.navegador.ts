@@ -7,35 +7,43 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { escaparate } from '../editorial/escaparate.ts';
 import { abrirConModulos } from './modulos.ts';
 
 const RAIZ = new URL('../../', import.meta.url);
 const CARGAR = /\/ecuacion\/cargar\.ts$/u;
 
+/** La hoja de KaTeX con sus letras dentro: sin ellas las medidas serían otras. */
+async function hojaDeKatex(): Promise<string> {
+  const hoja = await readFile(new URL('node_modules/katex/dist/katex.min.css', RAIZ), 'utf8');
+  const letras = new Map<string, string>();
+  for (const [, letra = ''] of hoja.matchAll(/url\(fonts\/([\w-]+\.woff2)\)/gu))
+    letras.set(letra, await readFile(new URL(`node_modules/katex/dist/fonts/${letra}`, RAIZ), 'base64'));
+  return hoja.replace(
+    /url\(fonts\/([\w-]+\.woff2)\)/gu,
+    (_, letra: string) => `url(data:font/woff2;base64,${letras.get(letra) ?? ''})`,
+  );
+}
+
 test.describe.configure({ mode: 'serial' });
 let cuerpo = '';
 test.beforeAll(async () => {
   test.setTimeout(180_000);
-  const katex = await readFile(new URL('node_modules/katex/dist/katex.min.css', RAIZ), 'utf8');
+  const katex = await hojaDeKatex();
   const muestra = await escaparate('/src/ui/editorial/Ecuacion.muestra.astro');
   cuerpo = `<style>@layer base, armazon, componentes; @layer componentes { ${katex} }</style>${muestra.replace(/<link\b[^>]*>/gu, '')}`;
 });
 
-/** Lo que resuelve Vite al construir, resuelto aquí a mano: las fórmulas de la muestra y las letras de KaTeX. */
+/** Lo que resuelve Vite al construir, resuelto aquí a mano: dónde está cada fórmula de la muestra. */
 async function abrir(pagina: Page, ancho = 480): Promise<Locator> {
   await pagina.setViewportSize({ width: ancho, height: 900 });
-  await pagina.route(/libro\.prueba\/(?:contenido|pruebas|fonts)\//u, async (peticion) => {
+  await abrirConModulos(pagina, cuerpo);
+  // Detrás de `abrirConModulos`: de dos rutas que valen, Playwright usa la última. Las fórmulas se piden al acercarse.
+  await pagina.route(/libro\.prueba\/(?:contenido|pruebas)\//u, async (peticion) => {
     const { pathname } = new URL(peticion.request().url());
-    if (pathname.startsWith('/fonts/')) {
-      await peticion.fulfill({ path: fileURLToPath(new URL(`node_modules/katex/dist${pathname}`, RAIZ)) });
-      return;
-    }
     const fuente = await readFile(new URL(pathname.slice(1), RAIZ), 'utf8');
     await peticion.fulfill({ contentType: 'text/javascript', body: stripTypeScriptTypes(fuente) });
   });
-  await abrirConModulos(pagina, cuerpo);
   await pagina.route(CARGAR, (peticion) =>
     peticion.fulfill({
       contentType: 'text/javascript',

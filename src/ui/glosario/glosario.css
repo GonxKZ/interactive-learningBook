@@ -108,7 +108,7 @@
     max-width: 38em;
     margin: 0;
     padding: calc(var(--blanco) * 0.6) var(--blanco) calc(var(--renglon) / 2);
-    font: 0.94em / 1.4 var(--letra-prosa);
+    font: min(0.94em, 6vw) / 1.4 var(--letra-prosa);
     text-wrap: pretty;
   }
   .glo-corte {

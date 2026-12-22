@@ -47,7 +47,7 @@ class Estratos extends HTMLElement {
     const conFoco = this.#enfocada();
     this.#componer(this.#centro);
     this.#tender(false);
-    if (conFoco !== undefined) this.#enLamina.get(conFoco)?.enlace.focus({ preventScroll: true });
+    if (conFoco !== undefined) this.#enLamina.get(conFoco)?.enlace.focus();
   });
   readonly #alVolver = (suceso: PopStateEvent): void => {
     const pedida = this.#pedida();
@@ -193,7 +193,8 @@ class Estratos extends HTMLElement {
       }
       if (!lamina.hoja.open) lamina.hoja.showModal();
       this.#componer(id);
-      this.#enLamina.get(id)?.enlace.focus({ preventScroll: true });
+      // Si la lámina se desplaza, se abre por la palabra y no por el aviso.
+      this.#enLamina.get(id)?.enlace.focus();
     };
     lamina.hilos.replaceChildren();
     if (!conMovimiento || prefiereMenosMovimiento() || !('startViewTransition' in document)) {

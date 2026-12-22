@@ -2,7 +2,10 @@ import type { Disco } from './acciones.ts';
 import type { MensajeDeRaft } from './estado.ts';
 import type { Efecto, Entrada, IdServidor, MotivoDeNegativa, Papel } from './reglas.ts';
 
-export type MensajeContado = Pick<MensajeDeRaft, 'id' | 'de' | 'a' | 'carga'>;
+export interface MensajeContado extends Pick<MensajeDeRaft, 'id' | 'de' | 'a' | 'carga'> {
+  /** Si ha salido y ha desaparecido en el mismo paso: no llega a haber una pieza que señalar. */
+  readonly fugaz?: true;
+}
 
 export type MotivoDeRechazo =
   | 'esta-apagado'
@@ -11,6 +14,7 @@ export type MotivoDeRechazo =
   | 'ya-es-lider'
   | 'es-el-mismo'
   | 'no-llega'
+  | 'no-hay-cable'
   | 'ya-esta-cortado'
   | 'no-esta-cortado'
   | 'no-esta-de-camino'
@@ -22,6 +26,8 @@ export type MotivoDeRechazo =
 export type ResultadoDeCopia =
   | {
       readonly tipo: 'guarda';
+      /** Hasta qué posición sabe ahora el líder que los dos registros son iguales. */
+      readonly coinciden: number;
       readonly borradas: readonly Entrada[];
       readonly nuevas: readonly Entrada[];
       /** Lo que cada uno ha sabido confirmado, y ha aplicado, con este mensaje. */
@@ -82,6 +88,8 @@ export type SucesoDeRaft =
       readonly servidor: IdServidor;
       readonly papel: Papel;
       readonly mandato: number;
+      /** Si se vuelve a encender en el mismo paso. */
+      readonly vuelve: boolean;
     }
   | {
       readonly tipo: 'se-enciende';
@@ -92,6 +100,8 @@ export type SucesoDeRaft =
       readonly entradas: number;
       readonly olvidaElVoto: boolean;
       readonly olvidaElRegistro: boolean;
+      /** Las piezas suyas que ya no son como antes de este paso. */
+      readonly cambian: readonly string[];
     }
   | {
       readonly tipo: 'se-cortan';

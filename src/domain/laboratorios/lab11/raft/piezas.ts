@@ -4,7 +4,16 @@ import { cableDe, cablesDe } from '../comun/red.ts';
 import { cuantos } from '../comun/texto.ts';
 import { buscarServidor, grupoDe, hayReloj, leer, letraDe, mayoria } from './estado.ts';
 import type { EstadoDeRaft, MensajeDeRaft } from './estado.ts';
-import { idDeCable, idDeMensaje, letras, nombre, nombres, queEs } from './narracion.ts';
+import {
+  idDeCable,
+  idDeEntrada,
+  idDeMensaje,
+  letras,
+  nombre,
+  nombres,
+  numeroDeMensaje,
+  queEs,
+} from './narracion.ts';
 import { GRUPO } from './reglas.ts';
 import type { Carga, Cuenta, IdServidor, Servidor } from './reglas.ts';
 
@@ -16,7 +25,6 @@ const EXPLICA = {
   lider: 'Apunta las órdenes de los clientes y se encarga de que los demás copien su registro.',
 } as const;
 
-const idDeEntrada = (id: IdServidor, posicion: number): string => `${id}-entrada-${posicion}`;
 const idDeCuenta = (id: IdServidor, otro: IdServidor): string => `${id}-cuenta-${otro}`;
 
 const quienesLaTienen = (estado: EstadoDeRaft, posicion: number, orden: number): readonly IdServidor[] =>
@@ -237,7 +245,7 @@ const examinarMensaje = (
 ): PiezaViva => ({
   id: idDeMensaje(id),
   padre: idDeCable(cableDe(de, a)),
-  nombre: `De ${nombre(de)} a ${nombre(a)}`,
+  nombre: `Mensaje ${numeroDeMensaje(id)} de ${nombre(de)} a ${nombre(a)}`,
   ingles: EN_INGLES[carga.tipo],
   valor: `${queEs(carga)}, mandato ${carga.mandato}`,
   explicacion: queLleva(carga),

@@ -26,7 +26,10 @@ const ficha: FichaDeMesa = {
     'Un líder que se queda sin mayoría sigue creyéndose líder. Algunas implementaciones lo hacen renunciar pasado un tiempo.',
   ],
   fuentes: [
-    { recurso: '16_pap_2014_ongaro_ousterhout_raft_consensus', lugar: 'figuras 2, 3, 7 y 8; § 5 (p. 4 a 10)' },
+    {
+      recurso: '16_pap_2014_ongaro_ousterhout_raft_consensus',
+      lugar: 'figuras 2, 3, 7 y 8; § 5 (p. 4 a 10)',
+    },
     { recurso: '16_pap_2014_ongaro_ousterhout_raft_consensus', lugar: '§ 9.3 y figura 16 (p. 15)' },
   ],
 };

@@ -13,7 +13,10 @@ export const letras = (entradas: readonly Entrada[]): string =>
   enumerar(entradas.map(({ orden }) => letraDe(orden)));
 
 export const idDeMensaje = (id: string): string => `mensaje-${id}`;
+/** El número que lleva detrás: `s1-s2-3` es el tercero que manda S1 a S2. */
+export const numeroDeMensaje = (id: string): string => id.slice(id.lastIndexOf('-') + 1);
 export const idDeCable = (cable: string): string => `cable-${cable}`;
+export const idDeEntrada = (id: IdServidor, posicion: number): string => `${id}-entrada-${posicion}`;
 
 const uno = (lista: readonly unknown[]): boolean => lista.length === 1;
 
@@ -100,7 +103,7 @@ function contarLoGuardado(
       `${yo} borra ${letras(borradas)}, que ${uno(borradas) ? 'choca' : 'chocan'} con lo que manda ${nombre(lider)}, y escribe ${letras(nuevas)}.`,
     );
   } else if (nuevas.length > 0) {
-    frases.push(`${yo} añade ${letras(nuevas)} a su registro.`);
+    frases.push(`${yo} apunta ${letras(nuevas)} en su registro.`);
   }
   if (aplicadas.length > 0) {
     frases.push(
@@ -116,9 +119,11 @@ function contarLlegada({ mensaje, efecto, deja, mandato }: Extract<SucesoDeRaft,
   if (deja === null) return que;
   const trae = `en ${queEs(mensaje.carga)} de ${nombre(mensaje.de)}`;
   if (deja === 'seguidor') {
-    return efecto.tipo === 'vota'
-      ? `${yo} pasa al mandato ${mandato} al recibir ${queEs(mensaje.carga)} de ${nombre(mensaje.de)}, y le vota.`
-      : `${yo} pasa al mandato ${mandato}, que viene ${trae}. ${que}`;
+    const sube = `${yo} pasa al mandato ${mandato} al recibir ${queEs(mensaje.carga)} de ${nombre(mensaje.de)}`;
+    if (efecto.tipo === 'vota') return `${sube}, y le vota.`;
+    return efecto.tipo === 'niega-el-voto'
+      ? `${sube}, pero no le vota: el registro de ${nombre(mensaje.de)} va por detrás del suyo.`
+      : `${sube}. ${que}`;
   }
   const retirada =
     deja === 'lider'
@@ -133,15 +138,17 @@ function contarLatido({ lider, adelantado, mensajes }: Extract<SucesoDeRaft, { t
   const yo = nombre(lider);
   const antes = adelantado ? `El reloj de ${yo} se adelanta. ` : '';
   if (mensajes.length === 0) return `${antes}A ${yo} le toca mandar un latido y no hay nadie al otro lado.`;
-  const conEntradas = mensajes.flatMap(({ a, carga }) =>
-    carga.tipo === 'entradas' && carga.entradas.length > 0
-      ? [`a ${nombre(a)}, ${letras(carga.entradas)}`]
-      : [],
-  );
   const latido = `${antes}${yo} manda su latido a ${aQuienes(mensajes)}.`;
-  return conEntradas.length === 0
-    ? latido
-    : `${latido} Aprovecha para mandar lo que no sabe si tienen: ${conEntradas.join('; ')}.`;
+  // A los que les puede faltar lo mismo se les nombra juntos.
+  const queLleva = new Map<string, IdServidor[]>();
+  for (const { a, carga } of mensajes) {
+    if (carga.tipo !== 'entradas' || carga.entradas.length === 0) continue;
+    const suyas = letras(carga.entradas);
+    queLleva.set(suyas, [...(queLleva.get(suyas) ?? []), a]);
+  }
+  if (queLleva.size === 0) return latido;
+  const faltan = [...queLleva].map(([suyas, quienes]) => `para ${nombres(quienes)}, ${suyas}`);
+  return `${latido} Con él va lo que puede que les falte: ${faltan.join('; ')}.`;
 }
 
 function contarCandidatura({
@@ -208,7 +215,9 @@ function contarCopia({
 }: Extract<SucesoDeRaft, { tipo: 'copia' }>): string {
   const [yo, otro] = [nombre(lider), nombre(seguidor)];
   const manda =
-    entradas.length === 0 ? `${yo} manda un latido a ${otro}.` : `${yo} manda ${letras(entradas)} a ${otro}.`;
+    entradas.length === 0
+      ? `${yo} manda un latido a ${otro}.`
+      : `${yo} manda a ${otro} ${uno(entradas) ? 'la entrada' : 'las entradas'} ${letras(entradas)}.`;
   const cae = depone ? ` ${otro} ve el mandato ${mandato} y deja de ser líder.` : '';
   switch (resultado.tipo) {
     case 'lider-viejo':
@@ -225,8 +234,8 @@ function contarCopia({
       const { borradas, nuevas, enElSeguidor, enElLider } = resultado;
       const frases = [`${manda}${cae}`];
       if (borradas.length > 0) frases.push(`${otro} borra ${letras(borradas)} y escribe ${letras(nuevas)}.`);
-      else if (nuevas.length > 0) frases.push(`${otro} añade ${letras(nuevas)} a su registro.`);
-      else if (entradas.length > 0) frases.push(`${otro} no cambia su registro.`);
+      else if (nuevas.length > 0) frases.push(`${otro} apunta ${letras(nuevas)} en su registro.`);
+      else frases.push(`Los dos registros coinciden hasta la posición ${resultado.coinciden}.`);
       if (enElLider.length > 0) {
         frases.push(
           `${yo} da por ${uno(enElLider) ? 'confirmada' : 'confirmadas'} ${letras(enElLider)} y contesta al cliente.`,
@@ -249,6 +258,7 @@ const NO_PROCEDE: Readonly<Record<MotivoDeRechazo, (quien: string) => string>> =
   'ya-es-lider': (quien) => `${quien} ya se tiene por líder y no se presenta`,
   'es-el-mismo': (quien) => `${quien} no puede mandarse mensajes a sí mismo`,
   'no-llega': (quien) => `No se puede llegar a ${quien}: está apagado o tiene el cable cortado`,
+  'no-hay-cable': () => 'Ahí no hay ningún cable que cortar',
   'ya-esta-cortado': () => 'Ese cable ya estaba cortado',
   'no-esta-cortado': () => 'No hay ningún cable que arreglar',
   'no-esta-de-camino': () => 'Ese mensaje ya no está de camino',
@@ -371,7 +381,7 @@ export function contar(suceso: SucesoDeRaft): string {
 const mayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 
 const mensajes = (lista: readonly MensajeContado[]): readonly string[] =>
-  lista.map(({ id }) => idDeMensaje(id));
+  lista.filter(({ fugaz }) => fugaz !== true).map(({ id }) => idDeMensaje(id));
 
 /** Las piezas que cambian siempre con cada suceso. Las que solo cambian a veces no se citan. */
 function afectadas(suceso: SucesoDeRaft): readonly string[] {
@@ -382,21 +392,24 @@ function afectadas(suceso: SucesoDeRaft): readonly string[] {
       return mensajes(suceso.mensajes);
     case 'llega': {
       const { mensaje, efecto, deja, mandatoAnterior, mandato, contesta } = suceso;
-      const cambia =
-        deja !== null ||
-        mandato !== mandatoAnterior ||
-        efecto.tipo === 'cuenta-un-voto' ||
-        (efecto.tipo === 'guarda' && efecto.nuevas.length + efecto.aplicadas.length > 0) ||
-        (efecto.tipo === 'sabe-que-coincide' && efecto.aplicadas.length > 0);
+      const quien = mensaje.a;
+      const cambia = deja !== null || mandato !== mandatoAnterior || efecto.tipo === 'cuenta-un-voto';
+      const { carga } = mensaje;
       return [
-        idDeMensaje(mensaje.id),
+        ...mensajes([mensaje]),
         ...(contesta === null ? [] : [idDeMensaje(contesta)]),
-        ...(cambia ? [mensaje.a] : []),
+        ...(cambia ? [quien] : []),
+        ...(efecto.tipo === 'guarda' && carga.tipo === 'entradas' && efecto.nuevas.length > 0
+          ? [idDeEntrada(quien, efecto.desde + carga.entradas.length - 1)]
+          : []),
+        ...((efecto.tipo === 'guarda' || efecto.tipo === 'sabe-que-coincide') && efecto.aplicadas.length > 0
+          ? [`${quien}-letrero`]
+          : []),
       ];
     }
     case 'no-hay-nadie':
     case 'se-pierde':
-      return [idDeMensaje(suceso.mensaje.id)];
+      return mensajes([suceso.mensaje]);
     case 'se-retrasa':
       return [idDeMensaje(suceso.mensaje.id)];
     case 'se-duplica':
@@ -404,18 +417,26 @@ function afectadas(suceso: SucesoDeRaft): readonly string[] {
     case 'apunta':
       return ['cliente', `${suceso.lider}-entrada-${suceso.posicion}`, ...mensajes(suceso.mensajes)];
     case 'se-apaga':
+      return suceso.vuelve ? [] : [suceso.servidor];
     case 'se-enciende':
-      return [suceso.servidor];
+      return suceso.cambian;
     case 'se-cortan':
       return [...suceso.cables.map(idDeCable), ...mensajes(suceso.perdidos)];
     case 'se-reparan':
       return suceso.cables.map(idDeCable);
     case 'eleccion':
-      return [suceso.candidato, ...suceso.votan, ...suceso.depuestos];
-    case 'copia':
-      return suceso.resultado.tipo === 'guarda' && suceso.resultado.nuevas.length > 0
-        ? [suceso.seguidor]
-        : [];
+      return [suceso.candidato, ...suceso.depuestos];
+    case 'copia': {
+      const { lider, seguidor, resultado } = suceso;
+      if (resultado.tipo === 'lider-viejo') return [lider];
+      if (resultado.tipo === 'no-casa') return [];
+      const { nuevas, coinciden, enElSeguidor, enElLider } = resultado;
+      return [
+        ...(nuevas.length > 0 && coinciden > 0 ? [idDeEntrada(seguidor, coinciden)] : []),
+        ...(enElSeguidor.length > 0 ? [`${seguidor}-letrero`] : []),
+        ...(enElLider.length > 0 ? [`${lider}-letrero`] : []),
+      ];
+    }
     case 'rutina':
     case 'silencio':
     case 'no-procede':
@@ -439,7 +460,8 @@ function rotular(suceso: SucesoDeRaft | undefined): string {
     const { a, de, carga } = suceso.mensaje;
     return `${nombre(a)} recibe ${queEs(carga)} de ${nombre(de)}`;
   }
-  if (suceso.tipo === 'apunta') return `Un cliente pide ${letraDe(suceso.orden)} a ${nombre(suceso.lider)}`;
+  if (suceso.tipo === 'apunta')
+    return `${nombre(suceso.lider)} recibe de un cliente la orden ${letraDe(suceso.orden)}`;
   return contar(suceso).replace(/\.$/u, '');
 }
 
@@ -450,10 +472,16 @@ export function describirAccion(
 ): string {
   const mensaje =
     'mensaje' in accion ? estado.red.mensajes.find(({ id }) => id === accion.mensaje) : undefined;
+  const parecidos = estado.red.mensajes.filter(
+    ({ de, a, carga }) => de === mensaje?.de && a === mensaje.a && queEs(carga) === queEs(mensaje.carga),
+  );
+  // Si van dos iguales por el mismo cable, se dice además su número.
+  const numero =
+    mensaje !== undefined && parecidos.length > 1 ? `, mensaje ${numeroDeMensaje(mensaje.id)}` : '';
   const cual =
     mensaje === undefined
       ? 'un mensaje que ya no está de camino'
-      : `${queEs(mensaje.carga)} de ${nombre(mensaje.de)} a ${nombre(mensaje.a)}`;
+      : `${queEs(mensaje.carga)} de ${nombre(mensaje.de)} a ${nombre(mensaje.a)}${numero}`;
   switch (accion.tipo) {
     case 'seguir': {
       const { sucesos } = reducir(estado, accion);
@@ -462,9 +490,9 @@ export function describirAccion(
     case 'entregar':
       return mensaje === undefined
         ? `Entregar ${cual}`
-        : `${enPlural(mensaje.carga) ? 'Llegan' : 'Llega'} a ${nombre(mensaje.a)} ${queEs(mensaje.carga)} de ${nombre(mensaje.de)}`;
+        : `${enPlural(mensaje.carga) ? 'Llegan' : 'Llega'} a ${nombre(mensaje.a)} ${queEs(mensaje.carga)} de ${nombre(mensaje.de)}${numero}`;
     case 'retrasar':
-      return `Retrasar ${accion.ms} ms ${cual}`;
+      return `Retrasar ${Number.isFinite(accion.ms) ? `${accion.ms} ms ` : ''}${cual}`;
     case 'perder':
       return `Perder ${cual}`;
     case 'duplicar':
@@ -488,7 +516,7 @@ export function describirAccion(
         ? `Adelantar el latido de ${nombre(accion.servidor)}`
         : `Adelantar el reloj de ${nombre(accion.servidor)} hasta que venza su plazo`;
     case 'pedir':
-      return `Un cliente pide ${letraDe(estado.ordenes)} a ${nombre(accion.servidor)}`;
+      return `${nombre(accion.servidor)} recibe de un cliente la orden ${letraDe(estado.ordenes)}`;
     case 'convocar':
       return accion.alcanza.length === 0
         ? `${nombre(accion.servidor)} se presenta y no se entera nadie`

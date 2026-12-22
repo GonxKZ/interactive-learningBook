@@ -1,4 +1,5 @@
 /** Escenas de la mesa `lab11/raft`, para `raft` y los capítulos que hablan de ponerse de acuerdo. */
+import { COMPLETO, UN_LIDER, invariantesDeRaft } from './invariantes.ts';
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cuantos, numero } from '../comun/texto.ts';
 import type { AccionDeRaft, Disco } from './acciones.ts';
@@ -97,8 +98,8 @@ const unaOrden: EscenaDeRaft = {
   invitacion:
     'Un cliente le pide algo a S1. Sigue a la letra B hasta que se encienda en el letrero de los cinco, y fíjate en cuándo contesta S1.',
   configuracion: { ...conReloj, ...mandaS1(), guion: [a(20, pedir('s1'))] },
-  horizonte: 7,
-  fotogramas: [0, 2, 5, 7],
+  horizonte: 8,
+  fotogramas: [0, 2, 6, 8],
   prediccion: {
     pregunta: '¿A qué espera S1 para decirle al cliente que su orden está confirmada?',
     opciones: [
@@ -216,10 +217,10 @@ const partidoEnDos: EscenaDeRaft = {
       a(560, { tipo: 'reparar-todo' }),
     ],
   },
-  horizonte: 46,
-  fotogramas: [0, 3, 6, 20, 46],
+  horizonte: 36,
+  fotogramas: [0, 3, 6, 23, 36],
   prediccion: {
-    pregunta: 'S1 apunta B y consigue que S2 también la tenga. ¿Qué pasa con ella cuando se arregla la red?',
+    pregunta: '¿Qué pasa con B, que ya tienen S1 y S2, cuando se arregla la red?',
     opciones: [
       'Se queda, y se junta con lo que apuntó el otro lado',
       'Se borra, y nadie había dicho al cliente que estuviera confirmada',
@@ -246,11 +247,14 @@ const FIGURA_7: readonly Partida[] = [
   partida('s5', 8, [1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3], 's1'),
 ];
 
+/** Las que S5 tiene detrás de las tres primeras, que son las únicas que comparte con S1. */
+const SOBRAN_EN_S5 = (FIGURA_7[4]?.registro.length ?? 0) - 3;
+
 const elRegistroQueSobra: EscenaDeRaft = {
   id: 'el-registro-que-sobra',
-  titulo: 'El registro que sobra',
+  titulo: 'Cinco registros distintos',
   invitacion:
-    'S1 acaba de ganar el mandato 8. A S2 le faltan entradas, a S3 le sobran, y a S4 y S5 les pasan las dos cosas. S1 manda su registro a cada uno y va hacia atrás hasta que encajan.',
+    'S1 acaba de ganar el mandato 8 y ninguno de los otros cuatro tiene el mismo registro que él. Mira qué le contestan cuando les manda lo suyo, y cómo busca el sitio en el que coinciden.',
   configuracion: {
     ...porRondas,
     servidores: FIGURA_7,
@@ -261,7 +265,7 @@ const elRegistroQueSobra: EscenaDeRaft = {
   horizonte: 40,
   fotogramas: [0, 1, 8, 9, 15, 23],
   prediccion: {
-    pregunta: 'S5 tiene once entradas y S1, diez. ¿Qué tendrá S5 cuando terminen de ponerse de acuerdo?',
+    pregunta: '¿Qué tendrá S5, que ahora tiene más entradas que S1, cuando se pongan de acuerdo?',
     opciones: [
       'Las suyas, y detrás las que le faltaban de S1',
       'Lo mismo que S1: lo que no encaja se borra',
@@ -275,13 +279,13 @@ const elRegistroQueSobra: EscenaDeRaft = {
       return s5.registro.length > s1.registro.length ? 0 : 2;
     },
     explicacion: ([{ estado }]) =>
-      `Los cinco acaban con las mismas ${cuantos(buscarServidor(estado, 's5')?.registro.length ?? 0, 'entrada')}. S5 pierde ocho, de los mandatos 2 y 3, que apuntó cuando mandaba él y nadie llegó a confirmar. S1 no pregunta en qué se diferencian: prueba con la última posición y, cada vez que le dicen que no, retrocede una. En el registro de S1 no cambia nada. Un líder nunca borra lo suyo.`,
+      `Los cinco acaban con las mismas ${cuantos(buscarServidor(estado, 's5')?.registro.length ?? 0, 'entrada')}. S5 pierde las ${cuantos(SOBRAN_EN_S5, 'entrada')} de los mandatos 2 y 3, que apuntó cuando mandaba él y que no llegaron a confirmarse. S1 no pregunta en qué se diferencian: prueba con la última posición y, cada vez que le dicen que no, retrocede una. Del registro de S1 no se borra nada: un líder solo añade.`,
   },
 };
 
 const confirmadoNoSePierde: EscenaDeRaft = {
   id: 'confirmado-no-se-pierde',
-  titulo: 'Lo confirmado no se pierde',
+  titulo: 'Confirma y se apaga',
   invitacion:
     'S1 confirmó B cuando la tenían S1, S2 y S3, y acto seguido se apagó. S4 y S5 no llegaron a recibirla. Haz que se presente quien quieras y pida el voto a quien quieras.',
   configuracion: {
@@ -295,14 +299,14 @@ const confirmadoNoSePierde: EscenaDeRaft = {
       partida('s5', 1, [1], 's1'),
     ],
     confirmadas: 2,
-    topes: { mandato: 3, ordenes: 0, reinicios: 0 },
+    topes: { mandato: 2, ordenes: 0, reinicios: 0 },
     guion: [],
   },
   preparacion: [apagar('s1')],
   horizonte: 12,
   fotogramas: [0, 1, 3],
   prediccion: {
-    pregunta: '¿Puede ganar las elecciones un servidor que no tenga B?',
+    pregunta: '¿Puede ganar las próximas elecciones un servidor que no tenga B?',
     opciones: [
       'Sí, si consigue que le voten dos más',
       'No, no hay manera de que reúna tres votos',
@@ -356,13 +360,13 @@ const laFigura8Con = (quitadas: readonly Regla[]): ConfiguracionDeRaft => ({
     partida('s5', 2, [1], 's1'),
   ],
   confirmadas: 1,
-  topes: { mandato: 5, ordenes: 4, reinicios: 0 },
+  topes: { mandato: 5, ordenes: 5, reinicios: 0 },
   guion: FIGURA_8,
 });
 
 const laFigura8: EscenaDeRaft = {
   id: 'la-figura-8',
-  titulo: 'Tres de cinco y no basta',
+  titulo: 'B llega a tres de cinco',
   invitacion:
     'S1 deja B en un solo vecino y se apaga. S5 gana sin saber nada de ella, apunta C y se apaga también. S1 vuelve, manda otra vez y consigue que B esté en tres de cinco. Mira qué pasa después.',
   configuracion: laFigura8Con(['contar-solo-lo-de-su-mandato']),
@@ -373,8 +377,7 @@ const laFigura8: EscenaDeRaft = {
   horizonte: 40,
   fotogramas: [0, 3, 9, 13, 17],
   prediccion: {
-    pregunta:
-      'B es del mandato 2 y ya la tienen tres de cinco. S1, que manda en el 4, ¿puede darla por confirmada?',
+    pregunta: '¿Puede S1, que manda en el mandato 4, dar por confirmada B, que es del 2 y ya está en tres?',
     opciones: [
       'Sí: tres de cinco es la mayoría',
       'No: otro líder todavía puede borrarla',
@@ -387,12 +390,11 @@ const laFigura8: EscenaDeRaft = {
     },
     explicacion: ([contando, esperando]) => {
       const choque = contando.estado.historia.choques[0];
-      const s1 = buscarServidor(contando.estado, 's1');
       const dice =
         choque === undefined
           ? ''
           : ` ${nombre(choque.servidor)} aplica otra cosa en la posición ${choque.posicion}, y dos letreros que tendrían que ser iguales ya no lo son.`;
-      return `S5 gana el mandato 5 con los votos de S2, S3 y S4, porque su última entrada es del mandato 3 y las de ellos son del 2. Después borra B de los tres.${dice} Por eso un líder solo cuenta copias de lo que ha apuntado él en su mandato. Cuando una suya llega a la mayoría, arrastra a todas las de antes. En la historia que espera, el grupo acaba con «${leer(esperando.estado.historia.confirmadas.map(({ orden }) => orden))}» y nadie se contradice${s1 === undefined ? '' : ''}.`;
+      return `S5 gana el mandato 5 con los votos de S2, S3 y S4, porque su última entrada es del mandato 3 y las de ellos son del 2. Después les hace borrar B a S2 y a S3.${dice} Por eso un líder solo cuenta copias de lo que ha apuntado él en su mandato. Cuando una suya llega a la mayoría, arrastra a todas las de antes. En la historia que espera, el grupo acaba con «${leer(esperando.estado.historia.confirmadas.map(({ orden }) => orden))}» y nadie se contradice.`;
     },
   },
 };
@@ -403,7 +405,7 @@ const sinMayoria: EscenaDeRaft = {
   id: 'sin-mayoria',
   titulo: 'Quedan dos de cinco',
   invitacion:
-    'Se apagan S3, S4 y S5. A S1 le siguen pidiendo cosas, y S2 las copia. Mira qué contesta S1 y qué cambia cuando vuelve uno de los apagados.',
+    'Se apagan S3, S4 y S5. A S1 le siguen pidiendo cosas, y S2 las copia. Mira si S1 llega a contestar al cliente, y cuándo.',
   configuracion: {
     ...conReloj,
     ...mandaS1(),
@@ -418,7 +420,7 @@ const sinMayoria: EscenaDeRaft = {
   horizonte: 16,
   fotogramas: [0, 4, 7, 16],
   prediccion: {
-    pregunta: 'S1 y S2 tienen ya la orden. ¿Cuándo se le puede decir al cliente que está confirmada?',
+    pregunta: '¿Cuándo le puede decir S1 al cliente que su orden, que ya tienen él y S2, está confirmada?',
     opciones: [
       'Enseguida: la tienen todos los que están encendidos',
       'Cuando vuelva uno cualquiera de los apagados',
@@ -447,15 +449,16 @@ const vuelveConPrisa: EscenaDeRaft = {
     'S5 se queda aislado. Como no le llega ningún latido, se presenta una y otra vez, y con cada intento sube su mandato. Mira qué pasa cuando vuelve la red, con S1 mandando sin ningún problema.',
   configuracion: {
     ...conReloj,
+    semilla: 43,
     ...mandaS1(),
     guion: [a(10, { tipo: 'partir', lado: ['s5'] }), a(30, pedir('s1')), a(620, { tipo: 'reparar-todo' })],
   },
   horizonte: 40,
   fotogramas: [0, 2, 12, 40],
   prediccion: {
-    pregunta: 'S5 no tiene la última orden, así que no puede ganar. ¿Puede hacer caer a S1?',
+    pregunta: '¿Puede S5, al que le falta la última orden, hacer que S1 deje de mandar?',
     opciones: [
-      'No: si no puede ganar, no le hacen caso',
+      'No: con el registro atrasado nadie le hace caso',
       'Sí: trae un mandato mayor, y S1 deja de mandar al verlo',
       'Sí, y además se queda de líder',
     ],
@@ -497,7 +500,7 @@ const elDiscoVacio: EscenaDeRaft = {
   horizonte: 4,
   fotogramas: [0, 1, 2, 4],
   prediccion: {
-    pregunta: 'S2 vuelve con el disco vacío y S3 le pide el voto. ¿Qué puede pasar con A?',
+    pregunta: '¿Qué puede pasar con A si S2 vuelve con el disco vacío y S3 le pide el voto?',
     opciones: [
       'Nada: S1 la sigue teniendo',
       'Que S3 gane sin tenerla y confirme otra cosa en su lugar',
@@ -537,45 +540,52 @@ export const comienzoSin = (
   ...porRondas,
   alcance: 'justos',
   quitadas,
-  servidores: [alFrente('s1', 1, [1]), partida('s2', 2, [], 's3'), alFrente('s3', 2, [])],
+  servidores: [{ ...alFrente('s1', 1, [1]), alGanar: 0 }, partida('s2', 2, [], 's3'), alFrente('s3', 2, [])],
   confirmadas: 0,
   topes: { mandato: 4, ordenes: 2, reinicios: 1 },
   guion,
 });
 
-const VOTAR_SIN_MIRAR = enOrden(pedir('s3'), copiar('s3', 's1'), convocar('s2', 's1'));
+/** Los tres primeros pasos son los mismos. Después cada historia sigue por donde la han dejado. */
+const VOTAR_SIN_MIRAR = [pedir('s3'), copiar('s3', 's1'), convocar('s2', 's1')];
+const SI_GANA_S2 = enOrden(...VOTAR_SIN_MIRAR, pedir('s2'), copiar('s2', 's1'));
+const SI_NO_GANA = enOrden(...VOTAR_SIN_MIRAR, copiar('s3', 's1'), convocar('s3', 's1'));
 
 const quitarUnaRegla: EscenaDeRaft = {
   id: 'quitar-una-regla',
   titulo: 'Quita una regla',
   invitacion:
-    'S1 apuntó A y se quedó solo. S3 acaba de ganar con el voto de S2. Falta una regla: ahora se vota a quien lo pida, sin comparar los registros. Mira la historia más corta que lo estropea, o quita otra regla y busca la suya.',
-  configuracion: comienzoSin(['votar-al-que-esta-al-dia'], VOTAR_SIN_MIRAR),
+    'S1 apuntó A y se quedó solo. S3 acaba de ganar con el voto de S2. Falta una regla: ahora se vota a quien lo pida, sin comparar los registros. Los tres primeros pasos son la historia más corta que estropea algo, y los otros dos, lo que viene detrás. Cuando acabes, quita otra regla y busca la suya.',
+  configuracion: comienzoSin(['votar-al-que-esta-al-dia'], SI_GANA_S2),
   comparar: {
     rotulos: ['Sin comparar registros', 'Con todas las reglas'],
-    configuracion: comienzoSin([], VOTAR_SIN_MIRAR),
+    configuracion: comienzoSin([], SI_NO_GANA),
   },
-  horizonte: 3,
-  fotogramas: [0, 1, 2, 3],
+  horizonte: 5,
+  fotogramas: [0, 2, 3, 5],
   prediccion: {
-    pregunta:
-      'S3 confirma B con la copia de S1. Si nadie compara registros al votar, ¿puede S2 ganar sin tener B?',
+    pregunta: '¿Qué garantía cae primero si se vota sin comparar los registros?',
     opciones: [
-      'No, porque S3 sigue mandando',
-      'Sí, y borraría algo que ya se dio por confirmado',
-      'Sí, pero antes tendría que copiar B',
+      'Un líder por mandato: ganarán dos a la vez',
+      'El líder está completo: ganará uno al que le falta algo confirmado',
+      'Registros que coinciden: habrá dos entradas distintas en el mismo sitio',
     ],
     segun: 'las-dos-historias',
     hastaElHorizonte: true,
-    correcta: ([sin]) => {
-      const s2 = buscarServidor(sin.estado, 's2');
-      if (s2?.papel !== 'lider') return 0;
-      return continua(s2.registro, sin.estado.historia.confirmadas) ? 2 : 1;
+    correcta: ([{ estado }]) => {
+      const primera = invariantesDeRaft.find(({ seCumple }) => !seCumple(estado))?.nombre;
+      if (primera === UN_LIDER) return 0;
+      return primera === COMPLETO ? 1 : 2;
     },
     explicacion: ([sin, conTodas]) => {
       const s2 = buscarServidor(sin.estado, 's2');
-      const otra = buscarServidor(conTodas.estado, 's2');
-      return `S2 gana el mandato ${s2?.mandato ?? 0} con el registro ${s2?.registro.length === 0 ? 'vacío' : 'a medias'}, y en cuanto mande algo a S1 le hará borrar B. ${otra?.papel === 'lider' ? 'Con la regla puesta también gana.' : 'Con la regla puesta, S1 ve que el registro de S2 va por detrás del suyo y no le vota.'} Cada regla de Raft está para impedir una historia así. Quita otra y pide que se busque: con tres servidores se puede mirar todo lo que cabe en cuatro mandatos.`;
+      const otra = buscarServidor(conTodas.estado, 's3');
+      const [choque] = sin.estado.historia.choques;
+      const despues =
+        choque === undefined
+          ? 'En cuanto mande algo a S1 le hará borrar B.'
+          : 'Luego le hace borrar B a S1 y confirma C en la misma posición: el letrero de S3 dice una cosa y el de S2 otra.';
+      return `S3 confirma B con la copia de S1. S2 gana el mandato ${s2?.mandato ?? 0} con un registro en el que falta B. ${despues} Con la regla puesta, S1 ve que el registro de S2 va por detrás del suyo y no le vota${otra?.papel === 'lider' ? ', S3 vuelve a ganar y B sigue en su sitio' : ''}. Cada regla de Raft está para impedir una historia así. Quita otra y pide que se busque: con tres servidores se puede mirar todo lo que cabe en cuatro mandatos.`;
     },
   },
 };

@@ -57,6 +57,8 @@ export interface Partida {
   /** El mandato de cada entrada de su registro. */
   readonly registro: readonly number[];
   readonly lider: boolean;
+  /** Si es líder, cuántas entradas tenía al ganar. Las demás las ha apuntado después y no las ha mandado. */
+  readonly alGanar?: number;
 }
 
 export interface ConfiguracionDeRaft extends Condicionado {
@@ -252,11 +254,16 @@ export function iniciar(configuracion: ConfiguracionDeRaft): EstadoDeRaft {
   };
   return partidas
     .filter(({ lider }) => lider)
-    .reduce((con, { id }) => {
+    .reduce((con, { id, alGanar }) => {
       const elegido = buscarServidor(con, id);
       if (elegido === undefined) return con;
       // El primer latido sale nada más empezar.
-      const alFrente = { ...nombrarLider(elegido, condicionesDe(con)), vence: reloj ? 0 : SIN_HORA };
+      const recienElegido = { ...elegido, registro: elegido.registro.slice(0, alGanar) };
+      const alFrente = {
+        ...nombrarLider(recienElegido, condicionesDe(con)),
+        registro: elegido.registro,
+        vence: reloj ? 0 : SIN_HORA,
+      };
       return conServidor(con, alFrente);
     }, estado);
 }

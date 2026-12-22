@@ -3,6 +3,7 @@
  * servidor está en `reglas.ts`; aquí se le entregan los mensajes, se le vence el plazo y se apunta lo que
  * ha pasado.
  */
+import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Motor } from '#dominio/laboratorios/nucleo/motor.ts';
 import {
   SIN_HORA,
@@ -47,7 +48,7 @@ import {
   ultimaPosicion,
 } from './reglas.ts';
 import type { Envio, IdServidor, Servidor } from './reglas.ts';
-import type { MotivoDeRechazo, ResultadoDeCopia, SucesoDeRaft } from './sucesos.ts';
+import type { MensajeContado, MotivoDeRechazo, ResultadoDeCopia, SucesoDeRaft } from './sucesos.ts';
 
 interface Transicion {
   readonly estado: EstadoDeRaft;
@@ -179,16 +180,22 @@ function pedir(estado: EstadoDeRaft, id: IdServidor): Transicion {
   };
 }
 
-function apagarServidor(estado: EstadoDeRaft, id: IdServidor): Transicion {
+function apagarServidor(estado: EstadoDeRaft, id: IdServidor, vuelve = false): Transicion {
   const servidor = buscarServidor(estado, id);
   if (servidor?.encendido !== true) return rechazar(estado, 'esta-apagado', id);
   return {
     estado: conServidor(estado, apagar(servidor, SIN_HORA)),
-    sucesos: [{ tipo: 'se-apaga', servidor: id, papel: servidor.papel, mandato: servidor.mandato }],
+    sucesos: [{ tipo: 'se-apaga', servidor: id, papel: servidor.papel, mandato: servidor.mandato, vuelve }],
   };
 }
 
-function encenderServidor(estado: EstadoDeRaft, id: IdServidor, disco: Disco): Transicion {
+/** Lo suyo que se ve distinto. Al reiniciar, casi todo puede quedar como estaba. */
+const suyasQueCambian = (id: IdServidor, antes: EstadoDeRaft, ahora: EstadoDeRaft): readonly string[] =>
+  [id, ...['disco', 'voto', 'letrero', 'plazo'].map((parte) => `${id}-${parte}`)].filter((pieza) =>
+    haCambiado(examinarPieza(antes, pieza), examinarPieza(ahora, pieza)),
+  );
+
+function encenderServidor(estado: EstadoDeRaft, id: IdServidor, disco: Disco, antes = estado): Transicion {
   const servidor = buscarServidor(estado, id);
   if (servidor === undefined || servidor.encendido) return rechazar(estado, 'esta-encendido', id);
   const arrancado = encender(servidor, disco === 'vacio', condicionesDe(estado));
@@ -196,8 +203,9 @@ function encenderServidor(estado: EstadoDeRaft, id: IdServidor, disco: Disco): T
     ...estado,
     discosVacios: estado.discosVacios + (disco === 'vacio' ? 1 : 0),
   };
+  const siguiente = conServidor(conCuenta, conPlazo(arrancado, estado.escena, estado.ahora));
   return {
-    estado: conServidor(conCuenta, conPlazo(arrancado, estado.escena, estado.ahora)),
+    estado: siguiente,
     sucesos: [
       {
         tipo: 'se-enciende',
@@ -208,15 +216,16 @@ function encenderServidor(estado: EstadoDeRaft, id: IdServidor, disco: Disco): T
         entradas: arrancado.registro.length,
         olvidaElVoto: servidor.mandato !== arrancado.mandato,
         olvidaElRegistro: servidor.registro.length !== arrancado.registro.length,
+        cambian: suyasQueCambian(id, antes, siguiente),
       },
     ],
   };
 }
 
 function reiniciar(estado: EstadoDeRaft, id: IdServidor, disco: Disco): Transicion {
-  const apagado = apagarServidor(estado, id);
+  const apagado = apagarServidor(estado, id, true);
   if (apagado.estado === estado) return apagado;
-  const vuelta = encenderServidor(apagado.estado, id, disco);
+  const vuelta = encenderServidor(apagado.estado, id, disco, estado);
   return {
     estado: { ...vuelta.estado, reinicios: estado.reinicios + 1 },
     sucesos: [...apagado.sucesos, ...vuelta.sucesos],
@@ -228,6 +237,7 @@ function cortarCables(
   pedidos: readonly string[],
   lado: readonly IdServidor[] | null,
 ): Transicion {
+  if (pedidos.length === 0) return rechazar(estado, 'no-hay-cable');
   const cables = pedidos.filter((cable) => !estado.red.cortados.includes(cable));
   if (cables.length === 0) return rechazar(estado, 'ya-esta-cortado');
   const { red, perdidos } = cortar(estado.red, cables);
@@ -253,6 +263,10 @@ function repararCables(estado: EstadoDeRaft, pedidos: readonly string[]): Transi
     sucesos: [{ tipo: 'se-reparan', cables, enteros: red.cortados.length === 0 }],
   };
 }
+
+/** El cable que une a dos servidores del grupo; ninguno si son el mismo o si alguno no está. */
+const entreDos = (estado: EstadoDeRaft, uno: IdServidor, otro: IdServidor): readonly string[] =>
+  cablesDe(grupoDe(estado).filter((id) => id === uno || id === otro));
 
 /** A cuáles de estos les llega algo de `de`: los que están encendidos y tienen el cable entero. */
 const alcanzables = (
@@ -350,6 +364,7 @@ function copiar(estado: EstadoDeRaft, de: IdServidor, a: IdServidor): Transicion
       const suyas = vuelta?.efecto.tipo === 'sabe-que-coincide' ? vuelta.efecto.aplicadas : [];
       return {
         tipo: 'guarda',
+        coinciden: vuelta?.efecto.tipo === 'sabe-que-coincide' ? vuelta.efecto.posicion : 0,
         borradas: efecto.borradas,
         nuevas: efecto.nuevas,
         enElSeguidor: efecto.aplicadas,
@@ -414,6 +429,18 @@ function esRutina(suceso: SucesoDeRaft, estado: EstadoDeRaft): boolean {
 /** Un líder manda un latido cada pocos milisegundos, así que siempre se llega pronto a algo que contar. */
 const TRAMO = 1000;
 
+/** Marca los mensajes que no estaban al empezar el paso ni están al acabarlo. */
+function marcarFugaces(suceso: SucesoDeRaft, antes: EstadoDeRaft, ahora: EstadoDeRaft): SucesoDeRaft {
+  const marcar = (mensaje: MensajeContado): MensajeContado =>
+    [antes, ahora].some(({ red }) => buscarMensaje(red, mensaje.id) !== undefined)
+      ? mensaje
+      : { ...mensaje, fugaz: true };
+  if (suceso.tipo === 'llega' || suceso.tipo === 'no-hay-nadie' || suceso.tipo === 'se-pierde') {
+    return { ...suceso, mensaje: marcar(suceso.mensaje) };
+  }
+  return suceso.tipo === 'se-cortan' ? { ...suceso, perdidos: suceso.perdidos.map(marcar) } : suceso;
+}
+
 function seguir(estado: EstadoDeRaft): Transicion {
   if (!hayReloj(estado)) return rechazar(estado, 'no-hay-reloj');
   let actual = estado;
@@ -441,7 +468,8 @@ function seguir(estado: EstadoDeRaft): Transicion {
         atendidos.size + callados.size === 0
           ? []
           : [{ tipo: 'rutina', atendidos: [...atendidos].toSorted(), callados: [...callados].toSorted() }];
-      return { estado: actual, sucesos: [...rutina, ...interesantes] };
+      const contados = interesantes.map((suceso) => marcarFugaces(suceso, estado, paso.estado));
+      return { estado: actual, sucesos: [...rutina, ...contados] };
     }
     for (const suceso of paso.sucesos) {
       if (suceso.tipo === 'no-hay-nadie') callados.add(suceso.mensaje.a);
@@ -493,11 +521,13 @@ function aplicar(estado: EstadoDeRaft, accion: AccionDeRaft): Transicion {
         };
       });
     case 'cortar':
-      return cortarCables(estado, cablesDe([accion.uno, accion.otro].toSorted()), null);
+      return cortarCables(estado, entreDos(estado, accion.uno, accion.otro), null);
     case 'reparar':
-      return repararCables(estado, cablesDe([accion.uno, accion.otro].toSorted()));
-    case 'partir':
-      return cortarCables(estado, cablesEntre(grupoDe(estado), accion.lado), accion.lado);
+      return repararCables(estado, entreDos(estado, accion.uno, accion.otro));
+    case 'partir': {
+      const lado = grupoDe(estado).filter((id) => accion.lado.includes(id));
+      return cortarCables(estado, cablesEntre(grupoDe(estado), lado), lado);
+    }
     case 'reparar-todo':
       return repararCables(estado, estado.red.cortados);
     case 'apagar':

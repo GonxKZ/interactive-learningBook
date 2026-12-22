@@ -777,6 +777,225 @@
     );
   }
 
+  /* — La tira de bits ——————————————————————————————————————————————— */
+
+  .bits {
+    /* Un byte entero, con su nombre a un lado y su valor al otro, cabe en el teléfono más estrecho. */
+    --casilla: clamp(1.5rem, (100cqi - 5rem) / 8, 1.75rem);
+    container-type: inline-size;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bits[data-forma='corta'] {
+    --casilla: 1.75rem;
+  }
+
+  /* Seguida, con las casillas de quien la coloca: así dos cintas se suman columna a columna. */
+  .bits[data-forma='cinta'] {
+    --casilla: var(--casilla-de-cinta, 1.5rem);
+    container-type: normal;
+  }
+
+  .bits__grupos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e3) var(--e2);
+  }
+
+  .bits__grupo {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 2px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  /* El nombre y la raya que dice hasta dónde llega. */
+  .bits__nombre {
+    justify-self: stretch;
+    padding-inline: 2px;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+    color: var(--tinta-secundaria);
+    font: 0.75rem / 1.3 var(--letra-interfaz);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .bits__filas {
+    display: grid;
+    gap: var(--e1) var(--e3);
+    justify-items: end;
+    max-inline-size: 100%;
+  }
+
+  .bits__octeto {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    max-inline-size: 100%;
+  }
+
+  /* Lo que vale el primero de cada ocho. */
+  .bits__desde {
+    flex: none;
+    inline-size: 1.75rem;
+    color: var(--tinta-secundaria);
+    font: 0.75rem / 1.3 var(--letra-interfaz);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .bits__fila {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 4px;
+  }
+
+  .bits__cuarteto {
+    display: flex;
+  }
+
+  .bits__bit {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--casilla);
+    inline-size: var(--casilla);
+    justify-items: center;
+    text-align: center;
+  }
+
+  /* Dos casillas seguidas comparten la raya. */
+  .bits__bit > b {
+    box-sizing: border-box;
+    display: grid;
+    place-content: center;
+    inline-size: calc(100% + var(--trazo));
+    block-size: 100%;
+    margin-inline-end: calc(-1 * var(--trazo));
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font: 500 0.9375rem / 1 var(--letra-codigo);
+  }
+
+  /* El 1 lleva tinta. Se distingue por el relleno y por la cifra, además de por el tono. */
+  .bits__bit[data-bit='1'] > b {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: 700;
+  }
+
+  /* Entre dos unos seguidos, un hilo de papel. */
+  .bits__bit[data-bit='1'] + .bits__bit[data-bit='1'] > b {
+    border-inline-start-color: var(--papel-elevado);
+  }
+
+  .bits__bit[data-bit='vacio'] > b {
+    border-style: dashed;
+    background: none;
+  }
+
+  /* El que acaba de cambiar tiene una esquina doblada, hasta el paso siguiente. */
+  .bits__bit[data-cambiada]:not([data-bit='vacio']) > b::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: -1px;
+    border: 0.25rem solid var(--acento);
+    border-block-start-color: var(--papel);
+    border-inline-end-color: var(--papel);
+  }
+
+  .bits__bit[data-cambiada][data-bit='1'] > b:not([data-en-camino]) {
+    color: var(--papel-elevado);
+  }
+
+  .bits__peso {
+    color: var(--tinta-secundaria);
+    font: 0.6875rem / 1.3 var(--letra-interfaz);
+    white-space: nowrap;
+  }
+
+  .bits__bit[data-bit='1'] > .bits__peso {
+    color: var(--tinta);
+    font-weight: 700;
+  }
+
+  .bits__pie {
+    font: 0.875rem / 1.4 var(--letra-codigo);
+  }
+
+  /* Un byte en cada fila, con el nombre delante y lo que vale detrás. */
+  .bits[data-forma='por-bytes'] .bits__grupos {
+    display: grid;
+    gap: var(--e1) var(--e4);
+    justify-content: start;
+  }
+
+  .bits[data-forma='por-bytes'] .bits__grupo {
+    grid-template-columns: 2.375rem auto auto;
+    column-gap: var(--e1);
+    align-items: center;
+  }
+
+  .bits[data-forma='por-bytes'] .bits__nombre {
+    padding: 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .bits[data-forma='por-bytes'] .bits__pie {
+    font-size: 0.75rem;
+  }
+
+  .bits[data-forma='cinta'] :is(.bits__grupos, .bits__filas) {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    max-inline-size: none;
+  }
+
+  /* Con sitio, dos o cuatro bytes por renglón: nunca tres, que descuadran las filas. */
+  @container (inline-size >= 30.25rem) {
+    .bits:not([data-forma='cinta']) .bits__filas:has(> :nth-child(2)) {
+      --casilla: 1.5rem;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+    }
+
+    /* Si las filas son impares, la que sobra es la primera, y queda a la derecha. */
+    .bits__filas > .bits__octeto:first-child:nth-last-child(odd):not(:only-child) {
+      grid-column: 2;
+    }
+  }
+
+  @container (inline-size >= 36rem) {
+    .bits[data-forma='por-bytes'] .bits__grupos {
+      --casilla: 1.5rem;
+      grid-template-columns: repeat(2, minmax(0, max-content));
+    }
+  }
+
+  @container (inline-size >= 62rem) {
+    .bits:not([data-forma='cinta']) .bits__filas:has(> :nth-child(4)) {
+      grid-template-columns: repeat(4, minmax(0, max-content));
+    }
+  }
+
+  @container (inline-size >= 72rem) {
+    .bits[data-forma='por-bytes'] .bits__grupos:has(> :nth-child(4)) {
+      grid-template-columns: repeat(4, minmax(0, max-content));
+    }
+  }
+
+  /* La señal, por dentro: por fuera taparía la casilla de al lado. */
+  .bits__bit:is([data-senalada], [data-elegida], [data-vecina]) {
+    z-index: 1;
+    outline-offset: 1px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .nota {
       animation: pegar 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1);

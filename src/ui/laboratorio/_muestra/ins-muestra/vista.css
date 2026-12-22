@@ -6,6 +6,8 @@
   .muestra-hilos {
     /* Lo que no quepa se recorre por dentro, con la cuenta siempre a la vista. */
     max-block-size: var(--alto-de-dibujo);
+    /* Lo que tapa la cuenta: lo que se elige con el teclado se para debajo de ella. */
+    scroll-padding-block-start: 3.5rem;
     display: grid;
     gap: var(--e3) var(--e4);
     grid-template: 'memoria' auto 'uno' auto 'dos' auto / minmax(0, 1fr);

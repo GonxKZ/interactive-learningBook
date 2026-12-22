@@ -2,7 +2,7 @@
  * La CPU mínima, con la memoria hecha un armario de dieciséis cajones.
  *
  * Todo lo que se ve sale de la máquina de `ins-cpu-minima`: qué cajón está abierto, qué cables llevan algo en este
- * ciclo y qué da cada puerta. La ALU son ocho pisos, uno por cifra, con el de las unidades arriba. En ese piso están
+ * momento y qué da cada puerta. La ALU son ocho pisos, uno por cifra, con el de las unidades arriba. En ese piso están
  * sus diez NAND, a su escala, y se puede bajar hasta ellas.
  */
 import { cable, cifras, patas, puerta } from '#dominio/circuitos/en-relieve.ts';
@@ -18,32 +18,35 @@ import {
   direccionDe,
   ensamblar,
   mandosDe,
+  ordenDe,
 } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import type { Maquina } from '#dominio/instrumentos/ins-cpu-minima/maquina.ts';
 import { DOS_NUMEROS } from '#dominio/instrumentos/ins-cpu-minima/programas.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
+/** Hasta dónde ha llegado lo que pasa en un ciclo, en orden. Entre un flanco y el siguiente, todo empieza en `nada`. */
+const FRENTES = ['nada', 'codigo', 'direccion', 'todo'] as const;
+export type Frente = (typeof FRENTES)[number];
+
 export interface Estado {
   readonly maquina: Maquina;
-  /** Si ya han subido los datos por los cables. Al empezar un ciclo todavía no ha pasado nada. */
-  readonly enMarcha: boolean;
+  readonly frente: Frente;
 }
+
+const haLlegado = (frente: Frente, hasta: Frente): boolean =>
+  FRENTES.indexOf(frente) >= FRENTES.indexOf(hasta);
 
 const tras = (memoria: readonly number[], ciclos: number): Maquina => {
   let maquina = arrancar(memoria);
   for (let i = 0; i < ciclos; i += 1) ({ maquina } = ciclo(maquina));
   return maquina;
 };
-const parada = (memoria: readonly number[], ciclos: number): Estado => ({
+const en = (memoria: readonly number[], ciclos: number, frente: Frente): Estado => ({
   maquina: tras(memoria, ciclos),
-  enMarcha: false,
-});
-const andando = (memoria: readonly number[], ciclos: number): Estado => ({
-  maquina: tras(memoria, ciclos),
-  enMarcha: true,
+  frente,
 });
 
-export const ENCENDIDA: Estado = parada(DOS_NUMEROS, 0);
+export const ENCENDIDA: Estado = en(DOS_NUMEROS, 0, 'nada');
 
 /** Trae un número y salta si es 0. */
 const SALTA_SI = (numero: number): readonly number[] =>
@@ -52,28 +55,28 @@ const SALTA_SI = (numero: number): readonly number[] =>
 /** Un estado por cada paso escrito en la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'un-load': [
-    ENCENDIDA,
-    andando(DOS_NUMEROS, 0),
-    parada(DOS_NUMEROS, 1),
-    andando(DOS_NUMEROS, 1),
-    andando(DOS_NUMEROS, 1),
-    parada(DOS_NUMEROS, 2),
-    andando(DOS_NUMEROS, 2),
-    parada(DOS_NUMEROS, 3),
+    en(DOS_NUMEROS, 0, 'direccion'),
+    en(DOS_NUMEROS, 0, 'todo'),
+    en(DOS_NUMEROS, 1, 'nada'),
+    en(DOS_NUMEROS, 1, 'codigo'),
+    en(DOS_NUMEROS, 1, 'direccion'),
+    en(DOS_NUMEROS, 1, 'todo'),
+    en(DOS_NUMEROS, 2, 'todo'),
+    en(DOS_NUMEROS, 3, 'nada'),
   ],
   'un-salto': [
-    parada(SALTA_SI(9), 4),
-    parada(SALTA_SI(9), 5),
-    andando(SALTA_SI(9), 5),
-    parada(SALTA_SI(0), 5),
-    andando(SALTA_SI(0), 5),
+    en(SALTA_SI(9), 4, 'nada'),
+    en(SALTA_SI(9), 5, 'codigo'),
+    en(SALTA_SI(9), 5, 'todo'),
+    en(SALTA_SI(0), 5, 'codigo'),
+    en(SALTA_SI(0), 5, 'todo'),
   ],
   'hasta-las-puertas': [
-    parada(DOS_NUMEROS, 4),
-    andando(DOS_NUMEROS, 5),
-    andando(DOS_NUMEROS, 5),
-    andando(DOS_NUMEROS, 5),
-    parada(DOS_NUMEROS, 6),
+    en(DOS_NUMEROS, 5, 'codigo'),
+    en(DOS_NUMEROS, 5, 'todo'),
+    en(DOS_NUMEROS, 5, 'todo'),
+    en(DOS_NUMEROS, 5, 'todo'),
+    en(DOS_NUMEROS, 6, 'nada'),
   ],
 };
 
@@ -114,8 +117,8 @@ function cajon(celda: number, contenido: number, abierto: boolean): readonly Sol
       material: 'papel',
       luz: abierto ? 0.6 : 0,
       impresos: [
-        { texto: String(celda), en: [-1.25, -0.75], cuerpo: 0.6, tinta: 'acento', letra: 'codigo' },
-        { texto: String(contenido), en: [0, 0.2], cuerpo: 1.15, letra: 'codigo' },
+        { texto: String(celda), en: [-1.2, -0.65], cuerpo: 0.8, tinta: 'acento', letra: 'codigo' },
+        { texto: String(contenido), en: [0.2, 0.35], cuerpo: 1.4, letra: 'codigo' },
       ],
     },
   ];
@@ -192,7 +195,7 @@ const EN_LA_CIFRA: V3 = [TORRE.x, 0.4 + (CIFRAS - 1) * TORRE.planta + 0.36, TORR
 
 const piso = (lugar: number): number => 0.4 + (CIFRAS - 1 - lugar) * TORRE.planta;
 
-function pisoDeLaAlu(lugar: number, { acarreo, sale }: Cifra, enMarcha: boolean): readonly Solido[] {
+function pisoDeLaAlu(lugar: number, { acarreo, sale }: Cifra): readonly Solido[] {
   const y = piso(lugar);
   // De arriba abajo, cada uno se aparta un poco menos: los pisos se abren como un acordeón.
   const quien: DeQuien = {
@@ -217,7 +220,7 @@ function pisoDeLaAlu(lugar: number, { acarreo, sale }: Cifra, enMarcha: boolean)
       en: [TORRE.x + TORRE.ancho / 2 + 0.45, y, TORRE.z],
       mide: [0.7, 0.5, 1.4],
       material: 'papel',
-      luz: enMarcha ? sale : 0,
+      luz: sale,
     },
     ...(lugar === CIFRAS - 1
       ? []
@@ -230,7 +233,7 @@ function pisoDeLaAlu(lugar: number, { acarreo, sale }: Cifra, enMarcha: boolean)
             en: [TORRE.x - TORRE.ancho / 2 + 0.3, y - TORRE.planta + 0.34, TORRE.z + TORRE.fondo / 2 - 0.35],
             mide: [0.35, TORRE.planta - 0.34, 0.35],
             material: 'cobre',
-            luz: enMarcha ? acarreo : 0,
+            luz: acarreo,
           } as const,
         ]),
   ];
@@ -259,13 +262,10 @@ const ENTRADAS: Readonly<Record<'a' | 'b' | 'llega', Punto>> = {
 const esEntrada = (cual: Cable): cual is 'a' | 'b' | 'llega' =>
   cual === 'a' || cual === 'b' || cual === 'llega';
 
-/** Una cifra por dentro: sus diez NAND, con lo que da cada una. */
-export function cifraPorDentro({ entran, puertas }: Cifra, enMarcha: boolean): Montaje {
+/** Una cifra por dentro: sus diez NAND, con lo que da cada una. Contestan siempre, las esté usando alguien o no. */
+export function cifraPorDentro({ entran, puertas }: Cifra): Montaje {
   const quien: DeQuien = { pieza: 'alu/cifra/nand' };
-  const vale = (cual: Cable): number => {
-    if (!enMarcha) return 0;
-    return esEntrada(cual) ? entran[cual] : puertas[cual];
-  };
+  const vale = (cual: Cable): number => (esEntrada(cual) ? entran[cual] : puertas[cual]);
   const alto = ([x, z]: Punto): V3 => [x, 1.1, z];
   const sale = (cual: Cable): Punto =>
     esEntrada(cual) ? [ENTRADAS[cual][0] + 1.3, ENTRADAS[cual][1]] : patas(PLANO[cual]).sale;
@@ -301,25 +301,31 @@ const BAJO = 0.35;
 
 type Tramo = readonly [id: string, pieza: string, puntos: readonly V3[], lleva: boolean];
 
-/** Qué cables llevan algo en este ciclo, según los mandos que ha movido el control. */
-function cables({ maquina, enMarcha }: Estado): readonly Tramo[] {
+/** Qué cables llevan algo en este momento, según los mandos que ha movido el control y hasta dónde ha llegado el ciclo. */
+function cables({ maquina, frente }: Estado): readonly Tramo[] {
   const mandos = mandosDe(maquina);
-  const con = (condicion: boolean): boolean => enMarcha && condicion;
+  const con = (condicion: boolean, desde: Frente = 'todo'): boolean => condicion && haLlegado(frente, desde);
+  const preguntaPorElCero = maquina.fase === 'ejecutar' && ordenDe(maquina.instruccion) === 'JZ';
   const lee = mandos.memoria === 'lee';
   const plano = (...puntos: readonly Punto[]): readonly V3[] => puntos.map(([x, z]) => [x, BAJO, z]);
   return [
-    ['contador-a-elige', 'contador', plano([-7.1, 9], [-10.6, 9]), con(mandos.direccion === 'contador')],
+    [
+      'contador-a-elige',
+      'contador',
+      plano([-7.1, 9], [-10.6, 9]),
+      con(mandos.direccion === 'contador', 'direccion'),
+    ],
     [
       'direccion-a-elige',
       'instruccion/direccion',
-      plano([6.6, 10.7], [6.6, 12.4], [-12, 12.4], [-12, 11]),
-      con(mandos.direccion === 'instruccion'),
+      plano([6.6, 10.7], [6.6, 12.4], [-12, 12.4], [-12, 10.4]),
+      con(mandos.direccion === 'instruccion', 'direccion'),
     ],
     [
       'elige-a-memoria',
       'elige-direccion',
       plano([-13.6, 9], [-20, 9], [-20, -1.2]),
-      con(mandos.memoria !== null),
+      con(mandos.memoria !== null, 'direccion'),
     ],
     [
       'memoria-a-instruccion',
@@ -342,13 +348,13 @@ function cables({ maquina, enMarcha }: Estado): readonly Tramo[] {
       plano([21, -6.7], [21, -11], [-26, -11], [-26, -7]),
       con(mandos.memoria === 'escribe'),
     ],
-    ['acumulador-a-cero', 'acumulador', plano([19, -3.3], [19, 0.2]), true],
-    ['cero-a-control', 'cero', plano([19, 2.6], [19, 6.6]), maquina.acumulador === 0],
+    ['acumulador-a-cero', 'acumulador', plano([19, -3.3], [19, 0.2]), con(preguntaPorElCero, 'codigo')],
+    ['cero-a-control', 'cero', plano([19, 2.6], [19, 6.6]), con(preguntaPorElCero)],
     [
       'codigo-a-control',
       'instruccion/codigo',
       plano([2.2, 7.3], [2.2, 5], [14.8, 5], [14.8, 7]),
-      con(maquina.fase !== 'buscar'),
+      con(maquina.fase !== 'buscar', 'codigo'),
     ],
     [
       'salto-al-contador',
@@ -362,15 +368,14 @@ function cables({ maquina, enMarcha }: Estado): readonly Tramo[] {
 const FASES = ['buscar', 'preparar', 'ejecutar', 'parada'] as const;
 
 export function montaje(estado: Estado): Montaje {
-  const { maquina, enMarcha } = estado;
+  const { maquina, frente } = estado;
   const mandos = mandosDe(maquina);
-  const abierto = enMarcha && mandos.memoria !== null ? celdaDe(maquina, mandos) : null;
+  const abierto = haLlegado(frente, 'todo') && mandos.memoria !== null ? celdaDe(maquina, mandos) : null;
   const { cifras: pisos } = calcular(mandos.alu ?? 'suma', maquina.acumulador, maquina.dato);
-  const conAlu = enMarcha && mandos.alu !== null;
   const [unidades] = pisos;
   return {
     metros: 0.01,
-    pose: { mira: [-1, 3, 0], distancia: 88, grados: -18, altura: 40 },
+    pose: { mira: [-0.7, 5.8, -2.4], distancia: 104, grados: -18, altura: 40 },
     solidos: [
       { id: 'mesa', forma: 'caja', en: [-1, -0.4, 0], mide: [62, 0.4, 32], material: 'papel' },
       ...MUEBLE,
@@ -410,7 +415,7 @@ export function montaje(estado: Estado): Montaje {
         aparte: [0, 4, 0],
         turno: 0.4,
       },
-      ...pisos.flatMap((cifra, lugar) => pisoDeLaAlu(lugar, cifra, conAlu)),
+      ...pisos.flatMap((cifra, lugar) => pisoDeLaAlu(lugar, cifra)),
       {
         id: 'alu-base',
         pieza: 'alu',
@@ -456,7 +461,7 @@ export function montaje(estado: Estado): Montaje {
       ...cables(estado).flatMap(([id, pieza, puntos, lleva]) => cable(id, puntos, lleva ? 1 : 0, { pieza })),
     ],
     ...(unidades !== undefined && {
-      dentro: { pieza: 'alu/cifra', en: EN_LA_CIFRA, montaje: cifraPorDentro(unidades, conAlu) },
+      dentro: { pieza: 'alu/cifra', en: EN_LA_CIFRA, montaje: cifraPorDentro(unidades) },
     }),
   };
 }

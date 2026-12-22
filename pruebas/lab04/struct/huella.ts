@@ -9,15 +9,18 @@ import { disponer, disponerTipos } from '#dominio/laboratorios/lab04/comun/dispo
 import type { Caso } from '#dominio/laboratorios/lab04/comun/_pruebas/generador.ts';
 
 /**
- * Resumen compacto de tamaño, alineación y bit inicial de cada base y de cada miembro con nombre.
- * Formato: `<bytes>/<alineacion>|<B:Base@bit|m:miembro@bit,...>`.
+ * Resumen compacto de tamaño, alineación y bit inicial de cada base y de cada miembro con nombre. De un
+ * campo de bits, también cuántos son.
+ * Formato: `<bytes>/<alineacion>|<B:Base@bit|m:miembro@bit|m:campo@bit+cuantos,...>`.
  */
 export function huellaDeMedidas(
   bytes: number,
   alineacion: number,
-  componentes: readonly (readonly [string, number])[],
+  componentes: readonly (readonly [clave: string, bit: number, cuantos: number | null])[],
 ): string {
-  const lista = componentes.map(([clave, bit]) => `${clave}@${bit}`).join(',');
+  const lista = componentes
+    .map(([clave, bit, cuantos]) => `${clave}@${bit}${cuantos === null ? '' : `+${cuantos}`}`)
+    .join(',');
   return `${bytes}/${alineacion}|${lista}`;
 }
 
@@ -29,9 +32,10 @@ export function huellaDelModelo({ lenguaje, tipos, agregado }: Caso): string {
   );
   const componentes = disposicion.colocados
     .filter(({ clase, componente }) => clase === 'base' || !anonimos.has(componente))
-    .map(({ clase, componente, desde }): readonly [string, number] => [
+    .map(({ clase, componente, desde, bits, unidad }): readonly [string, number, number | null] => [
       `${clase === 'base' ? 'B' : 'm'}:${componente}`,
       desde,
+      unidad === 0 ? null : bits,
     ]);
   return huellaDeMedidas(disposicion.bytes, disposicion.alineacion, componentes);
 }

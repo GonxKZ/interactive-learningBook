@@ -10,7 +10,7 @@ import { generarCasos } from '#dominio/laboratorios/lab04/comun/_pruebas/generad
 import { huellaDelCodigo, huellaDelModelo } from './huella.ts';
 
 const CONTRASTE = z.object({
-  semilla: z.number().int(),
+  semillas: z.tuple([z.number().int()], z.number().int()),
   casos: z.number().int(),
   diferencias: z.record(z.string(), z.number().int()),
   codigo: z.string(),
@@ -23,10 +23,10 @@ function leerContraste(): z.infer<typeof CONTRASTE> {
 
 describe('la mesa struct frente a GCC y Clang', () => {
   const contraste = leerContraste();
-  const casos = generarCasos(contraste.semilla, contraste.medidas.length);
+  const casos = generarCasos(contraste.semillas[0], contraste.medidas.length);
 
   it('se contrastó con miles de casos y ninguno salió distinto', () => {
-    expect(contraste.casos).toBeGreaterThanOrEqual(1000);
+    expect(contraste.casos).toBe(40_000);
     expect(Object.values(contraste.diferencias)).toEqual([0, 0]);
   });
 

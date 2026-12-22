@@ -635,11 +635,12 @@
     display: block;
   }
 
-  .paginas .renglon:first-child {
+  /* La primera y la última del programa. Las de cada pieza de dentro sí se separan: si no, dejarían huecos. */
+  .paginas .renglon:first-child:not([data-renglones]:not(:first-child) .renglon) {
     break-after: avoid;
   }
 
-  .paginas .renglon:last-child {
+  .paginas .renglon:last-child:not([data-renglones]:not(:last-child) .renglon) {
     break-before: avoid;
   }
 

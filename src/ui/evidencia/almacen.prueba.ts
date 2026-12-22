@@ -19,9 +19,9 @@ describe('la evidencia que usan los visores', () => {
 
 describe('lo que todavía no se ha generado', () => {
   it('deja su sitio y avisa', async () => {
-    const aviso = vi.spyOn(console, 'warn').mockReturnValue();
+    const aviso = vi.spyOn(process, 'emitWarning').mockReturnValue();
     expect(await siEstaLista(Promise.reject(new EvidenciaPendiente('faltan las capas')))).toBeNull();
-    expect(aviso).toHaveBeenCalledWith('aviso: faltan las capas');
+    expect(aviso).toHaveBeenCalledWith('faltan las capas');
     aviso.mockRestore();
   });
 

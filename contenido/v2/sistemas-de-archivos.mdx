@@ -192,7 +192,7 @@ En la entrada del directorio hay un solo byte para decir cuánto mide el nombre,
 
 <Salida ejemplo="sistemas-de-archivos/nombres-raros" paso="largo" />
 
-El límite es de cada nombre. La ruta entera puede ser más larga, <Epi c="implementacion">hasta 4096 bytes en cada llamada a Linux</Epi>. También hay tope para cuántos nombres lleva un mismo archivo, y <Epi c="implementacion">en ext4 son 65 000</Epi>.
+El límite es de cada nombre. La ruta entera puede ser más larga, <Epi c="implementacion">hasta 4095 bytes en cada llamada a Linux</Epi>. También hay tope para cuántos nombres lleva un mismo archivo, y <Epi c="implementacion">en ext4 son 65 000</Epi>.
 
 ## Lo que recuerda el núcleo de cada archivo abierto
 
@@ -379,7 +379,7 @@ Para acortar los viajes se repite el reparto muchas veces a lo largo del disco. 
 
 <Salida ejemplo="sistemas-de-archivos/grupos" paso="ejecutar" />
 
-Cada parte es un **grupo de bloques** y tiene su trozo de la tabla de inodos. La del grupo 2 acaba en el bloque 16 898, y desde el 16 899 hasta el 24 576 caben datos. De un inodo de ese grupo a cualquiera de esos bloques hay menos de 8 MiB, y en los otros tres pasa lo mismo. Con un disco mayor habría más grupos, todos de este tamaño. Los mapas de bits también van por grupos. Sirven para buscar varios bloques libres seguidos, en vez de coger el primero que aparezca y dejar el archivo esparcido. Algunos grupos llevan además una copia del superbloque, por si se estropea el principio del disco. <Epi c="implementacion">ext4 junta las tablas de dieciséis grupos seguidos al principio del primero</Epi>, así que en tu disco las verás amontonadas.
+Cada parte es un **grupo de bloques** y tiene su trozo de la tabla de inodos. La del grupo 2 acaba en el bloque 16 898, y desde el 16 899 hasta el 24 576 caben datos. De un inodo de ese grupo a cualquiera de esos bloques hay menos de 8 MiB, y en los otros tres pasa lo mismo. Con un disco mayor y estos mismos bloques habría más grupos, todos de este tamaño. Los mapas de bits también van por grupos. Sirven para buscar varios bloques libres seguidos, en vez de coger el primero que aparezca y dejar el archivo esparcido. Algunos grupos llevan además una copia del superbloque, por si se estropea el principio del disco. <Epi c="implementacion">ext4 junta las tablas de dieciséis grupos seguidos al principio del primero</Epi>, así que en tu disco las verás amontonadas.
 
 La idea es de Kirk McKusick y sus compañeros de Berkeley, que la llevaron en 1984 a un sistema que se llama *Fast File System*, o FFS. Ellos hablaban de grupos de cilindros. Un cilindro son las pistas que se leen sin mover el brazo, y cada grupo juntaba varios seguidos. Hoy el disco no cuenta dónde está cada pista, y un grupo es un tramo de números seguidos <F id="03-libro-2023-ostep-41-file-ffs" en="§41.3, pp. 3-4" />.
 

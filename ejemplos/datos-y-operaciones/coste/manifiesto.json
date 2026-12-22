@@ -1,0 +1,21 @@
+{
+  "id": "datos-y-operaciones/coste",
+  "titulo": "Lo que cuesta una llamada según el orden de los destinos",
+  "archivos": ["coste.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Medir en un solo núcleo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 coste.c -o coste && taskset -c 2 ./coste",
+      "espera": { "clase": "exito", "salida": { "patron": "^tabla, al azar +\\d+\\.\\d+ ns$" } },
+      "limites": { "segundos": 120 }
+    },
+    {
+      "id": "mitigaciones",
+      "titulo": "Las protecciones contra Spectre v2 que tenía puestas la máquina",
+      "orden": "cat /sys/devices/system/cpu/vulnerabilities/spectre_v2",
+      "espera": { "clase": "exito" }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,38 @@
+{
+  "id": "datos-y-operaciones/hueco-al-ejecutar",
+  "huella": "2f2f399f7696b84146cf4b55095ca6ff719b4161cf48f1e0684f124f09708c8f",
+  "huellas": {
+    "manifiesto": "1efafffb851bb73f5c787fa474f3ed7fc1dc6125c085c19e212ab5e265434323",
+    "archivos": [
+      {
+        "nombre": "hueco.c",
+        "huella": "7bb212c0d95ec10d3179b870b64373c1530b063e42fb44dc1ff79177f3c56a39"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:37:26.822Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra hueco.c -o hueco && ./hueco",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "leer: a\n"
+    },
+    {
+      "id": "donde",
+      "orden": "gcc -std=c23 -g hueco.c -o hueco && gdb -q -batch -ex run -ex 'print $rip' -ex bt ./hueco 2>/dev/null | grep -E '^(Program|\\$1|#)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Program received signal SIGSEGV, Segmentation fault.\n$1 = (void (*)()) 0x0\n#0  0x0000000000000000 in ?? ()\n#1  ‹A› in escribir (c=‹B›, dato=98) at hueco.c:23\n#2  ‹A+0x80› in main () at hueco.c:30\n",
+      "errores": ""
+    }
+  ]
+}

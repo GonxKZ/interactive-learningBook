@@ -22,6 +22,8 @@ declare global {
     esperas: number;
     /** Programas que se han enlazado. */
     enlaces: number;
+    /** Lo que se ha creado en la tarjeta y no se ha borrado. */
+    sinBorrar: number;
   }
 }
 
@@ -136,6 +138,7 @@ test('dibuja en tinta y en materia, armado y despiezado, cortado y por dentro, s
 
 test('se toca la pieza: dice cuál es, se coge con la mano y vuelve a su sitio', async ({ page }) => {
   await abrir(page);
+  await pinta(page, 0);
   const visto = await page.evaluate(async () => {
     const { escena } = window;
     const llegar = (): Promise<void> =>
@@ -308,8 +311,11 @@ test('sin movimiento, los mandos llegan de golpe, aunque se pida con la lámina 
       window.escena.ir({ levanta: cuanto });
       return window.escena.mando('levanta').valor;
     }, levanta);
+  await pinta(page, 0);
   expect(await alPedir(0.5)).toBeLessThan(0.5);
+  // Lo que ya iba de camino también: en el primer fotograma que se pinta ha llegado.
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => page.evaluate(() => window.escena.mando('levanta').valor)).toBe(0.5);
   expect(await alPedir(1)).toBe(1);
 });
 
@@ -320,6 +326,7 @@ test('al retirarse se lleva su lienzo y deja la página como estaba', async ({ p
     window.escena.retirar();
   });
   await expect(page.locator('#lamina canvas')).toHaveCount(0);
+  await expect(page.locator('#lamina')).toHaveCSS('position', 'static');
 });
 
 const imagenes = (pagina: Page): Promise<number> => pagina.evaluate(() => window.motor.cuentas.imagenes);
@@ -355,12 +362,19 @@ test('mientras la tarjeta compila no pinta ni la hace esperar', async ({ page })
     return preguntar(programa, que);
   });
   await abrir(page);
-  await page.waitForTimeout(500);
+  // Al mover el ratón se pregunta qué hay debajo en cada fotograma, también antes de que haya nada.
+  const queHay = (): Promise<string | null | undefined> =>
+    page.evaluate(() => window.escena.piezaEn(160, 115)?.pieza);
+  for (let i = 0; i < 5; i += 1) {
+    expect(await queHay()).toBeUndefined();
+    await page.waitForTimeout(100);
+  }
   expect(await page.evaluate(() => [window.motor.cuentas.imagenes, window.esperas])).toEqual([0, 0]);
   await page.evaluate(() => {
     window.compilando = false;
   });
   await pinta(page, 0);
+  expect(await queHay()).toEqual(expect.any(String));
 });
 
 test('abierto y sin nada levantado ya compila, para que la primera imagen no espere', async ({ page }) => {
@@ -483,3 +497,118 @@ test('si a la tarjeta no le vale un programa, vuelve la estampa y no se intenta 
   expect((await dicho).message).toContain('no puedo');
   expect(await page.evaluate(() => window.abrirMotor())).toBeNull();
 });
+
+/** Cuenta en la página lo que se crea en la tarjeta y no se borra. */
+async function contarLoCreado(pagina: Page): Promise<void> {
+  await pagina.addInitScript(() => {
+    window.sinBorrar = 0;
+  });
+  for (const cosa of ['Buffer', 'VertexArray', 'Texture', 'Framebuffer', 'Renderbuffer']) {
+    await cambiar(pagina, ['WebGL2RenderingContext', `create${cosa}`], (crear) => {
+      window.sinBorrar += 1;
+      return crear();
+    });
+    await cambiar(pagina, ['WebGL2RenderingContext', `delete${cosa}`], (borrar, una) => {
+      if (una !== null) window.sinBorrar -= 1;
+      return borrar(una);
+    });
+  }
+}
+
+test('al levantar otra, el dueño de la primera se entera, y de la primera no queda nada', async ({
+  page,
+}) => {
+  await contarLoCreado(page);
+  await abrir(page);
+  await page.addStyleTag({ content: '#otra { width: 200px; height: 150px; margin: 0 60px }' });
+  await pinta(page, 0);
+  const visto = await page.evaluate(() => {
+    const { motor, escena, montaje } = window;
+    const sola = window.sinBorrar;
+    const otra = document.createElement('figure');
+    otra.id = 'otra';
+    document.body.append(otra);
+    let avisos = 0;
+    escena.alPerder = () => {
+      avisos += 1;
+      // Quien la tenía puede retirarla al enterarse.
+      escena.retirar();
+    };
+    // Si el montaje nuevo está mal escrito, la primera se queda.
+    const [suelto = null] = montaje(0).solidos;
+    let error = '';
+    try {
+      if (suelto !== null) motor.montar(otra, { ...montaje(0), solidos: [suelto, suelto] });
+    } catch (fallo) {
+      error = String(fallo);
+    }
+    const trasElError = [avisos, window.sinBorrar - sola, escena.cajaDe('chip') !== null];
+    const segunda = motor.montar(otra, montaje(1), { margen: 0.2 });
+    segunda.pintar({ muestras: 1 });
+    return { error, trasElError, alCambiar: [avisos, window.sinBorrar - sola], sola };
+  });
+  expect(visto.error).toContain('placa');
+  expect(visto.trasElError).toEqual([0, 0, true]);
+  expect(visto.alCambiar).toEqual([1, 0]);
+  // La primera ya no puede hacer nada, ni que la segunda se pinte otra vez.
+  await expect.poll(() => page.evaluate(() => window.motor.enReposo), { timeout: 60_000 }).toBe(true);
+  const antes = await imagenes(page);
+  const vacia = await page.evaluate((sola) => {
+    const { escena, montaje } = window;
+    escena.ir({ levanta: 1 });
+    escena.destacar(['chip']);
+    escena.poner(montaje(0));
+    escena.pintar({ muestras: 1 });
+    return [escena.piezaEn(100, 100), escena.cajaDe('chip'), window.sinBorrar - sola];
+  }, visto.sola);
+  expect(vacia).toEqual([null, null, 0]);
+  await page.waitForTimeout(300);
+  expect(await imagenes(page)).toBe(antes);
+  await expect(page.locator('#otra canvas')).toHaveCount(1);
+  await expect(page.locator('#lamina canvas')).toHaveCount(0);
+});
+
+for (const margen of [0.3, 'ventana'] as const)
+  test(`con margen ${String(margen)}, el lienzo se recoloca si cambian la ventana, el desplazamiento o la densidad`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 520, height: 300 });
+    await abrir(page);
+    // La ilustración mide siempre lo mismo.
+    await page.addStyleTag({ content: 'body { height: 2000px }' });
+    await page.evaluate((cual) => {
+      const figura = document.querySelector<HTMLElement>('#lamina');
+      if (figura !== null) window.escena = window.motor.montar(figura, window.montaje(1), { margen: cual });
+    }, margen);
+    const lienzo = (): Promise<Record<string, number>> =>
+      page.evaluate(() => {
+        const { x, y, width, height } = window.motor.lienzo.getBoundingClientRect();
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return {
+          x,
+          y,
+          width,
+          height,
+          sobra: scrollWidth - clientWidth,
+          puntos: window.motor.lienzo.width / width,
+        };
+      });
+    const enTodaLaVentana = (width: number, height: number): Record<string, number> =>
+      margen === 'ventana' ? { x: 0, y: 0, width, height } : {};
+    await pinta(page, 0);
+    await expect.poll(lienzo).toMatchObject({ sobra: 0, puntos: 1, ...enTodaLaVentana(520, 300) });
+    await page.setViewportSize({ width: 270, height: 400 });
+    await expect.poll(lienzo).toMatchObject({ sobra: 0, puntos: 1, ...enTodaLaVentana(270, 400) });
+    await page.evaluate(() => {
+      scrollTo(0, 60);
+    });
+    await expect.poll(lienzo).toMatchObject(enTodaLaVentana(270, 400));
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 270,
+      height: 400,
+      deviceScaleFactor: 2,
+      mobile: false,
+    });
+    await expect.poll(async () => (await lienzo())['puntos'], { timeout: 30_000 }).toBeCloseTo(2, 1);
+  });

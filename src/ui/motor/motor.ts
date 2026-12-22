@@ -143,6 +143,8 @@ export class Motor implements Pintor {
   /** La última que se ha dibujado: su tabla de piezas es la que está en la tarjeta. */
   private ultima: Escena | null = null;
   private estilo = '';
+  /** La posición que la ilustración llevaba escrita antes de colgarle el lienzo. */
+  private posicionDeAntes = '';
   private readonly cercania: IntersectionObserver;
   private lienzos: Lienzos | null = null;
   private ambiente: Ambiente;
@@ -187,16 +189,24 @@ export class Motor implements Pintor {
       cuantos: this.mallas.get(nombre)?.cuantos ?? 0,
     }));
     this.letras = new Letras(gl);
-    this.reajuste = new ResizeObserver(() => {
-      this.tomada = null;
-      this.pedir();
-    });
+    this.reajuste = new ResizeObserver(this.recolocar);
     this.cercania = new IntersectionObserver(([entrada]) => {
       this.visible = entrada?.isIntersecting ?? true;
       if (this.visible) this.agendar();
     });
     this.cercania.observe(lienzo);
     const { signal } = this.vida;
+    // La ilustración puede medir lo mismo y el lienzo tener que cambiar: llega hasta donde llega la ventana.
+    addEventListener('resize', this.recolocar, { signal });
+    addEventListener(
+      'scroll',
+      () => {
+        if (this.escena?.margen === 'ventana') this.recolocar();
+      },
+      { signal, capture: true, passive: true },
+    );
+    this.vigilarDensidad();
+    this.calma.addEventListener('change', () => this.pedir(), { signal });
     document.addEventListener('visibilitychange', () => this.agendar(), { signal });
     alCambiarDeTema(() => {
       this.ambiente = crearAmbiente(this.escena?.figura ?? document.documentElement);
@@ -215,13 +225,17 @@ export class Motor implements Pintor {
     this.agendar();
   }
 
-  /** Levanta un montaje de esta ilustración. Si había otra levantada, la suelta. */
+  /**
+   * Levanta un montaje de esta ilustración. Si había otra levantada, se retira y se avisa a su dueño. Si el montaje está
+   * mal escrito, la que había se queda como estaba.
+   */
   montar(figura: HTMLElement, montaje: Montaje, opciones: OpcionesDeEscena = {}): Escena {
-    if (this.escena !== null) this.soltar(this.escena);
     const escena = new Escena(this, figura, montaje, opciones);
+    this.escena?.perder();
     this.escena = escena;
     this.detenida = false;
     this.ambiente = crearAmbiente(figura);
+    this.posicionDeAntes = figura.style.position;
     if (getComputedStyle(figura).position === 'static') figura.style.position = 'relative';
     this.situarLienzo(escena);
     figura.append(this.lienzo);
@@ -239,6 +253,7 @@ export class Motor implements Pintor {
     if (this.escena !== escena) return;
     this.reajuste.unobserve(escena.figura);
     this.lienzo.remove();
+    escena.figura.style.position = this.posicionDeAntes;
     this.escena = null;
     this.detenida = false;
   }
@@ -253,9 +268,8 @@ export class Motor implements Pintor {
     this.reajuste.disconnect();
     this.cercania.disconnect();
     cancelAnimationFrame(this.pendiente);
-    if (escena !== null) this.soltar(escena);
     if (motorDeLaPagina === this) motorDeLaPagina = queda;
-    escena?.alPerder?.();
+    escena?.perder();
   }
 
   pedir(): void {
@@ -296,6 +310,8 @@ export class Motor implements Pintor {
     const { ancho, alto, semi, desvio } = this.encuadre(escena);
     const [px, py] = [(x - marco.left) / ancho, (y - marco.top) / alto];
     if (px < 0 || py < 0 || px >= 1 || py >= 1) return null;
+    // Se pregunta al mover el ratón. Hacer que la tarjeta acabe de compilar pararía la página: hasta entonces, nada.
+    if (!this.programas.esta('identidad')) return null;
     this.subirCambios(escena);
     const nx = px * 2 - 1 - desvio[0];
     const ny = 1 - py * 2 - desvio[1];
@@ -438,6 +454,24 @@ export class Motor implements Pintor {
       this.calidad = Math.min(NITIDEZ, this.calidad * 1.25);
       this.seguidas = 0;
     }
+  }
+
+  /** Vuelve a medir dónde va el lienzo. */
+  private readonly recolocar = (): void => {
+    this.tomada = null;
+    this.pedir();
+  };
+
+  /** La densidad cambia al llevar la ventana a otra pantalla o al ampliar la página. Solo se puede escuchar la de ahora. */
+  private vigilarDensidad(): void {
+    matchMedia(`(resolution: ${String(devicePixelRatio)}dppx)`).addEventListener(
+      'change',
+      () => {
+        this.recolocar();
+        this.vigilarDensidad();
+      },
+      { once: true, signal: this.vida.signal },
+    );
   }
 
   /** Pone el lienzo alrededor de la ilustración, en píxeles enteros de la pantalla: a medias, se vería borroso. */

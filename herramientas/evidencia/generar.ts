@@ -17,15 +17,11 @@ import type { PasoEjecutado } from '#dominio/evidencia/juicio.ts';
 import { carpetaDeEjemplo, identidadDeEstaMaquina, leerEjemplo } from '#infra/evidencia/carpetas.ts';
 import { CARPETA_DENTRO, ejecutarAislado, tomarCerrojo } from './aislamiento.ts';
 import type { Entorno } from './aislamiento.ts';
+import type { Desenlace } from './reparto.ts';
 import { versiones } from './versiones.ts';
 
 export const CERROJO_DE_GPU = '/tmp/estratos-gpu.lock';
 const DE_GPU = /\b(?:nvcc|compute-sanitizer|nvidia-smi|cuobjdump|nvdisasm)\b/u;
-
-export type Desenlace =
-  | { readonly clase: 'al-dia' }
-  | { readonly clase: 'guardado'; readonly cambios: boolean }
-  | { readonly clase: 'fallo'; readonly errores: readonly string[] };
 
 export const usaLaGpu = (manifiesto: ManifiestoDeEjemplo): boolean =>
   manifiesto.archivos.some((archivo) => archivo.endsWith('.cu')) ||

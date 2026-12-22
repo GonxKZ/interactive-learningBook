@@ -1,0 +1,160 @@
+---
+/**
+ * El explorador de las obras de la biblioteca (`/biblioteca/`).
+ *
+ * Al construir se dibujan la gráfica de noventa años, las siete facetas con sus recuentos y las
+ * primeras obras en HTML. El índice completo (`/biblioteca/catalogo.json`) solo se pide al navegador
+ * cuando el lector filtra, busca, ordena, llega con filtros en la dirección o se acerca al final de
+ * las primeras filas. Sin JavaScript, los enlaces a las diecisiete carpetas permiten recorrerlo entero.
+ */
+import type { CatalogoCompacto } from '#aplicacion/biblioteca/catalogo.ts';
+import type { Resultado } from '#aplicacion/biblioteca/explorar.ts';
+import { filaDe } from '#aplicacion/biblioteca/fila.ts';
+import { FACETAS, FILTRO_INICIAL, ORDENES } from '#aplicacion/biblioteca/filtro.ts';
+import type { Faceta } from '#aplicacion/biblioteca/filtro.ts';
+import type { Indice } from '#aplicacion/biblioteca/indice.ts';
+import { cifra, cuantasObras, NOMBRE_DE_FACETA, NOMBRE_DE_ORDEN } from '#aplicacion/biblioteca/nombres.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { Carpeta } from '#dominio/hipergrafo/hipergrafo.ts';
+import FilaDeObra from './FilaDeObra.astro';
+import Grafica from './Grafica.astro';
+
+interface Props {
+  readonly catalogo: CatalogoCompacto;
+  readonly indice: Indice;
+  readonly inicial: Resultado;
+  readonly carpetas: readonly Carpeta[];
+  readonly urlCatalogo: string;
+}
+
+const { catalogo, indice, inicial, carpetas, urlCatalogo } = Astro.props;
+const FILAS_INICIALES = 40;
+const ABIERTAS_AL_EMPEZAR: ReadonlySet<Faceta> = new Set(['carpeta', 'tipo', 'acceso']);
+
+const total = inicial.obras.length;
+const primeras = Array.from(inicial.obras.slice(0, FILAS_INICIALES)).flatMap((posicion, lugar) => {
+  const fila = filaDe(indice, posicion);
+  return fila === null ? [] : [{ fila, lugar }];
+});
+const base = import.meta.env.BASE_URL;
+---
+
+<explorador-de-obras data-catalogo={urlCatalogo} data-base={base} data-total={total}>
+  <div class="explorador__rejilla">
+    <aside class="explorador__barra-lateral" aria-label="Filtros de la biblioteca">
+      <details class="explorador__filtros" open>
+        <summary class="explorador__filtros-titulo">
+          <span>Filtros</span>
+          <span class="explorador__filtros-cuenta" data-filtros-activos hidden></span>
+        </summary>
+        <div class="explorador__filtros-cuerpo">
+          {FACETAS.map((faceta) => (
+            <details class="faceta" data-faceta={faceta} open={ABIERTAS_AL_EMPEZAR.has(faceta)}>
+              <summary class="faceta__cabecera">{NOMBRE_DE_FACETA[faceta]}</summary>
+              <ul class="faceta__lista">
+                {catalogo.opciones[faceta].map((opcion, i) => {
+                  const cuenta = inicial.recuentos[faceta][i]?.quedarian ?? 0;
+                  return (
+                    <li>
+                      <label class="faceta__opcion" data-vacia={cuenta === 0 ? '' : undefined}>
+                        <input
+                          type="checkbox"
+                          name={faceta}
+                          value={opcion.clave}
+                          data-faceta={faceta}
+                          data-clave={opcion.clave}
+                        />
+                        <span class="faceta__etiqueta">{opcion.etiqueta}</span>
+                        <span class="faceta__cuenta" data-cuenta={opcion.clave}>
+                          {cifra(cuenta)}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </details>
+          ))}
+        </div>
+      </details>
+    </aside>
+
+    <div class="explorador__principal">
+      <div class="explorador__controles">
+        <label class="campo">
+          <span class="campo__etiqueta">Buscar por título, autor o año</span>
+          <input
+            class="campo__entrada"
+            type="search"
+            name="q"
+            autocomplete="off"
+            placeholder="Lamport, memoria virtual, 1978…"
+            data-busqueda
+          />
+        </label>
+
+        <label class="campo">
+          <span class="campo__etiqueta">Orden</span>
+          <select class="campo__selector" name="orden" data-orden>
+            {ORDENES.map((orden) => (
+              <option value={orden} selected={orden === FILTRO_INICIAL.orden}>
+                {NOMBRE_DE_ORDEN[orden]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <Grafica
+        total={indice.totalPorAnio}
+        filtradas={inicial.porAnio}
+        anios={catalogo.anios}
+        seleccion={null}
+      />
+
+      <div class="explorador__barra">
+        <p class="explorador__estado" role="status" aria-live="polite" data-estado>
+          {cuantasObras(total)}
+        </p>
+        <div class="explorador__chips" data-chips hidden></div>
+      </div>
+
+      <p class="explorador__aviso" data-aviso hidden></p>
+
+      <section class="explorador__vacio" data-vacio hidden aria-live="polite">
+        <p class="explorador__vacio-titulo">Ninguna obra cumple todas esas condiciones a la vez.</p>
+        <p>Puedes quitar alguna condición para recuperar resultados:</p>
+        <div class="explorador__vacio-salidas" data-salidas></div>
+      </section>
+
+      <ol class="explorador__lista" data-lista aria-label="Lista de obras de la biblioteca">
+        {primeras.map(({ fila, lugar }) => (
+          <FilaDeObra fila={fila} lugar={lugar} total={total} />
+        ))}
+      </ol>
+
+      <div class="explorador__centinela" data-centinela aria-hidden="true"></div>
+
+      <template data-molde>
+        <FilaDeObra fila={null} lugar={0} total={0} />
+      </template>
+
+      <nav class="explorador__carpetas" aria-labelledby="carpetas-titulo">
+        <h2 id="carpetas-titulo" class="explorador__carpetas-titulo">
+          Recorrer por carpetas
+        </h2>
+        <ul class="carpetas-indice">
+          {carpetas.map((carpeta) => (
+            <li>
+              <a href={direccionDe(`carpeta:${carpeta.id}`, base)}>{carpeta.titulo}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </div>
+</explorador-de-obras>
+
+<script>
+  import './explorador-vivo.ts';
+</script>

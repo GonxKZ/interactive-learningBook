@@ -219,7 +219,7 @@ function hilo(estado: EstadoDeSucesos, indice: number, uno: Hilo): PiezaViva {
         valor: `${MIB_POR_PILA} MiB`,
         categoria: 'implementacion',
         matiz:
-          'en Linux con glibc, si no se pide otra cosa; solo ocupa la parte que usa. Kegel, en 1999, contaba con 2',
+          'en Linux con glibc, si no se pide otra cosa; solo ocupa la parte que usa. Kegel, en 1999, hablaba de 2',
         cita: {
           recurso: '16_gui_1999_kegel_the_c10k_problem',
           lugar: '§ 4. Serve one client with each server thread',
@@ -241,9 +241,9 @@ function valorDeConexion(estado: EstadoDeSucesos, indice: number): string {
   if (pide === 0) return 'callada';
   if (estado.discos.some((disco) => disco.conexion === indice)) return 'espera al disco';
   if (loQueFalta(una) === 0) return 'el programa tiene toda la petición';
-  return enviados === 0
-    ? 'callada'
-    : `el programa tiene ${enCifras(recibidos)} de ${contar(pide, 'byte', 'bytes')}`;
+  if (enviados === 0) return 'callada';
+  const tiene = `el programa tiene ${enCifras(recibidos)} de ${contar(pide, 'byte', 'bytes')}`;
+  return completa === null ? `${tiene}, y el cliente no los ha mandado todos` : tiene;
 }
 
 function relacionesDeConexion(estado: EstadoDeSucesos, indice: number): readonly RelacionViva[] {

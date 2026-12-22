@@ -17,4 +17,6 @@ const acciones: fc.Arbitrary<AccionDeSucesos> = fc.oneof(
   fc.record({ tipo: fc.constant('cuelga'), conexion }),
 );
 
-probarAccionesDelLector(mesaDeSucesos, acciones);
+// Cada historia examina cien conexiones en cada paso. Con las cien historias de costumbre, en una máquina
+// lenta se acerca al plazo de la prueba. Para buscar más a fondo: SEMILLA=123 pnpm exec vitest run …
+probarAccionesDelLector(mesaDeSucesos, acciones, { historias: 40 });

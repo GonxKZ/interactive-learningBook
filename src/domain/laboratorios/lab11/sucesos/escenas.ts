@@ -75,7 +75,7 @@ const LIBRE: Escena = {
   invitacion:
     'Haz hablar a la conexión que quieras. Prueba a dejar una petición a medias, o a pedir dos cosas que tarden a la vez, y mira a quién le toca esperar.',
   configuracion: { ...CIEN, grupo: 2, peticiones: doce((puesto) => (puesto === 4 ? { disco: LARGO } : {})) },
-  horizonte: 120,
+  horizonte: 80,
   fotogramas: [0, 12, 30],
 };
 

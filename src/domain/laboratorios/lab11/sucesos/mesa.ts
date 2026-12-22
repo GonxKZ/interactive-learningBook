@@ -19,7 +19,7 @@ export const mesaDeSucesos: Mesa<ConfiguracionDeSucesos, EstadoDeSucesos, Accion
         'Los dos sitios por los que pasa un mensaje: el búfer del sistema y el del programa.',
       ],
       omite: [
-        'Los tiempos son redondos y están elegidos: entrar en el sistema y mover un mensaje cuestan 1 µs, y despertar a un hilo, 5. Sirven para comparar un servidor con otro, no para saber cuánto tardaría el tuyo.',
+        'Los tiempos son redondos y están elegidos: entrar en el sistema y mover un mensaje cuestan 1 µs, y despertar a un hilo, 5. Sirven para comparar un servidor con otro.',
         'Un hilo solo suelta el núcleo cuando se duerme. Linux, además, reparte el tiempo entre los que quieren trabajar, y un cálculo largo no acapararía un núcleo.',
         'Cada cliente pide una cosa y la conexión se cierra al contestarle. Un servidor web suele dejarla abierta por si pide algo más.',
         'Las respuestas son cortas y siempre caben. No se ve lo que pasa cuando un cliente tarda en leer lo que se le manda.',

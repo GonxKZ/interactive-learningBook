@@ -295,5 +295,13 @@ describe('lo que se anuncia antes de cada paso', () => {
       'El cliente de la conexión 1 manda media petición y se calla',
     ]);
     expect(describir({ tipo: 'cuelga', conexion: 2 }, estado)).toBe('El cliente de la conexión 3 cuelga');
+    const aMedias = reducir(estado, { tipo: 'habla', conexion: 2, clase: 'a-medias' }).estado;
+    expect(describir({ tipo: 'habla', conexion: 2, clase: 'corta' }, aMedias)).toBe(
+      'El cliente de la conexión 3 manda lo que le faltaba',
+    );
+    const entera = reducir(aMedias, { tipo: 'habla', conexion: 2, clase: 'corta' }).estado;
+    expect(describir({ tipo: 'habla', conexion: 2, clase: 'corta' }, entera)).toBe(
+      'El cliente de la conexión 3 pide algo sencillo',
+    );
   });
 });

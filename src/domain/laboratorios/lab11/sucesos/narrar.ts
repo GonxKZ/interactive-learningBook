@@ -2,7 +2,7 @@
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { Narracion } from '../../nucleo/motor.ts';
 import type { Hecha } from './nucleo.ts';
-import { proximo } from './reducir.ts';
+import { conexionDe, proximo } from './reducir.ts';
 import type { AccionDeSucesos, EstadoDeSucesos, Papel, SucesoDeSucesos, Tarea } from './tipos.ts';
 
 /** Con coma decimal y las cifras agrupadas de tres en tres a partir de cinco. */
@@ -93,6 +93,10 @@ export function describir(accion: AccionDeSucesos, estado: EstadoDeSucesos): str
     case 'cuelga':
       return `El cliente de ${laConexion(accion.conexion)} cuelga`;
     case 'habla': {
+      const { enviados, completa } = conexionDe(estado, accion.conexion);
+      if (enviados > 0 && completa === null) {
+        return `El cliente de ${laConexion(accion.conexion)} manda lo que le faltaba`;
+      }
       const que = {
         corta: 'pide algo sencillo',
         'con-disco': 'pide algo que está en el disco',

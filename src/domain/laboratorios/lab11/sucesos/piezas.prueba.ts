@@ -103,6 +103,15 @@ describe('una conexión', () => {
     ]);
   });
 
+  it('distingue al cliente que no ha acabado de hablar del que espera', () => {
+    const aMedias = reducir(montar({}), { tipo: 'habla', conexion: 2, clase: 'a-medias' }).estado;
+    expect(valor(aMedias, 'conexion-3')).toBe(
+      'el programa tiene 0 de 600 bytes, y el cliente no los ha mandado todos',
+    );
+    const entera = reducir(aMedias, { tipo: 'habla', conexion: 2, clase: 'corta' }).estado;
+    expect(valor(entera, 'conexion-3')).toBe('el programa tiene 0 de 600 bytes');
+  });
+
   it('dice si se ha quedado olvidada', () => {
     const final = tras(montar({ aviso: 'flanco' }), 4);
     expect(valor(final, 'conexion-2')).toBe('olvidada, con datos sin leer');

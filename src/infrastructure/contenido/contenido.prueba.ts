@@ -347,6 +347,13 @@ describe('un libro con defectos', () => {
     await escribir('src/domain/instrumentos/ins-otro/instrumento.ts', mesa('ins-distinto'));
     await escribir('rayosx/rx-otro/manifiesto.json', '{ "id": "rx-distinto", "titulo": "Otro" }');
     await escribir(
+      'contenido/plan/volumen-4.ts',
+      (await readFile(join(LIMPIO, 'contenido/plan/volumen-2.ts'), 'utf8'))
+        .replace('export default {', 'export const volumen4 = {')
+        .replace('numero: 2,', 'numero: 4,')
+        .replaceAll("'sin-escribir'", "'rescatado'"),
+    );
+    await escribir(
       'contenido/ontologia/marco.ts',
       [
         'export default {',
@@ -427,6 +434,25 @@ describe('un libro con defectos', () => {
       archivo: 'contenido/v1/nuevo.mdx',
       linea: 11,
     });
+  });
+
+  test('un plan sin export default se dice, y sus capítulos cuentan para no culpar a otros', () => {
+    expect(lectura.defectos).toContainEqual({
+      archivo: 'contenido/plan/volumen-4.ts',
+      linea: null,
+      que: 'No exporta nada por defecto',
+      arreglo: 'Acaba el archivo con «export default volumen4;»',
+    });
+    const cuarto = lectura.contenido.plan.find(({ numero }) => numero === 4);
+    expect(cuarto?.capitulos.map(({ id }) => id)).toEqual(['rescatado']);
+    expect(lectura.planes.get(4)?.exportacion).toBe('volumen4');
+    expect(lectura.rotas.filter(({ archivo }) => archivo === 'contenido/plan/volumen-4.ts')).toEqual([
+      {
+        conexion: { desde: 'capitulo:rescatado', hacia: 'termino:hilo', motivo: 'explica' },
+        archivo: 'contenido/plan/volumen-4.ts',
+        linea: 15,
+      },
+    ]);
   });
 
   test('un plan cuyo número no es el de su archivo', () => {

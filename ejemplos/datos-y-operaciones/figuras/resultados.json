@@ -1,0 +1,66 @@
+{
+  "id": "datos-y-operaciones/figuras",
+  "huella": "3e66fe12081ab0aab120094c8ffaa0adddb7d37ac58143275216be7c2517fa40",
+  "huellas": {
+    "manifiesto": "90d73aff6a1a3daccb29792a73518f2e3e12a744d1b036d9640e4cf5f93e6482",
+    "archivos": [
+      {
+        "nombre": "figura.h",
+        "huella": "af4c594102f3e628880e03a9c2cc54632ddaf8cd5e29d36edd52a7932f93c955"
+      },
+      {
+        "nombre": "circulo.c",
+        "huella": "5cf575bb0a63c6473768d8a0c33f7d0e003421d991ea36cb6b1c98b7df4261f4"
+      },
+      {
+        "nombre": "rectangulo.c",
+        "huella": "048fe7341fee08f91a29b3b9e7b113d4e90d35e1e31a094e720787be4da6d4e6"
+      },
+      {
+        "nombre": "informar.c",
+        "huella": "20a57762b635ea1583246bab183b6c5bf0da0dbae3b5c2adf5c901b4bcf31d70"
+      },
+      {
+        "nombre": "dos.c",
+        "huella": "6ae699906467bc6b61bf5ff864b88c74654b34068a55d13dae0b7dbe10c99098"
+      },
+      {
+        "nombre": "tres.c",
+        "huella": "9bf31b7053e767918e06054b9203c190e3ebac6ed99df1e8e329c1b5e530f0ef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:18.225Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c circulo.c rectangulo.c informar.c dos.c && gcc circulo.o rectangulo.o informar.o dos.o -o dos && ./dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "círculo: área 3.14, perímetro 6.28\nrectángulo: área 6.00, perímetro 10.00\n",
+      "errores": ""
+    },
+    {
+      "id": "triangulo",
+      "orden": "gcc -std=c23 -Wall -Wextra -c tres.c && gcc circulo.o informar.o tres.o -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "triángulo: área 6.00, perímetro 12.00\ncírculo: área 3.14, perímetro 6.28\n",
+      "errores": ""
+    },
+    {
+      "id": "llamada",
+      "orden": "gcc -std=c23 -O2 -c informar.c && objdump -d -M intel --no-show-raw-insn --disassemble=informar informar.o | grep -B2 'call *QWORD'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  29:\tmov    rax,QWORD PTR [rbx]\n  2c:\tmov    rdi,rbx\n  2f:\tcall   QWORD PTR [rax+0x10]\n--\n  35:\tmov    rdi,rbx\n  38:\tmovsd  QWORD PTR [rsp+0x8],xmm0\n  3e:\tcall   QWORD PTR [rax+0x8]\n",
+      "errores": ""
+    }
+  ]
+}

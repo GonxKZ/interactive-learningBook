@@ -3,22 +3,11 @@
  * Dos cronologías con los hitos de la biblioteca: una larga, de quién se ocupa de devolver la memoria, y una
  * corta con las fechas de cada momento, que son de las de prueba.
  */
-import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
-import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import { libroConHistoria } from '../../../pruebas/editorial/libro-con-historia.ts';
 import Cronologia from './Cronologia.astro';
 import Editorial from './Editorial.astro';
 
-const biblioteca = await abrirBiblioteca();
-const { hitos } = biblioteca.hipergrafo;
-// Las fechas de cada momento las documenta otro equipo: aquí van las del libro de prueba, para ver las marcas.
-const conFechas = hitos.map((hito) => {
-  const deprueba = libroDePrueba.biblioteca.hipergrafo.hitos.find(({ id }) => id === hito.id);
-  return deprueba === undefined ? hito : { ...hito, fechas: deprueba.fechas };
-});
-const libro = {
-  ...libroDePrueba,
-  biblioteca: { ...biblioteca, hipergrafo: { ...biblioteca.hipergrafo, hitos: conFechas } },
-};
+const libro = await libroConHistoria();
 ---
 
 <section class="muestra-editorial" aria-labelledby="muestra-cronologia">

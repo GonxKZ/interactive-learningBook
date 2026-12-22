@@ -34,17 +34,20 @@ describe('los techos de un programa', () => {
   });
 
   it('cada recurso sigue a su reloj', () => {
-    const fma = { precision: 'float', operacion: 'fma' } as const;
+    const fma = { precision: 'float', operacion: 'fma', lee: 8 } as const;
     const rapidos = { mhz: 2000, memoria: 300 };
     expect(caudalDe(tejados, rapidos, 'memoria', fma)).toBe(300);
     expect(caudalDe(tejados, rapidos, 'l2', fma)).toBe(1600);
     expect(caudalDe(tejados, rapidos, 'l1', fma)).toBe(8000);
+    expect(caudalDe(tejados, rapidos, 'l1', { ...fma, lee: 4 })).toBe(4000);
     expect(caudalDe(tejados, rapidos, 'unidades', fma)).toBe(16_000);
-    expect(caudalDe(tejados, rapidos, 'unidades', { precision: 'double', operacion: 'suma' })).toBe(100);
+    expect(caudalDe(tejados, rapidos, 'unidades', { ...fma, precision: 'double', operacion: 'suma' })).toBe(
+      100,
+    );
   });
 
   it('un programa que no gasta nada no tiene techo', () => {
-    const nada = { flop: 0, memoria: 0, l2: 0, l1: 0, precision: 'float', operacion: 'fma' } as const;
+    const nada = { flop: 0, memoria: 0, l2: 0, l1: 0, lee: 8, precision: 'float', operacion: 'fma' } as const;
     expect(techosDe(nada, tejados, momento)).toEqual([]);
   });
 });

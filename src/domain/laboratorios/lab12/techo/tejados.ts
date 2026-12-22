@@ -6,13 +6,16 @@
  * del más bajo de sus techos.
  */
 import { gastoDe } from './programa.ts';
-import type { Gasto, Operacion, Precision, Programa } from './programa.ts';
+import type { Ancho, Gasto, Operacion, Precision, Programa } from './programa.ts';
 
-/** Lo que dan de sí los SM y sus cachés, medido. Va por ciclo, porque su reloj cambia con el calor y el consumo. */
+/**
+ * Lo que dan de sí los SM y las cachés, medido. Va por ciclo de los SM, porque su reloj cambia con el calor y el
+ * consumo. La L2 no va del todo al paso de los SM: su cifra es la de las medidas hechas cerca del reloj de `NORMAL`.
+ */
 export interface Tejados {
   readonly gpu: string;
-  /** Bytes por ciclo de los SM, sumando los de toda la GPU. */
-  readonly l1: number;
+  /** Bytes por ciclo de los SM, sumando los de toda la GPU. La L1 da menos si cada lectura trae poco. */
+  readonly l1: Readonly<Record<Ancho, number>>;
   readonly l2: number;
   /** Operaciones por ciclo de los SM, sumando las de toda la GPU. */
   readonly unidades: Readonly<Record<Precision, Readonly<Record<Operacion, number>>>>;
@@ -40,14 +43,15 @@ export function caudalDe(
   tejados: Tejados,
   momento: Momento,
   recurso: Recurso,
-  { precision, operacion }: Pick<Gasto, 'precision' | 'operacion'>,
+  { precision, operacion, lee }: Pick<Gasto, 'precision' | 'operacion' | 'lee'>,
 ): number {
   switch (recurso) {
     case 'memoria':
       return momento.memoria;
     case 'l2':
+      return (tejados.l2 * momento.mhz) / 1000;
     case 'l1':
-      return (tejados[recurso] * momento.mhz) / 1000;
+      return (tejados.l1[lee] * momento.mhz) / 1000;
     case 'unidades':
       return (tejados.unidades[precision][operacion] * momento.mhz) / 1000;
   }

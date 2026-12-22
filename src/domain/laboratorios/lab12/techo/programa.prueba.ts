@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAMA, TODOS, claveDe, gastoDe } from './programa.ts';
+import { PROGRAMA, TODOS, aLaVez, aprovecha, claveDe, gastoDe } from './programa.ts';
 import type { Programa } from './programa.ts';
 
 const gasto = (cambios: Partial<Programa>) => gastoDe({ ...PROGRAMA, ...cambios });
-const float = { precision: 'float', operacion: 'fma' } as const;
+const float = { precision: 'float', operacion: 'fma', lee: 8 } as const;
 
 describe('lo que gasta cada programa', () => {
   it('copiar un float lee cuatro bytes y escribe otros cuatro, sin hacer cuentas', () => {
@@ -26,37 +26,67 @@ describe('lo que gasta cada programa', () => {
       memoria: 0,
       l2: 0,
       l1: 8,
+      lee: 8,
       precision: 'double',
       operacion: 'suma',
     });
   });
 
   it('una tesela con el doble de lado hace cuatro veces más con el doble de datos', () => {
-    // 16 × 16 resultados piden 32 números; cada hilo lee 2 de la compartida para una FMA.
+    // 16 × 16 resultados piden 32 números; cada hilo lee 2 de la compartida para una FMA, y de uno en uno.
     expect(gasto({ nombre: 'matriz-matriz', tesela: 16 })).toEqual({
+      ...float,
       flop: 512,
       memoria: 128,
       l2: 128,
       l1: 2048,
-      ...float,
+      lee: 4,
     });
     expect(gasto({ nombre: 'matriz-matriz', tesela: 32 })).toEqual({
+      ...float,
       flop: 2048,
       memoria: 256,
       l2: 256,
       l1: 4096,
-      ...float,
     });
   });
 
   it('calcular a la vez teselas que comparten datos solo ahorra bytes de la memoria', () => {
     const de = (orden: Programa['orden']) => gasto({ nombre: 'matriz-matriz', tesela: 32, orden });
-    // En una fila, las 36 comparten el panel de A: 37 paneles en vez de 72.
-    expect(de('filas').memoria).toBeCloseTo((256 * 37) / 72, 9);
-    // En un cuadro, 6 paneles de A y 6 de B: 12 en vez de 72.
-    expect(de('cuadro').memoria).toBeCloseTo((256 * 12) / 72, 9);
+    // En una fila, las 216 comparten el panel de A: 217 paneles en vez de 432.
+    expect(de('filas').memoria).toBeCloseTo((256 * 217) / 432, 9);
+    // Seis cuadros seguidos: 6 paneles de A y 36 de B.
+    expect(de('cuadro').memoria).toBeCloseTo((256 * 42) / 432, 9);
     expect([de('filas').l2, de('cuadro').l2]).toEqual([256, 256]);
     expect([de('filas').l1, de('cuadro').l1]).toEqual([4096, 4096]);
+  });
+});
+
+describe('lo que comparten las teselas que se calculan a la vez', () => {
+  it('son las que caben en los 36 SM', () => {
+    expect([16, 32, 64, 128].map(aLaVez)).toEqual([216, 216, 144, 72]);
+    expect(aLaVez(256)).toBe(36);
+  });
+
+  it('repartidas no comparten nada mientras haya filas para todas', () => {
+    expect([16, 32].map((tesela) => aprovecha(tesela, 'disperso'))).toEqual([1, 1]);
+    // Con 64 hay 128 filas de teselas para 144, y con 128 hay 64 para 72: 16 y 8 repiten fila y columna.
+    expect([64, 128].map((tesela) => aprovecha(tesela, 'disperso'))).toEqual([288 / 256, 144 / 128]);
+  });
+
+  it('en filas, las que no caben en la primera siguen en la segunda', () => {
+    expect(aprovecha(16, 'filas')).toBe(432 / 217);
+    expect([64, 128].map((tesela) => aprovecha(tesela, 'filas'))).toEqual([288 / 130, 144 / 66]);
+  });
+
+  it('en cuadros de 6 × 6 comparten la fila seis y, entre cuadros, también', () => {
+    expect(aprovecha(32, 'cuadro')).toBe(432 / 42);
+    expect([64, 128].map((tesela) => aprovecha(tesela, 'cuadro'))).toEqual([288 / 30, 144 / 18]);
+  });
+
+  it('un cuadro que no cabe a lo ancho empieza otra fila de cuadros', () => {
+    // Con teselas de 1024 hay 8 por lado: un solo cuadro a lo ancho, y 36 teselas lo llenan justo.
+    expect(aprovecha(1024, 'cuadro')).toBe(72 / 12);
   });
 });
 

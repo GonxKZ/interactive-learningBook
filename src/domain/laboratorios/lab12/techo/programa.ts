@@ -13,7 +13,7 @@ export type Precision = 'float' | 'double';
 export type Operacion = 'suma' | 'fma';
 /** Dónde caben los datos que se recorren: en la L1 de cada SM, en la L2 o solo en la memoria de la tarjeta. */
 export type Sitio = 'l1' | 'l2' | 'memoria';
-/** Qué teselas se calculan a la vez: ninguna comparte datos, todas los de una fila, o van en cuadros. */
+/** Qué teselas se calculan a la vez: repartidas por toda la matriz, una fila detrás de otra, o en cuadros. */
 export type Orden = 'disperso' | 'filas' | 'cuadro';
 
 export const CUENTAS = [1, 2, 4, 8, 16, 32, 64, 128, 256] as const;
@@ -44,6 +44,9 @@ export interface Programa {
 export const TAMANO: Readonly<Record<Precision, number>> = { float: 4, double: 8 };
 export const FLOP: Readonly<Record<Operacion, number>> = { suma: 1, fma: 2 };
 
+/** De 4 en 4 bytes la L1 da la mitad que de 8 en 8. Con 16 da lo mismo que con 8. */
+export type Ancho = 4 | 8;
+
 /**
  * Lo que gasta la parte más pequeña que se repite en un programa. Los bytes se cuentan en cada sitio por el
  * que pasan: lo que viene de la memoria cruza también la L2 y la L1.
@@ -55,25 +58,50 @@ export interface Gasto {
   readonly l2: number;
   /** Bytes que se leen de la L1 o de la memoria compartida, que son la misma memoria. */
   readonly l1: number;
+  /** Los bytes que trae cada una de esas lecturas a cada hilo. */
+  readonly lee: Ancho;
   readonly precision: Precision;
   readonly operacion: Operacion;
 }
 
 /** Hilos que calculan cada tesela, en un cuadrado de 16 × 16. */
 export const HILOS_POR_LADO = 16;
-/** Teselas que se calculan a la vez: una por SM. */
-export const A_LA_VEZ = 36;
+export const SMS = 36;
+/** Los bloques que caben a la vez en un SM, según CUDA. Cada bloque calcula una tesela. */
+export const CABEN: Readonly<Record<number, number>> = { 16: 6, 32: 6, 64: 4, 128: 2 };
+export const aLaVez = (tesela: number): number => (CABEN[tesela] ?? 1) * SMS;
+
+const LADO_DEL_CUADRO = 6;
+
+/** Qué tesela calcula el bloque `t`: su fila y su columna, con tantas `porLado`. Es lo que hace `techo.cu`. */
+const SITIO: Readonly<Record<Orden, (t: number, porLado: number) => readonly [number, number]>> = {
+  disperso: (t, porLado) => [t % porLado, (t + Math.floor(t / porLado)) % porLado],
+  filas: (t, porLado) => [Math.floor(t / porLado), t % porLado],
+  cuadro: (t, porLado) => {
+    const cuadros = Math.floor(porLado / LADO_DEL_CUADRO);
+    const cuadro = Math.floor(t / LADO_DEL_CUADRO ** 2);
+    const dentro = t % LADO_DEL_CUADRO ** 2;
+    return [
+      Math.floor(cuadro / cuadros) * LADO_DEL_CUADRO + Math.floor(dentro / LADO_DEL_CUADRO),
+      (cuadro % cuadros) * LADO_DEL_CUADRO + (dentro % LADO_DEL_CUADRO),
+    ];
+  },
+};
 
 /**
- * Cuántas veces se aprovecha cada byte que llega de la memoria antes de que se vaya de la L2. En `filas`, las
- * 36 teselas comparten el panel de A y cada una necesita el suyo de B. En `cuadro`, 6 × 6 teselas necesitan 6
- * paneles de A y 6 de B: cada uno sirve para seis.
+ * Cuántas veces se aprovecha cada byte que llega de la memoria mientras está en la L2, con las teselas que se
+ * calculan a la vez. Cada una necesita un panel de A, el de su fila, y uno de B, el de su columna: los que comparten
+ * dos teselas se traen una vez. Está calculado, no medido.
  */
-export const APROVECHA: Readonly<Record<Orden, number>> = {
-  disperso: 1,
-  filas: 2 / (1 + 1 / A_LA_VEZ),
-  cuadro: Math.sqrt(A_LA_VEZ),
-};
+export function aprovecha(tesela: number, orden: Orden): number {
+  const [filas, columnas] = [new Set<number>(), new Set<number>()];
+  for (let t = 0; t < aLaVez(tesela); t += 1) {
+    const [fila, columna] = SITIO[orden](t, LADO / tesela);
+    filas.add(fila);
+    columnas.add(columna);
+  }
+  return (2 * aLaVez(tesela)) / (filas.size + columnas.size);
+}
 
 /**
  * Una multiplicación de matrices por teselas de `b × b`. Para sumar a la tesela lo que aportan una columna de A
@@ -85,9 +113,11 @@ function gastoDeMatrices(tesela: number, orden: Orden): Omit<Gasto, 'precision' 
   const panel = 2 * tesela * TAMANO.float;
   return {
     flop: 2 * tesela * tesela,
-    memoria: panel / APROVECHA[orden],
+    memoria: panel / aprovecha(tesela, orden),
     l2: panel,
     l1: HILOS_POR_LADO ** 2 * 2 * enRegistros * TAMANO.float,
+    // Con un solo resultado por hilo no hay dos números seguidos que leer de una vez.
+    lee: enRegistros === 1 ? 4 : 8,
   };
 }
 
@@ -99,10 +129,16 @@ const desde = (sitio: Sitio, bytes: number): Pick<Gasto, Sitio> => ({
 });
 
 export function gastoDe({ nombre, cuentas, operacion, precision, sitio, tesela, orden }: Programa): Gasto {
-  const enFma = { precision: 'float', operacion: 'fma' } as const;
+  const enFma = { precision: 'float', operacion: 'fma', lee: 8 } as const;
   switch (nombre) {
     case 'cuentas':
-      return { flop: cuentas * FLOP[operacion], ...desde(sitio, TAMANO[precision]), precision, operacion };
+      return {
+        flop: cuentas * FLOP[operacion],
+        ...desde(sitio, TAMANO[precision]),
+        lee: 8,
+        precision,
+        operacion,
+      };
     case 'copia':
       return { flop: 0, ...desde('memoria', 8), ...enFma };
     case 'escalar':
@@ -111,7 +147,7 @@ export function gastoDe({ nombre, cuentas, operacion, precision, sitio, tesela, 
       // El vector cabe en la L1 y sirve para todas las filas: de la memoria solo viene la matriz.
       return { flop: 2, ...desde('memoria', 4), l1: 8, ...enFma };
     case 'matriz-matriz':
-      return { ...gastoDeMatrices(tesela, orden), ...enFma };
+      return { ...enFma, ...gastoDeMatrices(tesela, orden) };
   }
 }
 

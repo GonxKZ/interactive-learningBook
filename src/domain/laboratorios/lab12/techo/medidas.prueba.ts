@@ -8,7 +8,8 @@ describe('las medidas del tejado', () => {
   });
 
   it('cada memoria da más datos por segundo que la que tiene debajo', () => {
-    expect(TEJADOS.l1).toBeGreaterThan(TEJADOS.l2);
+    expect(TEJADOS.l1[8]).toBeGreaterThan(TEJADOS.l1[4]);
+    expect(TEJADOS.l1[4]).toBeGreaterThan(TEJADOS.l2);
     expect(TEJADOS.l2 * (NORMAL.mhz / 1000)).toBeGreaterThan(NORMAL.memoria);
   });
 

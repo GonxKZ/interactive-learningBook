@@ -96,7 +96,7 @@ const VSYSCALL: Region = {
 /** Un espacio de direcciones recién estrenado. */
 export const enBlanco: readonly Region[] = [VSYSCALL];
 
-const paso = (id: IdPaso, quien: Quien, operacion: Operacion): Paso => ({ id, quien, ...operacion });
+const paso = (id: IdPaso, quien: Quien, operacion: Operacion): Paso => ({ ...operacion, id, quien });
 
 const DE_EXECVE: readonly Paso[] = ([0, 1, 2, 3] as const).map((carga) =>
   paso(`segmento-${carga}`, 'execve', { tipo: 'segmento', carga }),

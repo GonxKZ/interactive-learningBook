@@ -184,6 +184,13 @@ function deLaTarjeta(numero: number, { archivo }: Pagina, reciente: boolean): re
     ({ desde }) =>
       desde >= archivo && desde < archivo + PAGINA && (numero !== PAGINAS.length - 1 || desde < BSS.desde),
   );
+  const bss: EnLaTarjeta = {
+    id: `${id}-bss`,
+    pieza: `${pieza}/bss`,
+    ...enLaPagina(BSS, ALTO_DE_TARJETA - 0.8),
+    material: 'papel',
+    tono: 0.6,
+  };
   return [
     {
       id,
@@ -200,17 +207,7 @@ function deLaTarjeta(numero: number, { archivo }: Pagina, reciente: boolean): re
       tono: lugar % 2 === 0 ? -0.3 : -0.55,
       luz: reciente ? 1 : 0,
     })),
-    ...(numero === PAGINAS.length - 1
-      ? [
-          {
-            id: `${id}-bss`,
-            pieza: `${pieza}/bss`,
-            ...enLaPagina(BSS, ALTO_DE_TARJETA - 0.8),
-            material: 'papel',
-            tono: 0.6,
-          },
-        ]
-      : []),
+    ...(numero === PAGINAS.length - 1 ? [bss] : []),
   ];
 }
 

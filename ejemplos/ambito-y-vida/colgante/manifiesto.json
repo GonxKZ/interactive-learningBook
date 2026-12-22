@@ -1,0 +1,59 @@
+{
+  "id": "ambito-y-vida/colgante",
+  "titulo": "El mismo programa roto, según quién lo compile",
+  "archivos": [
+    "colgante.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 colgante.c -o c && ./c",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang sin optimizar",
+      "orden": "clang -std=c23 -O0 colgante.c -o c && ./c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^42$"
+        }
+      }
+    },
+    {
+      "id": "clang-optimizado",
+      "titulo": "Clang optimizando, tres ejecuciones",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && ./c && ./c && ./c",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Qué deja Clang optimizando en main",
+      "orden": "clang -std=c23 -O2 colgante.c -o c && objdump -d -j .text -M intel --no-show-raw-insn --disassemble=main c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "printf"
+        }
+      }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con AddressSanitizer",
+      "orden": "clang -std=c23 -g -fsanitize=address colgante.c -o c && ./c",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "stack-use-after-return"
+      }
+    }
+  ],
+  "determinista": false
+}

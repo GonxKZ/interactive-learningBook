@@ -17,6 +17,7 @@ import type { Rumbo } from '#dominio/anatomia/navegacion.ts';
 import type { LoQueSeVe } from '#dominio/anatomia/visto.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { canal } from '../armazon/canal.ts';
+import { anclaDe } from './ancla.ts';
 import { asomar } from './asomar.ts';
 import { cajaDeElemento } from './caja-de-elemento.ts';
 import { CapaDeToque } from './capa-de-toque.ts';
@@ -236,7 +237,7 @@ export class AnatomiaViva extends HTMLElement {
 
   #piezaDelAncla(): IdPieza | undefined {
     if (this.dataset['modo'] !== 'pagina' || location.hash.length < 2) return undefined;
-    return decodeURIComponent(location.hash.slice(1));
+    return anclaDe(location.hash);
   }
 
   #anclar(pieza: IdPieza | null): void {

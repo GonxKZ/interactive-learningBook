@@ -1,0 +1,74 @@
+{
+  "id": "ambito-y-vida/empieza-despues",
+  "titulo": "Una variable que se lee a sí misma",
+  "archivos": [
+    "propio.c",
+    "con-constexpr.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-wall",
+      "titulo": "GCC con -Wall",
+      "orden": "gcc -std=c23 -Wall -c propio.c",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "clang-wall",
+      "titulo": "Clang con -Wall",
+      "orden": "clang -std=c23 -Wall -c propio.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuninitialized]"
+      }
+    },
+    {
+      "id": "avisar",
+      "titulo": "GCC con -Winit-self",
+      "orden": "gcc -std=c23 -Wall -Winit-self -c propio.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuninitialized]"
+      }
+    },
+    {
+      "id": "ejecutar-gcc",
+      "titulo": "Con GCC, sin optimizar y optimizando",
+      "orden": "gcc -std=c23 -O0 propio.c -o propio && ./propio && gcc -std=c23 -O2 propio.c -o propio && ./propio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^0\\n0$"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang-o2",
+      "titulo": "Con Clang optimizando, tres veces seguidas",
+      "orden": "clang -std=c23 -O2 propio.c -o propio && ./propio && ./propio && ./propio",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "constexpr-gcc",
+      "titulo": "La misma línea con constexpr, en GCC",
+      "orden": "gcc -std=c23 -c con-constexpr.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "referenced in its initializer"
+      }
+    },
+    {
+      "id": "constexpr-clang",
+      "titulo": "La misma línea con constexpr, en Clang",
+      "orden": "clang -std=c23 -c con-constexpr.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "must be initialized by a constant expression"
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,53 @@
+{
+  "id": "ambito-y-vida/generador",
+  "huella": "cef31055f52d3ea28f3263d3ad28de91e5850e0628265894341d1a0d683def98",
+  "huellas": {
+    "manifiesto": "4889cb2dfb71ab3802034237003a921be53f0f0646bfc6eaae1aec1248449920",
+    "archivos": [
+      {
+        "nombre": "olvida.c",
+        "huella": "1e1f14188adcd01956d620a3be35f6b55b38c5a2cd46a053b5f8b3e8714b6bee"
+      },
+      {
+        "nombre": "recuerda.c",
+        "huella": "f5459837de3ddfd087cab635b2152b3e0107b388de6a994bd5a2e4671238deb6"
+      },
+      {
+        "nombre": "comparte.c",
+        "huella": "7be71b6461edf08b1a6dbae5f025b3289dff56046bb87d8fc93162939c6238e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:41.742Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "olvida",
+      "orden": "gcc -std=c23 -Wall -Wextra olvida.c -o olvida && ./olvida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16838 16838 16838 16838 \n",
+      "errores": ""
+    },
+    {
+      "id": "recuerda",
+      "orden": "gcc -std=c23 -Wall -Wextra recuerda.c -o recuerda && ./recuerda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16838 5758 10113 17515 \n",
+      "errores": ""
+    },
+    {
+      "id": "comparte",
+      "orden": "gcc -std=c23 -Wall -Wextra comparte.c -o comparte && ./comparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16838 5758 10113 17515 \n16838 5758 10113 17515 \n",
+      "errores": ""
+    }
+  ]
+}

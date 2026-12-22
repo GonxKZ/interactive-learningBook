@@ -1,0 +1,30 @@
+{
+  "id": "arranque-sin-sistema/arranque-en-rust",
+  "titulo": "El vector de reinicio en Rust",
+  "archivos": [
+    "arranque.rs"
+  ],
+  "pasos": [
+    {
+      "id": "seccion",
+      "titulo": "La sección que ha creado el compilador",
+      "orden": "rustc --edition 2024 --crate-type lib -C panic=abort -O --emit obj arranque.rs -o arranque.o && llvm-readelf --sections --relocations arranque.o | grep -E \"Name|] .vectores|section .*vectores|R_X86.* arrancar\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "arrancar"
+        }
+      }
+    },
+    {
+      "id": "main-que-vuelve",
+      "titulo": "Un main que puede volver",
+      "orden": "sed -e 's/fn main() -> !/fn main()/' -e '0,/loop {}/{/loop {}/d}' arranque.rs > vuelve.rs && rustc --edition 2024 --crate-type lib -C panic=abort -O vuelve.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0308"
+      }
+    }
+  ],
+  "determinista": true
+}

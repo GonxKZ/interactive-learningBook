@@ -249,10 +249,12 @@ for (const estructura of ['pila', 'cola', 'publicado'] as const) {
     const recorrido = recorrer({ ...PROGRAMAS[estructura], estructura, recuperacion, turnos: [] });
     process.stdout.write(`${JSON.stringify(recorrido)}\n`);
     recorridos.push(recorrido);
+    // Se guarda después de cada una: si se corta, lo hecho queda.
+    if (values.solo === '') {
+      writeFileSync(
+        new URL('resultados/exploracion.json', import.meta.url),
+        `${JSON.stringify({ limite: LIMITE, recorridos }, null, 2)}\n`,
+      );
+    }
   }
 }
-if (values.solo === '')
-  writeFileSync(
-    new URL('resultados/exploracion.json', import.meta.url),
-    `${JSON.stringify({ limite: LIMITE, recorridos }, null, 2)}\n`,
-  );

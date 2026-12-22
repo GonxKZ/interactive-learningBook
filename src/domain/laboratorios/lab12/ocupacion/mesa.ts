@@ -39,7 +39,7 @@ export const mesaDeOcupacion: Mesa<
       },
       {
         recurso: '17-2026-nvidia-cuda-programming-guide-13-5',
-        lugar: 'tablas 33 y 34 (pp. 521-522), lo que cabe en un SM; p. 617, `__maxnreg__`',
+        lugar: 'tablas 33 y 34, lo que cabe en un SM, y `__maxnreg__`: p. 539-540 y 635 del PDF',
       },
     ],
   },

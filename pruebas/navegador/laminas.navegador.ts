@@ -85,9 +85,9 @@ function recorrerLaLamina(): Promise<readonly Situacion[]> {
   const ids = [...figura.querySelectorAll<HTMLElement>('.ficha')].map(
     (ficha) => ficha.dataset['pieza'] ?? '',
   );
-  const recorridos = [...figura.querySelectorAll<HTMLElement>('[data-mando="recorrer"]')].map(
-    (boton) => boton.dataset['recorrido'] ?? '',
-  );
+  const paradas = [...figura.querySelectorAll<HTMLElement>('[data-mando="parada"]')];
+  const teclaEscape = (): boolean =>
+    figura.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
   return (async () => {
     await anotar('al llegar', true);
@@ -95,20 +95,16 @@ function recorrerLaLamina(): Promise<readonly Situacion[]> {
       figura.querySelector<HTMLElement>(`.ficha[data-pieza="${id}"] .ficha__titulo`)?.click();
       await anotar(`con «${id}» elegida`);
       if (pulsar(`.ficha[data-pieza="${id}"] [data-mando="abrir"]`)) await anotar(`dentro de «${id}»`);
-      if (pulsar('[data-mando="cerrar"]')) await anotar(`en la vista de «${id}» sin ficha`, true);
+      teclaEscape();
+      await anotar(`en la vista de «${id}» sin nada elegido`, true);
     }
-    for (const id of recorridos) {
-      pulsar(`[data-mando="recorrer"][data-recorrido="${id}"]`);
-      let paso = 1;
-      do {
-        await anotar(`en el paso ${String(paso)} de «${id}»`);
-        paso += 1;
-      } while (pulsar('[data-mando="siguiente"]'));
-      pulsar('[data-mando="terminar"]');
-      pulsar('[data-mando="cerrar"]');
+    for (const parada of paradas) {
+      parada.click();
+      const hilo = parada.closest<HTMLElement>('.hilo')?.dataset['recorrido'] ?? '';
+      await anotar(`en la parada ${parada.textContent} de «${hilo}»`);
     }
-    while (pulsar('[data-mando="salir"]')) await asentarse();
-    pulsar('[data-mando="cerrar"]');
+    figura.querySelector<HTMLElement>('[data-mando="todo"]')?.click();
+    await asentarse();
     return situaciones;
   })();
 }

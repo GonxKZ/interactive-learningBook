@@ -1,6 +1,6 @@
 /**
  * `<anatomia-viva>` en Chrome de verdad: la lámina completa (`lam-linea-de-cache`) en los seis anchos
- * y los dos temas, con ratón, teclado, recorridos, «¿y si no estuviera?», filtro de verbos, canal de
+ * y los dos temas, con ratón, teclado, hilos, «si faltara», canal de
  * lectura, sin JavaScript, en papel, y sobre código y una tabla HTML además de SVG.
  */
 import { readFile } from 'node:fs/promises';
@@ -72,6 +72,15 @@ async function abrirLamina(page: Page, conScript = true): Promise<void> {
   if (conScript) await page.waitForSelector('.lamina[data-viva]');
 }
 
+/** Elige una pieza desde la lista que lee un lector de pantalla, que en pantalla no se ve. */
+async function elegir(page: Page, pieza: string): Promise<void> {
+  await page.locator(`.ficha[data-pieza="${pieza}"] .ficha__titulo`).dispatchEvent('click');
+  // La página se desplaza al fotograma siguiente para enseñar la pieza.
+  await page.evaluate(
+    () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))),
+  );
+}
+
 test('clic en pieza, ficha, vínculos, abrir vista, volver y ancla en URL', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
@@ -85,14 +94,44 @@ test('clic en pieza, ficha, vínculos, abrir vista, volver y ancla en URL', asyn
   await expect(page.locator('svg.dibujo .vinculo[data-encendida]')).toHaveCount(1);
   expect(page.url()).toMatch(/#l1d$/u);
 
-  // Abrir l1d acerca la vista y muestra el botón para volver.
+  // Entrar en la pieza acerca el dibujo; el camino escrito encima del texto lleva de vuelta.
   await page.locator('.ficha[data-pieza="l1d"] [data-mando="abrir"]').click();
   await expect(page.locator('svg.dibujo [data-pieza="l1d"]')).toHaveAttribute('data-abierta', '');
-  await expect(page.locator('[data-mando="salir"]')).toBeVisible();
+  await elegir(page, 'conjunto');
+  await page.locator('.ficha[data-pieza="conjunto"] .ficha__camino [data-ir="l1d"]').click();
+  await expect(page.locator('.ficha[data-pieza="l1d"]')).toBeVisible();
+  await page.locator('.ficha[data-pieza="l1d"] [data-mando="todo"]').click();
+  await expect(page.locator('svg.dibujo [data-abierta]')).toHaveCount(0);
+  await expect(page.locator('.lamina')).not.toHaveAttribute('data-con-ficha', '');
+});
 
-  await page.locator('[data-mando="salir"]').click();
-  await expect(page.locator('svg.dibujo [data-pieza="l1d"]')).not.toHaveAttribute('data-abierta', '');
-  await expect(page.locator('[data-mando="salir"]')).toBeHidden();
+test('solo se escribe lo de la pieza que se toca, y el resto sigue para un lector de pantalla', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await abrirLamina(page);
+  const visibles = (): Promise<number> =>
+    page.locator('.ficha').evaluateAll((fichas) => fichas.filter((una) => una.clientWidth > 1).length);
+  expect(await visibles()).toBe(0);
+  await elegir(page, 'l1d');
+  expect(await visibles()).toBe(1);
+  await expect(page.locator('.ficha')).toHaveCount(9);
+  await expect(page.locator('.ficha:not([data-elegida]) :is(a, button)[tabindex="0"]')).toHaveCount(0);
+  await expect(page.locator('.ficha[data-elegida] :is(a, button)[tabindex="-1"]')).toHaveCount(0);
+});
+
+test('tocar fuera cierra lo que se lee y, otra vez, sale de la pieza', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await abrirLamina(page);
+  await elegir(page, 'conjunto');
+  const fuera = await page.locator('svg.dibujo').boundingBox();
+  if (fuera === null) throw new Error('No hay dibujo');
+  const tocarFuera = (): Promise<void> => page.mouse.click(fuera.x + 6, fuera.y + 6);
+  await expect(page.locator('svg.dibujo [data-pieza="l1d"]')).toHaveAttribute('data-abierta', '');
+  await tocarFuera();
+  await expect(page.locator('.lamina')).not.toHaveAttribute('data-con-ficha', '');
+  await tocarFuera();
+  await expect(page.locator('svg.dibujo [data-abierta]')).toHaveCount(0);
 });
 
 test('teclado completo: flechas, Enter para elegir y abrir sin perder foco, Escape para cerrar y salir', async ({
@@ -123,9 +162,7 @@ test('teclado completo: flechas, Enter para elegir y abrir sin perder foco, Esca
   await expect(page.locator('svg.dibujo [data-pieza="l1d"]')).not.toHaveAttribute('data-abierta', '');
 });
 
-test('«¿Y si no estuviera?» apaga en cadena, lo explica y «Reponer lo quitado» lo restaura', async ({
-  page,
-}) => {
+test('«Si faltara» apaga en cadena, lo explica, y todo vuelve a su sitio', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
 
@@ -147,31 +184,34 @@ test('«¿Y si no estuviera?» apaga en cadena, lo explica y «Reponer lo quitad
   await expect(page.locator('svg.dibujo [data-pieza="datos"]')).not.toHaveAttribute('data-caida', '');
 });
 
-test('recorridos paso a paso, filtro por tipo de relación y canal de lectura', async ({ page }) => {
+test('un hilo se sigue tocando sus números o con las flechas', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
+  const hilo = page.locator('.hilo[data-recorrido="acierto"]');
+  await expect(hilo.locator('.hilo__texto:visible')).toHaveCount(0);
 
-  await page.locator('[data-mando="recorrer"][data-recorrido="acierto"]').click();
-  await expect(page.locator('.lamina__paso')).toBeVisible();
-  await expect(page.locator('.lamina__paso-numero')).toHaveText('Paso 1 de 6');
-  await page.locator('[data-mando="siguiente"]').click();
-  await expect(page.locator('.lamina__paso-numero')).toHaveText('Paso 2 de 6');
-  await expect(page.locator('.ficha[data-pieza="indice"]')).toHaveAttribute('data-elegida', '');
-  await page.locator('[data-mando="terminar"]').click();
-  await expect(page.locator('.lamina__paso')).toBeHidden();
-  await page.locator('[data-mando="salir"]').click();
+  await hilo.locator('.hilo__numero').nth(3).click();
+  await expect(hilo.locator('.hilo__texto:visible')).toHaveText('Una coincide: se lee solo esa vía.');
+  await expect(page.locator('.ficha[data-pieza="via"]')).toHaveAttribute('data-elegida', '');
+  await expect(page.locator('svg.dibujo [data-pieza="conjunto"]')).toHaveAttribute('data-abierta', '');
+  await expect(page.locator('.lamina__estado span')).toHaveText('Una coincide: se lee solo esa vía.');
 
-  // Filtro de verbos: desmarcar `alimenta` oculta el vínculo entre l2 y l1d.
-  await page
-    .locator('svg.dibujo [data-pieza="l1d"] > .forma--de-pieza')
-    .first()
-    .click({ position: { x: 20, y: 20 } });
-  await expect(page.locator('svg.dibujo .vinculo[data-encendida]')).toHaveCount(1);
-  await page.locator('.lamina__filtro summary').click();
-  await page.locator('.lamina__filtro input[data-verbo="alimenta"]').uncheck();
-  await expect(page.locator('svg.dibujo .vinculo[data-encendida]')).toHaveCount(0);
+  await page.keyboard.press('ArrowRight');
+  await expect(hilo.locator('.hilo__numero').nth(4)).toBeFocused();
+  await expect(hilo.locator('.hilo__numero').nth(4)).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('.ficha[data-pieza="desplazamiento"]')).toHaveAttribute('data-elegida', '');
 
-  // Comunicación bidireccional con CanalDeLectura.
+  // Tocar la parada en la que se está es soltar el hilo.
+  await hilo.locator('.hilo__numero').nth(4).click();
+  await expect(page.locator('.hilo [aria-current]')).toHaveCount(0);
+  await expect(hilo.locator('.hilo__texto:visible')).toHaveCount(0);
+});
+
+test('lo que se toca se cuenta al resto del libro, y al revés', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await abrirLamina(page);
+  await elegir(page, 'l1d');
+
   const emitido = await page.evaluate(
     () =>
       window.__sucesos?.some(
@@ -186,30 +226,24 @@ test('recorridos paso a paso, filtro por tipo de relación y canal de lectura', 
   await expect(page.locator('.ficha[data-pieza="l2"]')).toHaveAttribute('data-elegida', '');
 });
 
-test('en móvil la hoja inferior no tapa la pieza elegida ni sale de la ventana', async ({ page }) => {
+test('en un móvil se ven a la vez la pieza y el principio de su texto', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await abrirLamina(page);
   await page
-    .locator('svg.dibujo [data-pieza="direccion"] > .forma--de-pieza')
+    .locator('svg.dibujo [data-pieza="l1d"] > .forma--de-pieza')
     .first()
     .click({ position: { x: 20, y: 20 } });
-  await page.waitForTimeout(250);
-  const cajas = await page.evaluate(() => {
-    const hoja = document.querySelector('.lamina__leyenda')?.getBoundingClientRect();
-    const pieza = document.querySelector('svg.dibujo [data-pieza="direccion"]')?.getBoundingClientRect();
-    return { hoja, pieza, vh: window.innerHeight, vw: window.innerWidth };
-  });
-  expect(cajas.hoja).toBeDefined();
-  expect(cajas.pieza).toBeDefined();
-  if (cajas.hoja !== undefined && cajas.pieza !== undefined) {
-    expect(cajas.hoja.left).toBeGreaterThanOrEqual(-1);
-    expect(cajas.hoja.right).toBeLessThanOrEqual(cajas.vw + 1);
-    expect(cajas.hoja.bottom).toBeLessThanOrEqual(cajas.vh + 1);
-    expect(cajas.pieza.bottom).toBeLessThanOrEqual(cajas.hoja.top + 1);
-  }
+  const altos = (): Promise<readonly number[]> =>
+    page.evaluate(() =>
+      ['svg.dibujo [data-pieza="l1d"]', '.ficha[data-elegida] .ficha__que-es'].map(
+        (selector) => document.querySelector(selector)?.getBoundingClientRect().top ?? -1,
+      ),
+    );
+  await expect.poll(async () => (await altos()).every((alto) => alto >= 0 && alto < 844)).toBe(true);
 });
 
-test('sin JavaScript y en impresión la leyenda completa es visible y legible', async ({ browser }) => {
+test('sin JavaScript y en papel se lee entera', async ({ browser }) => {
   const contexto = await browser.newContext({
     javaScriptEnabled: false,
     viewport: { width: 1024, height: 900 },
@@ -221,7 +255,7 @@ test('sin JavaScript y en impresión la leyenda completa es visible y legible', 
   await expect(pagina.locator('.ficha[data-pieza="microetiqueta"] .ficha__que-es')).toBeVisible();
 
   await pagina.emulateMedia({ media: 'print' });
-  await expect(pagina.locator('.lamina__mandos')).toBeHidden();
+  await expect(pagina.locator('.hilo__texto').first()).toBeVisible();
   await expect(pagina.locator('svg.dibujo')).toBeVisible();
   await contexto.close();
 });
@@ -236,20 +270,18 @@ test('el mismo controlador <anatomia-viva> funciona sobre código coloreado y so
   const plantilla = (id: string, dibujoHtml: string): string => `
     <anatomia-viva data-lamina="${id}" data-modo="incrustada">
       <figure class="lamina" data-lamina="${id}">
-        <div class="lamina__mesa">
-          <div class="lamina__mandos"><button type="button" class="lamina__boton" data-mando="reponer" hidden>Reponer</button></div>
+        <div class="lamina__plancha">
           <div class="lamina__dibujo">${dibujoHtml}</div>
-          <p class="lamina__estado" aria-live="polite"></p>
+          <p class="lamina__estado"><span aria-live="polite"></span> <button type="button" data-mando="reponer" hidden>Devolver</button></p>
         </div>
-        <section class="lamina__leyenda">
-          <ol class="leyenda">
+          <ol class="lamina__piezas">
             <li class="ficha" data-pieza="tipo" data-padre="" data-numero="1">
               <h3 class="ficha__titulo"><span class="ficha__numero">1</span> <span class="ficha__nombre">Tipo base</span></h3>
               <div class="ficha__cuerpo">
                 <p class="ficha__que-es">El tipo al que apunta.</p>
                 <p class="ficha__por-que">Sin él no hay tamaño de paso.</p>
                 <ul><li class="vinculo-en-ficha" data-relacion="0" data-tipo="necesita" data-desde="nombre" data-hacia="tipo"><span class="vinculo-en-ficha__explicacion">El nombre necesita el tipo.</span></li></ul>
-                <button type="button" class="lamina__boton" data-mando="quitar" data-pieza-del-mando="tipo">¿Y si no estuviera?</button>
+                <button type="button" data-mando="quitar" data-pieza-del-mando="tipo">Si faltara.</button>
                 <p class="ficha__consecuencia" hidden></p>
                 <span class="ficha__clase" data-categoria="norma">Norma</span>
               </div>
@@ -259,13 +291,12 @@ test('el mismo controlador <anatomia-viva> funciona sobre código coloreado y so
               <div class="ficha__cuerpo">
                 <p class="ficha__que-es">El nombre de la variable.</p>
                 <p class="ficha__por-que">Permite referirse al objeto.</p>
-                <button type="button" class="lamina__boton" data-mando="quitar" data-pieza-del-mando="nombre">¿Y si no estuviera?</button>
+                <button type="button" data-mando="quitar" data-pieza-del-mando="nombre">Si faltara.</button>
                 <p class="ficha__consecuencia" hidden></p>
                 <span class="ficha__clase" data-categoria="norma">Norma</span>
               </div>
             </li>
           </ol>
-        </section>
       </figure>
     </anatomia-viva>`;
 
@@ -297,9 +328,10 @@ test('el mismo controlador <anatomia-viva> funciona sobre código coloreado y so
 test('un vínculo se toca: el primer clic cuenta qué une y el segundo lleva al otro lado', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
-  await page.locator('.ficha[data-pieza="l2"] .ficha__titulo').click();
+  await elegir(page, 'l2');
   const linea = page.locator('svg.dibujo .vinculo[data-encendida] .vinculo__linea').first();
   const caja = await linea.boundingBox();
   if (caja === null) throw new Error('No se ve ningún vínculo');
@@ -314,7 +346,7 @@ test('un vínculo se toca: el primer clic cuenta qué une y el segundo lleva al 
 test('señalar una relación en la ficha enciende su línea', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await abrirLamina(page);
-  await page.locator('.ficha[data-pieza="l2"] .ficha__titulo').click();
+  await elegir(page, 'l2');
   await page.locator('.ficha[data-pieza="l2"] .vinculo-en-ficha').first().hover();
   await expect(page.locator('svg.dibujo .vinculo[data-tocada]')).toHaveCount(1);
   await page.locator('.lamina__titulo').hover();
@@ -335,7 +367,7 @@ test.describe('con un lienzo que releva al dibujo de la página', () => {
     });
 
   test('el lector no pierde lo que tenía delante, y al imprimir vuelve la estampa', async ({ page }) => {
-    await page.locator('.ficha[data-pieza="l1d"] .ficha__titulo').click();
+    await elegir(page, 'l1d');
     await page.locator('.ficha[data-pieza="l1d"] [data-mando="abrir"]').click();
     await relevar(page);
     await expect(page.locator('.ficha[data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
@@ -371,14 +403,16 @@ test.describe('con un lienzo que releva al dibujo de la página', () => {
 
   test('acercarse con la rueda entra en la pieza y deja abierta la ficha que se lee', async ({ page }) => {
     await relevar(page);
-    await page.locator('.ficha[data-pieza="l2"] .ficha__titulo').click();
+    await elegir(page, 'l2');
     const l1d = await page.locator('[data-toca="l1d"]').boundingBox();
     if (l1d === null) throw new Error('La L1 no tiene botón');
     await page.mouse.move(l1d.x + l1d.width / 2, l1d.y + l1d.height / 2);
     await page.keyboard.down('Control');
     await page.mouse.wheel(0, -60);
     await page.keyboard.up('Control');
-    await expect(page.locator('[data-mando="salir"]')).toBeVisible();
+    // Lo que ahora se puede tocar está dentro de la L1.
+    await expect(page.locator('[data-toca="l1d"]')).toHaveCount(0);
+    await expect(page.locator('[data-toca="datos"]')).toHaveCount(1);
     await expect(page.locator('.ficha[data-pieza="l2"]')).toHaveAttribute('data-elegida', '');
   });
 
@@ -391,7 +425,7 @@ test.describe('con un lienzo que releva al dibujo de la página', () => {
       });
     });
     expect(fallos).toEqual(['Sin WebGL']);
-    await page.locator('.ficha[data-pieza="l1d"] .ficha__titulo').click();
+    await elegir(page, 'l1d');
     await expect(page.locator('svg.dibujo [data-pieza="l1d"]')).toHaveAttribute('data-elegida', '');
   });
 });
@@ -402,7 +436,7 @@ test('en un móvil, al entrar en una pieza ancha no quedan nombres cortados por 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 900 });
   await abrirLamina(page);
-  await page.locator('.ficha[data-pieza="conjunto"] .ficha__titulo').click();
+  await elegir(page, 'conjunto');
   await page.locator('.ficha[data-pieza="conjunto"] [data-mando="abrir"]').click();
   const cortados = (): Promise<readonly string[]> =>
     page.evaluate(() => {

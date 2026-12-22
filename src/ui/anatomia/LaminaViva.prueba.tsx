@@ -5,7 +5,7 @@ import { componerPorId } from './registro.ts';
 import { LaminaViva } from './LaminaViva.tsx';
 
 describe('LaminaViva en HTML estático', () => {
-  it('dibuja en modo página con <h1>, anclas directas, mandos, leyenda y recorridos', () => {
+  it('dibuja en modo página con <h1>, anclas directas, las piezas y los hilos', () => {
     const { compuesta, problemas } = componerPorId('lam-linea-de-cache');
     expect(problemas).toEqual([]);
     expect(compuesta.estampa?.anchoMinimo).toBeGreaterThan(0);
@@ -21,7 +21,8 @@ describe('LaminaViva en HTML estático', () => {
     expect(html).toContain('<h1 class="lamina__titulo"');
     expect(html).toContain('id="indice"');
     expect(html).toContain('data-mando="quitar"');
-    expect(html).toContain('¿Y si no estuviera?');
+    expect(html).toContain('>Si faltara.</button> La L1 tendría que comparar');
+    expect(html).toContain('<span class="hilo__texto">Una coincide: se lee solo esa vía.</span>');
     expect(html).toContain('Qué deja fuera');
     expect(html).toContain('Una carga que encuentra su línea');
   });
@@ -42,7 +43,7 @@ describe('LaminaViva en HTML estático', () => {
     expect(html).toContain('href="/estratos/biblioteca/amd-2023-sog-zen4-57647/"');
   });
 
-  it('sin dibujo enseña la leyenda: entera en su página, plegada dentro de un capítulo', () => {
+  it('sin dibujo enseña el texto de las piezas: entero en su página, plegado dentro de un capítulo', () => {
     const { compuesta } = componerPorId('lam-linea-de-cache');
     const [enPagina, incrustada] = (['pagina', 'incrustada'] as const).map((modo) =>
       renderToStaticMarkup(
@@ -57,7 +58,6 @@ describe('LaminaViva en HTML estático', () => {
     for (const html of [enPagina, incrustada]) {
       expect(html).toContain('Esta lámina todavía no está dibujada.');
       expect(html).toContain('Una carga que encuentra su línea');
-      expect(html).not.toContain('data-mando="recorrer"');
       expect(html).not.toContain('class="lamina__dibujo"');
     }
     expect(enPagina).not.toContain('<details');
@@ -88,5 +88,18 @@ describe('LaminaViva en HTML estático', () => {
     expect(html).toContain('16.384 líneas × 64 bytes');
     expect(html).toContain('data-regla="bits de la dirección" data-desde="0" data-hasta="0x3f"');
     expect(html).toContain('<dt>Bits de la dirección</dt><dd class="cifra__valor">0 a 0x3f</dd>');
+  });
+
+  it('dice dentro de qué está cada pieza y todo lo que le puede pasar', () => {
+    const { compuesta, problemas } = componerPorId('lam-nucleo-moderno');
+    expect(problemas).toEqual([]);
+    const html = renderToStaticMarkup(
+      createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map() }),
+    );
+    const ficha = html.slice(html.indexOf('id="entrada-de-operaciones"'));
+    expect(ficha.slice(0, ficha.indexOf('</p>'))).toMatch(
+      /href="#busqueda".*Búsqueda y decodificación.*href="#cache-de-operaciones".*Caché de operaciones/u,
+    );
+    expect(html).toContain('<dt>Está llena</dt><dd>El despacho se para.');
   });
 });

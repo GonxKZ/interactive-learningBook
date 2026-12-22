@@ -277,6 +277,23 @@ describe('<Predice>', () => {
     ]);
   });
 
+  it('si el programa no escribió nada, lo dice', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    const piezas = [opcion('a', { salida: 'x' }), opcion('b', { salida: 'y' }), respuesta];
+    comprobarPrediccion(alcance, {
+      id: 'p',
+      ejemplo: 'prueba/eco',
+      paso: 'ejecutar',
+      piezas,
+      sobra: '',
+      aciertos: [false, false],
+      salida: '',
+    });
+    expect(problemas(alcance)).toEqual([
+      '<Predice id="p">: ninguna opción acierta. Esperan «x», «y», y el paso «ejecutar» de «prueba/eco» no escribió nada. Se esperaba en una opción una salida copiada de lo que escribe el programa.',
+    ]);
+  });
+
   it('una salida sin programa, o un programa sin paso, no se pueden comprobar', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('a', { salida: 'x', correcta: true }), opcion('b'), respuesta];
@@ -306,6 +323,25 @@ describe('la salida guardada de un paso', () => {
 
   it('se lee de los resultados guardados', async () => {
     expect(await salidaDelPaso(conEvidencia(), 'prueba/eco', 'ejecutar')).toBe('saldo 70\nintentos 98\n');
+  });
+
+  it.each([
+    ['', '74 fallos\n', '74 fallos\n'],
+    ['saldo 70\n', '74 fallos\n', 'saldo 70\n74 fallos\n'],
+    ['saldo 70', '74 fallos\n', 'saldo 70\n74 fallos\n'],
+    ['saldo 70', '', 'saldo 70'],
+  ])('con %j por la salida y %j por la de errores, cuentan las dos', async (salida, errores, juntas) => {
+    const eco = await evidenciaDePrueba.ejemplo('prueba/eco');
+    const pasos = eco.resultado.pasos.map((paso) => ({ ...paso, salida, errores }));
+    const alcance = abrirAlcance({}, '/libro/prueba/', {
+      libro: libroDePrueba,
+      capitulo: 'ambito-y-vida',
+      evidencia: {
+        ...evidenciaDePrueba,
+        ejemplo: () => Promise.resolve({ ...eco, resultado: { ...eco.resultado, pasos } }),
+      },
+    });
+    expect(await salidaDelPaso(alcance, 'prueba/eco', 'ejecutar')).toBe(juntas);
   });
 
   it('un paso que no existe se señala con el más parecido', async () => {

@@ -171,7 +171,7 @@ El intento se descuenta, pero del otro `intentos`.
 </Predice>
 ```
 
-Acierta la opción cuya `salida` aparece en lo que el programa escribió. Si aparecen dos o no aparece ninguna, la construcción se detiene. Cuando no hay un programa detrás, la buena se marca con `correcta`.
+Acierta la opción cuya `salida` aparece en lo que el programa escribió, por la salida normal o por la de errores. Si aparecen dos o no aparece ninguna, la construcción se detiene. Cuando no hay un programa detrás, la buena se marca con `correcta`.
 
 ### Predicciones que no se destripan
 

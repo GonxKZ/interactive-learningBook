@@ -361,7 +361,7 @@ export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): v
         opcion.salida === undefined ? [] : [`«${muestra(opcion.salida)}»`],
       );
       anotar(
-        `ninguna opción acierta. Esperan ${esperadas.join(', ')}, y el paso «${paso}» de «${ejemplo}» escribió ${salida === null || salida === '' ? 'nada' : `«${muestra(salida)}»`}`,
+        `ninguna opción acierta. Esperan ${esperadas.join(', ')}, y el paso «${paso}» de «${ejemplo}» ${salida === null || salida === '' ? 'no escribió nada' : `escribió «${muestra(salida)}»`}`,
         'Se esperaba en una opción una salida copiada de lo que escribe el programa.',
       );
     } else {
@@ -371,8 +371,9 @@ export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): v
 }
 
 /**
- * Lo que escribió un paso de un ejemplo, según los resultados guardados. Sin resultados en la página,
- * `null`: no se sabe, y no es un error. Un ejemplo o un paso que no existen, sí.
+ * Lo que escribió un paso de un ejemplo, según los resultados guardados: la salida normal y detrás la de
+ * errores, que es por donde hablan los detectores de memoria. Son las dos que enseña `<Salida>`. Sin
+ * resultados en la página, `null`: no se sabe, y no es un error. Un ejemplo o un paso que no existen, sí.
  */
 export async function salidaDelPaso(
   alcance: Alcance,
@@ -405,7 +406,10 @@ export async function salidaDelPaso(
     );
     return null;
   }
-  return resultado.salida;
+  const { salida, errores } = resultado;
+  // Si la primera no acaba en salto, su última línea y la que sigue se leerían como una sola.
+  const juntas = salida === '' || errores === '' || salida.endsWith('\n');
+  return juntas ? salida + errores : `${salida}\n${errores}`;
 }
 
 /** `<Comparativa>`: rodea una tabla, solo una y nada más. */

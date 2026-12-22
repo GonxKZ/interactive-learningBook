@@ -58,13 +58,17 @@ export function hexadecimal(patron: bigint, anchura: number): string {
     .toString(16)
     .toUpperCase()
     .padStart(anchura / 4, '0');
-  return `0x${anchura < 32 ? digitos : digitos.replace(/(?<=.)(?=(?:.{4})+$)/gu, ' ')}`;
+  return `0x${digitos.replace(/(?<=.)(?=(?:.{4})+$)/gu, ' ')}`;
 }
 
-/** «2.147.483.648», «−5»: millares con punto y el signo menos tipográfico, como en el texto del libro. */
+/**
+ * «65 536», «4096», «−5»: desde cinco cifras, de tres en tres con un espacio fino que no se parte, y el signo
+ * menos tipográfico. Es como se escriben los números en el texto del libro.
+ */
 export function decimal(valor: bigint): string {
-  const cifras = (valor < 0n ? -valor : valor).toString().replace(/(?<=\d)(?=(?:\d{3})+$)/gu, '.');
-  return valor < 0n ? `−${cifras}` : cifras;
+  const cifras = (valor < 0n ? -valor : valor).toString();
+  const escrito = cifras.length < 5 ? cifras : cifras.replace(/(?<=\d)(?=(?:\d{3})+$)/gu, '\u202F');
+  return valor < 0n ? `−${escrito}` : escrito;
 }
 
 const SUPERINDICES = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'] as const;
@@ -75,21 +79,22 @@ export function potenciaDeDos(exponente: number): string {
   return `2${exponente < 0 ? '⁻' : ''}${cifras}`;
 }
 
-const DECIMAL_CON_PUNTOS = /^\d{1,3}(?:\.\d{3})+$/u;
+const CON_MILLARES = /^\d{1,3}([. \u00A0\u202F])\d{3}(?:\1\d{3})*$/u;
 const DECIMAL = /^\d+(?:_\d+)*$/u;
 const HEXADECIMAL = /^0x[0-9a-f]+(?:[ _][0-9a-f]+)*$/iu;
 const BINARIO = /^0b[01]+(?:[ _][01]+)*$/iu;
 
 /**
- * Un entero escrito por el lector: en decimal (con millares separados por puntos o guiones bajos), en
- * hexadecimal con `0x` o en binario con `0b`, con un signo delante si quiere. `null` si no es un entero.
+ * Un entero escrito por el lector: en decimal (con los millares separados por espacios, puntos o guiones
+ * bajos), en hexadecimal con `0x` o en binario con `0b`, con un signo delante si quiere. `null` si no es un
+ * entero.
  */
 export function leerLiteral(texto: string): bigint | null {
   const limpio = texto.trim();
   const negativo = limpio.startsWith('-') || limpio.startsWith('−');
   const cuerpo = negativo || limpio.startsWith('+') ? limpio.slice(1) : limpio;
   let valor: bigint;
-  if (DECIMAL_CON_PUNTOS.test(cuerpo)) valor = BigInt(cuerpo.replaceAll('.', ''));
+  if (CON_MILLARES.test(cuerpo)) valor = BigInt(cuerpo.replace(/\D/gu, ''));
   else if (DECIMAL.test(cuerpo)) valor = BigInt(cuerpo.replaceAll('_', ''));
   else if (HEXADECIMAL.test(cuerpo) || BINARIO.test(cuerpo)) valor = BigInt(cuerpo.replace(/[ _]/gu, ''));
   else return null;

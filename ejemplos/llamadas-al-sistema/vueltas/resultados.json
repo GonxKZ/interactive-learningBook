@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-al-sistema/vueltas",
+  "huella": "87d6f3fe39c933a733335762f442a558ecb2198be7d9a1ba248825a325ca988d",
+  "huellas": {
+    "manifiesto": "7191ee90f51c7868d570435a0b0fcbbc8525ec457c2e6660737cf9ac5f4b515a",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "20c22e239aa9ca094f30892717d0c472294f3d90d5c858c5815aa461788b47f2"
+      },
+      {
+        "nombre": "vueltas.s",
+        "huella": "f09c61faf81d0cc704ce0dedba2448416d8c85cf6f7fb480e71e13a5268de240"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:36:35.884Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O1 vueltas.c vueltas.s -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 / 0: SIGFPE, código 1, vuelta a +0\nINT_MIN / -1: SIGFPE, código 1, vuelta a +0\n1.0 / 0.0: sigue, y da inf\nint3: SIGTRAP, código 128, vuelta a +1\nud2: SIGILL, código 2, vuelta a +0\nhlt: SIGSEGV, código 128, vuelta a +0\nleer la dirección 0: SIGSEGV, código 1, vuelta a +0, dirección 0\nescribir en el propio código: SIGSEGV, código 2, vuelta a +0, dirección que existe\nleer 0x8000000000000000: SIGSEGV, código 128, vuelta a +0\nescribir en una página nueva: sigue, excepciones: 1\nvolver a escribir en ella: sigue, excepciones: 0\nsyscall: sigue, vuelta a +2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -7,6 +7,7 @@
  * con un aviso.
  */
 import { alcanceDe } from '../editorial/alcance.ts';
+import EnObras from '../texto/EnObras.astro';
 import dibujoCss from '../dibujo/dibujo.css?inline';
 import laminaCss from './lamina.css?inline';
 import { LaminaViva } from './LaminaViva.tsx';
@@ -45,11 +46,7 @@ const estilos = compuesta?.estampa?.estilos ?? '';
 {primeraEnPagina && <style is:inline set:html={estilosBase}></style>}
 {estilos !== '' && <style is:inline set:html={estilos}></style>}
 {compuesta === null ? (
-  <figure class="lamina" data-lamina={id} data-en-obras>
-    <p class="lamina__sin-dibujo">
-      Aquí va la lámina <code>{id}</code>, que se está haciendo.
-    </p>
-  </figure>
+  <EnObras frase="Aquí irá una lámina que todavía se está dibujando." data-lamina={id} />
 ) : (
   <>
     <anatomia-viva

@@ -1,10 +1,41 @@
 ---
+/**
+ * Un programa grabado con el depurador, para verlo funcionar por dentro. Ver docs/guias/componentes/evidencia.md
+ *
+ *   <Ejecucion id="ambito-y-vida/recursion" />
+ */
+import { anclaDe } from '#aplicacion/direcciones.ts';
+import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import { evidenciaSiEntregada } from './almacen.ts';
+import { idDeEjemplo } from './codigo/preparar.ts';
+import { prepararEjecucion } from './ejecucion/preparar.ts';
+import VistaDeEjecucion from './ejecucion/VistaDeEjecucion.astro';
+import { reclamarAncla } from './pagina.ts';
+
 interface Props {
   id: string;
+  /** Primer y último instante que se enseñan, desde 1. Por omisión, la ejecución entera. */
   desde?: number;
   hasta?: number;
+  /** Solo para la galería: evidencia de prueba en lugar de la del libro. */
+  evidencia?: Evidencia;
 }
-const { id, desde, hasta } = Astro.props;
+const { evidencia, id, desde, hasta } = Astro.props;
+const fuente = evidencia ?? evidenciaSiEntregada();
+const pagina = Astro.locals;
+const ancla = anclaDe(`ejemplo:${idDeEjemplo(id)}`) ?? '';
+const conAncla = reclamarAncla(pagina, ancla);
+const conHoja = reclamarAncla(pagina, 'hoja-de-ejecucion');
+const ejecucion = fuente === null ? null : await prepararEjecucion(fuente, { id, desde, hasta });
 ---
 
-<figure data-ejecucion={id} data-desde={desde} data-hasta={hasta}></figure>
+{ejecucion === null ? (
+  <figure data-ejecucion={id} data-desde={desde} data-hasta={hasta} />
+) : (
+  <VistaDeEjecucion
+    ejecucion={ejecucion}
+    nombre={id}
+    ancla={conAncla ? ancla : undefined}
+    conHoja={conHoja}
+  />
+)}

@@ -1,0 +1,177 @@
+/**
+ * El HTML de la mesa. Lo escribe igual el servidor, para la página impresa, y el navegador, al moverla: por eso
+ * el primer fotograma y la página son el mismo dibujo.
+ *
+ * Aquí no hay ni un color ni un trazo: cada cosa lleva su sitio en variables (`--x` en bytes, `--y` en cuartos de
+ * rem) y su clase, y `ejecucion.css` decide cómo se ve.
+ */
+import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import { escapar } from '../codigo/html.ts';
+import type { Caja, Hoja, Impreso, Letrero } from './escena.ts';
+import { hebraDe } from './hebra.ts';
+import type { Punto } from './hebra.ts';
+import { destinoDe, esPuntero, nombrar } from './memoria.ts';
+import type { Memoria } from './memoria.ts';
+import { caracterDe } from './movimiento.ts';
+import type { HiloEnEscena } from './movimiento.ts';
+
+const redondo = (valor: number): number => Math.round(valor * 100) / 100;
+
+export const cajaEn = ({ x, y, ancho, alto }: Caja): string =>
+  `--x:${redondo(x)};--y:${redondo(y)};--an:${redondo(ancho)};--al:${redondo(alto)}`;
+
+/** GDB escribe un `char` con su número y su letra. */
+const sinNumero = (valor: string): string => valor.replace(/^-?\d+ ('.*')$/u, '$1');
+
+/** Lo que se lee en la casilla de un dato: su valor o, en un puntero, si señala algo. */
+export function valorVisible(dato: DatoEnMemoria): string {
+  if (dato.estado === 'sin-inicializar') return '?';
+  if (!esPuntero(dato)) return sinNumero(dato.valor);
+  return dato.apuntaA === null ? 'nulo' : '';
+}
+
+/** Lo que oye quien no ve la casilla: «total, int, vale 12». */
+export function decirDato(memoria: Memoria, dato: DatoEnMemoria, nombre: string): string {
+  const tipo = dato.tipo === '' ? '' : `, ${dato.tipo}`;
+  if (dato.estado === 'sin-inicializar') return `${nombre}${tipo}, sin valor todavía`;
+  if (dato.apuntaA !== null) {
+    const hay = destinoDe(memoria, dato.apuntaA) !== null;
+    return `${nombre}${tipo}, ${hay ? `apunta a ${aTextoPlano(nombrar(memoria, dato.apuntaA), (termino) => termino)}` : 'apunta a algo que ya no existe'}`;
+  }
+  return `${nombre}${tipo}, ${esPuntero(dato) ? 'en nulo' : `vale ${sinNumero(dato.valor)}`}`;
+}
+
+function casillaHtml(memoria: Memoria, impreso: Extract<Impreso, { clase: 'casilla' }>): string {
+  const { dato, nombre, byte, caja } = impreso;
+  // Un texto se reparte por filas: cada una enseña sus letras y la primera responde por todas.
+  const { representacion } = dato;
+  const trozo =
+    representacion !== null && dato.partes.length === 0 && dato.tipo.endsWith(']')
+      ? Array.from({ length: caja.ancho }, (_, i) =>
+          caracterDe(Number.parseInt(representacion.slice((byte + i) * 2, (byte + i) * 2 + 2), 16)),
+        )
+      : null;
+  const valor =
+    trozo === null
+      ? `<span class="ej-valor">${byte === 0 ? escapar(valorVisible(dato)) : ''}</span>`
+      : `<span class="ej-letras">${trozo.map((letra) => `<span>${escapar(letra)}</span>`).join('')}</span>`;
+  const clases = [
+    'ej-casilla',
+    ...(esPuntero(dato) ? ['es-puntero'] : []),
+    ...(trozo === null ? [] : ['es-texto']),
+  ];
+  const atributos = `class="${clases.join(' ')}" data-dato="${escapar(dato.id)}" data-byte="${byte}" data-estado="${dato.estado}" style="${cajaEn(caja)}"`;
+  if (byte > 0) return `<span ${atributos} aria-hidden="true">${valor}</span>`;
+  const rotulo = trozo === null && caja.ancho >= 3 ? `<span class="ej-nombre">${escapar(nombre)}</span>` : '';
+  return `<button type="button" tabindex="-1" ${atributos} aria-label="${escapar(decirDato(memoria, dato, nombre))}">${rotulo}${valor}</button>`;
+}
+
+const plural = (cuantos: number, uno: string, varios: string): string =>
+  `${cuantos} ${cuantos === 1 ? uno : varios}`;
+
+function impresoHtml(memoria: Memoria, impreso: Impreso): string {
+  const suelto = (clase: string, texto: string): string =>
+    `<span class="${clase}" style="${cajaEn(impreso.caja)}">${escapar(texto)}</span>`;
+  switch (impreso.clase) {
+    case 'casilla':
+      return casillaHtml(memoria, impreso);
+    case 'rotulo':
+      return suelto('ej-rotulo', impreso.dato.nombre);
+    case 'relleno':
+      return `<span class="ej-relleno" style="${cajaEn(impreso.caja)}" aria-hidden="true"></span>`;
+    case 'hueco':
+      return suelto('ej-hueco', plural(impreso.bytes, 'byte sin nombre', 'bytes sin nombre'));
+    case 'guardados':
+      return suelto(
+        'ej-guardados',
+        impreso.vuelveA === null
+          ? 'por dónde volver'
+          : `vuelve a ${impreso.vuelveA.funcion}, línea ${impreso.vuelveA.linea}`,
+      );
+    case 'resto':
+      return suelto('ej-resto', `y ${impreso.cuantos} más ${impreso.lugar === 'antes' ? 'arriba' : 'abajo'}`);
+  }
+}
+
+/** Lo que se lee en la pestaña de una hoja, y lo que la nombra para quien no la ve. */
+function pestanaDe({ que }: Hoja): { readonly titulo: string; readonly nota: string; readonly dice: string } {
+  switch (que.clase) {
+    case 'marco':
+      return {
+        titulo: que.marco.funcion,
+        nota: que.activo ? '' : `espera en la ${que.marco.linea}`,
+        dice: `Función ${que.marco.funcion}${que.activo ? ', en curso' : `, espera en la línea ${que.marco.linea}`}`,
+      };
+    case 'bloque':
+      return {
+        titulo: `bloque ${que.numero}`,
+        nota: que.libre ? 'libre' : plural(que.bytes, 'byte', 'bytes'),
+        dice: `Bloque ${que.numero}, ${plural(que.bytes, 'byte', 'bytes')}${que.libre ? ', ya libre' : ''}`,
+      };
+    case 'region':
+      return { titulo: que.nombre, nota: que.queGuarda, dice: `${que.nombre}, ${que.queGuarda}` };
+    case 'devuelto':
+      return { titulo: 'devuelve', nota: que.funcion, dice: `Lo que devuelve ${que.funcion}: ${que.valor}` };
+  }
+}
+
+/** Todo lo que hay impreso en una hoja. Su sitio en la mesa se pone aparte: es lo que se mueve. */
+export function contenidoDeHoja(memoria: Memoria, hoja: Hoja): string {
+  const { titulo, nota } = pestanaDe(hoja);
+  if (hoja.detalle === 'canto') return '';
+  const cabecera = `<p class="ej-pestana" aria-hidden="true"><b>${escapar(titulo)}</b>${nota === '' ? '' : `<span>${escapar(nota)}</span>`}</p>`;
+  if (hoja.que.clase === 'devuelto') {
+    const valor = hoja.que.apuntaA === null ? sinNumero(hoja.que.valor) : 'una dirección';
+    return `${cabecera}<p class="ej-devuelto">${escapar(valor)}</p>`;
+  }
+  const resumen =
+    hoja.detalle === 'cerrada' && hoja.que.clase === 'marco'
+      ? `<p class="ej-resumen">${escapar(hoja.que.resumen)}</p>`
+      : '';
+  return `${cabecera}${resumen}${hoja.impresos.map((impreso) => impresoHtml(memoria, impreso)).join('')}`;
+}
+
+export function atributosDeHoja(hoja: Hoja): Readonly<Record<string, string>> {
+  const { que } = hoja;
+  return {
+    'data-que': que.clase,
+    'data-detalle': hoja.detalle,
+    ...(que.clase === 'marco' && que.activo ? { 'data-activa': '' } : {}),
+    ...(que.clase === 'bloque' && que.libre ? { 'data-libre': '' } : {}),
+    'aria-label': pestanaDe(hoja).dice,
+  };
+}
+
+export function hojaHtml(memoria: Memoria, hoja: Hoja): string {
+  const atributos = Object.entries(atributosDeHoja(hoja))
+    .map(([nombre, valor]) => `${nombre}="${escapar(valor)}"`)
+    .join(' ');
+  return `<div class="ej-hoja" role="group" data-hoja="${escapar(hoja.id)}" ${atributos} style="${cajaEn(hoja.caja)}">${contenidoDeHoja(memoria, hoja)}</div>`;
+}
+
+export const letreroHtml = ({ id, clase, texto, caja }: Letrero): string =>
+  `<p class="ej-letrero" data-letrero="${escapar(id)}" data-clase="${clase}" style="${cajaEn(caja)}">${escapar(texto)}</p>`;
+
+/** Un hilo impreso: con el papel en la página, la mesa mide lo que mide. */
+export function hiloHtml(hilo: HiloEnEscena): string {
+  const { d, nudo, cabo } = hebraDe(hilo, (x, y) => ({ x, y, escala: 1 }), { byte: 1, cuarto: 1 });
+  const punto = ([x, y]: Punto): string => `M${x.toFixed(3)} ${y.toFixed(3)}h0`;
+  return (
+    `<g class="ej-hilo" data-hilo="${escapar(hilo.id)}"${hilo.suelto ? ' data-suelto' : ''}${hilo.cerca ? ' data-cerca' : ''}>` +
+    `<path class="ej-hebra" d="${d}"/><path class="ej-nudo" d="${punto(nudo)}"/><path class="ej-cabo" d="${punto(cabo)}"/></g>`
+  );
+}
+
+/** La memoria que nadie ha pedido todavía: debajo de cada letrero, hasta el siguiente o hasta el fondo. */
+export function sueloHtml(letreros: readonly Letrero[], fondo: number): string {
+  const zonas = letreros.filter(({ clase }) => clase === 'zona');
+  return zonas
+    .map(({ caja }) => {
+      const debajo = zonas.filter((otra) => otra.caja.x === caja.x && otra.caja.y > caja.y);
+      const y = caja.y + caja.alto;
+      const alto = Math.min(fondo, ...debajo.map((otra) => otra.caja.y)) - y;
+      return `<div class="ej-suelo" style="${cajaEn({ x: caja.x, y, ancho: caja.ancho, alto })}" aria-hidden="true"></div>`;
+    })
+    .join('');
+}

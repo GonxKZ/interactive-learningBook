@@ -61,6 +61,40 @@ Qué ve el lector:
 
 Los diagnósticos se reconocen por su forma en GCC, Clang, rustc, javac, nvcc, Python, la JVM, el enlazador, AddressSanitizer, UndefinedBehaviorSanitizer, ThreadSanitizer, LeakSanitizer y Valgrind. Lo que no se reconoce se enseña igual, como texto.
 
+## `<Ejecucion>`
+
+Un programa grabado con el depurador, para verlo funcionar por dentro: el listado, la memoria con cada dato en su sitio y al tamaño que ocupa, y lo que hace cada línea.
+
+```mdx
+<Ejecucion id="ambito-y-vida/recursion" />
+
+<Ejecucion id="estructuras/lista" desde={3} hasta={9} />
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | `capitulo/nombre`, el del ejemplo. Tiene que tener su `ejecucion.json` (`pnpm ejecuciones`). |
+| `desde`, `hasta` | Opcionales. Primer y último instante que se enseñan, contados desde 1. Por omisión, todos. |
+
+Qué puede hacer el lector:
+
+- Tocar una línea la ejecuta: el programa avanza hasta la próxima vez que pasa por ella. Si ya no vuelve a pasar, va a la primera.
+- Tirar del hilo del pie lleva el programa adelante y atrás, también a medio paso.
+- Tocar una casilla dice qué dato es, cuánto ocupa y qué línea escribió lo que tiene. Esa línea lleva a su paso.
+- Tocar un trozo de la salida lleva a la línea que lo escribió.
+- Tocar fuera, o la tecla Escape, posa otra vez el papel en la página.
+
+Cómo se lee la memoria:
+
+- Una hoja es una llamada, un bloque del montón o una zona de memoria fija. Cada fila son ocho bytes y cada casilla mide lo que ocupa su dato. Los bytes que no son de nadie llevan trama.
+- La pila crece hacia arriba, hacia las direcciones más bajas. Las llamadas que no caben se cierran y enseñan solo el canto.
+- Un puntero no enseña su dirección, que cambia en cada ejecución. Enseña un hilo hasta lo que señala. Si lo que señalaba ya no existe, el hilo es de puntos y acaba en un aro vacío.
+- «?» es un dato en el que nadie ha escrito todavía.
+
+La frase de cada paso la escribe `contar.ts` a partir de la grabación. No hay que redactarla, y no afirma de dónde sale un valor si la grabación no lo demuestra.
+
+Sin JavaScript se ven el listado y la memoria en el primer instante, y la lista con todos los pasos contados. Con movimiento reducido el papel no se levanta y cada paso aparece ya hecho.
+
 ## Colores
 
 Los colores del código son los de los bloques de código del texto: la hoja de la página los define con los nombres de Shiki (`--astro-code-foreground`, `--astro-code-background`, `--astro-code-token-keyword`…) y estos componentes solo los leen, con una clase por variable. Lo que añaden ellos sale de los tokens:

@@ -1,0 +1,14 @@
+---
+/** `<Ejecucion>` con programas grabados con GDB, del más corto al que más memoria mueve. */
+import { evidenciaDePrueba } from '../../../pruebas/visores/evidencia.ts';
+import Ejecucion from './Ejecucion.astro';
+
+const evidencia = evidenciaDePrueba();
+---
+
+<Ejecucion evidencia={evidencia} id="ejecuciones/marcos" />
+<Ejecucion evidencia={evidencia} id="ejecuciones/lista" />
+<Ejecucion evidencia={evidencia} id="ejecuciones/copia" />
+<Ejecucion evidencia={evidencia} id="ejecuciones/colgante" />
+<Ejecucion evidencia={evidencia} id="ejecuciones/recursion" />
+<Ejecucion evidencia={evidencia} id="ejecuciones/enredo" />

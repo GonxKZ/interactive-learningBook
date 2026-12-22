@@ -123,6 +123,8 @@ export interface HiloEnEscena {
   /** Doce números: x, y, z de cada punto. */
   readonly curva: readonly number[];
   readonly riel: number;
+  readonly arranque: number;
+  readonly sale: Hilo['sale'];
   /** De 0 a 1, cuánto hay tendido desde el puntero. */
   readonly tendido: number;
   readonly opacidad: number;
@@ -206,6 +208,9 @@ function mezclar(a: Postura, b: Postura, p: number): Postura {
 }
 
 const ARCO = { minimo: 3, porAltura: 0.16, maximo: 15 } as const;
+
+const enComun = ({ id, riel, arranque, sale, entra, suelto, cerca }: Hilo) =>
+  ({ id, riel, arranque, sale, entra, suelto, cerca }) as const;
 
 /** La curva de un hilo en reposo, atado a sus dos hojas. */
 function curvaDe(hilo: Hilo, { hojas }: Escena, paso: number): readonly number[] {
@@ -299,7 +304,7 @@ export class Pelicula {
         grueso: hoja.nivel === 0 ? 0 : paso,
       })),
       hilos: [...escena.hilos.values()].map((hilo) => ({
-        ...{ id: hilo.id, riel: hilo.riel, suelto: hilo.suelto, cerca: hilo.cerca, entra: hilo.entra },
+        ...enComun(hilo),
         curva: curvaDe(hilo, escena, paso),
         tendido: 1,
         opacidad: 1,
@@ -479,13 +484,6 @@ export class Pelicula {
     const { antes, despues, partitura, porId, nuevas, pasoAntes, pasoDespues, cambios } = paso;
     const colocadas = colocarse(avance(p, partitura.colocar));
     const lista: HiloEnEscena[] = [];
-    const comun = (hilo: Hilo) => ({
-      id: hilo.id,
-      riel: hilo.riel,
-      suelto: hilo.suelto,
-      cerca: hilo.cerca,
-      entra: hilo.entra,
-    });
     const alFinal = (escritura: Escritura): boolean =>
       nuevas.has(this.#contenedorDe(escritura.id)) || escritura.origen.clase === 'reserva';
 
@@ -506,7 +504,7 @@ export class Pelicula {
         const curva = final.map((valor, i) => entre(inicial[i] ?? valor, valor, parte));
         const suelto = parte < 0.5 ? previo.suelto : hilo.suelto;
         lista.push({
-          ...comun(hilo),
+          ...enComun(hilo),
           suelto,
           riel: entre(previo.riel, hilo.riel, parte),
           curva,
@@ -519,10 +517,10 @@ export class Pelicula {
       if (madre !== null) {
         // Copiar un puntero es atar otro cabo al mismo sitio: el hilo nuevo se separa del que ya había.
         const curva = final.map((valor, i) => entre(madre[i] ?? valor, valor, viajar(q)));
-        lista.push({ ...comun(hilo), curva, tendido: 1, opacidad: Math.min(1, q * 8) });
+        lista.push({ ...enComun(hilo), curva, tendido: 1, opacidad: Math.min(1, q * 8) });
         continue;
       }
-      lista.push({ ...comun(hilo), curva: final, tendido: viajar(q), opacidad: q > 0 ? 1 : 0 });
+      lista.push({ ...enComun(hilo), curva: final, tendido: viajar(q), opacidad: q > 0 ? 1 : 0 });
     }
     for (const hilo of antes.hilos.values()) {
       if (despues.hilos.has(hilo.id)) continue;
@@ -531,8 +529,8 @@ export class Pelicula {
       const q = avance(p, conSuHoja && cambios.marcosIdos.length > 0 ? partitura.irse : partitura.cambiar);
       lista.push(
         conSuHoja
-          ? { ...comun(hilo), curva, tendido: 1, opacidad: 1 - avance(q, [0, 0.5]) }
-          : { ...comun(hilo), curva, tendido: 1 - viajar(q), opacidad: 1 },
+          ? { ...enComun(hilo), curva, tendido: 1, opacidad: 1 - avance(q, [0, 0.5]) }
+          : { ...enComun(hilo), curva, tendido: 1 - viajar(q), opacidad: 1 },
       );
     }
     return lista;

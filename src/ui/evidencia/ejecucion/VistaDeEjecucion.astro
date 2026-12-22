@@ -1,0 +1,143 @@
+---
+/**
+ * Un programa funcionando, impreso: el listado, la memoria en su primer instante y, al pie, el hilo de lo que
+ * pasa con sus paradas. Con JavaScript se tira de él; sin él, cada paso se lee en una lista.
+ */
+import hojaDeEvidencia from '../evidencia.css?inline';
+import { lineaHtml } from '../codigo/html.ts';
+import { reclamarHoja } from '../pagina.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { Historia } from './cambios.ts';
+import { compartir } from './compartir.ts';
+import { Disposicion } from './escena.ts';
+import hojaDeEjecucion from './ejecucion.css?inline';
+import { Pelicula } from './movimiento.ts';
+import { hiloHtml, hojaHtml, letreroHtml, sueloHtml } from './pintar.ts';
+import { MESAS } from './mesas.ts';
+import type { EjecucionPreparada } from './preparar.ts';
+
+interface Props {
+  ejecucion: EjecucionPreparada;
+  nombre: string;
+  ancla?: string | undefined;
+  /** La primera de la página lleva la hoja de estilos. */
+  conHoja: boolean;
+}
+const { ejecucion, nombre, ancla, conHoja } = Astro.props;
+const { instantes, fuentes, listados, pasos } = ejecucion;
+const conEvidencia = reclamarHoja(Astro.locals);
+const historia = new Historia(instantes, fuentes);
+const memoria = historia.memoria(0);
+const mesas = (['ancha', 'estrecha'] as const).map((cual) => {
+  const disposicion = new Disposicion(historia, MESAS[cual]);
+  const escena = disposicion.escena(0);
+  const { hilos } = new Pelicula(historia, disposicion).fotograma(0);
+  return {
+    cual,
+    medidas: `--ancho:${disposicion.ancho};--alto:${disposicion.alto}`,
+    marco: `0 0 ${disposicion.ancho} ${disposicion.alto}`,
+    html: [
+      sueloHtml(escena.letreros, disposicion.alto),
+      ...escena.letreros.map(letreroHtml),
+      ...[...escena.hojas.values()].map((hoja) => hojaHtml(memoria, hoja)),
+    ].join(''),
+    hilos: hilos.map(hiloHtml).join(''),
+  };
+});
+const escribe = instantes.some(({ salida }) => salida !== '');
+/** Los blancos de delante: los renglones que siguen se meten un poco más que ellos. */
+const sangriaDe = (archivo: string, numero: number): number =>
+  /^ */u.exec(historia.textoDeLinea(archivo, numero))?.[0].length ?? 0;
+const [inicial] = instantes;
+const primera = inicial?.hilos[0].linea ?? null;
+const ultimo = instantes.length - 1;
+const lineasDePasos = pasos.map(({ linea, archivo }) => ({ linea, archivo }));
+const datos = JSON.stringify(
+  compartir({ instantes, fuentes: Object.fromEntries(fuentes), pasos: lineasDePasos }),
+).replaceAll('<', '\\u003c');
+---
+
+{conEvidencia && <style is:inline set:html={hojaDeEvidencia} />}
+{conHoja && <style is:inline set:html={hojaDeEjecucion} />}
+<es-ejecucion>
+  <figure
+    class="ejecucion"
+    id={ancla}
+    data-elemento={`ejemplo:${nombre}`}
+    aria-label={`${nombre.split('/').at(-1) ?? nombre}, paso a paso`}
+  >
+    <div class="ej-plana">
+      <div class="ej-programa">
+        {listados.map(({ archivo, digitos, lineas }, lugar) => (
+          <div class="ej-listado" data-archivo={archivo} data-digitos={digitos} hidden={lugar > 0}>
+            <p class="ej-archivo">{archivo}</p>
+            <pre class="ej-codigo"><code>{lineas.map((linea) => (
+              <span class="ej-linea" style={`--sangria:${sangriaDe(archivo, linea.numero)}`} data-linea={linea.numero} data-actual={lugar === 0 && linea.numero === primera ? '' : undefined} set:html={lineaHtml(linea)} />
+            ))}</code></pre>
+          </div>
+        ))}
+        <div class="ej-salida" hidden={!escribe}>
+          <p class="ej-salida-rotulo" data-rotulo-de-salida>
+            Todavía no ha escrito nada
+          </p>
+          <pre class="ej-salida-texto" data-salida></pre>
+        </div>
+      </div>
+      {mesas.map(({ cual, medidas, marco, html, hilos }) => (
+        <div class="ej-mesa" data-mesa={cual} style={medidas}>
+          <div class="ej-plano">
+            <Fragment set:html={html} />
+          </div>
+          <svg class="ej-hilos" viewBox={marco} preserveAspectRatio="none" aria-hidden="true">
+            <Fragment set:html={hilos} />
+          </svg>
+        </div>
+      ))}
+    </div>
+    <figcaption class="ej-pie">
+      <p class="ej-frase" data-frase aria-live="polite">
+        {primera === null
+          ? 'El programa está a punto de empezar.'
+          : `El programa está parado en la línea ${primera}, sin haberla ejecutado todavía.`}
+      </p>
+      <div class="ej-hilo-de-pasos" style={`--pasos:${ultimo}`}>
+        <input
+          type="range"
+          class="ej-tirador"
+          min="0"
+          max={ultimo}
+          step="1"
+          value="0"
+          aria-label="Paso del programa"
+          aria-valuetext={`Antes de empezar, de ${ultimo} pasos`}
+          data-tirador
+          disabled
+        />
+      </div>
+      <p class="ej-seguir">
+        <button type="button" class="ej-cita" data-atras hidden>
+          vuelve atrás
+        </button>
+        <button type="button" class="ej-cita" data-adelante hidden>
+          ejecuta la línea {primera}
+        </button>
+      </p>
+    </figcaption>
+    <details class="ej-pasos">
+      <summary>Los {ultimo} pasos, uno a uno</summary>
+      <ol>
+        {pasos.map(({ linea, frase }) => (
+          <li>
+            {linea !== null && <span class="ej-paso-linea">línea {linea}</span>}
+            <Marcado texto={frase} />
+          </li>
+        ))}
+      </ol>
+    </details>
+  </figure>
+  <script type="application/json" data-ejecucion is:inline set:html={datos} />
+</es-ejecucion>
+
+<script>
+  import './cliente.ts';
+</script>

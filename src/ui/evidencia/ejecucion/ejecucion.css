@@ -1,0 +1,630 @@
+/*
+ * Un programa funcionando, sobre la página. Arriba, la forma: dónde va cada cosa. Abajo, la tinta y el papel.
+ *
+ * La mesa mide lo ancho en bytes y lo alto en cuartos de rem. Cada pieza trae su sitio en `--x`, `--y`, `--an`
+ * y `--al` (pintar.ts); al levantarse, el navegador solo le cambia el `transform` y la sombra.
+ */
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————— */
+  es-ejecucion {
+    --asoma: min(var(--margen-pagina, 1rem), 2rem);
+
+    display: block;
+    margin-block: var(--e6);
+  }
+  .ejecucion {
+    position: relative;
+    /* El papel levantado asoma por los márgenes de la página, pero nunca la ensancha. */
+    margin: 0 calc(-1 * var(--asoma));
+    padding-inline: var(--asoma);
+    overflow-x: clip;
+    container: ejecucion / inline-size;
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .ejecucion p {
+    margin: 0;
+    text-indent: 0;
+    text-align: start;
+  }
+  .ejecucion button {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+  }
+  .ej-plana {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e5);
+  }
+  .ej-programa {
+    min-width: 0;
+  }
+  .ej-archivo,
+  .ej-salida-rotulo {
+    font: italic 1em / 1.4 var(--letra-prosa);
+  }
+  .ej-codigo,
+  .ej-salida-texto {
+    margin: 0;
+    font: var(--cuerpo-nota) / 1.7 var(--letra-codigo);
+    background: none;
+  }
+  .ej-codigo {
+    white-space: pre-wrap;
+  }
+  .ej-codigo code {
+    display: block;
+    font: inherit;
+    background: none;
+    padding: 0;
+  }
+  .ej-linea {
+    position: relative;
+    display: block;
+    /* Si no cabe, sigue debajo, un poco más adentro que donde empieza. */
+    --cuelga: calc((var(--sangria, 0) + 2) * 1ch);
+    padding-inline-start: calc(3.25em + var(--cuelga));
+    text-indent: calc(-1 * var(--cuelga));
+    overflow-wrap: anywhere;
+  }
+  .ej-linea .linea {
+    display: contents;
+  }
+  .ej-linea .linea::before {
+    content: none;
+  }
+  .ej-linea::before {
+    content: attr(data-linea);
+    position: absolute;
+    inset-inline-start: 0;
+    width: 2.25em;
+    text-align: end;
+    text-indent: 0;
+  }
+  .ej-linea[data-actual]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .ej-codigo code {
+    position: relative;
+    z-index: 0;
+  }
+  .ej-salida {
+    margin-block-start: var(--e4);
+    padding-inline-start: 3.25em;
+  }
+  .ej-salida-texto {
+    min-height: 1.7em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .ej-salida-texto button {
+    display: inline;
+    padding: 0;
+    font: inherit;
+    white-space: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .ej-mesa {
+    position: relative;
+    container-type: inline-size;
+    height: calc(var(--alto) * 0.25rem);
+    min-width: 0;
+  }
+  .ej-mesa[data-mesa='ancha'] {
+    display: none;
+  }
+  @container ejecucion (width >= 46rem) {
+    .ej-plana {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
+    }
+    .ej-mesa[data-mesa='ancha'] {
+      display: block;
+    }
+    .ej-mesa[data-mesa='estrecha'] {
+      display: none;
+    }
+  }
+  .ej-plano {
+    --byte: calc(100cqi / var(--ancho));
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 50%;
+    transform-style: preserve-3d;
+  }
+  .ej-hoja,
+  .ej-letrero,
+  .ej-suelo,
+  .ej-hoja > [style*='--x'] {
+    position: absolute;
+    box-sizing: border-box;
+    left: calc(var(--x) * var(--byte));
+    top: calc(var(--y) * 0.25rem);
+    width: calc(var(--an) * var(--byte));
+    height: calc(var(--al) * 0.25rem);
+  }
+  .ej-hoja {
+    transform-origin: 50% 100%;
+  }
+  .ej-letrero {
+    display: flex;
+    align-items: end;
+    padding-block-end: 0.3rem;
+    font: italic 1em / 1.2 var(--letra-prosa);
+    white-space: nowrap;
+  }
+  .ej-letrero[data-clase='cantos'] {
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: var(--cuerpo-rotulo);
+  }
+  .ej-pestana {
+    display: flex;
+    gap: var(--e2);
+    align-items: center;
+    justify-content: space-between;
+    height: 1.75rem;
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  .ej-pestana b {
+    overflow: hidden;
+    font: var(--peso-fuerte) var(--cuerpo-nota) / 1.3 var(--letra-codigo);
+    text-overflow: ellipsis;
+  }
+  .ej-pestana span {
+    flex: none;
+    font-size: var(--cuerpo-rotulo);
+  }
+  .ej-resumen {
+    position: absolute;
+    inset: auto 0.5rem 0.3rem;
+    overflow: hidden;
+    font: var(--cuerpo-rotulo) / 1.2 var(--letra-codigo);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ej-hoja[data-detalle='cerrada'] .ej-resumen {
+    display: none;
+  }
+  .ej-devuelto {
+    padding: 0 0.5rem;
+    font: var(--peso-fuerte) 1rem / 1 var(--letra-codigo);
+  }
+  .ej-casilla {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: 0.1rem 0.25rem;
+    font: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  span.ej-casilla {
+    cursor: default;
+  }
+  .ej-nombre,
+  .ej-valor {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ej-nombre {
+    font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
+  }
+  .ej-valor {
+    min-height: 1.25em;
+    font: var(--cuerpo-interfaz) / 1.25 var(--letra-codigo);
+  }
+  .ej-letras {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    width: 100%;
+    font: var(--cuerpo-nota) / 1.25 var(--letra-codigo);
+    text-align: center;
+  }
+  .es-texto {
+    padding-inline: 0;
+  }
+  .ej-rotulo,
+  .ej-hueco,
+  .ej-guardados,
+  .ej-resto {
+    display: flex;
+    align-items: center;
+    padding-inline: 0.5rem;
+    overflow: hidden;
+    font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
+    white-space: nowrap;
+  }
+  /* La trama, a la derecha del texto y sin tocar los bordes de la hoja. */
+  .ej-hueco {
+    gap: 0.5rem;
+  }
+  .ej-hueco::after {
+    content: '';
+    flex: 1;
+    align-self: stretch;
+    margin-block: 0.25rem;
+  }
+  .ej-relleno {
+    padding: 0.2rem;
+  }
+  .ej-hoja[data-detalle='apretada'] .ej-casilla {
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+  /* El hilo nace en medio de la casilla: el nombre se aparta. */
+  .ej-hoja[data-detalle='apretada'] .es-puntero {
+    justify-content: start;
+    padding-inline-start: 0.5rem;
+  }
+  .ej-hilos {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .ej-hilos path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ej-vuelo {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .ej-viajero {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font: var(--peso-fuerte) 1rem / 1 var(--letra-codigo);
+    white-space: nowrap;
+    will-change: transform;
+  }
+
+  .ej-pie {
+    margin-block-start: var(--e4);
+  }
+  .ej-frase {
+    /* Dos renglones siempre: al cambiar de paso no se mueve lo de debajo. */
+    min-height: calc(2 * var(--interlinea-prosa) * 1em);
+    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+    overflow-wrap: anywhere;
+  }
+  .ejecucion :is(.ej-frase, .ej-pasos) code {
+    font: 0.88em / 1 var(--letra-codigo);
+  }
+  /* El hilo: una raya con sus paradas y un nudo del que se tira. Por dentro es un control de los de siempre. */
+  .ej-hilo-de-pasos {
+    position: relative;
+    margin-block-start: var(--e2);
+  }
+  .ej-hilo-de-pasos::before,
+  .ej-hilo-de-pasos::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.5rem;
+    top: 50%;
+    pointer-events: none;
+  }
+  .ej-hilo-de-pasos::before {
+    height: var(--trazo);
+  }
+  .ej-hilo-de-pasos::after {
+    inset-inline: calc(0.5rem - 0.5px);
+    height: 0.5rem;
+    translate: 0 -50%;
+    background-size: calc((100% - 1px) / var(--pasos)) 100%;
+  }
+  .ej-tirador {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: none;
+    appearance: none;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .ej-tirador:active {
+    cursor: grabbing;
+  }
+  .ej-tirador::-webkit-slider-runnable-track {
+    background: none;
+  }
+  .ej-tirador::-webkit-slider-thumb {
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    appearance: none;
+    border-radius: 50%;
+  }
+  .ej-tirador::-moz-range-track {
+    background: none;
+  }
+  .ej-tirador::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+  }
+  .ej-seguir {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e5);
+    justify-content: space-between;
+  }
+  .ej-cita {
+    min-height: 2.75rem;
+    padding: 0;
+    font: italic 1em / 1.4 var(--letra-prosa) !important;
+    text-decoration: underline;
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.25em;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .ej-pasos {
+    font: 0.94em / var(--interlinea-prosa) var(--letra-prosa);
+  }
+  .ej-pasos summary {
+    min-height: 2.75rem;
+    align-content: center;
+    font-style: italic;
+    cursor: pointer;
+  }
+  .ej-pasos ol {
+    margin: 0;
+    padding-inline-start: 2.5em;
+  }
+  .ej-paso-linea {
+    font-size: 0.88em;
+    font-style: italic;
+  }
+  .ej-paso-linea::after {
+    content: '. ';
+  }
+
+  @media (scripting: none) {
+    .ej-hilo-de-pasos,
+    .ej-seguir {
+      display: none;
+    }
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .ejecucion {
+    --papel-de-hoja: var(--papel-elevado);
+    --sombra: light-dark(oklch(0.3 0.03 80 / 0.24), oklch(0 0 0 / 0.6));
+    color: var(--tinta);
+  }
+  :is(.ej-archivo, .ej-salida-rotulo, .ej-letrero, .ej-pestana span, .ej-nombre, .ej-rotulo) {
+    color: var(--tinta-secundaria);
+  }
+  :is(.ej-hueco, .ej-guardados, .ej-resto, .ej-resumen, .ej-linea::before, .ej-paso-linea) {
+    color: var(--tinta-secundaria);
+  }
+  .ej-linea::before {
+    color: var(--tinta-tenue);
+  }
+  .con-vida .ej-linea[data-pisada] {
+    cursor: pointer;
+  }
+  .con-vida .ej-linea[data-pisada]:hover::before {
+    color: var(--acento);
+    text-decoration: underline;
+  }
+  .ej-linea[data-actual]::after {
+    background: var(--acento-tenue);
+    box-shadow: inset var(--trazo-firme) 0 var(--acento);
+  }
+  .ej-linea[data-actual]::before {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+  /* Los bytes que nadie ha pedido: están ahí, sin nombre. */
+  .ej-suelo {
+    background-image:
+      linear-gradient(var(--linea) 1px, transparent 1px),
+      linear-gradient(90deg, var(--linea) 1px, transparent 1px);
+    background-size:
+      100% 1.5rem,
+      var(--byte) 100%;
+    box-shadow: inset 0 0 0 1px var(--linea);
+    opacity: 0.45;
+  }
+  .ej-hoja {
+    --borde: var(--linea-firme);
+
+    background: var(--papel-de-hoja);
+    border-radius: 2px;
+    box-shadow:
+      0 calc(var(--canto, 0) * 0.5px) 0 0 var(--papel-de-hoja),
+      0 calc(var(--canto, 0) * 1px) 0 0 var(--borde),
+      calc(var(--sx, 0) * 1px) calc(var(--sy, 0) * 1px) calc(var(--sb, 0) * 1px) var(--sombra);
+  }
+  /* El borde va encima de lo impreso: ninguna trama lo pisa, y las casillas miden lo que miden sus bytes. */
+  .ej-hoja::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: var(--trazo) solid var(--borde);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .ej-hoja[data-activa] {
+    --borde: var(--tinta);
+  }
+  .ej-pestana {
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+  .ej-hoja[data-activa] > .ej-pestana {
+    border-block-end-color: var(--tinta);
+  }
+  .ej-hoja[data-que='devuelto'] {
+    --borde: var(--acento);
+  }
+  .ej-devuelto {
+    color: var(--acento);
+  }
+  .ej-hoja[data-libre] {
+    background: transparent;
+    box-shadow: none;
+  }
+  .ej-hoja[data-libre]::after {
+    border-style: dashed;
+  }
+  .ej-hoja[data-libre] > :not(.ej-pestana) {
+    opacity: 0.55;
+  }
+  .ej-casilla {
+    box-shadow:
+      inset 0 calc(-1 * var(--trazo)) var(--linea),
+      inset calc(-1 * var(--trazo)) 0 var(--linea);
+  }
+  .ej-casilla[data-estado='sin-inicializar'] .ej-valor {
+    color: var(--tinta-tenue);
+  }
+  button.ej-casilla:hover {
+    background: var(--acento-tenue);
+  }
+  .ej-casilla[data-tocada] {
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--acento);
+  }
+  .ej-casilla[data-consultado] {
+    box-shadow: inset 0 calc(-1 * var(--trazo-firme)) var(--acento);
+  }
+  .ej-casilla[data-cambia] :is(.ej-valor, .ej-letras > [data-cambia]) {
+    color: var(--acento);
+    opacity: var(--tinta-nueva, 1);
+  }
+  /* Los bytes que no son de nadie llevan la trama de lo vacío. */
+  .ej-relleno,
+  .ej-hueco::after {
+    background: repeating-linear-gradient(135deg, transparent 0 4px, var(--linea) 4px 5px) content-box;
+  }
+  .ej-hebra {
+    stroke: var(--linea-firme);
+    stroke-width: 1.25px;
+  }
+  .ej-hilo[data-cerca] > .ej-hebra {
+    stroke: var(--tinta);
+    stroke-width: 1.5px;
+  }
+  .ej-nudo {
+    stroke: var(--tinta);
+    stroke-width: 5px;
+  }
+  .ej-cabo {
+    stroke: var(--tinta);
+    stroke-width: 8px;
+  }
+  .ej-hilo[data-suelto] > .ej-hebra {
+    stroke-dasharray: 4 4;
+  }
+  .ej-hilo[data-suelto] > .ej-cabo {
+    stroke: var(--papel);
+    stroke-width: 5px;
+  }
+  .ej-hilo:is([data-tocado], [data-cambia]) > :is(.ej-hebra, .ej-nudo, .ej-cabo) {
+    stroke: var(--acento);
+  }
+  /* El dato es lo único que brilla. */
+  .ej-viajero {
+    color: var(--acento);
+    text-shadow:
+      0 0 0.5rem color-mix(in oklch, var(--acento) 45%, transparent),
+      0 0 0.1rem var(--papel);
+  }
+  .ej-hilo-de-pasos::before {
+    background: var(--tinta);
+  }
+  .ej-hilo-de-pasos::after {
+    background-image: linear-gradient(90deg, var(--tinta) 1px, transparent 1px);
+  }
+  .ej-tirador::-webkit-slider-thumb {
+    background: var(--acento);
+    border: var(--trazo-firme) solid var(--papel);
+    box-shadow: 0 0 0 var(--trazo) var(--acento);
+  }
+  .ej-tirador::-moz-range-thumb {
+    background: var(--acento);
+    border: var(--trazo-firme) solid var(--papel);
+    box-shadow: 0 0 0 var(--trazo) var(--acento);
+  }
+  .ej-cita {
+    color: var(--acento) !important;
+  }
+  .ej-cita:hover {
+    text-decoration-thickness: var(--trazo-firme);
+  }
+  .ejecucion :is(button, summary):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+  /* El anillo va en el nudo, que es de lo que se tira. */
+  .ej-tirador:focus-visible {
+    outline: none;
+  }
+  .ej-tirador:focus-visible::-webkit-slider-thumb {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 3px;
+  }
+  .ej-tirador:focus-visible::-moz-range-thumb {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    .ej-linea[data-actual]::after {
+      border-inline-start: 3px solid Highlight;
+    }
+    .ej-hilos path {
+      stroke: CanvasText;
+    }
+    .ej-hilo-de-pasos::before {
+      background: CanvasText;
+    }
+    .ej-casilla[data-cambia] {
+      outline: 2px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+
+  @media print {
+    .ej-hilo-de-pasos,
+    .ej-seguir,
+    .ej-pasos:not([open]),
+    .ej-vuelo {
+      display: none;
+    }
+    .ej-plano {
+      transform: none !important;
+    }
+    .ej-hoja {
+      box-shadow: none;
+    }
+  }
+}

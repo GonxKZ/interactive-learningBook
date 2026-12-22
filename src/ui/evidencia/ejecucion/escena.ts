@@ -100,6 +100,8 @@ export interface Hilo {
   readonly holgura: number;
   /** Por debajo de la casilla señalada, si no toca el borde de su hoja: de dónde a dónde. */
   readonly riel: number;
+  /** Cuánto corre por dentro de su casilla antes de salir: nace donde iría el valor. */
+  readonly arranque: number;
   /** Lo que señala ya no existe. */
   readonly suelto: boolean;
   readonly deHoja: string;
@@ -673,14 +675,19 @@ export class Disposicion {
       const toca = entra === 'derecha' ? derecha : izquierda;
       const borde = entra === 'derecha' ? hoja.caja.x + hoja.caja.ancho : hoja.caja.x;
       const bordeDeSalida = sale === 'derecha' ? origen.caja.x + origen.caja.ancho : origen.caja.x;
+      // Si no, está atado a la pestaña o a la hoja entera.
+      const enCasilla = origen.caja.y > origen.hoja.caja.y;
+      // Con el nombre encima, el valor va en la mitad de abajo de la casilla, y de ahí sale el hilo.
+      const baja = enCasilla && origen.hoja.detalle !== 'apretada' && origen.caja.ancho >= 3 ? 0.18 : 0;
       tendidos.push({
         id,
-        desde: { x: bordeDeSalida, y: centro(origen.caja) },
+        desde: { x: bordeDeSalida, y: centro(origen.caja) + origen.caja.alto * baja },
         hasta: { x: borde, y: toca ? centro(caja) : caja.y + caja.alto },
         sale,
         entra,
         holgura: 0,
         riel: toca ? 0 : caja.x + caja.ancho / 2 - borde,
+        arranque: enCasilla ? origen.caja.ancho / 2 : 0,
         suelto: hoja.que.clase === 'bloque' && hoja.que.libre,
         deHoja: origen.hoja.id,
         aHoja: hoja.id,

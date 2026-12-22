@@ -193,7 +193,17 @@ export function porElCable(f: number): V3 {
   return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r];
 }
 
-export const LETRA = { cuerpo: 2.7, ancho: 1.62, renglon: 3.6 } as const;
+/** Cómo imprime el motor una letra: a esta parte del cuerpo que se le pide, y con el pie a esta parte de su alto. */
+const DEL_MOTOR = { cuerpo: 0.86, pie: 0.79 } as const;
+const CUERPO = 2.8;
+/** La letra de la pantalla, en centímetros. La de código avanza justo medio cuerpo; `pie` es lo que baja del centro. */
+export const LETRA = {
+  cuerpo: CUERPO,
+  delMotor: CUERPO / DEL_MOTOR.cuerpo,
+  ancho: CUERPO / 2,
+  pie: ((DEL_MOTOR.pie - 0.5) * CUERPO) / DEL_MOTOR.cuerpo,
+  renglon: 3.6,
+} as const;
 /** Sitio de un carácter en el cristal, desde su centro: a la derecha y hacia abajo. */
 const enElCristal = (renglon: number, columna: number): readonly [x: number, z: number] => [
   -PANTALLA.ancho / 2 + 3.4 + columna * LETRA.ancho,
@@ -349,7 +359,7 @@ function pantalla(lineas: readonly Linea[], papel: number): readonly Solido[] {
           return {
             texto,
             en: [ex + (texto.length * LETRA.ancho) / 2, ez],
-            cuerpo: LETRA.cuerpo,
+            cuerpo: LETRA.delMotor,
             letra: 'codigo',
             tinta: encendida ? 'acento' : papel > 0.5 ? 'tinta' : 'claro',
           };

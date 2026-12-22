@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import { desdeNivel } from './descenso.ts';
+import { LETRA } from './montajes/ordenador.ts';
 import { NOMBRES } from './nombres.ts';
 import { A_DOBLE_PAGINA, cuadro, ESCALERA, LAMINA, LAMINA_DE_PIE, NIVEL, rodar, T } from './pelicula.ts';
 
@@ -70,3 +71,22 @@ it('todo lo que se ve tiene nombre: si no, tocarlo pararía la película sin dec
   const mudos = solidos.filter(({ pieza }) => pieza === undefined || !Object.hasOwn(NOMBRES, pieza));
   expect([...new Set(mudos.map(({ id }) => id))]).toEqual([]);
 });
+
+it.each([0, 0.5, 28.5, T.fin])(
+  'en el segundo %s, las letras de la pantalla caen donde las del grabado',
+  (t) => {
+    const pantalla = niveles(cuadro(t).montaje)
+      .flatMap(({ solidos }) => solidos)
+      .find(({ id }) => id === 'pantalla-cristal');
+    const lineas = pantalla?.impresos ?? [];
+    expect(lineas.length).toBeGreaterThan(3);
+    const columnas = lineas.map(({ texto, en: [x], cuerpo }) => {
+      // El motor dibuja la letra a 0,86 del cuerpo que se le pide, avanza medio cuerpo y centra la línea en su sitio.
+      const avanza = (cuerpo * 0.86) / 2;
+      expect(avanza).toBeCloseTo(LETRA.ancho, 6);
+      return (x - (texto.length * avanza) / 2) / LETRA.ancho;
+    });
+    const [primera = 0] = columnas;
+    for (const columna of columnas) expect(columna - primera).toBeCloseTo(Math.round(columna - primera), 6);
+  },
+);

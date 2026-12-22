@@ -144,10 +144,6 @@
     text-anchor: middle;
   }
 
-  .letras text {
-    dominant-baseline: central;
-  }
-
   .letras .respuesta {
     fill: var(--dato, var(--acento));
     visibility: hidden;

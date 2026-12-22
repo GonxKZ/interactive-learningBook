@@ -160,13 +160,15 @@ export const ESCRITO = RESPIRA - T.escribe + T.recupera + 0.3;
 function sueltas(lamina: Lamina, { texto, en: [renglon, columna] }: Linea, respuesta: boolean): Letra[] {
   const papel = enElPapel(lamina);
   return Array.from(texto.replace('▌', ''), (letra, i): Letra => {
-    const matriz = matrizEn(papel, renglon, columna + i);
+    const matriz = matrizEn(papel, renglon, columna + i, LETRA.pie);
     return { letra, matriz, cuando: respuesta ? null : seEscribe(renglon, columna + i), respuesta };
   }).filter(({ letra }) => letra !== ' ');
 }
 
-function matrizEn(papel: (p: V3) => Punto, renglon: number, columna: number): string {
-  const [x, y, z] = enLaPantalla(renglon, columna);
+/** `baja` es lo que hay desde el centro del carácter hasta el punto en el que se apoya el dibujo. */
+function matrizEn(papel: (p: V3) => Punto, renglon: number, columna: number, baja = 0): string {
+  const [x, centro, z] = enLaPantalla(renglon, columna);
+  const y = centro - baja;
   const [o, a, b] = [papel([x, y, z]), papel([x + 1, y, z]), papel([x, y - 1, z])];
   return `matrix(${[a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1], o[0], o[1]].map(cifra).join(' ')})`;
 }

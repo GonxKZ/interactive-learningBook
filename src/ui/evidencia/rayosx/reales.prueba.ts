@@ -52,6 +52,8 @@ it('solo enseña las capas que se piden, en su orden, y se queja de la que no ex
   const id = 'rx-mayor-sin-saltos';
   const { capas } = await prepararRadiografia(evidencia, { id, capas: ['riscv', 'x86-64'] });
   expect(capas.map((capa) => capa.id)).toEqual(['x86-64', 'riscv']);
+  const porProfundidad = await prepararRadiografia(evidencia, { id, capas: ['fuente', 'bytes'] });
+  expect(porProfundidad.capas.map((capa) => capa.id)).toEqual(['bytes-x86-64']);
   await expect(prepararRadiografia(evidencia, { id, capas: ['mips'] })).rejects.toThrow(
     'rx-mayor-sin-saltos no tiene la capa «mips»',
   );

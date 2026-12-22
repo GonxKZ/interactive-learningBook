@@ -108,7 +108,7 @@ El mismo código en todas las capas por las que pasa: el árbol del compilador, 
 | Propiedad | Qué es |
 |---|---|
 | `id` | El de su carpeta en `rayosx/`. Tiene que tener su `capas.json` (`pnpm rayosx`). |
-| `capas` | Opcional. Las que se enseñan, por su `id` en el manifiesto. Por omisión, todas. Salen siempre de la más cercana al código a la más honda, en cualquier orden que se escriban. |
+| `capas` | Opcional. Las que se enseñan, por su `id` en el manifiesto o por su profundidad (`ensamblador`, `bytes`). Por omisión, todas. Salen siempre de la más cercana al código a la más honda, en cualquier orden que se escriban. |
 
 Lo impreso es un corte: el código y, debajo, una hoja por capa con las líneas que salen de un solo trozo, unidas por un hilo. El trozo lo elige `elegirInicial` (`rayosx/tira.ts`): el que llega a más capas y, si empatan, el que tiene más notas. Por eso conviene escribir las notas sobre lo que se quiere contar.
 
@@ -127,6 +127,27 @@ Cómo se lee:
 De dónde sale cada línea lo dice el compilador en su información de depuración, y no siempre lo dice todo. Una línea sin origen solo se ve en la capa entera.
 
 Sin JavaScript están el corte y, debajo, cada capa entera plegada. En papel salen todas abiertas. Con movimiento reducido las hojas no se separan y el cambio es inmediato.
+## `<Medicion>`
+
+Lo que ha medido un programa, con todas sus medidas a la vista.
+
+```mdx
+<Medicion id="cache/de-16-en-16" />
+```
+
+`id` es el del ejemplo. Su manifiesto lleva la clave `medicion`, que dice qué paso mide, y en su carpeta está `medidas.json`, con cada repetición. Las palabras (la pregunta, la unidad, lo que puede engañar) se leen del manifiesto, y se pueden corregir sin volver a medir.
+
+Qué se ve:
+
+- Cada punto pequeño es una medida. La línea une las medianas. La barra ancha dice entre qué valores está la mediana de verdad, con al menos un 95 % de confianza; sale de contar repeticiones y no supone qué forma tienen los datos. Con menos de seis no hay barra, y se dice.
+- El eje vertical empieza siempre en cero. En el horizontal, si cada valor es el doble que el anterior, las columnas van a la misma distancia y debajo se avisa.
+- Al pie está la máquina, la frecuencia a la que iba, el compilador, la fecha y cuánto trabajo tenía encima. La frecuencia es `entorno.megahercios` en `medidas.json`; si falta, la figura dice que no se anotó.
+- Tocar una columna separa sus medidas, de la menor a la mayor, y dice los números. Con el teclado, las flechas pasan de una a otra y Escape la cierra.
+- Debajo se abren lo que puede estar engañando y la tabla con todas las medidas, en el orden en que se guardaron. En papel salen abiertas.
+
+Una gráfica admite tres series. Con más no se distinguen: haz dos mediciones.
+
+Antes de enseñarla se comprueba que `medidas.json` es de las fuentes de hoy y que cada repetición la escribió el paso que mide. Si algo no cuadra, la página no se construye. Si `medidas.json` todavía no existe, la página deja su sitio y `pnpm contenido:comprobar` lo da por hacer; con `--publicar` es un error.
 
 ## Colores
 

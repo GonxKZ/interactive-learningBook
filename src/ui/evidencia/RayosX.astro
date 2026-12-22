@@ -7,7 +7,8 @@
  *   <RayosX id="rx-mayor-sin-saltos" capas={['x86-64', 'riscv']} />
  */
 import type { Evidencia } from '#aplicacion/libro/libro.ts';
-import { evidenciaSiEntregada } from './almacen.ts';
+import EnObras from '#ui/texto/EnObras.astro';
+import { evidenciaSiEntregada, siEstaLista } from './almacen.ts';
 import { reclamarAncla } from './pagina.ts';
 import { prepararRadiografia } from './rayosx/preparar.ts';
 import VistaDeRayosX from './rayosx/VistaDeRayosX.astro';
@@ -21,13 +22,17 @@ interface Props {
 }
 const { evidencia, id, capas } = Astro.props;
 const fuente = evidencia ?? evidenciaSiEntregada();
-const conAncla = reclamarAncla(Astro.locals, id);
-const conHoja = reclamarAncla(Astro.locals, 'hoja-de-rayos-x');
-const radiografia = fuente === null ? null : await prepararRadiografia(fuente, { id, capas });
+const radiografia = fuente === null ? null : await siEstaLista(prepararRadiografia(fuente, { id, capas }));
+const conAncla = radiografia !== null && reclamarAncla(Astro.locals, id);
+const conHoja = radiografia !== null && reclamarAncla(Astro.locals, 'hoja-de-rayos-x');
 ---
 
 {radiografia === null ? (
-  <figure data-rayosx={id} data-capas={capas?.join(' ')} />
+  <EnObras
+    frase="Aquí irá el mismo programa visto por dentro, hasta las instrucciones que ejecuta la máquina."
+    data-rayosx={id}
+    data-capas={capas?.join(' ')}
+  />
 ) : (
   <VistaDeRayosX radiografia={radiografia} nombre={id} ancla={conAncla ? id : undefined} conHoja={conHoja} />
 )}

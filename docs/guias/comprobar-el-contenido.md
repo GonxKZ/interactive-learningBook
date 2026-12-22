@@ -179,7 +179,11 @@ De una mesa prevista hay que escribir la escena con su mesa delante, `orden/libr
 
 ### El ejemplo «x» no tiene medidas
 
-Usas `<Medicion>` con un ejemplo que no se ha medido. Mídelo con `pnpm mediciones` y sube `mediciones.json`.
+Usas `<Medicion>` con un ejemplo que no mide nada. Escribe la clave `medicion` en su manifiesto y sube su `medidas.json`; en [la guía de los componentes](componentes/evidencia.md#medicion) está lo que lleva.
+
+### La medición de «x» está pendiente
+
+El ejemplo dice qué mide, pero en su carpeta falta `medidas.json`. La página deja su sitio y se puede construir. Al publicar es un error. Lo mismo ocurre con unos rayos X sin su `capas.json`.
 
 ### «x» es una copia de «y»
 

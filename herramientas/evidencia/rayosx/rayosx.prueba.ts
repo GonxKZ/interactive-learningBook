@@ -360,6 +360,27 @@ int ultima(int a) { return a; } // Aquí acaba.
   );
 
   it(
+    'la dirección de lo que se ejecuta antes de main no sale de la última variable',
+    async () => {
+      const codigo = 'int pide();\nint reloj = pide();\nint otra = 3;\n';
+      const pedida = { genera: 'ensamblador', compilador: 'clang' } as const;
+      const desenlace = await generar('rx-arranque', 'arranque.cpp', codigo, {
+        capas: [
+          { id: 'o0', ...pedida, opciones: '-O0' },
+          { id: 'o2', ...pedida, opciones: '-O2' },
+        ],
+      });
+      expect(desenlace).toEqual({ clase: 'guardado', cambios: true });
+      const suyas = await capas('rx-arranque');
+      for (const capa of ['o0', 'o2']) {
+        expect(conTexto(codigo, suyas.get(capa), '.quad _GLOBAL__sub_I_')).toEqual([[]]);
+        expect(conTexto(codigo, suyas.get(capa), '.long 3')).toEqual([['int otra = 3']]);
+      }
+    },
+    PACIENCIA,
+  );
+
+  it(
     'lo que el compilador no sabe de dónde sale no se queda con el sitio de la instrucción anterior',
     async () => {
       const codigo = `int f(int *p, int n) {

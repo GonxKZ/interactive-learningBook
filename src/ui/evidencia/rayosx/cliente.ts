@@ -68,6 +68,12 @@ function poner(nodo: HTMLElement, { orden, hilo }: Renglon): HTMLElement {
   return nodo;
 }
 
+/** Lo que ocupan de verdad los de dentro. `scrollHeight` cuenta también lo que asoma una hoja levantada. */
+function ocupado(caja: HTMLElement): number {
+  const ultima = caja.lastElementChild;
+  return ultima instanceof HTMLElement ? ultima.offsetTop + ultima.offsetHeight : 0;
+}
+
 type Marcha = ((ms: number) => number | null) | null;
 
 class RayosX extends HTMLElement {
@@ -222,7 +228,7 @@ class RayosX extends HTMLElement {
       paginas.push({ nodo, capas: [capa], parte });
       return nodo;
     };
-    const seSale = (pagina: HTMLElement): boolean => pagina.scrollHeight > pagina.clientHeight;
+    const seSale = (pagina: HTMLElement): boolean => ocupado(pagina) > pagina.clientHeight;
     for (const [lugar, capa] of this.#capas.entries()) {
       const hoja = this.#abrirHoja(capa, true);
       hoja.append(...capa.lineas.map(({ nodo }) => this.#copiar(nodo)));
@@ -325,10 +331,10 @@ class RayosX extends HTMLElement {
     if (tiras === null) return;
     for (let tope = TOPE; tope > 0; tope--) {
       this.#componer(this.#elegido, tope);
-      if (tiras.scrollHeight <= this.#alto + 1) break;
+      if (ocupado(tiras) <= this.#alto + 1) break;
     }
     // Lo que no cabe ni así empuja: es mejor que cortarlo.
-    tiras.style.height = `${Math.max(this.#alto, tiras.scrollHeight)}px`;
+    tiras.style.height = `${Math.max(this.#alto, ocupado(tiras))}px`;
   }
 
   /** El hilo dentro del código: nace en la línea del trozo y baja por las que quedan. */

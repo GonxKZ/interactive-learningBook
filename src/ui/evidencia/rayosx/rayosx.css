@@ -51,6 +51,7 @@
     transform-style: preserve-3d;
   }
   .rx-tiras {
+    position: relative;
     align-content: start;
     min-height: calc(var(--minimo) * var(--renglon));
     transform-origin: 50% 0;
@@ -83,6 +84,8 @@
   .rayosx .rx-texto {
     --cuelga: calc((var(--sangria, 0) + 2) * 1ch);
     display: block;
+    /* Una línea vacía ocupa lo suyo. */
+    min-height: var(--renglon);
     padding: 0 0 0 var(--cuelga);
     font: var(--cuerpo-nota) / var(--renglon) var(--letra-codigo);
     text-indent: calc(-1 * var(--cuelga));

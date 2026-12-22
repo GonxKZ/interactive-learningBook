@@ -65,7 +65,10 @@ async function colorearCapa(
   return lineas.map((_, lugar) => coloreadas[lugar] ?? []);
 }
 
-/** Las capas pedidas, en su orden de siempre: de la más cercana al lector a la más honda. */
+/**
+ * Las capas pedidas, por su nombre en el manifiesto o por su profundidad, en su orden de siempre: de la más cercana al
+ * lector a la más honda. El código está siempre, se pida o no.
+ */
 function elegirCapas(
   id: string,
   capas: readonly CapaDeRayosX[],
@@ -73,13 +76,17 @@ function elegirCapas(
 ): readonly CapaDeRayosX[] {
   const hondas = capas.filter(({ profundidad }) => profundidad !== 'fuente');
   if (pedidas === undefined) return hondas;
-  const desconocida = pedidas.find((pedida) => !hondas.some((capa) => capa.id === pedida));
+  const esEsa = (capa: CapaDeRayosX, pedida: string): boolean =>
+    capa.id === pedida || capa.profundidad === pedida;
+  const desconocida = pedidas.find(
+    (pedida) => pedida !== 'fuente' && !hondas.some((capa) => esEsa(capa, pedida)),
+  );
   if (desconocida !== undefined) {
     throw new Error(
       `${id} no tiene la capa «${desconocida}». Tiene: ${hondas.map((capa) => capa.id).join(', ')}`,
     );
   }
-  return hondas.filter((capa) => pedidas.includes(capa.id));
+  return hondas.filter((capa) => pedidas.some((pedida) => esEsa(capa, pedida)));
 }
 
 export async function prepararRadiografia(

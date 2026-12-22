@@ -161,6 +161,27 @@ test('elegir otro trozo o bajar de capa no mueve lo de debajo', async ({ page })
   }
 });
 
+test('cambiar de ancho con las hojas levantadas o a mitad de una capa no estira la figura', async ({
+  page,
+}) => {
+  await abrir(page);
+  const una = radiografia(page, 'dividir-entre-dos');
+  await una.locator('.rx-simbolo[role]').nth(3).click();
+  await page.waitForTimeout(400);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const suelta = await una.locator('.rx-tiras').evaluate((tiras) => {
+    const ultima = tiras.lastElementChild;
+    return ultima instanceof HTMLElement ? tiras.clientHeight - ultima.offsetTop - ultima.offsetHeight : -1;
+  });
+  expect(suelta).toBeGreaterThanOrEqual(0);
+  expect((await una.boundingBox())?.height).toBeLessThan(2000);
+  await una.locator('[data-baja]').click();
+  await quieta(una, 1);
+  await page.setViewportSize({ width: 900, height: 1000 });
+  await quieta(una, 1);
+  expect((await una.boundingBox())?.height).toBeLessThan(1400);
+});
+
 test('sin JavaScript están el corte y las capas enteras, plegadas', async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const page = await contexto.newPage();

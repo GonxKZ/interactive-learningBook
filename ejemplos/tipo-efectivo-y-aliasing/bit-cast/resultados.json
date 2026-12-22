@@ -1,0 +1,62 @@
+{
+  "id": "tipo-efectivo-y-aliasing/bit-cast",
+  "huella": "7098921dede270b60ea5cd538722df985c1df4c07aad3d778f6ca98829d3350a",
+  "huellas": {
+    "manifiesto": "9214f8d53e19ceebb7e36e20d80fddce596e0201bd9a347377c9f12d1b0e576e",
+    "archivos": [
+      {
+        "nombre": "bits.cpp",
+        "huella": "4a440c91561530e042864780810f7c8fb2498e22d263caf60c21ee14ab946f11"
+      },
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "e6d705234dcb94419801457c20b6e9f06811239be6b68a1631a6aa42607034f4"
+      },
+      {
+        "nombre": "union.cpp",
+        "huella": "ffcb602d1268096b0cdd6443d8514fbe52bc7e4b09dc4ff0389497c971c2db3b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:50.354Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall bits.cpp -o bits && ./bits",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "80000000\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "g++ -std=c++23 -c tamanos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tamanos.cpp: In function ‘uint32_t mitad(double)’:\ntamanos.cpp:5:40: error: no matching function for call to ‘bit_cast<uint32_t>(double&)’\n    5 |     return std::bit_cast<std::uint32_t>(x);\n      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~\ntamanos.cpp:5:40: note: there is 1 candidate\nIn file included from tamanos.cpp:1:\n/usr/include/c++/15/bit:90:5: note: candidate 1: ‘template<class _To, class _From> constexpr _To std::bit_cast(const _From&) requires  sizeof (_To) == sizeof (_From) && (is_trivially_copyable_v<_To>) && (is_trivially_copyable_v<_From>)’\n   90 |     bit_cast(const _From& __from) noexcept\n      |     ^~~~~~~~\n/usr/include/c++/15/bit:90:5: note: template argument deduction/substitution failed:\n/usr/include/c++/15/bit:90:5: note: constraints not satisfied\n/usr/include/c++/15/bit: In substitution of ‘template<class _To, class _From> constexpr _To std::bit_cast(const _From&) requires  sizeof (_To) == sizeof (_From) && (is_trivially_copyable_v<_To>) && (is_trivially_copyable_v<_From>) [with _To = unsigned int; _From = double]’:\ntamanos.cpp:5:40:   required from here\n    5 |     return std::bit_cast<std::uint32_t>(x);\n      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~\n/usr/include/c++/15/bit:90:5:   required by the constraints of ‘template<class _To, class _From> constexpr _To std::bit_cast(const _From&) requires  sizeof (_To) == sizeof (_From) && (is_trivially_copyable_v<_To>) && (is_trivially_copyable_v<_From>)’\n/usr/include/c++/15/bit:92:27: note: the expression ‘sizeof (_To) == sizeof (_From) [with _To = unsigned int; _From = double]’ evaluated to ‘false’\n   92 |     requires (sizeof(_To) == sizeof(_From))\n      |              ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "union-gcc",
+      "orden": "g++ -std=c++23 -c union.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "union.cpp:11:26: error: non-constant condition for static assertion\n   11 | static_assert(leer(1.0f) == 0x3f800000);\n      |               ~~~~~~~~~~~^~~~~~~~~~~~~\nunion.cpp:11:19:   in ‘constexpr’ expansion of ‘leer(1.0e+0f)’\nunion.cpp:8:14: error: accessing ‘vista::bits’ member instead of initialized ‘vista::real’ member in constant expression\n    8 |     return v.bits;\n      |            ~~^~~~\n"
+    },
+    {
+      "id": "union-clang",
+      "orden": "clang++ -std=c++23 -c union.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "union.cpp:11:15: error: static assertion expression is not an integral constant expression\n   11 | static_assert(leer(1.0f) == 0x3f800000);\n      |               ^~~~~~~~~~~~~~~~~~~~~~~~\nunion.cpp:8:12: note: read of member 'bits' of union with active member 'real' is not allowed in a constant expression\n    8 |     return v.bits;\n      |            ^\nunion.cpp:11:15: note: in call to 'leer(1.000000e+00)'\n   11 | static_assert(leer(1.0f) == 0x3f800000);\n      |               ^~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

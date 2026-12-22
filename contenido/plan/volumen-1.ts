@@ -163,8 +163,12 @@ const queEsCalcular = planificar({
     'valvano-2014-ebook-c10-fsm',
     '06-1969-hoare-axiomatic-basis-computer-programming',
     '06-1996-abelson-sussman-sicp-2ed',
+    'dpv-2006-ch01',
+    '06-1967-floyd-assigning-meanings-to-programs',
+    'shaffer-2013-dsa-cpp-3ed',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
-  lecturas: ['dpv-2006-ch01'],
+  lecturas: [],
   hilos: ['particulas'],
 });
 
@@ -2265,7 +2269,7 @@ const cache = planificar({
   id: 'cache',
   titulo: 'El muro de memoria',
   pregunta:
-    '¿Por qué el mismo bucle tarda siete veces más cuando los datos que toca están separados justo 4096 bytes?',
+    '¿Por qué el mismo bucle tarda cinco veces más cuando los datos que toca están separados justo 4096 bytes?',
   promesa:
     'Sabrás partir una dirección en etiqueta, índice y desplazamiento, explicar por qué una caché trae líneas enteras, por qué falla y cómo se clasifican sus fallos, qué gana con más vías y qué hace con las escrituras.',
   bloques: ['F'],
@@ -2288,7 +2292,7 @@ const cache = planificar({
     {
       id: 'linea-de-cache',
       compromiso:
-        'Por qué la caché trae los datos de 64 en 64 bytes y por qué, como mostró Ostrovsky, tocar uno de cada 16 enteros tarda casi lo mismo que tocarlos todos.',
+        'Por qué la caché trae los datos de 64 en 64 bytes y por qué, como mostró Ostrovsky, tocar uno de cada 16 enteros tarda casi lo mismo que tocar uno de cada 4.',
     },
     {
       id: 'filas-o-columnas',
@@ -2343,7 +2347,7 @@ const cache = planificar({
     {
       id: 'nueve-que-se-estorban',
       compromiso:
-        'Por qué en el anfitrión ocho direcciones separadas 4096 bytes se leen a 1,0 ns y nueve a 7,4 ns, mientras que con 4160 bytes de separación siempre se leen a 1,0 ns, explicado con índices y vías.',
+        'Por qué en el anfitrión ocho direcciones separadas 4096 bytes se leen en cuatro ciclos y nueve cuestan más de cuatro veces eso, mientras que con 4160 bytes de separación siempre se leen en cuatro ciclos, explicado con índices y vías.',
     },
   ],
   prerrequisitos: ['programa-almacenado', 'enteros'],
@@ -2365,6 +2369,7 @@ const cache = planificar({
     'politica-de-reemplazo',
     'escritura-directa',
     'escritura-diferida',
+    'cache-de-victimas',
   ],
   fuentes: [
     'hill-smith-1989-cache-associativity',
@@ -2477,7 +2482,6 @@ const jerarquiaDeCaches = planificar({
   terminos: [
     'jerarquia-de-memoria',
     'cache-inclusiva',
-    'cache-de-victimas',
     'prebusqueda',
     'persecucion-de-punteros',
     'paralelismo-de-memoria',
@@ -3319,7 +3323,7 @@ const rtosPorDentro = planificar({
     {
       id: 'diez-millones-de-cambios',
       compromiso:
-        'Por qué dos funciones que se ceden el procesador diez millones de veces tardan unos 417 ns por cambio con `swapcontext` de glibc y entre 8 y 15 ns con un cambio escrito a mano, y qué llamada al sistema explica la diferencia.',
+        'Por qué dos funciones que se ceden el procesador diez millones de veces tardan algo más de 500 ns por cambio con `swapcontext` de glibc y entre 8 y 10 ns con un cambio escrito a mano, y qué llamada al sistema explica la diferencia.',
     },
     {
       id: 'cuando-el-superbucle-no-basta',

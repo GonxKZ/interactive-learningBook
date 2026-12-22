@@ -2,14 +2,21 @@
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cuantos, enumerar, numero } from '../comun/texto.ts';
-import { RAIZ, bytesDe, paginaDe } from './arbol.ts';
+import { RAIZ, buscarEnArbol, bytesDe, paginaDe, sinApuntar } from './arbol.ts';
 import type { Apunte, Arbol, Pagina } from './arbol.ts';
 import { filtroRecordado } from './bloom.ts';
 import { buscarCelda } from './comun.ts';
-import type { Celda, Escritura } from './comun.ts';
-import { amplificaciones, bytesDeEscritura, bytesEnDisco, bytesUtiles } from './estado.ts';
+import type { Celda, Escritura, Regla } from './comun.ts';
+import {
+  amplificaciones,
+  atiende,
+  bytesDeEscritura,
+  bytesEnDisco,
+  bytesUtiles,
+  incumplidas,
+} from './estado.ts';
 import type { EstadoDeAlmacen } from './estado.ts';
-import { bytesDeTabla, cabenEn, paginasDeTabla, rangoDe, sobrantes } from './lsm.ts';
+import { bytesDeTabla, cabenEn, paginasDeTabla, porAntiguedad, rangoDe, sobrantes } from './lsm.ts';
 import type { Lsm, Tabla } from './lsm.ts';
 import { bytes } from './narracion.ts';
 
@@ -58,7 +65,10 @@ function relacionesDePagina(
 
 /** El número del último apunte que lleva una página. Al rehacer, los anteriores ya no hacen falta. */
 const hastaDonde = ({ lsn }: Pagina): Cifra =>
-  cifra('Lleva los cambios hasta el apunte', numero(lsn), 'los de después hay que rehacerlos');
+  cifra('Lleva los cambios hasta el apunte', numero(lsn), 'tras un corte se rehacen los de después');
+
+const estaEnteraEnElRegistro = ({ registro }: Arbol, id: number): boolean =>
+  registro.some((apunte) => apunte.tipo === 'paginas' && apunte.paginas.some((pagina) => pagina.id === id));
 
 function examinarPagina(estado: EstadoDeAlmacen, arbol: Arbol, id: number): PiezaViva | null {
   const pagina = arbol.disco[id];
@@ -74,11 +84,13 @@ function examinarPagina(estado: EstadoDeAlmacen, arbol: Arbol, id: number): Piez
     cifras: [cifra('Ocupa', bytes(medidas.pagina), 'esté llena o no')],
   } as const;
   if (pagina === null) {
+    const deDondeSaleLaDeMemoria = estaEnteraEnElRegistro(arbol, id)
+      ? 'La de memoria ya se ha rehecho con la copia del registro.'
+      : 'La de memoria empezó vacía, porque no había ninguna copia entera.';
     return {
       ...comun,
       valor: 'rota',
-      explicacion:
-        'Se fue la luz mientras se escribía. Una mitad es nueva y la otra es vieja, la suma de comprobación no cuadra y no se puede usar nada de ella.',
+      explicacion: `Se fue la luz mientras se escribía. Una mitad es nueva y la otra es vieja, la suma de comprobación no cuadra y no se puede usar nada de ella.${enMemoria?.sucia === true ? ` ${deDondeSaleLaDeMemoria}` : ''}`,
       partes: [],
     };
   }
@@ -96,7 +108,35 @@ function examinarPagina(estado: EstadoDeAlmacen, arbol: Arbol, id: number): Piez
   };
 }
 
-function examinarMarco(arbol: Arbol, id: number): PiezaViva | null {
+/** Dónde están los cambios de una página que el disco no tiene, y qué pasaría con ellos si se fuera la luz. */
+function loQueFaltaPorGuardar({ confirmadas }: EstadoDeAlmacen, arbol: Arbol, id: number): string {
+  const suyos = sinApuntar(arbol, id);
+  if (suyos.length === 0) {
+    // Para rehacer un cambio hace falta una página sana en la que ponerlo.
+    const sana = (arbol.disco[id] ?? null) !== null || estaEnteraEnElRegistro(arbol, id);
+    return sana
+      ? 'Tiene cambios que en el disco solo están en el registro. Si se va la luz, habrá que rehacerlos.'
+      : 'Sus cambios están en el registro, pero la página del disco está rota y no hay ninguna copia entera. Si se va la luz, no habrá dónde rehacerlos.';
+  }
+  const avisados = suyos.some(
+    ({ escritura: { clave, version } }) => (buscarCelda(confirmadas, clave)?.version ?? 0) >= version,
+  );
+  return `Tiene cambios que todavía no están en ningún disco. Si se va la luz ahora, se pierden, ${avisados ? 'y a los clientes ya se les ha dicho que estaban guardados' : 'pero todavía no se le ha contestado a nadie'}.`;
+}
+
+/** En qué se parece la copia de memoria a la del disco. */
+function comoEsLaDelDisco(enDisco: Pagina | null, sucia: boolean): string {
+  if (enDisco === null) {
+    return sucia
+      ? 'La del disco está rota. Cuando se escriba esta, volverá a estar entera.'
+      : 'La del disco está rota, y de ella no se ha podido leer ninguna clave.';
+  }
+  return sucia
+    ? 'Salió de ahí, pero ha cambiado. Hasta que se escriba, el disco tiene lo viejo.'
+    : 'Es igual que la del disco. Se puede soltar sin escribir nada.';
+}
+
+function examinarMarco(estado: EstadoDeAlmacen, arbol: Arbol, id: number): PiezaViva | null {
   const marco = arbol.cache.find(({ pagina }) => pagina.id === id);
   if (marco === undefined) return null;
   const { pagina, sucia } = marco;
@@ -108,9 +148,7 @@ function examinarMarco(arbol: Arbol, id: number): PiezaViva | null {
           {
             tipo: 'copia',
             hacia: `pagina-${id}`,
-            explicacion: sucia
-              ? 'Salió de ahí, pero ha cambiado. Hasta que se escriba, el disco tiene lo viejo.'
-              : 'Es igual que la del disco. Se puede soltar sin escribir nada.',
+            explicacion: comoEsLaDelDisco(enDisco, sucia),
           },
         ];
   return {
@@ -121,8 +159,8 @@ function examinarMarco(arbol: Arbol, id: number): PiezaViva | null {
     ingles: sucia ? 'dirty page' : 'clean page',
     valor: `${sucia ? 'con cambios' : 'sin cambios'}, ${pagina.tipo === 'hoja' ? claves(pagina.celdas) : `lleva a ${pagina.hijos.length} páginas`}`,
     explicacion: sucia
-      ? 'Tiene cambios que en el disco solo están en el registro. Si se va la luz, habrá que rehacerlos.'
-      : 'Se trajo del disco para no tener que volver a leerla.',
+      ? loQueFaltaPorGuardar(estado, arbol, id)
+      : 'Se guarda aquí para no tener que volver a leerla del disco.',
     ...(sucia ? { termino: 'pagina-sucia' } : {}),
     cifras: [hastaDonde(pagina)],
     partes: pagina.tipo === 'hoja' ? pagina.celdas.map(({ clave }) => `marco-${id}-clave-${clave}`) : [],
@@ -133,17 +171,53 @@ function examinarMarco(arbol: Arbol, id: number): PiezaViva | null {
   };
 }
 
-function examinarCelda(padre: string, donde: string, celda: Celda, ultima: Escritura | undefined): PiezaViva {
-  const alDia = ultima !== undefined && ultima.version <= celda.version;
+/** Si lo último que se confirmó de una clave está en el registro, sin rehacer todavía. */
+const porRehacer = (estado: EstadoDeAlmacen, { clave, version }: Escritura): boolean => {
+  const { registro }: { readonly registro: readonly (Apunte | Escritura)[] } = estado.datos;
+  return (
+    !atiende(estado) &&
+    registro.some((dato) => {
+      const escritura = 'lsn' in dato ? dato.escritura : dato;
+      return escritura.clave === clave && escritura.version === version;
+    })
+  );
+};
+
+/** Si lo que dice una copia de una clave es lo último, y si no, dónde está lo último. */
+function comoEstaLaCopia(estado: EstadoDeAlmacen, arbol: Arbol, { clave, version }: Celda): string {
+  const { tarea } = estado;
+  const ultima = buscarCelda(estado.confirmadas, clave);
+  const ahora = buscarEnArbol(arbol, clave)?.version;
+  if (ahora !== undefined && ahora > version) return 'Es una versión vieja: la nueva está en memoria.';
+  if (ahora === undefined && tarea?.tipo === 'confirma' && tarea.escritura.clave === clave) {
+    return 'En memoria ya se ha quitado, pero al disco no ha llegado nada de eso.';
+  }
+  if (ultima === undefined || ultima.version < version) {
+    return 'Es lo último que se ha escrito con esta clave, y a quien lo pidió no se le ha contestado.';
+  }
+  if (ultima.version === version) return 'Es lo último que se ha escrito con esta clave.';
+  if (porRehacer(estado, ultima)) {
+    return 'Es una versión vieja: lo último está en el registro y falta rehacerlo.';
+  }
+  return ultima.borra && ahora === undefined
+    ? 'Es una versión vieja: la clave se ha borrado, y el disco todavía la tiene.'
+    : 'Es una versión vieja, pero no hay otra: lo último que se confirmó se ha perdido.';
+}
+
+function examinarCelda(
+  estado: EstadoDeAlmacen,
+  arbol: Arbol,
+  padre: string,
+  donde: string,
+  celda: Celda,
+): PiezaViva {
   return {
     ...DEL_ARBOL,
     id: `${padre}-clave-${celda.clave}`,
     padre,
     nombre: `Clave ${celda.clave} ${donde}`,
     valor: `versión ${celda.version}`,
-    explicacion: alDia
-      ? 'Es lo último que se ha escrito con esta clave.'
-      : 'Es una versión vieja: la nueva está en memoria o en el registro.',
+    explicacion: comoEstaLaCopia(estado, arbol, celda),
     partes: [],
   };
 }
@@ -151,6 +225,20 @@ function examinarCelda(padre: string, donde: string, celda: Celda, ultima: Escri
 /* ── Registro ──────────────────────────────────────────────────────────────────────────────────────── */
 
 const idDeApunte = (dato: Apunte | Escritura): string => `apunte-${'lsn' in dato ? dato.lsn : dato.version}`;
+
+const sinApuntarAntes = ({ escena }: EstadoDeAlmacen): boolean =>
+  escena.quitadas.includes('apuntar-antes-de-contestar');
+
+/** Por qué no hay nada en el registro. */
+function estaVacio(estado: EstadoDeAlmacen): string {
+  const { datos } = estado;
+  if (sinApuntarAntes(estado)) {
+    return 'Está vacío. A los clientes se les contesta sin apuntar nada aquí, y lo que se borre de la memoria no se podrá rehacer.';
+  }
+  return datos.clase === 'arbol' && datos.porEscribir.length > 0
+    ? 'Está vacío. El último cambio está solo en memoria, y falta apuntarlo.'
+    : 'Está vacío: todo lo que decía está ya en su sitio.';
+}
 
 function examinarApunte(estado: EstadoDeAlmacen, apunte: Apunte | Escritura): PiezaViva {
   const { medidas } = estado.escena;
@@ -167,7 +255,7 @@ function examinarApunte(estado: EstadoDeAlmacen, apunte: Apunte | Escritura): Pi
     valor: `clave ${escritura.clave}, ${dato(escritura)}`,
     explicacion: entera
       ? `Lleva ${apunte.paginas.length === 1 ? 'la página entera' : `las ${cuantos(apunte.paginas.length, 'página')} enteras`} y no solo el cambio. Si ${apunte.paginas.length === 1 ? 'la página' : 'alguna'} se queda a medio escribir en su sitio, se puede recuperar desde aquí.`
-      : 'Dice qué se cambió. Cuando el cliente recibe su respuesta, esto ya está en el disco.',
+      : `Dice qué se cambió. ${sinApuntarAntes(estado) ? 'Sin su regla, al cliente se le contesta sin esperar a que esto llegue al disco.' : 'Cuando el cliente recibe su respuesta, esto ya está en el disco.'}`,
     cifras: [cifra('Ocupa', bytes(cuesta))],
     partes: [],
   };
@@ -185,7 +273,7 @@ function examinarRegistro(estado: EstadoDeAlmacen): PiezaViva {
     valor: cuantos(registro.length, 'apunte'),
     explicacion:
       registro.length === 0
-        ? 'Está vacío: todo lo que decía está ya en su sitio.'
+        ? estaVacio(estado)
         : 'Se escribe siempre por el final, un apunte detrás de otro. Después de un corte se lee entero para rehacer lo que se perdió de la memoria.',
     partes: registro.map(idDeApunte),
   };
@@ -238,32 +326,55 @@ function examinarFiltro(estado: EstadoDeAlmacen, tabla: Tabla): PiezaViva | null
     ingles: 'Bloom filter',
     termino: 'filtro-de-bloom',
     valor: `${numero(bits.filter(Boolean).length)} de ${cuantos(bits.length, 'bit')} encendidos`,
-    explicacion: `Cada clave de la tabla encendió ${cuantos(funciones, 'bit')}. Si al buscar una hay alguno apagado, seguro que no está y no se lee nada. Si están todos encendidos, casi siempre está, pero hay que mirarlo.`,
+    explicacion: `Cada clave de la tabla encendió ${cuantos(funciones, 'bit')}. Si al buscar una hay alguno apagado, seguro que no está y no se lee nada. Si están todos encendidos, puede que esté o puede que no, y hay que leer la página para saberlo.`,
     partes: [],
   };
 }
 
+/** Si una escritura de un LSM sigue valiendo, y si no, qué hay por encima. */
+function comoEstaLaEscritura(
+  estado: EstadoDeAlmacen,
+  lsm: Lsm,
+  { clave, version, borra }: Escritura,
+  tabla: number | null,
+): string {
+  if (tabla !== null && nivelDe(lsm, tabla) === -1) {
+    return 'Su tabla no está en la lista de las que valen, y nadie la lee.';
+  }
+  const hayOtra = [lsm.memtable, ...porAntiguedad(lsm).map(({ celdas }) => celdas)].some(
+    (celdas) => (buscarCelda(celdas, clave)?.version ?? 0) > version,
+  );
+  if (hayOtra) {
+    return 'Ya no vale, porque hay otra más nueva por encima. Ocupa sitio hasta que una fusión la quite.';
+  }
+  const ultima = buscarCelda(estado.confirmadas, clave);
+  if (ultima !== undefined && ultima.version > version) {
+    if (porRehacer(estado, ultima)) return 'Ya no vale: hay otra más nueva en el registro, sin leer todavía.';
+    return ultima.borra
+      ? 'Ya no tendría que valer, pero nada la tapa: la lápida se tiró. Quien pregunte por la clave la encontrará.'
+      : 'Ya no tendría que valer, pero nada la tapa: la versión más nueva se ha perdido.';
+  }
+  return borra
+    ? 'Una lápida: dice que la clave se borró. Tapa las versiones que queden más abajo. Si se quita antes que ellas, la clave vuelve.'
+    : 'Es la que vale: por encima no hay otra más nueva.';
+}
+
 function examinarEscritura(
   estado: EstadoDeAlmacen,
-  padre: string,
+  lsm: Lsm,
+  tabla: number | null,
   id: string,
   donde: string,
   escritura: Escritura,
 ): PiezaViva {
-  const ultima = buscarCelda(estado.confirmadas, escritura.clave);
-  const vieja = ultima !== undefined && ultima.version > escritura.version;
   return {
     ...DEL_LSM,
     id,
-    padre,
+    padre: tabla === null ? 'memtable' : `tabla-${tabla}`,
     nombre: `Clave ${escritura.clave} ${donde}`,
     ...(escritura.borra ? { ingles: 'tombstone', termino: 'entrada-de-borrado' } : {}),
     valor: dato(escritura),
-    explicacion: vieja
-      ? 'Ya no vale, porque hay otra más nueva por encima. Ocupa sitio hasta que una fusión la quite.'
-      : escritura.borra
-        ? 'Una lápida: dice que la clave se borró. Tapa las versiones que queden más abajo, y no se puede quitar hasta que no quede ninguna.'
-        : 'Es la que vale: por encima no hay otra más nueva.',
+    explicacion: comoEstaLaEscritura(estado, lsm, escritura, tabla),
     partes: [],
   };
 }
@@ -282,9 +393,10 @@ function examinarNivel(estado: EstadoDeAlmacen, lsm: Lsm, nivel: number): PiezaV
     valor: `${numero(ids.length)} de ${cuantos(caben, 'tabla')}`,
     explicacion:
       nivel === 0 || forma.politica === 'tamanos'
-        ? `Sus tablas se pisan, así que hay que mirar en todas, de la más nueva a la más antigua. Cuando junta ${caben}, se funden y bajan.`
+        ? `Sus tablas se pueden pisar, así que hay que mirar en todas, de la más nueva a la más antigua. Cuando junta ${caben}, se funden y bajan.`
         : 'Sus tablas no se pisan, así que para cada clave solo hay que mirar en una. Cuando pasa de las que caben, baja la que guarda la escritura más antigua.',
-    partes: ids.map((id) => `tabla-${id}`),
+    // Sin su regla, un archivo se puede borrar mientras la lista lo sigue nombrando.
+    partes: ids.filter((id) => lsm.archivos[id] !== undefined).map((id) => `tabla-${id}`),
   };
 }
 
@@ -346,8 +458,7 @@ function examinarCache(estado: EstadoDeAlmacen, { cache }: Arbol): PiezaViva | n
     ingles: 'buffer pool',
     termino: 'buffer-pool',
     valor: `${numero(cache.length)}, y caben ${numero(estado.escena.marcos)}`,
-    explicacion:
-      'Copias de las páginas que se han usado hace poco. Todo se lee y se cambia aquí. Cuando no caben más, sale la que lleva más tiempo sin usarse, y si tiene cambios hay que escribirla antes.',
+    explicacion: `Copias de las páginas que se han usado hace poco. Todo se lee y se cambia aquí. Cuando no caben más, sale la que lleva más tiempo sin usarse, y si tiene cambios hay que escribirla antes.${cache.length > estado.escena.marcos ? ' Ahora hay de más: saldrán al ir a leer otra.' : ''}`,
     partes: cache.map(({ pagina }) => `marco-${pagina.id}`),
   };
 }
@@ -395,8 +506,7 @@ function examinarDisco(estado: EstadoDeAlmacen): PiezaViva {
     nombre: 'Disco',
     ingles: 'disk',
     valor: bytes(bytesEnDisco(estado)),
-    explicacion:
-      'Lo que hay aquí sigue estando cuando se va la luz. Se lee y se escribe por páginas enteras.',
+    explicacion: `Lo que hay aquí sigue estando cuando se va la luz. ${datos.clase === 'arbol' ? 'Las páginas se leen y se escriben enteras' : 'Las tablas se leen y se escriben por páginas enteras'}, y al registro se le va añadiendo por el final.`,
     partes:
       datos.clase === 'arbol'
         ? ['registro', 'datos']
@@ -419,7 +529,75 @@ function examinarSueltas(lsm: Lsm): PiezaViva {
   };
 }
 
-function examinarClientes({ confirmadas, equivocadas, pedidos }: EstadoDeAlmacen): PiezaViva {
+/** Qué puede pasar sin cada regla, y en qué motor. */
+const SIN_ELLA: Readonly<
+  Record<Regla, { readonly motores: readonly EstadoDeAlmacen['datos']['clase'][]; readonly riesgo: string }>
+> = {
+  'apuntar-antes-de-contestar': {
+    motores: ['arbol', 'lsm'],
+    riesgo:
+      'Se les contesta sin haber apuntado nada en el disco. Si se va la luz, lo último que se les confirmó se pierde.',
+  },
+  'apuntar-antes-de-escribir-la-pagina': {
+    motores: ['arbol'],
+    riesgo:
+      'Una página puede llegar al disco antes que su apunte. Si entonces se va la luz, el número de ese apunte se vuelve a dar, y otro cambio que lo lleve se tomará por hecho sin estarlo.',
+  },
+  'guardar-la-pagina-entera': {
+    motores: ['arbol'],
+    riesgo: 'Si se va la luz a mitad de escribir una página, se pierden todas las claves que tenía.',
+  },
+  'estrenar-antes-de-tirar': {
+    motores: ['lsm'],
+    riesgo:
+      'Las tablas viejas se borran antes de que valgan las nuevas. Si se va la luz entre una cosa y otra, se pierde lo que llevaban.',
+  },
+  'guardar-las-lapidas': {
+    motores: ['lsm'],
+    riesgo: 'Una lápida se puede tirar antes de tiempo, y entonces vuelve lo que estaba borrado.',
+  },
+};
+
+const LAS_CLAVES = 6;
+const lasClaves = (escrituras: readonly Escritura[]): string =>
+  escrituras.length > LAS_CLAVES
+    ? `${numero(escrituras.length)} claves`
+    : `${escrituras.length === 1 ? 'la clave' : 'las claves'} ${enumerar(escrituras.map(({ clave }) => String(clave)))}`;
+
+/** Qué se puede prometer a los clientes, y qué se ha incumplido ya. */
+function loPrometido(estado: EstadoDeAlmacen): string {
+  const { datos, escena } = estado;
+  const faltan = incumplidas(estado);
+  // Mientras no cambia la lista de las que valen, lo que falta puede estar a salvo en una tabla suelta.
+  const sueltas =
+    datos.clase === 'lsm' ? sobrantes(datos).flatMap((id) => datos.archivos[id]?.celdas ?? []) : [];
+  const enElAire = faltan.filter((una) => sueltas.some(({ version }) => version === una.version));
+  const perdidas = faltan.filter((una) => !una.borra && !enElAire.includes(una));
+  const vuelven = faltan.filter((una) => una.borra && !enElAire.includes(una));
+  const mal = [
+    ...(enElAire.length === 0
+      ? []
+      : [
+          `Lo último que se les confirmó de ${lasClaves(enElAire)} solo está en tablas que todavía no valen. Si se va la luz ahora, se pierde.`,
+        ]),
+    ...(perdidas.length === 0
+      ? []
+      : [`Se ha perdido lo último que se les confirmó de ${lasClaves(perdidas)}.`]),
+    ...(vuelven.length === 0
+      ? []
+      : [`Se había borrado ${lasClaves(vuelven)}, y ${vuelven.length === 1 ? 'ha vuelto' : 'han vuelto'}.`]),
+  ];
+  if (mal.length > 0) return mal.join(' ');
+  const riesgos = escena.quitadas.flatMap((regla) =>
+    SIN_ELLA[regla].motores.includes(datos.clase) ? [SIN_ELLA[regla].riesgo] : [],
+  );
+  return riesgos.length === 0
+    ? 'Lo que se les ha confirmado ya no se puede perder, aunque se vaya la luz.'
+    : riesgos.join(' ');
+}
+
+function examinarClientes(estado: EstadoDeAlmacen): PiezaViva {
+  const { confirmadas, equivocadas, pedidos } = estado;
   const vivas = confirmadas.filter(({ borra }) => !borra).length;
   return {
     ...DEL_REGISTRO,
@@ -428,10 +606,7 @@ function examinarClientes({ confirmadas, equivocadas, pedidos }: EstadoDeAlmacen
     nombre: 'Los clientes',
     ingles: 'clients',
     valor: `${cuantos(vivas, 'clave guardada', 'claves guardadas')}, ${cuantos(pedidos.length, 'petición', 'peticiones')} esperando`,
-    explicacion:
-      equivocadas.length === 0
-        ? 'Lo que se les ha confirmado ya no se puede perder, aunque se vaya la luz.'
-        : `Han recibido ${cuantos(equivocadas.length, 'respuesta equivocada', 'respuestas equivocadas')}.`,
+    explicacion: `${loPrometido(estado)}${equivocadas.length === 0 ? '' : ` Han recibido ${cuantos(equivocadas.length, 'respuesta equivocada', 'respuestas equivocadas')}.`}`,
     partes: [],
   };
 }
@@ -455,21 +630,20 @@ function examinarNumerada(
   if (datos.clase === 'arbol') {
     if (clave === null) {
       if (clase === 'pagina') return examinarPagina(estado, datos, id);
-      return clase === 'marco' ? examinarMarco(datos, id) : null;
+      return clase === 'marco' ? examinarMarco(estado, datos, id) : null;
     }
     const enMemoria = datos.cache.find((marco) => marco.pagina.id === id)?.pagina;
     const pagina = clase === 'pagina' ? datos.disco[id] : clase === 'marco' ? enMemoria : null;
     const celda = pagina?.tipo === 'hoja' ? buscarCelda(pagina.celdas, clave) : undefined;
-    const ultima = buscarCelda(estado.confirmadas, clave);
     const donde = clase === 'pagina' ? `en la página ${id}` : `en la página ${id} de la memoria`;
-    return celda === undefined ? null : examinarCelda(`${clase}-${id}`, donde, celda, ultima);
+    return celda === undefined ? null : examinarCelda(estado, datos, `${clase}-${id}`, donde, celda);
   }
   if (clase === 'nivel') return clave === null ? examinarNivel(estado, datos, id) : null;
   if (clase === 'nueva') {
     const escritura = buscarCelda(datos.memtable, id);
     return escritura === undefined || clave !== null || !luz
       ? null
-      : examinarEscritura(estado, 'memtable', `nueva-${id}`, 'en memoria', escritura);
+      : examinarEscritura(estado, datos, null, `nueva-${id}`, 'en memoria', escritura);
   }
   const tabla = datos.archivos[id];
   if (tabla === undefined) return null;
@@ -479,7 +653,7 @@ function examinarNumerada(
   const escritura = buscarCelda(tabla.celdas, clave);
   return escritura === undefined
     ? null
-    : examinarEscritura(estado, `tabla-${id}`, `tabla-${id}-clave-${clave}`, `en la tabla ${id}`, escritura);
+    : examinarEscritura(estado, datos, id, `tabla-${id}-clave-${clave}`, `en la tabla ${id}`, escritura);
 }
 
 export function examinarPieza(estado: EstadoDeAlmacen, id: string): PiezaViva | null {

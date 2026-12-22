@@ -16,7 +16,7 @@ import {
   sucias,
 } from './arbol.ts';
 import type { Apunte, Arbol } from './arbol.ts';
-import { SIN_CUENTAS } from './comun.ts';
+import { SIN_CUENTAS, buscarCelda } from './comun.ts';
 import type { Celda, Cuentas, Escritura, Medidas, Operacion, Regla } from './comun.ts';
 import {
   buscarEnLsm,
@@ -65,7 +65,7 @@ export type AccionDeAlmacen =
   | { readonly tipo: 'seguir' }
   /** Un cliente pide algo más, detrás de lo que ya esté esperando. */
   | { readonly tipo: 'pedir'; readonly operacion: Operacion }
-  /** Se va la luz. `aMedias` corta la escritura de la página que tocaba ahora, si tocaba alguna. */
+  /** Se va la luz. Con `aMedias`, mientras se escribe la página que tocaba ahora: tiene que tocar alguna. */
   | { readonly tipo: 'cortar-la-luz'; readonly aMedias: boolean }
   | { readonly tipo: 'encender' }
   /** Árbol: una página con cambios pasa al disco, aunque haya una escritura a medias. */
@@ -193,8 +193,29 @@ export function visible({ datos }: Pick<EstadoDeAlmacen, 'datos'>, clave: number
   return escritura === undefined || escritura.borra ? null : escritura.version;
 }
 
+/** Con la luz apagada, o a medio recuperar, todavía no se le puede preguntar nada. */
+export const atiende = ({ luz, tarea }: Pick<EstadoDeAlmacen, 'luz' | 'tarea'>): boolean =>
+  luz && tarea?.tipo !== 'recupera';
+
 export const contenido = ({ datos }: Pick<EstadoDeAlmacen, 'datos'>): readonly Celda[] =>
   datos.clase === 'arbol' ? contenidoDelArbol(datos) : contenidoDelLsm(datos);
+
+/**
+ * Lo confirmado que ahora no se encontraría. De la clave que se está escribiendo no se dice nada: puede haber ya
+ * algo más nuevo. En el LSM se juntan antes todas las tablas: buscar cada clave en todas ellas, en cada paso, tarda
+ * diez veces más.
+ */
+export function incumplidas(estado: EstadoDeAlmacen): readonly Escritura[] {
+  const { confirmadas, datos, tarea } = estado;
+  if (!atiende(estado)) return [];
+  const escribiendo = tarea?.tipo === 'confirma' ? tarea.escritura.clave : null;
+  const hay = datos.clase === 'lsm' ? contenido(estado) : null;
+  return confirmadas.filter(({ clave, version, borra }) => {
+    if (clave === escribiendo) return false;
+    const encontrada = hay === null ? visible(estado, clave) : (buscarCelda(hay, clave)?.version ?? null);
+    return borra ? encontrada !== null : encontrada === null || encontrada < version;
+  });
+}
 
 export const apuntesDe = ({ datos }: Pick<EstadoDeAlmacen, 'datos'>): readonly (Apunte | Escritura)[] =>
   datos.registro;

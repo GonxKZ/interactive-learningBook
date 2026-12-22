@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { enRenglones } from '../_pruebas/pieza.ts';
 import type { Medidas, Operacion } from './comun.ts';
+import { escenariosDeAlmacen } from './escenarios.ts';
 import { iniciar } from './estado.ts';
 import type { AccionDeAlmacen, ConfiguracionDeAlmacen, EstadoDeAlmacen } from './estado.ts';
 import type { FormaDeLsm } from './lsm.ts';
@@ -172,7 +173,7 @@ describe('las páginas del árbol', () => {
       Página 1: lleva a 2 páginas
       Una página de dentro del árbol. No guarda valores: dice por cuál de sus hijas seguir según la clave.
       # Ocupa: 512 bytes | esté llena o no | ilustracion
-      # Lleva los cambios hasta el apunte: 5 | los de después hay que rehacerlos | ilustracion
+      # Lleva los cambios hasta el apunte: 5 | tras un corte se rehacen los de después | ilustracion
       -> apunta pagina-2: Por aquí se va a las claves menores que 40.
       -> apunta pagina-3: Por aquí se va a las claves desde la 40."
     `);
@@ -182,7 +183,7 @@ describe('las páginas del árbol', () => {
       Página 2: 10, 20 y 30
       Una hoja del árbol, con las claves en orden y su valor al lado. Se lee y se escribe entera: el disco no sabe cambiar un trozo.
       # Ocupa: 512 bytes | esté llena o no | ilustracion
-      # Lleva los cambios hasta el apunte: 5 | los de después hay que rehacerlos | ilustracion
+      # Lleva los cambios hasta el apunte: 5 | tras un corte se rehacen los de después | ilustracion
       + pagina-2-clave-10
       + pagina-2-clave-20
       + pagina-2-clave-30"
@@ -200,8 +201,8 @@ describe('las páginas del árbol', () => {
       "marco-1, dentro de cache
       implementacion | motor-de-almacenamiento | clean page | sin término
       Página 1 en memoria: sin cambios, lleva a 2 páginas
-      Se trajo del disco para no tener que volver a leerla.
-      # Lleva los cambios hasta el apunte: 5 | los de después hay que rehacerlos | ilustracion
+      Se guarda aquí para no tener que volver a leerla del disco.
+      # Lleva los cambios hasta el apunte: 5 | tras un corte se rehacen los de después | ilustracion
       -> copia pagina-1: Es igual que la del disco. Se puede soltar sin escribir nada.
       -> apunta marco-2: Por aquí se va a las claves menores que 40."
     `);
@@ -210,7 +211,7 @@ describe('las páginas del árbol', () => {
       implementacion | motor-de-almacenamiento | dirty page | pagina-sucia
       Página 2 en memoria: con cambios, 10, 20 y 30
       Tiene cambios que en el disco solo están en el registro. Si se va la luz, habrá que rehacerlos.
-      # Lleva los cambios hasta el apunte: 7 | los de después hay que rehacerlos | ilustracion
+      # Lleva los cambios hasta el apunte: 7 | tras un corte se rehacen los de después | ilustracion
       + marco-2-clave-10
       + marco-2-clave-20
       + marco-2-clave-30
@@ -231,7 +232,7 @@ describe('las páginas del árbol', () => {
       "pagina-2-clave-20, dentro de pagina-2
       implementacion | motor-de-almacenamiento | sin inglés | sin término
       Clave 20 en la página 2: versión 2
-      Es una versión vieja: la nueva está en memoria o en el registro."
+      Es una versión vieja: la nueva está en memoria."
     `);
     expect(ver(cambiado, 'pagina-3')).not.toContain('más nueva');
   });
@@ -244,7 +245,7 @@ describe('las páginas del árbol', () => {
       implementacion | motor-de-almacenamiento | dirty page | pagina-sucia
       Página 4 en memoria: con cambios, 20 y 30
       Tiene cambios que en el disco solo están en el registro. Si se va la luz, habrá que rehacerlos.
-      # Lleva los cambios hasta el apunte: 8 | los de después hay que rehacerlos | ilustracion
+      # Lleva los cambios hasta el apunte: 8 | tras un corte se rehacen los de después | ilustracion
       + marco-4-clave-20
       + marco-4-clave-30"
     `);
@@ -253,7 +254,7 @@ describe('las páginas del árbol', () => {
       implementacion | motor-de-almacenamiento | dirty page | pagina-sucia
       Página 1 en memoria: con cambios, lleva a 3 páginas
       Tiene cambios que en el disco solo están en el registro. Si se va la luz, habrá que rehacerlos.
-      # Lleva los cambios hasta el apunte: 8 | los de después hay que rehacerlos | ilustracion
+      # Lleva los cambios hasta el apunte: 8 | tras un corte se rehacen los de después | ilustracion
       -> copia pagina-1: Salió de ahí, pero ha cambiado. Hasta que se escriba, el disco tiene lo viejo.
       -> apunta marco-2: Por aquí se va a las claves menores que 20.
       -> apunta marco-4: Por aquí se va a las claves desde la 20."
@@ -347,7 +348,7 @@ describe('las tablas del LSM', () => {
       "nivel-0, dentro de disco
       implementacion | arboles-lsm | level 0 | sin término
       Nivel 0: 0 de 2 tablas
-      Sus tablas se pisan, así que hay que mirar en todas, de la más nueva a la más antigua. Cuando junta 2, se funden y bajan."
+      Sus tablas se pueden pisar, así que hay que mirar en todas, de la más nueva a la más antigua. Cuando junta 2, se funden y bajan."
     `);
     expect(ver(tablas, 'nivel-1')).toMatchInlineSnapshot(`
       "nivel-1, dentro de disco
@@ -362,7 +363,7 @@ describe('las tablas del LSM', () => {
       "nivel-0, dentro de disco
       implementacion | arboles-lsm | level 0 | sin término
       Nivel 0: 2 de 4 tablas
-      Sus tablas se pisan, así que hay que mirar en todas, de la más nueva a la más antigua. Cuando junta 4, se funden y bajan.
+      Sus tablas se pueden pisar, así que hay que mirar en todas, de la más nueva a la más antigua. Cuando junta 4, se funden y bajan.
       + tabla-2
       + tabla-1"
     `);
@@ -387,7 +388,7 @@ describe('las tablas del LSM', () => {
       "tabla-5-clave-20, dentro de tabla-5
       implementacion | arboles-lsm | tombstone | entrada-de-borrado
       Clave 20 en la tabla 5: lápida, versión 7
-      Una lápida: dice que la clave se borró. Tapa las versiones que queden más abajo, y no se puede quitar hasta que no quede ninguna."
+      Una lápida: dice que la clave se borró. Tapa las versiones que queden más abajo. Si se quita antes que ellas, la clave vuelve."
     `);
     expect(ver(abajo, `${conLapida}-clave-35`)).toMatchInlineSnapshot(`
       "tabla-5-clave-35, dentro de tabla-5
@@ -399,7 +400,7 @@ describe('las tablas del LSM', () => {
       "filtro-5, dentro de tabla-5
       implementacion | arboles-lsm | Bloom filter | filtro-de-bloom
       Filtro de la tabla 5: 16 de 30 bits encendidos
-      Cada clave de la tabla encendió 7 bits. Si al buscar una hay alguno apagado, seguro que no está y no se lee nada. Si están todos encendidos, casi siempre está, pero hay que mirarlo."
+      Cada clave de la tabla encendió 7 bits. Si al buscar una hay alguno apagado, seguro que no está y no se lee nada. Si están todos encendidos, puede que esté o puede que no, y hay que leer la página para saberlo."
     `);
     const [vieja] = todas(abajo).filter((id) => id.endsWith('-clave-20') && !id.startsWith(conLapida));
     expect(ver(abajo, vieja ?? '')).toMatchInlineSnapshot(`
@@ -429,7 +430,7 @@ describe('las tablas del LSM', () => {
       "nueva-20, dentro de memtable
       implementacion | arboles-lsm | tombstone | entrada-de-borrado
       Clave 20 en memoria: lápida, versión 7
-      Una lápida: dice que la clave se borró. Tapa las versiones que queden más abajo, y no se puede quitar hasta que no quede ninguna."
+      Una lápida: dice que la clave se borró. Tapa las versiones que queden más abajo. Si se quita antes que ellas, la clave vuelve."
     `);
     expect(ver(tablas, 'nueva-35')).toMatchInlineSnapshot(`
       "nueva-35, dentro de memtable
@@ -463,6 +464,189 @@ describe('las tablas del LSM', () => {
       + tabla-5-clave-37"
     `);
     expect(ver(tablas, 'sueltas')).toContain('Tablas que no están en la lista: ninguna\n');
+  });
+});
+
+describe('lo que dice cada ficha según lo que haya pasado', () => {
+  const corte: AccionDeAlmacen = { tipo: 'cortar-la-luz', aMedias: false };
+  const encender: AccionDeAlmacen = { tipo: 'encender' };
+  const alDia: AccionDeAlmacen = { tipo: 'poner-al-dia' };
+  const escribir = (pagina: number): AccionDeAlmacen => ({ tipo: 'escribir-pagina', pagina });
+  const dice = (estado: EstadoDeAlmacen, id: string): string =>
+    motorDeAlmacen.examinar(estado, id)?.explicacion ?? 'no existe';
+  /** Sigue hasta que el cambio está en memoria y falta apuntarlo. */
+  const sinApuntar = (cambios: Partial<ConfiguracionDeAlmacen>): EstadoDeAlmacen =>
+    seguir(iniciar({ ...arbol, ...cambios }), ({ tarea }) => tarea?.tipo === 'confirma');
+
+  it('un cambio que todavía no se ha apuntado', () => {
+    const estado = sinApuntar({ pedidos: [pon(20)] });
+    expect(dice(estado, 'marco-2')).toBe(
+      'Tiene cambios que todavía no están en ningún disco. Si se va la luz ahora, se pierden, pero todavía no se le ha contestado a nadie.',
+    );
+    expect(dice(estado, 'registro')).toBe(
+      'Está vacío. El último cambio está solo en memoria, y falta apuntarlo.',
+    );
+    expect(dice(estado, 'marco-2-clave-20')).toBe(
+      'Es lo último que se ha escrito con esta clave, y a quien lo pidió no se le ha contestado.',
+    );
+    expect(dice(estado, 'pagina-2-clave-20')).toBe('Es una versión vieja: la nueva está en memoria.');
+    expect(dice(estado, 'marco-2-clave-10')).toBe('Es lo último que se ha escrito con esta clave.');
+    expect(dice(sinApuntar({ pedidos: [pon(25)] }), 'marco-2-clave-25')).toContain('no se le ha contestado');
+    expect(dice(sinApuntar({ pedidos: [borra(20)] }), 'pagina-2-clave-20')).toBe(
+      'En memoria ya se ha quitado, pero al disco no ha llegado nada de eso.',
+    );
+  });
+
+  it('si se contesta sin apuntar, lo dicen la página, el registro y los clientes', () => {
+    const estado = pedir({ ...arbol, quitadas: ['apuntar-antes-de-contestar'] }, pon(20));
+    expect(dice(estado, 'marco-2')).toBe(
+      'Tiene cambios que todavía no están en ningún disco. Si se va la luz ahora, se pierden, y a los clientes ya se les ha dicho que estaban guardados.',
+    );
+    expect(dice(estado, 'registro')).toBe(
+      'Está vacío. A los clientes se les contesta sin apuntar nada aquí, y lo que se borre de la memoria no se podrá rehacer.',
+    );
+    expect(dice(estado, 'clientes')).toBe(
+      'Se les contesta sin haber apuntado nada en el disco. Si se va la luz, lo último que se les confirmó se pierde.',
+    );
+    const vuelve = hacer(hacer(estado, corte), encender);
+    expect(dice(vuelve, 'clientes')).toBe('Se ha perdido lo último que se les confirmó de la clave 20.');
+    expect(dice(vuelve, 'pagina-2-clave-20')).toBe(
+      'Es una versión vieja, pero no hay otra: lo último que se confirmó se ha perdido.',
+    );
+    // Escribir la página obliga a apuntar antes, también sin esta regla.
+    const dos = pedir({ ...arbol, quitadas: ['apuntar-antes-de-contestar'] }, pon(20), pon(30));
+    expect(dice(hacer(dos, escribir(2)), 'apunte-8')).toBe(
+      'Dice qué se cambió. Sin su regla, al cliente se le contesta sin esperar a que esto llegue al disco.',
+    );
+  });
+
+  it('con la luz apagada, lo que falta está en el registro', () => {
+    const apagado = hacer(cambiado, corte);
+    expect(dice(apagado, 'pagina-2-clave-20')).toBe(
+      'Es una versión vieja: lo último está en el registro y falta rehacerlo.',
+    );
+    expect(dice(hacer(apagado, encender), 'pagina-2-clave-20')).toContain('falta rehacerlo');
+    expect(dice(seguir(apagado), 'pagina-2-clave-20')).toBe(
+      'Es una versión vieja: la nueva está en memoria.',
+    );
+    const borrada = pedir(arbol, borra(20));
+    expect(dice(borrada, 'pagina-2-clave-20')).toBe(
+      'Es una versión vieja: la clave se ha borrado, y el disco todavía la tiene.',
+    );
+  });
+
+  it('una página rota, antes y después de rehacerla', () => {
+    const aMedias: AccionDeAlmacen = { tipo: 'cortar-la-luz', aMedias: true };
+    const romper = (quitadas: ConfiguracionDeAlmacen['quitadas']): EstadoDeAlmacen =>
+      hacer(hacer(pedir({ ...arbol, quitadas }, pon(20), pon(50)), alDia), aMedias);
+    expect(dice(romper([]), 'pagina-3')).not.toContain('La de memoria');
+    const sana = seguir(romper([]));
+    expect(dice(sana, 'pagina-3')).toContain(' La de memoria ya se ha rehecho con la copia del registro.');
+    expect(motorDeAlmacen.examinar(sana, 'marco-3')?.relaciones[0]?.explicacion).toBe(
+      'La del disco está rota. Cuando se escriba esta, volverá a estar entera.',
+    );
+    const perdida = seguir(
+      hacer(seguir(romper(['guardar-la-pagina-entera'])), { tipo: 'pedir', operacion: lee(50) }),
+    );
+    expect(motorDeAlmacen.examinar(perdida, 'marco-3')?.relaciones[0]?.explicacion).toBe(
+      'La del disco está rota, y de ella no se ha podido leer ninguna clave.',
+    );
+    expect(dice(perdida, 'clientes')).toBe(
+      'Se ha perdido lo último que se les confirmó de las claves 40, 50 y 60. Han recibido 1 respuesta equivocada.',
+    );
+    // Lo que se escriba en ella tampoco se podría rehacer: el registro solo guarda el cambio.
+    const otraVez = seguir(hacer(perdida, { tipo: 'pedir', operacion: pon(50) }));
+    expect(dice(otraVez, 'pagina-3')).toContain(
+      ' La de memoria empezó vacía, porque no había ninguna copia entera.',
+    );
+    expect(dice(otraVez, 'marco-3')).toBe(
+      'Sus cambios están en el registro, pero la página del disco está rota y no hay ninguna copia entera. Si se va la luz, no habrá dónde rehacerlos.',
+    );
+  });
+
+  it('lo que se pierde se cuenta si son muchas claves', () => {
+    const previas = Array.from({ length: 12 }, (_, orden) => orden + 1);
+    const anchas = { ...arbol, previas, medidas: { ...MEDIDAS, pagina: 2048 } };
+    const estado = iniciar(anchas);
+    if (estado.datos.clase === 'lsm') throw new Error('Se esperaba un árbol');
+    const rota: EstadoDeAlmacen = { ...estado, datos: { ...estado.datos, disco: { 1: null } } };
+    expect(dice(rota, 'clientes')).toBe('Se ha perdido lo último que se les confirmó de 12 claves.');
+  });
+
+  it('cada regla quitada dice qué se arriesga, y solo en el motor que la usa', () => {
+    const conReglas = (
+      base: ConfiguracionDeAlmacen,
+      ...quitadas: ConfiguracionDeAlmacen['quitadas']
+    ): string => dice(iniciar({ ...base, quitadas }), 'clientes');
+    const nadaQuePerder = 'Lo que se les ha confirmado ya no se puede perder, aunque se vaya la luz.';
+    expect(conReglas(arbol, 'apuntar-antes-de-escribir-la-pagina')).toBe(
+      'Una página puede llegar al disco antes que su apunte. Si entonces se va la luz, el número de ese apunte se vuelve a dar, y otro cambio que lo lleve se tomará por hecho sin estarlo.',
+    );
+    expect(conReglas(arbol, 'guardar-la-pagina-entera')).toBe(
+      'Si se va la luz a mitad de escribir una página, se pierden todas las claves que tenía.',
+    );
+    expect(conReglas(lsm, 'estrenar-antes-de-tirar')).toBe(
+      'Las tablas viejas se borran antes de que valgan las nuevas. Si se va la luz entre una cosa y otra, se pierde lo que llevaban.',
+    );
+    expect(conReglas(lsm, 'guardar-las-lapidas')).toBe(
+      'Una lápida se puede tirar antes de tiempo, y entonces vuelve lo que estaba borrado.',
+    );
+    expect(conReglas(arbol, 'estrenar-antes-de-tirar', 'guardar-las-lapidas')).toBe(nadaQuePerder);
+    expect(conReglas(lsm, 'apuntar-antes-de-escribir-la-pagina', 'guardar-la-pagina-entera')).toBe(
+      nadaQuePerder,
+    );
+  });
+
+  it('la versión que vuelve cuando la lápida se tira antes de tiempo', () => {
+    const escena = escenariosDeAlmacen.find(({ id }) => id === 'borrar-es-escribir');
+    if (escena === undefined) throw new Error('Falta la escena');
+    const final = seguir(iniciar(escena.configuracion));
+    const [suya = ''] = todas(final).filter((id) => id.endsWith('-clave-20'));
+    expect(dice(final, suya)).toBe(
+      'Ya no tendría que valer, pero nada la tapa: la lápida se tiró. Quien pregunte por la clave la encontrará.',
+    );
+    expect(dice(final, 'clientes')).toBe(
+      'Se había borrado la clave 20, y ha vuelto. Han recibido 1 respuesta equivocada.',
+    );
+  });
+
+  it('una versión que se queda sin tapar porque la nueva se perdió', () => {
+    const sin = pedir({ ...lsm, quitadas: ['apuntar-antes-de-contestar'] }, pon(20));
+    expect(dice(sin, 'registro')).toContain(
+      'Está vacío. A los clientes se les contesta sin apuntar nada aquí',
+    );
+    const vuelve = hacer(hacer(sin, corte), encender);
+    const [suya = ''] = todas(vuelve).filter((id) => id.endsWith('-clave-20'));
+    expect(dice(vuelve, suya)).toBe(
+      'Ya no tendría que valer, pero nada la tapa: la versión más nueva se ha perdido.',
+    );
+    const apagado = hacer(pedir(lsm, pon(20)), corte);
+    expect(dice(apagado, suya)).toBe('Ya no vale: hay otra más nueva en el registro, sin leer todavía.');
+  });
+
+  it('las tablas que se borran antes de que valgan las nuevas', () => {
+    const quitadas = ['estrenar-antes-de-tirar'] as const;
+    const enElAire = seguir(
+      iniciar({ ...lsm, quitadas, previas: [10, 20, 30], pedidos: [pon(15), pon(25), pon(35)] }),
+      ({ tarea }) => tarea?.tipo === 'obra' && tarea.hecho === 'tiradas',
+    );
+    expect(dice(enElAire, 'clientes')).toBe(
+      'Lo último que se les confirmó de las claves 10, 15, 20, 25, 30 y 35 solo está en tablas que todavía no valen. Si se va la luz ahora, se pierde.',
+    );
+    expect(motorDeAlmacen.examinar(enElAire, 'nivel-0')?.partes).toEqual([]);
+    const [suelta = ''] = motorDeAlmacen.examinar(enElAire, 'sueltas')?.partes ?? [];
+    const [, clave = ''] = motorDeAlmacen.examinar(enElAire, suelta)?.partes ?? [];
+    expect(dice(enElAire, clave)).toBe('Su tabla no está en la lista de las que valen, y nadie la lee.');
+    expect(dice(seguir(enElAire), 'clientes')).toContain('Las tablas viejas se borran antes');
+    expect(dice(hacer(hacer(enElAire, corte), encender), 'clientes')).toBe(
+      'Se ha perdido lo último que se les confirmó de las claves 10, 15, 20, 25, 30 y 35.',
+    );
+  });
+
+  it('la memoria del árbol, si se ha pasado de lo que cabe', () => {
+    const llena = pedir({ ...arbol, marcos: 2 }, pon(11), pon(12));
+    expect(dice(llena, 'cache')).toContain(' Ahora hay de más: saldrán al ir a leer otra.');
+    expect(dice(cambiado, 'cache')).not.toContain('de más');
   });
 });
 
@@ -501,7 +685,7 @@ describe('lo de primer nivel', () => {
       "disco, dentro de nada
       implementacion | motor-de-almacenamiento | disk | sin término
       Disco: 1536 bytes
-      Lo que hay aquí sigue estando cuando se va la luz. Se lee y se escribe por páginas enteras.
+      Lo que hay aquí sigue estando cuando se va la luz. Las páginas se leen y se escriben enteras, y al registro se le va añadiendo por el final.
       + registro
       + datos"
     `);
@@ -509,7 +693,7 @@ describe('lo de primer nivel', () => {
       "disco, dentro de nada
       implementacion | motor-de-almacenamiento | disk | sin término
       Disco: 1264 bytes
-      Lo que hay aquí sigue estando cuando se va la luz. Se lee y se escribe por páginas enteras.
+      Lo que hay aquí sigue estando cuando se va la luz. Las tablas se leen y se escriben por páginas enteras, y al registro se le va añadiendo por el final.
       + registro
       + nivel-0
       + nivel-1

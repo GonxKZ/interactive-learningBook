@@ -9,7 +9,7 @@ export interface Salida {
 }
 
 export type MotivoDeRechazo =
-  'no-hay-luz' | 'ya-hay-luz' | 'esta-ocupado' | 'nada-que-guardar' | 'clave-rara';
+  'no-hay-luz' | 'ya-hay-luz' | 'esta-ocupado' | 'nada-que-guardar' | 'clave-rara' | 'no-se-escribe';
 
 /** Lo que hace una fusión o un volcado, dicho en cantidades. */
 export interface ResumenDeObra {
@@ -23,6 +23,8 @@ export interface ResumenDeObra {
   readonly tiradas: number;
   readonly lapidas: number;
   readonly bytes: number;
+  /** Un volcado: si no cabía nada más en memoria, o lo ha pedido el lector antes. */
+  readonly llena: boolean;
 }
 
 export type SucesoDeAlmacen =
@@ -40,6 +42,9 @@ export type SucesoDeAlmacen =
       readonly tipo: 'cambia';
       readonly escritura: Escritura;
       readonly hoja: number;
+      /** Si la clave ya estaba en la hoja, y si el disco tiene alguna versión suya. */
+      readonly estaba: boolean;
+      readonly enDisco: boolean;
       readonly cambiadas: readonly number[];
       readonly nuevas: readonly number[];
     }
@@ -55,7 +60,13 @@ export type SucesoDeAlmacen =
       readonly memtable: { readonly hay: number; readonly caben: number } | null;
     }
   /** LSM: se busca una clave en memoria y luego en cada tabla. */
-  | { readonly tipo: 'mira-memtable'; readonly clave: number; readonly esta: boolean }
+  | {
+      readonly tipo: 'mira-memtable';
+      readonly clave: number;
+      readonly esta: boolean;
+      /** Cuántas tablas hay para seguir buscando. */
+      readonly tablas: number;
+    }
   | {
       readonly tipo: 'mira-tabla';
       readonly clave: number;

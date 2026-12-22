@@ -71,15 +71,28 @@ export const paginasDeTabla = ({ celdas }: Tabla, { porPagina }: FormaDeLsm): nu
 export const bytesDeTabla = (tabla: Tabla, forma: FormaDeLsm, { pagina }: Medidas): number =>
   paginasDeTabla(tabla, forma) * pagina;
 
-const primera = ({ celdas }: Tabla): number => celdas[0]?.clave ?? 0;
-const ultima = ({ celdas }: Tabla): number => celdas.at(-1)?.clave ?? 0;
+const primera = ({ celdas }: Rango): number => celdas[0]?.clave ?? 0;
+const ultima = ({ celdas }: Rango): number => celdas.at(-1)?.clave ?? 0;
 export const rangoDe = (tabla: Tabla): readonly [number, number] => [primera(tabla), ultima(tabla)];
 
-export const sePisan = (una: Tabla, otra: Tabla): boolean =>
+/** Lo que hace falta saber de una tabla para ver si pisa a otra: su primera clave y la última. */
+type Rango = Pick<Tabla, 'celdas'>;
+
+/**
+ * Todo el tramo que van a ocupar unas tablas cuando estén fundidas, de la menor de sus claves a la mayor. Una
+ * tabla de abajo que quepa en el hueco entre dos de ellas también se pisa, porque la nueva pasa por encima.
+ */
+const tramoQueOcupan = (tablas: readonly Tabla[]): Rango => {
+  const enOrden = tablas.flatMap(({ celdas }) => celdas).toSorted((una, otra) => una.clave - otra.clave);
+  return { celdas: [...enOrden.slice(0, 1), ...enOrden.slice(-1)] };
+};
+
+export const sePisan = (una: Rango, otra: Rango): boolean =>
   primera(una) <= ultima(otra) && primera(otra) <= ultima(una);
 
-/** Por qué se mira o no se mira una tabla al buscar una clave. */
-export type Mirada = 'fuera-de-rango' | 'el-filtro-dice-que-no' | 'no-estaba' | 'encontrada' | 'recorrida';
+/** Por qué se mira o no se mira una tabla al buscar una clave o un tramo. */
+export type Mirada =
+  'fuera-de-rango' | 'el-filtro-dice-que-no' | 'no-estaba' | 'encontrada' | 'recorrida' | 'nada-en-el-tramo';
 
 /** Qué pasa al buscar una clave en una tabla. Solo se lee una página si no la descartan ni el rango ni el filtro. */
 export function mirarEn(
@@ -95,18 +108,21 @@ export function mirarEn(
   return celda === undefined ? { mirada: 'no-estaba', celda: null } : { mirada: 'encontrada', celda };
 }
 
-/** Las escrituras de una tabla que caen en un tramo, y cuántas páginas ocupan. */
+/**
+ * Las escrituras de una tabla que caen en un tramo, y cuántas páginas hay que leer. Si la tabla empieza antes y
+ * acaba después, hay que leer una aunque no haya ninguna: hasta verla no se sabe.
+ */
 export function tramoDe(
   { celdas }: Tabla,
   desde: number,
   hasta: number,
   { porPagina }: FormaDeLsm,
 ): { readonly celdas: readonly Escritura[]; readonly paginas: number } {
-  const [primera, tras] = [lugarDe(celdas, desde), lugarDe(celdas, hasta + 1)];
-  if (primera === tras) return { celdas: [], paginas: 0 };
+  const [empieza, tras] = [lugarDe(celdas, desde), lugarDe(celdas, hasta + 1)];
+  if (empieza === tras) return { celdas: [], paginas: empieza > 0 && tras < celdas.length ? 1 : 0 };
   return {
-    celdas: celdas.slice(primera, tras),
-    paginas: Math.floor((tras - 1) / porPagina) - Math.floor(primera / porPagina) + 1,
+    celdas: celdas.slice(empieza, tras),
+    paginas: Math.floor((tras - 1) / porPagina) - Math.floor(empieza / porPagina) + 1,
   };
 }
 
@@ -192,7 +208,7 @@ export function planDeFusion(lsm: Lsm, forma: FormaDeLsm, quitadas: readonly Reg
     const deAbajo =
       politica === 'tamanos'
         ? []
-        : tablasDe(lsm, hasta).filter((otra) => bajan.some((una) => sePisan(una, otra)));
+        : tablasDe(lsm, hasta).filter((otra) => sePisan(tramoQueOcupan(bajan), otra));
     const entran = [...bajan, ...deAbajo];
     const [sola, ...otras] = entran;
     if (politica === 'niveles' && nivel > 0 && sola !== undefined && otras.length === 0) {

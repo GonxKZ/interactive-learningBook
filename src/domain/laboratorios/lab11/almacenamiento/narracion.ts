@@ -53,15 +53,21 @@ function contarVisita({
 function contarCambio({
   escritura,
   hoja,
+  estaba,
+  enDisco,
   cambiadas,
   nuevas,
 }: Extract<SucesoDeAlmacen, { tipo: 'cambia' }>): string {
   const { clave, version, borra } = escritura;
+  if (borra && !estaba)
+    return `La clave ${clave} no está en la página ${hoja}, que es la suya. No hay nada que quitar.`;
   const que = borra
     ? `La clave ${clave} se quita de la página ${hoja}`
     : `La clave ${clave}, versión ${version}, se escribe en la página ${hoja}`;
-  if (nuevas.length === 0) return `${que}, en memoria. El disco todavía tiene la de antes.`;
-  return `${que}, que ya no cabe. Se parte por la mitad: ${nuevas.length === 1 ? 'nace' : 'nacen'} ${lasPaginas(nuevas)}, y con ${nuevas.length === 1 ? 'ella' : 'ellas'} cambian ${paginas(cambiadas.length)} en memoria.`;
+  if (nuevas.length === 0) {
+    return `${que}, en memoria. El disco todavía ${enDisco ? 'tiene la de antes' : 'no la tiene'}.`;
+  }
+  return `${que}, donde ya no caben todas. Se parte por la mitad: ${nuevas.length === 1 ? 'nace' : 'nacen'} ${lasPaginas(nuevas)}, y con ${nuevas.length === 1 ? 'ella' : 'ellas'} cambian ${paginas(cambiadas.length)} en memoria.`;
 }
 
 function contarConfirmacion({
@@ -87,6 +93,7 @@ const MIRADAS = {
   'no-estaba': 'se lee una página y no estaba',
   encontrada: 'se lee una página y ahí está',
   recorrida: 'se lee el trozo que cae en ese tramo',
+  'nada-en-el-tramo': 'se lee una página y no hay ninguna clave de ese tramo',
 } as const;
 
 const conCuantas = (leidas: number): string =>
@@ -176,7 +183,9 @@ function contarTanda({
 
 function contarEscritura(obra: ResumenDeObra): string {
   if (obra.causa === 'volcado') {
-    return `La memoria se ha llenado. Sus ${cuantos(obra.escrituras, 'escritura')} van en orden a un archivo nuevo, ${lasTablas(obra.salen)}: ${bytes(obra.bytes)}.`;
+    const llena = obra.llena ? 'La memoria se ha llenado. ' : '';
+    const van = `${obra.escrituras === 1 ? 'La escritura que hay en memoria va' : `Las ${cuantos(obra.escrituras, 'escritura')} que hay en memoria van`} en orden a un archivo nuevo`;
+    return `${llena}${van}, ${lasTablas(obra.salen)}: ${bytes(obra.bytes)}.`;
   }
   const entran = `Se ${obra.entran.length === 1 ? 'reescribe' : 'funden'} ${lasTablas(obra.entran)}`;
   const tiradas =
@@ -216,7 +225,7 @@ function contarCorte({
   const que =
     motor === 'arbol'
       ? `${paginas(enMemoria)} con cambios`
-      : `${unas(enMemoria, 'escritura')} que no ${enMemoria === 1 ? 'está' : 'están'} en ninguna tabla`;
+      : `${unas(enMemoria, 'escritura')} que no ${enMemoria === 1 ? 'está' : 'están'} en ninguna tabla de las que valen`;
   const memoria =
     enMemoria === 0 ? ' En memoria no había nada que perder.' : ` Se borra la memoria, y con ella ${que}.`;
   return `Se va la luz.${rota}${memoria}${cliente}`;
@@ -224,7 +233,8 @@ function contarCorte({
 
 const COMO_SE_REHACE = {
   aplicado: 'y se repite, porque la página no lo tenía',
-  'ya-estaba': 'y no hace falta repetirlo: la página ya lo tenía',
+  // Se decide solo por el número. Si el registro no va por delante de las páginas, el número puede engañar.
+  'ya-estaba': 'y no se repite: por su número, la página ya lo lleva',
   'pagina-rota': 'y no se puede repetir: la página está rota y no hay otra copia',
 } as const;
 
@@ -233,6 +243,7 @@ const NO_PROCEDE: Readonly<Record<MotivoDeRechazo, string>> = {
   'ya-hay-luz': 'Ya está encendido.',
   'esta-ocupado': 'Hay algo a medias. Deja que termine.',
   'nada-que-guardar': 'No queda nada por hacer.',
+  'no-se-escribe': 'Ahora no se está escribiendo ninguna página.',
   'clave-rara': 'La clave tiene que ser un número entero entre 0 y 9999.',
 };
 
@@ -258,6 +269,13 @@ function pedido(operacion: Operacion): string {
 const losApuntes = (cantidad: number): string =>
   cantidad === 1 ? 'el apunte' : `los ${cuantos(cantidad, 'apunte')}`;
 
+function loQueSeTira(apuntes: number): string {
+  if (apuntes === 0) return 'En el registro no había nada.';
+  return apuntes === 1
+    ? 'El apunte del registro ya no hace falta y se tira.'
+    : `Los ${cuantos(apuntes, 'apunte')} del registro ya no hacen falta y se tiran.`;
+}
+
 export function contar(suceso: SucesoDeAlmacen): string {
   switch (suceso.tipo) {
     case 'visita':
@@ -269,7 +287,7 @@ export function contar(suceso: SucesoDeAlmacen): string {
     case 'mira-memtable':
       return suceso.esta
         ? 'Entre las escrituras de la memoria hay algo de lo que se busca.'
-        : 'Entre las escrituras de la memoria no hay nada de lo que se busca. Quedan las tablas, de la más nueva a la más antigua.';
+        : `Entre las escrituras de la memoria no hay nada de lo que se busca${suceso.tablas === 0 ? ', y todavía no hay ninguna tabla' : '. Quedan las tablas, de la más nueva a la más antigua'}.`;
     case 'mira-tabla':
       return `Tabla ${suceso.tabla}, del nivel ${suceso.nivel}: ${MIRADAS[suceso.mirada]}.`;
     case 'responde':
@@ -284,9 +302,9 @@ export function contar(suceso: SucesoDeAlmacen): string {
       return `La página ${pagina} ${como}.${porqueSeApunta(suceso.escrita)}`;
     }
     case 'cierra-control':
-      return `En memoria no queda ninguna página con cambios. ${suceso.apuntes === 1 ? 'El apunte del registro ya no hace falta y se tira.' : `Los ${cuantos(suceso.apuntes, 'apunte')} del registro ya no hacen falta y se tiran.`}`;
+      return `En memoria no queda ninguna página con cambios. ${loQueSeTira(suceso.apuntes)}`;
     case 'controla':
-      return `Punto de control: ${suceso.paginas.length === 0 ? 'ninguna página tenía cambios' : `${lasPaginas(suceso.paginas)} ${suceso.paginas.length === 1 ? 'pasa' : 'pasan'} al disco`}, y se ${suceso.apuntes === 1 ? 'tira' : 'tiran'} ${losApuntes(suceso.apuntes)} del registro.`;
+      return `Punto de control: ${lasPaginas(suceso.paginas)} ${suceso.paginas.length === 1 ? 'pasa' : 'pasan'} al disco. ${loQueSeTira(suceso.apuntes)}`;
     case 'escribe-tablas':
     case 'reordena':
       return contarEscritura(suceso.obra);

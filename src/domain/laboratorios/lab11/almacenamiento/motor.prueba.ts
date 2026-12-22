@@ -3,17 +3,10 @@ import { claveDe } from '#aplicacion/laboratorio/datos.ts';
 import { caminoMasCorto } from '#dominio/laboratorios/nucleo/historias.ts';
 import { RAIZ, bytesDe } from './arbol.ts';
 import type { Medidas, Operacion } from './comun.ts';
-import { conCortes, conCortesEnLsm } from './escenarios.ts';
+import { conCortes, conCortesEnLsm, escenariosDeAlmacen } from './escenarios.ts';
 import { amplificaciones, bytesEnDisco, bytesUtiles, contenido, iniciar, visible } from './estado.ts';
 import type { AccionDeAlmacen, ConfiguracionDeAlmacen, EstadoDeAlmacen } from './estado.ts';
-import {
-  ARBOL_BIEN,
-  NADA_SE_PIERDE,
-  NADA_SOBRA,
-  REGISTRO_DELANTE,
-  TABLAS_BIEN,
-  ULTIMA_VERSION,
-} from './invariantes.ts';
+import { ARBOL_BIEN, NADA_SE_PIERDE, REGISTRO_DELANTE, TABLAS_BIEN, ULTIMA_VERSION } from './invariantes.ts';
 import type { FormaDeLsm } from './lsm.ts';
 import { motorDeAlmacen } from './motor.ts';
 import type { SucesoDeAlmacen } from './sucesos.ts';
@@ -378,13 +371,50 @@ describe('se va la luz', () => {
     expect(contenido(vuelve.estado)).toHaveLength(6);
   });
 
-  it('si no toca escribir ninguna página, cortar a medias es un corte como otro cualquiera', () => {
-    const corte = hacer(configuracion(), { tipo: 'cortar-la-luz', aMedias: true });
+  it('si no se está escribiendo ninguna página, no se puede cortar a mitad de una', () => {
+    const aMedias: AccionDeAlmacen = { tipo: 'cortar-la-luz', aMedias: true };
+    const lleno = configuracion({ motor: 'lsm', previas: [], pedidos: [1, 2, 3, 4].map(pon) });
+    for (const estado of [iniciar(configuracion()), seguirHasta(lleno).estado]) {
+      const nada = hacer(estado, aMedias);
+      expect(nada.estado).toBe(estado);
+      expect(contado(nada)).toBe('Ahora no se está escribiendo ninguna página.');
+    }
+  });
+
+  it('y si no se estaba haciendo nada, no se pierde nada', () => {
+    const corte = hacer(configuracion(), cortar);
     expect(corte.sucesos).toMatchObject([{ aMedias: null, enMemoria: 0, sinContestar: null }]);
     expect(contado(corte)).toBe('Se va la luz. En memoria no había nada que perder.');
     expect(contado(hacer(corte.estado, encender))).toBe(
       'Vuelve la luz. El registro está vacío y no hay nada que rehacer.',
     );
+  });
+
+  it('también se puede romper la que sale de la memoria para hacer sitio a otra', () => {
+    const { estado } = seguirHasta(
+      configuracion({ marcos: 2, pedidos: [pon(20), lee(50)] }),
+      ({ confirmadas, tarea }) =>
+        confirmadas.some(({ version }) => version === 7) &&
+        tarea?.tipo === 'baja' &&
+        tarea.camino.length === 1,
+    );
+    const corte = hacer(estado, { tipo: 'cortar-la-luz', aMedias: true });
+    expect(corte.sucesos).toMatchObject([{ aMedias: 2 }]);
+    const { estado: vuelve } = seguirHasta(corte.estado);
+    expect(visible(vuelve, 20)).toBe(7);
+    expect(rotas(vuelve)).toEqual([]);
+  });
+
+  it('una página que ya no es hoja, porque la raíz se partió, no está rota', () => {
+    const ordenadas = escenariosDeAlmacen.find(({ id }) => id === 'claves-en-orden');
+    if (ordenadas === undefined) throw new Error('Falta la escena');
+    const lleno = hacer(ordenadas.configuracion, seguir, seguir, seguir).estado;
+    const corte = hacer(lleno, { tipo: 'escribir-pagina', pagina: RAIZ }, cortar, encender).estado;
+    const { estado, sucesos } = seguirHasta(corte, ({ tarea }) => tarea === null);
+    const rehechos = sucesos.flatMap((suceso) => (suceso.tipo === 'rehace' ? suceso.como : []));
+    expect(rehechos).not.toHaveLength(0);
+    expect(rehechos).not.toContain('pagina-rota');
+    expect(rotas(estado)).toEqual([]);
   });
 
   it('en el LSM, la memoria se rehace con el registro y las tablas que no se estrenaron se borran', () => {
@@ -488,6 +518,78 @@ describe('lo que puede pedir el lector', () => {
   });
 });
 
+describe('lo que se dice de cada paso', () => {
+  it('si el disco tiene ya alguna versión de la clave que se escribe', () => {
+    const texto = (...pedidos: readonly Operacion[]): string =>
+      contado({
+        estado: iniciar(configuracion()),
+        sucesos: seguirHasta(configuracion({ pedidos }))
+          .sucesos.filter(({ tipo }) => tipo === 'cambia')
+          .slice(-1),
+      });
+    expect(texto(pon(20))).toBe(
+      'La clave 20, versión 7, se escribe en la página 2, en memoria. El disco todavía tiene la de antes.',
+    );
+    expect(texto(pon(15))).toBe(
+      'La clave 15, versión 7, se escribe en la página 2, en memoria. El disco todavía no la tiene.',
+    );
+    // La segunda vez ya está en la página, pero esa página no ha llegado al disco.
+    expect(texto(pon(15), pon(15))).toContain('El disco todavía no la tiene.');
+    expect(texto(borra(20))).toBe(
+      'La clave 20 se quita de la página 2, en memoria. El disco todavía tiene la de antes.',
+    );
+    expect(texto(borra(99))).toBe(
+      'La clave 99 no está en la página 3, que es la suya. No hay nada que quitar.',
+    );
+    expect(texto(pon(11), pon(12))).toBe(
+      'La clave 12, versión 8, se escribe en la página 2, donde ya no caben todas. Se parte por la mitad: nace la página 4, y con ella cambian 3 páginas en memoria.',
+    );
+  });
+
+  it('un volcado que pide el lector no dice que la memoria se haya llenado', () => {
+    const alDia: AccionDeAlmacen = { tipo: 'poner-al-dia' };
+    const volcar = (...pedidos: readonly Operacion[]): string =>
+      contado(hacer(seguirHasta(configuracion({ motor: 'lsm', previas: [], pedidos })).estado, alDia));
+    expect(volcar(pon(1))).toBe(
+      'La escritura que hay en memoria va en orden a un archivo nuevo, la tabla 1: 512 bytes.',
+    );
+    expect(volcar(pon(1), pon(2))).toBe(
+      'Las 2 escrituras que hay en memoria van en orden a un archivo nuevo, la tabla 1: 512 bytes.',
+    );
+    const llena = seguirHasta(configuracion({ motor: 'lsm', previas: [], pedidos: [1, 2, 3, 4].map(pon) }));
+    expect(contado(llena)).toContain('La memoria se ha llenado. Las 4 escrituras que hay en memoria van');
+  });
+
+  it('un tramo en el hueco de una tabla cuesta una página, porque hasta leerla no se sabe', () => {
+    const recorrido = seguirHasta(
+      configuracion({ motor: 'lsm', previas: [10, 20, 40, 50], pedidos: [recorre(30, 35), recorre(60, 70)] }),
+    );
+    expect(contado(recorrido)).toContain('se lee una página y no hay ninguna clave de ese tramo.');
+    expect(contado(recorrido)).toContain('no hace falta abrirla, porque sus claves no llegan hasta ahí.');
+    expect(recorrido.estado.cuentas.leidasAlConsultar).toBe(1);
+  });
+
+  it('si no hay tablas, no manda a buscar en ellas', () => {
+    const vacio = seguirHasta(configuracion({ motor: 'lsm', previas: [], pedidos: [lee(5)] }));
+    expect(contado(vacio)).toBe(
+      'Entre las escrituras de la memoria no hay nada de lo que se busca, y todavía no hay ninguna tabla. Sin leer nada del disco, se contesta que la clave 5 no está.',
+    );
+  });
+});
+
+describe('las tablas de un nivel', () => {
+  it('no se pisan aunque una quepa en el hueco entre dos de las que bajan', () => {
+    const libre = escenariosDeAlmacen.find(({ id }) => id === 'libre')?.comparar?.configuracion;
+    if (libre === undefined) throw new Error('Falta la escena libre');
+    let { estado } = seguirHasta(libre);
+    for (const clave of [0, 0, 25]) {
+      const pedida = hacer(estado, { tipo: 'pedir', operacion: pon(clave) }).estado;
+      ({ estado } = seguirHasta(hacer(seguirHasta(pedida).estado, { tipo: 'poner-al-dia' }).estado));
+      expect(rotas(estado)).toEqual([]);
+    }
+  });
+});
+
 describe('el guion', () => {
   it('ocurre cuando se han dado sus pasos, y pedir algo no cuenta', () => {
     const { estado } = hacer(
@@ -548,11 +650,12 @@ describe('las garantías notan cada estado estropeado', () => {
   const arbol = iniciar(configuracion());
   const lsm = iniciar(configuracion({ motor: 'lsm' }));
 
-  it('si falta algo confirmado o aparece algo que no lo fue', () => {
+  it('si falta algo confirmado', () => {
     const masNueva = { clave: 20, version: 9, borra: false };
     const otra = arbol.confirmadas.map((una) => (una.clave === 20 ? masNueva : una));
     expect(rotas({ ...arbol, confirmadas: otra })).toEqual([NADA_SE_PIERDE]);
-    expect(rotas({ ...lsm, confirmadas: lsm.confirmadas.slice(1) })).toEqual([NADA_SOBRA]);
+    // Que haya algo de más no es un fallo: el apunte pudo llegar al disco y la luz irse antes de contestar.
+    expect(rotas({ ...lsm, confirmadas: lsm.confirmadas.slice(1) })).toEqual([]);
     const borrada = arbol.confirmadas.map((una) =>
       una.clave === 20 ? { ...una, version: 9, borra: true } : una,
     );
@@ -634,7 +737,7 @@ describe('quitar una regla y probar a cortar en cada paso', () => {
     expect(rotas(estado)).toContain(rota);
   });
 
-  it('en el árbol, una página que llega al disco antes que su apunte deja algo que nadie confirmó', () => {
+  it('en el árbol, una página que llega al disco antes que su apunte', () => {
     const encontrada = busqueda(conCortes(['apuntar-antes-de-escribir-la-pagina']));
     if (encontrada.clase !== 'encontrado') throw new Error('No se ha encontrado');
     const [ultimo] = encontrada.historia.camino.slice(-1);
@@ -644,6 +747,30 @@ describe('quitar una regla y probar a cortar en cada paso', () => {
       ...encontrada.historia.camino,
     );
     expect(rotas(estado)).toEqual([REGISTRO_DELANTE]);
-    expect(rotas(hacer(estado, cortar, encender).estado)).toEqual([NADA_SOBRA, REGISTRO_DELANTE]);
+    expect(rotas(hacer(estado, cortar, encender).estado)).toEqual([REGISTRO_DELANTE]);
+  });
+
+  it('y con dos cortes, eso hace que se pierda una escritura confirmada', () => {
+    const conDos = (quitadas: ConfiguracionDeAlmacen['quitadas']): Recorrido => {
+      const partida = configuracion({ previas: [10, 20, 30], quitadas, pedidos: [pon(20)] });
+      const primero = hacer(
+        partida,
+        seguir,
+        seguir,
+        { tipo: 'escribir-pagina', pagina: RAIZ },
+        cortar,
+        encender,
+      );
+      const tras = seguirHasta({ ...primero.estado, pedidos: [pon(30)] });
+      return seguirHasta(hacer(tras.estado, cortar, encender).estado);
+    };
+    const sin = conDos(['apuntar-antes-de-escribir-la-pagina']);
+    expect(sin.estado.confirmadas.at(-1)).toEqual({ clave: 30, version: 5, borra: false });
+    expect(visible(sin.estado, 30)).toBe(3);
+    expect(rotas(sin.estado)).toContain(NADA_SE_PIERDE);
+    expect(contado(sin)).toBe(
+      'Se lee el apunte 4, la clave 30, y no se repite: por su número, la página ya lo lleva.',
+    );
+    expect(visible(conDos([]).estado, 30)).toBe(5);
   });
 });

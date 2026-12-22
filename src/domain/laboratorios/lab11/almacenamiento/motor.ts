@@ -18,6 +18,7 @@ import {
   haciaLaDerecha,
   hijoPara,
   paginaDe,
+  buscarEnArbol,
   rehacer,
   sucias,
   visitar,
@@ -176,6 +177,8 @@ function bajar(estado: EstadoDeAlmacen, arbol: Arbol, tarea: Extract<Tarea, { ti
     tipo: 'cambia',
     escritura,
     hoja: pagina.id,
+    estaba: buscarCelda(pagina.celdas, escritura.clave) !== undefined,
+    enDisco: buscarEnArbol({ ...arbol, cache: [] }, escritura.clave) !== undefined,
     cambiadas: cambio.cambiadas,
     nuevas: cambio.nuevas,
   };
@@ -279,6 +282,7 @@ const resumenDe = ({ escena }: EstadoDeAlmacen, plan: Plan): ResumenDeObra => ({
     plan.causa === 'mudanza'
       ? 0
       : plan.salen.reduce((suma, tabla) => suma + bytesDeTabla(tabla, escena.forma, escena.medidas), 0),
+  llena: plan.salen.some(({ celdas }) => celdas.length >= escena.forma.enMemoria),
 });
 
 function empezarObra(estado: EstadoDeAlmacen, lsm: Lsm, plan: Plan): Transicion {
@@ -353,7 +357,12 @@ function mirarMemtable(estado: EstadoDeAlmacen, lsm: Lsm, clave: number, hasta: 
   if (hasta !== null) {
     const halladas = lsm.memtable.filter((una) => una.clave >= clave && una.clave <= hasta);
     const tramo: Tramo = { desde: clave, hasta, halladas };
-    const mira: SucesoDeAlmacen = { tipo: 'mira-memtable', clave, esta: halladas.length > 0 };
+    const mira: SucesoDeAlmacen = {
+      tipo: 'mira-memtable',
+      clave,
+      esta: halladas.length > 0,
+      tablas: tablas.length,
+    };
     if (tablas.length > 0) {
       return {
         estado: { ...estado, tarea: { tipo: 'mira', clave, tablas, leidas: 0, tramo } },
@@ -364,7 +373,12 @@ function mirarMemtable(estado: EstadoDeAlmacen, lsm: Lsm, clave: number, hasta: 
     return { estado: respondida, sucesos: [mira, ...sucesos] };
   }
   const nueva = buscarCelda(lsm.memtable, clave);
-  const mira: SucesoDeAlmacen = { tipo: 'mira-memtable', clave, esta: nueva !== undefined };
+  const mira: SucesoDeAlmacen = {
+    tipo: 'mira-memtable',
+    clave,
+    esta: nueva !== undefined,
+    tablas: tablas.length,
+  };
   if (nueva === undefined && tablas.length > 0) {
     return {
       estado: { ...estado, tarea: { tipo: 'mira', clave, tablas, leidas: 0, tramo: null } },
@@ -392,7 +406,7 @@ function mirarTabla(estado: EstadoDeAlmacen, lsm: Lsm, tarea: Extract<Tarea, { t
     const con = { ...tramo, halladas: [...tramo.halladas, ...celdas] };
     const mira: SucesoDeAlmacen = {
       ...suceso,
-      mirada: paginas === 0 ? 'fuera-de-rango' : 'recorrida',
+      mirada: celdas.length > 0 ? 'recorrida' : paginas === 0 ? 'fuera-de-rango' : 'nada-en-el-tramo',
       paginas,
     };
     if (quedan.length > 0) {
@@ -605,12 +619,17 @@ const seguir = (estado: EstadoDeAlmacen): Transicion | null =>
 /** La página que se escribiría en el próximo paso, o `null` si no toca ninguna. */
 function paginaEnCurso(estado: EstadoDeAlmacen): number | null {
   const siguiente = micropaso(estado)?.sucesos[0];
-  return siguiente?.tipo === 'escribe-pagina' ? siguiente.escrita.pagina : null;
+  if (siguiente?.tipo === 'escribe-pagina') return siguiente.escrita.pagina;
+  // También se escribe una con cambios cuando tiene que dejar su sitio en memoria a la que se va a leer.
+  return siguiente?.tipo === 'visita'
+    ? (siguiente.salen.find(({ escrita }) => escrita !== null)?.pagina ?? null)
+    : null;
 }
 
 function cortarLaLuz(estado: EstadoDeAlmacen, aMedias: boolean): Transicion {
   if (!estado.luz) return rechazar(estado, 'no-hay-luz');
   const enCurso = aMedias ? paginaEnCurso(estado) : null;
+  if (aMedias && enCurso === null) return rechazar(estado, 'no-se-escribe');
   const { datos, tarea } = estado;
   let queda: Arbol | Lsm;
   let enMemoria: number;

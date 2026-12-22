@@ -338,12 +338,23 @@ export function cambiar(
   };
 }
 
+/** Los cambios de una página que están solo en memoria: ni ella ni sus apuntes han llegado al disco. */
+export const sinApuntar = ({ porEscribir }: Arbol, id: number): readonly Apunte[] =>
+  porEscribir.filter((apunte) =>
+    apunte.tipo === 'cambio' ? apunte.pagina === id : apunte.paginas.some((pagina) => pagina.id === id),
+  );
+
 /** Las páginas de la caché con cambios que el disco no tiene. */
 export const sucias = ({ cache }: Arbol): readonly number[] =>
   cache.filter(({ sucia }) => sucia).map(({ pagina }) => pagina.id);
 
-/** Todo lo del registro está ya en las páginas del disco: se puede tirar. */
-export const cerrarControl = (arbol: Arbol): Arbol => ({ ...arbol, registro: [], control: arbol.ultimoLsn });
+/** Todo lo apuntado está ya en las páginas del disco: se puede tirar, también lo que no llegó al registro. */
+export const cerrarControl = (arbol: Arbol): Arbol => ({
+  ...arbol,
+  registro: [],
+  porEscribir: [],
+  control: arbol.ultimoLsn,
+});
 
 /** Se va la luz: queda el disco. Los últimos números se vuelven a saber al leer el registro. */
 export const apagarArbol = (arbol: Arbol): Arbol => ({
@@ -392,8 +403,9 @@ export function rehacer(arbol: Arbol, apunte: Apunte): { readonly arbol: Arbol; 
       : { arbol: poner(visto, faltan), como: 'aplicado' };
   }
   const pagina = paginaDe(arbol, apunte.pagina);
-  if (pagina?.tipo !== 'hoja') return { arbol: visto, como: 'pagina-rota' };
-  if (pagina.lsn >= apunte.lsn) return { arbol: visto, como: 'ya-estaba' };
+  if (pagina === null) return { arbol: visto, como: 'pagina-rota' };
+  // La raíz deja de ser una hoja al partirse, y entonces lleva un número mayor que el de sus cambios de antes.
+  if (pagina.tipo === 'rama' || pagina.lsn >= apunte.lsn) return { arbol: visto, como: 'ya-estaba' };
   const rehecha: Pagina = { ...conEscritura(pagina, apunte.escritura), lsn: apunte.lsn };
   return { arbol: poner(visto, [rehecha]), como: 'aplicado' };
 }

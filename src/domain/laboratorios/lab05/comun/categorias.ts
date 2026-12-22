@@ -213,7 +213,7 @@ class Juez {
   }
 
   /** Cambia cada `decltype(e)` por el tipo que da. Lo que no se puede calcular se queda como está. */
-  private calcular(tipo: Tipo): Tipo {
+  calcular(tipo: Tipo): Tipo {
     if (!capasDe(tipo).some(({ clase }) => clase === 'expresion')) return tipo;
     switch (tipo.clase) {
       case 'expresion': {
@@ -2086,24 +2086,36 @@ function nombreDelLiteral({ texto, forma }: Literal): string {
 
 // ─── Entradas ───────────────────────────────────────────────────────────────────────────────────
 
-/** Tasa una expresión que está en un programa ya analizado. */
-export function juzgar(expresion: Expresion, analisis: Analisis, significado: Significado): Juicios {
-  const { texto } = analisis;
+/** Un juez para lo que está escrito en `desde`: conoce los nombres de las sentencias de antes. */
+function juezDe(
+  desde: Pick<Expresion, 'desde' | 'hasta'>,
+  analisis: Analisis,
+  significado: Significado,
+): Juez {
   const leerTipo = (escrito: string): Tipo | null => {
-    const con = analizar(
-      `${texto.slice(0, sentenciaDe(expresion, analisis))}\nusing Tipo_ = ${escrito};`,
-      'cpp',
+    const antes = analisis.texto.slice(0, sentenciaDe(desde, analisis));
+    return (
+      entender(analizar(`${antes}\nusing Tipo_ = ${escrito};`, 'cpp')).declarados.at(-1)?.lectura.tipo ?? null
     );
-    return entender(con).declarados.at(-1)?.lectura.tipo ?? null;
   };
   const { tipos, enumeradores } = significado;
-  const juez = new Juez({
-    analisis,
-    entorno: entornoDe(analisis, significado),
-    tipos,
-    enumeradores,
-    leerTipo,
-  });
+  return new Juez({ analisis, entorno: entornoDe(analisis, significado), tipos, enumeradores, leerTipo });
+}
+
+/** El tipo con sus `decltype(e)` calculados, o `null` si hay alguno que no se sabe calcular. */
+export function sinDecltypes(
+  tipo: Tipo,
+  donde: Pick<Expresion, 'desde' | 'hasta'>,
+  analisis: Analisis,
+  significado: Significado,
+): Tipo | null {
+  const suyo = juezDe(donde, analisis, significado).calcular(tipo);
+  return capasDe(suyo).some(({ clase }) => clase === 'expresion') ? null : suyo;
+}
+
+/** Tasa una expresión que está en un programa ya analizado. */
+export function juzgar(expresion: Expresion, analisis: Analisis, significado: Significado): Juicios {
+  const juez = juezDe(expresion, analisis, significado);
   try {
     juez.juzgar(expresion);
     return { juicios: juez.juicios, fallo: null };
@@ -2120,10 +2132,8 @@ export function juzgar(expresion: Expresion, analisis: Analisis, significado: Si
 }
 
 /** Dónde empieza la sentencia que contiene la expresión: hasta ahí se conocen los nombres. */
-function sentenciaDe(expresion: Expresion, { sentencias }: Analisis): number {
-  return (
-    sentencias.find(({ desde, hasta }) => desde <= expresion.desde && expresion.hasta <= hasta)?.desde ?? 0
-  );
+function sentenciaDe(donde: Pick<Expresion, 'desde' | 'hasta'>, { sentencias }: Analisis): number {
+  return sentencias.find(({ desde, hasta }) => desde <= donde.desde && donde.hasta <= hasta)?.desde ?? 0;
 }
 
 /** `decltype(e)` y `decltype((e))`: el segundo delata la categoría ([dcl.type.decltype] ¶1). */

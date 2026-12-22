@@ -11,7 +11,7 @@
 import { analizar } from './analizador.ts';
 import type { Analisis } from './analizador.ts';
 import type { Binaria, DeclaracionSimple, Expresion, Llamada, Molde, Sentencia } from './arbol.ts';
-import { decltypeDe, juzgar } from './categorias.ts';
+import { decltypeDe, juzgar, sinDecltypes } from './categorias.ts';
 import type { Juicio, Juicios } from './categorias.ts';
 import { noSeLee } from './consejos.ts';
 import { convertir, decaer } from './conversiones.ts';
@@ -661,6 +661,12 @@ class Ejecutor {
           `Dale un valor a \`${declarado.nombre}\`, como en \`T ${declarado.nombre} = crear();\`.`,
         );
       }
+      const { tipo } = declarado.lectura;
+      if (valor.clase === 'llaves' && inicializador.forma === 'igual' && tipo !== null && esAuto(tipo))
+        throw new Parada(
+          'limite',
+          'Con `=` y llaves, `auto` deduce una lista, una `std::initializer_list`, aunque dentro haya una sola cosa. Eso lo cuenta la mesa de la deducción.',
+        );
       const [unico, segundo] = valor.clase === 'llaves' ? valor.elementos : [];
       return {
         declarado,
@@ -692,11 +698,14 @@ class Ejecutor {
     declarado: Declarado,
     valor: Expresion,
   ): { readonly tipo: Tipo; readonly operando: Juicio } {
-    const {
-      nombre,
-      lectura: { tipo: escrito },
-    } = declarado;
-    if (escrito === null) throw this.fuera();
+    const { nombre, lectura } = declarado;
+    if (lectura.tipo === null) throw this.fuera();
+    const escrito = sinDecltypes(lectura.tipo, valor, this.analisis, this.significado);
+    if (escrito === null)
+      throw new Parada(
+        'limite',
+        `El tipo de \`${nombre}\` sale de un \`decltype\` que esta mesa no sabe calcular.`,
+      );
     const operando = this.juzgarEntera(valor);
     const tipo = deducir(escrito, operando);
     if (tipo === null)
@@ -704,7 +713,7 @@ class Ejecutor {
         'limite',
         `El tipo de \`${nombre}\` lo deduce el compilador, y de esa forma lo cuenta la mesa de la deducción.`,
       );
-    if (tipo !== escrito) this.apuntar(declarado, tipo);
+    if (tipo !== lectura.tipo) this.apuntar(declarado, tipo);
     const conversion = convertir(operando, tipo, (clase) => (clase === 'T' ? [DE_UN_ENTERO] : []));
     if (conversion === null) {
       throw new Parada(
@@ -754,6 +763,8 @@ class Ejecutor {
     return numeros;
   }
 }
+
+const esAuto = (tipo: Tipo): boolean => marcadorDe(tipo) === 'auto';
 
 /**
  * El tipo de una variable declarada con `auto`, `auto&`, `auto&&` o `decltype(auto)`, y sus versiones con

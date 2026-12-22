@@ -83,6 +83,12 @@ describe('lo que nace y lo que muere', () => {
     ['T a(1);\ndecltype(auto) b = (a);', '1=1 b@1 x1}'],
     ['T a(1);\ndecltype(auto) b = a;', '1=1 2<-1 x2} x1}'],
     ['const int n = 3;\nauto m = n;\n++m;', '1=3 2=3 2:=4 x2} x1}'],
+    ['T a(5);\ndecltype(std::move(a)) r = std::move(a);', '1=5 move(1) r@1 x1}'],
+    ['int x = 1;\ndecltype(x + 1) y = x;', '1=1 2=1 x2} x1}'],
+    ['T a(5);\ndecltype(a.n) k = 1;', '1=5 2=1 x2} x1}'],
+    ['decltype(crear()) b = crear();', '1=1 x1}'],
+    ['T a(5);\nauto b = a;\ndecltype(b) c = std::move(b);', '1=5 2<-1 move(2) 3<~2 x3} x2} x1}'],
+    ['auto a{5};', '1=5 x1}'],
   ])('%s: el tipo se deduce de lo que se le da', (lineas, esperada) => {
     expect(historia(lineas)).toBe(esperada);
   });
@@ -179,6 +185,11 @@ describe('lo que no se ejecuta', () => {
       'auto* p = 5;',
       'El tipo de `p` lo deduce el compilador, y de esa forma lo cuenta la mesa de la deducción.',
     ],
+    [
+      'auto a = {5};',
+      'Con `=` y llaves, `auto` deduce una lista, una `std::initializer_list`, aunque dentro haya una sola cosa. Eso lo cuenta la mesa de la deducción.',
+    ],
+    ['decltype(crear().m) k = 1;', 'El tipo de `k` sale de un `decltype` que esta mesa no sabe calcular.'],
   ])('`%s` se queda fuera de la mesa, y se dice por qué', (lineas, mensaje) => {
     expect(ejecutar(lineas, 'cpp23').fallo).toMatchObject({ clase: 'limite', mensaje, linea: 1 });
   });

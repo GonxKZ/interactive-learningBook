@@ -7,6 +7,8 @@
  * el nombre de la columna, `aria-sort` dice cómo está ordenada y la descripción de la tabla avisa a quien
  * no ve las flechas.
  */
+import { montarPapeles } from './papeles.ts';
+
 const comparar = new Intl.Collator('es', { numeric: true, sensitivity: 'base' }).compare;
 const texto = (celda: Element | undefined): string => celda?.textContent.replace(/\s+/gu, ' ').trim() ?? '';
 
@@ -52,6 +54,7 @@ class Comparativa extends HTMLElement {
   #observador: ResizeObserver | null = null;
   #orden: { columna: number; sentido: Sentido } | null = null;
   #soloDiferencias = false;
+  #recogerPapeles: (() => void) | null = null;
 
   connectedCallback(): void {
     const marco = this.querySelector<HTMLElement>('.ed-comparativa-marco');
@@ -67,10 +70,13 @@ class Comparativa extends HTMLElement {
       ajustarMarco(marco, nombre);
     });
     this.#observador.observe(marco);
+    this.#recogerPapeles ??= montarPapeles(this);
   }
 
   disconnectedCallback(): void {
     this.#observador?.disconnect();
+    this.#recogerPapeles?.();
+    this.#recogerPapeles = null;
   }
 
   #preparar(tabla: HTMLTableElement, cuerpo: HTMLTableSectionElement): void {
@@ -92,7 +98,10 @@ class Comparativa extends HTMLElement {
       const flecha = document.createElement('span');
       flecha.className = 'ed-comparativa-flecha';
       flecha.setAttribute('aria-hidden', 'true');
-      boton.append(...cabecera.childNodes, flecha);
+      // El botón reparte a sus hijos en columnas. El rótulo va dentro de uno solo, o «Un `int` de C» serían tres.
+      const rotulo = document.createElement('span');
+      rotulo.append(...cabecera.childNodes);
+      boton.append(rotulo, flecha);
       cabecera.append(boton);
       boton.addEventListener('click', () => {
         const ahora = cabecera.getAttribute('aria-sort');

@@ -1,0 +1,38 @@
+Entrar a leer el programa
+  Mira `estructura` y entra a leer el programa.
+Entrar a leer una estructura
+  Mira `estructura` y entra a leer una estructura.
+Entrar a leer un tipo
+  Mira `Num` y entra a leer un tipo.
+Entrar a leer una regla
+  Mira `regla` y entra a leer una regla.
+Entrar a leer los parámetros y el resultado
+  Mira `(` y entra a leer los parámetros y el resultado.
+Entrar a leer un tipo
+  Mira `Particula` y entra a leer un tipo.
+Entrar a leer un tipo
+  Mira `Num` y entra a leer un tipo.
+Entrar a leer un tipo
+  Mira `Particula` y entra a leer un tipo.
+Entrar a leer un bloque
+  Mira `{` y entra a leer un bloque.
+Entrar a leer un `para`
+  Mira `para` y entra a leer un `para`.
+Entrar a leer una expresión
+  Mira `0` y entra a leer una expresión.
+Entrar a leer una expresión
+  Mira `1` y entra a leer una expresión.
+Entrar a leer un bloque
+  Mira `{` y entra a leer un bloque.
+Entrar a leer un `devuelve`
+  Mira `devuelve` y entra a leer un `devuelve`.
+Entrar a leer una expresión
+  Mira `p` y entra a leer una expresión.
+Entrar a leer un `devuelve`
+  Mira `devuelve` y entra a leer un `devuelve`.
+Entrar a leer una expresión
+  Mira `p` y entra a leer una expresión.
+Entrar a leer los campos de una estructura
+  Mira `{` y entra a leer los campos de una estructura.
+Entrar a leer una expresión
+  Mira `dt` y entra a leer una expresión.

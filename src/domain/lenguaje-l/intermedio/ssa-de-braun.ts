@@ -63,7 +63,7 @@ interface PhiAbierta {
  * Buscar un valor puede pedir otra búsqueda en cada bloque anterior. Con miles de `si` seguidos no cabrían en la
  * pila de JavaScript, así que cada búsqueda es un generador que cede la siguiente y espera lo que dé.
  */
-interface Busqueda extends Generator<Busqueda, Operando, Operando> {}
+type Busqueda = Generator<Busqueda, Operando, Operando>;
 
 function resolver(primera: Busqueda): Operando {
   const abiertas = [primera];

@@ -119,19 +119,16 @@ export const mesaDePlanificabilidad: Mesa<Configuracion, Estado, Accion, Suceso>
       horizonte: 40,
       fotogramas: [0, 2, 3, 12],
       prediccion: {
-        pregunta: '¿Se incumple algún plazo antes de que las dos vuelvan a coincidir?',
-        opciones: [
-          'Se incumple alguno con las dos',
-          'Con prioridades fijas se incumple alguno y con el plazo más cercano, ninguno',
-          'Con ninguna de las dos se incumple nada',
-        ],
+        pregunta:
+          '¿Cuánto tarda A la peor vez con el plazo más cercano, si con prioridades fijas acaba siempre en 2 ms?',
+        opciones: ['2 ms', '3 ms', '4 ms', '5 ms o más'],
         segun: 'las-dos-historias',
-        correcta: ([rm, edf]) => {
-          if (suma(edf.estado) > 0) return 0;
-          return suma(rm.estado) > 0 ? 1 : 2;
+        correcta: ([, edf]) => {
+          const peor = edf.estado.tareas[0]?.peorRespuesta ?? 0;
+          return Math.min(Math.max(peor, 2), 5) - 2;
         },
         explicacion: ([rm, edf]) =>
-          `Con prioridades fijas se incumplen ${suma(rm.estado)} y con el plazo más cercano, ${suma(edf.estado)}. En el 5, a B le falta 1 ms y su plazo vence en el 7. A llega con un plazo más lejano, pero con prioridades fijas pasa delante igual.`,
+          `Tarda ${edf.estado.tareas[0]?.peorRespuesta ?? 0}. Es el trabajo que llega en el 10. El suyo vence en el 15 y el de B, en el 14, así que espera a que B acabe. Ese rato que pierde A es el que necesitaba B. Con prioridades fijas se incumplen ${suma(rm.estado)} y con el plazo más cercano, ${suma(edf.estado)}.`,
       },
     },
     {

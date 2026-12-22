@@ -68,14 +68,23 @@ describe('las preguntas de las escenas', () => {
     expect(contestar('justas', tardia, tardia).opcion).toBe('No, porque el 98,6 % pasa de la cota');
   });
 
-  it('las dos reglas no fallan lo mismo', () => {
+  it('la más frecuente paga con el plazo más cercano lo que gana la otra', () => {
     const [rm, edf] = finales('dos-reglas');
     const { opcion, explicacion } = contestar('dos-reglas', rm, edf);
-    expect(opcion).toBe('Con prioridades fijas se incumple alguno y con el plazo más cercano, ninguno');
-    expect(explicacion).toMatch(/^Con prioridades fijas se incumplen 1 y con el plazo más cercano, 0\. /u);
-    expect(contestar('dos-reglas', edf, edf).opcion).toBe('Con ninguna de las dos se incumple nada');
-    expect(contestar('dos-reglas', edf, rm).opcion).toBe('Se incumple alguno con las dos');
-    expect(contestar('dos-reglas', rm, rm).opcion).toBe('Se incumple alguno con las dos');
+    expect(opcion).toBe('4 ms');
+    expect(explicacion).toMatch(/^Tarda 4\. /u);
+    expect(explicacion).toMatch(/fijas se incumplen 1 y con el plazo más cercano, 0\.$/u);
+    expect(contestar('dos-reglas', edf, rm).opcion).toBe('2 ms');
+    const conPeor = (peorRespuesta: number) => ({
+      ...edf,
+      tareas: edf.tareas.map((tarea) => ({ ...tarea, peorRespuesta })),
+    });
+    expect([1, 3, 5, 9].map((peor) => contestar('dos-reglas', rm, conPeor(peor)).opcion)).toEqual([
+      '2 ms',
+      '3 ms',
+      '5 ms o más',
+      '5 ms o más',
+    ]);
   });
 
   it('en la sobrecarga, una regla protege a la más frecuente y la otra no', () => {
@@ -108,6 +117,25 @@ describe('lo que se lee al señalar cada pieza', () => {
     expect(motor.piezas(rm)).toEqual(['reloj', 'procesador', 'cuentas', 'tarea-1', 'tarea-2']);
     expect(motor.reloj?.momento(rm)).toBe(5);
     expect(motor.reloj?.describir(5)).toBe('5 ms');
+  });
+
+  it('el reloj, si la historia se para antes de que vuelvan a coincidir', () => {
+    const con = (periodos: readonly number[]) =>
+      leer(
+        motor.iniciar({
+          regla: 'rm',
+          tareas: periodos.map((periodo) => ({ nombre: 'A', computo: 1, periodo })),
+        }),
+        'reloj',
+      );
+    expect(con([5, 7, 40, 100])).toEqual([
+      'El reloj',
+      '0 ms',
+      'Aquí se cuenta hasta el 1000. Todas vuelven a llegar a la vez en el 1400.',
+    ]);
+    expect(con([997, 991])?.[2]).toMatch(/ en el 988\u202f027\.$/u);
+    expect(con([999_983, 999_979, 999_961])?.[2]).toMatch(/que aquí no cabe ni el número\.$/u);
+    expect(con([1000])?.[2]).toBe('En el 1000 vuelven a llegar todas a la vez, y desde ahí se repite todo.');
   });
 
   it('el reloj y el procesador, con prioridades fijas', () => {

@@ -374,7 +374,7 @@ it('una hoja con una ventana deja ver lo que hay detrás', () => {
 });
 
 describe('la estampa de referencia', () => {
-  /** Un poco de todo: giros, copias, papel plegado, vidrio, dato, letra y sombras que se pisan. */
+  /** Un poco de todo: giros, copias, papel, vidrio, dato, letra y sombras que se pisan. Los pliegues, en `cuerpos`. */
   const solidos: readonly Solido[] = [
     caja('mesa', [0, -1, 0], [44, 1, 32], {
       material: 'laca',
@@ -454,15 +454,6 @@ describe('la estampa de referencia', () => {
           [8, 5],
           [0, 5],
         ],
-        huecos: [
-          [
-            [1, 1],
-            [2.5, 1],
-            [2.5, 3],
-            [1, 3],
-          ],
-        ],
-        pliegues: [{ de: [4, 0], a: [4, 5], grados: 40 }],
         impresos: [{ texto: '7', en: [3.2, 2], cuerpo: 1.4, tinta: 'acento' }],
       },
     },
@@ -489,7 +480,7 @@ describe('la estampa de referencia', () => {
     await expect(`${suelta.replaceAll('<g', '\n<g').replaceAll('<path', '\n<path')}\n`).toMatchFileSnapshot(
       './_pruebas/estampa.svg',
     );
-    expect(trazos).toMatchInlineSnapshot(`1792`);
+    expect(trazos).toMatchInlineSnapshot(`1746`);
     expect(silueta).toHaveLength(9);
   });
 });

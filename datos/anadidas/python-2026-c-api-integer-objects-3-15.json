@@ -12,7 +12,7 @@
   "subtopics": ["python", "c-api", "int"],
   "level": "avanzado",
   "language": "en",
-  "canonical_url": "https://docs.python.org/3.15/c-api/long.html",
+  "canonical_url": "https://docs.python.org/release/3.15.3/c-api/long.html",
   "access_group": "official_spec_or_docs",
   "access_type": "official_free_docs",
   "license": "PSF License Version 2",

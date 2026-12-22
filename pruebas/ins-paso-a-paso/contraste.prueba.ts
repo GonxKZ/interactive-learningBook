@@ -33,6 +33,52 @@ describe('el ensamblador contra el de GNU', () => {
   });
 });
 
+/** Lo que GNU admite y aquí no: lo que el motor no sabe hacer. Los números que GNU recorta van aparte. */
+const FUERA = [
+  ...['%ax', '%bx'].flatMap((registro) => [`push ${registro}`, `pop ${registro}`]),
+  ...['pop (%rcx)', 'popq (%rcx)', 'nop %rax'],
+  ...['movsx %al, %ebx', 'movzb %al, %ebx', 'movabs $5, %rbx', 'movabs $1099511627776, %rbx'],
+  ...['movabs $-1, %rbx', 'cbtw', 'cwtd'],
+];
+
+describe('cada nombre con cada clase de operandos, contra el ensamblador de GNU', () => {
+  const [version = '', ...renglones] = lineasDe('rejilla.txt', 'REJILLA');
+  const casos = renglones.map((renglon) => {
+    const espacio = renglon.indexOf(' ');
+    const texto = renglon.slice(espacio + 1);
+    return { gnu: renglon.slice(0, espacio), texto, aqui: ensamblar(texto.replaceAll(' ; ', '\n'), 0) };
+  });
+
+  it('la muestra dice qué versión ha contestado', () => {
+    expect(version).toMatch(/^# GNU assembler .*\d\.\d+.*, as -march=/u);
+    expect(casos.length).toBeGreaterThan(5000);
+  });
+  it('lo que se admite aquí también lo admite GNU, y con los mismos bytes', () => {
+    const distintas = casos.flatMap(({ gnu, texto, aqui }) => {
+      if (aqui.tipo !== 'listo') return [];
+      const bytes = enTexto(aqui.lineas[0]?.bytes ?? []);
+      return bytes === gnu ? [] : [`${texto}: ${bytes}, y GNU ${gnu}`];
+    });
+    expect(distintas).toEqual([]);
+  });
+  it('lo que GNU admite y aquí no es un número recortado o algo de una lista corta', () => {
+    const fuera = casos.flatMap(({ gnu, texto, aqui }) =>
+      gnu === '-' || aqui.tipo === 'listo' || aqui.errores.some(({ motivo }) => motivo.includes('no cabe'))
+        ? []
+        : [texto],
+    );
+    expect(fuera.toSorted()).toEqual(FUERA.toSorted());
+  });
+  it('cada rechazo explica qué pasa con una frase entera', () => {
+    const mudos = casos.flatMap(({ texto, aqui }) =>
+      aqui.tipo === 'listo' || aqui.errores.every(({ motivo }) => /^\S+ .*\S\.$/u.test(motivo))
+        ? []
+        : [texto],
+    );
+    expect(mudos).toEqual([]);
+  });
+});
+
 const DATOS = 0x1000_0000;
 const CODIGO = 0x6800_0000;
 const relleno = Array.from({ length: 4096 }, (_, lugar) => (lugar * 37 + (lugar >> 3) + 11) & 0xff);

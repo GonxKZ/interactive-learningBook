@@ -123,9 +123,9 @@ Para verlo con tus ojos, el curso del MIT tiene una práctica sobre este mismo c
 
 ### Una dirección en la que no se puede confiar
 
-`sys_write` recibe el 1, el 5 y la dirección de las letras. Con los números puede trabajar tal cual. La dirección la escribió el programa contando con su mapa, y ahora está puesto el del núcleo, así que en ese sitio habrá otra cosa o no habrá nada. xv6 hace entonces a mano lo que haría el procesador. `copyin` busca la dirección en el mapa del programa, averigua a qué trozo de la memoria de verdad corresponde y copia las letras desde él. La búsqueda sirve además de control. Si el programa no tiene nada ahí, o lo que hay es del núcleo, no se copia ninguna letra y `write` contesta que ha fallado <F id="03-libro-2025-xv6-riscv-rev5" en="§4.4, pág. 48" />.
+`sys_write` recibe el 1, el 5 y la dirección de las letras. Con los números puede trabajar tal cual. La dirección la escribió el programa contando con su mapa, y ahora está puesto el del núcleo, así que en ese sitio habrá otra cosa o no habrá nada. xv6 hace entonces a mano lo que haría el procesador. `copyin` busca la dirección en el mapa del programa, averigua a qué trozo de la memoria de verdad corresponde y copia las letras desde él. La búsqueda sirve además de control. Si el programa no tiene nada ahí, o lo que hay es del núcleo, `copyin` se niega y no se copia ninguna letra <F id="03-libro-2025-xv6-riscv-rev5" en="§4.4, pág. 48" />. En la terminal, `write` contesta entonces un 0, las letras que ha llegado a escribir. Se ve en `consolewrite`, en `kernel/console.c`.
 
-Si la salida es la terminal, los bytes acaban en `uartputc`, que los deja en un trozo de memoria del núcleo, pone a transmitir el primero y vuelve. `write` contesta «cinco» cuando el aparato puede no haber mandado todavía la segunda letra. Del resto se encargan las interrupciones, como verás más abajo <F id="03-libro-2025-xv6-riscv-rev5" en="§6.2, pág. 58" />.
+Si la dirección es buena, los bytes acaban en `uartputc`, que en la versión del libro los deja en un trozo de memoria del núcleo, pone a transmitir el primero y vuelve. `write` contesta «cinco» cuando el aparato puede no haber mandado todavía la segunda letra. Del resto se encargan las interrupciones, como verás más abajo <F id="03-libro-2025-xv6-riscv-rev5" en="§6.2, pág. 58" />. Si abres el código que hay hoy en su repositorio verás otra cosa. `uartwrite` manda una letra y duerme al proceso hasta que el aparato avisa de que puede con la siguiente.
 
 ## En qué registro va cada cosa
 
@@ -203,9 +203,9 @@ Con una dirección equivocada el error es más interesante. En la 8 no hay nada.
   </Respuesta>
 </Predice>
 
-La misma dirección mala da un error amable o una muerte según quién la use. xv6 consigue el error mirando antes, con `copyin`. Linux no mira. El 7.0, el de estas pruebas, solo comprueba que la dirección no caiga en la mitad del mapa que es del núcleo. Si no cae ahí, empieza a copiar, y con la 8 es a él a quien el procesador le da una excepción.
+La misma dirección mala da un error amable o una muerte según quién la use. xv6 evita el golpe mirando antes, con `copyin`. Linux no mira. El 7.0, el de estas pruebas, solo comprueba que la dirección no caiga en la mitad del mapa que es del núcleo. Si no cae ahí, empieza a copiar, y con la 8 es a él a quien el procesador le da una excepción.
 
-La estaba esperando. El núcleo lleva una tabla con las instrucciones suyas que tienen permiso para fallar así, y al lado de cada una, por dónde hay que seguir. Aquí se sigue por un camino que acaba en `EFAULT`. Si la dirección mala la usara cualquier otra instrucción del núcleo, el que se estrellaría sería él.
+La estaba esperando. El núcleo lleva una tabla con las instrucciones suyas que tienen permiso para fallar así, y al lado de cada una, por dónde hay que seguir. Aquí se sigue por un camino que acaba en `EFAULT`. Si la dirección mala la usara cualquier otra instrucción del núcleo, el fallo sería suyo y no habría `EFAULT` que contestar.
 
 Las versiones antiguas de Linux sí buscaban antes la dirección. Se quitó porque costaba tiempo en todas las peticiones y casi nunca encontraba nada, y el procesador hace esa misma comprobación gratis cada vez que se usa la memoria. Está contado en la documentación del propio núcleo, en `Documentation/arch/x86/exception-tables.rst`. Que no mira se puede ver desde fuera:
 
@@ -271,7 +271,7 @@ La primera es el reloj, unas mil veces por segundo en cada uno de los 16 procesa
 
 El manejador se ejecuta en medio de un programa que no tiene nada que ver con el aviso, y mientras dura, otras interrupciones pueden estar esperando. Por eso trabaja lo mínimo. Recoge del aparato lo que se perdería si tardara, despierta a quien lo estaba esperando y se va.
 
-Un controlador queda así partido en dos mitades que no se llaman la una a la otra. La de arriba se ejecuta cuando un programa pide algo, con `read` o con `write`. La de abajo es el manejador. Lo que comparten es un trozo de memoria <F id="03-guia_curso-2024-mit-61810-l-interrupt" en="«top-half and bottom-half»" />. En el `write` de xv6, la de arriba dejó cinco letras en esa memoria y volvió. Cada vez que el aparato acaba de mandar una, interrumpe, y la de abajo le da la siguiente. El programa que saludó puede llevar un rato haciendo otra cosa, o haber terminado.
+Un controlador queda así partido en dos mitades que no se llaman la una a la otra. La de arriba se ejecuta cuando un programa pide algo, con `read` o con `write`. La de abajo es el manejador. Lo que comparten es un trozo de memoria <F id="03-guia_curso-2024-mit-61810-l-interrupt" en="«top-half and bottom-half»" />. En el `write` que cuenta el libro de xv6, la de arriba dejó cinco letras en esa memoria y volvió. Cada vez que el aparato acaba de mandar una, interrumpe, y la de abajo le da la siguiente. El programa que saludó puede llevar un rato haciendo otra cosa, o haber terminado.
 
 Linux parte en dos también el trabajo del manejador. Lo que puede esperar un poco, como procesar los paquetes que han llegado, lo hace nada más salir de él, con las interrupciones encendidas otra vez. Esa segunda parte sigue sin ser de ningún programa, así que no puede quedarse dormida esperando nada. Si un trabajo tiene que esperar, se le encarga a un hilo del núcleo, al que se le dan turnos como a un programa. Y cuidado con los nombres, porque en Linux la mitad de arriba es el manejador, y la de abajo, lo que se deja para después.
 

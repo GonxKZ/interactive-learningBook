@@ -81,7 +81,7 @@ describe('lo que cambia con el tamaño', () => {
 
   it('la entrada ampliada enseña el bit PS a 1 solo si la página es de 2 MiB', () => {
     const bits = ESTADOS.map((estado) => buscar(estado, 'campo-bit-ps'));
-    expect(bits.map((bit) => bit?.impresos?.[0]?.texto)).toEqual(['PS 0', 'PS 1', 'PS 0']);
+    expect(bits.map((bit) => bit?.impresos?.[0]?.texto)).toEqual(['PS 0', 'PS 1', undefined]);
     expect(bits.map((bit) => bit?.luz)).toEqual([0, 1, 0]);
     expect(bits.map((bit) => (bit?.en[2] ?? 0) > 0)).toEqual([false, false, true]);
   });

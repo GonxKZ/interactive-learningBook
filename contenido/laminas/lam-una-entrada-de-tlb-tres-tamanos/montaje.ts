@@ -183,7 +183,8 @@ const CAMPOS = [
 const AMPLIADA = { x: 5, z: -2.75 };
 
 const entradaAmpliada = ({ pagina }: Estado): readonly Solido[] => {
-  const [y, z] = pagina === '1g' ? [GUARDADA, Z_TABLAS] : [0, AMPLIADA.z];
+  const seLee = pagina !== '1g';
+  const [y, z] = seLee ? [0, AMPLIADA.z] : [GUARDADA, Z_TABLAS];
   return [
     {
       id: 'entrada-ampliada',
@@ -205,10 +206,12 @@ const entradaAmpliada = ({ pagina }: Estado): readonly Solido[] => {
       luz: id === 'bit-ps' && pagina === '2m' ? 1 : 0,
       aparte: [x * 0.3, 1, 0],
       turno: 0.6 + orden * 0.02,
-      impresos: escrito(
-        id === 'bit-ps' ? `PS ${pagina === '2m' ? '1' : '0'}` : rotulo,
-        id === 'bit-ps' ? 0.35 : 0.6,
-      ),
+      impresos: seLee
+        ? escrito(
+            id === 'bit-ps' ? `PS ${pagina === '2m' ? '1' : '0'}` : rotulo,
+            id === 'bit-ps' ? 0.35 : 0.6,
+          )
+        : [],
     })),
   ];
 };

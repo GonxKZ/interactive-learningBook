@@ -154,6 +154,18 @@ describe('lo que guarda cada modelo de un entero', () => {
   });
 });
 
+describe('el ejercicio del renglón que lo cambia todo', () => {
+  const antes = 'p = &x\np = p + 1\nq = &y\na = p';
+  const despues = 'r = a\n*r = 11';
+
+  it('al exponer `y`, PNVI-ae-udi acepta lo que PVI sigue rechazando', () => {
+    const { 'por-los-enteros': pvi, 'pnvi-ae-udi': udi } = veredictos(`${antes}\n${despues}`);
+    expect([pvi, udi]).toEqual(['fuera', 'fuera']);
+    const { 'por-los-enteros': otroPvi, 'pnvi-ae-udi': otroUdi } = veredictos(`${antes}\nb = q\n${despues}`);
+    expect([otroPvi, otroUdi]).toEqual(['fuera', 'x=1 y=11']);
+  });
+});
+
 describe('lo que está mal en cualquier modelo', () => {
   it('leer o escribir donde no hay ninguna de las dos variables', () => {
     expect(veredictos('p = &y\na = p\na = a + 4\nr = a\n*r = 1')).toEqual({
@@ -164,10 +176,12 @@ describe('lo que está mal en cualquier modelo', () => {
     });
   });
 
-  it('una dirección que no es múltiplo de cuatro', () => {
-    expect(veredictos('p = &x\na = p\na = a + 2\nr = a\n*r = 1')).toEqual({
-      ...TODOS('fuera'),
+  it('una dirección que no es múltiplo de cuatro, aunque caiga dentro de `x`', () => {
+    expect(veredictos('p = &x\na = p\na = a + 2\nr = a\n*r = 1')).toEqual(TODOS('mal-alineado'));
+    expect(veredictos('a = 4098\nr = a\nlee *r')).toEqual({
+      ...TODOS('sin-procedencia'),
       concreto: 'mal-alineado',
+      'pnvi-simple': 'mal-alineado',
     });
   });
 

@@ -1,6 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
-import { MODELOS, ejecutar } from './modelos.ts';
+import { DIRECCION, MODELOS, TAMANO, ejecutar } from './modelos.ts';
+import { duenos } from './motor.ts';
 import { ENTEROS, MAXIMO_DE_LINEAS, PUNTEROS, escribirInstruccion, leerPrograma } from './programa.ts';
 import type { Instruccion } from './programa.ts';
 
@@ -69,6 +70,24 @@ describe('los cuatro modelos, con programas al azar', () => {
       };
       expect(veredicto('pnvi-simple')).toEqual(veredicto('por-los-enteros'));
       expect(veredicto('pnvi-ae-udi')).toEqual(veredicto('por-los-enteros'));
+    },
+  );
+
+  test.prop([programa(conEnteros)])(
+    'si dicen que una dirección cae fuera, no está dentro de ninguna memoria de la que pueda ser',
+    (instrucciones) => {
+      for (const modelo of MODELOS) {
+        const estado = ejecutar(modelo, instrucciones);
+        if (estado.falta?.clase !== 'fuera') continue;
+        const { nombre } = estado.falta;
+        const valor = Object.entries(estado.punteros).find(([puntero]) => puntero === nombre)?.[1];
+        if (valor === undefined) throw new Error(`${nombre} no tiene valor`);
+        const dentro = duenos(estado, valor.procedencia).filter(
+          (variable) =>
+            valor.direccion >= DIRECCION[variable] && valor.direccion < DIRECCION[variable] + TAMANO,
+        );
+        expect(dentro).toEqual([]);
+      }
     },
   );
 

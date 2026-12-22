@@ -1,0 +1,503 @@
+/*
+ * Un muro con una ventanilla. A un lado, el programa; al otro, el núcleo; y entre los dos va y viene el impreso de los
+ * registros. El sitio que deja vacío se queda marcado.
+ */
+@layer componentes {
+  .llamada {
+    --alto: var(--alto-de-dibujo, 100rem);
+    /* La letra, para que quepa la instrucción más larga y, al lado, algo de la memoria. */
+    --letras: 22;
+    --letra: clamp(9px, 3.8cqi, 0.8125rem);
+    /* Todo va por renglones: veintidós, y lo que queda se reparte entre ellos. */
+    --renglon: clamp(0.9375rem, calc((var(--alto) - 1.75rem) / 22), 1.375rem);
+    display: grid;
+    grid-template:
+      'programa memoria' calc(4 * var(--renglon))
+      'programa pantalla' calc(3 * var(--renglon))
+      'arriba arriba' calc(4 * var(--renglon))
+      'muro muro' var(--renglon)
+      'abajo abajo' calc(4 * var(--renglon))
+      'nucleo nucleo' calc(6 * var(--renglon))
+      / calc(var(--letras) * 1ch + 1rem) minmax(0, 1fr);
+    gap: 0.25rem 0.375rem;
+    align-content: start;
+    max-block-size: var(--alto);
+    margin: -5px;
+    overflow: hidden auto;
+    padding: 5px;
+    scrollbar-width: none;
+    font: var(--letra) / var(--renglon) var(--letra-codigo);
+  }
+
+  .llamada[data-larga] {
+    --letras: 30;
+    --letra: clamp(9px, 3.35cqi, 0.8125rem);
+  }
+
+  .llamada :is(p, ol, li, small, i, em, b, strong, mark) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    list-style: none;
+  }
+
+  .llamada :is(i, small, strong) {
+    font-family: var(--letra-prosa);
+  }
+
+  .llamada small {
+    font-size: max(9px, 0.92em);
+  }
+
+  .llamada :is(i, small) {
+    color: var(--tinta-secundaria);
+  }
+
+  .llamada i {
+    font-size: max(9.5px, 1.05em);
+    font-style: italic;
+  }
+
+  .llamada strong {
+    font-size: 1.15em;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .llamada b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .llamada p {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    block-size: var(--renglon);
+    white-space: nowrap;
+  }
+
+  .llamada__flecha {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 0.625rem;
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .llamada [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.4;
+  }
+
+  /* — El lado del programa ————————————————————————————————————————————————————— */
+
+  .llamada__programa {
+    grid-area: programa;
+  }
+
+  .llamada__programa li {
+    position: relative;
+    padding-inline-start: 0.75rem;
+    white-space: nowrap;
+  }
+
+  /* Por dónde va. Sin el impreso, el programa no va por ningún sitio. */
+  .llamada__programa li[data-sigue]::before {
+    content: '';
+    position: absolute;
+    inset-block: 25%;
+    inset-inline-start: 0;
+    inline-size: 0.4375rem;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    background: var(--acento);
+    print-color-adjust: exact;
+  }
+
+  .llamada__programa li[data-sigue] {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .llamada__programa[data-como='espera'] li {
+    color: var(--tinta-secundaria);
+  }
+
+  .llamada__programa:is([data-como='acaba'], [data-como='nadie']) li {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .llamada__programa > ol > .llamada__devuelve {
+    font-family: var(--letra-prosa);
+    font-size: 1.1em;
+  }
+
+  /* El hueco en el que se escribirá el resultado. */
+  .llamada__devuelve > b:empty {
+    display: inline-block;
+    inline-size: 2.5em;
+    block-size: 1em;
+    border-block-end: 1.5px dotted var(--linea-firme);
+    vertical-align: text-bottom;
+  }
+
+  .llamada__memoria {
+    grid-area: memoria;
+  }
+
+  .llamada__memoria > p > span {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .llamada__memoria > p > span > svg {
+    rotate: 90deg;
+  }
+
+  /* Una página de papel milimetrado: va escrita solo por el principio. */
+  .llamada__memoria > .llamada__bytes {
+    display: block;
+    block-size: calc(3 * var(--renglon));
+    box-sizing: border-box;
+    outline: 1px solid var(--linea-firme);
+    background: var(--papel);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+    padding: 0.125rem 0.25rem;
+    overflow: clip;
+    line-height: calc((3 * var(--renglon) - 0.25rem) / 4);
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .llamada__bytes > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* Lo que `rdx` dice que hay que coger. */
+  .llamada__bytes > mark {
+    background: var(--acento-tenue, var(--papel-hundido));
+    box-shadow: 0 1.5px var(--acento);
+    font-weight: var(--peso-fuerte);
+    box-decoration-break: clone;
+    print-color-adjust: exact;
+  }
+
+  .llamada__pantalla {
+    grid-area: pantalla;
+    box-sizing: border-box;
+    margin-block-start: 0.125rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 0.375rem;
+    padding: 0 0.3125rem;
+    overflow: clip;
+    background: var(--papel-hundido);
+    line-height: calc(0.8 * var(--renglon));
+    print-color-adjust: exact;
+  }
+
+  .llamada__pantalla > small {
+    display: block;
+  }
+
+  .llamada__pantalla > p {
+    display: block;
+    block-size: auto;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — El muro ———————————————————————————————————————————————————————————————— */
+
+  .llamada__sitio {
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.25;
+    stroke-dasharray: 4 3;
+  }
+
+  .llamada__sitio[data-de='programa'] {
+    grid-area: arriba;
+  }
+
+  .llamada__sitio[data-de='nucleo'] {
+    grid-area: abajo;
+  }
+
+  .llamada__muro {
+    grid-area: muro;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 2.5rem auto minmax(0, 1fr);
+    gap: 0.375rem;
+    align-items: center;
+    margin-inline: -5px;
+  }
+
+  .llamada__muro::before,
+  .llamada__muro::after {
+    content: '';
+    block-size: 0.5rem;
+    border-block: 1.5px solid var(--tinta);
+    background: repeating-linear-gradient(-45deg, var(--linea-firme) 0 1px, transparent 1px 4px);
+    print-color-adjust: exact;
+  }
+
+  .llamada__muro > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* La ventanilla: dos jambas, y por en medio pasa el impreso. */
+  .llamada__muro > i {
+    block-size: 0.75rem;
+    border-inline: 2px solid var(--tinta);
+  }
+
+  .llamada__muro[data-cruza='ida'] > [data-por='ida'],
+  .llamada__muro[data-cruza='vuelta'] > [data-por='vuelta'] {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* — El impreso ————————————————————————————————————————————————————————————— */
+
+  .llamada__impreso {
+    grid-area: arriba;
+    z-index: 2;
+    display: grid;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    box-sizing: border-box;
+    border: 1.5px solid var(--tinta);
+    background: var(--papel);
+    box-shadow: 0 3px 5px -2px var(--sombra-de-papel);
+    line-height: 1;
+    print-color-adjust: exact;
+  }
+
+  .llamada[data-en='nucleo'] > .llamada__impreso {
+    grid-area: abajo;
+  }
+
+  .llamada__impreso > p {
+    block-size: auto;
+    padding-inline: 0.3125rem;
+  }
+
+  .llamada__renglon {
+    display: flex;
+    border-block-start: 1px solid var(--linea-firme);
+  }
+
+  .llamada__casilla {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 0.25rem;
+    align-items: center;
+    padding-inline: 0.3125rem;
+    white-space: nowrap;
+  }
+
+  .llamada__casilla + .llamada__casilla {
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  .llamada__casilla > small {
+    font-family: var(--letra-codigo);
+  }
+
+  .llamada__casilla[data-de='nivel'] > small {
+    font-family: var(--letra-prosa);
+  }
+
+  .llamada__casilla[data-en-blanco] > b {
+    color: var(--tinta-secundaria);
+    font-weight: inherit;
+  }
+
+  /* Las que pisa `syscall` tienen el fondo rayado, como las casillas «a rellenar por la oficina». */
+  .llamada__casilla:is([data-de='rcx'], [data-de='r11']) {
+    flex-grow: 0;
+    min-inline-size: 13ch;
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--tinta) 9%, transparent) 0 1px,
+      transparent 1px 5px
+    );
+    print-color-adjust: exact;
+  }
+
+  /* — El lado del núcleo ——————————————————————————————————————————————————————— */
+
+  .llamada__nucleo {
+    grid-area: nucleo;
+    position: relative;
+  }
+
+  .llamada__nucleo > p {
+    gap: 0.5rem;
+  }
+
+  .llamada__marca {
+    flex: none;
+    inline-size: 0.8125rem;
+    block-size: 0.8125rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1.2;
+  }
+
+  .llamada__marca > path {
+    stroke: var(--tinta);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .llamada__marca[data-marca='mal'] > path {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  .llamada__tabla > span,
+  .llamada__descriptores > span {
+    padding-inline: 0.125rem;
+  }
+
+  .llamada__nucleo [data-es] {
+    outline: 1.5px solid var(--acento);
+    outline-offset: 1px;
+    border-radius: 2px;
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* La copia de los registros es un calco del impreso, más pequeño. */
+  .llamada__nucleo > .llamada__pila[data-llena] {
+    gap: 0.25rem;
+  }
+
+  .llamada__pila > span {
+    border: 1px solid var(--tinta);
+    padding-inline: 0.25rem;
+    background: var(--papel);
+    line-height: calc(var(--renglon) - 4px);
+  }
+
+  .llamada__pila > small {
+    font-family: var(--letra-codigo);
+    font-size: max(9px, 0.85em);
+  }
+
+  .llamada__pila > svg {
+    rotate: -90deg;
+  }
+
+  .llamada__copia:not([data-vacia]) {
+    padding-inline: 0.25rem;
+    background: var(--papel);
+    box-shadow: 0 0 0 1px var(--linea-firme);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .llamada__nucleo[data-como='estrellado'] > p {
+    color: var(--tinta-secundaria);
+  }
+
+  .llamada__grieta {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.1;
+    stroke-linejoin: bevel;
+    pointer-events: none;
+  }
+
+  .llamada__grieta > path {
+    vector-effect: non-scaling-stroke;
+    stroke-width: 2px;
+  }
+
+  /* En un papel muy estrecho no cabe nada al lado de una instrucción larga: la memoria y la pantalla van debajo. */
+  @container vista (max-width: 16rem) {
+    .llamada {
+      grid-template-columns: calc(var(--letras) * 1ch + 0.75rem) minmax(0, 1fr);
+      column-gap: 0.25rem;
+    }
+
+    .llamada[data-larga] {
+      --renglon: clamp(0.9375rem, calc((var(--alto) - 2rem) / 26), 1.25rem);
+      grid-template:
+        'programa programa' calc(7 * var(--renglon))
+        'memoria pantalla' calc(4 * var(--renglon))
+        'arriba arriba' calc(4 * var(--renglon))
+        'muro muro' var(--renglon)
+        'abajo abajo' calc(4 * var(--renglon))
+        'nucleo nucleo' calc(6 * var(--renglon))
+        / minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  /* En media página de un libro abierto, el muro va de arriba abajo y el impreso lo cruza de lado. */
+  @container vista (min-width: 26rem) {
+    .llamada {
+      --letra: clamp(9px, 2.25cqi, 0.9375rem);
+      --renglon: clamp(0.9375rem, calc((var(--alto) - 2rem) / 14.5), 1.75rem);
+      grid-template:
+        'programa muro nucleo' calc(7 * var(--renglon))
+        'arriba muro abajo' calc(4 * var(--renglon))
+        'memoria memoria pantalla' calc(3.5 * var(--renglon))
+        / minmax(0, 1fr) 1.25rem minmax(0, 1fr);
+      gap: 0.5rem 0.375rem;
+    }
+
+    .llamada[data-larga] {
+      --letra: clamp(9px, 2.1cqi, 0.9375rem);
+    }
+
+    .llamada__muro {
+      grid-template: minmax(0, 1fr) auto calc(2 * var(--renglon)) auto minmax(0, 0.35fr) / minmax(0, 1fr);
+      justify-items: center;
+      margin: 0;
+    }
+
+    .llamada__muro::before,
+    .llamada__muro::after {
+      inline-size: 0.5rem;
+      block-size: 100%;
+      border-block: 0;
+      border-inline: 1.5px solid var(--tinta);
+    }
+
+    .llamada__muro > span {
+      writing-mode: vertical-rl;
+      line-height: 1;
+    }
+
+    .llamada__muro > i {
+      inline-size: 0.75rem;
+      block-size: 100%;
+      border-block: 2px solid var(--tinta);
+      border-inline: 0;
+    }
+
+    .llamada__memoria > .llamada__bytes {
+      block-size: calc(2.5 * var(--renglon));
+      line-height: calc((2.5 * var(--renglon) - 0.25rem) / 3);
+    }
+  }
+
+  .llamada[data-medio='papel'] {
+    max-block-size: none;
+    overflow: visible;
+  }
+}

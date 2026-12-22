@@ -1,0 +1,38 @@
+{
+  "id": "ambito-y-vida/recursion",
+  "huella": "086de773ae42afc6c163551bc5934159a958c8cedfea72751ab19a02105e244e",
+  "huellas": {
+    "manifiesto": "62f248b527a5b9019cd25f5ac54696efd9a41ac7b91c8d2a9f689f3458f07862",
+    "archivos": [
+      {
+        "nombre": "bajar.c",
+        "huella": "254aa3fa23241031e9729b33ba86b22331d67511298a75c1c904cfc3c688c99b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:44.041Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bajar.c -o bajar && ./bajar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 3: marca = 'd', 192 bytes por debajo de la primera\nnivel 2: marca = 'c', 128 bytes por debajo de la primera\nnivel 1: marca = 'b', 64 bytes por debajo de la primera\nnivel 0: marca = 'a', 0 bytes por debajo de la primera\n",
+      "errores": ""
+    },
+    {
+      "id": "otros-marcos",
+      "orden": "clang -std=c23 -O0 bajar.c -o con-clang && ./con-clang && gcc -std=c23 -O2 bajar.c -o con-o2 && ./con-o2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 3: marca = 'd', 96 bytes por debajo de la primera\nnivel 2: marca = 'c', 64 bytes por debajo de la primera\nnivel 1: marca = 'b', 32 bytes por debajo de la primera\nnivel 0: marca = 'a', 0 bytes por debajo de la primera\nnivel 3: marca = 'd', 144 bytes por debajo de la primera\nnivel 2: marca = 'c', 96 bytes por debajo de la primera\nnivel 1: marca = 'b', 48 bytes por debajo de la primera\nnivel 0: marca = 'a', 0 bytes por debajo de la primera\n",
+      "errores": ""
+    }
+  ]
+}

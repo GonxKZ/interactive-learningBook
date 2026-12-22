@@ -22,6 +22,10 @@ export function enumerar(cosas: readonly string[], y = 'y'): string {
 
 const esInicial = (id: IdEvento): boolean => id.endsWith('/inicial');
 
+/** Un valor con su origen: «el 0 inicial» o «el 1 de la línea 1 del hilo 1». */
+export const valorDe = (valor: number, fuente: IdEvento): string =>
+  esInicial(fuente) ? `el ${valor} inicial` : `el ${valor} de ${nombrar(fuente)}`;
+
 /** De dónde sale lo que se lee: «, su valor inicial» o «, que viene de la línea 2 del hilo 1». */
 export const procedencia = (fuente: IdEvento): string =>
   esInicial(fuente) ? 'su valor inicial' : `que viene de ${nombrar(fuente)}`;
@@ -60,7 +64,7 @@ function contarCiclo(regla: Regla, aristas: readonly Arista[]): string {
     regla === 'cpp' || regla === 'norma'
       ? 'Las operaciones `seq_cst` tienen que caber en una sola fila'
       : `En ${NOMBRES_DE_REGLA[regla]} esto tiene que caber en una sola fila`;
-  return `${principio}, y así se cierra en círculo: ${enumerar(pasos)}.`;
+  return `${principio}, y así se cierra en círculo: ${pasos.join('; ')}.`;
 }
 
 export function explicarMotivo(regla: Regla, motivo: Motivo): string {
@@ -97,6 +101,13 @@ export const rotularFinal = (final: string): string => {
   if (final === CARRERA || final === ESPERA) return conMayuscula(final);
   return final === SIN_OBSERVAR ? 'Todos terminan' : `\`${final}\``;
 };
+
+/** El final al que ha llegado una historia. */
+export function decirFinal(final: string): string {
+  if (final === CARRERA) return 'Ha salido una carrera de datos';
+  if (final === ESPERA) return 'Se han quedado esperando';
+  return final === SIN_OBSERVAR ? 'Han terminado todos' : `Ha salido \`${final}\``;
+}
 
 export function narrar(suceso: Suceso): Narracion {
   switch (suceso.tipo) {

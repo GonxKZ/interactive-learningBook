@@ -6,17 +6,14 @@
 import type { Motor, Transicion } from '../../nucleo/motor.ts';
 import {
   CARRERA,
-  darPaso,
   desenlace,
-  haTerminado,
   iniciarEjecucion,
   opcionesDe,
   pasosPosibles,
-  type Opcion,
   type PasoDado,
 } from './ejecucion.ts';
 import { explorar, pasoHacia } from './exploracion.ts';
-import { buscarEvento, lee, nivelDe, ocurreAntes, todosLosEventos, type IdEvento } from './grafo.ts';
+import { lee, nivelDe, ocurreAntes, todosLosEventos, type IdEvento } from './grafo.ts';
 import { aristasDe, hayCiclo } from './ordenes.ts';
 import { examinar, piezas } from './piezas.ts';
 import { lugarDe, type Instruccion } from './programa.ts';
@@ -43,8 +40,7 @@ function sucesosDe(estado: Estado, dado: PasoDado): readonly Suceso[] {
   const variable = evento.variable ?? '';
   const antes = estado.ejecucion.hilos[hilo - 1]?.registros ?? {};
   const despues = dado.ejecucion.hilos[hilo - 1]?.registros ?? {};
-  const registro =
-    Object.keys(despues).find((nombre) => despues[nombre] !== antes[nombre] || !(nombre in antes)) ?? null;
+  const registro = Object.keys(despues).find((nombre) => despues[nombre] !== antes[nombre]) ?? null;
   const fuente = evento.fuente ?? '';
   const principal = (): Suceso => {
     if (instruccion?.tipo === 'bloquear') return { tipo: 'toma', ...suya, cerrojo: variable, fuente };
@@ -128,14 +124,17 @@ function rechazar(estado: Estado, hilo: number, con: IdEvento | null): Suceso {
   return { tipo: 'hay-que-elegir', hilo, linea, valores: posibles.map(({ valor }) => valor ?? 0) };
 }
 
+/** El paso de esa acción; con `con` a `null` vale el único que haya. */
+function elegir({ programa, regla, ejecucion }: Estado, hilo: number, con: IdEvento | null): PasoDado | null {
+  const posibles = pasosPosibles(programa, regla, ejecucion).filter(({ paso }) => paso.hilo === hilo);
+  const [unico, ...otros] = posibles;
+  if (con === null && unico !== undefined && otros.length === 0) return unico;
+  return posibles.find(({ paso }) => paso.con === con) ?? null;
+}
+
 function avanzar(estado: Estado, hilo: number, con: IdEvento | null): Transicion<Estado, Suceso> {
-  const posibles = pasosPosibles(estado.programa, estado.regla, estado.ejecucion).filter(
-    ({ paso }) => paso.hilo === hilo,
-  );
-  const [unica, ...otras] = posibles;
-  const elegida =
-    posibles.find(({ paso }) => paso.con === con) ?? (con === null && otras.length === 0 ? unica : undefined);
-  return elegida === undefined ? { estado, sucesos: [rechazar(estado, hilo, con)] } : seguir(estado, elegida);
+  const elegido = elegir(estado, hilo, con);
+  return elegido === null ? { estado, sucesos: [rechazar(estado, hilo, con)] } : seguir(estado, elegido);
 }
 
 /** Un hilo hace todo lo que le queda, o hasta que tiene que esperar. */
@@ -180,9 +179,8 @@ function siguiente({ programa, regla, metas, ejecucion }: Estado): Accion | null
 }
 
 function describirPaso(estado: Estado, hilo: number, con: IdEvento | null): string {
-  const { programa, regla, ejecucion } = estado;
   const instruccion = instruccionSiguiente(estado, hilo);
-  const dado = darPaso(programa, regla, ejecucion, { hilo, con });
+  const dado = elegir(estado, hilo, con);
   if (instruccion === undefined || dado === null) return `El hilo ${hilo} no puede hacer eso ahora`;
   const { evento } = dado;
   const variable = `\`${evento.variable ?? ''}\``;
@@ -192,13 +190,13 @@ function describirPaso(estado: Estado, hilo: number, con: IdEvento | null): stri
   if (instruccion.tipo === 'bloquear') return `El hilo ${hilo} toma ${variable}`;
   if (instruccion.tipo === 'desbloquear') return `El hilo ${hilo} suelta ${variable}`;
   if (evento.clase === 'valla') return `El hilo ${hilo} pasa la valla \`${evento.orden ?? ''}\``;
-  const detras = detrasDe(estado, evento.variable ?? '', con);
+  const detras = detrasDe(estado, evento.variable ?? '', dado.paso.con);
   if (!lee(evento)) {
     const sitio = detras === null ? '' : `, justo antes que ${nombrar(detras)}`;
     return `El hilo ${hilo} escribe ${evento.escrito ?? 0} en ${variable}${sitio}`;
   }
   const escribe = evento.escrito === null ? '' : `, y escribe ${evento.escrito}`;
-  return `El hilo ${hilo} lee ${evento.leido ?? 0} en ${variable}, ${procedencia(con ?? '')}${escribe}`;
+  return `El hilo ${hilo} lee ${evento.leido ?? 0} en ${variable}, ${procedencia(evento.fuente ?? '')}${escribe}`;
 }
 
 const describir = (accion: Accion, estado: Estado): string =>
@@ -264,17 +262,3 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     },
   ],
 };
-
-/** Opciones del próximo paso de un hilo, posibles e imposibles: es lo que se dibuja junto a su línea. */
-export const opcionesDelHilo = ({ programa, regla, ejecucion }: Estado, hilo: number): readonly Opcion[] =>
-  opcionesDe(programa, regla, ejecucion, hilo);
-
-/** Si a un hilo le queda algo por hacer pero tiene que esperar a otro. */
-export function estaEsperando(estado: Estado, hilo: number): boolean {
-  const { programa, regla, ejecucion } = estado;
-  if (ejecucion.carrera !== null || haTerminado(programa, ejecucion, hilo)) return false;
-  return opcionesDe(programa, regla, ejecucion, hilo).every(({ motivo }) => motivo !== null);
-}
-
-/** El suceso de una línea ya hecha, si lo hay. */
-export const eventoDe = ({ ejecucion }: Estado, id: IdEvento) => buscarEvento(ejecucion, id);

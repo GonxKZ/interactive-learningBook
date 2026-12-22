@@ -5,7 +5,15 @@
 import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
-import { CARRERA, desenlace, haTerminado, opcionesDe, pasosPosibles } from './ejecucion.ts';
+import {
+  CARRERA,
+  darPaso,
+  desenlace,
+  haTerminado,
+  opcionesDe,
+  pasosPosibles,
+  type Opcion,
+} from './ejecucion.ts';
 import { compararFinales, explorar, type Tabla } from './exploracion.ts';
 import {
   buscarEvento,
@@ -28,7 +36,16 @@ import {
   type Orden,
   type Programa,
 } from './programa.ts';
-import { conMayuscula, enumerar, explicarMotivo, nombrar, NOMBRES_DE_REGLA, rotularFinal } from './textos.ts';
+import {
+  conMayuscula,
+  decirFinal,
+  enumerar,
+  explicarMotivo,
+  nombrar,
+  NOMBRES_DE_REGLA,
+  rotularFinal,
+  valorDe,
+} from './textos.ts';
 import type { Estado } from './tipos.ts';
 import { instruccionEn } from './traduccion.ts';
 
@@ -114,38 +131,40 @@ function loQuePrometeElOrden(instruccion: Instruccion, orden: Orden | null): str
   }
 }
 
+/** Lo que puede leer la línea, o dónde puede quedar lo que escribe si hay varios sitios. */
+function loPosible(lugar: string, escribe: boolean, posibles: readonly Opcion[]): readonly string[] {
+  if (!escribe) {
+    const valores = posibles.map(({ paso, valor }) => valorDe(valor ?? 0, paso.con ?? ''));
+    return [`Puede leer ${enumerar(valores, 'o')}.`];
+  }
+  return posibles.length === 1
+    ? []
+    : [`Su escritura puede quedar en ${posibles.length} sitios del orden de \`${lugar}\`.`];
+}
+
 /** Qué podría hacer ahora la línea que toca, y por qué no lo demás. */
 function loQuePuedeHacer(
   { programa, regla, ejecucion }: Estado,
   hilo: number,
   instruccion: Instruccion,
-): string {
-  const opciones = opcionesDe(programa, regla, ejecucion, hilo);
+): readonly string[] {
   const lugar = lugarDe(instruccion);
-  if (lugar === null || opciones.some(({ paso }) => paso.con === null)) return '';
-  const verbo = instruccion.tipo === 'guardar' || instruccion.tipo === 'desbloquear' ? 'escribir' : 'leer';
+  if (lugar === null || instruccion.tipo === 'desbloquear') return [];
+  const choque = darPaso(programa, regla, ejecucion, { hilo, con: null })?.ejecucion.carrera;
+  if (choque) return [`Si avanza ahora, choca con ${nombrar(choque.primera)} y hay una carrera de datos.`];
+  const opciones = opcionesDe(programa, regla, ejecucion, hilo);
   const posibles = opciones.filter(({ motivo }) => motivo === null);
-  const frases = opciones.flatMap(({ paso, valor, motivo }) =>
-    motivo === null || paso.con === null
-      ? []
-      : [
-          verbo === 'leer'
-            ? `No puede leer el ${valor ?? 0} de ${nombrar(paso.con)}. ${explicarMotivo(regla, motivo)}`
-            : `No puede escribir justo detrás de ${nombrar(paso.con)}. ${explicarMotivo(regla, motivo)}`,
-        ],
-  );
-  const puede =
-    posibles.length === 0
-      ? `Está esperando a que cambie \`${lugar}\`.`
-      : verbo === 'escribir'
-        ? posibles.length === 1
-          ? ''
-          : `Su escritura puede quedar en ${posibles.length} sitios del orden de \`${lugar}\`.`
-        : `Puede leer ${enumerar(
-            posibles.map(({ paso, valor }) => `el ${valor ?? 0} de ${nombrar(paso.con ?? '')}`),
-            'o',
-          )}.`;
-  return [puede, ...frases].filter((frase) => frase !== '').join(' ');
+  if (posibles.length === 0) return [`Está esperando a que cambie \`${lugar}\`.`];
+  if (instruccion.tipo === 'bloquear') return ['El cerrojo está libre y lo puede tomar.'];
+  const escribe = instruccion.tipo === 'guardar';
+  const porQueNo = opciones.flatMap(({ paso, valor, motivo }) => {
+    if (motivo === null || paso.con === null) return [];
+    const loOtro = escribe
+      ? `quedar justo después que ${nombrar(paso.con)}`
+      : `leer ${valorDe(valor ?? 0, paso.con)}`;
+    return [`No puede ${loOtro}. ${explicarMotivo(regla, motivo)}`];
+  });
+  return [...loPosible(lugar, escribe, posibles), ...porQueNo];
 }
 
 /** «hilo 1 hasta la línea 2; hilo 3, línea 1»: lo que ocurre antes que un suceso en los otros hilos. */
@@ -163,53 +182,16 @@ const relacion = (
   explicacion: string,
 ): RelacionViva => ({ tipo, matiz, hacia, explicacion });
 
-/** Los vínculos del grafo que salen de un suceso. */
-function relacionesDe({ ejecucion }: Estado, evento: Evento): readonly RelacionViva[] {
-  const eventos = todosLosEventos(ejecucion);
-  const { carrera } = ejecucion;
+/** Vínculos que hablan de valores. Tras una carrera ya no significan nada. */
+function relacionesDeValores({ ejecucion }: Estado, evento: Evento): readonly RelacionViva[] {
+  const variable = `\`${evento.variable ?? ''}\``;
   const orden = ejecucion.modificaciones[evento.variable ?? ''] ?? [];
   const siguienteEn = orden[orden.indexOf(escribe(evento) ? evento.id : (evento.fuente ?? '')) + 1];
-  const enElHilo = ejecucion.hilos[evento.hilo - 1]?.eventos.find(({ linea }) => linea > evento.linea);
-  const variable = `\`${evento.variable ?? ''}\``;
-  const rivales =
-    carrera === null
-      ? []
-      : [
-          [carrera.primera, carrera.segunda],
-          [carrera.segunda, carrera.primera],
-        ].flatMap(([una, otra]) => (una === evento.id && otra !== undefined ? [otra] : []));
+  const lectores = todosLosEventos(ejecucion).filter(({ fuente }) => fuente === evento.id);
+  const entrega = `Le entrega el ${evento.escrito ?? 0} que hay en ${variable}.`;
   return [
-    ...(enElHilo === undefined
-      ? []
-      : [
-          relacion(
-            'precede',
-            'antes-en-el-programa',
-            enElHilo.id,
-            `Las dos son del hilo ${evento.hilo}, y en ese orden las escribió quien hizo el programa.`,
-          ),
-        ]),
-    ...eventos
-      .filter(({ fuente }) => fuente === evento.id)
-      .map((lector) =>
-        relacion(
-          'alimenta',
-          'lee-de',
-          lector.id,
-          `Le entrega el ${evento.escrito ?? 0} que hay en ${variable}.`,
-        ),
-      ),
-    ...eventos
-      .filter(({ sincronizaCon }) => sincronizaCon.includes(evento.id))
-      .map((otro) =>
-        relacion(
-          'precede',
-          'se-sincroniza-con',
-          otro.id,
-          `Lo que el hilo ${evento.hilo} había hecho hasta aquí ocurre antes que lo que hace después el hilo ${otro.hilo}.`,
-        ),
-      ),
-    ...(siguienteEn === undefined || siguienteEn === evento.id
+    ...lectores.map(({ id }) => relacion('alimenta', 'lee-de', id, entrega)),
+    ...(siguienteEn === undefined
       ? []
       : [
           escribe(evento)
@@ -226,26 +208,69 @@ function relacionesDe({ ejecucion }: Estado, evento: Evento): readonly RelacionV
                 `Ha leído un valor de ${variable} que la otra sustituye.`,
               ),
         ]),
-    ...rivales.map((otra) =>
+  ];
+}
+
+/** Los vínculos del grafo que salen de un suceso. */
+function relacionesDe(estado: Estado, evento: Evento): readonly RelacionViva[] {
+  const { hilos, carrera } = estado.ejecucion;
+  const siguienteEnElHilo = hilos[evento.hilo - 1]?.eventos.find(({ linea }) => linea > evento.linea);
+  const enterados = hilos
+    .flatMap(({ eventos }) => eventos)
+    .filter(({ sincronizaCon }) => sincronizaCon.includes(evento.id));
+  const rival = carrera?.primera === evento.id ? carrera.segunda : carrera?.primera;
+  const compite = carrera?.primera === evento.id || carrera?.segunda === evento.id;
+  return [
+    ...(siguienteEnElHilo === undefined
+      ? []
+      : [
+          relacion(
+            'precede',
+            'antes-en-el-programa',
+            siguienteEnElHilo.id,
+            `Las dos son del hilo ${evento.hilo}, y en ese orden las escribió quien hizo el programa.`,
+          ),
+        ]),
+    ...enterados.map((otro) =>
       relacion(
-        'compite',
-        'en-carrera-con',
-        otra,
-        `Tocan ${variable}, una de las dos escribe y nada las ordena.`,
+        'precede',
+        'se-sincroniza-con',
+        otro.id,
+        `Lo que el hilo ${evento.hilo} había hecho hasta aquí ocurre antes que lo que hace después el hilo ${otro.hilo}.`,
       ),
     ),
+    ...(carrera === null && evento.variable !== null ? relacionesDeValores(estado, evento) : []),
+    ...(compite && rival !== undefined
+      ? [
+          relacion(
+            'compite',
+            'en-carrera-con',
+            rival,
+            `Tocan \`${evento.variable ?? ''}\`, una de las dos escribe y nada las ordena.`,
+          ),
+        ]
+      : []),
   ];
 }
 
 const enLasMaquinas = (programa: Programa, instruccion: Instruccion): readonly Cifra[] =>
-  (['x86', 'armv8'] as const).map((maquina) => ({
-    nombre: `En ${NOMBRES_DE_REGLA[maquina]}`,
-    valor: `\`${instruccionEn(maquina, programa, instruccion) ?? ''}\``,
-    categoria: 'implementacion',
-    matiz: 'con Clang 21 y `-O2`',
-  }));
+  (['x86', 'armv8'] as const).map((maquina) => {
+    const nombre = instruccionEn(maquina, programa, instruccion);
+    return {
+      nombre: `En ${NOMBRES_DE_REGLA[maquina]}`,
+      valor: nombre === null ? 'ninguna instrucción' : `\`${nombre}\``,
+      categoria: 'implementacion',
+      matiz: 'con Clang 21 y `-O2`',
+    };
+  });
 
-function valorDeLaLinea(estado: Estado, hilo: number, linea: number, evento: Evento | undefined): string {
+function valorDeLaLinea(
+  estado: Estado,
+  hilo: number,
+  linea: number,
+  instruccion: Instruccion,
+  evento: Evento | undefined,
+): string {
   const { siguiente = 0 } = estado.ejecucion.hilos[hilo - 1] ?? {};
   if (evento === undefined) {
     if (linea <= siguiente) return 'Saltada';
@@ -254,6 +279,8 @@ function valorDeLaLinea(estado: Estado, hilo: number, linea: number, evento: Eve
   }
   if (estado.ejecucion.carrera !== null) return SIN_VALOR;
   if (evento.clase === 'valla') return 'Pasada';
+  if (instruccion.tipo === 'bloquear') return 'Tomado';
+  if (instruccion.tipo === 'desbloquear') return 'Soltado';
   const partes = [
     ...(lee(evento) ? [`lee ${evento.leido ?? 0}`] : []),
     ...(escribe(evento) ? [`escribe ${evento.escrito ?? 0}`] : []),
@@ -271,14 +298,14 @@ function examinarLinea(estado: Estado, hilo: number, linea: number): PiezaViva |
   const explicacion = [
     `\`${codigo(programa, instruccion)}\`.`,
     loQuePrometeElOrden(instruccion, ordenDe(programa, instruccion)),
-    leToca ? loQuePuedeHacer(estado, hilo, instruccion) : '',
+    ...(leToca ? loQuePuedeHacer(estado, hilo, instruccion) : []),
   ];
   return {
     id,
     padre: `hilo-${hilo}`,
     nombre: `Línea ${linea} del hilo ${hilo}`,
-    valor: valorDeLaLinea(estado, hilo, linea, evento),
-    explicacion: explicacion.filter((frase) => frase !== '').join(' '),
+    valor: valorDeLaLinea(estado, hilo, linea, instruccion, evento),
+    explicacion: explicacion.join(' '),
     cifras: [
       ...(evento === undefined || !esDelLenguaje(estado.regla)
         ? []
@@ -297,7 +324,7 @@ function examinarHilo(estado: Estado, hilo: number): PiezaViva | null {
   const lineas = programa.hilos[hilo - 1];
   const suyo = ejecucion.hilos[hilo - 1];
   if (lineas === undefined || suyo === undefined) return null;
-  const hechas = `${suyo.siguiente} de ${lineas.length} líneas`;
+  const hechas = `${suyo.siguiente} de ${lineas.length} ${lineas.length === 1 ? 'línea' : 'líneas'}`;
   const parado =
     !haTerminado(programa, ejecucion, hilo) &&
     opcionesDe(programa, regla, ejecucion, hilo).every(({ motivo }) => motivo !== null);
@@ -336,6 +363,15 @@ function examinarRegistro(estado: Estado, hilo: number, registro: string): Pieza
   };
 }
 
+const esUnCerrojo = (programa: Programa, lugar: string): boolean => (programa.cerrojos ?? []).includes(lugar);
+
+/** Un valor de una variable o de un cerrojo como lo lee el lector. */
+function valorEn({ programa, ejecucion }: Estado, lugar: string, valor: number): string {
+  if (ejecucion.carrera !== null) return SIN_VALOR;
+  if (esUnCerrojo(programa, lugar)) return valor === 0 ? 'Libre' : 'Echado';
+  return String(valor);
+}
+
 function examinarInicial(estado: Estado, lugar: string): PiezaViva | null {
   const evento = estado.ejecucion.iniciales.find(({ variable }) => variable === lugar);
   if (evento === undefined) return null;
@@ -343,7 +379,7 @@ function examinarInicial(estado: Estado, lugar: string): PiezaViva | null {
     id: evento.id,
     padre: `variable-${lugar}`,
     nombre: `Valor inicial de \`${lugar}\``,
-    valor: String(evento.escrito ?? 0),
+    valor: valorEn(estado, lugar, evento.escrito ?? 0),
     explicacion: 'Se escribe antes de que arranquen los hilos, así que ocurre antes que todo lo demás.',
     partes: [],
     relaciones: relacionesDe(estado, evento),
@@ -353,17 +389,11 @@ function examinarInicial(estado: Estado, lugar: string): PiezaViva | null {
 function examinarLugar(estado: Estado, lugar: string): PiezaViva | null {
   const { programa, ejecucion } = estado;
   if (!lugaresDe(programa).includes(lugar)) return null;
-  const esCerrojo = (programa.cerrojos ?? []).includes(lugar);
+  const esCerrojo = esUnCerrojo(programa, lugar);
   const atomica = programa.variables.some(({ nombre, atomica: suya }) => nombre === lugar && suya);
   const orden = ejecucion.modificaciones[lugar] ?? [];
-  const valores = orden.map((id) => buscarEvento(ejecucion, id)?.escrito ?? 0);
-  const ultimo = valores.at(-1) ?? 0;
+  const valores = orden.map((id) => valorEn(estado, lugar, buscarEvento(ejecucion, id)?.escrito ?? 0));
   const ultima = orden.at(-1) ?? idInicial(lugar);
-  const valor = (): string => {
-    if (ejecucion.carrera !== null) return SIN_VALOR;
-    if (esCerrojo) return ultimo === 0 ? 'Libre' : 'Echado';
-    return String(ultimo);
-  };
   const clase = esCerrojo
     ? 'Un `mutex`. Solo un hilo puede tenerlo, y soltarlo se sincroniza con quien lo toma después.'
     : atomica
@@ -373,7 +403,7 @@ function examinarLugar(estado: Estado, lugar: string): PiezaViva | null {
     id: `variable-${lugar}`,
     padre: null,
     nombre: esCerrojo ? `Cerrojo \`${lugar}\`` : `Variable \`${lugar}\``,
-    valor: valor(),
+    valor: valores.at(-1) ?? SIN_VALOR,
     explicacion: clase,
     cifras: [
       {
@@ -383,9 +413,10 @@ function examinarLugar(estado: Estado, lugar: string): PiezaViva | null {
       },
     ],
     partes: [idInicial(lugar)],
-    relaciones: [
-      { tipo: 'apunta', hacia: ultima, explicacion: 'Es la última escritura de su orden, por ahora.' },
-    ],
+    relaciones:
+      ejecucion.carrera === null
+        ? [{ tipo: 'apunta', hacia: ultima, explicacion: 'Es la última escritura de su orden, por ahora.' }]
+        : [],
   };
 }
 
@@ -438,7 +469,7 @@ function situacionDe(
 }
 
 const VALOR_DE_FINAL = {
-  'ha-salido': 'Es el que ha salido',
+  'ha-salido': 'Es lo que ha salido',
   posible: 'Puede salir todavía',
   descartado: 'Ya no puede salir',
   prohibido: 'No puede salir nunca',
@@ -485,7 +516,7 @@ function examinarFinales(estado: Estado): PiezaViva {
   const quedan = todos.filter((final) => situacionDe(estado, final).situacion === 'posible').length;
   const haAcabado = pasosPosibles(programa, regla, ejecucion).length === 0;
   const valor = (): string => {
-    if (haAcabado) return `Ha salido ${rotularFinal(desenlace(programa, ejecucion))}`;
+    if (haAcabado) return decirFinal(desenlace(programa, ejecucion));
     if (todos.length === 0) return 'Son demasiadas historias para mirarlas todas';
     return quedan === 1 ? 'Solo queda uno posible' : `Quedan ${quedan} posibles de ${todos.length}`;
   };

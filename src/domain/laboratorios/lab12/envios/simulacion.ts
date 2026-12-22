@@ -575,7 +575,7 @@ function contar(estado: EstadoDeEnvios, motivo: Motivo): MotivoContado {
 
 /** Si después del paso el procesador se ha parado o ha terminado, eso también se cuenta. */
 function rematar(paso: Paso): Paso {
-  const { procesador, turno, ahora } = paso.estado;
+  const { procesador, ahora } = paso.estado;
   if (procesador.tipo === 'espera') {
     const motivo = contar(paso.estado, procesador.motivo);
     return { ...paso, sucesos: [...paso.sucesos, { tipo: 'espera', motivo }] };

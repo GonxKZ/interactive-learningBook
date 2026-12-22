@@ -17,7 +17,8 @@ import {
 } from './geometria.ts';
 import type { Punto } from './geometria.ts';
 
-const coordenada = fc.double({ min: -20, max: 20, noNaN: true });
+/** Nunca caen justo encima de un borde de las figuras de abajo, que están en números enteros. */
+const coordenada = fc.integer({ min: -2000, max: 2000 }).map((n) => n / 100 + 0.0037);
 const punto2 = fc.tuple(coordenada, coordenada);
 const cuadrado: readonly Punto[] = [
   [0, 0],
@@ -122,7 +123,8 @@ describe('estar dentro', () => {
 
   it('los tramos de una recta son los puntos de la recta que están dentro', () => {
     fc.assert(
-      fc.property(punto2, punto2, fc.double({ min: 0, max: 1, noNaN: true }), (a, b, t) => {
+      fc.property(punto2, punto2, fc.integer({ min: 0, max: 997 }), (a, b, n) => {
+        const t = n / 997;
         fc.pre(Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.5);
         const tramos = dentroDe(u, a, b);
         // Justo en el borde, cualquiera de las dos respuestas vale.

@@ -56,10 +56,9 @@ Una memoria pequeña solo sirve de algo si los programas usan pocos datos cada v
 
 <Epi c="observacion">GCC lee o escribe datos 56 283 714 veces.</Epi> Si dividimos la memoria en trozos de 64 bytes, todas esas veces caen en 109 450 trozos, unos siete megabytes. Cada trozo se usa, de media, más de quinientas veces.
 
-Además se usan a rachas. Si en la memoria simulada solo caben 512 trozos, los últimos que se han tocado, el 98 % de las veces lo que GCC pide está entre ellos. Un programa que toca un dato suele volver a tocarlo enseguida, y suele tocar también los que tiene al lado. Es la <Define id="localidad">localidad</Define>, y las dos mitades de la frase tienen nombre propio <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 44" />:
+Además se usan a rachas. Si en la memoria simulada solo caben 512 trozos, los últimos que se han tocado, el 98 % de las veces lo que GCC pide está entre ellos. A esa costumbre de quedarse un rato en la misma parte de la memoria se le llama <Define id="localidad">localidad</Define>, y tiene dos caras <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 44" />.
 
-- **Localidad temporal** es volver al mismo sitio poco después. El contador de un bucle, la variable en la que se va sumando y las instrucciones del propio bucle se usan una vez por vuelta.
-- **Localidad espacial** es ir a un sitio cercano al anterior. Pasa al recorrer un array, al leer los campos de una misma `struct` y al ejecutar una instrucción detrás de otra.
+Piensa en una simulación con mil partículas que en cada paso hace `x[i] += vx[i] * dt` para todas. Dentro de un paso, `x[7]` se pide una vuelta después que `x[6]`, y los dos están pegados. Es la **localidad espacial**, ir a un sitio cercano al anterior. En el paso siguiente se vuelve a pedir `x[7]`, y de una vez a otra el programa solo ha pasado por los 8000 bytes de los dos arrays. Es la **localidad temporal**, volver al mismo sitio poco después. Con diez millones de partículas la primera sigue igual y la segunda se pierde, porque entre las dos visitas a `x[7]` hay 80 megabytes.
 
 La costumbre sale de cómo escribimos los programas, con bucles, con funciones que trabajan sobre sus variables locales y con datos que se piden juntos porque se usan juntos. Un programa que busca palabras sueltas en una tabla enorme salta de un lado a otro casi sin localidad, y pagará por ello. En el capítulo siguiente vas a escribir uno a propósito.
 
@@ -90,15 +89,17 @@ Con un número para los aciertos y otro para los fallos se puede calcular lo que
 <Ecuacion id="ec-tiempo-medio-de-acceso" />
 
 <Predice
-  id="noventa-y-siete-o-noventa-y-nueve"
-  pregunta="Dos cachés aciertan en 1 ciclo y pierden 100 más en cada fallo. La primera acierta el 97 % de las veces y la segunda, el 99 %. ¿Cuánto menos tarda la segunda, de media?"
+  id="el-dos-por-ciento-de-gcc"
+  pregunta="GCC encontraba en la memoria simulada el 98 % de lo que pedía. Pon 4 ciclos por acceso y 400 más cuando hay que ir hasta la memoria principal. De todo el tiempo que esperaría, ¿qué parte se iría en ese 2 %?"
 >
-  <Opcion correcta>La mitad</Opcion>
-  <Opcion>Un 10 % menos</Opcion>
-  <Opcion>Un 2 % menos</Opcion>
+  <Opcion>El 2 %</Opcion>
+  <Opcion>La cuarta parte</Opcion>
+  <Opcion correcta>Dos tercios</Opcion>
   <Respuesta>
 
-Con un 3 % de fallos, la media es de 1 + 0,03 · 100, que son 4 ciclos. Con un 1 %, de 1 + 0,01 · 100, que son 2. La cuenta es de una clase de Bryant y O'Hallaron, y con ella explican por qué se habla de la **tasa de fallos** y no de la de aciertos <F id="cmu-15213-2015-12-cache-memories" en="p. 19" />. Un 97 y un 99 se parecen mucho, y un 3 y un 1, no.
+Cien accesos pagan 4 ciclos cada uno, 400 en total. Los dos que fallan pagan además 400 cada uno, y son 800. De los 1200 ciclos, 800 se van en dos accesos, y la media sale a 12, el triple de lo que cuesta un acierto.
+
+Por eso lo que se mide es la **tasa de fallos** y no la de aciertos <F id="cmu-15213-2015-12-cache-memories" en="p. 19" />. Subir del 98 al 99 % suena a poca cosa. Los fallos serían la mitad, y la media bajaría de 12 ciclos a 8.
 
   </Respuesta>
 </Predice>
@@ -201,7 +202,7 @@ Con las operaciones de bits de <C id="enteros">Cómo se guarda un entero</C>, un
 
 En hexadecimal casi se ve sin hacer cuentas. Cada cifra son cuatro bits, así que las tres últimas son los doce bits del desplazamiento y del índice, y lo de delante es la etiqueta. Mira las dos primeras filas, que son dos direcciones separadas 4096 bytes. Sus etiquetas son distintas, y el conjunto es el mismo.
 
-Que el índice salga de los bits de en medio tiene su motivo. Si saliera de los de más peso, todas las líneas de un array corto tendrían el mismo y se pelearían por un conjunto mientras los otros 63 estaban vacíos. Con los de en medio, dos líneas seguidas caen en conjuntos seguidos y un array se reparte por toda la caché.
+¿Por qué esos seis bits y no otros? Prueba con un array de 4096 bytes, que son 64 líneas seguidas. De cada una a la siguiente, el número que forman los bits del 6 al 11 sube uno, así que van a parar a 64 conjuntos distintos. Los seis bits de más peso, en cambio, valen lo mismo en todo el array. Con ellos de índice, las 64 líneas irían a un solo conjunto, en el que hay ocho huecos, y en una caché de 32 KiB no cabría un array de cuatro.
 
 ## Si solo hay un hueco, dos líneas se echan una a otra
 
@@ -209,9 +210,9 @@ Que el índice salga de los bits de en medio tiene su motivo. Si saliera de los 
 
 Falta decidir cuántos huecos tiene cada conjunto. Lo más sencillo es que tenga uno. Los 512 huecos serían 512 conjuntos, el índice tendría nueve bits y cada línea de la memoria podría estar en un único sitio. Es la caché de **correspondencia directa**, y es más rápida y más barata que las que vienen ahora. Lee un hueco, compara una etiqueta y ya sabe si ha acertado.
 
-El precio se paga cuando dos líneas que se usan a la vez tienen el mismo índice. Piensa en un bucle que hace `suma += a[i] * b[i]`, con los dos arrays separados justo 32 KiB. `a[0]` y `b[0]` caen en el mismo hueco. Al leer `a[0]` se trae su línea. Al leer `b[0]` se trae la suya, que echa a la anterior. Al leer `a[1]`, que estaba en la línea que acaba de salir, hay que traerla otra vez, y esta echa a la de `b`. Los dos arrays recorridos en fila, que es lo mejor que se le puede dar a una caché, fallan en todos los accesos. Los otros 511 huecos no se enteran.
+El precio se paga cuando dos líneas que se usan a la vez tienen el mismo índice, y no hace falta mala suerte. Una simulación de 8192 partículas guarda la masa y la altura en dos arrays de `float`. Cada uno ocupa 32 768 bytes, justo lo que mide la caché. Si el programa los pidió seguidos, `masa[i]` y `altura[i]` están a 32 KiB una de otra para cualquier `i`, y les toca siempre el mismo hueco. Al sumar `masa[i] * altura[i]` de todas, cada masa que se lee echa a la línea de las alturas, y cada altura, a la de las masas. De las 16 384 lecturas no acierta ninguna, y eso que son dos arrays recorridos en fila, que es lo mejor que se le puede dar a una caché. En cada momento trabaja un hueco, y los otros 511 no ayudan.
 
-Que dos líneas se disputen el mismo sitio se llama **conflicto**. En una caché con un solo hueco por conjunto basta con dos para que el programa vaya todo el tiempo a la memoria de detrás, y ocurre con la caché medio vacía.
+Que dos líneas se disputen el mismo sitio se llama **conflicto**. En una caché con un solo hueco por conjunto basta con dos para que el programa vaya todo el tiempo a la memoria de detrás, y puede ocurrir con la caché medio vacía.
 
 ## Con ocho huecos por conjunto se busca en los ocho a la vez
 
@@ -225,11 +226,11 @@ La L1 de datos del Zen 4 es así <F id="amd-2023-sog-zen4-57647" en="§2.6.2, p.
 
 Con un hueco bastaba una comparación. Con ocho hay ocho etiquetas guardadas en el conjunto y ninguna manera de saber cuál es la buena sin mirarlas. En un circuito eso se arregla poniendo ocho comparadores que trabajan a la vez, cada uno con su etiqueta, y un multiplexor que deja pasar los datos de la vía que diga que sí. Las dos piezas las montaste en <C id="sumar-con-puertas">De la puerta a la suma</C>. Junto a cada etiqueta hay además un **bit de válido**, que dice si en esa vía hay algo de verdad. Al encender el ordenador la caché está llena de basura y ninguna etiqueta vale.
 
-Llevada al extremo, la idea da una caché con un solo conjunto, en la que cualquier línea puede estar en cualquier sitio. Se llama **totalmente asociativa** y no tiene conflictos. Para una de 4 MB harían falta 65 536 comparadores trabajando en cada acceso <F id="drepper-2007-memory" en="§3.3.1, p. 17" />, y por eso solo se hacen así memorias muy pequeñas.
+Llevada al extremo, la idea da una caché con un solo conjunto, en la que cualquier línea puede estar en cualquier sitio. Se llama **totalmente asociativa** y no tiene conflictos. Con los 32 KiB de esta L1 harían falta 512 comparadores trabajando en cada acceso, y por eso solo se hacen así memorias muy pequeñas. En 2007, Drepper hablaba de unas decenas de líneas como mucho <F id="drepper-2007-memory" en="§3.3.1, p. 18" />.
 
 <Nota titulo="El Zen 4 hace trampa con siete vías">
 
-Leer los datos de ocho vías para quedarse con los de una gasta mucho. El Zen 4 guarda con cada línea una marca corta, calculada con la dirección, y con ella apuesta por una vía antes de comprobar la etiqueta. Si la apuesta sale bien, lee una en lugar de ocho, y AMD dice que acierta mucho. Si sale mal, trata el acceso como un fallo y pregunta a la siguiente caché <F id="amd-2023-sog-zen4-57647" en="§2.6.2.3, pp. 18 y 19" />.
+Leer ocho vías son 512 bytes, y casi todos se tiran. El Zen 4 procura leer solo una. Junto a cada línea guarda un resumen de su dirección, además de la etiqueta, y con él apuesta por la vía antes de saber si la línea está de verdad. Según AMD acierta mucho. Cuando se equivoca hay que pedir la línea a la caché siguiente, aunque estuviera en esta <F id="amd-2023-sog-zen4-57647" en="§2.6.2.3, pp. 18 y 19" />.
 
 </Nota>
 
@@ -356,9 +357,11 @@ Las 109 450 líneas distintas son los fallos obligatorios. La de 512 vías fal
 
 Las dos últimas filas salen de su tabla III <F id="hill-smith-1989-cache-associativity" en="§V.A y tabla III, pp. 1624 y 1625" />. Son las direcciones, de datos y de instrucciones, que pedían los usuarios de un VAX-11, contadas con la caché ya en marcha. Las de GCC son solo de datos y empiezan con la caché vacía, así que sirven para comparar cada pareja de filas y no una pareja con la otra.
 
-Cada clase tiene su remedio. Los obligatorios se evitan trayendo las líneas antes de que se pidan, y con líneas más largas hay menos. Los de capacidad, haciendo que el programa trabaje con menos datos cada vez. Los de conflicto, con más vías o cambiando los datos de sitio, que es lo que hicimos al pasar de 4096 a 4160 bytes.
+Saber la clase sirve para elegir el remedio, y ya los has tenido casi todos delante. A los nueve datos los curó cambiar la separación de 4096 a 4160 bytes, y a la matriz de 512, unas columnas de más. Eran conflictos. A los nueve datos también los habría curado una novena vía. La matriz de 5000 se cura recorriéndola por filas, que es trabajar con pocas líneas cada vez. Aun así falla uno de cada dieciséis accesos, porque cada línea hay que traerla la primera vez. Esos fallos son obligatorios, y contra ellos solo cabe pedir la línea antes de que haga falta.
 
-La clasificación tiene dos trampas. La primera se ve con lo que ya sabes. Se compara con una caché que usa LRU, y LRU a veces es lo peor que se puede hacer, así que la caché con conjuntos puede fallar *menos* que la otra y los conflictos salen negativos. En la tabla de Hill y Smith hay un caso, tan pequeño que lo dejan pasar. De la segunda avisan ellos. Los fallos de capacidad no dicen cuánto se ganaría con una caché más grande, porque al crecer tiene también más conjuntos, y se lleva por delante algunos de conflicto <F id="hill-smith-1989-cache-associativity" en="§V.A, pp. 1624 y 1625" />.
+La clasificación tiene dos trampas. Para ver la primera, da vueltas a nueve líneas seguidas en una caché de ocho. Si es totalmente asociativa, LRU falla siempre. Si tiene dos conjuntos de cuatro vías, a uno le tocan cinco líneas y falla en todas, pero al otro le tocan cuatro, que caben. La caché con conjuntos falla cinco veces en cada vuelta y la otra, nueve. Al restar salen cuatro conflictos *menos que cero*. En la tabla de Hill y Smith hay también una resta negativa, aunque muy pequeña <F id="hill-smith-1989-cache-associativity" en="§V.A y tabla III, pp. 1624 y 1625" />.
+
+La segunda está en los nombres. Parece que una caché más grande solo quitaría fallos de capacidad. Vuelve a los nueve datos y dobla la caché hasta 64 KiB sin tocar las vías. Ahora hay 128 conjuntos, los datos se reparten entre dos, cinco en uno y cuatro en el otro, y dejan de fallar. Eran fallos de conflicto y los ha quitado el tamaño. Por eso Hill y Smith avisan de que los de capacidad no dicen cuánto se ganaría con una caché mayor <F id="hill-smith-1989-cache-associativity" en="§V.A, p. 1625" />.
 
 La escena enseña las dos cachés, la que tiene conjuntos y la que no, con las mismas lecturas.
 
@@ -368,15 +371,15 @@ La escena enseña las dos cachés, la que tiene conjuntos y la que no, con las m
 
 <Desarrolla tema="cuanto-ayudan-las-vias" />
 
-Si los conflictos se arreglan con vías, ¿por qué no poner treinta y dos? Hill y Smith contaron los fallos de cachés iguales en todo menos en eso. Al bajar de 8 vías a 4, los fallos suben cerca de un 5 %. De 4 a 2, otro 10 %. De 2 a correspondencia directa, un 30 % <F id="hill-smith-1989-cache-associativity" en="p. 1612 y §V.C, p. 1628" />. Les salía parecido con cachés grandes y pequeñas.
-
-Con GCC en 32 KiB, las tres primeras cachés dan esto:
+Si los conflictos se arreglan con vías, ¿por qué no poner treinta y dos? A GCC, con 32 KiB, le pasa esto con las tres primeras cachés:
 
 <Salida ejemplo="cache/vias-con-gcc" paso="una-a-cuatro" />
 
-De 8 a 4 vías los fallos suben un 7 %, de 4 a 2 un 24 % y de 2 a 1 un 80 %. Los escalones son más altos que los suyos y tienen la misma forma. El primer hueco de más arregla casi todo, porque dos líneas que chocan son mucho más frecuentes que tres. Pasar de 8 a 16 solo quita un 3 % de los fallos, y la totalmente asociativa, que no tiene conflictos, apenas un 4 %.
+La segunda vía quita un 44 % de los fallos. Pasar de dos a cuatro quita un 19 % de los que quedaban, y de cuatro a ocho, un 7 %. Desde ahí no hay casi nada que ganar. Con 16 vías se falla un 3 % menos que con 8, y con la totalmente asociativa, que no tiene conflictos, un 4 %. El primer hueco de más es el que más arregla, porque para estorbarse en uno solo bastan dos líneas.
 
-En el otro platillo está el coste. Más vías son más etiquetas que leer y que comparar en cada acceso, más circuitos y un acierto más lento <F id="mutlu-eth-2022-lec23-caches" en="p. 82" />. Hill y Smith advierten de que una caché de correspondencia directa puede ganar en tiempo aunque pierda en fallos <F id="hill-smith-1989-cache-associativity" en="§V.C, p. 1628" />. Entre una cosa y otra, las tres cachés del Zen 4 se han quedado en ocho, ocho y dieciséis vías <F id="amd-2023-sog-zen4-57647" en="§2.6.2 a §2.6.4, pp. 17 a 19" />.
+Hill y Smith vieron la misma forma en 1989, con otros programas y con los escalones más bajos. Ellos lo cuentan al revés, por lo que suben los fallos al quitar vías. De ocho a cuatro suben un 5 %, de cuatro a dos un 10 % y de dos a una un 30 %, mida lo que mida la caché <F id="hill-smith-1989-cache-associativity" en="p. 1612 y §V.C, p. 1628" />. Con GCC, esas subidas son del 7, del 24 y del 80 %.
+
+El coste ya lo has visto en la lámina. Con dieciséis vías habría que leer y comparar dieciséis etiquetas, y el acierto tardaría más <F id="mutlu-eth-2022-lec23-caches" en="p. 82" />. Eso lo pagan todos los accesos, también los que nunca tuvieron un conflicto, y por eso una caché de correspondencia directa puede salir más rápida de media aunque falle más <F id="hill-smith-1989-cache-associativity" en="§V.C, p. 1628" />. Entre una cosa y otra, las tres cachés del Zen 4 se han quedado en ocho, ocho y dieciséis vías <F id="amd-2023-sog-zen4-57647" en="§2.6.2 a §2.6.4, pp. 17 a 19" />.
 
 <Nota titulo="Las ocho vías también tienen que ver con las páginas">
 
@@ -392,7 +395,7 @@ Eso le pone un techo a cada vía, que no puede pasar de 4096 bytes sin perder la
 
 En 1990, Norman Jouppi propuso arreglar los conflictos sin tocar la caché, y el título de su artículo ya cuenta cómo, añadiendo «una pequeña caché totalmente asociativa» <F id="ref-jouppi-1990-victim-cache" en="título" />. La idea es quedarse con la rapidez de la correspondencia directa y poner al lado un rincón de unas pocas líneas para las que acaban de salir. Es una <Define id="cache-de-victimas">caché de víctimas</Define>.
 
-Vuelve al bucle de `a[i] * b[i]`. La línea de `b` echa a la de `a`, que ya no se pierde y va al rincón. Cuando se pide `a[1]`, no está en su hueco, pero sí en el rincón, y las dos se cambian el sitio. Con sitio para una sola víctima, el bucle que fallaba siempre acierta quince de cada dieciséis veces, y el resto de la caché no se ha enterado de nada.
+Vuelve a las masas y las alturas. La línea de alturas echa a la de masas, que ya no se pierde y va al rincón. Cuando se pide `masa[1]`, no está en su hueco, pero sí en el rincón, y las dos líneas se cambian el sitio. Con sitio para una sola víctima, el bucle que fallaba siempre acierta quince de cada dieciséis veces, y el resto de la caché no se ha enterado de nada.
 
 <Instrumento id="ins-simulador-de-cache" escena="un-rincon-para-las-victimas" />
 
@@ -402,26 +405,21 @@ El rincón sirve cuando unas pocas líneas se pelean por unos pocos conjuntos. S
 
 <Desarrolla tema="escrituras" />
 
-Leer una copia es inofensivo. Al escribir en ella, la copia y el original dejan de decir lo mismo, y hay que decidir cuándo se pone al día la memoria. Hay dos maneras:
-
-- Con la <Define id="escritura-directa">escritura directa</Define>, cada escritura va a la caché y también a la memoria de detrás. Las dos dicen lo mismo en todo momento, y se paga un viaje por escritura.
-- Con la <Define id="escritura-diferida">escritura diferida</Define>, se escribe solo en la caché y se apunta en la línea un bit, el de **sucio**, que quiere decir «aquí hay algo que la memoria no sabe». Cuando a esa línea le toque salir, se copia entera a la memoria de detrás, y si estaba limpia, se tira sin más.
-
-<Secuencia id="sec-escritura-diferida" />
-
-La L1 de datos del Zen 4 usa la segunda <F id="amd-2023-sog-zen4-57647" en="§2.6.2, p. 17" />. Se nota con un programa que escribe cien millones de veces en la misma variable. Lleva `volatile` para que el compilador no se ahorre ninguna.
+Este programa escribe cien millones de veces en la misma variable. Lleva `volatile` para que el compilador no se ahorre ninguna.
 
 <Codigo ejemplo="cache/escribir-sin-prisa" archivo="escribir.c" />
 
 <Salida ejemplo="cache/escribir-sin-prisa" paso="ejecutar" />
 
-Sale una escritura por ciclo. Con escritura directa habrían salido cien millones de viajes hacia la memoria de detrás. Con la diferida, la línea se queda en la L1 y no hay ninguno mientras nadie la eche. De los cien millones de valores, a la memoria le llega el último y, como mucho, unos pocos de los anteriores.
+Sale una escritura por ciclo, y casi ninguno de esos valores ha llegado a la memoria. La L1 de datos del Zen 4 escribe en su copia y enciende un bit de la línea, el de **sucio**, que quiere decir «aquí hay algo que la memoria no sabe». Cuando a esa línea le toque salir, se copiará entera a la memoria de detrás. Si el bit está apagado, se tira sin más. Es la <Define id="escritura-diferida">escritura diferida</Define> <F id="amd-2023-sog-zen4-57647" en="§2.6.2, p. 17" />. Mientras nadie eche la línea, el bucle no hace ningún viaje. De los cien millones de valores, a la memoria le llega el último y, como mucho, unos pocos de los anteriores.
 
-Hay otra decisión que tomar cuando se escribe en una línea que no está. Se puede traer primero y escribir encima, y es lo que suele acompañar a la escritura diferida, porque después vendrán más escrituras a la misma línea. O se puede mandar el dato directamente a la memoria sin ocupar sitio en la caché, que casa mejor con la escritura directa <F id="cmu-15213-2015-12-cache-memories" en="p. 16" />. La primera tiene una consecuencia rara. Para poner un cero en un solo entero, el procesador lee antes los 64 bytes de su línea. El bucle de Ostrovsky lee cada línea y además la devuelve cambiada, así que por cada línea hay dos viajes.
+<Secuencia id="sec-escritura-diferida" />
 
-El laboratorio pone una al lado de la otra las dos maneras de escribir, con un programa que guarda un total en cada vuelta.
+También se podría mandar cada valor a la caché y a la memoria de detrás a la vez, que es la <Define id="escritura-directa">escritura directa</Define>. Las dos copias dirían siempre lo mismo y sobraría el bit. A cambio, este bucle habría mandado cien millones de valores para que sirviera uno. El laboratorio pone una al lado de la otra las dos maneras, con un programa que guarda un total en cada vuelta.
 
 <Laboratorio id="lab02" escena="cache/escribir-sin-prisa" />
+
+¿Y si la línea no está en la caché? Imagina que hay que poner a cero la vida de una partícula, que son cuatro bytes. Una caché que guardara solo esos cuatro no podría devolver después la línea entera, porque no sabría qué poner en los otros sesenta. Lo que suele hacer una de escritura diferida es traer la línea y escribir encima, así que escribir cuatro bytes cuesta leer 64. Compensa si luego se escribe en las partículas de al lado. Con la escritura directa los cuatro bytes iban a viajar de todas formas, y casa mejor mandarlos y no ocupar sitio <F id="cmu-15213-2015-12-cache-memories" en="p. 16" />. El bucle de Ostrovsky lee cada línea y además la devuelve cambiada, así que por cada línea hay dos viajes.
 
 Mientras solo este núcleo use el dato, el retraso no se nota. Si lo quiere otro núcleo, o un disco que lee la memoria por su cuenta, en la memoria encontrarían un valor viejo, y hace falta que alguien lo impida. De eso se ocupa <C id="coherencia">Varios núcleos, una memoria</C>, dentro de dos capítulos.
 

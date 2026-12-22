@@ -28,7 +28,12 @@ export interface Mito {
     readonly opciones: readonly [OpcionDeMito, OpcionDeMito, ...OpcionDeMito[]];
   };
   /** Programa que lo desmiente al ejecutarse, y el paso cuyo resultado decide. */
-  readonly contraejemplo: { readonly ejemplo: IdEjemplo; readonly paso: string };
+  readonly contraejemplo: {
+    readonly ejemplo: IdEjemplo;
+    readonly paso: string;
+    /** El programa que se enseña antes de apostar. Hace falta decirlo si el ejemplo tiene varios archivos. */
+    readonly archivo?: string;
+  };
   /** Qué ha pasado en el contraejemplo, paso a paso. */
   readonly queHaPasado: string;
   /** La idea correcta, en una frase que se pueda recordar. */

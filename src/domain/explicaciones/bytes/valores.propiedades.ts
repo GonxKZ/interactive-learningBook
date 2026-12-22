@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { decodificar, exacto, vecino } from './coma-flotante.ts';
 import { FLOTANTES } from './formatos.ts';
 import { enEspanol, leerPatron, mitadDeAbajo, patronDe } from './valores.ts';
@@ -24,7 +25,7 @@ describe('el hueco hasta el siguiente', () => {
     return (negativo ? -mantisa : mantisa) << BigInt(exponente + 24);
   };
 
-  test.prop([fc.bigInt({ min: 0n, max: 0xffffn })], { numRuns: 2000 })(
+  test.prop([fc.bigInt({ min: 0n, max: 0xffffn })], { numRuns: casos(2000) })(
     'es la resta exacta de los dos',
     (bits) => {
       const siguiente = vecino(bits, formato, 1);

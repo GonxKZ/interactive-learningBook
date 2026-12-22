@@ -1,0 +1,4 @@
+6872aa27ec81f8532666667a294073ee0607da47fd66898f1495e70c2862ccef  programa.elf
+encendido 1: fallo en 0xfffffffe, pasos = 0xa, huella = 0x3bd5f
+encendido 2: fallo en 0xfffffffe, pasos = 0xa, huella = 0x3bd5f
+encendido 3: fallo en 0xfffffffe, pasos = 0xa, huella = 0x3bd5f

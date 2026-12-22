@@ -114,7 +114,7 @@ Prueba a quitarle un bit de fracción sin cambiar nada más. El 6,5 deja de exis
 
 <Desarrolla tema="formatos-de-ieee-754" />
 
-Hacia 1977, según William Kahan, se vendían máquinas con más de una docena de aritméticas distintas, cada una con sus anchuras, su manera de redondear y su manera de pasarse del máximo, y llevar un programa de una a otra salía carísimo <F id="kahan-1997-ieee754-status" en="p. 1" />. La norma IEEE 754 lo dejó escrito en 1985: qué bits tiene cada formato y qué resultado tiene que dar cada operación <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.4, p. 167" />.
+El formato de dieciséis números ha salido de dos decisiones nuestras, cuántas cifras tiene el significando y hasta dónde llega el exponente. Durante años, cada fabricante tomó las suyas. Un programa que acertaba en una máquina daba otra cosa en la de al lado, y hacia 1977 William Kahan contaba más de una docena de aritméticas en venta <F id="kahan-1997-ieee754-status" en="p. 1" />. La norma IEEE 754 las sustituyó por una en 1985. Dice qué bits tiene cada formato y qué resultado tiene que dar cada operación <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.4, p. 167" />.
 
 Dos de sus formatos están en todas partes. El de 32 bits se llama binary32 y el de 64, binary64. <Epi c="abi">En x86-64, el `float` de C es el primero y el `double` es el segundo</Epi> <F id="system-v-2025-amd64-psabi" en="§3.1.2, figura 3.1" />. <Epi c="norma">La norma de C exige menos: describe los tipos de coma flotante con una base, una precisión y un exponente, y deja que cada implementación ponga los valores</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3" />. <Epi c="norma">También deja hacer las cuentas intermedias con más cifras que las del tipo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3, párr. 26" />. Si le pides a GCC que use la unidad x87, la más antigua de las que llevan los procesadores x86, el primer programa del capítulo contesta que 0,1 + 0,2 es igual a 0,3. En <C id="error-numerico">Cuando sumar está mal</C> verás otro programa que cambia así.
 
@@ -338,7 +338,7 @@ Con el `0.1 + 0.3 == 0.4` del principio pasa lo mismo. También es un empate, y 
 
 ### Por qué al par
 
-En el colegio se redondean las mitades hacia arriba. Aquí tendría un defecto que se nota cuando un programa da muchas vueltas. Goldberg lo enseña con tres cifras decimales <F id="goldberg-1991-floating-point" en="teorema 5, p. 186" />. Empieza en 1,00, suma 0,555 y réstalo después. Si las mitades van siempre hacia arriba, 1,555 se redondea a 1,56 y, al restar, 1,005 se redondea a 1,01. Has sumado y restado lo mismo y tienes una centésima más. Repítelo y sigue subiendo, de centésima en centésima, hasta 9,45. Con la regla del par, 1,555 va a 1,56, 1,005 va a 1,00 y el número no se mueve por muchas veces que lo hagas.
+En el colegio se redondean las mitades hacia arriba, y para una cuenta suelta da igual. Piensa ahora en un contador con tres cifras decimales al que un programa le suma 0,125 y se lo quita después, una y otra vez. Está en 3,00. Subiendo las mitades, 3,125 se guarda como 3,13, y al quitarle 0,125 quedan 3,005, que se guardan como 3,01. Cada ida y vuelta deja una centésima de más. Con la regla del par, 3,125 se guarda como 3,12 y 2,995, como 3,00. El contador vuelve a su sitio. Goldberg recoge un teorema que lo asegura para cualquier pareja de números: después de la primera ida y vuelta, el valor ya no se mueve más <F id="goldberg-1991-floating-point" en="teorema 5, p. 186" />.
 
 <Epi c="implementacion">En glibc, la biblioteca de C de casi cualquier Linux, `printf` redondea igual al quitar decimales</Epi>. <Epi c="norma">C lo recomienda y no lo exige</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.23.6.1, párr. 13" />. Sorprende la primera vez:
 
@@ -392,7 +392,7 @@ Un `double` llega hasta $1{,}8 \cdot 10^{308}$. ¿Qué hace la máquina si le pi
 
 Mira las tres primeras líneas. El doble del máximo es `inf`. En cambio, el máximo más 1 es otra vez el máximo, porque allí arriba la distancia entre vecinos es de unos $2 \cdot 10^{292}$ y un 1 no se nota.
 
-Otra salida sería devolver el mayor número posible cuando algo se pasa. Goldberg explica qué tiene de malo con un formato de tres cifras decimales que llega a $9{,}99 \cdot 10^{98}$ <F id="goldberg-1991-floating-point" en="«Infinity», p. 199 y 200" />. La distancia al origen de un punto que está en $3 \cdot 10^{70}$ y $4 \cdot 10^{70}$ es $5 \cdot 10^{70}$, que cabe de sobra. Pero los cuadrados no caben. Si cada uno se queda en $9{,}99 \cdot 10^{98}$ y su suma también, la raíz da $3{,}16 \cdot 10^{49}$, un número con muy buen aspecto que se equivoca en veintiún órdenes de magnitud. Con infinitos sale infinito, y al menos sabes que ha pasado algo.
+Otra salida sería quedarse en el mayor número cuando algo se pasa. Es lo que hace el modo de redondear hacia cero. Prueba a calcular con él la media de dos números iguales, $1{,}5 \cdot 10^{308}$ y $1{,}5 \cdot 10^{308}$. La suma no cabe y se queda en $1{,}8 \cdot 10^{308}$. Al partirla por dos sale $9 \cdot 10^{307}$, una media con muy buen aspecto que es menor que los dos números. Con el modo de siempre sale infinito, y al menos sabes que ha pasado algo. Goldberg defiende el infinito por el mismo motivo <F id="goldberg-1991-floating-point" en="«Infinity», p. 199 y 200" />.
 
 Falta decidir dónde está la raya. El mayor número de un formato de ocho bits es el 240. Guarda en él un 247 y un 250.
 
@@ -436,7 +436,7 @@ Kahan enumera las siete operaciones que lo producen cuando sus datos son número
 
 <Salida ejemplo="coma-flotante/sin-resultado" paso="gcc" />
 
-El `NaN` se contagia. En la quinta línea se le suma 1 y sigue siendo `NaN`, y así llega hasta el final de una cuenta larga, donde alguien puede verlo. Es una idea vieja. Zuse probó algo parecido a finales de los años treinta y Seymour Cray puso valores «indefinidos» en la CDC 6600 de 1963, pero aquellos paraban la máquina en cuanto los tocabas y nadie los usaba <F id="kahan-1997-ieee754-status" en="p. 7" />.
+El `NaN` se contagia. En la quinta línea se le suma 1 y sigue siendo `NaN`, y así llega hasta el final de una cuenta larga, donde alguien puede verlo. No todas las máquinas lo han hecho así. La CDC 6600, de 1963, ya tenía unos valores «indefinidos», y el programa se paraba en cuanto tocaba uno <F id="kahan-1997-ieee754-status" en="p. 7" />.
 
 Las tres últimas líneas son la parte rara. Un `NaN` no es igual a nada, ni siquiera a sí mismo, así que `x == x` es falso y `x != x` es verdadero. Es la única clase de valor a la que le ocurre, y por eso `x != x` sirve para detectarlo en cualquier lenguaje que siga la norma <F id="kahan-1997-ieee754-status" en="p. 8" />. En C está además `isnan`, que se lee mejor. Ninguna de las dos funciona si se compila con `-ffast-math`, una opción con la que prometes que no habrá ningún `NaN`. Lo verás fallar en <C id="error-numerico">Cuando sumar está mal</C>. Y como todas las comparaciones de orden dan falso, `x < 1` y `x >= 1` son falsas a la vez. Con un `NaN` de por medio, negar «menor que» no da «mayor o igual que».
 
@@ -484,7 +484,7 @@ En el laboratorio puedes provocar un `NaN` y seguirlo por los cálculos siguient
 
 Vuelve al formato de los dieciséis números. El menor es 0,5 y el siguiente, 0,625. Entre ellos hay 0,125, y sin embargo entre el 0 y el 0,5 no hay nada. Después de una fila de números cada vez más juntos, un hueco cuatro veces mayor.
 
-Ese hueco rompe una costumbre muy razonable. Antes de dividir entre una resta, uno comprueba que los dos números sean distintos:
+Ese hueco rompe una costumbre muy razonable. Antes de dividir entre una resta, uno comprueba que los dos números sean distintos <F id="goldberg-1991-floating-point" en="p. 203" />:
 
 ```c
 if (x != y) z = 1 / (x - y);
@@ -528,7 +528,15 @@ La discusión era sobre velocidad, así que vamos a medirla. El programa multipl
 
 La tercera línea repite la medida con dos ajustes que ofrece x86. FTZ (*flush to zero*) convierte en 0 los resultados subnormales, y es el que usaba el programa del apartado anterior. DAZ (*denormals are zero*) trata como 0 los datos que ya venían subnormales. Con los dos se recuperan los tres ciclos, a cambio de volver a abrir el hueco. El manual de Intel avisa de que FTZ no cumple IEEE 754 <F id="intel-2026-sdm-vol1" en="§10.2.3.3" />.
 
-Kahan cuenta de dónde salen muchos subnormales con el ejemplo del calor que se extiende por una placa <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />. Si el programa empieza con casi todas las temperaturas a cero, en cada paso los puntos vecinos de uno caliente reciben una fracción muy pequeña, y la fracción de una fracción acaba en el hueco. Cuando un programa así servía para comparar ordenadores, escribe Kahan, encender FTZ era una tentación a la que ningún jefe de ventas se resistía. Él proponía mirar los datos. El cero exacto apenas se da en la naturaleza, y si sumas $10^{-30}$ grados a todas las temperaturas del principio, el resultado significa lo mismo y casi no aparecen subnormales.
+¿De dónde salen los subnormales en un programa corriente? De algo que se va apagando. Este número pierde una décima parte en cada paso:
+
+<Codigo ejemplo="coma-flotante/amortiguar" archivo="amortiguar.c" />
+
+<Salida ejemplo="coma-flotante/amortiguar" paso="ejecutar" />
+
+`DBL_MIN` es el menor `double` normal. Por debajo de él, el número sigue bajando unos cientos de pasos más y se queda quieto antes de llegar al 0, en cinco veces el `double` más pequeño que existe. Nueve décimas de cinco son cuatro y media, y como el `double` de 0,9 se pasa un poco, al redondear vuelve a salir cinco. A partir de ahí, cada vuelta paga un producto lento y no cambia nada.
+
+Antes que encender FTZ, Kahan aconseja mirar los datos. En su ejemplo, una simulación del calor en una placa, sobra con empezar $10^{-30}$ grados más arriba. El resultado significa lo mismo y casi no aparecen subnormales <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />.
 
 ## El orden ya está en los bits
 

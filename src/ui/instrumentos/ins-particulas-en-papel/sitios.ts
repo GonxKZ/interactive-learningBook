@@ -1,21 +1,19 @@
 /** Dónde va cada cosa en el dibujo de la caja y de su hoja. Las dos tienen las mismas columnas. */
 import type { Particula } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
 
-/** Las filas que caben en una hoja. */
+/** Las filas que se ven a la vez, si caben. Las demás están en la misma hoja, y se llega a ellas desplazándola. */
 const FILAS = 10;
 
 /**
- * Qué filas se ven en el instante `t` y cuántas quedan en blanco. Una historia que no cabe entera se escribe
- * en varias hojas, y en cada una queda un renglón para la fila siguiente.
+ * Cuántas filas se ven y cuántas se dejan en blanco debajo de la del instante `t`. Las que se ven son siempre las
+ * mismas, para que la hoja no cambie de alto, y mientras quede historia hay una en blanco para la siguiente.
  */
-export function filasALaVista(
+export function filasDeLaHoja(
   t: number,
   pasos: number,
-): { readonly primera: number; readonly enBlanco: number } {
-  const caben = Math.min(FILAS, pasos + 1);
-  const seEscriben = pasos < FILAS ? caben : caben - 1;
-  const primera = Math.floor(t / seEscriben) * seEscriben;
-  return { primera, enBlanco: caben - 1 - (t - primera) };
+): { readonly visibles: number; readonly enBlanco: number } {
+  const visibles = Math.min(FILAS, pasos + 1);
+  return { visibles, enBlanco: Math.max(visibles - (t + 1), pasos < FILAS ? 0 : 1) };
 }
 
 /** La columna de una casilla, contando desde 1 y con `margen` columnas fuera de la caja a cada lado. */

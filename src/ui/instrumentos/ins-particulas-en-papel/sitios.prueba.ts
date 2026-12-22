@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { cajaDelCapitulo, darPaso } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
-import { alLado, camino, casillaBajo, columnaDe, cuantasJuntas, filasALaVista, nivelDe } from './sitios.ts';
+import { alLado, camino, casillaBajo, columnaDe, cuantasJuntas, filasDeLaHoja, nivelDe } from './sitios.ts';
 
 const en = (nombre: string, x: number, v: 1 | -1 = 1) => ({ nombre, x, v });
 
-describe('las filas que se ven de la hoja', () => {
+describe('las filas de la hoja', () => {
   it('caben todas si la historia es corta', () => {
-    expect(filasALaVista(0, 9)).toEqual({ primera: 0, enBlanco: 9 });
-    expect(filasALaVista(9, 9)).toEqual({ primera: 0, enBlanco: 0 });
-    expect(filasALaVista(2, 6)).toEqual({ primera: 0, enBlanco: 4 });
+    expect(filasDeLaHoja(0, 9)).toEqual({ visibles: 10, enBlanco: 9 });
+    expect(filasDeLaHoja(9, 9)).toEqual({ visibles: 10, enBlanco: 0 });
+    expect(filasDeLaHoja(2, 6)).toEqual({ visibles: 7, enBlanco: 4 });
   });
 
-  it('si es larga, al llenarse se empieza otra hoja, y siempre queda un renglón para seguir', () => {
-    expect(filasALaVista(8, 40)).toEqual({ primera: 0, enBlanco: 1 });
-    expect(filasALaVista(9, 40)).toEqual({ primera: 9, enBlanco: 9 });
-    expect(filasALaVista(26, 40)).toEqual({ primera: 18, enBlanco: 1 });
+  it('si es larga, se ven siempre las mismas y queda una en blanco para seguir', () => {
+    expect(filasDeLaHoja(0, 40)).toEqual({ visibles: 10, enBlanco: 9 });
+    expect(filasDeLaHoja(8, 40)).toEqual({ visibles: 10, enBlanco: 1 });
+    expect(filasDeLaHoja(26, 40)).toEqual({ visibles: 10, enBlanco: 1 });
+    expect(filasDeLaHoja(40, 40)).toEqual({ visibles: 10, enBlanco: 1 });
   });
 });
 

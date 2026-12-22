@@ -23,7 +23,8 @@ import { useEfectoDeDibujo } from '../../laboratorio/Lienzos.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
 import { Aspa, Casilla } from '../../libro/papel/Casilla.tsx';
-import { alLado, camino, casillaBajo, columnaDe, cuantasJuntas, filasALaVista, nivelDe } from './sitios.ts';
+import { useAsomar } from '../comun/asomar.ts';
+import { alLado, camino, casillaBajo, columnaDe, cuantasJuntas, filasDeLaHoja, nivelDe } from './sitios.ts';
 
 type Props = PropsDeVista<typeof mesaDeLaCaja>;
 type Medidas<Nombre extends `--${string}`> = CSSProperties & Readonly<Record<Nombre, number>>;
@@ -332,7 +333,10 @@ function Lapiz() {
 function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
   const filas = hojaDe(estado);
   const { t, ahora } = estado;
-  const { primera, enBlanco } = filasALaVista(t, pasos);
+  const { visibles, enBlanco } = filasDeLaHoja(t, pasos);
+  /** La que se acaba de escribir y, debajo, la que toca. */
+  const hoja = useAsomar<HTMLDivElement>('[data-toca]', t);
+  const medidas: Medidas<'--visibles'> = { '--visibles': visibles };
   /** De quién se dibuja el camino: el de A siempre, y el de la que el lector esté mirando. */
   const seSigue = (nombre: string): boolean =>
     nombre === 'A' ||
@@ -341,11 +345,15 @@ function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
       return suya['data-elegida'] !== undefined || suya['data-senalada'] !== undefined;
     });
   return (
-    <div className="caja-papel__hoja" {...pieza('hoja')}>
-      {filas.slice(primera).map((caja, lugar) => {
-        const previa = lugar === 0 ? undefined : filas[primera + lugar - 1];
+    <div ref={hoja} className="caja-papel__hoja banco__desliza" style={medidas} {...pieza('hoja')}>
+      {filas.map((caja, fila) => {
+        const previa = filas[fila - 1];
         return (
-          <div key={primera + lugar} className="caja-papel__fila">
+          <div
+            key={fila}
+            className="caja-papel__fila"
+            data-toca={fila === t && enBlanco === 0 ? '' : undefined}
+          >
             {previa !== undefined && (
               <svg
                 className="caja-papel__caminos"
@@ -361,8 +369,8 @@ function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
                 })}
               </svg>
             )}
-            <span className="caja-papel__renglon caja-papel__entera" {...pieza(`hoja/t-${primera + lugar}`)}>
-              {primera + lugar}
+            <span className="caja-papel__renglon caja-papel__entera" {...pieza(`hoja/t-${fila}`)}>
+              {fila}
             </span>
             <Letras caja={caja} margen={margen} />
           </div>
@@ -374,6 +382,7 @@ function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
             key={t + 1}
             type="button"
             className="caja-papel__fila caja-papel__siguiente"
+            data-toca=""
             aria-label={`Escribe la fila de t = ${t + 1}`}
             onClick={() => {
               actuar({ tipo: 'paso' });
@@ -383,7 +392,13 @@ function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
             <Lapiz />
           </button>
         ) : (
-          <div key={t + 1 + lugar} className="caja-papel__fila" aria-hidden="true" data-en-blanco="">
+          <div
+            key={t + 1 + lugar}
+            className="caja-papel__fila"
+            aria-hidden="true"
+            data-en-blanco=""
+            data-toca={lugar === 0 ? '' : undefined}
+          >
             <span className="caja-papel__renglon">{t + 1 + lugar}</span>
           </div>
         ),
@@ -489,9 +504,12 @@ function Vista(props: Props) {
     '--margen': margen,
   };
   return (
-    <div className="caja-papel" style={medidas}>
-      {/* Se nombra con lo que lleva escrito. */}
-      <p className="caja-papel__regla" {...pieza('regla')} aria-label={undefined}>
+    <div
+      className="caja-papel banco__desliza"
+      data-con={conjetura === null ? 'hoja' : 'frase'}
+      style={medidas}
+    >
+      <p className="caja-papel__regla" {...pieza('regla')}>
         De <i>x</i> pasa a <i>x</i> + <i>v</i>
         {rebote ? '. Si cae fuera, da la vuelta.' : ', haya casilla o no.'}
       </p>

@@ -3,8 +3,9 @@
  *
  * Un archivo de `contenido/` llega como un módulo cualquiera: el compilador no puede saber qué exporta.
  * Cada esquema se declara con el tipo del dominio al que corresponde, de modo que si el tipo cambia y el
- * esquema no, el proyecto deja de compilar. Los objetos son estrictos: un campo de más casi siempre es
- * una errata o un nombre antiguo.
+ * esquema no, el proyecto deja de compilar. Con `z.ZodType` a secas se escapa el campo opcional que falta:
+ * para verlo también, `exacto`. Los objetos son estrictos: un campo de más casi siempre es una errata o un
+ * nombre antiguo.
  */
 import { z } from 'zod';
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
@@ -23,6 +24,7 @@ import type { FichaDeMesa, Laboratorio, MesaRegistrada } from '#dominio/laborato
 import type { Mito } from '#dominio/mitos/mito.ts';
 import { LENGUAJES_COMPARADOS, VINCULOS_ENTRE_TERMINOS } from '#dominio/ontologia/termino.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
+import { exacto } from './exacto.ts';
 
 const texto = z.string();
 const opcional = <T extends z.ZodType>(esquema: T) => esquema.exactOptional();
@@ -128,34 +130,41 @@ export const mito: z.ZodType<Mito> = z.strictObject({
   citas: z.tuple([cita], cita),
 });
 
-const pieza: z.ZodType<Pieza> = z.strictObject({
-  id: texto,
-  padre: texto.nullable(),
-  nombre: texto,
-  ingles: opcional(texto),
-  categoria,
-  cifras: opcional(
-    z.array(
-      z.strictObject({
-        nombre: texto,
-        valor: texto,
-        categoria,
-        matiz: opcional(texto),
-        cita: opcional(cita),
-      }),
+const cuantos = z.strictObject({ cuantos: z.number(), de: texto });
+const lugar = z.union([z.number(), prefijado('0x')]);
+
+const pieza: z.ZodType<Pieza> = exacto<Pieza>()(
+  z.strictObject({
+    id: texto,
+    padre: texto.nullable(),
+    nombre: texto,
+    ingles: opcional(texto),
+    categoria,
+    cifras: opcional(
+      z.array(
+        z.strictObject({
+          nombre: texto,
+          valor: texto,
+          categoria,
+          matiz: opcional(texto),
+          cita: opcional(cita),
+        }),
+      ),
     ),
-  ),
-  termino: opcional(texto),
-  capitulo: opcional(texto),
-  hito: opcional(idHito),
-  abre: opcional(idLamina),
-  cita: opcional(cita),
-  queEs: texto,
-  porQue: texto,
-  sinElla: opcional(texto),
-  detalle: opcional(z.array(texto)),
-  familia: opcional(z.strictObject({ cuantas: z.number(), seDistinguenPor: texto })),
-});
+    termino: opcional(texto),
+    capitulo: opcional(texto),
+    hito: opcional(idHito),
+    abre: opcional(idLamina),
+    cita: opcional(cita),
+    queEs: texto,
+    porQue: texto,
+    sinElla: opcional(texto),
+    detalle: opcional(z.array(texto)),
+    familia: opcional(z.strictObject({ cuantas: z.number(), seDistinguenPor: texto })),
+    cabida: opcional(z.tuple([cuantos], cuantos)),
+    ocupa: opcional(z.strictObject({ regla: texto, desde: lugar, hasta: lugar })),
+  }),
+);
 
 const tipoDeRelacion = z.enum(TIPOS_DE_RELACION);
 

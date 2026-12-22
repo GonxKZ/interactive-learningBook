@@ -61,7 +61,7 @@ describe('en cualquier línea', () => {
     if (que !== 'llamada' || estudiada.clase !== 'deduccion' || estudiada.candidatas.length > 1) return;
     const [suya] = estudiada.candidatas;
     const nombre = /^f\d+/u.exec(linea)?.[0];
-    if (suya === undefined || suya.fallo !== null || nombre === undefined) return;
+    if (suya?.fallo !== null || nombre === undefined) return;
     const valores = [...valoresDe(suya).values()];
     if (valores.length === 0 || valores.some(({ clase }) => clase === 'lista')) return;
     const escritos = valores.map((valor) =>

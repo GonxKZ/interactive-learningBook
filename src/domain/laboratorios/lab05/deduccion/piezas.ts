@@ -52,7 +52,9 @@ export function examinar(estado: Encajando, pieza: IdPieza): PiezaViva | null {
   if (pieza === CONSTRUCCION)
     return linea.construccion === null ? null : laConstruccion(estado, linea.construccion);
   const [, que = '', ...numeros] = /^([a-z]+)-(\d+)(?:-(\d+))?(?:-(\d+))?$/u.exec(pieza) ?? [];
-  const [c = -1, segundo, tercero] = numeros.map((uno) => (uno === undefined ? undefined : Number(uno) - 1));
+  const [c = -1, segundo, tercero] = numeros.map((uno: string | undefined) =>
+    uno === undefined ? undefined : Number(uno) - 1,
+  );
   const suya = linea.candidatas[c];
   if (suya === undefined) return null;
   const mirada: Mirada = { estado, estudio, c, suya };
@@ -453,10 +455,10 @@ function unaLlegada({ estado, estudio, c, suya }: Mirada, i: number, dado: strin
   const parametro = suya.tipo?.parametros[i]?.tipo;
   if (parametro === undefined) return null;
   const pasada = hecho(estado, mia);
+  const { fallo } = suya;
   const falla =
-    suya.fallo !== null &&
-    (suya.fallo.parejas.length === 0 ||
-      suya.fallo.parejas.some((cual) => suya.parejas[cual]?.argumento === i));
+    fallo !== null &&
+    (fallo.parejas.length === 0 || fallo.parejas.some((cual) => suya.parejas[cual]?.argumento === i));
   return {
     id: mia,
     padre: id.molde(c),
@@ -465,7 +467,7 @@ function unaLlegada({ estado, estudio, c, suya }: Mirada, i: number, dado: strin
       ? 'Sin pasar'
       : !falla
         ? 'Llega'
-        : suya.fallo?.clase === 'limite'
+        : fallo.clase === 'limite'
           ? 'La mesa no lo sabe'
           : 'No llega',
     explicacion: pasada ? texto(estudio, mia) : 'Se mira cuando la función ya tiene sus tipos.',

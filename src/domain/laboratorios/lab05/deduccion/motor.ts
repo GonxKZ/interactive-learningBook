@@ -60,8 +60,8 @@ export const motorDeDeduccion: Motor<Configuracion, Estado, Accion, Suceso> = {
         return (
           new Set(estado.hechos).size === estado.hechos.length &&
           estado.hechos.every((id, posicion) =>
-            (hechos.find((uno) => uno.id === id)?.tras ?? []).every(
-              (antes) => estado.hechos.indexOf(antes) !== -1 && estado.hechos.indexOf(antes) < posicion,
+            (hechos.find((uno) => uno.id === id)?.tras ?? []).every((antes) =>
+              estado.hechos.slice(0, posicion).includes(antes),
             ),
           )
         );

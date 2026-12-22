@@ -395,7 +395,7 @@ function conArgumentos(
   exacto: boolean,
 ): CapaPuesta {
   const [suyo, otro] = [desglosar(molde.nombre), desglosar(tipo.nombre)];
-  if (suyo === null || otro === null || suyo.plantilla !== otro.plantilla || suyo.resto !== otro.resto)
+  if (suyo === null || suyo.plantilla !== otro?.plantilla || suyo.resto !== otro.resto)
     return distintas(
       molde,
       tipo,

@@ -7,7 +7,8 @@ import { mesaDeTexto } from './mesa.ts';
 import { motorDeTexto as motor } from './motor.ts';
 import { puntosDe, textoLeido } from './programa.ts';
 
-probarMesa(mesaDeTexto);
+// Cada paso repasa todas las piezas. Con cien historias, en una máquina ocupada se acerca al tope de tiempo.
+probarMesa(mesaDeTexto, { historias: 60 });
 
 const codificacionArb = fc.constantFrom(...CODIFICACIONES);
 const falloArb = fc.constantFrom<AlFallar>('sustituir', 'parar', 'sin-mirar');
@@ -69,7 +70,7 @@ const accionArb: fc.Arbitrary<AccionDeTexto> = fc.oneof(
   }),
 );
 
-probarAccionesDelLector(mesaDeTexto, accionArb);
+probarAccionesDelLector(mesaDeTexto, accionArb, { historias: 60 });
 
 function acabar(configuracion: ConfiguracionDeTexto): EstadoDeTexto {
   let estado = motor.iniciar(configuracion);

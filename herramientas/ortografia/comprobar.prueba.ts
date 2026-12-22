@@ -1,38 +1,67 @@
 /** La orden de verdad, ejecutada como la ejecuta quien la usa. */
 import { spawnSync } from 'node:child_process';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { RAIZ } from './archivos.ts';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { CORRECCIONES } from './archivos.ts';
 
-function comprobar(biblioteca: string): { readonly estado: number | null; readonly salida: string } {
-  const { status, stdout, stderr } = spawnSync(process.execPath, ['herramientas/ortografia/comprobar.ts'], {
-    cwd: RAIZ,
+const ORDEN = path.join(import.meta.dirname, 'comprobar.ts');
+let repositorio = '';
+
+beforeEach(async () => {
+  repositorio = await mkdtemp(path.join(tmpdir(), 'estratos-ortografia-'));
+  await cp('datos/instantanea', path.join(repositorio, 'datos/instantanea'), { recursive: true });
+  await cp('datos/ortografia', path.join(repositorio, 'datos/ortografia'), { recursive: true });
+});
+
+afterEach(() => rm(repositorio, { recursive: true, force: true }));
+
+/** Sin biblioteca, como en la integración continua. */
+function comprobar(): { readonly estado: number | null; readonly salida: string } {
+  const { status, stdout, stderr } = spawnSync(process.execPath, [ORDEN], {
+    cwd: repositorio,
     encoding: 'utf8',
-    env: { ...process.env, BIBLIOTECA_RAIZ: biblioteca },
+    env: { ...process.env, BIBLIOTECA_RAIZ: '/no/existe' },
   });
   return { estado: status, salida: stdout + stderr };
 }
 
-describe('node herramientas/ortografia/comprobar.ts', () => {
-  it('sin la biblioteca dice lo que el sello descubre y lo que no', () => {
-    const { estado, salida } = comprobar('/no/existe');
-    expect(estado).toBe(0);
-    expect(salida).toMatch(/^✓ \d+ textos corregidos, en \d+ elementos\. Coinciden con el sello\.$/mu);
-    expect(salida).toContain(
-      '\n  Sin la biblioteca no se comparan con el grafo original. El sello descubre un carácter cambiado ' +
-        'por descuido, pero no que se ponga o se quite una tilde, una eñe o una diéresis, ni un cambio hecho ' +
-        'a propósito con el sello rehecho. Antes de fusionar, repite la comprobación con la biblioteca en disco.\n',
+async function cambiar(archivo: string, de: string | RegExp, a: string): Promise<void> {
+  const ruta = path.join(repositorio, archivo);
+  const antes = await readFile(ruta, 'utf8');
+  const despues = antes.replace(de, a);
+  expect(despues).not.toBe(antes);
+  await writeFile(ruta, despues);
+}
+
+describe('pnpm ortografia', () => {
+  it('compara cada corrección con su texto original, sin necesitar la biblioteca', () => {
+    const { estado, salida } = comprobar();
+    expect(salida).toMatch(
+      /^✓ \d+ textos corregidos de los 1715 del grafo, en \d+ elementos\. Todos respetan el original: solo ponen tildes, eñes y diéresis\.$/mu,
     );
+    expect(estado).toBe(0);
   });
 
-  it('si la biblioteca tiene el catálogo pero no el grafo, dice qué archivo falta y no muestra una traza', () => {
-    // Una carpeta de prueba con un CATALOGO_MAESTRO.json vacío y nada más.
-    const biblioteca = path.join(import.meta.dirname, '_pruebas', 'biblioteca-sin-grafo');
-    const { estado, salida } = comprobar(biblioteca);
+  it('descubre una letra cambiada', async () => {
+    await cambiar(CORRECCIONES, 'á', 'ó');
+    const { estado, salida } = comprobar();
     expect(estado).toBe(1);
-    expect(salida).toBe(
-      `✗ En la biblioteca (${biblioteca}) está CATALOGO_MAESTRO.json, pero falta ` +
-        'GRAFO_RELACIONAL_Y_CRONOLOGIA.json.\n',
-    );
+    expect(salida).toMatch(/^✗ .+«.*» en el original, «.*» en la corrección/mu);
+  });
+
+  it('con la instantánea tocada a mano no compara nada, y lo dice sin una traza', async () => {
+    await cambiar('datos/instantanea/hitos.jsonl', 'a', 'e');
+    const { estado, salida } = comprobar();
+    expect(estado).toBe(1);
+    expect(salida).toMatch(/^✗ datos\/instantanea\/hitos\.jsonl no coincide con su sello/mu);
+    expect(salida).not.toContain('    at ');
+  });
+
+  it('sin el archivo de correcciones dice cuál falta', async () => {
+    await rm(path.join(repositorio, CORRECCIONES));
+    const { estado, salida } = comprobar();
+    expect([estado, salida]).toEqual([1, `✗ Falta ${CORRECCIONES}.\n`]);
   });
 });

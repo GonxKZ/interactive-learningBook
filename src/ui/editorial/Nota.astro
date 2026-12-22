@@ -1,12 +1,23 @@
 ---
-/** Una ampliación que se puede saltar sin perder el hilo. */
+/**
+ * Una ampliación que se puede saltar sin perder el hilo. Si es corta, va en el margen, al lado del texto
+ * que tiene debajo. Una larga, o una con código o con una tabla, se queda entre los párrafos: en el margen
+ * empujaría hacia abajo lo que viene después.
+ */
+import { cabeEnElMargen } from './notas.ts';
+
 interface Props {
   titulo?: string;
 }
 const { titulo } = Astro.props;
+const html = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
 ---
 
-<aside class="ed-nota" aria-label={titulo === undefined ? 'Nota' : `Nota: ${titulo}`}>
+<aside
+  class="ed-nota"
+  data-hueco={cabeEnElMargen(html) ? 'margen' : undefined}
+  aria-label={titulo === undefined ? 'Nota' : `Nota: ${titulo}`}
+>
   {titulo !== undefined && <p class="ed-nota-titulo">{titulo}</p>}
-  <slot />
+  <Fragment set:html={html} />
 </aside>

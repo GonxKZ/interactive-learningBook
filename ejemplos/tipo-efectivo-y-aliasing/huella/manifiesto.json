@@ -3,7 +3,9 @@
   "titulo": "La huella que no se entera de nada",
   "archivos": [
     "huella.c",
-    "bien.c"
+    "bien.c",
+    "con-chivato.c",
+    "mostrar.c"
   ],
   "pasos": [
     {
@@ -65,6 +67,17 @@
       "id": "bien",
       "titulo": "La versión con memcpy",
       "orden": "for c in gcc clang; do $c -std=c23 -O2 -Wall -Wextra bien.c -o bien && echo \"$c\" && ./bien; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después: 6f800000"
+        }
+      }
+    },
+    {
+      "id": "chivato",
+      "titulo": "El mismo error, con una función que enseña el estado",
+      "orden": "gcc -std=c23 -O2 con-chivato.c mostrar.c -o chivato && ./chivato",
       "espera": {
         "clase": "exito",
         "salida": {

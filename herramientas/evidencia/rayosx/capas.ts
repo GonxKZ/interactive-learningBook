@@ -181,13 +181,17 @@ function capaDeEnsamblador(
   origenes: Origenes,
   archivo: string,
 ): readonly LineaDeCapaGenerada[] {
-  // Los datos de una etiqueta salen de donde salga ella.
+  // Los datos de una etiqueta salen de donde salga ella, y su etiqueta está en su misma sección. Clang no le pone
+  // ninguna a la dirección de lo que se ejecuta antes de «main», que escribe detrás de los datos.
   let deLaEtiqueta: readonly Tramo[] = [];
-  return listado.flatMap(({ linea: { clase, texto, simbolo, enCodigo }, puntos }, indice) => {
+  let suSeccion: string | null = null;
+  return listado.flatMap(({ linea: { clase, texto, simbolo, seccion, enCodigo }, puntos }, indice) => {
     if (enCodigo) {
       return [{ texto, origenes: origenesDeLosPuntos(origenes, puntos, archivo, queHace(texto)) }];
     }
     if (simbolo !== null) deLaEtiqueta = deUnSimbolo(origenes, simbolo);
+    else if (seccion !== suSeccion) deLaEtiqueta = [];
+    suSeccion = seccion;
     // Las que son un número las pone el autor dentro de «__asm__».
     const propia = clase === 'etiqueta' && !/^(?:\.L|\d+$)/u.test(simbolo ?? '');
     return [...(propia && indice > 0 ? [VACIA] : []), { texto, origenes: deLaEtiqueta }];

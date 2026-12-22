@@ -1,31 +1,25 @@
 /**
- * Cómo está un montaje en cada paso de sus recorridos.
+ * Cómo está un montaje en cada paso de sus recorridos, cada uno montado una sola vez.
  *
- * Cada `montaje.ts` exporta una función que va de un estado a unos sólidos, y sus estados con el nombre que mejor los
- * explica. Aquí se busca, entre lo que exporta, el que toca en cada paso. Hay cuatro maneras de decirlo:
+ * Lo que exporta un `montaje.ts` está en `../montaje/contrato.ts`. Lo demás que hay aquí es para las láminas que se
+ * escribieron antes de que hubiera contrato, y sobra en cuanto pasen a él: busca el estado de cada paso por el nombre
+ * con el que lo exportan.
  *
- *   `estadoDelPaso(recorrido, paso)`     lo calcula el propio montaje
  *   `{ recorrido, paso }`                el estado es el paso
  *   `PASOS[recorrido][paso]`             una tabla con todos
  *   `DE_AQUI_A_ALLI[paso]`               una lista por recorrido, que se llama como él
  *
- * El montaje que no lo dice de ninguna se queda como está en reposo, y al contarlo solo se mueve la cámara.
+ * El montaje que no lo dice de ninguna manera se queda como está en reposo, y al contarlo solo se mueve la cámara.
  */
+import { leerMontaje as leerContrato } from '../montaje/contrato.ts';
+import type { Exportado, MontajeLeido } from '../montaje/contrato.ts';
 import type { Montaje } from '../montaje/montaje.ts';
 
-/** Lo que exporta un `montaje.ts`. */
-export type Modulo = Readonly<Record<string, unknown>>;
+type Modulo = Exportado;
 
 interface Camino {
   readonly id: string;
   readonly pasos: { readonly length: number };
-}
-
-export interface Dibujo {
-  readonly enReposo: Montaje;
-  /** Los recorridos en los que cambia algo de un paso a otro. */
-  readonly cambian: ReadonlySet<string>;
-  readonly enElPaso: (recorrido: string, paso: number) => Montaje;
 }
 
 type Funcion = (dato: unknown, otro?: unknown) => unknown;
@@ -106,9 +100,7 @@ function estadosDe(
   caminos: readonly Camino[],
   { id, pasos }: Camino,
 ): readonly unknown[] | null {
-  const { estadoDelPaso } = modulo;
   const todos = Array.from({ length: pasos.length }, (_, paso) => paso);
-  if (esFuncion(estadoDelPaso)) return todos.map((paso) => estadoDelPaso(id, paso));
   if (!esObjeto(reposo)) return null;
   if ('recorrido' in reposo && 'paso' in reposo)
     return todos.map((paso) => ({ ...reposo, recorrido: id, paso }));
@@ -134,8 +126,7 @@ function queDibuja(modulo: Modulo, reposo: unknown): ((estado: unknown) => Monta
   return null;
 }
 
-/** Lee un `montaje.ts`. Cada paso se monta una vez: donde nada cambia, los sólidos son los mismos objetos. */
-export function leerMontaje(modulo: Modulo, caminos: readonly Camino[]): Dibujo | null {
+function leerDeAntes(modulo: Modulo, caminos: readonly Camino[]): MontajeLeido | null {
   const reposo = reposoDe(modulo, caminos);
   const dibujar = queDibuja(modulo, reposo);
   if (dibujar === null) return null;
@@ -146,15 +137,26 @@ export function leerMontaje(modulo: Modulo, caminos: readonly Camino[]): Dibujo 
       return suyos === null ? [] : [[camino.id, suyos] as const];
     }),
   );
-  const hechos = new Map<string, Montaje>();
   return {
     enReposo,
-    cambian: new Set(estados.keys()),
     enElPaso: (recorrido, paso) => {
       const estado = estados.get(recorrido)?.[paso];
-      if (estado === undefined) return enReposo;
+      return estado === undefined ? enReposo : dibujar(estado);
+    },
+  };
+}
+
+/** Lee un `montaje.ts`. Cada paso se monta una vez: al volver a él, los sólidos son los mismos objetos. */
+export function leerMontaje(modulo: Modulo, caminos: readonly Camino[]): MontajeLeido | null {
+  const alContrato = modulo['REPOSO'] !== undefined || modulo['estadoDelPaso'] !== undefined;
+  const leido = alContrato ? leerContrato(modulo) : leerDeAntes(modulo, caminos);
+  if (leido === null) return null;
+  const hechos = new Map<string, Montaje>();
+  return {
+    enReposo: leido.enReposo,
+    enElPaso: (recorrido, paso) => {
       const clave = `${recorrido}/${String(paso)}`;
-      const hecho = hechos.get(clave) ?? dibujar(estado);
+      const hecho = hechos.get(clave) ?? leido.enElPaso(recorrido, paso);
       hechos.set(clave, hecho);
       return hecho;
     },

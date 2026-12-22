@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Montaje } from '../montaje/montaje.ts';
 import { leerMontaje } from './estados.ts';
-import type { Dibujo, Modulo } from './estados.ts';
+import type { Exportado, MontajeLeido } from '../montaje/contrato.ts';
 
 /** Un montaje que solo dice con qué estado se ha hecho. */
 const de = (estado: unknown): Montaje => ({
@@ -19,7 +19,7 @@ const de = (estado: unknown): Montaje => ({
 });
 const caminos = (...pasos: readonly (readonly [id: string, cuantos: number])[]) =>
   pasos.map(([id, length]) => ({ id, pasos: { length } }));
-const leer = (modulo: Modulo, ...pasos: readonly (readonly [string, number])[]): Dibujo => {
+const leer = (modulo: Exportado, ...pasos: readonly (readonly [string, number])[]): MontajeLeido => {
   const dibujo = leerMontaje(modulo, caminos(...pasos));
   if (dibujo === null) throw new Error('No dibuja nada');
   return dibujo;
@@ -40,13 +40,18 @@ describe('leerMontaje', () => {
     expect(estadoDe(dibujo.enReposo)).toEqual({ recorrido: 'ida', paso: null });
     expect(estadoDe(dibujo.enElPaso('ida', 1))).toEqual({ recorrido: 'ida', paso: 1 });
     expect(estadoDe(dibujo.enElPaso('vuelta', 0))).toEqual({ recorrido: 'vuelta', paso: 0 });
-    expect([...dibujo.cambian]).toEqual(['ida', 'vuelta']);
   });
 
-  it('puede calcularlo el montaje', () => {
+  it('si cumple el contrato se lee por él, y no se busca nada más', () => {
     const estadoDelPaso = (recorrido: string, paso: number) => ({ dice: `${recorrido} ${String(paso)}` });
-    const dibujo = leer({ montaje: de, INICIAL: { dice: '' }, estadoDelPaso }, ['ida', 2]);
+    const PASOS = { ida: [{ dice: 'otra cosa' }, { dice: 'otra cosa' }] };
+    const dibujo = leer({ montaje: de, REPOSO: { dice: '' }, estadoDelPaso, PASOS }, ['ida', 2]);
+    expect(estadoDe(dibujo.enReposo)).toEqual({ dice: '' });
     expect(estadoDe(dibujo.enElPaso('ida', 1))).toEqual({ dice: 'ida 1' });
+    expect(dibujo.enElPaso('ida', 1)).toBe(dibujo.enElPaso('ida', 1));
+    // A medias no vale: se dice lo que falta en vez de adivinarlo.
+    expect(() => leer({ montaje: de, REPOSO: { dice: '' } }, ['ida', 2])).toThrow('estadoDelPaso');
+    expect(() => leer({ montaje: de, estadoDelPaso }, ['ida', 2])).toThrow('REPOSO');
   });
 
   it('puede estar en una tabla, y sin reposo escrito vale el principio del primer recorrido', () => {
@@ -75,21 +80,23 @@ describe('leerMontaje', () => {
   it('la única lista que queda es del único recorrido que queda, si mide lo mismo', () => {
     const modulo = { montaje: de, EN_REPOSO: { q: 0 }, IDA: [{ q: 1 }], A_SALTOS: [{ q: 5 }, { q: 6 }] };
     expect(estadoDe(leer(modulo, ['ida', 1], ['vuelta', 2]).enElPaso('vuelta', 1))).toEqual({ q: 6 });
-    expect(leer(modulo, ['ida', 1], ['vuelta', 3]).cambian.has('vuelta')).toBe(false);
+    const otroLargo = leer(modulo, ['ida', 1], ['vuelta', 3]);
+    expect(otroLargo.enElPaso('vuelta', 1)).toBe(otroLargo.enReposo);
   });
 
   it('con más de un recorrido o más de una lista por juntar no adivina', () => {
     const modulo = { montaje: de, EN_REPOSO: { q: 0 }, ENCENDER: [{ q: 5 }, { q: 6 }] };
     const dibujo = leer(modulo, ['encender-la-luz', 3], ['mirar-la-pata', 2]);
-    expect(dibujo.cambian.size).toBe(0);
     expect(dibujo.enElPaso('mirar-la-pata', 1)).toBe(dibujo.enReposo);
     const dos = { ...modulo, APAGAR: [{ q: 7 }, { q: 8 }] };
-    expect(leer(dos, ['mirar-la-pata', 2]).cambian.size).toBe(0);
+    const conDos = leer(dos, ['mirar-la-pata', 2]);
+    expect(conDos.enElPaso('mirar-la-pata', 1)).toBe(conDos.enReposo);
   });
 
   it('una lista que no es de estados no cuenta', () => {
     const modulo = { montaje: de, EN_REPOSO: { q: 0 }, NOMBRES: ['a', 'b'], MEDIDAS: [{ w: 1 }, { w: 2 }] };
-    expect(leer(modulo, ['ida', 2]).cambian.size).toBe(0);
+    const dibujo = leer(modulo, ['ida', 2]);
+    expect(dibujo.enElPaso('ida', 1)).toBe(dibujo.enReposo);
   });
 
   it('sin decir nada se queda en reposo, sin nada señalado', () => {

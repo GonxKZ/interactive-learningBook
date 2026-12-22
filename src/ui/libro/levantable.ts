@@ -14,7 +14,7 @@ import type { Bulto, Rumbo } from '#dominio/libro/llamadas.ts';
 import { conPoses, enEstrecho, impresa, viajar, vistaDe } from '#dominio/libro/recorrido.ts';
 import type { Guion, Parada, Trazado, Viaje, Vista } from '#dominio/libro/recorrido.ts';
 import { conSuMontaje, esPlano } from '#dominio/libro/con-su-montaje.ts';
-import type { Modulo } from '#dominio/libro/estados.ts';
+import type { Exportado } from '#dominio/montaje/contrato.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Pose } from '#dominio/montaje/montaje.ts';
 import type { Agarre, Escena, Hallazgo } from '#ui/motor/motor.ts';
@@ -24,7 +24,7 @@ import type { Vuelta } from './vuelta.ts';
 
 const GUIONES = import.meta.glob<{ guion: Guion }>('/contenido/laminas/*/guion.ts');
 /** El de las que no tienen guion escrito: con el plano que va en la página, sale de aquí. */
-const MONTAJES = import.meta.glob<Modulo>('/contenido/laminas/*/montaje.ts');
+const MONTAJES = import.meta.glob<Exportado>('/contenido/laminas/*/montaje.ts');
 /** Píxeles que hay que mover el dedo para que sea girar, o coger una pieza, y no tocar. */
 const ARRASTRE = 6;
 const GRADOS_POR_PIXEL = 0.3;

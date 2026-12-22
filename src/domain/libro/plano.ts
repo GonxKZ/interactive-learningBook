@@ -13,7 +13,7 @@ import type { Pose, Solido, V3 } from '../montaje/montaje.ts';
 import type { Plano } from './con-su-montaje.ts';
 import { encuadrar } from './encuadre.ts';
 import type { Hueco } from './encuadre.ts';
-import type { Dibujo } from './estados.ts';
+import type { MontajeLeido } from '../montaje/contrato.ts';
 import { nombresDeLaEstampa, PAPELES } from './estampas.ts';
 import type { Tamano } from './estampas.ts';
 import { anclasDe, esquinasDe, miradaDe } from './llamadas.ts';
@@ -106,7 +106,7 @@ function principales(
   return new Set(orden.slice(0, cuantas));
 }
 
-export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: Dibujo): Plano {
+export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: MontajeLeido): Plano {
   const { ascendientes, descendientes } = parentesco(piezas);
   const pisos = niveles(enReposo).map(({ solidos, pose }): Piso => ({
     solidos,

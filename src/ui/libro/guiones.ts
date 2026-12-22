@@ -4,7 +4,7 @@
  */
 import type { Lamina } from '#dominio/anatomia/lamina.ts';
 import { leerMontaje } from '#dominio/libro/estados.ts';
-import type { Modulo } from '#dominio/libro/estados.ts';
+import type { Exportado } from '#dominio/montaje/contrato.ts';
 import { conSuMontaje } from '#dominio/libro/con-su-montaje.ts';
 import type { Plano } from '#dominio/libro/con-su-montaje.ts';
 import { planoDe } from '#dominio/libro/plano.ts';
@@ -17,7 +17,7 @@ interface Relatos {
 }
 
 const guiones = import.meta.glob<Guion>('/contenido/laminas/*/guion.ts', { eager: true, import: 'guion' });
-const montajes = import.meta.glob<Modulo>('/contenido/laminas/*/montaje.ts', { eager: true });
+const montajes = import.meta.glob<Exportado>('/contenido/laminas/*/montaje.ts', { eager: true });
 const relatos = import.meta.glob<Relatos>('/contenido/laminas/*/relatos.ts', { eager: true });
 
 export interface Levantada {
@@ -41,12 +41,21 @@ export function numerar(pagina: Request, id: string): { readonly numero: string;
   return { numero: String(numero), primera };
 }
 
+/** Un montaje que no se puede leer deja su lámina quieta en el papel. Las demás se siguen levantando. */
 function delMontaje(lamina: Lamina): Levantada | null {
   const modulo = montajes[`/contenido/laminas/${lamina.id}/montaje.ts`];
-  const dibujo = modulo === undefined ? null : leerMontaje(modulo, lamina.recorridos);
-  if (dibujo === null) return null;
-  const plano = planoDe(lamina, dibujo);
-  return { guion: conSuMontaje(plano, dibujo), plano };
+  if (modulo === undefined) return null;
+  try {
+    const dibujo = leerMontaje(modulo, lamina.recorridos);
+    if (dibujo === null) throw new TypeError('No exporta `montaje`');
+    const plano = planoDe(lamina, dibujo);
+    return { guion: conSuMontaje(plano, dibujo), plano };
+  } catch (error) {
+    process.emitWarning(
+      `La lámina «${lamina.id}» no se levanta. ${error instanceof Error ? error.message : ''}`,
+    );
+    return null;
+  }
 }
 
 export function levantadaDe(lamina: Lamina): Levantada | null {

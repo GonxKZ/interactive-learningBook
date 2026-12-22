@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { camaraDeEstampa } from '../grabado/geometria.ts';
 import type { Montaje, Solido, V3 } from '../montaje/montaje.ts';
 import { conSuMontaje, esPlano } from './con-su-montaje.ts';
-import type { Dibujo } from './estados.ts';
+import type { MontajeLeido } from '../montaje/contrato.ts';
 import { PAPELES } from './estampas.ts';
 import type { Tamano } from './estampas.ts';
 import { esquinasDe, miradaDe } from './llamadas.ts';
@@ -38,9 +38,8 @@ const montaje: Montaje = {
   },
 };
 const otro: Montaje = { ...montaje, metros: 0.002 };
-const dibujo: Dibujo = {
+const dibujo: MontajeLeido = {
   enReposo: montaje,
-  cambian: new Set(['leer']),
   enElPaso: (_, paso) => (paso === 0 ? montaje : otro),
 };
 const pieza = (id: string, padre: string | null, nombre = id) => ({ id, padre, nombre });

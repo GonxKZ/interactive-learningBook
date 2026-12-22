@@ -12,6 +12,14 @@ import { dondeCae } from './donde-cae.ts';
 const MARGEN = 8;
 const SEPARACION = 6;
 
+/** Desde dónde se abre un papelito. */
+interface Origen {
+  readonly parada?: HTMLElement | null;
+  readonly tocado?: HTMLElement | undefined;
+  /** Dónde se ha tocado, en horizontal: una pieza puede ocupar dos hojas del libro. */
+  readonly toque?: number | undefined;
+}
+
 interface Abierto {
   readonly nota: HTMLElement;
   readonly pieza: string;
@@ -19,6 +27,7 @@ interface Abierto {
   readonly trozo: HTMLElement | undefined;
   /** El número del recorrido que lo ha abierto, si ha sido uno. */
   readonly parada: HTMLElement | null;
+  readonly toque: number | undefined;
   /** Deja de mirar la ventana al cerrarse. */
   readonly fin: AbortController;
 }
@@ -35,9 +44,14 @@ const ESQUIVA = 1 / 2;
 const alrededor = (trozo: HTMLElement | undefined): HTMLElement | null =>
   trozo?.parentElement?.closest<HTMLElement>('.trozo') ?? null;
 
-/** Lo que abarcan juntos varios elementos. */
-function cajaDe(elementos: readonly Element[]): Caja {
-  const cajas = elementos.flatMap((uno) => [...uno.getClientRects()]).filter(({ width }) => width > 0);
+const estaEn = ({ left, right }: DOMRect, x: number): boolean => left <= x && x <= right;
+
+/** Lo que abarcan juntos varios elementos en una hoja, o `null` si no tienen nada en ella. */
+function cajaDe(elementos: readonly Element[], hoja: DOMRect): Caja | null {
+  const cajas = elementos
+    .flatMap((uno) => [...uno.getClientRects()])
+    .filter(({ left, width }) => width > 0 && estaEn(hoja, left + width / 2));
+  if (cajas.length === 0) return null;
   return {
     izquierda: Math.min(...cajas.map(({ left }) => left)),
     derecha: Math.max(...cajas.map(({ right }) => right)),
@@ -138,12 +152,12 @@ export class DiseccionViva extends HTMLElement {
 
   // — Abrir y cerrar ———————————————————————————————————————————————————————————————————————
 
-  #abrir(nota: HTMLElement, parada: HTMLElement | null = null, tocado?: HTMLElement): void {
+  #abrir(nota: HTMLElement, { parada = null, tocado, toque }: Origen = {}): void {
     this.#cerrar();
     const pieza = nota.dataset['nota'] ?? '';
     const trozo = this.#trozoDe(pieza);
     const fin = new AbortController();
-    this.#abierto = { nota, pieza, trozo: tocado ?? trozo, parada, fin };
+    this.#abierto = { nota, pieza, trozo: tocado ?? trozo, parada, toque, fin };
     this.#decirDonde(nota, fin.signal);
     nota.popover = 'manual';
     const desde = parada ?? trozo;
@@ -231,16 +245,33 @@ export class DiseccionViva extends HTMLElement {
     }
   }
 
+  /** La hoja en la que se abre el papelito: un programa más alto que una página ocupa varias. */
+  #hojaDe({ trozo, parada, toque }: Abierto): DOMRect {
+    const hojas = [...this.getClientRects()].filter(
+      ({ left, right, width }) => width > 0 && right > 0 && left < innerWidth,
+    );
+    const conAlgoDe = (uno: Element | null | undefined): DOMRect | undefined =>
+      hojas.find((hoja) => uno !== null && uno !== undefined && cajaDe([uno], hoja) !== null);
+    return (
+      hojas.find((hoja) => toque !== undefined && estaEn(hoja, toque)) ??
+      conAlgoDe(trozo) ??
+      conAlgoDe(parada) ??
+      hojas[0] ??
+      this.getBoundingClientRect()
+    );
+  }
+
   /**
    * Lo que el papelito no puede tapar: todas las apariciones de la pieza. Si salen por todo el programa, la que
    * se ha tocado. Y si esa es más alta que la ventana, el principio de lo que se ve de ella.
    */
-  #sinTapar(pieza: string, trozo: HTMLElement | undefined, desde: number): Caja {
+  #sinTapar({ pieza, trozo, parada }: Abierto, hoja: DOMRect, desde: number): Caja | null {
     const tope = innerHeight * ESQUIVA;
     const cabe = ({ arriba, abajo }: Caja): boolean => abajo - arriba <= tope;
-    const todas = cajaDe(this.#marcasDe(pieza));
-    if (cabe(todas) || trozo === undefined) return todas;
-    const suya = cajaDe([trozo]);
+    // La pieza de un paso puede estar en otra hoja: entonces se esquiva el número que se ha tocado.
+    const todas = cajaDe(this.#marcasDe(pieza), hoja) ?? (parada === null ? null : cajaDe([parada], hoja));
+    if (todas === null || cabe(todas) || trozo === undefined) return todas;
+    const suya = cajaDe([trozo], hoja) ?? todas;
     if (cabe(suya)) return suya;
     const arriba = Math.max(suya.arriba, desde);
     return { ...suya, arriba, abajo: Math.min(suya.abajo, arriba + tope) };
@@ -248,8 +279,9 @@ export class DiseccionViva extends HTMLElement {
 
   #colocar(desplazar: boolean): void {
     if (this.#abierto === null) return;
-    const { nota, pieza, trozo } = this.#abierto;
-    const { width, bottom, top } = this.getBoundingClientRect();
+    const { nota } = this.#abierto;
+    const hoja = this.#hojaDe(this.#abierto);
+    const { width, bottom, top, left, right } = hoja;
     if (bottom < 0 || top > innerHeight) {
       this.#cerrar();
       return;
@@ -262,8 +294,9 @@ export class DiseccionViva extends HTMLElement {
     const anchoPreferido = nota.offsetWidth;
     const altoNatural = nota.offsetHeight + 1;
     const reservaArriba = Number.isFinite(reserva) ? reserva : 0;
+    const bloque = { izquierda: left, derecha: right, arriba: top, abajo: bottom };
     const sitio = dondeCae(
-      { bloque: cajaDe([this]), pieza: this.#sinTapar(pieza, trozo, reservaArriba + MARGEN) },
+      { bloque, pieza: this.#sinTapar(this.#abierto, hoja, reservaArriba + MARGEN) ?? bloque },
       {
         ventana: { ancho: document.documentElement.clientWidth, alto: innerHeight },
         reservaArriba,
@@ -336,16 +369,19 @@ export class DiseccionViva extends HTMLElement {
       // Quien está seleccionando código para copiarlo no ha tocado ninguna pieza.
       if (getSelection()?.isCollapsed === false) return;
       const tocado = donde.closest<HTMLElement>('[data-pieza]');
-      this.#alternar(tocado?.dataset['pieza'], donde.closest<HTMLElement>('.trozo') ?? undefined);
+      this.#alternar(tocado?.dataset['pieza'], {
+        tocado: donde.closest<HTMLElement>('.trozo') ?? undefined,
+        toque: evento.clientX,
+      });
     }
   }
 
   /** Tocar una pieza la abre, y tocarla otra vez la cierra, como tocar donde no hay ninguna. */
-  #alternar(pieza: string | undefined, tocado?: HTMLElement): void {
+  #alternar(pieza: string | undefined, origen: Origen = {}): void {
     const yaEstaba = this.#abierto?.pieza === pieza && this.#abierto?.parada === null;
     const nota = pieza === undefined || yaEstaba ? undefined : this.#notaDe(pieza);
     if (nota === undefined) this.#cerrar();
-    else this.#abrir(nota, null, tocado);
+    else this.#abrir(nota, origen);
   }
 
   /** De una pieza a la que la rodea ahí mismo. */
@@ -353,7 +389,7 @@ export class DiseccionViva extends HTMLElement {
     const fuera = alrededor(this.#abierto?.trozo);
     const nota = this.#notaDe(fuera?.dataset['pieza'] ?? '');
     if (fuera === null || nota === undefined) return;
-    this.#abrir(nota, null, fuera);
+    this.#abrir(nota, { tocado: fuera, toque: this.#abierto?.toque });
     this.#trozoDe(fuera.dataset['pieza'] ?? '')?.focus({ preventScroll: true });
   }
 
@@ -367,7 +403,7 @@ export class DiseccionViva extends HTMLElement {
   #parar(parada: HTMLElement): void {
     const nota = parada.parentElement?.querySelector<HTMLElement>('.papelito') ?? null;
     if (nota === null || this.#abierto?.parada === parada) this.#cerrar();
-    else this.#abrir(nota, parada);
+    else this.#abrir(nota, { parada });
   }
 
   /** Verdadero si la tecla ha hecho algo aquí. */

@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { bytesDeTexto, tramos } from './texto.ts';
 import type { TipoDeTexto } from './formatos.ts';
 
@@ -32,7 +33,7 @@ describe('texto', () => {
     },
   );
 
-  test.prop([fc.array(byte, { maxLength: 12 })], { numRuns: 1000 })(
+  test.prop([fc.array(byte, { maxLength: 12 })], { numRuns: casos(1000) })(
     'reparte cualquier montón de bytes en los mismos tramos que el navegador',
     (bytes) => {
       expect(leido('utf8', bytes)).toBe(comoElNavegador('utf8', bytes));

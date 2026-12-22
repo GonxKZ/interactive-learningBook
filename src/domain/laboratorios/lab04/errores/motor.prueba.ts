@@ -493,4 +493,24 @@ describe('las escenas', () => {
     expect(examinar(estado, 'programa/4')).toBeNull();
     expect(examinar(estado, 'nadie')).toBeNull();
   });
+
+  it('en CHERI, un puntero guardado se ve en sus dos mitades, con etiqueta o sin ella', () => {
+    const guarda = [pide('a', 32), pide('b', 32), enlaza('a', 8, 'b')];
+    const mitades = (...programa: readonly Instruccion[]) => {
+      const estado = alFinal([REVOCA], ...programa);
+      return [8, 16, 24].map((byte) => examinar(estado, `capacidades/trozo/16/${byte}`)?.explicacion);
+    };
+    const puntero = (mitad: string, etiqueta: string) =>
+      `Es la ${mitad} mitad de un puntero guardado, que aquí mide 16 bytes. Su etiqueta va aparte, y ${etiqueta}.`;
+    expect(mitades(...guarda)).toEqual([
+      'Datos del programa.',
+      puntero('primera', 'la tiene'),
+      puntero('segunda', 'la tiene'),
+    ]);
+    expect(mitades(...guarda, libera('b'))).toEqual([
+      'Datos del programa.',
+      puntero('primera', 'se la han quitado'),
+      puntero('segunda', 'se la han quitado'),
+    ]);
+  });
 });

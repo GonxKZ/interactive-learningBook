@@ -242,3 +242,69 @@ export function cambiarSimbolos(
   const escrita = escribir(leer(tex));
   return { tex: escrita, faltan: marcas.map(({ id }) => id).filter((id) => !vistos.has(id)) };
 }
+
+export interface Sitio {
+  /** El centro del símbolo, en emes desde el principio de la fórmula. */
+  readonly x: number;
+  /** Si por debajo, o por encima, no tiene nada de la fórmula. */
+  readonly abajo: boolean;
+  readonly arriba: boolean;
+}
+
+/**
+ * Lo que ocupará una fórmula en línea y dónde caerá cada símbolo, a ojo y en emes. Sirve para elegir su tamaño y
+ * guardar el sitio de los nombres al construir, cuando todavía no hay un navegador que mida: tira a largo.
+ */
+export function medirAOjo(
+  tex: string,
+  marcas: readonly Marca[] = [],
+): { readonly ancho: number; readonly sitios: ReadonlyMap<string, Sitio> } {
+  const sitios = new Map<string, Sitio>();
+  const buscados = marcas.map(({ id, tex: suyo }) => ({ id, primero: significativos(leer(suyo))[0] }));
+
+  const deLista = (atomos: Lista): number => atomos.reduce((suma, atomo) => suma + deAtomo(atomo), 0);
+  const deBase = ({ clase, base }: Atomo): number => {
+    const [pieza = '', ...argumentos] = base;
+    const dentro = argumentos.filter((parte) => typeof parte !== 'string').map(deLista);
+    if (dentro.length > 0) return Math.max(...dentro) + 0.4;
+    if (clase === 'espacio') return 0.25;
+    if (clase === 'operador') return 1.4;
+    // De `\text{prep}` se cuentan las letras; de `\alpha`, una.
+    const texto = typeof argumentos[0] === 'string' ? argumentos[0].replace(/[{}]/gu, '') : pieza;
+    const letras = texto.startsWith('\\') && clase !== 'funcion' ? 1 : texto.replace('\\', '').length;
+    return 0.6 * letras;
+  };
+  const deAtomo = (atomo: Atomo): number => {
+    const { sub, sup } = atomo;
+    return deBase(atomo) + 0.75 * Math.max(sub === null ? 0 : deLista(sub), sup === null ? 0 : deLista(sup));
+  };
+
+  const situar = (atomos: Lista, desde: number, cuerpo: number, libre: Omit<Sitio, 'x'>): void => {
+    let x = desde;
+    for (const atomo of atomos) {
+      const suyo = buscados.find(
+        ({ primero }) => primero !== undefined && sinExponente(primero) === sinExponente(atomo),
+      );
+      const base = deBase(atomo) * cuerpo;
+      if (suyo !== undefined) {
+        const antes = sitios.get(suyo.id);
+        const mejora =
+          antes === undefined || (!antes.abajo && (libre.abajo || (!antes.arriba && libre.arriba)));
+        if (mejora) sitios.set(suyo.id, { x: x + base / 2, ...libre });
+      }
+      const partes = atomo.base.filter((parte) => typeof parte !== 'string');
+      partes.forEach((parte, lugar) => {
+        const centrada = x + (base - deLista(parte) * cuerpo) / 2;
+        situar(parte, centrada, cuerpo, {
+          abajo: libre.abajo && lugar === partes.length - 1,
+          arriba: libre.arriba && lugar === 0,
+        });
+      });
+      if (atomo.sup !== null) situar(atomo.sup, x + base, cuerpo * 0.75, libre);
+      x += deAtomo(atomo) * cuerpo;
+    }
+  };
+  const atomos = leer(tex);
+  situar(atomos, 0, 1, { abajo: true, arriba: true });
+  return { ancho: deLista(atomos), sitios };
+}

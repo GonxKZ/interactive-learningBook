@@ -345,8 +345,8 @@ function comprobarExpresiones(carpeta: string): void {
     execFileSync(compilador, ['-std=c23', '-pedantic-errors', '-fsyntax-only', archivo], {
       stdio: 'inherit',
     });
-  console.log(
-    `expresiones: ${expresiones.size} compiladas con GCC y con Clang, todas con su tipo y su valor`,
+  process.stdout.write(
+    `expresiones: ${expresiones.size} compiladas con GCC y con Clang, todas con su tipo y su valor\n`,
   );
 }
 
@@ -372,8 +372,8 @@ function comprobarRotaciones(carpeta: string): void {
         if (mueven.length !== 1 || !mueven[0].includes(instruccion))
           throw new Error(`${compilador} no saca una sola ${instruccion} en ${nombre}${anchura}:\n${cuerpo}`);
       }
-    console.log(
-      `rotar con ${compilador}: ${casos ?? '?'} casos, 0 diferencias, una instrucción cada función`,
+    process.stdout.write(
+      `rotar con ${compilador}: ${casos ?? '?'} casos, 0 diferencias, una instrucción cada función\n`,
     );
   }
 }

@@ -1,0 +1,498 @@
+/*
+ * El camino de una letra, de arriba abajo. El programa, el texto y la bandeja miden siempre lo mismo. Los sobres se
+ * quedan con el sitio que sobra y, si no caben todos, se corren hasta el que toca.
+ */
+@layer componentes {
+  .texto {
+    display: grid;
+    box-sizing: border-box;
+    block-size: min(var(--alto-de-dibujo, 28rem), 32rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(4rem, 1fr) auto;
+    gap: var(--e2);
+    padding: 4px;
+    margin: -4px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    font: 0.8125rem / 1.35 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .texto[data-lee] {
+    grid-template-rows: auto auto minmax(4rem, 1fr) auto auto;
+  }
+
+  .texto:has(> .texto__sitio-de-la-lupa) {
+    grid-template-rows: auto auto minmax(4rem, 1fr) auto auto auto;
+  }
+
+  .texto :is(b, i) {
+    font-style: normal;
+    font-weight: inherit;
+  }
+
+  /* — El programa ————————————————————————————————————————————————————— */
+
+  .texto__programa {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 0.75rem / 1.4 var(--letra-codigo);
+  }
+
+  .texto__linea {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    padding-inline-end: 2px;
+  }
+
+  .texto__linea code {
+    font: inherit;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .texto__linea small {
+    color: var(--tinta-secundaria);
+    font: 0.6875rem / 1.3 var(--letra-interfaz);
+    white-space: nowrap;
+  }
+
+  .texto__linea[data-va='pendiente'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .texto__linea[data-va='toca'] {
+    background: var(--acento-tenue);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .texto__linea[data-va='parada'] {
+    background: var(--papel-hundido);
+    text-decoration: underline wavy 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* — El texto, con un tipo de plomo por punto ————————————————————————————————— */
+
+  .texto__renglon {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .texto__nombre {
+    padding-block-start: 0.5rem;
+    font: var(--peso-fuerte) 0.8125rem / 1.3 var(--letra-codigo);
+  }
+
+  .texto__letras {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    padding: 6px 2px 4px;
+    block-size: 3.25rem;
+    box-sizing: content-box;
+  }
+
+  .texto__letra {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: 1px;
+  }
+
+  /* La llave que junta los puntos que se ven como una sola letra. */
+  .texto__letra[data-junta]::before {
+    content: '';
+    position: absolute;
+    inset-block-start: -5px;
+    inset-inline: 2px;
+    block-size: 4px;
+    border: var(--trazo) solid var(--tinta);
+    border-block-end: 0;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .texto__tipo {
+    display: grid;
+    box-sizing: border-box;
+    grid-template-rows: 1fr auto;
+    justify-items: center;
+    align-items: center;
+    min-inline-size: 2.625rem;
+    padding: 0 2px 2px;
+    border: var(--trazo) solid var(--linea-firme);
+    /* El costado del plomo, que da el grueso de la pieza. */
+    border-block-end-width: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .texto__cara {
+    font: 1.375rem / 1.2 var(--letra-prosa);
+  }
+
+  .texto__cara[data-sin-cara] {
+    font: 0.6875rem / 1.2 var(--letra-codigo);
+    color: var(--tinta-secundaria);
+  }
+
+  .texto__tipo small {
+    color: var(--tinta-secundaria);
+    font: 0.625rem / 1.2 var(--letra-codigo);
+    letter-spacing: -0.03em;
+  }
+
+  .texto__tipo[data-toca] {
+    border-color: var(--acento);
+    box-shadow: 0 2px 0 var(--acento);
+  }
+
+  .texto__vacio {
+    align-self: center;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  /* — Los bytes, en sobres ———————————————————————————————————————————————— */
+
+  .texto__renglon--bytes {
+    block-size: 100%;
+    min-block-size: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .texto__sobres {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 5px 4px;
+    box-sizing: border-box;
+    block-size: 100%;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    padding: 2px;
+  }
+
+  .texto__sobre {
+    --alta: 1.125rem;
+    position: relative;
+    display: grid;
+    box-sizing: border-box;
+    grid-template-rows: var(--alta) auto auto;
+    justify-items: center;
+    inline-size: 2.625rem;
+    font: 0.625rem / 1.2 var(--letra-codigo);
+  }
+
+  .texto__sobre:not([data-papel]) {
+    grid-template-rows: auto;
+  }
+
+  /* La solapa: alta si abre una letra, baja si la sigue. */
+  .texto__solapa {
+    display: grid;
+    box-sizing: border-box;
+    align-self: end;
+    justify-self: start;
+    place-items: end center;
+    min-inline-size: 1.25rem;
+    block-size: 1.0625rem;
+    padding: 0 3px;
+    border: var(--trazo) solid var(--tinta);
+    border-block-end: 0;
+    border-radius: 3px 3px 0 0;
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: 700;
+  }
+
+  .texto__sobre[data-papel='sigue'] > .texto__solapa {
+    block-size: 0.8125rem;
+    border-color: var(--linea-firme);
+    background: var(--papel-hundido);
+    color: var(--tinta);
+  }
+
+  .texto__sobre[data-papel='ninguno'] > .texto__solapa {
+    inline-size: 100%;
+    border-style: dashed;
+    background: none;
+    color: var(--tinta);
+    letter-spacing: -0.04em;
+  }
+
+  .texto__carga,
+  .texto__hex {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    text-align: center;
+  }
+
+  .texto__carga {
+    border-color: var(--tinta);
+    letter-spacing: -0.02em;
+  }
+
+  .texto__hex {
+    border-block-start: 0;
+    background: var(--papel-hundido);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .texto__sobre:not([data-papel]) > .texto__hex {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+    padding-block: 0.25rem;
+  }
+
+  .texto__sobre[data-papel='ninguno'] > .texto__hex {
+    grid-row: 2 / span 2;
+  }
+
+  /* Los de una misma letra van unidos por debajo. */
+  .texto__sobre::after {
+    content: '';
+    position: absolute;
+    inset-block-end: -4px;
+    inset-inline: 0 -4px;
+    border-block-end: 2px solid transparent;
+  }
+
+  .texto__sobre[data-letra='0']::after {
+    border-block-end-color: var(--tinta-secundaria);
+  }
+
+  .texto__sobre[data-letra='1']::after {
+    border-block-end: 2px dotted var(--tinta-secundaria);
+  }
+
+  .texto__sobre[data-empieza]::after {
+    inset-inline-start: 2px;
+  }
+
+  /* El que toca leer. Los que ya se han leído quedan abiertos. */
+  .texto__sobre[data-toca] > :last-child {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .texto__sobre[data-leido] > .texto__carga {
+    border-block-start-style: dashed;
+  }
+
+  .texto__sobre[data-mirado] > :last-child {
+    text-decoration: underline 2px;
+  }
+
+  /* — El byte elegido, para cambiarle los bits ————————————————————————————————— */
+
+  .texto__sitio-de-la-lupa {
+    block-size: 1.75rem;
+  }
+
+  .texto__lupa {
+    display: flex;
+    align-items: center;
+    font-family: var(--letra-codigo);
+  }
+
+  .texto__lupa > span {
+    inline-size: 3.25rem;
+    font-size: 0.75rem;
+  }
+
+  .texto__lupa > button {
+    inline-size: 1.625rem;
+    block-size: 1.75rem;
+    margin-inline-end: calc(-1 * var(--trazo));
+    padding: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    border-radius: 0;
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font: 500 0.9375rem / 1 var(--letra-codigo);
+    cursor: pointer;
+  }
+
+  .texto__lupa > button[data-bit='1'] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: 700;
+  }
+
+  .texto__lupa > button:nth-of-type(5) {
+    margin-inline-start: 5px;
+  }
+
+  /* — La bandeja de quien lee ————————————————————————————————————————————— */
+
+  .texto__lector {
+    display: grid;
+    box-sizing: border-box;
+    grid-template: 'quien espera' 2.125rem 'bandeja trozos' 2.375rem / 7.5rem minmax(0, 1fr);
+    gap: 2px var(--e2);
+    align-items: center;
+    padding: 3px 5px;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-start: var(--trazo-firme) solid var(--tinta);
+    background: var(--papel-hundido);
+  }
+
+  .texto__lector--quieto {
+    place-content: center;
+    grid-template: none;
+    block-size: calc(4.5rem + 8px + var(--trazo) + var(--trazo-firme));
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .texto__quien {
+    grid-area: quien;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .texto__espera {
+    grid-area: espera;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .texto__bandeja {
+    grid-area: bandeja;
+    box-sizing: border-box;
+    display: grid;
+    align-content: center;
+    block-size: 100%;
+    border: var(--trazo) dashed var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .texto__lleva {
+    padding-inline: 3px;
+    font: 700 0.6875rem / 1.25 var(--letra-codigo);
+    letter-spacing: -0.03em;
+  }
+
+  .texto__trozos {
+    grid-area: trozos;
+    position: relative;
+    display: flex;
+    gap: 3px;
+    align-items: center;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    padding: 3px 1px;
+  }
+
+  .texto__trozo {
+    display: grid;
+    flex: none;
+    box-sizing: border-box;
+    place-items: center;
+    min-inline-size: 1.625rem;
+    block-size: 1.875rem;
+    padding-inline: 3px;
+    border: var(--trazo) solid var(--tinta);
+    border-block-end-width: 3px;
+    background: var(--papel-elevado);
+  }
+
+  .texto__trozo > .texto__cara:not([data-sin-cara]) {
+    font-size: 1.125rem;
+  }
+
+  /* Lo que no era una letra: la cara rayada y los bytes que la han estropeado. */
+  .texto__trozo[data-roto] {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--papel-elevado) 0 4px,
+      var(--papel-hundido) 4px 5px,
+      var(--linea) 5px 6px
+    );
+    font: 700 0.6875rem / 1 var(--letra-codigo);
+  }
+
+  .texto__trozo[data-roto] > b {
+    padding: 1px 2px;
+    background: var(--papel-elevado);
+  }
+
+  /* — Las cuatro medidas ————————————————————————————————————————————————— */
+
+  .texto__medidas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block-start: var(--e1);
+    border-block-start: var(--trazo) dashed var(--linea-firme);
+  }
+
+  .texto__medida {
+    display: grid;
+    justify-items: center;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .texto__medida + .texto__medida {
+    border-inline-start: var(--trazo) solid var(--linea);
+  }
+
+  .texto__medida > b {
+    font-size: 1.0625rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .texto__medida > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Con sitio, los sobres son más anchos ————————————————————————————————————— */
+
+  @container vista (inline-size >= 27rem) {
+    .texto__sobre {
+      --alta: 1.375rem;
+      inline-size: 3.375rem;
+      font-size: 0.8125rem;
+    }
+
+    .texto__solapa {
+      block-size: 1.3125rem;
+    }
+
+    .texto__sobre[data-papel='sigue'] > .texto__solapa {
+      block-size: 1rem;
+    }
+
+    .texto__hex {
+      font-size: 0.9375rem;
+    }
+
+    .texto__lector {
+      grid-template-columns: 12.5rem minmax(0, 1fr);
+    }
+
+    .texto__lleva {
+      font-size: 0.8125rem;
+    }
+  }
+
+  @container vista (inline-size < 15rem) {
+    .texto__lector {
+      grid-template-columns: 6.75rem minmax(0, 1fr);
+    }
+
+    .texto__lleva {
+      font-size: 0.625rem;
+    }
+  }
+}

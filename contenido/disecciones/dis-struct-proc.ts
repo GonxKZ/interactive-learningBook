@@ -187,7 +187,7 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'Un aviso de que tiene que morir.',
       porQue:
-        'Matarlo de golpe sería peligroso, porque podría estar dentro del núcleo con un cerrojo cogido. Se apunta aquí, y muere él mismo la próxima vez que vaya a volver al modo usuario. Si estaba dormido, xv6 lo despierta para que llegue hasta ahí.',
+        'Quien llama a `kill` no sabe por dónde va el otro ni qué tiene a medias. Por eso solo deja la nota, y es el propio condenado quien la lee, antes de volver al modo usuario, y termina.',
       cita: { recurso: XV6, lugar: '§9.4, pág. 85' },
     },
     {

@@ -110,7 +110,7 @@ La primera copia los registros que tenía el padre al llamar, y entre ellos el q
 
 En `hola.c` no había ningún `if`, así que el hijo también llegaba al `wait`. No tiene hijos por los que esperar, y le contestan al momento con un −1.
 
-El reparto de valores tiene su motivo. El hijo puede preguntar quién es su padre cuando quiera, con `getppid`. El padre puede tener muchos hijos, y si `fork` no le dijera el número del que acaba de crear no sabría a cuál esperar ni a cuál mandarle un aviso. Cuando no se puede crear el proceso, `fork` devuelve −1 y no hay hijo.
+En `a0` cabe un solo número, y con él cada uno tiene que averiguar quién es. Al hijo le vale un 0, que no es el número de ningún proceso que puedas crear. Al padre le hace más falta el otro. Con dos hijos en marcha, `wait` le dirá que ha acabado el 4711, y si no apuntó a quién le tocó ese número no sabrá cuál de los dos era. Un −1 quiere decir que no ha nacido nadie.
 
 <Comparativa titulo="Con qué empieza el hijo">
 
@@ -133,7 +133,7 @@ Lo de tener varias líneas de ejecución lo cuenta el capítulo siguiente.
 
 Copiar la memoria entera suena caro, y Linux no lo hace. Deja a los dos leyendo las mismas páginas y duplica cada una el día que alguien escribe en ella, un truco llamado <T id="copia-en-escritura" adelanto="los dos procesos comparten cada página mientras solo la lean, y el núcleo la duplica en el momento en que uno escribe en ella">copia al escribir</T>. Aquí basta con saber que el resultado es el de una copia. Cómo se consigue lo cuenta <C id="fallos-de-pagina" />, y lo que cuesta de todas formas lo verás medido al final de este capítulo.
 
-Nadie dice cuál de los dos sigue primero. Puede ser el padre, puede ser el hijo, y en una máquina con varios procesadores pueden ser los dos a la vez <F id="03-libro-2010-tlpi-24" en="§24.4" />. En el programa de antes sale siempre primero el hijo porque el padre lo espera con `wait`.
+En `fork.c` el hijo escribe siempre antes, y no porque tenga preferencia. El padre está parado en el `wait`. Si quitas esa línea, el orden deja de estar fijado, y con dos procesadores libres pueden ir los dos a la vez <F id="03-libro-2010-tlpi-24" en="§24.4" />.
 
 ## Alguien tiene que preguntar cómo acabó
 
@@ -280,7 +280,7 @@ La memoria se copia y el archivo abierto se comparte. Si en vez de eso cada uno 
 
 <Salida ejemplo="procesos/misma-posicion" paso="por-separado" />
 
-Compartir la posición parece un descuido, pero sin ella no saldría bien algo tan corriente como un guion de órdenes que manda toda su salida a un archivo. Cada orden es un proceso distinto que hereda el descriptor, y cada una empieza a escribir donde acabó la anterior. Con posiciones separadas, todas escribirían desde el principio, unas encima de otras.
+Parece un descuido, y tiene su utilidad <F id="03-libro-2025-xv6-riscv-rev5" en="§1.2, pág. 15" />. Acuérdate de esto cuando volvamos a las dos líneas de `salida.txt`.
 
 Quedan dos reglas pequeñas que lo sostienen todo. La primera es que `open` da siempre el número más bajo que esté libre <F id="03-libro-2010-tlpi-04" en="§4.3" />. La segunda es un acuerdo entre programas, por el que del 0 se lee la entrada, en el 1 se escribe la salida y en el 2, los errores. El núcleo no sabe nada de ese acuerdo, y para él el 1 es una fila más. `printf` acaba en un `write(1, …)` y no pregunta adónde lleva el 1.
 
@@ -288,17 +288,17 @@ Quedan dos reglas pequeñas que lo sostienen todo. La primera es que `open` da s
 
 <Desarrolla tema="redirigir-y-entubar" />
 
-Un intérprete de órdenes, como `bash`, es un programa corriente que lee una línea, llama a `fork`, hace `exec` en el hijo y espera en el padre. Entre el `fork` y el `exec` hay un rato en el que el proceso nuevo ya existe y todavía ejecuta código del intérprete. Ahí se puede preparar lo que haga falta. Esto es lo que ocurre con `echo hola > lista.txt`, escrito a mano:
-
-<Codigo ejemplo="procesos/redirigir" archivo="redirige.c" />
-
-El hijo cierra el 1. Como `open` da el número más bajo que esté libre, a `lista.txt` le toca el 1. Después se convierte en `echo`, que escribe en el 1 como siempre y no llega a saber que hay un archivo. El intérprete conserva su propia salida, porque la que se ha cambiado es la del hijo.
-
-`bash` hace lo mismo con una precaución. Con `strace` se ve cada llamada:
+`ls > b.txt` deja la lista en un archivo, y en el código de `ls` no hay nada que hable de `b.txt`. Se ocupa `bash`, el intérprete de órdenes, un programa corriente que crea un proceso para cada orden que escribes. `strace` enseña lo que hace con esta, llamada a llamada:
 
 <Salida ejemplo="procesos/redirigir" paso="interprete" />
 
-`clone` es la llamada con la que Linux hace `fork`, y `wait4`, la de `wait`. El hijo abre primero, y le dan el 3. Después `dup2(3, 1)` hace que la fila 1 lleve al mismo sitio que la 3, y cierra la 3, que sobra. La versión escrita a mano solo funciona si el 0 está ocupado. Con la entrada cerrada, `open` daría el 0 y `echo` seguiría escribiendo en otra parte. Con `dup2` se dice qué fila se quiere cambiar.
+`clone` es la llamada con la que Linux hace `fork`, y `wait4`, la de `wait`. Lo interesante son las tres líneas que hay entre `clone` y `execve`. Las ejecuta el hijo cuando todavía es una copia de `bash`. Abre `b.txt` y le dan el 3. Con `dup2(3, 1)`, la fila 1 pasa a llevar al mismo sitio que la 3, y la 3, que ya sobra, se cierra. Cuando `ls` se carga encima, su descriptor 1 lleva a un archivo y él no se entera. El 1 de `bash` sigue llevando a la terminal, porque la tabla que ha cambiado es otra.
+
+En C se puede hacer sin `dup2`, con un truco más viejo:
+
+<Codigo ejemplo="procesos/redirigir" archivo="redirige.c" />
+
+Deja libre el 1 y se fía de que `open` ocupe ese hueco. Sale bien si el 0 está ocupado. Con la entrada cerrada, el hueco más bajo sería el 0, y `echo` escribiría donde siempre. `dup2` no depende de los huecos, porque se le dice qué fila hay que cambiar.
 
 En el siguiente tablero están los mismos pasos, con los descriptores de cada proceso a la vista. Tú decides quién avanza. Contesta a su pregunta antes de empezar.
 
@@ -332,7 +332,9 @@ En `notas.txt` hay tres líneas y quieres dejarlas ordenadas:
 
 `sort` no tiene la culpa, porque ni siquiera estaba cargado cuando se perdieron los datos. Para esto trae una opción, `sort -o notas.txt notas.txt`, con la que es él quien abre el archivo de salida, y lo hace después de haber leído la entrada.
 
-Con todo esto se entiende por qué `fork` y `exec` van separadas. Una llamada que creara el proceso y cargara el programa de una vez necesitaría un parámetro para la salida, otro para la carpeta, otro para el dueño y así con todo lo que algún día alguien quiera cambiar. Con las dos por separado, el hijo se prepara a sí mismo con las llamadas de siempre <F id="03-libro-2023-ostep-05-cpu-api" en="§5.4" />. También se entiende por qué `cd` no puede ser un programa como los demás. Si lo ejecutara un hijo, cambiaría la carpeta del hijo, que terminaría a continuación, y tú seguirías donde estabas. Tiene que hacerlo el propio intérprete.
+Entre el `fork` y el `execvp` de `redirige.c` caben todas las líneas que quieras. Con un `chdir`, `echo` arranca en otra carpeta. Con un `setrlimit`, con un tope de memoria. Son llamadas corrientes que el hijo se hace a sí mismo, y ninguna sabe que después viene un `exec` <F id="03-libro-2023-ostep-05-cpu-api" en="§5.4" />. En `CreateProcess`, cada cosa que se quiera cambiar tiene que tener ya su sitio entre los diez parámetros.
+
+Haz ahora una prueba. Escribe `(cd /tmp; pwd)` y después `pwd`. Los paréntesis le piden a `bash` que use un hijo, y el primer `pwd` dice `/tmp`. El segundo dice la carpeta en la que ya estabas, porque el cambio se fue con el hijo. Un programa llamado `cd` tendría el mismo problema, y por eso es una orden que `bash` se guarda para hacerla él <F id="03-libro-2025-xv6-riscv-rev5" en="§1.4, pág. 18" />.
 
 ### Una tubería se acaba cuando ya no puede escribir nadie
 
@@ -392,7 +394,7 @@ glibc deja preguntar cuántos bytes hay pendientes. En la terminal, después de 
 
 <Salida ejemplo="procesos/pendiente" paso="archivo" />
 
-Con eso encaja todo. En la terminal, al llegar a `fork` el búfer está vacío y no hay nada que copiar. En el archivo, `hola` sigue dentro, en la memoria del programa. `fork` copia la memoria, y con ella el búfer con la palabra pendiente. Cada proceso termina por su lado, vacía el suyo y escribe su `hola`. La palabra se copió como se había copiado la `x`.
+Con eso encaja todo. En la terminal, al llegar a `fork` el búfer está vacío y no hay nada que copiar. En el archivo, `hola` sigue dentro, en la memoria del programa. `fork` copia la memoria, y con ella el búfer con la palabra pendiente. Cada proceso termina por su lado, vacía el suyo y escribe su `hola`. La palabra se copió como se había copiado la `x`. Y la segunda cae detrás de la primera, no encima, porque la posición en `salida.txt` es de los dos.
 
 Este es el proceso entero en ese instante, con la palabra parada a mitad de camino. Sigue los tres recorridos, y en el segundo fíjate en qué se copia y qué no.
 
@@ -535,11 +537,11 @@ La pareja `fork` y `exec` tiene algo absurdo. Se copia un proceso entero y en la
 
 `posix_spawn` se queda por debajo de 0,3 ms en las cuatro filas. `fork` pasa de una décima de milisegundo a 34 ms. En la primera gana `fork`, y tiene truco. Vuelve en cuanto ha hecho la copia, antes de que el hijo cargue nada, y `posix_spawn` vuelve cuando el hijo ya tiene dentro el programa nuevo. Un gibibyte son 262 144 páginas de 4 KiB, y a cada una le tocan unos 130 ns, que se van en copiar su entrada de la tabla, quitarle el permiso de escritura y sumar uno a la cuenta de los que la usan. Todo ese trabajo es para ejecutar `/bin/true`.
 
-En 34 ms una máquina puede atender muchas peticiones, y un servidor o un navegador ocupan varios gibibytes. Andrew Baumann y otros tres investigadores reunieron en 2019 los argumentos contra `fork`, y el tiempo es solo uno <F id="03-paper-2019-baumann-fork-2019" en="§4, págs. 2 y 3" />. Con varias líneas de ejecución dentro del proceso, el hijo recibe una copia de toda la memoria y solo una de las líneas. Si otra tenía cogido un cerrojo en ese momento, en la copia queda cerrado y no hay nadie que vaya a abrirlo. Además está lo del búfer. Y está la lista de excepciones que crece cada vez que se añade algo nuevo a los procesos, y que en la norma POSIX iba ya por 25.
+En 34 ms una máquina puede atender muchas peticiones, y un servidor o un navegador ocupan varios gibibytes. Andrew Baumann y otros tres investigadores reunieron en 2019 los argumentos contra `fork`, y el tiempo es solo uno <F id="03-paper-2019-baumann-fork-2019" en="§4, págs. 2 y 3" />. El de la palabra repetida ya lo has visto. El de los cerrojos sale en <C id="hilos" />, con uno que se copia cerrado cuando no se ha copiado a quien iba a abrirlo. Y hay otro que se nota menos desde fuera. Mira la tabla de con qué empieza el hijo. Cada cosa nueva que se le añade a un proceso obliga a decidir en qué fila va, y la norma POSIX llevaba entonces 25 casos aparte.
 
-Se preguntaron también de dónde había salido, y la respuesta de Ritchie es de una sinceridad que se agradece. Separar `fork` de `exec` se debió sobre todo a lo fácil que era de hacer sin cambiar casi nada más. El primer `fork` fueron 27 líneas de ensamblador en un PDP-7 <F id="03-paper-2019-baumann-fork-2019" en="§2" />. Lo cómodo que resultaba para redirigir se descubrió después.
+Ritchie contó años después por qué se había hecho así, y el artículo lo cita. Le parecía razonable pensar que `fork` está en Unix por «la facilidad con la que se podía hacer sin cambiar casi nada más». Al primero le bastaron 27 líneas de ensamblador <F id="03-paper-2019-baumann-fork-2019" en="§2" />.
 
-Las alternativas existen. `posix_spawn` recibe una lista con los cambios que hay que hacer en los descriptores, y no sirve para lo que no esté previsto en la lista. `vfork` crea un hijo que usa la memoria del padre, sin copiar nada, y deja al padre parado hasta que el hijo haga `exec` o termine <F id="03-libro-2010-tlpi-24" en="§24.3" />. Es rápido y delicado, porque cualquier variable que cambie el hijo se la está cambiando a su padre. Y en Linux está `clone`, que deja elegir pieza a pieza qué se copia y qué se comparte.
+Las alternativas existen. `posix_spawn` recibe una lista con los cambios que hay que hacer en los descriptores, y no sirve para lo que no esté previsto en la lista. Con `vfork`, la `x` de `fork.c` valdría 2 también en el padre, porque no hay copia y el hijo corre dentro de la memoria del otro. El padre no se mueve hasta que le devuelve el sitio, con un `exec` o acabando <F id="03-libro-2010-tlpi-24" en="§24.3" />. Y en Linux está `clone`, que deja elegir pieza a pieza qué se copia y qué se comparte.
 
 El artículo cuenta 1304 paquetes de Ubuntu que llamaban a `fork`, y encontró `posix_spawn` 41 veces. Las cosas se han ido moviendo donde más se nota. Esta es la llamada con la que crean procesos `dash`, el intérprete con el que Ubuntu ejecuta los guiones del sistema, y `subprocess`, el módulo de Python para lanzar programas:
 

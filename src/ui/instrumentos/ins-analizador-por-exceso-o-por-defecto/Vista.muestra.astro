@@ -1,0 +1,12 @@
+---
+/** Las doce funciones y el analizador, como salen en el capítulo. */
+import { mesaDelAnalizador } from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-analizador">
+  <h2 id="muestra-analizador">Doce funciones y un analizador</h2>
+  {mesaDelAnalizador.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelAnalizador.ficha.id} escena={id} />
+  ))}
+</section>

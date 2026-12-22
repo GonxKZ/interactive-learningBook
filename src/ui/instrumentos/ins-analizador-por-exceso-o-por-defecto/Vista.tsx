@@ -1,0 +1,165 @@
+/**
+ * Doce fichas de papel, una por función. El lector lee su código, piensa si falla y deja que el analizador le ponga el
+ * sello. Los errores se apuntan en una balanza que crece hacia los dos lados desde el centro.
+ */
+import {
+  IDS_DE_POLITICA,
+  POLITICAS,
+} from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/analizador.ts';
+import type { IdPolitica } from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/analizador.ts';
+import { BATERIA } from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/bateria.ts';
+import type { Funcion } from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/funcion.ts';
+import { escribirFuncion } from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/funcion.ts';
+import { mesaDelAnalizador } from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/instrumento.ts';
+import {
+  claseDe,
+  cuantos,
+  idDeFuncion,
+} from '#dominio/instrumentos/ins-analizador-por-exceso-o-por-defecto/piezas.ts';
+import { registrarVista } from '../../laboratorio/vista.ts';
+import type { PropsDeVista } from '../../laboratorio/vista.ts';
+
+type Props = PropsDeVista<typeof mesaDelAnalizador>;
+
+const lineasDe = (funcion: Funcion): readonly string[] => escribirFuncion(funcion).split('\n');
+/** Los errores posibles hacia cada lado: seis fallan y seis están bien. */
+const HUECOS = [1, 2, 3, 4, 5, 6] as const;
+
+/** La función que el lector tiene elegida, ella o una de sus líneas. Si no hay ninguna, la última que se ha leído. */
+function abierta({ juicios }: Props['estado'], pieza: Props['pieza']): Funcion | undefined {
+  const elegida = BATERIA.find((funcion) => {
+    const id = idDeFuncion(funcion.id);
+    return [id, ...lineasDe(funcion).map((_, lugar) => `${id}/linea-${lugar + 1}`)].some(
+      (una) => pieza(una)['data-elegida'] === '',
+    );
+  });
+  return elegida ?? BATERIA.find(({ id }) => id === juicios.at(-1)?.id) ?? BATERIA[0];
+}
+
+function Codigo({ estado, pieza, actuar }: Pick<Props, 'estado' | 'pieza' | 'actuar'>) {
+  const funcion = abierta(estado, pieza);
+  if (funcion === undefined) return null;
+  const juicio = estado.juicios.find(({ id }) => id === funcion.id);
+  return (
+    <>
+      <pre className="analizador__codigo">
+        {lineasDe(funcion).map((linea, lugar) => (
+          <code
+            key={`${funcion.id} ${lugar}`}
+            data-sin-valor={
+              juicio?.falla === true && linea.trim() === `return ${funcion.variable};` ? '' : undefined
+            }
+            {...pieza(`${idDeFuncion(funcion.id)}/linea-${lugar + 1}`)}
+          >
+            {linea}
+          </code>
+        ))}
+      </pre>
+      <div className="analizador__leer">
+        {actuar !== null && juicio === undefined && (
+          <button
+            type="button"
+            onClick={() => {
+              actuar({ tipo: 'mirar', funcion: funcion.id });
+            }}
+          >
+            que el analizador lea <code>{funcion.nombre}</code>
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Ficha({ funcion, estado, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly funcion: Funcion }) {
+  const juicio = estado.juicios.find(({ id }) => id === funcion.id);
+  return (
+    <div
+      className="analizador__ficha"
+      data-clase={juicio === undefined ? undefined : claseDe(juicio)}
+      {...pieza(idDeFuncion(funcion.id))}
+    >
+      <code>{funcion.nombre}</code>
+      {juicio === undefined ? (
+        <span>sin leer</span>
+      ) : (
+        <>
+          <b data-valor>{juicio.avisa ? 'avisa' : 'calla'}</b>
+          <span>{juicio.falla ? 'y falla' : 'y está bien'}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Balanza({ estado: { juicios }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+  const [positivos, negativos] = [cuantos(juicios, 'falso-positivo'), cuantos(juicios, 'falso-negativo')];
+  const lado = (cual: 'exceso' | 'defecto', numero: number, nombre: string) => (
+    <div className="analizador__lado" data-lado={cual}>
+      <span className="analizador__pesas" aria-hidden="true">
+        {HUECOS.map((hueco) => (
+          <i key={hueco} data-llena={hueco <= numero ? '' : undefined} />
+        ))}
+      </span>
+      <span>
+        <b data-valor>{numero}</b> {numero === 1 ? `falso ${nombre}` : `falsos ${nombre}s`}
+      </span>
+    </div>
+  );
+  return (
+    <div className="analizador__balanza" {...pieza('cuenta')}>
+      {lado('exceso', positivos, 'positivo')}
+      {lado('defecto', negativos, 'negativo')}
+    </div>
+  );
+}
+
+function Vista(props: Props) {
+  const { estado, pieza } = props;
+  return (
+    <div className="analizador">
+      <p>
+        El analizador decide así:{' '}
+        <b data-valor {...pieza('analizador')}>
+          {POLITICAS[estado.politica].nombre}
+        </b>
+      </p>
+      <Codigo {...props} />
+      <div className="analizador__fichas" {...pieza('funciones')}>
+        {BATERIA.map((funcion) => (
+          <Ficha key={funcion.id} funcion={funcion} estado={estado} pieza={pieza} />
+        ))}
+      </div>
+      <Balanza {...props} />
+    </div>
+  );
+}
+
+const esPolitica = (valor: string): valor is IdPolitica => valor in POLITICAS;
+
+export default registrarVista(mesaDelAnalizador, {
+  Vista,
+  viajes: ({ sucesos }) =>
+    sucesos.flatMap((suceso) =>
+      suceso.tipo === 'juzga'
+        ? [
+            {
+              desde: 'analizador',
+              hacia: idDeFuncion(suceso.funcion.id),
+              que: suceso.juicio.avisa ? 'avisa' : 'calla',
+            },
+          ]
+        : [],
+    ),
+  ajustables: ['elige-la-politica'],
+  ajustes: [
+    {
+      clase: 'elegir',
+      id: 'politica',
+      rotulo: 'El analizador decide así',
+      opciones: IDS_DE_POLITICA.map((valor) => ({ valor, rotulo: POLITICAS[valor].nombre })),
+      leer: ({ politica }) => politica,
+      poner: (configuracion, valor) => (esPolitica(valor) ? { politica: valor } : configuracion),
+    },
+  ],
+});

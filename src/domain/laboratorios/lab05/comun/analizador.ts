@@ -39,7 +39,7 @@ import type {
 import { hijosDe } from './arbol.ts';
 import { nombreDeLaBiblioteca } from './biblioteca.ts';
 import type { ClaseDeNombre } from './biblioteca.ts';
-import { consejoDe, loQueSobra } from './consejos.ts';
+import { consejoDe, loQueSobra, noEsDeAqui } from './consejos.ts';
 import { lineaYColumna, tokenizar } from './lexico.ts';
 import type { ErrorDeAnalisis, Lenguaje, Simbolo } from './lexico.ts';
 
@@ -357,9 +357,10 @@ class Analizador {
     return new FalloDeSintaxis({ mensaje, desde: simbolo.desde, hasta: simbolo.hasta });
   }
 
-  private esperar(texto: string, mensaje: string): number {
+  /** Consume lo que tiene que haber. Si no está, el error señala `culpable`, que suele ser lo que hay en su sitio. */
+  private esperar(texto: string, mensaje: string, culpable?: Simbolo): number {
     if (texto === '>' && this.es('>>')) this.partirMayorMayor();
-    if (!this.es(texto)) throw this.fallo(mensaje);
+    if (!this.es(texto)) throw this.fallo(mensaje, culpable);
     return this.consumir();
   }
 
@@ -904,10 +905,12 @@ class Analizador {
         this.paso('otro-nombre', marco.id);
       }
     }
+    const anterior = this.mirar(-1);
     this.esperar(
       ';',
-      loQueSobra(this.mirar(-1).texto, this.mirar().texto, this.lenguaje, this.claseActual !== null) ??
+      loQueSobra(anterior.texto, this.mirar().texto, this.lenguaje, this.claseActual !== null) ??
         'Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.',
+      noEsDeAqui(anterior.texto, this.lenguaje) ? anterior : undefined,
     );
     this.paso('fin-de-sentencia', marco.id);
     return this.cerrar(marco, (base) => ({

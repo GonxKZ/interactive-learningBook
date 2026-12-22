@@ -1,0 +1,46 @@
+{
+  "id": "tipo-efectivo-y-aliasing/union-por-puntero",
+  "huella": "9bd7e52831ea7e916b11a71b199887ed5849ba2fe1e04274025f553dd688846b",
+  "huellas": {
+    "manifiesto": "b0eba380235e92a5004346b83cc96a82379e82953d6f3ddc003704a50350869a",
+    "archivos": [
+      {
+        "nombre": "union.c",
+        "huella": "a75aad17adb31ca7a22008133f37e47c65e8e97ee5c38c139dd94aa10903e046"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:57.097Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -std=c23 -O0 union.c -o u && ./u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por la unión:  3f800000\npor punteros:  3f800000\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 union.c -o u && ./u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por la unión:  3f800000\npor punteros:  00000001\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 union.c -o u && ./u",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por la unión:  3f800000\npor punteros:  00000001\n",
+      "errores": ""
+    }
+  ]
+}

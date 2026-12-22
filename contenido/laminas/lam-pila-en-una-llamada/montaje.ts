@@ -67,6 +67,7 @@ const FONDO = PALABRAS * FILA;
 const ANCHO = 8 * FICHA.paso + 0.5;
 /** Lo que sobresale la placa de un marco por la izquierda, donde va el nombre de su función. */
 const PESTANA = 2.2;
+const NOMBRE = { ancho: 1.8, alto: 0.06, fondo: 0.62 } as const;
 const LINEA = { ancho: 5, paso: 0.47, entreFunciones: 0.25 } as const;
 const CODIGO_X = -ANCHO / 2 - PESTANA - 1.9 - LINEA.ancho / 2;
 const TARJETA = { ancho: 3.6, alto: 0.3, fondo: 1.4 } as const;
@@ -170,30 +171,36 @@ function fichas({ ahora, antes }: Estado): readonly Solido[] {
 function bandejas(ahora: Ejecucion): readonly Solido[] {
   const { marcos } = ahora;
   const cima = cimaDe(ahora);
-  return marcos.map(({ numero, funcion, techo }, cual): Solido => {
+  return marcos.flatMap(({ numero, funcion, techo }, cual): readonly Solido[] => {
     const primera = techo === null ? 0 : filaDe(techo);
     const siguiente = marcos[cual + 1]?.techo;
     const ultima = filaDe(siguiente === undefined || siguiente === null ? cima : siguiente + 8);
     const filas = Math.max(0.05, ultima - primera + 1);
-    return {
-      id: `marco-${numero}`,
+    const suyo = {
       pieza: 'marco',
       forma: 'caja',
-      en: [-PESTANA / 2, BANDEJA, zDeLaFila(primera) + ((filas - 1) * FILA) / 2],
-      mide: [ANCHO + PESTANA, MARCO, filas * FILA - 0.1],
-      material: 'laca',
-      tono: numero % 2 === 0 ? 0.25 : -0.2,
       aparte: [0, ESCALON * (marcos.length - numero), 0],
       turno: TURNOS.marcos,
-      impresos: [
-        {
-          texto: funcion,
-          en: [-ANCHO / 2, Math.min(0, -(filas * FILA) / 2 + 0.54)],
-          cuerpo: 0.42,
-          letra: 'codigo',
-        },
-      ],
-    };
+    } as const;
+    return [
+      {
+        ...suyo,
+        id: `marco-${numero}`,
+        en: [-PESTANA / 2, BANDEJA, zDeLaFila(primera) + ((filas - 1) * FILA) / 2],
+        mide: [ANCHO + PESTANA, MARCO, filas * FILA - 0.1],
+        material: 'laca',
+        tono: numero % 2 === 0 ? 0.25 : -0.2,
+      },
+      // En papel: encima de la laca, la sombra de un hilo parte el nombre.
+      {
+        ...suyo,
+        id: `marco-${numero}-nombre`,
+        en: [-(PESTANA + ANCHO) / 2, BANDEJA + MARCO, zDeLaFila(primera)],
+        mide: [NOMBRE.ancho, NOMBRE.alto, NOMBRE.fondo],
+        material: 'papel',
+        impresos: [{ texto: funcion, en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
+      },
+    ];
   });
 }
 

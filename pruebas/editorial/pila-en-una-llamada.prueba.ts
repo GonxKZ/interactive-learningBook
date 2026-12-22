@@ -9,6 +9,9 @@ import {
   trasEjecutar,
 } from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
+import { valorDe } from '#dominio/instrumentos/ins-paso-a-paso/maquina.ts';
+import { TECHO } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
+import { RSP } from '#dominio/instrumentos/ins-pila-paso-a-paso/marcos.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
 const todos: readonly Estado[] = Object.values(PASOS).flat();
@@ -140,8 +143,32 @@ describe('lo que se ve', () => {
     expect(letrasDe(antes, 9)).toBe('0000000000616441');
   });
   it('un marco por llamada, con su función escrita', () => {
-    const marcos = montaje(paso('desbordar', 0)).solidos.filter((uno) => uno.pieza === 'marco');
-    expect(marcos.map(({ impresos }) => impresos?.[0]?.texto)).toEqual(['_start', 'main', 'saluda', 'lee']);
+    const nombres = montaje(paso('desbordar', 0)).solidos.filter(
+      ({ pieza, impresos }) => pieza === 'marco' && impresos !== undefined,
+    );
+    expect(nombres.map(({ impresos }) => impresos?.[0]?.texto)).toEqual(['_start', 'main', 'saluda', 'lee']);
+    // En papel: encima de la laca, la sombra de un hilo parte el nombre.
+    expect(new Set(nombres.map(({ material }) => material))).toEqual(new Set(['papel']));
+  });
+  it('el nombre de una función va encima de su marco y sube con él', () => {
+    for (const estado of todos) {
+      for (const { numero } of estado.ahora.marcos) {
+        const [marco, nombre] = [solido(estado, `marco-${numero}`), solido(estado, `marco-${numero}-nombre`)];
+        if (marco?.forma !== 'caja' || nombre?.forma !== 'caja') throw new Error(`falta el marco ${numero}`);
+        expect(nombre.en[1]).toBeCloseTo(marco.en[1] + marco.mide[1]);
+        expect(nombre.aparte).toEqual(marco.aparte);
+        for (const eje of [0, 2] as const) {
+          const sobra = marco.mide[eje] / 2 - nombre.mide[eje] / 2;
+          expect(Math.abs(nombre.en[eje] - marco.en[eje])).toBeLessThanOrEqual(sobra);
+        }
+      }
+    }
+  });
+  it.each(['Ada', 'A'.repeat(48)])('el programa cabe en los 112 bytes que se ven (con «%s»)', (entrada) => {
+    const cimas = Array.from({ length: 40 }, (_, cuantas) =>
+      Number(valorDe(trasEjecutar(entrada, cuantas).maquina, RSP)),
+    );
+    expect(TECHO - Math.min(...cimas)).toBe(88);
   });
   it('rip va al lado de la instrucción que toca', () => {
     for (const estado of todos) {

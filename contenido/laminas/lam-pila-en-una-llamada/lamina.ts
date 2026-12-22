@@ -7,7 +7,7 @@ const lamina: Lamina = {
   titulo: 'La pila mientras una función llama a otra',
   pregunta: '¿Qué hay en la pila cuando una función ha llamado a otra, y quién lo ha puesto ahí?',
   omite: [
-    'Se ven 112 bytes de la pila, los que usa este programa. Por encima hay más, y en Linux puede crecer hasta 8 MiB.',
+    'Se ven 112 bytes de la pila, de sobra para este programa. Por encima hay más, y en Linux puede crecer hasta 8 MiB.',
     'La zona roja ocupa dieciséis filas y aquí caben menos. Por delante queda abierta.',
     'Las direcciones son siempre las mismas. En Linux cambian en cada ejecución.',
     'De los dieciséis registros solo están los tres que hacen falta para seguir una llamada.',
@@ -356,7 +356,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'vuelta',
-          texto: 'La dirección de vuelta de `saluda` ya no es la que guardó `call`. Vale 0x4141414141414141.',
+          texto:
+            'La dirección de vuelta de `saluda` ya no es la que guardó `call`. Vale 0x4141414141414141, y su hilo ha desaparecido: ahí no hay ninguna instrucción.',
         },
         {
           pieza: 'canario',
@@ -365,7 +366,7 @@ const lamina: Lamina = {
         {
           pieza: 'rip',
           texto:
-            'En lugar de seguir hasta `ret`, salta a la función que detiene el programa. La dirección cambiada no se llega a usar.',
+            'En lugar de seguir hasta `ret`, llama a la función que detiene el programa. La dirección cambiada no se llega a usar.',
         },
       ],
     },

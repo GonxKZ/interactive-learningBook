@@ -1,0 +1,28 @@
+{
+  "id": "tipo-efectivo-y-aliasing/may-alias",
+  "huella": "699c070fbeca6db2d995606476dda700e3347b541dae8ba011822c69270d72b6",
+  "huellas": {
+    "manifiesto": "fd92b50052da5da8495e7831f9096921059b1adb60781652168305b92a9af6e0",
+    "archivos": [
+      {
+        "nombre": "libre.c",
+        "huella": "d1ed3a1cdabbc0e49f1a87242737774c80fbbc3f81890d049340845066118b05"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:53.099Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 libre.c -o libre && echo \"$c: $(./libre)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc: f devuelve 0 y x vale 0\nclang: f devuelve 0 y x vale 0\n",
+      "errores": ""
+    }
+  ]
+}

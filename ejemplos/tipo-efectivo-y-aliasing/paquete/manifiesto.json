@@ -1,0 +1,21 @@
+{
+  "id": "tipo-efectivo-y-aliasing/paquete",
+  "titulo": "Tres maneras de sacar un float de un mensaje",
+  "archivos": [
+    "paquete.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "titulo": "Lo que GCC escribe con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -c paquete.c && objdump -d -M intel --no-show-raw-insn paquete.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movss  xmm0,DWORD PTR [rdi+0x1]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

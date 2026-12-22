@@ -66,8 +66,10 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* Va aparte del nombre para que el tachado no llegue hasta él. */
   .modelos-nombre small {
-    display: block;
+    display: inline-block;
+    inline-size: 100%;
     color: var(--tinta-secundaria);
     font-size: inherit;
     font-weight: var(--peso-normal);
@@ -138,12 +140,12 @@
 
   /* En una página ancha cabe la instrucción tal como se escribe en C. */
   @container vista (min-width: 27rem) {
-    .modelos-hoja :is(th:first-child, td > *, thead th > *, tbody td:not(:has(> .modelos-apunte))) {
+    .modelos-hoja thead th:first-child,
+    .modelos-hoja th[scope='row'],
+    .modelos-hoja tbody td,
+    .modelos-hoja .modelos-nombre,
+    .modelos-hoja .modelos-apunte {
       padding-inline: var(--e1);
-    }
-
-    .modelos-hoja tbody :is(.modelos-antes, .modelos-falta) {
-      padding-inline: 0;
     }
 
     .modelos-hoja thead th:first-child {

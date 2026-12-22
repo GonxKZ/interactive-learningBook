@@ -142,7 +142,7 @@ Con la alimentación cortada nadie refresca, y la DRAM se va descargando. Pero 6
 
 El chip de la lámina tiene $2^{31}$ celdas, y cada celda cuelga de dos cables, su línea de palabra y su línea de bit. Con eso basta para encontrarla. Están puestas en cuadrícula, y una fila y una columna señalan un solo cruce, como en un tablero.
 
-Desde fuera se pide con números. Son quince bits para la fila y diez para la columna, y tampoco hay una patilla para cada uno. Entran por las mismas, primero los de la fila y después los de la columna <F id="drepper-2007-memory" en="§2.1.3, p. 7" />. Esa manera de preguntar en dos veces va a mandar en todo lo que sigue.
+Desde fuera se pide con números. Son quince bits para la fila y diez para la columna, y tampoco hay una patilla para cada uno. Entran por las mismas, primero los de la fila y después los de la columna <F id="drepper-2007-memory" en="§2.1.3, p. 7" />. Con ellos llegan otros tres, que dicen en cuál de las ocho cuadrículas del chip hay que buscar, y cada columna da ocho bits de una vez. En total, $2^{15} \cdot 2^{10} \cdot 2^3 \cdot 8 = 2^{31}$, y ya están todas. Esa manera de preguntar en dos veces va a mandar en todo lo que sigue.
 
 En la cuadrícula, la línea de palabra es el cable de una fila. Recorre todas sus celdas y manda en todos sus transistores a la vez. Por eso no existe la orden de leer una celda. Solo se puede *abrir una fila*, y al abrirla todos sus condensadores reparten su carga, cada uno con su línea de bit. Al final de esas líneas esperan los amplificadores, uno por columna, y toda la hilera junta es el <Define id="bufer-de-fila">búfer de fila</Define>. En cuanto han decidido, la fila entera está allí, ampliada, y se puede pedir la columna que se quiera.
 

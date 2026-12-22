@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Biblioteca } from '#aplicacion/libro/libro.ts';
 import type { Recurso } from '#dominio/catalogo/recurso.ts';
 import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
 import { indexarConexiones } from '#dominio/conexiones/conexiones.ts';
@@ -11,8 +12,9 @@ import {
   tamanoLegible,
 } from './paginas.ts';
 
-function bibliotecaDePrueba(obras: readonly Recurso[]) {
+function bibliotecaDePrueba(obras: readonly Recurso[], modo: Biblioteca['modo'] = 'completa') {
   return {
+    modo,
     recursos: new Map<IdRecurso, Recurso>(obras.map((una) => [una.id, una])),
     hipergrafo: hipergrafo({
       carpetas: [
@@ -255,6 +257,18 @@ describe('páginas de la biblioteca', () => {
     const pagina = prepararObra(suya, 'una');
     expect(pagina?.formato).toBe(nombre);
     expect(pagina?.enlaceLocal).toBe('/documentos/a.x');
+  });
+
+  it('solo enlaza el documento si se ha comprobado que está en esta máquina', () => {
+    const archivo = { ruta: 'a.pdf', sha256: 'c'.repeat(64), bytes: 2048, formato: 'pdf', paginas: 7 };
+    const obras = [obra({ id: 'una', archivo })];
+    const conBiblioteca = prepararObra(bibliotecaDePrueba(obras, 'completa'), 'una');
+    const sinBiblioteca = prepararObra(bibliotecaDePrueba(obras, 'instantanea'), 'una');
+    expect(conBiblioteca?.enlaceLocal).toBe('/documentos/a.pdf');
+    // Lo que se sabe del documento se sigue contando: lo dice el catálogo.
+    expect(sinBiblioteca).toEqual({ ...conBiblioteca, enlaceLocal: null });
+    expect(sinBiblioteca?.formato).toBe('PDF');
+    expect(sinBiblioteca?.paginas).toBe(7);
   });
 
   it('cada sitio del libro que cita la obra sale una vez, y solo si la cita', () => {

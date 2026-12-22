@@ -1,0 +1,67 @@
+{
+  "id": "pedir-y-devolver-memoria/dos-veces",
+  "titulo": "Dos dueños y dos llamadas a `free`",
+  "archivos": [
+    "dos-veces.c",
+    "con-otro-en-medio.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "glibc se da cuenta y para el programa",
+      "orden": "gcc -std=c23 dos-veces.c -o dos-veces && ./dos-veces",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que sale con `-Wall`",
+      "orden": "gcc -std=c23 -Wall -c dos-veces.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wuse-after-free]"
+      }
+    },
+    {
+      "id": "en-medio",
+      "titulo": "Con una petición entre los dos `free`",
+      "orden": "gcc -std=c23 -w con-otro-en-medio.c -o con-otro-en-medio && ./con-otro-en-medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puntos: 3, vidas: 3"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 -w con-otro-en-medio.c -o con-otro-en-medio",
+    "programa": "./con-otro-en-medio",
+    "comentarios": [
+      {
+        "en": "free(a);",
+        "texto": "`a` y `b` guardan la misma dirección. Después de esta línea no vale ninguna de las dos.",
+        "archivo": "con-otro-en-medio.c"
+      },
+      {
+        "en": "int *puntos = malloc(",
+        "texto": "glibc tiene a mano el trozo que se acaba de liberar, y es el que va a dar.",
+        "archivo": "con-otro-en-medio.c"
+      },
+      {
+        "en": "free(b);",
+        "texto": "Con la dirección vieja de `b` se va a liberar el trozo que ahora es de `puntos`.",
+        "archivo": "con-otro-en-medio.c"
+      },
+      {
+        "en": "int *vidas = malloc(",
+        "texto": "El mismo trozo va a salir por segunda vez.",
+        "archivo": "con-otro-en-medio.c"
+      }
+    ]
+  }
+}

@@ -355,8 +355,7 @@ const leerUnPrograma = planificar({
 const loIndecidible = planificar({
   id: 'lo-indecidible',
   titulo: 'Lo que ninguna máquina puede decidir',
-  pregunta:
-    '¿Por qué el compilador me avisa de una variable que «puede» usarse sin valor cuando no es así, y calla ante otra que sí lee basura?',
+  pregunta: '¿Puede un compilador avisarme siempre que use una variable sin valor, y solo entonces?',
   promesa:
     'Sabrás explicar qué es una máquina de Turing, por qué ningún programa puede decidir si otro termina y por qué, según el teorema de Rice, cualquier analizador que siempre acaba tiene que avisar de más o callar de más.',
   bloques: ['A'],
@@ -449,6 +448,10 @@ const loIndecidible = planificar({
     'erickson-2018-turing-machines',
     'erickson-2018-undecidable',
     '06-1969-hoare-axiomatic-basis-computer-programming',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '09-2026-jls27',
+    '04-paper-2015-stepanov-msan-2015',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
   lecturas: ['ref-rice-1953-recursively-enumerable', 'ref-sipser-2012-theory-computation'],
   hilos: ['mini-lenguaje'],
@@ -752,7 +755,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'nand-y-nor',
       compromiso:
-        'Cómo se construyen las puertas NAND y NOR con transistores CMOS y por qué la NAND es la más barata.',
+        'Cómo se construyen las puertas NAND y NOR con cuatro transistores CMOS, por qué los pMOS van arriba y los nMOS abajo, qué se estropea si se cambian de sitio y por qué una Y cuesta dos transistores más que una NAND.',
     },
     {
       id: 'universalidad',
@@ -772,7 +775,7 @@ const transistoresYPuertas = planificar({
     {
       id: 'ley-de-moore',
       compromiso:
-        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, y cuántos tienen los chips de los últimos años.',
+        'Qué observó Moore sobre cuántos transistores caben en un chip, con sus palabras tal como las cita Intel, cada cuánto se duplicaron de verdad según la tabla del propio manual y cuántos tienen los chips de los últimos años.',
     },
   ],
   prerrequisitos: ['enteros'],
@@ -797,6 +800,8 @@ const transistoresYPuertas = planificar({
     'shannon-1948-mathematical-theory-communication',
     'intel-2026-sdm-vol1',
     '02-bakhvalov-2024-perf-book-2ed',
+    '17-2025-eijkhout-intro-hpc-vol1',
+    '17-2025-nvidia-rtx-blackwell-whitepaper',
   ],
 });
 
@@ -1003,7 +1008,7 @@ const programaAlmacenado = planificar({
     {
       id: 'programar-era-cablear',
       compromiso:
-        'Qué problema tenían en 1945 en la Moore School, donde cambiar de cálculo obligaba a recablear la máquina, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de 1945.',
+        'Cómo se le daban las órdenes a una máquina de calcular en 1945, en tarjetas, en cinta o cableadas en paneles, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de aquel año.',
     },
     {
       id: 'memoria-y-direccion',
@@ -1043,7 +1048,7 @@ const programaAlmacenado = planificar({
     {
       id: 'codigo-que-se-modifica',
       compromiso:
-        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer vectores antes de que existieran los registros índice y cómo lo impide hoy el sistema operativo por defecto, comprobado en el anfitrión.',
+        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer una lista antes de que existieran los registros índice, cómo lo impide hoy el sistema operativo por defecto y cómo se le pide que lo permita, comprobado en el anfitrión.',
     },
     {
       id: 'cuello-de-botella',
@@ -1083,10 +1088,19 @@ const programaAlmacenado = planificar({
     'von-neumann-1945-edvac',
     'bartlett-2004-programming-ground-up',
     '05-1978-backus-liberated-from-von-neumann-style',
-    'cmu-15213-2015-05-machine-basics',
     'dive-into-systems-2020-c5-cpu',
+    '05-2005-wirth-good-ideas-through-the-looking-glass',
+    'lee-seshia-2025-embedded-systems-2ed',
+    'arm-2010-cortex-m4-dgug',
+    'amd-2023-sog-zen4-57647',
+    'intel-2025-sdm-vol2a',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2025-man-man2_mprotect',
+    '05-2003-aycock-brief-history-of-jit',
+    'turing-1936-computable-numbers',
+    '04-especificacion-2024-wg14-c23-n3220',
   ],
-  lecturas: ['carter-2019-pc-assembly-language'],
+  lecturas: ['cmu-15213-2015-05-machine-basics', 'carter-2019-pc-assembly-language'],
 });
 
 const comaFlotante = planificar({
@@ -1357,7 +1371,7 @@ const bytesYTexto = planificar({
     {
       id: 'secuencias-invalidas',
       compromiso:
-        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `C0 80`, y qué problemas trae aceptarlas.',
+        'Qué son las secuencias UTF-8 inválidas, como la forma demasiado larga `c0 ae`, y qué problemas trae aceptarlas.',
     },
     {
       id: 'longitud-y-normalizacion',
@@ -1409,6 +1423,13 @@ const bytesYTexto = planificar({
     'pike-thompson-1993-utf8-plan9',
     'pike-2003-utf8-history',
     'yergeau-2003-rfc3629-utf8',
+    'carter-2019-pc-assembly-language',
+    '05-1975-ritchie-c-reference-manual',
+    'slotin-2022-alg-07_alignment',
+    '09-2026-jls27',
+    '09-2017-jep-254-compact-strings',
+    '16_esp_2026_protobuf_binary_wire_encoding',
+    '06-2026-gcc-using-gnu-compiler-collection',
   ],
 });
 
@@ -3233,7 +3254,7 @@ const interrupciones = planificar({
     {
       id: 'sumas-que-desaparecen',
       compromiso:
-        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, de 3028 sumas que hizo el manejador sobre una variable compartida solo sobrevivió una, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
+        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, desaparecen más de nueve de cada diez sumas que hace el manejador sobre una variable compartida, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
     },
     {
       id: 'sondeo-o-aviso',
@@ -3273,7 +3294,7 @@ const interrupciones = planificar({
     {
       id: 'seccion-critica',
       compromiso:
-        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en 20 millones de vueltas.',
+        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en dos millones de vueltas.',
     },
     {
       id: 'compartir-datos-con-un-manejador',
@@ -3437,7 +3458,7 @@ const tiempoReal = planificar({
     {
       id: 'pathfinder',
       compromiso:
-        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, perdiendo datos cada vez.',
+        'Qué le pasó a la Mars Pathfinder en julio de 1997: aterrizó sin problemas y a los pocos días su ordenador empezó a reiniciarse solo, y cada vez se quedaba sin hacer lo que faltaba de ese día.',
     },
     {
       id: 'que-es-tiempo-real',
@@ -3482,7 +3503,7 @@ const tiempoReal = planificar({
     {
       id: 'inversion-de-prioridades',
       compromiso:
-        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y una de media que no deja correr a la baja, hasta que el perro guardián reinicia todo.',
+        'Qué es la inversión de prioridades, paso a paso con el caso de la Pathfinder: una tarea de baja prioridad con un mutex, una de alta que lo espera y unas de media que no dejan correr a la baja, hasta que la tarea que vigila el bus da el ciclo por perdido y reinicia el ordenador.',
     },
     {
       id: 'herencia-y-techo',
@@ -3502,7 +3523,7 @@ const tiempoReal = planificar({
     {
       id: 'linux-no-acota',
       compromiso:
-        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 58 µs de retraso en la mediana y con 4,8 ms en el peor de 10 000 intentos.',
+        'Por qué un sistema operativo de propósito general no acota sus retrasos: en el anfitrión, un programa que pide despertar cada milisegundo llega con 82 µs de retraso en la mediana y con 6,9 ms en el peor de 10 000 intentos.',
     },
   ],
   prerrequisitos: ['rtos-por-dentro'],

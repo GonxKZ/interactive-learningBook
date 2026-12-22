@@ -261,7 +261,7 @@ Un algoritmo de Θ(n) pasos acaba ganando a uno de Θ(n²) cuando `n` es bastant
 
 En la tabla de las ordenaciones había tres columnas para el mismo algoritmo y la misma `n`. Con 32 000 números, la inserción hacía 31 999 comparaciones si ya estaban en orden, 256 millones si venían al azar y 512 si venían al revés. Decir «la inserción cuesta tanto» no basta. Hay que decir con qué entrada.
 
-De todas las listas de tamaño `n`, la que más cuesta es el <Define id="caso-peor">peor caso</Define>. Para la inserción es la que viene al revés. Es el que se da cuando no se dice otra cosa, porque vale como promesa: venga la lista como venga, con 32 000 números no pasará de 512 millones. La lista en orden es el mejor caso, y solo importa si sabes que te va a tocar. A veces pasa. Si estaba ordenada y solo han cambiado de sitio dos o tres números, volver a ordenarla son Θ(n) comparaciones.
+De todas las listas de tamaño `n`, la que más cuesta es el <Define id="caso-peor">peor caso</Define>. Para la inserción es la que viene al revés. Es el que se da cuando no se dice otra cosa, porque vale como promesa: venga la lista como venga, con 32 000 números no pasará de 512 millones. La lista en orden es el mejor caso, y solo importa si sabes que te va a tocar. A veces pasa. Si estaba ordenada y solo han cambiado de sitio dos o tres números, volver a ordenarla son Θ(n) comparaciones.
 
 La columna de en medio es de otra clase. Una lista barajada es una entre muchísimas, y lo que se quiere saber es el promedio de todas. A eso se le llama <Define id="caso-medio">caso medio</Define>, y antes de calcularlo hay que decidir cada cuánto sale cada entrada. Aquí hemos dado por hecho que cualquier orden es igual de probable.
 
@@ -327,7 +327,7 @@ Aquí hay una trampa en la que cae mucha gente. ¿Qué tamaño tiene la entrada 
 
 El tope hace falta para algo más, que es poder cambiar de máquina sin que la cuenta pierda su sentido. En una <T id="maquina-de-turing">máquina de Turing</T>, para ir de la casilla 3 a la 3 millones hay que pasar por todas las que hay en medio. Aun así, el salto de una a otra tiene un límite. Lo que un algoritmo hace en `T(n)` pasos con celdas de `w` cifras se puede hacer en O(T(n)⁴) en una máquina de Turing de una sola cinta <F id="erickson-algorithms-2019" en="p. 384 y nota 6" />. Uno de `n²` pasos pasaría a ser, como mucho, de `n⁸`, que es muchísimo peor y sigue sin ser `2ⁿ`.
 
-Con celdas sin tope no habría ese límite. Empieza por 2 y multiplícalo por sí mismo, haz lo mismo con lo que salga y sigue así hasta veinte veces. Son veinte pasos. Cada uno dobla las cifras, y al final queda un número de 1 048 577 cifras binarias que la máquina de Turing tendría que escribir una a una. Con el tope puesto, entre las potencias de `n` y las exponenciales hay una frontera que no se cruza por pasar de una de estas máquinas a la otra, y dentro de poco hará falta.
+Con celdas sin tope no habría ese límite. Empieza por 2 y multiplícalo por sí mismo, haz lo mismo con lo que salga y sigue así hasta veinte veces. Son veinte pasos. Cada uno dobla las cifras, y al final queda un número de 1 048 577 cifras binarias que la máquina de Turing tendría que escribir una a una. Con el tope puesto, entre las potencias de `n` y las exponenciales hay una frontera que no se cruza por pasar de una de estas máquinas a la otra, y dentro de poco hará falta.
 
 ## Los mismos números en otro orden
 
@@ -573,11 +573,11 @@ Dos partículas que están lejos no pueden chocar en esta imagen. ¿Cómo evitas
 
 Son 10 000 · 9999 / 2, casi 50 millones de parejas por imagen y 3000 millones por segundo. A mil millones de pasos por segundo, y aunque cada pareja costara uno, no llega.
 
-Una idea que funciona es dividir la caja en casillas cuadradas, tan anchas como la distancia máxima a la que dos partículas se tocan. En cada imagen se apunta en qué casilla está cada una, que son `n` pasos. Luego cada partícula se compara solo con las de su casilla y las ocho de alrededor. Si en cada casilla hay unas `k`, son unas `9 · k · n` comparaciones. Con una por casilla, que ya es una caja bastante llena, salen 90 000 por imagen y 5,4 millones por segundo.
+Una idea que funciona es dividir la caja en casillas cuadradas, tan anchas como la distancia máxima a la que dos partículas se tocan. En cada imagen se apunta en qué casilla está cada una, que son `n` pasos. Luego cada partícula se compara solo con las de su casilla y las ocho de alrededor. Si en cada casilla hay unas `k`, son unas `9 · k · n` comparaciones. Con una por casilla, que ya es una caja bastante llena, salen 90 000 por imagen y 5,4 millones por segundo.
 
 Fíjate en lo que se ha supuesto, que `k` es pequeño. Si las partículas son todas iguales y no se meten unas en otras, lo es siempre. El ancho de la casilla es la distancia a la que dos se tocan, y ninguna pareja puede tener los centros más cerca que eso. En un cuadrado de ese lado caben cuatro como mucho, uno en cada esquina. Aunque se amontonen todas en un rincón, el coste es Θ(n).
 
-Deja de servir cuando los tamaños son muy distintos. Una partícula de radio 50 entre otras de radio 0,5 obliga a hacer casillas de 50,5 de ancho, y en cada una caben más de dos mil de las pequeñas. Si se juntan, las 10 000 pueden estar en las nueve casillas que mira cada una, y se vuelve a comparar cada una con todas. El peor caso depende de qué entradas pueden darse de verdad, y para saberlo hay que conocer lo que se simula. Una salida es tratar las grandes aparte.
+Deja de servir cuando los tamaños son muy distintos. Una partícula de radio 50 entre otras de radio 0,5 obliga a hacer casillas de 50,5 de ancho, y en cada una caben más de dos mil de las pequeñas. Si se juntan, las 10 000 pueden estar en las nueve casillas que mira cada una, y se vuelve a comparar cada una con todas. El peor caso depende de qué entradas pueden darse de verdad, y para saberlo hay que conocer lo que se simula. Una salida es tratar las grandes aparte.
 
 </Solucion>
 

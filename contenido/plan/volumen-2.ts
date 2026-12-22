@@ -1435,6 +1435,7 @@ const medirLaMemoria = planificar({
     '03-especificacion-2025-kdoc-mm_numa',
     '03-especificacion-2025-kdoc-admin_mm_numa_policy',
     '03-especificacion-2025-kdoc-mm_physical_memory',
+    'drepper-2007-memory',
   ],
   lecturas: ['03-ref-2020-gregg-systems-performance-2e'],
 });

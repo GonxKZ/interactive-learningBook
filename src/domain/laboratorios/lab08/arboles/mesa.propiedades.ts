@@ -6,7 +6,7 @@ import type { AccionDelArbol } from './tipos.ts';
 
 const operacion: fc.Arbitrary<Operacion> = fc.record({
   tipo: fc.constantFrom('poner' as const, 'buscar' as const, 'quitar' as const, 'recorrer' as const),
-  clave: fc.oneof(fc.integer({ min: 0, max: 99 }), fc.constantFrom(-1, 0.5, 2 ** 31, 445, 1000)),
+  clave: fc.oneof(fc.integer({ min: 0, max: 99 }), fc.constantFrom(-1, 0.5, 2 ** 31, 437, 1000)),
 });
 
 const accion: fc.Arbitrary<AccionDelArbol> = fc.oneof(

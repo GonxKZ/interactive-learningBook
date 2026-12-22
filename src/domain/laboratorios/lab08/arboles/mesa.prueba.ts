@@ -9,8 +9,14 @@ import {
   idsQueSobran,
 } from '../comun/_pruebas/guion.ts';
 import { probarDeUnaVez } from '../comun/_pruebas/deUnaVez.ts';
+import { mezclar } from '../comun/celdas.ts';
+import { lineasTocadas } from '../comun/memoria.ts';
 import { ensayos } from './_pruebas/ensayos.ts';
+import { estructura } from './estructura.ts';
 import { mesaDeArboles } from './mesa.ts';
+import { LINEA } from './modelo.ts';
+import { planear } from './planes.ts';
+import type { Configuracion, Escena } from './tipos.ts';
 
 describe('lo que se lee en la mesa', () => {
   it('es lo que dice su guion', async () => {
@@ -81,4 +87,65 @@ it('un árbol envejecido da los mismos saltos y toca las mismas líneas que uno 
   expect(nuevo?.lineas).toEqual(viejo?.lineas);
   expect(nuevo?.cuentas?.saltos).toBe(viejo?.cuentas?.saltos);
   expect(nuevo?.cuentas?.saltos).toBe(2 * 31);
+});
+
+/** Las líneas y los saltos de unas búsquedas, de media. Cada una por su cuenta, con la caché vacía. */
+function deMedia(configuracion: Configuracion, claves: readonly number[]): readonly [number, number] {
+  const { datos } = estructura.montar(configuracion);
+  const accesos = claves.map((clave) =>
+    planear(datos, { tipo: 'buscar', clave }).pasos.flatMap((paso) => paso.accesos),
+  );
+  const entre = (total: number): number => total / claves.length;
+  return [
+    entre(accesos.reduce((suma, suyos) => suma + lineasTocadas(suyos, LINEA).length, 0)),
+    entre(accesos.flat().filter(({ salto }) => salto).length),
+  ];
+}
+const revolver = (claves: readonly number[], mezcla: number): readonly number[] =>
+  [...claves].sort((una, otra) => mezclar(una * 64 + mezcla) - mezclar(otra * 64 + mezcla));
+const laEscena = (id: string): Escena => {
+  const escena = mesaDeArboles.escenarios.find((una) => una.id === id);
+  if (escena === undefined) throw new Error(`No hay ninguna escena «${id}».`);
+  return escena;
+};
+
+describe('lo que concluyen las escenas vale para algo más que sus claves', () => {
+  it.each(['veinte-preguntas', 'lo-mismo-con-menos-saltos', 'arbol-b-frente-a-binario'])(
+    'en «%s» las búsquedas cuestan lo que la media',
+    (id) => {
+      const { configuracion, comparar } = laEscena(id);
+      for (const una of [configuracion, comparar?.configuracion ?? configuracion]) {
+        const [lineas, saltos] = deMedia(
+          una,
+          una.programa.map(({ clave }) => clave),
+        );
+        const [deTodas, saltosDeTodas] = deMedia(una, una.inicial);
+        expect(Math.abs(lineas - deTodas)).toBeLessThan(0.3);
+        expect(Math.abs(saltos - saltosDeTodas)).toBeLessThan(0.3);
+      }
+    },
+  );
+
+  it('con mil claves, el B-tree de nodos de 512 bytes toca más líneas que el de 64', () => {
+    const { configuracion, comparar } = laEscena('arbol-b-frente-a-binario');
+    const mil = laEscena('veinte-preguntas').configuracion.inicial;
+    for (const inicial of [mil, revolver(mil, 1), revolver(mil, 2), revolver(mil, 3)]) {
+      const [pequeno] = deMedia({ ...configuracion, inicial }, mil);
+      const [grande] = deMedia({ ...(comparar?.configuracion ?? configuracion), inicial }, mil);
+      expect(grande).toBeGreaterThan(pequeno);
+    }
+  });
+
+  it('con las claves revueltas, un árbol recién hecho falla como el envejecido', () => {
+    const { motor } = mesaDeArboles;
+    const { configuracion, comparar } = laEscena('recien-hecho-y-envejecido');
+    const fallos = (una: Configuracion): number =>
+      motor.reducir(motor.iniciar(una), { tipo: 'terminar' }).estado.medida.fallos;
+    const envejecido = fallos(comparar?.configuracion ?? configuracion);
+    expect(fallos(configuracion)).toBeLessThan(0.7 * envejecido);
+    for (let mezcla = 1; mezcla <= 8; mezcla += 1) {
+      const revuelto = fallos({ ...configuracion, inicial: revolver(configuracion.inicial, mezcla) });
+      expect(Math.abs(revuelto / envejecido - 1)).toBeLessThan(0.15);
+    }
+  });
 });

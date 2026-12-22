@@ -12,8 +12,6 @@ import { revisarRecorrido } from '#aplicacion/laboratorio/revision.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Accion } from '../marcha.ts';
 
-const OPERACIONES_DE_UNA_ESCENA = 40;
-
 export function probarDeUnaVez<Configuracion, Estado, Operacion, Suceso>(
   mesa: Mesa<Configuracion, Estado, Accion<Operacion>, Suceso>,
   otras: readonly NoInfer<Operacion>[],
@@ -26,11 +24,22 @@ export function probarDeUnaVez<Configuracion, Estado, Operacion, Suceso>(
         acciones.map((accion) => ({ tipo: 'propia', accion })),
       ),
     );
-  const historias = mesa.escenarios.flatMap((escena) => historiasDe(escena)).map((_, orden) => orden);
+  const { motor } = mesa;
+  /** Cuántas veces hay que terminar la operación en curso hasta que no queda ninguna. */
+  const operacionesDe = (configuracion: Configuracion): number => {
+    let estado = motor.iniciar(configuracion);
+    let hechas = 0;
+    for (; motor.siguiente(estado) !== null; hechas += 1)
+      ({ estado } = motor.reducir(estado, { tipo: 'terminar' }));
+    return hechas;
+  };
+  const historias = mesa.escenarios
+    .flatMap((escena) => historiasDe(escena))
+    .map(({ escenario }, orden) => [orden, operacionesDe(escenario.configuracion)] as const);
 
   describe('las operaciones hechas de una vez', () => {
-    it.each(historias)('las de la historia %i se cuentan bien', (historia) => {
-      const todas = Array.from({ length: OPERACIONES_DE_UNA_ESCENA }, () => ({ tipo: 'terminar' }) as const);
+    it.each(historias)('las de la historia %i, que son %i, se cuentan bien', (historia, cuantas) => {
+      const todas = Array.from({ length: cuantas }, () => ({ tipo: 'terminar' }) as const);
       expect(seguir(todas, historia)).toBe('');
     });
 

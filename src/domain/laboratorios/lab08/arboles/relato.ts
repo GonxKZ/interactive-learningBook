@@ -232,12 +232,12 @@ function contarDelOrdenado(hecho: De<'mira-medio' | 'crece' | 'corre'>): Narraci
     case 'mira-medio': {
       const { clave, orden, suya, desde, hasta } = hecho;
       const quedan = hasta - desde;
+      const van =
+        quedan === 0
+          ? 'No queda ninguna por descartar.'
+          : `${quedan === 1 ? 'Queda' : 'Quedan'} ${cuantas(quedan, 'casilla', 'casillas')} por descartar.`;
       return {
-        texto:
-          `En la casilla ${orden} está ${la(suya)}, que ${suya < clave ? 'es menor' : 'no es menor'} que ${la(clave)}. ` +
-          (quedan === 0
-            ? 'No queda ninguna por descartar.'
-            : `${quedan === 1 ? 'Queda' : 'Quedan'} ${cuantas(quedan, 'casilla', 'casillas')} por descartar.`),
+        texto: `En la casilla ${orden} está ${la(suya)}, que ${suya < clave ? 'es menor' : 'no es menor'} que ${la(clave)}. ${van}`,
         piezas: [casilla(orden)],
       };
     }

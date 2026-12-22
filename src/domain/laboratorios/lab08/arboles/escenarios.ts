@@ -70,11 +70,11 @@ const veintePreguntas: Escena = {
   id: 'veinte-preguntas',
   titulo: 'Una clave entre mil',
   invitacion:
-    'Las mismas mil claves en un árbol rojinegro y en un array ordenado. Busca la 737 en los dos y mira cuántas se quedan sin mirar.',
-  configuracion: { ...ROJINEGRO, inicial: MIL, programa: buscar(737) },
+    'Las mismas mil claves en un árbol rojinegro y en un array ordenado. Busca la 735 en los dos y mira cuántas se quedan sin mirar.',
+  configuracion: { ...ROJINEGRO, inicial: MIL, programa: buscar(735) },
   comparar: {
     rotulos: ['Árbol rojinegro', 'Array ordenado'],
-    configuracion: { ...ORDENADO, inicial: MIL, programa: buscar(737) },
+    configuracion: { ...ORDENADO, inicial: MIL, programa: buscar(735) },
   },
   horizonte: 16,
   fotogramas: [0, 2, 5, 9],
@@ -284,7 +284,8 @@ const pedirPrestado: Escena = {
 };
 
 const QUINIENTAS = barajadas(500);
-const CUATRO = buscar(61, 187, 302, 445);
+/** Cuatro búsquedas que en los cuatro árboles cuestan lo que la media de las quinientas. */
+const CUATRO = buscar(117, 437, 149, 200);
 
 const loMismoConMenosSaltos: Escena = {
   id: 'lo-mismo-con-menos-saltos',
@@ -311,7 +312,7 @@ const loMismoConMenosSaltos: Escena = {
     explicacion: ([rojinegro, b]) =>
       `En las cuatro búsquedas el B-tree hace ${sumar(b, 'comparaciones')} comparaciones frente a ${sumar(rojinegro, 'comparaciones')}, y ${sumar(b, 'saltos')} saltos frente a ${sumar(rojinegro, 'saltos')}. ` +
       `Toca ${sumar(b, 'lineas')} líneas y el rojinegro, ${sumar(rojinegro, 'lineas')}. ` +
-      'Las claves de un nodo están juntas y se comparan sin esperar a nadie. Cada salto, en cambio, obliga a esperar a que llegue el nodo para saber cuál es el siguiente.',
+      'Dentro de un nodo mira las claves de una en una, y por eso compara más. Pero están juntas y no hay que esperar a nadie. Cada salto, en cambio, obliga a esperar a que llegue el nodo para saber cuál es el siguiente.',
   },
 };
 
@@ -334,7 +335,7 @@ const arbolBFrenteABinario: Escena = {
     correcta: ([pequeno, grande]) => compara(sumar(pequeno, 'lineas'), sumar(grande, 'lineas')),
     explicacion: ([pequeno, grande]) =>
       `Con nodos de 64 bytes tocan ${sumar(pequeno, 'lineas')} líneas y dan ${sumar(pequeno, 'saltos')} saltos; con los de 512, ${sumar(grande, 'lineas')} y ${sumar(grande, 'saltos')}. ` +
-      'Un nodo grande baja el árbol, pero recorrerlo por dentro también cuesta líneas.',
+      'Un nodo grande baja el árbol, pero recorrerlo por dentro también cuesta líneas. Quién gana depende de cuántas claves haya: con mil, al de nodos de 512 bytes le hace falta otro piso y toca más líneas que el de 64.',
   },
 };
 
@@ -351,7 +352,7 @@ const recienHechoYEnvejecido: Escena = {
   id: 'recien-hecho-y-envejecido',
   titulo: 'Un árbol recién hecho y uno con historia',
   invitacion:
-    'Dos árboles con las mismas claves. En el segundo se han ido quitando y volviendo a poner, de una en una. Recórrelos en orden, con una caché de solo ocho líneas, y compara los fallos.',
+    'Dos árboles con las mismas claves, que entraron de menor a mayor. En el segundo, después, se han ido quitando y volviendo a poner de una en una. Recórrelos en orden, con una caché de solo ocho líneas, y compara los fallos.',
   configuracion: RECIEN_HECHO,
   comparar: {
     rotulos: ['Recién hecho', 'Envejecido'],
@@ -370,7 +371,8 @@ const recienHechoYEnvejecido: Escena = {
     explicacion: ([nuevo, viejo]) =>
       `El recién hecho falla ${numeroEscrito(sumar(nuevo, 'fallos'))} veces y el envejecido, ${numeroEscrito(sumar(viejo, 'fallos'))}. ` +
       `Los saltos son los mismos, ${sumar(nuevo, 'saltos')}, y las líneas también, ${sumar(nuevo, 'lineas')}: solo cambia el orden en que hacen falta. ` +
-      'Al hacerlo de una vez, el asignador dio a cada clave el sitio que seguía al de la anterior, y las que se leen seguidas son vecinas. Después cada clave fue al hueco que acababa de dejar otra. Cuando toca volver a una línea, la caché ya la ha soltado.',
+      'Como las claves entraron en orden, el asignador dio a cada una el sitio que seguía al de la anterior, y las que se leen seguidas son vecinas. Al quitarlas y ponerlas, cada una fue al hueco que acababa de dejar otra, y cuando toca volver a una línea la caché ya la ha soltado. ' +
+      'Ser nuevo no basta: si las claves llegan revueltas, un árbol recién hecho falla más o menos lo mismo que el envejecido.',
   },
 };
 

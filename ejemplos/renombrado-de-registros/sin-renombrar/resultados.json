@@ -1,0 +1,32 @@
+{
+  "id": "renombrado-de-registros/sin-renombrar",
+  "huella": "b9ae005cb2b4d88883a33bcbe108e534c41a9647c9df6aff84b1b0c8bb9b2138",
+  "huellas": {
+    "manifiesto": "4042159942c426211fcbb2f8a709ee9bdbec3fccf812cc6b9bfcd98a7a4c7543",
+    "archivos": [
+      {
+        "nombre": "encadenado.s",
+        "huella": "59fec8d9ff7fefafe32fb316043f68753f643683dcc5d58c5a8b2ce71036ab2d"
+      },
+      {
+        "nombre": "desde-cero.s",
+        "huella": "27a8bce683d83d910b941c5cbf374510b47346bf868e33ea64efeba8760c0ec3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:28:22.133Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "simular",
+      "orden": "for b in encadenado desde-cero; do echo \"$b: $(llvm-mca --mtriple=aarch64 --mcpu=cortex-a55 --iterations=1000 $b.s | grep 'Total Cycles')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "encadenado: Total Cycles:      12002\ndesde-cero: Total Cycles:      12004\n",
+      "errores": ""
+    }
+  ]
+}

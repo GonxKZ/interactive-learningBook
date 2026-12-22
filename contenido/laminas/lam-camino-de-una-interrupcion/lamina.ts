@@ -460,7 +460,7 @@ const lamina: Lamina = {
         { pieza: 'pendiente', texto: 'En el NVIC se enciende el bit de la 37.' },
         { pieza: 'permiso-del-nvic', texto: 'Tiene permiso y no hay nadie más esperando.' },
         { pieza: 'primask', texto: 'Vale 0. La puerta está abierta.' },
-        { pieza: 'programa', texto: 'Acaba la instrucción que tenía entre manos y se para.' },
+        { pieza: 'programa', texto: 'Deja lo que estaba haciendo y se para.' },
         { pieza: 'marco', texto: 'El procesador deja ocho palabras en la pila.' },
         { pieza: 'casilla', texto: 'A la vez lee en la tabla la dirección del manejador.' },
         { pieza: 'exc-return', texto: 'En LR queda `0xFFFFFFF9`.' },

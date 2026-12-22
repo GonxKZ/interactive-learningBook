@@ -1,35 +1,35 @@
 instrucción  qué ocurre
-       2019      el bucle empieza a dibujar
-       2150  alguien pulsa el botón
-       2154    entra EXTI0 y deja una nota
-       2200  llega «a»
-       2201    entra USART1 y recoge la letra
-       2290  llega «b»
-       2291    entra USART1 y recoge la letra
-       2380  llega «c»
-       2381    entra USART1 y recoge la letra
-       2470  llega «d»
-       2471    entra USART1 y recoge la letra
-       2560  llega «e»
-       2561    entra USART1 y recoge la letra
-       2650  llega «f»
-       2651    entra USART1 y recoge la letra
-       2740  llega «g»
-       2741    entra USART1 y recoge la letra
-       2830  llega «h»
-       2831    entra USART1 y recoge la letra
-       2848      la cola está llena y se pierde
-       2920  llega «i»
-       2921    entra USART1 y recoge la letra
-       2938      la cola está llena y se pierde
-       3283      termina de dibujar
-       3295      el bucle enciende la luz
-       3307      el bucle manda «A»
-       3327      el bucle manda «B»
-       3347      el bucle manda «C»
-       3367      el bucle manda «D»
-       3387      el bucle manda «E»
-       3407      el bucle manda «F»
-       3427      el bucle manda «G»
+       2277      el bucle empieza a dibujar
+       2350  alguien pulsa el botón
+       2354    entra EXTI0 y deja una nota
+       2400  llega «a»
+       2401    entra USART1 y recoge la letra
+       2490  llega «b»
+       2491    entra USART1 y recoge la letra
+       2580  llega «c»
+       2581    entra USART1 y recoge la letra
+       2670  llega «d»
+       2671    entra USART1 y recoge la letra
+       2760  llega «e»
+       2761    entra USART1 y recoge la letra
+       2850  llega «f»
+       2851    entra USART1 y recoge la letra
+       2940  llega «g»
+       2941    entra USART1 y recoge la letra
+       3030  llega «h»
+       3031    entra USART1 y recoge la letra
+       3048      la cola está llena y se pierde
+       3120  llega «i»
+       3121    entra USART1 y recoge la letra
+       3138      la cola está llena y se pierde
+       3541      termina de dibujar
+       3553      el bucle enciende la luz
+       3565      el bucle manda «A»
+       3587      el bucle manda «B»
+       3609      el bucle manda «C»
+       3631      el bucle manda «D»
+       3653      el bucle manda «E»
+       3675      el bucle manda «F»
+       3697      el bucle manda «G»
 
 letras perdidas: 2

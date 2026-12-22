@@ -39,7 +39,7 @@ static void preparar(void) {
     GPIOC_CRH = 0x44444411;
     EXTI_RTSR |= 1u << 0;
     EXTI_IMR |= 1u << 0;                 // primer permiso: el periférico
-    USART1_CR1 |= RXNEIE;
+    USART1_CR1 |= RXNEIE;                // el puerto serie ya está encendido y a su velocidad
     NVIC_IPR[USART1] = 0x10;             // más urgente que el botón
     NVIC_IPR[EXTI0] = 0x20;
     NVIC_ISER0 = 1u << EXTI0;            // segundo permiso: el NVIC

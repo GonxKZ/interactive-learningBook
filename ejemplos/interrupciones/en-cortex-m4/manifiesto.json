@@ -7,21 +7,26 @@
     "superbucle.c",
     "registros.h",
     "fallo.c",
+    "dormir.c",
+    "dormir-protegido.c",
     "arranque.c",
     "enlazado.ld",
+    "trazar.py",
     "huellas.txt",
     "traza-contar.txt",
     "traza-protegido.txt",
     "traza-entrada.txt",
     "traza-desahogado.txt",
     "traza-ocupado.txt",
-    "traza-fallo.txt"
+    "traza-fallo.txt",
+    "traza-dormir.txt",
+    "traza-dormir-protegido.txt"
   ],
   "pasos": [
     {
       "id": "compilar",
       "titulo": "Compilar para Cortex-M4 y comprobar que son los binarios de las trazas",
-      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar.c arranque.c -o contar.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar-protegido.c arranque.c -o contar-protegido.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld superbucle.c arranque.c -o superbucle.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -g -fdebug-compilation-dir=. -O1 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld fallo.c arranque.c -o fallo.elf && sha256sum -c huellas.txt",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar.c arranque.c -o contar.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar-protegido.c arranque.c -o contar-protegido.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld superbucle.c arranque.c -o superbucle.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -g -fdebug-compilation-dir=. -O1 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld fallo.c arranque.c -o fallo.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir.c arranque.c -o dormir.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir-protegido.c arranque.c -o dormir-protegido.elf && sha256sum -c huellas.txt",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -114,6 +119,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "fallo.c:"
+        }
+      }
+    },
+    {
+      "id": "dormir",
+      "titulo": "Una letra que llega mientras el programa se va a dormir",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nunca"
+        }
+      }
+    },
+    {
+      "id": "dormir-protegido",
+      "titulo": "Lo mismo, cerrando antes de mirar",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir-protegido.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya dormido                a las 19"
         }
       }
     }

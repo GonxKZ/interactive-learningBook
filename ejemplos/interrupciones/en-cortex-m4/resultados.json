@@ -1,8 +1,8 @@
 {
   "id": "interrupciones/en-cortex-m4",
-  "huella": "b3d71b037f3249eb5dbba49e7228d99f9856920ec8c21ca535480adf793b01d1",
+  "huella": "2350967394a413e79e5782215580176cc30ad0f6355ac6a59c39377d0e2229ef",
   "huellas": {
-    "manifiesto": "5df440aa157f77ff7e2a9ebee047e9a7034e302a737f5bdc07ec661117e0d562",
+    "manifiesto": "4a5786ef4286976c409504671041c079ce5328e847e6f9a4ee183bdebabfdad0",
     "archivos": [
       {
         "nombre": "contar.c",
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "superbucle.c",
-        "huella": "46dc2ff0b18fa802bded013af04d5e9b4aff1bd2a00530cba998cd2489f0e848"
+        "huella": "0593d0980bf0007d7ac749d2aa6e2a909854e8bdf37369786e8ebf63ed3e5bd4"
       },
       {
         "nombre": "registros.h",
@@ -25,6 +25,14 @@
         "huella": "9e7337735cede5e049f916cd153d609abafdcf0335169ba127404f3aceb60268"
       },
       {
+        "nombre": "dormir.c",
+        "huella": "a5c16e61edfcfbd9a62d3a2ef4c8f4f49d7b5567755bf1bedf825dc8a00e2909"
+      },
+      {
+        "nombre": "dormir-protegido.c",
+        "huella": "7ef62222b55aac3f4eabfcd0ee5f5e658b2742142f9f71ffe5352e7acb1f1315"
+      },
+      {
         "nombre": "arranque.c",
         "huella": "2fe9f133aecfe23d075578d60ee9b181790c0ec21a8fe572d75655a46c00f3da"
       },
@@ -33,8 +41,12 @@
         "huella": "ed237f61ba2beb45da8c71f53e1ee7dae25af5570f631cf6d305b2db843e16c5"
       },
       {
+        "nombre": "trazar.py",
+        "huella": "93c44f4182248142d446d171b6f3f77d35f6572fe8e222ba6b87fa1f07ea026b"
+      },
+      {
         "nombre": "huellas.txt",
-        "huella": "8491a0cb2eef08806d024627c6558ec5cc89c2a8ffab25c08566a591ad755b3b"
+        "huella": "785625c52c05754ef5071e938944ccecf755602651b70177c363ae9a9b110568"
       },
       {
         "nombre": "traza-contar.txt",
@@ -50,19 +62,27 @@
       },
       {
         "nombre": "traza-desahogado.txt",
-        "huella": "98b5dd0d05be8cd6b3302b752780a8ef0080e3267f3fae571c161231191a6ee4"
+        "huella": "b2240838f9949288974dbfda597b83e60479aebbb90fba504c65be62ddcddca6"
       },
       {
         "nombre": "traza-ocupado.txt",
-        "huella": "6572401ded40650e752b2bd7c80a9bce69919d20be904330679d51a553d2bcf7"
+        "huella": "496005c74087aad72479d4c3103afae4cd161d55607994a0ee23ed4be99c6c7c"
       },
       {
         "nombre": "traza-fallo.txt",
         "huella": "4349c65e19c1cd2cbe36aa3ee020628d421e230823f4dcb941002065f171f644"
+      },
+      {
+        "nombre": "traza-dormir.txt",
+        "huella": "8fbafb1b53644128cd3edc59413922f0bfe48d3d9132213ed4a5fac92bf420b7"
+      },
+      {
+        "nombre": "traza-dormir-protegido.txt",
+        "huella": "2aa230eb263563e36c265bd4c544e82396be572de1ee0361d6612f29a91fffc3"
       }
     ]
   },
-  "ejecutado": "2026-12-22T06:50:47.886Z",
+  "ejecutado": "2026-12-22T09:49:16.970Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -72,10 +92,10 @@
   "pasos": [
     {
       "id": "compilar",
-      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar.c arranque.c -o contar.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar-protegido.c arranque.c -o contar-protegido.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld superbucle.c arranque.c -o superbucle.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -g -fdebug-compilation-dir=. -O1 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld fallo.c arranque.c -o fallo.elf && sha256sum -c huellas.txt",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar.c arranque.c -o contar.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld contar-protegido.c arranque.c -o contar-protegido.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld superbucle.c arranque.c -o superbucle.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -g -fdebug-compilation-dir=. -O1 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld fallo.c arranque.c -o fallo.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir.c arranque.c -o dormir.elf && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=soft -std=c23 -Wall -Wextra -O2 -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld dormir-protegido.c arranque.c -o dormir-protegido.elf && sha256sum -c huellas.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "contar.elf: OK\ncontar-protegido.elf: OK\nsuperbucle.elf: OK\nfallo.elf: OK\n",
+      "salida": "contar.elf: OK\ncontar-protegido.elf: OK\nsuperbucle.elf: OK\ndormir.elf: OK\ndormir-protegido.elf: OK\nfallo.elf: OK\n",
       "errores": ""
     },
     {
@@ -115,7 +135,7 @@
       "orden": "sha256sum -c --quiet huellas.txt && cat traza-desahogado.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "instrucción  qué ocurre\n        600  alguien pulsa el botón\n        604    entra EXTI0 y deja una nota\n        616      el bucle enciende la luz\n        700  llega «h»\n        701    entra USART1 y recoge la letra\n        735      el bucle manda «H»\n        760  llega «o»\n        761    entra USART1 y recoge la letra\n        796      el bucle manda «O»\n        820  llega «l»\n        821    entra USART1 y recoge la letra\n        852      el bucle manda «L»\n        880  llega «a»\n        881    entra USART1 y recoge la letra\n        913      el bucle manda «A»\n\nletras perdidas: 0\n",
+      "salida": "instrucción  qué ocurre\n        600  alguien pulsa el botón\n        604    entra EXTI0 y deja una nota\n        616      el bucle enciende la luz\n        700  llega «h»\n        701    entra USART1 y recoge la letra\n        731      el bucle manda «H»\n        760  llega «o»\n        761    entra USART1 y recoge la letra\n        798      el bucle manda «O»\n        820  llega «l»\n        821    entra USART1 y recoge la letra\n        852      el bucle manda «L»\n        880  llega «a»\n        881    entra USART1 y recoge la letra\n        919      el bucle manda «A»\n\nletras perdidas: 0\n",
       "errores": ""
     },
     {
@@ -123,7 +143,7 @@
       "orden": "sha256sum -c --quiet huellas.txt && cat traza-ocupado.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "instrucción  qué ocurre\n       2019      el bucle empieza a dibujar\n       2150  alguien pulsa el botón\n       2154    entra EXTI0 y deja una nota\n       2200  llega «a»\n       2201    entra USART1 y recoge la letra\n       2290  llega «b»\n       2291    entra USART1 y recoge la letra\n       2380  llega «c»\n       2381    entra USART1 y recoge la letra\n       2470  llega «d»\n       2471    entra USART1 y recoge la letra\n       2560  llega «e»\n       2561    entra USART1 y recoge la letra\n       2650  llega «f»\n       2651    entra USART1 y recoge la letra\n       2740  llega «g»\n       2741    entra USART1 y recoge la letra\n       2830  llega «h»\n       2831    entra USART1 y recoge la letra\n       2848      la cola está llena y se pierde\n       2920  llega «i»\n       2921    entra USART1 y recoge la letra\n       2938      la cola está llena y se pierde\n       3283      termina de dibujar\n       3295      el bucle enciende la luz\n       3307      el bucle manda «A»\n       3327      el bucle manda «B»\n       3347      el bucle manda «C»\n       3367      el bucle manda «D»\n       3387      el bucle manda «E»\n       3407      el bucle manda «F»\n       3427      el bucle manda «G»\n\nletras perdidas: 2\n",
+      "salida": "instrucción  qué ocurre\n       2277      el bucle empieza a dibujar\n       2350  alguien pulsa el botón\n       2354    entra EXTI0 y deja una nota\n       2400  llega «a»\n       2401    entra USART1 y recoge la letra\n       2490  llega «b»\n       2491    entra USART1 y recoge la letra\n       2580  llega «c»\n       2581    entra USART1 y recoge la letra\n       2670  llega «d»\n       2671    entra USART1 y recoge la letra\n       2760  llega «e»\n       2761    entra USART1 y recoge la letra\n       2850  llega «f»\n       2851    entra USART1 y recoge la letra\n       2940  llega «g»\n       2941    entra USART1 y recoge la letra\n       3030  llega «h»\n       3031    entra USART1 y recoge la letra\n       3048      la cola está llena y se pierde\n       3120  llega «i»\n       3121    entra USART1 y recoge la letra\n       3138      la cola está llena y se pierde\n       3541      termina de dibujar\n       3553      el bucle enciende la luz\n       3565      el bucle manda «A»\n       3587      el bucle manda «B»\n       3609      el bucle manda «C»\n       3631      el bucle manda «D»\n       3653      el bucle manda «E»\n       3675      el bucle manda «F»\n       3697      el bucle manda «G»\n\nletras perdidas: 2\n",
       "errores": ""
     },
     {
@@ -140,6 +160,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "main\nfallo.c:33\n",
+      "errores": ""
+    },
+    {
+      "id": "dormir",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la letra llega antes de   la respuesta sale\nmovw r0, #1               a las 27 instrucciones\nmovw r2, #0               a las 26 instrucciones\nmovw r3, #0x3804          a las 25 instrucciones\nmovt r0, #0x2000          a las 24 instrucciones\nmov.w ip, #0              a las 23 instrucciones\nmovt r2, #0x2000          a las 22 instrucciones\nmovt r3, #0x4001          a las 21 instrucciones\nldrb r1, [r0]             a las 20 instrucciones\ncbnz r1, #0x800012a       nunca: se ha dormido con la letra dentro\nwfi                       nunca: se ha dormido con la letra dentro\nya dormido                a las 18 instrucciones\n",
+      "errores": ""
+    },
+    {
+      "id": "dormir-protegido",
+      "orden": "sha256sum -c --quiet huellas.txt && cat traza-dormir-protegido.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la letra llega antes de   la respuesta sale\nmovw r0, #1               a las 29 instrucciones\nmovw r2, #0               a las 28 instrucciones\nmovw r3, #0x3804          a las 27 instrucciones\nmovt r0, #0x2000          a las 26 instrucciones\nmov.w ip, #0              a las 25 instrucciones\nmovt r2, #0x2000          a las 24 instrucciones\nmovt r3, #0x4001          a las 23 instrucciones\ncpsid i                   a las 22 instrucciones\nldrb r1, [r0]             a las 22 instrucciones\ncbnz r1, #0x800012c       a las 21 instrucciones\nwfi                       a las 20 instrucciones\nya dormido                a las 19 instrucciones\n",
       "errores": ""
     }
   ]

@@ -40,7 +40,7 @@ const ecuacion: Ecuacion = {
       nombre: 'entrar',
       seLee: 'e',
       queEs:
-        'Acabar la instrucción, apilar y leer la tabla de vectores. El valor de partida es un ejemplo. Con un reloj de 24 MHz, 1 µs son 24 ciclos.',
+        'Dejar la instrucción en curso, apilar y leer la tabla de vectores. El valor de partida es un ejemplo. Con un reloj de 24 MHz, 1 µs son 24 ciclos.',
       unidad: 'µs',
       minimo: 0.1,
       maximo: 5,

@@ -1,0 +1,26 @@
+{
+  "id": "enteros/minimo-entre-menos-uno",
+  "titulo": "El único cociente que no cabe",
+  "archivos": ["dividir.c"],
+  "pasos": [
+    {
+      "id": "entre-dos",
+      "titulo": "Entre dos",
+      "orden": "gcc -std=c23 -Wall -Wextra dividir.c -o dividir && ./dividir 2",
+      "espera": { "clase": "exito", "salida": { "contiene": "da -1073741824" } }
+    },
+    {
+      "id": "entre-menos-uno",
+      "titulo": "Entre menos uno",
+      "orden": "gcc -std=c23 -Wall -Wextra dividir.c -o dividir && ./dividir -1",
+      "espera": { "clase": "muere-por", "senal": "SIGFPE" }
+    },
+    {
+      "id": "entre-menos-uno-fwrapv",
+      "titulo": "Entre menos uno, con `-fwrapv`",
+      "orden": "gcc -std=c23 -Wall -Wextra -fwrapv dividir.c -o dividir && ./dividir -1",
+      "espera": { "clase": "muere-por", "senal": "SIGFPE" }
+    }
+  ],
+  "determinista": true
+}

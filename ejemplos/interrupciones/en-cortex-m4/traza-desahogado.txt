@@ -4,15 +4,15 @@ instrucción  qué ocurre
         616      el bucle enciende la luz
         700  llega «h»
         701    entra USART1 y recoge la letra
-        735      el bucle manda «H»
+        731      el bucle manda «H»
         760  llega «o»
         761    entra USART1 y recoge la letra
-        796      el bucle manda «O»
+        798      el bucle manda «O»
         820  llega «l»
         821    entra USART1 y recoge la letra
         852      el bucle manda «L»
         880  llega «a»
         881    entra USART1 y recoge la letra
-        913      el bucle manda «A»
+        919      el bucle manda «A»
 
 letras perdidas: 0

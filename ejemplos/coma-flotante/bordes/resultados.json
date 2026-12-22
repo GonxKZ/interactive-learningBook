@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/bordes",
+  "huella": "079d26c7d4a4278bf1943ee475e917e934fe4b0a1a2bc026af89026757df32a6",
+  "huellas": {
+    "manifiesto": "d7341587c94c6e9ceba70ff1f92e6d59098bcc59a4eabc3c634ede652dd0d83d",
+    "archivos": [
+      {
+        "nombre": "bordes.c",
+        "huella": "f0b3e28e33a4b48c2923b3d96d8a212614cd76e6aa07d95ab46fc906720dd8d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:09.842Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 bordes.c -o bordes && ./bordes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DBL_MAX           1.79769e+308\nDBL_MAX * 2       inf\nDBL_MAX + 1       1.79769e+308\n1 / 0             inf\n1 / -0            -inf\n0 == -0           1\n1 / infinito      0\n1 / -infinito     -0\n",
+      "errores": ""
+    }
+  ]
+}

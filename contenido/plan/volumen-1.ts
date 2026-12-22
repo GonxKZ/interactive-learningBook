@@ -987,7 +987,7 @@ const programaAlmacenado = planificar({
     {
       id: 'programar-era-cablear',
       compromiso:
-        'Qué problema tenían en 1945 en la Moore School, donde cambiar de cálculo obligaba a recablear la máquina, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de 1945.',
+        'Cómo se le daban las órdenes a una máquina de calcular en 1945, en tarjetas, en cinta o cableadas en paneles, y qué propuso von Neumann en el «First Draft» que firmó el 30 de junio de aquel año.',
     },
     {
       id: 'memoria-y-direccion',
@@ -1027,7 +1027,7 @@ const programaAlmacenado = planificar({
     {
       id: 'codigo-que-se-modifica',
       compromiso:
-        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer vectores antes de que existieran los registros índice y cómo lo impide hoy el sistema operativo por defecto, comprobado en el anfitrión.',
+        'Por qué con un programa almacenado una instrucción puede reescribir otra, cómo se usaba eso para recorrer una lista antes de que existieran los registros índice, cómo lo impide hoy el sistema operativo por defecto y cómo se le pide que lo permita, comprobado en el anfitrión.',
     },
     {
       id: 'cuello-de-botella',
@@ -1067,10 +1067,17 @@ const programaAlmacenado = planificar({
     'von-neumann-1945-edvac',
     'bartlett-2004-programming-ground-up',
     '05-1978-backus-liberated-from-von-neumann-style',
-    'cmu-15213-2015-05-machine-basics',
     'dive-into-systems-2020-c5-cpu',
+    '05-2005-wirth-good-ideas-through-the-looking-glass',
+    'lee-seshia-2025-embedded-systems-2ed',
+    'arm-2010-cortex-m4-dgug',
+    'amd-2023-sog-zen4-57647',
+    'intel-2025-sdm-vol2a',
+    'intel-2026-sdm-vol3a',
+    '03-especificacion-2025-man-man2_mprotect',
+    '05-2003-aycock-brief-history-of-jit',
   ],
-  lecturas: ['carter-2019-pc-assembly-language'],
+  lecturas: ['cmu-15213-2015-05-machine-basics', 'carter-2019-pc-assembly-language'],
 });
 
 const comaFlotante = planificar({

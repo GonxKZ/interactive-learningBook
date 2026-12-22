@@ -2,7 +2,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import lamina from '#contenido/laminas/lam-struct-en-bytes/lamina.ts';
-import { DISPOSICIONES, INICIAL, montaje } from '#contenido/laminas/lam-struct-en-bytes/montaje.ts';
+import {
+  DISPOSICIONES,
+  REPOSO,
+  estadoDelPaso,
+  montaje,
+} from '#contenido/laminas/lam-struct-en-bytes/montaje.ts';
 import type { Declaracion, Estado } from '#contenido/laminas/lam-struct-en-bytes/montaje.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { por, suma } from '#dominio/montaje/algebra.ts';
@@ -18,7 +23,7 @@ test('los datos forman una anatomía sin cabos sueltos', () => {
 });
 
 test('todo lo que se dibuja es una pieza, y todas las piezas con cuerpo se dibujan', () => {
-  const dibujadas = new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza));
+  const dibujadas = new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza));
   const conPartes = new Set(lamina.piezas.map(({ padre }) => padre));
   for (const { id } of lamina.piezas)
     if (!conPartes.has(id) || id === 'regla') expect(dibujadas).toContain(id);
@@ -45,7 +50,7 @@ describe.each(DECLARACIONES)('%s', (declaracion) => {
 });
 
 describe('el montaje', () => {
-  const estado = (cambios: Partial<Estado>): Estado => ({ ...INICIAL, ...cambios });
+  const estado = (cambios: Partial<Estado>): Estado => ({ ...REPOSO, ...cambios });
   const ids = (cual: Estado): readonly string[] => montaje(cual).solidos.map(({ id }) => id);
 
   test('los tres tacos están siempre, y al cambiar de declaración viajan', () => {
@@ -79,7 +84,7 @@ describe('el montaje', () => {
   });
 
   test('en un array se ve entera la `a` de la struct siguiente', () => {
-    const siguiente = montaje(INICIAL).solidos.find(({ id }) => id === 'siguiente-a');
+    const siguiente = montaje(REPOSO).solidos.find(({ id }) => id === 'siguiente-a');
     expect(siguiente).toMatchObject({ mide: [expect.closeTo(1, 0), 0.5, expect.any(Number)] });
   });
 
@@ -112,6 +117,39 @@ describe('el montaje', () => {
   });
 });
 
+describe('los recorridos', () => {
+  const recorridos = lamina.recorridos.map(({ id, pasos }) => ({ id, pasos }));
+  const enElPaso = (recorrido: string, paso: number) => montaje(estadoDelPaso(recorrido, paso)).solidos;
+
+  test.each(recorridos)('en «$id», cada paso enseña la pieza de la que habla', ({ id, pasos }) => {
+    pasos.forEach(({ pieza }, paso) => {
+      expect(enElPaso(id, paso).map((solido) => solido.pieza)).toContain(pieza);
+    });
+  });
+
+  test('al colocarlos uno a uno no hay todavía ningún array', () => {
+    const puestos = [0, 1, 2, 3, 4, 5].map((paso) => estadoDelPaso('uno-a-uno', paso));
+    expect(puestos.map((cual) => cual.puestos)).toEqual([1, 1, 2, 2, 3, 3]);
+    expect(puestos.some(({ enArray }) => enArray)).toBe(false);
+  });
+
+  test('sin el relleno del final, la siguiente empieza en el 17 y su `b`, en el 25', () => {
+    const empieza = (paso: number, id: string): number | undefined => {
+      const solidos = enElPaso('el-array', paso);
+      const cero = solidos.find((solido) => solido.id === 'marca-0')?.en[0] ?? 0;
+      const cual = solidos.find((solido) => solido.id === id);
+      return cual?.forma === 'caja' ? Math.round(cual.en[0] - cual.mide[0] / 2 - cero) : undefined;
+    };
+    expect([0, 1, 2].map((paso) => empieza(paso, 'siguiente-a'))).toEqual([24, 17, 24]);
+    expect(empieza(1, 'siguiente-b')).toBe(25);
+  });
+
+  test('un paso que no existe es un error, y no otro dibujo', () => {
+    expect(() => estadoDelPaso('otro', 0)).toThrow('no conoce el paso 1 de «otro»');
+    expect(() => estadoDelPaso('el-array', 3)).toThrow('no conoce el paso 4');
+  });
+});
+
 /** Las esquinas de una caja sin girar, contando sus copias, con el despiece puesto o sin poner. */
 function esquinasDe(solido: Solido, suelto: number): readonly V3[] {
   if (solido.forma !== 'caja' || solido.giro !== undefined) throw new Error(`no sé medir ${solido.id}`);
@@ -130,17 +168,19 @@ test.each([
   ['4 × 3', { ancho: 4, alto: 3 }],
   ['un teléfono de 390 píxeles', { ancho: 390, alto: 520 }],
 ])('cabe entera en %s, junta y separada, en todos los estados', (_, marco) => {
-  const camara = camaraDe(montaje(INICIAL).pose, marco);
+  const camara = camaraDe(montaje(REPOSO).pose, marco);
   const fuera = DECLARACIONES.flatMap((declaracion) =>
     [0, 1, 2, 3].flatMap((puestos) =>
       [0, 1].flatMap((suelto) =>
-        montaje({ declaracion, puestos, enArray: true }).solidos.flatMap((solido) =>
-          esquinasDe(solido, suelto).every((esquina) => {
-            const { x, y } = proyectar(camara, esquina);
-            return x > 0.02 && x < 0.98 && y > 0.02 && y < 0.98;
-          })
-            ? []
-            : [`${solido.id}, ${declaracion} con ${String(puestos)} y despiece ${String(suelto)}`],
+        [false, true].flatMap((sinFinal) =>
+          montaje({ declaracion, puestos, enArray: true, sinFinal }).solidos.flatMap((solido) =>
+            esquinasDe(solido, suelto).every((esquina) => {
+              const { x, y } = proyectar(camara, esquina);
+              return x > 0.02 && x < 0.98 && y > 0.02 && y < 0.98;
+            })
+              ? []
+              : [`${solido.id}, ${declaracion} con ${String(puestos)} y despiece ${String(suelto)}`],
+          ),
         ),
       ),
     ),

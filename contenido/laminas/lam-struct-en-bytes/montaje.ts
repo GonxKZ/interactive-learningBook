@@ -17,9 +17,24 @@ export interface Estado {
   readonly puestos: number;
   /** Si detrás va el elemento siguiente del array. */
   readonly enArray: boolean;
+  /** Si se levanta el relleno del final, para ver dónde caería el siguiente sin él. */
+  readonly sinFinal: boolean;
 }
 
-export const INICIAL: Estado = { declaracion: 'como-salio', puestos: 3, enArray: true };
+export const REPOSO: Estado = { declaracion: 'como-salio', puestos: 3, enArray: true, sinFinal: false };
+
+/** Lo que cambia respecto al reposo en cada paso de cada recorrido. */
+const PASOS: Readonly<Record<string, readonly Partial<Estado>[]>> = {
+  'uno-a-uno': [1, 1, 2, 2, 3, 3].map((puestos) => ({ puestos, enArray: false })),
+  'el-array': [{}, { sinFinal: true }, {}],
+};
+
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const cambios = PASOS[recorrido]?.[paso];
+  if (cambios === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return { ...REPOSO, ...cambios };
+}
 
 export interface Tramo {
   /** `null` si es relleno. */
@@ -143,12 +158,12 @@ function taco(
 }
 
 /** El relleno se ve hundido: una tira fina con una casilla por byte vacío. */
-function hueco(id: string, pieza: string, { desde, bytes }: Tramo): Solido {
+function hueco(id: string, pieza: string, { desde, bytes }: Tramo, alza: number): Solido {
   return {
     id,
     pieza,
     forma: 'caja',
-    en: [ORIGEN + desde + 0.5, ALTO_DE_REGLA, 0],
+    en: [ORIGEN + desde + 0.5, ALTO_DE_REGLA + alza, 0],
     mide: [1 - 4 * RENDIJA, 0.08, FONDO - 1],
     material: 'papel',
     tono: -0.75,
@@ -158,7 +173,7 @@ function hueco(id: string, pieza: string, { desde, bytes }: Tramo): Solido {
   };
 }
 
-function siguiente({ orden, bytes }: (typeof DISPOSICIONES)[Declaracion]): readonly Solido[] {
+function siguiente(orden: readonly Tramo[], bytes: number): readonly Solido[] {
   return orden.flatMap(({ miembro, desde, bytes: suyos }): readonly Solido[] => {
     const primero = bytes + desde;
     const caben = Math.min(suyos, LARGO - primero);
@@ -180,12 +195,13 @@ function siguiente({ orden, bytes }: (typeof DISPOSICIONES)[Declaracion]): reado
   });
 }
 
-export function montaje({ declaracion, puestos, enArray }: Estado): Montaje {
+export function montaje({ declaracion, puestos, enArray, sinFinal }: Estado): Montaje {
   const disposicion = DISPOSICIONES[declaracion];
   const enOrden = disposicion.orden.flatMap(({ miembro, desde }) =>
     miembro === null ? [] : [{ miembro, desde }],
   );
   const terminada = puestos >= enOrden.length;
+  const sinRelleno = Math.max(...enOrden.map(({ miembro, desde }) => desde + TAMANOS[miembro]));
   // Un hueco aparece cuando se coloca el miembro que lo provoca; el del final, cuando ya están todos.
   const llega = enOrden[puestos - 1]?.desde ?? 0;
   const huecos = disposicion.orden.filter(
@@ -206,9 +222,12 @@ export function montaje({ declaracion, puestos, enArray }: Estado): Montaje {
       ),
       ...huecos.map((tramo) => {
         const cual = tramo.desde + tramo.bytes === disposicion.bytes ? 'final' : 'entre-medias';
-        return hueco(`relleno-${cual}`, `struct/relleno-${cual}`, tramo);
+        const alza = sinFinal && cual === 'final' ? 3 : 0;
+        return hueco(`relleno-${cual}`, `struct/relleno-${cual}`, tramo, alza);
       }),
-      ...(terminada && enArray ? siguiente(disposicion) : []),
+      ...(terminada && enArray
+        ? siguiente(disposicion.orden, sinFinal ? sinRelleno : disposicion.bytes)
+        : []),
     ],
   };
 }

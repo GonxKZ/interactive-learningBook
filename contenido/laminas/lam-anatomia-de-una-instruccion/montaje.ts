@@ -4,7 +4,7 @@
  * Qué bits son de cada campo no lo dice esta lámina: lo dice el decodificador, que está comprobado contra LLVM. Un 1
  * es un taco alto y con luz, y un 0, uno bajo. El material dice para qué sirve el campo, y es el mismo en las tres:
  * cobre para los registros, oro para los números, aluminio para los modos y los tamaños, y tungsteno para la
- * operación. Al contar un recorrido, los campos de los que no se habla se oscurecen.
+ * operación. Al contar un recorrido, los campos de los que se habla se levantan un poco y los demás se apagan.
  */
 import { decodificar } from '#dominio/instrumentos/ins-decodificador/decodificar.ts';
 import { registro } from '#dominio/instrumentos/ins-decodificador/riscv-escribir.ts';
@@ -106,6 +106,8 @@ const HUECO_DE_BYTE = 0.7;
 const TACO = { ancho: 0.86, fondo: 1.2, uno: 0.62, cero: 0.24 } as const;
 const PEANA = 0.24;
 const BANDEJA = 0.14;
+/** Lo que se levanta un campo cuando se habla de él. */
+const SE_ALZA = 0.36;
 
 interface Fila {
   readonly isa: Isa;
@@ -196,6 +198,7 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
     };
     const nombre = nombreDelRegistro(fila, campo.id, enOrden);
     const seMira = estado.mirados === null || estado.mirados.includes(papel.pieza);
+    const suelo = BANDEJA + (seMira && estado.mirados !== null ? SE_ALZA : 0);
     return campo.tramos.flatMap(({ alto, bajo }, trozo): readonly Solido[] => {
       const izquierda = xDelBit(fila, alto, lectura.largo);
       const derecha = xDelBit(fila, bajo, lectura.largo);
@@ -203,7 +206,7 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
         id: `${fila.pieza}-${campo.id}-${trozo}`,
         ...suyo,
         forma: 'caja',
-        en: [(izquierda + derecha) / 2, BANDEJA, fila.z + 0.5],
+        en: [(izquierda + derecha) / 2, suelo, fila.z + 0.5],
         mide: [derecha - izquierda + 0.94, PEANA, TACO.fondo + 1.2],
         material: papel.material,
       };
@@ -216,7 +219,7 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
                 id: `${peana.id}-nombre`,
                 ...suyo,
                 forma: 'caja',
-                en: [(izquierda + derecha) / 2, BANDEJA + PEANA, fila.z + 1.22],
+                en: [(izquierda + derecha) / 2, suelo + PEANA, fila.z + 1.22],
                 mide: [2.1, 0.06, 0.8],
                 material: 'papel',
                 impresos: [{ texto: nombre, en: [0, 0], cuerpo: 0.62, letra: 'codigo' }],
@@ -232,7 +235,7 @@ function campos(fila: Fila, estado: Estado): readonly Solido[] {
             id: `${fila.pieza}-bit-${alto - lugar}`,
             ...suyo,
             forma: 'caja',
-            en: [xDelBit(fila, alto - lugar, lectura.largo), BANDEJA + PEANA, fila.z],
+            en: [xDelBit(fila, alto - lugar, lectura.largo), suelo + PEANA, fila.z],
             mide: [TACO.ancho, vale === '1' ? TACO.uno : TACO.cero, TACO.fondo],
             material: 'papel',
             tono: seMira ? 0 : -0.35,

@@ -108,6 +108,22 @@ describe('el montaje', () => {
       }
     }
   });
+  it('un campo del que se habla está más alto, aunque sea todo ceros', () => {
+    const deReg = (paso: number) => solido(estadoDelPaso('leer', paso), 'x86-reg-0')?.en[1] ?? 0;
+    expect(deReg(3)).toBeGreaterThan(deReg(2));
+    expect(deReg(2)).toBe(solido(REPOSO, 'x86-reg-0')?.en[1]);
+    // Sube entero: la peana, su nombre y sus bits.
+    const alzados = montaje(estadoDelPaso('leer', 3)).solidos.filter(
+      (uno) => uno.pieza === 'reg' && uno.en[1] > (solido(REPOSO, uno.id)?.en[1] ?? 0),
+    );
+    expect(alzados.map(({ id }) => id)).toEqual([
+      'x86-reg-0',
+      'x86-reg-0-nombre',
+      'x86-bit-21',
+      'x86-bit-20',
+      'x86-bit-19',
+    ]);
+  });
   it('dos campos vecinos suben a alturas distintas', () => {
     const altura = (id: string): number | undefined => solido(REPOSO, id)?.aparte?.[1];
     expect(altura('x86-indice-0')).not.toBe(altura('x86-base-0'));

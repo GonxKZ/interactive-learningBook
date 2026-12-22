@@ -21,7 +21,6 @@ const PAPELES: Readonly<Record<string, string>> = {
   rax: 'Aquí se deja el resultado de una función. Al pedir algo al sistema, lleva el número de lo que se pide.',
   rcx: 'Un registro corriente. Lleva el cuarto argumento de una función.',
   rdx: 'Un registro corriente. Lleva el tercer argumento de una función.',
-  rbx: 'Un registro corriente, que una función tiene que devolver como lo encontró.',
   rsp: 'Guarda la dirección de lo último que se ha metido en la pila.',
   rbp: 'Suele señalar un sitio fijo del trozo de pila de la función en marcha.',
   rsi: 'Lleva el segundo argumento de una función.',
@@ -29,7 +28,11 @@ const PAPELES: Readonly<Record<string, string>> = {
   r8: 'Lleva el quinto argumento de una función.',
   r9: 'Lleva el sexto argumento de una función.',
 };
-const CORRIENTE = 'Un registro corriente, sin ningún papel fijo.';
+const CORRIENTE = 'Un registro corriente.';
+/** Los que una función tiene que devolver como los encontró. Los demás los puede cambiar. */
+export const SE_DEVUELVEN: ReadonlySet<string> = new Set(['rbx', 'rbp', 'r12', 'r13', 'r14', 'r15']);
+const delRegistro = (nombre: string): string =>
+  `${PAPELES[nombre] ?? CORRIENTE}${SE_DEVUELVEN.has(nombre) ? ' Una función tiene que devolverlo como lo encontró.' : ''}`;
 
 const DE_BANDERA: Readonly<Record<(typeof CUATRO)[number][0], readonly [string, string]>> = {
   zf: ['cero', 'Vale 1 si la última cuenta ha dado cero.'],
@@ -37,7 +40,10 @@ const DE_BANDERA: Readonly<Record<(typeof CUATRO)[number][0], readonly [string, 
     'signo',
     'Vale 1 si el bit de más peso del último resultado es 1, o sea, si leído con signo es negativo.',
   ],
-  cf: ['acarreo', 'Vale 1 si la última cuenta se ha salido por arriba, leída sin signo.'],
+  cf: [
+    'acarreo',
+    'Vale 1 si la última cuenta se ha salido, leída sin signo: una suma que no cabe o una resta que daría menos que cero.',
+  ],
   of: ['desbordamiento', 'Vale 1 si la última cuenta se ha salido, leída con signo.'],
 };
 
@@ -59,7 +65,7 @@ function deRegistro({ maquina, enJuego }: Vista, nombre: string): PiezaViva | nu
     padre: 'registros',
     nombre: `\`${nombre}\``,
     valor: legible(valor),
-    explicacion: PAPELES[nombre] ?? CORRIENTE,
+    explicacion: delRegistro(nombre),
     cifras: [
       { nombre, valor: comoDireccion(valor), categoria: 'norma' },
       ...mitades(valor, numero).map((mitad) => ({ ...mitad, categoria: 'norma' as const })),

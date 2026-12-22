@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
 import { abrirAlcance } from './alcance.ts';
-import { comprobarEjercicio, ordenDePista, TIPOS_DE_EJERCICIO } from './ejercicios.ts';
+import { comprobarEjercicio, rotuloDePista, TIPOS_DE_EJERCICIO } from './ejercicios.ts';
 import type { EjercicioEscrito } from './ejercicios.ts';
 
 const alcanceNuevo = () =>
@@ -120,8 +120,8 @@ describe('cómo se rotula', () => {
     expect(Object.keys(TIPOS_DE_EJERCICIO)).toEqual(['lapiz', 'instrumento', 'codigo', 'diseno']);
   });
 
-  it('una pista sola no lleva número; varias dicen cuántas hay', () => {
-    expect(ordenDePista(0, 1)).toBe('Una pista');
-    expect(ordenDePista(1, 3)).toBe('Pista 2 de 3');
+  it('una pista sola no lleva número; varias van numeradas', () => {
+    expect(rotuloDePista(0, 1)).toBe('Pista');
+    expect(rotuloDePista(1, 3)).toBe('Pista 2');
   });
 });

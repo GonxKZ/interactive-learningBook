@@ -5,7 +5,7 @@ import { enBytes } from '../ins-paso-a-paso/ensamblar.ts';
 import { ejecutar, encender, valorDe } from '../ins-paso-a-paso/maquina.ts';
 import type { Zona } from '../ins-paso-a-paso/maquina.ts';
 import { comoDireccion, deHex, enUtf8 } from '../ins-paso-a-paso/numeros.ts';
-import { examinarComun, piezasDistintas } from '../ins-paso-a-paso/piezas.ts';
+import { examinarComun, piezasDistintas, SE_DEVUELVEN } from '../ins-paso-a-paso/piezas.ts';
 import type { Vista } from '../ins-paso-a-paso/piezas.ts';
 import {
   comoSeLlama,
@@ -50,9 +50,12 @@ export type Suceso =
     }
   | { readonly tipo: 'no-procede'; readonly motivo: string };
 
-const TECHO = 0x7fff_ffff_e000;
+/** Dónde acaba lo que se dibuja de la pila, y cuántos bytes son. */
+export const TECHO = 0x7fff_ffff_e000;
 const LARGO = 112;
 const BASE = TECHO - LARGO;
+/** Lo que hay por encima y no se dibuja. `lee` pide 4096 bytes como mucho, así que nunca se sale de ahí. */
+const POR_ENCIMA = 4096;
 /** Lo que ya hay en la pila cuando empieza el programa, por encima de rsp. */
 const DEL_SISTEMA = 16;
 const PRINCIPIO = TECHO - DEL_SISTEMA;
@@ -71,7 +74,14 @@ const A_LA_LARGA = new Set(['rax', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi']);
 const ceros = (cuantos: number): readonly number[] => Array.from({ length: cuantos }, () => 0);
 const zonasDe = (programa: Programa): readonly Zona[] => [
   zonaDeCodigo(programa),
-  { id: 'pila', nombre: 'La pila', base: BASE, bytes: ceros(LARGO), escribir: true, ejecutar: false },
+  {
+    id: 'pila',
+    nombre: 'La pila',
+    base: BASE,
+    bytes: ceros(LARGO + POR_ENCIMA),
+    escribir: true,
+    ejecutar: false,
+  },
   {
     id: 'hilo',
     nombre: 'Los datos del hilo',
@@ -142,7 +152,9 @@ function deContenido(contenido: Contenido): readonly [string, string] {
     case 'registro':
       return [
         `${contenido.registro} guardado`,
-        `El valor que tenía \`${contenido.registro}\` en la función que ha llamado. Hay que devolvérselo antes de volver.`,
+        SE_DEVUELVEN.has(contenido.registro)
+          ? `El valor que tenía \`${contenido.registro}\` en la función que ha llamado. Hay que devolvérselo antes de volver.`
+          : `Una copia de lo que había en \`${contenido.registro}\`. Quien la ha guardado puede recogerla en el registro que quiera.`,
       ];
     case 'canario':
       return ['canario', 'Un número al azar. Si al terminar ha cambiado, alguien ha escrito de más.'];
@@ -209,7 +221,7 @@ function deByte({ maquina }: Estado, id: string): PiezaViva | null {
   const direccion = direccionDePalabra(Number(numero)) + Number(lugar);
   const zona = zonaDeLaPila(maquina);
   const byte = zona?.bytes[direccion - zona.base];
-  if (byte === undefined) return null;
+  if (byte === undefined || !enLaPila(direccion)) return null;
   const frases = [
     `El byte que hay en ${comoDireccion(direccion)}.`,
     ...(lugar === '0' ? ['Es el de menos peso de los ocho.'] : []),
@@ -442,7 +454,7 @@ export const mesaDeLaPila: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'La pila se puede leer y escribir, y no se puede ejecutar.',
     ],
     omite: [
-      'La pila mide 112 bytes, y se ven 64 a la vez. En Linux puede crecer hasta 8 MiB.',
+      'De la pila se enseñan 112 bytes, 64 a la vez. Por encima hay otros 4096 que no se ven, y en Linux puede crecer hasta 8 MiB.',
       'Las banderas y algunos registros están, porque el programa los usa, y no se dibujan.',
       'Las direcciones son las mismas en cada ejecución. En Linux cambian, y eso estorba a quien quiere escribir una dirección falsa.',
       'El canario también es siempre el mismo. En Ubuntu es un número al azar en cada proceso, y solo su primer byte es fijo, un cero.',

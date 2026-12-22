@@ -81,8 +81,11 @@ const zonasDe = (programa: Programa, v: readonly number[]): readonly Zona[] => [
   },
 ];
 
-const valorInicial = (escrito: string): bigint =>
-  escrito === 'v' ? BigInt(BASE_DE_V) : (numeroDe(escrito) ?? 0n);
+/** Lo que escribe el lector: un número, quizá con el signo menos del libro, o `v`. */
+const leerValor = (escrito: string): bigint | null =>
+  escrito === 'v' ? BigInt(BASE_DE_V) : numeroDe(escrito.replace('−', '-'));
+/** Entre el menor con signo y el mayor sin él. */
+const cabeEnUnRegistro = (valor: bigint): boolean => valor >= -(1n << 63n) && valor < 1n << 64n;
 
 const haVuelto = ({ maquina }: Estado): boolean => deHex(maquina.pc) === BigInt(QUIEN_LLAMA);
 const seHaAcabado = (estado: Estado): boolean =>
@@ -198,14 +201,16 @@ function darPaso(estado: Estado): { readonly estado: Estado; readonly sucesos: r
 
 function poner(estado: Estado, registro: string, escrito: string): ReturnType<typeof darPaso> {
   const numero = Array.from({ length: 16 }, (_, cual) => cual).find((cual) => registro64(cual) === registro);
-  const valor = escrito === 'v' ? BigInt(BASE_DE_V) : numeroDe(escrito);
+  const valor = leerValor(escrito);
   const motivo = seHaAcabado(estado)
     ? porQueNoSigue(estado)
     : numero === undefined || !estado.enJuego.includes(numero)
       ? `El registro «${registro}» no lo usa este programa.`
       : valor === null
         ? `El valor «${escrito}» no es un número.`
-        : null;
+        : cabeEnUnRegistro(valor)
+          ? null
+          : `El número ${escrito} no cabe en 64 bits.`;
   if (motivo !== null || numero === undefined || valor === null) {
     return { estado, sucesos: [{ tipo: 'no-procede', motivo: motivo ?? '' }] };
   }
@@ -220,7 +225,7 @@ const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
   id: 'ins-paso-a-paso',
   iniciar: ({ programa: texto, registros, v }) => {
     const programa = prepararPrograma(texto);
-    const valores = new Map(registros.map(({ registro, valor }) => [registro, valorInicial(valor)]));
+    const valores = new Map(registros.map(({ registro, valor }) => [registro, leerValor(valor) ?? 0n]));
     valores.set('rsp', BigInt(BASE_DE_LA_PILA + LARGO_DE_LA_PILA - 8));
     const [primera] = programa.lineas;
     return {
@@ -262,12 +267,6 @@ const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       seCumple: ({ maquina, programa }) =>
         JSON.stringify(maquina.zonas.find(({ id }) => id === 'programa')?.bytes) ===
         JSON.stringify(programa.lineas.flatMap(({ bytes }) => bytes)),
-    },
-    {
-      nombre:
-        'mientras el programa está en marcha, el contador señala el principio de una de sus instrucciones',
-      seCumple: (estado) =>
-        seHaAcabado(estado) || lineaEn(estado.programa, deHex(estado.maquina.pc)) !== null,
     },
   ],
 };

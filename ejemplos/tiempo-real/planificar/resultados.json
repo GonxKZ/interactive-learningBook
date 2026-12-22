@@ -1,0 +1,37 @@
+{
+  "id": "tiempo-real/planificar",
+  "huella": "27e1c34f77688c4c218928803c70eb6a42fcbb0eb558b1bc899c777172822f5e",
+  "huellas": {
+    "manifiesto": "0f59a1a41b468e0c6b999896468846fa53cbcc10e027e8dcf51464a14bd2cb8e",
+    "archivos": [
+      {
+        "nombre": "planificar.c",
+        "huella": "7183643c1351e0a7bfa42a84f63473e5650252f928550ce8a6229de23f37fb36"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:15:26.162Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 planificar.c -o planificar && ./planificar 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "RM   AABBBAABBBAAB.BAABBBAABBBAABBBAABB.  A incumple 0 de 7, B 1 de 5\nEDF  AABBBBAABBBBAABAABBBAABBBBAABBAABB.  A incumple 0 de 7, B 0 de 5\n",
+      "errores": ""
+    },
+    {
+      "id": "sobrecarga",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 planificar.c -o planificar && ./planificar 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "RM   AAABBAAABBAAABBAAABBAAABBAAABBAAABB  A incumple 0 de 7, B 4 de 5\nEDF  AAABBBBAAABBBBAAAABBBAAABBBBAAAAABB  A incumple 2 de 7, B 2 de 5\n",
+      "errores": ""
+    }
+  ]
+}

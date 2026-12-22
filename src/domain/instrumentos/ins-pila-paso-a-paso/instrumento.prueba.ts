@@ -221,6 +221,20 @@ describe('las palabras y los bytes', () => {
       relaciones: [{ tipo: 'apunta', hacia: 'linea-14' }],
     });
   });
+  it('solo hay que devolver los registros que una función no puede cambiar', () => {
+    const guardado = (registro: string) =>
+      pieza(avanzar(con(`pushq %${registro}\nnop`), 1), 'palabra-3')?.explicacion;
+    for (const registro of ['rbx', 'rbp', 'r12', 'r13', 'r14', 'r15']) {
+      expect(guardado(registro)).toBe(
+        `El valor que tenía \`${registro}\` en la función que ha llamado. Hay que devolvérselo antes de volver.`,
+      );
+    }
+    for (const registro of ['rax', 'rcx', 'rdx', 'rsi', 'rdi', 'r8', 'r9', 'r10', 'r11']) {
+      expect(guardado(registro)).toBe(
+        `Una copia de lo que había en \`${registro}\`. Quien la ha guardado puede recogerla en el registro que quiera.`,
+      );
+    }
+  });
   it('lo que queda por debajo de la cima está libre y conserva su valor', () => {
     const despues = alPaso('entrar-y-volver', 200);
     expect(pieza(despues, 'palabra-3')).toMatchObject({
@@ -259,6 +273,9 @@ function acabaCon(programa: string, letras: number): number | string {
   return ultimo.tipo === 'muere' ? ultimo.senal : 'no sabe';
 }
 
+const lineaDelContador = ({ maquina, programa }: Estado): string | undefined =>
+  programa.lineas.find(({ direccion }) => BigInt(direccion) === BigInt(`0x${maquina.pc}`))?.texto;
+
 describe('un nombre demasiado largo', () => {
   it('sin canario, el cero de la letra 24 ya cambia la dirección de vuelta', () => {
     expect([15, 16, 23].map((letras) => acabaCon(SALUDA, letras))).toEqual([0, 0, 0]);
@@ -272,6 +289,22 @@ describe('un nombre demasiado largo', () => {
     expect([16, 23, 24, 25, 32].map((letras) => acabaCon(SALUDA_CON_CANARIO, letras))).toEqual([
       0, 0, 0, 134, 134,
     ]);
+  });
+  // Con 64 letras se llena lo que se dibuja de la pila, y con 80, si hay canario. Linux acaba igual que con 48.
+  it('por muchas letras que lleguen, muere al volver o lo para el canario, como en Linux', () => {
+    for (const letras of [48, 63, 64, 79, 80, 200, 4096, 5000]) {
+      const sin = avanzar(con(SALUDA, 'A'.repeat(letras)));
+      expect(final(sin)).toMatchObject({ tipo: 'muere', senal: 'SIGSEGV' });
+      expect(lineaDelContador(sin)).toBe('ret');
+      expect(aLaVista(sin).nombre).toBe('saluda');
+      expect(acabaCon(SALUDA_CON_CANARIO, letras)).toBe(134);
+    }
+  });
+  it('lo que hay por encima de lo que se dibuja no se puede mirar', () => {
+    const lleno = avanzar(con(SALUDA, 'A'.repeat(200)), 15);
+    expect(pieza(lleno, 'palabra-1')?.valor).toBe('0x4141414141414141');
+    expect(['palabra-0', 'byte-0-0', 'palabra--1'].map((id) => pieza(lleno, id))).toEqual([null, null, null]);
+    expect(pieza(lleno, 'marco-0')?.valor).toBe('16 bytes');
   });
   it('quien elige la dirección elige a dónde se vuelve', () => {
     const { programa } = con(SALUDA);

@@ -8,6 +8,7 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
 export interface Estado {
@@ -18,35 +19,8 @@ export interface Estado {
 
 export const INICIAL: Estado = { recorrido: 'acierto', paso: null };
 
-type Punto = readonly [x: number, y: number, z: number];
-
-interface Comun {
-  readonly id: string;
-  readonly pieza: string;
-  readonly en: Punto;
-  readonly material: 'papel' | 'carton' | 'silicio' | 'cobre' | 'dato';
-  readonly tono?: number;
-  readonly luz?: number;
-  readonly aparte?: Punto;
-  readonly turno: number;
-  readonly copias?: { readonly cuantas: Punto; readonly paso: Punto; readonly menos?: Punto };
-  readonly impresos?: readonly {
-    readonly texto: string;
-    readonly en: readonly [x: number, z: number];
-    readonly cuerpo: number;
-    readonly letra: 'codigo';
-  }[];
-}
-
-/** Los dos tipos de sólido que usa esta lámina, con los nombres del motor. */
-type Solido = Comun &
-  (
-    | { readonly forma: 'caja'; readonly mide: Punto }
-    | { readonly forma: 'hilo'; readonly hasta: Punto; readonly radio: number; readonly arco: number }
-  );
-
-const impreso = (texto: string, cuerpo: number) => [
-  { texto, en: [0, 0] as const, cuerpo, letra: 'codigo' as const },
+const impreso = (texto: string, cuerpo: number): readonly Impreso[] => [
+  { texto, en: [0, 0], cuerpo, letra: 'codigo' },
 ];
 
 /** La dirección, a medio centímetro por bit. */
@@ -210,7 +184,7 @@ const TABLAS: readonly Solido[] = Array.from({ length: NIVELES }, (_, nivel) => 
     const x = sitioDeLaTabla(nivel);
     const siguiente = nivel + 1 < NIVELES ? sitioDeLaTabla(nivel + 1) : SITIO_DEL_MARCO;
     const turno = 0.75 + 0.03 * nivel;
-    const aparte: Punto = [0, 1.5 + nivel, 0];
+    const aparte: V3 = [0, 1.5 + nivel, 0];
     return [
       {
         id: `tabla-${String(nivel)}`,
@@ -338,7 +312,7 @@ const ANCHO_DE_LA_FICHA = CAMPOS.reduce((suma, { ancho }) => suma + ancho, 0) + 
 const SE_APUNTA = 6;
 
 function ficha({ recorrido, paso }: Estado): readonly Solido[] {
-  const [x, y, z]: Punto =
+  const [x, y, z]: V3 =
     recorrido === 'fallo' && paso !== null && paso < SE_APUNTA
       ? [sitioDeLaTabla(NIVELES - 1), 3, FONDO]
       : [-8, 4.6, DELANTE];
@@ -402,15 +376,15 @@ function luces({ recorrido, paso }: Estado): ReadonlyMap<string, number> {
   return new Map(recorridas.map(({ pieza }, lugar) => [pieza, lugar === paso ? 1 : 0.25]));
 }
 
-export function montaje(estado: Estado) {
+export function montaje(estado: Estado): Montaje {
   const luz = luces(estado);
   const conLuz = (solido: Solido): Solido => {
-    const cuanta = luz.get(solido.pieza);
+    const cuanta = solido.pieza === undefined ? undefined : luz.get(solido.pieza);
     return cuanta === undefined ? solido : { ...solido, luz: cuanta };
   };
   return {
     metros: 0.01,
-    pose: { mira: [-3, 1, -3] as const, distancia: 72, grados: -20, altura: 40 },
+    pose: { mira: [-3, 1, -3], distancia: 72, grados: -20, altura: 40 },
     solidos: [...QUIETOS, ...ficha(estado)].map(conLuz),
   };
 }

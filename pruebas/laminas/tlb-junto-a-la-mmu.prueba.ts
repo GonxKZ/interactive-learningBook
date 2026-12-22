@@ -80,7 +80,7 @@ describe('su montaje', () => {
   it('se desmonta empezando por la dirección y acabando por el dato', () => {
     const turno = (pieza: string) =>
       Math.min(
-        ...montaje(INICIAL).solidos.flatMap((solido) => (solido.pieza === pieza ? [solido.turno] : [])),
+        ...montaje(INICIAL).solidos.flatMap((solido) => (solido.pieza === pieza ? [solido.turno ?? 0] : [])),
       );
     const orden = [
       'direccion',
@@ -92,7 +92,7 @@ describe('su montaje', () => {
       'memoria/marco',
     ];
     expect(orden.map(turno)).toEqual(orden.map(turno).sort((a, b) => a - b));
-    for (const { turno: cuando } of montaje(INICIAL).solidos) {
+    for (const { turno: cuando = 0 } of montaje(INICIAL).solidos) {
       expect(cuando).toBeGreaterThanOrEqual(0);
       expect(cuando).toBeLessThanOrEqual(1);
     }

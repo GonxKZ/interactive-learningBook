@@ -79,9 +79,15 @@ export interface SalidaDeUnaLinea {
   readonly propio: number | null;
 }
 
+/** Si un trozo está entero dentro de un tramo, que puede ocupar varias líneas. */
+const dentroDe = ({ linea, desde, hasta }: Simbolo, tramo: Tramo): boolean =>
+  (linea > tramo.linea || (linea === tramo.linea && desde + 1 >= tramo.columna)) &&
+  (linea < tramo.lineaFinal || (linea === tramo.lineaFinal && hasta + 1 <= tramo.columnaFinal));
+
 /**
  * Qué símbolos encienden una línea. Lo que ha escrito una herramienta sale de un trozo y se enciende con él y con
- * lo que lo contiene. Lo que explica alguien habla de una sentencia, y sirve también para sus partes.
+ * lo que lo contiene. Lo que explica alguien habla de una sentencia, o de varias seguidas, y sirve también para sus
+ * partes.
  */
 export function deQueSale(
   { origenes }: LineaDeCapa,
@@ -92,7 +98,10 @@ export function deQueSale(
   const suyos = origenes.flatMap((tramo) => simboloDe(tramo, codigo) ?? []);
   const explica = procedencia.clase === 'explicada';
   const enciende = simbolos.flatMap((simbolo, lugar) =>
-    suyos.some((suyo) => cabe(suyo, simbolo) || (explica && cabe(simbolo, suyo))) ? [lugar] : [],
+    suyos.some((suyo) => cabe(suyo, simbolo)) ||
+    (explica && origenes.some((tramo) => dentroDe(simbolo, tramo)))
+      ? [lugar]
+      : [],
   );
   const [primero] = suyos;
   const propio =

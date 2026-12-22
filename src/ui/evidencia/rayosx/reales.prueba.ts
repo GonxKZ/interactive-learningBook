@@ -41,10 +41,16 @@ describe.each(REALES)('%s', (id) => {
     }
   });
 
-  it('se imprime con un trozo que llega a más de la mitad de las capas', async () => {
-    const { capas, inicial } = await prepararRadiografia(evidencia, { id });
-    const llega = capas.filter(({ lineas }) => recortar(lineas, inicial).lugares.length > 0);
-    expect(llega.length).toBeGreaterThan(capas.length / 2);
+  it('se imprime con el trozo del que más ha escrito el autor', async () => {
+    const { capas, simbolos, inicial } = await prepararRadiografia(evidencia, { id });
+    const delAutor = (simbolo: number): number =>
+      capas
+        .flatMap(({ lineas, procedencia }) =>
+          lineas.filter(({ nota }) => nota !== null || procedencia.clase === 'explicada'),
+        )
+        .filter(({ enciende }) => enciende.includes(simbolo)).length;
+    expect(delAutor(inicial)).toBe(Math.max(...simbolos.keys().map(delAutor)));
+    expect(capas.some(({ lineas }) => recortar(lineas, inicial).lugares.length > 0)).toBe(true);
   });
 });
 

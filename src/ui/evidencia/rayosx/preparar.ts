@@ -137,8 +137,13 @@ export async function prepararRadiografia(
     simbolos,
     capas,
     inicial: elegirInicial(
-      simbolos.length,
-      capas.map(({ lineas }) => lineas.map(({ enciende, nota }) => ({ enciende, conNota: nota !== null }))),
+      simbolos,
+      capas.map(({ lineas, procedencia }) =>
+        lineas.map(({ enciende, nota }) => ({
+          enciende,
+          delAutor: nota !== null || procedencia.clase === 'explicada',
+        })),
+      ),
     ),
   };
 }

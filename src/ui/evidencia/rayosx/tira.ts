@@ -52,21 +52,24 @@ export function tender(
   }));
 }
 
+/** Una llave o un paréntesis solos: el compilador los señala, pero a quien lee no le dicen nada. */
+const SOLO_SIGNOS = /^[^\p{L}\p{N}]*$/u;
+
 /**
- * El símbolo con el que se imprime la figura: el que llega a más capas; entre esos, el que tiene más notas del autor
- * y luego el que más líneas enciende.
+ * El símbolo con el que se imprime la figura: aquel del que más ha escrito el autor, en notas o en capas que explica
+ * él. Si empatan, el que llega a más capas y luego el que más líneas enciende.
  */
 export function elegirInicial(
-  cuantos: number,
-  capas: readonly (readonly { readonly enciende: readonly number[]; readonly conNota: boolean }[])[],
+  simbolos: readonly { readonly texto: string }[],
+  capas: readonly (readonly { readonly enciende: readonly number[]; readonly delAutor: boolean }[])[],
 ): number {
-  const puntos = Array.from({ length: cuantos }, (_, simbolo) => {
+  const puntos = simbolos.map(({ texto }, simbolo) => {
     const suyas = capas.map((lineas) => lineas.filter(({ enciende }) => enciende.includes(simbolo)));
-    const renglones = suyas.map((lineas) => Math.min(lineas.length, TOPE));
     return [
+      suyas.flat().filter(({ delAutor }) => delAutor).length,
+      SOLO_SIGNOS.test(texto) ? 0 : 1,
       suyas.filter(({ length }) => length > 0).length,
-      suyas.flat().filter(({ conNota }) => conNota).length,
-      renglones.reduce((suma, uno) => suma + uno, 0),
+      suyas.reduce((suma, { length }) => suma + Math.min(length, TOPE), 0),
     ];
   });
   let mejor = 0;

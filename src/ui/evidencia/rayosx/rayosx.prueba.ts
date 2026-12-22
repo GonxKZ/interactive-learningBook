@@ -65,6 +65,13 @@ describe('los trozos que se tocan', () => {
     expect(frase?.enciende).toEqual([0, 1]);
   });
 
+  it('lo que explica de varias líneas seguidas sirve para todo lo que hay en ellas', () => {
+    const explicada = capa('explicada', linea('Todo el bucle.', tramo(4, 23, 13, 5)), linea('Otra cosa.'));
+    const [frase, suelta] = explicada.lineas.map((una) => deQueSale(una, explicada, simbolos, textos));
+    expect(frase).toEqual({ enciende: [0, 1], propio: null });
+    expect(suelta?.enciende).toEqual([]);
+  });
+
   it('las líneas del código llevan el número que tienen en el archivo', () => {
     const lineas = [linea(''), linea('int a;', tramo(8, 1, 7)), linea(''), linea('int b;', tramo(10, 1, 7))];
     expect(numerar(lineas).map(({ numero }) => numero)).toEqual([7, 8, 9, 10]);
@@ -133,14 +140,24 @@ describe('el corte', () => {
     expect(ordenes).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
-  it('se imprime el trozo que llega a más capas y, a igualdad, el que tiene notas', () => {
-    const una = (...simbolosQueEncienden: readonly number[]) => ({
-      enciende: simbolosQueEncienden,
-      conNota: false,
+  describe('el trozo con el que se imprime', () => {
+    const una = (...enciende: readonly number[]) => ({ enciende, delAutor: false });
+    const dos = [{ texto: 'a > b' }, { texto: 'b' }];
+
+    it('es aquel del que más ha escrito el autor, aunque llegue a menos capas', () => {
+      expect(elegirInicial(dos, [[una(0), { enciende: [1], delAutor: true }], [una(0)]])).toBe(1);
     });
-    expect(elegirInicial(2, [[una(0), una(1)], [una(1)]])).toBe(1);
-    expect(elegirInicial(2, [[una(0), { enciende: [1], conNota: true }]])).toBe(1);
-    expect(elegirInicial(2, [[una(0), una(1)]])).toBe(0);
+
+    it('si empatan, el que llega a más capas; y si no, el primero', () => {
+      expect(elegirInicial(dos, [[una(0), una(1)], [una(1)]])).toBe(1);
+      expect(elegirInicial(dos, [[una(0), una(1)]])).toBe(0);
+    });
+
+    it('una llave sola, solo si el autor habla de ella', () => {
+      const conLlave = [{ texto: 'a' }, { texto: '}' }];
+      expect(elegirInicial(conLlave, [[una(0), una(1)], [una(1)]])).toBe(0);
+      expect(elegirInicial(conLlave, [[una(0), { enciende: [1], delAutor: true }]])).toBe(1);
+    });
   });
 
   it('con pocas líneas las hojas se separan más, y nunca se tocan', () => {

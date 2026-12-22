@@ -110,7 +110,7 @@ El mismo código en todas las capas por las que pasa: el árbol del compilador, 
 | `id` | El de su carpeta en `rayosx/`. Tiene que tener su `capas.json` (`pnpm rayosx`). |
 | `capas` | Opcional. Las que se enseñan, por su `id` en el manifiesto o por su profundidad (`ensamblador`, `bytes`). Por omisión, todas. Salen siempre de la más cercana al código a la más honda, en cualquier orden que se escriban. |
 
-Lo impreso es un corte: el código y, debajo, una hoja por capa con las líneas que salen de un solo trozo, unidas por un hilo. El trozo lo elige `elegirInicial` (`rayosx/tira.ts`): el que llega a más capas y, si empatan, el que tiene más notas. Por eso conviene escribir las notas sobre lo que se quiere contar.
+Lo impreso es un corte: el código y, debajo, una hoja por capa con las líneas que salen de un solo trozo, unidas por un hilo. El trozo lo elige `elegirInicial` (`rayosx/tira.ts`): aquel del que más ha escrito el autor, en notas o en capas explicadas, y si empatan, el que llega a más capas. Escribe las notas sobre lo que quieres contar y la figura se abrirá por ahí.
 
 Qué puede hacer el lector:
 

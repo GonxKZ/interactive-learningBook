@@ -1,0 +1,29 @@
+{
+  "id": "procesos/dos-veces",
+  "huella": "e0077f6793550a621a8eeedcbb1a4ece3b8ded779d2dc4a3961df40a0f9e95c4",
+  "huellas": {
+    "manifiesto": "d219c15bea71c881a58f32a7498d27e8f394608f6a71fb63245cfe68d3d5b3de",
+    "archivos": [
+      {
+        "nombre": "fork.c",
+        "huella": "c3f5247cb84a644ead37f869c035cf4e8ab8408e16818891a2a2c5dc17bf4866"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:28.271Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra fork.c -o fork && ./fork",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hijo:  fork ha devuelto 0, x vale 2 y está en ‹A›\npadre: fork ha devuelto 9, x vale 1 y está en ‹A›\n",
+      "errores": ""
+    }
+  ]
+}

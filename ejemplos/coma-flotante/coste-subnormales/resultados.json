@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/coste-subnormales",
+  "huella": "2f0c8262ead0b95b08bd984e6592f3836bddf5ca2bea2a7bb4911ea567f6e68a",
+  "huellas": {
+    "manifiesto": "edf3e371fe0af8683240507341e02678e08fabb0f72bc570c3efc2b04179dbf8",
+    "archivos": [
+      {
+        "nombre": "coste.c",
+        "huella": "0708d350770fb3a4c8b33c8dea28237cd90f2c9301c7278b985d2276a599f852"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:59:43.262Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 coste.c -o coste && ./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal: 0.76 ns por producto\nsubnormal: 1.16 ns por producto\nsubnormal con FTZ y DAZ: 0.76 ns por producto\n",
+      "errores": ""
+    }
+  ]
+}

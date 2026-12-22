@@ -1,0 +1,29 @@
+{
+  "id": "programa-almacenado/permisos",
+  "huella": "ce925623d1ced40dd45197605efcc870a9926bfd054fa5990fd092be19aa1899",
+  "huellas": {
+    "manifiesto": "0e0825a6770815d6bce124b052687ff7a92b23667d30f0e835fbf94427817545",
+    "archivos": [
+      {
+        "nombre": "permisos.c",
+        "huella": "1ed19130e47fdf56209412ef39b41700ef8ea7b1239ddfecda2f80861af09905"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:43:48.034Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra permisos.c -o permisos && ./permisos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doble    r-xp\ncuenta   rw-p\nlocal    rw-p\n",
+      "errores": ""
+    }
+  ]
+}

@@ -47,7 +47,7 @@ export default definirTermino({
     },
     cuda: {
       noExiste:
-        'Lo que se lanza a la GPU es un *kernel*, una función que ejecutan muchos hilos a la vez, y pertenece al proceso de la CPU que lo ha pedido. La GPU no tiene procesos propios.',
+        'La GPU no tiene procesos propios. Lo que se lanza en ella pertenece al proceso de la CPU que lo ha pedido.',
     },
   },
   vecinos: [

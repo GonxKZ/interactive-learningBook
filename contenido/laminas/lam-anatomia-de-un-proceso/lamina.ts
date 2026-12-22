@@ -321,7 +321,8 @@ const lamina: Lamina = {
       tipo: 'apunta',
       desde: 'registros/cima',
       hacia: 'memoria/pila',
-      explicacion: 'Todo lo que está por debajo de esta dirección se considera libre.',
+      explicacion:
+        'Lo que está por debajo de esta dirección se considera libre, menos los primeros 128 bytes, que en x86-64 puede usar una función que no llame a ninguna otra.',
     },
     {
       tipo: 'necesita',

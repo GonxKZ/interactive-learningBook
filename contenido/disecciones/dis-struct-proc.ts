@@ -92,7 +92,7 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'Una lista cerrada de palabras. Detrás de cada una hay un número, del 0 al 5.',
       porQue:
-        'Con palabras se lee qué le pasa a un proceso. Y como la lista es cerrada, se sabe que no puede pasarle otra cosa.',
+        'Con palabras se lee qué le pasa a un proceso. C no comprueba que el número sea uno de estos seis, y es el núcleo quien se cuida de no poner otro.',
       sinElla: 'El campo `state` no tendría tipo.',
       cita: { recurso: XV6, lugar: '§2.5, pág. 27' },
     },
@@ -187,7 +187,7 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'Un aviso de que tiene que morir.',
       porQue:
-        'Matarlo de golpe sería peligroso, porque podría estar dentro del núcleo con un cerrojo cogido. Se apunta aquí, y muere él mismo la próxima vez que vaya a volver al modo usuario.',
+        'Matarlo de golpe sería peligroso, porque podría estar dentro del núcleo con un cerrojo cogido. Se apunta aquí, y muere él mismo la próxima vez que vaya a volver al modo usuario. Si estaba dormido, xv6 lo despierta para que llegue hasta ahí.',
       cita: { recurso: XV6, lugar: '§9.4, pág. 85' },
     },
     {
@@ -195,7 +195,7 @@ const diseccion: Diseccion = {
       padre: 'ficha',
       nombre: '`xstate`',
       categoria: 'implementacion',
-      queEs: 'Con qué código terminó, lo que devolvió su `main`.',
+      queEs: 'Con qué código terminó: lo que devolvió su `main` o le dio a `exit`, y −1 si lo mataron.',
       porQue: 'Su padre lo preguntará más tarde, cuando de él ya no quede nada más que esta ficha.',
       termino: 'codigo-de-salida',
     },
@@ -438,7 +438,7 @@ const diseccion: Diseccion = {
         {
           pieza: 'ficha/tablas',
           texto:
-            'La memoria la libera el padre cuando llama a `wait`. Un proceso no puede tirar la pila sobre la que está de pie.',
+            'En xv6, la memoria la libera el padre cuando llama a `wait`. Un proceso no puede tirar la pila sobre la que está de pie. Linux suelta antes la del programa, y deja para el final esa pila.',
         },
       ],
     },

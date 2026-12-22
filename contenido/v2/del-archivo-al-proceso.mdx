@@ -259,7 +259,7 @@ El manual lo dice sin rodeos. El programa en marcha se sustituye por otro «con 
 6. Escribe la pila inicial, con los argumentos.
 7. Pone el contador de programa en la primera instrucción y vuelve.
 
-El orden de los pasos 1 a 3 tiene su miga, porque a partir de cierto momento ya no hay programa al que devolverle un error. xv6, el sistema operativo que el MIT usa para enseñar, cabe en la cabeza y lo resuelve con cuidado. No toca la memoria vieja hasta que la nueva está entera, y así un fallo a mitad de camino se queda en un −1 y el programa de antes sigue donde estaba <F id="03-libro-2025-xv6-riscv-rev5" en="§3.7" />. Tampoco se fía de lo que dice el índice de segmentos. Uno que pidiera `3000` bytes a partir de `fffffffffffff000` acabaría, con sumas de 64 bits, en `2000`, y ese final parece de lo más normal. xv6 mira si la suma ha dado la vuelta antes de seguir.
+El orden de los pasos 1 a 3 tiene su miga, porque a partir de cierto momento ya no hay programa al que devolverle un error. xv6, el sistema operativo que el MIT usa para enseñar, cabe en la cabeza y lo resuelve con cuidado. No toca la memoria vieja hasta que la nueva está entera, y así un fallo a mitad de camino se queda en un −1 y el programa de antes sigue donde estaba <F id="03-libro-2025-xv6-riscv-rev5" en="§3.7" />. Linux abandona la vieja en el paso 3. Si después algo falla, cosa rara, no queda nadie que pueda recibir el −1, y el núcleo mata al proceso con `SIGSEGV` <F id="03-especificacion-2025-man-man2_execve" en="«Notes»" />. xv6 tampoco se fía de lo que dice el índice de segmentos. Uno que pidiera `3000` bytes a partir de `fffffffffffff000` acabaría, con sumas de 64 bits, en `2000`, y ese final parece de lo más normal. Por eso mira si la suma ha dado la vuelta antes de seguir.
 
 Proyectar es la palabra exacta. `execve` apunta en las tablas del proceso qué trozo del archivo corresponde a cada página, y los bytes llegan con el primer <T id="fallo-de-pagina">fallo de página</T>, como viste en <C id="archivos-en-memoria">Archivos en la memoria</C>.
 
@@ -362,7 +362,7 @@ Cuántas llamadas hay y cuánto mide cada región depende de la versión de la b
 
 Cuando se compiló `mapa`, nadie sabía en qué dirección iba a estar `printf`. Cuando el enlazador dinámico la averigua, el `call` ya está escrito en una página sin permiso de escritura, que además comparten todos los procesos que ejecuten `mapa`. Corregir la instrucción obligaría a cada proceso a tener su propia copia de la página.
 
-La dirección se escribe en otra parte. El ejecutable tiene una tabla con una casilla de 8 bytes por cada función o variable de fuera, la <T id="got" adelanto="tabla de desplazamientos globales, *global offset table*">GOT</T>, y la tabla está en el segmento de datos. El `call` va a un trocito de código dentro del propio ejecutable, cuya única misión es saltar a la dirección que haya en la casilla. El conjunto de esos trocitos es la <T id="plt" adelanto="tabla de enlazado de procedimientos, *procedure linkage table*">PLT</T>. El código queda idéntico para todos y lo que cambia de un proceso a otro son datos.
+La dirección se escribe en otra parte. El ejecutable tiene una tabla con una casilla de 8 bytes por cada función de fuera que usa, la <T id="got" adelanto="tabla de desplazamientos globales, *global offset table*">GOT</T>, y la tabla está en el segmento de datos. El `call` va a un trocito de código dentro del propio ejecutable, cuya única misión es saltar a la dirección que haya en la casilla. El conjunto de esos trocitos es la <T id="plt" adelanto="tabla de enlazado de procedimientos, *procedure linkage table*">PLT</T>. El código queda idéntico para todos y lo que cambia de un proceso a otro son datos.
 
 Falta decidir cuándo se rellena cada casilla. Se puede hacer todo antes de empezar, o esperar a que alguien llame a la función por primera vez. Este programa copia las diez primeras casillas de su GOT, llama a `puts`, vuelve a copiarlas y compara. `_GLOBAL_OFFSET_TABLE_` es el nombre que da el enlazador al principio de la tabla.
 
@@ -383,10 +383,10 @@ La primera vez, el camino es este <F id="system-v-2025-amd64-psabi" en="§5.2, f
 
 1. `main` llama a la entrada de `puts` en la PLT.
 2. Esa entrada salta a lo que dice la casilla, que todavía apunta de vuelta a la PLT.
-3. Allí se guarda en la pila qué número de símbolo se busca y se salta a la función del enlazador dinámico que los resuelve. Su dirección está en la tercera casilla, puesta de antemano.
+3. Allí se guarda en la pila un número, el puesto que ocupa `puts` en la lista de casillas pendientes, y se salta a la función del enlazador dinámico que las resuelve. Su dirección está en la tercera casilla, puesta de antemano.
 4. Esa función busca `puts` en las bibliotecas, escribe su dirección en la casilla y salta a ella.
 
-En la segunda llamada, el salto del paso 2 ya va derecho a `puts`. En el <T id="desensamblador">desensamblado</T> se ven las dos mitades. La de abajo, `puts@plt`, es el paso 2. La de arriba es el paso 3, con el número de cada símbolo en su `push`.
+En la segunda llamada, el salto del paso 2 ya va derecho a `puts`. En el <T id="desensamblador">desensamblado</T> se ven las dos mitades. La de abajo, `puts@plt`, es el paso 2. La de arriba es el paso 3, con ese número en cada `push`. El de `puts` es el 1.
 
 <Salida ejemplo="del-archivo-al-proceso/got" paso="plt" />
 
@@ -400,7 +400,7 @@ Ninguna casilla cambia, porque estaban todas resueltas antes de `main`. El GCC d
 
 <Desarrolla tema="ejecutable-independiente-de-la-posicion" />
 
-Una biblioteca compartida acaba en una dirección distinta en cada proceso, según los huecos que encuentre. Para que su código sirva en todas, no puede llevar direcciones escritas. Lleva distancias. En x86-64, una instrucción puede decir «lo que está `2f3e` bytes más allá de mí», como hace el salto de `puts@plt` que acabas de ver, y eso sigue siendo cierto si se mueve todo junto. A este código se le llama <T id="codigo-independiente-de-la-posicion" adelanto="código que funciona igual en cualquier dirección en la que se cargue">independiente de la posición</T>. Un ejecutable compilado así es un PIE, *position-independent executable*.
+Una biblioteca compartida acaba en una dirección distinta en cada proceso, según los huecos que encuentre. Para que su código sirva en todas, no puede llevar direcciones escritas. Lleva distancias. En x86-64, una instrucción puede decir «lo que está `2f3e` bytes más allá de donde acabo yo», como hace el salto de `puts@plt` que acabas de ver, y eso sigue siendo cierto si se mueve todo junto. A este código se le llama <T id="codigo-independiente-de-la-posicion" adelanto="código que funciona igual en cualquier dirección en la que se cargue">independiente de la posición</T>. Un ejecutable compilado así es un PIE, *position-independent executable*.
 
 Aquí hay dos funciones, una que lee una variable y otra que devuelve su dirección. Compara cómo quedan de las dos formas.
 
@@ -412,7 +412,7 @@ Quedan los datos. En `int *quien = &contador;`, la variable `quien` tiene que em
 
 <Salida ejemplo="del-archivo-al-proceso/mapa" paso="reubicaciones" />
 
-Las tres `RELATIVE` son de esta clase. Las otras once son casillas de la GOT, seis de funciones que se llaman a través de la PLT y cinco de símbolos que se buscan de una vez.
+Las tres `RELATIVE` son de esta clase. Las otras once son casillas de la GOT, seis de funciones que se llaman a través de la PLT y cinco de símbolos que se buscan de una vez. `mapa.c` solo nombra cinco funciones. La sexta es `__stack_chk_fail`, y la ha añadido GCC para vigilar el array `linea` con el canario de <C id="llamadas-y-pila">Llamar y volver</C>.
 
 Las bibliotecas funcionaban así desde el principio de ELF. Los ejecutables llegaron más tarde, y el formato no tenía un tipo para ellos, así que usan el de las bibliotecas. Por eso `readelf` llama `DYN` a `mapa`, y por eso el byte 16 de la cabecera que desmontaste vale 3 y no 2.
 
@@ -440,17 +440,20 @@ Un ejecutable que vale en cualquier sitio se puede poner en un sitio cualquiera.
 
 Colocar al azar las partes de un proceso en cada `execve` es la <Define id="aleatorizacion-de-direcciones">aleatorización de direcciones</Define>, que casi todo el mundo llama por sus siglas en inglés, ASLR. Duarte recordaba los tiempos en que la informática «era feliz, segura y achuchable» y casi todos los procesos de una máquina empezaban en las mismas direcciones <F id="03-guia_curso-2009-duarte-anatomy" en="«When computing was happy and safe and cuddly»" />. Quien quería abusar de un fallo solo tenía que mirar en su ordenador dónde estaba una función para saber dónde estaba en el tuyo.
 
-Para ver cuánto azar hay, ejecutamos el programa 300 veces y anotamos con un 1 cada bit que ha cambiado alguna vez.
+Para ver cuánto azar hay, ejecutamos el programa 300 veces. Con un 1 va cada bit que ha cambiado alguna vez, y al final, cuántas páginas hay entre la dirección más baja y la más alta.
 
 <Salida ejemplo="del-archivo-al-proceso/direcciones" paso="bits" />
 
-Tres cosas se ven ahí:
+Ahí se ven varias cosas:
 
 - `main` y `global` se mueven juntos. Son del mismo archivo y la distancia entre los dos es fija, así que quien averigua la dirección de uno sabe la del otro. `1 MiB` y `printf` caen siempre cerca, aunque no a distancia fija. El sorteo se hace una vez para toda la zona de `mmap`, y cada proyección va después donde quepa.
-- La <T id="variable">variable</T> local tiene azar también dentro de la página. La pila no viene de un archivo y no hay nada con lo que coincidir, salvo los cuatro bits de abajo, que la ABI quiere a cero.
+- `16 B` es el montón. Va detrás del ejecutable, con un hueco en medio que también se sortea. En las dos ejecuciones de antes mide unos 840 y 481 MiB.
+- La <T id="variable">variable</T> local tiene azar también dentro de la página. La pila no viene de un archivo y no hay nada con lo que coincidir. Solo se repiten los cuatro bits de abajo, porque la ABI pide que la pila esté en un múltiplo de 16 en cada llamada <F id="system-v-2025-amd64-psabi" en="§3.2.2" />, y `local` cae siempre a la misma distancia de ahí.
 - En `printf` cambian 23 bits y en el trozo de 1 MiB, 32. `libc.so.6` empieza en un múltiplo de 2 MiB, que es lo que mide una <T id="pagina-enorme">página enorme</T>. Quedan $2^{9}$ veces menos posiciones posibles, 512.
 
-Los 34 bits que cambian en `main` dan como mucho $2^{34}$ combinaciones, más de diecisiete mil millones. Son demasiadas para acertar a ciegas, y no protegen de nada si el programa deja escapar una sola de sus direcciones.
+Los 34 bits que cambian en `main` no se han sorteado todos. Entre la dirección más baja y la más alta hay algo menos de $2^{32}$ páginas, que son 4 294 967 296. Linux elige una al azar y la suma a una dirección de partida, y al sumar se lleva alguna, de modo que se mueven también bits de más arriba.
+
+Con tantos sitios posibles no se acierta a ciegas. Pero si el programa deja escapar una dirección de su ejecutable, se sabe dónde está el ejecutable entero. La pila y la zona de `mmap` tienen su propio sorteo, y de cada una habría que averiguar otra.
 
 Un ejecutable que no es PIE se queda fuera del sorteo en la parte que le toca.
 
@@ -464,7 +467,7 @@ Un ejecutable que no es PIE se queda fuera del sorteo en la parte que le toca.
 
 En el índice de segmentos quedan dos entradas de las que no hemos hablado, y las dos existen para quitar permisos.
 
-La primera es `GNU_RELRO`. La GOT hay que poder escribirla mientras se rellena, y después ya no. Dejarla abierta es un regalo para quien encuentre un fallo que le permita escribir 8 bytes donde quiera, porque con cambiar una casilla desvía todas las llamadas a una función hacia otra. Ulrich Drepper pone el ejemplo de un programa con privilegios al que la casilla de `setuid` le apunta a `getpid`. El programa cree que ha renunciado a sus privilegios y lo único que ha hecho es preguntar su número de proceso <F id="03-especificacion-2011-drepper-dsohowto" en="§2.6" />.
+La primera es `GNU_RELRO`. La GOT hay que poder escribirla mientras se rellena, y después ya no. Dejarla abierta es un regalo para quien encuentre un fallo que le permita escribir 8 bytes donde quiera, porque con cambiar una casilla desvía hacia otra función todas las llamadas que ese archivo hace a la suya. Ulrich Drepper pone el ejemplo de un programa con privilegios al que la casilla de `setuid` le apunta a `getpid`. El programa cree que ha renunciado a sus privilegios y lo único que ha hecho es preguntar su número de proceso <F id="03-especificacion-2011-drepper-dsohowto" en="§2.6" />.
 
 La entrada `GNU_RELRO` marca qué parte del cuarto segmento solo se escribe durante el arranque. El enlazador la coloca al principio, la hace acabar justo en el borde de una página, y cuando el enlazador dinámico termina de rellenar casillas le quita el permiso. En la lista de llamadas es la línea `mprotect(555555557000, 4096, PROT_READ)`. Parte en dos la región `rw-` que había dejado `execve`, y ahí aparece la quinta línea del ejecutable. Enlazado con `-z norelro` salen cuatro.
 
@@ -518,7 +521,7 @@ El programa entero comparte la instrucción «suma 1 a lo que está 4 bytes ante
 
 <RayosX id="rx-una-variable-por-hilo" />
 
-La línea `arch_prctl(ARCH_SET_FS, 7ffff7f9a740)` de las llamadas del principio es el enlazador dinámico dando su `%fs` al hilo principal. La región sin nombre que empieza en `7ffff7f9a000` es la memoria de ese hilo. La del segundo hilo no necesita región aparte, porque va dentro de la misma que su pila, una región sin nombre pedida con `mmap`. Mira su variable `local` en la salida.
+La línea `arch_prctl(ARCH_SET_FS, 7ffff7f9a740)` de las llamadas del principio es el enlazador dinámico dando su `%fs` al hilo principal. El bloque está todavía a cero. La plantilla se copia después de rellenar las direcciones, porque también ella puede llevar alguna, y antes de `main`. La región sin nombre que empieza en `7ffff7f9a000` es la memoria de ese hilo. La del segundo hilo no necesita región aparte, porque va dentro de la misma que su pila, una región sin nombre pedida con `mmap`. Mira su variable `local` en la salida.
 
 Drepper describe dos formas de colocar el bloque, que llama variantes I y II <F id="03-especificacion-2013-drepper-tls" en="§3, figs. 1 y 2" />. En la II, la de x86-64, las variables del ejecutable van justo debajo del puntero de hilo, y de ahí el −4. En la I van detrás. AArch64 y RISC-V usan la I, y la misma función compilada para las dos lo enseña.
 
@@ -542,11 +545,11 @@ Y el <T id="memoria-dinamica" adelanto="la que se pide y se libera a mano mientr
 
 <Salida ejemplo="del-archivo-al-proceso/montones" paso="ejecutar" />
 
-Son tres peticiones a `malloc` y tres regiones. Solo una lleva la etiqueta `[heap]`. Es la que crece con la llamada `brk`, pegada al final del ejecutable, y es la forma antigua de pedir memoria. Las peticiones de 128 KiB o más van por su cuenta con `mmap` <F id="04-especificacion-2025-man3-mallopt" en="M_MMAP_THRESHOLD" />, y a otro hilo la glibc puede darle una zona propia para que no tengan que esperarse <F id="04-especificacion-2025-man3-malloc" en="«Notes»" />. Cuando en este libro leas *montón*, es la suma de todas ellas. Cuando leas `[heap]`, es solo esa línea.
+Son tres peticiones a `malloc` y tres regiones. Solo una lleva la etiqueta `[heap]`. Es la que crece con la llamada `brk`, la forma antigua de pedir memoria. Aquí empieza justo detrás del ejecutable porque lo hemos lanzado con `setarch -R`. Las peticiones de 128 KiB o más van por su cuenta con `mmap` <F id="04-especificacion-2025-man3-mallopt" en="M_MMAP_THRESHOLD" />, y a otro hilo la glibc puede darle una zona propia para que no tengan que esperarse <F id="04-especificacion-2025-man3-malloc" en="«Notes»" />. Cuando en este libro leas *montón*, es la suma de todas ellas. Cuando leas `[heap]`, es solo esa línea.
 
 La norma de C evita el lío a su manera. En todo su texto no aparecen ni la palabra *stack* ni la palabra *heap*. Habla de duración automática, estática, de hilo y asignada, que dicen cuánto dura un objeto, y calla dónde se pone.
 
-Queda una trampa del idioma. En inglés, *heap* es también una estructura de datos, un árbol en el que cada nodo es mayor que sus hijos y que sirve para sacar rápido el máximo. En español se distinguen, y aquí esa otra se llama <T id="monticulo" adelanto="un árbol guardado en un array en el que cada elemento va antes que sus hijos">montículo</T>. El artículo de Paul Wilson y otros sobre asignación de memoria usa la palabra para las dos cosas y tiene que entrecomillarla cuando habla del árbol <F id="04-paper-1995-wilson-alloc-1995" en="§3.8" />. Un programa puede tener montón sin tener ningún montículo.
+Queda una trampa del idioma. En inglés, *heap* es también una estructura de datos, un árbol en el que cada nodo es mayor que sus hijos y que sirve para sacar rápido el máximo. En español se distinguen, y aquí esa otra se llama <T id="monticulo" adelanto="un árbol guardado en un array en el que cada elemento va antes que sus hijos">montículo</T>. El artículo de Paul Wilson y otros sobre asignación de memoria usa la palabra para las dos cosas, y ya en la primera sección avisa de que no hay que confundirlas <F id="04-paper-1995-wilson-alloc-1995" en="§1, nota 4" />. Un programa puede tener montón sin tener ningún montículo.
 
 El laboratorio de la memoria del proceso deja declarar variables de todas las clases y ver en qué región cae cada una.
 
@@ -576,7 +579,8 @@ Con esto se puede dar cuenta de las 25 líneas.
 | Sin nombre, 12 KiB | El enlazador dinámico | La memoria del hilo principal, donde apunta `%fs` |
 | Sin nombre, 8 KiB | El enlazador dinámico | Su propia memoria de trabajo, lo primero que pide |
 | `[vdso]` y las dos que empiezan por `[vvar` | `execve` | Datos y código que presta el núcleo del sistema operativo |
-| Cinco de `ld-linux-x86-64.so.2` y una sin nombre de 4 KiB | `execve` | Los segmentos del intérprete y el resto de su `.bss` |
+| Cuatro de `ld-linux-x86-64.so.2` y una sin nombre de 4 KiB | `execve` | Los segmentos del intérprete y el resto de su `.bss` |
+| La quinta de `ld-linux-x86-64.so.2` | El enlazador dinámico | `mprotect` sobre sí mismo, por su propio `GNU_RELRO` |
 | `[stack]` | `execve` | La pila inicial |
 | `[vsyscall]` | El núcleo del sistema operativo | La misma dirección en todos los procesos |
 
@@ -622,7 +626,7 @@ El fallo habitual es dividir el tamaño, 4 000 592 bytes, entre 4096 y redondear
 
 <Ejercicio id="regiones-huerfanas" titulo="Las regiones sin nombre" tipo="instrumento">
 
-En el instrumento del mapa, abre la escena «Hasta main» y llega al final. Hay varias regiones sin nombre. ¿Cuál existe desde antes de que el proceso ejecute nada? ¿Cuál desaparecería si el programa no usara ninguna biblioteca? Comprueba lo segundo con la escena «Estático».
+En el instrumento del mapa, abre la escena «Hasta main» y llega al final. Hay varias regiones sin nombre. ¿Cuál existe desde antes de que el proceso ejecute nada? ¿Cuáles desaparecerían si el programa no usara ninguna biblioteca? Comprueba lo segundo con la escena «Estático».
 
 <Pista>
 

@@ -1,6 +1,6 @@
 {
   "id": "del-archivo-al-proceso/direcciones",
-  "huella": "5fbf307025a336b5a56fb598a40774f38baa78b7d4b8ebd639fc34542213d097",
+  "huella": "84429622e4795ae523fc6e543bbf90a3336a7b447bc3fe8164f8908abdf9ae06",
   "huellas": {
     "manifiesto": "8ec908276dfbd2ebe05c9d15c5ba12af9a69ae6d1be1faa70a4932caf61fa9c9",
     "archivos": [
@@ -10,16 +10,23 @@
       },
       {
         "nombre": "bits.py",
-        "huella": "42dda05ca42c5a61a4815110cd4a9637cb521032a1717364905e8dc0831abd8a"
+        "huella": "cf8e9f70c342d207bedb6d6cc7c78cfdc6db25fa7a2104453b6129be0ecdd3ef"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:26:49.429Z",
+  "ejecutado": "2026-12-22T11:38:31.547Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.15
   },
   "pasos": [
     {
@@ -27,7 +34,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 direcciones.c -o direcciones && ./direcciones && echo && ./direcciones",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main   5d6 029 966 1fe\nglobal 5d6 029 969 014\n16 B   5d6 058 ae6 020\n1 MiB  78e d11 0ff 010\nprintf 78e d11 264 080\nlocal  7ff fce 1a8 0c4\n\nmain   555 5cf 967 1fe\nglobal 555 5cf 96a 014\n16 B   555 602 686 020\n1 MiB  73d 2e6 034 010\nprintf 73d 2e5 e64 080\nlocal  7ff df8 021 fb4\n",
+      "salida": "main   64a d13 076 1fe\nglobal 64a d13 079 014\n16 B   64a d47 850 020\n1 MiB  757 3a6 0ff 010\nprintf 757 3a6 264 080\nlocal  7ff d59 f2c 1a4\n\nmain   59f 087 e6a 1fe\nglobal 59f 087 e6d 014\n16 B   59f 0a5 f61 020\n1 MiB  7f9 3ff cff 010\nprintf 7f9 3ff e64 080\nlocal  7ff faa 5f0 164\n",
       "errores": ""
     },
     {
@@ -35,7 +42,7 @@
       "orden": "python3 bits.py ./direcciones",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main   001111111111 111111111111 111111111111 000000000000  cambian 34\nglobal 001111111111 111111111111 111111111111 000000000000  cambian 34\n16 B   001111111111 111111111111 111111111111 000000000000  cambian 34\n1 MiB  000011111111 111111111111 111111111111 000000000000  cambian 32\nprintf 000011111111 111111111111 111000000000 000000000000  cambian 23\nlocal  000000000000 001111111111 111111111111 111111110000  cambian 30\n",
+      "salida": "main   001111111111 111111111111 111111111111 000000000000  cambian 34 en 4269356051 páginas\nglobal 001111111111 111111111111 111111111111 000000000000  cambian 34 en 4269356051 páginas\n16 B   001111111111 111111111111 111111111111 000000000000  cambian 34 en 4269533815 páginas\n1 MiB  000011111111 111111111111 111111111111 000000000000  cambian 32 en 4254100992 páginas\nprintf 000011111111 111111111111 111000000000 000000000000  cambian 23 en 4254100992 páginas\nlocal  000000000000 001111111111 111111111111 111111110000  cambian 30 en 4187530 páginas\n",
       "errores": ""
     },
     {
@@ -43,7 +50,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O0 -no-pie direcciones.c -o fija && ./fija | head -2 && python3 bits.py ./fija",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "main   000 000 401 1eb\nglobal 000 000 404 024\nmain   000000000000 000000000000 000000000000 000000000000  cambian 0\nglobal 000000000000 000000000000 000000000000 000000000000  cambian 0\n16 B   000000000000 000001111111 111111111111 000000000000  cambian 19\n1 MiB  000011111111 111111111111 111111111111 000000000000  cambian 32\nprintf 000011111111 111111111111 111000000000 000000000000  cambian 23\nlocal  000000000000 001111111111 111111111111 111111110000  cambian 30\n",
+      "salida": "main   000 000 401 1eb\nglobal 000 000 404 024\nmain   000000000000 000000000000 000000000000 000000000000  cambian 0 en 0 páginas\nglobal 000000000000 000000000000 000000000000 000000000000  cambian 0 en 0 páginas\n16 B   000000000000 000001111111 111111111111 000000000000  cambian 19 en 259548 páginas\n1 MiB  000011111111 111111111111 111111111111 000000000000  cambian 32 en 4279723145 páginas\nprintf 000011111111 111111111111 111000000000 000000000000  cambian 23 en 4279724032 páginas\nlocal  000000000000 001111111111 111111111111 111111110000  cambian 30 en 4161169 páginas\n",
       "errores": ""
     }
   ]

@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Elegir al azar, cada vez que se ejecuta un programa, en qué direcciones se colocan sus partes: el ejecutable, las bibliotecas, el montón y la pila.',
   frontera:
-    'Se mueven bloques enteros. Dentro de un mismo archivo las distancias no cambian, así que una sola dirección que se escape descubre las demás de ese archivo. Tampoco cambia la posición dentro de la página. Y el sorteo se hace en `execve`, de modo que un proceso creado con `fork` hereda las direcciones de su padre.',
+    'Se mueven bloques enteros. Dentro de un mismo archivo las distancias no cambian, así que una sola dirección que se escape descubre las demás de ese archivo. Lo que sale de un archivo conserva además su posición dentro de la página, cosa que en la pila no ocurre. Y el sorteo se hace en `execve`, de modo que un proceso creado con `fork` hereda las direcciones de su padre.',
   falsosAmigos: [
     {
       palabra: 'KASLR',

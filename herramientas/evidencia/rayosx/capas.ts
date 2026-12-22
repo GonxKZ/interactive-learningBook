@@ -157,12 +157,13 @@ function capaDeEnsamblador(
 ): readonly LineaDeCapaGenerada[] {
   // Los datos de una etiqueta salen de donde salga ella.
   let deLaEtiqueta: readonly Tramo[] = [];
-  return listado.flatMap(({ linea: { clase, texto, simbolo }, puntos }, indice) => {
-    if (clase === 'instruccion') {
+  return listado.flatMap(({ linea: { clase, texto, simbolo, enCodigo }, puntos }, indice) => {
+    if (enCodigo) {
       return [{ texto, origenes: origenesDeLosPuntos(origenes, puntos, archivo, queHace(texto)) }];
     }
     if (simbolo !== null) deLaEtiqueta = deUnSimbolo(origenes, simbolo);
-    const propia = clase === 'etiqueta' && simbolo?.startsWith('.L') !== true;
+    // Las que son un número las pone el autor dentro de «__asm__».
+    const propia = clase === 'etiqueta' && !/^(?:\.L|\d+$)/u.test(simbolo ?? '');
     return [...(propia && indice > 0 ? [VACIA] : []), { texto, origenes: deLaEtiqueta }];
   });
 }
@@ -171,24 +172,32 @@ function capaDeCodigoMaquina(
   { listado, objeto, bases }: Compilado,
   origenes: Origenes,
   archivo: string,
+  arquitectura: Arquitectura,
 ): readonly LineaDeCapaGenerada[] {
   const situadas = listado
     .filter((una): una is LineaCompilada & { direccion: number } => una.direccion !== null)
     .sort((una, otra) => una.direccion - otra.direccion);
-  const deLaDireccion = (direccion: number): readonly Tramo[] => {
-    // Una línea del listado puede dar varias instrucciones, como «call» en RISC-V.
-    const suya = situadas.findLast((una) => una.direccion <= direccion);
-    if (suya === undefined) return [];
+  /** Una línea del listado da varias instrucciones si lleva varias, o si es una de las que RISC-V parte, como «call». */
+  const seExpande = ({ linea: { clase, texto } }: LineaCompilada): boolean =>
+    clase === 'instruccion' && (arquitectura === 'riscv64' || texto.includes(';'));
+  const deLaDireccion = (direccion: number, base: number): readonly Tramo[] => {
+    const suya = situadas.findLast((una) => una.direccion <= direccion && una.direccion >= base);
+    // Una dirección que no es de ninguna línea no se sabe de dónde sale.
+    if (suya === undefined || (suya.direccion !== direccion && !seExpande(suya))) return [];
     return origenesDeLosPuntos(origenes, suya.puntos, archivo, queHace(suya.linea.texto));
   };
   const marcadas = new Set(situadas.map(({ direccion }) => direccion));
+  let instruccion = 0;
   return objeto.flatMap(({ clase, texto, seccion, direccion, simbolo, relleno }, indice) => {
     if (clase === 'funcion') {
       return [...(indice > 0 ? [VACIA] : []), { texto, origenes: deUnSimbolo(origenes, simbolo) }];
     }
-    const absoluta = (bases.get(seccion) ?? 0) + direccion;
+    const base = bases.get(seccion) ?? 0;
+    const absoluta = base + direccion;
+    if (clase === 'instruccion') instruccion = absoluta;
     const esRelleno = relleno && !marcadas.has(absoluta);
-    return [{ texto, origenes: esRelleno ? [] : deLaDireccion(absoluta) }];
+    // Una reubicación cae dentro de los bytes de su instrucción.
+    return [{ texto, origenes: esRelleno ? [] : deLaDireccion(instruccion, base) }];
   });
 }
 
@@ -256,6 +265,7 @@ async function lineasDe(
   });
   const arbol = declaraciones.map(({ nodo }) => nodo);
   const origenes = origenesDe(codigo, arbol);
+  const tipos = tiposDe(codigo, archivo, arbol);
   const delNodo = (nodo: (typeof arbol)[number] | null): readonly Tramo[] => {
     const tramo = nodo === null ? null : origenes.delNodo(nodo);
     return tramo === null ? [] : [tramo];
@@ -265,7 +275,6 @@ async function lineasDe(
     case 'arbol-clang':
       return lineasDelArbol(declaraciones).map(({ texto, nodo }) => ({ texto, origenes: delNodo(nodo) }));
     case 'disposicion':
-  const tipos = tiposDe(codigo, archivo, arbol);
       return enElTaller(taller, async (ejecutar, ruta) => {
         await ejecutar(`${orden.completa} > $T/disposicion.txt`, `«${orden.completa}»`);
         return leerDisposicion(await readFile(ruta('disposicion.txt'), 'utf8'), tipos).map(
@@ -315,7 +324,7 @@ async function lineasDe(
       });
       return capa.genera === 'ensamblador'
         ? capaDeEnsamblador(compilado, origenes, archivo)
-        : capaDeCodigoMaquina(compilado, origenes, archivo);
+        : capaDeCodigoMaquina(compilado, origenes, archivo, orden.arquitectura);
     }
     case 'mir':
     case 'bytecode-jvm':
@@ -373,6 +382,12 @@ export async function generarCapas(
       codigo,
       manifiesto.region,
     );
+    if (lineas.every(({ texto }) => texto === '')) {
+      const deDonde = manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
+      throw new NoSePuedeRadiografiar(
+        `la capa «${capa.id}» sale vacía: de ${deDonde} no queda nada con «${completa}»`,
+      );
+    }
     capas.push({
       id: capa.id,
       profundidad: PROFUNDIDAD_DE_CAPA[capa.genera],
@@ -384,9 +399,3 @@ export async function generarCapas(
   }
   return capas;
 }
-    if (lineas.every(({ texto }) => texto === '')) {
-      const deDonde = manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
-      throw new NoSePuedeRadiografiar(
-        `la capa «${capa.id}» sale vacía: de ${deDonde} no queda nada con «${completa}»`,
-      );
-    }

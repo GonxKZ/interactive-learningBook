@@ -4,7 +4,7 @@
  * Se compila dos veces. Una, con lo que pide el autor y nada más: es lo que se enseña, y lo que vería quien
  * copie la orden. Otra, pidiendo además la información de depuración, que añade al listado de qué línea y
  * qué columna sale cada instrucción. Si las dos no traen el mismo código, la correspondencia no vale y la
- * orden falla.
+ * orden falla. Con GCC se compila una vez más para saber qué instrucciones no sabe él de dónde salen.
  *
  * Para unir el listado con los bytes, se pone una etiqueta delante de cada instrucción del segundo listado y
  * se ensambla: la tabla de símbolos dice entonces en qué dirección ha caído cada línea. Ensamblado así, el
@@ -18,7 +18,7 @@ import { z } from 'zod';
 import { CARPETA_DENTRO, ejecutarAislado, TALLER_DENTRO } from '../aislamiento.ts';
 import type { Entorno } from '../aislamiento.ts';
 import type { PuntoDeUnArchivo } from './intermedia.ts';
-import { basesDe, guionDeEnlace, leerListado, MARCA, marcar, sinNumerar } from './listado.ts';
+import { basesDe, guionDeEnlace, leerListado, MARCA, marcar, sinNumerar, sinSituar } from './listado.ts';
 import type { LineaDeListado } from './listado.ts';
 import { contenidoDe, leerObjeto } from './objeto.ts';
 import type { LineaDeObjeto } from './objeto.ts';
@@ -76,7 +76,7 @@ export interface Compilacion {
 
 export interface LineaCompilada {
   readonly linea: LineaDeListado;
-  /** Dónde ha caído, contando su sección; `null` si no es una instrucción. */
+  /** Dónde ha caído, contando su sección; `null` si no está entre las instrucciones. */
   readonly direccion: number | null;
   /** Del más interior al más exterior. */
   readonly puntos: readonly PuntoDeUnArchivo[];
@@ -122,10 +122,15 @@ export function compilar(taller: Taller, compilacion: Compilacion): Promise<Comp
   const { compilador, archivo, desensamblador } = compilacion;
   return enElTaller(taller, async (ejecutar, ruta) => {
     const leer = (nombre: string): Promise<string> => readFile(ruta(nombre), 'utf8');
+    // Si el compilador no sabe de dónde sale una instrucción, no lo dice, y parece que sale de donde la anterior.
+    // A Clang se le puede pedir que lo diga. A GCC, que enseñe cada instrucción por dentro.
+    const deClang = compilador.startsWith('clang');
+    const queLoDiga = deClang ? ' -mllvm -use-unknown-locations=Enable' : '';
     await ejecutar(
       [
         `${compilador} -S -o $T/limpio.s ${archivo}`,
-        `${compilador} -g -S -o $T/depurado.s ${archivo} 2>/dev/null`,
+        `${compilador} -g${queLoDiga} -S -o $T/depurado.s ${archivo} 2>/dev/null`,
+        ...(deClang ? [] : [`${compilador} -g -dP -S -o $T/por-dentro.s ${archivo} 2>/dev/null`]),
         `${compilador} -c -o $T/limpio.o ${archivo} 2>/dev/null`,
         `${desensamblador} $T/limpio.o > $T/limpio.txt`,
       ].join('\n'),
@@ -133,7 +138,10 @@ export function compilar(taller: Taller, compilacion: Compilacion): Promise<Comp
     );
     const depurado = await leer('depurado.s');
     const [limpio, conDepuracion] = [leerListado(await leer('limpio.s')), leerListado(depurado)];
-    const cambia = iguales(sinNumerar(limpio), sinNumerar(conDepuracion));
+    const situadas = deClang ? conDepuracion.lineas : sinSituar(await leer('por-dentro.s'));
+    const cambia =
+      iguales(sinNumerar(limpio), sinNumerar(conDepuracion)) ??
+      iguales(sinNumerar(limpio), sinNumerar({ lineas: situadas }));
     if (cambia !== null) {
       throw new NoSePuedeRadiografiar(
         `«${compilador}» genera otro código al pedirle información de depuración (${cambia}), así que no se sabe de dónde sale cada línea`,
@@ -169,21 +177,29 @@ export function compilar(taller: Taller, compilacion: Compilacion): Promise<Comp
     );
     const puntos = leerRespuestas(await leer('puntos.txt'));
     const listado = limpio.lineas.map((linea, posicion): LineaCompilada => {
-      const direccion = direcciones.get(conDepuracion.lineas[posicion]?.indice ?? -1) ?? null;
-      return { linea, direccion, puntos: direccion === null ? [] : (puntos.get(direccion) ?? []) };
-    });
-    // Dos lecturas de la misma información por caminos distintos: el listado y la tabla del objeto.
-    for (const [posicion, { linea, puntos: segunElObjeto }] of listado.entries()) {
-      const escrito = conDepuracion.lineas[posicion]?.punto ?? null;
+      const suya = conDepuracion.lineas[posicion];
+      const direccion = direcciones.get(suya?.indice ?? -1) ?? null;
+      const escrito = situadas[posicion]?.punto ?? null;
+      // Si el listado no lo sitúa, el objeto le deja el sitio de la instrucción anterior.
+      const sinSitio = direccion === null || escrito === null || !linea.enCodigo;
+      const segunElObjeto = sinSitio ? [] : (puntos.get(direccion) ?? []);
+      // Dos lecturas de la misma información por caminos distintos: el listado y la tabla del objeto.
       const [leido] = segunElObjeto;
       // La línea 0 es la forma que tiene el objeto de no decir ninguna: le pasa a «endbr64» con ASan.
-      if (escrito === null || leido === undefined || leido.linea === 0) continue;
-      if (escrito.linea !== leido.linea || escrito.columna !== leido.columna) {
+      const coinciden =
+        escrito === null ||
+        leido === undefined ||
+        leido.linea === 0 ||
+        (escrito.linea === leido.linea && escrito.columna === leido.columna);
+      if (!coinciden && linea.clase === 'instruccion') {
         throw new NoSePuedeRadiografiar(
           `el listado sitúa «${linea.texto.trim()}» en ${String(escrito.linea)}:${String(escrito.columna)} y el objeto, en ${String(leido.linea)}:${String(leido.columna)}, así que no se sabe de dónde sale`,
         );
       }
-    }
+      // Con «-O0», el ensamblador de GCC no apunta la línea de unos bytes sueltos: les queda la de la instrucción
+      // anterior, que no es la suya, y se callan.
+      return { linea, direccion, puntos: coinciden ? segunElObjeto : [] };
+    });
     return { listado, objeto, bases: basesDe(conDepuracion.conCodigo) };
   });
 }

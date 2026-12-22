@@ -1,4 +1,4 @@
-{"id":"rx-escribir-en-un-literal","huella":"3a86dc6810ce45ed4ca1f293beb50957f0d4b88cb1dc248b43268d2e0bffb30c","huellas":{"manifiesto":"f6ed92fb5a6ab6d7c0e9346f17fb79c15257bafb5fd0c7732cb5d599a9487993","archivos":[{"nombre":"literal.c","huella":"1df96478aaec47f7a0ac4abfc30a6609260d01dfde8e0959a5300c0463752539"}]},"generado":"2026-12-22T09:28:47.542Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"rx-escribir-en-un-literal","huella":"3a86dc6810ce45ed4ca1f293beb50957f0d4b88cb1dc248b43268d2e0bffb30c","huellas":{"manifiesto":"f6ed92fb5a6ab6d7c0e9346f17fb79c15257bafb5fd0c7732cb5d599a9487993","archivos":[{"nombre":"literal.c","huella":"1df96478aaec47f7a0ac4abfc30a6609260d01dfde8e0959a5300c0463752539"}]},"generado":"2026-12-22T12:57:42.166Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
 {"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=c23 -fsyntax-only -Xclang -ast-dump literal.c"},"lineas":[
 {"texto":"FunctionDecl main 'int (void)'","origenes":[{"linea":3,"columna":1,"lineaFinal":12,"columnaFinal":2}]},
 {"texto":"`-CompoundStmt","origenes":[{"linea":3,"columna":16,"lineaFinal":12,"columnaFinal":2}]},
@@ -97,7 +97,7 @@
 {"texto":"\tmovl\t$1634496360, (%rsp)","origenes":[{"linea":4,"columna":3,"lineaFinal":4,"columnaFinal":24}]},
 {"texto":"\tmovb\t$0, 4(%rsp)","origenes":[{"linea":4,"columna":3,"lineaFinal":4,"columnaFinal":24}]},
 {"texto":"\tmovb\t$72, (%rsp)","origenes":[{"linea":5,"columna":3,"lineaFinal":5,"columnaFinal":17}]},
-{"texto":"\tmovq\t%rsp, %rdi","origenes":[{"linea":5,"columna":3,"lineaFinal":5,"columnaFinal":17}]},
+{"texto":"\tmovq\t%rsp, %rdi","origenes":[]},
 {"texto":"\tcallq\tputs@PLT","origenes":[{"linea":6,"columna":3,"lineaFinal":6,"columnaFinal":14}]},
 {"texto":"\tleaq\t.L.str(%rip), %rdi","origenes":[{"linea":10,"columna":3,"lineaFinal":10,"columnaFinal":16}]},
 {"texto":"\tcallq\tputs@PLT","origenes":[{"linea":10,"columna":3,"lineaFinal":10,"columnaFinal":16}]},

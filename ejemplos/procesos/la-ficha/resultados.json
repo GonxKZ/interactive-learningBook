@@ -1,0 +1,41 @@
+{
+  "id": "procesos/la-ficha",
+  "huella": "59e698d6fc1f0c9af73bf0e5a9f5823faddf5f22e41cfe0975a11cf17948339c",
+  "huellas": {
+    "manifiesto": "91636b9aab919213ef0d1b27a797251cdbef101bf2b6317919475171a345ce08",
+    "archivos": [
+      {
+        "nombre": "ficha.c",
+        "huella": "4560e491fc0e84e29fbfdad5fc5d3513fe2cd1be3c480daa02bc33eac39fd770"
+      },
+      {
+        "nombre": "LICENSE-xv6.txt",
+        "huella": "677302f30c9882c1f81b9be8ceda6efd4edff5576b9e02963b6114cf70c3162c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:08:28.839Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "xv6",
+      "orden": "gcc -std=gnu23 -Wall -Wextra ficha.c -o ficha && ./ficha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en xv6, 360 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "linux",
+      "orden": "pahole -s /sys/kernel/btf/vmlinux 2> /dev/null | awk '$1 == \"task_struct\" { print \"en Linux,\", $2, \"bytes\" }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en Linux, 9920 bytes\n",
+      "errores": ""
+    }
+  ]
+}

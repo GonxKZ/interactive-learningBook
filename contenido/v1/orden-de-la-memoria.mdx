@@ -18,7 +18,7 @@ Con una sola ejecución no aprenderíamos mucho, así que el programa la repite 
 
 <Codigo ejemplo="orden-de-la-memoria/dos-ceros" archivo="tornasol.h" region="rondas" />
 
-Las primeras líneas piden al sistema operativo que el hilo no se mueva de su núcleo, el 2 para uno y el 4 para el otro. `reunirse` no deja pasar a nadie hasta que han llegado los dos. Después cada uno pierde un rato distinto en cada ronda, para que unas veces coincidan más y otras menos, y ejecuta su parte, que es la función guardada en `la_suya`. Cuando se han vuelto a reunir, el del núcleo 2 apunta qué ha leído cada uno y `limpiar` baja las banderas.
+(Del nombre del archivo se habla al final del capítulo.) Las primeras líneas piden al sistema operativo que el hilo no se mueva de su núcleo, el 2 para uno y el 4 para el otro. `reunirse` no deja pasar a nadie hasta que han llegado los dos. Después cada uno pierde un rato distinto en cada ronda, para que unas veces coincidan más y otras menos, y ejecuta su parte, que es la función guardada en `la_suya`. Cuando se han vuelto a reunir, el del núcleo 2 apunta qué ha leído cada uno y `limpiar` baja las banderas.
 
 <Predice
   id="los-dos-un-cero"
@@ -86,13 +86,7 @@ En el capítulo anterior apareció una cola dentro de cada núcleo, donde las es
 
 Existe porque leer y escribir no corren la misma prisa. Quien lee necesita el dato para seguir. Quien escribe ya ha dicho todo lo que tenía que decir, y nada de lo que venga después en su programa depende de que la escritura haya llegado a ninguna parte <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§4.1, p. 39" />. Hacerle esperar los 24 nanosegundos que tarda una línea en venir de otro núcleo sería tirar el tiempo. Así que se apuntan en el búfer la dirección y el valor, y el núcleo pasa a la instrucción siguiente.
 
-En nuestro programa, la instrucción siguiente es leer la bandera del otro. Sigue los dos núcleos a la vez:
-
-1. El núcleo 0 ejecuta `x = 1`. No tiene la línea de `x` con permiso para escribir, así que la pide y el 1 se queda en su búfer.
-2. El núcleo 1 ejecuta `y = 1`, y le pasa lo mismo.
-3. El núcleo 0 lee `y`. La copia que encuentra, en su caché o donde sea, está al día y dice 0. El 1 está en el búfer del núcleo 1, y ahí no puede mirar nadie más que su dueño.
-4. El núcleo 1 lee `x` y encuentra otro 0.
-5. Los dos búferes se vacían. En la memoria quedan dos unos, y ya no hay nadie que los lea.
+En nuestro programa, la instrucción siguiente es leer la bandera del otro. Ponte en el sitio del núcleo 1. Va a leer `x` y pregunta donde tiene que preguntar, en su caché y, si no está, en las demás. Le contestan 0, y es verdad, porque en ninguna caché hay otro valor. El 1 está en el búfer del núcleo 0, que espera la línea de `x` para poder escribirla, y ahí no mira nadie más que su dueño. Al núcleo 0 le pasa lo mismo con `y`. Cuando los dos unos salgan de los búferes, las dos lecturas ya se habrán hecho <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§4.1, pp. 39-40" />.
 
 <Secuencia id="sec-dos-ceros" />
 
@@ -130,12 +124,12 @@ Tiene una consecuencia más. Esta prueba añade a cada hilo una lectura de su pr
 
 <Salida ejemplo="orden-de-la-memoria/dos-ceros" paso="reenvio" />
 
-Las columnas de `r1` y `r3` son todo unos, porque cada hilo ve siempre lo suyo. Lo ve, además, antes que nadie: mientras una escritura está en el búfer sirve a las lecturas de su propio procesador, y los otros no la ven <F id="intel-2026-sdm-vol3a" en="§11.2.3.5" />.
+Las columnas de `r1` y `r3` son todo unos, porque cada hilo ve siempre lo suyo. Lo ve, además, antes que nadie, porque lo saca de su búfer <F id="intel-2026-sdm-vol3a" en="§11.2.3.5" />.
 
   </Respuesta>
 </Predice>
 
-Pregunta a cada hilo qué pasó primero. El primero dirá que `x = 1` fue antes que `y = 1`, porque cuando miró ya veía su escritura y la otra no. El segundo dirá lo contrario, con el mismo argumento. Los dos dicen la verdad sobre lo que han visto, y no hay una fila en la que quepan las dos versiones. En el manual de Intel está este mismo programa, y dice que ese resultado está permitido <F id="intel-2026-sdm-vol3a" en="§11.2.3.5, ejemplo 11-5" />.
+Pregunta a cada hilo qué pasó primero. El primero dirá que `x = 1` fue antes que `y = 1`, porque cuando miró ya veía su escritura y la otra no. El segundo dirá lo contrario, con el mismo argumento. Los dos dicen la verdad sobre lo que han visto, y no hay una fila en la que quepan las dos versiones. En el manual de Intel está este mismo programa, y dice que ese resultado está permitido <F id="intel-2026-sdm-vol3a" en="§11.2.3.5, ejemplo 11-5" />. El procesador de estas salidas es de AMD, y el manual que se cita aquí es el de Intel. En las pruebas de este capítulo los dos fabricantes dicen lo mismo <F id="sewell-2010-x86tso" en="§2.4 y §3.2" />.
 
 Hay una precaución que parece sensata y con esto se cae: volver a leer lo que acabas de escribir para asegurarte de que «ha llegado». La lectura sale del búfer y no dice nada de lo que ven los demás.
 
@@ -159,7 +153,9 @@ Queda por contestar la pregunta del final del capítulo anterior. Un hilo prepar
 
 <Salida ejemplo="orden-de-la-memoria/dos-ceros" paso="aviso" />
 
-Que no salga no demuestra que no pueda salir. Lo asegura el manual, con este mismo programa <F id="intel-2026-sdm-vol3a" en="§11.2.3.2, ejemplo 11-1" />.
+Que no salga no demuestra que no pueda salir. Lo asegura el manual, con las mismas cuatro instrucciones <F id="intel-2026-sdm-vol3a" en="§11.2.3.2, ejemplo 11-1" />.
+
+El manual habla de instrucciones, y GCC ha dejado estas en el orden del programa. A quien escribe en C no le basta con eso, porque con `memory_order_relaxed` el compilador también podría haberlas cruzado. De esa parte se ocupa el apartado del compilador.
 
   </Respuesta>
 </Predice>
@@ -183,13 +179,13 @@ En el laboratorio están los dos hilos del aviso con sus búferes a la vista. Pr
 
 <Laboratorio id="lab02" escena="orden/avisar-con-una-bandera" />
 
-Un modelo que cumple esa tabla se llama <Define id="tso">TSO</Define>, de *total store order*, orden total de las escrituras. Las escrituras de todos los núcleos, según van saliendo de los búferes, entran en una sola fila que es la misma para todos. Lo presentó SPARC, y es el que parece seguir x86 <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="cap. 4, p. 39" />. «Parece» está ahí por algo. Ni Intel ni AMD han publicado una definición formal que lo garantice; lo que publican son reglas en prosa y ejemplos, y todos encajan <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§4.3, p. 45" />.
+Si además las escrituras de todos los núcleos, según van saliendo de los búferes, entran en una sola fila que es la misma para todos, el modelo se llama <Define id="tso">TSO</Define>, de *total store order*, orden total de las escrituras. El nombre viene de los procesadores SPARC <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="cap. 4, p. 39" />. Lo que hemos medido encaja con él, y los ejemplos del manual de Intel también. Con eso se puede decir que x86 parece TSO, y los libros tampoco dicen más, porque los fabricantes explican sus reglas con palabras y ejemplos y no hay una definición formal suya con la que comparar <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§4.3, p. 45" />.
 
 De aquí viene que se oiga tanto que x86 «no reordena». Reordena una pareja de las cuatro, y es la que hacía falta para que las banderas funcionasen.
 
 <Nota titulo="Las escrituras que se salen de la tabla">
 
-La tabla vale para las lecturas y las escrituras corrientes de un programa. Hay instrucciones pensadas para mover mucha memoria de golpe, como `movntdq` o las de copiar cadenas, cuyas escrituras sí pueden verse desordenadas <F id="intel-2026-sdm-vol3a" en="§11.2.2" />. Quien las usa pone sus propias barreras.
+La tabla vale para las lecturas y las escrituras corrientes de un programa, y para la memoria corriente. En la de un aparato, como la de una tarjeta gráfica, mandan otras reglas. Hay además instrucciones pensadas para mover mucha memoria de golpe, como `movntdq` o las de copiar cadenas, cuyas escrituras sí pueden verse desordenadas <F id="intel-2026-sdm-vol3a" en="§11.2.2" />. Quien las usa pone sus propias barreras.
 
 </Nota>
 
@@ -230,7 +226,9 @@ Tampoco vale todo. En RISC-V, y en Arm también, hay accesos que van atados sin 
 - Los que dependen de otro para saber adónde ir o qué escribir. Si lees un puntero y después lo que hay donde apunta, la segunda lectura no puede ir por delante de la primera.
 - Las escrituras que están dentro de un `if` cuya condición sale de una lectura anterior. Las lecturas de dentro del `if` no están en la lista, porque el procesador puede apostar por una rama y leer antes de saber si acertó.
 
-Queda un escalón más abajo. En todo lo anterior, cuando una escritura sale del núcleo que la hizo la ven todos los demás a la vez. En las máquinas Power de IBM ni siquiera eso está asegurado. Una escritura puede llegar a un núcleo vecino antes que a otro más lejano, y entonces dos núcleos que solo miran pueden no ponerse de acuerdo sobre cuál de dos escrituras ajenas fue la primera <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§5.5.2, tabla 5.10, y §5.6.2" />. Arm también lo admitía sobre el papel. Lo quitó de su norma al ver que ningún procesador en producción lo aprovechaba y que complicaba mucho las reglas <F id="pulte-sewell-2018-armv8" en="resumen, p. 1" />.
+Todo esto lo respeta el procesador con las instrucciones que le llegan. Si el programa está en C, el compilador puede haber quitado la dependencia por el camino. Basta con que las dos ramas del `if` escriban lo mismo para que haga la escritura sin mirar la condición <F id="12-linux-2026-memory-barriers" en="«CONTROL DEPENDENCIES»" />.
+
+Queda un escalón más abajo. En todo lo anterior, cuando una escritura sale del núcleo que la hizo la ven todos los demás a la vez. En las máquinas Power de IBM ni siquiera eso está asegurado. Una escritura puede llegar a un núcleo vecino antes que a otro más lejano, y entonces dos núcleos que solo miran, y que miran por orden, pueden no ponerse de acuerdo sobre cuál de dos escrituras ajenas fue la primera <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§5.5.2, tabla 5.10, y §5.6.2" />. La norma de Arm también lo permitía, hasta que la revisaron. Ningún procesador que se vendiera lo hacía <F id="pulte-sewell-2018-armv8" en="resumen, p. 1" />.
 
 El laboratorio pone esos cuatro hilos, dos que escriben y dos que miran, sobre un x86. Con lo que sabes de TSO, decide antes de tocar nada si pueden acabar en desacuerdo.
 
@@ -265,7 +263,7 @@ En un x86, lo que hace la barrera de las banderas es fácil de imaginar. La lect
 
 <Laboratorio id="lab02" escena="orden/con-una-barrera" />
 
-Las barreras cargan con poderes que no tienen, y conviene descartarlos. No avisan a nadie. No vacían la caché. No hacen que tus escrituras lleguen antes a los demás, porque el búfer ya se estaba vaciando tan deprisa como podía. Lo que hacen es poner una raya en la lista de accesos de su propio núcleo, y así lo explica la documentación de Linux, que dedica un apartado entero a lo que no se debe suponer <F id="12-linux-2026-memory-barriers" en="«What may not be assumed about memory barriers?»" />. De ahí se sigue que una barrera en un hilo solo tiene efecto si el otro hace su parte. En los ejercicios quitarás una de las dos para verlo.
+Las barreras cargan con poderes que no tienen, y conviene descartarlos. No avisan a nadie. No vacían la caché. No hacen que tus escrituras lleguen antes a los demás, porque el búfer ya se estaba vaciando tan deprisa como podía. Cada una manda solo en los accesos de su hilo. La documentación de Linux lo dice con la imagen de una línea trazada en la cola de accesos de esa CPU, y dedica un apartado entero a lo que no se debe suponer <F id="12-linux-2026-memory-barriers" en="«What may not be assumed about memory barriers?»" />. En los ejercicios quitarás una de las dos barreras del programa.
 
 ## El compilador también cruza accesos, y elige la barrera
 
@@ -299,7 +297,7 @@ Clang hace con las mismas dos funciones otra cosa:
 
 Conserva el orden de `publicar` y borra el bucle de `esperar` entero. Uno de los compiladores espera para siempre, y el otro, nada.
 
-<Epi c="norma">Los dos pueden hacerlo.</Epi> Que un hilo escriba una variable corriente mientras otro la lee es una <T id="carrera-de-datos" adelanto="dos hilos que tocan el mismo dato sin ponerse de acuerdo, al menos uno para escribir">carrera de datos</T>, y un programa que la tiene no significa nada para la norma de C <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5" />. Por eso las variables compartidas de este capítulo son `atomic_int`. Con ellas el compilador tiene que hacer cada acceso, y una barrera como `atomic_thread_fence` le impide a él pasar accesos de un lado al otro, además de poner la instrucción que se lo impide al procesador.
+<Epi c="norma">Los dos pueden hacerlo.</Epi> Que un hilo escriba una variable corriente mientras otro la lee es una <T id="carrera-de-datos" adelanto="dos hilos usan el mismo sitio de la memoria, uno al menos escribe, uno al menos no es atómico y nada ordena los dos accesos">carrera de datos</T>, y un programa que la tiene no significa nada para la norma de C <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5" />. Por eso las variables compartidas de este capítulo son `atomic_int`. Con ellas no hay carrera de datos, y la norma recomienda que lo que escribe un hilo les llegue a los demás en un tiempo razonable <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.17.3, párr. 16" />. Una barrera como `atomic_thread_fence` le impide además al compilador pasar accesos de un lado al otro, y pone la instrucción que se lo impide al procesador.
 
 Qué instrucción pone depende de la máquina. Esta es la función de las banderas en cuatro versiones:
 
@@ -323,7 +321,7 @@ En Arm y en RISC-V sale la barrera completa de la tabla. En x86, GCC no escribe 
   </Respuesta>
 </Predice>
 
-`mfence` hace algo más por ese precio. También ordena accesos que nuestro programa no tiene, como el vaciado de líneas que se pide con `clflushopt` <F id="intel-2026-sdm-vol3a" en="§11.2.2" />.
+`mfence` hace algo más por ese precio. Hay memoria que se trata sin orden, como la de una tarjeta gráfica, y una instrucción con `lock` puede no esperar a las lecturas que se han hecho en ella <F id="intel-2026-sdm-vol3a" en="§11.1.2.2" />.
 
 La última fila es la escritura que C hace si no le dices ningún orden. GCC usa para ella `xchg`, que escribe y a la vez hace de barrera.
 
@@ -376,21 +374,25 @@ En el laboratorio puedes provocar los dos ceros con los estados de las líneas a
 
 <Desarrolla tema="programas-sin-carreras" />
 
-Dicho así, para escribir un programa con hilos habría que saberse la tabla de cada procesador. En 1990, Sarita Adve y Mark Hill propusieron repartir el trabajo de otra manera <F id="adve-hill-1990-weak-ordering-drf0" en="§3 y §4" />.
+Dicho así, para escribir un programa con hilos habría que saberse la tabla de cada procesador. En 1990, Sarita Adve y Mark Hill propusieron un trato <F id="adve-hill-1990-weak-ordering-drf0" en="§3 y §4" />.
 
-Al programa se le pide que señale con qué operaciones se ponen de acuerdo sus hilos. Son las operaciones de *sincronización*, y la máquina tiene que poder reconocerlas. Con ellas ya se puede decir qué es una carrera. Dos accesos están en conflicto si van a la misma posición y al menos uno escribe. Si hay una sincronización que obliga a uno a ir después del otro, no hay problema. Si no la hay, compiten. Un programa sin carreras es el que tiene ordenados así todos sus conflictos, y Adve y Hill llamaron a esa condición DRF0, de *data-race-free*.
+Vuelve a la lista de partículas del principio y guárdala con un <T id="mutex" adelanto="un cerrojo que solo puede tener un hilo a la vez">mutex</T>. Un hilo lo coge, cambia la lista y lo suelta. El otro no puede cogerlo hasta entonces, así que toca la lista después. El mutex los ha puesto en orden, y las operaciones que hacen eso se llaman de *sincronización*. Sin él, los dos usarían la misma memoria, uno al menos para escribir, y nada diría quién va antes. Eso es una carrera.
 
-A la máquina se le pide a cambio que, con cualquier programa que cumpla lo anterior, parezca secuencialmente consistente. Puede tener búferes y cruzar lo que quiera mientras el programa no pueda notarlo.
+El trato es para los programas que no tienen ninguna, que Adve y Hill llaman DRF0, de *data-race-free*. El programa le deja claro a la máquina cuáles son sus operaciones de sincronización. La máquina, por dentro, puede tener búferes y cruzar lo que quiera, y a cambio ese programa no lo puede notar. Para él todo ocurre en una sola fila.
 
-El trato tiene un detalle que lo hace muy cómodo. Para saber si tu programa tiene carreras no necesitas pensar en búferes ni en accesos cruzados. La definición solo pide mirar las ejecuciones de una máquina ideal, de las que hacen los accesos de uno en uno y en el orden del programa <F id="adve-hill-1990-weak-ordering-drf0" en="§4, definición 3" />. Si en ninguna de esas filas hay una carrera, la máquina real se comporta como la ideal, y puedes razonar con filas de principio a fin.
+Lo cómodo es que las carreras se buscan sin pensar en búferes. Se miran las filas de una máquina ideal, como las seis de las banderas <F id="adve-hill-1990-weak-ordering-drf0" en="§4, definición 3" />. Si en ninguna hay una carrera, puedes razonar con filas de principio a fin.
 
-Mira las banderas con esos ojos. Los accesos a `x` están en conflicto, los accesos a `y` también, y no hay nada que los ordene. La demostración del principio era correcta para una máquina ideal, y nuestro programa no había cumplido su parte para tener derecho a una. En C se cumple usando las atómicas sin más, sin `_explicit` y sin decir ningún orden:
+Mira las banderas con esos ojos. Los dos hilos tocan `x`, uno para escribir, los dos tocan `y`, y no hay nada que los ordene. La demostración del principio era correcta para una máquina ideal, y nuestro programa no había cumplido su parte para tener derecho a una.
+
+La palabra *carrera* tiene aquí un sentido más ancho que en la norma de C. Para la norma, dos accesos atómicos no forman nunca una carrera de datos, aunque sean `relaxed` <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5, párr. 35" />. Por eso en C el trato pide dos cosas: que no haya carreras de datos y que las atómicas vayan en su orden por omisión.
+
+Lo segundo se cumple usando las atómicas sin más, sin `_explicit` y sin decir ningún orden:
 
 <Codigo ejemplo="orden-de-la-memoria/dos-ceros" archivo="seq-cst.c" region="hilos" />
 
 <Salida ejemplo="orden-de-la-memoria/dos-ceros" paso="seq-cst" />
 
-La norma de C recoge el trato con estas mismas condiciones. Un programa que evita todas las carreras con cerrojos y con atómicas en su orden por omisión, `memory_order_seq_cst`, se comporta como si las operaciones de sus hilos se hubieran intercalado sin más <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5, nota 18" />. Por eso se puede programar con hilos sin acordarse de este capítulo. Se usa un <T id="mutex" adelanto="un cerrojo que solo puede tener un hilo a la vez">mutex</T>, y las barreras que hacen falta van dentro.
+La norma de C recoge el trato con estas mismas condiciones. Un programa que evita todas las carreras con cerrojos y con atómicas en su orden por omisión, `memory_order_seq_cst`, se comporta como si las operaciones de sus hilos se hubieran intercalado sin más <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5, nota 18" />. Por eso se puede programar con hilos sin acordarse de este capítulo. Se usa un mutex, y las barreras que hacen falta van dentro.
 
 El precio lo hemos medido. Escribir una bandera y leer la otra tarda casi el doble, aunque nadie más las quiera. `memory_order_relaxed` existe para cuando eso importa y se sabe demostrar que el orden no hace falta.
 
@@ -402,17 +404,21 @@ Todos los programas de este capítulo tienen la misma forma. Son dos hilos de do
 
 <Comparativa titulo="Cinco pruebas y lo que contesta cada modelo">
 
-| Prueba | Qué pregunta | Consistencia secuencial | x86 | RISC-V |
-| ------ | ------------ | ----------------------- | --- | ------ |
-| SB, de *store buffering* | ¿Pueden no verse dos hilos que escriben y luego miran? | No | Sí | Sí |
-| MP, de *message passing* | ¿Puede verse el aviso y no el dato? | No | No | Sí |
-| LB, de *load buffering* | ¿Pueden dos hilos leer lo que el otro escribe después? | No | No | Sí |
-| IRIW, de *independent reads of independent writes* | ¿Pueden dos que miran no estar de acuerdo sobre qué escritura fue la primera? | No | No | Sí |
-| CoRR, de *coherence, read-read* | ¿Puede una variable volver a su valor de antes? | No | No | No |
+| Prueba | Qué pregunta | x86 | RISC-V | C |
+| ------ | ------------ | --- | ------ | --- |
+| SB | ¿Pueden no verse dos hilos que escriben y luego miran? | Sí | Sí | Sí |
+| MP | ¿Puede verse el aviso y no el dato? | No | Sí | Sí |
+| LB | ¿Pueden dos hilos leer lo que el otro escribe después? | No | Sí | Sí |
+| IRIW | ¿Pueden dos que miran no estar de acuerdo sobre qué escritura fue la primera? | No | Sí | Sí |
+| CoRR | ¿Puede una variable volver a su valor de antes? | No | No | No |
 
 </Comparativa>
 
-La de las banderas es SB, y la del aviso, MP. En LB cada hilo lee primero y escribe después, y se pregunta si los dos pueden leer el 1 que el otro va a escribir. Cada uno leería un valor que en su momento todavía no existía. En x86 no sale, y tampoco ha salido aquí:
+Las siglas vienen del inglés: *store buffering*, *message passing*, *load buffering*, *independent reads of independent writes* y *coherence, read-read*. En una máquina secuencialmente consistente, las cinco respuestas son «no».
+
+Las columnas de x86 y de RISC-V hablan de instrucciones. La de C es lo que su norma permite con variables atómicas y `memory_order_relaxed`, sea cual sea la máquina <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5 y §7.17.3" />. En RISC-V, IRIW sale porque los que miran pueden cruzar sus dos lecturas, y con una barrera de lecturas en cada uno ya no sale.
+
+La de las banderas es SB, y la del aviso, MP. En LB cada hilo lee primero y escribe después, y se pregunta si los dos pueden leer el 1 que el otro va a escribir. Cada uno leería un valor que en su momento todavía no existía. El manual de x86 lo prohíbe, y tampoco ha salido aquí:
 
 <Salida ejemplo="orden-de-la-memoria/dos-ceros" paso="del-futuro" />
 
@@ -424,21 +430,19 @@ El instrumento deja hacerlo con la mano. Vas poniendo accesos en la fila, y solo
 
 <Instrumento id="ins-pruebas-de-tornasol" escena="dos-ceros" />
 
-Con pruebas como estas se comprobó también si x86 cumple TSO. Peter Sewell y otros escribieron el modelo con todo rigor, lo llamaron x86-TSO, ejecutaron las pruebas en procesadores de Intel y de AMD y compararon lo que salía con la lista completa de resultados que daba el modelo. Coincidieron en todas las que probaron <F id="sewell-2010-x86tso" en="§3.3" />. Lo cuenta con detalle <C id="modelos-de-memoria-reales">Del modelo al silicio</C>.
+Lo que acabas de hacer con la mano lo hicieron Peter Sewell y otros con un programa que saca todos los resultados posibles de cada prueba. Al modelo, un TSO escrito con todo rigor, lo llamaron x86-TSO, y compararon su lista con lo que salía en procesadores de Intel y de AMD. En las pruebas que ejecutaron, la lista y las máquinas dijeron lo mismo <F id="sewell-2010-x86tso" en="§3.3" />. Lo cuenta con detalle <C id="modelos-de-memoria-reales">Del modelo al silicio</C>.
 
 ## Un modelo para muchas máquinas a la vez
 
 <Desarrolla tema="un-modelo-para-varias-arquitecturas" />
 
-El núcleo de Linux funciona en x86, en Arm, en RISC-V, en Power y en unas cuantas máquinas más. No se puede escribir una vez para cada tabla. Lo que tiene es una máquina inventada, lo bastante permisiva para que quepan todas las de verdad, y el código se escribe para ella.
+El núcleo de Linux funciona en x86, en Arm, en RISC-V, en Power y en unas cuantas máquinas más. No se puede escribir una vez para cada tabla. Se escribe para una máquina inventada, más permisiva que todas las de verdad, y un documento del propio núcleo explica qué se puede esperar de ella <F id="12-linux-2026-memory-barriers" en="«Abstract memory access model»" />.
 
-Su documentación la describe sin rodeos. En esa máquina, un procesador puede hacer sus accesos a la memoria en el orden que quiera mientras su propio programa no lo note, y el compilador puede hacer lo mismo con las instrucciones <F id="12-linux-2026-memory-barriers" en="«Abstract memory access model»" />. Lo primero que enseña es un ejemplo de dos escrituras y dos lecturas que se pueden combinar de 24 maneras, o sea, de todas las que hay.
+Pon nuestro aviso en esa máquina. Las dos escrituras se pueden cruzar, las dos lecturas también, y el compilador tiene los mismos permisos. Se arregla una sola vez, con `smp_wmb()` entre las escrituras de quien avisa y `smp_rmb()` entre las lecturas de quien mira. (Para atar todo con todo está `smp_mb()`.) Después, cada arquitectura pone la instrucción que necesite, o ninguna si ya da ese orden sin que se lo pidan, como el x86 de nuestra salida <F id="12-linux-2026-memory-barriers" en="«Disclaimer»" />.
 
-Sobre esa máquina se definen unas pocas barreras. `smp_mb()` ata todo con todo, `smp_wmb()` ata escrituras con escrituras y `smp_rmb()`, lecturas con lecturas. Cada arquitectura las traduce como le convenga y puede dar más de lo que se pide. Donde el orden ya viene de fábrica, la barrera puede no añadir ninguna instrucción, como pasaba con nuestro aviso en x86. Una arquitectura que diera menos estaría mal, y el documento lo dice con esas palabras <F id="12-linux-2026-memory-barriers" en="«Disclaimer»" />.
+Este modo de escribir deja además una pista para quien revisa el código. Si en un hilo hay un `smp_wmb()` y en el que lee no hay nada que haga pareja con él, lo más probable es que hayas encontrado un fallo <F id="12-linux-2026-memory-barriers" en="«SMP barrier pairing»" />.
 
-El mismo texto insiste en que las barreras van por parejas. A la barrera de escrituras de quien avisa le corresponde una de lecturas en quien mira, y si falta una, dice, casi seguro que es un error <F id="12-linux-2026-memory-barriers" en="«SMP barrier pairing»" />.
-
-C, C++, Java y Rust hacen algo parecido: definen un modelo propio y dejan que cada compilador lo traduzca. Con eso, el orden de la memoria deja de ser asunto de cada procesador y pasa a ser parte del lenguaje, que es donde lo retoma <C id="ocurre-antes">El modelo de memoria I: ocurre antes</C>.
+Los lenguajes hacen algo parecido. Definen un modelo y dejan que cada compilador lo traduzca. Java tiene el suyo, C y C++ comparten uno y Rust lo ha tomado casi entero de C++ <F id="10-2023-bos-memory-ordering" en="«The Memory Model»" />. Con eso, el orden de la memoria deja de ser asunto de cada procesador y pasa a ser parte del lenguaje, que es donde lo retoma <C id="ocurre-antes">El modelo de memoria I: ocurre antes</C>.
 
 Aquí hemos llamado «la memoria» al sitio al que llegan las escrituras cuando salen del búfer, y no hemos preguntado qué hay allí. Cuando una línea no está en ninguna caché hay que ir a buscarla a otros chips, y tarda bastante más que en venir del núcleo de al lado. Esos chips son <C id="dram">DRAM por dentro</C>.
 
@@ -499,7 +503,7 @@ Salen menos veces que sin ninguna barrera, y ahí está el peligro. Un arreglo a
 
 <Ejercicio id="prohibida-aqui-permitida-alli" titulo="Lo que x86 prohíbe y RISC-V no" tipo="instrumento">
 
-En `ins-pruebas-de-tornasol`, busca dos pruebas cuyo resultado esté prohibido en x86 y permitido en RISC-V. Para cada una, forma la fila que lo consigue. Después añade la barrera más barata que lo impida en cada hilo.
+En el instrumento de las pruebas de tornasol, busca dos pruebas cuyo resultado esté prohibido en x86 y permitido en RISC-V. Para cada una, forma la fila que lo consigue. Después añade la barrera más barata que lo impida en cada hilo.
 
 <Pista>
 

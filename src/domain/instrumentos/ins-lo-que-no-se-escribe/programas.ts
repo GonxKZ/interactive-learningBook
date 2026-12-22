@@ -37,6 +37,7 @@ export interface Cambio {
 /** Algo que ocurre al ejecutar el programa sin que haya un signo que lo diga. */
 export interface Callada {
   readonly id: string;
+  readonly nombre: string;
   readonly operacion: Operacion;
   readonly queHace: string;
   /** Con qué se puede ver que ocurre. */
@@ -126,6 +127,7 @@ int main() {
     calladas: [
       {
         id: 'el-objeto',
+        nombre: 'El objeto que llega a `mover`',
         operacion: 'llamar',
         queHace:
           'La dirección de `p` llega a `mover` como un argumento más, aunque los paréntesis estén vacíos.',
@@ -134,6 +136,7 @@ int main() {
       },
       {
         id: 'this-delante',
+        nombre: 'El `this` de cada campo',
         operacion: 'sumar',
         queHace:
           '`x` y `v` a secas se leen como `this->x` y `this->v`, los campos del objeto que ha llegado.',
@@ -142,6 +145,7 @@ int main() {
       },
       {
         id: 'devolver-cero',
+        nombre: 'El código de salida',
         operacion: 'terminar',
         queHace: 'Al llegar a la última llave de `main`, el programa devuelve 0.',
         seComprueba: 'La orden `echo $?` escribe 0 después de ejecutarlo.',
@@ -189,6 +193,7 @@ public class Principal {
     calladas: [
       {
         id: 'el-constructor-de-object',
+        nombre: 'El constructor de `Object`',
         operacion: 'crear',
         queHace:
           'Antes de la primera línea del constructor se ejecuta el de `Object`, la clase de la que parten todas las demás.',
@@ -197,6 +202,7 @@ public class Principal {
       },
       {
         id: 'el-objeto',
+        nombre: 'El objeto que llega a `mover`',
         operacion: 'llamar',
         queHace: 'Una referencia a la partícula llega a `mover`, aunque los paréntesis estén vacíos.',
         seComprueba: '`javap -c Principal` enseña que se prepara con `aload_1` justo antes de la llamada.',
@@ -204,6 +210,7 @@ public class Principal {
       },
       {
         id: 'this-delante',
+        nombre: 'El `this` de cada campo',
         operacion: 'sumar',
         queHace: '`x` y `v` a secas se leen como `this.x` y `this.v`.',
         seComprueba: MISMA_SALIDA,
@@ -211,6 +218,7 @@ public class Principal {
       },
       {
         id: 'convertir-los-numeros',
+        nombre: 'De número a texto',
         operacion: 'imprimir',
         queHace: 'El signo `+` convierte cada número en un texto antes de unirlo con los demás.',
         seComprueba: MISMA_SALIDA,
@@ -251,6 +259,7 @@ for paso in range(1, 4):
     calladas: [
       {
         id: 'el-objeto-recien-creado',
+        nombre: 'El objeto que recibe `__init__`',
         operacion: 'crear',
         queHace: 'Python crea un objeto sin campos y lo pasa a `__init__` como primer argumento, `self`.',
         seComprueba: 'La llamada lleva dos argumentos y `__init__` declara tres parámetros.',
@@ -258,6 +267,7 @@ for paso in range(1, 4):
       },
       {
         id: 'el-objeto',
+        nombre: 'El objeto que llega a `mover`',
         operacion: 'llamar',
         queHace: 'La partícula que va delante del punto llega a `mover` como primer argumento.',
         seComprueba: 'Escrito así, el programa escribe las mismas tres líneas.',
@@ -304,6 +314,7 @@ fn main() {
     calladas: [
       {
         id: 'el-tipo-de-p',
+        nombre: 'El tipo de `p`',
         operacion: 'crear',
         queHace: 'El compilador deduce de qué tipo es `p` por lo que hay a la derecha del `=`.',
         seComprueba: MISMA_SALIDA,
@@ -311,6 +322,7 @@ fn main() {
       },
       {
         id: 'el-prestamo',
+        nombre: 'El préstamo',
         operacion: 'llamar',
         queHace: 'La partícula llega a `mover`, y llega prestada para cambiarla.',
         seComprueba: MISMA_SALIDA,
@@ -358,6 +370,7 @@ for (let paso = 1; paso <= 3; paso++) {
     calladas: [
       {
         id: 'borrar-los-tipos',
+        nombre: 'Los tipos que se borran',
         operacion: 'arrancar',
         queHace: 'Node cambia los tipos por espacios. Lo que ejecuta ya no los tiene.',
         seComprueba: '`stripTypeScriptTypes`, una función del propio Node, enseña el texto que queda.',
@@ -365,6 +378,7 @@ for (let paso = 1; paso <= 3; paso++) {
       },
       {
         id: 'el-objeto',
+        nombre: 'El objeto que llega a `mover`',
         operacion: 'llamar',
         queHace: 'La partícula que va delante del punto llega a `mover`, y dentro se llama `this`.',
         seComprueba: 'Sin `this.` delante de `x`, `tsc` dice que no hay ninguna `x`.',
@@ -403,6 +417,7 @@ done
     calladas: [
       {
         id: 'el-proceso-hijo',
+        nombre: 'El proceso hijo',
         operacion: 'llamar',
         queHace: 'Bash crea otro proceso, y es ese proceso el que ejecuta `mover`.',
         seComprueba: '`strace -f` cuenta tres llamadas a `clone`, una por vuelta.',
@@ -410,6 +425,7 @@ done
       },
       {
         id: 'del-texto-al-numero',
+        nombre: 'De texto a número',
         operacion: 'sumar',
         queHace:
           '`x` y `v` son textos. Se leen como números para sumarlos y el resultado vuelve a ser un texto.',
@@ -419,6 +435,7 @@ done
       },
       {
         id: 'esperar-y-recoger',
+        nombre: 'La espera del padre',
         operacion: 'volver',
         queHace:
           'Bash espera a que el hijo acabe, lee lo que ha escrito y le quita el salto de línea del final.',

@@ -24,7 +24,11 @@ export default definirMito({
       },
     ],
   },
-  contraejemplo: { ejemplo: 'orden-de-la-memoria/dos-ceros', paso: 'misma-linea' },
+  contraejemplo: {
+    ejemplo: 'orden-de-la-memoria/dos-ceros',
+    paso: 'misma-linea',
+    archivo: 'misma-linea.c',
+  },
   queHaPasado:
     'Cada núcleo apuntó su escritura en su búfer y pidió permiso para hacerla. Mientras lo esperaba, leyó la otra bandera, que en la línea seguía valiendo 0. Después la línea fue de uno a otro, como manda el protocolo, y cada escritura se hizo sobre el último valor. No hubo dos escritores a la vez ni una lectura de una copia caducada.',
   verdad:

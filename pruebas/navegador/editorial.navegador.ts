@@ -276,6 +276,32 @@ test('una tabla se ordena por cualquier columna y vuelve al orden en que se escr
   await expect(filas).toHaveText(['C', 'C++', 'Java']);
 });
 
+test('la copia de una tabla, que es lo que se ve al pasar la hoja, sale igual que la tabla', async ({
+  page,
+}) => {
+  await abrirPractica(page);
+  const tabla = page.locator('ed-comparativa').first();
+  const cabecera = tabla.locator('thead th').nth(1);
+  await cabecera.getByRole('button').click();
+  await expect(cabecera).toHaveAttribute('aria-sort', 'ascending');
+  const [copiada, original] = await tabla.evaluate((elemento) => {
+    const copia = elemento.cloneNode(true);
+    elemento.after(copia);
+    return [copia instanceof HTMLElement ? copia.outerHTML : '', elemento.outerHTML];
+  });
+  expect(copiada).toBe(original);
+
+  // La de verdad sigue ordenando, también después de sacarla de la página y volver a ponerla.
+  await tabla.evaluate((elemento) => {
+    elemento.nextElementSibling?.remove();
+    const sitio = document.createComment('');
+    elemento.replaceWith(sitio);
+    sitio.replaceWith(elemento);
+  });
+  await cabecera.getByRole('button').click();
+  await expect(cabecera).toHaveAttribute('aria-sort', 'descending');
+});
+
 test('una cabecera con código se lee seguida aunque la columna sea estrecha', async ({ page }) => {
   await abrirPractica(page);
   const boton = page

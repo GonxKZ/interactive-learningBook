@@ -3,6 +3,7 @@
  */
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { avanzarCarga, estadoDePlomos, hilosLibres, iniciarCarga, siguienteDeCarga } from './motor.ts';
 import type {
   ConfiguracionDeCarga,
@@ -80,7 +81,7 @@ const enCadaPaso = (algo: (paso: Paso) => string | null): void => {
     fc.property(configuracion, (una) => {
       for (const paso of historia(una)) expect(algo(paso)).toBeNull();
     }),
-    { numRuns: 200 },
+    { numRuns: casos(200) },
   );
 };
 
@@ -162,7 +163,7 @@ describe('una tienda cualquiera', () => {
           expect(final?.cuentas[clase].llegadas).toBe(una.llegadas[clase]?.cuantas ?? 0);
         }
       }),
-      { numRuns: 200 },
+      { numRuns: casos(200) },
     );
   });
 
@@ -178,7 +179,7 @@ describe('una tienda cualquiera', () => {
         expect(deGolpe.trabajos).toEqual(aPasos?.trabajos);
         expect(deGolpe.cortadas).toBe(aPasos?.cortadas);
       }),
-      { numRuns: 100 },
+      { numRuns: casos(100) },
     );
   });
 });

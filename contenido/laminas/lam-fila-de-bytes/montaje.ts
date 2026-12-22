@@ -129,16 +129,24 @@ export function casillas(orden: Orden): readonly Casilla[] {
   ];
 }
 
-/** Lo que sale al leer cuatro bytes como `uint32_t`. `null` si alguno de los cuatro no es de nadie. */
-export function leer({ orden }: EstadoDeLaFila, desde: number): number | null {
+/** Lo que sale al leer cuatro bytes como `uint32_t`, o cuántos de los cuatro no son de nadie. */
+export function leer(
+  { orden }: Pick<EstadoDeLaFila, 'orden'>,
+  desde: number,
+): { readonly numero: number } | { readonly sinDueno: number } {
   const porDireccion = new Map(casillas(orden).map(({ direccion, valor }) => [direccion, valor]));
-  const vista = new DataView(new ArrayBuffer(4));
-  for (let i = 0; i < 4; i += 1) {
-    const valor = porDireccion.get(desde + i);
-    if (valor === undefined) return null;
-    vista.setUint8(i, valor);
-  }
-  return vista.getUint32(0, orden === 'little');
+  const valores = Array.from({ length: 4 }, (_, i) => porDireccion.get(desde + i)).filter(
+    (valor) => valor !== undefined,
+  );
+  if (valores.length < 4) return { sinDueno: 4 - valores.length };
+  return { numero: new DataView(Uint8Array.from(valores).buffer).getUint32(0, orden === 'little') };
+}
+
+/** Lo que pone en el marco del tipo cuando se posa. */
+export function rotuloDeLaLectura(estado: Pick<EstadoDeLaFila, 'orden'>, desde: number): string {
+  const leido = leer(estado, desde);
+  if ('numero' in leido) return conEspacios(leido.numero);
+  return leido.sinDueno === 4 ? 'no son de nadie' : `${leido.sinDueno} sin dueño`;
 }
 
 /** Si se puede poner ahí el marco: cuatro casillas del mismo renglón. */
@@ -249,19 +257,26 @@ const CARTELAS: readonly Cartela[] = [
 ];
 
 const INCLINADA = 58;
-const SUBE = 2.5;
+/** Cuánto sube una cartela al abrirse. Las de abajo, menos: detrás tienen otro renglón que se tiene que seguir viendo. */
+const SUBE: Readonly<Record<Cosa, number>> = { entero: 2.5, texto: 2.5, decimal: 2.5, medida: 0.75 };
 
 /** Una cartela apoyada detrás de sus bytes, o levantada y con los hilos fuera. */
 function cartela(una: Cartela, { orden, abierta }: EstadoDeLaFila): readonly Solido[] {
   const { id, pieza, desde, casillas: cuantas, cuando } = una;
   const esta = abierta === una.cosa;
   const centro = xDe(desde) + ((cuantas - 1) * PASO) / 2;
-  const base: V3 = [centro, MESA + 0.27 + (esta ? SUBE : 0), zDe(desde) - 0.72];
+  const base: V3 = [centro, MESA + 0.27 + (esta ? SUBE[una.cosa] : 0), zDe(desde) - 0.72];
   // Muy poco, para que ninguna cartela tape las direcciones del renglón de detrás.
   const apartada = { aparte: [0, 0.12, 0] as const, turno: TURNOS.cartelas };
   const letra = { cuerpo: 0.42, tinta: 'tinta', letra: 'codigo' } as const;
   const impresos: readonly Impreso[] = esta
-    ? cuando.abierta.map((texto, i) => ({ ...letra, texto, en: [(i - (cuantas - 1) / 2) * PASO, 0] }))
+    ? cuando.abierta.map((texto, i) => ({
+        ...letra,
+        texto,
+        en: [(i - (cuantas - 1) / 2) * PASO, 0],
+        // Una palabra no puede tocar a la de al lado.
+        cuerpo: texto.length > 3 ? 0.32 : letra.cuerpo,
+      }))
     : [{ ...letra, texto: cuando.cerrada, en: [0, 0] }];
   return [
     {
@@ -328,10 +343,8 @@ const MARCO = { ancho: 4 * PASO, fondo: 1, borde: 0.07, faldon: 0.6 } as const;
 /** El marco del tipo: se posa sobre cuatro bytes y dice cuánto valen. Mientras no se usa, está fuera, delante. */
 function marcoDelTipo(estado: EstadoDeLaFila): Solido {
   const { lectura } = estado;
-  const numero = lectura === null ? null : leer(estado, lectura);
   const [x, z] = [MARCO.ancho / 2 + MARCO.borde, MARCO.fondo / 2 + MARCO.borde];
   const [dx, dz] = [MARCO.ancho / 2, MARCO.fondo / 2];
-  const leido = numero === null ? 'no es de nadie' : conEspacios(numero);
   return {
     id: 'marco',
     pieza: 'lectura',
@@ -362,7 +375,7 @@ function marcoDelTipo(estado: EstadoDeLaFila): Solido {
       ],
       impresos: [
         {
-          texto: lectura === null ? 'uint32_t' : `uint32_t: ${leido}`,
+          texto: lectura === null ? 'uint32_t' : `uint32_t: ${rotuloDeLaLectura(estado, lectura)}`,
           en: [0, z + MARCO.faldon / 2 - 0.05],
           cuerpo: 0.32,
           letra: 'codigo',
@@ -391,7 +404,7 @@ function tarjeta({ id, pieza, direccion, valor }: Casilla, { lectura, abierta }:
   };
 }
 
-export const montaje = (estado: EstadoDeLaFila): Montaje => ({
+export const montaje = (estado: EstadoDeLaFila = REPOSO): Montaje => ({
   metros: 1e-2,
   pose: { mira: [-0.9, 0.5, 0.5], distancia: 26, grados: -10, altura: 50 },
   solidos: [

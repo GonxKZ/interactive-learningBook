@@ -10,6 +10,7 @@ import {
   PASOS,
   PRIMERA,
   REPOSO,
+  rotuloDeLaLectura,
 } from '#contenido/laminas/lam-fila-de-bytes/montaje.ts';
 import type { EstadoDeLaFila, Orden } from '#contenido/laminas/lam-fila-de-bytes/montaje.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
@@ -53,15 +54,21 @@ describe('la fila de bytes', () => {
   });
 
   it('lee lo mismo que se guardó con el mismo orden, y un número ajeno donde había texto', () => {
-    expect(leer(conOrden('little'), 1000)).toBe(0x12ab34cd);
-    expect(leer(conOrden('big'), 1000)).toBe(0x12ab34cd);
-    expect(leer(conOrden('little'), 1004)).toBe(3_278_266_723);
-    expect(leer(conOrden('big'), 1004)).toBe(0x636166c3);
+    expect(leer(conOrden('little'), 1000)).toEqual({ numero: 0x12ab34cd });
+    expect(leer(conOrden('big'), 1000)).toEqual({ numero: 0x12ab34cd });
+    expect(leer(conOrden('little'), 1004)).toEqual({ numero: 3_278_266_723 });
+    expect(leer(conOrden('big'), 1004)).toEqual({ numero: 0x636166c3 });
   });
 
   it('no inventa un valor si alguno de los cuatro bytes no es de nadie', () => {
-    expect(leer(REPOSO, 1006)).toBeNull();
-    expect(leer(REPOSO, 1008)).toBeNull();
+    expect(leer(REPOSO, 1006)).toEqual({ sinDueno: 1 });
+    expect(leer(REPOSO, 1008)).toEqual({ sinDueno: 3 });
+    expect(leer(REPOSO, 1009)).toEqual({ sinDueno: 4 });
+    expect([1004, 1008, 1009].map((desde) => rotuloDeLaLectura(REPOSO, desde))).toEqual([
+      '3\u202F278\u202F266\u202F723',
+      '3 sin dueño',
+      'no son de nadie',
+    ]);
   });
 
   it('solo posa el marco donde caben cuatro casillas del mismo renglón', () => {

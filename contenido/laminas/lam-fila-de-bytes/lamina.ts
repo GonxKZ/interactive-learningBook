@@ -50,7 +50,7 @@ const lamina: Lamina = {
       queEs: 'La costumbre del procesador: qué byte de un número pone en la dirección más baja.',
       porQue:
         'Un número de cuatro bytes necesita cuatro casillas, y las casillas van en fila. Alguien tiene que decidir por qué extremo se empieza.',
-      sinElla: 'Con los cuatro bytes delante no se sabría si el número es 19 088 743 o 1 732 584 193.',
+      sinElla: 'Con los cuatro bytes delante no se sabría si el número es 313 210 061 o 3 442 780 946.',
       detalle: [
         'Solo cambia los números que ocupan más de un byte. El texto y los `char` se quedan donde estaban.',
         'Tampoco toca los bits de dentro de cada byte. `cd` se sigue escribiendo `cd` en los dos órdenes.',

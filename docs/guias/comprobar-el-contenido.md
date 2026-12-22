@@ -15,7 +15,7 @@ Divide lo que encuentra en cuatro partes, según quién tiene que hacer algo.
 
 1. **Hilos sueltos.** Los atas tú. Cada uno lleva el archivo, la línea, lo que pasa y cómo se arregla. Con uno solo, la orden falla y la construcción del sitio se detiene.
 2. **Por hacer en este capítulo.** Láminas, instrumentos y rayos X tuyos que ya están en el texto y cuyo archivo falta. Puedes entregar el texto sin ellos.
-3. **Para que lo mires tú.** Términos que has escrito sin enlazar y que el libro explica más adelante. Es un consejo, y nunca impide entregar.
+3. **Para que lo mires tú.** Términos que has escrito sin enlazar y que el libro explica más adelante, y enlaces que llaman a un capítulo por un título que no es el suyo. Son consejos, y nunca impiden entregar.
 4. **Lo harán otros.** Términos, apartados, laboratorios y mesas de un laboratorio que nombras y que otra persona no ha escrito todavía. No tienes que tocar nada: el aviso desaparece cuando lleguen.
 
 ```text
@@ -69,6 +69,19 @@ A veces la frase coincide y no es el término: «esa línea no crea un tipo nuev
 ```
 
 Solo busca términos de dos palabras o más, y no mira titulares, citas ni código. Los de una sola palabra («valor», «vista») se confunden con palabras corrientes, así que esos los miras tú.
+
+### «x» no es el título de «y», que se llama «z»
+
+Citas un capítulo por un título que no tiene. Suele pasar cuando le han cambiado el título después de que lo citaras: el enlace funciona, pero lleva a una página que se llama de otra manera.
+
+```mdx
+Antes:   Como viste en <C id="fallos-de-pagina">La página que no estaba</C>, …
+Después: Como viste en <C id="fallos-de-pagina">Fallos que no son errores</C>, …
+```
+
+También puedes contar con tus palabras de qué va, en minúscula: «como viste al <C id="fallos-de-pagina">tocar una página por primera vez</C>».
+
+Solo mira los enlaces que empiezan por mayúscula en mitad de una frase. Vale el título hasta sus dos puntos y vale el de un apartado de ese capítulo. Las siglas y los nombres propios, como «DMA» o «Meltdown», no cuentan. Es un consejo y no impide entregar.
 
 ### Adelanta «x», que el lector ya conoce
 

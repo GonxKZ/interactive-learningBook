@@ -259,7 +259,8 @@ describe('el registro de laboratorios', () => {
 
   describe('las mesas previstas', () => {
     const defectosCon = (suya: unknown): readonly string[] =>
-      registrarModulos({ ...bien, portadas: { [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: suya } }).defectos;
+      registrarModulos({ ...bien, portadas: { [`${RAIZ}/laboratorios/lab02/laboratorio.ts`]: suya } })
+        .defectos;
 
     it('no son un defecto mientras están por hacer', () => {
       expect(defectosCon(portada(['cache', 'coherencia'], 'orden', 'canal'))).toEqual([]);

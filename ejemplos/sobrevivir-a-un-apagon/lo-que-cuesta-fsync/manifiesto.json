@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/lo-que-cuesta-fsync",
+  "titulo": "Lo que cuesta esperar al disco",
+  "archivos": ["guardar.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Doscientas líneas, con y sin fsync",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result -O2 guardar.c -o guardar && stat -f -c 'en un %T' . && for i in 1 2 3; do ./guardar; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "en un ext2/ext3" } }
+    }
+  ],
+  "determinista": false
+}

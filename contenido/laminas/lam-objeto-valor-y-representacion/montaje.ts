@@ -19,6 +19,8 @@ import {
   TIPOS,
 } from '#dominio/instrumentos/ins-bytes-de-un-valor/representacion.ts';
 import type { PapelDeUnBit } from '#dominio/instrumentos/ins-bytes-de-un-valor/representacion.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
@@ -30,7 +32,19 @@ export interface Estado {
   readonly bajada: number;
 }
 
-export const INICIAL: Estado = { negativo: true, relleno: 0xaa, bajada: 0 };
+/** Como está en el papel. */
+export const REPOSO: Estado = { negativo: true, relleno: 0xaa, bajada: 0 };
+
+/** Cuánto han bajado las plantillas en cada paso de cada recorrido. */
+const PASOS = {
+  'leer-la-posicion': [0, 0, 0.5, 1, 1, 1],
+  'los-dos-ceros': [0, 0, 0, 1, 1, 1],
+} as const satisfies Readonly<Record<string, readonly number[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => ({
+  ...REPOSO,
+  bajada: suPaso(PASOS[suRecorrido(PASOS, recorrido)], paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 type TipoDibujado = 'particula' | 'double';
 

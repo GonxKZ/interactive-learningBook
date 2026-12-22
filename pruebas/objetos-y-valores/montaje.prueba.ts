@@ -4,7 +4,8 @@ import lamina from '#contenido/laminas/lam-objeto-valor-y-representacion/lamina.
 import {
   ANCHO_DE_CASILLA,
   CASILLAS,
-  INICIAL,
+  REPOSO,
+  estadoDelPaso,
   montaje,
   ventanasSobre,
   xDelBit,
@@ -50,11 +51,11 @@ const MARCOS = [
 ];
 
 const ESTADOS: readonly Estado[] = [
-  INICIAL,
-  { ...INICIAL, bajada: 0.5 },
-  { ...INICIAL, bajada: 1 },
-  { ...INICIAL, negativo: false, bajada: 1 },
-  { ...INICIAL, relleno: 0 },
+  REPOSO,
+  { ...REPOSO, bajada: 0.5 },
+  { ...REPOSO, bajada: 1 },
+  { ...REPOSO, negativo: false, bajada: 1 },
+  { ...REPOSO, relleno: 0 },
 ];
 
 describe.each(ESTADOS)('el montaje con %j', (estado) => {
@@ -113,8 +114,7 @@ describe.each(ESTADOS)('el montaje con %j', (estado) => {
 });
 
 it('al soltarla, los bytes y los bits se levantan de su bandeja, y las plantillas, de los bytes', () => {
-  const sube = (id: string): number =>
-    montaje(INICIAL).solidos.find((uno) => uno.id === id)?.aparte?.[1] ?? 0;
+  const sube = (id: string): number => montaje(REPOSO).solidos.find((uno) => uno.id === id)?.aparte?.[1] ?? 0;
   const alturas = ['bandeja-v', 'byte-15', 'bits-v-0', 'tipo-de-v'].map(sube);
   expect(alturas).toEqual(alturas.toSorted((una, otra) => una - otra));
   expect(new Set(alturas).size).toBe(4);
@@ -128,7 +128,7 @@ describe('las casillas', () => {
 
   it('las libres son tantas como dice su pieza', () => {
     const libre = lamina.piezas.find(({ id }) => id === 'libre');
-    const dibujadas = montaje(INICIAL).solidos.filter(({ pieza }) => pieza === 'libre').length;
+    const dibujadas = montaje(REPOSO).solidos.filter(({ pieza }) => pieza === 'libre').length;
     expect([libre?.familia?.cuantas, libre?.queEs.split(' ')[0]]).toEqual([dibujadas, 'Tres']);
   });
 
@@ -138,15 +138,15 @@ describe('las casillas', () => {
   };
 
   it('llevan escrito lo que guarda cada byte', () => {
-    const escritos = Array.from({ length: 16 }, (_, byte) => impreso(INICIAL, byte)).join(' ');
+    const escritos = Array.from({ length: 16 }, (_, byte) => impreso(REPOSO, byte)).join(' ');
     expect(escritos).toBe('72 aa aa aa 07 00 00 00 00 00 00 00 00 00 00 80');
-    expect(impreso(INICIAL, 16)).toBe('');
+    expect(impreso(REPOSO, 16)).toBe('');
   });
 
   it('cambiar el signo solo cambia la última, y el relleno, las tres suyas', () => {
-    expect(impreso({ ...INICIAL, negativo: false }, 15)).toBe('00');
-    expect([1, 2, 3].map((byte) => impreso({ ...INICIAL, relleno: 0 }, byte))).toEqual(['00', '00', '00']);
-    expect(impreso({ ...INICIAL, relleno: 0 }, 0)).toBe('72');
+    expect(impreso({ ...REPOSO, negativo: false }, 15)).toBe('00');
+    expect([1, 2, 3].map((byte) => impreso({ ...REPOSO, relleno: 0 }, byte))).toEqual(['00', '00', '00']);
+    expect(impreso({ ...REPOSO, relleno: 0 }, 0)).toBe('72');
   });
 });
 
@@ -167,7 +167,7 @@ describe('los bits', () => {
   };
 
   it('están los 128, cada uno una vez, y solo lucen los que valen 1', () => {
-    const vistos = encendidos(INICIAL);
+    const vistos = encendidos(REPOSO);
     const bytes = [0x72, 0xaa, 0xaa, 0xaa, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x80];
     const esperados = bytes
       .flatMap((byte) => byte.toString(2).padStart(8, '0').split(''))
@@ -203,8 +203,32 @@ describe('las ventanas de cada plantilla', () => {
 
   it('bajan hasta casi tocar los bytes', () => {
     const altura = (bajada: number) =>
-      montaje({ ...INICIAL, bajada }).solidos.find(({ id }) => id === 'tipo-de-v')?.en[1] ?? 0;
+      montaje({ ...REPOSO, bajada }).solidos.find(({ id }) => id === 'tipo-de-v')?.en[1] ?? 0;
     expect(altura(0)).toBeGreaterThan(altura(1));
     expect(altura(1)).toBeGreaterThan(1);
+  });
+});
+
+describe('los recorridos', () => {
+  it.each(lamina.recorridos)(
+    'en «$titulo» se ve pasar algo, y cada paso tiene su dibujo',
+    ({ id, pasos }) => {
+      const dibujos = pasos.map((_, paso) => JSON.stringify(montaje(estadoDelPaso(id, paso)).solidos));
+      expect(new Set(dibujos).size).toBeGreaterThan(1);
+      expect(() => estadoDelPaso(id, pasos.length)).toThrow(RangeError);
+    },
+  );
+
+  it('uno que no existe es un error', () => {
+    expect(() => estadoDelPaso('un-recorrido-que-no-existe', 0)).toThrow(RangeError);
+  });
+
+  it('la plantilla está puesta cuando se dice lo que se lee a través de ella, y no antes', () => {
+    const bajada = (id: string): readonly number[] =>
+      (lamina.recorridos.find((uno) => uno.id === id)?.pasos ?? []).map(
+        (_, paso) => estadoDelPaso(id, paso).bajada,
+      );
+    expect(bajada('leer-la-posicion')).toEqual([0, 0, 0.5, 1, 1, 1]);
+    expect(bajada('los-dos-ceros')).toEqual([0, 0, 0, 1, 1, 1]);
   });
 });

@@ -2510,7 +2510,7 @@ const coherencia = planificar({
     {
       id: 'dos-contadores',
       compromiso:
-        'Por qué dos hilos que incrementan cada uno su propio contador tardan entre 0,22 y 0,30 s si los contadores están en la misma línea de 64 bytes y entre 0,07 y 0,11 s si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
+        'Por qué dos hilos que incrementan cada uno su propio contador tardan unos 1,6 nanosegundos por suma si los contadores están en la misma línea de 64 bytes y unos 0,5 si están en líneas distintas, en el anfitrión, y cómo se lee ese programa: `pthread_create` pone una función a correr en otro hilo y `pthread_join` espera a que termine.',
     },
     {
       id: 'copias-que-envejecen',
@@ -2610,7 +2610,7 @@ const ordenDeLaMemoria = planificar({
     {
       id: 'los-dos-leen-cero',
       compromiso:
-        'Por qué en el anfitrión, en 407 805 de 2 000 000 de rondas de la prueba SB los dos hilos leyeron 0, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
+        'Por qué en el anfitrión los dos hilos leyeron 0 en decenas de miles de los dos millones de rondas de la prueba SB, y por qué con una barrera entre la escritura y la lectura no pasó ninguna vez. El programa usa variables `atomic_int` con `memory_order_relaxed`: cada acceso es atómico y no se pide ningún orden entre ellos.',
     },
     {
       id: 'modelo-de-consistencia',

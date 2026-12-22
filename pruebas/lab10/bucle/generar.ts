@@ -55,10 +55,9 @@ function principal(): void {
     }
     const compilador = execFileSync('g++', ['--version'], { encoding: 'utf8' }).split('\n')[0];
     const huellas = conO2.map((una) => sha256Ascii(una).slice(0, 16));
-    writeFileSync(
-      join(CARPETA, 'resultados.json'),
-      `${JSON.stringify({ compilador, lineas, partidas: huellas }, null, 1)}\n`,
-    );
+    const destino = join(CARPETA, 'resultados.json');
+    writeFileSync(destino, `${JSON.stringify({ compilador, lineas, partidas: huellas })}\n`);
+    execFileSync('pnpm', ['exec', 'prettier', '--write', destino], { stdio: 'inherit' });
   } finally {
     rmSync(temporal, { recursive: true, force: true });
   }

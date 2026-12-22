@@ -3209,7 +3209,7 @@ const interrupciones = planificar({
     {
       id: 'sumas-que-desaparecen',
       compromiso:
-        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, de 3028 sumas que hizo el manejador sobre una variable compartida solo sobrevivió una, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
+        'Por qué en el anfitrión, con una señal de Linux haciendo de interrupción, desaparecen más de nueve de cada diez sumas que hace el manejador sobre una variable compartida, y por qué basta con que el aviso llegue entre la lectura y la escritura del programa principal.',
     },
     {
       id: 'sondeo-o-aviso',
@@ -3249,7 +3249,7 @@ const interrupciones = planificar({
     {
       id: 'seccion-critica',
       compromiso:
-        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en 20 millones de vueltas.',
+        'Qué es una sección crítica y por qué se desactivan las interrupciones el menor tiempo posible, con el mismo experimento del principio: con la señal bloqueada durante la suma no se pierde ninguna en dos millones de vueltas.',
     },
     {
       id: 'compartir-datos-con-un-manejador',

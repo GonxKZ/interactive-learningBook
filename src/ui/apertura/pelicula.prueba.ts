@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import { desdeNivel } from './descenso.ts';
+import { NOMBRES } from './nombres.ts';
 import { A_DOBLE_PAGINA, cuadro, ESCALERA, LAMINA, LAMINA_DE_PIE, NIVEL, rodar, T } from './pelicula.ts';
 
 const enLaMesa = (t: number): ReturnType<typeof desdeNivel> =>
@@ -61,4 +62,13 @@ describe('la película', () => {
       false,
     ]);
   });
+});
+
+it('todo lo que se puede tocar tiene nombre: si no, la película se pararía sin decir nada', () => {
+  const instantes = Array.from({ length: Math.ceil(T.fin * 4) }, (_, i) => i / 4);
+  const piezas = instantes.flatMap((t) =>
+    niveles(cuadro(t).montaje).flatMap(({ solidos }) => solidos.map(({ pieza }) => pieza)),
+  );
+  const mudas = new Set(piezas.filter((pieza) => pieza !== undefined && !Object.hasOwn(NOMBRES, pieza)));
+  expect([...mudas]).toEqual([]);
 });

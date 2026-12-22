@@ -14,6 +14,11 @@ const PROPIAS: Readonly<Record<string, Nombre>> = {
     nombre: 'Armarios de servidores',
     queEs: 'Miden dos metros y tienen 42 huecos. Lo que lleva cada uno dentro es inventado.',
   },
+  mesa: {
+    nombre: 'Mesa',
+    queEs:
+      'Mide un metro setenta de ancho. Al final de la bajada se ven cosas más de mil millones de veces más pequeñas.',
+  },
   pantalla: {
     nombre: 'Pantalla',
     queEs: 'Enseña lo que escriben los programas. Se apoya en la tapa de la caja.',

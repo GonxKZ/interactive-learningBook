@@ -198,7 +198,7 @@ Rodea una tabla de Markdown y la hace explorable: fijar columnas, resaltar difer
 </Comparativa>
 ```
 
-Con `id`, la tabla se toca. Cada fila, y las celdas que tengan algo propio que contar, abren un papel con la causa, cuándo pasa, qué viene después, qué pasaría sin ello, los casos raros y con qué se relaciona. Se escribe en `contenido/tablas/<id>.ts`, con el tipo `TablaExplicada`, y no hay que registrarlo. La construcción se detiene si una fila impresa se queda sin explicar o si la explicación nombra algo que ya no está en la tabla.
+Con `id`, la tabla se toca. Cada celda abre su papel, con la causa y, si hay algo que contar, cuándo pasa, qué viene después, qué pasaría sin ello, los casos raros y con qué se relaciona. El de la primera celda es el de la fila. Se escribe en `contenido/tablas/<id>.ts`, con el tipo `TablaExplicada`, y no hay que registrarlo. La construcción se detiene si una fila o una celda se queda sin explicar, si una fila no cuenta ningún caso o no se relaciona con nada, y si la explicación nombra algo que ya no está en la tabla.
 
 ```mdx
 <Comparativa id="tab-tres-maneras-de-entrar" titulo="Las tres maneras de entrar en el núcleo">

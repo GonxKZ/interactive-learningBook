@@ -118,7 +118,8 @@ export function seVe({ antes, ahora, frente }: Estado): ReturnType<typeof alu> {
       };
     }),
     cero: banderas.cero,
-    acarreo: banderas.acarreo,
+    // Es el hilo que sale del último sumador, sin ninguna puerta en medio.
+    acarreo: llega('sumas').acarreo,
     desborda: banderas.desborda,
   };
 }

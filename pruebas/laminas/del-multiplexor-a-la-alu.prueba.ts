@@ -148,7 +148,15 @@ describe('los recorridos', () => {
   });
 
   it('5 − 3 deja un 2, un acarreo que sobra y ninguna de las otras banderas', () => {
-    const final = alu.PASOS['cinco-menos-tres']?.map(alu.montaje).at(-1);
+    const montajes = alu.PASOS['cinco-menos-tres']?.map(alu.montaje) ?? [];
+    expect(montajes.map((paso) => encendidos(paso, ['acarreo-final'])[0])).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
+    const final = montajes.at(-1);
     expect(
       encendidos(
         final,

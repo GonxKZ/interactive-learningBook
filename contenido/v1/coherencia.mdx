@@ -1,12 +1,12 @@
-Imagina ocho <T id="hilo" adelanto="cada una de las filas de instrucciones que un mismo programa tiene en marcha a la vez, todas con la misma memoria a la vista">hilos</T> que se reparten una simulación de partículas. Cada uno calcula las fuerzas de su trozo y, para saber al final cuánto ha trabajado, lleva la cuenta de las parejas que ha mirado en su casilla de un array, `cuenta[hilo]`. Ninguno lee la casilla de otro ni escribe en ella, así que nadie tiene que esperar a nadie. Y sin embargo, cada uno cuenta más despacio que si trabajara solo.
+Imagina ocho <T id="hilo" adelanto="cada una de las filas de instrucciones que un mismo programa tiene en marcha a la vez, todas con la misma memoria a la vista">hilos</T> que se reparten una simulación de partículas. Cada uno calcula las fuerzas de su trozo y, para saber al final cuánto ha trabajado, lleva la cuenta de las parejas que ha mirado en su casilla de un array, `cuenta[hilo]`. Ninguno lee la casilla de otro ni escribe en ella, así que nadie tiene que esperar a nadie.
 
-Para verlo sin partículas de por medio, basta con quedarse con dos hilos y dos contadores.
+Vamos a comprobarlo sin partículas de por medio, con dos hilos y dos contadores.
 
 ## Dos hilos que no comparten ninguna variable
 
 <Desarrolla tema="dos-contadores" />
 
-Este es el programa entero, quitando la parte que cronometra. Hay dieciséis casillas de 8 bytes, o sea, 128 bytes. `alignas(64)` le pide al compilador que el array empiece en una dirección múltiplo de 64, para que ocupe dos <T id="linea-de-cache">líneas de caché</T> justas: las casillas 0 a 7 están en la primera y las 8 a 15 en la segunda.
+Este es el programa entero, quitando la parte que cronometra. Hay dieciséis casillas de 8 bytes, o sea, 128 bytes. `alignas(64)` le pide al compilador que el array empiece en una dirección múltiplo de 64. Para qué, se ve después de medir.
 
 <Codigo ejemplo="coherencia/contadores" archivo="dos-contadores.c" region="datos" />
 
@@ -40,9 +40,9 @@ Tres veces más despacio, y con las mismas instrucciones. El código de `suma` e
   </Respuesta>
 </Predice>
 
-<Epi c="observacion">Los números son de un Ryzen 9 8945HS, con GCC 15.2 y `-O2`.</Epi> En otro procesador saldrán otros, y la diferencia puede ser mayor. Igor Ostrovsky hizo algo parecido en 2010 con cuatro hilos y cuatro casillas de un array de enteros: 4,3 segundos con las cuatro seguidas y 0,28 separándolas de dieciséis en dieciséis <F id="ostrovsky-2010-gallery-cache-effects" en="Example 6" />.
+<Epi c="observacion">Los números son de un Ryzen 9 8945HS, con GCC 15.2 y `-O2`.</Epi> En otro procesador saldrán otros, y la diferencia puede ser mayor. Igor Ostrovsky hizo algo parecido en 2010 con cuatro hilos y cuatro casillas de un array de enteros: 4,3 segundos con las cuatro seguidas y 0,28 con cada una dieciséis casillas más allá, que en enteros de 4 bytes son 64 <F id="ostrovsky-2010-gallery-cache-effects" en="Example 6" />.
 
-Las casillas 0 y 1 comparten línea. Las casillas 0 y 8, no. Esa es la única pista, y a primera vista no explica nada, porque cada núcleo tiene su propia <T id="cache">caché</T> L1 y su propia L2. Cada uno podría guardar una copia de la línea y trabajar en ella sin molestar. Para entender por qué no se les deja, hay que ver qué pasaría si se les dejase.
+Como el array empieza en un múltiplo de 64 y mide 128 bytes, ocupa dos <T id="linea-de-cache">líneas de caché</T> justas. Las casillas 0 a 7 están en la primera y las 8 a 15, en la segunda. La 0 y la 1 comparten línea, y la 0 y la 8, no. Esa es la única pista, y a primera vista no explica nada, porque cada núcleo tiene su propia <T id="cache">caché</T> L1 y su propia L2. Cada uno podría guardar una copia de la línea y trabajar en ella sin molestar. Para entender por qué no se les deja, hay que ver qué pasaría si se les dejase.
 
 ## Una copia se queda vieja sin que nadie se entere
 
@@ -59,8 +59,8 @@ Tarde o temprano, las cachés se llenan y echan la línea. Una línea sucia se e
   pregunta="El núcleo 0 echa su línea primero y el núcleo 1 después. ¿Qué queda en la memoria?"
 >
   <Opcion>`a = 41` y `b = 57`: cada uno ha cambiado solo lo suyo</Opcion>
-  <Opcion>`a = 41` y `b = 0`</Opcion>
   <Opcion correcta>`a = 0` y `b = 57`</Opcion>
+  <Opcion>`a = 41` y `b = 0`</Opcion>
   <Respuesta>
 
 El núcleo 0 deja en la memoria su versión, `a = 41, b = 0`. Después llega la del núcleo 1, `a = 0, b = 57`, y la tapa entera. Las 41 sumas de `a` se han perdido, y eso que nadie más ha tocado `a` en todo el programa.
@@ -91,9 +91,9 @@ Una línea se puede copiar tantas veces como se quiera mientras nadie la cambie.
 
 Un chip que cumple las dos tiene <Define id="coherencia-de-cache">coherencia de caché</Define>. La primera regla reparte los permisos. La segunda se encarga del dato: de nada sirve que haya un único escritor si empieza a escribir sobre una copia vieja.
 
-Con ellas, la historia de una línea es una fila de épocas. En unas manda un solo núcleo y puede escribir. En otras hay uno o más mirando y nadie toca nada. Al pasar de una a otra, el valor viaja. En el desastre de antes había dos núcleos escribiendo a la vez en la misma línea, y con la primera regla eso ya no puede ocurrir.
+Con ellas, la historia de una línea es una fila de épocas. En unas manda un solo núcleo y puede escribir. En otras hay uno o más mirando y nadie toca nada. Al pasar de una a otra, el valor viaja. En el desastre de antes se rompía la segunda regla. El último que escribió en `a` la dejó en 41, y quien la leyera después iba a encontrar un cero.
 
-Fíjate en lo que las reglas no dicen. No dicen cuánto tarda en acabar una época, ni que un núcleo vaya a enterarse de todo lo que ha escrito otro. Este programa lo enseña. Un hilo escribe 1, 2, 3 y así hasta 20 000 en un contador, sin leer nada. Otro no hace más que mirar y apunta cada número nuevo que encuentra.
+Este programa deja ver las épocas. Un hilo escribe 1, 2, 3 y así hasta 20 000 en un contador, sin leer nada. Otro no hace más que mirar y apunta cada número nuevo que encuentra.
 
 <Codigo ejemplo="coherencia/contadores" archivo="saltos.c" region="escribe-o-mira" />
 
@@ -105,9 +105,9 @@ Fíjate en lo que las reglas no dicen. No dicen cuánto tarda en acabar una épo
   ejemplo="coherencia/contadores"
   paso="saltos"
 >
-  <Opcion>Casi todos: la coherencia le hace llegar cada escritura</Opcion>
-  <Opcion>La mitad, más o menos</Opcion>
   <Opcion salida="menos de uno de cada cien">Menos de uno de cada cien</Opcion>
+  <Opcion>La mitad, más o menos</Opcion>
+  <Opcion>Casi todos: la coherencia le hace llegar cada escritura</Opcion>
   <Respuesta>
 
 <Salida ejemplo="coherencia/contadores" paso="saltos" />
@@ -117,7 +117,7 @@ Los diez números de la tercera línea son vistos uno detrás de otro. Van de 19
   </Respuesta>
 </Predice>
 
-Nadie ha perdido nada. Entre salto y salto hubo una época de escritura entera, en la que el contador subió unas 190 veces en el otro núcleo, y el que mira solo ve en qué quedó cada una. También se puede calcular cuánto dura una vuelta completa: 20 000 números a 0,28 nanosegundos, repartidos entre los 106 que se vieron, dan unos 53 nanosegundos.
+Nadie ha perdido nada ni se ha roto ninguna regla. Las reglas no dicen cuánto dura una época, ni que un núcleo vaya a enterarse de todo lo que ha escrito otro. Entre salto y salto hubo una época de escritura entera, en la que el contador subió unas 190 veces en el otro núcleo, y el que mira solo ve en qué quedó cada una. También se puede calcular cuánto dura una vuelta completa: 20 000 números a 0,28 nanosegundos, repartidos entre los 106 que se vieron, dan unos 53 nanosegundos.
 
 Esa cuenta se puede contrastar midiendo de otra manera lo que tarda la línea en ir de un núcleo a otro. Basta con que dos hilos se pasen la pelota. Uno escribe un número impar y el otro, en cuanto lo ve, contesta con el par siguiente.
 
@@ -125,7 +125,7 @@ Esa cuenta se puede contrastar midiendo de otra manera lo que tarda la línea en
 
 Ir y volver son dos de esos, 48 nanosegundos. Cuadra bastante bien.
 
-La salida de `saltos` trae otro dato, que el que mira ha ido hacia atrás cero veces. Puede saltarse números, pero nunca ve un 10 557 después de un 10 739. Eso sí se deduce de las reglas. Como solo puede haber un escritor a la vez, las escrituras a una misma posición van en fila, una detrás de otra, y todos los núcleos las ven en ese orden. Hay quien define la coherencia directamente así, como el acuerdo de todos sobre el orden de las escrituras a cada posición <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§2.4, recuadro de las pp. 14 y 15" />.
+La salida de `saltos` trae otro dato, que el que mira ha ido hacia atrás cero veces. Puede saltarse números, pero nunca ve un 10 557 después de un 10 739. Eso sí se deduce de las reglas, con una condición. Como solo puede haber un escritor a la vez, las escrituras a una misma posición van en fila, una detrás de otra. Para que un núcleo las vea en ese orden hace falta, además, que haga por orden sus propias lecturas de esa posición <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§2.4, p. 15" />. Un núcleo fuera de orden puede adelantar unas a otras, y los de verdad se encargan de que no se note. Hay quien define la coherencia directamente así, como el acuerdo de todos sobre el orden de las escrituras a cada posición <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§2.4, recuadro de las pp. 14 y 15" />.
 
 ## El permiso se da por líneas enteras
 
@@ -137,7 +137,7 @@ Haz la cuenta para una L1 de 32 KiB, suponiendo que el permiso cabe en 2 bits. S
 
 Así que <Epi c="implementacion">los procesadores corrientes llevan la coherencia por líneas</Epi>, aunque ha habido protocolos con trozos más pequeños y más grandes <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§2.4.2" />. La primera regla queda entonces de esta manera: en cada momento, o un solo núcleo puede escribir *en la línea*, o varios pueden leerla. Dos núcleos que escriben en bytes distintos de la misma línea tienen que turnarse, igual que si escribieran en el mismo.
 
-Si eso es lo que ocurre, lo que cuenta es la línea y la distancia no pinta nada. Se puede comprobar con parejas elegidas a mala idea. Las casillas 0 y 7 están a 56 bytes una de otra, en la misma línea. Las casillas 7 y 8 están pegadas, a 8 bytes, y entre las dos pasa la frontera.
+Se puede comprobar con parejas elegidas a mala idea. Las casillas 0 y 7 están a 56 bytes una de otra. Las casillas 7 y 8, a 8.
 
 <Predice
   id="siete-y-ocho"
@@ -145,13 +145,13 @@ Si eso es lo que ocurre, lo que cuenta es la línea y la distancia no pinta nada
   ejemplo="coherencia/contadores"
   paso="frontera"
 >
-  <Opcion salida="casillas 7 y 8: se estorban">Sí, como la 0 y la 1, porque también están pegadas</Opcion>
   <Opcion salida="casillas 7 y 8: no se estorban">No</Opcion>
+  <Opcion salida="casillas 7 y 8: se estorban">Sí, como la 0 y la 1</Opcion>
   <Respuesta>
 
 <Salida ejemplo="coherencia/contadores" paso="frontera" />
 
-Pegadas y sin estorbarse. En cambio, la 0 y la 7, siete veces más separadas, van igual de mal que la 0 y la 1.
+Pegadas y sin estorbarse, porque entre las dos pasa la frontera de la línea. En cambio, la 0 y la 7, siete veces más separadas, van igual de mal que la 0 y la 1. Lo que cuenta es la línea, y la distancia no pinta nada.
 
   </Respuesta>
 </Predice>
@@ -162,7 +162,7 @@ En el laboratorio puedes ver a cámara lenta la pareja que se estorba. Cada núc
 
 Al ver ese vaivén, lo natural es pensar que cada suma le cuesta a la línea un viaje. La cuenta lo desmiente. Un viaje de ida son 24 nanosegundos, y nuestras sumas salían a 1,56. En los 48 que tarda la línea en ir y volver, cada hilo ha hecho unas treinta sumas, y durante buena parte de ese tiempo la línea estaba en la otra punta del chip.
 
-La explicación está en <C id="fuera-de-orden">Ejecutar fuera de orden</C>. Una escritura no va derecha a la caché. Se apunta en una cola del propio núcleo, y la suma siguiente, que tiene que leer el contador, lo lee de esa cola. Así el núcleo sigue sumando sobre su último resultado aunque la línea no esté. Cuando llega el permiso, las escrituras pendientes pasan a la caché una tras otra, sin volver a esperar. <Epi c="implementacion">En Zen 4 la cola tiene 64 sitios</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 39" />, y ahí dentro caben de sobra las treinta sumas de cada vuelta. En el laboratorio los núcleos suman por turnos y no hay cola, y por eso cada suma sí cuesta un viaje.
+La explicación está en <C id="fuera-de-orden">Ejecutar fuera de orden</C>. Una escritura no va derecha a la caché. Se apunta en una cola del propio núcleo, el <T id="bufer-de-almacenamiento" adelanto="la cola en la que cada núcleo deja sus escrituras hasta que la caché puede hacerlas">búfer de almacenamiento</T>, y la suma siguiente, que tiene que leer el contador, lo lee de esa cola. Así el núcleo sigue sumando sobre su último resultado aunque la línea no esté. Cuando llega el permiso, las escrituras pendientes pasan a la caché una tras otra, sin volver a esperar. <Epi c="implementacion">En Zen 4 la cola tiene 64 sitios</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 39" />, y ahí dentro caben de sobra las treinta sumas de cada vuelta. En el laboratorio los núcleos suman por turnos y no hay cola, y por eso cada suma sí cuesta un viaje.
 
 La cola volverá a salir dos veces, una cuando le pidamos a la suma algo que ahí dentro no se puede hacer, y otra al final del capítulo.
 
@@ -178,7 +178,7 @@ El protocolo más sencillo de esta familia cabe en una diapositiva de las clases
 
 El problema es el tráfico. En nuestra máquina, un solo hilo hace una suma cada medio nanosegundo. Son dos mil millones de escrituras de 8 bytes por segundo, 16 GB/s, para un contador que nadie más mira. Con ocho hilos, el bus tendría que llevar 128 GB/s de sumas en las que ningún otro núcleo tiene interés.
 
-Antes de arreglarlo, un detalle del que depende todo lo demás. Dos núcleos pueden pedir la misma línea para escribir en el mismo instante. Si cada caché oyese las peticiones en un orden distinto, el núcleo 0 creería que la línea acabó en sus manos y el núcleo 1 que acabó en las suyas, y habría dos escritores <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="tablas 7.1 y 7.2" />. El bus lo evita porque solo transmite una petición cada vez. La que gana el turno va delante para todo el mundo, y la que pierde se entera de que ha perdido oyendo pasar a la otra.
+Antes de arreglarlo, un detalle del que depende todo lo demás. Dos núcleos pueden pedir la misma línea para escribir en el mismo instante. Supón que cada caché oye primero su propia petición y después la del otro. Durante un momento, cada una cree que la línea es suya, y hay dos escritores. Un poco después las dos oyen la petición ajena y creen que la han perdido. Ya no la tiene nadie, y el siguiente que la pida esperará una respuesta que no va a llegar <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="tablas 7.1 y 7.2" />. El bus lo evita porque solo transmite una petición cada vez. La que gana el turno va delante para todo el mundo, y la que pierde se entera de que ha perdido oyendo pasar a la otra.
 
 <Nota titulo="Avisar del número nuevo en lugar de tirar la copia">
 
@@ -238,6 +238,10 @@ Con las cuatro iniciales, M, E, S, I, sale el <Define id="protocolo-mesi">protoc
 
 Falta que un núcleo sepa, al leer, si nadie más tiene la línea. Hay dos maneras corrientes <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§7.3.2" />. Una es añadir al bus un cable más, que activa cualquier caché que tenga copia. Si al pedir la línea ese cable sigue en reposo, es que no hay nadie. La otra es que la caché común lleve apuntado si ha repartido la línea. Si alguien la tuvo y la echó sin decir nada, el apunte se queda en «puede que la tenga alguien», y el núcleo recibe una S que podría haber sido una E. Se pierde un ahorro, pero nunca se rompe una regla.
 
+El instrumento atiende una misma lista de lecturas y escrituras con tres protocolos a la vez, y cada uno lleva sus cuentas. Aquí la lista es la del array, recortado a cuatro líneas. El tercer protocolo se explica en el apartado que viene.
+
+<Instrumento id="ins-protocolo-de-coherencia" escena="leer-y-escribir-a-solas" />
+
 <Laboratorio id="lab02" escena="coherencia/sin-avisar-a-nadie" />
 
 La lámina reúne las piezas: dos núcleos con su L1, la línea de los contadores con sus 64 bytes en cada una, su estado y los mensajes que la mueven. Se abre contando el caso de los dos contadores. Mira cuántas veces cruza la línea.
@@ -268,9 +272,9 @@ En MOESI, entonces, una lectura ajena baja la línea de M a O, y no de M a S. El
 
 La fila de S tiene su miga. En MSI y en MESI, una línea en S está igual en la memoria. En MOESI puede haber por ahí un núcleo que la tiene en O, y entonces la memoria está atrasada. Quien la tiene en S no necesita saberlo, porque si alguien la pide contestará el dueño.
 
-Cuánto se gana depende de la máquina. Cuando cada procesador iba en su chip, contestar desde una caché ahorraba un viaje a la memoria principal. En un chip con varios núcleos y una caché común, lo que se ahorra es escribir en esa caché, que es bastante menos <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§7.4.1" />.
+Cuánto se gana depende de la máquina. Cuando cada procesador iba en su chip, contestar desde una caché ahorraba un viaje a la memoria principal. En un chip con varios núcleos y una caché común, lo que se ahorra es escribir en esa caché y el mensaje que lleva el dato, que es bastante menos <F id="nagarajan-sorin-hill-wood-2020-primer-2ed" en="§7.4.1" />.
 
-En el instrumento, una misma lista de lecturas y escrituras se atiende a la vez con los tres protocolos, y cada uno lleva sus cuentas. Empieza con un núcleo que escribe y otro que lee, y mira la casilla de escrituras en memoria. Después cambia la lista tú.
+Vuelve al instrumento con el que produce y el que recoge, y mira la casilla de escrituras en memoria. Después cambia la lista tú.
 
 <Instrumento id="ins-protocolo-de-coherencia" escena="uno-escribe-y-otro-lee" />
 
@@ -312,7 +316,7 @@ Un compilador puede hacerlo bien si sabe quién escribe qué y cuándo. A menudo
 
 En 1991, Sarita Adve, Vikram Adve, Mark Hill y Mary Vernon quisieron saber <Hito id="ms-1991-adve-hw-sw-coherence">cuánto se pierde así</Hito>. No construyeron las máquinas. Describieron los programas con unos pocos números (qué parte de los accesos va a datos que casi solo se leen, cuántas veces se usa un dato antes de que lo quiera otro) y calcularon con un modelo de colas cuánto rato trabajaría cada procesador con un sistema y con otro. El software quedaba a menos de un 10 % del hardware en muchos programas, siempre que el compilador acertase con los conflictos y se ejecutase más de la mitad de las escrituras que había tenido que prever. Perdía por un 20 % o más cuando sus dudas le costaban más del 15 % de los aciertos en datos compartidos, o cuando menos de la mitad de las escrituras previstas llegaba a ejecutarse. Y en los datos que van pasando de un núcleo a otro, que cada uno lee, cambia y suelta, ganaba <F id="adve-hill-vernon-1991-hw-sw-coherence" en="§5.4, §6 y §7" />.
 
-Los procesadores de propósito general se quedaron con la coherencia en el chip, y por eso el programa de los contadores funciona sin que tú hayas escrito nada. El reparto contrario no ha desaparecido. En RISC-V, la norma no promete que una instrucción recién escrita en la memoria la vea el propio núcleo cuando vaya a ejecutarla, porque la caché de instrucciones puede tener la versión anterior. <Epi c="norma">El programa tiene que decirlo con `fence.i`</Epi> <F id="riscv-2026-isa-spec" en="§4.1" />. En Linux ni siquiera basta con esa instrucción, porque el sistema puede mudar el programa a otro núcleo justo después, y hay que pedirlo con una llamada al sistema. Se lo encuentra cualquier compilador que genere código mientras el programa corre, como el de JavaScript de un navegador.
+Los procesadores de propósito general se quedaron con la coherencia en el chip, y por eso el programa de los contadores funciona sin que tú hayas escrito nada. El reparto contrario no ha desaparecido. En RISC-V, la norma no promete que una instrucción recién escrita en la memoria la vea el propio núcleo cuando vaya a ejecutarla, porque la caché de instrucciones puede tener la versión anterior. <Epi c="norma">El programa tiene que decirlo con `fence.i`.</Epi> En Linux ni siquiera basta con esa instrucción, porque el sistema puede mudar el programa a otro núcleo justo después, y hay que pedirlo con una llamada al sistema <F id="riscv-2026-isa-spec" en="§4.1, pp. 60 y 61" />. Se lo encuentra cualquier compilador que genere código mientras el programa corre, como el de JavaScript de un navegador.
 
 ## Compartir el dato o compartir solo la línea
 
@@ -320,7 +324,7 @@ Los procesadores de propósito general se quedaron con la coherencia en el chip,
 
 Vuelve a los dos programas de antes, que ahora se pueden comparar. En `saltos`, la línea iba de un núcleo a otro porque uno necesitaba lo que el otro escribía. En `dos-contadores` también iba y venía, y sin embargo cada núcleo encontraba en ella, al recuperarla, su propio contador tal como lo dejó.
 
-Lo primero es <Define id="comparticion-verdadera">compartición verdadera</Define>: dos núcleos usan el mismo dato y al menos uno lo escribe. Lo segundo es <Define id="comparticion-falsa">compartición falsa</Define>: usan datos distintos que han caído en la misma línea. La diferencia importa porque piden arreglos opuestos. La falsa se quita moviendo los datos de sitio, y el programa sigue haciendo lo mismo. La verdadera no se puede quitar así, porque la comunicación es parte del trabajo, y solo cabe comunicarse menos.
+Lo primero es <Define id="comparticion-verdadera">compartición verdadera</Define>: dos núcleos usan el mismo dato y al menos uno lo escribe. Lo segundo es <Define id="comparticion-falsa">compartición falsa</Define>: usan datos distintos que han caído en la misma línea, y al menos uno escribe en el suyo. La diferencia importa porque piden arreglos opuestos. La falsa se quita moviendo los datos de sitio, y el programa sigue haciendo lo mismo. La verdadera no se puede quitar así, porque la comunicación es parte del trabajo, y solo cabe comunicarse menos.
 
 Para distinguirlas en un caso concreto, mira cada vez que un núcleo vuelve a pedir una línea que le quitaron, y pregunta si lo que busca ha cambiado desde entonces. Si ha cambiado, el viaje traía noticias. Si está igual que como lo dejó, el viaje ha sido por culpa del vecino. El instrumento clasifica así cada petición. Con los dos contadores en los bytes 0 y 8, todas las que hay después de las primeras salen falsas. Lleva `b` al byte 64 y desaparecen.
 
@@ -328,13 +332,15 @@ Para distinguirlas en un caso concreto, mira cada vez que un núcleo vuelve a pe
 
 Contra la compartición falsa hay tres remedios. Pruébalos en este orden:
 
-1. Escribir menos. Que cada hilo cuente en una variable local, que vive en un registro o en su propia <T id="pila">pila</T>, y la guarde en `cuenta[hilo]` una sola vez, al terminar. De millones de escrituras en la línea compartida se pasa a una por hilo. Es lo más barato y casi siempre se puede.
+1. Escribir menos. Que cada hilo cuente en una variable local, que vive en un registro o en su propia <T id="pila">pila</T>, y la guarde en `cuenta[hilo]` una sola vez, al terminar. De millones de escrituras en la línea compartida se pasa a una por hilo. Es lo más barato, y sirve mientras nadie necesite mirar la cuenta a medias.
 2. Agrupar los datos por quién los toca. Si un hilo escribe tres campos de una estructura y otro escribe otros tres, sepáralos en dos estructuras, una para cada hilo, que no caigan en la misma línea.
-3. Dar a cada hilo su línea, con `alignas(64)` delante de lo que escribe. Así están los contadores del programa que mediremos ahora:
+3. Dar a cada hilo su línea entera. `alignas(64)` hace que algo empiece en una línea nueva, y nada más. Lo que venga detrás puede caer en el resto de esa línea. Dentro de una estructura sí basta, porque su tamaño se redondea hasta un múltiplo de 64 y no queda resto que ocupar. Así están los contadores del programa que mediremos ahora:
 
 <Codigo ejemplo="coherencia/contadores" archivo="coste.c" region="datos" />
 
-El tercero tiene precio. Un contador que ocupaba 8 bytes ocupa 64, y para ocho contadores da igual. Para un millón de partículas de 16 bytes, darle una línea a cada una multiplica por cuatro la memoria, y al recorrerlas de seguido habría cuatro veces más fallos de caché que antes. Vale para lo que varios hilos escriben muy a menudo, y para casi nada más.
+El tercero tiene precio. Un contador que ocupaba 8 bytes ocupa 64, y para ocho contadores da igual. Para un millón de partículas de 16 bytes, darle una línea a cada una multiplica por cuatro la memoria, y al recorrerlas de seguido habría cuatro veces más fallos de caché que antes. Vale para lo que varios hilos escriben muy a menudo.
+
+Verás programas que separan 128 bytes y no 64. Viene de procesadores que traían las líneas de dos en dos, como los NetBurst de Intel <F id="intel-2026-optimization-manual-vol1" en="§11.4.6, p. 11-16" />. En esta máquina, las casillas 0 y 8 ya no se estorbaban con 64.
 
 Y ninguno sirve si no sabes dónde han caído tus datos. Dos variables globales que nada tienen que ver acaban juntas si el enlazador las pone juntas, y dos bloques pequeños pedidos con `malloc` pueden salir de la misma línea, algo de lo que se ocupa <C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>. En los ejercicios hay un caso de lo primero que no es inventado: le pasó a la primera versión de `saltos`.
 
@@ -364,7 +370,7 @@ Hasta aquí cada hilo sumaba en lo suyo. Pon ahora a los dos con el mismo contad
 
 Sigue la línea y verás que no se ha roto ninguna regla. El contador vale 41. El núcleo 0 lo lee, y el 1 también: los dos en S, varios lectores, permitido. El núcleo 0 pide permiso, escribe 42 y se queda la línea en M. El núcleo 1 pide permiso, recibe la línea con el 42 y escribe encima el resultado de *su* suma, que hizo con el 41 que había leído. Escribe otro 42. Dos sumas y el contador ha subido uno. En cada instante hubo un solo escritor, y cada lectura dio el último valor escrito. Lo que falló es que entre la lectura y la escritura del núcleo 1 se coló una escritura ajena.
 
-La coherencia protege cada acceso por separado, y una suma son dos. Hace falta que los dos vayan pegados. Eso es una *operación atómica*: lee, calcula y escribe sin que otro núcleo pueda meterse en medio. La norma de C lo dice de `atomic_fetch_add` con esa misma palabra, «atómicamente» <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.17.7.5" />, y <Epi c="implementacion">GCC la traduce aquí por una sola instrucción, `lock addq $1`</Epi>. El prefijo `lock` se apoya en lo que ya hay. El núcleo consigue la línea en M y no la suelta entre la lectura y la escritura. Si llega una petición ajena, espera un momento. El manual de Intel lo llama *cache locking*, bloqueo en la caché, y dice que es el mecanismo de coherencia el que hace el trabajo <F id="intel-2026-sdm-vol3a" en="§11.1.4" />.
+La coherencia protege cada acceso por separado, y una suma son dos. Hace falta que los dos vayan pegados. Eso es una *operación atómica*: lee, calcula y escribe sin que otro núcleo pueda meterse en medio. La norma de C lo dice de `atomic_fetch_add` con esa misma palabra, «atómicamente» <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.17.7.5" />, y <Epi c="implementacion">GCC la traduce aquí por una sola instrucción, `lock addq $1`</Epi>. El prefijo `lock` se apoya en lo que ya hay. El núcleo consigue la línea en M y no la suelta entre la lectura y la escritura. Si llega una petición ajena, espera un momento. El manual de Intel lo llama *cache locking*, bloqueo en la caché, y dice que es el mecanismo de coherencia el que hace el trabajo <F id="intel-2026-sdm-vol3a" en="§11.1.4" />. Pone una condición, que el dato quepa entero en una línea. Si cae entre dos, hay que cerrar el paso a todos mientras dura la suma, y sale mucho más caro.
 
 Ahora se entiende lo que no puede hacer. Una suma corriente dejaba la escritura en la cola y seguía. Una suma atómica necesita la línea en la mano para leer y escribir de una vez, así que no hay nada que apilar mientras está fuera. Tiene que esperar.
 
@@ -374,9 +380,9 @@ El programa `coste` mide tres sumas con 1, 2, 4 y 8 hilos: la corriente en un co
   id="ocho-hilos-sumando"
   pregunta="Un hilo solo hace una suma atómica cada 2,2 nanosegundos. Ponemos ocho hilos, en ocho núcleos, a sumar en el mismo contador. Entre los ocho, ¿cuántas sumas salen por segundo?"
 >
-  <Opcion>Unas ocho veces más que con uno</Opcion>
+  <Opcion correcta>Casi cuatro veces menos que con uno</Opcion>
   <Opcion>Más o menos las mismas, porque van por turnos</Opcion>
-  <Opcion correcta>Casi cuatro veces menos</Opcion>
+  <Opcion>Unas ocho veces más</Opcion>
   <Respuesta>
 
 <Salida ejemplo="coherencia/contadores" paso="coste" />
@@ -386,7 +392,11 @@ Mira la última columna. Con ocho hilos, cada uno tarda 69 nanosegundos por suma
   </Respuesta>
 </Predice>
 
-La tabla cuenta tres cosas. En la primera columna, ocho hilos van casi tan bien como uno, porque cada línea se queda en su núcleo. En la segunda también: la atómica cuesta unas cinco veces lo que la corriente, pero ese precio no crece al añadir hilos. Lo que se dispara es la tercera, donde todas las sumas pasan por la misma línea y la línea solo puede estar en un sitio. Reparte el tiempo entre los hilos y saldrá casi el mismo número con dos, con cuatro y con ocho, alrededor de nueve nanosegundos por suma. Añadir núcleos no añade ni una suma por segundo.
+La tabla cuenta tres cosas. En la primera columna, ocho hilos van casi tan bien como uno, porque cada línea se queda en su núcleo. En la segunda también: la atómica cuesta unas cinco veces lo que la corriente, pero ese precio no crece al añadir hilos. Lo que se dispara es la tercera, donde todas las sumas pasan por la misma línea y la línea solo puede estar en un sitio.
+
+Las cinco veces de la segunda columna no son culpa de nadie, porque la línea no se mueve de su núcleo. Son de la cola. Una suma corriente lee ahí lo que acaba de apuntar la anterior, y sale una cada medio nanosegundo. Una instrucción con `lock`, según el manual de Intel, espera a que hayan acabado los accesos anteriores y a que la cola se vacíe <F id="intel-2026-sdm-vol3a" en="§11.2.5" />. Cada suma empieza cuando el resultado de la anterior ya está en la caché, y así salen de 2,2 en 2,2 nanosegundos. <Epi c="observacion">La guía de AMD no dice cuánto tarda, y lo que hemos medido encaja con esa explicación.</Epi>
+
+En la tercera, reparte el tiempo entre los hilos y saldrá casi el mismo número con dos, con cuatro y con ocho, alrededor de nueve nanosegundos por suma. Añadir núcleos no añade ni una suma por segundo. Ese nueve también cuenta algo. Un viaje de la línea son 24 nanosegundos, así que si cada suma necesitara el suyo saldría una cada 24. Salen casi tres en ese tiempo. Cada vez que un núcleo consigue la línea, hace unas cuantas sumas seguidas antes de que se la lleven.
 
 Travis Downs ordenó costes como estos en una escalera de seis niveles, del 0 al 5, midiendo distintas formas de llevar un contador entre varios hilos <F id="travisdowns-2020-concurrency-costs" en="«The Table»" />. Sus cifras son aproximadas y valen para procesadores de Intel y de AMD de esos años:
 
@@ -450,6 +460,10 @@ En MSI solo cambia la primera fila, donde N0 se queda en S. Las peticiones son l
 
 El error más corriente está en la tercera fila, y es pensar que N0 escribe sin avisar porque ya tenía la línea. La tenía en S, y S no deja escribir. Tiene que pedir permiso para que N1 tire su copia.
 
+El instrumento trae esta lista preparada, con los tres protocolos.
+
+<Instrumento id="ins-protocolo-de-coherencia" escena="cinco-accesos" />
+
 </Solucion>
 
 </Ejercicio>
@@ -496,13 +510,23 @@ Una línea empieza en una dirección múltiplo de 64, que en hexadecimal es 40. 
 
 <Solucion>
 
-`ultimo`, `n`, `retrocesos` y `vistos` están en 4080, 4088, 4090 y 4094, así que las cuatro caen en la línea que empieza en 4080. El hilo que escribe cambia `n` en cada vuelta, y el que mira cambia sus tres cada vez que ve un número nuevo. Son datos distintos en la misma línea, compartición falsa.
+`ultimo`, `n`, `retrocesos` y `vistos` están en 4080, 4088, 4090 y 4094, así que las cuatro caen en la línea que empieza en 4080. El hilo que escribe cambia `n` en cada vuelta, y el que mira cambia `ultimo` y `vistos` cada vez que ve un número nuevo. Son datos distintos en la misma línea, compartición falsa.
 
 Los núcleos tenían que pasarse una línea, la de `contador`, y se están pasando dos. Divide el tiempo total de cada versión entre los números vistos. En la buena, 20 000 números a 0,28 nanosegundos, entre 106, son 53 nanosegundos. En esta, a 9,63 y entre 4484, son 43. El que mira ve un número nuevo casi con la misma frecuencia en las dos, la que permite una línea que va y vuelve. Lo que ha cambiado es lo que cabe en ese rato, unos 190 números antes y cuatro o cinco ahora, porque las escrituras salen de la cola por orden y las de `contador` esperan detrás de las de `n`.
 
-Lo mejor es lo que hace la versión buena, llevar `n` en una variable local, porque nadie más la necesita. Con `alignas(64)` delante de `n` también desaparece la compartición falsa, a cambio de seguir escribiendo en memoria un número que nadie lee.
+Lo mejor es lo que hace la versión buena, llevar `n` en una variable local, porque nadie más la necesita.
 
-Un fallo así no se ve en el código, que es correcto, ni en el resultado, que también. Se ve en el reloj, y se confirma mirando las direcciones.
+Si has pensado en poner `alignas(64)` delante de `n`, mira dónde caen entonces las variables:
+
+<Salida ejemplo="coherencia/alinear" paso="solo-n" />
+
+`n` empieza en una línea nueva, la de 40c0, y `retrocesos` y `vistos` se han ido detrás de ella. El que mira escribe en `vistos` con cada número nuevo, así que todo sigue igual. Hay que apartar también lo que escribe el otro. Con sus tres variables en una estructura alineada, cada hilo se queda con su línea:
+
+<Codigo ejemplo="coherencia/alinear" archivo="apartadas.c" region="variables" />
+
+<Salida ejemplo="coherencia/alinear" paso="cada-uno-la-suya" />
+
+Un fallo así no se ve en el código, que es correcto, ni en el resultado, que también. Se ve en el reloj. Con dos variables basta con mirar las direcciones, y en un programa grande no sabrías por dónde empezar. Para eso Linux tiene `perf c2c`, que apunta qué líneas han pasado de una caché a otra después de modificarse y en qué bytes de cada una cayeron los accesos. Si en una línea que viaja mucho cada hilo toca siempre los mismos bytes, y no son los del otro, la compartición es falsa. El manual de optimización de Intel lo explica paso a paso <F id="intel-2026-optimization-manual-vol1" en="§3.11.5.2, pp. 3-77 a 3-79" />.
 
 </Solucion>
 

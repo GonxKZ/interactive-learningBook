@@ -269,6 +269,7 @@ const lamina: Lamina = {
     'Salta la L2 de cada núcleo, que está entre la L1 y la L3 y guarda también una copia de la línea.',
     'Solo enseña los cuatro estados estables. Entre pedir la línea y tenerla hay estados de paso que cada fabricante resuelve a su manera.',
     'AMD publica que la L3 de Zen 4 sabe qué líneas tiene cada núcleo, pero no qué estados usa ni qué mensajes manda. Los de la lámina son los del libro de Nagarajan, Sorin, Hill y Wood.',
+    'Dibuja siempre una copia en la L3, como en ese libro. La de Zen 4 suelta la línea cuando se la lleva un solo núcleo, y entonces la otra copia está en la memoria principal.',
   ],
   fuentes: [
     primer('§6.4.1 y §6.4.2, pp. 97-103'),
@@ -360,6 +361,7 @@ const lamina: Lamina = {
       sinElla: 'La primera petición tendría que llegar hasta la memoria principal.',
       detalle: [
         'Si un núcleo tiene la línea en M, esta copia está atrasada y no se puede entregar. Contesta el núcleo.',
+        'En Zen 4, la L3 se llena con lo que echan las L2. Si se lleva la línea un solo núcleo, aquí deja de estar.',
       ],
     },
     {
@@ -415,7 +417,7 @@ const lamina: Lamina = {
       nombre: 'E, exclusiva',
       ingles: 'exclusive',
       categoria: 'ilustracion',
-      queEs: 'La única copia, igual que la de la L3.',
+      queEs: 'La única copia que hay en un núcleo, igual que la de detrás.',
       porQue: 'Quien la tiene puede pasar a M sin avisar, porque no hay otra copia que quitar.',
       sinElla:
         'Leer un dato y escribirlo después costaría dos peticiones en lugar de una. Es lo que le pasa a MSI.',

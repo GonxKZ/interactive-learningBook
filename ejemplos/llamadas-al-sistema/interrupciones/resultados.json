@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-al-sistema/interrupciones",
+  "huella": "eec8f198179c4252e46bf8a84b27f87bb3ec7e263988d4f58ec928d84ac98eca",
+  "huellas": {
+    "manifiesto": "6cc333d1992ac49043bbb5f61a3c38f32f4ac34fc29929f8913c8daefb5f3f3a",
+    "archivos": [
+      {
+        "nombre": "interrupciones.sh",
+        "huella": "37771d572df841a151cc7079a933c0dcdf20fd9c8ecd3e4f7486bcab0759cc6d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:56.236Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash interrupciones.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 17437  timer interrupts\n  3424  7-edge nvme0q7\n  1670  0-edge mt7921e\n  1310  call interrupts\n  1211  Rescheduling interrupts\n   768  TLB shootdowns\n",
+      "errores": ""
+    }
+  ]
+}

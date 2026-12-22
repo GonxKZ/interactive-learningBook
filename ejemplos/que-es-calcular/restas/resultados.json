@@ -1,0 +1,38 @@
+{
+  "id": "que-es-calcular/restas",
+  "huella": "1d987dd30e4119dc39eb2b169388597240078d4f7740e72f3f63e8bb989d5e59",
+  "huellas": {
+    "manifiesto": "53c394d4d4cd20b4e2f6621b098b5319382967260c45cdee3638346c6d2af528",
+    "archivos": [
+      {
+        "nombre": "restas.c",
+        "huella": "33b742dd858fb383bfb7aea67b91d2bfaae0139458487ea7cb0c896b359ee368"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:48:07.312Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 restas.c -o restas && ./restas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras 11 vueltas: a = 21, b = 21\ntras 1000000 vueltas: a = 5, b = 0\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 restas.c -o restas && ./restas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tras 11 vueltas: a = 21, b = 21\ntras 1000000 vueltas: a = 5, b = 0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -7,7 +7,7 @@
  */
 import type { Agregado, Lenguaje, Miembro } from './declaracion.ts';
 import { disponer, disponerTipos, formaDeMiembro, formaDeTipo } from './disposicion.ts';
-import type { Contexto, Disposicion } from './disposicion.ts';
+import type { Colocacion, Contexto, Disposicion } from './disposicion.ts';
 import { decimal } from './textos.ts';
 import { escalar } from './tipos.ts';
 
@@ -68,6 +68,8 @@ export type Problema =
   | { readonly clase: 'base-ambigua'; readonly base: string; readonly dentroDe: string }
   | { readonly clase: 'relleno-discutido'; readonly tipo: string }
   | { readonly clase: 'vacio-tras-bits-discutido'; readonly nombre: string }
+  | { readonly clase: 'bits-tras-vacio-discutido'; readonly nombre: string; readonly vacio: string }
+  | { readonly clase: 'vacio-alineado-discutido'; readonly nombre: string; readonly bytes: number }
   | { readonly clase: 'sin-miembros-con-nombre'; readonly de: 'struct' | 'union' }
   | { readonly clase: 'demasiado-grande'; readonly bytes: number; readonly limite: number }
   | { readonly clase: 'nombre-de-tipo-no-valido' | 'tipo-repetido'; readonly tipo: string };
@@ -185,6 +187,19 @@ function problemasDeBases(agregado: Agregado, contexto: Declaraciones): Problema
   });
 }
 
+/**
+ * Un campo de bits justo detrás de un miembro vacío puesto a medio byte. El vacío no gasta sitio, y GCC
+ * sigue en el bit por el que iba; Clang pasa al byte siguiente.
+ */
+function bitsTrasVacio({ colocados }: Disposicion): readonly [Colocacion, Colocacion] | null {
+  for (const [lugar, campo] of colocados.entries()) {
+    const anterior = colocados[lugar - 1];
+    if (campo.unidad === 0 || campo.bits === 0 || anterior === undefined) continue;
+    if (anterior.unidad === 0 && anterior.bits === 0 && anterior.antes % 8 !== 0) return [anterior, campo];
+  }
+  return null;
+}
+
 /** Lo que impide representar un agregado, en el orden en que se encuentra. Vacío si se puede. */
 export function problemasDe(agregado: Agregado, contexto: Declaraciones): readonly Problema[] {
   const { miembros, clase } = agregado;
@@ -225,6 +240,17 @@ export function problemasDe(agregado: Agregado, contexto: Declaraciones): readon
   );
   if (choqueTrasBits !== undefined) {
     return [{ clase: 'vacio-tras-bits-discutido', nombre: choqueTrasBits.componente }];
+  }
+  const conAlignas = disposicion.colocados.find(
+    ({ motivo, bits, alineacion, delTipo }) => motivo === 'choque' && bits === 0 && alineacion > delTipo,
+  );
+  if (conAlignas !== undefined) {
+    const { componente: nombre, alineacion: bytes } = conAlignas;
+    return [{ clase: 'vacio-alineado-discutido', nombre, bytes }];
+  }
+  const [vacio, trasVacio] = bitsTrasVacio(disposicion) ?? [];
+  if (vacio !== undefined && trasVacio !== undefined) {
+    return [{ clase: 'bits-tras-vacio-discutido', nombre: trasVacio.componente, vacio: vacio.componente }];
   }
   return disposicion.bytes > MAXIMO_DE_BYTES
     ? [{ clase: 'demasiado-grande', bytes: disposicion.bytes, limite: MAXIMO_DE_BYTES }]
@@ -268,7 +294,9 @@ export function explicarProblema(problema: Problema): string {
     case 'tipo-de-cpp':
       return `El tipo \`${problema.tipo}\` ${RAZONES[problema.razon]}.`;
     case 'campo-no-entero':
-      return `Un campo de bits tiene que ser de un tipo entero, como \`unsigned\` o \`char\`, y \`${problema.tipo}\` no lo es.`;
+      return problema.tipo === '__int128'
+        ? 'La ABI no dice cómo se colocan los campos de bits de `__int128`, así que esta mesa no los admite.'
+        : `Un campo de bits tiene que ser de un tipo entero, como \`unsigned\` o \`char\`, y \`${problema.tipo}\` no lo es.`;
     case 'ancho-no-valido':
       return problema.maximo === 1
         ? `Un \`${problema.tipo}\` admite un campo de bits de 1 bit, o de 0 si no tiene nombre.`
@@ -321,6 +349,10 @@ export function explicarProblema(problema: Problema): string {
       return `La clase \`${problema.tipo}\` lleva dentro un miembro \`[[no_unique_address]]\` y le sobra sitio al final. GCC deja que lo aproveche lo que venga detrás y Clang no, así que esta mesa no la pone como base ni como miembro solapable.`;
     case 'vacio-tras-bits-discutido':
       return `El miembro vacío \`${problema.nombre}\` choca en el byte 0 justo detrás de un campo de bits a medio byte. GCC lo coloca en el byte a medias y Clang en el siguiente, así que esta mesa evita esa combinación.`;
+    case 'vacio-alineado-discutido':
+      return `El miembro vacío \`${problema.nombre}\` no puede ir en el byte 0, porque allí ya hay otro de su tipo. Al buscarle otro sitio, Clang respeta su \`alignas(${problema.bytes})\` y GCC no, así que esta mesa evita esa combinación.`;
+    case 'bits-tras-vacio-discutido':
+      return `El campo de bits \`${problema.nombre}\` va detrás de \`${problema.vacio}\`, un miembro vacío, con un byte a medias. GCC sigue en el bit por el que iba y Clang pasa al byte siguiente, así que esta mesa evita esa combinación.`;
     case 'sin-miembros-con-nombre':
       return problema.de === 'union'
         ? 'Una unión necesita al menos un miembro con nombre.'

@@ -413,6 +413,25 @@ describe('lo que rechaza, y por qué', () => {
       ]),
       'vacio-tras-bits-discutido',
     ],
+    [
+      'un campo de bits detrás de un vacío solapable puesto a medio byte',
+      'c++',
+      struct([
+        { nombre: 'a', tipo: 'unsigned', bits: 6 },
+        { nombre: 'v', tipo: 'Vacia', solapable: true },
+        { nombre: 'b', tipo: 'unsigned', bits: 2 },
+      ]),
+      'bits-tras-vacio-discutido',
+    ],
+    [
+      'un vacío solapable con alignas que no cabe en el byte 0',
+      'c++',
+      struct([
+        { nombre: 'a', tipo: 'Vacia' },
+        { nombre: 'b', tipo: 'Vacia', solapable: true, alinear: 8 },
+      ]),
+      'vacio-alineado-discutido',
+    ],
     ['una struct de C sin miembros', 'c', struct([]), 'sin-miembros-con-nombre'],
     [
       'una struct de C con solo un campo sin nombre',

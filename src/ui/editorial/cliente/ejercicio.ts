@@ -12,28 +12,6 @@ type IdEjercicio = `ejercicio:${string}`;
 
 const esEjercicio = (elemento: string): elemento is IdEjercicio => elemento.startsWith('ejercicio:');
 
-/*
- * El almacén de progreso escribe en diferido: si la página se cierra justo después de una tecla, lo último
- * no llega. Lo que falte por confirmar se deja aquí, que se escribe en el acto, y se recoge al volver.
- */
-const claveDeBorrador = (elemento: IdEjercicio): string => `estratos:borrador:${elemento}`;
-function dejarBorrador(elemento: IdEjercicio, texto: string): void {
-  try {
-    localStorage.setItem(claveDeBorrador(elemento), texto);
-  } catch {
-    // Un navegador que no deja guardar nada: se queda lo que haya llegado al almacén.
-  }
-}
-function recogerBorrador(elemento: IdEjercicio): string | null {
-  try {
-    const texto = localStorage.getItem(claveDeBorrador(elemento));
-    localStorage.removeItem(claveDeBorrador(elemento));
-    return texto;
-  } catch {
-    return null;
-  }
-}
-
 class Ejercicio extends HTMLElement {
   #preparado = false;
 
@@ -53,29 +31,13 @@ class Ejercicio extends HTMLElement {
   #prepararRespuesta(elemento: IdEjercicio, guardada: string): void {
     const caja = this.querySelector<HTMLTextAreaElement>('textarea[data-respuesta]');
     if (caja === null) return;
-    // Lo que se quedó a medias al salir de la página es más reciente que lo guardado.
-    const borrador = recogerBorrador(elemento);
-    caja.value = borrador ?? guardada;
+    caja.value = guardada;
     caja.disabled = false;
-    let porConfirmar = 0;
-    const guardar = async (): Promise<void> => {
-      porConfirmar += 1;
+    caja.addEventListener('input', () => {
       const texto = caja.value;
-      await (texto.trim() === ''
+      void (texto.trim() === ''
         ? progreso.quitar('nota', elemento)
         : progreso.guardar({ clase: 'nota', elemento, texto, cuando: Date.now() }));
-      porConfirmar -= 1;
-    };
-    if (borrador !== null) void guardar();
-    caja.addEventListener('input', () => {
-      void guardar();
-    });
-    addEventListener('pagehide', () => {
-      if (porConfirmar > 0) dejarBorrador(elemento, caja.value);
-    });
-    // Al volver atrás, el navegador puede devolver la página tal como estaba, sin volver a cargarla.
-    addEventListener('pageshow', ({ persisted }) => {
-      if (persisted && recogerBorrador(elemento) !== null) void guardar();
     });
   }
 

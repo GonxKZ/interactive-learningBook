@@ -52,6 +52,9 @@ const LADOS = ['izquierda', 'derecha'] as const;
       </div>
     ))}
     <div class="lomo" aria-hidden="true"></div>
+    <a class="cinta" data-cinta hidden>
+      Sigue por donde ibas
+    </a>
     <button
       type="button"
       class="agarre"
@@ -88,7 +91,11 @@ const LADOS = ['izquierda', 'derecha'] as const;
 </div>
 
 <script>
+  import { recordarLectura } from './lectura.ts';
   import { abrirLibro } from './libro.ts';
   const libro = document.querySelector<HTMLElement>('[data-libro]');
-  if (libro !== null) abrirLibro(libro);
+  if (libro !== null) {
+    recordarLectura(libro);
+    abrirLibro(libro);
+  }
 </script>

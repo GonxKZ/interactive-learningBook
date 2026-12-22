@@ -1,0 +1,178 @@
+---
+/** Todas las láminas que ya están montadas en tres dimensiones, para tocarlas antes de que se levanten en su capítulo. */
+import '#ui/estilo/tokens.css';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
+
+const fichas = import.meta.glob<Lamina>('/contenido/laminas/*/lamina.ts', { eager: true, import: 'default' });
+const montadas = Object.keys(import.meta.glob('/contenido/laminas/*/montaje.ts')).map((ruta) => ruta.split('/')[3] ?? '');
+const laminas = montadas
+  .flatMap((id) => {
+    const lamina = fichas[`/contenido/laminas/${id}/lamina.ts`];
+    return lamina === undefined ? [] : [{ id, titulo: aTextoPlano(lamina.titulo, String), pregunta: aTextoPlano(lamina.pregunta, String) }];
+  })
+  .sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
+---
+
+<!doctype html>
+<html lang="es" data-volumen="1">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
+    <PrecargaDeLetra />
+    <title>Láminas en tres dimensiones · Prueba</title>
+    <style is:global>
+      body { background: var(--papel); color: var(--tinta); margin: 0; font: 1rem/1.5 var(--letra-texto, 'Estratos Texto', serif); }
+      a { color: inherit; }
+      .taller { display: grid; grid-template-columns: 19rem minmax(0, 1fr); min-height: 100dvh; }
+      .taller__lista { border-inline-end: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent); padding: 1.25rem 1rem; max-height: 100dvh; overflow-y: auto; box-sizing: border-box; position: sticky; top: 0; }
+      .taller__lista h1 { font-size: 1.15rem; margin: 0 0 .25rem; line-height: 1.25; }
+      .taller__lista ul { list-style: none; margin: 1rem 0 0; padding: 0; }
+      .taller__lista button { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: .4rem .55rem; border-radius: .3rem; font-size: .95rem; line-height: 1.3; }
+      .taller__lista button:hover { background: color-mix(in srgb, var(--tinta) 7%, transparent); }
+      .taller__lista button[aria-current='true'] { background: color-mix(in srgb, var(--tinta) 13%, transparent); }
+      .taller button:focus-visible, .taller input:focus-visible, .taller select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+      .mesa { padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 3rem; min-width: 0; }
+      .mesa h2 { margin: 0; font-size: 1.6rem; line-height: 1.2; }
+      .mesa__pregunta { margin: .25rem 0 0; font-style: italic; }
+      #figura { margin: .75rem 0; width: 100%; height: min(66dvh, 44rem); touch-action: pan-y; cursor: grab; }
+      #figura:active { cursor: grabbing; }
+      .mandos { display: flex; flex-wrap: wrap; gap: .6rem 1.25rem; align-items: center; font-family: var(--letra-interfaz, sans-serif); font-size: .9rem; }
+      .mandos button, .mandos select { font: inherit; color: inherit; background: transparent; border: 1px solid color-mix(in srgb, var(--tinta) 40%, transparent); border-radius: .3rem; padding: .35rem .7rem; cursor: pointer; }
+      .mandos select { background: var(--papel); max-width: 100%; }
+      .mandos button:disabled { opacity: .4; cursor: default; }
+      .mandos label { display: flex; align-items: center; gap: .5rem; }
+      .paso { min-height: 3.2em; margin: .9rem 0 0; max-width: 62ch; }
+      .ficha { margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent); max-width: 68ch; }
+      .ficha h3 { margin: 0 0 .3rem; font-size: 1.2rem; }
+      .ficha p { margin: .45rem 0; }
+      .ficha dl { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: .6rem 0; }
+      .ficha dt { opacity: .75; } .ficha dd { margin: 0; }
+      .ficha ul { margin: .4rem 0; padding-inline-start: 1.2rem; }
+      .ficha li button { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+      @media (max-width: 56rem) {
+        .taller { grid-template-columns: minmax(0, 1fr); }
+        .taller__lista { position: static; max-height: 13rem; border-inline-end: 0; border-block-end: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent); }
+        #figura { height: 60dvh; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="taller">
+      <nav class="taller__lista" aria-label="Láminas">
+        <h1>{laminas.length} láminas montadas</h1>
+        <small>Página de prueba. <a href="/">Volver al libro</a></small>
+        <ul>
+          {laminas.map(({ id, titulo, pregunta }) => (
+            <li><button type="button" data-id={id} title={pregunta}>{titulo}</button></li>
+          ))}
+        </ul>
+      </nav>
+      <main class="mesa">
+        <h2 id="titulo"></h2>
+        <p class="mesa__pregunta" id="pregunta"></p>
+        <figure id="figura"></figure>
+        <div class="mandos">
+          <label>Separar las piezas <input id="separa" type="range" min="0" max="1" step="0.01" value="0" /></label>
+          <select id="recorrido" aria-label="Qué se cuenta"></select>
+          <button type="button" id="antes">Paso anterior</button>
+          <button type="button" id="despues">Paso siguiente</button>
+          <button type="button" id="reposo">Dejarla como estaba</button>
+        </div>
+        <p class="paso" id="paso" aria-live="polite"></p>
+        <section class="ficha" id="ficha" aria-live="polite"></section>
+      </main>
+    </div>
+    <script>
+      import { abrirMotor } from '#ui/motor/motor.ts';
+      import type { Lamina } from '#dominio/anatomia/lamina.ts';
+      const montajes = import.meta.glob<Record<string, any>>('/contenido/laminas/*/montaje.ts');
+      const laminas = import.meta.glob<Lamina>('/contenido/laminas/*/lamina.ts', { import: 'default' });
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const figura = $('figura'), motor = abrirMotor();
+      const [separa, elegir, antes, despues] = [$<HTMLInputElement>('separa'), $<HTMLSelectElement>('recorrido'), $<HTMLButtonElement>('antes'), $<HTMLButtonElement>('despues')];
+      const FUNCIONES = ['montaje', 'dram', 'dosCeldas', 'bajada', 'entradas'];
+      const REPOSOS = ['INICIAL', 'EN_REPOSO', 'AL_EMPEZAR', 'AL_ARRANCAR', 'ENCENDIDA', 'VACIA', 'GUARDA_UN_CERO', 'GUARDA_UN_UNO', 'DOS_COCHES'];
+
+      const limpio = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const marcado = (t: string) =>
+        limpio(t)
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+          .replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g, '$2')
+          .replace(/\[\[([^\]]+)\]\]/g, (_, id: string) => id.replace(/-/g, ' '));
+
+      let escena: any = null, m: Record<string, any> = {}, lamina: Lamina, inicial: any, dibuja: (e: any) => any, paso = -1;
+      const recorrido = () => lamina.recorridos.find(({ id }) => id === elegir.value) ?? lamina.recorridos[0];
+
+      /** El estado del montaje en un paso, según cómo lo haya escrito cada lámina. */
+      function estadoDe(id: string, cual: number): any {
+        for (const tabla of Object.values(m)) {
+          const suyo = tabla !== null && typeof tabla === 'object' ? tabla[id]?.[cual] : undefined;
+          if (suyo !== null && typeof suyo === 'object' && !Array.isArray(suyo) && !('enRegistros' in suyo) && !('recorrido' in (inicial ?? {}))) return suyo;
+          if (typeof suyo === 'number' && 'direccion' in (inicial ?? {})) return { direccion: suyo };
+        }
+        if (inicial !== null && typeof inicial === 'object' && 'recorrido' in inicial) return { ...inicial, recorrido: id, paso: cual };
+        if (inicial !== null && typeof inicial === 'object' && typeof inicial.paso === 'number') return { ...inicial, paso: Math.min(cual, 5) };
+        return inicial;
+      }
+      function poner(estado: any) { try { escena.poner(dibuja(estado)); } catch (e) { console.error(e); } }
+
+      function abrirFicha(id: string | null) {
+        const p = lamina.piezas.find((una) => una.id === id);
+        if (p === undefined) { $('ficha').innerHTML = '<p>Toca una pieza para saber qué es. Arrastra para girar la lámina.</p>'; escena?.destacar([]); escena?.ir({ foco: 0 }); return; }
+        const dentro = (de: string): string[] => [de, ...lamina.piezas.filter(({ padre }) => padre === de).flatMap(({ id }) => dentro(id))];
+        escena.destacar(dentro(p.id)); escena.ir({ foco: 0.55 });
+        const lazos = lamina.relaciones.filter((r) => (r.desde === p.id || r.hacia === p.id) && r.enLamina === undefined);
+        const otra = (r: any) => lamina.piezas.find((una) => una.id === (r.desde === p.id ? r.hacia : r.desde));
+        $('ficha').innerHTML = `<h3>${marcado(p.nombre)}</h3><p>${marcado(p.queEs)}</p><p>${marcado(p.porQue)}</p>` +
+          (p.sinElla ? `<p><strong>Sin ella.</strong> ${marcado(p.sinElla)}</p>` : '') +
+          (p.cifras?.length ? `<dl>${p.cifras.map((c) => `<dt>${marcado(c.nombre)}</dt><dd>${marcado(c.valor)}${c.matiz ? `, ${marcado(c.matiz)}` : ''}</dd>`).join('')}</dl>` : '') +
+          (p.detalle ?? []).map((t) => `<p>${marcado(t)}</p>`).join('') +
+          (lazos.length ? `<ul>${lazos.map((r) => `<li><button type="button" data-pieza="${otra(r)?.id ?? ''}">${marcado(otra(r)?.nombre ?? '')}</button>. ${marcado(r.explicacion)}</li>`).join('')}</ul>` : '');
+      }
+      $('ficha').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pieza]'); if (b?.dataset['pieza']) abrirFicha(b.dataset['pieza']); });
+
+      function irAlPaso(cual: number) {
+        const r = recorrido(); paso = r === undefined ? -1 : Math.max(-1, Math.min(cual, r.pasos.length - 1));
+        antes.disabled = paso <= 0; despues.disabled = r === undefined || paso >= r.pasos.length - 1;
+        const suyo = r?.pasos[paso];
+        if (r === undefined || suyo === undefined) { $('paso').textContent = ''; poner(inicial); abrirFicha(null); return; }
+        $('paso').innerHTML = `<strong>${paso + 1} de ${r.pasos.length}.</strong> ${marcado(suyo.texto)}`;
+        poner(estadoDe(r.id, paso)); abrirFicha(suyo.pieza);
+      }
+      async function abrir(id: string) {
+        const [cargarMontaje, cargarLamina] = [montajes[`/contenido/laminas/${id}/montaje.ts`], laminas[`/contenido/laminas/${id}/lamina.ts`]];
+        if (motor === null || cargarMontaje === undefined || cargarLamina === undefined) return;
+        [m, lamina] = await Promise.all([cargarMontaje(), cargarLamina()]);
+        const nombre = FUNCIONES.find((f) => typeof m[f] === 'function') ?? 'montaje'; dibuja = m[nombre];
+        inicial = typeof m.enReposo === 'function' ? m.enReposo() : (m[REPOSOS.find((r) => r in m) ?? ''] ?? Object.values(m.PASOS ?? {}).flat()[0] ?? { ordenador: null, chip: null, direccion: null });
+        escena?.retirar(); figura.replaceChildren();
+        $('titulo').innerHTML = marcado(lamina.titulo); $('pregunta').innerHTML = marcado(lamina.pregunta);
+        elegir.replaceChildren(...lamina.recorridos.map((r) => new Option(r.titulo.replace(/[`*]/g, ''), r.id))); elegir.hidden = lamina.recorridos.length === 0;
+        for (const b of document.querySelectorAll<HTMLElement>('[data-id]')) b.setAttribute('aria-current', String(b.dataset['id'] === id));
+        separa.value = '0';
+        try { escena = motor.montar(figura, dibuja(inicial), { margen: 0 }); escena.fijar({ levanta: 0, materia: 0, sombra: 1, despiece: 0, gira: 0, sube: 0, foco: 0 }); escena.ir({ levanta: 1, materia: 1 }); }
+        catch (e) { console.error(id, e); $('paso').textContent = 'Esta lámina no se ha podido abrir.'; return; }
+        Object.assign(globalThis, { motor, escena, abrir }); irAlPaso(-1);
+      }
+
+      document.querySelector('.taller__lista')?.addEventListener('click', (e) => { const id = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')?.dataset['id']; if (id) { history.replaceState(null, '', `#${id}`); void abrir(id); } });
+      separa.addEventListener('input', () => escena?.ir({ despiece: Number(separa.value) }));
+      elegir.addEventListener('change', () => irAlPaso(0));
+      antes.addEventListener('click', () => irAlPaso(paso - 1)); despues.addEventListener('click', () => irAlPaso(paso + 1));
+      $('reposo').addEventListener('click', () => { separa.value = '0'; escena?.ir({ despiece: 0, gira: 0, sube: 0 }); irAlPaso(-1); });
+      let mano: { x: number; y: number; gira: number; sube: number; movida: boolean } | null = null;
+      figura.addEventListener('pointerdown', (e) => { if (escena === null) return; mano = { x: e.clientX, y: e.clientY, gira: escena.mando('gira').destino, sube: escena.mando('sube').destino, movida: false }; figura.setPointerCapture(e.pointerId); });
+      figura.addEventListener('pointermove', (e) => { if (mano === null) return; const [dx, dy] = [e.clientX - mano.x, e.clientY - mano.y]; if (Math.hypot(dx, dy) > 5) mano.movida = true; if (mano.movida) escena.ir({ gira: mano.gira - dx * 0.35, sube: Math.max(-30, Math.min(40, mano.sube + dy * 0.2)) }); });
+      figura.addEventListener('pointerup', (e) => { if (mano !== null && !mano.movida) abrirFicha(escena.piezaEn(e.clientX, e.clientY)?.pieza ?? null); mano = null; });
+      figura.addEventListener('pointercancel', () => { mano = null; });
+      if (motor === null) $('paso').textContent = 'Este navegador no puede dibujar en tres dimensiones.';
+      const primera = decodeURIComponent(location.hash.slice(1));
+      void abrir(`/contenido/laminas/${primera}/montaje.ts` in montajes ? primera : 'lam-celda-dram');
+    </script>
+  </body>
+</html>

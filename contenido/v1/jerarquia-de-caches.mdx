@@ -20,7 +20,11 @@ La suma es la misma. El tiempo por nodo es más de cuarenta veces mayor.
   </Respuesta>
 </Predice>
 
-Con la cuenta de <C id="cache">El muro de memoria</C> esto no sale. Cada nodo es una línea distinta y la lista no cabe, así que las dos deberían fallar una vez por nodo y tardar igual. O una de las dos se ahorra los fallos o los fallos no cuestan siempre lo mismo. Son las dos cosas, y para verlas hay que salir de la primera caché y seguir bajando.
+Con la cuenta de <C id="cache">El muro de memoria</C> esto no sale. Cada nodo es una línea distinta y la lista no cabe, así que las dos deberían fallar una vez por nodo. Valgrind trae otra herramienta con la misma caché simulada, callgrind, que puede contar los fallos de una sola función. Con 262 144 nodos y una L1 como la de esta máquina dice esto:
+
+<Salida ejemplo="jerarquia-de-caches/fallan-lo-mismo" paso="lista" />
+
+Las dos fallan en todos los nodos, y una tarda decenas de veces más. Callgrind solo cuenta fallos. No sabe si alguien se había adelantado a pedir la línea, si varios fallos se han esperado juntos o cuánto ha costado cada uno. Ahí tiene que estar la diferencia, y para verla hay que salir de la primera caché y seguir bajando.
 
 Antes, un aviso sobre los números. El día que hicimos estas medidas la máquina ahorraba energía, y sus núcleos no pasaban de 1,4 GHz. Un ciclo duraba 0,72 nanosegundos, casi el triple que en el capítulo anterior. Por eso un acierto en la L1 sale aquí a 2,9 ns y allí a 1,02. Contados en ciclos son los mismos cuatro.
 
@@ -160,7 +164,7 @@ Quien midiera la memoria con la primera función diría que tarda 16 ns en conte
 
 Ninguna línea ha llegado en 16 ns. Lo que pasa es que han llegado muchas a la vez. En la lista de paradas, un núcleo que ejecuta <C id="fuera-de-orden">fuera de orden</C> ve venir los próximos números de `orden` y pide esas líneas sin esperar a que llegue la primera. En la otra no puede. La dirección del segundo nodo está dentro del primero, y hasta que no llega no hay nada que pedir.
 
-Recorrer así la memoria se llama <Define id="persecucion-de-punteros">persecución de punteros</Define>. Es lo peor que se le puede pedir a una máquina, y por eso sirve para medirla. Cada lectura depende de la anterior, no se solapan, y el tiempo total entre el número de saltos es lo que tarda uno. Es lo que hizo <Hito id="ms-2007-drepper-memory">Ulrich Drepper</Hito> en 2007, en un texto de más de cien páginas sobre lo que un programador debería saber de la memoria. Su programa es casi el nuestro, una lista de `struct l` con un puntero y un relleno, recorrida primero en orden y luego al azar <F id="drepper-2007-memory" en="§3.3.2, pp. 20 y 23" />. Las curvas que dibujó tienen los mismos escalones que la tuya, en los sitios en los que estaban las cachés de entonces.
+Recorrer así la memoria se llama <Define id="persecucion-de-punteros">persecución de punteros</Define>. Es lo peor que se le puede pedir a una máquina, y por eso sirve para medirla. Cada lectura depende de la anterior, no se solapan, y el tiempo total entre el número de saltos es lo que tarda uno. Es lo que hizo <Hito id="ms-2007-drepper-memory">Ulrich Drepper</Hito> en 2007, en un texto de más de cien páginas sobre lo que un programador debería saber de la memoria. Su programa es casi el nuestro, una lista de `struct l` con un puntero y un relleno, recorrida primero en orden y luego al azar <F id="drepper-2007-memory" en="§3.3.2, pp. 20 y 23" />. En orden se le ven los escalones de la L1 y la L2 de su Pentium 4. Al azar la curva sube y no se para en ninguno, como le pasa a la nuestra a partir de 512 KiB.
 
 ## Dieciséis líneas de camino a la vez
 
@@ -170,13 +174,17 @@ Divide los dos tiempos. Mientras una línea tarda 267 ns en llegar, con la lista
 
 El número tiene un tope, y AMD lo da. Cada núcleo puede llevar la cuenta de <Epi c="implementacion">24 fallos pendientes</Epi>, en una pieza que llama *Miss Address Buffer* <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />. Cuando está llena, la lectura siguiente espera a que vuelva alguna. Tener varios fallos en camino a la vez se llama <Define id="paralelismo-de-memoria">paralelismo de memoria</Define>, y es una de las razones de ser de la ejecución fuera de orden.
 
-El paralelismo no lo pone el tamaño de los datos ni el número de fallos. Lo pone la *forma* del programa. Un array se puede leer de dieciséis en dieciséis líneas porque todas las direcciones se saben de antemano. En una lista enlazada se sabe una. Los dos pueden fallar lo mismo y uno tardar dieciséis veces más.
+El paralelismo no lo pone el tamaño de los datos ni el número de fallos. Lo pone la *forma* del programa. En un array se saben de antemano todas las direcciones, y en una lista enlazada, una. Callgrind, que no sabe nada de esperas, cuenta casi los mismos fallos en los dos recorridos de los nodos barajados:
+
+<Salida ejemplo="jerarquia-de-caches/fallan-lo-mismo" paso="dos-maneras" />
+
+La que gana es la que más falla. Los 16 385 de más son las líneas que ocupa la propia lista de paradas, que también hay que leer.
 
 <Laboratorio id="lab02" escena="cache/persecucion-de-punteros" />
 
 Si el programa tiene que seguir varias listas, puede llevarlas a la vez, un paso de cada una por vuelta. Los saltos de una lista siguen dependiendo entre sí, y los de listas distintas, no. En <C id="dram">DRAM por dentro</C> se hace la prueba con hasta 32 a la vez, para ver cuánto aguanta la memoria.
 
-Ya tenemos la mitad de la respuesta, los fallos no cuestan siempre lo mismo. Pero con esto la lista en orden sigue sin explicarse. También es una persecución de punteros, con cada dirección dentro del nodo anterior, y con la suma incluida cuesta 7 ns por nodo.
+Ya tenemos media respuesta, que varios fallos se pueden esperar juntos. Pero con esto la lista en orden sigue sin explicarse. También es una persecución de punteros, con cada dirección dentro del nodo anterior, y con la suma incluida cuesta 7 ns por nodo.
 
 ## El núcleo adivina
 
@@ -188,11 +196,11 @@ En la lista en orden, el nodo siguiente está siempre 64 bytes más allá. El pr
 
 <Salida ejemplo="jerarquia-de-caches/paso-fijo" paso="ejecutar" />
 
-Todos los saltos fijos salen al menos diez veces más baratos que el azar. AMD explica cómo lo hace el suyo <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />. Hay tres prebuscadores en la L1 y dos en la L2, y cada uno busca una cosa. Los *stream* siguen líneas consecutivas, hacia delante o hacia atrás. El *stride* recuerda, para cada instrucción de lectura, a qué distancia estaba el acceso anterior, y si la distancia se repite pide la siguiente. Es el que puede acertar con los saltos grandes. El *region* aprende qué líneas suelen tocarse alrededor de un acceso, y el *up/down* de la L2 decide si trae la de delante o la de detrás.
+Todos los saltos fijos salen al menos diez veces más baratos que el azar. Con el de 64 bytes basta un circuito que se dé cuenta de que se piden líneas seguidas. Con el de 8192 no hay dos seguidas, y hace falta otro que recuerde a qué distancia quedó el acceso anterior y vea que se repite. El Zen 4 tiene de los dos. En total son cinco, tres en la L1 y dos en la L2 <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />.
 
 Con la lista barajada, ninguno de los cinco tiene nada que aprender. La próxima dirección no se parece a las anteriores, y la única manera de saberla es llegar.
 
-La apuesta puede salir mal. Una línea que se trae y no se usa ha gastado memoria y quizá ha echado a otra que hacía falta. La propia guía de AMD avisa de que en programas con accesos irregulares, como los de algunas bases de datos, se puede acabar trayendo mucho para nada.
+La apuesta puede salir mal, y ya lo has visto. En el capítulo anterior, tocar uno de cada 32 enteros tardaba más que tocar uno de cada 16, probablemente porque el procesador traía también las líneas de en medio. Una línea que se trae y no se usa ha gastado un viaje y quizá ha echado a otra que hacía falta. AMD avisa de que le puede pasar a un programa con accesos poco regulares, y en algunos de sus procesadores para servidores la prebúsqueda se puede apagar <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />.
 
 <Nota titulo="Pedir las líneas a mano">
 
@@ -250,7 +258,7 @@ Hemos cambiado el tamaño de los datos por un lado y el salto entre accesos por 
 
 <Salida ejemplo="jerarquia-de-caches/montana" paso="resumen" />
 
-El programa suma uno de cada tantos números de ocho bytes. Hacia abajo crece el array, y es la localidad temporal la que se pierde, porque cuando el recorrido vuelve a un dato ya no está. Hacia la derecha crece el salto, y se pierde la espacial. Con paso 8 se usa un número de cada línea, y con paso 16 se salta una línea entera cada vez.
+El programa suma uno de cada tantos números de ocho bytes. Los tamaños ya dicen por dónde tiene que bajar. Hacia la derecha, cada línea se aprovecha menos. Con paso 1 da ocho números, con paso 8 da uno, y con paso 16 se salta además una línea entera cada vez. Es la localidad espacial la que se pierde. Hacia abajo crece el array, y cuando el recorrido vuelve al principio los datos ya no están en la L1, después tampoco en la L2 y al final en ninguna. Esa es la temporal.
 
 La primera columna baja poco. Leyendo de uno en uno, los prebuscadores llegan a tiempo, y un array de 256 MiB se lee a dos tercios del ritmo de uno de 16 KiB. En la última, cada piso se nota, y del primero al último se pierde un factor de 26. La montaña tiene una ladera suave y otra que es un precipicio, y el programa elige por cuál baja.
 
@@ -281,19 +289,25 @@ Nadie recorre 512 bytes porque sí. Donde esto se paga es en cuentas como multip
   </Respuesta>
 </Predice>
 
-Lo único que hay que mirar es el bucle de dentro, que es donde se pasa el tiempo. Cuenta los fallos de una vuelta suya, con líneas de ocho `double` y matrices en las que una columna no cabe en la L1:
+Las multiplicaciones son las mismas, así que la diferencia tiene que estar en lo que hay que ir a buscar. Callgrind lo cuenta con matrices de 240 × 240 y una L1 de 8 KiB, para que se note en un programa corto:
 
-<Comparativa titulo="Fallos en cada vuelta del bucle de dentro">
+<Salida ejemplo="jerarquia-de-caches/fallos-por-orden" paso="contar" />
 
-| Orden | `a`                | `b`                | `c`                | En total |
-| ----- | ------------------ | ------------------ | ------------------ | -------- |
-| `ijk` | por filas, 1/8     | por columnas, 1    | siempre el mismo, 0 | 1,125   |
-| `ikj` | siempre el mismo, 0 | por filas, 1/8    | por filas, 1/8     | 0,25     |
-| `jki` | por columnas, 1    | siempre el mismo, 0 | por columnas, 1   | 2        |
+Casi todo el tiempo se pasa en el bucle de dentro, y en él a cada matriz solo le pueden pasar tres cosas. Si se queda en el mismo número, no falla. Si avanza por una fila, falla una de cada ocho veces, porque en una línea caben ocho `double`. Si baja por una columna, falla siempre, porque son 240 líneas y en esa caché caben 128. Con esto se puede calcular cada orden sin ejecutarlo:
+
+<Comparativa titulo="Fallos en los 13,8 millones de vueltas del bucle de dentro, en miles">
+
+| Orden | Qué recorre                       | Por vuelta | Calculados | Contados |
+| ----- | --------------------------------- | ---------- | ---------- | -------- |
+| `ikj` | una fila de `b` y otra de `c`     | 2/8        | 3456       | 1742     |
+| `ijk` | una fila de `a`, una columna de `b` | 1 + 1/8  | 15 552     | 14 806   |
+| `jki` | una columna de `a` y otra de `c`  | 2          | 27 648     | 27 706   |
 
 </Comparativa>
 
-La cuenta es de Bryant y O'Hallaron, que la hacen para líneas de cuatro `double` <F id="cmu-15213-2015-12-cache-memories" en="pp. 27 a 36" />. Los tres órdenes que faltan son parejas de estos, porque cambiar los dos bucles de fuera no toca el de dentro. El reloj los pone en el mismo orden que la tabla, aunque las diferencias son menores, ya que un fallo de la L1 que acierta en la L2 cuesta poco y se solapa con otros.
+En `jki` la cuenta sale casi clavada. En `ikj` hay la mitad de fallos de los calculados, y es por la fila de `c`. Es la misma durante las 240 vueltas del bucle de en medio y ocupa 30 líneas, así que se trae una vez y se queda. A la fila de `a` en `ijk` le pasaría lo mismo si la columna de `b` no la echara a menudo.
+
+Los tres órdenes que faltan son parejas de estos, porque cambiar los dos bucles de fuera no toca el de dentro. Bryant y O'Hallaron hacen la cuenta de los seis para líneas de cuatro `double` <F id="cmu-15213-2015-12-cache-memories" en="pp. 27 a 36" />. El reloj los pone en el mismo orden que la tabla. Las diferencias son menores, ya que un fallo de la L1 que acierta en la L2 cuesta poco y se solapa con otros.
 
 ## Multiplicar a trozos
 
@@ -305,7 +319,7 @@ Lo que hay que hacer es usarlo todas las veces posibles antes de que se vaya. Se
 
 <Codigo ejemplo="jerarquia-de-caches/por-bloques" archivo="bloques.c" region="dos" />
 
-Los tres bucles de fuera eligen bloque y los tres de dentro son los de siempre, con otros límites. Las multiplicaciones son las mismas. Hemos contado los fallos con cachegrind, en una L1 de 8 KiB y con matrices de 240 × 240, para que se note en un programa corto.
+Los tres bucles de fuera eligen bloque y los tres de dentro son los de siempre, con otros límites. Las multiplicaciones son las mismas. Estos son los fallos del programa entero, otra vez con matrices de 240 × 240 y una L1 de 8 KiB.
 
 <Salida ejemplo="jerarquia-de-caches/por-bloques" paso="entera" />
 
@@ -323,15 +337,17 @@ Los rayos X enseñan la función por bloques a varias profundidades. Busca el bu
 
 <Salida ejemplo="jerarquia-de-caches/por-bloques" paso="reloj" />
 
-La mejora es mucho menor que en la cuenta de fallos. Bryant y O'Hallaron avisan de algo parecido. En un Pentium III, los bloques bajaban de unos 20 ciclos por vuelta a unos 10, y en máquinas más nuevas hay versiones sin bloques igual de rápidas <F id="csapp3e-2015-waside-cache-blocking" en="p. 2" />. Los prebuscadores y el paralelismo han ido tapando los fallos. Las bibliotecas que multiplican matrices en serio siguen usando bloques, con varios tamaños a la vez, uno para cada piso, y lo verás en <C id="bloques-y-teselas">Bloques y teselas</C>.
+La mejora es mucho menor que en la cuenta de fallos. El simulador trae cada línea cuando se pide, y esta máquina se adelanta y trae varias a la vez, así que a los bucles sin bloques les perdona buena parte de la espera. Bryant y O'Hallaron avisan de que en algunos procesadores hay versiones sin bloques igual de rápidas <F id="csapp3e-2015-waside-cache-blocking" en="p. 2" />. Las bibliotecas que multiplican matrices en serio siguen usándolos, con varios tamaños a la vez, uno para cada piso, y lo verás en <C id="bloques-y-teselas">Bloques y teselas</C>.
 
 ## Contar líneas en lugar de operaciones
 
 <Desarrolla tema="contar-bloques" />
 
-Hasta aquí hemos programado y luego contado. En <C id="coste-y-complejidad">Coste y complejidad</C> salió una manera de hacerlo al revés, el modelo de memoria externa. Solo tiene una memoria pequeña, en la que caben $M$ datos, y una grande de la que se traen de $B$ en $B$. Las cuentas que se hacen con los datos son gratis, y lo único que se cobra es cada viaje <F id="slotin-2022-alg-08_external_memory_model" en="Cache-Aware Model" />. Nació para discos, pero nada en él dice que la memoria pequeña no pueda ser una caché.
+En las últimas tablas no hemos contado multiplicaciones, que eran siempre las mismas. Hemos contado líneas. Es lo que hace el modelo de memoria externa, que salió en <C id="coste-y-complejidad">Coste y complejidad</C>. Hay una memoria pequeña en la que caben $M$ datos y otra grande, los datos viajan en trozos de $B$, y un algoritmo cuesta los viajes que hace <F id="slotin-2022-alg-08_external_memory_model" en="Cache-Aware Model" />. Con él se puede contar antes de programar. Sumar un array de $N$ datos son $N/B$ viajes, y perseguir una lista barajada, $N$.
 
-Recorrer un array de $N$ datos cuesta $N/B$ viajes. Perseguir una lista barajada cuesta $N$. Para nuestra matriz, con ocho `double` por línea, los tres bucles tal cual cuestan $n^3 (1 + 1/8)$. Por bloques de lado $b$ cuestan $n^3/(4b)$, siempre que quepan tres bloques, o sea, que $3b^2$ no pase de $M$ <F id="cmu-15213-2015-12-cache-memories" en="pp. 39 a 44" />. En 8 KiB caben 1024 `double`, y con eso se puede predecir lo que contó cachegrind:
+Vamos con los bloques de 16 × 16. Cada uno son 256 números, 32 líneas. Para multiplicar uno de `a` por uno de `b` hay que traer los dos, 64 líneas, y con ellas se hacen 16 · 16 · 16 multiplicaciones, que son 4096. Sale una línea por cada 64 multiplicaciones. Hay 13 824 000, así que harán falta unas 216 000 líneas.
+
+Con bloques de lado $b$ la misma cuenta da $n^3/(4b)$, siempre que quepan tres a la vez, o sea, que $3b^2$ no pase de $M$ <F id="cmu-15213-2015-12-cache-memories" en="pp. 39 a 44" />. Sin bloques es la de `ijk`, $n^3 (1 + 1/8)$. En 8 KiB caben 1024 `double`, y con eso se puede predecir lo que contó cachegrind:
 
 <Comparativa titulo="Lo que dice el modelo y lo que cuenta cachegrind, en miles de fallos">
 
@@ -349,7 +365,7 @@ Las tres primeras filas se acercan bastante para salir de una cuenta de una lín
 
 <Ecuacion id="ec-fallos-por-bloques" />
 
-Tiene otro límite. Aquí las cuentas no son gratis. Slotin lo dice en el capítulo siguiente de su libro. Con un disco, el modelo va bastante bien, porque lo que se calcula no es nada al lado del viaje. Con las cachés, calcular y traer cuestan parecido y se queda corto <F id="slotin-2022-alg-01_cpu_cache" en="RAM & CPU Caches" />. Sirve para comparar dos maneras de hacer algo antes de escribirlas. Para saber cuánto tardan, hay que medir.
+Tiene otro límite, y es que solo cobra los viajes. Con bloques de 16 se traen 57 veces menos líneas que sin ellos, y el reloj no mejora ni de lejos tanto, porque las multiplicaciones hay que hacerlas igual. Si lo de detrás es un disco, el viaje es tan largo que no se notan. Con una caché sí <F id="slotin-2022-alg-01_cpu_cache" en="RAM & CPU Caches" />. El modelo sirve para comparar dos maneras de hacer algo antes de escribirlas. Para saber cuánto tardan, hay que medir.
 
 ## Guardar junto lo que se usa junto
 
@@ -379,9 +395,13 @@ El primer trabajo solo toca un campo. Le resta un poco de vida a cada partícula
   </Respuesta>
 </Predice>
 
-Cuenta líneas y sale solo. En una línea caben dos partículas enteras, y de sus 64 bytes se usan ocho. Con la vida aparte caben dieciséis vidas y se usan todas. Son ocho veces menos líneas. Con los datos seguidos, además, el compilador puede usar instrucciones vectoriales, que cambian cuatro vidas de una vez.
+Cuenta líneas y sale solo. En una línea caben dos partículas enteras, y de sus 64 bytes se usan ocho. Con la vida aparte caben dieciséis vidas y se usan todas. Son ocho veces menos líneas, y es lo que cuenta callgrind con 65 536 partículas:
 
-Para mover partículas la ventaja se queda en poco más del doble. Ahí se usan seis de los ocho campos, y juntos o separados hay que traerlos casi todos. Aquí el compilador usa instrucciones vectoriales en las dos versiones, y con las partículas juntas tiene que separar antes las `x` de las `y` y de las `z`, y volver a mezclarlas al guardar. Ninguna de las dos maneras es mejor que la otra. Depende de qué campos usa junto el bucle que más tarda.
+<Salida ejemplo="jerarquia-de-caches/lineas-de-particulas" paso="contar" />
+
+Con los datos seguidos, además, el compilador puede usar instrucciones vectoriales, que cambian cuatro vidas de una vez.
+
+Para mover partículas la ventaja se queda en poco más del doble. Ahí se usan seis de los ocho campos. Con cada uno aparte se traen seis octavos de las líneas, 24 577 en lugar de 32 769, y con eso solo se ganaría un cuarto. El resto sale del cálculo. El compilador usa instrucciones vectoriales en las dos versiones, pero con las partículas juntas tiene que separar antes las `x` de las `y` y de las `z`, y volver a mezclarlas al guardar. Ninguna de las dos maneras es mejor que la otra. Depende de qué campos usa junto el bucle que más tarda.
 
 A empezar por ahí, por los bucles, y colocar los datos como los piden ellos, se le llama **diseño orientado a datos**, y viene de los videojuegos. Robert Nystrom cuenta un caso en el que los componentes de los personajes estaban repartidos por la memoria, cada uno detrás de un puntero. Los puso en un array por tipo y el bucle que los actualiza fue cincuenta veces más rápido <F id="15_lib_2014_nystrom_gpp_data_locality" en="Contiguous arrays" />. El volumen 6 lo desarrolla en <C id="datos-y-cache">Datos a la medida de la caché</C>.
 

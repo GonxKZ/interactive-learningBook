@@ -2,7 +2,7 @@ import type { Recorrido } from '#dominio/anatomia/anatomia.ts';
 
 export const recorridos: readonly Recorrido[] = [
   {
-    id: 'suma',
+    id: 'una-suma',
     titulo: 'Una suma, de principio a fin',
     pasos: [
       {

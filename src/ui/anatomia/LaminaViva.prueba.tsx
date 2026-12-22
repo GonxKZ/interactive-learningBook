@@ -93,7 +93,7 @@ describe('LaminaViva en HTML estático', () => {
   });
 
   it('dice dentro de qué está cada pieza y todo lo que le puede pasar', () => {
-    const { compuesta, problemas } = componerPorId('lam-nucleo-moderno');
+    const { compuesta, problemas } = componerPorId('lam-nucleo-superescalar-zen-4');
     expect(problemas).toEqual([]);
     const html = renderToStaticMarkup(
       createElement(LaminaViva, { compuesta, modo: 'pagina', raiz: '/', ajenas: new Map(), obras: new Map() }),

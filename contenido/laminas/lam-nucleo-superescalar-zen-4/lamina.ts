@@ -18,7 +18,7 @@ const caso = (cuando: string, pasa: string, lugar?: string): Caso => ({
 });
 
 const lamina: Lamina = {
-  id: 'lam-nucleo-moderno',
+  id: 'lam-nucleo-superescalar-zen-4',
   titulo: 'Un núcleo Zen 4 por dentro',
   pregunta: '¿Por dónde pasa una instrucción en un núcleo Zen 4, desde que se busca hasta que se retira?',
   omite: [

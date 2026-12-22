@@ -29,7 +29,7 @@ const accionDeEnterosArb: fc.Arbitrary<AccionDeEnteros> = fc.oneof(
     operando: operandoArb,
     texto: fc.oneof(
       fc.bigInt({ min: -(1n << 65n), max: 1n << 65n }).map((n) => n.toString()),
-      fc.constantFrom('0x7F', '0b1010', '-1', '−128', 'no-es-numero', ''),
+      fc.constantFrom('0x7f', '0b1010', '-1', '−128', 'no-es-numero', ''),
     ),
   }),
   fc.record({

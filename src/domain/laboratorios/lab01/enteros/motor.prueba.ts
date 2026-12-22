@@ -129,9 +129,9 @@ describe('el motor de la mesa `enteros`', () => {
     const escribir = (texto: string): AccionDeEnteros => ({ tipo: 'escribir', operando: 'b', texto });
     expect(hacer(estado, escribir('300')).b).toBe(44n);
     expect(narracion(estado, escribir('300'))).toBe(
-      '300 no cabe en 8 bits. Se guardan los de abajo, `0x2C`, y B vale 44, con signo o sin él.',
+      '300 no cabe en 8 bits. Se guardan los de abajo, `0x2c`, y B vale 44, con signo o sin él.',
     );
-    expect(narracion(estado, escribir('255'))).toBe('B es `0xFF` y vale 255 sin signo y −1 con signo.');
+    expect(narracion(estado, escribir('255'))).toBe('B es `0xff` y vale 255 sin signo y −1 con signo.');
     expect(narracion(estado, escribir('-128'))).toBe('B es `0x80` y vale 128 sin signo y −128 con signo.');
     expect(narracion(estado, escribir('-129'))).toContain('no cabe');
   });
@@ -401,7 +401,7 @@ describe('las escenas de `enteros`', () => {
         { tipo: 'completar' },
         { tipo: 'reiniciar' },
         { tipo: 'alternar-bit', operando: 'a', posicion: 3 },
-        { tipo: 'escribir', operando: 'b', texto: ' 0x7F ' },
+        { tipo: 'escribir', operando: 'b', texto: ' 0x7f ' },
         { tipo: 'escribir', operando: 'b', texto: '' },
         { tipo: 'cambiar-operacion', operacion: 'truncar' },
         { tipo: 'cambiar-operacion', operacion: 'sar' },
@@ -415,7 +415,7 @@ describe('las escenas de `enteros`', () => {
         "Terminar la cuenta de golpe → Queda \`0x02\`: 2, con signo o sin él. El acarreo (CF) queda en 0, porque sin signo la cuenta es 2, que cabe. El desbordamiento (OF) queda en 0, porque con signo es 2, que cabe. En C es \`(signed char)1 + (signed char)1\`. Antes de operar, C convierte los dos operandos en \`int\`. La cuenta da 2, que cabe en \`int\`.",
         "Volver a empezar la cuenta → La cuenta vuelve a empezar con los mismos operandos.",
         "Cambiar el bit 3 de A → El bit 3 de A pasa a 1. Ahora A vale 9, con signo o sin él.",
-        "Escribir \`0x7F\` en B → B es \`0x7F\` y vale 127, con signo o sin él.",
+        "Escribir \`0x7f\` en B → B es \`0x7f\` y vale 127, con signo o sin él.",
         "Dejar en blanco B → No hay ningún número escrito. Vale en decimal, en hexadecimal con 0x o en binario con 0b.",
         "Elegir otra operación: Quedarse con los bits de abajo → A tiene 8 bits y no se puede recortar a tantos.",
         "Elegir otra operación: Desplazar a la derecha copiando el signo (SAR) → La cuenta es ahora «Desplazar a la derecha copiando el signo (SAR)», con los mismos bits en A y B.",

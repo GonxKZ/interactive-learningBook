@@ -1,0 +1,136 @@
+/**
+ * El trozo de Rust que entiende la mesa «préstamos»: el árbol de un programa tal como sale de leerlo.
+ *
+ * Todo lleva la línea en la que está, contando desde 1, porque es lo que se señala al lector y lo que se
+ * compara con `rustc`.
+ */
+
+/** Un tiempo de vida escrito a mano: `a` para `'a`. */
+export type NombreDeRegion = string;
+
+export type TipoEscrito =
+  | { readonly tipo: 'nombre'; readonly nombre: string; readonly regiones: readonly NombreDeRegion[] }
+  | { readonly tipo: 'vec'; readonly de: TipoEscrito }
+  | { readonly tipo: 'box'; readonly de: TipoEscrito }
+  | {
+      readonly tipo: 'referencia';
+      readonly exclusiva: boolean;
+      readonly region: NombreDeRegion | null;
+      readonly a: TipoEscrito;
+    }
+  | { readonly tipo: 'nada' };
+
+export type Operador = '+' | '-' | '*' | '==' | '!=' | '<' | '>' | '<=' | '>=' | '&&' | '||';
+
+export type Expresion = { readonly linea: number } & (
+  | { readonly clase: 'numero'; readonly valor: number }
+  | { readonly clase: 'logico'; readonly valor: boolean }
+  /** Un literal entre comillas. Solo aparece dentro de `String::from`, `push_str` y `println!`. */
+  | { readonly clase: 'texto'; readonly valor: string }
+  | { readonly clase: 'variable'; readonly nombre: string }
+  | { readonly clase: 'campo'; readonly de: Expresion; readonly campo: string }
+  | { readonly clase: 'indice'; readonly de: Expresion; readonly indice: Expresion }
+  /** `*e` */
+  | { readonly clase: 'seguir'; readonly de: Expresion }
+  /** `&e` y `&mut e` */
+  | { readonly clase: 'prestar'; readonly exclusiva: boolean; readonly de: Expresion }
+  | {
+      readonly clase: 'operar';
+      readonly operador: Operador;
+      readonly izquierda: Expresion;
+      readonly derecha: Expresion;
+    }
+  /** `!e` */
+  | { readonly clase: 'negar'; readonly de: Expresion }
+  /** `f(a, b)`, `String::from("a")`, `Box::new(x)`, `drop(x)` */
+  | { readonly clase: 'llamar'; readonly funcion: string; readonly argumentos: readonly Expresion[] }
+  /** `v.push(x)` */
+  | {
+      readonly clase: 'metodo';
+      readonly de: Expresion;
+      readonly metodo: string;
+      readonly argumentos: readonly Expresion[];
+    }
+  /** `vec![a, b]` */
+  | { readonly clase: 'vec'; readonly elementos: readonly Expresion[] }
+  /** `Punto { x: 1, y: 2 }` */
+  | {
+      readonly clase: 'estructura';
+      readonly nombre: string;
+      readonly campos: readonly { readonly nombre: string; readonly valor: Expresion }[];
+    }
+);
+
+export type Sentencia = { readonly linea: number } & (
+  | {
+      readonly clase: 'sea';
+      readonly nombre: string;
+      readonly cambia: boolean;
+      readonly tipo: TipoEscrito | null;
+      readonly valor: Expresion | null;
+    }
+  | { readonly clase: 'asignar'; readonly lugar: Expresion; readonly valor: Expresion }
+  /** `n += 1`, solo con números. */
+  | {
+      readonly clase: 'operar-y-asignar';
+      readonly operador: '+' | '-' | '*';
+      readonly lugar: Expresion;
+      readonly valor: Expresion;
+    }
+  | { readonly clase: 'expresion'; readonly valor: Expresion }
+  /** `println!("{} {}", a, b)` */
+  | { readonly clase: 'mostrar'; readonly valores: readonly Expresion[] }
+  | {
+      readonly clase: 'si';
+      readonly condicion: Expresion;
+      readonly entonces: Bloque;
+      readonly siNo: Bloque | null;
+    }
+  | { readonly clase: 'mientras'; readonly condicion: Expresion; readonly cuerpo: Bloque }
+  | { readonly clase: 'bucle'; readonly cuerpo: Bloque }
+  | { readonly clase: 'bloque'; readonly cuerpo: Bloque }
+  | { readonly clase: 'salir' }
+  | { readonly clase: 'seguir' }
+  | { readonly clase: 'devolver'; readonly valor: Expresion | null }
+);
+
+export interface Bloque {
+  readonly sentencias: readonly Sentencia[];
+  /** La expresión final sin punto y coma: el valor del bloque. Solo se admite en el cuerpo de una función. */
+  readonly valor: Expresion | null;
+  /** Línea de la llave que lo cierra. */
+  readonly cierra: number;
+}
+
+export interface Parametro {
+  readonly nombre: string;
+  readonly cambia: boolean;
+  readonly tipo: TipoEscrito;
+}
+
+export interface Funcion {
+  readonly nombre: string;
+  readonly regiones: readonly NombreDeRegion[];
+  readonly parametros: readonly Parametro[];
+  readonly devuelve: TipoEscrito;
+  readonly cuerpo: Bloque;
+  readonly linea: number;
+}
+
+export interface Estructura {
+  readonly nombre: string;
+  readonly regiones: readonly NombreDeRegion[];
+  readonly campos: readonly { readonly nombre: string; readonly tipo: TipoEscrito }[];
+  readonly linea: number;
+}
+
+export interface Programa {
+  readonly estructuras: readonly Estructura[];
+  readonly funciones: readonly Funcion[];
+}
+
+/** Por qué no se ha podido leer el programa: no es un error de Rust, sino un límite de la mesa. */
+export interface NoSeEntiende {
+  readonly linea: number;
+  readonly porque: string;
+}

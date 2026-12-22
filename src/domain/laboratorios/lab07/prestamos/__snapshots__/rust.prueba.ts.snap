@@ -1,0 +1,693 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`leer un programa > saca el árbol, con la línea de cada cosa 1`] = `
+{
+  "estructuras": [
+    {
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": {
+            "a": {
+              "nombre": "String",
+              "regiones": [],
+              "tipo": "nombre",
+            },
+            "exclusiva": false,
+            "region": "a",
+            "tipo": "referencia",
+          },
+        },
+        {
+          "nombre": "partes",
+          "tipo": {
+            "de": {
+              "de": {
+                "nombre": "i32",
+                "regiones": [],
+                "tipo": "nombre",
+              },
+              "tipo": "box",
+            },
+            "tipo": "vec",
+          },
+        },
+      ],
+      "linea": 2,
+      "nombre": "Nave",
+      "regiones": [
+        "a",
+      ],
+    },
+  ],
+  "funciones": [
+    {
+      "cuerpo": {
+        "cierra": 19,
+        "sentencias": [
+          {
+            "cambia": true,
+            "clase": "sea",
+            "linea": 5,
+            "nombre": "x",
+            "tipo": {
+              "nombre": "i32",
+              "regiones": [],
+              "tipo": "nombre",
+            },
+            "valor": {
+              "clase": "operar",
+              "derecha": {
+                "clase": "operar",
+                "derecha": {
+                  "clase": "operar",
+                  "derecha": {
+                    "clase": "numero",
+                    "linea": 5,
+                    "valor": 4,
+                  },
+                  "izquierda": {
+                    "clase": "numero",
+                    "linea": 5,
+                    "valor": 3,
+                  },
+                  "linea": 5,
+                  "operador": "-",
+                },
+                "izquierda": {
+                  "clase": "numero",
+                  "linea": 5,
+                  "valor": 2,
+                },
+                "linea": 5,
+                "operador": "*",
+              },
+              "izquierda": {
+                "clase": "numero",
+                "linea": 5,
+                "valor": 1000,
+              },
+              "linea": 5,
+              "operador": "+",
+            },
+          },
+          {
+            "cambia": false,
+            "clase": "sea",
+            "linea": 6,
+            "nombre": "y",
+            "tipo": null,
+            "valor": null,
+          },
+          {
+            "clase": "asignar",
+            "linea": 7,
+            "lugar": {
+              "clase": "variable",
+              "linea": 7,
+              "nombre": "y",
+            },
+            "valor": {
+              "clase": "operar",
+              "derecha": {
+                "clase": "operar",
+                "derecha": {
+                  "clase": "operar",
+                  "derecha": {
+                    "clase": "numero",
+                    "linea": 7,
+                    "valor": 8,
+                  },
+                  "izquierda": {
+                    "clase": "variable",
+                    "linea": 7,
+                    "nombre": "x",
+                  },
+                  "linea": 7,
+                  "operador": ">=",
+                },
+                "izquierda": {
+                  "clase": "operar",
+                  "derecha": {
+                    "clase": "numero",
+                    "linea": 7,
+                    "valor": 7,
+                  },
+                  "izquierda": {
+                    "clase": "variable",
+                    "linea": 7,
+                    "nombre": "x",
+                  },
+                  "linea": 7,
+                  "operador": "<=",
+                },
+                "linea": 7,
+                "operador": "&&",
+              },
+              "izquierda": {
+                "clase": "operar",
+                "derecha": {
+                  "clase": "operar",
+                  "derecha": {
+                    "clase": "operar",
+                    "derecha": {
+                      "clase": "numero",
+                      "linea": 7,
+                      "valor": 6,
+                    },
+                    "izquierda": {
+                      "clase": "variable",
+                      "linea": 7,
+                      "nombre": "x",
+                    },
+                    "linea": 7,
+                    "operador": ">",
+                  },
+                  "izquierda": {
+                    "clase": "operar",
+                    "derecha": {
+                      "clase": "numero",
+                      "linea": 7,
+                      "valor": 5,
+                    },
+                    "izquierda": {
+                      "clase": "variable",
+                      "linea": 7,
+                      "nombre": "x",
+                    },
+                    "linea": 7,
+                    "operador": "<",
+                  },
+                  "linea": 7,
+                  "operador": "&&",
+                },
+                "izquierda": {
+                  "clase": "operar",
+                  "derecha": {
+                    "clase": "operar",
+                    "derecha": {
+                      "clase": "numero",
+                      "linea": 7,
+                      "valor": 4,
+                    },
+                    "izquierda": {
+                      "clase": "variable",
+                      "linea": 7,
+                      "nombre": "x",
+                    },
+                    "linea": 7,
+                    "operador": "!=",
+                  },
+                  "izquierda": {
+                    "clase": "negar",
+                    "de": {
+                      "clase": "operar",
+                      "derecha": {
+                        "clase": "numero",
+                        "linea": 7,
+                        "valor": 3,
+                      },
+                      "izquierda": {
+                        "clase": "variable",
+                        "linea": 7,
+                        "nombre": "x",
+                      },
+                      "linea": 7,
+                      "operador": "==",
+                    },
+                    "linea": 7,
+                  },
+                  "linea": 7,
+                  "operador": "&&",
+                },
+                "linea": 7,
+                "operador": "||",
+              },
+              "linea": 7,
+              "operador": "||",
+            },
+          },
+          {
+            "clase": "si",
+            "condicion": {
+              "clase": "operar",
+              "derecha": {
+                "clase": "numero",
+                "linea": 8,
+                "valor": 1,
+              },
+              "izquierda": {
+                "clase": "variable",
+                "linea": 8,
+                "nombre": "x",
+              },
+              "linea": 8,
+              "operador": ">",
+            },
+            "entonces": {
+              "cierra": 8,
+              "sentencias": [
+                {
+                  "clase": "operar-y-asignar",
+                  "linea": 8,
+                  "lugar": {
+                    "clase": "variable",
+                    "linea": 8,
+                    "nombre": "x",
+                  },
+                  "operador": "+",
+                  "valor": {
+                    "clase": "numero",
+                    "linea": 8,
+                    "valor": 1,
+                  },
+                },
+              ],
+              "valor": null,
+            },
+            "linea": 8,
+            "siNo": {
+              "cierra": 8,
+              "sentencias": [
+                {
+                  "clase": "si",
+                  "condicion": {
+                    "clase": "variable",
+                    "linea": 8,
+                    "nombre": "y",
+                  },
+                  "entonces": {
+                    "cierra": 8,
+                    "sentencias": [
+                      {
+                        "clase": "operar-y-asignar",
+                        "linea": 8,
+                        "lugar": {
+                          "clase": "variable",
+                          "linea": 8,
+                          "nombre": "x",
+                        },
+                        "operador": "-",
+                        "valor": {
+                          "clase": "numero",
+                          "linea": 8,
+                          "valor": 2,
+                        },
+                      },
+                    ],
+                    "valor": null,
+                  },
+                  "linea": 8,
+                  "siNo": {
+                    "cierra": 8,
+                    "sentencias": [
+                      {
+                        "clase": "operar-y-asignar",
+                        "linea": 8,
+                        "lugar": {
+                          "clase": "variable",
+                          "linea": 8,
+                          "nombre": "x",
+                        },
+                        "operador": "*",
+                        "valor": {
+                          "clase": "numero",
+                          "linea": 8,
+                          "valor": 3,
+                        },
+                      },
+                    ],
+                    "valor": null,
+                  },
+                },
+              ],
+              "valor": null,
+            },
+          },
+          {
+            "clase": "mientras",
+            "condicion": {
+              "clase": "operar",
+              "derecha": {
+                "clase": "numero",
+                "linea": 9,
+                "valor": 9,
+              },
+              "izquierda": {
+                "clase": "variable",
+                "linea": 9,
+                "nombre": "x",
+              },
+              "linea": 9,
+              "operador": "<",
+            },
+            "cuerpo": {
+              "cierra": 9,
+              "sentencias": [
+                {
+                  "clase": "bucle",
+                  "cuerpo": {
+                    "cierra": 9,
+                    "sentencias": [
+                      {
+                        "clase": "salir",
+                        "linea": 9,
+                      },
+                    ],
+                    "valor": null,
+                  },
+                  "linea": 9,
+                },
+                {
+                  "clase": "seguir",
+                  "linea": 9,
+                },
+              ],
+              "valor": null,
+            },
+            "linea": 9,
+          },
+          {
+            "clase": "bloque",
+            "cuerpo": {
+              "cierra": 10,
+              "sentencias": [
+                {
+                  "clase": "expresion",
+                  "linea": 10,
+                  "valor": {
+                    "argumentos": [
+                      {
+                        "clase": "variable",
+                        "linea": 10,
+                        "nombre": "n",
+                      },
+                    ],
+                    "clase": "llamar",
+                    "funcion": "drop",
+                    "linea": 10,
+                  },
+                },
+              ],
+              "valor": null,
+            },
+            "linea": 10,
+          },
+          {
+            "clase": "mostrar",
+            "linea": 11,
+            "valores": [],
+          },
+          {
+            "clase": "mostrar",
+            "linea": 12,
+            "valores": [
+              {
+                "clase": "variable",
+                "linea": 12,
+                "nombre": "x",
+              },
+              {
+                "clase": "indice",
+                "de": {
+                  "campo": "partes",
+                  "clase": "campo",
+                  "de": {
+                    "clase": "variable",
+                    "linea": 12,
+                    "nombre": "otra",
+                  },
+                  "linea": 12,
+                },
+                "indice": {
+                  "clase": "numero",
+                  "linea": 12,
+                  "valor": 0,
+                },
+                "linea": 12,
+              },
+            ],
+          },
+          {
+            "clase": "asignar",
+            "linea": 13,
+            "lugar": {
+              "clase": "seguir",
+              "de": {
+                "clase": "indice",
+                "de": {
+                  "campo": "partes",
+                  "clase": "campo",
+                  "de": {
+                    "clase": "variable",
+                    "linea": 13,
+                    "nombre": "otra",
+                  },
+                  "linea": 13,
+                },
+                "indice": {
+                  "clase": "variable",
+                  "linea": 13,
+                  "nombre": "x",
+                },
+                "linea": 13,
+              },
+              "linea": 13,
+            },
+            "valor": {
+              "clase": "numero",
+              "linea": 13,
+              "valor": 5,
+            },
+          },
+          {
+            "cambia": false,
+            "clase": "sea",
+            "linea": 14,
+            "nombre": "v",
+            "tipo": null,
+            "valor": {
+              "clase": "vec",
+              "elementos": [
+                {
+                  "clase": "prestar",
+                  "de": {
+                    "clase": "variable",
+                    "linea": 14,
+                    "nombre": "x",
+                  },
+                  "exclusiva": false,
+                  "linea": 14,
+                },
+                {
+                  "clase": "prestar",
+                  "de": {
+                    "clase": "variable",
+                    "linea": 14,
+                    "nombre": "x",
+                  },
+                  "exclusiva": true,
+                  "linea": 14,
+                },
+                {
+                  "clase": "prestar",
+                  "de": {
+                    "clase": "prestar",
+                    "de": {
+                      "clase": "variable",
+                      "linea": 14,
+                      "nombre": "x",
+                    },
+                    "exclusiva": false,
+                    "linea": 14,
+                  },
+                  "exclusiva": false,
+                  "linea": 14,
+                },
+              ],
+              "linea": 14,
+            },
+          },
+          {
+            "cambia": false,
+            "clase": "sea",
+            "linea": 15,
+            "nombre": "p",
+            "tipo": null,
+            "valor": {
+              "campos": [
+                {
+                  "nombre": "x",
+                  "valor": {
+                    "clase": "logico",
+                    "linea": 15,
+                    "valor": true,
+                  },
+                },
+                {
+                  "nombre": "y",
+                  "valor": {
+                    "clase": "logico",
+                    "linea": 15,
+                    "valor": false,
+                  },
+                },
+              ],
+              "clase": "estructura",
+              "linea": 15,
+              "nombre": "Punto",
+            },
+          },
+          {
+            "clase": "expresion",
+            "linea": 16,
+            "valor": {
+              "argumentos": [
+                {
+                  "argumentos": [
+                    {
+                      "argumentos": [
+                        {
+                          "clase": "texto",
+                          "linea": 16,
+                          "valor": "a \\"b\\" {}",
+                        },
+                      ],
+                      "clase": "llamar",
+                      "funcion": "String::from",
+                      "linea": 16,
+                    },
+                  ],
+                  "clase": "llamar",
+                  "funcion": "Box::new",
+                  "linea": 16,
+                },
+              ],
+              "clase": "metodo",
+              "de": {
+                "clase": "variable",
+                "linea": 16,
+                "nombre": "v",
+              },
+              "linea": 16,
+              "metodo": "push",
+            },
+          },
+          {
+            "clase": "si",
+            "condicion": {
+              "clase": "variable",
+              "linea": 17,
+              "nombre": "y",
+            },
+            "entonces": {
+              "cierra": 17,
+              "sentencias": [
+                {
+                  "clase": "devolver",
+                  "linea": 17,
+                  "valor": {
+                    "campo": "nombre",
+                    "clase": "campo",
+                    "de": {
+                      "clase": "variable",
+                      "linea": 17,
+                      "nombre": "otra",
+                    },
+                    "linea": 17,
+                  },
+                },
+              ],
+              "valor": null,
+            },
+            "linea": 17,
+            "siNo": null,
+          },
+        ],
+        "valor": {
+          "campo": "nombre",
+          "clase": "campo",
+          "de": {
+            "clase": "variable",
+            "linea": 18,
+            "nombre": "otra",
+          },
+          "linea": 18,
+        },
+      },
+      "devuelve": {
+        "a": {
+          "nombre": "String",
+          "regiones": [],
+          "tipo": "nombre",
+        },
+        "exclusiva": false,
+        "region": "a",
+        "tipo": "referencia",
+      },
+      "linea": 4,
+      "nombre": "mira",
+      "parametros": [
+        {
+          "cambia": true,
+          "nombre": "n",
+          "tipo": {
+            "nombre": "Nave",
+            "regiones": [
+              "a",
+            ],
+            "tipo": "nombre",
+          },
+        },
+        {
+          "cambia": false,
+          "nombre": "otra",
+          "tipo": {
+            "a": {
+              "nombre": "Nave",
+              "regiones": [
+                "a",
+              ],
+              "tipo": "nombre",
+            },
+            "exclusiva": true,
+            "region": "b",
+            "tipo": "referencia",
+          },
+        },
+        {
+          "cambia": false,
+          "nombre": "nada",
+          "tipo": {
+            "tipo": "nada",
+          },
+        },
+      ],
+      "regiones": [
+        "a",
+        "b",
+      ],
+    },
+    {
+      "cuerpo": {
+        "cierra": 20,
+        "sentencias": [
+          {
+            "clase": "devolver",
+            "linea": 20,
+            "valor": null,
+          },
+        ],
+        "valor": null,
+      },
+      "devuelve": {
+        "tipo": "nada",
+      },
+      "linea": 20,
+      "nombre": "vacia",
+      "parametros": [],
+      "regiones": [],
+    },
+  ],
+}
+`;

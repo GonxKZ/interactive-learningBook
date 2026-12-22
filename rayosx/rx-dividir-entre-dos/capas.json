@@ -1,0 +1,63 @@
+{"id":"rx-dividir-entre-dos","huella":"857a367a8efeb01ee9cce1d0f7d519fa22a031662c542fdd6d7abebe915b3fd8","huellas":{"manifiesto":"e9a496a6589e6b35b2f0c82090f228f77855f7cb533cc78981b19224c1a510bc","archivos":[{"nombre":"mitades.c","huella":"99ad1ff705efc67fbc7166afbe293d5e37dec1a03e68c53ceb12709f18fb1fb8"}]},"generado":"2026-12-22T09:28:41.734Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-discard-value-names -S -emit-llvm -o - mitades.c"},"lineas":[
+{"texto":"define dso_local noundef range(i32 -1073741824, 1073741824) i32 @entre_dos(i32 noundef %x) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":21}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %div = sdiv i32 %x, 2","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"  ret i32 %div","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local noundef range(i32 -1073741824, 1073741824) i32 @un_lugar(i32 noundef %x) local_unnamed_addr {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %shr = ashr i32 %x, 1","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"  ret i32 %shr","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -fno-verbose-asm -S -o - mitades.c"},"lineas":[
+{"texto":"entre_dos:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":21}]},
+{"texto":"\tmovl\t%edi, %eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tshrl\t$31, %eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\taddl\t%edi, %eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tsarl\t%eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tretq","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"","origenes":[]},
+{"texto":"un_lugar:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tmovl\t%edi, %eax","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tsarl\t%eax","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"\tretq","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":18}]}
+]},
+{"id":"arm-o2","profundidad":"ensamblador","variante":"aarch64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang --target=aarch64-linux-gnu -std=c23 -O2 -fno-verbose-asm -S -o - mitades.c"},"lineas":[
+{"texto":"entre_dos:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":21}]},
+{"texto":"\tadd\tw8, w0, w0, lsr #31","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tasr\tw0, w8, #1","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tret","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"","origenes":[]},
+{"texto":"un_lugar:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tasr\tw0, w0, #1","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"\tret","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":18}]}
+]},
+{"id":"riscv-o2","profundidad":"ensamblador","variante":"riscv64 · Clang 21.1 · -O2","gramatica":"riscv","procedencia":{"clase":"generada","orden":"clang --target=riscv64-linux-gnu -std=c23 -O2 -fno-verbose-asm -S -o - mitades.c"},"lineas":[
+{"texto":"entre_dos:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":21}]},
+{"texto":"\tsrliw\ta1, a0, 31","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tadd\ta0, a0, a1","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tsraiw\ta0, a0, 1","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"\tret","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"","origenes":[]},
+{"texto":"un_lugar:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"\tsrai\ta0, a0, 1","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"\tret","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":18}]}
+]},
+{"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O2 -c -o mitades.o mitades.c && objdump -drw mitades.o"},"lineas":[
+{"texto":"0000000000000000 <entre_dos>:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":21}]},
+{"texto":"   0:\t89 f8                \tmov    %edi,%eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"   2:\tc1 e8 1f             \tshr    $0x1f,%eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"   5:\t01 f8                \tadd    %edi,%eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"   7:\td1 f8                \tsar    $1,%eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"   9:\tc3                   \tret","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":17}]},
+{"texto":"   a:\t66 0f 1f 44 00 00    \tnopw   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <un_lugar>:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"  10:\t89 f8                \tmov    %edi,%eax","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":20}]},
+{"texto":"  12:\td1 f8                \tsar    $1,%eax","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"  14:\tc3                   \tret","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":18}]}
+]}
+]}

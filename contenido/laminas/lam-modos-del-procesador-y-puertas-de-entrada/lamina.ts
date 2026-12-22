@@ -132,7 +132,7 @@ const lamina: Lamina = {
       queEs: 'Los dos bits valen 0. El procesador está ejecutando el núcleo.',
       porQue: 'Quien atiende una petición tiene que poder hacer lo que el programa no puede.',
       detalle: [
-        'Se llega aquí con `syscall`, con un fallo o con una interrupción. En los tres casos se salta a la vez a una dirección que puso el núcleo, así que nunca hay código del programa corriendo en el 0.',
+        'Se llega aquí con `syscall`, con un fallo o con una interrupción. En los tres casos se salta a la vez a una dirección que puso el núcleo, así que lo primero que corre en el 0 es código suyo.',
       ],
       cita: intel('§6.5, pág. 6-7'),
     },

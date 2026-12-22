@@ -1,7 +1,7 @@
 {
   "id": "planificacion/tiempo-real",
   "titulo": "Las políticas de Linux y quién puede usarlas",
-  "archivos": [],
+  "archivos": ["pide.c"],
   "pasos": [
     {
       "id": "cuales",
@@ -12,8 +12,8 @@
     {
       "id": "pedirla",
       "titulo": "Pedir una de tiempo real sin permiso",
-      "orden": "chrt -f 10 echo hola",
-      "espera": { "clase": "error", "salida": { "contiene": "not permitted" } }
+      "orden": "gcc -std=gnu23 -Wall -Wextra pide.c -o pide && ./pide",
+      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "not permitted" } }
     },
     {
       "id": "reserva",

@@ -4,6 +4,7 @@ import lamina from '#contenido/laminas/lam-utf-8-byte-a-byte/lamina.ts';
 import {
   bytesDe,
   deCaracter,
+  estadoDelPaso,
   esValido,
   montaje,
   PASOS,
@@ -67,8 +68,14 @@ describe('el montaje del reparto', () => {
     expect(new Set(nombres(true)).size).toBe(nombres(true).length);
   });
 
-  it('tiene un estado por cada paso de sus recorridos', () => {
-    for (const { id, pasos } of lamina.recorridos)
+  it('tiene un estado por cada paso de sus recorridos, y en todos cambia algo', () => {
+    expect(Object.keys(PASOS)).toEqual(lamina.recorridos.map(({ id }) => id));
+    for (const { id, pasos } of lamina.recorridos) {
       expect([id, PASOS[id]?.length]).toEqual([id, pasos.length]);
+      const dibujos = pasos.map((_, paso) => JSON.stringify(montaje(estadoDelPaso(id, paso))));
+      expect(new Set(dibujos).size, id).toBeGreaterThan(1);
+    }
+    expect(() => estadoDelPaso('una-enie', 10)).toThrow('No hay un paso 11');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
   });
 });

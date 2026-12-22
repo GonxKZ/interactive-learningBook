@@ -4,17 +4,17 @@ import {
   cabeElMarco,
   casillas,
   COSAS,
-  EN_REPOSO,
+  estadoDelPaso,
   leer,
-  LEER_CON_OTRO_TIPO,
-  LOS_DOS_ORDENES,
   montaje,
+  PASOS,
   PRIMERA,
+  REPOSO,
 } from '#contenido/laminas/lam-fila-de-bytes/montaje.ts';
 import type { EstadoDeLaFila, Orden } from '#contenido/laminas/lam-fila-de-bytes/montaje.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 
-const conOrden = (orden: Orden): EstadoDeLaFila => ({ ...EN_REPOSO, orden });
+const conOrden = (orden: Orden): EstadoDeLaFila => ({ ...REPOSO, orden });
 
 /** Los bytes que hay de una dirección en adelante, en hexadecimal. */
 const volcar = (orden: Orden, desde: number, cuantos: number): string => {
@@ -60,8 +60,8 @@ describe('la fila de bytes', () => {
   });
 
   it('no inventa un valor si alguno de los cuatro bytes no es de nadie', () => {
-    expect(leer(EN_REPOSO, 1006)).toBeNull();
-    expect(leer(EN_REPOSO, 1008)).toBeNull();
+    expect(leer(REPOSO, 1006)).toBeNull();
+    expect(leer(REPOSO, 1008)).toBeNull();
   });
 
   it('solo posa el marco donde caben cuatro casillas del mismo renglón', () => {
@@ -74,25 +74,25 @@ describe('la fila de bytes', () => {
 
 describe('el montaje de la fila', () => {
   const estados: readonly EstadoDeLaFila[] = [
-    EN_REPOSO,
+    REPOSO,
     conOrden('big'),
-    ...COSAS.map((abierta) => ({ ...EN_REPOSO, abierta })),
-    { ...EN_REPOSO, lectura: 1004 },
-    { ...EN_REPOSO, lectura: 1008 },
+    ...COSAS.map((abierta) => ({ ...REPOSO, abierta })),
+    { ...REPOSO, lectura: 1004 },
+    { ...REPOSO, lectura: 1008 },
   ];
   const nombres = (estado: EstadoDeLaFila) => montaje(estado).solidos.map(({ id }) => id);
 
   it('tiene al menos un sólido de cada pieza y ninguno de otra', () => {
     const sinCuerpo = new Set(['entero', 'texto', 'decimal', 'medida']);
-    const montadas = new Set(montaje(EN_REPOSO).solidos.map(({ pieza }) => pieza));
+    const montadas = new Set(montaje(REPOSO).solidos.map(({ pieza }) => pieza));
     for (const { id } of lamina.piezas) expect([id, montadas.has(id)]).toEqual([id, true]);
     expect(montadas.size).toBe(lamina.piezas.length);
     for (const id of sinCuerpo) expect(montadas).toContain(id);
   });
 
   it('conserva los mismos sólidos en todos los estados, para que se muevan y no aparezcan', () => {
-    for (const estado of estados) expect(nombres(estado).toSorted()).toEqual(nombres(EN_REPOSO).toSorted());
-    expect(new Set(nombres(EN_REPOSO)).size).toBe(nombres(EN_REPOSO).length);
+    for (const estado of estados) expect(nombres(estado).toSorted()).toEqual(nombres(REPOSO).toSorted());
+    expect(new Set(nombres(REPOSO)).size).toBe(nombres(REPOSO).length);
   });
 
   it('cruza los hilos del entero en little-endian y los baja rectos en big-endian', () => {
@@ -105,15 +105,29 @@ describe('el montaje de la fila', () => {
   });
 
   it('enciende los cuatro bytes que está leyendo y ninguno más', () => {
-    const encendidos = montaje({ ...EN_REPOSO, lectura: 1004 }).solidos.flatMap(({ id, luz }) =>
+    const encendidos = montaje({ ...REPOSO, lectura: 1004 }).solidos.flatMap(({ id, luz }) =>
       id.startsWith('texto-') && luz === 1 ? [id] : [],
     );
     expect(encendidos).toEqual(['texto-0', 'texto-1', 'texto-2', 'texto-3']);
   });
 
-  it('tiene un estado por cada paso de sus recorridos', () => {
-    const pasos = (id: string) => lamina.recorridos.find((uno) => uno.id === id)?.pasos.length;
-    expect(LOS_DOS_ORDENES).toHaveLength(pasos('los-dos-ordenes') ?? 0);
-    expect(LEER_CON_OTRO_TIPO).toHaveLength(pasos('leer-con-otro-tipo') ?? 0);
+  it('tiene un estado por cada paso de sus recorridos, y en todos cambia algo', () => {
+    expect(Object.keys(PASOS)).toEqual(lamina.recorridos.map(({ id }) => id));
+    for (const { id, pasos } of lamina.recorridos) {
+      expect([id, PASOS[id]?.length]).toEqual([id, pasos.length]);
+      const dibujos = pasos.map((_, paso) => JSON.stringify(montaje(estadoDelPaso(id, paso))));
+      expect(new Set(dibujos).size, id).toBeGreaterThan(1);
+    }
+    expect(() => estadoDelPaso('los-dos-ordenes', 7)).toThrow('No hay un paso 8');
+    expect(() => estadoDelPaso('otro', 0)).toThrow('«otro»');
+  });
+
+  it('enseña cada byte del entero en la dirección que dice el texto de su paso', () => {
+    const enElPaso = (paso: number, direccion: number): string =>
+      volcar(estadoDelPaso('los-dos-ordenes', paso).orden, direccion, 1);
+    expect(enElPaso(2, 1000)).toBe('cd');
+    expect(enElPaso(3, 1001)).toBe('34');
+    expect(enElPaso(4, 1001)).toBe('ab');
+    expect(enElPaso(5, 1003)).toBe('12');
   });
 });

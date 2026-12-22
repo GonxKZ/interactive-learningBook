@@ -342,16 +342,21 @@ export function montaje(estado: EstadoDelReparto): Montaje {
 
 const ENIE = deCaracter('ñ');
 const EURO = deCaracter('€', true);
+const CARITA = deCaracter('😀', true);
 /** El punto de una ruta metido en dos bytes: `c0 ae`. */
 const PUNTO_LARGO: EstadoDelReparto = { codigo: 0x2e, bytes: 2, repartido: false };
 
 const repetido = <T>(uno: T, veces: number): readonly T[] => Array.from({ length: veces }, () => uno);
 
+/** En el papel, la eñe del capítulo, todavía sin repartir. */
+export const REPOSO: EstadoDelReparto = ENIE;
+
 /** Un estado por paso de cada recorrido de la lámina. */
 export const PASOS: Readonly<Record<string, readonly EstadoDelReparto[]>> = {
   'una-enie': [...repetido(ENIE, 6), ...repetido({ ...ENIE, repartido: true }, 4)],
   'de-vuelta': [...repetido(EURO, 5), ...repetido({ ...EURO, repartido: false }, 3)],
-  'caer-en-medio': repetido(deCaracter('😀', true), 4),
+  // Hasta que no aparece el primer byte no se puede juntar nada. Entonces los bits dejan sus huecos y forman el número.
+  'caer-en-medio': [...repetido(CARITA, 3), { ...CARITA, repartido: false }],
   'demasiado-largo': [
     deCaracter('.'),
     PUNTO_LARGO,
@@ -359,3 +364,9 @@ export const PASOS: Readonly<Record<string, readonly EstadoDelReparto[]>> = {
     { ...PUNTO_LARGO, repartido: true },
   ],
 };
+
+export function estadoDelPaso(recorrido: string, paso: number): EstadoDelReparto {
+  const suyo = PASOS[recorrido]?.[paso];
+  if (suyo === undefined) throw new RangeError(`No hay un paso ${paso + 1} en «${recorrido}»`);
+  return suyo;
+}

@@ -20,7 +20,7 @@ export interface EstadoDeLaFila {
   readonly lectura: number | null;
 }
 
-export const EN_REPOSO: EstadoDeLaFila = { orden: 'little', abierta: null, lectura: null };
+export const REPOSO: EstadoDeLaFila = { orden: 'little', abierta: null, lectura: null };
 
 export const PRIMERA = 1000;
 const POR_RENGLON = 8;
@@ -403,21 +403,38 @@ export const montaje = (estado: EstadoDeLaFila): Montaje => ({
   ],
 });
 
-/** Cada paso de «El mismo número en los dos órdenes». El orden cambia a mitad del camino, que es cuando se ve. */
-export const LOS_DOS_ORDENES: readonly EstadoDeLaFila[] = [
-  EN_REPOSO,
-  { ...EN_REPOSO, abierta: 'entero' },
-  { ...EN_REPOSO, abierta: 'entero' },
-  { ...EN_REPOSO, abierta: 'entero' },
-  { orden: 'big', abierta: 'entero', lectura: null },
-  { orden: 'big', abierta: 'entero', lectura: null },
-  { ...EN_REPOSO, abierta: 'texto' },
-];
+/** Un estado por paso de cada recorrido de la lámina. Lo que dice cada texto es lo que se ve. */
+export const PASOS: Readonly<Record<string, readonly EstadoDeLaFila[]>> = {
+  'los-dos-ordenes': [
+    REPOSO,
+    { ...REPOSO, abierta: 'entero' },
+    { ...REPOSO, abierta: 'entero' },
+    { ...REPOSO, abierta: 'entero' },
+    // «Al cambiar de orden, a la 1001»: aquí se da la vuelta, y en el paso siguiente vuelve a estar como en un PC.
+    { orden: 'big', abierta: 'entero', lectura: null },
+    { ...REPOSO, abierta: 'entero' },
+    { orden: 'big', abierta: 'texto', lectura: null },
+  ],
+  'donde-puede-empezar': [
+    { ...REPOSO, abierta: 'entero' },
+    { ...REPOSO, abierta: 'texto' },
+    REPOSO,
+    { ...REPOSO, abierta: 'decimal' },
+    { ...REPOSO, abierta: 'medida' },
+    { ...REPOSO, abierta: 'medida' },
+    { ...REPOSO, abierta: 'medida' },
+  ],
+  // El marco se posa sobre «caf» y media «é».
+  'leer-con-otro-tipo': [
+    { ...REPOSO, abierta: 'texto' },
+    { ...REPOSO, lectura: 1004 },
+    { ...REPOSO, lectura: 1004 },
+    { ...REPOSO, abierta: 'texto', lectura: 1004 },
+  ],
+};
 
-/** «Leer lo que otro escribió»: el marco se posa sobre «caf» y media «é». */
-export const LEER_CON_OTRO_TIPO: readonly EstadoDeLaFila[] = [
-  { ...EN_REPOSO, abierta: 'texto' },
-  { ...EN_REPOSO, lectura: 1004 },
-  { ...EN_REPOSO, lectura: 1004 },
-  { ...EN_REPOSO, abierta: 'texto', lectura: 1004 },
-];
+export function estadoDelPaso(recorrido: string, paso: number): EstadoDeLaFila {
+  const suyo = PASOS[recorrido]?.[paso];
+  if (suyo === undefined) throw new RangeError(`No hay un paso ${paso + 1} en «${recorrido}»`);
+  return suyo;
+}

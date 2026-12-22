@@ -534,6 +534,15 @@ export class NivelVivo {
     );
   }
 
+  /** Lo que hay escrito en las piezas. */
+  *textos(): Generator<Impreso, void> {
+    for (const { solido, propio, sobra } of this.vivos.values()) {
+      if (sobra) continue;
+      for (const { impreso } of propio?.letreros ?? []) yield impreso;
+      yield* solido.impresos ?? [];
+    }
+  }
+
   /** Todos los textos impresos, con su sitio en el montaje. */
   letreros(): Impresa[] {
     const salida: Impresa[] = [];

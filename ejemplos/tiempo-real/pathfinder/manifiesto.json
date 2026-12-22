@@ -1,0 +1,57 @@
+{
+  "id": "tiempo-real/pathfinder",
+  "titulo": "El reinicio de la Mars Pathfinder, en pequeño",
+  "archivos": [
+    "marte.c",
+    "bolsillo.c",
+    "bolsillo.h",
+    "cambiar.s"
+  ],
+  "pasos": [
+    {
+      "id": "poca-carga",
+      "titulo": "Con poco trabajo de prioridad media",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 marte.c bolsillo.c cambiar.s -o marte && ./marte 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bc_dist ha repartido los datos"
+        }
+      }
+    },
+    {
+      "id": "mucha-carga",
+      "titulo": "Con mucho trabajo de prioridad media",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 marte.c bolsillo.c cambiar.s -o marte && ./marte 10",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Se reinicia el ordenador"
+        }
+      }
+    },
+    {
+      "id": "herencia",
+      "titulo": "El mismo trabajo, con herencia de prioridades",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -DHERENCIA marte.c bolsillo.c cambiar.s -o marte && ./marte 10",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tic 6: bc_dist ha repartido los datos"
+        }
+      }
+    },
+    {
+      "id": "techo",
+      "titulo": "El mismo trabajo, con techo de prioridad",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -DTECHO marte.c bolsillo.c cambiar.s -o marte && ./marte 10",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tic 5: bc_dist ha repartido los datos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

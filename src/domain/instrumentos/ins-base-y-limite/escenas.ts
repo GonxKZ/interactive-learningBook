@@ -1,7 +1,8 @@
 import type { Escenario } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Accion, Configuracion, Estado, Orden } from './estado.ts';
 import type { Programa } from './reparto.ts';
-import { kib, numero } from './textos.ts';
+import { kib } from './textos.ts';
 
 type Escena = Escenario<Configuracion, Estado, Accion>;
 
@@ -57,7 +58,7 @@ const unaSumaPorAcceso: Escena = {
     segun: 'esta-historia',
     correcta: ([{ estado }]) => (estado.acceso?.fase === 'excepcion' ? 1 : 0),
     explicacion: ([{ estado }]) =>
-      `El límite del editor es ${numero(estado.acceso?.limite ?? 0)} y la comparación va antes que la suma. Con la base sumada, esa dirección habría caído cien bytes dentro del reloj, y por eso hace falta comparar.`,
+      `El límite del editor es ${numeroEscrito(estado.acceso?.limite ?? 0)} y la comparación va antes que la suma. Con la base sumada, esa dirección habría caído cien bytes dentro del reloj, y por eso hace falta comparar.`,
   },
 };
 
@@ -105,7 +106,7 @@ const mudarse: Escena = {
     segun: 'esta-historia',
     correcta: ([{ estado }]) => (estado.acceso?.direccion === 100 && estado.acceso.cae === JUEGO.id ? 1 : 0),
     explicacion: ([{ estado }]) =>
-      `El juego vuelve a pedir la ${numero(estado.acceso?.direccion ?? 0)} y la suma, con la base nueva, da ${numero(estado.acceso?.fisica ?? 0)}. La mudanza ha costado copiar ${kib(estado.copiados)}, y al programa no ha habido que tocarle nada.`,
+      `El juego vuelve a pedir la ${numeroEscrito(estado.acceso?.direccion ?? 0)} y la suma, con la base nueva, da ${numeroEscrito(estado.acceso?.fisica ?? 0)}. La mudanza ha costado copiar ${kib(estado.copiados)}, y al programa no ha habido que tocarle nada.`,
   },
 };
 

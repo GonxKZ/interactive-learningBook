@@ -16,7 +16,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import type { Readable, Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -30,6 +30,8 @@ const HERRAMIENTAS_DENTRO = `${CASA_DENTRO}/.herramientas`;
 const SUPERVISOR_DENTRO = '/run/estratos/supervisor.py';
 export const TALLER_DENTRO = '/run/estratos/taller';
 const SUPERVISOR = fileURLToPath(new URL('supervisor.py', import.meta.url));
+/** El que ejecuta programas de Cortex-M4 con Unicorn. Es del repositorio, pero sus bibliotecas se instalan aparte. */
+const CORTEXM = fileURLToPath(new URL('cortexm/cortexm', import.meta.url));
 /** Lo que se guarda de cada canal. Lo que pase de aquí se descarta y el paso falla. */
 export const TOPE_DE_SALIDA = 1024 * 1024;
 const MAYOR_ARCHIVO = 256 * 1024 * 1024;
@@ -45,6 +47,8 @@ export interface Entorno {
   readonly uid: number;
   /** Carpetas personales que pueden aparecer en lo que escriba un programa. */
   readonly casas: readonly string[];
+  /** Programas que un ejemplo puede pedir y que aquí no están instalados, con lo que hay que hacer. */
+  readonly faltan: ReadonlyMap<string, string>;
 }
 
 /** La carpeta de una herramienta instalada para esta persona, si lo está: Rust con rustup, Node con nvm. */
@@ -82,6 +86,18 @@ export async function prepararEntorno(): Promise<Entorno> {
     montajes.push([node, `${HERRAMIENTAS_DENTRO}/node`]);
     rutas.push(`${HERRAMIENTAS_DENTRO}/node/bin`);
   }
+  const faltan = new Map<string, string>();
+  const cortexm = spawnSync(CORTEXM, ['--donde'], { encoding: 'utf8' });
+  if (cortexm.status === 0) {
+    montajes.push([dirname(CORTEXM), `${HERRAMIENTAS_DENTRO}/cortexm/arnes`]);
+    montajes.push([cortexm.stdout.trim(), `${HERRAMIENTAS_DENTRO}/cortexm/bibliotecas`]);
+    rutas.push(`${HERRAMIENTAS_DENTRO}/cortexm/arnes`);
+  } else {
+    faltan.set(
+      'cortexm',
+      `usa «cortexm», que ejecuta programas de Cortex-M4 con Unicorn, y aquí no está instalado: instálalo con «${relative(process.cwd(), CORTEXM)} --instalar»`,
+    );
+  }
   // Las mismas herramientas del sistema que ve quien ejecuta, en el mismo orden: si tiene delante el
   // JDK 21, el ejemplo también. Lo que está en su carpeta personal no se ve.
   const delSistema = (process.env['PATH'] ?? '')
@@ -102,7 +118,7 @@ export async function prepararEntorno(): Promise<Entorno> {
   for (const carpeta of [...delSistema, ...comunes]) {
     if (!rutas.includes(carpeta) && existsSync(carpeta)) rutas.push(carpeta);
   }
-  return { etc, montajes, ruta: rutas.join(':'), uid, casas: [homedir(), CASA_DENTRO] };
+  return { etc, montajes, ruta: rutas.join(':'), uid, casas: [homedir(), CASA_DENTRO], faltan };
 }
 
 export interface Peticion {

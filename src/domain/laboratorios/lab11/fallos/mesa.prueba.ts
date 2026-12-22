@@ -77,10 +77,10 @@ describe('una sola compra', () => {
     const { elegida, explicacion } = respuesta('pase-lo-que-pase');
     expect(elegida).toBe('En ninguna');
     // Hay historias de las dos clases: si todas acabaran igual, la escena no probaría nada.
-    const [, enteras = '0', vacias = '0'] =
-      /en (\d+) la compra está entera y en (\d+) no queda nada/u.exec(explicacion) ?? [];
-    expect(Number(enteras)).toBeGreaterThan(0);
-    expect(Number(vacias)).toBeGreaterThan(0);
+    // Deshecha hay cinco: sin haber hecho nada, o después de uno, dos, tres o cuatro pasos.
+    expect(explicacion).toContain(
+      'solo hay 6 maneras de acabar: en una la compra está entera y en 5 no queda',
+    );
   });
 
   it('nadie-manda: sin coordinador hay la mitad de mensajes y el mismo resultado', () => {
@@ -110,6 +110,10 @@ describe('la tienda entera', () => {
     expect(enElActo?.destinos.pagos.salud).toBe('bien');
     expect(enElActo?.cuentas.compra.fallidas).toBeGreaterThan(10);
     expect(esperando?.cuentas.compra.fallidas).toBe(0);
+    // Sin la clave de la compra, cada copia que pagos termina es otro cobro, también en la tienda que espera.
+    for (const tienda of [enElActo, esperando]) {
+      expect(tienda?.trabajos.pagos.hechos).toBeGreaterThan(tienda?.cuentas.compra.llegadas ?? 0);
+    }
     expect(enElActo?.trabajos.pagos.trabajoTirado).toBeGreaterThan(
       (enElActo?.trabajos.pagos.trabajo ?? 0) / 2,
     );
@@ -121,6 +125,10 @@ describe('la tienda entera', () => {
     expect(conEl?.cuentas.consulta.esperaMayor).toBe(10_000);
     expect(sin?.cuentas.consulta.esperaMayor).toBeGreaterThan(300_000);
     expect(respuesta('saltan-los-plomos').elegida).toBe('Sin cortacircuitos');
+    // Aquí una compra con respuesta es un cobro: pagos no acaba ninguna que ya no espere nadie.
+    for (const tienda of [sin, conEl]) {
+      expect(tienda?.trabajos.pagos.hechos).toBe(tienda?.cuentas.compra.servidas);
+    }
   });
 
   it('solo-se-hunde-un-compartimento: las consultas siguen igual de rápidas', () => {
@@ -128,6 +136,8 @@ describe('la tienda entera', () => {
     expect(aparte?.cuentas.consulta.esperaMayor).toBe(10_000);
     expect(juntos?.cuentas.consulta.esperaMayor).toBeGreaterThan(300_000);
     expect(aparte?.cuentas.compra.servidas).toBeGreaterThan(juntos?.cuentas.compra.servidas ?? 0);
+    // Pagos cobra las mismas en las dos: donde los hilos son para todo, a muchos clientes ya les han dicho que no.
+    expect([juntos?.trabajos.pagos.hechos, aparte?.trabajos.pagos.hechos]).toEqual([20, 20]);
   });
 
   it('las dos historias de cada comparación reciben a los mismos clientes a la misma hora', () => {

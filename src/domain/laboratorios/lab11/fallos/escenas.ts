@@ -70,13 +70,28 @@ const fallidas = (final: Final<EstadoDeFallos>): number => compras(final)?.falli
 const llegadas = (final: Final<EstadoDeFallos>): number => compras(final)?.llegadas ?? 0;
 const peorConsulta = (final: Final<EstadoDeFallos>): number =>
   enCarga(final, ({ cuentas }) => cuentas.consulta.esperaMayor);
-/** Qué parte del trabajo de pagos fue para clientes que ya se habían ido, en tanto por ciento. */
+/** Los encargos que pagos ha terminado, tuvieran o no a alguien esperando. Cada uno es un cobro. */
+const cobrosDePagos = (final: Final<EstadoDeFallos>): number =>
+  enCarga(final, ({ trabajos }) => trabajos.pagos.hechos);
+/** Qué parte del trabajo de pagos fue para llamadas que ya no esperaba nadie, en tanto por ciento. */
 const tirado = (final: Final<EstadoDeFallos>): number =>
   enCarga(final, ({ trabajos: { pagos } }) =>
     pagos.trabajo === 0 ? 0 : Math.round((100 * pagos.trabajoTirado) / pagos.trabajo),
   );
 
-const enPalabras = (cuantos: number): string => (cuantos === 1 ? 'uno' : `${cuantos}`);
+const loHechoYDeshecho = ({ estado }: Final<EstadoDeFallos>): string =>
+  estado.modo === 'compra'
+    ? SERVICIOS.map((servicio) => estado.servicios[servicio])
+        .map(({ hechas, compensadas }) => `${hechas}-${compensadas}`)
+        .join(' ')
+    : '';
+
+/** Una historia por cada manera de acabar, mirando solo lo que ha hecho y deshecho cada servicio. */
+const manerasDeAcabar = (finales: readonly Final<EstadoDeFallos>[]): readonly Final<EstadoDeFallos>[] => [
+  ...new Map(finales.map((final) => [loHechoYDeshecho(final), final])).values(),
+];
+
+const enPalabras = (cuantos: number, uno = 'uno'): string => (cuantos === 1 ? uno : `${cuantos}`);
 
 /** Dónde está la mayor de dos cantidades: 0 si son iguales, 1 si la primera, 2 si la segunda. */
 const cualEsMayor = (una: number, otra: number): number => (una === otra ? 0 : una > otra ? 1 : 2);
@@ -188,11 +203,14 @@ const PASE_LO_QUE_PASE: Escena = {
       return malas === 0 ? 0 : malas * 2 < finales.length ? 1 : 2;
     },
     explicacion: (finales) => {
-      const enteras = finales.filter((final) => enCompra(final, (estado) => saldo(estado, 'envios')) === 1);
-      const malas = finales.filter(estaAMedias).length;
+      const maneras = manerasDeAcabar(finales);
+      const malas = maneras.filter(estaAMedias).length;
+      const enteras = maneras.filter(
+        (final) => !estaAMedias(final) && enCompra(final, (estado) => saldo(estado, 'envios')) === 1,
+      ).length;
       return (
-        `El libro ha recorrido todas las historias que caben aquí, y tienen ${finales.length} finales distintos: ` +
-        `en ${enteras.length} la compra está entera y en ${finales.length - enteras.length} no queda nada de ella. A medias quedan ${malas}. ` +
+        `El libro ha recorrido todas las historias que caben aquí. Por lo que ha hecho y deshecho cada servicio, solo hay ${maneras.length} maneras de acabar: ` +
+        `en ${enPalabras(enteras, 'una')} la compra está entera y en ${enPalabras(maneras.length - enteras - malas, 'una')} no queda nada de ella, según hasta qué paso llegó antes de dar la vuelta. A medias quedan ${malas}. ` +
         'Unas pruebas al azar habrían mirado unas cuantas historias. Con un sistema pequeño se pueden mirar todas, y solo entonces se puede decir «nunca».'
       );
     },
@@ -287,7 +305,8 @@ const LA_AVALANCHA_DE_REINTENTOS: Escena = {
       (fallidas(enElActo) === 0 ? 1 : 0) + (fallidas(esperando) === 0 ? 2 : 0),
     explicacion: ([enElActo, esperando]) =>
       `La que reintenta en el acto deja sin respuesta a ${fallidas(enElActo)} de ${llegadas(enElActo)}; la que espera, a ${fallidas(esperando)}. ` +
-      `Cada plazo que vence mete otra copia en la cola, la cola retrasa a las demás y vencen más plazos. Pagos está sano y trabaja sin parar, pero el ${tirado(enElActo)} % de lo que hace es para compras que ya no espera nadie. ` +
+      `Cada plazo que vence mete otra copia en la cola, la cola retrasa a las demás y vencen más plazos. Pagos está sano y trabaja sin parar, pero el ${tirado(enElActo)} % de lo que hace es para copias que ya no espera nadie. ` +
+      `Como aquí no guarda la clave de cada compra, cada copia que acaba es otro cobro: ${cobrosDePagos(enElActo)} para ${llegadas(enElActo)} compras, y ${cobrosDePagos(esperando)} en la que espera. ` +
       'La avería duró 300 ms; lo que sigue lo mantienen los propios reintentos.',
   },
 };
@@ -325,7 +344,7 @@ const SALTAN_LOS_PLOMOS: Escena = {
     correcta: ([sin, con]) => cualEsMayor(servidas(sin), servidas(con)),
     explicacion: ([sin, con]) =>
       `Sin él se cobran ${servidas(sin)} compras; con él, ${servidas(con)}. El cortacircuitos no salva compras: renuncia a ellas en el acto. ` +
-      `Lo que salva es todo lo demás. Una consulta tarda 10 ms, y la que peor lo pasa espera ${enMilisegundos(peorConsulta(sin))} sin él y ${enMilisegundos(peorConsulta(con))} con él, porque ningún hilo se queda esperando a un servicio que no va a contestar.`,
+      `Lo que salva es todo lo demás. Una consulta tarda 10 ms, y la que peor lo pasa espera ${enMilisegundos(peorConsulta(sin))} sin él y ${enMilisegundos(peorConsulta(con))} con él, porque, en cuanto salta, los hilos dejan de quedarse esperando a un servicio que no va a contestar.`,
   },
 };
 
@@ -362,7 +381,8 @@ const SOLO_SE_HUNDE_UN_COMPARTIMENTO: Escena = {
       (peorConsulta(juntos) > CONSULTA_ATASCADA ? 1 : 0) + (peorConsulta(aparte) > CONSULTA_ATASCADA ? 2 : 0),
     explicacion: ([juntos, aparte]) =>
       `Con los hilos para todo, una consulta llega a tardar ${enMilisegundos(peorConsulta(juntos))}: las compras los tienen todos cogidos. Separados, ninguna pasa de ${enMilisegundos(peorConsulta(aparte))}. ` +
-      `Y hay otra sorpresa: con la mitad de hilos se cobran ${servidas(aparte)} compras en vez de ${servidas(juntos)}. Tres hilos solo dejan que haya tres compras en pagos a la vez, así que ninguna gasta el plazo haciendo cola allí.`,
+      `Y hay otra sorpresa: con la mitad de hilos tienen respuesta ${servidas(aparte)} compras en vez de ${servidas(juntos)}. Tres hilos solo dejan que haya tres compras en pagos a la vez, así que ninguna gasta el plazo haciendo cola allí. ` +
+      `Eso no quiere decir que con los hilos para todo se cobre menos: pagos hace ${cobrosDePagos(juntos)} cobros en una tienda y ${cobrosDePagos(aparte)} en la otra, y a ${fallidas(juntos)} clientes de la primera les cobra cuando ya les han dicho que no.`,
   },
 };
 

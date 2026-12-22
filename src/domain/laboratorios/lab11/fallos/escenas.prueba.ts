@@ -102,7 +102,7 @@ describe('lo que lee el lector al destapar la respuesta', () => {
   });
   it('pase-lo-que-pase', () => {
     expect(explicar('pase-lo-que-pase')).toMatchInlineSnapshot(
-      `"El libro ha recorrido todas las historias que caben aquí, y tienen 105 finales distintos: en 21 la compra está entera y en 84 no queda nada de ella. A medias quedan 0. Unas pruebas al azar habrían mirado unas cuantas historias. Con un sistema pequeño se pueden mirar todas, y solo entonces se puede decir «nunca»."`,
+      `"El libro ha recorrido todas las historias que caben aquí. Por lo que ha hecho y deshecho cada servicio, solo hay 6 maneras de acabar: en una la compra está entera y en 5 no queda nada de ella, según hasta qué paso llegó antes de dar la vuelta. A medias quedan 0. Unas pruebas al azar habrían mirado unas cuantas historias. Con un sistema pequeño se pueden mirar todas, y solo entonces se puede decir «nunca»."`,
     );
   });
   it('nadie-manda', () => {
@@ -117,17 +117,17 @@ describe('lo que lee el lector al destapar la respuesta', () => {
   });
   it('la-avalancha-de-reintentos', () => {
     expect(explicar('la-avalancha-de-reintentos')).toMatchInlineSnapshot(
-      `"La que reintenta en el acto deja sin respuesta a 14 de 36; la que espera, a 0. Cada plazo que vence mete otra copia en la cola, la cola retrasa a las demás y vencen más plazos. Pagos está sano y trabaja sin parar, pero el 69 % de lo que hace es para compras que ya no espera nadie. La avería duró 300 ms; lo que sigue lo mantienen los propios reintentos."`,
+      `"La que reintenta en el acto deja sin respuesta a 14 de 36; la que espera, a 0. Cada plazo que vence mete otra copia en la cola, la cola retrasa a las demás y vencen más plazos. Pagos está sano y trabaja sin parar, pero el 69 % de lo que hace es para copias que ya no espera nadie. Como aquí no guarda la clave de cada compra, cada copia que acaba es otro cobro: 72 para 36 compras, y 44 en la que espera. La avería duró 300 ms; lo que sigue lo mantienen los propios reintentos."`,
     );
   });
   it('saltan-los-plomos', () => {
     expect(explicar('saltan-los-plomos')).toMatchInlineSnapshot(
-      `"Sin él se cobran 30 compras; con él, 15. El cortacircuitos no salva compras: renuncia a ellas en el acto. Lo que salva es todo lo demás. Una consulta tarda 10 ms, y la que peor lo pasa espera 480 ms sin él y 10 ms con él, porque ningún hilo se queda esperando a un servicio que no va a contestar."`,
+      `"Sin él se cobran 30 compras; con él, 15. El cortacircuitos no salva compras: renuncia a ellas en el acto. Lo que salva es todo lo demás. Una consulta tarda 10 ms, y la que peor lo pasa espera 480 ms sin él y 10 ms con él, porque, en cuanto salta, los hilos dejan de quedarse esperando a un servicio que no va a contestar."`,
     );
   });
   it('solo-se-hunde-un-compartimento', () => {
     expect(explicar('solo-se-hunde-un-compartimento')).toMatchInlineSnapshot(
-      `"Con los hilos para todo, una consulta llega a tardar 580 ms: las compras los tienen todos cogidos. Separados, ninguna pasa de 10 ms. Y hay otra sorpresa: con la mitad de hilos se cobran 20 compras en vez de 8. Tres hilos solo dejan que haya tres compras en pagos a la vez, así que ninguna gasta el plazo haciendo cola allí."`,
+      `"Con los hilos para todo, una consulta llega a tardar 580 ms: las compras los tienen todos cogidos. Separados, ninguna pasa de 10 ms. Y hay otra sorpresa: con la mitad de hilos tienen respuesta 20 compras en vez de 8. Tres hilos solo dejan que haya tres compras en pagos a la vez, así que ninguna gasta el plazo haciendo cola allí. Eso no quiere decir que con los hilos para todo se cobre menos: pagos hace 20 cobros en una tienda y 20 en la otra, y a 12 clientes de la primera les cobra cuando ya les han dicho que no."`,
     );
   });
 });

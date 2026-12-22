@@ -15,8 +15,8 @@ export const mesaDeFallos: Mesa<ConfiguracionDeFallos, EstadoDeFallos, AccionDeF
       'La saga con sus compensaciones, del último paso al primero, con un coordinador o sin él.',
       'Mensajes que se pierden, se repiten y se adelantan. El lector elige cuál llega antes, y el libro recorre todas las historias posibles.',
       'La clave que hace que repetir una petición no repita su efecto, y el apunte que impide atender una petición ya anulada.',
-      'Colas con puestos, plazo y límite. Con llegadas y servicios al azar dan la misma longitud media que predice la teoría de colas, y cumplen la ley de Little sin error.',
-      'Reintentos en el acto o con espera creciente y al azar, y el trabajo que se hace para clientes que ya se han ido.',
+      'Colas con puestos, plazo y límite. Con llegadas y servicios al azar dan la misma longitud media que predice la teoría de colas. La ley de Little se comprueba a cada paso, y sirve para saber que no se pierde ningún cliente.',
+      'Reintentos en el acto o con espera creciente y al azar, y el trabajo que se hace para llamadas que ya no espera nadie.',
       'El cortacircuitos con sus tres estados y los compartimentos de hilos.',
     ],
     omite: [
@@ -24,6 +24,7 @@ export const mesaDeFallos: Mesa<ConfiguracionDeFallos, EstadoDeFallos, AccionDeF
       'En la compra suelta, cada mensaje tarda lo mismo y las esperas se suman una detrás de otra. El tiempo solo sirve para comparar dos historias entre sí.',
       'El coordinador nunca se cae. En un sistema real también puede hacerlo, y por eso escribe en disco cada paso antes de darlo.',
       'Las claves se recuerdan para siempre. Un servicio real las borra al cabo de un tiempo, y después de eso vuelve a ser posible cobrar dos veces.',
+      'En la tienda, pagos no guarda la clave que evita cobrar dos veces: cada copia de una compra que termina es otro cobro.',
       'En la tienda, dejar de esperar es gratis y las llamadas llegan al instante. En una red de verdad, colgar y volver a llamar también cuesta trabajo.',
       'Con otros números cambia quién gana. Los reintentos en el acto hunden la tienda cuando le queda poco margen; con pagos medio vacío, apenas se notan.',
     ],

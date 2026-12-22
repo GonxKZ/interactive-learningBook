@@ -1,0 +1,14 @@
+{
+  "id": "procesos/interprete",
+  "titulo": "Un intérprete de órdenes en treinta y seis líneas",
+  "archivos": ["mini.c", "ordenes.txt"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cuatro órdenes escritas en un archivo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra mini.c -o mini && ./mini < ordenes.txt 2>&1",
+      "espera": { "clase": "exito", "salida": { "contiene": "no-existe: No such file or directory" } }
+    }
+  ],
+  "determinista": true
+}

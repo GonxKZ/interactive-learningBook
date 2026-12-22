@@ -1,0 +1,33 @@
+{
+  "id": "procesos/interprete",
+  "huella": "01cc2fbcedae225eca064b840781e392a3de559b0b5476a2d55ba0f753b55740",
+  "huellas": {
+    "manifiesto": "2937a1110b929ac8941aeeff825ffbc680d981bc94fadab98b0a4e1414b4ae1a",
+    "archivos": [
+      {
+        "nombre": "mini.c",
+        "huella": "c214bbaae1e70551109aa81f6f0c3aae7b625b4d190f540d3a1f816a17ba8327"
+      },
+      {
+        "nombre": "ordenes.txt",
+        "huella": "0e26acadb6690c6a1053eb49cf4ec0ee1f82b66053608225f01c9ce281516b2a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:38.111Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra mini.c -o mini && ./mini < ordenes.txt 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\nno-existe: No such file or directory\n5 saludo.txt\n",
+      "errores": ""
+    }
+  ]
+}

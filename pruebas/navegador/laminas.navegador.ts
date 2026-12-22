@@ -226,7 +226,7 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
     const que =
       debajo === null
         ? 'está fuera de la ventana'
-        : `lo tapa «${debajo.getAttribute('class') ?? debajo.tagName}»`;
+        : `lo tapa «${debajo.getAttribute('class') ?? debajo.tagName}» en ${String(Math.round(x))}, ${String(Math.round(y))}`;
     defectos.push(`${cuando} no se puede tocar «${boton.textContent.trim()}»: ${que}`);
     return false;
   };
@@ -286,6 +286,7 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
       const recorrido = `«${empezar.textContent.trim()}»`;
       if (!tocar(empezar, `Antes de ${recorrido},`)) continue;
       empezar.click();
+      let sitioAntes: number | null = null;
       for (let paso = 1, sigue = true; sigue; paso += 1) {
         // La cámara no se prepara hasta que se elige la primera pieza.
         await asentarse(pasos === 0 ? 800 : quieta);
@@ -295,6 +296,13 @@ function seguirLosRecorridos(quieta: number): Promise<Seguido> {
         const botones = [...(panel?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
         for (const boton of botones) tocar(boton, cuando);
         mirarElTexto(cuando);
+        // Si algo de encima cambia de alto, el dibujo salta, o el navegador mueve la página para que no se note.
+        const sitioAhora = sitio.getBoundingClientRect().top + scrollY;
+        if (sitioAntes !== null && Math.abs(sitioAhora - sitioAntes) > 1)
+          defectos.push(
+            `${cuando} el dibujo cambia de sitio en la página: ${String(sitioAhora - sitioAntes)} px`,
+          );
+        sitioAntes = sitioAhora;
         const siguiente = botones.find(({ dataset }) => dataset['mando'] === 'siguiente');
         sigue = siguiente !== undefined && !siguiente.disabled;
         siguiente?.click();
@@ -384,9 +392,12 @@ test('el dedo desliza el dibujo sin mover la página, y el texto del paso sin sa
         paso: de('.lamina__paso-numero').textContent,
       };
     });
-  /** Un dedo de verdad: baja sobre el centro de lo que se ve de `selector` y recorre esa distancia. */
-  const arrastrar = async (selector: string, xDistance: number, yDistance: number) => {
-    const donde = await pagina.evaluate((cual) => {
+  /**
+   * Un dedo de verdad: baja en el centro de lo que se ve de `selector`, recorre esa distancia y se levanta. Van los
+   * toques uno a uno porque `synthesizeScrollGesture` no mueve aquí ni una caja cualquiera.
+   */
+  const arrastrar = async (selector: string, enX: number, enY: number) => {
+    const { x, y } = await pagina.evaluate((cual) => {
       const { left, right, top, bottom } =
         document.querySelector(cual)?.getBoundingClientRect() ?? new DOMRect();
       const panel = document.querySelector('.lamina__paso')?.getBoundingClientRect().top ?? innerHeight;
@@ -394,15 +405,14 @@ test('el dedo desliza el dibujo sin mover la página, y el texto del paso sin sa
       return { x: (left + right) / 2, y: (Math.max(0, top) + Math.min(bottom, hasta)) / 2 };
     }, selector);
     const antes = await estado();
-    await cdp.send('Input.synthesizeScrollGesture', {
-      ...donde,
-      xDistance,
-      yDistance,
-      gestureSourceType: 'touch',
-      preventFling: true,
-      speed: 600,
-    });
-    await pagina.waitForTimeout(150);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 12; i += 1) {
+      const touchPoints = [{ x: x + (enX * i) / 12, y: y + (enY * i) / 12 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints });
+      await pagina.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pagina.waitForTimeout(250);
     return { antes, despues: await estado() };
   };
 
@@ -411,8 +421,8 @@ test('el dedo desliza el dibujo sin mover la página, y el texto del paso sin sa
   expect(deLado.despues).toEqual({ ...deLado.antes, dibujo: deLado.despues.dibujo });
 
   // Al llegar al borde del dibujo tampoco se mueve la página.
-  await arrastrar('.lamina__dibujo', 2_000, 0);
-  const enElBorde = await arrastrar('.lamina__dibujo', 120, 0);
+  for (let i = 0; i < 4; i += 1) await arrastrar('.lamina__dibujo', 140, 0);
+  const enElBorde = await arrastrar('.lamina__dibujo', 140, 0);
   expect(enElBorde.antes.dibujo).toBe(0);
   expect(enElBorde.despues).toEqual(enElBorde.antes);
 

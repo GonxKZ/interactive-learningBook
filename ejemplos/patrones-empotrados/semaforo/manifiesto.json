@@ -50,7 +50,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "12 casos"
+          "contiene": "12 casos, 4 fallos"
         }
       }
     }

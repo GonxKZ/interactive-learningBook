@@ -7,6 +7,7 @@ static bool vale(Estado estado, Evento evento, Estado llega) {
     if (llega >= ESTADOS) return false;
     if (evento == AVERIA) return llega == INTERMITENTE;            // la avería manda siempre
     if (estado == INTERMITENTE) return llega == (evento == REPARADO ? ROJO : INTERMITENTE);
+    if (evento == REPARADO) return llega == estado;                // sin avería no quiere decir nada
     return llega != VERDE || estado == VERDE || estado == ROJO;    // al verde solo se llega desde el rojo
 }
 

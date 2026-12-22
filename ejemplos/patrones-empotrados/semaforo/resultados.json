@@ -1,6 +1,6 @@
 {
   "id": "patrones-empotrados/semaforo",
-  "huella": "cfbb8d89acc00217cc0c334fdf35a2315c64fd06407d046e13289de9e08c53a4",
+  "huella": "8c73d6b90476c3e5d638b00bfd5456fa7cf2e0218c7deec6194a814010c6a064",
   "huellas": {
     "manifiesto": "8f38289e5a69a7ead5b5a23d2242efa703689a6fe126a380ffcb097a12f51f88",
     "archivos": [
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "probar.c",
-        "huella": "2d2bdc74f36c2ff9dc706cd1a8934d6f02c776d56c64169ca0f2bc768caafe99"
+        "huella": "ba5876d2f417c6d229dd630129a24e8a6216f862d49ce8b582b2754e61c14233"
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:26:13.186Z",
+  "ejecutado": "2026-12-22T10:53:00.650Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -66,7 +66,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 con-prisas.c probar.c -o probar && ./probar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "mal: en ámbar, con «reparado», pasa a verde\nmal: en rojo, con «avería», pasa a rojo\nmal: en ámbar intermitente, con «reparado», pasa a verde\n12 casos, 3 fallos\n",
+      "salida": "mal: en ámbar, con «reparado», pasa a verde\nmal: en rojo, con «avería», pasa a rojo\nmal: en rojo, con «reparado», pasa a verde\nmal: en ámbar intermitente, con «reparado», pasa a verde\n12 casos, 4 fallos\n",
       "errores": ""
     }
   ]

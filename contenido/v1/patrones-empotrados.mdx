@@ -362,7 +362,7 @@ La idea se puede aprovechar sin conocer las reglas, porque tu compilador ya trae
 
 Y el 98 % también dice algo. Cumplir una lista no es lo mismo que funcionar. El semáforo de las banderas no tiene ni un aviso.
 
-## Doce casos y está probado entero
+## Doce casos, y se prueban todos
 
 <Desarrolla tema="probar-sin-placa" />
 
@@ -370,9 +370,11 @@ Y el 98 % también dice algo. Cumplir una lista no es lo mismo que funcionar. El
 
 <Codigo ejemplo="patrones-empotrados/semaforo" archivo="probar.c" region="probar" />
 
-`vale` no repite la tabla. Dice lo que cualquier semáforo tiene que cumplir, esté escrito como esté. Una avería lleva siempre al parpadeo, del parpadeo solo se sale al rojo, y al verde solo se llega desde el rojo. La tabla pasa los doce:
+`vale` no repite la tabla. Dice lo que cualquier semáforo tiene que cumplir, esté escrito como esté. Una avería lleva siempre al parpadeo, del parpadeo solo se sale al rojo, un «reparado» sin avería no cambia nada y al verde solo se llega desde el rojo. La tabla pasa los doce:
 
 <Salida ejemplo="patrones-empotrados/semaforo" paso="probar" />
+
+Doce casos y ningún fallo quiere decir que cumple lo que hemos escrito en `vale`, y nada más. Un semáforo que pasara del verde al rojo sin ámbar también los pasaría, porque esa regla no la hemos escrito.
 
 Esta otra versión la ha escrito alguien con prisa, y en una demostración nadie le notaría nada:
 
@@ -387,11 +389,12 @@ Esta otra versión la ha escrito alguien con prisa, y en una demostración nadie
   <Opcion salida="12 casos, 1 fallos">1</Opcion>
   <Opcion salida="12 casos, 2 fallos">2</Opcion>
   <Opcion salida="12 casos, 3 fallos">3</Opcion>
+  <Opcion salida="12 casos, 4 fallos">4</Opcion>
   <Respuesta>
 
   <Salida ejemplo="patrones-empotrados/semaforo" paso="probar-con-prisas" />
 
-  Dos se encuentran leyendo despacio. El del ámbar, «reparado» cuando no había avería, cuesta más que se le ocurra a alguien, y basta un botón pulsado de más en la caja de control.
+  Dos se encuentran leyendo despacio. A los otros dos, un «reparado» sin que haya avería, cuesta más llegar. Basta un botón pulsado de más en la caja de control, y el semáforo se pone en verde cuando no le toca.
 
   </Respuesta>
 </Predice>

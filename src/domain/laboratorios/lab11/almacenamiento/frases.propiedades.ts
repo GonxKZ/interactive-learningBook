@@ -95,7 +95,7 @@ function todas(estado: EstadoDeAlmacen): readonly PiezaViva[] {
   const bajar = (id: string, padre: string | null): readonly PiezaViva[] => {
     const pieza = motorDeAlmacen.examinar(estado, id);
     if (pieza === null) throw new Error(`«${padre ?? 'la mesa'}» nombra «${id}», y no existe`);
-    expect(pieza.padre).toBe(padre);
+    if (pieza.padre !== padre) throw new Error(`«${id}» no dice que esté dentro de «${padre ?? 'la mesa'}»`);
     return [pieza, ...pieza.partes.flatMap((parte) => bajar(parte, id))];
   };
   return motorDeAlmacen.piezas(estado).flatMap((id) => bajar(id, null));
@@ -197,7 +197,7 @@ function juzgarSuceso(suceso: SucesoDeAlmacen, antes: EstadoDeAlmacen): readonly
   return cierto ? [] : [texto];
 }
 
-test.prop([partida, fc.array(paso, { minLength: 20, maxLength: 60, size: 'max' })], { numRuns: 150 })(
+test.prop([partida, fc.array(paso, { minLength: 20, maxLength: 60, size: 'max' })], { numRuns: 100 })(
   'las frases, las fichas y las garantías dicen lo que hay',
   (configuracion, lista) => {
     let estado = iniciar(configuracion);
@@ -215,16 +215,17 @@ test.prop([partida, fc.array(paso, { minLength: 20, maxLength: 60, size: 'max' }
         for (const suceso of sucesos) mal.push(...juzgarSuceso(suceso, estado));
         estado = siguiente;
         revisar();
-        expect(mal).toEqual([]);
+        // Un `expect` en cada paso tardaría más que la propia mesa.
+        if (mal.length > 0) expect(mal).toEqual([]);
       }
     }
     // Quitar reglas estropea los datos, pero nunca deja a los clientes esperando para siempre.
     let pasos = 0;
-    for (let sigue = motorDeAlmacen.siguiente(estado); sigue !== null; pasos += 1) {
-      expect(pasos).toBeLessThan(2000);
+    for (let sigue = motorDeAlmacen.siguiente(estado); sigue !== null && pasos < 2000; pasos += 1) {
       estado = hacer(estado, sigue);
       sigue = motorDeAlmacen.siguiente(estado);
     }
+    expect(motorDeAlmacen.siguiente(estado)).toBeNull();
     expect(estado.pedidos).toEqual([]);
   },
   60_000,

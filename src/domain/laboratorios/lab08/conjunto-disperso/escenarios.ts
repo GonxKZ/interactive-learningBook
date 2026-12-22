@@ -30,17 +30,22 @@ const VACIAR: Operacion = { tipo: 'vaciar' };
 const cuentasDe = ({ terminadas }: Estado, orden: number) => terminadas[orden]?.cuentas;
 const lineasDe = (estado: Estado, orden: number): number => cuentasDe(estado, orden)?.lineas ?? 0;
 
+/** Elementos que caben en una línea de `denso`. */
+const POR_LINEA = 16;
+/** Con cuántos elementos empieza a tocar más líneas el conjunto disperso que quien siempre toca `lineas`. */
+const desdeCuantos = (lineas: number): number => (lineas - 1) * POR_LINEA + 1;
+
 const dosQueSeSenalan: Escena = {
   id: 'dos-que-se-senalan',
   titulo: 'Dos arrays que se señalan',
   invitacion:
     'Mete tres números y pregunta por dos. Fíjate en qué casilla se mira primero y en cómo se comprueba lo que dice.',
-  configuracion: { ...VACIO, programa: [...meter(5, 1, 4), contiene(4), contiene(9)] },
+  configuracion: { ...VACIO, programa: [...meter(11, 3, 8), contiene(8), contiene(9)] },
   horizonte: 40,
   fotogramas: [0, 3, 9, 11, 13],
   prediccion: {
     pregunta:
-      '¿Cuántas casillas de los dos arrays hay que leer para saber si está el 4, que ha sido el último en entrar?',
+      '¿Cuántas casillas de los dos arrays hay que leer para saber si está el 8, que ha sido el último en entrar?',
     opciones: ['Dos', 'Cuatro: la suya y las tres de `denso`', 'Dieciséis: todas las de `disperso`'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => {
@@ -49,16 +54,16 @@ const dosQueSeSenalan: Escena = {
       return casillas === 2 ? 0 : casillas === 4 ? 1 : 2;
     },
     explicacion: ([{ estado }]) =>
-      `Preguntar por el 4 cuesta ${cuantas(cuentasDe(estado, 3)?.lecturas ?? 0, 'lectura', 'lecturas')}: \`disperso[4]\`, \`n\` y la casilla de \`denso\` que decía la primera. ` +
+      `Preguntar por el 8 cuesta ${cuantas(cuentasDe(estado, 3)?.lecturas ?? 0, 'lectura', 'lecturas')}: \`disperso[8]\`, \`n\` y la casilla de \`denso\` que decía la primera. ` +
       'Quien piensa en una lista espera tener que recorrerla. Aquí la posición está apuntada, y da igual cuántos elementos haya.',
   },
 };
 
 const elUltimoTapaElHueco: Escena = {
   id: 'el-ultimo-tapa-el-hueco',
-  titulo: 'El último tapa el hueco',
-  invitacion: 'Quita el 1, que está en medio, y mira quién se mueve. Después recorre lo que queda.',
-  configuracion: { ...VACIO, inicial: meter(5, 1, 4, 12, 9), programa: [quitar(1), RECORRER, quitar(12)] },
+  titulo: 'Quitar uno de en medio',
+  invitacion: 'Quita el 3 y sigue a los otros cuatro. Después recorre lo que queda.',
+  configuracion: { ...VACIO, inicial: meter(11, 3, 8, 14, 6), programa: [quitar(3), RECORRER, quitar(14)] },
   horizonte: 30,
   fotogramas: [0, 3, 4, 6],
   prediccion: {
@@ -66,7 +71,7 @@ const elUltimoTapaElHueco: Escena = {
     opciones: ['Ninguno: queda un hueco', 'Uno', 'Los tres que iban detrás'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => {
-      const antes = [5, 1, 4, 12, 9];
+      const antes = [11, 3, 8, 14, 6];
       const recorrido = estado.terminadas[1]?.resultado;
       const despues = recorrido?.tipo === 'recorrido' ? recorrido.elementos : [];
       const movidos = despues.filter((valor, casilla) => antes[casilla] !== valor).length;
@@ -76,7 +81,7 @@ const elUltimoTapaElHueco: Escena = {
       const recorrido = estado.terminadas[1]?.resultado;
       const orden = recorrido?.tipo === 'recorrido' ? recorrido.elementos : [];
       return (
-        `Al recorrerlo después salen ${enumerar(orden.map(String))}: el 9, que era el último, ocupa el sitio del 1. ` +
+        `Al recorrerlo después salen ${enumerar(orden.map(String))}: el 6, que era el último, ocupa el sitio del 3. ` +
         'En un vector ordenado habría que correr a todos los de detrás, y de ahí viene la costumbre. Un conjunto no promete ningún orden, así que se ahorra el trabajo.'
       );
     },
@@ -121,7 +126,7 @@ const quitarMientrasRecorres: Escena = {
 
 const basuraQueNoEngana: Escena = {
   id: 'basura-que-no-engana',
-  titulo: 'La basura no engaña',
+  titulo: 'Memoria sin limpiar',
   invitacion:
     'Nadie ha limpiado la memoria: los dos arrays tienen lo que dejó otro programa. Pregunta por el 3, que no ha entrado nunca, y sigue lo que dice su casilla.',
   configuracion: {
@@ -148,9 +153,9 @@ const DISPERSOS = [70, 4000, 900, 3100, 2500];
 
 const recorrerSoloLoQueHay: Escena = {
   id: 'recorrer-solo-lo-que-hay',
-  titulo: 'Recorrer solo lo que hay',
+  titulo: 'Cinco de 4096',
   invitacion:
-    'Cinco elementos entre 4.096 posibles, guardados de dos maneras. Recórrelos y vacía el conjunto en las dos, y mira cuántas líneas se encienden.',
+    'Cinco elementos entre 4096 posibles, guardados de dos maneras. Recórrelos y vacía el conjunto en las dos, y mira cuántas líneas se encienden.',
   configuracion: { ...VACIO, universo: 4096, inicial: meter(...DISPERSOS), programa: [RECORRER, VACIAR] },
   comparar: {
     rotulos: ['Conjunto disperso', 'Mapa de bits'],
@@ -175,8 +180,9 @@ const recorrerSoloLoQueHay: Escena = {
       return diferencia > 0 ? 0 : 1;
     },
     explicacion: ([disperso, bits]) =>
-      `El conjunto disperso toca ${cuantas(lineasDe(disperso.estado, 0), 'línea', 'líneas')} y el mapa de bits, ${lineasDe(bits.estado, 0)}. ` +
-      'El mapa tiene que leer un bit por cada valor posible aunque casi todos estén apagados. El conjunto disperso ocupa mucho más, pero lo que se recorre es `denso`, y ahí solo está lo que hay.',
+      `El conjunto disperso toca ${cuantas(lineasDe(disperso.estado, 0), 'línea', 'líneas')} y el mapa de bits, ${lineasDe(bits.estado, 0)}. Al vaciarlo, ${lineasDe(disperso.estado, 1)} y ${lineasDe(bits.estado, 1)}. ` +
+      'El mapa tiene que leer un bit por cada valor posible aunque casi todos estén apagados. El conjunto disperso ocupa mucho más, pero lo que se recorre es `denso`, y ahí solo está lo que hay. ' +
+      `Con muchos elementos deja de compensar: a partir de ${desdeCuantos(lineasDe(bits.estado, 0))}, recorrer el mapa toca menos líneas.`,
   },
 };
 
@@ -215,8 +221,9 @@ const contraLaTablaHash: Escena = {
     },
     explicacion: ([disperso, hash]) =>
       `Preguntar por el 900 toca ${cuantas(lineasDe(disperso.estado, 0), 'línea', 'líneas')} en el conjunto disperso y ${lineasDe(hash.estado, 0)} en la tabla. ` +
-      `Recorrerlo todo, ${lineasDe(disperso.estado, 2)} y ${lineasDe(hash.estado, 2)}. ` +
-      'El conjunto disperso hace un solo salto, pero `disperso`, `n` y `denso` viven en tres líneas distintas. Gana cuando se recorre mucho y se pregunta poco.',
+      `Recorrerlo todo, ${lineasDe(disperso.estado, 2)} y ${lineasDe(hash.estado, 2)}. Vaciarlo, ${lineasDe(disperso.estado, 3)} y ${lineasDe(hash.estado, 3)}. ` +
+      'El conjunto disperso hace un solo salto, pero `disperso`, `n` y `denso` viven en tres líneas distintas. ' +
+      `La tabla recorre todas sus casillas haya lo que haya, y él, una línea por cada ${POR_LINEA} elementos y la de \`n\`. Con pocos toca menos; a partir de ${desdeCuantos(lineasDe(hash.estado, 2))}, más.`,
   },
 };
 
@@ -281,7 +288,7 @@ const vueltas = (cuantos: number, bits: number): readonly Operacion[] =>
 
 const laGeneracionDaLaVuelta: Escena = {
   id: 'la-generacion-da-la-vuelta',
-  titulo: 'La generación da la vuelta',
+  titulo: 'Una generación de dos bits',
   invitacion:
     'La generación de estos handles tiene solo dos bits. Recicla la misma ranura cuatro veces y prueba con el primer handle que se repartió.',
   configuracion: {
@@ -293,8 +300,7 @@ const laGeneracionDaLaVuelta: Escena = {
   horizonte: 80,
   fotogramas: [0, 9, 36, 42],
   prediccion: {
-    pregunta:
-      '¿Qué abre el primer handle después de reciclar la ranura cuatro veces, si con dos bits caben cuatro generaciones?',
+    pregunta: '¿Qué abre el primer handle después de reciclar la ranura cuatro veces?',
     opciones: ['Nada: su objeto ya no existe', 'El objeto que hay ahora en la ranura'],
     segun: 'esta-historia',
     correcta: ([{ estado }]) => (estado.terminadas.at(-1)?.resultado.tipo === 'vale' ? 1 : 0),

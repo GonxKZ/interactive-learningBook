@@ -66,7 +66,7 @@ function rotular({ hecho }: Paso): string {
       return `Lee el último, ${casilla('denso', hecho.posicion)}`;
     case 'tapa-hueco':
       return hecho.valor === hecho.ultimo
-        ? 'Baja `n` y lo deja fuera'
+        ? 'Lo copia encima de sí mismo y baja `n`'
         : `Pone ${conArticulo(hecho.ultimo)} en el hueco`;
     case 'mira-par':
       return `Mira si es par el de ${casilla('denso', hecho.indice)}`;
@@ -176,7 +176,9 @@ function contar({ hecho }: Paso): Narracion {
       ];
       if (valor === ultimo)
         return {
-          texto: `${conArticuloInicial(valor)} era el último. Basta con bajar \`n\` a ${n} para que deje de contar.`,
+          texto:
+            `${conArticuloInicial(valor)} era el último, y el programa no lo comprueba: lo copia encima de sí mismo, ` +
+            `vuelve a escribir un ${hueco} en ${casilla('disperso', ultimo)} y baja \`n\` a ${n}.`,
           piezas,
         };
       return {
@@ -234,7 +236,7 @@ function contar({ hecho }: Paso): Narracion {
         texto:
           n < casillas - 1
             ? `${ocupadas}. Cabe otro.`
-            : `${ocupadas}. La que queda no se puede llenar: una búsqueda solo sabe parar al dar con una vacía.`,
+            : `${ocupadas}. La que queda no se puede llenar: la búsqueda de uno que no está solo para al dar con una vacía.`,
         piezas: ['n'],
       };
     }
@@ -274,8 +276,9 @@ function contar({ hecho }: Paso): Narracion {
         piezas: [...new Set([pieza('casillas', hecho.casilla), pieza('casillas', hecho.hueco), 'n'])],
       };
     case 'lee-generacion': {
-      const { ranura, generacion, esperada } = hecho;
+      const { ranura, generacion, esperada, destruido } = hecho;
       const piezas = [pieza('generaciones', ranura)];
+      const deQuien = destruido ? 'es de un objeto que ya no existe' : 'ese handle no se ha repartido nunca';
       if (esperada === null)
         return {
           texto: `La ranura ${ranura} va por la generación ${generacion}. El handle nuevo se la lleva apuntada.`,
@@ -285,7 +288,7 @@ function contar({ hecho }: Paso): Narracion {
         texto:
           generacion === esperada
             ? `La ranura ${ranura} va por la generación ${generacion}, la misma que trae el handle.`
-            : `La ranura ${ranura} va por la generación ${generacion} y el handle trae la ${esperada}: es de un objeto que ya no existe.`,
+            : `La ranura ${ranura} va por la generación ${generacion} y el handle trae la ${esperada}: ${deQuien}.`,
         piezas,
       };
     }

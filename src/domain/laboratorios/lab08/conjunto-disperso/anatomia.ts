@@ -124,7 +124,9 @@ function explicarRegion(
     case 'generaciones':
       return {
         valor: `${entero(casillas)} ranuras`,
-        explicacion: `Cuántas veces se ha reciclado cada ranura, con ${cuantas(configuracion.generacion, 'bit', 'bits')} por cuenta.`,
+        explicacion:
+          `Un contador por ranura, de ${cuantas(configuracion.generacion, 'bit', 'bits')}. Sube cada vez que se destruye ` +
+          `el objeto que hay en ella, y después del ${2 ** configuracion.generacion - 1} vuelve al 0.`,
       };
     case 'palabras':
       return {
@@ -273,7 +275,11 @@ function examinarCasilla(estado: Estado, region: RegionConCasillas, indice: numb
 function examinarElemento({ datos }: Estado, valor: number): PiezaViva | null {
   const padre = casillaDelElemento(datos, valor);
   if (padre === null) return null;
-  const { handles } = datos.configuracion;
+  const { handles, estructura } = datos.configuracion;
+  const seMueve =
+    estructura === 'bits'
+      ? 'Su bit es siempre el mismo, entren o salgan otros.'
+      : 'Puede cambiar de casilla cuando sale otro.';
   return {
     id: piezaDeElemento(valor),
     padre,
@@ -281,7 +287,7 @@ function examinarElemento({ datos }: Estado, valor: number): PiezaViva | null {
     valor: 'Dentro',
     explicacion: handles
       ? 'Su ranura no cambia mientras vive, aunque el array denso la mueva de sitio.'
-      : 'Es uno de los elementos del conjunto. Puede cambiar de casilla cuando sale otro.',
+      : `Es uno de los elementos del conjunto. ${seMueve}`,
     partes: [],
     relaciones: [],
   };

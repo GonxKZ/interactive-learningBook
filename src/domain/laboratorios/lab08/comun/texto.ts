@@ -6,9 +6,9 @@ export function enumerar(partes: readonly string[]): string {
   return `${partes.slice(0, -1).join(', ')} y ${partes.at(-1) ?? ''}`;
 }
 
-/** Un entero con los millares separados por punto, como en el resto del libro: «65.536». */
+/** Un entero como en el resto del libro: «4096» y, desde cinco cifras, de tres en tres: «65 536». */
 export function entero(numero: number): string {
-  return String(numero).replace(/\B(?=(?:\d{3})+$)/gu, '.');
+  return Math.abs(numero) < 10_000 ? String(numero) : String(numero).replace(/\B(?=(?:\d{3})+$)/gu, '\u202F');
 }
 
 /** Un número con un decimal y coma, o sin él si es entero: «1,5», «2». */

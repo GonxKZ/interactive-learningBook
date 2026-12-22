@@ -32,17 +32,17 @@ describe('entero', () => {
       '0',
       '7',
       '512',
-      '1.000',
-      '8.192',
-      '65.536',
-      '1.048.576',
+      '1000',
+      '8192',
+      '65\u202F536',
+      '1\u202F048\u202F576',
     ]);
   });
 });
 
 describe('decimal', () => {
   it('escribe una cifra detrás de la coma, y ninguna si sobra', () => {
-    expect([2, 1.5, 0.25, 0.04, 1.96, 1234.5].map(decimal)).toEqual(['2', '1,5', '0,3', '0', '2', '1.234,5']);
+    expect([2, 1.5, 0.25, 0.04, 1.96, 1234.5].map(decimal)).toEqual(['2', '1,5', '0,3', '0', '2', '1234,5']);
   });
 });
 
@@ -51,11 +51,11 @@ describe('tamano', () => {
     expect([1, 48, 1023, 1024, 1500, 32_768, 2_097_152].map(tamano)).toEqual([
       '1 byte',
       '48 bytes',
-      '1.023 bytes',
+      '1023 bytes',
       '1 KiB',
-      '1.500 bytes',
+      '1500 bytes',
       '32 KiB',
-      '2.048 KiB',
+      '2048 KiB',
     ]);
   });
 });

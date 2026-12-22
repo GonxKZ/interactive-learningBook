@@ -9,7 +9,7 @@ import type { IdPieza } from '../compartido/identificadores.ts';
 import { cuerposDe } from '../grabado/cuerpos.ts';
 import { area, dentroDe, envolvente, estaDentro, recortar } from '../grabado/geometria.ts';
 import type { Camara, Punto } from '../grabado/geometria.ts';
-import { alReves, cuaternion, girar, por, resta, suma } from '../montaje/algebra.ts';
+import { alReves, cuaternion, girar, mezcla, por, resta, suma } from '../montaje/algebra.ts';
 import type { Cuaternion } from '../montaje/algebra.ts';
 import { anchoDeLetra, proyectar } from '../montaje/camara.ts';
 import { apartado, turnosDe } from '../montaje/despiece.ts';
@@ -298,6 +298,30 @@ const REJILLA: readonly (readonly [number, number])[] = [
   [0.88, 0.12],
 ];
 
+/** Cuando de esos no se ve ninguno: la cara de arriba entera, mirada más de cerca, y las de los lados. */
+const APURANDO = [0.5, 0.35, 0.65, 0.2, 0.8, 0.05, 0.95] as const;
+
+/** Los puntos de las caras de los lados que miran hacia el ojo. Solo de una caja suelta: lo demás no tiene lados. */
+function puntosDeLado(puesto: Puesto, ojo: V3): readonly V3[] {
+  const { solido, desde, hasta, giro, en } = puesto;
+  if (solido.forma !== 'caja' || solido.copias !== undefined) return [];
+  const local = giro === null ? resta(ojo, en) : girar(resta(ojo, en), alReves(giro));
+  return ([0, 2] as const).flatMap((k) => {
+    const borde = local[k] > hasta[k] ? hasta[k] : local[k] < desde[k] ? desde[k] : null;
+    if (borde === null) return [];
+    const otro = k === 0 ? 2 : 0;
+    return APURANDO.flatMap((f) =>
+      [0.5, 0.15, 0.85].map((alto): V3 => {
+        const p: [number, number, number] = [0, 0, 0];
+        p[k] = borde;
+        p[otro] = mezcla(desde[otro], hasta[otro], f);
+        p[1] = mezcla(desde[1], hasta[1], alto);
+        return p;
+      }),
+    );
+  });
+}
+
 /** Un punto de la cara de arriba, repartido de 0 a 1. Si hay copias, el centro de la que caiga más cerca. */
 function puntoDeArriba({ solido, desde, hasta }: Puesto, fx: number, fz: number): V3 {
   if (solido.forma === 'hilo') return suma(enElHilo(solido, fx), [0, solido.radio, 0]);
@@ -350,25 +374,28 @@ export function anclasDe(
   const elegidos = suyos.filter(({ mide }) => mide >= mayor * 0.25);
   const salto = Math.max(1, elegidos.length / CUANTOS);
   const repartidos = elegidos.filter((_, i) => Math.floor(i / salto) !== Math.floor((i - 1) / salto));
-  return repartidos.flatMap(({ puesto, mide }) =>
-    REJILLA.flatMap(([fx, fz], i): Ancla[] => {
-      const local = puntoDeArriba(puesto, fx, fz);
-      if (!cabeEn(puesto.solido, local)) return [];
-      const p = enElMontaje(puesto, local);
-      // Un hilo es tan fino que no esconde nada.
-      if (puestos.some((otro) => otro !== puesto && otro.solido.forma !== 'hilo' && tapado(ojo, p, otro)))
-        return [];
-      const { x, y } = proyector(p);
-      return [
-        {
-          quien: quienEs(puesto.solido),
-          en: [x, y],
-          lugar: p,
-          peor: i / 20 + (1 - mide / mayor) / 2 + (tapaLetra(puesto.solido, local) ? SOBRE_LETRA : 0),
-        },
-      ];
-    }),
+  // Un hilo es tan fino que no esconde nada, y a través del vidrio se ve lo que hay detrás.
+  const tapan = puestos.filter(({ solido }) => solido.forma !== 'hilo' && solido.material !== 'vidrio');
+  const anclaEn = (puesto: Puesto, local: V3, peor: number): readonly Ancla[] => {
+    if (!cabeEn(puesto.solido, local)) return [];
+    const p = enElMontaje(puesto, local);
+    if (tapan.some((otro) => otro !== puesto && tapado(ojo, p, otro))) return [];
+    const { x, y } = proyector(p);
+    const enLetra = tapaLetra(puesto.solido, local) ? SOBRE_LETRA : 0;
+    return [{ quien: quienEs(puesto.solido), en: [x, y], lugar: p, peor: peor + enLetra }];
+  };
+  const aLaPrimera = repartidos.flatMap(({ puesto, mide }) =>
+    REJILLA.flatMap(([fx, fz], i) =>
+      anclaEn(puesto, puntoDeArriba(puesto, fx, fz), i / 20 + (1 - mide / mayor) / 2),
+    ),
   );
+  if (aLaPrimera.length > 0) return aLaPrimera;
+  return repartidos.flatMap(({ puesto }) => {
+    const deArriba = APURANDO.flatMap((fx) => APURANDO.map((fz) => puntoDeArriba(puesto, fx, fz)));
+    return [...deArriba, ...puntosDeLado(puesto, ojo)].flatMap((local, i) =>
+      anclaEn(puesto, local, 0.5 + i / 100),
+    );
+  });
 }
 
 /** Hacia dónde puede salir una línea, y a cuántas letras de distancia. */

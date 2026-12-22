@@ -1,0 +1,835 @@
+# Muchos leen o uno escribe
+
+## Leen y luego se cambia
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mut nota = String::from("do");`
+   Línea 2, `let mut nota = String::from("do");`. {programa}
+   Nace `nota`, de tipo `String`. {variable-1 variables}
+3. Se lee la línea 3, `let ana = &nota;`
+   Línea 3, `let ana = &nota;`. {programa variable-1}
+   Nace `ana`, de tipo `&String`. {variable-2 variables}
+   Empieza un préstamo de `nota` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+4. Se lee la línea 4, `let luis = &nota;`
+   Línea 4, `let luis = &nota;`. {programa}
+   Nace `luis`, de tipo `&String`. {variable-3 variables}
+   Empieza un préstamo de `nota` para leer. No estorba al que empezó en la línea 3, porque ninguno de los dos cambia nada. {prestamo-2 prestamos}
+5. Se lee la línea 5, `println!("{} {}", ana, luis);`
+   Línea 5, `println!("{} {}", ana, luis);`. {programa variable-1}
+   Aquí acaba el préstamo de `nota` que empezó en la línea 3, porque `ana` no se vuelve a usar. {prestamo-1 prestamos}
+   Aquí acaba el préstamo de `nota` que empezó en la línea 4, porque `luis` no se vuelve a usar. {prestamo-2 prestamos}
+6. Se lee la línea 6, `nota.push_str(" re");`
+   Línea 6, `nota.push_str(" re");`. {programa}
+   `nota` se puede cambiar: el préstamo que lo impedía acabó en la línea 5.
+7. Se lee la línea 7, `println!("{}", nota);`
+   Línea 7, `println!("{}", nota);`. {programa}
+8. Se lee la línea 8, `}`
+   Línea 8, `}`. {programa}
+   Se cierra el bloque y mueren `nota`, `ana` y `luis`.
+   Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
+
+## Se cambia y luego leen
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mut nota = String::from("do");`
+   Línea 2, `let mut nota = String::from("do");`. {programa}
+   Nace `nota`, de tipo `String`. {variable-1 variables}
+3. Se lee la línea 3, `let ana = &nota;`
+   Línea 3, `let ana = &nota;`. {programa variable-1}
+   Nace `ana`, de tipo `&String`. {variable-2 variables}
+   Empieza un préstamo de `nota` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+4. Se lee la línea 4, `let luis = &nota;`
+   Línea 4, `let luis = &nota;`. {programa}
+   Nace `luis`, de tipo `&String`. {variable-3 variables}
+   Empieza un préstamo de `nota` para leer. No estorba al que empezó en la línea 3, porque ninguno de los dos cambia nada. {prestamo-2 prestamos}
+5. Se lee la línea 5, `nota.push_str(" re");`
+   Línea 5, `nota.push_str(" re");`. {programa}
+   Error E0502, en la línea 5. Aquí se quiere cambiar `nota` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y `ana` lo usa hasta la línea 6. {fallo-1 veredicto}
+6. Se lee la línea 6, `println!("{} {}", ana, luis);`
+   Línea 6, `println!("{} {}", ana, luis);`. {programa variable-1}
+   Aquí acaba el préstamo de `nota` que empezó en la línea 3, porque `ana` no se vuelve a usar. {prestamo-1 prestamos}
+   Aquí acaba el préstamo de `nota` que empezó en la línea 4, porque `luis` no se vuelve a usar. {prestamo-2 prestamos}
+7. Se lee la línea 7, `println!("{}", nota);`
+   Línea 7, `println!("{}", nota);`. {programa}
+8. Se lee la línea 8, `}`
+   Línea 8, `}`. {programa}
+   Se cierra el bloque y mueren `nota`, `ana` y `luis`.
+   Se acaba el programa, y no compila: E0502 en la línea 5.
+
+2. El primero compila, porque cuando se cambia la nota ya no la lee nadie. El segundo da E0502 en la línea 5. Aquí se quiere cambiar `nota` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y `ana` lo usa hasta la línea 6.
+
+# El vector que crece con alguien dentro
+
+## el-vector-que-crece
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mut balas = vec![3, 5, 8];`
+   Línea 2, `let mut balas = vec![3, 5, 8];`. {programa}
+   Nace `balas`, de tipo `Vec<i32>`. {variable-1 variables}
+3. Se lee la línea 3, `let primera = &balas[0];`
+   Línea 3, `let primera = &balas[0];`. {programa variable-1}
+   Nace `primera`, de tipo `&i32`. {variable-2 variables}
+   Empieza un préstamo de `balas` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+4. Se lee la línea 4, `balas.push(13);`
+   Línea 4, `balas.push(13);`. {programa}
+   Error E0502, en la línea 4. Aquí se quiere cambiar `balas` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y `primera` lo usa hasta la línea 5. {fallo-1 veredicto}
+5. Se lee la línea 5, `println!("{}", primera);`
+   Línea 5, `println!("{}", primera);`. {programa variable-1}
+   Aquí acaba el préstamo de `balas` que empezó en la línea 3, porque `primera` no se vuelve a usar. {prestamo-1 prestamos}
+6. Se lee la línea 6, `}`
+   Línea 6, `}`. {programa}
+   Se cierra el bloque y mueren `balas` y `primera`.
+   Se acaba el programa, y no compila: E0502 en la línea 4.
+
+3. Da E0502 en la línea 4. Aquí se quiere cambiar `balas` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y `primera` lo usa hasta la línea 5. En C++ este mismo programa compila, y si el vector se muda, `primera` se queda señalando a memoria ya liberada. El error se vería al leerla en la línea 5, o no se vería. `rustc` lo corta donde empieza.
+
+# Dónde acaba de verdad un préstamo
+
+## Hasta el último uso
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mut puntos = vec![1, 2, 3];`
+   Línea 2, `let mut puntos = vec![1, 2, 3];`. {programa}
+   Nace `puntos`, de tipo `Vec<i32>`. {variable-1 variables}
+3. Se lee la línea 3, `let ultimo = &puntos[2];`
+   Línea 3, `let ultimo = &puntos[2];`. {programa variable-1}
+   Nace `ultimo`, de tipo `&i32`. {variable-2 variables}
+   Empieza un préstamo de `puntos` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+4. Se lee la línea 4, `println!("{}", ultimo);`
+   Línea 4, `println!("{}", ultimo);`. {programa variable-1}
+   Aquí acaba el préstamo de `puntos` que empezó en la línea 3, porque `ultimo` no se vuelve a usar. {prestamo-1 prestamos}
+5. Se lee la línea 5, `puntos.push(4);`
+   Línea 5, `puntos.push(4);`. {programa}
+   `puntos` se puede cambiar: el préstamo que lo impedía acabó en la línea 4.
+6. Se lee la línea 6, `println!("{}", puntos.len());`
+   Línea 6, `println!("{}", puntos.len());`. {programa}
+7. Se lee la línea 7, `}`
+   Línea 7, `}`. {programa}
+   Se cierra el bloque y mueren `puntos` y `ultimo`.
+   Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
+
+## Hasta la llave
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mut puntos = vec![1, 2, 3];`
+   Línea 2, `let mut puntos = vec![1, 2, 3];`. {programa}
+   Nace `puntos`, de tipo `Vec<i32>`. {variable-1 variables}
+3. Se lee la línea 3, `let ultimo = &puntos[2];`
+   Línea 3, `let ultimo = &puntos[2];`. {programa variable-1}
+   Nace `ultimo`, de tipo `&i32`. {variable-2 variables}
+   Empieza un préstamo de `puntos` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+4. Se lee la línea 4, `println!("{}", ultimo);`
+   Línea 4, `println!("{}", ultimo);`. {programa}
+5. Se lee la línea 5, `puntos.push(4);`
+   Línea 5, `puntos.push(4);`. {programa}
+   Error E0502, en la línea 5. Aquí se quiere cambiar `puntos` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y no acaba hasta la llave de la línea 7. {fallo-1 veredicto}
+6. Se lee la línea 6, `println!("{}", puntos.len());`
+   Línea 6, `println!("{}", puntos.len());`. {programa}
+7. Se lee la línea 7, `}`
+   Línea 7, `}`. {programa variable-1}
+   Aquí acaba el préstamo de `puntos` que empezó en la línea 3, porque se cierra el bloque de quien lo lleva. {prestamo-1 prestamos}
+   Se cierra el bloque y mueren `puntos` y `ultimo`.
+   Se acaba el programa, y no compila: E0502 en la línea 5.
+
+2. Con las de ahora compila, porque el préstamo acaba en la línea 4. Con las de antes da E0502 en la línea 5. Aquí se quiere cambiar `puntos` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y no acaba hasta la llave de la línea 7. El programa no ha cambiado y era igual de seguro. Lo que ha mejorado es la cuenta.
+
+# La referencia que sobrevive a su dueño
+
+## prestamo-colgante
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mayor;`
+   Línea 2, `let mayor;`. {programa}
+   Nace `mayor`, todavía sin valor. {variable-1 variables}
+3. Se lee la línea 3, `{`
+   Línea 3, `{`. {programa}
+4. Se lee la línea 4, `let puntos = vec![7, 2, 9];`
+   Línea 4, `let puntos = vec![7, 2, 9];`. {programa}
+   Nace `puntos`, de tipo `Vec<i32>`. {variable-2 variables}
+5. Se lee la línea 5, `mayor = &puntos[2];`
+   Línea 5, `mayor = &puntos[2];`. {programa variable-1 variable-2}
+   Empieza un préstamo de `puntos` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+6. Se lee la línea 6, `}`
+   Línea 6, `}`. {programa variables prestamo-1 variable-2}
+   Error E0597, en la línea 5. `puntos` muere en la línea 6, donde se cierra su bloque, y su préstamo de la línea 5 sigue haciendo falta: `mayor` lo usa hasta la línea 7. {fallo-1 veredicto}
+   Se cierra el bloque y muere `puntos`.
+7. Se lee la línea 7, `println!("{}", mayor);`
+   Línea 7, `println!("{}", mayor);`. {programa}
+   Aquí acaba el préstamo de `puntos` que empezó en la línea 5, porque `mayor` no se vuelve a usar. {prestamo-1 prestamos}
+8. Se lee la línea 8, `}`
+   Línea 8, `}`. {programa variables prestamo-1 variable-2}
+   Se cierra el bloque y muere `mayor`.
+   Se acaba el programa, y no compila: E0597 en la línea 5.
+
+2. Da E0597 en la línea 5. `puntos` muere en la línea 6, donde se cierra su bloque, y su préstamo de la línea 5 sigue haciendo falta: `mayor` lo usa hasta la línea 7. `rustc` señala la línea del préstamo, que es la que hay que cambiar, y el choque ocurre en la llave.
+
+# Devolver lo que se muere
+
+## Devuelve una referencia
+1. Se lee la línea 1, `fn saludo<'a>() -> &'a String {`
+   Línea 1, `fn saludo<'a>() -> &'a String {`. {programa}
+2. Se lee la línea 2, `let texto = String::from("hola");`
+   Línea 2, `let texto = String::from("hola");`. {programa}
+   Nace `texto`, de tipo `String`. {variable-1 variables}
+3. Se lee la línea 3, `&texto`
+   Línea 3, `&texto`. {programa variable-1}
+   Empieza un préstamo de `texto` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+4. Se lee la línea 4, `}`
+   Línea 4, `}`. {programa prestamos variables prestamo-1 variable-1}
+   Error E0515, en la línea 3. La función devuelve una referencia a `texto`, y `texto` muere al salir de ella. {fallo-1 veredicto}
+   Se cierra el bloque y muere `texto`.
+5. Se lee la línea 6, `fn main() {`
+   Línea 6, `fn main() {`. {programa}
+6. Se lee la línea 7, `println!("{}", saludo());`
+   Línea 7, `println!("{}", saludo());`. {programa}
+7. Se lee la línea 8, `}`
+   Línea 8, `}`. {programa variables prestamo-1 variable-1}
+   Se acaba el programa, y no compila: E0515 en la línea 3.
+
+## Devuelve el texto
+1. Se lee la línea 1, `fn saludo() -> String {`
+   Línea 1, `fn saludo() -> String {`. {programa}
+2. Se lee la línea 2, `let texto = String::from("hola");`
+   Línea 2, `let texto = String::from("hola");`. {programa}
+   Nace `texto`, de tipo `String`. {variable-1 variables}
+3. Se lee la línea 3, `texto`
+   Línea 3, `texto`. {programa}
+   El valor de `texto` se va a otro sitio, y la variable se queda vacía. {variable-1}
+4. Se lee la línea 4, `}`
+   Línea 4, `}`. {programa variables variable-1}
+   Se cierra el bloque y muere `texto`, que ya estaba vacía: ahí no hay nada que destruir.
+5. Se lee la línea 6, `fn main() {`
+   Línea 6, `fn main() {`. {programa}
+6. Se lee la línea 7, `println!("{}", saludo());`
+   Línea 7, `println!("{}", saludo());`. {programa}
+7. Se lee la línea 8, `}`
+   Línea 8, `}`. {programa variables variable-1}
+   Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
+
+3. La primera da E0515 en la línea 3. La función devuelve una referencia a `texto`, y `texto` muere al salir de ella. La segunda compila, porque el texto se muda a quien llamó y no queda nada que destruir en la llave. Mudarlo no copia las letras, solo el puntero, la longitud y la capacidad.
+
+# De cuál de las dos sale
+
+## Sin decirlo
+1. Se lee la línea 1, `fn mayor(a: &i32, b: &i32) -> &i32 {`
+   Línea 1, `fn mayor(a: &i32, b: &i32) -> &i32 {`. {programa}
+   Error E0106, en la línea 1. Falta decir de dónde sale la referencia, porque hay más de un sitio posible o no hay ninguno. Se dice con un tiempo de vida, como `'a`. {fallo-1 veredicto}
+2. Se lee la línea 2, `if *a > *b {`
+   Línea 2, `if *a > *b {`. {programa}
+3. Se lee la línea 3, `return a;`
+   Línea 3, `return a;`. {programa}
+4. Se lee la línea 4, `}`
+   Línea 4, `}`. {programa}
+5. Se lee la línea 5, `b`
+   Línea 5, `b`. {programa}
+6. Se lee la línea 6, `}`
+   Línea 6, `}`. {programa}
+   Se acaba el programa, y no compila: E0106 en la línea 1.
+
+## Con `'a`
+1. Se lee la línea 1, `fn mayor<'a>(a: &'a i32, b: &'a i32) -> &'a i32 {`
+   Línea 1, `fn mayor<'a>(a: &'a i32, b: &'a i32) -> &'a i32 {`. {programa}
+   Nace `a`, de tipo `&i32`. {variable-1 variables}
+   Nace `b`, de tipo `&i32`. {variable-2 variables}
+2. Se lee la línea 2, `if *a > *b {`
+   Línea 2, `if *a > *b {`. {programa}
+3. Se lee la línea 3, `return a;`
+   Línea 3, `return a;`. {programa}
+4. Se lee la línea 4, `}`
+   Línea 4, `}`. {programa}
+5. Se lee la línea 5, `b`
+   Línea 5, `b`. {programa}
+6. Se lee la línea 6, `}`
+   Línea 6, `}`. {programa}
+   Se cierra el bloque y mueren `a` y `b`.
+   Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
+
+# Se ha mudado
+
+## Se entrega
+1. Se lee la línea 1, `fn guardar(texto: String) {`
+   Línea 1, `fn guardar(texto: String) {`. {programa}
+   Nace `texto`, de tipo `String`. {variable-1 variables}
+2. Se lee la línea 2, `println!("{}", texto);`
+   Línea 2, `println!("{}", texto);`. {programa}
+3. Se lee la línea 3, `}`
+   Línea 3, `}`. {programa variables variable-1}
+   Se cierra el bloque y muere `texto`.
+4. Se lee la línea 5, `fn main() {`
+   Línea 5, `fn main() {`. {programa}
+5. Se lee la línea 6, `let carta = String::from("hola");`
+   Línea 6, `let carta = String::from("hola");`. {programa}
+   Nace `carta`, de tipo `String`. {variable-2 variables}
+6. Se lee la línea 7, `guardar(carta);`
+   Línea 7, `guardar(carta);`. {programa}
+   El valor de `carta` se va a otro sitio, y la variable se queda vacía. {variable-2}
+7. Se lee la línea 8, `println!("{}", carta);`
+   Línea 8, `println!("{}", carta);`. {programa}
+   Error E0382, en la línea 8. El valor de `carta` se fue en la línea 7. Desde entonces no hay nada que usar. {fallo-1 veredicto}
+8. Se lee la línea 9, `}`
+   Línea 9, `}`. {programa variables variable-1}
+   Se cierra el bloque y muere `carta`, que ya estaba vacía: ahí no hay nada que destruir.
+   Se acaba el programa, y no compila: E0382 en la línea 8.
+
+## Se entrega una copia
+1. Se lee la línea 1, `fn guardar(texto: String) {`
+   Línea 1, `fn guardar(texto: String) {`. {programa}
+   Nace `texto`, de tipo `String`. {variable-1 variables}
+2. Se lee la línea 2, `println!("{}", texto);`
+   Línea 2, `println!("{}", texto);`. {programa}
+3. Se lee la línea 3, `}`
+   Línea 3, `}`. {programa variables variable-1}
+   Se cierra el bloque y muere `texto`.
+4. Se lee la línea 5, `fn main() {`
+   Línea 5, `fn main() {`. {programa}
+5. Se lee la línea 6, `let carta = String::from("hola");`
+   Línea 6, `let carta = String::from("hola");`. {programa}
+   Nace `carta`, de tipo `String`. {variable-2 variables}
+6. Se lee la línea 7, `guardar(carta.clone());`
+   Línea 7, `guardar(carta.clone());`. {programa}
+7. Se lee la línea 8, `println!("{}", carta);`
+   Línea 8, `println!("{}", carta);`. {programa}
+8. Se lee la línea 9, `}`
+   Línea 9, `}`. {programa variables variable-1}
+   Se cierra el bloque y muere `carta`.
+   Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
+
+3. El primero da E0382 en la línea 8. El valor de `carta` se fue en la línea 7. Desde entonces no hay nada que usar. Si `main` siguiera usando la carta, al final la destruirían los dos. El segundo compila: hay dos textos, y cada uno tiene su dueño.
+
+# La segunda vuelta la encuentra vacía
+
+## se-muda-en-la-primera-vuelta
+1. Se lee la línea 1, `fn enviar(aviso: String) {`
+   Línea 1, `fn enviar(aviso: String) {`. {programa}
+   Nace `aviso`, de tipo `String`. {variable-1 variables}
+2. Se lee la línea 2, `println!("{}", aviso);`
+   Línea 2, `println!("{}", aviso);`. {programa}
+3. Se lee la línea 3, `}`
+   Línea 3, `}`. {programa variables variable-1}
+   Se cierra el bloque y muere `aviso`.
+4. Se lee la línea 5, `fn main() {`
+   Línea 5, `fn main() {`. {programa}
+5. Se lee la línea 6, `let aviso = String::from("fuego");`
+   Línea 6, `let aviso = String::from("fuego");`. {programa}
+   Nace `aviso`, de tipo `String`. {variable-2 variables}
+6. Se lee la línea 7, `let mut veces = 0;`
+   Línea 7, `let mut veces = 0;`. {programa}
+   Nace `veces`, de tipo `i32`. {variable-3 variables}
+7. Se lee la línea 8, `while veces < 3 {`
+   Línea 8, `while veces < 3 {`. {programa}
+8. Se lee la línea 9, `enviar(aviso);`
+   Línea 9, `enviar(aviso);`. {programa}
+   El valor de `aviso` se va a otro sitio, y la variable se queda vacía. {variable-2}
+   Error E0382, en la línea 9. `aviso` se mueve aquí, y si el programa vuelve a pasar por esta línea ya no tendrá nada dentro. {fallo-1 veredicto}
+9. Se lee la línea 10, `veces += 1;`
+   Línea 10, `veces += 1;`. {programa}
+10. Se lee la línea 11, `}`
+   Línea 11, `}`. {programa}
+11. Se lee la línea 12, `}`
+   Línea 12, `}`. {programa variables variable-1}
+   Se cierra el bloque y mueren `aviso` y `veces`. `aviso` ya estaba vacía, y ahí no hay nada que destruir.
+   Se acaba el programa, y no compila: E0382 en la línea 9.
+
+2. Da E0382 en la línea 9. `aviso` se mueve aquí, y si el programa vuelve a pasar por esta línea ya no tendrá nada dentro. La comprobación no cuenta vueltas. Le basta con que haya un camino que pase dos veces.
+
+# Reservar no es cambiar
+
+## `v.push(v.len())`
+1. Se lee la línea 1, `fn repetir(v: &mut Vec<usize>, n: usize) {`
+   Línea 1, `fn repetir(v: &mut Vec<usize>, n: usize) {`. {programa}
+   Nace `v`, de tipo `&mut Vec<usize>`. {variable-1 variables}
+   Nace `n`, de tipo `usize`. {variable-2 variables}
+2. Se lee la línea 2, `v.push(n);`
+   Línea 2, `v.push(n);`. {programa}
+3. Se lee la línea 3, `}`
+   Línea 3, `}`. {programa variables variable-1 variable-2}
+   Se cierra el bloque y mueren `v` y `n`.
+4. Se lee la línea 5, `fn main() {`
+   Línea 5, `fn main() {`. {programa}
+5. Se lee la línea 6, `let mut v = vec![1, 1];`
+   Línea 6, `let mut v = vec![1, 1];`. {programa}
+   Nace `v`, de tipo `Vec<usize>`. {variable-3 variables}
+6. Se lee la línea 7, `v.push(v.len());`
+   Línea 7, `v.push(v.len());`. {programa}
+   `v` se reserva en exclusiva. Mientras se preparan los argumentos, todavía se puede leer. Al entrar en la función el préstamo pasa a ser exclusivo de verdad, y acaba cuando ella vuelve. {prestamo-1 prestamos}
+7. Se lee la línea 8, `println!("{}", v.len());`
+   Línea 8, `println!("{}", v.len());`. {programa}
+   `v` se puede leer: el préstamo que lo impedía acabó en la línea 7.
+8. Se lee la línea 9, `}`
+   Línea 9, `}`. {programa variables variable-1 variable-2}
+   Se cierra el bloque y muere `v`.
+   Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
+
+## `repetir(&mut v, v.len())`
+1. Se lee la línea 1, `fn repetir(v: &mut Vec<usize>, n: usize) {`
+   Línea 1, `fn repetir(v: &mut Vec<usize>, n: usize) {`. {programa}
+   Nace `v`, de tipo `&mut Vec<usize>`. {variable-1 variables}
+   Nace `n`, de tipo `usize`. {variable-2 variables}
+2. Se lee la línea 2, `v.push(n);`
+   Línea 2, `v.push(n);`. {programa}
+3. Se lee la línea 3, `}`
+   Línea 3, `}`. {programa variables variable-1 variable-2}
+   Se cierra el bloque y mueren `v` y `n`.
+4. Se lee la línea 5, `fn main() {`
+   Línea 5, `fn main() {`. {programa}
+5. Se lee la línea 6, `let mut v = vec![1, 1];`
+   Línea 6, `let mut v = vec![1, 1];`. {programa}
+   Nace `v`, de tipo `Vec<usize>`. {variable-3 variables}
+6. Se lee la línea 7, `repetir(&mut v, v.len());`
+   Línea 7, `repetir(&mut v, v.len());`. {programa}
+   Empieza un préstamo exclusivo de `v`. Hasta que acabe, nadie más puede ni mirarlo. {prestamo-1 prestamos}
+   Error E0502, en la línea 7. Aquí se quiere leer `v`, que está prestado en exclusiva. El préstamo de esta misma línea puede estar cambiándolo, y no acaba hasta el final de la línea. {fallo-1 veredicto}
+7. Se lee la línea 8, `println!("{}", v.len());`
+   Línea 8, `println!("{}", v.len());`. {programa}
+   `v` se puede leer: el préstamo que lo impedía acabó en la línea 7.
+8. Se lee la línea 9, `}`
+   Línea 9, `}`. {programa variables variable-1 variable-2}
+   Se cierra el bloque y muere `v`.
+   Se acaba el programa, y no compila: E0502 en la línea 7.
+
+2. La primera compila: el préstamo que pone el punto se reserva al empezar y no cuenta como exclusivo hasta que se entra en `push`, y entre tanto se puede leer. La segunda da E0502 en la línea 7. Aquí se quiere leer `v`, que está prestado en exclusiva. El préstamo de esta misma línea puede estar cambiándolo, y no acaba hasta el final de la línea. Un `&mut` escrito a mano es exclusivo desde que se escribe.
+
+# Dos campos a la vez
+
+## dos-campos-a-la-vez
+1. Se lee la línea 1, `struct Nave { vida: i32, escudo: i32 }`
+   Línea 1, `struct Nave { vida: i32, escudo: i32 }`. {programa}
+2. Se lee la línea 3, `fn main() {`
+   Línea 3, `fn main() {`. {programa}
+3. Se lee la línea 4, `let mut nave = Nave { vida: 3, escudo: 5 };`
+   Línea 4, `let mut nave = Nave { vida: 3, escudo: 5 };`. {programa}
+   Nace `nave`, de tipo `Nave`. {variable-1 variables}
+4. Se lee la línea 5, `let a = &mut nave.vida;`
+   Línea 5, `let a = &mut nave.vida;`. {programa variable-1}
+   Nace `a`, de tipo `&mut i32`. {variable-2 variables}
+   Empieza un préstamo exclusivo de `nave.vida`. Hasta que acabe, nadie más puede ni mirarlo. {prestamo-1 prestamos}
+5. Se lee la línea 6, `let b = &mut nave.escudo;`
+   Línea 6, `let b = &mut nave.escudo;`. {programa}
+   Nace `b`, de tipo `&mut i32`. {variable-3 variables}
+   Empieza un préstamo exclusivo de `nave.escudo`. No estorba al que empezó en la línea 5, que es de `nave.vida`, otro sitio de la memoria. {prestamo-2 prestamos}
+6. Se lee la línea 7, `*a -= 1;`
+   Línea 7, `*a -= 1;`. {programa}
+   Aquí acaba el préstamo de `nave.vida` que empezó en la línea 5, porque `a` no se vuelve a usar. {prestamo-1 prestamos}
+7. Se lee la línea 8, `*b -= 1;`
+   Línea 8, `*b -= 1;`. {programa variable-1}
+   Aquí acaba el préstamo de `nave.escudo` que empezó en la línea 6, porque `b` no se vuelve a usar. {prestamo-2 prestamos}
+8. Se lee la línea 9, `println!("{} {}", nave.vida, nave.escudo);`
+   Línea 9, `println!("{} {}", nave.vida, nave.escudo);`. {programa}
+   `nave.vida` se puede leer: el préstamo que lo impedía acabó en la línea 7.
+   `nave.escudo` se puede leer: el préstamo que lo impedía acabó en la línea 8.
+9. Se lee la línea 10, `}`
+   Línea 10, `}`. {programa}
+   Se cierra el bloque y mueren `nave`, `a` y `b`.
+   Se acaba el programa sin un solo error. `rustc` lo compila. {veredicto}
+
+1. Compila. Lo prestado es `nave.vida` y `nave.escudo`, que son sitios distintos de la memoria. Con dos elementos de un vector no se puede hacer así, porque `v[i]` presta el vector entero.
+
+# Tu propio programa
+
+## libre
+1. Se lee la línea 1, `struct Jugador { nombre: String, puntos: i32 }`
+   Línea 1, `struct Jugador { nombre: String, puntos: i32 }`. {programa}
+2. Se lee la línea 3, `fn mejor<'a>(a: &'a Jugador, b: &'a Jugador) -> &'a Jugador {`
+   Línea 3, `fn mejor<'a>(a: &'a Jugador, b: &'a Jugador) -> &'a Jugador {`. {programa}
+   Nace `a`, de tipo `&Jugador`. {variable-1 variables}
+   Nace `b`, de tipo `&Jugador`. {variable-2 variables}
+3. Se lee la línea 4, `if a.puntos > b.puntos {`
+   Línea 4, `if a.puntos > b.puntos {`. {programa}
+4. Se lee la línea 5, `return a;`
+   Línea 5, `return a;`. {programa}
+5. Se lee la línea 6, `}`
+   Línea 6, `}`. {programa}
+6. Se lee la línea 7, `b`
+   Línea 7, `b`. {programa}
+7. Se lee la línea 8, `}`
+   Línea 8, `}`. {programa variables variable-1 variable-2}
+   Se cierra el bloque y mueren `a` y `b`.
+8. Se lee la línea 10, `fn main() {`
+   Línea 10, `fn main() {`. {programa}
+9. Se lee la línea 11, `let mut ana = Jugador { nombre: String::from("Ana"), puntos: 7 };`
+   Línea 11, `let mut ana = Jugador { nombre: String::from("Ana"), puntos: 7 };`. {programa}
+   Nace `ana`, de tipo `Jugador`. {variable-3 variables}
+10. Se lee la línea 12, `let luis = Jugador { nombre: String::from("Luis"), puntos: 9 };`
+   Línea 12, `let luis = Jugador { nombre: String::from("Luis"), puntos: 9 };`. {programa}
+   Nace `luis`, de tipo `Jugador`. {variable-4 variables}
+11. Se lee la línea 13, `let gana = mejor(&ana, &luis);`
+   Línea 13, `let gana = mejor(&ana, &luis);`. {programa variable-3 variable-4}
+   Nace `gana`, de tipo `&Jugador`. {variable-5 variables}
+   Empieza un préstamo de `ana` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+   Empieza un préstamo de `luis` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-2 prestamos}
+12. Se lee la línea 14, `ana.puntos += 5;`
+   Línea 14, `ana.puntos += 5;`. {programa}
+   Error E0506, en la línea 14. Aquí se le da otro valor a `ana.puntos` mientras está prestado. El préstamo de la línea 13 señala al valor de antes, y `gana` lo usa hasta la línea 15. {fallo-1 veredicto}
+13. Se lee la línea 15, `println!("{}", gana.nombre);`
+   Línea 15, `println!("{}", gana.nombre);`. {programa variable-3 variable-4}
+   Aquí acaba el préstamo de `ana` que empezó en la línea 13, porque `gana` no se vuelve a usar. {prestamo-1 prestamos}
+   Aquí acaba el préstamo de `luis` que empezó en la línea 13, porque `gana` no se vuelve a usar. {prestamo-2 prestamos}
+14. Se lee la línea 16, `println!("{}", ana.nombre);`
+   Línea 16, `println!("{}", ana.nombre);`. {programa}
+15. Se lee la línea 17, `}`
+   Línea 17, `}`. {programa variables variable-1 variable-2}
+   Se cierra el bloque y mueren `ana`, `luis` y `gana`.
+   Se acaba el programa, y no compila: E0506 en la línea 14.
+
+## El lector arregla el vector que crece
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mut v = vec![1, 2];`
+   Línea 2, `let mut v = vec![1, 2];`. {programa}
+   Nace `v`, de tipo `Vec<i32>`. {variable-1 variables}
+3. Se lee la línea 3, `let r = &v[0];`
+   Línea 3, `let r = &v[0];`. {programa variable-1}
+   Nace `r`, de tipo `&i32`. {variable-2 variables}
+   Empieza un préstamo de `v` para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+4. Se lee la línea 4, `v.push(3);`
+   Línea 4, `v.push(3);`. {programa}
+   Error E0502, en la línea 4. Aquí se quiere cambiar `v` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y `r` lo usa hasta la línea 5. {fallo-1 veredicto}
+5. La línea 4 baja un puesto
+   Con este cambio, el programa compila. {programa prestamos veredicto linea-4 linea-5 prestamo-1 variable-1 fallo-1}
+6. La línea 4 baja un puesto
+   Con este cambio no compila: E0502 en la línea 4. {veredicto linea-4 linea-5 prestamo-1 fallo-1}
+7. La línea 1 sube un puesto
+   No hay ninguna línea 0.
+8. La línea 6 baja un puesto
+   No hay ninguna línea 7.
+9. Se vuelve a la primera línea
+   Se vuelve a leer desde la primera línea. {programa prestamos variables veredicto prestamo-1 variable-1 variable-2 fallo-1}
+10. Se vuelve a la primera línea
+   Se queda como estaba.
+11. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+12. La línea 3 pasa a ser `let r = &mut v[0];`
+   Con este cambio no compila: E0499 en la línea 4. {programa prestamos variables veredicto linea-3 prestamo-1 variable-1 variable-2 fallo-1}
+13. Los préstamos pasan a durar hasta su llave
+   Con este cambio no compila: E0499 en la línea 4. {prestamo-1}
+14. Los préstamos pasan a durar hasta su llave
+   Se queda como estaba.
+15. Los préstamos pasan a acabar en su último uso
+   Con este cambio no compila: E0499 en la línea 4. {prestamo-1}
+16. Se quita la línea 5
+   Con este cambio, el programa compila. {programa prestamos veredicto linea-5 linea-6 prestamo-1 fallo-1}
+17. Se quita la línea 12
+   No hay ninguna línea 12.
+18. No quedan líneas
+   El programa ya está leído entero.
+
+## Lo que la mesa no entiende
+1. Se lee la línea 1, `fn main() {`
+   La mesa no llega a comprobar el programa. En la línea 2, no se esperaba `|`. Eso no quiere decir que `rustc` lo rechace. {programa veredicto}
+2. No quedan líneas
+   El programa ya está leído entero.
+3. Se escribe otro programa
+   La mesa no llega a comprobar el programa. En la línea 2, hay que escribir de qué es este `Vec`, como en `let v: Vec<i32> = Vec::new();`. Eso no quiere decir que `rustc` lo rechace. {linea-2}
+4. Se escribe otro programa
+   La mesa no llega a comprobar el programa. En la línea 2, no hay ninguna variable que se llame `y`. Eso no quiere decir que `rustc` lo rechace. {linea-2}
+5. Se escribe otro programa
+   La mesa no llega a comprobar el programa. En la línea 2, hay un valor de tipo `i32` donde hace falta `bool`. Eso no quiere decir que `rustc` lo rechace. {linea-2}
+
+## Los errores que no salen en las escenas
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let x: i32;`
+   Línea 2, `let x: i32;`. {programa}
+   Nace `x`, todavía sin valor. {variable-1 variables}
+3. Se lee la línea 3, `println!("{}", x);`
+   Línea 3, `println!("{}", x);`. {programa}
+   Error E0381, en la línea 3. Hay un camino por el que se llega aquí sin haberle dado ningún valor a `x`. {fallo-1 veredicto}
+4. Se lee la línea 4, `let y = 1;`
+   Línea 4, `let y = 1;`. {programa}
+   Nace `y`, de tipo `i32`. {variable-2 variables}
+5. Se lee la línea 5, `y = 2;`
+   Línea 5, `y = 2;`. {programa}
+   Error E0384, en la línea 5. `y` ya tenía un valor y no se declaró con `mut`, así que no se le puede dar otro. {fallo-2 veredicto}
+6. Se lee la línea 6, `let s = String::from("a");`
+   Línea 6, `let s = String::from("a");`. {programa}
+   Nace `s`, de tipo `String`. {variable-3 variables}
+7. Se lee la línea 7, `s.push_str("b");`
+   Línea 7, `s.push_str("b");`. {programa}
+   Error E0596, en la línea 7. `s` no se puede prestar en exclusiva, porque no se puede cambiar. Para cambiarlo hace falta que la variable sea `mut` o llegar a él por una referencia `&mut`. {fallo-3 veredicto}
+8. Se lee la línea 8, `}`
+   Línea 8, `}`. {programa}
+   Se cierra el bloque y mueren `x`, `y` y `s`.
+   Se acaba el programa, y no compila: E0381 en la línea 3, E0384 en la línea 5 y E0596 en la línea 7.
+9. Se escribe otro programa
+   Con este cambio no compila: E0596 en la línea 2 y E0507 en la línea 3. {programa variables veredicto linea-1 linea-2 linea-3 linea-4 linea-5 linea-6 linea-7 linea-8 variable-1 variable-2 variable-3 fallo-1 fallo-2 fallo-3}
+10. No quedan líneas
+   El programa ya está leído entero.
+11. No quedan líneas
+   El programa ya está leído entero.
+12. No quedan líneas
+   El programa ya está leído entero.
+13. No quedan líneas
+   El programa ya está leído entero.
+14. Se vuelve a la primera línea
+   Se vuelve a leer desde la primera línea. {programa variables veredicto variable-1 fallo-1 fallo-2}
+15. Se lee la línea 1, `fn f(a: &String) -> String {`
+   Línea 1, `fn f(a: &String) -> String {`. {programa}
+   Nace `a`, de tipo `&String`. {variable-1 variables}
+16. Se lee la línea 2, `a.push_str("b");`
+   Línea 2, `a.push_str("b");`. {programa}
+   Error E0596, en la línea 2. `*a` no se puede prestar en exclusiva, porque no se puede cambiar. Para cambiarlo hace falta que la variable sea `mut` o llegar a él por una referencia `&mut`. {fallo-1 veredicto}
+17. Se lee la línea 3, `*a`
+   Línea 3, `*a`. {programa}
+   Error E0507, en la línea 3. `*a` no es de quien quiere llevárselo. Si se moviera, a su dueño le quedaría un hueco sin que él lo supiera. {fallo-2 veredicto}
+18. Se lee la línea 4, `}`
+   Línea 4, `}`. {programa}
+   Se cierra el bloque y muere `a`.
+   Se acaba el programa, y no compila: E0596 en la línea 2 y E0507 en la línea 3.
+19. Se escribe otro programa
+   Con este cambio no compila: E0621 en la línea 2. {programa variables veredicto linea-1 linea-2 linea-3 linea-4 variable-1 variable-2 fallo-1 fallo-2}
+20. Se vuelve a la primera línea
+   Se vuelve a leer desde la primera línea. {programa variables veredicto variable-1 variable-2 fallo-1}
+21. Se lee la línea 1, `fn f<'a>(a: &'a i32, b: &i32) -> &'a i32 {`
+   Línea 1, `fn f<'a>(a: &'a i32, b: &i32) -> &'a i32 {`. {programa}
+   Nace `a`, de tipo `&i32`. {variable-1 variables}
+   Nace `b`, de tipo `&i32`. {variable-2 variables}
+22. Se lee la línea 2, `b`
+   Línea 2, `b`. {programa}
+   Error E0621, en la línea 2. A una de las dos referencias la firma no le pone nombre al tiempo de vida, así que nadie ha prometido que vaya a durar tanto como la otra. {fallo-1 veredicto}
+23. Se lee la línea 3, `}`
+   Línea 3, `}`. {programa}
+   Se cierra el bloque y mueren `a` y `b`.
+   Se acaba el programa, y no compila: E0621 en la línea 2.
+24. Se escribe otro programa
+   Con este cambio no compila: E0521 en la línea 3. {programa variables veredicto linea-1 linea-2 linea-3 linea-4 variable-1 variable-2 fallo-1}
+25. Se vuelve a la primera línea
+   Se vuelve a leer desde la primera línea. {programa variables veredicto variable-1 variable-2 fallo-1}
+26. Se lee la línea 1, `fn g(x: &'static i32) {}`
+   Línea 1, `fn g(x: &'static i32) {}`. {programa}
+   Nace `x`, de tipo `&i32`. {variable-1 variables}
+   Se cierra el bloque y muere `x`.
+27. Se lee la línea 2, `fn f(x: &i32) {`
+   Línea 2, `fn f(x: &i32) {`. {programa}
+   Nace `x`, de tipo `&i32`. {variable-2 variables}
+28. Se lee la línea 3, `g(x);`
+   Línea 3, `g(x);`. {programa}
+   Error E0521, en la línea 3. La función a la que se llama pide una referencia que dure todo el programa, y la que se le da solo vale lo que diga quien llame a esta. {fallo-1 veredicto}
+29. Se lee la línea 4, `}`
+   Línea 4, `}`. {programa variables variable-1}
+   Se cierra el bloque y muere `x`.
+   Se acaba el programa, y no compila: E0521 en la línea 3.
+30. Se escribe otro programa
+   Con este cambio no compila: error sin código en la línea 2. {programa variables veredicto linea-1 linea-2 linea-3 linea-4 variable-1 variable-2 fallo-1}
+31. Se vuelve a la primera línea
+   Se vuelve a leer desde la primera línea. {programa variables veredicto variable-1 variable-2 fallo-1}
+32. Se lee la línea 1, `fn f<'a, 'b>(a: &'a i32, b: &'b i32) -> &'a i32 {`
+   Línea 1, `fn f<'a, 'b>(a: &'a i32, b: &'b i32) -> &'a i32 {`. {programa}
+   Nace `a`, de tipo `&i32`. {variable-1 variables}
+   Nace `b`, de tipo `&i32`. {variable-2 variables}
+33. Se lee la línea 2, `b`
+   Línea 2, `b`. {programa}
+   Error sin código, en la línea 2. La firma no dice que una referencia vaya a durar tanto como la otra, y aquí hace falta. {fallo-1 veredicto}
+34. Se lee la línea 3, `}`
+   Línea 3, `}`. {programa}
+   Se cierra el bloque y mueren `a` y `b`.
+   Se acaba el programa, y no compila: error sin código en la línea 2.
+35. Se escribe otro programa
+   Con este cambio no compila: E0261 en la línea 1. {programa variables veredicto linea-1 linea-2 linea-3 variable-1 variable-2 fallo-1}
+36. Se vuelve a la primera línea
+   Se vuelve a leer desde la primera línea. {programa veredicto fallo-1}
+37. Se lee la línea 1, `fn f(a: &'b i32) {}`
+   Línea 1, `fn f(a: &'b i32) {}`. {programa}
+   Error E0261, en la línea 1. Se usa un tiempo de vida que no se ha declarado entre `<` y `>`. {fallo-1 veredicto}
+   Se acaba el programa, y no compila: E0261 en la línea 1.
+
+## Un préstamo que estorba de cada manera
+1. Se lee la línea 1, `fn main() {`
+   Línea 1, `fn main() {`. {programa}
+2. Se lee la línea 2, `let mut s = String::from("a");`
+   Línea 2, `let mut s = String::from("a");`. {programa}
+   Nace `s`, de tipo `String`. {variable-1 variables}
+3. Se lee la línea 3, `let r = &mut s;`
+   Línea 3, `let r = &mut s;`. {programa variable-1}
+   Nace `r`, de tipo `&mut String`. {variable-2 variables}
+   Empieza un préstamo exclusivo de `s`. Hasta que acabe, nadie más puede ni mirarlo. {prestamo-1 prestamos}
+4. Se lee la línea 4, `let q = &mut s;`
+   Línea 4, `let q = &mut s;`. {programa}
+   Nace `q`, de tipo `&mut String`. {variable-3 variables}
+   Error E0499, en la línea 4. Aquí se presta `s` en exclusiva, y ya lo estaba. El préstamo de la línea 3 también es exclusivo, y `r` lo usa hasta la línea 8. {fallo-1 veredicto}
+5. Se lee la línea 5, `println!("{}", s.len());`
+   Línea 5, `println!("{}", s.len());`. {programa}
+   Error E0502, en la línea 5. Aquí se quiere leer `s`, que está prestado en exclusiva. El préstamo de la línea 3 puede estar cambiándolo, y `r` lo usa hasta la línea 8. {fallo-2 veredicto}
+6. Se lee la línea 6, `s = String::from("b");`
+   Línea 6, `s = String::from("b");`. {programa}
+   Error E0506, en la línea 6. Aquí se le da otro valor a `s` mientras está prestado. El préstamo de la línea 3 señala al valor de antes, y `r` lo usa hasta la línea 8. {fallo-3 veredicto}
+7. Se lee la línea 7, `drop(s);`
+   Línea 7, `drop(s);`. {programa}
+   El valor de `s` se va a otro sitio, y la variable se queda vacía. {variable-1}
+8. Se lee la línea 8, `r.push_str("c");`
+   Línea 8, `r.push_str("c");`. {programa variable-1}
+   Aquí acaba el préstamo de `s` que empezó en la línea 3, porque `r` no se vuelve a usar. {prestamo-1 prestamos}
+9. Se lee la línea 9, `let mut n = 1;`
+   Línea 9, `let mut n = 1;`. {programa}
+   Nace `n`, de tipo `i32`. {variable-4 variables}
+10. Se lee la línea 10, `let m = &mut n;`
+   Línea 10, `let m = &mut n;`. {programa variable-4}
+   Nace `m`, de tipo `&mut i32`. {variable-5 variables}
+   Empieza un préstamo exclusivo de `n`. Hasta que acabe, nadie más puede ni mirarlo. {prestamo-2 prestamos}
+11. Se lee la línea 11, `let k = n;`
+   Línea 11, `let k = n;`. {programa}
+   Nace `k`, de tipo `i32`. {variable-6 variables}
+   Error E0503, en la línea 11. Aquí se lee `n`, que está prestado en exclusiva. El préstamo de la línea 10 puede estar cambiándolo, y `m` lo usa hasta la línea 12. {fallo-4 veredicto}
+12. Se lee la línea 12, `*m = k;`
+   Línea 12, `*m = k;`. {programa variable-4}
+   Aquí acaba el préstamo de `n` que empezó en la línea 10, porque `m` no se vuelve a usar. {prestamo-2 prestamos}
+13. Se lee la línea 13, `}`
+   Línea 13, `}`. {programa}
+   Se cierra el bloque y mueren `s`, `r`, `q`, `n`, `m` y `k`. `s` ya estaba vacía, y ahí no hay nada que destruir.
+   Se acaba el programa, y no compila: E0499 en la línea 4, E0502 en la línea 5, E0506 en la línea 6 y E0503 en la línea 11.
+
+## Un temporal, un campo y dos variables con el mismo nombre
+1. Se lee la línea 1, `struct Nave { nombre: String, vida: i32 }`
+   Línea 1, `struct Nave { nombre: String, vida: i32 }`. {programa}
+2. Se lee la línea 2, `fn main() {`
+   Línea 2, `fn main() {`. {programa}
+3. Se lee la línea 3, `let r = &vec![1, 2];`
+   Línea 3, `let r = &vec![1, 2];`. {programa}
+   Nace `r`, de tipo `&Vec<i32>`. {variable-1 variables}
+4. Se lee la línea 4, `let n = Nave { nombre: String::from("a"), vida: 3 };`
+   Línea 4, `let n = Nave { nombre: String::from("a"), vida: 3 };`. {programa}
+   Nace `n`, de tipo `Nave`. {variable-2 variables}
+5. Se lee la línea 5, `let s = n.nombre;`
+   Línea 5, `let s = n.nombre;`. {programa}
+   Nace `s`, de tipo `String`. {variable-3 variables}
+   Un trozo de `n` se va a otro sitio. Entera ya no se puede usar. {variable-2}
+6. Se lee la línea 6, `println!("{}", n.vida);`
+   Línea 6, `println!("{}", n.vida);`. {programa}
+7. Se lee la línea 7, `let n = s;`
+   Línea 7, `let n = s;`. {programa}
+   Nace `n`, de tipo `String`. {variable-4 variables}
+   El valor de `s` se va a otro sitio, y la variable se queda vacía. {variable-3}
+8. Se lee la línea 8, `let t;`
+   Línea 8, `let t;`. {programa}
+   Nace `t`, todavía sin valor. {variable-5 variables}
+9. Se lee la línea 9, `t = primero(&vec![3, 4]);`
+   Línea 9, `t = primero(&vec![3, 4]);`. {programa variable-5}
+   Empieza un préstamo de un valor sin nombre para leer. Hasta que acabe, nadie lo puede cambiar. {prestamo-1 prestamos}
+   Error E0716, en la línea 9. Lo que se presta aquí es un valor que nadie guarda, y muere al acabar la línea 9. El préstamo sigue haciendo falta: `t` lo usa hasta la línea 10. {fallo-1 veredicto}
+10. Se lee la línea 10, `println!("{} {} {}", r[0], n, t);`
+   Línea 10, `println!("{} {} {}", r[0], n, t);`. {programa}
+   Aquí acaba el préstamo de un valor sin nombre que empezó en la línea 9, porque `t` no se vuelve a usar. {prestamo-1 prestamos}
+11. Se lee la línea 11, `}`
+   Línea 11, `}`. {programa variables prestamo-1 variable-1 variable-2 variable-3 variable-4 variable-5}
+   Se cierra el bloque y mueren `r`, `n`, `s`, `n` y `t`. `s` ya estaba vacía, y ahí no hay nada que destruir.
+12. Se lee la línea 13, `fn primero(v: &Vec<i32>) -> &i32 {`
+   Línea 13, `fn primero(v: &Vec<i32>) -> &i32 {`. {programa}
+   Nace `v`, de tipo `&Vec<i32>`. {variable-6 variables}
+13. Se lee la línea 14, `&v[0]`
+   Línea 14, `&v[0]`. {programa}
+14. Se lee la línea 15, `}`
+   Línea 15, `}`. {programa variables prestamo-1 variable-1 variable-2 variable-3 variable-4 variable-5}
+   Se cierra el bloque y muere `v`.
+   Se acaba el programa, y no compila: E0716 en la línea 9.
+
+# Piezas
+
+El programa: 0 de 8 líneas leídas. Se lee de arriba abajo. Cada préstamo acaba en el último uso de quien lo lleva. [programa, en la mesa]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7, linea-8
+Línea 1: `fn main() {`. Todavía no se ha leído. [linea-1, en programa]
+Los préstamos: ninguno. Cada uno es una banda junto a las líneas en las que todavía puede hacer falta. [prestamos, en la mesa]
+Las variables: ninguna. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+Lo que dice `rustc`: sin acabar de leer. Hasta aquí no hay ningún error. [veredicto, en la mesa]
+Línea 1: `fn main() {`. Ningún préstamo pasa por aquí. [linea-1, en programa]
+Línea 3: `let ana = &nota;`. Por aquí pasa el préstamo de `nota` que empieza en la línea 3. [linea-3, en programa]
+Línea 4: `let luis = &nota;`. Por aquí pasan el préstamo de `nota` que empieza en la línea 3 y el préstamo de `nota` que empieza en la línea 4. [linea-4, en programa]
+Los préstamos: 2, 2 en vigor. Cada uno es una banda junto a las líneas en las que todavía puede hacer falta. [prestamos, en la mesa]
+prestamos se compone de prestamo-1, prestamo-2
+Préstamo de `nota` en la línea 3: compartido, en vigor desde la línea 3. Quien lo tiene solo puede leer, y puede haber otros leyendo a la vez. Lo lleva `ana`. Todavía no se ha llegado a su último uso. [prestamo-1, en prestamos]
+prestamo-1 apunta variable-1: Mientras dure, esa variable se puede leer y nadie la puede cambiar.
+prestamo-1 necesita variable-2: Dura mientras quede algún uso de esa variable por delante.
+Las variables: `nota`, `ana` y `luis`. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+variables se compone de variable-1, variable-2, variable-3
+`nota`: llena, prestada para leer. Tiene un valor y es su dueña. Es `mut`: se puede cambiar. [variable-1, en variables]
+variable-1, Tipo: `String` (norma)
+`ana`: llena. Guarda una referencia: sabe dónde está el valor, y el valor es de otro. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-2, en variables]
+Préstamo de `nota` en la línea 3: compartido, líneas 3 a 5. Quien lo tiene solo puede leer, y puede haber otros leyendo a la vez. Lo lleva `ana`. Acaba en la línea 5, que es la última en la que hace falta. [prestamo-1, en prestamos]
+`nota`: llena. Tiene un valor y es su dueña. Es `mut`: se puede cambiar. [variable-1, en variables]
+Lo que dice `rustc`: compila. Ningún préstamo estorba a otro y nadie usa lo que ya no tiene. [veredicto, en la mesa]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6
+prestamos se compone de prestamo-1
+Las variables: `balas` y `primera`. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+variables se compone de variable-1, variable-2
+Lo que dice `rustc`: no compila: E0502. `rustc` se niega a compilarlo, y el programa no llega a ejecutarse nunca. [veredicto, en la mesa]
+veredicto se compone de fallo-1
+Error de la línea 4: E0502. Aquí se quiere cambiar `balas` mientras alguien lo lee. El préstamo de la línea 3 es para leer, y `primera` lo usa hasta la línea 5. [fallo-1, en veredicto]
+fallo-1 describe linea-4: Es la línea que señala `rustc`.
+fallo-1 compite prestamo-1: Es el préstamo con el que choca.
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7
+`puntos`: llena, prestada para leer. Tiene un valor y es su dueña. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-2, en variables]
+Las variables: `mayor`. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+variables se compone de variable-1
+Error de la línea 5: E0597. `puntos` muere en la línea 6, donde se cierra su bloque, y su préstamo de la línea 5 sigue haciendo falta: `mayor` lo usa hasta la línea 7. [fallo-1, en veredicto]
+Línea 5: en blanco. Todavía no se ha leído. [linea-5, en programa]
+`texto`: llena. Tiene un valor y es su dueña. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-1, en variables]
+Préstamo de `texto` en la línea 3: compartido, en vigor desde la línea 3. Quien lo tiene solo puede leer, y puede haber otros leyendo a la vez. La firma de la función pide que dure más que ella. [prestamo-1, en prestamos]
+Préstamo de `texto` en la línea 3: compartido, desde la línea 3 y más allá de la función. Quien lo tiene solo puede leer, y puede haber otros leyendo a la vez. La firma de la función pide que dure más que ella. [prestamo-1, en prestamos]
+Error de la línea 3: E0515. La función devuelve una referencia a `texto`, y `texto` muere al salir de ella. [fallo-1, en veredicto]
+Línea 5: en blanco. Ningún préstamo pasa por aquí. [linea-5, en programa]
+Error de la línea 1: E0106. Falta decir de dónde sale la referencia, porque hay más de un sitio posible o no hay ninguno. Se dice con un tiempo de vida, como `'a`. [fallo-1, en veredicto]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7, linea-8, linea-9
+`carta`: movida. Su valor se ha ido a otro sitio, o puede haberse ido. Hasta que reciba otro, no se puede usar. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-2, en variables]
+Error de la línea 8: E0382. El valor de `carta` se fue en la línea 7. Desde entonces no hay nada que usar. [fallo-1, en veredicto]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7, linea-8, linea-9, linea-10, linea-11, linea-12
+linea-8 precede linea-12: Según la condición, se salta hasta ahí.
+linea-10 precede linea-8: Aquí se da la vuelta: el programa puede volver a esa línea.
+`aviso` de la línea 6: llena. Tiene un valor y es su dueña. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-2, en variables]
+`aviso` de la línea 6: movida. Su valor se ha ido a otro sitio, o puede haberse ido. Hasta que reciba otro, no se puede usar. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-2, en variables]
+Error de la línea 9: E0382. `aviso` se mueve aquí, y si el programa vuelve a pasar por esta línea ya no tendrá nada dentro. [fallo-1, en veredicto]
+`v` de la línea 6: llena. Tiene un valor y es su dueña. Es `mut`: se puede cambiar. [variable-3, en variables]
+Préstamo de `v` en la línea 7: reservado y luego exclusivo, solo en la línea 7. Mientras se preparan los argumentos solo está reservado, y lo prestado se puede leer. Al entrar en la función pasa a ser exclusivo. [prestamo-1, en prestamos]
+prestamo-1 apunta variable-3: Mientras dure, a esa variable solo se llega por este préstamo.
+`v` de la línea 1: llena. Guarda una referencia: sabe dónde está el valor, y el valor es de otro. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-1, en variables]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7, linea-8, linea-9, linea-10
+Préstamo de `nave.vida` en la línea 5: exclusivo, en vigor desde la línea 5. Quien lo tiene puede cambiar lo prestado, y por eso no puede mirarlo nadie más. Lo lleva `a`. Todavía no se ha llegado a su último uso. [prestamo-1, en prestamos]
+`nave`: llena, prestada en exclusiva. Tiene un valor y es su dueña. Es `mut`: se puede cambiar. [variable-1, en variables]
+Préstamo de `nave.vida` en la línea 5: exclusivo, líneas 5 a 7. Quien lo tiene puede cambiar lo prestado, y por eso no puede mirarlo nadie más. Lo lleva `a`. Acaba en la línea 7, que es la última en la que hace falta. [prestamo-1, en prestamos]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7, linea-8, linea-9, linea-10, linea-11, linea-12, linea-13, linea-14, linea-15, linea-16, linea-17
+Error de la línea 14: E0506. Aquí se le da otro valor a `ana.puntos` mientras está prestado. El préstamo de la línea 13 señala al valor de antes, y `gana` lo usa hasta la línea 15. [fallo-1, en veredicto]
+Las variables: `a`, `b`, `ana`, `luis` y `gana`. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+variables se compone de variable-1, variable-2, variable-3, variable-4, variable-5
+Error de la línea 4: E0499. Aquí se presta `v` en exclusiva, y ya lo estaba. El préstamo de la línea 3 también es exclusivo, y `r` lo usa hasta la línea 5. [fallo-1, en veredicto]
+El programa: 6 de 6 líneas leídas. Se lee de arriba abajo, con las reglas de antes de 2018: cada préstamo dura hasta la llave de quien lo lleva. [programa, en la mesa]
+Préstamo de `v` en la línea 3: exclusivo, líneas 3 a 6. Quien lo tiene puede cambiar lo prestado, y por eso no puede mirarlo nadie más. Lo lleva `r`. Acaba en la línea 6, que es donde se cierra su bloque. [prestamo-1, en prestamos]
+prestamo-1 necesita variable-2: Dura hasta que se cierre el bloque de esa variable.
+Error de la línea 4: E0499. Aquí se presta `v` en exclusiva, y ya lo estaba. El préstamo de la línea 3 también es exclusivo, y no acaba hasta la llave de la línea 6. [fallo-1, en veredicto]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5
+programa se compone de linea-1, linea-2, linea-3
+Lo que dice `rustc`: no se entiende. En la línea 2, no se esperaba `|`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
+Lo que dice `rustc`: no se entiende. En la línea 2, hay que escribir de qué es este `Vec`, como en `let v: Vec<i32> = Vec::new();`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
+Lo que dice `rustc`: no se entiende. En la línea 2, no hay ninguna variable que se llame `y`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
+Lo que dice `rustc`: no se entiende. En la línea 2, hay un valor de tipo `i32` donde hace falta `bool`. La mesa solo conoce un trozo de Rust, y de lo demás no dice nada. [veredicto, en la mesa]
+`x`: vacía. Todavía no se le ha dado ningún valor. Leerla ahora sería un error. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-1, en variables]
+Error de la línea 3: E0381. Hay un camino por el que se llega aquí sin haberle dado ningún valor a `x`. [fallo-1, en veredicto]
+Las variables: `x` e `y`. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+Lo que dice `rustc`: no compila: E0381 y E0384. `rustc` se niega a compilarlo, y el programa no llega a ejecutarse nunca. [veredicto, en la mesa]
+veredicto se compone de fallo-1, fallo-2
+Error de la línea 5: E0384. `y` ya tenía un valor y no se declaró con `mut`, así que no se le puede dar otro. [fallo-2, en veredicto]
+Lo que dice `rustc`: no compila: E0381, E0384 y E0596. `rustc` se niega a compilarlo, y el programa no llega a ejecutarse nunca. [veredicto, en la mesa]
+veredicto se compone de fallo-1, fallo-2, fallo-3
+Error de la línea 7: E0596. `s` no se puede prestar en exclusiva, porque no se puede cambiar. Para cambiarlo hace falta que la variable sea `mut` o llegar a él por una referencia `&mut`. [fallo-3, en veredicto]
+programa se compone de linea-1, linea-2, linea-3, linea-4
+Error de la línea 3: E0507. `*a` no es de quien quiere llevárselo. Si se moviera, a su dueño le quedaría un hueco sin que él lo supiera. [fallo-2, en veredicto]
+Error de la línea 2: E0621. A una de las dos referencias la firma no le pone nombre al tiempo de vida, así que nadie ha prometido que vaya a durar tanto como la otra. [fallo-1, en veredicto]
+Error de la línea 3: E0521. La función a la que se llama pide una referencia que dure todo el programa, y la que se le da solo vale lo que diga quien llame a esta. [fallo-1, en veredicto]
+Lo que dice `rustc`: no compila: error sin código. `rustc` se niega a compilarlo, y el programa no llega a ejecutarse nunca. [veredicto, en la mesa]
+Error de la línea 2: error sin código. La firma no dice que una referencia vaya a durar tanto como la otra, y aquí hace falta. [fallo-1, en veredicto]
+El programa: 1 de 1 línea leída. Se lee de arriba abajo. Cada préstamo acaba en el último uso de quien lo lleva. [programa, en la mesa]
+programa se compone de linea-1
+Error de la línea 1: E0261. Se usa un tiempo de vida que no se ha declarado entre `<` y `>`. [fallo-1, en veredicto]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7, linea-8, linea-9, linea-10, linea-11, linea-12, linea-13
+Error de la línea 5: E0502. Aquí se quiere leer `s`, que está prestado en exclusiva. El préstamo de la línea 3 puede estar cambiándolo, y `r` lo usa hasta la línea 8. [fallo-2, en veredicto]
+`s`: movida, prestada en exclusiva. Su valor se ha ido a otro sitio, o puede haberse ido. Hasta que reciba otro, no se puede usar. Es `mut`: se puede cambiar. [variable-1, en variables]
+`s`: movida. Su valor se ha ido a otro sitio, o puede haberse ido. Hasta que reciba otro, no se puede usar. Es `mut`: se puede cambiar. [variable-1, en variables]
+Las variables: `s`, `r`, `q` y `n`. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+variables se compone de variable-1, variable-2, variable-3, variable-4
+Las variables: `s`, `r`, `q`, `n`, `m` y `k`. Las que existen en este punto del programa, cada una con lo que le ha pasado. [variables, en la mesa]
+variables se compone de variable-1, variable-2, variable-3, variable-4, variable-5, variable-6
+Lo que dice `rustc`: no compila: E0499, E0502, E0506 y E0503. `rustc` se niega a compilarlo, y el programa no llega a ejecutarse nunca. [veredicto, en la mesa]
+veredicto se compone de fallo-1, fallo-2, fallo-3, fallo-4
+Error de la línea 11: E0503. Aquí se lee `n`, que está prestado en exclusiva. El préstamo de la línea 10 puede estar cambiándolo, y `m` lo usa hasta la línea 12. [fallo-4, en veredicto]
+programa se compone de linea-1, linea-2, linea-3, linea-4, linea-5, linea-6, linea-7, linea-8, linea-9, linea-10, linea-11, linea-12, linea-13, linea-14, linea-15
+`n` de la línea 4: a medias. Se ha movido un trozo suyo. Lo demás se puede usar, y ella entera no. No es `mut`: no se puede cambiar una vez que tiene valor. [variable-2, en variables]
+Línea 9: `t = primero(&vec![3, 4]);`. Por aquí pasa el préstamo de un valor sin nombre que empieza en la línea 9. [linea-9, en programa]
+Préstamo de un valor sin nombre en la línea 9: compartido, en vigor desde la línea 9. Quien lo tiene solo puede leer, y puede haber otros leyendo a la vez. Lo lleva `t`. Todavía no se ha llegado a su último uso. [prestamo-1, en prestamos]
+Error de la línea 9: E0716. Lo que se presta aquí es un valor que nadie guarda, y muere al acabar la línea 9. El préstamo sigue haciendo falta: `t` lo usa hasta la línea 10. [fallo-1, en veredicto]
+Préstamo de un valor sin nombre en la línea 9: compartido, líneas 9 a 10. Quien lo tiene solo puede leer, y puede haber otros leyendo a la vez. Lo lleva `t`. Acaba en la línea 10, que es la última en la que hace falta. [prestamo-1, en prestamos]

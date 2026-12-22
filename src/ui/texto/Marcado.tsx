@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import { sinPartirCifras } from '#dominio/texto/cifras.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
 
 interface Props {
@@ -29,7 +30,8 @@ export function Marcado({ texto, nombrar = sinNombre, abre = false }: Props) {
   const { fragmentos, errores } = analizarMarcado(texto);
   if (errores.length > 0) throw new Error(`${errores.join('. ')}. El texto es: ${texto}`);
   return fragmentos.map((fragmento, lugar) => {
-    if (fragmento.clase === 'texto') return <Fragment key={lugar}>{fragmento.texto}</Fragment>;
+    if (fragmento.clase === 'texto')
+      return <Fragment key={lugar}>{sinPartirCifras(fragmento.texto)}</Fragment>;
     if (fragmento.clase === 'termino') {
       const elemento = `termino:${fragmento.id}` as const;
       return (
@@ -46,6 +48,7 @@ export function Marcado({ texto, nombrar = sinNombre, abre = false }: Props) {
       );
     }
     const Etiqueta = ETIQUETAS[fragmento.clase];
-    return <Etiqueta key={lugar}>{fragmento.texto}</Etiqueta>;
+    const dentro = fragmento.clase === 'codigo' ? fragmento.texto : sinPartirCifras(fragmento.texto);
+    return <Etiqueta key={lugar}>{dentro}</Etiqueta>;
   });
 }

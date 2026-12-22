@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/copias",
+  "huella": "82d8d2aed4e73312679c5eb06731e891474542273838c3466fbbd88ceb50fb52",
+  "huellas": {
+    "manifiesto": "24421ff510bf53acd45ae74c4312a59650b8ef8f205b4e37c484dac6d257ba74",
+    "archivos": [
+      {
+        "nombre": "copias.c",
+        "huella": "c0f84107fe712679fbed6876c430c75d3b381fa1f14a4c2effb870e649526107"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:53:17.621Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra copias.c -o copias && ./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "+ 1      1000000 mudanzas, 499999500000 copias\n+ 1000      1000 mudanzas,    499500000 copias\nx 1,5         33 mudanzas,      2099686 copias\nx 2           20 mudanzas,      1048555 copias\n",
+      "errores": ""
+    }
+  ]
+}

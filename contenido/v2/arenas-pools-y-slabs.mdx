@@ -1,0 +1,712 @@
+La simulación de partículas ya se mueve, y ahora quieres que las partículas choquen. Comparar cada una con todas las demás llevaría demasiado, porque con un millón salen medio billón de parejas. Lo habitual es repartirlas en cada fotograma por las celdas de una cuadrícula y mirar solo las que han caído juntas.
+
+Cada celda es una lista enlazada, y apuntar en ella una partícula cuesta un nodo de 16 bytes con el número de la partícula y el puntero al siguiente. Los nodos salen de `malloc`. Al acabar el fotograma las partículas ya se han movido, la cuadrícula no vale para nada y hay que liberarlos todos antes de empezar con la siguiente.
+
+<Codigo ejemplo="arenas-pools-y-slabs/fotograma" archivo="fotograma.c" region="con-malloc" />
+
+`celda` es un array de 1024 punteros, uno por lista, y `apuntar` pone el nodo el primero en la lista que le toca. Para repartir las partículas sin tener que simularlas, el programa se inventa la celda de cada una con una multiplicación y un resto. Lo que vamos a medir es la memoria.
+
+Un programa que dibuja sesenta fotogramas por segundo dispone de 16,7 ms para cada uno, y ahí tienen que caber el movimiento, los choques y el dibujo.
+
+<Predice
+  id="un-fotograma"
+  pregunta="Con un millón de partículas, ¿cuánto tardan `llenar_con_malloc` y `vaciar_con_free` juntas en cada fotograma?"
+>
+  <Opcion>Alrededor de 1 ms</Opcion>
+  <Opcion>Unos 8 ms, la mitad del tiempo que hay</Opcion>
+  <Opcion correcta>Unos 50 ms, lo que duran tres fotogramas</Opcion>
+  <Opcion>Medio segundo</Opcion>
+  <Respuesta>
+
+<Epi c="observacion">En nuestro Ryzen 9 8945HS con glibc 2.43 tardaron 53 ms.</Epi> Pedir cada nodo costó 15 ns y liberarlo, 38. Son cantidades diminutas, pero hay un millón de cada una, y el tiempo del fotograma se ha gastado tres veces sin mover todavía ninguna partícula.
+
+  </Respuesta>
+</Predice>
+
+Fíjate en el trabajo que hace `vaciar_con_free`. Recorre las 1024 listas y entrega un millón de direcciones, de una en una, a un asignador que con cada una averigua cuánto medía el bloque y en qué lista de huecos hay que ponerlo. Tú sabías desde el principio que al acabar el fotograma no iba a quedar ninguno.
+
+## Lo que malloc no puede saber
+
+<Desarrolla tema="lo-que-malloc-no-sabe" />
+
+La llamada `malloc(16)` solo lleva un número. Con él, el mismo asignador tiene que servir a un compilador, a un navegador y a tu simulación, y no se entera de cuánto va a vivir el bloque, ni de si detrás vienen otros mil iguales, ni de en qué orden se irán. Como puede pasar cualquier cosa, se prepara para todo. Ya viste el precio en <C id="asignador-por-dentro">Un asignador por dentro</C>, con su cabecera delante de cada bloque, sus listas de huecos por tamaños y sus vecinos que se parten y se fusionan.
+
+Cada cosa que tú sabes de tus objetos deja sin sentido una parte de ese trabajo.
+
+<Comparativa titulo="Qué trabajo sobra según lo que sepas">
+
+| Lo que sabes de los objetos | Lo que ya no hace falta | Asignador que lo aprovecha |
+| --- | --- | --- |
+| Mueren todos a la vez | Liberarlos uno a uno y recordar cuánto mide cada uno | Arena |
+| El último que se pide es el primero que se libera | Buscar hueco y fusionar vecinos | Asignador en pila |
+| Miden todos lo mismo | Elegir hueco, partirlo y guardar su tamaño | Pool |
+| Miden lo mismo y cuesta dejarlos listos para el primer uso | Prepararlos otra vez en cada petición | Slab |
+| Miden una potencia de dos, porque los redondeas tú | Anotar en cada bloque dónde están sus vecinos | Sistema buddy |
+
+</Comparativa>
+
+Los nombres los iremos poniendo según hagan falta. De cada uno habrá que preguntarse también qué pasa el día que lo que creías saber deja de ser verdad, porque ninguno de los cinco lo comprueba por su cuenta.
+
+## Pedir es avanzar un puntero
+
+<Desarrolla tema="arena" />
+
+David Hanson tenía en 1988 el problema de tu cuadrícula dentro de un compilador de C recién terminado, `lcc`. Por cada función que compilaba, `lcc` creaba las entradas de sus variables locales en la tabla de símbolos y los nodos de sus árboles, y lo soltaba todo al terminar con ella. Hanson ponía otro ejemplo, el de una ventana, que se lleva consigo al cerrarse todos sus botones y sus barras de desplazamiento <F id="04-paper-1988-hanson-arena-1990" en="p. 1" />. Lo que propuso fue <Hito id="ms-1988-hanson-arenas">agrupar los objetos por su vida</Hito> en vez de por su tamaño, que era lo que hacía *quick fit*, la técnica rápida de entonces, con una lista de huecos para cada número de bytes.
+
+Se pide de una vez un trozo grande de memoria. Un puntero, `avail`, señala el primer byte que nadie ha usado, y otro, `limit`, dónde se acaba el trozo. Quien necesita `k` bytes se queda con la dirección que hay en `avail`, y `avail` avanza `k`. Este es el código de Hanson. Toca cada parte y mira con qué se relaciona.
+
+<Diseccion id="dis-peticion-de-hanson" />
+
+A un trozo de memoria que se reparte así, avanzando, y que se libera entero de una vez lo llamamos <Define id="arena">arena</Define>. No lleva cabeceras, porque nadie va a preguntarle cuánto medía un objeto, ni lista de huecos, porque lo entregado no se puede soltar por partes. Para liberarlo todo se lleva `avail` al principio. Cuesta lo mismo con un objeto que con un millón.
+
+Hanson contó instrucciones en el código que `lcc` generaba para un VAX, y con su arena salían unas 8 por petición y casi nada por liberar. *Quick fit* necesitaba al menos 15 entre pedir y liberar, y una búsqueda del primer hueco que sirva, 57 <F id="04-paper-1988-hanson-arena-1990" en="pp. 5 y 6" />. Mira lo que sale hoy de GCC al compilar su fragmento para una petición de 48 bytes, con los nombres traducidos.
+
+<Salida ejemplo="arenas-pools-y-slabs/instrucciones" paso="gcc" />
+
+El `endbr64` del principio es una marca de seguridad que Ubuntu añade al empezar cada función. Después vienen dos lecturas (la dirección de la arena y el valor de `disponible`), la suma de `0x30`, que es 48, la escritura del valor nuevo, la comparación con `limite` y el salto `jb`, que solo se toma si no queda sitio. Quitando el `ret`, son siete instrucciones, y si el compilador copia la función dentro de quien la llama no hay ni llamada.
+
+A cambio, un solo objeto que tenga que durar más que los otros obliga a conservar la arena entera. Con los nodos de la cuadrícula eso no pasa, porque ninguno sirve de nada después del fotograma.
+
+Hay otro precio que se descubre más tarde. La arena suelta los bytes sin enterarse de lo que había en ellos. En este programa cada sonido abre un archivo, y la arena se vacía al acabar el fotograma sin que nadie lo cierre.
+
+<Codigo ejemplo="arenas-pools-y-slabs/nadie-cierra" archivo="cerrar.c" region="uso" />
+
+Lo ejecutamos con un límite de 64 archivos abiertos a la vez.
+
+<Salida ejemplo="arenas-pools-y-slabs/nadie-cierra" paso="ejecutar" />
+
+En C++ ocurre lo mismo con los destructores (<C id="ambito-y-vida">Cuánto vive una variable y quién la ve</C>). Vaciar una arena no llama a ninguno, y un `std::string` largo que esté dentro pierde su texto, que `new` había puesto en otro sitio. En una arena van bien los objetos que no tienen nada que cerrar. Para los demás hay que llevar una lista de lo que habrá que cerrar antes de vaciarla.
+
+<Nota titulo="Tres cosas que se llaman arena">
+
+En glibc, una arena es uno de los montones que `malloc` reparte entre los hilos, con sus cabeceras y sus listas. En vmem, que sale más abajo, es un conjunto de números enteros. Aquí, arena a secas es la de Hanson. Hay quien la llama *región*, *zona* o *bump allocator*, porque *bump* es el empujoncito que se le da al puntero.
+
+</Nota>
+
+## Una arena también tiene que alinear
+
+<Desarrolla tema="escribir-una-arena" />
+
+Quien se pone en el lugar de `malloc` hereda sus promesas. Esta es la primera arena que escribiría casi cualquiera, y le falta una.
+
+<Codigo ejemplo="arenas-pools-y-slabs/sin-alinear" archivo="letras.c" region="arena" />
+
+`constexpr` es la manera que trae C23 de dar nombre a una constante. La comprobación compara `n` con lo que queda, `CABIDA - avance`, en lugar de sumar primero y mirar después si se ha pasado, como hacía Hanson. <Epi c="norma">En C, calcular un puntero que cae más allá del final de su bloque ya es comportamiento indefinido, aunque nadie lo use</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.7, párr. 9" />.
+
+El programa pide sitio para cinco letras y después para un `double`.
+
+<Codigo ejemplo="arenas-pools-y-slabs/sin-alinear" archivo="letras.c" region="uso" />
+
+<Salida ejemplo="arenas-pools-y-slabs/sin-alinear" paso="letras" />
+
+Un `double` pide una dirección múltiplo de 8 y a este le ha tocado el byte 5. Funciona de todos modos. Ahora cambia el `double` por un color con cuatro `float`, declarado con `alignas(16)` para poder enviárselo a la tarjeta gráfica sin moverlo.
+
+<Codigo ejemplo="arenas-pools-y-slabs/sin-alinear" archivo="color.c" region="uso" />
+
+<Predice
+  id="color-en-el-byte-cinco"
+  pregunta="El color también empieza en el byte 5. Compilado con GCC y `-O2`, sin ningún aviso, ¿qué hace el programa?"
+>
+  <Opcion>Escribe `a 1.0`, igual que funcionaba el `double`</Opcion>
+  <Opcion>Escribe un número que no es 1.0</Opcion>
+  <Opcion correcta>Muere con una violación de segmento</Opcion>
+  <Respuesta>
+
+Muere. Con `-O2`, GCC junta las cuatro escrituras del bucle en una instrucción que mueve 16 bytes de golpe.
+
+<Salida ejemplo="arenas-pools-y-slabs/sin-alinear" paso="movaps" />
+
+La segunda línea es la que escribe en el color, y el `+0x5` de la dirección son las cinco letras. La `a` de `movaps` viene de *aligned*. Si la dirección no es múltiplo de 16, el procesador se niega y lanza una excepción <F id="intel-2025-sdm-vol2a" en="§2.5.1, tabla 2-18" />, que Linux entrega al programa como `SIGSEGV`.
+
+<Epi c="observacion">Con GCC sin optimizar el mismo código escribe `a 1.0`, y con Clang 21 también, con `-O2` y sin él.</Epi>
+
+  </Respuesta>
+</Predice>
+
+Los dos programas estaban mal. <Epi c="norma">Convertir un puntero a un tipo para el que no está bien alineado es comportamiento indefinido</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 7" />, y el del `double` se libró porque las instrucciones de x86-64 que mueven ocho bytes aceptan cualquier dirección. Si lo compilas con `-fsanitize=undefined`, que añade comprobaciones al programa, avisa en esa línea de que se escribe en una dirección mal alineada para un `double`.
+
+El arreglo es redondear cada tamaño hacia arriba, hasta un múltiplo de 16, antes de avanzar.
+
+```c
+if (n > CABIDA - avance) return nullptr;
+n = (n + 15) & ~(size_t)15;
+```
+
+Con `n` igual a 5, la suma da 20, que en binario es `0001 0100`. El número 15 tiene a uno los cuatro bits de abajo, `~` les da la vuelta a todos y el `&` borra esos cuatro. Queda `0001 0000`, 16. Si el trozo de memoria empieza en un múltiplo de 16 y cada paso mide un múltiplo de 16, todas las direcciones que salgan lo son. <Epi c="abi">En x86-64 con eso basta para los tipos corrientes</Epi>, y es lo que da el `malloc` de glibc. Se quedan fuera los que piden más, como los vectores de 32 bytes de AVX o cualquier cosa que lleve `alignas(64)`.
+
+Las dos líneas van en ese orden por algo. Si primero se redondea, una petición de casi 2⁶⁴ bytes da la vuelta y se convierte en 0, que cabe en cualquier sitio, y `pedir` contesta con un puntero. Un número así sale de una resta que ha quedado por debajo de cero. Mirando antes no puede ocurrir, y no hace falta volver a mirar después. Lo que queda es múltiplo de 16, así que si cabe `n`, cabe también redondeado.
+
+El remedio también cuesta. Las cinco letras ocupan ahora 16 bytes, y en un programa con millones de textos cortos eso es mucho. Se puede afinar pidiendo la alineación junto con el tamaño, como hace la arena de Ginger Bill <F id="04-guia_curso-2019-gingerbill-2" en="«Aligning a Memory Address»" />. Es el ejercicio de código del final.
+
+## Crecer sin mover lo que ya se entregó
+
+Tarde o temprano no queda sitio y `pedir` devuelve un puntero nulo. Agrandar el trozo con `realloc` no sirve, porque podría moverlo, y los nodos se señalan unos a otros con sus direcciones de antes.
+
+Hanson pedía otro trozo y lo encadenaba detrás. Así queda en C de hoy.
+
+<Codigo ejemplo="arenas-pools-y-slabs/arena-de-bloques" archivo="arena.c" region="arena" />
+
+Cada bloque empieza con su cabecera y termina en un array flexible, `datos`, que es lo que se reparte. `actual` es el bloque del que se está sirviendo. El bucle avanza al siguiente mientras lo pedido no quepa, y cuando la cadena se acaba le añade un bloque nuevo, de 10 KiB o de lo que haga falta si el objeto es mayor. `vaciar` vuelve al primero y deja los demás enganchados para la próxima vez. El puntero `disponible` de cada uno de los siguientes no vuelve al principio hasta que se llega a él, así que vaciar cuesta lo mismo tenga la cadena los bloques que tenga. Los datos no se borran. Lo que había en la memoria sigue ahí hasta que alguien escriba encima.
+
+<Salida ejemplo="arenas-pools-y-slabs/arena-de-bloques" paso="ejecutar" />
+
+El final de cada bloque se pierde cuando el objeto siguiente no cabe. Con peticiones pequeñas no se nota, y en `lcc` eran de menos de 100 bytes de media, con bloques de al menos 10 KB <F id="04-paper-1988-hanson-arena-1990" en="p. 4" />. La última línea enseña el caso malo. Como un objeto de 50 000 bytes no cabía en ninguno de los bloques que quedaban, el bucle los ha saltado todos y ha dejado sin usar 73 600 bytes.
+
+Hay otra forma de crecer que aprovecha una cosa que ya sabes de la <C id="memoria-virtual">memoria virtual</C>, y es que las direcciones y la memoria se piden por separado. Con direcciones de 48 bits hay 256 TB, y Linux deja la mitad para el programa, así que Ryan Fleury propone reservar de entrada un tramo absurdo, por ejemplo de 64 GB, y pedir memoria solo para las páginas a las que vaya llegando el puntero <F id="04-guia_curso-2022-fleury-arena" en="«Implementation Notes»" />.
+
+<Codigo ejemplo="arenas-pools-y-slabs/arena-que-reserva" archivo="arena.c" region="arena" />
+
+`mmap` con `PROT_NONE` aparta las direcciones sin permiso para leerlas ni escribirlas. Cuando el avance pasa de lo que ya se puede usar, `mprotect` abre otro tramo de 64 KiB. A dar ese permiso se le suele llamar *comprometer* la memoria. Y todavía no hay marcos de página detrás, porque el núcleo del sistema operativo los va poniendo con <C id="fallos-de-pagina">fallos de página</C> según se tocan.
+
+Aquí tienes la arena con sus tres medidas a la vista. Pide objetos pequeños, fíjate en cuál de las tres se mueve cada vez y luego pide uno muy grande sin escribir en él.
+
+<Instrumento id="ins-arena-que-reserva-direcciones" escena="avanza-sin-gastar" />
+
+El programa de verdad hace lo mismo, y cuenta las páginas que tienen marco con `mincore`.
+
+<Salida ejemplo="arenas-pools-y-slabs/arena-que-reserva" paso="ejecutar" />
+
+Los 50 MiB que nadie había tocado estaban comprometidos y no gastaban nada. Al vaciar la arena, sus páginas no vuelven al sistema operativo. Los 51 296 KiB siguen ocupados, listos para el fotograma siguiente, y solo se entregan cuando el programa llama a `madvise` para decir que ya no los quiere.
+
+Con esta arena todo queda seguido, sin finales perdidos y con un único puntero de base, así que también vale para un array que crece sin moverse, si es lo único que hay en la arena. Los bloques encadenados funcionan donde no hay memoria virtual o las direcciones escasean. Fleury pone el ejemplo de la Nintendo Switch, que según él tiene 38 bits <F id="04-guia_curso-2022-fleury-arena" en="«Implementation Notes»" />.
+
+## Volver atrás sin vaciarla entera
+
+Muchas funciones necesitan memoria un momento, para una copia de trabajo que tiran antes de salir. Si la piden a una arena que se vacía al final del programa, cada llamada deja su basura y la arena no para de crecer.
+
+En la arena que reserva direcciones, todo el estado es un número, y basta con apuntarlo al entrar y restaurarlo al salir. En la de bloques encadenados hay que apuntar dos cosas, en qué bloque estaba y por dónde iba.
+
+<Instrumento id="ins-arena-que-reserva-direcciones" escena="volver-a-una-marca" />
+
+Esta función cuenta las palabras de un texto y usa una marca para su copia de trabajo.
+
+<Codigo ejemplo="arenas-pools-y-slabs/marcas" archivo="marcas.c" region="contar" />
+
+`strtok` va cortando el texto en palabras y lo estropea por el camino, de ahí la copia. `main` llama a esta función cinco mil veces seguidas.
+
+<Salida ejemplo="arenas-pools-y-slabs/marcas" paso="ejecutar" />
+
+Hay una manera de tropezar con esto. Imagina que la función recibe la arena como argumento, para dejar en ella su resultado, y que usa esa misma arena para sus copias. Al volver a la marca borra las copias y también el resultado. Fleury lo resuelve con dos arenas de trabajo por hilo. Cada función dice en cuáles va a dejar resultados y toma la otra para lo suyo <F id="04-guia_curso-2022-fleury-arena" en="«Per-Thread Scratch Arenas»" />.
+
+## Un puntero que sobrevive a su objeto
+
+En un juego, la vida del jugador se guarda en la arena del nivel. Alguien conserva el puntero, el nivel termina y la arena se vacía.
+
+<Codigo ejemplo="arenas-pools-y-slabs/puntero-viejo" archivo="arena.c" />
+
+Para cazar esta clase de errores está <T id="sanitizador" adelanto="un añadido del compilador que comprueba cada acceso a memoria mientras el programa funciona">AddressSanitizer</T>, que se activa con `-fsanitize=address`. Sustituye a `malloc` y a `free`, apunta qué bytes están entregados y cuáles liberados, y para el programa en cuanto toca uno que no debe.
+
+<Predice
+  id="arena-con-asan"
+  pregunta="Compilamos este programa con AddressSanitizer y lo ejecutamos. ¿Qué pasa?"
+  ejemplo="arenas-pools-y-slabs/puntero-viejo"
+  paso="arena-asan"
+>
+  <Opcion>Se para en el primer `printf`, porque lee de una arena ya vaciada</Opcion>
+  <Opcion>Se para en el segundo `printf`, porque ahí el sitio ya es de las monedas</Opcion>
+  <Opcion salida="vida = 7">No avisa de nada, y el segundo `printf` escribe 7</Opcion>
+  <Respuesta>
+
+El jugador tiene 7 de vida porque ha recogido 7 monedas, y nadie protesta.
+
+<Salida ejemplo="arenas-pools-y-slabs/puntero-viejo" paso="arena-asan" />
+
+Para AddressSanitizer solo hay un bloque de 1024 bytes, vivo de principio a fin, y de cómo lo hayas repartido por dentro no se entera.
+
+  </Respuesta>
+</Predice>
+
+La norma de C tampoco pone pegas. Esos cuatro bytes contienen ahora un `int` que vale 7 y `vida` es un puntero a `int`, así que leerlo está permitido. Si las monedas fueran un `float`, ni siquiera eso. Leer un `float` como si fuera un `int` es comportamiento indefinido, y optimizando el programa puede contestar con la vida de antes (<C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>). Con `malloc` y `free` en el lugar de `pedir` y `vaciar`, el mismo despiste es comportamiento indefinido, y AddressSanitizer lo para con un `heap-use-after-free`. Con tu propio asignador, las herramientas han dejado de ver el error.
+
+Se les puede echar una mano. La biblioteca de AddressSanitizer trae dos macros, una para prohibir unos bytes y otra para volver a permitirlos. En nuestra arena no hacen nada si no se compila con `-DAVISAR`.
+
+<Codigo ejemplo="arenas-pools-y-slabs/puntero-viejo" archivo="arena.h" region="arena" />
+
+Con ellas, la primera lectura de `*vida` termina en un `use-after-poison`, con su archivo y su línea. Pero el aviso solo llega mientras esos bytes no tengan otro dueño. Si entre vaciar la arena y leer `*vida` ya se han pedido las monedas, los bytes vuelven a estar permitidos y el programa escribe otra vez `vida = 7`, aunque los avisos estén activados.
+
+## Liberar en orden inverso
+
+<Desarrolla tema="asignador-en-pila" />
+
+Volver a una marca libera todo lo que se pidió después de ella. Si cada objeto lleva apuntada su propia marca, se puede liberar de uno en uno, siempre que el que se vaya sea el último que llegó. Un **asignador en pila** es una arena que hace eso, y guarda la marca en una cabecera pequeña delante de cada objeto <F id="04-guia_curso-2019-gingerbill-3" en="«Header Storage»" />.
+
+<Codigo ejemplo="arenas-pools-y-slabs/pila" archivo="pila.c" region="pila" />
+
+`c + 1` es la dirección que viene justo detrás de la cabecera, y `(struct cabecera *)p - 1` deshace el camino. El `alignas(16)` hace que la cabecera ocupe 16 bytes aunque solo guarde ocho, para que lo que va detrás siga alineado.
+
+Este `liberar` se fía de ti. Vamos a pedir tres objetos y a liberar el del medio, que no era el último.
+
+<Codigo ejemplo="arenas-pools-y-slabs/pila" archivo="pila.c" region="uso" />
+
+<Predice
+  id="liberar-el-del-medio"
+  pregunta="`c` no se ha liberado. ¿Qué dice después de llenar `d` de guiones?"
+  ejemplo="arenas-pools-y-slabs/pila"
+  paso="ejecutar"
+>
+  <Opcion salida="c dice «sigo aquí»">«sigo aquí», porque solo se ha liberado `b`</Opcion>
+  <Opcion salida="c dice «---------»">«---------», porque `d` se ha escrito encima</Opcion>
+  <Opcion>Nada, porque `pedir` se da cuenta y devuelve un puntero nulo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arenas-pools-y-slabs/pila" paso="ejecutar" />
+
+`liberar(b)` ha llevado el avance al sitio donde empezaba la cabecera de `b`, el byte 128, y desde ahí todo cuenta como libre, también `c`. El siguiente objeto se coloca en el mismo byte 144 que tenía `b` y, como mide 200 bytes, llega hasta `c`.
+
+  </Respuesta>
+</Predice>
+
+En los *obstacks*, los asignadores en pila que trae glibc, eso está escrito en el manual como parte del trato, porque liberar un objeto libera también los que se pidieron después <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="«Freeing Obstack Objects»" />. El analizador de inglés `197.parser`, uno de los programas con los que se medían los procesadores a principios de siglo, hacía otra cosa. Al liberar un objeto que no era el último lo marcaba como libre, y cuando por fin se liberaba el último, el puntero retrocedía de golpe hasta el último que siguiera en uso <F id="04-paper-2002-berger-custom-2002" en="p. 5" />.
+
+El orden inverso sale solo cuando el trabajo va por fases metidas unas dentro de otras. Un nivel del juego carga una zona, la zona carga un enemigo, y se deshacen al revés. Es el mismo orden de las llamadas a funciones, y por eso la pila del programa funciona igual. La diferencia es que aquí un objeto puede seguir vivo después de que vuelva la función que lo pidió.
+
+## Una lista escrita dentro de los huecos
+
+<Desarrolla tema="pool" />
+
+Las balas de un juego nacen y desaparecen en cualquier orden, así que ni la arena ni la pila les sirven. Lo que tienen en común es que miden todas lo mismo. Entonces cualquier hueco vale para cualquier bala, y no hay nada que elegir.
+
+Se prepara un array de casillas iguales. Las que están libres forman una lista, y el puntero de esa lista se guarda en la propia casilla, en los bytes que ocupará la bala cuando haya una <F id="04-guia_curso-2019-gingerbill-4" en="«Free Lists»" />.
+
+<Codigo ejemplo="arenas-pools-y-slabs/pool" archivo="pool.c" region="pool" />
+
+La unión dice exactamente eso, que en cada casilla hay un puntero o una bala, y que nunca hacen falta los dos a la vez. Pedir es quitar la primera de la lista. Liberar es ponerla la primera. A este asignador de casillas iguales lo llamamos <Define id="pool">pool</Define>, y no necesita cabeceras, porque el tamaño es el mismo para todas y se conoce al compilar.
+
+Una bala mide 20 bytes, y la casilla 24, porque un puntero tiene que empezar en un múltiplo de 8. `malloc` gastaría 32.
+
+<Predice
+  id="que-casilla-toca"
+  pregunta="De un pool con las casillas 0, 1, 2 y 3 se piden `a`, `b` y `c`. Después se libera `a`, luego se libera `c` y se pide `d`. ¿En qué casilla cae `d`?"
+  ejemplo="arenas-pools-y-slabs/pool"
+  paso="ejecutar"
+>
+  <Opcion salida="d cae en la casilla 0">En la 0, que es la primera que quedó libre</Opcion>
+  <Opcion salida="d cae en la casilla 2">En la 2, que es la última que quedó libre</Opcion>
+  <Opcion salida="d cae en la casilla 3">En la 3, que no se ha usado todavía</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arenas-pools-y-slabs/pool" paso="ejecutar" />
+
+La lista entrega lo último que recibió. Además de fácil es bueno para la <T id="cache">caché</T>, porque la casilla que se acaba de soltar es la que más posibilidades tiene de seguir en ella.
+
+  </Respuesta>
+</Predice>
+
+La última línea de la salida enseña un error que el programa comete a propósito. Libera `b` dos veces y después pide `e` y `f`, y a las dos les toca la casilla 1. La segunda vez que se liberó, la casilla 1 ya era la primera de la lista, así que quedó apuntándose a sí misma. Las dos balas comparten ahora los mismos bytes.
+
+Y puede ir a peor, porque la lista está escrita dentro de las casillas. En cuanto `e` guarde su posición, borrará el puntero que decía cuál era la siguiente. No hace falta liberar dos veces para llegar ahí. Basta con escribir en una bala que ya se ha soltado.
+
+<Codigo ejemplo="arenas-pools-y-slabs/pool-roto" archivo="roto.c" region="uso" />
+
+<Salida ejemplo="arenas-pools-y-slabs/pool-roto" paso="ejecutar" />
+
+La primera petición da la casilla 0 sin problemas y deja como principio de la lista lo que haya en sus primeros ocho bytes, que son 1,5 y 2,5 en vez de una dirección. La segunda los sigue y el programa muere. La línea que falla está en `pedir`, que no tiene ninguna culpa, y la que la tiene se ejecutó antes. El `malloc` de glibc detecta muchas dobles liberaciones y para el programa. El pool que has escrito tú, no. Tampoco admite `liberar(nullptr)`, que con `free` está permitido y no hace nada.
+
+Tampoco crece solo. Se le puede ir dando memoria nueva por tramos, cada uno con sus casillas, y Fleury saca esas casillas de una arena, de modo que el pool entero desaparece al vaciarla <F id="04-guia_curso-2022-fleury-arena" en="«Composition With More Complex Allocators»" />. Lo difícil es encoger. Para entregar una página habría que saber que todas sus casillas están libres, y un pool no lleva esa cuenta.
+
+## De dónde salen los nanosegundos
+
+<Desarrolla tema="medir-frente-a-malloc" />
+
+Volvamos a la cuadrícula. El mismo programa llena y vacía las listas de cuatro maneras, y repite cada una muchas veces hasta quedarse con la más rápida, que es la que menos estorbos tuvo de los demás programas. `llenar` y `vaciar` están en nanosegundos por nodo. Primero, con diez mil partículas.
+
+<Salida ejemplo="arenas-pools-y-slabs/fotograma" paso="diez-mil" />
+
+La arena da cada nodo unas trece veces más deprisa que `malloc`. Vaciarla cuesta 0,07 ns por nodo porque lo único que hace es poner a cero las 1024 listas y el avance, sin acercarse a los nodos. Abre las dos peticiones y compara lo que ejecuta cada una.
+
+<RayosX id="rx-arena-frente-a-malloc" />
+
+El pool queda en medio. Pide casi tan deprisa como la arena, pero sigue liberando nodo a nodo, y esa parte pesa mucho más de lo que parece en cuanto hay más partículas. Con un millón pasa esto.
+
+<Salida ejemplo="arenas-pools-y-slabs/fotograma" paso="un-millon" />
+
+`vaciar` en el pool ha subido de 1,6 a 25 ns, y ejecuta las mismas instrucciones que antes. Un millón de nodos de 16 bytes son 16 MB y llenan casi entera la <T id="cache">caché</T> más grande de este procesador. Además se recorren celda a celda, así que dos nodos seguidos en una lista están lejos en la memoria. Casi todo ese tiempo es esperar a que llegue cada nodo para leer cuál es el siguiente. `free` tiene que hacer ese mismo recorrido antes de empezar su propio trabajo, y con más memoria de por medio. Cada nodo de `malloc` ocupa 32 bytes, y un millón ya no cabe en esa caché. La arena no visita a nadie, y el fotograma que costaba 53 ms se queda en 1,2.
+
+La última fila es una arena que en cada fotograma pide su memoria con `mmap` y la entrega con `munmap`. Dar un nodo le cuesta siete u ocho veces más que a la otra, con el mismo código, porque cada página nueva trae su <C id="fallos-de-pagina">fallo de página</C> y hay que ponerla a cero. En cada página caben 256 nodos, y repartido entre ellos el fallo sale a entre 6 y 9 ns por nodo. Conviene vaciar la arena y quedarse con ella.
+
+### Cuándo gana malloc
+
+Hasta aquí todos los objetos morían a la vez. Ahora el programa pide un objeto, lo escribe entero, lo suelta y pasa al siguiente, 65 536 veces. En la versión con arena no se libera nada hasta el final.
+
+<Predice
+  id="quien-gana-con-un-kib"
+  pregunta="Los objetos miden 1 KiB. ¿Quién acaba antes?"
+>
+  <Opcion>La arena, por mucho, porque se ahorra 65 536 `free`</Opcion>
+  <Opcion>La arena, por poco, porque escribir el objeto cuesta más que pedirlo</Opcion>
+  <Opcion correcta>`malloc`, que tarda la tercera parte</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arenas-pools-y-slabs/cuando-gana-malloc" paso="ejecutar" />
+
+`malloc` devuelve una y otra vez el mismo bloque, que sigue en la caché del núcleo. La arena estrena 1 KiB en cada vuelta y recorre 64 MiB, que no caben en ninguna caché de esta máquina. Lo que ahorra al pedir lo pierde al escribir. Con 64 bytes el recorrido es de 4 MiB, sí cabe, y vuelve a ganar la arena.
+
+  </Respuesta>
+</Predice>
+
+La tercera columna es la misma arena vaciada cada ocho objetos, y le gana a `malloc` en todos los tamaños. Una arena va rápida cuando la vacías a menudo. Si no puedes hacerlo, porque no hay ningún momento en que esté todo muerto, probablemente esos objetos no tenían la misma vida y la arena no era para ellos.
+
+La primera vez que hicimos esta medida, a `malloc` le salieron 0,0 ns. Los objetos se escribían y se liberaban sin que nadie los leyera, y el compilador sabe de memoria qué hacen `malloc` y `free`. Mira las dos primeras instrucciones de `con_malloc`, la función que reproduce el caso, y compárala con la que usa un pool.
+
+<Codigo ejemplo="arenas-pools-y-slabs/par-que-desaparece" archivo="par.c" />
+
+<Salida ejemplo="arenas-pools-y-slabs/par-que-desaparece" paso="gcc" />
+
+`con_malloc` se ha quedado en un `ret`. Han desaparecido el bloque, la escritura y las dos llamadas, porque quitarlas no cambia nada que el programa pueda notar. El pool está en otro archivo, el compilador no sabe nada de él y lo llama las dos veces. Si algún día una comparación entre asignadores te sale demasiado bien, mira el ensamblador antes de celebrarlo. En la tabla de arriba se lee un byte de cada bloque para que esto no pase.
+
+## Guardar el objeto ya construido
+
+<Desarrolla tema="slab" />
+
+En 1994 Jeff Bonwick trabajaba en el sistema operativo de Sun, SunOS 5.4, y se encontró con otro coste. Muchos objetos del núcleo de un sistema operativo llevan dentro cerrojos, contadores y listas vacías que hay que preparar antes del primer uso. Crear y destruir uno de ellos, la cabecera de un *stream*, le costaba 33 µs a una SPARCstation 2, y la mayor parte se iba en construirlo y deshacerlo. Pedir la memoria era lo de menos <F id="04-paper-1994-bonwick-slab-1994" en="p. 1" />.
+
+Lo curioso es que ese trabajo se tira. Cuando un objeto se libera, su cerrojo está abierto, su contador a cero y su lista vacía, que es justo lo que hay que preparar la próxima vez. Bonwick propuso <Hito id="ms-1994-bonwick-slab-allocator">guardar los objetos libres ya construidos</Hito>, y la misma operación bajó a 5,7 µs.
+
+Vamos a hacerlo con una conexión de red que lleva un cerrojo. Construirla y destruirla son dos funciones, y las dos cuentan cuántas veces se las llama.
+
+<Codigo ejemplo="arenas-pools-y-slabs/slab" archivo="slab.c" region="construir" />
+
+`mtx_init` y `mtx_destroy` preparan y retiran un cerrojo como los que viste en <C id="hilos">Hilos</C>. Las conexiones se guardan como en un pool, con una diferencia que resuelve lo que al pool le faltaba. Las casillas van por páginas, y al final de cada página hay una pequeña ficha con su lista de huecos y la cuenta de casillas en uso. A una página así, con sus objetos y su ficha, la llamamos <Define id="slab">slab</Define>. Todos los slabs de un mismo tipo forman lo que Bonwick llamó una *caché de objetos*, que no tiene nada que ver con las del procesador.
+
+<Codigo ejemplo="arenas-pools-y-slabs/slab" archivo="slab.c" region="slab" />
+
+Aquí el puntero de la lista va detrás del objeto y no dentro, porque dentro borraría parte de lo que ya está construido. Y mira `slab_de`. Recibe la dirección de una conexión cualquiera y encuentra la ficha de su página sin buscar nada. Como cada slab ocupa una página y empieza donde empieza la página, basta con borrar los doce bits de abajo de la dirección para llegar al principio, y desde ahí la ficha está siempre a la misma distancia. Es la colocación que eligió Bonwick para los objetos pequeños <F id="04-paper-1994-bonwick-slab-1994" en="§3.2.2" />.
+
+Pedir y liberar son las del pool, con dos cuentas más.
+
+<Codigo ejemplo="arenas-pools-y-slabs/slab" archivo="slab.c" region="pedir-y-liberar" />
+
+`con_huecos` es la lista de los slabs que tienen alguna casilla libre. Un slab lleno sale de ella, y vuelve cuando se libera una de sus conexiones. Cuando la lista se queda vacía, `crecer` pide una página, la reparte en casillas y construye en ese momento todas las conexiones que caben, que son 22.
+
+<Predice
+  id="cuantas-construcciones"
+  pregunta="El programa pide 60 conexiones y después, cien mil veces, libera una y pide otra. En total son 100 060 peticiones. ¿Cuántas veces se llama a `construir`?"
+  ejemplo="arenas-pools-y-slabs/slab"
+  paso="ejecutar"
+>
+  <Opcion salida="100060 construcciones">100 060, una por petición</Opcion>
+  <Opcion salida="60 construcciones">60, las que llega a haber a la vez</Opcion>
+  <Opcion salida="66 construcciones">66, algunas más de las que llega a haber a la vez</Opcion>
+  <Opcion salida="22 construcciones">22, las de un slab, que luego se reutilizan</Opcion>
+  <Respuesta>
+
+Para 60 conexiones hacen falta tres slabs, y cada uno construye las suyas al nacer, se usen o no. Tres por 22 son 66.
+
+<Salida ejemplo="arenas-pools-y-slabs/slab" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Las otras dos líneas de la salida cuentan lo que viene con el trato. Cuando el sistema anda mal de memoria se pueden entregar los slabs en los que no queda nadie. El programa ha liberado 59 de las 60 conexiones, y la que queda retiene ella sola su página, así que se recuperan dos de tres. Un slab reduce la <T id="fragmentacion">fragmentación</T> sin acabar con ella. Bonwick midió, después de arrancar una máquina de 16 MB y someterla a varias cargas seguidas, un 14 % de memoria perdida con slabs, frente al 27 % de SunOS 4.1.3 y el 45 % de 4.4BSD <F id="04-paper-1994-bonwick-slab-1994" en="§5.2" />.
+
+La última línea es un error. Alguien ha liberado una conexión con el contador de referencias a 3, y quien pide después una conexión nueva la recibe con tres referencias. En un slab, liberar tiene una condición, que el objeto vuelva en el mismo estado en que se construyó <F id="04-paper-1994-bonwick-slab-1994" en="§2.3" />, y nadie lo comprueba.
+
+Linux tiene su propio asignador de slabs. La función que crea una caché de objetos, `kmem_cache_create`, se llama igual que la de Bonwick y también admite un constructor <F id="03-especificacion-2025-kdoc-mm-api" en="«The Slab Cache»" />.
+
+## Que no caigan todos en las mismas líneas de caché
+
+<Desarrolla tema="colorear-slabs" />
+
+Guardar los objetos en páginas tiene una consecuencia que, según Bonwick, casi nadie había tenido en cuenta <F id="04-paper-1994-bonwick-slab-1994" en="§4" />. Si cada slab empieza donde empieza una página, el primer objeto de todos los slabs está en la misma posición dentro de la suya.
+
+Recuerda cómo decide una <T id="cache">caché</T> dónde guarda una línea. La de datos de primer nivel de este procesador tiene 32 KiB en ocho vías <F id="amd-2023-sog-zen4-57647" en="§2.6.2" />. Son 64 conjuntos de ocho líneas de 64 bytes, y el conjunto sale de los bits 6 a 11 de la dirección, que son justo la posición dentro de la página.
+
+<Predice
+  id="primeros-de-cada-slab"
+  pregunta="Un programa lee en bucle el primer objeto de 16 slabs de una página, y nada más. Son 16 líneas, 1 KiB de datos en total. ¿Cuánto tarda cada lectura?"
+>
+  <Opcion>Lo mismo que con 4 slabs. En 32 KiB caben de sobra</Opcion>
+  <Opcion>Un poco más, porque hay más saltos entre páginas</Opcion>
+  <Opcion correcta>Unas cuatro veces más, como si no cupieran</Opcion>
+  <Respuesta>
+
+Las 16 líneas van al mismo conjunto, donde solo hay ocho plazas. Al leerlas en círculo, cuando vuelve a tocarle a una ya la han echado las demás, y hay que ir a buscarla al segundo nivel. Mira la primera columna.
+
+<Salida ejemplo="arenas-pools-y-slabs/colores" paso="ejecutar" />
+
+Con 8 slabs, una lectura cuesta 1,1 ns. Con 16 cuesta 4,4. En los otros 63 conjuntos de la caché, mientras tanto, no se guarda nada de esto.
+
+  </Respuesta>
+</Predice>
+
+Las otras dos columnas son el remedio de Bonwick. El primer objeto de un slab empieza al principio, el del siguiente slab un poco más adelante, y el del siguiente más todavía. A cada desplazamiento lo llamó *color*. Con dos colores los objetos se reparten en dos conjuntos y aguantan hasta 16 slabs. Con cuatro, hasta 32, que es cuatro por las ocho vías.
+
+El desplazamiento no gasta memoria nueva, porque sale de la que sobra, y no siempre sobra bastante. En nuestro slab de conexiones hay 22 casillas de 184 bytes y una ficha de 24, y quedan 24 sin usar. Con las líneas de 64 bytes de esta máquina, correr 24 bytes el primer objeto lo deja en la misma línea. Para darle otro color habría que quitar una casilla.
+
+La lámina usa los objetos de 200 bytes del artículo, que dejan 64 libres en cada página <F id="04-paper-1994-bonwick-slab-1994" en="§4.3" />. Ahí caben dos colores, el 0 y el 64. Los slabs están dibujados al mismo ancho que la caché, y cada línea cae en el conjunto que tiene enfrente.
+
+<Lamina id="lam-slab-con-colores" />
+
+Un asignador que redondea a potencias de dos tropieza con esto aunque no tenga slabs. Si cada conexión de 176 bytes fuera a un hueco de 256 que empieza en un múltiplo de 256, su primera línea solo podría caer en 16 de los 64 conjuntos. Con huecos de 512 serían 8. Y en muchas estructuras de un núcleo lo que más se lee está al principio. El asignador que tenía SunOS era de esos. En una SPARCcenter 2000, al cambiarlo por los slabs con colores, los fallos de la caché primaria bajaron un 13 % <F id="04-paper-1994-bonwick-slab-1994" en="§4.1 y §4.2" />.
+
+## Un cargador para cada procesador
+
+<Desarrolla tema="magazines-y-vmem" />
+
+Una caché de objetos es una estructura compartida, así que cada petición y cada liberación toman un cerrojo. En 1994 Bonwick ya apuntaba que unas listas pequeñas por procesador podrían ayudar <F id="04-paper-1994-bonwick-slab-1994" en="§7" />. Siete años más tarde volvió con ellas y con Jonathan Adams.
+
+Le pusieron a cada procesador un *cargador* (*magazine*), un array de punteros a objetos ya construidos. Pedir es sacar el último, `obj = magazine[--rounds]`, y liberar es ponerlo al final. Mientras no se vacíe ni se llene, el procesador no toca nada que sea de otro, y cuando ocurre va a un depósito común y cambia el cargador entero. El cerrojo se paga una vez cada muchas operaciones <F id="04-paper-2001-bonwick-vmem-2001" en="§3.1" />.
+
+Con un solo cargador hay un caso malo, el de un programa que pide dos objetos, libera dos y vuelve a empezar justo cuando el cargador está en el límite. La primera petición lo vacía y la segunda necesita uno lleno, y al liberar pasa lo mismo al revés, de modo que la mitad de las operaciones acaban en el depósito por grande que sea el cargador. Por eso cada procesador guarda dos, el que está usando y el anterior. Después de cada visita, uno está lleno y el otro vacío, y con eso tiene para un cargador entero de peticiones o de liberaciones antes de volver.
+
+<Epi c="observacion">En una Starfire de 16 procesadores a 333 MHz, pedir y liberar un objeto pasó de 743 a 356 ns con un solo procesador, y con 16 hilos el nuevo asignador hizo 340 veces más operaciones por segundo que el antiguo</Epi> <F id="04-paper-2001-bonwick-vmem-2001" en="§3.8" />. El capítulo siguiente cuenta por qué el antiguo se hundía de esa manera.
+
+El mismo artículo trae otro asignador, vmem, que reparte números. El núcleo de un sistema operativo entrega muchas cosas que no son memoria pero se comportan igual, como tramos de direcciones virtuales o identificadores de proceso. Para vmem todas son conjuntos de enteros, a los que llama arenas, y pedir es quedarse con un tramo del conjunto que no tenga nadie más <F id="04-paper-2001-bonwick-vmem-2001" en="§4" />. Guarda aparte las etiquetas de cada tramo, porque detrás de un número de proceso no hay ningún byte donde escribir una cabecera.
+
+## Encontrar a la pareja con un solo bit
+
+<Desarrolla tema="buddy" />
+
+Un slab necesita páginas enteras, y a veces varias seguidas. Alguien tiene que repartir las páginas, juntarlas cuando se liberan y hacerlo deprisa. La solución que usa Linux la publicó Kenneth Knowlton en 1965, aunque Knuth le atribuye la idea a Harry Markowitz, un economista con premio Nobel <F id="03-libro-2023-ostep-17-vm-freespace" en="p. 17, [K65]" />.
+
+Se empieza con un solo bloque cuyo tamaño es una potencia de dos, por ejemplo 64 KiB. Si alguien pide 8, se parte en dos mitades de 32, una de ellas en dos de 16 y una de esas en dos de 8. Las dos mitades que salen de partir un bloque son pareja (*buddies*). Cuando se libera una, se mira la otra. Si también está libre se juntan, y el bloque que forman mira a su vez a su pareja. Este reparto en potencias de dos es el <Define id="sistema-buddy">sistema buddy</Define>.
+
+La gracia está en cómo se encuentra a la pareja. Los bloques de 16 KiB solo pueden empezar en 0, 16, 32 y 48, y sus parejas son 0 con 16 y 32 con 48. Escritos en binario, los miembros de cada pareja se distinguen en un solo bit, el que vale 16 KiB. Para pasar de uno a otro hay que cambiar ese bit, y de eso se encarga el operador `^`.
+
+<Ecuacion id="ec-pareja-buddy" />
+
+No hace falta guardar en ningún sitio quién es el vecino de cada bloque, como en las <C id="asignador-por-dentro">etiquetas de frontera</C>. Se calcula. Este es el sistema entero para un terreno de 64 KiB repartido en 16 páginas de 4.
+
+<Codigo ejemplo="arenas-pools-y-slabs/buddy" archivo="buddy.c" region="buddy" />
+
+El *orden* de un bloque dice cuántas veces se ha doblado, de forma que uno de orden `o` tiene `1 << o` páginas. `libre[o][b]` es verdadero si hay un bloque libre de ese orden que empieza en la página `b`. `pedir` busca el orden más pequeño que sirva, lo parte tantas veces como haga falta y deja libre la segunda mitad de cada corte. `liberar` sube mientras la pareja esté libre y, para saber dónde empieza el bloque ya junto, borra el bit que las distinguía.
+
+<Predice
+  id="treinta-y-dos-seguidos"
+  pregunta="Se piden cuatro bloques de 16 KiB, que llenan el terreno, y se liberan el segundo y el tercero. Quedan libres los KiB 16 a 48, todos seguidos. ¿Se puede pedir ahora un bloque de 32 KiB?"
+  ejemplo="arenas-pools-y-slabs/buddy"
+  paso="ejecutar"
+>
+  <Opcion salida="pedir 32 KiB: servido">Sí. Hay 32 KiB libres y están juntos</Opcion>
+  <Opcion salida="pedir 32 KiB: no hay">No</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arenas-pools-y-slabs/buddy" paso="ejecutar" />
+
+Están juntos y no son pareja. La del 16 es el 0, y la del 32 es el 48. Un bloque de 32 KiB solo puede empezar en 0 o en 32, y los dos sitios tienen a alguien dentro. En cuanto se libera el último, el 32 y el 48 sí se juntan.
+
+  </Respuesta>
+</Predice>
+
+Prueba a romperlo tú. Busca la forma de dejar libre la mitad del terreno sin que se pueda servir ni un solo bloque de 8 KiB.
+
+<Instrumento id="ins-sistema-buddy" escena="vecinos-que-no-son-pareja" />
+
+Lo que se gana es que juntar cuesta como mucho un paso por orden. Lo que se pierde está en el redondeo, porque quien pide 33 KiB se lleva 64 y desperdicia casi la mitad. Paul Wilson y sus coautores, que repasaron en 1995 todo lo publicado, concluían que los sistemas buddy fragmentan bastante más que los asignadores que fusionan vecinos cualesquiera. También avisaban de que casi todos esos resultados salían de peticiones inventadas, y muy pocos de programas de verdad <F id="04-paper-1995-wilson-alloc-1995" en="§3.7" />. Para repartir páginas enteras, en cambio, el redondeo molesta menos, porque en Linux la función que da páginas recibe directamente el orden que se quiere <F id="03-libro-2004-gorman-understand" en="§6.2" />.
+
+## Leer los huecos de la memoria física
+
+<Desarrolla tema="buddy-en-linux" />
+
+Linux reparte los marcos de página con un sistema buddy, y deja ver cuántos huecos hay de cada tamaño a quien lea `/proc/buddyinfo` <F id="03-especificacion-2025-linux-proc" en="§1.2, «Kernel data»" />. Cada línea es una *zona* de la memoria física. Hay dos que vienen de cuando muchos dispositivos solo sabían usar direcciones bajas <F id="03-especificacion-2025-kdoc-mm_physical_memory" en="«Introduction»" />, y casi todo lo demás está en `Normal`. Toca los números de esa línea, tomados de nuestra máquina un día con mucho trabajo, para ver qué cuenta cada uno.
+
+<Diseccion id="dis-buddyinfo" />
+
+Un programa de unas líneas multiplica cada número por el tamaño de sus bloques y suma.
+
+<Salida ejemplo="arenas-pools-y-slabs/buddyinfo" paso="ver" />
+
+En la zona `Normal` había 469 MiB libres y solo 60 estaban en bloques de 2 MiB o más. Es fragmentación externa, vista en la memoria de verdad. A un programa corriente no le afecta, porque sus páginas pueden estar en marcos sueltos y la tabla de páginas las pone en fila. Le afecta a quien necesita marcos seguidos, como las <C id="paginas-enormes">páginas enormes</C> de 2 MiB, que son bloques de orden 9.
+
+El núcleo de Linux no toca estas listas en cada petición. Cada procesador tiene un puñado de páginas sueltas apartadas para él, y las repone o las entrega al sistema buddy por lotes <F id="03-especificacion-2025-kdoc-mm_physical_memory" en="«Zones»" />. Es la misma idea que los cargadores.
+
+Queda una pregunta de huevo y gallina, que Mel Gorman hacía en su libro sobre la memoria de Linux. El sistema buddy necesita memoria para sus propias listas, y al encender la máquina todavía no hay nadie que la reparta <F id="03-libro-2004-gorman-understand" en="cap. 5" />. De eso se ocupa un asignador más tosco que solo vive durante el arranque. En 2004 era un mapa de bits con primer ajuste. Hoy se llama `memblock`, y cuando el sistema buddy está listo le entrega las páginas que han quedado libres <F id="03-especificacion-2025-kdoc-mm_physical_memory" en="«Zone structure», managed_pages" />.
+
+El propio núcleo de Linux quiere a veces un tramo grande y le basta con que las direcciones sean seguidas. Para eso está `vmalloc`, que toma páginas de donde las haya y las proyecta una detrás de otra en su espacio de direcciones <F id="03-especificacion-2025-kdoc-mm-api" en="«Virtually Contiguous Mappings»" />. Hay incluso una función, `kvmalloc`, que intenta primero conseguir marcos contiguos y, si no puede, recurre a `vmalloc`.
+
+## Borrar una región sin dejar punteros sueltos
+
+<Desarrolla tema="regiones" />
+
+La arena de Hanson tenía un grupo de objetos permanentes y otro de pasajeros. Un programa puede querer muchos más, creados y borrados sobre la marcha, uno por cada petición que atiende un servidor o por cada archivo que abre un compilador. A esas arenas que se crean y se destruyen como un objeto más se las suele llamar **regiones**, y vuelven a traer, multiplicado, el problema del puntero que sobrevive.
+
+David Gay y Alex Aiken quisieron que borrar una región fuera seguro. Su lenguaje, RC, es C con regiones, que se crean con `newregion`, reparten memoria con `ralloc` y se borran con `deleteregion`. Cada región lleva la cuenta de cuántos punteros la señalan desde fuera, y si al borrarla esa cuenta no es cero, el programa se para <F id="04-paper-2001-gay-aiken-regions-2001" en="§1 y §3" />.
+
+Contar por regiones sale más barato que contar por objetos. Un puntero que va de un nodo a otro de la misma región no se cuenta, así que un árbol de un millón de nodos puede tener un solo puntero contado, el que llega a su raíz desde fuera. Y los ciclos, que confunden a quien cuenta por objetos, no molestan mientras no salgan de la región.
+
+Aun así había que llevar la cuenta en cada escritura de un puntero, y eso llegaba a costar el 27 % del tiempo del programa. Dejaron entonces que el programador anotara en el tipo de un puntero que siempre señala dentro de su propia región. Ahí no hay nada que contar, basta con comprobar que la anotación dice la verdad, y muchas de esas comprobaciones las quitaba el compilador. El peor caso bajó al 11 % <F id="04-paper-2001-gay-aiken-regions-2001" en="resumen y §1" />.
+
+De lo que no se libra ninguna región es de guardar a sus muertos. Un objeto que ya no hace falta sigue ocupando sitio hasta que se borra la región entera. Emery Berger, Benjamin Zorn y Kathryn McKinley midieron cuánta memoria de más necesitaban los programas con regiones en su peor momento, comparados con liberar cada objeto justo después de su último uso. Era un 23 % de media <F id="04-paper-2002-berger-custom-2002" en="§7.3, p. 9" />.
+
+## Montar un asignador por capas
+
+<Desarrolla tema="asignadores-por-capas" />
+
+Todos estos asignadores comparten trozos. El pool es una lista de huecos puesta delante de una arena, y el slab, una lista por página con una cuenta al lado. En 2001, los mismos Berger, Zorn y McKinley propusieron escribir cada trozo una sola vez y <Hito id="ms-2001-berger-heap-layers-custom-allocators">montar asignadores apilándolos</Hito>. Su biblioteca se llama Heap Layers y está en C++ <F id="04-paper-2001-berger-heaplayers-2001" en="§3" />.
+
+La capa de abajo pide memoria al sistema, y las demás tienen las mismas dos operaciones, `pedir` y `liberar`. Lo que una no sabe hacer se lo pasa a la que tiene debajo.
+
+<Codigo ejemplo="arenas-pools-y-slabs/capas" archivo="capas.cpp" region="capas" />
+
+Lo nuevo está en `template <class Debajo> struct ConLista : Debajo`. La primera parte ya la conoces de `std::vector<int>`. Es una plantilla, un tipo con un hueco por rellenar, y aquí el hueco se llama `Debajo` y espera otro tipo. Lo que va después de los dos puntos dice que `ConLista` se construye encima de él y tiene todo lo que tenga `Debajo`, más lo suyo. Si las dos capas tienen una función `pedir`, desde fuera se ve la de arriba, y `Debajo::pedir(n)` es la manera de llamar a la otra.
+
+`static_cast<Hueco*>(p)` le dice al compilador que trate esa dirección como la de un `Hueco`. En C++ no basta con asignarla, como en C.
+
+Para usar las capas se escriben unas dentro de otras.
+
+<Codigo ejemplo="arenas-pools-y-slabs/capas" archivo="capas.cpp" region="uso" />
+
+<Salida ejemplo="arenas-pools-y-slabs/capas" paso="ejecutar" />
+
+`ConCuenta` ha visto pasar mil peticiones. `ConLista` ha contestado a 999 con el bloque que acababan de liberar, y solo la primera ha llegado a `Sistema`. Si cambias el orden y pones la cuenta debajo de la lista, contará una. Como el compilador sabe qué capa hay debajo de cada una, puede copiar unas funciones dentro de otras hasta que no quede ninguna llamada, y los autores comprobaron que sus asignadores por capas corrían tanto como los escritos de una pieza <F id="04-paper-2001-berger-heaplayers-2001" en="§1" />.
+
+Esta `ConLista` tiene la trampa que ya le conoces al pool. Si un día alguien pide 100 bytes, le dará el bloque de 48 que tiene guardado, sin mirar el tamaño.
+
+Tampoco recoge al acabar. El bloque que le queda en la lista se pierde con ella. A una de verdad le haría falta un destructor, que es la función que C++ llama cuando un objeto deja de existir.
+
+## Cuando el asignador propio no gana nada
+
+<Desarrolla tema="la-advertencia-de-berger" />
+
+Con una biblioteca así delante, lo natural era salir a buscar programas que mejorar. Un año después los mismos tres autores reunieron ocho que ya traían su propio asignador, entre ellos el compilador GCC, el servidor web Apache y el `lcc` de Hanson. Quitaron el que tenían y pusieron en su lugar uno general, el de Doug Lea, el antepasado del `malloc` de glibc.
+
+<Predice
+  id="ocho-programas"
+  pregunta="En casi todos, el autor había escrito su asignador para ir más deprisa. ¿En cuántos de los ocho se notó de verdad la pérdida al quitárselo?"
+>
+  <Opcion>En los ocho</Opcion>
+  <Opcion>En seis</Opcion>
+  <Opcion correcta>En dos</Opcion>
+  <Opcion>En ninguno</Opcion>
+  <Respuesta>
+
+En `lcc` y en `mudlle`, que con el asignador general tardaban entre un 21 y un 47 % más. En los otros seis, la diferencia media no llegaba al 2 %, y uno de ellos incluso mejoró un poco <F id="04-paper-2002-berger-custom-2002" en="§7.1, p. 8" />.
+
+  </Respuesta>
+</Predice>
+
+Los dos que ganaban usaban regiones, aunque no todos los que usaban regiones ganaban. A la mayoría de los programadores los autores les daban un consejo sencillo, usar un buen asignador general en vez de escribir otro <F id="04-paper-2002-berger-custom-2002" en="§1" />. Comparados con el asignador que traía Windows, cinco de los ocho asignadores a medida quedaban muy bien <F id="04-paper-2002-berger-custom-2002" en="§7.1, p. 8" />. Lo que habían demostrado era que el de Windows era lento.
+
+El caso de `lcc` cierra el círculo. En 1988 Hanson advertía de que su arena se pagaba con memoria <F id="04-paper-1988-hanson-arena-1990" en="p. 6" />. Catorce años después alguien le puso número. `lcc` necesitaba en su peor momento 4,7 MB, un 63 % más que los 2,9 MB que le habrían bastado liberando cada objeto en cuanto dejaba de usarse <F id="04-paper-2002-berger-custom-2002" en="p. 9 y tabla 4" />.
+
+Lo que ellos proponían era una mezcla, el *reap*, una región que además deja liberar objetos sueltos y reutiliza su sitio. En `lcc` y `mudlle` iba menos de un 8 % más lenta que las regiones originales <F id="04-paper-2002-berger-custom-2002" en="p. 8" />.
+
+## La misma lista de peticiones para todos
+
+<Desarrolla tema="cinco-asignadores-una-secuencia" />
+
+Falta ponerlos juntos. Este programa se inventa una lista de 5724 pasos, cada uno una petición o una liberación, con seis tamaños de 24 a 500 bytes y con objetos que casi todos viven poco. Se la da sin cambiar nada a una arena, a un pool de casillas de 512 bytes, a unos slabs con una caché por tamaño, a un sistema buddy y al `malloc` de glibc, que aquí representa a las listas separadas por tamaños. Solo compara la memoria.
+
+<Salida ejemplo="arenas-pools-y-slabs/cinco" paso="ejecutar" />
+
+Las columnas son bytes, en el momento en que había más objetos vivos. `vivo` es lo que el programa había pedido. `dentro` es lo que se pierde en los bloques entregados, por redondeo o por cabecera, o sea la fragmentación interna. `ocupa` cuenta las páginas del asignador que ya tienen marco. Se lo preguntamos al núcleo, y así la vara es la misma para los cinco. `fuera` es lo que falta para llegar hasta ahí, sobre todo huecos entre los bloques vivos.
+
+La arena está aquí fuera de su terreno, a propósito. Como no puede liberar nada suelto y nadie la vacía, ocupa once veces lo que el programa necesita. El pool pierde por dentro lo que la arena pierde por fuera, porque mete 24 bytes en una casilla de 512. Los slabs pierden en cada objeto lo mismo que la arena, el redondeo a 16, y aparte lo que sobra en las páginas a medio llenar. El buddy redondea cada petición a una potencia de dos y pierde por los dos lados.
+
+El `malloc` de glibc se ha arreglado con nueve páginas, menos que ninguno. Al sistema le había pedido bastante más, porque de entrada toma 132 KiB de direcciones y los va estrenando según hacen falta. Con otra lista de peticiones el orden cambiaría, y por eso conviene mirarlo paso a paso y no solo en la foto final.
+
+<Lamina id="lam-cinco-asignadores-una-secuencia" />
+
+En el laboratorio la lista la escribes tú. Empieza con la que viene puesta y ve quitando liberaciones. La arena se queda como está y los demás van creciendo hacia ella. Después busca una lista con la que el pool no pierda nada.
+
+<Laboratorio id="lab04" escena="la-misma-lista-para-los-cinco" />
+
+Los programas de este capítulo tienen algo en común que no hemos dicho, y es que en ellos trabaja un solo hilo. Vuelve a mirar el `pedir` de la arena, `p = zona + avance` y luego `avance += n`. Si dos hilos lo llaman a la vez, los dos pueden leer el mismo `avance` y llevarse la misma dirección. Se arregla con un cerrojo, y entonces los ocho núcleos de la máquina hacen cola para sumar un número. Lo corriente es dar a cada hilo su propia arena. Con un `malloc`, que tiene que dejar que un hilo libere lo que pidió otro, no es tan fácil, y de eso trata el capítulo siguiente (<C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>).
+
+## Ejercicios
+
+<Ejercicio id="sesenta-y-cuatro-a-mano" titulo="Un sistema buddy a lápiz" tipo="lapiz">
+
+Un sistema buddy reparte 64 KiB y su bloque más pequeño es de 4. Recibe, por este orden, peticiones de 5, 12, 3 y 20 KiB, y siempre elige el hueco libre más pequeño que sirva, el que empiece antes si hay varios. Después se liberan el bloque de 12 y el de 5.
+
+Dibuja el terreno después de cada petición. Al final, ¿qué bloques libres quedan? ¿Cabe otra petición de 20 KiB? ¿Cuánto se está perdiendo por redondeo?
+
+<Pista>
+
+Redondea primero. Los cuatro tamaños pasan a ser 8, 16, 4 y 32.
+
+</Pista>
+
+<Solucion>
+
+La petición de 5 parte 64 en dos de 32, el primero en dos de 16 y el primero de esos en dos de 8, y se queda con el que empieza en 0. La de 12 se lleva el de 16 que empieza en 16. La de 3 parte el de 8 que empieza en 8 y ocupa los KiB 8 a 12. La de 20 se lleva los 32 que empiezan en 32.
+
+Al liberar el de 12, su pareja son los KiB 0 a 16, que no están enteros libres, así que no se junta. Al liberar el de 5, su pareja es el bloque de 8 que empieza en 8, que está partido y tiene dentro la petición de 3. Tampoco. Quedan libres 8 KiB en 0, 4 en 12 y 16 en 16, que suman 28.
+
+Otra petición de 20 necesita 32 y no cabe. Dentro de lo entregado se pierden 13 KiB, 1 en el bloque de 4 y 12 en el de 32.
+
+El error más probable es juntar el hueco de 12 a 16 con el de 16 a 32 porque están pegados. El de 4 KiB que empieza en 12 tiene su pareja en 8. Basta con liberar la petición de 3 para que todo se vaya juntando hasta los 32 primeros.
+
+Aquí están los mismos pasos. Síguelos y después libera el bloque `c`.
+
+<Instrumento id="ins-sistema-buddy" escena="libre" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="residente-sin-objetos" titulo="Una arena casi vacía que no suelta su memoria" tipo="instrumento">
+
+En la arena que reserva direcciones, consigue más de 500 KiB de memoria residente con un avance de menos de 100 bytes. Después explica qué tendría que hacer un programa para no quedarse así, y por qué no conviene hacerlo en cada fotograma.
+
+<Instrumento id="ins-arena-que-reserva-direcciones" escena="libre" />
+
+<Pista>
+
+La memoria residente solo crece cuando se escribe, y vaciar no la baja.
+
+</Pista>
+
+<Solucion>
+
+Pide un objeto grande, escríbelo entero, vacía la arena y pide uno pequeño. El avance vuelve casi a cero y las páginas del objeto grande siguen teniendo marco.
+
+Un nivel del juego que un día necesitó 500 MiB deja la arena con ellos para el resto de la partida. El programa puede llamar a `madvise` con las páginas que pasen de cierta altura, y hacerlo cuando cambia de fase, al acabar el nivel. En cada fotograma saldría caro, porque el siguiente volvería a pagar un fallo por página, como la última fila de la tabla de la cuadrícula.
+
+Lo que suele fallar es pedir el objeto grande y olvidarse de escribirlo. Entonces crece lo comprometido y la residente no se mueve.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="alinear-a-medida" titulo="Alinear solo lo necesario" tipo="codigo">
+
+Escribe una función `pedir(n, alineacion)` para la arena de `letras.c` que desperdicie lo mínimo. `alineacion` es una potencia de dos. Calcula cuánto avanza la arena con mil textos de 5 bytes seguidos de un `double`, y compáralo con redondear cada tamaño a 16.
+
+<Pista>
+
+Lo que hay que redondear es el sitio donde empieza el objeto. Lo que mide da igual.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="arenas-pools-y-slabs/alinear-a-medida" archivo="alinear.c" region="pedir" />
+
+<Salida ejemplo="arenas-pools-y-slabs/alinear-a-medida" paso="ejecutar" />
+
+El relleno es lo que falta desde la dirección en la que estamos hasta el siguiente múltiplo de `alineacion`. El segundo `%` está para cuando no falta nada.
+
+Los textos piden alineación 1 y se colocan pegados, hasta el byte 5000, que ya es múltiplo de 8. El `double` ocupa los 8 siguientes. Redondeando cada tamaño a 16 se gastan más del triple.
+
+Hay tres errores frecuentes. El primero es seguir redondeando `n`, con lo que un `double` detrás de un solo texto vuelve a caer en el byte 5. El segundo es redondear el avance en vez de la dirección. Con 8 y con 16 sale bien, porque `malloc` ya da múltiplos de 16, y con 64 depende de dónde haya caído la zona. La última línea de la salida lo prueba. El tercero es olvidar que el relleno también ocupa. Si se comprueba que caben `n` bytes y no se cuenta lo que se ha saltado para alinear, el último objeto se sale de la arena.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-memoria-de-un-juego" titulo="Repartir la memoria de un juego" tipo="diseno">
+
+Un juego maneja cuatro clases de objetos. Los del nivel (mapa, texturas, enemigos colocados) duran hasta que se cambia de nivel. Las balas nacen y mueren a centenares por segundo y miden todas lo mismo. Los textos que se dibujan en pantalla se montan en cada fotograma y no sirven para el siguiente. Las partidas guardadas que llegan de la red tienen un tamaño imprevisible y se quedan hasta que el jugador las borra.
+
+Elige un asignador para cada una y di qué error de programación se vuelve más fácil de cometer con tu elección.
+
+<Pista>
+
+Para cada clase, contesta por separado cuánto viven, cuánto miden y en qué orden se van.
+
+</Pista>
+
+<Solucion>
+
+Una arena para el nivel y otra, que se vacía en cada fotograma, para los textos. Para las balas, un pool. Las partidas guardadas, con `malloc`, porque ni comparten vida ni comparten tamaño y no sabemos nada que se pueda aprovechar.
+
+Con las arenas, el error más fácil es guardar un puntero que sobrevive a la suya, por ejemplo el texto de un fotograma dentro de un objeto del nivel. Con el pool, liberar una bala dos veces o seguir usando una que ya es otra. Con `malloc`, olvidarse de liberar.
+
+También vale una pila para el nivel si se carga por zonas que se cierran en orden inverso. Lo que no funciona es una sola arena para todo, porque la partida que el jugador no borra impediría vaciarla.
+
+El error más corriente en el diseño es empezar por el asignador. Antes hay que medir si pedir y liberar memoria se nota en el tiempo del programa. En seis de los ocho de Berger no se notaba.
+
+</Solucion>
+
+</Ejercicio>

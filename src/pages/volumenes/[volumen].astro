@@ -6,6 +6,7 @@ import Documento from '#ui/armazon/Documento.astro';
 import Vecinos from '#ui/armazon/Vecinos.astro';
 import volumenesCss from '#ui/armazon/volumenes.css?inline';
 import { abrirLibro } from '#ui/composicion/libro.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
 
 export async function getStaticPaths() {
   const { plan } = (await abrirLibro()).contenido;
@@ -49,8 +50,12 @@ const vecindad = (volumen: ResumenDeVolumen | null) =>
           <p class="entrada__numero">{capitulo.etiqueta}</p>
           <div>
             <h2>{capitulo.escrito ? <a href={capitulo.href}>{capitulo.titulo}</a> : capitulo.titulo}</h2>
-            <p class="entrada__pregunta">{capitulo.pregunta}</p>
-            <p>{capitulo.promesa}</p>
+            <p class="entrada__pregunta">
+              <Marcado texto={capitulo.pregunta} />
+            </p>
+            <p>
+              <Marcado texto={capitulo.promesa} />
+            </p>
           </div>
         </li>
       ))}

@@ -71,6 +71,26 @@ const quieto = (donde: Locator) =>
     )
     .toBe(0);
 
+type Caja = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
+
+/** Cuánto tapa un papel de otra cosa, en píxeles cuadrados. */
+function loQueTapa(papel: Caja, otra: Caja): number {
+  const ancho = Math.min(papel.x + papel.width, otra.x + otra.width) - Math.max(papel.x, otra.x);
+  const alto = Math.min(papel.y + papel.height, otra.y + otra.height) - Math.max(papel.y, otra.y);
+  return ancho > 0.5 && alto > 0.5 ? ancho * alto : 0;
+}
+
+/** El dibujo ha llegado a ese paso. Sin esperarlo, «quieto» puede ser que aún no ha empezado a moverse. */
+const enLaMarca = (donde: Locator, paso: number) =>
+  expect
+    .poll(() =>
+      donde
+        .locator('.banco__dibujo')
+        .first()
+        .evaluate((dibujo) => getComputedStyle(dibujo).getPropertyValue('--paso')),
+    )
+    .toBe(String(paso));
+
 test('arranca sobre lo pintado al construir, sin errores ni avisos', async ({ page }) => {
   const errores = await abrir(page);
   await expect(banco(page, 1).locator('.banco__paso')).toHaveText('Paso 0 de 10');
@@ -438,7 +458,7 @@ test('la nota no mueve la lámina ni tapa su pieza, y se quita tirando de la cin
     expect(await uno.boundingBox()).toEqual(antes);
     const [suya, papel] = await Promise.all([pieza(uno, id).boundingBox(), nota.boundingBox()]);
     if (suya === null || papel === null) throw new Error('Falta la pieza o su nota');
-    expect(suya.y + suya.height <= papel.y || papel.y + papel.height <= suya.y).toBe(true);
+    expect(loQueTapa(papel, suya)).toBe(0);
     await boton(uno, 'Quitar la nota').click();
     await expect(nota).toHaveCount(0);
   }
@@ -452,28 +472,49 @@ test('la nota sigue sin tapar su pieza cuando la pieza cambia de sitio', async (
   const nota = comparado.locator('.nota');
   for (const paso of [1, 5, 6, 10]) {
     await tocarLaTira(page, comparado, paso / 10);
+    await expect(comparado.getByRole('slider')).toHaveValue(String(paso));
+    await enLaMarca(comparado, paso);
     await quieto(comparado);
     const [suya, papel] = await Promise.all([cerrojo.boundingBox(), nota.boundingBox()]);
     if (suya === null || papel === null) throw new Error('Falta la pieza o su nota');
-    expect(suya.y + suya.height <= papel.y || papel.y + papel.height <= suya.y).toBe(true);
+    expect(loQueTapa(papel, suya)).toBe(0);
   }
 });
 
-test('a doble página la nota no tapa la rueda, que es con lo que se para', async ({ page }) => {
-  await abrir(page);
-  const uno = banco(page, 0);
-  await boton(uno, 'Prefiero mirar sin apostar').click();
-  for (const id of ['hilo-1/copia', 'cuenta', 'hilo-2']) {
-    await pieza(uno, id).click();
-    const [rueda, papel] = await Promise.all([
-      uno.locator('.rueda').boundingBox(),
-      uno.locator('.nota').boundingBox(),
-    ]);
-    if (rueda === null || papel === null) throw new Error('Falta la rueda o la nota');
-    expect(rueda.y + rueda.height <= papel.y || papel.y + papel.height <= rueda.y).toBe(true);
-    await boton(uno, 'Quitar la nota').click();
-  }
-});
+for (const [ancho, alto] of [
+  [1024, 768],
+  [1440, 900],
+  [548, 900],
+  [390, 900],
+] as const)
+  test(`a ${ancho} × ${alto} la nota sale entera y deja libres su pieza, la tira y la rueda`, async ({
+    page,
+  }) => {
+    await abrir(page, ancho);
+    await page.setViewportSize({ width: ancho, height: alto });
+    const uno = banco(page, 0);
+    await boton(uno, 'Prefiero mirar sin apostar').click();
+    for (const id of ['cuenta', 'hilo-1/copia', 'hilo-2/copia']) {
+      await pieza(uno, id).evaluate((suya) => {
+        suya.scrollIntoView({ block: 'center' });
+      });
+      await pieza(uno, id).click();
+      const nota = uno.locator('.nota');
+      await nota.evaluate((elemento) =>
+        Promise.all(elemento.getAnimations().map(({ finished }) => finished)),
+      );
+      const papel = await nota.boundingBox();
+      if (papel === null) throw new Error('La nota no se ve');
+      expect(papel.y, id).toBeGreaterThanOrEqual(-1);
+      expect(papel.y + papel.height, id).toBeLessThanOrEqual(alto + 1);
+      for (const otra of [pieza(uno, id), uno.locator('.tira'), uno.locator('.rueda')]) {
+        const suya = await otra.boundingBox();
+        if (suya === null) throw new Error('Falta algo que la nota no puede tapar');
+        expect(loQueTapa(papel, suya), `${id}: ${String(await otra.getAttribute('class'))}`).toBe(0);
+      }
+      await boton(uno, 'Quitar la nota').click();
+    }
+  });
 
 test('en un teléfono la nota sale en la pantalla en la que se ha tocado', async ({ page }) => {
   await abrir(page, 390);
@@ -511,6 +552,7 @@ test('con la letra al doble en un teléfono estrecho no se sale nada', async ({ 
       ),
     );
   expect(seSalen).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 
 test('lo que no cabe en una cara de la nota sigue a la vuelta', async ({ page }) => {

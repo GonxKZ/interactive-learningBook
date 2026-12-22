@@ -1,0 +1,32 @@
+{
+  "id": "pedir-y-devolver-memoria/crecer",
+  "titulo": "Una caja que crece mientras llegan partículas",
+  "archivos": [
+    "crecer.c"
+  ],
+  "pasos": [
+    {
+      "id": "diez",
+      "titulo": "Diez partículas",
+      "orden": "gcc -std=c23 -Wall -Wextra crecer.c -o crecer && seq 10 | sed 's/$/ 1/' | ./crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 particulas, sitio para 16"
+        }
+      }
+    },
+    {
+      "id": "mil",
+      "titulo": "Mil partículas",
+      "orden": "seq 1000 | sed 's/$/ 1/' | ./crecer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 particulas, sitio para 1024"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

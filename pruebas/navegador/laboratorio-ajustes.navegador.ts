@@ -96,6 +96,23 @@ test('la respuesta que se ha visto al llegar al final sigue a la vista al volver
   await expect(uno.locator('.solapa')).toHaveAttribute('data-levantada', '');
 });
 
+test('con la letra al doble, el valor de un ajuste no se pega a su rótulo', async ({ page }) => {
+  await abrir(page, 320);
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const ajuste = banco(page, 2).locator('.banco-ajuste--numero');
+  const [rotulo, valor] = await Promise.all([
+    ajuste.locator('label').evaluate((suyo) => {
+      const letras = document.createRange();
+      letras.selectNodeContents(suyo);
+      const { right, bottom } = letras.getBoundingClientRect();
+      return { right, bottom };
+    }),
+    ajuste.locator('output').boundingBox(),
+  ]);
+  if (valor === null) throw new Error('El valor no se ve');
+  expect(valor.x >= rotulo.right + 8 || valor.y >= rotulo.bottom - 1).toBe(true);
+});
+
 test('el error de un ajuste escrito se va en cuanto se corrige', async ({ page }) => {
   await abrir(page, 548);
   const libre = banco(page, 2);

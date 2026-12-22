@@ -18,13 +18,13 @@ import { narrar } from './narracion.ts';
 import { describir } from './textos.ts';
 import { examinar, piezas } from './piezas.ts';
 import {
-  DIRECCIONES,
   ESPACIO,
   MEMORIA,
   PAGINA,
   SISTEMA,
   colocar,
   cuentas,
+  esDireccion,
   huecos,
   traducir,
   trozosDe,
@@ -152,9 +152,7 @@ function descargar(estado: Estado, programa: string): Paso {
 function empezarAAcceder(estado: Estado, orden: Extract<Orden, { tipo: 'acceder' }>): Paso {
   const { programa, direccion, operacion } = orden;
   if (!estaCargado(estado, programa)) return noProcede(estado, 'sin-cargar', programa);
-  if (!Number.isInteger(direccion) || direccion < 0 || direccion >= DIRECCIONES) {
-    return noProcede(estado, 'direccion', programa);
-  }
+  if (!esDireccion(direccion)) return noProcede(estado, 'direccion', programa);
   const sinBase = estado.esquema === 'entero';
   const acceso: Acceso = {
     programa,

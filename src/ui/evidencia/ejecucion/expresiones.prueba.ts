@@ -121,8 +121,8 @@ describe('trocear una línea', () => {
 
 describe('lo que vale un dato grabado', () => {
   const casos: readonly (readonly [string, string | null, Valor | null])[] = [
-    ['-12', null, { clase: 'numero', numero: -12 }],
-    ['2.5', null, { clase: 'numero', numero: 2.5, real: true }],
+    ['-12', null, { clase: 'numero', numero: -12, mezclado: true }],
+    ['2.5', null, { clase: 'numero', numero: 2.5, real: true, mezclado: true }],
     // Sin el tipo no se sabe si es ese `double` o el `float` más cercano.
     ['2.5e-3', null, null],
     ["65 'A'", null, { clase: 'numero', numero: 65 }],

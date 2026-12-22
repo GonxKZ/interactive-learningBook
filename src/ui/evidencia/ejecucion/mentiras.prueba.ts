@@ -568,6 +568,24 @@ describe('programas grabados con GDB', () => {
       ],
     ],
     [
+      // Un `metros` se ve como 3, sin decimales, y dividido entre dos no da 1.
+      'otroNombre',
+      [
+        "4: m ← '3'",
+        "5: r ← '7'",
+        "6: b ← '2', c ← '2', x ← '0'",
+        '7: x ← linea',
+        "8: x ← '0'",
+        '9: x ← linea',
+        "10: x ← '0'",
+        '11: i ← linea',
+        '11: x ← linea, i ← linea',
+        "12: x ← '0'",
+        "13: i ← '0'",
+        '13: x ← b, i ← i',
+      ],
+    ],
+    [
       // La `i` de la línea 5 ya se ve al acabar la 4, y no es la suya.
       'unpaso',
       ["3: suma ← '0'", "4: suma ← i '5'", "5: i ← '0'", '5: v[0] ← i'],

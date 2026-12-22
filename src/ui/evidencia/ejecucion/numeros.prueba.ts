@@ -57,6 +57,9 @@ describe('las cuentas dan lo que en C', () => {
     ['un `int` que se pasa no está definido', entero(2147483647), '+', entero(1)],
     ['de un tipo desconocido no se sabe si tiene signo', de('contador', '3'), '>', entero(-1)],
     ['ni cuánto le cabe', de('contador', '2147483647'), '+', entero(1)],
+    ['con decimales, tres medios no son uno', de('metros', '3'), '/', entero(2)],
+    ['un `float` redondea', de('metros', '16777215'), '+', entero(2)],
+    ['ni compara con todas las cifras', de('metros', '16777216'), '==', entero(16777217)],
     ['dividir por cero', entero(1), '/', entero(0)],
     ['`%` con decimales', literal('1.5'), '%', entero(2)],
     ['un entero que aquí no cabe', de('long', '9007199254740993'), '==', de('long', '9007199254740992')],
@@ -73,6 +76,9 @@ describe('las cuentas dan lo que en C', () => {
   it('un tipo desconocido sí vale para lo que da igual de las dos maneras', () => {
     expect(calcular('+', de('contador', '3'), entero(-1))?.numero).toBe(2);
     expect(comparar('==', de('contador', '3'), entero(-1))).toBe(false);
+    expect(calcular('/', de('contador', '6'), entero(2))?.numero).toBe(3);
+    // Con decimales no se podría.
+    expect(calcular('%', de('contador', '7'), entero(2))?.numero).toBe(1);
   });
 
   it('cambiar el signo de un `unsigned` también da la vuelta', () => {
@@ -100,6 +106,10 @@ describe('lo que queda al guardar', () => {
     ['int = -2147483648', de('long', '-2147483648'), 'int', 4, -2147483648],
     ['unsigned = -1', entero(-1), 'unsigned int', 4, null],
     ['int = 2.5', literal('2.5'), 'int', 4, null],
+    ['metros = 7', entero(7), 'metros', 4, 7],
+    ['metros = 16777217', entero(16777217), 'metros', 4, null],
+    ['metros = 2.5', literal('2.5'), 'metros', 4, null],
+    ['si = 2', entero(2), 'si', 1, null],
     ['long double = 1', entero(1), 'long double', 16, null],
   ])('%s', (_, valor, tipo, bytes, queda) => {
     const guardado = alGuardar(valor, { tipo });
@@ -112,6 +122,12 @@ describe('lo que queda al guardar', () => {
     expect(cabe(grande, { tipo: 'int64_t', bytes: 8 })).toBe(true);
     expect(cabe(literal('18446744073709551615u'), { tipo: 'int64_t', bytes: 8 })).toBe(false);
     expect(cabe(literal('18446744073709551615u'), { tipo: 'uint64_t', bytes: 8 })).toBe(true);
+  });
+
+  it('de un tipo con otro nombre, un número corto que no es justo no se sabe cuál es', () => {
+    expect(numeroDeDato({ tipo: 'metros', valor: '0.1', bytes: 4 })).toBeNull();
+    expect(numeroDeDato({ tipo: 'real', valor: '0.10000000000000001', bytes: 8 })?.numero).toBe(0.1);
+    expect(numeroDeDato({ tipo: 'metros', valor: '4.5', bytes: 4 })?.numero).toBe(4.5);
   });
 
   it.each(['010', '1.5L', '99999999999999999999'])('%s no se sabe leer', (texto) => {

@@ -12,7 +12,7 @@ interface Grabada {
   readonly paradas: readonly string[];
 }
 
-const TIPOS = { int: 4, float: 4, double: 8, bool: 1, _Bool: 1, 'unsigned int': 4 };
+const TIPOS = { int: 4, float: 4, double: 8, bool: 1, _Bool: 1, 'unsigned int': 4, metros: 4, real: 8 };
 
 export const GRABADAS = {
   comas: {
@@ -254,6 +254,41 @@ int main(void) {
       '5 | main: i:5 = 0',
       '6 | main: v:3[0] = 0, i:5 fuera',
       '7 | main:',
+    ],
+  },
+  otroNombre: {
+    codigo: String.raw`typedef float metros;
+typedef double real;
+int main(void) {
+    metros m = 3;
+    real r = 7;
+    int b = 2, c = 2, x = 0;
+    x = m / 2 > 1 ? b : c;
+    x = 0;
+    x = r / 2 == 3 ? b : c;
+    x = 0;
+    for (int i = 0; i < 2; i++) x = m / 2 > 1 ? b : c;
+    x = 0;
+    for (int i = 0; i < 2; i++) x = m > 2 ? b : c;
+    return x;
+}`,
+    paradas: [
+      '4 | main: m:4 metros, r:5 real, b:6 int, c:6 int, x:6 int',
+      '5 | main: m:4 = 3',
+      '6 | main: r:5 = 7',
+      '7 | main: b:6 = 2, c:6 = 2, x:6 = 0',
+      '8 | main: x:6 = 2',
+      '9 | main: x:6 = 0',
+      '10 | main: x:6 = 2',
+      '11 | main: x:6 = 0, i:11 int',
+      '11 | main: i:11 = 0',
+      '11 | main: x:6 = 2, i:11 = 1',
+      '12 | main: i:11 fuera',
+      '13 | main: x:6 = 0, i:13 int',
+      '13 | main: i:13 = 0',
+      '13 | main: x:6 = 2, i:13 = 1',
+      '14 | main: i:13 fuera',
+      '15 | main:',
     ],
   },
 } as const satisfies Readonly<Record<string, Grabada>>;

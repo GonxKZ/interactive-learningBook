@@ -17,7 +17,10 @@ export interface Numero {
   readonly largo?: true;
   /** Un entero de un tipo que no se conoce: puede tener signo o no. */
   readonly dudoso?: true;
-  /** Sale de un `c ? a : b` del que no se conoce la otra rama: puede que C lo haya pasado a otro tipo. */
+  /**
+   * Puede que tenga decimales aunque no se vean: es de un tipo con otro nombre (`typedef float metros`) o sale de un
+   * `c ? a : b` del que no se conoce la otra rama.
+   */
   readonly mezclado?: true;
   /** Un entero que no cabe en un número de JavaScript. Se puede copiar, pero no hacer cuentas con él. */
   readonly cifras?: string;
@@ -71,6 +74,9 @@ function deTipo(tipo: string): Conocido {
 const MAYOR_INT = 0x7fffffff;
 const VUELTA = 2 ** 32;
 
+/** Si vale lo mismo en un `float` que en un `double`. */
+const justoEnTodos = (numero: number): boolean => Math.fround(numero) === numero;
+
 export const entero = (numero: number): Numero => ({ clase: 'numero', numero });
 
 /** El número grabado, o `null` si no lo es o no se sabe leer entero. */
@@ -81,10 +87,11 @@ export function numeroDeDato({ valor, tipo = '', bytes = 0 }: DatoConTipo): Nume
   if (texto === undefined || clase === 'otro-real') return null;
   const numero = Number(texto);
   if (clase === 'simple') return { clase: 'numero', numero: Math.fround(numero), real: true, simple: true };
-  if (clase === 'doble' || /[.e]/iu.test(texto)) {
-    // Sin saber el tipo, un número corto puede ser un `float`, y entonces no es justo ese.
-    const corto = texto.replace(/e.*$|\D/giu, '').length < 10 && Math.fround(numero) !== numero;
-    return tipo === '' && corto ? null : { clase: 'numero', numero, real: true };
+  if (clase === 'doble') return { clase: 'numero', numero, real: true };
+  if (/[.e]/iu.test(texto)) {
+    // De un `float` se escriben nueve cifras como mucho. Con más es un `double`; con menos, puede ser cualquiera.
+    if (texto.replace(/e.*$|\D/giu, '').length > 9) return { clase: 'numero', numero, real: true };
+    return justoEnTodos(numero) ? { clase: 'numero', numero, real: true, mezclado: true } : null;
   }
   const ocupa = bytes > 0 ? bytes : largo ? 8 : 4;
   return {
@@ -93,7 +100,8 @@ export function numeroDeDato({ valor, tipo = '', bytes = 0 }: DatoConTipo): Nume
     ...(ocupa === 8 && !estrecho && { largo: true }),
     ...(natural && !estrecho && { natural: true }),
     // Con un menos delante, tiene signo.
-    ...(clase === 'otro' && caracter === undefined && numero >= 0 && { dudoso: true }),
+    ...(clase === 'otro' &&
+      caracter === undefined && { ...(numero >= 0 && { dudoso: true }), mezclado: true }),
     ...(!Number.isSafeInteger(numero) && { cifras: texto }),
   };
 }
@@ -147,6 +155,9 @@ export function cabe(
   if (clase === 'simple') return cifras === undefined && Math.fround(numero) === numero;
   if (clase === 'doble') return cifras === undefined && Number.isFinite(numero);
   if (!Number.isInteger(numero)) return false;
+  // Con otro nombre puede ser un `float`, que redondea, o un `bool`, que de todo hace un 1.
+  if (clase === 'otro' && (!justoEnTodos(numero) || (bytes === 1 && numero !== 0 && numero !== 1)))
+    return false;
   const bits = 8 * (bytes > 0 ? bytes : 4);
   if (cifras === undefined && bits < 64) {
     const mitad = 2 ** (bits - 1);
@@ -187,27 +198,40 @@ function convertido(numero: number, { real, simple, natural, largo }: Tipo): num
 
 const acotado = (numero: number): number | null => (Number.isFinite(numero) ? numero : null);
 
+/** Lo que solo se hace con enteros: si el programa lo hace, ese tipo no tiene decimales. */
+const DE_ENTEROS = new Set(['%', '<<', '>>', '&', '|', '^']);
+
+/** Los tipos en los que puede hacerse una cuenta, si no se sabe de cuál es alguno de sus números. */
+function posibles(a: Numero, b: Numero, tipo: Tipo, signo: string): readonly Tipo[] {
+  const dudoso = tipo.real !== true && (a.dudoso === true || b.dudoso === true);
+  const conDecimales = !DE_ENTEROS.has(signo) && (a.mezclado === true || b.mezclado === true);
+  const hayDoble = [a, b].some((uno) => uno.mezclado !== true && uno.real === true && uno.simple !== true);
+  return [
+    tipo,
+    ...(dudoso ? [{ ...tipo, natural: true } as const] : []),
+    ...(conDecimales ? [{ real: true } as const] : []),
+    ...(conDecimales && !hayDoble ? [{ real: true, simple: true } as const] : []),
+  ];
+}
+
 /**
- * Hace una cuenta con dos números ya llevados a su tipo. Si no se sabe si uno tiene signo, se hace de las dos
- * maneras y tiene que salir lo mismo.
+ * Hace una cuenta con dos números ya llevados a su tipo. Si no se sabe del todo de qué tipo es uno, se hace de todas
+ * las maneras que puede ser y tiene que salir lo mismo.
  */
 function conTipo<T extends number | boolean>(
+  signo: string,
   a: Numero,
   b: Numero,
   hacer: (a: number, b: number, tipo: Tipo) => T | null,
-): { readonly sale: T; readonly tipo: Tipo; readonly dudoso: boolean } | null {
+): { readonly sale: T; readonly tipo: Tipo } | null {
   if (a.cifras !== undefined || b.cifras !== undefined) return null;
   const tipo = comun(a, b);
-  const dudoso = tipo.real !== true && (a.dudoso === true || b.dudoso === true);
-  const maneras = dudoso ? [tipo, { ...tipo, natural: true } as const] : [tipo];
-  const salen = maneras.map((uno) => {
+  const salen = posibles(a, b, tipo, signo).map((uno) => {
     const [x, y] = [convertido(a.numero, uno), convertido(b.numero, uno)];
     return x === null || y === null ? null : hacer(x, y, uno);
   });
   const [sale] = salen;
-  return sale === null || sale === undefined || salen.some((otra) => otra !== sale)
-    ? null
-    : { sale, tipo, dudoso };
+  return sale === null || sale === undefined || salen.some((otra) => otra !== sale) ? null : { sale, tipo };
 }
 
 function operar(signo: string, a: number, b: number, { real }: Tipo): number | null {
@@ -240,21 +264,25 @@ function operar(signo: string, a: number, b: number, { real }: Tipo): number | n
   }
 }
 
+/** Lo que sigue sin saberse del tipo de una cuenta. */
+function dudasDe(tipo: Tipo, a: Numero, b: Numero, signo = ''): Pick<Numero, 'dudoso' | 'mezclado'> {
+  const dudoso = tipo.real !== true && (a.dudoso === true || b.dudoso === true);
+  const mezclado = !DE_ENTEROS.has(signo) && (a.mezclado === true || b.mezclado === true);
+  return { ...(dudoso && { dudoso }), ...(mezclado && { mezclado }) };
+}
+
 /** Una cuenta con dos números, o `null` si no se sabe lo que da en C. */
 export function calcular(signo: string, a: Numero, b: Numero): Numero | null {
-  const mezclado = a.mezclado === true || b.mezclado === true;
-  // Si resulta que era un número con decimales, dividir no trunca, y un `float` no redondea.
-  if (mezclado && (signo === '/' || a.simple === true || b.simple === true)) return null;
   const desplaza = signo === '<<' || signo === '>>';
   // El tipo de un desplazamiento es el del número que se desplaza.
   const { largo: _, natural: __, ...cuanto } = b;
-  const hecha = conTipo(a, desplaza ? cuanto : b, (x, y, tipo) => {
+  const hecha = conTipo(signo, a, desplaza ? cuanto : b, (x, y, tipo) => {
     const sale = operar(signo, x, y, tipo);
     return sale === null ? null : convertido(sale, tipo);
   });
   if (hecha === null) return null;
-  const { sale, tipo, dudoso } = hecha;
-  return { clase: 'numero', numero: sale, ...tipo, ...(dudoso && { dudoso }), ...(mezclado && { mezclado }) };
+  const { sale, tipo } = hecha;
+  return { clase: 'numero', numero: sale, ...tipo, ...dudasDe(tipo, a, b, signo) };
 }
 
 /** Lo que vale `c ? uno : otro`: C lleva los dos al mismo tipo, aunque solo use uno. */
@@ -264,9 +292,7 @@ export function elegido(uno: Numero, otro: Numero | null): Numero | null {
   const tipo = comun(uno, otro);
   const numero = convertido(uno.numero, tipo);
   if (numero === null) return null;
-  const dudoso = tipo.real !== true && (uno.dudoso === true || otro.dudoso === true);
-  const mezclado = uno.mezclado === true || otro.mezclado === true;
-  return { clase: 'numero', numero, ...tipo, ...(dudoso && { dudoso }), ...(mezclado && { mezclado }) };
+  return { clase: 'numero', numero, ...tipo, ...dudasDe(tipo, uno, otro) };
 }
 
 const COMPARACIONES: Readonly<Record<string, (a: number, b: number) => boolean>> = {
@@ -283,7 +309,7 @@ export const esComparacion = (signo: string): boolean => Object.hasOwn(COMPARACI
 /** Lo que contesta una comparación, o `null` si no se sabe. */
 export function comparar(signo: string, a: Numero, b: Numero): boolean | null {
   const hacer = COMPARACIONES[signo];
-  return hacer === undefined ? null : (conTipo(a, b, hacer)?.sale ?? null);
+  return hacer === undefined ? null : (conTipo(signo, a, b, hacer)?.sale ?? null);
 }
 
 /** `-x`. */

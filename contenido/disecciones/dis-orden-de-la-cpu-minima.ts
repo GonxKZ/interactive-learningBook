@@ -58,7 +58,20 @@ const diseccion: Diseccion = {
         'El código decide qué significan las cuatro cifras de al lado. En LOAD son la celda que se lee, en STORE la que se escribe y en JUMP el sitio al que se salta.',
     },
   ],
-  recorridos: [],
+  recorridos: [
+    {
+      id: 'del-numero-a-la-orden',
+      titulo: 'Del 26 a LOAD 10',
+      pasos: [
+        {
+          pieza: 'codigo',
+          texto:
+            '26 entre 16 da 1 y sobran 10. El cociente son las cuatro cifras altas, 0001, y el 1 es LOAD.',
+        },
+        { pieza: 'direccion', texto: 'Lo que sobra son las cuatro bajas, 1010. Es la celda 10.' },
+      ],
+    },
+  ],
   fuentes: [{ recurso: 'von-neumann-1945-edvac', lugar: '§15.3 y §15.4, p. 40 y 41' }],
 };
 

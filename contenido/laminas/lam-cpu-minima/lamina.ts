@@ -224,6 +224,12 @@ const lamina: Lamina = {
     { tipo: 'alimenta', desde: 'acumulador', hacia: 'cero', explicacion: 'Entran sus ocho cifras.' },
     {
       tipo: 'alimenta',
+      desde: 'alu/cifra/nand',
+      hacia: 'acumulador',
+      explicacion: 'El acumulador copia lo que hayan contestado las diez de cada cifra.',
+    },
+    {
+      tipo: 'alimenta',
       desde: 'instruccion/codigo',
       hacia: 'control',
       explicacion: 'Dice qué hay que hacer.',

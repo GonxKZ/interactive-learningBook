@@ -60,7 +60,7 @@ Con un 7. El 3 dice qué celda se abre, y lo que sale es lo que hay dentro. Para
 
 <Desarrolla tema="un-solo-organo" />
 
-El informe repasa entonces para qué necesita memoria la máquina. Para los resultados a medias de una multiplicación, para las órdenes, que en un problema complicado pueden ser muchas, para tablas de funciones, para los datos de partida. Son trabajos distintos, y con todo resulta «tentador tratar la memoria entera como un solo órgano», con partes que se puedan intercambiar <F id="von-neumann-1945-edvac" en="§2.4 y §2.5, p. 2 y 3" />.
+El informe repasa entonces para qué necesita memoria la máquina. Para los resultados a medias de una multiplicación, para las órdenes, que en un problema complicado pueden ser muchas, para tablas de senos o de logaritmos, para los datos de partida. Son trabajos distintos, y con todo resulta «tentador tratar la memoria entera como un solo órgano», con partes que se puedan intercambiar <F id="von-neumann-1945-edvac" en="§2.4 y §2.5, p. 2 y 3" />.
 
 La consecuencia tarda un poco en verse. Si las órdenes ocupan las mismas celdas que los números, las órdenes *son* números. A una máquina así la llamamos de <Define id="programa-almacenado">programa almacenado</Define>, y tiene de particular que para cambiarla de oficio basta con escribir otros números en ella. No hace falta tocar un cable. Un libro que enseña a programar desde el ensamblador lo resume en una frase: en un ordenador no hay ninguna diferencia entre un programa y los datos de un programa, salvo el uso que se hace de ellos <F id="bartlett-2004-programming-ground-up" en="cap. 2, p. 9" />.
 
@@ -124,7 +124,7 @@ Se puede comprobar con cualquier programa. En C, el nombre de una función sirve
 
 <Codigo ejemplo="programa-almacenado/codigo" archivo="codigo.c" />
 
-La primera línea que escribe es `doble(21) = 42`, y la segunda, esta fila de números en base dieciséis: `f3 0f 1e fa 8d 04 3f c3`. Son una función entera. También aquí hay un código de operación y unos campos que dicen con qué se trabaja, aunque más apretados.
+La primera línea que escribe es `doble(21) = 42`, y la segunda, esta fila de números en base dieciséis: `f3 0f 1e fa 8d 04 3f c3`. Son una función entera. También aquí hay un código de operación y unos campos que dicen con qué se trabaja, aunque más apretados <F id="intel-2025-sdm-vol2a" en="§2.1.2 y §2.1.3" />.
 
 <Diseccion id="dis-bytes-de-doble" />
 
@@ -283,7 +283,7 @@ El programa llega a escribir dos líneas. Al intentar cambiar el byte, el proces
   </Respuesta>
 </Predice>
 
-El impedimento no lo pone la memoria, que es la misma para todo. Lo pone el sistema operativo, que reparte permisos por trozos de 4096 bytes. Linux los enseña en un archivo, `/proc/self/maps`, y este programa busca en él tres direcciones, la de una función, la de una variable global y la de una local.
+El impedimento no lo pone la memoria, que es la misma para todo. Lo pone el <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre los demás; aquí, Linux">sistema operativo</T>, que reparte permisos por trozos de 4096 bytes. Linux los enseña en un archivo, `/proc/self/maps`, y este programa busca en él tres direcciones, la de una función, la de una variable global y la de una local.
 
 <Codigo ejemplo="programa-almacenado/permisos" archivo="permisos.c" />
 
@@ -291,7 +291,7 @@ El impedimento no lo pone la memoria, que es la misma para todo. Lo pone el sist
 
 La `r` es de leer, la `w` de escribir y la `x` de ejecutar. Donde hay órdenes se puede leer y ejecutar, y donde hay datos, leer y escribir. Ninguno de los tres trozos deja a la vez escribir y ejecutar. Así, si un error como el de antes, o alguien con malas intenciones, consigue escribir unos números en los datos, el procesador se niega a tomarlos por órdenes.
 
-Eso son las costumbres de la casa, y se puede pedir otra cosa. El programa siguiente escribe cuatro números en una página nueva, como quien guarda datos, le pide a Linux que cambie el permiso con `mprotect` <F id="03-especificacion-2025-man-man2_mprotect" /> y después la llama como si fuera una función.
+Eso son las costumbres de la casa, y se puede pedir otra cosa. El programa siguiente escribe cuatro números en una página nueva, como quien guarda datos, le pide a Linux que cambie el permiso con `mprotect` <F id="03-especificacion-2025-man-man2_mprotect" en="«DESCRIPTION»" /> y después la llama como si fuera una función.
 
 <Codigo ejemplo="programa-almacenado/pagina" archivo="pagina.c" />
 
@@ -335,7 +335,7 @@ Hay un remedio más directo, que es poner otro tubo. Una memoria para las órden
 
 <Instrumento id="ins-cuello-de-botella" escena="dos-tubos" />
 
-A esto se le llama <Define id="arquitectura-harvard">arquitectura Harvard</Define>, por una máquina de relés que IBM construyó y mandó a Harvard en 1944. Llevaba las órdenes en una cinta perforada y los números en contadores <F id="lee-seshia-2025-embedded-systems-2ed" en="recuadro de la p. 241" />. Muchos microcontroladores son así, entre ellos los que llevan un Cortex-M4 <F id="arm-2010-cortex-m4-dgug" en="§1.1" />. Suelen tener el programa en una memoria flash, que no se borra al apagar, y los datos en RAM, y ya que las dos están separadas sale a cuenta leerlas a la vez (<C id="sin-sistema-operativo">Un ordenador sin sistema operativo</C>).
+A esto se le llama <Define id="arquitectura-harvard">arquitectura Harvard</Define>, por una máquina de relés que IBM construyó y mandó a Harvard en 1944. Llevaba las órdenes en una cinta perforada y los números en contadores <F id="lee-seshia-2025-embedded-systems-2ed" en="recuadro de la p. 241" />. Muchos microcontroladores son así, entre ellos los que llevan un Cortex-M4 <F id="arm-2010-cortex-m4-dgug" en="§1.1" />. Suelen tener el programa en una <T id="memoria-flash" adelanto="la memoria que guarda lo escrito sin corriente, como la de un lápiz USB">memoria flash</T>, que no se borra al apagar, y los datos en RAM, y ya que las dos están separadas sale a cuenta leerlas a la vez (<C id="sin-sistema-operativo">Un ordenador sin sistema operativo</C>).
 
 Separarlas tiene un precio. Prueba el programa de la lista, el que se cambia a sí mismo, con dos memorias.
 

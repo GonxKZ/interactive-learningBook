@@ -78,7 +78,7 @@ Ahorrarse una lectura parece poca cosa para tanto lío. Chris Lattner, que empez
 
 <Salida ejemplo="tipo-efectivo-y-aliasing/ceros" paso="con-regla" />
 
-La función lee `P`, prepara los otros dos argumentos (0 y `0x9c40`, que son 40 000 bytes) y salta a `memset`, la función de la biblioteca que rellena memoria. Las líneas que empiezan por `R_X86_64` son apuntes para el enlazador.
+La función lee `P`, prepara los otros dos argumentos (0 y `0x9c40`, que son 40 000 bytes) y salta a `memset`, la función de la biblioteca que rellena memoria. Las líneas que empiezan por `R_X86_64` son apuntes para el enlazador.
 
 La suposición se puede apagar con la opción `-fno-strict-aliasing`, y entonces GCC tiene que traducir el bucle sin fiarse de los tipos.
 
@@ -230,7 +230,7 @@ Ese permiso lo paga el optimizador. Las dos funciones de este archivo rellenan u
 
 <Codigo ejemplo="tipo-efectivo-y-aliasing/precio-del-byte" archivo="lienzo.c" />
 
-<Predice id="cincuenta-veces" pregunta="Con `-O2` y 16 384 bytes, ¿cuánto más tarda `pintar` que `pintar_con_copia`?">
+<Predice id="cincuenta-veces" pregunta="Con `-O2` y 16 384 bytes, ¿cuánto más tarda `pintar` que `pintar_con_copia`?">
   <Opcion>Lo mismo</Opcion>
   <Opcion>Algo más, sin llegar al doble</Opcion>
   <Opcion correcta>Unas cincuenta veces más</Opcion>

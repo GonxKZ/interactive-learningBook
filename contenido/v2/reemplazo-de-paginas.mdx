@@ -224,7 +224,7 @@ La de ceros casi desaparece. La de instrucciones se queda en menos de la mitad, 
 
 Traer una página del intercambio cuesta casi lo mismo que traer ocho seguidas. Con un disco que gira, mover el cabezal hasta el sitio es lo que más tarda, y con un SSD cada petición tiene su coste fijo. Linux lee de más por si acaso, igual que hace con los archivos. El número está en `/proc/sys/vm/page-cluster` y es un exponente. Vale 3, y $2^3$ son ocho páginas <F id="03-especificacion-2025-kdoc-admin_sysctl_vm" en="page-cluster" />.
 
-Se nota en las cuentas. `anonimas.c` pide 128 MiB sin archivo y escribe tres veces en cada una de sus 32 768 páginas.
+Se nota en las cuentas. `anonimas.c` pide 128 MiB sin archivo y escribe tres veces en cada una de sus 32 768 páginas.
 
 <Codigo ejemplo="reemplazo-de-paginas/sin-archivo" archivo="anonimas.c" region="vueltas" />
 
@@ -238,7 +238,7 @@ Para que use el intercambio hay que ponerlo en un grupo donde solo quepa la mita
 systemd-run --user --scope -p MemoryMax=64M -p MemorySwapMax=256M ./anonimas
 ```
 
-Ahora ninguna página aguanta hasta la vuelta siguiente. En <Epi c="observacion">esta máquina</Epi>, la segunda y la tercera tuvieron unos 4100 fallos mayores cada una, y cada fallo trajo ocho páginas. Ocho por 4096 son 32 768.
+Ahora ninguna página aguanta hasta la vuelta siguiente. En <Epi c="observacion">esta máquina</Epi>, la segunda y la tercera tuvieron unos 4100 fallos mayores cada una, y cada fallo trajo ocho páginas. Ocho por 4096 son 32 768.
 
 Que las páginas sean vecinas en el intercambio no quiere decir que lo sean en el programa. Lo son si salieron de la memoria a la vez. En un recorrido en orden coincide, y por cada fallo llegan siete páginas que van a hacer falta enseguida. Si el programa salta de un lado a otro, llegan siete que nadie quiere, y para dejarles sitio hay que echar otras siete. Con `page-cluster` a 0 cada fallo trae una y espera menos. Puede convenir cuando el intercambio está en la propia memoria, comprimido, porque ahí no hay ningún viaje que aprovechar.
 

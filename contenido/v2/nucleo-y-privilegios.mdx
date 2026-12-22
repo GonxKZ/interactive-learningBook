@@ -305,7 +305,7 @@ Con dos copias atadas al mismo procesador cambia el reparto:
 
 <Salida ejemplo="nucleo-y-privilegios/huecos" paso="compartido" />
 
-A cada una le falta medio segundo de su segundo, y ninguna ha hecho nada para cederlo. De esos números sale lo que dura un turno. La primera ha estado 509 418 microsegundos sin el procesador, repartidos casi del todo entre las 183 veces que se lo han quitado, y eso da unos 2,8 milisegundos cada vez. Con la otra sale lo mismo. Es lo que este Linux tiene apuntado para sus programas corrientes, 2 800 000 nanosegundos, y se puede leer en la línea `se.slice` de `/proc/self/sched`. Alguno se alarga, y de ahí los huecos de cuatro milisegundos.
+A cada una le falta medio segundo de su segundo, y ninguna ha hecho nada para cederlo. De esos números sale lo que dura un turno. La primera ha estado 509 418 microsegundos sin el procesador, repartidos casi del todo entre las 183 veces que se lo han quitado, y eso da unos 2,8 milisegundos cada vez. Con la otra sale lo mismo. Es lo que este Linux tiene apuntado para sus programas corrientes, 2 800 000 nanosegundos, y se puede leer en la línea `se.slice` de `/proc/self/sched`. Alguno se alarga, y de ahí los huecos de cuatro milisegundos.
 
 Con las tres piezas ya se puede seguir la partida entera. Vuelve al tablero, elige la escena «Libre», quita los modos, las puertas fijas o el reloj y mira por dónde se escapa A.
 

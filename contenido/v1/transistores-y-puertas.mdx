@@ -32,7 +32,7 @@ Enrolla un cable alrededor de un trozo de hierro y haz pasar corriente. Mientras
 
 Cada relé puede mover varios contactos a la vez. Unos están abiertos mientras no pasa nada y se cierran al accionarlo (contactos de trabajo), y otros hacen lo contrario (contactos de reposo). En la escalera de antes había dos de cada clase.
 
-Las centralitas automáticas de teléfonos y los mandos de los motores industriales estaban hechos de relés, muchos y muy enredados. Quien quería saber si un circuito se podía hacer con menos contactos lo dibujaba y probaba. En 1938, <Hito id="ms-1938-shannon-boolean-circuits">Claude Shannon</Hito> publicó un resumen de su tesis de máster del MIT en el que cada circuito se escribe como una ecuación, y se simplifica con unas reglas que, según él, son exactamente las del cálculo de proposiciones, la parte de la lógica que trata de frases verdaderas y falsas <F id="shannon-1938-relay-switching" en="p. 471" />.
+La luz de la escalera tiene dos interruptores y se entiende mirándola. Con veinte relés el dibujo deja de servir, porque nadie ve de un vistazo si sobra un contacto o si otro circuito más pequeño haría lo mismo. Hace falta una manera de escribir el circuito y hacer cuentas con él. <Hito id="ms-1938-shannon-boolean-circuits">Claude Shannon</Hito> propuso una en su tesis de máster, de la que publicó un resumen en 1938. Las cuentas que necesitaba ya existían, y eran las del cálculo de proposiciones, la parte de la lógica que trata de frases verdaderas y falsas <F id="shannon-1938-relay-switching" en="p. 471" />.
 
 Todo sale de dos maneras de juntar contactos. Míralas funcionar con los mismos dos.
 
@@ -40,7 +40,7 @@ Todo sale de dos maneras de juntar contactos. Míralas funcionar con los mismos 
 
 En serie, la corriente tiene que atravesar los dos, así que la bombilla luce si está accionado `x` *y* está accionado `y`. En paralelo le basta con uno, luce si está accionado `x` *o* está accionado `y`. Un contacto de reposo pone la tercera palabra, *no*, porque deja pasar cuando el relé no está accionado.
 
-Si abres el artículo te encontrarás los números al revés. Shannon le asigna a cada par de puntos una cantidad que llama *hindrance*, algo así como «lo que estorba». Vale 0 si el camino está cerrado, porque no estorba nada, y 1 si está abierto. Con esa elección, poner dos contactos en serie es sumar estorbos, y lo escribe con un `+`, mientras que en paralelo lo escribe como un producto <F id="shannon-1938-relay-switching" en="p. 472" />. La electrónica actual hace lo contrario y llama 1 a lo que conduce o a lo que está a tensión alta. Las dos versiones funcionan porque la lógica es la misma si se cambian a la vez los ceros por los unos y las «y» por las «o». A esa simetría le vamos a sacar partido enseguida.
+Si abres el artículo, los dos circuitos de la mesa te parecerán cambiados. El que está en serie es `x + y`, y el que está en paralelo, `xy`. Shannon cuenta lo que cada contacto estorba, que él llama *hindrance*, y puestos uno detrás de otro los estorbos se suman. El 1 es para el contacto abierto y el 0, para el cerrado <F id="shannon-1938-relay-switching" en="p. 472" />. La electrónica actual hace lo contrario y llama 1 a lo que conduce o a lo que está a tensión alta. Las dos versiones funcionan porque la lógica es la misma si se cambian a la vez los ceros por los unos y las «y» por las «o». A esa simetría le vamos a sacar partido enseguida.
 
 ## Una tabla con todas las filas lo dice todo
 
@@ -102,7 +102,7 @@ Diez niveles repartidos en 3,3 V quedan a 0,37 V uno de otro, así que la mitad 
 
 Con dos zonas bien separadas, una tensión se puede leer como un bit. Dentro de un chip no hay más que eso. Un hilo que está a 3,1 V tiene un 1, y si dentro de un rato está a 0,2 V, tiene un 0.
 
-Nada en esa idea obliga a que sea una tensión. En el artículo de 1948 en el que estrena la palabra <T id="bit">bit</T>, que según él se le ocurrió a John Tukey, Shannon pone como ejemplo «un dispositivo con dos posiciones estables, como un relé o un circuito biestable», que puede guardar uno, y añade que con N dispositivos se guardan N bits porque hay $2^N$ estados posibles <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />. Valen los dos sentidos en que se puede imantar un punto de un disco, o un condensador cargado y otro vacío. Lo que hace falta es que se puedan distinguir y que el ruido no baste para pasar de uno a otro.
+Nada en esa idea obliga a que sea una tensión. Shannon estrenó la palabra <T id="bit">bit</T> en un artículo de 1948, y se la atribuye a John Tukey. El primer ejemplo que pone de algo que guarda uno es un relé, y lo que le pide es que tenga «dos posiciones estables» <F id="shannon-1948-mathematical-theory-communication" en="p. 1" />. Valen también los dos sentidos en que se puede imantar un punto de un disco, o un condensador cargado y otro vacío. Lo que hace falta es que se puedan distinguir y que el ruido no baste para pasar de uno a otro.
 
 Un hilo suelto cumple mal lo de «estables». Mientras algo lo una a la alimentación o a tierra, su valor está sujeto. Si se corta el camino, se queda con la carga que tenía, como el condensador, y la va perdiendo. Se dice entonces que está **al aire**. Al final del capítulo, uno de estos hilos va a hacer una faena.
 

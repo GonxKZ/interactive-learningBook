@@ -340,7 +340,7 @@ Con el `0.1 + 0.3 == 0.4` del principio pasa lo mismo. También es un empate, y 
 
 En el colegio se redondean las mitades hacia arriba, y para una cuenta suelta da igual. Piensa ahora en un contador con tres cifras decimales al que un programa le suma 0,125 y se lo quita después, una y otra vez. Está en 3,00. Subiendo las mitades, 3,125 se guarda como 3,13, y al quitarle 0,125 quedan 3,005, que se guardan como 3,01. Cada ida y vuelta deja una centésima de más. Con la regla del par, 3,125 se guarda como 3,12 y 2,995, como 3,00. El contador vuelve a su sitio. Goldberg recoge un teorema que lo asegura para cualquier pareja de números: después de la primera ida y vuelta, el valor ya no se mueve más <F id="goldberg-1991-floating-point" en="teorema 5, p. 186" />.
 
-<Epi c="implementacion">En glibc, la biblioteca de C de casi cualquier Linux, `printf` redondea igual al quitar decimales</Epi>. <Epi c="norma">C lo recomienda y no lo exige</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.23.6.1, párr. 13" />. Sorprende la primera vez:
+<Epi c="implementacion">En glibc, la biblioteca de C con la que están hechos estos ejemplos, `printf` redondea igual al quitar decimales</Epi>. <Epi c="norma">C lo recomienda y no lo exige</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.23.6.1, párr. 13" />. Sorprende la primera vez:
 
 <Codigo ejemplo="coma-flotante/empates" archivo="empates.c" />
 

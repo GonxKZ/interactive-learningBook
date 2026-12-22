@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import lamina from '#contenido/laminas/lam-vida-de-un-bloque/lamina.ts';
 import {
-  EN_REPOSO,
+  INICIAL,
   ETAPAS,
   LAMINAS,
   UNA_VIDA_ENTERA,
@@ -12,7 +12,9 @@ import {
   montaje,
 } from '#contenido/laminas/lam-vida-de-un-bloque/montaje.ts';
 import type { Estado, Etapa } from '#contenido/laminas/lam-vida-de-un-bloque/montaje.ts';
-import type { Solido } from '#dominio/montaje/montaje.ts';
+import { cuaternion, girar, suma } from '#dominio/montaje/algebra.ts';
+import { camaraDe, proyectar } from '#dominio/montaje/camara.ts';
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
 const con = (etapa: Etapa): Estado => ({ etapa, pequeno: 'en-la-bandeja' });
 const estados: readonly Estado[] = [...ETAPAS.map(con), { etapa: 'sin-pedir', pequeno: 'en-uso' }];
@@ -25,6 +27,31 @@ function solido(estado: Estado, cual: string): Solido {
 }
 const laminasEn = (etapa: Etapa): readonly Solido[] =>
   montaje(con(etapa)).solidos.filter(({ pieza }) => pieza === 'nucleo/paginas');
+
+/** Las esquinas de lo que tiene bulto, giradas si está girado. De una hoja, las de su contorno. */
+function esquinas(uno: Solido): readonly V3[] {
+  const q = cuaternion(uno.giro ?? [0, 0, 0]);
+  const suyas = (): readonly V3[] => {
+    if (uno.forma === 'hoja') return uno.hoja.contorno.map(([x, z]): V3 => [x, 0, z]);
+    if (!('mide' in uno)) return [];
+    const [ancho, alto, fondo] = uno.mide;
+    return [-ancho / 2, ancho / 2].flatMap((x) =>
+      [0, alto].flatMap((y) => [-fondo / 2, fondo / 2].map((z): V3 => [x, y, z])),
+    );
+  };
+  return suyas().map((esquina) => suma(uno.en, girar(esquina, q)));
+}
+
+/** Lo que se sale de un marco de 4:3, posada la lámina o levantada, que es cuando el motor se acerca un 5 %. */
+const loQueSeSale = ({ pose, solidos }: Montaje): readonly string[] =>
+  [pose.distancia, pose.distancia * 0.95].flatMap((distancia) => {
+    const camara = camaraDe({ ...pose, distancia }, { ancho: 4, alto: 3 });
+    const seSale = (esquina: V3): boolean => {
+      const { x, y } = proyectar(camara, esquina);
+      return Math.min(x, y) < 0 || Math.max(x, y) > 1;
+    };
+    return solidos.filter((uno) => esquinas(uno).some(seSale)).map(({ id }) => id);
+  });
 
 /** Si una caja está entera dentro de otra. Un vaso no tapa lo que lleva. */
 function estaDentro(uno: Solido, otro: Solido): boolean {
@@ -40,13 +67,17 @@ function estaDentro(uno: Solido, otro: Solido): boolean {
 
 describe('el montaje de la vida de un trozo', () => {
   it('tiene un cuerpo para cada pieza de la lámina y no nombra ninguna que no exista', () => {
-    const montadas = new Set(montaje(EN_REPOSO).solidos.map(({ pieza }) => pieza));
+    const montadas = new Set(montaje(INICIAL).solidos.map(({ pieza }) => pieza));
     expect(montadas).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 
   it('conserva los mismos sólidos en todas las etapas, para que se muevan y no aparezcan', () => {
-    expect(new Set(nombres(EN_REPOSO)).size).toBe(nombres(EN_REPOSO).length);
-    for (const estado of estados) expect(nombres(estado)).toEqual(nombres(EN_REPOSO));
+    expect(new Set(nombres(INICIAL)).size).toBe(nombres(INICIAL).length);
+    for (const estado of estados) expect(nombres(estado)).toEqual(nombres(INICIAL));
+  });
+
+  it('cabe entero en el marco en todas las etapas, posado y levantado', () => {
+    for (const estado of estados) expect(loQueSeSale(montaje(estado))).toEqual([]);
   });
 
   it('las láminas de memoria no se mueven al pedir, sino al escribir', () => {
@@ -101,7 +132,7 @@ describe('el montaje de la vida de un trozo', () => {
     const recorridos = [UNA_VIDA_ENTERA, UNO_PEQUENO];
     lamina.recorridos.forEach(({ pasos }, cual) => {
       pasos.forEach(({ pieza }, paso) => {
-        const { solidos } = montaje(recorridos[cual]?.[paso] ?? EN_REPOSO);
+        const { solidos } = montaje(recorridos[cual]?.[paso] ?? INICIAL);
         const suyos = solidos.filter((uno) => uno.pieza === pieza);
         const aLaVista = suyos.filter(
           (uno) => !solidos.some((otro) => otro !== uno && estaDentro(uno, otro)),

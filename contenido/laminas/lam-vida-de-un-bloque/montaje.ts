@@ -26,7 +26,7 @@ export interface Estado {
   readonly pequeno: 'en-la-bandeja' | 'en-uso';
 }
 
-export const EN_REPOSO: Estado = { etapa: 'entregado', pequeno: 'en-la-bandeja' };
+export const INICIAL: Estado = { etapa: 'entregado', pequeno: 'en-la-bandeja' };
 
 export const LAMINAS = 25;
 export const MIB_POR_LAMINA = 4;
@@ -316,7 +316,7 @@ function trozoPequeno({ pequeno }: Estado): readonly Solido[] {
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,
-  pose: { mira: [0, 0.4, 0], distancia: 34, grados: -12, altura: 48 },
+  pose: { mira: [-1, 0.4, 2], distancia: 40.5, grados: -12, altura: 48 },
   solidos: [
     ...FIJOS,
     tira(estado),

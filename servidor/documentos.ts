@@ -2,9 +2,10 @@
  * Los documentos de la biblioteca, para leerlos desde el libro. Solo salen los que figuran en el catálogo:
  * la ruta pedida se busca tal cual en su lista, y después `abrirArchivo` comprueba el disco.
  */
+import { isUtf8 } from 'node:buffer';
 import { realpath } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { juegoDeCaracteres, presentacionDe } from '#aplicacion/documentos/documentos.ts';
+import { presentacionDe } from '#aplicacion/documentos/documentos.ts';
 import type { ArchivoLocal } from '#dominio/catalogo/recurso.ts';
 import { abrirArchivo } from './archivos.ts';
 import type { ArchivoAbierto } from './archivos.ts';
@@ -24,10 +25,12 @@ export type EntregarDocumento = (
   ruta: string,
 ) => Promise<boolean>;
 
+/**
+ * El tipo, con su juego de caracteres. Si los bytes de una página son UTF-8 correcto, lo es, diga lo que
+ * diga la página: un texto antiguo con tildes no lo cumple por casualidad. Si no, decide lo que declare.
+ */
 async function tipoCompleto(tipo: string, { manejador }: ArchivoAbierto): Promise<string> {
-  if (tipo !== 'text/html') return tipo;
-  const juego = juegoDeCaracteres(await manejador.readFile());
-  return juego === null ? tipo : `${tipo}; charset=${juego}`;
+  return tipo === 'text/html' && isUtf8(await manejador.readFile()) ? `${tipo}; charset=utf-8` : tipo;
 }
 
 /** El nombre del archivo, codificado como pide la RFC 8187. */

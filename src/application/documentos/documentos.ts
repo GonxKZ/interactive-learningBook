@@ -62,16 +62,3 @@ const PRESENTACIONES: ReadonlyMap<string, Presentacion> = new Map([
 export function presentacionDe(formato: string): Presentacion {
   return PRESENTACIONES.get(formato) ?? descargar('application/octet-stream');
 }
-
-/**
- * Juego de caracteres de una página guardada. Si sus bytes son UTF-8 correcto, lo es, diga lo que diga la
- * página: un texto antiguo con tildes no lo cumple por casualidad. Si no, `null`, y decide lo que declare.
- */
-export function juegoDeCaracteres(bytes: Uint8Array): 'utf-8' | null {
-  try {
-    new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-    return 'utf-8';
-  } catch {
-    return null;
-  }
-}

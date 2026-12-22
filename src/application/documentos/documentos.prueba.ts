@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Acceso, Recurso } from '#dominio/catalogo/recurso.ts';
 import { obra } from '#aplicacion/biblioteca/_pruebas/obras.ts';
-import { documentosLegibles, juegoDeCaracteres, presentacionDe } from './documentos.ts';
+import { documentosLegibles, presentacionDe } from './documentos.ts';
 
 const conArchivo = (id: string, acceso: Acceso): Recurso =>
   obra({
@@ -79,17 +79,5 @@ describe('cómo se entrega cada formato', () => {
     ['constructor', 'application/octet-stream'],
   ])('%s se descarga', (formato, tipo) => {
     expect(presentacionDe(formato)).toMatchObject({ tipo, descarga: true });
-  });
-});
-
-describe('el juego de caracteres de una página guardada', () => {
-  it('es UTF-8 si sus bytes lo son, aunque la página no lo diga o diga otra cosa', () => {
-    const bytes = new TextEncoder().encode('<meta charset="iso-8859-1">Göran');
-    expect(juegoDeCaracteres(bytes)).toBe('utf-8');
-    expect(juegoDeCaracteres(new TextEncoder().encode('solo ASCII'))).toBe('utf-8');
-  });
-
-  it('si no lo son, lo decide el navegador con lo que declara la página', () => {
-    expect(juegoDeCaracteres(new Uint8Array([0x47, 0xf6, 0x72, 0x61, 0x6e]))).toBeNull();
   });
 });

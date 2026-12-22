@@ -1,0 +1,27 @@
+Doce huecos en el tablero
+
+El tablero tiene doce huecos. Consigue todos los que puedas. Después cambia los programas, pon barreras o quita los búferes.
+
+¿Puede acabar con `r1 = 1`, `r2 = 0` y `x = 1`, aunque el núcleo 1 escriba en `x` después de escribir en `y`?
+  (x) Sí
+  ( ) No
+
+Sí. El núcleo 0 lee su propio 1 en el búfer y encuentra `y` a 0. Luego salen las dos escrituras del otro, y la suya la última. En 2008 Paul Loewenstein dio con este caso, que sale en un Core 2 Duo y que las reglas publicadas por Intel el año anterior no permitían. En la revisión 29 de su manual ya cabe. En 20 millones de rondas en un Ryzen 9 8945HS ha salido 232 065 veces. De los 12 huecos se pueden llenar 5.
+
+Historia (8 pasos)
+1. El núcleo 0 ejecuta `x = 1`
+   El núcleo 0 hace `x = 1`. La escritura se queda en su búfer, y de momento solo la ve él.
+2. Sale del búfer del núcleo 0 `x = 1`
+   Sale del búfer del núcleo 0 `x = 1`. Ya está en la memoria, a la vista de todos.
+3. El núcleo 0 ejecuta `r1 = x`
+   El núcleo 0 lee `x` en la memoria. En `r1` queda 1.
+4. El núcleo 0 ejecuta `r2 = y`
+   El núcleo 0 lee `y` en la memoria. En `r2` queda 0.
+5. El núcleo 1 ejecuta `y = 2`
+   El núcleo 1 hace `y = 2`. La escritura se queda en su búfer, y de momento solo la ve él.
+6. El núcleo 1 ejecuta `x = 2`
+   El núcleo 1 hace `x = 2`. La escritura se queda en su búfer, y de momento solo la ve él.
+7. Sale del búfer del núcleo 1 `y = 2`
+   Sale del búfer del núcleo 1 `y = 2`, que era la más antigua. Ya está en la memoria, a la vista de todos.
+8. Sale del búfer del núcleo 1 `x = 2`
+   Sale del búfer del núcleo 1 `x = 2`. Ya está en la memoria, a la vista de todos. Se acabó la ronda, con `r1 = 1`, `r2 = 0` y `x = 2`. Es un final nuevo.

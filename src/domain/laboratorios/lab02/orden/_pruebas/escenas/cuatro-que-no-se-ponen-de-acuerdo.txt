@@ -1,0 +1,27 @@
+Dos que escriben y dos que miran
+
+El núcleo 2 mira `x` y luego `y`. El 3, al revés. Busca que uno vea solo la escritura de `x` y el otro solo la de `y`.
+
+¿Pueden acabar en desacuerdo sobre cuál de las dos escrituras llegó primero?
+  ( ) Sí
+  (x) No
+
+No, en un x86. Cuando una escritura sale de su búfer la ven a la vez todos los demás, y cada núcleo lee por orden. Si el 2 ve `x` y todavía no ve `y`, es que `x` llegó antes. Para que el 3 viera lo contrario tendría que haber llegado antes `y`. De los 16 finales que se pueden imaginar, ese es el que falta: salen 15. En 20 millones de rondas en un Ryzen 9 8945HS han aparecido los mismos, y ese no.
+
+Historia (8 pasos)
+1. El núcleo 0 ejecuta `x = 1`
+   El núcleo 0 hace `x = 1`. La escritura se queda en su búfer, y de momento solo la ve él.
+2. El núcleo 1 ejecuta `y = 1`
+   El núcleo 1 hace `y = 1`. La escritura se queda en su búfer, y de momento solo la ve él.
+3. Sale del búfer del núcleo 0 `x = 1`
+   Sale del búfer del núcleo 0 `x = 1`. Ya está en la memoria, a la vista de todos.
+4. El núcleo 2 ejecuta `r1 = x`
+   El núcleo 2 lee `x` en la memoria. En `r1` queda 1.
+5. El núcleo 2 ejecuta `r2 = y`
+   El núcleo 2 lee `y` en la memoria. En `r2` queda 0. El núcleo 1 ya ha hecho `y = 1`, pero nadie más lo ve mientras siga en su búfer.
+6. Sale del búfer del núcleo 1 `y = 1`
+   Sale del búfer del núcleo 1 `y = 1`. Ya está en la memoria, a la vista de todos.
+7. El núcleo 3 ejecuta `r3 = y`
+   El núcleo 3 lee `y` en la memoria. En `r3` queda 1.
+8. El núcleo 3 ejecuta `r4 = x`
+   El núcleo 3 lee `x` en la memoria. En `r4` queda 1. Se acabó la ronda, con `r1 = 1`, `r2 = 0`, `r3 = 1` y `r4 = 1`. Es un final nuevo.

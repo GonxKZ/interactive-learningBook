@@ -1,0 +1,23 @@
+Las banderas, con las cachés a la vista
+
+Es el mismo programa, y ahora se ve qué línea tiene cada caché y en qué estado. Busca un momento en el que dos cachés den valores distintos de la misma variable.
+
+Si las cachés son coherentes, ¿pueden leer un 0 los dos?
+  (x) Sí
+  ( ) No: en cuanto un núcleo escribe, los demás dejan de ver el valor viejo
+
+Sí. Mientras un 1 está en el búfer no ha llegado a ninguna caché, y ninguna sabe que existe. Las copias que hay de esa línea dicen todas 0, y en eso están de acuerdo. La coherencia se ocupa de una escritura cuando sale del búfer. Con las cachés delante se llega a los mismos 4 finales que sin ellas.
+
+Historia (6 pasos)
+1. El núcleo 0 ejecuta `x = 1`
+   El núcleo 0 hace `x = 1`. La escritura se queda en su búfer, y de momento solo la ve él.
+2. El núcleo 1 ejecuta `y = 1`
+   El núcleo 1 hace `y = 1`. La escritura se queda en su búfer, y de momento solo la ve él.
+3. El núcleo 0 ejecuta `r1 = y`
+   El núcleo 0 lee `y` en su caché. En `r1` queda 0. El núcleo 1 ya ha hecho `y = 1`, pero nadie más lo ve mientras siga en su búfer. La línea de `y` está en E en la caché del 0 y no está en la del 1.
+4. El núcleo 1 ejecuta `r2 = x`
+   El núcleo 1 lee `x` en su caché. En `r2` queda 0. El núcleo 0 ya ha hecho `x = 1`, pero nadie más lo ve mientras siga en su búfer. La línea de `x` no está en la caché del 0 y está en E en la del 1.
+5. Sale del búfer del núcleo 0 `x = 1`
+   Sale del búfer del núcleo 0 `x = 1`. Ya está en su caché, a la vista de todos. La línea de `x` está en M en la caché del 0 y está en I en la del 1.
+6. Sale del búfer del núcleo 1 `y = 1`
+   Sale del búfer del núcleo 1 `y = 1`. Ya está en su caché, a la vista de todos. La línea de `y` está en I en la caché del 0 y está en M en la del 1. Se acabó la ronda, con `r1 = 0` y `r2 = 0`. Es un final nuevo.

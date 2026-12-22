@@ -4,9 +4,9 @@ import type { ImageMetadata } from 'astro';
 import { PARADAS } from './paradas.ts';
 import { HORAS } from './pelicula.ts';
 
-const GRABADOS = import.meta.glob<ImageMetadata>('./grabados/*.webp', { eager: true, import: 'default' });
+const GRABADOS = import.meta.glob<ImageMetadata>('./grabados/*.avif', { eager: true, import: 'default' });
 const imagenDe = (cual: string): ImageMetadata => {
-  const imagen = GRABADOS[`./grabados/${cual}.webp`];
+  const imagen = GRABADOS[`./grabados/${cual}.avif`];
   if (imagen === undefined) throw new Error(`Falta el grabado «${cual}»`);
   return imagen;
 };

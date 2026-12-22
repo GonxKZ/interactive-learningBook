@@ -103,7 +103,7 @@ function cuentas(estado: EstadoDeSucesos): PiezaViva {
     nombre: 'Cuentas del servidor',
     valor: contar(contestadas(estado), 'contestada', 'contestadas'),
     explicacion:
-      'Lo que ha costado contestar a esos clientes. Las llamadas son las que hace el programa para saber si hay algo, leer y escribir.',
+      'Lo que ha costado contestar a esos clientes. Las llamadas son las que hace el programa para saber si hay algo, leer lo que mandan los clientes y contestarles, y se cuentan cuando vuelven.',
     cifras: [
       cifra('Clientes sin respuesta', enCifras(sinRespuesta(estado))),
       cifra('Llamadas al sistema', enCifras(llamadas)),
@@ -324,7 +324,7 @@ function bufer(estado: EstadoDeSucesos, indice: number): PiezaViva {
       sinRecoger === 0
         ? porque[modo]
         : 'El sistema ya ha copiado aquí lo que ha llegado. El programa se enterará cuando mire la cola.',
-    cifras: [cifra('Caben en cada lectura', contar(caben, 'byte', 'bytes'))],
+    cifras: [cifra('Mide', contar(caben, 'byte', 'bytes'))],
     partes: [],
     relaciones: [],
   };
@@ -378,9 +378,12 @@ function cola(estado: EstadoDeSucesos, id: Cola): PiezaViva {
   };
   const suyas = deQuien[id];
   const fuentes = {
-    lista: { recurso: '16_pap_1995_schmidt_reactor_event_demultiplexing_pattern', lugar: '§7, p. 2' },
-    pedidas: { recurso: '16_pap_2019_axboe_efficient_io_with_io_uring', lugar: '§4.0, p. 3' },
-    hechas: { recurso: '16_pap_2019_axboe_efficient_io_with_io_uring', lugar: '§4.0, p. 3' },
+    lista: {
+      recurso: '16_gui_1999_kegel_the_c10k_problem',
+      lugar: '§ I/O Strategies, apartado 1, /dev/poll',
+    },
+    pedidas: { recurso: '16_pap_2019_axboe_efficient_io_with_io_uring', lugar: '§ 4.0, p. 3' },
+    hechas: { recurso: '16_pap_2019_axboe_efficient_io_with_io_uring', lugar: '§ 4.0, p. 3' },
   };
   const { nombre, ingles, explicacion } = NOMBRE_DE_COLA[id];
   return {

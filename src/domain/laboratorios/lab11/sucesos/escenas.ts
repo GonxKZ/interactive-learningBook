@@ -122,7 +122,7 @@ export const ESCENAS: Mesa<
           estado.despiertosALaVez === LOS_QUE_HABLAN.length,
         ),
       explicacion: ([{ estado }]) =>
-        `Como mucho, ${enCifras(estado.despiertosALaVez)}: los que hablan en el mismo momento. Los demás hilos existen solo para esperar. Dormidos no gastan procesador, pero cada uno tiene 8 MiB de direcciones reservados para su pila, 800 en total, y cada vez que uno despierta hay que cambiar de hilo, que cuesta más que leer el mensaje.`,
+        `Como mucho, ${enCifras(estado.despiertosALaVez)}: los que hablan en el mismo momento. Los demás hilos existen solo para esperar. Dormidos no gastan procesador, pero cada uno tiene 8 MiB de direcciones reservados para su pila, 800 en total, y cada vez que uno despierta hay que cambiar de hilo. En esta mesa eso cuesta 5 µs, y leer el mensaje, 2.`,
     },
     fotogramas: [0, 3, 12, 48],
   },

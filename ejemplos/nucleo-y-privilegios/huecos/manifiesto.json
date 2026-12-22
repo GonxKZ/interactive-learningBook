@@ -1,0 +1,32 @@
+{
+  "id": "nucleo-y-privilegios/huecos",
+  "titulo": "Un programa que solo mira la hora descubre que falta tiempo",
+  "archivos": [
+    "huecos.c"
+  ],
+  "pasos": [
+    {
+      "id": "solo",
+      "titulo": "Con un procesador para él",
+      "orden": "gcc -std=gnu23 -O2 huecos.c -o huecos && taskset -c 6 ./huecos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huecos"
+        }
+      }
+    },
+    {
+      "id": "compartido",
+      "titulo": "Dos copias en el mismo procesador",
+      "orden": "taskset -c 6 ./huecos & taskset -c 6 ./huecos; wait",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huecos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

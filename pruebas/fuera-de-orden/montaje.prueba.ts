@@ -51,6 +51,18 @@ function sePisan(uno: Solido, otro: Solido, abierta: Despiece): boolean {
   return coincide(0) && coincide(2) && Math.min(...a.map((v) => v[1])) < Math.max(...b.map((v) => v[1]));
 }
 
+/** Si la línea que va de un punto al ojo atraviesa lo que ocupa un sólido. */
+function seCruza(desde: V3, ojo: V3, otro: Solido, abierta: Despiece): boolean {
+  const suyas = esquinas(otro, abierta);
+  const tramos = ([0, 1, 2] as const).map((eje) => {
+    const [bajo, alto] = [Math.min(...suyas.map((v) => v[eje])), Math.max(...suyas.map((v) => v[eje]))];
+    const [a, b] = [bajo, alto].map((borde) => (borde - desde[eje]) / (ojo[eje] - desde[eje]));
+    return { entra: Math.min(a ?? 0, b ?? 0), sale: Math.max(a ?? 0, b ?? 0) };
+  });
+  const entra = Math.max(0, ...tramos.map((tramo) => tramo.entra));
+  return entra < Math.min(1, ...tramos.map((tramo) => tramo.sale));
+}
+
 const solido = (estado: Estado, id: string): Solido | undefined =>
   montaje(estado).solidos.find((cada) => cada.id === id);
 
@@ -109,12 +121,33 @@ describe.each(ESTADOS)('$recorrido, paso $paso', (estado) => {
     expect(tapadas).toEqual([]);
   });
 
+  test('el rótulo de cada instrucción se ve de punta a punta, sin nada delante, ni cerrada ni abierta', () => {
+    const { ojo } = camaraDe({ ...pose, distancia: pose.distancia * AL_LEVANTARLA }, { ancho: 4, alto: 3 });
+    const instrucciones = solidos.filter(({ id }) => id === 'instruccion' || id.startsWith('otra-'));
+    const tapadas = DESPIECES.flatMap((abierta) =>
+      instrucciones.flatMap((una) => {
+        const suyas = esquinas(una, abierta);
+        const [desde, hasta] = [Math.min(...suyas.map(([x]) => x)), Math.max(...suyas.map(([x]) => x))];
+        const arriba = Math.max(...suyas.map(([, y]) => y)) + 0.01;
+        const puntos = [0.1, 0.5, 0.9].map((parte): V3 => [
+          desde + parte * (hasta - desde),
+          arriba,
+          una.en[2],
+        ]);
+        return solidos
+          .filter((otro) => otro !== una && puntos.some((punto) => seCruza(punto, ojo, otro, abierta)))
+          .map(({ id }) => `${id} tapa ${una.id}${abierta === 1 ? ', abierta' : ''}`);
+      }),
+    );
+    expect(tapadas).toEqual([]);
+  });
+
   test('la instrucción pertenece a la pieza en la que está', () => {
     expect(solido(estado, 'instruccion')?.pieza).toBe(dondeEsta(estado));
   });
 });
 
-/** Lo que dice la guía, menos los sitios de los planificadores de enteros, que son de LLVM. */
+/** Lo que dice la guía. Los sitios de los planificadores de enteros son de LLVM, y los registros vectoriales, de Agner Fog. */
 test.each([
   ['pila-de-retornos', 32],
   ['ventanas', 96],
@@ -132,6 +165,7 @@ test.each([
   ['banderas', 108],
   ['cola-sin-planificar', 64],
   ['planificador-vectorial', 2 * 32],
+  ['registros-vectoriales', 192],
   ['combinacion', 8],
   ['fallos-en-curso', 24],
   ['precarga', 5],
@@ -171,6 +205,17 @@ describe('dónde está la instrucción', () => {
 
   test('un salto no se mueve de su unidad cuando ya se ha resuelto', () => {
     expect(sitios('un-salto-mal-predicho')).toEqual(['predictor', 'bufer', 'saltos', 'saltos', 'saltos']);
+  });
+
+  test('en el búfer está encima de su entrada, y no en medio de los sitios libres', () => {
+    const estado = { recorrido: 'un-salto-mal-predicho', paso: 1 } as const;
+    const [pastilla, casillas] = [solido(estado, 'instruccion'), solido(estado, 'entradas')];
+    // La más clara de todas es la suya.
+    const suya = lucesDelBufer(estado).indexOf(255);
+    const [x = 0, , z = 0] = casillas?.copias?.paso ?? [];
+    expect(suya).toBeGreaterThanOrEqual(0);
+    expect(pastilla?.en[0]).toBeCloseTo((casillas?.en[0] ?? 0) + (suya % 40) * x);
+    expect(pastilla?.en[2]).toBeCloseTo((casillas?.en[2] ?? 0) + Math.floor(suya / 40) * z);
   });
 
   test('una vuelta del bucle no va al predictor: espera traducida', () => {

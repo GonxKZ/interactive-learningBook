@@ -65,6 +65,7 @@ export const memoria: readonly Pieza[] = [
         'La lectura pide más bytes de los que se escriben',
         'No se le pueden dar solo unos cuantos. Tiene que esperar a que se escriban en la caché.',
       ),
+      caso('Hay varias ya retiradas', 'Van a la caché por orden, la más vieja primero.'),
       caso('Estaba detrás de un salto mal predicho', 'Se tira, y la memoria no se entera.'),
     ],
     cifras: [cifra('Entradas', '64', '§2.12, p. 39')],
@@ -119,7 +120,11 @@ export const memoria: readonly Pieza[] = [
         'También guarda entradas de los directorios de páginas. Con una de ellas, el recorrido se ahorra tres lecturas.',
         '§2.7.2 y §2.7.3, p. 20',
       ),
-      caso('La página es de 1 GiB', 'No cabe aquí. Solo la recuerda el primer nivel.', '§2.7.2, p. 20'),
+      caso(
+        'La página es de 1 GiB',
+        'No cabe aquí. Cuando sale del primer nivel, la puede guardar la caché de directorios.',
+        '§2.7.2 y §2.7.3, p. 20',
+      ),
     ],
     cabida: [
       { cuantos: 128, de: 'conjuntos' },

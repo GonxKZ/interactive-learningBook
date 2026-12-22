@@ -32,7 +32,11 @@ export const relaciones: readonly Relacion[] = [
     'coma-flotante',
     'Las de coma flotante y las vectoriales van a la otra mitad del núcleo.',
   ),
-  alimenta('alu-0', 'registros', 'Si divide, el cociente tarda en llegar diez ciclos o más.'),
+  alimenta(
+    'alu-0',
+    'registros',
+    'Si divide, el cociente tarda en llegar 9 ciclos o más, según lo largo que sea.',
+  ),
   alimenta('alu-1', 'registros', 'Si multiplica, el producto llega tres ciclos después de empezar.'),
   alimenta('alu-2-y-3', 'registros', 'El resultado está listo en el ciclo siguiente.'),
   alimenta(
@@ -67,7 +71,7 @@ export const relaciones: readonly Relacion[] = [
   controla(
     'siguiente-direccion',
     'cache-de-operaciones',
-    'Si ese bloque ya se decodificó, sus operaciones están aquí y no hace falta leer los bytes.',
+    'Si ese bloque ya se decodificó, puede que sus operaciones estén aquí. Entonces no hace falta leer los bytes.',
     '§2.9.1 y figura 4, pp. 16 y 26',
   ),
   alimenta(
@@ -401,7 +405,7 @@ export const relaciones: readonly Relacion[] = [
   alimenta(
     'dtlb-l1',
     'cache-de-directorios',
-    'Las traducciones de páginas de 1 GB que ya no caben en el primer nivel. El segundo no las guarda.',
+    'Las traducciones de páginas de 1 GiB que ya no caben en el primer nivel. El segundo no las guarda.',
     '§2.7.2 y §2.7.3, p. 20',
   ),
   necesita(

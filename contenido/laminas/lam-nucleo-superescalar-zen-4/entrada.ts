@@ -1,5 +1,5 @@
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
-import { agner, amd, caso, cifra } from './fuentes.ts';
+import { agner, amd, caso, cifra, zen5 } from './fuentes.ts';
 
 export const entrada: readonly Pieza[] = [
   {
@@ -30,7 +30,10 @@ export const entrada: readonly Pieza[] = [
       'En la ventana caben cientos de instrucciones, y entre ellas hay muchos saltos. Sin adivinarlos no se podría llenar.',
     sinElla: 'El núcleo dejaría de leer en cada salto hasta que se ejecutase.',
     casos: [
-      caso('Acierta', 'El salto no cuesta nada. Cuando se resuelve, lo que venía detrás ya está a medias.'),
+      caso(
+        'Acierta',
+        'El salto no cuesta nada, o cuesta de uno a tres ciclos según de dónde salga su destino. Cuando se resuelve, lo que venía detrás ya está a medias.',
+      ),
       caso(
         'Falla',
         'Se tira todo lo que entró detrás y se empieza otra vez. Lo normal son 13 ciclos, y nunca menos de 11.',
@@ -505,7 +508,15 @@ export const entrada: readonly Pieza[] = [
         '§2.9.9, p. 31',
       ),
     ],
-    cifras: [cifra('Por ciclo', '6 macro ops', '§2.9.8, p. 31', 'en Zen 5 son 8')],
+    cifras: [
+      cifra('Por ciclo', '6 macro ops', '§2.9.8, p. 31'),
+      {
+        nombre: 'Por ciclo en Zen 5',
+        valor: '8 macro ops',
+        categoria: 'implementacion',
+        cita: zen5('§2.9.7, p. 39'),
+      },
+    ],
     capitulo: 'fuera-de-orden',
     cita: amd('§2.9.8, p. 31'),
   },

@@ -4,16 +4,18 @@
  * Lo que guarda cosas está hecho de fichas, y hay las que dicen las guías: 320 entradas en el búfer, 224 registros
  * físicos, 512 líneas en cada caché de primer nivel y 768 en la de operaciones. En el segundo nivel de las TLB hay una
  * por conjunto, y en la L2, una por vía. Los 96 sitios de los planificadores de enteros son de LLVM, porque AMD no los
- * publica. Va lisa la cola de operaciones, de la que nadie dice cuántas caben, y el predictor va sin escala.
+ * publica, y los 192 registros vectoriales los cuenta Agner Fog. Va lisa la cola de operaciones, de la que nadie dice
+ * cuántas caben, y el predictor va sin escala.
  *
  * La instrucción que se sigue es una pastilla. Está donde está ella, aunque el paso hable de otra pieza.
  *
  * El programa entra por el fondo y baja renglón a renglón, de izquierda a derecha. En la columna de la derecha está lo
  * que toca la memoria.
  */
+import { camaraDe } from '#dominio/montaje/camara.ts';
 import { suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
-import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import type { Impreso, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
 export interface Estado {
@@ -403,10 +405,9 @@ const VECTORES: readonly Solido[] = [
     material: 'papel',
     tono: -0.1,
   }),
-  // Ocho franjas, los ocho `double` que caben en un registro: de cuántos hay la guía no dice nada.
   fichas('registros-anchos', enVectores('registros-vectoriales', V_REGISTROS, 3), {
-    cuantas: [8, 1],
-    alto: 0.5,
+    cuantas: [16, 12],
+    alto: 0.4,
     material: 'carton',
   }),
   bandeja(TUBOS, 0.4, ENCIMA),
@@ -595,24 +596,57 @@ const estaDebajo = (de: Caja, otra: Caja): boolean =>
     return a < d && c < b;
   });
 
+const POSE: Pose = { mira: [0, 0, 1], distancia: 170, grados: -14, altura: 50 };
+const [, ALTURA_DEL_OJO, FONDO_DEL_OJO] = camaraDe(POSE, { ancho: 1, alto: 1 }).ojo;
+/** Se mira un poco desde la izquierda: también tapa lo que empieza algo más allá. */
+const AL_SESGO = 2;
+
 /**
- * La levanta más que a todo lo que tiene debajo, y a la vez que lo primero que se mueve. Si no, al abrir el dibujo
- * las piezas la alcanzan y se queda dentro.
+ * A qué altura tiene que estar una ficha para que `otra` no la toque ni la tape: encima de ella si la tiene debajo, y
+ * si la tiene delante, donde la línea que va al ojo le pasa por encima.
+ */
+function altoParaVerse(ficha: Caja, otra: Caja): number {
+  const techo = otra.en[1] + otra.mide[1] + (otra.aparte?.[1] ?? 0);
+  if (estaDebajo(ficha, otra)) return techo;
+  const [[izquierda, derecha], [desde, hasta]] = [tramo(ficha, 0), tramo(otra, 0)];
+  const lejos = tramo(otra, 2)[0] - ficha.en[2];
+  if (lejos < 0 || desde > derecha + AL_SESGO || hasta < izquierda - AL_SESGO) return 0;
+  const parte = lejos / (FONDO_DEL_OJO - ficha.en[2]);
+  return (techo - ALTURA_DEL_OJO * parte) / (1 - parte);
+}
+
+/**
+ * La levanta lo bastante para que se lea con el dibujo abierto, y a la vez que lo primero que se mueve. Si no, las
+ * piezas la alcanzan y se queda dentro.
  */
 function porEncima(ficha: Caja, quietos: readonly Solido[]): Solido {
-  const debajo = quietos.filter((otra) => 'mide' in otra).filter((otra) => estaDebajo(ficha, otra));
-  const techos = debajo.map(({ en, mide, aparte }) => en[1] + mide[1] + (aparte?.[1] ?? 0));
-  const turnos = debajo.flatMap(({ aparte, turno }) => (aparte === undefined ? [] : [turno ?? 0]));
+  const estorban = quietos
+    .filter((otra) => 'mide' in otra)
+    .map((otra) => ({ otra, alto: altoParaVerse(ficha, otra) }))
+    .filter(({ otra, alto }) => alto > ficha.en[1] || estaDebajo(ficha, otra));
+  const turnos = estorban.flatMap(({ otra: { aparte, turno } }) =>
+    aparte === undefined ? [] : [turno ?? 0],
+  );
   return {
     ...ficha,
-    aparte: [0, Math.max(ENCIMA, ...techos) + 1 - ficha.en[1], 0],
+    aparte: [0, Math.max(ENCIMA, ...estorban.map(({ alto }) => alto)) + 1 - ficha.en[1], 0],
     turno: Math.min(0.5, ...turnos),
   };
 }
 
+/** Donde se posa la pastilla. En el búfer, sobre su propia entrada. */
+function paradaDe(estado: Estado, pieza: string): readonly [x: number, z: number] {
+  const { suya } = ocupacion(estado);
+  const { en, copias } = CASILLAS;
+  if (pieza !== PIEZAS.bufer.pieza || suya === null || copias === undefined)
+    return PARADAS.get(pieza) ?? A_LA_ENTRADA;
+  const [columna, fila] = casillaDe(suya);
+  return [en[0] + columna * copias.paso[0], en[2] + fila * copias.paso[2]];
+}
+
 function pastilla(estado: Estado): Caja {
   const pieza = dondeEsta(estado);
-  const [x, z] = PARADAS.get(pieza) ?? A_LA_ENTRADA;
+  const [x, z] = paradaDe(estado, pieza);
   const texto = NOMBRES[estado.recorrido];
   return {
     id: 'instruccion',
@@ -666,6 +700,17 @@ function lasDemas({ recorrido, paso }: Estado): readonly Caja[] {
 }
 
 const ENTRADAS = { columnas: 40, filas: 8 } as const;
+const CASILLAS = fichas('entradas', PIEZAS.bufer, {
+  cuantas: [ENTRADAS.columnas, ENTRADAS.filas],
+  alto: 0.6,
+  material: 'papel',
+});
+
+/** El sitio de una entrada. La más antigua está a la derecha, junto al retiro. */
+const casillaDe = (cual: number): readonly [columna: number, fila: number] => [
+  ENTRADAS.columnas - 1 - Math.floor(cual / ENTRADAS.filas),
+  cual % ENTRADAS.filas,
+];
 
 interface Ocupacion {
   /** Cuántas entradas hay ocupadas, contando desde la más antigua. */
@@ -712,20 +757,15 @@ function entradas(estado: Estado): Solido {
   const { columnas, filas } = ENTRADAS;
   const luces = new Uint8Array(columnas * filas);
   for (let cual = 0; cual < hasta; cual++) {
-    const columna = columnas - 1 - Math.floor(cual / filas);
-    luces[(cual % filas) * columnas + columna] = cual === suya ? 255 : cual >= sobran ? 170 : 70;
+    const [columna, fila] = casillaDe(cual);
+    luces[fila * columnas + columna] = cual === suya ? 255 : cual >= sobran ? 170 : 70;
   }
-  const solido = fichas('entradas', PIEZAS.bufer, {
-    cuantas: [columnas, filas],
-    alto: 0.6,
-    material: 'papel',
-  });
   const recorridos = lamina.recorridos.findIndex(({ id }) => id === estado.recorrido);
   return {
-    ...solido,
+    ...CASILLAS,
     copias: {
       cuantas: [columnas, 1, filas],
-      paso: solido.copias?.paso ?? [0, 0, 0],
+      paso: CASILLAS.copias?.paso ?? [0, 0, 0],
       luces,
       edicion: 20 * recorridos + (estado.paso ?? -1) + 2,
     },
@@ -756,7 +796,7 @@ export function montaje(estado: Estado): Montaje {
   const quietos = [...QUIETOS.map(conLuz), entradas(estado)];
   return {
     metros: 0.01,
-    pose: { mira: [0, 0, 1], distancia: 170, grados: -14, altura: 50 },
+    pose: POSE,
     solidos: [
       ...quietos,
       ...lasDemas(estado).map((una) => conLuz(porEncima(una, quietos))),

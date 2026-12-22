@@ -1,5 +1,5 @@
 import type { Pieza } from '#dominio/anatomia/anatomia.ts';
-import { agner, amd, caso, cifra, tablas } from './fuentes.ts';
+import { agner, amd, caso, cifra, tablas, zen5 } from './fuentes.ts';
 
 export const ejecucion: readonly Pieza[] = [
   {
@@ -25,7 +25,7 @@ export const ejecucion: readonly Pieza[] = [
       ),
       caso(
         'Muchos `push` y `pop` seguidos',
-        'Se lleva la cuenta de `rsp` aparte, y no se esperan unos a otros.',
+        'La cuenta de `rsp` se lleva aparte, y ninguno espera a otro por ella. Un `pop` sí espera el dato que se acaba de guardar.',
         '§2.9.7, p. 30',
       ),
       caso('No quedan registros libres', 'Hay que esperar a que se retire algo y suelte uno.'),
@@ -60,12 +60,13 @@ export const ejecucion: readonly Pieza[] = [
       ),
     ],
     cifras: [
-      cifra(
-        'Entradas',
-        '320',
-        '§2.10.3, pp. 33-34',
-        '160 para cada uno si el núcleo atiende a dos hilos; en Zen 5 son 448',
-      ),
+      cifra('Entradas', '320', '§2.10.3, pp. 33-34', '160 para cada uno si el núcleo atiende a dos hilos'),
+      {
+        nombre: 'Entradas en Zen 5',
+        valor: '448',
+        categoria: 'implementacion',
+        cita: zen5('§2.10.3, p. 42'),
+      },
     ],
     termino: 'bufer-de-reordenacion',
     capitulo: 'fuera-de-orden',
@@ -79,7 +80,7 @@ export const ejecucion: readonly Pieza[] = [
     categoria: 'implementacion',
     queEs: 'Saca del principio de la lista las operaciones que han terminado bien y las hace definitivas.',
     porQue:
-      'Es el único sitio en el que el orden del programa vuelve a contar. Aquí se liberan registros, salen las escrituras y se avisa de los fallos.',
+      'Aquí vuelve a contar el orden del programa. Se liberan registros, las escrituras pueden salir y se avisa de los fallos.',
     sinElla: 'Ningún resultado llegaría a ser definitivo.',
     casos: [
       caso('La más vieja no ha acabado', 'No sale ninguna, por muchas que haya listas detrás.'),
@@ -106,7 +107,7 @@ export const ejecucion: readonly Pieza[] = [
       'En cada ciclo eligen, entre las que ya lo tienen todo, cuáles empiezan. De aquí sale el desorden.',
     sinElla: 'Una operación sin sus datos pararía a todas las que van detrás.',
     detalle: [
-      'El planificador 0 sirve a la ALU0, que también resuelve saltos, y a una unidad de direcciones. El 1 y el 2, a una ALU y una unidad de direcciones cada uno. El 3, a la ALU3 y a la unidad de saltos.',
+      'El planificador 0 sirve a la ALU0, que también resuelve saltos, y a una unidad de direcciones. El 1 y el 2, a una ALU y una unidad de direcciones cada uno. El 3, a la ALU3 y a la unidad de saltos. Los tres primeros sirven además a una unidad que lleva a su cola el dato de las escrituras.',
     ],
     casos: [
       caso(
@@ -248,7 +249,7 @@ export const ejecucion: readonly Pieza[] = [
     padre: 'unidades',
     nombre: 'ALU1',
     categoria: 'implementacion',
-    queEs: 'La única que multiplica enteros. También suma, resta y compara.',
+    queEs: 'De las cuatro, la única que multiplica. También suma, resta y compara.',
     porQue: 'Se multiplica menos de lo que se suma, así que con una que sepa hacerlo basta.',
     cita: amd('§2.10.2, p. 33'),
   },
@@ -320,7 +321,11 @@ export const ejecucion: readonly Pieza[] = [
     sinElla: 'Ninguna lectura ni ninguna escritura sabría a qué dirección va.',
     casos: [
       caso('`[rbx + 16]` o `[rbx + rcx]`', 'El dato llega en 4 ciclos si está en la L1.', '§2.12, p. 40'),
-      caso('`[rbx + rcx*8 + 16]`', 'Tarda uno más, porque hay tres cosas que sumar.', '§2.12, p. 40'),
+      caso(
+        '`[rbx + rcx*8 + 16]`',
+        'Tarda uno más. Pasa al sumar tres cosas y también al multiplicar el índice, aunque sean dos.',
+        '§2.12, p. 40',
+      ),
     ],
     familia: { cuantas: 3, seDistinguenPor: 'el planificador que las sirve, el 0, el 1 o el 2' },
     cita: amd('§2.10.2 y §2.12, pp. 33 y 40'),
@@ -409,7 +414,16 @@ export const ejecucion: readonly Pieza[] = [
     detalle: [
       'Los caminos por los que se mueven los datos son de 256 bits. Una operación de 512 hace las mismas cuentas por ciclo que dos de 256, y gasta la mitad de entradas en las colas.',
     ],
-    cifras: [cifra('Anchura', '512 bits', '§2.11, p. 34')],
+    cifras: [
+      cifra('Anchura', '512 bits', '§2.11, p. 34'),
+      {
+        nombre: 'Cuántos',
+        valor: '192',
+        categoria: 'implementacion',
+        matiz: 'los cuenta Agner Fog, porque AMD no lo dice',
+        cita: agner('§24.8, p. 249'),
+      },
+    ],
     cita: amd('§2.11, pp. 34-35'),
   },
   {

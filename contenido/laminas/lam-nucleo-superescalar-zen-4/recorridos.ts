@@ -74,7 +74,8 @@ export const recorridos: readonly Recorrido[] = [
       },
       {
         pieza: 'despacho',
-        texto: 'A las 320 entradas ya no cabe nada. El núcleo se para hasta que llegue el dato.',
+        texto:
+          'Con las 320 entradas ocupadas ya no cabe nada, y el núcleo se para hasta que llegue el dato. Si casi todas escribieran un registro, se habrían acabado antes los registros.',
       },
     ],
   },
@@ -106,7 +107,7 @@ export const recorridos: readonly Recorrido[] = [
   },
   {
     id: 'un-bucle',
-    titulo: 'La segunda vuelta de un bucle',
+    titulo: 'Un bucle, desde su primera vuelta',
     pasos: [
       {
         pieza: 'decodificador',
@@ -116,7 +117,7 @@ export const recorridos: readonly Recorrido[] = [
       {
         pieza: 'btb-l1',
         texto:
-          'El salto que vuelve al principio queda apuntado, así que la segunda vuelta empieza sin perder un ciclo.',
+          'El salto que vuelve al principio falla, porque nadie lo había visto saltar, y se pierden unos 13 ciclos. Queda apuntado, y en las vueltas siguientes no costará ninguno.',
       },
       { pieza: 'siguiente-direccion', texto: 'La dirección del principio del bucle se busca otra vez.' },
       {

@@ -25,7 +25,7 @@ describe('texto con marcas', () => {
 
   it('un número no se separa de su unidad, salvo en el código, que se copia tal cual', () => {
     expect(renderToStaticMarkup(<Marcado texto="un 20 %, *64 KiB* y `20 % 3`" />)).toBe(
-      'un 20\u00A0%, <em>64\u00A0KiB</em> y <code>20 % 3</code>',
+      'un 20\u00A0%, <em>64\u00A0KiB</em> y <span class="entero"><code>20 % 3</code></span>',
     );
   });
 

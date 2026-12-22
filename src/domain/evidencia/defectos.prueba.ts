@@ -159,8 +159,8 @@ describe('la carpeta y el manifiesto', () => {
     const conLimite = { ...manifiesto.pasos[0], limites: { segundos: 0, memoriaMiB: 100_000 } };
     expect(defectos({ manifiesto: { ...manifiesto, pasos: [conLimite] } })).toEqual(
       expect.arrayContaining([
-        'el paso «gcc» tiene un límite de 0 s: tiene que estar entre 1 y 3.600',
-        'el paso «gcc» tiene un límite de 100000 MiB: tiene que estar entre 16 y 8.192',
+        'el paso «gcc» tiene un límite de 0 s: tiene que estar entre 1 y 3600',
+        'el paso «gcc» tiene un límite de 100000 MiB: tiene que estar entre 16 y 8192',
       ]),
     );
   });

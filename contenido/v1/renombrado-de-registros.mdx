@@ -36,7 +36,7 @@ Fíjate en lo que eso obliga a aceptar. Si cada multiplicación tarda tres ciclo
 
 En <C id="circuitos-con-memoria">los circuitos con memoria</C>, un registro era una fila de biestables que guarda un solo valor. Supón que `rax` es una de esas filas. Los atajos de <C id="segmentacion">La cadena de montaje</C> llevan cada resultado a quien lo espera sin pasar por ella, pero al final hay que escribirlo. Y ahí chocan. El segundo `mov` está listo en un ciclo, y la multiplicación que va delante tarda tres. Si el `mov` escribiera en la fila en cuanto puede, la multiplicación llegaría después y dejaría encima un valor que ya es viejo. Así que tiene que esperarla, y la multiplicación siguiente lo espera a él.
 
-Hay procesadores que funcionan de ese modo. El Cortex-A55 de Arm ejecuta las instrucciones en orden y no renombra registros. LLVM trae un modelo suyo, y `llvm-mca` calcula con él cuánto tardarían mil vueltas de los dos bucles, traducidos a AArch64:
+Hay procesadores que se comportan así. LLVM trae el modelo de uno, el Cortex-A55 de Arm, que ejecuta las instrucciones en el orden del programa. `llvm-mca` calcula con ese modelo cuánto tardarían mil vueltas de los dos bucles, traducidos a AArch64:
 
 <Salida ejemplo="renombrado-de-registros/sin-renombrar" paso="simular" />
 
@@ -487,7 +487,7 @@ Cada `lea` gasta un registro físico, aunque todos escriban en `r8`. Si los 38 e
 
 <Salida ejemplo="renombrado-de-registros/cuando-se-acaban" paso="ejecutar" />
 
-<Epi c="observacion">Con 190 instrucciones de relleno la vuelta tarda 120 ns, y con 200, 207.</Epi> Entre esas dos filas se ha vaciado la lista de libres. Hemos contado, con un cronómetro, unas piezas que ningún programa puede nombrar, y sale lo que dice el manual.
+<Epi c="observacion">Con 190 instrucciones de relleno la vuelta tarda 184 ns, y con 200, 272.</Epi> Entre esas dos filas se ha vaciado la lista de libres. Hemos contado, con un cronómetro, unas piezas que ningún programa puede nombrar, y sale lo que dice el manual.
 
   </Respuesta>
 </Predice>

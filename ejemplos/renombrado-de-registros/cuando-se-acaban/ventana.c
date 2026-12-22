@@ -69,7 +69,7 @@ int main(void) {
             if (s < suma[i]) suma[i] = s;
             if (c < cero[i]) cero[i] = c;
         }
-    puts("instrucciones     lea r8, [r9 + 1]    xor r8d, r8d");
+    puts("instrucciones     lea r8, [r9 + 1]    xor r8d, r8d    veces");
     for (int i = 0; i < PRUEBAS; i++)
-        printf("%13d %17.0f ns %12.0f ns\n", 100 + 10 * i, suma[i], cero[i]);
+        printf("%13d %17.0f ns %12.0f ns %8.1f\n", 100 + 10 * i, suma[i], cero[i], suma[i] / cero[i]);
 }

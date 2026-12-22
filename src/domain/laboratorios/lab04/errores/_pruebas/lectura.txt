@@ -582,7 +582,7 @@ En el byte 8 viven ahora b2 y c3. Al liberarlo dos veces, el bloque se quedó en
       → posee sombra/trozo/2-0. No se puede volver a entregar todavía.
 
 ## un-byte-de-mas: Un byte de más
-«capas de tierra y piedra» tiene 24 letras y su bloque, 24 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.
+El texto «capas de tierra y piedra» tiene 24 letras, y su bloque, 24 bytes. Falta sitio para el cero del final. Mira en qué byte cae y para qué servía ese byte.
 
 ¿Se aprovecha el sitio de `otro` cuando, después de liberarlo, se pide un bloque igual de grande?
   ( ) Sí, `nuevo` cae en el mismo sitio
@@ -1065,7 +1065,7 @@ Un cero querría decir que valen los ocho, y un número del 1 al 7, que solo val
   ( ) Solo AddressSanitizer
   (x) Solo CHERI
   ( ) Ninguno
-La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de `b`, que está vivo. No sabe por qué puntero se ha llegado. La capacidad de `a` sí lleva escrito dónde acaba su bloque, y ese byte queda fuera.
+La sombra contesta si esa dirección se puede tocar, y se puede: es un byte de `b`, que está vivo. No sabe por qué puntero se ha llegado. La capacidad de `a` sí lleva escrito dónde acaba su bloque. Ese byte queda fuera, y CHERI para en la línea 4.
 
 ### AddressSanitizer
 1. Ejecutar `a = malloc(24);`
@@ -1423,7 +1423,7 @@ Las dos historias usan AddressSanitizer. En la segunda, lo que se libera se pued
   (x) Solo con cuarentena
   ( ) Solo sin cuarentena
   ( ) En ninguna
-La sombra solo dice cómo está ese sitio ahora. Si ya es de otro bloque, está bien tocarlo. La cuarentena retrasa ese momento: mientras el bloque viejo espera, cualquier acceso a él se ve. La de verdad también se acaba llenando, y entonces los más viejos salen.
+La sombra solo dice cómo está ese sitio ahora. Si ya es de otro bloque, está bien tocarlo. La cuarentena retrasa ese momento: mientras el bloque viejo espera, cualquier acceso a él se ve, y aquí para en la línea 5. La de verdad también se acaba llenando, y entonces los más viejos salen.
 
 ### Con cuarentena
 1. Ejecutar `vieja = malloc(16);`
@@ -2051,7 +2051,7 @@ Cada bloque lleva la cuenta de cuántos punteros van a él, y se libera cuando l
   ( ) Ninguno
   ( ) Uno
   (x) Los dos
-Al soltar las dos variables, a cada bloque todavía lo sujeta el otro, y ninguna cuenta llega a cero. Nadie más puede llegar a ellos. LeakSanitizer los encuentra porque no mira las cuentas: busca qué bloques se alcanzan desde las variables. Si el enlace de vuelta no cuenta, los dos se liberan.
+Quedan los dos. Al soltar las dos variables, a cada bloque todavía lo sujeta el otro, y ninguna cuenta llega a cero. Nadie más puede llegar a ellos. LeakSanitizer los encuentra porque no mira las cuentas: busca qué bloques se alcanzan desde las variables. Si el enlace de vuelta no cuenta, los dos se liberan.
 
 ### Los dos enlaces cuentan
 1. Ejecutar `a = malloc(16);`
@@ -2891,7 +2891,7 @@ Aquí el contador tiene un solo bit: después del 1 vuelve el 0. En la segunda h
   (x) Solo si el contador vuelve a empezar
   ( ) Solo si el hueco se retira
   ( ) En ninguna
-Después de dos liberaciones, un contador de un bit vale lo mismo que al principio, y el handle de `a` parece recién hecho. Con 16 bits hacen falta 65 536 liberaciones del mismo hueco. Retirarlo cuesta un hueco y quita el problema.
+Después de dos liberaciones, un contador de un bit vale lo mismo que al principio, y el handle de `a` parece recién hecho. Con 16 bits hacen falta 65 536 liberaciones del mismo hueco. Retirarlo cuesta un hueco y quita el problema: en la segunda historia, la tabla se niega en la línea 8.
 
 ### El contador vuelve a empezar
 1. Ejecutar `a = malloc(16);`
@@ -3232,7 +3232,7 @@ La capacidad `viejo` tiene sus límites en regla, pero su bloque ya es de otro. 
   ( ) Solo con los límites
   (x) Solo con revocación
   ( ) En ninguna
-Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismos antes y después de liberar. Para el tiempo hace falta algo más: guardar lo liberado, buscar en toda la memoria las capacidades que llevan ahí y quitarles la etiqueta antes de volver a entregarlo.
+Los límites dicen qué bytes puede tocar un puntero, y esos bytes son los mismos antes y después de liberar. Para el tiempo hace falta algo más: guardar lo liberado, buscar en toda la memoria las capacidades que llevan ahí y quitarles la etiqueta antes de volver a entregarlo. Así `viejo` se queda sin la suya, y el programa para en la línea 7.
 
 ### Solo límites
 1. Ejecutar `p = malloc(16);`

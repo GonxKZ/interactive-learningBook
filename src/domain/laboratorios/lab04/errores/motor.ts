@@ -373,7 +373,9 @@ const handlesFieles = ({ puestos, verdad }: EstadoDeErrores): boolean =>
 const invariantes: readonly Invariante<EstadoDeErrores>[] = [
   {
     nombre: 'Cada byte tiene un solo dueño',
-    exigible: ({ faltas }) => !faltas.some(({ falta }) => ESTROPEAN.has(falta)),
+    // Un error no siempre acaba con dos dueños para un byte. Deja de exigirse solo cuando ha pasado.
+    exigible: ({ faltas, puestos }) =>
+      puestos.every(sinSolaparse) || !faltas.some(({ falta }) => ESTROPEAN.has(falta)),
     seCumple: ({ puestos }) => puestos.every(sinSolaparse),
   },
   {

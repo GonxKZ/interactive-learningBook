@@ -77,7 +77,20 @@ export function programaDeRust(plantilla: string, { modo, familia, operaciones }
         ]
       : []),
   ]);
+  // Los bucles que desensambla `desensamblar.ts`.
+  const bucles = generico
+    ? [
+        '#[inline(always)] fn sumar<F: Forma>(lista: &[F]) -> f64 { let mut s = 0.0; for f in lista { s += f.area(); } s }',
+        ...tipos.map(
+          ({ tipo, clase }) =>
+            `#[unsafe(no_mangle)] pub fn sumar_${tipo}(lista: &[${clase}]) -> f64 { sumar(lista) }`,
+        ),
+      ]
+    : [
+        '#[unsafe(no_mangle)] pub fn sumar(lista: &[Box<dyn Forma>]) -> f64 { let mut s = 0.0; for f in lista { s += f.area(); } s }',
+      ];
   return plantilla
+    .replace('/*@BUCLES*/', bucles.join('\n'))
     .replace('/*@FIRMAS*/', nombres.map((nombre) => `fn ${nombre}(&self) -> f64;`).join(' '))
     .replaceAll('/*@ID*/', conId ? 'id: u64,' : '')
     .replace('/*@IMPLEMENTACIONES*/', implementaciones.join('\n'))
@@ -89,7 +102,7 @@ export const nombreDeVariante = ({ modo, familia, operaciones }: Variante): stri
   `${modo.lenguaje}_${modo.llamada}_${familia}_${operaciones}`.replaceAll('-', '_');
 
 /** Una clase de Java que envuelve la jerarquía de una variante. */
-function jerarquiaDeJava(variante: Variante): string {
+export function jerarquiaDeJava(variante: Variante): string {
   const { modo, familia, operaciones } = variante;
   const nombres = OPERACIONES.slice(0, operaciones);
   const cerrada = modo.llamada === 'final' ? 'final ' : '';

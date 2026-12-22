@@ -12,6 +12,8 @@ struct Rectangulo { /*@ID*/ ancho: f64, alto: f64 }
 struct Triangulo { /*@ID*/ base: f64, altura: f64 }
 /*@IMPLEMENTACIONES*/
 
+/*@BUCLES*/
+
 fn palabras(x: &dyn Forma) -> [usize; 2] { unsafe { std::mem::transmute(x) } }
 fn palabras_de_nombrado(x: &dyn Nombrado) -> [usize; 2] { unsafe { std::mem::transmute(x) } }
 

@@ -84,9 +84,11 @@ export function imagenDe({ modo, ...configuracion }: Caso): Imagen {
     ...fuera.map(({ id, direccion }) => [corto(id), direccion] as const),
   ]);
   const tamanos = new Map(fuera.map(({ id, tamano }) => [corto(id), Math.max(1, tamano)]));
-  const contenedor = (id: string): Bloque | undefined =>
-    fuera.find((bloque) => id === bloque.id || id.startsWith(`${bloque.id}/`)) ??
-    fuera.find((bloque) => mundo.bloques.some((uno) => uno.id === id && uno.padre === bloque.id));
+  /** El bloque de fuera del todo en el que está: una base está en su objeto, y a veces el objeto en la lista. */
+  const contenedor = (id: string): Bloque | undefined => {
+    const bloque = mundo.bloques.find((uno) => uno.id === id);
+    return bloque === undefined || bloque.padre === FRANJA ? bloque : contenedor(bloque.padre);
+  };
   const valorDe = (palabra: Palabra): string => {
     const numero = enteroDeOctetos(palabra.octetos);
     switch (lecturaDe(palabra)) {

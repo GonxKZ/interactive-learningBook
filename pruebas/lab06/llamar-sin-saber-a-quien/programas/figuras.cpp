@@ -2,6 +2,7 @@
 //   FAMILIA      0 solo Forma · 1 Forma y Nombrado · 2 Nombrado y Forma
 //   OPERACIONES  de 1 a 4
 //   MODO         0 virtual · 1 una lista de punteros para cada tipo · 2 una lista de valores para cada tipo
+//                3 una lista de `std::function`
 // Lee las figuras y unas preguntas («bloque desplazamiento bytes») y contesta con lo que hay en la memoria.
 #include <cstddef>
 #include <cstdint>
@@ -9,6 +10,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
+#include <functional>
 #include <malloc.h>
 #include <new>
 #include <unistd.h>
@@ -30,7 +32,7 @@
 #define SI_4(x)
 #endif
 
-#if MODO == 2
+#if MODO >= 2
 #define V
 #define BASES
 #if FAMILIA == 0
@@ -65,9 +67,29 @@ struct Nombrado { long id = 0; virtual ~Nombrado() = default; virtual long codig
 struct Circulo CERRADA BASES { PROPIO double r; Circulo(double a, double) : r(a) {} V double area() const; OTRAS(10) };
 struct Rectangulo CERRADA BASES { PROPIO double ancho, alto; Rectangulo(double a, double b) : ancho(a), alto(b) {} V double area() const; OTRAS(20) };
 struct Triangulo CERRADA BASES { PROPIO double base, altura; Triangulo(double a, double b) : base(a), altura(b) {} V double area() const; OTRAS(30) };
-double Circulo::area() const { return 3.141592653589793 * r * r; }
-double Rectangulo::area() const { return ancho * alto; }
-double Triangulo::area() const { return base * altura / 2; }
+#if MODO == 0
+#define NO_INSERTAR [[gnu::noinline]]
+#else
+#define NO_INSERTAR inline
+#endif
+NO_INSERTAR double Circulo::area() const { return 3.141592653589793 * r * r; }
+NO_INSERTAR double Rectangulo::area() const { return ancho * alto; }
+NO_INSERTAR double Triangulo::area() const { return base * altura / 2; }
+
+// Los bucles que desensambla `desensamblar.ts`.
+#if MODO == 0
+double sumar(const std::vector<Forma*>& lista) { double s = 0; for (const Forma* f : lista) s += f->area(); return s; }
+#elif MODO == 1
+double sumar(const std::vector<Circulo*>& lista) { double s = 0; for (const Circulo* f : lista) s += f->area(); return s; }
+double sumar(const std::vector<Rectangulo*>& lista) { double s = 0; for (const Rectangulo* f : lista) s += f->area(); return s; }
+double sumar(const std::vector<Triangulo*>& lista) { double s = 0; for (const Triangulo* f : lista) s += f->area(); return s; }
+#elif MODO == 3
+template <class F> struct Llamar { F figura; double operator()() const { return figura.area(); } };
+double sumar(const std::vector<std::function<double()>>& lista) { double s = 0; for (const auto& f : lista) s += f(); return s; }
+#else
+template <class F> double sumar(const std::vector<F>& lista) { double s = 0; for (const F& f : lista) s += f.area(); return s; }
+template double sumar(const std::vector<Circulo>&); template double sumar(const std::vector<Rectangulo>&); template double sumar(const std::vector<Triangulo>&);
+#endif
 
 struct Sitio { char nombre[40]; uintptr_t direccion; };
 static Sitio sitios[80];
@@ -96,6 +118,9 @@ int main() {
 #if MODO == 0
   std::vector<Forma*> lista; lista.reserve(n);
   apuntar("lista", lista.data());
+#elif MODO == 3
+  std::vector<std::function<double()>> lista; lista.reserve(n);
+  apuntar("lista", lista.data());
 #else
 #if MODO == 1
   std::vector<Circulo*> circulos; std::vector<Rectangulo*> rectangulos; std::vector<Triangulo*> triangulos;
@@ -114,6 +139,14 @@ int main() {
 #define PONER(T, lista_) { T* o = crear<T>(i + 1, a[i], b[i]); objeto = o; lista.push_back(o); }
 #elif MODO == 1
 #define PONER(T, lista_) { T* o = crear<T>(i + 1, a[i], b[i]); objeto = o; lista_.push_back(o); }
+#elif MODO == 3
+#if FAMILIA == 0
+#define NUMERAR
+#else
+#define NUMERAR figura.id = i + 1;
+#endif
+// Si la figura cabe en dieciséis bytes va dentro; si no, dentro va su dirección.
+#define PONER(T, lista_) { T figura(a[i], b[i]); NUMERAR lista.emplace_back(Llamar<T>{figura}); objeto = &lista.back(); if (sizeof(T) > 16) std::memcpy(&objeto, objeto, 8); }
 #elif FAMILIA == 0
 #define PONER(T, lista_) { lista_.emplace_back(a[i], b[i]); objeto = &lista_.back(); }
 #else
@@ -121,13 +154,13 @@ int main() {
 #endif
     if (tipo[i] == 0) PONER(Circulo, circulos) else if (tipo[i] == 1) PONER(Rectangulo, rectangulos) else PONER(Triangulo, triangulos)
     snprintf(nombres[i], sizeof nombres[i], "objeto-%d", i + 1); apuntar(nombres[i], objeto);
-#if MODO != 2
+#if MODO < 2
     static const char* TABLAS[] = {"tabla-circulo", "tabla-rectangulo", "tabla-triangulo"};
     apuntar(TABLAS[tipo[i]], *(char**)objeto - 16);
 #endif
   }
   // Detrás del último trozo pedido empieza lo que queda del montón.
-#if MODO != 2
+#if MODO < 2
   for (int i = 0; i < cuantos; i++) if (!strncmp(sitios[i].nombre, "objeto-", 7)) sitios[79].direccion = sitios[i].direccion;
   if (n > 0) apuntar("resto", (char*)sitios[79].direccion + malloc_usable_size((void*)sitios[79].direccion) + 8);
 #endif

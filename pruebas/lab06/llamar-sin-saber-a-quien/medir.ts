@@ -48,6 +48,12 @@ const fuente = (archivo: string): string =>
 
 /** `_ZThn16_NK7Circulo4areaEv` → `ajuste-circulo-area`, y así con lo que puede salir en una tabla. */
 function nombreDeSimbolo(simbolo: string): string {
+  // `_ZNSt17_Function_handlerIFdvE6LlamarI7CirculoEE9_M_invokeE…` → `funcion-circulo-llamar`.
+  const [, figura = '', papel] =
+    /^_ZNSt17_Function_handlerIFdvE6LlamarI\d+(\w+?)EE\d+_M_(invoke|manager)/u.exec(simbolo) ?? [];
+  if (papel !== undefined) {
+    return `funcion-${figura.toLowerCase()}-${papel === 'invoke' ? 'llamar' : 'gestor'}`;
+  }
   const tipo = /^_ZTI\d+(\w+)$/u.exec(simbolo)?.[1];
   if (tipo !== undefined) return `tipo-${tipo.toLowerCase()}+0`;
   const [, ajuste, clase = '', resto = ''] = /^_Z(Thn\d+_)?NK?\d+?([A-Z][a-z]+)(.*)Ev$/u.exec(simbolo) ?? [];
@@ -107,6 +113,7 @@ const MODO: Readonly<Record<string, number>> = {
   virtual: 0,
   final: 1,
   plantilla: 2,
+  function: 3,
 };
 
 async function compilar(variante: Variante): Promise<string> {
@@ -258,12 +265,19 @@ const resumen = MODOS.map((modo) => {
     diferencias: distintas.length,
   };
 });
+writeFileSync(join(carpeta, 'sin-ajuste.cpp'), fuente('sin-ajuste.cpp'));
+await correr('g++', '-std=c++23', '-O2', '-w', 'sin-ajuste.cpp', '-o', 'sin-ajuste');
+const [conAjuste, sinAjuste, conReinterpretCast] = (await correr('./sin-ajuste')).stdout.trim().split(' ');
+process.stdout.write(
+  `sin ajuste: ${conAjuste ?? ''} pasa a ${sinAjuste ?? ''}; con reinterpret_cast se llama a ${conReinterpretCast ?? ''}\n`,
+);
 rmSync(carpeta, { recursive: true });
 writeFileSync(
   new URL('medidas.json', import.meta.url),
   JSON.stringify({
     semilla: SEMILLA,
     resumen,
+    ajuste: { con: Number(conAjuste), sin: Number(sinAjuste), conReinterpretCast },
     huellas: medidas.map(({ caso, lineas }) => huellaDe(caso, lineas)).toSorted(),
   }),
 );

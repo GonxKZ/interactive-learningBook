@@ -17,6 +17,7 @@ export const MODOS: readonly Modo[] = [
   { lenguaje: 'cpp', llamada: 'virtual' },
   { lenguaje: 'cpp', llamada: 'final' },
   { lenguaje: 'cpp', llamada: 'plantilla' },
+  { lenguaje: 'cpp', llamada: 'function' },
   { lenguaje: 'java', llamada: 'virtual' },
   { lenguaje: 'java', llamada: 'final' },
   { lenguaje: 'rust', llamada: 'dyn' },

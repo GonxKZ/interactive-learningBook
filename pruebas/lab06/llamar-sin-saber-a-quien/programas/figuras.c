@@ -55,7 +55,11 @@ struct triangulo { PARTES double base, altura; };
 
 /* Recibe la dirección de la parte `forma` y sabe cuánto falta hasta el resto. */
 #define ENTERO(tipo, p) ((const struct tipo *)((const char *)(p) - offsetof(struct tipo, f)))
+#if MODO == 2
+#define NO_INSERTAR
+#else
 #define NO_INSERTAR __attribute__((noinline))
+#endif
 NO_INSERTAR double area_circulo(const void *p) { const struct circulo *c = ENTERO(circulo, p); return 3.141592653589793 * c->r * c->r; }
 NO_INSERTAR double area_rectangulo(const void *p) { const struct rectangulo *c = ENTERO(rectangulo, p); return c->ancho * c->alto; }
 NO_INSERTAR double area_triangulo(const void *p) { const struct triangulo *c = ENTERO(triangulo, p); return c->base * c->altura / 2; }
@@ -79,6 +83,17 @@ static const struct operaciones_de_nombrado NOMBRADO = { codigo_nombrado };
 #else
 #define FORMA(MAYUS, DE) { CADA_OPERACION(DE) }
 #define NOMBRE { codigo_nombrado, numero }
+#endif
+
+/* Los bucles que desensambla `desensamblar.ts`. */
+#if MODO == 0
+double sumar(struct forma *const *lista, size_t n) { double s = 0; for (size_t i = 0; i < n; i++) s += lista[i]->ops->area(lista[i]); return s; }
+#elif MODO == 1
+double sumar(struct forma *const *lista, size_t n) { double s = 0; for (size_t i = 0; i < n; i++) s += lista[i]->area(lista[i]); return s; }
+#else
+double sumar_circulos(struct circulo *const *lista, size_t n) { double s = 0; for (size_t i = 0; i < n; i++) s += area_circulo(&lista[i]->f); return s; }
+double sumar_rectangulos(struct rectangulo *const *lista, size_t n) { double s = 0; for (size_t i = 0; i < n; i++) s += area_rectangulo(&lista[i]->f); return s; }
+double sumar_triangulos(struct triangulo *const *lista, size_t n) { double s = 0; for (size_t i = 0; i < n; i++) s += area_triangulo(&lista[i]->f); return s; }
 #endif
 
 struct sitio { char nombre[40]; uintptr_t direccion; };

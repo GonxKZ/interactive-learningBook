@@ -200,6 +200,11 @@
     touch-action: pan-x pan-y pinch-zoom;
   }
 
+  /* Ampliada, un dedo mueve la página: no la pasa. */
+  html[data-ampliada] .hojas :is(.paginas, .agarre) {
+    touch-action: auto;
+  }
+
   /* Sin esto, a un número impar de páginas le faltaría sitio para dejar la última a la izquierda. */
   .paginas::after {
     content: '';

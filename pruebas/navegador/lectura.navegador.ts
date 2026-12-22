@@ -156,6 +156,126 @@ test('la hoja sigue al ratón: si se suelta pronto, vuelve; si se lleva lejos, p
   await expect(lugar(page)).toHaveText(/^Página 4 de/u);
 });
 
+test.describe('con el dedo', () => {
+  test.use({ hasTouch: true, viewport: EN_TELEFONO });
+
+  interface Punto {
+    readonly x: number;
+    readonly y: number;
+  }
+
+  /** Dedos de verdad: Chrome recibe los toques y decide él qué es un gesto, un clic o una ampliación. */
+  async function ponerDedos(pagina: Page) {
+    const chrome = await pagina.context().newCDPSession(pagina);
+    const mandar =
+      (type: 'touchStart' | 'touchMove' | 'touchEnd') =>
+      (...dedos: readonly Punto[]): Promise<unknown> =>
+        chrome.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: dedos.map((dedo, id) => ({ ...dedo, id })),
+        });
+    const [posar, mover, levantar] = [mandar('touchStart'), mandar('touchMove'), mandar('touchEnd')];
+    /** Despacio y parándose antes de levantarlo, para que no cuente el impulso. */
+    const arrastrar = async (de: Punto, a: Punto): Promise<void> => {
+      await posar(de);
+      for (let paso = 1; paso <= 12; paso += 1)
+        await mover({ x: de.x + ((a.x - de.x) * paso) / 12, y: de.y + ((a.y - de.y) * paso) / 12 });
+      for (let quieto = 0; quieto < 8; quieto += 1) await mover({ x: a.x + (quieto % 2), y: a.y });
+    };
+    return { posar, mover, levantar, arrastrar };
+  }
+
+  const EN_MEDIO = { x: 330, y: 420 } as const;
+
+  test('la hoja sale desde donde está, sigue al dedo y pasa solo si se lleva más allá de la mitad', async ({
+    page,
+  }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    await dedos.arrastrar(EN_MEDIO, { x: 260, y: 430 });
+    await expect(hojaEnElAire(page)).toBeVisible();
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+
+    await dedos.arrastrar(EN_MEDIO, { x: 60, y: 430 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+
+    // Y hacia el otro lado, lo mismo.
+    await dedos.arrastrar({ x: 40, y: 420 }, { x: 110, y: 420 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+    await dedos.arrastrar({ x: 40, y: 420 }, { x: 330, y: 420 });
+    await dedos.levantar();
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+
+  test('un golpe de dedo corto pasa la hoja hacia cada lado', async ({ page }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    const golpe = async (de: Punto, hacia: number): Promise<void> => {
+      // Sin esperar a cada toque: es la rapidez lo que cuenta.
+      await Promise.all([
+        dedos.posar(de),
+        ...[20, 50, 90, 130].map((lejos) => dedos.mover({ x: de.x + hacia * lejos, y: de.y })),
+        dedos.levantar(),
+      ]);
+      await expect(hojaEnElAire(page)).toHaveCount(0);
+    };
+    await golpe({ x: 300, y: 400 }, -1);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+    await golpe({ x: 90, y: 400 }, 1);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+
+  test('tocar la esquina pasa la hoja, y tocar el texto no', async ({ page }) => {
+    await abrir(page, EN_TELEFONO);
+    const esquina = await page.getByRole('button', { name: 'Página siguiente' }).boundingBox();
+    if (esquina === null) throw new Error('No hay por dónde coger la hoja');
+    await page.touchscreen.tap(esquina.x + esquina.width / 2, esquina.y + esquina.height / 2);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+
+    await page.touchscreen.tap(200, 400);
+    // Justo encima de la esquina: Chrome lleva el clic al botón, pero el dedo no se ha posado en él.
+    await page.touchscreen.tap(esquina.x + esquina.width / 2, esquina.y - 6);
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 3 de/u);
+  });
+
+  test('ampliar con dos dedos y arrastrar hacia arriba no pasan la hoja', async ({ page }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
+    const [uno, otro] = [
+      { x: 180, y: 400 },
+      { x: 220, y: 440 },
+    ];
+    await dedos.posar(uno);
+    await dedos.posar(uno, otro);
+    for (const lejos of [15, 40, 80, 120])
+      await dedos.mover({ x: uno.x - lejos, y: uno.y }, { x: otro.x + lejos, y: otro.y });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+
+    // El segundo dedo llega con la hoja ya en el aire: vuelve a su sitio.
+    await dedos.arrastrar(EN_MEDIO, { x: 80, y: 430 });
+    await expect(hojaEnElAire(page)).toBeVisible();
+    await dedos.posar({ x: 80, y: 430 }, { x: 200, y: 300 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+
+    await dedos.arrastrar({ x: 200, y: 600 }, { x: 185, y: 200 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+});
+
 test('con movimiento reducido la página cambia sin doblarse', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await abrir(page);

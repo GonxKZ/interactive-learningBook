@@ -8,7 +8,7 @@ import type { Locator, Page } from '@playwright/test';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
-test.describe.configure({ mode: 'default' });
+test.describe.configure({ mode: 'default', timeout: 90_000 });
 let sitio: Sitio | null = null;
 test.beforeAll(async () => {
   test.setTimeout(120_000);

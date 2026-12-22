@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarGrabados, crearGrabadora } from './grabadora.ts';
+import { aplicarGrabados, crearGrabadora, ensayar } from './grabadora.ts';
 
 interface Cabecera {
   readonly n: number;
@@ -77,6 +77,51 @@ describe('la grabadora', () => {
     g.paso('sigue');
     expect(g.pasos().map(({ cabecera }) => cabecera)).toEqual([{ n: 4, raiz: 100 }, null]);
   });
+
+  it('mirar para contarlo no es un acceso', () => {
+    const g = crear();
+    g.escribir(100, 8, 1);
+    expect(g.mirar(100)).toBe(1);
+    expect(g.mirar(108)).toBe(9);
+    g.paso('uno');
+    expect(g.pasos()[0]?.accesos).toHaveLength(1);
+  });
+
+  it.each([
+    ['una lectura', (g: ReturnType<typeof crear>) => g.leer(100, 8)],
+    ['una comparación', (g: ReturnType<typeof crear>) => g.comparar()],
+    ['un cambio de cabecera', (g: ReturnType<typeof crear>) => g.ponerCabecera({ n: 4 })],
+  ])('se queja si %s se queda fuera de los pasos', (_, hacer) => {
+    const g = crear();
+    g.paso('uno');
+    hacer(g);
+    expect(() => g.pasos()).toThrow('después de su último paso');
+    g.paso('dos');
+    expect(g.pasos()).toHaveLength(2);
+  });
+});
+
+describe('ensayar', () => {
+  it('deja lo mismo que grabar y repetir lo grabado', () => {
+    const tarea = (g: ReturnType<typeof crear>): void => {
+      const [primero = 0, segundo = 0] = g.leerJuntos(100, 8, 2);
+      g.comparar();
+      g.escribir(116, 8, primero + segundo + g.mirar(116));
+      g.escribirJuntos(200, 4, [g.leer(116, 8), 5]);
+      g.ponerCabecera({ n: g.cabecera().n + 1 });
+      g.paso('todo');
+    };
+    const g = crear();
+    tarea(g);
+    const ensayado = ensayar(partida, tarea);
+    expect(ensayado).toEqual(aplicarGrabados(partida, g.pasos()));
+    expect(ensayado).toEqual({
+      memoria: { 100: 7, 108: 9, 116: 27, 200: 27, 204: 5 },
+      cabecera: { n: 4, raiz: 100 },
+      otra: 'cosa',
+    });
+    expect(partida.memoria[116]).toBe(11);
+  });
 });
 
 describe('repetir lo grabado', () => {
@@ -94,7 +139,18 @@ describe('repetir lo grabado', () => {
       otra: 'cosa',
     });
     expect(aplicarGrabados(partida, g.pasos().slice(0, 1)).memoria).toEqual({ 100: 1, 108: 9, 116: 11 });
-    expect(aplicarGrabados(partida, [])).toEqual(partida);
     expect(partida.memoria[100]).toBe(7);
+  });
+
+  it('no copia nada si los pasos solo leen', () => {
+    const g = crear();
+    g.leer(100, 8);
+    g.paso('lee');
+    expect(aplicarGrabados(partida, g.pasos())).toBe(partida);
+    g.ponerCabecera({ n: 4 });
+    g.paso('cuenta');
+    const despues = aplicarGrabados(partida, g.pasos());
+    expect(despues).toEqual({ ...partida, cabecera: { n: 4, raiz: 100 } });
+    expect(despues.memoria).toBe(partida.memoria);
   });
 });

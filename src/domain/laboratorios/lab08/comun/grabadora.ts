@@ -32,18 +32,31 @@ export interface Grabadora<Hecho, Cabecera> {
   readonly escribir: (direccion: number, bytes: number, valor: number) => void;
   readonly escribirJuntos: (direccion: number, bytes: number, valores: readonly number[]) => void;
   readonly comparar: (veces?: number) => void;
+  /** Lo que hay en una dirección, para contarlo o comprobarlo. No es un acceso del programa. */
+  readonly mirar: (direccion: number) => number;
   readonly cabecera: () => Cabecera;
   readonly ponerCabecera: (cambios: Partial<Cabecera>) => void;
   /** Cierra un paso: suyo es todo lo que se ha hecho desde el anterior. */
   readonly paso: (hecho: Hecho) => void;
+  /** Los pasos cerrados. Falla si después del último queda algún acceso: nadie lo contaría. */
   readonly pasos: () => readonly PasoGrabado<Hecho, Cabecera>[];
+}
+
+/** Lo que se va escribiendo, encima de una memoria de partida que no se toca. */
+function porEncimaDe(memoria: Memoria) {
+  const encima: Record<string, number> = {};
+  const contenido = (direccion: number): number => {
+    const valor = encima[direccion] ?? memoria[direccion];
+    if (valor === undefined) throw new Error(`Nadie ha escrito en 0x${direccion.toString(16)}.`);
+    return valor;
+  };
+  return { encima, contenido };
 }
 
 export function crearGrabadora<Hecho, Cabecera extends object>(
   inicial: ConMemoria<Cabecera>,
 ): Grabadora<Hecho, Cabecera> {
-  // Lo escrito desde el principio, encima de la memoria de partida, que no se toca.
-  const encima: Record<string, number> = {};
+  const { encima, contenido } = porEncimaDe(inicial.memoria);
   const pasos: PasoGrabado<Hecho, Cabecera>[] = [];
   let { cabecera } = inicial;
   let cambiada = false;
@@ -51,11 +64,6 @@ export function crearGrabadora<Hecho, Cabecera extends object>(
   let escribe: Record<string, number> = {};
   let comparaciones = 0;
 
-  const contenido = (direccion: number): number => {
-    const valor = encima[direccion] ?? inicial.memoria[direccion];
-    if (valor === undefined) throw new Error(`Nadie ha escrito en 0x${direccion.toString(16)}.`);
-    return valor;
-  };
   const guardar = (direccion: number, valor: number): void => {
     encima[direccion] = valor;
     escribe[direccion] = valor;
@@ -81,6 +89,7 @@ export function crearGrabadora<Hecho, Cabecera extends object>(
     comparar: (veces = 1) => {
       comparaciones += veces;
     },
+    mirar: contenido,
     cabecera: () => cabecera,
     ponerCabecera: (cambios) => {
       cabecera = { ...cabecera, ...cambios };
@@ -93,8 +102,47 @@ export function crearGrabadora<Hecho, Cabecera extends object>(
       escribe = {};
       comparaciones = 0;
     },
-    pasos: () => pasos,
+    pasos: () => {
+      if (accesos.length > 0 || comparaciones > 0 || cambiada)
+        throw new Error('La operación ha hecho algo después de su último paso.');
+      return pasos;
+    },
   };
+}
+
+/**
+ * Hace una tarea sin apuntar nada y devuelve cómo queda la memoria. Sirve para montar una estructura con
+ * muchas claves antes de que empiece la escena: el algoritmo es el mismo y nadie va a mirar sus pasos.
+ */
+export function ensayar<Hecho, Cabecera extends object, Datos extends ConMemoria<Cabecera>>(
+  datos: Datos,
+  tarea: (g: Grabadora<Hecho, Cabecera>) => void,
+): Datos {
+  const { encima, contenido } = porEncimaDe(datos.memoria);
+  let { cabecera } = datos;
+  const nada = (): void => undefined;
+  tarea({
+    leer: contenido,
+    leerJuntos: (direccion, bytes, cuantos) =>
+      Array.from({ length: cuantos }, (_, orden) => contenido(direccion + orden * bytes)),
+    escribir: (direccion, _, valor) => {
+      encima[direccion] = valor;
+    },
+    escribirJuntos: (direccion, bytes, valores) => {
+      valores.forEach((valor, orden) => {
+        encima[direccion + orden * bytes] = valor;
+      });
+    },
+    comparar: nada,
+    mirar: contenido,
+    cabecera: () => cabecera,
+    ponerCabecera: (cambios) => {
+      cabecera = { ...cabecera, ...cambios };
+    },
+    paso: nada,
+    pasos: () => [],
+  });
+  return { ...datos, memoria: { ...datos.memoria, ...encima }, cabecera };
 }
 
 /** Cómo queda la memoria después de unos pasos. */
@@ -102,11 +150,11 @@ export function aplicarGrabados<Hecho, Cabecera, Datos extends ConMemoria<Cabece
   datos: Datos,
   pasos: readonly PasoGrabado<Hecho, Cabecera>[],
 ): Datos {
+  const cabecera = pasos.findLast((paso) => paso.cabecera !== null)?.cabecera ?? datos.cabecera;
+  const cambios = pasos.map(({ escribe }) => escribe).filter((escribe) => Object.keys(escribe).length > 0);
+  // Quien solo lee lo deja todo como estaba, y copiar la memoria en cada paso de un recorrido sale caro.
+  if (cambios.length === 0) return cabecera === datos.cabecera ? datos : { ...datos, cabecera };
   const memoria: Record<string, number> = { ...datos.memoria };
-  let { cabecera } = datos;
-  for (const paso of pasos) {
-    Object.assign(memoria, paso.escribe);
-    cabecera = paso.cabecera ?? cabecera;
-  }
+  for (const escribe of cambios) Object.assign(memoria, escribe);
   return { ...datos, memoria, cabecera };
 }

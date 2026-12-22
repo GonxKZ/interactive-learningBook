@@ -1,0 +1,82 @@
+{
+  "id": "ambito-y-vida/empieza-despues",
+  "huella": "aa996ad0d54371982e4a72ce705b12f49fa609e688674f8bb8483e100f131bff",
+  "huellas": {
+    "manifiesto": "f15cb5c90e9e1285149634b596a6b40c4b3f6ddcdbb7c9441110bd5eaa03a4c0",
+    "archivos": [
+      {
+        "nombre": "propio.c",
+        "huella": "6b4f971eadca8d0d75ae80d4e87dccb214f0966d322fb5b4c254ddcae2763734"
+      },
+      {
+        "nombre": "con-constexpr.c",
+        "huella": "79d4a16abaa4a7ec22cd873fa1a2f8b007020d2a130d54b123e063390ae52a8e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:42.689Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-wall",
+      "orden": "gcc -std=c23 -Wall -c propio.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "clang-wall",
+      "orden": "clang -std=c23 -Wall -c propio.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "propio.c:6:13: warning: variable 'x' is uninitialized when used within its own initialization [-Wuninitialized]\n    6 |     int x = x;\n      |         ~   ^\n1 warning generated.\n"
+    },
+    {
+      "id": "avisar",
+      "orden": "gcc -std=c23 -Wall -Winit-self -c propio.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "propio.c: In function ‘main’:\npropio.c:6:9: warning: ‘x’ is used uninitialized [-Wuninitialized]\n    6 |     int x = x;\n      |         ^\npropio.c:6:9: note: ‘x’ was declared here\n    6 |     int x = x;\n      |         ^\n"
+    },
+    {
+      "id": "ejecutar-gcc",
+      "orden": "gcc -std=c23 -O0 propio.c -o propio && ./propio && gcc -std=c23 -O2 propio.c -o propio && ./propio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-clang-o2",
+      "orden": "clang -std=c23 -O2 propio.c -o propio && ./propio && ./propio && ./propio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-1392586376\n1084697048\n1200861304\n",
+      "errores": ""
+    },
+    {
+      "id": "constexpr-gcc",
+      "orden": "gcc -std=c23 -c con-constexpr.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-constexpr.c: In function ‘main’:\ncon-constexpr.c:4:23: error: underspecified ‘x’ referenced in its initializer\n    4 |     constexpr int x = x;\n      |                       ^\n"
+    },
+    {
+      "id": "constexpr-clang",
+      "orden": "clang -std=c23 -c con-constexpr.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-constexpr.c:4:19: error: constexpr variable 'x' must be initialized by a constant expression\n    4 |     constexpr int x = x;\n      |                   ^   ~\ncon-constexpr.c:4:23: note: read of object outside its lifetime is not allowed in a constant expression\n    4 |     constexpr int x = x;\n      |                       ^\n1 error generated.\n"
+    }
+  ]
+}

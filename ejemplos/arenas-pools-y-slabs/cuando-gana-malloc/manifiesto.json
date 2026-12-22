@@ -1,0 +1,33 @@
+{
+  "id": "arenas-pools-y-slabs/cuando-gana-malloc",
+  "titulo": "Pedir, usar y soltar enseguida",
+  "archivos": [
+    "pares.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres maneras de servir el mismo objeto",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 pares.c -o pares && ./pares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^4096 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ejecutar",
+    "pregunta": "¿Cuánto cuesta un objeto que se usa y se suelta enseguida?",
+    "magnitud": "tiempo por objeto",
+    "unidad": "ns",
+    "variable": "tamaño del objeto",
+    "amenazas": [
+      "La máquina estaba compartida con otros programas. Se guarda la mejor de muchas repeticiones, que es la que menos estorbos tuvo.",
+      "Los objetos se escriben enteros. Con objetos grandes que apenas se tocan, la arena sin vaciar perdería menos.",
+      "Todas las páginas de la arena ya tenían marco: no se cuentan fallos de página."
+    ]
+  }
+}

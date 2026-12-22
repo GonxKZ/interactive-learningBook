@@ -1,0 +1,50 @@
+{
+  "id": "llamadas-y-pila/marco",
+  "huella": "81bb70f8f80980f5dc2fd7453da1e78d28dcec6aead82e1b463c6cbce457aa4e",
+  "huellas": {
+    "manifiesto": "85cc4bd6166744aff044783a92e6945b07d49e43ef71110b125f5216fd2e62c5",
+    "archivos": [
+      {
+        "nombre": "marco.c",
+        "huella": "3f782b4a0dd2b833140a153a38dc55ed47b27a3d68db6c6c471f6762a982d4b1"
+      },
+      {
+        "nombre": "locales.c",
+        "huella": "00021f5e0c21a36261e8489f03e874aa5a4e0ccfc5999358e2713b49ec7cc564"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:35.811Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "registros",
+      "orden": "gcc -std=c23 -Og -fcf-protection=none -c marco.c -o marco.o && llvm-objdump -d --no-show-raw-insn marco.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nmarco.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <suma_dobles>:\n       0:      \tpushq\t%r13\n       2:      \tpushq\t%r12\n       4:      \tpushq\t%rbp\n       5:      \tpushq\t%rbx\n       6:      \tsubq\t$0x8, %rsp\n       a:      \tmovq\t%rdi, %r13\n       d:      \tmovq\t%rsi, %r12\n      10:      \tmovl\t$0x0, %ebx\n      15:      \tmovl\t$0x0, %ebp\n      1a:      \tjmp\t0x2d <suma_dobles+0x2d>\n      1c:      \tmovq\t(%r13,%rbx,8), %rdi\n      21:      \tcallq\t0x26 <suma_dobles+0x26>\n      26:      \taddq\t%rax, %rbp\n      29:      \taddq\t$0x1, %rbx\n      2d:      \tcmpq\t%r12, %rbx\n      30:      \tjl\t0x1c <suma_dobles+0x1c>\n      32:      \tmovq\t%rbp, %rax\n      35:      \taddq\t$0x8, %rsp\n      39:      \tpopq\t%rbx\n      3a:      \tpopq\t%rbp\n      3b:      \tpopq\t%r12\n      3d:      \tpopq\t%r13\n      3f:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-marco",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -fno-stack-protector -c locales.c -o sin.o && llvm-objdump -d --no-show-raw-insn sin.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nsin.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <primera_letra>:\n       0:      \tsubq\t$0x38, %rsp\n       4:      \tmovq\t%rsp, %rdi\n       7:      \tcallq\t0xc <primera_letra+0xc>\n       c:      \tmovsbl\t(%rsp), %eax\n      10:      \taddq\t$0x38, %rsp\n      14:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "con-marco",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -fno-stack-protector -fno-omit-frame-pointer -c locales.c -o con.o && llvm-objdump -d --no-show-raw-insn con.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncon.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <primera_letra>:\n       0:      \tpushq\t%rbp\n       1:      \tmovq\t%rsp, %rbp\n       4:      \tsubq\t$0x30, %rsp\n       8:      \tleaq\t-0x30(%rbp), %rdi\n       c:      \tcallq\t0x11 <primera_letra+0x11>\n      11:      \tmovsbl\t-0x30(%rbp), %eax\n      15:      \tleave\n      16:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

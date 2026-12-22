@@ -1,0 +1,50 @@
+{
+  "id": "enteros/promociones",
+  "huella": "4fe7b23da68df45f5198c124adf636067c0521e7a4fa87d0383b5fd3b18ff750",
+  "huellas": {
+    "manifiesto": "7d070725e0a56b13e193d7d189de99256c4a7510d1d1db70deac033a3c6d0b21",
+    "archivos": [
+      {
+        "nombre": "promociones.c",
+        "huella": "3b5b959110ef21ba487e0dc2f9f98a345a5488ffe409569d336b102f976844c8"
+      },
+      {
+        "nombre": "aviso.c",
+        "huella": "e99e7ed15ff1c7234805d63a6c62f5ccf7aac5ed04d377296876491ccca92909"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:54:31.794Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall promociones.c -o promociones && ./promociones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + 1 = 256\na = 0\n¿~b es 11110000? no\n~b = -16\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall promociones.c -o promociones && ./promociones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + 1 = 256\na = 0\n¿~b es 11110000? no\n~b = -16\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wall -Wextra aviso.c -o aviso && ./aviso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a + b < a: no avisa\nsuma < a:  avisa\n",
+      "errores": ""
+    }
+  ]
+}

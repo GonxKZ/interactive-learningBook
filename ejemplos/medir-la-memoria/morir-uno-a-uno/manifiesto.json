@@ -1,0 +1,30 @@
+{
+  "id": "medir-la-memoria/morir-uno-a-uno",
+  "titulo": "Tres copias que mueren una detrás de otra",
+  "archivos": [
+    "hermanos.c",
+    "grupo.sh"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra hermanos.c -o hermanos",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./hermanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1 +10\\d{4} +10\\d{4} +10\\d{4}"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

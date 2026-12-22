@@ -1,0 +1,58 @@
+{
+  "id": "errores-de-memoria/ultimo",
+  "huella": "2e168421c723a96c1731ad545e92c3a5f3848c07f98248f3d0b15bdc0535e6b9",
+  "huellas": {
+    "manifiesto": "7d11e056c4d0342841dd0c0b43c2377c4be486f9dfd4d268c56cb78891cef3f4",
+    "archivos": [
+      {
+        "nombre": "ultimo.c",
+        "huella": "5c53aa02936274468dcf66ca7a1111ca0f6a4274035351120fb178e3124f7e61"
+      },
+      {
+        "nombre": "saludo.c",
+        "huella": "7e0a0b8a4f5c5a10b9c1a9a193412142f53a4e813a195d99749179edaed7ddaf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:04:12.920Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "veinticinco",
+      "orden": "gcc -std=c23 -Wall ultimo.c -o ultimo && ./ultimo \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "veintisiete",
+      "orden": "./ultimo \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "malloc(): corrupted top size\n"
+    },
+    {
+      "id": "donde",
+      "orden": "gcc -std=c23 -g ultimo.c -o ultimo && gdb -q -batch -ex 'set debuginfod enabled off' -ex run -ex 'frame function main' --args ./ultimo \"La Reina de los Siete Mares\" 2>&1 | grep -E 'top size|ultimo.c|^[0-9]+\\s'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc(): corrupted top size\n#10 ‹A› in main (argc=2, argv=‹B›) at ultimo.c:9\n9\t    char *saludo = malloc(100);\n",
+      "errores": ""
+    },
+    {
+      "id": "saludo",
+      "orden": "gcc -std=c23 -g saludo.c -o saludo && ./saludo \"La Reina de los Siete Mares\"",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "malloc(): corrupted top size\n"
+    }
+  ]
+}

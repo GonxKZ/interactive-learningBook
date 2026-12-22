@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/hueco",
+  "huella": "c1125397ba359650d0c091a52c32a9e797a200b17eafdd7abc971a35dbb3b27c",
+  "huellas": {
+    "manifiesto": "b91365684999579ee7ccefd4dd1689c5cb020dd6b44911a7388676ddbb16ef4d",
+    "archivos": [
+      {
+        "nombre": "hueco.c",
+        "huella": "0ae21e47023157d47fe75b6df4d9194799f87a332e5e4cbc44a52d6c8bf0d110"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:07:43.362Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 hueco.c -o hueco && ./hueco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con subnormales\n  x != y es 1, x - y es 5e-39, 1 / (x - y) es 2e+38\nllevando a cero lo que no llega\n  x != y es 1, x - y es 0, 1 / (x - y) es inf\n",
+      "errores": ""
+    }
+  ]
+}

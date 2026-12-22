@@ -1,0 +1,21 @@
+{
+  "id": "pedir-y-devolver-memoria/lo-que-da",
+  "titulo": "Lo que pides y lo que cabe",
+  "archivos": [
+    "lo-que-da.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar a glibc cuánto cabe",
+      "orden": "gcc -std=c23 -Wall -Wextra lo-que-da.c -o lo-que-da && ./lo-que-da",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pido   1, caben  24"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

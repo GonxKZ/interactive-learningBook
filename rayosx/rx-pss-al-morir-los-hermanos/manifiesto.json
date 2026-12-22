@@ -1,0 +1,56 @@
+{
+  "id": "rx-pss-al-morir-los-hermanos",
+  "titulo": "Cien MiB entre cuatro, entre tres, entre dos",
+  "archivo": "compartir.c",
+  "capas": [
+    {
+      "id": "x86-o1",
+      "genera": "ensamblador",
+      "opciones": "-std=gnu23 -O1"
+    },
+    {
+      "id": "arm-o1",
+      "genera": "ensamblador",
+      "arquitectura": "aarch64",
+      "opciones": "-std=gnu23 -O1"
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "cuentas-del-padre",
+      "explica": "maquina",
+      "variante": "x86-64 · Linux · un proceso que carga una tabla y saca tres copias",
+      "categoria": "implementacion",
+      "cita": {
+        "recurso": "03-especificacion-2025-linux-proc",
+        "lugar": "apartado de smaps, «proportional set size»"
+      },
+      "lineas": [
+        {
+          "en": "memset(tabla",
+          "texto": "Los 100 MiB reciben sus marcos. Los ve un solo proceso, así que la residente, la proporcional y la única dicen lo mismo, unos 102 500 kB más lo que ocupa el programa."
+        },
+        {
+          "en": "hijos[i] = fork()",
+          "texto": "No se copia la tabla. El hijo recibe entradas que apuntan a los mismos marcos, y en cada uno sube la cuenta de quienes lo usan. La proporcional del padre va bajando de 100 MiB a 50, a 33 y a 25."
+        },
+        {
+          "en": "kill(hijos[i], SIGTERM)",
+          "texto": "El hijo recibe la señal y termina. Hasta que no se deshacen sus tablas de páginas, sus marcos siguen contando un usuario de más."
+        },
+        {
+          "en": "waitpid(hijos[i]",
+          "texto": "Cuando vuelve, ese hijo ya no usa nada. La proporcional del padre sube a 33, a 50 y a 100 MiB sin que el padre haya pedido memoria."
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o1",
+      "de": "hijos[i] = fork()",
+      "contiene": "call",
+      "texto": "Una llamada como otra cualquiera. En el código no hay nada que diga cuánta memoria se va a compartir."
+    }
+  ]
+}

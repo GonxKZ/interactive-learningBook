@@ -1,0 +1,30 @@
+{
+  "id": "paginas-enormes/pedir-sin-apartar",
+  "titulo": "Pedir una página de hugetlbfs cuando nadie ha apartado ninguna",
+  "archivos": [
+    "hugetlb.c"
+  ],
+  "pasos": [
+    {
+      "id": "apartadas",
+      "titulo": "Mirar cuántas hay apartadas",
+      "orden": "grep -i hugepages_ /proc/meminfo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^HugePages_Total: +0$"
+        }
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra hugetlb.c -o hugetlb && ./hugetlb",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

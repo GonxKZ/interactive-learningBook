@@ -46,10 +46,7 @@ export function colorDeLetra(luz: number, tema: Tema): ColorDeLetra {
   return { token: '--sobre-acento', hacia: contrario, cuanto: 1 - limitar((luz - cruce) / EMPUJE.vuelta) };
 }
 
-/**
- * Con más luz que esta, la letra reserva su hueco en el rayado: si no, las líneas de la cara se comen el contraste. En
- * oscuro lo reserva siempre, porque esas líneas son del color de la letra.
- */
+/** Con más luz que esta, una cara cuenta como encendida: la letra del color del dato cambia de color para que se lea. */
 export const LUZ_CON_HUECO = 0.05;
 
 /** El color liso de una cara con esa luz. */
@@ -58,10 +55,15 @@ function colorDeLaCaraEnCss(luz: number): string {
   return parte === 0 ? 'var(--papel)' : `color-mix(in srgb, var(--acento) ${String(parte)}%, var(--papel))`;
 }
 
-/** El color del hueco de una letra. Donde no hace falta, transparente. */
-export function colorDelHuecoEnCss(luz: number): string {
+/**
+ * El color del hueco que deja la letra en el rayado, para que las líneas de la cara no se coman el contraste. Lo deja
+ * siempre en lo encendido y si va en el color del acento, que se lee peor que la tinta. En oscuro, además, toda la letra:
+ * ahí las líneas son de su mismo color. Donde no hace falta, transparente.
+ */
+export function colorDelHuecoEnCss(luz: number, tinta: 'tinta' | 'acento' | 'claro' = 'tinta'): string {
+  if (tinta === 'claro') return 'var(--papel)';
   const cara = colorDeLaCaraEnCss(luz);
-  return luz > LUZ_CON_HUECO ? cara : `light-dark(transparent, ${cara})`;
+  return luz > LUZ_CON_HUECO || tinta === 'acento' ? cara : `light-dark(transparent, ${cara})`;
 }
 
 /** Lo mismo que `colorDeLetra`, escrito en CSS para los dos temas. */

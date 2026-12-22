@@ -1,0 +1,14 @@
+{
+  "id": "procesos/coste-de-fork",
+  "titulo": "Lo que tarda fork según la memoria que usa el padre",
+  "archivos": ["coste.c"],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Mediana de 41 procesos creados con cada método",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 coste.c -o coste && ./coste",
+      "espera": { "clase": "exito", "salida": { "patron": "1024 MiB" } }
+    }
+  ],
+  "determinista": false
+}

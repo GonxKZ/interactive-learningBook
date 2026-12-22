@@ -1,0 +1,20 @@
+{
+  "id": "procesos/lista-y-cuenta",
+  "titulo": "Quién llega antes a la carpeta",
+  "archivos": ["lista.sh", "repite.sh"],
+  "pasos": [
+    {
+      "id": "lista",
+      "titulo": "ls > lista.txt en una carpeta vacía",
+      "orden": "bash lista.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "lista.txt" } }
+    },
+    {
+      "id": "repite",
+      "titulo": "Mil veces ls | wc -l > cuenta.txt, cada una en una carpeta vacía",
+      "orden": "bash repite.sh",
+      "espera": { "clase": "exito", "salida": { "patron": "1000 1|\\d+ 0\\n +\\d+ 1" } }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,32 @@
+{
+  "id": "leer-otros-lenguajes/sin-comprobar",
+  "titulo": "Olvidarse de que la casilla puede estar vacía",
+  "archivos": ["SinComprobar.java", "sin-comprobar.py", "sin-comprobar.rs", "sin-comprobar.c"],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac -g SinComprobar.java && java SinComprobar",
+      "espera": {"clase": "termina-con", "codigo": 1, "salida": {"contiene": "en la casilla 3: v = -1"}}
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 sin-comprobar.py",
+      "espera": {"clase": "termina-con", "codigo": 1, "salida": {"contiene": "en la casilla 3: v = -1"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 sin-comprobar.rs",
+      "espera": {"clase": "no-compila", "diagnostico": "error[E0609]"}
+    },
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra sin-comprobar.c -o sin-comprobar && ./sin-comprobar",
+      "espera": {"clase": "muere-por", "senal": "SIGSEGV"}
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,46 @@
+{
+  "id": "errores-de-memoria/administrador",
+  "huella": "62b00d68c10a230e91e397cdfe6ab95710d2d0c23e4288934cb3b3e5f6c30604",
+  "huellas": {
+    "manifiesto": "74b1e37477424158cb4314782d0a0d60ccea7c1fc373cec13b4cd4e8ccc02b49",
+    "archivos": [
+      {
+        "nombre": "entrar.c",
+        "huella": "a91e97ac3abf21e7ae39bccbf0bf2a40c3af30abbad112ab42ef05cfcfaf2ef8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:20:07.447Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "corto",
+      "orden": "gcc -std=c23 -Wall entrar.c -o entrar && ./entrar \"Rey de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a jugar\n",
+      "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "./entrar \"Reinas de los Siete Mares\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel de administración\n",
+      "errores": ""
+    },
+    {
+      "id": "defensas",
+      "orden": "readelf -hlnW entrar | awk '/Type:.*DYN/ {$1=$1; print} /GNU_STACK/ {print $1, $7} sub(/.*feature: /, \"\") && sub(/, x86 ISA.*/, \"\")'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Type: DYN (Position-Independent Executable file)\nGNU_STACK RW\nIBT, SHSTK\n",
+      "errores": ""
+    }
+  ]
+}

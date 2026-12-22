@@ -1,0 +1,38 @@
+{
+  "id": "sistemas-de-archivos/disco-con-enlaces",
+  "titulo": "El mismo disco con un enlace duro y uno simbólico",
+  "archivos": ["fabricar.sh"],
+  "pasos": [
+    {
+      "id": "raiz",
+      "titulo": "El directorio raíz",
+      "orden": "bash fabricar.sh && debugfs -R 'ls -l /' disco.img 2>/dev/null | cat",
+      "espera": { "clase": "exito", "salida": { "contiene": "hoy" } }
+    },
+    {
+      "id": "apuntes",
+      "titulo": "El directorio apuntes",
+      "orden": "debugfs -R 'ls -l /apuntes' disco.img 2>/dev/null | cat",
+      "espera": { "clase": "exito", "salida": { "contiene": "idea.txt" } }
+    },
+    {
+      "id": "nota",
+      "titulo": "El inodo de la nota",
+      "orden": "debugfs -R 'stat /apuntes/nota.txt' disco.img 2>/dev/null | grep -E 'Inode|Links|\\(0\\)'",
+      "espera": { "clase": "exito", "salida": { "contiene": "Links: 2" } }
+    },
+    {
+      "id": "hoy",
+      "titulo": "El inodo del enlace simbólico",
+      "orden": "debugfs -R 'stat /hoy' disco.img 2>/dev/null | grep -E 'Inode|Links|dest'",
+      "espera": { "clase": "exito", "salida": { "contiene": "apuntes/nota.txt" } }
+    },
+    {
+      "id": "huella",
+      "titulo": "La huella del disco entero",
+      "orden": "sha256sum disco.img",
+      "espera": { "clase": "exito", "salida": { "patron": "^[0-9a-f]{64}  disco.img$" } }
+    }
+  ],
+  "determinista": true
+}

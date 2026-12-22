@@ -1,0 +1,26 @@
+---
+/** Una respuesta posible: su casilla y su texto. Se marca al apostar (`cliente/apuesta.ts`). */
+import Casilla from './Casilla.astro';
+
+interface Props {
+  de: string;
+  /** Si es la buena. Sin valor, no se sabe: la página no tiene los resultados del programa. */
+  acierta: boolean | undefined;
+  /** El HTML de su texto. Sin él, lo que lleve dentro. */
+  contenido?: string;
+}
+const { de, acierta, contenido } = Astro.props;
+---
+
+<button
+  type="button"
+  class="ed-marcable ed-apuesta-opcion"
+  aria-pressed="false"
+  data-acierta={acierta === undefined ? undefined : String(acierta)}
+  disabled
+>
+  <Casilla de={de} corregible />
+  <span class="ed-apuesta-opcion-texto">
+    {contenido === undefined ? <slot /> : <Fragment set:html={contenido} />}
+  </span>
+</button>

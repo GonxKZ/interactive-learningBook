@@ -1,0 +1,20 @@
+{
+  "id": "punteros-y-arrays/nombre-sin-cero",
+  "titulo": "Sin el cero, printf sigue leyendo en la entrada siguiente",
+  "archivos": ["catorce.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar, guardar aparte los avisos y ejecutar",
+      "orden": "gcc -std=c23 catorce.c -o catorce 2> avisos.txt; ./catorce",
+      "espera": { "clase": "exito", "salida": { "contiene": "[particulas.outABcaja.c]" } }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso de GCC 15 con -Wextra",
+      "orden": "gcc -std=c23 -Wextra -c catorce.c",
+      "espera": { "clase": "avisa", "diagnostico": "[-Wunterminated-string-initialization]" }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,43 @@
+{
+  "id": "rx-multiplicar-antes-de-pedir",
+  "titulo": "La multiplicación que hace el programa y la que hace `calloc`",
+  "archivo": "multiplicar.c",
+  "capas": [
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "x86-clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "opciones": "-std=c23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "return malloc(n * sizeof(struct particula));",
+      "contiene": "3",
+      "texto": "Desplazar tres bits a la izquierda es multiplicar por ocho. Los tres bits de arriba se pierden, y nadie mira si eran unos."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "return calloc(n, sizeof(struct particula));",
+      "contiene": "8",
+      "texto": "Aquí no se multiplica. Los dos números viajan por separado y `calloc` hace la cuenta dentro, con cuidado."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "if (__builtin_mul_overflow(n, sizeof(struct particula), &bytes)) {",
+      "contiene": "61",
+      "texto": "Se queda con los tres bits de arriba. Si alguno es un uno, el producto no cabe y se devuelve nulo."
+    }
+  ]
+}

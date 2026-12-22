@@ -1,0 +1,29 @@
+{
+  "id": "tiempo-real/frio",
+  "huella": "694c05f97e77462c52b584dd8eb36e06f68b4edf0c52d9c567db0b48f767f5f9",
+  "huellas": {
+    "manifiesto": "09f5f390b80091168510e267398c73c68b75d8389983b16b83b5e443ea265cfa",
+    "archivos": [
+      {
+        "nombre": "frio.c",
+        "huella": "877e533124b25f107a917c11c6fa876a96c089fe9d72525a332378e6bd064ef0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:09:09.785Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 frio.c -o frio && ./frio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recorrer 256 nodos que acabamos de usar:          771 ns\nlo mismo después de recorrer otros 64 MiB:      13947 ns\n",
+      "errores": ""
+    }
+  ]
+}

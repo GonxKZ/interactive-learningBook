@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/coma-fija",
+  "huella": "d4bfd3d4e55e95603fb8028d2f589ab2ecff536777df2d42a8d4d93e2f594cc4",
+  "huellas": {
+    "manifiesto": "82da3b291fb729c35c8fdbfcd4f2b7d814f446a24f55227c445c1cb50f5e3fdb",
+    "archivos": [
+      {
+        "nombre": "fija.c",
+        "huella": "f8edc6ec79ca617eb157666b872fdfcba837cd0372ad41b5e0208ae8cb1d56d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:10.192Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 fija.c -o fija && ./fija",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1,5 + 2,25 son 245760 pasos, o sea 3.750000\n1,5 * 2,25 son 221184 pasos, o sea 3.375000\n0,00001 son 0 pasos\nel mayor es 32767.999985\n",
+      "errores": ""
+    }
+  ]
+}

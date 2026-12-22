@@ -1,0 +1,32 @@
+{
+  "id": "structs-por-dentro/flexible",
+  "titulo": "Una struct con el array detrás",
+  "archivos": [
+    "mensaje.c",
+    "pasarse.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un mensaje en una sola petición de memoria",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mensaje.c -o mensaje && ./mensaje",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sizeof dice 16 y el texto empieza en el byte 9"
+        }
+      }
+    },
+    {
+      "id": "contado",
+      "titulo": "El compilador sabe cuántos hay",
+      "orden": "gcc -std=c23 -Wall -Wextra -g -fsanitize=bounds pasarse.c -o pasarse && ./pasarse",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "index 4 out of bounds"
+      }
+    }
+  ],
+  "determinista": true
+}

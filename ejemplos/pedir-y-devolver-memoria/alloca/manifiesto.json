@@ -1,0 +1,30 @@
+{
+  "id": "pedir-y-devolver-memoria/alloca",
+  "titulo": "Pedir en la pila más de lo que cabe",
+  "archivos": [
+    "alloca.c"
+  ],
+  "pasos": [
+    {
+      "id": "cabe",
+      "titulo": "Con mil bytes",
+      "orden": "gcc -std=c23 -Wall -Wextra alloca.c -o alloca && ./alloca 1000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la ultima es una a"
+        }
+      }
+    },
+    {
+      "id": "no-cabe",
+      "titulo": "Con cien millones de bytes",
+      "orden": "./alloca 100000000",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": true
+}

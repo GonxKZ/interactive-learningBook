@@ -569,9 +569,8 @@ void main(){
   float z = gl_FragCoord.z; vec2 cae = vec2(dFdx(z), dFdy(z)); float roce = (abs(cae.x) + abs(cae.y)) * 1.5 + 2e-6; float a = texture(u_atlas, v_uv, -.6).a;
   if(u_conCorte > .5 && dot(u_corte.xyz, v_rel) + u_corte.w > 0.) discard;
   float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.)); bool esHueco = v_tinta > ${DEBAJO - 0.5};
-  // En la estampa, la serigrafía de un chip y la letra de lo encendido se leen por el hueco que dejan en el rayado. En
-  // oscuro lo deja toda la letra: las líneas son de su mismo color.
-  if(esHueco && v_tinta < ${DEBAJO + 1.5} && v_luz <= ${LUZ_CON_HUECO} && !esOscuro()) discard;
+  // En la estampa, la letra se lee por el hueco que deja en el rayado. Quién lo deja es la cuenta de colorDelHuecoEnCss.
+  if(esHueco && v_tinta < ${DEBAJO + 0.5} && v_luz <= ${LUZ_CON_HUECO} && !esOscuro()) discard;
   // A medio camino, un recuadro de papel sobre la pieza oscura se vería como una mancha: se va en cuanto entra la materia.
   if(esHueco) a = (1. - smoothstep(0., .35, cuanto)) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
   if(a < .01) discard;

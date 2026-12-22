@@ -1,0 +1,43 @@
+{
+  "id": "leer-otros-lenguajes/copiar-un-entero",
+  "huella": "5d03068806f79a21a7b14732dad3c59bea8e173204744656a6c1d838af2e6624",
+  "huellas": {
+    "manifiesto": "06047afa20e5f2a812ba0e37ebfa381ec19071923d445ef963ad27af17be67e1",
+    "archivos": [
+      {
+        "nombre": "Entero.java",
+        "huella": "88d32292b89e94b14723553a134cb80b2e135a05c5a58acd2258cbe42e95b47f"
+      },
+      {
+        "nombre": "copiable.rs",
+        "huella": "6f1a5aeb0450925647db6b35863c04f23c4bb9808085fcfa697b0ef87a3beea0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:33:58.506Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "javac Entero.java && java Entero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p = 0, otra = 100\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 copiable.rs && ./copiable",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p.x = 0, otra.x = 100\n",
+      "errores": ""
+    }
+  ]
+}

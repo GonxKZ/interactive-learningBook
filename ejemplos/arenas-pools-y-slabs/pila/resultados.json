@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/pila",
+  "huella": "40fc12608bb1c9f59cb96555ffda05d794c043d180ff5239e47e09f7204919ca",
+  "huellas": {
+    "manifiesto": "4a1891ac81731ca718b91a3bff38d36b15af556ba1ebc555ca9e87e39cc4279b",
+    "archivos": [
+      {
+        "nombre": "pila.c",
+        "huella": "c3f932a936af1e7c321e0eb6127afae2fb01f5517296891bf76c415e120070ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:19:25.580Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra pila.c -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a en 16, b en 144, c en 272, avance 384\nd en 144, y c dice «---------»\n",
+      "errores": ""
+    }
+  ]
+}

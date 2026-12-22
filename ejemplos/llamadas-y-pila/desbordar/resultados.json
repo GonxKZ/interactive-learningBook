@@ -1,0 +1,37 @@
+{
+  "id": "llamadas-y-pila/desbordar",
+  "huella": "68d1c54682413243c4fba6cf3c8040754cf67b00eac52870031bcbca991346e8",
+  "huellas": {
+    "manifiesto": "96eecaadcfe52664bf63cc2d123b55d4cdea8aee2efa8d88878b540f65a5f9e7",
+    "archivos": [
+      {
+        "nombre": "saluda.c",
+        "huella": "ce6ac2e5936bf860c69c85bbcf7c7b168e7830c056e6a1713dbf32605d7dc6cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:28:34.216Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cabe",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -fno-pie -no-pie -fcf-protection=none -fno-stack-protector saluda.c -o saluda && echo Ada | ./saluda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes de leer\n  dirección de vuelta  0000000000401281\n  rbp guardado         ‹A›\n  nombre[8] a [15]     0000000000000000\n  nombre[0] a [7]      0000000000000000\ndespués de leer\n  dirección de vuelta  0000000000401281\n  rbp guardado         ‹A›\n  nombre[8] a [15]     0000000000000000\n  nombre[0] a [7]      0000000000616441\nhe vuelto\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cabe",
+      "orden": "echo AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > largo.txt && exec ./saluda < largo.txt",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "antes de leer\n  dirección de vuelta  0000000000401281\n  rbp guardado         ‹A›\n  nombre[8] a [15]     0000000000000000\n  nombre[0] a [7]      0000000000000000\ndespués de leer\n  dirección de vuelta  4141414141414141\n  rbp guardado         4141414141414141\n  nombre[8] a [15]     4141414141414141\n  nombre[0] a [7]      4141414141414141\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "medir-la-memoria/lo-que-toca",
+  "titulo": "Doscientos MiB residentes y veinte en uso",
+  "archivos": [
+    "necesita.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra necesita.c -o necesita && ./necesita",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "tras leer 20 MiB"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

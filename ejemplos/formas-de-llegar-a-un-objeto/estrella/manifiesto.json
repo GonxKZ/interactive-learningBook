@@ -1,0 +1,14 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/estrella",
+  "titulo": "Cambiar el puntero o lo que hay al otro lado",
+  "archivos": ["estrella.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra estrella.c -o estrella && ./estrella",
+      "espera": {"clase": "exito", "salida": {"contiene": "x = 50, y = 1"}}
+    }
+  ],
+  "determinista": true
+}

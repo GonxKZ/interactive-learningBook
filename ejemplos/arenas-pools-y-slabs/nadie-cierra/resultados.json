@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/nadie-cierra",
+  "huella": "a6584a29c929388149a4e037947eb4b303e8f40b5223b48f81c40c58f5aedf00",
+  "huellas": {
+    "manifiesto": "2ca0124a4cd3050efb0d6e847193eb2064d4920b578faf40f407ac38c87b5b24",
+    "archivos": [
+      {
+        "nombre": "cerrar.c",
+        "huella": "522574c8f08c7eb71a962207354d18b11ff3bba09540bda121cb11e1cc7c10d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:09:52.609Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra cerrar.c -o cerrar && sh -c 'ulimit -n 64; ./cerrar'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fotograma 62: Too many open files\n",
+      "errores": ""
+    }
+  ]
+}

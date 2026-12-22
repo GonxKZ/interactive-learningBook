@@ -1,0 +1,21 @@
+{
+  "id": "tlb/filas-y-columnas",
+  "titulo": "La misma matriz por filas y por columnas, con páginas de dos tamaños",
+  "archivos": [
+    "matriz.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir los cuatro recorridos",
+      "orden": "gcc -std=gnu23 -Wall -O2 matriz.c -o matriz && taskset -c 7 ./matriz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "páginas de 2 MiB"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,29 @@
+{
+  "id": "procesos/zombi",
+  "huella": "7ea10a599590059df259bde47b64873b1ca857fd2f2c6d5fdabb62be7cf28de2",
+  "huellas": {
+    "manifiesto": "d48af24cda6f968c345ff01bf6597ab74c344c359fa06b92641a81af9a34a55e",
+    "archivos": [
+      {
+        "nombre": "zombi.c",
+        "huella": "b7b087c04685156345af3759559ffc69e066392f9308e271ca626a58508ce3d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:34.137Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra zombi.c -o zombi && ./zombi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9: State:\tZ (zombie)\nel hijo acabó con el código 7\n9: ya no existe\n",
+      "errores": ""
+    }
+  ]
+}

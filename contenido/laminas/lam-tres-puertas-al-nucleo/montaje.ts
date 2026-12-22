@@ -739,7 +739,7 @@ function porDondeVa(estado: Estado): readonly Solido[] {
           ? [TRAMPOLIN.x + 3.2, SUELO + 0.8, 4.2]
           : [registroX('stvec') - 3.6, MURO.alto, MURO.z],
       ],
-      { arco: puerta === 'uservec' ? 0.8 : 0.6, luz: va === 'uservec' ? 0.6 : 0 },
+      { arco: puerta === 'uservec' ? 1.7 : 0.6, luz: va === 'uservec' ? 0.6 : 0 },
     ),
   ];
 }

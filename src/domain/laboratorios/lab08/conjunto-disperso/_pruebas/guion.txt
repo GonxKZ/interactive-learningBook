@@ -112,14 +112,14 @@ Las dos historias quitan los pares del mismo conjunto. Solo cambia por qué extr
 7. Pone el 3 en el hueco
    Copia el 3 en `denso[2]`, encima del 8, escribe 2 en `disperso[3]` y baja `n` a 3. Los demás no se han movido. [denso/2 disperso/3 n elemento-8 elemento-3]
 8. Lee `n`
-   `n` vale 3: es donde hay que parar. [n]
+   `n` vale 3: no quedan más casillas que mirar. [n]
    Ha quitado el 4 y el 8. Se le ha escapado el 12. Ha costado 3 comparaciones, 2 saltos de puntero y 3 líneas, con 3 fallos de caché. [operacion]
 Al final: 3 líneas traídas.
 
 ## Hacia atrás
 1. Quitar los pares recorriendo hacia atrás: lee `n`
    Toca quitar los pares recorriendo hacia atrás. [operacion]
-   `n` vale 5: es donde hay que parar. [n]
+   `n` vale 5: se empieza por `denso[4]`, la última que cuenta. [n]
    La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
 2. Mira si es par el de `denso[4]`
    En `denso[4]` está el 12, que es par: se va. [denso/4]
@@ -336,7 +336,7 @@ Al final: 3 líneas traídas.
 10. Borra `casillas` de la 48 a la 63
    Escribe la marca de vacía en `casillas` de la 48 a la 63, hubiera algo o no. [casillas/48 casillas/49 casillas/50 casillas/51 casillas/52 casillas/53 casillas/54 casillas/55 casillas/56 casillas/57 casillas/58 casillas/59 casillas/60 casillas/61 casillas/62 casillas/63]
 11. Pone `n` a cero
-   Pone `n` a cero. Con esa escritura dejan de contar 5 elementos, y nadie los ha borrado. [n]
+   Pone `n` a cero. La tabla ya no guarda nada. [n]
    La línea 0x1000 no estaba en la caché y llega de la memoria. [memoria/linea-1000]
    El conjunto está vacío. Ha costado 0 comparaciones, 0 saltos de puntero y 5 líneas, con 1 fallo de caché. [operacion]
 Al final: 5 líneas traídas.

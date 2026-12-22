@@ -108,6 +108,22 @@ function leido(region: RegionConCasillas, lista: readonly number[]): string {
   return `${lista.length === 1 ? 'Ahí está' : 'Ahí están'} ${losElementos(lista)}.`;
 }
 
+function queDiceN(n: number, para: 'parar' | 'acabar' | 'empezar'): string {
+  if (para === 'acabar') return 'no quedan más casillas que mirar';
+  if (n === 0) return 'no hay nada que recorrer';
+  return para === 'parar'
+    ? 'es donde hay que parar'
+    : `se empieza por ${casilla('denso', n - 1)}, la última que cuenta`;
+}
+
+function alPonerNACero(antes: number, borrados: boolean): string {
+  if (borrados) return 'La tabla ya no guarda nada.';
+  if (antes === 0) return 'Ya lo estaba: el conjunto no tenía ningún elemento.';
+  return antes === 1
+    ? 'Con esa escritura deja de contar 1 elemento, y nadie lo ha borrado.'
+    : `Con esa escritura dejan de contar ${entero(antes)} elementos, y nadie los ha borrado.`;
+}
+
 function contar({ hecho }: Paso): Narracion {
   switch (hecho.tipo) {
     case 'mira-indice': {
@@ -178,12 +194,9 @@ function contar({ hecho }: Paso): Narracion {
       };
     }
     case 'pone-n-a-cero':
-      return {
-        texto: `Pone \`n\` a cero. Con esa escritura dejan de contar ${cuantas(hecho.antes, 'elemento', 'elementos')}, y nadie los ha borrado.`,
-        piezas: ['n'],
-      };
+      return { texto: `Pone \`n\` a cero. ${alPonerNACero(hecho.antes, hecho.borrados)}`, piezas: ['n'] };
     case 'lee-n':
-      return { texto: `\`n\` vale ${hecho.n}: es donde hay que parar.`, piezas: ['n'] };
+      return { texto: `\`n\` vale ${entero(hecho.n)}: ${queDiceN(hecho.n, hecho.para)}.`, piezas: ['n'] };
     case 'lee-zona': {
       const { region, desde, hasta, elementos } = hecho;
       return {

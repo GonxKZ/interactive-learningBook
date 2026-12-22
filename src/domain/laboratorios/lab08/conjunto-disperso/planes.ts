@@ -55,8 +55,10 @@ export type Hecho =
     }
   /** Al recorrer quitando pares, lee el de la casilla y decide si se va. */
   | { readonly tipo: 'mira-par'; readonly indice: number; readonly valor: number; readonly par: boolean }
-  | { readonly tipo: 'pone-n-a-cero'; readonly antes: number }
-  | { readonly tipo: 'lee-n'; readonly n: number }
+  /** `borrados` dice si antes se han borrado las casillas, como hay que hacer en la tabla hash. */
+  | { readonly tipo: 'pone-n-a-cero'; readonly antes: number; readonly borrados: boolean }
+  /** `para` dice qué se saca de ahí: dónde parar, que ya está todo visto o por qué casilla empezar. */
+  | { readonly tipo: 'lee-n'; readonly n: number; readonly para: 'parar' | 'acabar' | 'empezar' }
   /** Lee las casillas de `desde` a `hasta`, ambas incluidas, que comparten línea. */
   | {
       readonly tipo: 'lee-zona';
@@ -254,7 +256,7 @@ function sacar(estado: EstadoDelConjunto, valor: number, hueco: number): readonl
 function recorrerDenso(estado: EstadoDelConjunto): Plan['pasos'] {
   const { n } = estado.memoria;
   return [
-    paso({ tipo: 'lee-n', n }, [lee('n', 0, n)]),
+    paso({ tipo: 'lee-n', n, para: 'parar' }, [lee('n', 0, n)]),
     ...porLineas(estado, 'denso', 0, n).map(([desde, hasta]) => {
       const elementos = rango(desde, hasta).map((indice) => leer(estado, 'denso', indice));
       return paso(
@@ -292,9 +294,9 @@ function quitarPares(inicial: EstadoDelConjunto, sentido: 'adelante' | 'atras'):
   if (sentido === 'adelante') {
     for (let indice = 0; indice < estado.memoria.n; indice += 1) mirar(indice, true);
     // La última vuelta del bucle solo lee `n` para ver que ya no queda nada.
-    pasos.push(paso({ tipo: 'lee-n', n: estado.memoria.n }, [lee('n', 0, estado.memoria.n)]));
+    pasos.push(paso({ tipo: 'lee-n', n: estado.memoria.n, para: 'acabar' }, [lee('n', 0, estado.memoria.n)]));
   } else {
-    pasos.push(paso({ tipo: 'lee-n', n }, [lee('n', 0, n)]));
+    pasos.push(paso({ tipo: 'lee-n', n, para: 'empezar' }, [lee('n', 0, n)]));
     for (let indice = n - 1; indice >= 0; indice -= 1) mirar(indice, false);
   }
   return {
@@ -341,7 +343,7 @@ function planearDisperso(estado: EstadoDelConjunto, operacion: OperacionDeConjun
     case 'vaciar':
       return {
         operacion,
-        pasos: [paso({ tipo: 'pone-n-a-cero', antes: n }, [escribe('n', 0, 0)])],
+        pasos: [paso({ tipo: 'pone-n-a-cero', antes: n, borrados: false }, [escribe('n', 0, 0)])],
         resultado: { tipo: 'vaciado' },
       };
     case 'recorrer':
@@ -625,7 +627,7 @@ function planearHash(estado: EstadoDelConjunto, operacion: OperacionComun): Plan
               rango(desde, hasta).map((casilla) => escribe('casillas', casilla, VACIA)),
             ),
           ),
-          paso({ tipo: 'pone-n-a-cero', antes: n }, [escribe('n', 0, 0)]),
+          paso({ tipo: 'pone-n-a-cero', antes: n, borrados: true }, [escribe('n', 0, 0)]),
         ],
         resultado: { tipo: 'vaciado' },
       };

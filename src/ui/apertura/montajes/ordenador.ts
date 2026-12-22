@@ -210,6 +210,22 @@ export function enLaPantalla(renglon: number, columna: number): V3 {
   ];
 }
 
+/** El asa de la taza, en cinco tramos. */
+const ASA: readonly Solido[] = Array.from({ length: 5 }, (_, i): Solido => {
+  const punto = (n: number): V3 => {
+    const giro = ((n / 5) * 200 - 100) * (Math.PI / 180);
+    return [-37.1 + Math.cos(giro) * 2.9, 5.5 + Math.sin(giro) * 2.7, -4];
+  };
+  return {
+    id: `asa-${i}`,
+    forma: 'hilo',
+    en: punto(i),
+    hasta: punto(i + 1),
+    radio: 0.42,
+    material: 'ceramica',
+  };
+});
+
 const FIJOS: readonly Solido[] = [
   // Caja sin tapa: fondo, cuatro lados, y dentro la fuente y el disco.
   caja('caja-fondo', [CAJA.x, 0.6, CAJA.z], [CAJA.ancho, 0.3, CAJA.fondo], 'aluminio', {
@@ -279,6 +295,7 @@ const FIJOS: readonly Solido[] = [
   caja('raton-rueda', [31, 2.4, 19.9], [0.7, 1.1, 1.8], 'plastico', { tono: -0.8, canto: 0.3 }),
   cilindro('platillo', [-41, 0, -4], [14.5, 0.9, 14.5], 'ceramica', { canto: 0.4 }),
   { id: 'taza', forma: 'vaso', en: [-41, 0.9, -4], mide: [8.4, 9, 8.4], pared: 0.35, material: 'ceramica' },
+  ...ASA,
   cilindro('cafe', [-41, 7.2, -4], [7.6, 0.3, 7.6], 'resina', { tono: -0.3 }),
   caja('cuaderno', [-43, 0, 23], [21, 0.9, 29.7], 'papel', { giro: [0, 7, 0] }),
   caja('cuaderno-renglones', [-43, 0.9, 11.5], [17, 0.01, 0.05], 'carton', {

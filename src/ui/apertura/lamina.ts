@@ -25,12 +25,12 @@ export interface Lamina {
 
 /** Los mismos números están en `apertura.css`, que es quien desvanece el dibujo. */
 export const LAMINAS = {
-  ancha: { mirada: LAMINA, ancho: 1720, alto: 800, vineta: { en: [0.66, 0.6], radios: [0.62, 0.86] } },
+  ancha: { mirada: LAMINA, ancho: 1720, alto: 800, vineta: { en: [0.72, 0.52], radios: [0.42, 0.6] } },
   'de-pie': {
     mirada: LAMINA_DE_PIE,
     ancho: 500,
     alto: 800,
-    vineta: { en: [0.5, 0.56], radios: [1.1, 0.62] },
+    vineta: { en: [0.5, 0.52], radios: [0.96, 0.56] },
   },
 } as const satisfies Record<string, Lamina>;
 export type CualLamina = keyof typeof LAMINAS;

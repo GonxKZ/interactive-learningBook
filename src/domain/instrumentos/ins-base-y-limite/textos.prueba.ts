@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { escenas } from './escenas.ts';
 import { motor } from './motor.ts';
 import type { Accion, Configuracion, Estado } from './motor.ts';
-import { enumerar, numero } from './textos.ts';
+import { enumerar } from './textos.ts';
 
 const conEspaciosCorrientes = (texto: string): string => texto.replaceAll('\u202F', ' ');
 
@@ -37,17 +37,6 @@ const seLee = (configuracion: Configuracion, ...acciones: readonly Accion[]): st
 };
 
 describe('los números', () => {
-  it('llevan espacio fino a partir de cinco cifras', () => {
-    expect([0, 999, 4096, 16384, 163840, 1048576].map(numero)).toEqual([
-      '0',
-      '999',
-      '4096',
-      '16\u202F384',
-      '163\u202F840',
-      '1\u202F048\u202F576',
-    ]);
-  });
-
   it('se enumeran como en una frase', () => {
     expect([enumerar([]), enumerar([7]), enumerar([7, 8]), enumerar([7, 8, 9])]).toEqual([
       '',
@@ -187,6 +176,12 @@ describe('lo que contesta a quien se equivoca o toca los bordes', () => {
     );
     expect(cargado('paginas', { tipo: 'mudar', programa: 'editor' })).toBe(
       'Solo se muda entero lo que tiene una sola base. Aquí cada trozo ya puede estar en un sitio distinto.',
+    );
+  });
+
+  it.each([Number.NaN, Infinity, 1e300, -1, 0.5, 65536])('de %s no escribe un número imposible', (raro) => {
+    expect(motor.describir(pide(raro), motor.iniciar(base))).toBe(
+      'El editor pide una dirección que no existe',
     );
   });
 

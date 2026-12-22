@@ -64,9 +64,9 @@ const secuencia: Secuencia = {
       a: 'ext4',
       sale: 3,
       llega: 4,
-      texto: '`read_folio`',
+      texto: '`readahead`',
       explicacion:
-        'No está. Se reserva un marco vacío y se pide al sistema de archivos que lo llene. Todos ofrecen esta operación, y la caché no sabe cuál le contesta.',
+        'No está. Se reserva un marco vacío y se pide al sistema de archivos que lo llene, casi siempre junto con los siguientes. La caché no sabe qué sistema le contesta.',
     },
     {
       id: 'pide-bloque',

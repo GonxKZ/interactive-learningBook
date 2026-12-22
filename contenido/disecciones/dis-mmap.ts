@@ -12,8 +12,8 @@ if (caja == MAP_FAILED) {
 
 const diseccion: Diseccion = {
   id: 'dis-mmap',
-  titulo: 'Los seis argumentos de mmap',
-  pregunta: '¿Qué se le pide a `mmap` con cada argumento, y qué devuelve?',
+  titulo: 'Un archivo usado como un array',
+  pregunta: '¿Qué trozo del archivo queda en qué direcciones, y cómo se sabe si ha fallado?',
   gramatica: 'c',
   texto,
   seLee:
@@ -21,7 +21,6 @@ const diseccion: Diseccion = {
   tramos: {
     resultado: [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 23 }],
     llamada: [{ linea: 1, columna: 26, lineaFinal: 2, columnaFinal: 73 }],
-    'llamada/direccion': [{ linea: 1, columna: 31, lineaFinal: 1, columnaFinal: 35 }],
     'llamada/longitud': [{ linea: 1, columna: 37, lineaFinal: 1, columnaFinal: 65 }],
     'llamada/permisos': [{ linea: 2, columna: 31, lineaFinal: 2, columnaFinal: 53 }],
     'llamada/clase': [{ linea: 2, columna: 55, lineaFinal: 2, columnaFinal: 65 }],
@@ -51,22 +50,13 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: 'La llamada',
       categoria: 'implementacion',
-      queEs: 'Pide un tramo de direcciones que lleven a un trozo de un archivo.',
+      queEs:
+        'Pide un tramo de direcciones que lleven a un trozo del archivo. Con `NULL`, el sistema operativo elige cuáles.',
       porQue:
         'Con ella los datos del archivo se usan donde ya están, en los marcos de la [[cache-de-paginas|caché de páginas]], sin copiarlos a otro sitio.',
       detalle: [
         'Vuelve sin haber leído nada. Las páginas se unen a sus marcos una a una, con un [[fallo-de-pagina|fallo de página]], cuando se tocan.',
       ],
-      cita: { recurso: MMAP, lugar: 'DESCRIPTION' },
-    },
-    {
-      id: 'llamada/direccion',
-      padre: 'llamada',
-      nombre: 'Dónde',
-      categoria: 'implementacion',
-      queEs: 'La dirección que se prefiere. Con `NULL` la elige el sistema operativo.',
-      porQue:
-        'Casi nunca importa dónde caiga. Una dirección distinta de cero es solo una sugerencia, salvo con `MAP_FIXED`, que reemplaza lo que hubiera ahí.',
       cita: { recurso: MMAP, lugar: 'DESCRIPTION' },
     },
     {
@@ -87,13 +77,12 @@ const diseccion: Diseccion = {
       padre: 'llamada',
       nombre: 'Para qué',
       categoria: 'implementacion',
-      queEs:
-        'Lo que se podrá hacer con esas páginas. Leer es 1 y escribir, 2, y `|` junta los dos bits en un 3.',
+      queEs: 'Leer y escribir. No pueden contradecir la forma en que se abrió el archivo.',
       porQue:
-        'Los permisos acaban en las entradas de la tabla de páginas, y el procesador los comprueba en cada acceso.',
+        'Lo que se escriba por aquí llega al archivo, así que hay que haberlo abierto con `O_RDWR`. Con `O_RDONLY`, esta llamada falla.',
       sinElla: 'Sin `PROT_WRITE`, la primera escritura en `caja` acaba en `SIGSEGV`.',
       detalle: [
-        'No pueden contradecir la forma en que se abrió el archivo. Para escribir en una proyección compartida hay que haberlo abierto con `O_RDWR`.',
+        'Una proyección privada admite `PROT_WRITE` aunque el archivo solo se pueda leer, porque lo escrito no le llega.',
       ],
       cita: { recurso: MMAP, lugar: 'DESCRIPTION y ERRORS' },
     },
@@ -106,9 +95,6 @@ const diseccion: Diseccion = {
         'Con `MAP_SHARED`, lo que se escribe llega al archivo y lo ven los demás. Con `MAP_PRIVATE` se queda en una copia.',
       porQue:
         'Son dos usos opuestos, y por eso hay que elegir uno. Si no se pone ninguno de los dos, la llamada falla.',
-      detalle: [
-        'Es también el sitio de las demás banderas, que se añaden con `|`. `MAP_ANONYMOUS` pide memoria sin archivo.',
-      ],
       termino: 'copia-en-escritura',
       cita: { recurso: MMAP, lugar: 'The flags argument' },
     },
@@ -117,7 +103,7 @@ const diseccion: Diseccion = {
       padre: 'llamada',
       nombre: 'De qué archivo',
       categoria: 'implementacion',
-      queEs: 'El [[descriptor-de-archivo|descriptor]] del archivo abierto. Con `MAP_ANONYMOUS` se pone −1.',
+      queEs: 'El [[descriptor-de-archivo|descriptor]] del archivo abierto.',
       porQue:
         'La proyección guarda su propia referencia al archivo, así que después se puede llamar a `close`.',
       termino: 'descriptor-de-archivo',
@@ -147,12 +133,6 @@ const diseccion: Diseccion = {
     },
   ],
   relaciones: [
-    {
-      tipo: 'controla',
-      desde: 'llamada/direccion',
-      hacia: 'resultado',
-      explicacion: 'Con `NULL`, el sistema operativo elige la dirección que se devuelve.',
-    },
     {
       tipo: 'describe',
       desde: 'llamada/longitud',
@@ -200,7 +180,6 @@ const diseccion: Diseccion = {
         { pieza: 'llamada/longitud', texto: 'Hasta completar cuatro partículas.' },
         { pieza: 'llamada/permisos', texto: 'Voy a leer y a escribir.' },
         { pieza: 'llamada/clase', texto: 'Lo que escriba tiene que llegar al archivo.' },
-        { pieza: 'llamada/direccion', texto: 'Me da igual en qué direcciones.' },
         {
           pieza: 'fallo',
           texto: 'Antes de usar el puntero, se mira si la llamada ha podido con todo eso.',

@@ -245,7 +245,7 @@ const lamina: Lamina = {
       desde: 'proyector/tabla',
       hacia: 'cache/sucia',
       explicacion:
-        'Al escribir por una proyección compartida, el procesador deja un bit puesto en esta entrada, y así se sabe que la página está sucia.',
+        'La entrada empieza sin permiso de escritura. La primera vez que se escribe por una proyección compartida hay un fallo, y el sistema operativo da el permiso y apunta que la página está sucia.',
     },
     {
       tipo: 'apunta',
@@ -332,6 +332,11 @@ const lamina: Lamina = {
         {
           pieza: 'proyector/tramo',
           texto: 'El programa escribe `p[5000] = 7` en una proyección compartida.',
+        },
+        {
+          pieza: 'proyector/tabla',
+          texto:
+            'La entrada no permite escribir todavía. En el fallo, el sistema operativo da el permiso y apunta que la página está sucia.',
         },
         {
           pieza: 'cache/sucia',

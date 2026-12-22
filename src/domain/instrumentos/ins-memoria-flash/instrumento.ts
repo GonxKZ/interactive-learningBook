@@ -6,14 +6,14 @@ import type { IdPieza } from '../../compartido/identificadores.ts';
 import { registrar } from '../../laboratorios/nucleo/motor.ts';
 import type {
   Escenario,
-  FichaDeLaboratorio,
+  FichaDeMesa,
   Finales,
   Invariante,
   PiezaViva,
 } from '../../laboratorios/nucleo/motor.ts';
 import { cuenta, enTexto } from '../comun-discos/numeros.ts';
 import { iniciar, leerPagina, paginasDelBloque, reducir, siguiente } from './controlador.ts';
-import type { Accion, Configuracion, Estado, Pedido, Suceso } from './controlador.ts';
+import type { Accion, Configuracion, Estado, Pedido, Sitio, Suceso } from './controlador.ts';
 
 const ID = 'ins-memoria-flash';
 
@@ -38,7 +38,7 @@ function contar(suceso: Suceso): string {
       return `Solo queda un bloque borrado, así que hay que vaciar otro. El ${suceso.bloque} tiene ${viejas} y ${vivas}.`;
     }
     case 'olvida':
-      return `El sistema avisa de que la página ${suceso.pagina} ya no le hace falta. ${suceso.estaba ? 'Se marca como vieja' : 'No había nada en ella'}.`;
+      return `El sistema avisa de que la página ${suceso.pagina} ya no le hace falta. ${suceso.deja === null ? 'No había nada en ella' : 'Se marca como vieja'}.`;
     case 'encola': {
       const { tipo, pagina } = suceso.pedido;
       const cuando =
@@ -54,17 +54,22 @@ function contar(suceso: Suceso): string {
   }
 }
 
+const piezasDe = (sitio: Sitio | null): readonly IdPieza[] =>
+  sitio === null ? [] : [`pagina-${sitio.fisica}`, `bloque-${sitio.bloque}`];
+
 function afectadas(suceso: Suceso): readonly IdPieza[] {
   switch (suceso.tipo) {
-    case 'salva':
+    case 'pide':
+      return ['cuentas', `mapa/pagina-${suceso.pagina}`];
+    case 'programa':
+      return ['cuentas', `mapa/pagina-${suceso.pagina}`, ...piezasDe(suceso), ...piezasDe(suceso.deja)];
     case 'borra':
+      return ['cuentas', `bloque-${suceso.bloque}`, ...suceso.paginas.map((fisica) => `pagina-${fisica}`)];
+    case 'salva':
     case 'recoge':
       return [`bloque-${suceso.bloque}`];
-    case 'programa':
-      return [`mapa/pagina-${suceso.pagina}`, `pagina-${suceso.fisica}`];
-    case 'pide':
     case 'olvida':
-      return [`mapa/pagina-${suceso.pagina}`];
+      return [`mapa/pagina-${suceso.pagina}`, ...piezasDe(suceso.deja)];
     case 'encola':
     case 'no-existe':
     case 'parado':
@@ -243,7 +248,7 @@ const motor = {
 
 const OSTEP = '03-libro-2023-ostep-44-file-ssd';
 
-const ficha: FichaDeLaboratorio = {
+const ficha: FichaDeMesa = {
   id: ID,
   titulo: 'Una memoria que no se puede sobrescribir',
   resumen: 'Un SSD de cuatro bloques y el trabajo que hace para que parezca un disco corriente.',

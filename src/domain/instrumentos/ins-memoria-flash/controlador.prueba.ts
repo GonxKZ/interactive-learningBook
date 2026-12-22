@@ -25,6 +25,23 @@ function agotar(configuracion: Configuracion): { estado: Estado; sucesos: Suceso
   return { estado, sucesos };
 }
 
+/** Lo que se cuenta al programar una página, con el sitio en el que estaba su versión anterior. */
+const programa = (
+  fisica: number,
+  pagina: number,
+  valor: string,
+  motivo: 'pedido' | 'copia',
+  estaba: number,
+): Suceso => ({
+  tipo: 'programa',
+  fisica,
+  pagina,
+  valor,
+  motivo,
+  bloque: Math.floor(fisica / base.paginasPorBloque),
+  deja: { fisica: estaba, bloque: Math.floor(estaba / base.paginasPorBloque) },
+});
+
 /** Un disco en una línea: cada bloque entre barras, la página vieja entre paréntesis y la borrada con un punto. */
 const enLinea = ({ celdas, configuracion: { paginasPorBloque } }: Estado): string =>
   celdas
@@ -52,19 +69,25 @@ describe('escribir en su sitio', () => {
     expect(sucesos).toEqual([
       { tipo: 'pide', pagina: 1, valor: 'b2' },
       { tipo: 'salva', bloque: 0, paginas: 3 },
-      { tipo: 'borra', bloque: 0, veces: 1 },
-      { tipo: 'programa', fisica: 0, pagina: 0, valor: 'a1', motivo: 'copia' },
-      { tipo: 'programa', fisica: 1, pagina: 1, valor: 'b2', motivo: 'pedido' },
-      { tipo: 'programa', fisica: 2, pagina: 2, valor: 'c1', motivo: 'copia' },
-      { tipo: 'programa', fisica: 3, pagina: 3, valor: 'd1', motivo: 'copia' },
+      { tipo: 'borra', bloque: 0, veces: 1, paginas: [0, 1, 2, 3] },
+      programa(0, 0, 'a1', 'copia', 0),
+      programa(1, 1, 'b2', 'pedido', 1),
+      programa(2, 2, 'c1', 'copia', 2),
+      programa(3, 3, 'd1', 'copia', 3),
     ]);
     expect(enLinea(estado)).toBe('|a1 b2 c1 d1 |e1 f1 g1 h1 |. . . . |. . . .');
     expect(estado.cuentas).toEqual({ pedidas: 1, programadas: 4, borradas: 1 });
   });
 
   test('si la página está sin estrenar se escribe directamente', () => {
-    const { estado } = agotar({ ...base, politica: 'en-su-sitio', llenas: 0, pedidos: escribir(5) });
+    const { estado, sucesos } = agotar({
+      ...base,
+      politica: 'en-su-sitio',
+      llenas: 0,
+      pedidos: escribir(5),
+    });
     expect(enLinea(estado)).toBe('|. . . . |. f1 . . |. . . . |. . . .');
+    expect(sucesos[1]).toMatchObject({ tipo: 'programa', bloque: 1, deja: null });
     expect(estado.cuentas).toEqual({ pedidas: 1, programadas: 1, borradas: 0 });
   });
 
@@ -76,6 +99,11 @@ describe('escribir en su sitio', () => {
   });
 });
 
+test('en un bloque con una sola página escrita no hay nada que salvar', () => {
+  const { sucesos } = agotar({ ...base, politica: 'en-su-sitio', llenas: 1, pedidos: escribir(0) });
+  expect(sucesos.map(({ tipo }) => tipo)).toEqual(['pide', 'borra', 'programa']);
+});
+
 describe('escribir por registro', () => {
   test('la versión nueva va a la siguiente página libre y la vieja se marca', () => {
     const { estado, sucesos } = agotar({ ...base, pedidos: escribir(1, 1, 6) });
@@ -84,7 +112,7 @@ describe('escribir por registro', () => {
     expect(estado.cuentas).toEqual({ pedidas: 3, programadas: 3, borradas: 0 });
     expect(sucesos.slice(0, 2)).toEqual([
       { tipo: 'pide', pagina: 1, valor: 'b2' },
-      { tipo: 'programa', fisica: 8, pagina: 1, valor: 'b2', motivo: 'pedido' },
+      programa(8, 1, 'b2', 'pedido', 1),
     ]);
     expect(leerPagina(estado, 1)).toBe('b3');
   });
@@ -95,9 +123,9 @@ describe('escribir por registro', () => {
     expect(sucesos.slice(-5)).toEqual([
       { tipo: 'pide', pagina: 0, valor: 'a3' },
       { tipo: 'recoge', bloque: 0, vivas: 1, viejas: 3 },
-      { tipo: 'programa', fisica: 12, pagina: 3, valor: 'd1', motivo: 'copia' },
-      { tipo: 'borra', bloque: 0, veces: 1 },
-      { tipo: 'programa', fisica: 13, pagina: 0, valor: 'a3', motivo: 'pedido' },
+      programa(12, 3, 'd1', 'copia', 3),
+      { tipo: 'borra', bloque: 0, veces: 1, paginas: [0, 1, 2, 3] },
+      programa(13, 0, 'a3', 'pedido', 8),
     ]);
     expect(enLinea(estado)).toBe('|. . . . |(e1) f1 g1 h1 |(a2) b2 c2 e2 |d1 a3 . .');
     expect(estado.cuentas).toEqual({ pedidas: 5, programadas: 6, borradas: 1 });
@@ -109,8 +137,8 @@ describe('escribir por registro', () => {
     expect(sucesos.slice(-4)).toEqual([
       { tipo: 'pide', pagina: 0, valor: 'a3' },
       { tipo: 'recoge', bloque: 0, vivas: 0, viejas: 4 },
-      { tipo: 'borra', bloque: 0, veces: 1 },
-      { tipo: 'programa', fisica: 12, pagina: 0, valor: 'a3', motivo: 'pedido' },
+      { tipo: 'borra', bloque: 0, veces: 1, paginas: [0, 1, 2, 3] },
+      programa(12, 0, 'a3', 'pedido', 8),
     ]);
   });
 
@@ -140,7 +168,7 @@ describe('avisar de lo que ya no hace falta', () => {
     expect(enLinea(estado)).toBe('|a1 b1 c1 (d1) |e1 f1 g1 h1 |. . . . |. . . .');
     expect(estado.mapa[3]).toBeNull();
     expect(leerPagina(estado, 3)).toBeNull();
-    expect(sucesos).toEqual([{ tipo: 'olvida', pagina: 3, estaba: true }]);
+    expect(sucesos).toEqual([{ tipo: 'olvida', pagina: 3, deja: { fisica: 3, bloque: 0 } }]);
     expect(estado.cuentas).toEqual({ pedidas: 0, programadas: 0, borradas: 0 });
   });
 
@@ -154,7 +182,7 @@ describe('avisar de lo que ya no hace falta', () => {
 
   test('olvidar lo que no existe se dice', () => {
     const { sucesos } = agotar({ ...base, llenas: 0, pedidos: [{ tipo: 'olvidar', pagina: 3 }] });
-    expect(sucesos).toEqual([{ tipo: 'olvida', pagina: 3, estaba: false }]);
+    expect(sucesos).toEqual([{ tipo: 'olvida', pagina: 3, deja: null }]);
   });
 });
 

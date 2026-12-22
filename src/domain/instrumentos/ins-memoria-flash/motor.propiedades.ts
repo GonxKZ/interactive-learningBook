@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
+import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { leerPagina } from './controlador.ts';
 import type { Accion, Configuracion, Pedido } from './controlador.ts';
 import { instrumento } from './instrumento.ts';
@@ -34,6 +35,8 @@ const accion: fc.Arbitrary<Accion> = fc.oneof(
   { weight: 3, arbitrary: fc.constant({ tipo: 'avanzar' as const }) },
   { weight: 2, arbitrary: pedido.map((uno) => ({ tipo: 'pedir' as const, pedido: uno })) },
 );
+
+probarAccionesDelLector(instrumento, accion);
 
 test.prop([disco, fc.array(accion, { maxLength: 80 })])(
   'un SSD devuelve lo último que se escribió, sea cual sea la historia',

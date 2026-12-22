@@ -45,14 +45,20 @@ const casos: readonly (readonly [Suceso, string])[] = [
     { tipo: 'salva', bloque: 0, paginas: 1 },
     'El controlador copia a su memoria la otra página del bloque 0.',
   ],
-  [{ tipo: 'borra', bloque: 2, veces: 1 }, 'Borra el bloque 2 entero. Es la primera vez.'],
-  [{ tipo: 'borra', bloque: 2, veces: 7 }, 'Borra el bloque 2 entero. Ya van 7 veces.'],
   [
-    { tipo: 'programa', fisica: 8, pagina: 1, valor: 'b2', motivo: 'pedido' },
+    { tipo: 'borra', bloque: 2, veces: 1, paginas: [8, 9, 10, 11] },
+    'Borra el bloque 2 entero. Es la primera vez.',
+  ],
+  [
+    { tipo: 'borra', bloque: 2, veces: 7, paginas: [8, 9, 10, 11] },
+    'Borra el bloque 2 entero. Ya van 7 veces.',
+  ],
+  [
+    { tipo: 'programa', fisica: 8, pagina: 1, valor: 'b2', motivo: 'pedido', bloque: 2, deja: null },
     'Programa `b2` en la página 8 de la flash. Es lo que había pedido el ordenador.',
   ],
   [
-    { tipo: 'programa', fisica: 12, pagina: 3, valor: 'd1', motivo: 'copia' },
+    { tipo: 'programa', fisica: 12, pagina: 3, valor: 'd1', motivo: 'copia', bloque: 3, deja: null },
     'Programa `d1` en la página 12 de la flash. Es una copia que nadie ha pedido.',
   ],
   [
@@ -68,11 +74,11 @@ const casos: readonly (readonly [Suceso, string])[] = [
     'Solo queda un bloque borrado, así que hay que vaciar otro. El 0 tiene 1 página vieja y 3 que sirven.',
   ],
   [
-    { tipo: 'olvida', pagina: 3, estaba: true },
+    { tipo: 'olvida', pagina: 3, deja: { fisica: 3, bloque: 0 } },
     'El sistema avisa de que la página 3 ya no le hace falta. Se marca como vieja.',
   ],
   [
-    { tipo: 'olvida', pagina: 3, estaba: false },
+    { tipo: 'olvida', pagina: 3, deja: null },
     'El sistema avisa de que la página 3 ya no le hace falta. No había nada en ella.',
   ],
   [
@@ -96,12 +102,31 @@ test.each(casos)('%o se cuenta así', (suceso, texto) => {
 });
 
 test('la narración nombra lo que cambia', () => {
-  expect(motor.narrar({ tipo: 'borra', bloque: 2, veces: 1 }).piezas).toEqual(['bloque-2']);
-  expect(
-    motor.narrar({ tipo: 'programa', fisica: 8, pagina: 1, valor: 'b2', motivo: 'pedido' }).piezas,
-  ).toEqual(['mapa/pagina-1', 'pagina-8']);
-  expect(motor.narrar({ tipo: 'olvida', pagina: 3, estaba: true }).piezas).toEqual(['mapa/pagina-3']);
-  expect(motor.narrar({ tipo: 'parado' }).piezas).toEqual(['mapa']);
+  const piezas = (suceso: Suceso): readonly string[] => motor.narrar(suceso).piezas;
+  expect(piezas({ tipo: 'pide', pagina: 1, valor: 'b2' })).toEqual(['cuentas', 'mapa/pagina-1']);
+  expect(piezas({ tipo: 'borra', bloque: 2, veces: 1, paginas: [8, 9] })).toEqual([
+    'cuentas',
+    'bloque-2',
+    'pagina-8',
+    'pagina-9',
+  ]);
+  const programa = {
+    tipo: 'programa',
+    fisica: 8,
+    pagina: 1,
+    valor: 'b2',
+    motivo: 'pedido',
+    bloque: 2,
+  } as const;
+  expect(piezas({ ...programa, deja: null })).toEqual(['cuentas', 'mapa/pagina-1', 'pagina-8', 'bloque-2']);
+  expect(piezas({ ...programa, deja: { fisica: 1, bloque: 0 } }).slice(4)).toEqual(['pagina-1', 'bloque-0']);
+  expect(piezas({ tipo: 'recoge', bloque: 3, vivas: 1, viejas: 3 })).toEqual(['bloque-3']);
+  expect(piezas({ tipo: 'olvida', pagina: 3, deja: { fisica: 7, bloque: 1 } })).toEqual([
+    'mapa/pagina-3',
+    'pagina-7',
+    'bloque-1',
+  ]);
+  expect(piezas({ tipo: 'parado' })).toEqual(['mapa']);
 });
 
 test('cada acción se describe antes de hacerla', () => {
@@ -125,7 +150,12 @@ describe('las piezas', () => {
   });
 
   test('el mapa dice en qué página de la flash está cada una', () => {
-    expect(pieza(estado, 'mapa').partes).toHaveLength(8);
+    expect(pieza(estado, 'mapa')).toMatchObject({
+      valor: '8 páginas para el ordenador',
+      explicacion: 'Dice en qué página de la flash está la última versión de cada página del ordenador.',
+      partes: Array.from({ length: 8 }, (_, pagina) => `mapa/pagina-${pagina}`),
+    });
+    expect(pieza(final('en-su-sitio').estado, 'mapa').explicacion).toContain('no hace falta buscar nada');
     expect(pieza(estado, 'mapa/pagina-0')).toMatchObject({
       padre: 'mapa',
       nombre: 'Página 0 del ordenador',
@@ -144,6 +174,8 @@ describe('las piezas', () => {
       cifras: [expect.objectContaining({ nombre: 'veces que se ha borrado', valor: '0' })],
     });
     expect(pieza(estado, 'bloque-3').valor).toBe('0 sirven, 0 viejas, 4 borradas');
+    const casiLibre = iniciar({ ...escena('por-registro').configuracion, llenas: 1 });
+    expect(pieza(casiLibre, 'bloque-0').valor).toBe('1 sirve, 0 viejas, 3 borradas');
   });
 
   test('una página dice de qué versión es', () => {
@@ -166,6 +198,9 @@ describe('las piezas', () => {
       ['amplificación de la escritura', '4'],
       ['bloques borrados', '3'],
     ]);
+    const { estado: aMedias } = final('sin-sitio');
+    const conDecimales = { ...aMedias, cuentas: { pedidas: 3, programadas: 4, borradas: 0 } };
+    expect(pieza(conDecimales, 'cuentas').cifras?.[0]?.valor).toBe('1,33');
     const sinPedir = iniciar(escena('por-registro').configuracion);
     expect(pieza(sinPedir, 'cuentas').cifras?.[0]?.valor).toBe('sin escrituras');
   });
@@ -219,4 +254,13 @@ test('los invariantes notan un estado estropeado', () => {
   expect(seCumplen({ ...estado, mapa: estado.mapa.map(() => 0) })).toBe(false);
   expect(seCumplen({ ...estado, versiones: estado.versiones.map((n) => n + 1) })).toBe(false);
   expect(seCumplen({ ...estado, cuentas: { ...estado.cuentas, programadas: 0 } })).toBe(false);
+  // Una sola página estropeada también cuenta.
+  const [primera] = estado.mapa;
+  const conSobra = estado.celdas.map((celda, fisica) =>
+    celda.clase === 'vieja' && fisica !== primera ? { ...celda, clase: 'viva' as const } : celda,
+  );
+  expect(seCumplen({ ...estado, celdas: conSobra })).toBe(false);
+  expect(seCumplen({ ...estado, versiones: estado.versiones.map((n, i) => (i === 7 ? n + 1 : n)) })).toBe(
+    false,
+  );
 });

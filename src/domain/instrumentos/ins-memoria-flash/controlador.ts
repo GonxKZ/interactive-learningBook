@@ -59,19 +59,34 @@ export interface Estado {
 
 export type Accion = { readonly tipo: 'avanzar' } | { readonly tipo: 'pedir'; readonly pedido: Pedido };
 
+/** Una página de la flash y el bloque en el que está. */
+export interface Sitio {
+  readonly fisica: number;
+  readonly bloque: number;
+}
+
 export type Suceso =
   | { readonly tipo: 'pide'; readonly pagina: number; readonly valor: string }
   | { readonly tipo: 'salva'; readonly bloque: number; readonly paginas: number }
-  | { readonly tipo: 'borra'; readonly bloque: number; readonly veces: number }
+  | {
+      readonly tipo: 'borra';
+      readonly bloque: number;
+      readonly veces: number;
+      /** Los números físicos de las páginas que tenía. */
+      readonly paginas: readonly number[];
+    }
   | {
       readonly tipo: 'programa';
       readonly fisica: number;
       readonly pagina: number;
       readonly valor: string;
       readonly motivo: 'pedido' | 'copia';
+      readonly bloque: number;
+      /** Dónde estaba la versión anterior, si la había. */
+      readonly deja: Sitio | null;
     }
   | { readonly tipo: 'recoge'; readonly bloque: number; readonly vivas: number; readonly viejas: number }
-  | { readonly tipo: 'olvida'; readonly pagina: number; readonly estaba: boolean }
+  | { readonly tipo: 'olvida'; readonly pagina: number; readonly deja: Sitio | null }
   | { readonly tipo: 'encola'; readonly pedido: Pedido; readonly delante: number }
   | { readonly tipo: 'no-existe'; readonly ultima: number }
   | { readonly tipo: 'parado' };
@@ -121,6 +136,11 @@ export function leerPagina({ mapa, celdas }: Estado, pagina: number): string | n
   return celda?.clase === 'viva' && celda.pagina === pagina ? celda.valor : null;
 }
 
+function sitioDe({ mapa, configuracion: { paginasPorBloque } }: Estado, pagina: number): Sitio | null {
+  const fisica = mapa[pagina] ?? null;
+  return fisica === null ? null : { fisica, bloque: Math.floor(fisica / paginasPorBloque) };
+}
+
 const envejecer = (celdas: readonly Celda[], fisica: number | null | undefined): readonly Celda[] =>
   celdas.map((celda, i) =>
     i === fisica && celda.clase === 'viva' ? { ...celda, clase: 'vieja' as const } : celda,
@@ -143,7 +163,14 @@ function ejecutar(estado: Estado, tarea: Tarea): Transicion {
           borrados: borrados.map((antes, i) => (i === bloque ? veces : antes)),
           cuentas: { ...cuentas, borradas: cuentas.borradas + 1 },
         },
-        sucesos: [{ tipo: 'borra', bloque, veces }],
+        sucesos: [
+          {
+            tipo: 'borra',
+            bloque,
+            veces,
+            paginas: paginasDelBloque(estado, bloque).map((una) => una.fisica),
+          },
+        ],
       };
     }
     case 'programar': {
@@ -157,7 +184,17 @@ function ejecutar(estado: Estado, tarea: Tarea): Transicion {
           mapa: mapa.map((antes, i) => (i === pagina ? fisica : antes)),
           cuentas: { ...cuentas, programadas: cuentas.programadas + 1 },
         },
-        sucesos: [{ tipo: 'programa', fisica, pagina, valor, motivo }],
+        sucesos: [
+          {
+            tipo: 'programa',
+            fisica,
+            pagina,
+            valor,
+            motivo,
+            bloque: Math.floor(fisica / configuracion.paginasPorBloque),
+            deja: sitioDe(estado, pagina),
+          },
+        ],
       };
     }
   }
@@ -250,14 +287,14 @@ function atender(estado: Estado, pedido: Pedido): Transicion {
   const { pagina } = pedido;
   const resto = { ...estado, pendientes: estado.pendientes.slice(1) };
   if (pedido.tipo === 'olvidar') {
-    const fisica = mapa[pagina] ?? null;
+    const deja = sitioDe(estado, pagina);
     return {
       estado: {
         ...resto,
-        celdas: envejecer(celdas, fisica),
+        celdas: envejecer(celdas, deja?.fisica),
         mapa: mapa.map((antes, i) => (i === pagina ? null : antes)),
       },
-      sucesos: [{ tipo: 'olvida', pagina, estaba: fisica !== null }],
+      sucesos: [{ tipo: 'olvida', pagina, deja }],
     };
   }
   const version = (versiones[pagina] ?? 0) + 1;

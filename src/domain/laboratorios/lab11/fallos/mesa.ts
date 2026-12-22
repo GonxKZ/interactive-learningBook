@@ -21,7 +21,7 @@ export const mesaDeFallos: Mesa<ConfiguracionDeFallos, EstadoDeFallos, AccionDeF
     ],
     omite: [
       'Los tiempos son redondos y están elegidos para que se vea el fenómeno en un segundo: 40 ms por cobro, 200 ms de plazo. No son medidas de ningún sistema.',
-      'En la compra suelta, cada mensaje tarda lo mismo y las esperas se suman una detrás de otra. El tiempo sirve para comparar dos historias, no para predecir una duración.',
+      'En la compra suelta, cada mensaje tarda lo mismo y las esperas se suman una detrás de otra. El tiempo solo sirve para comparar dos historias entre sí.',
       'El coordinador nunca se cae. En un sistema real también puede hacerlo, y por eso escribe en disco cada paso antes de darlo.',
       'Las claves se recuerdan para siempre. Un servicio real las borra al cabo de un tiempo, y después de eso vuelve a ser posible cobrar dos veces.',
       'En la tienda, dejar de esperar es gratis y las llamadas llegan al instante. En una red de verdad, colgar y volver a llamar también cuesta trabajo.',

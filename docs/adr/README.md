@@ -19,3 +19,4 @@ Cada documento recoge **una** decisión: el problema que había, lo que se eligi
 | [0013](0013-lectura-sin-huecos.md) | La lectura se comprueba como un programa | Aceptada |
 | [0014](0014-auditoria-visual.md) | Los defectos visuales se miden | Aceptada |
 | [0015](0015-dos-sentidos-de-lectura.md) | Dos sentidos de lectura y un solo lugar donde estás | Aceptada |
+| [0016](0016-un-libro-con-paginas.md) | Un libro con páginas | Aceptada |

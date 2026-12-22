@@ -65,13 +65,7 @@ const fuente = { archivo: entrada.filePath ?? entrada.id, texto: entrada.body ??
   {planeada === null ? (
     <Content components={piezas} />
   ) : (
-    <Editorial
-      libro={libro}
-      evidencia={evidencia}
-      capitulo={entrada.id}
-      fuente={fuente}
-      borrador={borrador}
-    >
+    <Editorial libro={libro} evidencia={evidencia} capitulo={entrada.id} fuente={fuente} borrador={borrador}>
       <Content components={piezas} />
     </Editorial>
   )}

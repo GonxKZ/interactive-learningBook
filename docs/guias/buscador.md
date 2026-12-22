@@ -3,11 +3,15 @@
 El buscador contesta mientras el lector escribe. Tiene dos fuentes. La primera es un índice pequeño de las
 cosas con nombre del libro: términos, capítulos, apartados, láminas y sus piezas, disecciones, laboratorios
 con sus mesas y escenas, instrumentos con sus escenas, fórmulas, secuencias, rayos X, mitos, hitos, temas,
-rutas, colecciones y obras. Ese índice
-cabe en la memoria del navegador y responde en el acto. La segunda es el texto completo de las páginas, que
-indexa Pagefind y llega después.
+rutas, colecciones y obras. Ese índice cabe en la memoria del navegador y responde en el acto. La segunda es
+el texto completo de las páginas, que indexa Pagefind y llega después.
 
-Esta guía cuenta cómo se arma el índice de nombres, cómo se ordenan los resultados y cómo se mide.
+En un libro, un buscador es el índice alfabético del final. Al pulsar Ctrl+K, el libro se abre por esas
+páginas: la palabra se escribe en la cabecera, los renglones se componen debajo con su línea de puntos y el
+lugar de cada cosa, y elegir uno lleva a su página.
+
+Esta guía cuenta cómo se arma el índice de nombres, cómo viaja, cómo se ordenan los resultados, cómo es el
+índice por fuera y cómo se mide todo.
 
 ## Qué entra en el índice de nombres
 
@@ -40,6 +44,11 @@ El índice va en tres partes (`formato.ts`), por orden de urgencia, y se busca c
 2. apartados y piezas de las láminas, que son muchos y cuelgan de la primera parte;
 3. las obras de la biblioteca.
 
+Las dos primeras se piden cuando el lector abre el índice, y se busca en cuanto llega la primera. La
+tercera, que pesa 66,4 KB con gzip, solo se pide cuando alguien busca de verdad en la biblioteca: al elegir
+«Buscar solo en la biblioteca», que sale al final de cualquier búsqueda. Desde entonces sus obras salen
+también al buscar en todo. Quien no la use descarga 172,5 KB y no los 238,9 KB del índice entero.
+
 Cada parte usa las palabras y las entradas de las anteriores, así que se leen en ese orden. Con un libro del
 tamaño del terminado (19.937 cosas con nombre), pesan esto comprimidas:
 
@@ -54,6 +63,18 @@ ocupa menos y el navegador no tiene que partir en palabras veinte mil nombres ca
 buscador. No se escribe lo que se puede calcular: el identificador que sale del título, el contexto que
 nombra lo que contiene a la entrada («Pieza de «La TLB por dentro»»), la mayúscula del principio de un título.
 Si algo del archivo no cuadra, `leerIndice` se para y dice qué es.
+
+`src/pages/buscar/[parte].ts` publica las partes en `/buscar/nombres-1.bin`, `-2.bin` y `-3.bin`, ya comprimidas
+con gzip, que es lo que saben abrir por su cuenta los navegadores (`DecompressionStream`). Delante de cada una
+va una huella del índice entero: si el sitio se publica de nuevo mientras alguien lee, las partes viejas y las
+nuevas no casan, y se piden otra vez sin la copia guardada.
+
+Solo entra lo que tiene página (`con-pagina.ts`): si nadie ha escrito todavía la ruta de las fórmulas, no salen
+en la búsqueda, y el día que exista `src/pages/formulas/[id].astro` aparecen solas.
+
+En el navegador todo el trabajo lo hace un trabajador aparte (`src/infrastructure/busqueda/trabajador.ts`), así
+que la página no se para mientras se lee el índice ni mientras se busca. Una respuesta que llega tarde se tira:
+cada pregunta lleva su número y solo vale la última.
 
 ## Cómo se ordena
 
@@ -78,6 +99,56 @@ Los resultados siguen tres reglas, en este orden:
 Con una o dos letras se buscan los nombres que empiezan así (con o sin el artículo delante) y la palabra
 exacta allí donde esté. Desde la tercera letra, cualquier palabra.
 
+## El índice abierto
+
+La interfaz está en `src/ui/buscador/` y lo que decide qué se ve, en `src/application/busqueda/paleta.ts`, que
+no sabe nada del navegador: recibe lo que pasa (se ha escrito, ha contestado el índice, se ha movido la
+elección) y devuelve lo que hay que enseñar.
+
+El índice se compone en la misma página doble del libro, con sus medidas, y en un teléfono en una sola. Los
+renglones van en columnas del alto de la página: nada baja, y lo que no cabe sigue en la siguiente, que se
+pasa por la esquina o con el dedo. El uñero de la derecha abre por una letra, y la cinta devuelve a la página
+en la que se estaba.
+
+Lo que ya se ve no se mueve. Los nombres llegan primero y el texto de las páginas después, y lo nuevo se suma
+detrás. Al abrirlo pasan unas hojas (`pasar-hojas.ts`), que en la página en la que caen van por debajo de lo
+escrito, para que se pueda leer y teclear desde el primer fotograma.
+
+Si se escribe «tema» o «siguiente», salen los mandos de la página, y con `>` delante se busca solo entre
+ellos. Lo último que se abrió se recuerda en `localStorage`, sin salir del dispositivo.
+
+| Tecla | Qué hace |
+|---|---|
+| Ctrl+K, Cmd+K | Abre el índice. Si está abierto, lo cierra |
+| Flecha arriba y abajo | Cambia de renglón |
+| Av Pág y Re Pág | Salta al apartado siguiente o al anterior |
+| Intro | Va a la página. Con Ctrl o Cmd, en otra pestaña |
+| Retroceso, sin nada escrito | Vuelve a buscar en todo el libro |
+| Escape | Deja de buscar solo en un sitio y, si no lo hacía, cierra |
+
+Elegir una pieza de una lámina que está en la página que se lee no cambia de página: la busca, la muestra y la
+levanta, enviando `{ tipo: 'abrir', elemento }` al canal de lectura.
+
+### Abrirlo desde una página
+
+`integraciones/buscador.ts` pone en todas las páginas un guion pequeño que atiende Ctrl+K (⌘K en un Mac) y los
+enlaces con `data-buscar`. El código de la paleta se trae al acercarse a uno de esos enlaces, y el índice, al
+abrirlo. El guion que lleva cada página no llega a 1 KB con gzip, y una prueba de navegador lo vigila. No hay atajo de una sola tecla, porque a quien dicta por voz se le abriría solo (WCAG 2.1.4), y en un
+campo de texto Ctrl+K sigue siendo de quien escribe.
+
+Para enlazarlo basta un `<a href="/buscar/" data-buscar>`. Sin JavaScript lleva a la página del índice.
+
+Los mandos de la página salen en el índice si llevan `data-mando`, un `aria-label` que diga lo que hacen y, si
+tienen tecla, `aria-keyshortcuts`. Los enlaces con `rel="next"` y `rel="prev"` salen como «Ir al capítulo
+siguiente» y «Volver al capítulo anterior».
+
+### La página `/buscar/`
+
+Es el mismo pliego con el índice alfabético entero, que está en el HTML: se lee sin JavaScript, se pasa por
+letras y se imprime. Lo compone `indiceAlfabetico` (`alfabetico.ts`). Los artículos van detrás («muro de
+memoria, El») y los otros nombres de un término remiten a él («falso compartido. *Véase* compartición falsa»).
+Con `?q=` se enlaza una búsqueda: `/buscar/?q=tlb`.
+
 ## Cómo se mide
 
 ```sh
@@ -86,8 +157,8 @@ node --expose-gc herramientas/busqueda/medir.ts
 
 Arma un libro sintético del tamaño del terminado (`pruebas/buscador/libro-sintetico.ts`, siempre el mismo
 con la misma semilla), escribe su índice y da lo que pesa cada parte sin comprimir, con gzip y con brotli, lo
-que se tarda en poder buscar con las que han llegado y lo que cuesta cada pulsación al teclear nombres del índice letra a letra. Para que la
-medida no se mezcle con el trabajo de otros, lánzalo con `flock /tmp/estratos-cpu.lock`.
+que se tarda en poder buscar con las que han llegado y lo que cuesta cada pulsación al teclear nombres del
+índice letra a letra. Los tiempos son de procesador, así que salen parecidos aunque la máquina esté ocupada.
 
 ## La batería de consultas
 

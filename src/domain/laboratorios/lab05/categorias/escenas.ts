@@ -1,8 +1,6 @@
 /** Las situaciones preparadas de la mesa. Cada una deja descubrir una cosa. */
 import type { Escenario, Final } from '#dominio/laboratorios/nucleo/motor.ts';
-import { codigo } from '../comun/citas.ts';
 import type { Categoria } from '../comun/conversiones.ts';
-import { escribirTipo } from '../comun/tipos.ts';
 import { CASILLAS, estudiarExpresion } from './clasificar.ts';
 import type { EstudioDeExpresion } from './clasificar.ts';
 import { ejecucionDe, instanteEn } from './ejecutar.ts';
@@ -32,13 +30,16 @@ function argumentosPorCasilla(final: Final<Estado>): Readonly<Record<Categoria, 
   return { lvalue: cuantos('lvalue'), xvalue: cuantos('xvalue'), prvalue: cuantos('prvalue') };
 }
 
-/** La versión de la función que ha elegido la llamada: «f(int&)». */
-function versionElegida(final: Final<Estado>): string {
+/** De las dos `f`, la que recibe `int&` y la que recibe `int&&`, la que ha elegido la llamada. */
+function versionElegida(final: Final<Estado>): '&' | '&&' | null {
   const { raiz, juicios } = estudioDe(final);
-  const elegida = raiz === null ? null : (juicios.get(raiz.id)?.elegida ?? null);
-  if (elegida?.tipo.clase !== 'funcion') return 'ninguna';
-  return `${elegida.nombre}(${elegida.tipo.parametros.map(({ tipo }) => escribirTipo(tipo)).join(', ')})`;
+  const tipo = raiz === null ? undefined : juicios.get(raiz.id)?.elegida?.tipo;
+  const parametro = tipo?.clase === 'funcion' ? tipo.parametros[0]?.tipo : undefined;
+  if (parametro?.clase !== 'referencia') return null;
+  return parametro.valor === 'lvalue' ? '&' : '&&';
 }
+
+const siCompila = (final: Final<Estado>): 'sí' | 'no' => (estudioDe(final).fallo === null ? 'sí' : 'no');
 
 const VACIO: Instante = { objetos: new Map(), referencias: new Map(), copias: 0, movimientos: 0, linea: 0 };
 
@@ -66,6 +67,7 @@ const cual = (opciones: readonly string[], respuesta: string): number => opcione
 // ─── Las escenas ────────────────────────────────────────────────────────────────────────────────
 
 const DOS_FUNCIONES = 'void f(int&);\nvoid f(int&&);\nextern int&& r;';
+const CON_BITS = 'struct S { int n; int b : 3; };\nextern S s;';
 const LAS_VEINTE = [
   'i',
   '42',
@@ -103,7 +105,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 8,
     prediccion: {
       segun: 'esta-historia',
-      pregunta: '`n` es un miembro corriente de `s`. ¿Qué es `std::move(s).n`?',
+      pregunta: '¿Qué es `std::move(s).n`, si `n` es un miembro corriente de `s`?',
       opciones: ['Un lvalue', 'Un xvalue', 'Un prvalue'],
       correcta: ([final]) => CASILLAS.findIndex((casilla) => casilla === categoriaDe(final)),
       explicacion: ([final]) =>
@@ -148,16 +150,36 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 6,
     prediccion: {
       segun: 'las-dos-historias',
-      pregunta: '`r` es de tipo `int&&`. ¿A qué versión llaman `f(r)` y `f(std::move(r))`?',
+      pregunta: '¿A qué versión llaman `f(r)` y `f(std::move(r))`, si `r` es de tipo `int&&`?',
       opciones: ['Las dos a `f(int&&)`', '`f(r)` a `f(int&)` y la otra a `f(int&&)`', 'Las dos a `f(int&)`'],
       correcta: ([una, otra]) =>
-        ['f(int&&) y f(int&&)', 'f(int&) y f(int&&)', 'f(int&) y f(int&)'].indexOf(
-          `${versionElegida(una)} y ${versionElegida(otra)}`,
-        ),
+        cual(['&& y &&', '& y &&', '& y &'], `${versionElegida(una) ?? ''} y ${versionElegida(otra) ?? ''}`),
       explicacion: ([una, otra]) =>
-        `\`f(r)\` llama a ${codigo(versionElegida(una))} y \`f(std::move(r))\`, a ${codigo(versionElegida(otra))}. El tipo con el que se declaró \`r\` cuenta a qué se pudo ligar cuando nació. La expresión \`r\` es el nombre de algo que se puede volver a usar en la línea siguiente, y eso es un lvalue. Si \`r\` se vaciara con solo nombrarla, nadie podría usarla dos veces.`,
+        `\`f(r)\` llama a \`f(int${versionElegida(una) ?? ''})\` y \`f(std::move(r))\`, a \`f(int${versionElegida(otra) ?? ''})\`. El tipo con el que se declaró \`r\` cuenta a qué se pudo ligar cuando nació. La expresión \`r\` es el nombre de algo que se puede volver a usar en la línea siguiente, y eso es un lvalue. Si \`r\` se vaciara con solo nombrarla, nadie podría usarla dos veces.`,
     },
     fotogramas: [0, 1, 2],
+  },
+  {
+    id: 'un-lvalue-sin-direccion',
+    titulo: 'El lvalue que no tiene dirección',
+    invitacion:
+      '`s.n` es un `int` entero y `s.b`, uno de tres bits. Los dos son lvalues. Prueba a ponerles un `&` delante.',
+    configuracion: { actividad: 'clasificar', cabecera: CON_BITS, expresion: '&s.n' },
+    comparar: {
+      rotulos: ['`&s.n`', '`&s.b`'],
+      configuracion: { actividad: 'clasificar', cabecera: CON_BITS, expresion: '&s.b' },
+    },
+    horizonte: 8,
+    prediccion: {
+      segun: 'las-dos-historias',
+      pregunta: '¿Cuáles de las dos compilan, si `s.n` y `s.b` son lvalues?',
+      opciones: ['Las dos', 'Solo `&s.n`', 'Ninguna'],
+      correcta: ([una, otra]) =>
+        cual(['sí y sí', 'sí y no', 'no y no'], `${siCompila(una)} y ${siCompila(otra)}`),
+      explicacion: () =>
+        '`s.b` tiene identidad: se lee, se cambia y se vuelve a usar. Pero ocupa tres bits dentro de un byte que comparte con otros, y un puntero solo sabe señalar bytes. Por lo mismo, tampoco se le puede ligar una `int&`. Una `const int&` sí se liga, y a lo que se liga es a una copia de su valor.',
+    },
+    fotogramas: [0, 1, 2, 3],
   },
   {
     id: 'move-no-mueve',
@@ -278,7 +300,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       opciones: ['Solo en el primero', 'Solo en el segundo', 'En los dos', 'En ninguno'],
       correcta: ([una, otra]) => (usaUnMuerto(una) ? (usaUnMuerto(otra) ? 3 : 1) : usaUnMuerto(otra) ? 0 : 2),
       explicacion: ([una, otra]) =>
-        `${usaUnMuerto(una) ? 'En el primero ya ha muerto' : 'En el primero vive hasta que se cierra la llave'}, y en el segundo ${usaUnMuerto(otra) ? 'murió en el `;` de la línea anterior' : 'también'}. Un temporal muere al acabar la expresión en la que nace, salvo si una referencia se liga a él directamente. \`laMisma\` devuelve otra referencia, y el compilador, que solo mira su tipo, no puede saber que detrás hay un temporal.`,
+        `${usaUnMuerto(una) ? 'En el primero ya ha muerto' : 'En el primero vive hasta que se cierra la llave'}, y en el segundo ${usaUnMuerto(otra) ? 'murió en el `;` de la línea anterior' : 'también'}. Un temporal muere al acabar la expresión en la que nace, salvo si una referencia se liga a él directamente. \`laMisma\` devuelve otra referencia, y las reglas solo miran su tipo: no pueden saber que detrás hay un temporal. GCC sospecha que podría haberlo y avisa, si se compila con \`-Wextra\`.`,
     },
     fotogramas: [0, 1, 2, 3],
   },
@@ -300,7 +322,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       correcta: ([una, otra]) =>
         cual(['1 y 1', '1 y 0', '0 y 1', '0 y 0'], `${movimientos(una)} y ${movimientos(otra)}`),
       explicacion: ([una, otra]) =>
-        `\`return x;\` hace ${enPalabras(movimientos(una))} y \`return std::move(x);\`, ${enPalabras(movimientos(otra))}. Si lo que se devuelve es el nombre de una variable de la función, el compilador puede construirla ya en el sitio de quien llama, y GCC y Clang lo hacen. \`std::move(x)\` ya no es un nombre, así que ese permiso se pierde. Los dos compiladores avisan de ello con \`-Wall\`.`,
+        `\`return x;\` ${movimientos(una) === 0 ? 'no hace' : 'hace'} ${enPalabras(movimientos(una))}, y \`return std::move(x);\` hace ${enPalabras(movimientos(otra))}. Si lo que se devuelve es el nombre de una variable de la función, el compilador puede construirla ya en el sitio de quien llama, y GCC y Clang lo hacen. \`std::move(x)\` ya no es un nombre, así que ese permiso se pierde. Los dos compiladores avisan de ello con \`-Wall\`.`,
     },
     fotogramas: [0, 1, 2, 3],
   },

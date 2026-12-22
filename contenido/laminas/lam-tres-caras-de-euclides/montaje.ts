@@ -15,9 +15,15 @@ import lamina from './lamina.ts';
 export interface Estado {
   /** La pieza que ha tocado el lector, o `null` si no ha tocado ninguna. */
   readonly pieza: string | null;
+  /** En un recorrido, las que ya se han contado de entre las que hacen lo mismo. Se encienden una a una. */
+  readonly contadas?: readonly string[];
+  /** Cuánto valen `a` y `b`. Sin ellos, el dibujo enseña solo los nombres. */
+  readonly pareja?: Pareja;
 }
 
-export const INICIAL: Estado = { pieza: null };
+type Pareja = readonly [a: number, b: number];
+
+export const REPOSO: Estado = { pieza: null };
 
 const PAREJAS = lamina.relaciones.filter(({ tipo }) => tipo === 'equivale');
 
@@ -168,6 +174,21 @@ const PINZA: Puntos = [
   [-5.5, 6.6],
 ];
 
+/** Los dos círculos del dibujo dicen los nombres y, mientras se cuenta la cuenta, también lo que valen. */
+function conSusValores({ pieza, pareja }: Estado, uno: Recorte): Recorte {
+  if (pareja === undefined) return uno;
+  const dice = (nombre: string, vale: string): Recorte => ({
+    ...uno,
+    impresos: [
+      { texto: nombre, en: [0, -0.55], cuerpo: 0.75, letra: 'codigo' },
+      { texto: vale, en: [0, 0.5], cuerpo: 0.8, letra: 'codigo' },
+    ],
+  });
+  const [a, b] = pareja;
+  if (uno.id === 'dibujo/burbuja') return dice('a, b', `${String(a)}, ${String(b)}`);
+  return uno.id === 'dibujo/final' && pieza === uno.id ? dice('a', String(a)) : uno;
+}
+
 const RECORTES: readonly Recorte[] = [
   tira('palabras/empieza', 11, 0.3, ['Toma los dos números.'], 'interfaz'),
   tira(
@@ -299,7 +320,7 @@ const medioAncho = (id: string): number => {
 const hilosEntreIguales = (luces: ReadonlySet<string>): readonly Solido[] =>
   PAREJAS.flatMap(({ desde, hacia }) => {
     const [de, a] = [SITIOS[desde], SITIOS[hacia]];
-    if (de === undefined || a === undefined || !luces.has(desde)) return [];
+    if (de === undefined || a === undefined || !luces.has(desde) || !luces.has(hacia)) return [];
     return [
       {
         id: `igual-${desde}-${hacia}`,
@@ -317,16 +338,43 @@ const hilosEntreIguales = (luces: ReadonlySet<string>): readonly Solido[] =>
     ];
   });
 
-export function montaje({ pieza }: Estado): Montaje {
-  const luces = igualesA(pieza);
+export function montaje(estado: Estado): Montaje {
+  const luces = estado.contadas === undefined ? igualesA(estado.pieza) : new Set(estado.contadas);
   return {
     metros: 0.01,
-    pose: { mira: [0, 8.2, 2], distancia: 67, grados: 0, altura: 12 },
+    pose: { mira: [0, 8.2, 2], distancia: 78, grados: 0, altura: 12 },
     solidos: [
       ...BIOMBO,
-      ...RECORTES.map((uno) => recorte(uno, luces)),
+      ...RECORTES.map((uno) => recorte(conSusValores(estado, uno), luces)),
       ...FLECHAS.flatMap((una) => flecha(una, luces)),
       ...hilosEntreIguales(luces),
     ],
   };
+}
+
+/** Lo que valen `a` y `b` en cada paso de la cuenta de 1071 y 462. */
+const LA_CUENTA: readonly Pareja[] = [
+  [1071, 462],
+  [1071, 462],
+  [462, 147],
+  [462, 147],
+  [147, 21],
+  [21, 0],
+  [21, 0],
+  [21, 0],
+];
+
+/** En cada paso se enciende su pieza, junto a las que ya se han contado de entre las que hacen lo mismo. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const pasos = lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
+  const pieza = pasos[paso]?.pieza;
+  if (pieza === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  const iguales = igualesA(pieza);
+  const contadas = pasos
+    .slice(0, paso + 1)
+    .map((uno) => uno.pieza)
+    .filter((una) => una === pieza || iguales.has(una));
+  const pareja = recorrido === 'tres-vueltas' ? LA_CUENTA[paso] : undefined;
+  return { pieza, contadas, ...(pareja !== undefined && { pareja }) };
 }

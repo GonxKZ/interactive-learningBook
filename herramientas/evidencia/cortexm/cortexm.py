@@ -72,7 +72,7 @@ DE_FABRICA = {CPUID: 0x410FC240, VTOR: 0, AIRCR: 0xFA050000, SCR: 0, CCR: 0x200,
     CFSR: 0, HFSR: 0, CPACR: 0, FPCCR: 0xC0000000
 }  # fmt: skip
 
-NMI, SVCALL, PENDSV, SYSTICK, PRIMERA_IRQ, IRQS = 2, 11, 14, 15, 16, 240
+NMI, HARDFAULT, SVCALL, PENDSV, SYSTICK, PRIMERA_IRQ, IRQS = 2, 3, 11, 14, 15, 16, 240
 # De los ocho bits de cada prioridad, un STM32 usa los cuatro de arriba. Los demás se leen a cero.
 BITS_DE_PRIORIDAD = 0xF0
 
@@ -88,6 +88,7 @@ A_MANEJADOR, A_PROGRAMA, A_PROGRAMA_CON_PSP = 0xFFFFFFF1, 0xFFFFFFF9, 0xFFFFFFFD
 QEMU_SVC, QEMU_VUELTA = 2, 8
 DE_QEMU = {
     1: 'ejecuta una instrucción que no existe en un Cortex-M4',
+    3: 'salta a una dirección en la que no hay código',
     7: 'llega a un bkpt sin que haya un depurador',
     17: 'usa un coprocesador que no está o que no ha encendido',
     18: 'salta a una dirección sin el bit de Thumb',
@@ -269,9 +270,12 @@ class CortexM4:
     def poner_palabra(self, direccion, valor):
         """
         Cambia una palabra de memoria o un registro del sistema. Si es uno que el arnés no tiene, como el contador
-        de ciclos, desde ahora vale eso: así un guion puede hacer de él.
+        de ciclos, desde ahora vale eso: así un guion puede hacer de él. También puede hacer de un fallo, dejando el
+        motivo en CFSR y poniendo HARDFAULT entre las pendientes.
         """
-        if direccion >= PPB:
+        if direccion in (CFSR, HFSR):
+            self.sistema[direccion] = valor & 0xFFFFFFFF
+        elif direccion >= PPB:
             self.sistema.setdefault(direccion, 0)
             self._escribir_sistema(direccion, 4, valor & 0xFFFFFFFF)
         else:
@@ -308,6 +312,7 @@ class CortexM4:
                         f'el programa duerme en el {self.duerme} de {self.direccion:#010x} y nadie lo va a despertar'
                     )
                 break
+            sin_remedio = hasta is not None  # ya ha despertado: si se vuelve a dormir, es otra vez
             self._entrar_si_toca()
             if self.it:
                 self._paso_de_un_it()
@@ -642,7 +647,9 @@ class CortexM4:
             elif banco == 3:
                 self.pendientes -= cuales
         elif direccion == STIR:
-            self.pedir(valor & 0x1FF)
+            # Como en NVIC_ISPR, pedir una que no existe no hace nada.
+            if valor & 0x1FF < IRQS:
+                self.pedir(valor & 0x1FF)
         elif direccion == ICSR:
             for bit, numero in ((31, NMI), (28, PENDSV), (26, SYSTICK)):
                 if valor >> bit & 1:
@@ -669,8 +676,10 @@ class CortexM4:
                 raise LimiteDelArnes(self._no_tiene('cambia', direccion))
         elif direccion == SHCSR:
             self.sistema[SHCSR] = valor & 0x70000
-        elif direccion in (CPUID, CFSR, HFSR):
-            pass  # uno es de solo lectura, y en los otros dos se escribe para borrar fallos que aquí no se guardan
+        elif direccion in (CFSR, HFSR):
+            self.sistema[direccion] &= ~valor  # escribir un uno borra ese motivo
+        elif direccion == CPUID:
+            pass  # es de solo lectura
         elif direccion in self.sistema:
             self.sistema[direccion] = valor
         else:
@@ -695,8 +704,8 @@ class CortexM4:
     # Las excepciones
 
     def _prioridad(self, numero):
-        """Cuanto más baja, más urgente. La de la NMI no se puede cambiar."""
-        return -2 if numero == NMI else self.prioridades[numero]
+        """Cuanto más baja, más urgente. Las de la NMI y HardFault no se pueden cambiar."""
+        return {NMI: -2, HARDFAULT: -1}.get(numero, self.prioridades[numero])
 
     def _grupo(self, prioridad):
         """Los bits de la prioridad que cuentan para interrumpir a otra. PRIGROUP dice cuáles son."""

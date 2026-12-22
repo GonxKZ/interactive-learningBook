@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import unittest
 
-from cortexm import FLASH, R, SRAM, CortexM4, ErrorDelPrograma, LimiteDelArnes
+from cortexm import FLASH, HARDFAULT, R, SRAM, CortexM4, ErrorDelPrograma, LimiteDelArnes
 from unicorn import arm_const as a
 
 ENLAZADO = """
@@ -40,6 +40,7 @@ ARRANQUE = """
 extern unsigned datos[], fin_datos[], carga[], bss[], fin_bss[], pila[];
 int main(void);
 #define FLOJO __attribute__((weak))
+FLOJO void al_fallar(void) {}
 FLOJO void al_svc(void) {}
 FLOJO void al_pendsv(void) {}
 FLOJO void al_systick(void) {}
@@ -52,7 +53,7 @@ void reinicio(void) {
     for (;;) {}
 }
 __attribute__((section(".vectores"), used)) const void *const vectores[] = {
-    pila, reinicio, [11] = al_svc, [14] = al_pendsv, [15] = al_systick, [16] = al_irq0, [19] = al_irq3,
+    pila, reinicio, [3] = al_fallar, [11] = al_svc, [14] = al_pendsv, [15] = al_systick, [16] = al_irq0, [19] = al_irq3,
 };
 """
 
@@ -512,6 +513,17 @@ class Dormir(ConPrograma):
         cpu.andar(100)
         self.assertEqual((self.valor('a'), self.valor('b'), self.valor('veces')), (1, 1, 1))
 
+    def test_quien_duerme_en_un_bucle_se_puede_despertar_muchas_veces(self):
+        cpu = self.cargar(
+            'volatile unsigned b, veces; void al_irq0(void) { veces++; }'
+            'int main(void) { PERMITIR(0); for (;;) { ENSAMBLADOR("wfi"); b++; } }'
+        )
+        cpu.andar(500)
+        for vuelta in (1, 2, 3):
+            cpu.pedir(0)
+            cpu.andar(500)
+            self.assertEqual((self.valor('b'), self.valor('veces'), cpu.duerme), (vuelta, vuelta, 'wfi'))
+
     def test_si_se_espera_una_direccion_y_se_duerme_antes_se_dice(self):
         cpu = self.cargar('void al_irq0(void) {} int main(void) { ENSAMBLADOR("wfi"); for (;;) {} }')
         with self.assertRaisesRegex(ErrorDelPrograma, 'nadie lo va a despertar'):
@@ -694,6 +706,15 @@ class LoQueEnElChipEsUnFallo(ConPrograma):
             'int main(void) { ENSAMBLADOR("ldr r0, =0x08000100\\n bx r0" ::: "r0"); for (;;) {} }', 'sin el bit de Thumb'
         )
         self.falla('int main(void) { ENSAMBLADOR("bkpt #0"); for (;;) {} }', 'un bkpt sin que haya un depurador')
+        # Solo vuelven de una excepción bx, pop y las que cargan el PC de memoria.
+        cpu = self.cargar(
+            '__attribute__((naked)) void al_irq0(void) { ENSAMBLADOR("mov pc, lr"); }'
+            'int main(void) { PERMITIR(0); for (;;) {} }'
+        )
+        cpu.andar(100)
+        cpu.pedir(0)
+        with self.assertRaisesRegex(ErrorDelPrograma, 'salta a una dirección en la que no hay código, en 0x0800'):
+            cpu.andar(100)
 
 
 class LoQueElArnesNoSabe(ConPrograma):
@@ -714,6 +735,25 @@ class LoQueElArnesNoSabe(ConPrograma):
         cpu.al_leer.append(lambda c, donde, _: c.poner_palabra(donde, 1234) if donde == 0xE0001004 else None)
         cpu.andar(100)
         self.assertEqual(self.valor('ciclos'), 1234)
+
+    def test_un_guion_puede_hacer_de_un_fallo_y_el_programa_lo_borra(self):
+        cpu = self.cargar(
+            """
+            volatile unsigned motivo, despues;
+            void al_fallar(void) { motivo = R32(0xE000ED28); R32(0xE000ED28) = 1u << 9; despues = R32(0xE000ED28); }
+            int main(void) { ENSAMBLADOR("cpsid i"); for (;;) {} }
+            """
+        )
+        cpu.andar(100)
+        cpu.poner_palabra(0xE000ED28, 0x8200)
+        cpu.pendientes.add(HARDFAULT)
+        cpu.andar(50)
+        self.assertEqual((self.valor('motivo'), self.valor('despues')), (0x8200, 0x8000))
+
+    def test_pedir_por_programa_una_interrupcion_que_no_existe_no_hace_nada(self):
+        cpu = self.cargar('int main(void) { R32(0xE000EF00) = 300; for (;;) {} }')
+        cpu.andar(100)
+        self.assertEqual(cpu.pendientes, set())
 
     def test_los_registros_que_si_tiene_empiezan_como_en_el_chip(self):
         cpu = self.cargar('int main(void) { return 0; }')

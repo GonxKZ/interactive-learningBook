@@ -107,8 +107,8 @@ describe('qué se lee de la memoria', () => {
     expect(relato(abrir({ principio: 0 }))).toMatch(/Sus 64 bytes caben en una línea\.$/u);
     const enP2 = Array.from({ length: 64 }, (_, id) => relato(abrir({ version: 'P2', seguida: id })));
     // De cada dieciséis structs de 20 bytes, la línea se acaba en mitad de cuatro.
-    expect(enP2.filter((texto) => /Sus 20 bytes están partidos/u.test(texto))).toHaveLength(16);
-    expect(enP2.filter((texto) => /Sus 20 bytes caben/u.test(texto))).toHaveLength(48);
+    expect(enP2.filter((texto) => texto.includes('Sus 20 bytes están partidos'))).toHaveLength(16);
+    expect(enP2.filter((texto) => texto.includes('Sus 20 bytes caben'))).toHaveLength(48);
     expect(relato(abrir({ version: 'P3' }))).not.toMatch(/Sus \d+ bytes/u);
     expect(relato(abrir({ version: 'P1p' }))).not.toMatch(/Sus \d+ bytes/u);
   });

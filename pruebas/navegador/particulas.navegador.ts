@@ -57,11 +57,27 @@ async function abrir(
   if (!sinGuion) await pagina.waitForSelector('caja-de-particulas[data-viva]');
 }
 
-const paso = async (pagina: Page): Promise<number> =>
-  Number(await pagina.locator('.paso output').innerText());
-const huella = (pagina: Page): Promise<string> => pagina.locator('.huella code').innerText();
+/** Espera a que la caja se haya vuelto a pintar: los textos cambian en la imagen siguiente, no en el acto. */
+const alDia = (pagina: Page): Promise<void> =>
+  pagina.evaluate(
+    () =>
+      new Promise<void>((listo) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            listo();
+          });
+        });
+      }),
+  );
+async function leer(pagina: Page, donde: string): Promise<string> {
+  await alDia(pagina);
+  return pagina.locator(donde).innerText();
+}
+
+const paso = async (pagina: Page): Promise<number> => Number(await leer(pagina, '.paso output'));
+const huella = (pagina: Page): Promise<string> => leer(pagina, '.huella code');
 const manivela = (pagina: Page) => pagina.getByRole('button', { name: 'Manivela' });
-const seguida = (pagina: Page): Promise<string> => pagina.locator('.caja .cual').innerText();
+const seguida = (pagina: Page): Promise<string> => leer(pagina, '.caja .cual');
 
 /** El centro de un elemento, para mover el ratón desde él. */
 async function centro(pagina: Page, donde: string): Promise<{ x: number; y: number }> {
@@ -189,10 +205,13 @@ test.describe('coger una partícula', () => {
   test('un byte de la memoria lleva a su partícula', async ({ page }) => {
     await abrir(page);
     const plano = page.locator('.plano');
-    await plano.hover({ position: { x: 90, y: 60 } });
+    // El array empieza en el byte 16, y la y de cada partícula, 8 después: del 24 al 27 de los 64 de la línea.
+    const ancho = (await plano.boundingBox())?.width ?? 0;
+    const enLaY = { x: (ancho * 26) / 64, y: 60 };
+    await plano.hover({ position: enLaY });
     await expect(plano.locator('.rotulo')).toHaveText(/^y de la \d+: bytes [\d.]+ a [\d.]+$/u);
     const deQuien = /de la (\d+)/u.exec(await plano.locator('.rotulo').innerText())?.[1];
-    await plano.click({ position: { x: 90, y: 60 } });
+    await plano.click({ position: enLaY });
     expect(await seguida(page)).toBe(deQuien);
   });
 });
@@ -416,6 +435,7 @@ test.describe('cómo se ve', () => {
       expect(await elegidos(1)).toEqual(['256', 'P8', '0', 'x']);
       if (sinGuion) return;
       await page.getByRole('radio', { name: 'P3' }).first().check({ force: true });
+      await alDia(page);
       expect(await elegidos(0)).toEqual(['64', 'P3', '0', 'x']);
       expect(await elegidos(1)).toEqual(['256', 'P8', '0', 'x']);
     });

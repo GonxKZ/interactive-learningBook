@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-al-sistema/errores",
+  "huella": "13659414d6a3fb6b7daa7c223417baa5c854a47b92d464d3fd7d5cc26ced393b",
+  "huellas": {
+    "manifiesto": "563888c2d3d10cc120b903631d305bb2e555bf250d9244ff739f629c1862d3b5",
+    "archivos": [
+      {
+        "nombre": "errores.c",
+        "huella": "2b025cb5334e4fc7c4d772f2bf617d912f283d0d712e7f429289ad4c7ba0640a"
+      },
+      {
+        "nombre": "mi_write.s",
+        "huella": "a4caee0feba16da0ba1c94557edb1bea7cc6dd82ebbd6d0d6161daf155722c25"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:52.215Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 errores.c mi_write.s -o errores && ./errores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mi_write devuelve -9\nwrite devuelve -1 y errno vale 9\n",
+      "errores": ""
+    }
+  ]
+}

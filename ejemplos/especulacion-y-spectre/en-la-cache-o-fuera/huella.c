@@ -12,6 +12,7 @@ static uint64_t cronometrar(const volatile unsigned char *p) {
     unsigned nucleo;
     _mm_mfence();                       // espera a que acabe todo lo anterior
     uint64_t antes = __rdtscp(&nucleo);
+    _mm_lfence();                       // que la lectura no salga antes que el reloj
     (void)*p;                           // lee un byte y tira el valor
     uint64_t despues = __rdtscp(&nucleo);
     _mm_lfence();                       // y que nada de lo que sigue se adelante

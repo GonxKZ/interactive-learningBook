@@ -90,7 +90,7 @@ Para medir la huella hacen falta dos cosas, borrar la caché y un reloj muy fino
 
 Los nombres que empiezan por `_mm_` y por `__` son **funciones intrínsecas**. Parecen funciones, y el compilador pone en su lugar una instrucción concreta. `volatile` obliga a que la lectura se haga de verdad, aunque nadie use el valor. Y `(void)*p` lee el byte y lo tira.
 
-Lo más delicado son las barreras. Ya sabes que el núcleo adelanta instrucciones, y un cronómetro que se pone en marcha antes o después de lo que debería no sirve de nada. `mfence` espera a que terminen los accesos anteriores. `rdtscp` espera a que se hayan ejecutado las instrucciones de delante y sus lecturas tengan el dato <F id="intel-2026-sdm-vol3a" en="§2.8.9" />, así que la segunda no se lee hasta que el byte ha llegado. Y detrás de un `lfence` no empieza nada hasta que ha terminado todo lo de delante <F id="intel-2025-sdm-vol2a" en="entrada «LFENCE»" />.
+Lo más delicado son las barreras. Ya sabes que el núcleo adelanta instrucciones, y un cronómetro que se pone en marcha antes o después de lo que debería no sirve de nada. `mfence` espera a que terminen los accesos anteriores. `rdtscp` espera a que se hayan ejecutado las instrucciones de delante y sus lecturas tengan el dato <F id="intel-2026-sdm-vol3a" en="§2.8.9" />, así que la segunda no se lee hasta que el byte ha llegado. De lo que viene detrás no dice nada, y la lectura podría salir antes que el reloj. Para impedirlo, la primera lleva pegado un `lfence`. Detrás de un `lfence` no empieza nada hasta que ha terminado todo lo de delante <F id="intel-2025-sdm-vol2a" en="entrada «LFENCE»" />. Es el manual de Intel, y en los procesadores de AMD hay un matiz que verás al hablar de las defensas.
 
 El programa mide primero un byte recién leído y luego el mismo byte recién expulsado:
 
@@ -382,9 +382,9 @@ El contador de este ordenador no sube de uno en uno. Mira de cuánto en cuánto 
 
 <Solucion>
 
-<Codigo ejemplo="especulacion-y-spectre/tres-distancias" archivo="distancias.c" region="reloj" />
+<Codigo ejemplo="especulacion-y-spectre/cuatro-distancias" archivo="distancias.c" region="reloj" />
 
-<Salida ejemplo="especulacion-y-spectre/tres-distancias" paso="ejecutar" />
+<Salida ejemplo="especulacion-y-spectre/cuatro-distancias" paso="ejecutar" />
 
 Con una sola lectura, las dos primeras filas no se distinguen. Las medidas de este contador van de 40 en 40, y la diferencia entre la primera caché y la segunda es menor.
 

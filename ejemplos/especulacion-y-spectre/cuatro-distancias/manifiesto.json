@@ -1,5 +1,5 @@
 {
-  "id": "especulacion-y-spectre/tres-distancias",
+  "id": "especulacion-y-spectre/cuatro-distancias",
   "titulo": "La misma lectura con el dato cada vez más lejos",
   "archivos": ["distancias.c"],
   "pasos": [

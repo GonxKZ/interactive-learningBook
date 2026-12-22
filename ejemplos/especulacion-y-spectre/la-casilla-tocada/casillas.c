@@ -22,6 +22,7 @@ static uint64_t cronometrar(unsigned casilla) {
     unsigned nucleo;
     _mm_mfence();
     uint64_t antes = __rdtscp(&nucleo);
+    _mm_lfence();
     (void)tablero[casilla * SEPARACION];
     uint64_t despues = __rdtscp(&nucleo);
     _mm_lfence();

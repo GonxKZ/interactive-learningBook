@@ -17,6 +17,7 @@ static uint64_t cronometrar(int cuantas) {
     void *volatile *p = eslabon(0);
     _mm_mfence();
     uint64_t antes = __rdtscp(&nucleo);
+    _mm_lfence();
     for (int i = 0; i < cuantas; i++) p = *p;       // cada lectura necesita la anterior
     asm volatile("" : : "r"(p));
     uint64_t despues = __rdtscp(&nucleo);

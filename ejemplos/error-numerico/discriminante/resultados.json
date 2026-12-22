@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/discriminante",
+  "huella": "fe6fc3db7ba4e09383ea7f302e2e5a8b96396bac89e3c1472441b7fd68186ea7",
+  "huellas": {
+    "manifiesto": "d7d8b97a07eebc599ca9f64f4b6daaf8914ec737d0085811b9b4b52ff57047fc",
+    "archivos": [
+      {
+        "nombre": "discriminante.c",
+        "huella": "abef7140d5cf5127e307e7d29f5abcf991e0cdc292e527ee89d87baba9ef0e30"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T10:52:57.207Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 discriminante.c -o discriminante -lm && ./discriminante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos redondeos: raíz 0, soluciones -5000.5 y -5000.5\ncon la FMA:    raíz 1, soluciones -5000 y -5001\n",
+      "errores": ""
+    }
+  ]
+}

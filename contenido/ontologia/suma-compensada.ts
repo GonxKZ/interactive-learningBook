@@ -8,9 +8,9 @@ export default definirTermino({
   necesidad:
     'Al sumar un número pequeño a uno grande se pierden sus últimas cifras. Si se hace un millón de veces, lo perdido es mucho.',
   definicion:
-    'Manera de sumar una lista que guarda en una variable aparte lo que se ha perdido en cada suma y se lo devuelve al sumando siguiente. La cota de su error es, sin contar términos despreciables, el doble de u por la suma de los valores absolutos, sea cual sea la cantidad de números.',
+    'Manera de sumar una lista que guarda en una variable aparte lo que se ha perdido en cada suma y se lo devuelve al sumando siguiente. La cota de su error es el doble de u por la suma de los valores absolutos, más un resto que se nota poco mientras n · u sea pequeño.',
   frontera:
-    'Cuesta cuatro operaciones por número en lugar de una. No arregla un mal [[condicionamiento]], porque la cota lleva los valores absolutos. Y un compilador con permiso para usar las reglas del álgebra la convierte en una suma corriente.',
+    'Cuesta cuatro operaciones por número en lugar de una. Si llega un número mayor que la suma, pierde lo que llevaba, y hay que restar siempre del mayor de los dos. No arregla un mal [[condicionamiento]], porque la cota lleva los valores absolutos. Y un compilador con permiso para usar las reglas del álgebra la convierte en una suma corriente.',
   falsosAmigos: [
     {
       palabra: 'compensar',
@@ -43,12 +43,14 @@ export default definirTermino({
     {
       termino: 'cota-de-error',
       vinculo: 'presupone',
-      explicacion: 'Lo que la distingue de otras maneras de sumar es que su cota no crece con la longitud.',
+      explicacion:
+        'Lo que la distingue de otras maneras de sumar es que su cota apenas crece con la longitud mientras n · u sea pequeño.',
     },
     {
       termino: 'redondeo',
       vinculo: 'presupone',
-      explicacion: 'Funciona porque la resta que recupera lo perdido no redondea.',
+      explicacion:
+        'Funciona porque la resta que recupera lo perdido no redondea mientras la suma sea mayor que lo que se le añade.',
     },
   ],
   citas: [{ recurso: 'goldberg-1991-floating-point', lugar: 'teorema 8, p. 221' }],

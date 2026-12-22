@@ -1,16 +1,16 @@
 {
   "id": "error-numerico/triangulo",
-  "huella": "e4fe0c26510c63f267f0876de4e8e5472dc5f5ec956f204eba078902cdb7c2f0",
+  "huella": "f21a168a7dae961edbc356c10d4e90b22e2bc9e6515bcc983f47311aab396117",
   "huellas": {
-    "manifiesto": "c07943aeb6171f44c91347a9da2131cd1da7e73fb1324f85b007ad8faf4d886f",
+    "manifiesto": "53f31d3d6052953b86e30a33c9449a9163f798bbb6cc1b6f4773c4675439e4d8",
     "archivos": [
       {
         "nombre": "triangulo.c",
-        "huella": "6e497f87f607ec3a72e14651caed501cf7bdc6579fc5e02062ea598209b633cd"
+        "huella": "d74364ad2bcd7749049d4e2dfc7cf67c84b9d1c57ed5cc6cdf7bc4d90be9e2f8"
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:42:49.559Z",
+  "ejecutado": "2026-12-22T10:44:00.704Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,15 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 triangulo.c -o triangulo -lm && ./triangulo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Herón:     0.000000\nKahan:     936.327209\nen double: 936.327228\n",
+      "salida": "Herón:     0.000000\nKahan:     1874999.750000\nen double: 1874999.812500\n",
+      "errores": ""
+    },
+    {
+      "id": "otros-lados",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 triangulo.c -o triangulo -lm && ./triangulo 100000 99999.98 0.03",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Herón:     0.000000\nKahan:     936.327209\nen double: 1118.033876\n",
       "errores": ""
     }
   ]

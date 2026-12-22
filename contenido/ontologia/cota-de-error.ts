@@ -30,7 +30,7 @@ export default definirTermino({
       termino: 'suma-compensada',
       vinculo: 'se-distingue-de',
       explicacion:
-        'La suma compensada es un método para sumar. Su cota no crece con la cantidad de sumandos.',
+        'La suma compensada es un método para sumar. Su cota apenas crece con la cantidad de sumandos mientras n · u sea pequeño.',
     },
     {
       termino: 'condicionamiento',

@@ -64,7 +64,7 @@ $$
 \text{suma calculada} = (x + y)(1 + \delta), \qquad |\delta| \le u
 $$
 
-El valor de $\delta$ cambia en cada operación y no lo conocemos. Conocemos su tope. Vale también para restar, multiplicar, dividir y sacar raíces mientras el resultado no se salga del formato <F id="kahan-1997-ieee754-status" en="p. 3" />.
+El valor de $\delta$ cambia en cada operación y no lo conocemos. Conocemos su tope. Vale también para restar, multiplicar, dividir y sacar raíces mientras el resultado no se salga del formato <F id="kahan-1997-ieee754-status" en="p. 3" />. Si un producto o una división cae entre los <T id="subnormal">subnormales</T>, que tienen menos cifras, el error relativo puede ser mucho mayor.
 
 ## El error crece por escalones
 
@@ -80,7 +80,7 @@ Mira la columna de la derecha. Cuando el total está entre 262 144 y 524 288
 
 En la ventana siguiente los pasos son de 0,0625. Lo más cercano a 0,1 son dos pasos, 0,125, y cada suma añade una cuarta parte de más. Desde que pasa de medio millón, el total coge unas 112 700 unidades que no le tocan. Lo que había perdido antes no llega a la cuarta parte de eso.
 
-Los errores de redondeo se compensan cuando van unas veces hacia arriba y otras hacia abajo. Sumando siempre lo mismo, van todos hacia el mismo lado. Un reloj que cuenta segundos sumando décimas hace justo esto.
+Los errores de redondeo se compensan cuando van unas veces hacia arriba y otras hacia abajo. Sumando siempre lo mismo, todos van hacia el mismo lado mientras el total no cambia de ventana. Un reloj que cuenta segundos sumando décimas hace justo esto.
 
 En el laboratorio, el total ya es grande y tú le vas sumando números pequeños. Mira qué bits del pequeño llegan a la suma y cuáles se caen.
 
@@ -105,10 +105,15 @@ $$
 y la segunda le añade $x_3$ y vuelve a redondear:
 
 $$
-s_3 = (s_2 + x_3)(1 + \delta_2) = x_1(1 + \delta_1)(1 + \delta_2) + x_2(1 + \delta_1)(1 + \delta_2) + x_3(1 + \delta_2)
+\begin{aligned}
+s_3 &= (s_2 + x_3)(1 + \delta_2) \\
+&= x_1(1 + \delta_1)(1 + \delta_2) \\
+&\quad + x_2(1 + \delta_1)(1 + \delta_2) \\
+&\quad + x_3(1 + \delta_2)
+\end{aligned}
 $$
 
-Lee la fórmula por sumandos. El resultado calculado es una suma exacta, la de unos números un poco cambiados. A cada $x$ le ha tocado un factor por cada suma en la que ha participado: dos a los dos primeros y uno al último. Con $n$ sumandos, los dos primeros pasan por $n - 1$ sumas, el tercero por $n - 2$ y así hasta el último, que pasa por una.
+Hay una línea para cada sumando. El resultado calculado es una suma exacta, la de unos números un poco cambiados. A cada $x$ le ha tocado un factor por cada suma en la que ha participado: dos a los dos primeros y uno al último. Con $n$ sumandos, los dos primeros pasan por $n - 1$ sumas, el tercero por $n - 2$ y así hasta el último, que pasa por una.
 
 ### De muchos factores a uno solo
 
@@ -166,7 +171,7 @@ y la suma de los valores absolutos es 22,755. El error no puede pasar de $0{,}01
 
 <Ecuacion id="ec-cota-de-una-suma" />
 
-Sube $n$ con $p = 11$, que es la precisión de un número de 16 bits, y mira qué le pasa a la cota cuando $nu$ se acerca a 1.
+Sube $n$ con $p = 11$, que es la precisión de binary16, uno de los formatos de 16 bits, y mira qué le pasa a la cota cuando $nu$ se acerca a 1.
 
 ### Cuándo no sirve
 
@@ -214,7 +219,7 @@ Goldberg dice que ese resultado se equivoca en 70 ulps, y en la edición que cir
 
 Si los dos números son exactos, restar no tiene nada de malo. Sale el resultado exacto o el más cercano a él, y Goldberg habla entonces de cancelación benigna. Más aún, si uno no pasa del doble del otro, la resta no necesita redondear <F id="kahan-1997-ieee754-status" en="p. 15" />.
 
-Vuelve al instrumento, cambia $c$ por 2,00 y repite la cuenta. $b^2$ se guarda con el mismo error de antes, pero ahora el otro producto es bastante menor, la resta deja más cifras en pie y el error queda tapado en la última. En el laboratorio puedes ver lo mismo con los bits de un `double`.
+Vuelve al instrumento, cambia $c$ por 2,00 y repite la cuenta. $b^2$ se guarda con el mismo error de antes, 0,0444. Como el otro producto es bastante menor, la resta deja 1,44, y lo exacto es 1,3956. Se equivoca en un 3 %. Con $c = 2{,}28$, el error era más del doble de lo que tenía que salir. En el laboratorio puedes ver lo mismo con los bits de un `double`.
 
 <Laboratorio id="lab01" escena="coma-flotante/restar-casi-iguales" />
 
@@ -228,15 +233,17 @@ La ecuación $x^2 + 10\,000x + 1 = 0$ tiene una solución muy cercana a −0,000
 
 <Salida ejemplo="error-numerico/segundo-grado" paso="ejecutar" />
 
-La del colegio da 0. Los `float` de ese tamaño van de ocho en ocho. Al restarle 4 a cien millones queda un empate, lo gana cien millones y la raíz cuadrada sale 10 000 clavado. Después hay que restarle $b$, que es otro 10 000. Con cualquier $b$ mucho mayor que los otros dos coeficientes, $-b + \sqrt{b^2 - 4ac}$ resta dos números casi iguales.
+La del colegio da 0. Los `float` de ese tamaño van de ocho en ocho. Al restarle 4 a cien millones queda un empate, lo gana cien millones y la raíz cuadrada sale 10 000 clavado. Después hay que restarle $b$, que es otro 10 000. Con cualquier $b$ positivo y mucho mayor que los otros dos coeficientes, $-b + \sqrt{b^2 - 4ac}$ resta dos números casi iguales.
 
-La otra solución, la que lleva $-b - \sqrt{b^2 - 4ac}$, junta dos números del mismo signo y no se estropea. Con ella basta. Las dos soluciones multiplicadas dan $c/a$, así que dividiendo se saca la que falta y no hay que restar nada parecido:
+La otra solución, la que lleva $-b - \sqrt{b^2 - 4ac}$, junta dos números del mismo signo y no se estropea. Con ella basta. Las dos soluciones multiplicadas dan $c/a$, así que dividiendo se saca la que falta y esa resta desaparece:
 
 $$
 x_1 = \frac{c}{a\,x_2} = \frac{2c}{-b - \sqrt{b^2 - 4ac}}
 $$
 
 Es la fórmula de la segunda línea, que acierta todas las cifras que caben en un `float` con los mismos datos y casi las mismas operaciones. Si $b$ es negativo, la que se estropea es la otra y se cambian los papeles <F id="goldberg-1991-floating-point" en="fórmulas 4 y 5, p. 180 y 181" />.
+
+Queda la otra resta, la que está dentro de la raíz, y esta fórmula no la toca. Las soluciones de $x^2 + 10\,001x + 25\,005\,000 = 0$ son −5000 y −5001. El cuadrado de $b$ es 100 020 001 y el `float` más cercano, 100 020 000, es justo lo que vale $4ac$. La resta da 0 en lugar de 1, y con las dos fórmulas sale −5000,5. Para esta hacen falta más cifras. Se puede calcular en `double`, o con una operación que verás un poco más adelante, la FMA.
 
 Otro ejemplo famoso es el área de un triángulo muy fino. Con la fórmula de Herón hay que calcular la mitad del perímetro y restarle cada lado. William Kahan la reordenó, y Goldberg la recoge <F id="goldberg-1991-floating-point" en="p. 182" />. Si $a \ge b \ge c$, el área es
 
@@ -248,7 +255,7 @@ $$
 
 <Salida ejemplo="error-numerico/triangulo" paso="ejecutar" />
 
-Para Herón, el triángulo no tiene superficie. La mitad del perímetro se redondea a 100 000, igual que el lado mayor, y un factor se queda en 0. Con la otra sale el `float` más cercano al área verdadera. Los paréntesis hacen todo el trabajo, porque $a - b$ se calcula antes que nada, con dos lados exactos, y es una resta benigna. En el papel sobran todos.
+Para Herón, el triángulo no tiene superficie. La mitad del perímetro es 5 000 000,125 y sale 5 000 000, igual que el lado mayor, así que un factor se queda en 0. Si los lados fueran metros, habría desaparecido un terreno de casi dos kilómetros cuadrados. Con la otra fórmula sale el `float` más cercano al área verdadera. Los paréntesis de dentro hacen todo el trabajo, porque $a - b$ se calcula antes que nada, con dos lados exactos, y es una resta benigna. En el papel sobran.
 
 ## Cuando la culpa es del problema
 
@@ -264,21 +271,31 @@ $$
 
 Con las dos medidas es 2000,1 / 0,1, unas veinte mil veces. Si todos los números tienen el mismo signo, vale 1, que es lo mejor posible. Este cociente estaba escondido en la cota: al dividirla por el resultado exacto para pasar a error relativo, queda $\gamma_{n-1} \cdot \kappa$. El primer factor lo pones tú al elegir formato y método. El segundo viene con los datos.
 
+El área de un triángulo tan fino también está mal condicionada. Pídele al programa otro, con lados de 100 000, 99 999,98 y 0,03:
+
+<Salida ejemplo="error-numerico/triangulo" paso="otros-lados" />
+
+La última línea usa los lados que hemos escrito y es la buena. La de Kahan se queda un 16 % corta con todas sus cuentas bien hechas. Al guardar 99 999,98 en un `float` ha quedado 99 999,984375, y en un triángulo así basta con eso para que el área sea otra.
+
 El algoritmo también puede hacerlo mal por su cuenta. Lo contrario es la <Define id="estabilidad-numerica">estabilidad numérica</Define>. Un algoritmo es estable si lo que devuelve es la solución exacta de un problema casi igual al que le diste. Sumar en fila lo es mientras $nu$ sea pequeño, y lo hemos demostrado sin decirlo, porque el resultado era la suma exacta de unos $x$ un poco cambiados. La fórmula del colegio no lo es.
 
-Una cuenta con mucho nombre lo enseña mejor. Las áreas $y_n$ que hay bajo las curvas $x^n / (x + 5)$, entre 0 y 1, cumplen que
+A veces el algoritmo da un rodeo por un problema mal condicionado que no estaba en la pregunta. Las áreas $y_n$ que hay bajo las curvas $x^n / (x + 5)$, entre 0 y 1, cumplen que
 
 $$
 y_n = \frac{1}{n} - 5\,y_{n-1}
 $$
 
-y la primera es el logaritmo de 1,2. Son todas positivas y cada una es menor que la anterior. Victor Eijkhout usa esta regla en su libro de cálculo científico para enseñar un algoritmo que se estropea <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.6.3, p. 177 y 178" />. Aquí la usamos en los dos sentidos, del primero al último y también despejando $y_{n-1}$ para ir del último al primero:
+y la primera es el logaritmo de 1,2. Son todas positivas y cada una es menor que la anterior. Victor Eijkhout pone esta regla como ejemplo de algoritmo inestable en su libro de cálculo científico <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.6.3, p. 177 y 178" />. Aquí la usamos en los dos sentidos, del primero al último y también despejando $y_{n-1}$ para ir del último al primero:
 
 <Codigo ejemplo="error-numerico/recurrencia" archivo="recurrencia.c" />
 
 <Salida ejemplo="error-numerico/recurrencia" paso="ejecutar" />
 
-Hacia delante, $y_9$ ya es negativa y $y_{15}$ vale −1198. Cada paso multiplica por 5 el error que traía el anterior, y $5^{15}$ son treinta mil millones. Hacia atrás, cada paso lo divide entre 5. Hemos empezado en $y_{30}$ con un 0 puesto a ojo, que está mal, y quince pasos después de ese error no queda nada. El problema era el mismo y estaba bien condicionado. Un algoritmo es inestable y el otro no.
+Hacia delante, $y_9$ ya es negativa y $y_{15}$ vale −1198. Cada paso multiplica por 5 el error que traía el anterior, y $5^{15}$ son treinta mil millones. Casi todo el fallo estaba ya en la primera fila. `1.2f` no es 1,2, y su logaritmo se aparta del bueno en la octava cifra. Siguiendo la regla desde ese número sin volver a redondear saldría −1110.
+
+Las cuentas de la ida están bien hechas. El −1198 es la solución exacta de la misma regla si $y_0$ cambia en tan poco que, al guardarlo en un `float`, queda el mismo número. Según la definición de antes, eso es ser estable. Lo que está mal condicionado es sacar $y_{15}$ de $y_0$, porque el error relativo crece medio billón de veces. Nadie nos había pedido eso. Para calcular el área $y_{15}$ solo hace falta el 15, y hemos sido nosotros los que hemos metido $y_0$ por medio. Eijkhout llama inestable a la regla porque mira otra cosa, cuánto crece un error de un paso al siguiente, y es muy corriente usar la palabra así.
+
+Hacia atrás, cada paso divide el error entre 5. Hemos empezado en $y_{30}$ con un 0 puesto a ojo, que está mal, y quince pasos después no queda nada que se vea.
 
 ## Guardar lo que se cae
 
@@ -290,7 +307,7 @@ William Kahan encontró otra manera, que recorre la lista en fila y no necesita 
 
 <Codigo ejemplo="error-numerico/sumar-bien" archivo="sumas.c" />
 
-`malloc` pide memoria para los diez millones de números y `free` la devuelve. Mira la función `kahan`. En `t = s + y`, una parte de `y` no cabe en `t` y se cae. `t - s` es lo que de verdad ha llegado. Es una resta benigna, sin error, y al quitarle `y` queda lo que se ha perdido, con el signo cambiado. La vuelta siguiente se lo resta al sumando nuevo.
+`malloc` pide memoria para los diez millones de números, a razón de `sizeof *x` bytes cada uno, y `free` la devuelve. El `const` de las funciones promete que no van a cambiar la lista. Mira la función `kahan`. En `t = s + y`, una parte de `y` no cabe en `t` y se cae. `t - s` es lo que de verdad ha llegado. Mientras la suma sea mayor que lo que se le añade, como aquí, es una resta benigna y sale exacta. Al quitarle `y` queda lo que se ha perdido, con el signo cambiado. La vuelta siguiente se lo resta al sumando nuevo.
 
 A mano se ve mejor. Con tres cifras decimales, `s` vale 100 y queremos sumarle 0,4 cinco veces. En fila no hay manera, porque 100,4 se redondea a 100 en cada vuelta. Con Kahan:
 
@@ -306,11 +323,21 @@ Acaba en 102, que es el resultado exacto. La columna `c` hace de libreta en la q
 
 <Lamina id="lam-suma-de-kahan" recorrido="una-vuelta" />
 
-Goldberg demuestra en su teorema 8 que el resultado de Kahan es la suma exacta de unos números en los que cada uno ha cambiado, como mucho, en $2u$ más algo despreciable <F id="goldberg-1991-floating-point" en="teorema 8, p. 221" />. Ahí no sale $n$. El error no crece con la longitud de la lista, y para diez millones de décimos la cota es de unas doce centésimas.
+Goldberg demuestra en su teorema 8 que el resultado de Kahan es la suma exacta de unos números en los que cada uno ha cambiado, como mucho, en $2u$, más un resto que crece como $nu^2$ <F id="goldberg-1991-floating-point" en="teorema 8, p. 221" />. Mientras $nu$ sea pequeño, alargar la lista casi no empeora el resultado. Con diez millones de décimos, los $2u$ son unas doce centésimas.
 
 <Salida ejemplo="error-numerico/sumar-bien" paso="normal" />
 
 La última línea suma los mismos `0.1f` en un `double`, y es lo que da la cuenta casi exacta. Los otros dos resultados buenos son el `float` más cercano a ella.
+
+Con esa lista $nu$ ya vale 0,6, y si crece más el resto se nota. El mismo bucle, con tres mil millones de décimos, se aparta casi el doble de lo que dan los $2u$:
+
+<Salida ejemplo="error-numerico/kahan-largo" paso="ejecutar" />
+
+El método falla también si llega un número mayor que la suma. Con 1, 100 000 000 y −100 000 000 tendría que salir 1. Al llegar el segundo, `t` vale 100 000 000 y `t - s` es 99 999 999, que no cabe en un `float` y se redondea. `c` se queda en 0 y el 1 se pierde sin que nadie lo apunte. Se arregla mirando en cada vuelta cuál de los dos es mayor y restando de ese:
+
+<Codigo ejemplo="error-numerico/kahan-y-uno-grande" archivo="grande.c" />
+
+<Salida ejemplo="error-numerico/kahan-y-uno-grande" paso="ejecutar" />
 
 ## Dos operaciones y un solo redondeo
 
@@ -320,7 +347,7 @@ Multiplicar y sumar es tan frecuente que los procesadores tienen una instrucció
 
 <Codigo ejemplo="error-numerico/fma" archivo="fma.c" />
 
-`fmaf`, de `<math.h>`, pide la FMA de forma explícita. El ejemplo, $x^2 - 1$ con $x$ igual a 1,0008, es de la documentación de NVIDIA <F id="17-2026-nvidia-floating-point-13-5" en="§2.3" />.
+`fmaf`, de `<math.h>`, pide la FMA de forma explícita. El ejemplo, $x^2 - 1$ con $x$ igual a 1,0008, es de la documentación de NVIDIA <F id="17-2026-nvidia-floating-point-13-5" en="§2.3" />. En la orden hay una opción nueva. `-march=native` deja que el compilador use todas las instrucciones de este procesador, también la FMA, que los más antiguos no tienen.
 
 <Salida ejemplo="error-numerico/fma" paso="c23" />
 
@@ -328,11 +355,17 @@ La primera línea acierta cinco cifras y la segunda, todas las que se ven. Al re
 
 <Lamina id="lam-un-redondeo-o-dos" recorrido="con-y-sin-fma" />
 
-En esa operación, la FMA da siempre el `float` más cercano al resultado exacto, así que nunca queda peor que con dos redondeos. Aun así, Kahan la llamaba «a Mixed Blessing», una bendición a medias <F id="kahan-1997-ieee754-status" en="p. 5" />. Uno de los motivos se ve calculando un número menos él mismo:
+La FMA arregla también la ecuación que se había quedado a medias, porque $b^2 - 4ac$ es un producto y una resta:
+
+<Codigo ejemplo="error-numerico/discriminante" archivo="discriminante.c" />
+
+<Salida ejemplo="error-numerico/discriminante" paso="ejecutar" />
+
+En una operación suelta, la FMA da siempre el `float` más cercano al resultado exacto, así que nunca queda peor que con dos redondeos. Aun así, Kahan la llamaba «a Mixed Blessing», una bendición a medias <F id="kahan-1997-ieee754-status" en="p. 5" />. Uno de los motivos se ve calculando un número menos él mismo:
 
 <Codigo ejemplo="error-numerico/resta-de-cuadrados" archivo="resta.c" />
 
-`x` e `y` valen lo mismo, así que la resta tiene que dar 0. Fíjate en las órdenes: Clang usa la FMA por su cuenta y GCC, con estas opciones, no.
+`x` e `y` valen lo mismo, así que la resta tiene que dar 0. Las dos órdenes llevan `-march=native`, así que los dos compiladores pueden usar la FMA. Clang la usa por su cuenta y GCC, con estas opciones, no.
 
 <Salida ejemplo="error-numerico/resta-de-cuadrados" paso="gcc" />
 
@@ -344,7 +377,7 @@ Clang ha calculado `y * y` redondeado y después `x * x - (eso)` con una FMA. Qu
 
 <Desarrolla tema="el-compilador-y-la-coma-flotante" />
 
-Nadie le ha pedido a Clang que use una FMA. Lo ha decidido él. <Epi c="norma">La norma de C deja que una expresión se calcule como si fuera una sola operación, sin los redondeos de en medio</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 8" />. <Epi c="implementacion">GCC lo hace o no según la opción `-std`. Con `-std=c23` no junta nada, y con `-std=gnu23`, que añade sus propias extensiones, sí</Epi> <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-ffp-contract`, p. 219 del PDF" />. Aquí está la primera línea de `fma.c` otra vez, compilada con `gnu23`:
+Con `-march=native`, Clang tenía permiso para usar la FMA, y juntar el producto y la resta lo ha decidido él. Sin esa opción, `resta.c` da 0 con los dos compiladores. <Epi c="norma">La norma de C deja que una expresión se calcule como si fuera una sola operación, sin los redondeos de en medio</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 8" />. <Epi c="implementacion">GCC lo hace o no según la opción `-std`. Con `-std=c23` no junta nada, y con `-std=gnu23`, que añade sus propias extensiones, sí</Epi> <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-ffp-contract`, p. 219 del PDF" />. Aquí está la primera línea de `fma.c` otra vez, compilada con `gnu23`:
 
 <Salida ejemplo="error-numerico/fma" paso="gnu23" />
 
@@ -354,13 +387,13 @@ La diferencia es de un redondeo, y se puede quedar en la última cifra o crecer.
 
 <Salida ejemplo="error-numerico/recurrencia" paso="clang" />
 
-El programa no lee nada de fuera, así que Clang ha hecho las cuentas de ida al compilar y ha dejado escritos los resultados. Cada producto con su resta lleva ahí un solo redondeo. Los dos caminos empiezan en el mismo número, y $y_{15}$ vale −1107 donde GCC daba −1198. Es el error de siempre, multiplicado por 5 en cada paso, con otro redondeo al principio. Hacia atrás no ha cambiado ninguna de las cifras que se ven.
+El programa no lee nada de fuera, así que Clang ha hecho las cuentas de ida al compilar y ha dejado escritos los resultados. Cada producto con su resta lleva ahí un solo redondeo. Los dos caminos empiezan en el mismo número, el que sin redondear más llevaba a −1110. Clang acaba en −1107 y GCC, que redondea una vez más en cada paso, en −1198. Hacia atrás no ha cambiado ninguna de las cifras que se ven.
 
 Para que los bits no dependan de esto se usa `-ffp-contract=off`, en los dos compiladores. Con esa opción, Clang también da −1198.
 
 ### Permiso para reordenar
 
-Al juntar dos operaciones en una FMA se redondea menos. Con `-ffast-math`, en cambio, le dices al compilador que trate los números de coma flotante como si fueran los del papel. Puede cambiar el orden de las sumas, sustituir una división por una multiplicación y dar por hecho que nunca aparecerán infinitos ni `NaN`. El manual de GCC avisa de que puede estropear los programas que dependan de las reglas de IEEE 754 <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-ffast-math`, p. 257 del PDF" />.
+Al juntar dos operaciones en una FMA se redondea menos. Con `-ffast-math`, en cambio, le dices al compilador que trate los números de coma flotante como si fueran los del papel. Puede cambiar el orden de las sumas, sustituir una división por una multiplicación y dar por hecho que nunca aparecerán infinitos ni `NaN`. El manual de GCC avisa de que puede estropear los programas que dependan de las reglas de IEEE 754 <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-ffast-math`, p. 257 del PDF" />. Si la opción está también al enlazar, el programa arranca con FTZ y DAZ encendidos, y pierde los subnormales en todas sus cuentas, también en las de los archivos que se compilaron sin ella <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-mdaz-ftz`, p. 560 del PDF" />.
 
 <Predice
   id="kahan-con-fast-math"
@@ -388,7 +421,7 @@ La suma ingenua también ha cambiado, y se puede averiguar por qué. Con permiso
 
 <Salida ejemplo="error-numerico/parciales" paso="ejecutar" />
 
-Con cuatro parciales sale 975 599,125, los mismos bits que nos daba el compilador. Cada parcial llega solo a la cuarta parte del total, pasa por otros escalones y el error sale por otro lado. Si además le dejamos usar los registros más anchos de este procesador, en los que caben dieciséis `float`, el resultado es el de la última línea:
+Con cuatro parciales sale 975 599,125, los mismos bits que nos daba el compilador. Cada parcial llega solo a la cuarta parte del total, pasa por otros escalones y el error sale por otro lado. Si además le dejamos usar los registros más anchos de este procesador, en los que caben dieciséis `float`, y le pedimos con `-O3` que se esfuerce más que con `-O2`, el resultado es el de la última línea:
 
 <Salida ejemplo="error-numerico/sumar-bien" paso="vectores" />
 
@@ -400,7 +433,7 @@ El error baja en cada fila, de 87 937 a unos 6000, y unas veces es por encima 
 
 <Salida ejemplo="error-numerico/nan-desaparece" paso="algebra" />
 
-El programa divide 0 entre 0, le pregunta a `isnan` y recibe un 0. Al compilador le han dicho que no hay ningún `NaN`, así que ha contestado sin mirar. Las comprobaciones siguen escritas en el código y no comprueban nada.
+El programa divide 0 entre 0 y le pregunta a `isnan`. En el ejecutable no están ni la división ni la pregunta. Como al compilador le han dicho que no hay ningún `NaN`, ha dejado escritos un 0 y un 1. Las comprobaciones siguen en el código y no comprueban nada.
 
 ## Los mismos bits, o casi
 
@@ -424,7 +457,7 @@ Un ordenador con ocho núcleos y otro con dieciséis no dan lo mismo. El que da 
 
 ### Registros con más cifras
 
-Durante muchos años, los programas de PC calcularon con el coprocesador x87, que hace las cuentas en un formato de 80 bits, con 64 cifras de significando, sea cual sea el tipo de las variables, y redondea al guardar <F id="kahan-1997-ieee754-status" en="p. 4" />. Esa unidad sigue dentro de los procesadores de hoy y se le puede pedir a GCC que la use:
+Durante muchos años, los programas de PC calcularon con el coprocesador x87, que hace las cuentas en registros de 80 bits y redondea al tipo de la variable cuando la guarda. A cuántas cifras redondea mientras tanto lo decide un ajuste, su palabra de control <F id="kahan-1997-ieee754-status" en="p. 4" />. En Linux son 64, sea cual sea el tipo. Esa unidad sigue dentro de los procesadores de hoy y con `-mfpmath=387` se le pide a GCC que la use:
 
 <Codigo ejemplo="error-numerico/extendida" archivo="extendida.c" />
 
@@ -432,7 +465,9 @@ Durante muchos años, los programas de PC calcularon con el coprocesador x87, qu
 
 <Salida ejemplo="error-numerico/extendida" paso="x87" />
 
-Con los registros de hoy, el 1 se pierde al sumarlo a cien millones. Con los del x87 cabe. El segundo resultado es mejor, y si el compilador decide guardar el valor intermedio en memoria vuelve a salir el primero.
+Con los registros de hoy, el 1 se pierde al sumarlo a cien millones. Con los del x87 cabe. El segundo resultado es mejor, y si el compilador decide guardar el valor intermedio en memoria vuelve a salir el primero. También vuelve si se cambia el ajuste. Con `-mpc32`, el programa empieza pidiendo 24 cifras, y los mismos registros pierden el 1 <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-mpc32`, p. 560 del PDF" />:
+
+<Salida ejemplo="error-numerico/extendida" paso="x87-con-24-cifras" />
 
 ### La misma cuenta en la GPU
 
@@ -446,9 +481,29 @@ Este programa calcula $x^2 - 1$ en una GPU de NVIDIA, con un solo hilo. `__globa
 
 Los dos números son los mismos que daba la CPU, con la FMA y sin ella. La GPU cumple IEEE 754 en cada operación. `nvcc` junta el producto y la suma si no se le dice que no, y GCC con `-std=c23` hace lo contrario. En la arquitectura hay otras diferencias. En una GPU de NVIDIA, cada instrucción lleva escrito su modo de redondeo, y no hay indicadores que avisen de que algo se ha desbordado <F id="17-2026-nvidia-floating-point-13-5" en="§4.5" />.
 
+### Senos que no coinciden
+
+Con la suma, el producto o la raíz, el resultado bueno es uno solo, el `float` más cercano. Encontrarlo para un seno o una exponencial cuesta mucho más. Las bibliotecas matemáticas suelen renunciar a acertar siempre y dicen cuánto se pueden equivocar, así que cada una da lo suyo <F id="17-2026-nvidia-floating-point-13-5" en="§5.1" />. Este programa calcula un seno, sin hilos ni sumas que ordenar:
+
+<Codigo ejemplo="error-numerico/seno" archivo="seno.c" />
+
+<Salida ejemplo="error-numerico/seno" paso="biblioteca" />
+
+<Salida ejemplo="error-numerico/seno" paso="compilador" />
+
+Con `-O0`, el seno lo calcula la biblioteca del sistema al ejecutar el programa. Con `-O2`, GCC ve que el dato no cambia, lo calcula él al compilar y deja escrito el resultado. El segundo es el `double` más cercano y el primero, su vecino. Entre la CPU y la GPU pasa lo mismo, porque cada una lleva su biblioteca.
+
 ### Qué hay que fijar
 
-Cambiar de compilador, de opciones o de máquina cambia qué sumas se hacen, en qué orden y cuántas veces se redondea. Si se fijan esas tres cosas, los bits salen iguales en todas partes. Tiene un coste, porque reordenar era lo que permitía ir más deprisa.
+Para que la misma cuenta dé lo mismo en todas partes hay que fijar cinco cosas:
+
+- El orden de las sumas, también cuando se reparten entre hilos.
+- Dónde se usa la FMA. Con `-ffp-contract=off` y `--fmad=false` no se usa más que donde se pida.
+- Con cuántas cifras se calcula antes de guardar, que es lo que cambiaba el x87.
+- Qué pasa con los subnormales. `-ffast-math` los quita, y `nvcc` tiene su propia opción, `--ftz`.
+- Quién calcula las funciones como `sin`, `exp` o `pow`. Tiene que ser la misma biblioteca, con la misma versión, o un código tuyo hecho de sumas y productos.
+
+Fijarlo todo tiene un coste, porque reordenar y juntar operaciones era lo que permitía ir más deprisa.
 
 ## Menos bits a propósito
 
@@ -468,7 +523,7 @@ Después de tanto esfuerzo por no perder cifras, hay programas que las tiran. Un
 
 </Comparativa>
 
-<Define id="bfloat16">bfloat16</Define> tiene el mismo exponente que un `float`, y la misma extensión, a cambio de quedarse con dos o tres cifras decimales. Se obtiene tirando la mitad de los bits de un `float`. binary16 hace el reparto contrario, con más precisión y menos extensión <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 26" />. Se nota al convertir:
+<Define id="bfloat16">bfloat16</Define> tiene el mismo exponente que un `float`, y la misma extensión, a cambio de quedarse con dos o tres cifras decimales. Se obtiene redondeando un `float` a sus 16 primeros bits. binary16 hace el reparto contrario, con más precisión y menos extensión <F id="17-2020-nvidia-ampere-a100-whitepaper" en="p. 26" />. Se nota al convertir:
 
 <Codigo ejemplo="error-numerico/formatos" archivo="formatos.c" />
 
@@ -527,7 +582,7 @@ Un tercio. Con doce vecinas basta para que el orden se note.
   </Respuesta>
 </Predice>
 
-Ninguna se sale de lo permitido, y la que más se acerca gasta la cuarta parte de su margen. Si alguna se saliera, sabríamos que una de las dos versiones tiene un error de programación, porque el redondeo solo no llega hasta ahí. Para eso sirve la cota. Una tolerancia puesta a ojo, como 0,001, deja pasar errores de verdad en las fuerzas pequeñas y protesta sin motivo en las grandes.
+Ninguna se sale de lo permitido, y la que más se acerca gasta la cuarta parte de su margen. Si alguna se saliera, sabríamos que una de las dos versiones tiene un error de programación, porque el redondeo solo no llega hasta ahí. Para eso sirve la cota. Al revés no vale, y estar dentro no demuestra que no haya errores. A dos vecinas que casi no se tocan, con $r^2 = 0{,}999$, les corresponde un empujón de $64 \cdot 0{,}001^2$ como mucho, 0,000064. Una versión que se olvidara de él pasaría la prueba en la partícula 1, que tiene permitidos 0,0000666. Una tolerancia puesta a ojo, como 0,001, deja pasar errores de verdad en las fuerzas pequeñas y protesta sin motivo en las grandes.
 
 ¿Qué quiere decir, entonces, que dos versiones son equivalentes? Puede querer decir tres cosas.
 
@@ -637,7 +692,7 @@ La FMA cambia también los sumandos. ¿Vale entonces la cota tal como está en `
 
 Hay más de una respuesta buena. Esta va de lo más estricto a lo más laxo.
 
-Primero, sin FMA y con el mismo orden de vecinas, aunque sea lento. Las dos versiones tienen que dar los mismos bits después de cien pasos. Aquí se cazan los errores de programación, porque no hay tolerancia en la que se puedan esconder.
+Primero, sin FMA y con el mismo orden de vecinas, aunque sea lento. Las dos versiones tienen que dar los mismos bits después de cien pasos. Aquí se cazan los errores de programación, también el de una vecina olvidada en el borde, porque no hay tolerancia en la que se puedan esconder.
 
 Segundo, un solo paso con el orden nuevo y todavía sin FMA. Los sumandos son los mismos, así que cada fuerza tiene que quedar dentro de $2\gamma_n \sum |f|$, con el $n$ de cada partícula.
 

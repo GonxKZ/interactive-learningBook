@@ -1,4 +1,6 @@
 ---
+import { esIdMesa } from '#dominio/compartido/identificadores.ts';
+import { alcanceDe } from '#ui/editorial/alcance.ts';
 import EnObras from '#ui/texto/EnObras.astro';
 
 interface Props {
@@ -6,10 +8,16 @@ interface Props {
   escena?: string;
 }
 const { id, escena } = Astro.props;
+// La escena «canal/libre» es de la mesa «lab02/canal», que tiene un título más concreto que el laboratorio.
+const mesa = `${id}/${escena?.split('/')[0] ?? ''}`;
+const titulo = esIdMesa(mesa) ? alcanceDe(Astro.locals)?.libro.contenido.mesas.get(mesa)?.titulo : null;
 ---
 
 <EnObras
-  frase="Aquí irá un laboratorio que todavía se está construyendo."
+  que="un laboratorio"
+  falta="Todavía se está construyendo"
+  elemento={`laboratorio:${id}`}
+  titulo={titulo}
   data-laboratorio={id}
   data-escena={escena}
 />

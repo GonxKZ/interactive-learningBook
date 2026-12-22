@@ -1,4 +1,7 @@
 ---
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   valor: string | number;
   tipo: string;
@@ -6,8 +9,13 @@ interface Props {
   editable?: boolean;
 }
 const { valor, tipo, orden, editable } = Astro.props;
+const escrito = typeof valor === 'number' ? numeroEscrito(valor) : `«${valor}»`;
 ---
 
-<figure data-tipo={tipo} data-orden={orden ?? 'little'} data-editable={editable === true}>
-  {valor}
-</figure>
+<EnObras
+  que={`el valor ${escrito} bit a bit`}
+  falta="Todavía se está dibujando"
+  data-tipo={tipo}
+  data-orden={orden ?? 'little'}
+  data-editable={editable === true}
+/>

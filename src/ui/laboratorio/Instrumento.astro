@@ -9,7 +9,9 @@ const { id, escena } = Astro.props;
 ---
 
 <EnObras
-  frase="Aquí irá un simulador que todavía se está construyendo."
+  que="un simulador"
+  falta="Todavía se está construyendo"
+  elemento={`instrumento:${id}`}
   data-instrumento={id}
   data-escena={escena}
 />

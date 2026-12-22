@@ -68,10 +68,10 @@ const ABAJO: Punto = [0, 6];
 const ALTURA = 0.9;
 const NUDO_X = 9;
 
-const PUERTA_Q: DeQuien = { pieza: 'puerta-q', aparte: [0, 5, -3], turno: 0.6 };
-const PUERTA_Q_BARRA: DeQuien = { pieza: 'puerta-q-barra', aparte: [0, 5, 3], turno: 0.6 };
-const VUELTA_DE_Q: DeQuien = { pieza: 'vuelta-de-q', aparte: [0, 14, 0], turno: 0 };
-const VUELTA_DE_Q_BARRA: DeQuien = { pieza: 'vuelta-de-q-barra', aparte: [0, 9.5, 0], turno: 0.3 };
+const PUERTA_Q: DeQuien = { pieza: 'puerta-q', aparte: [0, 3.5, -2], turno: 0.6 };
+const PUERTA_Q_BARRA: DeQuien = { pieza: 'puerta-q-barra', aparte: [0, 3.5, 2], turno: 0.6 };
+const VUELTA_DE_Q: DeQuien = { pieza: 'vuelta-de-q', aparte: [0, 8, 0], turno: 0 };
+const VUELTA_DE_Q_BARRA: DeQuien = { pieza: 'vuelta-de-q-barra', aparte: [0, 6, 0], turno: 0.3 };
 
 const alto = ([x, z]: Punto): V3 => [x, ALTURA + 0.18, z];
 
@@ -90,7 +90,7 @@ function mando(
   vale: number,
   entra: Punto,
 ): readonly Solido[] {
-  const quien: DeQuien = { pieza: id, aparte: [-5, 2, 0], turno: 1 };
+  const quien: DeQuien = { pieza: id, aparte: [-2.5, 1.5, 0], turno: 1 };
   return [
     {
       ...quien,
@@ -116,7 +116,7 @@ function mando(
 }
 
 function salida(id: 'q' | 'q-barra', rotulo: string, desde: Punto, vale: number): readonly Solido[] {
-  const quien: DeQuien = { pieza: id, aparte: [6, 0, 0], turno: 1 };
+  const quien: DeQuien = { pieza: id, aparte: [2.5, 1, 0], turno: 1 };
   const z = desde[1];
   return [
     ...cable(id, [alto(desde), alto([NUDO_X, z]), alto([15, z])], vale, quien),

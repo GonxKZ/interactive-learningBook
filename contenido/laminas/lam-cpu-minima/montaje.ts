@@ -267,7 +267,8 @@ export function cifraPorDentro({ entran, puertas }: Cifra, enMarcha: boolean): M
     return esEntrada(cual) ? entran[cual] : puertas[cual];
   };
   const alto = ([x, z]: Punto): V3 => [x, 1.1, z];
-  const sale = (cual: Cable): Punto => (esEntrada(cual) ? ENTRADAS[cual] : patas(PLANO[cual]).sale);
+  const sale = (cual: Cable): Punto =>
+    esEntrada(cual) ? [ENTRADAS[cual][0] + 1.3, ENTRADAS[cual][1]] : patas(PLANO[cual]).sale;
   return {
     metros: 0.01 * ESCALA,
     pose: { mira: [0, 0, 2], distancia: 54, grados: -14, altura: 58 },
@@ -323,7 +324,7 @@ function cables({ maquina, enMarcha }: Estado): readonly Tramo[] {
     [
       'memoria-a-instruccion',
       'memoria',
-      plano([-11.6, 1.5], [4.4, 1.5], [4.4, 7.3]),
+      plano([-14, -1.2], [-14, 1.5], [4.4, 1.5], [4.4, 7.3]),
       con(lee && mandos.instruccion),
     ],
     ['memoria-a-dato', 'memoria', plano([-11.6, -5], [-7.1, -5]), con(lee && mandos.dato)],

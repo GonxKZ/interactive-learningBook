@@ -58,10 +58,10 @@ interface Organo {
 }
 
 const ORGANOS: readonly Organo[] = [
-  { pieza: 'i', rotulo: 'I', en: [-17, -5], mide: [4, 2.2, 6], aparte: [-3, 0, 0] },
-  { pieza: 'o', rotulo: 'O', en: [-17, 5], mide: [4, 2.2, 6], aparte: [-3, 0, 0] },
-  { pieza: 'cc', rotulo: 'CC', en: [18, -5.5], mide: [6, 3, 6.5], aparte: [4, 0, -2] },
-  { pieza: 'ca', rotulo: 'CA', en: [18, 5.5], mide: [6, 3, 6.5], aparte: [4, 0, 2] },
+  { pieza: 'i', rotulo: 'I', en: [-17, -5], mide: [4, 2.2, 6], aparte: [-1, 1.5, 0] },
+  { pieza: 'o', rotulo: 'O', en: [-17, 5], mide: [4, 2.2, 6], aparte: [-1, 1.5, 0] },
+  { pieza: 'cc', rotulo: 'CC', en: [18, -5.5], mide: [6, 3, 6.5], aparte: [2.2, 0.8, -1] },
+  { pieza: 'ca', rotulo: 'CA', en: [18, 5.5], mide: [6, 3, 6.5], aparte: [2.2, 0.8, 1] },
 ];
 
 const organos: readonly Solido[] = ORGANOS.map(({ pieza, rotulo, en: [x, z], mide, aparte }) => ({
@@ -104,7 +104,7 @@ const DE_FUERA: readonly Solido[] = [
       }),
     },
     material: 'papel',
-    aparte: [-3, i * 0.9, -1],
+    aparte: [-0.5, i * 0.9, -1],
     turno: 1,
   })),
   {
@@ -115,7 +115,7 @@ const DE_FUERA: readonly Solido[] = [
     mide: [6, 1.4, 6],
     material: 'papel',
     tono: -0.15,
-    aparte: [-3, 0, 1],
+    aparte: [-0.5, 1, 1],
     turno: 1,
   },
   {
@@ -125,7 +125,7 @@ const DE_FUERA: readonly Solido[] = [
     en: [-28, 0, 5],
     mide: [1.6, 1.9, 1.6],
     material: 'aluminio',
-    aparte: [-3, 0, 1],
+    aparte: [-0.5, 1, 1],
     turno: 1,
   },
 ];

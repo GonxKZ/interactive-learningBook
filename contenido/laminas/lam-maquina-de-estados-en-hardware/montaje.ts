@@ -132,7 +132,7 @@ const FIJOS: readonly Solido[] = [
 ];
 
 function camara(id: 'sube' | 'baja', z: number, vale: 0 | 1): readonly Solido[] {
-  const quien: DeQuien = { pieza: id, aparte: [-4, 0, 0], turno: 1 };
+  const quien: DeQuien = { pieza: id, aparte: [-0.8, 2.5, 0], turno: 1 };
   return [
     {
       ...quien,
@@ -265,7 +265,7 @@ function deUnaCifra(
 export function montaje(estado: Estado): Montaje {
   const { ahora, flanco } = estado;
   const vista = sePuedeLeer(estado);
-  const deLaBarrera = { pieza: 'barrera', aparte: [4, 0, 2], turno: 1 } as const;
+  const deLaBarrera = { pieza: 'barrera', aparte: [0, 2.5, 1], turno: 1 } as const;
   return {
     metros: 0.004,
     pose: { mira: [0, 1, 0], distancia: 72, grados: -22, altura: 46 },
@@ -296,8 +296,10 @@ export function montaje(estado: Estado): Montaje {
         material: 'plastico',
         tono: -0.3,
         luz: vista.completo,
-        impresos: [{ texto: 'COMPLETO', en: [0, 0], cuerpo: 1.15, tinta: 'claro' }],
-        aparte: [4, 0, -2],
+        impresos: [
+          { texto: 'COMPLETO', en: [0, 0], cuerpo: 1.15, tinta: vista.completo > 0.5 ? 'tinta' : 'claro' },
+        ],
+        aparte: [1, 2.5, -1],
         turno: 1,
       },
       ...cable('completo-a-barrera', [alto([20, -4.3]), alto([20, 3.6])], vista.completo, {

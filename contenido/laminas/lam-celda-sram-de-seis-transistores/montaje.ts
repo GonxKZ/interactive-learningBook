@@ -48,11 +48,11 @@ const PALABRA = 12;
 
 /** Cuánto y cuándo se aparta cada capa: la de arriba sale primero y sube más. */
 const CAPA = {
-  palabra: { aparte: [0, 21, 0], turno: 0 },
-  bit: { aparte: [0, 15, 0], turno: 0.25 },
-  alimentacion: { aparte: [0, 11.5, 0], turno: 0.4 },
-  cruces: { aparte: [0, 8, 0], turno: 0.6 },
-  puertas: { aparte: [0, 4, 0], turno: 0.8 },
+  palabra: { aparte: [0, 11, 0], turno: 0 },
+  bit: { aparte: [0, 8.5, 0], turno: 0.25 },
+  alimentacion: { aparte: [0, 6.4, 0], turno: 0.4 },
+  cruces: { aparte: [0, 4.4, 0], turno: 0.6 },
+  puertas: { aparte: [0, 2.2, 0], turno: 0.8 },
 } as const satisfies Readonly<Record<string, Pick<Solido, 'aparte' | 'turno'>>>;
 
 type Caja = Extract<Solido, { readonly forma: 'caja' | 'cilindro' | 'esfera' }>;
@@ -121,7 +121,7 @@ function transistor(cual: Transistor, estado: Estado): readonly Solido[] {
         luz: cual.puerta(estado),
         ...CAPA.puertas,
       }),
-      impresos: [{ texto: id.toUpperCase(), en: [0, 0], cuerpo: 1.3, tinta: 'claro', letra: 'codigo' }],
+      impresos: [{ texto: id.toUpperCase(), en: [0, 0], cuerpo: 1.3, letra: 'codigo' }],
     },
   ];
 }
@@ -287,7 +287,7 @@ export function montaje(estado: Estado): Montaje {
   } as const;
   return {
     metros: 1e-8,
-    pose: { mira: [0, 3, 0], distancia: 74, grados: -32, altura: 38 },
+    pose: { mira: [0, 5.5, 0], distancia: 94, grados: -32, altura: 38 },
     solidos: [
       ...FIJOS,
       ...TIRAS,

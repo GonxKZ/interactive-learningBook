@@ -56,17 +56,26 @@ export type SucesoDeBancos =
       readonly entregas: readonly Entrega[];
       readonly esperan: number;
     }
-  | { readonly tipo: 'servida'; readonly pasadas: number }
+  /** `bancos` son los que han tenido que entregar en todas las pasadas. */
+  | { readonly tipo: 'servida'; readonly pasadas: number; readonly bancos: readonly number[] }
   | { readonly tipo: 'nada-que-servir' }
-  /** `cambiados` son los carriles que piden otra palabra que antes. */
+  /** `cambiados` son los carriles que piden otra palabra, y `servidos`, los que ya tenían la suya. */
   | {
       readonly tipo: 'nuevas-direcciones';
-      readonly origen: Origen;
+      readonly origen: Patron | { readonly tipo: 'azar' };
       readonly cambiados: readonly number[];
+      readonly servidos: readonly number[];
     }
-  | { readonly tipo: 'pintado'; readonly carril: number; readonly palabra: number }
+  | {
+      readonly tipo: 'pintado';
+      readonly carril: number;
+      readonly palabra: number;
+      readonly servidos: readonly number[];
+    }
+  | { readonly tipo: 'ya-lo-piden' }
   | { readonly tipo: 'ya-la-pedia'; readonly carril: number; readonly palabra: number }
   | { readonly tipo: 'sin-filas' }
+  | { readonly tipo: 'ya-repartida' }
   | { readonly tipo: 'rechazado'; readonly motivo: string };
 
 export type MotorDeBancos = Motor<ConfiguracionDeBancos, EstadoDeBancos, AccionDeBancos, SucesoDeBancos>;
@@ -83,6 +92,16 @@ const idPalabra = (palabra: number): IdPieza => `banco-${bancoDe(palabra)}/palab
 
 const pasadasDe = (estado: EstadoDeBancos) => repartir(estado.palabras);
 
+/** Los carriles que ya tienen su palabra. */
+const servidosDe = ({ recibida }: EstadoDeBancos): readonly number[] =>
+  recibida.flatMap((pasada, carril) => (pasada === null ? [] : [carril]));
+
+/** Dos patrones son el mismo si tienen los mismos campos con los mismos valores. */
+function esElMismo(patron: Patron, origen: Origen): boolean {
+  const suyo = new Map<string, unknown>(Object.entries(origen));
+  return Object.entries(patron).every(([campo, valor]) => suyo.get(campo) === valor);
+}
+
 /** Una petición nueva con estas palabras: nadie servido, y el reloj donde estaba. */
 const pedir = (estado: EstadoDeBancos, origen: Origen, palabras: readonly number[]): EstadoDeBancos => ({
   ...estado,
@@ -95,7 +114,7 @@ const pedir = (estado: EstadoDeBancos, origen: Origen, palabras: readonly number
 /** Todos los carriles cambian de petición a la vez. */
 const cambiar = (
   estado: EstadoDeBancos,
-  origen: Origen,
+  origen: Patron | { readonly tipo: 'azar' },
   palabras: readonly number[],
 ): Transicion<EstadoDeBancos, SucesoDeBancos> => ({
   estado: pedir(estado, origen, palabras),
@@ -104,6 +123,7 @@ const cambiar = (
       tipo: 'nuevas-direcciones',
       origen,
       cambiados: palabras.flatMap((palabra, carril) => (palabra === estado.palabras[carril] ? [] : [carril])),
+      servidos: servidosDe(estado),
     },
   ],
 });
@@ -118,7 +138,10 @@ function servirUna(estado: EstadoDeBancos): Transicion<EstadoDeBancos, SucesoDeB
   const esperan = recibida.filter((pasada) => pasada === null).length;
   const siguiente = { ...estado, recibida, servidas: numero, pasadas: estado.pasadas + 1 };
   const sucesos: SucesoDeBancos[] = [{ tipo: 'pasada', numero, entregas, esperan }];
-  if (numero === pasadas.length) sucesos.push({ tipo: 'servida', pasadas: numero });
+  // La última pasada solo la llenan los bancos que han tenido que entregar en todas.
+  if (numero === pasadas.length) {
+    sucesos.push({ tipo: 'servida', pasadas: numero, bancos: entregas.map(({ banco }) => banco) });
+  }
   return { estado: siguiente, sucesos };
 }
 
@@ -138,10 +161,12 @@ function reducir(estado: EstadoDeBancos, accion: AccionDeBancos): Transicion<Est
     case 'elegir': {
       const motivo = rechazo(accion.patron);
       if (motivo !== null) return { estado, sucesos: [{ tipo: 'rechazado', motivo }] };
+      if (esElMismo(accion.patron, estado.origen)) return { estado, sucesos: [{ tipo: 'ya-lo-piden' }] };
       return cambiar(estado, accion.patron, palabrasDe(accion.patron));
     }
     case 'rellenar': {
       const { origen } = estado;
+      if (origen.tipo === 'columna-barajada') return { estado, sucesos: [{ tipo: 'ya-repartida' }] };
       if (origen.tipo !== 'columna' && origen.tipo !== 'bits-al-reves') {
         return { estado, sucesos: [{ tipo: 'sin-filas' }] };
       }
@@ -166,7 +191,7 @@ function reducir(estado: EstadoDeBancos, accion: AccionDeBancos): Transicion<Est
       const palabras = estado.palabras.map((antes, otro) => (otro === carril ? palabra : antes));
       return {
         estado: pedir(estado, { tipo: 'a-mano' }, palabras),
-        sucesos: [{ tipo: 'pintado', carril, palabra }],
+        sucesos: [{ tipo: 'pintado', carril, palabra, servidos: servidosDe(estado) }],
       };
     }
     case 'sortear': {
@@ -176,7 +201,7 @@ function reducir(estado: EstadoDeBancos, accion: AccionDeBancos): Transicion<Est
   }
 }
 
-function contarOrigen(origen: Origen): string {
+function contarOrigen(origen: Patron | { readonly tipo: 'azar' }): string {
   switch (origen.tipo) {
     case 'paso': {
       if (origen.paso === 0) return `Ahora los 32 carriles piden la palabra ${origen.inicio}.`;
@@ -196,8 +221,6 @@ function contarOrigen(origen: Origen): string {
     }
     case 'azar':
       return `Ahora cada carril pide una palabra al azar entre la 0 y la ${RANGO_AL_AZAR - 1}.`;
-    case 'a-mano':
-      return 'Ahora cada carril pide la palabra que se le ha puesto a mano.';
   }
 }
 
@@ -218,6 +241,23 @@ function contarPasada(numero: number, entregas: readonly Entrega[], esperan: num
   return `${texto} ${esperan === 1 ? 'Queda 1 carril esperando' : `Quedan ${esperan} carriles esperando`} turno.`;
 }
 
+function contarServida(pasadas: number, bancos: readonly number[]): string {
+  const texto = `La petición queda servida en ${plural(pasadas, 'pasada', 'pasadas')}.`;
+  if (pasadas === 1) return texto;
+  return bancos.length === 1
+    ? `${texto} El banco ${bancos.join()} tenía ${pasadas} palabras distintas que entregar.`
+    : `${texto} ${bancos.length} bancos tenían ${pasadas} palabras distintas cada uno.`;
+}
+
+/** Cambiar una petición a medias tira lo que ya se había servido, y hay que contarlo. */
+const alEmpezarDeCero = (servidos: readonly number[]): string =>
+  servidos.length === 0 ? '' : ' Es otra petición y empieza de cero: los 32 carriles esperan su palabra.';
+
+const piezasDeCero = (suyas: readonly IdPieza[], servidos: readonly number[]): readonly IdPieza[] =>
+  servidos.length === 0
+    ? suyas
+    : [...new Set([...suyas, ...servidos.map((carril) => `carril-${carril}`), 'pasadas'])];
+
 function narrar(suceso: SucesoDeBancos): Narracion {
   switch (suceso.tipo) {
     case 'pasada':
@@ -232,32 +272,34 @@ function narrar(suceso: SucesoDeBancos): Narracion {
           ]),
         ],
       };
-    case 'servida': {
-      const texto = `La petición queda servida en ${plural(suceso.pasadas, 'pasada', 'pasadas')}.`;
-      return {
-        texto:
-          suceso.pasadas === 1
-            ? texto
-            : `${texto} El banco más pedido tenía ${suceso.pasadas} palabras distintas.`,
-        piezas: ['peticion'],
-      };
-    }
+    case 'servida':
+      return { texto: contarServida(suceso.pasadas, suceso.bancos), piezas: ['peticion'] };
     case 'nada-que-servir':
       return {
         texto: 'Todos los carriles tienen ya su palabra y no queda nada que servir.',
       };
     case 'nuevas-direcciones':
       return {
-        texto: contarOrigen(suceso.origen),
-        piezas: suceso.cambiados.map((carril) => `carril-${carril}`),
+        texto: `${contarOrigen(suceso.origen)}${alEmpezarDeCero(suceso.servidos)}`,
+        piezas: piezasDeCero(
+          suceso.cambiados.map((carril) => `carril-${carril}`),
+          suceso.servidos,
+        ),
       };
     case 'pintado':
       return {
-        texto: `El carril ${suceso.carril} pide ahora la palabra ${suceso.palabra}, que está en el banco ${bancoDe(suceso.palabra)}.`,
-        piezas: [`carril-${suceso.carril}`, idPalabra(suceso.palabra)],
+        texto: `El carril ${suceso.carril} pide ahora la palabra ${suceso.palabra}, que está en el banco ${bancoDe(suceso.palabra)}.${alEmpezarDeCero(suceso.servidos)}`,
+        piezas: piezasDeCero([`carril-${suceso.carril}`, idPalabra(suceso.palabra)], suceso.servidos),
       };
     case 'ya-la-pedia':
       return { texto: `El carril ${suceso.carril} ya pide la palabra ${suceso.palabra}.` };
+    case 'ya-lo-piden':
+      return { texto: 'Los carriles ya piden justo eso.' };
+    case 'ya-repartida':
+      return {
+        texto:
+          'Esta matriz ya reparte la columna por los 32 bancos al barajar sus filas, y no necesita relleno.',
+      };
     case 'sin-filas':
       return { texto: 'Este patrón no tiene filas, así que no hay dónde poner relleno.' };
     case 'rechazado':
@@ -278,6 +320,16 @@ function describirPatron(patron: Patron): string {
   }
 }
 
+function describirRelleno(relleno: number, origen: Origen): string {
+  if (origen.tipo === 'columna') {
+    return `Cada fila pasa a llevar ${plural(relleno, 'palabra', 'palabras')} de relleno`;
+  }
+  if (origen.tipo !== 'bits-al-reves') return 'El relleno no cambia nada en esta petición';
+  return relleno === 0
+    ? 'Los datos pasan a ir seguidos, sin palabras libres'
+    : `Detrás de cada 32 datos queda ${plural(relleno, 'palabra libre', 'palabras libres')}`;
+}
+
 function describir(accion: AccionDeBancos, estado: EstadoDeBancos): string {
   switch (accion.tipo) {
     case 'servir':
@@ -289,7 +341,7 @@ function describir(accion: AccionDeBancos, estado: EstadoDeBancos): string {
     case 'elegir':
       return describirPatron(accion.patron);
     case 'rellenar':
-      return `Cada fila pasa a llevar ${plural(accion.relleno, 'palabra', 'palabras')} de relleno`;
+      return describirRelleno(accion.relleno, estado.origen);
     case 'pintar':
       return `El carril ${accion.carril} pasa a pedir la palabra ${accion.palabra}`;
     case 'sortear':
@@ -333,6 +385,8 @@ function examinarCarril(estado: EstadoDeBancos, carril: number): PiezaViva | nul
   const cola = colas(estado).get(banco) ?? [];
   const turno = cola.findIndex((pedida) => pedida.palabra === palabra);
   const antes = cola[turno - 1];
+  // El banco entrega una por pasada y en orden, así que estas son las que le faltan antes de la suya.
+  const pendientes = turno - estado.servidas;
   const relaciones: RelacionViva[] = [
     {
       tipo: 'necesita',
@@ -340,14 +394,13 @@ function examinarCarril(estado: EstadoDeBancos, carril: number): PiezaViva | nul
       explicacion: 'Es la palabra que pide en esta instrucción.',
     },
   ];
-  if (recibida === null && antes !== undefined && antes.pasada > estado.servidas) {
+  if (antes !== undefined && pendientes > 0) {
     relaciones.push({
       tipo: 'espera',
       hacia: idPalabra(antes.palabra),
       explicacion: `El banco ${banco} entrega antes esa palabra, porque solo da una por pasada.`,
     });
   }
-  const pendientes = cola.slice(0, turno).filter(({ pasada }) => pasada > estado.servidas).length;
   let explicacion: string;
   if (recibida !== null) explicacion = `Ya tiene su palabra: le llegó en la pasada ${recibida}.`;
   else if (pendientes === 0) explicacion = 'Su palabra sale en la próxima pasada.';
@@ -378,11 +431,15 @@ function examinarBanco(estado: EstadoDeBancos, banco: number): PiezaViva {
   else {
     explicacion = `Le piden ${cola.length} palabras distintas y solo entrega una por pasada, así que necesita ${cola.length} pasadas.`;
   }
+  let valor = `${entregadas} de ${cola.length} palabras entregadas`;
+  if (cola.length === 0) valor = 'Nadie le pide nada';
+  else if (cola.length === 1)
+    valor = entregadas === 1 ? 'Su palabra ya ha salido' : 'Tiene 1 palabra que entregar';
   return {
     id: `banco-${banco}`,
     padre: 'memoria-compartida',
     nombre: `Banco ${banco}`,
-    valor: cola.length === 0 ? 'Nadie le pide nada' : `${entregadas} de ${cola.length} palabras entregadas`,
+    valor,
     explicacion,
     categoria: 'implementacion',
     partes: cola.map(({ palabra }) => idPalabra(palabra)),
@@ -449,16 +506,16 @@ function examinarPasada(estado: EstadoDeBancos, numero: number): PiezaViva | nul
   };
 }
 
-const servidos = (estado: EstadoDeBancos): number =>
-  estado.recibida.filter((pasada) => pasada !== null).length;
+const servidos = (estado: EstadoDeBancos): number => servidosDe(estado).length;
 
 function examinarPeticion(estado: EstadoDeBancos): PiezaViva {
   const terminada = estado.servidas === pasadasDe(estado).length;
   const ciclos: Cifra = {
-    nombre: 'Ciclos en la RTX 4070',
+    nombre: 'Ciclos que ocupa la memoria',
     valor: String(Math.max(estado.servidas, 2)),
-    categoria: 'observacion',
-    matiz: 'medido: la mayor de las pasadas y 2, por cada carga de un warp',
+    categoria: 'implementacion',
+    matiz:
+      'calculado con la regla que salió al medir una RTX 4070 Laptop con 16 warps que repiten la misma carga',
   };
   return {
     id: 'peticion',
@@ -480,8 +537,6 @@ function examinarPeticion(estado: EstadoDeBancos): PiezaViva {
     relaciones: [{ tipo: 'describe', hacia: 'warp', explicacion: 'Dice qué palabra pide cada carril.' }],
   };
 }
-
-const NUMERO = /^(0|[1-9]\d*)$/u;
 
 function examinar(estado: EstadoDeBancos, id: IdPieza): PiezaViva | null {
   switch (id) {
@@ -526,19 +581,16 @@ function examinar(estado: EstadoDeBancos, id: IdPieza): PiezaViva | null {
 
 /** Un carril, un banco, una palabra de un banco o una pasada: `carril-3`, `banco-0/palabra-32`. */
 function examinarParte(estado: EstadoDeBancos, id: IdPieza): PiezaViva | null {
-  const [cabeza = '', cola] = id.split('/');
-  const [clase, numero = ''] = cabeza.split(/-(?=\d+$)/u);
-  if (!NUMERO.test(numero)) return null;
+  const partes = /^(carril|banco|pasada)-(0|[1-9]\d*)(?:\/palabra-(0|[1-9]\d*))?$/u.exec(id);
+  if (partes === null) return null;
+  const [, clase, numero, palabra] = partes;
   const valor = Number(numero);
-  if (cola !== undefined) {
-    const palabra = /^palabra-(0|[1-9]\d*)$/u.exec(cola)?.[1];
-    if (clase !== 'banco' || palabra === undefined || valor >= BANCOS) return null;
-    return bancoDe(Number(palabra)) === valor ? examinarPalabra(estado, valor, Number(palabra)) : null;
+  if (palabra !== undefined) {
+    return clase === 'banco' ? examinarPalabra(estado, valor, Number(palabra)) : null;
   }
   if (clase === 'carril') return examinarCarril(estado, valor);
   if (clase === 'banco') return valor < BANCOS ? examinarBanco(estado, valor) : null;
-  if (clase === 'pasada') return examinarPasada(estado, valor);
-  return null;
+  return examinarPasada(estado, valor);
 }
 
 /** Para cada pasada servida, los carriles que recibieron algo en ella. */
@@ -560,7 +612,10 @@ export const motorDeBancos: MotorDeBancos = {
   reducir,
   siguiente: (estado) => (estado.servidas < pasadasDe(estado).length ? { tipo: 'servir' } : null),
   describir,
-  reloj: { momento: ({ pasadas }) => pasadas, describir: (pasadas) => plural(pasadas, 'pasada', 'pasadas') },
+  reloj: {
+    momento: ({ pasadas }) => pasadas,
+    describir: (pasadas) => `${plural(pasadas, 'pasada', 'pasadas')} en total`,
+  },
   narrar,
   piezas: () => ['peticion', 'warp', 'memoria-compartida', 'pasadas'],
   examinar,
@@ -590,7 +645,7 @@ export const motorDeBancos: MotorDeBancos = {
       seCumple: (estado) => porPasada(estado).every((carriles) => carriles.length > 0),
     },
     {
-      nombre: 'hacen falta tantas pasadas como palabras distintas pide el banco más pedido',
+      nombre: 'hacen falta tantas pasadas como palabras distintas entrega el banco que más tiene',
       seCumple: (estado) => {
         const necesarias = pasadasDe(estado).length;
         return (

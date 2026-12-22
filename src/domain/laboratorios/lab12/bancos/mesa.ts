@@ -95,13 +95,13 @@ const unaColumnaDeMas: EscenaDeBancos = {
       return pasadas(con1) === 1 ? 2 : 1;
     },
     explicacion: ([sin, con1]) =>
-      `Sin relleno, cada fila mide 32 palabras y todas empiezan en el banco 0, así que la columna entera cae en él: ${enPasadas(pasadas(sin))}. Con una palabra más por fila, cada fila empieza un banco más allá y la columna se reparte por los 32 bancos: ${enPasadas(pasadas(con1))}.`,
+      `Sin relleno, cada fila mide 32 palabras y todas empiezan en el banco 0, así que la columna entera cae en él: ${enPasadas(pasadas(sin))}. Con una palabra más por fila, cada fila empieza un banco más allá y la columna se reparte por los 32 bancos: ${enPasadas(pasadas(con1))}. El precio son 32 palabras que no guardan nada, 128 bytes más en una matriz de 4096.`,
   },
 };
 
 const sinGastarMemoria: EscenaDeBancos = {
   id: 'sin-gastar-memoria',
-  titulo: 'La misma cura sin gastar memoria',
+  titulo: 'Barajar las filas',
   invitacion:
     'La matriz vuelve a medir 32×32, sin relleno, pero cada fila f guarda su columna c en el sitio c XOR f. Los carriles leen la columna 0.',
   configuracion: con({ tipo: 'columna-barajada', columna: 0 }),
@@ -123,19 +123,19 @@ const sinGastarMemoria: EscenaDeBancos = {
 
 const elPasoQueLoEstropea: EscenaDeBancos = {
   id: 'el-paso-que-lo-estropea',
-  titulo: 'El paso que lo estropea',
-  invitacion: 'El carril k pide la palabra 2·k. En la otra historia pide la 3·k, más separadas todavía.',
-  configuracion: con({ tipo: 'paso', paso: 2, inicio: 0 }),
-  comparar: { rotulos: ['Paso 2', 'Paso 3'], configuracion: con({ tipo: 'paso', paso: 3, inicio: 0 }) },
+  titulo: 'Dos pasos parecidos',
+  invitacion: 'El carril k pide la palabra 4·k. En la otra historia pide la 3·k, un poco más juntas.',
+  configuracion: con({ tipo: 'paso', paso: 4, inicio: 0 }),
+  comparar: { rotulos: ['Paso 4', 'Paso 3'], configuracion: con({ tipo: 'paso', paso: 3, inicio: 0 }) },
   horizonte: 40,
-  fotogramas: [0, 1, 2],
+  fotogramas: [0, 1, 4],
   prediccion: {
     pregunta: '¿Qué paso necesita más pasadas?',
-    opciones: ['El paso 2', 'El paso 3', 'Los dos igual'],
+    opciones: ['El paso 4', 'El paso 3', 'Los dos igual'],
     segun: 'las-dos-historias',
-    correcta: ([dos, tres]) => cualMas(pasadas(dos), pasadas(tres)),
-    explicacion: ([dos, tres]) =>
-      `Con paso 2, los carriles k y k + 16 caen en el mismo banco y hacen falta ${enPasadas(pasadas(dos))}. Con paso 3 basta con ${enPasadas(pasadas(tres))}: 3 y 32 no tienen ningún divisor común, así que los 32 carriles caen en 32 bancos distintos. El número de pasadas lo decide el máximo común divisor del paso y 32.`,
+    correcta: ([cuatro, tres]) => cualMas(pasadas(cuatro), pasadas(tres)),
+    explicacion: ([cuatro, tres]) =>
+      `Con paso 4, los carriles k, k + 8, k + 16 y k + 24 caen en el mismo banco y hacen falta ${enPasadas(pasadas(cuatro))}. Con paso 3 basta con ${enPasadas(pasadas(tres))}: 3 y 32 no tienen más divisor común que el 1, así que los 32 carriles caen en 32 bancos distintos. Si el paso no es 0, las pasadas son el máximo común divisor del paso y 32. Con paso 0 todos piden la misma palabra, y sale en una.`,
   },
 };
 
@@ -179,20 +179,22 @@ export const mesaDeBancos: Mesa<ConfiguracionDeBancos, EstadoDeBancos, AccionDeB
       'Los 32 carriles de un warp piden a la vez palabras de la memoria compartida, que está repartida en 32 bancos y cada banco entrega una palabra por pasada.',
     representa: [
       'La palabra n de 4 bytes está en el banco n mod 32, y cada banco entrega una palabra por ciclo, como en las GPU de NVIDIA desde la capacidad de cómputo 5.0.',
-      'Si varios carriles piden palabras distintas del mismo banco, la carga se parte en tantas pasadas como palabras distintas tiene el banco más pedido. Si piden la misma palabra, una sola lectura llega a todos.',
-      'En la RTX 4070 de la máquina del libro, cada carga de un warp tarda tantos ciclos como pasadas dice el modelo, con un mínimo de 2: así salió en los 3269 patrones medidos.',
+      'Si varios carriles piden palabras distintas del mismo banco, la carga se parte en pasadas: tantas como palabras distintas tiene que entregar el banco con más. Si piden la misma palabra, una sola lectura llega a todos.',
+      'En la RTX 4070 Laptop de la máquina del libro, con 16 warps que repiten la misma carga, cada una ocupa la memoria tantos ciclos como pasadas dice el modelo, con un mínimo de 2. Así salió en los 3177 patrones distintos que se midieron.',
     ],
     omite: [
-      'La RTX 4070 no atiende más de una carga de un warp cada 2 ciclos aunque no haya conflictos, así que allí una pasada y dos cuestan lo mismo.',
-      'Solo hay cargas de 4 bytes. Con 8 y 16 bytes por carril, la RTX 4070 se comporta como si partiera el warp en mitades o en cuartos, y la carga sin conflictos tarda 2 y 4 ciclos.',
+      'La RTX 4070 Laptop admite como mucho una carga cada 2 ciclos, probablemente porque cada SM tiene 16 unidades de carga para los 32 carriles. Si todas las cargas son de una pasada, a los bancos les sobra la mitad del tiempo. Si hay otras más largas, ese hueco se aprovecha: una de una pasada y otra de tres tardan 4 ciclos entre las dos.',
+      'Solo hay cargas de 4 bytes. Con 8 y 16 bytes por carril, la carga sin conflictos tarda 2 y 4 ciclos en la RTX 4070 Laptop, y mueve el doble de bytes por ciclo que una de 4. Si los 32 carriles leen el mismo elemento de 16 bytes, tarda 2 en vez de 4, y no hemos encontrado una regla que cubra todos los casos.',
       'Las escrituras: si varios carriles escriben en la misma palabra, solo uno lo consigue, y la guía no dice cuál.',
       'El orden en que un banco atiende a sus palabras no está documentado: aquí va primero la del carril más bajo.',
-      'Los carriles inactivos, los otros warps que piden a la vez y el tiempo que tarda en llegar el dato.',
+      'Con menos warps, los ciclos son otros. Uno solo que repite la misma carga necesita 2 ciclos por pasada, y nunca menos de 4,5. Si además espera cada dato antes de pedir el siguiente, tarda unos 29 ciclos con una pasada, y 2 más por cada pasada de más.',
+      'Los carriles inactivos y los otros warps que piden a la vez.',
     ],
     fuentes: [
       { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§2.3.4.2, p. 81-82' },
       { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: 'p. 87-88, la matriz traspuesta' },
       { recurso: '17-2026-nvidia-cuda-best-practices-13-5', lugar: 'p. 51' },
+      { recurso: '17-2022-nvidia-ada-lovelace-whitepaper', lugar: 'p. 10, las unidades de carga' },
       { recurso: '17-2013-harris-shared-memory', lugar: '«Shared memory bank conflicts»' },
       { recurso: '17-2022-mao-shared-memory-banks', lugar: '«Memory Bank Conflicts»' },
     ],

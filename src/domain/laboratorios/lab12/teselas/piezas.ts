@@ -18,7 +18,7 @@ import { claveDe } from './montaje.ts';
 import type { Acabado, Montaje, Tarjeta } from './montaje.ts';
 import { buclesDe, flopDe, porDondeVa, vueltasDe } from './programa.ts';
 import type { Bucle } from './programa.ts';
-import { QUE_RECORRE, enLetras, idDeMatriz, laQuieta, titulo, variable, viajesDe } from './textos.ts';
+import { QUE_RECORRE, enLetras, entero, idDeMatriz, laQuieta, titulo, variable, viajesDe } from './textos.ts';
 import { matricesDe } from './toques.ts';
 import type { Matriz } from './toques.ts';
 import { MATRICES, cuantos, numeroDe } from './viajes.ts';
@@ -41,7 +41,6 @@ const cifra = (nombre: string, valor: string, matiz?: string): Cifra => ({
   categoria: 'observacion',
   ...(matiz === undefined ? {} : { matiz }),
 });
-const entero = (valor: number): string => decimal(valor, 0);
 
 const seGuarda = ({ programa }: Montaje): boolean =>
   programa.que === 'producto' || programa.manera === 'guardada';
@@ -480,15 +479,18 @@ export function examinar(vista: Vista, id: IdPieza, tarjeta: Tarjeta): PiezaViva
 
 /** Las piezas que llevan en el nombre cuál son: un bucle, un mando, una matriz, un trozo suyo o un programa acabado. */
 function unaDeVarias(vista: Vista, id: IdPieza, tarjeta: Tarjeta): PiezaViva | null {
+  // Los trozos van primero porque son casi todas.
+  const deMatriz = /^matriz-([a-z])(?:\/(\d+)-(\d+))?$/u.exec(id);
+  if (deMatriz !== null) {
+    const [, letra, fila, columna] = deMatriz;
+    const matriz = MATRICES.find((una) => una.toLowerCase() === letra);
+    if (matriz === undefined) return null;
+    return fila === undefined
+      ? unaMatriz(vista, matriz)
+      : unTrozo(vista, matriz, Number(fila), Number(columna));
+  }
   const bucle = /^bucle-(\d+)$/u.exec(id);
   if (bucle !== null) return elBucle(vista, Number(bucle[1]));
   const mando = [...mandosDe(vista), ...DE_LA_MESA].find((uno) => `mando-${uno}` === id);
-  if (mando !== undefined) return elMando(vista, mando);
-  const deMatriz = /^matriz-([a-z])(?:\/(\d+)-(\d+))?$/u.exec(id);
-  const matriz = MATRICES.find((una) => una.toLowerCase() === deMatriz?.[1]);
-  if (deMatriz === null || matriz === undefined) return unAcabado(vista, id, tarjeta);
-  const [, , fila, columna] = deMatriz;
-  return fila === undefined
-    ? unaMatriz(vista, matriz)
-    : unTrozo(vista, matriz, Number(fila), Number(columna));
+  return mando === undefined ? unAcabado(vista, id, tarjeta) : elMando(vista, mando);
 }

@@ -1,7 +1,8 @@
 /** Lo que se lee en cada paso, de principio a fin, en montajes pequeños que se pueden seguir a mano. */
 import { describe, expect, it } from 'vitest';
+import { decimal } from '../comun/cifras.ts';
 import { HASTA_EL_FINAL, atender, avanzar, cambiar, hacer, multiplicar } from './_pruebas/historia.ts';
-import { enLista } from './textos.ts';
+import { enLista, entero } from './textos.ts';
 
 describe('lo que se cuenta', () => {
   it('una cuenta detrás de otra, sin trocear', () => {
@@ -247,4 +248,9 @@ it('una lista se lee como en una frase', () => {
     'A, B y C',
     '`k` e `i`',
   ]);
+});
+
+it('un entero se escribe como en el resto del libro, tenga las cifras que tenga', () => {
+  for (const valor of [0, 7, 9999, 10_000, 65_536, 2.4, -3]) expect(entero(valor)).toBe(decimal(valor, 0));
+  expect([9999, 10_000].map(entero)).toEqual(['9999', '10\u202F000']);
 });

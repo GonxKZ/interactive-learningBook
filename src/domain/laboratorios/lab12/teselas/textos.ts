@@ -33,7 +33,12 @@ export type SucesoDeTeselas =
 
 export const idDeMatriz = (matriz: Matriz): string => `matriz-${matriz.toLowerCase()}`;
 
-const entero = (valor: number): string => decimal(valor, 0);
+/**
+ * Un entero escrito como en el resto del libro. Hasta cuatro cifras no lleva espacios y basta con `String`, que es
+ * mucho más rápido: en cada paso se escriben cientos.
+ */
+export const entero = (valor: number): string =>
+  Number.isInteger(valor) && valor >= 0 && valor < 10_000 ? String(valor) : decimal(valor, 0);
 
 const contar = (cuantas: number, una: string, varias: string): string =>
   `${entero(cuantas)} ${cuantas === 1 ? una : varias}`;

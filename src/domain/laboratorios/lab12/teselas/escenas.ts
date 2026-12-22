@@ -1,13 +1,13 @@
 /** Las escenas de la mesa `teselas`. Las respuestas y las cifras salen de los viajes que se han contado. */
 import type { Escenario, Final } from '#dominio/laboratorios/nucleo/motor.ts';
-import { bytes, decimal } from '../comun/cifras.ts';
+import { bytes } from '../comun/cifras.ts';
 import { diferencia } from './atencion.ts';
 import { minimoDeTraidos } from './cota.ts';
 import type { AccionDeTeselas, Acabado, Cambio } from './montaje.ts';
 import type { ConfiguracionDeTeselas, EstadoDeTeselas } from './motor.ts';
 import { paraQuedarseQuieta } from './programa.ts';
 import type { Atencion, Producto } from './programa.ts';
-import { viajesDe } from './textos.ts';
+import { entero, viajesDe } from './textos.ts';
 import { MATRICES } from './viajes.ts';
 import type { Matriz } from './toques.ts';
 
@@ -26,7 +26,6 @@ const ATENCION: Atencion = {
 const avanzar = (bucle: number): AccionDeTeselas => ({ tipo: 'avanzar', bucle });
 const HASTA_EL_FINAL = avanzar(-1);
 const cambiar = (cambio: Cambio): AccionDeTeselas => ({ tipo: 'cambiar', cambio });
-const entero = (valor: number): string => decimal(valor, 0);
 
 /** El último programa acabado que cumple una condición. */
 function visto({ estado }: Acabada, cual: (acabado: Acabado) => boolean): Acabado {

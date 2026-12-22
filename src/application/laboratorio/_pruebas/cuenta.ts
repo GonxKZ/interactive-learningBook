@@ -189,7 +189,7 @@ export const mesaDeCuenta: MesaDeCuenta = {
     resumen: 'Unos hilos suman uno a la misma cuenta, cada uno cuando le toca.',
     representa: ['El orden en que avanzan los hilos lo decide quien mira.'],
     omite: ['Las sumas no se interrumpen nunca, así que no hay carreras.'],
-    fuentes: [{ recurso: 'ostep', lugar: 'cap. 26' }],
+    fuentes: [{ recurso: '03-libro-2023-ostep-26-threads-intro', lugar: '§26.3 y §26.4' }],
   },
   motor: motorDeCuenta,
   escenarios: [dosHilos, conVentaja, masHilos, libre],

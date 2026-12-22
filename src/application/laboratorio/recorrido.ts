@@ -247,7 +247,7 @@ export function recorrerEscena<Configuracion, Estado, Accion, Suceso>(
   /** Todo lo que se puede comprobar de un estado y de lo que sale de él. */
   const mirarEntero = (nodo: NodoSuyo, turno: number, alSeguir: (siguiente: NodoSuyo) => void): boolean => {
     const { estado } = nodo;
-    revisor.revisarEstado(sitio(nodo), estado, exigencias);
+    revisor.revisarEstadoNuevo(sitio(nodo), estado, exigencias);
     const { siguiente, alternativas } = revisor.posibles(sitio(nodo), estado);
     if (nodo.profundidad >= horizonte) return alternativas.length > 0;
     const dar = (accion: Accion, alLlegar: (siguiente: NodoSuyo) => void): void => {

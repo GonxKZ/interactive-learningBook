@@ -162,7 +162,7 @@ Entre dólares solo va una fórmula, con cada dólar pegado a ella por dentro y 
 
 ### `<Cronologia hitos>`
 
-Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
+Una tira de tiempo plegada en la página, con los hitos indicados puestos a escala. Cada uno abre su ficha. Los hilos van de una causa a su efecto y salen solos del grafo de la historia, y las marcas distinguen cuándo se inventó algo, cuándo funcionó, cuándo se hizo norma y cuándo llegó a todo el mundo, si el hito tiene esas fechas. Al final va lo demás que pasó en esos años, por su nombre si es poco. Da igual el orden en que los escribas. Entre dos y ocho hitos cuentan una historia; con más, reparte.
 
 ```mdx
 <Cronologia hitos={['ms-1968-denning-working-set', 'ms-1974-ritchie-thompson-unix']} />

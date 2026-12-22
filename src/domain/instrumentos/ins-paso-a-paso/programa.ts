@@ -63,6 +63,18 @@ export const comoSeLlama = ({ etiquetas }: Programa, direccion: bigint): string 
   return etiqueta === undefined ? comoDireccion(direccion) : `\`${etiqueta.nombre}\``;
 };
 
+/** Cada etiqueta ocupa su propio renglón, delante de la instrucción a la que da nombre. */
+export type Renglon =
+  { readonly tipo: 'etiqueta'; readonly nombre: string } | { readonly tipo: 'linea'; readonly linea: Linea };
+
+export const renglonesDe = ({ lineas, etiquetas }: Programa): readonly Renglon[] =>
+  lineas.flatMap((linea): readonly Renglon[] => [
+    ...etiquetas
+      .filter(({ direccion }) => direccion === linea.direccion)
+      .map(({ nombre }) => ({ tipo: 'etiqueta' as const, nombre })),
+    { tipo: 'linea', linea },
+  ]);
+
 export interface Funcion {
   readonly nombre: string;
   readonly lineas: readonly Linea[];

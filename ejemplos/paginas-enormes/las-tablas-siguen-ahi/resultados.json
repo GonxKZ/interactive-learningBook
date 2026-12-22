@@ -1,0 +1,29 @@
+{
+  "id": "paginas-enormes/las-tablas-siguen-ahi",
+  "huella": "8ba83f8b037d3325668fa1cc30b96f19a328d735f10b2905244ef9eafba0c4fa",
+  "huellas": {
+    "manifiesto": "4f46bfd7389346f802a208b54684d7724dadb5fb0f0c82bfa922b653b1a485bc",
+    "archivos": [
+      {
+        "nombre": "tablas.c",
+        "huella": "8e6edbf2a1ccd2ecae39371c14de3e41b431f55cd412da78404f260d53d85672"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:38:07.243Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra tablas.c -o tablas && ./tablas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MADV_NOHUGEPAGE: las tablas crecen 2052 kB\nMADV_HUGEPAGE  : las tablas crecen 2052 kB\n",
+      "errores": ""
+    }
+  ]
+}

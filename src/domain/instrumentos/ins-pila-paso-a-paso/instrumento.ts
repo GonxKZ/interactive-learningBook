@@ -83,8 +83,8 @@ const zonasDe = (programa: Programa): readonly Zona[] => [
 ];
 
 /** Cuántas instrucciones se ven a la vez. Caben todas las de una función corta, y las largas se ven por partes. */
-export const A_LA_VISTA = 8;
-/** Lo que se ve del programa: la función en marcha y sus instrucciones, de ocho en ocho. */
+export const A_LA_VISTA = 5;
+/** Lo que se ve del programa: la función en marcha y sus instrucciones, de cinco en cinco. */
 export function aLaVista({ maquina, funciones, marcos }: Estado): Funcion {
   const toca = deHex(maquina.pc);
   const lugarEn = ({ lineas }: Funcion): number =>
@@ -113,6 +113,24 @@ const palabras = (desde: number, hasta: number): readonly number[] =>
 /** Cada sitio de la pila se llama por lo que le falta para llegar al final. */
 const idDePalabra = (direccion: number): string => `palabra-${(TECHO - direccion) / 8}`;
 const direccionDePalabra = (numero: number): number => TECHO - 8 * numero;
+
+/** Cuántas palabras de la pila caben en una página. */
+export const PALABRAS_A_LA_VISTA = 8;
+/**
+ * La primera que se ve. La página baja hasta lo más hondo a lo que se ha llegado, para que lo que se suelta siga a la
+ * vista, y sube lo justo para enseñar entero el marco en marcha.
+ */
+function primeraALaVista(estado: Estado): number {
+  const numeroDe = (direccion: number): number => Math.ceil((TECHO - direccion) / 8);
+  const bajando = (hasta: number): number => hasta - PALABRAS_A_LA_VISTA + 1;
+  const cima = cimaDe(estado);
+  const delMarco = numeroDe(estado.marcos.at(-1)?.techo ?? cima);
+  return Math.max(1, bajando(numeroDe(cima)), Math.min(bajando(numeroDe(estado.masHondo)), delMarco));
+}
+function queSeVen(estado: Estado, sitios: readonly number[]): readonly string[] {
+  const alta = direccionDePalabra(primeraALaVista(estado));
+  return sitios.filter((sitio) => sitio <= alta && sitio > alta - 8 * PALABRAS_A_LA_VISTA).map(idDePalabra);
+}
 
 function deContenido(contenido: Contenido): readonly [string, string] {
   switch (contenido.tipo) {
@@ -210,12 +228,17 @@ function deByte({ maquina }: Estado, id: string): PiezaViva | null {
   };
 }
 
+const delMarco = (estado: Estado, marco: Marco): readonly number[] =>
+  palabras(cimaDe(estado), TECHO).filter((sitio) => marcoDe(estado.marcos, sitio) === marco);
+const libres = (estado: Estado): readonly number[] =>
+  palabras(BASE, TECHO).filter((sitio) => sitio + 8 <= cimaDe(estado));
+
 function deMarco(estado: Estado, id: string): PiezaViva | null {
   const { marcos } = estado;
   const marco = marcos.find(({ numero }) => id === `marco-${numero}`);
   if (marco === undefined) return null;
   const { funcion, numero, techo } = marco;
-  const suyas = palabras(cimaDe(estado), TECHO).filter((sitio) => marcoDe(marcos, sitio) === marco);
+  const suyas = delMarco(estado, marco);
   return {
     id,
     padre: 'pila',
@@ -226,7 +249,7 @@ function deMarco(estado: Estado, id: string): PiezaViva | null {
         ? 'El principio de la pila. Encima no hay ninguna llamada.'
         : `Lo que ocupa en la pila una llamada a \`${funcion}\`. Empieza en su dirección de vuelta.`,
     termino: 'marco-de-llamada',
-    partes: suyas.map(idDePalabra),
+    partes: queSeVen(estado, suyas),
     relaciones: [],
   };
 }
@@ -234,12 +257,13 @@ function deMarco(estado: Estado, id: string): PiezaViva | null {
 function dePila(estado: Estado, id: string): PiezaViva | null {
   const cima = cimaDe(estado);
   if (id === 'pila') {
+    const encima = 8 * (primeraALaVista(estado) - 1);
     return {
       id,
       padre: null,
       nombre: 'La pila',
       valor: `${Math.max(0, PRINCIPIO - cima)} bytes en uso`,
-      explicacion: `La cima está en ${comoDireccion(cima)}, que es lo que guarda \`rsp\`. Crece hacia las direcciones bajas.`,
+      explicacion: `La cima está en ${comoDireccion(cima)}, que es lo que guarda \`rsp\`. Crece hacia las direcciones bajas.${encima === 0 ? '' : ` Hay ${encima} bytes más arriba, de las llamadas más antiguas.`}`,
       cifras: [
         {
           nombre: 'Lo más que ha llegado a ocupar',
@@ -248,12 +272,17 @@ function dePila(estado: Estado, id: string): PiezaViva | null {
         },
       ],
       termino: 'pila',
-      partes: [...estado.marcos.map(({ numero }) => `marco-${numero}`), 'libre'],
+      partes: [
+        ...estado.marcos
+          .filter((marco) => queSeVen(estado, delMarco(estado, marco)).length > 0)
+          .map(({ numero }) => `marco-${numero}`),
+        ...(queSeVen(estado, libres(estado)).length > 0 ? ['libre'] : []),
+      ],
       relaciones: [],
     };
   }
   if (id !== 'libre') return null;
-  const suyas = palabras(BASE, TECHO).filter((sitio) => sitio + 8 <= cima);
+  const suyas = libres(estado);
   return {
     id,
     padre: 'pila',
@@ -261,7 +290,7 @@ function dePila(estado: Estado, id: string): PiezaViva | null {
     valor: `${8 * suyas.length} bytes`,
     explicacion:
       'La parte de la pila que queda por debajo de la cima. Conserva lo último que se escribió en ella.',
-    partes: suyas.map(idDePalabra),
+    partes: queSeVen(estado, suyas),
     relaciones: [],
   };
 }
@@ -274,7 +303,7 @@ function delPrograma(estado: Estado, id: string): PiezaViva | null {
     padre: null,
     nombre: 'El programa',
     valor: `\`${nombre}\``,
-    explicacion: 'Las instrucciones de la función en marcha. Si son muchas, se ven de ocho en ocho.',
+    explicacion: 'Las instrucciones de la función en marcha. Si son muchas, se ven de cinco en cinco.',
     partes: lineas.map(idDeLinea),
     relaciones: [],
   };
@@ -413,7 +442,7 @@ export const mesaDeLaPila: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'La pila se puede leer y escribir, y no se puede ejecutar.',
     ],
     omite: [
-      'La pila mide 112 bytes, para que quepa entera en el dibujo. En Linux puede crecer hasta 8 MiB.',
+      'La pila mide 112 bytes, y se ven 64 a la vez. En Linux puede crecer hasta 8 MiB.',
       'Las banderas y algunos registros están, porque el programa los usa, y no se dibujan.',
       'Las direcciones son las mismas en cada ejecución. En Linux cambian, y eso estorba a quien quiere escribir una dirección falsa.',
       'El canario también es siempre el mismo. En Ubuntu es un número al azar en cada proceso, y solo su primer byte es fijo, un cero.',

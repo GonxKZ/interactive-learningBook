@@ -210,7 +210,8 @@ export function piezasDistintas<Estado>(
   const iguales = (id: string): boolean => sinCambios(antes, ahora, id);
   const deAntes = recorrer(piezas(antes), (id) => examinar(antes, id), iguales);
   const deAhora = recorrer(piezas(ahora), (id) => examinar(ahora, id), iguales);
+  // Una pieza que entra en la página o sale de ella no ha cambiado por eso.
   return [...new Set([...deAhora.keys(), ...deAntes.keys()])].filter((id) =>
-    haCambiado(deAntes.get(id) ?? null, deAhora.get(id) ?? null),
+    haCambiado(deAntes.get(id) ?? examinar(antes, id), deAhora.get(id) ?? examinar(ahora, id)),
   );
 }

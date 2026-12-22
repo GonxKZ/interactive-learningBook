@@ -89,8 +89,7 @@ function cambia({ direccion, antes, ahora }: Escritura, sitio: number): boolean 
 /** Pone al día los marcos y las notas después de una instrucción. `funcion` es a la que se ha entrado. */
 export function seguir(antes: Seguimiento, paso: Paso, funcion: string): Seguimiento {
   const { maquina, instruccion, cambios } = paso;
-  const zona = zonaDeLaPila(maquina);
-  if (instruccion === null || zona === null) {
+  if (instruccion === null) {
     return { marcos: antes.marcos, notas: antes.notas, llamadas: antes.llamadas };
   }
   const cima = Number(valorDe(maquina, RSP));
@@ -99,7 +98,6 @@ export function seguir(antes: Seguimiento, paso: Paso, funcion: string): Seguimi
   let notas = antes.notas;
   for (const escritura of escrituras(cambios)) {
     const desde = Number(deHex(escritura.direccion));
-    if (desde < zona.base || desde >= zona.base + zona.bytes.length) continue;
     const largo = escritura.ahora.length;
     const primera = desde - (desde % 8);
     // Lo que se guarda de 8 en 8 y en su sitio es una cosa nueva. Lo demás cae encima de lo que hubiera.
@@ -118,7 +116,7 @@ export function seguir(antes: Seguimiento, paso: Paso, funcion: string): Seguimi
       notas = [...notas.filter((nota) => nota !== vieja), nueva];
     }
   }
-  // Lo que queda por debajo de la cima ya no es de nadie.
+  // Lo que queda por debajo de la cima ya no es de nadie. Lo que se escribe fuera de la pila también está más abajo.
   notas = notas.filter((nota) => nota.direccion >= cima).toSorted((a, b) => a.direccion - b.direccion);
 
   if (instruccion.operacion === 'call') {

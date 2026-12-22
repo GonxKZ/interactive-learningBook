@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mesaDePasoAPaso } from './instrumento.ts';
+import { aLaVista, mesaDePasoAPaso } from './instrumento.ts';
 import type { Accion, Configuracion, Estado } from './instrumento.ts';
 import { deHex } from './numeros.ts';
 
@@ -192,6 +192,51 @@ describe('las piezas', () => {
   it('un paso nombra lo que ha cambiado y nada más', () => {
     const [suceso] = motor.reducir(con('movq $5, %rax\nret'), EJECUTAR).sucesos;
     expect(suceso === undefined ? [] : motor.narrar(suceso).piezas).toEqual(['contador', 'rax']);
+  });
+});
+
+describe('lo que se ve del programa', () => {
+  const seVe = (estado: Estado): readonly string[] =>
+    aLaVista(estado).map((renglon) =>
+      renglon.tipo === 'etiqueta' ? `${renglon.nombre}:` : String(renglon.linea.numero),
+    );
+  const numeros = (desde: number, hasta: number): readonly string[] =>
+    Array.from({ length: hasta - desde + 1 }, (_, cual) => String(desde + cual));
+  const NOPS = 'nop\n'.repeat(20);
+
+  it('si cabe, entero', () => {
+    const corto = con('a: nop\nret');
+    expect(seVe(corto)).toEqual(['a:', '1', '2']);
+    expect(motor.examinar(corto, 'programa')).toMatchObject({
+      explicacion: 'Las instrucciones, en la memoria, una detrás de otra.',
+      partes: ['linea-1', 'linea-2'],
+    });
+  });
+  it('si no cabe, por páginas, y la última acaba con el programa', () => {
+    expect(seVe(con(NOPS))).toEqual(numeros(1, 13));
+    expect(seVe(hastaElFinal(con(NOPS), 12))).toEqual(numeros(1, 13));
+    expect(seVe(hastaElFinal(con(NOPS), 13))).toEqual(numeros(8, 20));
+    expect(motor.examinar(con(NOPS), 'programa')).toMatchObject({
+      valor: '20 líneas',
+      partes: numeros(1, 13).map((numero) => `linea-${numero}`),
+    });
+    expect(motor.examinar(con(NOPS), 'programa')?.explicacion).toMatch(
+      / Se ven las 13 que rodean a la que toca\.$/u,
+    );
+  });
+  it('los registros y el array le quitan sitio', () => {
+    const tres = ['rax', 'rcx', 'rdx'].map((registro) => ({ registro, valor: '0' }));
+    expect(seVe(con(NOPS, tres))).toHaveLength(11);
+    expect(seVe(con(NOPS, tres, [1]))).toHaveLength(8);
+  });
+  it('se pasa de página en una etiqueta, y un bucle no la cambia', () => {
+    const escena = escenarios.find(({ id }) => id === 'un-bucle');
+    const partida = escena === undefined ? con('') : motor.iniciar(escena.configuracion);
+    expect(seVe(partida)).toEqual(['suma:', ...numeros(2, 5), 'otra:', '7']);
+    const enElBucle = Array.from({ length: 17 }, (_, pasos) => seVe(hastaElFinal(partida, 4 + pasos)));
+    expect(new Set(enElBucle.map((una) => una.join(' ')))).toEqual(new Set(['otra: 7 8 9 10 11 vacio:']));
+    // Cuando ha vuelto, sigue en la página de su `ret`.
+    expect(seVe(hastaElFinal(partida))).toEqual(enElBucle[0]);
   });
 });
 

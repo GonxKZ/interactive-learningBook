@@ -74,7 +74,7 @@ Español claro, tuteo y frases que se puedan leer en voz alta. Las reglas están
 - **Cada analogía lleva su límite.** Di en qué punto deja de funcionar.
 - **El humor vale si sale solo** y no se ríe de quien no sabe.
 
-Los titulares van como una frase normal, con mayúscula solo al principio. Los decimales llevan coma. Los números de cinco cifras o más se separan de tres en tres con un espacio fino, y los de cuatro van seguidos: «16 384», «4096». Entre el número y la unidad hay un espacio: «2,5 GHz», «1840 obras», «64 KiB». Un KiB son 1024 bytes y un kB son 1000.
+Los titulares van como una frase normal, con mayúscula solo al principio. Los decimales llevan coma. Los números de cinco cifras o más se separan de tres en tres con un espacio fino, y los de cuatro van seguidos: «16 384», «4096». Entre el número y la unidad hay un espacio: «2,5 GHz», «1840 obras», «64 KiB». Un KiB son 1024 bytes y un kB son 1000. En el código los escribe así `numeroEscrito`, de `#dominio/texto/numeros.ts`; para redondear, `escritor`. No hagas otra.
 
 ## Rigor
 
@@ -171,7 +171,7 @@ El intento se descuenta, pero del otro `intentos`.
 </Predice>
 ```
 
-Acierta la opción cuya `salida` aparece en lo que el programa escribió. Si aparecen dos o no aparece ninguna, la construcción se detiene. Cuando no hay un programa detrás, la buena se marca con `correcta`.
+Acierta la opción cuya `salida` aparece en lo que el programa escribió. Si no aparece ninguna, la construcción se detiene. Si aparecen dos, las dos se dan por buenas y nadie te avisa: pasa cuando la salida de una opción falsa está dentro de la buena, como «antiguo» en «antiguo,clave». A esa opción quítale `salida`, y contará como falsa. Cuando no hay un programa detrás, la buena se marca con `correcta`.
 
 ### Predicciones que no se destripan
 

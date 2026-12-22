@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mesaDelDecodificador } from './instrumento.ts';
+import { camposALaVista, mesaDelDecodificador, renglonesDeCampos, trozosALaVista } from './instrumento.ts';
 import type { Accion, Configuracion, Estado } from './instrumento.ts';
 
 const { motor, escenarios } = mesaDelDecodificador;
@@ -20,6 +20,15 @@ const contar = (estado: Estado, accion: Accion): string =>
     .reducir(estado, accion)
     .sucesos.map((suceso) => motor.narrar(suceso).texto)
     .join(' ');
+
+const finales = (id: string): readonly Estado[] => {
+  const escena = escenarios.find((una) => una.id === id);
+  if (escena === undefined) throw new Error(`No hay escena «${id}»`);
+  const { configuracion, comparar } = escena;
+  return [configuracion, comparar?.configuracion]
+    .filter((una) => una !== undefined)
+    .map((una) => hastaElFinal(motor.iniciar(una)));
+};
 
 const CUATRO = { isa: 'x86-64', bytes: '48 03 04 cf', desde: 0 } as const;
 const LEER = { tipo: 'leer' } as const;
@@ -130,18 +139,54 @@ describe('las piezas', () => {
     ]);
   });
 
-  it('con más de 16 bytes no separa los campos', () => {
+  it('separa los campos de la última que ha leído, y con más de 16 bytes, los de ninguna', () => {
     const conCampos = (cuantos: number): readonly boolean[] => {
       // Un `ret` detrás de otro: cada uno es un byte.
       const estado = hacer({ isa: 'x86-64', bytes: 'c3'.repeat(cuantos), desde: 0 }, LEER, LEER, LEER);
-      return [0, 1, 2].map((lugar) => {
-        const partes = motor.examinar(estado, `trozo-${lugar}`)?.partes ?? [];
-        expect(motor.examinar(estado, `trozo-${lugar}/codigo`) === null).toBe(partes.length === 0);
-        return partes.length > 0;
-      });
+      expect(motor.examinar(estado, 'trozo-0/codigo') === null).toBe(cuantos > 16);
+      return [0, 1, 2].map((lugar) => (motor.examinar(estado, `trozo-${lugar}`)?.partes ?? []).length > 0);
     };
-    expect(conCampos(16)).toEqual([true, true, true]);
+    expect(conCampos(16)).toEqual([false, false, true]);
     expect(conCampos(17)).toEqual([false, false, false]);
+  });
+  it('en RISC-V separa los de todas, para leerlos en columna', () => {
+    const [cuatro] = finales('campos-fijos');
+    expect(cuatro === undefined ? [] : trozosALaVista(cuatro).map(({ lugar }) => lugar)).toEqual([
+      0, 4, 8, 12,
+    ]);
+    for (const trozo of cuatro?.trozos ?? []) {
+      expect(cuatro === undefined ? [] : camposALaVista(cuatro, trozo)).toBe(trozo.campos);
+    }
+  });
+
+  const lectura = (isa: Configuracion['isa'], bytes: string): Estado =>
+    hastaElFinal(motor.iniciar({ isa, bytes, desde: 0 }));
+  it.each([
+    ['x86-64', 'c3', 1],
+    // `movl $0, %eax`: el código y el número de cuatro bytes.
+    ['x86-64', 'b8 00 00 00 00', 2],
+    // `movq $1, 0x100(%rsp)`: cuatro bytes sueltos y dos números de cuatro.
+    ['x86-64', '48 c7 84 24 00 01 00 00 01 00 00 00', 6],
+    ['aarch64', '00 00 80 d2', 4],
+    ['riscv64', '33 86 c6 00', 1],
+    ['x86-64', '06', 0],
+  ] as const)('en %s, los campos de `%s` ocupan %s renglones', (isa, bytes, esperados) => {
+    const [trozo] = lectura(isa, bytes).trozos;
+    expect(trozo === undefined ? -1 : renglonesDeCampos(isa, trozo)).toBe(esperados);
+  });
+  it('se ven las últimas que caben, y un byte no apunta a una que no se ve', () => {
+    const doce = lectura('x86-64', 'c3'.repeat(12));
+    // Siete renglones con el texto y uno con los campos de la última.
+    expect(motor.examinar(doce, 'lectura')?.partes).toEqual(
+      [5, 6, 7, 8, 9, 10, 11].map((lugar) => `trozo-${lugar}`),
+    );
+    expect(motor.examinar(doce, 'lectura')?.valor).toBe('12 instrucciones');
+    expect(motor.examinar(doce, 'byte-4')).toMatchObject({
+      explicacion: 'Aquí empieza `retq`.',
+      relaciones: [],
+    });
+    expect(motor.examinar(doce, 'byte-5')?.relaciones).toMatchObject([{ hacia: 'trozo-5' }]);
+    expect(motor.examinar(lectura('x86-64', 'c3'.repeat(17)), 'lectura')?.partes).toHaveLength(8);
   });
 
   it('los conjuntos dicen por dónde va la lectura', () => {
@@ -162,14 +207,6 @@ describe('las piezas', () => {
 });
 
 describe('las escenas', () => {
-  const finales = (id: string): readonly Estado[] => {
-    const escena = escenarios.find((una) => una.id === id);
-    if (escena === undefined) throw new Error(`No hay escena «${id}»`);
-    const { configuracion, comparar } = escena;
-    return [configuracion, comparar?.configuracion]
-      .filter((una) => una !== undefined)
-      .map((una) => hastaElFinal(motor.iniciar(una)));
-  };
   const respuesta = (id: string): string => {
     const prediccion = escenarios.find((una) => una.id === id)?.prediccion;
     const [uno, otro] = finales(id);

@@ -1,0 +1,250 @@
+/*
+ * La cinta corre por la ranura de la cabeza. La casilla que la máquina lee está siempre en el centro, así que al dar
+ * un paso lo que se mueve es el papel, como en una máquina de verdad.
+ */
+@layer componentes {
+  .turing {
+    /* Quince casillas, y las de los extremos a medio entrar por los lados. */
+    --paso: calc(100cqi / 13);
+    --alto: clamp(2.5rem, calc(var(--paso) * 1.35), 3.75rem);
+    display: grid;
+    gap: var(--e4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* — La cinta —————————————————————————————————————————————————————————— */
+
+  .turing__maquina {
+    position: relative;
+    padding-block-start: 2.5rem;
+  }
+
+  .turing__ranura {
+    position: relative;
+    overflow: clip;
+    block-size: calc(var(--alto) + 1.25rem);
+    border-block: 1px solid var(--linea-firme);
+    background: var(--papel-hundido);
+    box-shadow: inset 0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  .turing__casilla {
+    position: absolute;
+    inset-block-start: 0.25rem;
+    inset-inline-start: calc(50% + (var(--columna) - 0.5) * var(--paso));
+    display: grid;
+    place-items: center;
+    inline-size: var(--paso);
+    block-size: var(--alto);
+    border-block: 1px solid var(--linea-firme);
+    background: var(--papel);
+    box-shadow: inset 1px 0 0 var(--linea-firme);
+  }
+
+  .turing__casilla[data-destino] {
+    background: var(--papel-hundido);
+    box-shadow:
+      inset 1px 0 0 var(--linea-firme),
+      inset 0 3px 6px var(--sombra-de-papel);
+  }
+
+  .turing__simbolo {
+    font: 1.375rem / 1 var(--letra-codigo);
+  }
+
+  .turing__numero {
+    position: absolute;
+    inset-block-start: calc(100% + 0.25rem);
+    color: var(--tinta-secundaria);
+    font: 0.6875rem / 1 var(--letra-codigo);
+  }
+
+  /* Una casilla y una fila se tocan por cualquier sitio, aunque su nombre esté en una esquina. */
+  .turing__entera::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .turing__numero.turing__entera::after {
+    inset: calc(-1 * var(--alto)) calc(50% - var(--paso) / 2) -0.25rem;
+  }
+
+  .turing__entera:is([data-senalada], [data-elegida]) {
+    outline: none;
+  }
+
+  .turing__entera:is([data-senalada], [data-elegida])::after {
+    outline: 1px dotted var(--tinta);
+    outline-offset: -2px;
+  }
+
+  /* Los extremos entran por los lados de la ranura: el papel sigue y no se ve. */
+  .turing__ranura::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--papel-hundido),
+      transparent 6%,
+      transparent 94%,
+      var(--papel-hundido)
+    );
+    pointer-events: none;
+  }
+
+  /* — La cabeza ————————————————————————————————————————————————————————— */
+
+  .turing__cabeza {
+    position: absolute;
+    inset-block: 0 -0.25rem;
+    inset-inline-start: calc(50% - var(--paso) * 0.62);
+    inline-size: calc(var(--paso) * 1.24);
+    border: 1.5px solid var(--tinta);
+    border-block-start-width: 0;
+    border-radius: 0 0 0.25rem 0.25rem;
+    filter: drop-shadow(0 3px 2px var(--sombra-de-papel));
+    /* La casilla de debajo se toca a través del hueco. */
+    pointer-events: none;
+  }
+
+  .turing__estado {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    display: grid;
+    place-items: center;
+    min-inline-size: calc(var(--paso) * 1.24 + 3px);
+    block-size: 2.25rem;
+    padding-inline: 0.625rem;
+    translate: calc(-50% - 1.5px) 0;
+    border-radius: 0.375rem 0.375rem 0 0;
+    background: var(--tinta);
+    color: var(--papel);
+    font: var(--peso-fuerte) 1.0625rem / 1 var(--letra-codigo);
+    white-space: nowrap;
+    pointer-events: auto;
+    print-color-adjust: exact;
+  }
+
+  .turing__cabeza[data-parada] {
+    border-style: dashed;
+  }
+
+  /* — Las letras que se cogen ———————————————————————————————————————————— */
+
+  .turing__cajetin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--e2);
+    justify-content: center;
+  }
+
+  .turing__letra {
+    display: grid;
+    place-items: center;
+    min-inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding-inline: 0.5rem;
+    border-radius: 0.1875rem;
+    background: linear-gradient(var(--brillo-de-papel), transparent 45%), var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 3px 5px -2px var(--sombra-de-papel);
+    font: 1.1875rem / 1 var(--letra-codigo);
+    user-select: none;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .turing__letra--goma {
+    font: italic 1rem / 1 var(--letra-prosa);
+  }
+
+  .turing__letra[data-en-la-mano] {
+    z-index: 3;
+    box-shadow: 0 0.875rem 0.75rem -0.375rem var(--sombra-de-papel);
+    cursor: grabbing;
+  }
+
+  /* — La tabla —————————————————————————————————————————————————————————— */
+
+  .turing__tabla {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    background: var(--papel);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 4px -2px var(--sombra-de-papel);
+  }
+
+  .turing__cabecera,
+  .turing__fila {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    justify-items: center;
+    min-block-size: 1.5rem;
+    padding-inline: var(--e2);
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .turing__fila:last-child {
+    border-block-end: 0;
+  }
+
+  .turing__cabecera {
+    color: var(--tinta-secundaria);
+    font-size: 0.875rem;
+    font-style: italic;
+  }
+
+  .turing__fila {
+    font-family: var(--letra-codigo);
+  }
+
+  .turing__fila > b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* Lo que deja igual va flojo: lo que cambia la cinta es lo que hay que ver. */
+  .turing__fila > [data-igual] {
+    color: var(--tinta-secundaria);
+  }
+
+  .turing__fila[data-toca] {
+    background: color-mix(in oklab, var(--acento) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--acento);
+  }
+
+  .turing__fila > svg {
+    inline-size: 1.25rem;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .turing__fila > [data-hacia='izquierda'] {
+    scale: -1 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .turing__letra:not([data-en-la-mano]) {
+      transition:
+        transform 180ms cubic-bezier(0.3, 1.2, 0.5, 1),
+        box-shadow 180ms ease-out;
+    }
+
+    .turing__letra:hover:not([data-en-la-mano]) {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 0 1px var(--sombra-leve),
+        0 6px 7px -3px var(--sombra-de-papel);
+    }
+  }
+}

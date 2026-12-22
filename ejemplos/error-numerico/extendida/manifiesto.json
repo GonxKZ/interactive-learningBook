@@ -26,6 +26,17 @@
           "contiene": "(100000000 + 1) - 100000000 = 1"
         }
       }
+    },
+    {
+      "id": "x87-con-24-cifras",
+      "titulo": "Con el x87 a 24 cifras",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -mfpmath=387 -mpc32 extendida.c -o extendida -lm && ./extendida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(100000000 + 1) - 100000000 = 0"
+        }
+      }
     }
   ],
   "determinista": true

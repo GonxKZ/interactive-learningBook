@@ -21,10 +21,10 @@ export default definirTermino({
   ],
   lenguajes: {
     c: {
-      como: 'Hay que fijar el orden de las sumas, compilar con `-ffp-contract=off` y no usar `-ffast-math`.',
+      como: 'Hay que fijar el orden de las sumas, compilar con `-ffp-contract=off`, no usar `-ffast-math` y llevar siempre la misma biblioteca matemática, porque `sin` o `exp` cambian de una a otra.',
     },
     cpp: {
-      como: 'Lo mismo que en C. `std::reduce` puede agrupar los sumandos como quiera, y `std::accumulate` los suma en orden.',
+      como: 'Lo mismo que en C, también con la biblioteca matemática. `std::reduce` puede agrupar los sumandos como quiera, y `std::accumulate` los suma en orden.',
     },
     java: {
       como: 'Desde Java 17, todas las cuentas con `float` y `double` dan los mismos bits en cualquier máquina. Las funciones de `StrictMath`, también.',
@@ -36,7 +36,7 @@ export default definirTermino({
       como: 'Los operadores no se reordenan ni se juntan. Funciones como `sin` pueden cambiar de una plataforma a otra.',
     },
     cuda: {
-      como: 'Hay que pasar `--fmad=false` o usar la FMA también en la CPU, y fijar en qué orden se juntan las sumas de los hilos.',
+      como: 'Hay que pasar `--fmad=false` o usar la FMA también en la CPU, y fijar en qué orden se juntan las sumas de los hilos. Las funciones matemáticas de CUDA no dan siempre los mismos bits que las de la CPU.',
     },
   },
   vecinos: [
@@ -54,6 +54,6 @@ export default definirTermino({
   citas: [
     { recurso: '17-2025-eijkhout-intro-hpc-vol1', lugar: '§3.7, p. 185 y 186' },
     { recurso: 'kahan-1997-ieee754-status', lugar: 'p. 4 y 19' },
-    { recurso: '17-2026-nvidia-floating-point-13-5', lugar: '§3.2 y §4.5' },
+    { recurso: '17-2026-nvidia-floating-point-13-5', lugar: '§3.2, §4.5 y §5.1' },
   ],
 });

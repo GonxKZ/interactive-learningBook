@@ -114,7 +114,7 @@ Prueba a quitarle un bit de fracción sin cambiar nada más. El 6,5 deja de exis
 
 <Desarrolla tema="formatos-de-ieee-754" />
 
-El formato de dieciséis números ha salido de dos decisiones nuestras, cuántas cifras tiene el significando y hasta dónde llega el exponente. Durante años, cada fabricante tomó las suyas. Un programa que acertaba en una máquina daba otra cosa en la de al lado, y hacia 1977 William Kahan contaba más de una docena de aritméticas en venta <F id="kahan-1997-ieee754-status" en="p. 1" />. La norma IEEE 754 las sustituyó por una en 1985. Dice qué bits tiene cada formato y qué resultado tiene que dar cada operación <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.4, p. 167" />.
+El formato de dieciséis números ha salido de dos decisiones nuestras, cuántas cifras tiene el significando y hasta dónde llega el exponente. Durante años, cada fabricante tomó las suyas. Un programa que acertaba en una máquina daba otra cosa en la de al lado, y hacia 1977 había en venta más de una docena de aritméticas distintas, según las cuentas de William Kahan <F id="kahan-1997-ieee754-status" en="p. 1" />. La norma IEEE 754 las sustituyó por una en 1985. Dice qué bits tiene cada formato y qué resultado tiene que dar cada operación <F id="17-2025-eijkhout-intro-hpc-vol1" en="§3.4, p. 167" />.
 
 Dos de sus formatos están en todas partes. El de 32 bits se llama binary32 y el de 64, binary64. <Epi c="abi">En x86-64, el `float` de C es el primero y el `double` es el segundo</Epi> <F id="system-v-2025-amd64-psabi" en="§3.1.2, figura 3.1" />. <Epi c="norma">La norma de C exige menos: describe los tipos de coma flotante con una base, una precisión y un exponente, y deja que cada implementación ponga los valores</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3" />. <Epi c="norma">También deja hacer las cuentas intermedias con más cifras que las del tipo</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3, párr. 26" />. Si le pides a GCC que use la unidad x87, la más antigua de las que llevan los procesadores x86, el primer programa del capítulo contesta que 0,1 + 0,2 es igual a 0,3. En <C id="error-numerico">Cuando sumar está mal</C> verás otro programa que cambia así.
 
@@ -534,7 +534,7 @@ La tercera línea repite la medida con dos ajustes que ofrece x86. FTZ (*flush t
 
 <Salida ejemplo="coma-flotante/amortiguar" paso="ejecutar" />
 
-`DBL_MIN` es el menor `double` normal. Por debajo de él, el número sigue bajando unos cientos de pasos más y se queda quieto antes de llegar al 0, en cinco veces el `double` más pequeño que existe. Nueve décimas de cinco son cuatro y media, y como el `double` de 0,9 se pasa un poco, al redondear vuelve a salir cinco. A partir de ahí, cada vuelta paga un producto lento y no cambia nada.
+`DBL_MIN` es el menor `double` normal. Por debajo de él, el número baja durante 326 pasos más y se queda quieto antes de llegar al 0, en cinco veces el `double` más pequeño que existe. Nueve décimas de cinco son cuatro y media, y como el `double` de 0,9 se pasa un poco, al redondear vuelve a salir cinco. A partir de ahí, cada vuelta paga un producto lento y no cambia nada.
 
 Antes que encender FTZ, Kahan aconseja mirar los datos. En su ejemplo, una simulación del calor en una placa, sobra con empezar $10^{-30}$ grados más arriba. El resultado significa lo mismo y casi no aparecen subnormales <F id="kahan-1997-ieee754-status" en="p. 16 y 17" />.
 

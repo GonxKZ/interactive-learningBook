@@ -15,6 +15,17 @@
           "contiene": "Herón:     0.000000"
         }
       }
+    },
+    {
+      "id": "otros-lados",
+      "titulo": "Con otros tres lados",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 triangulo.c -o triangulo -lm && ./triangulo 100000 99999.98 0.03",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en double: 1118.033876"
+        }
+      }
     }
   ],
   "determinista": true

@@ -6,11 +6,11 @@ export default definirTermino({
   ingles: 'numerical stability',
   variantes: ['numéricamente estable', 'numéricamente inestable', 'algoritmo inestable'],
   necesidad:
-    'Dos fórmulas equivalentes en el papel dan una buen resultado y otra una barbaridad con los mismos datos.',
+    'De dos fórmulas equivalentes en el papel, una da un buen resultado y la otra, una barbaridad con los mismos datos.',
   definicion:
     'Propiedad de un algoritmo cuyo resultado es la solución exacta de un problema muy parecido al que se le dio. Un algoritmo inestable añade errores propios, mucho mayores que los que venían en los datos.',
   frontera:
-    'Un algoritmo estable puede dar un mal resultado si el problema tiene mal [[condicionamiento]]. Lo que se le pide es que no lo empeore. Y no es sí o no para siempre: sumar en fila es estable con unos miles de números en `float` y deja de serlo con millones.',
+    'Un algoritmo estable puede dar un mal resultado si el problema tiene mal [[condicionamiento]]. Lo que se le pide es que no lo empeore. Y no es sí o no para siempre: sumar en fila es estable con unos miles de números en `float` y deja de serlo con millones. También se llama inestable a una regla que hace crecer los errores de un paso al siguiente, aunque cumpla esta definición.',
   falsosAmigos: [
     {
       palabra: 'ordenación estable',

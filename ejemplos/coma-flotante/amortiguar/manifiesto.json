@@ -10,7 +10,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "en el paso 7050 deja de bajar y vale 2.47033e-323"
+          "contiene": "en el paso 7051 ya no baja y vale 2.47033e-323"
         }
       }
     }

@@ -224,8 +224,8 @@ function narrarCuenta({
 
 const AL_PERDERSE: Readonly<Record<Lenguaje, string>> = {
   c: 'esa memoria ya no se puede liberar, porque nadie tiene su dirección',
-  cpp: 'ningún destructor va a pasar por ahí',
-  rust: 'ningún destructor va a pasar por ahí',
+  cpp: 'ningún destructor se va a encargar ya de esa memoria',
+  rust: 'ningún destructor se va a encargar ya de esa memoria',
   java: 'esa memoria es basura hasta que pase el recolector',
   python: 'esa memoria se queda ocupada hasta que alguien busque ciclos',
 };

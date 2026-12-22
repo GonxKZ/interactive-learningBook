@@ -46,7 +46,7 @@
    Al acabar `main`, en C y Java siguen en memoria `a`, `b` y `c`.
    Al acabar `main`, en C++, Rust y Python no queda nada en memoria.
 
-3. Siguen en C y Java. En C nadie ha llamado a `free`. En Java son basura desde que se cerró la llave, pero no ha hecho falta memoria y el recolector no ha llegado a pasar. Los otros los destruyen en la misma llave.
+3. Siguen en C y Java. En C nadie ha llamado a `free`. En Java son basura desde que se cerró la llave, pero no ha hecho falta memoria y el recolector no ha llegado a pasar. C++ y Rust los destruyen al cerrarla. Python no tiene llaves, y sus variables durarían hasta el final de la función: aquí se van porque el programa las borra con `del b, c`.
 
 # El último dueño apaga la luz
 
@@ -100,7 +100,7 @@
    Línea 7: se usa lo de `w`.
    En C++, `w` no lleva a ningún objeto, y no se lee nada.
 
-2. El destructor pasa en el mismo momento en las dos. Con `make_shared`, el objeto y sus contadores son una sola petición de memoria. Como `w` todavía necesita los contadores, siguen ocupadas las 4 celdas del objeto. Con dos peticiones, no sigue ocupada ninguna celda del objeto: solo queda el bloque de control.
+2. El destructor se ejecuta en el mismo momento en las dos. Con `make_shared`, el objeto y sus contadores son una sola petición de memoria. Como `w` todavía necesita los contadores, siguen ocupadas las 4 celdas del objeto. Con dos peticiones, no sigue ocupada ninguna celda del objeto: solo queda el bloque de control.
 
 # Dos que se sujetan
 
@@ -124,7 +124,7 @@
 6. Línea 6: `b` suelta lo que tiene [línea 6]
    Línea 6: `b` suelta lo que tiene.
    En C++ y Python, la variable `b` deja de sujetar el objeto `b`: su contador baja a 1. {cpp/objeto-b/cuentas python/objeto-b/cuentas}
-   En C++ y Python, ya no hay camino hasta `a` y `b`: en C++, ningún destructor va a pasar por ahí; en Python, esa memoria se queda ocupada hasta que alguien busque ciclos. {cpp/objeto-a cpp/objeto-b python/objeto-a python/objeto-b}
+   En C++ y Python, ya no hay camino hasta `a` y `b`: en C++, ningún destructor se va a encargar ya de esa memoria; en Python, esa memoria se queda ocupada hasta que alguien busque ciclos. {cpp/objeto-a cpp/objeto-b python/objeto-a python/objeto-b}
    En Java, la variable `b` deja de llevar al objeto `b`.
    En Java, ya no hay camino hasta `a` y `b`: esa memoria es basura hasta que pase el recolector. {java/objeto-a java/objeto-b}
 7. Línea 7: se llama al recolector [línea 7]
@@ -158,7 +158,7 @@
    En C++, la variable `b` deja de sujetar el objeto `b`: su contador baja a 1. {cpp/objeto-b/cuentas}
 7. En C++ se acaba la variable `a` [línea 6]
    En C++, la variable `a` deja de sujetar el objeto `a`: su contador baja a 1. {cpp/objeto-a/cuentas}
-   En C++, ya no hay camino hasta `a` y `b`: ningún destructor va a pasar por ahí. {cpp/objeto-a cpp/objeto-b}
+   En C++, ya no hay camino hasta `a` y `b`: ningún destructor se va a encargar ya de esa memoria. {cpp/objeto-a cpp/objeto-b}
 8. Termina `main` [línea 7]
    Termina `main`, y con él se acaban sus variables.
    Al acabar `main`, en C++ siguen en memoria `a` y `b`.
@@ -623,7 +623,7 @@
    Al acabar `main`, en C, C++ y Python no queda nada en memoria.
    Al acabar `main`, en Java sigue en memoria `v`.
 
-3. Recorre 1: sale de las variables y nunca llega a la basura. Al recorrer, le da igual que haya tres nodos que tirar o tres millones. C devuelve la memoria 4 veces, y C++ otras 4 sin que nadie lo escriba. Python cambia contadores 8 veces.
+3. Recorre 1: sale de las variables y nunca llega a la basura. Para recorrer lo vivo, da igual que haya tres nodos que tirar o tres millones. C devuelve la memoria 4 veces, y C++ otras 4 sin que nadie lo escriba. Python cambia contadores 8 veces al asignar y al borrar, y alguna más cada vez que pasa un objeto a una función.
 
 # Escribe tu programa
 
@@ -1023,7 +1023,7 @@ c/trabajo, Peticiones de memoria: 0 (ilustracion)
 c/trabajo, Devoluciones una a una: 0 (ilustracion)
 c/trabajo, Cambios de contador: 0 (ilustracion)
 c/trabajo, Objetos recorridos: 0 (ilustracion)
-C++: 0 objetos en memoria, 0 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor pasa en ese mismo momento. [cpp, en la mesa]
+C++: 0 objetos en memoria, 0 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor se ejecuta en ese mismo momento. [cpp, en la mesa]
 cpp se compone de cpp/marco-0, cpp/conjuntos, cpp/trabajo
 Variables de `main`: 0 variables. Duran lo que dura el programa. [cpp/marco-0, en cpp]
 Cuatro conjuntos: Vacíos. Si los cuatro coincidieran siempre, liberar sería fácil. Cada lenguaje se fía de uno distinto. [cpp/conjuntos, en cpp]
@@ -1163,15 +1163,15 @@ Variables de `main`: 1 variable. Duran lo que dura el programa. [python/marco-0,
 python/marco-0 se compone de python/variable-a
 Variable `a`: A `a`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/variable-a, en python/marco-0]
 python/variable-a, Tipo: `Nodo` (norma)
-python/variable-a apunta python/objeto-a: Mientras exista, `a` no se libera.
+python/variable-a apunta python/objeto-a: Mientras exista, el contador de `a` no llega a cero.
 Variables del bloque 1: 2 variables. Python no tiene bloques: al acabar, el programa las borra con `del`. [python/marco-1, en python]
 python/marco-1 se compone de python/variable-b, python/variable-c
 Variable `b`: A `b`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/variable-b, en python/marco-1]
 python/variable-b, Tipo: `Nodo` (norma)
-python/variable-b apunta python/objeto-b: Mientras exista, `b` no se libera.
+python/variable-b apunta python/objeto-b: Mientras exista, el contador de `b` no llega a cero.
 Variable `c`: A `c`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/variable-c, en python/marco-1]
 python/variable-c, Tipo: `Nodo` (norma)
-python/variable-c apunta python/objeto-c: Mientras exista, `c` no se libera.
+python/variable-c apunta python/objeto-c: Mientras exista, el contador de `c` no llega a cero.
 Objeto `a`: Al alcance, 4 celdas. Un nodo con dos punteros. Está en memoria y se puede usar. [python/objeto-a, en python]
 python/objeto-a se compone de python/objeto-a/izq, python/objeto-a/der, python/objeto-a/cuentas
 Campo `a.izq`: No lleva a ninguno. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/objeto-a/izq, en python/objeto-a]
@@ -1180,7 +1180,7 @@ Campo `a.der`: No lleva a ninguno. Es una referencia corriente: mientras se lleg
 python/objeto-a/der, Tipo: `Nodo` (norma)
 Contador de referencias de `a` (reference count): 1. Cuando llega a cero, el objeto se destruye en ese momento. En CPython vive en la cabecera del objeto. [python/objeto-a/cuentas, en python/objeto-a]
 Campo `b.izq`: A `c`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/objeto-b/izq, en python/objeto-b]
-python/objeto-b/izq apunta python/objeto-c: Mientras exista, `c` no se libera.
+python/objeto-b/izq apunta python/objeto-c: Mientras exista, el contador de `c` no llega a cero.
 Cuatro conjuntos: 3 objetos en memoria, 1 por usar. Si los cuatro coincidieran siempre, liberar sería fácil. Cada lenguaje se fía de uno distinto. [python/conjuntos, en python]
 Lo que puede alcanzar: `a`, `b` y `c`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [python/conjuntos/alcanza, en python/conjuntos]
 Lo que alguien sujeta: `a`, `b` y `c`. Los objetos con un dueño o con el contador por encima de cero. Un ciclo se queda aquí aunque nadie llegue a él. [python/conjuntos/sujetan, en python/conjuntos]
@@ -1190,15 +1190,15 @@ Variables de `main`: 1 variable. Duran lo que dura el programa. [java/marco-0, e
 java/marco-0 se compone de java/variable-a
 Variable `a`: A `a`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-a, en java/marco-0]
 java/variable-a, Tipo: `Nodo` (norma)
-java/variable-a apunta java/objeto-a: Mientras exista, `a` no se libera.
+java/variable-a apunta java/objeto-a: Mientras el programa pueda llegar a `a` por aquí, no se libera.
 Variables del bloque 1: 2 variables. Se acaban al cerrar la llave. [java/marco-1, en java]
 java/marco-1 se compone de java/variable-b, java/variable-c
 Variable `b`: A `b`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-b, en java/marco-1]
 java/variable-b, Tipo: `Nodo` (norma)
-java/variable-b apunta java/objeto-b: Mientras exista, `b` no se libera.
+java/variable-b apunta java/objeto-b: Mientras el programa pueda llegar a `b` por aquí, no se libera.
 Variable `c`: A `c`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-c, en java/marco-1]
 java/variable-c, Tipo: `Nodo` (norma)
-java/variable-c apunta java/objeto-c: Mientras exista, `c` no se libera.
+java/variable-c apunta java/objeto-c: Mientras el programa pueda llegar a `c` por aquí, no se libera.
 Objeto `a`: Al alcance, 4 celdas. Un nodo con dos punteros. Está en memoria y se puede usar. [java/objeto-a, en java]
 java/objeto-a se compone de java/objeto-a/izq, java/objeto-a/der
 Campo `a.izq`: No lleva a ninguno. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/objeto-a/izq, en java/objeto-a]
@@ -1206,7 +1206,7 @@ java/objeto-a/izq, Tipo: `Nodo` (norma)
 Campo `a.der`: No lleva a ninguno. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/objeto-a/der, en java/objeto-a]
 java/objeto-a/der, Tipo: `Nodo` (norma)
 Campo `b.izq`: A `c`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/objeto-b/izq, en java/objeto-b]
-java/objeto-b/izq apunta java/objeto-c: Mientras exista, `c` no se libera.
+java/objeto-b/izq apunta java/objeto-c: Mientras el programa pueda llegar a `c` por aquí, no se libera.
 Cuatro conjuntos: 3 objetos en memoria, 1 por usar. Si los cuatro coincidieran siempre, liberar sería fácil. Cada lenguaje se fía de uno distinto. [java/conjuntos, en java]
 Lo que puede alcanzar: `a`, `b` y `c`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [java/conjuntos/alcanza, en java/conjuntos]
 Lo que ocupa memoria: `a`, `b` y `c`. Los objetos cuyas celdas no se han devuelto. Lo que está aquí y no va a usarse es memoria perdida, tenga o no solución. [java/conjuntos/ocupan, en java/conjuntos]
@@ -1216,16 +1216,16 @@ c se compone de c/marco-0, c/objeto-a, c/objeto-b, c/objeto-c, c/conjuntos, c/tr
 Objeto `b`: Perdido, 4 celdas. El programa ya no puede llegar a él y nadie lo va a liberar: es una fuga. [c/objeto-b, en c]
 Lo que puede alcanzar: `a`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [c/conjuntos/alcanza, en c/conjuntos]
 cpp se compone de cpp/marco-0, cpp/objeto-a, cpp/objeto-b, cpp/objeto-c, cpp/conjuntos, cpp/trabajo
-Objeto `b`: Destruido, con su memoria sin devolver. Su destructor ya ha pasado. Falta devolver su memoria. [cpp/objeto-b, en cpp]
+Objeto `b`: Destruido, con su memoria sin devolver. Su destructor ya se ha ejecutado. Falta devolver su memoria. [cpp/objeto-b, en cpp]
 Lo que puede alcanzar: `a`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [cpp/conjuntos/alcanza, en cpp/conjuntos]
 Lo que alguien sujeta: `a` y `c`. Los objetos con un dueño o con el contador por encima de cero. Un ciclo se queda aquí aunque nadie llegue a él. [cpp/conjuntos/sujetan, en cpp/conjuntos]
 rust se compone de rust/marco-0, rust/objeto-a, rust/objeto-b, rust/objeto-c, rust/conjuntos, rust/trabajo
-Objeto `b`: Destruido, con su memoria sin devolver. Su destructor ya ha pasado. Falta devolver su memoria. [rust/objeto-b, en rust]
+Objeto `b`: Destruido, con su memoria sin devolver. Su destructor ya se ha ejecutado. Falta devolver su memoria. [rust/objeto-b, en rust]
 Lo que puede alcanzar: `a`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [rust/conjuntos/alcanza, en rust/conjuntos]
 Lo que alguien sujeta: `a` y `c`. Los objetos con un dueño o con el contador por encima de cero. Un ciclo se queda aquí aunque nadie llegue a él. [rust/conjuntos/sujetan, en rust/conjuntos]
 Variables del bloque 1: 1 variable. Python no tiene bloques: al acabar, el programa las borra con `del`. [python/marco-1, en python]
 python/marco-1 se compone de python/variable-c
-Objeto `b`: Destruido, con su memoria sin devolver. Su destructor ya ha pasado. Falta devolver su memoria. [python/objeto-b, en python]
+Objeto `b`: Destruido, con su memoria sin devolver. Su destructor ya se ha ejecutado. Falta devolver su memoria. [python/objeto-b, en python]
 Lo que puede alcanzar: `a` y `c`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [python/conjuntos/alcanza, en python/conjuntos]
 Lo que alguien sujeta: `a` y `c`. Los objetos con un dueño o con el contador por encima de cero. Un ciclo se queda aquí aunque nadie llegue a él. [python/conjuntos/sujetan, en python/conjuntos]
 java se compone de java/marco-0, java/objeto-a, java/objeto-b, java/objeto-c, java/conjuntos, java/trabajo
@@ -1239,7 +1239,7 @@ Lo que alguien sujeta: `a`. Los objetos con un dueño o con el contador por enci
 Lo que ocupa memoria: `a` y `b`. Los objetos cuyas celdas no se han devuelto. Lo que está aquí y no va a usarse es memoria perdida, tenga o no solución. [rust/conjuntos/ocupan, en rust/conjuntos]
 Objeto `b`: Liberado. Su memoria ya se devolvió. Se queda aquí dibujado para que se vea quién sigue apuntando a él. [python/objeto-b, en python]
 Lo que ocupa memoria: `a` y `c`. Los objetos cuyas celdas no se han devuelto. Lo que está aquí y no va a usarse es memoria perdida, tenga o no solución. [python/conjuntos/ocupan, en python/conjuntos]
-C++: 1 objeto en memoria, 4 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor pasa en ese mismo momento. [cpp, en la mesa]
+C++: 1 objeto en memoria, 4 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor se ejecuta en ese mismo momento. [cpp, en la mesa]
 Cuatro conjuntos: 1 objeto en memoria, 1 por usar. Si los cuatro coincidieran siempre, liberar sería fácil. Cada lenguaje se fía de uno distinto. [cpp/conjuntos, en cpp]
 Lo que ocupa memoria: `a`. Los objetos cuyas celdas no se han devuelto. Lo que está aquí y no va a usarse es memoria perdida, tenga o no solución. [cpp/conjuntos/ocupan, en cpp/conjuntos]
 Rust: 1 objeto en memoria, 4 celdas. Los dueños son los mismos que en C++, pero el compilador comprueba antes de ejecutar que nadie use lo que ya no está. [rust, en la mesa]
@@ -1275,7 +1275,7 @@ Contadores de `a` (control block): 1 fuerte y 1 débil. Cuando los fuertes llega
 Línea 5: Hecha. En esta línea se usa lo de `w`. [programa/4, en programa]
 Variable `b`: No lleva a ninguno. Es uno de los dueños de su objeto, que dura hasta que desaparece el último. [cpp/variable-b, en cpp/marco-0]
 Variable `w`: Al sitio donde estaba `a`. Mira un objeto sin sujetarlo. Antes de usarlo hay que comprobar que sigue ahí. [cpp/variable-w, en cpp/marco-0]
-Objeto `a`: Destruido, con su memoria sin devolver. Su destructor ya ha pasado y no se puede usar, pero su memoria no se devuelve hasta que desaparezca el último puntero débil. [cpp/objeto-a, en cpp]
+Objeto `a`: Destruido, con su memoria sin devolver. Su destructor ya se ha ejecutado y no se puede usar, pero su memoria no se devuelve hasta que desaparezca el último puntero débil. [cpp/objeto-a, en cpp]
 Lo que todavía va a usar: Ninguno. Los objetos que se leen en las líneas que quedan. Ningún lenguaje lo sabe: haría falta adivinar el futuro. [cpp/conjuntos/usara, en cpp/conjuntos]
 Línea 7: Por hacer. En esta línea se llama al recolector. [programa/6, en programa]
 Lo que todavía va a usar: Ninguno. Los objetos que se leen en las líneas que quedan. Ningún lenguaje lo sabe: haría falta adivinar el futuro. [python/conjuntos/usara, en python/conjuntos]
@@ -1336,7 +1336,7 @@ rust/objeto-h/padre apunta rust/objeto-p: Lleva a `p`, pero no impide que se lib
 Contadores de `h` (control block): 2 fuertes y 0 débiles. Cuando los fuertes llegan a cero se destruye el objeto. Cuando además no queda ninguno débil se devuelve la memoria de los contadores. [rust/objeto-h/cuentas, en rust/objeto-h]
 Lo que puede alcanzar: `p` y `h`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [rust/conjuntos/alcanza, en rust/conjuntos]
 Variable `p`: Sin valor. Es uno de los dueños de su objeto, que dura hasta que desaparece el último. [rust/variable-p, en rust/marco-0]
-Objeto `p`: Destruido, con su memoria sin devolver. Su destructor ya ha pasado y no se puede usar, pero su memoria no se devuelve hasta que desaparezca el último puntero débil. [rust/objeto-p, en rust]
+Objeto `p`: Destruido, con su memoria sin devolver. Su destructor ya se ha ejecutado y no se puede usar, pero su memoria no se devuelve hasta que desaparezca el último puntero débil. [rust/objeto-p, en rust]
 Contadores de `p` (control block): 0 fuertes y 1 débil. Cuando los fuertes llegan a cero se destruye el objeto. Cuando además no queda ninguno débil se devuelve la memoria de los contadores. [rust/objeto-p/cuentas, en rust/objeto-p]
 Campo `h.padre`: Al sitio donde estaba `p`. Mira un objeto sin sujetarlo. Antes de usarlo hay que comprobar que sigue ahí. [rust/objeto-h/padre, en rust/objeto-h]
 Lo que todavía va a usar: Ninguno. Los objetos que se leen en las líneas que quedan. Ningún lenguaje lo sabe: haría falta adivinar el futuro. [rust/conjuntos/usara, en rust/conjuntos]
@@ -1364,7 +1364,7 @@ java se compone de java/marco-0, java/marco-1, java/objeto-a, java/objeto-b, jav
 java/marco-0 se compone de java/variable-a, java/variable-r
 Variable `r`: A `b`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-r, en java/marco-0]
 java/variable-r, Tipo: `Nodo` (norma)
-java/variable-r apunta java/objeto-b: Mientras exista, `b` no se libera.
+java/variable-r apunta java/objeto-b: Mientras el programa pueda llegar a `b` por aquí, no se libera.
 Variables del bloque 1: 1 variable. Se acaban al cerrar la llave. [java/marco-1, en java]
 java/marco-1 se compone de java/variable-b
 c se compone de c/marco-0, c/marco-1, c/objeto-a, c/objeto-b, c/conjuntos, c/trabajo
@@ -1378,7 +1378,7 @@ Lo que puede alcanzar: `a` y `b`. Los objetos a los que se llega desde las varia
 Lo que ocupa memoria: `a` y `b`. Los objetos cuyas celdas no se han devuelto. Lo que está aquí y no va a usarse es memoria perdida, tenga o no solución. [c/conjuntos/ocupan, en c/conjuntos]
 Variable `r`: Al sitio donde estaba `b`. Lleva a un objeto que es de otro. [cpp/variable-r, en cpp/marco-0]
 c se compone de c/marco-0, c/objeto-a, c/objeto-b, c/conjuntos, c/trabajo
-C++: Parado con 1 objeto en memoria, 4 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor pasa en ese mismo momento. [cpp, en la mesa]
+C++: Parado con 1 objeto en memoria, 4 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor se ejecuta en ese mismo momento. [cpp, en la mesa]
 Lo que todavía va a usar: Ninguno. Los objetos que se leen en las líneas que quedan. Ningún lenguaje lo sabe: haría falta adivinar el futuro. [c/conjuntos/usara, en c/conjuntos]
 programa se compone de programa/0, programa/1, programa/2, programa/3, programa/4, programa/5, programa/6, programa/7, programa/8, programa/9, programa/10
 Línea 4: Es la que toca. En esta línea lo de `c` pasa a `b.izq`. [programa/3, en programa]
@@ -1398,15 +1398,15 @@ Línea 5: Es la que toca. En esta línea `ultimo` comparte lo de `p`. [programa/
 java/marco-0 se compone de java/variable-ultimo, java/variable-p
 Variable `ultimo`: A `a`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-ultimo, en java/marco-0]
 java/variable-ultimo, Tipo: `Nodo` (norma)
-java/variable-ultimo apunta java/objeto-a: Mientras exista, `a` no se libera.
+java/variable-ultimo apunta java/objeto-a: Mientras el programa pueda llegar a `a` por aquí, no se libera.
 Variable `p`: A `b`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-p, en java/marco-0]
 java/variable-p, Tipo: `Nodo` (norma)
-java/variable-p apunta java/objeto-b: Mientras exista, `b` no se libera.
+java/variable-p apunta java/objeto-b: Mientras el programa pueda llegar a `b` por aquí, no se libera.
 java/objeto-a se compone de java/objeto-a/ant
 Campo `a.ant`: No lleva a ninguno. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/objeto-a/ant, en java/objeto-a]
 java/objeto-a/ant, Tipo: `Nodo` (norma)
 Campo `b.ant`: A `a`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/objeto-b/ant, en java/objeto-b]
-java/objeto-b/ant apunta java/objeto-a: Mientras exista, `a` no se libera.
+java/objeto-b/ant apunta java/objeto-a: Mientras el programa pueda llegar a `a` por aquí, no se libera.
 cpp/marco-0 se compone de cpp/variable-ultimo, cpp/variable-p
 Variable `ultimo`: A `a`. Es uno de los dueños de su objeto, que dura hasta que desaparece el último. [cpp/variable-ultimo, en cpp/marco-0]
 cpp/variable-ultimo, Tipo: `std::shared_ptr` (norma)
@@ -1430,7 +1430,7 @@ Línea 1: Hecha. En esta línea se crea `a` con un archivo abierto y lo recibe `
 java/marco-0 se compone de java/variable-f
 Variable `f`: A `a`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-f, en java/marco-0]
 java/variable-f, Tipo: `Nodo` (norma)
-java/variable-f apunta java/objeto-a: Mientras exista, `a` no se libera.
+java/variable-f apunta java/objeto-a: Mientras el programa pueda llegar a `a` por aquí, no se libera.
 java/objeto-a se compone de java/objeto-a/sig
 java/objeto-a, Archivo: Abierto (ilustracion)
 Campo `a.sig`: No lleva a ninguno. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/objeto-a/sig, en java/objeto-a]
@@ -1439,7 +1439,7 @@ python se compone de python/marco-0, python/objeto-a, python/conjuntos, python/t
 python/marco-0 se compone de python/variable-f
 Variable `f`: A `a`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/variable-f, en python/marco-0]
 python/variable-f, Tipo: `Nodo` (norma)
-python/variable-f apunta python/objeto-a: Mientras exista, `a` no se libera.
+python/variable-f apunta python/objeto-a: Mientras exista, el contador de `a` no llega a cero.
 python/objeto-a se compone de python/objeto-a/sig, python/objeto-a/cuentas
 python/objeto-a, Archivo: Abierto (ilustracion)
 Campo `a.sig`: No lleva a ninguno. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/objeto-a/sig, en python/objeto-a]
@@ -1477,18 +1477,18 @@ python se compone de python/marco-0, python/marco-1, python/objeto-v, python/obj
 python/marco-0 se compone de python/variable-v, python/variable-a
 Variable `v`: A `v`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/variable-v, en python/marco-0]
 python/variable-v, Tipo: `Nodo` (norma)
-python/variable-v apunta python/objeto-v: Mientras exista, `v` no se libera.
+python/variable-v apunta python/objeto-v: Mientras exista, el contador de `v` no llega a cero.
 Campo `a.der`: A `c`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [python/objeto-a/der, en python/objeto-a]
-python/objeto-a/der apunta python/objeto-c: Mientras exista, `c` no se libera.
+python/objeto-a/der apunta python/objeto-c: Mientras exista, el contador de `c` no llega a cero.
 Lo que puede alcanzar: `v`, `a`, `b` y `c`. Los objetos a los que se llega desde las variables. Un recolector que sigue punteros conserva justo esto. [python/conjuntos/alcanza, en python/conjuntos]
 Lo que alguien sujeta: `v`, `a`, `b` y `c`. Los objetos con un dueño o con el contador por encima de cero. Un ciclo se queda aquí aunque nadie llegue a él. [python/conjuntos/sujetan, en python/conjuntos]
 Lo que ocupa memoria: `v`, `a`, `b` y `c`. Los objetos cuyas celdas no se han devuelto. Lo que está aquí y no va a usarse es memoria perdida, tenga o no solución. [python/conjuntos/ocupan, en python/conjuntos]
 java/marco-0 se compone de java/variable-v, java/variable-a
 Variable `v`: A `v`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/variable-v, en java/marco-0]
 java/variable-v, Tipo: `Nodo` (norma)
-java/variable-v apunta java/objeto-v: Mientras exista, `v` no se libera.
+java/variable-v apunta java/objeto-v: Mientras el programa pueda llegar a `v` por aquí, no se libera.
 Campo `a.der`: A `c`. Es una referencia corriente: mientras se llegue a ella, su objeto sigue. [java/objeto-a/der, en java/objeto-a]
-java/objeto-a/der apunta java/objeto-c: Mientras exista, `c` no se libera.
+java/objeto-a/der apunta java/objeto-c: Mientras el programa pueda llegar a `c` por aquí, no se libera.
 Línea 10: Hecha. En esta línea se libera a mano lo de `a.izq`. [programa/9, en programa]
 Línea 12: Es la que toca. En esta línea se libera a mano lo de `a`. [programa/11, en programa]
 Campo `a.izq`: Al sitio donde estaba `b`. Es una dirección. C no sabe si hay que liberar lo que hay en ella ni si ya se liberó. [c/objeto-a/izq, en c/objeto-a]
@@ -1611,7 +1611,7 @@ Variable `r`: Al sitio donde estaba `a`. Es una dirección. C no sabe si hay que
 Variable `s`: Al sitio donde estaba `a`. Es una dirección. C no sabe si hay que liberar lo que hay en ella ni si ya se liberó. [c/variable-s, en c/marco-0]
 Variable `s`: Al sitio donde estaba `a`. Lleva a un objeto que es de otro. [cpp/variable-s, en cpp/marco-0]
 Objeto `a`: Liberado. Su memoria ya se devolvió. Queda su bloque de control, porque algún puntero débil todavía lo mira. [cpp/objeto-a, en cpp]
-C++: Parado con 0 objetos en memoria, 0 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor pasa en ese mismo momento. [cpp, en la mesa]
+C++: Parado con 0 objetos en memoria, 0 celdas. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor se ejecuta en ese mismo momento. [cpp, en la mesa]
 programa se compone de programa/0, programa/1, programa/2
 rust/marco-0 se compone de rust/variable-a, rust/variable-b
 Variable `b`: A `b`. Es uno de los dueños de su objeto, que dura hasta que desaparece el último. [rust/variable-b, en rust/marco-0]
@@ -1628,7 +1628,7 @@ Java: 1 objeto en memoria, 1 celda. Nadie libera nada. De vez en cuando un recol
 Objeto `a`: Al alcance, 1 celda. Un nodo con dos punteros. Está en memoria y se puede usar. [java/objeto-a, en java]
 Python: 1 objeto en memoria, 1 celda. Cada objeto lleva la cuenta de los punteros que lo sujetan y desaparece cuando llega a cero. Para los ciclos hay además un recolector. [python, en la mesa]
 Objeto `a`: Al alcance, 1 celda. Un nodo con dos punteros. Está en memoria y se puede usar. [python/objeto-a, en python]
-C++: 1 objeto en memoria, 1 celda. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor pasa en ese mismo momento. [cpp, en la mesa]
+C++: 1 objeto en memoria, 1 celda. Cada objeto tiene un dueño, o varios que llevan la cuenta. Cuando desaparece el último, el destructor se ejecuta en ese mismo momento. [cpp, en la mesa]
 Objeto `a`: Al alcance, 1 celda. Un nodo con dos punteros. Está en memoria y se puede usar. [cpp/objeto-a, en cpp]
 Variable `f`: Al sitio donde estaba `a`. Es una dirección. C no sabe si hay que liberar lo que hay en ella ni si ya se liberó. [c/variable-f, en c/marco-0]
 Objeto `a`: Basura, 1 celda. El programa ya no puede llegar a él, y ocupa memoria hasta que pase un recolector. [java/objeto-a, en java]

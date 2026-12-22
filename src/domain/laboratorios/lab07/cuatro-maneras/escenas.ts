@@ -112,7 +112,7 @@ const salirDelAmbito: Escena = {
       return donde.length === 2 ? 2 : 3;
     },
     explicacion: ([final]) =>
-      `Siguen en ${nombrar(conRestos(final))}. En C nadie ha llamado a \`free\`. En Java son basura desde que se cerró la llave, pero no ha hecho falta memoria y el recolector no ha llegado a pasar. Los otros los destruyen en la misma llave.`,
+      `Siguen en ${nombrar(conRestos(final))}. En C nadie ha llamado a \`free\`. En Java son basura desde que se cerró la llave, pero no ha hecho falta memoria y el recolector no ha llegado a pasar. C++ y Rust los destruyen al cerrarla. Python no tiene llaves, y sus variables durarían hasta el final de la función: aquí se van porque el programa las borra con \`del b, c\`.`,
   },
 };
 
@@ -159,7 +159,7 @@ const elUltimoApagaLaLuz: Escena = {
       return esperan === 0 ? 0 : esperan;
     },
     explicacion: ([junto, aparte]) =>
-      `El destructor pasa en el mismo momento en las dos. Con \`make_shared\`, el objeto y sus contadores son una sola petición de memoria. Como \`w\` todavía necesita los contadores, ${celdasQueSiguen(junto)}. Con dos peticiones, ${celdasQueSiguen(aparte)}: solo queda el bloque de control.`,
+      `El destructor se ejecuta en el mismo momento en las dos. Con \`make_shared\`, el objeto y sus contadores son una sola petición de memoria. Como \`w\` todavía necesita los contadores, ${celdasQueSiguen(junto)}. Con dos peticiones, ${celdasQueSiguen(aparte)}: solo queda el bloque de control.`,
   },
 };
 
@@ -228,7 +228,7 @@ const raiiYCiclo: Escena = {
   horizonte: 14,
   fotogramas: [0, 5, 6, 7],
   prediccion: {
-    pregunta: '¿Cuántos destructores pasan en cada historia al cerrar el bloque?',
+    pregunta: '¿Cuántos destructores se ejecutan en cada historia al cerrar el bloque?',
     opciones: [
       'Dos en las dos',
       'Ninguno en la primera y dos en la segunda',
@@ -501,7 +501,7 @@ const cuatroRegimenes: Escena = {
     explicacion: ([final]) => {
       const cuesta = (uno: Lenguaje): Ejecucion['trabajo'] =>
         de(final, uno)?.trabajo ?? { pedidas: 0, liberadas: 0, cambiosDeContador: 0, recorridos: 0 };
-      return `Recorre ${cuesta('java').recorridos}: sale de las variables y nunca llega a la basura. Al recorrer, le da igual que haya tres nodos que tirar o tres millones. C devuelve la memoria ${contar(cuesta('c').liberadas, 'vez', 'veces')}, y C++ otras ${cuesta('cpp').liberadas} sin que nadie lo escriba. Python cambia contadores ${contar(cuesta('python').cambiosDeContador, 'vez', 'veces')}.`;
+      return `Recorre ${cuesta('java').recorridos}: sale de las variables y nunca llega a la basura. Para recorrer lo vivo, da igual que haya tres nodos que tirar o tres millones. C devuelve la memoria ${contar(cuesta('c').liberadas, 'vez', 'veces')}, y C++ otras ${cuesta('cpp').liberadas} sin que nadie lo escriba. Python cambia contadores ${contar(cuesta('python').cambiosDeContador, 'vez', 'veces')} al asignar y al borrar, y alguna más cada vez que pasa un objeto a una función.`;
     },
   },
 };

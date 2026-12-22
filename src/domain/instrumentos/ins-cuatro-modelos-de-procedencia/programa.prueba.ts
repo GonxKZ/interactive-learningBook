@@ -47,7 +47,7 @@ describe('el lenguaje en el que se escriben los programas', () => {
       Array(MAXIMO_DE_LINEAS + 1)
         .fill('p = &x')
         .join('\n'),
-      'Caben doce renglones como mucho.',
+      'Caben ocho renglones como mucho.',
     ],
   ])('dice qué renglón está mal', (texto, error) => {
     expect(leerPrograma(texto)).toEqual({ error });

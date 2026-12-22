@@ -72,7 +72,7 @@ describe('lo que ocupa cada pieza en la lámina', () => {
   it('un hilo ocupa de una punta a la otra, con su arco', () => {
     const hilo = { ...comun, forma: 'hilo', radio: 0.1 } as const;
     expect(cajasDe([{ ...hilo, en: [1, 0, 1], hasta: [5, 2, -3] }])).toEqual([[10, -32, 50, 10]]);
-    expect(cajasDe([{ ...hilo, en: [5, 0, -3], hasta: [1, 2, 1], arco: 4 }])).toEqual([[10, -36, 50, 10]]);
+    expect(cajasDe([{ ...hilo, en: [5, 0, -3], hasta: [1, 2, 1], arco: 4 }])).toEqual([[10, -30, 50, 8]]);
     expect(cajasDe([{ ...hilo, en: [0, 5, 0], hasta: [1, 1, 1] }])).toEqual([[0, -5, 10, 9]]);
   });
 
@@ -594,7 +594,7 @@ describe('varios nombres a la vez', () => {
       {
         "doble, abierta": [
           "ficha a 330°, 6 letras, desde 623 213",
-          "hilo a 345°, 2.3 letras, desde 763 181",
+          "hilo a 330°, 2.3 letras, desde 760 194",
           "placa a 240°, 2.3 letras, desde 428 268",
           "chip a 270°, 2.3 letras, desde 440 145",
           "contacto a 75°, 2.3 letras, desde 655 263",
@@ -605,23 +605,23 @@ describe('varios nombres a la vez', () => {
           "chip a 285°, 2.3 letras, desde 668 173",
           "ficha a 240°, 2.3 letras, desde 618 214",
           "contacto a 285°, 2.3 letras, desde 817 214",
-          "hilo a 285°, 3 letras, desde 746 186",
+          "hilo a 285°, 3 letras, desde 746 188",
           "funda a 240°, 3.8 letras, desde 540 242",
         ],
         "sola, abierta": [
-          "ficha a 255°, 3.8 letras, desde 202 198",
-          "hilo a 315°, 2.3 letras, desde 294 178",
           "funda a 255°, 4.8 letras, desde 124 229",
-          "placa a 240°, 2.3 letras, desde 291 141",
+          "placa a 300°, 2.3 letras, desde 323 165",
           "chip a 255°, 2.3 letras, desde 54 151",
+          "ficha a 255°, 3.8 letras, desde 202 198",
           "contacto a 90°, 2.3 letras, desde 226 236",
+          "hilo a 330°, 2.3 letras, desde 304 184",
         ],
         "sola, cerrada": [
           "placa a 270°, 2.3 letras, desde 57 239",
           "chip a 270°, 2.3 letras, desde 236 168",
           "ficha a 255°, 2.3 letras, desde 202 198",
           "contacto a 90°, 2.3 letras, desde 346 199",
-          "hilo a 270°, 2.3 letras, desde 294 178",
+          "hilo a 270°, 2.3 letras, desde 294 179",
           "funda a 255°, 2.3 letras, desde 141 219",
         ],
       }

@@ -11,7 +11,7 @@ import { area, dentroDe, envolvente, estaDentro, recortar } from '../grabado/geo
 import type { Camara, Punto } from '../grabado/geometria.ts';
 import { alReves, cuaternion, girar, por, resta, suma } from '../montaje/algebra.ts';
 import type { Cuaternion } from '../montaje/algebra.ts';
-import { proyectar } from '../montaje/camara.ts';
+import { anchoDeLetra, proyectar } from '../montaje/camara.ts';
 import { apartado, turnosDe } from '../montaje/despiece.ts';
 import type { Solido, V3 } from '../montaje/montaje.ts';
 
@@ -80,6 +80,12 @@ const quienEs = ({ pieza = '', ejemplar }: Solido): string =>
 const esquinas = (a: V3, b: V3): readonly V3[] =>
   [a[0], b[0]].flatMap((x) => [a[1], b[1]].flatMap((y) => [a[2], b[2]].map((z): V3 => [x, y, z])));
 
+const TRAMOS = 10;
+
+/** Un punto de un hilo, de 0 a 1, desde donde empieza: la curva que le da el motor. */
+const enElHilo = ({ en, hasta, arco = 0 }: Extract<Solido, { forma: 'hilo' }>, t: number): V3 =>
+  suma(por(resta(hasta, en), t), [0, 4 * arco * t * (1 - t), 0]);
+
 /** Lo que ocupa un sólido alrededor de su sitio, antes de girarlo y sin contar las copias. */
 function huecoDe(solido: Solido): readonly V3[] {
   if ('mide' in solido) {
@@ -87,12 +93,7 @@ function huecoDe(solido: Solido): readonly V3[] {
     return esquinas([-x / 2, 0, -z / 2], [x / 2, y, z / 2]);
   }
   if (solido.forma === 'hilo') {
-    const [x, y, z] = resta(solido.hasta, solido.en);
-    const alza = solido.arco ?? 0;
-    return esquinas(
-      [Math.min(0, x), Math.min(0, y), Math.min(0, z)],
-      [Math.max(0, x), Math.max(0, y) + alza, Math.max(0, z)],
-    );
+    return Array.from({ length: TRAMOS + 1 }, (_, k) => enElHilo(solido, k / TRAMOS));
   }
   if (solido.forma === 'nube') return [];
   const { hoja, grosor = 0 } = solido;
@@ -239,7 +240,9 @@ const REJILLA: readonly (readonly [number, number])[] = [
 ];
 
 /** Un punto de la cara de arriba, repartido de 0 a 1. Si hay copias, el centro de la que caiga más cerca. */
-function puntoDeArriba({ solido: { copias }, desde, hasta }: Puesto, fx: number, fz: number): V3 {
+function puntoDeArriba({ solido, desde, hasta }: Puesto, fx: number, fz: number): V3 {
+  if (solido.forma === 'hilo') return suma(enElHilo(solido, fx), [0, solido.radio, 0]);
+  const { copias } = solido;
   const enEje = (k: 0 | 2, f: number): number => {
     const [minimo, maximo] = [desde[k], hasta[k]];
     const cuantas = copias?.cuantas[k] ?? 1;
@@ -257,6 +260,16 @@ function cabeEn(solido: Solido, [x, , z]: V3): boolean {
   const { contorno, huecos = [] } = solido.hoja;
   return estaDentro(contorno, [x, z]) && !huecos.some((hueco) => estaDentro(hueco, [x, z]));
 }
+
+/** Lo que cuesta poner un ancla encima de una letra impresa: se prefiere otro sitio si lo hay. */
+const SOBRE_LETRA = 0.6;
+
+const tapaLetra = ({ impresos = [] }: Solido, [x, , z]: V3): boolean =>
+  impresos.some(
+    ({ texto, en, cuerpo }) =>
+      Math.abs(x - en[0]) < anchoDeLetra(texto, cuerpo) / 2 + cuerpo * 0.3 &&
+      Math.abs(z - en[1]) < cuerpo * 0.8,
+  );
 
 /** Los puntos de una pieza que se ven y a los que puede llegar una línea, por la cara de arriba. */
 export function anclasDe(
@@ -283,9 +296,18 @@ export function anclasDe(
       const local = puntoDeArriba(puesto, fx, fz);
       if (!cabeEn(puesto.solido, local)) return [];
       const p = enElMontaje(puesto, local);
-      if (puestos.some((otro) => otro !== puesto && tapado(ojo, p, otro))) return [];
+      // Un hilo es tan fino que no esconde nada.
+      if (puestos.some((otro) => otro !== puesto && otro.solido.forma !== 'hilo' && tapado(ojo, p, otro)))
+        return [];
       const { x, y } = proyector(p);
-      return [{ quien: quienEs(puesto.solido), en: [x, y], lugar: p, peor: i / 20 + (1 - mide / mayor) / 2 }];
+      return [
+        {
+          quien: quienEs(puesto.solido),
+          en: [x, y],
+          lugar: p,
+          peor: i / 20 + (1 - mide / mayor) / 2 + (tapaLetra(puesto.solido, local) ? SOBRE_LETRA : 0),
+        },
+      ];
     }),
   );
 }

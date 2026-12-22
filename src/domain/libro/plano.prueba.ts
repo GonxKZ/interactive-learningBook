@@ -124,6 +124,17 @@ describe('planoDe', () => {
     }
   });
 
+  it('o se ve la lámina entera o se ve de cerca, dentro de su filete: a medias se cortaría en el aire', () => {
+    const paradas = [...plano.paradas, ...(plano.casos['leer'] ?? [])].filter(({ nivel }) => nivel === 0);
+    for (const tamano of ['ancho', 'estrecho'] as const)
+      for (const { pose, poseEstrecha } of paradas) {
+        const suya = tamano === 'ancho' ? pose : poseEstrecha;
+        if (suya === undefined) continue;
+        const veces = plano.reposo[tamano].distancia / suya.distancia;
+        expect(veces <= 1.001 || veces >= 1.999).toBe(true);
+      }
+  });
+
   it('a lo que está dentro de otra pieza se baja', () => {
     expect(parada('celda')).toMatchObject({ nivel: 1 });
     expect(parada('celda')?.pose?.grados).toBe(10);

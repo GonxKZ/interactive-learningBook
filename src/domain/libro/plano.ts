@@ -34,8 +34,18 @@ const PIEZA: Readonly<Record<Tamano, Hueco>> = {
   ancho: { ancho: 0.4, alto: 0.56 },
   estrecho: { ancho: 0.66, alto: 0.5 },
 };
-/** Lo que se acerca la cámara como mucho, en veces la distancia a la que se ve entera: suelta, y en un caso. */
-const CERCA = { pieza: 0.3, caso: 0.55 } as const;
+/** Lo que ocupa la lámina con sus piezas separadas: en el aire puede salirse de su sitio. */
+const SEPARADA: Readonly<Record<Tamano, Hueco>> = {
+  ancho: { ancho: 0.9, alto: 1.1 },
+  estrecho: { ancho: 1.05, alto: 1.05 },
+};
+/** Las veces que se acerca la cámara como mucho: a una pieza suelta, y en un caso, donde importa lo de alrededor. */
+const VECES = { pieza: 3.3, caso: 2 } as const;
+/**
+ * O se ve la lámina entera, suelta sobre la página, o se ve de cerca, dentro de su filete. Entre una cosa y otra el
+ * dibujo no cabe y se cortaría en el aire: a partir de `desde` se va hasta `hasta`, y si no, se queda entera.
+ */
+const DE_CERCA = { desde: 1.4, hasta: 2 } as const;
 /** Un dibujo apaisado cabe mejor girado en una página estrecha. Se gira si con eso sale al menos así de grande. */
 const GIRADO = { grados: -52, desde: 1.3 } as const;
 /** Cuántas piezas lleva el hilo, cuántos nombres la estampa y cuántas letras, como mucho, un nombre. */
@@ -138,13 +148,20 @@ export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: Dibujo)
     const piso = pisos[hallada?.nivel ?? 0];
     if (hallada === null || piso === undefined) return { pieza: id, nivel: 0, despiece };
     const poseEn = (tamano: Tamano): Pose => {
-      const entera =
-        hallada.nivel === 0
-          ? reposo[tamano]
-          : (encuadrar([...piso.puntos[como].values()].flat(), piso.pose, PAPELES[tamano], ENTERA[tamano]) ??
-            piso.pose);
-      const suya = encuadrar(hallada.puntos, entera, PAPELES[tamano], PIEZA[tamano]) ?? entera;
-      return poseCorta({ ...suya, distancia: Math.max(suya.distancia, entera.distancia * cerca) });
+      const papel = PAPELES[tamano];
+      const todos = [...piso.puntos[como].values()].flat();
+      const enSuPapel = hallada.nivel === 0 ? reposo[tamano] : piso.pose;
+      const deTodo = encuadrar(
+        todos,
+        enSuPapel,
+        papel,
+        como === 'juntas' ? ENTERA[tamano] : SEPARADA[tamano],
+      );
+      const entera = deTodo === null || deTodo.distancia < enSuPapel.distancia ? enSuPapel : deTodo;
+      const suya = encuadrar(hallada.puntos, enSuPapel, papel, PIEZA[tamano]) ?? entera;
+      const veces = Math.min(enSuPapel.distancia / suya.distancia, cerca);
+      if (veces < DE_CERCA.desde) return poseCorta(entera);
+      return poseCorta({ ...suya, distancia: enSuPapel.distancia / Math.max(DE_CERCA.hasta, veces) });
     };
     const [pose, poseEstrecha] = [poseEn('ancho'), poseEn('estrecho')];
     const papel = PAPELES.ancho;
@@ -183,7 +200,7 @@ export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: Dibujo)
   const delHilo = principales(dibujadas, comparar, EN_EL_HILO);
   const sinNombres = piezas.map(({ id }): Parada => {
     const enElHilo = id === primera || delHilo.has(id) ? {} : { enElHilo: false };
-    if (id !== primera) return { ...paradaEn(id, 'separadas', CERCA.pieza), ...enElHilo };
+    if (id !== primera) return { ...paradaEn(id, 'separadas', VECES.pieza), ...enElHilo };
     // Se empieza por la lámina entera, tal como está en el papel.
     const { ancla } = paradaEn(id, 'juntas', 1);
     return { pieza: id, nivel: 0, despiece: 0, ...(ancla === undefined ? {} : { ancla }) };
@@ -217,7 +234,7 @@ export function planoDe({ piezas, recorridos }: Explicada, { enReposo }: Dibujo)
       recorridos.map(({ id, pasos }) => [
         id,
         pasos.map(({ pieza }) => {
-          const { suelta: _, ...parada } = paradaEn(pieza, 'juntas', CERCA.caso);
+          const { suelta: _, ...parada } = paradaEn(pieza, 'juntas', VECES.caso);
           return parada;
         }),
       ]),

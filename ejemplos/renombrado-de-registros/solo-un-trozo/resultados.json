@@ -1,0 +1,33 @@
+{
+  "id": "renombrado-de-registros/solo-un-trozo",
+  "huella": "9402d6f671fb9373e1c6f73f507ab0b6768bc8453866af69e24f59e77e74a53b",
+  "huellas": {
+    "manifiesto": "5734165198d91d1937223f341b0a602090154771cdc21591ec1b13605538eefa",
+    "archivos": [
+      {
+        "nombre": "trozo.s",
+        "huella": "bff115347e1bfb9ccd76e7eee8f87f678ffd8e67da4ed2b4f1c9a6711b84ec78"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "e642eb7fcf203b8d0774ce31874f33d387b7948009d163bf4a53d23a6842f556"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:46.105Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c trozo.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribe al:  5.0 ciclos por multiplicación\nescribe eax: 1.0 ciclos por multiplicación\n",
+      "errores": ""
+    }
+  ]
+}

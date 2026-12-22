@@ -5,7 +5,9 @@
  */
 import type { Motor, Transicion } from '../../nucleo/motor.ts';
 import {
+  atrapados,
   CARRERA,
+  circuloDeEsperas,
   desenlace,
   iniciarEjecucion,
   opcionesDe,
@@ -13,7 +15,7 @@ import {
   type PasoDado,
 } from './ejecucion.ts';
 import { explorar, pasoHacia } from './exploracion.ts';
-import { lee, nivelDe, ocurreAntes, todosLosEventos, type IdEvento } from './grafo.ts';
+import { buscarEvento, lee, nivelDe, ocurreAntes, todosLosEventos, type IdEvento } from './grafo.ts';
 import { aristasDe, hayCiclo } from './ordenes.ts';
 import { examinar, piezas } from './piezas.ts';
 import { lugarDe, type Instruccion } from './programa.ts';
@@ -81,13 +83,19 @@ function sucesosDe(estado: Estado, dado: PasoDado): readonly Suceso[] {
         };
     }
   };
+  const esperan = atrapados(estado.programa, dado.ejecucion);
+  const alAcabar = (): readonly Suceso[] => {
+    if (pasosPosibles(estado.programa, estado.regla, dado.ejecucion).length > 0) {
+      return esperan.length === 0 ? [] : [{ tipo: 'da-vueltas', esperan }];
+    }
+    const circulo = circuloDeEsperas(estado.programa, dado.ejecucion);
+    return [{ tipo: 'acaba', final: desenlace(estado.programa, dado.ejecucion), circulo }];
+  };
   return [
     principal(),
     ...sincronizaCon.map((con): Suceso => ({ tipo: 'se-sincroniza', ...suya, con })),
     ...saltos.map((salto): Suceso => ({ tipo: 'salta', hilo, ...salto })),
-    ...(pasosPosibles(estado.programa, estado.regla, dado.ejecucion).length === 0
-      ? [{ tipo: 'acaba', final: desenlace(estado.programa, dado.ejecucion) } as const]
-      : []),
+    ...alAcabar(),
   ];
 }
 
@@ -110,6 +118,11 @@ function rechazar(estado: Estado, hilo: number, con: IdEvento | null): Suceso {
   if (posibles.length === 0) return { tipo: 'espera', hilo, linea, lugar };
   const pedida = opciones.find(({ paso }) => paso.con === con);
   if (pedida !== undefined && pedida.motivo !== null) {
+    const { motivo } = pedida;
+    if (instruccion.tipo === 'bloquear') {
+      const dueno = motivo.clase === 'sigue-esperando' ? (buscarEvento(ejecucion, con)?.hilo ?? null) : null;
+      return { tipo: 'cerrojo-ocupado', hilo, linea, cerrojo: lugar, dueno, regla, motivo };
+    }
     return {
       tipo: 'no-puede',
       hilo,
@@ -118,7 +131,7 @@ function rechazar(estado: Estado, hilo: number, con: IdEvento | null): Suceso {
       valor: pedida.valor ?? 0,
       lee: instruccion.tipo !== 'guardar',
       regla,
-      motivo: pedida.motivo,
+      motivo,
     };
   }
   return { tipo: 'hay-que-elegir', hilo, linea, valores: posibles.map(({ valor }) => valor ?? 0) };
@@ -170,6 +183,8 @@ const alternativas = ({ programa, regla, ejecucion }: Estado): readonly Accion[]
  */
 function siguiente({ programa, regla, metas, ejecucion }: Estado): Accion | null {
   for (const meta of metas) {
+    // Dando vueltas ya se está en el final que se busca, aunque se pueda seguir.
+    if (explorar(programa, regla)?.desde(ejecucion)?.get(meta)?.pasos === 0) return null;
     const paso = pasoHacia(programa, regla, ejecucion, meta);
     if (paso !== null) return aAccion(paso);
   }
@@ -230,10 +245,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     {
       nombre: 'nadie vuelve a ver en una variable un valor anterior al que ya le consta',
       seCumple: ({ ejecucion }) => {
-        const accesos = todosLosEventos(ejecucion).filter(({ variable }) => variable !== null);
         if (ejecucion.carrera !== null) return true;
-        return accesos.every((a) =>
-          accesos.every(
+        const eventos = todosLosEventos(ejecucion);
+        return eventos.every((a) =>
+          eventos.every(
             (b) =>
               a.variable !== b.variable ||
               !ocurreAntes(a, b) ||

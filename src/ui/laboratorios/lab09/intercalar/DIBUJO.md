@@ -18,7 +18,7 @@ Con eso se ven sin explicarlas las tres cosas que cuestan. `relaxed` mueve una p
 | Una operación que lee y escribe | Dos tarjetas **grapadas** por el canto | Entre ellas no cabe otra. Si se intenta, se ve la grapa |
 | `variable-m`, un cerrojo | Un **cordón con un nudo corredizo**, que dice «Libre» o «Echado» | Tomado, el nudo aprieta la tira del hilo que lo tiene. La del que espera cuelga sin llegar |
 | `fila-seq-cst` | Una **tira de billetes numerados** debajo de las cuerdas, uno por operación `seq_cst` | Se van cortando en orden. Cuando una elección cerraría el círculo, la tira se dobla sobre sí misma, y se ve qué billete tendría que ir delante de sí mismo |
-| `finales/r1-0-r2-0` | Una **etiqueta** al pie, una por final | De pie, todavía puede salir. Doblada hacia atrás, ya no. Las que estos órdenes prohíben están tachadas desde el principio |
+| `finales/r1-0-r2-0` | Una **etiqueta** al pie, una por final | Boca abajo mientras la escena tenga una pregunta sin contestar, porque casi todas preguntan qué finales salen. Al contestar se dan la vuelta. De pie, todavía puede salir. Doblada hacia atrás, ya no. Las que estos órdenes prohíben están tachadas |
 | `carrera` | Un **rasgón** que va de una línea a la otra | Todas las tarjetas se vuelven del revés, en blanco. Los valores desaparecen de la página entera, porque ya no los hay |
 
 Lo único con luz es el dato que se está leyendo o escribiendo.
@@ -29,7 +29,7 @@ Lo único con luz es el dato que se está leyendo o escribiendo.
 - **Una tarjeta que no se puede leer** también se toca. La pinza hace el intento y topa, y la nota al margen dice con qué: la tarjeta que ya se vio, la grapa o la fila doblada.
 - **La lengüeta de un orden.** Se tira de ella y asoman las que admite esa línea. Es configuración: al elegir otra, la historia vuelve al paso 0 y las etiquetas de los finales se levantan o se tachan en ese momento. Ver qué etiqueta cambia al mover una sola lengüeta es lo mejor de `libre`.
 - **El listón entero**, hacia abajo: el hilo hace todo lo que le queda, leyendo lo último (`terminar`).
-- **Una etiqueta de final.** Se encienden las líneas que lo hacen posible, y la nota dice si lo permiten C++, la letra de la norma, x86-64 y ARMv8.
+- **Una etiqueta de final.** Se encienden las líneas que lo hacen posible, y la nota dice si lo permiten C++, la fila `seq_cst` de la norma, x86-64 y ARMv8. Si está tachada, dice también qué línea se topa por el camino y con qué.
 - **Un sobre** se abre sin leerlo, para ver qué lleva.
 
 Las flechas del grafo no están todas a la vez, porque con ocho sucesos hay más de veinte. Siempre se ve la última lectura y la última sincronización. Al tocar un suceso salen las suyas, cada una con su verbo escrito encima: *lee de*, *se sincroniza con*, *va antes en el programa que*.

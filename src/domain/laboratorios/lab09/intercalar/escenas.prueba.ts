@@ -148,7 +148,7 @@ describe('las preguntas', () => {
       'acaba en `n = 2`, y con `relaxed`, en una carrera de datos.',
     ],
     ['un-fallo-de-la-norma', 'Solo en x86-64', 'La norma se queda en `r1 = 1, r2 = 0, r3 = 1, r4 = 1`'],
-    ['busca-el-final-imposible', 'No, ni siquiera con `relaxed`', '`r1 = 1, r2 = 2` y `r1 = 2, r2 = 2`.'],
+    ['busca-el-final-imposible', 'Seis', 'Salen 6: `r1 = 0, r2 = 0`, `r1 = 0, r2 = 1`'],
   ])('%s', (id, opcion, frase) => {
     expect(respondida(id).opcion).toBe(opcion);
     expect(respondida(id).explicacion).toContain(frase);

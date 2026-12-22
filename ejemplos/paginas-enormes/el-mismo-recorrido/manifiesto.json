@@ -1,0 +1,36 @@
+{
+  "id": "paginas-enormes/el-mismo-recorrido",
+  "titulo": "El mismo recorrido con páginas de 4 KiB y de 2 MiB",
+  "archivos": [
+    "recorrido.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y medir, sin salir de un núcleo",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra recorrido.c -o recorrido && taskset -c 2 ./recorrido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 1024 +262144 "
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ejecutar",
+    "pregunta": "¿Cuánto tarda cada salto de un recorrido que visita una línea de cada página?",
+    "magnitud": "tiempo por salto",
+    "unidad": "ns",
+    "variable": "tamaño de la región",
+    "amenazas": [
+      "La máquina estaba compartida con otros trabajos, que ocupan la caché L3 y la memoria principal: de 64 MiB en adelante los números suben y bajan mucho de una vez a otra.",
+      "La frecuencia del procesador no estaba fijada.",
+      "Se visita una sola línea de cada página, así que es un caso extremo: un programa que aprovecha las 64 líneas de cada página reparte el coste de traducir entre todas."
+    ]
+  }
+}

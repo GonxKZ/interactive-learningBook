@@ -5,10 +5,21 @@
  * De cada grafo se guarda a qué finales se puede llegar todavía y en cuántos pasos. Con esa tabla la mesa
  * dice en cada momento qué puede salir aún, y el piloto automático sabe ir hacia un final concreto.
  */
-import { desenlace, iniciarEjecucion, pasosPosibles, type PasoDado } from './ejecucion.ts';
-import type { Ejecucion } from './grafo.ts';
+import {
+  atrapados,
+  avisoDe,
+  darPaso,
+  desenlace,
+  ESPERA,
+  iniciarEjecucion,
+  opcionesDe,
+  pasosPosibles,
+  type Motivo,
+  type PasoDado,
+} from './ejecucion.ts';
+import { buscarEvento, type Ejecucion, type IdEvento } from './grafo.ts';
 import type { Regla } from './ordenes.ts';
-import type { Programa } from './programa.ts';
+import { relajado, type Programa } from './programa.ts';
 
 /** Grafos distintos que se miran como mucho. */
 export const MAXIMO_DE_GRAFOS = 20_000;
@@ -65,6 +76,9 @@ function recorrer(programa: Programa, regla: Regla): Tabla | null {
     const pasos = pasosPosibles(programa, regla, ejecucion);
     if (pasos.length === 0) {
       alcance.set(desenlace(programa, ejecucion), { pasos: 0, atrasos: 0 });
+    } else if (atrapados(programa, ejecucion).length > 0) {
+      // Todavía pueden salir leyendo algo viejo, pero también dar vueltas para siempre con lo último.
+      alcance.set(ESPERA, { pasos: 0, atrasos: 0 });
     }
     for (const paso of pasos) {
       const siguiente = visitar(paso.ejecucion);
@@ -130,4 +144,63 @@ export function pasoHacia(
     );
   };
   return pasosPosibles(programa, regla, ejecucion).find(acerca) ?? null;
+}
+
+/** El paso que un final necesita y que los órdenes del programa no dejan dar. */
+export interface Tope {
+  readonly hilo: number;
+  readonly linea: number;
+  readonly con: IdEvento | null;
+  readonly valor: number | null;
+  readonly motivo: Motivo;
+}
+
+/** Los topes ya buscados. No dependen de por dónde vaya la historia, y se preguntan en cada paso. */
+const topes = new WeakMap<Tabla, Map<string, Tope | null>>();
+
+/**
+ * Qué impide un final que sí saldría con todo en `relaxed`: se va hacia él por el camino más corto de ese
+ * programa, y se mira cuál es el primer paso que el de verdad no puede dar. `null` si no se topa con nada o
+ * si el programa es demasiado grande.
+ */
+export function loQueImpide(programa: Programa, regla: Regla, final: string): Tope | null {
+  const tabla = explorar(programa, regla);
+  if (tabla === null) return null;
+  const suyos = topes.get(tabla) ?? new Map<string, Tope | null>();
+  topes.set(tabla, suyos);
+  const sabido = suyos.get(final);
+  if (sabido !== undefined) return sabido;
+  const tope = buscarTope(programa, regla, final);
+  suyos.set(final, tope);
+  return tope;
+}
+
+function buscarTope(programa: Programa, regla: Regla, final: string): Tope | null {
+  const flojo = relajado(programa);
+  let libre = iniciarEjecucion(flojo);
+  let suya = iniciarEjecucion(programa);
+  for (;;) {
+    const busca = pasoHacia(flojo, 'cpp', libre, final);
+    if (busca === null) return null;
+    const { hilo, con } = busca.paso;
+    const dado = darPaso(programa, regla, suya, busca.paso);
+    if (dado === null) {
+      const donde = { hilo, linea: busca.evento.linea, con };
+      const primera = buscarEvento(suya, busca.ejecucion.carrera?.primera ?? null);
+      if (primera !== undefined) {
+        const motivo = {
+          clase: 'ya-ordenada',
+          por: primera.id,
+          aviso: avisoDe(suya, primera, hilo),
+        } as const;
+        return { ...donde, valor: null, motivo };
+      }
+      const pedida = opcionesDe(programa, regla, suya, hilo).find((opcion) => opcion.paso.con === con);
+      return pedida === undefined || pedida.motivo === null
+        ? null
+        : { ...donde, valor: pedida.valor, motivo: pedida.motivo };
+    }
+    libre = busca.ejecucion;
+    suya = dado.ejecucion;
+  }
 }

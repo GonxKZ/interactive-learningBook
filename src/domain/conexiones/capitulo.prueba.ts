@@ -108,6 +108,7 @@ describe('aportaCapitulo', () => {
     ['Nota', { titulo: 'Un aparte' }, []],
     ['Nota', {}, []],
     ['Comparativa', { titulo: 'C frente a C++' }, []],
+    ['Comparativa', { id: 'tab-lenguajes', titulo: 'C frente a C++' }, []],
     ['Bytes', { valor: 255, tipo: 'uint8_t', orden: 'little', editable: true }, []],
   ])('<%s> %j', (componente, atributos, esperadas) => {
     expect(conexionesDe(componente, atributos)).toEqual(esperadas);
@@ -285,6 +286,14 @@ describe('defectos de lo escrito', () => {
   test('un valor que no se puede leer sin ejecutar el capítulo', () => {
     expect(defectosDe(aparicion('Define', { id: null }))).toEqual([
       '7: <Define> calcula «id» al ejecutarse y no se puede comprobar · Escribe el valor tal cual, sin expresiones',
+    ]);
+  });
+
+  test('un listado que se calla cómo acaba el programa', () => {
+    const listado = { ejemplo: 'cap/nota', archivo: 'nota.c' };
+    expect(defectosDe(aparicion('Codigo', { ...listado, sinDesenlace: true }))).toEqual([]);
+    expect(defectosDe(aparicion('Codigo', { ...listado, sinDesenlace: 'sí' }))).toEqual([
+      '7: <Codigo> espera un sí o un no en «sinDesenlace» · Escríbelo solo, sin valor: sinDesenlace',
     ]);
   });
 

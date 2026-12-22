@@ -1,0 +1,42 @@
+{
+  "id": "registros-del-hardware/barreras",
+  "huella": "cd4f731a0b9ef66be973d357a3ba770286040270554195fd7f2dfaf6b49078a8",
+  "huellas": {
+    "manifiesto": "42df03dc62f4dae7e9988207c4fdbba21381eaff87016d4c7daac14cd1a23b01",
+    "archivos": [
+      {
+        "nombre": "enviar.c",
+        "huella": "8d8f87fa48cc1f57a4452e3d5bc8250ed884197012cfc704f98ad62b3bc8cb63"
+      },
+      {
+        "nombre": "proteger.c",
+        "huella": "b5317c2f8bb5e01920adde821c1906f6660eb3984919279266cf7b249365791b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:25.652Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "enviar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c enviar.c -o enviar.o && llvm-objdump -d --no-show-raw-insn enviar.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nenviar.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <enviar>:\n       0:      \tmovw\tr1, #0x0\n       4:      \tmovt\tr1, #0x0\n       8:      \tstrb\tr0, [r1]\n       a:      \tmovs\tr0, #0x44\n       c:      \tdmb\tsy\n      10:      \tmovt\tr0, #0x4002\n      14:      \tmovs\tr1, #0x1\n      16:      \tstr\tr1, [r0]\n      18:      \tbx\tlr\n",
+      "errores": ""
+    },
+    {
+      "id": "proteger",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -O2 -c proteger.c -o proteger.o && llvm-objdump -d --no-show-raw-insn proteger.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nproteger.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <encender_la_mpu>:\n       0:      \tmovw\tr0, #0xed94\n       4:      \tmovt\tr0, #0xe000\n       8:      \tmovs\tr1, #0x1\n       a:      \tstr\tr1, [r0]\n       c:      \tdsb\tsy\n      10:      \tisb\tsy\n      14:      \tbx\tlr\n",
+      "errores": ""
+    }
+  ]
+}

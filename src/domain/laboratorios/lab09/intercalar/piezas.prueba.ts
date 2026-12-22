@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { PiezaViva } from '../../nucleo/motor.ts';
+import { CARRERA } from './ejecucion.ts';
+import { explorar } from './exploracion.ts';
 import type { IdEvento } from './grafo.ts';
 import { motor } from './motor.ts';
 import type { Regla } from './ordenes.ts';
 import { examinar, finalesALaVista, idDeFinal, piezas } from './piezas.ts';
 import type { Instruccion, Orden, Programa } from './programa.ts';
 import {
+  adelantados,
   bandera,
   cruzados,
   dekker,
@@ -13,7 +16,9 @@ import {
   dosMiradas,
   EN_FILA,
   enMedioDeDos,
+  mensaje,
   RELAJADO,
+  releyendoLoSuyo,
   SINCRONIZADO,
   sumarSinAtomicos,
 } from './programas.ts';
@@ -318,12 +323,28 @@ describe('una línea', () => {
   });
 
   it.each<[Orden, string]>([
-    ['acquire', 'Esta valla convierte en `acquire` las lecturas atómicas que el hilo ha hecho antes.'],
-    ['release', 'Esta valla convierte en `release` las escrituras atómicas que el hilo haga después.'],
+    ['acquire', 'La valla no cubre lo que haya hecho entre la lectura y ella.'],
+    ['release', 'La valla no cubre lo que haga entre ella y la escritura.'],
+    ['acq_rel', 'La valla no cubre lo que haya hecho entre la lectura y ella.'],
+    ['acq_rel', 'La valla no cubre lo que haga entre ella y la escritura.'],
     ['acq_rel', 'No impide que una lectura de después devuelva un valor viejo.'],
     ['seq_cst', 'es la que separa una escritura de la lectura que viene detrás.'],
   ])('explica lo que hace una valla `%s`', (orden, frase) => {
     expect(mirar(jugar(cruzados(RELAJADO, orden), []), linea(1, 2)).explicacion).toContain(frase);
+  });
+
+  it('lo que se hace entre la valla y la escritura queda fuera de lo que publica', () => {
+    // La valla no es un `store(release)`: con el `42` detrás de ella, quien vea la bandera choca con él.
+    const publicar = (primero: Instruccion, ...resto: readonly Instruccion[]): Programa => ({
+      ...bandera(RELAJADO),
+      hilos: [[primero, ...resto], bandera(SINCRONIZADO).hilos[1] ?? []],
+    });
+    const dato: Instruccion = { tipo: 'guardar', variable: 'datos', valor: 42 };
+    const valla: Instruccion = { tipo: 'valla', orden: 'release' };
+    const levantar: Instruccion = { tipo: 'guardar', variable: 'listo', valor: 1, orden: 'relaxed' };
+    const finales = (programa: Programa) => explorar(programa, 'cpp')?.finales;
+    expect(finales(publicar(valla, dato, levantar))).toContain(CARRERA);
+    expect(finales(publicar(dato, valla, levantar))).not.toContain(CARRERA);
   });
 
   it.each<[Orden, string]>([
@@ -460,6 +481,26 @@ describe('la fila de las seq_cst', () => {
     expect(valor(CASI, 'fila-seq-cst')).toBe('Línea 1 del hilo 1 → Línea 2 del hilo 1 → Línea 1 del hilo 2');
   });
 
+  it('dice qué respeta según la regla: RC11 no cuenta todo lo que se lee', () => {
+    const conRegla = (regla: Regla) => mirar(jugar(releyendoLoSuyo, [], regla), 'fila-seq-cst').explicacion;
+    expect(conRegla('norma')).toContain('respeta el orden de cada hilo y todo lo que se ha leído.');
+    expect(conRegla('cpp')).not.toContain('todo lo que se ha leído');
+    expect(conRegla('cpp')).toContain('solo cuenta si sincroniza a los dos hilos');
+  });
+
+  it('es la de la regla con la que se juega', () => {
+    const pasos = [
+      [1, null],
+      [1, linea(1, 1)],
+      [2, null],
+      [2, linea(2, 1)],
+      [2, inicial('x')],
+      [1, linea(2, 1)],
+    ] as const;
+    expect(valor(jugar(releyendoLoSuyo, pasos, 'norma'), 'fila-seq-cst')).toMatch(/^Línea 2 del hilo 2 →/u);
+    expect(valor(jugar(releyendoLoSuyo, pasos, 'cpp'), 'fila-seq-cst')).toMatch(/^Línea 2 del hilo 1 →/u);
+  });
+
   it('se vacía tras una carrera', () => {
     const conCarrera: Programa = {
       variables: [
@@ -502,6 +543,10 @@ describe('los finales', () => {
       'r1 = 1, r2 = 1',
     ]);
     expect(finalesALaVista({ programa: dekker(EN_FILA), regla: 'cpp' })).toContain('carrera de datos');
+    // Lo que impide aquí los dos ceros es la valla, así que hay que quitarla para verlos.
+    expect(finalesALaVista({ programa: cruzados(RELAJADO, 'seq_cst'), regla: 'cpp' })).toContain(
+      'r1 = 0, r2 = 0',
+    );
   });
 
   it('dicen cuántos quedan', () => {
@@ -561,17 +606,83 @@ describe('los finales', () => {
     expect(mirar(CASI, 'finales/r1-0-r2-0')).toMatchObject({
       valor: 'No puede salir nunca',
       explicacion:
-        'Los órdenes elegidos lo impiden. Con todas las operaciones en `relaxed`, C++ sí dejaría que saliera.',
+        'Con los órdenes elegidos no puede salir. Con todas las operaciones en `relaxed`, C++ sí dejaría que saliera. Por el camino más corto, la línea 2 del hilo 2 tendría que leer el 0 inicial en `x`. Las operaciones `seq_cst` tienen que caber en una sola fila, y así se cierra en círculo: la línea 1 del hilo 1 va antes que la línea 2 del hilo 1 porque así está escrito en su hilo; la línea 2 del hilo 1 va antes que la línea 1 del hilo 2 porque lee un valor que la otra sustituye; la línea 1 del hilo 2 va antes que la línea 2 del hilo 2 porque así está escrito en su hilo; la línea 2 del hilo 2 va antes que la línea 1 del hilo 1 porque lee un valor que la otra sustituye.',
     });
-    const enArm = jugar(cruzados(SINCRONIZADO), [], 'armv8');
-    expect(mirar(enArm, 'finales/r1-0-r2-0').explicacion).toMatch(/^ARMv8 lo impide\./u);
+  });
+
+  it('dicen qué lo impide en una máquina, con su nombre', () => {
+    const impedido = (programa: Programa, regla: Regla, id: string): string =>
+      mirar(jugar(programa, [], regla), id).explicacion;
+    const ceros = impedido(cruzados(SINCRONIZADO), 'armv8', 'finales/r1-0-r2-0');
+    expect(ceros).toMatch(/^En ARMv8 no puede salir\./u);
+    expect(ceros).toContain('ARMv8 no cambia de orden un `stlr` y un `ldar`');
+    expect(impedido(mensaje(RELAJADO), 'x86', 'finales/r1-1-r2-0')).toMatch(/^En x86-64 no puede salir\./u);
+    expect(impedido(cruzados(RELAJADO), 'sc', 'finales/r1-0-r2-0')).toMatch(
+      /^Intercalando línea a línea no puede salir\. .* lo último es la línea 1 del hilo \d\.$/u,
+    );
+    expect(impedido(releyendoLoSuyo, 'norma', 'finales/r1-1-r2-0-r3-1-r4-0')).toMatch(
+      /^Con la fila `seq_cst` de la norma no puede salir\. .* lee ya el 1 de la línea 1 del hilo \d, que es posterior/u,
+    );
+  });
+
+  it('si lo que no puede salir es una carrera, dicen qué ordena los dos accesos', () => {
+    const publicar = (regla: Regla): string =>
+      mirar(jugar(bandera(SINCRONIZADO), [], regla), 'finales/carrera-de-datos').explicacion;
+    expect(publicar('cpp')).toBe(
+      'Con los órdenes elegidos no puede salir. Con todas las operaciones en `relaxed`, C++ sí dejaría que saliera. Por el camino más corto, la línea 2 del hilo 2 chocaría con la línea 1 del hilo 1, pero aquí esa ya ha ocurrido: va delante de la línea 2 del hilo 1, y con esa se ha sincronizado la línea 1 del hilo 2.',
+    );
+    expect(publicar('x86')).toBe(
+      'Las carreras de datos son cosa del lenguaje. Con esta regla, cualquier acceso devuelve algún valor.',
+    );
+  });
+
+  it('en ARMv8 avisan de que falta alguno si dos hilos leen y después escriben', () => {
+    const avisa = (programa: Programa, regla: Regla): boolean =>
+      mirar(jugar(programa, [], regla), 'finales').explicacion.includes(
+        'ARMv8 puede dar además algún final en el que una lectura espera a una escritura posterior. Esta mesa no los enseña.',
+      );
+    expect(avisa(adelantados(RELAJADO), 'armv8')).toBe(true);
+    expect(avisa(adelantados(SINCRONIZADO), 'armv8')).toBe(false);
+    expect(avisa(adelantados(RELAJADO), 'cpp')).toBe(false);
+    expect(avisa(cruzados(RELAJADO), 'armv8')).toBe(false);
+    expect(avisa(enMedioDeDos(true), 'armv8')).toBe(false);
+  });
+
+  it('cuentan también quedarse dando vueltas, aunque todavía se pueda salir', () => {
+    const programa: Programa = {
+      variables: [{ nombre: 'x', atomica: true }],
+      hilos: [
+        [
+          { tipo: 'guardar', variable: 'x', valor: 1, orden: 'relaxed' },
+          { tipo: 'guardar', variable: 'x', valor: 2, orden: 'relaxed' },
+        ],
+        [{ tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' }],
+      ],
+      observar: ['x'],
+    };
+    const girando = jugar(programa, [
+      [1, null],
+      [1, null],
+    ]);
+    expect(mirar(girando, 'finales/se-quedan-esperando')).toMatchObject({
+      valor: 'Puede salir todavía',
+      explicacion:
+        'Basta con no leer nunca otra cosa que lo último: con ese valor no se sale, y ya nadie lo va a cambiar.',
+    });
+    expect(valor(girando, 'finales')).toBe('Quedan 2 posibles de 2');
+    const haSalido = jugar(programa, [
+      [1, null],
+      [1, null],
+      [2, linea(1, 1)],
+    ]);
+    expect(valor(haSalido, 'finales/se-quedan-esperando')).toBe('Ya no puede salir');
   });
 
   it('dicen quién lo permite', () => {
     const { cifras } = mirar(jugar(cruzados(SINCRONIZADO), []), 'finales/r1-0-r2-0');
     expect(cifras?.map(({ nombre, valor: suyo, categoria }) => [nombre, suyo, categoria])).toEqual([
       ['En C++ (RC11)', 'puede salir', 'norma'],
-      ['Con la letra de la norma', 'puede salir', 'norma'],
+      ['Con la fila `seq_cst` de la norma', 'puede salir', 'norma'],
       ['Intercalando línea a línea', 'no sale nunca', 'abi'],
       ['En x86-64', 'puede salir', 'abi'],
       ['En ARMv8', 'no sale nunca', 'abi'],

@@ -1,16 +1,17 @@
 /** Cómo se cuenta en español lo que pasa en la mesa `intercalar`. */
 import type { Narracion } from '../../nucleo/motor.ts';
-import { CARRERA, ESPERA, SIN_OBSERVAR, type Motivo } from './ejecucion.ts';
+import { CARRERA, ESPERA, SIN_OBSERVAR, type Aviso, type Motivo } from './ejecucion.ts';
 import type { IdEvento } from './grafo.ts';
-import type { Arista, Regla } from './ordenes.ts';
+import type { Arista, Dejado, Regla } from './ordenes.ts';
 import type { Suceso } from './tipos.ts';
 
+const esInicial = (id: IdEvento): boolean => id.endsWith('/inicial');
+
 /** «la línea 2 del hilo 1» o «el valor inicial de `x`». */
-export function nombrar(id: IdEvento): string {
-  const [, hilo, linea] = /^hilo-(\d+)\/linea-(\d+)$/u.exec(id) ?? [];
-  if (hilo !== undefined && linea !== undefined) return `la línea ${linea} del hilo ${hilo}`;
-  return `el valor inicial de \`${id.slice('variable-'.length, -'/inicial'.length)}\``;
-}
+export const nombrar = (id: IdEvento): string =>
+  esInicial(id)
+    ? `el valor inicial de \`${id.slice('variable-'.length, -'/inicial'.length)}\``
+    : id.replace(/hilo-(\d+)\/linea-(\d+)/u, 'la línea $2 del hilo $1');
 
 export const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 
@@ -20,8 +21,6 @@ export function enumerar(cosas: readonly string[], y = 'y'): string {
   return cosas.length < 2 ? ultima : `${cosas.slice(0, -1).join(', ')} ${y} ${ultima}`;
 }
 
-const esInicial = (id: IdEvento): boolean => id.endsWith('/inicial');
-
 /** Un valor con su origen: «el 0 inicial» o «el 1 de la línea 1 del hilo 1». */
 export const valorDe = (valor: number, fuente: IdEvento): string =>
   esInicial(fuente) ? `el ${valor} inicial` : `el ${valor} de ${nombrar(fuente)}`;
@@ -30,47 +29,98 @@ export const valorDe = (valor: number, fuente: IdEvento): string =>
 export const procedencia = (fuente: IdEvento): string =>
   esInicial(fuente) ? 'su valor inicial' : `que viene de ${nombrar(fuente)}`;
 
-export const NOMBRES_DE_REGLA: Readonly<Record<Regla, string>> = {
-  cpp: 'C++',
-  norma: 'la letra de la norma',
-  sc: 'intercalar línea a línea',
-  x86: 'x86-64',
-  armv8: 'ARMv8',
+/** Cada regla, dicha al principio de una frase o en la lista de quién permite un final. */
+export const SEGUN_LA_REGLA: Readonly<Record<Regla, string>> = {
+  cpp: 'En C++ (RC11)',
+  norma: 'Con la fila `seq_cst` de la norma',
+  sc: 'Intercalando línea a línea',
+  x86: 'En x86-64',
+  armv8: 'En ARMv8',
 };
 
-const razonDe = ({ porque, mediante }: Arista): string => {
-  const [a, b] = mediante?.map(nombrar) ?? [];
-  const alrededor = a === undefined || b === undefined || a === b ? '' : ` (${a} y ${b})`;
+/** Por qué va antes la primera de las dos. Si obligan otras dos líneas, las nombra. */
+function razonDe({ desde, hasta, porque, mediante, valores, instruccion = '' }: Arista): string {
+  const [a, b] = mediante ?? [desde, hasta];
+  const una = mediante === undefined ? '' : `${nombrar(a)} `;
+  const otra = mediante === undefined ? 'la otra' : nombrar(b);
   switch (porque) {
     case 'programa':
-      return 'porque así está escrito en su hilo';
+      return 'así está escrito en su hilo';
     case 'ocurre-antes':
-      return 'porque ocurre antes';
+      return 'ocurre antes';
     case 'lee-de':
-      return `porque una lee lo que escribe la otra${alrededor}`;
+      return `${una}escribe lo que lee ${otra}`;
     case 'escribe-antes':
-      return `porque escribe antes en la misma variable${alrededor}`;
+      return `${una}escribe antes que ${otra} en la misma variable`;
     case 'lee-antes':
-      return `porque lee un valor que la otra sustituye${alrededor}`;
+      return `${una}lee un valor que ${otra} sustituye`;
+    case 'lee-algo-posterior': {
+      const [viejo, nuevo] = valores ?? [];
+      const suyo = viejo?.escritura === a ? `escribe el ${viejo.valor}` : `lee ${dejado(viejo)}`;
+      return `${una}${suyo}, y ${otra} lee ya ${dejado(nuevo)}, que es posterior`;
+    }
+    case 'en-orden':
+      return 'x86-64 solo deja que una lectura se adelante a una escritura anterior';
+    case 'lleva-lock':
+      return 'una de las dos se hace con `lock` o con `xchg`, que vacían el búfer: ni se adelanta ni deja que la adelanten';
+    case 'valla':
+      return `entre las dos hay una valla, \`${instruccion}\``;
+    case 'adquiere':
+      return `lee con \`${instruccion}\`, y nada de lo que viene detrás se le adelanta`;
+    case 'libera':
+      return `la otra escribe con \`${instruccion}\`, que espera a todo lo que tiene delante`;
+    case 'libera-y-adquiere':
+      return 'una libera y la otra adquiere, y ARMv8 no cambia de orden un `stlr` y un `ldar`';
+    case 'dato':
+      return 'de lo que lee sale lo que escribe la otra';
+    case 'salto':
+      return 'entre las dos hay un salto que depende de lo que lee, y una escritura no se hace hasta saber adónde va';
+    case 'sobrescribe':
+      return `la otra sobrescribe ${nombrar(a)}, que tiene que esperar a esta`;
+    case 'lee-lo-suyo':
+      return `la otra lee lo que escribe ${nombrar(a)}, y ese valor sale de aquí`;
   }
-};
+}
+
+const dejado = (cual: Dejado | undefined): string => valorDe(cual?.valor ?? 0, cual?.escritura ?? '');
 
 /** El círculo que cerraría una elección, paso a paso, como argumento. */
 function contarCiclo(regla: Regla, aristas: readonly Arista[]): string {
   const pasos = aristas.map(
-    (arista) => `${nombrar(arista.desde)} va antes que ${nombrar(arista.hasta)} ${razonDe(arista)}`,
+    (arista) => `${nombrar(arista.desde)} va antes que ${nombrar(arista.hasta)} porque ${razonDe(arista)}`,
   );
   const principio =
     regla === 'cpp' || regla === 'norma'
       ? 'Las operaciones `seq_cst` tienen que caber en una sola fila'
-      : `En ${NOMBRES_DE_REGLA[regla]} esto tiene que caber en una sola fila`;
+      : `${SEGUN_LA_REGLA[regla]} esto tiene que caber en una sola fila`;
   return `${principio}, y así se cierra en círculo: ${pasos.join('; ')}.`;
+}
+
+const hiloDe = (id: IdEvento): string => id.slice(0, id.indexOf('/'));
+
+/** Cómo le consta a un hilo lo que ha hecho otro, detrás de haber nombrado esa línea. */
+export function comoLeConsta(por: IdEvento, { de, en }: Aviso): string {
+  if (de === por) return `con ella se ha sincronizado ${nombrar(en)}`;
+  const enlace = `y con esa se ha sincronizado ${nombrar(en)}`;
+  return hiloDe(de) === hiloDe(por)
+    ? `va delante de ${nombrar(de)}, ${enlace}`
+    : `${nombrar(de)} ya contaba con ella, ${enlace}`;
 }
 
 export function explicarMotivo(regla: Regla, motivo: Motivo): string {
   switch (motivo.clase) {
-    case 'tapada':
-      return `${conMayuscula(nombrar(motivo.por))} ocurre antes y ya ha llegado más allá en esa variable. Nadie vuelve a un valor anterior al que ya le consta.`;
+    case 'tapada': {
+      const { por, aviso } = motivo;
+      const linea =
+        aviso === null
+          ? 'va delante en este mismo hilo y ya ha llegado más allá en esa variable'
+          : `ya ha llegado más allá en esa variable, y para este hilo ya ha ocurrido: ${comoLeConsta(por, aviso)}`;
+      return `${conMayuscula(nombrar(por))} ${linea}. Nadie vuelve a un valor anterior al que ya le consta.`;
+    }
+    case 'ya-ordenada': {
+      const { por, aviso } = motivo;
+      return `No choca con ${nombrar(por)}, que aquí ya ha ocurrido${aviso === null ? '' : `: ${comoLeConsta(por, aviso)}`}.`;
+    }
     case 'indivisible':
       return `${conMayuscula(nombrar(motivo.por))} lee y escribe de una vez, y entre las dos mitades no cabe otra escritura.`;
     case 'sigue-esperando':
@@ -87,8 +137,14 @@ const linea = (hilo: number, numero: number): string => `hilo-${hilo}/linea-${nu
 const conRegistro = (hilo: number, registro: string | null): readonly string[] =>
   registro === null ? [] : [`hilo-${hilo}/registro-${registro}`];
 
-export function contarFinal(final: string): string {
-  if (final === ESPERA) return 'Nadie puede seguir y queda algún hilo esperando: es un interbloqueo.';
+export function contarFinal(final: string, circulo: readonly number[] = []): string {
+  if (final === ESPERA) {
+    if (circulo.length === 0) return 'Nadie puede seguir y queda algún hilo esperando.';
+    const esperas = circulo.map(
+      (hilo, i) => `el hilo ${hilo} espera al ${circulo[(i + 1) % circulo.length] ?? hilo}`,
+    );
+    return `Nadie puede seguir: ${enumerar(esperas)}. Es un interbloqueo.`;
+  }
   if (final === SIN_OBSERVAR) return 'Todos los hilos han terminado.';
   return `Todos los hilos han terminado: ${final
     .split(', ')
@@ -166,9 +222,9 @@ export function narrar(suceso: Suceso): Narracion {
     }
     case 'se-sincroniza': {
       const { hilo, con } = suceso;
-      const otro = /^hilo-(\d+)/u.exec(con)?.[1] ?? '';
+      const otro = con.slice(0, con.indexOf('/')).replace('-', ' ');
       return {
-        texto: `${conMayuscula(nombrar(con))} se sincroniza con ${nombrar(linea(hilo, suceso.linea))}: lo que el hilo ${otro} había hecho hasta ahí ocurre antes que lo que haga el hilo ${hilo} a partir de aquí.`,
+        texto: `${conMayuscula(nombrar(con))} se sincroniza con ${nombrar(linea(hilo, suceso.linea))}: lo que el ${otro} había hecho hasta ahí ocurre antes que lo que haga el hilo ${hilo} a partir de aquí.`,
         piezas: [con, linea(hilo, suceso.linea)],
       };
     }
@@ -188,12 +244,35 @@ export function narrar(suceso: Suceso): Narracion {
       };
     }
     case 'acaba':
-      return { texto: contarFinal(suceso.final), piezas: ['finales'] };
+      return { texto: contarFinal(suceso.final, suceso.circulo), piezas: ['finales'] };
+    case 'da-vueltas': {
+      const quienes = suceso.esperan.map(
+        ({ hilo, lugar }) => `el hilo ${hilo} no sale con lo último que hay en \`${lugar}\``,
+      );
+      const siempre =
+        quienes.length === 1
+          ? 'Si no lee otra cosa, dará vueltas para siempre.'
+          : 'Si no leen otra cosa, darán vueltas para siempre.';
+      return {
+        texto: `Ya nadie va a cambiar nada: ${enumerar(quienes)}. ${siempre}`,
+        piezas: [...suceso.esperan.map(({ hilo }) => `hilo-${hilo}`), 'finales'],
+      };
+    }
     case 'no-puede': {
       const { hilo, variable, valor } = suceso;
       const hacerlo = suceso.lee ? `leer ese ${valor} en` : `poner su ${valor} en ese sitio de`;
       return {
         texto: `El hilo ${hilo} no puede ${hacerlo} \`${variable}\`. ${explicarMotivo(suceso.regla, suceso.motivo)}`,
+      };
+    }
+    case 'cerrojo-ocupado': {
+      const { hilo, cerrojo, dueno } = suceso;
+      const intento = `El hilo ${hilo} no puede tomar \`${cerrojo}\` ahí`;
+      return {
+        texto:
+          dueno === null
+            ? `${intento}. ${explicarMotivo(suceso.regla, suceso.motivo)}`
+            : `${intento}: entonces lo tenía el hilo ${dueno}.`,
       };
     }
     case 'hay-que-elegir':

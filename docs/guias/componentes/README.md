@@ -163,7 +163,7 @@ Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
 
 ## Código y evidencia
 
-### `<Codigo ejemplo archivo region? resalta?>` y `<Salida ejemplo paso?>`
+### `<Codigo ejemplo archivo region? resalta? sinDesenlace?>` y `<Salida ejemplo paso?>`
 
 Código de `ejemplos/` y lo que produjo al ejecutarlo. Las regiones se marcan en el código con comentarios `// region: nombre` y `// endregion`.
 
@@ -182,7 +182,7 @@ Gráfica de una medición propia, con todas sus repeticiones, la máquina en la 
 <Medicion id="memoria-cache/salto-de-linea" />
 ```
 
-### `<Comparativa titulo>`
+### `<Comparativa id? titulo>`
 
 Rodea una tabla de Markdown y la hace explorable: fijar columnas, resaltar diferencias, ordenar.
 
@@ -194,6 +194,20 @@ Rodea una tabla de Markdown y la hace explorable: fijar columnas, resaltar difer
 | C        | Quien llama a `free`           |
 | C++      | El final del bloque, o `delete` |
 | Java     | El recolector, cuando puede    |
+
+</Comparativa>
+```
+
+Con `id`, la tabla se toca. Cada celda abre su papel, con la causa y, si hay algo que contar, cuándo pasa, qué viene después, qué pasaría sin ello, los casos raros y las celdas de las que depende o a las que afecta. El de la primera celda es el de la fila. Se escribe en `contenido/tablas/<id>.ts`, con el tipo `TablaExplicada`, y no hay que registrarlo. La construcción se detiene si una fila o una celda se queda sin explicar, si una fila no cuenta ningún caso o no lleva a ninguna otra, y si la explicación nombra algo que ya no está en la tabla.
+
+```mdx
+<Comparativa id="tab-tres-maneras-de-entrar" titulo="Las tres maneras de entrar en el núcleo">
+
+| | Quién la provoca | Cuándo llega | Después |
+|---|---|---|---|
+| **Llamada al sistema** | El programa, a propósito | Al ejecutar `syscall` o `ecall` | Sigue en la instrucción siguiente, con una respuesta |
+| **Excepción** | Una instrucción del programa que el procesador no puede acabar | Al ejecutar esa instrucción | Si el núcleo lo arregla, se repite la instrucción. Si no, el programa suele morir |
+| **Interrupción** | Un dispositivo o el reloj | Entre dos instrucciones cualesquiera | Sigue donde estaba, sin enterarse |
 
 </Comparativa>
 ```

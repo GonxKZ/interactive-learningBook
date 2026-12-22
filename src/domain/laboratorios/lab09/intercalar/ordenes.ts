@@ -5,7 +5,8 @@
  * - `cpp`: el axioma SC de RC11 (Lahav y otros, 2017, §2.2 y §3.2) para las operaciones `seq_cst`.
  * - `norma`: el orden total S al pie de la letra de [atomics.order] 4, desde C++20 hasta el borrador de
  *   C++26. Quiso copiar a RC11 y se pasó: también ordena lo que un hilo lee de una escritura que no es
- *   `seq_cst`, y así prohíbe finales que da cualquier x86 (defecto LWG 3941, sin resolver).
+ *   `seq_cst`, y así prohíbe finales que da cualquier x86 (defecto LWG 3941, sin resolver). En lo demás es
+ *   como `cpp`, también en lo que prohíbe de más: la norma no impide que en LB los dos hilos lean 1.
  * - `x86`: el orden global de x86-TSO, en la forma axiomática equivalente a la máquina con búferes de
  *   Sewell y otros (2010). Cada línea se traduce como hacen GCC y Clang: `xchg` para guardar con `seq_cst`,
  *   una instrucción con `lock` para la valla `seq_cst` y para leer-modificar-escribir, y `mov` para lo demás.
@@ -25,7 +26,7 @@ export const esDelLenguaje = (regla: Regla): boolean => regla === 'cpp' || regla
 
 /** Por qué un suceso tiene que ir antes que otro. */
 export type PorQue =
-  /** Está antes en el mismo hilo, y la regla respeta ese orden. */
+  /** Está antes en el mismo hilo, y la fila de C++ respeta ese orden. */
   | 'programa'
   /** Ocurre antes, pasando por una sincronización. */
   | 'ocurre-antes'
@@ -34,7 +35,31 @@ export type PorQue =
   /** Los dos escriben en la misma variable, y este queda antes. */
   | 'escribe-antes'
   /** Lee un valor que el otro sustituye. */
-  | 'lee-antes';
+  | 'lee-antes'
+  /** El otro no escribe: ya ha leído un valor posterior, que ha dejado un tercero. */
+  | 'lee-algo-posterior'
+  /** En x86, todo menos una escritura seguida de una lectura va en orden. */
+  | 'en-orden'
+  /** En x86, uno de los dos es una instrucción con `lock`, que vacía el búfer. */
+  | 'lleva-lock'
+  /** Entre los dos hay una valla que los separa. */
+  | 'valla'
+  /** En ARMv8, el primero es un `ldar`; el segundo, un `stlr`; o las dos cosas al revés. */
+  | 'adquiere'
+  | 'libera'
+  | 'libera-y-adquiere'
+  /** En ARMv8, lo que escribe el segundo sale de lo que ha leído el primero, o depende de ello un salto. */
+  | 'dato'
+  | 'salto'
+  /** En ARMv8, el segundo hereda lo que esperaba una escritura de su hilo: la sobrescribe o la lee. */
+  | 'sobrescribe'
+  | 'lee-lo-suyo';
+
+/** Un valor y la escritura que lo dejó. */
+export interface Dejado {
+  readonly escritura: IdEvento;
+  readonly valor: number;
+}
 
 export interface Arista {
   readonly desde: IdEvento;
@@ -42,12 +67,25 @@ export interface Arista {
   readonly porque: PorQue;
   /** Los dos accesos a la misma variable que obligan a ello, si no son los propios extremos. */
   readonly mediante?: readonly [IdEvento, IdEvento];
+  /** Con `lee-algo-posterior`: lo que lee o escribe el primero, y lo que ya ha leído el segundo. */
+  readonly valores?: readonly [Dejado, Dejado];
+  /** La instrucción que obliga, cuando es una. */
+  readonly instruccion?: string;
 }
 
+type Razon = Omit<Arista, 'desde' | 'hasta'>;
+
 /** Por qué `a` queda antes que `b` en su variable. */
-function choque(a: Evento, b: Evento): PorQue {
-  if (b.fuente === a.id) return 'lee-de';
-  return escribe(a) ? 'escribe-antes' : 'lee-antes';
+function choque(a: Evento, b: Evento): Razon {
+  if (b.fuente === a.id) return { porque: 'lee-de' };
+  if (escribe(b)) return { porque: escribe(a) ? 'escribe-antes' : 'lee-antes' };
+  const suyo = escribe(a)
+    ? { escritura: a.id, valor: a.escrito ?? 0 }
+    : { escritura: a.fuente ?? '', valor: a.leido ?? 0 };
+  return {
+    porque: 'lee-algo-posterior',
+    valores: [suyo, { escritura: b.fuente ?? '', valor: b.leido ?? 0 }],
+  };
 }
 
 const enLosHilos = (ejecucion: Ejecucion): readonly Evento[] =>
@@ -66,7 +104,7 @@ function parejas(ejecucion: Ejecucion, accesos: readonly Evento[]): readonly (re
 }
 
 /** Por qué `a` tiene que ir antes que `b` en la fila, si es que tiene que ir. */
-type Restriccion = (a: Evento, b: Evento) => PorQue | null;
+type Restriccion = (a: Evento, b: Evento) => Razon | null;
 
 /**
  * Pone en fila las operaciones `seq_cst`. Cada pareja de sucesos que `restriccion` ordena obliga a sus
@@ -79,16 +117,17 @@ function enFila(
   entreVallas: Restriccion = () => null,
 ): readonly Arista[] {
   const eventos = enLosHilos(ejecucion);
-  const deLaFila = eventos.filter(esSeqCst);
-  if (deLaFila.length < 2) return [];
-  const vallas = deLaFila.filter(({ clase }) => clase === 'valla');
+  const vallas = eventos.filter((evento) => evento.clase === 'valla' && esSeqCst(evento));
   const aristas: Arista[] = [];
-  const unir = (desde: Evento, hasta: Evento, porque: PorQue, a: Evento, b: Evento): void => {
+  const unir = (desde: Evento, hasta: Evento, razon: Razon, a: Evento, b: Evento): void => {
     const directa = desde === a && hasta === b;
+    // La valla puede ser de otro hilo, que ocurre antes que este: entonces no están escritas en el mismo.
+    const ajena = razon.porque === 'programa' && desde.hilo !== hasta.hilo;
     aristas.push({
       desde: desde.id,
       hasta: hasta.id,
-      porque,
+      ...razon,
+      ...(ajena ? { porque: 'ocurre-antes' } : {}),
       ...(directa ? {} : { mediante: [a.id, b.id] }),
     });
   };
@@ -99,11 +138,11 @@ function enFila(
     for (const b of eventos) {
       if (a === b) continue;
       const despues = vallas.filter((valla) => ocurreAntes(b, valla));
-      const porque = restriccion(a, b);
-      const soloVallas = porque === null ? entreVallas(a, b) : null;
-      if (porque !== null) {
+      const razon = restriccion(a, b);
+      const soloVallas = razon === null ? entreVallas(a, b) : null;
+      if (razon !== null) {
         for (const x of salidas) {
-          for (const y of esSeqCst(b) ? [b, ...despues] : despues) unir(x, y, porque, a, b);
+          for (const y of esSeqCst(b) ? [b, ...despues] : despues) unir(x, y, razon, a, b);
         }
       }
       if (soloVallas !== null) for (const x of antes) for (const y of despues) unir(x, y, soloVallas, a, b);
@@ -130,10 +169,10 @@ function aristasDeRc11(ejecucion: Ejecucion): readonly Arista[] {
   return enFila(
     ejecucion,
     (a, b) => {
-      if (a.hilo === b.hilo) return a.linea < b.linea ? 'programa' : null;
+      if (a.hilo === b.hilo) return a.linea < b.linea ? { porque: 'programa' } : null;
       if (antesEnSuVariable(a, b) && (escribe(b) || ocurreAntes(a, b))) return choque(a, b);
-      if (mismaVariable(a, b) && ocurreAntes(a, b)) return 'ocurre-antes';
-      return porOtraVariable(ejecucion, a, b) ? 'ocurre-antes' : null;
+      const antes = mismaVariable(a, b) ? ocurreAntes(a, b) : porOtraVariable(ejecucion, a, b);
+      return antes ? { porque: 'ocurre-antes' } : null;
     },
     (a, b) => (antesEnSuVariable(a, b) ? choque(a, b) : null),
   );
@@ -145,13 +184,15 @@ function aristasDeRc11(ejecucion: Ejecucion): readonly Arista[] {
  */
 function aristasDeLaNorma(ejecucion: Ejecucion): readonly Arista[] {
   return enFila(ejecucion, (a, b) => {
-    if (a.hilo === b.hilo && a.linea < b.linea && esSeqCst(a) && esSeqCst(b)) return 'programa';
+    if (a.hilo === b.hilo && a.linea < b.linea && esSeqCst(a) && esSeqCst(b)) {
+      return { porque: 'programa' };
+    }
     const enOrden = mismaVariable(a, b) && nivelDe(ejecucion, a) < nivelDe(ejecucion, b);
     if (enOrden && a.orden !== null && b.orden !== null) return choque(a, b);
     if (a.hilo === b.hilo || !esSeqCst(a) || !esSeqCst(b)) return null;
     // «Ocurre antes fuertemente»: algo detrás de `a` ocurre antes que algo delante de `b`.
     const previo = ejecucion.hilos[b.hilo - 1]?.eventos.findLast(({ linea }) => linea < b.linea);
-    return (previo?.reloj[a.hilo - 1] ?? 0) > a.linea ? 'ocurre-antes' : null;
+    return (previo?.reloj[a.hilo - 1] ?? 0) > a.linea ? { porque: 'ocurre-antes' } : null;
   });
 }
 
@@ -169,21 +210,23 @@ function* enElPrograma(ejecucion: Ejecucion): Generator<readonly [Evento, Evento
 }
 
 /** Con x86, solo una escritura seguida de una lectura puede cambiar de orden, y no si hay un `lock` de por medio. */
+function razonDeX86(a: Evento, b: Evento, vallas: readonly Evento[]): Razon | null {
+  if (!escribe(a) || !lee(b)) return { porque: 'en-orden' };
+  if (a.clase === 'rmw' || b.clase === 'rmw' || esSeqCst(a)) return { porque: 'lleva-lock' };
+  return vallas.some(esSeqCst) ? { porque: 'valla', instruccion: 'lock or' } : null;
+}
+
 function aristasDeX86(ejecucion: Ejecucion): readonly Arista[] {
-  const conLock = (evento: Evento): boolean =>
-    evento.clase === 'rmw' || (evento.clase === 'escritura' && esSeqCst(evento));
   const aristas: Arista[] = [];
   for (const [a, b, vallas] of enElPrograma(ejecucion)) {
-    const seAdelanta = a.clase === 'escritura' && b.clase === 'lectura';
-    if (!seAdelanta || conLock(a) || vallas.some(esSeqCst)) {
-      aristas.push({ desde: a.id, hasta: b.id, porque: 'programa' });
-    }
+    const razon = razonDeX86(a, b, vallas);
+    if (razon !== null) aristas.push({ desde: a.id, hasta: b.id, ...razon });
   }
   const accesos = enLosHilos(ejecucion).filter(({ variable }) => variable !== null);
   for (const [a, b] of parejas(ejecucion, accesos)) {
     // Un hilo lee su propia escritura del búfer antes de que llegue a la memoria: eso no ordena nada.
     const deOtroHilo = b.fuente === a.id && a.hilo !== b.hilo;
-    if (deOtroHilo || escribe(b)) aristas.push({ desde: a.id, hasta: b.id, porque: choque(a, b) });
+    if (deOtroHilo || escribe(b)) aristas.push({ desde: a.id, hasta: b.id, ...choque(a, b) });
   }
   return aristas;
 }
@@ -228,9 +271,10 @@ function dependenciasDe(
         control.add(linea);
         break;
       case 'girar':
-      case 'bloquear':
         control.add(linea);
         break;
+      // Un `lock()` es de adquisición, y eso ya ordena todo lo que viene detrás.
+      case 'bloquear':
       case 'guardar':
       case 'desbloquear':
       case 'valla':
@@ -250,64 +294,95 @@ const lecturaDe = (evento: Evento): IdEvento => evento.id;
 const escrituraDe = (evento: Evento): IdEvento =>
   evento.clase === 'rmw' ? `${evento.id}${PARTE_ESCRITA}` : evento.id;
 
-function aristasDeArm(programa: Programa, ejecucion: Ejecucion): readonly Arista[] {
-  const aristas: Arista[] = [];
-  const unir = (desde: IdEvento, hasta: IdEvento, porque: PorQue): void => {
-    aristas.push({ desde, hasta, porque });
-  };
-  const partes = (
-    evento: Evento,
-  ): readonly { id: IdEvento; esLectura: boolean; a: boolean; l: boolean }[] => [
-    ...(lee(evento) ? [{ id: lecturaDe(evento), esLectura: true, a: adquiere(evento.orden), l: false }] : []),
+/** La lectura o la escritura de un acceso, con la instrucción que la ordena si la ordena alguna. */
+interface Parte {
+  readonly id: IdEvento;
+  readonly linea: number;
+  readonly esLectura: boolean;
+  /** `ldar` o `ldaxr` en una lectura que adquiere; `stlr` o `stlxr` en una escritura que libera. */
+  readonly instruccion: string | null;
+}
+
+function partesDe(evento: Evento): readonly Parte[] {
+  const { linea, orden } = evento;
+  const deDosMitades = evento.clase === 'rmw';
+  const carga = deDosMitades ? 'ldaxr' : 'ldar';
+  const guardado = deDosMitades ? 'stlxr' : 'stlr';
+  return [
+    ...(lee(evento)
+      ? [{ id: lecturaDe(evento), linea, esLectura: true, instruccion: adquiere(orden) ? carga : null }]
+      : []),
     ...(escribe(evento)
-      ? [{ id: escrituraDe(evento), esLectura: false, a: false, l: libera(evento.orden) }]
+      ? [{ id: escrituraDe(evento), linea, esLectura: false, instruccion: libera(orden) ? guardado : null }]
       : []),
   ];
+}
+
+/** Lo que obliga a un ARMv8 a hacer en orden dos accesos de un hilo; `null` si puede cambiarlos. */
+function razonDeArm(
+  una: Parte,
+  otra: Parte,
+  vallas: readonly Evento[],
+  suyas: Dependencias | undefined,
+): Razon | null {
+  if (una.esLectura && una.instruccion !== null) return { porque: 'adquiere', instruccion: una.instruccion };
+  if (!otra.esLectura && otra.instruccion !== null)
+    return { porque: 'libera', instruccion: otra.instruccion };
+  if (una.instruccion !== null && otra.instruccion !== null) return { porque: 'libera-y-adquiere' };
+  if (vallas.some(({ orden }) => libera(orden))) return { porque: 'valla', instruccion: 'dmb ish' };
+  if (!una.esLectura) return null;
+  if (vallas.some(({ orden }) => adquiere(orden))) return { porque: 'valla', instruccion: 'dmb ishld' };
+  if (otra.esLectura) return null;
+  if (suyas?.datos.has(una.linea) ?? false) return { porque: 'dato' };
+  return (suyas?.control.has(una.linea) ?? false) ? { porque: 'salto' } : null;
+}
+
+function aristasDeArm(programa: Programa, ejecucion: Ejecucion): readonly Arista[] {
+  const aristas: Arista[] = [];
+  const unir = (desde: IdEvento, hasta: IdEvento, razon: Razon): void => {
+    aristas.push({ desde, hasta, ...razon });
+  };
   const dependencias = ejecucion.hilos.map((_, posicion) =>
     dependenciasDe(programa, ejecucion, posicion + 1),
   );
   for (const evento of enLosHilos(ejecucion)) {
-    if (evento.clase === 'rmw') unir(lecturaDe(evento), escrituraDe(evento), 'programa');
+    if (evento.clase === 'rmw') unir(lecturaDe(evento), escrituraDe(evento), { porque: 'programa' });
   }
   for (const [a, b, vallas] of enElPrograma(ejecucion)) {
     const suyas = dependencias[b.hilo - 1]?.get(b.linea);
-    const entera = vallas.some(({ orden }) => libera(orden));
-    const deCarga = vallas.some(({ orden }) => adquiere(orden));
-    const mismaVariable = a.variable === b.variable;
-    for (const una of partes(a)) {
-      for (const otra of partes(b)) {
-        const porValla = entera || (deCarga && una.esLectura);
-        const porOrden = una.a || otra.l || (una.l && otra.a);
-        const porDato = una.esLectura && !otra.esLectura && (suyas?.datos.has(a.linea) ?? false);
-        const porSalto = una.esLectura && !otra.esLectura && (suyas?.control.has(a.linea) ?? false);
-        if (porValla || porOrden || porDato || porSalto) unir(una.id, otra.id, 'programa');
+    for (const una of partesDe(a)) {
+      for (const otra of partesDe(b)) {
+        const razon = razonDeArm(una, otra, vallas, suyas);
+        if (razon !== null) unir(una.id, otra.id, razon);
       }
     }
     // Quien lee o sobrescribe una escritura del propio hilo hereda lo que esa escritura tenía delante.
     const suya = dependencias[a.hilo - 1]?.get(a.linea);
-    if (!mismaVariable || !escribe(a)) continue;
+    if (a.variable !== b.variable || !escribe(a)) continue;
+    const mediante = [a.id, b.id] as const;
     const delante = ejecucion.hilos[a.hilo - 1]?.eventos.filter(({ linea }) => linea < a.linea) ?? [];
     for (const previo of delante) {
       const porDato = lee(previo) && (suya?.datos.has(previo.linea) ?? false);
       const porSalto = lee(previo) && (suya?.control.has(previo.linea) ?? false);
       if (escribe(b)) {
-        if (porDato || porSalto) unir(lecturaDe(previo), escrituraDe(b), 'programa');
-        if (libera(a.orden) && previo.clase !== 'valla') {
-          for (const una of partes(previo)) unir(una.id, escrituraDe(b), 'programa');
-        }
+        const razon = { porque: 'sobrescribe', mediante } as const;
+        if (porDato || porSalto) unir(lecturaDe(previo), escrituraDe(b), razon);
+        if (libera(a.orden)) for (const una of partesDe(previo)) unir(una.id, escrituraDe(b), razon);
       }
-      if (porDato && b.fuente === a.id) unir(lecturaDe(previo), lecturaDe(b), 'programa');
+      if (porDato && b.fuente === a.id) {
+        unir(lecturaDe(previo), lecturaDe(b), { porque: 'lee-lo-suyo', mediante });
+      }
     }
     if (a.clase === 'rmw' && b.fuente === a.id && adquiere(b.orden)) {
-      unir(escrituraDe(a), lecturaDe(b), 'programa');
+      unir(escrituraDe(a), lecturaDe(b), { porque: 'lee-de' });
     }
   }
   const accesos = enLosHilos(ejecucion).filter(({ variable }) => variable !== null);
   for (const [a, b] of parejas(ejecucion, accesos)) {
     if (a.hilo === b.hilo) continue;
-    if (b.fuente === a.id) unir(escrituraDe(a), lecturaDe(b), 'lee-de');
-    if (escribe(a) && escribe(b)) unir(escrituraDe(a), escrituraDe(b), 'escribe-antes');
-    if (lee(a) && escribe(b)) unir(lecturaDe(a), escrituraDe(b), 'lee-antes');
+    if (b.fuente === a.id) unir(escrituraDe(a), lecturaDe(b), { porque: 'lee-de' });
+    if (escribe(a) && escribe(b)) unir(escrituraDe(a), escrituraDe(b), { porque: 'escribe-antes' });
+    if (lee(a) && escribe(b)) unir(lecturaDe(a), escrituraDe(b), { porque: 'lee-antes' });
   }
   return aristas;
 }
@@ -384,9 +459,9 @@ export function cicloMasCorto(aristas: readonly Arista[]): readonly Arista[] | n
   );
 }
 
-/** Una fila posible para las operaciones `seq_cst` que ya han ocurrido, de la primera a la última. */
-export function filaSeqCst(ejecucion: Ejecucion): readonly IdEvento[] {
-  const aristas = aristasDeRc11(ejecucion);
+/** Una fila que la regla admite para las `seq_cst` que ya han ocurrido, de la primera a la última. */
+export function filaSeqCst(regla: Regla, programa: Programa, ejecucion: Ejecucion): readonly IdEvento[] {
+  const aristas = aristasDe(regla, programa, ejecucion);
   const fila: IdEvento[] = [];
   let quedan = enLosHilos(ejecucion).filter(esSeqCst);
   while (quedan.length > 0) {

@@ -78,6 +78,30 @@ describe('avanzar', () => {
     ]);
   });
 
+  it('dice qué registro cambia al leer, y ninguno si ya valía eso', () => {
+    expect(motor.describir(avanzar(2, linea(1, 2)), HA_ESCRITO_LOS_DOS)).toBe(
+      'El hilo 2 lee 2 en `x`, que viene de la línea 2 del hilo 1',
+    );
+    expect(motor.reducir(HA_ESCRITO_LOS_DOS, avanzar(2, linea(1, 2))).sucesos).toEqual([
+      {
+        tipo: 'lee',
+        hilo: 2,
+        linea: 1,
+        variable: 'x',
+        valor: 2,
+        fuente: linea(1, 2),
+        registro: 'r1',
+        atrasada: false,
+        sale: false,
+      },
+    ]);
+    const sinRegistro: Programa = {
+      variables: [{ nombre: 'x', atomica: true }],
+      hilos: [[{ tipo: 'sumar', variable: 'x', operando: 1, orden: 'relaxed' }]],
+    };
+    expect(motor.reducir(empezar(sinRegistro), avanzar(1)).sucesos[0]).toMatchObject({ registro: null });
+  });
+
   it('dice en qué orden queda una escritura que no va la última', () => {
     const programa: Programa = {
       variables: [{ nombre: 'x', atomica: true }],
@@ -179,7 +203,7 @@ describe('los cerrojos', () => {
     const { estado, sucesos } = motor.reducir(tomado, avanzar(2));
     expect(contar(sucesos)).toEqual([
       'El hilo 2 toma el cerrojo `b`.',
-      'Nadie puede seguir y queda algún hilo esperando: es un interbloqueo.',
+      'Nadie puede seguir: el hilo 1 espera al 2 y el hilo 2 espera al 1. Es un interbloqueo.',
     ]);
     expect(motor.alternativas?.(estado)).toEqual([]);
     expect(motor.siguiente(estado)).toBeNull();
@@ -189,7 +213,78 @@ describe('los cerrojos', () => {
   });
 });
 
+describe('esperar para siempre', () => {
+  const x = [{ nombre: 'x', atomica: true }] as const;
+  const guardar = (valor: number): Instruccion => ({
+    tipo: 'guardar',
+    variable: 'x',
+    valor,
+    orden: 'relaxed',
+  });
+  const unoYDos: Programa = {
+    variables: x,
+    hilos: [[guardar(1), guardar(2)], [{ tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' }]],
+    observar: ['x'],
+  };
+  const VUELTAS =
+    'Ya nadie va a cambiar nada: el hilo 2 no sale con lo último que hay en `x`. Si no lee otra cosa, dará vueltas para siempre.';
+
+  it('avisa cuando el hilo que espera puede no salir nunca', () => {
+    const antes = hacer(empezar(unoYDos), avanzar(1));
+    expect(loQueCuenta(antes, avanzar(1))).toEqual(['El hilo 1 escribe 2 en `x`.', VUELTAS]);
+    // Intercalando línea a línea no hay otra cosa que leer, y ahí se acaba.
+    const enFila = hacer(empezar(unoYDos, 'sc'), avanzar(1));
+    expect(loQueCuenta(enFila, avanzar(1))).toEqual([
+      'El hilo 1 escribe 2 en `x`.',
+      'Nadie puede seguir y queda algún hilo esperando.',
+    ]);
+  });
+
+  it('no avisa si lo último lo deja salir ni si alguien puede cambiarlo todavía', () => {
+    expect(loQueCuenta(empezar(unoYDos), avanzar(1))).toHaveLength(1);
+    const alReves: Programa = { ...unoYDos, hilos: [[guardar(2), guardar(1)], unoYDos.hilos[1] ?? []] };
+    expect(loQueCuenta(hacer(empezar(alReves), avanzar(1)), avanzar(1))).toHaveLength(1);
+  });
+
+  it('el piloto se para ahí si es lo que busca', () => {
+    const girando = hacer(empezar(unoYDos, 'cpp', ['se quedan esperando']), avanzar(1), avanzar(1));
+    expect(motor.siguiente(girando)).toBeNull();
+    expect(motor.siguiente({ ...girando, metas: [] })).toEqual(avanzar(2, linea(1, 1)));
+  });
+
+  it('esperar un cerrojo que se llevó quien ya ha terminado no es un interbloqueo', () => {
+    const cerrar = { tipo: 'bloquear', cerrojo: 'm' } as const;
+    const sinSoltar: Programa = { variables: [], cerrojos: ['m'], hilos: [[cerrar], [cerrar]] };
+    expect(loQueCuenta(empezar(sinSoltar), avanzar(1))).toEqual([
+      'El hilo 1 toma el cerrojo `m`.',
+      'Nadie puede seguir y queda algún hilo esperando.',
+    ]);
+  });
+
+  it('si solo dos de los tres se esperan entre sí, dice cuáles', () => {
+    const tomar = (cerrojo: string): Instruccion => ({ tipo: 'bloquear', cerrojo });
+    const tres: Programa = {
+      variables: [],
+      cerrojos: ['a', 'b'],
+      hilos: [[tomar('b')], [tomar('a'), tomar('b')], [tomar('b'), tomar('a')]],
+    };
+    expect(loQueCuenta(hacer(empezar(tres), avanzar(2)), avanzar(3)).at(-1)).toBe(
+      'Nadie puede seguir: el hilo 2 espera al 3 y el hilo 3 espera al 2. Es un interbloqueo.',
+    );
+  });
+});
+
 describe('lo que no se puede', () => {
+  it('tomar un cerrojo cuando lo tenía otro, que no es leer un valor', () => {
+    const soltado = hacer(empezar(sumarSinAtomicos(true)), ...[1, 1, 1, 1].map((hilo) => avanzar(hilo)));
+    expect(rechazo(soltado, avanzar(2, linea(1, 1)))).toBe(
+      'El hilo 2 no puede tomar `m` ahí: entonces lo tenía el hilo 1.',
+    );
+    expect(rechazo(soltado, avanzar(2, inicial('m')))).toBe(
+      'El hilo 2 no puede tomar `m` ahí. La línea 1 del hilo 1 lee y escribe de una vez, y entre las dos mitades no cabe otra escritura.',
+    );
+  });
+
   it('un hilo que no existe o que ha terminado', () => {
     expect(rechazo(empezar(dosMiradas), avanzar(0))).toBe('Este programa no tiene hilo 0.');
     expect(rechazo(empezar(dosMiradas), avanzar(3))).toBe('Este programa no tiene hilo 3.');
@@ -199,7 +294,7 @@ describe('lo que no se puede', () => {
   it('volver a un valor anterior al que ya se ha visto', () => {
     const visto = hacer(HA_ESCRITO_LOS_DOS, avanzar(2, linea(1, 2)));
     expect(rechazo(visto, avanzar(2, linea(1, 1)))).toBe(
-      'El hilo 2 no puede leer ese 1 en `x`. La línea 1 del hilo 2 ocurre antes y ya ha llegado más allá en esa variable. Nadie vuelve a un valor anterior al que ya le consta.',
+      'El hilo 2 no puede leer ese 1 en `x`. La línea 1 del hilo 2 va delante en este mismo hilo y ya ha llegado más allá en esa variable. Nadie vuelve a un valor anterior al que ya le consta.',
     );
   });
 

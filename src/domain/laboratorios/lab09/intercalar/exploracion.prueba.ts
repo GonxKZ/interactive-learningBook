@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { darPaso, iniciarEjecucion, type Paso } from './ejecucion.ts';
-import { claveDeEjecucion, compararFinales, explorar, MAXIMO_DE_GRAFOS, pasoHacia } from './exploracion.ts';
+import { CARRERA, darPaso, ESPERA, iniciarEjecucion, type Paso } from './ejecucion.ts';
+import {
+  claveDeEjecucion,
+  compararFinales,
+  explorar,
+  loQueImpide,
+  MAXIMO_DE_GRAFOS,
+  pasoHacia,
+} from './exploracion.ts';
 import type { Ejecucion } from './grafo.ts';
-import type { Programa } from './programa.ts';
-import { bandera, contador, cruzados, dosMiradas, SINCRONIZADO, sumarSinAtomicos } from './programas.ts';
+import { REGLAS } from './ordenes.ts';
+import type { Instruccion, Programa } from './programa.ts';
+import {
+  bandera,
+  contador,
+  cruzados,
+  dosMiradas,
+  EN_FILA,
+  RELAJADO,
+  SINCRONIZADO,
+  sumarSinAtomicos,
+} from './programas.ts';
 
 const LOS_DOS_CEROS = 'r1 = 0, r2 = 0';
 
@@ -51,6 +68,30 @@ describe('la tabla de finales', () => {
   it('es la misma para dos programas iguales y otra para otra regla', () => {
     expect(explorar(cruzados(SINCRONIZADO), 'cpp')).toBe(tabla);
     expect(explorar(programa, 'armv8')?.finales).not.toContain(LOS_DOS_CEROS);
+  });
+
+  it('un bucle que no llega a salir también es un final, además de los que salen leyendo algo viejo', () => {
+    const guardar = (valor: number): Instruccion => ({
+      tipo: 'guardar',
+      variable: 'x',
+      valor,
+      orden: 'relaxed',
+    });
+    const conBucle = (bucle: Instruccion, ...valores: readonly number[]): Programa => ({
+      variables: [{ nombre: 'x', atomica: true }],
+      hilos: [valores.map(guardar), [bucle]],
+      observar: ['x'],
+    });
+    const esperar: Instruccion = { tipo: 'esperar', variable: 'x', valor: 1, orden: 'relaxed' };
+    const girar: Instruccion = { tipo: 'girar', variable: 'x', orden: 'relaxed' };
+    for (const regla of REGLAS) {
+      const finales = (programa: Programa) => explorar(programa, regla)?.finales;
+      expect(finales(conBucle(esperar, 1, 2)), regla).toEqual([ESPERA, 'x = 2']);
+      // Si lo último lo deja salir, acaba saliendo.
+      expect(finales(conBucle(esperar, 2, 1)), regla).toEqual(['x = 1']);
+      expect(finales(conBucle(girar, 2, 1)), regla).toContain(ESPERA);
+      expect(finales(conBucle(girar, 1, 2)), regla).not.toContain(ESPERA);
+    }
   });
 
   it('se rinde si hay demasiados grafos', () => {
@@ -135,4 +176,41 @@ describe('la clave de una ejecución', () => {
 
 it('los finales se ordenan como números, no como letras', () => {
   expect(['n = 10', 'n = 2', 'n = 1'].sort(compararFinales)).toEqual(['n = 1', 'n = 2', 'n = 10']);
+});
+
+describe('lo que impide un final', () => {
+  it('es el primer paso de su camino que los órdenes no dejan dar', () => {
+    expect(loQueImpide(cruzados(EN_FILA), 'cpp', LOS_DOS_CEROS)).toMatchObject({
+      hilo: 2,
+      linea: 2,
+      con: 'variable-x/inicial',
+      valor: 0,
+      motivo: { clase: 'ciclo' },
+    });
+    expect(loQueImpide(cruzados(RELAJADO, 'seq_cst'), 'cpp', LOS_DOS_CEROS)).toMatchObject({
+      motivo: { clase: 'ciclo' },
+    });
+    expect(loQueImpide(cruzados(RELAJADO), 'sc', LOS_DOS_CEROS)).toMatchObject({
+      motivo: { clase: 'no-es-la-ultima' },
+    });
+  });
+
+  it('en una carrera, lo que ha ordenado los dos accesos', () => {
+    expect(loQueImpide(bandera(SINCRONIZADO), 'cpp', CARRERA)).toEqual({
+      hilo: 2,
+      linea: 2,
+      con: null,
+      valor: null,
+      motivo: {
+        clase: 'ya-ordenada',
+        por: 'hilo-1/linea-1',
+        aviso: { de: 'hilo-1/linea-2', en: 'hilo-2/linea-1' },
+      },
+    });
+  });
+
+  it('no hay nada si el final puede salir, o si no sale ni con todo en relaxed', () => {
+    expect(loQueImpide(cruzados(SINCRONIZADO), 'cpp', LOS_DOS_CEROS)).toBeNull();
+    expect(loQueImpide(dosMiradas, 'cpp', 'r1 = 2, r2 = 1')).toBeNull();
+  });
 });

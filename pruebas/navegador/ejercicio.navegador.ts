@@ -61,7 +61,7 @@ test('lo tapado no se lee ni se busca, tampoco si es texto suelto', async ({ pag
         for (let nodo = paseo.nextNode(); nodo !== null; nodo = paseo.nextNode()) {
           const texto = nodo.textContent?.trim() ?? '';
           const dentroDe = nodo.parentElement;
-          if (texto === '' || dentroDe === null || dentroDe.closest('script, style') !== null) continue;
+          if (texto === '' || dentroDe?.closest('script, style') !== null) continue;
           if (getComputedStyle(dentroDe).visibility === 'visible') vistos.push(texto);
         }
         return vistos;

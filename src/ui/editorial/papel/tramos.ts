@@ -50,7 +50,10 @@ function lineasDe(bloque: string): number {
     .replace(/<[^>]*>/gu, ' ')
     .split(/\s+/u)
     .filter((palabra) => palabra !== '').length;
-  return Math.ceil(palabras / PALABRAS_POR_LINEA) + deProgramas.reduce((suma, lineas) => suma + lineas, 0);
+  // Cada punto de una lista y cada fila de una tabla empiezan línea, aunque lleven una palabra.
+  const filas = visible.match(/<(?:li|tr)\b/giu)?.length ?? 0;
+  const deTexto = Math.max(Math.ceil(palabras / PALABRAS_POR_LINEA), filas);
+  return deTexto + deProgramas.reduce((suma, lineas) => suma + lineas, 0);
 }
 
 export interface Tramo {

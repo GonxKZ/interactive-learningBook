@@ -25,7 +25,10 @@ export const ficha: FichaDeMesa = {
   fuentes: [
     { recurso: 'dijkstra-1965-ewd123', lugar: '§2.1 y §2.2' },
     { recurso: '03-libro-2023-ostep-28-threads-locks', lugar: '§28.7, recuadro sobre Dekker y Peterson' },
-    { recurso: '03-libro-2023-ostep-30-threads-cv', lugar: '§30.1, consejo sobre avisar con el cerrojo cogido' },
+    {
+      recurso: '03-libro-2023-ostep-30-threads-cv',
+      lugar: '§30.1, consejo sobre avisar con el cerrojo cogido',
+    },
     { recurso: '03-libro-2023-ostep-31-threads-sema', lugar: '§31.6, los filósofos' },
     { recurso: 'lamport-1974-bakery', lugar: 'pp. 453 y 454' },
     { recurso: 'mellor-crummey-scott-1991-mcs', lugar: '§2.1 a §2.4' },

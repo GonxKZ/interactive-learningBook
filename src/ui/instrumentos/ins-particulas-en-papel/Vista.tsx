@@ -4,7 +4,7 @@
  */
 import { useRef } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from 'react';
-import { dibujar, estaDentro } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
+import { contrario, dibujar, estaDentro } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
 import type { Caja, Particula } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
 import { CONJETURAS, IDS_DE_CONJETURA } from '#dominio/instrumentos/ins-particulas-en-papel/conjeturas.ts';
 import {
@@ -255,7 +255,7 @@ function Nota({ estado: { ahora, inicial, t }, pieza, actuar }: Props) {
               <button
                 type="button"
                 className="caja-papel__girar"
-                aria-label={`Que ${nombre} salga hacia ${haciaDonde(-(inicial.particulas[lugar]?.v ?? v))}`}
+                aria-label={`Que ${nombre} salga hacia ${haciaDonde(contrario(inicial.particulas[lugar]?.v ?? v))}`}
                 onClick={() => {
                   actuar({ tipo: 'girar', nombre });
                 }}

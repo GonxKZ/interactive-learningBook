@@ -11,6 +11,7 @@
  * Una unidad son diez nanómetros. La línea de bit va hacia la derecha y las de palabra vienen hacia quien mira.
  */
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+import { DESVIO_AL_REPARTIR } from '#dominio/mundo/banco-ddr3.ts';
 
 export interface EstadoDeCelda {
   /** Lo lleno que está el condensador, de 0 a 1. */
@@ -37,11 +38,8 @@ const REPOSO: EstadoDeCelda = {
   motas: 'dentro',
 };
 
-/** Cuántas veces más carga admite la línea que el condensador. Es menor que la de verdad, para que se vea subir. */
-const LINEA = 4;
-
-/** La tensión a la que se quedan los dos cuando se juntan y la línea estaba a la mitad. */
-export const repartir = (carga: number): number => (carga + LINEA * 0.5) / (1 + LINEA);
+/** La tensión a la que se quedan los dos cuando se juntan y la línea estaba a la mitad, como en el banco. */
+export const repartir = (carga: number): number => 0.5 + (2 * carga - 1) * DESVIO_AL_REPARTIR;
 
 const juntos = (carga: number): Partial<EstadoDeCelda> => ({
   abierta: true,

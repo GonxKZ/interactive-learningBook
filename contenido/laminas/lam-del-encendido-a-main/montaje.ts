@@ -25,13 +25,14 @@ const PILA = 0x20002000;
 const ARRANCAR = 0x0800008c;
 const MAIN = 0x0800005c;
 
-const AL_ENCENDER: EstadoDelArranque = { leidas: 0, copiadas: 0, borradas: 0, enMain: false };
+/** Al llegar la corriente. */
+export const INICIAL: EstadoDelArranque = { leidas: 0, copiadas: 0, borradas: 0, enMain: false };
 const PREPARADO: EstadoDelArranque = { leidas: 2, copiadas: CAJA, borradas: CEROS, enMain: false };
 
 /** De la corriente a `main`: una lectura, una palabra copiada o una palabra a cero en cada paso, y la llamada. */
 export const PASOS: readonly EstadoDelArranque[] = [
-  AL_ENCENDER,
-  { ...AL_ENCENDER, leidas: 1 },
+  INICIAL,
+  { ...INICIAL, leidas: 1 },
   ...Array.from({ length: CAJA + 1 }, (_, copiadas) => ({ ...PREPARADO, copiadas, borradas: 0 })),
   ...Array.from({ length: CEROS }, (_, i) => ({ ...PREPARADO, borradas: i + 1 })),
   { ...PREPARADO, enMain: true },
@@ -142,7 +143,8 @@ const BASES: readonly Solido[] = [
     en: [0, 0, -7],
     mide: [COLUMNAS + 1, SUELO, 4],
     material: 'carton',
-    impresos: [{ texto: 'Flash', en: [-14.4, 1.6], cuerpo: 0.7 }],
+    // A la derecha de la palabra que ocupa la tercera fila.
+    impresos: [{ texto: 'Flash', en: [-13.6, 1.6], cuerpo: 0.7 }],
   },
   {
     id: 'sram',

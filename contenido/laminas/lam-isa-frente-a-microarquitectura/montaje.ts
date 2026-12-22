@@ -6,6 +6,8 @@
  * tiene una ficha en cada núcleo, y la ficha va del montón al decodificador, a la ALU y al vidrio.
  */
 import { registro64 } from '#dominio/instrumentos/ins-decodificador/x86-nombres.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { acabadas, casillasEnUso, planificar, PROGRAMA, SENCILLO, TRAS, ZEN_4 } from './nucleos.ts';
 import type { Nucleo, Viaje } from './nucleos.ts';
@@ -15,10 +17,14 @@ export interface Estado {
 }
 
 /** Un estado por cada paso de cada recorrido de la lámina. */
-export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
+export const PASOS = {
   'dos-ritmos': [0, 1, 2, 3, 6, 10].map((ciclo) => ({ ciclo })),
   'muchas-casillas': [0, 0, 2, 6].map((ciclo) => ({ ciclo })),
-};
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+/** En el papel, a mitad de camino: Zen 4 ya tiene dentro las ocho instrucciones, y el sencillo, dos. */
+export const REPOSO: Estado = { ciclo: 2 };
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 /* ---- Medidas, en centímetros de papel. El murete está en z = 0: detrás, la ISA; delante, los núcleos ---- */
 

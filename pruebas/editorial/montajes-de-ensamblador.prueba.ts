@@ -8,8 +8,8 @@ import { camaraDe, PROPORCION, proyectar } from '#dominio/montaje/camara.ts';
 import type { Camara } from '#dominio/montaje/camara.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 
-const todos = <E>(pasos: Readonly<Record<string, readonly E[]>>, montar: (estado: E) => Montaje) =>
-  Object.entries(pasos).flatMap(([recorrido, estados]) =>
+const todos = <E>(reposo: E, pasos: Readonly<Record<string, readonly E[]>>, montar: (estado: E) => Montaje) =>
+  Object.entries({ 'en el papel': [reposo], ...pasos }).flatMap(([recorrido, estados]) =>
     estados.flatMap((estado, paso) => {
       // Muchos pasos solo cambian lo que se cuenta: con mirar el primero de los iguales basta.
       const visto = estados.slice(0, paso).some((otro) => JSON.stringify(otro) === JSON.stringify(estado));
@@ -17,10 +17,10 @@ const todos = <E>(pasos: Readonly<Record<string, readonly E[]>>, montar: (estado
     }),
   );
 const MONTAJES = [
-  ['anatomia', todos(anatomia.PASOS, anatomia.montaje)],
-  ['banderas', todos(banderas.PASOS, banderas.montaje)],
-  ['nucleos', todos(nucleos.PASOS, nucleos.montaje)],
-  ['pila', todos(pila.PASOS, (estado) => pila.montaje(estado))],
+  ['anatomia', todos(anatomia.REPOSO, anatomia.PASOS, anatomia.montaje)],
+  ['banderas', todos(banderas.REPOSO, banderas.PASOS, banderas.montaje)],
+  ['nucleos', todos(nucleos.REPOSO, nucleos.PASOS, nucleos.montaje)],
+  ['pila', todos(pila.REPOSO, pila.PASOS, pila.montaje)],
 ] as const;
 
 const CERO: V3 = [0, 0, 0];

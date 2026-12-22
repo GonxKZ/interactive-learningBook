@@ -391,9 +391,9 @@ const lamina: Lamina = {
         { pieza: 'registros-visibles', texto: 'El programa conoce dieciséis registros.' },
         { pieza: 'z-registros', texto: 'Al empezar hay dieciséis casillas ocupadas, una por registro.' },
         {
-          pieza: 'z-cola',
+          pieza: 'z-registros',
           texto:
-            'En el ciclo 2 ya están dentro las ocho instrucciones. Cada una ha pedido una casilla nueva, y hay 24 ocupadas.',
+            'En el ciclo 2 ya han entrado las ocho instrucciones. Cada una ha pedido una casilla nueva, y hay 24 ocupadas.',
         },
         {
           pieza: 'z-registros',

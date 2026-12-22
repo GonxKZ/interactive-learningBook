@@ -391,7 +391,7 @@
       partes: clave-45
   casillas/16 (en casillas) · Casilla 16 = 45
       en inglés: slot
-      La 45 está también en otra casilla, y las búsquedas encuentran la otra.
+      La 45 está repetida, y las búsquedas encuentran la de la casilla 4.
   memoria/linea-10040 (en memoria) · Línea 0x10040 = En la caché, 1 acceso
       en inglés: cache line
       en el glosario: linea-de-cache

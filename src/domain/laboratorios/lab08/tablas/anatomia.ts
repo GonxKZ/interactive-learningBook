@@ -46,6 +46,8 @@ interface NodoColgado extends NodoALaVista {
 
 /** Dónde está cada cosa. Se calcula una vez por estado de la memoria. */
 interface Plano {
+  /** De cada clave repetida, la casilla en la que la encuentran las búsquedas, o `null` si ya no llegan a ninguna. */
+  readonly repetidas: ReadonlyMap<number, number | null>;
   /** La casilla o el nodo donde está cada clave. Si está repetida, donde la encuentran las búsquedas. */
   readonly claves: ReadonlyMap<number, IdPieza>;
   readonly nodos: ReadonlyMap<number, NodoColgado>;
@@ -56,7 +58,7 @@ const PLANOS = new WeakMap<EstadoDeTabla, Plano>();
 function levantarPlano(datos: EstadoDeTabla): Plano {
   const { forma, memoria, cabecera } = datos;
   const { tabla, vieja } = cabecera;
-  const repetidas = new Set<number>();
+  const repetidas = new Map<number, number | null>();
   const claves = new Map<number, IdPieza>();
   const nodos = new Map<number, NodoColgado>();
   // Primero la nueva: durante la mudanza, lo que ya ha pasado está en las dos.
@@ -78,14 +80,11 @@ function levantarPlano(datos: EstadoDeTabla): Plano {
       const clave = claveEn(memoria, suya, sitio);
       if (clave === null) continue;
       if (!claves.has(clave)) claves.set(clave, id);
-      else if (zona === 'casillas') repetidas.add(clave);
+      else if (zona === 'casillas') repetidas.set(clave, dondeSeEncuentra(datos, clave));
     }
   }
-  for (const clave of repetidas) {
-    const casilla = dondeSeEncuentra(datos, clave);
-    if (casilla !== null) claves.set(clave, `casillas/${casilla}`);
-  }
-  return { claves, nodos };
+  for (const [clave, casilla] of repetidas) if (casilla !== null) claves.set(clave, `casillas/${casilla}`);
+  return { claves, nodos, repetidas };
 }
 
 function planoDe(datos: EstadoDeTabla): Plano {
@@ -145,7 +144,7 @@ function situar(
 function examinarSitio(estado: Estado, zona: 'casillas' | 'cubos' | 'vieja', sitio: number): PiezaViva {
   const { datos } = estado;
   const { forma, memoria, cabecera } = datos;
-  const { claves, nodos } = planoDe(datos);
+  const { claves, nodos, repetidas } = planoDe(datos);
   const tabla = zona === 'vieja' ? (cabecera.vieja ?? cabecera.tabla) : cabecera.tabla;
   const id = `${zona}/${sitio}`;
   const comun = { id, padre: zona, cifras: cifrasDeAcceso(estado, tramoDeCasilla(tabla, sitio)) };
@@ -185,6 +184,7 @@ function examinarSitio(estado: Estado, zona: 'casillas' | 'cubos' | 'vieja', sit
       relaciones: [],
     };
   const suya = claves.get(clave) === id;
+  const repetida = repetidas.get(clave);
   return {
     ...comun,
     nombre,
@@ -195,9 +195,9 @@ function examinarSitio(estado: Estado, zona: 'casillas' | 'cubos' | 'vieja', sit
         ? suya
           ? 'Su clave aún no ha pasado a la tabla nueva.'
           : 'Su clave ya está copiada en la tabla nueva.'
-        : suya
+        : repetida === undefined || repetida === sitio
           ? situar(datos, clave, sitio)
-          : `La ${numeroEscrito(clave)} está también en otra casilla, y las búsquedas encuentran la otra.`,
+          : `La ${numeroEscrito(clave)} está repetida, y las búsquedas ${repetida === null ? 'no llegan a ninguna de las copias' : `encuentran la de la casilla ${repetida}`}.`,
     partes: suya ? [piezaDeClave(clave)] : [],
     relaciones: [],
   };

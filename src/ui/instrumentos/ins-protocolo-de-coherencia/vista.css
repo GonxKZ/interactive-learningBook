@@ -4,6 +4,7 @@
    * mismas columnas: la diferencia entre ellos se ve mirando de arriba abajo. Al pie, lo que lleva gastado cada uno.
    */
   .pro {
+    max-block-size: var(--alto-de-dibujo, none);
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     --siglas: 3.5em;
     display: grid;
@@ -363,19 +364,30 @@
   }
 
   /* Con la letra al doble no caben uno encima de otro: las cuentas van al lado y se pasa con el dedo. */
+
   @container vista (max-width: 12rem) {
     .pro {
       grid-template-columns: 94% 94%;
       align-items: start;
-      overflow-x: auto;
       scroll-snap-type: x proximity;
-      scrollbar-width: thin;
     }
 
     .pro > * {
-      max-block-size: var(--alto-de-dibujo, none);
-      overflow-y: auto;
       scroll-snap-align: start;
+    }
+  }
+
+  @media (max-height: 40rem) {
+    @container vista (max-width: 26rem) {
+      .pro {
+        grid-template-columns: 94% 94%;
+        align-items: start;
+        scroll-snap-type: x proximity;
+      }
+
+      .pro > * {
+        scroll-snap-align: start;
+      }
     }
   }
 }

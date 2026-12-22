@@ -356,7 +356,7 @@ function Vista({ estado, anterior, configuracion, sucesos, paso, medio, pieza, r
   const viaja = anterior !== null && viajesDe(sucesos, anterior).length > 0;
   return (
     <div
-      className="pro"
+      className="pro banco__desliza"
       style={con({
         '--este-paso': paso,
         '--columnas': nucleos + 1,

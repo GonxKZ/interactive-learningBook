@@ -43,7 +43,7 @@ const diseccion: Diseccion = {
 | Campo | Qué escribir |
 |---|---|
 | `texto` | El programa tal cual se lee. Hasta unos 50 caracteres por línea se ve entero en un teléfono de 390 px, y con más hay que deslizarlo |
-| `gramatica` | Con qué se colorea: `c`, `cpp`, `cuda`, `rust`, `java`, `python`, `typescript`, `javascript`, `asm`, `riscv`, `llvm`, `bash` o `txt` |
+| `gramatica` | Con qué se colorea: `c`, `cpp`, `cuda`, `rust`, `java`, `python`, `typescript`, `javascript`, `asm`, `riscv`, `llvm`, `bash` o `txt`, que también vale como `text` |
 | `seLee` | El programa entero dicho en voz alta y en español |
 | `tramos` | Dónde está cada pieza. Líneas y columnas empiezan en 1 y la última columna no se incluye. Una variable que sale cuatro veces lleva cuatro tramos |
 

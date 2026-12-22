@@ -1,0 +1,32 @@
+{
+  "id": "coma-flotante/sin-resultado",
+  "titulo": "Cuentas que no tienen resultado",
+  "archivos": [
+    "nan.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 nan.c -o nan -lm && ./nan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x == x es 0, x != x es 1"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 nan.c -o nan -lm && ./nan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x == x es 0, x != x es 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

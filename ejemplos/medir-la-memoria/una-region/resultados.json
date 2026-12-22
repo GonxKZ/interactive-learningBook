@@ -1,0 +1,36 @@
+{
+  "id": "medir-la-memoria/una-region",
+  "huella": "fe2a4cab14b9607043f7e93ac05815bb9aadc09b7c6c02f960fd723e44799cda",
+  "huellas": {
+    "manifiesto": "c1e3d14fd4b3d51789a9603b088eb2628a40c7d33ac8dd9feb82aa23b868b607",
+    "archivos": [
+      {
+        "nombre": "region.c",
+        "huella": "5c127af6d7ba7abc79c623de8ed17673b09b39adcd48c4314b4e2a67c2471d95"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:16:32.390Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.81
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra region.c -o region && ./region",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "‹A›-‹B› rw-p 00000000 00:00 0 \nSize:               1024 kB\nKernelPageSize:        4 kB\nMMUPageSize:           4 kB\nRss:                 400 kB\nPss:                 260 kB\nPss_Dirty:           260 kB\nShared_Clean:          0 kB\nShared_Dirty:        280 kB\nPrivate_Clean:         0 kB\nPrivate_Dirty:       120 kB\nReferenced:          400 kB\nAnonymous:           400 kB\nKSM:                   0 kB\nLazyFree:              0 kB\nAnonHugePages:         0 kB\nShmemPmdMapped:        0 kB\nFilePmdMapped:         0 kB\nShared_Hugetlb:        0 kB\nPrivate_Hugetlb:       0 kB\nSwap:                  0 kB\nSwapPss:               0 kB\nLocked:                0 kB\n",
+      "errores": ""
+    }
+  ]
+}

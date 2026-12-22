@@ -47,8 +47,13 @@ async function abrir(
   await pagina.setViewportSize({ width: ancho, height: 900 });
   await abrirConModulos(pagina, `${dejar(html, sola)}${MODULO}`);
   await pagina.waitForFunction(() => customElements.get('diseccion-viva') !== undefined);
-  await pagina.addStyleTag({ content: '.papelito { animation: none !important; }' });
 }
+
+/** Espera a que la nota acabe de desplegarse. */
+const quieta = (pagina: Page) =>
+  pagina.evaluate(async () => {
+    await Promise.all(document.getAnimations().map(({ finished }) => finished));
+  });
 
 const abierto = (pagina: Page) => pagina.locator('.papelito:popover-open');
 const bucle = (pagina: Page) => pagina.locator(`[data-diseccion="${EUCLIDES}"]`);
@@ -120,11 +125,14 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
           anotar(`se ha abierto «${papel?.dataset['nota'] ?? 'nada'}»`);
           continue;
         }
+        // Se ha colocado mientras se desplegaba, como en la página de verdad, y se mira cuando acaba.
+        for (const una of document.getAnimations()) una.finish();
         const suyo = papel.getBoundingClientRect();
         if (suyo.left < 0 || suyo.top < 0 || suyo.right > innerWidth || suyo.bottom > innerHeight)
           anotar('el papelito se sale de la ventana');
         if (papel.scrollWidth > papel.clientWidth) anotar('el papelito se desborda por un lado');
-        if (suyo.height < 80 && papel.scrollHeight > papel.clientHeight) anotar('el papelito es una rendija');
+        if (suyo.height < 150 && papel.scrollHeight > papel.clientHeight)
+          anotar('el papelito es una rendija');
         // Lo que es más alto que media ventana no se puede ver entero con la nota delante.
         const elegida = (
           tocado.closest('.trozo[data-elegida]') ?? figura.querySelector('.trozo[data-elegida]')
@@ -198,6 +206,7 @@ for (const id of DISECCIONES) {
       expect((await revisar()).violations).toEqual([]);
       await page.locator('.trozo:not([data-repetida])').last().click();
       await expect(abierto(page)).toHaveCount(1);
+      await quieta(page);
       expect((await revisar()).violations).toEqual([]);
       await page.keyboard.press('Escape');
       await expect(abierto(page)).toHaveCount(0);

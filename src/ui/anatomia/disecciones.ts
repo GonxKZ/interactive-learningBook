@@ -70,6 +70,7 @@ const LENGUAJES: Readonly<Record<string, Lenguaje>> = {
   llvm: 'llvm',
   bash: 'shellscript',
   txt: 'texto',
+  text: 'texto',
 };
 
 export function lenguajeDe({ id, gramatica }: Pick<Diseccion, 'id' | 'gramatica'>): Lenguaje {

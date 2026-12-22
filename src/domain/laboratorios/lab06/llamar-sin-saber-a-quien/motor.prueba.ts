@@ -111,6 +111,46 @@ describe('`std::function`', () => {
   });
 });
 
+describe('una llamada de una vez', () => {
+  it('solo señala lo que ha cambiado, aunque por el camino se haya leído más', () => {
+    const iguales: Configuracion = {
+      ...basica,
+      figuras: [
+        { tipo: 'circulo', medidas: [1] },
+        { tipo: 'circulo', medidas: [2] },
+      ],
+    };
+    const { estado: antes } = seguir(iguales, [{ tipo: 'llamada' }]);
+    const { estado: despues, sucesos } = seguir(iguales, [{ tipo: 'llamada' }, { tipo: 'llamada' }]);
+    const citadas = sucesos.flatMap((suceso) => ('piezas' in suceso ? suceso.piezas : []));
+    expect(citadas).toContain('java/suma');
+    // Los dos círculos acaban en la misma función, así que ese registro termina igual que estaba.
+    expect(citadas).not.toContain('java/procesador/rax');
+    for (const id of citadas) {
+      expect(motor.examinar(despues, id), id).not.toEqual(motor.examinar(antes, id));
+    }
+  });
+});
+
+describe('una lista por tipo', () => {
+  it('cuenta los elementos de cada lista por separado', () => {
+    const { sucesos } = seguir(
+      {
+        ...basica,
+        franjas: [{ lenguaje: 'cpp', llamada: 'final' }],
+        figuras: [
+          { tipo: 'circulo', medidas: [1] },
+          { tipo: 'rectangulo', medidas: [2, 3] },
+          { tipo: 'circulo', medidas: [2] },
+        ],
+      },
+      [{ tipo: 'llamada' }, { tipo: 'llamada' }, { tipo: 'llamada' }],
+    );
+    // Los dos círculos van en su lista. El rectángulo es el primero de la suya.
+    expect(sucesos[0]).toMatchObject({ tipo: 'lee', figura: 'rectangulo', numero: 1 });
+  });
+});
+
 describe('una llamada en cada lenguaje', () => {
   it('lee tres palabras en cadena en C y en C++, cuatro en Java y dos en Rust', () => {
     const { estado } = seguir({ ...basica, figuras: [{ tipo: 'circulo', medidas: [1] }] }, [

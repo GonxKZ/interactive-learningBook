@@ -81,6 +81,6 @@ describe('las escenas', () => {
   it('el genérico tiene un bucle por tipo', () => {
     const { opcion, porque } = respuesta('rust-monomorfizacion-y-dyn');
     expect(opcion).toBe('Tres');
-    expect(porque).toContain('`dyn` sigue con uno');
+    expect(porque).toContain('`dyn` sigue con una');
   });
 });

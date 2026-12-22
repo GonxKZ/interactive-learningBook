@@ -132,10 +132,13 @@ function anotar(franja: Franja, cambios: Partial<Cuenta>, palabras: readonly Pal
 
 const registroDe = (franja: Franja, registro: string): IdPieza => `${franja.id}/procesador/${registro}`;
 
+/** Contando desde uno. Con una lista por tipo, cada bucle recorre la suya. */
+const puestoEnSuLista = ({ mundo }: Franja, visita: Visita): number =>
+  mundo.visitas.filter(({ bucle }) => bucle === visita.bucle).indexOf(visita) + 1;
+
 function leer(
   franja: Franja,
   visita: Visita,
-  numero: number,
   orden: Extract<Orden, { tipo: 'leer' }>,
 ): Resultado {
   const leidas = orden.lecturas.map((lectura) => {
@@ -171,7 +174,7 @@ function leer(
         ...new Set(cambiados.map((registro) => registroDe(franja, registro))),
       ],
       idea: orden.idea,
-      numero,
+      numero: puestoEnSuLista(franja, visita),
       figura: visita.figura.tipo,
       datos: leidas.map(({ lectura, palabra, valor }): Dato => ({
         registro: lectura.registro,
@@ -282,13 +285,13 @@ export interface Resultado {
 }
 
 /** Ejecuta la orden pendiente, o dice que la franja ya ha acabado esta llamada. */
-export function ejecutar(franja: Franja, visita: Visita, numero: number): Resultado {
+export function ejecutar(franja: Franja, visita: Visita): Resultado {
   const orden = ordenPendiente(franja);
   switch (orden?.tipo) {
     case undefined:
       return { franja, suceso: { tipo: 'espera', en: franja.nombre } };
     case 'leer':
-      return leer(franja, visita, numero, orden);
+      return leer(franja, visita, orden);
     case 'saltar':
       return saltar(franja);
     case 'restar':

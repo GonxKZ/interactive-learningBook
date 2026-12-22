@@ -139,7 +139,7 @@ const dondeGuardaCadaUnoLaTabla: EscenarioDeLlamadas = {
         franja === undefined ? 0 : tamanoDelObjeto(franja, 1),
       );
       const crece = medidaDespues - medida;
-      return `El círculo de C pasa de ${medida} a ${medidaDespues} bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen ${cpp} bytes en C++, ${java} en Java, donde cada método nuevo trae además su ficha, y ${rust} en Rust. Con mil círculos, C escribe ${escribirNumero(1000 * crece)} bytes de direcciones repetidas. Lo que gana es leer una palabra menos en cada llamada.`;
+      return `El círculo de C pasa de ${medida} a ${medidaDespues} bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen ${cpp} bytes en C++, ${java} en Java, donde cada método nuevo trae además su ficha, y ${rust} en Rust. Con mil círculos, a C le hacen falta ${escribirNumero(1000 * crece)} bytes más para repetir mil veces las mismas direcciones. Lo que gana es leer una palabra menos en cada llamada.`;
     },
   },
 };
@@ -188,7 +188,7 @@ const dosBases: EscenarioDeLlamadas = {
   horizonte: 30,
   fotogramas: [0, 3, 5],
   prediccion: {
-    pregunta: '¿En qué lenguajes se tarda ahora más pasos en llegar a los datos de la figura?',
+    pregunta: '¿En qué lenguajes hacen falta ahora más pasos para llegar a los datos de la figura?',
     opciones: ['En ninguno', 'Solo en C++', 'En C++ y en Java', 'En los cuatro'],
     segun: 'las-dos-historias',
     correcta: ([{ estado: dos }, { estado: una }]) => {
@@ -330,7 +330,7 @@ const rustMonomorfizacionYDyn: EscenarioDeLlamadas = {
     explicacion: ([, { estado }]) => {
       const [conDyn = 0, generico = 0] = deTodas(estado, copiasDelBucle);
       const [bytesConDyn = 0, bytesGenerico = 0] = deTodas(estado, memoriaDeLosDatos);
-      return `Hay ${contar(generico, 'copia', 'copias')}, una por tipo, y \`dyn\` sigue con ${conDyn === 1 ? 'uno' : String(conDyn)}: un solo bucle que pregunta a la tabla en cada vuelta. Cada tipo nuevo cuesta un bucle más con el genérico y una tabla de 32 bytes con \`dyn\`. En el montón, las figuras del genérico ocupan ${bytesGenerico} bytes y las de \`dyn\`, ${bytesConDyn}. Las dos se escriben igual de fácil, y puedes cambiar de una a otra sin tocar \`Circulo\`.`;
+      return `Hay ${contar(generico, 'copia', 'copias')}, una por tipo, y \`dyn\` sigue con ${conDyn === 1 ? 'una' : String(conDyn)}: un solo bucle que pregunta a la tabla en cada vuelta. Cada tipo nuevo cuesta un bucle más con el genérico y una tabla de 32 bytes con \`dyn\`. En el montón, las figuras del genérico ocupan ${bytesGenerico} bytes y las de \`dyn\`, ${bytesConDyn}. Las dos se escriben igual de fácil, y puedes cambiar de una a otra sin tocar \`Circulo\`.`;
     },
   },
 };

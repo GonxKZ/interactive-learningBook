@@ -5,6 +5,7 @@
  * Cuando una acaba su llamada espera a las demás, así que se ve cuál tiene que leer más.
  */
 import type { IdPieza } from '../../../compartido/identificadores.ts';
+import { haCambiado } from '../../nucleo/motor.ts';
 import type { Motor, Transicion } from '../../nucleo/motor.ts';
 import { describir } from './describir.ts';
 import { haTerminado, quedanLlamadas, todasAcabadas } from './estado.ts';
@@ -80,7 +81,7 @@ function mover(estado: Estado, cuales: (franja: Franja) => boolean): Transicion<
   const franjas = estado.franjas.map((franja) => {
     const visita = franja.mundo.visitas[estado.llamada];
     if (visita === undefined || !cuales(franja)) return franja;
-    const { franja: movida, suceso } = ejecutar(franja, visita, estado.llamada + 1);
+    const { franja: movida, suceso } = ejecutar(franja, visita);
     sucesos.push(suceso);
     return movida;
   });
@@ -103,7 +104,14 @@ function hacerLaLlamada(estado: Estado): Transicion<Estado, Suceso> {
     actual = paso.estado;
     sucesos.push(...paso.sucesos);
   }
-  return { estado: actual, sucesos };
+  // Un registro puede acabar la llamada con lo mismo que tenía. Al verla de una vez, ese no ha cambiado.
+  const cambia = (id: IdPieza): boolean => haCambiado(examinar(estado, id), examinar(actual, id));
+  return {
+    estado: actual,
+    sucesos: sucesos.map((suceso) =>
+      'piezas' in suceso ? { ...suceso, piezas: suceso.piezas.filter(cambia) } : suceso,
+    ),
+  };
 }
 
 function avanzarUna(estado: Estado, id: IdPieza): Transicion<Estado, Suceso> {

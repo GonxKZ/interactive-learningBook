@@ -34,7 +34,7 @@ export type Suceso =
   | (EnFranja & {
       readonly tipo: 'lee';
       readonly idea: Idea;
-      /** Por qué figura va, contando desde uno. */
+      /** Qué puesto ocupa en su lista, contando desde uno. */
       readonly numero: number;
       readonly figura: TipoDeFigura;
       readonly datos: readonly Dato[];

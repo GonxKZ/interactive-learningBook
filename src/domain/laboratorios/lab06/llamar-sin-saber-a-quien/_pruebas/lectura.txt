@@ -115,7 +115,7 @@ Las figuras tenían una función, `area`, y ahora tienen cuatro. En C, esta vez,
   ( ) Los de C y los de C++
   ( ) Los de los cuatro
   ( ) Ninguno
-El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen 48 bytes en C++, 576 en Java, donde cada método nuevo trae además su ficha, y 48 en Rust. Con mil círculos, C escribe 24.000 bytes de direcciones repetidas. Lo que gana es leer una palabra menos en cada llamada.
+El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen 48 bytes en C++, 576 en Java, donde cada método nuevo trae además su ficha, y 48 en Rust. Con mil círculos, a C le hacen falta 24.000 bytes más para repetir mil veces las mismas direcciones. Lo que gana es leer una palabra menos en cada llamada.
 
 [Una función]
 1. C, C++, Java y Rust dan un paso
@@ -329,7 +329,7 @@ Las dos leen 3 palabras: el elemento de la lista, la tabla y la función. El pun
 ## dos-bases: Una figura que es dos cosas
 Cada figura es ahora un `Nombrado`, con su `id`, y después una `Forma`. En la lista siguen siendo formas. Fíjate en a qué byte del objeto apunta cada lenguaje y qué hace falta para volver al principio.
 
-¿En qué lenguajes se tarda ahora más pasos en llegar a los datos de la figura?
+¿En qué lenguajes hacen falta ahora más pasos para llegar a los datos de la figura?
   ( ) En ninguno
   ( ) Solo en C++
   (x) En C++ y en Java
@@ -588,7 +588,7 @@ La suma da 0 en vez de 21,708. La función es la correcta, pero cree que el obje
 15. C++ da un paso
    En C++, `Circulo::area` busca el campo `r` y encuentra otra cosa: «Tamaño del trozo», que leído como un `double` vale 3·10⁻³¹⁹. El área sale 0, y nadie avisa.
    Al final no se cumple: cada franja ha sumado las áreas de las figuras que ya ha visitado.
-   Al final no se cumple: cada función de C++ recibe la dirección del principio de su objeto.
+   Al final no se cumple: cada función de C++ recibe la dirección que espera.
 
 ## cuando-el-compilador-ya-lo-sabe: Cuando el compilador ya lo sabe
 Ahora hay una lista para los círculos y otra para los rectángulos, y nadie puede heredar de ellos. Compara con la historia en la que el tipo solo se sabe al llegar a cada figura.
@@ -619,9 +619,9 @@ No hay ni un salto en ninguna franja: el compilador ha puesto el producto dentro
    En C++, el cuerpo de `area` está copiado dentro de `sumar(vector<Circulo*>)`: lee `r` (2) y le sale un área de 12,5664. La suma va por 15,708.
    En Java, el cuerpo de `area` está copiado dentro de `sumar(Circulo[])`: lee `r` (2) y le sale un área de 12,5664. La suma va por 15,708.
 5. Empieza la llamada 3
-   En C, el elemento 3 de la lista es una dirección: `rax` recibe `0x5555 5555 9070`, la del rectángulo 2.
-   En C++, el elemento 3 de la lista es una dirección: `rdx` recibe `0x5555 5556 b080`, la del rectángulo 2.
-   En Java, el elemento 3 de la lista son cuatro bytes, `0xc78e 5df9`. Multiplicados por ocho dan `0x6 3c72 efc8`, la dirección del rectángulo 2.
+   En C, el elemento 1 de la lista es una dirección: `rax` recibe `0x5555 5555 9070`, la del rectángulo 2.
+   En C++, el elemento 1 de la lista es una dirección: `rdx` recibe `0x5555 5556 b080`, la del rectángulo 2.
+   En Java, el elemento 1 de la lista son cuatro bytes, `0xc78e 5df9`. Multiplicados por ocho dan `0x6 3c72 efc8`, la dirección del rectángulo 2.
    En Rust, el cuerpo de `area` está copiado dentro de `sumar::<Rectangulo>`: lee `ancho` (2) y `alto` (3) y le sale un área de 6. La suma va por 21,708.
 6. C, C++ y Java dan un paso
    En C, el cuerpo de `area` está copiado dentro de `sumar_rectangulos`: lee `ancho` (2) y `alto` (3) y le sale un área de 6. La suma va por 21,708.
@@ -768,7 +768,7 @@ La misma función `sumar` escrita con `&[Box<dyn Forma>]` y con `&[F]`, donde `F
   ( ) Una
   ( ) Dos
   (x) Tres
-Hay 3 copias, una por tipo, y `dyn` sigue con uno: un solo bucle que pregunta a la tabla en cada vuelta. Cada tipo nuevo cuesta un bucle más con el genérico y una tabla de 32 bytes con `dyn`. En el montón, las figuras del genérico ocupan 96 bytes y las de `dyn`, 160. Las dos se escriben igual de fácil, y puedes cambiar de una a otra sin tocar `Circulo`.
+Hay 3 copias, una por tipo, y `dyn` sigue con una: un solo bucle que pregunta a la tabla en cada vuelta. Cada tipo nuevo cuesta un bucle más con el genérico y una tabla de 32 bytes con `dyn`. En el montón, las figuras del genérico ocupan 96 bytes y las de `dyn`, 160. Las dos se escriben igual de fácil, y puedes cambiar de una a otra sin tocar `Circulo`.
 
 [Dos tipos]
 1. Rust con `dyn` y Rust con un genérico dan un paso

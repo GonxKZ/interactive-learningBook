@@ -26,12 +26,12 @@ const palabrasDe = (cuantas: number): string => (cuantas === 1 ? '1 palabra' : `
 
 class Estratos extends HTMLElement {
   #red: Red = crearRed([]);
-  #palabras = new Map<string, Palabra>();
+  readonly #palabras = new Map<string, Palabra>();
   #papeles = new Map<string, Papel>();
   #centro: string | null = null;
   /** La última que se miró: ahí vuelve el foco al salir de ella. */
   #ultima: string | null = null;
-  #medidor = new ResizeObserver(() => {
+  readonly #medidor = new ResizeObserver(() => {
     this.#tender(false);
   });
   readonly #alVolver = (): void => {

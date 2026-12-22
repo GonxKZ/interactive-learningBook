@@ -22,6 +22,10 @@ declare global {
     esperas: number;
     /** Programas que se han enlazado. */
     enlaces: number;
+    /** Lo que se le ha encargado a la tarjeta en cada fotograma. */
+    trabajo: number[];
+    /** Lo que se ha creado en la tarjeta y no se ha borrado. */
+    sinBorrar: number;
   }
 }
 
@@ -482,4 +486,105 @@ test('si a la tarjeta no le vale un programa, vuelve la estampa y no se intenta 
   await expect(page.locator('canvas')).toHaveCount(0);
   expect((await dicho).message).toContain('no puedo');
   expect(await page.evaluate(() => window.abrirMotor())).toBeNull();
+});
+
+/** Un reloj en el que todo tarda: cada trozo llena su fotograma, como en un equipo muy lento. */
+async function conRelojLento(pagina: Page): Promise<void> {
+  await pagina.addInitScript(() => {
+    let reloj = 0;
+    performance.now = () => (reloj += 5);
+  });
+}
+
+test('crear el motor y preparar la primera imagen se reparte en muchos fotogramas', async ({ page }) => {
+  await conRelojLento(page);
+  await page.addInitScript(() => {
+    window.trabajo = [0];
+    const otro = (): void => {
+      window.trabajo.push(0);
+      requestAnimationFrame(otro);
+    };
+    requestAnimationFrame(otro);
+  });
+  for (const encargo of ['bufferData', 'createVertexArray', 'texStorage2D', 'texSubImage2D', 'linkProgram'])
+    await cambiar(page, ['WebGL2RenderingContext', encargo], (hacer, ...orden) => {
+      window.trabajo.push((window.trabajo.pop() ?? 0) + 1);
+      return hacer(...orden);
+    });
+  await abrir(page);
+  await pinta(page, 0);
+  const visto = await page.evaluate(() => {
+    const encargos = (): number => window.trabajo.reduce((a, b) => a + b, 0);
+    const { trabajo } = window;
+    const figura = document.querySelector<HTMLElement>('#lamina');
+    const [antes, repartido] = [encargos(), trabajo.filter((cuanto) => cuanto > 0)];
+    window.escena.retirar();
+    if (figura !== null) window.escena = window.motor.montar(figura, window.montaje(1));
+    return {
+      alLevantar: encargos() - antes,
+      fotogramas: repartido.length,
+      elMayor: Math.max(...repartido),
+      total: antes,
+    };
+  });
+  expect(visto.alLevantar, 'levantarla no le encarga nada a la tarjeta en ese momento').toBe(0);
+  expect(visto.fotogramas).toBeGreaterThan(30);
+  expect(visto.elMayor, `de ${String(visto.total)}`).toBeLessThan(visto.total / 8);
+});
+
+test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se puede levantar otra', async ({
+  page,
+}) => {
+  await conRelojLento(page);
+  await page.addInitScript(() => {
+    window.sinBorrar = 0;
+  });
+  for (const cosa of ['Buffer', 'VertexArray', 'Texture', 'Framebuffer', 'Renderbuffer']) {
+    await cambiar(page, ['WebGL2RenderingContext', `create${cosa}`], (crear) => {
+      window.sinBorrar += 1;
+      return crear();
+    });
+    await cambiar(page, ['WebGL2RenderingContext', `delete${cosa}`], (borrar, una) => {
+      if (una !== null) window.sinBorrar -= 1;
+      return borrar(una);
+    });
+  }
+  await abrir(page);
+  await pinta(page, 0);
+  const visto = await page.evaluate(async () => {
+    const { motor } = window;
+    const figura = document.querySelector<HTMLElement>('#lamina');
+    if (figura === null) return null;
+    const fotograma = (): Promise<number> => new Promise((seguir) => void requestAnimationFrame(seguir));
+    const levantar = (): Escena => motor.montar(figura, window.montaje(1), { margen: 0.2 });
+    window.escena.retirar();
+    const [vacia, desde] = [window.sinBorrar, motor.cuentas.trozos];
+    // Una entera, para saber en cuántos trozos se prepara.
+    const entera = levantar();
+    const antes = motor.cuentas.imagenes;
+    while (motor.cuentas.imagenes === antes) await fotograma();
+    entera.retirar();
+    const [trozos, imagenes] = [motor.cuentas.trozos - desde, motor.cuentas.imagenes];
+    const restos: unknown[] = [];
+    // Y se cierra después de cada uno de ellos.
+    for (let cuantos = 0; cuantos < trozos; cuantos += 1) {
+      const [escena, inicio] = [levantar(), motor.cuentas.trozos];
+      while (motor.cuentas.trozos - inicio < cuantos) await fotograma();
+      escena.retirar();
+      const alCerrar = motor.cuentas.trozos;
+      await fotograma();
+      await fotograma();
+      const quedan = window.sinBorrar - vacia;
+      const lienzos = document.querySelectorAll('canvas').length;
+      if (quedan !== 0 || lienzos !== 0 || motor.cuentas.trozos !== alCerrar)
+        restos.push({ cuantos, quedan, lienzos, sigue: motor.cuentas.trozos - alCerrar });
+    }
+    const pintadas = motor.cuentas.imagenes - imagenes;
+    window.escena = levantar();
+    return { trozos, restos, pintadas };
+  });
+  expect(visto?.trozos).toBeGreaterThan(10);
+  expect(visto).toMatchObject({ restos: [], pintadas: 0 });
+  await pinta(page, await imagenes(page));
+  expect(await page.evaluate(() => window.motor.gl.getError())).toBe(0);
 });

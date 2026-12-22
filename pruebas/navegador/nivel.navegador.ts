@@ -23,10 +23,10 @@ test.describe.configure({ timeout: 60_000 });
 
 const PAGINA = `
   <script type="module">
-    import { crearMallas } from '#ui/motor/mallas.ts';
+    import { MALLAS } from '#ui/motor/mallas.ts';
     import { NivelVivo, subirMalla } from '#ui/motor/nivel.ts';
     const gl = document.createElement('canvas').getContext('webgl2');
-    const mallas = new Map(Object.entries(crearMallas()).map(([nombre, malla]) => [nombre, subirMalla(gl, malla)]));
+    const mallas = new Map([...MALLAS].map(([nombre, crear]) => [nombre, subirMalla(gl, crear())]));
     let vivos = 0;
     for (const cosa of ['Buffer', 'VertexArray', 'Texture']) {
       const [crear, borrar] = [gl['create' + cosa].bind(gl), gl['delete' + cosa].bind(gl)];
@@ -68,7 +68,7 @@ test('si se mueve una pieza de tres, a la tarjeta solo van sus números, y son l
     nivel.subir();
     const [grupo] = nivel.grupos.values();
     const guardado = new Float32Array(78);
-    gl.bindBuffer(gl.ARRAY_BUFFER, grupo?.buffer ?? null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, grupo?.armado?.buffer ?? null);
     gl.getBufferSubData(gl.ARRAY_BUFFER, 0, guardado);
     return { subidas, sitios: [0, 1, 2].map((i) => [...guardado.slice(i * 26, i * 26 + 3)]) };
   });
@@ -93,7 +93,7 @@ test('el orden es el de la lista, aunque el de fuera sea más nuevo, y los de de
     nivel.subir();
     const [grupo] = nivel.grupos.values();
     const guardado = new Float32Array(26 * 2);
-    gl.bindBuffer(gl.ARRAY_BUFFER, grupo?.buffer ?? null);
+    gl.bindBuffer(gl.ARRAY_BUFFER, grupo?.armado?.buffer ?? null);
     gl.getBufferSubData(gl.ARRAY_BUFFER, 0, guardado);
     const suyo = new Map(grupo?.miembros.map(({ solido, sitio }) => [solido.id, guardado[sitio + 25]]));
     return [suyo.get('otro'), suyo.get('dentro'), nivelCon([caja('a', [0, 0, 0])], 2).vivos.get('a')?.orden];
@@ -199,11 +199,13 @@ test('una nube que crece sube todos sus puntos, aunque no diga que es otra edici
       ...(edicion !== undefined && { edicion }),
     });
     const subidos = (nivel: NivelVivo): number => {
+      nivel.subir();
       gl.bindBuffer(gl.ARRAY_BUFFER, nivel.propios[0]?.propio?.puntos ?? null);
       const bytes: unknown = gl.getBufferParameter(gl.ARRAY_BUFFER, gl.BUFFER_SIZE);
       return Number(bytes) / 16;
     };
     const nivel = nivelCon([nube(2)]);
+    nivel.subir();
     cambiar(nivel, [nube(50)], true);
     return [subidos(nivel), subidos(nivelCon([nube(3, -1)]))];
   });
@@ -313,7 +315,9 @@ test('una retícula con luces puede cambiar de tamaño', async ({ page }) => {
       },
     });
     const nivel = nivelCon([reticula(11)]);
+    nivel.subir();
     cambiar(nivel, [reticula(50)], true);
+    nivel.subir();
     const [vivo] = nivel.propios;
     gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
     gl.framebufferTexture2D(
@@ -367,8 +371,10 @@ test('al retirarse no deja nada en la tarjeta, ni una hoja que ha cambiado de fo
       copias: { cuantas: [2, 1, 2], paso: [2, 1, 2], edicion: 1, luces: new Uint8Array(4) },
     };
     const nivel = nivelCon([caja('a', [0, 0, 0]), hoja(1), polvo, vaso]);
+    nivel.subir();
     const conTodo = enLaTarjeta();
     cambiar(nivel, [caja('a', [0, 0, 0]), hoja(3), polvo, vaso], true);
+    nivel.subir();
     const trasCambiar = enLaTarjeta();
     nivel.retirar();
     return { conTodo, trasCambiar, alFinal: enLaTarjeta(), error: gl.getError() };

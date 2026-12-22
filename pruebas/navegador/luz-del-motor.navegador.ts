@@ -34,11 +34,11 @@ const PAGINA = `
   <script type="module">
     import { alCambiarDeTema, crearAmbiente } from '#ui/motor/ambiente.ts';
     import { Letras } from '#ui/motor/letras.ts';
-    import { crearMallas } from '#ui/motor/mallas.ts';
+    import { MALLAS } from '#ui/motor/mallas.ts';
     import { NivelVivo, subirMalla } from '#ui/motor/nivel.ts';
     import { NOMBRES, Programas } from '#ui/motor/programas.ts';
     const gl = document.createElement('canvas').getContext('webgl2');
-    const mallas = new Map(Object.entries(crearMallas()).map(([nombre, malla]) => [nombre, subirMalla(gl, malla)]));
+    const mallas = new Map([...MALLAS].map(([nombre, crear]) => [nombre, subirMalla(gl, crear())]));
     const taller = { gl, mallas, siguiente: 0, piezaDe: () => 0, numerar: () => {} };
     Object.assign(globalThis, {
       tarjeta: gl, crearAmbiente, alCambiarDeTema, letras: new Letras(gl), programas: new Programas(gl), NOMBRES,

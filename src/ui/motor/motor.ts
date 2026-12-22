@@ -29,30 +29,33 @@ import { alCambiarDeTema, crearAmbiente } from './ambiente.ts';
 import type { Ambiente } from './ambiente.ts';
 import { CERCA, Escena, MUESTRAS, PIEZAS, SIN_SITIO } from './escena.ts';
 import type { Encuadre, OpcionesDeEscena, Pintor, Sitio } from './escena.ts';
-import { crearHuella, crearLienzos, crearMapaDeSombra, crearTextura, pintaElProcesador } from './gpu.ts';
+import { crearLienzos, pintaElProcesador } from './gpu.ts';
 import type { Gl, Lienzos, Mapa, Programa } from './gpu.ts';
-import { Letras, SITIO_DEL_ATLAS } from './letras.ts';
-import { crearMallas } from './mallas.ts';
-import { armar, POR_SOLIDO, subirMalla } from './nivel.ts';
+import { SITIO_DEL_ATLAS } from './letras.ts';
+import { POR_SOLIDO } from './nivel.ts';
 import type { Grupo, MallaArmada, MallaEnGpu, NivelVivo, Vivo } from './nivel.ts';
 import { Programas } from './programas.ts';
 import { CAPAS, FILAS_DE_MARGEN } from './sombreadores.ts';
+import { LADO_DE_HUELLA, LADO_DE_SOMBRA, prepararUtiles } from './utiles.ts';
+import type { Utiles } from './utiles.ts';
 import { alrededor, alrededorDe, loQueAsoma, planosDe } from './ventanas.ts';
 import type { Caja, Plano, Ventana } from './ventanas.ts';
 
 export type { Agarre, Escena, Hallazgo, Mandos, OpcionesDeEscena, Orden } from './escena.ts';
 
-const LADO_DE_SOMBRA = 2048;
 const POCAS_MUESTRAS = 8;
 /** Milisegundos que se pasa como mucho sumando muestras. Con una tarjeta normal, las 64 caben de sobra. */
 const LO_QUE_SE_AFINA = 2500;
 /** Píxeles del lienzo por píxel de la página con los que se empieza a mover algo. */
 const NITIDEZ = 2;
+/**
+ * Milisegundos de cada fotograma que se dedican a preparar lo que falta. Un trozo puede empezar justo antes de que se
+ * acaben, y entre los dos no deben pasar de ocho: quien toca otra cosa mientras tanto no lo nota.
+ */
+const UN_RATO = 4;
 /** Milisegundos en los que una tarjeta rápida acaba una imagen, contando lo que se tarda en saberlo. */
 const RAPIDA = 40;
 const LEJOS = 60;
-/** Píxeles de la página que se miran alrededor del que se toca. */
-const LADO_DE_HUELLA = 13;
 /** Cuántos datos encendidos alumbran lo que tienen al lado. */
 const FOCOS = 16;
 /** Píxeles como mucho en el lienzo: en movimiento y en reposo. */
@@ -117,10 +120,12 @@ function gruesoDe(solido: Solido): number {
 export class Motor implements Pintor {
   readonly gl: Gl;
   readonly lienzo: HTMLCanvasElement;
-  readonly mallas: ReadonlyMap<string, MallaEnGpu>;
   private readonly calma = matchMedia('(prefers-reduced-motion: reduce)');
-  /** Para medir: imágenes hechas, milisegundos de la última y triángulos que llevaba. */
-  readonly cuentas = { imagenes: 0, intervalo: 0, triangulos: 0 };
+  /**
+   * Para medir: imágenes hechas, milisegundos de la última y triángulos que llevaba; y en cuántos trozos se ha preparado
+   * todo, con los milisegundos del más largo.
+   */
+  readonly cuentas = { imagenes: 0, intervalo: 0, triangulos: 0, trozos: 0, trozoMasLargo: 0 };
   private readonly programas: Programas;
   /** Imágenes encargadas a la tarjeta que no ha acabado, y cuándo se le encargaron. */
   private readonly enCurso: { readonly valla: WebGLSync; readonly desde: number }[] = [];
@@ -128,14 +133,10 @@ export class Motor implements Pintor {
   private tarda = Infinity;
   /** Se apaga al cerrar el motor, y con él todo lo que estaba escuchando. */
   private readonly vida = new AbortController();
-  private readonly sol: Mapa;
-  private readonly domo: Mapa;
-  private readonly huella: WebGLFramebuffer;
-  private readonly texturaDePiezas: WebGLTexture;
-  private readonly losa: WebGLVertexArrayObject;
-  /** Lo que guarda un vaso, en los mismos tres detalles que el vaso. */
-  private readonly contenidos: readonly MallaArmada[];
-  private readonly letras: Letras;
+  private utiles: Utiles | null = null;
+  private readonly preparandoUtiles: Generator<undefined, Utiles>;
+  /** Lo que falta para la primera imagen de la escena. Si se suelta antes, aquí se queda. */
+  private preparando: Generator<undefined, void> | null = null;
   private readonly unico = new Float32Array(POR_SOLIDO);
   private readonly reajuste: ResizeObserver;
   /** La última escena a la que se le ha tomado la medida, y el estilo con el que ha quedado el lienzo. */
@@ -145,9 +146,12 @@ export class Motor implements Pintor {
   private estilo = '';
   private readonly cercania: IntersectionObserver;
   private lienzos: Lienzos | null = null;
-  private ambiente: Ambiente;
+  /** Los colores de la página donde está la escena. `null` si hay que volver a mirarlos. */
+  private ambiente: Ambiente | null = null;
   private escena: Escena | null = null;
   private detenida = false;
+  /** Si de esta escena ha salido ya alguna imagen. */
+  private pintada = false;
   private muestra = 0;
   private quietoDesde = 0;
   private pendiente = 0;
@@ -166,27 +170,8 @@ export class Motor implements Pintor {
   constructor(gl: Gl, lienzo: HTMLCanvasElement) {
     this.gl = gl;
     this.lienzo = lienzo;
-    this.ambiente = crearAmbiente(document.documentElement);
-    this.mallas = new Map(
-      Object.entries(crearMallas()).map(([nombre, malla]) => [nombre, subirMalla(gl, malla)]),
-    );
     this.programas = new Programas(gl);
-    this.sol = crearMapaDeSombra(gl, LADO_DE_SOMBRA);
-    this.domo = crearMapaDeSombra(gl, LADO_DE_SOMBRA);
-    this.huella = crearHuella(gl, LADO_DE_HUELLA);
-    this.texturaDePiezas = crearTextura(gl);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, PIEZAS, 2);
-    const vaoDe = (nombre: string): WebGLVertexArrayObject => {
-      const malla = this.mallas.get(nombre);
-      if (malla === undefined) throw new Error(`Falta la malla «${nombre}»`);
-      return armar(gl, malla, null);
-    };
-    this.losa = vaoDe('caja');
-    this.contenidos = ['cilindro', 'cilindroMedio', 'cilindroLejos'].map((nombre) => ({
-      vao: vaoDe(nombre),
-      cuantos: this.mallas.get(nombre)?.cuantos ?? 0,
-    }));
-    this.letras = new Letras(gl);
+    this.preparandoUtiles = prepararUtiles(gl);
     this.reajuste = new ResizeObserver(() => {
       this.tomada = null;
       this.pedir();
@@ -199,14 +184,14 @@ export class Motor implements Pintor {
     const { signal } = this.vida;
     document.addEventListener('visibilitychange', () => this.agendar(), { signal });
     alCambiarDeTema(() => {
-      this.ambiente = crearAmbiente(this.escena?.figura ?? document.documentElement);
+      this.ambiente = null;
       this.pedir();
     }, signal);
     // La letra del libro puede llegar cuando ya hay algo pintado con la de respaldo.
     document.fonts.addEventListener(
       'loadingdone',
       () => {
-        this.letras.olvidar();
+        this.utiles?.letras.olvidar();
         this.pedir();
       },
       { signal },
@@ -220,13 +205,15 @@ export class Motor implements Pintor {
     if (this.escena !== null) this.soltar(this.escena);
     const escena = new Escena(this, figura, montaje, opciones);
     this.escena = escena;
+    this.pintada = false;
     this.detenida = false;
-    this.ambiente = crearAmbiente(figura);
+    this.antes = 0;
+    this.ambiente = null;
+    this.preparando = this.prepararEscena(escena);
     if (getComputedStyle(figura).position === 'static') figura.style.position = 'relative';
     this.situarLienzo(escena);
     figura.append(this.lienzo);
     this.reajuste.observe(figura);
-    this.letras.olvidar();
     this.pedir();
     return escena;
   }
@@ -240,7 +227,13 @@ export class Motor implements Pintor {
     this.reajuste.unobserve(escena.figura);
     this.lienzo.remove();
     this.escena = null;
+    this.preparando = null;
     this.detenida = false;
+    this.utiles?.letras.olvidar();
+  }
+
+  get mallas(): ReadonlyMap<string, MallaEnGpu> {
+    return this.aMano.mallas;
   }
 
   /**
@@ -295,14 +288,15 @@ export class Motor implements Pintor {
     const marco = this.lienzo.getBoundingClientRect();
     const { ancho, alto, semi, desvio } = this.encuadre(escena);
     const [px, py] = [(x - marco.left) / ancho, (y - marco.top) / alto];
-    if (px < 0 || py < 0 || px >= 1 || py >= 1) return null;
+    // Hasta la primera imagen no hay nada que tocar, y averiguarlo pararía la página.
+    if (px < 0 || py < 0 || px >= 1 || py >= 1 || !this.pintada) return null;
     this.subirCambios(escena);
     const nx = px * 2 - 1 - desvio[0];
     const ny = 1 - py * 2 - desvio[1];
     // Un campo de visión tan estrecho como los pocos píxeles que rodean al que se pisa.
     const [w, h] = [ancho / LADO_DE_HUELLA, alto / LADO_DE_HUELLA];
     const p = perspectiva([semi[0] / w, semi[1] / h], CERCA, LEJOS, [-nx * w, -ny * h]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.huella);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.aMano.huella);
     gl.viewport(0, 0, LADO_DE_HUELLA, LADO_DE_HUELLA);
     gl.clearBufferuiv(gl.COLOR, 0, [0, 0, 0, 0]);
     gl.clearBufferfv(gl.DEPTH, 0, [1]);
@@ -324,6 +318,8 @@ export class Motor implements Pintor {
   }
 
   pintarAhora(escena: Escena, muestras: number, en: ((fraccion: number) => void) | null): void {
+    // Se ha pedido ya: lo que falte se prepara de una vez, al dibujar.
+    this.preparando = null;
     for (let i = 0; i < muestras; i += 1) {
       en?.(i / muestras);
       escena.avanzar(0);
@@ -338,7 +334,11 @@ export class Motor implements Pintor {
 
   private agendar(): void {
     if (this.pendiente !== 0 || this.vida.signal.aborted) return;
-    if (this.escena === null ? this.programas.estan(true) : this.detenida || !this.visible) return;
+    const nadaQueHacer =
+      this.escena === null
+        ? this.utiles !== null && this.programas.estan(true)
+        : this.detenida || !this.visible;
+    if (nadaQueHacer) return;
     this.pendiente = requestAnimationFrame(this.paso);
   }
 
@@ -350,16 +350,11 @@ export class Motor implements Pintor {
       this.antes = 0;
       return;
     }
-    if (escena === null) {
-      // Abierto y sin nada levantado: compila también lo del corte, para que la primera imagen no tenga que esperar.
-      this.compilar(true);
+    if (this.falta(escena) || (escena !== null && this.vaConRetraso(ahora))) {
       this.agendar();
       return;
     }
-    if (this.faltaCompilar(escena) || this.vaConRetraso(ahora)) {
-      this.agendar();
-      return;
-    }
+    if (escena === null) return;
     const intervalo = this.antes === 0 ? 1 / 60 : (ahora - this.antes) / 1000;
     this.antes = ahora;
     const seMueve = escena.avanzar(Math.min(intervalo, 0.05));
@@ -385,21 +380,89 @@ export class Motor implements Pintor {
     this.agendar();
   };
 
-  /** Si aún no se puede pintar esta escena. Mientras tanto se ve la estampa, y la página no se para. */
-  private faltaCompilar(escena: Escena): boolean {
-    const conCorte = escena.vivos.some((_, k) => CORTES.some((corte) => escena.plano(k, corte) !== null));
-    if (this.programas.estan(conCorte)) return false;
-    this.compilar(conCorte);
+  /**
+   * Adelanta durante un rato lo que falta para pintar, y dice si todavía falta algo. Mientras tanto se ve la estampa, y la
+   * página no se para. Sin nada levantado prepara lo que usan todas las escenas, también lo del corte: así, la primera
+   * imagen llega antes.
+   */
+  private falta(escena: Escena | null): boolean {
+    const conCorte =
+      escena === null || escena.vivos.some((_, k) => CORTES.some((corte) => escena.plano(k, corte) !== null));
+    const compilado = this.programas.estan(conCorte);
+    let ahora = performance.now();
+    const hasta = ahora + UN_RATO;
+    const contar = (): void => {
+      const antes = ahora;
+      ahora = performance.now();
+      this.cuentas.trozos += 1;
+      this.cuentas.trozoMasLargo = Math.max(this.cuentas.trozoMasLargo, ahora - antes);
+    };
+    if (!compilado && this.compilar(conCorte)) {
+      contar();
+      return true;
+    }
+    // La primera imagen, en otro fotograma: es otro trozo, y de los grandes.
+    for (let hecho = !compilado; ; hecho = true) {
+      if (!this.unTrozo()) return hecho;
+      contar();
+      if (ahora >= hasta) return true;
+    }
+  }
+
+  /** Lo siguiente que haya que preparar, si queda algo. */
+  private unTrozo(): boolean {
+    if (this.utiles === null) this.unUtil();
+    else if (this.preparando?.next().done === false) return true;
+    else {
+      this.preparando = null;
+      return false;
+    }
     return true;
   }
 
-  /** Un paso más con los programas. Si a esta tarjeta no le vale alguno, aquí no habrá motor. */
-  private compilar(conCorte: boolean): void {
+  private unUtil(): void {
+    const { done, value } = this.preparandoUtiles.next();
+    if (done === true) this.utiles = value;
+  }
+
+  /** Los útiles. Si alguno no está, la página se para hasta que esté. */
+  private get aMano(): Utiles {
+    while (this.utiles === null) this.unUtil();
+    return this.utiles;
+  }
+
+  /** Lo que hay que hacer una vez con cada escena antes de pintarla, a trozos. Empieza cuando ya están los útiles. */
+  private *prepararEscena(escena: Escena): Generator<undefined, void> {
+    this.ambiente ??= crearAmbiente(escena.figura);
+    yield;
+    for (const nivel of escena.vivos) {
+      while (nivel.armarUna()) yield;
+      nivel.subir();
+      yield;
+    }
+    const { letras } = this.aMano;
+    while (letras.adelantar(escena.vivos)) yield;
+    const medida = this.medidaDelLienzo(escena, true);
+    if (medida === null) return;
+    // Cada una de las dos medidas le cuesta al navegador un lienzo nuevo.
+    const [ancho, alto] = medida;
+    if (this.lienzo.width !== ancho) this.lienzo.width = ancho;
+    yield;
+    if (this.lienzo.height !== alto) this.lienzo.height = alto;
+    yield;
+    this.lienzosDe(ancho, alto);
+  }
+
+  /**
+   * Un paso más con los programas. Devuelve si ha empezado uno. Si a esta tarjeta no le vale alguno, aquí no habrá motor.
+   */
+  private compilar(conCorte: boolean): boolean {
     try {
-      this.programas.avanzar(conCorte);
+      return this.programas.avanzar(conCorte);
     } catch (error) {
       reportError(error);
       this.cerrar(null);
+      return true;
     }
   }
 
@@ -471,7 +534,8 @@ export class Motor implements Pintor {
     this.lienzo.style.cssText = estilo;
   }
 
-  private preparar(escena: Escena, enReposo: boolean): Lienzos | null {
+  /** Los píxeles que lleva el lienzo. `null` si la ilustración no ocupa nada. */
+  private medidaDelLienzo(escena: Escena, enReposo: boolean): readonly [ancho: number, alto: number] | null {
     this.situarLienzo(escena);
     // Quieto se trabaja a la densidad de la pantalla, por fina que sea; en movimiento, a la que aguante el equipo.
     const pantalla = Math.min(devicePixelRatio || 1, 3);
@@ -480,11 +544,15 @@ export class Motor implements Pintor {
     const densidad = Math.min(deseada, tope);
     const ancho = Math.round(this.caja.ancho * densidad);
     const alto = Math.round(this.caja.alto * densidad);
-    if (ancho < 2 || alto < 2) return null;
+    return ancho < 2 || alto < 2 ? null : [ancho, alto];
+  }
+
+  private lienzosDe(ancho: number, alto: number): Lienzos {
+    // Aunque sea la misma, volver a ponerla lo borra y lo crea otra vez.
+    if (this.lienzo.width !== ancho) this.lienzo.width = ancho;
+    if (this.lienzo.height !== alto) this.lienzo.height = alto;
     if (this.lienzos?.ancho === ancho && this.lienzos.alto === alto) return this.lienzos;
     this.lienzos?.soltar();
-    this.lienzo.width = ancho;
-    this.lienzo.height = alto;
     this.muestra = 0;
     this.lienzos = crearLienzos(this.gl, ancho, alto);
     return this.lienzos;
@@ -493,9 +561,12 @@ export class Motor implements Pintor {
   /* ---- Una imagen ---- */
 
   private dibujar(escena: Escena, enReposo: boolean): void {
-    const { gl, ambiente } = this;
-    const lienzos = this.preparar(escena, enReposo);
-    if (lienzos === null) return;
+    const medida = this.medidaDelLienzo(escena, enReposo);
+    if (medida === null) return;
+    const { gl } = this;
+    const { sol, domo } = this.aMano;
+    const lienzos = this.lienzosDe(...medida);
+    const ambiente = (this.ambiente ??= crearAmbiente(escena.figura));
     const n = this.muestra;
     const revela = enReposo && n > 0;
     const { ejes } = escena.situacion;
@@ -521,8 +592,8 @@ export class Motor implements Pintor {
     const solVp = vistaDeLuz(solDir, centro, 1.15, 5);
     const domoVp = vistaDeLuz(domoDir, centro, 1.4, 6);
     this.cuentas.triangulos = 0;
-    this.sombrear(escena, this.sol, solVp, solDir);
-    if (revela) this.sombrear(escena, this.domo, domoVp, domoDir);
+    this.sombrear(escena, sol, solVp, solDir);
+    if (revela) this.sombrear(escena, domo, domoVp, domoDir);
     const fuerza =
       alza *
       ambiente.fuerzaDeSombra *
@@ -538,8 +609,8 @@ export class Motor implements Pintor {
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
-    this.poner(2, this.sol.textura);
-    this.poner(3, this.domo.textura);
+    this.poner(2, sol.textura);
+    this.poner(3, domo.textura);
     const materia = escena.valor('materia');
     const claridadDeFuera = escena.valor('claridad');
     const focos = materia > 0.01 ? escena.luces(FOCOS) : new Float32Array(0);
@@ -660,6 +731,7 @@ export class Motor implements Pintor {
     });
     gl.disable(gl.BLEND);
     this.muestra = enReposo ? n + 1 : 0;
+    this.pintada = true;
     this.cuentas.imagenes += 1;
   }
 
@@ -795,7 +867,7 @@ export class Motor implements Pintor {
       gl.uniform1f(en('u_pixel'), (2 * semi[1]) / (this.lienzos?.alto ?? alto));
       gl.uniform4f(en('u_rayo'), ...(haciaLaLuz ?? [0, 0, 0]), haciaLaLuz === null ? 0 : 1);
       preparar(programa);
-      this.poner(0, this.texturaDePiezas);
+      this.poner(0, this.aMano.texturaDePiezas);
       programa.entero('u_piezas', 0);
       programa.entero('u_luces', 1);
       programa.entero('u_enCopias', 0);
@@ -815,14 +887,14 @@ export class Motor implements Pintor {
           const detalle = this.detalleDe(grupo, sitio.s, escena, modo);
           if (detalle === null) continue;
           programa.entero('u_forma', FORMAS[grupo.forma]);
-          this.lanzarMalla(grupo[detalle], grupo.cuantos);
+          this.lanzarMalla(grupo.armado?.[detalle], grupo.cuantos);
           if (grupo.forma === 'vaso') {
             // Lo que contiene cada vaso suelto se pinta uno a uno: son pocos.
             for (const vivo of grupo.miembros) {
               this.unico.set(nivel.datosDe(vivo));
               this.fijarUnico();
               programa.entero('u_forma', CONTENIDO);
-              this.lanzarMalla(this.contenidos[0], 1);
+              this.lanzarMalla(this.aMano.contenidos[0], 1);
             }
           }
         }
@@ -916,7 +988,7 @@ export class Motor implements Pintor {
       // Lo que guarda un vaso no se nota en su sombra.
       if (solido.forma !== 'vaso' || modo === 'sombra' || modo === 'papel') return;
       programa.entero('u_forma', CONTENIDO);
-      this.lanzarMalla(this.contenidos[detalle], dibujadas);
+      this.lanzarMalla(this.aMano.contenidos[detalle], dibujadas);
     };
     trozos.forEach((suyos, detalle) => {
       for (const trozo of suyos) dibujar(trozo, detalle);
@@ -1013,7 +1085,7 @@ export class Motor implements Pintor {
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
-    this.lanzar(this.mallas.get('caja')?.cuantos ?? 0, 1);
+    this.lanzar(this.aMano.losa.cuantos, 1);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
@@ -1047,8 +1119,7 @@ export class Motor implements Pintor {
     this.fijarUnico();
     programa.entero('u_forma', LOSA);
     gl.uniform4f(u('u_losa'), -ancho / 2, -fondo / 2, semiX, solido.forma === 'caja' ? semiZ : -semiZ);
-    gl.bindVertexArray(this.losa);
-    this.lanzar(this.mallas.get('caja')?.cuantos ?? 0, 1);
+    this.lanzarMalla(this.aMano.losa, 1);
   }
 
   /** Qué trozo de una retícula enorme merece dibujarse con volumen, y qué parte de él con todo su detalle. */
@@ -1117,12 +1188,13 @@ export class Motor implements Pintor {
 
   private dibujarLetras(escena: Escena, comun: (programa: Programa) => void): void {
     const { gl } = this;
-    const impresas = this.letras.deTodos(escena.vivos);
+    const { letras, texturaDePiezas } = this.aMano;
+    const impresas = letras.deTodos(escena.vivos);
     if (impresas.every((tramos) => tramos.length === 0)) return;
     const programa = this.usar('letra');
     comun(programa);
-    this.poner(SITIO_DEL_ATLAS, this.letras.textura);
-    this.poner(0, this.texturaDePiezas);
+    this.poner(SITIO_DEL_ATLAS, letras.textura);
+    this.poner(0, texturaDePiezas);
     gl.uniform1i(programa.u('u_atlas'), SITIO_DEL_ATLAS);
     gl.uniform1i(programa.u('u_piezas'), 0);
     escena.vivos.forEach((nivel, k) => {
@@ -1181,7 +1253,7 @@ export class Motor implements Pintor {
     const piezas = escena.cambiosDePiezas(this.ultima !== escena);
     this.ultima = escena;
     if (piezas !== null) {
-      this.poner(0, this.texturaDePiezas);
+      this.poner(0, this.aMano.texturaDePiezas);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, PIEZAS, 2, gl.RGBA, gl.FLOAT, piezas);
     }
     for (const nivel of escena.vivos) nivel.subir();

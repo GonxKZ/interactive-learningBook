@@ -252,7 +252,10 @@ export class Escena {
     this.puntos = puntos ?? null;
     this.taller = {
       gl: motor.gl,
-      mallas: motor.mallas,
+      // Se piden al armar algo: al levantar la escena puede que aún no estén.
+      get mallas() {
+        return motor.mallas;
+      },
       siguiente: 0,
       piezaDe: (solido) => this.numeroDePieza(solido),
       numerar: (vivo, nivel) => {

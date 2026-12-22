@@ -7,15 +7,15 @@
  *
  * Una lámina sin guion no se levanta: se señala la pieza y se lee su relato. Con la lámina quieta no se gasta nada.
  */
-import { conPoses, impresa, viajar, vistaDe } from '#dominio/libro/recorrido.ts';
+import { conPoses, enEstrecho, impresa, viajar, vistaDe } from '#dominio/libro/recorrido.ts';
 import type { Guion, Parada, Trazado, Viaje, Vista } from '#dominio/libro/recorrido.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Pose } from '#dominio/montaje/montaje.ts';
-import type { Escena } from '#ui/motor/motor.ts';
+import type { Agarre, Escena } from '#ui/motor/motor.ts';
 import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
 
 const GUIONES = import.meta.glob<{ guion: Guion }>('/contenido/laminas/*/guion.ts');
-/** Píxeles que hay que mover el dedo para que sea girar y no tocar. */
+/** Píxeles que hay que mover el dedo para que sea girar, o coger una pieza, y no tocar. */
 const ARRASTRE = 6;
 const GRADOS_POR_PIXEL = 0.3;
 /** Lo que sobresale el lienzo de la lámina por cada lado, en veces su tamaño. */
@@ -25,10 +25,20 @@ const POR_PASO = 1100;
 /** Al contar un caso, lo que se espera en cada paso: para llegar con la vista y para leer cada letra. */
 const LECTURA = { alLlegar: 900, porLetra: 48 } as const;
 
-/** Lo que espera la página antes de pasarse, menos una imagen. */
-const PLAZO_AL_PASAR = 280;
+/** Lo que tarda en volver a su sitio una pieza que se suelta: hasta entonces no se le pone el nombre. */
+const DE_VUELTA = 560;
+/** La página espera 300 ms antes de pasarse. Se deja sitio para unas cuantas imágenes lentas. */
+const PLAZO_AL_PASAR = 200;
 
 const limitar = (x: number, minimo: number, maximo: number): number => Math.min(maximo, Math.max(minimo, x));
+
+/** Una pieza que el lector lleva en la mano, y por dónde la lleva, en píxeles de la ventana. */
+interface EnMano {
+  readonly pieza: string;
+  readonly agarre: Agarre;
+  x: number;
+  y: number;
+}
 
 interface EnElAire {
   readonly escena: Escena;
@@ -36,6 +46,8 @@ interface EnElAire {
   readonly marco: HTMLElement;
   readonly hilo: SVGSVGElement;
   readonly rotulo: HTMLElement;
+  /** Se ha levantado desde la estampa de una página estrecha. */
+  readonly estrecha: boolean;
   montada: Montaje;
 }
 
@@ -72,6 +84,8 @@ class Levantable {
   /** Cambia cada vez que el lector toca algo: lo que se estuviera contando se calla. */
   private turno = 0;
   private senalada: string | null = null;
+  private mano: EnMano | null = null;
+  private soltada = -Infinity;
   private deshacerGiro: (ms: number) => void = () => undefined;
   private alLlegar: () => void = () => undefined;
 
@@ -184,6 +198,12 @@ class Levantable {
     return sitio === null ? undefined : this.trazadoDe(sitio)?.paradas[sitio.parada];
   }
 
+  /** Las paradas de un camino, con las cámaras de la página que toque. */
+  private paradasDe(sitio: Sitio): readonly Parada[] {
+    const paradas = this.trazadoDe(sitio)?.paradas ?? [];
+    return this.aire?.estrecha === true ? enEstrecho(paradas) : paradas;
+  }
+
   private async ir(sitio: Sitio | null): Promise<void> {
     await this.pedirMotor();
     const { guion } = this;
@@ -193,15 +213,14 @@ class Levantable {
 
     const desde = this.vista ?? impresa(this.poses);
     const hasta =
-      sitio === null
-        ? impresa(this.poses)
-        : vistaDe(sitio.parada, this.trazadoDe(sitio)?.paradas ?? [], this.poses);
+      sitio === null ? impresa(this.poses) : vistaDe(sitio.parada, this.paradasDe(sitio), this.poses);
     if (sitio !== null) {
       const seguido = this.sitio?.caso === sitio.caso;
       this.tramo = [seguido ? this.avance : sitio.parada, sitio.parada];
       this.sitio = sitio;
     } else this.tramo = [this.avance, this.avance];
     this.volviendo = sitio === null;
+    this.mano = null;
     this.destacar();
 
     const ocurreAlgo = this.sitio?.caso !== null && this.tramo[0] !== this.tramo[1];
@@ -246,7 +265,8 @@ class Levantable {
     const { ancho, estrecho } = guion.reposo;
     const montada = guion.montajeEn(0);
     const [, ...deDentro] = niveles(montada).map(({ pose }) => pose);
-    this.poses = [this.estampa.dataset['como'] === 'estrecho' ? estrecho : ancho, ...deDentro];
+    const estrecha = this.estampa.dataset['como'] === 'estrecho';
+    this.poses = [estrecha ? estrecho : ancho, ...deDentro];
 
     const capa = document.createElement('div');
     capa.className = 'capa-de-lamina';
@@ -271,13 +291,18 @@ class Levantable {
       this.rotular();
     };
     this.vista = impresa(this.poses);
-    return { escena, capa, marco, hilo, rotulo, montada };
+    return { escena, capa, marco, hilo, rotulo, estrecha, montada };
   }
 
   /** La capa va encima de la estampa, en coordenadas del documento. */
   private situar(capa = this.aire?.capa): void {
     if (capa === undefined) return;
-    const { left, top, width, height } = this.estampa.getBoundingClientRect();
+    const { estampa } = this;
+    const { top, height } = estampa.getBoundingClientRect();
+    // En el libro abierto, el filete va de lado a lado de la caja aunque el dibujo sea más estrecho.
+    const { left, width } = (
+      estampa.dataset['como'] === 'ancho' ? this.plancha : estampa
+    ).getBoundingClientRect();
     Object.assign(capa.style, {
       left: `${left + scrollX}px`,
       top: `${top + scrollY}px`,
@@ -341,20 +366,35 @@ class Levantable {
       aire.capa.style.setProperty(`--${lado}`, `${cuanto}px`);
   }
 
+  /** De qué cuelga el nombre, en píxeles de la lámina: de lo que se lleva en la mano o de la pieza a la que se ha ido. */
+  private colgar({ marco, escena }: EnElAire): { pieza: string; x: number; y: number } | null {
+    if (this.volviendo) return null;
+    if (this.mano !== null) {
+      const { pieza, x, y } = this.mano;
+      const { left, top } = marco.getBoundingClientRect();
+      return { pieza, x: x - left, y: y - top };
+    }
+    const parada = this.paradaDe(this.sitio);
+    if (parada?.ancla === undefined || performance.now() - this.soltada < DE_VUELTA) return null;
+    const { x, y } = escena.enLienzo(parada.nivel, parada.ancla);
+    const lienzo = marco.querySelector('canvas');
+    return { pieza: parada.pieza, x: x + (lienzo?.offsetLeft ?? 0), y: y + (lienzo?.offsetTop ?? 0) };
+  }
+
   private rotular(): void {
     const { aire } = this;
     if (aire === null) return;
-    const parada = this.volviendo ? undefined : this.paradaDe(this.sitio);
     const quedan = this.viaje === null ? 0 : this.viaje.duracion - (performance.now() - this.salida);
-    const cuanto = parada?.ancla === undefined ? 0 : limitar(1 - (quedan - 80) / 260, 0, 1);
+    const visible = limitar(1 - (quedan - 80) / 260, 0, 1);
+    const colgado = visible === 0 ? null : this.colgar(aire);
+    const cuanto = colgado === null ? 0 : visible;
     aire.hilo.style.opacity = String(cuanto);
     aire.rotulo.style.opacity = String(cuanto);
-    if (parada?.ancla === undefined || cuanto === 0) return;
-    const nombre = this.relatos.find((uno) => uno.dataset['pieza'] === parada.pieza)?.dataset['nombre'] ?? '';
+    if (colgado === null) return;
+    const nombre =
+      this.relatos.find((uno) => uno.dataset['pieza'] === colgado.pieza)?.dataset['nombre'] ?? '';
     if (aire.rotulo.textContent !== nombre) aire.rotulo.textContent = nombre;
-    const lienzo = aire.marco.querySelector('canvas');
-    const { x: enX, y: enY } = aire.escena.enLienzo(parada.nivel, parada.ancla);
-    const [x, y] = [enX + (lienzo?.offsetLeft ?? 0), enY + (lienzo?.offsetTop ?? 0)];
+    const { x, y } = colgado;
     const [ancho, alto] = [aire.marco.clientWidth, aire.marco.clientHeight];
     const [largo, cuerpo] = [aire.rotulo.offsetWidth, aire.rotulo.offsetHeight];
     // Hacia donde haya más sitio, y siempre dentro del filete.
@@ -373,6 +413,7 @@ class Levantable {
     this.aire = null;
     this.vista = null;
     this.sitio = null;
+    this.mano = null;
     this.avance = 0;
     this.volviendo = false;
     delete this.raiz.dataset['levantada'];
@@ -381,6 +422,8 @@ class Levantable {
 
   private dejarDeContar(): void {
     delete this.raiz.dataset['contando'];
+    // En una sola página vuelve el texto del capítulo, y el hilo, al principio.
+    if (this.leyendo === this.texto) this.ensenar(this.relatos[0]);
     this.medirRelato();
   }
 
@@ -389,7 +432,7 @@ class Levantable {
     if (relato === undefined) return;
     const nuevo = !relato.hasAttribute('data-presente');
     for (const uno of this.relatos) uno.toggleAttribute('data-presente', uno === relato);
-    for (const boton of this.raiz.querySelectorAll<HTMLElement>('figcaption button')) {
+    for (const boton of this.raiz.querySelectorAll<HTMLElement>('figcaption a')) {
       const { senala, caso } = boton.dataset;
       const suyo = senala === relato.dataset['pieza'] && caso === relato.dataset['casoDe'];
       marcar(boton, suyo ? 'true' : null);
@@ -404,6 +447,7 @@ class Levantable {
     if (actual !== undefined) {
       const vuelta = this.unaVuelta(relato);
       relato.scrollLeft = Math.floor((actual.offsetLeft + 1) / vuelta) * vuelta;
+      this.medirRelato();
     }
     this.dicho.textContent = actual?.textContent ?? relato.dataset['nombre'] ?? '';
   }
@@ -421,10 +465,16 @@ class Levantable {
       : relato;
   }
 
-  /** Si no cabe en sus columnas, sigue a la vuelta. */
+  /** Si no cabe en sus columnas, la última línea lo dice. */
   private medirRelato(): void {
-    const { leyendo } = this;
-    if (leyendo !== undefined) this.vuelta.hidden = leyendo.scrollWidth <= leyendo.clientWidth + 8;
+    const { leyendo, raiz, vuelta } = this;
+    if (leyendo === undefined) return;
+    raiz.toggleAttribute('data-sigue', false);
+    const sigue = leyendo.scrollWidth > leyendo.clientWidth + 8;
+    raiz.toggleAttribute('data-sigue', sigue);
+    vuelta.hidden = !sigue;
+    const acaba = leyendo.scrollLeft + this.unaVuelta(leyendo) >= leyendo.scrollWidth - 8;
+    vuelta.textContent = acaba ? 'desde el principio' : 'sigue';
   }
 
   private darLaVuelta(): void {
@@ -432,12 +482,49 @@ class Levantable {
     if (leyendo === undefined) return;
     const siguiente = leyendo.scrollLeft + this.unaVuelta(leyendo);
     leyendo.scrollLeft = siguiente >= leyendo.scrollWidth - 8 ? 0 : siguiente;
+    this.medirRelato();
   }
 
-  /** Tocar una pieza lleva a ella; tocar la que ya se mira, a la siguiente; tocar el papel, al papel. Arrastrar gira. */
+  /** Coge la pieza que hay en un punto, si es de las que se sueltan. */
+  private coger(x: number, y: number): EnMano | null {
+    const { aire, guion } = this;
+    if (aire === null || this.viaje !== null) return null;
+    const hay = aire.escena.piezaEn(x, y);
+    const suelta = guion?.paradas.find(({ pieza }) => pieza === hay?.pieza)?.suelta;
+    if (hay?.pieza === undefined || hay.pieza === null || suelta === undefined) return null;
+    const cual = hay.ejemplar === null ? '' : `#${hay.ejemplar}`;
+    const detras = Object.entries(suelta).map(([pieza, parte]) => [`${pieza}${cual}`, parte] as const);
+    const agarre = aire.escena.coger(`${hay.pieza}${cual}`, x, y, Object.fromEntries(detras));
+    return agarre === null ? null : { pieza: hay.pieza, agarre, x, y };
+  }
+
+  /** La pieza vuelve a su sitio. Si no es la que se estaba mirando, se va a verla. */
+  private soltar(): void {
+    const { mano, sitio } = this;
+    delete this.raiz.dataset['enMano'];
+    if (mano === null) return;
+    mano.agarre.soltar();
+    this.mano = null;
+    this.soltada = performance.now();
+    setTimeout(() => {
+      this.rotular();
+    }, DE_VUELTA + 20);
+    if (sitio === null || this.paradaDe(sitio)?.pieza === mano.pieza) return;
+    if (sitio.caso === null) void this.irA(mano.pieza);
+    else
+      this.ensenar(
+        this.relatos.find((uno) => uno.dataset['casoDe'] === sitio.caso),
+        sitio.parada,
+      );
+  }
+
+  /**
+   * Tocar una pieza lleva a ella; tocar la que ya se mira, a la siguiente; tocar el papel, al papel. Arrastrar una
+   * pieza suelta la saca de su sitio, y arrastrar lo demás lo gira todo.
+   */
   private escuchar(): void {
     let desde: { x: number; y: number; gira: number; sube: number } | null = null;
-    let girando = false;
+    let arrastrando = false;
     let mirando = 0;
     const piezaEn = ({ clientX, clientY, target }: PointerEvent): string | null => {
       if (this.aire !== null) return this.aire.escena.piezaEn(clientX, clientY)?.pieza ?? null;
@@ -445,7 +532,11 @@ class Levantable {
       return target.closest<SVGElement>('[data-pieza]')?.dataset['pieza'] ?? null;
     };
     const sobreUnNombre = ({ target }: Event): boolean =>
-      target instanceof Element && target.closest('button') !== null;
+      target instanceof Element && target.closest('a') !== null;
+    const soltar = (): void => {
+      desde = null;
+      this.soltar();
+    };
 
     this.plancha.addEventListener('pointerdown', (suceso) => {
       if (sobreUnNombre(suceso) || (this.aire === null && piezaEn(suceso) === null)) return;
@@ -453,7 +544,7 @@ class Levantable {
       suceso.stopPropagation();
       this.callar();
       desde = { x: suceso.clientX, y: suceso.clientY, ...this.giro };
-      girando = false;
+      arrastrando = false;
     });
     this.plancha.addEventListener('pointermove', (suceso) => {
       if (desde === null) {
@@ -466,9 +557,24 @@ class Levantable {
         return;
       }
       const [dx, dy] = [suceso.clientX - desde.x, suceso.clientY - desde.y];
-      if (this.aire === null || (!girando && Math.hypot(dx, dy) < ARRASTRE)) return;
-      if (!girando) this.plancha.setPointerCapture(suceso.pointerId);
-      girando = true;
+      if (this.aire === null || (!arrastrando && Math.hypot(dx, dy) < ARRASTRE)) return;
+      if (!arrastrando) {
+        arrastrando = true;
+        this.plancha.setPointerCapture(suceso.pointerId);
+        this.mano = this.coger(desde.x, desde.y);
+        if (this.mano !== null) {
+          this.raiz.dataset['enMano'] = '';
+          const { pieza } = this.mano;
+          this.senalar(pieza);
+          this.ensenar(this.relatos.find((uno) => uno.dataset['pieza'] === pieza));
+        }
+      }
+      if (this.mano !== null) {
+        this.mano.x = suceso.clientX;
+        this.mano.y = suceso.clientY;
+        this.mano.agarre.mover(suceso.clientX, suceso.clientY);
+        return;
+      }
       this.giro = {
         gira: desde.gira - dx * GRADOS_POR_PIXEL,
         sube: limitar(desde.sube + dy * GRADOS_POR_PIXEL, -40, 40),
@@ -480,8 +586,8 @@ class Levantable {
       this.senalar(null);
     });
     this.plancha.addEventListener('pointerup', (suceso) => {
-      const tocaba = desde !== null && !girando;
-      desde = null;
+      const tocaba = desde !== null && !arrastrando;
+      soltar();
       if (!tocaba) return;
       const pieza = piezaEn(suceso);
       const { sitio } = this;
@@ -491,9 +597,7 @@ class Levantable {
         if (siguiente !== undefined) void this.irA(siguiente);
       } else void this.irA(pieza);
     });
-    this.plancha.addEventListener('pointercancel', () => {
-      desde = null;
-    });
+    this.plancha.addEventListener('pointercancel', soltar);
     document.addEventListener('keydown', ({ key }) => {
       if (key === 'Escape') void this.posar();
     });
@@ -534,11 +638,17 @@ function atender(lamina: Levantable, palabra: HTMLElement): void {
       palabra.addEventListener(sale, () => {
         lamina.senalar(null);
       });
-    palabra.addEventListener('click', () => void lamina.irA(senala));
+    palabra.addEventListener('click', (suceso) => {
+      suceso.preventDefault();
+      void lamina.irA(senala);
+    });
     return;
   }
   if (caso !== undefined) {
-    palabra.addEventListener('click', () => void lamina.contar(caso));
+    palabra.addEventListener('click', (suceso) => {
+      suceso.preventDefault();
+      void lamina.contar(caso);
+    });
     return;
   }
   const relato = palabra.closest<HTMLElement>('[data-caso-de]');
@@ -553,8 +663,9 @@ export function prepararLevantables(): void {
   for (const raiz of document.querySelectorAll<HTMLElement>('.levantable:not([data-viva])')) {
     const lamina = new Levantable(raiz);
     for (const palabra of document.querySelectorAll<HTMLElement>('[data-senala], [data-caso], [data-paso]')) {
-      const suLamina = palabra.closest('.levantable');
-      if (suLamina === null || suLamina === raiz) atender(lamina, palabra);
+      const suLamina =
+        palabra.dataset['deLamina'] ?? palabra.closest<HTMLElement>('.levantable')?.dataset['lamina'];
+      if (suLamina === raiz.dataset['lamina']) atender(lamina, palabra);
     }
     // El aviso se da en el libro y no sube de ahí.
     raiz.closest<HTMLElement>('[data-libro]')?.addEventListener('libro:antes-de-pasar', ({ detail }) => {

@@ -16,7 +16,10 @@ import { camaraDeEstampa, proyectar } from '#dominio/grabado/geometria.ts';
 import { grabar } from '#dominio/grabado/grabar.ts';
 import { conPoses } from '#dominio/libro/recorrido.ts';
 import type { Guion } from '#dominio/libro/recorrido.ts';
+import { partir } from '#dominio/libro/relato.ts';
 import type { Relato } from '#dominio/libro/relato.ts';
+import { unirCifras } from '#dominio/texto/uniones.ts';
+import { alcanceDe, numeroSinLibro } from '#ui/editorial/alcance.ts';
 import './estampa.css';
 import './levantable.css';
 import Parrafo from './Parrafo.astro';
@@ -27,7 +30,8 @@ interface Props {
   /** Si falta, se imprime lo que dice la ficha de cada pieza. */
   readonly relatos?: Readonly<Record<string, Relato>>;
   readonly obras?: Readonly<Record<string, string>>;
-  readonly numero: string;
+  /** El de la lámina en su capítulo. */
+  readonly numero?: string;
 }
 
 const { lamina, guion, relatos, obras = {}, numero } = Astro.props;
@@ -53,6 +57,21 @@ const contadas = [...paradas, ...lamina.piezas.filter(({ id }) => !conParada.has
   return { pieza, relato, cual: conParada.get(pieza.id) };
 });
 const casos = lamina.recorridos.filter(({ id }) => guion === undefined || guion.casos[id] !== undefined);
+
+const alcance = alcanceDe(Astro.locals);
+/** De dónde sale lo que dice un relato: cada obra una vez, con todos los lugares que se citan de ella. */
+const notasDe = ({ apartados }: Relato) => {
+  const lugares = new Map<string, Set<string>>();
+  for (const trozo of apartados.flatMap(({ parrafos }) => parrafos.flatMap(partir))) {
+    if (trozo.clase !== 'cita') continue;
+    const id = obras[trozo.obra] ?? trozo.obra;
+    lugares.set(id, (lugares.get(id) ?? new Set()).add(trozo.lugar));
+  }
+  return [...lugares].map(([id, suyos]) => ({
+    numero: alcance === null ? numeroSinLibro(Astro.locals, id) : alcance.numerar(id),
+    texto: `${alcance?.libro.biblioteca.recursos.get(id)?.titulo ?? id}, ${[...suyos].join('; ')}`,
+  }));
+};
 const dibujada = Astro.slots.has('dibujo');
 if (guion === undefined && !dibujada) throw new Error(`La lámina «${lamina.id}» no tiene ni guion ni dibujo`);
 
@@ -83,7 +102,7 @@ const estampas = tamanos.flatMap(({ como, ancho, alto }) => {
   class="levantable"
   data-lamina={lamina.id}
   data-caja="doble"
-  aria-label={`Lámina ${numero}. ${lamina.titulo}`}
+  aria-label={numero === undefined ? lamina.titulo : `Lámina ${numero}. ${lamina.titulo}`}
 >
   <div class="composicion">
     {Astro.slots.has('default') && (
@@ -99,7 +118,11 @@ const estampas = tamanos.flatMap(({ como, ancho, alto }) => {
           </div>
         )}
         {estampas.map(({ como, ancho, alto, svg, nombres }) => (
-          <div class:list={['vista', como]} data-como={como} style={`aspect-ratio: ${ancho} / ${alto}`}>
+          <div
+            class:list={['vista', como]}
+            data-como={como}
+            style={`--proporcion: ${(ancho / alto).toFixed(5)}`}
+          >
             <Fragment set:html={svg} />
             <svg class="lineas" viewBox={`0 0 ${ancho} ${alto}`} aria-hidden="true">
               {nombres.map(({ x, y, ax, ay }) => (
@@ -111,14 +134,14 @@ const estampas = tamanos.flatMap(({ como, ancho, alto }) => {
               ))}
             </svg>
             {nombres.map(({ id, nombre, x, y, ay }) => (
-              <button
-                type="button"
+              <a
+                href={`#${lamina.id}-${id}`}
                 class:list={['nombre', y < ay ? 'arriba' : 'abajo']}
                 data-senala={id}
                 style={`left: ${(x / ancho) * 100}%; top: ${(y / alto) * 100}%`}
               >
                 {nombre}
-              </button>
+              </a>
             ))}
           </div>
         ))}
@@ -126,14 +149,14 @@ const estampas = tamanos.flatMap(({ como, ancho, alto }) => {
       <figcaption>
         <div class="titulo">
           <p>
-            <b>Lámina {numero}.</b> {lamina.titulo}.
+            {numero !== undefined && <b>Lámina {numero}.</b>} {lamina.titulo}.
           </p>
           <ul class="casos" aria-label="Casos que se pueden ver ocurrir">
             {casos.map(({ id, titulo }) => (
               <li>
-                <button type="button" data-caso={id}>
+                <a href={`#${lamina.id}-${id}`} data-caso={id}>
                   {titulo}
-                </button>
+                </a>
               </li>
             ))}
           </ul>
@@ -141,9 +164,14 @@ const estampas = tamanos.flatMap(({ como, ancho, alto }) => {
         <ol class="hilo-de-paradas" aria-label="Piezas de la lámina, de fuera adentro">
           {paradas.map(({ id, nombre }, i) => (
             <li>
-              <button type="button" data-senala={id} aria-current={i === 0 ? 'true' : undefined}>
+              <a
+                href={`#${lamina.id}-${id}`}
+                data-senala={id}
+                data-numero={i + 1}
+                aria-current={i === 0 ? 'true' : undefined}
+              >
                 {nombre}
-              </button>
+              </a>
             </li>
           ))}
         </ol>
@@ -153,6 +181,7 @@ const estampas = tamanos.flatMap(({ como, ancho, alto }) => {
       {contadas.map(({ pieza, relato, cual }, i) => (
         <article
           class="relato"
+          id={`${lamina.id}-${pieza.id}`}
           data-presente={i === 0 ? '' : undefined}
           data-pieza={pieza.id}
           data-nombre={pieza.nombre}
@@ -167,27 +196,42 @@ const estampas = tamanos.flatMap(({ como, ancho, alto }) => {
             <Fragment>
               {titulo && <h4>{titulo}</h4>}
               {parrafos.map((texto) =>
-                relatos === undefined ? <p set:text={texto} /> : <Parrafo texto={texto} obras={obras} />,
+                relatos === undefined ? (
+                  <p set:text={unirCifras(texto)} />
+                ) : (
+                  <Parrafo texto={texto} lamina={lamina.id} obras={obras} />
+                ),
               )}
             </Fragment>
           ))}
+          {relatos !== undefined && notasDe(relato).length > 0 && (
+            <ul class="notas" aria-hidden="true">
+              {notasDe(relato).map(({ numero: cita, texto }) => (
+                <li>
+                  <b>{cita}</b> {unirCifras(texto)}
+                </li>
+              ))}
+            </ul>
+          )}
         </article>
       ))}
       {casos.map(({ id, titulo, pasos }) => (
-        <article class="relato caso" data-caso-de={id} data-nombre={titulo}>
+        <article class="relato caso" id={`${lamina.id}-${id}`} data-caso-de={id} data-nombre={titulo}>
           <h3>{titulo}</h3>
           <ol>
             {pasos.map(({ pieza, texto }) => (
               <li>
                 <button type="button" data-paso data-de={pieza} data-nombre={piezaDe(pieza).nombre}>
-                  {texto}
+                  {unirCifras(texto)}
                 </button>
               </li>
             ))}
           </ol>
         </article>
       ))}
-      <button type="button" class="vuelta" hidden aria-label="Seguir leyendo a la vuelta"></button>
+      <button type="button" class="vuelta" hidden>
+        sigue
+      </button>
     </div>
     <p class="dicho" role="status"></p>
   </div>

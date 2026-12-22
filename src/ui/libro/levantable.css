@@ -15,6 +15,11 @@
     margin: 0;
   }
 
+  /* Con JavaScript la página le da un alto fijo, y el dibujo se mide también por él. */
+  :root[data-js] .levantable {
+    container-type: size;
+  }
+
   /*
    * En el libro abierto: el dibujo de lado a lado, su pie, y debajo cuatro columnas, dos por página. La primera es del
    * capítulo y las otras tres, de la pieza que se mira. Sin JavaScript no hay columnas: está todo, una cosa tras otra.
@@ -70,6 +75,10 @@
         'texto relatos' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
     }
 
+    .levantable .vista[data-como] {
+      --alto: min(100cqi / var(--proporcion), 45cqb);
+    }
+
     :root[data-js] .levantable .composicion:not(:has(> .texto)) {
       --columnas: 2;
       grid-template-areas: 'lamina lamina' 'pie pie' 'relatos relatos';
@@ -97,6 +106,11 @@
     }
   }
 
+  .levantable :is(figcaption, .plancha) a {
+    color: inherit;
+    text-decoration: none;
+  }
+
   .levantable button {
     padding: 0;
     border: 0;
@@ -114,6 +128,19 @@
 
   .levantable .vista {
     position: relative;
+  }
+
+  /* Todo el ancho de la caja, mientras deje la mitad del alto para leer. */
+  .levantable .vista[data-como] {
+    --alto: min(100cqi / var(--proporcion), 51cqb);
+    block-size: var(--alto);
+    inline-size: calc(var(--alto) * var(--proporcion));
+    margin-inline: auto;
+  }
+
+  /* En su propia capa, la letra diminuta de los chips se dibuja en grises y no con flecos de color. */
+  .levantable .estampa {
+    will-change: transform;
   }
 
   /* En una página estrecha, el dibujo del ancho del libro no se vería. Lleva el suyo. */
@@ -139,6 +166,10 @@
   .levantable[data-levantada] .plancha {
     cursor: grab;
     touch-action: none;
+  }
+
+  .levantable[data-en-mano] .plancha {
+    cursor: grabbing;
   }
 
   .levantable .estampa g[data-pieza] {
@@ -229,36 +260,37 @@
     color: var(--tinta-tenue);
   }
 
-  .levantable .casos button {
-    display: inline;
+  .levantable .casos a {
     font-style: italic;
   }
 
   .hilo-de-paradas {
-    counter-reset: parada;
     color: var(--tinta-secundaria);
   }
 
   .hilo-de-paradas li {
     display: inline;
-    counter-increment: parada;
   }
 
   .hilo-de-paradas li:not(:last-child) {
     margin-inline-end: 0.9em;
   }
 
-  .hilo-de-paradas button::before {
-    content: counter(parada) '\2009';
+  .hilo-de-paradas a {
+    display: inline-block;
+  }
+
+  .hilo-de-paradas a::before {
+    content: attr(data-numero) '\2009';
     font-size: 0.8em;
     color: var(--tinta-tenue);
   }
 
-  .levantable figcaption button:is(:hover, :focus-visible) {
+  .levantable figcaption a:is(:hover, :focus-visible) {
     color: var(--acento);
   }
 
-  .levantable figcaption button[aria-current] {
+  .levantable figcaption a[aria-current] {
     color: var(--acento);
     font-weight: var(--peso-fuerte);
   }
@@ -272,6 +304,10 @@
   .relato :is(p, ul, h3, h4, dl),
   .levantable .texto p {
     margin: 0;
+  }
+
+  .levantable :is(.relato, .texto) p {
+    text-wrap: pretty;
   }
 
   .relato p + p,
@@ -306,6 +342,26 @@
 
   .relato h3 + h4 {
     margin-block-start: 0;
+  }
+
+  /* De dónde sale, al pie de cada relato, como en cualquier página del libro. */
+  .relato .notas {
+    margin-block-start: 0.9em;
+    padding: 0;
+    list-style: none;
+    color: var(--tinta-secundaria);
+    font-size: 0.8em;
+    line-height: 1.36;
+    hyphens: none;
+  }
+
+  .relato .notas li {
+    break-inside: avoid;
+  }
+
+  .relato .notas b {
+    color: var(--acento);
+    font-weight: var(--peso-normal);
   }
 
   /* Los pasos de un caso son un hilo: se toca cualquiera. */
@@ -355,15 +411,9 @@
   }
 
   .palabra:is([data-senala], [data-caso]) {
-    display: inline;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
     color: inherit;
     text-decoration: underline 1px var(--acento);
     text-underline-offset: 0.18em;
-    cursor: pointer;
   }
 
   .palabra:is([data-senala], [data-caso]):is(:hover, :focus-visible) {
@@ -397,6 +447,10 @@
       overflow: hidden;
     }
 
+    :root[data-js] .levantable[data-sigue] .texto {
+      margin-block-end: 1.5em;
+    }
+
     :root[data-js] .levantable[data-contando] .texto,
     :root[data-js] .levantable:not([data-contando]):has(.texto) .relato[data-presente] {
       visibility: hidden;
@@ -412,20 +466,22 @@
     clip-path: inset(50%);
   }
 
-  /* Una esquina doblada: hay más por detrás. */
+  /* Si no cabe todo, la última línea es para decirlo. */
+  :root[data-js] .levantable[data-sigue] .relato {
+    inset-block-end: 1.5em;
+  }
+
   .levantable .vuelta {
     position: absolute;
-    inset-block-end: -0.4rem;
-    inset-inline-end: -0.4rem;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    background: linear-gradient(135deg, transparent 58%, var(--linea) 58% 60%, var(--papel-hundido) 60% 100%);
-    transition: scale 160ms;
-    transform-origin: 100% 100%;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    color: var(--acento);
+    font: italic var(--letra-de-relato) / 1.42 var(--letra-prosa);
   }
 
   .levantable .vuelta:is(:hover, :focus-visible) {
-    scale: 1.25;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.18em;
   }
 
   /* — En el aire —————————————————————————————————————————————— */
@@ -458,6 +514,10 @@
     inset: 0;
     border: 1px solid var(--tinta);
     opacity: clamp(0, (var(--cerca) - 0.9) * 10, 1);
+  }
+
+  .capa-de-lamina :is(.lineas, .rotulo) {
+    transition: opacity 160ms;
   }
 
   .capa-de-lamina .lineas .trazo,
@@ -499,7 +559,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .levantable .estampa g[data-pieza],
-    .levantable .vuelta {
+    .capa-de-lamina :is(.lineas, .rotulo) {
       transition: none;
     }
   }
@@ -512,6 +572,10 @@
 
     .levantable :is(.estampa, .plancha .lineas, .plancha .nombre) {
       visibility: visible;
+    }
+
+    :root[data-js] .levantable {
+      container-type: inline-size;
     }
 
     :root[data-js] .levantable .composicion {

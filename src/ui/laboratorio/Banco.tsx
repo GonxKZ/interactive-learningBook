@@ -69,10 +69,10 @@ interface PropsDeEscena<Configuracion, Estado, Accion, Suceso> {
   readonly respuesta: RespuestaDeEscena | null;
 }
 
-const piezaEn = (lamina: HTMLElement | null, { pista, id }: Eleccion): HTMLElement | SVGElement | null =>
-  lamina
-    ?.querySelectorAll('.banco__dibujo')
-    [pista]?.querySelector<HTMLElement | SVGElement>(`[data-pieza="${CSS.escape(id)}"]`) ?? null;
+function piezaEn(lamina: HTMLElement | null, { pista, id }: Eleccion): HTMLElement | SVGElement | null {
+  const dibujo = lamina?.querySelectorAll('.banco__dibujo').item(pista);
+  return dibujo?.querySelector<HTMLElement | SVGElement>(`[data-pieza="${CSS.escape(id)}"]`) ?? null;
+}
 
 /** Pega la nota donde no tape su pieza. Con sitio al margen, la hoja de estilos la pone allí y esto no cuenta. */
 function colocarNota(lamina: HTMLElement | null, nota: HTMLElement | null, eleccion: Eleccion): void {

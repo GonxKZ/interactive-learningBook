@@ -40,7 +40,7 @@ export function repartir<Configuracion, Estado, Accion, Suceso>(
   { elegida, senalada }: Atencion,
   medio: 'pantalla' | 'papel',
 ): Repartidor {
-  const vinculos = elegida === null ? [] : examinador.vinculos(estado, elegida);
+  const vinculos = [elegida, senalada].flatMap((id) => (id === null ? [] : examinador.vinculos(estado, id)));
   // Una pieza de otra lámina puede llamarse como una de aquí, y no es la misma.
   const vecinas = new Set(
     vinculos.filter(({ relacion }) => relacion.enLamina === undefined).map(({ otra }) => otra),

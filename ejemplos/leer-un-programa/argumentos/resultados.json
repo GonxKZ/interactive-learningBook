@@ -1,0 +1,45 @@
+{
+  "id": "leer-un-programa/argumentos",
+  "huella": "f1fb7c82eb293ebf515bc960d716805fffe85958116ab65cc00cf01bb36fa2e3",
+  "huellas": {
+    "manifiesto": "4e978f5d858dd69fe522996c5e2f60b96162239594944274cc2bf429b0bf1941",
+    "archivos": [
+      {
+        "nombre": "argumentos.c",
+        "huella": "e3388eee439dad594359593c880abaa9f2e67fd99ad54d09fa5cebd9d765a2d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:07:38.441Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-dos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 argumentos.c -o argumentos && ./argumentos 41 dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "argc = 3\nargv[0] = ./argumentos\nargv[1] = 41\nargv[2] = dos\n41 mas uno = 42\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-nada",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 argumentos.c -o argumentos && ./argumentos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "argc = 1\nargv[0] = ./argumentos\n",
+      "errores": ""
+    },
+    {
+      "id": "con-una-palabra",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 argumentos.c -o argumentos && ./argumentos hola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "argc = 2\nargv[0] = ./argumentos\nargv[1] = hola\n0 mas uno = 1\n",
+      "errores": ""
+    }
+  ]
+}

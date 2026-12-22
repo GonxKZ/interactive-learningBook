@@ -1,0 +1,41 @@
+{
+  "id": "datos-y-operaciones/hueco",
+  "huella": "9b0350dcbd6ea2d60b3f3361952f31cdb0b005e264e8338474224ae1bbd43545",
+  "huellas": {
+    "manifiesto": "8a3c33ff69ce6141b9595f4ef4a13c8d72b7fd0b4566dbe650da9bd9264f6afa",
+    "archivos": [
+      {
+        "nombre": "hueco.c",
+        "huella": "7bb212c0d95ec10d3179b870b64373c1530b063e42fb44dc1ff79177f3c56a39"
+      },
+      {
+        "nombre": "prudente.c",
+        "huella": "5767035fa3b165a1ea6d66b0655f3628901d9c5035fcfe36bad904cd15ea2e16"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:37:23.497Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c hueco.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "prudente",
+      "orden": "gcc -std=c23 -Wall -Wextra prudente.c -o prudente && ./prudente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "leer: a\nescribir: -1\n"
+    }
+  ]
+}

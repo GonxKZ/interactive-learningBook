@@ -49,6 +49,11 @@ describe('lo que hace tocable una pieza', () => {
     expect(pieza('hilo-1')['data-vecina']).toBe('');
   });
 
+  it('basta con señalar una para que se enciendan las que tienen algo que ver', () => {
+    const { pieza } = repartir(examinador, enPaso(1), { elegida: null, senalada: 'cuenta' }, 'pantalla');
+    expect(pieza('hilo-1')).toMatchObject({ 'data-elegida': undefined, 'data-vecina': '' });
+  });
+
   it('no enciende la que se llama igual que la de otra lámina', () => {
     const conOtraLamina = crearExaminador({
       ...motorDeCuenta,

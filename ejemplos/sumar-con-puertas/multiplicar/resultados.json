@@ -1,16 +1,16 @@
 {
   "id": "sumar-con-puertas/multiplicar",
-  "huella": "1044ec93238d8fee114e461a1c5a616c154f4118c322e6e4a1555cfb0dc6491e",
+  "huella": "c05bcb1a337fe56033cb3b109ad8a42696cc56718e04db242746e15b6e388686",
   "huellas": {
     "manifiesto": "c790fac72f393b1901e572f10bb4ba4d3a44159f571b6d98d88f28d9f0f1b35d",
     "archivos": [
       {
         "nombre": "multiplicar.c",
-        "huella": "d947470a1930e9ea0abe70c8c820203352ba1792aae08e801a035bff5505532a"
+        "huella": "59668a39aad05087b92c33210f8f3c9e89346157d93fc325192ccc3045344f5a"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:39:19.827Z",
+  "ejecutado": "2026-12-22T10:25:08.464Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -O2 -Wall -Wextra multiplicar.c -o multiplicar && ./multiplicar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "mal: 0 de 4000000\n12345 por 1024: 1 suma\n12345 por el mayor uint32_t: 32 sumas\n",
+      "salida": "pequeños, mal: 0 de 4000000\ngrandes, mal: 0 de 1000000\n12345 por 1024: 1 suma\n12345 por el mayor uint32_t: 32 sumas\n",
       "errores": ""
     }
   ]

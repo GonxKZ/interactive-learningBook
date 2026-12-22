@@ -1,8 +1,7 @@
 /** Cómo se dicen en la mesa las tensiones, las piezas y lo que cambia. */
 import { bitDe, TENSIONES, type Bit, type Lectura } from '../../circuitos/conduccion.ts';
 import { esInterruptor, RESISTENCIA, type Cajon, type ClaseDeInterruptor } from '../../circuitos/red.ts';
-
-export const voltios = (mv: number): string => `${String(mv / 1000).replace('.', ',')} V`;
+import { voltios } from '../../circuitos/tension.ts';
 
 /** «3,3 V, un 1», «2,6 V, un 1 flojo», «0 V, un 0 que nadie sujeta», «en corto». */
 export function decirLectura(lectura: Lectura | undefined): string {

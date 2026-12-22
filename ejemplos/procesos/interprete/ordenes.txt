@@ -1,0 +1,4 @@
+echo hola > saludo.txt
+cat saludo.txt
+no-existe
+wc -c saludo.txt

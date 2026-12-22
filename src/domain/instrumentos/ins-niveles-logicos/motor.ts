@@ -5,6 +5,7 @@
  */
 import { crearAzar, tirarEntero, type Azar } from '../../azar/azar.ts';
 import { TENSIONES } from '../../circuitos/conduccion.ts';
+import { voltios } from '../../circuitos/tension.ts';
 import type { Motor, PiezaViva, Transicion } from '../../laboratorios/nucleo/motor.ts';
 import { emitir, leer, margenDe } from './niveles.ts';
 
@@ -60,8 +61,6 @@ export type Suceso =
     };
 
 const RUIDO_MAXIMO = 1500;
-
-const voltios = (mv: number): string => `${String(mv / 1000).replace('.', ',')} V`;
 
 /** Lo que hay ahora en el cable. */
 const ahora = ({ recorrido }: Estado): readonly Muestra[] => recorrido.at(-1) ?? [];

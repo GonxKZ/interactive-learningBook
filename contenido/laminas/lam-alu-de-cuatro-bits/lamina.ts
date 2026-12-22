@@ -37,7 +37,7 @@ const cifra = (i: number): readonly Pieza[] => [
     ingles: 'full adder',
     categoria: 'ilustracion',
     queEs: 'Nueve NAND que suman la cifra de `a`, la de `b` y el acarreo que llega.',
-    porQue: 'Hace a la vez la suma y la resta, según lo que le haya preparado la XOR.',
+    porQue: 'Sirve para sumar y para restar, según lo que le haya preparado la XOR.',
     sinElla: 'Solo quedarían las operaciones que miran cada columna por separado.',
     termino: 'sumador',
     cifras: [

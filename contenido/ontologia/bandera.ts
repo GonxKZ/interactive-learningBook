@@ -21,7 +21,12 @@ export default definirTermino({
   ],
   lenguajes: null,
   vecinos: [
-    { termino: 'alu', vinculo: 'presupone', explicacion: 'Salen de ella a la vez que el resultado.' },
+    {
+      termino: 'alu',
+      vinculo: 'presupone',
+      explicacion:
+        'Las saca de cada resultado. La de cero llega un poco después que él, porque necesita todas las cifras.',
+    },
     {
       termino: 'desbordamiento-aritmetico',
       vinculo: 'se-distingue-de',

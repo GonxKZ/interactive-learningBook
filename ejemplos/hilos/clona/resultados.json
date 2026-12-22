@@ -1,0 +1,29 @@
+{
+  "id": "hilos/clona",
+  "huella": "c5f9965084b763f2c375fff993238e6c8fbf96e69ee84e3cccbd531dfef1ffff",
+  "huellas": {
+    "manifiesto": "74b148a6482f06aa6ceee8faeee5517c55698c76065cbe9109643a9428bdd2ad",
+    "archivos": [
+      {
+        "nombre": "clona.c",
+        "huella": "c43e493f4220bb474cfa0ae8e1de201e6ab551543f4848469ad07f9a58bc1fdf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:45:39.144Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra clona.c -o clona && ./clona",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin compartir nada         x vale 1, no se ha enterado de nada\nla memoria                 x vale 2, y el otro dice que es otro proceso\nla memoria y el PID        x vale 2, y el otro dice que es el mismo proceso\n",
+      "errores": ""
+    }
+  ]
+}

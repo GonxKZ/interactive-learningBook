@@ -26,9 +26,10 @@ import {
   type Tablero,
 } from '../../circuitos/red.ts';
 import { entradasDeFila, filasDe } from '../../circuitos/tabla.ts';
+import { voltios } from '../../circuitos/tension.ts';
 import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
 import { cajonDe, ENTRADAS_CON_TABLA, redDe } from './circuito.ts';
-import { cifra, decirLectura, enumerar, nombreDeClase, voltios } from './textos.ts';
+import { cifra, decirLectura, enumerar, nombreDeClase } from './textos.ts';
 import type { Estado } from './tipos.ts';
 
 export const TABLA = 'tabla';

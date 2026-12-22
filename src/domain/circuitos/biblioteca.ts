@@ -396,7 +396,7 @@ export const BIBLIOTECA = {
     ),
   ),
   /**
-   * Una cifra de la ALU. Calcula siempre las cuatro cosas y un multiplexor deja pasar una:
+   * Una cifra de la ALU. Hace siempre las tres cuentas, la suma, la Y y la O, y un multiplexor deja pasar una:
    * 00 suma, 01 resta, 10 Y, 11 O. Para restar basta que `op0` invierta `b`.
    */
   'alu-1': caja(

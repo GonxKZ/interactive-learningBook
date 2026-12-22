@@ -96,7 +96,7 @@ describe('una carga de un warp', () => {
       'Viajes a la memoria': '16',
       'Bytes traídos': '512',
       'Bytes usados': '128',
-      'Bus de memoria de la RTX 4070 Laptop': '16,5 ciclos',
+      'Bus de memoria de la RTX 4070 Laptop': '16,6 ciclos',
     });
   });
 

@@ -117,7 +117,7 @@ type Paso = Transicion<EstadoDeAccesos, SucesoDeAccesos>;
  * 128 bits y mueve dos veces por ciclo, así que lo mejor posible es 1. Sale de
  * `pruebas/lab12/accesos/medido.json`, y su prueba comprueba que sigue siendo este.
  */
-export const CICLOS_POR_SECTOR = 1.03;
+export const CICLOS_POR_SECTOR = 1.04;
 
 const plural = (cuantos: number, singular: string, varios: string): string =>
   `${cuantos} ${cuantos === 1 ? singular : varios}`;
@@ -180,24 +180,34 @@ function carrilesQueEsperan(estado: EstadoDeAccesos): readonly number[] {
   });
 }
 
-/** Cuántos bytes de cada sector ha pedido algún carril en las peticiones que se han lanzado. */
-function bytesUsados(estado: EstadoDeAccesos): ReadonlyMap<number, number> {
-  const leidos = new Map<number, Set<number>>();
-  for (const { bytes, direcciones } of estado.peticiones.slice(0, estado.lanzadas)) {
+/** Las peticiones que ya han salido alguna vez, también las de una lectura que se repite. */
+const pedidasDe = ({ peticiones, lanzadas }: EstadoDeAccesos): readonly Peticion[] =>
+  peticiones.slice(0, lanzadas);
+
+/** Cuántos bytes distintos de un sector ha pedido algún carril. */
+function bytesUsados(estado: EstadoDeAccesos, sector: number): number {
+  const palabras = new Set<number>();
+  for (const { bytes, direcciones } of pedidasDe(estado)) {
     for (const direccion of direcciones) {
-      const sector = sectorDe(direccion);
-      const palabras = leidos.get(sector) ?? new Set<number>();
+      if (sectorDe(direccion) !== sector) continue;
       for (let byte = 0; byte < bytes; byte += 4) palabras.add(direccion + byte);
-      leidos.set(sector, palabras);
     }
   }
-  return new Map([...leidos].map(([sector, palabras]) => [sector, palabras.size * 4]));
+  return palabras.size * 4;
 }
 
-const usadosDeLoTraido = (estado: EstadoDeAccesos): number => {
-  const usados = bytesUsados(estado);
-  return estado.traidos.reduce((suma, sector) => suma + (usados.get(sector) ?? 0), 0);
-};
+/** De todo lo que ha viajado, cuántos bytes distintos ha pedido algún carril. */
+function usadosDeLoTraido(estado: EstadoDeAccesos): number {
+  const traidos = new Set(estado.traidos);
+  const palabras = new Set<number>();
+  for (const { bytes, direcciones } of pedidasDe(estado)) {
+    for (const direccion of direcciones) {
+      if (!traidos.has(sectorDe(direccion))) continue;
+      for (let byte = 0; byte < bytes; byte += 4) palabras.add(direccion + byte);
+    }
+  }
+  return palabras.size * 4;
+}
 
 /** Si la petición en curso ya está entera, cuenta cómo ha quedado la lectura. */
 function alAcabar(estado: EstadoDeAccesos): readonly SucesoDeAccesos[] {
@@ -212,7 +222,9 @@ function alAcabar(estado: EstadoDeAccesos): readonly SucesoDeAccesos[] {
   ];
 }
 
-interface AccionDelPiloto { readonly tipo: 'mirar-linea' | 'traer-sector' | 'lanzar' }
+interface AccionDelPiloto {
+  readonly tipo: 'mirar-linea' | 'traer-sector' | 'lanzar';
+}
 
 function accionSiguiente(estado: EstadoDeAccesos): AccionDelPiloto | null {
   if (estado.pendientes.length > 0) return { tipo: 'traer-sector' };
@@ -281,7 +293,7 @@ function traerSector(estado: EstadoDeAccesos): Paso {
         carriles: direcciones.flatMap((direccion, carril) =>
           sectorDe(direccion) === sector ? [carril] : [],
         ),
-        usados: bytesUsados(estado).get(sector) ?? 0,
+        usados: bytesUsados(estado, sector),
       },
       ...alAcabar(despues),
     ],
@@ -585,7 +597,7 @@ function examinarCarga(estado: EstadoDeAccesos): PiezaViva {
     nombre: 'Bus de memoria de la RTX 4070 Laptop',
     valor: `${decimal(viajes * CICLOS_POR_SECTOR, 1)} ciclos`,
     categoria: 'observacion',
-    matiz: 'medido: 1,03 ciclos de la memoria por sector cuando la tarjeta no hace más que leer',
+    matiz: 'medido: 1,04 ciclos de la memoria por sector cuando la tarjeta no hace más que leer',
   };
   return {
     id: 'carga',
@@ -695,11 +707,16 @@ const lineasTocadas = ({ peticiones }: EstadoDeAccesos): readonly number[] =>
     ),
   ].sort((una, otra) => una - otra);
 
+const tocaLaLinea = ({ peticiones }: EstadoDeAccesos, linea: number): boolean =>
+  peticiones.some(({ direcciones }) =>
+    direcciones.some((direccion) => lineaDelSector(sectorDe(direccion)) === linea),
+  );
+
 const sectoresDeLinea = (linea: number): readonly number[] =>
   Array.from({ length: SECTORES_POR_LINEA }, (_, sector) => linea * SECTORES_POR_LINEA + sector);
 
 function examinarLinea(estado: EstadoDeAccesos, linea: number): PiezaViva | null {
-  if (!lineasTocadas(estado).includes(linea)) return null;
+  if (!tocaLaLinea(estado, linea)) return null;
   const sectores = sectoresDeLinea(linea);
   const traidos = sectores.filter((sector) => estado.traidos.includes(sector)).length;
   const pendientes = sectores.filter((sector) => estado.pendientes.includes(sector)).length;
@@ -719,10 +736,10 @@ function examinarLinea(estado: EstadoDeAccesos, linea: number): PiezaViva | null
 }
 
 function examinarSector(estado: EstadoDeAccesos, sector: number): PiezaViva | null {
-  if (!lineasTocadas(estado).includes(lineaDelSector(sector))) return null;
+  if (!tocaLaLinea(estado, lineaDelSector(sector))) return null;
   const viaje = estado.traidos.indexOf(sector) + 1;
   const pendiente = estado.pendientes.includes(sector);
-  const usados = bytesUsados(estado).get(sector) ?? 0;
+  const usados = bytesUsados(estado, sector);
   const carriles = warpsDe(estado).flatMap((warp) =>
     (peticionDe(estado, warp)?.direcciones ?? []).flatMap((direccion, carril) =>
       sectorDe(direccion) === sector ? [idCarril(warp, carril)] : [],
@@ -764,7 +781,7 @@ function examinarSector(estado: EstadoDeAccesos, sector: number): PiezaViva | nu
 function examinarViaje(estado: EstadoDeAccesos, numero: number): PiezaViva | null {
   const sector = estado.traidos[numero - 1];
   if (sector === undefined) return null;
-  const usados = bytesUsados(estado).get(sector) ?? 0;
+  const usados = bytesUsados(estado, sector);
   return {
     id: `viaje-${numero}`,
     padre: 'viajes',
@@ -871,8 +888,8 @@ export const motorDeAccesos: MotorDeAccesos = {
     {
       nombre: 'solo viajan sectores que ha pedido algún carril',
       seCumple: (estado) => {
-        const usados = bytesUsados(estado);
-        return [...estado.traidos, ...estado.pendientes].every((sector) => usados.has(sector));
+        const pedidos = new Set(pedidasDe(estado).flatMap(({ direcciones }) => direcciones.map(sectorDe)));
+        return [...estado.traidos, ...estado.pendientes].every((sector) => pedidos.has(sector));
       },
     },
     {

@@ -93,7 +93,7 @@ const masLejosNoEsPeor: EscenaDeAccesos = {
     segun: 'las-dos-historias',
     correcta: ([cerca, lejos]) => comparar(viajes(cerca), viajes(lejos)),
     explicacion: ([cerca, lejos]) =>
-      `Paso 8: ${enViajes(viajes(cerca))}. Paso 64: ${enViajes(viajes(lejos))}. En cuanto dos carriles vecinos están a 32 bytes, cada uno tiene su propio sector, y peor que un viaje por carril no se puede hacer. En la RTX 4070 se ve igual: el tiempo sube hasta el paso 8 y a partir de ahí se queda plano.`,
+      `Paso 8: ${enViajes(viajes(cerca))}. Paso 64: ${enViajes(viajes(lejos))}. En cuanto dos carriles vecinos están a 32 bytes, cada uno tiene su propio sector, y peor que un viaje por carril no se puede hacer. En la RTX 4070, el paso 8 y el 64 tardan lo mismo, con un 2 % de diferencia. Entre los dos hay algo que este modelo no explica: desde el paso 36, más o menos, el tiempo vuelve a subir, y con paso 63 llega a un 25 % más.`,
   },
 };
 
@@ -212,13 +212,13 @@ export const mesaDeAccesos: Mesa<ConfiguracionDeAccesos, EstadoDeAccesos, Accion
         'La memoria global se mueve en sectores de 32 bytes, y el warp junta las lecturas de sus 32 carriles en los sectores distintos que tocan.',
         'Cuatro sectores seguidos son una línea de 128 bytes de la L1 y de la L2, y puede viajar un sector sin los otros tres.',
         'Un sector que ya ha traído un warp está en la L2 para los demás, y no vuelve a viajar.',
-        'En la RTX 4070 de la máquina del libro, cada sector ocupa el bus de memoria 1,03 ciclos, y el tiempo de una lectura es el de sus sectores: así salió en las 2114 lecturas medidas, con pasos de 1 a 64, partículas y direcciones al azar.',
+        'En la RTX 4070 de la máquina del libro, un sector ocupa el bus de memoria 1,04 ciclos. De las 2146 lecturas medidas con dos sectores o más por warp, 1921 tardan lo que sale de contar sectores, con menos de un 5 % de diferencia.',
       ],
       omite: [
         'El orden de los viajes y su solapamiento: aquí van de uno en uno y en la GPU hay miles en vuelo. Se cuentan sectores, y de ellos sale el caudal, pero no lo que tarda en llegar cada uno.',
         'La L2 real tiene 32 MiB y acaba echando lo que hace tiempo que no se usa. La del modelo no olvida nada, porque lo que se lee aquí no pasa de 128 KiB.',
-        'Una lectura que pide un solo sector sale peor de lo que dice el modelo: en la RTX 4070 tarda casi lo que dos. También las muy desperdigadas: con 512 bytes entre un sector y el siguiente, 1,6 veces más, y con 1 KiB, casi el triple.',
-        'Leer un vector corrido entre 32 y 96 bytes tarda en la RTX 4070 entre un 9 y un 13 % más de lo que dice el modelo. Con otros desplazamientos no se nota. No hemos podido medir la causa.',
+        'Un warp que pide pocos sectores tarda más de lo que dice el modelo en la RTX 4070: con dos, hasta un 39 % más, y con uno solo, casi la mitad más.',
+        'Cuando entre un sector y el siguiente hay más de 140 bytes y menos de 256, la RTX 4070 tarda hasta un 31 % más de lo que dice el modelo. Con 256 justos vuelve a coincidir, con 512 tarda 1,6 veces más y con 1 KiB, casi el triple. Lo hemos medido, pero no sabemos la causa.',
         'Las escrituras, que también viajan en sectores, y los atómicos.',
       ],
       fuentes: [

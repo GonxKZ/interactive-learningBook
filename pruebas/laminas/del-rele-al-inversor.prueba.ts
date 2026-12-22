@@ -9,6 +9,7 @@ import { asentar, comoEsta, sinTension, TENSIONES } from '#dominio/circuitos/con
 import { BIBLIOTECA } from '#dominio/circuitos/biblioteca.ts';
 import { aplanar } from '#dominio/circuitos/red.ts';
 import type { Montaje, Solido } from '#dominio/montaje/montaje.ts';
+import { seSalen } from './encuadre.ts';
 
 /** Una lámina, con el montaje de reposo y el de cada paso de sus recorridos. */
 const preparar = <Estado>(
@@ -49,6 +50,11 @@ describe.each([
     expect(pasos.map(({ recorrido, montajes }) => [recorrido, montajes.length])).toEqual(
       lamina.recorridos.map((recorrido) => [recorrido.id, recorrido.pasos.length]),
     );
+  });
+
+  it('cabe en la pantalla de un móvil en todos los pasos, armado y descompuesto', () => {
+    for (const montaje of [reposo, ...pasos.flatMap(({ montajes }) => montajes)])
+      expect([...seSalen(montaje, 0), ...seSalen(montaje, 1)]).toEqual([]);
   });
 
   it('cada sólido conserva su nombre de un paso a otro, y no hay dos con el mismo', () => {

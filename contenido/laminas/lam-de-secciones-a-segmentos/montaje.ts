@@ -9,6 +9,8 @@
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. A lo largo de x todo está a escala, y una
  * unidad son 512 bytes. Cada unidad es un centímetro de papel.
  */
+import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+
 export const BYTES_DEL_ARCHIVO = 16_184;
 const PAGINA = 4096;
 const BYTES_POR_UNIDAD = 512;
@@ -21,33 +23,6 @@ export interface Estado {
 }
 
 export const INICIAL: Estado = { cargadas: 5, cerrada: true };
-
-type Punto = readonly [x: number, y: number, z: number];
-
-interface Comun {
-  readonly id: string;
-  readonly pieza: string;
-  readonly en: Punto;
-  readonly giro?: Punto;
-  readonly material: 'papel' | 'carton';
-  readonly tono?: number;
-  readonly luz?: number;
-  readonly aparte?: Punto;
-  readonly turno: number;
-  readonly impresos?: readonly {
-    readonly texto: string;
-    readonly en: readonly [x: number, z: number];
-    readonly cuerpo: number;
-    readonly letra: 'codigo';
-  }[];
-}
-
-/** Los dos tipos de sólido que usa esta lámina, con los nombres del motor. */
-type Solido = Comun &
-  (
-    | { readonly forma: 'caja'; readonly mide: Punto }
-    | { readonly forma: 'hilo'; readonly hasta: Punto; readonly radio: number; readonly arco: number }
-  );
 
 interface Trozo {
   readonly pieza: string;
@@ -104,6 +79,8 @@ function deLosBytes({ desde, hasta }: Pick<Trozo, 'desde' | 'hasta'>): { centro:
 
 const ANCHO_QUE_SE_COGE = 1;
 
+type Caja = Extract<Solido, { forma: 'caja' | 'cilindro' | 'esfera' }>;
+
 /** La tira del archivo. Los huecos entre trozos son huecos de verdad: ahí solo hay ceros de relleno. */
 const ARCHIVO: readonly Solido[] = [
   {
@@ -123,14 +100,14 @@ const ARCHIVO: readonly Solido[] = [
     const { centro, ancho } = deLosBytes({ desde, hasta });
     const turno = 0.1 + (0.4 * lugar) / TROZOS.length;
     const id = pieza.replace('archivo/', 'trozo-');
-    const aparte: Punto = [0, 1.4 + 0.5 * (lugar % 2), 0];
-    const trozo: Extract<Solido, { forma: 'caja' }> = {
+    const aparte: V3 = [0, 1.4 + 0.5 * (lugar % 2), 0];
+    const trozo: Caja = {
       id,
       pieza,
       forma: 'caja',
       en: [centro, 0.2, FRENTE_DEL_ARCHIVO - FONDO_DEL_ARCHIVO / 2],
       mide: [ancho, 0.3, FONDO_DEL_ARCHIVO - 0.6],
-      material: 'papel' as const,
+      material: 'papel',
       tono: lugar % 2 === 0 ? 0.2 : -0.2,
       aparte,
       turno,
@@ -161,7 +138,7 @@ const HILOS: readonly Solido[] = ['consulta', 'codigo', 'constantes', 'tablas'].
       hasta: [deLosBytes(destino).centro, 0.5, FRENTE_DEL_ARCHIVO - 1],
       radio: 0.05,
       arco: 0.12,
-      material: 'papel' as const,
+      material: 'papel',
       turno: 0.15,
     },
   ];
@@ -181,9 +158,9 @@ const MEMORIA: Solido = {
 interface EnLaTarjeta {
   readonly id: string;
   readonly pieza: string;
-  readonly desde: Punto;
-  readonly mide: Punto;
-  readonly material: 'papel' | 'carton';
+  readonly desde: V3;
+  readonly mide: V3;
+  readonly material: Material;
   readonly tono?: number;
   readonly luz?: number;
 }
@@ -215,11 +192,11 @@ function deLaTarjeta(numero: number, { archivo }: Pagina, reciente: boolean): re
       mide: [PAGINA / BYTES_POR_UNIDAD - RENDIJA, ALTO_DE_TARJETA, 0.12],
       material: 'papel',
     },
-    ...visibles.map((trozo, lugar) => ({
+    ...visibles.map((trozo, lugar): EnLaTarjeta => ({
       id: `${id}-${trozo.pieza.replace('archivo/', '')}`,
       pieza,
       ...enLaPagina(trozo, ALTO_DE_TARJETA - 1.6),
-      material: 'papel' as const,
+      material: 'papel',
       tono: lugar % 2 === 0 ? -0.3 : -0.55,
       luz: reciente ? 1 : 0,
     })),
@@ -229,7 +206,7 @@ function deLaTarjeta(numero: number, { archivo }: Pagina, reciente: boolean): re
             id: `${id}-bss`,
             pieza: `${pieza}/bss`,
             ...enLaPagina(BSS, ALTO_DE_TARJETA - 0.8),
-            material: 'papel' as const,
+            material: 'papel',
             tono: 0.6,
           },
         ]
@@ -241,11 +218,11 @@ function deLaTarjeta(numero: number, { archivo }: Pagina, reciente: boolean): re
 function pagina(numero: number, dato: Pagina, { cargadas, cerrada }: Estado): readonly Solido[] {
   const cargada = numero < cargadas;
   const turno = 0.55 + 0.08 * numero;
-  const aparte: Punto = [0, 0, -1.2];
-  const pie: Punto = cargada
+  const aparte: V3 = [0, 0, -1.2];
+  const pie: V3 = cargada
     ? [aLoLargo(dato.direccion + PAGINA / 2), 0.2, SITIO_DE_LA_MEMORIA]
     : [aLoLargo(dato.archivo + PAGINA / 2), 0.6 + 0.3 * numero, FRENTE_DEL_ARCHIVO];
-  const poner = ([x, y, z]: Punto): Punto =>
+  const poner = ([x, y, z]: V3): V3 =>
     cargada ? [pie[0] + x, pie[1] + y, pie[2] + z] : [pie[0] + x, pie[1] + z, pie[2] - y];
   const permisos = cerrada && numero === DE_LAS_TABLAS ? 'r--' : dato.permisos;
   return [
@@ -264,19 +241,19 @@ function pagina(numero: number, dato: Pagina, { cargadas, cerrada }: Estado): re
       // Tumbadas, la 2 y la 3 están una encima de otra: la etiqueta de la de arriba asoma más.
       en: [pie[0], pie[1], pie[2] + (!cargada && numero === DE_LAS_TABLAS ? 3.2 : 1.6)],
       mide: [3.4, 0.12, 1.3],
-      material: 'papel' as const,
+      material: 'papel',
       tono: permisos.includes('w') ? -0.4 : 0.3,
-      impresos: [{ texto: permisos, en: [0, 0] as const, cuerpo: 0.9, letra: 'codigo' as const }],
+      impresos: [{ texto: permisos, en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
       aparte,
       turno,
     },
   ];
 }
 
-export function montaje(estado: Estado) {
+export function montaje(estado: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [0, 1, 2] as const, distancia: 58, grados: -14, altura: 38 },
+    pose: { mira: [0, 1, 2], distancia: 58, grados: -14, altura: 38 },
     solidos: [
       ...ARCHIVO,
       ...HILOS,

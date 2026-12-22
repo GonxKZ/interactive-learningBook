@@ -1,0 +1,345 @@
+{
+  "compilador": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "procesador": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+  "semilla": 15,
+  "vueltas": 20000,
+  "programas": 78,
+  "finalesObservados": 327,
+  "finalesPermitidosEnX86": 394,
+  "fueraDeCpp": [],
+  "fueraDeX86": [],
+  "threadSanitizer": {
+    "programas": 60,
+    "vueltas": 2000,
+    "sinCarreraYCalla": 50,
+    "sinCarreraYAvisa": 0,
+    "conCarreraYAvisa": 10,
+    "conCarreraYCalla": 0
+  },
+  "clasicas": [
+    {
+      "nombre": "Ejemplo 8-3 de Intel (SB)",
+      "observados": {
+        "a = 0, b = 0": 16081,
+        "a = 0, b = 1": 1908,
+        "a = 1, b = 0": 2008,
+        "a = 1, b = 1": 3
+      }
+    },
+    {
+      "nombre": "SB, release y acquire",
+      "observados": {
+        "a = 0, b = 0": 8428,
+        "a = 0, b = 1": 4948,
+        "a = 1, b = 0": 6584,
+        "a = 1, b = 1": 40
+      }
+    },
+    {
+      "nombre": "SB, seq_cst",
+      "observados": {
+        "a = 0, b = 1": 9984,
+        "a = 1, b = 0": 10016
+      }
+    },
+    {
+      "nombre": "MP con datos normales, release y acquire",
+      "observados": {
+        "a = 0": 11455,
+        "a = 1, b = 1": 8545
+      }
+    },
+    {
+      "nombre": "LB, release y acquire",
+      "observados": {
+        "a = 0, b = 0": 8967,
+        "a = 0, b = 1": 5341,
+        "a = 1, b = 0": 5692
+      }
+    },
+    {
+      "nombre": "LB, seq_cst",
+      "observados": {
+        "a = 0, b = 1": 9984,
+        "a = 1, b = 0": 10016
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-6 de Intel (WRC)",
+      "observados": {
+        "a = 0, b = 0, c = 0": 2247,
+        "a = 0, b = 1, c = 0": 7129,
+        "a = 0, b = 1, c = 1": 576,
+        "a = 1, b = 0, c = 0": 568,
+        "a = 1, b = 0, c = 1": 8392,
+        "a = 1, b = 1, c = 1": 1088
+      }
+    },
+    {
+      "nombre": "WRC, release y acquire",
+      "observados": {
+        "a = 0, b = 0, c = 0": 4620,
+        "a = 0, b = 0, c = 1": 215,
+        "a = 0, b = 1, c = 0": 2175,
+        "a = 0, b = 1, c = 1": 3445,
+        "a = 1, b = 0, c = 0": 3132,
+        "a = 1, b = 0, c = 1": 4244,
+        "a = 1, b = 1, c = 1": 2169
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-7 de Intel (IRIW)",
+      "observados": {
+        "a = 0, b = 0, c = 0, d = 0": 2975,
+        "a = 0, b = 0, c = 0, d = 1": 146,
+        "a = 0, b = 0, c = 1, d = 0": 3195,
+        "a = 0, b = 0, c = 1, d = 1": 1055,
+        "a = 0, b = 1, c = 0, d = 0": 547,
+        "a = 0, b = 1, c = 1, d = 0": 1289,
+        "a = 0, b = 1, c = 1, d = 1": 571,
+        "a = 1, b = 0, c = 0, d = 0": 292,
+        "a = 1, b = 0, c = 0, d = 1": 190,
+        "a = 1, b = 0, c = 1, d = 1": 579,
+        "a = 1, b = 1, c = 0, d = 0": 1091,
+        "a = 1, b = 1, c = 0, d = 1": 3609,
+        "a = 1, b = 1, c = 1, d = 0": 340,
+        "a = 1, b = 1, c = 1, d = 1": 4121
+      }
+    },
+    {
+      "nombre": "IRIW+poaas+LL",
+      "observados": {
+        "a = 0, b = 0, c = 0, d = 0": 865,
+        "a = 0, b = 0, c = 0, d = 1": 39,
+        "a = 0, b = 0, c = 1, d = 0": 84,
+        "a = 0, b = 0, c = 1, d = 1": 5084,
+        "a = 0, b = 1, c = 0, d = 0": 40,
+        "a = 0, b = 1, c = 1, d = 0": 234,
+        "a = 0, b = 1, c = 1, d = 1": 270,
+        "a = 1, b = 0, c = 0, d = 0": 5360,
+        "a = 1, b = 0, c = 0, d = 1": 816,
+        "a = 1, b = 0, c = 1, d = 1": 914,
+        "a = 1, b = 1, c = 0, d = 1": 5,
+        "a = 1, b = 1, c = 1, d = 1": 6289
+      }
+    },
+    {
+      "nombre": "IRIW, seq_cst",
+      "observados": {
+        "a = 0, b = 0, c = 0, d = 0": 4288,
+        "a = 0, b = 0, c = 0, d = 1": 785,
+        "a = 0, b = 0, c = 1, d = 0": 898,
+        "a = 0, b = 0, c = 1, d = 1": 913,
+        "a = 0, b = 1, c = 0, d = 0": 576,
+        "a = 0, b = 1, c = 1, d = 0": 1918,
+        "a = 0, b = 1, c = 1, d = 1": 2491,
+        "a = 1, b = 0, c = 0, d = 0": 640,
+        "a = 1, b = 0, c = 0, d = 1": 2351,
+        "a = 1, b = 0, c = 1, d = 1": 1563,
+        "a = 1, b = 1, c = 0, d = 0": 704,
+        "a = 1, b = 1, c = 0, d = 1": 576,
+        "a = 1, b = 1, c = 1, d = 0": 704,
+        "a = 1, b = 1, c = 1, d = 1": 1593
+      }
+    },
+    {
+      "nombre": "CoRR, relaxed",
+      "observados": {
+        "a = 0, b = 0": 12332,
+        "a = 0, b = 1": 4,
+        "a = 1, b = 1": 7664
+      }
+    },
+    {
+      "nombre": "CoWR, relaxed",
+      "observados": {
+        "a = 2": 20000
+      }
+    },
+    {
+      "nombre": "IRIW-acq-sc",
+      "observados": {
+        "a = 0, b = 0, c = 0, d = 0": 7516,
+        "a = 0, b = 0, c = 0, d = 1": 607,
+        "a = 0, b = 0, c = 1, d = 0": 230,
+        "a = 0, b = 0, c = 1, d = 1": 132,
+        "a = 0, b = 1, c = 0, d = 0": 216,
+        "a = 0, b = 1, c = 1, d = 0": 2877,
+        "a = 0, b = 1, c = 1, d = 1": 242,
+        "a = 1, b = 0, c = 0, d = 0": 543,
+        "a = 1, b = 0, c = 0, d = 1": 3110,
+        "a = 1, b = 0, c = 1, d = 1": 151,
+        "a = 1, b = 1, c = 0, d = 0": 653,
+        "a = 1, b = 1, c = 0, d = 1": 477,
+        "a = 1, b = 1, c = 1, d = 0": 612,
+        "a = 1, b = 1, c = 1, d = 1": 2634
+      }
+    },
+    {
+      "nombre": "2+2W, seq_cst con lecturas relaxed",
+      "observados": {
+        "a = 1, b = 2": 213,
+        "a = 2, b = 1": 262,
+        "a = 2, b = 2": 19525
+      }
+    },
+    {
+      "nombre": "Z6.U",
+      "observados": {
+        "b = 0, c = 1, a = 0": 6656,
+        "b = 1, c = 2, a = 0": 6688,
+        "b = 1, c = 2, a = 1": 6656
+      }
+    },
+    {
+      "nombre": "RWC+syncs",
+      "observados": {
+        "a = 0, b = 0, c = 0": 1792,
+        "a = 0, b = 0, c = 1": 2363,
+        "a = 0, b = 1, c = 0": 1259,
+        "a = 0, b = 1, c = 1": 12,
+        "a = 1, b = 0, c = 1": 6250,
+        "a = 1, b = 1, c = 0": 3167,
+        "a = 1, b = 1, c = 1": 5157
+      }
+    },
+    {
+      "nombre": "W+RWC",
+      "observados": {
+        "a = 0, b = 0, c = 0": 2290,
+        "a = 0, b = 0, c = 1": 2520,
+        "a = 0, b = 1, c = 0": 4858,
+        "a = 0, b = 1, c = 1": 59,
+        "a = 1, b = 0, c = 1": 6689,
+        "a = 1, b = 1, c = 0": 1376,
+        "a = 1, b = 1, c = 1": 2208
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-2 de Intel (LB)",
+      "observados": {
+        "a = 0, b = 0": 18223,
+        "a = 0, b = 1": 607,
+        "a = 1, b = 0": 1170
+      }
+    },
+    {
+      "nombre": "SB+rfis, al pie de la letra",
+      "observados": {
+        "a = 1, b = 0, c = 1, d = 1": 9984,
+        "a = 1, b = 1, c = 1, d = 0": 10016
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-1 de Intel (MP)",
+      "observados": {
+        "a = 0, b = 0": 11049,
+        "a = 0, b = 1": 61,
+        "a = 1, b = 1": 8890
+      }
+    },
+    {
+      "nombre": "amd3",
+      "observados": {
+        "a = 0, b = 0": 17053,
+        "a = 0, b = 2": 1514,
+        "a = 2, b = 0": 1432,
+        "a = 2, b = 2": 1
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-4 de Intel",
+      "observados": {
+        "a = 1": 20000
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-8 de Intel (IRIW con xchg)",
+      "observados": {
+        "a = 0, b = 0, c = 0, d = 0": 5342,
+        "a = 0, b = 0, c = 0, d = 1": 658,
+        "a = 0, b = 0, c = 1, d = 0": 1094,
+        "a = 0, b = 0, c = 1, d = 1": 1301,
+        "a = 0, b = 1, c = 0, d = 0": 345,
+        "a = 0, b = 1, c = 1, d = 0": 1509,
+        "a = 0, b = 1, c = 1, d = 1": 152,
+        "a = 1, b = 0, c = 0, d = 0": 143,
+        "a = 1, b = 0, c = 0, d = 1": 1503,
+        "a = 1, b = 0, c = 1, d = 1": 203,
+        "a = 1, b = 1, c = 0, d = 0": 1934,
+        "a = 1, b = 1, c = 0, d = 1": 1818,
+        "a = 1, b = 1, c = 1, d = 0": 832,
+        "a = 1, b = 1, c = 1, d = 1": 3166
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-9 de Intel (SB con xchg)",
+      "observados": {
+        "a = 0, b = 1": 10564,
+        "a = 1, b = 0": 8624,
+        "a = 1, b = 1": 812
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-9 con un solo xchg",
+      "observados": {
+        "a = 0, b = 0": 171,
+        "a = 0, b = 1": 7182,
+        "a = 1, b = 0": 12638,
+        "a = 1, b = 1": 9
+      }
+    },
+    {
+      "nombre": "Ejemplo 8-10 de Intel (MP con xchg)",
+      "observados": {
+        "a = 0, b = 0": 11202,
+        "a = 0, b = 1": 158,
+        "a = 1, b = 1": 8640
+      }
+    },
+    {
+      "nombre": "amd5",
+      "observados": {
+        "a = 0, b = 1": 10073,
+        "a = 1, b = 0": 9729,
+        "a = 1, b = 1": 198
+      }
+    },
+    {
+      "nombre": "n6",
+      "observados": {
+        "a = 1, b = 0, x = 1": 4897,
+        "a = 1, b = 0, x = 2": 10381,
+        "a = 1, b = 2, x = 1": 4646,
+        "a = 1, b = 2, x = 2": 76
+      }
+    },
+    {
+      "nombre": "n5",
+      "observados": {
+        "a = 1, b = 1": 1,
+        "a = 1, b = 2": 19998,
+        "a = 2, b = 2": 1
+      }
+    },
+    {
+      "nombre": "IRIW+poaps+LL",
+      "observados": {
+        "a = 0, b = 0, c = 0, d = 0": 3467,
+        "a = 0, b = 0, c = 0, d = 1": 1248,
+        "a = 0, b = 0, c = 1, d = 0": 56,
+        "a = 0, b = 0, c = 1, d = 1": 1009,
+        "a = 0, b = 1, c = 0, d = 0": 173,
+        "a = 0, b = 1, c = 1, d = 0": 1076,
+        "a = 0, b = 1, c = 1, d = 1": 1229,
+        "a = 1, b = 0, c = 0, d = 0": 1058,
+        "a = 1, b = 0, c = 0, d = 1": 2322,
+        "a = 1, b = 0, c = 1, d = 1": 257,
+        "a = 1, b = 1, c = 0, d = 0": 1402,
+        "a = 1, b = 1, c = 0, d = 1": 445,
+        "a = 1, b = 1, c = 1, d = 0": 339,
+        "a = 1, b = 1, c = 1, d = 1": 5919
+      }
+    }
+  ]
+}

@@ -31,7 +31,7 @@ export const escenarios: readonly [
     horizonte: 12,
     fotogramas: [0, 2, 4, 6],
     prediccion: {
-      pregunta: 'Tal como está, sin ningún `free`, ¿qué se queda sin liberar?',
+      pregunta: '¿Qué se queda sin liberar tal como está, sin ningún `free`?',
       opciones: ['Nada', 'El trozo de `a`', 'El trozo de `b`', 'Los dos'],
       segun: 'esta-historia',
       correcta: ([{ estado }]) => {

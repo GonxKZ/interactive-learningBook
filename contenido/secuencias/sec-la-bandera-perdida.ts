@@ -80,7 +80,8 @@ const secuencia: Secuencia = {
       desde: 4,
       hasta: 7,
       texto: 'orr con 0x01',
-      explicacion: 'Lee, cambia y escribe, igual que el programa, pero a ella nadie la interrumpe.',
+      explicacion:
+        'Lee, cambia y escribe, igual que el programa, y en esta historia nadie la interrumpe a ella.',
       espera: false,
     },
     {

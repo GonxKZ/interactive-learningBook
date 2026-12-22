@@ -141,7 +141,8 @@ const lamina: Lamina = {
       ingles: 'GPIOA',
       categoria: 'implementacion',
       queEs: 'El circuito que maneja 16 patas del chip.',
-      porQue: 'Escribir en una de sus palabras pone una pata a 1 o a 0. Así se enciende una luz.',
+      porQue:
+        'Una de sus palabras pone a 1 o a 0 las patas que estén puestas como salida. Así se enciende una luz.',
       sinElla: 'El programa no podría tocar nada de fuera por esas patas.',
       cifras: sitio('0x40020000', '0x400203FF', '1 KiB', st),
       capitulo: 'registros-del-hardware',

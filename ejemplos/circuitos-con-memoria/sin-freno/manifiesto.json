@@ -1,0 +1,14 @@
+{
+  "id": "circuitos-con-memoria/sin-freno",
+  "titulo": "Un sumador que se come su propio resultado",
+  "archivos": ["sin-freno.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra sin-freno.c -o sin-freno && ./sin-freno",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 1 0 3 2 1 4 7 6 5 0 11 10 9 12 15" } }
+    }
+  ],
+  "determinista": true
+}

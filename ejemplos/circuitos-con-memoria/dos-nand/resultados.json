@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/dos-nand",
+  "huella": "b85610cdccf0e88a77e99ae02e225369e5791f77bc48a229dac874eeeb674b3e",
+  "huellas": {
+    "manifiesto": "a9b37897554b084fc8ddd4c79216e196b8291ae82d9622bf3abe094a0b304fbf",
+    "archivos": [
+      {
+        "nombre": "dos-nand.c",
+        "huella": "707687f5ad0381e0301ae9e6f9b8d9f7786c992a0a3aef828efa57ec5f4d21c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:06:05.500Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra dos-nand.c -o dos-nand && ./dos-nand",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mandos 0 1   Q: 1 1 1 1 1 1\nmandos 1 1   Q: 1 1 1 1 1 1\nmandos 1 0   Q: 1 0 0 0 0 0\nmandos 1 1   Q: 0 0 0 0 0 0\nmandos 0 0   Q: 1 1 1 1 1 1\nmandos 1 1   Q: 0 1 0 1 0 1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -941,7 +941,7 @@ const circuitosConMemoria = planificar({
     {
       id: 'medir-un-ciclo',
       compromiso:
-        'Cómo se mide un ciclo de reloj desde un programa con una cadena de sumas dependientes, que en el anfitrión tarda unos 0,26 ns por suma, o sea, unos 3,9 GHz.',
+        'Cómo se mide un ciclo de reloj desde un programa con una cadena de sumas dependientes, que en el anfitrión tarda unos 0,25 ns por suma, o sea, unos 4 GHz.',
     },
     {
       id: 'maquina-de-estados-en-hardware',
@@ -984,13 +984,17 @@ const circuitosConMemoria = planificar({
     'celda-sram',
   ],
   fuentes: [
+    'von-neumann-1945-edvac',
     'valvano-2014-ebook-c04-digital-logic',
     'valvano-2014-ebook-c10-fsm',
+    'dive-into-systems-2020-c5-cpu',
+    'patterson-ditzel-1980-case-for-risc',
+    'agner-fog-2025-instruction-tables',
+    'riscv-2026-isa-spec',
     'drepper-2007-memory',
     'shannon-1948-mathematical-theory-communication',
     'lee-seshia-2025-embedded-systems-2ed',
   ],
-  lecturas: ['dive-into-systems-2020-c5-cpu'],
 });
 
 const programaAlmacenado = planificar({

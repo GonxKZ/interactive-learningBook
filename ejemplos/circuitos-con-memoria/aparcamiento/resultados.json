@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/aparcamiento",
+  "huella": "69424ad581b733c32397c2ed218c625a3da29ca8977f664a52e4fcd5028cab81",
+  "huellas": {
+    "manifiesto": "e2302b1066703f0002f3cabc09984b2be98e2827d1c1c81620c22706f25af34c",
+    "archivos": [
+      {
+        "nombre": "aparcamiento.c",
+        "huella": "71b68260219e67ea022be2c88e508dad3e38fdfb258b046771ed6b039aad8b08"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:53.555Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra aparcamiento.c -o aparcamiento && ./aparcamiento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00 00 -> 0\n00 01 -> 0\n00 10 -> 1\n00 11 -> 0\n01 00 -> 1\n01 01 -> 0\n01 10 -> 2\n01 11 -> 1\n10 00 -> 2\n10 01 -> 1\n10 10 -> 3\n10 11 -> 2\n11 00 -> 3\n11 01 -> 2\n11 10 -> 3\n11 11 -> 3\ncasos en los que las puertas y la regla no coinciden: 0\n",
+      "errores": ""
+    }
+  ]
+}

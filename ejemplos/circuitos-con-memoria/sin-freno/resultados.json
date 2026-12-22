@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/sin-freno",
+  "huella": "22294d7cdc3ff5b79512b866ddf76778660bd2cb656277c973ea494e375b9ba6",
+  "huellas": {
+    "manifiesto": "432ade0b43feaa72eb0b82704e36b25548556ffd416f75c3604bf2077f870a4b",
+    "archivos": [
+      {
+        "nombre": "sin-freno.c",
+        "huella": "c2ebd185e03fba9a4aebd2f7e2bc1683c0f1494a935219ab00e5df5416e3b9c3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:31.154Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra sin-freno.c -o sin-freno && ./sin-freno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 0 3 2 1 4 7 6 5 0 11 10 9 12 15 \n",
+      "errores": ""
+    }
+  ]
+}

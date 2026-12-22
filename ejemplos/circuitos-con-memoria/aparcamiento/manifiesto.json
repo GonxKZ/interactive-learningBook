@@ -1,0 +1,17 @@
+{
+  "id": "circuitos-con-memoria/aparcamiento",
+  "titulo": "El contador del aparcamiento hecho con puertas, comprobado en sus dieciséis casos",
+  "archivos": ["aparcamiento.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra aparcamiento.c -o aparcamiento && ./aparcamiento",
+      "espera": {
+        "clase": "exito",
+        "salida": { "contiene": "casos en los que las puertas y la regla no coinciden: 0" }
+      }
+    }
+  ],
+  "determinista": true
+}

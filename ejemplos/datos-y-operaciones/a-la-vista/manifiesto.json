@@ -1,0 +1,20 @@
+{
+  "id": "datos-y-operaciones/a-la-vista",
+  "titulo": "Cambiar una struct que está a la vista",
+  "archivos": ["termometro-v1.h", "termometro-v2.h", "termometro.c", "usa.c"],
+  "pasos": [
+    {
+      "id": "primera",
+      "titulo": "La biblioteca y el programa, compilados con la misma cabecera",
+      "orden": "cp termometro-v1.h termometro.h && gcc -std=c23 -Wall -Wextra -shared -fPIC termometro.c -o libtermometro.so && gcc -std=c23 -Wall -Wextra usa.c -L. -ltermometro -Wl,-rpath,'$ORIGIN' -o usa && ./usa",
+      "espera": { "clase": "exito", "salida": { "patron": "^21 grados$" } }
+    },
+    {
+      "id": "segunda",
+      "titulo": "Una biblioteca nueva, con un miembro más, y el mismo programa",
+      "orden": "cp termometro-v2.h termometro.h && gcc -std=c23 -Wall -Wextra -DCON_SENSOR -shared -fPIC termometro.c -o libtermometro.so && ./usa",
+      "espera": { "clase": "exito", "salida": { "patron": "^7 grados$" } }
+    }
+  ],
+  "determinista": true
+}

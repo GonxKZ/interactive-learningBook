@@ -1,0 +1,32 @@
+{
+  "id": "leer-un-programa/euclides",
+  "titulo": "El algoritmo de Euclides en C",
+  "archivos": [
+    "euclides.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 euclides.c -o euclides && ./euclides",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el maximo comun divisor es 21"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "c",
+    "preparar": "gcc -std=c23 -g -O0 euclides.c -o euclides",
+    "programa": "./euclides",
+    "comentarios": [
+      {
+        "en": "b = resto;",
+        "texto": "Si la línea anterior no hubiera guardado antes el resto, `a = b` ya habría borrado el número que hacía falta para calcularlo."
+      }
+    ]
+  }
+}

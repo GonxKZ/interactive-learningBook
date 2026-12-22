@@ -1,0 +1,41 @@
+{
+  "id": "rtos-por-dentro/tic",
+  "huella": "2f787c1262cfbcbcdaf48886789b0f7621c1f24330c8cc556a809e3cfb6fb3b1",
+  "huellas": {
+    "manifiesto": "4b9d47f1ac1404a26a992a74a0949b1c0f9627403e0222dc6cdab319441606a4",
+    "archivos": [
+      {
+        "nombre": "tic.c",
+        "huella": "0ae33ef2b4c4d1d13b8318bb5c9443075c431239581b8ed17cdd3c74e0f84f47"
+      },
+      {
+        "nombre": "cambiar.s",
+        "huella": "8fdc4a8445242b75b49faa4a92749ec4dbe71aa47e3b4e40e2433e0b6b8f18c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:03:33.954Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-tic",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 tic.c cambiar.s -o tic && for i in 1 2 3; do ./tic; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100 tics\nla tarea 0 ha dado 96449882 vueltas\nla tarea 1 ha dado 97748256 vueltas\n100 tics\nla tarea 0 ha dado 99097040 vueltas\nla tarea 1 ha dado 100161120 vueltas\n100 tics\nla tarea 0 ha dado 99227680 vueltas\nla tarea 1 ha dado 98350329 vueltas\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-tic",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -DMICROS=0 tic.c cambiar.s -o sin-tic && timeout 1 ./sin-tic; echo \"código de salida de timeout: $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "código de salida de timeout: 124\n",
+      "errores": ""
+    }
+  ]
+}

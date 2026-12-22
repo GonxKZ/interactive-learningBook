@@ -549,8 +549,10 @@ const costeYComplejidad = planificar({
   fuentes: [
     'dpv-2006-ch00',
     'dpv-2006-ch01',
+    'dpv-2006-ch02',
     'dpv-2006-ch08',
     'erickson-algorithms-2019',
+    'shaffer-2013-dsa-cpp-3ed',
     'slotin-2022-alg-08_external_memory_model',
     'mit-6851-lec7',
   ],
@@ -2775,7 +2777,7 @@ const dram = planificar({
     {
       id: 'latencia-frente-a-ancho-de-banda',
       compromiso:
-        'Por qué la memoria del anfitrión tarda unos 185 ns en un acceso aleatorio y aun así se lee de seguido a unos 47 GB/s, y qué parte de esa diferencia es paralelismo.',
+        'Por qué la memoria del anfitrión tarda más de 100 ns en un acceso aleatorio (unos 185 con páginas de 4 KiB, porque entonces cuenta también traducir la dirección) y aun así entrega decenas de gigabytes por segundo leyendo de seguido, y qué parte de esa diferencia es paralelismo.',
     },
     {
       id: 'subarrays',

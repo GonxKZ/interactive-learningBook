@@ -1,0 +1,46 @@
+{
+  "id": "registros-del-hardware/rust-tipos",
+  "huella": "ca34c0a57ce0833708a0a47cbc5b34353dc0ea1a3068ff4f13f43e1667434f03",
+  "huellas": {
+    "manifiesto": "aed4f207aaf75d8ae7d2544303b162c727fd9f4d234fa1894d72f846bbe37fd0",
+    "archivos": [
+      {
+        "nombre": "puerto.rs",
+        "huella": "85a2eeb1cec6166dc33c68c02d84c9a6b928a26bdc74361c6d30081daf524bff"
+      },
+      {
+        "nombre": "encender.rs",
+        "huella": "4b1dc94ab9e00d429c2d7b311a6c12076aca82dd52b9bb96f6e0fdf49130bb85"
+      },
+      {
+        "nombre": "confundirse.rs",
+        "huella": "0d15dd964490631ebd6bfcee951df75e991b0f7e6eb2e019342ea2ca52fbc30a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:31.325Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "rustc --edition 2024 --crate-type lib -O --emit obj encender.rs -o encender.o && objdump -d --no-show-raw-insn encender.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nencender.o:     file format elf64-x86-64\n\n\nDisassembly of section .text.botones:\n\n0000000000000000 <botones>:\n   0:\tmov    0x40011008,%eax\n   7:\tret\n\nDisassembly of section .text.encender:\n\n0000000000000000 <encender>:\n   0:\tmovl   $0x100,0x40011010\n   b:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "confundirse",
+      "orden": "rustc --edition 2024 --crate-type lib -O confundirse.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: no method named `escribir` found for struct `SoloLectura` in the current scope\n --> confundirse.rs:5:9\n  |\n5 |     IDR.escribir(1 << 8);\n  |         ^^^^^^^^ method not found in `SoloLectura`\n  |\n ::: puerto.rs:4:1\n  |\n4 | pub struct SoloLectura(usize);\n  | ---------------------- method `escribir` not found for this struct\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    }
+  ]
+}

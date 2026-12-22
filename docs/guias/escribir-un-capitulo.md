@@ -86,6 +86,8 @@ Los números se escriben como manda la *Ortografía* de la RAE, y `pnpm prosa` l
 
 El punto no separa nunca los millares. Se queda donde es parte de un nombre: GCC 15.2, el apartado 6.7.9, la asignatura 6.172 del MIT. Las normas y los modelos tampoco llevan espacio, porque son nombres: ISO 14882, el 80386. Lo que está en el código o lo que imprimió un programa se deja como salió.
 
+Cuando el número lo escribe el código, usa `numeroEscrito`, de `#dominio/texto/numeros.ts`, y para redondear, `escritor`. No hagas otra función.
+
 El espacio fino no está en el teclado. En casi todos los programas de Linux se escribe con Ctrl+Mayús+U, `202f` e Intro, y siempre puedes copiarlo de esta tabla.
 
 ## Rigor

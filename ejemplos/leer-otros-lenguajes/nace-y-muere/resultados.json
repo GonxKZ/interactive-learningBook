@@ -1,0 +1,29 @@
+{
+  "id": "leer-otros-lenguajes/nace-y-muere",
+  "huella": "a77000a99682e986494d8e8b946e43d7b82eaadeb96198075b38a7ae176133d3",
+  "huellas": {
+    "manifiesto": "c7ecbfdf83da4333b2f64fe93c4187ffc92a8ec53da97d0df464dd6eda8d9077",
+    "archivos": [
+      {
+        "nombre": "nace.cpp",
+        "huella": "4f96405b197d2cf4c692847312889e693286986daae09fe5a59df80f0b250d0e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:48.527Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nace.cpp -o nace && ./nace",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace p1\nx = 3\nmuere p1\nfin\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "procesos/se-transforma",
+  "huella": "7850b440cd8b3b582f24054a30db59b350f1e002209a89fe1183d456f9fd3cfe",
+  "huellas": {
+    "manifiesto": "b557b2c87247da6507b34853b30a263c5920f7e4da52826ad7428a8b782bb6de",
+    "archivos": [
+      {
+        "nombre": "antes.c",
+        "huella": "8b1592d0ffdfe7eda555c1f6be8acad85a8782ed913a08f661d7b07ba79e3fd0"
+      },
+      {
+        "nombre": "despues.c",
+        "huella": "56bc72d7302b99815b20e5e019dbf8e150e59c214dd89cb863e79f1ef426065c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:31.958Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra antes.c -o antes && gcc -std=gnu23 -Wall -Wextra despues.c -o despues && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 argumentos: ./despues y 3\nantes era el proceso 3, ahora soy el 3\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "enteros/minimo-entre-menos-uno",
+  "huella": "19928886b8020fad5e74886b908bed551ca5ab0aa036ce1994765f612f1b9b40",
+  "huellas": {
+    "manifiesto": "3a37484bf6a69c91f210831bb32b0b46c28b77fa21816f6264dc04ea50cf5010",
+    "archivos": [
+      {
+        "nombre": "dividir.c",
+        "huella": "5aee9aed8be09b41404604377b05938c0e59029057340ed06871fa83de9ed8fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:20.822Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "entre-dos",
+      "orden": "gcc -std=c23 -Wall -Wextra dividir.c -o dividir && ./dividir 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "da -1073741824\n",
+      "errores": "-2147483648 entre 2\n"
+    },
+    {
+      "id": "entre-menos-uno",
+      "orden": "gcc -std=c23 -Wall -Wextra dividir.c -o dividir && ./dividir -1",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": "-2147483648 entre -1\n"
+    },
+    {
+      "id": "entre-menos-uno-fwrapv",
+      "orden": "gcc -std=c23 -Wall -Wextra -fwrapv dividir.c -o dividir && ./dividir -1",
+      "codigoDeSalida": null,
+      "senal": "SIGFPE",
+      "salida": "",
+      "errores": "-2147483648 entre -1\n"
+    }
+  ]
+}

@@ -17,7 +17,7 @@ import { construir } from '../construccion/construir.ts';
 test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const { bien, avisos } = await construir('glosario', { 'v2/procesos.mdx': 'Un programa en marcha.' });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(

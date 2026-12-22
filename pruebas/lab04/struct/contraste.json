@@ -1,8 +1,5 @@
 {
-  "semillas": [
-    4425,
-    987654
-  ],
+  "semillas": [4425, 987654],
   "casos": 40000,
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

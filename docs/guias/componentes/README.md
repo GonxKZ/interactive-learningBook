@@ -129,9 +129,18 @@ Simulaciones que controla el lector. Un laboratorio es un sistema completo y se 
 
 Quién le dice qué a quién y cuándo: hilos, núcleos o máquinas. Los datos están en `contenido/secuencias/<id>.ts`.
 
+Cada participante tiene su línea, el tiempo baja y cada mensaje es una flecha. Se toca una flecha, una barra, una espera o un nombre y al pie se lee por qué. Con las flechas del teclado se anda por ella, y lo que aún no ha pasado se queda a lápiz.
+
 ```mdx
 <Secuencia id="sec-fallo-de-pagina" />
 ```
+
+- `texto` es lo que se dice, en pocas palabras: va escrito encima de su flecha. El porqué va en `explicacion`.
+- `llega: null` es un mensaje que se pierde: se queda a medio camino, con una cruz. Si `llega` es igual que `sale`, la flecha es horizontal.
+- `espera: true` raya la barra. Una espera suele ser lo que importa: dale nombre y explicación.
+- De tres a cinco participantes se leen bien en un teléfono, y una docena de pasos cabe en una página. Si hay más, el dibujo se parte en dos y repite los nombres.
+- Con `unidadDeTiempo`, cada momento lleva escrito su valor en el margen. Las distancias del dibujo no son proporcionales al tiempo.
+- Un paso que habla de alguien que no participa, que acaba antes de empezar o que repite un `id` detiene la construcción.
 
 ### `<Bytes valor tipo orden? editable?>`
 

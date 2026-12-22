@@ -22,7 +22,7 @@ interface Materia {
   readonly estudio: Estudio;
   readonly declarado: Declarado;
   readonly declarador: Declarador;
-  /** Las capas en su orden bueno y, al final, la base. */
+  /** Las capas en su orden bueno y, al final, la base. Un constructor no tiene base: no dice qué devuelve. */
   readonly orden: readonly IdNodo[];
 }
 
@@ -37,7 +37,10 @@ export function materiaDe({ texto, lenguaje }: Leyendo): Materia | null {
     estudio,
     declarado,
     declarador,
-    orden: [...declarado.lectura.capas.map(({ nodo }) => nodo), BASE],
+    orden: [
+      ...declarado.lectura.capas.map(({ nodo }) => nodo),
+      ...(declarado.lectura.base.escrito === '' ? [] : [BASE]),
+    ],
   };
 }
 
@@ -158,7 +161,7 @@ function unaCapa({ leidas }: Leyendo, { estudio, declarado, orden }: Materia, id
   return {
     id,
     padre: 'declaracion',
-    nombre: `${capa === undefined ? 'Tipo base' : NOMBRE_DE_CAPA[capa.clase]} ${codigo(signos || 'ninguno')} (pieza ${numero})`,
+    nombre: `${capa === undefined ? 'Tipo base' : NOMBRE_DE_CAPA[capa.clase]} ${codigo(signos)} (pieza ${numero})`,
     valor: puesto === -1 ? 'Sin leer' : `Leída en el puesto ${puesto + 1}`,
     explicacion:
       capa === undefined
@@ -268,13 +271,12 @@ function porQueNo(materia: Materia, elegida: IdNodo, toca: IdNodo): string {
   const buena = declarado.lectura.capas.find(({ nodo }) => nodo === toca);
   const mala = declarado.lectura.capas.find(({ nodo }) => nodo === elegida);
   const antes = codigo(signosDe(estudio, toca));
-  if (buena === undefined) return `Solo queda el tipo base.`;
   if (mala === undefined) return `El tipo base se lee el último, y todavía falta ${antes}.`;
   const signos = codigo(signosDe(estudio, elegida));
   if (nivelDe(declarador, elegida) > nivelDe(declarador, toca)) {
     return `Todavía no: ${signos} está fuera del paréntesis, y dentro queda ${antes}. Lo que está encerrado con el nombre se lee antes (\`[dcl.meaning.general]\` ¶8).`;
   }
-  if (esSufijo(buena)) {
+  if (buena !== undefined && esSufijo(buena)) {
     return esSufijo(mala)
       ? `Antes va ${antes}: a la derecha del nombre se lee de izquierda a derecha, y está más cerca.`
       : `Antes va ${antes}. Lo que hay a la derecha se pega al nombre con más fuerza que ${signos}: así es la gramática (\`[dcl.decl.general]\` ¶5).`;
@@ -325,8 +327,7 @@ export const leyendo: Maquina<Leyendo> = {
     if (accion.tipo !== 'elegir' && accion.tipo !== 'seguir') return 'Escribir una capa';
     if (materia === null || elegida === undefined || !materia.orden.includes(elegida))
       return 'Leer otra pieza';
-    if (elegida === BASE)
-      return `Leer el tipo base, ${codigo(materia.declarado.lectura.base.escrito || 'ninguno')}`;
+    if (elegida === BASE) return `Leer el tipo base, ${codigo(materia.declarado.lectura.base.escrito)}`;
     return `Leer ${codigo(signosDe(materia.estudio, elegida))} (pieza ${materia.orden.indexOf(elegida) + 1})`;
   },
   piezas,
@@ -342,8 +343,8 @@ function contarLectura({ leidas, recetas }: Leyendo, materia: Materia, toca: IdN
   const frase = textoDe(trozosLeidos('gramatica', materia, numero)).trimEnd();
   const queda =
     capa === undefined
-      ? `Llega al tipo base, ${codigo(materia.declarado.lectura.base.escrito || 'ninguno')}. ${frase}.`
-      : `Lee ${codigo(signosDe(materia.estudio, toca))}: ${frase}…`;
+      ? `Llega al tipo base, ${codigo(materia.declarado.lectura.base.escrito)}. ${frase}.`
+      : `Lee ${codigo(signosDe(materia.estudio, toca))}: ${frase}${numero === materia.orden.length ? '.' : '…'}`;
   if (!recetas) return queda;
   const equivocadas = RECETAS.filter((receta) => falloDe(receta, materia) === numero - 1);
   const [una, otra] = equivocadas.map((receta) =>

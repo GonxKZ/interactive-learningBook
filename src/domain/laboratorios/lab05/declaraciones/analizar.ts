@@ -3,7 +3,6 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { IdNodo, Nodo } from '../comun/arbol.ts';
 import { textoDe } from '../comun/frase.ts';
-import type { Simbolo } from '../comun/lexico.ts';
 import { bytesDe, escribirTipo } from '../comun/tipos.ts';
 import type { Tipo } from '../comun/tipos.ts';
 import { estudiar } from './estudio.ts';
@@ -11,6 +10,7 @@ import type { Estudio, NombreEstudiado } from './estudio.ts';
 import { citar, codigo, noProcede } from './modelo.ts';
 import type { Analizando, Maquina } from './modelo.ts';
 import { contarNodo, contarPaso, textoDelPaso } from './relato.ts';
+import { antesDeLeer, yaLeido } from './simbolos.ts';
 
 const estudioDe = ({ texto, lenguaje }: Analizando): Estudio => estudiar(texto, lenguaje);
 
@@ -128,16 +128,6 @@ function elArbol(estudio: Estudio, pasos: number): PiezaViva {
   };
 }
 
-const CLASES_DE_SIMBOLO: Readonly<Record<Simbolo['clase'], string>> = {
-  identificador: 'Un nombre que ha elegido quien escribe el programa',
-  palabra: 'Una palabra reservada del lenguaje',
-  numero: 'Un número',
-  cadena: 'Un texto entre comillas',
-  caracter: 'Un carácter entre comillas simples',
-  signo: 'Un signo',
-  fin: 'El final del texto',
-};
-
 function unSimbolo(estudio: Estudio, pasos: number, posicion: number): PiezaViva | null {
   const { simbolos, duenoDe } = estudio.analisis;
   const simbolo = simbolos[posicion];
@@ -160,7 +150,7 @@ function unSimbolo(estudio: Estudio, pasos: number, posicion: number): PiezaViva
     padre: 'texto',
     nombre: `Símbolo ${posicion + 1}: ${codigo(simbolo.texto)}`,
     valor: leido ? 'Leído' : 'Sin leer',
-    explicacion: `${CLASES_DE_SIMBOLO[simbolo.clase]}.`,
+    explicacion: leido ? yaLeido(estudio, simbolo, dueno) : antesDeLeer(simbolo),
     partes: [],
     relaciones,
   };
@@ -174,11 +164,18 @@ function unNodo(estudio: Estudio, pasos: number, id: IdNodo): PiezaViva | null {
   const padre = padreVisible(estudio, pasos, id) ?? 'arbol';
   const listo = terminado(estudio, pasos, id);
   const escrito = nodo === undefined ? '' : texto.slice(nodo.desde, nodo.hasta);
-  // Un nodo que un error dejó a medias no llegó a saberse qué era.
+  // Un nodo que un error dejará a medias no llega a saberse qué era, y hasta ese paso solo está sin terminar.
+  const abre = estudio.analisis.momentos[id]?.abre ?? 0;
+  const cortado = [...estudio.analisis.fallos.keys()].some((paso) => paso >= abre && paso < pasos);
   const { nombre, explicacion } =
-    nodo === undefined
-      ? { nombre: 'Nodo sin terminar', explicacion: 'Un error cortó la lectura antes de que se cerrara.' }
-      : contarNodo(nodo, texto);
+    nodo !== undefined
+      ? contarNodo(nodo, texto)
+      : cortado
+        ? { nombre: 'Nodo sin terminar', explicacion: 'Un error cortó la lectura antes de que se cerrara.' }
+        : {
+            nombre: 'Nodo a medio leer',
+            explicacion: 'Lo que resulte ser depende de los símbolos que faltan.',
+          };
   return {
     id,
     padre,
@@ -251,7 +248,8 @@ function unTipo(estudio: Estudio, pasos: number, posicion: number): PiezaViva | 
     explicacion:
       'El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.',
     categoria: 'norma',
-    ...cifrasDe(tipo),
+    // A un campo de bits no se le puede pedir `sizeof`.
+    ...(nombre.declarado.bits === null ? cifrasDe(tipo) : {}),
     partes: [],
     relaciones: [
       {
@@ -277,7 +275,7 @@ export function cifrasDe(tipo: Tipo): Pick<PiezaViva, 'cifras'> {
         matiz: 'En x86-64 con Linux',
         cita: conMiembro
           ? { recurso: '06-2026-itanium-cxx-abi', lugar: '§2.3, «Member Pointers»' }
-          : { recurso: '06-2025-sysv-amd64-psabi', lugar: 'figura 3.1, «Scalar Types»' },
+          : { recurso: 'system-v-2025-amd64-psabi', lugar: 'figura 3.1, «Scalar Types»' },
       },
     ],
   };

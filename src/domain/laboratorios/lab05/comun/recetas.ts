@@ -12,6 +12,7 @@
  */
 import type { Declarador } from './arbol.ts';
 import type { Capa } from './significado.ts';
+import { escribirLimite } from './tipos.ts';
 
 export const RECETAS = ['gramatica', 'derecha-a-izquierda', 'espiral'] as const;
 export type Receta = (typeof RECETAS)[number];
@@ -74,7 +75,7 @@ function loQueDice(capa: Capa): string {
     case 'miembro':
       return `${capa.de}::* ${capa.cv.join(' ')}`;
     case 'array':
-      return `[${capa.limite ?? ''}]`;
+      return `[${escribirLimite(capa.limite)}]`;
     case 'funcion':
       // Dos listas de parámetros se dan por distintas: lo que importa es si están en el mismo sitio.
       return `() ${capa.nodo}`;

@@ -16,6 +16,7 @@ import { decltypeDe, juzgar } from '../comun/categorias.ts';
 import type { FalloDeExpresion, Juicio } from '../comun/categorias.ts';
 import { convertir, elegir } from '../comun/conversiones.ts';
 import type { Categoria, Conversion } from '../comun/conversiones.ts';
+import { noSeLee } from '../comun/consejos.ts';
 import { citar, codigo } from '../comun/citas.ts';
 import { entender } from '../comun/significado.ts';
 import { calificar, cvDe, escribirTipo, esVoid, sinCv } from '../comun/tipos.ts';
@@ -66,7 +67,7 @@ function calcular(texto: string): EstudioDeExpresion {
       padres: new Map(),
       juicios: new Map(),
       fallo: {
-        clase: 'error',
+        clase: error !== undefined && noSeLee(error) ? 'limite' : 'error',
         mensaje: error?.mensaje ?? 'Eso no es una expresión.',
         regla: error?.regla ?? null,
         nodo: null,

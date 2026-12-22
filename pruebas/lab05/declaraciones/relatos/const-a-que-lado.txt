@@ -53,58 +53,58 @@ texto · La declaración = 18 de 18 símbolos leídos
   El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
   → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
   simbolo-1 · Símbolo 1: `extern` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `extern` habla del nombre y no del tipo.
     → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-2 · Símbolo 2: `const` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `const` califica al tipo base: no deja cambiarlo.
     → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-3 · Símbolo 3: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-4 · Símbolo 4: `*` = Leído
-    Un signo.
+    Aquí `*` hace un puntero.
     → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-5 · Símbolo 5: `p` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `p` es el nombre que se declara.
     → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-6 · Símbolo 6: `;` = Leído
-    Un signo.
+    Aquí `;` termina la sentencia.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-7 · Símbolo 7: `extern` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `extern` habla del nombre y no del tipo.
     → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-8 · Símbolo 8: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-9 · Símbolo 9: `const` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `const` califica al tipo base: no deja cambiarlo.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-10 · Símbolo 10: `*` = Leído
-    Un signo.
+    Aquí `*` hace un puntero.
     → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-11 · Símbolo 11: `q` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `q` es el nombre que se declara.
     → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-12 · Símbolo 12: `;` = Leído
-    Un signo.
+    Aquí `;` termina la sentencia.
     → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-13 · Símbolo 13: `extern` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `extern` habla del nombre y no del tipo.
     → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-14 · Símbolo 14: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-15 · Símbolo 15: `*` = Leído
-    Un signo.
+    Aquí `*` hace un puntero.
     → forma-parte nodo-19: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-16 · Símbolo 16: `const` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `const` habla del puntero: no deja cambiarlo.
     → forma-parte nodo-19: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-17 · Símbolo 17: `r` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `r` es el nombre que se declara.
     → forma-parte nodo-20: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-18 · Símbolo 18: `;` = Leído
-    Un signo.
+    Aquí `;` termina la sentencia.
     → forma-parte nodo-15: El nodo que estaba abierto cuando se leyó se queda con él.
 arbol · El árbol = 20 nodos, 20 terminados
   Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.

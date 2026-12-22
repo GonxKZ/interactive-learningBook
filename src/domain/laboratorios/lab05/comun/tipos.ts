@@ -84,8 +84,20 @@ export interface PunteroAMiembro {
   readonly cv: Cv;
 }
 
+/** El tamaño de un array de C que se decide al ejecutar: lo que hay entre los corchetes, o `*` si no se dice. */
+export interface LimiteVariable {
+  readonly variable: string;
+}
+
 /** El número de elementos; un texto si no se puede calcular (`N` en una plantilla), o `null` si no está. */
-export type Limite = number | string | null;
+export type Limite = number | string | LimiteVariable | null;
+
+export const seDecideAlEjecutar = (limite: Limite): limite is LimiteVariable =>
+  typeof limite === 'object' && limite !== null;
+
+/** Lo que va entre los corchetes. */
+export const escribirLimite = (limite: Limite): string =>
+  seDecideAlEjecutar(limite) ? limite.variable : String(limite ?? '');
 
 export interface TipoArray {
   readonly clase: 'array';
@@ -282,7 +294,7 @@ export function arrayDe(de: Tipo, limite: Limite, lenguaje: Lenguaje): Construid
   // En C++ el tipo existe, aunque no se pueda definir ninguno; en C no.
   if (lenguaje === 'c' && de.clase === 'nombrado' && !de.completo) {
     return mal(
-      `No se sabe cuánto ocupa \`${de.nombre}\`, porque solo está anunciado: con eso no se puede hacer un array.`,
+      `No se sabe cuánto ocupa \`${de.nombre}\`, porque aquí todavía no está definido del todo: con eso no se puede hacer un array.`,
       '[dcl.array] ¶4',
       '§6.7.7.3',
       lenguaje,
@@ -303,7 +315,7 @@ export function funcionQue(funcion: Omit<TipoFuncion, 'clase'>, lenguaje: Lengua
   const { devuelve } = funcion;
   if (devuelve?.clase === 'array') {
     return mal(
-      'Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: `int (*f())[3]`.',
+      `Una función no puede devolver un array. Puede devolver un puntero${lenguaje === 'c' ? '' : ' o una referencia'} a uno, y entonces hacen falta paréntesis: \`int (*f())[3]\`.`,
       '[dcl.fct] ¶15',
       '§6.7.7.4',
       lenguaje,
@@ -410,7 +422,7 @@ export function escribirTipo(tipo: Tipo, nombre = '', estilo: Estilo = CPP): str
     case 'miembro':
       return escribirPrefijo(`${tipo.de}::*`, tipo.a, tipo.cv, nombre, estilo);
     case 'array':
-      return escribirTipo(tipo.de, `${nombre}[${tipo.limite ?? ''}]`, estilo);
+      return escribirTipo(tipo.de, `${nombre}[${escribirLimite(tipo.limite)}]`, estilo);
     case 'funcion': {
       const dentro = `${nombre}(${escribirParametros(tipo, estilo)})${colaDeFuncion(tipo, estilo)}`;
       if (tipo.devuelve === null) return dentro;

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { analizar } from './analizador.ts';
 import type { Lenguaje } from './lexico.ts';
-import { entender, largoDeCadena, valorDeLiteral } from './significado.ts';
+import { largoDeCadena } from './inicializar.ts';
+import { entender, valorDeLiteral } from './significado.ts';
 import { escribirTipo } from './tipos.ts';
 
 /** Cada nombre con lo que es y su tipo, escrito como lo cita Clang. */
@@ -177,6 +178,66 @@ describe('el tipo de cada nombre', () => {
     expect(tipos('void f(int n) { }\nint n = 3; int a[n];', 'c').at(-1)).toBe('variable a: int[n]');
   });
 
+  it.each([
+    ['3 | 4', 7],
+    ['6 ^ 3', 5],
+    ['6 & 3', 2],
+    ['2147483647 & 5', 5],
+    ['(0 & 3) + 1', 1],
+    ['1 << 4', 16],
+    ['1 << 30', 1073741824],
+    ['40 >> 2', 10],
+    ['40 >> 0', 40],
+    ['1 + (1 < 2)', 2],
+    ['1 + (2 < 2)', 1],
+    ['1 + (3 > 2)', 2],
+    ['1 + (2 > 2)', 1],
+    ['1 + (2 <= 2)', 2],
+    ['1 + (3 <= 2)', 1],
+    ['1 + (2 >= 2)', 2],
+    ['1 + (1 >= 2)', 1],
+    ['1 + (2 == 2)', 2],
+    ['1 + (2 == 3)', 1],
+    ['1 + (2 != 3)', 2],
+    ['1 + (2 != 2)', 1],
+    ['1 + (2 && 3)', 2],
+    ['1 + (2 && 0)', 1],
+    ['1 + (0 && 3)', 1],
+    ['1 + (0 || 3)', 2],
+    ['1 + (3 || 0)', 2],
+    ['1 + (0 || 0)', 1],
+    ['1 + !0', 2],
+    ['1 + !5', 1],
+    ['+4', 4],
+    ['1 + true', 2],
+    ['1 + false', 1],
+    ['1 ? 2 : 3', 2],
+    ['0 ? 2 : 3', 3],
+    ["'A'", 65],
+    ["u8'A'", 65],
+    ['0XF', 15],
+    ['0B11', 3],
+    ["1'0", 10],
+    ['10uLL', 10],
+  ])('en `int a[%s]` hay %i elementos, como dicen GCC y Clang', (escrito, cuantos) => {
+    expect(tipos(`int a[${escrito}];`)).toEqual([`variable a: int[${cuantos}]`]);
+  });
+
+  it.each([
+    '1 << 31',
+    '8 >> 32',
+    '~0 + 3',
+    '7 / 0',
+    '7 % 0',
+    '2147483648 & 5',
+    '5 & 2147483648',
+    'n ? 2 : 3',
+  ])('no se inventa cuánto vale `%s`', (escrito) => {
+    expect(errores(`int n = 1; int a[${escrito}];`)).toEqual([
+      expect.stringContaining(`\`${escrito}\` no es una constante que se conozca aquí`),
+    ]);
+  });
+
   it('una clase definida después de anunciarla ya sirve para declarar objetos', () => {
     expect(tipos('struct S; extern S a; struct S { int n; }; S b; struct Q; Q *q;')).toEqual([
       'variable a: S',
@@ -196,6 +257,64 @@ describe('el tipo de cada nombre', () => {
         'struct A { int n; A(); }; struct B { int n = 1; }; struct C { static int n; }; const A a; const B b; const C c[2]; const std::string s;',
       ),
     ).toEqual([]);
+  });
+
+  it('un tipo de dentro de una clase se nombra desde fuera con su ruta', () => {
+    expect(
+      tipos('struct S { using T = int; struct D { using U = long; }; T a; }; S::T b; S::D::U c;').slice(-2),
+    ).toEqual(['variable b: int', 'variable c: long']);
+  });
+
+  it('lo que se declara dentro de una plantilla o de una función no sale de ella', () => {
+    expect(errores('template <class T> void f(T); T x;')).toHaveLength(1);
+    expect(tipos('extern long a; void f(int a, decltype(a) b); extern decltype(a) c;').at(-1)).toBe(
+      'variable c: long',
+    );
+    expect(tipos('extern long a; auto f(int a) -> decltype(a); extern decltype(a) c;')).toEqual([
+      'variable a: long',
+      'funcion f: auto (int) -> int',
+      'variable c: long',
+    ]);
+  });
+
+  it('el tamaño que falta sale del inicializador, y si no lo da se queda sin decir', () => {
+    expect(tipos('int a[] = {7}; char b[] = {"abc"}; extern int c[]; extern int d[] = {1, 2};')).toEqual([
+      'variable a: int[1]',
+      'variable b: char[4]',
+      'variable c: int[]',
+      'variable d: int[2]',
+    ]);
+  });
+
+  it('el tamaño que depende de una plantilla se queda como está escrito', () => {
+    const conPlantilla = (limite: string) =>
+      tipos(`template <int N, class T, class... Ts> struct S { int a[${limite}]; };`);
+    for (const limite of [
+      'N',
+      'N + 1',
+      '2 * N',
+      'sizeof...(Ts)',
+      'sizeof(T)',
+      '(N)',
+      'N ? 1 : 2',
+      '1 ? N : 2',
+      '1 ? 2 : N',
+    ])
+      expect(conPlantilla(limite), limite).toEqual([`miembro a: int[${limite}]`]);
+  });
+
+  it('un `const` sin valor, con cada forma de darlo y de no darlo', () => {
+    const queja = (clase: string) => errores(`struct A { ${clase} }; const A a;`).length;
+    expect(queja('int n;')).toBe(1);
+    expect(queja('int n; A(int);')).toBe(1);
+    expect(queja('int n; A() = default;')).toBe(1);
+    expect(queja('int n = 1; int m;')).toBe(1);
+    expect(queja('int n; void f();')).toBe(1);
+    expect(queja('int n; A();')).toBe(0);
+    expect(queja('')).toBe(0);
+    expect(queja('void f();')).toBe(0);
+    expect(errores('struct B { int n; }; struct A { int n = 1; }; const A a;')).toEqual([]);
+    expect(errores('extern const int a; const int b = 1;')).toEqual([]);
   });
 
   it('guarda las palabras que hablan del nombre y no del tipo', () => {
@@ -275,7 +394,7 @@ describe('lo que la norma no deja', () => {
         "[class.mem.general] ¶16 «x» \`S\` solo está anunciado: sin su definición no se sabe cuánto ocupa \`x\`.",
         "[class.mem.general] ¶16 «n» Falta el tamaño de \`n\`: un miembro ocupa su sitio dentro de cada objeto, y hay que saber cuánto.",
         "[dcl.ref] ¶5 «r» \`r\` es una referencia y no dice a qué objeto nombra: una referencia se liga al declararla.",
-        "[dcl.array] ¶6 «a» Falta el tamaño de \`a\`: no lo pone entre los corchetes ni hay inicializador del que contarlo.",
+        "[dcl.array] ¶7 «a» Falta el tamaño de \`a\`: no lo pone entre los corchetes ni hay inicializador del que contarlo.",
         "[dcl.init.general] ¶8 «k» \`k\` es \`const\` y no tiene valor inicial: ya no habría manera de dárselo.",
         "[dcl.init.general] ¶8 «s» \`s\` es \`const\` y no tiene valor inicial: ya no habría manera de dárselo.",
         "[dcl.init.general] ¶8 «f» \`f\` es \`const\` y no tiene valor inicial: ya no habría manera de dárselo.",
@@ -325,19 +444,19 @@ describe('lo que la norma no deja', () => {
     ];
     expect(malas.flatMap((texto) => errores(texto, 'c'))).toMatchInlineSnapshot(`
       [
-        "§6.7.7.3 «[2]» No se sabe cuánto ocupa \`struct Q\`, porque solo está anunciado: con eso no se puede hacer un array.",
+        "§6.7.7.3 «[2]» No se sabe cuánto ocupa \`struct Q\`, porque aquí todavía no está definido del todo: con eso no se puede hacer un array.",
         "§6.7.1 «q» \`struct Q\` solo está anunciado: sin su definición no se sabe cuánto ocupa \`q\`.",
         "§6.7.7.3 «[2]» No hay arrays de \`void\`: un \`void\` no ocupa nada.",
         "§6.7.7.3 «[2]» No hay arrays de funciones, porque una función no tiene un tamaño que repetir. Un array de punteros a función sí existe: \`(*a[3])(int)\`.",
         "§6.7.4.1 ¶10 «extern const F» Calificar una función con \`const\` no tiene ningún significado definido en C.",
         "§6.7.4.1 «*restrict» \`restrict\` promete que nadie más toca ese objeto, y una función no es un objeto.",
-        "§6.7.7.4 «(void)» Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: \`int (*f())[3]\`.",
+        "§6.7.7.4 «(void)» Una función no puede devolver un array. Puede devolver un puntero a uno, y entonces hacen falta paréntesis: \`int (*f())[3]\`.",
         "§6.7.7.4 «(void)» Una función no puede devolver otra función. Puede devolver un puntero a una: \`int (*f())(int)\`.",
         "§6.7.7.3 «[2]» Solo el primer corchete puede ir vacío: sin saber cuánto mide cada fila no se sabe dónde empieza la siguiente.",
         "§6.7.7.3 «[0]» Un array tiene al menos un elemento, y aquí pone 0.",
         "§6.7.1 «x» \`x\` sería una variable de tipo \`void\`, que no tiene valores ni ocupa nada. Un \`void*\` sí se puede declarar.",
         "§6.7.10 «x» \`x\` se declara con \`auto\` y no tiene inicializador: no hay de dónde sacar el tipo.",
-        "§6.7.10 «a» \`auto\` no puede deducir un array entero.",
+        "§6.7.10 ¶2 «a» En C, con \`auto\` se escribe el nombre a secas: sin \`*\`, sin corchetes y sin paréntesis de función.",
         "§6.7.7.4 «void x» Un parámetro no puede ser \`void\`. Para decir que no recibe nada se deja vacío, o \`(void)\` sin nada más.",
         "§6.7.4.1 ¶2 «int restrict» \`restrict\` solo puede calificar a un puntero a un objeto.",
         "§6.7.3.1 «unsigned double» \`unsigned double\` no es ningún tipo: esas palabras no se pueden juntar.",
@@ -350,6 +469,65 @@ describe('lo que la norma no deja', () => {
 
   it('en C acepta lo que C++ rechaza: una referencia no existe, pero sí un const sin valor', () => {
     expect(errores('const int k; int a[]; extern void v;', 'c')).toEqual([]);
+  });
+
+  it('dos tipos seguidos, con el párrafo de cada lenguaje', () => {
+    expect(errores('struct S { int n; }; unsigned long S a;')).toMatchInlineSnapshot(`
+      [
+        "sintaxis «a» Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente.",
+      ]
+    `);
+    expect(errores('struct S { int n; }; unsigned long struct S a;', 'c')).toMatchInlineSnapshot(`
+      [
+        "§6.7.3 «unsigned long struct S» \`unsigned long\` y \`struct S\` son dos tipos, y una declaración empieza por uno solo.",
+      ]
+    `);
+  });
+
+  it('`restrict` solo va con punteros a objetos', () => {
+    expect(errores('int *restrict a; int restrict b; void (*restrict c)(void);', 'c')).toMatchInlineSnapshot(`
+      [
+        "§6.7.4.1 ¶2 «int restrict» \`restrict\` solo puede calificar a un puntero a un objeto.",
+        "§6.7.4.1 «*restrict» \`restrict\` promete que nadie más toca ese objeto, y una función no es un objeto.",
+      ]
+    `);
+  });
+
+  it('una función suelta no tiene objeto que calificar', () => {
+    expect(errores('int f() const; int g() &; struct S { int h() &; static int i() &&; };'))
+      .toMatchInlineSnapshot(`
+      [
+        "[dcl.fct] ¶10 «f» \`f\` no se llama sobre ningún objeto, así que no puede llevar \`const\` ni \`&\` detrás de sus parámetros: esas marcas hablan del objeto.",
+        "[dcl.fct] ¶10 «g» \`g\` no se llama sobre ningún objeto, así que no puede llevar \`const\` ni \`&\` detrás de sus parámetros: esas marcas hablan del objeto.",
+        "[dcl.fct] ¶10 «i» \`i\` no se llama sobre ningún objeto, así que no puede llevar \`const\` ni \`&\` detrás de sus parámetros: esas marcas hablan del objeto.",
+      ]
+    `);
+  });
+
+  it('lo que no se puede deducir', () => {
+    expect(errores('auto a; auto b = 1; auto f(); auto *g(); int h(auto n);')).toMatchInlineSnapshot(`
+      [
+        "[dcl.spec.auto.general] ¶4 «a» \`a\` se declara con \`auto\` y no tiene inicializador: no hay de dónde sacar el tipo.",
+      ]
+    `);
+    expect(errores('decltype(auto) a = 1; const decltype(auto) b = 1; decltype(auto) *c = 0;'))
+      .toMatchInlineSnapshot(`
+      [
+        "[dcl.type.auto.deduct] ¶4 «b» \`decltype(auto)\` va solo, sin \`const\`, \`*\` ni \`&\`: el tipo entero se copia del inicializador.",
+        "[dcl.type.auto.deduct] ¶4 «*c» \`decltype(auto)\` va solo, sin \`const\`, \`*\` ni \`&\`: el tipo entero se copia del inicializador.",
+      ]
+    `);
+  });
+
+  it('un error no trae otro detrás en la misma declaración', () => {
+    expect(errores('int (&a[3])[2]; int f()[3]; int (*g())(); void &h; int &*i[2];')).toMatchInlineSnapshot(`
+      [
+        "[dcl.array] ¶4 «[3]» No hay arrays de referencias: los elementos de un array son objetos, y una referencia no lo es.",
+        "[dcl.fct] ¶15 «()» Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: \`int (*f())[3]\`.",
+        "[dcl.ref] ¶1 «&» No hay referencias a \`void\`: una referencia nombra un objeto o una función, y \`void\` no es ninguna de las dos cosas.",
+        "[dcl.ref] ¶5 «*» No hay punteros a referencias: una referencia no es un objeto, así que no tiene dirección propia que guardar.",
+      ]
+    `);
   });
 
   it('junta los errores de escritura y los de significado por orden de aparición', () => {

@@ -30,6 +30,13 @@ const deLasActividades = z
   })
   .parse(JSON.parse(readFileSync(new URL('./contraste-actividades.json', import.meta.url), 'utf8')));
 
+const deLosValores = z
+  .object({
+    cuentas: z.record(z.string(), z.object({ casos: z.number(), comparados: z.number(), valen: z.number() })),
+    diferencias: z.literal(0),
+  })
+  .parse(JSON.parse(readFileSync(new URL('./contraste-valores.json', import.meta.url), 'utf8')));
+
 describe('el contraste con Clang y GCC', () => {
   it.each(['cpp', 'c'] as const)('el motor sigue diciendo lo que dijeron, en %s', (lenguaje) => {
     const { muestra } = deLosTipos[lenguaje];
@@ -48,6 +55,15 @@ describe('el contraste con Clang y GCC', () => {
     const { escribir, asignarEnCpp, asignarEnC, quitar } = deLasActividades;
     for (const { casos } of [escribir, asignarEnCpp, asignarEnC, quitar]) {
       expect(casos).toBeGreaterThanOrEqual(10_000);
+    }
+    const { cuentas } = deLosValores;
+    for (const cual of ['medir en c', 'medir en cpp', 'corchetes en c'])
+      expect(cuentas[cual]?.comparados).toBeGreaterThanOrEqual(1_000);
+    // De cada clase de preguntas, unas valen y otras no.
+    for (const cual of ['corchetes en c', 'clases en c', 'clases en cpp', 'bits en c', 'bits en cpp']) {
+      const { comparados, valen } = cuentas[cual] ?? { comparados: 0, valen: 0 };
+      expect(valen).toBeGreaterThan(comparados / 10);
+      expect(valen).toBeLessThan(comparados * 0.95);
     }
   });
 });

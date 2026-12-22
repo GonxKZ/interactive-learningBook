@@ -51,6 +51,8 @@ export function contarPaso(estudio: Estudio, numero: number): string {
       return contarFinDeDeclarador(estudio, numero, nodo);
     case 'inicializador':
       return `Lee ${leido}, el valor inicial.`;
+    case 'bits':
+      return `Lee ${leido}: es un campo de bits, y ese número es cuántos ocupa. No entra en el tipo.`;
     case 'definicion':
       return nodo?.regla === 'definicion' && nodo.forma === 'cuerpo'
         ? 'Se salta el cuerpo de la función: para saber su tipo no hace falta.'
@@ -341,7 +343,7 @@ export function contarNodo(nodo: Nodo, texto: string): Contado {
     case 'enumerador':
       return contado(
         'Enumerador',
-        'Uno de los valores con nombre de un `enum`. Si no dice cuánto vale, vale uno más que el anterior.',
+        'Uno de los valores con nombre de un `enum`. Si no dice cuánto vale, vale uno más que el anterior, y el primero, 0.',
       );
     case 'declarador':
       return contarDeclarador(nodo);

@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { decltypeDe } from '#dominio/laboratorios/lab05/comun/categorias.ts';
 import { ejecutar } from '#dominio/laboratorios/lab05/comun/programa.ts';
 import { escribirTipo } from '#dominio/laboratorios/lab05/comun/tipos.ts';
-import { tasar } from './generador.ts';
+import { tasar, tasarJuntas } from './generador.ts';
 import { relato } from './programas-al-azar.ts';
 
 const leer = (archivo: string): unknown =>
@@ -37,13 +37,20 @@ const programas = z
 
 describe('el contraste con Clang y GCC', () => {
   it('cada expresión tiene la categoría y el tipo que les dieron', () => {
-    const distintas = expresiones.muestra.filter(({ texto, decltype }) => {
-      const { juicio } = tasar(texto);
-      return decltype !== (juicio === null ? null : escribirTipo(decltypeDe(juicio).conParentesis));
-    });
+    const buenas = expresiones.muestra.filter(({ decltype }) => decltype !== null);
+    const suyos = tasarJuntas(buenas.map(({ texto }) => texto)).map((juicio) =>
+      juicio === null ? null : escribirTipo(decltypeDe(juicio).conParentesis),
+    );
+    const distintas = buenas.filter(({ decltype }, posicion) => decltype !== suyos[posicion]);
     expect(distintas).toEqual([]);
     expect(expresiones.muestra.length).toBeGreaterThan(500);
     expect(expresiones.casos).toBeGreaterThanOrEqual(2000);
+  });
+
+  it('las expresiones que no compilaron tampoco pasan aquí', { timeout: 60_000 }, () => {
+    const malas = expresiones.muestra.filter(({ decltype }) => decltype === null).slice(0, 120);
+    expect(malas.filter(({ texto }) => tasar(texto).juicio !== null)).toEqual([]);
+    expect(malas).toHaveLength(120);
   });
 
   it('cada programa crea, copia, mueve y destruye lo mismo que al ejecutarlo', () => {

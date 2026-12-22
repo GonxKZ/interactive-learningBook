@@ -1,0 +1,2604 @@
+cpp: template <class T> struct V; V<V<int>> a;
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia declaracion
+      especificador nombre V struct «struct V»
+  sentencia declaracion
+    especificador nombre V<V<int>> «V<V<int>>»
+    declarador-completo
+      declarador nombre a «a»
+
+cpp: template <class T> struct V; template <class U = V<int>> void f(U);
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia declaracion
+      especificador nombre V struct «struct V»
+  sentencia plantilla
+    parametro-de-plantilla tipo U «class U = V<int>»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre U «U»
+            declarador hueco «»
+
+cpp: template <class T> struct V; extern V<int> *p; static_cast<V<int>>(*p); template <class U = V<int>, class W = V<V<int>>> void f(U);
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia declaracion
+      especificador nombre V struct «struct V»
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador nombre V<int> «V<int>»
+    declarador-completo
+      declarador puntero
+        declarador nombre p «p»
+  sentencia expresion
+    expresion molde static_cast
+      id-de-tipo
+        especificador nombre V<int> «V<int>»
+        declarador hueco «»
+      expresion unaria *
+        expresion nombre p «p»
+  sentencia plantilla
+    parametro-de-plantilla tipo U «class U = V<int>»
+    parametro-de-plantilla tipo W «class W = V<V<int>>»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre U «U»
+            declarador hueco «»
+
+cpp: template <class T> struct V; template <class U = V<V<int>>> void f(U);
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia declaracion
+      especificador nombre V struct «struct V»
+  sentencia plantilla
+    parametro-de-plantilla tipo U «class U = V<V<int>>»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre U «U»
+            declarador hueco «»
+
+cpp: template <class T> struct V; V<V <int> > a; V<int (*)(V<int>)> b;
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia declaracion
+      especificador nombre V struct «struct V»
+  sentencia declaracion
+    especificador nombre V<V <int> > «V<V <int> >»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador nombre V<int (*)(V<int>)> «V<int (*)(V<int>)>»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: template <int N> struct A; A<(3 > 2)> a; A<(8 >> 1)> b; A<3> c;
+  sentencia plantilla
+    parametro-de-plantilla valor N
+      parametro
+        especificador tipo int «int»
+        declarador nombre N «N»
+    sentencia declaracion
+      especificador nombre A struct «struct A»
+  sentencia declaracion
+    especificador nombre A<(3 > 2)> «A<(3 > 2)>»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador nombre A<(8 >> 1)> «A<(8 >> 1)>»
+    declarador-completo
+      declarador nombre b «b»
+  sentencia declaracion
+    especificador nombre A<3> «A<3>»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <int N = (1 > 0)> void f(); template <int N = 8> void g();
+  sentencia plantilla
+    parametro-de-plantilla valor N
+      parametro
+        especificador tipo int «int»
+        declarador nombre N «N»
+        expresion parentesis
+          expresion binaria >
+            expresion literal 1 entero «1»
+            expresion literal 0 entero «0»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+  sentencia plantilla
+    parametro-de-plantilla valor N
+      parametro
+        especificador tipo int «int»
+        declarador nombre N «N»
+        expresion literal 8 entero «8»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre g «g»
+
+cpp: extern int x; static_cast<int>(x) > 3; static_cast<int (*)[2]>(&x)[1];
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre x «x»
+  sentencia expresion
+    expresion binaria >
+      expresion molde static_cast
+        id-de-tipo
+          especificador tipo int «int»
+          declarador hueco «»
+        expresion nombre x «x»
+      expresion literal 3 entero «3»
+  sentencia expresion
+    expresion indice
+      expresion molde static_cast
+        id-de-tipo
+          especificador tipo int «int»
+          declarador array
+            declarador parentesis
+              declarador puntero
+                declarador hueco «»
+            expresion literal 2 entero «2»
+        expresion unaria &
+          expresion nombre x «x»
+      expresion literal 1 entero «1»
+
+cpp: extern int *p; dynamic_cast<int *>(p); reinterpret_cast<long>(p); const_cast<int *>(p);
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador puntero
+        declarador nombre p «p»
+  sentencia expresion
+    expresion molde dynamic_cast
+      id-de-tipo
+        especificador tipo int «int»
+        declarador puntero
+          declarador hueco «»
+      expresion nombre p «p»
+  sentencia expresion
+    expresion molde reinterpret_cast
+      id-de-tipo
+        especificador tipo long «long»
+        declarador hueco «»
+      expresion nombre p «p»
+  sentencia expresion
+    expresion molde const_cast
+      id-de-tipo
+        especificador tipo int «int»
+        declarador puntero
+          declarador hueco «»
+      expresion nombre p «p»
+
+cpp: extern int a, b; a < b; a > b; a >> b; (a < b) > a;
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre a «a»
+    declarador-completo
+      declarador nombre b «b»
+  sentencia expresion
+    expresion binaria <
+      expresion nombre a «a»
+      expresion nombre b «b»
+  sentencia expresion
+    expresion binaria >
+      expresion nombre a «a»
+      expresion nombre b «b»
+  sentencia expresion
+    expresion binaria >>
+      expresion nombre a «a»
+      expresion nombre b «b»
+  sentencia expresion
+    expresion binaria >
+      expresion parentesis
+        expresion binaria <
+          expresion nombre a «a»
+          expresion nombre b «b»
+      expresion nombre a «a»
+
+cpp: std::vector<std::vector<int>> v; std :: vector < int > w;
+  ERROR en 33-36 «std»: `std :: vector` no está declarado. Se lee como una plantilla porque detrás de los `<…>` viene un nombre.
+  sentencia declaracion
+    especificador nombre std::vector<std::vector<int>> «std::vector<std::vector<int>>»
+    declarador-completo
+      declarador nombre v «v»
+
+cpp: ::std::string s; extern int n; ::n;
+  sentencia declaracion
+    especificador nombre ::std::string «::std::string»
+    declarador-completo
+      declarador nombre s «s»
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre n «n»
+  sentencia expresion
+    expresion nombre ::n «::n»
+
+cpp: template <class T> void f(typename T::template X<int> a, typename  T::Y b);
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre T::X<int> dependiente «typename T::template X<int>»
+            declarador nombre a «a»
+          parametro
+            especificador nombre T::Y dependiente «typename  T::Y»
+            declarador nombre b «b»
+
+cpp: extern int n; sizeof(int); sizeof(n); sizeof n; sizeof(int *); alignof(long); noexcept(n); noexcept(int());
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre n «n»
+  sentencia expresion
+    expresion de-tipo sizeof
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+  sentencia expresion
+    expresion unaria sizeof
+      expresion parentesis
+        expresion nombre n «n»
+  sentencia expresion
+    expresion unaria sizeof
+      expresion nombre n «n»
+  sentencia expresion
+    expresion de-tipo sizeof
+      id-de-tipo
+        especificador tipo int «int»
+        declarador puntero
+          declarador hueco «»
+  sentencia expresion
+    expresion de-tipo alignof
+      id-de-tipo
+        especificador tipo long «long»
+        declarador hueco «»
+  sentencia expresion
+    expresion unaria noexcept
+      expresion parentesis
+        expresion nombre n «n»
+  sentencia expresion
+    expresion unaria noexcept
+      expresion parentesis
+        expresion construccion
+          id-de-tipo
+            especificador tipo int «int»
+            declarador hueco «»
+
+cpp: extern int n; (int)n; (int)-n; (int)(n); (n); (n)-n; (int *)&n; (long)~n;
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre n «n»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion unaria -
+        expresion nombre n «n»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion parentesis
+        expresion nombre n «n»
+  sentencia expresion
+    expresion parentesis
+      expresion nombre n «n»
+  sentencia expresion
+    expresion binaria -
+      expresion parentesis
+        expresion nombre n «n»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo int «int»
+        declarador puntero
+          declarador hueco «»
+      expresion unaria &
+        expresion nombre n «n»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo long «long»
+        declarador hueco «»
+      expresion unaria ~
+        expresion nombre n «n»
+
+cpp: extern int n; (n)+n; int(n + 1); int{}; int{n}; double(3);
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre n «n»
+  sentencia expresion
+    expresion binaria +
+      expresion parentesis
+        expresion nombre n «n»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion construccion
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion binaria +
+        expresion nombre n «n»
+        expresion literal 1 entero «1»
+  sentencia expresion
+    expresion construccion llaves
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+  sentencia expresion
+    expresion construccion llaves
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion construccion
+      id-de-tipo
+        especificador tipo double «double»
+        declarador hueco «»
+      expresion literal 3 entero «3»
+
+cpp: template <class... Ts> void f(Ts... ts) noexcept(sizeof...(Ts) == 2);
+  sentencia plantilla
+    parametro-de-plantilla tipo Ts paquete «class... Ts»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre Ts «Ts»
+            declarador nombre ts paquete «... ts»
+
+cpp: template <class... Ts> void f(int n = sizeof...(ts));
+  ERROR en 48-50 «ts»: `sizeof...` cuenta lo que hay en un paquete, y esto no lo es.
+
+cpp: struct T; extern T *x; T *y; T &z(); T (*w)(); T(k)();
+  sentencia declaracion
+    especificador nombre T struct «struct T»
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador nombre T «T»
+    declarador-completo
+      declarador puntero
+        declarador nombre x «x»
+  sentencia declaracion
+    especificador nombre T «T»
+    declarador-completo
+      declarador puntero
+        declarador nombre y «y»
+  sentencia declaracion
+    especificador nombre T «T»
+    declarador-completo
+      declarador referencia lvalue
+        declarador funcion
+          declarador nombre z «z»
+  sentencia declaracion
+    especificador nombre T «T»
+    declarador-completo
+      declarador funcion
+        declarador parentesis
+          declarador puntero
+            declarador nombre w «w»
+  sentencia declaracion
+    especificador nombre T «T»
+    declarador-completo
+      declarador funcion
+        declarador parentesis
+          declarador nombre k «k»
+
+cpp: int T, x; T * x; T & x; T && x; T(x); T[x];
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre T «T»
+    declarador-completo
+      declarador nombre x «x»
+  sentencia expresion
+    expresion binaria *
+      expresion nombre T «T»
+      expresion nombre x «x»
+  sentencia expresion
+    expresion binaria &
+      expresion nombre T «T»
+      expresion nombre x «x»
+  sentencia expresion
+    expresion binaria &&
+      expresion nombre T «T»
+      expresion nombre x «x»
+  sentencia expresion
+    expresion llamada
+      expresion nombre T «T»
+      expresion nombre x «x»
+  sentencia expresion
+    expresion indice
+      expresion nombre T «T»
+      expresion nombre x «x»
+
+cpp: S * p; S & r; S && t; S * p + 1; S p;
+  ERROR en 0-1 «S»: `S` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, `struct S;`).
+  ERROR en 7-8 «S»: `S` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, `struct S;`).
+  ERROR en 14-15 «S»: `S` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, `struct S;`).
+  ERROR en 33-34 «S»: `S` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, `struct S;`).
+  sentencia declaracion
+    especificador nombre S «S»
+    declarador-completo
+      declarador puntero
+        declarador nombre p «p»
+  sentencia declaracion
+    especificador nombre S «S»
+    declarador-completo
+      declarador referencia lvalue
+        declarador nombre r «r»
+  sentencia declaracion
+    especificador nombre S «S»
+    declarador-completo
+      declarador referencia rvalue
+        declarador nombre t «t»
+  sentencia expresion
+    expresion binaria +
+      expresion binaria *
+        expresion nombre S «S»
+        expresion nombre p «p»
+      expresion literal 1 entero «1»
+  sentencia declaracion
+    especificador nombre S «S»
+    declarador-completo
+      declarador nombre p «p»
+
+cpp: int x(int()); int y(int (*)()); int z(int (a)); int w((3));
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre x «x»
+        parametro
+          especificador tipo int «int»
+          declarador funcion
+            declarador hueco «»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre y «y»
+        parametro
+          especificador tipo int «int»
+          declarador funcion
+            declarador parentesis
+              declarador puntero
+                declarador hueco «»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre z «z»
+        parametro
+          especificador tipo int «int»
+          declarador parentesis
+            declarador nombre a «a»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre w «w»
+      inicializador parentesis
+        expresion parentesis
+          expresion literal 3 entero «3»
+
+cpp: struct S { int a; struct D { int b; } d; }; S::D e; struct S f;
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre a «a»
+      sentencia declaracion
+        especificador nombre D struct
+          sentencia declaracion
+            especificador tipo int «int»
+            declarador-completo
+              declarador nombre b «b»
+        declarador-completo
+          declarador nombre d «d»
+  sentencia declaracion
+    especificador nombre S::D «S::D»
+    declarador-completo
+      declarador nombre e «e»
+  sentencia declaracion
+    especificador nombre S struct «struct S»
+    declarador-completo
+      declarador nombre f «f»
+
+cpp: struct S final { }; struct D final : S { }; struct final { }; struct E : public S { int n; };
+  sentencia declaracion
+    especificador nombre S struct «struct S final { }»
+  sentencia declaracion
+    especificador nombre D struct bases=S «struct D final : S { }»
+  sentencia declaracion
+    especificador nombre final struct «struct final { }»
+  sentencia declaracion
+    especificador nombre E struct bases=S
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+
+cpp: struct { int n; } a; union { int i; float f; } u; class C { public: int n; private: C(); };
+  sentencia declaracion
+    especificador nombre struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador nombre union
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre i «i»
+      sentencia declaracion
+        especificador tipo float «float»
+        declarador-completo
+          declarador nombre f «f»
+    declarador-completo
+      declarador nombre u «u»
+  sentencia declaracion
+    especificador nombre C class
+      sentencia etiqueta public «public:»
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+      sentencia etiqueta private «private:»
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre C «C»
+
+cpp: enum E { a, b = 3, c, }; enum class F : long { d }; enum struct G; enum : int { e }; E x; F y;
+  sentencia declaracion
+    especificador nombre E enum
+      enumerador a «a»
+      enumerador b
+        expresion literal 3 entero «3»
+      enumerador c «c»
+  sentencia declaracion
+    especificador nombre F enum conAmbito
+      enumerador d «d»
+  sentencia declaracion
+    especificador nombre G enum conAmbito «enum struct G»
+  sentencia declaracion
+    especificador nombre enum
+      enumerador e «e»
+  sentencia declaracion
+    especificador nombre E «E»
+    declarador-completo
+      declarador nombre x «x»
+  sentencia declaracion
+    especificador nombre F «F»
+    declarador-completo
+      declarador nombre y «y»
+
+cpp: struct S { S(); S(int) : S() { } explicit S(long); ~S(); operator int() const; S &operator=(const S &); };
+  ERROR en 57-65 «operator»: Las funciones de conversión, como `operator int()`, no se analizan aquí.
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre S «S»
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre S «S»
+            parametro
+              especificador tipo int «int»
+              declarador hueco «»
+          definicion cuerpo «: S() { }»
+      sentencia declaracion
+        especificador suelto explicit «explicit»
+        declarador-completo
+          declarador funcion
+            declarador nombre S «S»
+            parametro
+              especificador tipo long «long»
+              declarador hueco «»
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre ~S «~S»
+      sentencia declaracion
+        especificador nombre S «S»
+        declarador-completo
+          declarador referencia lvalue
+            declarador funcion
+              declarador nombre operator= «operator=»
+              parametro
+                especificador calificador const «const»
+                especificador nombre S «S»
+                declarador referencia lvalue
+                  declarador hueco «»
+
+cpp: struct S { S(); }; S::S() { } struct Q { ~Q(); }; Q::~Q() { } int S::*p;
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre S «S»
+  sentencia declaracion
+    declarador-completo
+      declarador funcion
+        declarador nombre S::S «S::S»
+      definicion cuerpo «{ }»
+  sentencia declaracion
+    especificador nombre Q struct
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre ~Q «~Q»
+  sentencia declaracion
+    declarador-completo
+      declarador funcion
+        declarador nombre Q::~Q «Q::~Q»
+      definicion cuerpo «{ }»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador miembro S
+        declarador nombre p «p»
+
+cpp: struct S { friend void f(S); friend struct Q; static int n; int m = 3; int k{4}; int b : 3; };
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador suelto friend «friend»
+        especificador tipo void «void»
+        declarador-completo
+          declarador funcion
+            declarador nombre f «f»
+            parametro
+              especificador nombre S «S»
+              declarador hueco «»
+      sentencia declaracion
+        especificador suelto friend «friend»
+        especificador nombre Q struct «struct Q»
+      sentencia declaracion
+        especificador almacenamiento static «static»
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre m «m»
+          inicializador igual
+            expresion literal 3 entero «3»
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre k «k»
+          inicializador llaves
+            expresion llaves
+              expresion literal 4 entero «4»
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre b «b»
+          expresion literal 3 entero «3»
+
+cpp: struct S { void f(this S &self); void g(this S self, int); void h(int) const & noexcept; void i() &&; };
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador tipo void «void»
+        declarador-completo
+          declarador funcion
+            declarador nombre f «f»
+            parametro esObjeto
+              especificador nombre S «S»
+              declarador referencia lvalue
+                declarador nombre self «self»
+      sentencia declaracion
+        especificador tipo void «void»
+        declarador-completo
+          declarador funcion
+            declarador nombre g «g»
+            parametro esObjeto
+              especificador nombre S «S»
+              declarador nombre self «self»
+            parametro
+              especificador tipo int «int»
+              declarador hueco «»
+      sentencia declaracion
+        especificador tipo void «void»
+        declarador-completo
+          declarador funcion calificadores=const lvalue
+            declarador nombre h «h»
+            parametro
+              especificador tipo int «int»
+              declarador hueco «»
+      sentencia declaracion
+        especificador tipo void «void»
+        declarador-completo
+          declarador funcion rvalue
+            declarador nombre i «i»
+
+cpp: struct S { virtual void f() = 0; S() = default; S(S &&) = delete; int n = 0; void g() final; };
+  ERROR en 86-91 «final»: `override` y `final` no se analizan aquí: hablan de la herencia, y el tipo es el mismo.
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador suelto virtual «virtual»
+        especificador tipo void «void»
+        declarador-completo
+          declarador funcion
+            declarador nombre f «f»
+          definicion pura «= 0»
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre S «S»
+          definicion default «= default»
+      sentencia declaracion
+        declarador-completo
+          declarador funcion
+            declarador nombre S «S»
+            parametro
+              especificador nombre S «S»
+              declarador referencia rvalue
+                declarador hueco «»
+          definicion delete «= delete»
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+          inicializador igual
+            expresion literal 0 entero «0»
+
+cpp: template <class T> concept C = sizeof(T) == 4 && true; template <C T> void f(T); void g(C auto x);
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia concepto
+      declarador nombre C «C»
+      expresion binaria &&
+        expresion binaria ==
+          expresion de-tipo sizeof
+            id-de-tipo
+              especificador nombre T «T»
+              declarador hueco «»
+          expresion literal 4 entero «4»
+        expresion literal true booleano «true»
+  sentencia plantilla
+    parametro-de-plantilla tipo T C «C T»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre T «T»
+            declarador hueco «»
+  sentencia declaracion
+    especificador tipo void «void»
+    declarador-completo
+      declarador funcion
+        declarador nombre g «g»
+        parametro
+          especificador marcador auto C «C auto»
+          declarador nombre x «x»
+
+cpp: template <class T> concept C = true; C auto x = 3; C decltype(auto) y = 3; template <C... Ts> void h(Ts...);
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia concepto
+      declarador nombre C «C»
+      expresion literal true booleano «true»
+  sentencia declaracion
+    especificador marcador auto C «C auto»
+    declarador-completo
+      declarador nombre x «x»
+      inicializador igual
+        expresion literal 3 entero «3»
+  sentencia declaracion
+    especificador marcador decltype(auto) C «C decltype(auto)»
+    declarador-completo
+      declarador nombre y «y»
+      inicializador igual
+        expresion literal 3 entero «3»
+  sentencia plantilla
+    parametro-de-plantilla tipo Ts paquete C «C... Ts»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre h «h»
+          parametro
+            especificador nombre Ts «Ts»
+            declarador hueco paquete «...»
+
+cpp: template <class T> requires (sizeof(T) > 2) void f(T); template <class T> void g(T) requires (sizeof(T) > 2);
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    expresion parentesis
+      expresion binaria >
+        expresion de-tipo sizeof
+          id-de-tipo
+            especificador nombre T «T»
+            declarador hueco «»
+        expresion literal 2 entero «2»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre T «T»
+            declarador hueco «»
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia declaracion
+      especificador tipo void «void»
+      declarador-completo
+        declarador funcion
+          declarador nombre g «g»
+          parametro
+            especificador nombre T «T»
+            declarador hueco «»
+        expresion parentesis
+          expresion binaria >
+            expresion de-tipo sizeof
+              id-de-tipo
+                especificador nombre T «T»
+                declarador hueco «»
+            expresion literal 2 entero «2»
+
+cpp: template <class T, int N, class... Ts> T f(T (&a)[N], Ts &&...ts); template <> void g<int>(int);
+  ERROR en 77-78 «>»: Las especializaciones explícitas, con `template <>`, no se analizan aquí.
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    parametro-de-plantilla valor N
+      parametro
+        especificador tipo int «int»
+        declarador nombre N «N»
+    parametro-de-plantilla tipo Ts paquete «class... Ts»
+    sentencia declaracion
+      especificador nombre T «T»
+      declarador-completo
+        declarador funcion
+          declarador nombre f «f»
+          parametro
+            especificador nombre T «T»
+            declarador array
+              declarador parentesis
+                declarador referencia lvalue
+                  declarador nombre a «a»
+              expresion nombre N «N»
+          parametro
+            especificador nombre Ts «Ts»
+            declarador referencia rvalue
+              declarador nombre ts paquete «...ts»
+
+cpp: template <class T> using P = T *; P<int> p; using F = int (*)(double); using A = int[3]; using namespace std;
+  sentencia plantilla
+    parametro-de-plantilla tipo T «class T»
+    sentencia alias
+      declarador nombre P «P»
+      id-de-tipo
+        especificador nombre T «T»
+        declarador puntero
+          declarador hueco «»
+  sentencia declaracion
+    especificador nombre P<int> «P<int>»
+    declarador-completo
+      declarador nombre p «p»
+  sentencia alias
+    declarador nombre F «F»
+    id-de-tipo
+      especificador tipo int «int»
+      declarador funcion
+        declarador parentesis
+          declarador puntero
+            declarador hueco «»
+        parametro
+          especificador tipo double «double»
+          declarador hueco «»
+  sentencia alias
+    declarador nombre A «A»
+    id-de-tipo
+      especificador tipo int «int»
+      declarador array
+        declarador hueco «»
+        expresion literal 3 entero «3»
+  sentencia etiqueta using namespace «using namespace std;»
+
+cpp: auto f(int) -> int (*)[3]; auto g() -> auto; auto (*h)() -> int; int (*i[2])(int, ...); int j(...);
+  sentencia declaracion
+    especificador marcador auto «auto»
+    declarador-completo
+      declarador funcion
+        declarador nombre f «f»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+        id-de-tipo
+          especificador tipo int «int»
+          declarador array
+            declarador parentesis
+              declarador puntero
+                declarador hueco «»
+            expresion literal 3 entero «3»
+  sentencia declaracion
+    especificador marcador auto «auto»
+    declarador-completo
+      declarador funcion
+        declarador nombre g «g»
+        id-de-tipo
+          especificador marcador auto «auto»
+          declarador hueco «»
+  sentencia declaracion
+    especificador marcador auto «auto»
+    declarador-completo
+      declarador funcion
+        declarador parentesis
+          declarador puntero
+            declarador nombre h «h»
+        id-de-tipo
+          especificador tipo int «int»
+          declarador hueco «»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion variadica
+        declarador parentesis
+          declarador puntero
+            declarador array
+              declarador nombre i «i»
+              expresion literal 2 entero «2»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion variadica
+        declarador nombre j «j»
+
+cpp: int f(int = 3, int b = 4, int = {}); void g(int, int n[3], const int); int k(void);
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre f «f»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+          expresion literal 3 entero «3»
+        parametro
+          especificador tipo int «int»
+          declarador nombre b «b»
+          expresion literal 4 entero «4»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+          expresion llaves «{}»
+  sentencia declaracion
+    especificador tipo void «void»
+    declarador-completo
+      declarador funcion
+        declarador nombre g «g»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+        parametro
+          especificador tipo int «int»
+          declarador array
+            declarador nombre n «n»
+            expresion literal 3 entero «3»
+        parametro
+          especificador calificador const «const»
+          especificador tipo int «int»
+          declarador hueco «»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion conVoid
+        declarador nombre k «k»
+
+cpp: decltype(auto) a = 1; decltype(a) b; decltype((a)) c; decltype(a + 1) d; auto [e, h] = b;
+  ERROR en 78-79 «[»: Los enlaces estructurados, como `auto [a, b] = …;`, no se analizan aquí.
+  sentencia declaracion
+    especificador marcador decltype(auto) «decltype(auto)»
+    declarador-completo
+      declarador nombre a «a»
+      inicializador igual
+        expresion literal 1 entero «1»
+  sentencia declaracion
+    especificador decltype decltype
+      expresion nombre a «a»
+    declarador-completo
+      declarador nombre b «b»
+  sentencia declaracion
+    especificador decltype decltype
+      expresion parentesis
+        expresion nombre a «a»
+    declarador-completo
+      declarador nombre c «c»
+  sentencia declaracion
+    especificador decltype decltype
+      expresion binaria +
+        expresion nombre a «a»
+        expresion literal 1 entero «1»
+    declarador-completo
+      declarador nombre d «d»
+
+cpp: int a = 1, b(2), c{3}, d[2] = {1, 2}, e[] = {1, {2}}; int f = {};
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre a «a»
+      inicializador igual
+        expresion literal 1 entero «1»
+    declarador-completo
+      declarador nombre b «b»
+      inicializador parentesis
+        expresion literal 2 entero «2»
+    declarador-completo
+      declarador nombre c «c»
+      inicializador llaves
+        expresion llaves
+          expresion literal 3 entero «3»
+    declarador-completo
+      declarador array
+        declarador nombre d «d»
+        expresion literal 2 entero «2»
+      inicializador igual
+        expresion llaves
+          expresion literal 1 entero «1»
+          expresion literal 2 entero «2»
+    declarador-completo
+      declarador array
+        declarador nombre e «e»
+      inicializador igual
+        expresion llaves
+          expresion literal 1 entero «1»
+          expresion llaves
+            expresion literal 2 entero «2»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre f «f»
+      inicializador igual
+        expresion llaves «{}»
+
+cpp: alignas(8) int a; alignas(double) int b; [[maybe_unused]] int c; [[nodiscard]] int d(); int e [[maybe_unused]];
+  sentencia declaracion
+    especificador atributo alignas(8) «alignas(8)»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador atributo alignas(double) «alignas(double)»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+  sentencia declaracion
+    especificador atributo [[maybe_unused]] «[[maybe_unused]]»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+  sentencia declaracion
+    especificador atributo [[nodiscard]] «[[nodiscard]]»
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre d «d»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre e «e»
+
+cpp: extern "C" int f(int); extern "C" { int g(); int h(); } unsigned long long int n; long double x;
+  ERROR en 34-35 «{»: Un bloque `extern "C" { … }` no se analiza aquí. Escríbelo delante de cada declaración.
+  sentencia declaracion
+    especificador almacenamiento extern "C" «extern "C"»
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre f «f»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+  sentencia declaracion
+    especificador tipo unsigned «unsigned»
+    especificador tipo long «long»
+    especificador tipo long «long»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre n «n»
+  sentencia declaracion
+    especificador tipo long «long»
+    especificador tipo double «double»
+    declarador-completo
+      declarador nombre x «x»
+
+cpp: const volatile int *const *volatile p; int *const (*q)[2]; int const c = 1, *const d = 0;
+  sentencia declaracion
+    especificador calificador const «const»
+    especificador calificador volatile «volatile»
+    especificador tipo int «int»
+    declarador-completo
+      declarador puntero calificadores=const
+        declarador puntero calificadores=volatile
+          declarador nombre p «p»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador puntero calificadores=const
+        declarador array
+          declarador parentesis
+            declarador puntero
+              declarador nombre q «q»
+          expresion literal 2 entero «2»
+  sentencia declaracion
+    especificador tipo int «int»
+    especificador calificador const «const»
+    declarador-completo
+      declarador nombre c «c»
+      inicializador igual
+        expresion literal 1 entero «1»
+    declarador-completo
+      declarador puntero calificadores=const
+        declarador nombre d «d»
+      inicializador igual
+        expresion literal 0 entero «0»
+
+cpp: extern int a, b; a = b = 1; a += b; a ? b : a; a ? b : b ? a : b; a, b; -a + b * 2 - 1; !a && b || ~b;
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre a «a»
+    declarador-completo
+      declarador nombre b «b»
+  sentencia expresion
+    expresion binaria =
+      expresion nombre a «a»
+      expresion binaria =
+        expresion nombre b «b»
+        expresion literal 1 entero «1»
+  sentencia expresion
+    expresion binaria +=
+      expresion nombre a «a»
+      expresion nombre b «b»
+  sentencia expresion
+    expresion condicional
+      expresion nombre a «a»
+      expresion nombre b «b»
+      expresion nombre a «a»
+  sentencia expresion
+    expresion condicional
+      expresion nombre a «a»
+      expresion nombre b «b»
+      expresion condicional
+        expresion nombre b «b»
+        expresion nombre a «a»
+        expresion nombre b «b»
+  sentencia expresion
+    expresion binaria ,
+      expresion nombre a «a»
+      expresion nombre b «b»
+  sentencia expresion
+    expresion binaria -
+      expresion binaria +
+        expresion unaria -
+          expresion nombre a «a»
+        expresion binaria *
+          expresion nombre b «b»
+          expresion literal 2 entero «2»
+      expresion literal 1 entero «1»
+  sentencia expresion
+    expresion binaria ||
+      expresion binaria &&
+        expresion unaria !
+          expresion nombre a «a»
+        expresion nombre b «b»
+      expresion unaria ~
+        expresion nombre b «b»
+
+cpp: extern int *p; *p++; ++*p; &*p; p[1]; p[1][2]; *p = 3; (*p)++; p--; 1[p];
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador puntero
+        declarador nombre p «p»
+  sentencia expresion
+    expresion unaria *
+      expresion sufija ++
+        expresion nombre p «p»
+  sentencia expresion
+    expresion unaria ++
+      expresion unaria *
+        expresion nombre p «p»
+  sentencia expresion
+    expresion unaria &
+      expresion unaria *
+        expresion nombre p «p»
+  sentencia expresion
+    expresion indice
+      expresion nombre p «p»
+      expresion literal 1 entero «1»
+  sentencia expresion
+    expresion indice
+      expresion indice
+        expresion nombre p «p»
+        expresion literal 1 entero «1»
+      expresion literal 2 entero «2»
+  sentencia expresion
+    expresion binaria =
+      expresion unaria *
+        expresion nombre p «p»
+      expresion literal 3 entero «3»
+  sentencia expresion
+    expresion sufija ++
+      expresion parentesis
+        expresion unaria *
+          expresion nombre p «p»
+  sentencia expresion
+    expresion sufija --
+      expresion nombre p «p»
+  sentencia expresion
+    expresion indice
+      expresion literal 1 entero «1»
+      expresion nombre p «p»
+
+cpp: struct S { int n; int *m; void f(int); }; extern S s, *q; s.n; q->n; *s.m; s.f(1); q->f(s.n); (*q).n;
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador puntero
+            declarador nombre m «m»
+      sentencia declaracion
+        especificador tipo void «void»
+        declarador-completo
+          declarador funcion
+            declarador nombre f «f»
+            parametro
+              especificador tipo int «int»
+              declarador hueco «»
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador nombre S «S»
+    declarador-completo
+      declarador nombre s «s»
+    declarador-completo
+      declarador puntero
+        declarador nombre q «q»
+  sentencia expresion
+    expresion acceso . n
+      expresion nombre s «s»
+  sentencia expresion
+    expresion acceso -> n
+      expresion nombre q «q»
+  sentencia expresion
+    expresion unaria *
+      expresion acceso . m
+        expresion nombre s «s»
+  sentencia expresion
+    expresion llamada
+      expresion acceso . f
+        expresion nombre s «s»
+      expresion literal 1 entero «1»
+  sentencia expresion
+    expresion llamada
+      expresion acceso -> f
+        expresion nombre q «q»
+      expresion acceso . n
+        expresion nombre s «s»
+  sentencia expresion
+    expresion acceso . n
+      expresion parentesis
+        expresion unaria *
+          expresion nombre q «q»
+
+cpp: extern int (*f)(int, int); f(1, 2); f(1, 2)(3); (*f)(1, 2); f; f({}, {1, 2});
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador parentesis
+          declarador puntero
+            declarador nombre f «f»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+  sentencia expresion
+    expresion llamada
+      expresion nombre f «f»
+      expresion literal 1 entero «1»
+      expresion literal 2 entero «2»
+  sentencia expresion
+    expresion llamada
+      expresion llamada
+        expresion nombre f «f»
+        expresion literal 1 entero «1»
+        expresion literal 2 entero «2»
+      expresion literal 3 entero «3»
+  sentencia expresion
+    expresion llamada
+      expresion parentesis
+        expresion unaria *
+          expresion nombre f «f»
+      expresion literal 1 entero «1»
+      expresion literal 2 entero «2»
+  sentencia expresion
+    expresion nombre f «f»
+  sentencia expresion
+    expresion llamada
+      expresion nombre f «f»
+      expresion llaves «{}»
+      expresion llaves
+        expresion literal 1 entero «1»
+        expresion literal 2 entero «2»
+
+cpp: "a" "b"; L"x"; 'c'; 1.5f; 0x1F; 0x1.8p3; true; nullptr; 1'000; u8"ñ";
+  sentencia expresion
+    expresion literal "a" "b" cadena «"a" "b"»
+  sentencia expresion
+    expresion literal L"x" cadena «L"x"»
+  sentencia expresion
+    expresion literal 'c' caracter «'c'»
+  sentencia expresion
+    expresion literal 1.5f real «1.5f»
+  sentencia expresion
+    expresion literal 0x1F entero «0x1F»
+  sentencia expresion
+    expresion literal 0x1.8p3 real «0x1.8p3»
+  sentencia expresion
+    expresion literal true booleano «true»
+  sentencia expresion
+    expresion literal nullptr nulo «nullptr»
+  sentencia expresion
+    expresion literal 1'000 entero «1'000»
+  sentencia expresion
+    expresion literal u8"ñ" cadena «u8"ñ"»
+
+cpp: template <class... Ts> void f(Ts... ts) noexcept((ts && ...)); template <class... Ts> auto g(Ts... ts) -> decltype((ts + ...));
+  ERROR en 56-59 «...»: Las expresiones de pliegue, como `(ts + ...)`, no se analizan aquí.
+  ERROR en 121-124 «...»: Las expresiones de pliegue, como `(ts + ...)`, no se analizan aquí.
+
+cpp: ;
+
+cpp: ;;
+
+cpp: 
+
+cpp: int
+  ERROR en 3-3 «»: Aquí falta el nombre que se declara.
+
+cpp: int a
+  ERROR en 5-5 «»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+
+cpp: int a b;
+  ERROR en 6-7 «b»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+
+cpp: int a,;
+  ERROR en 6-7 «;»: Aquí falta el nombre que se declara.
+
+cpp: int ,a;
+  ERROR en 4-5 «,»: Aquí falta el nombre que se declara.
+
+cpp: int *;
+  ERROR en 5-6 «;»: Aquí falta el nombre que se declara: detrás de `*` va un nombre o un `(`.
+
+cpp: int (a;
+  ERROR en 6-7 «;»: Falta el `)` que cierra el `(` de la línea 1, columna 5.
+
+cpp: int a);
+  ERROR en 5-6 «)»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+
+cpp: int a[3;
+  ERROR en 7-8 «;»: Falta el `]` que cierra el `[` de la línea 1, columna 6.
+
+cpp: int a]3[;
+  ERROR en 5-6 «]»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+
+cpp: int (*a[3);
+  ERROR en 9-10 «)»: Falta el `]` que cierra el `[` de la línea 1, columna 8.
+
+cpp: int a = ;
+  ERROR en 8-9 «;»: Aquí va un valor, y `;` no puede empezar uno.
+
+cpp: int a = (1;
+  ERROR en 10-11 «;»: Falta el `)` que cierra el `(` de la línea 1, columna 9.
+
+cpp: int a = 1 +; int b;
+  ERROR en 11-12 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: int f(int; int b;
+  ERROR en 9-10 «;»: Falta el `)` que cierra el `(` de la línea 1, columna 6.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: int f(int,); int b;
+  ERROR en 10-11 «)»: Detrás de la última `,` falta un parámetro.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: int f(3a);
+  ERROR en 6-8 «3a»: `3a` no es un número: detrás de `3` no puede ir `a`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre f «f»
+      inicializador parentesis
+        expresion literal 3a entero «3a»
+
+cpp: int () ; int b;
+  sentencia expresion
+    expresion construccion
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: int []; int b;
+  ERROR en 4-5 «[»: Aquí falta el nombre que se declara. Los corchetes van detrás de él, como en `int a[3]`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: int (*)(int); int b;
+  ERROR en 6-7 «)»: Aquí falta el nombre que se declara: detrás de `*` va un nombre o un `(`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: int *(); int b;
+  ERROR en 6-7 «)»: Aquí falta el nombre que se declara: detrás de `(` va un nombre o un `(`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: int -a; int b;
+  ERROR en 4-5 «-»: Aquí falta el nombre que se declara.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: 3 = ; int b;
+  ERROR en 4-5 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: +; int b;
+  ERROR en 1-2 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+
+cpp: struct S { int a; ; int b }; int c;
+  ERROR en 26-27 «}»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre a «a»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: struct S { int a[; int b; }; int c;
+  ERROR en 17-18 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre b «b»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: struct S { 3; int b; }; int c;
+  ERROR en 11-12 «3»: Dentro de una clase solo van declaraciones.
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre b «b»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: struct S { int b;
+  ERROR en 17-17 «»: Falta el `}` que cierra el `{` de la línea 1, columna 10.
+
+cpp: struct { ; int c;
+  ERROR en 17-17 «»: Falta el `}` que cierra el `{` de la línea 1, columna 8.
+
+cpp: struct; int c;
+  ERROR en 6-7 «;»: Detrás de `struct` va el nombre de la clase o su definición entre llaves.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: enum { 3 }; int c;
+  ERROR en 7-8 «3»: Dentro de un `enum` van nombres separados por comas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: enum E { a b }; int c;
+  ERROR en 11-12 «b»: Falta el `}` que cierra el `{` de la línea 1, columna 8.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: enum E; int c;
+  sentencia declaracion
+    especificador nombre E enum «enum E»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: using A int; int c;
+  ERROR en 6-7 «A»: Detrás de `using` va un alias (`using X = tipo;`) o un nombre que ya existe, como `std::string`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: using = int; int c;
+  ERROR en 6-7 «=»: Detrás de `using` va un alias (`using X = tipo;`) o un nombre que ya existe, como `std::string`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: using A = ; int c;
+  ERROR en 10-11 «;»: Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: using 3 = int; int c;
+  ERROR en 6-7 «3»: Detrás de `using` va un alias (`using X = tipo;`) o un nombre que ya existe, como `std::string`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: using A = int int c;
+  ERROR en 18-19 «c»: Falta el `;` que termina el alias.
+
+cpp: typedef; int c;
+  ERROR en 7-8 «;»: Aquí falta el nombre que se declara.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <class T int c;
+  ERROR en 18-21 «int»: Falta el `>` que cierra el `<` de la línea 1, columna 10.
+
+cpp: template <T> void f(); int c;
+  ERROR en 10-11 «T»: Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <> int c;
+  ERROR en 10-11 «>»: Las especializaciones explícitas, con `template <>`, no se analizan aquí.
+
+cpp: template class T; int c;
+  ERROR en 9-14 «class»: Detrás de `template` va la lista de parámetros entre `<` y `>`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <class T> ; int c;
+  ERROR en 19-20 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <class T, > void f(); int c;
+  ERROR en 19-20 «>»: Detrás de la última `,` falta un parámetro.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: concept C = true; int c;
+  ERROR en 0-7 «concept»: Un concepto lleva siempre su plantilla delante: `template <class T> concept …`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <class T> concept = true; int c;
+  ERROR en 27-28 «=»: Aquí va el nombre que se declara.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <class T> concept C; int c;
+  ERROR en 28-29 «;»: Falta el `=` del concepto: `concept Nombre = condición;`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: template <class T> concept 3 = true; int c;
+  ERROR en 27-28 «3»: Aquí va el nombre que se declara.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: return 3; int c;
+  ERROR en 0-6 «return»: `return` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: if (true) { } int c;
+  ERROR en 0-2 «if»: `if` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: static_assert(true); int c;
+  ERROR en 0-13 «static_assert»: Las comprobaciones con `static_assert` no se analizan aquí: el laboratorio lee declaraciones.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: delete p; int c;
+  ERROR en 0-6 «delete»: `delete` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: co_await 3; int c;
+  ERROR en 0-8 «co_await»: `co_await` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: co_yield 3; int c;
+  ERROR en 0-8 «co_yield»: `co_yield` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: new int; int c;
+  ERROR en 0-3 «new»: `new` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: goto a; int c;
+  ERROR en 0-4 «goto»: `goto` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: public: int c;
+  sentencia etiqueta public «public:»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int a { 1; int c;
+  ERROR en 9-10 «;»: Falta el `}` que cierra el `{` de la línea 1, columna 7.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int a(1; int c;
+  ERROR en 7-8 «;»: Falta el `)` que cierra el `(` de la línea 1, columna 6.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int a[2] = {1, 2; int c;
+  ERROR en 16-17 «;»: Falta el `}` que cierra el `{` de la línea 1, columna 12.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: (int) ; int c;
+  ERROR en 4-5 «)»: Aquí va un valor, y lo que hay es un tipo: le falta detrás un `(` o una `{`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: (3; int c;
+  ERROR en 2-3 «;»: Falta el `)` que cierra el `(` de la línea 1, columna 1.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: 3); int c;
+  ERROR en 1-2 «)»: Falta el `;` que termina la sentencia.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: sizeof; int c;
+  ERROR en 6-7 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: sizeof(); int c;
+  ERROR en 7-8 «)»: Aquí va un valor, y `)` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: sizeof(int; int c;
+  ERROR en 10-11 «;»: Falta el `)` que cierra el `(` de la línea 1, columna 7.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: sizeof...(int); int c;
+  ERROR en 10-13 «int»: `sizeof...` cuenta lo que hay en un paquete, y esto no lo es.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: static_cast<int; int c;
+  ERROR en 15-16 «;»: Falta el `>` que cierra el `<` de la línea 1, columna 12.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: static_cast<int>; int c;
+  ERROR en 16-17 «;»: Detrás de `static_cast<…>` va el valor entre paréntesis.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: static_cast int(3); int c;
+  ERROR en 12-15 «int»: Detrás de `static_cast` va el tipo entre `<` y `>`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int a ? 1 : 2; int c;
+  ERROR en 6-7 «?»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: 1 ? 2; int c;
+  ERROR en 5-6 «;»: Falta el `:` del operador `?:`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: 1 ? : 2; int c;
+  ERROR en 4-5 «:»: Aquí va un valor, y `:` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: f(; int c;
+  ERROR en 2-3 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: f(1,; int c;
+  ERROR en 4-5 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: f(1 2); int c;
+  ERROR en 4-5 «2»: Falta el `)` que cierra el `(` de la línea 1, columna 2.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: 1 2; int c;
+  ERROR en 2-3 «2»: Falta el `;` que termina la sentencia.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: "a" 1; int c;
+  ERROR en 4-5 «1»: Falta el `;` que termina la sentencia.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: x.; int c;
+  ERROR en 2-3 «;»: Detrás de `.` va el nombre de un miembro.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: x.3; int c;
+  ERROR en 1-3 «.3»: Falta el `;` que termina la sentencia.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: x->; int c;
+  ERROR en 3-4 «;»: Detrás de `->` va el nombre de un miembro.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: x[; int c;
+  ERROR en 2-3 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: x[]; int c;
+  ERROR en 2-3 «]»: Aquí va un valor, y `]` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: alignas int a; int c;
+  ERROR en 8-11 «int»: Detrás de `alignas` va la alineación entre paréntesis.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: alignas(; int c;
+  ERROR en 16-16 «»: Falta el `)` que cierra el `(` de la línea 1, columna 8.
+
+cpp: [[a int b; int c;
+  ERROR en 17-17 «»: Falta el `]` que cierra el `[` de la línea 1, columna 2.
+
+cpp: extern "C" 3; int c;
+  ERROR en 11-12 «3»: Aquí falta el nombre que se declara.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: extern "C" { int a; 
+  ERROR en 11-12 «{»: Un bloque `extern "C" { … }` no se analiza aquí. Escríbelo delante de cada declaración.
+
+cpp: decltype int a; int c;
+  ERROR en 9-12 «int»: Detrás de `decltype` va una expresión entre paréntesis.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: decltype(3 a; int c;
+  ERROR en 11-12 «a»: Falta el `)` que cierra el `(` de la línea 1, columna 9.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: operator+; int c;
+  ERROR en 0-8 «operator»: Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int operator; int c;
+  ERROR en 12-13 «;»: Detrás de `operator` va el operador.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: ~S(); int c;
+  sentencia expresion
+    expresion unaria ~
+      expresion llamada
+        expresion nombre S «S»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: S::; int c;
+  ERROR en 1-3 «::»: Falta el `;` que termina la sentencia.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int S::; int c;
+  ERROR en 5-7 «::»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int S::*; int c;
+  ERROR en 8-9 «;»: Aquí falta el nombre que se declara: detrás de `*` va un nombre o un `(`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int (S::*)(); int c;
+  ERROR en 9-10 «)»: Aquí falta el nombre que se declara: detrás de `*` va un nombre o un `(`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: auto f() -> ; int c;
+  ERROR en 12-13 «;»: Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: auto f() -> 3; int c;
+  ERROR en 12-13 «3»: Aquí tiene que empezar un tipo, como `int` o el nombre de una clase.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int f() noexcept(; int c;
+  ERROR en 17-18 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int f() const const; int c;
+  ERROR en 14-19 «const»: `const` ya está escrito en esta misma capa: en C++ cada calificador va una vez como mucho.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int f() requires; int c;
+  ERROR en 16-17 «;»: Aquí va un valor, y `;` no puede empezar uno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: this; int c;
+  sentencia expresion
+    expresion nombre this «this»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int f(this S a, this S b); int c;
+  ERROR en 11-12 «S»: `S` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, `struct S;`).
+  ERROR en 21-22 «S»: `S` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, `struct S;`).
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre f «f»
+        parametro esObjeto
+          especificador nombre S «S»
+          declarador nombre a «a»
+        parametro esObjeto
+          especificador nombre S «S»
+          declarador nombre b «b»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: int f(int... a, int b); int c;
+  ERROR en 9-12 «...»: Aquí `...` reparte un paquete de la plantilla, y este tipo no nombra ninguno.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: } int c;
+  ERROR en 0-1 «}»: `}` no cierra nada: no hay ningún `{` abierto.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: { int a; } int c;
+  ERROR en 0-1 «{»: Un bloque entre llaves no se analiza aquí: el laboratorio lee declaraciones sueltas.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+cpp: # int c;
+  ERROR en 0-8 «# int c;»: Las líneas que empiezan por «#» son del preprocesador, que actúa antes que el compilador: aquí no se leen.
+
+cpp: int a@; int c;
+  ERROR en 5-6 «@»: El carácter «@» no forma parte de C ni de C++.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int *restrict p; int f(int a[static 3], int b[const *], int c[restrict]); int g(int n, int a[n]);
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador puntero calificadores=restrict
+        declarador nombre p «p»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre f «f»
+        parametro
+          especificador tipo int «int»
+          declarador array estatico
+            declarador nombre a «a»
+            expresion literal 3 entero «3»
+        parametro
+          especificador tipo int «int»
+          declarador array calificadores=const variable
+            declarador nombre b «b»
+        parametro
+          especificador tipo int «int»
+          declarador array calificadores=restrict
+            declarador nombre c «c»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre g «g»
+        parametro
+          especificador tipo int «int»
+          declarador nombre n «n»
+        parametro
+          especificador tipo int «int»
+          declarador array
+            declarador nombre a «a»
+            expresion nombre n «n»
+
+c: struct S { int n; struct S *s; }; struct S a; struct Q *q; enum E { x, y = 2 } e; enum E z; S b;
+  ERROR en 92-93 «S»: `S` a secas no es un tipo. En C se escribe `struct S`, o se le da nombre antes con `typedef struct S S;`.
+  sentencia declaracion
+    especificador nombre S struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+      sentencia declaracion
+        especificador nombre S struct «struct S»
+        declarador-completo
+          declarador puntero
+            declarador nombre s «s»
+  sentencia declaracion
+    especificador nombre S struct «struct S»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador nombre Q struct «struct Q»
+    declarador-completo
+      declarador puntero
+        declarador nombre q «q»
+  sentencia declaracion
+    especificador nombre E enum
+      enumerador x «x»
+      enumerador y
+        expresion literal 2 entero «2»
+    declarador-completo
+      declarador nombre e «e»
+  sentencia declaracion
+    especificador nombre E enum «enum E»
+    declarador-completo
+      declarador nombre z «z»
+  sentencia declaracion
+    especificador nombre S «S»
+    declarador-completo
+      declarador nombre b «b»
+
+c: typedef struct { int n; } P; P a, *b; typedef int T; T * c; T (d); T(e);
+  sentencia declaracion
+    especificador suelto typedef «typedef»
+    especificador nombre struct
+      sentencia declaracion
+        especificador tipo int «int»
+        declarador-completo
+          declarador nombre n «n»
+    declarador-completo
+      declarador nombre P «P»
+  sentencia declaracion
+    especificador nombre P «P»
+    declarador-completo
+      declarador nombre a «a»
+    declarador-completo
+      declarador puntero
+        declarador nombre b «b»
+  sentencia declaracion
+    especificador suelto typedef «typedef»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre T «T»
+  sentencia declaracion
+    especificador nombre T «T»
+    declarador-completo
+      declarador puntero
+        declarador nombre c «c»
+  sentencia declaracion
+    especificador nombre T «T»
+    declarador-completo
+      declarador parentesis
+        declarador nombre d «d»
+  sentencia declaracion
+    especificador nombre T «T»
+    declarador-completo
+      declarador parentesis
+        declarador nombre e «e»
+
+c: _Atomic(int) a; _Atomic int b; int *_Atomic c; typeof(a) d; typeof(int *) e; _Bool f; typeof_unqual(a) g;
+  sentencia declaracion
+    especificador decltype _Atomic
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador calificador _Atomic «_Atomic»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre b «b»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador puntero calificadores=_Atomic
+        declarador nombre c «c»
+  sentencia declaracion
+    especificador decltype typeof
+      expresion nombre a «a»
+    declarador-completo
+      declarador nombre d «d»
+  sentencia declaracion
+    especificador decltype typeof
+      id-de-tipo
+        especificador tipo int «int»
+        declarador puntero
+          declarador hueco «»
+    declarador-completo
+      declarador nombre e «e»
+  sentencia declaracion
+    especificador tipo _Bool «_Bool»
+    declarador-completo
+      declarador nombre f «f»
+  sentencia declaracion
+    especificador decltype typeof_unqual
+      expresion nombre a «a»
+    declarador-completo
+      declarador nombre g «g»
+
+c: _Alignas(8) int a; int f(void); int g(); int h(int, ...); int (*i)(int[3]); int j[2][3];
+  sentencia declaracion
+    especificador atributo _Alignas(8) «_Alignas(8)»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre a «a»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion conVoid
+        declarador nombre f «f»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador nombre g «g»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion variadica
+        declarador nombre h «h»
+        parametro
+          especificador tipo int «int»
+          declarador hueco «»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador funcion
+        declarador parentesis
+          declarador puntero
+            declarador nombre i «i»
+        parametro
+          especificador tipo int «int»
+          declarador array
+            declarador hueco «»
+            expresion literal 3 entero «3»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador array
+        declarador array
+          declarador nombre j «j»
+          expresion literal 2 entero «2»
+        expresion literal 3 entero «3»
+
+c: extern int n; (int)n; (int){3}; (int[]){1, 2}; sizeof(int); _Alignof(int); (struct S){1}; sizeof (int){3};
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre n «n»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+      expresion llaves
+        expresion literal 3 entero «3»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador tipo int «int»
+        declarador array
+          declarador hueco «»
+      expresion llaves
+        expresion literal 1 entero «1»
+        expresion literal 2 entero «2»
+  sentencia expresion
+    expresion de-tipo sizeof
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+  sentencia expresion
+    expresion de-tipo _Alignof
+      id-de-tipo
+        especificador tipo int «int»
+        declarador hueco «»
+  sentencia expresion
+    expresion molde (tipo)
+      id-de-tipo
+        especificador nombre S struct «struct S»
+        declarador hueco «»
+      expresion llaves
+        expresion literal 1 entero «1»
+  sentencia expresion
+    expresion unaria sizeof
+      expresion molde (tipo)
+        id-de-tipo
+          especificador tipo int «int»
+          declarador hueco «»
+        expresion llaves
+          expresion literal 3 entero «3»
+
+c: extern int *p, n; *p++; p[n]; n ? n : 1; n = 3, n; &n; !n; "a" "b"; 'c'; 10u; 1.5L;
+  sentencia declaracion
+    especificador almacenamiento extern «extern»
+    especificador tipo int «int»
+    declarador-completo
+      declarador puntero
+        declarador nombre p «p»
+    declarador-completo
+      declarador nombre n «n»
+  sentencia expresion
+    expresion unaria *
+      expresion sufija ++
+        expresion nombre p «p»
+  sentencia expresion
+    expresion indice
+      expresion nombre p «p»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion condicional
+      expresion nombre n «n»
+      expresion nombre n «n»
+      expresion literal 1 entero «1»
+  sentencia expresion
+    expresion binaria ,
+      expresion binaria =
+        expresion nombre n «n»
+        expresion literal 3 entero «3»
+      expresion nombre n «n»
+  sentencia expresion
+    expresion unaria &
+      expresion nombre n «n»
+  sentencia expresion
+    expresion unaria !
+      expresion nombre n «n»
+  sentencia expresion
+    expresion literal "a" "b" cadena «"a" "b"»
+  sentencia expresion
+    expresion literal 'c' caracter «'c'»
+  sentencia expresion
+    expresion literal 10u entero «10u»
+  sentencia expresion
+    expresion literal 1.5L real «1.5L»
+
+c: int and = 1; int class = 2; int new, using, template, concept, requires, this, namespace;
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre and «and»
+      inicializador igual
+        expresion literal 1 entero «1»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre class «class»
+      inicializador igual
+        expresion literal 2 entero «2»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre new «new»
+    declarador-completo
+      declarador nombre using «using»
+    declarador-completo
+      declarador nombre template «template»
+    declarador-completo
+      declarador nombre concept «concept»
+    declarador-completo
+      declarador nombre requires «requires»
+    declarador-completo
+      declarador nombre this «this»
+    declarador-completo
+      declarador nombre namespace «namespace»
+
+c: template <class T> void f(T);
+  ERROR en 0-8 «template»: `template` es de C++. En C es un nombre como otro cualquiera.
+
+c: using A = int; int c;
+  ERROR en 0-5 «using»: `using` es de C++. En C es un nombre como otro cualquiera.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int f() -> int; int c;
+  ERROR en 8-10 «->»: El retorno final (`->`) es de C++. En C el tipo que devuelve una función va siempre delante.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int f() const; int c;
+  ERROR en 8-13 «const»: `const` detrás de los parámetros es de C++. Habla del objeto sobre el que se llama a la función, y en C una función no es de ningún objeto.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int f() noexcept; int c;
+  ERROR en 8-16 «noexcept»: `noexcept` es de C++. En C no hay excepciones, así que no hay nada que prometer.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int f(int... a); int c;
+  ERROR en 9-12 «...»: En C, `...` va solo y al final, sin ningún tipo: `int f(int a, ...)`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int &a; int c;
+  ERROR en 4-5 «&»: En C no hay referencias: `&` solo puede ser aquí el operador «dirección de» o «y bit a bit».
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: struct S : Q { }; int c;
+  ERROR en 9-10 «:»: En C una estructura no hereda de otra.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int f(this int a); int c;
+  ERROR en 6-10 «this»: `this` es de C++. En C no hay nada que haga lo mismo.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: enum class E { a }; int c;
+  ERROR en 13-14 «{»: En C el valor inicial va detrás de un `=`, también cuando son unas llaves.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: static_cast<int>(3); int c;
+  ERROR en 0-11 «static_cast»: `static_cast` es de C++. En C un molde se escribe con el tipo entre paréntesis: `(int)x`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int S::*p; int c;
+  ERROR en 5-7 «::»: Falta el `;` que termina la declaración, o una `,` antes del nombre siguiente.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int a[static 3; int c;
+  ERROR en 14-15 «;»: Falta el `]` que cierra el `[` de la línea 1, columna 6.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int f() requires true; int c;
+  ERROR en 8-16 «requires»: `requires` es de C++. En C no hay nada que haga lo mismo.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: auto [a, b] = c; int c;
+  ERROR en 5-6 «[»: Los enlaces estructurados, como `auto [a, b] = …;`, no se analizan aquí.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: int a(3); int c;
+  ERROR en 5-6 «(»: En C, los paréntesis que van detrás del nombre solo llevan parámetros. El valor inicial va detrás de un `=`.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: sizeof...(a); int c;
+  ERROR en 10-11 «a»: `sizeof...` cuenta lo que hay en un paquete, y esto no lo es.
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»
+
+c: nullptr; int c;
+  sentencia expresion
+    expresion literal nullptr nulo «nullptr»
+  sentencia declaracion
+    especificador tipo int «int»
+    declarador-completo
+      declarador nombre c «c»

@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-al-sistema/registros-perdidos",
+  "huella": "343e49d3d020ae96d9eafb4dcb42c35c92eb9d0bd81e22b2cdae62e23328ea31",
+  "huellas": {
+    "manifiesto": "1a1ea1d437ac2e41fa57370e684affd11d4811f640666d9e13ce9713d8d0ba41",
+    "archivos": [
+      {
+        "nombre": "perdidos.c",
+        "huella": "58be45c8c069e2809aca13bbf9dec6618a18ac49732560554fe3f6243af5f095"
+      },
+      {
+        "nombre": "llamar.s",
+        "huella": "3be5db11f736407041b74040c45e7a0a9268836d7cccfd1d289eb92ffa9be3dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:58.314Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 perdidos.c llamar.s -o perdidos && ./perdidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rdx valía 7 y vale 7\nrcx valía 7 y es la dirección de «vuelta»\nr11 valía 7 y vale 0x206\n",
+      "errores": ""
+    }
+  ]
+}

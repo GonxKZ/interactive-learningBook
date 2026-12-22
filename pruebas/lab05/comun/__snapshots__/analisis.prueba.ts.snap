@@ -155,7 +155,7 @@ alias PFn: int (*)(int); 8 bytes; paso 42;
 alias R: int &; 4 bytes; paso 51; 
  \`R\` nombra el tipo referencia (\`&\`) a \`int\`
 alias RR: int &; 4 bytes; paso 60; 
- \`RR\` nombra el tipo referencia a rvalue (\`&&\`) a \`R\`
+ \`RR\` nombra el tipo referencia a rvalue (\`&&\`) a \`R\`, y como \`R\` ya es una referencia (\`&\`), las dos se quedan en una: \`int &\`
 alias C: const int; 4 bytes; paso 68; 
  \`C\` nombra el tipo \`const Entero\`
 variable a: int; 4 bytes; paso 72; 
@@ -1464,13 +1464,13 @@ sentencia 0-7 0:20 «;» clase=declaracion declaradores=[]
    declarador-completo 2-3 15:16 «» inicializador=null requisito=null definicion=null
     declarador 2-2 15:16 «x» forma=nombre nombre=x
 sentencia 8-15 21:45 «;» clase=declaracion declaradores=[]
- especificador 8-13 21:44 «struct B : A { }» clase=nombre nombre=B clave=struct enumeradores=null
+ especificador 8-13 21:44 «struct B : A { }» clase=nombre nombre=B clave=struct bases=["A"] enumeradores=null
   sentencia 9-12 36:42 «;» clase=declaracion
    especificador 9-9 36:39 «int» clase=tipo palabra=int
    declarador-completo 10-11 40:41 «» inicializador=null requisito=null definicion=null
     declarador 10-10 40:41 «y» forma=nombre nombre=y
 sentencia 16-39 46:142 «;» clase=declaracion declaradores=[]
- especificador 16-37 46:141 «class C : public A , private virtual B { }» clase=nombre nombre=C clave=class enumeradores=null
+ especificador 16-37 46:141 «class C : public A , private virtual B { }» clase=nombre nombre=C clave=class bases=["A","B"] enumeradores=null
   sentencia 17-17 86:93 «public :» clase=etiqueta palabra=public
   sentencia 18-21 94:100 «;» clase=declaracion
    especificador 18-18 94:97 «int» clase=tipo palabra=int
@@ -1602,7 +1602,7 @@ sentencia 168-175 434:460 «;» clase=declaracion declaradores=[]
    declarador-completo 170-171 455:456 «» inicializador=null requisito=null definicion=null
     declarador 170-170 455:456 «n» forma=nombre nombre=n
 sentencia 176-179 461:489 «;» clase=declaracion declaradores=[]
- especificador 176-177 461:488 «class R final : public A { }» clase=nombre nombre=R clave=class miembros=[] enumeradores=null
+ especificador 176-177 461:488 «class R final : public A { }» clase=nombre nombre=R clave=class bases=["A"] miembros=[] enumeradores=null
 abre-clase(3) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) abre-clase(5) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) abre-clase(10) etiqueta(2) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) etiqueta(2) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) etiqueta(2) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) nombre(1) abre-parametros(1) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) abre-clase(3) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(2) fin-de-sentencia(1) especificador(2) fin-de-sentencia(1) especificador(2) fin-de-sentencia(1) especificador(2) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) especificador(2) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) especificador(2) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) abre-clase(2) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) abre-clase(3) abre-clase(3) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) especificador(1) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(3) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) abre-clase(3) especificador(2) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) especificador(2) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(1) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) abre-clase(3) especificador(2) fin-de-sentencia(1) especificador(1) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) abre-clase(3) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(3) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) especificador(3) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) especificador(1) prefijo(1) nombre(1) aplica-prefijo(0) fin-de-declarador(0) fin-de-sentencia(1) abre-clase(4) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) abre-clase(7) cierra-clase(1) especificador(0) fin-de-sentencia(1)
 miembro x: int; 4 bytes; paso 3; 
  \`x\` es un \`int\`
@@ -2781,7 +2781,7 @@ constructor S: (int); ? bytes; paso 12;
 constructor S: (const S &); ? bytes; paso 23; 
  \`S\` es un constructor que recibe una referencia (\`&\`) a \`const S\`
 constructor S: (S &&) noexcept; ? bytes; paso 33; 
- \`S\` es un constructor que recibe una referencia a rvalue (\`&&\`) a \`S\`, promete no lanzar excepciones (\`noexcept\`)
+ \`S\` es un constructor que recibe una referencia a rvalue (\`&&\`) a \`S\` y promete no lanzar excepciones (\`noexcept\`)
 constructor S: (char, int); ? bytes; paso 47; explicit
  \`S\` es un constructor que recibe un \`char\` y un \`int\`
 destructor ~S: (); ? bytes; paso 52; 
@@ -3735,8 +3735,8 @@ variable m: int[3]; 12 bytes; paso 58; extern
  \`m\` es un array de 3 \`int\`
 variable o: int[97]; 388 bytes; paso 62; extern
  \`o\` es un array de 97 \`int\`
-variable p: int[sizeof(int)]; ? bytes; paso 66; extern
- \`p\` es un array de \`sizeof(int)\` \`int\`
+variable p: int[4]; 16 bytes; paso 66; extern
+ \`p\` es un array de 4 \`int\`
 variable q: int[2]; 8 bytes; paso 70; extern
  \`q\` es un array de 2 \`int\`
 variable r: int[2]; 8 bytes; paso 74; extern
@@ -6509,7 +6509,7 @@ miembro n: int; 4 bytes; paso 4;
  \`n\` es un \`int\`
 variable a: int; 4 bytes; paso 11; 
  \`a\` es un \`int\`
-paso 1, 11:19 «operator» sintaxis: Aquí tiene que empezar un tipo, como \`int\` o el nombre de una clase."
+paso 1, 11:19 «operator» sintaxis: Las funciones de conversión, como \`operator int()\`, no se analizan aquí."
 `;
 
 exports[`el catálogo > fuera: la guía de deducción 1`] = `
@@ -6576,48 +6576,6 @@ variable b: int; 4 bytes; paso 8;
 paso 5, 15:20 «throw» sintaxis: \`throw\` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas."
 `;
 
-exports[`el catálogo > fuera: los campos de bits 1`] = `
-"struct S { int a : 3; int b; }; int c;
-sentencia 0-11 0:31 «;» clase=declaracion declaradores=[]
- especificador 0-9 0:30 «struct S { }» clase=nombre nombre=S clave=struct enumeradores=null
-  sentencia 5-8 22:28 «;» clase=declaracion
-   especificador 5-5 22:25 «int» clase=tipo palabra=int
-   declarador-completo 6-7 26:27 «» inicializador=null requisito=null definicion=null
-    declarador 6-6 26:27 «b» forma=nombre nombre=b
-sentencia 12-15 32:38 «;» clase=declaracion
- especificador 12-12 32:35 «int» clase=tipo palabra=int
- declarador-completo 13-14 36:37 «» inicializador=null requisito=null definicion=null
-  declarador 13-13 36:37 «c» forma=nombre nombre=c
-a medias, dentro de nodo-2: 11:16 «int a»
-abre-clase(3) especificador(1) nombre(1) fin-de-declarador(0) error(0) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
-miembro b: int; 4 bytes; paso 7; 
- \`b\` es un \`int\`
-variable c: int; 4 bytes; paso 14; 
- \`c\` es un \`int\`
-paso 4, 17:18 «:» sintaxis: Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente."
-`;
-
-exports[`el catálogo > fuera: los campos de bits en C 1`] = `
-"struct S { int a : 3; int b; }; int c;
-sentencia 0-11 0:31 «;» clase=declaracion declaradores=[]
- especificador 0-9 0:30 «struct S { }» clase=nombre nombre=S clave=struct enumeradores=null
-  sentencia 5-8 22:28 «;» clase=declaracion
-   especificador 5-5 22:25 «int» clase=tipo palabra=int
-   declarador-completo 6-7 26:27 «» inicializador=null requisito=null definicion=null
-    declarador 6-6 26:27 «b» forma=nombre nombre=b
-sentencia 12-15 32:38 «;» clase=declaracion
- especificador 12-12 32:35 «int» clase=tipo palabra=int
- declarador-completo 13-14 36:37 «» inicializador=null requisito=null definicion=null
-  declarador 13-13 36:37 «c» forma=nombre nombre=c
-a medias, dentro de nodo-2: 11:16 «int a»
-abre-clase(3) especificador(1) nombre(1) fin-de-declarador(0) error(0) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
-miembro b: int; 4 bytes; paso 7; 
- \`b\` es un \`int\`
-variable c: int; 4 bytes; paso 14; 
- \`c\` es un \`int\`
-paso 4, 17:18 «:» sintaxis: Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente."
-`;
-
 exports[`el catálogo > fuera: los enlaces estructurados 1`] = `
 "int v[2]; auto [a, b] = v; int c;
 sentencia 0-4 0:9 «;» clase=declaracion
@@ -6630,14 +6588,13 @@ sentencia 7-10 27:33 «;» clase=declaracion
  especificador 7-7 27:30 «int» clase=tipo palabra=int
  declarador-completo 8-9 31:32 «» inicializador=null requisito=null definicion=null
   declarador 8-8 31:32 «c» forma=nombre nombre=c
-a medias, dentro de nodo-7: 15:15 «»
 a medias, dentro de nada: 10:14 «auto»
 especificador(1) nombre(1) array(3) fin-de-declarador(0) fin-de-sentencia(1) especificador(1) error(0) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
 variable v: int[2]; 8 bytes; paso 3; 
  \`v\` es un array de 2 \`int\`
 variable c: int; 4 bytes; paso 9; 
  \`c\` es un \`int\`
-paso 6, 15:16 «[» sintaxis: Aquí falta el nombre que se declara."
+paso 6, 15:16 «[» sintaxis: Los enlaces estructurados, como \`auto [a, b] = …;\`, no se analizan aquí."
 `;
 
 exports[`el catálogo > fuera: new y delete 1`] = `
@@ -6789,7 +6746,7 @@ variable d: sin tipo; ? bytes; paso 25;
  \`d\` es un array (sin decir de cuántos) de funciones que reciben un \`int\` y devuelven un \`int\`
 variable e: sin tipo; ? bytes; paso 31; 
  \`e\` es un array de 2 arrays (sin decir de cuántos) de \`int\`
-paso 5, 20:23 «[3]» §6.7.7.3: No se sabe cuánto ocupa \`struct S\`, porque solo está anunciado: con eso no se puede hacer un array.
+paso 5, 20:23 «[3]» §6.7.7.3: No se sabe cuánto ocupa \`struct S\`, porque aquí todavía no está definido del todo: con eso no se puede hacer un array.
 paso 10, 30:33 «[0]» §6.7.7.3: Un array tiene al menos un elemento, y aquí pone 0.
 paso 15, 41:44 «[2]» §6.7.7.3: No hay arrays de \`void\`: un \`void\` no ocupa nada.
 paso 23, 51:53 «[]» §6.7.7.3: No hay arrays de funciones, porque una función no tiene un tamaño que repetir. Un array de punteros a función sí existe: \`(*a[3])(int)\`.
@@ -7031,7 +6988,7 @@ a medias, dentro de nodo-2: 47:61 «void h() const»
 abre-clase(3) especificador(1) nombre(1) abre-parametros(1) error(2) especificador(1) nombre(1) abre-parametros(1) cierra-parametros(2) fin-de-declarador(0) error(0) especificador(1) nombre(1) abre-parametros(1) cierra-parametros(2) fin-de-declarador(0) error(0) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
 variable a: int; 4 bytes; paso 22; 
  \`a\` es un \`int\`
-paso 4, 26:31 «const» sintaxis: \`const\` ya está escrito en esta misma capa: cada calificador va una vez como mucho.
+paso 4, 26:31 «const» sintaxis: \`const\` ya está escrito en esta misma capa: en C++ cada calificador va una vez como mucho.
 paso 10, 44:45 «&» sintaxis: Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente.
 paso 16, 62:65 «int» sintaxis: Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente."
 `;
@@ -7165,8 +7122,10 @@ funcion f: void (int); ? bytes; paso 8;
  \`f\` es una función que recibe un \`int\` y no devuelve nada
 funcion g: void (int); ? bytes; paso 26; 
  \`g\` es una función que recibe un \`int\` y no devuelve nada
+paso 6, 7:13 «static» [dcl.stc] ¶4: \`static\` no va en un parámetro: es una variable de la función, que nace en cada llamada.
 paso 13, 32:38 «static» sintaxis: \`static\` no puede ir dentro de un tipo: habla del nombre que se declara, y aquí no hay nombre.
-paso 17, 59:65 «extern» sintaxis: \`extern\` no puede ir dentro de un tipo: habla del nombre que se declara, y aquí no hay nombre."
+paso 17, 59:65 «extern» sintaxis: \`extern\` no puede ir dentro de un tipo: habla del nombre que se declara, y aquí no hay nombre.
+paso 24, 79:86 «typedef» [dcl.stc] ¶4: \`typedef\` no va en un parámetro: es una variable de la función, que nace en cada llamada."
 `;
 
 exports[`el catálogo > mal: el atributo a medias 1`] = `
@@ -7248,32 +7207,21 @@ sentencia 1-4 16:22 «;» clase=declaracion
  especificador 1-1 16:19 «int» clase=tipo palabra=int
  declarador-completo 2-3 20:21 «» inicializador=null requisito=null definicion=null
   declarador 2-2 20:21 «b» forma=nombre nombre=b
-a medias, dentro de nodo-3: 8:11 «int»
-a medias, dentro de nodo-1: 7:11 «(int»
-a medias, dentro de nada: 0:11 «_Atomic(int»
-error(3) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
+error(0) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
 variable b: int; 4 bytes; paso 3; 
  \`b\` es un \`int\`
-paso 0, 11:12 «)» sintaxis: Aquí va un valor, y lo que hay es un tipo: le falta detrás un \`(\` o una \`{\`."
+paso 0, 0:7 «_Atomic» sintaxis: \`_Atomic\` es de C. En C++ se usa \`std::atomic<int>\`."
 `;
 
 exports[`el catálogo > mal: el calificador repetido 1`] = `
 "const const int a = 1; int *const const b = 0;
-sentencia 0-6 0:22 «;» clase=declaracion
- especificador 0-0 0:5 «const» clase=calificador palabra=const
- especificador 1-1 6:11 «const» clase=calificador palabra=const
- especificador 2-2 12:15 «int» clase=tipo palabra=int
- declarador-completo 3-5 16:21 «» requisito=null definicion=null
-  declarador 3-3 16:17 «a» forma=nombre nombre=a
-  inicializador 5-5 18:21 «=» forma=igual
-   expresion 5-5 20:21 «1» clase=literal texto=1 forma=entero
-a medias, dentro de nodo-11: 27:33 «*const»
-a medias, dentro de nodo-9: 27:33 «*const»
+a medias, dentro de nada: 0:5 «const»
+a medias, dentro de nodo-5: 27:33 «*const»
+a medias, dentro de nodo-3: 27:33 «*const»
 a medias, dentro de nada: 23:33 «int *const»
-especificador(1) especificador(1) especificador(1) nombre(1) fin-de-declarador(0) inicializador(2) fin-de-sentencia(1) especificador(1) error(2)
-variable a: const int; 4 bytes; paso 4; 
- \`a\` es un \`const int\`
-paso 8, 34:39 «const» sintaxis: \`const\` ya está escrito en esta misma capa: cada calificador va una vez como mucho."
+especificador(1) error(0) especificador(1) error(2)
+paso 1, 6:11 «const» sintaxis: \`const\` ya está escrito en esta misma capa: en C++ cada calificador va una vez como mucho.
+paso 3, 34:39 «const» sintaxis: \`const\` ya está escrito en esta misma capa: en C++ cada calificador va una vez como mucho."
 `;
 
 exports[`el catálogo > mal: el carácter sin cerrar 1`] = `
@@ -7552,23 +7500,25 @@ paso 34, 136:136 «» sintaxis: Falta el \`;\` que termina la declaración, o un
 
 exports[`el catálogo > mal: el operador que no existe 1`] = `
 "struct S { int operator(int); int operator x(int); int operator; }; int a;
-sentencia 0-13 0:67 «;» clase=declaracion declaradores=[]
- especificador 0-11 0:66 «struct S { }» clase=nombre nombre=S clave=struct miembros=[] enumeradores=null
-sentencia 14-17 68:74 «;» clase=declaracion
- especificador 14-14 68:71 «int» clase=tipo palabra=int
- declarador-completo 15-16 72:73 «» inicializador=null requisito=null definicion=null
-  declarador 15-15 72:73 «a» forma=nombre nombre=a
+sentencia 0-11 0:67 «;» clase=declaracion declaradores=[]
+ especificador 0-9 0:66 «struct S { }» clase=nombre nombre=S clave=struct miembros=[] enumeradores=null
+sentencia 12-15 68:74 «;» clase=declaracion
+ especificador 12-12 68:71 «int» clase=tipo palabra=int
+ declarador-completo 13-14 72:73 «» inicializador=null requisito=null definicion=null
+  declarador 13-13 72:73 «a» forma=nombre nombre=a
 a medias, dentro de nodo-2: 11:24 «int operator(»
 a medias, dentro de nodo-9: 34:42 «operator»
 a medias, dentro de nodo-7: 34:42 «operator»
 a medias, dentro de nodo-2: 30:42 «int operator»
-a medias, dentro de nodo-2: 51:64 «int operator;»
-abre-clase(3) especificador(1) nombre(2) fin-de-declarador(0) error(0) especificador(1) error(1) especificador(1) nombre(2) fin-de-declarador(0) error(0) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
-variable a: int; 4 bytes; paso 16; 
+a medias, dentro de nodo-13: 55:63 «operator»
+a medias, dentro de nodo-11: 55:63 «operator»
+a medias, dentro de nodo-2: 51:63 «int operator»
+abre-clase(3) especificador(1) nombre(2) fin-de-declarador(0) error(0) especificador(1) error(1) especificador(1) error(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
+variable a: int; 4 bytes; paso 14; 
  \`a\` es un \`int\`
 paso 4, 24:27 «int» sintaxis: Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente.
 paso 6, 43:44 «x» sintaxis: Las funciones de conversión, como \`operator int()\`, no se analizan aquí.
-paso 10, 65:66 «}» sintaxis: Falta el \`;\` que termina la declaración, o una \`,\` antes del nombre siguiente."
+paso 8, 63:64 «;» sintaxis: Detrás de \`operator\` va el operador."
 `;
 
 exports[`el catálogo > mal: el paquete que no lo es 1`] = `
@@ -7798,9 +7748,9 @@ variable c: S *; 8 bytes; paso 20;
  \`c\` es un puntero a \`S\`
 variable d: E; ? bytes; paso 26; 
  \`d\` es un \`E\`
-paso 10, 21:22 «S» sintaxis: \`S\` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, \`struct S;\`).
-paso 20, 33:34 «S» sintaxis: \`S\` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, \`struct S;\`).
-paso 26, 55:56 «E» sintaxis: \`E\` no está declarado. Se lee como un tipo porque detrás viene un declarador; si es una clase, declárala antes (por ejemplo, \`struct E;\`)."
+paso 10, 21:22 «S» sintaxis: \`S\` a secas no es un tipo. En C se escribe \`struct S\`, o se le da nombre antes con \`typedef struct S S;\`.
+paso 20, 33:34 «S» sintaxis: \`S\` a secas no es un tipo. En C se escribe \`struct S\`, o se le da nombre antes con \`typedef struct S S;\`.
+paso 26, 55:56 «E» sintaxis: \`E\` a secas no es un tipo. En C se escribe \`enum E\`, o se le da nombre antes con \`typedef enum E E;\`."
 `;
 
 exports[`el catálogo > mal: el typedef con valor 1`] = `
@@ -7873,12 +7823,13 @@ paso 5, 7:8 «;» sintaxis: Falta el \`)\` que cierra el \`(\` de la línea 1, c
 `;
 
 exports[`el catálogo > mal: falta el nombre en un paréntesis 1`] = `
-"int ();
-a medias, dentro de nodo-3: 4:5 «(»
-a medias, dentro de nodo-1: 4:5 «(»
-a medias, dentro de nada: 0:5 «int (»
-especificador(1) abre-grupo(1) error(0)
-paso 2, 5:6 «)» sintaxis: Aquí falta el nombre que se declara: detrás de \`(\` va un nombre o un \`(\`."
+"int (*);
+a medias, dentro de nodo-4: 5:6 «*»
+a medias, dentro de nodo-3: 4:6 «(*»
+a medias, dentro de nodo-1: 4:6 «(*»
+a medias, dentro de nada: 0:6 «int (*»
+especificador(1) abre-grupo(1) prefijo(1) error(0)
+paso 3, 6:7 «)» sintaxis: Aquí falta el nombre que se declara: detrás de \`*\` va un nombre o un \`(\`."
 `;
 
 exports[`el catálogo > mal: falta el nombre tras dos ampersand 1`] = `
@@ -7954,7 +7905,7 @@ variable a: int[]; ? bytes; paso 3;
  \`a\` es un array (sin decir de cuántos) de \`int\`
 variable b: int; 4 bytes; paso 7; 
  \`b\` es un \`int\`
-paso 3, 4:5 «a» [dcl.array] ¶6: Falta el tamaño de \`a\`: no lo pone entre los corchetes ni hay inicializador del que contarlo."
+paso 3, 4:5 «a» [dcl.array] ¶7: Falta el tamaño de \`a\`: no lo pone entre los corchetes ni hay inicializador del que contarlo."
 `;
 
 exports[`el catálogo > mal: falta el valor 1`] = `
@@ -7999,11 +7950,10 @@ paso 7, 11:12 «)» sintaxis: Detrás de la última \`,\` falta un parámetro."
 
 exports[`el catálogo > mal: falta un parámetro al principio 1`] = `
 "int f(, int);
-a medias, dentro de nodo-3: 5:6 «(»
-a medias, dentro de nodo-1: 4:6 «f(»
-a medias, dentro de nada: 0:6 «int f(»
-especificador(1) nombre(1) fin-de-declarador(0) error(1)
-paso 3, 6:7 «,» sintaxis: Aquí va un valor, y \`,\` no puede empezar uno."
+a medias, dentro de nodo-1: 4:5 «f»
+a medias, dentro de nada: 0:5 «int f»
+especificador(1) nombre(1) fin-de-declarador(0) error(0)
+paso 3, 6:7 «,» sintaxis: Delante de esta \`,\` falta un parámetro."
 `;
 
 exports[`el catálogo > mal: función que devuelve un array 1`] = `
@@ -8499,13 +8449,12 @@ sentencia 5-8 9:15 «;» clase=declaracion
  especificador 5-5 9:12 «int» clase=tipo palabra=int
  declarador-completo 6-7 13:14 «» inicializador=null requisito=null definicion=null
   declarador 6-6 13:14 «b» forma=nombre nombre=b
-a medias, dentro de nada: 7:7 «»
 especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1) error(0) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
 variable a: int; 4 bytes; paso 2; 
  \`a\` es un \`int\`
 variable b: int; 4 bytes; paso 7; 
  \`b\` es un \`int\`
-paso 4, 7:8 «}» sintaxis: Aquí va un valor, y \`}\` no puede empezar uno."
+paso 4, 7:8 «}» sintaxis: \`}\` no cierra nada: no hay ningún \`{\` abierto."
 `;
 
 exports[`el catálogo > mal: solo calificadores 1`] = `
@@ -8800,5 +8749,6 @@ miembro d: int; 4 bytes; paso 31;
  \`d\` es un \`int\`
 paso 4, 19:20 «a» §6.7.1: \`struct Q\` solo está anunciado: sin su definición no se sabe cuánto ocupa \`a\`.
 paso 11, 29:33 «void» §6.7.7.4: Un parámetro no puede ser \`void\`. Para decir que no recibe nada se deja vacío, o \`(void)\` sin nada más.
+paso 23, 56:59 «b[]» §6.7.3.2 ¶3: \`b\` no dice cuántos elementos tiene, y eso solo se le deja al último miembro de una estructura: detrás de él no se sabría dónde empieza otro.
 paso 27, 66:67 «c» §6.7.1: \`c\` sería un miembro de tipo \`void\`, que no tiene valores ni ocupa nada. Un \`void*\` sí se puede declarar."
 `;

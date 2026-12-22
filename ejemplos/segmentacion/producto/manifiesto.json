@@ -1,0 +1,43 @@
+{
+  "id": "segmentacion/producto",
+  "titulo": "El mismo producto, con una cuenta o con cuatro",
+  "archivos": [
+    "producto.c"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=c23 -Wall -O1 producto.c -o producto && ./producto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en una fila: +0\\.7\\d ns por número, producto 5855008013113991169\\nen cuatro filas: 0\\.2\\d ns por número, producto 5855008013113991169$"
+        }
+      }
+    },
+    {
+      "id": "bucles",
+      "titulo": "Los dos bucles, en ensamblador",
+      "orden": "for f in en_fila en_cuatro_filas; do objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f producto | sed -n \"/^<$f>:/,/ret/p\" | grep -v nop; echo; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imul"
+        }
+      }
+    },
+    {
+      "id": "otras-opciones",
+      "titulo": "Lo mismo con otras opciones y con otro compilador",
+      "orden": "for con in 'gcc -O2' 'gcc -O3' 'clang -O2'; do echo \"$con\"; $con -std=c23 producto.c -o otro && ./otro; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

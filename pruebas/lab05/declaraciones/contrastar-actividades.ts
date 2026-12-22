@@ -135,11 +135,13 @@ function pruebaDeEscribir(dado: Dado, numero: number): Prueba {
 function pruebasDeAsignar(semilla: number, cuantas: number, lenguaje: Lenguaje): Prueba[] {
   return generar(semilla, cuantas, lenguaje).flatMap(({ texto, nombre, forma }): Prueba[] => {
     if (forma !== 'variable') return [];
-    const { declarados, errores } = entender(analizar(`${CABECERA[lenguaje]}\n${texto}`, lenguaje));
+    const { declarados, errores, ...clases } = entender(
+      analizar(`${CABECERA[lenguaje]}\n${texto}`, lenguaje),
+    );
     const declarado = declarados.find((uno) => uno.nombre === nombre);
     const tipo = declarado?.lectura.tipo ?? null;
     if (errores.length > 0 || tipo === null || declarado?.que !== 'variable') return [];
-    return objetosDesde(nombre, tipo, lenguaje).map(({ expresion, cerrado }, numero) => ({
+    return objetosDesde(nombre, tipo, lenguaje, clases).map(({ expresion, cerrado }, numero) => ({
       // El nombre se declara en un espacio de bloque: así las líneas no dependen unas de otras.
       linea: `void a_${nombre}_${numero}(void) { ${/^(?:extern|static)\b/u.test(texto) ? texto : `extern ${texto}`} ${expresion} = ${expresion}; }`,
       compila: cerrado === null,

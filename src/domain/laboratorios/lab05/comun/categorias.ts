@@ -47,7 +47,8 @@ import {
 import type { Categoria, Constructores, Conversion, Operando } from './conversiones.ts';
 import { entornoDe } from './entorno.ts';
 import type { Conocido, Entorno } from './entorno.ts';
-import { entender, largoDeCadena, marcadorDe, valorDeLiteral } from './significado.ts';
+import { largoDeCadena } from './inicializar.ts';
+import { entender, marcadorDe, valorDeLiteral } from './significado.ts';
 import type { Significado } from './significado.ts';
 import { calificar, cvDe, escribirTipo, esVoid, fundamental, mismoTipo, sinCv, SIN_CV } from './tipos.ts';
 import type { Tipo, TipoFuncion } from './tipos.ts';
@@ -216,6 +217,7 @@ class Juez {
         return this.construccion(expresion);
       case 'molde':
         return this.molde(expresion);
+      case 'designada':
       case 'llaves':
         throw this.limite(
           expresion,

@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/inodo-sin-nombre",
+  "titulo": "Lo que hace e2fsck con un inodo que no tiene nombre",
+  "archivos": ["probar.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un archivo vacío y otro con algo dentro",
+      "orden": "bash probar.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "Unattached zero-length inode" } }
+    }
+  ],
+  "determinista": true
+}

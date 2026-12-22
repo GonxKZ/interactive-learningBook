@@ -1,0 +1,53 @@
+{
+ "orden": "node pruebas/lab05/declaraciones/contrastar-valores.ts 3000 20261222",
+ "semilla": 20261222,
+ "versiones": {
+  "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+  "gcc": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"
+ },
+ "cuentas": {
+  "medir en c": {
+   "casos": 3000,
+   "comparados": 1308,
+   "valen": 1308,
+   "deUnSolo": 0
+  },
+  "corchetes en c": {
+   "casos": 3000,
+   "comparados": 3000,
+   "valen": 1099,
+   "deUnSolo": 0
+  },
+  "bits en c": {
+   "casos": 750,
+   "comparados": 750,
+   "valen": 363,
+   "deUnSolo": 0
+  },
+  "clases en c": {
+   "casos": 400,
+   "comparados": 400,
+   "valen": 152,
+   "deUnSolo": 3
+  },
+  "medir en cpp": {
+   "casos": 3000,
+   "comparados": 1415,
+   "valen": 1415,
+   "deUnSolo": 0
+  },
+  "bits en cpp": {
+   "casos": 750,
+   "comparados": 750,
+   "valen": 519,
+   "deUnSolo": 11
+  },
+  "clases en cpp": {
+   "casos": 400,
+   "comparados": 400,
+   "valen": 190,
+   "deUnSolo": 0
+  }
+ },
+ "diferencias": 0
+}

@@ -3,7 +3,7 @@ import type { Escenario, Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import { textoDe } from '../comun/frase.ts';
 import { bytesDe, escribirTipo } from '../comun/tipos.ts';
 import type { Tipo } from '../comun/tipos.ts';
-import { objetosDesde } from './asignar.ts';
+import { objetosDelTexto } from './asignar.ts';
 import { textoEscrito } from './escribir.ts';
 import { estudiar, ultimoNombre } from './estudio.ts';
 import type { NombreEstudiado } from './estudio.ts';
@@ -253,7 +253,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       correcta: ([sin, con]) =>
         lasDos(acierta('derecha-a-izquierda', sin), acierta('derecha-a-izquierda', con)),
       explicacion: ([sin, con]) =>
-        `En la primera ${acierta('derecha-a-izquierda', sin) ? 'dice lo mismo que el compilador' : 'se equivoca'}. En la segunda ${acierta('derecha-a-izquierda', con) ? 'también acierta' : 'se salta los paréntesis y lee los corchetes antes que el `*`, así que da la misma frase para dos tipos distintos'}. La receta funciona mientras no haya paréntesis que agrupen, y como casi ninguna declaración los lleva, tarda en fallar.`,
+        `En la primera ${acierta('derecha-a-izquierda', sin) ? 'dice lo mismo que el compilador' : 'se equivoca'}. En la segunda ${acierta('derecha-a-izquierda', con) ? 'también acierta' : 'se salta los paréntesis y lee los corchetes antes que el `*`, así que da la misma frase para dos tipos distintos'}. De derecha a izquierda también se lee antes el corchete que está más lejos del nombre, así que la receta falla otra vez en \`int m[2][3]\`. En las declaraciones más corrientes no hay ni paréntesis que agrupen ni dos corchetes seguidos, y por eso parece que funciona.`,
     },
     fotogramas: [0, 1, 2, 3],
   },
@@ -451,11 +451,8 @@ function acierta(receta: 'derecha-a-izquierda' | 'espiral', { estado }: Final<Es
   return materia !== null && falloDe(receta, materia) === null;
 }
 
-const objetosDelFinal = (final: Final<Estado>) => {
-  const nombre = nombresDe(final).at(-1);
-  const tipo = ultimo(final);
-  return nombre === undefined || tipo === null ? [] : objetosDesde(nombre.declarado.nombre, tipo, 'cpp');
-};
+const objetosDelFinal = ({ estado }: Final<Estado>) =>
+  estado.actividad === 'asignar' ? objetosDelTexto(estado.texto, estado.lenguaje) : [];
 
 const cerrados = (final: Final<Estado>): number[] =>
   objetosDelFinal(final).flatMap(({ cerrado }, posicion) => (cerrado === null ? [] : [posicion]));

@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-al-sistema/sin-mirar",
+  "huella": "97e59061727bea9b7e29fb3612be152b03130ca8a0a5b97044d3409a44e2e70d",
+  "huellas": {
+    "manifiesto": "6585ccecf669b2b9bd4ee3110351c141ee368952be82b0572202e07eea0dd77c",
+    "archivos": [
+      {
+        "nombre": "mirar.c",
+        "huella": "38792b083a3b9e21986b4ec3597b86d2a2176d34b0a0ce558a00310671556ae2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:58:54.231Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O1 mirar.c -o mirar && ./mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 bytes de la 8 a una tubería: -1, EFAULT\n5 bytes de la 8 a /dev/null: 5\n5 bytes del núcleo a /dev/null: -1, EFAULT\n5000 bytes, y solo hay 4096, a una tubería: 4096\n",
+      "errores": ""
+    }
+  ]
+}

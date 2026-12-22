@@ -1,0 +1,33 @@
+{
+  "id": "sistemas-de-archivos/misma-posicion",
+  "huella": "d5bedd7d26c9bee04021e9f336d3a3b4f13e1d2d3e06942b0e4ef73d30917ee8",
+  "huellas": {
+    "manifiesto": "8b7438e4057cb02514e29d9a096af08687489ec65220a96242acf17597694f7e",
+    "archivos": [
+      {
+        "nombre": "posicion.c",
+        "huella": "fc1b77788a9b7db7cb1b0f5bb31a48484bdf3eaf534c617645ad7cf247ff8fa0"
+      },
+      {
+        "nombre": "alfabeto.txt",
+        "huella": "1010a7e761610980ac591359c871f724de150f23440ebb5959ac4c0724c91d91"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:41.161Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 posicion.c -o posicion && ./posicion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a lee a\na lee b\nb lee a\nc lee c\ntras mover a, c lee u y b lee b\n",
+      "errores": ""
+    }
+  ]
+}

@@ -564,24 +564,24 @@ cuentas · Las cuentas = Ninguna copia y ningún movimiento
   Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
 
 {"actividad":"ejecutar","lineas":"if (true) {}","modo":"cpp23"}
-[Seguir en `if (true) {}`] La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+[Seguir en `if (true) {}`] La mesa se para en la línea 1. `if` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
      · programa
 [Seguir en `if (true) {}`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
 programa · El programa = Parado
-  Se compila con `-std=c++23`. La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+  Se compila con `-std=c++23`. La mesa se para en la línea 1. `if` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
   linea-1 · Línea 1 = `if (true) {}`
-    La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+    La mesa se para en la línea 1. `if` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
 cuentas · Las cuentas = Ninguna copia y ningún movimiento
   El compilador construye cada objeto en su sitio definitivo siempre que puede.
 
 {"actividad":"ejecutar","lineas":"if (true) {}","modo":"cpp14-sin-elidir"}
-[Seguir en `if (true) {}`] La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+[Seguir en `if (true) {}`] La mesa se para en la línea 1. `if` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
      · programa
 [Seguir en `if (true) {}`] El programa ya ha terminado. Cambia sus líneas para ejecutarlo otra vez.
 programa · El programa = Parado
-  Se compila con `-std=c++14 -fno-elide-constructors`. La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+  Se compila con `-std=c++14 -fno-elide-constructors`. La mesa se para en la línea 1. `if` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
   linea-1 · Línea 1 = `if (true) {}`
-    La línea 1 no compila. Aquí va un valor, y `if` no puede empezar uno.
+    La mesa se para en la línea 1. `if` no se analiza aquí: el laboratorio lee declaraciones y expresiones sencillas.
 cuentas · Las cuentas = Ninguna copia y ningún movimiento
   Así era antes de C++17: cada valor que devolvía una función era un objeto aparte, y había que moverlo a su sitio.
 

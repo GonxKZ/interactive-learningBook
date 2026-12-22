@@ -1,0 +1,32 @@
+{
+  "id": "que-es-calcular/vueltas",
+  "titulo": "Euclides con dos números de veinte y diecinueve cifras",
+  "archivos": [
+    "vueltas.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 vueltas.c -o vueltas && ./vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mcd: 1, en 91 vueltas"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 vueltas.c -o vueltas && ./vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mcd: 1, en 91 vueltas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -49,64 +49,64 @@ texto · La declaración = 20 de 20 símbolos leídos
   El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
   → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
   simbolo-1 · Símbolo 1: `char` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `char` forma parte del tipo base.
     → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-2 · Símbolo 2: `*` = Leído
-    Un signo.
+    Aquí `*` hace un puntero.
     → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-3 · Símbolo 3: `const` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `const` habla del puntero: no deja cambiarlo.
     → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-4 · Símbolo 4: `(` = Leído
-    Un signo.
+    Aquí `(` agrupa: lo de dentro se lee antes que lo de fuera.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-5 · Símbolo 5: `*` = Leído
-    Un signo.
+    Aquí `*` hace un puntero.
     → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-6 · Símbolo 6: `(` = Leído
-    Un signo.
+    Aquí `(` agrupa: lo de dentro se lee antes que lo de fuera.
     → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-7 · Símbolo 7: `*` = Leído
-    Un signo.
+    Aquí `*` hace un puntero.
     → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-8 · Símbolo 8: `tabla` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `tabla` es el nombre que se declara.
     → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-9 · Símbolo 9: `[` = Leído
-    Un signo.
+    Aquí `[` abre los corchetes de un array.
     → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-10 · Símbolo 10: `4` = Leído
-    Un número.
+    Aquí `4` es un valor escrito tal cual.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-11 · Símbolo 11: `]` = Leído
-    Un signo.
+    Aquí `]` cierra los corchetes del array.
     → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-12 · Símbolo 12: `)` = Leído
-    Un signo.
+    Aquí `)` cierra el grupo.
     → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-13 · Símbolo 13: `(` = Leído
-    Un signo.
+    Aquí `(` abre los parámetros de una función.
     → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-14 · Símbolo 14: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-15 · Símbolo 15: `)` = Leído
-    Un signo.
+    Aquí `)` cierra los parámetros.
     → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-16 · Símbolo 16: `)` = Leído
-    Un signo.
+    Aquí `)` cierra el grupo.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-17 · Símbolo 17: `[` = Leído
-    Un signo.
+    Aquí `[` abre los corchetes de un array.
     → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-18 · Símbolo 18: `8` = Leído
-    Un número.
+    Aquí `8` es un valor escrito tal cual.
     → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-19 · Símbolo 19: `]` = Leído
-    Un signo.
+    Aquí `]` cierra los corchetes del array.
     → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-20 · Símbolo 20: `;` = Leído
-    Un signo.
+    Aquí `;` termina la sentencia.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
 arbol · El árbol = 17 nodos, 17 terminados
   Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.

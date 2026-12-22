@@ -1,0 +1,173 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`un símbolo > en extern int a, *const b; 1`] = `
+"Aquí \`extern\` habla del nombre y no del tipo.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`a\` es el nombre que se declara.
+Aquí \`,\` separa dos nombres, y cada uno lleva sus propios \`*\`.
+Aquí \`*\` hace un puntero.
+Aquí \`const\` habla del puntero: no deja cambiarlo.
+Aquí \`b\` es el nombre que se declara.
+Aquí \`;\` termina la sentencia."
+`;
+
+exports[`un símbolo > en int a[2] = {1, 2 + 3}; a[1] = -a[0] < 3 ? 1 : 0; 1`] = `
+"Aquí \`int\` forma parte del tipo base.
+Aquí \`a\` es el nombre que se declara.
+Aquí \`[\` abre los corchetes de un array.
+Aquí \`2\` es un valor escrito tal cual.
+Aquí \`]\` cierra los corchetes del array.
+Aquí \`=\` da el valor inicial.
+Aquí \`{\` abre una lista de valores.
+Aquí \`1\` es un valor escrito tal cual.
+Aquí \`,\` separa dos valores.
+Aquí \`2\` es un valor escrito tal cual.
+Aquí \`+\` suma.
+Aquí \`3\` es un valor escrito tal cual.
+Aquí \`}\` cierra la lista de valores.
+Aquí \`;\` termina la sentencia.
+Aquí \`a\` se usa, y no se declara.
+Aquí \`[\` elige un elemento del array.
+Aquí \`1\` es un valor escrito tal cual.
+Aquí \`]\` cierra el índice.
+Aquí \`=\` cambia el valor de lo que tiene a la izquierda.
+Aquí \`-\` cambia el signo.
+Aquí \`a\` se usa, y no se declara.
+Aquí \`[\` elige un elemento del array.
+Aquí \`0\` es un valor escrito tal cual.
+Aquí \`]\` cierra el índice.
+Aquí \`<\` compara los dos.
+Aquí \`3\` es un valor escrito tal cual.
+Aquí \`?\` pregunta por lo que tiene a la izquierda.
+Aquí \`1\` es un valor escrito tal cual.
+Aquí \`:\` separa los dos resultados.
+Aquí \`0\` es un valor escrito tal cual.
+Aquí \`;\` termina la sentencia."
+`;
+
+exports[`un símbolo > en static const int n = sizeof(int); (int)n; auto g() -> int; 1`] = `
+"Aquí \`static\` habla del nombre y no del tipo.
+Aquí \`const\` califica al tipo base: no deja cambiarlo.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`n\` es el nombre que se declara.
+Aquí \`=\` da el valor inicial.
+Una palabra reservada del lenguaje.
+Aquí \`(\` abre un tipo escrito dentro de la cuenta.
+Aquí \`int\` forma parte del tipo base.
+Un signo.
+Aquí \`;\` termina la sentencia.
+Aquí \`(\` abre un tipo escrito dentro de la cuenta.
+Aquí \`int\` forma parte del tipo base.
+Un signo.
+Aquí \`n\` se usa, y no se declara.
+Aquí \`;\` termina la sentencia.
+Aquí \`auto\` forma parte del tipo base.
+Aquí \`g\` es el nombre que se declara.
+Aquí \`(\` abre los parámetros de una función.
+Aquí \`)\` cierra los parámetros.
+Aquí \`->\` anuncia que lo que devuelve la función está detrás.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`;\` termina la sentencia."
+`;
+
+exports[`un símbolo > en struct A { int n; }; class B : public A { }; enum E : int { x, y }; std::vector<int> v; 1`] = `
+"Aquí \`struct\` dice que lo que sigue es una estructura.
+Aquí \`A\` forma parte del tipo base.
+Aquí \`{\` abre los miembros de la clase.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`n\` es el nombre que se declara.
+Aquí \`;\` termina la sentencia.
+Aquí \`}\` cierra los miembros de la clase.
+Aquí \`;\` termina la sentencia.
+Aquí \`class\` dice que lo que sigue es una clase.
+Aquí \`B\` forma parte del tipo base.
+Aquí \`:\` dice en qué se apoya: una clase base o un tipo entero.
+Aquí \`public\` forma parte del tipo base.
+Aquí \`A\` forma parte del tipo base.
+Aquí \`{\` abre los miembros de la clase.
+Aquí \`}\` cierra los miembros de la clase.
+Aquí \`;\` termina la sentencia.
+Aquí \`enum\` dice que lo que sigue es un tipo con sus valores contados.
+Aquí \`E\` forma parte del tipo base.
+Aquí \`:\` dice en qué se apoya: una clase base o un tipo entero.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`{\` abre los valores del tipo.
+Un nombre que ha elegido quien escribe el programa.
+Aquí \`,\` separa dos valores.
+Un nombre que ha elegido quien escribe el programa.
+Aquí \`}\` cierra los valores del tipo.
+Aquí \`;\` termina la sentencia.
+Aquí \`std\` forma parte del tipo base.
+Aquí \`::\` forma parte del tipo base.
+Aquí \`vector\` forma parte del tipo base.
+Aquí \`<\` abre los argumentos de la plantilla.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`>\` cierra los argumentos de la plantilla.
+Aquí \`v\` es el nombre que se declara.
+Aquí \`;\` termina la sentencia."
+`;
+
+exports[`un símbolo > en struct S { int g() const &; int S::*m; int c : 3; }; 1`] = `
+"Aquí \`struct\` dice que lo que sigue es una estructura.
+Aquí \`S\` forma parte del tipo base.
+Aquí \`{\` abre los miembros de la clase.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`g\` es el nombre que se declara.
+Aquí \`(\` abre los parámetros de una función.
+Aquí \`)\` cierra los parámetros.
+Aquí \`const\` promete que la función no cambia su objeto.
+Aquí \`&\` deja llamarla solo sobre un lvalue.
+Aquí \`;\` termina la sentencia.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`S\` forma parte de \`S::*\`, que hace un puntero a un miembro.
+Aquí \`::\` forma parte de \`S::*\`, que hace un puntero a un miembro.
+Aquí \`*\` forma parte de \`S::*\`, que hace un puntero a un miembro.
+Aquí \`m\` es el nombre que se declara.
+Aquí \`;\` termina la sentencia.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`c\` es el nombre que se declara.
+Aquí \`:\` abre los bits que ocupa el campo.
+Aquí \`3\` es un valor escrito tal cual.
+Aquí \`;\` termina la sentencia.
+Aquí \`}\` cierra los miembros de la clase.
+Aquí \`;\` termina la sentencia."
+`;
+
+exports[`un símbolo > en void f(int a = 1, ...) noexcept; 1`] = `
+"Aquí \`void\` forma parte del tipo base.
+Aquí \`f\` es el nombre que se declara.
+Aquí \`(\` abre los parámetros de una función.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`a\` es el nombre de un parámetro.
+Aquí \`=\` da el valor que se usa si nadie da otro.
+Aquí \`1\` es un valor escrito tal cual.
+Aquí \`,\` separa dos parámetros.
+Aquí \`...\` deja que lleguen más argumentos.
+Aquí \`)\` cierra los parámetros.
+Aquí \`noexcept\` promete que la función no lanza excepciones.
+Aquí \`;\` termina la sentencia."
+`;
+
+exports[`un símbolo > en void f(int n, int a[static const 3], int b[*]); 1`] = `
+"Aquí \`void\` forma parte del tipo base.
+Aquí \`f\` es el nombre que se declara.
+Aquí \`(\` abre los parámetros de una función.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`n\` es el nombre de un parámetro.
+Aquí \`,\` separa dos parámetros.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`a\` es el nombre de un parámetro.
+Aquí \`[\` abre los corchetes de un array.
+Aquí \`static\` promete que habrá al menos esos elementos.
+Aquí \`const\` habla del puntero en el que se convierte el parámetro: no deja cambiarlo.
+Aquí \`3\` es un valor escrito tal cual.
+Aquí \`]\` cierra los corchetes del array.
+Aquí \`,\` separa dos parámetros.
+Aquí \`int\` forma parte del tipo base.
+Aquí \`b\` es el nombre de un parámetro.
+Aquí \`[\` abre los corchetes de un array.
+Aquí \`*\` dice que el tamaño se decidirá al ejecutar, y no cuál es.
+Aquí \`]\` cierra los corchetes del array.
+Aquí \`)\` cierra los parámetros.
+Aquí \`;\` termina la sentencia."
+`;

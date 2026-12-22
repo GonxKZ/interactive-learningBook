@@ -13,7 +13,7 @@ import type { CapaElegida } from './escritura.ts';
 import { fraseDe, textoDe } from './frase.ts';
 import { entender } from './significado.ts';
 import type { Capa } from './significado.ts';
-import { escribirTipo, fundamental, mismoTipo } from './tipos.ts';
+import { escribirLimite, escribirTipo, fundamental, mismoTipo } from './tipos.ts';
 
 const capa: fc.Arbitrary<CapaElegida> = fc.oneof(
   { weight: 3, arbitrary: fc.constant<CapaElegida>({ clase: 'puntero', cv: [] }) },
@@ -32,7 +32,7 @@ const ENTERO = fundamental('int');
 /** La capa que ha entendido el analizador, dicha como la elige el lector. */
 const signoLeido = (leida: Capa, texto: string): string =>
   leida.clase === 'array'
-    ? `[${leida.limite ?? ''}]`
+    ? `[${escribirLimite(leida.limite)}]`
     : leida.clase === 'puntero'
       ? signoDe({ clase: 'puntero', cv: leida.cv })
       : leida.clase === 'referencia'

@@ -13,6 +13,7 @@ import type { Analisis } from './analizador.ts';
 import type { Binaria, DeclaracionSimple, Expresion, Llamada, Molde, Sentencia } from './arbol.ts';
 import { juzgar } from './categorias.ts';
 import type { Juicio, Juicios } from './categorias.ts';
+import { noSeLee } from './consejos.ts';
 import { convertir } from './conversiones.ts';
 import { entender, valorDeLiteral } from './significado.ts';
 import type { Declarado, Significado } from './significado.ts';
@@ -275,6 +276,7 @@ class Ejecutor {
       case 'de-tipo':
       case 'indice':
       case 'literal':
+      case 'designada':
       case 'llaves':
       case 'nombre':
       case 'opaca':
@@ -385,6 +387,7 @@ class Ejecutor {
       case 'de-tipo':
       case 'indice':
       case 'literal':
+      case 'designada':
       case 'llaves':
       case 'opaca':
       case 'sufija':
@@ -485,6 +488,7 @@ class Ejecutor {
       case 'construccion':
       case 'de-tipo':
       case 'indice':
+      case 'designada':
       case 'llaves':
       case 'molde':
       case 'nombre':
@@ -736,7 +740,7 @@ export function ejecutar(lineas: string, modo: Modo): Ejecucion {
     const { mensaje, regla, desde } = error;
     return {
       sucesos: [],
-      fallo: { clase: 'error', mensaje, regla, linea: lineaDe(desde) },
+      fallo: { clase: noSeLee(error) ? 'limite' : 'error', mensaje, regla, linea: lineaDe(desde) },
       numeros: sinNumeros,
     };
   }

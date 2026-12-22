@@ -10,13 +10,13 @@ texto · La declaración = 4 de 4 símbolos leídos
   El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
   → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
   simbolo-1 · Símbolo 1: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-2 · Símbolo 2: `*` = Leído
     Un signo.
     → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-3 · Símbolo 3: `f` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `f` es el nombre que se declara.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-4 · Símbolo 4: `(` = Leído
     Un signo.
@@ -45,25 +45,25 @@ texto · La declaración = 7 de 7 símbolos leídos
   El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
   → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
   simbolo-1 · Símbolo 1: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-2 · Símbolo 2: `&` = Leído
-    Un signo.
+    Aquí `&` hace una referencia.
     → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-3 · Símbolo 3: `a` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `a` es el nombre que se declara.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-4 · Símbolo 4: `[` = Leído
-    Un signo.
+    Aquí `[` abre los corchetes de un array.
     → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-5 · Símbolo 5: `3` = Leído
-    Un número.
+    Aquí `3` es un valor escrito tal cual.
     → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-6 · Símbolo 6: `]` = Leído
-    Un signo.
+    Aquí `]` cierra los corchetes del array.
     → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-7 · Símbolo 7: `;` = Leído
-    Un signo.
+    Aquí `;` termina la sentencia.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
 arbol · El árbol = 7 nodos, 7 terminados
   Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
@@ -115,43 +115,43 @@ texto · La declaración = 13 de 13 símbolos leídos
   El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
   → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
   simbolo-1 · Símbolo 1: `static` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `static` habla del nombre y no del tipo.
     → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-2 · Símbolo 2: `thread_local` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `thread_local` habla del nombre y no del tipo.
     → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-3 · Símbolo 3: `volatile` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `volatile` califica al tipo base: obliga a leerlo y escribirlo cada vez, sin ahorrar ninguna.
     → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-4 · Símbolo 4: `unsigned` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `unsigned` forma parte del tipo base.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-5 · Símbolo 5: `long` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `long` forma parte del tipo base.
     → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-6 · Símbolo 6: `x` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `x` es el nombre que se declara.
     → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-7 · Símbolo 7: `,` = Leído
-    Un signo.
+    Aquí `,` separa dos nombres, y cada uno lleva sus propios `*`.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-8 · Símbolo 8: `*` = Leído
-    Un signo.
+    Aquí `*` hace un puntero.
     → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-9 · Símbolo 9: `const` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `const` habla del puntero: no deja cambiarlo.
     → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-10 · Símbolo 10: `y` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `y` es el nombre que se declara.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-11 · Símbolo 11: `=` = Leído
-    Un signo.
+    Aquí `=` da el valor inicial.
     → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-12 · Símbolo 12: `0` = Leído
-    Un número.
+    Aquí `0` es un valor escrito tal cual.
     → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-13 · Símbolo 13: `;` = Leído
-    Un signo.
+    Aquí `;` termina la sentencia.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
 arbol · El árbol = 13 nodos, 13 terminados
   Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
@@ -228,82 +228,82 @@ texto · La declaración = 30 de 30 símbolos leídos
     Un nombre que ha elegido quien escribe el programa.
     → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-5 · Símbolo 5: `,` = Leído
-    Un signo.
+    Aquí `,` separa dos nombres, y cada uno lleva sus propios `*`.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-6 · Símbolo 6: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-7 · Símbolo 7: `N` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `N` es el nombre de un parámetro.
     → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-8 · Símbolo 8: `>` = Leído
     Un signo.
     → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-9 · Símbolo 9: `auto` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `auto` forma parte del tipo base.
     → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-10 · Símbolo 10: `f` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `f` es el nombre que se declara.
     → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-11 · Símbolo 11: `(` = Leído
-    Un signo.
+    Aquí `(` abre los parámetros de una función.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-12 · Símbolo 12: `T` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `T` forma parte del tipo base.
     → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-13 · Símbolo 13: `(` = Leído
-    Un signo.
+    Aquí `(` agrupa: lo de dentro se lee antes que lo de fuera.
     → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-14 · Símbolo 14: `&` = Leído
-    Un signo.
+    Aquí `&` hace una referencia.
     → forma-parte nodo-15: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-15 · Símbolo 15: `a` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `a` es el nombre de un parámetro.
     → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-16 · Símbolo 16: `)` = Leído
-    Un signo.
+    Aquí `)` cierra el grupo.
     → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-17 · Símbolo 17: `[` = Leído
-    Un signo.
+    Aquí `[` abre los corchetes de un array.
     → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-18 · Símbolo 18: `N` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `N` se usa, y no se declara.
     → forma-parte nodo-18: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-19 · Símbolo 19: `]` = Leído
-    Un signo.
+    Aquí `]` cierra los corchetes del array.
     → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-20 · Símbolo 20: `,` = Leído
-    Un signo.
+    Aquí `,` separa dos parámetros.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-21 · Símbolo 21: `int` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `int` forma parte del tipo base.
     → forma-parte nodo-20: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-22 · Símbolo 22: `...` = Leído
-    Un signo.
+    Aquí `...` deja que lleguen más argumentos.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-23 · Símbolo 23: `)` = Leído
-    Un signo.
+    Aquí `)` cierra los parámetros.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-24 · Símbolo 24: `noexcept` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `noexcept` promete que la función no lanza excepciones.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-25 · Símbolo 25: `->` = Leído
-    Un signo.
+    Aquí `->` anuncia que lo que devuelve la función está detrás.
     → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-26 · Símbolo 26: `decltype` = Leído
-    Una palabra reservada del lenguaje.
+    Aquí `decltype` forma parte del tipo base.
     → forma-parte nodo-23: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-27 · Símbolo 27: `(` = Leído
-    Un signo.
+    Aquí `(` forma parte del tipo base.
     → forma-parte nodo-23: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-28 · Símbolo 28: `N` = Leído
-    Un nombre que ha elegido quien escribe el programa.
+    Aquí `N` se usa, y no se declara.
     → forma-parte nodo-24: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-29 · Símbolo 29: `)` = Leído
-    Un signo.
+    Aquí `)` forma parte del tipo base.
     → forma-parte nodo-23: El nodo que estaba abierto cuando se leyó se queda con él.
   simbolo-30 · Símbolo 30: `;` = Leído
-    Un signo.
+    Aquí `;` termina la sentencia.
     → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
 arbol · El árbol = 25 nodos, 25 terminados
   Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.

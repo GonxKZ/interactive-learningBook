@@ -156,6 +156,18 @@ export function tasar(texto: string): Tasada {
   return { texto, juicio: fallo === null ? (juicios.get(dentro.id) ?? null) : null, fallo };
 }
 
+/** Lo mismo para muchas a la vez, que tienen que leerse todas: la cabecera se analiza una sola vez. */
+export function tasarJuntas(textos: readonly string[]): readonly (Juicio | null)[] {
+  const analisis = analizar(`${CABECERA}\n${textos.map((texto) => `(${texto});`).join('\n')}`, 'cpp');
+  const significado = entender(analisis);
+  return analisis.sentencias.slice(-textos.length).map((sentencia) => {
+    if (sentencia.clase !== 'expresion' || sentencia.expresion.clase !== 'parentesis') return null;
+    const { dentro } = sentencia.expresion;
+    const { juicios, fallo } = juzgar(dentro, analisis, significado);
+    return fallo === null ? (juicios.get(dentro.id) ?? null) : null;
+  });
+}
+
 /** De cada tres, dos compilan. Las que el juez no sabe tasar no salen. */
 export function generar(semilla: number, cuantas: number): readonly Tasada[] {
   const dados = new Dados(semilla);

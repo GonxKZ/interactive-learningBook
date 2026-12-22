@@ -29,6 +29,13 @@ export function tipoDelTexto(estudio: Estudio): Tipo | null {
   return ultimoNombre(estudio)?.declarado.lectura.tipo ?? null;
 }
 
+/** El texto sin un trozo, y sin el espacio que lo separaba de lo de al lado. */
+function sinTramo(texto: string, { desde, hasta }: Pick<Quitable, 'desde' | 'hasta'>): string {
+  const antes = texto.slice(0, desde);
+  const despues = /(?:^|[\s(])$/u.test(antes) ? texto.slice(hasta).trimStart() : texto.slice(hasta);
+  return /^\s*[,);]/u.test(despues) ? `${antes.trimEnd()}${despues.trimStart()}` : `${antes}${despues}`;
+}
+
 const quitables = new WeakMap<Estudio, readonly Quitable[]>();
 
 /** Las piezas que se pueden quitar, en el orden del texto. */
@@ -40,9 +47,7 @@ export function piezasQuitables(estudio: Estudio): readonly Quitable[] {
   const hechas = tramosQuitables(estudio)
     .sort((uno, otro) => uno.desde - otro.desde)
     .flatMap((tramo, posicion): Quitable[] => {
-      const sin = `${texto.slice(0, tramo.desde)}${texto.slice(tramo.hasta)}`
-        .replace(/ {2,}/gu, ' ')
-        .replace(/ +([,);])/gu, '$1');
+      const sin = sinTramo(texto, tramo);
       const otro = estudiar(sin, lenguaje);
       const tipoSin = otro.errores.length > 0 ? null : tipoDelTexto(otro);
       if (original === null || tipoSin === null) return [];
@@ -59,10 +64,15 @@ function tramosQuitables(estudio: Estudio): Tramo[] {
   const { analisis } = estudio;
   const nombre = ultimoNombre(estudio);
   const sentencia = nombre === null ? undefined : analisis.nodos[nombre.declarado.sentencia];
-  if (nombre === null || sentencia?.regla !== 'sentencia' || sentencia.clase !== 'declaracion') return [];
+  if (nombre === null || sentencia?.regla !== 'sentencia') return [];
+  if (sentencia.clase === 'alias') {
+    const { especificadores, declarador } = sentencia.tipo;
+    return [...especificadores.flatMap(especificadorQuitable), ...delDeclarador(estudio, declarador, false)];
+  }
+  if (sentencia.clase !== 'declaracion') return [];
   const completo = sentencia.declaradores.find(({ id }) => id === nombre.declarado.nodo);
   if (completo === undefined) return [];
-  const propias = sentencia.especificadores.flatMap((uno) => especificadorQuitable(uno));
+  const propias = sentencia.especificadores.flatMap(especificadorQuitable);
   return [...propias, ...delDeclarador(estudio, completo.declarador, false)];
 }
 
@@ -82,7 +92,10 @@ function delDeclarador(estudio: Estudio, declarador: Declarador, enParametro: bo
   const calificadores = (nodo: Nodo, donde: string) => {
     for (const indice of nodo.simbolos) {
       const simbolo = simbolos[indice];
-      if (simbolo?.clase === 'palabra' && ['const', 'volatile', 'restrict'].includes(simbolo.texto)) {
+      if (
+        simbolo?.clase === 'palabra' &&
+        ['const', 'volatile', 'restrict', '_Atomic'].includes(simbolo.texto)
+      ) {
         tramos.push({
           que: `El ${codigo(simbolo.texto)} ${donde}`,
           desde: simbolo.desde,

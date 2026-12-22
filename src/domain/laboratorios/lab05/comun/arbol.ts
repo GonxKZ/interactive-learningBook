@@ -101,6 +101,15 @@ export interface Llaves extends BaseDeExpresion {
   readonly elementos: readonly Expresion[];
 }
 
+/** `[2] = 5` o `.x = 1` dentro de unas llaves: a qué elemento o a qué miembro va un valor. `[1][2] = 5` lleva otro dentro. */
+export interface Designada extends BaseDeExpresion {
+  readonly clase: 'designada';
+  /** El de los corchetes; `null` si lo que se nombra es un miembro. */
+  readonly indice: Expresion | null;
+  readonly miembro: string | null;
+  readonly valor: Expresion;
+}
+
 /** `sizeof(int)`, `alignof(T)`: un operador que recibe un tipo y no una expresión. */
 export interface OperadorDeTipo extends BaseDeExpresion {
   readonly clase: 'de-tipo';
@@ -143,6 +152,7 @@ export type Expresion =
   | AccesoAMiembro
   | ExpresionEntreParentesis
   | Llaves
+  | Designada
   | OperadorDeTipo
   | Construccion
   | Molde
@@ -185,6 +195,8 @@ export interface EspecificadorNombrado extends BaseDeEspecificador {
   readonly clave: ClaveDeClase | null;
   /** Con `typename`: un nombre que depende de un parámetro de plantilla. */
   readonly dependiente: boolean;
+  /** Las clases de las que hereda, como se escriben: `Base`, `std::vector<int>`. */
+  readonly bases: readonly string[];
   /** Si es la definición de una clase, sus miembros. */
   readonly miembros: readonly Sentencia[] | null;
   /** Si es la definición de un `enum`, sus valores con nombre. */
@@ -351,6 +363,8 @@ export interface Definicion extends NodoBase {
 export interface DeclaradorCompleto extends NodoBase {
   readonly regla: 'declarador-completo';
   readonly declarador: Declarador;
+  /** Cuántos bits ocupa, si es un campo de bits: el `3` de `int a : 3;`. */
+  readonly bits: Expresion | null;
   readonly inicializador: Inicializador | null;
   readonly requisito: Expresion | null;
   readonly definicion: Definicion | null;

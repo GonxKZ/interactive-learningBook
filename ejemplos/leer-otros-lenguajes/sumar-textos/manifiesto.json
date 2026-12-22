@@ -1,0 +1,20 @@
+{
+  "id": "leer-otros-lenguajes/sumar-textos",
+  "titulo": "Juntar textos y números con el signo +",
+  "archivos": ["Textos.java", "textos.py"],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Textos.java && java Textos",
+      "espera": {"clase": "exito", "salida": {"contiene": "12\n3"}}
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 textos.py",
+      "espera": {"clase": "termina-con", "codigo": 1}
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "procesos/dos-ejecuciones",
+  "titulo": "Un archivo y dos procesos",
+  "archivos": ["quien.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lanzarlo dos veces a la vez y pedir la lista de procesos",
+      "orden": "gcc -std=gnu23 -Wall -Wextra quien.c -o quien && { ./quien & sleep 0.1; ./quien & sleep 0.1; ps -o pid,ppid,comm; wait; }",
+      "espera": { "clase": "exito", "salida": { "patron": "soy el proceso" } }
+    }
+  ],
+  "determinista": true
+}

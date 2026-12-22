@@ -1,0 +1,30 @@
+{
+  "id": "arenas-pools-y-slabs/instrucciones",
+  "huella": "30caebc060c05c27a150ce54372e4e6f345f19456ca0ff5fc5950dbcdd656c27",
+  "huellas": {
+    "manifiesto": "6be2ef5cfa5d3b58414121031c7d8ef1b2d1b0b066acb3b1b2fe75e596ccf11d",
+    "archivos": [
+      {
+        "nombre": "pedir.c",
+        "huella": "86845a662ff476bce1880d669bb4eb80e014d12d92be2243113079ac7f437be5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:58.988Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 -c pedir.c && objdump -d -M intel --no-show-raw-insn pedir.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\npedir.o:     file format elf64-x86-64\n\n\nDisassembly of section .text:\n\n0000000000000000 <pedir_48_bytes>:\n   0:\tendbr64\n   4:\tmov    rax,QWORD PTR [rip+0x0]        # b <pedir_48_bytes+0xb>\n   b:\tmov    rcx,QWORD PTR [rax+0x10]\n   f:\tlea    rdx,[rcx+0x30]\n  13:\tmov    QWORD PTR [rax+0x10],rdx\n  17:\tcmp    QWORD PTR [rax+0x8],rdx\n  1b:\tjb     28 <pedir_48_bytes+0x28>\n  1d:\tmov    rax,rcx\n  20:\tret\n  21:\tnop    DWORD PTR [rax+0x0]\n  28:\tmov    edi,0x30\n  2d:\tjmp    32 <pedir_48_bytes+0x32>\n",
+      "errores": ""
+    }
+  ]
+}

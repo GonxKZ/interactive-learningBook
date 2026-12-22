@@ -1,0 +1,21 @@
+{
+  "id": "del-archivo-al-proceso/antes-de-main",
+  "titulo": "Una función que se ejecuta antes que main",
+  "archivos": [
+    "antes.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 antes.c -o antes && ./antes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "preparar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

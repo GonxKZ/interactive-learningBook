@@ -1,0 +1,21 @@
+{
+  "id": "dram/ecc",
+  "titulo": "Un código de 8 bits arregla un bit cambiado, avisa de dos y se equivoca a menudo con tres",
+  "archivos": [
+    "ecc.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cambiar todas las combinaciones de uno a cuatro bits",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 ecc.c -o ecc && ./ecc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +2 +0 +2556 +0$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,42 @@
+{
+  "id": "llamadas-y-pila/defensas",
+  "titulo": "Lo que hoy se interpone",
+  "archivos": [
+    "saluda.c",
+    "donde.c"
+  ],
+  "pasos": [
+    {
+      "id": "canario",
+      "titulo": "Las 32 letras, con canario",
+      "orden": "gcc -std=c23 -O0 -fstack-protector-strong saluda.c -o saluda && echo AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > largo.txt && exec ./saluda < largo.txt",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "no-ejecutable",
+      "titulo": "Los permisos de la pila",
+      "orden": "llvm-readelf -lW saluda | grep GNU_STACK",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "RW"
+        }
+      }
+    },
+    {
+      "id": "al-azar",
+      "titulo": "Dónde queda cada cosa, en tres ejecuciones",
+      "orden": "gcc -std=c23 -Wall -Wextra donde.c -o donde && ./donde && ./donde && ./donde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "local"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

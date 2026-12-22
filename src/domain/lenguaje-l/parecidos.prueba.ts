@@ -60,6 +60,12 @@ describe('el nombre más parecido', () => {
     expect(masParecido('suma', ['sumar', 'sumas'])).toBe('sumar');
   });
 
+  it('por larga que sea la palabra, admite cinco letras distintas como mucho', () => {
+    const larga = 'a'.repeat(30);
+    expect(masParecido(larga, [`${'b'.repeat(5)}${'a'.repeat(25)}`])).toBe('bbbbbaaaaaaaaaaaaaaaaaaaaaaaaa');
+    expect(masParecido(larga, [`${'b'.repeat(6)}${'a'.repeat(24)}`])).toBeNull();
+  });
+
   it('no propone la misma palabra', () => {
     expect(masParecido('suma', ['suma'])).toBeNull();
     expect(masParecido('suma', [])).toBeNull();

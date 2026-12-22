@@ -116,6 +116,31 @@ describe('un solo fallo da un solo error', () => {
     ['cincuenta llaves de más', `sea a = 1; ${'}'.repeat(50)} sea b = 2;`, '1:12 cierre-de-mas'],
     ['una variable con nombre reservado', 'fn f() { sea para = 1; sea b = 2; }', '1:14 nombre-reservado'],
     ['una función con nombre reservado', 'fn si(a: Ent) { sea b = 2; }', '1:4 nombre-reservado'],
+    ['un `sino` sin su `si`', 'fn f() {\n  sino {\n    sea a = 1;\n  }\n  sea b = 2;\n}', '2:3 sino-sin-si'],
+    ['un `else if` sin su `si`', 'fn f() {\n  else if cierto { }\n}', '2:3 sino-sin-si'],
+    ['un `;` entre el `si` y su `sino`', 'fn f() { si cierto { }; sino { } }', '1:23 sobra-punto-y-coma'],
+    ['un bloque suelto', 'fn f() {\n  {\n    sea a = 1;\n  }\n  sea b = 2;\n}', '2:3 bloque-suelto'],
+    ['un bloque suelto fuera', 'fn f() {}\n{ sea a = 1; }\nsea b = 2;', '2:1 bloque-suelto'],
+    ['un operador al empezar', 'fn f() {\n  + 1;\n  sea b = 2;\n}', '2:3 no-empieza-sentencia'],
+    ['un operador al empezar, fuera', 'fn f() {}\n+ 3;\nsea b = 2;', '2:1 no-empieza-sentencia'],
+    ['un paréntesis al empezar', 'fn f() {\n  );\n  sea b = 2;\n}', '2:3 cierre-de-mas'],
+    ['el final de un comentario de C', 'fn f() {\n  */ sea a = 1;\n}', '2:3 no-empieza-sentencia'],
+    ['los campos con `;`', 'estructura P { x: Num; y: Num; }\nsea b = 2;', '1:22 punto-y-coma-por-coma'],
+    ['los valores de los campos con `;`', 'sea p = P { x: 1; y: 2; };', '1:17 punto-y-coma-por-coma'],
+    ['los parámetros con `;`', 'fn f(a: Ent; b: Ent) { a; b; }', '1:12 punto-y-coma-por-coma'],
+    ['los tipos de los parámetros delante', 'fn f(int a, int b) { a; b; }', '1:6 tipo-delante'],
+    ['los dos puntos de Python', 'fn f() :\n  var n = 0;\n  n = 1;\n}', '1:8 bloque-con-dos-puntos'],
+    [
+      'los dos puntos en un `si`',
+      'fn f() {\n  si cierto:\n    f();\n  f();\n}',
+      '2:12 bloque-con-dos-puntos',
+    ],
+    ['los dos puntos y nada más', 'fn f() :', '1:8 bloque-con-dos-puntos'],
+    ['una firma sin cerrar', 'fn f(\n  var n = 0;\n  n = 1;\n}\nfn g() {}', '1:6 sin-cerrar'],
+    ['una firma que falta', 'fn f\n  var n = 0;\n  n = 1;\n}\nfn g() {}', '1:5 inesperado'],
+    ['una función sin nombre', 'fn 3()\n  var n = 0;\n  n = 1;\n}\nfn g() {}', '1:4 inesperado'],
+    ['una firma mala con su `{`', 'fn f(3) {\n  var n = 0;\n  n = 1;\n}\nfn g() {}', '1:6 inesperado'],
+    ['una cabecera borrada', '  var n = 0;\n  n = 1;\n  f(n);\n}\nfn g() {}', '1:3 falta-cabecera'],
     [
       'un tipo mal puesto con llaves detrás',
       'P p = P { x: 1 };\nestructura P { x: Ent }',
@@ -133,6 +158,18 @@ describe('un solo fallo da un solo error', () => {
     // Solo sobra una llave, así que con ella no se pueden explicar las dos que faltan.
     expect(erroresDe('fn f()\n  a();\n}\nfn g()\n  b();')).toEqual(['1:7 inesperado', '4:7 inesperado']);
     expect(erroresDe('fn f() {\n  }\n  a();\n}\n}')).toEqual(['2:3 cierre-adelantado', '5:1 cierre-de-mas']);
+    expect(erroresDe('estructura P {\n  Num x;\n  Num y;\n};')).toEqual([
+      '2:3 tipo-delante',
+      '2:8 punto-y-coma-por-coma',
+      '4:2 sobra-punto-y-coma',
+    ]);
+    // La palabra a medias está en la función de dentro, y la sentencia de fuera no es ella.
+    expect(erroresDe('fn f() {\n  sea g = fn() {\n    dev')).toEqual([
+      '3:5 palabra-mal-escrita',
+      '3:8 sin-cerrar',
+    ]);
+    // Falta la `}` de la estructura: ese `;` es el de la sentencia.
+    expect(erroresDe('fn f() { sea a = P { x: 1; }')).toEqual(['1:26 sin-cerrar']);
   });
 });
 

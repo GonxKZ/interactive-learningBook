@@ -1,0 +1,14 @@
+{
+  "id": "programa-almacenado/maquina",
+  "titulo": "La máquina de siete órdenes, escrita en C",
+  "archivos": ["maquina.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Suma la lista y cuenta los viajes",
+      "orden": "gcc -std=c23 -Wall -Wextra maquina.c -o maquina && ./maquina",
+      "espera": { "clase": "exito", "salida": { "contiene": "suma: 15\ncelda 0: 0x1F\n43 órdenes y 31 datos" } }
+    }
+  ],
+  "determinista": true
+}

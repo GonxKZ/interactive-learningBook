@@ -10,23 +10,29 @@ import { PALABRAS_RESERVADAS, type PalabraReservada } from './fichas.ts';
  */
 export function distancia(a: string, b: string, tope = Infinity): number {
   // Con bucles y listas de números: en un programa con muchos nombres mal escritos se llama miles de veces.
-  let antepenultima: number[] = [];
-  let anterior = Array.from({ length: b.length + 1 }, (_, j) => j);
+  // Lejos de la diagonal ya hay más cambios que el tope, así que de cada fila solo se calcula lo que está cerca.
+  // Las tres filas se van turnando. A los lados de lo calculado se deja un infinito, para no leer lo de antes.
+  const vacia = (): number[] => Array.from({ length: b.length + 2 }, () => Infinity);
+  let antepenultima = vacia();
+  let anterior = vacia().map((_, j) => j);
+  let fila = vacia();
   for (let i = 0; i < a.length; i += 1) {
-    const fila = [i + 1];
-    let menor = i + 1;
-    for (let j = 0; j < b.length; j += 1) {
+    const desde = Math.max(0, i - tope);
+    const hasta = Math.min(b.length, i + tope + 1);
+    fila[desde] = desde === 0 ? i + 1 : Infinity;
+    let menor = fila[desde] ?? Infinity;
+    for (let j = desde; j < hasta; j += 1) {
       const cambiando = (anterior[j] ?? 0) + (a.charCodeAt(i) === b.charCodeAt(j) ? 0 : 1);
       let mejor = Math.min(cambiando, (anterior[j + 1] ?? 0) + 1, (fila[j] ?? 0) + 1);
       if (a.charCodeAt(i) === b.charCodeAt(j - 1) && a.charCodeAt(i - 1) === b.charCodeAt(j)) {
         mejor = Math.min(mejor, (antepenultima[j - 1] ?? 0) + 1);
       }
-      fila.push(mejor);
+      fila[j + 1] = mejor;
       menor = Math.min(menor, mejor);
     }
+    fila[hasta + 1] = Infinity;
     if (menor >= tope) return tope;
-    antepenultima = anterior;
-    anterior = fila;
+    [antepenultima, anterior, fila] = [anterior, fila, antepenultima];
   }
   return anterior[b.length] ?? 0;
 }
@@ -37,14 +43,17 @@ const SIN_TILDES = 'aeiouun';
 const sinTildes = (nombre: string): string =>
   nombre.toLowerCase().replace(/[áéíóúüñ]/gu, (letra) => SIN_TILDES.charAt(TILDES.indexOf(letra)));
 
+/** Letras distintas que se admiten como mucho, por larga que sea la palabra. */
+const DISTINTAS = 5;
+
 /**
  * El candidato que más se parece, o `null` si ninguno se parece bastante: se admite una letra distinta por
- * cada tres. Las tildes y las mayúsculas no cuentan como diferencia.
+ * cada tres, hasta cinco. Las tildes y las mayúsculas no cuentan como diferencia.
  */
 export function masParecido(palabra: string, candidatos: Iterable<string>): string | null {
   const buscada = sinTildes(palabra);
   let mejor: string | null = null;
-  let menor = Math.floor(palabra.length / 3) + 1;
+  let menor = Math.min(DISTINTAS, Math.floor(palabra.length / 3)) + 1;
   for (const candidato of candidatos) {
     // Entre dos palabras hay por lo menos tantos cambios como letras tiene una más que otra.
     if (candidato === palabra || Math.abs(candidato.length - palabra.length) >= menor) continue;

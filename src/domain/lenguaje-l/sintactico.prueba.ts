@@ -113,7 +113,7 @@ describe('seguir después de un error', () => {
     ['fn f() { sea a = ; b(; c(); } sea d = ;', ['falta-expresion', 'falta-expresion', 'falta-expresion']],
     ['fn f() { a = 1 si b {} para i en 0..1 {} devuelve }', ['falta-punto-y-coma', 'falta-punto-y-coma']],
     ['estructura P { a Num } estructura Q { b: }', ['inesperado', 'inesperado']],
-    ['fn f() { sea = 1; { } sea b = ; }', ['inesperado', 'falta-expresion', 'falta-expresion']],
+    ['fn f() { sea = 1; { } sea b = ; }', ['inesperado', 'bloque-suelto', 'falta-expresion']],
     ['fn f() { si ) { a(); } sino { b(); } sea c = ; }', ['falta-expresion', 'falta-expresion']],
     ['} ) sea a = 1; }', ['cierre-de-mas', 'cierre-de-mas']],
     ['fn f() { ;; }', ['sobra-punto-y-coma', 'sobra-punto-y-coma']],

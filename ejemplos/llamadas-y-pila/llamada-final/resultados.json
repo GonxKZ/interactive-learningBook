@@ -1,0 +1,58 @@
+{
+  "id": "llamadas-y-pila/llamada-final",
+  "huella": "8bc369546e209423299d1b5a1035ea6a1921149d5f7eec31666ba98da053f0ff",
+  "huellas": {
+    "manifiesto": "2204c54f7feaabdb61da4d26ca7bd5faf3dffee40434b5aac73ecf24aa5d149d",
+    "archivos": [
+      {
+        "nombre": "avisa.c",
+        "huella": "4e723561030deb87933a47af6b88d66495aaa91983e8872040372c496787eeed"
+      },
+      {
+        "nombre": "suma.c",
+        "huella": "e40ff653e4a03552f725a2d463bf29a7974866955fe99e5631c521286b79eb31"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:37.455Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -c avisa.c -o avisa1.o && llvm-objdump -d --no-show-raw-insn -r avisa1.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\navisa1.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <avisa>:\n       0:      \tsubq\t$0x8, %rsp\n       4:      \tleaq\t(%rip), %rdi            # 0xb <avisa+0xb>\n\t\t0000000000000007:  R_X86_64_PC32\t.LC0-0x4\n       b:      \tcallq\t0x10 <avisa+0x10>\n\t\t000000000000000c:  R_X86_64_PLT32\tescribe-0x4\n      10:      \taddq\t$0x8, %rsp\n      14:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "salto",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c avisa.c -o avisa2.o && llvm-objdump -d --no-show-raw-insn -r avisa2.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\navisa2.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <avisa>:\n       0:      \tleaq\t(%rip), %rdi            # 0x7 <avisa+0x7>\n\t\t0000000000000003:  R_X86_64_PC32\t.LC0-0x4\n       7:      \tjmp\t0xc <avisa+0xc>\n\t\t0000000000000008:  R_X86_64_PLT32\tescribe-0x4\n",
+      "errores": ""
+    },
+    {
+      "id": "suma-o0",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 suma.c -o suma0 && ./suma0",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "suma-o2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 suma.c -o suma2 && ./suma2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50000005000000\n",
+      "errores": ""
+    }
+  ]
+}

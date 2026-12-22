@@ -25,6 +25,8 @@ import { aplanar, type NodoPlano } from './arbol.ts';
 import {
   asignacionComoValor,
   asignacionCompuesta,
+  bloqueConDosPuntos,
+  bloqueSinNada,
   bucleDeC,
   bucleSinFinal,
   campoNoCambia,
@@ -36,6 +38,7 @@ import {
   demasiadoAnidado,
   demasiados,
   dosValoresSeguidos,
+  faltaCabecera,
   faltaExpresion,
   faltaFlecha,
   faltaPuntoYComa,
@@ -44,15 +47,20 @@ import {
   igualPorComparacion,
   inesperado,
   llaveDeEstructura,
+  noEmpiezaSentencia,
   nombreReservado,
   palabraDeOtroLenguaje,
   palabraMalEscrita,
   prefijoSinParentesis,
+  puntoYComaPorComa,
   rangoConFinal,
   sinCerrar,
+  sinSalirDeUnBucle,
+  sinoSinSi,
   sobra,
   sobraPuntoYComa,
   tipoDelante,
+  tiposDelante,
   varFueraDeFuncion,
   type Esperado,
 } from './errores-de-sintaxis.ts';
@@ -141,6 +149,7 @@ const FORMA = {
 } as const;
 
 const BUCLES_SIN_FINAL: ReadonlySet<string> = new Set(['while', 'mientras', 'loop', 'until', 'do']);
+const SALEN_DE_UN_BUCLE: ReadonlySet<string> = new Set(['break', 'continue']);
 
 const EMPIEZA_SENTENCIA: ReadonlySet<ClaseDeFicha> = new Set(['sea', 'var', 'si', 'para', 'devuelve']);
 const EMPIEZA_DECLARACION: ReadonlySet<ClaseDeFicha> = new Set(['estructura', 'regla', 'fn', 'sea', 'var']);
@@ -155,6 +164,8 @@ const EMPIEZA_VALOR: ReadonlySet<ClaseDeFicha> = new Set([
   'no',
   'fn',
 ]);
+/** Lo que puede empezar una expresión, además de un valor. */
+const EMPIEZA_EXPRESION: ReadonlySet<ClaseDeFicha> = new Set([...EMPIEZA_VALOR, '(', '-']);
 /** Detrás de estas palabras, o delante de `:`, un nombre se está declarando. */
 const DECLARAN: ReadonlySet<ClaseDeFicha> = new Set(['sea', 'var', 'fn', 'regla', 'para', 'estructura']);
 /** Lo que puede ir justo detrás de un nombre que se declara. */
@@ -205,6 +216,11 @@ const copiaConCampo = (destino: Expresion, tramo: Tramo, valor: string): Arreglo
     'Hacer una copia con `con`',
   );
 };
+
+interface Firma {
+  readonly parametros: readonly NombreConTipo[];
+  readonly retorno: TipoSintactico | null;
+}
 
 interface Lista<T> {
   readonly elementos: readonly T[];
@@ -359,14 +375,21 @@ class Analizador {
     if (this.lugar - 1 !== this.empieza || anterior.clase !== 'nombre') return null;
     const { lexema } = anterior;
     const deFuera = enL(lexema);
-    const tipo = this.tipos.has(lexema) ? lexema : deFuera;
-    if (tipo !== null && this.tipos.has(tipo) && ficha.clase === 'nombre') {
-      return tipoDelante(tipo, ficha, anterior, this.mirar(1).clase === '(');
+    const tipo = this.tipoDe(lexema);
+    if (tipo !== null && ficha.clase === 'nombre') {
+      const enL = this.mirar(1).clase === '(' ? 'fn' : 'sea';
+      return tipoDelante({ tipo, deQue: ficha, delante: anterior, enL });
     }
     if (this.declarados.has(lexema)) return null;
     if (deFuera !== null) return palabraDeOtroLenguaje(anterior, deFuera);
     const parecida = reservadaParecida(lexema);
     return parecida === null ? null : palabraMalEscrita(anterior, parecida);
+  }
+
+  /** El tipo que nombra una palabra, aunque sea la de otro lenguaje. */
+  private tipoDe(palabra: string): string | null {
+    const tipo = this.tipos.has(palabra) ? palabra : enL(palabra);
+    return tipo !== null && this.tipos.has(tipo) ? tipo : null;
   }
 
   /** Cómo se dice en L la palabra que viene, si es de otro lenguaje y no un nombre del programa. */
@@ -494,9 +517,25 @@ class Analizador {
   ): Lista<T> {
     const cierre = simbolo === '(' ? ')' : '}';
     const elementos: T[] = [];
-    while (!this.viene(cierre, 'fin')) {
+    let conPuntoYComa = false;
+    /** Pasa la coma, o el `;` que hay en su lugar. De los de una lista se avisa una sola vez. */
+    const separa = (): boolean => {
+      if (this.tomarSi(',') !== null) return true;
+      if (!comaFinal || !this.hayPuntoYComaPorComa(cierre)) return false;
+      if (!conPuntoYComa) {
+        const [este, ...otros] = this.restoDeLaLista().filter(({ clase }) => clase === ';');
+        this.anotar(puntoYComaPorComa(este ?? this.ficha, otros));
+      }
+      conPuntoYComa = true;
+      this.avanzar();
+      return true;
+    };
+    /** En la línea siguiente empieza una sentencia: la lista se ha quedado sin cerrar. */
+    const empiezaOtraCosa = (): boolean =>
+      EMPIEZA_SENTENCIA.has(this.ficha.clase) && !estaEnLaMismaLinea(this.anterior, this.ficha);
+    while (!this.viene(cierre, 'fin') && !empiezaOtraCosa()) {
       elementos.push(leer());
-      if (this.tomarSi(',') === null) break;
+      if (!separa()) break;
       if (!comaFinal && this.viene(cierre)) this.abandonar(faltaExpresion(this.ficha, this.anterior));
     }
     const ultima = this.tomarSi(cierre);
@@ -510,6 +549,32 @@ class Analizador {
         ? sinCerrar(abre, simbolo, ficha, anterior)
         : inesperado({ que: `\`,\` o \`${cierre}\``, forma }, anterior, ficha),
     );
+  }
+
+  /**
+   * Si el `;` que viene separa dos campos o dos parámetros, como en C. Delante de una `}` podría ser el final de
+   * la sentencia y faltar la llave: se mira si en el programa están todas.
+   */
+  private hayPuntoYComaPorComa(cierre: ')' | '}'): boolean {
+    if (!this.viene(';')) return false;
+    const [siguiente, otra] = [this.mirar(1), this.mirar(2)];
+    if (siguiente.clase === cierre) return cierre === ')' || this.sobran >= 0;
+    const conTipoDelante = otra.clase === 'nombre' && this.tipoDe(siguiente.lexema) !== null;
+    return siguiente.clase === 'nombre' && (otra.clase === ':' || conTipoDelante);
+  }
+
+  /** Lo que queda de la lista en la que se está, sin lo que haya entre paréntesis o llaves. */
+  private restoDeLaLista(): readonly Ficha[] {
+    const resto: Ficha[] = [];
+    let abiertas = 0;
+    for (const ficha of this.fichas.slice(this.lugar)) {
+      const { clase } = ficha;
+      if (clase === ')' || clase === '}') abiertas -= 1;
+      if (abiertas < 0) break;
+      if (abiertas === 0) resto.push(ficha);
+      if (clase === '(' || clase === '{') abiertas += 1;
+    }
+    return resto;
   }
 
   /** En `escribe("a"};` la llave es un paréntesis mal puesto: en el programa sobra una, y detrás está el `;`. */
@@ -530,7 +595,7 @@ class Analizador {
       let seguidas = false;
       let cierre: Tramo | null = null;
       while (!this.viene('fin')) {
-        if (this.viene('}') && cierre !== null && this.seHaCerradoAntes(cierre, sueltas)) {
+        if (this.viene('}') && this.eranDeUnaFuncion(cierre, sueltas)) {
           sueltas = [];
           cierre = null;
           continue;
@@ -582,16 +647,25 @@ class Analizador {
   }
 
   /**
-   * Ha llegado una `}` que no cierra nada. Si desde la última función hay sentencias sueltas, son suyas, y lo que
-   * pasa es que se ha cerrado antes de tiempo: se dice eso y se olvida que estaban fuera.
+   * Ha llegado una `}` que no cierra nada y delante hay sentencias sueltas: son de una función. Si hay otra antes,
+   * que acaba en `cierre`, se ha cerrado antes de tiempo. Si no, le falta la cabecera. Se dice eso y se olvida que
+   * estaban fuera.
    */
-  private seHaCerradoAntes(cierre: Tramo, sueltas: readonly Tramo[]): boolean {
-    const esDeFuera = ({ codigo, tramo }: ErrorDeL): boolean =>
-      codigo === 'var-fuera-de-funcion' && tramo.inicio.indice >= cierre.fin.indice;
-    const hayAlgo = sueltas.length > 0 || this.errores.some(esDeFuera);
-    if (!hayAlgo || trozoDe(this.texto, cierre) !== '}') return false;
-    this.errores = this.errores.filter((error) => !esDeFuera(error));
-    this.anotar(cierreAdelantado(cierre, this.ficha.tramo));
+  private eranDeUnaFuncion(cierre: Tramo | null, sueltas: readonly Tramo[]): boolean {
+    const desde = cierre?.fin.indice ?? 0;
+    const deFuera = this.errores.filter(
+      ({ codigo, tramo }) => codigo === 'var-fuera-de-funcion' && tramo.inicio.indice >= desde,
+    );
+    const [primera] = [...sueltas, ...deFuera.map(({ tramo }) => tramo)].toSorted(
+      (a, b) => a.inicio.indice - b.inicio.indice,
+    );
+    if (primera === undefined || (cierre !== null && trozoDe(this.texto, cierre) !== '}')) return false;
+    this.errores = this.errores.filter((error) => !deFuera.includes(error));
+    this.anotar(
+      cierre === null
+        ? faltaCabecera(primera, this.ficha.tramo, !this.declarados.has('principal'))
+        : cierreAdelantado(cierre, this.ficha.tramo),
+    );
     this.saltar();
     return true;
   }
@@ -624,7 +698,7 @@ class Analizador {
         abre,
         '{',
         { forma: FORMA.estructura, comaFinal: true },
-        () => this.nombreConTipo('campo-declarado', 'el nombre de un campo', FORMA.estructura),
+        this.nombresConTipo('campo-declarado', 'el nombre de un campo', FORMA.estructura),
       );
       return this.anadir({
         clase: 'estructura',
@@ -637,26 +711,68 @@ class Analizador {
     });
   }
 
+  /** Lo que lee cada campo o cada parámetro de una lista. De los tipos puestos delante se avisa una sola vez. */
+  private nombresConTipo(clase: NombreConTipo['clase'], que: string, forma: string): () => NombreConTipo {
+    let avisado = false;
+    return () => {
+      const delante = this.mirar(1).clase === 'nombre' ? this.tipoDe(this.ficha.lexema) : null;
+      if (delante === null) return this.nombreConTipo(clase, que, forma);
+      if (!avisado) this.anotar(tiposDelante(this.tiposDelanteEnLaLista()));
+      avisado = true;
+      const escrito = this.avanzar();
+      const nombre = this.avanzar();
+      const id = this.numero();
+      const tipo = this.anadir<TipoSintactico>({
+        clase: 'tipo-con-nombre',
+        id,
+        nombre: delante,
+        tramo: escrito.tramo,
+      });
+      return this.conSuTipo(clase, nombre, tipo, unirTramos(escrito.tramo, nombre.tramo));
+    };
+  }
+
+  /** Los `Num x` que quedan en la lista, escritos como en L. El primero es el que viene. */
+  private tiposDelanteEnLaLista(): readonly { readonly tramo: Tramo; readonly nuevo: string }[] {
+    const resto = this.restoDeLaLista();
+    return resto.flatMap((ficha, i) => {
+      const nombre = resto[i + 1];
+      const tipo = this.tipoDe(ficha.lexema);
+      if (tipo === null || nombre?.clase !== 'nombre' || resto[i - 1]?.clase === ':') return [];
+      return [{ tramo: unirTramos(ficha.tramo, nombre.tramo), nuevo: `${nombre.lexema}: ${tipo}` }];
+    });
+  }
+
   private nombreConTipo(clase: NombreConTipo['clase'], que: string, forma: string): NombreConTipo {
     const nombre = this.exigirNombre(que, forma);
     this.exigir(':', forma);
     const tipo = this.tipo();
+    return this.conSuTipo(clase, nombre, tipo, unirTramos(nombre.tramo, tipo.tramo));
+  }
+
+  private conSuTipo(
+    clase: NombreConTipo['clase'],
+    nombre: Ficha,
+    tipo: TipoSintactico,
+    tramo: Tramo,
+  ): NombreConTipo {
     return this.anadir<NombreConTipo>({
       clase,
       id: this.numero(),
       nombre: nombre.lexema,
       tramoNombre: nombre.tramo,
       tipo,
-      tramo: unirTramos(nombre.tramo, tipo.tramo),
+      tramo,
     });
   }
 
-  private funcion(clase: 'funcion' | 'regla'): Declaracion {
+  /** Da `null` si la cabecera no se entiende. El cuerpo se ha leído igual. */
+  private funcion(clase: 'funcion' | 'regla'): Declaracion | null {
     return this.regla(clase, () => {
       const palabra = this.tomarPalabra();
-      const que = clase === 'regla' ? 'el nombre de la regla' : 'el nombre de la función';
-      const nombre = this.exigirNombre(que, FORMA[clase]);
-      const { parametros, retorno } = this.firma(FORMA[clase]);
+      const cabecera = this.cabecera(clase);
+      if (cabecera === null) return null;
+      const { nombre, parametros, retorno } = cabecera;
       const cuerpo = this.bloque();
       return this.anadir({
         clase,
@@ -671,14 +787,33 @@ class Analizador {
     });
   }
 
-  private firma(forma: string): {
-    readonly parametros: readonly NombreConTipo[];
-    readonly retorno: TipoSintactico | null;
-  } {
+  /**
+   * El nombre y la firma. Si están mal y en la línea no hay ninguna `{`, el cuerpo quedaría suelto y daría un error
+   * por sentencia. Cuando en el programa sobra una `}` es la suya, y se lee como si la cabecera estuviera bien.
+   */
+  private cabecera(clase: 'funcion' | 'regla'): (Firma & { readonly nombre: Ficha }) | null {
+    const que = clase === 'regla' ? 'el nombre de la regla' : 'el nombre de la función';
+    const { anterior: palabra } = this;
+    try {
+      const nombre = this.exigirNombre(que, FORMA[clase]);
+      return { nombre, ...this.firma(FORMA[clase]) };
+    } catch (causa) {
+      const seSigue = causa instanceof Abandono && !this.rendido && !this.conLlave.has(this.ficha);
+      if (!seSigue || !this.abrirLaQueFalta()) throw causa;
+      while (!this.viene('fin') && estaEnLaMismaLinea(palabra, this.ficha)) this.saltar();
+      this.sentencias(palabra);
+      return null;
+    }
+  }
+
+  private firma(forma: string): Firma {
     return this.regla('firma', () => {
       const abre = this.exigir('(', forma);
-      const { elementos: parametros, cierre } = this.lista(abre, '(', { forma, comaFinal: true }, () =>
-        this.nombreConTipo('parametro', 'el nombre de un parámetro', forma),
+      const { elementos: parametros, cierre } = this.lista(
+        abre,
+        '(',
+        { forma, comaFinal: true },
+        this.nombresConTipo('parametro', 'el nombre de un parámetro', forma),
       );
       if (parametros.length > ARGUMENTOS_MAXIMOS) {
         this.anotar(demasiados('parámetros', ARGUMENTOS_MAXIMOS, unirTramos(abre.tramo, cierre)));
@@ -690,7 +825,10 @@ class Analizador {
   /** Lo que devuelve una función, detrás de los paréntesis. */
   private retorno(): TipoSintactico | null {
     if (this.tomarSi('->') !== null) return this.tipo();
-    if (this.viene(':')) this.anotar(faltaFlecha(this.avanzar().tramo));
+    // En `fn f():` lo que falta es la `{`, como en Python: detrás no hay ningún tipo.
+    const conTipo = this.mirar(1).clase === 'nombre' || this.mirar(1).clase === 'fn';
+    if (this.viene(':') && conTipo && estaEnLaMismaLinea(this.ficha, this.mirar(1)))
+      this.anotar(faltaFlecha(this.avanzar().tramo));
     else if (this.viene('nombre') && this.mirar(1).clase === '{') {
       this.anotar(faltaFlecha(tramoVacio(this.anterior.tramo.fin)));
     } else return null;
@@ -723,20 +861,27 @@ class Analizador {
   private bloque(trasUnValor = false): Bloque {
     return this.regla('bloque', () => {
       const abre = this.tomarSi('{') ?? this.sinAbrir(trasUnValor);
-      if (abre === null) return this.unaSentencia();
-      const sentencias: Sentencia[] = [];
-      while (!this.viene('}', 'fin') && !this.empiezaOtraDeclaracion()) {
-        const leida = this.intentar(() => this.sentencia(), EMPIEZA_SENTENCIA, true);
-        if (leida !== null) sentencias.push(leida);
-      }
-      const cierre = this.tomarSi('}');
-      if (cierre === null && this.avisadoSinCerrar !== this.lugar) {
-        this.avisadoSinCerrar = this.lugar;
-        this.anotar(sinCerrar(abre, '{', this.ficha, this.anterior));
-      }
-      const tramo = unirTramos(abre.tramo, cierre?.tramo ?? this.anterior.tramo);
-      return this.anadir<Bloque>({ clase: 'bloque', id: this.numero(), sentencias, tramo });
+      return abre === null ? this.unaSentencia() : this.sentencias(abre);
     });
+  }
+
+  /** Las sentencias de un bloque hasta su `}`. `abre` es su `{`, o la ficha detrás de la que tenía que estar. */
+  private sentencias(abre: Ficha): Bloque {
+    const { empieza } = this;
+    const sentencias: Sentencia[] = [];
+    while (!this.viene('}', 'fin') && !this.empiezaOtraDeclaracion()) {
+      const leida = this.intentar(() => this.sentencia(), EMPIEZA_SENTENCIA, true);
+      if (leida !== null) sentencias.push(leida);
+    }
+    // El bloque puede ser el de una función sin nombre: la sentencia de fuera sigue siendo la misma.
+    this.empieza = empieza;
+    const cierre = this.tomarSi('}');
+    if (cierre === null && this.avisadoSinCerrar !== this.lugar) {
+      this.avisadoSinCerrar = this.lugar;
+      this.anotar(sinCerrar(abre, '{', this.ficha, this.anterior));
+    }
+    const tramo = unirTramos(abre.tramo, cierre?.tramo ?? this.anterior.tramo);
+    return this.anadir<Bloque>({ clase: 'bloque', id: this.numero(), sentencias, tramo });
   }
 
   /**
@@ -747,16 +892,22 @@ class Analizador {
   private sinAbrir(trasUnValor: boolean): Ficha | null {
     const { ficha, anterior } = this;
     const enEstaLinea = !EMPIEZA_SENTENCIA.has(ficha.clase) && this.conLlave.has(ficha);
-    this.anotar(
-      enEstaLinea && trasUnValor
-        ? this.trasUnValor()
-        : inesperado({ que: '`{`', forma: FORMA.bloque }, anterior, ficha),
-    );
+    if (this.viene(':')) {
+      const que = this.mirar(1).clase === '{' ? 'sobra' : this.sobran > 0 ? 'cambia' : 'faltan-las-dos';
+      this.anotar(bloqueConDosPuntos(ficha.tramo, que));
+      this.saltar();
+    } else {
+      this.anotar(
+        enEstaLinea && trasUnValor
+          ? this.trasUnValor()
+          : inesperado({ que: '`{`', forma: FORMA.bloque }, anterior, ficha),
+      );
+    }
     if (enEstaLinea) {
       while (!this.viene('{')) this.saltar();
       return this.avanzar();
     }
-    if (acaba(ficha)) throw new Abandono();
+    if (acaba(this.ficha)) throw new Abandono();
     return this.abrirLaQueFalta() ? anterior : null;
   }
 
@@ -780,10 +931,13 @@ class Analizador {
     if (this.viene(';')) {
       this.anotar(sobraPuntoYComa(ficha));
       this.saltar();
+      // En `si a { }; sino { }` el `sino` está solo por culpa de ese `;`.
+      if (this.viene('sino')) this.sino();
       return null;
     }
-    if (BUCLES_SIN_FINAL.has(ficha.lexema) && !this.declarados.has(ficha.lexema)) {
-      return this.abandonar(bucleSinFinal(ficha));
+    if (!this.declarados.has(ficha.lexema)) {
+      if (BUCLES_SIN_FINAL.has(ficha.lexema)) return this.abandonar(bucleSinFinal(ficha));
+      if (SALEN_DE_UN_BUCLE.has(ficha.lexema)) return this.abandonar(sinSalirDeUnBucle(ficha));
     }
     if (this.viene('var') || this.vienePalabra('sea')) return this.ligadura();
     if (this.vienePalabra('si')) return this.si();
@@ -795,12 +949,38 @@ class Analizador {
     if (this.viene('nombre') && this.mirar(1).clase === '=') return this.asignacion();
     const compuesta = this.compuesta();
     if (compuesta !== null) return this.asignacionCompuesta(compuesta.signo, compuesta.conIgual);
+    if (this.vieneOtroSino()) return this.sinoSuelto();
+    if (this.viene('{')) return this.bloqueSuelto();
+    if (this.viene(')')) return this.abandonar(cierreDeMas(ficha, ficha, 1));
+    if (!EMPIEZA_EXPRESION.has(ficha.clase)) {
+      return this.abandonar(noEmpiezaSentencia(ficha, this.lugar === 0 ? null : this.anterior));
+    }
     return this.expresionSuelta();
+  }
+
+  /** Un `sino` sin su `si`, o un `else`. Lo que lleva se lee igual, para ver qué errores tiene. */
+  private sinoSuelto(): null {
+    const conSi = this.deFuera === 'sino si';
+    this.anotar(sinoSinSi(this.avanzar()));
+    if (conSi || this.vienePalabra('si')) {
+      if (!conSi) this.avanzar();
+      this.comparable(false);
+      this.bloque(true);
+      if (this.vieneOtroSino()) this.sino();
+    } else if (this.viene('{')) this.bloque();
+    else throw new Abandono();
+    return null;
+  }
+
+  private bloqueSuelto(): null {
+    this.anotar(bloqueSinNada(this.ficha.tramo));
+    this.bloque();
+    return null;
   }
 
   private ligadura(): SentenciaLigadura {
     return this.regla('ligadura', () => {
-      const palabra = this.tomarPalabra();
+      const palabra = this.palabraDeLigadura();
       const nombre = this.exigirNombre('el nombre de la variable', FORMA.ligadura);
       const tipo = this.tomarSi(':') === null ? null : this.tipo();
       this.exigir('=', FORMA.ligadura);
@@ -818,6 +998,25 @@ class Analizador {
         tramo: unirTramos(palabra.tramo, fin),
       });
     });
+  }
+
+  /** El `sea` o el `var`, con lo que otros lenguajes ponen entre él y el nombre: `let mut x` o `const int x`. */
+  private palabraDeLigadura(): Ficha {
+    const [palabra, segunda, nombre] = [this.ficha, this.mirar(1), this.mirar(2)];
+    const [mudable, tipo] = [segunda.lexema === 'mut', this.tipoDe(segunda.lexema)];
+    if (nombre.clase !== 'nombre' || (!mudable && tipo === null)) return this.tomarPalabra();
+    const enL = palabra.clase === 'var' || mudable ? 'var' : 'sea';
+    const tramo = unirTramos(palabra.tramo, segunda.tramo);
+    // En `sea mut x` lo único que no existe es `mut`.
+    const lexema = palabra.clase === 'nombre' ? trozoDe(this.texto, tramo) : segunda.lexema;
+    this.anotar(
+      tipo === null
+        ? palabraDeOtroLenguaje({ ...palabra, lexema, tramo }, enL)
+        : tipoDelante({ tipo, deQue: nombre, delante: palabra, enL }),
+    );
+    this.avanzar();
+    this.avanzar();
+    return { ...palabra, clase: enL };
   }
 
   private asignacion(): Sentencia {
@@ -883,7 +1082,7 @@ class Analizador {
       const palabra = this.tomarPalabra();
       const condicion = this.comparable(false);
       const entonces = this.bloque(true);
-      const sino = this.vienePalabra('sino') || this.deFuera === 'sino si' ? this.sino() : null;
+      const sino = this.vieneOtroSino() ? this.sino() : null;
       return this.anadir<SentenciaSi>({
         clase: 'si',
         id: this.numero(),
@@ -893,6 +1092,10 @@ class Analizador {
         tramo: unirTramos(palabra.tramo, (sino ?? entonces).tramo),
       });
     });
+  }
+
+  private vieneOtroSino(): boolean {
+    return this.vienePalabra('sino') || this.deFuera === 'sino si';
   }
 
   private sino(): SentenciaSi | Bloque {
@@ -959,9 +1162,9 @@ class Analizador {
   private funcionDentroDeFuncion(): null {
     const cabecera = unirTramos(this.ficha.tramo, this.mirar(1).tramo);
     const nombre = this.mirar(1).lexema;
-    const { tramo } = this.funcion('funcion');
+    const leida = this.funcion('funcion');
     this.tomarSi(';');
-    this.anotar(funcionDentroDeFuncion(nombre, cabecera, tramo));
+    if (leida !== null) this.anotar(funcionDentroDeFuncion(nombre, cabecera, leida.tramo));
     return null;
   }
 
@@ -978,6 +1181,8 @@ class Analizador {
   private expresionSuelta(): Sentencia {
     return this.regla('expresion-suelta', () => {
       const expresion = this.expresion();
+      const dudosa = this.viene(';') ? this.palabraDudosa() : null;
+      if (dudosa !== null) this.abandonar(dudosa);
       if (this.viene('=')) this.darValorAUnCampo(expresion);
       const tramo = unirTramos(expresion.tramo, this.exigirPuntoYComa());
       return this.anadir({ clase: 'expresion', id: this.numero(), expresion, tramo });

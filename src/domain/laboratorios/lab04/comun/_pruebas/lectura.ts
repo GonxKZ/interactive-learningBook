@@ -7,10 +7,11 @@ import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { Escenario, Mesa, Motor, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 
-function leerPieza({ id, nombre, valor, explicacion, cifras = [], relaciones }: PiezaViva): string[] {
+function leerPieza({ id, nombre, valor, explicacion, cita, cifras = [], relaciones }: PiezaViva): string[] {
   return [
     `[${id}] ${nombre}: ${valor}`,
     `  ${explicacion}`,
+    ...(cita === undefined ? [] : [`  Fuente: ${cita.recurso}, ${cita.lugar}`]),
     ...cifras.map((cifra) =>
       [`  · ${cifra.nombre}: ${cifra.valor}`, cifra.matiz].filter((uno) => uno !== undefined).join(', '),
     ),

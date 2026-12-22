@@ -13,6 +13,10 @@ describe('cómo se escriben los números', () => {
   it('pone coma en los decimales y no deja ceros de sobra', () => {
     expect(decimal(15.2588, 1)).toBe('15,3');
     expect(decimal(12.04, 1)).toBe('12');
+    expect(decimal(1.205, 3)).toBe('1,205');
+    expect(decimal(1.5, 3)).toBe('1,5');
+    expect(decimal(100, 2)).toBe('100');
+    expect(decimal(7.6, 0)).toBe('8');
     expect(decimal(32_000.5, 1)).toBe('32\u202f000,5');
   });
 
@@ -25,6 +29,7 @@ describe('cómo se escriben los números', () => {
   it('escribe los tamaños en la unidad en la que se leen mejor', () => {
     expect(tamano(1)).toBe('1 byte');
     expect(tamano(1000)).toBe('1000 bytes');
+    expect(tamano(1024)).toBe('1 KiB');
     expect(tamano(4096)).toBe('4 KiB');
     expect(tamano(135_168)).toBe('132 KiB');
     expect(tamano(40_000_000)).toBe('38,1 MiB');

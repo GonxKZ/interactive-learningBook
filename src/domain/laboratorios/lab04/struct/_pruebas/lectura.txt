@@ -35,44 +35,58 @@ Los datos suman 10 bytes y la struct ocupa 24. El `double` solo puede empezar en
     char c;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/a] Declaración de `a`: `char a;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/a. Es lo que se coloca en la regla.
     [codigo/b] Declaración de `b`: `double b;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/b. Es lo que se coloca en la regla.
     [codigo/c] Declaración de `c`: `char c;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/c. Es lo que se coloca en la regla.
 [regla] `Registro` en la memoria: 24 bytes
   Ocupa 24 bytes. De ellos, 14 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 14 bytes
   · El mejor orden posible: 16 bytes
     [miembro/a] `a`: Byte 0: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/b] Hueco delante de `b`: Bytes 1 a 7: 7 bytes sin usar
       Aquí no hay ningún dato. `b` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/b. Detrás empieza `b`.
     [miembro/b] `b`: Bytes 8 a 15: 8 bytes
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 7 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/c] `c`: Byte 16: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 17 a 23: 7 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 8: 192 bytes, 3 líneas de caché
   8 elementos de 24 bytes ocupan 192 bytes. Para leerlos todos hay que traer 3 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 2 de 8, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 7,6 MiB
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Registro`.
     [linea/0] Línea 0 de caché: Los elementos 0 y 1 enteros y un trozo del 2
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 3 y 4 enteros y trozos del 2 y 5
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Los elementos 6 y 7 enteros y un trozo del 5
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## mayor-a-menor: Los mismos miembros en otro orden
 Las dos structs guardan lo mismo. Coloca las dos a la vez y busca adónde han ido a parar los huecos.
@@ -103,44 +117,58 @@ Baja de 24 a 16 bytes. Los dos `char` caben juntos detrás del `double` y desapa
     char c;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/a] Declaración de `a`: `char a;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/a. Es lo que se coloca en la regla.
     [codigo/b] Declaración de `b`: `double b;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/b. Es lo que se coloca en la regla.
     [codigo/c] Declaración de `c`: `char c;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/c. Es lo que se coloca en la regla.
 [regla] `Registro` en la memoria: 24 bytes
   Ocupa 24 bytes. De ellos, 14 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 14 bytes
   · El mejor orden posible: 16 bytes
     [miembro/a] `a`: Byte 0: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/b] Hueco delante de `b`: Bytes 1 a 7: 7 bytes sin usar
       Aquí no hay ningún dato. `b` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/b. Detrás empieza `b`.
     [miembro/b] `b`: Bytes 8 a 15: 8 bytes
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 7 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/c] `c`: Byte 16: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 17 a 23: 7 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 8: 192 bytes, 3 líneas de caché
   8 elementos de 24 bytes ocupan 192 bytes. Para leerlos todos hay que traer 3 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 2 de 8, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 7,6 MiB
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Registro`.
     [linea/0] Línea 0 de caché: Los elementos 0 y 1 enteros y un trozo del 2
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 3 y 4 enteros y trozos del 2 y 5
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Los elementos 6 y 7 enteros y un trozo del 5
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ### `double`, `char`, `char`
 1. Colocar `b`
@@ -162,39 +190,51 @@ Baja de 24 a 16 bytes. Los dos `char` caben juntos detrás del `double` y desapa
     char c;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/b] Declaración de `b`: `double b;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/b. Es lo que se coloca en la regla.
     [codigo/a] Declaración de `a`: `char a;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/a. Es lo que se coloca en la regla.
     [codigo/c] Declaración de `c`: `char c;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/c. Es lo que se coloca en la regla.
 [regla] `Registro` en la memoria: 16 bytes
   Ocupa 16 bytes. De ellos, 6 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 6 bytes
   · El mejor orden posible: 16 bytes
     [miembro/b] `b`: Bytes 0 a 7: 8 bytes
       Es de tipo `double`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/a] `a`: Byte 8: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/c] `c`: Byte 9: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 10 a 15: 6 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 8: 128 bytes, 2 líneas de caché
   8 elementos de 16 bytes ocupan 128 bytes. Para leerlos todos hay que traer 2 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 0 de 8, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Registro`.
     [linea/0] Línea 0 de caché: Los elementos 0 a 3 enteros
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 4 a 7 enteros
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## un-millon-de-estas: Un millón de partículas
 Los dos arrays tienen las mismas partículas. Fíjate en cuántas caben en cada línea de caché y en cuántas quedan partidas entre dos.
@@ -237,72 +277,98 @@ Cada partícula pasa de 40 a 24 bytes, y entre todas se ahorran 15,3 MiB. Para r
     char estado;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/activa] Declaración de `activa`: `bool activa;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/activa. Es lo que se coloca en la regla.
     [codigo/x] Declaración de `x`: `double x;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/x. Es lo que se coloca en la regla.
     [codigo/tipo] Declaración de `tipo`: `char tipo;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/tipo. Es lo que se coloca en la regla.
     [codigo/y] Declaración de `y`: `double y;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/y. Es lo que se coloca en la regla.
     [codigo/id] Declaración de `id`: `int id;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/id. Es lo que se coloca en la regla.
     [codigo/estado] Declaración de `estado`: `char estado;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/estado. Es lo que se coloca en la regla.
 [regla] `Particula` en la memoria: 40 bytes
   Ocupa 40 bytes. De ellos, 17 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 17 bytes
   · El mejor orden posible: 24 bytes
     [miembro/activa] `activa`: Byte 0: 1 byte
       Es de tipo `bool`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/x] Hueco delante de `x`: Bytes 1 a 7: 7 bytes sin usar
       Aquí no hay ningún dato. `x` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/x. Detrás empieza `x`.
     [miembro/x] `x`: Bytes 8 a 15: 8 bytes
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 7 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/tipo] `tipo`: Byte 16: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/y] Hueco delante de `y`: Bytes 17 a 23: 7 bytes sin usar
       Aquí no hay ningún dato. `y` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/y. Detrás empieza `y`.
     [miembro/y] `y`: Bytes 24 a 31: 8 bytes
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 7 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/id] `id`: Bytes 32 a 35: 4 bytes
       Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/estado] `estado`: Byte 36: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 37 a 39: 3 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 1 000 000: 38,1 MiB, 625 000 líneas de caché
   1 000 000 elementos de 40 bytes ocupan 38,1 MiB. Para leerlos todos hay que traer 625 000 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 500 000 de 1 000 000, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 15,3 MiB
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Particula`.
     [linea/0] Línea 0 de caché: El elemento 0 entero y un trozo del 1
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: El elemento 2 entero y trozos del 1 y 3
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Trozos del 3 y 4
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/3] Línea 3 de caché: El elemento 5 entero y trozos del 4 y 6
       Guarda los bytes 192 a 255 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/4] Línea 4 de caché: El elemento 7 entero y un trozo del 6
       Guarda los bytes 256 a 319 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/5] Línea 5 de caché: El elemento 8 entero y un trozo del 9
       Guarda los bytes 320 a 383 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/6] Línea 6 de caché: El elemento 10 entero y trozos del 9 y 11
       Guarda los bytes 384 a 447 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/7] Línea 7 de caché: Trozos del 11 y 12
       Guarda los bytes 448 a 511 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ### De mayor a menor
 1. Colocar `x`
@@ -336,66 +402,90 @@ Cada partícula pasa de 40 a 24 bytes, y entre todas se ahorran 15,3 MiB. Para r
     char estado;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/x] Declaración de `x`: `double x;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/x. Es lo que se coloca en la regla.
     [codigo/y] Declaración de `y`: `double y;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/y. Es lo que se coloca en la regla.
     [codigo/id] Declaración de `id`: `int id;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/id. Es lo que se coloca en la regla.
     [codigo/activa] Declaración de `activa`: `bool activa;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/activa. Es lo que se coloca en la regla.
     [codigo/tipo] Declaración de `tipo`: `char tipo;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/tipo. Es lo que se coloca en la regla.
     [codigo/estado] Declaración de `estado`: `char estado;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/estado. Es lo que se coloca en la regla.
 [regla] `Particula` en la memoria: 24 bytes
   Ocupa 24 bytes. De ellos, 1 byte es de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 1 byte
   · El mejor orden posible: 24 bytes
     [miembro/x] `x`: Bytes 0 a 7: 8 bytes
       Es de tipo `double`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/y] `y`: Bytes 8 a 15: 8 bytes
       Es de tipo `double`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/id] `id`: Bytes 16 a 19: 4 bytes
       Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/activa] `activa`: Byte 20: 1 byte
       Es de tipo `bool`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/tipo] `tipo`: Byte 21: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/estado] `estado`: Byte 22: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Byte 23: 1 byte sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 1 000 000: 22,9 MiB, 375 000 líneas de caché
   1 000 000 elementos de 24 bytes ocupan 22,9 MiB. Para leerlos todos hay que traer 375 000 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 250 000 de 1 000 000, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Particula`.
     [linea/0] Línea 0 de caché: Los elementos 0 y 1 enteros y un trozo del 2
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 3 y 4 enteros y trozos del 2 y 5
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Los elementos 6 y 7 enteros y un trozo del 5
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/3] Línea 3 de caché: Los elementos 8 y 9 enteros y un trozo del 10
       Guarda los bytes 192 a 255 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/4] Línea 4 de caché: Los elementos 11 y 12 enteros y trozos del 10 y 13
       Guarda los bytes 256 a 319 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/5] Línea 5 de caché: Los elementos 14 y 15 enteros y un trozo del 13
       Guarda los bytes 320 a 383 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/6] Línea 6 de caché: Los elementos 16 y 17 enteros y un trozo del 18
       Guarda los bytes 384 a 447 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/7] Línea 7 de caché: Los elementos 19 y 20 enteros y trozos del 18 y 21
       Guarda los bytes 448 a 511 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## bits-sueltos: Miembros más pequeños que un byte
 Coloca los campos de bits y mira cuál no cabe donde le tocaba. El que no tiene nombre tampoco guarda nada, pero hace algo.
@@ -433,53 +523,70 @@ Ocupa 12 bytes. A `clase` le quedaban 2 bits en su `unsigned` y necesita 4, así
     char fin;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/largo] Declaración de `largo`: `unsigned largo : 30;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/largo. Es lo que se coloca en la regla.
     [codigo/clase] Declaración de `clase`: `unsigned clase : 4;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/clase. Es lo que se coloca en la regla.
     [codigo/urgente] Declaración de `urgente`: `unsigned char urgente : 2;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/urgente. Es lo que se coloca en la regla.
     [codigo/corte] Declaración de un campo sin nombre: `unsigned : 0;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/corte. Es lo que se coloca en la regla.
     [codigo/fin] Declaración de `fin`: `char fin;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/fin. Es lo que se coloca en la regla.
 [regla] `Cabecera` en la memoria: 12 bytes
   Ocupa 12 bytes. De ellos, 6 bytes y 4 bits son de relleno. Se alinea a 4, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 4 bytes
   · Relleno: 6 bytes y 4 bits
   · El mejor orden posible: 8 bytes
     [miembro/largo] `largo`: Bits 0 a 29: 3 bytes y 6 bits
       Es de tipo `unsigned`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/clase] Hueco delante de `clase`: Bits 30 y 31: 2 bits sin usar
       Aquí no hay ningún dato. `clase` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/clase. Detrás empieza `clase`.
     [miembro/clase] `clase`: Bits 32 a 35: 4 bits
       Es de tipo `unsigned`. No cabía en los 2 bits que quedaban de su unidad de 32, así que empieza la siguiente.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/urgente] `urgente`: Bits 36 y 37: 2 bits
       Es de tipo `unsigned char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/corte] Hueco delante de `sin nombre`: Bits 38 a 63: 3 bytes y 2 bits sin usar
       Aquí no hay ningún dato. `sin nombre` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/corte. Detrás empieza `sin nombre`.
     [miembro/corte] `sin nombre`: Byte 8, sin ocupar nada
       Es de tipo `unsigned`. Es un campo de cero bits: no guarda nada y obliga a lo que venga detrás a empezar en una unidad nueva de 32 bits.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/fin] `fin`: Byte 8: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 9 a 11: 3 bytes sin usar
       Redondea el tamaño a un múltiplo de 4. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 4: 48 bytes, 1 línea de caché
   4 elementos de 12 bytes ocupan 48 bytes. Para leerlos todos hay que traer 1 línea de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 0 de 4, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 3,8 MiB
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Cabecera`.
     [linea/0] Línea 0 de caché: Los elementos 0 a 3 enteros
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## empaquetar-tiene-precio: Empaquetar tiene un precio
 Con `packed` el compilador no deja ni un hueco. Mira en el array dónde han caído los `double`.
@@ -510,54 +617,73 @@ De 64, 7; sin empaquetar, 0. La struct baja de 24 a 13 bytes, pero `valor` empie
     int instante;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/canal] Declaración de `canal`: `char canal;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/canal. Es lo que se coloca en la regla.
     [codigo/valor] Declaración de `valor`: `double valor;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/valor. Es lo que se coloca en la regla.
     [codigo/instante] Declaración de `instante`: `int instante;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/instante. Es lo que se coloca en la regla.
 [regla] `Muestra` en la memoria: 24 bytes
   Ocupa 24 bytes. De ellos, 11 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 11 bytes
   · El mejor orden posible: 16 bytes
     [miembro/canal] `canal`: Byte 0: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/valor] Hueco delante de `valor`: Bytes 1 a 7: 7 bytes sin usar
       Aquí no hay ningún dato. `valor` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/valor. Detrás empieza `valor`.
     [miembro/valor] `valor`: Bytes 8 a 15: 8 bytes
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 7 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/instante] `instante`: Bytes 16 a 19: 4 bytes
       Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 20 a 23: 4 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 64: 1,5 KiB, 24 líneas de caché
   64 elementos de 24 bytes ocupan 1,5 KiB. Para leerlos todos hay que traer 24 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 16 de 64, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 7,6 MiB
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Muestra`.
     [linea/0] Línea 0 de caché: Los elementos 0 y 1 enteros y un trozo del 2
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 3 y 4 enteros y trozos del 2 y 5
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Los elementos 6 y 7 enteros y un trozo del 5
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/3] Línea 3 de caché: Los elementos 8 y 9 enteros y un trozo del 10
       Guarda los bytes 192 a 255 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/4] Línea 4 de caché: Los elementos 11 y 12 enteros y trozos del 10 y 13
       Guarda los bytes 256 a 319 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/5] Línea 5 de caché: Los elementos 14 y 15 enteros y un trozo del 13
       Guarda los bytes 320 a 383 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/6] Línea 6 de caché: Los elementos 16 y 17 enteros y un trozo del 18
       Guarda los bytes 384 a 447 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/7] Línea 7 de caché: Los elementos 19 y 20 enteros y trozos del 18 y 21
       Guarda los bytes 448 a 511 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ### Con `packed`
 1. Colocar `canal`
@@ -579,50 +705,67 @@ De 64, 7; sin empaquetar, 0. La struct baja de 24 a 13 bytes, pero `valor` empie
     int instante;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/canal] Declaración de `canal`: `char canal;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/canal. Es lo que se coloca en la regla.
     [codigo/valor] Declaración de `valor`: `double valor;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/valor. Es lo que se coloca en la regla.
     [codigo/instante] Declaración de `instante`: `int instante;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/instante. Es lo que se coloca en la regla.
 [regla] `Muestra` en la memoria: 13 bytes
   Ocupa 13 bytes. No tiene ni un bit de relleno. Se alinea a 1, por ir empaquetada.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 1 byte
   · Relleno: 0 bytes
   · El mejor orden posible: 13 bytes
     [miembro/canal] `canal`: Byte 0: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/valor] `valor`: Bytes 1 a 8: 8 bytes
       Es de tipo `double`. Empieza en el primer sitio libre, que ya le vale. Queda desalineado: su tipo pide un múltiplo de 8.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       · Partidos entre dos líneas de caché: 7 de 64, en el array, con líneas de 64 bytes
     [miembro/instante] `instante`: Bytes 9 a 12: 4 bytes
       Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale. Queda desalineado: su tipo pide un múltiplo de 4.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       · Partidos entre dos líneas de caché: 3 de 64, en el array, con líneas de 64 bytes
 [array] Array de 64: 832 bytes, 13 líneas de caché
   64 elementos de 13 bytes ocupan 832 bytes. Para leerlos todos hay que traer 13 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 12 de 64, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Muestra`.
     [linea/0] Línea 0 de caché: Los elementos 0 a 3 enteros y un trozo del 4
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 5 a 8 enteros y trozos del 4 y 9
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Los elementos 10 a 13 enteros y trozos del 9 y 14
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/3] Línea 3 de caché: Los elementos 15 a 18 enteros y trozos del 14 y 19
       Guarda los bytes 192 a 255 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/4] Línea 4 de caché: Los elementos 20 a 23 enteros y trozos del 19 y 24
       Guarda los bytes 256 a 319 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/5] Línea 5 de caché: Los elementos 25 a 28 enteros y trozos del 24 y 29
       Guarda los bytes 320 a 383 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/6] Línea 6 de caché: Los elementos 30 a 33 enteros y trozos del 29 y 34
       Guarda los bytes 384 a 447 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/7] Línea 7 de caché: Los elementos 35 a 38 enteros y trozos del 34 y 39
       Guarda los bytes 448 a 511 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## la-union: Tres miembros en el mismo sitio
 Coloca los tres y mira en qué byte empieza cada uno. Después, adivina de quién es el final.
@@ -652,46 +795,59 @@ Ocupa 16 bytes. El tamaño lo pone el miembro mayor, que mide 12, y la alineaci�
     int trio[3];
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/letra] Declaración de `letra`: `char letra;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/letra. Es lo que se coloca en la regla.
     [codigo/real] Declaración de `real`: `double real;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/real. Es lo que se coloca en la regla.
     [codigo/trio] Declaración de `trio`: `int trio[3];`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/trio. Es lo que se coloca en la regla.
 [regla] `Dato` en la memoria: 16 bytes
   Ocupa 16 bytes. No tiene ni un bit de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 0 bytes
   · El mejor orden posible: 16 bytes
     [miembro/letra] `letra`: Byte 0: 1 byte
       Es de tipo `char`. En una unión todos los miembros empiezan en el byte 0, unos encima de otros.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → compite miembro/real. Usan los mismos bytes: escribir en `letra` pisa lo que hubiera en `real`.
       → compite miembro/trio. Usan los mismos bytes: escribir en `letra` pisa lo que hubiera en `trio`.
     [miembro/real] `real`: Bytes 0 a 7: 8 bytes
       Es de tipo `double`. En una unión todos los miembros empiezan en el byte 0, unos encima de otros.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → compite miembro/letra. Usan los mismos bytes: escribir en `real` pisa lo que hubiera en `letra`.
       → compite miembro/trio. Usan los mismos bytes: escribir en `real` pisa lo que hubiera en `trio`.
     [miembro/trio] `trio`: Bytes 0 a 11: 12 bytes
       Es de tipo `int[3]`. En una unión todos los miembros empiezan en el byte 0, unos encima de otros.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → compite miembro/letra. Usan los mismos bytes: escribir en `trio` pisa lo que hubiera en `letra`.
       → compite miembro/real. Usan los mismos bytes: escribir en `trio` pisa lo que hubiera en `real`.
         [miembro/trio/0] `trio[0]`: Bytes 0 a 3: 4 bytes
           Es de tipo `int`. Los elementos de un array van seguidos.
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
         [miembro/trio/1] `trio[1]`: Bytes 4 a 7: 4 bytes
           Es de tipo `int`. Los elementos de un array van seguidos.
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
         [miembro/trio/2] `trio[2]`: Bytes 8 a 11: 4 bytes
           Es de tipo `int`. Los elementos de un array van seguidos.
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
 [array] Array de 4: 64 bytes, 1 línea de caché
   4 elementos de 16 bytes ocupan 64 bytes. Para leerlos todos hay que traer 1 línea de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 0 de 4, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Dato`.
     [linea/0] Línea 0 de caché: Los elementos 0 a 3 enteros
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## una-dentro-de-otra: Una struct dentro de otra
 Al final de `Punto` sobran bytes, y `marca` solo necesita uno. Mira si el compilador lo aprovecha.
@@ -717,43 +873,57 @@ Al final de `Punto` sobran bytes, y `marca` solo necesita uno. Mira si el compil
     char marca;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/punto] Declaración de `punto`: `struct Punto punto;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/punto. Es lo que se coloca en la regla.
     [codigo/marca] Declaración de `marca`: `char marca;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/marca. Es lo que se coloca en la regla.
 [regla] `Vertice` en la memoria: 24 bytes
   Ocupa 24 bytes. De ellos, 7 bytes son de relleno, y 7 bytes más ya venían dentro de sus miembros. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 14 bytes
   · El mejor orden posible: 24 bytes
     [miembro/punto] `punto`: Bytes 0 a 15: 16 bytes
       Es de tipo `Punto`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       · Partidos entre dos líneas de caché: 1 de 8, en el array, con líneas de 64 bytes
         [miembro/punto/x] `punto.x`: Bytes 0 a 7: 8 bytes
           Es de tipo `double`. Empieza en el primer sitio libre, que ya le vale.
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
         [miembro/punto/color] `punto.color`: Byte 8: 1 byte
           Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
         [relleno-final/miembro/punto] Relleno del final de `punto`: Bytes 9 a 15: 7 bytes sin usar
           Es de `punto`, que ocupa un número entero de veces su alineación. Nadie más puede guardar nada aquí.
+          Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/marca] `marca`: Byte 16: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 17 a 23: 7 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 8: 192 bytes, 3 líneas de caché
   8 elementos de 24 bytes ocupan 192 bytes. Para leerlos todos hay que traer 3 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 2 de 8, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Vertice`.
     [linea/0] Línea 0 de caché: Los elementos 0 y 1 enteros y un trozo del 2
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 3 y 4 enteros y trozos del 2 y 5
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Los elementos 6 y 7 enteros y un trozo del 5
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ### Con sus miembros sueltos
 1. Colocar `x`
@@ -775,39 +945,51 @@ Al final de `Punto` sobran bytes, y `marca` solo necesita uno. Mira si el compil
     char marca;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/x] Declaración de `x`: `double x;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/x. Es lo que se coloca en la regla.
     [codigo/color] Declaración de `color`: `char color;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/color. Es lo que se coloca en la regla.
     [codigo/marca] Declaración de `marca`: `char marca;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/marca. Es lo que se coloca en la regla.
 [regla] `Vertice` en la memoria: 16 bytes
   Ocupa 16 bytes. De ellos, 6 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 6 bytes
   · El mejor orden posible: 16 bytes
     [miembro/x] `x`: Bytes 0 a 7: 8 bytes
       Es de tipo `double`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/color] `color`: Byte 8: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/marca] `marca`: Byte 9: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 10 a 15: 6 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 8: 128 bytes, 2 líneas de caché
   8 elementos de 16 bytes ocupan 128 bytes. Para leerlos todos hay que traer 2 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 0 de 8, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Vertice`.
     [linea/0] Línea 0 de caché: Los elementos 0 a 3 enteros
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: Los elementos 4 a 7 enteros
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## miembro-flexible: Un array sin tamaño al final
 Quien pide la memoria decide cuántos elementos tiene `carga`. Mira qué cuenta de él en el tamaño de la struct.
@@ -837,40 +1019,52 @@ Quien pide la memoria decide cuántos elementos tiene `carga`. Mira qué cuenta 
     double carga[];
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/clase] Declaración de `clase`: `char clase;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/clase. Es lo que se coloca en la regla.
     [codigo/largo] Declaración de `largo`: `unsigned short largo;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/largo. Es lo que se coloca en la regla.
     [codigo/carga] Declaración de `carga`: `double carga[];`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/carga. Es lo que se coloca en la regla.
 [regla] `Paquete` en la memoria: 8 bytes
   Ocupa 8 bytes. De ellos, 5 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 5 bytes
   · El mejor orden posible: 8 bytes
     [miembro/clase] `clase`: Byte 0: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/largo] Hueco delante de `largo`: Byte 1: 1 byte sin usar
       Aquí no hay ningún dato. `largo` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/largo. Detrás empieza `largo`.
     [miembro/largo] `largo`: Bytes 2 y 3: 2 bytes
       Es de tipo `unsigned short`. Tiene que empezar en un múltiplo de 2, y el primero libre queda 1 byte más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/carga] Hueco delante de `carga`: Bytes 4 a 7: 4 bytes sin usar
       Aquí no hay ningún dato. `carga` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/carga. Detrás empieza `carga`.
     [miembro/carga] `carga`: Byte 8, sin ocupar nada
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 4 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
 [array] Array de 1: 8 bytes, 1 línea de caché
   1 elemento de 8 bytes ocupan 8 bytes. Para leerlos todos hay que traer 1 línea de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 0 de 1, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Paquete`.
     [linea/0] Línea 0 de caché: El elemento 0 entero
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## base-vacia-y-solapables: Una clase sin datos
 `Etiqueta` no tiene ningún miembro. Mira cuánto ocupa dentro de otra clase y qué cambia al decirle a C++ que no necesita una dirección propia.
@@ -897,32 +1091,41 @@ Quien pide la memoria decide cuántos elementos tiene `carga`. Mira qué cuenta 
     int valor;
 };`
   En C++ los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/etiqueta] Declaración de `etiqueta`: `Etiqueta etiqueta;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
       → describe miembro/etiqueta. Es lo que se coloca en la regla.
     [codigo/valor] Declaración de `valor`: `int valor;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
       → describe miembro/valor. Es lo que se coloca en la regla.
 [regla] `Caja` en la memoria: 8 bytes
   Ocupa 8 bytes. De ellos, 3 bytes son de relleno. Se alinea a 4, como el más exigente de sus componentes.
+  Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
   · Alineación: 4 bytes
   · Relleno: 3 bytes
   · El mejor orden posible: 8 bytes
     [miembro/etiqueta] `etiqueta`: Byte 0: 1 byte
       Es de tipo `Etiqueta`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
     [relleno/miembro/valor] Hueco delante de `valor`: Bytes 1 a 3: 3 bytes sin usar
       Aquí no hay ningún dato. `valor` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
       → precede miembro/valor. Detrás empieza `valor`.
     [miembro/valor] `valor`: Bytes 4 a 7: 4 bytes
       Es de tipo `int`. Tiene que empezar en un múltiplo de 4, y el primero libre queda 3 bytes más allá.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
 [array] Array de 8: 64 bytes, 1 línea de caché
   8 elementos de 8 bytes ocupan 64 bytes. Para leerlos todos hay que traer 1 línea de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 0 de 8, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Caja`.
     [linea/0] Línea 0 de caché: Los elementos 0 a 7 enteros
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ### Con `[[no_unique_address]]`
 1. Colocar `etiqueta`
@@ -940,29 +1143,37 @@ Quien pide la memoria decide cuántos elementos tiene `carga`. Mira qué cuenta 
     int valor;
 };`
   En C++ los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/etiqueta] Declaración de `etiqueta`: `[[no_unique_address]] Etiqueta etiqueta;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
       → describe miembro/etiqueta. Es lo que se coloca en la regla.
     [codigo/valor] Declaración de `valor`: `int valor;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
       → describe miembro/valor. Es lo que se coloca en la regla.
 [regla] `Caja` en la memoria: 4 bytes
   Ocupa 4 bytes. No tiene ni un bit de relleno. Se alinea a 4, como el más exigente de sus componentes.
+  Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
   · Alineación: 4 bytes
   · Relleno: 0 bytes
   · El mejor orden posible: 4 bytes
     [miembro/etiqueta] `etiqueta`: Byte 0, sin ocupar nada
       Es de tipo `Etiqueta`. No tiene datos, así que comparte el byte 0 con lo que haya allí y no gasta sitio.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
     [miembro/valor] `valor`: Bytes 0 a 3: 4 bytes
       Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
 [array] Array de 8: 32 bytes, 1 línea de caché
   8 elementos de 4 bytes ocupan 32 bytes. Para leerlos todos hay que traer 1 línea de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 0 de 8, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 0 bytes
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Caja`.
     [linea/0] Línea 0 de caché: Los elementos 0 a 7 enteros
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
 
 ## libre: Tu struct
 Arrastra los miembros, cambia sus tipos, empaquétala o haz el array más largo. Intenta bajar del tamaño que da el mejor orden.
@@ -998,69 +1209,95 @@ Arrastra los miembros, cambia sus tipos, empaquétala o haz el array más largo.
     char estado;
 };`
   En C los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
   → describe regla. De este texto sale la posición de cada byte.
     [codigo/activa] Declaración de `activa`: `bool activa;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/activa. Es lo que se coloca en la regla.
     [codigo/x] Declaración de `x`: `double x;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/x. Es lo que se coloca en la regla.
     [codigo/tipo] Declaración de `tipo`: `char tipo;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/tipo. Es lo que se coloca en la regla.
     [codigo/y] Declaración de `y`: `double y;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/y. Es lo que se coloca en la regla.
     [codigo/id] Declaración de `id`: `int id;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/id. Es lo que se coloca en la regla.
     [codigo/estado] Declaración de `estado`: `char estado;`
       Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §6.7.3.2, p. 117-120
       → describe miembro/estado. Es lo que se coloca en la regla.
 [regla] `Particula` en la memoria: 40 bytes
   Ocupa 40 bytes. De ellos, 17 bytes son de relleno. Se alinea a 8, como el más exigente de sus componentes.
+  Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
   · Alineación: 8 bytes
   · Relleno: 17 bytes
   · El mejor orden posible: 24 bytes
     [miembro/activa] `activa`: Byte 0: 1 byte
       Es de tipo `bool`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/x] Hueco delante de `x`: Bytes 1 a 7: 7 bytes sin usar
       Aquí no hay ningún dato. `x` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/x. Detrás empieza `x`.
     [miembro/x] `x`: Bytes 8 a 15: 8 bytes
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 7 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/tipo] `tipo`: Byte 16: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno/miembro/y] Hueco delante de `y`: Bytes 17 a 23: 7 bytes sin usar
       Aquí no hay ningún dato. `y` no podía empezar antes, y lo que quede escrito en este hueco no significa nada, aunque `memcmp` lo compare.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → precede miembro/y. Detrás empieza `y`.
     [miembro/y] `y`: Bytes 24 a 31: 8 bytes
       Es de tipo `double`. Tiene que empezar en un múltiplo de 8, y el primero libre queda 7 bytes más allá.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/id] `id`: Bytes 32 a 35: 4 bytes
       Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [miembro/estado] `estado`: Byte 36: 1 byte
       Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
     [relleno-final] Relleno del final: Bytes 37 a 39: 3 bytes sin usar
       Redondea el tamaño a un múltiplo de 8. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
       → alimenta array. Deja alineado el siguiente elemento del array.
 [array] Array de 16: 640 bytes, 10 líneas de caché
   16 elementos de 40 bytes ocupan 640 bytes. Para leerlos todos hay que traer 10 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
   · Elementos a caballo entre dos líneas: 8 de 16, si el array empieza al principio de una línea
   · Lo que ahorra el mejor orden en un millón: 15,3 MiB
   → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Particula`.
     [linea/0] Línea 0 de caché: El elemento 0 entero y un trozo del 1
       Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/1] Línea 1 de caché: El elemento 2 entero y trozos del 1 y 3
       Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/2] Línea 2 de caché: Trozos del 3 y 4
       Guarda los bytes 128 a 191 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/3] Línea 3 de caché: El elemento 5 entero y trozos del 4 y 6
       Guarda los bytes 192 a 255 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/4] Línea 4 de caché: El elemento 7 entero y un trozo del 6
       Guarda los bytes 256 a 319 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/5] Línea 5 de caché: El elemento 8 entero y un trozo del 9
       Guarda los bytes 320 a 383 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/6] Línea 6 de caché: El elemento 10 entero y trozos del 9 y 11
       Guarda los bytes 384 a 447 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
     [linea/7] Línea 7 de caché: Trozos del 11 y 12
       Guarda los bytes 448 a 511 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53

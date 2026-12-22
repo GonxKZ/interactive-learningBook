@@ -27,7 +27,8 @@ export interface Forma {
   readonly alineacion: number;
   /**
    * Bytes de los que es dueño cuando es base o miembro solapable (el `nvsize` del ABI de Itanium): sin
-   * su relleno final si no es POD, porque ese relleno lo puede aprovechar lo que venga detrás.
+   * su relleno final si no es POD, porque ese relleno lo puede aprovechar lo que venga detrás. Una clase
+   * vacía no es dueña de ninguno.
    */
   readonly propios: number;
   /** Clase vacía de C++: sin datos, con solo bases vacías y miembros vacíos solapables. */
@@ -196,10 +197,10 @@ export function colocarBase(
 ): Parcial {
   const forma = exigir(formaDeTipo(tipo, contexto), tipo);
   const { desde, choques, enCero } = buscarSitio(parcial, forma, forma.alineacion, forma.vacia);
-  const ocupa = forma.vacia ? 0 : forma.propios;
+  const ocupa = forma.propios;
   return {
     bits: forma.vacia ? parcial.bits : 8 * (desde + ocupa),
-    bytes: Math.max(parcial.bytes, desde + (forma.vacia ? forma.bytes : forma.propios)),
+    bytes: Math.max(parcial.bytes, desde + (forma.vacia ? forma.bytes : ocupa)),
     alineacion: Math.max(parcial.alineacion, forma.alineacion),
     vacios: [...parcial.vacios, ...desplazar(forma.vacios, desde)],
     colocados: [
@@ -311,7 +312,7 @@ export function colocarMiembro(
   const solapable = miembro.solapable === true;
   const vacio = solapable && forma.vacia;
   const { desde, choques, enCero } = buscarSitio(parcial, forma, alineacion, vacio);
-  const ocupa = vacio ? 0 : solapable ? forma.propios : forma.bytes;
+  const ocupa = solapable ? forma.propios : forma.bytes;
   return {
     bits: vacio ? parcial.bits : 8 * (desde + ocupa),
     bytes: Math.max(parcial.bytes, desde + (vacio ? forma.bytes : ocupa)),
@@ -331,37 +332,27 @@ export function colocarMiembro(
   };
 }
 
-/** Una clase es vacía si no tiene datos: solo bases vacías, miembros vacíos solapables y anchos cero. */
+/**
+ * Una clase es vacía si no tiene datos: solo bases vacías, miembros vacíos solapables y anchos cero. Una
+ * unión o una struct de C nunca lo son, porque llevan al menos un miembro con nombre.
+ */
 function esVacia(agregado: Agregado, contexto: Contexto): boolean {
-  if (contexto.lenguaje === 'c' || agregado.clase === 'union') return false;
   const basesVacias = (agregado.bases ?? []).every((base) => formaDeTipo(base, contexto)?.vacia === true);
   const miembrosVacios = agregado.miembros.every((miembro) =>
     miembro.bits === undefined
-      ? miembro.solapable === true &&
-        miembro.cuantos === undefined &&
-        formaDeMiembro(miembro, contexto)?.vacia === true
+      ? miembro.solapable === true && formaDeMiembro(miembro, contexto)?.vacia === true
       : miembro.bits === 0,
   );
   return basesVacias && miembrosVacios;
 }
 
 /**
- * Termina un agregado: suma lo que ocupan del todo los miembros solapables, redondea el tamaño a la
- * alineación y calcula lo que hace falta para ponerlo dentro de otro.
+ * Termina un agregado: redondea el tamaño a la alineación, que es también lo menos que ocupa, y calcula
+ * lo que hace falta para ponerlo dentro de otro.
  */
 export function cerrar(parcial: Parcial, agregado: Agregado, contexto: Contexto): Disposicion {
-  let bytes = parcial.bytes;
-  for (const miembro of agregado.miembros) {
-    if (miembro.solapable !== true) continue;
-    const colocado = parcial.colocados.find(
-      ({ componente, clase }) => clase === 'miembro' && componente === miembro.nombre,
-    );
-    const forma = formaDeMiembro(miembro, contexto);
-    if (colocado !== undefined && forma !== null) bytes = Math.max(bytes, colocado.desde / 8 + forma.bytes);
-  }
   const { alineacion } = parcial;
-  const redondeado = redondear(bytes, alineacion);
-  const total = contexto.lenguaje === 'c++' && redondeado === 0 ? alineacion : redondeado;
+  const total = Math.max(alineacion, redondear(parcial.bytes, alineacion));
   const vacia = esVacia(agregado, contexto);
   const pod =
     (agregado.bases ?? []).length === 0 &&
@@ -374,7 +365,7 @@ export function cerrar(parcial: Parcial, agregado: Agregado, contexto: Contexto)
     clase: agregado.clase,
     bytes: total,
     alineacion,
-    propios: pod ? total : parcial.bytes,
+    propios: vacia ? 0 : pod ? total : parcial.bytes,
     vacia,
     pod,
     vacios: vacia ? [{ tipo: agregado.nombre, desde: 0 }, ...parcial.vacios] : parcial.vacios,

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { leerMesa } from '../comun/_pruebas/lectura.ts';
+import { leerMesa, leerPiezas } from '../comun/_pruebas/lectura.ts';
 import type { Agregado, Miembro } from '../comun/declaracion.ts';
+import type { Colocacion } from '../comun/disposicion.ts';
 import { escenariosDeStruct } from './escenarios.ts';
 import { mesaDeStruct } from './mesa.ts';
 import { motorDeStruct } from './motor.ts';
 import type { AccionDeStruct, ConfiguracionDeStruct, EstadoDeStruct } from './motor.ts';
 
-const { iniciar, reducir, narrar, describir, examinar, siguiente } = motorDeStruct;
+const { iniciar, reducir, narrar, describir, examinar, siguiente, invariantes } = motorDeStruct;
 
 const m = (nombre: string, tipo: string, resto: Partial<Miembro> = {}): Miembro => ({
   nombre,
@@ -20,6 +21,21 @@ const conMiembros = (...miembros: Miembro[]): ConfiguracionDeStruct => ({
   elementosEnArray: 8,
   bytesPorLinea: 64,
 });
+/** Con tantos miembros distintos, la búsqueda del mejor orden no llega a acabar. */
+const SIN_ACABAR = conMiembros(
+  m('a', 'char', { alinear: 16 }),
+  m('b', 'short', { alinear: 16 }),
+  m('c', 'int', { alinear: 16 }),
+  m('d', 'char', { alinear: 16 }),
+  m('e', 'double'),
+  m('f', 'int'),
+  m('g', 'short'),
+  m('h', 'char'),
+  m('i', 'unsigned', { bits: 11 }),
+  m('j', 'long', { bits: 23 }),
+  m('k', 'char', { cuantos: 3 }),
+  m('l', 'short', { cuantos: 3 }),
+);
 const HUECOS = conMiembros(m('a', 'char'), m('b', 'double'), m('c', 'char'));
 
 /** Aplica las acciones y devuelve el estado final con lo que se ha contado en el último paso. */
@@ -109,6 +125,22 @@ describe('las demás maneras de cambiar la declaración', () => {
     expect(jugar(HUECOS, { tipo: 'ordenar-optimo' }, { tipo: 'ordenar-optimo' }).texto).toBe(
       'Ningún orden baja de 16 bytes, y este ya los ocupa.',
     );
+  });
+
+  it('si la búsqueda se corta antes de probarlos todos, no asegura que sea el mejor', () => {
+    expect(
+      jugar(SIN_ACABAR, { tipo: 'mover-miembro', desde: 4, hacia: 0 }, { tipo: 'ordenar-optimo' }).texto,
+    ).toMatch(/^En el mejor orden que se ha encontrado, /u);
+    const { estado, texto } = jugar(SIN_ACABAR, { tipo: 'ordenar-optimo' }, { tipo: 'ordenar-optimo' });
+    expect(estado.optimo.demostrado).toBe(false);
+    expect(texto).toBe(
+      `Ocupa ${estado.optimo.bytes} bytes y no se ha encontrado un orden que ocupe menos, aunque quedan muchos sin probar.`,
+    );
+    expect(examinar(estado, 'regla')?.cifras?.at(-1)).toEqual({
+      nombre: 'El mejor orden encontrado',
+      valor: `${estado.optimo.bytes} bytes`,
+      categoria: 'abi',
+    });
   });
 
   it('empaquetar quita el relleno y cuenta los desalineados, y quitarlo lo devuelve', () => {
@@ -289,5 +321,180 @@ describe('las piezas', () => {
     expect(examinar(estado, 'array')?.partes).toHaveLength(8);
     expect(examinar(estado, 'linea/7')).not.toBeNull();
     expect(examinar(estado, 'linea/8')).toBeNull();
+  });
+
+  it('un hueco del final que no existe no se puede examinar', () => {
+    const { estado } = jugar(conMiembros(m('n', 'long')), { tipo: 'colocar-todo' });
+    expect(examinar(estado, 'relleno-final')).toBeNull();
+    expect(examinar(estado, 'regla')?.partes).toEqual(['miembro/n']);
+  });
+
+  it('un vacío colocado detrás de todo gasta su byte, y ahí no hay relleno', () => {
+    const vacio = { solapable: true } as const;
+    const { estado } = jugar(
+      {
+        ...conMiembros(m('c', 'char'), m('a', 'Etiqueta', vacio), m('b', 'Etiqueta', vacio)),
+        lenguaje: 'c++',
+        tipos: cpp.tipos,
+      },
+      { tipo: 'colocar-todo' },
+    );
+    expect(estado.disposicion?.bytes).toBe(2);
+    expect(examinar(estado, 'regla')?.explicacion).toBe(
+      'Ocupa 2 bytes. No tiene ni un bit de relleno. Se alinea a 1, como el más exigente de sus componentes.',
+    );
+  });
+
+  const punto: Agregado = {
+    nombre: 'Punto',
+    clase: 'struct',
+    miembros: [m('marca', 'char'), m('mi_y', 'short', { cuantos: 2 }), m('z', 'int')],
+  };
+  const caja: Agregado = {
+    nombre: 'Caja',
+    clase: 'struct',
+    miembros: [m('esquinas', 'Punto', { cuantos: 2 }), m('color', 'char')],
+  };
+  it.each<readonly [string, ConfiguracionDeStruct, readonly AccionDeStruct[]]>([
+    ['clase-a-medias', cpp, [{ tipo: 'colocar-siguiente' }, { tipo: 'colocar-siguiente' }]],
+    ['clase', cpp, [{ tipo: 'colocar-todo' }]],
+    [
+      'cajas-dentro-de-cajas',
+      {
+        ...conMiembros(m('id', 'char'), m('caja', 'Caja'), m('resto', 'Punto', { flexible: true })),
+        tipos: [punto, caja],
+      },
+      [{ tipo: 'colocar-todo' }],
+    ],
+    [
+      'empaquetada-con-bits',
+      {
+        ...conMiembros(
+          m('a', 'char'),
+          m('b', 'unsigned', { bits: 5 }),
+          m('hueco', 'unsigned', { bits: 3, anonimo: true }),
+          m('c', 'int'),
+          m('d', 'Punto'),
+          m('e', 'double', { flexible: true }),
+        ),
+        tipos: [punto],
+      },
+      [{ tipo: 'alternar-empaquetado' }],
+    ],
+    [
+      'union',
+      {
+        ...conMiembros(),
+        tipos: [punto],
+        agregado: {
+          nombre: 'Trozo',
+          clase: 'union',
+          miembros: [m('p', 'Punto'), m('bits', 'unsigned', { bits: 11 }), m('v', 'float', { cuantos: 2 })],
+        },
+      },
+      [{ tipo: 'colocar-todo' }],
+    ],
+  ])('se leen como se revisaron: %s', async (nombre, configuracion, acciones) => {
+    const { estado } = jugar(configuracion, ...acciones);
+    await expect(`${leerPiezas(motorDeStruct, estado).join('\n')}\n`).toMatchFileSnapshot(
+      `_pruebas/piezas-${nombre}.txt`,
+    );
+  });
+});
+
+describe('las cantidades de uno', () => {
+  const una = conMiembros(m('c', 'char'));
+
+  it('se dicen en singular', () => {
+    expect(jugar(una, { tipo: 'colocar-todo' }).texto).toBe('Todo colocado de una vez: `S` mide 1 byte.');
+    expect(jugar(una, { tipo: 'alternar-empaquetado' }).texto).toContain('`S` sigue ocupando 1 byte.');
+    expect(jugar(una, { tipo: 'colocar-siguiente' }, { tipo: 'colocar-siguiente' }).texto).toBe(
+      '`S` mide 1 byte. Se alinea a 1, así que no hay nada que redondear.',
+    );
+    expect(jugar({ ...una, elementosEnArray: 1 }, { tipo: 'cambiar-elementos', cuantos: 1 }).texto).toBe(
+      'El array ya tiene 1 elemento.',
+    );
+    expect(jugar(una, { tipo: 'cambiar-elementos', cuantos: 1 }).texto).toBe(
+      'Un array de 1 elemento ocupa 1 byte, repartidos en 1 línea de caché.',
+    );
+  });
+});
+
+describe('las comprobaciones que hace la mesa en cada paso', () => {
+  const VACIOS = 'dos objetos vacíos del mismo tipo nunca tienen la misma dirección';
+  const TAMANO = 'el tamaño contiene a todos los componentes y es múltiplo de la alineación';
+  const ALINEADOS =
+    'cada componente empieza en un múltiplo de su alineación, y un campo de bits cabe en su unidad';
+  const APARTE = 'en una struct, dos miembros nunca comparten un bit';
+
+  const rotas = (estado: EstadoDeStruct): readonly string[] =>
+    invariantes.filter(({ seCumple }) => !seCumple(estado)).map(({ nombre }) => nombre);
+  /** El estado final de una declaración, con unos componentes cambiados de sitio a mano. */
+  const conCambios = (
+    configuracion: ConfiguracionDeStruct,
+    cambios: Readonly<Record<string, Partial<Colocacion>>>,
+  ): EstadoDeStruct => {
+    const { estado } = jugar(configuracion, { tipo: 'colocar-todo' });
+    const colocados = estado.parcial.colocados.map((uno) => ({ ...uno, ...cambios[uno.componente] }));
+    return { ...estado, parcial: { ...estado.parcial, colocados } };
+  };
+  const bueno = conCambios(HUECOS, {});
+
+  it('no encuentran nada en un estado bueno, ni con los componentes en otro orden', () => {
+    expect(rotas(bueno)).toEqual([]);
+    const { parcial } = bueno;
+    expect(rotas({ ...bueno, parcial: { ...parcial, colocados: parcial.colocados.toReversed() } })).toEqual(
+      [],
+    );
+  });
+
+  it('ven dos miembros que se pisan, aunque sea en parte, y en una unión lo permiten', () => {
+    expect(rotas(conCambios(HUECOS, { b: { desde: 0 } }))).toEqual([APARTE]);
+    const enParte = conCambios(HUECOS, { c: { desde: 120 } });
+    expect(rotas(enParte)).toEqual([APARTE]);
+    expect(rotas({ ...enParte, agregado: { ...enParte.agregado, clase: 'union' } })).toEqual([]);
+  });
+
+  it('algo que no ocupa nada puede estar donde haya otro', () => {
+    const vacio: Partial<Colocacion> = { bits: 0, alineacion: 1 };
+    expect(rotas(conCambios(HUECOS, { c: { ...vacio, desde: 72 } }))).toEqual([]);
+    expect(rotas(conCambios(HUECOS, { a: { ...vacio, desde: 72 } }))).toEqual([]);
+  });
+
+  it('ven un miembro fuera de su alineación', () => {
+    expect(rotas(conCambios(HUECOS, { b: { desde: 32 } }))).toEqual([ALINEADOS]);
+  });
+
+  it('ven un campo de bits a caballo entre dos unidades, salvo que vaya empaquetado', () => {
+    const bits = conMiembros(m('a', 'char'), m('x', 'unsigned', { bits: 8 }), m('y', 'long'));
+    const partido = conCambios(bits, { x: { desde: 28 } });
+    expect(rotas(partido)).toEqual([ALINEADOS]);
+    expect(rotas({ ...partido, agregado: { ...partido.agregado, empaquetado: true } })).toEqual([]);
+    expect(rotas(conCambios(bits, { x: { desde: 24 } }))).toEqual([]);
+    expect(rotas(conCambios(bits, { x: { desde: 32, bits: 0 } }))).toEqual([]);
+  });
+
+  it('ven un tamaño que no cuadra con lo que lleva dentro', () => {
+    const { parcial, disposicion } = bueno;
+    if (disposicion === null) throw new Error('tenía que estar cerrada');
+    expect(rotas({ ...bueno, disposicion: { ...disposicion, bytes: 25 } })).toEqual([TAMANO]);
+    expect(rotas({ ...bueno, disposicion: { ...disposicion, bytes: 16 } })).toEqual([TAMANO]);
+    expect(rotas({ ...bueno, parcial: { ...parcial, bytes: 16 } })).toEqual([TAMANO]);
+    const falta = { ...parcial, colocados: parcial.colocados.slice(1) };
+    expect(rotas({ ...bueno, parcial: falta })).toEqual([TAMANO]);
+    expect(rotas({ ...bueno, parcial: falta, disposicion: null })).toEqual([]);
+    const [a] = parcial.colocados;
+    if (a === undefined) throw new Error('tenía que haber algo colocado');
+    const sobra = { ...parcial, colocados: [...parcial.colocados, { ...a, desde: 136 }] };
+    expect(rotas({ ...bueno, parcial: sobra, disposicion: null })).toEqual([TAMANO]);
+  });
+
+  it('ven dos vacíos del mismo tipo en el mismo byte', () => {
+    const conVacios = (...vacios: readonly (readonly [string, number])[]): EstadoDeStruct => ({
+      ...bueno,
+      parcial: { ...bueno.parcial, vacios: vacios.map(([tipo, desde]) => ({ tipo, desde })) },
+    });
+    expect(rotas(conVacios(['E', 0], ['F', 0], ['E', 1]))).toEqual([]);
+    expect(rotas(conVacios(['E', 0], ['F', 0], ['E', 0]))).toEqual([VACIOS]);
   });
 });

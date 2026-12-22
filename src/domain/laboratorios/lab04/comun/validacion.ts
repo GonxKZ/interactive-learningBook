@@ -8,6 +8,7 @@
 import type { Agregado, Lenguaje, Miembro } from './declaracion.ts';
 import { disponer, disponerTipos, formaDeMiembro, formaDeTipo } from './disposicion.ts';
 import type { Contexto, Disposicion } from './disposicion.ts';
+import { decimal } from './textos.ts';
 import { escalar } from './tipos.ts';
 
 export const MAXIMO_DE_MIEMBROS = 12;
@@ -71,8 +72,7 @@ export type Problema =
   | { readonly clase: 'demasiado-grande'; readonly bytes: number; readonly limite: number }
   | { readonly clase: 'nombre-de-tipo-no-valido' | 'tipo-repetido'; readonly tipo: string };
 
-const esPotenciaDeDos = (valor: number): boolean =>
-  Number.isInteger(valor) && valor > 0 && (valor & (valor - 1)) === 0;
+const esPotenciaDeDos = (valor: number): boolean => valor >= 1 && Number.isInteger(Math.log2(valor));
 
 /** Por qué un agregado solo puede usarse en C++, o `null` si también existe en C. */
 export function razonDeCpp(tipo: string, tipos: readonly Agregado[]): RazonDeCpp | null {
@@ -221,8 +221,7 @@ export function problemasDe(agregado: Agregado, contexto: Declaraciones): readon
   }
   const disposicion = disponer(agregado, contexto);
   const choqueTrasBits = disposicion.colocados.find(
-    ({ clase: cual, motivo, bits, antes }) =>
-      cual === 'miembro' && motivo === 'choque' && bits === 0 && antes % 8 !== 0,
+    ({ motivo, bits, antes }) => motivo === 'choque' && bits === 0 && antes % 8 !== 0,
   );
   if (choqueTrasBits !== undefined) {
     return [{ clase: 'vacio-tras-bits-discutido', nombre: choqueTrasBits.componente }];
@@ -293,7 +292,7 @@ export function explicarProblema(problema: Problema): string {
     case 'flexible-con-extras':
       return 'En esta mesa, un miembro de array flexible no lleva `alignas` ni `[[no_unique_address]]`.';
     case 'alineacion-no-valida':
-      return `La alineación ${problema.bytes} no vale: tiene que ser una potencia de dos, y esta mesa llega hasta ${problema.limite}.`;
+      return `La alineación ${decimal(problema.bytes, 2)} no vale: tiene que ser una potencia de dos, y esta mesa llega hasta ${problema.limite}.`;
     case 'alineacion-menor':
       return `El miembro \`${problema.nombre}\` es un \`${problema.tipo}\`, que pide alineación ${problema.natural}: \`alignas(${problema.bytes})\` no puede bajarla.`;
     case 'solapable-en-c':

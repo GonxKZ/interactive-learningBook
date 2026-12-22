@@ -1,0 +1,64 @@
+[codigo] La declaración: `struct alignas(16) Hija : Etiqueta, Base {
+    [[no_unique_address]] Etiqueta otra;
+    short v[2];
+};`
+  En C++ los miembros van en memoria en el orden en que se escriben, y el compilador no puede cambiarlo.
+  Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
+  → describe regla. De este texto sale la posición de cada byte.
+    [codigo/otra] Declaración de `otra`: `[[no_unique_address]] Etiqueta otra;`
+      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
+      → describe miembro/otra. Es lo que se coloca en la regla.
+    [codigo/v] Declaración de `v`: `short v[2];`
+      Dice el tipo, y con él cuántos bytes hacen falta y en qué múltiplos puede empezar.
+      Fuente: 07-spec-2023-wg21-cpp23-n4950, §11.4.1, párr. 20, p. 273
+      → describe miembro/v. Es lo que se coloca en la regla.
+[regla] `Hija` en la memoria: 16 bytes
+  Ocupa 16 bytes. De ellos, 4 bytes son de relleno, y 3 bytes más ya venían dentro de sus miembros. Se alinea a 16 porque lo pide su declaración.
+  Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+  · Alineación: 16 bytes
+  · Relleno: 7 bytes
+  · El mejor orden posible: 16 bytes
+    [base/etiqueta] Clase base `Etiqueta`: Byte 0, sin ocupar nada
+      Es la parte heredada, de tipo `Etiqueta`. No tiene datos, así que comparte el byte 0 con lo que haya allí y no gasta sitio.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+    [base/base] Clase base `Base`: Bytes 0 a 7: 8 bytes
+      Es la parte heredada, de tipo `Base`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+        [base/base/i] `Base.i`: Bytes 0 a 3: 4 bytes
+          Es de tipo `int`. Empieza en el primer sitio libre, que ya le vale.
+          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+        [base/base/c] `Base.c`: Byte 4: 1 byte
+          Es de tipo `char`. Empieza en el primer sitio libre, que ya le vale.
+          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+        [relleno-final/base/base] Relleno del final de `Base`: Bytes 5 a 7: 3 bytes sin usar
+          Es de `Base`, que ocupa un número entero de veces su alineación. Nadie más puede guardar nada aquí.
+          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+    [miembro/otra] `otra`: Byte 8, sin ocupar nada
+      Es de tipo `Etiqueta`. En 1 sitio anterior ya había otra clase vacía de su mismo tipo, y dos objetos del mismo tipo no pueden tener la misma dirección.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+    [miembro/v] `v`: Bytes 8 a 11: 4 bytes
+      Es de tipo `short[2]`. Empieza en el primer sitio libre, que ya le vale.
+      Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+        [miembro/v/0] `v[0]`: Bytes 8 y 9: 2 bytes
+          Es de tipo `short`. Los elementos de un array van seguidos.
+          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+        [miembro/v/1] `v[1]`: Bytes 10 y 11: 2 bytes
+          Es de tipo `short`. Los elementos de un array van seguidos.
+          Fuente: 07-spec-2026-itanium-cxx-abi, §2.4
+    [relleno-final] Relleno del final: Bytes 12 a 15: 4 bytes sin usar
+      Redondea el tamaño a un múltiplo de 16. Sin él, el segundo elemento de un array empezaría donde no debe.
+      Fuente: system-v-2025-amd64-psabi, §3.1.2, p. 18-21
+      → alimenta array. Deja alineado el siguiente elemento del array.
+[array] Array de 8: 128 bytes, 2 líneas de caché
+  8 elementos de 16 bytes ocupan 128 bytes. Para leerlos todos hay que traer 2 líneas de 64 bytes.
+  Fuente: drepper-2007-memory, §6.2.1, p. 51-53
+  · Elementos a caballo entre dos líneas: 0 de 8, si el array empieza al principio de una línea
+  · Lo que ahorra el mejor orden en un millón: 0 bytes
+  → necesita regla. Cada elemento empieza donde acaba el anterior, así que el paso es el tamaño de `Hija`.
+    [linea/0] Línea 0 de caché: Los elementos 0 a 3 enteros
+      Guarda los bytes 0 a 63 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53
+    [linea/1] Línea 1 de caché: Los elementos 4 a 7 enteros
+      Guarda los bytes 64 a 127 del array. El procesador trae la línea entera aunque solo se pida un byte.
+      Fuente: drepper-2007-memory, §6.2.1, p. 51-53

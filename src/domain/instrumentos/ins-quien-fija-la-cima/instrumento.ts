@@ -79,7 +79,7 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
       },
       prediccion: {
         pregunta:
-          'Al acabar la historia sin la línea no queda ningún bloque vivo. ¿Qué hay pegado al trozo superior?',
+          '¿Qué hay pegado al trozo superior cuando acaba la historia sin la línea y ya no queda ningún bloque vivo?',
         opciones: [
           'El bloque `d`, que se ha liberado el último',
           'Un trozo que no ha pedido el programa',
@@ -123,7 +123,7 @@ export const mesaDeLaCima: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 30,
       fotogramas: [0, 10, 17, 19],
       prediccion: {
-        pregunta: 'Después de `malloc_trim`, ¿queda memoria detrás de donde estaban los cuatro bloques?',
+        pregunta: '¿Queda memoria detrás de donde estaban los cuatro bloques después de `malloc_trim`?',
         opciones: [
           'No, se ha ido toda',
           'Sí, la de las páginas que comparten con otros bloques',

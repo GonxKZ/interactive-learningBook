@@ -17,11 +17,14 @@ import {
 import { compararFinales, explorar, type Tabla } from './exploracion.ts';
 import {
   buscarEvento,
+  cabezas,
   escribe,
   idDeLinea,
   idInicial,
   lee,
+  nivelDe,
   todosLosEventos,
+  unir,
   type Evento,
   type IdEvento,
 } from './grafo.ts';
@@ -167,12 +170,12 @@ function loQuePuedeHacer(
   return [...loPosible(lugar, escribe, posibles), ...porQueNo];
 }
 
-/** «hilo 1 hasta la línea 2; hilo 3, línea 1»: lo que ocurre antes que un suceso en los otros hilos. */
-function quienOcurreAntes({ reloj, hilo }: Evento): string {
+/** «hilo 1 hasta la línea 2; hilo 3 hasta la línea 1»: lo que cuenta un reloj de los otros hilos. */
+function deOtrosHilos(reloj: readonly number[], hilo: number): string {
   const partes = reloj.flatMap((linea, posicion) =>
     linea === 0 || posicion === hilo - 1 ? [] : [`hilo ${posicion + 1} hasta la línea ${linea}`],
   );
-  return partes.length === 0 ? 'nada de otros hilos' : partes.join('; ');
+  return partes.length === 0 ? 'nada' : partes.join('; ');
 }
 
 const relacion = (
@@ -209,6 +212,21 @@ function relacionesDeValores({ ejecucion }: Estado, evento: Evento): readonly Re
               ),
         ]),
   ];
+}
+
+/**
+ * Lo que se lleva quien lea una escritura con `acquire`: lo que sabían las liberaciones de su secuencia.
+ * Una suma `relaxed` lo pasa de mano en mano, y un `store` corriente empieza otra vez sin nada.
+ */
+function loQueLleva({ regla, ejecucion }: Estado, evento: Evento): readonly Cifra[] {
+  if (!esDelLenguaje(regla) || evento.orden === null || !escribe(evento)) return [];
+  const reloj = cabezas(ejecucion, evento)
+    .flatMap(({ liberador }) => buscarEvento(ejecucion, liberador) ?? [])
+    .reduce<readonly number[]>(
+      (junto, liberacion) => unir(junto, liberacion.reloj),
+      ejecucion.hilos.map(() => 0),
+    );
+  return [{ nombre: 'Lleva consigo', valor: deOtrosHilos(reloj, 0), categoria: 'norma' }];
 }
 
 /** Los vínculos del grafo que salen de un suceso. */
@@ -310,8 +328,13 @@ function examinarLinea(estado: Estado, hilo: number, linea: number): PiezaViva |
       ...(evento === undefined || !esDelLenguaje(estado.regla)
         ? []
         : [
-            { nombre: 'Ocurre antes que ella', valor: quienOcurreAntes(evento), categoria: 'norma' as const },
+            {
+              nombre: 'De otros hilos, ocurre antes',
+              valor: deOtrosHilos(evento.reloj, evento.hilo),
+              categoria: 'norma' as const,
+            },
           ]),
+      ...(evento === undefined ? [] : loQueLleva(estado, evento)),
       ...enLasMaquinas(programa, instruccion),
     ],
     partes: [],
@@ -343,6 +366,7 @@ function examinarHilo(estado: Estado, hilo: number): PiezaViva | null {
     partes: [
       ...lineas.map((_, posicion) => idDeLinea(hilo, posicion + 1)),
       ...registrosDe(lineas).map((registro) => `hilo-${hilo}/registro-${registro}`),
+      ...programa.variables.map(({ nombre }) => `hilo-${hilo}/sabe-${nombre}`),
     ],
     relaciones: [],
   };
@@ -370,6 +394,31 @@ function valorEn({ programa, ejecucion }: Estado, lugar: string, valor: number):
   if (ejecucion.carrera !== null) return SIN_VALOR;
   if (esUnCerrojo(programa, lugar)) return valor === 0 ? 'Libre' : 'Echado';
   return String(valor);
+}
+
+/** La última escritura de la variable que le consta al hilo: ya no puede leer nada anterior. */
+function examinarLoQueSabe(estado: Estado, hilo: number, lugar: string): PiezaViva | null {
+  const { programa, ejecucion } = estado;
+  const suyo = ejecucion.hilos[hilo - 1];
+  if (suyo === undefined || !programa.variables.some(({ nombre }) => nombre === lugar)) return null;
+  const reloj = suyo.eventos.at(-1)?.reloj ?? [];
+  const niveles = todosLosEventos(ejecucion)
+    .filter((evento) => evento.variable === lugar && evento.linea <= (reloj[evento.hilo - 1] ?? 0))
+    .map((evento) => nivelDe(ejecucion, evento));
+  const id = ejecucion.modificaciones[lugar]?.[Math.floor(Math.max(...niveles) / 2)] ?? '';
+  return {
+    id: `hilo-${hilo}/sabe-${lugar}`,
+    padre: `hilo-${hilo}`,
+    nombre: `Lo que sabe el hilo ${hilo} de \`${lugar}\``,
+    valor:
+      ejecucion.carrera === null
+        ? conMayuscula(valorDe(buscarEvento(ejecucion, id)?.escrito ?? 0, id))
+        : SIN_VALOR,
+    explicacion:
+      'Es lo más reciente que le consta. Ya no puede leer nada anterior, y puede leer algo posterior aunque nadie le haya avisado.',
+    partes: [],
+    relaciones: [],
+  };
 }
 
 function examinarInicial(estado: Estado, lugar: string): PiezaViva | null {
@@ -559,14 +608,13 @@ export function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   if (id === 'fila-seq-cst') return examinarFila(estado);
   if (id === 'carrera') return examinarCarrera(estado);
   if (id.startsWith('finales/')) return examinarFinal(estado, id);
-  const deHilo = /^hilo-([1-9]\d*)(?:\/(linea|registro)-([a-z0-9]+))?$/u.exec(id);
+  const deHilo = /^hilo-([1-9]\d*)(?:\/(linea|registro|sabe)-([a-z0-9]+))?$/u.exec(id);
   if (deHilo !== null) {
     const [, numero, parte, cual = ''] = deHilo;
     const hilo = Number(numero);
     if (parte === undefined) return examinarHilo(estado, hilo);
-    return parte === 'linea'
-      ? examinarLinea(estado, hilo, Number(cual))
-      : examinarRegistro(estado, hilo, cual);
+    if (parte === 'linea') return examinarLinea(estado, hilo, Number(cual));
+    return parte === 'sabe' ? examinarLoQueSabe(estado, hilo, cual) : examinarRegistro(estado, hilo, cual);
   }
   const [, lugar = '', inicial] = /^variable-([a-z0-9]+)(\/inicial)?$/u.exec(id) ?? [];
   return inicial === undefined ? examinarLugar(estado, lugar) : examinarInicial(estado, lugar);

@@ -108,6 +108,8 @@ describe('las piezas que hay', () => {
     'hilo-3/linea-1',
     'hilo-1/registro-r2',
     'hilo-3/registro-r1',
+    'hilo-1/sabe-z',
+    'hilo-3/sabe-datos',
     'variable-z',
     'variable-z/inicial',
     'finales/r9-9',
@@ -127,7 +129,14 @@ describe('un hilo', () => {
       padre: null,
       nombre: 'Hilo 2',
       valor: 'Lleva 1 de 2 líneas',
-      partes: ['hilo-2/linea-1', 'hilo-2/linea-2', 'hilo-2/registro-r1', 'hilo-2/registro-r2'],
+      partes: [
+        'hilo-2/linea-1',
+        'hilo-2/linea-2',
+        'hilo-2/registro-r1',
+        'hilo-2/registro-r2',
+        'hilo-2/sabe-datos',
+        'hilo-2/sabe-listo',
+      ],
     });
     expect(valor(PUBLICADO, 'hilo-1')).toBe('Ha terminado: 2 de 2 líneas');
   });
@@ -149,6 +158,56 @@ describe('un hilo', () => {
     });
     expect(valor(PUBLICADO, 'hilo-2/registro-r2')).toBe('Vacío');
     expect(valor(CHOCADO, 'hilo-1/registro-r1')).toBe('Sin valor');
+  });
+});
+
+describe('lo que sabe un hilo de cada variable', () => {
+  it('es el valor inicial hasta que lee, escribe o se sincroniza', () => {
+    const publicado = jugar(bandera(SINCRONIZADO), [
+      [1, null],
+      [1, null],
+    ]);
+    expect(mirar(publicado, 'hilo-2/sabe-datos')).toMatchObject({
+      padre: 'hilo-2',
+      nombre: 'Lo que sabe el hilo 2 de `datos`',
+      valor: 'El 0 inicial',
+    });
+    expect(valor(publicado, 'hilo-1/sabe-datos')).toBe('El 42 de la línea 1 del hilo 1');
+  });
+
+  it('con acquire se entera también del dato, y con relaxed solo de la bandera', () => {
+    const leer = [
+      [1, null],
+      [1, null],
+      [2, linea(1, 2)],
+    ] as const;
+    expect(valor(PUBLICADO, 'hilo-2/sabe-listo')).toBe('El 1 de la línea 2 del hilo 1');
+    expect(valor(PUBLICADO, 'hilo-2/sabe-datos')).toBe('El 42 de la línea 1 del hilo 1');
+    const relajado = jugar(bandera(RELAJADO), leer);
+    expect(valor(relajado, 'hilo-2/sabe-listo')).toBe('El 1 de la línea 2 del hilo 1');
+    expect(valor(relajado, 'hilo-2/sabe-datos')).toBe('El 0 inicial');
+    expect(valor(CHOCADO, 'hilo-1/sabe-n')).toBe('Sin valor');
+  });
+
+  it('viaja en las escrituras: una suma lo pasa de mano en mano y un store lo pierde', () => {
+    const conSuma = jugar(enMedioDeDos(true), [
+      [1, null],
+      [1, null],
+      [2, linea(1, 2)],
+    ]);
+    expect(cifra(conSuma, linea(1, 2), 'Lleva consigo')).toBe('hilo 1 hasta la línea 2');
+    expect(cifra(conSuma, linea(2, 1), 'Lleva consigo')).toBe('hilo 1 hasta la línea 2');
+    expect(cifra(conSuma, linea(1, 1), 'Lleva consigo')).toBeUndefined();
+    const conStore = jugar(enMedioDeDos(false), [
+      [1, null],
+      [1, null],
+      [2, linea(1, 2)],
+    ]);
+    expect(cifra(conStore, linea(2, 1), 'Lleva consigo')).toBe('nada');
+    expect(cifra(PUBLICADO, linea(2, 1), 'Lleva consigo')).toBeUndefined();
+    expect(
+      cifra(jugar(enMedioDeDos(true), [[2, null]], 'x86'), linea(2, 1), 'Lleva consigo'),
+    ).toBeUndefined();
   });
 });
 
@@ -280,22 +339,22 @@ describe('una línea', () => {
   });
 
   it('dice qué ocurre antes que ella y en qué se traduce', () => {
-    expect(cifra(PUBLICADO, linea(2, 1), 'Ocurre antes que ella')).toBe('hilo 1 hasta la línea 2');
-    expect(cifra(PUBLICADO, linea(1, 2), 'Ocurre antes que ella')).toBe('nada de otros hilos');
-    expect(cifra(PUBLICADO, linea(2, 2), 'Ocurre antes que ella')).toBeUndefined();
+    expect(cifra(PUBLICADO, linea(2, 1), 'De otros hilos, ocurre antes')).toBe('hilo 1 hasta la línea 2');
+    expect(cifra(PUBLICADO, linea(1, 2), 'De otros hilos, ocurre antes')).toBe('nada');
+    expect(cifra(PUBLICADO, linea(2, 2), 'De otros hilos, ocurre antes')).toBeUndefined();
     expect(cifra(PUBLICADO, linea(2, 1), 'En x86-64')).toBe('`mov`');
     expect(cifra(PUBLICADO, linea(2, 1), 'En ARMv8')).toBe('`ldar`');
     const conValla = jugar(cruzados(RELAJADO, 'acq_rel'), []);
     expect(cifra(conValla, linea(1, 2), 'En x86-64')).toBe('ninguna instrucción');
     const enX86 = jugar(cruzados(EN_FILA), [[1, null]], 'x86');
-    expect(cifra(enX86, linea(1, 1), 'Ocurre antes que ella')).toBeUndefined();
+    expect(cifra(enX86, linea(1, 1), 'De otros hilos, ocurre antes')).toBeUndefined();
     const tres = jugar(enMedioDeDos(true), [
       [1, null],
       [1, null],
       [2, linea(1, 2)],
       [3, linea(2, 1)],
     ]);
-    expect(cifra(tres, linea(3, 1), 'Ocurre antes que ella')).toBe('hilo 1 hasta la línea 2');
+    expect(cifra(tres, linea(3, 1), 'De otros hilos, ocurre antes')).toBe('hilo 1 hasta la línea 2');
   });
 });
 

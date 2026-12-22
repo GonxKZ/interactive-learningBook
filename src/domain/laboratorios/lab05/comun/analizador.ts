@@ -312,6 +312,10 @@ class Analizador {
   /** Los espacios de nombres que se han dejado sin leer. */
   private readonly sinLeer = new Set<string>();
   private claseActual: string | null = null;
+  /** La plantilla de clase que se está leyendo. Dentro, `Caja` a secas es un tipo, y `Caja<int>` también vale. */
+  private plantillaActual: string | null = null;
+  /** Lo siguiente que se lee es lo que declara un `template <…>`. */
+  private trasTemplate = false;
   /** Los parámetros de plantilla con `...`: lo que se puede expandir. */
   private readonly paquetes = new Set<string>();
   /** Las plantillas que no necesitan que se les dé ningún argumento: `template <class T = int> struct Caja`. */
@@ -509,7 +513,10 @@ class Analizador {
       const clase = this.buscar(sinArgumentos(texto));
       if (
         this.es('<', paso) &&
-        (clase === 'plantilla' || clase === 'concepto' || clase === 'plantilla-de-valor')
+        (clase === 'plantilla' ||
+          clase === 'concepto' ||
+          clase === 'plantilla-de-valor' ||
+          (clase === 'tipo' && texto === this.plantillaActual))
       ) {
         const cierre = this.saltarAngulos(paso);
         if (cierre === null) return null;
@@ -537,6 +544,8 @@ class Analizador {
       if (simbolo.texto === '(' || simbolo.texto === '[') parentesis += 1;
       else if (simbolo.texto === ')' || simbolo.texto === ']') parentesis -= 1;
       else if (parentesis === 0 && simbolo.texto === '<') angulos += 1;
+      else if (parentesis === 0 && simbolo.texto === ',' && ['>', '>>'].includes(this.mirar(paso + 1).texto))
+        throw this.fallo('Detrás de la última `,` falta un argumento.', simbolo);
       else if (parentesis === 0 && (simbolo.texto === '>' || simbolo.texto === '>>')) {
         // En `template <class U = V<int>>` el segundo `>` es de fuera.
         if (simbolo.texto === '>>' && angulos === 1 && this.dentroDeAngulos) this.partirMayorMayor(paso);
@@ -774,7 +783,8 @@ class Analizador {
     const simbolo = this.mirar(adelante);
     if (simbolo.clase === 'palabra') return TIPOS_SIMPLES.has(simbolo.texto) ? adelante + 1 : null;
     const nombre = this.medirNombre(adelante);
-    return nombre?.clase === 'tipo' ? nombre.fin - this.posicion : null;
+    const esTipo = nombre?.clase === 'tipo' || (nombre?.clase === 'plantilla' && nombre.texto.endsWith('>'));
+    return esTipo ? nombre.fin - this.posicion : null;
   }
 
   /**
@@ -980,6 +990,7 @@ class Analizador {
         ({ paquete, porDefecto, parametro }) =>
           paquete || porDefecto !== null || (parametro?.porDefecto ?? null) !== null,
       );
+      this.trasTemplate = true;
       const declaracion = this.sentencia(true);
       return this.cerrar(marco, (base) => ({
         ...base,
@@ -990,6 +1001,7 @@ class Analizador {
         declaracion,
       }));
     } finally {
+      this.trasTemplate = false;
       for (const nombre of propios) this.paquetes.delete(nombre);
       // Lo que declara la plantilla sigue visible fuera; sus parámetros, no. Una clase, un alias o una
       // función declarados dentro son plantillas, y lo que haya dentro de la clase no.
@@ -1306,6 +1318,8 @@ class Analizador {
       return `\`${texto}\` era un tipo, pero más adentro se ha declarado otra cosa con ese nombre y lo tapa.`;
     const consejo =
       clase === 'identificador' && this.buscar(texto) === null ? consejoDe(texto, this.lenguaje) : null;
+    const nombre = this.medirNombre(0);
+    if (nombre?.clase === null && nombre.texto.startsWith('std::')) return noConoce(nombre.texto);
     return (
       consejo ??
       this.plantillaDesconocida() ??
@@ -1321,9 +1335,10 @@ class Analizador {
       return null;
     const nombre = this.texto.slice(this.mirar(adelante).desde, this.mirar(paso).hasta);
     const cierre = this.buscar(nombre) === null ? this.saltarAngulos(paso + 1) : null;
-    if (cierre === null || !this.pareceDeclarador(this.posicion + cierre)) return null;
-    return nombre.startsWith('std::')
-      ? noConoce(nombre)
+    if (cierre === null) return null;
+    if (nombre.startsWith('std::')) return noConoce(nombre);
+    return !this.pareceDeclarador(this.posicion + cierre)
+      ? null
       : `\`${nombre}\` no está declarado. Se lee como una plantilla porque detrás de los \`<…>\` viene un nombre.`;
   }
 
@@ -1652,6 +1667,9 @@ class Analizador {
     this.paso('abre-clase', this.pila.at(-1)?.id ?? null);
     const exterior = this.claseActual;
     this.claseActual = nombre;
+    const deFuera = this.plantillaActual;
+    if (this.trasTemplate) this.plantillaActual = nombre;
+    this.trasTemplate = false;
     // En C, lo que se declara entre las llaves de una estructura queda en el ámbito de fuera (§6.2.1 ¶4).
     if (this.lenguaje === 'cpp') this.ambitos.push(new Map());
     const miembros: Sentencia[] = [];
@@ -1672,6 +1690,7 @@ class Analizador {
       return miembros;
     } finally {
       this.claseActual = exterior;
+      this.plantillaActual = deFuera;
       // Desde fuera, lo de dentro se nombra con la clase delante: `S::T::tipo`.
       const declarados =
         (this.lenguaje === 'cpp' ? this.ambitos.pop() : undefined) ?? new Map<string, ClaseDeNombre>();
@@ -1913,10 +1932,14 @@ class Analizador {
     }
   }
 
-  /** ¿Puede empezar un parámetro detrás de este `(`? Un tipo, `)`, `...` o `this`. */
+  /**
+   * ¿Puede empezar un parámetro detrás de este `(`? Un tipo, `)`, `...` o `this`. En `S x(S{1});` hay un tipo, y
+   * con él se hace un valor: eso ya no puede ser un parámetro ([dcl.ambig.res] ¶1).
+   */
   private esListaDeParametros(): boolean {
     if (this.es(')', 1) || this.es('...', 1) || this.es('this', 1)) return true;
     if (this.mirar(1).clase === 'fin') return true;
+    if (this.lenguaje === 'cpp' && this.haceUnValor(1, 'admite')) return false;
     return this.medirPunteroAMiembro(1) === null && this.empiezaEspecificador(1);
   }
 

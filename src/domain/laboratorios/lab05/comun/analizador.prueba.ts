@@ -341,3 +341,35 @@ describe('la última `,`', () => {
     expect(analizar('int a[] = {1, 2,};', 'c').errores).toEqual([]);
   });
 });
+
+describe('una declaración que no es de una función', () => {
+  const S = 'struct S { S(int); S(S); }; template <class T> struct Caja { Caja(T); };';
+  it.each([
+    ['S x(S{1});', 'variable'],
+    ['Caja<int> x(int(3));', 'variable'],
+    ['Caja<Caja<int>> x(Caja<int>{1});', 'variable'],
+    ['S x(int);', 'funcion'],
+    ['S x(S (*)(int));', 'funcion'],
+    ['Caja<int> x(Caja<int>);', 'funcion'],
+  ])('`%s` declara una %s', (texto, esperado) => {
+    const [, , ultima] = sentencias(analizar(`${S} ${texto}`, 'cpp'));
+    const [primero] = ultima?.clase === 'declaracion' ? ultima.declaradores : [];
+    expect(primero?.declarador.forma === 'funcion' ? 'funcion' : 'variable').toBe(esperado);
+  });
+});
+
+describe('el nombre de una plantilla dentro de su propia clase', () => {
+  it.each([
+    'template <class T> struct Caja { Caja(const Caja<T> &); };',
+    'template <class T> struct Caja { Caja(const Caja &); Caja<T> *otra; Caja<int> de; };',
+    'template <class T> struct Caja { struct Dentro { Caja<T> *fuera; }; };',
+  ])('%s', (texto) => {
+    expect(analizar(texto, 'cpp').errores).toEqual([]);
+  });
+
+  it('en una clase corriente no lleva argumentos', () => {
+    expect(analizar('struct Caja { Caja(const Caja<int> &); };', 'cpp').errores).not.toEqual([]);
+    const despues = 'template <class T> void f(T x); struct Caja { Caja(const Caja<int> &); };';
+    expect(analizar(despues, 'cpp').errores).not.toEqual([]);
+  });
+});

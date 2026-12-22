@@ -1,0 +1,54 @@
+{
+  "id": "del-archivo-al-proceso/una-por-hilo",
+  "huella": "fe6c1fe18fbb81444fac66edd043c67f16f549c856e3077f6ac33f4142ea821f",
+  "huellas": {
+    "manifiesto": "710b424c6abed94dd526c9c8cde0e874566836a8bb8fd899aa9df45f9e946372",
+    "archivos": [
+      {
+        "nombre": "hilos.c",
+        "huella": "7738012735d591f27f64d8b9cffedf1499006276bb10142346d44821e6da7a77"
+      },
+      {
+        "nombre": "donde.h",
+        "huella": "e158f3230d13c7c7bee14cca4421fdf6600d22e4f7ea6d9d4fc21defd791a726"
+      },
+      {
+        "nombre": "leer.c",
+        "huella": "91d1caee875199a98335720e8a8b5f05cb5ade2481e741ae5b58ab786e5a1376"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:27:05.974Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 hilos.c -o hilos && setarch -R ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilo principal: mia vale 6 y comun vale 6\nmia      7ffff7f9a000-7ffff7f9d000 rw-p 00000000 00:00 0 \ncomun    555555558000-555555559000 rw-p 00003000 00:26 830893                     hilos\nlocal    7ffffffde000-7ffffffff000 rw-p 00000000 00:00 0                          [stack]\nmia está a -4 bytes del puntero de hilo\n\notro hilo: mia vale 6 y comun vale 7\nmia      7ffff73ff000-7ffff7c00000 rw-p 00000000 00:00 0 \ncomun    555555558000-555555559000 rw-p 00003000 00:26 830893                     hilos\nlocal    7ffff73ff000-7ffff7c00000 rw-p 00000000 00:00 0 \nmia está a -4 bytes del puntero de hilo\n\n",
+      "errores": ""
+    },
+    {
+      "id": "plantilla",
+      "orden": "readelf -lW hilos | grep -E 'Type|TLS'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align\n  TLS            0x002d7c 0x0000000000003d7c 0x0000000000003d7c 0x000004 0x000004 R   0x4\n",
+      "errores": ""
+    },
+    {
+      "id": "aarch64",
+      "orden": "for a in aarch64 riscv64; do clang -std=c23 -O2 --target=$a-linux-gnu -nostdlib -fuse-ld=lld -Wl,-e,leer leer.c -o leer-$a && llvm-objdump-21 -d --no-show-raw-insn leer-$a | sed -n '/<leer>/,$p'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000010364 <leer>:\n   10364:      \tmrs\tx8, TPIDR_EL0\n   10368:      \tadd\tx8, x8, #0x0, lsl #12   // =0x0\n   1036c:      \tadd\tx8, x8, #0x10\n   10370:      \tldr\tw0, [x8]\n   10374:      \tret\n00000000000013a4 <leer>:\n    13a4:      \tlw\ta0, 0x0(tp)\n    13a8:      \tret\n",
+      "errores": ""
+    }
+  ]
+}

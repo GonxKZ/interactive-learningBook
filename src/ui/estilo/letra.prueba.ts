@@ -34,11 +34,19 @@ describe('letra publicada', () => {
     }
   });
 
-  it('se sirve sin esperar a la letra: ningún archivo bloquea el texto', () => {
+  it('el «+» del texto sale de la letra de la interfaz, sin pedir otro archivo: en la otra, «C++» se abre', () => {
+    const regla = CSS.split('@font-face').find((texto) => texto.includes("font-family: 'Estratos Signos'"));
+    expect(regla).toMatch(/unicode-range: U\+2B;/u);
+    const archivo = /url\('([^']+)'\)/u.exec(regla ?? '')?.[1];
+    expect(LETRA_ESENCIAL).toContain(archivo);
+    expect(archivo).toContain('interfaz');
+  });
+
+  it('el texto se lee desde el principio y toma la letra del libro en cuanto llega', () => {
     const reglas = CSS.split('@font-face').slice(1);
     expect(reglas.length).toBeGreaterThan(0);
     for (const regla of reglas.filter((texto) => texto.includes('url('))) {
-      expect(regla).toContain('font-display: optional');
+      expect(regla).toContain('font-display: swap');
     }
   });
 });

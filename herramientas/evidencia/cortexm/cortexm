@@ -1,0 +1,101 @@
+#!/usr/bin/python3 -B
+"""
+Ejecuta un guion de Python que sigue un programa de Cortex-M4, instrucción a instrucción y sin placa.
+
+    cortexm seguir.py programa.elf    ejecuta el guion, que ya puede hacer «from cortexm import CortexM4»
+    cortexm --instalar                instala lo que hace falta, con la versión y la huella de requisitos.txt
+    cortexm --donde                   dice en qué carpeta está instalado
+    cortexm --version                 dice las versiones
+
+Las bibliotecas quedan en ~/.cache/estratos, en una carpeta que lleva la huella de requisitos.txt: sirven para
+todas las copias del repositorio, y si cambia una versión se instalan aparte.
+"""
+
+import hashlib
+import os
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+from importlib.metadata import version
+
+AQUI = os.path.dirname(os.path.realpath(__file__))
+REQUISITOS = os.path.join(AQUI, 'requisitos.txt')
+# Dentro del aislamiento de «pnpm ejemplos» no hay carpeta personal: las bibliotecas se montan al lado.
+AL_LADO = os.path.join(os.path.dirname(AQUI), 'bibliotecas')
+FALTA = 'cortexm: falta Unicorn, que es quien ejecuta los programas de Cortex-M4. Instálalo con «{} --instalar».'
+
+
+def huella(*rutas):
+    suma = hashlib.sha256()
+    for ruta in rutas:
+        with open(ruta, 'rb') as archivo:
+            suma.update(archivo.read())
+    return suma.hexdigest()[:12]
+
+
+def en_la_cache():
+    cache = os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache')
+    return os.path.join(cache, 'estratos', f'cortexm-{huella(REQUISITOS)}')
+
+
+def bibliotecas():
+    return next((carpeta for carpeta in (AL_LADO, en_la_cache()) if os.path.isdir(carpeta)), None)
+
+
+def instalar():
+    destino = en_la_cache()
+    if os.path.isdir(destino):
+        print(f'cortexm: ya estaba instalado en {destino}')
+        return 0
+    comun = ['--require-hashes', '--no-deps', '--only-binary', ':all:', '-r', REQUISITOS]
+    if subprocess.run([sys.executable, '-m', 'pip', '--version'], capture_output=True).returncode == 0:
+        orden = [sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', *comun]
+    elif shutil.which('uv') is not None:
+        orden = ['uv', 'pip', 'install', '--python', sys.executable, *comun]
+    else:
+        print('cortexm: para instalar hace falta pip (paquete python3-pip) o uv', file=sys.stderr)
+        return 1
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    # Se instala en otra carpeta y se cambia de nombre al final: si se corta a medias, no parece instalado.
+    provisional = tempfile.mkdtemp(prefix='cortexm-', dir=os.path.dirname(destino))
+    try:
+        if subprocess.run([*orden, '--target', provisional]).returncode != 0:
+            print('cortexm: no se ha podido instalar', file=sys.stderr)
+            return 1
+        os.chmod(provisional, 0o755)
+        os.rename(provisional, destino)
+    finally:
+        shutil.rmtree(provisional, ignore_errors=True)
+    print(f'cortexm: instalado en {destino}')
+    return 0
+
+
+def principal(argumentos):
+    if not argumentos or argumentos[0] in ('-h', '--help', '--ayuda'):
+        print(__doc__.strip())
+        return 0 if argumentos else 2
+    if argumentos[0] == '--instalar':
+        return instalar()
+    carpeta = bibliotecas()
+    if carpeta is None:
+        print(FALTA.format(os.path.relpath(__file__)), file=sys.stderr)
+        return 127
+    if argumentos[0] == '--donde':
+        print(carpeta)
+        return 0
+    sys.path[:0] = [AQUI, carpeta]
+    if argumentos[0] == '--version':
+        # La versión del paquete: la que dice capstone de sí mismo es la de su biblioteca en C.
+        paquetes = ', '.join(f'{nombre} {version(nombre)}' for nombre in ('unicorn', 'capstone'))
+        print(f"cortexm {huella(os.path.join(AQUI, 'cortexm.py'))} ({paquetes})")
+        return 0
+    sys.argv = argumentos
+    sys.path.insert(0, os.path.dirname(os.path.abspath(argumentos[0])))
+    runpy.run_path(argumentos[0], run_name='__main__')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(principal(sys.argv[1:]))

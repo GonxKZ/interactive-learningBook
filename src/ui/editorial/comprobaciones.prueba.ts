@@ -3,10 +3,12 @@ import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { libroDePrueba } from '../../../pruebas/editorial/libro.ts';
 import { abrirAlcance } from './alcance.ts';
 import type { Alcance } from './alcance.ts';
+import type { FilaExplicada, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import {
   citarObra,
   clasificar,
   comprobarComparativa,
+  comprobarExplicacion,
   comprobarPrediccion,
   construirTermino,
   enlazarCapitulo,
@@ -214,13 +216,19 @@ describe('<Predice>', () => {
   it('una predicción completa no tiene nada que decir', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('Una', { correcta: true }), opcion('Otra'), respuesta];
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
     expect(alcance.informe()).toBeNull();
   });
 
   it('dice a la vez todo lo que le falta', () => {
     const alcance = enCapitulo('ambito-y-vida');
-    comprobarPrediccion(alcance, { id: 'p', piezas: [opcion('Una')], sobra: 'suelto', aciertos: [false] });
+    comprobarPrediccion(alcance, {
+      id: 'p',
+      piezas: [opcion('Una')],
+      sobra: 'suelto',
+      aciertos: [false],
+      salida: null,
+    });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: tiene 1 opción. Se esperaban al menos dos <Opcion>.',
       '<Predice id="p">: no tiene <Respuesta>. Se esperaba una <Respuesta> después de las opciones.',
@@ -237,6 +245,7 @@ describe('<Predice>', () => {
       piezas: [conEnlace, opcion('Otra'), respuesta],
       sobra: '',
       aciertos: [true, false],
+      salida: null,
     });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: la opción «El objeto» lleva un enlace o un botón. Se esperaba solo texto: cada opción ya es un botón.',
@@ -246,14 +255,14 @@ describe('<Predice>', () => {
   it('dos predicciones con el mismo id en una página no se pueden recordar por separado', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('Una', { correcta: true }), opcion('Otra'), respuesta];
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: ya hay otra predicción con ese id en la página. Se esperaba un id distinto para cada una: con él se recuerda lo que contestó el lector.',
     ]);
   });
 
-  it('si ninguna salida aparece en lo que escribió el programa, lo dice', () => {
+  it('si ninguna salida aparece en lo que escribió el programa, dice qué esperaba y qué escribió', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('a', { salida: 'x' }), opcion('b', { salida: 'y' }), respuesta];
     comprobarPrediccion(alcance, {
@@ -263,17 +272,25 @@ describe('<Predice>', () => {
       piezas,
       sobra: '',
       aciertos: [false, false],
+      salida: 'saldo 70\nintentos 98\n',
     });
     expect(problemas(alcance)).toEqual([
-      '<Predice id="p">: ninguna salida de las opciones aparece en lo que escribió el paso «ejecutar» de «prueba/eco». Se esperaba la salida de la opción que acierta, copiada de lo que escribe el programa.',
+      '<Predice id="p">: ninguna opción acierta. Esperan «x», «y», y el paso «ejecutar» de «prueba/eco» escribió «saldo 70 ⏎ intentos 98». Se esperaba en una opción una salida copiada de lo que escribe el programa.',
     ]);
   });
 
   it('una salida sin programa, o un programa sin paso, no se pueden comprobar', () => {
     const alcance = enCapitulo('ambito-y-vida');
     const piezas = [opcion('a', { salida: 'x', correcta: true }), opcion('b'), respuesta];
-    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false] });
-    comprobarPrediccion(alcance, { id: 'q', ejemplo: 'prueba/eco', piezas, sobra: '', aciertos: null });
+    comprobarPrediccion(alcance, { id: 'p', piezas, sobra: '', aciertos: [true, false], salida: null });
+    comprobarPrediccion(alcance, {
+      id: 'q',
+      ejemplo: 'prueba/eco',
+      piezas,
+      sobra: '',
+      aciertos: null,
+      salida: null,
+    });
     expect(problemas(alcance)).toEqual([
       '<Predice id="p">: una opción lleva salida, pero la predicción no dice de qué programa. Se esperaban ejemplo y paso en <Predice>.',
       '<Predice id="q">: dice el ejemplo, pero no el paso. Se esperaban los dos, ejemplo y paso.',
@@ -342,5 +359,49 @@ describe('<Comparativa>', () => {
       '<Comparativa titulo="Dos">: tiene 2 tablas. Se esperaba una sola.',
       '<Comparativa titulo="Suelto">: hay texto fuera de la tabla: «Una nota.». Se esperaba solo la tabla: lo demás va antes o después de <Comparativa>.',
     ]);
+  });
+});
+
+describe('<Comparativa id>', () => {
+  const escrita =
+    '<table><thead><tr><th>Lenguaje</th><th>Quién</th></tr></thead><tbody><tr><td>C</td><td>free</td></tr><tr><td>Java</td><td>El recolector</td></tr></tbody></table>';
+  const [obra] = libroDePrueba.biblioteca.recursos.keys();
+  const fila = (id: string, rotulo: string, con: string, recurso = obra ?? ''): FilaExplicada => ({
+    id,
+    rotulo,
+    causa: 'Porque sí.',
+    cuando: 'Siempre.',
+    casos: [{ cuando: 'Siempre', pasa: 'Lo mismo.', visto: null }],
+    relaciones: [{ con, explicacion: 'Van juntas.' }],
+    citas: [{ recurso, lugar: 'cap. 1' }],
+    celdas: [{ columna: 'Quién', causa: 'Porque le toca.' }],
+  });
+
+  it('si casa con lo impreso, no dice nada y la página lleva las obras que cita', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    const tabla: TablaExplicada = { id: 'tab-x', filas: [fila('c', 'C', 'java'), fila('java', 'Java', 'c')] };
+    expect(comprobarExplicacion(alcance, 'tab-x', escrita, new Map([['tab-x', tabla]]))).toBe(tabla);
+    expect(alcance.informe()).toBeNull();
+    expect(alcance.pendientes()).toEqual([`recurso:${obra ?? ''}`]);
+  });
+
+  it('una tabla que nadie ha explicado', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    expect(comprobarExplicacion(alcance, 'tab-z', escrita, new Map())).toBeNull();
+    expect(problemas(alcance)).toEqual([
+      '<Comparativa id="tab-z">: no hay ninguna tabla «tab-z» en contenido/tablas/. Se esperaba el nombre de uno de sus archivos.',
+    ]);
+  });
+
+  it('lo que no casa y las obras que no existen llegan al informe', () => {
+    const alcance = enCapitulo('ambito-y-vida');
+    const tabla: TablaExplicada = { id: 'tab-x', filas: [fila('c', 'C', 'rust', 'no-existe')] };
+    comprobarExplicacion(alcance, 'tab-x', escrita, new Map([['tab-x', tabla]]));
+    const [impresa, relacion, cita] = problemas(alcance);
+    expect(impresa).toBe(
+      '<Comparativa id="tab-x">: la fila «Java» está impresa y no se explica. Se esperaba que contenido/tablas/tab-x.ts dijera lo mismo que la tabla.',
+    );
+    expect(relacion).toContain('«c» se relaciona con «rust», que no se explica');
+    expect(cita).toContain('no hay ninguna obra «no-existe» en la biblioteca');
   });
 });

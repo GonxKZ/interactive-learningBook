@@ -1,0 +1,29 @@
+{
+  "id": "_modelos/lista-enlazada",
+  "huella": "f8a0ea0ee9277ba22ec67c402c95feb9459c1c9c0710123dbf0f53e9eddf44ea",
+  "huellas": {
+    "manifiesto": "8b97eaae6bf0c8211606ba7371ac5d8e6af1f3bb40e8bda1bbcbbc2346621d90",
+    "archivos": [
+      {
+        "nombre": "lista.c",
+        "huella": "26b33425c685b8dcb5642b81fb7562736ef9f07df637a94c9957dc98460a20fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:14:10.075Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra lista.c -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30\n20\n10\n",
+      "errores": ""
+    }
+  ]
+}

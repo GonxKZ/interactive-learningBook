@@ -4,7 +4,7 @@ import {
   altura,
   alturaDelPlazo,
   estadoDelPaso,
-  INICIAL,
+  REPOSO,
   medida,
   montaje,
   PLAZOS,
@@ -49,12 +49,12 @@ describe('las alturas', () => {
 
 describe('el montaje', () => {
   it('tiene al menos un sólido de cada pieza de la lámina y ninguno de otra', () => {
-    const montadas = montaje(INICIAL).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
+    const montadas = montaje(REPOSO).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
     expect(new Set(montadas)).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 
   it('cada número de la regla está a la altura que dice', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     for (let exponente = 3; exponente <= TECHO; exponente += 3)
       expect(solidos.find(({ id }) => id === `regla-${String(exponente)}`)?.en[1]).toBe(exponente);
   });

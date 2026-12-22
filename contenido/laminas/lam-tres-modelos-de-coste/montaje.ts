@@ -25,7 +25,7 @@ export interface Estado {
 }
 
 /** El de la página impresa: a medio camino, con las tres pilas ya distintas. */
-export const INICIAL: Estado = { sumados: 10, orden: 'seguidos' };
+export const REPOSO: Estado = { sumados: 10, orden: 'seguidos' };
 
 /** Qué número toca en cada lugar. A saltos es bajar por las columnas de una tabla de cuatro por cuatro. */
 export const numeroEn = (lugar: number, orden: Estado['orden']): number =>
@@ -114,6 +114,9 @@ function tablero(mesa: Mesa, rotulo: string): Solido {
 
 const SALE: V3 = [0, 0, 5];
 
+/** La pila va a la derecha: en el centro, con 40 fichas, taparía el total. */
+const A_LA_DERECHA = 5.4;
+
 /** Las fichas de una mesa y, encima, la que lleva el número escrito. */
 function pila(mesa: Mesa, fichas: number): readonly Solido[] {
   const comun = {
@@ -126,7 +129,7 @@ function pila(mesa: Mesa, fichas: number): readonly Solido[] {
   const arriba: Solido = {
     ...comun,
     id: `pila-${mesa}-arriba`,
-    en: [MESAS[mesa], fichas * ALTO_DE_FICHA, FONDO.cuenta],
+    en: [MESAS[mesa] + A_LA_DERECHA, fichas * ALTO_DE_FICHA, FONDO.cuenta],
     mide: [4.4, ALTO_DE_FICHA, 2.8],
     tono: 0.4,
     impresos: [{ texto: String(fichas), en: [0, 0], cuerpo: 1.8, letra: 'codigo' }],
@@ -136,7 +139,7 @@ function pila(mesa: Mesa, fichas: number): readonly Solido[] {
     {
       ...comun,
       id: `pila-${mesa}`,
-      en: [MESAS[mesa], 0, FONDO.cuenta],
+      en: [MESAS[mesa] + A_LA_DERECHA, 0, FONDO.cuenta],
       mide: [4.4, ALTO_DE_FICHA * 0.75, 2.8],
       tono: -0.2,
       copias: { cuantas: [1, fichas, 1], paso: [0, ALTO_DE_FICHA, 0] },
@@ -448,7 +451,7 @@ export function montaje(estado: Estado): Montaje {
   const cuentas = contar(estado);
   return {
     metros: 0.01,
-    pose: { mira: [0.7, 1, 0], distancia: 110, grados: -10, altura: 46 },
+    pose: { mira: [0.7, 1, 0], distancia: 115, grados: -10, altura: 46 },
     solidos: [...encargo(estado), ...mesaRam(cuentas), ...mesaPalabra(cuentas), ...mesaExterna(cuentas)],
   };
 }
@@ -465,5 +468,7 @@ const PASOS: Readonly<
 export function estadoDelPaso(recorrido: string, paso: number): Estado {
   const pasos = PASOS[recorrido];
   const sumados = pasos?.sumados[paso];
-  return pasos === undefined || sumados === undefined ? INICIAL : { orden: pasos.orden, sumados };
+  if (pasos === undefined || sumados === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return { orden: pasos.orden, sumados };
 }

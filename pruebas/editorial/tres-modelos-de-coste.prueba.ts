@@ -3,7 +3,7 @@ import lamina from '#contenido/laminas/lam-tres-modelos-de-coste/lamina.ts';
 import {
   contar,
   estadoDelPaso,
-  INICIAL,
+  REPOSO,
   montaje,
   numeroEn,
   NUMEROS,
@@ -54,7 +54,7 @@ describe('las tres cuentas', () => {
 
 describe('el montaje', () => {
   it('tiene al menos un sólido de cada pieza de la lámina y ninguno de otra', () => {
-    const montadas = montaje(INICIAL).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
+    const montadas = montaje(REPOSO).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
     expect(new Set(montadas)).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 
@@ -68,7 +68,7 @@ describe('el montaje', () => {
   it('la copia de un bloque espera encima de su original y viaja cuando hace falta', () => {
     const espera = solido({ sumados: 4, orden: 'seguidos' }, 'copia-1');
     const traida = solido({ sumados: 5, orden: 'seguidos' }, 'copia-1');
-    expect(espera?.en[2]).toBe(solido(INICIAL, 'bloque-1')?.en[2]);
+    expect(espera?.en[2]).toBe(solido(REPOSO, 'bloque-1')?.en[2]);
     expect(traida?.en[2]).toBeGreaterThan(espera?.en[2] ?? 0);
   });
 

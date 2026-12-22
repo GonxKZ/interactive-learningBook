@@ -18,7 +18,7 @@ export interface Estado {
   readonly velocidad: (typeof VELOCIDADES)[number];
 }
 
-export const INICIAL: Estado = { n: 50, velocidad: 1 };
+export const REPOSO: Estado = { n: 50, velocidad: 1 };
 
 export const ORDENES = ['log-n', 'n', 'n-log-n', 'n-cuadrado', 'dos-elevado-a-n'] as const;
 export type Orden = (typeof ORDENES)[number];
@@ -240,7 +240,7 @@ function plazo(
 export function montaje({ n, velocidad }: Estado): Montaje {
   return {
     metros: 0.01,
-    pose: { mira: [0.5, 10.5, 0], distancia: 73, grados: -20, altura: 18 },
+    pose: { mira: [0.9, 10, 0], distancia: 77, grados: -20, altura: 18 },
     solidos: [
       PEANA,
       ...REGLA,
@@ -296,4 +296,9 @@ const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 };
 
 /** En qué estado está el dibujo en cada paso de los recorridos de la lámina. */
-export const estadoDelPaso = (recorrido: string, paso: number): Estado => PASOS[recorrido]?.[paso] ?? INICIAL;
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const estado = PASOS[recorrido]?.[paso];
+  if (estado === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return estado;
+}

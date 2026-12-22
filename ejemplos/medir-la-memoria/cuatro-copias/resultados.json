@@ -1,12 +1,12 @@
 {
   "id": "medir-la-memoria/cuatro-copias",
-  "huella": "2d4e1e7d78abd0ae6d2bcb82e4ff5a85b2d48271902ae3d28916fa46f167cd0e",
+  "huella": "cf9d539fcac208bf070b582057aec9e31b5b3202813d3e665f832db802a7f304",
   "huellas": {
     "manifiesto": "308f8b7e614f33abc5af7a2a111e8e1ffeb5ad16c08c097d6039a00eecd366bc",
     "archivos": [
       {
         "nombre": "tabla.c",
-        "huella": "270eca2e6892bac4702c4ecde6246a256f288efce9352a5b58b3c64ae7d02e6a"
+        "huella": "399d09815423da8e92658e012a0c8117677af7f7ded75ea8b402eaa20e523d31"
       },
       {
         "nombre": "grupo.sh",
@@ -14,11 +14,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T06:45:02.946Z",
+  "ejecutado": "2026-12-22T07:16:25.729Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.16
   },
   "pasos": [
     {
@@ -34,7 +41,7 @@
       "orden": "CUENTA=$(sh grupo.sh)/memory.current ./tabla | head -5",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "    PID   RSS COMMAND\n      4 104476 tabla\n      9 102824 tabla\n     10 102824 tabla\n     11 102824 tabla\n",
+      "salida": "    PID   RSS COMMAND\n      4 104472 tabla\n      9 102820 tabla\n     10 102820 tabla\n     11 102820 tabla\n",
       "errores": ""
     },
     {

@@ -25,10 +25,10 @@ interface Cuentas {
 
 /** En kB. Es la salida de `medir-la-memoria/morir-uno-a-uno`. */
 export const CUENTAS_DEL_PADRE: Readonly<Record<Estado['vivos'], Cuentas>> = {
-  4: { residente: 104_476, proporcional: 25_671, unica: 48, grupo: 109_344 },
-  3: { residente: 104_476, proporcional: 34_210, unica: 52, grupo: 108_944 },
-  2: { residente: 104_476, proporcional: 51_287, unica: 52, grupo: 108_660 },
-  1: { residente: 104_476, proporcional: 102_519, unica: 102_516, grupo: 108_348 },
+  4: { residente: 104_480, proporcional: 25_670, unica: 48, grupo: 109_592 },
+  3: { residente: 104_480, proporcional: 34_209, unica: 52, grupo: 109_560 },
+  2: { residente: 104_480, proporcional: 51_286, unica: 52, grupo: 109_272 },
+  1: { residente: 104_480, proporcional: 102_518, unica: 102_516, grupo: 108_980 },
 };
 
 /** Un centímetro de columna son 10 MiB. */

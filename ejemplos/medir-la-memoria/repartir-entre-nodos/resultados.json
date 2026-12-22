@@ -1,20 +1,27 @@
 {
   "id": "medir-la-memoria/repartir-entre-nodos",
-  "huella": "fd4ba8fd15708c551f4f7dfd1470ae1b4da5d768532aae222d224799441cbd5b",
+  "huella": "fc81faa0b2768e0333dd7fcf89e07afbded9b7653faf4cd6604110dea0902b78",
   "huellas": {
     "manifiesto": "0b449bfeff6ce2bb781ead8647a8b2a608b764ff5418bd6d97edac240d4fcdf4",
     "archivos": [
       {
         "nombre": "politicas.c",
-        "huella": "88b47393abbb46e7af9864f437f9968ecea32225f34f483a0025f9ca5c3a46fc"
+        "huella": "b221398a4231be8a73aa5e08c268e8a3dac0667f17377a8f083f1452b5fda2cc"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:25:59.124Z",
+  "ejecutado": "2026-12-22T07:16:50.102Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.67
   },
   "pasos": [
     {

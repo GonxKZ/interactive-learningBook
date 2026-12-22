@@ -1,12 +1,12 @@
 {
   "id": "medir-la-memoria/la-cuenta-del-grupo",
-  "huella": "40dd0e7d63bb9a4c065de32aba45b588d45d3dd439ee7b901080690ab98a9373",
+  "huella": "100b080d77436f226e74eff824f2a76f61911a178de5d0769d8b9e67d8845443",
   "huellas": {
     "manifiesto": "d99239c7ce4471e1b87ce8b6cdb3085e81d00c13284eeff9a2bf76bb602f35dc",
     "archivos": [
       {
         "nombre": "llenar.c",
-        "huella": "8c06a4d9d936359391dd0209098bc00671278470ed7a5fdcc1eba7a241bfe846"
+        "huella": "64d8f414e875cb441fc5fe5c04f9bb77b04afc30e57d7ae6a5d8df906ea0b787"
       },
       {
         "nombre": "grupo.sh",
@@ -14,11 +14,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:25:24.801Z",
+  "ejecutado": "2026-12-22T07:16:48.270Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.71
   },
   "pasos": [
     {
@@ -42,7 +49,7 @@
       "orden": "GRUPO=$(sh grupo.sh) ./llenar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "máximo del grupo: 256 MiB\n\n                          total  programas  archivos  choques con\n                           (MiB)     (MiB)     (MiB)     el máximo\nal empezar                    6          4         0              0\ntras escribir 64 MiB         69         68         0              0\ntras leer 80 MiB            151         69        80              0\ntras leer 250 MiB           255         69       184            261\ntras soltar los 64 MiB      191          5       184            261\n",
+      "salida": "máximo del grupo: 256 MiB\n\n                          total  programas  archivos  choques con\n                           (MiB)     (MiB)     (MiB)     el máximo\nal empezar                    6          4         0              0\ntras escribir 64 MiB         70         68         0              0\ntras leer 80 MiB            151         69        80              0\ntras leer 250 MiB           255         69       184            260\ntras soltar los 64 MiB      191          5       184            260\n",
       "errores": ""
     }
   ]

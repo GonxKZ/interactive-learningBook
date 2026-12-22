@@ -1,12 +1,12 @@
 {
   "id": "medir-la-memoria/cinco-cifras",
-  "huella": "304acd5f3d1b3cfa7c9ec52f607abfa202d042026eae9c7ae736c6c94a74a77c",
+  "huella": "2ca4f864c549576e335cc8c22b50d8d5db7da42ab502678f396d4f467f959572",
   "huellas": {
     "manifiesto": "c5ddecf8cc3c83e26d7290225aae3c9d2094ed3cdfcd659277414deb6aaf409b",
     "archivos": [
       {
         "nombre": "cifras.c",
-        "huella": "0dba1449ac2bb9e75e1898f38696e9baa9f77075bcb5e189317b733b876f0268"
+        "huella": "8c8aeecb4d00a1c2595347c5d59ef0c9667a64506ff3132e30b8344a992c262b"
       },
       {
         "nombre": "grupo.sh",
@@ -14,11 +14,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:24:39.162Z",
+  "ejecutado": "2026-12-22T07:16:16.947Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.26
   },
   "pasos": [
     {
@@ -42,7 +49,7 @@
       "orden": "CUENTA=$(sh grupo.sh)/memory.current ./cifras",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "   VSZ   RSS   PSS   USS COMMAND\n1052236 53972 52335 52332 cifras\ngrupo: 162964\n",
+      "salida": "   VSZ   RSS   PSS   USS COMMAND\n1052236 53968 52326 52324 cifras\ngrupo: 163364\n",
       "errores": ""
     }
   ]

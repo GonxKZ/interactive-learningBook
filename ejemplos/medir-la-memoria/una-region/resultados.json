@@ -1,20 +1,27 @@
 {
   "id": "medir-la-memoria/una-region",
-  "huella": "b3be0d144dac9332286ccc03dd4734ab75b39bd5ed3b457619e534b544e4b568",
+  "huella": "fe2a4cab14b9607043f7e93ac05815bb9aadc09b7c6c02f960fd723e44799cda",
   "huellas": {
     "manifiesto": "c1e3d14fd4b3d51789a9603b088eb2628a40c7d33ac8dd9feb82aa23b868b607",
     "archivos": [
       {
         "nombre": "region.c",
-        "huella": "af4386bab41b955efc25b1b60fc0384f82f671ac6dc3d9b245d24fff35e13194"
+        "huella": "5c127af6d7ba7abc79c623de8ed17673b09b39adcd48c4314b4e2a67c2471d95"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:24:30.289Z",
+  "ejecutado": "2026-12-22T07:16:32.390Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.81
   },
   "pasos": [
     {

@@ -1,12 +1,12 @@
 {
   "id": "medir-la-memoria/presion-del-grupo",
-  "huella": "6f707c00cd00fa3610d1ab555390d0d5579453436e948799f79ff435cac4b40d",
+  "huella": "323eb9359878a0fb2446ed8659ede3e8127b77cfaa579f1a957c4af9d408feec",
   "huellas": {
     "manifiesto": "3d87f63a3eed7eb933d730fb14dfc3caf307dfcc65fc9881c8965f87db3ee731",
     "archivos": [
       {
         "nombre": "aprieto.c",
-        "huella": "05aacb04d50d96c21745e0cf1917d059b46dc69ecd4b3fef310bcc0a8c980265"
+        "huella": "85f9cc57addc5d2e34387f919bfdd02f6e30e4900fefd6936f912a6073c8d17c"
       },
       {
         "nombre": "grupo.sh",
@@ -14,11 +14,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:03:25.742Z",
+  "ejecutado": "2026-12-22T07:17:10.017Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.67
   },
   "pasos": [
     {
@@ -42,7 +49,7 @@
       "orden": "GRUPO=$(sh grupo.sh) ./aprieto",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "en  60 MiB:   0.014 s, y  0.000 s esperando memoria ( 0 %)\nen  90 MiB:   0.010 s, y  0.000 s esperando memoria ( 0 %)\nen 120 MiB:   0.013 s, y  0.000 s esperando memoria ( 0 %)\nen 150 MiB:   9.262 s, y  1.881 s esperando memoria (20 %)\n",
+      "salida": "en  60 MiB:   0.016 s, y  0.000 s esperando memoria ( 0 %)\nen  90 MiB:   0.010 s, y  0.000 s esperando memoria ( 0 %)\nen 120 MiB:   0.013 s, y  0.000 s esperando memoria ( 0 %)\nen 150 MiB:   8.615 s, y  1.885 s esperando memoria (22 %)\n",
       "errores": ""
     }
   ]

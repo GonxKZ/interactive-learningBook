@@ -1,12 +1,12 @@
 {
   "id": "medir-la-memoria/morir-uno-a-uno",
-  "huella": "73913bb6d0a6564a6c22d52aff4d0aa66a310f16af25e1adb9ef28ef5f77cf27",
+  "huella": "007c8de20c1537df796bde0dc9bcdbcb3a3fb174c7ecf212d57e4ce2e4ef9bc3",
   "huellas": {
     "manifiesto": "0b4e785c93e42a231e11f3b7dc40694c203ecc134973c8e9aecfcc9241a7f385",
     "archivos": [
       {
         "nombre": "hermanos.c",
-        "huella": "258f5ae6510d35203cec57094be530ab7fdcbe144ae738fa33bb1056a59c0557"
+        "huella": "bc1d7b46dc06bdb52e7a9fbb1feb161eb9486cfbd11e9ac2ee51b30a6744c109"
       },
       {
         "nombre": "grupo.sh",
@@ -14,11 +14,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:24:23.780Z",
+  "ejecutado": "2026-12-22T07:16:43.996Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.29
   },
   "pasos": [
     {
@@ -34,7 +41,7 @@
       "orden": "CUENTA=$(sh grupo.sh)/memory.current ./hermanos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "copias   residente  proporcional    única  todo el grupo (kB)\n     4      104476         25671       48       109344\n     3      104476         34210       52       108944\n     2      104476         51287       52       108660\n     1      104476        102519   102516       108348\n",
+      "salida": "copias   residente  proporcional    única  todo el grupo (kB)\n     4      104480         25670       48       109592\n     3      104480         34209       52       109560\n     2      104480         51286       52       109272\n     1      104480        102518   102516       108980\n",
       "errores": ""
     }
   ]

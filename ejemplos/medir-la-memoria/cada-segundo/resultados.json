@@ -1,6 +1,6 @@
 {
   "id": "medir-la-memoria/cada-segundo",
-  "huella": "53648b18d8f6e1f20964b33e7e7e77f4b61465e46af2a6b729a6f2d227cc6777",
+  "huella": "82e44c3aa61c583338f96116296c0315296a3be80d317cda6bca75dcdf449981",
   "huellas": {
     "manifiesto": "c23589bfee07c13883fcf1e40779f3ae9f596834e084f9fd24c6bccc2d789f71",
     "archivos": [
@@ -10,15 +10,22 @@
       },
       {
         "nombre": "vigilar.c",
-        "huella": "27ea3a9dcd2d89fcb0590d6e9b2613b78206018da5689a29776d373699cccbd8"
+        "huella": "c80f6cd87adf0c3bd0ffa2e3c19181c151c68fc7478e8b457ffaebca03ecc387"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:31:17.395Z",
+  "ejecutado": "2026-12-22T07:16:30.932Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.26
   },
   "pasos": [
     {

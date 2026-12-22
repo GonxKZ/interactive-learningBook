@@ -6,56 +6,60 @@ export default definirTermino({
   ingles: 'storage',
   variantes: ['storage'],
   necesidad:
-    'Entre que `malloc` devuelve unos bytes y el programa guarda algo en ellos, el sitio ya está reservado y todavía no contiene nada con sentido. Después de `free` pasa al revés. Hace falta poder hablar del sitio sin hablar de lo que hay en él.',
+    'Un vector reserva sitio para mil partículas y de momento guarda tres. El sitio de las otras 997 ya está pedido y tiene dirección, pero no hay ninguna partícula en él. Hace falta una palabra para el sitio, distinta de la que nombra lo que se pone ahí.',
   definicion:
-    'Bytes de memoria reservados para guardar algo. Un [[objeto]] ocupa almacenamiento, y el mismo almacenamiento puede servir a varios objetos, uno detrás de otro.',
+    'Una fila de bytes con dirección, reservada durante un tiempo, en la que se puede guardar algo. Un [[objeto|objeto]] ocupa almacenamiento, y el mismo almacenamiento puede servir para varios objetos, uno detrás de otro.',
   frontera:
-    'Es una idea del lenguaje y no de la máquina. Si nadie pide la dirección de un objeto, el compilador puede tenerlo en un registro o no guardarlo en ninguna parte, mientras el programa haga lo mismo.',
+    'Es una idea del lenguaje, y el compilador puede no gastar memoria en ella. Una variable que solo pasa por registros no ocupa ni un byte, y en C un objeto declarado con `register` no tiene dirección que se pueda pedir.',
   falsosAmigos: [
     {
       palabra: 'storage',
       idioma: 'en',
       aclaracion:
-        'Fuera de los lenguajes, *storage* suele querer decir disco: lo que conserva los datos al apagar. Aquí es la memoria que usa un programa mientras corre.',
+        'En una tienda, en un servidor o en la nube es el disco, lo que conserva los datos al apagar. En las normas de C y C++ es la memoria del programa en marcha.',
     },
   ],
   lenguajes: {
     c: {
-      como: 'Cada objeto tiene una duración de almacenamiento, que dice cuándo se le reserva el sitio y hasta cuándo.',
-      codigo:
-        'void *sitio = malloc(sizeof(int));  /* almacenamiento, todavía sin valor */\nint *n = sitio;\n*n = 3;                             /* ahora guarda un int */',
+      como: 'Está reservado mientras dura la vida del objeto. Lo reserva una declaración, o el programa con `malloc`, que da sitio para un objeto sin nada útil escrito en él.',
+      codigo: 'struct particula *p = malloc(sizeof *p);   /* sitio para una */',
     },
     cpp: {
-      como: 'Se puede tener almacenamiento y crear en él un objeto más tarde, con `new (sitio) T`. Al destruirlo, el sitio sigue ahí y se puede usar otra vez.',
+      como: 'Se puede tener antes de crear el objeto y conservar después de destruirlo. `new (sitio) T` construye en un almacenamiento que ya existe.',
+      codigo: 'alignas(T) unsigned char sitio[sizeof(T)];\nT* p = new (sitio) T{};\np->~T();',
     },
     java: {
-      como: 'No se ve. La norma dice que una variable es un lugar de almacenamiento, pero un programa no puede preguntar dónde está ni devolverlo a mano.',
+      como: 'Una variable es un sitio donde se guarda un valor. El de los objetos lo gestiona la máquina virtual, y el programa no puede pedirlo ni verlo por separado.',
     },
     python: {
-      como: 'No aparece en el lenguaje. Lo gestiona el intérprete, que en CPython reserva sitio para cada objeto y lo recupera cuando nadie se refiere a él.',
+      noExiste:
+        'El lenguaje solo habla de objetos. De dónde sale el sitio de cada uno y cuándo se recupera es asunto de la implementación.',
     },
     rust: {
-      como: 'La referencia habla de *lugares* de memoria. Un lugar puede quedarse sin valor, por ejemplo cuando el valor se mueve a otro, y el compilador no deja leerlo hasta que se vuelve a llenar.',
+      como: 'Habla de lugares de memoria. Un lugar puede estar sin inicializar, por ejemplo después de mover lo que tenía, y el compilador no deja leerlo.',
     },
     cuda: {
-      como: 'Hay varios espacios distintos: memoria global, compartida, local, constante y registros. En cuál está cada variable lo dice su declaración.',
+      como: 'Hay varios espacios. La memoria global la ve toda la GPU, la compartida, un bloque de hilos, y la local, un solo hilo.',
     },
   },
   vecinos: [
     {
-      termino: 'byte',
-      vinculo: 'presupone',
-      explicacion: 'El byte es la unidad en la que se mide y se reserva.',
+      termino: 'objeto',
+      vinculo: 'se-distingue-de',
+      explicacion:
+        'Puede haber almacenamiento sin objeto, como el sitio que un vector tiene reservado y sin usar.',
     },
     {
       termino: 'duracion-de-almacenamiento',
-      vinculo: 'se-distingue-de',
-      explicacion: 'El almacenamiento son los bytes. Su duración dice cuánto tiempo están reservados.',
+      vinculo: 'presupone',
+      explicacion:
+        'Todo almacenamiento está reservado durante un tiempo, y hay cuatro maneras de decidir cuánto.',
     },
   ],
   citas: [
-    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§6.2.4, párr. 1 y 2' },
-    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.1 a §6.7.3' },
+    { recurso: '04-especificacion-2024-wg14-c23-n3220', lugar: '§3.18, §6.2.4 y §7.24.3.6' },
+    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§6.7.1, §6.7.2, párr. 1, y §6.7.5' },
     { recurso: '09-2026-jls27', lugar: '§4.12' },
+    { recurso: '10-2026-the-rust-reference-print', lugar: '«Place expressions and value expressions»' },
   ],
 });

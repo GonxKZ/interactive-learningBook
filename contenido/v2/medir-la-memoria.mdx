@@ -22,7 +22,7 @@ Los 100 MiB de la tabla. Lo que han añadido los tres hijos apenas se nota.
   </Respuesta>
 </Predice>
 
-La explicación la conoces de <C id="fallos-de-pagina">La página que no estaba</C>. `fork` no copia la tabla. Le da a cada hijo una <T id="tabla-de-paginas">tabla de páginas</T> que apunta a los mismos <T id="marco-de-pagina">marcos</T>, y la <T id="copia-en-escritura">copia en escritura</T> se encarga de separarlos si alguien escribe. Los 100 MiB están una vez en la RAM y los ven cuatro.
+La explicación la conoces de <C id="fallos-de-pagina">Fallos que no son errores</C>. `fork` no copia la tabla. Le da a cada hijo una <T id="tabla-de-paginas">tabla de páginas</T> que apunta a los mismos <T id="marco-de-pagina">marcos</T>, y la <T id="copia-en-escritura">copia en escritura</T> se encarga de separarlos si alguien escribe. Los 100 MiB están una vez en la RAM y los ven cuatro.
 
 Entonces `ps` tampoco se equivoca. Cada proceso puede leer 100 MiB sin que falle una sola página, y eso es lo que la columna cuenta. Lo que falla es la suma.
 
@@ -48,7 +48,7 @@ La pregunta «¿cuánta memoria usa esto?» tiene varias respuestas porque son v
 
 </Comparativa>
 
-La primera cuenta direcciones y no memoria. En <C id="fallos-de-pagina">La página que no estaba</C> separaste las direcciones reservadas de la memoria residente, y un gigabyte pedido y sin tocar solo ocupa sitio en la lista de regiones del proceso.
+La primera cuenta direcciones y no memoria. En <C id="fallos-de-pagina">Fallos que no son errores</C> separaste las direcciones reservadas de la memoria residente, y un gigabyte pedido y sin tocar solo ocupa sitio en la lista de regiones del proceso.
 
 La del grupo es tres veces la residente, y la diferencia son los 100 MiB del archivo. `read` ha ido copiando cada trozo encima del anterior, en un array de 1 MiB, así que en el proceso no queda rastro de ellos. Los tiene la <T id="cache-de-paginas">caché de páginas</T>, y esa cuenta no la lleva el proceso. Un contenedor enseña la cifra del grupo, y por eso un programa que lee muchos archivos parece gastar dentro de un contenedor el triple de lo que `top` dice de él desde fuera.
 
@@ -58,7 +58,7 @@ Las tres últimas salen casi iguales porque este programa está solo y no compar
 
 <Desarrolla tema="memoria-residente" />
 
-La <T id="memoria-residente">memoria residente</T> de un proceso es la suma de las páginas de su espacio que tienen marco en este momento. Entra casi cualquiera que esté en su tabla de páginas con el bit de presente a 1, venga de donde venga. No cuenta la página de ceros, y por eso leer una región recién pedida, en la que nadie ha escrito, no hace subir la residente, como viste en <C id="fallos-de-pagina">La página que no estaba</C>. Linux la reparte en tres y las enseña en `/proc/PID/status`: `RssAnon` es la memoria anónima, `RssFile` la de archivos proyectados, donde están el código del programa y el de sus bibliotecas, y `RssShmem` la memoria compartida <F id="03-especificacion-2025-man-man5_proc_pid_status" en="VmRSS, RssAnon, RssFile y RssShmem" />.
+La <T id="memoria-residente">memoria residente</T> de un proceso es la suma de las páginas de su espacio que tienen marco en este momento. Entra casi cualquiera que esté en su tabla de páginas con el bit de presente a 1, venga de donde venga. No cuenta la página de ceros, y por eso leer una región recién pedida, en la que nadie ha escrito, no hace subir la residente, como viste en <C id="fallos-de-pagina">Fallos que no son errores</C>. Linux la reparte en tres y las enseña en `/proc/PID/status`: `RssAnon` es la memoria anónima, `RssFile` la de archivos proyectados, donde están el código del programa y el de sus bibliotecas, y `RssShmem` la memoria compartida <F id="03-especificacion-2025-man-man5_proc_pid_status" en="VmRSS, RssAnon, RssFile y RssShmem" />.
 
 Se quedan fuera bastantes cosas que también se gastan por culpa del proceso:
 
@@ -379,7 +379,7 @@ La herramienta que envuelve a tus programas en grupos sin que se lo pidas suele 
 
 Un grupo en su máximo puede estar estupendamente o estar parado, y la cuenta de bytes es la misma en los dos casos. Lo que los distingue es si los procesos se pasan el rato esperando a que haya memoria.
 
-Para verlo, este programa proyecta en su memoria un archivo de 150 MiB, como en <C id="archivos-en-memoria">Archivos en memoria</C>, y lee bytes al azar dentro de un grupo de 128. Primero de los 60 MiB iniciales, luego de los 90, y así hasta los 150 enteros. Hace 100 000 lecturas de cada tamaño, después de haber recorrido el trozo una vez para que ya esté en la RAM, si es que cabe:
+Para verlo, este programa proyecta en su memoria un archivo de 150 MiB, como en <C id="archivos-en-memoria">Archivos en la memoria</C>, y lee bytes al azar dentro de un grupo de 128. Primero de los 60 MiB iniciales, luego de los 90, y así hasta los 150 enteros. Hace 100 000 lecturas de cada tamaño, después de haber recorrido el trozo una vez para que ya esté en la RAM, si es que cabe:
 
 <Codigo ejemplo="medir-la-memoria/presion-del-grupo" archivo="aprieto.c" region="leer" />
 
@@ -518,7 +518,7 @@ Una última prueba, que es la que hace falta para decidir el tamaño de un servi
 
 <Instrumento id="ins-que-numero-mirar" escena="cuantas-caben" />
 
-Todas estas cuentas las lleva el sistema operativo, que ve páginas y no ve objetos. Si un programa ha pedido con `malloc` un millón de trozos y ha soltado casi todos, `smaps` enseña una región grande y no puede decir cuánto de ella está en uso. Para eso hay que mirar dentro del asignador, y es lo que hace <C id="pedir-y-devolver-memoria">Pedir y devolver memoria</C>.
+Todas estas cuentas las lleva el sistema operativo, que ve páginas y no ve objetos. Si un programa ha pedido con `malloc` un millón de trozos y ha soltado casi todos, `smaps` enseña una región grande y no puede decir cuánto de ella está en uso. Para eso hay que mirar dentro del asignador, y es lo que hace <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C>.
 
 ## Ejercicios
 

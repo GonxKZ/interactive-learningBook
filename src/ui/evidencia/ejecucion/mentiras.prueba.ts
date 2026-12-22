@@ -166,6 +166,15 @@ describe('dos escrituras posibles', () => {
     ).toEqual({ i: 'i', x: 'i' });
   });
 
+  it('contando se puede volver a un número de la línea si antes se ha escrito otra cosa', () => {
+    const pasar = (codigo: string): string | undefined =>
+      origenes(codigo, [entero('k', 1), entero('i', 5)], [entero('k', 2), entero('i', 0)])['i'];
+    expect(pasar('for (k = 0; k < 3; k++) { i = 0; i = 1; i--; }')).toBe('linea');
+    expect(pasar('for (k = 0; k < 3; k++) { i = 0; if (i--) k; else i++; }')).toBe('linea');
+    // Contando desde el 0 no se vuelve al 0: si vale 0, es que no se ha contado.
+    expect(pasar('for (k = 0; k < 3; k++) { i = 0; if (k > 7) i++; }')).toBe("'0'");
+  });
+
   it.each([
     ['if (y) x = 1; else x = atoi(s);', 'linea'],
     ['x = 1; scanf("%d", &x);', 'linea'],

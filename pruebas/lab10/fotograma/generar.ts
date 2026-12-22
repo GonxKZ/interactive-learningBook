@@ -20,6 +20,8 @@ import { conBarrera, enOrden, escribirPlan, sortearPlanes } from './casos.ts';
 const CARPETA = dirname(fileURLToPath(import.meta.url));
 const manifiesto = z.object({ layer: z.object({ api_version: z.string() }) });
 
+const huella = (de: string | Buffer): string => createHash('sha256').update(de).digest('hex');
+
 function decir(linea: string): void {
   process.stdout.write(`${linea}\n`);
 }
@@ -27,6 +29,7 @@ function decir(linea: string): void {
 function principal(): void {
   const [, , paquetes = '', cuantos = '1000'] = process.argv;
   const planes = sortearPlanes(Number(cuantos));
+  const entrada = planes.map(escribirPlan).join('');
   const capas = join(paquetes, 'usr/share/vulkan/explicit_layer.d');
   const bibliotecas = join(paquetes, 'usr/lib/x86_64-linux-gnu');
   const temporal = mkdtempSync(join(tmpdir(), 'fotograma-'));
@@ -37,7 +40,7 @@ function principal(): void {
       ...[join(CARPETA, 'con-vulkan.cpp'), '-o', programa, '-l:libvulkan.so.1'],
     ]);
     const salida = execFileSync(programa, {
-      input: planes.map(escribirPlan).join(''),
+      input: entrada,
       encoding: 'utf8',
       maxBuffer: 2 ** 28,
       env: {
@@ -78,10 +81,9 @@ function principal(): void {
     const resultados = {
       validador: {
         version: manifiesto.parse(JSON.parse(capa)).layer.api_version,
-        sha256: createHash('sha256')
-          .update(readFileSync(join(bibliotecas, 'libVkLayer_khronos_validation.so')))
-          .digest('hex'),
+        sha256: huella(readFileSync(join(bibliotecas, 'libVkLayer_khronos_validation.so'))),
       },
+      fotogramas: huella(entrada),
       seEstorban,
     };
     writeFileSync(join(CARPETA, 'resultados.json'), `${JSON.stringify(resultados, null, 1)}\n`);

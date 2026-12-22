@@ -202,6 +202,11 @@ test('ni se pisan, ni se salen, ni queda un hilo suelto, en ningún ancho', asyn
       await expect
         .poll(() => defectos(page), { message: `${id}, a ${String(ancho)} px y ${String(letra)} %` })
         .toEqual(NINGUNO);
+      // Las palabras se eligen para que quepan. Solo con la letra muy grande hay que desplazar la lámina.
+      const sobra = await lamina(page).evaluate(
+        ({ scrollHeight, clientHeight }) => scrollHeight / clientHeight,
+      );
+      expect(sobra, `${id}, a ${String(ancho)} px`).toBeLessThanOrEqual(letra === 100 ? 1 : 2);
     }
   }
   // Al girar el teléfono con la lámina fuera se vuelven a elegir las que caben.

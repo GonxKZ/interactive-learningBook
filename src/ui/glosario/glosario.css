@@ -114,6 +114,8 @@
   .glo-corte {
     position: relative;
     flex: 1 0 12em;
+    /* Lo que no quepa no lo estira: salen menos palabras. */
+    min-height: 0;
   }
   .glo-capas {
     display: grid;

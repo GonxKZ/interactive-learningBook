@@ -14,12 +14,16 @@ import {
 } from '#dominio/instrumentos/ins-maquina-de-turing/piezas.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
+import { useAsomar } from '../comun/asomar.ts';
 import { useLetras } from './letras.ts';
 
 type Props = PropsDeVista<typeof mesaDeTuring>;
 type Medidas = CSSProperties & Readonly<Record<'--columna', number>>;
 
-/** Las casillas que se dibujan, con la de la cabeza en medio. Las de los extremos quedan detrás de la ranura. */
+/**
+ * Las casillas que se dibujan, con la de la cabeza en medio. Las que no caben están detrás de la ranura, y cuántas son
+ * lo dice la hoja de estilos: por eso cada una lleva lo lejos que está.
+ */
 const alrededorDe = (cabeza: number): readonly number[] =>
   Array.from({ length: 2 * ALREDEDOR + 1 }, (_, lugar) => cabeza - ALREDEDOR + lugar);
 
@@ -31,7 +35,13 @@ function Cinta({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
         const sitio: Medidas = { '--columna': lugar - ALREDEDOR };
         const simbolo = mirar(cinta, casilla);
         return (
-          <div key={casilla} className="turing__casilla" data-casilla={casilla} style={sitio}>
+          <div
+            key={casilla}
+            className="turing__casilla"
+            data-casilla={casilla}
+            data-lejos={Math.abs(lugar - ALREDEDOR)}
+            style={sitio}
+          >
             <span className="turing__simbolo" data-valor>
               {simbolo === BLANCO ? '\u00a0' : simbolo}
             </span>
@@ -65,14 +75,31 @@ function filaQueSeCuenta(ejecucion: Ejecucion): number | null {
 
 const enTabla = (simbolo: string): string => (simbolo === BLANCO ? 'nada' : simbolo);
 
+/** Con más filas, la tabla se dobla en dos columnas donde el papel es ancho y bajo. */
+const FILAS_SEGUIDAS = 6;
+type Lugar = CSSProperties & Readonly<Record<'--fila', number>>;
+
 function Fila({
   orden,
   numero,
   seCuenta,
+  mitad,
   pieza,
-}: Pick<Props, 'pieza'> & { readonly orden: Orden; readonly numero: number; readonly seCuenta: boolean }) {
+}: Pick<Props, 'pieza'> & {
+  readonly orden: Orden;
+  readonly numero: number;
+  readonly seCuenta: boolean;
+  /** Cuántas filas van en la primera columna si la tabla se dobla. */
+  readonly mitad: number;
+}) {
+  const lugar: Lugar = { '--fila': ((numero - 1) % mitad) + 2 };
   return (
-    <div className="turing__fila" data-se-cuenta={seCuenta ? '' : undefined}>
+    <div
+      className="turing__fila"
+      data-mitad={numero > mitad ? 'segunda' : 'primera'}
+      data-se-cuenta={seCuenta ? '' : undefined}
+      style={lugar}
+    >
       <b className="turing__entera" {...pieza(idDeFila(numero))}>
         {orden.estado}
       </b>
@@ -86,23 +113,35 @@ function Fila({
   );
 }
 
+function Cabecera({ mitad }: { readonly mitad: 'primera' | 'segunda' }) {
+  return (
+    <div className="turing__cabecera" data-mitad={mitad} data-fijo aria-hidden="true">
+      <span>estado</span>
+      <span>lee</span>
+      <span>escribe</span>
+      <span>va a la</span>
+      <span>pasa a</span>
+    </div>
+  );
+}
+
 function Tabla({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const contada = filaQueSeCuenta(estado);
+  const lista = useAsomar<HTMLDivElement>('[data-se-cuenta]', contada);
+  const { length } = estado.maquina.tabla;
+  const doble = length > FILAS_SEGUIDAS;
+  const mitad = doble ? Math.ceil(length / 2) : length;
   return (
-    <div className="turing__tabla" {...pieza('tabla')}>
-      <div className="turing__cabecera" aria-hidden="true">
-        <span>estado</span>
-        <span>lee</span>
-        <span>escribe</span>
-        <span>va a la</span>
-        <span>pasa a</span>
-      </div>
+    <div className="turing__tabla" ref={lista} data-doble={doble ? '' : undefined} {...pieza('tabla')}>
+      <Cabecera mitad="primera" />
+      {doble && <Cabecera mitad="segunda" />}
       {estado.maquina.tabla.map((orden, lugar) => (
         <Fila
           key={`${orden.estado} ${orden.lee}`}
           orden={orden}
           numero={lugar + 1}
           seCuenta={contada === lugar}
+          mitad={mitad}
           pieza={pieza}
         />
       ))}

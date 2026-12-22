@@ -4,19 +4,27 @@
  */
 @layer componentes {
   .turing {
-    /* Quince casillas, y las de los extremos a medio entrar por los lados. */
-    --paso: calc(100cqi / 13);
-    --alto: clamp(2.5rem, calc(var(--paso) * 1.35), 3.75rem);
+    /* Las casillas que se ven. En un papel estrecho son menos: en cada una tiene que caber un dedo y su número. */
+    --cuantas: 13;
+    --paso: calc(100cqi / var(--cuantas));
+    --alto: clamp(2.25rem, calc(var(--paso) * 1.2), 3.75rem);
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    --tope: max(var(--alto-de-dibujo, 100rem), min(calc(var(--caja-alto, 100rem) - 7.5rem), 14rem), 6rem);
     display: grid;
-    gap: var(--e4);
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2);
+    grid-template: auto auto minmax(6rem, auto) / minmax(0, 1fr);
+    max-block-size: var(--tope);
+    margin: -3px;
+    overflow: hidden auto;
+    padding: 3px;
+    scrollbar-width: thin;
   }
 
   /* — La cinta —————————————————————————————————————————————————————————— */
 
   .turing__maquina {
     position: relative;
-    padding-block-start: 2.5rem;
+    padding-block-start: 2.125rem;
   }
 
   .turing__ranura {
@@ -39,6 +47,52 @@
     border-block: 1px solid var(--linea-firme);
     background: var(--papel);
     box-shadow: inset 1px 0 0 var(--linea-firme);
+    /* La que se va acaba de salir antes de esconderse. */
+    transition: visibility 300ms;
+  }
+
+  .turing__casilla[data-lejos='7'] {
+    visibility: hidden;
+  }
+
+  @container vista (max-width: 26rem) {
+    .turing {
+      --cuantas: 9;
+    }
+
+    .turing__casilla:is([data-lejos='5'], [data-lejos='6']) {
+      visibility: hidden;
+    }
+  }
+
+  @container vista (max-width: 18rem) {
+    .turing {
+      --cuantas: 7;
+    }
+
+    .turing__casilla[data-lejos='4'] {
+      visibility: hidden;
+    }
+  }
+
+  @container vista (max-width: 12rem) {
+    .turing {
+      --cuantas: 5;
+    }
+
+    .turing__casilla[data-lejos='3'] {
+      visibility: hidden;
+    }
+  }
+
+  @container vista (max-width: 9rem) {
+    .turing {
+      --cuantas: 3;
+    }
+
+    .turing__casilla[data-lejos='2'] {
+      visibility: hidden;
+    }
   }
 
   .turing__casilla[data-destino] {
@@ -109,6 +163,21 @@
     pointer-events: none;
   }
 
+  /* El carro que lleva la cabeza. Por él se toca ella, y por el letrero del centro, su estado. */
+  .turing__cabeza::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: min(-1.75rem, calc(-1.1 * var(--paso)));
+    block-size: 1.875rem;
+    border: 1.5px solid var(--tinta);
+    border-radius: 0.375rem;
+    background: linear-gradient(var(--brillo-de-papel), transparent 45%), var(--papel-elevado);
+    pointer-events: auto;
+    cursor: pointer;
+    print-color-adjust: exact;
+  }
+
   .turing__estado {
     position: absolute;
     inset-block-start: 0;
@@ -116,8 +185,8 @@
     display: grid;
     place-items: center;
     min-inline-size: calc(var(--paso) * 1.24 + 3px);
-    block-size: 2.25rem;
-    padding-inline: 0.625rem;
+    block-size: 1.875rem;
+    padding-inline: 0.5rem;
     translate: calc(-50% - 1.5px) 0;
     border-radius: 0.375rem 0.375rem 0 0;
     background: var(--tinta);
@@ -142,16 +211,16 @@
   .turing__cajetin {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--e2);
+    gap: 0.375rem;
     justify-content: center;
   }
 
   .turing__letra {
     display: grid;
     place-items: center;
-    min-inline-size: 2.25rem;
-    block-size: 2.25rem;
-    padding-inline: 0.5rem;
+    min-inline-size: 1.875rem;
+    block-size: 1.875rem;
+    padding-inline: 0.375rem;
     border-radius: 0.1875rem;
     background: linear-gradient(var(--brillo-de-papel), transparent 45%), var(--papel-elevado);
     box-shadow:
@@ -176,8 +245,14 @@
   /* — La tabla —————————————————————————————————————————————————————————— */
 
   .turing__tabla {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(5, auto);
+    align-content: start;
+    min-block-size: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    font-size: min(1rem, 7.6cqi);
     background: var(--papel);
     box-shadow:
       0 0 0 1px var(--sombra-leve),
@@ -192,19 +267,90 @@
     grid-template-columns: subgrid;
     align-items: center;
     justify-items: center;
-    min-block-size: 1.5rem;
-    padding-inline: var(--e2);
+    min-block-size: 1.5em;
+    padding-inline: 0.5em;
     border-block-end: 1px solid var(--linea);
+  }
+
+  .turing__cabecera[data-mitad='segunda'] {
+    display: none;
   }
 
   .turing__fila:last-child {
     border-block-end: 0;
   }
 
+  /* Se queda arriba mientras se recorren las filas. */
   .turing__cabecera {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    column-gap: 0.25em;
+    background: var(--papel);
     color: var(--tinta-secundaria);
-    font-size: 0.875rem;
+    font-size: 0.875em;
     font-style: italic;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* Media página de un libro abierto es ancha y baja: la tabla larga se dobla en dos. */
+  @container vista (min-width: 26rem) {
+    .turing {
+      --alto: 2.25rem;
+      gap: var(--e1);
+    }
+
+    /* Las once letras, en una sola fila. */
+    .turing__cajetin {
+      padding-block: 0.125rem;
+    }
+
+    .turing__letra {
+      min-inline-size: 1.25rem;
+      block-size: 1.75rem;
+    }
+
+    .turing__fila {
+      min-block-size: 1.45em;
+    }
+
+    .turing__tabla[data-doble] {
+      grid-template-columns: repeat(10, auto);
+      column-gap: 0;
+      font-size: min(1rem, 2.95cqi);
+    }
+
+    .turing__tabla[data-doble] > :is(.turing__cabecera, .turing__fila) {
+      grid-row: var(--fila, 1);
+      grid-column: 1 / span 5;
+      display: grid;
+    }
+
+    .turing__tabla[data-doble] > [data-mitad='segunda'] {
+      grid-column: 6 / span 5;
+      border-inline-start: 1px solid var(--linea-firme);
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .turing {
+      --alto: clamp(2.25rem, calc(var(--paso) * 1.2), 3.75rem);
+      gap: var(--e2);
+    }
+
+    .turing__letra {
+      min-inline-size: 1.875rem;
+      block-size: 1.875rem;
+    }
+  }
+
+  @media print {
+    .turing,
+    .turing__tabla {
+      max-block-size: none;
+      overflow: visible;
+    }
   }
 
   .turing__fila {

@@ -1,0 +1,37 @@
+{
+  "id": "ambito-y-vida/ocultar",
+  "huella": "a8bc6c50d5b960f3be5ef990450976351877c20bb8ade4da3748c771eac45d3d",
+  "huellas": {
+    "manifiesto": "a600beacb366420ba04974e8ce82e7ab7bf6fbb231384e0e048acbeccc006eb0",
+    "archivos": [
+      {
+        "nombre": "ocultar.c",
+        "huella": "661b7426717ff102ea5a298582758593d7d1cf41bd99093461018fd079fa4ca8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-16T04:24:41.868Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra ocultar.c -o ocultar && ./ocultar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro: x = 2, *exterior = 101\nfuera:  x = 101\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar",
+      "orden": "gcc -std=c23 -Wshadow -c ocultar.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "ocultar.c: In function ‘main’:\nocultar.c:7:13: warning: declaration of ‘x’ shadows a previous local [-Wshadow]\n    7 |         int x = 2;\n      |             ^\nocultar.c:4:9: note: shadowed declaration is here\n    4 |     int x = 1;\n      |         ^\n"
+    }
+  ]
+}

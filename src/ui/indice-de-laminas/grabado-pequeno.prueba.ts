@@ -15,7 +15,8 @@ vi.mock('#ui/libro/estampa.css?raw', () => leer('libro/estampa.css'));
 const CELDA = datosDeLamina('lam-celda-sram-de-seis-transistores');
 
 describe('el grabado pequeño', () => {
-  const [claro = '', oscuro = ''] = [grabadoPequeno(CELDA, 'claro', 1), grabadoPequeno(CELDA, 'oscuro', 1)];
+  const claro = grabadoPequeno(CELDA, 'claro', 1) ?? '';
+  const oscuro = grabadoPequeno(CELDA, 'oscuro', 1) ?? '';
 
   it('lleva dentro sus colores, porque a una imagen no le llegan los de la página', () => {
     expect(claro).toContain(`width="${PEQUENO.ancho}" height="${PEQUENO.alto}"`);

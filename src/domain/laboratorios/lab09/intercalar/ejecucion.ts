@@ -58,10 +58,26 @@ export interface PasoDado {
   readonly saltos: readonly Salto[];
 }
 
+/**
+ * Cómo le consta a un hilo lo que ha hecho otro: la primera línea suya que ya contaba con ello, y la
+ * liberación con la que esa línea se sincronizó.
+ */
+export interface Aviso {
+  readonly de: IdEvento;
+  readonly en: IdEvento;
+}
+
 /** Por qué una elección no se puede hacer. */
 export type Motivo =
   /** Otro acceso que ya ha visto o hecho algo posterior en la variable ocurre antes que este. */
-  | { readonly clase: 'tapada'; readonly por: IdEvento }
+  | {
+      readonly clase: 'tapada';
+      readonly por: IdEvento;
+      /** `null` si es del mismo hilo. */
+      readonly aviso: Aviso | null;
+    }
+  /** No choca con ese acceso, que ya ha ocurrido para este hilo. */
+  | { readonly clase: 'ya-ordenada'; readonly por: IdEvento; readonly aviso: Aviso | null }
   /** Entre la lectura y la escritura de un leer-modificar-escribir no cabe nada. */
   | { readonly clase: 'indivisible'; readonly por: IdEvento }
   /** Con ese valor el bucle da otra vuelta, o el cerrojo sigue echado. */
@@ -301,6 +317,15 @@ function loQueTapa(ejecucion: Ejecucion, evento: Evento): Evento | undefined {
   );
 }
 
+/** La sincronización por la que `suceso` ya ha ocurrido para un hilo; `null` si es del propio hilo. */
+export function avisoDe(ejecucion: Ejecucion, suceso: Evento, hilo: number): Aviso | null {
+  if (suceso.hilo === hilo) return null;
+  const yaCuenta = (otro: Evento): boolean => otro.id === suceso.id || ocurreAntes(suceso, otro);
+  const en = ejecucion.hilos[hilo - 1]?.eventos.find(yaCuenta);
+  const de = en?.sincronizaCon.flatMap((id) => buscarEvento(ejecucion, id) ?? []).find(yaCuenta);
+  return en === undefined || de === undefined ? null : { de: de.id, en: en.id };
+}
+
 const permitido = (regla: Regla, programa: Programa, ejecucion: Ejecucion): boolean =>
   !hayCiclo(aristasDe(regla, programa, ejecucion));
 
@@ -357,7 +382,7 @@ function motivoDe(turno: Turno, escritura: Evento, dado: PasoDado): Motivo | nul
   const detras = buscarEvento(ejecucion, modificaciones[modificaciones.indexOf(escritura.id) + 1] ?? null);
   if (escribe(plantilla) && detras?.clase === 'rmw') return { clase: 'indivisible', por: detras.id };
   const tapa = loQueTapa(dado.ejecucion, dado.evento);
-  if (tapa !== undefined) return { clase: 'tapada', por: tapa.id };
+  if (tapa !== undefined) return { clase: 'tapada', por: tapa.id, aviso: null };
   if (permitido(regla, programa, dado.ejecucion)) return null;
   return { clase: 'ciclo', aristas: [] };
 }
@@ -427,13 +452,27 @@ export function opcionesDe(
   return escriturasDe(turno).map((escritura) => {
     const dado = acceder(turno, escritura);
     const motivo = motivoDe(turno, escritura, dado);
-    const aristas = (): readonly Arista[] => cicloMasCorto(aristasDe(regla, programa, dado.ejecucion)) ?? [];
     return {
       paso: dado.paso,
       valor: dado.evento.leido ?? dado.evento.escrito,
-      motivo: motivo?.clase === 'ciclo' ? { clase: 'ciclo', aristas: aristas() } : motivo,
+      motivo: motivo === null ? null : conDetalle(programa, regla, dado, motivo),
     };
   });
+}
+
+/** El motivo con lo que hace falta para contarlo, que cuesta y al recorrer todas las historias no se usa. */
+function conDetalle(
+  programa: Programa,
+  regla: Regla,
+  { ejecucion, evento }: PasoDado,
+  motivo: Motivo,
+): Motivo {
+  if (motivo.clase === 'ciclo') {
+    return { ...motivo, aristas: cicloMasCorto(aristasDe(regla, programa, ejecucion)) ?? [] };
+  }
+  const tapa = motivo.clase === 'tapada' ? buscarEvento(ejecucion, motivo.por) : undefined;
+  if (motivo.clase !== 'tapada' || tapa === undefined) return motivo;
+  return { ...motivo, aviso: avisoDe(ejecucion, tapa, evento.hilo) };
 }
 
 /** Todo lo que puede pasar ahora: cada hilo que puede avanzar, con cada elección posible. */
@@ -477,4 +516,27 @@ export function desenlace(programa: Programa, ejecucion: Ejecucion): string {
   if (ejecucion.carrera !== null) return CARRERA;
   const esperan = ejecucion.hilos.some((_, posicion) => !haTerminado(programa, ejecucion, posicion + 1));
   return esperan ? ESPERA : observado(programa, ejecucion);
+}
+
+/**
+ * Hilos que se esperan en círculo, cada uno por el cerrojo que tiene el siguiente. Vacío si no hay ninguno:
+ * también se puede esperar para siempre a quien se fue sin soltarlo.
+ */
+export function circuloDeEsperas(programa: Programa, ejecucion: Ejecucion): readonly number[] {
+  const aQuienEspera = (hilo: number): number | undefined => {
+    const instruccion = programa.hilos[hilo - 1]?.[ejecucion.hilos[hilo - 1]?.siguiente ?? 0];
+    if (instruccion?.tipo !== 'bloquear' && instruccion?.tipo !== 'girar') return undefined;
+    const ultima = ejecucion.modificaciones[lugarDe(instruccion) ?? '']?.at(-1);
+    return buscarEvento(ejecucion, ultima ?? null)?.hilo;
+  };
+  for (const [posicion] of ejecucion.hilos.entries()) {
+    const camino = [posicion + 1];
+    let otro = aQuienEspera(posicion + 1);
+    while (otro !== undefined && !camino.includes(otro)) {
+      camino.push(otro);
+      otro = aQuienEspera(otro);
+    }
+    if (otro === posicion + 1 && camino.length > 1) return camino;
+  }
+  return [];
 }

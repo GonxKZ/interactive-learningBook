@@ -251,23 +251,36 @@ export function declaraciones(programa: Programa): readonly string[] {
   ];
 }
 
+/** El programa con otra línea en el sitio de esa. */
+const conLinea = (programa: Programa, hilo: number, linea: number, nueva: Instruccion): Programa => ({
+  ...programa,
+  hilos: programa.hilos.map((lineas, h) =>
+    h === hilo - 1 ? lineas.map((otra, l) => (l === linea - 1 ? nueva : otra)) : lineas,
+  ),
+});
+
 /** El programa con otro orden de memoria en una línea; el mismo si esa línea no admite ese orden. */
 export function conOrden(programa: Programa, hilo: number, linea: number, orden: Orden): Programa {
   const instruccion = programa.hilos[hilo - 1]?.[linea - 1];
   if (instruccion === undefined || !ordenesAdmitidas(programa, instruccion).includes(orden)) return programa;
-  return {
-    ...programa,
-    hilos: programa.hilos.map((lineas, h) =>
-      h === hilo - 1 ? lineas.map((otra, l) => (l === linea - 1 ? { ...instruccion, orden } : otra)) : lineas,
-    ),
-  };
+  const nueva = { ...instruccion, orden };
+  return conLinea(programa, hilo, linea, nueva);
 }
 
-/** El programa con todas las operaciones atómicas en el orden más débil que admiten. */
+/**
+ * El programa con todas las operaciones atómicas en el orden más débil que admiten. Las vallas se quedan en
+ * `relaxed`, que no hace nada: así siguen en su sitio y las líneas conservan su número.
+ */
 export function relajado(programa: Programa): Programa {
   return programa.hilos.reduce<Programa>(
     (nuevo, lineas, h) =>
-      lineas.reduce<Programa>((otro, _, l) => conOrden(otro, h + 1, l + 1, 'relaxed'), nuevo),
+      lineas.reduce<Programa>(
+        (otro, una, l) =>
+          una.tipo === 'valla'
+            ? conLinea(otro, h + 1, l + 1, { ...una, orden: 'relaxed' })
+            : conOrden(otro, h + 1, l + 1, 'relaxed'),
+        nuevo,
+      ),
     programa,
   );
 }

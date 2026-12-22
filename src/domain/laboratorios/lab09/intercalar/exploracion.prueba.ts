@@ -1,9 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { darPaso, iniciarEjecucion, type Paso } from './ejecucion.ts';
-import { claveDeEjecucion, compararFinales, explorar, MAXIMO_DE_GRAFOS, pasoHacia } from './exploracion.ts';
+import { CARRERA, darPaso, iniciarEjecucion, type Paso } from './ejecucion.ts';
+import {
+  claveDeEjecucion,
+  compararFinales,
+  explorar,
+  loQueImpide,
+  MAXIMO_DE_GRAFOS,
+  pasoHacia,
+} from './exploracion.ts';
 import type { Ejecucion } from './grafo.ts';
 import type { Programa } from './programa.ts';
-import { bandera, contador, cruzados, dosMiradas, SINCRONIZADO, sumarSinAtomicos } from './programas.ts';
+import {
+  bandera,
+  contador,
+  cruzados,
+  dosMiradas,
+  EN_FILA,
+  RELAJADO,
+  SINCRONIZADO,
+  sumarSinAtomicos,
+} from './programas.ts';
 
 const LOS_DOS_CEROS = 'r1 = 0, r2 = 0';
 
@@ -135,4 +151,41 @@ describe('la clave de una ejecución', () => {
 
 it('los finales se ordenan como números, no como letras', () => {
   expect(['n = 10', 'n = 2', 'n = 1'].sort(compararFinales)).toEqual(['n = 1', 'n = 2', 'n = 10']);
+});
+
+describe('lo que impide un final', () => {
+  it('es el primer paso de su camino que los órdenes no dejan dar', () => {
+    expect(loQueImpide(cruzados(EN_FILA), 'cpp', LOS_DOS_CEROS)).toMatchObject({
+      hilo: 2,
+      linea: 2,
+      con: 'variable-x/inicial',
+      valor: 0,
+      motivo: { clase: 'ciclo' },
+    });
+    expect(loQueImpide(cruzados(RELAJADO, 'seq_cst'), 'cpp', LOS_DOS_CEROS)).toMatchObject({
+      motivo: { clase: 'ciclo' },
+    });
+    expect(loQueImpide(cruzados(RELAJADO), 'sc', LOS_DOS_CEROS)).toMatchObject({
+      motivo: { clase: 'no-es-la-ultima' },
+    });
+  });
+
+  it('en una carrera, lo que ha ordenado los dos accesos', () => {
+    expect(loQueImpide(bandera(SINCRONIZADO), 'cpp', CARRERA)).toEqual({
+      hilo: 2,
+      linea: 2,
+      con: null,
+      valor: null,
+      motivo: {
+        clase: 'ya-ordenada',
+        por: 'hilo-1/linea-1',
+        aviso: { de: 'hilo-1/linea-2', en: 'hilo-2/linea-1' },
+      },
+    });
+  });
+
+  it('no hay nada si el final puede salir, o si no sale ni con todo en relaxed', () => {
+    expect(loQueImpide(cruzados(SINCRONIZADO), 'cpp', LOS_DOS_CEROS)).toBeNull();
+    expect(loQueImpide(dosMiradas, 'cpp', 'r1 = 2, r2 = 1')).toBeNull();
+  });
 });

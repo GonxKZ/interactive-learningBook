@@ -14,7 +14,7 @@ import {
   pasosPosibles,
   type Opcion,
 } from './ejecucion.ts';
-import { compararFinales, explorar, type Tabla } from './exploracion.ts';
+import { compararFinales, explorar, loQueImpide, type Tabla } from './exploracion.ts';
 import {
   buscarEvento,
   cabezas,
@@ -28,9 +28,11 @@ import {
   type Evento,
   type IdEvento,
 } from './grafo.ts';
-import { esDelLenguaje, filaSeqCst, REGLAS, type Regla } from './ordenes.ts';
+import { esDelLenguaje, filaSeqCst, REGLAS } from './ordenes.ts';
 import {
+  adquiere,
   codigo,
+  libera,
   lugarDe,
   ordenDe,
   registrosDe,
@@ -40,13 +42,14 @@ import {
   type Programa,
 } from './programa.ts';
 import {
+  comoLeConsta,
   conMayuscula,
   decirFinal,
   enumerar,
   explicarMotivo,
   nombrar,
-  NOMBRES_DE_REGLA,
   rotularFinal,
+  SEGUN_LA_REGLA,
   valorDe,
 } from './textos.ts';
 import type { Estado } from './tipos.ts';
@@ -75,8 +78,8 @@ export const idDeFinal = (final: string): IdPieza =>
 const vistas = new WeakMap<Tabla, readonly string[]>();
 
 /**
- * Los finales que se enseñan: los que puede dar el programa y los que daría con todo en `relaxed`. Así se
- * ve qué prohíben los órdenes elegidos. Vacío si hay demasiadas historias para mirarlas todas.
+ * Los finales que se enseñan: los que puede dar el programa y los que daría con todo en `relaxed` y sin
+ * vallas. Así se ve qué prohíben los órdenes elegidos. Vacío si hay demasiadas historias para mirarlas todas.
  */
 export function finalesALaVista({ programa, regla }: Pick<Estado, 'programa' | 'regla'>): readonly string[] {
   const suya = explorar(programa, regla);
@@ -97,6 +100,11 @@ export function piezas(estado: Estado): readonly IdPieza[] {
   ];
 }
 
+const VALLA_QUE_ADQUIERE =
+  'Si el hilo ya ha leído, con cualquier orden, un valor que otro publicó con `release`, todo lo que el otro había hecho hasta publicarlo ocurre antes que lo que viene detrás de esta valla. La valla no cubre lo que haya hecho entre la lectura y ella.';
+const VALLA_QUE_LIBERA =
+  'Quien lea con `acquire` una escritura atómica que este hilo haga más adelante sabrá todo lo que el hilo había hecho hasta esta valla. La valla no cubre lo que haga entre ella y la escritura.';
+
 function loQuePrometeElOrden(instruccion: Instruccion, orden: Orden | null): string {
   if (instruccion.tipo === 'bloquear') {
     return 'Tomar un cerrojo es una operación `acquire`: detrás de ella se ve todo lo que hizo quien lo soltó.';
@@ -110,12 +118,12 @@ function loQuePrometeElOrden(instruccion: Instruccion, orden: Orden | null): str
   if (instruccion.tipo === 'valla') {
     switch (orden) {
       case 'acquire':
-        return 'Esta valla convierte en `acquire` las lecturas atómicas que el hilo ha hecho antes.';
+        return VALLA_QUE_ADQUIERE;
       case 'release':
-        return 'Esta valla convierte en `release` las escrituras atómicas que el hilo haga después.';
+        return VALLA_QUE_LIBERA;
       case 'acq_rel':
       case 'relaxed':
-        return 'Esta valla convierte en `acquire` las lecturas atómicas de antes y en `release` las escrituras de después. No impide que una lectura de después devuelva un valor viejo.';
+        return `${VALLA_QUE_ADQUIERE} ${VALLA_QUE_LIBERA} No impide que una lectura de después devuelva un valor viejo.`;
       case 'seq_cst':
         return 'Además de lo que hace una valla `acq_rel`, entra en la fila única de las `seq_cst`: es la que separa una escritura de la lectura que viene detrás.';
     }
@@ -145,6 +153,10 @@ function loPosible(lugar: string, escribe: boolean, posibles: readonly Opcion[])
     : [`Su escritura puede quedar en ${posibles.length} sitios del orden de \`${lugar}\`.`];
 }
 
+/** Una elección, dicha en infinitivo: «leer el 0 inicial» o «quedar justo después que la línea 1 del hilo 2». */
+const enInfinitivo = (escribe: boolean, con: IdEvento, valor: number | null): string =>
+  escribe ? `quedar justo después que ${nombrar(con)}` : `leer ${valorDe(valor ?? 0, con)}`;
+
 /** Qué podría hacer ahora la línea que toca, y por qué no lo demás. */
 function loQuePuedeHacer(
   { programa, regla, ejecucion }: Estado,
@@ -162,10 +174,7 @@ function loQuePuedeHacer(
   const escribe = instruccion.tipo === 'guardar';
   const porQueNo = opciones.flatMap(({ paso, valor, motivo }) => {
     if (motivo === null || paso.con === null) return [];
-    const loOtro = escribe
-      ? `quedar justo después que ${nombrar(paso.con)}`
-      : `leer ${valorDe(valor ?? 0, paso.con)}`;
-    return [`No puede ${loOtro}. ${explicarMotivo(regla, motivo)}`];
+    return [`No puede ${enInfinitivo(escribe, paso.con, valor)}. ${explicarMotivo(regla, motivo)}`];
   });
   return [...loPosible(lugar, escribe, posibles), ...porQueNo];
 }
@@ -275,7 +284,7 @@ const enLasMaquinas = (programa: Programa, instruccion: Instruccion): readonly C
   (['x86', 'armv8'] as const).map((maquina) => {
     const nombre = instruccionEn(maquina, programa, instruccion);
     return {
-      nombre: `En ${NOMBRES_DE_REGLA[maquina]}`,
+      nombre: SEGUN_LA_REGLA[maquina],
       valor: nombre === null ? 'ninguna instrucción' : `\`${nombre}\``,
       categoria: 'implementacion',
       matiz: 'con Clang 21 y `-O2`',
@@ -469,16 +478,22 @@ function examinarLugar(estado: Estado, lugar: string): PiezaViva | null {
   };
 }
 
+/** Lo que tiene que cumplir la fila. RC11 no pide que cuadre con todo lo que se lee: por ahí se aparta la norma. */
+const LO_QUE_RESPETA = {
+  cpp: 'el orden de cada hilo y el de las escrituras `seq_cst`. Leer de una escritura que no es `seq_cst` solo cuenta si sincroniza a los dos hilos, o si pasa entre dos vallas `seq_cst`.',
+  norma: 'el orden de cada hilo y todo lo que se ha leído.',
+} as const;
+
 function examinarFila(estado: Estado): PiezaViva | null {
   if (!tieneFila(estado)) return null;
-  const fila = estado.ejecucion.carrera === null ? filaSeqCst(estado.ejecucion) : [];
+  const fila =
+    estado.ejecucion.carrera === null ? filaSeqCst(estado.regla, estado.programa, estado.ejecucion) : [];
   return {
     id: 'fila-seq-cst',
     padre: null,
     nombre: 'La fila de las `seq_cst`',
     valor: fila.length === 0 ? 'Vacía' : fila.map((id) => conMayuscula(nombrar(id).slice(3))).join(' → '),
-    explicacion:
-      'Todas las operaciones `seq_cst` caben en una sola fila que respeta el orden de cada hilo y lo que se ha leído. Puede haber varias filas válidas, y esta es una.',
+    explicacion: `Todas las operaciones \`seq_cst\` caben en una sola fila que respeta ${LO_QUE_RESPETA[estado.regla === 'norma' ? 'norma' : 'cpp']} Puede haber varias filas válidas, y esta es una.`,
     partes: [],
     relaciones: [],
   };
@@ -489,19 +504,11 @@ function quienLoDa(programa: Programa, final: string): readonly Cifra[] {
   const cifras = REGLAS.map((regla) => ({ regla, tabla: explorar(programa, regla) }));
   if (cifras.some(({ tabla }) => tabla === null)) return [];
   return cifras.map(({ regla, tabla }) => ({
-    nombre: NOMBRE_EN_LISTA[regla],
+    nombre: SEGUN_LA_REGLA[regla],
     valor: (tabla?.finales.includes(final) ?? false) ? 'puede salir' : 'no sale nunca',
     categoria: regla === 'cpp' || regla === 'norma' ? 'norma' : 'abi',
   }));
 }
-
-const NOMBRE_EN_LISTA: Readonly<Record<Regla, string>> = {
-  cpp: 'En C++ (RC11)',
-  norma: 'Con la letra de la norma',
-  sc: 'Intercalando línea a línea',
-  x86: 'En x86-64',
-  armv8: 'En ARMv8',
-};
 
 type Situacion = 'ha-salido' | 'posible' | 'descartado' | 'prohibido';
 
@@ -524,11 +531,28 @@ const VALOR_DE_FINAL = {
   prohibido: 'No puede salir nunca',
 } as const satisfies Record<Situacion, string>;
 
-function explicarFinal({ regla }: Estado, final: string, situacion: Situacion, faltan: number): string {
-  const deQuien =
-    regla === 'cpp'
-      ? 'Los órdenes elegidos lo impiden'
-      : `${conMayuscula(NOMBRES_DE_REGLA[regla])} lo impide`;
+/** Qué se interpone en el camino de un final que los órdenes prohíben. */
+function porQueNoSale({ programa, regla }: Estado, final: string): string {
+  if (final === CARRERA && !esDelLenguaje(regla)) {
+    return 'Las carreras de datos son cosa del lenguaje. Con esta regla, cualquier acceso devuelve algún valor.';
+  }
+  const quien = regla === 'cpp' ? 'Con los órdenes elegidos' : SEGUN_LA_REGLA[regla];
+  const base = `${quien} no puede salir. Con todas las operaciones en \`relaxed\`, C++ sí dejaría que saliera.`;
+  const tope = loQueImpide(programa, regla, final);
+  const instruccion = programa.hilos[(tope?.hilo ?? 0) - 1]?.[(tope?.linea ?? 0) - 1];
+  if (tope === null || instruccion === undefined) return base;
+  const { motivo, con, valor } = tope;
+  const linea = `Por el camino más corto, ${nombrar(idDeLinea(tope.hilo, tope.linea))}`;
+  if (motivo.clase === 'ya-ordenada') {
+    const aviso = motivo.aviso === null ? '' : `: ${comoLeConsta(motivo.por, motivo.aviso)}`;
+    return `${base} ${linea} chocaría con ${nombrar(motivo.por)}, pero aquí esa ya ha ocurrido${aviso}.`;
+  }
+  const accion = enInfinitivo(instruccion.tipo === 'guardar', con ?? '', valor);
+  const donde = `\`${lugarDe(instruccion) ?? ''}\``;
+  return `${base} ${linea} tendría que ${accion} en ${donde}. ${explicarMotivo(regla, motivo)}`;
+}
+
+function explicarFinal(estado: Estado, final: string, situacion: Situacion, faltan: number): string {
   switch (situacion) {
     case 'ha-salido':
       return final === CARRERA
@@ -539,7 +563,7 @@ function explicarFinal({ regla }: Estado, final: string, situacion: Situacion, f
     case 'descartado':
       return 'El programa puede acabar así, pero no después de lo que ya ha pasado en esta historia.';
     case 'prohibido':
-      return `${deQuien}. Con todas las operaciones en \`relaxed\`, C++ sí dejaría que saliera.`;
+      return porQueNoSale(estado, final);
   }
 }
 
@@ -559,6 +583,21 @@ function examinarFinal(estado: Estado, id: IdPieza): PiezaViva | null {
   };
 }
 
+/**
+ * Dos hilos que leen y después escriben sin nada que ordene las dos cosas: es la forma de LB, donde ARMv8 da
+ * algún final que la mesa no enseña.
+ */
+function puedeFaltarAlguno({ programa, regla }: Estado): boolean {
+  const seAdelanta = (lineas: readonly Instruccion[]): boolean => {
+    const lectura = lineas.findIndex((una) => una.tipo !== 'guardar' && !adquiere(ordenDe(programa, una)));
+    return (
+      lectura !== -1 &&
+      lineas.slice(lectura + 1).some((una) => una.tipo === 'guardar' && !libera(ordenDe(programa, una)))
+    );
+  };
+  return regla === 'armv8' && programa.hilos.filter(seAdelanta).length > 1;
+}
+
 function examinarFinales(estado: Estado): PiezaViva {
   const { programa, regla, ejecucion } = estado;
   const todos = finalesALaVista(estado);
@@ -574,8 +613,11 @@ function examinarFinales(estado: Estado): PiezaViva {
     padre: null,
     nombre: 'Cómo puede acabar',
     valor: valor(),
-    explicacion:
-      'Salen de recorrer todas las historias del programa. Cada paso descarta algunos finales, y cambiar el orden de una operación puede prohibir otros para siempre.',
+    explicacion: `Salen de recorrer todas las historias del programa. Cada paso descarta algunos finales, y cambiar el orden de una operación puede prohibir otros para siempre.${
+      puedeFaltarAlguno(estado)
+        ? ' ARMv8 puede dar además algún final en el que una lectura espera a una escritura posterior. Esta mesa no los enseña.'
+        : ''
+    }`,
     partes: todos.map(idDeFinal),
     relaciones: [],
   };

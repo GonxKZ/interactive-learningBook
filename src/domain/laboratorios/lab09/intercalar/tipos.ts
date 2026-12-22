@@ -72,14 +72,26 @@ export type Suceso =
       readonly segunda: IdEvento;
       readonly variable: string;
     }
-  | { readonly tipo: 'acaba'; readonly final: string }
-  /** Lo que se ha intentado y no procede. */
+  | {
+      readonly tipo: 'acaba';
+      readonly final: string;
+      /** Hilos que se esperan unos a otros en círculo; vacío si no los hay. */
+      readonly circulo: readonly number[];
+    }
   | (DeUnaLinea & {
       readonly tipo: 'no-puede';
       readonly variable: string;
       /** Lo que habría leído, o lo que habría escrito si la línea no lee. */
       readonly valor: number;
       readonly lee: boolean;
+      readonly regla: Regla;
+      readonly motivo: Motivo;
+    })
+  | (DeUnaLinea & {
+      readonly tipo: 'cerrojo-ocupado';
+      readonly cerrojo: string;
+      /** Quién lo tenía en ese momento; `null` si el estorbo es otro. */
+      readonly dueno: number | null;
       readonly regla: Regla;
       readonly motivo: Motivo;
     })

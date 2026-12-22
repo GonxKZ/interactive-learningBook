@@ -435,7 +435,15 @@ describe('por qué no', () => {
     ]);
     expect(opcionesDe(programa, 'cpp', ejecucion, 2)).toEqual([
       { paso: paso(2, 'hilo-1/linea-1'), valor: 1, motivo: null },
-      { paso: paso(2, 'variable-x/inicial'), valor: 0, motivo: { clase: 'tapada', por: 'hilo-1/linea-1' } },
+      {
+        paso: paso(2, 'variable-x/inicial'),
+        valor: 0,
+        motivo: {
+          clase: 'tapada',
+          por: 'hilo-1/linea-1',
+          aviso: { de: 'hilo-1/linea-2', en: 'hilo-2/linea-1' },
+        },
+      },
     ]);
   });
 

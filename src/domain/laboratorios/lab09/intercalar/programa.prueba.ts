@@ -198,4 +198,11 @@ describe('cambiar el orden de una línea', () => {
     expect(new Set(ordenes(relajado(programa)))).toEqual(new Set(['relaxed']));
     expect(relajado(dosCerrojos)).toBe(dosCerrojos);
   });
+
+  it('y quita el efecto a las vallas, que así no cuentan', () => {
+    const conValla = relajado(cruzados(EN_FILA, 'seq_cst'));
+    expect(new Set(ordenes(conValla))).toEqual(new Set(['relaxed']));
+    // Al lector no se le ofrece: en C++ se puede escribir, pero no hace nada.
+    expect(ordenesAdmitidas(conValla, { tipo: 'valla', orden: 'seq_cst' })).not.toContain('relaxed');
+  });
 });

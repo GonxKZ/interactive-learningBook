@@ -1,0 +1,2221 @@
+# veinte-preguntas, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca buscar la clave 737.
+      · Terminadas: 0
+      · En la lista: 1
+  arbol · El árbol rojinegro = 1000 claves en 13 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 1000
+      · Pisos: 13
+      · Bytes de nodo por clave: 40
+      partes: nodos/10340
+  nodos/10340 (en arbol) · Nodo de la 552 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/10340/color nodos/10340/padre nodos/10340/izquierda nodos/10340/derecha nodos/10340/clave
+  nodos/10340/color (en nodos/10340) · El color del nodo de la 552 = Negro
+      en inglés: color
+      Bastaría un bit. Ocupa cuatro bytes porque es un `enum` de C++, y detrás van otros cuatro de relleno: los punteros tienen que empezar en múltiplo de ocho.
+  nodos/10340/padre (en nodos/10340) · Puntero al padre, en el nodo de la 552 = A ninguna parte
+      en inglés: parent
+      Es la raíz y no tiene padre.
+  nodos/10340/izquierda (en nodos/10340) · Puntero a la hija izquierda, en el nodo de la 552 = 0x10010
+      en inglés: left
+      Por aquí se llega a todas las menores que la 552 que cuelgan de este nodo.
+  nodos/10340/derecha (en nodos/10340) · Puntero a la hija derecha, en el nodo de la 552 = 0x10370
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 552 que cuelgan de este nodo.
+  nodos/10340/clave (en nodos/10340) · Los bytes de la clave 552 = 552
+      en inglés: key
+      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      partes: clave-552
+  clave-552 (en nodos/10340/clave) · La clave 552 = Dentro
+      en inglés: key
+      Mientras esté en el árbol no cambia de nodo, así que un puntero a ella sigue valiendo.
+  cuentas · Lo que cuesta = 0 lecturas y 0 escrituras
+      La operación aún no ha tocado la memoria.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+  cuentas/comparaciones (en cuentas) · Comparaciones = 0
+      Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/saltos (en cuentas) · Saltos de puntero = 0
+      en el glosario: persecucion-de-punteros
+      Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 0
+      en el glosario: linea-de-cache
+      Líneas distintas en las que ha leído o escrito algo.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/fallos (en cuentas) · Fallos de caché = 0
+      en el glosario: fallo-de-cache
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria · La memoria = 0 líneas tocadas de 751
+      en inglés: memory
+      La estructura ocupa 751 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+  cache · La caché = 0 líneas de 512
+      en inglés: cache
+      en el glosario: cache
+      Guarda copias de las últimas líneas que se han usado: 32 KiB en 64 conjuntos de 8 vías, como la L1 de datos de un núcleo Zen 4. Un acceso a una línea que está aquí no sale del núcleo.
+      · Aciertos: 0
+      · Fallos de primera vez: 0
+      · Fallos de capacidad: 0
+      · Fallos de conflicto: 0
+# veinte-preguntas, historia 1, paso 2
+  operacion · La operación = Buscar la clave 737, paso 2 de 12
+      No hay ninguna esperando.
+      · Terminadas: 0
+      · En la lista: 0
+  arbol · El árbol rojinegro = 1000 claves en 13 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 1000
+      · Pisos: 13
+      · Bytes de nodo por clave: 40
+      partes: nodos/10340 nodos/10370
+  nodos/10340 (en arbol) · Nodo de la 552 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 2.º de la operación 1
+      partes: nodos/10340/color nodos/10340/padre nodos/10340/izquierda nodos/10340/derecha nodos/10340/clave
+  nodos/10340/derecha (en nodos/10340) · Puntero a la hija derecha, en el nodo de la 552 = 0x10370
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 552 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10370
+  nodos/10340/clave (en nodos/10340) · Los bytes de la clave 552 = 552
+      en inglés: key
+      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: clave-552
+  nodos/10370 (en arbol) · Nodo de la 701 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 4.º de la operación 1
+      partes: nodos/10370/color nodos/10370/padre nodos/10370/izquierda nodos/10370/derecha nodos/10370/clave
+  nodos/10370/padre (en nodos/10370) · Puntero al padre, en el nodo de la 701 = 0x10340
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10340
+  nodos/10370/derecha (en nodos/10370) · Puntero a la hija derecha, en el nodo de la 701 = 0x10a90
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 701 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+  cuentas · Lo que cuesta = 4 lecturas y 0 escrituras
+      La operación usa 32 bytes de los 128 que hay en las líneas que toca.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+  memoria · La memoria = 2 líneas tocadas de 751
+      en inglés: memory
+      La estructura ocupa 751 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      partes: memoria/linea-10340 memoria/linea-10380
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+  memoria/linea-10340 (en memoria) · Línea 0x10340 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10340 a 0x1037f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 2.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10340 nodos/10370
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10380 (en memoria) · Línea 0x10380 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10380 a 0x103bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 4.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10370
+      alimenta: La caché tiene ahora una copia entera. → cache
+# veinte-preguntas, historia 1, paso 5
+  nodos/10370/derecha (en nodos/10370) · Puntero a la hija derecha, en el nodo de la 701 = 0x10a90
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 701 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10a90
+  nodos/10a90 (en arbol) · Nodo de la 833 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 6.º de la operación 1
+      partes: nodos/10a90/color nodos/10a90/padre nodos/10a90/izquierda nodos/10a90/derecha nodos/10a90/clave
+  nodos/10a90/izquierda (en nodos/10a90) · Puntero a la hija izquierda, en el nodo de la 833 = 0x11360
+      en inglés: left
+      Por aquí se llega a todas las menores que la 833 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 6.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/11360
+  nodos/11360/padre (en nodos/11360) · Puntero al padre, en el nodo de la 764 = 0x10a90
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10a90
+  nodos/11930 (en arbol) · Nodo de la 738 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 5. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 10.º de la operación 1
+      partes: nodos/11930/color nodos/11930/padre nodos/11930/izquierda nodos/11930/derecha nodos/11930/clave
+  nodos/11930/color (en nodos/11930) · El color del nodo de la 738 = Rojo
+      en inglés: color
+      Bastaría un bit. Ocupa cuatro bytes porque es un `enum` de C++, y detrás van otros cuatro de relleno: los punteros tienen que empezar en múltiplo de ocho.
+  nodos/11930/izquierda (en nodos/11930) · Puntero a la hija izquierda, en el nodo de la 738 = 0x12ad0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 738 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 10.º de la operación 1
+  memoria/linea-10a80 (en memoria) · Línea 0x10a80 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10a80 a 0x10abf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 6.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10a90
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-11340 (en memoria) · Línea 0x11340 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x11340 a 0x1137f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 8.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/11360
+      alimenta: La caché tiene ahora una copia entera. → cache
+# veinte-preguntas, historia 1, paso 9
+  nodos/11930/izquierda (en nodos/11930) · Puntero a la hija izquierda, en el nodo de la 738 = 0x12ad0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 738 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 10.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/12ad0
+  nodos/12ad0 (en arbol) · Nodo de la 717 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 6. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 12.º de la operación 1
+      partes: nodos/12ad0/color nodos/12ad0/padre nodos/12ad0/izquierda nodos/12ad0/derecha nodos/12ad0/clave
+  nodos/12ad0/derecha (en nodos/12ad0) · Puntero a la hija derecha, en el nodo de la 717 = 0x12f80
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 717 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 12.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/12f80
+  nodos/12f80 (en arbol) · Nodo de la 725 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 7. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 14.º de la operación 1
+      partes: nodos/12f80/color nodos/12f80/padre nodos/12f80/izquierda nodos/12f80/derecha nodos/12f80/clave
+  nodos/12f80/padre (en nodos/12f80) · Puntero al padre, en el nodo de la 725 = 0x12ad0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/12ad0
+  nodos/12f80/derecha (en nodos/12f80) · Puntero a la hija derecha, en el nodo de la 725 = 0x113c0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 725 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 14.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/113c0
+  nodos/113c0 (en arbol) · Nodo de la 733 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 8. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 16.º de la operación 1
+      partes: nodos/113c0/color nodos/113c0/padre nodos/113c0/izquierda nodos/113c0/derecha nodos/113c0/clave
+  nodos/113c0/padre (en nodos/113c0) · Puntero al padre, en el nodo de la 733 = 0x12f80
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/12f80
+  nodos/12620/padre (en nodos/12620) · Puntero al padre, en el nodo de la 735 = 0x113c0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/113c0
+  memoria/linea-113c0 (en memoria) · Línea 0x113c0 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x113c0 a 0x113ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 16.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/113c0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-12ac0 (en memoria) · Línea 0x12ac0 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x12ac0 a 0x12aff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 12.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/12ad0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-12f80 (en memoria) · Línea 0x12f80 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x12f80 a 0x12fbf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 14.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/12f80
+      alimenta: La caché tiene ahora una copia entera. → cache
+# veinte-preguntas, historia 2, paso 0
+  array · El array ordenado = 1000 claves en 1024 casillas
+      en inglés: sorted array
+      Empieza en 0x12040 y no tiene punteros: la casilla del medio se calcula. En cada línea de caché caben ocho claves.
+# veinte-preguntas, historia 2, paso 2
+  array · El array ordenado = 1000 claves en 1024 casillas
+      en inglés: sorted array
+      Empieza en 0x12040 y no tiene punteros: la casilla del medio se calcula. En cada línea de caché caben ocho claves.
+      partes: casillas/500 casillas/750
+  casillas/500 (en array) · Casilla 500 = 501
+      en inglés: slot
+      Tiene delante 500 claves menores.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: clave-501
+  clave-501 (en casillas/500) · La clave 501 = Dentro
+      en inglés: key
+      Al meter o quitar otras puede cambiar de sitio, y un puntero a ella dejaría de valer.
+  memoria/linea-12fc0 (en memoria) · Línea 0x12fc0 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x12fc0 a 0x12fff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/500
+      alimenta: La caché tiene ahora una copia entera. → cache
+# veinte-preguntas, historia 2, paso 5
+# veinte-preguntas, historia 2, paso 9
+  memoria/linea-13740 (en memoria) · Línea 0x13740 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x13740 a 0x1377f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 3 lecturas
+      · Último acceso: el 9.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/737 casillas/739 casillas/743
+      alimenta: La caché tiene ahora una copia entera. → cache
+# girar, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca poner la clave 12.
+      · Terminadas: 0
+      · En la lista: 7
+  arbol · El árbol rojinegro = Vacío
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 0
+      · Pisos: 0
+# girar, historia 1, paso 12
+  operacion · La operación = Poner la clave 25, terminada
+      La clave 25 ya está dentro. Después toca poner la clave 31.
+      · Terminadas: 3
+      · En la lista: 4
+  nodos/10040 (en arbol) · Nodo de la 19 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 6 lecturas y 4 escrituras
+      · Último acceso: el 24.º de la operación 3
+      partes: nodos/10040/color nodos/10040/padre nodos/10040/izquierda nodos/10040/derecha nodos/10040/clave
+  nodos/10040/color (en nodos/10040) · El color del nodo de la 19 = Negro
+      en inglés: color
+      Bastaría un bit. Ocupa cuatro bytes porque es un `enum` de C++, y detrás van otros cuatro de relleno: los punteros tienen que empezar en múltiplo de ocho.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 17.º de la operación 3
+  nodos/10040/padre (en nodos/10040) · Puntero al padre, en el nodo de la 19 = A ninguna parte
+      en inglés: parent
+      Es la raíz y no tiene padre.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 23.º de la operación 3
+  nodos/10040/izquierda (en nodos/10040) · Puntero a la hija izquierda, en el nodo de la 19 = 0x10010
+      en inglés: left
+      Por aquí se llega a todas las menores que la 19 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas y 1 escritura
+      · Último acceso: el 24.º de la operación 3
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10010
+  nodos/10040/derecha (en nodos/10040) · Puntero a la hija derecha, en el nodo de la 19 = 0x10070
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 19 que cuelgan de este nodo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 10.º de la operación 3
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10070
+  nodos/10010 (en arbol) · Nodo de la 12 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 6 lecturas y 3 escrituras
+      · Último acceso: el 25.º de la operación 3
+      partes: nodos/10010/color nodos/10010/padre nodos/10010/izquierda nodos/10010/derecha nodos/10010/clave
+  nodos/10010/color (en nodos/10010) · El color del nodo de la 12 = Rojo
+      en inglés: color
+      Bastaría un bit. Ocupa cuatro bytes porque es un `enum` de C++, y detrás van otros cuatro de relleno: los punteros tienen que empezar en múltiplo de ocho.
+      · En esta operación: 1 escritura
+      · Último acceso: el 18.º de la operación 3
+  nodos/10010/padre (en nodos/10010) · Puntero al padre, en el nodo de la 12 = 0x10040
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 25.º de la operación 3
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10040
+  nodos/10010/izquierda (en nodos/10010) · Puntero a la hija izquierda, en el nodo de la 12 = A ninguna parte
+      en inglés: left
+      Por aquí se llega a todas las menores que la 12 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 15.º de la operación 3
+  nodos/10010/derecha (en nodos/10010) · Puntero a la hija derecha, en el nodo de la 12 = A ninguna parte
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 12 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas y 1 escritura
+      · Último acceso: el 21.º de la operación 3
+  nodos/10070 (en arbol) · Nodo de la 25 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 1 lectura y 5 escrituras
+      · Último acceso: el 11.º de la operación 3
+      partes: nodos/10070/color nodos/10070/padre nodos/10070/izquierda nodos/10070/derecha nodos/10070/clave
+  nodos/10070/izquierda (en nodos/10070) · Puntero a la hija izquierda, en el nodo de la 25 = A ninguna parte
+      en inglés: left
+      Por aquí se llega a todas las menores que la 25 que cuelgan de este nodo.
+      · En esta operación: 1 escritura
+      · Último acceso: el 7.º de la operación 3
+  nodos/10070/derecha (en nodos/10070) · Puntero a la hija derecha, en el nodo de la 25 = A ninguna parte
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 25 que cuelgan de este nodo.
+      · En esta operación: 1 escritura
+      · Último acceso: el 8.º de la operación 3
+  nodos/10070/clave (en nodos/10070) · Los bytes de la clave 25 = 25
+      en inglés: key
+      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      · En esta operación: 1 escritura
+      · Último acceso: el 5.º de la operación 3
+      partes: clave-25
+  cuentas/comparaciones (en cuentas) · Comparaciones = 2
+      Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.
+      · En las operaciones terminadas: 3
+      · De media en cada una: 1
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/saltos (en cuentas) · Saltos de puntero = 1
+      en el glosario: persecucion-de-punteros
+      Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
+      · En las operaciones terminadas: 1
+      · De media en cada una: 0,3
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 3
+      en el glosario: linea-de-cache
+      Líneas distintas en las que ha leído o escrito algo.
+      · En las operaciones terminadas: 6
+      · De media en cada una: 2
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/fallos (en cuentas) · Fallos de caché = 1
+      en el glosario: fallo-de-cache
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      · En las operaciones terminadas: 3
+      · De media en cada una: 1
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 9 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 36 de 64
+      · En esta operación: 6 lecturas y 3 escrituras
+      · Último acceso: el 25.º de la operación 3
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10010
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10040 (en memoria) · Línea 0x10040 = En la caché, 13 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10040 a 0x1007f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 7 lecturas y 6 escrituras
+      · Último acceso: el 24.º de la operación 3
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10040 nodos/10070
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 3 escrituras
+      · Último acceso: el 8.º de la operación 3
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10070
+      alimenta: La caché tiene ahora una copia entera. → cache
+# girar, historia 1, paso 20
+  operacion · La operación = Poner la clave 44, paso 2 de 6
+      Después toca poner la clave 58.
+      · Terminadas: 4
+      · En la lista: 2
+  arbol · El árbol rojinegro = 4 claves en 3 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 4
+      · Pisos: 3
+      · Bytes de nodo por clave: 40
+      partes: nodos/10040 nodos/10010 nodos/10070 nodos/100a0
+  nodos/10040/izquierda (en nodos/10040) · Puntero a la hija izquierda, en el nodo de la 19 = 0x10010
+      en inglés: left
+      Por aquí se llega a todas las menores que la 19 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10010
+  nodos/10010 (en arbol) · Nodo de la 12 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/10010/color nodos/10010/padre nodos/10010/izquierda nodos/10010/derecha nodos/10010/clave
+  nodos/10010/izquierda (en nodos/10010) · Puntero a la hija izquierda, en el nodo de la 12 = A ninguna parte
+      en inglés: left
+      Por aquí se llega a todas las menores que la 12 que cuelgan de este nodo.
+  nodos/10010/derecha (en nodos/10010) · Puntero a la hija derecha, en el nodo de la 12 = A ninguna parte
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 12 que cuelgan de este nodo.
+  nodos/100a0 (en arbol) · Nodo de la 31 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  cuentas/comparaciones (en cuentas) · Comparaciones = 2
+      Las que deciden por dónde sigue la operación. Es lo que cuenta la O grande.
+      · En las operaciones terminadas: 5
+      · De media en cada una: 1,3
+      describe: Se pone a cero al empezar cada operación. → operacion
+  cuentas/lineas (en cuentas) · Líneas tocadas = 2
+      en el glosario: linea-de-cache
+      Líneas distintas en las que ha leído o escrito algo.
+      · En las operaciones terminadas: 10
+      · De media en cada una: 2,5
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-10000 (en memoria) · Línea 0x10000 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10000 a 0x1003f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10010
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 4.º de la operación 5
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10070 nodos/100a0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100a0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# girar, historia 1, paso 34
+  operacion · La operación = Poner la clave 63, paso 3 de 7
+      No hay ninguna esperando.
+      · Terminadas: 6
+      · En la lista: 0
+  nodos/100a0 (en arbol) · Nodo de la 31 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 4.º de la operación 7
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  nodos/100a0/derecha (en nodos/100a0) · Puntero a la hija derecha, en el nodo de la 31 = 0x100d0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 31 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 7
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100d0
+  nodos/10070 (en arbol) · Nodo de la 25 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/10070/color nodos/10070/padre nodos/10070/izquierda nodos/10070/derecha nodos/10070/clave
+  nodos/100d0 (en arbol) · Nodo de la 44 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 6.º de la operación 7
+      partes: nodos/100d0/color nodos/100d0/padre nodos/100d0/izquierda nodos/100d0/derecha nodos/100d0/clave
+  nodos/10100 (en arbol) · Nodo de la 58 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/10100/color nodos/10100/padre nodos/10100/izquierda nodos/10100/derecha nodos/10100/clave
+  nodos/10100/padre (en nodos/10100) · Puntero al padre, en el nodo de la 58 = 0x100d0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100d0
+  cuentas/fallos (en cuentas) · Fallos de caché = 0
+      en el glosario: fallo-de-cache
+      Accesos que no encontraron su línea en la caché y tuvieron que esperar a la memoria.
+      · En las operaciones terminadas: 5
+      · De media en cada una: 0,8
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10080 a 0x100bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 7
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100a0 nodos/10070
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 3 lecturas
+      · Último acceso: el 6.º de la operación 7
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100a0 nodos/100d0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# partir-un-nodo, historia 1, paso 0
+  arbol · El B-tree = 9 claves en 2 pisos
+      en inglés: B-tree
+      en el glosario: arbol-b
+      Cada nodo guarda hasta 3 claves en orden y tiene un hijo más que claves. Todas las hojas están en el mismo piso.
+      · Nodos: 5
+      · Pisos: 2
+      · Bytes de nodo por clave: 35,6
+      partes: nodos/100040 nodos/100000 nodos/100080 nodos/1000c0 nodos/100100
+  nodos/100040 (en arbol) · Nodo de 0x100040 = 3 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 64 bytes de una sola línea. Puede tener las claves que sea, desde una.
+      partes: nodos/100040/cuenta nodos/100040/clave-0 nodos/100040/clave-1 nodos/100040/clave-2 nodos/100040/hijo-0 nodos/100040/hijo-1 nodos/100040/hijo-2 nodos/100040/hijo-3
+  nodos/100040/cuenta (en nodos/100040) · Cuántas claves tiene el nodo de 0x100040 = 3 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este no lo es.
+  nodos/100040/clave-0 (en nodos/100040) · Clave 0 del nodo de 0x100040 = 22
+      en inglés: key
+      Separa dos hijos: en uno están las menores y en el otro, las mayores.
+      partes: clave-22
+  nodos/100040/hijo-0 (en nodos/100040) · Puntero al hijo 0 del nodo de 0x100040 = 0x100000
+      en inglés: child
+      Lleva a las menores que la 22.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100000
+  nodos/100040/hijo-1 (en nodos/100040) · Puntero al hijo 1 del nodo de 0x100040 = 0x100080
+      en inglés: child
+      Lleva a las que están entre la 22 y la 35.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100080
+  nodos/100040/hijo-2 (en nodos/100040) · Puntero al hijo 2 del nodo de 0x100040 = 0x1000c0
+      en inglés: child
+      Lleva a las que están entre la 35 y la 48.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/1000c0
+  nodos/100040/hijo-3 (en nodos/100040) · Puntero al hijo 3 del nodo de 0x100040 = 0x100100
+      en inglés: child
+      Lleva a las mayores que la 48 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100100
+  nodos/100000 (en arbol) · Nodo de 0x100000 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      partes: nodos/100000/cuenta nodos/100000/clave-0
+  nodos/100000/cuenta (en nodos/100000) · Cuántas claves tiene el nodo de 0x100000 = 1 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este lo es.
+  nodos/100000/clave-0 (en nodos/100000) · Clave 0 del nodo de 0x100000 = 14
+      en inglés: key
+      Es una hoja: entre esta clave y la siguiente no hay ninguna más en el árbol.
+      partes: clave-14
+  nodos/1000c0 (en arbol) · Nodo de 0x1000c0 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      partes: nodos/1000c0/cuenta nodos/1000c0/clave-0
+  nodos/100100 (en arbol) · Nodo de 0x100100 = 3 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      partes: nodos/100100/cuenta nodos/100100/clave-0 nodos/100100/clave-1 nodos/100100/clave-2
+  memoria/linea-100000 (en memoria) · Línea 0x100000 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100000 a 0x10003f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100000
+  memoria/linea-1000c0 (en memoria) · Línea 0x1000c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1000c0 a 0x1000ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/1000c0
+# partir-un-nodo, historia 1, paso 2
+  nodos/100040 (en arbol) · Nodo de 0x100040 = 3 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 64 bytes de una sola línea. Puede tener las claves que sea, desde una.
+      · En esta operación: 6 lecturas
+      · Último acceso: el 6.º de la operación 1
+      partes: nodos/100040/cuenta nodos/100040/clave-0 nodos/100040/clave-1 nodos/100040/clave-2 nodos/100040/hijo-0 nodos/100040/hijo-1 nodos/100040/hijo-2 nodos/100040/hijo-3
+  nodos/100040/cuenta (en nodos/100040) · Cuántas claves tiene el nodo de 0x100040 = 3 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este no lo es.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 5.º de la operación 1
+  nodos/100040/clave-0 (en nodos/100040) · Clave 0 del nodo de 0x100040 = 22
+      en inglés: key
+      Separa dos hijos: en uno están las menores y en el otro, las mayores.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      partes: clave-22
+  nodos/100040/hijo-3 (en nodos/100040) · Puntero al hijo 3 del nodo de 0x100040 = 0x100100
+      en inglés: child
+      Lleva a las mayores que la 48 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 6.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100100
+  nodos/100100 (en arbol) · Nodo de 0x100100 = 3 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 5 lecturas
+      · Último acceso: el 11.º de la operación 1
+      partes: nodos/100100/cuenta nodos/100100/clave-0 nodos/100100/clave-1 nodos/100100/clave-2
+  nodos/100100/cuenta (en nodos/100100) · Cuántas claves tiene el nodo de 0x100100 = 3 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este lo es.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 11.º de la operación 1
+  nodos/100100/clave-0 (en nodos/100100) · Clave 0 del nodo de 0x100100 = 56
+      en inglés: key
+      Es una hoja: entre esta clave y la siguiente no hay ninguna más en el árbol.
+      · En esta operación: 1 lectura
+      · Último acceso: el 8.º de la operación 1
+      partes: clave-56
+# partir-un-nodo, historia 1, paso 4
+  nodos/100140 (en arbol) · Nodo de 0x100140 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 64 bytes de una sola línea. Puede tener las claves que sea, desde una.
+      · En esta operación: 1 lectura y 6 escrituras
+      · Último acceso: el 31.º de la operación 1
+      partes: nodos/100140/cuenta nodos/100140/clave-0 nodos/100140/hijo-0 nodos/100140/hijo-1
+  nodos/100140/cuenta (en nodos/100140) · Cuántas claves tiene el nodo de 0x100140 = 1 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este no lo es.
+      · En esta operación: 1 lectura y 3 escrituras
+      · Último acceso: el 31.º de la operación 1
+  nodos/100140/clave-0 (en nodos/100140) · Clave 0 del nodo de 0x100140 = 35
+      en inglés: key
+      Separa dos hijos: en uno están las menores y en el otro, las mayores.
+      · En esta operación: 1 escritura
+      · Último acceso: el 29.º de la operación 1
+      partes: clave-35
+  nodos/100140/hijo-0 (en nodos/100140) · Puntero al hijo 0 del nodo de 0x100140 = 0x100040
+      en inglés: child
+      Lleva a las menores que la 35.
+      · En esta operación: 1 escritura
+      · Último acceso: el 16.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100040
+  nodos/100140/hijo-1 (en nodos/100140) · Puntero al hijo 1 del nodo de 0x100140 = 0x100180
+      en inglés: child
+      Lleva a las mayores que la 35 que cuelgan de este nodo.
+      · En esta operación: 1 escritura
+      · Último acceso: el 30.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100180
+  nodos/100040 (en arbol) · Nodo de 0x100040 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 12 lecturas y 1 escritura
+      · Último acceso: el 27.º de la operación 1
+      partes: nodos/100040/cuenta nodos/100040/clave-0 nodos/100040/hijo-0 nodos/100040/hijo-1
+  nodos/100040/cuenta (en nodos/100040) · Cuántas claves tiene el nodo de 0x100040 = 1 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este no lo es.
+      · En esta operación: 4 lecturas y 1 escritura
+      · Último acceso: el 27.º de la operación 1
+  nodos/100180 (en arbol) · Nodo de 0x100180 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 5 escrituras
+      · Último acceso: el 25.º de la operación 1
+      partes: nodos/100180/cuenta nodos/100180/clave-0 nodos/100180/hijo-0 nodos/100180/hijo-1
+  nodos/100180/cuenta (en nodos/100180) · Cuántas claves tiene el nodo de 0x100180 = 1 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este no lo es.
+      · En esta operación: 2 escrituras
+      · Último acceso: el 25.º de la operación 1
+  nodos/100180/hijo-0 (en nodos/100180) · Puntero al hijo 0 del nodo de 0x100180 = 0x1000c0
+      en inglés: child
+      Lleva a las menores que la 48.
+      · En esta operación: 1 escritura
+      · Último acceso: el 22.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/1000c0
+  memoria/linea-100040 (en memoria) · Línea 0x100040 = En la caché, 13 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100040 a 0x10007f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 12 lecturas y 1 escritura
+      · Último acceso: el 27.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100040
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-100140 (en memoria) · Línea 0x100140 = En la caché, 7 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100140 a 0x10017f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 1 lectura y 6 escrituras
+      · Último acceso: el 31.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100140
+      alimenta: La caché tiene ahora una copia entera. → cache
+# partir-un-nodo, historia 1, paso 6
+  operacion · La operación = Poner la clave 79, terminada
+      La clave 79 ya está dentro. No hay ninguna esperando.
+      · Terminadas: 1
+      · En la lista: 0
+  arbol · El B-tree = 10 claves en 3 pisos
+      en inglés: B-tree
+      en el glosario: arbol-b
+      Cada nodo guarda hasta 3 claves en orden y tiene un hijo más que claves. Todas las hojas están en el mismo piso.
+      · Nodos: 8
+      · Pisos: 3
+      · Bytes de nodo por clave: 51,2
+      partes: nodos/100140 nodos/100040 nodos/100180 nodos/100000 nodos/100080 nodos/1000c0 nodos/100100 nodos/1001c0
+  nodos/100180 (en arbol) · Nodo de 0x100180 = 2 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 1 lectura y 8 escrituras
+      · Último acceso: el 42.º de la operación 1
+      partes: nodos/100180/cuenta nodos/100180/clave-0 nodos/100180/clave-1 nodos/100180/hijo-0 nodos/100180/hijo-1 nodos/100180/hijo-2
+  nodos/100180/hijo-1 (en nodos/100180) · Puntero al hijo 1 del nodo de 0x100180 = 0x100100
+      en inglés: child
+      Lleva a las que están entre la 48 y la 60.
+      · En esta operación: 1 escritura
+      · Último acceso: el 24.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100100
+  nodos/100180/hijo-2 (en nodos/100180) · Puntero al hijo 2 del nodo de 0x100180 = 0x1001c0
+      en inglés: child
+      Lleva a las mayores que la 60 que cuelgan de este nodo.
+      · En esta operación: 1 escritura
+      · Último acceso: el 41.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/1001c0
+  nodos/100100 (en arbol) · Nodo de 0x100100 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 3. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 9 lecturas y 1 escritura
+      · Último acceso: el 38.º de la operación 1
+      partes: nodos/100100/cuenta nodos/100100/clave-0
+  nodos/100100/cuenta (en nodos/100100) · Cuántas claves tiene el nodo de 0x100100 = 1 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este lo es.
+      · En esta operación: 4 lecturas y 1 escritura
+      · Último acceso: el 38.º de la operación 1
+  nodos/1001c0 (en arbol) · Nodo de 0x1001c0 = 2 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 3. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 1 lectura y 5 escrituras
+      · Último acceso: el 45.º de la operación 1
+      partes: nodos/1001c0/cuenta nodos/1001c0/clave-0 nodos/1001c0/clave-1
+  nodos/1001c0/cuenta (en nodos/1001c0) · Cuántas claves tiene el nodo de 0x1001c0 = 2 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este lo es.
+      · En esta operación: 1 lectura y 3 escrituras
+      · Último acceso: el 45.º de la operación 1
+  nodos/1001c0/clave-0 (en nodos/1001c0) · Clave 0 del nodo de 0x1001c0 = 73
+      en inglés: key
+      Es una hoja: entre esta clave y la siguiente no hay ninguna más en el árbol.
+      · En esta operación: 1 escritura
+      · Último acceso: el 35.º de la operación 1
+      partes: clave-73
+  cuentas/saltos (en cuentas) · Saltos de puntero = 1
+      en el glosario: persecucion-de-punteros
+      Accesos cuya dirección estaba guardada en la propia estructura. El procesador no puede pedirlos hasta que llega el dato anterior.
+      · En las operaciones terminadas: 1
+      · De media en cada una: 1
+      describe: Se pone a cero al empezar cada operación. → operacion
+  memoria/linea-1001c0 (en memoria) · Línea 0x1001c0 = En la caché, 6 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1001c0 a 0x1001ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 1 lectura y 5 escrituras
+      · Último acceso: el 45.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/1001c0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# repintar-es-partir, historia 1, paso 0
+  nodos/100a0 (en arbol) · Nodo de la 35 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  nodos/100a0/derecha (en nodos/100a0) · Puntero a la hija derecha, en el nodo de la 35 = 0x10100
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 35 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10100
+  nodos/10100/izquierda (en nodos/10100) · Puntero a la hija izquierda, en el nodo de la 48 = 0x100d0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 48 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100d0
+  nodos/100d0 (en arbol) · Nodo de la 41 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/100d0/color nodos/100d0/padre nodos/100d0/izquierda nodos/100d0/derecha nodos/100d0/clave
+  nodos/10130 (en arbol) · Nodo de la 56 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/10130/color nodos/10130/padre nodos/10130/izquierda nodos/10130/derecha nodos/10130/clave
+  memoria/linea-10040 (en memoria) · Línea 0x10040 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10040 a 0x1007f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10040 nodos/10070
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100a0 nodos/100d0
+# repintar-es-partir, historia 1, paso 5
+  nodos/100a0 (en arbol) · Nodo de la 35 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 2.º de la operación 1
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  nodos/10100 (en arbol) · Nodo de la 48 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 4.º de la operación 1
+      partes: nodos/10100/color nodos/10100/padre nodos/10100/izquierda nodos/10100/derecha nodos/10100/clave
+  nodos/10190/derecha (en nodos/10190) · Puntero a la hija derecha, en el nodo de la 73 = A ninguna parte
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 73 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 8.º de la operación 1
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100a0 nodos/100d0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# repintar-es-partir, historia 1, paso 6
+  arbol · El árbol rojinegro = 10 claves en 5 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 10
+      · Pisos: 5
+      · Bytes de nodo por clave: 40
+      partes: nodos/100a0 nodos/10040 nodos/10100 nodos/10010 nodos/10070 nodos/100d0 nodos/10160 nodos/10130 nodos/10190 nodos/101c0
+  nodos/10190 (en arbol) · Nodo de la 73 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 2 lecturas y 1 escritura
+      · Último acceso: el 14.º de la operación 1
+      partes: nodos/10190/color nodos/10190/padre nodos/10190/izquierda nodos/10190/derecha nodos/10190/clave
+  nodos/10190/derecha (en nodos/10190) · Puntero a la hija derecha, en el nodo de la 73 = 0x101c0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 73 que cuelgan de este nodo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 14.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101c0
+  nodos/101c0 (en arbol) · Nodo de la 79 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 5. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 5 escrituras
+      · Último acceso: el 13.º de la operación 1
+      partes: nodos/101c0/color nodos/101c0/padre nodos/101c0/izquierda nodos/101c0/derecha nodos/101c0/clave
+  nodos/101c0/padre (en nodos/101c0) · Puntero al padre, en el nodo de la 79 = 0x10190
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 escritura
+      · Último acceso: el 10.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10190
+  memoria/linea-10180 (en memoria) · Línea 0x10180 = En la caché, 4 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10180 a 0x101bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 3 lecturas y 1 escritura
+      · Último acceso: el 14.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10160 nodos/10190
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 5 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 36 de 64
+      · En esta operación: 5 escrituras
+      · Último acceso: el 13.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101c0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# repintar-es-partir, historia 1, paso 8
+  nodos/100a0 (en arbol) · Nodo de la 35 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 4 lecturas y 1 escritura
+      · Último acceso: el 32.º de la operación 1
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  nodos/100a0/izquierda (en nodos/100a0) · Puntero a la hija izquierda, en el nodo de la 35 = 0x10040
+      en inglés: left
+      Por aquí se llega a todas las menores que la 35 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 28.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10040
+  nodos/10040 (en arbol) · Nodo de la 22 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 31.º de la operación 1
+      partes: nodos/10040/color nodos/10040/padre nodos/10040/izquierda nodos/10040/derecha nodos/10040/clave
+  nodos/10100 (en arbol) · Nodo de la 48 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 4 lecturas y 1 escritura
+      · Último acceso: el 30.º de la operación 1
+      partes: nodos/10100/color nodos/10100/padre nodos/10100/izquierda nodos/10100/derecha nodos/10100/clave
+  nodos/10100/padre (en nodos/10100) · Puntero al padre, en el nodo de la 48 = 0x100a0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura
+      · Último acceso: el 26.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100a0
+  nodos/10160 (en arbol) · Nodo de la 60 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 5 lecturas y 1 escritura
+      · Último acceso: el 24.º de la operación 1
+      partes: nodos/10160/color nodos/10160/padre nodos/10160/izquierda nodos/10160/derecha nodos/10160/clave
+  nodos/10160/padre (en nodos/10160) · Puntero al padre, en el nodo de la 60 = 0x10100
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura
+      · Último acceso: el 24.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10100
+  nodos/10130 (en arbol) · Nodo de la 56 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 22.º de la operación 1
+      partes: nodos/10130/color nodos/10130/padre nodos/10130/izquierda nodos/10130/derecha nodos/10130/clave
+  nodos/10190 (en arbol) · Nodo de la 73 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 4 lecturas y 2 escrituras
+      · Último acceso: el 21.º de la operación 1
+      partes: nodos/10190/color nodos/10190/padre nodos/10190/izquierda nodos/10190/derecha nodos/10190/clave
+  nodos/101c0 (en arbol) · Nodo de la 79 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 5. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 1 lectura y 5 escrituras
+      · Último acceso: el 15.º de la operación 1
+      partes: nodos/101c0/color nodos/101c0/padre nodos/101c0/izquierda nodos/101c0/derecha nodos/101c0/clave
+  memoria/linea-10040 (en memoria) · Línea 0x10040 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10040 a 0x1007f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 4 de 64
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 31.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10040 nodos/10070
+      alimenta: La caché tiene ahora una copia entera. → cache
+# repintar-es-partir, historia 2, paso 0
+# repintar-es-partir, historia 2, paso 5
+  nodos/1001c0 (en arbol) · Nodo de 0x1001c0 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 3. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 3 escrituras
+      · Último acceso: el 36.º de la operación 1
+      partes: nodos/1001c0/cuenta nodos/1001c0/clave-0
+  nodos/1001c0/cuenta (en nodos/1001c0) · Cuántas claves tiene el nodo de 0x1001c0 = 1 de 3
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este lo es.
+      · En esta operación: 2 escrituras
+      · Último acceso: el 36.º de la operación 1
+# repintar-es-partir, historia 2, paso 6
+# repintar-es-partir, historia 2, paso 8
+# quitar-la-raiz, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca quitar la clave 13.
+      · Terminadas: 0
+      · En la lista: 1
+  nodos/10040/izquierda (en nodos/10040) · Puntero a la hija izquierda, en el nodo de la 18 = 0x100a0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 18 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100a0
+  nodos/10190/izquierda (en nodos/10190) · Puntero a la hija izquierda, en el nodo de la 3 = 0x101f0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 3 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101f0
+  nodos/10190/derecha (en nodos/10190) · Puntero a la hija derecha, en el nodo de la 3 = 0x101c0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 3 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101c0
+  nodos/100a0/izquierda (en nodos/100a0) · Puntero a la hija izquierda, en el nodo de la 16 = 0x102b0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 16 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102b0
+  nodos/10070/derecha (en nodos/10070) · Puntero a la hija derecha, en el nodo de la 19 = 0x100d0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 19 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100d0
+  nodos/101f0 (en arbol) · Nodo de la 1 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/101f0/color nodos/101f0/padre nodos/101f0/izquierda nodos/101f0/derecha nodos/101f0/clave
+  nodos/101c0 (en arbol) · Nodo de la 5 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/101c0/color nodos/101c0/padre nodos/101c0/izquierda nodos/101c0/derecha nodos/101c0/clave
+  nodos/10010/izquierda (en nodos/10010) · Puntero a la hija izquierda, en el nodo de la 11 = 0x102e0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 11 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102e0
+  nodos/102b0 (en arbol) · Nodo de la 14 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/102b0/color nodos/102b0/padre nodos/102b0/izquierda nodos/102b0/derecha nodos/102b0/clave
+  nodos/102b0/derecha (en nodos/102b0) · Puntero a la hija derecha, en el nodo de la 14 = 0x103a0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 14 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/103a0
+  nodos/100d0 (en arbol) · Nodo de la 20 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/100d0/color nodos/100d0/padre nodos/100d0/izquierda nodos/100d0/derecha nodos/100d0/clave
+  nodos/102e0 (en arbol) · Nodo de la 10 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 5. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/102e0/color nodos/102e0/padre nodos/102e0/izquierda nodos/102e0/derecha nodos/102e0/clave
+  nodos/103a0/padre (en nodos/103a0) · Puntero al padre, en el nodo de la 15 = 0x102b0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102b0
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101f0 nodos/101c0
+  memoria/linea-10280 (en memoria) · Línea 0x10280 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10280 a 0x102bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10280 nodos/102b0
+  memoria/linea-102c0 (en memoria) · Línea 0x102c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x102c0 a 0x102ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/102b0 nodos/102e0
+  memoria/linea-10380 (en memoria) · Línea 0x10380 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10380 a 0x103bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10370 nodos/103a0
+  memoria/linea-103c0 (en memoria) · Línea 0x103c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x103c0 a 0x103ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/103a0
+# quitar-la-raiz, historia 1, paso 4
+  operacion · La operación = Quitar la clave 13, paso 4 de 9
+      No hay ninguna esperando.
+      · Terminadas: 0
+      · En la lista: 0
+  nodos/10280 (en arbol) · Nodo de la 6 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 4.º de la operación 1
+      partes: nodos/10280/color nodos/10280/padre nodos/10280/izquierda nodos/10280/derecha nodos/10280/clave
+  memoria/linea-10280 (en memoria) · Línea 0x10280 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10280 a 0x102bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 4.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10280 nodos/102b0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# quitar-la-raiz, historia 1, paso 6
+  nodos/10100/clave (en nodos/10100) · Los bytes de la clave 13 = 13
+      en inglés: key
+      Ocho de los cuarenta bytes. Los demás sirven para encontrarla y para equilibrar el árbol.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 11.º de la operación 1
+      partes: clave-13
+# quitar-la-raiz, historia 1, paso 8
+  nodos/102b0 (en arbol) · Nodo de la 14 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 4 lecturas y 4 escrituras
+      · Último acceso: el 29.º de la operación 1
+      partes: nodos/102b0/color nodos/102b0/padre nodos/102b0/izquierda nodos/102b0/derecha nodos/102b0/clave
+  nodos/102b0/izquierda (en nodos/102b0) · Puntero a la hija izquierda, en el nodo de la 14 = 0x10280
+      en inglés: left
+      Por aquí se llega a todas las menores que la 14 que cuelgan de este nodo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 26.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10280
+  nodos/10280/padre (en nodos/10280) · Puntero al padre, en el nodo de la 6 = 0x102b0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 escritura
+      · Último acceso: el 27.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102b0
+  nodos/10040/izquierda (en nodos/10040) · Puntero a la hija izquierda, en el nodo de la 18 = 0x100a0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 18 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 16.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100a0
+  nodos/100a0 (en arbol) · Nodo de la 16 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 23.º de la operación 1
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  nodos/100a0/izquierda (en nodos/100a0) · Puntero a la hija izquierda, en el nodo de la 16 = 0x103a0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 16 que cuelgan de este nodo.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 23.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/103a0
+  nodos/103a0 (en arbol) · Nodo de la 15 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 1 escritura
+      · Último acceso: el 22.º de la operación 1
+      partes: nodos/103a0/color nodos/103a0/padre nodos/103a0/izquierda nodos/103a0/derecha nodos/103a0/clave
+  nodos/103a0/padre (en nodos/103a0) · Puntero al padre, en el nodo de la 15 = 0x100a0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 escritura
+      · Último acceso: el 22.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100a0
+  memoria/linea-102c0 (en memoria) · Línea 0x102c0 = En la caché, 4 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x102c0 a 0x102ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas y 2 escrituras
+      · Último acceso: el 26.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/102b0 nodos/102e0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10380 (en memoria) · Línea 0x10380 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10380 a 0x103bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 escritura
+      · Último acceso: el 22.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/103a0 nodos/10370
+      alimenta: La caché tiene ahora una copia entera. → cache
+# quitar-la-raiz, historia 2, paso 0
+  arbol · El B-tree = 20 claves en 2 pisos
+      en inglés: B-tree
+      en el glosario: arbol-b
+      Cada nodo guarda hasta 7 claves en orden y tiene un hijo más que claves. Todas las hojas están en el mismo piso.
+      · Nodos: 5
+      · Pisos: 2
+      · Bytes de nodo por clave: 32
+      partes: nodos/100080 nodos/100000 nodos/100180 nodos/100200 nodos/100100
+  nodos/100080 (en arbol) · Nodo de 0x100080 = 3 claves de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 128 bytes, repartidos en 2 líneas. Puede tener las claves que sea, desde una.
+      partes: nodos/100080/cuenta nodos/100080/clave-0 nodos/100080/clave-1 nodos/100080/clave-2 nodos/100080/hijo-0 nodos/100080/hijo-1 nodos/100080/hijo-2 nodos/100080/hijo-3
+  nodos/100000 (en arbol) · Nodo de 0x100000 = 6 claves de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 128 bytes, repartidos en 2 líneas. Tiene que tener 3 claves como poco.
+      partes: nodos/100000/cuenta nodos/100000/clave-0 nodos/100000/clave-1 nodos/100000/clave-2 nodos/100000/clave-3 nodos/100000/clave-4 nodos/100000/clave-5
+# quitar-la-raiz, historia 2, paso 4
+  operacion · La operación = Quitar la clave 7, terminada
+      La clave 7 ya no está. No hay ninguna esperando.
+      · Terminadas: 1
+      · En la lista: 0
+  nodos/100080 (en arbol) · Nodo de 0x100080 = 3 claves de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 128 bytes, repartidos en 2 líneas. Puede tener las claves que sea, desde una.
+      · En esta operación: 4 lecturas y 1 escritura
+      · Último acceso: el 8.º de la operación 1
+      partes: nodos/100080/cuenta nodos/100080/clave-0 nodos/100080/clave-1 nodos/100080/clave-2 nodos/100080/hijo-0 nodos/100080/hijo-1 nodos/100080/hijo-2 nodos/100080/hijo-3
+  nodos/100080/clave-0 (en nodos/100080) · Clave 0 del nodo de 0x100080 = 6
+      en inglés: key
+      Separa dos hijos: en uno están las menores y en el otro, las mayores.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 8.º de la operación 1
+      partes: clave-6
+  nodos/100080/hijo-0 (en nodos/100080) · Puntero al hijo 0 del nodo de 0x100080 = 0x100000
+      en inglés: child
+      Lleva a las menores que la 6.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100000
+  nodos/100000 (en arbol) · Nodo de 0x100000 = 5 claves de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 128 bytes, repartidos en 2 líneas. Tiene que tener 3 claves como poco.
+      · En esta operación: 4 lecturas y 1 escritura
+      · Último acceso: el 10.º de la operación 1
+      partes: nodos/100000/cuenta nodos/100000/clave-0 nodos/100000/clave-1 nodos/100000/clave-2 nodos/100000/clave-3 nodos/100000/clave-4
+# quitar-la-raiz, historia 2, paso 6
+# quitar-la-raiz, historia 2, paso 8
+# pedir-prestado, historia 1, paso 0
+  nodos/100080 (en arbol) · Nodo de 0x100080 = 1 clave de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 128 bytes, repartidos en 2 líneas. Puede tener las claves que sea, desde una.
+      partes: nodos/100080/cuenta nodos/100080/clave-0 nodos/100080/hijo-0 nodos/100080/hijo-1
+# pedir-prestado, historia 1, paso 2
+  nodos/100080 (en arbol) · Nodo de 0x100080 = 1 clave de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 128 bytes, repartidos en 2 líneas. Puede tener las claves que sea, desde una.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 4.º de la operación 1
+      partes: nodos/100080/cuenta nodos/100080/clave-0 nodos/100080/hijo-0 nodos/100080/hijo-1
+  nodos/100000 (en arbol) · Nodo de 0x100000 = 3 claves de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 128 bytes, repartidos en 2 líneas. Tiene que tener 3 claves como poco.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 8.º de la operación 1
+      partes: nodos/100000/cuenta nodos/100000/clave-0 nodos/100000/clave-1 nodos/100000/clave-2
+  nodos/100000/cuenta (en nodos/100000) · Cuántas claves tiene el nodo de 0x100000 = 3 de 7
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este lo es.
+      · En esta operación: 1 lectura
+      · Último acceso: el 5.º de la operación 1
+# pedir-prestado, historia 1, paso 3
+  cuentas · Lo que cuesta = 10 lecturas y 1 escritura
+      La operación usa 56 bytes de los 192 que hay en las líneas que toca.
+      partes: cuentas/comparaciones cuentas/saltos cuentas/lineas cuentas/fallos
+# pedir-prestado, historia 1, paso 4
+  nodos/100080 (en arbol) · Nodo de 0x100080 = 1 clave de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 128 bytes, repartidos en 2 líneas. Puede tener las claves que sea, desde una.
+      · En esta operación: 7 lecturas y 1 escritura
+      · Último acceso: el 27.º de la operación 1
+      partes: nodos/100080/cuenta nodos/100080/clave-0 nodos/100080/hijo-0 nodos/100080/hijo-1
+  nodos/100080/clave-0 (en nodos/100080) · Clave 0 del nodo de 0x100080 = 30
+      en inglés: key
+      Separa dos hijos: en uno están las menores y en el otro, las mayores.
+      · En esta operación: 2 lecturas y 1 escritura
+      · Último acceso: el 27.º de la operación 1
+      partes: clave-30
+  nodos/100000 (en arbol) · Nodo de 0x100000 = 3 claves de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 128 bytes, repartidos en 2 líneas. Tiene que tener 3 claves como poco.
+      · En esta operación: 8 lecturas y 3 escrituras
+      · Último acceso: el 28.º de la operación 1
+      partes: nodos/100000/cuenta nodos/100000/clave-0 nodos/100000/clave-1 nodos/100000/clave-2
+  nodos/100000/cuenta (en nodos/100000) · Cuántas claves tiene el nodo de 0x100000 = 3 de 7
+      en inglés: count
+      Con ella va una marca que dice si el nodo es una hoja. Este lo es.
+      · En esta operación: 5 lecturas y 2 escrituras
+      · Último acceso: el 28.º de la operación 1
+  nodos/100000/clave-2 (en nodos/100000) · Clave 2 del nodo de 0x100000 = 24
+      en inglés: key
+      Es una hoja: entre esta clave y la siguiente no hay ninguna más en el árbol.
+      · En esta operación: 1 lectura y 1 escritura
+      · Último acceso: el 20.º de la operación 1
+      partes: clave-24
+# pedir-prestado, historia 2, paso 0
+  operacion · La operación = Quitar la clave 52, terminada
+      La clave 52 ya no está. Después toca quitar la clave 17.
+      · Terminadas: 1
+      · En la lista: 1
+  memoria/linea-100080 (en memoria) · Línea 0x100080 = Solo en la memoria, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100080 a 0x1000bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 3 lecturas
+      · Último acceso: el 3.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100080
+  memoria/linea-1000c0 (en memoria) · Línea 0x1000c0 = Solo en la memoria, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x1000c0 a 0x1000ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100080
+  memoria/linea-100100 (en memoria) · Línea 0x100100 = Solo en la memoria, 8 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100100 a 0x10013f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 40 de 64
+      · En esta operación: 7 lecturas y 1 escritura
+      · Último acceso: el 12.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100100
+# pedir-prestado, historia 2, paso 2
+# pedir-prestado, historia 2, paso 3
+# pedir-prestado, historia 2, paso 4
+  nodos/100080/hijo-0 (en nodos/100080) · Puntero al hijo 0 del nodo de 0x100080 = 0x100000
+      en inglés: child
+      El nodo no tiene claves todavía: aquí está todo el árbol.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 2
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100000
+  memoria/linea-100100 (en memoria) · Línea 0x100100 = En la caché, 5 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100100 a 0x10013f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 28 de 64
+      · En esta operación: 5 lecturas
+      · Último acceso: el 24.º de la operación 2
+      alimenta: La caché tiene ahora una copia entera. → cache
+# lo-mismo-con-menos-saltos, historia 1, paso 0
+  arbol · El árbol rojinegro = 500 claves en 11 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 500
+      · Pisos: 11
+      · Bytes de nodo por clave: 40
+      partes: nodos/100d0
+  nodos/100d0 (en arbol) · Nodo de la 252 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/100d0/color nodos/100d0/padre nodos/100d0/izquierda nodos/100d0/derecha nodos/100d0/clave
+# lo-mismo-con-menos-saltos, historia 1, paso 1
+  operacion · La operación = Buscar la clave 61, paso 1 de 10
+      Después toca buscar la clave 187.
+      · Terminadas: 0
+      · En la lista: 3
+  nodos/100d0 (en arbol) · Nodo de la 252 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 2.º de la operación 1
+      partes: nodos/100d0/color nodos/100d0/padre nodos/100d0/izquierda nodos/100d0/derecha nodos/100d0/clave
+  memoria · La memoria = 1 línea tocada de 376
+      en inglés: memory
+      La estructura ocupa 376 líneas de 64 bytes. El procesador no trae bytes sueltos: cada vez que le falta uno trae la línea entera en la que está.
+      partes: memoria/linea-100c0
+      alimenta: De aquí salen las líneas que la caché no tiene. → cache
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 2.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100d0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  cache · La caché = 1 línea de 512
+      en inglés: cache
+      en el glosario: cache
+      Guarda copias de las últimas líneas que se han usado: 32 KiB en 64 conjuntos de 8 vías, como la L1 de datos de un núcleo Zen 4. Un acceso a una línea que está aquí no sale del núcleo.
+      · Aciertos: 1
+      · Fallos de primera vez: 1
+      · Fallos de capacidad: 0
+      · Fallos de conflicto: 0
+# lo-mismo-con-menos-saltos, historia 1, paso 3
+  nodos/100d0/izquierda (en nodos/100d0) · Puntero a la hija izquierda, en el nodo de la 252 = 0x107c0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 252 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/107c0
+  nodos/103a0 (en arbol) · Nodo de la 62 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 6.º de la operación 1
+      partes: nodos/103a0/color nodos/103a0/padre nodos/103a0/izquierda nodos/103a0/derecha nodos/103a0/clave
+  memoria/linea-10380 (en memoria) · Línea 0x10380 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10380 a 0x103bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 6.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/103a0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# lo-mismo-con-menos-saltos, historia 1, paso 6
+  arbol · El árbol rojinegro = 500 claves en 11 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 500
+      · Pisos: 11
+      · Bytes de nodo por clave: 40
+      partes: nodos/100d0 nodos/107c0 nodos/103a0 nodos/105b0 nodos/103d0 nodos/10d60
+  nodos/103a0/izquierda (en nodos/103a0) · Puntero a la hija izquierda, en el nodo de la 62 = 0x105b0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 62 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 6.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/105b0
+  nodos/105b0 (en arbol) · Nodo de la 33 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 8.º de la operación 1
+      partes: nodos/105b0/color nodos/105b0/padre nodos/105b0/izquierda nodos/105b0/derecha nodos/105b0/clave
+  nodos/10d60 (en arbol) · Nodo de la 57 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 6. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 12.º de la operación 1
+      partes: nodos/10d60/color nodos/10d60/padre nodos/10d60/izquierda nodos/10d60/derecha nodos/10d60/clave
+  memoria/linea-105c0 (en memoria) · Línea 0x105c0 = En la caché, 2 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x105c0 a 0x105ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 2 lecturas
+      · Último acceso: el 8.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/105b0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10d40 (en memoria) · Línea 0x10d40 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10d40 a 0x10d7f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 12.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10d60
+      alimenta: La caché tiene ahora una copia entera. → cache
+# lo-mismo-con-menos-saltos, historia 2, paso 0
+  arbol · El B-tree = 500 claves en 4 pisos
+      en inglés: B-tree
+      en el glosario: arbol-b
+      Cada nodo guarda hasta 7 claves en orden y tiene un hijo más que claves. Todas las hojas están en el mismo piso.
+      · Nodos: 111
+      · Pisos: 4
+      · Bytes de nodo por clave: 28,4
+      partes: nodos/101e80
+  nodos/101e80 (en arbol) · Nodo de 0x101e80 = 1 clave de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 128 bytes, repartidos en 2 líneas. Puede tener las claves que sea, desde una.
+      partes: nodos/101e80/cuenta nodos/101e80/clave-0 nodos/101e80/hijo-0 nodos/101e80/hijo-1
+  nodos/101e80/hijo-0 (en nodos/101e80) · Puntero al hijo 0 del nodo de 0x101e80 = 0x100480
+      en inglés: child
+      Lleva a las menores que la 259.
+  nodos/101e80/hijo-1 (en nodos/101e80) · Puntero al hijo 1 del nodo de 0x101e80 = 0x101f00
+      en inglés: child
+      Lleva a las mayores que la 259 que cuelgan de este nodo.
+# lo-mismo-con-menos-saltos, historia 2, paso 1
+  nodos/101e80 (en arbol) · Nodo de 0x101e80 = 1 clave de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 128 bytes, repartidos en 2 líneas. Puede tener las claves que sea, desde una.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 4.º de la operación 1
+      partes: nodos/101e80/cuenta nodos/101e80/clave-0 nodos/101e80/hijo-0 nodos/101e80/hijo-1
+  nodos/101e80/hijo-0 (en nodos/101e80) · Puntero al hijo 0 del nodo de 0x101e80 = 0x100480
+      en inglés: child
+      Lleva a las menores que la 259.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+  memoria/linea-101e80 (en memoria) · Línea 0x101e80 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101e80 a 0x101ebf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 16 de 64
+      · En esta operación: 3 lecturas
+      · Último acceso: el 3.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101e80
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-101ec0 (en memoria) · Línea 0x101ec0 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101ec0 a 0x101eff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101e80
+      alimenta: La caché tiene ahora una copia entera. → cache
+# lo-mismo-con-menos-saltos, historia 2, paso 3
+  nodos/100480 (en arbol) · Nodo de 0x100480 = 7 claves de 7
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 128 bytes, repartidos en 2 líneas. Tiene que tener 3 claves como poco.
+      · En esta operación: 6 lecturas
+      · Último acceso: el 10.º de la operación 1
+      partes: nodos/100480/cuenta nodos/100480/clave-0 nodos/100480/clave-1 nodos/100480/clave-2 nodos/100480/clave-3 nodos/100480/clave-4 nodos/100480/clave-5 nodos/100480/clave-6 nodos/100480/hijo-0 nodos/100480/hijo-1 nodos/100480/hijo-2 nodos/100480/hijo-3 nodos/100480/hijo-4 nodos/100480/hijo-5 nodos/100480/hijo-6 nodos/100480/hijo-7
+  nodos/100480/hijo-1 (en nodos/100480) · Puntero al hijo 1 del nodo de 0x100480 = 0x103480
+      en inglés: child
+      Lleva a las que están entre la 24 y la 50.
+  nodos/100480/hijo-2 (en nodos/100480) · Puntero al hijo 2 del nodo de 0x100480 = 0x101680
+      en inglés: child
+      Lleva a las que están entre la 50 y la 96.
+      · En esta operación: 1 lectura
+      · Último acceso: el 10.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101680
+  nodos/101680/hijo-1 (en nodos/101680) · Puntero al hijo 1 del nodo de 0x101680 = 0x102200
+      en inglés: child
+      Lleva a las que están entre la 58 y la 65.
+      · En esta operación: 1 lectura
+      · Último acceso: el 15.º de la operación 1
+# lo-mismo-con-menos-saltos, historia 2, paso 6
+  memoria/linea-101680 (en memoria) · Línea 0x101680 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101680 a 0x1016bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      alimenta: La caché tiene ahora una copia entera. → cache
+# arbol-b-frente-a-binario, historia 1, paso 0
+  arbol · El B-tree = 500 claves en 6 pisos
+      en inglés: B-tree
+      en el glosario: arbol-b
+      Cada nodo guarda hasta 3 claves en orden y tiene un hijo más que claves. Todas las hojas están en el mismo piso.
+      · Nodos: 254
+      · Pisos: 6
+      · Bytes de nodo por clave: 32,5
+      partes: nodos/102fc0
+  nodos/102fc0 (en arbol) · Nodo de 0x102fc0 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 64 bytes de una sola línea. Puede tener las claves que sea, desde una.
+      partes: nodos/102fc0/cuenta nodos/102fc0/clave-0 nodos/102fc0/hijo-0 nodos/102fc0/hijo-1
+# arbol-b-frente-a-binario, historia 1, paso 1
+  nodos/102fc0 (en arbol) · Nodo de 0x102fc0 = 1 clave de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 64 bytes de una sola línea. Puede tener las claves que sea, desde una.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 4.º de la operación 1
+      partes: nodos/102fc0/cuenta nodos/102fc0/clave-0 nodos/102fc0/hijo-0 nodos/102fc0/hijo-1
+  memoria/linea-102fc0 (en memoria) · Línea 0x102fc0 = En la caché, 4 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x102fc0 a 0x102fff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 4 lecturas
+      · Último acceso: el 4.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/102fc0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# arbol-b-frente-a-binario, historia 1, paso 2
+  arbol · El B-tree = 500 claves en 6 pisos
+      en inglés: B-tree
+      en el glosario: arbol-b
+      Cada nodo guarda hasta 3 claves en orden y tiene un hijo más que claves. Todas las hojas están en el mismo piso.
+      · Nodos: 254
+      · Pisos: 6
+      · Bytes de nodo por clave: 32,5
+      partes: nodos/102fc0 nodos/100ec0
+  nodos/102fc0/hijo-0 (en nodos/102fc0) · Puntero al hijo 0 del nodo de 0x102fc0 = 0x100ec0
+      en inglés: child
+      Lleva a las menores que la 252.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100ec0
+  nodos/100ec0 (en arbol) · Nodo de 0x100ec0 = 2 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 8.º de la operación 1
+      partes: nodos/100ec0/cuenta nodos/100ec0/clave-0 nodos/100ec0/clave-1 nodos/100ec0/hijo-0 nodos/100ec0/hijo-1 nodos/100ec0/hijo-2
+  memoria/linea-100ec0 (en memoria) · Línea 0x100ec0 = En la caché, 4 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100ec0 a 0x100eff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 4 lecturas
+      · Último acceso: el 8.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100ec0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# arbol-b-frente-a-binario, historia 1, paso 5
+  nodos/100500 (en arbol) · Nodo de 0x100500 = 3 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 3. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 5 lecturas
+      · Último acceso: el 13.º de la operación 1
+      partes: nodos/100500/cuenta nodos/100500/clave-0 nodos/100500/clave-1 nodos/100500/clave-2 nodos/100500/hijo-0 nodos/100500/hijo-1 nodos/100500/hijo-2 nodos/100500/hijo-3
+  nodos/100500/hijo-1 (en nodos/100500) · Puntero al hijo 1 del nodo de 0x100500 = 0x1024c0
+      en inglés: child
+      Lleva a las que están entre la 33 y la 62.
+      · En esta operación: 1 lectura
+      · Último acceso: el 13.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/1024c0
+  nodos/1024c0 (en arbol) · Nodo de 0x1024c0 = 2 claves de 3
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 4. Ocupa 64 bytes de una sola línea. Tiene que tener 1 clave como poco.
+      · En esta operación: 5 lecturas
+      · Último acceso: el 18.º de la operación 1
+      partes: nodos/1024c0/cuenta nodos/1024c0/clave-0 nodos/1024c0/clave-1 nodos/1024c0/hijo-0 nodos/1024c0/hijo-1 nodos/1024c0/hijo-2
+  nodos/101980/hijo-3 (en nodos/101980) · Puntero al hijo 3 del nodo de 0x101980 = 0x102900
+      en inglés: child
+      Lleva a las mayores que la 59 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 24.º de la operación 1
+# arbol-b-frente-a-binario, historia 2, paso 0
+  nodos/100200/hijo-1 (en nodos/100200) · Puntero al hijo 1 del nodo de 0x100200 = 0x101e00
+      en inglés: child
+      Lleva a las que están entre la 25 y la 48.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101e00
+  nodos/100200/hijo-15 (en nodos/100200) · Puntero al hijo 15 del nodo de 0x100200 = 0x101a00
+      en inglés: child
+      Lleva a las que están entre la 341 y la 370.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101a00
+  nodos/101e00 (en arbol) · Nodo de 0x101e00 = 22 claves de 31
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 512 bytes, repartidos en 8 líneas. Tiene que tener 15 claves como poco.
+      partes: nodos/101e00/cuenta nodos/101e00/clave-0 nodos/101e00/clave-1 nodos/101e00/clave-2 nodos/101e00/clave-3 nodos/101e00/clave-4 nodos/101e00/clave-5 nodos/101e00/clave-6 nodos/101e00/clave-7 nodos/101e00/clave-8 nodos/101e00/clave-9 nodos/101e00/clave-10 nodos/101e00/clave-11 nodos/101e00/clave-12 nodos/101e00/clave-13 nodos/101e00/clave-14 nodos/101e00/clave-15 nodos/101e00/clave-16 nodos/101e00/clave-17 nodos/101e00/clave-18 nodos/101e00/clave-19 nodos/101e00/clave-20 nodos/101e00/clave-21
+  nodos/101c00 (en arbol) · Nodo de 0x101c00 = 21 claves de 31
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 512 bytes, repartidos en 8 líneas. Tiene que tener 15 claves como poco.
+      partes: nodos/101c00/cuenta nodos/101c00/clave-0 nodos/101c00/clave-1 nodos/101c00/clave-2 nodos/101c00/clave-3 nodos/101c00/clave-4 nodos/101c00/clave-5 nodos/101c00/clave-6 nodos/101c00/clave-7 nodos/101c00/clave-8 nodos/101c00/clave-9 nodos/101c00/clave-10 nodos/101c00/clave-11 nodos/101c00/clave-12 nodos/101c00/clave-13 nodos/101c00/clave-14 nodos/101c00/clave-15 nodos/101c00/clave-16 nodos/101c00/clave-17 nodos/101c00/clave-18 nodos/101c00/clave-19 nodos/101c00/clave-20
+  nodos/101a00 (en arbol) · Nodo de 0x101a00 = 28 claves de 31
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 512 bytes, repartidos en 8 líneas. Tiene que tener 15 claves como poco.
+      partes: nodos/101a00/cuenta nodos/101a00/clave-0 nodos/101a00/clave-1 nodos/101a00/clave-2 nodos/101a00/clave-3 nodos/101a00/clave-4 nodos/101a00/clave-5 nodos/101a00/clave-6 nodos/101a00/clave-7 nodos/101a00/clave-8 nodos/101a00/clave-9 nodos/101a00/clave-10 nodos/101a00/clave-11 nodos/101a00/clave-12 nodos/101a00/clave-13 nodos/101a00/clave-14 nodos/101a00/clave-15 nodos/101a00/clave-16 nodos/101a00/clave-17 nodos/101a00/clave-18 nodos/101a00/clave-19 nodos/101a00/clave-20 nodos/101a00/clave-21 nodos/101a00/clave-22 nodos/101a00/clave-23 nodos/101a00/clave-24 nodos/101a00/clave-25 nodos/101a00/clave-26 nodos/101a00/clave-27
+# arbol-b-frente-a-binario, historia 2, paso 1
+  nodos/100200 (en arbol) · Nodo de 0x100200 = 21 claves de 31
+      en inglés: node
+      en el glosario: arbol-b
+      Es la raíz. Ocupa 512 bytes, repartidos en 8 líneas. Puede tener las claves que sea, desde una.
+      · En esta operación: 6 lecturas
+      · Último acceso: el 6.º de la operación 1
+      partes: nodos/100200/cuenta nodos/100200/clave-0 nodos/100200/clave-1 nodos/100200/clave-2 nodos/100200/clave-3 nodos/100200/clave-4 nodos/100200/clave-5 nodos/100200/clave-6 nodos/100200/clave-7 nodos/100200/clave-8 nodos/100200/clave-9 nodos/100200/clave-10 nodos/100200/clave-11 nodos/100200/clave-12 nodos/100200/clave-13 nodos/100200/clave-14 nodos/100200/clave-15 nodos/100200/clave-16 nodos/100200/clave-17 nodos/100200/clave-18 nodos/100200/clave-19 nodos/100200/clave-20 nodos/100200/hijo-0 nodos/100200/hijo-1 nodos/100200/hijo-2 nodos/100200/hijo-3 nodos/100200/hijo-4 nodos/100200/hijo-5 nodos/100200/hijo-6 nodos/100200/hijo-7 nodos/100200/hijo-8 nodos/100200/hijo-9 nodos/100200/hijo-10 nodos/100200/hijo-11 nodos/100200/hijo-12 nodos/100200/hijo-13 nodos/100200/hijo-14 nodos/100200/hijo-15 nodos/100200/hijo-16 nodos/100200/hijo-17 nodos/100200/hijo-18 nodos/100200/hijo-19 nodos/100200/hijo-20 nodos/100200/hijo-21
+  nodos/100200/hijo-2 (en nodos/100200) · Puntero al hijo 2 del nodo de 0x100200 = 0x100e00
+      en inglés: child
+      Lleva a las que están entre la 48 y la 79.
+      · En esta operación: 1 lectura
+      · Último acceso: el 6.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100e00
+# arbol-b-frente-a-binario, historia 2, paso 2
+  operacion · La operación = Buscar la clave 61, terminada
+      La clave 61 está. Después toca buscar la clave 187.
+      · Terminadas: 1
+      · En la lista: 3
+  nodos/100e00 (en arbol) · Nodo de 0x100e00 = 30 claves de 31
+      en inglés: node
+      en el glosario: arbol-b
+      Está en el piso 2. Ocupa 512 bytes, repartidos en 8 líneas. Tiene que tener 15 claves como poco.
+      · En esta operación: 14 lecturas
+      · Último acceso: el 20.º de la operación 1
+      partes: nodos/100e00/cuenta nodos/100e00/clave-0 nodos/100e00/clave-1 nodos/100e00/clave-2 nodos/100e00/clave-3 nodos/100e00/clave-4 nodos/100e00/clave-5 nodos/100e00/clave-6 nodos/100e00/clave-7 nodos/100e00/clave-8 nodos/100e00/clave-9 nodos/100e00/clave-10 nodos/100e00/clave-11 nodos/100e00/clave-12 nodos/100e00/clave-13 nodos/100e00/clave-14 nodos/100e00/clave-15 nodos/100e00/clave-16 nodos/100e00/clave-17 nodos/100e00/clave-18 nodos/100e00/clave-19 nodos/100e00/clave-20 nodos/100e00/clave-21 nodos/100e00/clave-22 nodos/100e00/clave-23 nodos/100e00/clave-24 nodos/100e00/clave-25 nodos/100e00/clave-26 nodos/100e00/clave-27 nodos/100e00/clave-28 nodos/100e00/clave-29
+# arbol-b-frente-a-binario, historia 2, paso 5
+  memoria/linea-100c00 (en memoria) · Línea 0x100c00 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100c00 a 0x100c3f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100c00
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-100e00 (en memoria) · Línea 0x100e00 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100e00 a 0x100e3f. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100e00
+      alimenta: La caché tiene ahora una copia entera. → cache
+# recien-hecho-y-envejecido, historia 1, paso 0
+  operacion · La operación = Ninguna todavía
+      Después toca recorrer todas las claves en orden.
+      · Terminadas: 0
+      · En la lista: 1
+  arbol · El árbol rojinegro = 32 claves en 8 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 32
+      · Pisos: 8
+      · Bytes de nodo por clave: 40
+      partes: nodos/10160 nodos/100a0 nodos/102e0 nodos/10040 nodos/10100 nodos/10220 nodos/103a0 nodos/10010 nodos/10070 nodos/100d0 nodos/10130 nodos/101c0 nodos/10280 nodos/10340 nodos/10460 nodos/10190 nodos/101f0 nodos/10250 nodos/102b0 nodos/10310 nodos/10370 nodos/10400 nodos/10520 nodos/103d0 nodos/10430 nodos/104c0 nodos/10580 nodos/10490 nodos/104f0 nodos/10550 nodos/105b0 nodos/105e0
+  nodos/10160 (en arbol) · Nodo de la 8 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/10160/color nodos/10160/padre nodos/10160/izquierda nodos/10160/derecha nodos/10160/clave
+  nodos/10160/derecha (en nodos/10160) · Puntero a la hija derecha, en el nodo de la 8 = 0x102e0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 8 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102e0
+  nodos/100a0 (en arbol) · Nodo de la 4 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  nodos/10220/padre (en nodos/10220) · Puntero al padre, en el nodo de la 12 = 0x102e0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102e0
+  nodos/10220/izquierda (en nodos/10220) · Puntero a la hija izquierda, en el nodo de la 12 = 0x101c0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 12 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101c0
+  nodos/101c0/derecha (en nodos/101c0) · Puntero a la hija derecha, en el nodo de la 10 = 0x101f0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 10 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101f0
+  nodos/10280/derecha (en nodos/10280) · Puntero a la hija derecha, en el nodo de la 14 = 0x102b0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 14 que cuelgan de este nodo.
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102b0
+  nodos/104c0 (en arbol) · Nodo de la 26 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 6. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/104c0/color nodos/104c0/padre nodos/104c0/izquierda nodos/104c0/derecha nodos/104c0/clave
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101c0 nodos/101f0
+  memoria/linea-10600 (en memoria) · Línea 0x10600 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10600 a 0x1063f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/105e0
+  cache · La caché = 0 líneas de 8
+      en inglés: cache
+      en el glosario: cache
+      Guarda copias de las últimas líneas que se han usado: 512 bytes en 2 conjuntos de 4 vías. Un acceso a una línea que está aquí no sale del núcleo.
+      · Aciertos: 0
+      · Fallos de primera vez: 0
+      · Fallos de capacidad: 0
+      · Fallos de conflicto: 0
+# recien-hecho-y-envejecido, historia 1, paso 4
+  operacion · La operación = Recorrer todas las claves en orden, paso 4 de 34
+      No hay ninguna esperando.
+      · Terminadas: 0
+      · En la lista: 0
+  nodos/10160 (en arbol) · Nodo de la 8 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: nodos/10160/color nodos/10160/padre nodos/10160/izquierda nodos/10160/derecha nodos/10160/clave
+  nodos/100a0 (en arbol) · Nodo de la 4 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      partes: nodos/100a0/color nodos/100a0/padre nodos/100a0/izquierda nodos/100a0/derecha nodos/100a0/clave
+  nodos/10040/derecha (en nodos/10040) · Puntero a la hija derecha, en el nodo de la 2 = 0x10070
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 2 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 10.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/10070
+  nodos/10010/izquierda (en nodos/10010) · Puntero a la hija izquierda, en el nodo de la 1 = A ninguna parte
+      en inglés: left
+      Por aquí se llega a todas las menores que la 1 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 4.º de la operación 1
+# recien-hecho-y-envejecido, historia 1, paso 12
+  nodos/10160 (en arbol) · Nodo de la 8 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 38.º de la operación 1
+      partes: nodos/10160/color nodos/10160/padre nodos/10160/izquierda nodos/10160/derecha nodos/10160/clave
+  nodos/10160/derecha (en nodos/10160) · Puntero a la hija derecha, en el nodo de la 8 = 0x102e0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 8 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 38.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102e0
+  nodos/102e0 (en arbol) · Nodo de la 16 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 39.º de la operación 1
+      partes: nodos/102e0/color nodos/102e0/padre nodos/102e0/izquierda nodos/102e0/derecha nodos/102e0/clave
+  nodos/10100/izquierda (en nodos/10100) · Puntero a la hija izquierda, en el nodo de la 6 = 0x100d0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 6 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 20.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100d0
+  nodos/10220 (en arbol) · Nodo de la 12 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 1 lectura
+      · Último acceso: el 40.º de la operación 1
+      partes: nodos/10220/color nodos/10220/padre nodos/10220/izquierda nodos/10220/derecha nodos/10220/clave
+  nodos/101c0/derecha (en nodos/101c0) · Puntero a la hija derecha, en el nodo de la 10 = 0x101f0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 10 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 48.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101f0
+  nodos/10190/padre (en nodos/10190) · Puntero al padre, en el nodo de la 9 = 0x101c0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura
+      · Último acceso: el 45.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/101c0
+  nodos/101f0 (en arbol) · Nodo de la 11 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 5. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 50.º de la operación 1
+      partes: nodos/101f0/color nodos/101f0/padre nodos/101f0/izquierda nodos/101f0/derecha nodos/101f0/clave
+  memoria/linea-10040 (en memoria) · Línea 0x10040 = Solo en la memoria, 7 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10040 a 0x1007f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 40 de 64
+      · En esta operación: 7 lecturas
+      · Último acceso: el 16.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10040 nodos/10070
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 4 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 4 lecturas
+      · Último acceso: el 48.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101c0 nodos/101f0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-102c0 (en memoria) · Línea 0x102c0 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x102c0 a 0x102ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 39.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/102e0 nodos/102b0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# recien-hecho-y-envejecido, historia 1, paso 33
+  nodos/102e0 (en arbol) · Nodo de la 16 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 76.º de la operación 1
+      partes: nodos/102e0/color nodos/102e0/padre nodos/102e0/izquierda nodos/102e0/derecha nodos/102e0/clave
+  nodos/102e0/derecha (en nodos/102e0) · Puntero a la hija derecha, en el nodo de la 16 = 0x103a0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 16 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 76.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/103a0
+  nodos/10220/padre (en nodos/10220) · Puntero al padre, en el nodo de la 12 = 0x102e0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura
+      · Último acceso: el 73.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102e0
+  nodos/10280/derecha (en nodos/10280) · Puntero a la hija derecha, en el nodo de la 14 = 0x102b0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 14 que cuelgan de este nodo.
+      · En esta operación: 3 lecturas
+      · Último acceso: el 70.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102b0
+  nodos/102b0 (en arbol) · Nodo de la 15 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 5. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 69.º de la operación 1
+      partes: nodos/102b0/color nodos/102b0/padre nodos/102b0/izquierda nodos/102b0/derecha nodos/102b0/clave
+  nodos/104c0 (en arbol) · Nodo de la 26 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 6. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 6 lecturas
+      · Último acceso: el 127.º de la operación 1
+      partes: nodos/104c0/color nodos/104c0/padre nodos/104c0/izquierda nodos/104c0/derecha nodos/104c0/clave
+  nodos/105b0/derecha (en nodos/105b0) · Puntero a la hija derecha, en el nodo de la 31 = 0x105e0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 31 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 141.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/105e0
+  memoria/linea-100c0 (en memoria) · Línea 0x100c0 = Solo en la memoria, 5 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x100c0 a 0x100ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 40 de 64
+      · En esta operación: 5 lecturas
+      · Último acceso: el 24.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/100a0 nodos/100d0
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = Solo en la memoria, 7 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 40 de 64
+      · En esta operación: 7 lecturas
+      · Último acceso: el 54.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101c0 nodos/101f0
+  memoria/linea-10280 (en memoria) · Línea 0x10280 = Solo en la memoria, 7 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10280 a 0x102bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 40 de 64
+      · En esta operación: 7 lecturas
+      · Último acceso: el 71.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10280 nodos/102b0
+  memoria/linea-105c0 (en memoria) · Línea 0x105c0 = En la caché, 4 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x105c0 a 0x105ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 32 de 64
+      · En esta operación: 4 lecturas
+      · Último acceso: el 142.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/105b0 nodos/105e0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# recien-hecho-y-envejecido, historia 2, paso 0
+  nodos/101c0 (en arbol) · Nodo de la 23 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/101c0/color nodos/101c0/padre nodos/101c0/izquierda nodos/101c0/derecha nodos/101c0/clave
+  nodos/102e0 (en arbol) · Nodo de la 24 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      partes: nodos/102e0/color nodos/102e0/padre nodos/102e0/izquierda nodos/102e0/derecha nodos/102e0/clave
+# recien-hecho-y-envejecido, historia 2, paso 4
+  nodos/101c0 (en arbol) · Nodo de la 23 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      partes: nodos/101c0/color nodos/101c0/padre nodos/101c0/izquierda nodos/101c0/derecha nodos/101c0/clave
+  nodos/10280 (en arbol) · Nodo de la 12 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 2. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      partes: nodos/10280/color nodos/10280/padre nodos/10280/izquierda nodos/10280/derecha nodos/10280/clave
+  nodos/10250 (en arbol) · Nodo de la 6 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 3. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 1 lectura
+      · Último acceso: el 3.º de la operación 1
+      partes: nodos/10250/color nodos/10250/padre nodos/10250/izquierda nodos/10250/derecha nodos/10250/clave
+  nodos/10370/derecha (en nodos/10370) · Puntero a la hija derecha, en el nodo de la 2 = A ninguna parte
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 2 que cuelgan de este nodo.
+      · En esta operación: 2 lecturas
+      · Último acceso: el 12.º de la operación 1
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101c0 nodos/101f0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# recien-hecho-y-envejecido, historia 2, paso 12
+  nodos/103d0 (en arbol) · Nodo de la 4 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 6. Ocupa 40 bytes de una sola línea. Es rojo: ni su padre ni sus hijas pueden serlo.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 21.º de la operación 1
+      partes: nodos/103d0/color nodos/103d0/padre nodos/103d0/izquierda nodos/103d0/derecha nodos/103d0/clave
+  nodos/10010/padre (en nodos/10010) · Puntero al padre, en el nodo de la 8 = 0x100d0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura
+      · Último acceso: el 38.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/100d0
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = Solo en la memoria, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101c0 nodos/101f0
+  memoria/linea-10280 (en memoria) · Línea 0x10280 = Solo en la memoria, 1 acceso
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10280 a 0x102bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 8 de 64
+      · En esta operación: 1 lectura
+      · Último acceso: el 2.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10280 nodos/102b0
+# recien-hecho-y-envejecido, historia 2, paso 33
+  nodos/101c0 (en arbol) · Nodo de la 23 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Es la raíz. Ocupa 40 bytes de una sola línea. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 113.º de la operación 1
+      partes: nodos/101c0/color nodos/101c0/padre nodos/101c0/izquierda nodos/101c0/derecha nodos/101c0/clave
+  nodos/10310/padre (en nodos/10310) · Puntero al padre, en el nodo de la 25 = 0x105b0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura
+      · Último acceso: el 128.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/105b0
+  nodos/10310/izquierda (en nodos/10310) · Puntero a la hija izquierda, en el nodo de la 25 = 0x102e0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 25 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 115.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102e0
+  nodos/10220/izquierda (en nodos/10220) · Puntero a la hija izquierda, en el nodo de la 20 = 0x104f0
+      en inglés: left
+      Por aquí se llega a todas las menores que la 20 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 78.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/104f0
+  nodos/102e0 (en arbol) · Nodo de la 24 = Negro
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es negro: cuenta para la regla de que todos los caminos tengan los mismos.
+      · En esta operación: 4 lecturas
+      · Último acceso: el 119.º de la operación 1
+      partes: nodos/102e0/color nodos/102e0/padre nodos/102e0/izquierda nodos/102e0/derecha nodos/102e0/clave
+  nodos/10400/padre (en nodos/10400) · Puntero al padre, en el nodo de la 17 = 0x104f0
+      en inglés: parent
+      Buscar no lo usa. Hace falta para arreglar el árbol hacia arriba y para pasar a la clave siguiente.
+      · En esta operación: 1 lectura
+      · Último acceso: el 83.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/104f0
+  memoria/linea-10080 (en memoria) · Línea 0x10080 = Solo en la memoria, 8 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10080 a 0x100bf. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 48 de 64
+      · En esta operación: 8 lecturas
+      · Último acceso: el 73.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10070 nodos/100a0
+  memoria/linea-10300 (en memoria) · Línea 0x10300 = Solo en la memoria, 7 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10300 a 0x1033f. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 40 de 64
+      · En esta operación: 7 lecturas
+      · Último acceso: el 128.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10310 nodos/102e0
+  memoria/linea-104c0 (en memoria) · Línea 0x104c0 = En la caché, 3 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x104c0 a 0x104ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 24 de 64
+      · En esta operación: 3 lecturas
+      · Último acceso: el 149.º de la operación 1
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/104f0 nodos/104c0
+      alimenta: La caché tiene ahora una copia entera. → cache
+# libre, historia 1, paso 0
+  arbol · El árbol rojinegro = 15 claves en 5 pisos
+      en inglés: red-black tree
+      en el glosario: arbol-rojinegro
+      Cada nodo guarda una clave: las menores cuelgan a su izquierda y las mayores, a su derecha. Los colores impiden que un camino mida más del doble que otro.
+      · Nodos: 15
+      · Pisos: 5
+      · Bytes de nodo por clave: 40
+      partes: nodos/10130 nodos/100d0 nodos/10010 nodos/10220 nodos/10190 nodos/10070 nodos/10040 nodos/10100 nodos/100a0 nodos/10280 nodos/101f0 nodos/10160 nodos/101c0 nodos/10250 nodos/102b0
+  nodos/101f0 (en arbol) · Nodo de la 10 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 4. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/101f0/color nodos/101f0/padre nodos/101f0/izquierda nodos/101f0/derecha nodos/101f0/clave
+  nodos/102b0 (en arbol) · Nodo de la 15 = Rojo
+      en inglés: node
+      en el glosario: arbol-rojinegro
+      Está en el piso 5. Ocupa 40 bytes, repartidos en 2 líneas. Es rojo: ni su padre ni sus hijas pueden serlo.
+      partes: nodos/102b0/color nodos/102b0/padre nodos/102b0/izquierda nodos/102b0/derecha nodos/102b0/clave
+  memoria/linea-102c0 (en memoria) · Línea 0x102c0 = Solo en la memoria, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x102c0 a 0x102ff. Leer cualquiera de ellos obliga a traerlos todos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/102b0
+# libre, historia 1, paso 6
+  nodos/101c0/derecha (en nodos/101c0) · Puntero a la hija derecha, en el nodo de la 14 = 0x102b0
+      en inglés: right
+      Por aquí se llega a todas las mayores que la 14 que cuelgan de este nodo.
+      · En esta operación: 1 lectura
+      · Último acceso: el 8.º de la operación 1
+      apunta: Quien viene por aquí no puede pedir el nodo hasta haber leído su dirección. → nodos/102b0
+# libre, historia 1, paso 12
+  operacion · La operación = Poner la clave 17, paso 4 de 9
+      Después toca quitar la clave 8.
+      · Terminadas: 1
+      · En la lista: 3
+  memoria/linea-101c0 (en memoria) · Línea 0x101c0 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x101c0 a 0x101ff. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/101f0 nodos/101c0
+      alimenta: La caché tiene ahora una copia entera. → cache
+  memoria/linea-10280 (en memoria) · Línea 0x10280 = En la caché, 0 accesos
+      en inglés: cache line
+      en el glosario: linea-de-cache
+      Son los 64 bytes que van de 0x10280 a 0x102bf. La caché los tiene todos desde que alguien pidió uno de ellos.
+      · Bytes usados en esta operación: 0 de 64
+      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → nodos/10280 nodos/102b0
+      alimenta: La caché tiene ahora una copia entera. → cache

@@ -1,0 +1,989 @@
+# veinte-preguntas: Una clave entre mil
+Las mismas mil claves en un árbol rojinegro y en un array ordenado. Busca la 737 en los dos y mira cuántas se quedan sin mirar.
+
+## Árbol rojinegro
+1. Buscar la clave 737: compara con la 552
+   Toca buscar la clave 737. [operacion]
+   La 552 es menor que la 737: sigue por la derecha, hasta 0x10370. [nodos/10340]
+   La línea 0x10340 no estaba en la caché y llega de la memoria. [memoria/linea-10340]
+2. Compara con la 701
+   La 701 es menor que la 737: sigue por la derecha, hasta 0x10a90. [nodos/10370]
+   La línea 0x10380 no estaba en la caché y llega de la memoria. [memoria/linea-10380]
+3. Compara con la 833
+   La 833 es mayor que la 737: sigue por la izquierda, hasta 0x11360. [nodos/10a90]
+   La línea 0x10a80 no estaba en la caché y llega de la memoria. [memoria/linea-10a80]
+4. Compara con la 764
+   La 764 es mayor que la 737: sigue por la izquierda, hasta 0x11930. [nodos/11360]
+   Las líneas 0x11380 y 0x11340 no estaban en la caché y llegan de la memoria. [memoria/linea-11380 memoria/linea-11340]
+5. Compara con la 738
+   La 738 es mayor que la 737: sigue por la izquierda, hasta 0x12ad0. [nodos/11930]
+   La línea 0x11940 no estaba en la caché y llega de la memoria. [memoria/linea-11940]
+6. Compara con la 717
+   La 717 es menor que la 737: sigue por la derecha, hasta 0x12f80. [nodos/12ad0]
+   La línea 0x12ac0 no estaba en la caché y llega de la memoria. [memoria/linea-12ac0]
+7. Compara con la 725
+   La 725 es menor que la 737: sigue por la derecha, hasta 0x113c0. [nodos/12f80]
+   La línea 0x12f80 no estaba en la caché y llega de la memoria. [memoria/linea-12f80]
+8. Compara con la 733
+   La 733 es menor que la 737: sigue por la derecha, hasta 0x12620. [nodos/113c0]
+   La línea 0x113c0 no estaba en la caché y llega de la memoria. [memoria/linea-113c0]
+9. Compara con la 735
+   La 735 es menor que la 737: sigue por la derecha, hasta 0x13a60. [nodos/12620]
+   Las líneas 0x12640 y 0x12600 no estaban en la caché y llegan de la memoria. [memoria/linea-12640 memoria/linea-12600]
+10. Compara con la 737
+   Aquí está la 737. La búsqueda solo pregunta si es menor, así que se la apunta y sigue por la izquierda, hasta 0x1a1b0. [nodos/13a60]
+   Las líneas 0x13a80 y 0x13a40 no estaban en la caché y llegan de la memoria. [memoria/linea-13a80 memoria/linea-13a40]
+11. Compara con la 736
+   La 736 es menor que la 737: sigue por la derecha, donde ya no hay nadie. [nodos/1a1b0]
+   La línea 0x1a1c0 no estaba en la caché y llega de la memoria. [memoria/linea-1a1c0]
+12. Comprueba si es la que busca
+   De las que no son menores que la 737, la primera es ella misma. [nodos/13a60]
+   La clave 737 está. Ha costado 12 comparaciones, 10 saltos de puntero y 14 líneas, con 14 fallos de caché. [operacion]
+Al final: 14 líneas traídas.
+
+## Array ordenado
+1. Buscar la clave 737: mira la casilla 500
+   Toca buscar la clave 737. [operacion]
+   En la casilla 500 está la 501, que es menor que la 737. Quedan 499 casillas por descartar. [casillas/500]
+   La línea 0x12fc0 no estaba en la caché y llega de la memoria. [memoria/linea-12fc0]
+2. Mira la casilla 750
+   En la casilla 750 está la 751, que no es menor que la 737. Quedan 249 casillas por descartar. [casillas/750]
+   La línea 0x13780 no estaba en la caché y llega de la memoria. [memoria/linea-13780]
+3. Mira la casilla 625
+   En la casilla 625 está la 626, que es menor que la 737. Quedan 124 casillas por descartar. [casillas/625]
+   La línea 0x133c0 no estaba en la caché y llega de la memoria. [memoria/linea-133c0]
+4. Mira la casilla 688
+   En la casilla 688 está la 689, que es menor que la 737. Quedan 61 casillas por descartar. [casillas/688]
+   La línea 0x135c0 no estaba en la caché y llega de la memoria. [memoria/linea-135c0]
+5. Mira la casilla 719
+   En la casilla 719 está la 720, que es menor que la 737. Quedan 30 casillas por descartar. [casillas/719]
+   La línea 0x13680 no estaba en la caché y llega de la memoria. [memoria/linea-13680]
+6. Mira la casilla 735
+   En la casilla 735 está la 736, que es menor que la 737. Quedan 14 casillas por descartar. [casillas/735]
+   La línea 0x13700 no estaba en la caché y llega de la memoria. [memoria/linea-13700]
+7. Mira la casilla 743
+   En la casilla 743 está la 744, que no es menor que la 737. Quedan 7 casillas por descartar. [casillas/743]
+   La línea 0x13740 no estaba en la caché y llega de la memoria. [memoria/linea-13740]
+8. Mira la casilla 739
+   En la casilla 739 está la 740, que no es menor que la 737. Quedan 3 casillas por descartar. [casillas/739]
+9. Mira la casilla 737
+   En la casilla 737 está la 738, que no es menor que la 737. Queda 1 casilla por descartar. [casillas/737]
+10. Mira la casilla 736
+   En la casilla 736 está la 737, que no es menor que la 737. No queda ninguna por descartar. [casillas/736]
+11. Comprueba si es la que busca
+   De las que no son menores que la 737, la primera es ella misma. [casillas/736]
+   La clave 737 está. Ha costado 11 comparaciones, 0 saltos de puntero y 7 líneas, con 7 fallos de caché. [operacion]
+Al final: 7 líneas traídas.
+
+¿Con cuántas de las mil claves hay que comparar en el árbol para dar con una?
+(x) Con menos de veinte
+( ) Con unas cien
+( ) Con la mitad, más o menos
+El árbol hace 12 comparaciones y el array, 11. En el array cada una descarta la mitad de lo que queda, y con un millón de claves bastarían veinte para dejar una sola. Lo que cambia es lo que cuesta llegar a cada clave: el árbol toca 14 líneas y el array, 7, porque las últimas casillas que mira están juntas.
+
+# girar: Claves que llegan en orden
+Pon siete claves de menor a mayor. Cada una va a parar a la derecha de la anterior, y el árbol se resiste a convertirse en una lista.
+
+1. Poner la clave 12: ve que no hay ninguna que sirva
+   Toca poner la clave 12. [operacion]
+   No hay ninguna clave.
+2. Pide un nodo y lo pone de raíz
+   El asignador le da los 40 bytes de 0x10010. La 12 es la primera, y su nodo es la raíz. [nodos/10010 clave-12]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+3. Pinta la raíz de negro
+   La raíz siempre es negra. Con un solo nodo no hay nada más que arreglar. [nodos/10010]
+   La clave 12 ya está dentro. Ha costado 0 comparaciones, 0 saltos de puntero y 1 línea, con 1 fallo de caché. [operacion]
+4. Poner la clave 19: compara con la 12
+   Toca poner la clave 19. [operacion]
+   La 12 es menor que la 19: sigue por la derecha, donde ya no hay nadie. [nodos/10010]
+5. Ve que no hay ninguna que sirva
+   Todas son menores que la 19: no está.
+6. Pide un nodo y lo cuelga de la 12
+   El asignador le da los 40 bytes de 0x10040. La 19 cuelga a la derecha de la 12. Entra roja para no añadir un negro solo a su camino. [nodos/10040 clave-19 nodos/10010]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+7. Mira el color de la 12
+   La 12 es negra, así que no hay dos rojas seguidas. El árbol cumple las reglas. [nodos/10040 nodos/10010]
+   La clave 19 ya está dentro. Ha costado 1 comparación, 0 saltos de puntero y 2 líneas, con 1 fallo de caché. [operacion]
+8. Poner la clave 25: compara con la 12
+   Toca poner la clave 25. [operacion]
+   La 12 es menor que la 25: sigue por la derecha, hasta 0x10040. [nodos/10010]
+9. Compara con la 19
+   La 19 es menor que la 25: sigue por la derecha, donde ya no hay nadie. [nodos/10040]
+10. Ve que no hay ninguna que sirva
+   Todas son menores que la 25: no está.
+11. Pide un nodo y lo cuelga de la 19
+   El asignador le da los 40 bytes de 0x10070. La 25 cuelga a la derecha de la 19. Entra roja para no añadir un negro solo a su camino. [nodos/10070 clave-25 nodos/10040]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+12. Gira: baja la 12 y sube la 19
+   La 19 sube al sitio de la 12, que pasa a ser su hija izquierda. La 19 queda negra y la 12, roja. Con esto el árbol vuelve a cumplir las reglas. [nodos/10040 nodos/10010]
+   La clave 25 ya está dentro. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas, con 1 fallo de caché. [operacion]
+13. Poner la clave 31: compara con la 19
+   Toca poner la clave 31. [operacion]
+   La 19 es menor que la 31: sigue por la derecha, hasta 0x10070. [nodos/10040]
+14. Compara con la 25
+   La 25 es menor que la 31: sigue por la derecha, donde ya no hay nadie. [nodos/10070]
+15. Ve que no hay ninguna que sirva
+   Todas son menores que la 31: no está.
+16. Pide un nodo y lo cuelga de la 25
+   El asignador le da los 40 bytes de 0x100a0. La 31 cuelga a la derecha de la 25. Entra roja para no añadir un negro solo a su camino. [nodos/100a0 clave-31 nodos/10070]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+17. Cambia de color a la 19 y a sus dos hijas
+   La 31 y la 25 son rojas y están seguidas. Como la hermana de la 25, la 12, también es roja, las dos pasan a negro y la 19, a rojo. Cada camino tiene los mismos negros que antes. Falta mirar qué hay encima de la 19. [nodos/100a0 nodos/10070 nodos/10010 nodos/10040]
+18. Pinta la raíz de negro
+   La 19 es la raíz y vuelve a negro. Todos los caminos pasan por ella: ganan un negro a la vez y siguen iguales. [nodos/10040]
+   La clave 31 ya está dentro. Ha costado 2 comparaciones, 2 saltos de puntero y 4 líneas, con 1 fallo de caché. [operacion]
+19. Poner la clave 44: compara con la 19
+   Toca poner la clave 44. [operacion]
+   La 19 es menor que la 44: sigue por la derecha, hasta 0x10070. [nodos/10040]
+20. Compara con la 25
+   La 25 es menor que la 44: sigue por la derecha, hasta 0x100a0. [nodos/10070]
+21. Compara con la 31
+   La 31 es menor que la 44: sigue por la derecha, donde ya no hay nadie. [nodos/100a0]
+22. Ve que no hay ninguna que sirva
+   Todas son menores que la 44: no está.
+23. Pide un nodo y lo cuelga de la 31
+   El asignador le da los 40 bytes de 0x100d0. La 44 cuelga a la derecha de la 31. Entra roja para no añadir un negro solo a su camino. [nodos/100d0 clave-44 nodos/100a0]
+24. Gira: baja la 25 y sube la 31
+   La 31 sube al sitio de la 25, que pasa a ser su hija izquierda. La 31 queda negra y la 25, roja. Con esto el árbol vuelve a cumplir las reglas. [nodos/100a0 nodos/10070]
+   La clave 44 ya está dentro. Ha costado 3 comparaciones, 2 saltos de puntero y 3 líneas que ya estaban en la caché. [operacion]
+25. Poner la clave 58: compara con la 19
+   Toca poner la clave 58. [operacion]
+   La 19 es menor que la 58: sigue por la derecha, hasta 0x100a0. [nodos/10040]
+26. Compara con la 31
+   La 31 es menor que la 58: sigue por la derecha, hasta 0x100d0. [nodos/100a0]
+27. Compara con la 44
+   La 44 es menor que la 58: sigue por la derecha, donde ya no hay nadie. [nodos/100d0]
+28. Ve que no hay ninguna que sirva
+   Todas son menores que la 58: no está.
+29. Pide un nodo y lo cuelga de la 44
+   El asignador le da los 40 bytes de 0x10100. La 58 cuelga a la derecha de la 44. Entra roja para no añadir un negro solo a su camino. [nodos/10100 clave-58 nodos/100d0]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+30. Cambia de color a la 31 y a sus dos hijas
+   La 58 y la 44 son rojas y están seguidas. Como la hermana de la 44, la 25, también es roja, las dos pasan a negro y la 31, a rojo. Cada camino tiene los mismos negros que antes. Falta mirar qué hay encima de la 31. [nodos/10100 nodos/100d0 nodos/10070 nodos/100a0]
+31. Mira el color de la 19
+   La 19 es negra, así que no hay dos rojas seguidas. El árbol cumple las reglas. [nodos/100a0 nodos/10040]
+   La clave 58 ya está dentro. Ha costado 3 comparaciones, 3 saltos de puntero y 4 líneas, con 1 fallo de caché. [operacion]
+32. Poner la clave 63: compara con la 19
+   Toca poner la clave 63. [operacion]
+   La 19 es menor que la 63: sigue por la derecha, hasta 0x100a0. [nodos/10040]
+33. Compara con la 31
+   La 31 es menor que la 63: sigue por la derecha, hasta 0x100d0. [nodos/100a0]
+34. Compara con la 44
+   La 44 es menor que la 63: sigue por la derecha, hasta 0x10100. [nodos/100d0]
+35. Compara con la 58
+   La 58 es menor que la 63: sigue por la derecha, donde ya no hay nadie. [nodos/10100]
+36. Ve que no hay ninguna que sirva
+   Todas son menores que la 63: no está.
+37. Pide un nodo y lo cuelga de la 58
+   El asignador le da los 40 bytes de 0x10130. La 63 cuelga a la derecha de la 58. Entra roja para no añadir un negro solo a su camino. [nodos/10130 clave-63 nodos/10100]
+   La línea 0x10140 no estaba en la caché y llega de la memoria. [memoria/linea-10140]
+38. Gira: baja la 44 y sube la 58
+   La 58 sube al sitio de la 44, que pasa a ser su hija izquierda. La 58 queda negra y la 44, roja. Con esto el árbol vuelve a cumplir las reglas. [nodos/10100 nodos/100d0]
+   La clave 63 ya está dentro. Ha costado 4 comparaciones, 3 saltos de puntero y 5 líneas, con 1 fallo de caché. [operacion]
+Al final: 6 líneas traídas.
+
+¿Cuántos pisos tiene el árbol cuando están las siete?
+( ) Tres
+(x) Cuatro
+( ) Siete: una detrás de otra
+Tiene 4. Sin girar serían 7, y buscar la 63 obligaría a pasar por todas. Con siete claves cabrían en tres pisos, pero el rojinegro no busca el árbol más bajo posible: le basta con que ningún camino mida más del doble que otro, y así arregla menos cosas cada vez.
+
+# partir-un-nodo: Un nodo lleno
+La 79 tiene que ir a una hoja en la que no cabe, y el nodo de encima también está lleno. Sigue a la clave de en medio de cada uno.
+
+1. Poner la clave 79: mira las claves del nodo de 0x100040
+   Toca poner la clave 79. [operacion]
+   En el nodo de 0x100040 mira la 22, la 35 y la 48. Todas son menores: sigue por el último hijo, en 0x100100. [nodos/100040]
+   La línea 0x100040 no estaba en la caché y llega de la memoria. [memoria/linea-100040]
+2. Mira las claves del nodo de 0x100100
+   En el nodo de 0x100100 mira la 56, la 60 y la 73. No hay ninguna mayor y es una hoja: la 79 no está. [nodos/100100]
+   La línea 0x100100 no estaba en la caché y llega de la memoria. [memoria/linea-100100]
+3. Pone una raíz nueva encima
+   El nodo lleno es la raíz y no tiene padre al que subir una clave. Le pone uno encima, vacío. El árbol crece por arriba, y todas las hojas bajan un piso a la vez. [nodos/100140 arbol]
+   La línea 0x100140 no estaba en la caché y llega de la memoria. [memoria/linea-100140]
+4. Parte en dos el nodo de 0x100040
+   El nodo de 0x100040 está lleno. Otro nuevo, en 0x100180, se queda con la 48. La de en medio, la 35, sube al padre para separarlos. [nodos/100040 nodos/100180 nodos/100140]
+   La línea 0x100180 no estaba en la caché y llega de la memoria. [memoria/linea-100180]
+5. Parte en dos el nodo de 0x100100
+   El nodo de 0x100100 está lleno. Otro nuevo, en 0x1001c0, se queda con la 73. La de en medio, la 60, sube al padre para separarlos. [nodos/100100 nodos/1001c0 nodos/100180]
+   La línea 0x1001c0 no estaba en la caché y llega de la memoria. [memoria/linea-1001c0]
+6. Guarda la 79 en el nodo de 0x1001c0
+   Guarda la 79 en el nodo de 0x1001c0. [nodos/1001c0 clave-79]
+   La clave 79 ya está dentro. Ha costado 6 comparaciones, 1 salto de puntero y 5 líneas, con 5 fallos de caché. [operacion]
+Al final: 5 líneas traídas.
+
+¿Dónde aparece el piso que le falta al árbol?
+( ) Debajo de la hoja llena
+(x) Encima de la raíz
+( ) No hace falta otro piso
+La raíz de antes está ahora en el segundo de 3 pisos. Un nodo lleno no puede colgar otro debajo, porque entonces unas hojas quedarían más lejos que otras. Se parte y manda una clave hacia arriba, y si nadie tiene sitio para ella, le hacen una raíz.
+
+# repintar-es-partir: El mismo árbol, dibujado de dos maneras
+Las mismas diez claves en un árbol rojinegro y en un B-tree de cuatro hijos. Pon la 79 en los dos y compara lo que hace cada uno cuando no le cabe.
+
+## Rojinegro
+1. Poner la clave 79: compara con la 35
+   Toca poner la clave 79. [operacion]
+   La 35 es menor que la 79: sigue por la derecha, hasta 0x10100. [nodos/100a0]
+   Las líneas 0x100c0 y 0x10080 no estaban en la caché y llegan de la memoria. [memoria/linea-100c0 memoria/linea-10080]
+2. Compara con la 48
+   La 48 es menor que la 79: sigue por la derecha, hasta 0x10160. [nodos/10100]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+3. Compara con la 60
+   La 60 es menor que la 79: sigue por la derecha, hasta 0x10190. [nodos/10160]
+   Las líneas 0x10180 y 0x10140 no estaban en la caché y llegan de la memoria. [memoria/linea-10180 memoria/linea-10140]
+4. Compara con la 73
+   La 73 es menor que la 79: sigue por la derecha, donde ya no hay nadie. [nodos/10190]
+5. Ve que no hay ninguna que sirva
+   Todas son menores que la 79: no está.
+6. Pide un nodo y lo cuelga de la 73
+   El asignador le da los 40 bytes de 0x101c0. La 79 cuelga a la derecha de la 73. Entra roja para no añadir un negro solo a su camino. [nodos/101c0 clave-79 nodos/10190]
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+7. Cambia de color a la 60 y a sus dos hijas
+   La 79 y la 73 son rojas y están seguidas. Como la hermana de la 73, la 56, también es roja, las dos pasan a negro y la 60, a rojo. Cada camino tiene los mismos negros que antes. Falta mirar qué hay encima de la 60. [nodos/101c0 nodos/10190 nodos/10130 nodos/10160]
+8. Cambia de color a la 35 y a sus dos hijas
+   La 60 y la 48 son rojas y están seguidas. Como la hermana de la 48, la 22, también es roja, las dos pasan a negro y la 35, a rojo. Cada camino tiene los mismos negros que antes. Falta mirar qué hay encima de la 35. [nodos/10160 nodos/10100 nodos/10040 nodos/100a0]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+9. Pinta la raíz de negro
+   La 35 es la raíz y vuelve a negro. Todos los caminos pasan por ella: ganan un negro a la vez y siguen iguales. [nodos/100a0]
+   La clave 79 ya está dentro. Ha costado 4 comparaciones, 5 saltos de puntero y 7 líneas, con 7 fallos de caché. [operacion]
+Al final: 7 líneas traídas.
+
+## B-tree de cuatro hijos
+1. Poner la clave 79: mira las claves del nodo de 0x100040
+   Toca poner la clave 79. [operacion]
+   En el nodo de 0x100040 mira la 22, la 35 y la 48. Todas son menores: sigue por el último hijo, en 0x100100. [nodos/100040]
+   La línea 0x100040 no estaba en la caché y llega de la memoria. [memoria/linea-100040]
+2. Mira las claves del nodo de 0x100100
+   En el nodo de 0x100100 mira la 56, la 60 y la 73. No hay ninguna mayor y es una hoja: la 79 no está. [nodos/100100]
+   La línea 0x100100 no estaba en la caché y llega de la memoria. [memoria/linea-100100]
+3. Pone una raíz nueva encima
+   El nodo lleno es la raíz y no tiene padre al que subir una clave. Le pone uno encima, vacío. El árbol crece por arriba, y todas las hojas bajan un piso a la vez. [nodos/100140 arbol]
+   La línea 0x100140 no estaba en la caché y llega de la memoria. [memoria/linea-100140]
+4. Parte en dos el nodo de 0x100040
+   El nodo de 0x100040 está lleno. Otro nuevo, en 0x100180, se queda con la 48. La de en medio, la 35, sube al padre para separarlos. [nodos/100040 nodos/100180 nodos/100140]
+   La línea 0x100180 no estaba en la caché y llega de la memoria. [memoria/linea-100180]
+5. Parte en dos el nodo de 0x100100
+   El nodo de 0x100100 está lleno. Otro nuevo, en 0x1001c0, se queda con la 73. La de en medio, la 60, sube al padre para separarlos. [nodos/100100 nodos/1001c0 nodos/100180]
+   La línea 0x1001c0 no estaba en la caché y llega de la memoria. [memoria/linea-1001c0]
+6. Guarda la 79 en el nodo de 0x1001c0
+   Guarda la 79 en el nodo de 0x1001c0. [nodos/1001c0 clave-79]
+   La clave 79 ya está dentro. Ha costado 6 comparaciones, 1 salto de puntero y 5 líneas, con 5 fallos de caché. [operacion]
+Al final: 5 líneas traídas.
+
+¿Qué le pasa en el rojinegro a la 60, la clave que el B-tree manda al nodo de encima?
+(x) Se pinta de rojo
+( ) Sube un piso con un giro
+( ) Nada, sigue como estaba
+Rojo quiere decir «voy en el mismo nodo que mi madre». Una negra con sus hijas rojas es un nodo del B-tree, y cuando la 60 se pinta de rojo se está mudando al de arriba. Cuéntalos al acabar: el árbol rojinegro tiene 8 nodos negros y el B-tree, 8 nodos.
+
+# quitar-la-raiz: Quitar la clave de arriba
+Quita en los dos árboles la clave que está en la raíz y sigue a la que ocupa su sitio. Fíjate en si se mueve la clave o el nodo.
+
+## Rojinegro
+1. Quitar la clave 13: compara con la 13
+   Toca quitar la clave 13. [operacion]
+   Aquí está la 13. La búsqueda solo pregunta si es menor, así que se la apunta y sigue por la izquierda, hasta 0x10280. [nodos/10100]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+2. Compara con la 6
+   La 6 es menor que la 13: sigue por la derecha, hasta 0x10130. [nodos/10280]
+   La línea 0x10280 no estaba en la caché y llega de la memoria. [memoria/linea-10280]
+3. Compara con la 9
+   La 9 es menor que la 13: sigue por la derecha, hasta 0x10010. [nodos/10130]
+   La línea 0x10140 no estaba en la caché y llega de la memoria. [memoria/linea-10140]
+4. Compara con la 11
+   La 11 es menor que la 13: sigue por la derecha, hasta 0x10250. [nodos/10010]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+5. Compara con la 12
+   La 12 es menor que la 13: sigue por la derecha, donde ya no hay nadie. [nodos/10250]
+   La línea 0x10240 no estaba en la caché y llega de la memoria. [memoria/linea-10240]
+6. Comprueba si es la que busca
+   De las que no son menores que la 13, la primera es ella misma. [nodos/10100]
+7. Busca la que va después de la 13
+   La 13 tiene dos hijas. Su sitio será para la siguiente en orden: la de más a la izquierda de las que tiene a la derecha, la 14. [nodos/10100 nodos/102b0]
+   Las líneas 0x10040, 0x10080 y 0x102c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10040 memoria/linea-10080 memoria/linea-102c0]
+8. Saca el nodo de la 13
+   La 14 toma el sitio, las hijas y el color de la 13. Lo que cambia son los punteros: ninguna clave se ha mudado de nodo. El asignador recupera el nodo. Por donde ha salido un nodo hay ahora un negro menos. [nodos/102b0 arbol]
+   La línea 0x10380 no estaba en la caché y llega de la memoria. [memoria/linea-10380]
+9. Pinta de negro la 15
+   La 15 era roja. Se pinta de negro, y ese es el negro que faltaba. [nodos/103a0]
+   La clave 13 ya no está. Ha costado 6 comparaciones, 8 saltos de puntero y 9 líneas, con 9 fallos de caché. [operacion]
+Al final: 9 líneas traídas.
+
+## B-tree
+1. Quitar la clave 7: mira las claves del nodo de 0x100080
+   Toca quitar la clave 7. [operacion]
+   En el nodo de 0x100080 mira la 7. Ahí está. [nodos/100080]
+   La línea 0x100080 no estaba en la caché y llega de la memoria. [memoria/linea-100080]
+2. Pone la 6 en el sitio de la 7
+   La 7 separa dos hijos y no puede faltar sin más. Pone en su sitio la anterior, la 6, que está en la hoja de 0x100000. Ahora hay que quitarla de allí. [nodos/100080 nodos/100000]
+   Las líneas 0x1000c0 y 0x100000 no estaban en la caché y llegan de la memoria. [memoria/linea-1000c0 memoria/linea-100000]
+3. Quita la 6 del nodo de 0x100000
+   Quita la 6 del nodo de 0x100000. Le quedan 5. [nodos/100000]
+   La clave 7 ya no está. Ha costado 2 comparaciones, 1 salto de puntero y 3 líneas, con 3 fallos de caché. [operacion]
+Al final: 3 líneas traídas.
+
+¿En qué árbol hay claves que cambian de dirección al quitar la de la raíz?
+( ) En los dos
+( ) Solo en el rojinegro
+(x) Solo en el B-tree
+( ) En ninguno
+En el rojinegro no cambia ninguna y en el B-tree, 1. El rojinegro mueve punteros: el nodo que ocupa el hueco es el mismo, colgado de otro sitio. En el B-tree las claves viven dentro de los nodos y son ellas las que se copian. Por eso `std::set` puede prometer que al borrar un elemento los punteros a los demás siguen valiendo, y un B-tree no.
+
+# pedir-prestado: Un nodo que se queda corto
+En estos árboles ninguna hoja puede tener menos de tres claves. Quita la 17 en los dos y mira de dónde sale la que falta.
+
+## A la hoja de al lado le sobra una
+1. Quitar la clave 17: mira las claves del nodo de 0x100080
+   Toca quitar la clave 17. [operacion]
+   En el nodo de 0x100080 mira la 24. La 24 ya es mayor: sigue por el hijo que tiene delante, en 0x100000. [nodos/100080]
+   Las líneas 0x100080 y 0x1000c0 no estaban en la caché y llegan de la memoria. [memoria/linea-100080 memoria/linea-1000c0]
+2. Mira las claves del nodo de 0x100000
+   En el nodo de 0x100000 mira la 6, la 11 y la 17. Ahí está. [nodos/100000]
+   La línea 0x100000 no estaba en la caché y llega de la memoria. [memoria/linea-100000]
+3. Quita la 17 del nodo de 0x100000
+   Quita la 17 del nodo de 0x100000. Le quedan 2, menos de las que debe tener. [nodos/100000]
+4. Pide una clave al nodo de 0x100100
+   Al nodo de 0x100100 le sobran claves. No puede pasarle una directamente, porque quedaría fuera de orden: la 30 sube al padre y la 24, que estaba allí, baja al nodo de 0x100000. [nodos/100100 nodos/100000 nodos/100080]
+   La línea 0x100100 no estaba en la caché y llega de la memoria. [memoria/linea-100100]
+   La clave 17 ya no está. Ha costado 6 comparaciones, 2 saltos de puntero y 4 líneas, con 4 fallos de caché. [operacion]
+Al final: 4 líneas traídas.
+
+## No le sobra ninguna
+1. Quitar la clave 17: mira las claves del nodo de 0x100080
+   Toca quitar la clave 17. [operacion]
+   En el nodo de 0x100080 mira la 24. La 24 ya es mayor: sigue por el hijo que tiene delante, en 0x100000. [nodos/100080]
+   Las líneas 0x100080 y 0x1000c0 no estaban en la caché y llegan de la memoria. [memoria/linea-100080 memoria/linea-1000c0]
+2. Mira las claves del nodo de 0x100000
+   En el nodo de 0x100000 mira la 6, la 11 y la 17. Ahí está. [nodos/100000]
+   La línea 0x100000 no estaba en la caché y llega de la memoria. [memoria/linea-100000]
+3. Quita la 17 del nodo de 0x100000
+   Quita la 17 del nodo de 0x100000. Le quedan 2, menos de las que debe tener. [nodos/100000]
+4. Junta el nodo de 0x100000 con el de 0x100100
+   A ningún hermano le sobran. Junta en 0x100000 las claves de los dos nodos y la 24, que los separaba en el padre. El de 0x100100 queda libre. [nodos/100000 nodos/100080]
+   La línea 0x100100 no estaba en la caché y llega de la memoria. [memoria/linea-100100]
+5. Quita la raíz, que se ha quedado sin claves
+   La raíz no separa nada: su único hijo, el de 0x100000, ocupa su lugar. El árbol pierde un piso por arriba. [arbol]
+   La clave 17 ya no está. Ha costado 6 comparaciones, 2 saltos de puntero y 4 líneas, con 4 fallos de caché. [operacion]
+Al final: 7 líneas traídas.
+
+¿Qué clave entra en la hoja de la 17 en los dos árboles?
+( ) La 30, la primera de la hoja de al lado
+(x) La 24, que las separa en la raíz
+( ) Ninguna: cada árbol lo arregla con una distinta
+Baja la 24, la única que cabe entre las dos hojas sin desordenar nada. Cuando a la de al lado le sobra una, la 30 sube a la raíz y ocupa su sitio. Cuando no le sobra, las dos hojas se juntan con ella dentro y la raíz se queda sin nada que separar: el árbol acaba con 1 piso.
+
+# lo-mismo-con-menos-saltos: Varias claves en cada nodo
+Busca las mismas cuatro claves entre quinientas. Los nodos del B-tree tienen hasta siete claves, y los del rojinegro, una.
+
+## Rojinegro
+1. Buscar la clave 61: compara con la 252
+   Toca buscar la clave 61. [operacion]
+   La 252 es mayor que la 61: sigue por la izquierda, hasta 0x107c0. [nodos/100d0]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+2. Compara con la 115
+   La 115 es mayor que la 61: sigue por la izquierda, hasta 0x103a0. [nodos/107c0]
+   La línea 0x107c0 no estaba en la caché y llega de la memoria. [memoria/linea-107c0]
+3. Compara con la 62
+   La 62 es mayor que la 61: sigue por la izquierda, hasta 0x105b0. [nodos/103a0]
+   Las líneas 0x103c0 y 0x10380 no estaban en la caché y llegan de la memoria. [memoria/linea-103c0 memoria/linea-10380]
+4. Compara con la 33
+   La 33 es menor que la 61: sigue por la derecha, hasta 0x103d0. [nodos/105b0]
+   La línea 0x105c0 no estaba en la caché y llega de la memoria. [memoria/linea-105c0]
+5. Compara con la 50
+   La 50 es menor que la 61: sigue por la derecha, hasta 0x10d60. [nodos/103d0]
+6. Compara con la 57
+   La 57 es menor que la 61: sigue por la derecha, hasta 0x12230. [nodos/10d60]
+   Las líneas 0x10d80 y 0x10d40 no estaban en la caché y llegan de la memoria. [memoria/linea-10d80 memoria/linea-10d40]
+7. Compara con la 59
+   La 59 es menor que la 61: sigue por la derecha, hasta 0x12920. [nodos/12230]
+   La línea 0x12240 no estaba en la caché y llega de la memoria. [memoria/linea-12240]
+8. Compara con la 61
+   Aquí está la 61. La búsqueda solo pregunta si es menor, así que se la apunta y sigue por la izquierda, hasta 0x13bb0. [nodos/12920]
+   Las líneas 0x12940 y 0x12900 no estaban en la caché y llegan de la memoria. [memoria/linea-12940 memoria/linea-12900]
+9. Compara con la 60
+   La 60 es menor que la 61: sigue por la derecha, donde ya no hay nadie. [nodos/13bb0]
+   La línea 0x13bc0 no estaba en la caché y llega de la memoria. [memoria/linea-13bc0]
+10. Comprueba si es la que busca
+   De las que no son menores que la 61, la primera es ella misma. [nodos/12920]
+   La clave 61 está. Ha costado 10 comparaciones, 8 saltos de puntero y 11 líneas, con 11 fallos de caché. [operacion]
+11. Buscar la clave 187: compara con la 252
+   Toca buscar la clave 187. [operacion]
+   La 252 es mayor que la 187: sigue por la izquierda, hasta 0x107c0. [nodos/100d0]
+12. Compara con la 115
+   La 115 es menor que la 187: sigue por la derecha, hasta 0x10100. [nodos/107c0]
+13. Compara con la 163
+   La 163 es menor que la 187: sigue por la derecha, hasta 0x101c0. [nodos/10100]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+14. Compara con la 219
+   La 219 es mayor que la 187: sigue por la izquierda, hasta 0x106d0. [nodos/101c0]
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+15. Compara con la 194
+   La 194 es mayor que la 187: sigue por la izquierda, hasta 0x10d00. [nodos/106d0]
+   La línea 0x106c0 no estaba en la caché y llega de la memoria. [memoria/linea-106c0]
+16. Compara con la 174
+   La 174 es menor que la 187: sigue por la derecha, hasta 0x12290. [nodos/10d00]
+   La línea 0x10d00 no estaba en la caché y llega de la memoria. [memoria/linea-10d00]
+17. Compara con la 186
+   La 186 es menor que la 187: sigue por la derecha, hasta 0x130d0. [nodos/12290]
+   La línea 0x12280 no estaba en la caché y llega de la memoria. [memoria/linea-12280]
+18. Compara con la 189
+   La 189 es mayor que la 187: sigue por la izquierda, hasta 0x13070. [nodos/130d0]
+   La línea 0x130c0 no estaba en la caché y llega de la memoria. [memoria/linea-130c0]
+19. Compara con la 187
+   Aquí está la 187. La búsqueda solo pregunta si es menor, así que se la apunta y sigue por la izquierda, donde ya no hay nadie. [nodos/13070]
+   La línea 0x13080 no estaba en la caché y llega de la memoria. [memoria/linea-13080]
+20. Comprueba si es la que busca
+   De las que no son menores que la 187, la primera es ella misma. [nodos/13070]
+   La clave 187 está. Ha costado 10 comparaciones, 8 saltos de puntero y 9 líneas, con 7 fallos de caché. [operacion]
+21. Buscar la clave 302: compara con la 252
+   Toca buscar la clave 302. [operacion]
+   La 252 es menor que la 302: sigue por la derecha, hasta 0x10070. [nodos/100d0]
+22. Compara con la 366
+   La 366 es mayor que la 302: sigue por la izquierda, hasta 0x10280. [nodos/10070]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+23. Compara con la 304
+   La 304 es mayor que la 302: sigue por la izquierda, hasta 0x10af0. [nodos/10280]
+   La línea 0x10280 no estaba en la caché y llega de la memoria. [memoria/linea-10280]
+24. Compara con la 276
+   La 276 es menor que la 302: sigue por la derecha, hasta 0x104c0. [nodos/10af0]
+   La línea 0x10b00 no estaba en la caché y llega de la memoria. [memoria/linea-10b00]
+25. Compara con la 296
+   La 296 es menor que la 302: sigue por la derecha, hasta 0x11900. [nodos/104c0]
+   La línea 0x104c0 no estaba en la caché y llega de la memoria. [memoria/linea-104c0]
+26. Compara con la 301
+   La 301 es menor que la 302: sigue por la derecha, hasta 0x11c00. [nodos/11900]
+   La línea 0x11900 no estaba en la caché y llega de la memoria. [memoria/linea-11900]
+27. Compara con la 302
+   Aquí está la 302. La búsqueda solo pregunta si es menor, así que se la apunta y sigue por la izquierda, donde ya no hay nadie. [nodos/11c00]
+   La línea 0x11c00 no estaba en la caché y llega de la memoria. [memoria/linea-11c00]
+28. Comprueba si es la que busca
+   De las que no son menores que la 302, la primera es ella misma. [nodos/11c00]
+   La clave 302 está. Ha costado 8 comparaciones, 6 saltos de puntero y 7 líneas, con 6 fallos de caché. [operacion]
+29. Buscar la clave 445: compara con la 252
+   Toca buscar la clave 445. [operacion]
+   La 252 es menor que la 445: sigue por la derecha, hasta 0x10070. [nodos/100d0]
+30. Compara con la 366
+   La 366 es menor que la 445: sigue por la derecha, hasta 0x10040. [nodos/10070]
+31. Compara con la 431
+   La 431 es menor que la 445: sigue por la derecha, hasta 0x10ac0. [nodos/10040]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+32. Compara con la 461
+   La 461 es mayor que la 445: sigue por la izquierda, hasta 0x10550. [nodos/10ac0]
+   La línea 0x10ac0 no estaba en la caché y llega de la memoria. [memoria/linea-10ac0]
+33. Compara con la 441
+   La 441 es menor que la 445: sigue por la derecha, hasta 0x107f0. [nodos/10550]
+   La línea 0x10540 no estaba en la caché y llega de la memoria. [memoria/linea-10540]
+34. Compara con la 451
+   La 451 es mayor que la 445: sigue por la izquierda, hasta 0x13310. [nodos/107f0]
+   La línea 0x10800 no estaba en la caché y llega de la memoria. [memoria/linea-10800]
+35. Compara con la 445
+   Aquí está la 445. La búsqueda solo pregunta si es menor, así que se la apunta y sigue por la izquierda, hasta 0x112a0. [nodos/13310]
+   La línea 0x13300 no estaba en la caché y llega de la memoria. [memoria/linea-13300]
+36. Compara con la 443
+   La 443 es menor que la 445: sigue por la derecha, hasta 0x13ca0. [nodos/112a0]
+   Las líneas 0x112c0 y 0x11280 no estaban en la caché y llegan de la memoria. [memoria/linea-112c0 memoria/linea-11280]
+37. Compara con la 444
+   La 444 es menor que la 445: sigue por la derecha, donde ya no hay nadie. [nodos/13ca0]
+   Las líneas 0x13cc0 y 0x13c80 no estaban en la caché y llegan de la memoria. [memoria/linea-13cc0 memoria/linea-13c80]
+38. Comprueba si es la que busca
+   De las que no son menores que la 445, la primera es ella misma. [nodos/13310]
+   La clave 445 está. Ha costado 10 comparaciones, 8 saltos de puntero y 11 líneas, con 9 fallos de caché. [operacion]
+Al final: 33 líneas traídas.
+
+## B-tree de ocho hijos
+1. Buscar la clave 61: mira las claves del nodo de 0x101e80
+   Toca buscar la clave 61. [operacion]
+   En el nodo de 0x101e80 mira la 259. La 259 ya es mayor: sigue por el hijo que tiene delante, en 0x100480. [nodos/101e80]
+   Las líneas 0x101e80 y 0x101ec0 no estaban en la caché y llegan de la memoria. [memoria/linea-101e80 memoria/linea-101ec0]
+2. Mira las claves del nodo de 0x100480
+   En el nodo de 0x100480 mira la 24, la 50 y la 96. La 96 ya es mayor: sigue por el hijo que tiene delante, en 0x101680. [nodos/100480]
+   Las líneas 0x100480 y 0x1004c0 no estaban en la caché y llegan de la memoria. [memoria/linea-100480 memoria/linea-1004c0]
+3. Mira las claves del nodo de 0x101680
+   En el nodo de 0x101680 mira la 58 y la 65. La 65 ya es mayor: sigue por el hijo que tiene delante, en 0x102200. [nodos/101680]
+   Las líneas 0x101680 y 0x1016c0 no estaban en la caché y llegan de la memoria. [memoria/linea-101680 memoria/linea-1016c0]
+4. Mira las claves del nodo de 0x102200
+   En el nodo de 0x102200 mira la 59, la 60 y la 61. Ahí está. [nodos/102200]
+   La línea 0x102200 no estaba en la caché y llega de la memoria. [memoria/linea-102200]
+   La clave 61 está. Ha costado 13 comparaciones, 3 saltos de puntero y 7 líneas, con 7 fallos de caché. [operacion]
+5. Buscar la clave 187: mira las claves del nodo de 0x101e80
+   Toca buscar la clave 187. [operacion]
+   En el nodo de 0x101e80 mira la 259. La 259 ya es mayor: sigue por el hijo que tiene delante, en 0x100480. [nodos/101e80]
+6. Mira las claves del nodo de 0x100480
+   En el nodo de 0x100480 mira la 24, la 50, la 96, la 141, la 163 y la 193. La 193 ya es mayor: sigue por el hijo que tiene delante, en 0x101280. [nodos/100480]
+7. Mira las claves del nodo de 0x101280
+   En el nodo de 0x101280 mira la 170, la 174, la 179, la 184 y la 188. La 188 ya es mayor: sigue por el hijo que tiene delante, en 0x102000. [nodos/101280]
+   Las líneas 0x101280 y 0x1012c0 no estaban en la caché y llegan de la memoria. [memoria/linea-101280 memoria/linea-1012c0]
+8. Mira las claves del nodo de 0x102000
+   En el nodo de 0x102000 mira la 185, la 186 y la 187. Ahí está. [nodos/102000]
+   La línea 0x102000 no estaba en la caché y llega de la memoria. [memoria/linea-102000]
+   La clave 187 está. Ha costado 19 comparaciones, 3 saltos de puntero y 7 líneas, con 3 fallos de caché. [operacion]
+9. Buscar la clave 302: mira las claves del nodo de 0x101e80
+   Toca buscar la clave 302. [operacion]
+   En el nodo de 0x101e80 mira la 259. Es menor: sigue por el último hijo, en 0x101f00. [nodos/101e80]
+10. Mira las claves del nodo de 0x101f00
+   En el nodo de 0x101f00 mira la 290 y la 322. La 322 ya es mayor: sigue por el hijo que tiene delante, en 0x103200. [nodos/101f00]
+   Las líneas 0x101f00 y 0x101f40 no estaban en la caché y llegan de la memoria. [memoria/linea-101f00 memoria/linea-101f40]
+11. Mira las claves del nodo de 0x103200
+   En el nodo de 0x103200 mira la 295, la 300 y la 308. La 308 ya es mayor: sigue por el hijo que tiene delante, en 0x100f00. [nodos/103200]
+   Las líneas 0x103200 y 0x103240 no estaban en la caché y llegan de la memoria. [memoria/linea-103200 memoria/linea-103240]
+12. Mira las claves del nodo de 0x100f00
+   En el nodo de 0x100f00 mira la 301 y la 302. Ahí está. [nodos/100f00]
+   La línea 0x100f00 no estaba en la caché y llega de la memoria. [memoria/linea-100f00]
+   La clave 302 está. Ha costado 11 comparaciones, 3 saltos de puntero y 7 líneas, con 5 fallos de caché. [operacion]
+13. Buscar la clave 445: mira las claves del nodo de 0x101e80
+   Toca buscar la clave 445. [operacion]
+   En el nodo de 0x101e80 mira la 259. Es menor: sigue por el último hijo, en 0x101f00. [nodos/101e80]
+14. Mira las claves del nodo de 0x101f00
+   En el nodo de 0x101f00 mira la 290, la 322, la 356, la 385, la 418 y la 457. La 457 ya es mayor: sigue por el hijo que tiene delante, en 0x102680. [nodos/101f00]
+15. Mira las claves del nodo de 0x102680
+   En el nodo de 0x102680 mira la 425, la 431, la 436, la 440 y la 448. La 448 ya es mayor: sigue por el hijo que tiene delante, en 0x100280. [nodos/102680]
+   Las líneas 0x102680 y 0x1026c0 no estaban en la caché y llegan de la memoria. [memoria/linea-102680 memoria/linea-1026c0]
+16. Mira las claves del nodo de 0x100280
+   En el nodo de 0x100280 mira la 441, la 442, la 443, la 444 y la 445. Ahí está. [nodos/100280]
+   La línea 0x100280 no estaba en la caché y llega de la memoria. [memoria/linea-100280]
+   La clave 445 está. Ha costado 20 comparaciones, 3 saltos de puntero y 7 líneas, con 3 fallos de caché. [operacion]
+Al final: 18 líneas traídas.
+
+¿Qué ahorra el B-tree?
+( ) Comparaciones
+(x) Saltos de puntero
+( ) Las dos cosas
+( ) Ninguna de las dos
+En las cuatro búsquedas el B-tree hace 63 comparaciones frente a 38, y 12 saltos frente a 30. Toca 28 líneas y el rojinegro, 38. Las claves de un nodo están juntas y se comparan sin esperar a nadie. Cada salto, en cambio, obliga a esperar a que llegue el nodo para saber cuál es el siguiente.
+
+# arbol-b-frente-a-binario: El tamaño del nodo
+Las mismas búsquedas en dos B-tree. En uno el nodo mide una línea de caché y en el otro, ocho.
+
+## Nodos de 64 bytes
+1. Buscar la clave 61: mira las claves del nodo de 0x102fc0
+   Toca buscar la clave 61. [operacion]
+   En el nodo de 0x102fc0 mira la 252. La 252 ya es mayor: sigue por el hijo que tiene delante, en 0x100ec0. [nodos/102fc0]
+   La línea 0x102fc0 no estaba en la caché y llega de la memoria. [memoria/linea-102fc0]
+2. Mira las claves del nodo de 0x100ec0
+   En el nodo de 0x100ec0 mira la 115. La 115 ya es mayor: sigue por el hijo que tiene delante, en 0x100500. [nodos/100ec0]
+   La línea 0x100ec0 no estaba en la caché y llega de la memoria. [memoria/linea-100ec0]
+3. Mira las claves del nodo de 0x100500
+   En el nodo de 0x100500 mira la 33 y la 62. La 62 ya es mayor: sigue por el hijo que tiene delante, en 0x1024c0. [nodos/100500]
+   La línea 0x100500 no estaba en la caché y llega de la memoria. [memoria/linea-100500]
+4. Mira las claves del nodo de 0x1024c0
+   En el nodo de 0x1024c0 mira la 41 y la 50. Todas son menores: sigue por el último hijo, en 0x101980. [nodos/1024c0]
+   La línea 0x1024c0 no estaba en la caché y llega de la memoria. [memoria/linea-1024c0]
+5. Mira las claves del nodo de 0x101980
+   En el nodo de 0x101980 mira la 54, la 57 y la 59. Todas son menores: sigue por el último hijo, en 0x102900. [nodos/101980]
+   La línea 0x101980 no estaba en la caché y llega de la memoria. [memoria/linea-101980]
+6. Mira las claves del nodo de 0x102900
+   En el nodo de 0x102900 mira la 60 y la 61. Ahí está. [nodos/102900]
+   La línea 0x102900 no estaba en la caché y llega de la memoria. [memoria/linea-102900]
+   La clave 61 está. Ha costado 15 comparaciones, 5 saltos de puntero y 6 líneas, con 6 fallos de caché. [operacion]
+7. Buscar la clave 187: mira las claves del nodo de 0x102fc0
+   Toca buscar la clave 187. [operacion]
+   En el nodo de 0x102fc0 mira la 252. La 252 ya es mayor: sigue por el hijo que tiene delante, en 0x100ec0. [nodos/102fc0]
+8. Mira las claves del nodo de 0x100ec0
+   En el nodo de 0x100ec0 mira la 115 y la 163. Todas son menores: sigue por el último hijo, en 0x103040. [nodos/100ec0]
+9. Mira las claves del nodo de 0x103040
+   En el nodo de 0x103040 mira la 194. La 194 ya es mayor: sigue por el hijo que tiene delante, en 0x100900. [nodos/103040]
+   La línea 0x103040 no estaba en la caché y llega de la memoria. [memoria/linea-103040]
+10. Mira las claves del nodo de 0x100900
+   En el nodo de 0x100900 mira la 174 y la 186. Todas son menores: sigue por el último hijo, en 0x1033c0. [nodos/100900]
+   La línea 0x100900 no estaba en la caché y llega de la memoria. [memoria/linea-100900]
+11. Mira las claves del nodo de 0x1033c0
+   En el nodo de 0x1033c0 mira la 189. La 189 ya es mayor: sigue por el hijo que tiene delante, en 0x102180. [nodos/1033c0]
+   La línea 0x1033c0 no estaba en la caché y llega de la memoria. [memoria/linea-1033c0]
+12. Mira las claves del nodo de 0x102180
+   En el nodo de 0x102180 mira la 187. Ahí está. [nodos/102180]
+   La línea 0x102180 no estaba en la caché y llega de la memoria. [memoria/linea-102180]
+   La clave 187 está. Ha costado 12 comparaciones, 5 saltos de puntero y 6 líneas, con 4 fallos de caché. [operacion]
+13. Buscar la clave 302: mira las claves del nodo de 0x102fc0
+   Toca buscar la clave 302. [operacion]
+   En el nodo de 0x102fc0 mira la 252. Es menor: sigue por el último hijo, en 0x103000. [nodos/102fc0]
+14. Mira las claves del nodo de 0x103000
+   En el nodo de 0x103000 mira la 366. La 366 ya es mayor: sigue por el hijo que tiene delante, en 0x100f00. [nodos/103000]
+   La línea 0x103000 no estaba en la caché y llega de la memoria. [memoria/linea-103000]
+15. Mira las claves del nodo de 0x100f00
+   En el nodo de 0x100f00 mira la 276 y la 304. La 304 ya es mayor: sigue por el hijo que tiene delante, en 0x103800. [nodos/100f00]
+   La línea 0x100f00 no estaba en la caché y llega de la memoria. [memoria/linea-100f00]
+16. Mira las claves del nodo de 0x103800
+   En el nodo de 0x103800 mira la 286 y la 296. Todas son menores: sigue por el último hijo, en 0x102300. [nodos/103800]
+   La línea 0x103800 no estaba en la caché y llega de la memoria. [memoria/linea-103800]
+17. Mira las claves del nodo de 0x102300
+   En el nodo de 0x102300 mira la 299 y la 301. Todas son menores: sigue por el último hijo, en 0x101680. [nodos/102300]
+   La línea 0x102300 no estaba en la caché y llega de la memoria. [memoria/linea-102300]
+18. Mira las claves del nodo de 0x101680
+   En el nodo de 0x101680 mira la 302. Ahí está. [nodos/101680]
+   La línea 0x101680 no estaba en la caché y llega de la memoria. [memoria/linea-101680]
+   La clave 302 está. Ha costado 12 comparaciones, 5 saltos de puntero y 6 líneas, con 5 fallos de caché. [operacion]
+19. Buscar la clave 445: mira las claves del nodo de 0x102fc0
+   Toca buscar la clave 445. [operacion]
+   En el nodo de 0x102fc0 mira la 252. Es menor: sigue por el último hijo, en 0x103000. [nodos/102fc0]
+20. Mira las claves del nodo de 0x103000
+   En el nodo de 0x103000 mira la 366 y la 431. Todas son menores: sigue por el último hijo, en 0x103b40. [nodos/103000]
+21. Mira las claves del nodo de 0x103b40
+   En el nodo de 0x103b40 mira la 461. La 461 ya es mayor: sigue por el hijo que tiene delante, en 0x101200. [nodos/103b40]
+   La línea 0x103b40 no estaba en la caché y llega de la memoria. [memoria/linea-103b40]
+22. Mira las claves del nodo de 0x101200
+   En el nodo de 0x101200 mira la 441 y la 451. La 451 ya es mayor: sigue por el hijo que tiene delante, en 0x101500. [nodos/101200]
+   La línea 0x101200 no estaba en la caché y llega de la memoria. [memoria/linea-101200]
+23. Mira las claves del nodo de 0x101500
+   En el nodo de 0x101500 mira la 443 y la 445. Ahí está. [nodos/101500]
+   La línea 0x101500 no estaba en la caché y llega de la memoria. [memoria/linea-101500]
+   La clave 445 está. Ha costado 11 comparaciones, 4 saltos de puntero y 5 líneas, con 3 fallos de caché. [operacion]
+Al final: 18 líneas traídas.
+
+## Nodos de 512 bytes
+1. Buscar la clave 61: mira las claves del nodo de 0x100200
+   Toca buscar la clave 61. [operacion]
+   En el nodo de 0x100200 mira la 25, la 48 y la 79. La 79 ya es mayor: sigue por el hijo que tiene delante, en 0x100e00. [nodos/100200]
+   Las líneas 0x100200 y 0x100300 no estaban en la caché y llegan de la memoria. [memoria/linea-100200 memoria/linea-100300]
+2. Mira las claves del nodo de 0x100e00
+   En el nodo de 0x100e00 mira la 49, la 50, la 51, la 52, la 53, la 54, la 55, la 56, la 57, la 58, la 59, la 60 y la 61. Ahí está. [nodos/100e00]
+   Las líneas 0x100e00 y 0x100e40 no estaban en la caché y llegan de la memoria. [memoria/linea-100e00 memoria/linea-100e40]
+   La clave 61 está. Ha costado 18 comparaciones, 1 salto de puntero y 4 líneas, con 4 fallos de caché. [operacion]
+3. Buscar la clave 187: mira las claves del nodo de 0x100200
+   Toca buscar la clave 187. [operacion]
+   En el nodo de 0x100200 mira la 25, la 48, la 79, la 101, la 124, la 142, la 167 y la 191. La 191 ya es mayor: sigue por el hijo que tiene delante, en 0x100c00. [nodos/100200]
+   La línea 0x100240 no estaba en la caché y llega de la memoria. [memoria/linea-100240]
+4. Mira las claves del nodo de 0x100c00
+   En el nodo de 0x100c00 mira la 168, la 169, la 170, la 171, la 172, la 173, la 174, la 175, la 176, la 177, la 178, la 179, la 180, la 181, la 182, la 183, la 184, la 185, la 186 y la 187. Ahí está. [nodos/100c00]
+   Las líneas 0x100c00, 0x100c40 y 0x100c80 no estaban en la caché y llegan de la memoria. [memoria/linea-100c00 memoria/linea-100c40 memoria/linea-100c80]
+   La clave 187 está. Ha costado 30 comparaciones, 1 salto de puntero y 6 líneas, con 4 fallos de caché. [operacion]
+5. Buscar la clave 302: mira las claves del nodo de 0x100200
+   Toca buscar la clave 302. [operacion]
+   En el nodo de 0x100200 mira la 25, la 48, la 79, la 101, la 124, la 142, la 167, la 191, la 215, la 233, la 252, la 282 y la 307. La 307 ya es mayor: sigue por el hijo que tiene delante, en 0x102000. [nodos/100200]
+   La línea 0x100340 no estaba en la caché y llega de la memoria. [memoria/linea-100340]
+6. Mira las claves del nodo de 0x102000
+   En el nodo de 0x102000 mira la 283, la 284, la 285, la 286, la 287, la 288, la 289, la 290, la 291, la 292, la 293, la 294, la 295, la 296, la 297, la 298, la 299, la 300, la 301 y la 302. Ahí está. [nodos/102000]
+   Las líneas 0x102000, 0x102040 y 0x102080 no estaban en la caché y llegan de la memoria. [memoria/linea-102000 memoria/linea-102040 memoria/linea-102080]
+   La clave 302 está. Ha costado 35 comparaciones, 1 salto de puntero y 6 líneas, con 4 fallos de caché. [operacion]
+7. Buscar la clave 445: mira las claves del nodo de 0x100200
+   Toca buscar la clave 445. [operacion]
+   En el nodo de 0x100200 mira la 25, la 48, la 79, la 101, la 124, la 142, la 167, la 191, la 215, la 233, la 252, la 282, la 307, la 325, la 341, la 370, la 386, la 404, la 421, la 440 y la 469. La 469 ya es mayor: sigue por el hijo que tiene delante, en 0x100a00. [nodos/100200]
+   Las líneas 0x100280 y 0x100380 no estaban en la caché y llegan de la memoria. [memoria/linea-100280 memoria/linea-100380]
+8. Mira las claves del nodo de 0x100a00
+   En el nodo de 0x100a00 mira la 441, la 442, la 443, la 444 y la 445. Ahí está. [nodos/100a00]
+   La línea 0x100a00 no estaba en la caché y llega de la memoria. [memoria/linea-100a00]
+   La clave 445 está. Ha costado 28 comparaciones, 1 salto de puntero y 5 líneas, con 3 fallos de caché. [operacion]
+Al final: 15 líneas traídas.
+
+¿Con qué nodo tocan menos líneas las cuatro búsquedas?
+( ) Con el de 64 bytes
+(x) Con el de 512
+( ) Con los dos igual
+Con nodos de 64 bytes tocan 23 líneas y dan 19 saltos; con los de 512, 21 y 4. Un nodo grande baja el árbol, pero recorrerlo por dentro también cuesta líneas.
+
+# recien-hecho-y-envejecido: Un árbol recién hecho y uno con historia
+Dos árboles con las mismas claves. En el segundo se han ido quitando y volviendo a poner, de una en una. Recórrelos en orden, con una caché de solo ocho líneas, y compara los fallos.
+
+## Recién hecho
+1. Recorrer todas las claves en orden: baja por la izquierda hasta la menor
+   Toca recorrer todas las claves en orden. [operacion]
+   La menor es la que está más a la izquierda: la 1, en 0x10010. [nodos/10010]
+   Las líneas 0x10140, 0x10080, 0x10040 y 0x10000 no estaban en la caché y llegan de la memoria. [memoria/linea-10140 memoria/linea-10080 memoria/linea-10040 memoria/linea-10000]
+2. Pasa a la siguiente
+   Baja al nodo de 0x10010 y lee la 1. [nodos/10010]
+3. Pasa a la siguiente
+   Sube al nodo de 0x10040 y lee la 2. [nodos/10040]
+4. Pasa a la siguiente
+   Baja al nodo de 0x10070 y lee la 3. [nodos/10070]
+5. Pasa a la siguiente
+   Sube al nodo de 0x100a0 y lee la 4. [nodos/100a0]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+6. Pasa a la siguiente
+   Baja al nodo de 0x100d0 y lee la 5. [nodos/100d0]
+   La línea 0x10100 no estaba en la caché y llega de la memoria. [memoria/linea-10100]
+7. Pasa a la siguiente
+   Sube al nodo de 0x10100 y lee la 6. [nodos/10100]
+8. Pasa a la siguiente
+   Baja al nodo de 0x10130 y lee la 7. [nodos/10130]
+9. Pasa a la siguiente
+   Sube al nodo de 0x10160 y lee la 8. [nodos/10160]
+   La línea 0x10180 no estaba en la caché y llega de la memoria. [memoria/linea-10180]
+10. Pasa a la siguiente
+   Baja al nodo de 0x10190 y lee la 9. [nodos/10190]
+   Las líneas 0x102c0, 0x10200 y 0x101c0 no estaban en la caché y llegan de la memoria. [memoria/linea-102c0 memoria/linea-10200 memoria/linea-101c0]
+11. Pasa a la siguiente
+   Sube al nodo de 0x101c0 y lee la 10. [nodos/101c0]
+12. Pasa a la siguiente
+   Baja al nodo de 0x101f0 y lee la 11. [nodos/101f0]
+13. Pasa a la siguiente
+   Sube al nodo de 0x10220 y lee la 12. [nodos/10220]
+   La línea 0x10240 no estaba en la caché y llega de la memoria. [memoria/linea-10240]
+14. Pasa a la siguiente
+   Baja al nodo de 0x10250 y lee la 13. [nodos/10250]
+   La línea 0x10280 no estaba en la caché y llega de la memoria. [memoria/linea-10280]
+15. Pasa a la siguiente
+   Sube al nodo de 0x10280 y lee la 14. [nodos/10280]
+16. Pasa a la siguiente
+   Baja al nodo de 0x102b0 y lee la 15. [nodos/102b0]
+17. Pasa a la siguiente
+   Sube al nodo de 0x102e0 y lee la 16. [nodos/102e0]
+   La línea 0x10300 no estaba en la caché y llega de la memoria. [memoria/linea-10300]
+18. Pasa a la siguiente
+   Baja al nodo de 0x10310 y lee la 17. [nodos/10310]
+   Las líneas 0x10380 y 0x10340 no estaban en la caché y llegan de la memoria. [memoria/linea-10380 memoria/linea-10340]
+19. Pasa a la siguiente
+   Sube al nodo de 0x10340 y lee la 18. [nodos/10340]
+20. Pasa a la siguiente
+   Baja al nodo de 0x10370 y lee la 19. [nodos/10370]
+21. Pasa a la siguiente
+   Sube al nodo de 0x103a0 y lee la 20. [nodos/103a0]
+   La línea 0x103c0 no estaba en la caché y llega de la memoria. [memoria/linea-103c0]
+22. Pasa a la siguiente
+   Baja al nodo de 0x103d0 y lee la 21. [nodos/103d0]
+   Las líneas 0x10440 y 0x10400 no estaban en la caché y llegan de la memoria. [memoria/linea-10440 memoria/linea-10400]
+23. Pasa a la siguiente
+   Sube al nodo de 0x10400 y lee la 22. [nodos/10400]
+24. Pasa a la siguiente
+   Baja al nodo de 0x10430 y lee la 23. [nodos/10430]
+25. Pasa a la siguiente
+   Sube al nodo de 0x10460 y lee la 24. [nodos/10460]
+   La línea 0x10480 no estaba en la caché y llega de la memoria. [memoria/linea-10480]
+26. Pasa a la siguiente
+   Baja al nodo de 0x10490 y lee la 25. [nodos/10490]
+   Las líneas 0x10500 y 0x104c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10500 memoria/linea-104c0]
+27. Pasa a la siguiente
+   Sube al nodo de 0x104c0 y lee la 26. [nodos/104c0]
+28. Pasa a la siguiente
+   Baja al nodo de 0x104f0 y lee la 27. [nodos/104f0]
+29. Pasa a la siguiente
+   Sube al nodo de 0x10520 y lee la 28. [nodos/10520]
+   La línea 0x10540 no estaba en la caché y llega de la memoria. [memoria/linea-10540]
+30. Pasa a la siguiente
+   Baja al nodo de 0x10550 y lee la 29. [nodos/10550]
+   La línea 0x10580 no estaba en la caché y llega de la memoria. [memoria/linea-10580]
+31. Pasa a la siguiente
+   Sube al nodo de 0x10580 y lee la 30. [nodos/10580]
+32. Pasa a la siguiente
+   Baja al nodo de 0x105b0 y lee la 31. [nodos/105b0]
+   La línea 0x105c0 no estaba en la caché y llega de la memoria. [memoria/linea-105c0]
+33. Pasa a la siguiente
+   Baja al nodo de 0x105e0 y lee la 32. [nodos/105e0]
+   La línea 0x10600 no estaba en la caché y llega de la memoria. [memoria/linea-10600]
+34. Ve que no hay más
+   No queda ninguna. Han salido 32 claves, de menor a mayor.
+   Las líneas 0x10380, 0x102c0 y 0x10140 no estaban en la caché y llegan de la memoria. [memoria/linea-10380 memoria/linea-102c0 memoria/linea-10140]
+   Ha pasado por 32 claves. Ha costado 0 comparaciones, 62 saltos de puntero y 25 líneas, con 28 fallos de caché. [operacion]
+Al final: 28 líneas traídas.
+
+## Envejecido
+1. Recorrer todas las claves en orden: baja por la izquierda hasta la menor
+   Toca recorrer todas las claves en orden. [operacion]
+   La menor es la que está más a la izquierda: la 1, en 0x10040. [nodos/10040]
+   Las líneas 0x101c0, 0x10280, 0x10240, 0x10100, 0x10380 y 0x10040 no estaban en la caché y llegan de la memoria. [memoria/linea-101c0 memoria/linea-10280 memoria/linea-10240 memoria/linea-10100 memoria/linea-10380 memoria/linea-10040]
+2. Pasa a la siguiente
+   Baja al nodo de 0x10040 y lee la 1. [nodos/10040]
+3. Pasa a la siguiente
+   Sube al nodo de 0x10370 y lee la 2. [nodos/10370]
+4. Pasa a la siguiente
+   Sube al nodo de 0x10100 y lee la 3. [nodos/10100]
+   La línea 0x10340 no estaba en la caché y llega de la memoria. [memoria/linea-10340]
+5. Pasa a la siguiente
+   Baja al nodo de 0x103d0 y lee la 4. [nodos/103d0]
+   Las líneas 0x10440 y 0x103c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10440 memoria/linea-103c0]
+6. Pasa a la siguiente
+   Sube al nodo de 0x10430 y lee la 5. [nodos/10430]
+7. Pasa a la siguiente
+   Sube al nodo de 0x10250 y lee la 6. [nodos/10250]
+   Las líneas 0x10400 y 0x10240 no estaban en la caché y llegan de la memoria. [memoria/linea-10400 memoria/linea-10240]
+8. Pasa a la siguiente
+   Baja al nodo de 0x100d0 y lee la 7. [nodos/100d0]
+   La línea 0x100c0 no estaba en la caché y llega de la memoria. [memoria/linea-100c0]
+9. Pasa a la siguiente
+   Baja al nodo de 0x10010 y lee la 8. [nodos/10010]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+10. Pasa a la siguiente
+   Sube al nodo de 0x103a0 y lee la 9. [nodos/103a0]
+11. Pasa a la siguiente
+   Baja al nodo de 0x10340 y lee la 10. [nodos/10340]
+   La línea 0x10340 no estaba en la caché y llega de la memoria. [memoria/linea-10340]
+12. Pasa a la siguiente
+   Baja al nodo de 0x10550 y lee la 11. [nodos/10550]
+   La línea 0x10540 no estaba en la caché y llega de la memoria. [memoria/linea-10540]
+13. Pasa a la siguiente
+   Sube al nodo de 0x10280 y lee la 12. [nodos/10280]
+   Las líneas 0x10240 y 0x10280 no estaban en la caché y llegan de la memoria. [memoria/linea-10240 memoria/linea-10280]
+14. Pasa a la siguiente
+   Baja al nodo de 0x100a0 y lee la 13. [nodos/100a0]
+   Las líneas 0x10140, 0x10080 y 0x100c0 no estaban en la caché y llegan de la memoria. [memoria/linea-10140 memoria/linea-10080 memoria/linea-100c0]
+15. Pasa a la siguiente
+   Sube al nodo de 0x10070 y lee la 14. [nodos/10070]
+16. Pasa a la siguiente
+   Baja al nodo de 0x102b0 y lee la 15. [nodos/102b0]
+   La línea 0x102c0 no estaba en la caché y llega de la memoria. [memoria/linea-102c0]
+17. Pasa a la siguiente
+   Sube al nodo de 0x10160 y lee la 16. [nodos/10160]
+   Las líneas 0x10040 y 0x10180 no estaban en la caché y llegan de la memoria. [memoria/linea-10040 memoria/linea-10180]
+18. Pasa a la siguiente
+   Baja al nodo de 0x10400 y lee la 17. [nodos/10400]
+   Las líneas 0x10200, 0x10500 y 0x10400 no estaban en la caché y llegan de la memoria. [memoria/linea-10200 memoria/linea-10500 memoria/linea-10400]
+19. Pasa a la siguiente
+   Sube al nodo de 0x104f0 y lee la 18. [nodos/104f0]
+20. Pasa a la siguiente
+   Baja al nodo de 0x10490 y lee la 19. [nodos/10490]
+   La línea 0x10480 no estaba en la caché y llega de la memoria. [memoria/linea-10480]
+21. Pasa a la siguiente
+   Sube al nodo de 0x10220 y lee la 20. [nodos/10220]
+   Las líneas 0x104c0 y 0x10240 no estaban en la caché y llegan de la memoria. [memoria/linea-104c0 memoria/linea-10240]
+22. Pasa a la siguiente
+   Baja al nodo de 0x101f0 y lee la 21. [nodos/101f0]
+23. Pasa a la siguiente
+   Baja al nodo de 0x10130 y lee la 22. [nodos/10130]
+24. Pasa a la siguiente
+   Sube al nodo de 0x101c0 y lee la 23. [nodos/101c0]
+   Las líneas 0x10100, 0x101c0 y 0x10280 no estaban en la caché y llegan de la memoria. [memoria/linea-10100 memoria/linea-101c0 memoria/linea-10280]
+25. Pasa a la siguiente
+   Baja al nodo de 0x102e0 y lee la 24. [nodos/102e0]
+   Las líneas 0x105c0, 0x10300 y 0x102c0 no estaban en la caché y llegan de la memoria. [memoria/linea-105c0 memoria/linea-10300 memoria/linea-102c0]
+26. Pasa a la siguiente
+   Sube al nodo de 0x10310 y lee la 25. [nodos/10310]
+27. Pasa a la siguiente
+   Baja al nodo de 0x10520 y lee la 26. [nodos/10520]
+   Las líneas 0x10500 y 0x10540 no estaban en la caché y llegan de la memoria. [memoria/linea-10500 memoria/linea-10540]
+28. Pasa a la siguiente
+   Sube al nodo de 0x105b0 y lee la 27. [nodos/105b0]
+29. Pasa a la siguiente
+   Baja al nodo de 0x10580 y lee la 28. [nodos/10580]
+   La línea 0x10580 no estaba en la caché y llega de la memoria. [memoria/linea-10580]
+30. Pasa a la siguiente
+   Baja al nodo de 0x10190 y lee la 29. [nodos/10190]
+   La línea 0x10180 no estaba en la caché y llega de la memoria. [memoria/linea-10180]
+31. Pasa a la siguiente
+   Sube al nodo de 0x105e0 y lee la 30. [nodos/105e0]
+   La línea 0x10600 no estaba en la caché y llega de la memoria. [memoria/linea-10600]
+32. Pasa a la siguiente
+   Baja al nodo de 0x10460 y lee la 31. [nodos/10460]
+   Las líneas 0x10440 y 0x10480 no estaban en la caché y llegan de la memoria. [memoria/linea-10440 memoria/linea-10480]
+33. Pasa a la siguiente
+   Baja al nodo de 0x104c0 y lee la 32. [nodos/104c0]
+   La línea 0x104c0 no estaba en la caché y llega de la memoria. [memoria/linea-104c0]
+34. Ve que no hay más
+   No queda ninguna. Han salido 32 claves, de menor a mayor.
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+   Ha pasado por 32 claves. Ha costado 0 comparaciones, 62 saltos de puntero y 25 líneas, con 44 fallos de caché. [operacion]
+Al final: 44 líneas traídas.
+
+¿Cuál de los dos falla más en la caché al recorrerlo de menor a mayor?
+( ) El recién hecho
+(x) El envejecido
+( ) Los dos lo mismo
+El recién hecho falla 28 veces y el envejecido, 44. Los saltos son los mismos, 62, y las líneas también, 25: solo cambia el orden en que hacen falta. Al hacerlo de una vez, el asignador dio a cada clave el sitio que seguía al de la anterior, y las que se leen seguidas son vecinas. Después cada clave fue al hueco que acababa de dejar otra. Cuando toca volver a una línea, la caché ya la ha soltado.
+
+# libre: Libre
+Elige la estructura y el tamaño del nodo, y pide las operaciones que quieras y en el orden que quieras.
+
+1. Poner la clave 16: compara con la 7
+   Toca poner la clave 16. [operacion]
+   La 7 es menor que la 16: sigue por la derecha, hasta 0x10010. [nodos/10130]
+   La línea 0x10140 no estaba en la caché y llega de la memoria. [memoria/linea-10140]
+2. Compara con la 11
+   La 11 es menor que la 16: sigue por la derecha, hasta 0x10040. [nodos/10010]
+   La línea 0x10000 no estaba en la caché y llega de la memoria. [memoria/linea-10000]
+3. Compara con la 13
+   La 13 es menor que la 16: sigue por la derecha, hasta 0x101c0. [nodos/10040]
+   La línea 0x10040 no estaba en la caché y llega de la memoria. [memoria/linea-10040]
+4. Compara con la 14
+   La 14 es menor que la 16: sigue por la derecha, hasta 0x102b0. [nodos/101c0]
+   La línea 0x101c0 no estaba en la caché y llega de la memoria. [memoria/linea-101c0]
+5. Compara con la 15
+   La 15 es menor que la 16: sigue por la derecha, donde ya no hay nadie. [nodos/102b0]
+   La línea 0x102c0 no estaba en la caché y llega de la memoria. [memoria/linea-102c0]
+6. Ve que no hay ninguna que sirva
+   Todas son menores que la 16: no está.
+7. Pide un nodo y lo cuelga de la 15
+   El asignador le da los 40 bytes de 0x102e0. La 16 cuelga a la derecha de la 15. Entra roja para no añadir un negro solo a su camino. [nodos/102e0 clave-16 nodos/102b0]
+   La línea 0x10300 no estaba en la caché y llega de la memoria. [memoria/linea-10300]
+8. Gira: baja la 14 y sube la 15
+   La 15 sube al sitio de la 14, que pasa a ser su hija izquierda. La 15 queda negra y la 14, roja. Con esto el árbol vuelve a cumplir las reglas. [nodos/102b0 nodos/101c0]
+   La línea 0x10280 no estaba en la caché y llega de la memoria. [memoria/linea-10280]
+   La clave 16 ya está dentro. Ha costado 5 comparaciones, 4 saltos de puntero y 7 líneas, con 7 fallos de caché. [operacion]
+9. Poner la clave 17: compara con la 7
+   Toca poner la clave 17. [operacion]
+   La 7 es menor que la 17: sigue por la derecha, hasta 0x10010. [nodos/10130]
+10. Compara con la 11
+   La 11 es menor que la 17: sigue por la derecha, hasta 0x10040. [nodos/10010]
+11. Compara con la 13
+   La 13 es menor que la 17: sigue por la derecha, hasta 0x102b0. [nodos/10040]
+12. Compara con la 15
+   La 15 es menor que la 17: sigue por la derecha, hasta 0x102e0. [nodos/102b0]
+13. Compara con la 16
+   La 16 es menor que la 17: sigue por la derecha, donde ya no hay nadie. [nodos/102e0]
+14. Ve que no hay ninguna que sirva
+   Todas son menores que la 17: no está.
+15. Pide un nodo y lo cuelga de la 16
+   El asignador le da los 40 bytes de 0x10310. La 17 cuelga a la derecha de la 16. Entra roja para no añadir un negro solo a su camino. [nodos/10310 clave-17 nodos/102e0]
+16. Cambia de color a la 15 y a sus dos hijas
+   La 17 y la 16 son rojas y están seguidas. Como la hermana de la 16, la 14, también es roja, las dos pasan a negro y la 15, a rojo. Cada camino tiene los mismos negros que antes. Falta mirar qué hay encima de la 15. [nodos/10310 nodos/102e0 nodos/101c0 nodos/102b0]
+17. Gira: baja la 11 y sube la 13
+   La 13 sube al sitio de la 11, que pasa a ser su hija izquierda. La 13 queda negra y la 11, roja. Con esto el árbol vuelve a cumplir las reglas. [nodos/10040 nodos/10010]
+   La clave 17 ya está dentro. Ha costado 5 comparaciones, 6 saltos de puntero y 7 líneas que ya estaban en la caché. [operacion]
+18. Quitar la clave 8: compara con la 7
+   Toca quitar la clave 8. [operacion]
+   La 7 es menor que la 8: sigue por la derecha, hasta 0x10040. [nodos/10130]
+19. Compara con la 13
+   La 13 es mayor que la 8: sigue por la izquierda, hasta 0x10010. [nodos/10040]
+20. Compara con la 11
+   La 11 es mayor que la 8: sigue por la izquierda, hasta 0x10070. [nodos/10010]
+21. Compara con la 9
+   La 9 es mayor que la 8: sigue por la izquierda, hasta 0x10280. [nodos/10070]
+   La línea 0x10080 no estaba en la caché y llega de la memoria. [memoria/linea-10080]
+22. Compara con la 8
+   Aquí está la 8. La búsqueda solo pregunta si es menor, así que se la apunta y sigue por la izquierda, donde ya no hay nadie. [nodos/10280]
+23. Comprueba si es la que busca
+   De las que no son menores que la 8, la primera es ella misma. [nodos/10280]
+24. Saca el nodo de la 8
+   La 8 no tenía hijas, y su sitio queda vacío. El asignador recupera el nodo. El color que se pierde es rojo, así que no falta ningún negro. [arbol]
+   La clave 8 ya no está. Ha costado 6 comparaciones, 4 saltos de puntero y 5 líneas, con 1 fallo de caché. [operacion]
+25. Buscar la clave 8: compara con la 7
+   Toca buscar la clave 8. [operacion]
+   La 7 es menor que la 8: sigue por la derecha, hasta 0x10040. [nodos/10130]
+26. Compara con la 13
+   La 13 es mayor que la 8: sigue por la izquierda, hasta 0x10010. [nodos/10040]
+27. Compara con la 11
+   La 11 es mayor que la 8: sigue por la izquierda, hasta 0x10070. [nodos/10010]
+28. Compara con la 9
+   La 9 es mayor que la 8: sigue por la izquierda, donde ya no hay nadie. [nodos/10070]
+29. Comprueba si es la que busca
+   De las que no son menores que la 8, la primera es la 9: no está. [nodos/10070]
+   La clave 8 no está. Ha costado 5 comparaciones, 3 saltos de puntero y 4 líneas que ya estaban en la caché. [operacion]
+30. Recorrer todas las claves en orden: baja por la izquierda hasta la menor
+   Toca recorrer todas las claves en orden. [operacion]
+   La menor es la que está más a la izquierda: la 1, en 0x10100. [nodos/10100]
+   Las líneas 0x100c0, 0x10200 y 0x10100 no estaban en la caché y llegan de la memoria. [memoria/linea-100c0 memoria/linea-10200 memoria/linea-10100]
+31. Pasa a la siguiente
+   Baja al nodo de 0x10100 y lee la 1. [nodos/10100]
+32. Pasa a la siguiente
+   Sube al nodo de 0x10220 y lee la 2. [nodos/10220]
+   La línea 0x10240 no estaba en la caché y llega de la memoria. [memoria/linea-10240]
+33. Pasa a la siguiente
+   Baja al nodo de 0x100a0 y lee la 3. [nodos/100a0]
+34. Pasa a la siguiente
+   Baja al nodo de 0x10250 y lee la 4. [nodos/10250]
+35. Pasa a la siguiente
+   Sube al nodo de 0x100d0 y lee la 5. [nodos/100d0]
+36. Pasa a la siguiente
+   Baja al nodo de 0x10190 y lee la 6. [nodos/10190]
+   La línea 0x10180 no estaba en la caché y llega de la memoria. [memoria/linea-10180]
+37. Pasa a la siguiente
+   Sube al nodo de 0x10130 y lee la 7. [nodos/10130]
+38. Pasa a la siguiente
+   Baja al nodo de 0x10070 y lee la 9. [nodos/10070]
+39. Pasa a la siguiente
+   Baja al nodo de 0x101f0 y lee la 10. [nodos/101f0]
+40. Pasa a la siguiente
+   Sube al nodo de 0x10010 y lee la 11. [nodos/10010]
+41. Pasa a la siguiente
+   Baja al nodo de 0x10160 y lee la 12. [nodos/10160]
+42. Pasa a la siguiente
+   Sube al nodo de 0x10040 y lee la 13. [nodos/10040]
+43. Pasa a la siguiente
+   Baja al nodo de 0x101c0 y lee la 14. [nodos/101c0]
+44. Pasa a la siguiente
+   Sube al nodo de 0x102b0 y lee la 15. [nodos/102b0]
+45. Pasa a la siguiente
+   Baja al nodo de 0x102e0 y lee la 16. [nodos/102e0]
+46. Pasa a la siguiente
+   Baja al nodo de 0x10310 y lee la 17. [nodos/10310]
+47. Ve que no hay más
+   No queda ninguna. Han salido 16 claves, de menor a mayor.
+   Ha pasado por 16 claves. Ha costado 0 comparaciones, 30 saltos de puntero y 13 líneas, con 5 fallos de caché. [operacion]
+Al final: 13 líneas traídas.

@@ -5,7 +5,7 @@ import Diseccion from '#ui/anatomia/Diseccion.astro';
 import { disecciones } from '#ui/anatomia/disecciones.ts';
 import Lamina from '#ui/anatomia/Lamina.astro';
 import { direccionDe } from '#aplicacion/direcciones.ts';
-import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import { abrirLibro } from '#ui/composicion/libro.ts';
 import { datosDeLamina, idsDeLaminas, laminasQueLlevanA } from '#ui/anatomia/registro.ts';
 import { enLlano } from '#ui/anatomia/en-llano.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
@@ -19,6 +19,7 @@ const diseccion = disecciones.get(id);
 const { titulo, pregunta } = diseccion ?? datosDeLamina(id);
 const raiz = import.meta.env.BASE_URL;
 const madres = laminasQueLlevanA(id);
+const { biblioteca } = await abrirLibro();
 ---
 
 <!doctype html>
@@ -41,7 +42,7 @@ const madres = laminasQueLlevanA(id);
         ))}
       </nav>
       {diseccion === undefined ? (
-        <Lamina id={id} modo="pagina" />
+        <Lamina id={id} modo="pagina" obras={biblioteca.recursos} />
       ) : (
         <div class="pagina__programa">
           <Diseccion id={id} modo="pagina" />

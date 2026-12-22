@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { indexarAnatomia } from './anatomia.ts';
-import type { Anatomia, Pieza } from './anatomia.ts';
+import type { Anatomia, Caso, Pieza } from './anatomia.ts';
 import { defectosDeAnatomia } from './defectos.ts';
 import { defectosDeLaminas, laminasQueAbre } from './lamina.ts';
 import type { Lamina } from './lamina.ts';
@@ -131,6 +131,29 @@ describe('defectos', () => {
     for (const bueno of ['via-1/bloque-0', 'linea-de-cache', 'a-bc/de-fg-hi/j2', '0x10/ab']) {
       expect(conPieza(pieza(bueno, 'l1d'))).toEqual([`«${bueno}» no se relaciona con nada`]);
     }
+  });
+
+  it('cada caso dice cuándo se da y qué pasa, y no se cuenta dos veces', () => {
+    const lleno = { cuando: 'Está llena', pasa: 'Se expulsa una línea.' };
+    const vacia = { cuando: 'Está vacía', pasa: 'Todo falla.' };
+    const conCasos = (...casos: readonly Caso[]) => conPieza(pieza('via', 'l1d', { casos }));
+    const malo = '«via» tiene un caso repetido o a medio escribir';
+    expect(conCasos(lleno, vacia)).not.toContain(malo);
+    expect(conCasos(lleno, { ...vacia, pasa: ' ' })).toContain(malo);
+    expect(conCasos({ ...lleno, cuando: '' }, vacia)).toContain(malo);
+    expect(conCasos(lleno, { ...vacia, cuando: ' Está llena' })).toContain(malo);
+  });
+
+  it('un caso que se puede ver ocurrir nombra un recorrido que existe', () => {
+    const [recorrido = ''] = memoria.recorridos.map(({ id }) => id);
+    const conCaso = (suyo: string) =>
+      conPieza(
+        pieza('via', 'l1d', { casos: [{ cuando: 'Está llena', pasa: 'Se expulsa.', recorrido: suyo }] }),
+      );
+    expect(conCaso(recorrido).join()).not.toContain('pide el recorrido');
+    expect(conCaso('nada')).toContain(
+      'En «via», el caso «Está llena» pide el recorrido «nada», que no existe',
+    );
   });
 
   it('cada pieza se explica y está unida a algo', () => {

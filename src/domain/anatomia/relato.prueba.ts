@@ -1,0 +1,163 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { pieza, vinculo } from './_pruebas/nucleo.ts';
+import { indexarAnatomia } from './anatomia.ts';
+import type { Anatomia } from './anatomia.ts';
+import { defectosDeRelato, destinosDe, partir, relatoDe } from './relato.ts';
+
+describe('partir', () => {
+  it('separa el texto de las piezas, los casos, las citas y las palabras en inglés', () => {
+    expect(
+      partir('Lo elige el [descodificador](descodificador-de-filas), *row decoder*.{salp §2.1, p. 3}'),
+    ).toEqual([
+      { clase: 'texto', texto: 'Lo elige el ' },
+      { clase: 'pieza', texto: 'descodificador', id: 'descodificador-de-filas' },
+      { clase: 'texto', texto: ', ' },
+      { clase: 'ingles', texto: 'row decoder' },
+      { clase: 'texto', texto: '.' },
+      { clase: 'cita', obra: 'salp', lugar: '§2.1, p. 3' },
+    ]);
+    expect(partir('[se cierra](caso:conflicto-de-fila)')).toEqual([
+      { clase: 'caso', texto: 'se cierra', id: 'conflicto-de-fila' },
+    ]);
+  });
+
+  it('no pierde ni una letra de un texto sin marcas', () => {
+    fc.assert(
+      fc.property(
+        fc.string().filter((texto) => texto !== '' && !/[[\]{}*`]/u.test(texto)),
+        (texto) => {
+          expect(partir(texto)).toEqual([{ clase: 'texto', texto }]);
+        },
+      ),
+    );
+  });
+
+  it('lo que va entre acentos graves se escribe tal cual, con las marcas que lleve dentro', () => {
+    expect(partir('Escribe `a[i] = *p;` y ya')).toEqual([
+      { clase: 'texto', texto: 'Escribe ' },
+      { clase: 'codigo', texto: 'a[i] = *p;' },
+      { clase: 'texto', texto: ' y ya' },
+    ]);
+  });
+
+  it('en las palabras de un enlace, los corchetes del código no lo cierran', () => {
+    expect(partir('Lleva a [`v[i]` y `*p`](lee-bytes).')).toEqual([
+      { clase: 'texto', texto: 'Lleva a ' },
+      { clase: 'pieza', texto: 'v[i] y *p', id: 'lee-bytes' },
+      { clase: 'texto', texto: '.' },
+    ]);
+  });
+
+  it('una obra puede llevar un punto en su nombre', () => {
+    expect(partir('{mit-6.1810-pgtbl §3}')).toEqual([
+      { clase: 'cita', obra: 'mit-6.1810-pgtbl', lugar: '§3' },
+    ]);
+  });
+
+  it('una marca a medias es un error de quien escribe, y se dice cuál', () => {
+    expect(() => partir('Lo elige el [descodificador]')).toThrow('descodificador');
+    expect(() => partir('Una cita {salp}')).toThrow('salp');
+    expect(() => partir('Un `trozo')).toThrow('Hay una marca sin cerrar en «`trozo»');
+  });
+});
+
+it('destinosDe reúne a dónde se puede ir desde un relato', () => {
+  const relato = { apartados: [{ parrafos: ['Un [chip](chip) y [otro](chip).', '[Un caso](caso:leer).'] }] };
+  expect(destinosDe(relato)).toEqual({ piezas: ['chip'], casos: ['leer'] });
+});
+
+describe('relatoDe', () => {
+  const cita = { recurso: 'la-guia', lugar: '§2, p. 3' };
+  const cola = pieza('cola', null, {
+    nombre: 'La *cola*, `rob`',
+    queEs: 'Guarda lo que espera.',
+    porQue: 'Se llena a rachas.',
+    detalle: ['Es circular.'],
+    familia: { cuantas: 4, seDistinguenPor: 'su número' },
+    casos: [
+      { cuando: 'Está llena', pasa: 'Nadie entra.', cita, recorrido: 'atasco' },
+      { cuando: '¿Está vacía?', pasa: 'Nadie sale.' },
+    ],
+    cifras: [
+      { nombre: 'Tamaño', valor: '64 entradas', categoria: 'implementacion', matiz: 'en Zen 4', cita },
+      { nombre: 'Ancho', valor: '6', categoria: 'implementacion' },
+    ],
+    sinElla: 'Habría que parar.',
+    cita,
+  });
+  const anatomia: Anatomia = {
+    piezas: [cola, pieza('nucleo')],
+    relaciones: [
+      { ...vinculo('alimenta', 'cola', 'nucleo'), explicacion: 'Le da trabajo', cita },
+      vinculo('controla', 'nucleo', 'cola'),
+      vinculo('describe', 'cola', 'nucleo', 'lam-otra'),
+    ],
+    recorridos: [
+      {
+        id: 'atasco',
+        titulo: 'Un atasco',
+        pasos: [
+          { pieza: 'cola', texto: 'a' },
+          { pieza: 'nucleo', texto: 'b' },
+        ],
+      },
+    ],
+  };
+  const indice = indexarAnatomia(anatomia);
+
+  it('cuenta por orden qué es, por qué está, qué pasa, con qué está unida, sus cifras y qué pasa si falta', () => {
+    expect(relatoDe(cola, indice)).toEqual({
+      apartados: [
+        {
+          parrafos: [
+            'Guarda lo que espera.{la-guia §2, p. 3}',
+            'Hay 4 iguales, que se distinguen por su número.',
+          ],
+        },
+        { titulo: 'Por qué está', parrafos: ['Se llena a rachas.', 'Es circular.'] },
+        {
+          titulo: 'Según lo que pase',
+          parrafos: ['[Está llena](caso:atasco). Nadie entra.{la-guia §2, p. 3}', '¿Está vacía? Nadie sale.'],
+        },
+        {
+          titulo: 'Con qué está unida',
+          parrafos: [
+            'Entrega datos a [nucleo](nucleo). Le da trabajo.{la-guia §2, p. 3}',
+            'Obedece a [nucleo](nucleo). nucleo y cola.',
+            'cola y nucleo.',
+          ],
+        },
+        {
+          titulo: 'En cifras',
+          parrafos: ['Tamaño: 64 entradas, en Zen 4.{la-guia §2, p. 3}', 'Ancho: 6.'],
+        },
+        { titulo: 'Si faltara', parrafos: ['Habría que parar.'] },
+      ],
+    });
+  });
+
+  it('se calla los apartados de los que no sabe nada', () => {
+    const { sinElla: _, ...sola } = pieza('sola');
+    expect(relatoDe(sola, indexarAnatomia({ ...anatomia, piezas: [sola] }))).toEqual({
+      apartados: [{ parrafos: ['q'] }, { titulo: 'Por qué está', parrafos: ['p'] }],
+    });
+  });
+
+  it('el nombre de la otra pieza conserva su código y pierde las demás marcas, que no caben en un enlace', () => {
+    const parrafos = relatoDe(pieza('nucleo'), indice).apartados.flatMap((uno) => uno.parrafos);
+    expect(parrafos).toContain('Recibe datos de [La cola, `rob`](cola). Le da trabajo.{la-guia §2, p. 3}');
+  });
+
+  it('todo lo que compone se puede partir y lleva a sitios que existen', () => {
+    for (const una of anatomia.piezas) expect(defectosDeRelato(relatoDe(una, indice), anatomia)).toEqual([]);
+  });
+
+  it('avisa de los enlaces a ninguna parte', () => {
+    const roto = { apartados: [{ parrafos: ['[Una](cola), [otra](nada) y [un caso](caso:nunca).'] }] };
+    expect(defectosDeRelato(roto, anatomia)).toEqual([
+      'Lleva a la pieza «nada», que no existe',
+      'Hace ocurrir «nunca», que no es ningún recorrido',
+    ]);
+  });
+});

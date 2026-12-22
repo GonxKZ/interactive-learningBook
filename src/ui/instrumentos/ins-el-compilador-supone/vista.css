@@ -1,34 +1,49 @@
 @layer componentes {
   .supone {
     display: grid;
-    gap: var(--e5) var(--e4);
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--e3);
   }
 
-  .supone-columna {
+  /* Dos columnas: el programa, y enfrente de cada sentencia lo que sale de ella. */
+  .supone-traduccion {
     display: grid;
-    gap: var(--e1);
-    align-content: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--e2);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
   }
 
   .supone-rotulo {
     padding-block-end: var(--e1);
     color: var(--tinta-secundaria);
-    font-size: var(--cuerpo-nota);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
   }
 
+  .supone-firma,
   .supone-linea {
-    display: block;
-    padding: var(--e1) var(--e2);
-    border-inline-start: var(--trazo-firme) solid transparent;
     background: none;
     font-family: var(--letra-codigo);
-    font-size: var(--cuerpo-interfaz);
+    font-size: inherit;
     overflow-wrap: anywhere;
   }
 
-  .supone-linea[data-dentro] {
-    padding-inline-start: var(--e5);
+  .supone-firma {
+    grid-column: 1 / -1;
+    padding-block: var(--e1);
+  }
+
+  .supone-linea,
+  .supone-orden {
+    display: grid;
+    align-content: center;
+    min-block-size: 2.75rem;
+    padding: var(--e1) var(--e2);
+  }
+
+  .supone-linea {
+    border-inline-start: var(--trazo-firme) solid transparent;
   }
 
   .supone-linea[data-ahora] {
@@ -36,18 +51,40 @@
     background: var(--acento-tenue);
   }
 
+  .supone-orden {
+    border: var(--trazo) solid var(--linea);
+    background: var(--papel-hundido);
+  }
+
+  .supone-orden + .supone-linea + .supone-orden {
+    border-block-start: 0;
+  }
+
+  .supone-orden[data-constante] {
+    background: var(--acento-tenue);
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .supone-orden[data-hueco] {
+    visibility: hidden;
+  }
+
   /* La nota: un papel que se tacha y se queda a la vista, para que se note que hubo algo. */
   .supone-papel {
-    display: grid;
-    gap: var(--e1);
-    justify-self: start;
-    min-inline-size: 9rem;
-    padding: var(--e4) var(--e4) var(--e5);
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    gap: 0 var(--e3);
+    min-block-size: 2.75rem;
+    padding: var(--e1) var(--e3);
     border: var(--trazo) solid var(--linea-firme);
-    border-end-end-radius: var(--e5);
+    border-end-end-radius: var(--e4);
     background: var(--papel-elevado);
     box-shadow: var(--sombra-panel);
-    font-size: var(--cuerpo-prosa);
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.3;
   }
 
   .supone-papel s {
@@ -55,7 +92,7 @@
   }
 
   .supone-papel[data-tachado] s {
-    color: var(--tinta-tenue);
+    color: var(--tinta-secundaria);
     text-decoration: line-through var(--trazo-firme) var(--tinta);
   }
 
@@ -63,60 +100,65 @@
     border-style: dashed;
     background: none;
     box-shadow: none;
-    color: var(--tinta-tenue);
-  }
-
-  .supone-orden {
-    padding: var(--e2) var(--e3);
-    border: var(--trazo) solid var(--linea);
-    border-radius: var(--radio);
-    background: var(--papel-hundido);
-    font-size: var(--cuerpo-interfaz);
-  }
-
-  .supone-orden[data-constante] {
-    border-color: var(--acento);
-    background: var(--acento-tenue);
-    font-weight: var(--peso-fuerte);
+    color: var(--tinta-secundaria);
   }
 
   .supone-ejecucion {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e3);
-    padding-block-start: var(--e4);
-    border-block-start: var(--trazo) solid var(--linea);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--e2);
   }
 
   .supone-dato {
-    padding: var(--e2) var(--e3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--e2);
+    min-block-size: 2.75rem;
+    padding: var(--e1) var(--e2);
     border: var(--trazo) solid var(--linea-firme);
     border-radius: var(--radio);
     background: var(--papel-elevado);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
   }
 
   .supone-dato b {
     font-family: var(--letra-codigo);
-    font-size: var(--titulo-3);
+    font-size: 1.125rem;
+  }
+
+  .supone-dato[data-falta] {
+    border-style: dashed;
+    background: none;
+    color: var(--tinta-secundaria);
   }
 
   .supone-dato[data-distinto] {
-    border: var(--trazo-firme) solid var(--acento);
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 var(--trazo) var(--acento);
   }
 
-  /* El programa a la izquierda, y a su lado lo que se apunta el compilador y lo que sale de él. */
-  @container vista (min-width: 32rem) {
+  @container vista (min-width: 27rem) {
     .supone {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
+      gap: var(--e4);
     }
 
-    .supone-columna:first-child {
-      grid-row: 1 / 3;
+    .supone-traduccion,
+    .supone-dato {
+      font-size: var(--cuerpo-nota);
     }
+  }
 
+  /* Con la letra al doble en un teléfono, lo que se genera va debajo de su sentencia. */
+  @container vista (max-width: 13rem) {
+    .supone-traduccion,
     .supone-ejecucion {
-      grid-column: 1 / -1;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .supone-rotulo + .supone-rotulo {
+      display: none;
     }
   }
 }

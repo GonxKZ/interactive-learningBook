@@ -5,11 +5,12 @@ import { sentenciaDe } from '#dominio/instrumentos/ins-tipo-efectivo/motor.ts';
 import { EN_C } from '#dominio/instrumentos/ins-tipo-efectivo/tipos.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
+import type { ReactNode } from 'react';
 import './vista.css';
 
 type Props = PropsDeVista<typeof mesaDelTipoEfectivo>;
 
-/** Lo que se escribe con cada tipo al pulsar su botón: el valor del motor y cómo se lee en C. */
+/** Lo que se escribe con cada tipo al tocar su casilla: el valor del motor y cómo se escribe en C. */
 const MUESTRAS: Readonly<Record<Tipo, { readonly valor: number; readonly rotulo: string }>> = {
   int: { valor: 7, rotulo: '7' },
   unsigned: { valor: 0x3f800000, rotulo: '0x3f800000' },
@@ -52,33 +53,39 @@ function Objeto({ estado: { memoria }, pieza, relacion }: Props) {
   );
 }
 
+/** Un renglón por tipo. Se toca el valor para leerlo así, y lo que hay a su derecha para escribirlo. */
 function Accesos({ estado: { memoria }, actuar, medio }: Props) {
-  const boton = (operacion: Operacion, rotulo: string, nombre: string) => (
-    <button
-      type="button"
-      className="efectivo-boton"
-      disabled={actuar === null}
-      aria-label={nombre}
-      onClick={() => actuar?.(operacion)}
-    >
-      {rotulo}
-    </button>
-  );
+  const enPantalla = medio === 'pantalla';
+  const casilla = (operacion: Operacion, nombre: string, contenido: ReactNode) =>
+    enPantalla ? (
+      <button
+        type="button"
+        className="efectivo-casilla"
+        disabled={actuar === null}
+        aria-label={nombre}
+        onClick={() => actuar?.(operacion)}
+      >
+        {contenido}
+      </button>
+    ) : (
+      contenido
+    );
   return (
     <table className="efectivo-tabla">
-      <caption>Si ahora se leyera con cada tipo</caption>
       <thead>
         <tr>
           <th scope="col">Tipo</th>
-          <th scope="col">Se leería</th>
-          <th scope="col">En C</th>
-          {medio === 'pantalla' && <th scope="col">Hazlo</th>}
+          <th scope="col">Leer</th>
+          {enPantalla && <th scope="col">Escribir</th>}
+          {enPantalla && <th scope="col">memcpy</th>}
         </tr>
       </thead>
       <tbody>
         {VISTAS.map((tipo) => {
           const acceso = acceder(memoria, { clase: 'leer', como: tipo }).accesos.at(-1);
           const permitido = acceso?.permiso.permitido === true;
+          const veredicto = permitido ? 'permitido' : 'indefinido';
+          const leido = acceso?.leido ?? 'sin valor';
           const { valor, rotulo } = MUESTRAS[tipo];
           const nombre = EN_C[tipo];
           return (
@@ -86,20 +93,31 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
               <th scope="row">
                 <code>{nombre}</code>
               </th>
-              <td>{acceso?.leido ?? 'sin valor'}</td>
-              <td>{permitido ? 'permitido' : 'indefinido'}</td>
-              {medio === 'pantalla' && (
-                <td className="efectivo-botones">
-                  {boton({ clase: 'leer', como: tipo }, 'Leer', `Leer como ${nombre}`)}
-                  {boton(
+              <td className="efectivo-leer">
+                {casilla(
+                  { clase: 'leer', como: tipo },
+                  `Leer como ${nombre}: ${leido}, ${veredicto}`,
+                  <>
+                    <span>{leido}</span>
+                    <small>{veredicto}</small>
+                  </>,
+                )}
+              </td>
+              {enPantalla && (
+                <td>
+                  {casilla(
                     { clase: 'escribir', como: tipo, valor },
-                    `Escribir ${rotulo}`,
                     `Escribir ${rotulo} como ${nombre}`,
+                    rotulo,
                   )}
-                  {boton(
+                </td>
+              )}
+              {enPantalla && (
+                <td>
+                  {casilla(
                     { clase: 'copiar', desde: tipo, valor },
-                    'memcpy',
                     `Copiar con memcpy un ${nombre} que vale ${rotulo}`,
+                    rotulo,
                   )}
                 </td>
               )}
@@ -111,24 +129,32 @@ function Accesos({ estado: { memoria }, actuar, medio }: Props) {
   );
 }
 
-function Historia({ estado: { memoria }, pieza }: Props) {
-  if (memoria.accesos.length === 0) return null;
+const SE_SUBE = { role: 'region', tabIndex: 0, 'aria-label': 'Los accesos, del primero al último' };
+
+/**
+ * Los accesos ya hechos, en un rollo de papel que mide siempre lo mismo. Se coloca de abajo arriba para que
+ * se vea el último sin mover nada. Por los de antes se sube.
+ */
+function Historia({ estado: { memoria }, pieza, medio }: Props) {
   return (
-    <div className="efectivo-historia">
-      {memoria.accesos.map(({ operacion, permiso }, lugar) => {
-        const id = `acceso-${String(lugar)}`;
-        return (
-          <div
-            key={id}
-            className="efectivo-acceso"
-            data-prohibido={permiso.permitido ? undefined : ''}
-            {...pieza(id)}
-          >
-            <code>{sentenciaDe(operacion)}</code>
-            <span>{permiso.permitido ? 'permitido' : 'comportamiento indefinido'}</span>
-          </div>
-        );
-      })}
+    <div className="efectivo-rollo" {...(medio === 'pantalla' ? SE_SUBE : {})}>
+      <div className="efectivo-historia">
+        {memoria.accesos.length === 0 && <span className="efectivo-vacio">Ningún acceso todavía</span>}
+        {memoria.accesos.map(({ operacion, permiso }, lugar) => {
+          const id = `acceso-${String(lugar)}`;
+          return (
+            <div
+              key={id}
+              className="efectivo-acceso"
+              data-prohibido={permiso.permitido ? undefined : ''}
+              {...pieza(id)}
+            >
+              <code>{sentenciaDe(operacion)}</code>
+              <span>{permiso.permitido ? 'permitido' : 'indefinido'}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

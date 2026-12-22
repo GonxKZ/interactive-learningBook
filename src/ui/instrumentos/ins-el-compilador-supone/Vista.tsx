@@ -21,32 +21,60 @@ const OPCIONES: readonly { readonly valor: Opcion; readonly rotulo: string }[] =
 /** El tipo del segundo puntero, declarado como en C: `int **b` y no `int * *b`. */
 const parametro = (tipo: string): string => (tipo.endsWith('*') ? `${tipo}*b` : `${tipo} *b`);
 
-function Fuente({ estado: { programa, linea }, pieza }: Props) {
+const HUECO = { 'aria-hidden': true, 'data-hueco': '' } as const;
+
+/**
+ * Cada sentencia y, a su lado, lo que el compilador genera para ella. Lo que todavía no ha salido guarda su
+ * sitio, así que el dibujo mide lo mismo de principio a fin.
+ */
+function Traduccion({ estado: { programa, linea, lee }, pieza }: Props) {
   const marcas = (lugar: number) => ({
     'data-hecha': linea > lugar ? '' : undefined,
     'data-ahora': linea === lugar ? '' : undefined,
   });
   return (
-    <div className="supone-columna">
+    <div className="supone-traduccion">
       <div className="supone-rotulo">Lo que está escrito</div>
-      <code className="supone-linea">{`int f(int *a, ${parametro(EN_C[programa.tipo])}) {`}</code>
-      <code className="supone-linea" data-dentro="" {...marcas(0)} {...pieza('primera')}>
+      <div className="supone-rotulo">Lo que genera</div>
+      <code className="supone-firma">{`int f(int *a, ${parametro(EN_C[programa.tipo])}) {`}</code>
+      <code className="supone-linea" {...marcas(0)} {...pieza('primera')}>
         *a = 1;
       </code>
-      <code className="supone-linea" data-dentro="" {...marcas(1)} {...pieza('segunda')}>
+      <div className="supone-orden" {...(linea >= 1 ? {} : HUECO)}>
+        escribe 1 en *a
+      </div>
+      <code className="supone-linea" {...marcas(1)} {...pieza('segunda')}>
         {segundaSentencia(programa)}
       </code>
-      <code className="supone-linea" data-dentro="" {...marcas(2)}>
+      <div className="supone-orden" {...(linea >= 2 ? {} : HUECO)}>
+        escribe 0 en *b
+      </div>
+      <code className="supone-linea" {...marcas(2)}>
         return *a;
       </code>
-      <code className="supone-linea">{'}'}</code>
+      {lee === true && (
+        <div className="supone-orden" {...pieza('lectura')}>
+          lee *a y lo devuelve
+        </div>
+      )}
+      {lee === false && (
+        <div className="supone-orden" data-constante="" {...pieza('constante')}>
+          devuelve 1
+        </div>
+      )}
+      {lee === null && (
+        <div className="supone-orden" {...HUECO}>
+          lee *a y lo devuelve
+        </div>
+      )}
+      <code className="supone-firma">{'}'}</code>
     </div>
   );
 }
 
 function Nota({ estado: { linea, sabe }, pieza }: Props) {
   return (
-    <div className="supone-columna">
+    <div className="supone-recuerdo">
       <div className="supone-rotulo">Lo que el compilador recuerda</div>
       {linea === 0 ? (
         <div className="supone-papel" data-vacio="">
@@ -54,30 +82,8 @@ function Nota({ estado: { linea, sabe }, pieza }: Props) {
         </div>
       ) : (
         <div className="supone-papel" data-tachado={sabe === null ? '' : undefined} {...pieza('nota')}>
-          <s data-valor>
-            <code>*a</code> vale 1
-          </s>
+          <s data-valor>*a vale 1</s>
           {sabe === null && <span>ya no se fía</span>}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Generado({ estado: { linea, lee }, pieza }: Props) {
-  return (
-    <div className="supone-columna">
-      <div className="supone-rotulo">Lo que genera</div>
-      {linea >= 1 && <div className="supone-orden">escribe 1 en la dirección de a</div>}
-      {linea >= 2 && <div className="supone-orden">escribe 0 en la dirección de b</div>}
-      {lee === true && (
-        <div className="supone-orden" {...pieza('lectura')}>
-          lee la dirección de a y devuelve lo que haya
-        </div>
-      )}
-      {lee === false && (
-        <div className="supone-orden" data-constante="" {...pieza('constante')}>
-          devuelve 1
         </div>
       )}
     </div>
@@ -88,11 +94,15 @@ function Ejecucion({ estado: { linea, x, devuelve }, pieza }: Props) {
   return (
     <div className="supone-ejecucion">
       <div className="supone-dato" {...pieza('x')}>
-        en la memoria, x <b data-valor>{x}</b>
+        x en la memoria <b data-valor>{x}</b>
       </div>
-      {linea === 4 && (
+      {linea === 4 ? (
         <div className="supone-dato" data-distinto={devuelve === x ? undefined : ''} {...pieza('resultado')}>
           f devuelve <b data-valor>{devuelve}</b>
+        </div>
+      ) : (
+        <div className="supone-dato" data-falta="">
+          f devuelve <b>…</b>
         </div>
       )}
     </div>
@@ -102,9 +112,8 @@ function Ejecucion({ estado: { linea, x, devuelve }, pieza }: Props) {
 function Vista(props: Props) {
   return (
     <div className="supone">
-      <Fuente {...props} />
+      <Traduccion {...props} />
       <Nota {...props} />
-      <Generado {...props} />
       <Ejecucion {...props} />
     </div>
   );

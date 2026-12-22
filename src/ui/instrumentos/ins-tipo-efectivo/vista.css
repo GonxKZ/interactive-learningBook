@@ -1,20 +1,22 @@
 @layer componentes {
+  /* Todo mide lo mismo en el primer paso y en el último: lo que está por llegar ya tiene su sitio. */
   .efectivo {
     display: grid;
-    gap: var(--e5);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e3);
   }
 
   /* El objeto: una tira de papel con cuatro casillas, y su etiqueta atada con un hilo. */
   .efectivo-objeto {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+    grid-template-columns: auto minmax(var(--e2), 1fr) auto;
+    align-items: center;
   }
 
   .efectivo-tira {
     display: grid;
-    gap: var(--e2);
-    padding: var(--e3) var(--e4) var(--e4);
+    gap: var(--e1);
+    padding: var(--e1) var(--e2) var(--e2);
     border: var(--trazo) solid var(--linea-firme);
     border-radius: var(--radio);
     background: var(--papel-elevado);
@@ -24,22 +26,22 @@
   .efectivo-nombre {
     color: var(--tinta-secundaria);
     font-family: var(--letra-codigo);
-    font-size: var(--cuerpo-interfaz);
+    font-size: var(--cuerpo-rotulo);
   }
 
   .efectivo-bytes {
     display: grid;
-    grid-template-columns: repeat(4, 3.25rem);
+    grid-template-columns: repeat(4, minmax(0, 2.5rem));
   }
 
   .efectivo-byte {
     display: grid;
     place-items: center;
-    min-block-size: 3.25rem;
+    min-block-size: 2.75rem;
     border: var(--trazo) solid var(--linea-firme);
     background: var(--acento-tenue);
     font-family: var(--letra-codigo);
-    font-size: var(--titulo-3);
+    font-size: 1.125rem;
     font-variant-numeric: tabular-nums;
   }
 
@@ -49,113 +51,148 @@
 
   .efectivo-byte[data-vacio] {
     background: var(--papel-hundido);
-    color: var(--tinta-tenue);
+    color: var(--tinta-secundaria);
   }
 
   .efectivo-hilo {
-    block-size: var(--e5);
-    border-inline-start: var(--trazo) solid var(--linea-firme);
+    border-block-start: var(--trazo) solid var(--linea-firme);
   }
 
   .efectivo-hilo[data-encendida] {
-    border-inline-start: var(--trazo-firme) solid var(--acento);
+    border-block-start: var(--trazo-firme) solid var(--acento);
   }
 
   .efectivo-etiqueta {
     display: grid;
+    align-content: center;
     justify-items: center;
-    padding: var(--e2) var(--e5) var(--e3);
+    inline-size: 5.5rem;
+    min-block-size: 4.5rem;
+    padding: var(--e1) var(--e2);
     border: var(--trazo) solid var(--linea-firme);
-    border-radius: var(--radio-panel) var(--radio-panel) var(--radio) var(--radio);
+    border-radius: var(--radio-panel) var(--radio) var(--radio) var(--radio-panel);
     background: var(--papel-elevado);
     color: var(--tinta-secundaria);
-    font-size: var(--cuerpo-nota);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
+    text-align: center;
   }
 
   .efectivo-etiqueta b {
     color: var(--acento);
     font-family: var(--letra-codigo);
-    font-size: var(--titulo-3);
+    font-size: 0.875rem;
   }
 
   .efectivo-tabla {
+    align-self: start;
     inline-size: 100%;
     border-collapse: collapse;
-    font-size: var(--cuerpo-interfaz);
-  }
-
-  .efectivo-tabla caption {
-    padding-block-end: var(--e2);
-    color: var(--tinta-secundaria);
-    text-align: start;
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.25;
+    table-layout: fixed;
   }
 
   .efectivo-tabla :is(th, td) {
-    padding: var(--e2);
+    padding: 0;
     border-block-start: var(--trazo) solid var(--linea);
     text-align: start;
-    vertical-align: baseline;
   }
 
   .efectivo-tabla thead th {
-    color: var(--tinta-tenue);
-    font-size: var(--cuerpo-nota);
+    padding-inline-start: var(--e1);
+    border: 0;
+    color: var(--tinta-secundaria);
     font-weight: var(--peso-normal);
   }
 
-  .efectivo-tabla td:nth-child(2) {
-    font-family: var(--letra-codigo);
-    overflow-wrap: anywhere;
+  .efectivo-tabla th:first-child {
+    inline-size: 23%;
+    padding-inline-start: 0;
   }
 
-  /* Lo prohibido se tacha además de atenuarse: no depende del color. */
-  .efectivo-tabla tr:not([data-permitido]) td:nth-child(2) {
-    color: var(--tinta-tenue);
-    text-decoration: line-through;
+  .efectivo-tabla th:nth-child(2) {
+    inline-size: 31%;
   }
 
-  .efectivo-tabla tr:not([data-permitido]) td:nth-child(3) {
-    font-weight: var(--peso-fuerte);
-  }
-
-  .efectivo-botones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--e2);
-  }
-
-  .efectivo-boton {
-    min-block-size: 2.25rem;
-    padding: var(--e1) var(--e3);
-    border: var(--trazo) solid var(--linea-firme);
+  .efectivo-casilla {
+    display: grid;
+    align-content: center;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0 var(--e1);
+    border: var(--trazo) solid transparent;
     border-radius: var(--radio);
-    background: var(--papel-elevado);
+    background: none;
     color: var(--tinta);
-    font: inherit;
+    font-family: var(--letra-codigo);
+    font-size: inherit;
+    line-height: inherit;
+    overflow-wrap: anywhere;
+    text-align: start;
     cursor: pointer;
   }
 
-  .efectivo-boton:hover:enabled {
+  .efectivo-casilla:hover:enabled {
     border-color: var(--acento);
     background: var(--acento-tenue);
   }
 
-  .efectivo-boton:disabled {
-    color: var(--tinta-tenue);
+  .efectivo-casilla:disabled {
     cursor: default;
+  }
+
+  .efectivo-leer :is(span, small) {
+    display: block;
+  }
+
+  .efectivo-leer span {
+    font-family: var(--letra-codigo);
+    white-space: nowrap;
+  }
+
+  .efectivo-leer small {
+    color: var(--tinta-secundaria);
+    font-size: inherit;
+  }
+
+  /* Lo prohibido se tacha además de decirlo: no depende del color. */
+  .efectivo-tabla tr:not([data-permitido]) .efectivo-leer span {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .efectivo-tabla tr:not([data-permitido]) .efectivo-leer small {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .efectivo-rollo {
+    display: flex;
+    flex-direction: column-reverse;
+    block-size: 3.25rem;
+    overflow-y: auto;
+    border-block: var(--trazo) dashed var(--linea-firme);
+    background: var(--papel-elevado);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1.3;
   }
 
   .efectivo-historia {
     display: grid;
-    gap: var(--e1);
+    align-content: start;
+    min-block-size: 100%;
+  }
+
+  .efectivo-vacio {
+    padding: var(--e1) var(--e2);
+    color: var(--tinta-secundaria);
   }
 
   .efectivo-acceso {
     display: grid;
-    gap: 0 var(--e3);
-    padding: var(--e2) var(--e3);
+    padding: var(--e1) var(--e2);
     border-inline-start: var(--trazo-firme) solid var(--linea-firme);
-    font-size: var(--cuerpo-nota);
   }
 
   .efectivo-acceso code {
@@ -167,8 +204,7 @@
   }
 
   .efectivo-acceso[data-prohibido] {
-    border-inline-start-style: double;
-    border-inline-start-width: 6px;
+    border-inline-start: 6px double var(--linea-firme);
     background: var(--papel-hundido);
   }
 
@@ -177,8 +213,38 @@
     font-weight: var(--peso-fuerte);
   }
 
-  /* En un teléfono, cada tipo ocupa dos renglones: arriba lo que se leería y abajo los botones. */
-  @container vista (max-width: 34rem) {
+  /* En una página ancha, el rollo cuelga al lado y mide lo que el objeto y su tabla juntos. */
+  @container vista (min-width: 27rem) {
+    .efectivo {
+      grid-template-columns: minmax(0, 1fr) 10rem;
+      gap: var(--e4) var(--e3);
+    }
+
+    .efectivo-rollo {
+      grid-row: 1 / 3;
+      grid-column: 2;
+      block-size: auto;
+      contain: size;
+    }
+  }
+
+  /* Con la letra al doble en un teléfono, cada cosa va en su renglón. */
+  @container vista (max-width: 15rem) {
+    .efectivo-objeto {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+    }
+
+    .efectivo-hilo {
+      block-size: var(--e3);
+      border-block-start: 0;
+      border-inline-start: var(--trazo) solid var(--linea-firme);
+    }
+
+    .efectivo-etiqueta {
+      inline-size: auto;
+    }
+
     .efectivo-tabla thead {
       position: absolute;
       inline-size: 1px;
@@ -187,24 +253,23 @@
       clip-path: inset(50%);
     }
 
-    .efectivo-tabla tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-      border-block-start: var(--trazo) solid var(--linea);
+    .efectivo-tabla :is(tbody, tr, tbody th, td) {
+      display: block;
+      inline-size: auto;
     }
 
-    .efectivo-tabla :is(th, td) {
-      border: 0;
-    }
-
-    .efectivo-tabla .efectivo-botones {
-      grid-column: 1 / -1;
+    .efectivo-tabla td + td {
+      border-block-start-style: dashed;
     }
   }
 
-  @container vista (min-width: 40rem) {
-    .efectivo-acceso {
-      grid-template-columns: minmax(0, 1fr) auto;
+  /* En papel no se puede subir por el rollo, y sale entero. */
+  @media print {
+    .efectivo-rollo {
+      block-size: auto;
+      min-block-size: 3.25rem;
+      overflow: visible;
+      contain: none;
     }
   }
 }

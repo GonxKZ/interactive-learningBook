@@ -290,11 +290,22 @@ export interface Prediccion {
   readonly sobra: string;
   /** Qué opción acierta; `null` si depende de una salida que no se tiene. */
   readonly aciertos: readonly boolean[] | null;
+  /** Lo que escribió el programa, para enseñarlo junto a lo que esperaban las opciones. */
+  readonly salida: string | null;
+}
+
+/** Lo más largo que se enseña de una salida dentro de un error. */
+const LARGO_DE_MUESTRA = 300;
+
+/** Una salida en una sola línea, con «⏎» donde cambia de línea. */
+function muestra(salida: string): string {
+  const enLinea = salida.trimEnd().replaceAll('\n', ' ⏎ ');
+  return enLinea.length <= LARGO_DE_MUESTRA ? enLinea : `${enLinea.slice(0, LARGO_DE_MUESTRA)}…`;
 }
 
 /** `<Predice>`: un id único en la página, al menos dos opciones, una respuesta y alguna opción que acierta. */
 export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): void {
-  const { id, ejemplo, paso, piezas, sobra, aciertos } = prediccion;
+  const { id, ejemplo, paso, piezas, sobra, aciertos, salida } = prediccion;
   const anotar = (problema: string, que: string) => {
     anotador(alcance, 'Predice')('id', id, problema, que);
   };
@@ -349,9 +360,12 @@ export function comprobarPrediccion(alcance: Alcance, prediccion: Prediccion): v
     );
   } else if (aciertos !== null && !aciertos.includes(true)) {
     if (conSalida && ejemplo !== undefined && paso !== undefined) {
+      const esperadas = opciones.flatMap((opcion) =>
+        opcion.salida === undefined ? [] : [`«${muestra(opcion.salida)}»`],
+      );
       anotar(
-        `ninguna salida de las opciones aparece en lo que escribió el paso «${paso}» de «${ejemplo}»`,
-        'Se esperaba la salida de la opción que acierta, copiada de lo que escribe el programa.',
+        `ninguna opción acierta. Esperan ${esperadas.join(', ')}, y el paso «${paso}» de «${ejemplo}» escribió ${salida === null || salida === '' ? 'nada' : `«${muestra(salida)}»`}`,
+        'Se esperaba en una opción una salida copiada de lo que escribe el programa.',
       );
     } else {
       anotar('ninguna opción lleva correcta', 'Se esperaba correcta en la opción que acierta.');

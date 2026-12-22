@@ -218,7 +218,7 @@ Todo esto pide que alguien haga cuentas antes, que tenga permisos y que cambie e
 
 <Desarrolla tema="thp" />
 
-Ese artículo daba la noticia de la alternativa. Andrea Arcangeli había conseguido que Linux 2.6.38 usara páginas enormes por su cuenta, las **páginas enormes transparentes**, o THP por sus siglas en inglés. En el primer fallo dentro de un tramo alineado de 2 MiB, el sistema intenta conseguir un bloque entero. Si lo hay, lo entrega. Si no, da una página de 4 KiB como siempre, y el programa no nota la diferencia <F id="03-guia_curso-2011-lwn-thp" en="párrafo que empieza por «Current Linux kernels assume»" />. Aquí no hay nada apartado. La memoria que no se usa en páginas enormes sigue valiendo para lo demás.
+Ese artículo daba la noticia de la alternativa. Andrea Arcangeli había conseguido que Linux 2.6.38 usara páginas enormes por su cuenta, las **páginas enormes transparentes**, o THP por sus siglas en inglés. Con ellas no hay que pedir nada. Cuando un programa toca por primera vez un tramo alineado de 2 MiB, Linux busca uno de aquellos 200 bloques de `buddyinfo` y le da los 512 marcos de una vez. Si ya se han gastado, el programa recibe un marco suelto, de los que hay de sobra <F id="03-guia_curso-2011-lwn-thp" en="párrafo que empieza por «Current Linux kernels assume»" />. Aquí no hay nada apartado. La memoria que no se usa en páginas enormes sigue valiendo para lo demás.
 
 Quién las recibe se decide en un archivo de texto:
 

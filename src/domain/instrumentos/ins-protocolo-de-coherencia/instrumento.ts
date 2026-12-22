@@ -366,7 +366,7 @@ export const mesaDeProtocolos: Mesa<Configuracion, Estado, Acceso, Suceso> = {
       horizonte: 2 * VECES,
       fotogramas: [0, 1, 2, 3, 2 * VECES],
       prediccion: {
-        pregunta: 'En estos diez accesos, ¿cuántas veces escribe MESI la línea en la memoria?',
+        pregunta: '¿Cuántas veces escribe MESI la línea en la memoria a lo largo de estos diez accesos?',
         opciones: ['Ninguna', 'Una', 'Cinco', 'Diez'],
         segun: 'esta-historia',
         correcta: ([{ estado }]) => {

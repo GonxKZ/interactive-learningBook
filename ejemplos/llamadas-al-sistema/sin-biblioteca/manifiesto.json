@@ -1,0 +1,20 @@
+{
+  "id": "llamadas-al-sistema/sin-biblioteca",
+  "titulo": "Un programa entero sin biblioteca de C",
+  "archivos": ["hola.s"],
+  "pasos": [
+    {
+      "id": "strace",
+      "titulo": "Montarlo y mirar todo lo que pide",
+      "orden": "gcc -nostdlib -static hola.s -o hola && strace ./hola 2>&1 > /dev/null",
+      "espera": { "clase": "exito", "salida": { "contiene": "exit(0)" } }
+    },
+    {
+      "id": "olvido",
+      "titulo": "Sin las tres últimas instrucciones",
+      "orden": "sed '/# exit/,/syscall/d' hola.s > corto.s && gcc -nostdlib -static corto.s -o corto && ./corto",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    }
+  ],
+  "determinista": true
+}

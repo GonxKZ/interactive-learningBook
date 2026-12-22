@@ -1,0 +1,259 @@
+---
+import { cifra } from '#aplicacion/biblioteca/nombres.ts';
+import { obrasPublicables, prepararObra } from '#aplicacion/biblioteca/paginas.ts';
+import type { PaginaDeObra } from '#aplicacion/biblioteca/paginas.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import { enlaceDeHito, enlaceDeRuta, enlaceDeTema } from '#ui/biblioteca/enlaces.ts';
+import '#ui/biblioteca/biblioteca.css';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import '#ui/estilo/tokens.css';
+
+export async function getStaticPaths() {
+  const biblioteca = await abrirBiblioteca();
+  const base = import.meta.env.BASE_URL;
+  return obrasPublicables(biblioteca).flatMap((recurso) => {
+    const pagina = prepararObra(biblioteca, recurso.id, { base });
+    return pagina === null ? [] : [{ params: { obra: recurso.id }, props: { pagina } }];
+  });
+}
+
+interface Props {
+  readonly pagina: PaginaDeObra;
+}
+
+const { pagina } = Astro.props;
+const { recurso } = pagina;
+const base = import.meta.env.BASE_URL;
+
+const detallesDeArchivo = [
+  pagina.formato,
+  pagina.paginas !== null && pagina.paginas > 0
+    ? `${cifra(pagina.paginas)} ${pagina.paginas === 1 ? 'página' : 'páginas'}`
+    : null,
+  pagina.tamano,
+].filter((dato): dato is string => dato !== null);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <PrecargaDeLetra />
+    <title>{recurso.titulo} · Biblioteca · Estratos</title>
+  </head>
+  <body class="biblioteca">
+    <main class="biblioteca__pagina biblioteca__pagina--ficha">
+      <nav class="biblioteca__miga" aria-label="Ruta de páginas">
+        <a href={base}>Estratos</a>
+        <span aria-hidden="true">/</span>
+        <a href={`${base}biblioteca/`}>Biblioteca</a>
+        <span aria-hidden="true">/</span>
+        <a href={direccionDe(`carpeta:${pagina.carpeta.id}`, base)}>{pagina.carpeta.titulo}</a>
+      </nav>
+
+      <article data-elemento={`recurso:${recurso.id}`} data-de-pago={pagina.dePago ? '' : undefined}>
+        <header class="biblioteca__cabecera">
+          <h1 class="biblioteca__titulo">{recurso.titulo}</h1>
+          {recurso.autores.length > 0 && <p class="biblioteca__subtitulo">{recurso.autores.join(', ')}</p>}
+
+          <div class="ficha__metadatos">
+            {pagina.dePago && <span class="ficha__etiqueta-pago">De pago</span>}
+            <span>{recurso.anioOriginal}</span>
+            {recurso.anio !== recurso.anioOriginal && <span>Edición de {recurso.anio}</span>}
+            {recurso.tipo !== 'comercial' && <span>{pagina.tipo}</span>}
+            <span>{pagina.nivel}</span>
+            <span>{pagina.idioma}</span>
+          </div>
+        </header>
+
+        {pagina.dePago && (
+          <p class="ficha__aviso-comercial" data-aviso-comercial>
+            Obra comercial con derechos reservados. No se guarda ni se abre ninguna copia local; solo se
+            ofrece la referencia oficial para localizarla.
+          </p>
+        )}
+
+        {pagina.original !== null && (
+          <p class="ficha__aviso-copia">
+            Esta entrada corresponde a una segunda copia archivada en esta carpeta. La ficha principal es{' '}
+            <a class="ficha__carpeta-enlace" href={direccionDe(`recurso:${pagina.original.id}`, base)}>
+              {pagina.original.titulo}
+            </a>
+            .
+          </p>
+        )}
+
+        {((!pagina.dePago && pagina.enlaceLocal !== null) || pagina.enlaceOficial !== null) && (
+          <div class="ficha__acciones">
+            {!pagina.dePago && pagina.enlaceLocal !== null && (
+              <a class="boton boton--primario" href={pagina.enlaceLocal} data-abrir-local>
+                Abrir documento local
+              </a>
+            )}
+            {pagina.enlaceOficial !== null && (
+              <a
+                class={!pagina.dePago && pagina.enlaceLocal !== null ? 'boton' : 'boton boton--primario'}
+                href={pagina.enlaceOficial}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-enlace-oficial
+              >
+                Enlace oficial
+              </a>
+            )}
+            {!pagina.dePago && detallesDeArchivo.length > 0 && (
+              <span class="ficha__meta-archivo">{detallesDeArchivo.join(' · ')}</span>
+            )}
+          </div>
+        )}
+
+        {recurso.porQueEsencial.trim() !== '' && (
+          <section class="ficha__seccion">
+            <h2>Por qué abrirla</h2>
+            <p class="ficha__prosa">{recurso.porQueEsencial}</p>
+          </section>
+        )}
+
+        {recurso.resumen.trim() !== '' && (
+          <section class="ficha__seccion">
+            <h2>De qué trata</h2>
+            <p class="ficha__prosa">{recurso.resumen}</p>
+          </section>
+        )}
+
+        <section class="ficha__seccion">
+          <h2>Acceso y licencia</h2>
+          <div class="ficha__acceso">
+            <p class="ficha__acceso-titulo">{pagina.acceso.etiqueta}</p>
+            <p class="ficha__acceso-texto">{pagina.acceso.explicacion}</p>
+            {recurso.licencia.trim() !== '' && <p class="ficha__licencia">{recurso.licencia}</p>}
+          </div>
+        </section>
+
+        <section class="ficha__seccion">
+          <h2>Datos de archivo</h2>
+          <dl class="ficha__datos">
+            <dt>Carpeta</dt>
+            <dd>
+              <a class="ficha__carpeta-enlace" href={direccionDe(`carpeta:${pagina.carpeta.id}`, base)}>
+                {pagina.carpeta.titulo}
+              </a>
+            </dd>
+            <dt>Primera publicación</dt>
+            <dd>{recurso.anioOriginal}</dd>
+            {recurso.anio !== recurso.anioOriginal && (
+              <>
+                <dt>Edición catalogada</dt>
+                <dd>{recurso.anio}</dd>
+              </>
+            )}
+            <dt>Nivel</dt>
+            <dd>{pagina.nivel}</dd>
+            <dt>Idioma</dt>
+            <dd>{pagina.idioma}</dd>
+            <dt>Familia de licencia</dt>
+            <dd>{pagina.familiaDeLicencia}</dd>
+          </dl>
+        </section>
+
+        {pagina.prerrequisitos.length > 0 && (
+          <section class="ficha__seccion">
+            <h2>Qué conviene saber antes</h2>
+            <ul class="ficha__lista">
+              {pagina.prerrequisitos.map((requisito) => (
+                <li>
+                  {requisito.clase === 'saber' ? (
+                    requisito.texto
+                  ) : requisito.clase === 'carpeta' ? (
+                    <a href={direccionDe(`carpeta:${requisito.id}`, base)}>{requisito.titulo}</a>
+                  ) : (
+                    <a href={direccionDe(`recurso:${requisito.id}`, base)}>{requisito.titulo}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {pagina.relacionadas.length > 0 && (
+          <section class="ficha__seccion">
+            <h2>Obras relacionadas</h2>
+            <ul class="ficha__lista">
+              {pagina.relacionadas.map((otra) => (
+                <li>
+                  <a href={direccionDe(`recurso:${otra.id}`, base)}>{otra.titulo}</a>{' '}
+                  <span class="ficha__lista-anios">({otra.anio})</span>
+                  {otra.dePago && (
+                    <>
+                      {' '}
+                      <span class="ficha__etiqueta-pago">De pago</span>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {pagina.hitos.length > 0 && (
+          <section class="ficha__seccion">
+            <h2>Momentos de la historia que documenta</h2>
+            <ul class="ficha__lista">
+              {pagina.hitos.map((hito) => {
+                const enlace = enlaceDeHito(hito.id, base);
+                return (
+                  <li>
+                    {enlace === null ? hito.titulo : <a href={enlace}>{hito.titulo}</a>}{' '}
+                    <span class="ficha__lista-anios">({hito.anio})</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {pagina.temas.length > 0 && (
+          <section class="ficha__seccion">
+            <h2>Temas que atraviesa</h2>
+            <ul class="ficha__lista">
+              {pagina.temas.map((tema) => (
+                <li>
+                  <a href={enlaceDeTema(tema.id, base)}>{tema.titulo}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {pagina.rutas.length > 0 && (
+          <section class="ficha__seccion">
+            <h2>Rutas de lectura</h2>
+            <ul class="ficha__lista">
+              {pagina.rutas.map((ruta) => (
+                <li>
+                  <a href={enlaceDeRuta(ruta.id, base)}>{ruta.titulo}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {pagina.citas.length > 0 && (
+          <section class="ficha__seccion">
+            <h2>Dónde se cita en el libro</h2>
+            <ul class="ficha__lista">
+              {pagina.citas.map((cita) => (
+                <li>
+                  <a href={direccionDe(cita.elemento, base)}>{cita.titulo}</a>{' '}
+                  <span class="ficha__cita-contexto">({cita.contexto})</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </article>
+    </main>
+  </body>
+</html>

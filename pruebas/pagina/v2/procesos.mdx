@@ -65,3 +65,52 @@ Una llamada al sistema no salta directamente a una dirección del núcleo. La in
 ```
 
 Si un programa de usuario intenta leer directamente memoria del núcleo, la MMU dispara una excepción antes de que el dato llegue a ningún registro. Consulta también el [manual de páginas de Linux](https://man7.org/linux/man-pages/man2/fork.2.html) para ver las garantías de POSIX sobre `fork`.
+
+## Lo que cuenta Linux de un proceso en x86-64
+
+Cada fila de esta tabla sale de un campo de `/proc/self/status`, que es donde Linux enseña a cualquiera lo que sabe de un proceso sin tener que leer su memoria:
+
+| Campo     | Qué dice                                          |
+| --------- | ------------------------------------------------- |
+| `Name`    | El nombre del ejecutable, cortado a 15 caracteres |
+| `State`   | En qué estado está, con una letra                 |
+| `Tgid`    | El identificador que ven los programas            |
+| `Pid`     | El de este hilo                                   |
+| `PPid`    | El del padre                                      |
+| `VmPeak`  | Cuánta memoria virtual ha llegado a tener         |
+| `VmSize`  | Cuánta tiene ahora                                |
+| `VmRSS`   | Cuánta está en la memoria física                  |
+| `VmData`  | Lo que ocupan sus datos                           |
+| `VmStk`   | Lo que ocupa su pila                              |
+| `Threads` | Cuántos hilos lleva dentro                        |
+| `SigBlk`  | Qué señales tiene bloqueadas                      |
+
+Las cantidades van en kB, y una página ocupa 4 KiB. Poner un registro a cero cuesta 0 ciclos en muchos procesadores: `xor eax, eax`, por ejemplo, ni siquiera llega a ejecutarse. Este programa lee el archivo y enseña solo las líneas de memoria:
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    FILE *estado = fopen("/proc/self/status", "r");
+    if (estado == NULL) {
+        perror("no se puede leer el estado");
+        return 1;
+    }
+    char linea[256];
+    while (fgets(linea, sizeof linea, estado) != NULL) {
+        if (strncmp(linea, "Vm", 2) == 0) {
+            fputs(linea, stdout);
+        }
+    }
+    if (ferror(estado)) {
+        perror("la lectura se ha cortado");
+        fclose(estado);
+        return 1;
+    }
+    fclose(estado);
+    return 0;
+}
+```
+
+Si lo ejecutas dos veces verás números parecidos, pero no iguales. Entre una y otra el núcleo ha repartido las páginas de otra forma, y la biblioteca de C ha pedido la memoria en otro orden. Lo que no cambia es la relación entre ellos: la memoria física nunca pasa de la virtual, porque una página que está en la memoria física tiene que estar antes en la tabla de páginas del proceso. En cambio, la virtual puede ser cien veces mayor sin que falte nada, y eso es justo lo que hace posible reservar un vector enorme y tocar solo su principio.

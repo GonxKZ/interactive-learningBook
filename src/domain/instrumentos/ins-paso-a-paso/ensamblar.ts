@@ -274,19 +274,21 @@ export function ensamblar(texto: string, base: number): Ensamblado {
     });
     direcciones = nuevas;
   };
-  colocar();
-  for (let crece = true; crece;) {
-    crece = false;
+  /** Pasa a la forma larga los saltos que no llegan con un byte, y dice si ha habido alguno. */
+  const alargar = (): boolean => {
+    const antes = largos.size;
     piezas.forEach(({ contenido }, lugar) => {
       if (contenido.tipo !== 'salto' || largos.has(lugar)) return;
       const { salto } = contenido;
       if (seSaleDeUnByte(salto, direcciones[lugar] ?? base, buscar(salto.etiqueta) ?? base)) {
         largos.add(lugar);
-        crece = true;
       }
     });
-    if (crece) colocar();
-  }
+    return largos.size > antes;
+  };
+  // Alargar uno aleja a los demás, así que se repite hasta que todos llegan.
+  colocar();
+  while (alargar()) colocar();
   return {
     tipo: 'listo',
     lineas: piezas.map((pieza, lugar) => {

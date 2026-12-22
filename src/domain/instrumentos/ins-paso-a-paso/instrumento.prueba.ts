@@ -33,7 +33,7 @@ function finales(id: string): readonly Estado[] {
 }
 function respuesta(id: string): string {
   const prediccion = escenarios.find((una) => una.id === id)?.prediccion;
-  const [uno, otro = uno] = finales(id).map((estado) => ({ estado }));
+  const [uno, otro = uno] = finales(id).map((estado) => ({ estado, terminada: true }));
   if (prediccion === undefined || uno === undefined || otro === undefined)
     throw new Error(`«${id}» no pregunta`);
   if (prediccion.segun === 'esta-historia') {

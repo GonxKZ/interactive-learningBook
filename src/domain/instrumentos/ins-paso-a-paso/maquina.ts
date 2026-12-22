@@ -94,9 +94,10 @@ const EFAULT = -14n;
 const EBADF = -9n;
 
 /** Algo que detiene la instrucción a medias. Lo que llevara hecho no cuenta. */
-class Fallo {
+class Fallo extends Error {
   readonly final: Final;
   constructor(final: Final) {
+    super(final.tipo);
     this.final = final;
   }
 }

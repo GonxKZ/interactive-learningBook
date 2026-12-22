@@ -145,13 +145,15 @@ function leer(
   });
   const registros: Record<string, number> = { ...franja.registros, ...orden.valores };
   // Primero se lee todo y después se escribe: una lectura no ve lo que deja otra de la misma orden.
-  for (const { lectura, valor } of leidas) registros[lectura.registro] = valor;
+  for (const { lectura, valor } of leidas) {
+    if (lectura.registro !== null) registros[lectura.registro] = valor;
+  }
   for (const [destino, origen] of Object.entries(orden.copias ?? {}))
-    registros[destino] = registros[origen] ?? 0;
+    registros[destino] = origen === 'elemento' ? visita.elemento : (registros[origen] ?? 0);
   const palabras = leidas.flatMap(({ palabra }) => (palabra === undefined ? [] : [palabra]));
   const cambiados = [
     ...Object.keys(orden.valores ?? {}),
-    ...leidas.map(({ lectura }) => lectura.registro),
+    ...leidas.flatMap(({ lectura }) => lectura.registro ?? []),
     ...Object.keys(orden.copias ?? {}),
   ];
   return {

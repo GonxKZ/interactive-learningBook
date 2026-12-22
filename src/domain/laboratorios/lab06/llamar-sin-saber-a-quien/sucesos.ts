@@ -13,7 +13,7 @@ export type Accion =
   | { readonly tipo: 'tocar'; readonly pieza: IdPieza };
 
 export interface Dato {
-  readonly registro: string;
+  readonly registro: string | null;
   /** El valor que queda en el registro, ya escrito. */
   readonly valor: string;
   /** Cómo se llama la palabra que se ha leído; nulo si ahí no hay ninguna. */

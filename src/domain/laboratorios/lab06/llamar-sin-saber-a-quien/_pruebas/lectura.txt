@@ -5,6 +5,7 @@ La misma línea, `figura.area()`, en C, C++, Java y Rust. Se ve la memoria de ca
 + En C++, los objetos y sus tablas siguen la ABI de Itanium: la distancia al principio, la descripción del tipo, los dos destructores y, con dos bases, el código que corrige `this`.
 + En Java, la cabecera de doce bytes, las referencias de cuatro bytes, la tabla de métodos con los cinco de `Object` y la tabla de interfaces, que se busca en cada llamada.
 + En Rust, el puntero de dos palabras y una tabla con cómo destruir el valor, su tamaño, su alineación y los métodos del rasgo.
++ Una `std::function` de la biblioteca de GCC: treinta y dos bytes, con sitio para dieciséis dentro y dos direcciones de función.
 + Lo que `malloc` añade a cada trozo en glibc 2.43: ocho bytes delante y tamaños de dieciséis en dieciséis, con treinta y dos como mínimo.
 - Las direcciones son de ejemplo. El sistema las cambia en cada ejecución; las distancias entre las palabras de un mismo bloque no cambian.
 - Un paso no es un tiempo. Una lectura que está en la caché L1 cuesta unos cuatro ciclos y otra que hay que traer de la RAM, cientos, y aquí las dos son un paso.
@@ -114,7 +115,7 @@ Las figuras tenían una función, `area`, y ahora tienen cuatro. En C, esta vez,
   ( ) Los de C y los de C++
   ( ) Los de los cuatro
   ( ) Ninguno
-El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen 48 bytes en C++, 576 en Java, donde cada método nuevo trae además su ficha, y 48 en Rust. Con mil figuras, esa diferencia es casi toda la memoria. Lo que gana C es leer una palabra menos en cada llamada.
+El círculo de C pasa de 16 a 40 bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen 48 bytes en C++, 576 en Java, donde cada método nuevo trae además su ficha, y 48 en Rust. Con mil círculos, C escribe 24.000 bytes de direcciones repetidas. Lo que gana es leer una palabra menos en cada llamada.
 
 [Una función]
 1. C, C++, Java y Rust dan un paso
@@ -277,7 +278,7 @@ Un programa en C con su `struct` de operaciones y el mismo en C++ con `virtual`.
   ( ) Una
   ( ) Dos
   ( ) Al revés: a mano se lee más
-C lee 3 palabras y C++, 3: el objeto, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el `ops` de C. La tabla de C++ es más larga (112 bytes entre las dos clases, y 48 en C) porque el compilador añade la descripción del tipo y dos destructores. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.
+Las dos leen 3 palabras: el elemento de la lista, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el `ops` de C. La tabla de C++ es más larga (112 bytes entre las dos clases, y 48 en C) porque el compilador añade la descripción del tipo y dos destructores. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.
 
 1. C y C++ dan un paso
    En C, el elemento 1 de la lista es una dirección: `rdi` recibe `0x5555 5555 9030`, la del círculo 1.
@@ -516,7 +517,7 @@ La misma lista de formas con dos bases, solo en C++. En la otra historia, la tab
   ( ) La suma sale igual: son los mismos objetos
   (x) Da otra suma y no avisa nadie
   ( ) Se llama a la función de otra figura
-La suma da 0 en vez de 21,708. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de `malloc`. Leído como un `double`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador hace esto. Tú puedes hacerlo con un `reinterpret_cast` a la segunda base, o pasando la dirección por un `void*`.
+La suma da 0 en vez de 21,708. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de `malloc`. Leído como un `double`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador deja la tabla así. Quien se salta la corrección es el programador, con un `reinterpret_cast<Forma*>`: entonces se mira la primera tabla en vez de la segunda y la llamada acaba en `codigo`, que ocupa ese hueco.
 
 [Con el ajuste]
 1. C++ da un paso
@@ -596,7 +597,7 @@ Ahora hay una lista para los círculos y otra para los rectángulos, y nadie pue
   ( ) Un salto directo a la función, sin leer la tabla
   (x) Nada: el cuerpo de `area` está copiado en el bucle
   ( ) Las mismas lecturas, porque el objeto no ha cambiado
-En las cuatro franjas hay cero saltos: el compilador ha puesto el producto dentro del bucle. Lo que no desaparece es lo que ya estaba en la memoria. Un círculo sigue ocupando 16 bytes en C, 16 bytes en C++ y 24 en Java, con su puntero a la tabla o su cabecera, aunque nadie los lea. En Rust son 8, los del radio, porque el objeto nunca supo de qué tipo era.
+No hay ni un salto en ninguna franja: el compilador ha puesto el producto dentro del bucle. Lo que no desaparece es lo que ya estaba en la memoria. Un círculo sigue ocupando 16 bytes en C, 16 bytes en C++ y 24 en Java, con su puntero a la tabla o su cabecera, aunque nadie los lea. En Rust son 8, los del radio, porque el objeto nunca supo de qué tipo era.
 
 [El tipo se sabe]
 1. C, C++, Java y Rust dan un paso
@@ -816,6 +817,86 @@ Hay 3 copias, una por tipo, y `dyn` sigue con uno: un solo bucle que pregunta a 
    En Rust con `dyn`, el procesador salta a `<Triangulo as Forma>::area`.
 12. Rust con `dyn` da un paso
    En Rust con `dyn`, `<Triangulo as Forma>::area` lee `base` (4) y `altura` (2) y devuelve 4. La suma va por 13,1416.
+
+## borrar-el-tipo-a-mano: Borrar el tipo a mano
+Una lista de `std::function<double()>` al lado de la de `Box<dyn Forma>`. Aquí ninguna figura hereda de nada. En la segunda historia cada una lleva además un `id` de ocho bytes. Mira dónde cae.
+
+¿Qué figuras dejan de caber dentro de su `std::function` al ponerles el `id`?
+  ( ) Ninguna
+  (x) El rectángulo
+  ( ) Los círculos
+  ( ) Todas
+Dentro hay 16 bytes. El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rectángulo, de 16 a 24, y se va a su propio trozo de `malloc`. Nadie avisa de eso: se nota en la llamada, que lee una palabra más. El estándar recomienda que lo pequeño vaya dentro y no dice cuánto es pequeño: los 16 bytes son de la biblioteca de GCC. A cambio de 32 bytes por elemento, el doble que en Rust, la dirección de la función está en la propia lista y se llega a ella con una lectura en vez de 2.
+
+[Solo las medidas]
+1. C++ y Rust dan un paso
+   En C++, el elemento 1 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En Rust, el elemento 1 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 1 y `rax`, la de la tabla de `Circulo` como `Forma`.
+2. C++ y Rust dan un paso
+   En C++, el procesador salta a `_M_invoke<Circulo>`.
+   En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
+3. C++ y Rust dan un paso
+   En C++, `_M_invoke<Circulo>` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
+   En Rust, el procesador salta a `<Circulo as Forma>::area`.
+4. Rust da un paso
+   En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
+5. Empieza la llamada 2
+   En C++, el elemento 2 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Rectangulo>`. La otra dirección, la de `_M_manager<Rectangulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
+6. C++ y Rust dan un paso
+   En C++, el procesador salta a `_M_invoke<Rectangulo>`.
+   En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 95e0`.
+7. C++ y Rust dan un paso
+   En C++, `_M_invoke<Rectangulo>` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
+8. Rust da un paso
+   En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+9. Empieza la llamada 3
+   En C++, el elemento 3 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
+10. C++ y Rust dan un paso
+   En C++, el procesador salta a `_M_invoke<Circulo>`.
+   En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
+11. C++ y Rust dan un paso
+   En C++, `_M_invoke<Circulo>` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Rust, el procesador salta a `<Circulo as Forma>::area`.
+12. Rust da un paso
+   En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+[Con un `id`]
+1. C++ y Rust dan un paso
+   En C++, el elemento 1 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En Rust, el elemento 1 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 1 y `rax`, la de la tabla de `Circulo` como `Forma`.
+2. C++ y Rust dan un paso
+   En C++, el procesador salta a `_M_invoke<Circulo>`.
+   En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
+3. C++ y Rust dan un paso
+   En C++, `_M_invoke<Circulo>` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
+   En Rust, el procesador salta a `<Circulo as Forma>::area`.
+4. Rust da un paso
+   En Rust, `<Circulo as Forma>::area` lee `r` (1) y devuelve 3,1416. La suma va por 3,1416.
+5. Empieza la llamada 2
+   En C++, el elemento 2 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Rectangulo>`. La otra dirección, la de `_M_manager<Rectangulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En Rust, el elemento 2 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del rectángulo 2 y `rax`, la de la tabla de `Rectangulo` como `Forma`.
+6. C++ y Rust dan un paso
+   En C++, el procesador salta a `_M_invoke<Rectangulo>`.
+   En Rust, en esa tabla está la dirección de `<Rectangulo as Forma>::area`: `0x5555 5556 9600`.
+7. C++ y Rust dan un paso
+   En C++, la figura no cabía en el elemento. Ahí está su dirección: `rax` recibe `0x5555 5556 b090`, la del rectángulo 2.
+   En Rust, el procesador salta a `<Rectangulo as Forma>::area`.
+8. C++ y Rust dan un paso
+   En C++, `_M_invoke<Rectangulo>` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+   En Rust, `<Rectangulo as Forma>::area` lee `ancho` (2) y `alto` (3) y devuelve 6. La suma va por 9,1416.
+9. Empieza la llamada 3
+   En C++, el elemento 3 lleva dentro la dirección de la función: `rip` recibe la de `_M_invoke<Circulo>`. La otra dirección, la de `_M_manager<Circulo>`, solo se compara con cero, por si la `std::function` estuviera vacía.
+   En Rust, el elemento 3 de la lista son dos direcciones y se leen a la vez: `rdi` recibe la del círculo 3 y `rax`, la de la tabla de `Circulo` como `Forma`.
+10. C++ y Rust dan un paso
+   En C++, el procesador salta a `_M_invoke<Circulo>`.
+   En Rust, en esa tabla está la dirección de `<Circulo as Forma>::area`: `0x5555 5556 95c0`.
+11. C++ y Rust dan un paso
+   En C++, `_M_invoke<Circulo>` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
+   En Rust, el procesador salta a `<Circulo as Forma>::area`.
+12. Rust da un paso
+   En Rust, `<Circulo as Forma>::area` lee `r` (2) y devuelve 12,5664. La suma va por 21,708.
 
 ## libre: Mesa libre
 Pon las figuras que quieras, elige cómo llama cada lenguaje y cuántas funciones tiene una `Forma`. Toca la palabra que leerías tú si fueras el procesador.

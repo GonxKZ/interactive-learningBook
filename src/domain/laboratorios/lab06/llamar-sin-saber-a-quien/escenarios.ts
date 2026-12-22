@@ -1,6 +1,7 @@
 /** Las escenas de la mesa. Las respuestas y las cifras de las explicaciones salen de lo que hace el motor. */
 import type { Escenario } from '../../nucleo/motor.ts';
 import { escribirNumero } from '../comun/bytes.ts';
+import { tiposDe } from '../comun/figuras.ts';
 import type { Figura } from '../comun/figuras.ts';
 import { copiasDelBucle, memoriaDeLosDatos, memoriaDeLosTipos, tamanoDelObjeto } from './cuentas.ts';
 import type { Estado } from './estado.ts';
@@ -134,7 +135,11 @@ const dondeGuardaCadaUnoLaTabla: EscenarioDeLlamadas = {
       const [, cpp = 0, java = 0, rust = 0] = cuatro.franjas.map(
         (franja, posicion) => memoriaDeLosTipos(franja) - memoriaDeLosTipos(una.franjas[posicion] ?? franja),
       );
-      return `El círculo de C pasa de ${antes === undefined ? 0 : tamanoDelObjeto(antes, 1)} a ${despues === undefined ? 0 : tamanoDelObjeto(despues, 1)} bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen ${cpp} bytes en C++, ${java} en Java, donde cada método nuevo trae además su ficha, y ${rust} en Rust. Con mil figuras, esa diferencia es casi toda la memoria. Lo que gana C es leer una palabra menos en cada llamada.`;
+      const [medida = 0, medidaDespues = 0] = [antes, despues].map((franja) =>
+        franja === undefined ? 0 : tamanoDelObjeto(franja, 1),
+      );
+      const crece = medidaDespues - medida;
+      return `El círculo de C pasa de ${medida} a ${medidaDespues} bytes, y lo mismo cada figura que se cree. Los otros tres guardan las direcciones una sola vez por tipo: entre las dos clases, las tablas crecen ${cpp} bytes en C++, ${java} en Java, donde cada método nuevo trae además su ficha, y ${rust} en Rust. Con mil círculos, C escribe ${escribirNumero(1000 * crece)} bytes de direcciones repetidas. Lo que gana es leer una palabra menos en cada llamada.`;
     },
   },
 };
@@ -165,7 +170,7 @@ const despachoEnC: EscenarioDeLlamadas = {
     explicacion: ([{ estado }]) => {
       const [enC = 0, enCpp = 0] = deTodas(estado, ({ llamada }) => llamada.lecturas);
       const [tablasDeC = 0, tablasDeCpp = 0] = deTodas(estado, memoriaDeLosTipos);
-      return `C lee ${enC} palabras y C++, ${enCpp}: el objeto, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el \`ops\` de C. La tabla de C++ es más larga (${tablasDeCpp} bytes entre las dos clases, y ${tablasDeC} en C) porque el compilador añade la descripción del tipo y dos destructores. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.`;
+      return `${enC === enCpp ? `Las dos leen ${enC} palabras` : `C lee ${enC} palabras y C++, ${enCpp}`}: el elemento de la lista, la tabla y la función. El puntero escondido de C++ ocupa el mismo sitio que el \`ops\` de C. La tabla de C++ es más larga (${tablasDeCpp} bytes entre las dos clases, y ${tablasDeC} en C) porque el compilador añade la descripción del tipo y dos destructores. La diferencia grande está en quién se equivoca: en C hay que acordarse de poner la tabla en cada figura, y nada avisa si es la de otra.`;
     },
   },
 };
@@ -226,7 +231,7 @@ const ajusteDeThis: EscenarioDeLlamadas = {
     segun: 'las-dos-historias',
     correcta: ([{ estado: con }, { estado: sin }]) => (sin.franjas[0]?.suma === con.franjas[0]?.suma ? 0 : 1),
     explicacion: ([{ estado: con }, { estado: sin }]) =>
-      `La suma da ${escribirNumero(sin.franjas[0]?.suma ?? 0)} en vez de ${escribirNumero(con.franjas[0]?.suma ?? 0)}. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de \`malloc\`. Leído como un \`double\`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador hace esto. Tú puedes hacerlo con un \`reinterpret_cast\` a la segunda base, o pasando la dirección por un \`void*\`.`,
+      `La suma da ${escribirNumero(sin.franjas[0]?.suma ?? 0)} en vez de ${escribirNumero(con.franjas[0]?.suma ?? 0)}. La función es la correcta, pero cree que el objeto empieza 16 bytes más allá, y donde espera el radio encuentra el tamaño del trozo siguiente de \`malloc\`. Leído como un \`double\`, ese entero es un número tan pequeño que el área se queda en cero. Ningún compilador deja la tabla así. Quien se salta la corrección es el programador, con un \`reinterpret_cast<Forma*>\`: entonces se mira la primera tabla en vez de la segunda y la llamada acaba en \`codigo\`, que ocupa ese hueco.`,
   },
 };
 
@@ -253,7 +258,7 @@ const cuandoElCompiladorYaLoSabe: EscenarioDeLlamadas = {
     },
     explicacion: ([{ estado }]) => {
       const [c = 0, cpp = 0, java = 0, rust = 0] = deTodas(estado, (franja) => tamanoDelObjeto(franja, 1));
-      return `En las cuatro franjas hay cero saltos: el compilador ha puesto el producto dentro del bucle. Lo que no desaparece es lo que ya estaba en la memoria. Un círculo sigue ocupando ${c} bytes en C, ${cpp} bytes en C++ y ${java} en Java, con su puntero a la tabla o su cabecera, aunque nadie los lea. En Rust son ${rust}, los del radio, porque el objeto nunca supo de qué tipo era.`;
+      return `No hay ni un salto en ninguna franja: el compilador ha puesto el producto dentro del bucle. Lo que no desaparece es lo que ya estaba en la memoria. Un círculo sigue ocupando ${c} bytes en C, ${cpp} bytes en C++ y ${java} en Java, con su puntero a la tabla o su cabecera, aunque nadie los lea. En Rust son ${rust}, los del radio, porque el objeto nunca supo de qué tipo era.`;
     },
   },
 };
@@ -330,6 +335,51 @@ const rustMonomorfizacionYDyn: EscenarioDeLlamadas = {
   },
 };
 
+const BORRANDO: Configuracion = {
+  ...DE_SERIE,
+  franjas: [
+    { lenguaje: 'cpp', llamada: 'function' },
+    { lenguaje: 'rust', llamada: 'dyn' },
+  ],
+};
+
+/** Los tipos de figura que no caben dentro de su elemento y están sueltos en el montón. */
+const deFuera = ({ franjas: [primera] }: Estado): string =>
+  tiposDe(
+    (primera?.mundo.visitas ?? [])
+      .filter(({ objeto }) =>
+        primera?.mundo.bloques.some(({ id, padre }) => id === objeto && padre === primera.id),
+      )
+      .map(({ figura }) => figura),
+  ).join(',');
+
+const borrarElTipoAMano: EscenarioDeLlamadas = {
+  id: 'borrar-el-tipo-a-mano',
+  titulo: 'Borrar el tipo a mano',
+  invitacion:
+    'Una lista de `std::function<double()>` al lado de la de `Box<dyn Forma>`. Aquí ninguna figura hereda de nada. En la segunda historia cada una lleva además un `id` de ocho bytes. Mira dónde cae.',
+  configuracion: BORRANDO,
+  comparar: {
+    rotulos: ['Solo las medidas', 'Con un `id`'],
+    configuracion: { ...BORRANDO, familia: 'nombrado-y-forma' },
+  },
+  horizonte: 18,
+  fotogramas: [0, 1, 4],
+  prediccion: {
+    pregunta: '¿Qué figuras dejan de caber dentro de su `std::function` al ponerles el `id`?',
+    opciones: ['Ninguna', 'El rectángulo', 'Los círculos', 'Todas'],
+    segun: 'las-dos-historias',
+    correcta: ([, { estado }]) =>
+      ['', 'rectangulo', 'circulo', 'circulo,rectangulo'].indexOf(deFuera(estado)),
+    explicacion: ([{ estado: sin }, { estado: con }]) => {
+      const [antes] = sin.franjas;
+      const [despues, enRust] = con.franjas;
+      if (antes === undefined || despues === undefined || enRust === undefined) return '';
+      return `Dentro hay 16 bytes. El círculo pasa de ${tamanoDelObjeto(antes, 1)} bytes a ${tamanoDelObjeto(despues, 1)} y sigue cabiendo; el rectángulo, de ${tamanoDelObjeto(antes, 2)} a ${tamanoDelObjeto(despues, 2)}, y se va a su propio trozo de \`malloc\`. Nadie avisa de eso: se nota en la llamada, que lee una palabra más. El estándar recomienda que lo pequeño vaya dentro y no dice cuánto es pequeño: los 16 bytes son de la biblioteca de GCC. A cambio de ${despues.mundo.bytesPorElemento ?? 0} bytes por elemento, el doble que en Rust, la dirección de la función está en la propia lista y se llega a ella con una lectura en vez de ${enRust.llamada.cadena}.`;
+    },
+  },
+};
+
 const libre: EscenarioDeLlamadas = {
   id: 'libre',
   titulo: 'Mesa libre',
@@ -353,5 +403,6 @@ export const escenarios: readonly [EscenarioDeLlamadas, ...EscenarioDeLlamadas[]
   cuandoElCompiladorYaLoSabe,
   virtualOPlantilla,
   rustMonomorfizacionYDyn,
+  borrarElTipoAMano,
   libre,
 ];

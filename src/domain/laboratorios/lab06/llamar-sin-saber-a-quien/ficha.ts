@@ -11,6 +11,7 @@ export const ficha: FichaDeMesa = {
     'En C++, los objetos y sus tablas siguen la ABI de Itanium: la distancia al principio, la descripción del tipo, los dos destructores y, con dos bases, el código que corrige `this`.',
     'En Java, la cabecera de doce bytes, las referencias de cuatro bytes, la tabla de métodos con los cinco de `Object` y la tabla de interfaces, que se busca en cada llamada.',
     'En Rust, el puntero de dos palabras y una tabla con cómo destruir el valor, su tamaño, su alineación y los métodos del rasgo.',
+    'Una `std::function` de la biblioteca de GCC: treinta y dos bytes, con sitio para dieciséis dentro y dos direcciones de función.',
     'Lo que `malloc` añade a cada trozo en glibc 2.43: ocho bytes delante y tamaños de dieciséis en dieciséis, con treinta y dos como mínimo.',
   ],
   omite: [
@@ -26,6 +27,7 @@ export const ficha: FichaDeMesa = {
   ],
   fuentes: [
     { recurso: '06-2026-itanium-cxx-abi', lugar: '§2.4, §2.5 y §3.2' },
+    { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§11.7.3 y §22.10.17.3' },
     { recurso: '10-2026-the-rust-reference-print', lugar: 'Trait objects y Trait object layout' },
     { recurso: '09-2026-jvms27', lugar: '§2.7, §5.4.6 y §6.5, invokevirtual e invokeinterface' },
     { recurso: '09-2019-shipilev-quark-23-compressed-references', lugar: 'Theory' },

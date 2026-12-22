@@ -162,7 +162,12 @@ export function mundoDeRust(franja: string, modo: ModoRust, configuracion: Confi
         nombre: `sumar::<${FIGURAS[tipo].clase}>`,
         papel: 'bucle',
         figura: tipo,
-        ordenes: [calcular(tipo, 'elemento', campos(tipo), { direccion: 'rax' })],
+        ordenes: [
+          calcular(tipo, 'elemento', campos(tipo), {
+            direccion: 'rax',
+            registros: ['xmm2', tipo === 'triangulo' ? 'xmm2' : 'xmm1'],
+          }),
+        ],
       });
     }
   }

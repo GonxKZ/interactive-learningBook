@@ -15,15 +15,15 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
   const [primero = NADIE, segundo = NADIE, tercero = NADIE] = datos;
   switch (idea) {
     case 'elemento':
-      return `En ${en}, el elemento ${numero} de la lista es una dirección: \`${primero.registro}\` recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
+      return `En ${en}, el elemento ${numero} de la lista es una dirección: \`${primero.registro ?? ''}\` recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
     case 'elemento-comprimido':
       return `En ${en}, el elemento ${numero} de la lista son cuatro bytes, \`${primero.leido}\`. Multiplicados por ocho dan \`${primero.valor}\`, la dirección ${de(lleva(primero))}.`;
     case 'elemento-doble':
-      return `En ${en}, el elemento ${numero} de la lista son dos direcciones y se leen a la vez: \`${primero.registro}\` recibe la ${de(lleva(primero))} y \`${segundo.registro}\`, la ${de(lleva(segundo))}.`;
+      return `En ${en}, el elemento ${numero} de la lista son dos direcciones y se leen a la vez: \`${primero.registro ?? ''}\` recibe la ${de(lleva(primero))} y \`${segundo.registro ?? ''}\`, la ${de(lleva(segundo))}.`;
     case 'tabla':
-      return `En ${en}, en esa dirección hay otra dirección: \`${primero.registro}\` recibe \`${primero.valor}\`, que cae en ${enFrase(lleva(primero))}.`;
+      return `En ${en}, en esa dirección hay otra dirección: \`${primero.registro ?? ''}\` recibe \`${primero.valor}\`, que cae en ${enFrase(lleva(primero))}.`;
     case 'clase':
-      return `En ${en}, la cabecera del objeto guarda su clase en cuatro bytes, \`${primero.leido}\`. Se les suma una dirección fija y \`${primero.registro}\` recibe la ${de(lleva(primero))}.`;
+      return `En ${en}, la cabecera del objeto guarda su clase en cuatro bytes, \`${primero.leido}\`. Se les suma una dirección fija y \`${primero.registro ?? ''}\` recibe la ${de(lleva(primero))}.`;
     case 'clase-e-interfaz':
       return `En ${en}, el código que reparte las llamadas lee tres cosas a la vez: en qué interfaz hay que buscar, cuál declara el método y de qué clase es el objeto. Es ${enFrase(lleva(tercero))}.`;
     case 'funcion':
@@ -38,6 +38,10 @@ function narrarLectura({ en, idea, numero, datos }: Lee): string {
       return `En ${en}, la tabla de interfaces va detrás de la de métodos. Para saltarse esta hay que saber cuántos huecos tiene: ${primero.leido}.`;
     case 'pareja':
       return `En ${en}, la primera pareja de la tabla de interfaces es la ${de(lleva(primero))}, la que se buscaba. Sus métodos empiezan a ${segundo.leido} bytes del principio de la clase.`;
+    case 'invocador':
+      return `En ${en}, el elemento ${numero} lleva dentro la dirección de la función: \`rip\` recibe la ${de(lleva(segundo))}. La otra dirección, la ${de(lleva(primero))}, solo se compara con cero, por si la \`std::function\` estuviera vacía.`;
+    case 'fuera':
+      return `En ${en}, la figura no cabía en el elemento. Ahí está su dirección: \`${primero.registro ?? ''}\` recibe \`${primero.valor}\`, la ${de(lleva(primero))}.`;
     case 'metodo-de-interfaz':
       return `En ${en}, ahí está por fin la ficha ${de(lleva(primero))}.`;
   }

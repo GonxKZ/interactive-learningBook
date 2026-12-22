@@ -52,6 +52,7 @@ const modos: fc.Arbitrary<Modo> = fc.constantFrom<Modo>(
   { lenguaje: 'cpp', llamada: 'virtual' },
   { lenguaje: 'cpp', llamada: 'final' },
   { lenguaje: 'cpp', llamada: 'plantilla' },
+  { lenguaje: 'cpp', llamada: 'function' },
   { lenguaje: 'java', llamada: 'virtual' },
   { lenguaje: 'java', llamada: 'final' },
   { lenguaje: 'rust', llamada: 'dyn' },
@@ -109,7 +110,9 @@ describe('con cualquier lista de figuras', () => {
       const vistas = new Map<string, Set<string>>();
       while (motor.siguiente(estado) !== null) {
         ({ estado } = motor.reducir(estado, { tipo: 'llamada' }));
-        for (const { id, llamada } of estado.franjas) {
+        // Una `std::function` lee una palabra más si la figura no le cabe dentro.
+        const iguales = estado.franjas.filter(({ modo }) => modo.llamada !== 'function');
+        for (const { id, llamada } of iguales) {
           const { lecturas, cadena, saltos } = llamada;
           vistas.set(id, (vistas.get(id) ?? new Set()).add(`${lecturas} ${cadena} ${saltos}`));
         }

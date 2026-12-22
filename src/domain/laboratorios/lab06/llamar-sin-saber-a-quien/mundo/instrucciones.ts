@@ -24,15 +24,22 @@ export function calcular(
   {
     prefijo = '',
     direccion = base,
-  }:
-    | { readonly prefijo?: 'v'; readonly direccion?: string }
-    | { readonly prefijo?: ''; readonly direccion?: string } = {},
+    registros = ['xmm1', 'xmm0'],
+    alReves = false,
+  }: {
+    readonly prefijo?: '' | 'v';
+    readonly direccion?: string;
+    /** El que recibe el campo si es el único, y el que lo recibe si hay que multiplicarlo por otro. */
+    readonly registros?: readonly [string, string];
+    /** El producto no depende del orden, y a veces el compilador lee antes el segundo campo. */
+    readonly alReves?: boolean;
+  } = {},
 ): Orden {
-  const instrucciones = campos.map(({ mas }, posicion) => {
-    const registro = campos.length === 1 ? 'xmm1' : 'xmm0';
+  const instrucciones = (alReves ? campos.toReversed() : campos).map(({ mas }, posicion) => {
+    const registro = campos.length === 1 ? registros[0] : registros[1];
     const memoria = enMemoria(direccion, mas);
     if (posicion === 0) return `${prefijo}movsd ${registro},${memoria}`;
-    return prefijo === 'v' ? `vmulsd xmm0,xmm0,${memoria}` : `mulsd xmm0,${memoria}`;
+    return prefijo === 'v' ? `vmulsd ${registro},${registro},${memoria}` : `mulsd ${registro},${memoria}`;
   });
   return { tipo: 'calcular', figura, base, campos, instrucciones };
 }

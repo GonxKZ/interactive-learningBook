@@ -18,9 +18,12 @@ export function nombreDeModo(modo: Modo): string {
         directa: 'C con llamadas directas',
       }[modo.llamada];
     case 'cpp':
-      return { virtual: 'C++ con `virtual`', final: 'C++ con `final`', plantilla: 'C++ con una plantilla' }[
-        modo.llamada
-      ];
+      return {
+        virtual: 'C++ con `virtual`',
+        final: 'C++ con `final`',
+        plantilla: 'C++ con una plantilla',
+        function: 'C++ con `std::function`',
+      }[modo.llamada];
     case 'java':
       return { virtual: 'Java', final: 'Java con `final`' }[modo.llamada];
     case 'rust':
@@ -38,6 +41,7 @@ const CON_ARTICULO: readonly (readonly [RegExp, string])[] = [
   [/^Triángulo/u, 'el triángulo'],
   [/^Parte/u, 'la parte'],
   [/^Ajuste/u, 'el ajuste'],
+  [/^`std::function`/u, 'la `std::function`'],
   [/^Tabla/u, 'la tabla'],
   [/^Segunda/u, 'la segunda'],
   [/^Método/u, 'el método'],

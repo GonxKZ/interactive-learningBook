@@ -55,6 +55,54 @@ const conModo = (modo: Modo, cambios: Partial<Configuracion> = {}): Configuracio
   ...cambios,
 });
 
+describe('`std::function`', () => {
+  const FUNCTION: Modo = { lenguaje: 'cpp', llamada: 'function' };
+  const dentro = conModo(FUNCTION);
+  const conId = conModo(FUNCTION, { familia: 'nombrado-y-forma' });
+
+  it('lleva la dirección de la función en el propio elemento: basta un turno de lecturas', () => {
+    const { estado } = seguir(dentro, [{ tipo: 'llamada' }]);
+    const { llamada, mundo, areas } = franja(estado, 'cpp');
+    expect(llamada).toMatchObject({ lecturas: 2, cadena: 1, saltos: 1, bloques: 2 });
+    expect(mundo.bytesPorElemento).toBe(32);
+    expect(areas).toEqual([Math.PI]);
+  });
+
+  it('guarda dentro las figuras de hasta dieciséis bytes y pide memoria para las demás', () => {
+    const sitios = (configuracion: Configuracion) =>
+      franja(motor.iniciar(configuracion), 'cpp')
+        .mundo.bloques.filter(({ papel }) => papel === 'objeto')
+        .map(({ padre, tamano }) => [padre, tamano]);
+    expect(sitios(dentro)).toEqual([
+      ['cpp/caja-1', 8],
+      ['cpp/caja-2', 16],
+      ['cpp/caja-3', 16],
+    ]);
+    expect(sitios(conId)).toEqual([
+      ['cpp/caja-1', 16],
+      ['cpp', 24],
+      ['cpp', 24],
+    ]);
+  });
+
+  it('necesita una lectura más si la figura está fuera', () => {
+    const { estado } = seguir(conId, [{ tipo: 'llamada' }, { tipo: 'llamada' }]);
+    expect(franja(estado, 'cpp').llamada).toMatchObject({ lecturas: 3, cadena: 2, saltos: 1 });
+    expect(franja(estado, 'cpp').areas).toEqual([Math.PI, 6]);
+  });
+
+  it('mira si está vacía, y eso no toca ningún registro', () => {
+    const { estado, sucesos } = seguir(dentro, [PASO]);
+    expect(Object.keys(franja(estado, 'cpp').registros).toSorted()).toEqual(['rdi', 'rip']);
+    expect(sucesos[0]?.tipo === 'lee' ? sucesos[0].piezas : []).toEqual([
+      'cpp/caja-1/gestor',
+      'cpp/caja-1/llamar',
+      'cpp/procesador/rip',
+      'cpp/procesador/rdi',
+    ]);
+  });
+});
+
 describe('una llamada en cada lenguaje', () => {
   it('lee tres palabras en cadena en C y en C++, cuatro en Java y dos en Rust', () => {
     const { estado } = seguir({ ...basica, figuras: [{ tipo: 'circulo', medidas: [1] }] }, [

@@ -15,6 +15,7 @@ export type Lenguaje = 'c' | 'cpp' | 'java' | 'rust';
 export type Modo =
   | { readonly lenguaje: 'c'; readonly llamada: 'funcion-en-el-objeto' | 'tabla' | 'directa' }
   | { readonly lenguaje: 'cpp'; readonly llamada: 'virtual' | 'final' | 'plantilla' }
+  | { readonly lenguaje: 'cpp'; readonly llamada: 'function' }
   | { readonly lenguaje: 'java'; readonly llamada: 'virtual' | 'final' }
   | { readonly lenguaje: 'rust'; readonly llamada: 'dyn' | 'generico' };
 
@@ -68,7 +69,10 @@ export type Papel =
   | 'destruir'
   | 'tamano'
   | 'alineacion'
-  | 'entrada';
+  | 'entrada'
+  | 'gestor'
+  | 'llamar'
+  | 'fuera';
 
 export type Formato = 'direccion' | 'entero' | 'real';
 
@@ -85,7 +89,7 @@ export interface Palabra {
 }
 
 export type PapelDeBloque =
-  'lista' | 'objeto' | 'base' | 'tabla' | 'clase' | 'descripcion' | 'metodo' | 'busqueda' | 'resto';
+  'lista' | 'caja' | 'objeto' | 'base' | 'tabla' | 'clase' | 'descripcion' | 'metodo' | 'busqueda' | 'resto';
 
 export interface Bloque {
   readonly id: IdPieza;
@@ -101,7 +105,8 @@ export interface Bloque {
 
 /** Una lectura de memoria: `registro = [base + indice·8 + sumando + mas] · escala + suma`. */
 export interface Lectura {
-  readonly registro: string;
+  /** Nulo si solo se compara con cero y no se guarda. */
+  readonly registro: string | null;
   /** Un registro, o `elemento`: la dirección del elemento de la lista por el que va el bucle. */
   readonly base: string;
   readonly indice?: string;
@@ -127,7 +132,9 @@ export type Idea =
   | 'entrada'
   | 'largo'
   | 'pareja'
-  | 'metodo-de-interfaz';
+  | 'metodo-de-interfaz'
+  | 'invocador'
+  | 'fuera';
 
 /** Lo que cabe en un paso. Las lecturas de una misma orden no dependen unas de otras. */
 export type Orden =
@@ -137,6 +144,7 @@ export type Orden =
       readonly lecturas: readonly Lectura[];
       /** Registros que reciben un valor sin leer la memoria. */
       readonly valores?: Readonly<Record<string, number>>;
+      /** Registros que reciben lo que hay en otro, o la dirección del `elemento`. */
       readonly copias?: Readonly<Record<string, string>>;
       readonly instrucciones: readonly string[];
     }

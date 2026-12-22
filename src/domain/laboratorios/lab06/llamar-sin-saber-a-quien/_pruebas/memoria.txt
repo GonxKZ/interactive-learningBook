@@ -560,10 +560,10 @@ sumar: leer mov rdi,QWORD PTR [rbx]
 sumar: leer mov rax,QWORD PTR [rdi]
 sumar: leer call QWORD PTR [rax+0x10]
 sumar: saltar 
-Circulo::~Circulo: restar sub rdi,0x8
-Circulo::~Circulo + delete: restar sub rdi,0x8
-Triangulo::~Triangulo: restar sub rdi,0x8
-Triangulo::~Triangulo + delete: restar sub rdi,0x8
+Circulo::~Circulo: restar sub rdi,0x8; jmp Circulo::~Circulo
+Circulo::~Circulo + delete: restar sub rdi,0x8; jmp Circulo::~Circulo + delete
+Triangulo::~Triangulo: restar sub rdi,0x8; jmp Triangulo::~Triangulo
+Triangulo::~Triangulo + delete: restar sub rdi,0x8; jmp Triangulo::~Triangulo + delete
 
 ## cpp virtual, nombrado-y-forma
 C++ = Llamada 2 de 2, acabada
@@ -652,14 +652,14 @@ sumar: leer mov rdi,QWORD PTR [rbx]
 sumar: leer mov rax,QWORD PTR [rdi]
 sumar: leer call QWORD PTR [rax+0x10]
 sumar: saltar 
-Circulo::~Circulo: restar sub rdi,0x10
-Circulo::~Circulo + delete: restar sub rdi,0x10
-Circulo::area: restar sub rdi,0x10
-Circulo::perimetro: restar sub rdi,0x10
-Triangulo::~Triangulo: restar sub rdi,0x10
-Triangulo::~Triangulo + delete: restar sub rdi,0x10
-Triangulo::area: restar sub rdi,0x10
-Triangulo::perimetro: restar sub rdi,0x10
+Circulo::~Circulo: restar sub rdi,0x10; jmp Circulo::~Circulo
+Circulo::~Circulo + delete: restar sub rdi,0x10; jmp Circulo::~Circulo + delete
+Circulo::area: restar sub rdi,0x10; jmp Circulo::area
+Circulo::perimetro: restar sub rdi,0x10; jmp Circulo::perimetro
+Triangulo::~Triangulo: restar sub rdi,0x10; jmp Triangulo::~Triangulo
+Triangulo::~Triangulo + delete: restar sub rdi,0x10; jmp Triangulo::~Triangulo + delete
+Triangulo::area: restar sub rdi,0x10; jmp Triangulo::area
+Triangulo::perimetro: restar sub rdi,0x10; jmp Triangulo::perimetro
 
 ## cpp final, forma
 C++ = Llamada 2 de 2, acabada
@@ -803,10 +803,10 @@ sumar(vector<Circulo*>): leer mov rdx,QWORD PTR [rax]
 sumar(vector<Circulo*>): calcular movsd xmm1,QWORD PTR [rdx+0x18]
 sumar(vector<Triangulo*>): leer mov rdx,QWORD PTR [rax]
 sumar(vector<Triangulo*>): calcular movsd xmm0,QWORD PTR [rdx+0x18]; mulsd xmm0,QWORD PTR [rdx+0x20]
-Circulo::~Circulo: restar sub rdi,0x8
-Circulo::~Circulo + delete: restar sub rdi,0x8
-Triangulo::~Triangulo: restar sub rdi,0x8
-Triangulo::~Triangulo + delete: restar sub rdi,0x8
+Circulo::~Circulo: restar sub rdi,0x8; jmp Circulo::~Circulo
+Circulo::~Circulo + delete: restar sub rdi,0x8; jmp Circulo::~Circulo + delete
+Triangulo::~Triangulo: restar sub rdi,0x8; jmp Triangulo::~Triangulo
+Triangulo::~Triangulo + delete: restar sub rdi,0x8; jmp Triangulo::~Triangulo + delete
 
 ## cpp final, nombrado-y-forma
 C++ = Llamada 2 de 2, acabada
@@ -899,14 +899,14 @@ sumar(vector<Circulo*>): leer mov rdx,QWORD PTR [rax]
 sumar(vector<Circulo*>): calcular movsd xmm1,QWORD PTR [rdx+0x18]
 sumar(vector<Triangulo*>): leer mov rdx,QWORD PTR [rax]
 sumar(vector<Triangulo*>): calcular movsd xmm0,QWORD PTR [rdx+0x18]; mulsd xmm0,QWORD PTR [rdx+0x20]
-Circulo::~Circulo: restar sub rdi,0x10
-Circulo::~Circulo + delete: restar sub rdi,0x10
-Circulo::area: restar sub rdi,0x10
-Circulo::perimetro: restar sub rdi,0x10
-Triangulo::~Triangulo: restar sub rdi,0x10
-Triangulo::~Triangulo + delete: restar sub rdi,0x10
-Triangulo::area: restar sub rdi,0x10
-Triangulo::perimetro: restar sub rdi,0x10
+Circulo::~Circulo: restar sub rdi,0x10; jmp Circulo::~Circulo
+Circulo::~Circulo + delete: restar sub rdi,0x10; jmp Circulo::~Circulo + delete
+Circulo::area: restar sub rdi,0x10; jmp Circulo::area
+Circulo::perimetro: restar sub rdi,0x10; jmp Circulo::perimetro
+Triangulo::~Triangulo: restar sub rdi,0x10; jmp Triangulo::~Triangulo
+Triangulo::~Triangulo + delete: restar sub rdi,0x10; jmp Triangulo::~Triangulo + delete
+Triangulo::area: restar sub rdi,0x10; jmp Triangulo::area
+Triangulo::perimetro: restar sub rdi,0x10; jmp Triangulo::perimetro
 
 ## cpp plantilla, forma
 C++ = Llamada 2 de 2, acabada
@@ -991,6 +991,114 @@ Circulo::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]
 Triangulo::area: calcular movsd xmm0,QWORD PTR [rdi+0x8]; mulsd xmm0,QWORD PTR [rdi+0x10]
 sumar<Circulo>: calcular movsd xmm1,QWORD PTR [rax+0x8]
 sumar<Triangulo>: calcular movsd xmm0,QWORD PTR [rax+0x8]; mulsd xmm0,QWORD PTR [rax+0x10]
+
+## cpp function, forma
+C++ = Llamada 2 de 2, acabada
+  La lista = 64 bytes · Dirección: 0x5555 5556 b020 · Con lo que añade `malloc`: 80 bytes
+    Tamaño del trozo = 0x51 · Dirección: 0x5555 5556 b018 · Bytes, en el orden de la memoria: 51 00 00 00 00 00 00 00 · Veces leída: 0
+    `std::function` 1 = 32 bytes · Dirección: 0x5555 5556 b020
+      Círculo 1 = 8 bytes · Dirección: 0x5555 5556 b020
+        Campo `r` = 1,5 · Dirección: 0x5555 5556 b020 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 f8 3f · Veces leída: 1
+      Sin usar = 0 · Dirección: 0x5555 5556 b028 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 00 · Veces leída: 0
+      Dirección de `_M_manager<Circulo>` = 0x5555 5555 5390 · Dirección: 0x5555 5556 b030 · Bytes, en el orden de la memoria: 90 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-circulo-gestor
+      Dirección de `_M_invoke<Circulo>` = 0x5555 5555 5370 · Dirección: 0x5555 5556 b038 · Bytes, en el orden de la memoria: 70 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-circulo-llamar
+    `std::function` 2 = 32 bytes · Dirección: 0x5555 5556 b040
+      Triángulo 2 = 16 bytes · Dirección: 0x5555 5556 b040
+        Campo `base` = 4 · Dirección: 0x5555 5556 b040 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 10 40 · Veces leída: 1
+        Campo `altura` = 2 · Dirección: 0x5555 5556 b048 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 40 · Veces leída: 1
+      Dirección de `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Dirección: 0x5555 5556 b050 · Bytes, en el orden de la memoria: d0 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-triangulo-gestor
+      Dirección de `_M_invoke<Triangulo>` = 0x5555 5555 53b0 · Dirección: 0x5555 5556 b058 · Bytes, en el orden de la memoria: b0 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-triangulo-llamar
+    Sitio de más = 0 · Dirección: 0x5555 5556 b060 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 00 · Veces leída: 0
+  `_M_invoke<Circulo>` = 0x5555 5555 5370 · Veces que se ha llamado: 1
+  `_M_manager<Circulo>` = 0x5555 5555 5390 · Veces que se ha llamado: 0
+  `_M_invoke<Triangulo>` = 0x5555 5555 53b0 · Veces que se ha llamado: 1
+  `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Veces que se ha llamado: 0
+  `sumar` = 0x5555 5555 53f0
+  El procesador = En `_M_invoke<Triangulo>`
+    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
+    Registro `rdi` = 0x5555 5556 b040 · apunta → cpp/caja-2
+  La suma = 11,0686 · Figuras sumadas: 2
+  Las cuentas = 2 lecturas y 1 salto · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 32 · Memoria de la lista y las figuras: 80 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
+_M_invoke<Circulo>: calcular movsd xmm1,QWORD PTR [rdi]
+_M_invoke<Triangulo>: calcular movsd xmm0,QWORD PTR [rdi+0x8]; mulsd xmm0,QWORD PTR [rdi]
+sumar: leer cmp QWORD PTR [rbx+0x10],0x0; mov rdi,rbx; call QWORD PTR [rbx+0x18]
+sumar: saltar 
+
+## cpp function, forma-y-nombrado
+C++ = Llamada 2 de 2, acabada
+  La lista = 64 bytes · Dirección: 0x5555 5556 b020 · Con lo que añade `malloc`: 80 bytes
+    Tamaño del trozo = 0x51 · Dirección: 0x5555 5556 b018 · Bytes, en el orden de la memoria: 51 00 00 00 00 00 00 00 · Veces leída: 0
+    `std::function` 1 = 32 bytes · Dirección: 0x5555 5556 b020
+      Círculo 1 = 16 bytes · Dirección: 0x5555 5556 b020
+        Campo `id` = 1 · Dirección: 0x5555 5556 b020 · Bytes, en el orden de la memoria: 01 00 00 00 00 00 00 00 · Veces leída: 0
+        Campo `r` = 1,5 · Dirección: 0x5555 5556 b028 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 f8 3f · Veces leída: 1
+      Dirección de `_M_manager<Circulo>` = 0x5555 5555 5390 · Dirección: 0x5555 5556 b030 · Bytes, en el orden de la memoria: 90 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-circulo-gestor
+      Dirección de `_M_invoke<Circulo>` = 0x5555 5555 5370 · Dirección: 0x5555 5556 b038 · Bytes, en el orden de la memoria: 70 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-circulo-llamar
+    `std::function` 2 = 32 bytes · Dirección: 0x5555 5556 b040
+      Dónde está la figura = 0x5555 5556 b070 · Dirección: 0x5555 5556 b040 · Bytes, en el orden de la memoria: 70 b0 56 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/objeto-2
+      Sin usar = 0 · Dirección: 0x5555 5556 b048 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 00 · Veces leída: 0
+      Dirección de `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Dirección: 0x5555 5556 b050 · Bytes, en el orden de la memoria: d0 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-triangulo-gestor
+      Dirección de `_M_invoke<Triangulo>` = 0x5555 5555 53b0 · Dirección: 0x5555 5556 b058 · Bytes, en el orden de la memoria: b0 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-triangulo-llamar
+    Sitio de más = 0 · Dirección: 0x5555 5556 b060 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 00 · Veces leída: 0
+  Triángulo 2 = 24 bytes · Dirección: 0x5555 5556 b070 · Con lo que añade `malloc`: 32 bytes
+    Tamaño del trozo = 0x21 · Dirección: 0x5555 5556 b068 · Bytes, en el orden de la memoria: 21 00 00 00 00 00 00 00 · Veces leída: 0
+    Campo `id` = 2 · Dirección: 0x5555 5556 b070 · Bytes, en el orden de la memoria: 02 00 00 00 00 00 00 00 · Veces leída: 0
+    Campo `base` = 4 · Dirección: 0x5555 5556 b078 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 10 40 · Veces leída: 1
+    Campo `altura` = 2 · Dirección: 0x5555 5556 b080 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 40 · Veces leída: 1
+  `_M_invoke<Circulo>` = 0x5555 5555 5370 · Veces que se ha llamado: 1
+  `_M_manager<Circulo>` = 0x5555 5555 5390 · Veces que se ha llamado: 0
+  `_M_invoke<Triangulo>` = 0x5555 5555 53b0 · Veces que se ha llamado: 1
+  `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Veces que se ha llamado: 0
+  `sumar` = 0x5555 5555 53f0
+  El procesador = En `_M_invoke<Triangulo>`
+    Registro `rax` = 0x5555 5556 b070 · apunta → cpp/objeto-2
+    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
+    Registro `rdi` = 0x5555 5556 b040 · apunta → cpp/caja-2
+  La suma = 11,0686 · Figuras sumadas: 2
+  Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 32 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
+_M_invoke<Circulo>: calcular movsd xmm1,QWORD PTR [rdi+0x8]
+_M_invoke<Triangulo>: leer mov rax,QWORD PTR [rdi]
+_M_invoke<Triangulo>: calcular movsd xmm0,QWORD PTR [rax+0x10]; mulsd xmm0,QWORD PTR [rax+0x8]
+sumar: leer cmp QWORD PTR [rbx+0x10],0x0; mov rdi,rbx; call QWORD PTR [rbx+0x18]
+sumar: saltar 
+
+## cpp function, nombrado-y-forma
+C++ = Llamada 2 de 2, acabada
+  La lista = 64 bytes · Dirección: 0x5555 5556 b020 · Con lo que añade `malloc`: 80 bytes
+    Tamaño del trozo = 0x51 · Dirección: 0x5555 5556 b018 · Bytes, en el orden de la memoria: 51 00 00 00 00 00 00 00 · Veces leída: 0
+    `std::function` 1 = 32 bytes · Dirección: 0x5555 5556 b020
+      Círculo 1 = 16 bytes · Dirección: 0x5555 5556 b020
+        Campo `id` = 1 · Dirección: 0x5555 5556 b020 · Bytes, en el orden de la memoria: 01 00 00 00 00 00 00 00 · Veces leída: 0
+        Campo `r` = 1,5 · Dirección: 0x5555 5556 b028 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 f8 3f · Veces leída: 1
+      Dirección de `_M_manager<Circulo>` = 0x5555 5555 5390 · Dirección: 0x5555 5556 b030 · Bytes, en el orden de la memoria: 90 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-circulo-gestor
+      Dirección de `_M_invoke<Circulo>` = 0x5555 5555 5370 · Dirección: 0x5555 5556 b038 · Bytes, en el orden de la memoria: 70 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-circulo-llamar
+    `std::function` 2 = 32 bytes · Dirección: 0x5555 5556 b040
+      Dónde está la figura = 0x5555 5556 b070 · Dirección: 0x5555 5556 b040 · Bytes, en el orden de la memoria: 70 b0 56 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/objeto-2
+      Sin usar = 0 · Dirección: 0x5555 5556 b048 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 00 · Veces leída: 0
+      Dirección de `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Dirección: 0x5555 5556 b050 · Bytes, en el orden de la memoria: d0 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-triangulo-gestor
+      Dirección de `_M_invoke<Triangulo>` = 0x5555 5555 53b0 · Dirección: 0x5555 5556 b058 · Bytes, en el orden de la memoria: b0 53 55 55 55 55 00 00 · Veces leída: 1 · apunta → cpp/funcion-triangulo-llamar
+    Sitio de más = 0 · Dirección: 0x5555 5556 b060 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 00 · Veces leída: 0
+  Triángulo 2 = 24 bytes · Dirección: 0x5555 5556 b070 · Con lo que añade `malloc`: 32 bytes
+    Tamaño del trozo = 0x21 · Dirección: 0x5555 5556 b068 · Bytes, en el orden de la memoria: 21 00 00 00 00 00 00 00 · Veces leída: 0
+    Campo `id` = 2 · Dirección: 0x5555 5556 b070 · Bytes, en el orden de la memoria: 02 00 00 00 00 00 00 00 · Veces leída: 0
+    Campo `base` = 4 · Dirección: 0x5555 5556 b078 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 10 40 · Veces leída: 1
+    Campo `altura` = 2 · Dirección: 0x5555 5556 b080 · Bytes, en el orden de la memoria: 00 00 00 00 00 00 00 40 · Veces leída: 1
+  `_M_invoke<Circulo>` = 0x5555 5555 5370 · Veces que se ha llamado: 1
+  `_M_manager<Circulo>` = 0x5555 5555 5390 · Veces que se ha llamado: 0
+  `_M_invoke<Triangulo>` = 0x5555 5555 53b0 · Veces que se ha llamado: 1
+  `_M_manager<Triangulo>` = 0x5555 5555 53d0 · Veces que se ha llamado: 0
+  `sumar` = 0x5555 5555 53f0
+  El procesador = En `_M_invoke<Triangulo>`
+    Registro `rax` = 0x5555 5556 b070 · apunta → cpp/objeto-2
+    Registro `rip` = 0x5555 5555 53b0 · apunta → cpp/funcion-triangulo-llamar
+    Registro `rdi` = 0x5555 5556 b040 · apunta → cpp/caja-2
+  La suma = 11,0686 · Figuras sumadas: 2
+  Las cuentas = 3 lecturas y 1 salto · Lecturas que esperan a otra: 1 · Bloques de memoria tocados: 2 · Bytes por elemento de la lista: 32 · Memoria de la lista y las figuras: 112 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
+_M_invoke<Circulo>: calcular movsd xmm1,QWORD PTR [rdi+0x8]
+_M_invoke<Triangulo>: leer mov rax,QWORD PTR [rdi]
+_M_invoke<Triangulo>: calcular movsd xmm0,QWORD PTR [rax+0x10]; mulsd xmm0,QWORD PTR [rax+0x8]
+sumar: leer cmp QWORD PTR [rbx+0x10],0x0; mov rdi,rbx; call QWORD PTR [rbx+0x18]
+sumar: saltar 
 
 ## java virtual, forma
 Java = Llamada 2 de 2, acabada
@@ -1677,8 +1785,8 @@ Rust = Llamada 2 de 2, acabada
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 <Circulo as Forma>::area: calcular movsd xmm1,QWORD PTR [rdi]
 <Triangulo as Forma>::area: calcular movsd xmm0,QWORD PTR [rdi]; mulsd xmm0,QWORD PTR [rdi+0x8]
-sumar::<Circulo>: calcular movsd xmm1,QWORD PTR [rax]
-sumar::<Triangulo>: calcular movsd xmm0,QWORD PTR [rax]; mulsd xmm0,QWORD PTR [rax+0x8]
+sumar::<Circulo>: calcular movsd xmm2,QWORD PTR [rax]
+sumar::<Triangulo>: calcular movsd xmm2,QWORD PTR [rax]; mulsd xmm2,QWORD PTR [rax+0x8]
 
 ## rust generico, forma-y-nombrado
 Rust = Llamada 2 de 2, acabada
@@ -1707,8 +1815,8 @@ Rust = Llamada 2 de 2, acabada
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 <Circulo as Forma>::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]
 <Triangulo as Forma>::area: calcular movsd xmm0,QWORD PTR [rdi+0x8]; mulsd xmm0,QWORD PTR [rdi+0x10]
-sumar::<Circulo>: calcular movsd xmm1,QWORD PTR [rax+0x8]
-sumar::<Triangulo>: calcular movsd xmm0,QWORD PTR [rax+0x8]; mulsd xmm0,QWORD PTR [rax+0x10]
+sumar::<Circulo>: calcular movsd xmm2,QWORD PTR [rax+0x8]
+sumar::<Triangulo>: calcular movsd xmm2,QWORD PTR [rax+0x8]; mulsd xmm2,QWORD PTR [rax+0x10]
 
 ## rust generico, nombrado-y-forma
 Rust = Llamada 2 de 2, acabada
@@ -1737,5 +1845,5 @@ Rust = Llamada 2 de 2, acabada
   Las cuentas = 0 lecturas y 0 saltos · Lecturas que esperan a otra: 0 · Bloques de memoria tocados: 1 · Memoria de la lista y las figuras: 64 bytes · Memoria de las tablas, una vez por tipo: 0 bytes
 <Circulo as Forma>::area: calcular movsd xmm1,QWORD PTR [rdi+0x8]
 <Triangulo as Forma>::area: calcular movsd xmm0,QWORD PTR [rdi+0x8]; mulsd xmm0,QWORD PTR [rdi+0x10]
-sumar::<Circulo>: calcular movsd xmm1,QWORD PTR [rax+0x8]
-sumar::<Triangulo>: calcular movsd xmm0,QWORD PTR [rax+0x8]; mulsd xmm0,QWORD PTR [rax+0x10]
+sumar::<Circulo>: calcular movsd xmm2,QWORD PTR [rax+0x8]
+sumar::<Triangulo>: calcular movsd xmm2,QWORD PTR [rax+0x8]; mulsd xmm2,QWORD PTR [rax+0x10]

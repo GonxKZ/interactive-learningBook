@@ -20,7 +20,7 @@ function registrosDe({ mundo }: Franja): readonly string[] {
     ordenes.flatMap((orden) =>
       orden.tipo === 'leer'
         ? [
-            ...orden.lecturas.map(({ registro }) => registro),
+            ...orden.lecturas.flatMap(({ registro }) => registro ?? []),
             ...Object.keys(orden.valores ?? {}),
             ...Object.keys(orden.copias ?? {}),
           ]
@@ -43,6 +43,7 @@ const enSitio = (direccion: number): Cifra =>
 /** Del dato a la tabla y al código, como los recorre una llamada. */
 const ORDEN_DE_BLOQUES: readonly PapelDeBloque[] = [
   'lista',
+  'caja',
   'objeto',
   'busqueda',
   'tabla',

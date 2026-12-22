@@ -10,12 +10,12 @@ import { colocarFiguras, crearMonton } from './monton.ts';
 import { camposDePlano, Obra } from './obra.ts';
 import type { NuevaPalabra, Plano } from './obra.ts';
 
-type ModoCpp = Extract<Modo, { lenguaje: 'cpp' }>;
+type ModoCpp = Extract<Modo, { llamada: 'virtual' | 'final' | 'plantilla' }>;
 
-const MONTON = 0x55555556b020;
+export const MONTON_CPP = 0x55555556b020;
 /** Donde acaba lo que el sistema ha dado al montón hasta ahora: la página 33 de las que pidió. */
 const FIN_DEL_MONTON = 0x55555557a000;
-const CODIGO = 0x555555555370;
+export const CODIGO_CPP = 0x555555555370;
 const TABLAS = 0x555555557c68;
 
 const BASES: Readonly<Record<Familia, readonly string[]>> = {
@@ -121,6 +121,10 @@ function planear(
   };
 }
 
+/** El plano de una figura sin funciones virtuales: solo sus campos. */
+export const planearSinTabla = (tipo: TipoDeFigura, configuracion: Configuracion): Plano =>
+  planear(tipo, { lenguaje: 'cpp', llamada: 'plantilla' }, configuracion, []);
+
 /** Con una sola base guarda tres palabras; con dos, dos palabras y un registro de dieciséis bytes por base. */
 const BYTES_DE_DESCRIPCION: Readonly<Record<Familia, number>> = {
   forma: 24,
@@ -156,7 +160,7 @@ type EntradaEscrita = Omit<NuevaPalabra, 'desplazamiento' | 'octetos'>;
 
 export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configuracion): Mundo {
   const { figuras, familia, ajuste } = configuracion;
-  const obra = new Obra(franja, CODIGO);
+  const obra = new Obra(franja, CODIGO_CPP);
   const operaciones = OPERACIONES.slice(0, configuracion.operaciones);
   const tipos = tiposDe(figuras);
   const conTabla = modo.llamada !== 'plantilla';
@@ -236,7 +240,7 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
           registro: 'rdi',
           cuanto: 0 - ajustar,
           sigue: obra.direccionDe(corto),
-          instrucciones: [`sub rdi,${enHexadecimal(0 - ajustar)}`],
+          instrucciones: [`sub rdi,${enHexadecimal(0 - ajustar)}`, `jmp ${nombreCorregido}`],
         },
       ],
     });
@@ -337,7 +341,7 @@ export function mundoDeCpp(franja: string, modo: ModoCpp, configuracion: Configu
     }
   }
 
-  const monton = crearMonton(obra, MONTON);
+  const monton = crearMonton(obra, MONTON_CPP);
   const directa = modo.llamada !== 'virtual';
   const visitas = colocarFiguras(obra, monton, figuras, planos, {
     porTipo: directa,

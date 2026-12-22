@@ -21,6 +21,8 @@ export function explicarFranja(modo: Modo): string {
           'Nadie puede heredar de una clase `final`, así que el compilador sabe a qué función va la llamada y la copia en el bucle. El objeto sigue llevando su puntero a la tabla.',
         plantilla:
           'Sin funciones virtuales. El compilador escribe un bucle para cada tipo, y las figuras van una detrás de otra en la lista.',
+        function:
+          'Cada elemento sabe llamar a su figura y copiarla, y la figura no tiene que heredar de nada. Se paga en la lista: treinta y dos bytes por elemento.',
       }[modo.llamada];
     case 'java':
       return {
@@ -44,7 +46,7 @@ function explicarObjeto({ modo }: Franja, { figura }: Bloque): string {
     case 'c':
       return `Un \`struct ${figura ?? ''}\`: lo que dice qué funciones son las suyas y, detrás, sus medidas.`;
     case 'cpp':
-      return modo.llamada === 'plantilla'
+      return modo.llamada === 'plantilla' || modo.llamada === 'function'
         ? `Un \`${clase}\` sin funciones virtuales: solo están sus medidas.`
         : `Un objeto \`${clase}\`: el puntero que añade el compilador y sus medidas.`;
     case 'java':
@@ -66,8 +68,11 @@ function explicarLista({ modo }: Franja, { figura }: Bloque): string {
       return 'Un objeto más, con su cabecera y su longitud, y después una referencia de cuatro bytes por figura.';
     case 'rust':
       return 'Dos palabras por figura: dónde está y qué tabla le corresponde.';
-    case 'c':
     case 'cpp':
+      if (modo.llamada === 'function')
+        return 'Una `std::function` detrás de otra, de treinta y dos bytes cada una.';
+      return 'Una dirección por figura. La lista no dice de qué tipo es cada una.';
+    case 'c':
       return 'Una dirección por figura. La lista no dice de qué tipo es cada una.';
   }
 }
@@ -77,6 +82,8 @@ export function explicarBloque(franja: Franja, bloque: Bloque): string {
   switch (bloque.papel) {
     case 'lista':
       return explicarLista(franja, bloque);
+    case 'caja':
+      return 'Dieciséis bytes para lo que haya que guardar y dos direcciones: la función que lo copia o lo destruye y la que lo llama.';
     case 'objeto':
       return explicarObjeto(franja, bloque);
     case 'base':
@@ -168,6 +175,12 @@ export function explicarPalabra({ modo }: Franja, { papel, id }: Palabra): strin
       return 'Cuántos bytes ocupa el valor. Hace falta para liberarlo, porque el puntero no sabe de qué tipo es.';
     case 'alineacion':
       return 'En múltiplos de cuántos bytes puede empezar el valor.';
+    case 'gestor':
+      return 'La función que copia, mueve o destruye lo que hay dentro. Si aquí hay un cero, la `std::function` está vacía, y llamarla lanza `std::bad_function_call`.';
+    case 'llamar':
+      return 'La función que sabe de qué tipo es la figura y calcula su área. El bucle solo conoce su dirección.';
+    case 'fuera':
+      return 'La figura ocupa más de dieciséis bytes y no cabe dentro. Está aparte, en su propio trozo de `malloc`.';
     case 'entrada':
       return 'La dirección del código compilado. Si la JVM vuelve a compilar el método, cambia esta palabra.';
   }

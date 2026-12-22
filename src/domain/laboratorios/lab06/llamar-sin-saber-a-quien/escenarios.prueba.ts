@@ -28,6 +28,7 @@ describe('las escenas', () => {
       'cuando-el-compilador-ya-lo-sabe',
       'virtual-o-plantilla',
       'rust-monomorfizacion-y-dyn',
+      'borrar-el-tipo-a-mano',
       'libre',
     ]);
   });
@@ -68,6 +69,13 @@ describe('las escenas', () => {
 
   it('la plantilla ocupa menos en el montón', () => {
     expect(respuesta('virtual-o-plantilla').opcion).toBe('La de la plantilla');
+  });
+
+  it('al rectángulo ya no le basta el sitio de dentro cuando lleva un `id`', () => {
+    const { opcion, porque } = respuesta('borrar-el-tipo-a-mano');
+    expect(opcion).toBe('El rectángulo');
+    expect(porque).toContain('El círculo pasa de 8 bytes a 16 y sigue cabiendo; el rectángulo, de 16 a 24');
+    expect(porque).toContain('32 bytes por elemento');
   });
 
   it('el genérico tiene un bucle por tipo', () => {

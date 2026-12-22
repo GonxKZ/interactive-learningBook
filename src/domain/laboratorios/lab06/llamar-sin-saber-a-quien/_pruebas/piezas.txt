@@ -105,6 +105,8 @@ cpp · Ajuste de `Triangulo::~Triangulo + delete`
 cpp · Ajuste de `Triangulo::~Triangulo`
   Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
 cpp · C++
+  Cada elemento sabe llamar a su figura y copiarla, y la figura no tiene que heredar de nada. Se paga en la lista: treinta y dos bytes por elemento.
+cpp · C++
   El compilador mete en cada objeto un puntero a la tabla de su clase. Se paga por objeto, aunque nadie llame a `area`.
 cpp · C++
   Nadie puede heredar de una clase `final`, así que el compilador sabe a qué función va la llamada y la copia en el bucle. El objeto sigue llevando su puntero a la tabla.
@@ -132,6 +134,14 @@ cpp · Destruir
   Destruye el objeto y deja su memoria como está. Es lo que se usa con una variable local.
 cpp · Destruir y liberar
   Destruye el objeto y libera su memoria. Es a la que llama `delete`.
+cpp · Dirección de `_M_invoke<Circulo>`
+  La función que sabe de qué tipo es la figura y calcula su área. El bucle solo conoce su dirección.
+cpp · Dirección de `_M_invoke<Triangulo>`
+  La función que sabe de qué tipo es la figura y calcula su área. El bucle solo conoce su dirección.
+cpp · Dirección de `_M_manager<Circulo>`
+  La función que copia, mueve o destruye lo que hay dentro. Si aquí hay un cero, la `std::function` está vacía, y llamarla lanza `std::bad_function_call`.
+cpp · Dirección de `_M_manager<Triangulo>`
+  La función que copia, mueve o destruye lo que hay dentro. Si aquí hay un cero, la `std::function` está vacía, y llamarla lanza `std::bad_function_call`.
 cpp · Dirección de `area`
   La dirección de la función que le toca a este tipo.
 cpp · Dirección de `codigo`
@@ -140,6 +150,10 @@ cpp · Dirección de `perimetro`
   La dirección de la función que le toca a este tipo.
 cpp · Distancia al principio
   Cuánto hay que sumar para llegar al principio del objeto desde donde está el puntero a esta tabla.
+cpp · Dónde está la figura
+  La figura ocupa más de dieciséis bytes y no cabe dentro. Está aparte, en su propio trozo de `malloc`.
+cpp · El procesador
+  Lo siguiente es `cmp QWORD PTR [rbx+0x10],0x0`, `mov rdi,rbx`, `call QWORD PTR [rbx+0x18]`.
 cpp · El procesador
   Lo siguiente es `mov rdi,QWORD PTR [rbx]`.
 cpp · El procesador
@@ -150,6 +164,8 @@ cpp · El procesador
   Lo siguiente es `movsd xmm1,QWORD PTR [rax]`.
 cpp · Elemento N
   Un puntero de ocho bytes. Dice dónde está la figura.
+cpp · La lista
+  Una `std::function` detrás de otra, de treinta y dos bytes cada una.
 cpp · La lista
   Una dirección por figura. La lista no dice de qué tipo es cada una.
 cpp · La suma
@@ -189,6 +205,8 @@ cpp · Segunda tabla de `Circulo`
 cpp · Segunda tabla de `Triangulo`
   La que usa un puntero a la segunda base. Está pegada a la primera, y sus funciones reciben una dirección que hay que corregir.
 cpp · Sin usar
+  Bytes que no guardan nada. Están para que lo que viene detrás empiece en un múltiplo de ocho.
+cpp · Sin usar
   Nadie ha escrito nunca aquí, y el sistema entrega la memoria a cero.
 cpp · Sitio de más
   `malloc` da trozos de dieciséis en dieciséis bytes, de treinta y dos como poco. Esto se queda sin usar.
@@ -220,6 +238,16 @@ cpp · `Triangulo::~Triangulo + delete`
   Otra función de la figura. Esta llamada no la usa.
 cpp · `Triangulo::~Triangulo`
   Otra función de la figura. Esta llamada no la usa.
+cpp · `_M_invoke<Circulo>`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Circulo`.
+cpp · `_M_invoke<Triangulo>`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Triangulo`.
+cpp · `_M_manager<Circulo>`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `_M_manager<Triangulo>`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `std::function` N
+  Dieciséis bytes para lo que haya que guardar y dos direcciones: la función que lo copia o lo destruye y la que lo llama.
 cpp · `sumar(vector<Circulo*>)`
   El bucle que suma las áreas, compilado solo para `Circulo`.
 cpp · `sumar(vector<Triangulo*>)`
@@ -389,9 +417,9 @@ rust · Dirección de `perimetro`
 rust · El procesador
   Lo siguiente es `mov rdi,QWORD PTR [r14]`, `mov rax,QWORD PTR [r14+0x8]`.
 rust · El procesador
-  Lo siguiente es `movsd xmm1,QWORD PTR [rax+0x8]`.
+  Lo siguiente es `movsd xmm2,QWORD PTR [rax+0x8]`.
 rust · El procesador
-  Lo siguiente es `movsd xmm1,QWORD PTR [rax]`.
+  Lo siguiente es `movsd xmm2,QWORD PTR [rax]`.
 rust · Elemento N
   La primera mitad de un `Box<dyn Forma>`: dónde están los datos de la figura.
 rust · Elemento N, su tabla

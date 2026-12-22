@@ -89,6 +89,16 @@ export function escribirTipoDeL(tipo: TipoDeL): string {
   return `fn(${parametros})${retorno}`;
 }
 
+/** En qué lugar está un campo dentro de su estructura, contando desde cero. */
+export const lugarDeCampo = ({ campos }: TipoDeEstructura, nombre: string): number =>
+  campos.findIndex((campo) => campo.nombre === nombre);
+
+/** El tipo de una expresión que el comprobador ya ha visto que es una estructura. */
+export function estructuraDe(tipo: TipoDeL): TipoDeEstructura {
+  if (tipo.clase !== 'estructura') throw new TypeError(`${escribirTipoDeL(tipo)} no es una estructura.`);
+  return tipo;
+}
+
 /** La estructura que declara el anfitrión: una partícula de la simulación «P» con lo que una regla puede tocar. */
 export const PARTICULA: TipoDeEstructura = estructura(0, 'Particula', [
   { nombre: 'id', tipo: ENT },

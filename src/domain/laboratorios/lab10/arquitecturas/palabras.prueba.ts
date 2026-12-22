@@ -126,8 +126,14 @@ describe('lo que cuenta de cada suceso', () => {
   });
 
   it('cambiar de programa, o no poder', () => {
-    expect(narrar({ tipo: 'mirado', programa: 'variante', lineas: 1, bytes: 1 }).texto).toBe(
+    const mirado = { tipo: 'mirado', programa: 'variante', lineas: 1, bytes: 1 } as const;
+    expect(narrar({ ...mirado, aMedias: false }).texto).toBe(
       'Ahora ves la memoria que recorre el del variant: 1 línea y 1 byte usado. En la pecera no se ha movido nada.',
+    );
+    // Acabar el fotograma sí mueve las que faltaban.
+    expect(narrar({ ...mirado, aMedias: true }).texto).toBe(
+      'Ahora ves la memoria que recorre el del variant: 1 línea y 1 byte usado. ' +
+        'Primero se ha acabado el fotograma que estaba a medias. El cambio de programa no mueve nada más.',
     );
     expect(narrar({ tipo: 'ya-se-mira', programa: 'ecs' }).texto).toBe('Ya estás viendo el ECS.');
     expect(narrar({ tipo: 'no-esta', programa: 'mezcla' }).texto).toContain(

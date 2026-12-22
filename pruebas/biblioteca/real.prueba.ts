@@ -178,7 +178,7 @@ describe('abrir la biblioteca de verdad', () => {
     expect(arista('e-143')?.porQue).toContain('retrorreferencias');
     expect(biblioteca.correcciones.get('e-123')?.map((c) => c.clase)).toEqual(['contenido']);
     expect(biblioteca.correcciones.size).toBe(442);
-    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(658);
+    expect([...biblioteca.correcciones.values()].flat()).toHaveLength(659);
   });
 
   it('no enlaza como suyo el archivo que es de otra obra y dice por qué', () => {

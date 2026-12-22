@@ -1,0 +1,37 @@
+{
+  "id": "tipo-efectivo-y-aliasing/supone",
+  "huella": "2e396bcb990e9bf31e197d3b41fefeba13eed5eaebd4c6aa6e47f9ff8547420d",
+  "huellas": {
+    "manifiesto": "3cc878d0a63f4c3f88a2dfd6ebd7d6d7be523e67b7e571e61d2ed9b10595b929",
+    "archivos": [
+      {
+        "nombre": "supone.c",
+        "huella": "9dd67d50b60efe5bdf0531e60d8a41b3248561406dd3cbe5ff2e03c7cb01b81e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:35:20.422Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o0",
+      "orden": "gcc -std=c23 -O0 supone.c -o supone && ./supone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 0 y x vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 supone.c -o supone && ./supone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f devuelve 1 y x vale 0\n",
+      "errores": ""
+    }
+  ]
+}

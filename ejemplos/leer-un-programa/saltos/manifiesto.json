@@ -1,0 +1,21 @@
+{
+  "id": "leer-un-programa/saltos",
+  "titulo": "continue, break y do",
+  "archivos": [
+    "saltos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 saltos.c -o saltos && ./saltos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 3 4 quedan 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

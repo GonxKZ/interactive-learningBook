@@ -1,0 +1,9 @@
+---
+/** Todas las escenas del simulador de planificación, una debajo de otra. */
+import { mesaDePlanificacion } from '#dominio/instrumentos/ins-simulador-de-planificacion/instrumento.ts';
+import Mesa from '#ui/laboratorio/Mesa.astro';
+---
+
+{mesaDePlanificacion.escenarios.map(({ id }) => (
+  <Mesa mesa={mesaDePlanificacion.id} escena={id} />
+))}

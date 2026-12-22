@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-operaciones/resta",
+  "huella": "d73577192a1d79a647d44134307d6050e3582b6640afd297e017e42e16ead3ed",
+  "huellas": {
+    "manifiesto": "61e6cb9ba7426f27f773993628f8163cef8ff83fb2dea470e8f5e45d16a4bcbb",
+    "archivos": [
+      {
+        "nombre": "resta.c",
+        "huella": "cf2d5576056a0187534ecb067270fbc6e22ef00680ad03e12d1cf4aee36b0e9c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:37:25.318Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -Wall -Wextra -c resta.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "tipo-efectivo-y-aliasing/en-la-gpu",
+  "huella": "3626d22c78af29bf2864b4a0be7914232c2e2613b0314997a289351e24cc5037",
+  "huellas": {
+    "manifiesto": "1cc992d6685128e475fcef95e47fb8f242886bcf82c30bd6a025c6df6c962358",
+    "archivos": [
+      {
+        "nombre": "supone.cu",
+        "huella": "81d42634a8718a7618edf5f90d5c23eb688a0cb1c3c2be5caba6f79905c33dc2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:20:48.454Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ptx",
+      "orden": "nvcc -ptx supone.cu -o supone.ptx && sed -n '/^\\.func.* f(/,/^}/p' supone.ptx",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".func  (.param .b32 func_retval0) f(\n\t.param .b64 f_param_0,\n\t.param .b64 f_param_1\n)\n{\n\t.reg .b32 \t%r<4>;\n\t.reg .b64 \t%rd<5>;\n\n\n\tld.param.u64 \t%rd1, [f_param_0];\n\tld.param.u64 \t%rd2, [f_param_1];\n\tcvta.to.global.u64 \t%rd3, %rd2;\n\tcvta.to.global.u64 \t%rd4, %rd1;\n\tmov.u32 \t%r1, 1;\n\tst.global.u32 \t[%rd4], %r1;\n\tmov.u32 \t%r2, 0;\n\tst.global.u32 \t[%rd3], %r2;\n\tld.global.u32 \t%r3, [%rd4];\n\tst.param.b32 \t[func_retval0+0], %r3;\n\tret;\n\n}\n",
+      "errores": ""
+    }
+  ]
+}

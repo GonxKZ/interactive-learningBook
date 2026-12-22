@@ -1,0 +1,45 @@
+{
+  "id": "procesos/redirigir",
+  "titulo": "Lo que hace el intérprete con echo hola > lista.txt",
+  "archivos": [
+    "redirige.c",
+    "mira.sh",
+    "ordena.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar y mirar el archivo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra redirige.c -o redirige && ./redirige && cat lista.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "interprete",
+      "titulo": "Lo que pide bash para ls > b.txt",
+      "orden": "bash mira.sh 'ls > b.txt; true'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "b.txt[\\s\\S]*dup2\\(3, 1\\)"
+        }
+      }
+    },
+    {
+      "id": "ordena",
+      "titulo": "Ordenar un archivo y guardarlo con el mismo nombre",
+      "orden": "bash ordena.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 notas.txt"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

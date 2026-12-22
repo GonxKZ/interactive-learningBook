@@ -1,0 +1,20 @@
+{
+  "id": "coherencia/alinear",
+  "titulo": "Qué cae en cada línea después de alinear",
+  "archivos": ["solo-n.c", "apartadas.c"],
+  "pasos": [
+    {
+      "id": "solo-n",
+      "titulo": "Con alignas(64) solo delante de n",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 solo-n.c -o solo-n && ./solo-n && nm solo-n | grep -E ' (n|ultimo|retrocesos|vistos|contador)(\\.[0-9]+)?$' | sort",
+      "espera": { "clase": "exito", "salida": { "contiene": "b vistos" } }
+    },
+    {
+      "id": "cada-uno-la-suya",
+      "titulo": "Con lo de cada hilo en su línea",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 apartadas.c -o apartadas && ./apartadas && nm apartadas | grep -E ' (n|mirador|contador)$' | sort",
+      "espera": { "clase": "exito", "salida": { "contiene": "b mirador" } }
+    }
+  ],
+  "determinista": true
+}

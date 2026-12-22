@@ -1,0 +1,38 @@
+{
+  "id": "isa-y-microarquitectura/misma-suma",
+  "titulo": "La misma función de C en tres ISA",
+  "archivos": ["suma.c"],
+  "pasos": [
+    {
+      "id": "x86-64",
+      "titulo": "Para x86-64",
+      "orden": "clang -std=c23 -O1 -c suma.c -o x86.o && llvm-objdump -d x86.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "48 03 04 cf" } }
+    },
+    {
+      "id": "aarch64",
+      "titulo": "Para AArch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O1 -c suma.c -o arm.o && llvm-objdump -d arm.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "f8408409" } }
+    },
+    {
+      "id": "riscv",
+      "titulo": "Para RISC-V de 64 bits con la extensión C",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O1 -c suma.c -o riscv.o && llvm-objdump -d riscv.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "6114" } }
+    },
+    {
+      "id": "sin-comprimir",
+      "titulo": "Para RISC-V de 64 bits sin la extensión C",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64g -std=c23 -O1 -c suma.c -o riscv4.o && llvm-objdump -d riscv4.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "00053683" } }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Cuánto ocupa el código en cada una",
+      "orden": "for f in x86 arm riscv riscv4; do echo \"$f.o: $(llvm-objdump -d --no-show-raw-insn $f.o | grep -c '^ *[0-9a-f]*:') instrucciones, $((16#$(llvm-objdump -h $f.o | awk '$2 == \".text\" { print $3 }'))) bytes\"; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "x86.o" } }
+    }
+  ],
+  "determinista": true
+}

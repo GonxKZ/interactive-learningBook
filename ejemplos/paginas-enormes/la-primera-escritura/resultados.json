@@ -1,0 +1,37 @@
+{
+  "id": "paginas-enormes/la-primera-escritura",
+  "huella": "b6cbab6f55e9227c5ddbb2924ef2aadec27267926a70a403998127940f73adf3",
+  "huellas": {
+    "manifiesto": "50e881df389b72f11b32de11bf49284372784ea9c02ab97c9202d2893cbc5f0a",
+    "archivos": [
+      {
+        "nombre": "esperas.c",
+        "huella": "22f7fa393df9f7323bfc2fdbf7bd4ecc467e79f80a13fbee88c173aa4053a730"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:48.947Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "huecos",
+      "orden": "cat /proc/buddyinfo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Node 0, zone      DMA      0      0      0      0      0      0      0      0      1      1      2 \nNode 0, zone    DMA32   3370   3047   2627   2979   2366   1616    701    332    165     96     41 \nNode 0, zone   Normal 198522 168126  78227  36598  10473   2625    769    202     52     16      3 \n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra esperas.c -o esperas && ./esperas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 KiB: 262144 fallos, media    2.3 µs, el peor    5101 µs,   7 de más de 1 ms, total  616 ms, compactaciones 0\n2 MiB:    512 fallos, media 1394.5 µs, el peor   28058 µs, 222 de más de 1 ms, total  714 ms, compactaciones 319\n4 KiB: 262144 fallos, media    2.3 µs, el peor    3242 µs,   7 de más de 1 ms, total  613 ms, compactaciones 0\n2 MiB:    512 fallos, media  131.6 µs, el peor    8631 µs,   1 de más de 1 ms, total   67 ms, compactaciones 1\n4 KiB: 262144 fallos, media    2.3 µs, el peor    3276 µs,   3 de más de 1 ms, total  600 ms, compactaciones 0\n2 MiB:    512 fallos, media  127.4 µs, el peor    3125 µs,   2 de más de 1 ms, total   65 ms, compactaciones 0\n",
+      "errores": ""
+    }
+  ]
+}

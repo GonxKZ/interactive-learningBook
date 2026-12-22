@@ -1,0 +1,40 @@
+{
+  "id": "rx-arenas-de-glibc",
+  "titulo": "Pedir un bloque a una arena con cerrojo y pedírselo a la lista del hilo",
+  "archivo": "pedir.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "while (atomic_exchange_explicit",
+      "texto": "El cerrojo más sencillo que hay. Pone un 1 y mira qué había. Si ya había un 1, lo tiene otro y se vuelve a probar. El de glibc hace lo mismo al principio, y si tarda le pide al núcleo que lo duerma."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "thread_local struct bloque *a_mano;",
+      "texto": "Hay una variable `a_mano` por hilo. Como nadie más puede verla, sobra el cerrojo."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "while (atomic_exchange_explicit(&a->cerrojo, 1, memory_order_acquire) == 1) {}",
+      "contiene": "xchg",
+      "texto": "La única instrucción atómica. Para hacerla, el núcleo necesita la línea del cerrojo para él solo. Si la tiene otro, hay que esperar a que llegue."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "atomic_store_explicit(&a->cerrojo, 0, memory_order_release);",
+      "contiene": "mov",
+      "texto": "Abrir es una escritura corriente. En x86-64 no hace falta más para que quien entre después vea la lista ya cambiada."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "struct bloque *b = a_mano;",
+      "contiene": "fs:",
+      "texto": "`fs` es el registro que señala la zona propia de cada hilo. La misma instrucción lee una dirección distinta en cada uno."
+    }
+  ]
+}

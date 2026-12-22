@@ -12,6 +12,7 @@ struct pagina {
 
 struct pagina *crear_pagina(int tamano) {
     struct pagina *p = aligned_alloc(TAMANO_PAGINA, TAMANO_PAGINA);
+    if (p == nullptr) exit(EXIT_FAILURE);
     *p = (struct pagina){.huecos = (TAMANO_PAGINA - 64) / tamano, .tamano = tamano};
     return p;
 }

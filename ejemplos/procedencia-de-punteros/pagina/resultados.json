@@ -1,16 +1,16 @@
 {
   "id": "procedencia-de-punteros/pagina",
-  "huella": "0b3e9bbc694368968fc4e71c505c594da2c3d3c450d11ebd76bcb44fda4469cd",
+  "huella": "2d16fa3302fbb67ceef77e50159d682dd6120fc5ea033132179caac07dddf0c5",
   "huellas": {
     "manifiesto": "db6756f5425498416df9f72bb5721ff4a20a509bbc63408c8852c7678352f1eb",
     "archivos": [
       {
         "nombre": "pagina.c",
-        "huella": "e459e1df2a190e203f2302a048a873bef72c70e4e1f85516c094fa186c28c547"
+        "huella": "b94ebbd3f267426c73a71ebf0da9f444e952601ab11d05dcfeac70c5eca84e8b"
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:27:38.055Z",
+  "ejecutado": "2026-12-22T11:56:27.143Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"

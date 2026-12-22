@@ -10,7 +10,7 @@ export interface Caracter {
 
 export interface Descodificado {
   readonly caracteres: readonly Caracter[];
-  /** El primer byte que no puede estar donde está, y por qué. Detrás de él ya no se lee nada. */
+  /** Dónde empieza lo primero que no es un carácter, y por qué. Desde ahí ya no se lee nada. */
   readonly error: { readonly lugar: number; readonly motivo: string } | null;
 }
 
@@ -43,19 +43,24 @@ export function codificar(texto: string): readonly number[] {
   });
 }
 
+const DEMASIADO_LARGA = 'daría una forma más larga de lo necesario';
+const DEMASIADO_GRANDE = 'pasa de U+10FFFF, el último punto de código';
+
 /** Cuántos bytes anuncia el primero, o por qué no puede ser el primero. */
 function loQueAnuncia(byte: number): number | string {
   if (byte < CONTINUACION) return 1;
   if (byte < 0xc0) return 'es de continuación y no hay ningún carácter empezado';
+  if (byte < 0xc2) return DEMASIADO_LARGA;
   if (byte < 0xe0) return 2;
   if (byte < 0xf0) return 3;
-  return byte < 0xf8 ? 4 : 'no empieza ningún carácter';
+  if (byte < 0xf5) return 4;
+  return byte < 0xf8 ? DEMASIADO_GRANDE : 'no empieza ningún carácter';
 }
 
 /** Por qué no vale un punto de código que ha salido de tantos bytes, o `null` si vale. */
 function reparo(punto: number, cuantos: number): string | null {
-  if (punto > 0x10_ffff) return 'pasa de U+10FFFF, el último punto de código';
-  if (cuantosBytes(punto) < cuantos) return 'daría una forma más larga de lo necesario';
+  if (punto > 0x10_ffff) return DEMASIADO_GRANDE;
+  if (cuantosBytes(punto) < cuantos) return DEMASIADO_LARGA;
   return esSustituto(punto) ? 'daría medio par sustituto, que no es un carácter' : null;
 }
 

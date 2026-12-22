@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/empates",
+  "huella": "1da054fe42b96e3ebde0ca304c76a81dc4350a6b19ad3986f93855bced3cf0e8",
+  "huellas": {
+    "manifiesto": "b66e32ad22dc1922bbb07f8c43235a80d9875e6e08164a883b2c942a1987c5e2",
+    "archivos": [
+      {
+        "nombre": "empates.c",
+        "huella": "93f373b996cb418888afff4b3dd1f8a7b9731250ad3bd50b7e0dfc53362b2e0a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:11.406Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 empates.c -o empates && ./empates",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.5 -> 0\n1.5 -> 2\n2.5 -> 2\n3.5 -> 4\n4.5 -> 4\n5.5 -> 6\n",
+      "errores": ""
+    }
+  ]
+}

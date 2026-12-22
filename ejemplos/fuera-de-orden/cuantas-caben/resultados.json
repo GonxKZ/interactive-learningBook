@@ -1,0 +1,33 @@
+{
+  "id": "fuera-de-orden/cuantas-caben",
+  "huella": "868fa9c0231eaeb2667c0e17123735263e2c3b8588391ae26b74c5e16231e822",
+  "huellas": {
+    "manifiesto": "036e6457421892a880d1de1bc712e0615e54ab7c574c91796a1ca73142de4323",
+    "archivos": [
+      {
+        "nombre": "ventana.s",
+        "huella": "9ddb4f4f0eaaf7b1d7c2b4294ebd930c57805b9b54f6724bdfdc0af41513d2eb"
+      },
+      {
+        "nombre": "ventana.c",
+        "huella": "387c08649d65a3c3f7b08461d58e83c2b3fee17a02341f9b77f0a8cf3666095f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:17:16.734Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -pthread ventana.c ventana.s -o ventana && ./ventana",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                ciclos con xor     ciclos con nop\ninstrucciones   solo  acompañado   solo  acompañado\n          100    253         276    252         253\n          140    255         291    253         253\n          160    271         531    252         253\n          200    287         545    253         254\n          280    311         572    254         254\n          320    531         588    256         276\n          400    558         614    256         290\n          600    624         683    258         375\n          640    637         697    279         534\n          800    692         751    304         562\n         1200    829         916    384         638\n         1280    857         945    538         652\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "leer-otros-lenguajes/copiar-un-entero",
+  "titulo": "Asignar un entero de Java y una struct Copy de Rust",
+  "archivos": ["Entero.java", "copiable.rs"],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Entero.java && java Entero",
+      "espera": {"clase": "exito", "salida": {"contiene": "p = 0, otra = 100"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 copiable.rs && ./copiable",
+      "espera": {"clase": "exito", "salida": {"contiene": "p.x = 0, otra.x = 100"}}
+    }
+  ],
+  "determinista": true
+}

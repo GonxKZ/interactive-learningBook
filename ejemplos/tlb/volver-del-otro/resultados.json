@@ -1,0 +1,29 @@
+{
+  "id": "tlb/volver-del-otro",
+  "huella": "8dc94db49232d4fc71cef6f26c84b5a2691ca32f8ccd7fafd0807968f23b2143",
+  "huellas": {
+    "manifiesto": "080822d9223d91245197ffe4393fd6a27137c5e1082ee699e565751e3a6d207d",
+    "archivos": [
+      {
+        "nombre": "volver.c",
+        "huella": "796bc4e83546642df9592007cc20f28df2e5a7a4013accdb8b3441e226328321"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:18:32.754Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 volver.c -o volver && taskset -c 7 ./volver hilo && taskset -c 7 ./volver proceso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el otro es un hilo     mediana 6.1 ns por página (la mitad central, de 5.9 a 6.3)\nel otro es un proceso  mediana 10.4 ns por página (la mitad central, de 10.1 a 10.9)\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "hilos/sin-join",
+  "titulo": "Un hilo al que nadie espera",
+  "archivos": ["sin_join.c"],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cuántas veces escribe en 200 ejecuciones",
+      "orden": "gcc -std=gnu23 -Wall -Wextra sin_join.c -o sin_join && for i in $(seq 200); do ./sin_join; done | wc -l",
+      "espera": { "clase": "exito", "salida": { "patron": "^1?\\d?\\d\\n$" } }
+    }
+  ],
+  "determinista": false
+}

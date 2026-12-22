@@ -1,0 +1,30 @@
+{
+  "id": "llamadas-y-pila/estructuras",
+  "huella": "e1653698fe2b9d260005fd3c0def439954612cfea2992b8c3356648604a1b8e1",
+  "huellas": {
+    "manifiesto": "10df795a43a2d26da9031e8dd65e0e948a345c18c90fa05f642b5a13af64a6db",
+    "archivos": [
+      {
+        "nombre": "estructuras.c",
+        "huella": "c066eac3c4f099a0e8113123fdf2aadebea1103452a056577677418fa6ec9838"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:00:34.508Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -c estructuras.c -o estructuras.o && llvm-objdump -d --no-show-raw-insn estructuras.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nestructuras.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <dos>:\n       0:      \tmovq\t%rdi, %rax\n       3:      \tmovl\t$0x2, %edx\n       8:      \tretq\n\n0000000000000009 <tres>:\n       9:      \tmovq\t%rdi, %rax\n       c:      \tmovq\t%rsi, (%rdi)\n       f:      \tmovq\t$0x2, 0x8(%rdi)\n      17:      \tmovq\t$0x3, 0x10(%rdi)\n      1f:      \tretq\n\n0000000000000020 <suma>:\n      20:      \tmovq\t0x10(%rsp), %rax\n      25:      \taddq\t0x8(%rsp), %rax\n      2a:      \taddq\t0x18(%rsp), %rax\n      2f:      \tretq\n",
+      "errores": ""
+    }
+  ]
+}

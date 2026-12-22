@@ -185,7 +185,8 @@ export function empujar(a: Particula, b: Particula): Empuje | null {
   const dx = f32(a.x - b.x);
   const dy = f32(a.y - b.y);
   const r2 = f32(f32(dx * dx) + f32(dy * dy));
-  if (r2 >= CONSTANTES_P.RADIO_DE_CORTE) return null;
+  // Escrito así porque una comparación con un NaN siempre es falsa, y así no empuja, como en C.
+  if (!(r2 < CONSTANTES_P.RADIO_DE_CORTE)) return null;
   const w = f32(1 - r2);
   const f = f32(f32(CONSTANTES_P.RIGIDEZ * w) * w);
   return { fx: f32(f * dx), fy: f32(f * dy) };

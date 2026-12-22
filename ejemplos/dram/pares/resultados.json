@@ -1,0 +1,29 @@
+{
+  "id": "dram/pares",
+  "huella": "7b8e30b6a4c7c595fb370ba7a61efdfd2a9b7e20563539bee9d0b28d8944357c",
+  "huellas": {
+    "manifiesto": "a3a06e5a86ef6f7805ab646e3717c5c243238dea386fd662e0864741d75991cd",
+    "archivos": [
+      {
+        "nombre": "pares.c",
+        "huella": "3cbd0d39887d949d64438fbbc95509674bcf7ad406123df76151c8287cb7f858"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:15:37.624Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 pares.c -o pares && ./pares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  0 ns más:   25 pares\n  4 ns más:  149 pares\n  8 ns más:  532 pares\n 12 ns más: 1221 pares\n 16 ns más: 1555 pares\n 20 ns más: 2853 pares\n 24 ns más: 2948 pares\n 28 ns más: 2094 pares\n 32 ns más:  955 pares\n 36 ns más:  255 pares\n 40 ns más:  106 pares\n 44 ns más:   20 pares\n 48 ns más:   13 pares\n 52 ns más:   13 pares\n 56 ns más:    8 pares\n 60 ns más:   14 pares\n 64 ns más:   18 pares\n 68 ns más:   13 pares\n 72 ns más:    3 pares\n 76 ns más:    4 pares\n 80 ns más:    0 pares\n 84 ns más:    1 pares\n 88 ns más:    0 pares\n 92 ns más:    0 pares\n 96 ns más:    0 pares\nlentos: 82 de 12800\ncon los bits 8 y 9 iguales: 80 de esos lentos y 3233 de todos\n",
+      "errores": ""
+    }
+  ]
+}

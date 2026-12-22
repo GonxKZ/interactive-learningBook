@@ -1,0 +1,29 @@
+{
+  "id": "enteros/el-que-compara-restando",
+  "huella": "2dfdaff2e2d075efad2f7b32178c47e861b0efe02266af2f5dcf577dc541c94a",
+  "huellas": {
+    "manifiesto": "91ac2ad317ce1c5e4d3c6c382bbd69024ba69f7bfdd0dc8c06a29b56cc3fd98c",
+    "archivos": [
+      {
+        "nombre": "comparar.c",
+        "huella": "4dcd6053a754a4574174e29a821732a49bce766e08752d4f123330b38a63664f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:49.826Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra comparar.c -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-100 - 100 da 56\nrestando, -100 es mayor que 100\ncon <, -100 es menor que 100\n",
+      "errores": ""
+    }
+  ]
+}

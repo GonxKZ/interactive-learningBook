@@ -1,0 +1,26 @@
+{
+  "id": "punteros-y-arrays/nulo",
+  "titulo": "Leer por un puntero nulo, y preguntar cuando ya es tarde",
+  "archivos": ["nulo.c", "tarde.c"],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "GCC sin optimizar",
+      "orden": "gcc -std=c23 -O0 nulo.c -o nulo && ./nulo",
+      "espera": { "clase": "muere-por", "senal": "SIGSEGV" }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "GCC con -O2",
+      "orden": "gcc -std=c23 -O2 nulo.c -o nulo && ./nulo",
+      "espera": { "clase": "exito" }
+    },
+    {
+      "id": "tarde",
+      "titulo": "Lo que queda de la comprobación con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fcf-protection=none -c tarde.c && objdump -d -M intel --no-show-raw-insn --no-addresses tarde.o",
+      "espera": { "clase": "exito", "salida": { "contiene": "[rdi+0x4]" } }
+    }
+  ],
+  "determinista": true
+}

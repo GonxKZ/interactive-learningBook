@@ -1,0 +1,22 @@
+{
+  "id": "fuera-de-orden/pasar-por-memoria",
+  "titulo": "Guardar un número y leerlo enseguida",
+  "archivos": [
+    "memoria.s",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensamblar, compilar y medir",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c memoria.s -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sin salir de rax: +1\\.0 .*\\nguarda 8 y lee 8: +1\\.\\d .*\\nguarda 4 y 4, lee 8: +(19|2\\d)\\.\\d "
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

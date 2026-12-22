@@ -1,0 +1,30 @@
+{
+  "id": "llamadas-y-pila/desbordar",
+  "titulo": "Leer un nombre que no cabe",
+  "archivos": [
+    "saluda.c"
+  ],
+  "pasos": [
+    {
+      "id": "cabe",
+      "titulo": "Con un nombre de tres letras",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 -fno-pie -no-pie -fcf-protection=none -fno-stack-protector saluda.c -o saluda && echo Ada | ./saluda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "he vuelto"
+        }
+      }
+    },
+    {
+      "id": "no-cabe",
+      "titulo": "Con 32 letras",
+      "orden": "echo AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA > largo.txt && exec ./saluda < largo.txt",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,21 @@
+{
+  "id": "medir-la-memoria/lo-que-se-escapa",
+  "titulo": "Treinta y dos páginas que se leen sin parar",
+  "archivos": [
+    "insiste.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra insiste.c -o insiste && ./insiste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "tocada   0 kB de 128\\n1.0000 s.*tocada 128 kB de 128"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

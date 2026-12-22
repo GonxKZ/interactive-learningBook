@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/morir-al-guardar",
+  "titulo": "Un proceso que muere a mitad de guardar",
+  "archivos": ["guardar.c", "probar.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos maneras de guardar, y una muerte después de cada llamada",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -Wno-unused-result -O2 guardar.c -o guardar && bash probar.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "encima, muere tras 1: []" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,37 @@
+{
+  "id": "pedir-y-devolver-memoria/alloca",
+  "huella": "eecc25fe270d51948818df2a64d30eda472f897f2b73b948531fd40da6781d80",
+  "huellas": {
+    "manifiesto": "9473ae060cb5ebc5994a0c9892fff8502271cf2b53afe2e63c790a83d3d0b577",
+    "archivos": [
+      {
+        "nombre": "alloca.c",
+        "huella": "e65230dc988a07136efb8b2366d7ba3ba42fde9a164cd08e90c49198abe8bfef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:57:45.931Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cabe",
+      "orden": "gcc -std=c23 -Wall -Wextra alloca.c -o alloca && ./alloca 1000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la ultima es una a\n",
+      "errores": ""
+    },
+    {
+      "id": "no-cabe",
+      "orden": "./alloca 100000000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "leer-otros-lenguajes/x-igual-a-cero",
+  "titulo": "La misma línea en seis lenguajes",
+  "archivos": ["cero.py", "cero.sh", "cero.rs", "Cero.java", "cero.ts", "cero-con-export.ts", "cero.c"],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 cero.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "0"}}
+    },
+    {
+      "id": "bash",
+      "titulo": "En Bash",
+      "orden": "bash cero.sh",
+      "espera": {"clase": "exito", "salida": {"contiene": "x vale:"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 cero.rs",
+      "espera": {"clase": "no-compila", "diagnostico": "cannot find value `x` in this scope"}
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Cero.java",
+      "espera": {"clase": "no-compila", "diagnostico": "cannot find symbol"}
+    },
+    {
+      "id": "typescript",
+      "titulo": "En TypeScript, ejecutado con Node",
+      "orden": "node cero.ts",
+      "espera": {"clase": "exito", "salida": {"contiene": "0"}}
+    },
+    {
+      "id": "typescript-estricto",
+      "titulo": "En un archivo de TypeScript con export",
+      "orden": "node cero-con-export.ts",
+      "espera": {"clase": "termina-con", "codigo": 1}
+    },
+    {
+      "id": "tsc",
+      "titulo": "En TypeScript, revisado con tsc",
+      "orden": "tsc --noEmit cero.ts",
+      "espera": {"clase": "no-compila", "diagnostico": "Cannot find name 'x'"}
+    },
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 cero.c -o cero",
+      "espera": {"clase": "no-compila", "diagnostico": "undeclared (first use in this function)"}
+    }
+  ],
+  "determinista": true
+}

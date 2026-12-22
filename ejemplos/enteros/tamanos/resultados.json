@@ -1,0 +1,42 @@
+{
+  "id": "enteros/tamanos",
+  "huella": "cda8f2e5cc9e800b761ea7924b8cfffbc1700574e315f4fb057f00ffc4c5e29b",
+  "huellas": {
+    "manifiesto": "6fdf223219012a577c0cbcd5b727e32279065fd27952b4c284c935801c6ef59a",
+    "archivos": [
+      {
+        "nombre": "tamanos.sh",
+        "huella": "74ee04cc7d4f330e20cba70de554a9dcc54e9953c31a88bea95ba2f2df1d2a97"
+      },
+      {
+        "nombre": "tamanos.c",
+        "huella": "77b1e410fb5a56b4af09fb07041eca9c02e0736e97497b744c082d550280133d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:42.007Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "plataformas",
+      "orden": "bash tamanos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "plataforma               short   int  long long long  puntero\nx86_64-linux-gnu            16    32    64        64       64\nx86_64-linux-gnux32         16    32    32        64       32\nx86_64-pc-windows-msvc      16    32    32        64       64\naarch64-linux-gnu           16    32    64        64       64\nriscv64-linux-gnu           16    32    64        64       64\nthumbv7em-none-eabi         16    32    32        64       32\navr                         16    16    32        64       16\n",
+      "errores": ""
+    },
+    {
+      "id": "aqui",
+      "orden": "gcc -std=c23 -Wall -Wextra tamanos.c -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un byte tiene 8 bits\nshort 2, int 4, long 8, long long 8\nint32_t 4, int_least32_t 4, int_fast32_t 8\n",
+      "errores": ""
+    }
+  ]
+}

@@ -94,6 +94,11 @@ describe('lo que se empujan dos partículas', () => {
     expect(empujar(en(0, 1, 1), en(1, 2, 1))).toBeNull();
     expect(empujar(en(0, 1, 1), en(1, 1.999, 1))).not.toBeNull();
   });
+
+  it('una que no está en ningún sitio no empuja a nadie, como en C', () => {
+    expect(empujar(en(0, 1, 1), en(1, NaN, 1))).toBeNull();
+    expect(empujar(en(0, NaN, 1), en(1, 1, 1))).toBeNull();
+  });
 });
 
 describe('el movimiento', () => {

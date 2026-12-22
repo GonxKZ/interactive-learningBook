@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/paginas",
+  "huella": "efcf82df7dedf4ec716dadbaac4ebc9274ec21348cc68f89785313984161df45",
+  "huellas": {
+    "manifiesto": "aec8c3b5eefb397bad4d6301ecee8ee3e6dca7bd8d5f27d38a3d31fc33294ddb",
+    "archivos": [
+      {
+        "nombre": "paginas.c",
+        "huella": "38c0800319dc572d4f61e26a5529588a2aeb15509b6e8c74df2e513f83e270bd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:53:23.783Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra paginas.c -o paginas && ./paginas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar                      1 MiB\npedidos 100 MiB                 1 MiB\nescritos                      101 MiB\nliberados                       1 MiB\nen 102 400 trozos pequenos    101 MiB\nliberados todos menos uno     101 MiB\nliberado el ultimo              2 MiB\n",
+      "errores": ""
+    }
+  ]
+}

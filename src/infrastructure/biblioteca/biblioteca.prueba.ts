@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { conObra, DATOS } from '#dominio/hipergrafo/_pruebas/datos.ts';
 import type { DatosOriginales } from '#dominio/hipergrafo/original.ts';
 import { repositorioDePrueba } from './_pruebas/repositorio.ts';
@@ -39,6 +39,11 @@ describe('cargar la biblioteca desde la instantánea', () => {
     expect(biblioteca.correcciones.size).toBe(0);
   });
 
+  it('dice que está completa si se le indica que ya se ha comprobado', async () => {
+    const { ruta } = await preparar(DATOS);
+    expect((await cargarBiblioteca(ruta, 'completa')).modo).toBe('completa');
+  });
+
   it('aplica la ortografía, las correcciones y las fichas que encuentra', async () => {
     const { ruta, escribir } = await preparar(DATOS);
     await escribir(
@@ -53,6 +58,32 @@ describe('cargar la biblioteca desde la instantánea', () => {
     expect(biblioteca.hipergrafo.hitos[0]?.titulo).toBe('Un libro que se puede compartír');
     expect(biblioteca.recursos.get('parcial-y')?.resumen).toBe('Un curso.');
     expect(biblioteca.sinFicha).not.toContain('parcial-y');
+  });
+
+  const PARA_DOS_HITOS = {
+    id: ['ms-1990-abierto', 'ms-2026-origen'],
+    campo: 'era',
+    clase: 'errata',
+    dice: 'La misma era',
+    debeDecir: 'Otra era',
+    motivo: 'La era se llama así.',
+    fuentes: [],
+  };
+
+  it('una fila de correcciones vale para varios elementos que se corrigen por lo mismo', async () => {
+    const hitos = DATOS.hitos.map((hito) => ({ ...hito, era: PARA_DOS_HITOS.dice }));
+    const { ruta, escribir } = await preparar({ ...DATOS, hitos });
+    await escribir('datos/correcciones/grafo.json', JSON.stringify([PARA_DOS_HITOS]));
+    const { hipergrafo, correcciones } = await cargarBiblioteca(ruta);
+    expect(hipergrafo.hitos.map((hito) => hito.era)).toEqual(['Otra era', 'Otra era']);
+    expect([...correcciones.keys()]).toEqual(PARA_DOS_HITOS.id);
+  });
+
+  it('para un solo elemento no hace falta una lista', async () => {
+    const { ruta, escribir } = await preparar(DATOS);
+    const fila = { ...PARA_DOS_HITOS, id: ['ms-1990-abierto'] };
+    await escribir('datos/correcciones/grafo.json', JSON.stringify([fila]));
+    expect((await problemasAlCargar(ruta)).join()).toContain('datos/correcciones/grafo.json');
   });
 
   it('sin instantánea no abre', async () => {
@@ -103,5 +134,20 @@ describe('abrir la biblioteca', () => {
     const segunda = abrirBiblioteca();
     expect(segunda).toBe(primera);
     primera.catch(() => undefined);
+  });
+
+  it.each([
+    ['completa', 'completa'],
+    ['instantanea', 'instantanea'],
+    ['otra cosa', 'instantanea'],
+  ])('si la integración ha dejado dicho «%s», el modo es «%s»', async (dicho, modo) => {
+    vi.resetModules();
+    vi.stubEnv('ESTRATOS_BIBLIOTECA', dicho);
+    try {
+      const modulo = await import('./biblioteca.ts');
+      expect((await modulo.abrirBiblioteca()).modo).toBe(modo);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

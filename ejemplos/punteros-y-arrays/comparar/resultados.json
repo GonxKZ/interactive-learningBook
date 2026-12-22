@@ -1,0 +1,58 @@
+{
+  "id": "punteros-y-arrays/comparar",
+  "huella": "d19ac9ee416ff5248cbd9a0354efaf2d0082ab6d69f3e2895e39e4f448d779ab",
+  "huellas": {
+    "manifiesto": "780b12c42e3a8b9a2c93803f0ca0a0171488d09ad269f3455aa38ec38f9eb012",
+    "archivos": [
+      {
+        "nombre": "arrays.c",
+        "huella": "a26835ee7a175e2dde7d14881d03e8d511a3f6fa9cf6282f2d7fefa49696e857"
+      },
+      {
+        "nombre": "sueltas.c",
+        "huella": "fc09d8c2f4603deb8451ec1e3a8a952181abecab4ae3223b2398c6d177ab3f1c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:47.637Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "arrays",
+      "orden": "gcc -std=c23 arrays.c -o arrays && ./arrays",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a == b: 0\nmismos bytes: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wall -c arrays.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "arrays.c: In function ‘main’:\narrays.c:8:28: warning: comparison between two arrays [-Warray-compare]\n    8 |   printf(\"a == b: %d\\n\", a == b);\n      |                            ^~\narrays.c:8:28: note: use ‘&a[0] == &b[0]’ to compare the addresses\n"
+    },
+    {
+      "id": "sueltas-gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 sueltas.c -o sueltas && ./sueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "&primera < &segunda: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltas-clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 sueltas.c -o sueltas && ./sueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "&primera < &segunda: 0\n",
+      "errores": ""
+    }
+  ]
+}

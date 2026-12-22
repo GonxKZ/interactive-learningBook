@@ -1,0 +1,26 @@
+{
+  "id": "leer-otros-lenguajes/buscar",
+  "titulo": "Buscar la partícula de una casilla, que puede estar vacía",
+  "archivos": ["Buscar.java", "buscar.py", "buscar.rs"],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Buscar.java && java Buscar",
+      "espera": {"clase": "exito", "salida": {"contiene": "la casilla 5 está vacía"}}
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 buscar.py",
+      "espera": {"clase": "exito", "salida": {"contiene": "la casilla 5 está vacía"}}
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 buscar.rs && ./buscar",
+      "espera": {"clase": "exito", "salida": {"contiene": "la casilla 5 está vacía"}}
+    }
+  ],
+  "determinista": true
+}

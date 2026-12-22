@@ -1,4 +1,6 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   id: string;
   desde?: number;
@@ -7,4 +9,9 @@ interface Props {
 const { id, desde, hasta } = Astro.props;
 ---
 
-<figure data-ejecucion={id} data-desde={desde} data-hasta={hasta}></figure>
+<EnObras
+  frase="Aquí irá este programa, para seguirlo línea a línea."
+  data-ejecucion={id}
+  data-desde={desde}
+  data-hasta={hasta}
+/>

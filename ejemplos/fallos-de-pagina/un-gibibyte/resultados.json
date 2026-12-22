@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/un-gibibyte",
+  "huella": "0ddf0b8bb54677d6801d29843e74f515b01d674f26d30832dea845c3225d8a04",
+  "huellas": {
+    "manifiesto": "93d736044623a65a580543b9d9e4ee6f2fabb793e99b535260a65bfe0866b80a",
+    "archivos": [
+      {
+        "nombre": "pedir.c",
+        "huella": "24594a14ea43c4a234b1b22f35c1bfd903224c72f4e2f9b2ab62aadfd664a68e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:29.431Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 pedir.c -o pedir && ./pedir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar                 VmSize     2 MiB   VmRSS    1 MiB\ncon 1 GiB pedido           VmSize  1026 MiB   VmRSS    2 MiB\ntras escribir en 100 MiB   VmSize  1026 MiB   VmRSS  102 MiB\nmmap ha tardado 7 µs\n",
+      "errores": ""
+    }
+  ]
+}

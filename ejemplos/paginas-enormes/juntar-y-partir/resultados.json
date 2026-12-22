@@ -1,0 +1,37 @@
+{
+  "id": "paginas-enormes/juntar-y-partir",
+  "huella": "08cd9a3c66cf874b8ef2c5dfc022021de44ae4673058eb8edd313b900d2ad80f",
+  "huellas": {
+    "manifiesto": "f7686753f15b7243dca54a0697f0940d76a57489f1b9044a1b604b639ec9a5c1",
+    "archivos": [
+      {
+        "nombre": "promover.c",
+        "huella": "3ff5514a0cb02fd2db62faa65484549aee6c59bf3b2b8e8aa0a40d251a063ca7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:42.773Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ajustes",
+      "orden": "cd /sys/kernel/mm/transparent_hugepage/khugepaged && grep . scan_sleep_millisecs pages_to_scan max_ptes_none",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "scan_sleep_millisecs:10000\npages_to_scan:4096\nmax_ptes_none:511\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra promover.c -o promover && ./promover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Una región de 2 MiB, sin contar los 1688 kB del propio programa:\nantes de tocarla     residente    0 kB, AnonHugePages    0 kB\nun byte escrito      residente    4 kB, AnonHugePages    0 kB\ntras MADV_COLLAPSE   residente 2048 kB, AnonHugePages 2048 kB\ntras soltar 4 KiB    residente 2044 kB, AnonHugePages    0 kB\n",
+      "errores": ""
+    }
+  ]
+}

@@ -50,6 +50,8 @@ const PREGUNTAS: Readonly<Record<string, Pregunta>> = {
   cuobjdump: { orden: 'cuobjdump --version', linea: /release/u },
   nvdisasm: { orden: 'nvdisasm --version', linea: /release/u },
   strace: { orden: 'strace -V' },
+  // La primera parte es la huella del arnés, que es de este repositorio y también decide el resultado.
+  cortexm: { orden: 'cortexm --version' },
   perf: { orden: 'perf --version' },
 };
 

@@ -1,0 +1,21 @@
+{
+  "id": "llamadas-y-pila/crece",
+  "titulo": "Dónde queda una variable en cada llamada",
+  "archivos": [
+    "crece.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Entrar cuatro veces y salir otras cuatro",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 crece.c -o crece && ./crece",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de vuelta en el nivel 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

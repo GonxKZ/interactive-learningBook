@@ -36,7 +36,7 @@ Una <Define id="llamada-al-sistema">llamada al sistema</Define> es una petición
 
 Pedir es solo una de las maneras de acabar dentro del núcleo. Las otras dos no las elige el programa:
 
-<Comparativa titulo="Las tres maneras de entrar en el núcleo">
+<Comparativa id="tab-tres-maneras-de-entrar" titulo="Las tres maneras de entrar en el núcleo">
 
 | | Quién la provoca | Cuándo llega | Después |
 |---|---|---|---|
@@ -231,7 +231,7 @@ Cada motivo tiene un número. Los 32 primeros los reserva la arquitectura <F id=
 
 El procesador solo sabe que la excepción es la 0. Que eso se convierta en una <T id="senal">señal</T> llamada `SIGFPE` es cosa del núcleo, y el nombre es malo, porque habla de coma flotante y esto es una división de enteros.
 
-<Comparativa titulo="Cinco excepciones de x86-64 y lo que hace Linux con ellas">
+<Comparativa id="tab-cinco-excepciones" titulo="Cinco excepciones de x86-64 y lo que hace Linux con ellas">
 
 | Número | Motivo | Cómo se provoca aquí | Lo que recibe el programa |
 |---|---|---|---|

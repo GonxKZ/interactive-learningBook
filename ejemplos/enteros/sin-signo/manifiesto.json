@@ -1,0 +1,20 @@
+{
+  "id": "enteros/sin-signo",
+  "titulo": "Los enteros sin signo dan la vuelta, y se nota",
+  "archivos": ["sin_signo.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 sin_signo.c -o sin_signo && ./sin_signo",
+      "espera": { "clase": "exito", "salida": { "contiene": "suma:       705032704\nla suma no cabía" } }
+    },
+    {
+      "id": "vigilar",
+      "titulo": "El detector de comportamiento indefinido no protesta",
+      "orden": "clang -std=c23 -fsanitize=undefined sin_signo.c -o sin_signo && ./sin_signo",
+      "espera": { "clase": "exito", "salida": { "contiene": "la suma no cabía" } }
+    }
+  ],
+  "determinista": true
+}

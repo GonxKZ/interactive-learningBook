@@ -1,0 +1,29 @@
+{
+  "id": "leer-otros-lenguajes/cout",
+  "huella": "d6068a3b943228ba78ccd30897ff463d433f7c4c8d6265378d2903135f8400b3",
+  "huellas": {
+    "manifiesto": "dbf8f2b66431942c02743de4706c0897439ccad5a3b902722417fdda53a5f45e",
+    "archivos": [
+      {
+        "nombre": "cout.cpp",
+        "huella": "47619b47fec8da1f2b24d60301105f5b6ba808172a0eca57415635c0f7f7b614"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:33:53.951Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cout.cpp -o salida && ./salida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x = 3\n12\n4\n",
+      "errores": ""
+    }
+  ]
+}

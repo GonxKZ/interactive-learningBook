@@ -1,0 +1,29 @@
+{
+  "id": "segmentacion/cuantas-caben",
+  "titulo": "Las mismas operaciones, repartidas en más y más cadenas",
+  "archivos": [
+    "cadenas.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar el mismo archivo para tres operaciones",
+      "orden": "gcc -std=c23 -Wall -O1 -DNUMERO=uint64_t '-DOP=*' cadenas.c -o multiplicar && gcc -std=c23 -Wall -O1 -DNUMERO=double -DOP=+ cadenas.c -o sumar && gcc -std=c23 -Wall -O1 -DNUMERO=double -DOP=/ cadenas.c -o dividir",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Nanosegundos por operación, según el número de cadenas",
+      "orden": "echo 'cadenas          1     2     3     4     6     8' && ./multiplicar multiplicar && ./sumar sumar && ./dividir dividir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^multiplicar +0\\.7\\d +0\\.[34]\\d( +0\\.2\\d){4}$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

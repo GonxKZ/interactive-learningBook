@@ -1,0 +1,14 @@
+{
+  "id": "paginas-enormes/con-malloc",
+  "titulo": "Páginas enormes en memoria de malloc",
+  "archivos": ["pedir.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra pedir.c -o pedir && ./pedir",
+      "espera": { "clase": "exito", "salida": { "patron": "^aligned_alloc de 4 MiB, a    0 KiB .*: 2 enormes$" } }
+    }
+  ],
+  "determinista": true
+}

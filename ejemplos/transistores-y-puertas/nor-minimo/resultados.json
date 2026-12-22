@@ -1,0 +1,29 @@
+{
+  "id": "transistores-y-puertas/nor-minimo",
+  "huella": "4e62597fbc4b754c8bdc2e6129a9d5783876e05aa921fb2678253f2636d9cc0f",
+  "huellas": {
+    "manifiesto": "19fb690d4757c5922e41a63574c757337d491c8ef8a8b1afa52bdfa0d1694dfa",
+    "archivos": [
+      {
+        "nombre": "minimo.c",
+        "huella": "1d5f6208d466bb551c2f593596cbca69b6e32817050cc5dab51632cf47b61137"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:25:28.764Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra minimo.c -o minimo && ./minimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 1 NOR:     3 circuitos, 0 hacen la O exclusiva\ncon 2 NOR:    18 circuitos, 0 hacen la O exclusiva\ncon 3 NOR:   180 circuitos, 0 hacen la O exclusiva\ncon 4 NOR:  2700 circuitos, 0 hacen la O exclusiva\ncon 5 NOR: 56700 circuitos, 32 hacen la O exclusiva\n",
+      "errores": ""
+    }
+  ]
+}

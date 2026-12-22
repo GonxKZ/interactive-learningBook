@@ -1,0 +1,29 @@
+{
+  "id": "sobrevivir-a-un-apagon/lo-que-hace-sed",
+  "huella": "1e3b7aea9abefb8bb0aae80af0eccb07ca1b8581180125457cf5f5779cf60829",
+  "huellas": {
+    "manifiesto": "b5eecd5ed73113a5f35c180c5d0f98fb43fa104dbd2a4a601cb8277885965de3",
+    "archivos": [
+      {
+        "nombre": "nota.txt",
+        "huella": "133ee989293f92736301280c6f14c89d521200c17dcdcecca30cd20705332d44"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:26.571Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "strace -o traza.txt -e trace=openat,write,fsync,rename sed -i s/hola/adios/ nota.txt; tail -n 5 traza.txt; cat nota.txt; grep -c fsync traza.txt",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "openat(AT_FDCWD, \"nota.txt\", O_RDONLY)  = 3\nopenat(AT_FDCWD, \"./sedkpUpRo\", O_RDWR|O_CREAT|O_EXCL, 0600) = 4\nwrite(4, \"adios\\n\", 6)                  = 6\nrename(\"./sedkpUpRo\", \"nota.txt\")       = 0\n+++ exited with 0 +++\nadios\n0\n",
+      "errores": ""
+    }
+  ]
+}

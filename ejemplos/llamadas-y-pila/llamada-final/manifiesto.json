@@ -1,0 +1,53 @@
+{
+  "id": "llamadas-y-pila/llamada-final",
+  "titulo": "Terminar llamando a otra función",
+  "archivos": [
+    "avisa.c",
+    "suma.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Sin optimizar",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -c avisa.c -o avisa1.o && llvm-objdump -d --no-show-raw-insn -r avisa1.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "callq"
+        }
+      }
+    },
+    {
+      "id": "salto",
+      "titulo": "Con -O2",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c avisa.c -o avisa2.o && llvm-objdump -d --no-show-raw-insn -r avisa2.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp"
+        }
+      }
+    },
+    {
+      "id": "suma-o0",
+      "titulo": "Sumar diez millones de números, sin optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 suma.c -o suma0 && ./suma0",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "suma-o2",
+      "titulo": "Lo mismo con -O2",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 suma.c -o suma2 && ./suma2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "50000005000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

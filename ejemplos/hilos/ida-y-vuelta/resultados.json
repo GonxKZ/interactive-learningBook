@@ -1,0 +1,29 @@
+{
+  "id": "hilos/ida-y-vuelta",
+  "huella": "db56e620e8a9217b1005dd38d1aa1cbb0fb4a86d6c164468e49e9102a1a898f2",
+  "huellas": {
+    "manifiesto": "afba54f7f6f4b31a1b7e77573d1792669cd19e7b3ebd902aac45fa1e1c86f7f7",
+    "archivos": [
+      {
+        "nombre": "vueltas.c",
+        "huella": "c1e10d7b95ec4efd92a4e74ec383fdc5924832a5828a6c46822e2641e404edbf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:15:20.920Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 vueltas.c -o vueltas && ./vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuatro llamadas, sin cambiar de nadie    7058 ns\nida y vuelta entre dos hilos            21057 ns,  6999 ns por cambio\nida y vuelta entre dos procesos         21844 ns,  7393 ns por cambio\n",
+      "errores": ""
+    }
+  ]
+}

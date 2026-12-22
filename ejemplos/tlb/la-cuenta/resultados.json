@@ -1,0 +1,29 @@
+{
+  "id": "tlb/la-cuenta",
+  "huella": "e6458e760f0e2243e3c922e9ba160304e5100a95f9bd4d9478a3c8993e8bd7f1",
+  "huellas": {
+    "manifiesto": "c03c9b2b646e46e386c8cc70ebb323b8f6689b6661a3bc9592f53b15be6ff6df",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "260b1affabdfaa3fa44ba1c5a58ef0f3849f1d2cb16b3e7c71927c453d0b5f65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:18:10.091Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 suma.c -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "67108864 enteros, suma 67108863\n0.014 segundos, 0.21 ns por entero\n",
+      "errores": ""
+    }
+  ]
+}

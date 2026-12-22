@@ -1,0 +1,29 @@
+{
+  "id": "transistores-y-puertas/condensador",
+  "huella": "11157adeac5697784a49b104bf12a9b7d232b3b7ae841f0b63aa45ca81c75189",
+  "huellas": {
+    "manifiesto": "bd7bbf2603a4f375af585cf938ce3ffddd60302b5214fe741f2edcd82790bdf2",
+    "archivos": [
+      {
+        "nombre": "condensador.c",
+        "huella": "51f4569ea018c00a8f38898c97772b12fda0cb5007b3b5256affe06a2f83639b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:23:18.352Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra condensador.c -o condensador && ./condensador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "R =   1000 ohmios: al 90 % en   2.30 ps; guarda 0.500 fJ y calienta 0.500 fJ\nR =  10000 ohmios: al 90 % en  23.03 ps; guarda 0.500 fJ y calienta 0.500 fJ\nR = 100000 ohmios: al 90 % en 230.26 ps; guarda 0.500 fJ y calienta 0.500 fJ\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "programa-almacenado/con-indice",
+  "titulo": "La misma máquina con un registro índice y las órdenes en una memoria que no se escribe",
+  "archivos": ["con-indice.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Suma la lista sin tocar el programa",
+      "orden": "gcc -std=c23 -Wall -Wextra con-indice.c -o con-indice && ./con-indice",
+      "espera": { "clase": "exito", "salida": { "contiene": "suma: 15\n44 viajes" } }
+    }
+  ],
+  "determinista": true
+}

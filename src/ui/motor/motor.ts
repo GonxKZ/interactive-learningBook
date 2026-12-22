@@ -78,6 +78,8 @@ const SEPARADAS = 7;
  * sombra cada una por su cuenta. Más lejos se ve lo mismo con la superficie.
  */
 const LEJANAS = { cuerpo: 14, sombra: 32 } as const;
+/** Los programas que no usan todas las láminas. */
+const TODOS = ['corte', 'fondo'] as const;
 const CORTES: readonly Corta[] = ['tapa', 'vuelve', 'siempre'];
 const FORMAS = { caja: 0, cilindro: 1, esfera: 2, vaso: 3, hilo: 4, hoja: 5, nube: 6 } as const;
 const LOSA = 7;
@@ -379,7 +381,7 @@ export class Motor implements Pintor {
 
   private agendar(): void {
     if (this.pendiente !== 0 || this.vida.signal.aborted) return;
-    if (this.escena === null ? this.programas.estan() : this.detenida || !this.visible) return;
+    if (this.escena === null ? this.programas.estan(TODOS) : this.detenida || !this.visible) return;
     this.pendiente = requestAnimationFrame(this.paso);
   }
 
@@ -392,8 +394,8 @@ export class Motor implements Pintor {
       return;
     }
     if (escena === null) {
-      // Abierto y sin nada levantado: compila, para que la primera imagen no tenga que esperar.
-      this.compilar();
+      // Abierto y sin nada levantado: compila también lo de aparte, para que la primera imagen no tenga que esperar.
+      this.compilar(TODOS);
       this.agendar();
       return;
     }
@@ -408,8 +410,8 @@ export class Motor implements Pintor {
     if (this.enReposo) {
       // Ya no hay nada que pintar: es buen momento para compilar lo que hará falta si se corta.
       this.antes = 0;
-      if (this.programas.estan(['corte', 'fondo'])) return;
-      this.compilar(['corte', 'fondo']);
+      if (this.programas.estan(TODOS)) return;
+      this.compilar(TODOS);
       this.agendar();
       return;
     }

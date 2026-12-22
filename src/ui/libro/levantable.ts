@@ -13,6 +13,8 @@ import { bultosDe, colocar, duenoDe, llevados } from '#dominio/libro/llamadas.ts
 import type { Bulto, Rumbo } from '#dominio/libro/llamadas.ts';
 import { conPoses, enEstrecho, impresa, viajar, vistaDe } from '#dominio/libro/recorrido.ts';
 import type { Guion, Parada, Trazado, Viaje, Vista } from '#dominio/libro/recorrido.ts';
+import { conSuMontaje, esPlano } from '#dominio/libro/con-su-montaje.ts';
+import type { Modulo } from '#dominio/libro/estados.ts';
 import { niveles } from '#dominio/montaje/montaje.ts';
 import type { Montaje, Pose } from '#dominio/montaje/montaje.ts';
 import type { Agarre, Escena, Hallazgo } from '#ui/motor/motor.ts';
@@ -21,6 +23,8 @@ import { ponerVuelta } from './vuelta.ts';
 import type { Vuelta } from './vuelta.ts';
 
 const GUIONES = import.meta.glob<{ guion: Guion }>('/contenido/laminas/*/guion.ts');
+/** El de las que no tienen guion escrito: con el plano que va en la página, sale de aquí. */
+const MONTAJES = import.meta.glob<Modulo>('/contenido/laminas/*/montaje.ts');
 /** Píxeles que hay que mover el dedo para que sea girar, o coger una pieza, y no tocar. */
 const ARRASTRE = 6;
 const GRADOS_POR_PIXEL = 0.3;
@@ -283,11 +287,22 @@ class Levantable {
 
   private pedirMotor(): Promise<void> {
     return (this.pidiendo ??= (async () => {
-      const abrir = GUIONES[`/contenido/laminas/${this.raiz.dataset['lamina'] ?? ''}/guion.ts`];
-      if (abrir === undefined) return;
-      const [{ guion }] = await Promise.all([abrir(), import('#ui/motor/motor.ts')]);
+      const [guion] = await Promise.all([this.pedirGuion(), import('#ui/motor/motor.ts')]);
       this.guion = guion;
     })());
+  }
+
+  private async pedirGuion(): Promise<Guion | null> {
+    const carpeta = `/contenido/laminas/${this.raiz.dataset['lamina'] ?? ''}`;
+    const escrito = GUIONES[`${carpeta}/guion.ts`];
+    if (escrito !== undefined) return (await escrito()).guion;
+    const abrir = MONTAJES[`${carpeta}/montaje.ts`];
+    const plano: unknown = JSON.parse(this.raiz.querySelector('script.plano')?.textContent ?? 'null');
+    if (abrir === undefined || !esPlano(plano)) return null;
+    const { leerMontaje } = await import('#dominio/libro/estados.ts');
+    const caminos = Object.entries(plano.casos).map(([id, pasos]) => ({ id, pasos }));
+    const dibujo = leerMontaje(await abrir(), caminos);
+    return dibujo === null ? null : conSuMontaje(plano, dibujo);
   }
 
   /** La estampa que se ve: la del ancho del libro o la de una página estrecha. */
@@ -378,7 +393,8 @@ class Levantable {
     const toca = this.trazadoDe(sitio)?.montajeEn(this.avance) ?? aire.montada;
     const visto = conPoses(toca, poses);
     // Entre piezas, lo que cambia lo llevan los resortes. En un caso, cada instante trae ya sus números.
-    if (toca !== aire.montada && sitio.caso === null) aire.escena.poner(visto, 'moviendo');
+    if (toca !== aire.montada && (sitio.caso === null || this.trazadoDe(sitio)?.aSaltos === true))
+      aire.escena.poner(visto, 'moviendo');
     aire.escena.poner(visto, 'de-golpe');
     aire.montada = toca;
     const foco = sitio.caso === null && sitio.parada > 0 ? 0.35 : 0;
@@ -738,7 +754,9 @@ class Levantable {
       const { sitio } = this;
       if (pieza === null) void this.posar();
       else if (sitio?.caso === null && this.paradaDe(sitio)?.pieza === pieza) {
-        const siguiente = this.guion?.paradas[sitio.parada + 1]?.pieza;
+        const siguiente = this.guion?.paradas.find(
+          ({ enElHilo }, i) => i > sitio.parada && enElHilo !== false,
+        )?.pieza;
         if (siguiente !== undefined) void this.irA(siguiente);
       } else void this.irA(pieza);
     });

@@ -2,7 +2,7 @@
  * Lo que se lee de cada pieza de la lámina. Las cifras, los tiempos y las citas son los de `lamina.ts`; lo que se
  * calcula con ellos se puede rehacer con lápiz y papel.
  */
-import type { Relato } from '#dominio/libro/relato.ts';
+import type { Relato } from '#dominio/anatomia/relato.ts';
 
 /** Las obras, por el nombre corto con el que se citan aquí. */
 export const OBRAS: Readonly<Record<string, string>> = {

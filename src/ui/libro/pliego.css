@@ -31,6 +31,18 @@
     }
   }
 
+  /* Un párrafo que empieza antes de la lámina y acaba detrás: ni sangra al seguir ni deja corta su última línea. */
+  .paginas > [data-sigue] {
+    margin-block-start: 0;
+    text-indent: 0;
+  }
+
+  @media screen and (min-width: 40rem) and (min-height: 32.01rem) {
+    html[data-parte-palabras] .paginas > [data-partido] {
+      text-align-last: justify;
+    }
+  }
+
   .paginas > .a-la-lamina {
     margin-block: calc(var(--renglon) / 2);
     text-indent: 0;

@@ -32,6 +32,8 @@ export interface Parada {
    * `llamadas.ts`.
    */
   readonly enLaEstampa?: 'siempre' | 'a-lo-ancho';
+  /** Con `false` no sale en el hilo de paradas: se llega tocándola o desde otra pieza. */
+  readonly enElHilo?: boolean;
 }
 
 /** Todo lo que se ve de una lámina en un instante. */
@@ -73,6 +75,8 @@ export interface Trazado {
    * devuelve los mismos sólidos.
    */
   readonly montajeEn: (avance: number) => Montaje;
+  /** Si pasa de golpe de un estado al siguiente. Entonces lo que cambia lo llevan los resortes del motor. */
+  readonly aSaltos?: boolean;
 }
 
 /** Una lámina: el orden en que se cuentan sus piezas y los casos que se pueden ver ocurrir en ella. */

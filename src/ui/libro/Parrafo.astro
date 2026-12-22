@@ -1,6 +1,6 @@
 ---
 /** Un párrafo de un relato, con sus palabras que llevan a otra parte y sus citas. */
-import { partir } from '#dominio/libro/relato.ts';
+import { partir } from '#dominio/anatomia/relato.ts';
 import { unirCifras } from '#dominio/texto/uniones.ts';
 import F from '#ui/editorial/en-linea/F.astro';
 
@@ -18,6 +18,7 @@ const trozos = partir(unirCifras(texto));
   {trozos.map(({ clase, ...resto }) => {
     if ('lugar' in resto) return <F id={obras[resto.obra] ?? resto.obra} en={resto.lugar} />;
     const { texto: dicho } = resto;
+    if (clase === 'codigo') return <code set:text={dicho} />;
     if (clase === 'ingles') return <i lang="en" set:text={dicho} />;
     if (!('id' in resto)) return dicho;
     const destino = clase === 'caso' ? { 'data-caso': resto.id } : { 'data-senala': resto.id };

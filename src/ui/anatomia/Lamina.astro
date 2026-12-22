@@ -13,6 +13,7 @@ import EnObras from '../texto/EnObras.astro';
 import dibujoCss from '../dibujo/dibujo.css?inline';
 import laminaCss from './lamina.css?inline';
 import { LaminaViva } from './LaminaViva.tsx';
+import type { Obras } from './LaminaViva.tsx';
 import { defectosAlNombrar, explicarDefectos } from './previstas.ts';
 import {
   datosDeLamina,
@@ -33,10 +34,13 @@ interface Props {
   recorrido?: string;
   /** `pagina` en su propia página, donde cada pieza tiene su ancla; dentro de un capítulo, se omite. */
   modo?: 'pagina' | 'incrustada';
+  /** La biblioteca, si no la ha abierto ya un `<Editorial>`. */
+  obras?: Obras;
 }
 
 const { id, pieza, recorrido, modo = 'incrustada' } = Astro.props;
 const alcance = alcanceDe(Astro.locals);
+const obras: Obras = Astro.props.obras ?? alcance?.libro.biblioteca.recursos ?? new Map();
 const plan = alcance?.libro.contenido.plan ?? planDeLasLaminas;
 const defectos = defectosAlNombrar({ id, pieza, recorrido }, laminasConDatos(), plan);
 if (defectos.length > 0) {
@@ -44,8 +48,9 @@ if (defectos.length > 0) {
   if (alcance === null) throw new Error(await explicarDefectos(defectos, Astro.url.pathname, plan));
   for (const defecto of defectos) alcance.anotar(defecto);
 }
-/** Dentro de un capítulo, la que tiene guion se levanta del papel. En su propia página sigue siendo la de siempre. */
-const levantada = modo === 'incrustada' && laminasConDatos().has(id) ? levantadaDe(id) : null;
+const datos = laminasConDatos().get(id);
+/** Dentro de un capítulo, la que está montada se levanta del papel. En su propia página sigue siendo la de siempre. */
+const levantada = modo === 'incrustada' && datos !== undefined ? levantadaDe(datos) : null;
 const compuesta = levantada === null && laminasConDatos().has(id) ? laminaCompuesta(id) : null;
 const primeraEnPagina = compuesta !== null && !conEstilos.has(Astro.request);
 if (primeraEnPagina) conEstilos.add(Astro.request);
@@ -72,6 +77,7 @@ const estilos = compuesta?.estampa?.estilos ?? '';
         modo={modo}
         raiz={import.meta.env.BASE_URL}
         ajenas={nombresDePiezas()}
+        obras={obras}
       />
     </anatomia-viva>
     <script>

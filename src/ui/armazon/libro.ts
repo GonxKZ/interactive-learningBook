@@ -26,6 +26,7 @@ import { llevarElTabulador } from './foco.ts';
 import { seguirElPuntero } from './gesto.ts';
 import type { QueHacer } from './gesto.ts';
 import { ponerEnSuPliego } from '../libro/en-su-pliego.ts';
+import { primeraMitadDe, segundaMitadDe } from '../libro/partir.ts';
 import { levantarHoja } from './hoja.ts';
 import type { HojaEnElAire } from './hoja.ts';
 import { atenderMandos } from './mandos.ts';
@@ -274,7 +275,21 @@ export function abrirLibro(libro: HTMLElement): void {
       if (quedan < largo) return { nodo, lugar: quedan };
       quedan -= largo;
     }
-    return { nodo: bloque, lugar: 0 };
+    const sigue = letra > 0 ? segundaMitadDe(bloque) : null;
+    return sigue === null ? { nodo: bloque, lugar: 0 } : marcaEn(sigue, quedan);
+  }
+
+  /** Los bloques en el orden en que los escribió el autor: una lámina cambia de sitio con la ventana, y no cuenta. */
+  const numerados = (): readonly HTMLElement[] =>
+    bloques.flatMap(({ elemento }) =>
+      elemento.matches('.levantable, .otra-mitad, [data-sigue]') ? [] : [elemento],
+    );
+
+  function sitioDe(bloque: HTMLElement, letra: number): string {
+    if (bloque.matches('.levantable')) return bloque.id;
+    const primera = primeraMitadDe(bloque);
+    const antes = primera?.textContent.length ?? 0;
+    return escribirSitio({ bloque: numerados().indexOf(primera ?? bloque) + 1, letra: antes + letra });
   }
 
   /** La dirección lleva a esta página: al primer bloque que empieza en ella o, si no hay, a mitad del que sigue. */
@@ -285,7 +300,7 @@ export function abrirLibro(libro: HTMLElement): void {
     const almohadilla =
       pagina === 1 || bloque === undefined
         ? ''
-        : `#${escribirSitio({ bloque: lugar + 1, letra: empieza === -1 ? letrasAntes(bloque.elemento) : 0 })}`;
+        : `#${sitioDe(bloque.elemento, empieza === -1 ? letrasAntes(bloque.elemento) : 0)}`;
     if (almohadilla !== location.hash)
       history.replaceState(history.state, '', `${location.pathname}${location.search}${almohadilla}`);
   }
@@ -297,7 +312,7 @@ export function abrirLibro(libro: HTMLElement): void {
     buscado = document.getElementById(nombre);
     if (buscado !== null) return paginaDe(buscado);
     const sitio = leerSitio(nombre);
-    const bloque = bloques[(sitio?.bloque ?? 0) - 1]?.elemento;
+    const bloque = numerados()[(sitio?.bloque ?? 0) - 1];
     return sitio === null || bloque === undefined ? null : paginaDeLaMarca(marcaEn(bloque, sitio.letra));
   }
 

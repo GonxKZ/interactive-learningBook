@@ -44,13 +44,13 @@
   }
 
   .modelos-hoja thead th:first-child {
-    inline-size: 25%;
+    inline-size: 23%;
     padding-inline: 2px;
     color: var(--tinta-secundaria);
   }
 
   .modelos-hoja thead th:nth-child(2) {
-    inline-size: 22%;
+    inline-size: 24.5%;
   }
 
   .modelos-hoja thead th:last-child {
@@ -120,7 +120,7 @@
   .modelos-apunte {
     display: grid;
     align-items: center;
-    min-block-size: 1.625rem;
+    min-block-size: 1.5rem;
     color: var(--acento);
     font-weight: var(--peso-fuerte);
   }
@@ -138,8 +138,12 @@
 
   /* En una página ancha cabe la instrucción tal como se escribe en C. */
   @container vista (min-width: 27rem) {
-    .modelos-hoja :is(th, td, td > *, thead th > *) {
+    .modelos-hoja :is(th:first-child, td > *, thead th > *, tbody td:not(:has(> .modelos-apunte))) {
       padding-inline: var(--e1);
+    }
+
+    .modelos-hoja tbody :is(.modelos-antes, .modelos-falta) {
+      padding-inline: 0;
     }
 
     .modelos-hoja thead th:first-child {

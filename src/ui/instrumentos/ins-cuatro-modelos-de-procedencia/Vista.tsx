@@ -158,7 +158,7 @@ function Vista(props: Props) {
               key={variable}
               titulo={
                 <>
-                  <code>{variable}</code> vale
+                  <code>{variable}</code> guarda
                 </>
               }
               casilla={(modelo) => (

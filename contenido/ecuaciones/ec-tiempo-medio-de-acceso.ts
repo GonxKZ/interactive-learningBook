@@ -57,11 +57,11 @@ const ecuacion: Ecuacion = {
   },
   calcular: ({ a = 4, f = 0.03, p = 400 }) => a + f * p,
   ejemplo: {
-    valores: { a: 1, f: 0.03, p: 100 },
-    desarrollo: ['1 + 0,03 · 100', '1 + 3', '4'],
+    valores: { a: 4, f: 0.05, p: 14 },
+    desarrollo: ['4 + 0,05 · 14', '4 + 0,7', '4,7'],
   },
   limites:
-    'Es una media, y hace como si los accesos fueran uno detrás de otro. Un núcleo fuera de orden pide varias líneas a la vez y sigue trabajando mientras llegan, así que el programa puede perder mucho menos. Si cada acceso depende del anterior, como en el círculo de los nueve datos, la cuenta sale clavada.',
+    'Es una media, y hace como si los accesos fueran uno detrás de otro. Un núcleo fuera de orden pide varias líneas a la vez y sigue trabajando mientras llegan, así que el programa puede perder mucho menos. Si cada acceso depende del anterior, como en el círculo de los nueve datos, la cuenta se acerca mucho más, aunque el noveno dato, como verás, cuesta algo de más.',
   cita: { recurso: 'cmu-15213-2015-12-cache-memories', lugar: 'pp. 18 y 19' },
 };
 

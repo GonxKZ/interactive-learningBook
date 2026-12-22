@@ -95,7 +95,8 @@ const escenarios: readonly [
   {
     id: 'libre',
     titulo: 'Escribe tú el programa',
-    invitacion: 'Busca un programa en el que PVI y PNVI-ae-udi no estén de acuerdo.',
+    invitacion:
+      'Escribe un programa, renglón a renglón, y busca uno en el que PVI y PNVI-ae-udi no estén de acuerdo. Mientras no haya ninguno, la hoja está en blanco.',
     configuracion: { programa: [] },
     horizonte: MAXIMO_DE_LINEAS,
     fotogramas: [0],

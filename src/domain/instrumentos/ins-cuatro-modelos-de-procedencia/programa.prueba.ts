@@ -71,6 +71,20 @@ describe('el lenguaje en el que se escriben los programas', () => {
     expect(leerPrograma(linea)).toEqual({ error: `Renglón 1: «${linea}» no se entiende.` });
   });
 
+  it('explica cómo se mezclan un puntero y un entero, y lo que propone vale', () => {
+    const error = (linea: string): string => {
+      const leido = leerPrograma(`p = &x\n${linea}`);
+      return 'error' in leido ? leido.error : '';
+    };
+    expect(error('a = q - 1')).toBe(
+      'Renglón 2: «a = q - 1» opera con un puntero como si fuera un número. Va en dos renglones, «a = q» y «a = a - 1».',
+    );
+    expect(error('p = a | 0x4')).toBe(
+      'Renglón 2: «p = a | 0x4» mete en un puntero el resultado de una cuenta con enteros. Va en dos renglones, «a = a | 0x4» y «p = a».',
+    );
+    for (const propuesta of ['a = q\na = a - 1', 'a = a | 0x4\np = a']) expect(error(propuesta)).toBe('');
+  });
+
   it.each([
     ['p = &z', 'Renglón 1: «p = &z» no se entiende.'],
     ['p = &x\np = q + r', 'Renglón 2: «p = q + r» no se entiende.'],

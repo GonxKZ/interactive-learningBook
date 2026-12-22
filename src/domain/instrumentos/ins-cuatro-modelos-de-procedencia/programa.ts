@@ -95,6 +95,17 @@ function leerInstruccion(linea: string): Instruccion | undefined {
   return enEntero && leerEntero(enEntero, resto);
 }
 
+/** Por qué no vale un renglón. Mezclar punteros y enteros es lo que más se intenta, y se puede hacer en dos. */
+function motivo(linea: string): string {
+  const cuenta = /^(\w) ?= ?(\w)( ?[-+^&|] ?)(\w+)$/u.exec(linea);
+  const [, en = '', de = '', signo = '', resto = ''] = cuenta ?? [];
+  if (cuenta !== null && entero(en) !== undefined && puntero(de) !== undefined)
+    return `«${linea}» opera con un puntero como si fuera un número. Va en dos renglones, «${en} = ${de}» y «${en} = ${en}${signo}${resto}».`;
+  if (cuenta !== null && puntero(en) !== undefined && entero(de) !== undefined)
+    return `«${linea}» mete en un puntero el resultado de una cuenta con enteros. Va en dos renglones, «${de} = ${de}${signo}${resto}» y «${en} = ${de}».`;
+  return `«${linea}» no se entiende.`;
+}
+
 export function leerPrograma(texto: string): Programa {
   const lineas = texto
     .split('\n')
@@ -105,8 +116,7 @@ export function leerPrograma(texto: string): Programa {
   const instrucciones: Instruccion[] = [];
   for (const [indice, linea] of lineas.entries()) {
     const instruccion = leerInstruccion(linea);
-    if (instruccion === undefined)
-      return { error: `Renglón ${String(indice + 1)}: «${linea}» no se entiende.` };
+    if (instruccion === undefined) return { error: `Renglón ${String(indice + 1)}: ${motivo(linea)}` };
     instrucciones.push(instruccion);
   }
   return { instrucciones };

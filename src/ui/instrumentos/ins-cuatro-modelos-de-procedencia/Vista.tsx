@@ -135,7 +135,7 @@ function Vista(props: Props) {
           {renglones.length === 0 && (
             <tr>
               <th scope="row" colSpan={5}>
-                Todavía no hay ningún renglón
+                Aquí irá el programa que escribas
               </th>
             </tr>
           )}

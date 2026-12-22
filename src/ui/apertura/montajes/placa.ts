@@ -160,7 +160,7 @@ export function placa({ entrada, procesador, bus, disipador }: EstadoDeLaPlaca, 
       caja('sustrato-cpu', [0, 3.2, 24], [46, 1.2, 46], 'resina', {
         pieza: 'procesador',
         tono: 0.3,
-        luz: procesador * 0.2,
+        luz: procesador * 0.35,
       }),
       caja('procesador', [0, 4.4, 24], [37.5, 2.6, 37.5], 'aluminio', {
         pieza: 'procesador',

@@ -12,6 +12,8 @@ export interface EstadoDelOrdenador {
   readonly pantalla: readonly Linea[];
   /** Cuánto está hundida cada tecla, de 0 a 1. Las que no salen, arriba. */
   readonly teclas: ReadonlyMap<string, number>;
+  /** Si se ve la luz por debajo de Intro. */
+  readonly rendija: boolean;
   /** Por dónde va la luz del cable: 0, en el teclado; 1, dentro de la caja. `null` si no hay. */
   readonly senal: number | null;
   /** De 0, cerrada, a 1, apartada. */
@@ -52,12 +54,15 @@ const FILAS: readonly Fila[] = [
   ],
 ];
 
-/** Sitio de cada tecla: centro en x y z, ancho y fondo. */
-const TECLAS = (() => {
-  const sitios = new Map<
-    string,
-    { readonly x: number; readonly z: number; readonly ancho: number; readonly fondo: number }
-  >();
+/** Dónde está una tecla y lo que mide. */
+interface SitioDeTecla {
+  readonly x: number;
+  readonly z: number;
+  readonly ancho: number;
+  readonly fondo: number;
+}
+const TECLAS: ReadonlyMap<string, SitioDeTecla> = (() => {
+  const sitios = new Map<string, SitioDeTecla>();
   const x0 = TECLADO.x - 21.2,
     z0 = TECLADO.z - 2.9;
   for (const [f, fila] of FILAS.entries()) {
@@ -137,6 +142,19 @@ const TECLAS = (() => {
 const intro = TECLAS.get('intro');
 /** El centro de la tecla Intro: de ahí sale todo. */
 export const INTRO: V3 = [intro?.x ?? 0, 2.4, intro?.z ?? 0];
+/** Las cuatro esquinas de su cara de arriba, en reposo. */
+export const ESQUINAS_DE_INTRO: readonly V3[] = (
+  [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ] as const
+).map(([x, z]) => [
+  INTRO[0] + (x * (intro?.ancho ?? 0)) / 2,
+  INTRO[1],
+  INTRO[2] + (z * (intro?.fondo ?? 0)) / 2,
+]);
 /** Qué tecla se pulsa para cada carácter. */
 export const teclaDe = (letra: string): readonly string[] => {
   const especiales: Readonly<Record<string, readonly string[]>> = {
@@ -175,12 +193,22 @@ export function porElCable(f: number): V3 {
   return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r];
 }
 
-const LETRA = { cuerpo: 2.7, ancho: 1.62, renglon: 3.6 } as const;
+export const LETRA = { cuerpo: 2.7, ancho: 1.62, renglon: 3.6 } as const;
 /** Sitio de un carácter en el cristal, desde su centro: a la derecha y hacia abajo. */
 const enElCristal = (renglon: number, columna: number): readonly [x: number, z: number] => [
   -PANTALLA.ancho / 2 + 3.4 + columna * LETRA.ancho,
   -PANTALLA.alto / 2 + 3.2 + renglon * LETRA.renglon,
 ];
+
+/** Lo mismo, en el espacio: el punto de la pantalla en el que va el centro de ese carácter. */
+export function enLaPantalla(renglon: number, columna: number): V3 {
+  const [x, z] = enElCristal(renglon, columna);
+  return [
+    PANTALLA.x + x + LETRA.ancho / 2,
+    PANTALLA.y + 1.2 + PANTALLA.alto / 2 - z,
+    PANTALLA.z + 1.18 + 0.12,
+  ];
+}
 
 const FIJOS: readonly Solido[] = [
   // Caja sin tapa: fondo, cuatro lados, y dentro la fuente y el disco.
@@ -293,19 +321,29 @@ function pantalla(lineas: readonly Linea[], dePapel: boolean): readonly Solido[]
   ];
 }
 
+function tecla(cual: string, { x, z, ancho, fondo }: SitioDeTecla, hundida: number): Solido {
+  return caja(`tecla-${cual}`, [x, 1.55 - hundida * 0.36, z], [ancho, 0.85, fondo], 'plastico', {
+    pieza: cual === 'intro' ? 'intro' : 'teclado',
+    tono: cual === 'intro' ? 0.5 : -0.25,
+    canto: 0.18,
+    ...(cual.length === 1 && {
+      impresos: [
+        { texto: cual.toUpperCase(), en: [-ancho * 0.18, -fondo * 0.16], cuerpo: 0.52, tinta: 'claro' },
+      ],
+    }),
+  });
+}
+
+/** Las que están arriba son siempre los mismos objetos: así el motor sabe sin mirarlas que no han cambiado. */
+const ARRIBA: ReadonlyMap<string, Solido> = new Map(
+  [...TECLAS].map(([cual, sitio]) => [cual, tecla(cual, sitio, 0)]),
+);
+
 function teclas(hundidas: ReadonlyMap<string, number>): readonly Solido[] {
-  return [...TECLAS].map(([tecla, { x, z, ancho, fondo }]) => {
-    const hundida = hundidas.get(tecla) ?? 0;
-    return caja(`tecla-${tecla}`, [x, 1.55 - hundida * 0.36, z], [ancho, 0.85, fondo], 'plastico', {
-      pieza: tecla === 'intro' ? 'intro' : 'teclado',
-      tono: tecla === 'intro' ? 0.5 : -0.25,
-      canto: 0.18,
-      ...(tecla.length === 1 && {
-        impresos: [
-          { texto: tecla.toUpperCase(), en: [-ancho * 0.18, -fondo * 0.16], cuerpo: 0.52, tinta: 'claro' },
-        ],
-      }),
-    });
+  return [...ARRIBA].map(([cual, quieta]) => {
+    const hundida = hundidas.get(cual) ?? 0;
+    const sitio = TECLAS.get(cual);
+    return hundida === 0 || sitio === undefined ? quieta : tecla(cual, sitio, hundida);
   });
 }
 
@@ -347,10 +385,9 @@ export function ordenador(estado: EstadoDelOrdenador, placa?: Montaje): Montaje 
     metros: 1e-2,
     pose: { mira: [0, 18, 4], distancia: 120, grados: -20, altura: 20 },
     solidos: [
-      // La luz sale por debajo de Intro, por la rendija que queda.
-      caja('luz-de-intro', [INTRO[0], 1.56, INTRO[2]], [2.75, 0.2, 4.0], 'dato', {
-        luz: estado.teclas.get('intro') ?? 0,
-      }),
+      // La luz sale por debajo de Intro, por la rendija que queda. Lo que es de dato alumbra aunque esté tapado, así
+      // que solo se pone mientras se mira el teclado.
+      ...(estado.rendija ? [caja('luz-de-intro', [INTRO[0], 1.56, INTRO[2]], [2.75, 0.2, 4.0], 'dato')] : []),
       ...FIJOS,
       ...teclas(estado.teclas),
       ...tramos,

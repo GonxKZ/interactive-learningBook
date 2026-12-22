@@ -603,17 +603,31 @@ Ponte en el lugar del compilador ante `x + 1 > x`, y razona por casos, como prop
 
 Pone un 1 en el registro donde se devuelve el resultado y vuelve, sin sumar ni comparar. De ahí sale la contradicción del principio. GCC mandó hacer la suma, porque había que imprimirla, y contestó a la pregunta sin mirarla. <Epi c="observacion">GCC 15.2 lo hace incluso con `-O0`; Clang 21, solo cuando optimiza</Epi>, y por eso sin optimizar daba «no».
 
-Los compiladores aprovechan esto porque les sirve para algo. Este bucle da `n + 1` vueltas:
+Si quieres que un `int` dé la vuelta, puedes pedirlo. Con la opción `-fwrapv` le prometes al compilador que los enteros con signo la dan al sumar, restar y multiplicar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18" />. El caso del máximo vuelve a contar, y el mismo archivo, otra vez con GCC y optimizando, contesta que no:
+
+<Salida ejemplo="enteros/uno-mas" paso="fwrapv" />
+
+Ahora `crece` tiene que mirar `x`. Le basta con compararlo con el máximo, porque es el único que no crece, y `setne` devuelve un 1 si son distintos:
+
+<Salida ejemplo="enteros/uno-mas" paso="ensamblador-fwrapv" />
+
+Cuidado con acostumbrarse. Un programa que cuenta con esa opción se rompe el día que alguien lo compila sin ella, y el compilador no dice nada.
+
+Los compiladores aprovechan la libertad que les da la norma porque les sirve para algo. Si `n` es 0 o más, este bucle da `n + 1` vueltas, y si es negativo, ninguna:
 
 <Codigo ejemplo="enteros/bucle" archivo="vueltas.c" resalta="3" />
 
-¿Seguro que son `n + 1`? Si `n` es `INT_MAX` y los enteros dan la vuelta, `i <= n` es cierto para cualquier `i` y el bucle no acaba nunca. Si desbordar es indefinido, ese caso no cuenta, y GCC puede tirar el bucle y devolver `n + 1`:
+¿Seguro? Si `n` es `INT_MAX` y los enteros dan la vuelta, `i <= n` es cierto para cualquier `i` y el bucle no acaba nunca. Si desbordar es indefinido, ese caso no cuenta, y GCC puede tirar el bucle y calcular el resultado de una vez:
 
 <Salida ejemplo="enteros/bucle" paso="suponer" />
 
-Con la opción `-fwrapv` le prometes al compilador que los `int` dan la vuelta al sumar, restar y multiplicar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18" />. Entonces tiene que contar con ese caso, y el bucle se queda. Hacia el final verás un salto, `jge`, que vuelve hacia arriba:
+`movsxd` ensancha `n` a 64 bits copiando el signo, que es lo que pide un `long`, y `add` le suma uno. Con eso ya está `n + 1` en `rax`, el registro donde se devuelve. Las otras tres instrucciones son para los negativos. `xor edx,edx` prepara un cero, `test` mira el signo de `n` y `cmovs` copia el cero encima del resultado solo si `n` era negativo.
+
+Con `-fwrapv`, GCC tiene que contar con el caso de `INT_MAX` y no puede tirar el bucle. Son las tres líneas que van de `add rax,0x2` a `jge`, el salto que vuelve hacia arriba mientras la cuenta no se haya pasado de `n`:
 
 <Salida ejemplo="enteros/bucle" paso="fwrapv" />
+
+Suma de dos en dos porque GCC ha juntado dos vueltas en una. Lo que hay antes aparta los negativos y hace la primera vuelta, o las dos primeras, para que las que queden vayan por parejas.
 
 Chris Lattner, uno de los autores de LLVM, ponía este mismo bucle como ejemplo de lo que se gana al dejar sin definir el desbordamiento con signo <F id="04-guia_curso-2011-lattner-ub" en="«Signed integer overflow»" />.
 

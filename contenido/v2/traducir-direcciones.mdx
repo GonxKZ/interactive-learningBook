@@ -146,7 +146,7 @@ Nuestra última entrada acaba en `007`, que en binario es `000000000111`, y empi
 - El bit 2, usuario. A cero, solo se puede tocar en modo núcleo.
 - El bit 63, no ejecutar. A uno, lo que hay en la página no se puede ejecutar. Es el único que prohíbe en lugar de permitir, y por eso está del revés.
 
-No hay ningún bit para leer. En x86-64, una página presente a la que se puede llegar se puede leer.
+No hay ningún bit para leer. Si la página está presente y se puede llegar a ella, se puede leer. La excepción son las claves de protección, los bits 59 a 62, que tienen los procesadores recientes. Cada página lleva un número del 0 al 15, y el propio programa puede cerrar el paso a todas las que llevan uno, también para leer, sin tocar ninguna tabla <F id="intel-2026-sdm-vol3a" en="§5.6.2" />.
 
 Hay otros dos que no hemos puesto nosotros. El bit 5, accedida, y el 6, modificada (en inglés, *dirty*, «sucia»). Volvimos a mirar las cuatro entradas después de que el programa leyera `x`, y otra vez después de que escribiera en ella.
 

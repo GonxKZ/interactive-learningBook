@@ -1,0 +1,37 @@
+{
+  "id": "leer-otros-lenguajes/enum",
+  "huella": "549c260ce1e07fd609e528b48fd333b66b8e2294d2bcec725abb8dc02f4760d5",
+  "huellas": {
+    "manifiesto": "9bae65eeae7f2559a65e5416a6a1cce60f006e1e635f7a40e41e694b378aa48e",
+    "archivos": [
+      {
+        "nombre": "color.ts",
+        "huella": "e3707a269566f717b0dd5d08664ae8f2ca14465513c6448cc55b1c25e609d0ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:34:06.955Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "node",
+      "orden": "node color.ts 2>&1 | grep -m1 SyntaxError",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript enum is not supported in strip-only mode\n",
+      "errores": ""
+    },
+    {
+      "id": "tsc",
+      "orden": "tsc --target es2022 color.ts && node color.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el azul es el 1\n",
+      "errores": ""
+    }
+  ]
+}

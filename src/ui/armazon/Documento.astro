@@ -1,0 +1,63 @@
+---
+/**
+ * El documento HTML de cualquier página del libro: la cabeza, la letra, el tema y el libro abierto.
+ *
+ * Todo el estilo que hace falta para pintar el armazón va dentro del HTML, y el tema elegido se pone
+ * antes de pintar nada: la página no parpadea ni se mueve al cargar. Sin JavaScript se lee, se navega y
+ * se imprime igual; los mandos que no servirían, marcados con `data-solo-js`, no salen.
+ */
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
+import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
+import tokens from '#ui/estilo/tokens.css?inline';
+import tramas from '#ui/estilo/tramas.css?inline';
+import armazon from './armazon.css?inline';
+import libro from './libro.css?inline';
+import composicion from './composicion.css?inline';
+import prosa from '#ui/estilo/prosa.css?inline';
+
+interface Props {
+  readonly titulo: string;
+  readonly descripcion?: string;
+  /** El volumen al que pertenece la página: le da su tinta y la de sus tapas. */
+  readonly volumen?: Pick<PlanDeVolumen, 'numero' | 'nombre'>;
+  /** El capítulo, si la página es de uno: su identificador queda en `data-capitulo`. */
+  readonly capitulo?: string;
+  /** Letras que la página usa además de las esenciales, como las de las fórmulas. */
+  readonly letras?: readonly string[];
+}
+
+const { titulo, descripcion = '', volumen, capitulo, letras = [] } = Astro.props;
+const raiz = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="es" data-volumen={volumen?.numero}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo} · Estratos</title>
+    {descripcion !== '' && <meta name="description" content={descripcion} />}
+    <link rel="icon" href={`${raiz}icono.svg`} type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.dataset.js = '';
+      try {
+        const tema = localStorage.getItem('estratos:tema');
+        if (tema === 'claro' || tema === 'oscuro') document.documentElement.dataset.tema = tema;
+      } catch {
+        // El navegador no deja leer lo guardado: la página sigue el tema del sistema.
+      }
+    </script>
+    <PrecargaDeLetra />
+    {letras.map((ruta) => (
+      <link rel="preload" href={ruta} as="font" type="font/woff2" crossorigin />
+    ))}
+    <style is:inline set:html={[tokens, tramas, armazon, prosa, libro, composicion].join('\n')}></style>
+  </head>
+  <body data-capitulo={capitulo}>
+    <slot />
+    <div class="solo-lectores" role="status" data-aviso></div>
+    <script>
+      import './tema.ts';
+    </script>
+  </body>
+</html>

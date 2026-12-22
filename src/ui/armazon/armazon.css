@@ -1,0 +1,41 @@
+/* Lo que tienen todas las páginas del libro antes de ser libro: el fondo, la letra y el foco. */
+@layer armazon {
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  html {
+    background: var(--papel);
+    color: var(--tinta);
+    text-size-adjust: 100%;
+  }
+
+  [hidden],
+  html:not([data-js]) [data-solo-js] {
+    display: none !important;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+  }
+
+  :focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  .solo-lectores {
+    position: absolute;
+    clip-path: inset(50%);
+    block-size: 1px;
+    inline-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}

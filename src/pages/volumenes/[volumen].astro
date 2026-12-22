@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import { fichaDeVolumen } from '#aplicacion/lectura/volumenes.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+
+export async function getStaticPaths() {
+  const { plan } = (await abrirLibro()).contenido;
+  const escritos = new Set((await getCollection('capitulos')).map(({ id }) => id));
+  return plan.flatMap(({ numero }) => {
+    const ficha = fichaDeVolumen(plan, numero, escritos, import.meta.env.BASE_URL);
+    return ficha === null ? [] : [{ params: { volumen: String(numero) }, props: { ficha } }];
+  });
+}
+
+const { ficha } = Astro.props;
+const raiz = import.meta.env.BASE_URL;
+const escritos = ficha.capitulos.filter(({ escrito }) => escrito).length;
+// «Sistema: el sistema operativo y…» se compone en dos cuerpos: el nombre y lo que trae.
+const [nombre = ficha.titulo, trae = ''] = ficha.titulo.split(/:\s*/u, 2);
+---
+
+<Documento titulo={`Volumen ${ficha.romano}, ${ficha.nombre}`} descripcion={ficha.resumen} volumen={ficha}>
+  <Libro
+    volumen={ficha.numero}
+    leido={ficha.leido}
+    cabeceras={[`Volumen ${ficha.romano}`, ficha.nombre]}
+    siguiente={ficha.siguiente?.href}
+    anterior={ficha.anterior?.href ?? `${raiz}volumenes/`}
+  >
+    <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={`${raiz}volumenes/`}>Estratos. Índice general</a>
+      </p>
+      <div class="portadilla__trama" data-trama aria-hidden="true"></div>
+      <p class="portadilla__numero">
+        <span class="solo-lectores">Volumen </span>
+        {ficha.romano}
+      </p>
+      <h1>{nombre}</h1>
+      {trae !== '' && <p class="portadilla__pregunta">{`${trae[0]?.toUpperCase()}${trae.slice(1)}`}</p>}
+      <p class="portadilla__antes">{ficha.resumen}</p>
+      {escritos < ficha.capitulos.length && (
+        <p class="portadilla__antes">
+          Hay {escritos === 1 ? '1 capítulo escrito' : `${escritos} capítulos escritos`} de{' '}
+          {ficha.capitulos.length}. Los que faltan no tienen enlace.
+        </p>
+      )}
+    </header>
+    <ol class="temario">
+      {ficha.capitulos.map((capitulo) => (
+        <li data-pendiente={capitulo.escrito ? undefined : ''}>
+          <p class="temario__numero">{capitulo.numero}</p>
+          <div>
+            <h2>{capitulo.escrito ? <a href={capitulo.href}>{capitulo.titulo}</a> : capitulo.titulo}</h2>
+            <p class="temario__pregunta">{capitulo.pregunta}</p>
+            <p class="temario__promesa">{capitulo.promesa}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </Libro>
+</Documento>

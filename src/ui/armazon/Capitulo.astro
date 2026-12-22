@@ -1,0 +1,138 @@
+---
+/**
+ * Un capítulo en su libro: la portadilla en la primera página, el texto compuesto en las siguientes y, al
+ * final, a qué capítulo se pasa.
+ */
+import type { MarkdownHeading } from 'astro';
+import katexAms from 'katex/dist/fonts/KaTeX_AMS-Regular.woff2?url';
+import katexNegrita from 'katex/dist/fonts/KaTeX_Main-Bold.woff2?url';
+import katexCursiva from 'katex/dist/fonts/KaTeX_Main-Italic.woff2?url';
+import katexTexto from 'katex/dist/fonts/KaTeX_Main-Regular.woff2?url';
+import katexSimbolosEnNegrita from 'katex/dist/fonts/KaTeX_Math-BoldItalic.woff2?url';
+import katexVariables from 'katex/dist/fonts/KaTeX_Math-Italic.woff2?url';
+import katexTamano1 from 'katex/dist/fonts/KaTeX_Size1-Regular.woff2?url';
+import katexTamano2 from 'katex/dist/fonts/KaTeX_Size2-Regular.woff2?url';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { FichaDeCapitulo, Vecino } from '#aplicacion/lectura/capitulo.ts';
+import { direccionDeVolumen, ROMANOS } from '#aplicacion/lectura/volumenes.ts';
+import Documento from './Documento.astro';
+import { letrasDeKatex } from './formulas.ts';
+import type { LetraDeKatex } from './formulas.ts';
+import Libro from './Libro.astro';
+import Otros from './Otros.astro';
+
+interface Props {
+  readonly ficha: FichaDeCapitulo;
+  readonly apartados: readonly MarkdownHeading[];
+}
+
+const KATEX: Readonly<Record<LetraDeKatex, string>> = {
+  'Main-Regular': katexTexto,
+  'Math-Italic': katexVariables,
+  'Main-Italic': katexCursiva,
+  'Main-Bold': katexNegrita,
+  'Math-BoldItalic': katexSimbolosEnNegrita,
+  'AMS-Regular': katexAms,
+  'Size1-Regular': katexTamano1,
+  'Size2-Regular': katexTamano2,
+};
+
+const { ficha, apartados } = Astro.props;
+// El texto se dibuja antes que la cabeza para saber qué letras de las fórmulas hay que precargar.
+const texto = await Astro.slots.render('default');
+const letras = letrasDeKatex(texto).map((letra) => KATEX[letra]);
+
+const raiz = import.meta.env.BASE_URL;
+const irA = (vecino: Vecino | null) =>
+  vecino?.escrito === true ? direccionDe(`capitulo:${vecino.id}`, raiz) : null;
+const { volumen, numeracion, siguiente } = ficha;
+const nombreDeVolumen = [`Volumen ${ROMANOS[volumen.numero]}`, volumen.nombre].filter(Boolean).join('. ');
+
+/** Cada apartado con los que cuelgan de él. */
+const indice = apartados.flatMap((apartado, lugar) => {
+  if (apartado.depth !== 2) return [];
+  const siguiente = apartados.findIndex(({ depth }, i) => i > lugar && depth <= 2);
+  const suyos = apartados.slice(lugar + 1, siguiente === -1 ? undefined : siguiente);
+  return [{ ...apartado, dentro: suyos.filter(({ depth }) => depth === 3) }];
+});
+---
+
+<Documento
+  titulo={ficha.titulo}
+  descripcion={ficha.pregunta}
+  volumen={volumen}
+  capitulo={ficha.id}
+  letras={letras}
+>
+  <Libro
+    volumen={volumen.numero}
+    leido={ficha.leido}
+    cabeceras={[nombreDeVolumen, ficha.titulo]}
+    siguiente={irA(siguiente)}
+    anterior={irA(ficha.anterior)}
+  >
+    <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={direccionDeVolumen(volumen.numero, raiz)}>{nombreDeVolumen}</a>
+      </p>
+      <div class="portadilla__trama" data-trama aria-hidden="true"></div>
+      {numeracion.numero > 0 && (
+        <p class="portadilla__numero">
+          <span class="solo-lectores">Capítulo </span>
+          {numeracion.numero}
+        </p>
+      )}
+      <h1>{ficha.titulo}</h1>
+      {ficha.pregunta !== '' && <p class="portadilla__pregunta">{ficha.pregunta}</p>}
+      <Otros
+        clase="portadilla__antes"
+        entrada="Si llegas directamente aquí, conviene leer antes"
+        capitulos={ficha.prerrequisitos}
+      />
+    </header>
+    {(ficha.promesa !== '' || indice.length > 1) && (
+      <section class="guion" aria-label="Qué hay en este capítulo">
+        {ficha.promesa !== '' && <p class="guion__promesa">{ficha.promesa}</p>}
+        {indice.length > 1 && (
+          <nav class="portadilla__indice" aria-label="En este capítulo">
+            <ol>
+              {indice.map(({ slug, text, dentro }) => (
+                <li>
+                  <a href={`#${slug}`}>
+                    {text}
+                    <b data-pagina-de={slug} />
+                  </a>
+                  {dentro.length > 0 && (
+                    <ol>
+                      {dentro.map((apartado) => (
+                        <li>
+                          <a href={`#${apartado.slug}`}>
+                            {apartado.text}
+                            <b data-pagina-de={apartado.slug} />
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </section>
+    )}
+    <Fragment set:html={texto} />
+    {(siguiente !== null || ficha.dialogaCon.length > 0) && (
+      <footer class="cierre">
+        <Otros clase="junto" entrada="Se lee bien junto a" capitulos={ficha.dialogaCon} />
+        {siguiente !== null && (
+          <p class="sigue">
+            Sigue en el capítulo {siguiente.etiqueta},{' '}
+            {siguiente.escrito ? <a href={irA(siguiente)}>{siguiente.titulo}</a> : siguiente.titulo}
+            {siguiente.escrito ? '.' : ', todavía sin escribir.'}
+          </p>
+        )}
+      </footer>
+    )}
+  </Libro>
+</Documento>

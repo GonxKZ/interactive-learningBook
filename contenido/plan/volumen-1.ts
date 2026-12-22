@@ -549,8 +549,10 @@ const costeYComplejidad = planificar({
   fuentes: [
     'dpv-2006-ch00',
     'dpv-2006-ch01',
+    'dpv-2006-ch02',
     'dpv-2006-ch08',
     'erickson-algorithms-2019',
+    'shaffer-2013-dsa-cpp-3ed',
     'slotin-2022-alg-08_external_memory_model',
     'mit-6851-lec7',
   ],

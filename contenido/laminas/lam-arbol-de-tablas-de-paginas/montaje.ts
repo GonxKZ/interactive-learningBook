@@ -28,10 +28,10 @@ const MODIFICADA = 1n << 6n;
 
 /** Dónde va cada tabla y dónde se escriben su línea y su dirección, para que ningún hilo pase por encima de una letra. */
 const SITIOS = {
-  pml4: { x: -24, y: 24, rotulo: { linea: -4.9, siguiente: 1.8 } },
-  pdpt: { x: -8, y: 16, rotulo: { linea: -9.4, siguiente: 0 } },
-  pd: { x: 8, y: 8, rotulo: { linea: -4.9, siguiente: 1.8 } },
-  pt: { x: 24, y: 0, rotulo: { linea: -9.4, siguiente: 2 } },
+  pml4: { x: -24, y: 24, rotulo: { linea: -4.5, siguiente: 2.1 } },
+  pdpt: { x: -8, y: 16, rotulo: { linea: -8.3, siguiente: 0 } },
+  pd: { x: 8, y: 8, rotulo: { linea: -4.5, siguiente: 2.1 } },
+  pt: { x: 24, y: 0, rotulo: { linea: -8.3, siguiente: 2 } },
 } as const;
 const TABLAS = PISOS.map(({ id, siglas, indice, entrada, donde, siguiente }) => ({
   id,
@@ -354,7 +354,7 @@ interface Ficha {
 
 /** Lo que sabe la MMU en cada paso de la bajada. */
 const BAJADA: readonly Ficha[] = [
-  { texto: VIRTUAL, en: [0, ARRIBA.y - 1.9, ARRIBA.z + 1] },
+  { texto: VIRTUAL, en: [0, ARRIBA.y - 1.9, ARRIBA.z + 0.5] },
   { texto: PISOS[0].tabla, en: [-38, 24, 6.5] },
   ...TABLAS.map(({ donde, x, y }): Ficha => ({ texto: donde, en: [x + 3, y - 0.6, 7] })),
   { texto: `0x${(Number(ULTIMA.siguiente) + BYTE).toString(16)}`, en: [37, -9.4, 7.2] },
@@ -364,7 +364,7 @@ const BAJADA: readonly Ficha[] = [
 const encimaDelBit = (texto: string, { x, y }: Tabla, bit: number): Ficha => ({
   texto,
   en: [
-    centroDe({ pieza: '', alto: bit, bajo: bit }, x + TIRA.x, PASO_DE_BIT) + 1.6,
+    centroDe({ pieza: '', alto: bit, bajo: bit }, x + TIRA.x, PASO_DE_BIT) + 3,
     y + TIRA.sube + 2.6,
     TIRA.z - 0.6,
   ],
@@ -409,7 +409,8 @@ export function montaje(estado: Estado): Montaje {
     metros: 0.01,
     pose: poseDe(estado),
     solidos: [
-      ...FIJO,
+      // Mientras la ficha está posada en su sitio de la dirección, la tarjeta de debajo sobra.
+      ...FIJO.filter(({ id }) => id !== 'direccion/entera' || texto !== VIRTUAL),
       ...TABLAS.flatMap((tabla, i) =>
         gruposDe(tabla).map((grupo, j): Solido => {
           const marca = marcaDe(estado, i);

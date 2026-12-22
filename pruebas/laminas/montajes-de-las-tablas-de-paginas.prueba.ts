@@ -84,10 +84,16 @@ describe('los montajes de las tablas de páginas', () => {
   });
 
   it('la dirección, sus trozos y lo que hay al lado de cada tabla dicen lo que da la cuenta', () => {
-    const { solidos } = bajada.montaje(bajada.INICIAL);
-    const escrito = (id: string): readonly string[] =>
-      solidos.find((uno) => uno.id === id)?.impresos?.map(({ texto }) => texto) ?? [];
-    const [entera = ''] = escrito('direccion/entera');
+    const escritoEn = (estado: bajada.Estado, id: string): readonly string[] =>
+      bajada
+        .montaje(estado)
+        .solidos.find((uno) => uno.id === id)
+        ?.impresos?.map(({ texto }) => texto) ?? [];
+    const escrito = (id: string): readonly string[] => escritoEn(bajada.INICIAL, id);
+    const [entera = ''] = escrito('ficha');
+    // Al irse la ficha, debajo queda la dirección, y no antes, que se verían las dos.
+    expect(escrito('direccion/entera')).toEqual([]);
+    expect(escritoEn({ recorrido: 'la-bajada', paso: 1 }, 'direccion/entera')).toEqual([entera]);
     const indice = (bit: number): string => String((BigInt(entera) >> BigInt(bit)) & 511n);
     for (const [tabla, bit] of [
       ['pml4', 39],

@@ -332,6 +332,7 @@ export const SUELTAS: readonly Ejemplo[] = [
     'using R = int&; extern R&& r;',
     'using X = struct { int y; };',
     'void (*const volatile p)(void) = nullptr;',
+    'using namespace std; string s;',
   ]),
   ...textos('cpp', 'bien', true)(['int x = 1, y = 2; x * y;']),
   ...textos(
@@ -426,7 +427,6 @@ export const SIN_MIRAR: readonly Ejemplo[] = [
     'struct A { int x; } *p, a[2], f(A);',
     'struct S { static int a : 3; };',
     'typedef int T;\nT T;',
-    'using namespace std; string s;',
     'virtual int f(int);',
   ]),
 ];

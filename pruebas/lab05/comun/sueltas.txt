@@ -154,7 +154,7 @@ c: int a[(3)], b[+3], c[-(-3)], d[1 ? 2 : 3], e[7 / 2], g[~0 + 4], h[1 << 3], i[
   `j` es un array de 3 `int` | int[3]
 
 c: int a[1000000000000];
-  `a` es un array de 1000000000000 `int` | int[1000000000000]
+  `a` es un array de 1 000 000 000 000 `int` | int[1000000000000]
 
 c: int a[5] = {}, *p = a, (*q)[5] = &a;
   `a` es un array de 5 `int` | int[5]
@@ -1030,6 +1030,9 @@ cpp: using X = struct { int y; };
 
 cpp: void (*const volatile p)(void) = nullptr;
   `p` es un puntero constante y volátil a una función que no recibe nada y no devuelve nada | void (*const volatile)()
+
+cpp: using namespace std; string s;
+  `s` es un `string` | string
 
 cpp: int x = 1, y = 2; x * y;
   `x` es un `int` | int

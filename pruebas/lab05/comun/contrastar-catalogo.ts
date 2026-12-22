@@ -49,6 +49,9 @@ function preguntar(declarados: readonly Declarado[], lenguaje: Lenguaje): string
       const nombre = ruta + suelto;
       const tipo = lectura.tipo === null ? '' : escribirTipo(lectura.tipo, '', { lenguaje });
       if (tipo.includes('(sin nombre)') || tipo.includes('auto')) return '';
+      // `_Generic` no admite tamaños que se decidan al ejecutar, y a un tipo tapado no se le nombra a secas.
+      const tapado = declarados.some((otro) => otro.que !== 'alias' && otro.nombre === tipo);
+      if (tapado || (lenguaje === 'c' && /\[[^\]\d]/u.test(tipo))) return '';
       if (lenguaje === 'cpp') {
         const suyo = que === 'alias' ? nombre : `decltype(${nombre})`;
         return `static_assert(__is_same(${suyo}, ${tipo}), "${nombre}");\n`;

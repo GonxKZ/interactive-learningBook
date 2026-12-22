@@ -71,9 +71,10 @@ const sinSucesos = (descripcion: string): string =>
 function mismaRespuesta(primera: unknown, otraVez: () => unknown): boolean {
   const segunda = intentar(otraVez);
   if (!segunda.ok) return false;
-  if (Object.is(primera, segunda.valor)) return true;
-  if (!esDatoPlano(primera) || !esDatoPlano(segunda.valor)) return true;
-  return mismoDato(primera, segunda.valor);
+  const { valor } = segunda;
+  // Casi siempre son iguales, así que se mira eso antes. Un ciclo lo haría interminable, y falla.
+  const iguales = intentar(() => mismoDato(primera, valor));
+  return (iguales.ok && iguales.valor) || !esDatoPlano(primera) || !esDatoPlano(valor);
 }
 
 /** Qué invariantes deja de exigir una escena y cuáles de ellos se han roto en algún estado. */
@@ -92,7 +93,9 @@ export function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   const anotados = new Set<string>();
   const porRegla = new Map<Regla, number>();
   const claves = new WeakMap<object, string>();
-  const faltas = new Map<string, readonly string[]>();
+  const faltas = new Map<FormaDeTexto, Map<string, readonly string[]>>();
+  /** Claves de los estados cuyas piezas ya se han mirado: el piloto y el recorrido pasan por los mismos. */
+  const examinados = new Set<string>();
   const conocidas: Accion[] = [];
   const clavesConocidas = new Set<string>();
   let algunInvarianteRoto = false;
@@ -120,17 +123,15 @@ export function crearRevisor<Configuracion, Estado, Accion, Suceso>(
   const revisarTexto = (
     regla: Regla,
     donde: Donde,
-    sujeto: string,
+    sujeto: Donde,
     texto: string,
     forma: FormaDeTexto,
   ): void => {
-    const clave = `${forma}\u0000${texto}`;
-    let suyas = faltas.get(clave);
-    if (suyas === undefined) {
-      suyas = faltasDeTexto(texto, forma);
-      faltas.set(clave, suyas);
-    }
-    for (const falta of suyas) anotar(regla, donde, `${sujeto} ${falta}`);
+    let deEsaForma = faltas.get(forma);
+    if (deEsaForma === undefined) faltas.set(forma, (deEsaForma = new Map<string, readonly string[]>()));
+    let suyas = deEsaForma.get(texto);
+    if (suyas === undefined) deEsaForma.set(texto, (suyas = faltasDeTexto(texto, forma)));
+    for (const falta of suyas) anotar(regla, donde, `${escribir(sujeto)} ${falta}`);
   };
 
   const revisarCita = (regla: Regla, donde: Donde, sujeto: string, recurso: IdRecurso): void => {
@@ -216,9 +217,9 @@ export function crearRevisor<Configuracion, Estado, Accion, Suceso>(
 
   const revisarPieza = (donde: Donde, pieza: PiezaViva): void => {
     const { id } = pieza;
-    revisarTexto('anatomia', donde, `El nombre de «${id}»`, pieza.nombre, 'rotulo');
-    revisarTexto('anatomia', donde, `El valor de «${id}»`, pieza.valor, 'valor');
-    revisarTexto('anatomia', donde, `La explicación de «${id}»`, pieza.explicacion, 'frase');
+    revisarTexto('anatomia', donde, () => `El nombre de «${id}»`, pieza.nombre, 'rotulo');
+    revisarTexto('anatomia', donde, () => `El valor de «${id}»`, pieza.valor, 'valor');
+    revisarTexto('anatomia', donde, () => `La explicación de «${id}»`, pieza.explicacion, 'frase');
     if (pieza.cita !== undefined) revisarCita('anatomia', donde, `La ficha de «${id}»`, pieza.cita.recurso);
     for (const cifra of pieza.cifras ?? []) {
       if (cifra.cita !== undefined) {
@@ -236,8 +237,8 @@ export function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     }
     const anatomia = new Map<IdPieza, PiezaViva>();
     const pendientes: [IdPieza, IdPieza | null][] = raices.map((id) => [id, null]);
-    for (let siguiente = pendientes.shift(); siguiente !== undefined; siguiente = pendientes.shift()) {
-      const [id, padre] = siguiente;
+    // La lista crece mientras se recorre: cada pieza añade detrás sus partes.
+    for (const [id, padre] of pendientes) {
       const dondeEsta = padre === null ? 'una pieza de primer nivel' : `parte de «${padre}»`;
       if (!PATRON_DE_PIEZA.test(id)) {
         anotar(
@@ -300,9 +301,16 @@ export function crearRevisor<Configuracion, Estado, Accion, Suceso>(
 
   /** Lo que se comprueba de cada estado alcanzado. */
   const revisarEstado = (donde: Donde, estado: Estado, exigencias: Exigencias): Anatomia | undefined => {
-    revisarDato(donde, estado, 'estado');
+    if (revisarDato(donde, estado, 'estado')) examinados.add(claveFija(estado));
     revisarInvariantes(donde, estado, exigencias, true);
     return revisarAnatomia(donde, estado);
+  };
+
+  /** Lo mismo, sin volver a mirar las piezas de un estado que ya se ha visto por otro camino. */
+  const revisarEstadoNuevo = (donde: Donde, estado: Estado, exigencias: Exigencias): void => {
+    if (esDatoPlano(estado) && examinados.has(claveFija(estado))) {
+      revisarInvariantes(donde, estado, exigencias);
+    } else revisarEstado(donde, estado, exigencias);
   };
 
   /** Lo que podría pasar ahora, comprobando que `siguiente` y `alternativas` dicen lo mismo. */
@@ -539,6 +547,7 @@ export function crearRevisor<Configuracion, Estado, Accion, Suceso>(
     revisarDato,
     llamar,
     revisarEstado,
+    revisarEstadoNuevo,
     revisarInvariantes,
     revisarPaso,
     posibles,

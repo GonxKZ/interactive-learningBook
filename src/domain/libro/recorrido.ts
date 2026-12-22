@@ -13,6 +13,8 @@ import type { Mandos } from './levantamiento.ts';
 export interface RotuloImpreso {
   /** Dónde se escribe, en tantos por ciento del dibujo. */
   readonly en: readonly [x: number, y: number];
+  /** Lo mismo en la estampa del teléfono. Si falta, allí no se escribe. */
+  readonly enEstrecho?: readonly [x: number, y: number];
   /** El punto de la pieza al que llega su línea, con la lámina cerrada. */
   readonly senala: V3;
 }
@@ -25,7 +27,7 @@ export interface Parada {
   readonly despiece?: number;
   /** Desde dónde se mira. Si falta, la pose del montaje. */
   readonly pose?: Pose;
-  /** Punto de la pieza del que sale el hilo de su nombre. Si falta, el centro de lo que se mira. */
+  /** Punto de la pieza del que sale el hilo de su nombre. Si falta, no se rotula. */
   readonly ancla?: V3;
   /** Su nombre en la estampa. Si falta, en reposo no se rotula. */
   readonly rotulo?: RotuloImpreso;
@@ -62,15 +64,22 @@ export function entrePoses(a: Pose, b: Pose, t: number): Pose {
   };
 }
 
-/** Lo que se cuenta y se ve en una lámina, de la primera parada a la última. */
-export interface Guion {
+/** Un camino por la lámina: dónde se para y cómo está todo en cada punto. */
+export interface Trazado {
   readonly paradas: readonly Parada[];
-  /** Desde dónde está grabada la estampa. Si falta, la pose del montaje. */
-  readonly reposo?: Pose;
-  /** Recorridos de la lámina que ya se cuentan con estas paradas. */
-  readonly cuenta: readonly string[];
-  /** El montaje, tal como está en esa parada. Para la misma parada devuelve siempre los mismos sólidos. */
-  readonly montajeEn: (parada: number) => Montaje;
+  /**
+   * El montaje en un punto del camino: 2 es la tercera parada y 2,5, a mitad de la siguiente. Donde nada cambia
+   * devuelve los mismos sólidos.
+   */
+  readonly montajeEn: (avance: number) => Montaje;
+}
+
+/** Una lámina: el orden en que se cuentan sus piezas y los casos que se pueden ver ocurrir en ella. */
+export interface Guion extends Trazado {
+  /** Desde dónde está grabada la estampa, a lo ancho del libro y en una página estrecha. */
+  readonly reposo: { readonly ancho: Pose; readonly estrecho: Pose };
+  /** Por el nombre de su recorrido, con una parada para cada uno de sus pasos. */
+  readonly casos: Readonly<Record<string, Trazado>>;
 }
 
 /** El mismo montaje visto desde otras cámaras, una por nivel. Los sólidos son los mismos objetos. */
@@ -84,9 +93,6 @@ export function conPoses(montaje: Montaje, poses: readonly (Pose | undefined)[],
       : { dentro: { ...dentro, montaje: conPoses(dentro.montaje, poses, nivel + 1) } }),
   };
 }
-
-/** Lo que se graba y se imprime. */
-export const estampaDe = ({ montajeEn, reposo }: Guion): Montaje => conPoses(montajeEn(0), [reposo]);
 
 /** La lámina en reposo: tinta en la página. */
 export const impresa = (poses: readonly Pose[]): Vista => ({
@@ -111,6 +117,8 @@ export function vistaDe(puesto: number, paradas: readonly Parada[], poses: reado
 
 export interface Viaje {
   readonly duracion: number;
+  /** Cuánto del camino se lleva recorrido, de 0 a 1. */
+  readonly parte: (ms: number) => number;
   readonly en: (ms: number) => Vista;
 }
 
@@ -136,7 +144,8 @@ function camaras(a: Vista, b: Vista, s: number): readonly Pose[] {
   });
 }
 
-export function viajar(a: Vista, b: Vista): Viaje {
+/** `alMenos` son los milisegundos que necesita lo que cambia sin que se mueva la cámara. */
+export function viajar(a: Vista, b: Vista, alMenos = 0): Viaje {
   const sube = b.levanta > a.levanta;
   const posa = b.levanta < a.levanta;
   const niveles = Math.abs(b.hondura - a.hondura);
@@ -144,7 +153,7 @@ export function viajar(a: Vista, b: Vista): Viaje {
     niveles > 0 ||
     a.poses.some((pose, k) => pose !== b.poses[k]) ||
     a.despieces.some((d, k) => d !== b.despieces[k]);
-  const trayecto = seMueve ? Math.min(COMO_MUCHO, POR_PIEZA + niveles * POR_NIVEL) : 0;
+  const trayecto = Math.max(alMenos, seMueve ? Math.min(COMO_MUCHO, POR_PIEZA + niveles * POR_NIVEL) : 0);
   const salida = sube ? DESPEGUE : 0;
   // Al volver, el papel espera a que la cámara casi haya llegado.
   const alPapel = posa ? Math.max(0, trayecto - 240) : 0;
@@ -153,11 +162,14 @@ export function viajar(a: Vista, b: Vista): Viaje {
     sube ? DURACION_AL_LEVANTAR : 0,
     posa ? alPapel + DURACION_AL_POSAR : 0,
   );
+  const parte = (ms: number): number =>
+    trayecto === 0 ? 1 : suave(Math.min(1, Math.max(0, (ms - salida) / trayecto)));
   return {
     duracion,
+    parte,
     en: (ms) => {
       if (ms >= duracion) return b;
-      const s = trayecto === 0 ? 1 : suave(Math.min(1, Math.max(0, (ms - salida) / trayecto)));
+      const s = parte(ms);
       const { levanta, materia } = sube
         ? alLevantar(ms)
         : posa

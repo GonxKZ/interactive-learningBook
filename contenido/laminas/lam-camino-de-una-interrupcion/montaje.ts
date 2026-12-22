@@ -134,7 +134,11 @@ export const HISTORIAS: Readonly<Record<string, readonly EstadoDelCamino[]>> = {
 
 const SUELO = 0.6;
 const CARTON = 0.3;
-const MESA: V3 = [9, SUELO + 0.8, 0];
+/** Dónde cae la primera hoja de la mesa del procesador. A su derecha queda sitio para LR. */
+const MESA: V3 = [9, SUELO + 0.8, -1.15];
+/** Cada hoja que se pone encima cae un poco más adelante, y así se lee el nombre de la de debajo. */
+const enLaMesa = (altura: number): V3 => [MESA[0], MESA[1] + altura * 0.25, MESA[2] + altura * 1.15];
+const PILA: readonly [x: number, z: number] = [18, -7];
 const CASILLA = 0.32;
 
 const CRISTAL: Solido = {
@@ -159,7 +163,7 @@ const TARJETAS: readonly Tarjeta[] = [
   { pieza: 'boton', rotulo: 'EXTI0', en: [-17, 4.5], mide: [7, 6], turno: 0 },
   { pieza: 'nvic', rotulo: 'NVIC', en: [-4, 0], mide: [13, 13], turno: 0.2 },
   { pieza: 'tabla', rotulo: 'Tabla de vectores', en: [0, -10.6], mide: [24, 2.6], turno: 0.8 },
-  { pieza: 'pila', rotulo: 'Pila', en: [18, -5], mide: [6.4, 6.4], turno: 0.6 },
+  { pieza: 'pila', rotulo: 'Pila', en: PILA, mide: [6.4, 6.4], turno: 0.6 },
 ];
 
 const tarjetas: readonly Solido[] = TARJETAS.map(
@@ -303,18 +307,18 @@ const HOJAS: Readonly<Record<Hoja, { readonly pieza: string; readonly rotulo: st
 
 /** Quién está en la mesa, de abajo arriba: el programa y los manejadores que se han ido poniendo encima. */
 function hojas({ activas }: EstadoDelCamino): readonly Solido[] {
-  const enLaMesa: readonly Hoja[] = ['programa', ...activas];
+  const puestas: readonly Hoja[] = ['programa', ...activas];
   return (['programa', 'letra', 'boton'] as const).map((hoja) => {
     const { pieza, rotulo, en } = HOJAS[hoja];
-    const altura = enLaMesa.indexOf(hoja);
+    const altura = puestas.indexOf(hoja);
     return {
       id: `hoja-${hoja}`,
       pieza,
       forma: 'caja',
-      en: altura === -1 ? en : [MESA[0], MESA[1] + altura * 0.25, MESA[2] + altura * 0.7],
+      en: altura === -1 ? en : enLaMesa(altura),
       mide: [7, 0.12, 4.6],
       material: 'papel',
-      luz: hoja === enLaMesa.at(-1) ? 0.6 : 0,
+      luz: hoja === puestas.at(-1) ? 0.6 : 0,
       aparte: [0, 4 + Math.max(altura, 0) * 1.5, 0],
       turno: 0.5,
       impresos: [{ texto: rotulo, en: [0, 1.5], cuerpo: 0.62, letra: 'codigo' }],
@@ -344,19 +348,26 @@ function marcos({ marcos: cuantos }: EstadoDelCamino): readonly Solido[] {
         id: `marco-${marco}-${palabra}`,
         pieza: `marco-${palabra}`,
         forma: 'caja',
-        en: [18, SUELO + CARTON + 0.1 + orden * HOJA_DE_PILA, -5],
+        en: [PILA[0], SUELO + CARTON + 0.1 + orden * HOJA_DE_PILA, PILA[1]],
         mide: [5, HOJA_DE_PILA * 0.8, 4],
         material: 'papel',
         // Los dos marcos se distinguen por el tono: el segundo es del manejador que se ha interrumpido.
         tono: marco === 0 ? 0 : -0.35,
         luz: palabra === 'pc' ? 0.5 : 0,
-        aparte: [0, 3 + orden * 1.1, 0],
+        // Al abrirla, el segundo marco se queda al lado del primero, y se leen las ocho palabras de los dos.
+        aparte: [marco * 7, 3 + i * 0.75 - marco * PALABRAS.length * HOJA_DE_PILA, 0],
         turno: 0.6,
-        impresos: [{ texto: ROTULOS[palabra], en: [-1.4, 1.3], cuerpo: 0.7, letra: 'codigo' }],
+        impresos: [{ texto: ROTULOS[palabra], en: [-1.5, 1.6], cuerpo: 0.6, letra: 'codigo' }],
       };
     }),
   ).flat();
 }
+
+/** El centro de una hoja de la mesa, por arriba. */
+const sobreLaHoja = (altura: number): V3 => {
+  const [x, y, z] = enLaMesa(altura);
+  return [x, y + 0.12, z];
+};
 
 /** Las 16 del núcleo y las interrupciones 0 a 37. La de la 37 se dibuja aparte. */
 const CASILLAS = 54;
@@ -386,8 +397,8 @@ function procesador(estado: EstadoDelCamino): readonly Solido[] {
       id: 'mesa',
       pieza: 'procesador',
       forma: 'caja',
-      en: [MESA[0], SUELO, MESA[2]],
-      mide: [8.6, 0.8, 7.2],
+      en: [MESA[0] + 1.7, SUELO, 0],
+      mide: [12, 0.8, 7.2],
       material: 'electrodo',
       aparte: [0, 1.5, 0],
       turno: 0.4,
@@ -421,12 +432,12 @@ function procesador(estado: EstadoDelCamino): readonly Solido[] {
       id: 'etiqueta-de-lr',
       pieza: 'exc-return',
       forma: 'caja',
-      // Tumbada en el borde de la mesa. Mientras corre un manejador, lleva el número con el que se vuelve.
-      en: [MESA[0] + 3.2, MESA[1] + dentro * 0.3, 3.1],
-      mide: [3.6, 0.1, 0.9],
+      // Al lado de las hojas. Mientras corre un manejador, lleva el número con el que se vuelve.
+      en: [MESA[0] + 5.6, MESA[1], 1.6],
+      mide: [3.5, 0.15, 1],
       material: 'papel',
       luz: dentro === 0 ? 0 : 1,
-      aparte: [2, 6, 1.5],
+      aparte: [0, 4, 0],
       turno: 0.55,
       impresos: [
         {
@@ -454,7 +465,7 @@ function procesador(estado: EstadoDelCamino): readonly Solido[] {
       pieza: 'casilla',
       forma: 'hilo',
       en: [xDeLaCasilla(CASILLAS - 1), SUELO + CARTON + 0.3, -11.1],
-      hasta: corre === 'letra' ? [MESA[0], MESA[1] + dentro * 0.25 + 0.1, 0.4] : [1, SUELO + 0.2, 7],
+      hasta: corre === 'letra' ? sobreLaHoja(dentro) : [1, SUELO + 0.2, 7],
       radio: 0.05,
       arco: 3,
       material: 'papel',
@@ -483,7 +494,7 @@ export const montaje = (estado: EstadoDelCamino): Montaje => ({
       id: 'bandeja',
       pieza: 'marco',
       forma: 'caja',
-      en: [18, SUELO + CARTON, -5],
+      en: [PILA[0], SUELO + CARTON, PILA[1]],
       mide: [5.4, 0.1, 4.4],
       material: 'carton',
       tono: 0.2,

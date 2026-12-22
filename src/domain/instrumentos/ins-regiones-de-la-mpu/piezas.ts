@@ -110,7 +110,7 @@ function caja(estado: Estado): PiezaViva {
           : `${llenas} de 256 partículas`
         : malas === 0
           ? '256 partículas'
-          : `256 partículas, ${malas} cambiadas sin querer`,
+          : `256 partículas, ${malas === 1 ? '1 cambiada' : `${malas} cambiadas`} sin querer`,
     explicacion: 'El array de partículas. Cada una son 8 bytes: 4 para la casilla y 4 para el sentido.',
     cifras: [cifra('Empieza en', enHexadecimal(tramos.caja.desde)), cifra('Mide', `${BYTES_DE_CAJA} bytes`)],
     partes: GRUPOS.map(idDeGrupo),
@@ -256,8 +256,8 @@ function valorDeFila(estado: Estado, numero: number): string {
   const desde = principioDeLosPuntos(estado.configuracion.pila) + numero * COLUMNAS;
   const limpios = Math.min(Math.max(bytesBorrados(estado) - numero * COLUMNAS, 0), COLUMNAS);
   if (limpios === 0) return 'sin borrar';
-  if (limpios < COLUMNAS)
-    return limpios === 1 ? 'a cero el primer byte' : `a cero los ${limpios} primeros bytes`;
+  // Todo lo que puede cortar el borrado empieza en un múltiplo de 4, así que nunca es un byte solo.
+  if (limpios < COLUMNAS) return `a cero los ${limpios} primeros bytes`;
   const encendidas = columnasEncendidas(estado, desde);
   if (encendidas.length === 0) return 'a cero';
   return encendidas.length === 1

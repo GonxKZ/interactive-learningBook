@@ -1,0 +1,14 @@
+{
+  "id": "leer-un-programa/division",
+  "titulo": "Dividir enteros y dividir con decimales",
+  "archivos": ["division.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 division.c -o division && ./division",
+      "espera": { "clase": "exito", "salida": { "contiene": "17 / 4 = 4 y sobran 1" } }
+    }
+  ],
+  "determinista": true
+}

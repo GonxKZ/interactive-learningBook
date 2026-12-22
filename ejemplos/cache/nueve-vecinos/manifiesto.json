@@ -1,0 +1,21 @@
+{
+  "id": "cache/nueve-vecinos",
+  "titulo": "Nueve datos separados 4096 bytes tardan varias veces más que separados 4160",
+  "archivos": [
+    "vecinos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y dar cien millones de pasos con cada separación, cinco veces",
+      "orden": "gcc -Wall -Wextra -O2 vecinos.c -o vecinos && ./vecinos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^cada 4096 bytes: \\d+\\.\\d\\d s   cada 4160 bytes: \\d+\\.\\d\\d s$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

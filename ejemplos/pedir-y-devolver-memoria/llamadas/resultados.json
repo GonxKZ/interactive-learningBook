@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/llamadas",
+  "huella": "53ef0005a4b9d6b75a14c0dbe69014828c20abf9f28049ef704fd36d825eeb39",
+  "huellas": {
+    "manifiesto": "8672c09a45c7b098ce9cba21c81fa63282ebdb2fda24923afb7b8bcee3d8938f",
+    "archivos": [
+      {
+        "nombre": "llamadas.c",
+        "huella": "803213983d6b8865ca6085c58abafc167bed0292d311ca81187676f262fc07cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:16:47.214Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 llamadas.c -o llamadas && ./llamadas",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "llamadas.c: In function ‘main’:\nllamadas.c:10:13: warning: argument 1 range [18446744073709551615, 18446744073709551615] exceeds maximum object size 9223372036854775807 [-Walloc-size-larger-than=]\n   10 |   void *b = malloc(menos_uno);\n      |             ^~~~~~~~~~~~~~~~~\nIn file included from llamadas.c:3:\n/usr/include/stdlib.h:676:14: note: in a call to allocation function ‘malloc’ declared here\n  676 | extern void *malloc (size_t __size) __THROW __attribute_malloc__\n      |              ^~~~~~\nllamadas.c:13:5: warning: ‘free’ called on pointer ‘a’ with nonzero offset 4 [-Wfree-nonheap-object]\n   13 |     free(a + 1);\n      |     ^~~~~~~~~~~\nllamadas.c:7:12: note: returned from ‘__builtin_malloc’\n    7 |   int *a = realloc(nullptr, 4 * sizeof *a);\n      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nfree(): invalid pointer\n"
+    }
+  ]
+}

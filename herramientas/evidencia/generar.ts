@@ -78,6 +78,10 @@ export async function generarEjemplo(
   if (delManifiesto.length > 0 || carpeta.huella === null) return { clase: 'fallo', errores: delManifiesto };
   if (!forzar && defectosDeEjemplo(carpeta).length === 0) return { clase: 'al-dia' };
 
+  const programas = [...new Set(manifiesto.pasos.flatMap(({ orden }) => programasDeUnaOrden(orden)))];
+  const sinInstalar = programas.flatMap((programa) => entorno.faltan.get(programa) ?? []);
+  if (sinInstalar.length > 0) return { clase: 'fallo', errores: sinInstalar };
+
   const origen = carpetaDeEjemplo(raiz, id);
   const gpu = usaLaGpu(manifiesto);
   const soltar = gpu ? await tomarCerrojo(CERROJO_DE_GPU) : () => undefined;
@@ -90,7 +94,6 @@ export async function generarEjemplo(
     soltar();
     estado = await terminar();
   }
-  const programas = [...new Set(manifiesto.pasos.flatMap(({ orden }) => programasDeUnaOrden(orden)))];
   const veredicto = juzgarEjemplo({
     manifiesto,
     rondas,

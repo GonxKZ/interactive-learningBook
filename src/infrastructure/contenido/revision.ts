@@ -183,25 +183,23 @@ function escenasPerdidas({ apariciones }: CapituloLeido, registro: Registro): re
   });
 }
 
-/** Obras citadas por la ficha de una de sus copias, una vez cada una. La página y el plan son de la original. */
+/** Cada cita a una obra repetida en la biblioteca: la página está en la original. */
 function copiasCitadas(
-  { aportado }: CapituloLeido,
+  { copias }: Lectura,
   original: (elemento: Elemento) => Elemento | null,
-): readonly SinCapitulo[] {
-  const vistas = new Set<Elemento>();
-  return aportado.conexiones.flatMap((conexion) => {
-    const { hacia } = conexion;
-    const obra = original(hacia);
-    if (obra === null || vistas.has(hacia)) return [];
-    vistas.add(hacia);
-    const [copia, buena] = [hacia, obra].map((una) => una.slice('recurso:'.length));
-    return [
-      error(
-        aportado.lineaDe(conexion),
-        `«${copia ?? ''}» es una copia de «${buena ?? ''}», y la obra tiene su página en la original`,
-        `Cámbialo por «${buena ?? ''}» en todo el capítulo`,
+): readonly (SinCapitulo & { readonly archivo: string })[] {
+  return copias.map(({ conexion: { hacia }, archivo, linea }) => {
+    const [copia = '', buena = ''] = [hacia, original(hacia) ?? hacia].map((una) =>
+      una.slice('recurso:'.length),
+    );
+    return {
+      ...error(
+        linea,
+        `«${copia}» es una copia de «${buena}», y la obra tiene su página en la original`,
+        `Cámbialo por «${buena}» en todo el archivo`,
       ),
-    ];
+      archivo,
+    };
   });
 }
 
@@ -315,7 +313,11 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
       capitulo: capituloDe(archivo),
     })),
     ...enlacesRotos(lectura, capituloDe),
-    ...[...terminosIncompletos(lectura), ...dibujosIncompletos(lectura)].map((uno) => ({
+    ...[
+      ...copiasCitadas(lectura, original),
+      ...terminosIncompletos(lectura),
+      ...dibujosIncompletos(lectura),
+    ].map((uno) => ({
       ...uno,
       capitulo: capituloDe(uno.archivo),
     })),
@@ -325,7 +327,6 @@ export function revisarContenido(lectura: Lectura, { recursos }: Pick<Biblioteca
           .filter((hueco) => hueco.capitulo === capitulo.id)
           .map(({ que, arreglo, donde }) => error(lineaDe(donde), que, arreglo)),
         ...escenasPerdidas(capitulo, registro),
-        ...copiasCitadas(capitulo, original),
         ...sinSalida(capitulo),
       ].map((uno) => ({ ...uno, archivo: capitulo.archivo, capitulo: capitulo.id })),
     ),

@@ -92,7 +92,7 @@ const PILA = `export default {
     { termino: 'memoria', vinculo: 'presupone', explicacion: 'Es parte de ella.' },
     { termino: 'monton', vinculo: 'se-distingue-de', explicacion: 'Va por su cuenta.' },
   ],
-  citas: [{ recurso: 'r-cpp23', lugar: '§6.7.5.4' }],
+  citas: [{ recurso: 'r-c23-otra', lugar: '§6.7.5.4' }],
 };
 `;
 
@@ -225,6 +225,10 @@ const ESPERADOS = [
   ]),
   ...esperar('contenido/ontologia/pila.ts', [
     ["frontera: ''", 'El término «pila» no dice su frontera'],
+    [
+      "recurso: 'r-c23-otra'",
+      '«r-c23-otra» es una copia de «r-c23», y la obra tiene su página en la original',
+    ],
     ["'monton'", 'No existe el término «monton»'],
   ]),
   ...esperar('contenido/laminas/lam-suelta/lamina.ts', [

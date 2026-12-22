@@ -90,6 +90,8 @@ export interface Lectura {
   readonly registro: Registro;
   readonly defectos: readonly Defecto[];
   readonly rotas: readonly ConexionRota[];
+  /** Las citas a una obra repetida en la biblioteca, que tiene su página en otra; una por archivo y obra. */
+  readonly copias: readonly ConexionRota[];
 }
 
 /**
@@ -432,9 +434,21 @@ export async function leerContenido(
   // Cada conexión rota se sitúa en el primer archivo que la escribe.
   const pendientes = new Set(rotas.map(claveDe));
   const situadas: ConexionRota[] = [];
+  const repetidas = new Set<Elemento>(
+    [...biblioteca.recursos.values()].flatMap(({ id, copiaDe }) =>
+      copiaDe === null ? [] : [`recurso:${id}` as const],
+    ),
+  );
+  const copias: ConexionRota[] = [];
   for (const { aportacion, archivo, linea } of origenes) {
+    const dichas = new Set<Elemento>();
     for (const conexion of aportacion.conexiones) {
+      const { hacia } = conexion;
       if (pendientes.delete(claveDe(conexion))) situadas.push({ conexion, archivo, linea: linea(conexion) });
+      if (repetidas.has(hacia) && !dichas.has(hacia)) {
+        dichas.add(hacia);
+        copias.push({ conexion, archivo, linea: linea(conexion) });
+      }
     }
   }
 
@@ -459,6 +473,7 @@ export async function leerContenido(
     registro,
     defectos,
     rotas: situadas,
+    copias,
   };
 }
 

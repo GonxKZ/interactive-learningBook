@@ -1,8 +1,8 @@
 {
   "id": "traducir-direcciones/cuenta-tablas",
-  "huella": "93717168bdf25f080c358967f66631f6b2213116a2e3f727e6924edbaf542842",
+  "huella": "7b8ed76d68fe4d8865f90fa4a590d239353d5c6c37e3b44fd7ae773209ee1741",
   "huellas": {
-    "manifiesto": "a25680bcf5971b3d98d61c0bf4f000a239e8b1c586cbf3197cf150d95c6831d9",
+    "manifiesto": "819619308bf4d8b693cfdf0cbaf0e4bb2c2065190df96f9a881c7a09d22ee53e",
     "archivos": [
       {
         "nombre": "cuenta.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:55:07.370Z",
+  "ejecutado": "2026-12-22T04:42:49.602Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra cuenta.c -o cuenta && setarch -R ./cuenta",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "páginas en la RAM: 494\nPML4: 1, PDPT: 2, PD: 2, PT: 4\nPT, PD y PDPT ocupan 32 KiB\nVmPTE, según Linux:  32 KiB\n",
+      "salida": "páginas en la RAM: 501\nPML4: 1, PDPT: 2, PD: 2, PT: 4\nPT, PD y PDPT ocupan 32 KiB\nVmPTE, según Linux:  32 KiB\n",
       "errores": ""
     }
   ]

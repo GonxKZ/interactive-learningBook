@@ -23,7 +23,9 @@ const porQue = leerRespuestas(textos);
 const datos = prepararDatosDelMapa(biblioteca, plan, catalogo, porQue, new Set(secciones.keys()));
 const mapa = prepararMapa(indexar(catalogo), datos);
 
-const hitos = new Map(biblioteca.hipergrafo.hitos.map((hito) => [String(hito.id), hito]));
+const hitos = new Map<string, (typeof biblioteca.hipergrafo.hitos)[number]>(
+  biblioteca.hipergrafo.hitos.map((hito) => [hito.id, hito]),
+);
 /** Los vínculos de un hito a otro, y si su texto lo compuso el programa. */
 const entreHitos = biblioteca.hipergrafo.aristas.flatMap((arista) => {
   const desde = hitos.get(arista.desde);

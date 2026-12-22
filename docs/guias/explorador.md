@@ -79,6 +79,8 @@ Cada obra es una hoja y cada año, una fila: 2026 arriba y 1936 abajo. Todo lo q
 
 En cada fila, las obras de silicio van en el centro y las demás capas las envuelven, hasta la GPU. La fila más ancha es 2014, y lo es porque dos libros están guardados capítulo a capítulo: *Operating Systems: Three Easy Pieces* y *Game Programming Patterns*. La página lo dice.
 
+Junto al nombre de cada capa va cuántas obras quedan al pulsarla, como en las casillas. Son algunas más que sus hojas (en Silicio, 146 y 143): una obra con copias está en las carpetas de todas, pero su hoja va en la capa del original.
+
 ### Responder y suceder
 
 El grafo une unos hitos con otros mediante 224 aristas, y casi todas llevan el mismo tipo, `problem_to_solution`. Por dentro son cosas distintas:

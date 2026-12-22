@@ -441,7 +441,10 @@ test('pulsar una capa deja sus carpetas y volver a pulsarla las quita', async ({
   const silicio = page.getByRole('button', { name: /^Silicio/u });
   await silicio.click();
   await expect(silicio).toHaveAttribute('aria-pressed', 'true');
-  await expect(page).toHaveURL(/\?carpeta=01,02$/u);
+  await expect(page).toHaveURL(/\?carpeta=01,02,14$/u);
+  // La capa dice cuántas obras quedan al pulsarla, como las casillas.
+  const anunciadas = await silicio.locator('.capa__cuenta').textContent();
+  await expect(page.locator('[data-estado]')).toHaveText(`${anunciadas ?? ''} obras`);
   await silicio.click();
   await expect(silicio).toHaveAttribute('aria-pressed', 'false');
   await expect(page).toHaveURL(/\/biblioteca\/$/u);
@@ -457,13 +460,12 @@ test('en pantalla ancha cada paso va junto a su año, sin pisar a otro, con una 
   ]) {
     await abrir(page, { ruta, ancho: 1440 });
     await expect(page.locator('.mapa__guias path').first()).toBeAttached();
-    const cajas = await page
-      .locator('[data-pasos] .paso')
-      .evaluateAll((pasos) => pasos.map((paso) => paso.getBoundingClientRect().toJSON()));
-    const lados = cajas.map((caja: { readonly top: number; readonly bottom: number }) => [
-      caja.top,
-      caja.bottom,
-    ]);
+    const lados = await page.locator('[data-pasos] .paso').evaluateAll((pasos) =>
+      pasos.map((paso) => {
+        const { top, bottom } = paso.getBoundingClientRect();
+        return [top, bottom];
+      }),
+    );
     lados.forEach(([arriba = 0], k) => {
       expect(arriba, ruta).toBeGreaterThanOrEqual((lados[k - 1]?.[1] ?? 0) - 0.5);
     });

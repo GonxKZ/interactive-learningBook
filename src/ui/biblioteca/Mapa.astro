@@ -42,15 +42,19 @@ const anchura = disposicion.ancho + 2 * AIRE;
 const caja = `${-anchura / 2} 0 ${anchura} ${filas}`;
 
 const porVolumen = repartirPorVolumen(mapa, indice.catalogo.obras.ids.keys());
-const capas = plan.map(({ numero, nombre }) => ({
-  numero,
-  nombre,
-  cuantas: porVolumen.get(numero)?.length ?? 0,
-  hojas: trazarHojas(disposicion, porVolumen.get(numero) ?? []),
-  carpetas: indice.catalogo.opciones.carpeta.flatMap(({ clave }, k) =>
-    datos.carpetas[k]?.volumen === numero ? [clave] : [],
-  ),
-}));
+const { opciones, miembros } = indice.catalogo;
+const capas = plan.map(({ numero, nombre }) => {
+  const suyas = [...opciones.carpeta.keys()].filter((k) => datos.carpetas[k]?.volumen === numero);
+  return {
+    numero,
+    nombre,
+    // Las que quedan al pulsarla. Son algunas más que sus hojas: las que tienen aquí una copia y el
+    // original en otra capa.
+    cuantas: new Set(suyas.flatMap((k) => miembros.carpeta[k] ?? [])).size,
+    hojas: trazarHojas(disposicion, porVolumen.get(numero) ?? []),
+    carpetas: suyas.flatMap((k) => opciones.carpeta[k]?.clave ?? []),
+  };
+});
 
 const decadas = Array.from(
   { length: Math.floor(anios.hasta / 10) - Math.ceil(anios.desde / 10) + 1 },

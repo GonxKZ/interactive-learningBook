@@ -1,0 +1,106 @@
+{
+  "id": "cinco-arquitecturas/pecera",
+  "huella": "74e425fa02442377a8571ff03c5926c6838ee17cef4ed516ce621a20761b8bfa",
+  "huellas": {
+    "manifiesto": "5bb3545408d1ed0b34833eb3ca801aed4e8c68745eadfa0024c1e9aeb467f44a",
+    "archivos": [
+      {
+        "nombre": "objetos.cpp",
+        "huella": "7c086f68fd20681b3f496b99f23a839621f4ac543fb3c6fe70e3d714ec6e538d"
+      },
+      {
+        "nombre": "tabla.c",
+        "huella": "f08f7a60b9547d088b51a8d9a2ef0dc65757bdee51537a8f94545338e4cb5b69"
+      },
+      {
+        "nombre": "variante.cpp",
+        "huella": "fff620481e0a955eb2df0d750a2bb4d5af147c55edf61c4188c80bdd380fcb3a"
+      },
+      {
+        "nombre": "campos.cpp",
+        "huella": "674746414a08a9caa24bcc64cffdf4ae9eae139a9aad4f2d8e8c6e4b6706879e"
+      },
+      {
+        "nombre": "ecs.cpp",
+        "huella": "ef486aa20e9066ad120f1733f18a0a8e5d859317d922a0987dc95aa040d430b2"
+      },
+      {
+        "nombre": "mezcla.cpp",
+        "huella": "914dc151988d703098d02237d822a8590a032a8e8bcf12e8bc8e640b947bb85f"
+      },
+      {
+        "nombre": "clases.hpp",
+        "huella": "1d316b96c92b124f62d7c92b6bda45546bc2a49d6992f4130670b8b11bbb4b36"
+      },
+      {
+        "nombre": "arquitecturas.h",
+        "huella": "bda8f1c71e3595b0f8fe346e9d5b32d6ffdb6461a026cffd086974b220deb093"
+      },
+      {
+        "nombre": "vecinas.hpp",
+        "huella": "b55506f13f5fb780ed587ef19247ad53f5934c258d7da72bf5e9bf3874c9c6a1"
+      },
+      {
+        "nombre": "vecinas.cpp",
+        "huella": "576e5c1347cfea04981fb3d25432f41b2f69a503937d1ba7bd947338025a3b66"
+      },
+      {
+        "nombre": "programas.hpp",
+        "huella": "72b84d123a93107d1b970891c2dee6506589cabe7a3d7be930a2dc2776ac89c6"
+      },
+      {
+        "nombre": "pecera.cpp",
+        "huella": "4f5bcc92287141d3cbf1e2d10a7feeb955d3d147d16d5a314dcb091461be34ef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:33:04.794Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror -ffp-contract=off -c tabla.c && g++ -std=c++23 -O2 -Wall -Wextra -Werror -ffp-contract=off pecera.cpp vecinas.cpp objetos.cpp variante.cpp campos.cpp ecs.cpp mezcla.cpp tabla.o -o pecera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "solo-chispas",
+      "orden": "for p in objetos tabla variante campos ecs mezcla; do ./pecera $p 4096 100 2026 1 | sha256sum; done | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      6 a9045e7c602e54024c5229d7d4fa7b1d3642f290700b121ddb4d8e64fb687472  -\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-clases",
+      "orden": "for p in objetos tabla variante campos ecs mezcla; do ./pecera $p 200 20 2026 3 | sha256sum; done | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      6 f76c99d074043a3cda03e6befadf7b290055e0b1cea53d31fe9ea2f4fa818505  -\n",
+      "errores": ""
+    },
+    {
+      "id": "barajados",
+      "orden": "for p in objetos mezcla; do ./pecera $p 200 20 2026 3 barajados | sha256sum; done | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      2 f76c99d074043a3cda03e6befadf7b290055e0b1cea53d31fe9ea2f4fa818505  -\n",
+      "errores": ""
+    },
+    {
+      "id": "con-brasa",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Werror -ffp-contract=off -DCON_BRASA=1 -DBYTES_FRIOS=32 -c tabla.c && g++ -std=c++23 -O2 -Wall -Wextra -Werror -ffp-contract=off -DCON_BRASA=1 -DBYTES_FRIOS=32 pecera.cpp vecinas.cpp objetos.cpp variante.cpp campos.cpp ecs.cpp mezcla.cpp tabla.o -o con-brasa && for p in objetos tabla variante campos ecs mezcla; do ./con-brasa $p 200 20 2026 4 | sha256sum; done | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      6 11c3705cf3944a82e2ed6b17f4da39f1427ea65cacc542c1190f536778e27b91  -\n",
+      "errores": ""
+    }
+  ]
+}

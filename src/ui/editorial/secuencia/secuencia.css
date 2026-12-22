@@ -1,0 +1,369 @@
+/*
+ * <Secuencia>: un dibujo de la página. El tiempo baja, cada participante tiene su línea y cada mensaje es una flecha.
+ *
+ * Lo que alguien hace es una barra llena; lo que espera, una barra rayada. Al recorrerla, lo que aún no ha pasado se
+ * queda a lápiz.
+ *
+ * Arriba, la forma: tamaños, sitios y cortes de página. Abajo, la tinta.
+ */
+@property --andado {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer componentes {
+  /* — Forma ——————————————————————————————————————————————————————————————————— */
+  ed-secuencia {
+    display: block;
+  }
+  .sec {
+    container: sec / inline-size;
+    margin: var(--e6) 0;
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+  .sec :is(p, ul, ol, li) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sec .sec-titulo {
+    margin: 0;
+    font: 700 1em / var(--interlinea-titulo) var(--letra-interfaz);
+    break-after: avoid;
+  }
+  .sec-puntas {
+    position: absolute;
+  }
+  .sec-tramo {
+    margin-block-start: var(--e3);
+  }
+  .sec-viva .sec-tramo {
+    break-inside: avoid;
+  }
+  .sec-plano {
+    break-inside: avoid;
+  }
+  .sec button {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+  }
+  .sec-viva :is(button, .sec-agarre, .sec-hace, .sec-espera) {
+    cursor: pointer;
+  }
+
+  .sec .sec-nombres {
+    display: grid;
+    grid-template-columns: repeat(var(--participantes), minmax(0, 1fr));
+    align-items: end;
+  }
+  .sec-nombres > li {
+    display: grid;
+  }
+  .sec .sec-nombre {
+    padding: 0 0.125rem var(--e1);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    text-align: center;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
+  .sec-banda {
+    position: relative;
+    break-inside: avoid;
+  }
+  .sec-escrito,
+  .sec-hueco {
+    position: relative;
+  }
+  .sec-hueco {
+    height: var(--hueco);
+  }
+  .sec-trazos {
+    position: absolute;
+    inset: 0;
+  }
+  .sec-caja {
+    position: absolute;
+    z-index: 1;
+    min-height: 1px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .sec-vida {
+    position: absolute;
+    inset-block: 0;
+    margin-inline-start: -0.5px;
+    border-inline-start: 1px solid;
+  }
+  .sec-hace,
+  .sec-espera {
+    position: absolute;
+    width: 0.75rem;
+    margin-inline-start: -0.375rem;
+    border: 0 solid;
+    border-inline-width: 1px;
+  }
+  .sec-empieza {
+    border-block-start-width: 1px;
+  }
+  .sec-acaba {
+    border-block-end-width: 1px;
+  }
+  .sec-flecha {
+    stroke-width: 1.5px;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(
+      1 - clamp(0, (var(--andado) - var(--desde)) / max(var(--hasta) - var(--desde), 0.001), 1)
+    );
+  }
+  .sec-llega {
+    marker-end: var(--punta);
+  }
+  .sec-llega[data-luz] {
+    marker-end: var(--punta-con-luz);
+  }
+  .sec-se-pierde {
+    marker-end: var(--perdida);
+  }
+  .sec-agarre {
+    stroke: transparent;
+    stroke-width: 22px;
+    pointer-events: stroke;
+  }
+
+  .sec-fila {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    min-height: var(--fila);
+    pointer-events: none;
+  }
+  .sec-al-reves {
+    flex-direction: row-reverse;
+  }
+  /* El texto empieza en su línea y, si no cabe hasta el borde, se corre hacia el otro lado lo justo. */
+  .sec-fila::before {
+    content: '';
+    flex: 0 1 var(--sitio);
+  }
+  .sec .sec-texto {
+    flex: 0 0 auto;
+    align-self: end;
+    max-width: calc(100% - 0.75rem);
+    margin-inline: 0.625rem 0;
+    padding: 0 0.25rem;
+    line-height: var(--fila);
+    pointer-events: auto;
+  }
+  .sec .sec-al-reves .sec-texto {
+    margin-inline: 0 0.625rem;
+  }
+  .sec-numero {
+    font-size: 0.75em;
+    font-weight: 700;
+  }
+  /* El tiempo, cuando se mide, tiene su columna a la izquierda. */
+  .sec .sec-unidad {
+    font-size: var(--cuerpo-nota);
+  }
+  .sec-con-tiempo .sec-plano {
+    padding-inline-start: 2rem;
+  }
+  .sec-tiempo {
+    position: absolute;
+    inset: auto auto 0 -2rem;
+    font-size: 0.75rem;
+    line-height: var(--hueco);
+  }
+
+  .sec-pie {
+    margin-block-start: var(--e3);
+  }
+  .sec-pie > p + p {
+    margin-block-start: var(--e2);
+  }
+  /* Todas las explicaciones ocupan el mismo sitio y se ve una: al tocar no se mueve nada. */
+  .sec-viva .sec-pie {
+    display: grid;
+  }
+  .sec-viva .sec-pie > p {
+    grid-area: 1 / 1;
+    margin: 0;
+    visibility: hidden;
+  }
+  .sec-viva .sec-pie > [data-visto] {
+    visibility: visible;
+  }
+  .sec:not(.sec-viva) .sec-ya-dicho {
+    display: none;
+  }
+  .sec .sec-fuentes {
+    margin-block-start: var(--e2);
+    font-size: var(--cuerpo-nota);
+  }
+
+  /* Un paso nuevo se dibuja: la flecha sale de quien habla y llega a quien escucha. */
+  .sec-anda {
+    animation: sec-anda 480ms cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  .sec-anda.sec-llega,
+  .sec-anda.sec-se-pierde {
+    marker-end: none;
+  }
+  @keyframes sec-anda {
+    from {
+      --andado: 0;
+    }
+    to {
+      --andado: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sec-anda {
+      animation: none;
+    }
+  }
+
+  @container sec (width < 26rem) {
+    /* Cinco nombres no caben en fila en un teléfono: van a dos alturas, y las líneas de los altos suben hasta ellos. */
+    .sec-muchos .sec-nombres {
+      grid-template-rows: auto auto;
+    }
+    .sec-muchos .sec-nombres > li {
+      grid-row: 2;
+      align-content: end;
+      margin-inline: -50%;
+    }
+    .sec-muchos .sec-nombres > li:nth-child(even) {
+      grid-row: 1 / span 2;
+      grid-template-rows: subgrid;
+    }
+    .sec-muchos .sec-nombres > li:nth-child(even)::after {
+      content: '';
+      justify-self: center;
+      border-inline-start: 1px solid;
+    }
+    .sec-muchos .sec-nombres > li:first-child {
+      justify-items: start;
+      margin-inline-start: 0;
+    }
+    .sec-muchos .sec-nombres > li:last-child {
+      justify-items: end;
+      margin-inline-end: 0;
+    }
+  }
+  @container sec (width < 24rem) {
+    .sec .sec-nombre {
+      font-size: 0.75rem;
+    }
+    .sec .sec-texto {
+      font-size: 0.8125rem;
+    }
+  }
+  @media print {
+    .sec-viva .sec-pie {
+      display: block;
+    }
+    .sec-viva .sec-pie > p {
+      visibility: visible;
+    }
+    .sec-viva .sec-ya-dicho {
+      display: none;
+    }
+  }
+
+  /* — Tinta ——————————————————————————————————————————————————————————————————— */
+  .sec {
+    color: var(--tinta);
+  }
+  .sec-vida,
+  .sec-nombres > li::after {
+    border-color: var(--linea-firme);
+  }
+  .sec-hace,
+  .sec-espera {
+    border-color: var(--tinta-secundaria);
+    background-color: var(--papel-elevado);
+  }
+  .sec-hace {
+    background-color: var(--acento-suave);
+  }
+  .sec-espera {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--linea-firme) 0 1px,
+      transparent 1px calc(0.25rem * sqrt(2))
+    );
+  }
+  .sec-flecha {
+    stroke: var(--tinta);
+  }
+  .sec-punta {
+    fill: var(--tinta);
+  }
+  .sec-punta-con-luz {
+    fill: var(--acento);
+  }
+  .sec-cruz {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2px;
+  }
+  .sec .sec-texto {
+    background: var(--papel);
+  }
+  .sec-numero,
+  .sec-tiempo,
+  .sec-unidad,
+  .sec-fuentes {
+    color: var(--tinta-secundaria);
+  }
+  .sec-nombre[data-luz],
+  .sec-texto[data-luz],
+  .sec-texto[data-luz] .sec-numero {
+    color: var(--acento);
+  }
+  .sec .sec-texto[data-luz] {
+    background: var(--acento-tenue);
+  }
+  .sec-flecha[data-luz] {
+    stroke: var(--acento);
+    stroke-width: 2px;
+  }
+  .sec-hace[data-luz] {
+    border-color: var(--acento);
+    background-color: var(--acento);
+  }
+  .sec-espera[data-luz] {
+    border-color: var(--acento);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--acento) 0 1.5px,
+      transparent 1.5px calc(0.25rem * sqrt(2))
+    );
+  }
+  /* Lo que aún no ha pasado, a lápiz. */
+  .sec-flecha[data-futuro] {
+    stroke: var(--linea-firme);
+  }
+  .sec-llega[data-futuro] {
+    marker-end: none;
+  }
+  .sec-hace[data-futuro],
+  .sec-espera[data-futuro] {
+    border-color: var(--linea-firme);
+    background: var(--papel);
+  }
+  .sec-texto[data-futuro] {
+    color: var(--tinta-secundaria);
+  }
+}

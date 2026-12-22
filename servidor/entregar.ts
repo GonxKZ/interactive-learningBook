@@ -35,10 +35,10 @@ export function entregarTexto(
   respuesta.end(texto);
 }
 
-/** Contesta que no a quien no es de esta máquina o no viene a leer. Devuelve si ha contestado. */
+/** Contesta que no a quien no es de esta máquina, a otro sitio y a quien no viene a leer. Devuelve si ha contestado. */
 export function rechazar(peticion: IncomingMessage, respuesta: ServerResponse): boolean {
   if (!esDeEstaMaquina(peticion)) {
-    entregarTexto(respuesta, 403, 'Este servidor solo contesta a esta máquina.');
+    entregarTexto(respuesta, 403, 'Este servidor solo contesta a esta máquina y a su libro.');
     return true;
   }
   if (peticion.method !== 'GET' && peticion.method !== 'HEAD') {

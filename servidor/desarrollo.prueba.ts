@@ -64,6 +64,7 @@ describe('los documentos mientras se escribe el libro', () => {
     const puerto = await abrir('/');
     const uno = '/documentos/01_a/papers/uno.pdf';
     expect((await pedir(puerto, uno, { host: 'ejemplo.org' })).estado).toBe(403);
+    expect((await pedir(puerto, uno, { origin: 'https://ejemplo.org' })).estado).toBe(403);
     expect((await pedir(puerto, uno, {}, 'DELETE')).estado).toBe(405);
   });
 });

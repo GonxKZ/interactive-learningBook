@@ -59,3 +59,21 @@ export function esAnfitrionLocal(anfitrion: string | undefined, puerto: number):
     (local) => nombre === `${local}:${puerto}` || (puerto === 80 && nombre === local),
   );
 }
+
+/** Lo que el navegador cuenta de quién ha hecho que se pida algo. Una página no puede escribir estas cabeceras. */
+export interface Procedencia {
+  readonly origin?: string | undefined;
+  readonly 'sec-fetch-site'?: string | undefined;
+  readonly 'sec-fetch-dest'?: string | undefined;
+}
+
+/**
+ * Si lo pide el lector o el propio libro. Otro sitio puede traer al lector con un enlace y nada más: ni pedir
+ * algo desde un programa, ni meterlo en un marco, en una imagen o en un `script`. `anfitrion` es la cabecera
+ * `Host`, ya comprobada. Quien no manda ninguna de estas cabeceras no es una página: es `curl` o un lector de PDF.
+ */
+export function loPideElLibro(cabeceras: Procedencia, anfitrion: string): boolean {
+  const { origin, 'sec-fetch-site': sitio, 'sec-fetch-dest': destino } = cabeceras;
+  if (origin !== undefined && origin.toLowerCase() !== `http://${anfitrion}`.toLowerCase()) return false;
+  return sitio === undefined || sitio === 'same-origin' || sitio === 'none' || destino === 'document';
+}

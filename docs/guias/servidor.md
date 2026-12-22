@@ -33,7 +33,7 @@ Un documento sale solo si su ruta, tal cual, es la de una obra del catálogo. No
 | Texto y código fuente | Como texto |
 | EPUB, presentaciones y comprimidos | Se descargan |
 
-El servidor escucha en `127.0.0.1` y solo admite leer. Además mira de dónde viene cada petición y con qué nombre, por dos motivos: `pnpm dev --host` escucha en toda la red, y un sitio de fuera puede hacer que su dominio apunte a esta máquina para pedir documentos desde el navegador del lector.
+El servidor escucha en `127.0.0.1` y solo admite leer. Además mira tres cosas de cada petición: de qué máquina viene, porque `pnpm dev --host` escucha en toda la red; con qué nombre, porque un sitio de fuera puede hacer que su dominio apunte a esta máquina; y qué página la ha hecho. Otro sitio puede enlazar un documento y el lector lo abre, pero no puede pedirlo desde un programa ni meterlo en un marco: recibe un 403.
 
 ## Dónde está cada parte
 

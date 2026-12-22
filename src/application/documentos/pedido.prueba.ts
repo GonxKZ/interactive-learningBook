@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentoPedido, esAnfitrionLocal, leerPedido } from './pedido.ts';
+import { documentoPedido, esAnfitrionLocal, leerPedido, loPideElLibro } from './pedido.ts';
 
 describe('la dirección de una petición', () => {
   it.each([
@@ -62,6 +62,46 @@ describe('el documento que se pide', () => {
     for (const ruta of ['documentos', 'documentos.html', 'biblioteca/documentos/uno.pdf', ''])
       expect(documentoPedido(pedido(ruta), '/')).toBeNull();
     expect(documentoPedido(pedido('documentos/uno.pdf'), '/estratos')).toBeNull();
+  });
+});
+
+describe('quién ha hecho que se pida algo', () => {
+  const ANFITRION = '127.0.0.1:4401';
+
+  it('el lector, el propio libro y quien no es un navegador', () => {
+    for (const cabeceras of [
+      {},
+      { origin: `http://${ANFITRION}` },
+      { origin: 'HTTP://127.0.0.1:4401' },
+      { 'sec-fetch-site': 'none', 'sec-fetch-dest': 'document' },
+      { 'sec-fetch-site': 'same-origin', 'sec-fetch-dest': 'empty' },
+    ])
+      expect(loPideElLibro(cabeceras, ANFITRION), JSON.stringify(cabeceras)).toBe(true);
+    expect(loPideElLibro({ origin: 'http://localhost:4401' }, 'LocalHost:4401')).toBe(true);
+  });
+
+  it('otro sitio puede traer al lector con un enlace', () => {
+    expect(loPideElLibro({ 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'document' }, ANFITRION)).toBe(
+      true,
+    );
+  });
+
+  it.each([
+    { origin: 'https://ejemplo.org' },
+    { origin: 'null' },
+    { origin: '' },
+    { origin: `https://${ANFITRION}` },
+    { origin: 'http://127.0.0.1' },
+    { origin: 'http://127.0.0.1:4402' },
+    { origin: 'http://localhost:4401' },
+    { origin: `http://${ANFITRION}.ejemplo.org` },
+    { origin: 'https://ejemplo.org', 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'document' },
+    { 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'empty' },
+    { 'sec-fetch-site': 'same-site', 'sec-fetch-dest': 'image' },
+    { 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'iframe' },
+    { 'sec-fetch-site': 'cross-site' },
+  ])('otro sitio no: %j', (cabeceras) => {
+    expect(loPideElLibro(cabeceras, ANFITRION)).toBe(false);
   });
 });
 

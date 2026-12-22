@@ -20,4 +20,12 @@ describe('de dónde viene una petición', () => {
     for (const host of ['ejemplo.org', 'localhost:80', undefined])
       expect(esDeEstaMaquina(desde('127.0.0.1', host))).toBe(false);
   });
+
+  it('ni si la hace una página de otro sitio', () => {
+    const desdeAqui = desde('127.0.0.1', 'localhost:4322');
+    const de = (origin: string): boolean =>
+      esDeEstaMaquina({ ...desdeAqui, headers: { ...desdeAqui.headers, origin } });
+    expect(de('http://localhost:4322')).toBe(true);
+    expect(de('https://ejemplo.org')).toBe(false);
+  });
 });

@@ -269,8 +269,20 @@ describe('quién puede pedir y qué', () => {
   });
 
   it('no autoriza a leer desde otro sitio', async () => {
-    const { cabeceras } = await pedir(UNO, { origin: 'https://ejemplo.org' });
+    const { estado, cabeceras, cuerpo } = await pedir(UNO, { origin: 'https://ejemplo.org' });
+    expect(estado).toBe(403);
     expect(cabeceras['access-control-allow-origin']).toBeUndefined();
+    expect(cuerpo.toString()).not.toContain('%PDF');
+  });
+
+  it('una página de otro sitio no obtiene nada aunque no diga quién es', async () => {
+    // Una imagen o un programa se piden sin `Origin`. El navegador lo cuenta en otras cabeceras.
+    for (const destino of ['image', 'script', 'iframe', 'empty']) {
+      const { estado } = await pedir(UNO, { 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': destino });
+      expect([destino, estado]).toEqual([destino, 403]);
+    }
+    const enlace = await pedir(UNO, { 'sec-fetch-site': 'cross-site', 'sec-fetch-dest': 'document' });
+    expect(enlace.estado).toBe(200);
   });
 });
 

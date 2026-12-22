@@ -313,15 +313,19 @@ async function enRust(historias: readonly Numerada[]): Promise<ReadonlyMap<numbe
 const comunes = familia('comun', cuantos);
 const paraC = familia('c', Math.ceil(cuantos / 2));
 const paraRust = familia('rust', cuantos);
+const conBloques = familia('bloques', cuantos);
 const version = (orden: string, ...argumentos: string[]): string =>
   (execFileSync(orden, argumentos, { encoding: 'utf8' }).split('\n')[0] ?? '').trim();
 
 // Cuatro cosas a la vez como mucho.
-const [[cpp, c], java, python, [rust, rechazos]] = await Promise.all([
+const [[cpp, c], java, python, [rust, rechazos, bloques]] = await Promise.all([
   enCpp(comunes).then(async (suyo) => [suyo, await enC(paraC)] as const),
   enJava(comunes),
   enPython(comunes),
-  enRust(comunes).then(async (suyo) => [suyo, await erroresDeRust(paraRust, 'rechazar')] as const),
+  enRust(comunes).then(
+    async (suyo) =>
+      [suyo, await erroresDeRust(paraRust, 'rechazar'), await erroresDeRust(conBloques, 'bloques')] as const,
+  ),
 ]);
 const enOrden = (mapa: ReadonlyMap<number, string>): readonly string[] =>
   [...mapa].sort(([uno], [otro]) => uno - otro).map(([, valor]) => valor);
@@ -341,6 +345,7 @@ const resultado = {
   rust: enOrden(rust),
   c: enOrden(c),
   rechazos: enOrden(rechazos),
+  bloques: enOrden(bloques),
 };
-writeFileSync(new URL('realidad.json', import.meta.url), `${JSON.stringify(resultado, null, 1)}\n`);
+writeFileSync(new URL('realidad.json', import.meta.url), `${JSON.stringify(resultado, null, 2)}\n`);
 process.stdout.write(`${JSON.stringify(resultado.versiones, null, 1)}\n${cuantos} programas por familia\n`);

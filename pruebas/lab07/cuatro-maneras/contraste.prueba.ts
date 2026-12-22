@@ -19,6 +19,7 @@ const realidad = z
     rust: registros,
     c: registros,
     rechazos: registros,
+    bloques: registros,
   })
   .parse(JSON.parse(readFileSync(new URL('realidad.json', import.meta.url), 'utf8')));
 
@@ -32,12 +33,12 @@ const distintos = (
 
 describe('el motor y los lenguajes de verdad', () => {
   it('hay programas de sobra, y de todas las clases', () => {
-    const { cpp, java, python, rust, c, rechazos } = realidad;
+    const { cpp, java, python, rust, c, rechazos, bloques } = realidad;
     expect([cpp, java, python, rust, rechazos].map(({ length }) => length)).toEqual(Array(5).fill(2000));
     expect(c).toHaveLength(1000);
-    expect(new Set(rechazos.join(' ').match(/E\d+/gu))).toEqual(
-      new Set(['E0382', 'E0505', 'E0506', 'E0597']),
-    );
+    expect(bloques).toHaveLength(2000);
+    expect(bloques.filter((errores) => errores.includes('E0597')).length).toBeGreaterThan(200);
+    expect(new Set(rechazos.join(' ').match(/E\d+/gu))).toEqual(new Set(['E0382', 'E0505', 'E0506']));
     expect(rechazos.filter((errores) => errores === '').length).toBeGreaterThan(200);
     expect(new Set(c.join(' ').match(/![udn]/gu))).toEqual(new Set(['!u', '!d', '!n']));
     expect(new Set(cpp.join(' ').match(/![udn]/gu))).toEqual(new Set(['!u', '!n']));
@@ -52,6 +53,7 @@ describe('el motor y los lenguajes de verdad', () => {
       erroresDelMotor(historia) || registroDelMotor(historia, 'rust');
     expect(distintos('comun', realidad.rust, motor)).toEqual([]);
     expect(distintos('rust', realidad.rechazos, erroresDelMotor)).toEqual([]);
+    expect(distintos('bloques', realidad.bloques, erroresDelMotor)).toEqual([]);
   });
 
   it.each(['java', 'python'] as const)('%s se lleva los mismos objetos en la misma línea', (lenguaje) => {

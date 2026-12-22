@@ -33,6 +33,12 @@
     min-block-size: 6.5rem;
   }
 
+  /* Cuatro o cinco filas de casillas: con la menor que se puede tocar, la rueda no se queda sin sitio. */
+  .enteros:is([data-clase='multiplicar'], [data-clase='dividir']) {
+    --casilla-de-cinta: 1.5rem;
+    row-gap: 6px;
+  }
+
   /* La rueda y, a su derecha, el sitio de las dos banderas que salen de sus cortes. */
   .enteros__montaje {
     --lado: min(100cqb - 0.75rem, 100cqi - 2.125rem, 19rem);
@@ -140,18 +146,29 @@
     pointer-events: none;
   }
 
-  /* Los dos números que hay a cada lado de un corte. */
+  /* Los dos números que hay a cada lado de un corte, en un papelito que tapa las marcas de debajo. */
   .enteros__costura {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 5px;
-    padding: 2px;
+    padding-block: 2px;
+    border-radius: 2px;
+    background: var(--papel-hundido);
     color: var(--tinta);
     font-weight: var(--peso-fuerte);
   }
 
+  .enteros__costura > * {
+    padding-inline: 3px;
+  }
+
   .enteros__costura > :first-child {
+    border-inline-end: 2px solid var(--tinta);
+    margin-inline-end: -1px;
     text-align: end;
+  }
+
+  .enteros__costura > :last-child {
+    padding-inline-start: 4px;
   }
 
   .enteros__costura[data-cruzada] {
@@ -297,6 +314,14 @@
     letter-spacing: -0.01em;
   }
 
+  .enteros__lecturas dd {
+    line-height: 1.2;
+  }
+
+  .enteros[data-se-lee-en='64'] {
+    grid-template-columns: minmax(0, 1fr) 7.25rem;
+  }
+
   /* — La cuenta en columnas ————————————————————————————————————————————— */
 
   .enteros__columnas {
@@ -329,16 +354,29 @@
     align-items: center;
   }
 
+  /* Tapa lo que pasa por debajo cuando la cinta corre. */
   .enteros__nombre {
     position: sticky;
-    z-index: 2;
+    z-index: 4;
     inset-inline-start: 0;
+    display: flex;
     flex: none;
+    align-items: center;
+    align-self: stretch;
     inline-size: var(--nombre);
     background: var(--papel-elevado);
     font: var(--peso-fuerte) 0.75rem / 1.3 var(--letra-codigo);
     letter-spacing: -0.04em;
     white-space: nowrap;
+  }
+
+  .enteros__nombre > small {
+    font: var(--peso-fuerte) 0.6875rem / 1.3 var(--letra-interfaz);
+  }
+
+  /* Las unidades, siempre debajo de las unidades. */
+  .enteros__fila > :is(.bits, .enteros__juntos, .enteros__corre) {
+    margin-inline-start: auto;
   }
 
   .enteros__fila--total {
@@ -366,18 +404,32 @@
     padding: 0;
   }
 
-  .enteros__columnas[data-doblada] .enteros__fila {
+  /* En el margen, lo que vale el primer bit de cada byte; y en la fila de un solo byte, su nombre. */
+  .enteros__columnas[data-doblada] {
+    --casilla-de-cinta: 1.5rem;
+    --nombre: calc(1.75rem + 3px);
+  }
+
+  .enteros__columnas[data-doblada] .bits {
+    --casilla: 1.5rem;
+  }
+
+  .enteros__columnas[data-doblada] .enteros__fila:not([data-byte]) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
 
-  .enteros__columnas[data-doblada] .enteros__rotulo {
+  .enteros__columnas[data-doblada] .enteros__fila:not([data-byte]) > .enteros__rotulo {
     display: block;
   }
 
-  .enteros__columnas[data-doblada] .enteros__fila > .enteros__nombre {
+  .enteros__columnas[data-doblada] .enteros__fila:not([data-byte]) > .enteros__nombre {
     display: none;
+  }
+
+  .enteros__columnas[data-doblada] .enteros__fila > :is(.bits, .enteros__juntos) {
+    margin-inline-start: 0;
   }
 
   .enteros__columnas[data-doblada] .enteros__juntos {
@@ -448,7 +500,6 @@
   }
 
   .enteros__carril > .enteros__nombre {
-    position: sticky;
     display: inline-block;
     font: inherit;
   }
@@ -584,18 +635,23 @@
 
   /* — Si la rueda es pequeña, menos números ————————————————————————————————————— */
 
-  @container rueda (block-size < 11rem) or (inline-size < 12.375rem) {
-    .enteros__numero[data-rango='octavo'] {
+  @container rueda (block-size < 13.5rem) or (inline-size < 14.875rem) {
+    .enteros__numero[data-rango='cuarto'] {
       display: none;
     }
+  }
 
+  @container rueda (block-size < 11rem) or (inline-size < 12.375rem) {
+    .enteros__numero:is([data-rango='octavo'], [data-rango='medio']),
     .enteros__patron[data-anchura='64'] > b {
       display: none;
     }
   }
 
-  @container rueda (block-size < 13.5rem) or (inline-size < 14.875rem) {
-    .enteros__numero[data-rango='cuarto'] {
+  /* Los bits a los que apunta se leen también en la cuenta de debajo. */
+  @container rueda (block-size < 9rem) or (inline-size < 10.375rem) {
+    .enteros__patron[data-anchura='32'] > b,
+    .enteros__patron > small {
       display: none;
     }
   }
@@ -608,6 +664,10 @@
           0,
           1fr
         );
+    }
+
+    .enteros[data-se-lee-en='64'] {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .enteros__marco {
@@ -648,8 +708,12 @@
       block-size: 100%;
     }
 
+    .enteros[data-se-lee-en='64'] {
+      grid-template-columns: minmax(0, 1fr) var(--ventana);
+    }
+
     .enteros__dicho {
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
     }
 
@@ -658,10 +722,15 @@
       gap: 2px;
     }
 
-    .enteros__lecturas > div {
+    .enteros:not([data-se-lee-en='64']) .enteros__lecturas > div {
       display: flex;
       gap: var(--e2);
       align-items: baseline;
+    }
+
+    .enteros[data-se-lee-en='64'] .enteros__sellos {
+      display: grid;
+      gap: 2px;
     }
   }
 }

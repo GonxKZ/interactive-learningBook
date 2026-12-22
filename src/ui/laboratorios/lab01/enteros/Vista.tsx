@@ -38,13 +38,32 @@ function loQueDiceC({ veredicto, final }: EstadoDeEnteros): string {
   }
 }
 
+/** Un número de 64 bits se puede partir por la mitad, entre dos grupos de tres cifras. */
+function Leido({ valor }: { readonly valor: bigint }) {
+  const grupos = decimal(valor).split('\u202F');
+  const corte = grupos.length > 4 ? Math.ceil(grupos.length / 2) : grupos.length;
+  const [delante, detras] = [grupos.slice(0, corte), grupos.slice(corte)];
+  return (
+    <dd>
+      {delante.join('\u202F')}
+      {detras.length > 0 && (
+        <>
+          {'\u202F'}
+          <wbr />
+          {detras.join('\u202F')}
+        </>
+      )}
+    </dd>
+  );
+}
+
 function Vista(props: Props) {
   const { estado, pieza } = props;
   const { anchura, marca } = ruedaDe(estado);
   const { cuenta, veredicto, final } = estado;
   const dicho = mesaDeEnteros.motor.examinar(estado, 'cuenta')?.valor ?? '';
   return (
-    <div className="enteros" data-clase={cuenta.clase} data-anchura={estado.anchura} data-medio={props.medio}>
+    <div className="enteros" data-clase={cuenta.clase} data-se-lee-en={anchura} data-medio={props.medio}>
       <Rueda {...props} />
       <p className="enteros__cuenta" {...pieza('cuenta')}>
         <b data-valor>{dicho}</b>
@@ -53,11 +72,11 @@ function Vista(props: Props) {
         <dl className="enteros__lecturas">
           <div>
             <dt>sin signo</dt>
-            <dd>{decimal(marca)}</dd>
+            <Leido valor={marca} />
           </div>
           <div>
             <dt>con signo</dt>
-            <dd>{decimal(leer(marca, anchura, 'con-signo'))}</dd>
+            <Leido valor={leer(marca, anchura, 'con-signo')} />
           </div>
         </dl>
         <Sellos estado={estado} pieza={pieza} />

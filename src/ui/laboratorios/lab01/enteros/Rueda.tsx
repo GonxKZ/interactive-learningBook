@@ -37,8 +37,8 @@ const MARCAS = Array.from({ length: 64 }, (_, cual) =>
 interface PropsDeNumeros {
   readonly rotulos: readonly Rotulo[];
   readonly radio: number;
-  /** Cuáles se quedan si la rueda es pequeña. */
-  readonly rangoDe: (giro: number) => 'siempre' | 'cuarto' | 'octavo';
+  /** Cuánto hueco pide cada uno: en una rueda pequeña solo se quedan los que caben. */
+  readonly rangoDe: (giro: number) => 'siempre' | 'medio' | 'cuarto' | 'octavo';
 }
 
 function Numeros({ rotulos, radio, rangoDe }: PropsDeNumeros) {
@@ -108,7 +108,11 @@ export function Rueda({ estado, anterior, paso, pieza, relacion }: Props) {
           <Numeros
             rotulos={fuera}
             radio={RADIO.fuera}
-            rangoDe={(giro) => (giro % 0.25 === 0 ? 'siempre' : 'octavo')}
+            rangoDe={(giro) => {
+              if (giro % 0.25 !== 0) return 'octavo';
+              if (anchura === 8 || giro === 0.5) return 'siempre';
+              return giro === 0.25 ? 'medio' : 'cuarto';
+            }}
           />
           <Numeros
             rotulos={dentro}

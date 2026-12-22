@@ -63,14 +63,15 @@ interface PropsDeFila {
   readonly nombre: ReactNode;
   /** Lo que se lee encima cuando la fila va doblada y no hay sitio al lado. */
   readonly rotulo: string;
+  readonly anchura: number;
   readonly className?: string;
   readonly suya: AtributosDePieza;
   readonly children: ReactNode;
 }
 
-function Fila({ nombre, rotulo, className = '', suya, children }: PropsDeFila) {
+function Fila({ nombre, rotulo, anchura, className = '', suya, children }: PropsDeFila) {
   return (
-    <div className={`enteros__fila ${className}`} {...suya}>
+    <div className={`enteros__fila ${className}`} data-byte={anchura === 8 ? '' : undefined} {...suya}>
       <span className="enteros__rotulo" aria-hidden="true">
         {rotulo}
       </span>
@@ -207,6 +208,7 @@ function EnMedio({
       <Fila
         nombre={`+${cuenta.invertido ? '~' : ''}${letra}`}
         rotulo={cuenta.invertido ? `los bits de ${letra}, del revés` : `los bits de ${letra}`}
+        anchura={anchura}
         suya={pieza('cuenta/segundo-sumando')}
       >
         <Juntos patron={cuenta.y} anchura={anchura} delReves={recien && anterior !== null} />
@@ -224,6 +226,7 @@ function EnMedio({
     <Fila
       nombre={NOMBRE_DE_GIRO[cuenta.como]}
       rotulo="los bits, según se mueven"
+      anchura={anchura}
       suya={pieza('cuenta/patron')}
     >
       <span className="enteros__corre" style={conPaso}>
@@ -293,11 +296,12 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
       : (posicion) => {
           actuar({ tipo: 'alternar-bit', operando, posicion });
         };
+  // Un byte suelto cabe siempre en su renglón, y así cae justo encima del byte del que sale o al que va.
   const tira = (registro: string, ancho: number, toca: ReturnType<typeof alTocar>): ReactNode => (
     <Bits
       grupos={[{ id: null, nombre: null, bits: bitsDe(estado, registro, ancho, toca) }]}
       pieza={pieza}
-      {...(enCinta ? { forma: 'cinta' } : {})}
+      {...(enCinta || ancho === 8 ? { forma: 'cinta' } : {})}
     />
   );
   const hecha = columnaHecha(sucesos);
@@ -311,7 +315,7 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
           {enCinta && <Pesos anchura={mayor} />}
           {enCinta && hecha !== null && <span className="enteros__banda" style={enColumna(hecha)} />}
           <Suelto estado={estado} pieza={pieza} />
-          <Fila nombre="A" rotulo={`A, ${String(anchura)} bits`} suya={pieza('operando-a')}>
+          <Fila nombre="A" rotulo={`A, ${String(anchura)} bits`} anchura={anchura} suya={pieza('operando-a')}>
             {tira('operando-a', anchura, alTocar('a'))}
           </Fila>
           {dos && (
@@ -323,6 +327,7 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
                 </>
               }
               rotulo={`B, ${String(anchura)} bits`}
+              anchura={anchura}
               suya={pieza('operando-b')}
             >
               {tira('operando-b', anchura, alTocar('b'))}
@@ -331,8 +336,9 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
           <EnMedio {...{ estado, anterior, sucesos, paso, pieza }} />
           {(producto || division) && (
             <Fila
-              nombre={producto ? 'alta' : 'A%B'}
+              nombre={producto ? <small>alta</small> : 'A%B'}
               rotulo={producto ? 'la mitad alta del producto' : 'el resto'}
+              anchura={anchura}
               className="enteros__fila--total"
               suya={pieza('otra-mitad')}
             >
@@ -340,7 +346,8 @@ export function Columnas({ estado, anterior, sucesos, escena, paso, medio, pieza
             </Fila>
           )}
           <Fila
-            nombre={producto ? 'baja' : division ? 'A/B' : '='}
+            nombre={producto ? <small>baja</small> : division ? 'A/B' : '='}
+            anchura={anchuraResultado}
             rotulo={
               producto
                 ? 'la mitad baja del producto'

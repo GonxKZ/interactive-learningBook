@@ -6,6 +6,7 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { cvDe, escribirTipo, esVoid } from '../comun/tipos.ts';
 import type { Tipo } from '../comun/tipos.ts';
+import type { Lenguaje } from '../comun/lexico.ts';
 import { cifrasDe } from './analizar.ts';
 import { estudiar, ultimoNombre } from './estudio.ts';
 import { codigo, noProcede } from './modelo.ts';
@@ -20,13 +21,17 @@ export interface ObjetoAlcanzable {
 }
 
 /** Los objetos a los que se llega desde un nombre siguiendo sus capas. */
-export function objetosDesde(nombre: string, declarado: Tipo): readonly ObjetoAlcanzable[] {
+export function objetosDesde(
+  nombre: string,
+  declarado: Tipo,
+  lenguaje: Lenguaje,
+): readonly ObjetoAlcanzable[] {
   const objetos: ObjetoAlcanzable[] = [];
   let expresion = nombre;
   let unida = true;
   let tipo: Tipo | null = declarado.clase === 'referencia' ? declarado.a : declarado;
   while (tipo !== null && tipo.clase !== 'funcion' && !esVoid(tipo)) {
-    objetos.push({ expresion, tipo, cerrado: porQueCerrado(tipo) });
+    objetos.push({ expresion, tipo, cerrado: porQueCerrado(tipo, lenguaje) });
     if (tipo.clase === 'puntero') {
       expresion = `*${expresion}`;
       unida = false;
@@ -40,15 +45,17 @@ export function objetosDesde(nombre: string, declarado: Tipo): readonly ObjetoAl
   return objetos;
 }
 
-function porQueCerrado(tipo: Tipo): string | null {
+const esClase = (tipo: Tipo): boolean => tipo.clase === 'nombrado' && tipo.clave !== 'enum';
+
+function porQueCerrado(tipo: Tipo, lenguaje: Lenguaje): string | null {
   if (tipo.clase === 'array') return 'un array no se asigna entero, solo elemento a elemento';
   const cv = cvDe(tipo);
   if (cv.includes('const')) return 'ese `const` lo cierra';
   if (tipo.clase === 'nombrado' && !tipo.completo)
     return `de ${codigo(tipo.nombre)} solo se conoce el nombre`;
   // Las clases se asignan con su `operator=`, que por omisión no admite un objeto `volatile`.
-  if (tipo.clase === 'nombrado' && tipo.clave !== 'enum' && cv.includes('volatile')) {
-    return 'es un objeto de clase `volatile`, y su `operator=` no los admite';
+  if (lenguaje === 'cpp' && esClase(tipo) && cv.includes('volatile')) {
+    return 'el `operator=` de su clase no admite objetos `volatile`';
   }
   return null;
 }
@@ -56,8 +63,10 @@ function porQueCerrado(tipo: Tipo): string | null {
 function objetosDe({ texto, lenguaje }: Asignando): readonly ObjetoAlcanzable[] {
   const nombre = ultimoNombre(estudiar(texto, lenguaje));
   const tipo = nombre?.declarado.lectura.tipo ?? null;
-  return nombre === null || tipo === null ? [] : objetosDesde(nombre.declarado.nombre, tipo);
+  return nombre === null || tipo === null ? [] : objetosDesde(nombre.declarado.nombre, tipo, lenguaje);
 }
+
+const enumerar = (nombres: readonly string[]): string => nombres.join(', ').replace(/, ([^,]*)$/u, ' y $1');
 
 const idDe = (posicion: number): IdPieza => `objeto-${posicion + 1}`;
 
@@ -88,7 +97,13 @@ export const asignando: Maquina<Asignando> = {
       estado.probados.includes(posicion) ? [] : [posicion],
     );
     const [primero] = pendientes;
-    if (primero === undefined) return noProcede('Ya has probado con todos los objetos.');
+    if (primero === undefined) {
+      return noProcede(
+        estado.probados.length === 0
+          ? 'Desde ese nombre no se llega a ningún objeto en el que escribir.'
+          : 'Ya has probado con todos los objetos.',
+      );
+    }
     if (accion.tipo === 'seguir') return intentar(estado, primero);
     const abiertos = objetosDe(estado).filter(({ cerrado }) => cerrado === null);
     return {
@@ -97,7 +112,7 @@ export const asignando: Maquina<Asignando> = {
       texto:
         abiertos.length === 0
           ? 'Probados todos: no se puede escribir en ninguno.'
-          : `Probados todos. Se puede escribir en ${abiertos.map(({ expresion }) => codigo(expresion)).join(' y en ')}.`,
+          : `Probados todos. Se puede escribir en ${enumerar(abiertos.map(({ expresion }) => codigo(expresion)))}.`,
       tocadas: ['declaracion', ...pendientes.map(idDe)],
     };
   },

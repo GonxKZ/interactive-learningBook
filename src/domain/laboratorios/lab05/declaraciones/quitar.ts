@@ -93,7 +93,7 @@ function delDeclarador(estudio: Estudio, declarador: Declarador, enParametro: bo
   };
   let actual = declarador;
   while (actual.forma !== 'nombre' && actual.forma !== 'hueco') {
-    if (actual.forma === 'puntero' || actual.forma === 'miembro') calificadores(actual, 'de un puntero');
+    if (actual.forma === 'puntero' || actual.forma === 'miembro') calificadores(actual, 'de detrás del `*`');
     if (actual.forma === 'array' && actual.limite !== null && enParametro) {
       tramos.push({
         que: `El tamaño ${codigo(texto.slice(actual.limite.desde, actual.limite.hasta))} entre los corchetes`,

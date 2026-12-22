@@ -1,0 +1,205 @@
+{"actividad":"escribir","nombre":"x","pedido":null}
+[Escribir lo que va después] No hay ninguna frase que seguir: di tú qué capa va después.
+[Escribir todo lo que falta] No hay ninguna frase que seguir: di tú qué capa va después.
+[Elegir una pieza] Aquí no hay nada escrito que elegir: di qué capa va después.
+[Añadir «array de 2»] Se dice «array de 2» y se escribe `[2]`, a la derecha de lo que hay. Queda `… x[2];`.
+     · codigo codigo/capa-1
+[Añadir «referencia a»] Eso no existe. No hay arrays de referencias: los elementos de un array son objetos, y una referencia no lo es. Lo dice `[dcl.array]` ¶4.
+[Añadir «función que recibe `int` y `char` y devuelve»] Eso no existe. No hay arrays de funciones, porque una función no tiene un tamaño que repetir. Un array de punteros a función sí existe: `(*a[3])(int)`. Lo dice `[dcl.array]` ¶4.
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *x[2];`.
+     · codigo codigo/capa-2
+[Añadir «función que recibe `int` y `char` y devuelve»] Se dice «función que recibe `int` y `char` y devuelve» y se escribe `(int, char)`, a la derecha de lo que hay. Antes hay que encerrar lo que ya estaba entre paréntesis: sin ellos, `(int, char)` se pegaría al nombre antes que `*`. Queda `… (*x[2])(int, char);`.
+     · codigo codigo/capa-3 codigo/parentesis-3-abre codigo/parentesis-3-cierra
+[Añadir «array de 2»] Eso no existe. Una función no puede devolver un array. Puede devolver un puntero o una referencia a uno, y entonces hacen falta paréntesis: `int (*f())[3]`. Lo dice `[dcl.fct]` ¶15.
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *(*x[2])(int, char);`.
+     · codigo codigo/capa-4
+[Añadir «array de 2»] Se dice «array de 2» y se escribe `[2]`, a la derecha de lo que hay. Antes hay que encerrar lo que ya estaba entre paréntesis: sin ellos, `[2]` se pegaría al nombre antes que `*`. Queda `… (*(*x[2])(int, char))[2];`.
+     · codigo codigo/capa-5 codigo/parentesis-5-abre codigo/parentesis-5-cierra
+[Poner el tipo base, `nada`] `nada` no es un tipo que esta mesa conozca.
+[Poner el tipo base, `int`] El tipo base, `int`, se escribe delante de todo. La declaración está completa: `int (*(*x[2])(int, char))[2];`.
+     · codigo codigo/base tipo
+[Poner el tipo base, `int`] El tipo base ya está puesto.
+[Añadir «puntero a»] El tipo base ya está puesto, y es lo último que se dice: la declaración está completa.
+[Escribir lo que va después] La declaración ya está completa.
+codigo · La declaración que sale = `int (*(*x[2])(int, char))[2];`
+  Un puntero o una referencia se escribe a la izquierda de lo que ya hay. Un array o una función, a la derecha.
+  codigo/base · Tipo base = `int`
+    Se escribe el primero y se lee el último.
+  codigo/parentesis-5-abre · Paréntesis de la capa 5 (abre) = `(`
+    Sin él, `[2]` se pegaría al nombre antes que `*`, y la declaración diría otra cosa.
+    → protege codigo/capa-4: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-4 · Capa 4 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-3: Se escribe alrededor de lo que ya había.
+  codigo/parentesis-3-abre · Paréntesis de la capa 3 (abre) = `(`
+    Sin él, `(int, char)` se pegaría al nombre antes que `*`, y la declaración diría otra cosa.
+    → protege codigo/capa-2: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-2 · Capa 2 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-1: Se escribe alrededor de lo que ya había.
+  codigo/nombre · El nombre, `x` = `x`
+    Todo se escribe alrededor de él.
+  codigo/capa-1 · Capa 1 = `[2]`
+    Dice «array de 2».
+  codigo/parentesis-3-cierra · Paréntesis de la capa 3 (cierra) = `)`
+    Sin él, `(int, char)` se pegaría al nombre antes que `*`, y la declaración diría otra cosa.
+    → protege codigo/capa-2: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-3 · Capa 3 = `(int, char)`
+    Dice «función que recibe `int` y `char` y devuelve».
+    → necesita codigo/capa-2: Se escribe alrededor de lo que ya había.
+  codigo/parentesis-5-cierra · Paréntesis de la capa 5 (cierra) = `)`
+    Sin él, `[2]` se pegaría al nombre antes que `*`, y la declaración diría otra cosa.
+    → protege codigo/capa-4: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-5 · Capa 5 = `[2]`
+    Dice «array de 2».
+    → necesita codigo/capa-4: Se escribe alrededor de lo que ya había.
+  codigo/final · Punto y coma = `;`
+    Termina la declaración.
+tipo · Lo que entiende el analizador = `x` es un array de 2 punteros a funciones que reciben un `int` y un `char`, y devuelven un puntero a un array de 2 `int`.
+  La declaración recién escrita, leída otra vez desde el principio: tiene que decir lo que se pidió.
+  # `sizeof`: 16 bytes (abi; En x86-64 con Linux)
+  → equivale codigo: Es la misma declaración, vuelta a leer.
+
+{"actividad":"escribir","nombre":"v","pedido":null}
+[Poner el tipo base, `void`] `void` no puede ir aquí. `v` sería una variable de tipo `void`, que no tiene valores ni ocupa nada. Un `void*` sí se puede declarar.
+[Añadir «referencia a»] Se dice «referencia a» y se escribe `&`, a la izquierda de lo que hay. Queda `… &v;`.
+     · codigo codigo/capa-1
+[Añadir «referencia a»] Eso no existe. No hay referencias a referencias: una referencia ya nombra al objeto, y no queda nada más que nombrar. Lo dice `[dcl.ref]` ¶5.
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *&v;`.
+     · codigo codigo/capa-2
+[Poner el tipo base, `void`] El tipo base, `void`, se escribe delante de todo. La declaración está completa: `void *&v;`.
+     · codigo codigo/base tipo
+codigo · La declaración que sale = `void *&v;`
+  Un puntero o una referencia se escribe a la izquierda de lo que ya hay. Un array o una función, a la derecha.
+  codigo/base · Tipo base = `void`
+    Se escribe el primero y se lee el último.
+  codigo/capa-2 · Capa 2 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-1: Se escribe alrededor de lo que ya había.
+  codigo/capa-1 · Capa 1 = `&`
+    Dice «referencia a».
+  codigo/nombre · El nombre, `v` = `v`
+    Todo se escribe alrededor de él.
+  codigo/final · Punto y coma = `;`
+    Termina la declaración.
+tipo · Lo que entiende el analizador = `v` es una referencia (`&`) a un puntero a `void`.
+  La declaración recién escrita, leída otra vez desde el principio: tiene que decir lo que se pidió.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → equivale codigo: Es la misma declaración, vuelta a leer.
+
+{"actividad":"escribir","nombre":"n","pedido":null}
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *n;`.
+     · codigo codigo/capa-1
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… **n;`.
+     · codigo codigo/capa-2
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… ***n;`.
+     · codigo codigo/capa-3
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… ****n;`.
+     · codigo codigo/capa-4
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *****n;`.
+     · codigo codigo/capa-5
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… ******n;`.
+     · codigo codigo/capa-6
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *******n;`.
+     · codigo codigo/capa-7
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… ********n;`.
+     · codigo codigo/capa-8
+[Añadir «puntero a»] Con 8 capas ya no hay quien la lea. Pon el tipo base.
+codigo · La declaración que sale = `… ********n;`
+  Un puntero o una referencia se escribe a la izquierda de lo que ya hay. Un array o una función, a la derecha.
+  codigo/base · Tipo base = `…`
+    Se escribe el primero y se lee el último.
+  codigo/capa-8 · Capa 8 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-7: Se escribe alrededor de lo que ya había.
+  codigo/capa-7 · Capa 7 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-6: Se escribe alrededor de lo que ya había.
+  codigo/capa-6 · Capa 6 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-5: Se escribe alrededor de lo que ya había.
+  codigo/capa-5 · Capa 5 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-4: Se escribe alrededor de lo que ya había.
+  codigo/capa-4 · Capa 4 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-3: Se escribe alrededor de lo que ya había.
+  codigo/capa-3 · Capa 3 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-2: Se escribe alrededor de lo que ya había.
+  codigo/capa-2 · Capa 2 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-1: Se escribe alrededor de lo que ya había.
+  codigo/capa-1 · Capa 1 = `*`
+    Dice «puntero a».
+  codigo/nombre · El nombre, `n` = `n`
+    Todo se escribe alrededor de él.
+  codigo/final · Punto y coma = `;`
+    Termina la declaración.
+
+{"actividad":"escribir","nombre":"m","pedido":{"capas":[{"clase":"miembro","de":"S"},{"clase":"puntero","cv":["const"]},{"clase":"funcion","parametros":[]},{"clase":"referencia","valor":"rvalue"}],"base":"const char"}}
+[Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *m;`.
+     · codigo codigo/capa-1
+[Escribir lo que va después] Lo que hay escrito ya no es lo que pide la frase. Vuelve atrás y prueba con otra capa.
+[Escribir todo lo que falta] Lo que hay escrito ya no es lo que pide la frase. Vuelve atrás y prueba con otra capa.
+pedido · Lo que hay que escribir = `m` es un puntero a un miembro de `S` que es un puntero constante a una función que no recibe nada y devuelve una referencia a rvalue (`&&`) a `const char`.
+  La frase se escribe en el orden en que se dice: la primera capa es la que queda pegada al nombre.
+  pedido/capa-1 · Capa pedida 1 = puntero a un miembro de `S`
+    Falta por escribir.
+  pedido/capa-2 · Capa pedida 2 = puntero constante a
+    Falta por escribir.
+  pedido/capa-3 · Capa pedida 3 = función que no recibe nada y devuelve
+    Falta por escribir.
+  pedido/capa-4 · Capa pedida 4 = referencia a rvalue a
+    Falta por escribir.
+  pedido/base · Tipo base pedido = `const char`
+    Falta por escribir.
+codigo · La declaración que sale = `… *m;`
+  Un puntero o una referencia se escribe a la izquierda de lo que ya hay. Un array o una función, a la derecha.
+  codigo/base · Tipo base = `…`
+    Se escribe el primero y se lee el último.
+  codigo/capa-1 · Capa 1 = `*`
+    Dice «puntero a».
+  codigo/nombre · El nombre, `m` = `m`
+    Todo se escribe alrededor de él.
+  codigo/final · Punto y coma = `;`
+    Termina la declaración.
+
+{"actividad":"escribir","nombre":"m","pedido":{"capas":[{"clase":"miembro","de":"S"},{"clase":"funcion","parametros":["int"]}],"base":"char"}}
+[Escribir todo lo que falta] Escrita entera: `char (S::*m)(int);`.
+     · codigo tipo codigo/base codigo/parentesis-2-abre codigo/capa-1 codigo/parentesis-2-cierra codigo/capa-2 pedido/capa-1 pedido/capa-2 pedido/base
+[Escribir todo lo que falta] La declaración ya está completa.
+pedido · Lo que hay que escribir = `m` es un puntero a una función miembro de `S` que recibe un `int` y devuelve un `char`.
+  La frase se escribe en el orden en que se dice: la primera capa es la que queda pegada al nombre.
+  pedido/capa-1 · Capa pedida 1 = puntero a un miembro de `S`
+    Ya está escrita.
+    → transforma codigo/capa-1: Estos son los signos que la escriben.
+  pedido/capa-2 · Capa pedida 2 = función que recibe `int` y devuelve
+    Ya está escrita.
+    → transforma codigo/capa-2: Estos son los signos que la escriben.
+  pedido/base · Tipo base pedido = `char`
+    Ya está escrita.
+    → transforma codigo/base: Estos son los signos que la escriben.
+codigo · La declaración que sale = `char (S::*m)(int);`
+  Un puntero o una referencia se escribe a la izquierda de lo que ya hay. Un array o una función, a la derecha.
+  codigo/base · Tipo base = `char`
+    Se escribe el primero y se lee el último.
+  codigo/parentesis-2-abre · Paréntesis de la capa 2 (abre) = `(`
+    Sin él, `(int)` se pegaría al nombre antes que `S::*`, y la declaración diría otra cosa.
+    → protege codigo/capa-1: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-1 · Capa 1 = `S::*`
+    Dice «puntero a un miembro de `S`».
+  codigo/nombre · El nombre, `m` = `m`
+    Todo se escribe alrededor de él.
+  codigo/parentesis-2-cierra · Paréntesis de la capa 2 (cierra) = `)`
+    Sin él, `(int)` se pegaría al nombre antes que `S::*`, y la declaración diría otra cosa.
+    → protege codigo/capa-1: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-2 · Capa 2 = `(int)`
+    Dice «función que recibe `int` y devuelve».
+    → necesita codigo/capa-1: Se escribe alrededor de lo que ya había.
+  codigo/final · Punto y coma = `;`
+    Termina la declaración.
+tipo · Lo que entiende el analizador = `m` es un puntero a una función miembro de `S` que recibe un `int` y devuelve un `char`.
+  La declaración recién escrita, leída otra vez desde el principio: tiene que decir lo que se pidió.
+  # `sizeof`: 16 bytes (abi; En x86-64 con Linux)
+  → equivale codigo: Es la misma declaración, vuelta a leer.

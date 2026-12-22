@@ -257,20 +257,33 @@ function contarDeclarador(nodo: Declarador): Contado {
   }
 }
 
+function contarClaseDeEspecificador({ clase }: Especificador): Contado {
+  switch (clase) {
+    case 'tipo':
+    case 'nombre':
+    case 'marcador':
+    case 'decltype':
+      return contado(
+        'Tipo base',
+        'El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.',
+      );
+    case 'calificador':
+      return contado('Calificador', 'Califica al tipo base, tanto si va delante como si va detrás de él.');
+    case 'almacenamiento':
+    case 'suelto':
+      return contado('Especificador', 'Habla de los nombres que se declaran, y no de su tipo.');
+    case 'atributo':
+      return contado('Atributo', 'Un aviso para el compilador. No cambia el tipo.');
+  }
+}
+
 /** El nombre de un nodo y qué hace ahí. */
 export function contarNodo(nodo: Nodo, texto: string): Contado {
   switch (nodo.regla) {
     case 'expresion':
       return contado('Expresión', 'Un valor: el tamaño de un array, un valor inicial o una cuenta.');
     case 'especificador':
-      return contado(
-        nodo.clase === 'calificador'
-          ? 'Calificador'
-          : nodo.clase === 'tipo' || nodo.clase === 'nombre'
-            ? 'Tipo base'
-            : 'Especificador',
-        'Está a la izquierda de todo, vale para todos los nombres de la declaración y se aplica el último.',
-      );
+      return contarClaseDeEspecificador(nodo);
     case 'declarador':
       return contarDeclarador(nodo);
     case 'parametro':

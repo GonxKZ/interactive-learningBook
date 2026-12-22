@@ -454,7 +454,7 @@ function acierta(receta: 'derecha-a-izquierda' | 'espiral', { estado }: Final<Es
 const objetosDelFinal = (final: Final<Estado>) => {
   const nombre = nombresDe(final).at(-1);
   const tipo = ultimo(final);
-  return nombre === undefined || tipo === null ? [] : objetosDesde(nombre.declarado.nombre, tipo);
+  return nombre === undefined || tipo === null ? [] : objetosDesde(nombre.declarado.nombre, tipo, 'cpp');
 };
 
 const cerrados = (final: Final<Estado>): number[] =>

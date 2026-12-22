@@ -1,0 +1,239 @@
+La misma línea, dos significados
+La última línea es `T * x;` en los dos programas. Mira qué hace con ella el analizador según lo que haya leído antes.
+
+── `T` es un tipo
+1. [Leer `using`] Lee `using`: lo que viene es un nombre nuevo.
+     · texto arbol simbolo-1 nodo-1
+2. [Leer `T`] Encuentra el nombre que se declara, `T`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-2 nodo-2 nodo-1 frase-1
+3. [Leer `=`] Lee `=`. Lo que hay detrás es lo que ese nombre va a significar.
+     · texto simbolo-3
+4. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-4 nodo-4 nodo-3 nodo-1
+5. [Pasar por el hueco del nombre] Aquí no se declara ninguna variable. El tipo se lee igual, empezando por el hueco donde iría el nombre.
+     · arbol nodo-5 nodo-3
+6. [Llegar al tipo base] Solo queda el tipo base, `int`. `T` nombra el tipo `int`.
+     · arbol nodo-3 frase-1 tipo-1
+7. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-5 nodo-1
+8. [Leer `T`] Lee `T`. Más arriba se declaró como un tipo, así que lo que empieza aquí es una declaración.
+     · texto arbol simbolo-6 nodo-7 nodo-6
+9. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-7 nodo-9 nodo-8 nodo-6
+10. [Leer `x`] Encuentra el nombre que se declara, `x`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-8 nodo-10 nodo-9 frase-2
+11. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `x` es un puntero a…
+     · arbol nodo-9 frase-2
+12. [Llegar al tipo base] Solo queda el tipo base, `T`. `x` es un puntero a `T`.
+     · arbol nodo-8 frase-2 tipo-2
+13. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-9 nodo-6
+
+texto · La declaración = 9 de 9 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `using` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `=` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `*` = Leído
+    Un signo.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `x` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `;` = Leído
+    Un signo.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 10 nodos, 10 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Alias (nodo 1) = `using T = int;`
+    Una sentencia completa: `using T = int;`.
+    nodo-2 · Nombre (nodo 2) = `T`
+      Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+    nodo-3 · Tipo sin nombre (nodo 3) = `int`
+      Una declaración a la que se le ha quitado el nombre.
+      nodo-4 · Tipo base (nodo 4) = `int`
+        El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+      nodo-5 · Hueco (nodo 5) = Vacío
+        El sitio del nombre en un tipo que no tiene nombre.
+  nodo-6 · Declaración (nodo 6) = `T * x;`
+    Una sentencia completa: `T * x;`.
+    nodo-7 · Tipo base (nodo 7) = `T`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-8 · Declarador completo (nodo 8) = `* x`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-9 · Puntero (nodo 9) = `* x`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-10 · Nombre (nodo 10) = `x`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+frase-1 · La frase de `T` = `T` nombra el tipo `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `T` nombra el tipo
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-2: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `T` = `int`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 4 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+frase-2 · La frase de `x` = `x` es un puntero a `T`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-2/trozo-1 · Palabras 1 de la frase 2 = `x` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-10: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-2 · Palabras 2 de la frase 2 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-3 · Palabras 3 de la frase 2 = `T`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+tipo-2 · El tipo de `x` = `int *`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-2: La frase dice este mismo tipo con palabras.
+
+── `T` es una variable
+1. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+2. [Leer `T`] Encuentra el nombre que se declara, `T`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-2 nodo-4 nodo-3 nodo-1 frase-1
+3. [Llegar al tipo base] Solo queda el tipo base, `int`. `T` es un `int`.
+     · frase-1 tipo-1
+4. [Leer `= 2`] Lee `= 2`, el valor inicial.
+     · texto arbol simbolo-3 simbolo-4 nodo-6 nodo-5 nodo-3
+5. [Leer `,`] Lee la coma: viene otro nombre, con sus propios `*` y sus propios corchetes. Del anterior solo hereda el tipo base.
+     · texto simbolo-5
+6. [Leer `x`] Encuentra el nombre que se declara, `x`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-6 nodo-8 nodo-7 nodo-1 frase-2
+7. [Llegar al tipo base] Solo queda el tipo base, `int`. `x` es un `int`.
+     · frase-2 tipo-2
+8. [Leer `= 3`] Lee `= 3`, el valor inicial.
+     · texto arbol simbolo-7 simbolo-8 nodo-10 nodo-9 nodo-7
+9. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-9 nodo-1
+10. [Leer `T * x`] Lee `T * x`. Aquí `T` es una variable, no un tipo, así que `*` multiplica y no se declara nada.
+     · texto arbol simbolo-10 simbolo-11 simbolo-12 nodo-12 nodo-14 nodo-13 nodo-11
+11. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-13 nodo-11
+
+texto · La declaración = 13 de 13 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `=` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `2` = Leído
+    Un número.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `,` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `x` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `=` = Leído
+    Un signo.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `3` = Leído
+    Un número.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `*` = Leído
+    Un signo.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `x` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `;` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 14 nodos, 14 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `int T = 2, x = 3;`
+    Una sentencia completa: `int T = 2, x = 3;`.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Declarador completo (nodo 3) = `T = 2`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-4 · Nombre (nodo 4) = `T`
+        Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-5 · Valor inicial (nodo 5) = `= 2`
+        Lo que vale al nacer. No forma parte del tipo.
+        nodo-6 · Expresión (nodo 6) = `2`
+          Un valor: el tamaño de un array, un valor inicial o una cuenta.
+    nodo-7 · Declarador completo (nodo 7) = `x = 3`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-8 · Nombre (nodo 8) = `x`
+        Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-9 · Valor inicial (nodo 9) = `= 3`
+        Lo que vale al nacer. No forma parte del tipo.
+        nodo-10 · Expresión (nodo 10) = `3`
+          Un valor: el tamaño de un array, un valor inicial o una cuenta.
+  nodo-11 · Sentencia de expresión (nodo 11) = `T * x;`
+    Hace una cuenta y tira el resultado. No declara nada.
+    nodo-13 · Expresión (nodo 13) = `T * x`
+      Un valor: el tamaño de un array, un valor inicial o una cuenta.
+      nodo-12 · Expresión (nodo 12) = `T`
+        Un valor: el tamaño de un array, un valor inicial o una cuenta.
+      nodo-14 · Expresión (nodo 14) = `x`
+        Un valor: el tamaño de un array, un valor inicial o una cuenta.
+frase-1 · La frase de `T` = `T` es un `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `T` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-4: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `T` = `int`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 4 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+frase-2 · La frase de `x` = `x` es un `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-2/trozo-1 · Palabras 1 de la frase 2 = `x` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-2 · Palabras 2 de la frase 2 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+tipo-2 · El tipo de `x` = `int`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 4 bytes (abi; En x86-64 con Linux)
+  → transforma frase-2: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿En cuál de los dos programas declara algo la línea `T * x;`?
+(x) Solo cuando `T` es un tipo
+( ) Solo cuando `T` es una variable
+( ) En los dos
+( ) En ninguno
+Con `T` como alias, la línea declara `x`, de tipo `int *`. Con `T` como variable, es una multiplicación cuyo resultado se tira. Los símbolos son los mismos, así que mirarlos no basta: el compilador tiene que recordar qué nombra cada identificador mientras lee.

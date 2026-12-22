@@ -1,0 +1,470 @@
+La firma de `signal`
+Así declara la biblioteca de C la función `signal`. Léela del nombre hacia fuera y después mira la misma con un alias.
+
+── Como está en C
+1. [Leer `void`] Lee `void`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+2. [Leer `(`] Lee `(` cuando esperaba el nombre: este paréntesis agrupa. Lo de dentro se aplicará antes que lo de fuera.
+     · texto arbol simbolo-2 nodo-4 nodo-3 nodo-1
+3. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-3 nodo-5 nodo-4
+4. [Leer `signal`] Encuentra el nombre que se declara, `signal`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-4 nodo-6 nodo-5 frase-1
+5. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `signal` es una función que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-5 nodo-7 nodo-5 nodo-6 frase-1
+6. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-6 nodo-9 nodo-8 nodo-7
+7. [Leer `sig`] Encuentra el nombre del parámetro, `sig`. Es para quien escribe la función: no entra en el tipo.
+     · texto arbol simbolo-7 nodo-10 nodo-8
+8. [Cerrar lo que está completo] El parámetro `int sig` es un `int`.
+     · arbol nodo-8 frase-1
+9. [Leer `,`] Lee la coma: viene otro parámetro.
+     · texto simbolo-8
+10. [Leer `void`] Lee `void`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-9 nodo-12 nodo-11 nodo-7 frase-1
+11. [Leer `(`] Lee `(` cuando esperaba el nombre: este paréntesis agrupa. Lo de dentro se aplicará antes que lo de fuera.
+     · texto arbol simbolo-10 nodo-13 nodo-11
+12. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-11 nodo-14 nodo-13
+13. [Leer `func`] Encuentra el nombre del parámetro, `func`. Es para quien escribe la función: no entra en el tipo.
+     · texto arbol simbolo-12 nodo-15 nodo-14
+14. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `signal` es una función que recibe un `int` y un puntero a…
+     · arbol nodo-14 frase-1
+15. [Leer `)`] Lee `)`: lo de dentro del paréntesis ya está leído, y ahora toca lo de fuera.
+     · texto arbol simbolo-13 nodo-13
+16. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `signal` es una función que recibe un `int` y un puntero a una función que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-14 nodo-16 nodo-11 nodo-13 frase-1
+17. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-15 nodo-18 nodo-17 nodo-16
+18. [Pasar por el hueco del nombre] El parámetro no lleva nombre. Se lee igual, empezando por el hueco donde iría.
+     · arbol nodo-19 nodo-17
+19. [Cerrar lo que está completo] El parámetro `int` es un `int`.
+     · arbol nodo-17 frase-1
+20. [Leer `)`] Lee `)`: la lista de parámetros está completa.
+     · texto arbol simbolo-16 nodo-16
+21. [Cerrar lo que está completo] El parámetro `void (*func)(int)` es un puntero a una función que recibe un `int` y no devuelve nada.
+     · arbol nodo-11 frase-1
+22. [Leer `)`] Lee `)`: la lista de parámetros está completa. Ya se sabe que `signal` es una función que recibe un `int` y un puntero a una función que recibe un `int` y no devuelve nada, y devuelve…
+     · texto arbol simbolo-17 nodo-7 frase-1
+23. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `signal` es una función que recibe un `int` y un puntero a una función que recibe un `int` y no devuelve nada, y devuelve un puntero a…
+     · arbol nodo-5 frase-1
+24. [Leer `)`] Lee `)`: lo de dentro del paréntesis ya está leído, y ahora toca lo de fuera.
+     · texto arbol simbolo-18 nodo-4
+25. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `signal` es una función que recibe un `int` y un puntero a una función que recibe un `int` y no devuelve nada, y devuelve un puntero a una función que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-19 nodo-20 nodo-3 nodo-4 frase-1
+26. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-20 nodo-22 nodo-21 nodo-20
+27. [Pasar por el hueco del nombre] El parámetro no lleva nombre. Se lee igual, empezando por el hueco donde iría.
+     · arbol nodo-23 nodo-21
+28. [Cerrar lo que está completo] El parámetro `int` es un `int`.
+     · arbol nodo-21 frase-1
+29. [Leer `)`] Lee `)`: la lista de parámetros está completa.
+     · texto arbol simbolo-21 nodo-20
+30. [Llegar al tipo base] Solo queda el tipo base, `void`. `signal` es una función que recibe un `int` y un puntero a una función que recibe un `int` y no devuelve nada, y devuelve un puntero a una función que recibe un `int` y no devuelve nada.
+     · arbol nodo-3 frase-1 tipo-1
+31. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-22 nodo-1
+
+texto · La declaración = 22 de 22 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `void` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `(` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `*` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `signal` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `sig` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `,` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `void` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `(` = Leído
+    Un signo.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `*` = Leído
+    Un signo.
+    → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `func` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-15: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `)` = Leído
+    Un signo.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `(` = Leído
+    Un signo.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-18: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `)` = Leído
+    Un signo.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `)` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `)` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-19 · Símbolo 19: `(` = Leído
+    Un signo.
+    → forma-parte nodo-20: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-20 · Símbolo 20: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-22: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-21 · Símbolo 21: `)` = Leído
+    Un signo.
+    → forma-parte nodo-20: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-22 · Símbolo 22: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 23 nodos, 23 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `void (*signal(int sig, void (*func)(int)))(int);`
+    Una sentencia completa: `void (*signal(int sig, void (*func)(int)))(int);`.
+    nodo-2 · Tipo base (nodo 2) = `void`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Declarador completo (nodo 3) = `(*signal(int sig, void (*func)(int)))(int)`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-20 · Función (nodo 20) = `(*signal(int sig, void (*func)(int)))(int)`
+        Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+        nodo-4 · Grupo (nodo 4) = `(*signal(int sig, void (*func)(int)))`
+          Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+          nodo-5 · Puntero (nodo 5) = `*signal(int sig, void (*func)(int))`
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+            nodo-7 · Función (nodo 7) = `signal(int sig, void (*func)(int))`
+              Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+              nodo-6 · Nombre (nodo 6) = `signal`
+                Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+              nodo-8 · Parámetro (nodo 8) = `int sig`
+                Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+                nodo-9 · Tipo base (nodo 9) = `int`
+                  El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+                nodo-10 · Nombre (nodo 10) = `sig`
+                  Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+              nodo-11 · Parámetro (nodo 11) = `void (*func)(int)`
+                Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+                nodo-12 · Tipo base (nodo 12) = `void`
+                  El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+                nodo-16 · Función (nodo 16) = `(*func)(int)`
+                  Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+                  nodo-13 · Grupo (nodo 13) = `(*func)`
+                    Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+                    nodo-14 · Puntero (nodo 14) = `*func`
+                      Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+                      nodo-15 · Nombre (nodo 15) = `func`
+                        Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+                  nodo-17 · Parámetro (nodo 17) = `int`
+                    Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+                    nodo-18 · Tipo base (nodo 18) = `int`
+                      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+                    nodo-19 · Hueco (nodo 19) = Vacío
+                      El sitio del nombre en un tipo que no tiene nombre.
+        nodo-21 · Parámetro (nodo 21) = `int`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-22 · Tipo base (nodo 22) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-23 · Hueco (nodo 23) = Vacío
+            El sitio del nombre en un tipo que no tiene nombre.
+frase-1 · La frase de `signal` = `signal` es una función que recibe un `int` y un puntero a una función que recibe un `int` y no devuelve nada, y devuelve un puntero a una función que recibe un `int` y no devuelve nada.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `signal` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-6: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = una función que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-4 · Palabras 4 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-5 · Palabras 5 de la frase 1 = y
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-6 · Palabras 6 de la frase 1 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-14: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-7 · Palabras 7 de la frase 1 = una función que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-16: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-8 · Palabras 8 de la frase 1 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-16: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-9 · Palabras 9 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-17: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-10 · Palabras 10 de la frase 1 = y no devuelve nada
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-11 · Palabras 11 de la frase 1 = , y devuelve
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-12 · Palabras 12 de la frase 1 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-5: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-13 · Palabras 13 de la frase 1 = una función que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-20: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-14 · Palabras 14 de la frase 1 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-20: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-15 · Palabras 15 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-21: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-16 · Palabras 16 de la frase 1 = y no devuelve nada
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `signal` = `void (*(int, void (*)(int)))(int)`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+
+── Con un alias
+1. [Leer `using`] Lee `using`: lo que viene es un nombre nuevo.
+     · texto arbol simbolo-1 nodo-1
+2. [Leer `Manejador`] Encuentra el nombre que se declara, `Manejador`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-2 nodo-2 nodo-1 frase-1
+3. [Leer `=`] Lee `=`. Lo que hay detrás es lo que ese nombre va a significar.
+     · texto simbolo-3
+4. [Leer `void`] Lee `void`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-4 nodo-4 nodo-3 nodo-1
+5. [Leer `(`] Lee `(` cuando esperaba el nombre: este paréntesis agrupa. Lo de dentro se aplicará antes que lo de fuera.
+     · texto arbol simbolo-5 nodo-5 nodo-3
+6. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-6 nodo-6 nodo-5
+7. [Pasar por el hueco del nombre] Aquí no se declara ninguna variable. El tipo se lee igual, empezando por el hueco donde iría el nombre.
+     · arbol nodo-7 nodo-6
+8. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `Manejador` nombra el tipo puntero a…
+     · arbol nodo-6 frase-1
+9. [Leer `)`] Lee `)`: lo de dentro del paréntesis ya está leído, y ahora toca lo de fuera.
+     · texto arbol simbolo-7 nodo-5
+10. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `Manejador` nombra el tipo puntero a una función que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-8 nodo-8 nodo-3 nodo-5 frase-1
+11. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-9 nodo-10 nodo-9 nodo-8
+12. [Pasar por el hueco del nombre] El parámetro no lleva nombre. Se lee igual, empezando por el hueco donde iría.
+     · arbol nodo-11 nodo-9
+13. [Cerrar lo que está completo] El parámetro `int` es un `int`.
+     · arbol nodo-9 frase-1
+14. [Leer `)`] Lee `)`: la lista de parámetros está completa.
+     · texto arbol simbolo-10 nodo-8
+15. [Llegar al tipo base] Solo queda el tipo base, `void`. `Manejador` nombra el tipo puntero a una función que recibe un `int` y no devuelve nada.
+     · arbol nodo-3 frase-1 tipo-1
+16. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-11 nodo-1
+17. [Leer `Manejador`] Lee `Manejador`. Más arriba se declaró como un tipo, así que lo que empieza aquí es una declaración.
+     · texto arbol simbolo-12 nodo-13 nodo-12
+18. [Leer `signal`] Encuentra el nombre que se declara, `signal`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-13 nodo-15 nodo-14 nodo-12 frase-2
+19. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `signal` es una función que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-14 nodo-16 nodo-14 nodo-15 frase-2
+20. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-15 nodo-18 nodo-17 nodo-16
+21. [Leer `sig`] Encuentra el nombre del parámetro, `sig`. Es para quien escribe la función: no entra en el tipo.
+     · texto arbol simbolo-16 nodo-19 nodo-17
+22. [Cerrar lo que está completo] El parámetro `int sig` es un `int`.
+     · arbol nodo-17 frase-2
+23. [Leer `,`] Lee la coma: viene otro parámetro.
+     · texto simbolo-17
+24. [Leer `Manejador`] Lee `Manejador`, que más arriba se declaró como un tipo: hace de tipo base.
+     · texto arbol simbolo-18 nodo-21 nodo-20 nodo-16 frase-2
+25. [Leer `func`] Encuentra el nombre del parámetro, `func`. Es para quien escribe la función: no entra en el tipo.
+     · texto arbol simbolo-19 nodo-22 nodo-20
+26. [Cerrar lo que está completo] El parámetro `Manejador func` es un `Manejador`.
+     · arbol nodo-20 frase-2
+27. [Leer `)`] Lee `)`: la lista de parámetros está completa. Ya se sabe que `signal` es una función que recibe un `int` y un `Manejador`, y devuelve…
+     · texto arbol simbolo-20 nodo-16 frase-2
+28. [Llegar al tipo base] Solo queda el tipo base, `Manejador`. `signal` es una función que recibe un `int` y un `Manejador`, y devuelve un `Manejador`.
+     · arbol nodo-14 frase-2 tipo-2
+29. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-21 nodo-12
+
+texto · La declaración = 21 de 21 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `using` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `Manejador` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `=` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `void` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `(` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `*` = Leído
+    Un signo.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `)` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `(` = Leído
+    Un signo.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `)` = Leído
+    Un signo.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `Manejador` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `signal` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-15: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `(` = Leído
+    Un signo.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-18: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `sig` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-19: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `,` = Leído
+    Un signo.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `Manejador` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-21: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-19 · Símbolo 19: `func` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-22: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-20 · Símbolo 20: `)` = Leído
+    Un signo.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-21 · Símbolo 21: `;` = Leído
+    Un signo.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 22 nodos, 22 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Alias (nodo 1) = `using Manejador = void (*)(int);`
+    Una sentencia completa: `using Manejador = void (*)(int);`.
+    nodo-2 · Nombre (nodo 2) = `Manejador`
+      Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+    nodo-3 · Tipo sin nombre (nodo 3) = `void (*)(int)`
+      Una declaración a la que se le ha quitado el nombre.
+      nodo-4 · Tipo base (nodo 4) = `void`
+        El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+      nodo-8 · Función (nodo 8) = `(*)(int)`
+        Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+        nodo-5 · Grupo (nodo 5) = `(*)`
+          Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+          nodo-6 · Puntero (nodo 6) = `*`
+            Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+            nodo-7 · Hueco (nodo 7) = Vacío
+              El sitio del nombre en un tipo que no tiene nombre.
+        nodo-9 · Parámetro (nodo 9) = `int`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-10 · Tipo base (nodo 10) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-11 · Hueco (nodo 11) = Vacío
+            El sitio del nombre en un tipo que no tiene nombre.
+  nodo-12 · Declaración (nodo 12) = `Manejador signal(int sig, Manejador func);`
+    Una sentencia completa: `Manejador signal(int sig, Manejador func);`.
+    nodo-13 · Tipo base (nodo 13) = `Manejador`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-14 · Declarador completo (nodo 14) = `signal(int sig, Manejador func)`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-16 · Función (nodo 16) = `signal(int sig, Manejador func)`
+        Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+        nodo-15 · Nombre (nodo 15) = `signal`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+        nodo-17 · Parámetro (nodo 17) = `int sig`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-18 · Tipo base (nodo 18) = `int`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-19 · Nombre (nodo 19) = `sig`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+        nodo-20 · Parámetro (nodo 20) = `Manejador func`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-21 · Tipo base (nodo 21) = `Manejador`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-22 · Nombre (nodo 22) = `func`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+frase-1 · La frase de `Manejador` = `Manejador` nombra el tipo puntero a una función que recibe un `int` y no devuelve nada.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `Manejador` nombra el tipo
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-2: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-6: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = una función que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-4 · Palabras 4 de la frase 1 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-5 · Palabras 5 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-6 · Palabras 6 de la frase 1 = y no devuelve nada
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `Manejador` = `void (*)(int)`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+frase-2 · La frase de `signal` = `signal` es una función que recibe un `int` y un `Manejador`, y devuelve un `Manejador`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-2/trozo-1 · Palabras 1 de la frase 2 = `signal` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-15: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-2 · Palabras 2 de la frase 2 = una función que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-16: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-3 · Palabras 3 de la frase 2 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-16: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-4 · Palabras 4 de la frase 2 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-17: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-5 · Palabras 5 de la frase 2 = y
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-16: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-6 · Palabras 6 de la frase 2 = un `Manejador`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-20: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-7 · Palabras 7 de la frase 2 = , y devuelve
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-16: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-8 · Palabras 8 de la frase 2 = un `Manejador`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-14: Estas palabras son la traducción de ese nodo.
+tipo-2 · El tipo de `signal` = `void (*(int, void (*)(int)))(int)`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  → transforma frase-2: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿Qué devuelve `signal`?
+( ) Nada: lo primero que pone es `void`
+( ) Un `int`
+(x) Un puntero a una función
+Devuelve `void (*)(int)`. El `void` del principio es lo que devuelve la función a la que apunta ese puntero. Con el alias la línea se lee de un vistazo y el tipo de `signal` es exactamente el mismo.

@@ -1,0 +1,52 @@
+Qué entra en el tipo de una función
+Quita piezas de esta declaración, una cada vez, y mira cuáles cambian el tipo. Antes de cada una, di qué va a pasar.
+
+── La historia
+1. [Quitar la palabra `static`] Sin la palabra `static`, el tipo sigue siendo `int (int, const char *, double) noexcept`. Queda fuera.
+     · pieza-1 declaracion
+2. [Quitar el `const` del parámetro `a`] Sin el `const` del parámetro `a`, el tipo sigue siendo `int (int, const char *, double) noexcept`. Queda fuera.
+     · pieza-2 declaracion
+3. [Quitar el nombre del parámetro `a`] Sin el nombre del parámetro `a`, el tipo sigue siendo `int (int, const char *, double) noexcept`. Queda fuera.
+     · pieza-3 declaracion
+4. [Quitar el `const` del parámetro `b`] Sin el `const` del parámetro `b`, el tipo pasa a ser `int (int, char *, double) noexcept`. Forma parte de él.
+     · pieza-4 declaracion
+5. [Quitar el nombre del parámetro `b`] Sin el nombre del parámetro `b`, el tipo sigue siendo `int (int, const char *, double) noexcept`. Queda fuera.
+     · pieza-5 declaracion
+6. [Quitar el nombre del parámetro `c`] Sin el nombre del parámetro `c`, el tipo sigue siendo `int (int, const char *, double) noexcept`. Queda fuera.
+     · pieza-6 declaracion
+7. [Quitar el valor por omisión `1.5`] Sin el valor por omisión `1.5`, el tipo sigue siendo `int (int, const char *, double) noexcept`. Queda fuera.
+     · pieza-7 declaracion
+8. [Quitar el `noexcept`] Sin el `noexcept`, el tipo pasa a ser `int (int, const char *, double)`. Forma parte de él.
+     · pieza-8 declaracion
+
+declaracion · La declaración = 8 de 8 piezas probadas
+  En `static int f(const int a, const char *b, double c = 1.5) noexcept;` hay piezas que dicen de qué tipo es el nombre y otras que hablan de otra cosa.
+  → transforma tipo: De todo lo escrito, esto es lo que pasa al tipo.
+  pieza-1 · La palabra `static` (pieza 1) = Queda fuera del tipo
+    Sin ella queda `int f(const int a, const char *b, double c = 1.5) noexcept;`, que es del mismo tipo.
+  pieza-2 · El `const` del parámetro `a` (pieza 2) = Queda fuera del tipo
+    Sin ella queda `static int f( int a, const char *b, double c = 1.5) noexcept;`, que es del mismo tipo.
+  pieza-3 · El nombre del parámetro `a` (pieza 3) = Queda fuera del tipo
+    Sin ella queda `static int f(const int, const char *b, double c = 1.5) noexcept;`, que es del mismo tipo.
+  pieza-4 · El `const` del parámetro `b` (pieza 4) = Entra en el tipo
+    Sin ella queda `static int f(const int a, char *b, double c = 1.5) noexcept;`, que es de otro tipo.
+    → forma-parte tipo: Sin ella, el tipo sería otro.
+  pieza-5 · El nombre del parámetro `b` (pieza 5) = Queda fuera del tipo
+    Sin ella queda `static int f(const int a, const char *, double c = 1.5) noexcept;`, que es del mismo tipo.
+  pieza-6 · El nombre del parámetro `c` (pieza 6) = Queda fuera del tipo
+    Sin ella queda `static int f(const int a, const char *b, double = 1.5) noexcept;`, que es del mismo tipo.
+  pieza-7 · El valor por omisión `1.5` (pieza 7) = Queda fuera del tipo
+    Sin ella queda `static int f(const int a, const char *b, double c) noexcept;`, que es del mismo tipo.
+  pieza-8 · El `noexcept` (pieza 8) = Entra en el tipo
+    Sin ella queda `static int f(const int a, const char *b, double c = 1.5);`, que es de otro tipo.
+    → forma-parte tipo: Sin ella, el tipo sería otro.
+tipo · El tipo = `int (int, const char *, double) noexcept`
+  Lo que compara `std::is_same_v`, y lo que decide qué puntero puede guardar la dirección.
+
+── La pregunta
+¿Cuál de estas cuatro piezas cambia el tipo de `f` al quitarla?
+( ) `static`
+( ) El `const` de `const int a`
+(x) El `const` de `const char *b`
+( ) El valor por omisión `= 1.5`
+Entran en el tipo 2 de las 8 piezas que se pueden quitar. El `const` de `a` califica a la copia que recibe la función, y a quien llama le da igual: la norma lo borra al formar el tipo (`[dcl.fct]` ¶5). El de `b` habla de los caracteres de quien llama, y ese sí cuenta. Desde C++17 también entra `noexcept`.

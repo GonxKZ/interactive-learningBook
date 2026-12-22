@@ -1,0 +1,374 @@
+Punteros que no guardan una dirección
+Dos punteros a miembros de `S`: uno a un dato y otro a una función. Mira qué ocupa cada uno cuando su tipo esté completo.
+
+── La historia
+1. [Leer `struct S {`] Lee `struct S {`: dentro de las llaves vienen los miembros de la clase.
+     · texto arbol simbolo-1 simbolo-2 simbolo-3 nodo-2 nodo-1
+2. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-4 nodo-4 nodo-3 nodo-2
+3. [Leer `n`] Encuentra el nombre que se declara, `n`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-5 nodo-6 nodo-5 nodo-3 frase-1
+4. [Llegar al tipo base] Solo queda el tipo base, `int`. `n` es un `int`.
+     · arbol nodo-5 frase-1 tipo-1
+5. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-6 nodo-3
+6. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-7 nodo-8 nodo-7 nodo-2
+7. [Leer `leer`] Encuentra el nombre que se declara, `leer`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-8 nodo-10 nodo-9 nodo-7 frase-2
+8. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `leer` es una función miembro que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-9 nodo-11 nodo-9 nodo-10 frase-2
+9. [Leer `double`] Lee `double`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-10 nodo-13 nodo-12 nodo-11
+10. [Pasar por el hueco del nombre] El parámetro no lleva nombre. Se lee igual, empezando por el hueco donde iría.
+     · arbol nodo-14 nodo-12
+11. [Cerrar lo que está completo] El parámetro `double` es un `double`.
+     · arbol nodo-12 frase-2
+12. [Leer `) const`] Lee `) const`: la lista de parámetros está completa. Ya se sabe que `leer` es una función miembro que recibe un `double`, no modifica su objeto (`const`) y devuelve…
+     · texto arbol simbolo-11 simbolo-12 nodo-11 frase-2
+13. [Llegar al tipo base] Solo queda el tipo base, `int`. `leer` es una función miembro que recibe un `double`, no modifica su objeto (`const`) y devuelve un `int`.
+     · arbol nodo-9 frase-2 tipo-2
+14. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-13 nodo-7
+15. [Leer `}`] Lee `}`: la clase está completa, y desde aquí se pueden declarar objetos suyos.
+     · texto arbol simbolo-14 nodo-2
+16. [Cerrar lo que está completo] Con la clase `S` definida, ese nombre ya es un tipo.
+17. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-15 nodo-1
+18. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-16 nodo-16 nodo-15
+19. [Leer `S::*`] Lee `S::*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-17 simbolo-18 simbolo-19 nodo-18 nodo-17 nodo-15
+20. [Leer `dato`] Encuentra el nombre que se declara, `dato`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-20 nodo-19 nodo-18 frase-3
+21. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `S::*` que estaba pendiente. Ya se sabe que `dato` es un puntero a un miembro de `S` que es…
+     · arbol nodo-18 frase-3
+22. [Llegar al tipo base] Solo queda el tipo base, `int`. `dato` es un puntero a un miembro de `S` que es un `int`.
+     · frase-3 tipo-3
+23. [Leer `= &S::n`] Lee `= &S::n`, el valor inicial.
+     · texto arbol simbolo-21 simbolo-22 simbolo-23 simbolo-24 simbolo-25 nodo-22 nodo-21 nodo-20 nodo-17
+24. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-26 nodo-15
+25. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-27 nodo-24 nodo-23
+26. [Leer `(`] Lee `(` cuando esperaba el nombre: este paréntesis agrupa. Lo de dentro se aplicará antes que lo de fuera.
+     · texto arbol simbolo-28 nodo-26 nodo-25 nodo-23
+27. [Leer `S::*`] Lee `S::*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-29 simbolo-30 simbolo-31 nodo-27 nodo-26
+28. [Leer `metodo`] Encuentra el nombre que se declara, `metodo`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-32 nodo-28 nodo-27 frase-4
+29. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `S::*` que estaba pendiente. Ya se sabe que `metodo` es un puntero a una función miembro de `S`…
+     · arbol nodo-27 frase-4
+30. [Leer `)`] Lee `)`: lo de dentro del paréntesis ya está leído, y ahora toca lo de fuera.
+     · texto arbol simbolo-33 nodo-26
+31. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `metodo` es un puntero a una función miembro de `S` que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-34 nodo-29 nodo-25 nodo-26 frase-4
+32. [Leer `double`] Lee `double`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-35 nodo-31 nodo-30 nodo-29
+33. [Pasar por el hueco del nombre] El parámetro no lleva nombre. Se lee igual, empezando por el hueco donde iría.
+     · arbol nodo-32 nodo-30
+34. [Cerrar lo que está completo] El parámetro `double` es un `double`.
+     · arbol nodo-30 frase-4
+35. [Leer `) const`] Lee `) const`: la lista de parámetros está completa. Ya se sabe que `metodo` es un puntero a una función miembro de `S` que recibe un `double`, no modifica su objeto (`const`) y devuelve…
+     · texto arbol simbolo-36 simbolo-37 nodo-29 frase-4
+36. [Llegar al tipo base] Solo queda el tipo base, `int`. `metodo` es un puntero a una función miembro de `S` que recibe un `double`, no modifica su objeto (`const`) y devuelve un `int`.
+     · frase-4 tipo-4
+37. [Leer `= &S::leer`] Lee `= &S::leer`, el valor inicial.
+     · texto arbol simbolo-38 simbolo-39 simbolo-40 simbolo-41 simbolo-42 nodo-35 nodo-34 nodo-33 nodo-25
+38. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-43 nodo-23
+
+texto · La declaración = 43 de 43 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `struct` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `S` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `{` = Leído
+    Un signo.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `n` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `;` = Leído
+    Un signo.
+    → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `leer` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `(` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `double` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `)` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `const` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `;` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `}` = Leído
+    Un signo.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `S` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-18: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `::` = Leído
+    Un signo.
+    → forma-parte nodo-18: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-19 · Símbolo 19: `*` = Leído
+    Un signo.
+    → forma-parte nodo-18: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-20 · Símbolo 20: `dato` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-19: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-21 · Símbolo 21: `=` = Leído
+    Un signo.
+    → forma-parte nodo-20: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-22 · Símbolo 22: `&` = Leído
+    Un signo.
+    → forma-parte nodo-21: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-23 · Símbolo 23: `S` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-22: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-24 · Símbolo 24: `::` = Leído
+    Un signo.
+    → forma-parte nodo-22: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-25 · Símbolo 25: `n` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-22: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-26 · Símbolo 26: `;` = Leído
+    Un signo.
+    → forma-parte nodo-15: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-27 · Símbolo 27: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-24: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-28 · Símbolo 28: `(` = Leído
+    Un signo.
+    → forma-parte nodo-26: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-29 · Símbolo 29: `S` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-27: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-30 · Símbolo 30: `::` = Leído
+    Un signo.
+    → forma-parte nodo-27: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-31 · Símbolo 31: `*` = Leído
+    Un signo.
+    → forma-parte nodo-27: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-32 · Símbolo 32: `metodo` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-28: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-33 · Símbolo 33: `)` = Leído
+    Un signo.
+    → forma-parte nodo-26: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-34 · Símbolo 34: `(` = Leído
+    Un signo.
+    → forma-parte nodo-29: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-35 · Símbolo 35: `double` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-31: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-36 · Símbolo 36: `)` = Leído
+    Un signo.
+    → forma-parte nodo-29: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-37 · Símbolo 37: `const` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-29: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-38 · Símbolo 38: `=` = Leído
+    Un signo.
+    → forma-parte nodo-33: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-39 · Símbolo 39: `&` = Leído
+    Un signo.
+    → forma-parte nodo-34: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-40 · Símbolo 40: `S` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-35: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-41 · Símbolo 41: `::` = Leído
+    Un signo.
+    → forma-parte nodo-35: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-42 · Símbolo 42: `leer` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-35: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-43 · Símbolo 43: `;` = Leído
+    Un signo.
+    → forma-parte nodo-23: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 35 nodos, 35 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `struct S { int n; int leer(double) const; };`
+    Una sentencia completa: `struct S { int n; int leer(double) const; };`.
+    nodo-2 · Tipo base (nodo 2) = `struct S { int n; int leer(double) const; }`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+      nodo-3 · Declaración (nodo 3) = `int n;`
+        Una sentencia completa: `int n;`.
+        nodo-4 · Tipo base (nodo 4) = `int`
+          El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+        nodo-5 · Declarador completo (nodo 5) = `n`
+          Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+          nodo-6 · Nombre (nodo 6) = `n`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-7 · Declaración (nodo 7) = `int leer(double) const;`
+        Una sentencia completa: `int leer(double) const;`.
+        nodo-8 · Tipo base (nodo 8) = `int`
+          El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+        nodo-9 · Declarador completo (nodo 9) = `leer(double) const`
+          Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+          nodo-11 · Función (nodo 11) = `leer(double) const`
+            Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+            nodo-10 · Nombre (nodo 10) = `leer`
+              Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+            nodo-12 · Parámetro (nodo 12) = `double`
+              Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+              nodo-13 · Tipo base (nodo 13) = `double`
+                El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+              nodo-14 · Hueco (nodo 14) = Vacío
+                El sitio del nombre en un tipo que no tiene nombre.
+  nodo-15 · Declaración (nodo 15) = `int S::*dato = &S::n;`
+    Una sentencia completa: `int S::*dato = &S::n;`.
+    nodo-16 · Tipo base (nodo 16) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-17 · Declarador completo (nodo 17) = `S::*dato = &S::n`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-18 · Puntero a miembro (nodo 18) = `S::*dato`
+        Un puntero que dice qué miembro, y no dónde: hace falta un objeto de `S` para usarlo.
+        nodo-19 · Nombre (nodo 19) = `dato`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-20 · Valor inicial (nodo 20) = `= &S::n`
+        Lo que vale al nacer. No forma parte del tipo.
+        nodo-21 · Expresión (nodo 21) = `&S::n`
+          Un valor: el tamaño de un array, un valor inicial o una cuenta.
+          nodo-22 · Expresión (nodo 22) = `S::n`
+            Un valor: el tamaño de un array, un valor inicial o una cuenta.
+  nodo-23 · Declaración (nodo 23) = `int (S::*metodo)(double) const = &S::leer;`
+    Una sentencia completa: `int (S::*metodo)(double) const = &S::leer;`.
+    nodo-24 · Tipo base (nodo 24) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-25 · Declarador completo (nodo 25) = `(S::*metodo)(double) const = &S::leer`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-29 · Función (nodo 29) = `(S::*metodo)(double) const`
+        Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+        nodo-26 · Grupo (nodo 26) = `(S::*metodo)`
+          Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+          nodo-27 · Puntero a miembro (nodo 27) = `S::*metodo`
+            Un puntero que dice qué miembro, y no dónde: hace falta un objeto de `S` para usarlo.
+            nodo-28 · Nombre (nodo 28) = `metodo`
+              Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+        nodo-30 · Parámetro (nodo 30) = `double`
+          Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+          nodo-31 · Tipo base (nodo 31) = `double`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-32 · Hueco (nodo 32) = Vacío
+            El sitio del nombre en un tipo que no tiene nombre.
+      nodo-33 · Valor inicial (nodo 33) = `= &S::leer`
+        Lo que vale al nacer. No forma parte del tipo.
+        nodo-34 · Expresión (nodo 34) = `&S::leer`
+          Un valor: el tamaño de un array, un valor inicial o una cuenta.
+          nodo-35 · Expresión (nodo 35) = `S::leer`
+            Un valor: el tamaño de un array, un valor inicial o una cuenta.
+frase-1 · La frase de `n` = `n` es un `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `n` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-6: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-5: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `n` = `int`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 4 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+frase-2 · La frase de `leer` = `leer` es una función miembro que recibe un `double`, no modifica su objeto (`const`) y devuelve un `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-2/trozo-1 · Palabras 1 de la frase 2 = `leer` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-10: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-2 · Palabras 2 de la frase 2 = una función miembro que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-3 · Palabras 3 de la frase 2 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-4 · Palabras 4 de la frase 2 = un `double`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-5 · Palabras 5 de la frase 2 = , no modifica su objeto (`const`)
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-6 · Palabras 6 de la frase 2 = y devuelve
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-7 · Palabras 7 de la frase 2 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+tipo-2 · El tipo de `leer` = `int (double) const`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  → transforma frase-2: La frase dice este mismo tipo con palabras.
+frase-3 · La frase de `dato` = `dato` es un puntero a un miembro de `S` que es un `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-3/trozo-1 · Palabras 1 de la frase 3 = `dato` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-19: Estas palabras son la traducción de ese nodo.
+  frase-3/trozo-2 · Palabras 2 de la frase 3 = un puntero a un miembro de `S` que es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-18: Estas palabras son la traducción de ese nodo.
+  frase-3/trozo-3 · Palabras 3 de la frase 3 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-17: Estas palabras son la traducción de ese nodo.
+tipo-3 · El tipo de `dato` = `int S::*`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-3: La frase dice este mismo tipo con palabras.
+frase-4 · La frase de `metodo` = `metodo` es un puntero a una función miembro de `S` que recibe un `double`, no modifica su objeto (`const`) y devuelve un `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-4/trozo-1 · Palabras 1 de la frase 4 = `metodo` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-28: Estas palabras son la traducción de ese nodo.
+  frase-4/trozo-2 · Palabras 2 de la frase 4 = un puntero a una función miembro de `S`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-27: Estas palabras son la traducción de ese nodo.
+  frase-4/trozo-3 · Palabras 3 de la frase 4 = que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-29: Estas palabras son la traducción de ese nodo.
+  frase-4/trozo-4 · Palabras 4 de la frase 4 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-29: Estas palabras son la traducción de ese nodo.
+  frase-4/trozo-5 · Palabras 5 de la frase 4 = un `double`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-30: Estas palabras son la traducción de ese nodo.
+  frase-4/trozo-6 · Palabras 6 de la frase 4 = , no modifica su objeto (`const`)
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-29: Estas palabras son la traducción de ese nodo.
+  frase-4/trozo-7 · Palabras 7 de la frase 4 = y devuelve
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-29: Estas palabras son la traducción de ese nodo.
+  frase-4/trozo-8 · Palabras 8 de la frase 4 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-25: Estas palabras son la traducción de ese nodo.
+tipo-4 · El tipo de `metodo` = `int (S::*)(double) const`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 16 bytes (abi; En x86-64 con Linux)
+  → transforma frase-4: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿Cuántos bytes ocupan `dato` y `metodo` en x86-64 con Linux?
+( ) 4 y 8
+( ) 8 y 8
+(x) 8 y 16
+Ocupan 8 y 16. `dato` guarda a qué distancia del principio de un `S` está `n`, y por eso no vale nada sin un objeto: se usa como `s.*dato`. `metodo` guarda dos cosas, la función y cuánto hay que mover `this` antes de llamarla, porque con herencia múltiple el objeto puede empezar en otro sitio.

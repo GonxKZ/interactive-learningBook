@@ -1,0 +1,90 @@
+De la frase al código
+Escribe la declaración que dice la frase, una capa cada vez y empezando por la que va pegada al nombre. Prueba también a encadenar algo imposible.
+
+── Un puntero a un array
+1. [Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *p;`.
+     · codigo codigo/capa-1 pedido/capa-1
+2. [Añadir «array de 3»] Se dice «array de 3» y se escribe `[3]`, a la derecha de lo que hay. Antes hay que encerrar lo que ya estaba entre paréntesis: sin ellos, `[3]` se pegaría al nombre antes que `*`. Queda `… (*p)[3];`.
+     · codigo codigo/capa-2 codigo/parentesis-2-abre codigo/parentesis-2-cierra pedido/capa-2
+3. [Poner el tipo base, `int`] El tipo base, `int`, se escribe delante de todo. La declaración está completa: `int (*p)[3];`.
+     · codigo codigo/base pedido/base tipo
+
+pedido · Lo que hay que escribir = `p` es un puntero a un array de 3 `int`.
+  La frase se escribe en el orden en que se dice: la primera capa es la que queda pegada al nombre.
+  pedido/capa-1 · Capa pedida 1 = puntero a
+    Ya está escrita.
+    → transforma codigo/capa-1: Estos son los signos que la escriben.
+  pedido/capa-2 · Capa pedida 2 = array de 3
+    Ya está escrita.
+    → transforma codigo/capa-2: Estos son los signos que la escriben.
+  pedido/base · Tipo base pedido = `int`
+    Ya está escrita.
+    → transforma codigo/base: Estos son los signos que la escriben.
+codigo · La declaración que sale = `int (*p)[3];`
+  Un puntero o una referencia se escribe a la izquierda de lo que ya hay. Un array o una función, a la derecha.
+  codigo/base · Tipo base = `int`
+    Se escribe el primero y se lee el último.
+  codigo/parentesis-2-abre · Paréntesis de la capa 2 (abre) = `(`
+    Sin él, `[3]` se pegaría al nombre antes que `*`, y la declaración diría otra cosa.
+    → protege codigo/capa-1: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-1 · Capa 1 = `*`
+    Dice «puntero a».
+  codigo/nombre · El nombre, `p` = `p`
+    Todo se escribe alrededor de él.
+  codigo/parentesis-2-cierra · Paréntesis de la capa 2 (cierra) = `)`
+    Sin él, `[3]` se pegaría al nombre antes que `*`, y la declaración diría otra cosa.
+    → protege codigo/capa-1: La deja más cerca del nombre que lo que viene detrás.
+  codigo/capa-2 · Capa 2 = `[3]`
+    Dice «array de 3».
+    → necesita codigo/capa-1: Se escribe alrededor de lo que ya había.
+  codigo/final · Punto y coma = `;`
+    Termina la declaración.
+tipo · Lo que entiende el analizador = `p` es un puntero a un array de 3 `int`.
+  La declaración recién escrita, leída otra vez desde el principio: tiene que decir lo que se pidió.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → equivale codigo: Es la misma declaración, vuelta a leer.
+
+── Un array de punteros
+1. [Añadir «array de 3»] Se dice «array de 3» y se escribe `[3]`, a la derecha de lo que hay. Queda `… p[3];`.
+     · codigo codigo/capa-1 pedido/capa-1
+2. [Añadir «puntero a»] Se dice «puntero a» y se escribe `*`, a la izquierda de lo que hay. Queda `… *p[3];`.
+     · codigo codigo/capa-2 pedido/capa-2
+3. [Poner el tipo base, `int`] El tipo base, `int`, se escribe delante de todo. La declaración está completa: `int *p[3];`.
+     · codigo codigo/base pedido/base tipo
+
+pedido · Lo que hay que escribir = `p` es un array de 3 punteros a `int`.
+  La frase se escribe en el orden en que se dice: la primera capa es la que queda pegada al nombre.
+  pedido/capa-1 · Capa pedida 1 = array de 3
+    Ya está escrita.
+    → transforma codigo/capa-1: Estos son los signos que la escriben.
+  pedido/capa-2 · Capa pedida 2 = puntero a
+    Ya está escrita.
+    → transforma codigo/capa-2: Estos son los signos que la escriben.
+  pedido/base · Tipo base pedido = `int`
+    Ya está escrita.
+    → transforma codigo/base: Estos son los signos que la escriben.
+codigo · La declaración que sale = `int *p[3];`
+  Un puntero o una referencia se escribe a la izquierda de lo que ya hay. Un array o una función, a la derecha.
+  codigo/base · Tipo base = `int`
+    Se escribe el primero y se lee el último.
+  codigo/capa-2 · Capa 2 = `*`
+    Dice «puntero a».
+    → necesita codigo/capa-1: Se escribe alrededor de lo que ya había.
+  codigo/nombre · El nombre, `p` = `p`
+    Todo se escribe alrededor de él.
+  codigo/capa-1 · Capa 1 = `[3]`
+    Dice «array de 3».
+  codigo/final · Punto y coma = `;`
+    Termina la declaración.
+tipo · Lo que entiende el analizador = `p` es un array de 3 punteros a `int`.
+  La declaración recién escrita, leída otra vez desde el principio: tiene que decir lo que se pidió.
+  # `sizeof`: 24 bytes (abi; En x86-64 con Linux)
+  → equivale codigo: Es la misma declaración, vuelta a leer.
+
+── La pregunta
+¿Cuál de las dos frases necesita paréntesis al escribirla?
+(x) La del puntero a un array
+( ) La del array de punteros
+( ) Las dos
+( ) Ninguna
+Una sale `int (*p)[3];` y la otra, `int *p[3];`. Hacen falta cuando después de un puntero viene un array o una función: `[3]` se pega al nombre con más fuerza que `*`, y sin paréntesis la frase se daría la vuelta.

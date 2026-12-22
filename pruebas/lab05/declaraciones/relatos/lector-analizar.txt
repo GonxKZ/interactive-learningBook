@@ -1,0 +1,400 @@
+{"actividad":"analizar","lenguaje":"cpp","texto":"int *f("}
+[Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+[Elegir por el analizador] Aquí trabaja el analizador, y su orden lo fija la gramática: solo se puede dejar que siga.
+[Leer todo lo que falta] Ha llegado al final con un error. Falta el `)` que cierra el `(` de la línea 1, columna 7.
+     · texto arbol error-1
+[Leer todo lo que falta] Ya no queda nada por leer. Cambia el texto para que el analizador empiece otra vez.
+[Seguir leyendo] Ya no queda nada por leer. Cambia el texto para que el analizador empiece otra vez.
+texto · La declaración = 4 de 4 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `*` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `(` = Leído
+    Un signo.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 6 nodos, 2 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Nodo sin terminar (nodo 1) = A medio leer
+    Un error cortó la lectura antes de que se cerrara.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Nodo sin terminar (nodo 3) = A medio leer
+      Un error cortó la lectura antes de que se cerrara.
+      nodo-4 · Nodo sin terminar (nodo 4) = A medio leer
+        Un error cortó la lectura antes de que se cerrara.
+        nodo-5 · Nombre (nodo 5) = `f`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+        nodo-6 · Nodo sin terminar (nodo 6) = A medio leer
+          Un error cortó la lectura antes de que se cerrara.
+error-1 · Error 1 = Al final del texto
+  Falta el `)` que cierra el `(` de la línea 1, columna 7.
+
+{"actividad":"analizar","lenguaje":"cpp","texto":"int &a[3];"}
+[Leer todo lo que falta] Ha llegado al final con un error. No hay arrays de referencias: los elementos de un array son objetos, y una referencia no lo es.
+     · texto arbol frase-1 error-1
+texto · La declaración = 7 de 7 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `&` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `a` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `[` = Leído
+    Un signo.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `3` = Leído
+    Un número.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `]` = Leído
+    Un signo.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 7 nodos, 7 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `int &a[3];`
+    Una sentencia completa: `int &a[3];`.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Declarador completo (nodo 3) = `&a[3]`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-4 · Referencia (nodo 4) = `&a[3]`
+        Un `&` o un `&&`. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-6 · Array (nodo 6) = `a[3]`
+          Unos corchetes. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+          nodo-5 · Nombre (nodo 5) = `a`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+          nodo-7 · Expresión (nodo 7) = `3`
+            Un valor: el tamaño de un array, un valor inicial o una cuenta.
+frase-1 · La frase de `a` = `a` es un array de 3 referencias (`&`) a `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `a` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-5: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un array de 3
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-6: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = referencias (`&`) a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-4: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-4 · Palabras 4 de la frase 1 = `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+error-1 · Error 1 = En `[3]`
+  No hay arrays de referencias: los elementos de un array son objetos, y una referencia no lo es. Lo dice `[dcl.array]` ¶4.
+  → senala simbolo-4: Aquí es donde deja de encajar.
+
+{"actividad":"analizar","lenguaje":"c","texto":""}
+[Seguir leyendo] Ya no queda nada por leer. Cambia el texto para que el analizador empiece otra vez.
+[Leer todo lo que falta] Ya no queda nada por leer. Cambia el texto para que el analizador empiece otra vez.
+texto · La declaración = 0 de 0 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+arbol · El árbol = Vacío
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+
+{"actividad":"analizar","lenguaje":"cpp","texto":"static thread_local volatile unsigned long x, *const y = 0;"}
+[Leer todo lo que falta] Leído entero. `x` es un `volatile unsigned long`. `y` es un puntero constante a `volatile unsigned long`.
+     · texto arbol frase-1 tipo-1 frase-2 tipo-2
+texto · La declaración = 13 de 13 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `static` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `thread_local` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `volatile` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `unsigned` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `long` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `x` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `,` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `*` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `const` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `y` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `=` = Leído
+    Un signo.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `0` = Leído
+    Un número.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 13 nodos, 13 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `static thread_local volatile unsigned long x, *const y = 0;`
+    Una sentencia completa: `static thread_local volatile unsigned long x, *const y = 0;`.
+    nodo-2 · Especificador (nodo 2) = `static`
+      Habla de los nombres que se declaran, y no de su tipo.
+    nodo-3 · Especificador (nodo 3) = `thread_local`
+      Habla de los nombres que se declaran, y no de su tipo.
+    nodo-4 · Calificador (nodo 4) = `volatile`
+      Califica al tipo base, tanto si va delante como si va detrás de él.
+    nodo-5 · Tipo base (nodo 5) = `unsigned`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-6 · Tipo base (nodo 6) = `long`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-7 · Declarador completo (nodo 7) = `x`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-8 · Nombre (nodo 8) = `x`
+        Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+    nodo-9 · Declarador completo (nodo 9) = `*const y = 0`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-10 · Puntero (nodo 10) = `*const y`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-11 · Nombre (nodo 11) = `y`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+      nodo-12 · Valor inicial (nodo 12) = `= 0`
+        Lo que vale al nacer. No forma parte del tipo.
+        nodo-13 · Expresión (nodo 13) = `0`
+          Un valor: el tamaño de un array, un valor inicial o una cuenta.
+frase-1 · La frase de `x` = `x` es un `volatile unsigned long`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `x` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un `volatile unsigned long`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `x` = `volatile unsigned long`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+frase-2 · La frase de `y` = `y` es un puntero constante a `volatile unsigned long`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-2/trozo-1 · Palabras 1 de la frase 2 = `y` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-2 · Palabras 2 de la frase 2 = un puntero constante a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-10: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-3 · Palabras 3 de la frase 2 = `volatile unsigned long`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+tipo-2 · El tipo de `y` = `volatile unsigned long *const`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-2: La frase dice este mismo tipo con palabras.
+
+{"actividad":"analizar","lenguaje":"cpp","texto":"template <class T, int N> auto f(T (&a)[N], int...) noexcept -> decltype(N);"}
+[Leer todo lo que falta] Leído entero. `f` es una función que recibe una referencia (`&`) a un array de `N` `T`, un `int` y los argumentos que se quieran (`...`), promete no lanzar excepciones (`noexcept`) y devuelve un `decltype(N)`.
+     · texto arbol frase-1 tipo-1
+texto · La declaración = 30 de 30 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `template` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `<` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `class` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `,` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `N` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `>` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `auto` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `f` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `(` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `(` = Leído
+    Un signo.
+    → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `&` = Leído
+    Un signo.
+    → forma-parte nodo-15: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `a` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `)` = Leído
+    Un signo.
+    → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `[` = Leído
+    Un signo.
+    → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `N` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-18: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-19 · Símbolo 19: `]` = Leído
+    Un signo.
+    → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-20 · Símbolo 20: `,` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-21 · Símbolo 21: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-20: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-22 · Símbolo 22: `...` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-23 · Símbolo 23: `)` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-24 · Símbolo 24: `noexcept` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-25 · Símbolo 25: `->` = Leído
+    Un signo.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-26 · Símbolo 26: `decltype` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-23: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-27 · Símbolo 27: `(` = Leído
+    Un signo.
+    → forma-parte nodo-23: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-28 · Símbolo 28: `N` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-24: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-29 · Símbolo 29: `)` = Leído
+    Un signo.
+    → forma-parte nodo-23: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-30 · Símbolo 30: `;` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 25 nodos, 25 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Plantilla (nodo 1) = `template <class T, int N> auto f(T (&a)[N], int...) noexcept -> decltype(N);`
+    Una sentencia completa: `template <class T, int N> auto f(T (&a)[N], int...) noexcept -> decltype(N);`.
+    nodo-2 · Parámetro de plantilla (nodo 2) = `class T`
+      Un tipo o un valor que se decidirá al usar la plantilla.
+    nodo-3 · Parámetro de plantilla (nodo 3) = `int N`
+      Un tipo o un valor que se decidirá al usar la plantilla.
+      nodo-4 · Parámetro (nodo 4) = `int N`
+        Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+        nodo-5 · Tipo base (nodo 5) = `int`
+          El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+        nodo-6 · Nombre (nodo 6) = `N`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+    nodo-7 · Declaración (nodo 7) = `auto f(T (&a)[N], int...) noexcept -> decltype(N);`
+      Una sentencia completa: `auto f(T (&a)[N], int...) noexcept -> decltype(N);`.
+      nodo-8 · Tipo base (nodo 8) = `auto`
+        El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+      nodo-9 · Declarador completo (nodo 9) = `f(T (&a)[N], int...) noexcept -> decltype(N)`
+        Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+        nodo-11 · Función (nodo 11) = `f(T (&a)[N], int...) noexcept -> decltype(N)`
+          Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+          nodo-10 · Nombre (nodo 10) = `f`
+            Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+          nodo-12 · Parámetro (nodo 12) = `T (&a)[N]`
+            Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+            nodo-13 · Tipo base (nodo 13) = `T`
+              El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+            nodo-17 · Array (nodo 17) = `(&a)[N]`
+              Unos corchetes. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+              nodo-14 · Grupo (nodo 14) = `(&a)`
+                Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+                nodo-15 · Referencia (nodo 15) = `&a`
+                  Un `&` o un `&&`. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+                  nodo-16 · Nombre (nodo 16) = `a`
+                    Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+              nodo-18 · Expresión (nodo 18) = `N`
+                Un valor: el tamaño de un array, un valor inicial o una cuenta.
+          nodo-19 · Parámetro (nodo 19) = `int`
+            Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+            nodo-20 · Tipo base (nodo 20) = `int`
+              El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+            nodo-21 · Hueco (nodo 21) = Vacío
+              El sitio del nombre en un tipo que no tiene nombre.
+          nodo-22 · Tipo sin nombre (nodo 22) = `decltype(N)`
+            Una declaración a la que se le ha quitado el nombre.
+            nodo-23 · Tipo base (nodo 23) = `decltype(N)`
+              El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+              nodo-24 · Expresión (nodo 24) = `N`
+                Un valor: el tamaño de un array, un valor inicial o una cuenta.
+            nodo-25 · Hueco (nodo 25) = Vacío
+              El sitio del nombre en un tipo que no tiene nombre.
+frase-1 · La frase de `f` = `f` es una función que recibe una referencia (`&`) a un array de `N` `T`, un `int` y los argumentos que se quieran (`...`), promete no lanzar excepciones (`noexcept`) y devuelve un `decltype(N)`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `f` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-10: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = una función que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-4 · Palabras 4 de la frase 1 = una referencia (`&`) a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-15: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-5 · Palabras 5 de la frase 1 = un array de `N`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-17: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-6 · Palabras 6 de la frase 1 = `T`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-7 · Palabras 7 de la frase 1 = ,
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-8 · Palabras 8 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-19: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-9 · Palabras 9 de la frase 1 = y los argumentos que se quieran (`...`)
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-10 · Palabras 10 de la frase 1 = , promete no lanzar excepciones (`noexcept`)
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-11 · Palabras 11 de la frase 1 = y devuelve
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-11: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-12 · Palabras 12 de la frase 1 = un `decltype(N)`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-22: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `f` = `decltype(N) (T (&)[N], int, ...) noexcept`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  → transforma frase-1: La frase dice este mismo tipo con palabras.

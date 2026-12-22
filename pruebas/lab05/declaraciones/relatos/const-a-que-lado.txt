@@ -1,0 +1,203 @@
+Tres sitios para un `const`
+El mismo `const` en tres sitios. Lee las tres líneas y compara los tipos que salen.
+
+── La historia
+1. [Leer `extern`] Lee `extern`: dice que la definición puede estar en otro archivo. No entra en el tipo.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+2. [Leer `const`] Lee `const` entre los especificadores: califica al tipo base, da igual que esté delante o detrás de él.
+     · texto arbol simbolo-2 nodo-3 nodo-1
+3. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-3 nodo-4 nodo-1
+4. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-4 nodo-6 nodo-5 nodo-1
+5. [Leer `p`] Encuentra el nombre que se declara, `p`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-5 nodo-7 nodo-6 frase-1
+6. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `p` es un puntero a…
+     · arbol nodo-6 frase-1
+7. [Llegar al tipo base] Solo queda el tipo base, `const int`. `p` es un puntero a `const int`.
+     · arbol nodo-5 frase-1 tipo-1
+8. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-6 nodo-1
+9. [Leer `extern`] Lee `extern`: dice que la definición puede estar en otro archivo. No entra en el tipo.
+     · texto arbol simbolo-7 nodo-9 nodo-8
+10. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-8 nodo-10 nodo-8
+11. [Leer `const`] Lee `const` entre los especificadores: califica al tipo base, da igual que esté delante o detrás de él.
+     · texto arbol simbolo-9 nodo-11 nodo-8
+12. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-10 nodo-13 nodo-12 nodo-8
+13. [Leer `q`] Encuentra el nombre que se declara, `q`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-11 nodo-14 nodo-13 frase-2
+14. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `q` es un puntero a…
+     · arbol nodo-13 frase-2
+15. [Llegar al tipo base] Solo queda el tipo base, `const int`. `q` es un puntero a `const int`.
+     · arbol nodo-12 frase-2 tipo-2
+16. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-12 nodo-8
+17. [Leer `extern`] Lee `extern`: dice que la definición puede estar en otro archivo. No entra en el tipo.
+     · texto arbol simbolo-13 nodo-16 nodo-15
+18. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-14 nodo-17 nodo-15
+19. [Leer `*const`] Lee `*const` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-15 simbolo-16 nodo-19 nodo-18 nodo-15
+20. [Leer `r`] Encuentra el nombre que se declara, `r`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-17 nodo-20 nodo-19 frase-3
+21. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*const` que estaba pendiente. Ya se sabe que `r` es un puntero constante a…
+     · arbol nodo-19 frase-3
+22. [Llegar al tipo base] Solo queda el tipo base, `int`. `r` es un puntero constante a `int`.
+     · arbol nodo-18 frase-3 tipo-3
+23. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-18 nodo-15
+
+texto · La declaración = 18 de 18 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `extern` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `const` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `*` = Leído
+    Un signo.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `p` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `extern` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `const` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `*` = Leído
+    Un signo.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `q` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `;` = Leído
+    Un signo.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `extern` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `*` = Leído
+    Un signo.
+    → forma-parte nodo-19: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `const` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-19: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `r` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-20: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `;` = Leído
+    Un signo.
+    → forma-parte nodo-15: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 20 nodos, 20 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `extern const int *p;`
+    Una sentencia completa: `extern const int *p;`.
+    nodo-2 · Especificador (nodo 2) = `extern`
+      Habla de los nombres que se declaran, y no de su tipo.
+    nodo-3 · Calificador (nodo 3) = `const`
+      Califica al tipo base, tanto si va delante como si va detrás de él.
+    nodo-4 · Tipo base (nodo 4) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-5 · Declarador completo (nodo 5) = `*p`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-6 · Puntero (nodo 6) = `*p`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-7 · Nombre (nodo 7) = `p`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+  nodo-8 · Declaración (nodo 8) = `extern int const *q;`
+    Una sentencia completa: `extern int const *q;`.
+    nodo-9 · Especificador (nodo 9) = `extern`
+      Habla de los nombres que se declaran, y no de su tipo.
+    nodo-10 · Tipo base (nodo 10) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-11 · Calificador (nodo 11) = `const`
+      Califica al tipo base, tanto si va delante como si va detrás de él.
+    nodo-12 · Declarador completo (nodo 12) = `*q`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-13 · Puntero (nodo 13) = `*q`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-14 · Nombre (nodo 14) = `q`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+  nodo-15 · Declaración (nodo 15) = `extern int *const r;`
+    Una sentencia completa: `extern int *const r;`.
+    nodo-16 · Especificador (nodo 16) = `extern`
+      Habla de los nombres que se declaran, y no de su tipo.
+    nodo-17 · Tipo base (nodo 17) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-18 · Declarador completo (nodo 18) = `*const r`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-19 · Puntero (nodo 19) = `*const r`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-20 · Nombre (nodo 20) = `r`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+frase-1 · La frase de `p` = `p` es un puntero a `const int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `p` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-6: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = `const int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-5: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `p` = `const int *`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+frase-2 · La frase de `q` = `q` es un puntero a `const int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-2/trozo-1 · Palabras 1 de la frase 2 = `q` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-14: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-2 · Palabras 2 de la frase 2 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-13: Estas palabras son la traducción de ese nodo.
+  frase-2/trozo-3 · Palabras 3 de la frase 2 = `const int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+tipo-2 · El tipo de `q` = `const int *`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-2: La frase dice este mismo tipo con palabras.
+frase-3 · La frase de `r` = `r` es un puntero constante a `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-3/trozo-1 · Palabras 1 de la frase 3 = `r` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-20: Estas palabras son la traducción de ese nodo.
+  frase-3/trozo-2 · Palabras 2 de la frase 3 = un puntero constante a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-19: Estas palabras son la traducción de ese nodo.
+  frase-3/trozo-3 · Palabras 3 de la frase 3 = `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-18: Estas palabras son la traducción de ese nodo.
+tipo-3 · El tipo de `r` = `int *const`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-3: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿Cuál de los tres nombres es de un tipo distinto de los otros dos?
+( ) `p`
+( ) `q`
+(x) `r`
+( ) Ninguno: los tres son iguales
+`p` es `const int *`, `q` es `const int *`, `r` es `int *const`. Entre los especificadores, el `const` califica al `int` y da igual a qué lado esté. Detrás del `*` califica al puntero: ese ya no puede apuntar a otro sitio, pero deja cambiar el `int`.

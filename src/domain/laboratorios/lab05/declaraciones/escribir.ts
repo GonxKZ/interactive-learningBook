@@ -4,7 +4,6 @@ import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { pideParentesis, prohibicionDe, signoDe, textoDeTrozos, trozosDe } from '../comun/escritura.ts';
 import type { CapaElegida, Trozo } from '../comun/escritura.ts';
 import { textoDe } from '../comun/frase.ts';
-import { esVoid } from '../comun/tipos.ts';
 import { cifrasDe } from './analizar.ts';
 import { estudiar, ultimoNombre } from './estudio.ts';
 import { citar, codigo, noProcede } from './modelo.ts';
@@ -130,7 +129,8 @@ function unaCapaPedida(estado: Escribiendo, { capas, base }: Pedido, id: IdPieza
   const numero = Number(/^pedido\/capa-([1-9]\d*)$/u.exec(id)?.[1]);
   const capa = capas[numero - 1];
   if (!esBase && capa === undefined) return null;
-  const hecha = esBase ? terminada(estado) : estado.capas.length >= numero;
+  const puesta = estado.capas[numero - 1];
+  const hecha = capa === undefined ? estado.base === base : puesta !== undefined && mismaCapa(capa, puesta);
   const destino = esBase ? 'codigo/base' : `codigo/capa-${numero}`;
   return {
     id,
@@ -196,6 +196,14 @@ function unTrozo({ capas, nombre }: Escribiendo, trozo: Trozo, id: IdPieza): Pie
 const mismaCapa = (una: CapaElegida, otra: CapaElegida | undefined): boolean =>
   otra !== undefined && signoDe(una) === signoDe(otra);
 
+/** Por qué la mesa no puede escribir la capa siguiente por el lector. */
+function porQueNoSigue(estado: Escribiendo): string {
+  if (terminada(estado)) return 'La declaración ya está completa.';
+  return estado.pedido === null
+    ? 'No hay ninguna frase que seguir: di tú qué capa va después.'
+    : 'Lo que hay escrito ya no es lo que pide la frase. Vuelve atrás y prueba con otra capa.';
+}
+
 function siguiente(estado: Escribiendo) {
   const { pedido, capas } = estado;
   if (pedido === null || terminada(estado)) return null;
@@ -244,6 +252,9 @@ function anadir(estado: Escribiendo, capa: CapaElegida) {
 
 function ponerBase(estado: Escribiendo, base: string) {
   if (terminada(estado)) return noProcede('El tipo base ya está puesto.');
+  if (estudiar(`${CABECERA}extern ${base} *x;`, 'cpp').errores.length > 0) {
+    return noProcede(`${codigo(base)} no es un tipo que esta mesa conozca.`);
+  }
   const nuevo = { ...estado, base };
   const entendido = estudioDelTexto(textoEscrito(nuevo));
   const { errores } = estudiar(`${CABECERA}extern ${textoEscrito(nuevo)}`, 'cpp');
@@ -254,7 +265,6 @@ function ponerBase(estado: Escribiendo, base: string) {
       `${codigo(base)} no puede ir aquí. ${error?.mensaje ?? 'No es un tipo que se conozca.'}`,
     );
   }
-  if (esVoid(tipo)) return noProcede('Una variable de tipo `void` no puede existir.');
   return {
     procede: true,
     estado: nuevo,
@@ -275,11 +285,7 @@ export const escribiendo: Maquina<Escribiendo> = {
       case 'seguir': {
         const suya = siguiente(estado);
         if (suya === null) {
-          return noProcede(
-            terminada(estado)
-              ? 'La declaración ya está completa.'
-              : 'Eso no es lo que pide la frase, o no hay frase que seguir: elige tú la capa que va después.',
-          );
+          return noProcede(porQueNoSigue(estado));
         }
         return suya.tipo === 'anadir' ? anadir(estado, suya.capa) : ponerBase(estado, suya.base);
       }
@@ -290,7 +296,7 @@ export const escribiendo: Maquina<Escribiendo> = {
           if (!hecha.procede) return hecha;
           actual = hecha.estado;
         }
-        if (actual === estado) return noProcede('No hay nada pedido que escribir.');
+        if (actual === estado) return noProcede(porQueNoSigue(estado));
         return {
           procede: true,
           estado: actual,

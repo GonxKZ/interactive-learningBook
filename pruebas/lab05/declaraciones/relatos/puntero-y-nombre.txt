@@ -1,0 +1,122 @@
+De quién es el asterisco
+Deja que el analizador lea `int *p;` paso a paso. Fíjate en el momento en que lee el `*` y en el momento en que lo usa.
+
+── Pegado al nombre
+1. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+2. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-2 nodo-4 nodo-3 nodo-1
+3. [Leer `p`] Encuentra el nombre que se declara, `p`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-3 nodo-5 nodo-4 frase-1
+4. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `p` es un puntero a…
+     · arbol nodo-4 frase-1
+5. [Llegar al tipo base] Solo queda el tipo base, `int`. `p` es un puntero a `int`.
+     · arbol nodo-3 frase-1 tipo-1
+6. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-4 nodo-1
+
+texto · La declaración = 4 de 4 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `*` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `p` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 5 nodos, 5 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `int *p;`
+    Una sentencia completa: `int *p;`.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Declarador completo (nodo 3) = `*p`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-4 · Puntero (nodo 4) = `*p`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-5 · Nombre (nodo 5) = `p`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+frase-1 · La frase de `p` = `p` es un puntero a `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `p` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-5: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-4: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `p` = `int *`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+
+── Pegado al tipo
+1. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+2. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-2 nodo-4 nodo-3 nodo-1
+3. [Leer `p`] Encuentra el nombre que se declara, `p`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-3 nodo-5 nodo-4 frase-1
+4. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `p` es un puntero a…
+     · arbol nodo-4 frase-1
+5. [Llegar al tipo base] Solo queda el tipo base, `int`. `p` es un puntero a `int`.
+     · arbol nodo-3 frase-1 tipo-1
+6. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-4 nodo-1
+
+texto · La declaración = 4 de 4 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `*` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `p` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 5 nodos, 5 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `int* p;`
+    Una sentencia completa: `int* p;`.
+    nodo-2 · Tipo base (nodo 2) = `int`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Declarador completo (nodo 3) = `* p`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-4 · Puntero (nodo 4) = `* p`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-5 · Nombre (nodo 5) = `p`
+          Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+frase-1 · La frase de `p` = `p` es un puntero a `int`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `p` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-5: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-4: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `p` = `int *`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿Cambia algo para el compilador si se escribe `int* p;` y no `int *p;`?
+( ) Sí: con el `*` pegado a `int`, el tipo base es `int*`
+(x) No: el árbol y el tipo son los mismos
+En las dos sale `int *`. El analizador trabaja con símbolos, y los espacios ya no están cuando empieza. Quien escribe `int* p` quiere decir que `p` es un puntero, y acierta, pero el `*` sigue siendo del declarador: se nota en cuanto hay un segundo nombre.

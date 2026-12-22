@@ -1,0 +1,84 @@
+Con paréntesis y sin ellos
+Lee las dos declaraciones del nombre hacia fuera. Solo se diferencian en unos paréntesis.
+
+── Sin paréntesis
+1. [Leer `[3]` (pieza 1)] Lee `[3]`: `a` es un array de 3…
+     · nombre nodo-7 lectura-gramatica lectura-gramatica/1
+2. [Leer `*` (pieza 2)] Lee `*`: `a` es un array de 3 punteros a…
+     · nodo-7 nodo-5 lectura-gramatica lectura-gramatica/2
+3. [Leer el tipo base, `int`] Llega al tipo base, `int`. `a` es un array de 3 punteros a `int`.
+     · nodo-5 base lectura-gramatica tipo lectura-gramatica/3
+
+declaracion · La declaración = `extern int *a[3];`
+  Se lee desde `a` hacia fuera. Van 3 piezas de 3.
+  nombre · El nombre, `a` = Punto de partida
+    La lectura empieza siempre aquí.
+    → precede nodo-7: Es la pieza pegada al nombre.
+  nodo-7 · Array `[3]` (pieza 1) = Leída en el puesto 1
+    Va a la derecha del nombre. Dentro de su paréntesis se lee antes que cualquier `*`.
+    → precede nodo-5: Está más cerca del nombre, así que se lee antes.
+  nodo-5 · Puntero `*` (pieza 2) = Leída en el puesto 2
+    Va a la izquierda del nombre. Espera a que se acabe lo que hay a la derecha.
+    → precede base: Está más cerca del nombre, así que se lee antes.
+  base · Tipo base `int` (pieza 3) = Leída en el puesto 3
+    Lo que hay al final de la cadena. Se lee cuando ya no queda ninguna capa.
+lectura-gramatica · Del nombre hacia fuera = `a` es un array de 3 punteros a `int`.
+  Dentro de cada paréntesis, primero lo que hay a la derecha del nombre y después lo que hay a la izquierda. Es lo que hace el compilador.
+  lectura-gramatica/1 · Del nombre hacia fuera, pieza 1 = un array de 3
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-gramatica/2 · Del nombre hacia fuera, pieza 2 = punteros a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-gramatica/3 · Del nombre hacia fuera, pieza 3 = `int`
+    Dice lo mismo que entiende el compilador.
+    → dice base: Estas palabras salen de esa pieza.
+tipo · El tipo de `a` = `int *[3]`
+  El tipo que ve el compilador cuando ha aplicado todas las capas sobre la base.
+  # `sizeof`: 24 bytes (abi; En x86-64 con Linux)
+  → transforma lectura-gramatica: La frase dice este mismo tipo con palabras.
+
+── Con paréntesis
+1. [Leer `*` (pieza 1)] Lee `*`: `a` es un puntero a…
+     · nombre nodo-6 lectura-gramatica lectura-gramatica/1
+2. [Leer `[3]` (pieza 2)] Lee `[3]`: `a` es un puntero a un array de 3…
+     · nodo-6 nodo-8 lectura-gramatica lectura-gramatica/2
+3. [Leer el tipo base, `int`] Llega al tipo base, `int`. `a` es un puntero a un array de 3 `int`.
+     · nodo-8 base lectura-gramatica tipo lectura-gramatica/3
+
+declaracion · La declaración = `extern int (*a)[3];`
+  Se lee desde `a` hacia fuera. Van 3 piezas de 3.
+  nombre · El nombre, `a` = Punto de partida
+    La lectura empieza siempre aquí.
+    → precede nodo-6: Es la pieza pegada al nombre.
+  nodo-6 · Puntero `*` (pieza 1) = Leída en el puesto 1
+    Va a la izquierda del nombre. Espera a que se acabe lo que hay a la derecha.
+    → precede nodo-8: Está más cerca del nombre, así que se lee antes.
+  nodo-8 · Array `[3]` (pieza 2) = Leída en el puesto 2
+    Va a la derecha del nombre. Dentro de su paréntesis se lee antes que cualquier `*`.
+    → precede base: Está más cerca del nombre, así que se lee antes.
+  base · Tipo base `int` (pieza 3) = Leída en el puesto 3
+    Lo que hay al final de la cadena. Se lee cuando ya no queda ninguna capa.
+lectura-gramatica · Del nombre hacia fuera = `a` es un puntero a un array de 3 `int`.
+  Dentro de cada paréntesis, primero lo que hay a la derecha del nombre y después lo que hay a la izquierda. Es lo que hace el compilador.
+  lectura-gramatica/1 · Del nombre hacia fuera, pieza 1 = un puntero a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-6: Estas palabras salen de esa pieza.
+  lectura-gramatica/2 · Del nombre hacia fuera, pieza 2 = un array de 3
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-8: Estas palabras salen de esa pieza.
+  lectura-gramatica/3 · Del nombre hacia fuera, pieza 3 = `int`
+    Dice lo mismo que entiende el compilador.
+    → dice base: Estas palabras salen de esa pieza.
+tipo · El tipo de `a` = `int (*)[3]`
+  El tipo que ve el compilador cuando ha aplicado todas las capas sobre la base.
+  # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+  → transforma lectura-gramatica: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿Cuántos bytes ocupa `a` en `int *a[3]` y cuántos en `int (*a)[3]`, en x86-64?
+( ) 24 y 24
+(x) 24 y 8
+( ) 12 y 8
+( ) 8 y 24
+Sin paréntesis, `a` es un array de 3 punteros a `int`: 24 bytes. Con ellos, `a` es un puntero a un array de 3 `int`: 8 bytes, los de una dirección. Los corchetes se pegan al nombre antes que el `*`, y los paréntesis están para que el `*` llegue primero.

@@ -1,0 +1,302 @@
+Dos `T&&` que no significan lo mismo
+La función recibe `T&& x` en los dos programas. Cambia de sitio la palabra `template` y lee la frase que sale.
+
+── La función es la plantilla
+1. [Leer `struct Caja {`] Lee `struct Caja {`: dentro de las llaves vienen los miembros de la clase.
+     · texto arbol simbolo-1 simbolo-2 simbolo-3 nodo-2 nodo-1
+2. [Leer `template <`] Lee `template <`: lo que se declare dependerá de los parámetros que vienen ahora.
+     · texto arbol simbolo-4 simbolo-5 nodo-3 nodo-2
+3. [Leer `class T`] Lee `class T`, un parámetro de la plantilla. Desde aquí ese nombre se conoce.
+     · texto arbol simbolo-6 simbolo-7 nodo-4 nodo-3
+4. [Leer `>`] Lee `>` y cierra los parámetros de la plantilla.
+     · texto simbolo-8
+5. [Leer `void`] Lee `void`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-9 nodo-6 nodo-5 nodo-3
+6. [Leer `meter`] Encuentra el nombre que se declara, `meter`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-10 nodo-8 nodo-7 nodo-5 frase-1
+7. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `meter` es una función miembro que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-11 nodo-9 nodo-7 nodo-8 frase-1
+8. [Leer `T`] Lee `T`, el parámetro de la plantilla, que hace de tipo base.
+     · texto arbol simbolo-12 nodo-11 nodo-10 nodo-9
+9. [Leer `&&`] Lee `&&` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-13 nodo-12 nodo-10
+10. [Leer `x`] Encuentra el nombre del parámetro, `x`. Es para quien escribe la función: no entra en el tipo.
+     · texto arbol simbolo-14 nodo-13 nodo-12
+11. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `&&` que estaba pendiente. Ya se sabe que `meter` es una función miembro que recibe una referencia de reenvío (`&&`) a…
+     · arbol nodo-12 frase-1
+12. [Cerrar lo que está completo] El parámetro `T&& x` es una referencia de reenvío (`&&`) a `T`.
+     · arbol nodo-10 frase-1
+13. [Leer `)`] Lee `)`: la lista de parámetros está completa.
+     · texto arbol simbolo-15 nodo-9
+14. [Llegar al tipo base] Solo queda el tipo base, `void`. `meter` es una función miembro que recibe una referencia de reenvío (`&&`) a `T` y no devuelve nada.
+     · arbol nodo-7 frase-1 tipo-1
+15. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-16 nodo-5 nodo-3
+16. [Leer `}`] Lee `}`: la clase está completa, y desde aquí se pueden declarar objetos suyos.
+     · texto arbol simbolo-17 nodo-2
+17. [Cerrar lo que está completo] Con la clase `Caja` definida, ese nombre ya es un tipo.
+18. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-18 nodo-1
+
+texto · La declaración = 18 de 18 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `struct` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `Caja` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `{` = Leído
+    Un signo.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `template` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `<` = Leído
+    Un signo.
+    → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `class` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `>` = Leído
+    Un signo.
+    → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `void` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `meter` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `(` = Leído
+    Un signo.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `&&` = Leído
+    Un signo.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `x` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `)` = Leído
+    Un signo.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `;` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `}` = Leído
+    Un signo.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 13 nodos, 13 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `struct Caja { template <class T> void meter(T&& x); };`
+    Una sentencia completa: `struct Caja { template <class T> void meter(T&& x); };`.
+    nodo-2 · Tipo base (nodo 2) = `struct Caja { template <class T> void meter(T&& x); }`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+      nodo-3 · Plantilla (nodo 3) = `template <class T> void meter(T&& x);`
+        Una sentencia completa: `template <class T> void meter(T&& x);`.
+        nodo-4 · Parámetro de plantilla (nodo 4) = `class T`
+          Un tipo o un valor que se decidirá al usar la plantilla.
+        nodo-5 · Declaración (nodo 5) = `void meter(T&& x);`
+          Una sentencia completa: `void meter(T&& x);`.
+          nodo-6 · Tipo base (nodo 6) = `void`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-7 · Declarador completo (nodo 7) = `meter(T&& x)`
+            Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+            nodo-9 · Función (nodo 9) = `meter(T&& x)`
+              Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+              nodo-8 · Nombre (nodo 8) = `meter`
+                Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+              nodo-10 · Parámetro (nodo 10) = `T&& x`
+                Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+                nodo-11 · Tipo base (nodo 11) = `T`
+                  El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+                nodo-12 · Referencia (nodo 12) = `&& x`
+                  Un `&` o un `&&`. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+                  nodo-13 · Nombre (nodo 13) = `x`
+                    Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+frase-1 · La frase de `meter` = `meter` es una función miembro que recibe una referencia de reenvío (`&&`) a `T` y no devuelve nada.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `meter` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = una función miembro que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-4 · Palabras 4 de la frase 1 = una referencia de reenvío (`&&`) a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-5 · Palabras 5 de la frase 1 = `T`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-10: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-6 · Palabras 6 de la frase 1 = y no devuelve nada
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `meter` = `void (T &&)`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+
+── La clase es la plantilla
+1. [Leer `template <`] Lee `template <`: lo que se declare dependerá de los parámetros que vienen ahora.
+     · texto arbol simbolo-1 simbolo-2 nodo-1
+2. [Leer `class T`] Lee `class T`, un parámetro de la plantilla. Desde aquí ese nombre se conoce.
+     · texto arbol simbolo-3 simbolo-4 nodo-2 nodo-1
+3. [Leer `>`] Lee `>` y cierra los parámetros de la plantilla.
+     · texto simbolo-5
+4. [Leer `struct Caja {`] Lee `struct Caja {`: dentro de las llaves vienen los miembros de la clase.
+     · texto arbol simbolo-6 simbolo-7 simbolo-8 nodo-4 nodo-3 nodo-1
+5. [Leer `void`] Lee `void`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-9 nodo-6 nodo-5 nodo-4
+6. [Leer `meter`] Encuentra el nombre que se declara, `meter`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-10 nodo-8 nodo-7 nodo-5 frase-1
+7. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `meter` es una función miembro que recibe… Ahora vienen sus parámetros.
+     · texto arbol simbolo-11 nodo-9 nodo-7 nodo-8 frase-1
+8. [Leer `T`] Lee `T`, el parámetro de la plantilla, que hace de tipo base.
+     · texto arbol simbolo-12 nodo-11 nodo-10 nodo-9
+9. [Leer `&&`] Lee `&&` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-13 nodo-12 nodo-10
+10. [Leer `x`] Encuentra el nombre del parámetro, `x`. Es para quien escribe la función: no entra en el tipo.
+     · texto arbol simbolo-14 nodo-13 nodo-12
+11. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `&&` que estaba pendiente. Ya se sabe que `meter` es una función miembro que recibe una referencia a rvalue (`&&`) a…
+     · arbol nodo-12 frase-1
+12. [Cerrar lo que está completo] El parámetro `T&& x` es una referencia a rvalue (`&&`) a `T`.
+     · arbol nodo-10 frase-1
+13. [Leer `)`] Lee `)`: la lista de parámetros está completa.
+     · texto arbol simbolo-15 nodo-9
+14. [Llegar al tipo base] Solo queda el tipo base, `void`. `meter` es una función miembro que recibe una referencia a rvalue (`&&`) a `T` y no devuelve nada.
+     · arbol nodo-7 frase-1 tipo-1
+15. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-16 nodo-5
+16. [Leer `}`] Lee `}`: la clase está completa, y desde aquí se pueden declarar objetos suyos.
+     · texto arbol simbolo-17 nodo-4
+17. [Cerrar lo que está completo] Con la clase `Caja` definida, ese nombre ya es un tipo.
+18. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-18 nodo-3 nodo-1
+
+texto · La declaración = 18 de 18 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `template` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `<` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `class` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `>` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `struct` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `Caja` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `{` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `void` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `meter` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `(` = Leído
+    Un signo.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `T` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `&&` = Leído
+    Un signo.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `x` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-13: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `)` = Leído
+    Un signo.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `;` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `}` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `;` = Leído
+    Un signo.
+    → forma-parte nodo-3: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 13 nodos, 13 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Plantilla (nodo 1) = `template <class T> struct Caja { void meter(T&& x); };`
+    Una sentencia completa: `template <class T> struct Caja { void meter(T&& x); };`.
+    nodo-2 · Parámetro de plantilla (nodo 2) = `class T`
+      Un tipo o un valor que se decidirá al usar la plantilla.
+    nodo-3 · Declaración (nodo 3) = `struct Caja { void meter(T&& x); };`
+      Una sentencia completa: `struct Caja { void meter(T&& x); };`.
+      nodo-4 · Tipo base (nodo 4) = `struct Caja { void meter(T&& x); }`
+        El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+        nodo-5 · Declaración (nodo 5) = `void meter(T&& x);`
+          Una sentencia completa: `void meter(T&& x);`.
+          nodo-6 · Tipo base (nodo 6) = `void`
+            El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+          nodo-7 · Declarador completo (nodo 7) = `meter(T&& x)`
+            Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+            nodo-9 · Función (nodo 9) = `meter(T&& x)`
+              Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+              nodo-8 · Nombre (nodo 8) = `meter`
+                Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+              nodo-10 · Parámetro (nodo 10) = `T&& x`
+                Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+                nodo-11 · Tipo base (nodo 11) = `T`
+                  El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+                nodo-12 · Referencia (nodo 12) = `&& x`
+                  Un `&` o un `&&`. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+                  nodo-13 · Nombre (nodo 13) = `x`
+                    Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+frase-1 · La frase de `meter` = `meter` es una función miembro que recibe una referencia a rvalue (`&&`) a `T` y no devuelve nada.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `meter` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = una función miembro que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = recibe
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-4 · Palabras 4 de la frase 1 = una referencia a rvalue (`&&`) a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-5 · Palabras 5 de la frase 1 = `T`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-10: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-6 · Palabras 6 de la frase 1 = y no devuelve nada
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-7: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `meter` = `void (T &&)`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿En cuál de los dos programas acepta `meter` tanto un lvalue como un rvalue?
+(x) Solo cuando la función es la plantilla
+( ) Solo cuando la clase es la plantilla
+( ) En los dos
+( ) En ninguno
+En la primera, `meter` es una función miembro que recibe una referencia de reenvío (`&&`) a `T` y no devuelve nada. En la segunda, `meter` es una función miembro que recibe una referencia a rvalue (`&&`) a `T` y no devuelve nada. Una referencia de reenvío necesita que `T` se deduzca en esa misma llamada (`[temp.deduct.call]` ¶3). Cuando la plantilla es la clase, `T` ya está decidido al crear la `Caja`, y `T&&` solo admite un rvalue.

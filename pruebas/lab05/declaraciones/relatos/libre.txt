@@ -1,0 +1,188 @@
+Cualquier declaración
+Escribe la que quieras, en C o en C++, y elige qué hacer con ella: verla analizar, leerla tú, desmontarla o probar en qué objetos se puede escribir.
+
+── La historia
+1. [Leer `char`] Lee `char`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-1 nodo-2 nodo-1
+2. [Leer `*const`] Lee `*const` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-2 simbolo-3 nodo-4 nodo-3 nodo-1
+3. [Leer `(`] Lee `(` cuando esperaba el nombre: este paréntesis agrupa. Lo de dentro se aplicará antes que lo de fuera.
+     · texto arbol simbolo-4 nodo-5 nodo-4
+4. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-5 nodo-6 nodo-5
+5. [Leer `(`] Lee `(` cuando esperaba el nombre: este paréntesis agrupa. Lo de dentro se aplicará antes que lo de fuera.
+     · texto arbol simbolo-6 nodo-7 nodo-6
+6. [Leer `*`] Lee `*` y lo deja pendiente. Aún no sabe qué hay a la derecha del nombre, y eso va antes.
+     · texto arbol simbolo-7 nodo-8 nodo-7
+7. [Leer `tabla`] Encuentra el nombre que se declara, `tabla`. Desde aquí se lee hacia fuera.
+     · texto arbol simbolo-8 nodo-9 nodo-8 frase-1
+8. [Leer `[4]`] Lee `[4]` pegado a lo que ya tenía y lo aplica en el acto. Ya se sabe que `tabla` es un array de 4…
+     · texto arbol simbolo-9 simbolo-10 simbolo-11 nodo-11 nodo-10 nodo-8 nodo-9 frase-1
+9. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `tabla` es un array de 4 punteros a…
+     · arbol nodo-8 frase-1
+10. [Leer `)`] Lee `)`: lo de dentro del paréntesis ya está leído, y ahora toca lo de fuera.
+     · texto arbol simbolo-12 nodo-7
+11. [Leer `(`] Hay un `(` detrás de lo que ya tenía, así que es una función. Ya se sabe que `tabla` es un array de 4 punteros a funciones que reciben… Ahora vienen sus parámetros.
+     · texto arbol simbolo-13 nodo-12 nodo-6 nodo-7 frase-1
+12. [Leer `int`] Lee `int`. Es parte del tipo base, que se queda esperando: se aplica el último.
+     · texto arbol simbolo-14 nodo-14 nodo-13 nodo-12
+13. [Pasar por el hueco del nombre] El parámetro no lleva nombre. Se lee igual, empezando por el hueco donde iría.
+     · arbol nodo-15 nodo-13
+14. [Cerrar lo que está completo] El parámetro `int` es un `int`.
+     · arbol nodo-13 frase-1
+15. [Leer `)`] Lee `)`: la lista de parámetros está completa. Ya se sabe que `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven…
+     · texto arbol simbolo-15 nodo-12 frase-1
+16. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*` que estaba pendiente. Ya se sabe que `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven un puntero a…
+     · arbol nodo-6 frase-1
+17. [Leer `)`] Lee `)`: lo de dentro del paréntesis ya está leído, y ahora toca lo de fuera.
+     · texto arbol simbolo-16 nodo-5
+18. [Leer `[8]`] Lee `[8]` pegado a lo que ya tenía y lo aplica en el acto. Ya se sabe que `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven un puntero a un array de 8…
+     · texto arbol simbolo-17 simbolo-18 simbolo-19 nodo-17 nodo-16 nodo-4 nodo-5 frase-1
+19. [Aplicar lo que estaba pendiente] A la derecha ya no hay nada que vaya antes, así que aplica el `*const` que estaba pendiente. Ya se sabe que `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven un puntero a un array de 8 punteros constantes a…
+     · arbol nodo-4 frase-1
+20. [Llegar al tipo base] Solo queda el tipo base, `char`. `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven un puntero a un array de 8 punteros constantes a `char`.
+     · arbol nodo-3 frase-1 tipo-1
+21. [Leer `;`] Lee `;` y da la sentencia por terminada.
+     · texto arbol simbolo-20 nodo-1
+
+texto · La declaración = 20 de 20 símbolos leídos
+  El texto ya partido en símbolos: palabras, nombres, números y signos. El analizador los toma de izquierda a derecha y nunca vuelve atrás.
+  → alimenta arbol: Cada símbolo leído pasa a ser parte de un nodo.
+  simbolo-1 · Símbolo 1: `char` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-2: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-2 · Símbolo 2: `*` = Leído
+    Un signo.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-3 · Símbolo 3: `const` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-4: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-4 · Símbolo 4: `(` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-5 · Símbolo 5: `*` = Leído
+    Un signo.
+    → forma-parte nodo-6: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-6 · Símbolo 6: `(` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-7 · Símbolo 7: `*` = Leído
+    Un signo.
+    → forma-parte nodo-8: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-8 · Símbolo 8: `tabla` = Leído
+    Un nombre que ha elegido quien escribe el programa.
+    → forma-parte nodo-9: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-9 · Símbolo 9: `[` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-10 · Símbolo 10: `4` = Leído
+    Un número.
+    → forma-parte nodo-11: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-11 · Símbolo 11: `]` = Leído
+    Un signo.
+    → forma-parte nodo-10: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-12 · Símbolo 12: `)` = Leído
+    Un signo.
+    → forma-parte nodo-7: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-13 · Símbolo 13: `(` = Leído
+    Un signo.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-14 · Símbolo 14: `int` = Leído
+    Una palabra reservada del lenguaje.
+    → forma-parte nodo-14: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-15 · Símbolo 15: `)` = Leído
+    Un signo.
+    → forma-parte nodo-12: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-16 · Símbolo 16: `)` = Leído
+    Un signo.
+    → forma-parte nodo-5: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-17 · Símbolo 17: `[` = Leído
+    Un signo.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-18 · Símbolo 18: `8` = Leído
+    Un número.
+    → forma-parte nodo-17: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-19 · Símbolo 19: `]` = Leído
+    Un signo.
+    → forma-parte nodo-16: El nodo que estaba abierto cuando se leyó se queda con él.
+  simbolo-20 · Símbolo 20: `;` = Leído
+    Un signo.
+    → forma-parte nodo-1: El nodo que estaba abierto cuando se leyó se queda con él.
+arbol · El árbol = 17 nodos, 17 terminados
+  Lo que el analizador ha entendido hasta ahora. Cada regla de la gramática es una función que se llama a sí misma, y cada llamada deja un nodo.
+  nodo-1 · Declaración (nodo 1) = `char *const (*(*tabla[4])(int))[8];`
+    Una sentencia completa: `char *const (*(*tabla[4])(int))[8];`.
+    nodo-2 · Tipo base (nodo 2) = `char`
+      El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+    nodo-3 · Declarador completo (nodo 3) = `*const (*(*tabla[4])(int))[8]`
+      Un nombre con todas sus capas y, si lo tiene, su valor inicial.
+      nodo-4 · Puntero (nodo 4) = `*const (*(*tabla[4])(int))[8]`
+        Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+        nodo-16 · Array (nodo 16) = `(*(*tabla[4])(int))[8]`
+          Unos corchetes. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+          nodo-5 · Grupo (nodo 5) = `(*(*tabla[4])(int))`
+            Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+            nodo-6 · Puntero (nodo 6) = `*(*tabla[4])(int)`
+              Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+              nodo-12 · Función (nodo 12) = `(*tabla[4])(int)`
+                Unos paréntesis con parámetros. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+                nodo-7 · Grupo (nodo 7) = `(*tabla[4])`
+                  Unos paréntesis que solo agrupan: hacen que lo de dentro llegue al nombre antes que lo de fuera.
+                  nodo-8 · Puntero (nodo 8) = `*tabla[4]`
+                    Un `*` con sus calificadores. Envuelve a lo que tiene a su derecha y se aplica después que ello.
+                    nodo-10 · Array (nodo 10) = `tabla[4]`
+                      Unos corchetes. Se pegan a lo que tienen a su izquierda antes que cualquier `*`.
+                      nodo-9 · Nombre (nodo 9) = `tabla`
+                        Lo que se declara. Todo lo demás se lee a partir de él, hacia fuera.
+                      nodo-11 · Expresión (nodo 11) = `4`
+                        Un valor: el tamaño de un array, un valor inicial o una cuenta.
+                nodo-13 · Parámetro (nodo 13) = `int`
+                  Una declaración pequeña dentro de otra, con su tipo base, su declarador y a veces su nombre.
+                  nodo-14 · Tipo base (nodo 14) = `int`
+                    El tipo en el que acaba la lectura. Vale para todos los nombres de la declaración.
+                  nodo-15 · Hueco (nodo 15) = Vacío
+                    El sitio del nombre en un tipo que no tiene nombre.
+          nodo-17 · Expresión (nodo 17) = `8`
+            Un valor: el tamaño de un array, un valor inicial o una cuenta.
+frase-1 · La frase de `tabla` = `tabla` es un array de 4 punteros a funciones que reciben un `int` y devuelven un puntero a un array de 8 punteros constantes a `char`.
+  Lo que dice la declaración, en español. Se escribe del nombre hacia fuera, en el mismo orden en que el analizador cierra los nodos.
+  frase-1/trozo-1 · Palabras 1 de la frase 1 = `tabla` es
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-9: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-2 · Palabras 2 de la frase 1 = un array de 4
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-10: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-3 · Palabras 3 de la frase 1 = punteros a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-8: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-4 · Palabras 4 de la frase 1 = funciones que
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-5 · Palabras 5 de la frase 1 = reciben
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-6 · Palabras 6 de la frase 1 = un `int`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-13: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-7 · Palabras 7 de la frase 1 = y devuelven
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-12: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-8 · Palabras 8 de la frase 1 = un puntero a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-6: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-9 · Palabras 9 de la frase 1 = un array de 8
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-16: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-10 · Palabras 10 de la frase 1 = punteros constantes a
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-4: Estas palabras son la traducción de ese nodo.
+  frase-1/trozo-11 · Palabras 11 de la frase 1 = `char`
+    Unas palabras de la frase y el nodo del que salen.
+    → dice nodo-3: Estas palabras son la traducción de ese nodo.
+tipo-1 · El tipo de `tabla` = `char *const (*(*[4])(int))[8]`
+  El tipo sin el nombre y con los alias deshechos. Es lo que el compilador compara cuando pregunta si dos cosas son del mismo tipo.
+  # `sizeof`: 32 bytes (abi; En x86-64 con Linux)
+  → transforma frase-1: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+Sin pregunta.

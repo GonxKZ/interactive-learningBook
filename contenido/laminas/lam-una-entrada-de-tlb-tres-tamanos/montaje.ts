@@ -20,6 +20,13 @@ const escrito = (texto: string, cuerpo: number, z = 0): readonly Impreso[] => [
   { texto, en: [0, z], cuerpo, letra: 'codigo' },
 ];
 
+/**
+ * Lo que va cogido por un hilo se levanta a la vez y lo mismo: las entradas, los hilos y los marcos. Las hojas se
+ * quedan a medio camino y los tableros, abajo.
+ */
+const ENLAZADO = { aparte: [0, 2.6, 0], turno: 0.5 } satisfies Pick<Solido, 'aparte' | 'turno'>;
+const HOJA = { aparte: [0, 1, 0], turno: 0.5 } satisfies Pick<Solido, 'aparte' | 'turno'>;
+
 const BIT = 0.6;
 const BITS = 48;
 const TIRA: V3 = [0, 0, 15];
@@ -111,10 +118,9 @@ const enTabla = (x: number, y: number, entrada: number): V3 => [
   Z_TABLAS + (Math.floor(entrada / COLUMNAS) - (FILAS - 1) / 2) * PASO_Z,
 ];
 
-function tabla({ id, pieza, x, entrada, cubre }: Tabla, orden: number, enLaMesa: boolean): readonly Solido[] {
+/** Una tabla guardada no se levanta: lo que no se lee se queda dentro del tablero. */
+function tabla({ id, pieza, x, entrada, cubre }: Tabla, enLaMesa: boolean): readonly Solido[] {
   const y = enLaMesa ? MESA : GUARDADA;
-  const turno = 0.2 + orden * 0.08;
-  const aparte: V3 = [0, 1.5, 0];
   return [
     {
       id: `${id}-hoja`,
@@ -124,7 +130,7 @@ function tabla({ id, pieza, x, entrada, cubre }: Tabla, orden: number, enLaMesa:
       mide: [8.2, 0.12, 9.8],
       material: 'papel',
       tono: enLaMesa ? 0.2 : -0.3,
-      turno,
+      ...(enLaMesa ? HOJA : {}),
       impresos: escrito(cubre, 0.7, 4.5),
     },
     {
@@ -140,8 +146,7 @@ function tabla({ id, pieza, x, entrada, cubre }: Tabla, orden: number, enLaMesa:
         paso: [PASO_X, 0, PASO_Z],
         menos: [entrada % COLUMNAS, 0, Math.floor(entrada / COLUMNAS)],
       },
-      aparte,
-      turno: turno + 0.04,
+      ...(enLaMesa ? ENLAZADO : {}),
     },
     {
       id: `${id}-elegida`,
@@ -151,16 +156,12 @@ function tabla({ id, pieza, x, entrada, cubre }: Tabla, orden: number, enLaMesa:
       mide: [ENTRADA[0], 0.35, ENTRADA[2]],
       material: 'papel',
       luz: enLaMesa ? 1 : 0,
-      aparte: [0, 2.6, 0],
-      turno: turno + 0.06,
+      ...(enLaMesa ? ENLAZADO : {}),
     },
   ];
 }
 
-const POR_TABLA = TABLAS.map((una, orden) => ({
-  puesta: tabla(una, orden, true),
-  guardada: tabla(una, orden, false),
-}));
+const POR_TABLA = TABLAS.map((una) => ({ puesta: tabla(una, true), guardada: tabla(una, false) }));
 
 const TABLERO: Solido = {
   id: 'tablero',
@@ -204,8 +205,7 @@ const entradaAmpliada = ({ pagina }: Estado): readonly Solido[] => {
       material: 'papel',
       tono: 0.3 - orden * 0.15,
       luz: id === 'bit-ps' && pagina === '2m' ? 1 : 0,
-      aparte: [x * 0.3, 1, 0],
-      turno: 0.6 + orden * 0.02,
+      ...(seLee ? { aparte: [x * 0.3, 1, 0] satisfies V3, turno: 0.6 + orden * 0.02 } : {}),
       impresos: seLee
         ? escrito(
             id === 'bit-ps' ? `PS ${pagina === '2m' ? '1' : '0'}` : rotulo,
@@ -271,8 +271,7 @@ const MEMORIA: readonly Solido[] = [
     mide: [0.3, 0.3, 0.3],
     material: 'silicio',
     tono: 0.4,
-    aparte: [0, 2, 0],
-    turno: 0.85,
+    ...ENLAZADO,
   },
   {
     id: 'marcos-2m',
@@ -283,8 +282,7 @@ const MEMORIA: readonly Solido[] = [
     material: 'silicio',
     tono: 0.4,
     copias: { cuantas: [16, 1, 32], paso: [0.2, 0, 0.2] },
-    aparte: [0, 2, 0],
-    turno: 0.88,
+    ...ENLAZADO,
   },
   {
     id: 'marcos-1g',
@@ -295,8 +293,7 @@ const MEMORIA: readonly Solido[] = [
     material: 'silicio',
     tono: 0.4,
     copias: { cuantas: [512, 1, 512], paso: [0.022, 0, 0.022] },
-    aparte: [0, 2, 0],
-    turno: 0.91,
+    ...ENLAZADO,
   },
 ];
 
@@ -314,11 +311,11 @@ function alMarco({ pagina }: Estado): Solido {
     arco: 3,
     material: 'dato',
     luz: 1,
-    turno: 0.95,
+    ...ENLAZADO,
   };
 }
 
-/** De cada tabla que se lee a la siguiente. */
+/** De la entrada elegida de cada tabla a la primera de la siguiente, que es la dirección que guarda. */
 const entreTablas = ({ pagina }: Estado): readonly Solido[] =>
   TABLAS.slice(1, LEIDAS[pagina]).flatMap((hacia, orden) => {
     const desde = TABLAS[orden];
@@ -329,19 +326,19 @@ const entreTablas = ({ pagina }: Estado): readonly Solido[] =>
         pieza: desde.pieza,
         forma: 'hilo' as const,
         en: enTabla(desde.x, MESA + 0.47, desde.entrada),
-        hasta: [hacia.x - 4, MESA + 0.12, Z_TABLAS - 4] satisfies V3,
+        hasta: enTabla(hacia.x, MESA + 0.12 + ENTRADA[1], 0),
         radio: 0.06,
         arco: 1.4,
         material: 'papel' as const,
         tono: -0.5,
-        turno: 0.5,
+        ...ENLAZADO,
       },
     ];
   });
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 0.01,
-  pose: { mira: [-0.5, 1, 4.5], distancia: 73, grados: -14, altura: 48 },
+  pose: { mira: [-0.5, 2, 3.5], distancia: 75, grados: -14, altura: 48 },
   solidos: [
     CARTON,
     ...indices(estado),

@@ -44,8 +44,12 @@ const salidaDelPrograma = z.object({
   perdidas: z.number(),
 });
 
-/** Los que hay que empezar juntos en cada vuelta, porque cada hilo hace un papel distinto. */
-const aLaPar = ({ hilos }: Algoritmo): boolean => !hilos.flat().some(({ tipo }) => tipo === 'dentro');
+/**
+ * Los que hay que empezar juntos en cada vuelta: aquellos en los que cada hilo hace un papel distinto, y los
+ * que dejan entrar a dos. Si en estos cada hilo va a su aire, casi nunca coinciden y no se ve.
+ */
+const aLaPar = (algoritmo: Algoritmo): boolean =>
+  !algoritmo.hilos.flat().some(({ tipo }) => tipo === 'dentro') || !promesaDe(algoritmo, 'x86').exclusion;
 
 const carpeta = mkdtempSync(join(tmpdir(), 'cerrojos-'));
 try {

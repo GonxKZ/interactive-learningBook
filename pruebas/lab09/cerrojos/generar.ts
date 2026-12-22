@@ -118,19 +118,23 @@ ${cuerpos.join('\n')}
 
 static atomic<int> listos{0};
 static atomic<long> vuelta{0};
-static void encontrarse(long cual) {
+static void encontrarse(long cual, long yo) {
   if (listos.fetch_add(1) + 1 == ${hilos.length}) {
     ${poner.join(' ')}
     listos.store(0);
     vuelta.store(cual + 1);
   } else {
-    while (vuelta.load() <= cual) this_thread::yield();
+    // Cede el procesador solo si la espera se alarga: quien lo cede tarde en volver sale tarde.
+    for (int i = 0; vuelta.load() <= cual; ++i)
+      if (i > 2000) this_thread::yield();
   }
+  // Un retraso corto, distinto en cada vuelta y para cada hilo, recorre todos los desfases.
+  for (long i = (cual * (2 * yo + 1)) % 61; i > 0; --i) asm volatile("");
 }
 
-template <void (*cuerpo)()> static void repetir() {
+template <void (*cuerpo)(), long yo> static void repetir() {
   for (long i = 0; i < VUELTAS; ++i) {
-    ${aLaPar ? 'encontrarse(i);' : ''}
+    ${aLaPar ? 'encontrarse(i, yo);' : ''}
     cuerpo();
     if (${aLaPar ? 'true' : 'false'}) entradas.fetch_add(1, memory_order_relaxed);
   }
@@ -140,7 +144,7 @@ int main(int, char** argumentos) {
   VUELTAS = atol(argumentos[1]);
   ${poner.join(' ')}
   vector<thread> todos;
-${hilos.map((_, orden) => `  todos.emplace_back(repetir<hilo${orden + 1}>);`).join('\n')}
+${hilos.map((_, orden) => `  todos.emplace_back(repetir<hilo${orden + 1}, ${orden + 1}>);`).join('\n')}
   // Si en cinco segundos no avanza nadie, se han quedado esperando para siempre.
   thread guardia([] {
     long antes = -1;

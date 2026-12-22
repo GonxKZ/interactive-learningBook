@@ -2,9 +2,12 @@
  * Lo que solo se ve al construir el sitio de verdad. Cada caso es un libro de uno o dos capítulos.
  * Ver docs/adr/0010-estrategia-de-pruebas.md
  */
-import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
-import { construir } from './construir.ts';
+import { existsSync } from 'node:fs';
+import { readFile, readdir } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { TURNO, construir } from './construir.ts';
+import { conTurno } from './turno.ts';
 
 const GUIA = new URL('../../docs/guias/componentes/README.md', import.meta.url);
 const COMPONENTES = new URL('../../src/ui/composicion/componentes.ts', import.meta.url);
@@ -94,6 +97,28 @@ describe('dos construcciones a la vez', () => {
     expect(await con.leer('libro/pilas/index.html')).toContain('Una pila.');
     expect(await con.leer('libro/colas/index.html')).toContain('Una cola.');
     await expect(sin.leer('libro/pilas/index.html')).rejects.toThrow(/ENOENT/u);
+    // Son dos construcciones, una detrás de otra: el doble de tiempo que las demás pruebas.
+  }, 240_000);
+
+  it('la segunda no empieza hasta que acaba la que tiene el turno', async () => {
+    const lugar = dirname(TURNO);
+    // Quien espera deja preparada su carpeta al lado de la del turno.
+    const esperando = async () =>
+      (await readdir(lugar)).filter((nombre) => nombre.startsWith(`${basename(TURNO)}-`)).length;
+
+    const { segunda } = await conTurno(TURNO, async () => {
+      const antes = await esperando();
+      const pedida = construir('espera', { 'v1/pilas.mdx': 'Una pila.' });
+      await vi.waitFor(async () => expect(await esperando()).toBe(antes + 1), {
+        timeout: 30_000,
+        interval: 50,
+      });
+      expect(existsSync(join(lugar, 'construccion', 'espera', 'dist'))).toBe(false);
+      return { segunda: pedida };
+    });
+    const { bien, avisos, leer } = await segunda;
+    expect(bien, avisos).toBe(true);
+    expect(await leer('libro/pilas/index.html')).toContain('Una pila.');
   });
 });
 

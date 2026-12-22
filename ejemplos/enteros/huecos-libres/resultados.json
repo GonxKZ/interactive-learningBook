@@ -1,0 +1,37 @@
+{
+  "id": "enteros/huecos-libres",
+  "huella": "e49dce8aa01a1fdf59b90f09052533495388b08b20b11c1992d49bd3e3c4bfe4",
+  "huellas": {
+    "manifiesto": "ef0ff39f9a8005022e824fa9567a63cc04f580068017ef21934553e95d0d723e",
+    "archivos": [
+      {
+        "nombre": "huecos.c",
+        "huella": "528e2dfee75307499cff50b8c9d6fe9064d8df1e20302e9b62b93651a2b797a1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T07:10:50.895Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra huecos.c -o huecos && ./huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ocupados 120, borraría 180\nocupados 300, borraría 0\nocupados 301, borraría 18446744073709551615\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar",
+      "orden": "gcc -std=c23 -Wall -Wextra -Wsign-conversion -c huecos.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "huecos.c: In function ‘vaciar_el_resto’:\nhuecos.c:4:16: warning: conversion to ‘size_t’ {aka ‘long unsigned int’} from ‘int’ may change the sign of the result [-Wsign-conversion]\n    4 | #define HUECOS 300\n      |                ^~~\nhuecos.c:7:21: note: in expansion of macro ‘HUECOS’\n    7 |     size_t libres = HUECOS - ocupados;\n      |                     ^~~~~~\n"
+    }
+  ]
+}

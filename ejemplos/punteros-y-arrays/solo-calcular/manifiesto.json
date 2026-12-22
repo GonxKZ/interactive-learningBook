@@ -1,0 +1,32 @@
+{
+  "id": "punteros-y-arrays/solo-calcular",
+  "titulo": "Una suma que se sale cambia el programa aunque nadie lea nada",
+  "archivos": ["da-la-vuelta.c"],
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "Clang sin optimizar",
+      "orden": "clang -std=c23 -O0 da-la-vuelta.c -o da-la-vuelta 2> avisos.txt; ./da-la-vuelta",
+      "espera": { "clase": "exito", "salida": { "contiene": "da la vuelta: 1" } }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 da-la-vuelta.c -o da-la-vuelta 2> avisos.txt; ./da-la-vuelta",
+      "espera": { "clase": "exito", "salida": { "contiene": "da la vuelta: 0" } }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Lo que había dicho Clang",
+      "orden": "cat avisos.txt",
+      "espera": { "clase": "exito", "salida": { "contiene": "pointer comparison always evaluates to false" } }
+    },
+    {
+      "id": "detectar",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "clang -std=c23 -g -fsanitize=undefined -Wno-tautological-compare da-la-vuelta.c -o da-la-vuelta && ./da-la-vuelta",
+      "espera": { "clase": "detectado-por", "herramienta": "undefined", "aviso": "addition of unsigned offset" }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,599 @@
+Esta máquina tiene 30 GiB de memoria:
+
+<Salida ejemplo="pedir-y-devolver-memoria/sin-tocar" paso="maquina" />
+
+`malloc` es la función con la que un programa en C pide memoria mientras está en marcha. Recibe un número de bytes y devuelve la dirección del primero, o un puntero nulo si no puede darlos. Este programa pide trozos de 16 GiB, uno detrás de otro, hasta que reciba un nulo. No escribe en ninguno y tampoco los libera:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/sin-tocar" archivo="cuanta.c" resalta="8" />
+
+<Predice
+  id="hasta-que-diga-que-no"
+  pregunta="¿Cuánta memoria habrá dado `malloc` cuando diga que no?"
+  ejemplo="pedir-y-devolver-memoria/sin-tocar"
+  paso="contar"
+>
+  <Opcion salida="0 TiB">Menos de 30 GiB, que es lo que hay (el programa escribiría `0 TiB`)</Opcion>
+  <Opcion salida="1 TiB">Algo más, contando el espacio de intercambio del disco. Un `1 TiB` como mucho</Opcion>
+  <Opcion salida="127 TiB">`127 TiB`</Opcion>
+  <Respuesta>
+  Da más de cuatro mil veces la memoria que tiene la máquina.
+
+<Salida ejemplo="pedir-y-devolver-memoria/sin-tocar" paso="contar" />
+
+  </Respuesta>
+</Predice>
+
+Lo que se ha agotado son las direcciones. Un proceso de x86-64 tiene 128 TiB de ellas para él, y con eso se topa el bucle. Memoria de verdad no ha gastado casi nada, porque Linux solo entrega una página cuando alguien la toca, y promete mucha más de la que tiene. A esa costumbre se le llama <T id="sobrecompromiso">sobrecompromiso</T>, y se cuenta en <C id="fallos-de-pagina">Fallos que no son errores</C>.
+
+Entonces parece que mirar si `malloc` ha devuelto un nulo es una manía. Prueba a pedir mucho menos, 1 TiB, pero de una vez:
+
+<Salida ejemplo="pedir-y-devolver-memoria/sin-tocar" paso="de-una-vez" />
+
+Linux mira cada petición por separado y rechaza la que a simple vista no va a caber <F id="03-especificacion-2025-kdoc-mm_overcommit_accounting" en="modo 0" />. Los trozos de 16 GiB pasaban uno a uno, y 1 TiB no pasa. Quien administra el sistema puede ser más estricto. Con un límite de un millón de KiB de direcciones, el programa del principio no consigue ni el primer trozo:
+
+<Salida ejemplo="pedir-y-devolver-memoria/sin-tocar" paso="con-limite" />
+
+Un nulo es raro en un programa que pide poco en un sistema holgado. Aparece cuando el tamaño sale de una cuenta que ha ido mal, cuando lo ha escrito otra persona en un archivo o cuando el programa corre con límites que tú no has puesto. El resto del capítulo va de esa comprobación y de otra pregunta que cuesta más, la de quién tiene que llamar a `free`.
+
+## Lo que no se sabe al escribir el programa
+
+<Desarrolla tema="por-que-hace-falta" />
+
+Hasta ahora la caja de las partículas era un array declarado en `main`. Para declararlo hay que saber cuántas caben. Si las partículas llegan de un archivo, el número lo sabe el archivo, y el programa se entera cuando ya está en marcha.
+
+Una variable `static` tiene su tamaño fijado antes de empezar y dura hasta el final. Una variable automática dura lo que su bloque. La caja que llega de un archivo necesita otra cosa, un sitio que se mida cuando el número ya se sabe y que dure hasta que alguien diga que no hace falta más. Eso es la <Define id="memoria-dinamica">memoria dinámica</Define> <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.1.1" />.
+
+El segundo motivo se ve con una función que crea una partícula y la entrega. La partícula tiene que seguir ahí cuando la función haya terminado, así que no puede ser una variable automática suya:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/nacer" archivo="nacer.c" region="nacer" resalta="2" />
+
+`sizeof *p` es lo que mide una `struct particula`. El operando de `sizeof` no se ejecuta, solo se mira su tipo, y por eso se puede escribir `*p` antes de que `p` valga nada. Escribirlo así tiene una ventaja sobre `sizeof(struct particula)`. Si mañana `p` pasa a ser de otro tipo, la cuenta cambia con él.
+
+`malloc` devuelve un `void *`, que en C se convierte solo al tipo de `p`. En mucho código verás la conversión escrita, `(struct particula *)malloc(…)`. En C sobra, y en C++ es obligatoria. La flecha de `p->x` es la de siempre, el campo `x` de la estructura a la que apunta `p`. Quien llama recibe la dirección, usa la partícula y la libera:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/nacer" archivo="nacer.c" region="main" resalta="8" />
+
+Ejecútalo línea a línea y mira cuándo aparece el trozo, y qué queda de él cuando `nacer` termina:
+
+<Ejecucion id="pedir-y-devolver-memoria/nacer" />
+
+Entre `nacer` y `free` la partícula no tiene nombre. Solo se llega a ella con la dirección que guarda `p`, y si esa dirección se pierde no hay manera de recuperarla.
+
+## `malloc` da sitio y nada más
+
+<Desarrolla tema="malloc" />
+
+La norma promete poco, y conviene saber qué <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3, párr. 1" />. Si sale bien, `malloc(n)` devuelve la dirección del primer byte de un trozo de memoria de `n` bytes. El trozo no se solapa con ningún otro objeto y está alineado para que en él quepa cualquier tipo corriente que mida `n` o menos. Dura hasta que se libera. Si sale mal, devuelve un nulo.
+
+No dice dónde estará. Dos trozos pedidos seguidos pueden quedar juntos, separados o en el orden contrario, y restar sus direcciones es comportamiento indefinido, como con dos arrays cualesquiera. Tampoco dice qué habrá dentro.
+
+Este programa guarda una contraseña en un trozo, lo libera y pide otro del mismo tamaño para otra cosa:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/lo-que-habia" archivo="lo-que-habia.c" resalta="12,14,18" />
+
+<Predice
+  id="un-trozo-recien-pedido"
+  pregunta="En `otro` no se ha escrito nada. ¿Qué imprime el `printf`?"
+  ejemplo="pedir-y-devolver-memoria/lo-que-habia"
+  paso="ejecutar"
+>
+  <Opcion>Una línea vacía, porque la memoria nueva viene a cero</Opcion>
+  <Opcion salida="o-verde-1984">Un pedazo de la contraseña</Opcion>
+  <Opcion>Símbolos al azar</Opcion>
+  <Respuesta>
+  Sale el final de la contraseña.
+
+<Salida ejemplo="pedir-y-devolver-memoria/lo-que-habia" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+glibc ha vuelto a dar el mismo trozo, y `free` no lo había limpiado. Los primeros dieciséis bytes sí estaban cambiados, porque glibc los usa para sus apuntes mientras el trozo está libre, y por eso el programa empieza a leer en `otro + 16`. Leer memoria recién pedida es leer un valor indeterminado, y de un programa que lo hace no puedes esperar nada. Compilado con `-O2`, este imprime una línea vacía:
+
+<Salida ejemplo="pedir-y-devolver-memoria/lo-que-habia" paso="optimizado" />
+
+GCC ha visto que nadie va a leer la contraseña antes de liberarla y no llega a copiarla.
+
+Por la misma razón, borrar un secreto con `memset` justo antes de `free` puede no servir. El compilador está en su derecho de quitar una escritura que nadie lee. C23 trae `memset_explicit`, pensada para eso, con una nota que dice que la escritura se hace siempre <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.6.2, nota 367" />.
+
+### Lo que da glibc
+
+<Desarrolla tema="lo-que-da-glibc" />
+
+`malloc_usable_size` es una función de glibc que dice cuántos bytes caben de verdad en un trozo. Este programa pide siete tamaños y pregunta por cada uno:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/lo-que-da" archivo="lo-que-da.c" resalta="8,11,12" />
+
+<Salida ejemplo="pedir-y-devolver-memoria/lo-que-da" paso="ejecutar" />
+
+Quien pide un byte recibe 24. A partir de ahí los tamaños van de dieciséis en dieciséis (24, 40, 56), y todas las direcciones son múltiplos de 16. Las dos cosas van juntas. Si cada trozo tiene que empezar en un múltiplo de 16, lo que sobra entre el final de uno y el principio del siguiente no lo puede usar nadie más. Faltan ocho bytes en cada cuenta, y ahí es donde glibc apunta el tamaño. Lo verás en <C id="asignador-por-dentro">Un asignador por dentro</C>.
+
+La primera línea también sorprende. `malloc(0)` ha dado una dirección. La norma deja elegir a cada biblioteca entre devolver un nulo o devolver una dirección que no se puede usar para leer ni escribir <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3, párr. 1" />, y glibc hace lo segundo. Un nulo de `malloc(0)` en otro sistema no quiere decir que falte memoria.
+
+Has pedido 25 bytes y sabes que caben 40, así que da la tentación de usarlos. El manual lo prohíbe. La función es para diagnósticos y estadísticas, y escribir en lo que sobra sin haber llamado antes a `realloc` no está permitido <F id="04-especificacion-2025-man3-malloc_usable_size" en="CAVEATS" />. El compilador hace sus cuentas con el 25 que escribiste, y en la próxima versión de glibc pueden caber 32.
+
+## Multiplicar antes de pedir
+
+<Desarrolla tema="calloc" />
+
+Para `n` partículas hay que pedir `n * sizeof(struct particula)` bytes. Esa multiplicación se hace con enteros sin signo de 64 bits, que al pasarse del máximo dan la vuelta y vuelven a empezar por el cero. Este programa recibe `n` de fuera, como argumento, y pide el sitio de dos formas:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/multiplicar" archivo="multiplicar.c" resalta="14,15,16" />
+
+`strtoull` convierte el texto del argumento en un entero sin signo. `calloc(n, tamaño)` también pide memoria, pero recibe los dos números por separado. Con cinco partículas las dos dan lo mismo:
+
+<Salida ejemplo="pedir-y-devolver-memoria/multiplicar" paso="cinco" />
+
+El número siguiente está elegido a propósito.
+
+<Predice
+  id="dos-trillones-de-particulas"
+  pregunta="Se ejecuta `./multiplicar 2305843009213693954`. ¿Qué contesta `malloc`?"
+  ejemplo="pedir-y-devolver-memoria/multiplicar"
+  paso="enorme"
+>
+  <Opcion salida="malloc: nulo">Un nulo, porque no hay memoria para dos trillones de partículas</Opcion>
+  <Opcion salida="malloc: da memoria">Da memoria</Opcion>
+  <Respuesta>
+  Da memoria, y además tiene razón. El número es 2⁶¹ + 2. Por ocho son 2⁶⁴ + 16, y como 2⁶⁴ no cabe en 64 bits, a `malloc` le han pedido dieciséis bytes.
+
+<Salida ejemplo="pedir-y-devolver-memoria/multiplicar" paso="enorme" />
+
+  </Respuesta>
+</Predice>
+
+El programa comprobaría el nulo, no lo encontraría y seguiría adelante convencido de tener sitio para dos trillones de partículas, cuando ha pedido sitio para dos. La tercera cae en los ocho bytes que glibc da de más, y la cuarta, encima de los apuntes que lleva del trozo siguiente. Si `n` viene en la cabecera de un archivo, quien haya escrito el archivo elige lo que se pisa.
+
+`calloc` está obligada a devolver un nulo cuando el producto no cabe en un `size_t` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.2, párr. 3" />. Mira dónde se multiplica en cada caso:
+
+<RayosX id="rx-multiplicar-antes-de-pedir" />
+
+La tercera función hace a mano lo que `calloc` hace dentro. `__builtin_mul_overflow` es una extensión de GCC y Clang que multiplica y dice si el resultado se ha salido. En C23 se escribe `ckd_mul`, de `<stdckdint.h>`. Para agrandar un trozo que ya tienes, POSIX tiene `reallocarray`, que comprueba la multiplicación igual que `calloc` <F id="04-especificacion-2025-man3-malloc" en="reallocarray()" />.
+
+`calloc` hace otra cosa más, que es entregar el trozo con todos los bits a cero. Para los enteros eso es el valor 0. Para un `double` o un puntero, la norma avisa de que todos los bits a cero podrían no ser ni `0.0` ni el puntero nulo <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.2, nota 346" />. En x86-64 sí lo son.
+
+## Cuando lo pedido se queda corto
+
+<Desarrolla tema="realloc" />
+
+Falta el caso del archivo del que no se sabe cuántas partículas trae. Se empieza con sitio para unas pocas y, al llenarse, se pide más. La caja lleva la cuenta de cuántas hay y de cuántas caben:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/crecer" archivo="crecer.c" region="caja" />
+
+Y esta función mete una, haciendo sitio si hace falta:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/crecer" archivo="crecer.c" region="meter" resalta="4,5,8" />
+
+`realloc(viejo, bytes)` cambia el tamaño de un trozo. Unas veces puede alargarlo donde está. Otras pide un trozo nuevo, copia lo que había, libera el viejo y devuelve la dirección del nuevo. Con un puntero nulo hace lo mismo que `malloc`, y por eso `meter` funciona también la primera vez, cuando `datos` no apunta a nada. Lo añadido al final llega sin inicializar <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.7, párr. 2 y 3" />.
+
+En el laboratorio, un array crece tres veces con `realloc`. En la segunda historia hay otro trozo justo detrás:
+
+<Laboratorio id="lab04" escena="asignadores/realloc-mueve-el-bloque" />
+
+En este programa, `elegida` apunta a una partícula de la caja, la caja crece y después se cambia la partícula a través de `elegida`:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/elegida" archivo="elegida.c" region="main" resalta="7,16,17" />
+
+<Predice
+  id="la-elegida"
+  pregunta="`realloc` ha ido bien. ¿Qué imprime la última línea?"
+  ejemplo="pedir-y-devolver-memoria/elegida"
+  paso="ejecutar"
+>
+  <Opcion salida="caja[0].x = 50">`caja[0].x = 50`</Opcion>
+  <Opcion salida="caja[0].x = 3">`caja[0].x = 3`</Opcion>
+  <Opcion>Nada, porque el programa muere al escribir</Opcion>
+  <Respuesta>
+  El 50 se ha escrito en otro sitio.
+
+<Salida ejemplo="pedir-y-devolver-memoria/elegida" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La caja está en su trozo nuevo con un 3 copiado del viejo, y `elegida` sigue apuntando al viejo, que ya está liberado. Párate en la línea del `realloc` y da un paso más:
+
+<Ejecucion id="pedir-y-devolver-memoria/elegida" />
+
+El programa ha terminado bien y no se ha quejado nadie. A `elegida` se le llama <T id="puntero-colgante" adelanto="un puntero que guarda la dirección de algo que ya no existe">puntero colgante</T>, y usar uno es comportamiento indefinido. En este caso GCC lo ve venir con `-Wall`, porque todo está en la misma función:
+
+<Salida ejemplo="pedir-y-devolver-memoria/elegida-vigilada" paso="aviso" />
+
+En los rayos X está la misma equivocación con menos líneas. Las dos funciones solo se diferencian en una asignación:
+
+<RayosX id="rx-realloc-mueve-el-bloque" />
+
+Aunque `realloc` devuelva la misma dirección de antes, para la norma el objeto es otro y los punteros antiguos dejan de valer. Si necesitas recordar una partícula de una caja que crece, guarda su índice, que sigue siendo bueno cuando la caja se muda.
+
+Queda el fallo. Esta línea parece natural y pierde memoria:
+
+```c
+c->datos = realloc(c->datos, bytes);
+```
+
+Cuando `realloc` no encuentra sitio devuelve un nulo y deja el trozo viejo intacto <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.7, párr. 3" />. Pero la única copia de su dirección estaba en `c->datos`, y acabas de poner un nulo encima. Los datos siguen en la memoria y ya nadie puede llegar a ellos ni liberarlos. Por eso `meter` recoge el resultado en `mayor`, lo comprueba y solo entonces lo guarda. En la guía de Beej hay un programa que lee renglones de cualquier largo con el mismo cuidado, y que al acabar vuelve a llamar a `realloc` para quedarse solo con el sitio que ha usado <F id="04-libro-2026-beej-c" en="§12.5.1" />.
+
+<Nota titulo="Pedir cero bytes a realloc">
+
+Hay una llamada que conviene no escribir nunca, `realloc(p, 0)`. Durante años se usó como otra manera de decir `free(p)`, y glibc devuelve un nulo. Un nulo es también lo que da `realloc` cuando no encuentra sitio, y en un caso `p` ya está liberado y en el otro no. C11 dejaba la decisión a cada biblioteca <F id="04-especificacion-2011-wg14-c11-n1570" en="§7.22.3, párr. 1" />, y C23 la ha declarado comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.7, párr. 3" />. Para liberar, `free`.
+
+</Nota>
+
+### Crecer multiplicando
+
+<Desarrolla tema="crecer-duplicando" />
+
+`meter` duplica el sitio cada vez que se queda corta. Con diez partículas acaba teniendo sitio para dieciséis, y con mil, para 1024. Pedir solo una más parece mejor, porque no sobra nada. La cuenta sale así al meter un millón de elementos, suponiendo que cada vez que se crece hay que copiar lo que había:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/copias" archivo="copias.c" region="cuentas" resalta="10,11,12,13,14" />
+
+El segundo parámetro de `contar`, `size_t (*crecer)(size_t)`, es un puntero a función. Recibe una de las cuatro de arriba y la llama por él, y tiene su sitio en <C id="datos-y-operaciones">Datos y operaciones</C>.
+
+<Salida ejemplo="pedir-y-devolver-memoria/copias" paso="contar" />
+
+De uno en uno se copian medio billón de elementos para guardar un millón. De mil en mil se copian mil veces menos, y siguen siendo unas 500 copias por cada elemento guardado. Además empeora con el tamaño. Si se suma una cantidad fija, guardar el doble de elementos cuesta el cuádruple de copias.
+
+Duplicando no se llega a dos copias por elemento, haya mil o mil millones. La última mudanza copia como mucho todo lo que hay, la anterior la mitad, la de antes un cuarto, y esa suma no llega nunca al doble de la primera. Lo que se paga es sitio. Justo después de crecer, medio trozo está vacío.
+
+Esas eran copias contadas sobre el papel. Las mudanzas de verdad se ven mirando si cambia la dirección:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/mudanzas" archivo="mudanzas.c" resalta="10,12,16,17" />
+
+`uintptr_t` es un entero en el que cabe una dirección. Hay que guardarla como número antes de llamar a `realloc`, porque después el puntero viejo ya no se puede ni comparar.
+
+<Salida ejemplo="pedir-y-devolver-memoria/mudanzas" paso="ejecutar" />
+
+Veinte crecimientos y nueve mudanzas. La de 64 bytes se debe al primer `printf`, que ha pedido memoria para su propio uso y se ha puesto detrás. Una vez al otro lado, el trozo es el último, no tiene a nadie detrás y crece sin moverse. A partir de 128 KiB, glibc deja de usar el montón y pide las páginas al sistema operativo para ese trozo solo <F id="04-especificacion-2025-man3-malloc" en="NOTES" />. (Ese límite es el del principio. Sube cuando se libera un trozo de los grandes <F id="04-especificacion-2025-man3-mallopt" en="M_MMAP_THRESHOLD" />, y en <C id="del-archivo-al-proceso">De un archivo a un proceso</C> se ve cómo la misma petición cambia de sitio.) Con `strace`, que enseña las <T id="llamada-al-sistema">llamadas al sistema</T>, se ve lo que hace con ellas:
+
+<Salida ejemplo="pedir-y-devolver-memoria/mudanzas" paso="nucleo" />
+
+`mremap` cambia las direcciones de un trozo sin copiar lo que hay dentro. Las páginas se quedan donde estaban y lo que se corrige es la <T id="tabla-de-paginas">tabla de páginas</T>. El manual dice que sirve para hacer un `realloc` muy eficiente <F id="03-especificacion-2025-man-man2_mremap" en="NOTES" />. Las siete últimas mudanzas de la lista han cambiado la dirección sin copiar los datos.
+
+## Liberar es dar una dirección
+
+<Desarrolla tema="free" />
+
+`free` recibe la dirección que dio `malloc`, `calloc` o `realloc` y deja el trozo disponible para quien lo pida después. No recibe el tamaño, porque glibc lo tiene apuntado. Si le llega un puntero nulo no hace nada, así que `if (p != nullptr) free(p);` se puede escribir sin el `if` <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.3, párr. 2" />.
+
+Tiene que ser esa dirección exacta. Con `free(p + 1)`, con la dirección de una variable o con una que ya se ha liberado, el comportamiento es indefinido.
+
+El puntero no se entera. `free(p)` recibe una copia de la dirección, y al volver `p` sigue guardando el mismo número. Para la norma, ese número ha dejado de ser un valor que se pueda usar, ni siquiera para compararlo <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.4, párr. 2" />. Mucha gente escribe `p = nullptr;` a continuación, para que un uso posterior muera en el acto en lugar de leer lo que haya puesto otro. Ayuda con `p`. Con las demás copias de la dirección no puede hacer nada:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/dos-veces" archivo="dos-veces.c" resalta="6,7,8" />
+
+<Salida ejemplo="pedir-y-devolver-memoria/dos-veces" paso="ejecutar" />
+
+Al liberar un trozo, glibc lo apunta en una lista para darlo enseguida al siguiente que pida ese tamaño (`tcache` es el nombre de esa lista). Aquí ha encontrado el trozo ya apuntado y ha matado al programa. Con otra petición entre los dos `free` no se entera de nada:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/dos-veces" archivo="con-otro-en-medio.c" resalta="8,9,10,11,15,16" />
+
+<Salida ejemplo="pedir-y-devolver-memoria/dos-veces" paso="en-medio" />
+
+`puntos` ha recibido el trozo que acababa de soltar `a`. El segundo `free` se lo ha quitado y `vidas` lo ha recibido también, así que los mil puntos valen 3. Paso a paso se ve a las cuatro variables llegar al mismo sitio:
+
+<Ejecucion id="pedir-y-devolver-memoria/dos-veces" />
+
+Es una <T id="doble-liberacion" adelanto="liberar dos veces el mismo trozo de memoria">doble liberación</T>, y en <C id="errores-de-memoria">Catálogo de errores de memoria</C> se ve hasta dónde llega.
+
+C23 ha añadido dos funciones hermanas. `free_sized(p, n)` libera un trozo diciendo cuánto se había pedido, y `free_aligned_sized` dice además la alineación:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/con-medida" archivo="con-medida.c" resalta="10" />
+
+Quien lleva la cuenta puede ahorrarle al asignador el trabajo de buscarla, y la norma le permite también no hacer caso del dato. Si el tamaño no coincide con el que se pidió, el comportamiento es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.4, párr. 2 y 3" />.
+
+## Memoria que empieza donde hace falta
+
+<Desarrolla tema="alineacion-a-medida" />
+
+Las direcciones de `malloc` son múltiplos de 16 en esta máquina, y eso basta para cualquier tipo corriente. Hay casos en los que se necesita más. Para que un dato no comparta <T id="linea-de-cache">línea de caché</T> con nada, en x86-64 tiene que empezar en un múltiplo de 64 y ocupar líneas enteras. `aligned_alloc(alineación, bytes)` lo consigue, y lo que da se libera con `free`:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/a-medida" archivo="a-medida.c" resalta="10,15,20" />
+
+<Salida ejemplo="pedir-y-devolver-memoria/a-medida" paso="ejecutar" />
+
+La alineación tiene que ser una que el sistema admita, y si no lo es la función devuelve un nulo <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.1, párr. 2" />. glibc pide que sea una potencia de dos <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.3.6" />, y 48 no lo es. C11 exigía además que el tamaño fuera un múltiplo de la alineación <F id="04-especificacion-2011-wg14-c11-n1570" en="§7.22.3.1, párr. 2" />, y C23 ya no lo pide. Si tu programa tiene que funcionar con bibliotecas viejas, redondea el tamaño. Y si después lo agrandas con `realloc`, la alineación se puede perder <F id="04-libro-2026-beej-clr" en="§24.11" />.
+
+`posix_memalign` es anterior y se usa de otra manera. Deja la dirección en el puntero que le pases y devuelve un código de error, que es 0 si ha ido bien. La alineación tiene que ser potencia de dos y múltiplo de `sizeof(void *)` <F id="04-especificacion-2025-man3-posix_memalign" en="DESCRIPTION" />. Con 4 contesta «Invalid argument», porque un puntero mide 8. La página del manual recomienda usar `aligned_alloc`.
+
+## Pedir en la pila
+
+<Desarrolla tema="alloca" />
+
+`alloca(n)` da `n` bytes en el marco de pila de la función que la llama. Es rápida, porque solo mueve el puntero de pila, y el sitio desaparece cuando la función termina, sin `free`. No está en la norma. Viene de dos versiones antiguas de Unix, PWB y 32V <F id="04-especificacion-2025-man3-alloca" en="STANDARDS y HISTORY" />.
+
+<Codigo ejemplo="pedir-y-devolver-memoria/alloca" archivo="alloca.c" resalta="11,12" />
+
+Con mil bytes funciona. Con cien millones, el programa muere:
+
+<Salida ejemplo="pedir-y-devolver-memoria/alloca" paso="no-cabe" />
+
+En esta máquina la pila puede crecer hasta 8 MiB (lo dice la orden `ulimit -s`). `alloca` no pregunta cuánto queda y no puede decir que no. Calcula una dirección y la devuelve, aunque caiga fuera, y el fallo llega al escribir <F id="04-especificacion-2025-man3-alloca" en="BUGS" />. Con `malloc` habrías tenido un nulo que comprobar. Un array de longitud variable, `char letras[n]`, tiene el mismo defecto.
+
+Si el tamaño tiene un máximo conocido y pequeño, un array de ese máximo hace el mismo servicio y no necesita `alloca`. Si el tamaño viene de fuera, no lo pongas en la pila.
+
+## De la petición a las páginas
+
+<Desarrolla tema="vida-de-un-bloque" />
+
+Entre `malloc` y `free` pasan más cosas de las que se ven en el código, y las hacen distintos responsables. Toca cada etapa y mira a quién le corresponde:
+
+<Lamina id="lam-vida-de-un-bloque" />
+
+`malloc` consigue el sitio y ahí acaba su trabajo. Poner los primeros valores, lo que en otros lenguajes hace un constructor, le toca a tu programa. En el otro extremo pasa igual. Antes de `free`, si lo que hay en el trozo tiene algo a su cargo (otro trozo, un archivo abierto), es el programa quien tiene que soltarlo, porque `free` no mira dentro. C++ juntó las dos mitades de cada lado, y por eso `new` es más que un `malloc`.
+
+La última etapa, devolver la memoria al sistema operativo, no siempre llega con `free`. Este programa escribe cuánta memoria física tiene el proceso en cada momento, que es un dato que Linux deja en `/proc/self/statm` contado en páginas de 4 KiB:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/paginas" archivo="paginas.c" region="residente" resalta="5" />
+
+Pide 100 MiB de una vez, los escribe y los libera. Luego pide 102 400 trozos de 1000 bytes, que son casi otros 100 MiB, y los libera todos menos el último:
+
+<Salida ejemplo="pedir-y-devolver-memoria/paginas" paso="ejecutar" />
+
+El trozo grande no ocupa nada hasta que se escribe en él, y al liberarlo sus páginas vuelven al sistema operativo. Con los pequeños, `free` se ha llamado 102 399 veces y el proceso sigue ocupando lo mismo. Esos bytes están libres para el próximo `malloc` de este programa, y para nadie más. `free` solo entrega el final del montón, y en el final está el trozo que falta por liberar. Según el manual, eso es lo habitual <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.3.3" />. Si ves en un monitor que un programa no baja después de liberar, puede que no haya ninguna fuga.
+
+## De quién es cada trozo
+
+<Desarrolla tema="propiedad" />
+
+`nacer` pide una partícula y no la libera. No es un error, porque se la entrega a quien la llama, y desde ese momento liberarla es cosa suya. Que se entienda depende de que alguien lo haya dejado escrito. Mirando `struct particula *nacer(int x, int v);` no se sabe si lo que devuelve hay que liberarlo.
+
+En la propia biblioteca de C hay de los dos tipos. `strdup` devuelve una copia de un texto en memoria pedida como con `malloc`, y hay que liberarla <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.26.2.6, párr. 2" />. `getenv` devuelve un texto que ni siquiera se puede modificar <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.4.6, párr. 4" />. Las dos declaraciones empiezan por `char *`.
+
+La <Define id="propiedad">propiedad</Define> es el acuerdo que resuelve esa duda. Cada trozo tiene en todo momento un dueño, que puede ser una función, una estructura o un módulo entero, y el dueño es el que lo libera. Los demás lo pueden usar mientras el dueño lo mantenga. Con ese acuerdo, lo que una función hace con un puntero que recibe o devuelve cabe en tres casos:
+
+- Lo presta. `sumar(const int *v, size_t n)` mira los datos y al acabar no se queda con nada. El `const` ayuda a leerlo así.
+- Lo entrega. `nacer` devuelve algo que es de quien llama.
+- Se lo queda. Una función `guardar(char *texto)` puede tomar posesión del texto, y quien llama no debe volver a tocarlo.
+
+C no comprueba nada de esto. Un puntero prestado y uno propio son del mismo tipo, y el compilador deja que cualquiera de los dos llegue a `free`. Lo que sí se puede hacer es escribirlo donde se va a leer, en la cabecera, y pedir ayuda para uno de los descuidos:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/ignorar" archivo="ignorar.c" region="interfaz" />
+
+`[[nodiscard]]` es de C23. Si alguien llama a `nacer` y tira lo que devuelve, el compilador avisa:
+
+<Salida ejemplo="pedir-y-devolver-memoria/ignorar" paso="aviso" />
+
+Este programa usa una función de cada clase. Pon los `free` donde creas que van y ejecútalo:
+
+<Instrumento id="ins-quien-libera" escena="prestar-y-ceder" />
+
+`a` es de `main` hasta el final, porque `mirar` solo la recibe prestada, y no se puede liberar mientras quede una línea que la use. `b` ha cambiado de dueño en la llamada a `guardar`, y un `free(b)` en `main` sobra aunque la variable siga ahí.
+
+En otros lenguajes este acuerdo se puede escribir en el tipo. En C++, un `std::unique_ptr` dice que es el dueño y libera al desaparecer (<C id="punteros-inteligentes" />). Rust va más allá y no compila un programa que use un trozo después de haberlo entregado (<C id="propiedad-en-rust" />).
+
+## Cuando nadie lo libera
+
+<Desarrolla tema="fugas" />
+
+Esta función compone un aviso, lo imprime y termina:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/fuga" archivo="fuga.c" region="avisar" resalta="2,7" />
+
+Funciona, y cada llamada deja cuarenta bytes pedidos a los que ya nadie puede llegar. Es una <Define id="fuga-de-memoria">fuga de memoria</Define>. Se puede buscar contando. Si el programa ha pedido cinco veces y ha liberado cuatro, falta una <F id="04-libro-2024-modern-c" en="§13.1.2" />. Con `realloc` hay que andar con ojo, porque una sola llamada puede contar por las dos cosas. Al compilar con `-fsanitize=address`, GCC añade al programa un vigilante que lleva la cuenta de cada petición y, al terminar, mira cuáles siguen sin liberar y sin ningún puntero que apunte a ellas. Si queda alguno, aunque el programa ya no vaya a usarlo, se calla. De `avisar` dice esto:
+
+<Salida ejemplo="pedir-y-devolver-memoria/fuga" paso="detectar" />
+
+Hay un párrafo por cada sitio desde el que se perdió memoria. La línea que interesa es la `#1`, que dice quién la pidió, `avisar`, en la línea 12 de `fuga.c`. La `#0` es el propio `malloc` y las últimas son el arranque del programa. Cómo lo averigua se cuenta en <C id="detectores-de-memoria">Detectarlos</C>.
+
+Con Clang, el mismo programa parece perder la mitad:
+
+<Salida ejemplo="pedir-y-devolver-memoria/fuga" paso="con-clang" />
+
+Han sido dos trozos, igual que antes. La dirección del otro sigue escrita en un sitio de la pila que ya no usa ninguna función, y el vigilante la encuentra y da el trozo por bueno. Si se le prohíbe mirar en la pila, aparecen los dos:
+
+<Salida ejemplo="pedir-y-devolver-memoria/fuga" paso="sin-mirar-la-pila" />
+
+Que no diga nada no demuestra que no falte ningún `free`.
+
+Ochenta bytes no hacen daño a nadie, y menos en un programa que ya se ha acabado. Las páginas de un proceso que termina son otra vez del sistema operativo, se haya llamado a `free` o no <F id="03-libro-2023-ostep-14-vm-api" en="pág. 7" />. Por eso el manual de glibc no ve motivo para liberar justo antes de salir <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.3.3" />. Hay quien prefiere hacerlo siempre, para no perder la costumbre <F id="03-libro-2023-ostep-14-vm-api" en="pág. 6" />.
+
+Una razón práctica para hacerlo es que el código cambia de sitio. `avisar` puede empezar en un programa que imprime dos líneas y acabar en un servidor que la llama mil veces por segundo. A cuarenta bytes por llamada, y contando los 48 que ocupa de verdad cada trozo, son unos 4 GB al día. Ese servidor va bien el lunes y se cae el fin de semana, sin que ninguna línea haya fallado.
+
+### Las salidas de en medio
+
+Una fuga en el camino normal se acaba viendo, porque ese camino se prueba cada vez que se ejecuta el programa. Las difíciles están en los `return` que solo se alcanzan cuando algo va mal. Esta función crea una caja con dos arrays, así que hace tres peticiones:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/salidas" archivo="con-fuga.c" region="crear" resalta="9,10,11" />
+
+Comprueba los tres resultados y aun así pierde memoria. Si falla solo una de las dos últimas, la otra sí ha dado un trozo, y `free(c)` libera la caja sin mirar lo que llevaba dentro.
+
+Es un error difícil de ver en marcha, porque `malloc` no falla cuando a uno le conviene. Lo que se hace es provocarlo. `pedir` es un `malloc` que se niega cuando se le ha dicho:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/salidas" archivo="probar.c" region="pedir" />
+
+La prueba crea la caja cuatro veces y hace que falle primero la primera petición, luego la segunda, luego la tercera y al final ninguna:
+
+<Salida ejemplo="pedir-y-devolver-memoria/salidas" paso="con-fuga" />
+
+Dos fugas de 400 bytes, una por cada array que se quedó solo. En C se suele arreglar con `goto`, que aquí salta siempre hacia delante, al punto donde empieza lo que hay que deshacer:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/salidas" archivo="con-goto.c" region="crear" resalta="17,18,19,20,21" />
+
+Las etiquetas están en el orden contrario al de las peticiones. Si falla la tercera se salta a `sin_v`, se libera `x` y se sigue cayendo hasta liberar la caja. Si falla la segunda se entra más abajo, donde ya no se toca `x`. Con la misma prueba, el vigilante no encuentra nada:
+
+<Salida ejemplo="pedir-y-devolver-memoria/salidas" paso="con-goto" />
+
+## Dejar dicho al principio lo que se hará al salir
+
+<Desarrolla tema="defer" />
+
+Con `goto`, lo que se pide arriba se libera abajo, y quien añade un `return` en medio tiene que acordarse. El comité de C tiene una propuesta para juntar las dos cosas. Es la especificación técnica TS 25755, y añade una sentencia, `_Defer`, que con la cabecera `<stddefer.h>` se podrá escribir `defer`. En el borrador de 2026 hay un ejemplo casi igual a este <F id="04-especificacion-2026-wg14-defer-n3928" en="pág. 12" />:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/al-salir" archivo="con-defer.c" resalta="9" />
+
+Lo que va detrás de `_Defer` se ejecuta al salir del bloque, se salga por donde se salga, con `return`, con `break` o llegando al final. Si hay varios, se ejecutan del último al primero, que es el orden de las etiquetas de antes. El valor de `return` se calcula antes, de modo que `return notas[0] - 7;` todavía puede leer el trozo <F id="04-especificacion-2026-wg14-defer-n3928" en="pág. 7 y 8" />.
+
+Si la petición falla y se sale por el primer `return`, a la línea del `_Defer` no se ha llegado, y no se ejecuta. Si el programa termina con `exit` desde dentro del bloque, lo que esperaba no se ejecuta <F id="04-especificacion-2026-wg14-defer-n3928" en="pág. 8, párr. 10" />, y el trozo se queda sin liberar. (Uno de los ejemplos del borrador, en la página 12, dice que eso no está definido. Los dos no pueden tener razón, y habrá que ver cuál se corrige.)
+
+Es un borrador y puede cambiar. GCC 15 todavía no lo entiende:
+
+<Salida ejemplo="pedir-y-devolver-memoria/al-salir" paso="defer" />
+
+Los dos compiladores tienen desde hace tiempo una extensión parecida, `cleanup`. Se pone en la declaración de una variable y dice qué función hay que llamar cuando la variable desaparezca:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/al-salir" archivo="con-cleanup.c" region="usar" resalta="2" />
+
+<Salida ejemplo="pedir-y-devolver-memoria/al-salir" paso="cleanup" />
+
+`soltar` recibe la dirección de `notas`, o sea, un `int **`, y libera lo que haya en ella. En la segunda llamada se ha salido por el `return` de en medio y el trozo se ha liberado igual. C++ lleva esa idea dentro del lenguaje, atada a los tipos, y se explica en <C id="raii">Liberar al salir del ámbito</C>.
+
+## Repartir memoria y saber cuándo sobra
+
+<Desarrolla tema="dos-preguntas-distintas" />
+
+En este capítulo han salido dos problemas que se suelen meter en el mismo saco, «la gestión de la memoria». Uno es cómo encuentra glibc un hueco de cuarenta bytes, dónde apunta su tamaño y qué hace con los huecos que van quedando. El otro es cómo sabe el programa que un trozo ya no hace falta.
+
+El primero es el trabajo del <T id="asignador" adelanto="la pieza de la biblioteca que reparte la memoria dinámica y recupera la que se libera">asignador</T>, y se puede cambiar sin tocar el programa. Hay varios que sustituyen al de glibc con solo cargarlos, y los siguientes capítulos construyen algunos.
+
+El segundo lo contesta cada lenguaje a su manera. En C lo decides tú en cada `free`. C++ y Rust lo atan al dueño del trozo. Otros cuentan cuántas referencias quedan y liberan al llegar a cero, y Java o Go tienen un recolector que de vez en cuando busca lo que ya no se alcanza. Todos ellos necesitan, además, un asignador.
+
+Bill Hall, que firma como Ginger Bill, clasifica las peticiones según se sepa o no cuánto van a medir y cuánto van a durar. Calcula que las dos cosas se saben en un 95 % de los casos, y que en menos del 1 % no se sabe ninguna <F id="04-guia_curso-2019-gingerbill-1" en="Thinking About Allocation" />. Son porcentajes de su experiencia, no una medición, y él mismo avisa de que en otro tipo de programa cambian. Su consecuencia sí se puede aprovechar. Si sabes que todo lo de un fotograma muere al acabar el fotograma, puedes liberarlo de golpe y ahorrarte la pregunta trozo a trozo, que es lo que hacen las <C id="arenas-pools-y-slabs">arenas</C>.
+
+## Ejercicios
+
+<Ejercicio id="seis-llamadas" titulo="Cuáles de estas valen" tipo="lapiz">
+
+Con `int *a = malloc(4 * sizeof *a);` ya comprobado, di qué hace cada una de estas llamadas y si está permitida. Cada una va por separado, desde el mismo punto de partida.
+
+1. `free(nullptr);`
+2. `int *b = realloc(nullptr, 4 * sizeof *b);`
+3. `void *c = malloc((size_t)-1);`
+4. `free(a + 1);`
+5. `a = realloc(a, 0);`
+6. `int *d = a; free(d);`
+
+<Pista>
+
+En la tercera, `(size_t)-1` es el entero sin signo más grande. En la sexta, piensa en qué le llega a `free`.
+
+</Pista>
+
+<Solucion>
+
+1. No hace nada, y está permitida.
+2. Es lo mismo que `malloc(4 * sizeof *b)`.
+3. Está permitida y devuelve un nulo. glibc rechaza cualquier petición de más de `PTRDIFF_MAX` bytes, porque restar dos punteros a sus extremos no cabría en un `ptrdiff_t` <F id="04-especificacion-2025-man3-malloc" en="RETURN VALUE" />.
+4. Comportamiento indefinido. `a + 1` no es una dirección que haya dado `malloc`.
+5. Comportamiento indefinido en C23. Además, si devolviera un nulo sin liberar, se perdería el trozo.
+6. Está permitida, y libera el trozo de `a`. A partir de ahí ni `a` ni `d` se pueden usar.
+
+Al ejecutar las cuatro primeras seguidas, glibc llega a la cuarta y mata al programa:
+
+<Salida ejemplo="pedir-y-devolver-memoria/llamadas" paso="ejecutar" />
+
+GCC avisa de la tercera y de la cuarta sin que se le pida nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-caminos-malos" titulo="Los caminos por los que se pierde una lista" tipo="lapiz">
+
+Esta función lee renglones de un archivo y los guarda en una lista. Cada nudo tiene un puntero a su texto y otro al nudo siguiente, y los dos se piden aparte. `pedir` es el `malloc` que falla cuando se le dice, y un renglón que empieza por `!` se considera un error del archivo.
+
+<Codigo ejemplo="pedir-y-devolver-memoria/lista" archivo="con-fugas.c" region="leer" resalta="7,11,15" />
+
+Hay tres salidas malas. Di, para cada una, qué trozos quedan pedidos si ya se habían leído dos renglones buenos. Después reescribe la función para que no pierda nada.
+
+<Pista>
+
+En cada salida hay dos grupos, los nudos que ya están enlazados desde `primero` y lo que se ha pedido en esta vuelta y todavía no está en la lista.
+
+</Pista>
+
+<Solucion>
+
+Con dos renglones leídos hay cuatro trozos en la lista, dos nudos y dos textos, y `primero` es una variable local que desaparece al volver. En las tres salidas se pierden esos cuatro. En la segunda se pierde también el nudo `n`, y en la tercera, `n` y su texto. En total, cuatro, cinco y seis. (Con un array sin tamaño al final del nudo bastaría una petición por renglón. Está en <C id="structs-por-dentro">Una struct por dentro</C>.)
+
+Al reescribirla ayuda enlazar el nudo en la lista en cuanto existe, con el texto a nulo. Así solo hay un sitio desde el que limpiar, y `free(nullptr)` se encarga del nudo que se quedó sin texto:
+
+<Codigo ejemplo="pedir-y-devolver-memoria/lista" archivo="sin-fugas.c" region="leer" resalta="9,10,11,24" />
+
+La prueba lee tres renglones haciendo que falle cada una de las seis peticiones, después sin que falle ninguna y por último con un renglón malo. Con esta versión el detector no dice nada:
+
+<Salida ejemplo="pedir-y-devolver-memoria/lista" paso="sin-fugas" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-free-justos" titulo="Los free justos" tipo="instrumento">
+
+Este programa tiene una salida de más, la de cuando algo falla a mitad de camino, y una variable que es copia de otra. Coloca los `free` de manera que no se pierda nada ni se libere nada dos veces, vaya bien o vaya mal. ¿Cuántos hacen falta como mínimo?
+
+<Instrumento id="ins-quien-libera" escena="el-minimo" />
+
+<Pista>
+
+Ejecuta primero sin ningún `free` por los dos caminos y apunta qué se pierde en cada uno.
+
+</Pista>
+
+<Solucion>
+
+Tres. En la salida mala hacen falta dos, porque `a` y `b` siguen siendo de `main` y ninguna función se los ha quedado todavía. En el camino bueno basta con uno, el de `a`, después de la última línea que la usa. De `b` se encarga `guardar`.
+
+`free(c)` en lugar de `free(a)` vale igual, porque las dos guardan la misma dirección. Lo que no puede ser es que estén las dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="por-dos-o-por-uno-y-medio" titulo="Por dos o por uno y medio" tipo="codigo">
+
+Escribe un programa que meta un millón de enteros en un vector que crece por un factor, recibido como dos argumentos (`3 2` para multiplicar por 1,5). Tiene que contar cuántas veces crece, cuántas se muda de verdad y cuántos elementos se copiarían si se mudara todas. Compara 2 con 1,5. ¿Qué se gana con el factor pequeño?
+
+<Pista>
+
+Para saber si se ha mudado, guarda la dirección como `uintptr_t` antes de llamar a `realloc`. Y empieza con sitio para más de uno, porque 1 por 3 entre 2 vuelve a ser 1 y no crecería nunca.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="pedir-y-devolver-memoria/sobra" archivo="sobra.c" region="main" resalta="14,16,24" />
+
+<Salida ejemplo="pedir-y-devolver-memoria/sobra" paso="doble" />
+
+<Salida ejemplo="pedir-y-devolver-memoria/sobra" paso="medio" />
+
+Con 1,5 se crece casi el doble de veces y se copiaría el doble. Lo que se gana es sitio. Justo después de crecer por 2 está vacía la mitad del trozo, y después de crecer por 1,5, un tercio. Con un millón justo no se nota, porque los dos acaban con sitio para poco más de un millón.
+
+Las mudanzas de verdad son cinco con el 2 y seis con el 1,5. (`setarch -R` pone los trozos siempre en las mismas direcciones. Sin él, con 1,5 salen entre cinco y siete, según el hueco que haya quedado detrás del trozo.) Mientras el vector es lo único que pide memoria, casi siempre puede alargarse donde está, y un programa que además pida otras cosas entre medias tendrá más. La cuenta de copias es lo que pasaría en el peor caso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="de-quien-es-el-texto" titulo="De quién es el texto" tipo="diseno">
+
+Hace falta una función que dé el nombre de una partícula, algo como «partícula 3, casilla 8». Aquí hay cuatro maneras de declararla:
+
+1. `char *nombre(struct particula p);` devuelve un trozo recién pedido.
+2. `const char *nombre(struct particula p);` devuelve la dirección de un array `static` de la función.
+3. `size_t nombre(struct particula p, char *donde, size_t caben);` escribe en el sitio que le dan y devuelve lo que mide.
+4. `const char *nombre(const struct particula *p);` devuelve un campo que la partícula ya lleva dentro.
+
+Para cada una, di quién es el dueño del texto, hasta cuándo se puede usar y qué puede hacer mal quien la llama. Elige una para una biblioteca que van a usar otros.
+
+<Pista>
+
+Prueba a escribir `printf("%s %s\n", nombre(a), nombre(b));` con cada una. En la cuarta sería `nombre(&a)`, y en la tercera no se puede. ¿Por qué?
+
+</Pista>
+
+<Solucion>
+
+En la primera el dueño es quien llama, y el texto dura lo que él quiera. Dentro del `printf` de la pista se pierden dos trozos, porque nadie guarda las direcciones. También puede fallar, y entonces hay que comprobar un nulo.
+
+En la segunda el dueño es la función. Nadie tiene que liberar nada, pero cada llamada pisa el texto de la anterior. El `printf` escribiría dos veces el mismo nombre, y con dos hilos ni siquiera se sabe cuál.
+
+En la tercera el dueño es quien llama, que puede usar un array corriente y no pedir memoria. Lo que puede hacer mal es dar menos sitio del que hace falta, y por eso la función recibe `caben` y devuelve lo que habría ocupado, como hace `snprintf`. En una sola expresión no se puede usar.
+
+En la cuarta el dueño es la partícula. El texto vale mientras ella exista y nadie le cambie el nombre, y todas las partículas ocupan más, se use el nombre o no.
+
+Para una biblioteca, la tercera es la que menos impone. No obliga a pedir memoria, no guarda estado y quien quiera la primera la puede construir encima, llamándola dos veces, una para saber lo que mide y otra para escribir. La primera es más cómoda y también se ve mucho, siempre que la cabecera diga con qué hay que liberar.
+
+</Solucion>
+
+</Ejercicio>

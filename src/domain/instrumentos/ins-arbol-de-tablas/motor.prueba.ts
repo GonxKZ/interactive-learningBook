@@ -1,0 +1,277 @@
+import { describe, expect, it } from 'vitest';
+import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
+import { PAGINAS, tablaDe, tablasPara } from './arbol.ts';
+import { escenas } from './escenas.ts';
+import { mesaDelArbol } from './instrumento.ts';
+import { motor } from './motor.ts';
+import type { Accion, Estado, Suceso } from './motor.ts';
+
+const X = 0x555555558;
+const inicial = motor.iniciar({ guion: [] });
+
+function hacer(
+  acciones: readonly Accion[],
+  desde: Estado = inicial,
+): { estado: Estado; sucesos: readonly Suceso[] } {
+  let estado = desde;
+  let sucesos: readonly Suceso[] = [];
+  for (const accion of acciones) ({ estado, sucesos } = motor.reducir(estado, accion));
+  return { estado, sucesos };
+}
+
+const SEGUIR: Accion = { tipo: 'seguir' };
+const poner = (pagina: number): Accion[] => [{ tipo: 'poner', pagina }, SEGUIR, SEGUIR, SEGUIR, SEGUIR];
+const texto = (sucesos: readonly Suceso[]): string =>
+  sucesos.map((suceso) => motor.narrar(suceso).texto).join(' ');
+
+describe('poner una página', () => {
+  it('empieza con la primera tabla y ninguna página', () => {
+    expect(inicial).toEqual({ paginas: [], tablas: [{ piso: 3, cual: 0 }], tarea: null, guion: [] });
+  });
+
+  it('baja de tabla en tabla y crea las tres que faltan, una en cada paso', () => {
+    let estado = hacer([{ tipo: 'poner', pagina: X }]).estado;
+    expect(estado.tarea).toEqual({ pagina: X, piso: 3, nuevas: 0 });
+    const pisos: number[] = [];
+    for (const nuevo of [2, 1, 0] as const) {
+      const paso = motor.reducir(estado, SEGUIR);
+      expect(paso.sucesos).toEqual([{ tipo: 'crea', pagina: X, tabla: tablaDe(X, nuevo) }]);
+      pisos.push(paso.estado.tablas.length);
+      estado = paso.estado;
+    }
+    expect(pisos).toEqual([2, 3, 4]);
+    const final = motor.reducir(estado, SEGUIR);
+    expect(final.sucesos).toEqual([{ tipo: 'puesta', pagina: X, nuevas: 3, tablas: 4, paginas: 1 }]);
+    expect(final.estado).toEqual({ paginas: [X], tablas: tablasPara([X]), tarea: null, guion: [] });
+  });
+
+  it('no crea ninguna si la de al lado ya está', () => {
+    const { estado } = hacer(poner(X));
+    const bajada = hacer([{ tipo: 'poner', pagina: X + 1 }, SEGUIR], estado);
+    expect(bajada.sucesos).toEqual([{ tipo: 'baja', pagina: X + 1, tabla: tablaDe(X, 2) }]);
+    const final = hacer(poner(X + 1), estado);
+    expect(final.sucesos).toEqual([{ tipo: 'puesta', pagina: X + 1, nuevas: 0, tablas: 4, paginas: 2 }]);
+  });
+
+  it('guarda las páginas por orden de dirección', () => {
+    expect(hacer([...poner(9), ...poner(3), ...poner(600)]).estado.paginas).toEqual([3, 9, 600]);
+  });
+});
+
+describe('poner muchas', () => {
+  it('las pone todas en un paso, con sus tablas', () => {
+    const { estado, sucesos } = hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 512 }]);
+    expect(estado.paginas).toHaveLength(16);
+    expect(estado.tablas).toHaveLength(19);
+    expect(sucesos).toEqual([
+      { tipo: 'puestas', desde: 0, cuantas: 16, salto: 512, nuevas: 18, tablas: 19, paginas: 16 },
+    ]);
+  });
+
+  it.each([
+    ['ninguna', { desde: 0, cuantas: 0, salto: 1 }, 'direccion'],
+    ['un número roto', { desde: 0.5, cuantas: 2, salto: 1 }, 'direccion'],
+    ['sin salto', { desde: 0, cuantas: 2, salto: 0 }, 'direccion'],
+    ['más allá del final', { desde: PAGINAS - 1, cuantas: 2, salto: 1 }, 'direccion'],
+    ['demasiadas', { desde: 0, cuantas: 129, salto: 1 }, 'demasiadas'],
+  ] as const)('se niega con %s', (_, orden, motivo) => {
+    const { estado, sucesos } = hacer([{ tipo: 'poner-varias', ...orden }]);
+    expect(estado).toBe(inicial);
+    expect(sucesos).toEqual([{ tipo: 'no-procede', motivo }]);
+  });
+
+  it('se niega si alguna ya está', () => {
+    const { estado } = hacer(poner(5));
+    const paso = motor.reducir(estado, { tipo: 'poner-varias', desde: 4, cuantas: 2, salto: 1 });
+    expect(paso).toEqual({ estado, sucesos: [{ tipo: 'no-procede', motivo: 'ya-esta' }] });
+  });
+
+  it('admite 128 justas, y ni una más', () => {
+    const { estado } = hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 128, salto: 1 }]);
+    expect(estado.paginas).toHaveLength(128);
+    expect(hacer([{ tipo: 'poner', pagina: 200 }], estado).sucesos).toEqual([
+      { tipo: 'no-procede', motivo: 'demasiadas' },
+    ]);
+  });
+});
+
+describe('quitar una página', () => {
+  it('libera también las tablas que se quedan vacías', () => {
+    const { estado } = hacer([...poner(X), ...poner(X + 512)]);
+    expect(estado.tablas).toHaveLength(5);
+    const paso = motor.reducir(estado, { tipo: 'quitar', pagina: X + 512 });
+    expect(paso.sucesos).toEqual([{ tipo: 'quitada', pagina: X + 512, liberadas: 1, tablas: 4, paginas: 1 }]);
+    expect(paso.estado).toEqual(hacer(poner(X)).estado);
+  });
+
+  it('deja la primera tabla aunque no quede ninguna página', () => {
+    const { estado } = hacer([...poner(X), { tipo: 'quitar', pagina: X }]);
+    expect(estado).toEqual(inicial);
+  });
+});
+
+describe('lo que no procede', () => {
+  it.each([
+    ['una dirección que no existe', [{ tipo: 'poner', pagina: -1 }], 'direccion'],
+    ['la primera de la otra mitad', [{ tipo: 'poner', pagina: PAGINAS }], 'direccion'],
+    ['medio número', [{ tipo: 'poner', pagina: 1.5 }], 'direccion'],
+    ['una que ya está', [...poner(7), { tipo: 'poner', pagina: 7 }], 'ya-esta'],
+    ['quitar una que no está', [{ tipo: 'quitar', pagina: 7 }], 'no-esta'],
+    [
+      'otra orden a medias',
+      [
+        { tipo: 'poner', pagina: 7 },
+        { tipo: 'poner', pagina: 8 },
+      ],
+      'ocupado',
+    ],
+    ['seguir sin nada a medias', [SEGUIR], 'nada-pendiente'],
+    ['el guion vacío', [{ tipo: 'guion' }], 'nada-pendiente'],
+  ] as const satisfies readonly (readonly [string, readonly Accion[], string])[])(
+    '%s',
+    (_, acciones, motivo) => {
+      const antes = hacer(acciones.slice(0, -1)).estado;
+      const { estado, sucesos } = hacer(acciones.slice(-1), antes);
+      expect(estado).toBe(antes);
+      expect(sucesos).toEqual([{ tipo: 'no-procede', motivo }]);
+      expect(texto(sucesos)).toMatch(/\.$/u);
+    },
+  );
+
+  it('la última página del programa sí existe', () => {
+    expect(hacer(poner(PAGINAS - 1)).estado.paginas).toEqual([PAGINAS - 1]);
+  });
+});
+
+describe('el guion', () => {
+  it('se sigue solo, y lo que está a medias va antes', () => {
+    const estado = motor.iniciar({ guion: [{ tipo: 'poner', pagina: 1 }] });
+    expect(motor.siguiente(estado)).toEqual({ tipo: 'guion' });
+    const paso = motor.reducir(estado, { tipo: 'guion' });
+    expect(paso.estado.guion).toEqual([]);
+    expect(motor.siguiente(paso.estado)).toEqual(SEGUIR);
+    expect(motor.siguiente(inicial)).toBeNull();
+  });
+});
+
+describe('las preguntas de las escenas', () => {
+  it.each([
+    ['una-sola-pagina', 1],
+    ['juntas-y-separadas', 2],
+  ])('%s', (id, opcion) => {
+    const escena = escenas.find((otra) => otra.id === id);
+    if (escena === undefined) throw new Error(`No hay escena ${id}`);
+    expect(responderEscena(mesaDelArbol.motor, escena)).toMatchObject({ clase: 'respondida', opcion });
+  });
+});
+
+describe('las piezas', () => {
+  const { estado } = hacer([...poner(X), ...poner(X + 1)]);
+
+  it('son las cuentas, las tablas y las páginas', () => {
+    expect(motor.piezas(estado)).toEqual([
+      'cuentas',
+      'tabla-3-0',
+      `tabla-2-${tablaDe(X, 2).cual}`,
+      `tabla-1-${tablaDe(X, 1).cual}`,
+      `tabla-0-${tablaDe(X, 0).cual}`,
+      `pagina-${X}`,
+      `pagina-${X + 1}`,
+    ]);
+  });
+
+  it('las cuentas dicen cuánto ocupan los datos, el árbol y la lista entera', () => {
+    const cuentas = motor.examinar(estado, 'cuentas');
+    expect(cuentas?.valor).toBe('16 KiB de tablas para 8 KiB de datos');
+    expect(cuentas?.cifras?.map(({ valor }) => valor)).toEqual(['8 KiB', '16 KiB', '512 GiB']);
+  });
+
+  it('una tabla dice cuántas líneas tiene ocupadas y cuál lleva a cada sitio', () => {
+    const ultima = motor.examinar(estado, `tabla-0-${tablaDe(X, 0).cual}`);
+    expect(ultima?.nombre).toBe('Una PT');
+    expect(ultima?.valor).toBe('2 líneas ocupadas de 512');
+    expect(ultima?.partes).toEqual([
+      `tabla-0-${tablaDe(X, 0).cual}/linea-344`,
+      `tabla-0-${tablaDe(X, 0).cual}/linea-345`,
+    ]);
+    const linea = motor.examinar(estado, ultima?.partes[0] ?? '');
+    expect(linea?.valor).toBe('Lleva a la página `0x555555558000`');
+    expect(linea?.relaciones[0]).toMatchObject({ tipo: 'apunta', hacia: `pagina-${X}` });
+    const primera = motor.examinar(estado, 'tabla-3-0/linea-170');
+    expect(primera?.valor).toBe('Lleva a una PDPT');
+    expect(primera?.relaciones[0]).toMatchObject({ tipo: 'apunta', hacia: `tabla-2-${tablaDe(X, 2).cual}` });
+  });
+
+  it('una página dice sus cuatro líneas', () => {
+    const pagina = motor.examinar(estado, `pagina-${X}`);
+    expect(pagina?.valor).toBe('líneas 170, 341, 170 y 344');
+    expect(pagina?.nombre).toBe('La página `0x555555558000`');
+  });
+
+  it.each(['nada', 'tabla-9-0', 'tabla-0-1', 'tabla-3-0/linea-5', 'pagina-1', 'pagina-x', 'tabla-3-0/otra'])(
+    '«%s» no existe',
+    (id) => {
+      expect(motor.examinar(estado, id)).toBeNull();
+    },
+  );
+});
+
+describe('lo que se cuenta', () => {
+  it('al bajar, crear, poner y quitar', () => {
+    const { estado } = hacer(poner(X));
+    expect(texto(hacer([{ tipo: 'poner', pagina: X }]).sucesos)).toBe(
+      'Hay que poner la página `0x555555558000`. Se empieza por la PML4, que está siempre.',
+    );
+    expect(texto(hacer([{ tipo: 'poner', pagina: X }, SEGUIR]).sucesos)).toBe(
+      'La línea 170 de la PML4 está vacía. Se crea una PDPT, otros 4 KiB, y se apunta ahí.',
+    );
+    expect(texto(hacer([{ tipo: 'poner', pagina: X + 1 }, SEGUIR], estado).sucesos)).toBe(
+      'La línea 170 de la PML4 ya lleva a una PDPT. No hay que crear nada.',
+    );
+    expect(texto(hacer(poner(X)).sucesos)).toBe(
+      'La página se apunta en la línea 344 de la PT. Ha hecho falta crear 3 tablas. Van 4 tablas para 1 página.',
+    );
+    expect(texto(hacer(poner(X + 1), estado).sucesos)).toBe(
+      'La página se apunta en la línea 345 de la PT. No ha hecho falta crear ninguna tabla. Van 4 tablas para 2 páginas.',
+    );
+    expect(texto(hacer(poner(X + 512), estado).sucesos)).toBe(
+      'La página se apunta en la línea 344 de la PT. Ha hecho falta crear 1 tabla. Van 5 tablas para 2 páginas.',
+    );
+    expect(texto(hacer([{ tipo: 'quitar', pagina: X }], estado).sucesos)).toBe(
+      'La página `0x555555558000` se va, y con ella 3 tablas que se han quedado vacías. Queda 1 tabla para 0 páginas.',
+    );
+    const dos = hacer(poner(X + 1), estado).estado;
+    expect(texto(hacer([{ tipo: 'quitar', pagina: X }], dos).sucesos)).toBe(
+      'La página `0x555555558000` se va. Sus tablas las usan otras páginas, así que siguen ahí. Quedan 4 tablas para 1 página.',
+    );
+    expect(texto(hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 1 }]).sucesos)).toBe(
+      'Entran 16 páginas seguidas a partir de `0x0`. Han hecho falta 3 tablas nuevas. Van 4 tablas para 16 páginas.',
+    );
+    expect(texto(hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 512 }]).sucesos)).toBe(
+      'Entran 16 páginas a partir de `0x0`, una cada 2 MiB. Han hecho falta 18 tablas nuevas. Van 19 tablas para 16 páginas.',
+    );
+    expect(texto(hacer([{ tipo: 'poner-varias', desde: 0, cuantas: 2, salto: 3 }]).sucesos)).toMatch(
+      /una cada 12 KiB/u,
+    );
+  });
+
+  it('antes de hacerlo, se dice qué va a pasar', () => {
+    const { estado } = hacer([{ tipo: 'poner', pagina: X }]);
+    const vista = (accion: Accion, en: Estado = inicial): string => motor.describir(accion, en);
+    expect(vista({ tipo: 'poner', pagina: X })).toBe('Poner la página `0x555555558000`');
+    expect(vista({ tipo: 'quitar', pagina: X })).toBe('Quitar la página `0x555555558000`');
+    expect(vista({ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 512 })).toBe(
+      'Poner 16 páginas, una cada 2 MiB',
+    );
+    expect(vista({ tipo: 'poner-varias', desde: 0, cuantas: 16, salto: 1 })).toBe(
+      'Poner 16 páginas seguidas',
+    );
+    expect(vista(SEGUIR, estado)).toBe('Mirar la línea 170 de la PML4');
+    expect(vista(SEGUIR, hacer([SEGUIR, SEGUIR, SEGUIR], estado).estado)).toBe('Apuntar la página en la PT');
+    expect(vista(SEGUIR)).toBe('No hay nada a medias');
+    expect(vista({ tipo: 'guion' })).toBe('No queda nada en el guion');
+    expect(vista({ tipo: 'guion' }, motor.iniciar({ guion: [{ tipo: 'poner', pagina: 0 }] }))).toBe(
+      'Poner la página `0x0`',
+    );
+  });
+});

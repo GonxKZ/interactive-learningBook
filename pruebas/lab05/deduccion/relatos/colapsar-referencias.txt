@@ -1,0 +1,51 @@
+Dos referencias seguidas
+Cada fila es lo que vale `T`, y cada columna, cómo se escribe el parámetro. Antes de destapar una casilla, di en qué se queda.
+
+── La historia
+1. [Poner `T = int` en `T`] Con `T = int`, el parámetro `T` queda en `int`. El parámetro no añade nada: es lo que valga `T`.
+     · casilla-1-1 tabla
+2. [Poner `T = int` en `T &`] Con `T = int`, el parámetro `T &` queda en `int &`. Solo hay una referencia, y se queda como está.
+     · casilla-1-2 tabla
+3. [Poner `T = int` en `T &&`] Con `T = int`, el parámetro `T &&` queda en `int &&`. Solo hay una referencia, y se queda como está.
+     · casilla-1-3 tabla
+4. [Poner `T = int &` en `T`] Con `T = int &`, el parámetro `T` queda en `int &`. El parámetro no añade nada: es lo que valga `T`.
+     · casilla-2-1 tabla
+5. [Poner `T = int &` en `T &`] Con `T = int &`, el parámetro `T &` queda en `int &`. Se juntan `&` y `&`. Basta con que una sea `&` para que quede `&`.
+     · casilla-2-2 tabla
+6. [Poner `T = int &` en `T &&`] Con `T = int &`, el parámetro `T &&` queda en `int &`. Se juntan `&` y `&&`. Basta con que una sea `&` para que quede `&`.
+     · casilla-2-3 tabla
+7. [Poner `T = int &&` en `T`] Con `T = int &&`, el parámetro `T` queda en `int &&`. El parámetro no añade nada: es lo que valga `T`.
+     · casilla-3-1 tabla
+8. [Poner `T = int &&` en `T &`] Con `T = int &&`, el parámetro `T &` queda en `int &`. Se juntan `&&` y `&`. Basta con que una sea `&` para que quede `&`.
+     · casilla-3-2 tabla
+9. [Poner `T = int &&` en `T &&`] Con `T = int &&`, el parámetro `T &&` queda en `int &&`. Se juntan dos `&&`, y es la única pareja que da `&&`. De las 4 casillas en las que se juntan dos referencias, solo una se queda en `&&`. Por eso un `T&&` puede acabar siendo un `&`, y un `T&` no puede acabar siendo un `&&`.
+     · casilla-3-3 tabla
+
+tabla · La tabla de las referencias = 9 de 9 casillas destapadas
+  Cada fila es lo que vale `T`, y cada columna, cómo se escribe el parámetro. En la casilla está el tipo que sale al poner una cosa dentro de la otra. De las 4 casillas en las que se juntan dos referencias, solo una se queda en `&&`. Por eso un `T&&` puede acabar siendo un `&`, y un `T&` no puede acabar siendo un `&&`.
+  casilla-1-1 · `T` con `T = int` = `int`
+    Con `T = int`, el parámetro `T` queda en `int`. El parámetro no añade nada: es lo que valga `T`. Lo dice `[dcl.ref]` ¶6.
+  casilla-1-2 · `T &` con `T = int` = `int &`
+    Con `T = int`, el parámetro `T &` queda en `int &`. Solo hay una referencia, y se queda como está. Lo dice `[dcl.ref]` ¶6.
+  casilla-1-3 · `T &&` con `T = int` = `int &&`
+    Con `T = int`, el parámetro `T &&` queda en `int &&`. Solo hay una referencia, y se queda como está. Lo dice `[dcl.ref]` ¶6.
+  casilla-2-1 · `T` con `T = int &` = `int &`
+    Con `T = int &`, el parámetro `T` queda en `int &`. El parámetro no añade nada: es lo que valga `T`. Lo dice `[dcl.ref]` ¶6.
+  casilla-2-2 · `T &` con `T = int &` = `int &`
+    Con `T = int &`, el parámetro `T &` queda en `int &`. Se juntan `&` y `&`. Basta con que una sea `&` para que quede `&`. Lo dice `[dcl.ref]` ¶6.
+  casilla-2-3 · `T &&` con `T = int &` = `int &`
+    Con `T = int &`, el parámetro `T &&` queda en `int &`. Se juntan `&` y `&&`. Basta con que una sea `&` para que quede `&`. Lo dice `[dcl.ref]` ¶6.
+  casilla-3-1 · `T` con `T = int &&` = `int &&`
+    Con `T = int &&`, el parámetro `T` queda en `int &&`. El parámetro no añade nada: es lo que valga `T`. Lo dice `[dcl.ref]` ¶6.
+  casilla-3-2 · `T &` con `T = int &&` = `int &`
+    Con `T = int &&`, el parámetro `T &` queda en `int &`. Se juntan `&&` y `&`. Basta con que una sea `&` para que quede `&`. Lo dice `[dcl.ref]` ¶6.
+  casilla-3-3 · `T &&` con `T = int &&` = `int &&`
+    Con `T = int &&`, el parámetro `T &&` queda en `int &&`. Se juntan dos `&&`, y es la única pareja que da `&&`. Lo dice `[dcl.ref]` ¶6.
+
+── La pregunta
+De las cuatro casillas que juntan dos referencias, ¿cuántas se quedan en `&&`?
+( ) Ninguna
+(x) Una
+( ) Dos
+( ) Las cuatro
+Una: la que junta `&&` con `&&`. En cuanto una de las dos es `&`, gana. Con eso se entiende por qué un parámetro `T&` siempre acaba siendo `&`, y por qué un `T&&` puede acabar siendo cualquiera de los dos.

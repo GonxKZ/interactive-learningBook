@@ -1,0 +1,30 @@
+
+decltype(auto) x = (i);
+
+linea · La línea = 0 de 2 pasos
+  En `decltype(auto) x = (i);`, `decltype(auto)` copia el tipo de lo que hay detrás del `=`, sin moldes.
+  expresion · `(i)` = Sin mirar
+    Todavía no se ha mirado qué es.
+  variable · La variable `x` = Sin tipo todavía
+    Su tipo sale de lo que hay detrás del `=`.
+    → necesita expresion: Su tipo es el de esta expresión.
+
+──
+
+linea · La línea = 1 de 2 pasos
+  En `decltype(auto) x = (i);`, `decltype(auto)` copia el tipo de lo que hay detrás del `=`, sin moldes.
+  expresion · `(i)` = lvalue de tipo `int`
+    `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
+  variable · La variable `x` = Sin tipo todavía
+    Su tipo sale de lo que hay detrás del `=`.
+    → necesita expresion: Su tipo es el de esta expresión.
+
+──
+
+linea · La línea = Compila
+  En `decltype(auto) x = (i);`, `decltype(auto)` copia el tipo de lo que hay detrás del `=`, sin moldes.
+  expresion · `(i)` = lvalue de tipo `int`
+    `(i)` es un lvalue de tipo `int`. Los lvalues llevan un `&`.
+  variable · La variable `x` = `int &x`
+    Con `decltype(auto)` no hay molde que valga: `x` es de tipo `int &`, sin quitar ni poner nada. Lo dice `[dcl.type.auto.deduct]` ¶5.
+    → necesita expresion: Su tipo es el de esta expresión.

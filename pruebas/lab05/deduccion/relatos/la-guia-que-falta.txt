@@ -1,0 +1,134 @@
+La caja que guarda un puntero
+`Caja c("hola");` no dice de qué es la caja. En el primer programa solo hay un constructor. En el segundo, alguien ha escrito además una guía.
+
+── Sin guía
+1. [Preparar la pareja `T v` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+     · pareja-1-1 linea
+2. [Apoyar `T` sobre `const char *`] `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Decidir `T`] De `T` solo habla una pareja, y dice `const char *`.
+     · hueco-1-1 linea
+4. [Escribir la clase que sale] Con `T = const char *`, sale `Caja<const char *>`.
+     · funcion-1 linea
+5. [Pasar `"hola"`] `"hola"` llega a `const char *` tal como es.
+     · llegada-1-1 linea
+6. [Preparar la pareja `Caja<T>` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+     · pareja-2-1 linea
+7. [Apoyar `Caja<T>` sobre `*`] `Caja<T>` sobre `*`. El molde pide una clase o un `enum`, y debajo hay un puntero: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-2-1 capa-2-1-1 linea
+8. [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+     · molde-2 linea
+9. [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T v)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+     · eleccion linea
+10. [Construir `Caja<const char *>`] Las guías ya no cuentan. La clase es `Caja<const char *>`, y el objeto lo hace su constructor `Caja(const char *)`.
+     · construccion linea
+
+linea · La línea = Compila
+  `Caja c("hola");`. Detrás de una plantilla de clase sin `<…>`, el compilador prueba con sus constructores y con sus guías, como si fueran funciones.
+  molde-1 · `template <class T> Caja(T v)` = Vale
+    Tiene un hueco: `T`. Sale de un constructor.
+    pareja-1-1 · `T v` sobre `"hola"` = Encaja
+      `"hola"` es un lvalue de tipo `const char[5]`. Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1. Se pone `T` encima de `const char *`.
+      capa-1-1-1 · `T` sobre `const char *` = `T = const char *`
+        `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `const char *`
+      De `T` solo habla una pareja, y dice `const char *`.
+    funcion-1 · Lo que sale del molde = `Caja<const char *>`
+      Con `T = const char *`, sale `Caja<const char *>`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `"hola"` en `const char *` = Llega
+      `"hola"` llega a `const char *` tal como es.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+  molde-2 · `template <class T> Caja(Caja<T>) -> Caja<T>` = No vale
+    Tiene un hueco: `T`. Está siempre: es la que recibe otra caja igual. `Caja<T>` no encaja sobre `"hola"`. El molde pide una clase o un `enum`, y debajo hay un puntero: `const char *`.
+    pareja-2-1 · `Caja<T>` sobre `"hola"` = No encaja
+      `"hola"` es un lvalue de tipo `const char[5]`. Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1. Se pone `Caja<T>` encima de `const char *`.
+      capa-2-1-1 · `Caja<T>` sobre `*` = No encajan
+        `Caja<T>` sobre `*`. El molde pide una clase o un `enum`, y debajo hay un puntero: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+    hueco-2-1 · El hueco `T` = Vacío
+      Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
+  eleccion · La que se queda con la llamada = `template <class T> Caja(T v)`
+    Se queda con la llamada `template <class T> Caja(T v)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+    → necesita molde-1: Es la que se llama.
+  construccion · El objeto = `Caja<const char *>`
+    Las guías ya no cuentan. La clase es `Caja<const char *>`, y el objeto lo hace su constructor `Caja(const char *)`.
+    → necesita eleccion: Primero hay que saber de qué clase es.
+
+── Con guía
+1. [Preparar la pareja `T v` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+     · pareja-1-1 linea
+2. [Apoyar `T` sobre `const char *`] `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Decidir `T`] De `T` solo habla una pareja, y dice `const char *`.
+     · hueco-1-1 linea
+4. [Escribir la clase que sale] Con `T = const char *`, sale `Caja<const char *>`.
+     · funcion-1 linea
+5. [Pasar `"hola"`] `"hola"` llega a `const char *` tal como es.
+     · llegada-1-1 linea
+6. [Preparar la pareja `Caja<T>` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+     · pareja-2-1 linea
+7. [Apoyar `Caja<T>` sobre `*`] `Caja<T>` sobre `*`. El molde pide una clase o un `enum`, y debajo hay un puntero: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-2-1 capa-2-1-1 linea
+8. [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+     · molde-2 linea
+9. [Preparar la pareja `const char *` sobre `"hola"`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1.
+     · pareja-3-1 linea
+10. [Mirar la pareja `const char *` sobre `"hola"`] En `const char *` no queda ningún hueco, así que de `"hola"` no se deduce nada. Ya se verá si llega.
+     · pareja-3-1 linea
+11. [Escribir la clase que sale] Sale `Caja<std::string>`.
+     · funcion-3 linea
+12. [Pasar `"hola"`] `"hola"` llega a `const char *` tal como es.
+     · llegada-3-1 linea
+13. [Elegir entre las que valen] Se queda con la llamada `Caja(const char *) -> Caja<std::string>`. Reciben el argumento igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.
+     · eleccion linea
+14. [Construir `Caja<std::string>`] Las guías ya no cuentan. La clase es `Caja<std::string>`, y el objeto lo hace su constructor `Caja(std::string)`.
+     · construccion linea
+
+linea · La línea = Compila
+  `Caja c("hola");`. Detrás de una plantilla de clase sin `<…>`, el compilador prueba con sus constructores y con sus guías, como si fueran funciones.
+  molde-1 · `template <class T> Caja(T v)` = Vale
+    Tiene un hueco: `T`. Sale de un constructor.
+    pareja-1-1 · `T v` sobre `"hola"` = Encaja
+      `"hola"` es un lvalue de tipo `const char[5]`. Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1. Se pone `T` encima de `const char *`.
+      capa-1-1-1 · `T` sobre `const char *` = `T = const char *`
+        `T` sobre `const char *`. El hueco se queda con lo que hay debajo: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `const char *`
+      De `T` solo habla una pareja, y dice `const char *`.
+    funcion-1 · Lo que sale del molde = `Caja<const char *>`
+      Con `T = const char *`, sale `Caja<const char *>`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `"hola"` en `const char *` = Llega
+      `"hola"` llega a `const char *` tal como es.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+  molde-2 · `template <class T> Caja(Caja<T>) -> Caja<T>` = No vale
+    Tiene un hueco: `T`. Está siempre: es la que recibe otra caja igual. `Caja<T>` no encaja sobre `"hola"`. El molde pide una clase o un `enum`, y debajo hay un puntero: `const char *`.
+    pareja-2-1 · `Caja<T>` sobre `"hola"` = No encaja
+      `"hola"` es un lvalue de tipo `const char[5]`. Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1. Se pone `Caja<T>` encima de `const char *`.
+      capa-2-1-1 · `Caja<T>` sobre `*` = No encajan
+        `Caja<T>` sobre `*`. El molde pide una clase o un `enum`, y debajo hay un puntero: `const char *`. Lo dice `[temp.deduct.type]` ¶8.
+    hueco-2-1 · El hueco `T` = Vacío
+      Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
+  molde-3 · `Caja(const char *) -> Caja<std::string>` = Vale
+    No es una plantilla: no tiene huecos. Es una guía de deducción: la ha escrito alguien para decir qué caja se quiere.
+    pareja-3-1 · `const char *` sobre `"hola"` = Sin huecos
+      `"hola"` es un lvalue de tipo `const char[5]`. Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `const char *`. Lo dice `[temp.deduct.call]` ¶2.1. Se pone `const char *` encima de `const char *`.
+    funcion-3 · Lo que sale del molde = `Caja<std::string>`
+      Sale `Caja<std::string>`.
+    llegada-3-1 · `"hola"` en `const char *` = Llega
+      `"hola"` llega a `const char *` tal como es.
+      → necesita funcion-3: El parámetro es uno de los de esta función.
+  eleccion · La que se queda con la llamada = `Caja(const char *) -> Caja<std::string>`
+    Se queda con la llamada `Caja(const char *) -> Caja<std::string>`. Reciben el argumento igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.
+    → necesita molde-3: Es la que se llama.
+  construccion · El objeto = `Caja<std::string>`
+    Las guías ya no cuentan. La clase es `Caja<std::string>`, y el objeto lo hace su constructor `Caja(std::string)`.
+    → necesita eleccion: Primero hay que saber de qué clase es.
+
+── La pregunta
+¿Qué es `c` en cada programa?
+( ) Una `Caja<std::string>` en los dos
+(x) Una `Caja<const char*>` y una `Caja<std::string>`
+( ) Una `Caja<char[5]>` y una `Caja<std::string>`
+`Caja<const char*>` y `Caja<std::string>`. El constructor recibe un `T` por valor, y un texto entre comillas es un array: llega como puntero. La guía recibe lo mismo y no es una plantilla, así que gana. Después, la caja se construye con sus constructores de siempre.

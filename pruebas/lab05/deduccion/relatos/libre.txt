@@ -1,0 +1,82 @@
+Tu plantilla
+Escribe arriba una plantilla y unas variables, y abajo una llamada, una línea con `auto` o un objeto de una plantilla de clase.
+
+── La historia
+1. [Preparar la pareja `const T &primero` sobre `"hola"`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-1 linea
+2. [Apoyar `const T` sobre `const char[5]`] `const T` sobre `const char[5]`. El hueco se queda con lo que hay debajo: `char[5]`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Preparar la pareja `Resto &&...demas` sobre `i`] Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-2 linea
+4. [Apoyar `Resto` sobre `int &`] `Resto` sobre `int &`. El hueco se queda con lo que hay debajo: `int &`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-2 capa-1-2-1 hueco-1-2 linea
+5. [Preparar la pareja `Resto &&...demas` sobre `d`] Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const double &` en lugar de con `const double`. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-3 linea
+6. [Apoyar `Resto` sobre `const double &`] `Resto` sobre `const double &`. El hueco se queda con lo que hay debajo: `const double &`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-3 capa-1-3-1 hueco-1-2 linea
+7. [Preparar la pareja `Resto &&...demas` sobre `3`] Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-4 linea
+8. [Apoyar `Resto` sobre `int`] `Resto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-4 capa-1-4-1 hueco-1-2 linea
+9. [Decidir `T`] De `T` solo habla una pareja, y dice `char[5]`.
+     · hueco-1-1 linea
+10. [Decidir `Resto`] De `Resto` solo habla una pareja, y dice `<int &, const double &, int>`.
+     · hueco-1-2 linea
+11. [Escribir la función que sale] Con `T = char[5]` y `Resto = <int &, const double &, int>`, los parámetros quedan así: `f(const char (&)[5], int &, const double &, int &&)`.
+     · funcion-1 linea
+12. [Pasar `"hola"`] `const char (&)[5]` se liga a `"hola"`, sin copiar nada.
+     · llegada-1-1 linea
+13. [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
+     · llegada-1-2 linea
+14. [Pasar `d`] `const double &` se liga a `d`, sin copiar nada.
+     · llegada-1-3 linea
+15. [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
+     · llegada-1-4 linea
+
+linea · La línea = Compila
+  `f("hola", i, d, 3);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T, class... Resto> void f(const T &primero, Resto &&...demas)` = Vale
+    Tiene 2 huecos: `T`, `Resto`.
+    pareja-1-1 · `const T &primero` sobre `"hola"` = Encaja
+      `"hola"` es un lvalue de tipo `const char[5]`. Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Se pone `const T` encima de `const char[5]`.
+      capa-1-1-1 · `const T` sobre `const char[5]` = `T = char[5]`
+        `const T` sobre `const char[5]`. El hueco se queda con lo que hay debajo: `char[5]`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    pareja-1-2 · `Resto &&...demas` sobre `i` = Encaja
+      `i` es un lvalue de tipo `int`. Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3. Se pone `Resto` encima de `int &`.
+      capa-1-2-1 · `Resto` sobre `int &` = `Resto = int &`
+        `Resto` sobre `int &`. El hueco se queda con lo que hay debajo: `int &`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-2: De aquí sale lo que va en ese hueco.
+    pareja-1-3 · `Resto &&...demas` sobre `d` = Encaja
+      `d` es un lvalue de tipo `const double`. Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const double &` en lugar de con `const double`. Lo dice `[temp.deduct.call]` ¶3. Se pone `Resto` encima de `const double &`.
+      capa-1-3-1 · `Resto` sobre `const double &` = `Resto = const double &`
+        `Resto` sobre `const double &`. El hueco se queda con lo que hay debajo: `const double &`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-2: De aquí sale lo que va en ese hueco.
+    pareja-1-4 · `Resto &&...demas` sobre `3` = Encaja
+      `3` es un prvalue de tipo `int`. Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Se pone `Resto` encima de `int`.
+      capa-1-4-1 · `Resto` sobre `int` = `Resto = int`
+        `Resto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-2: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `char[5]`
+      De `T` solo habla una pareja, y dice `char[5]`.
+    hueco-1-2 · El hueco `Resto` = `<int &, const double &, int>`
+      De `Resto` solo habla una pareja, y dice `<int &, const double &, int>`.
+    funcion-1 · Lo que sale del molde = `f(const char (&)[5], int &, const double &, int &&)`
+      Con `T = char[5]` y `Resto = <int &, const double &, int>`, los parámetros quedan así: `f(const char (&)[5], int &, const double &, int &&)`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+      → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `"hola"` en `const char (&)[5]` = Llega
+      `const char (&)[5]` se liga a `"hola"`, sin copiar nada.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+    llegada-1-2 · `i` en `int &` = Llega
+      `int &` se liga a `i`, sin copiar nada.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+    llegada-1-3 · `d` en `const double &` = Llega
+      `const double &` se liga a `d`, sin copiar nada.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+    llegada-1-4 · `3` en `int &&` = Llega
+      `int &&` se liga a un temporal en el que se guarda `3`.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── La pregunta
+Sin pregunta.

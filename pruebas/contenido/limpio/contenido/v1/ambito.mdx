@@ -1,0 +1,39 @@
+Antes de empezar, recuerda qué es la <T id="memoria">memoria</T>.
+
+## El nombre y lo nombrado
+
+<Desarrolla tema="ocultacion" />
+
+Cada llamada guarda sus variables en la <Define id="pila">pila</Define> <F id="r-cpp23" en="§6.7.5.4" />.
+
+<Secuencia id="sec-llamada" />
+
+<Diseccion id="dis-static" />
+
+<Codigo ejemplo="ambito/colgante" archivo="colgante.c" />
+
+<Predice id="que-imprime" pregunta="¿Qué imprime el programa?" ejemplo="ambito/colgante" paso="detectar">
+  <Opcion>Siete</Opcion>
+  <Opcion correcta>Lo detecta el sanitizador</Opcion>
+  <Respuesta>La variable ya no existe.</Respuesta>
+</Predice>
+
+### Medirlo
+
+<Medicion id="ambito/tiempos" />
+
+<RayosX id="rx-nombre" />
+
+<Laboratorio id="lab01" escena="recorrido" />
+
+<Instrumento id="ins-texto" escena="solar" />
+
+<Mito n={6} />
+
+Si hace falta, vuelve a <C id="memoria" a="bytes-con-dirección">los bytes con dirección</C>.
+
+<Ejercicio id="sombra" titulo="Busca la sombra" tipo="lapiz">
+  Encuentra el nombre que tapa a otro.
+  <Pista>Mira las llaves.</Pista>
+  <Solucion>El de dentro.</Solucion>
+</Ejercicio>

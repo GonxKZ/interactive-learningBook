@@ -35,6 +35,13 @@ const REGIONES: readonly Region[] = [
     archivo: { nombre: ARCHIVO, desde: 0 },
     compartida: true,
   },
+  {
+    ...comun,
+    nombre: 'fijas',
+    inicio: BASE + 0x1020,
+    archivo: { nombre: ARCHIVO, desde: 4 },
+    escribir: false,
+  },
 ];
 
 const procesos = fc.constantFrom('A', 'A', 'A', 'B', 'B', 'C');
@@ -104,7 +111,7 @@ const ordenes: fc.Arbitrary<Orden> = fc.oneof(
     arbitrary: fc.record({
       tipo: fc.constant('soltar' as const),
       proceso: procesos,
-      region: fc.constantFrom('datos', 'comun', 'copia', 'fotos', 'ninguna'),
+      region: fc.constantFrom('datos', 'comun', 'copia', 'fotos', 'fijas', 'ninguna'),
     }),
   },
   { weight: 1, arbitrary: fc.record({ tipo: fc.constant('terminar' as const), proceso: procesos }) },
@@ -299,13 +306,15 @@ describe('los trucos del sistema operativo no se notan', () => {
 });
 
 describe('lo que dice cada página de sí misma', () => {
-  /** Lo que promete la explicación de una página, leído como lo leería el lector: qué puede pasar al usarla. */
-  const promete = (explicacion: string, clase: 'leer' | 'escribir'): readonly string[] => {
-    if (explicacion.includes('usarla termina el proceso')) return ['señal'];
+  /** Lo que promete la explicación de una página, leído como lo leería el lector: qué pasará al usarla. */
+  const promete = (explicacion: string, clase: 'leer' | 'escribir', { escribir }: Region): string => {
+    if (explicacion.includes('usarla termina el proceso con SIGBUS')) return 'SIGBUS';
+    if (explicacion.includes('leerla termina el proceso con SIGBUS'))
+      return clase === 'leer' ? 'SIGBUS' : 'SIGSEGV';
     // Habrá un fallo, y no dice cómo acaba: si la región es solo para leer, una escritura acaba mal.
-    if (explicacion.includes('habrá un fallo')) return ['fallo', 'señal'];
-    if (clase === 'leer' || explicacion.includes('sin que el sistema operativo se entere')) return ['nada'];
-    return explicacion.includes('Escribir en ella termina el proceso') ? ['señal'] : ['fallo'];
+    if (explicacion.includes('habrá un fallo')) return clase === 'leer' || escribir ? 'fallo' : 'SIGSEGV';
+    if (clase === 'leer' || explicacion.includes('sin que el sistema operativo se entere')) return 'nada';
+    return explicacion.includes('Escribir en ella termina el proceso') ? 'SIGSEGV' : 'fallo';
   };
 
   test.prop([historias(40), fc.constantFrom(1, 16)], { numRuns: 100 })(
@@ -324,12 +333,14 @@ describe('lo que dice cada página de sí misma', () => {
               { tipo: 'escribir', ...acceso, contenido: 'algo' } as const,
             ]) {
               const despues = cumplir(estado, orden);
-              const murio = despues.hechos.at(-1)?.contenido === null;
               const fallos = despues.cuentas.menores + despues.cuentas.mayores;
               const hubo = fallos > estado.cuentas.menores + estado.cuentas.mayores ? 'fallo' : 'nada';
-              const loQuePaso = murio ? 'señal' : hubo;
-              const cumple = promete(explicacion, orden.tipo).includes(loQuePaso);
-              expect({ explicacion, orden: orden.tipo, loQuePaso, cumple }).toMatchObject({ cumple: true });
+              const loQuePaso = despues.hechos.at(-1)?.senal ?? hubo;
+              expect({ explicacion, orden: orden.tipo, loQuePaso }).toEqual({
+                explicacion,
+                orden: orden.tipo,
+                loQuePaso: promete(explicacion, orden.tipo, region),
+              });
             }
           }
         }

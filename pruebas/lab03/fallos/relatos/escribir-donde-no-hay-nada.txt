@@ -15,7 +15,7 @@ El procesador no distingue una de otra: en las dos falta la página y salta al s
 3. El sistema operativo busca un marco y lo llena de ceros (0 fallos)
   El sistema operativo coge el marco 0 y lo llena de ceros. [fallo, ram/marco-0]
 4. El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
-  La tabla de páginas de A lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-3]
+  La tabla de páginas de A lleva ahora al marco 0, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-3]
 5. El procesador repite la instrucción que había fallado (1 fallo)
   El procesador repite la instrucción, y ahora el proceso A escribe «hola» en la página 3 de `datos`, en el marco 0. [cuentas, fallo, ram/marco-0]
 6. El proceso A escribe «de más» en la dirección `0x7f3a00004000` (1 fallo)
@@ -54,7 +54,7 @@ El procesador no distingue una de otra: en las dos falta la página y salta al s
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
       Páginas que la usan: 0
   cuentas · Cuentas: 1 fallo menor y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.

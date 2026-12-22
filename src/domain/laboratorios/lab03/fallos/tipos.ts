@@ -184,8 +184,8 @@ type Ocurrido =
       readonly tipo: 'sin-compromiso';
       readonly proceso: string;
       readonly paginas: number;
-      /** Lo que ya se había prometido antes. */
-      readonly prometidas: number;
+      /** Lo que ya se había prometido antes; `null` si en este modo no se mira. */
+      readonly prometidas: number | null;
       readonly limite: number;
       readonly para: 'mmap' | 'fork';
     }
@@ -253,6 +253,8 @@ type Ocurrido =
       readonly compartidas: number;
       /** Páginas en las que ninguno de los dos puede escribir ya sin fallar. */
       readonly protegidas: number;
+      /** Regiones del padre con páginas en su tabla que no se apuntan en la del hijo. */
+      readonly sinApuntar: readonly string[];
     }
   | {
       readonly tipo: 'olvida';

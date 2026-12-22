@@ -78,7 +78,7 @@ const sinCompromiso = (
       tipo: 'sin-compromiso',
       proceso: proceso.nombre,
       paginas,
-      prometidas: comprometidas(estado),
+      prometidas: estado.configuracion.compromiso === 'nunca' ? comprometidas(estado) : null,
       limite: estado.marcos.length,
       para,
     },
@@ -123,6 +123,9 @@ function bifurcar(estado: EstadoDeFallos, padre: Proceso, hijo: string): Paso {
   const lineas = padre.regiones
     .filter(({ conPropias }) => conPropias)
     .flatMap((region) => lineasDe(region, padre.tabla));
+  const sinApuntar = padre.regiones
+    .filter((region) => !region.conPropias && lineasDe(region, padre.tabla).length > 0)
+    .map(({ nombre }) => nombre);
   /** El contenido que hay que copiar ya; `null` si basta con apuntar al mismo marco. */
   const paraCopiar = ({ marco }: Enchufe): string | null => {
     const lleno = marco === null ? null : estado.marcos[marco];
@@ -184,6 +187,7 @@ function bifurcar(estado: EstadoDeFallos, padre: Proceso, hijo: string): Paso {
         copiadas: hacenFalta,
         compartidas: compartidos.size,
         protegidas,
+        sinApuntar,
       },
     ],
   };

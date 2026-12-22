@@ -188,30 +188,41 @@ const quedanLibres = (libres: readonly number[]): string => {
   return libres.length === 1 ? `Queda libre el marco ${cuales}.` : `Quedan libres los marcos ${cuales}.`;
 };
 
+/** En qué páginas pierden los dos el permiso de escribir, si en alguna lo tenían. */
+function seProtegen(protegidas: number, compartidas: number): string {
+  if (protegidas === 0) return '';
+  const quita = ' A los dos se les quita el permiso de escribir en';
+  if (protegidas < compartidas) return `${quita} ${enPaginas(protegidas)}, porque en las demás no lo tenían.`;
+  return `${quita} ${protegidas === 1 ? 'esa página' : enPaginas(protegidas)}.`;
+}
+
 function contarBifurca(suceso: Extract<SucesoDeFallos, { tipo: 'bifurca' }>): string {
-  const { proceso, hijo, copiadas, protegidas, compartidas } = suceso;
+  const { proceso, hijo, copiadas, protegidas, compartidas, sinApuntar } = suceso;
   const nace = `Nace ${elProceso(hijo)}, con las mismas regiones que ${proceso}.`;
+  const aparte =
+    sinApuntar.length === 0
+      ? ''
+      : ` Las páginas de ${enumerar(sinApuntar.map((una) => `\`${una}\``))} no se apuntan en la tabla de ${hijo}. Las encontrará él cuando las use, con un fallo.`;
   if (copiadas > 0) {
-    return `${nace} ${copiadas === 1 ? 'Se copia 1 página en un marco nuevo' : `Se copian ${enPaginas(copiadas)}, cada una en un marco nuevo`}.`;
+    return `${nace} ${copiadas === 1 ? 'Se copia 1 página en un marco nuevo' : `Se copian ${enPaginas(copiadas)}, cada una en un marco nuevo`}.${aparte}`;
   }
-  if (compartidas === 0) return `${nace} Todavía no hay ninguna página que repartir.`;
+  if (compartidas === 0)
+    return `${nace}${aparte === '' ? ' Todavía no hay ningún marco que repartir.' : aparte}`;
   const usan = `Los dos usan ${compartidas === 1 ? 'el mismo marco' : `los mismos ${enMarcos(compartidas)}`}, y no se copia nada.`;
-  return protegidas === 0
-    ? `${nace} ${usan}`
-    : `${nace} ${usan} A los dos se les quita el permiso de escribir en ${protegidas === 1 ? 'esa página' : enPaginas(protegidas)}.`;
+  return `${nace} ${usan}${seProtegen(protegidas, compartidas)}${aparte}`;
 }
 
 function contarSinCompromiso(suceso: Extract<SucesoDeFallos, { tipo: 'sin-compromiso' }>): string {
   const { proceso, paginas, prometidas, limite, para } = suceso;
   const pide =
     para === 'mmap'
-      ? `${mayuscula(elProceso(proceso))} pide ${enPaginas(paginas)}`
+      ? `${mayuscula(elProceso(proceso))} pide ${enPaginas(paginas)}${prometidas === null ? ' de una vez' : ''}`
       : `El hijo de ${proceso} podría llegar a necesitar ${enPaginas(paginas)}`;
-  const hay =
-    prometidas === 0
-      ? `la memoria entera tiene ${enMarcos(limite)}`
-      : `ya hay ${unaOVarias(prometidas, 'prometida', 'prometidas')} y la memoria entera tiene ${enMarcos(limite)}`;
-  return `${pide}${prometidas === 0 ? ' y' : ','} ${hay}. El sistema operativo se niega, y \`${para}\` devuelve un error.`;
+  const yaHay =
+    prometidas === null || prometidas === 0
+      ? ''
+      : `, ya hay ${unaOVarias(prometidas, 'prometida', 'prometidas')}`;
+  return `${pide}${yaHay} y la memoria entera tiene ${enMarcos(limite)}. El sistema operativo se niega, y \`${para}\` devuelve un error.`;
 }
 
 function contar(suceso: SucesoDeFallos): Narracion {
@@ -343,8 +354,8 @@ function contarEnchufa(suceso: Extract<SucesoDeFallos, { tipo: 'enchufa' }>): Na
   const { pagina, marco, escribible, mayor, vecinas } = suceso;
   const apunta = `La tabla de páginas de ${pagina.proceso} lleva ahora ${marco === null ? 'a la página de ceros' : `al marco ${marco}`}, ${escribible ? 'con permiso para escribir' : 'sin permiso para escribir'}.`;
   const clase = mayor
-    ? 'Como ha habido que ir al disco, es un fallo mayor.'
-    : 'Es un fallo menor, porque no ha hecho falta el disco.';
+    ? 'Como ha habido que leer del disco, es un fallo mayor.'
+    : 'Es un fallo menor, porque no ha hecho falta leer nada del disco.';
   const dePaso =
     vecinas.length === 0
       ? ''

@@ -11,7 +11,7 @@ El proceso A escribe «uno» en la página 0 de `datos` (0 fallos)
 El sistema operativo termina de atender el fallo (1 fallo)
   La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
-  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
+  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «uno» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
 
 proceso-a · Proceso A: 4 páginas de direcciones, 1 en la memoria
@@ -60,7 +60,7 @@ ram · Memoria: 3 marcos ocupados de 6
   ram/marco-5 · Marco 5: Libre
     Son 4096 bytes de RAM que no está usando nadie.
   ram/ceros · Página de ceros: Ahora no la usa nadie
-    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
     Páginas que la usan: 0
 archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 2 en la memoria
   Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.

@@ -15,7 +15,7 @@ Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido s
   El proceso C quiere escribir en la página 0 de `datos`. La tabla de páginas dice dónde está, pero no deja escribir. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `datos` y el acceso está permitido. Ese marco lo usa alguien más, así que hay que copiarlo antes de escribir.
   El sistema operativo coge el marco 4 y copia en él lo que hay en el marco 0. [ram/marco-4]
-  La tabla de páginas de C lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-c, proceso-c/datos/pagina-0]
+  La tabla de páginas de C lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [cuentas, proceso-c, proceso-c/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso C escribe «cinco» en la página 0 de `datos`, en el marco 4. [cuentas, ram/marco-4]
 — así está todo en el paso 3 —
   proceso-a · Proceso A: 4 páginas de direcciones, 4 en la memoria
@@ -123,7 +123,7 @@ Ocupan 5. Si sumas lo que dice cada uno salen 12, porque cada marco compartido s
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
       Páginas que la usan: 0
   cuentas · Cuentas: 5 fallos menores y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.

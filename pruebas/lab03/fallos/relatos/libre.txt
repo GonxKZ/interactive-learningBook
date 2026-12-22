@@ -11,7 +11,7 @@ Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suel
 4. El sistema operativo busca un marco y lo llena de ceros (0 fallos)
   El sistema operativo coge el marco 2 y lo llena de ceros. [fallo, ram/marco-2]
 5. El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
-  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-0]
+  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-0]
 6. El procesador repite la instrucción que había fallado (1 fallo)
   El procesador repite la instrucción, y ahora el proceso A escribe «hola» en la página 0 de `datos`, en el marco 2. [cuentas, fallo, ram/marco-2]
 7. El proceso B reserva 6 páginas privadas, del archivo `album.jpg`, en `fotos` (1 fallo)
@@ -23,7 +23,7 @@ Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suel
 10. El sistema operativo usa la página que ya está en la memoria (1 fallo)
   La página 0 de `album.jpg` está en el marco 0. No hay que copiar nada. [fallo]
 11. El sistema operativo apunta el resultado en la tabla de páginas (2 fallos)
-  La tabla de páginas de B lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. De paso apunta otra página vecina que ya estaba en la memoria. [fallo, cuentas, proceso-b, proceso-b/fotos/pagina-0, proceso-b/fotos/pagina-1]
+  La tabla de páginas de B lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. De paso apunta otra página vecina que ya estaba en la memoria. [fallo, cuentas, proceso-b, proceso-b/fotos/pagina-0, proceso-b/fotos/pagina-1]
 12. El procesador repite la instrucción que había fallado (2 fallos)
   El procesador repite la instrucción, y ahora el proceso B lee la página 0 de `fotos`, que está en el marco 0: «playa». [cuentas, fallo]
 13. El proceso B escribe «sierra, recortada» en la página 1 de `fotos` (2 fallos)
@@ -82,7 +82,7 @@ Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suel
       proceso-b/fotos/pagina-5 · Página 5 de `fotos`, en B: Sin marco
         Empieza en `0x7f3a01005000`. La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.
   fallo · Fallo de página: Falta saber de qué región es
-    El proceso B quiere escribir en la página 1 de `fotos`, y no tiene permiso para escribir ahí. El programa espera mientras el sistema operativo lo arregla.
+    El proceso B quiere escribir en la página 1 de `fotos`, y la tabla de páginas no le deja escribir ahí. El programa espera mientras el sistema operativo lo arregla.
     (03-libro-2025-xv6-riscv-rev5, §5.1 y §5.3)
   ram · Memoria: 3 marcos ocupados de 8
     La RAM, partida en marcos de 4096 bytes. En cada uno cabe una página.
@@ -111,7 +111,7 @@ Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suel
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
       Páginas que la usan: 0
   archivo-album-jpg · Archivo `album.jpg`: 6 páginas, 2 en la memoria
     Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
@@ -145,7 +145,7 @@ Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suel
 15. El sistema operativo busca un marco y copia la página en él (2 fallos)
   El sistema operativo coge el marco 3 y copia en él lo que hay en el marco 1. [fallo, ram/marco-3]
 16. El sistema operativo apunta el resultado en la tabla de páginas (3 fallos)
-  La tabla de páginas de B lleva ahora al marco 3, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-b, proceso-b/fotos/pagina-1]
+  La tabla de páginas de B lleva ahora al marco 3, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [fallo, cuentas, proceso-b, proceso-b/fotos/pagina-1]
 17. El procesador repite la instrucción que había fallado (3 fallos)
   El procesador repite la instrucción, y ahora el proceso B escribe «sierra, recortada» en la página 1 de `fotos`, en el marco 3. [cuentas, fallo, ram/marco-3]
 18. El proceso A devuelve el contenido de la página 0 de `datos` (3 fallos)
@@ -157,7 +157,7 @@ Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suel
 21. El sistema operativo recurre a la página de ceros (3 fallos)
   Le vale la página de ceros, un marco que comparten todos los procesos. No se gasta ninguno. [fallo]
 22. El sistema operativo apunta el resultado en la tabla de páginas (4 fallos)
-  La tabla de páginas de A lleva ahora a la página de ceros, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-0]
+  La tabla de páginas de A lleva ahora a la página de ceros, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [fallo, cuentas, proceso-a, proceso-a/datos/pagina-0]
 23. El procesador repite la instrucción que había fallado (4 fallos)
   El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `datos`, que está en la página de ceros: «ceros». [cuentas, fallo]
 24. El proceso B suelta `fotos` (4 fallos)

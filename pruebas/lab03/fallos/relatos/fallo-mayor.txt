@@ -14,7 +14,7 @@ B falla porque tiene su propia tabla de páginas, y en ella esa página no está
 3. El sistema operativo lee la página del disco (0 fallos)
   El sistema operativo lee del disco la página 2 de `calles.map` y la deja en el marco 0. [fallo, ram/marco-0]
 4. El sistema operativo apunta el resultado en la tabla de páginas (1 fallo)
-  La tabla de páginas de A lleva ahora al marco 0, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [fallo, cuentas, proceso-a, proceso-a/mapa/pagina-2]
+  La tabla de páginas de A lleva ahora al marco 0, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [fallo, cuentas, proceso-a, proceso-a/mapa/pagina-2]
 5. El procesador repite la instrucción que había fallado (1 fallo)
   El procesador repite la instrucción, y ahora el proceso A lee la página 2 de `mapa`, que está en el marco 0: «sur». [cuentas, fallo]
 6. El proceso B lee la página 2 de `mapa` (1 fallo)
@@ -24,7 +24,7 @@ B falla porque tiene su propia tabla de páginas, y en ella esa página no está
 8. El sistema operativo usa la página que ya está en la memoria (1 fallo)
   La página 2 de `calles.map` está en el marco 0. No hay que copiar nada. [fallo]
 9. El sistema operativo apunta el resultado en la tabla de páginas (2 fallos)
-  La tabla de páginas de B lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [fallo, cuentas, proceso-b, proceso-b/mapa/pagina-2]
+  La tabla de páginas de B lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [fallo, cuentas, proceso-b, proceso-b/mapa/pagina-2]
 10. El procesador repite la instrucción que había fallado (2 fallos)
   El procesador repite la instrucción, y ahora el proceso B lee la página 2 de `mapa`, que está en el marco 0: «sur». [cuentas, fallo]
 — así está todo en el paso 10 —
@@ -116,7 +116,7 @@ B falla porque tiene su propia tabla de páginas, y en ella esa página no está
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
       Páginas que la usan: 0
   archivo-calles-map · Archivo `calles.map`: 8 páginas, 1 en la memoria
     Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.

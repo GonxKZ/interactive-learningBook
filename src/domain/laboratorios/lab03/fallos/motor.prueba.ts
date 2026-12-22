@@ -508,3 +508,98 @@ describe('lo que se dice de una página que ya ha tenido otra vida', () => {
     expect(dicho).not.toMatch(/la ha leído/iu);
   });
 });
+
+describe('lo que se dice va con lo que se ve al lado', () => {
+  /** Lo que se cuenta al cumplir una orden entera. */
+  const alMandar = (estado: EstadoDeFallos, orden: Orden): string => {
+    const empezada = motor.reducir(estado, { tipo: 'mandar', orden });
+    const seguida =
+      empezada.estado.enCurso === null ? null : motor.reducir(empezada.estado, { tipo: 'orden-entera' });
+    return [...empezada.sucesos, ...(seguida?.sucesos ?? [])]
+      .map((suceso) => motor.narrar(suceso).texto)
+      .join('\n');
+  };
+  const comun = anonima({ nombre: 'comun', inicio: P + 100, compartida: true });
+
+  it('un fallo es menor porque no se ha leído del disco, aunque se haya escrito en él', () => {
+    const notas = delArchivo({ compartida: true });
+    const guion = [reservar(notas), escribir(notas.inicio, 'cambiada')];
+    const soltada: Orden = { tipo: 'soltar', proceso: 'A', region: 'mapa' };
+    const lleno = correr([...guion, soltada, reservar(anonima())], {
+      archivos: [NOTAS],
+      marcos: 1,
+      compromiso: 'siempre',
+    });
+    const dicho = alMandar(lleno, escribir(P, 'hola'));
+    expect(dicho).toContain('primero se escribe en el disco');
+    expect(dicho).toContain('Es un fallo menor, porque no ha hecho falta leer nada del disco.');
+  });
+
+  it.each([
+    ['segun', 'El proceso A pide 9 páginas de una vez y la memoria entera tiene 8 marcos.'],
+    ['nunca', 'El proceso A pide 9 páginas, ya hay 4 prometidas y la memoria entera tiene 8 marcos.'],
+  ] as const)('con el compromiso «%s», una negativa solo cuenta lo que se ha mirado', (compromiso, dice) => {
+    const estado = correr([reservar(anonima())], { compromiso, marcos: 8 });
+    expect(alMandar(estado, reservar(anonima({ nombre: 'otra', inicio: P + 50, paginas: 9 })))).toContain(
+      dice,
+    );
+  });
+
+  it('`fork` dice qué páginas no apunta, y solo si no hay ninguna dice que no hay nada que repartir', () => {
+    const conComun = correr([reservar(comun), escribir(comun.inicio, 'hola')]);
+    expect(alMandar(conComun, fork)).toBe(
+      'Nace el proceso B, con las mismas regiones que A. Las páginas de `comun` no se apuntan en la tabla de B. Las encontrará él cuando las use, con un fallo.',
+    );
+    const conLasDos = correr([...[reservar(comun), reservar(anonima())], leer(comun.inicio), leer(P)]);
+    expect(alMandar(conLasDos, fork)).toContain('Las páginas de `datos` y `comun` no se apuntan');
+    const mezcla = correr([
+      ...[reservar(comun), reservar(anonima()), leer(comun.inicio), escribir(P, 'mía')],
+    ]);
+    expect(alMandar(mezcla, fork)).toMatch(/usan el mismo marco.*Las páginas de `comun` no se apuntan/u);
+    expect(alMandar(correr([reservar(comun)]), fork)).toContain('no hay ningún marco que repartir');
+  });
+
+  it('un segundo `fork` dice cuántas páginas pierden el permiso y por qué no son todas', () => {
+    const tres = [0, 1, 2].map((indice) => escribir(P + indice, `la ${indice}`));
+    const estado = correr([reservar(anonima()), ...tres, fork, escribir(P, 'cambiada')]);
+    const dicho = alMandar(estado, { tipo: 'fork', proceso: 'A', hijo: 'C' });
+    expect(dicho).toContain('los mismos 3 marcos');
+    expect(dicho).toContain('el permiso de escribir en 1 página, porque en las demás no lo tenían.');
+  });
+
+  it('la ficha del fallo distingue lo que deja la región de lo que deja la tabla', () => {
+    const estado = correr([reservar(anonima()), escribir(P, 'uno'), fork]);
+    let { estado: actual } = motor.reducir(estado, { tipo: 'mandar', orden: escribir(P, 'dos') });
+    const dichos: string[] = [];
+    while (actual.enCurso !== null) {
+      dichos.push(motor.examinar(actual, 'fallo')?.explicacion ?? 'no está');
+      actual = motor.reducir(actual, { tipo: 'paso' }).estado;
+    }
+    const [alEmpezar, ...resto] = dichos;
+    expect(alEmpezar).toContain('la tabla de páginas no le deja escribir ahí');
+    expect(resto.at(-1)).toContain('La tabla de páginas ya está arreglada');
+    expect(dichos.filter((dicho) => /no tiene permiso/u.test(dicho))).toEqual([]);
+    expect(resto.at(-1)).not.toMatch(/no dice dónde está|no le deja/u);
+  });
+
+  it('más allá del final de un archivo que no se puede escribir, cada acceso acaba en su señal', () => {
+    const corta = delArchivo({ paginas: 6, escribir: false });
+    const estado = correr([reservar(corta)], { archivos: [NOTAS] });
+    const dicho = motor.examinar(estado, 'proceso-a/mapa/pagina-5')?.explicacion;
+    expect(dicho).toMatch(/leerla termina el proceso con SIGBUS.*escribir en ella, con SIGSEGV/u);
+    const senal = (orden: Orden) => {
+      const { estado: antes } = motor.reducir(estado, { tipo: 'mandar', orden });
+      return hastaElFinal(antes).hechos.at(-1)?.senal;
+    };
+    expect([senal(leer(corta.inicio + 5)), senal(escribir(corta.inicio + 5, 'x'))]).toEqual([
+      'SIGBUS',
+      'SIGSEGV',
+    ]);
+  });
+
+  it('la página de ceros dice que no está en la cuenta de los marcos', () => {
+    const estado = correr([reservar(anonima()), leer(P)]);
+    expect(enUso(estado)).toBe(0);
+    expect(motor.examinar(estado, 'ram/ceros')?.explicacion).toContain('no está en la cuenta de los marcos');
+  });
+});

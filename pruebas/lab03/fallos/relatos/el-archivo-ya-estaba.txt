@@ -12,7 +12,7 @@ Hay 1, y es menor. Al atender la primera página, el sistema operativo apunta ta
   El proceso A quiere leer la página 0 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo ya está en la memoria, porque alguien la había usado antes.
   La página 0 de `calles.map` está en el marco 0. No hay que copiar nada.
-  La tabla de páginas de A lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. De paso apunta otras 7 páginas vecinas que ya estaban en la memoria. [cuentas, proceso-a, proceso-a/mapa/pagina-0, proceso-a/mapa/pagina-1, proceso-a/mapa/pagina-2, proceso-a/mapa/pagina-3, proceso-a/mapa/pagina-4, proceso-a/mapa/pagina-5, proceso-a/mapa/pagina-6, proceso-a/mapa/pagina-7]
+  La tabla de páginas de A lleva ahora al marco 0, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. De paso apunta otras 7 páginas vecinas que ya estaban en la memoria. [cuentas, proceso-a, proceso-a/mapa/pagina-0, proceso-a/mapa/pagina-1, proceso-a/mapa/pagina-2, proceso-a/mapa/pagina-3, proceso-a/mapa/pagina-4, proceso-a/mapa/pagina-5, proceso-a/mapa/pagina-6, proceso-a/mapa/pagina-7]
   El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `mapa`, que está en el marco 0: «centro». [cuentas]
 2. El proceso A lee la página 1 de `mapa` (1 fallo)
   El proceso A lee la página 1 de `mapa`, que está en el marco 1: «norte». La tabla de páginas ya dice dónde está, y el sistema operativo ni se entera. [cuentas]
@@ -122,7 +122,7 @@ Hay 1, y es menor. Al atender la primera página, el sistema operativo apunta ta
     ram/marco-15 · Marco 15: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
       Páginas que la usan: 0
   archivo-calles-map · Archivo `calles.map`: 8 páginas, 8 en la memoria
     Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.
@@ -161,47 +161,47 @@ Hay 1, y es menor. Al atender la primera página, el sistema operativo apunta ta
   El proceso A quiere leer la página 0 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 0 de `calles.map` y la deja en el marco 0. [ram/marco-0]
-  La tabla de páginas de A lleva ahora al marco 0, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-0]
+  La tabla de páginas de A lleva ahora al marco 0, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `mapa`, que está en el marco 0: «centro». [cuentas]
 2. El proceso A lee la página 1 de `mapa` (2 fallos)
   El proceso A quiere leer la página 1 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 1 de `calles.map` y la deja en el marco 1. [ram/marco-1]
-  La tabla de páginas de A lleva ahora al marco 1, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-1]
+  La tabla de páginas de A lleva ahora al marco 1, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-1]
   El procesador repite la instrucción, y ahora el proceso A lee la página 1 de `mapa`, que está en el marco 1: «norte». [cuentas]
 3. El proceso A lee la página 2 de `mapa` (3 fallos)
   El proceso A quiere leer la página 2 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 2 de `calles.map` y la deja en el marco 2. [ram/marco-2]
-  La tabla de páginas de A lleva ahora al marco 2, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-2]
+  La tabla de páginas de A lleva ahora al marco 2, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-2]
   El procesador repite la instrucción, y ahora el proceso A lee la página 2 de `mapa`, que está en el marco 2: «sur». [cuentas]
 4. El proceso A lee la página 3 de `mapa` (4 fallos)
   El proceso A quiere leer la página 3 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 3 de `calles.map` y la deja en el marco 3. [ram/marco-3]
-  La tabla de páginas de A lleva ahora al marco 3, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-3]
+  La tabla de páginas de A lleva ahora al marco 3, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-3]
   El procesador repite la instrucción, y ahora el proceso A lee la página 3 de `mapa`, que está en el marco 3: «este». [cuentas]
 5. El proceso A lee la página 4 de `mapa` (5 fallos)
   El proceso A quiere leer la página 4 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 4 de `calles.map` y la deja en el marco 4. [ram/marco-4]
-  La tabla de páginas de A lleva ahora al marco 4, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-4]
+  La tabla de páginas de A lleva ahora al marco 4, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-4]
   El procesador repite la instrucción, y ahora el proceso A lee la página 4 de `mapa`, que está en el marco 4: «oeste». [cuentas]
 6. El proceso A lee la página 5 de `mapa` (6 fallos)
   El proceso A quiere leer la página 5 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 5 de `calles.map` y la deja en el marco 5. [ram/marco-5]
-  La tabla de páginas de A lleva ahora al marco 5, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-5]
+  La tabla de páginas de A lleva ahora al marco 5, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-5]
   El procesador repite la instrucción, y ahora el proceso A lee la página 5 de `mapa`, que está en el marco 5: «puerto». [cuentas]
 7. El proceso A lee la página 6 de `mapa` (7 fallos)
   El proceso A quiere leer la página 6 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 6 de `calles.map` y la deja en el marco 6. [ram/marco-6]
-  La tabla de páginas de A lleva ahora al marco 6, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-6]
+  La tabla de páginas de A lleva ahora al marco 6, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-6]
   El procesador repite la instrucción, y ahora el proceso A lee la página 6 de `mapa`, que está en el marco 6: «monte». [cuentas]
 8. El proceso A lee la página 7 de `mapa` (8 fallos)
   El proceso A quiere leer la página 7 de `mapa`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `mapa` y el acceso está permitido. La página del archivo no está en la memoria. Hay que ir a buscarla al disco.
   El sistema operativo lee del disco la página 7 de `calles.map` y la deja en el marco 7. [ram/marco-7]
-  La tabla de páginas de A lleva ahora al marco 7, sin permiso para escribir. Como ha habido que ir al disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-7]
+  La tabla de páginas de A lleva ahora al marco 7, sin permiso para escribir. Como ha habido que leer del disco, es un fallo mayor. [cuentas, proceso-a, proceso-a/mapa/pagina-7]
   El procesador repite la instrucción, y ahora el proceso A lee la página 7 de `mapa`, que está en el marco 7: «leyenda». [cuentas]

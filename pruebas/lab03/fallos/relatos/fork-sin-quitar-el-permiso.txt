@@ -84,7 +84,7 @@ Lee «del hijo». B tiene permiso y escribe sin que el sistema operativo se ente
     ram/marco-7 · Marco 7: Libre
       Son 4096 bytes de RAM que no está usando nadie.
     ram/ceros · Página de ceros: Ahora no la usa nadie
-      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+      Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
       Páginas que la usan: 0
   cuentas · Cuentas: 1 fallo menor y 0 mayores
     Un fallo es mayor si ha habido que leer del disco, y menor si no. El sistema operativo mira cada petición por separado y la acepta si cabría ella sola en la memoria, sin sumar lo que ya ha prometido.
@@ -105,7 +105,7 @@ Lee «del hijo». B tiene permiso y escribe sin que el sistema operativo se ente
   El proceso B quiere escribir en la página 0 de `datos`. La tabla de páginas dice dónde está, pero no deja escribir. Es un fallo de página, y entra el sistema operativo.
   La dirección es de `datos` y el acceso está permitido. Ese marco lo usa alguien más, así que hay que copiarlo antes de escribir.
   El sistema operativo coge el marco 1 y copia en él lo que hay en el marco 0. [ram/marco-1]
-  La tabla de páginas de B lleva ahora al marco 1, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-b, proceso-b/datos/pagina-0]
+  La tabla de páginas de B lleva ahora al marco 1, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [cuentas, proceso-b, proceso-b/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso B escribe «del hijo» en la página 0 de `datos`, en el marco 1. [cuentas, ram/marco-1]
 3. El proceso A lee la página 0 de `datos` (2 fallos)
   El proceso A lee la página 0 de `datos`, que está en el marco 0: «del padre». La tabla de páginas ya dice dónde está, y el sistema operativo ni se entera. [cuentas]

@@ -1,5 +1,5 @@
 El proceso A crea al proceso Z con `fork` (0 fallos)
-  Nace el proceso Z, con las mismas regiones que A. Todavía no hay ninguna página que repartir. [proceso-z]
+  Nace el proceso Z, con las mismas regiones que A. Todavía no hay ningún marco que repartir. [proceso-z]
 El proceso A reserva 4 páginas privadas, en `datos` (0 fallos)
   El proceso A ya tiene 4 páginas de direcciones en `datos`, a partir de `0x7f3a00000000`, y ningún marco. El sistema operativo se compromete a ponerles un marco si hacen falta. [proceso-a/datos, proceso-a, cuentas]
 El proceso A reserva 3 páginas privadas, del archivo `notas.txt`, en `copia` (0 fallos)
@@ -9,23 +9,23 @@ El proceso A escribe «uno» en la página 0 de `datos` (0 fallos)
 El sistema operativo termina de atender el fallo (1 fallo)
   La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 2 y lo llena de ceros. [ram/marco-2]
-  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
+  La tabla de páginas de A lleva ahora al marco 2, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [cuentas, proceso-a, proceso-a/datos/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A escribe «uno» en la página 0 de `datos`, en el marco 2. [cuentas, ram/marco-2]
 El proceso A lee la página 0 de `copia` (1 fallo)
   El proceso A quiere leer la página 0 de `copia`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (2 fallos)
   La dirección es de `copia` y el acceso está permitido. La página del archivo ya está en la memoria, porque alguien la había usado antes.
   La página 1 de `notas.txt` está en el marco 1. No hay que copiar nada.
-  La tabla de páginas de A lleva ahora al marco 1, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/copia/pagina-0]
+  La tabla de páginas de A lleva ahora al marco 1, sin permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [cuentas, proceso-a, proceso-a/copia/pagina-0]
   El procesador repite la instrucción, y ahora el proceso A lee la página 0 de `copia`, que está en el marco 1: «vino». [cuentas]
 El proceso A crea al proceso B con `fork` (2 fallos)
-  Nace el proceso B, con las mismas regiones que A. Se copia 1 página en un marco nuevo. [proceso-b]
+  Nace el proceso B, con las mismas regiones que A. Se copia 1 página en un marco nuevo. Las páginas de `copia` no se apuntan en la tabla de B. Las encontrará él cuando las use, con un fallo. [proceso-b]
 El proceso A escribe «dos» en la página 1 de `datos` (2 fallos)
   El proceso A quiere escribir en la página 1 de `datos`. La tabla de páginas no dice en qué marco está. Es un fallo de página, y entra el sistema operativo. [fallo]
 El sistema operativo termina de atender el fallo (3 fallos)
   La dirección es de `datos` y el acceso está permitido. No tiene marco. Hay que darle uno, lleno de ceros.
   El sistema operativo coge el marco 4 y lo llena de ceros. [ram/marco-4]
-  La tabla de páginas de A lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta el disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
+  La tabla de páginas de A lleva ahora al marco 4, con permiso para escribir. Es un fallo menor, porque no ha hecho falta leer nada del disco. [cuentas, proceso-a, proceso-a/datos/pagina-1]
   El procesador repite la instrucción, y ahora el proceso A escribe «dos» en la página 1 de `datos`, en el marco 4. [cuentas, ram/marco-4]
 El proceso A crea al proceso C con `fork` (3 fallos)
   Para copiar la memoria de A hacen falta 2 marcos y solo hay 1. El sistema operativo se niega, y `fork` devuelve un error.
@@ -171,7 +171,7 @@ ram · Memoria: 5 marcos ocupados de 5
     Solo lo usa un proceso.
     Líneas de tablas que lo usan: 1
   ram/ceros · Página de ceros: Ahora no la usa nadie
-    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.
+    Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.
     Páginas que la usan: 0
 archivo-notas-txt · Archivo `notas.txt`: 3 páginas, 1 en la memoria
   Está en el disco. Las páginas que alguien ha leído se quedan además en la memoria, y sirven para todos los procesos.

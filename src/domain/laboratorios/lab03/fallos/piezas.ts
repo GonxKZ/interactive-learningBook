@@ -77,9 +77,12 @@ function siLaUsa(
     if (archivo === null) {
       return 'Por ahora solo es una dirección. La próxima vez que el programa la use habrá un fallo de página.';
     }
-    return archivo.desde + indice < (estado.disco[archivo.nombre]?.length ?? 0)
-      ? 'La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.'
-      : 'El archivo se acaba antes de llegar aquí, así que usarla termina el proceso con SIGBUS.';
+    if (archivo.desde + indice < (estado.disco[archivo.nombre]?.length ?? 0)) {
+      return 'La tabla de páginas no dice dónde está. La próxima vez que el programa la use habrá un fallo de página.';
+    }
+    return escribir
+      ? 'El archivo se acaba antes de llegar aquí, así que usarla termina el proceso con SIGBUS.'
+      : 'El archivo se acaba antes de llegar aquí, así que leerla termina el proceso con SIGBUS. También lo termina escribir en ella, con SIGSEGV, porque la región es solo para leer.';
   }
   if (!escribir) {
     return `${enchufe.marco === null ? 'Se lee en la página de ceros.' : 'Se puede leer sin avisar a nadie.'} Escribir en ella termina el proceso, porque la región es solo para leer.`;
@@ -222,19 +225,19 @@ const FASES: Readonly<Record<Fallo['fase'], string>> = {
 
 function elFallo(estado: EstadoDeFallos, { orden, fase, marco, porPermiso }: Fallo): PiezaViva {
   const pagina = nombrar(estado, orden.proceso, orden.pagina);
-  const quiere = orden.tipo === 'leer' ? 'leer' : 'escribir en';
+  const quiere = `El proceso ${orden.proceso} quiere ${orden.tipo === 'leer' ? 'leer' : 'escribir en'} ${laPagina(pagina)}`;
+  const loQueFalta =
+    fase === 'repetir'
+      ? `${quiere}. La tabla de páginas ya está arreglada. Falta que el procesador repita la instrucción.`
+      : `${quiere}, y la tabla de páginas ${porPermiso ? 'no le deja escribir ahí' : 'no dice dónde está'}. El programa espera mientras el sistema operativo lo arregla.`;
   const relaciones: readonly RelacionViva[] =
     marco === null
       ? []
       : [{ tipo: 'necesita', hacia: idDeMarco(marco), explicacion: 'Es el marco con el que se atiende.' }];
-  return pieza(
-    'fallo',
-    null,
-    'Fallo de página',
-    FASES[fase],
-    `El proceso ${orden.proceso} quiere ${quiere} ${laPagina(pagina)}, y ${porPermiso ? 'no tiene permiso para escribir ahí' : 'la tabla de páginas no dice dónde está'}. El programa espera mientras el sistema operativo lo arregla.`,
-    { relaciones, cita: { recurso: XV6, lugar: '§5.1 y §5.3' } },
-  );
+  return pieza('fallo', null, 'Fallo de página', FASES[fase], loQueFalta, {
+    relaciones,
+    cita: { recurso: XV6, lugar: '§5.1 y §5.3' },
+  });
 }
 
 // ── La memoria ──
@@ -325,7 +328,7 @@ function laRam(estado: EstadoDeFallos): readonly PiezaViva[] {
       leenCeros === 0
         ? 'Ahora no la usa nadie'
         : `La ${leenCeros === 1 ? 'usa' : 'usan'} ${enPaginas(leenCeros)}`,
-      'Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, y nadie puede escribir en él.',
+      'Un marco lleno de ceros que el sistema operativo presta a quien lee memoria en la que no hay nada guardado. Es uno para todos, nadie puede escribir en él y no está en la cuenta de los marcos.',
       { cifras: [cifra('Páginas que la usan', leenCeros)] },
     ),
   ];

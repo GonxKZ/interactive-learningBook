@@ -92,7 +92,7 @@ const leidas = ({ estado }: Final<Estado>): number =>
 
 const sieteBitsBastan: Escena = {
   id: 'siete-bits-bastan',
-  titulo: 'Siete bits bastan',
+  titulo: 'Una etiqueta de siete bits',
   invitacion:
     'Busca seis claves que no están en una tabla con veintiséis. Cada vez que una etiqueta coincide hay que ir a leer la clave. La segunda historia guarda etiquetas de dos bits.',
   configuracion: { ...CON_CONTROL, inicial: VEINTISEIS, programa: SEIS_QUE_NO_ESTAN },
@@ -124,7 +124,7 @@ const DESPUES_DE_BORRAR = [...quitar(14), ...buscar(45), poner(45)];
 
 const laLapida: Escena = {
   id: 'la-lapida',
-  titulo: 'Para qué sirve una lápida',
+  titulo: 'Quitar una clave de un grupo lleno',
   invitacion:
     'El grupo 0 se llenó y la clave 45, que también era suya, tuvo que irse al otro. Quita la 14 del grupo lleno y busca la 45. Una historia deja una lápida y la otra vacía la casilla sin más.',
   configuracion: { ...CON_CONTROL, inicial: DIECISIETE_DEL_MISMO_GRUPO, programa: DESPUES_DE_BORRAR },

@@ -33,13 +33,21 @@ export const mesaDeTablas: MesaDeTablas = {
       },
       {
         recurso: 'abseil-2026-containers',
-        lugar: 'apartados sobre `flat_hash_map` y la estabilidad de los punteros',
+        lugar: '`absl::flat_hash_map`, «Guarantees»: al crecer dejan de valer los punteros a sus elementos',
       },
       {
         recurso: 'mehlhorn-sanders-2007-toolbox',
         lugar: '§4.3, borrado con marcas y borrado que cierra el hueco',
       },
-      { recurso: 'celis-1986-robin-hood', lugar: 'capítulos sobre inserción y búsqueda' },
+      {
+        recurso: 'celis-1986-robin-hood',
+        lugar:
+          '§2.1, la regla al insertar y por qué la media no cambia; la tesis la analiza con sondeo al azar, y aquí se aplica al sondeo lineal',
+      },
+      {
+        recurso: '07-spec-2023-wg21-cpp23-n4950',
+        lugar: '§24.2.8.1: al crecer, las referencias a los elementos de `std::unordered_map` siguen valiendo',
+      },
     ],
   },
   motor,

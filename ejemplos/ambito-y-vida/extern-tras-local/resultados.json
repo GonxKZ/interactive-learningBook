@@ -1,0 +1,47 @@
+{
+  "id": "ambito-y-vida/extern-tras-local",
+  "huella": "91860bc42f627b6081e662e2d600459c2eec31ea60c48ff57f935c5ca57a6d03",
+  "huellas": {
+    "manifiesto": "78e540e602786edf8da0da3991dc8a6ada33990796cde7e18baef67e1709952e",
+    "archivos": [
+      {
+        "nombre": "tres-enes.c",
+        "huella": "5eefc627d5004564518c68c93add02c244db8088f760346cb9de1a74449edf4f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:43.555Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 tres-enes.c -o tres-enes",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tres-enes.c: In function ‘main’:\ntres-enes.c:8:20: error: variable previously declared ‘static’ redeclared ‘extern’\n    8 |         extern int n;\n      |                    ^\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 tres-enes.c -o tres-enes && ./tres-enes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -x c++ tres-enes.c -o tres-enes && ./tres-enes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    }
+  ]
+}

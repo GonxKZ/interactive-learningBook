@@ -1,0 +1,63 @@
+import { fc, test } from '@fast-check/vitest';
+import { describe, expect } from 'vitest';
+import { palabrasDe, plegar, raizDe } from './texto.ts';
+
+/** Letras con y sin tilde, mayúsculas, cifras, signos y separadores: lo que trae un título real. */
+const letra = fc.constantFrom(
+  ...Array.from('aábcçdeéfghiíjklmnñoópqrstuúüvwxyzAÁBCDEÉFIÍNÑOÓUÚÜXZ0123456789'),
+);
+const signo = fc.constantFrom(...Array.from(' -_·.,:;()¿?¡!«»"\'’/+#—'));
+const texto = fc
+  .array(fc.oneof({ weight: 4, arbitrary: letra }, { weight: 1, arbitrary: signo }))
+  .map((trozos) => trozos.join(''));
+const palabra = fc
+  .array(fc.constantFrom(...Array.from('abcdefghijklmnopqrstuvwxyz')), { minLength: 1, maxLength: 14 })
+  .map((letras) => letras.join(''));
+
+describe('leyes del texto', () => {
+  test.prop([texto])('plegar dos veces es plegar una', (cualquiera) => {
+    expect(plegar(plegar(cualquiera))).toBe(plegar(cualquiera));
+  });
+
+  test.prop([texto])('lo plegado no tiene mayúsculas ni tildes', (cualquiera) => {
+    expect(plegar(cualquiera)).toBe(plegar(cualquiera).toLowerCase());
+    expect(plegar(cualquiera)).not.toMatch(/\p{M}/u);
+  });
+
+  test.prop([texto])('toda palabra es una tira no vacía de letras y cifras plegadas', (cualquiera) => {
+    for (const { forma, partes } of palabrasDe(cualquiera)) {
+      expect(forma).toMatch(/^[\p{L}\p{N}]+$/u);
+      expect(plegar(forma)).toBe(forma);
+      for (const parte of partes) expect(forma).toContain(parte);
+    }
+  });
+
+  test.prop([texto])('las palabras salen en orden y sin pisarse', (cualquiera) => {
+    let anterior = 0;
+    for (const { inicio, fin } of palabrasDe(cualquiera)) {
+      expect(inicio).toBeGreaterThanOrEqual(anterior);
+      expect(fin).toBeGreaterThan(inicio);
+      anterior = fin;
+    }
+    expect(anterior).toBeLessThanOrEqual(cualquiera.length);
+  });
+
+  test.prop([texto])('las mayúsculas no cambian qué palabras hay', (cualquiera) => {
+    const formas = (de: string): readonly string[] => palabrasDe(de).map(({ forma }) => forma);
+    expect(formas(cualquiera.toUpperCase())).toEqual(formas(cualquiera.toLowerCase()));
+  });
+
+  test.prop([palabra])('la raíz es el principio de la palabra y nunca baja de tres letras', (una) => {
+    const raiz = raizDe(una);
+    expect(una.startsWith(raiz)).toBe(true);
+    expect(raiz.length).toBeGreaterThanOrEqual(Math.min(3, una.length));
+  });
+
+  test.prop([palabra.filter((una) => una.length >= 2)])(
+    'el plural con «s» de una palabra de tres letras o más acabada en «a» comparte su raíz',
+    (una) => {
+      const singular = `${una}a`;
+      expect(raizDe(`${singular}s`)).toBe(raizDe(singular));
+    },
+  );
+});

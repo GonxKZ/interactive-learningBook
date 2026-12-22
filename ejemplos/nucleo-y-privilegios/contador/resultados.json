@@ -1,0 +1,29 @@
+{
+  "id": "nucleo-y-privilegios/contador",
+  "huella": "25b1f47da173d49e6931ec95192b1037f7035b1e897622ea9c8e540c2f36e299",
+  "huellas": {
+    "manifiesto": "d9c0d2e4a4f8e63ef885d88fbefb347a55288775a129a866c30141897518f699",
+    "archivos": [
+      {
+        "nombre": "contador.c",
+        "huella": "e4a67a390d3c4a47c6e1d46a876c06fd2c022b48cad85bd5524d3584130043f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:55.753Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -O0 contador.c -o contador && ./contador",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "leo el contador de ciclos\n"
+    }
+  ]
+}

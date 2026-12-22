@@ -2,6 +2,16 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { byteEn, tramosDe } from './geometria.ts';
+import type { Tramo } from './geometria.ts';
+
+const NOMBRES: Readonly<Record<Tramo['con'], string>> = {
+  directos: 'con los directos',
+  indirecto: 'con el indirecto',
+  doble: 'con el doble',
+  triple: 'con el triple',
+};
+/** Lo que tiene que medir un tramo, de los mil de la barra, para escribir dentro. */
+const CABE_EL_NOMBRE = 320;
 
 interface Props {
   readonly tamano: number;
@@ -21,7 +31,9 @@ export function ElegirByte({ tamano, bytesPorBloque, posicion, pedir }: Props) {
             key={con}
             data-con={con}
             style={{ insetInlineStart: `${desde / 10}%`, inlineSize: `${(hasta - desde) / 10}%` }}
-          />
+          >
+            {hasta - desde >= CABE_EL_NOMBRE && <span>{NOMBRES[con]}</span>}
+          </i>
         ))}
         {posicion !== null && tamano > 0 && (
           <i className="inodo__aqui" style={{ insetInlineStart: `${donde}%` }} />

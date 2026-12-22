@@ -132,7 +132,7 @@ function Gasto({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   return (
     <div className="inodo__gasto" {...pieza('gasto')}>
       <span>
-        <b>{numeroEscrito(datos)}</b> de datos
+        <b>{numeroEscrito(datos)}</b> {datos === 1 ? 'bloque' : 'bloques'} de datos
       </span>
       <span>
         <b>{numeroEscrito(punteros)}</b> de punteros

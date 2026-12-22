@@ -1,0 +1,14 @@
+{
+  "id": "sobrevivir-a-un-apagon/lo-que-hace-sed",
+  "titulo": "Cómo guarda sed un archivo que ha cambiado",
+  "archivos": ["nota.txt"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las llamadas con las que guarda",
+      "orden": "strace -o traza.txt -e trace=openat,write,fsync,rename sed -i s/hola/adios/ nota.txt; tail -n 5 traza.txt; cat nota.txt; grep -c fsync traza.txt",
+      "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "rename(" } }
+    }
+  ],
+  "determinista": false
+}

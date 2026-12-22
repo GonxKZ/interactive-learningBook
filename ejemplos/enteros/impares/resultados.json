@@ -1,0 +1,38 @@
+{
+  "id": "enteros/impares",
+  "huella": "40f25e958a5abd30a6f1b881fad6157d136edabfa96ba676e419270d4ddb1c31",
+  "huellas": {
+    "manifiesto": "648a4ec9f1f29317ac35f49672c3651f790218662487a5c64f589688893f8275",
+    "archivos": [
+      {
+        "nombre": "impares.c",
+        "huella": "7bea0e4a4efdea89092ca1a7fdbd1c8d282ada1aee4ead0ac0e4f6f3be8aa69e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:51:19.549Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra impares.c -o impares && ./impares",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "impares entre -3 y 3: 2\n-7 / 2 = -3, -7 % 2 = -1\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 -c 'print(-7 // 2, -7 % 2)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-4 1\n",
+      "errores": ""
+    }
+  ]
+}

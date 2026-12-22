@@ -74,7 +74,7 @@ const CINCO_MENOS_TRES: Orden = { ...CINCO_MAS_TRES, op: 1 };
 const SEIS_MAS_TRES: Orden = { a: 6, b: 3, op: 0 };
 const SEIS_Y_TRES: Orden = { ...SEIS_MAS_TRES, op: 2 };
 
-export const SUMANDO: Estado = { antes: CINCO_MAS_TRES, ahora: CINCO_MAS_TRES, frente: 'banderas' };
+export const REPOSO: Estado = { antes: CINCO_MAS_TRES, ahora: CINCO_MAS_TRES, frente: 'banderas' };
 
 /** Un estado por cada paso escrito en la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
@@ -85,6 +85,14 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     frente,
   })),
 };
+
+/** Cómo está en cada paso de los recorridos de la lámina, contados desde 0. Uno que no conoce es un error. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const estado = PASOS[recorrido]?.[paso];
+  if (estado === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return estado;
+}
 
 /** Lo que se ve en cada parte, según hasta dónde haya llegado la orden. */
 export function seVe({ antes, ahora, frente }: Estado): ReturnType<typeof alu> {

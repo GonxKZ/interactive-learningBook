@@ -53,7 +53,7 @@ export interface Estado {
 const PASA_A: EntradasDelMultiplexor = { a: 0, b: 1, elige: 0 };
 const PASA_B: EntradasDelMultiplexor = { ...PASA_A, elige: 1 };
 
-export const QUIETO: Estado = {
+export const REPOSO: Estado = {
   multiplexor: { antes: PASA_A, ahora: PASA_A, frente: 'junta' },
   decodificador: { antes: 0, ahora: 0, frente: 'salidas' },
 };
@@ -61,14 +61,22 @@ export const QUIETO: Estado = {
 /** Un estado por cada paso escrito en la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'pasa-b': EN_EL_MULTIPLEXOR.map((frente) => ({
-    ...QUIETO,
+    ...REPOSO,
     multiplexor: { antes: PASA_A, ahora: PASA_B, frente },
   })),
   'enciende-el-dos': [...EN_EL_DECODIFICADOR, 'salidas' as const].map((frente) => ({
-    ...QUIETO,
+    ...REPOSO,
     decodificador: { antes: 0, ahora: 2, frente },
   })),
 };
+
+/** Cómo está en cada paso de los recorridos de la lámina, contados desde 0. Uno que no conoce es un error. */
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const estado = PASOS[recorrido]?.[paso];
+  if (estado === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return estado;
+}
 
 /** Lo que se ve en el multiplexor, según hasta dónde haya llegado el cambio. */
 export function seVeEnElMultiplexor({ antes, ahora, frente }: Estado['multiplexor']) {

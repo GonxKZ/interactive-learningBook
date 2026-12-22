@@ -95,15 +95,43 @@ function leerInstruccion(linea: string): Instruccion | undefined {
   return enEntero && leerEntero(enEntero, resto);
 }
 
-/** Por qué no vale un renglón. Mezclar punteros y enteros es lo que más se intenta, y se puede hacer en dos. */
-function motivo(linea: string): string {
-  const cuenta = /^(\w) ?= ?(\w)( ?[-+^&|] ?)(\w+)$/u.exec(linea);
-  const [, en = '', de = '', signo = '', resto = ''] = cuenta ?? [];
-  if (cuenta !== null && entero(en) !== undefined && puntero(de) !== undefined)
-    return `«${linea}» opera con un puntero como si fuera un número. Va en dos renglones, «${en} = ${de}» y «${en} = ${en}${signo}${resto}».`;
-  if (cuenta !== null && puntero(en) !== undefined && entero(de) !== undefined)
-    return `«${linea}» mete en un puntero el resultado de una cuenta con enteros. Va en dos renglones, «${de} = ${de}${signo}${resto}» y «${en} = ${de}».`;
-  return `«${linea}» no se entiende.`;
+const CUANTOS = ['', 'un renglón', 'dos renglones', 'tres renglones', 'cuatro renglones'] as const;
+
+/**
+ * Los renglones que hacen lo mismo que una cuenta que mezcla punteros y enteros. Cada puntero pasa antes a un entero
+ * libre, y así no se pisa ninguno de los que salen en ella. Si no hay manera de escribirla, ninguno.
+ */
+function porPartes(linea: string, programa: string): readonly string[] {
+  const [, en, izquierda, signo, derecha] = /^(\w) ?= ?(\w)( ?[-+^&|] ?)(\w+)$/u.exec(linea) ?? [];
+  if (en === undefined || izquierda === undefined || signo === undefined || derecha === undefined) return [];
+  const conPuntero = puntero(en) !== undefined;
+  // Sumar a un puntero cuenta en variables y no en bytes: con enteros saldría otra cosa.
+  if (conPuntero && puntero(izquierda) !== undefined && /[-+]/u.test(signo)) return [];
+  const libres = ENTEROS.filter((nombre) => ![en, izquierda, derecha].includes(nombre));
+  const sinUsar = libres.filter((nombre) => !new RegExp(`\\b${nombre}\\b`, 'u').test(programa));
+  const propio = conPuntero || en === izquierda || en === derecha ? [] : [en];
+  const sitios = [...propio, ...sinUsar, ...libres.filter((nombre) => !sinUsar.includes(nombre))];
+  const punteros = [...new Set([izquierda, derecha])].filter((nombre) => puntero(nombre) !== undefined);
+  const enEntero = (nombre: string): string => sitios[punteros.indexOf(nombre)] ?? nombre;
+  const resultado = conPuntero ? (sitios[0] ?? en) : en;
+  const partes = [
+    ...punteros.map((nombre) => `${enEntero(nombre)} = ${nombre}`),
+    `${resultado} = ${enEntero(izquierda)}${signo}${enEntero(derecha)}`,
+    ...(conPuntero ? [`${en} = ${resultado}`] : []),
+  ];
+  return partes.every((parte) => leerInstruccion(parte) !== undefined) ? partes : [];
+}
+
+/** Por qué no vale un renglón. Mezclar punteros y enteros es lo que más se intenta, y se dice cómo se escribe. */
+function motivo(linea: string, programa: string): string {
+  const partes = porPartes(linea, programa);
+  const cuantos = CUANTOS[partes.length];
+  if (partes.length < 2 || cuantos === undefined) return `«${linea}» no se entiende.`;
+  const dichas = partes.map((parte) => `«${parte}»`);
+  const error = /= ?[p-s]\b|[-+^&|] ?[p-s]\b/u.test(linea)
+    ? 'hace una cuenta de enteros con un puntero'
+    : 'mete en un puntero el resultado de una cuenta con enteros';
+  return `«${linea}» ${error}. Va en ${cuantos}, ${dichas.slice(0, -1).join(', ')} y ${dichas.at(-1) ?? ''}.`;
 }
 
 export function leerPrograma(texto: string): Programa {
@@ -116,7 +144,8 @@ export function leerPrograma(texto: string): Programa {
   const instrucciones: Instruccion[] = [];
   for (const [indice, linea] of lineas.entries()) {
     const instruccion = leerInstruccion(linea);
-    if (instruccion === undefined) return { error: `Renglón ${String(indice + 1)}: ${motivo(linea)}` };
+    if (instruccion === undefined)
+      return { error: `Renglón ${String(indice + 1)}: ${motivo(linea, lineas.join('\n'))}` };
     instrucciones.push(instruccion);
   }
   return { instrucciones };

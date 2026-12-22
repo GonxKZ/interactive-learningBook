@@ -8,7 +8,7 @@ export const ficha: FichaDeMesa = {
   representa: [
     'La categoría y el tipo de cada expresión en C++23, con el párrafo de la norma que lo decide: nombres, literales, operadores, accesos a miembros, campos de bits, moldes, llamadas, constructores y operadores definidos por una clase.',
     'Las copias, los movimientos y las asignaciones que pone el compilador en cada clase, y las que borra. Coincide con GCC y Clang en miles de clases al azar.',
-    'Qué referencia se liga a qué, y cuál de varias versiones de una función elige una llamada.',
+    'Qué referencia se liga a qué, y cuál de varias versiones de una función elige una llamada. Al compararlas se sigue el texto de C++26, que aclaró casos que el de C++23 dejaba a medias y que GCC y Clang ya resuelven así.',
     'Lo que dan `decltype(e)` y `decltype((e))`. Coincide con GCC 15 y Clang 21 en las expresiones al azar con las que se compara.',
     'Cuándo nace y muere cada objeto, también los temporales y los parámetros, con C++23 y con C++14, y con el compilador ahorrándose copias o sin hacerlo. Coincide, suceso a suceso, con los programas compilados.',
     'El temporal que vive más porque una referencia se liga a él, y el que muere aunque una referencia siga llevando a él.',
@@ -42,6 +42,10 @@ export const ficha: FichaDeMesa = {
     {
       recurso: '07-spec-2023-wg21-cpp23-n4950',
       lugar: '[basic.lval], [expr], [dcl.init.ref], [class.temporary] y [class.copy.elision]',
+    },
+    {
+      recurso: '07-spec-2026-wg21-cpp26-n5050',
+      lugar: '[over.ics.ref], [over.ics.rank] y [expr.cond]',
     },
   ],
 };

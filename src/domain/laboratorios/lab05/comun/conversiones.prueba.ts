@@ -22,6 +22,74 @@ const pasar = (operando: Operando, hacia: Tipo): Conversion => {
   return suya;
 };
 
+const array = (a: Tipo, limite: number | null): Tipo => ({ clase: 'array', limite, de: a });
+const constante = (a: Tipo): Tipo => calificar(a, ['const']);
+
+/** Cuál de los dos parámetros se queda con lo que se le da: 1, 2 o ninguno. */
+const cual = (operando: Operando, uno: Tipo, otro: Tipo): number => {
+  const eleccion = elegir([[pasar(operando, uno)], [pasar(operando, otro)]]);
+  return eleccion.clase === 'una' ? eleccion.cual + 1 : 0;
+};
+
+describe('cuál de dos parámetros cambia menos lo que llega', () => {
+  const [p, deConst] = [puntero(INT), puntero(CONST_INT)];
+  const deVolatile = puntero(calificar(INT, ['const', 'volatile']));
+  it.each([
+    ['`int*` antes que `const int* const&`', de(p, 'lvalue'), p, ref(constante(deConst)), 1],
+    ['`const int*` y `const int* const&` empatan', de(p, 'lvalue'), deConst, ref(constante(deConst)), 0],
+    ['`int* const&` antes que `const int*&&`', de(p, 'xvalue'), ref(constante(p)), ref(deConst, 'rvalue'), 1],
+    ['`int*&&` antes que `int* const&`', de(p, 'xvalue'), ref(p, 'rvalue'), ref(constante(p)), 1],
+    ['`const int*` antes que `const volatile int*`', de(p, 'lvalue'), deConst, deVolatile, 1],
+    [
+      '`void*` antes que `const void*`',
+      de(p, 'lvalue'),
+      puntero(fundamental('void')),
+      puntero(constante(fundamental('void'))),
+      1,
+    ],
+    [
+      'de un array, el `int*&&` antes que el `int (&)[3]`',
+      de(array(INT, 3), 'lvalue'),
+      ref(p, 'rvalue'),
+      ref(array(INT, 3)),
+      1,
+    ],
+    [
+      '`int (&)[3]` antes que `int (&)[]`',
+      de(array(INT, 3), 'lvalue'),
+      ref(array(INT, 3)),
+      ref(array(INT, null)),
+      1,
+    ],
+    ['`int*` y `int (&)[]` empatan', de(array(INT, 3), 'lvalue'), p, ref(array(INT, null)), 0],
+  ])('%s', (_, operando, uno, otro, esperado) => {
+    expect(cual(operando, uno, otro)).toBe(esperado);
+    expect(cual(operando, otro, uno)).toBe(esperado === 0 ? 0 : 3 - esperado);
+  });
+});
+
+describe('los arrays de punteros', () => {
+  const suyo = de(array(puntero(INT), 3), 'lvalue');
+
+  it('un `int*[3]` no pasa por un `const int*[3]`, y con `const` en los dos sitios, sí', () => {
+    expect(convertir(suyo, ref(array(puntero(CONST_INT), 3)), nada)).toBeNull();
+    expect(convertir(suyo, ref(array(constante(puntero(CONST_INT)), 3)), nada)?.califica).toBe(true);
+  });
+
+  it('se puede olvidar cuántos hay, y no inventarlo', () => {
+    expect(convertir(suyo, ref(array(puntero(INT), null)), nada)?.califica).toBe(false);
+    expect(convertir(suyo, ref(array(puntero(INT), 4)), nada)).toBeNull();
+    expect(convertir(de(array(INT, null), 'lvalue'), ref(array(INT, 3)), nada)).toBeNull();
+  });
+
+  it('olvidarlo detrás de dos punteros pide un `const` en medio', () => {
+    const doble = (limite: number | null, cv: readonly 'const'[] = []): Tipo =>
+      puntero(calificar(puntero(array(INT, limite)), cv));
+    expect(convertir(de(doble(3), 'prvalue'), doble(null), nada)).toBeNull();
+    expect(convertir(de(doble(3), 'prvalue'), doble(null, ['const']), nada)?.califica).toBe(true);
+  });
+});
+
 describe('los campos de bits', () => {
   it.each([
     ['unsigned int', 3, 'int'],

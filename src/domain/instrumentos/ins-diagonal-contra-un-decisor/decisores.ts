@@ -49,7 +49,7 @@ function responder(decisor: Decisor, ver: (pasos: number) => Resultado, quedan: 
   if (visto.tipo === 'se-para') return { respuesta: 'se-para', pasos: visto.pasos };
   if (decisor.tipo === 'limite') return quedan < limite ? null : { respuesta: 'no-se-para', pasos: limite };
   // Vuelve al mismo estado en el segundo paso, y ahí se entera.
-  return visto.repite && quedan >= 2 ? { respuesta: 'no-se-para', pasos: 2 } : null;
+  return visto.repite ? { respuesta: 'no-se-para', pasos: 2 } : null;
 }
 
 /** Lo que hace la contraria después de oír la respuesta, con los pasos que le quedaban al preguntar. */
@@ -63,25 +63,19 @@ function llevarLaContraria(oida: Respuesta | null, quedan: number): Resultado {
 /**
  * La contraria pregunta por sí misma, y el decisor la ejecuta con un paso menos, y dentro de esa
  * ejecución vuelve a preguntar. En lugar de bajar por ahí se sube: con 0 pasos no hace nada, y lo que
- * hace con `n` se calcula con lo que hacía con menos.
+ * hace con `n` se calcula con lo que hacía con menos. Si ya se ha decidido, con más pasos hará lo mismo.
  */
 function ejecutarContraria(de: Decisor, quedan: number): Resultado {
-  const tope = de.tipo === 'limite' ? Math.min(quedan, de.pasos) : quedan;
-  let conMenos = SIGUE;
-  for (let pasos = 1; pasos <= tope; pasos += 1) {
-    const anterior = conMenos;
-    conMenos = llevarLaContraria(
-      responder(de, () => anterior, pasos - 1),
+  const conMas = (antes: Resultado, pasos: number): Resultado =>
+    llevarLaContraria(
+      responder(de, () => antes, pasos - 1),
       pasos - 1,
     );
-    // Si ya se ha decidido, con más pasos hará lo mismo.
-    if (conMenos !== SIGUE) return conMenos;
-  }
-  if (tope === quedan) return conMenos;
-  return llevarLaContraria(
-    responder(de, () => conMenos, quedan - 1),
-    quedan - 1,
-  );
+  // Un decisor con límite nunca la ejecuta más allá de él.
+  const tope = Math.min(quedan - 1, de.tipo === 'limite' ? de.pasos : quedan);
+  let visto = SIGUE;
+  for (let pasos = 1; pasos <= tope && visto === SIGUE; pasos += 1) visto = conMas(visto, pasos);
+  return conMas(visto, quedan);
 }
 
 /** Ejecuta un programa hasta que se para o hasta que se gastan los pasos. */

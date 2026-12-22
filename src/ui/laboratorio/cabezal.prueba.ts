@@ -7,21 +7,22 @@ describe('la cabeza de la película', () => {
     const cabezal = new Cabezal();
     cabezal.perseguir(3, 0);
     expect(cabezal.en(0)).toBe(0);
+    expect(cabezal.quieto(16)).toBe(false);
     const recorrido = Array.from({ length: 60 }, (_, n) => cabezal.en(n * 16));
     recorrido.slice(1).forEach((posicion, n) => {
       expect(posicion).toBeGreaterThanOrEqual(recorrido[n] ?? 0);
     });
     expect(Math.max(...recorrido)).toBeLessThanOrEqual(3);
-    expect(cabezal.quieto(16)).toBe(false);
     expect(cabezal.quieto(3000)).toBe(true);
     expect(cabezal.en(3000)).toBe(3);
   });
 
   it('cambia de destino en marcha sin dar un salto ni frenar en seco', () => {
-    const cabezal = new Cabezal();
+    const [cabezal, fiel] = [new Cabezal(), new Cabezal()];
     cabezal.perseguir(4, 0);
-    const antes = cabezal.en(200);
-    const velocidad = cabezal.en(200.1) - antes;
+    fiel.perseguir(4, 0);
+    const antes = fiel.en(200);
+    const velocidad = fiel.en(200.1) - antes;
     cabezal.perseguir(8, 200);
     expect(cabezal.en(200)).toBeCloseTo(antes, 9);
     expect(cabezal.en(200.1) - antes).toBeCloseTo(velocidad, 3);
@@ -42,6 +43,16 @@ describe('la cabeza de la película', () => {
     expect(cabezal.en(500)).toBe(4.25);
     expect(cabezal.quieto(500)).toBe(true);
   });
+
+  test.prop([fc.array(fc.integer({ min: 0, max: 1500 }), { minLength: 2, maxLength: 20 })])(
+    'no da un paso atrás aunque le pregunten por una hora que ya pasó',
+    (horas) => {
+      const cabezal = new Cabezal();
+      cabezal.perseguir(5, 0);
+      const recorrido = horas.map((hora) => cabezal.en(hora));
+      expect(recorrido).toEqual(recorrido.toSorted((uno, otro) => uno - otro));
+    },
+  );
 
   test.prop([
     fc.array(fc.tuple(fc.integer({ min: 0, max: 20 }), fc.integer({ min: 1, max: 400 })), {

@@ -1,0 +1,34 @@
+{
+  "id": "rx-arena-frente-a-malloc",
+  "titulo": "Pedir un nodo a malloc y pedírselo a una arena",
+  "archivo": "nodo.c",
+  "capas": [
+    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "return malloc(sizeof(struct nodo));",
+      "texto": "Parece lo más corto. Lo que hace `malloc` no está aquí, y son decenas de instrucciones más dentro de glibc."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "if (arena.limite - p < 16) return nullptr;",
+      "texto": "Compara lo que queda con lo que se pide, sin calcular ninguna dirección que se salga de la arena."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "malloc(sizeof(struct nodo))",
+      "contiene": "jmp",
+      "texto": "Un salto a `malloc` en vez de una llamada. Como no queda nada que hacer después, `malloc` vuelve directamente a quien llamó a esta función."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "arena.disponible = p + 16;",
+      "contiene": "lea",
+      "texto": "La suma. `lea` deja el puntero nuevo en otro registro y conserva el viejo, que es la respuesta."
+    }
+  ]
+}

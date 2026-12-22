@@ -1017,6 +1017,11 @@ const fallosDePagina = planificar({
     '03-especificacion-2025-man-man2_getrusage',
     '03-especificacion-2025-man-man2_mmap',
     '03-especificacion-2025-man-man2_mprotect',
+    '03-especificacion-2025-man-man2_madvise',
+    '03-especificacion-2025-man-man2_fork',
+    '03-especificacion-2025-man-man5_proc_meminfo',
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '03-especificacion-2025-man-man5_proc_pid_status',
     '03-especificacion-2025-kdoc-mm_overcommit_accounting',
     '03-especificacion-2025-kdoc-admin_sysctl_vm',
     '03-especificacion-2025-kdoc-admin_mm_userfaultfd',
@@ -1494,10 +1499,10 @@ const sistemasDeArchivos = planificar({
   dialogaCon: ['procesos', 'sobrevivir-a-un-apagon', 'motor-de-almacenamiento'],
   hiperaristas: ['he-distributed-systems-and-system-design'],
   laminas: ['lam-capas-de-un-sistema-de-archivos'],
-  instrumentos: ['ins-inodo-y-sus-punteros'],
-  rayosx: ['rx-archivo-borrado-pero-abierto'],
+  instrumentos: ['ins-del-nombre-al-byte', 'ins-inodo-y-sus-punteros', 'ins-memoria-flash'],
   terminos: ['sistema-de-archivos', 'inodo'],
   fuentes: [
+    '03-paper-1974-ritchie-unix-1974',
     '03-libro-2023-ostep-37-file-disks',
     '03-libro-2023-ostep-39-file-intro',
     '03-libro-2023-ostep-40-file-implementation',
@@ -1942,7 +1947,7 @@ const formasDeLlegarAUnObjeto = planificar({
     {
       id: 'identidad-e-igualdad',
       compromiso:
-        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si valen 256 y dos objetos distintos si valen 257, un detalle de CPython que el lenguaje no promete.',
+        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si son pequeños y dos objetos distintos si no, con una frontera que cambia con la versión y que el lenguaje no promete.',
     },
     {
       id: 'objeto-en-otros-lenguajes',
@@ -1961,6 +1966,7 @@ const formasDeLlegarAUnObjeto = planificar({
   mitos: [3],
   laboratorios: ['lab04'],
   laminas: ['lam-cinco-formas-de-llegar'],
+  instrumentos: ['ins-cinco-maneras-de-llegar'],
   rayosx: ['rx-identidad-o-igualdad'],
   terminos: ['puntero', 'handle', 'indice'],
   fuentes: [
@@ -2170,7 +2176,7 @@ const delArchivoAlProceso = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-de-secciones-a-segmentos'],
   instrumentos: ['ins-mapa-del-proceso'],
-  rayosx: ['rx-dos-ejecuciones-dos-mapas', 'rx-una-variable-por-hilo'],
+  rayosx: ['rx-codigo-en-cualquier-direccion', 'rx-una-variable-por-hilo'],
   terminos: [
     'cargador',
     'biblioteca-compartida',
@@ -2270,8 +2276,8 @@ const structsPorDentro = planificar({
   hiperaristas: ['he-compilation-lowering-linking-and-abi'],
   laboratorios: ['lab04'],
   laminas: ['lam-struct-en-bytes'],
-  instrumentos: ['ins-ordenar-campos', 'ins-campos-de-bits'],
-  rayosx: ['rx-24-16-y-10-bytes'],
+  instrumentos: ['ins-campos-de-bits', 'ins-leida-en-otra-maquina'],
+  rayosx: ['rx-tres-tamanos-de-struct'],
   terminos: ['relleno', 'campo-de-bits', 'union', 'miembro-de-array-flexible'],
   fuentes: [
     '04-especificacion-2024-wg14-c23-n3220',
@@ -2814,7 +2820,7 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'cinco-asignadores-una-secuencia',
       compromiso:
-        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y tiempo.',
+        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y páginas ocupadas.',
     },
   ],
   prerrequisitos: ['asignador-por-dentro'],
@@ -3135,7 +3141,7 @@ const procedenciaDePunteros = planificar({
     {
       id: 'optimizaciones-que-chocan',
       compromiso:
-        'Seguir el ejemplo de Ralf Jung en el que tres optimizaciones correctas por separado producen juntas un programa que imprime lo que el original no podía imprimir.',
+        'Cambiar en un programa un entero por otro que vale lo mismo, ver que imprime otra cosa y explicar por qué dos optimizaciones que parecen correctas no pueden estar permitidas a la vez, como contó Ralf Jung.',
     },
     {
       id: 'procedencia-en-llvm',
@@ -3693,21 +3699,27 @@ export const escenasDelVolumen2: readonly EscenaDeLaboratorio[] = [
   {
     capitulo: 'del-archivo-al-proceso',
     laboratorio: 'lab04',
-    escena: 'mapa-del-proceso',
+    escena: 'mapa/donde-cae-cada-una',
     queEnsena:
-      'El mapa de memoria de un proceso con su código, sus datos, el TLS, la pila con sus marcos de llamada y el montón.',
+      'Variables de todas las clases y la región del mapa en la que cae cada una: código, datos, TLS, pila o montón.',
   },
   {
     capitulo: 'structs-por-dentro',
     laboratorio: 'lab04',
-    escena: 'relleno-por-alineacion',
-    queEnsena: 'De dónde sale cada byte de relleno de una struct.',
+    escena: 'struct/libre',
+    queEnsena: 'De dónde sale cada byte de relleno de una struct, y cuánto se ahorra al mover sus miembros.',
   },
   {
     capitulo: 'structs-por-dentro',
     laboratorio: 'lab04',
-    escena: 'reordenar-campos',
-    queEnsena: 'Mover los campos de una struct y ver al momento cuánto relleno se ahorra.',
+    escena: 'struct/un-millon-de-estas',
+    queEnsena: 'Cuántas líneas de caché hay que traer para recorrer un millón de structs, según su orden.',
+  },
+  {
+    capitulo: 'structs-por-dentro',
+    laboratorio: 'lab04',
+    escena: 'struct/la-union',
+    queEnsena: 'Los miembros de una unión en el mismo sitio, y de quién es su tamaño y su alineación.',
   },
   {
     capitulo: 'pedir-y-devolver-memoria',

@@ -1,0 +1,29 @@
+{
+  "id": "bytes-y-texto/huecos",
+  "huella": "d9474ae3d3e9e0862dafc2155251eb2c751f45574e58dbaec1fe72fbf1dfdae5",
+  "huellas": {
+    "manifiesto": "683e2a2caf07b1daa9335f4ad8891a9810f3bdc294cee561288e4d38ee89b212",
+    "archivos": [
+      {
+        "nombre": "huecos.c",
+        "huella": "bd028b40ec0d33d675d05d138c096e357cf907ea415809ab2ad1673bc9d791d7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:50.579Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra huecos.c -o huecos && ./huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "medida ocupa 24 bytes\ntipo empieza en el 0, valor en el 8 y unidad en el 16\nordenada ocupa 16 bytes\n",
+      "errores": ""
+    }
+  ]
+}

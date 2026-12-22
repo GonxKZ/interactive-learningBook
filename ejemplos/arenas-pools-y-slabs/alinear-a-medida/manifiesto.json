@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/alinear-a-medida",
+  "titulo": "Una arena que alinea según el tipo",
+  "archivos": [
+    "alinear.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Mil textos de cinco bytes y un double",
+      "orden": "gcc -std=c23 -Wall -Wextra alinear.c -o alinear && ./alinear",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5008 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

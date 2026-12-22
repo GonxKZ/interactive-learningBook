@@ -1,0 +1,46 @@
+{
+  "id": "arranque-sin-sistema/mover-la-tabla",
+  "huella": "45fc7f4f9ac87fe2dd0bb9d72848da9851d7fa38acaf9ece3f9f32eef34a1982",
+  "huellas": {
+    "manifiesto": "d1419322efc1126352894ec0bc4a1aaae650a246241ef01859b30324a6e817ac",
+    "archivos": [
+      {
+        "nombre": "mover.c",
+        "huella": "58344c4dd7c68d19ce40c373a70ac093c4f6ddb125a6eb02ae9695383566314f"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "00c0ac1e7d74c6f7a4446bac5860743519f0935b4a546c68862a480c9dda5192"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "e578d72b9690576090667bfc21671a51503de187107b82ea6935d269c7026e13"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "594658f83e8c90d658e0864ccd7b991de2d5f7fefe0963b2d03d5b640476ba03"
+      },
+      {
+        "nombre": "seguir.py",
+        "huella": "6065e60b080f2ed3374b9fea5b8d05d36e8ac2efd97ef2415080fa1664c0d686"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T12:15:23.883Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "cortexm": "cortexm f712a22ceed9 (unicorn 2.1.4, capstone 5.0.9)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "chip",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld mover.c main.c arranque.c -o programa.elf && cortexm seguir.py programa.elf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "VTOR pasa a valer 0x20000000, con 3 tics de la primera función y 0 de la otra\nal final hay 3 tics de la primera función y 5 de la otra\n",
+      "errores": ""
+    }
+  ]
+}

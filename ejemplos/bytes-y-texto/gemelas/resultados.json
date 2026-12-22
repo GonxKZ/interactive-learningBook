@@ -1,0 +1,38 @@
+{
+  "id": "bytes-y-texto/gemelas",
+  "huella": "e4fb66b4cb2824f7b9bb92ba2a95c82010d105cd01944e8a21a3b03dc09c7e68",
+  "huellas": {
+    "manifiesto": "d0b7febca1d5cee0e76f254ac4c5e4ff8126d003569cf8ace96c5dbad93b6017",
+    "archivos": [
+      {
+        "nombre": "gemelas.c",
+        "huella": "0f9ab208560fe49d3418baede41ad0242902f42fd7957a3169e1e8faccc1bc41"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:18:50.968Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra gemelas.c -o gemelas && ./gemelas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿los mismos miembros? sí\n¿los mismos bytes? no\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -O2 -Wall -Wextra gemelas.c -o gemelas && ./gemelas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿los mismos miembros? sí\n¿los mismos bytes? no\n",
+      "errores": ""
+    }
+  ]
+}

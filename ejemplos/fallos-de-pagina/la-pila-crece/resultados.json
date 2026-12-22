@@ -1,0 +1,29 @@
+{
+  "id": "fallos-de-pagina/la-pila-crece",
+  "huella": "2db851413eddadf12acee6a9685933ede721e2e341131c20e08899a1da70334c",
+  "huellas": {
+    "manifiesto": "3b468a38545f63544be5363e9551894fe10a0e58740c383deef61bbdf13f286c",
+    "archivos": [
+      {
+        "nombre": "crecer.c",
+        "huella": "4bc768721ea0d9f6f46081cdfdec9b576e68b614246d84b26861c15ec54f104b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:54.731Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 crecer.c -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar             la región de la pila mide  132 KiB\ndentro de bajar        la región de la pila mide 1028 KiB\nal volver              la región de la pila mide 1032 KiB\n",
+      "errores": ""
+    }
+  ]
+}

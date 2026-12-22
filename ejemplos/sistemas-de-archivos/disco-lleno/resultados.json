@@ -1,0 +1,29 @@
+{
+  "id": "sistemas-de-archivos/disco-lleno",
+  "huella": "f3a58ca575e29ad82a71cea6ff9282c3bbb8b15b4e268ef420bf7b047c2bcac9",
+  "huellas": {
+    "manifiesto": "7dfae7921606d417ae46514069ac7f661fddc511f2082d63a8bf38fe889f7ea7",
+    "archivos": [
+      {
+        "nombre": "lleno.sh",
+        "huella": "514798b7ef29c29b25cc1a9bc4da7712be6c06f200e5a6d398b7c8780ade4dd1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:39.760Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash lleno.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vacío:    0M\ncon el registro:   64M\ndespués de rm:   64M\ncuando el proceso acaba:    0M\n",
+      "errores": ""
+    }
+  ]
+}

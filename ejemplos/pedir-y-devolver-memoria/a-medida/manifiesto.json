@@ -1,0 +1,21 @@
+{
+  "id": "pedir-y-devolver-memoria/a-medida",
+  "titulo": "Memoria que empieza en un múltiplo de 64",
+  "archivos": [
+    "a-medida.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una petición buena y dos malas",
+      "orden": "gcc -std=gnu23 -Wall -Wextra a-medida.c -o a-medida && ./a-medida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "aligned_alloc(64, 128): resto 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

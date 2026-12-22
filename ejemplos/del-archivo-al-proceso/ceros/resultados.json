@@ -1,0 +1,42 @@
+{
+  "id": "del-archivo-al-proceso/ceros",
+  "huella": "8f59d1621557cc23a8e9561222a68303bb946e5e46184b7509872de6230ec819",
+  "huellas": {
+    "manifiesto": "a3277bf9219c5981d88ac7343afbd687cd13a52e97d5cdf7bb48e6045e4ae3f9",
+    "archivos": [
+      {
+        "nombre": "ceros.c",
+        "huella": "41aa16c49d5619a773df6ca6d0c233434fa0eeb961dcc94bf644c45ed27bb35c"
+      },
+      {
+        "nombre": "una.c",
+        "huella": "5771764c77dc3b0ad2bceaf3b6816f065506e95014faccf1beea2ddff9c020dd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:07.180Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 ceros.c -o ceros && gcc -std=c23 -Wall -Wextra -O0 una.c -o una && stat -c '%-6n %8s bytes' ceros una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ceros     15800 bytes\nuna     4015816 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "segmento",
+      "orden": "for f in ceros una; do echo $f; readelf -lW $f | grep -E 'Type|LOAD.*RW'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ceros\n  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align\n  LOAD           0x002df0 0x0000000000003df0 0x0000000000003df0 0x000220 0x3d0b50 RW  0x1000\nuna\n  Type           Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align\n  LOAD           0x002df0 0x0000000000003df0 0x0000000000003df0 0x3d0b30 0x3d0b38 RW  0x1000\n",
+      "errores": ""
+    }
+  ]
+}

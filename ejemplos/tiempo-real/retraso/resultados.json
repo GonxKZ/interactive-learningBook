@@ -1,0 +1,29 @@
+{
+  "id": "tiempo-real/retraso",
+  "huella": "4f108b002be692c02a94b80e35706fd0b119d6591bf85d7bd801bc97b3f06084",
+  "huellas": {
+    "manifiesto": "8830ae45a69cd8f9223dcc0a882157aa52c55516363231370564ee567c77c3e8",
+    "archivos": [
+      {
+        "nombre": "retraso.c",
+        "huella": "6e246d31878d604f3ada814ce2eec775aea9f5c9a670e28e5b973555c1dc7442"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:09:36.800Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 retraso.c -o retraso && ./retraso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "retraso al despertar, en microsegundos\n  la mitad de las veces, menos de     82.2\n  99 de cada 100, menos de          1163.1\n  el peor de 10000                6923.8\ndespertares con más de un periodo de retraso: 112\ntareas con ganas de correr: 94 de media\n",
+      "errores": ""
+    }
+  ]
+}

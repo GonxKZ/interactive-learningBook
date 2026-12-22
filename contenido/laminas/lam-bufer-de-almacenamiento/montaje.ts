@@ -10,6 +10,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -68,7 +70,13 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'los-dos-leen-cero', paso: null };
+export const REPOSO: Estado = { recorrido: 'los-dos-leen-cero', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(HISTORIAS, recorrido),
+  paso,
+})) satisfies EstadoDelPaso<Estado>;
 
 const NUCLEOS = [0, 1] as const;
 const VARIABLE = ['x', 'y'] as const;
@@ -104,7 +112,7 @@ const centroDe = (nucleo: Nucleo): number => (nucleo === 0 ? -13 : 13);
 const ALTO_DEL_PAPEL = 0.3;
 
 /** De delante a atrás: el programa, el búfer y la caché. */
-const FILA = { lectura: 11, barrera: 9.2, escritura: 7.4, bufer: 2.4, cache: -4.6 } as const;
+const FILA = { lectura: 11.4, barrera: 9.6, escritura: 7.4, bufer: 2.4, cache: -4.6 } as const;
 /** Detrás de los dos núcleos. */
 const COMUN = -17;
 const PROGRAMA = { ancho: 9, fondo: 1.8, lado: -5 } as const;
@@ -116,6 +124,10 @@ const primeraRanura = (nucleo: Nucleo): number => centroDe(nucleo) - ((SITIOS_DE
 export const CONJUNTOS = 64;
 export const VIAS = 8;
 const ENTRE_VIAS = 0.68;
+
+/** La mitad de las vías. El motor solo da volumen a todas las copias de una retícula si no pasan de 256. */
+const VIAS_POR_BANDA = VIAS / 2;
+const BANDAS = [0, 1] as const;
 
 function circuitos(nucleo: Nucleo): readonly Solido[] {
   const este = `nucleo-${nucleo}`;
@@ -176,17 +188,21 @@ function circuitos(nucleo: Nucleo): readonly Solido[] {
       aparte: [0, 1.6, -1],
       turno: 0.5,
     },
-    {
-      id: `${este}-lineas`,
+    ...BANDAS.map((banda): Solido => ({
+      id: `${este}-lineas-${banda}`,
       pieza: `${este}/cache`,
       forma: 'caja',
-      en: [x - ((CONJUNTOS - 1) * RANURA) / 2, SUELO + 0.3, FILA.cache - ((VIAS - 1) * ENTRE_VIAS) / 2],
+      en: [
+        x - ((CONJUNTOS - 1) * RANURA) / 2,
+        SUELO + 0.3,
+        FILA.cache + (banda * VIAS_POR_BANDA - (VIAS - 1) / 2) * ENTRE_VIAS,
+      ],
       mide: [0.2, 0.35, 0.5],
       material: 'papel',
-      copias: { cuantas: [CONJUNTOS, 1, VIAS], paso: [RANURA, 0, ENTRE_VIAS] },
+      copias: { cuantas: [CONJUNTOS, 1, VIAS_POR_BANDA], paso: [RANURA, 0, ENTRE_VIAS] },
       aparte: [0, 2.8, -1],
       turno: 0.55,
-    },
+    })),
     {
       id: `${este}-hilo-a-la-cache`,
       pieza: `${este}/bufer`,
@@ -345,18 +361,21 @@ function lectura(nucleo: Nucleo, valor: 0 | 1 | null, suya: boolean): readonly S
 }
 
 /**
- * Tumbada delante de los núcleos mientras no se usa. En su recorrido, de pie entre las dos instrucciones, con el
- * rótulo hacia quien lee.
+ * Tumbada delante de los núcleos mientras no se usa. En su recorrido se levanta entre las dos instrucciones, reclinada
+ * como un atril: vertical, el rótulo quedaría en la cara de sombra.
  */
+const RECLINADA = 45;
 function barrera(nucleo: Nucleo, puesta: boolean): Solido {
   const x = centroDe(nucleo) + PROGRAMA.lado;
   return {
     id: `barrera-${nucleo}`,
     pieza: 'barrera',
     forma: 'caja',
-    en: puesta ? [x, SUELO + PROGRAMA.fondo / 2, FILA.barrera] : [x, 0, 14.4],
+    en: puesta
+      ? [x, SUELO + (PROGRAMA.fondo / 2) * Math.sin((RECLINADA * Math.PI) / 180), FILA.barrera]
+      : [x, 0, 15],
     mide: [PROGRAMA.ancho, 0.2, PROGRAMA.fondo],
-    giro: puesta ? [90, 0, 0] : [0, 0, 0],
+    giro: puesta ? [RECLINADA, 0, 0] : [0, 0, 0],
     material: 'carton',
     tono: -0.1,
     aparte: [0, 2.6, 0.6],

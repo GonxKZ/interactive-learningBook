@@ -1,0 +1,61 @@
+{
+  "id": "sistemas-de-archivos/disco-con-enlaces",
+  "huella": "a680be8531f7a903497511b9d807099eab28067c3e01420e54ba1192293c3a19",
+  "huellas": {
+    "manifiesto": "26d3a12637f8895cf5ed994c7c8f076c998fdb606215f05c69a9b96bb7920f39",
+    "archivos": [
+      {
+        "nombre": "fabricar.sh",
+        "huella": "e07d30a56434e7ba9878b0c0fee0f5470183aea5d771f93125d4960fc7b80749"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:39.376Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "raiz",
+      "orden": "bash fabricar.sh && debugfs -R 'ls -l /' disco.img 2>/dev/null | cat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      2   40755 (2)   1000   1000    4096 14-Nov-2023 22:13 .\n      2   40755 (2)   1000   1000    4096 14-Nov-2023 22:13 ..\n     11   40700 (2)      0      0   16384 14-Nov-2023 22:13 lost+found\n     12   40755 (2)   1000   1000    4096 14-Nov-2023 22:13 apuntes\n     15  120777 (7)   1000   1000      16 14-Nov-2023 22:13 hoy\n\n",
+      "errores": ""
+    },
+    {
+      "id": "apuntes",
+      "orden": "debugfs -R 'ls -l /apuntes' disco.img 2>/dev/null | cat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     12   40755 (2)   1000   1000    4096 14-Nov-2023 22:13 .\n      2   40755 (2)   1000   1000    4096 14-Nov-2023 22:13 ..\n     13  100644 (1)   1000   1000       5 14-Nov-2023 22:13 idea.txt\n     13  100644 (1)   1000   1000       5 14-Nov-2023 22:13 nota.txt\n     14  100644 (1)   1000   1000   66894 14-Nov-2023 22:13 numeros.txt\n\n",
+      "errores": ""
+    },
+    {
+      "id": "nota",
+      "orden": "debugfs -R 'stat /apuntes/nota.txt' disco.img 2>/dev/null | grep -E 'Inode|Links|\\(0\\)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Inode: 13   Type: regular    Mode:  0644   Flags: 0x0\nLinks: 2   Blockcount: 8\n(0):12\n",
+      "errores": ""
+    },
+    {
+      "id": "hoy",
+      "orden": "debugfs -R 'stat /hoy' disco.img 2>/dev/null | grep -E 'Inode|Links|dest'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Inode: 15   Type: symlink    Mode:  0777   Flags: 0x0\nLinks: 1   Blockcount: 0\nFast link dest: \"apuntes/nota.txt\"\n",
+      "errores": ""
+    },
+    {
+      "id": "huella",
+      "orden": "sha256sum disco.img",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c90dbffa8732cb47d0715d67d0813d7f519e89e4abb686f30379cb417edf2887  disco.img\n",
+      "errores": ""
+    }
+  ]
+}

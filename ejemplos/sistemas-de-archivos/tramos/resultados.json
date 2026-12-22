@@ -1,0 +1,41 @@
+{
+  "id": "sistemas-de-archivos/tramos",
+  "huella": "e0fe42585456ed6f1f8cfb9310fa4af2422d79e632bddee5e628150edc36950d",
+  "huellas": {
+    "manifiesto": "07ad9502e5b4e13054632d6e4aed4dfd860235cc473dfcddf1f15851e2ddf934",
+    "archivos": [
+      {
+        "nombre": "tramos.sh",
+        "huella": "77ea13f49583450675edb0c1ceea7922efabdb791a028f6abd296ffe0f05cae6"
+      },
+      {
+        "nombre": "sueltos.sh",
+        "huella": "328402711badca743a1848cf4ca44f3b6db88eae0dce106998d0d1f47875322f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:53:29.407Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash tramos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== ext2\nBLOCKS:\n(0-11):523-534, (IND):535, (12-1035):536-1559, (DIND):1560, (IND):1561, (1036-2047):1562-2573\nTOTAL: 2051\n\n== ext4\nEXTENTS:\n(0-2047):1581-3628\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltos",
+      "orden": "bash sueltos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "== 4 trozos sueltos\nEXTENTS:\n(0):1592, (2):1593, (4):1594, (6):1595\n== 10 trozos sueltos\nEXTENTS:\n(ETB0):1586, (0):1581, (2):1582, (4):1583, (6):1584, (8):1585, (10):1587, (12):1588, (14):1589, (16):1590, (18):1591\n",
+      "errores": ""
+    }
+  ]
+}

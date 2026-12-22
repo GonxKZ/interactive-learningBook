@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estadoDelBanco, programar, TIEMPOS } from './banco-ddr3.ts';
+import { DESVIO_AL_REPARTIR, estadoDelBanco, programar, TIEMPOS } from './banco-ddr3.ts';
 import type { Paso } from './banco-ddr3.ts';
 
 const ABRIR: Paso = { orden: 'activar', fila: 7 };
@@ -30,8 +30,25 @@ describe('programar', () => {
     ]);
   });
 
-  it('con muchas lecturas, cierra al acabar de pedirlas y no antes', () => {
-    expect(horas(ABRIR, LEER, LEER, LEER, LEER, LEER, CERRAR).at(-1)).toEqual([38.75, 52.5]);
+  it('cierra a los 7,5 ns de la última lectura, si para entonces ya ha pasado tRAS', () => {
+    const cierre = (lecturas: number) =>
+      horas(ABRIR, ...Array.from({ length: lecturas }, () => LEER), CERRAR).at(-1);
+    expect([0, 1, 3, 4, 5].map(cierre)).toEqual([
+      [35, 48.75],
+      [35, 48.75],
+      [35, 48.75],
+      [36.25, 50],
+      [41.25, 55],
+    ]);
+  });
+
+  it('no admite leer ni cerrar sin una fila abierta, ni abrir otra sin cerrar la que hay', () => {
+    expect(() => programar([LEER])).toThrow('No se puede leer: no hay ninguna fila abierta');
+    expect(() => programar([CERRAR])).toThrow('No se puede cerrar: no hay ninguna fila abierta');
+    expect(() => programar([ABRIR, CERRAR, LEER])).toThrow(RangeError);
+    expect(() => programar([ABRIR, { orden: 'activar', fila: 9 }])).toThrow(
+      'No se puede abrir la fila 9: sigue abierta la 7',
+    );
   });
 
   it('cuenta tRAS desde la fila que está abierta, no desde la primera', () => {
@@ -55,7 +72,7 @@ describe('estadoDelBanco', () => {
   it('al abrirla, la celda y la línea acaban a la misma tensión', () => {
     expect(en(1)).toMatchObject({ desvio: 0, carga: 1 });
     const { desvio, carga } = en(5.99);
-    expect(desvio).toBeCloseTo(0.09, 2);
+    expect(desvio).toBeCloseTo(DESVIO_AL_REPARTIR, 2);
     expect(Math.abs(carga - 0.5 - desvio)).toBeLessThan(0.01);
     // Un tiempo característico después de empezar se ha repartido el 63 %.
     expect(en(2.3).desvio).toBeCloseTo(0.09 * 0.632, 3);

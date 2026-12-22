@@ -158,8 +158,8 @@ export function anchoDelCuadro(
 export type Punto = readonly [t: number, v: number];
 
 /**
- * Curva que pasa por unos puntos sin pasarse nunca de ellos (Fritsch y Carlson, 1980): donde los datos se paran,
- * se para, y donde suben, sube. Con la velocidad continua, que es lo que el ojo nota.
+ * Curva que pasa por unos puntos sin pasarse nunca de ellos: donde los datos se paran, se para, y donde suben, sube.
+ * Con la velocidad continua, que es lo que el ojo nota.
  */
 export function curva(puntos: readonly Punto[]): (t: number) => number {
   const n = puntos.length;
@@ -174,7 +174,8 @@ export function curva(puntos: readonly Punto[]): (t: number) => number {
   const tangentes = puntos.map((_, i) => {
     const a = pendientes[i - 1] ?? 0,
       b = pendientes[i] ?? 0;
-    // En los extremos y donde cambia de sentido, quieta. Si no, la media armónica, que nunca se pasa.
+    // En los extremos y donde cambia de sentido, quieta. Si no, la media armónica de las dos pendientes, que no llega
+    // al doble de la menor. Hasta el triple, la curva no se sale de sus puntos.
     return i === 0 || i === n - 1 || a * b <= 0 ? 0 : (2 * a * b) / (a + b);
   });
   return (t) => {
@@ -219,9 +220,15 @@ export function filmar(
     parada.para === undefined ? [parada] : [parada, { ...parada, t: parada.t + parada.para }],
   );
   const metrosDe = (p: Mirada): number => p.distancia * escalon(escalera, p.nivel).metros;
+  for (const [i, llega] of puestas.slice(1).entries()) {
+    const sale = puestas[i] ?? primera;
+    const deFuera = sale.nivel < llega.nivel ? sale : llega;
+    if (vuelcos(escalera, sale.nivel) !== vuelcos(escalera, llega.nivel) && deFuera.grados !== 0)
+      throw new RangeError(`En el segundo ${deFuera.t} cambia el suelo y la cámara no está de frente`);
+  }
   const lejania = curva(puestas.map((p) => [p.t, Math.log(metrosDe(p))]));
-  // Los ángulos se escriben en los ejes del nivel. Donde cambia el suelo, la cámara está parada y de frente, y esa
-  // parada cuenta en los dos lados.
+  // Los ángulos se escriben en los ejes del nivel. Donde cambia el suelo, la cámara está de frente, y esa parada cuenta
+  // en los dos lados. Si no lo estuviera, la imagen giraría de golpe: por eso se comprueba arriba.
   const suelos = new Map<number, readonly [grados: (t: number) => number, altura: (t: number) => number]>();
   const angulos = (nivel: number): readonly [(t: number) => number, (t: number) => number] => {
     const suelo = vuelcos(escalera, nivel);

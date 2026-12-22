@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { colocar, curva, desdeNivel, ejesEn, filmar } from './descenso.ts';
+import { anchoDelCuadro, colocar, curva, desdeNivel, ejesEn, filmar } from './descenso.ts';
 import type { Escalon, Mirada, Parada } from './descenso.ts';
 
 /** De una sala de diez metros a la puerta de un transistor, con los tamaños de la película. */
@@ -15,7 +15,7 @@ const enElFondo: Mirada = { nivel: 4, mira: [12.5, -3.25, 0.5], distancia: 14, g
 describe('desdeNivel', () => {
   it('sube hasta la sala y vuelve al átomo sin perder más de una milésima de nanómetro', () => {
     const vuelta = desdeNivel(ESCALERA, desdeNivel(ESCALERA, enElFondo, 0), 4);
-    for (const [i, v] of enElFondo.mira.entries()) expect(vuelta.mira[i]).toBeCloseTo(v, 2);
+    for (const [i, v] of enElFondo.mira.entries()) expect(vuelta.mira[i]).toBeCloseTo(v, 5);
     expect(vuelta.distancia).toBeCloseTo(14, 9);
   });
 
@@ -33,6 +33,14 @@ describe('colocar', () => {
 
   it('se salta la sala cuando se está dentro del transistor', () => {
     expect(colocar(ESCALERA, enElFondo).map(({ nivel }) => nivel)).toEqual([3, 4]);
+  });
+});
+
+describe('anchoDelCuadro', () => {
+  it('a un metro, con noventa grados de campo, se ven dos metros de alto y el doble en un cuadro el doble de ancho', () => {
+    const aUnMetro: Mirada = { nivel: 1, mira: [0, 0, 0], distancia: 100, grados: 0, altura: 0 };
+    expect(anchoDelCuadro(ESCALERA, aUnMetro, Math.PI / 2, 1)).toBeCloseTo(2, 12);
+    expect(anchoDelCuadro(ESCALERA, aUnMetro, Math.PI / 2, 2)).toBeCloseTo(4, 12);
   });
 });
 
@@ -78,7 +86,7 @@ describe('filmar', () => {
     expect(antes.mira[0]).toBeCloseTo(12.5, 2);
   });
 
-  it('no da saltos: en un sesentavo de segundo el cuadro se corre menos de una décima parte', () => {
+  it('no da saltos: en un sesentavo de segundo el cuadro se corre menos de una décima parte y crece menos de un 17 %', () => {
     for (let t = 0; t < 20; t += 1 / 60) {
       const a = enMetros(t),
         b = enMetros(t + 1 / 60);
@@ -131,5 +139,14 @@ describe('el vuelco', () => {
         expect(Math.hypot(...a[eje].map((v, i) => v - (b[eje][i] ?? 0)))).toBeLessThan(0.05);
       }
     }
+  });
+
+  it('avisa si el suelo cambia sin estar de frente, porque la imagen giraría de golpe', () => {
+    const alChip: Parada = { t: 6, nivel: 2, mira: [40, 0, 10], distancia: 60, grados: -28, altura: 24 };
+    const deLado: Parada = { t: 2, ...deFrente, grados: 25 };
+    expect(() => filmar(depie, [deLado, alChip])).toThrow('En el segundo 2 cambia el suelo');
+    expect(() => filmar(depie, [{ ...alChip, t: 0 }, deLado])).toThrow(RangeError);
+    // Entre dos niveles con el mismo suelo da igual cómo se mire.
+    expect(() => filmar(depie, [{ ...alChip, t: 0, nivel: 1 }, alChip])).not.toThrow();
   });
 });

@@ -59,7 +59,7 @@ describe('los saltos de un programa', () => {
   it('un programa mal escrito da sus errores y ningún salto', () => {
     const grabada = grabar(programa('salta'));
     expect(grabada.errores).toHaveLength(1);
-    expect(grabada.tira).toEqual([]);
+    expect(grabada).toMatchObject({ sitios: [], tira: [], cortada: false });
   });
 });
 
@@ -84,9 +84,20 @@ describe('una tira escrita a mano', () => {
     expect(grabar({ tipo: 'escrita', filas: 'SN', repeticiones: Number.NaN }).tira).toHaveLength(2);
   });
 
+  it('se corta en el último salto que cabe, y solo lo dice si faltan', () => {
+    const justa = grabar({ tipo: 'escrita', filas: 'SN', repeticiones: SALTOS_COMO_MUCHO / 2 });
+    expect([justa.tira.length, justa.cortada]).toEqual([SALTOS_COMO_MUCHO, false]);
+    // Con tres saltos por vuelta, la última vuelta no cabe entera.
+    const vueltas = Math.ceil(SALTOS_COMO_MUCHO / 3);
+    expect(vueltas * 3).toBeGreaterThan(SALTOS_COMO_MUCHO);
+    const partida = grabar({ tipo: 'escrita', filas: 'SNS', repeticiones: vueltas });
+    expect([partida.tira.length, partida.cortada]).toEqual([SALTOS_COMO_MUCHO, true]);
+  });
+
   it('avisa de las letras que no son S ni N, y de una tira vacía', () => {
     expect(grabar({ tipo: 'escrita', filas: 'SN\nSXN', repeticiones: 1 })).toMatchObject({
       tira: [],
+      cortada: false,
       errores: [{ linea: 2, mensaje: 'Aquí solo valen S, si el salto se toma, y N, si no. Hay una «X».' }],
     });
     expect(grabar({ tipo: 'escrita', filas: ' ', repeticiones: 1 }).errores).toEqual([

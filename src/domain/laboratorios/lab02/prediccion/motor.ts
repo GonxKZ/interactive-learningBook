@@ -91,7 +91,7 @@ function llamar(estado: EstadoDePrediccion, sitio: Sitio, salto: Salto): Paso {
   const { predictor, recuerdos } = estado;
   const apuesta = apostar(predictor, recuerdos, sitio, salto.destino);
   const despues = aprender(predictor, recuerdos, sitio, salto, apuesta).recuerdos;
-  const llena = predictor.pila > 0 && recuerdos.pila.length === predictor.pila;
+  const llena = recuerdos.pila.length === predictor.pila;
   return pasar({ ...estado, aprendido: null }, despues, null, [
     {
       tipo: 'llamada',
@@ -201,7 +201,15 @@ function pasarVarios(estado: EstadoDePrediccion, cuantos: number): Paso {
     tipo: 'lote',
     saltos: actual.resueltos.length - estado.resueltos.length,
     fallos: fallosDe(actual) - fallosDe(estado),
-    piezas: ['tira', 'programa', 'cuentas', 'contadores', 'historia'],
+    piezas: [
+      'tira',
+      ...estado.sitios.map((_, orden) => `sitio-${String(orden)}`),
+      'contadores',
+      'historia',
+      'pila',
+      'destinos',
+      'cuentas',
+    ],
   };
   return { estado: actual, sucesos: fin === undefined ? [lote] : [lote, fin] };
 }
@@ -232,7 +240,6 @@ function actuar(estado: EstadoDePrediccion, accion: AccionDePrediccion): Paso {
 /** Deja en cada suceso solo las piezas que han cambiado: las demás no tienen nada que contar. */
 function reducir(antes: EstadoDePrediccion, accion: AccionDePrediccion): Paso {
   const { estado, sucesos } = actuar(antes, accion);
-  if (estado === antes) return { estado, sucesos };
   const cambia = (pieza: string): boolean => haCambiado(examinar(antes, pieza), examinar(estado, pieza));
   return {
     estado,
@@ -242,7 +249,7 @@ function reducir(antes: EstadoDePrediccion, accion: AccionDePrediccion): Paso {
 
 /** El piloto. En la tira del lector hace de salto rebelde: lleva la contraria a cada apuesta. */
 function siguiente(estado: EstadoDePrediccion): AccionDePrediccion | null {
-  if (estado.errores.length > 0 || haTerminado(estado)) return null;
+  if (haTerminado(estado)) return null;
   if (estado.apuesta === null)
     return {
       tipo: estado.configuracion.deSaltoEnSalto === true && !esDelLector(estado) ? 'salto' : 'apostar',

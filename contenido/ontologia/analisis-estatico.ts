@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Deducir algo de lo que hará un programa a partir de su texto, sin ejecutarlo. Lo hacen los comprobadores de tipos, los avisos del compilador y herramientas dedicadas a ello.',
   frontera:
-    'Un analizador que termina siempre tiene que equivocarse con algún programa si lo que busca depende de cómo se ejecute. Las herramientas que ejecutan el programa y miran, como los sanitizadores, hacen análisis dinámico, y solo saben de lo que ha ocurrido en esa ejecución.',
+    'Un analizador que siempre contesta sí o no se equivocará con algún programa si pregunta por el resultado, o por algo que puede ocurrir en cualquier momento de la ejecución. Las herramientas que ejecutan el programa y miran, como los sanitizadores, hacen análisis dinámico, y solo saben de lo que ha ocurrido en esa ejecución.',
   falsosAmigos: [
     {
       palabra: 'estático',
@@ -24,7 +24,8 @@ export default definirTermino({
     {
       termino: 'teorema-de-rice',
       vinculo: 'presupone',
-      explicacion: 'De ahí sale que ningún análisis que siempre acabe pueda acertar en todos los casos.',
+      explicacion:
+        'De ahí sale que ningún análisis de lo que calcula un programa puede acabar siempre y acertar en todos los casos.',
     },
   ],
   citas: [

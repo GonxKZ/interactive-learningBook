@@ -37,8 +37,9 @@ describe('el código de x86-64', () => {
       const { funciones } = generarX86(comprobado, optimizar(enSsa(bajar(comprobado)), pases));
       for (const funcion of funciones) {
         expect(defectosDe(funcion)).toEqual([]);
-        for (const { texto } of funcion.bloques.flatMap(({ instrucciones }) => instrucciones))
-          expect(glosarX86(texto)).toMatch(/^\p{Lu}.*\.$/u);
+        for (const { instrucciones } of funcion.bloques)
+          for (const glosa of glosarX86(instrucciones.map(({ texto }) => texto)))
+            expect(glosa).toMatch(/^\p{Lu}.*\.$/u);
       }
     },
   );

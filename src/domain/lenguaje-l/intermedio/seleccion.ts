@@ -30,11 +30,14 @@ const LEEN_MEMORIA = new Set<Operacion>([
 const CONMUTAN = new Set<Operacion>(['SUMA_E', 'MUL_E', 'SUMA_N', 'MUL_N', 'IGUAL_E']);
 export const conmuta = (operacion: Operacion): boolean => CONMUTAN.has(operacion);
 
+/** Lo que solo lee de la memoria. */
+export const seLee = (operacion: Operacion): boolean => operacion === 'campo' || operacion === 'global';
+
 /** Quien se lleva la cuenta: una instrucción o el `si` del final de un bloque. */
 type Raiz = Operacion | 'si';
 function cabe(raiz: Raiz, lugar: number, dentro: Operacion): boolean {
   if (raiz === 'si' || raiz === 'NO') return COMPARAN.has(dentro) || dentro === 'NO';
-  return lugar === 1 && LEEN_MEMORIA.has(raiz) && (dentro === 'campo' || dentro === 'global');
+  return lugar === 1 && LEEN_MEMORIA.has(raiz) && seLee(dentro);
 }
 
 /** Cuántas veces se escribe y se lee cada registro. */

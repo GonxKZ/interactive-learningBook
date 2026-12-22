@@ -27,22 +27,51 @@ const copiarSi =
 
 const COMPARAR = 'Compara los dos y deja el resultado en los indicadores.';
 
+/** Qué ha dejado como están los indicadores. Una misma letra quiere decir cosas distintas según lo que haya sido. */
+export type Indicadores = 'enteros' | 'reales' | 'cero' | 'cuenta';
+
 /** Lo que miran los saltos, los `set` y los `cmov`, por las letras en las que acaban. */
-const CONDICIONES: Readonly<Record<string, string>> = {
-  e: 'eran iguales, o el resultado ha sido cero',
-  ne: 'no eran iguales, o el resultado no ha sido cero',
-  l: 'el primero era menor, con su signo',
-  le: 'el primero era menor o igual, con su signo',
-  g: 'el primero era mayor, con su signo',
-  ge: 'el primero era mayor o igual, con su signo',
-  b: 'el primero era menor, sin mirar el signo. Entre reales, también si alguno es `nan`',
-  be: 'el primero era menor o igual, sin mirar el signo. Entre reales, también si alguno es `nan`',
-  a: 'el primero era mayor, sin mirar el signo',
-  ae: 'el primero era mayor o igual, sin mirar el signo',
-  o: 'la cuenta anterior no ha cabido en 64 bits',
-  s: 'el resultado ha sido negativo',
-  p: 'alguno de los dos es `nan`',
-  np: 'ninguno de los dos es `nan`',
+const CONDICIONES: Readonly<Record<Indicadores, Readonly<Record<string, string>>>> = {
+  /** Detrás de `cmp`. */
+  enteros: {
+    e: 'eran iguales',
+    ne: 'no eran iguales',
+    l: 'el primero era menor',
+    le: 'el primero era menor o igual',
+    g: 'el primero era mayor',
+    ge: 'el primero era mayor o igual',
+    b: 'el primero era menor, contándolos como números sin signo',
+  },
+  /** Detrás de `comisd` y de `ucomisd`, que con un `nan` encienden los indicadores de «menor» y de «iguales». */
+  reales: {
+    e: 'eran iguales o alguno es `nan`',
+    ne: 'eran distintos y ninguno es `nan`',
+    b: 'el primero era menor o alguno es `nan`',
+    be: 'el primero era menor o igual, o alguno es `nan`',
+    a: 'el primero era mayor',
+    ae: 'el primero era mayor o igual',
+    p: 'alguno de los dos es `nan`',
+    np: 'ninguno de los dos es `nan`',
+  },
+  /** Detrás de `test`. */
+  cero: { e: 'era cero', ne: 'no era cero' },
+  /** Detrás de una cuenta. */
+  cuenta: { o: 'la cuenta anterior no ha cabido en 64 bits', s: 'el resultado ha sido negativo' },
+};
+
+/** Las instrucciones que cambian los indicadores. Las demás los dejan como estaban. */
+const CAMBIAN: Readonly<Record<string, Indicadores>> = {
+  cmp: 'enteros',
+  comisd: 'reales',
+  ucomisd: 'reales',
+  test: 'cero',
+  add: 'cuenta',
+  sub: 'cuenta',
+  imul: 'cuenta',
+  neg: 'cuenta',
+  and: 'cuenta',
+  or: 'cuenta',
+  xor: 'cuenta',
 };
 
 const GLOSAS: Readonly<Record<string, Glosa>> = {
@@ -83,8 +112,7 @@ const GLOSAS: Readonly<Record<string, Glosa>> = {
   ret: () => 'Vuelve a quien llamó, por la dirección que hay en la pila.',
 };
 
-/** `texto` es una instrucción como la escribe el generador: `add rax, [rbx + 8]`. */
-export function glosarX86(texto: string): string {
+function glosar(texto: string, indicadores: Indicadores | null): string {
   const [mnemonico = '', ...trozos] = texto.split(' ');
   const [a = '', b = ''] = trozos.join(' ').split(', ');
   const fija = GLOSAS[mnemonico];
@@ -94,8 +122,22 @@ export function glosarX86(texto: string): string {
     ['cmov', copiarSi],
     ['j', saltar],
   ] as const) {
-    const cuando = mnemonico.startsWith(prefijo) ? CONDICIONES[mnemonico.slice(prefijo.length)] : undefined;
+    if (indicadores === null || !mnemonico.startsWith(prefijo)) continue;
+    const cuando = CONDICIONES[indicadores][mnemonico.slice(prefijo.length)];
     if (cuando !== undefined) return glosa(cuando)(a, b);
   }
-  throw new TypeError(`No hay glosa para \`${mnemonico}\`.`);
+  throw new TypeError(`No hay glosa para \`${texto}\` con los indicadores de ${indicadores ?? 'nada'}.`);
+}
+
+/**
+ * La glosa de cada instrucción de un trozo, desde el principio: lo que hace un salto depende de la comparación
+ * que tenga delante. Se escriben como las del generador: `add rax, [rbx + 8]`.
+ */
+export function glosarX86(textos: readonly string[]): readonly string[] {
+  let indicadores: Indicadores | null = null;
+  return textos.map((texto) => {
+    const glosa = glosar(texto, indicadores);
+    indicadores = CAMBIAN[texto.split(' ')[0] ?? ''] ?? indicadores;
+    return glosa;
+  });
 }

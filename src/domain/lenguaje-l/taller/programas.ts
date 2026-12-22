@@ -37,8 +37,7 @@ regla paredes(p: Particula, dt: Num) -> Particula {
         };
     }
     devuelve p;
-}
-`;
+}`;
 
 const GIRAN = `# Todas caen hacia el centro, como los planetas.
 sea CENTRO = LADO / 2.0;
@@ -60,8 +59,7 @@ regla avanza(p: Particula, dt: Num) -> Particula {
         x: p.x + p.vx * dt,
         y: p.y + p.vy * dt,
     };
-}
-`;
+}`;
 
 const FUENTE = `# Cada partícula sale otra vez cuando toca el suelo.
 fn reparte(id: Ent, cuantos: Ent) -> Num {
@@ -88,8 +86,7 @@ regla sale(p: Particula, dt: Num) -> Particula {
         vx: 11.0 * lado,
         vy: 30.0 + 12.0 * reparte(p.id, 53),
     };
-}
-`;
+}`;
 
 const VIENTO = `# Una función que devuelve otra: cada viento lleva su fuerza.
 fn viento(fuerza: Num) -> fn(Num) -> Num {
@@ -112,8 +109,7 @@ regla avanza(p: Particula, dt: Num) -> Particula {
         x: (p.x + p.vx * dt + LADO) % LADO,
         y: (p.y + p.vy * dt + LADO) % LADO,
     };
-}
-`;
+}`;
 
 const SE_PARA = `# Una de cada diez partículas divide entre cero.
 regla avanza(p: Particula, dt: Num) -> Particula {
@@ -122,13 +118,12 @@ regla avanza(p: Particula, dt: Num) -> Particula {
         x: (p.x + 0.2 * num(turno) * dt) % LADO,
         edad: p.edad + 1,
     };
-}
-`;
+}`;
 
 export const PROGRAMAS_DEL_TALLER: readonly ProgramaDelTaller[] = [
   { id: 'rebotan', titulo: 'Rebotan', fuente: REBOTAN, elegido: 'p.vy - G * dt' },
   { id: 'giran', titulo: 'Giran', fuente: GIRAN, elegido: 'raiz(dx * dx + dy * dy)' },
-  { id: 'fuente', titulo: 'Una fuente', fuente: FUENTE, elegido: '30.0 + 12.0 * reparte(p.id, 53)' },
+  { id: 'fuente', titulo: 'Una fuente', fuente: FUENTE, elegido: 'p.vy - 9.8 * dt' },
   { id: 'viento', titulo: 'Viento', fuente: VIENTO, elegido: 'sopla(p.y) * dt' },
   { id: 'se-para', titulo: 'Se paran', fuente: SE_PARA, elegido: '100 / (p.id % 10)' },
 ];

@@ -68,6 +68,28 @@ Carril activo, apagado, esperando en un nudo, en la barrera y acabado se disting
 
 Con 126 hilos en tres bloques, que es el caso más cargado con dos vectores, hay unas 480 piezas (192 carriles y 252 elementos). Se dibujan una a una. La tela no son piezas: es la historia de los pasos, y va en un solo lienzo.
 
+## Casos que tiene que pasar
+
+Cada uno será una prueba de la geometría (`geometria.ts`), y los marcados con ▣, también una captura.
+
+| Estado | Qué tiene que verse |
+|---|---|
+| `cuadrados`, acabado ▣ | tres pasadas de lado a lado, sin un hueco |
+| `pares` con 32 hilos, acabado ▣ | diez pasadas; en seis solo hay hilo en la mitad de los carriles, alternos |
+| `pares` y `mitades` con 64 hilos, a la vez | dos telares por historia; en la segunda, ninguna pasada con huecos |
+| `vueltas` con los datos de `uno-largo` ▣ | la tela se queda en un solo hilo, el del carril 5, y en la última pasada vuelven los otros 31 |
+| Un `if` dentro de otro | dos nudos, uno dentro del otro, y se deshace antes el de dentro |
+| `sumar`, en la barrera | los carriles que han llegado hacen tope a la misma altura |
+| Un bloque de 40 hilos ▣ | un telar entero y otro con 8 hilos y 24 columnas vacías |
+| `cadena`, todos los warps esperando | el peine deja pasadas en blanco, tantas como ciclos sin emitir |
+| `aviso` con la pila ▣ | la lámina parada en el carril 0, los otros 31 en la hoja de debajo y el motivo escrito |
+| `aviso` por hilo | los dos grupos se turnan y el kernel acaba |
+| Un kernel sin sentencias | el listado y la urdimbre, sin tela |
+| Un kernel mal escrito | el motivo junto a su línea, y la tela de antes intacta |
+| Un índice fuera del vector | la lámina se para, y se dice qué hilo ha sido |
+| Más de 55 pasadas | la tela cabe en sus 330 px, y al acercarse cada pasada recupera su alto |
+| Todo lo anterior a 320 px | nada se sale de los 288 px, y cada carril se puede elegir |
+
 ## En papel
 
 Los `fotogramas` de cada escena y, debajo, la tela entera. En papel es donde mejor se ve.

@@ -1,21 +1,162 @@
 ---
-import { numeroEscrito } from '#dominio/texto/numeros.ts';
-import EnObras from '#ui/texto/EnObras.astro';
+/**
+ * Un valor y los bits con los que se guarda, en una tira de papel cuadriculado. Cada casilla se toca: dice de
+ * qué campo es, cuánto pesa y qué valdría todo si fuera la otra. Debajo, la cuenta que devuelve el valor y, si
+ * es de coma flotante, los números que tiene al lado. Los tipos que miden lo mismo asoman en lengüetas, y un
+ * entero se dobla por la mitad para ver qué queda al guardarlo en uno más pequeño.
+ *
+ * Con `editable`, el lector escribe otro valor o marca y borra casillas. Sin JavaScript se ve todo menos lo que
+ * sale al señalar.
+ */
+import { esTexto, esTipoDeBytes, TIPOS_DE_BYTES } from '#dominio/explicaciones/bytes/formatos.ts';
+import { bienEscrito, leerPatron, patronDe, patronDeBytes } from '#dominio/explicaciones/bytes/valores.ts';
+import { alcanceDe, esperado } from './alcance.ts';
+import {
+  bytesSueltos,
+  conExponentes,
+  cuenta,
+  lenguetas,
+  nota,
+  pie,
+  tira,
+  titulo,
+  valorEditable,
+  valorGrande,
+  vecinos,
+} from './bytes/dibujo.ts';
+import { escritoDe } from './bytes/escrito.ts';
+import { explicacionMasLarga } from './bytes/sitio.ts';
 
 interface Props {
-  valor: string | number;
+  /** El número o el texto que se guarda. */
+  valor?: string | number;
+  /** En lugar de `valor`, los bytes de un texto en hexadecimal: «c0 ae». Pueden no formar ningún carácter. */
+  bytes?: string;
   tipo: string;
   orden?: 'little' | 'big';
   editable?: boolean;
 }
-const { valor, tipo, orden, editable } = Astro.props;
-const escrito = typeof valor === 'number' ? numeroEscrito(valor) : `«${valor}»`;
+const { valor, bytes, tipo, orden = 'little', editable = false } = Astro.props;
+
+/** Sin un valor que se pueda guardar no hay nada que dibujar: la construcción se detiene. */
+function fallar(atributo: string, malo: string, problema: string, que: string): null {
+  const alcance = alcanceDe(Astro.locals);
+  if (alcance === null) throw new Error(`<Bytes ${atributo}="${malo}">: ${problema}. ${que}`);
+  alcance.anotar({ componente: 'Bytes', atributo, valor: malo, problema, esperado: que });
+  return null;
+}
+
+function preparar() {
+  if (!esTipoDeBytes(tipo))
+    return fallar(
+      'tipo',
+      tipo,
+      `no hay ningún tipo «${tipo}»`,
+      esperado('uno de los de la guía', tipo, TIPOS_DE_BYTES),
+    );
+  if (orden !== 'little' && orden !== 'big')
+    return fallar('orden', String(orden), 'no es un orden de bytes', 'Se esperaba little o big.');
+  if (bytes !== undefined) {
+    if (valor !== undefined || !esTexto(tipo))
+      return fallar(
+        'bytes',
+        bytes,
+        valor === undefined
+          ? `los bytes sueltos son para los textos, y ${tipo} no lo es`
+          : 'sobra uno de los dos',
+        'Se esperaba `bytes` con utf8 o utf16, o bien `valor`.',
+      );
+    const patron = patronDeBytes(tipo, bytes);
+    return 'error' in patron
+      ? fallar('bytes', bytes, patron.error.replace(/\.$/u, ''), 'Se esperaba algo como «c0 ae».')
+      : { tipo, orden, escrito: null, patron, editable, doblada: false };
+  }
+  if (valor === undefined)
+    return fallar('valor', '', 'falta el valor', 'Se esperaba `valor`, o `bytes` en un texto.');
+  const escrito = escritoDe(valor);
+  if (escrito === null)
+    return fallar(
+      'valor',
+      String(valor),
+      'JavaScript ya ha redondeado este número',
+      'Se esperaba entre comillas, para guardarlo con todas sus cifras.',
+    );
+  const patron = patronDe(tipo, escrito);
+  if ('error' in patron)
+    return fallar(
+      'valor',
+      escrito,
+      patron.error.replace(/\.$/u, ''),
+      `Se esperaba un valor que se pueda guardar en ${tipo}.`,
+    );
+  return { tipo, orden, escrito, patron, editable, doblada: false };
+}
+
+const estado = preparar();
+const lectura = estado === null ? null : leerPatron(estado.tipo, estado.patron);
 ---
 
-<EnObras
-  que={`el valor ${escrito} bit a bit`}
-  falta="Todavía se está dibujando"
-  data-tipo={tipo}
-  data-orden={orden ?? 'little'}
-  data-editable={editable === true}
-/>
+{estado !== null && lectura !== null && (
+  <ed-bytes>
+    <figure
+      class="by"
+      data-tipo={estado.tipo}
+      data-orden={estado.orden}
+      data-bits={estado.patron.bits.toString(16)}
+      data-anchura={estado.patron.anchura}
+      data-escrito={estado.escrito}
+      data-editable={editable ? '' : undefined}
+      aria-label={titulo(estado, lectura)}
+    >
+      <div class="by-cabeza">
+        {editable ? (
+          <label class="by-escribir">
+            <span class="ed-oculto">{esTexto(estado.tipo) ? 'Texto' : 'Número'}</span>
+            <input
+              class="by-valor"
+              type="text"
+              value={estado.escrito ?? valorEditable(estado.tipo, lectura)}
+              disabled
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="60"
+              data-valor
+            />
+          </label>
+        ) : (
+          <p
+            class="by-valor"
+            data-valor
+            set:html={valorGrande(
+              estado.escrito === null
+                ? bytesSueltos(estado.patron)
+                : esTexto(estado.tipo)
+                  ? estado.escrito
+                  : bienEscrito(estado.escrito),
+            )}
+          />
+        )}
+        <ul
+          class="by-lenguetas"
+          aria-label="Leer los mismos bits como"
+          data-lenguetas
+          set:html={lenguetas(estado)}
+        />
+      </div>
+      <p class="by-error" role="alert" data-error></p>
+      <div class="by-tira" role="group" aria-label="Los bits" data-tira set:html={tira(estado, lectura)} />
+      <div class="by-renglon" data-mas-larga={explicacionMasLarga(estado)}>
+        <p class="by-pie-de-tira" data-pie set:html={pie(estado)} />
+        <p class="by-del-bit" role="status" data-del-bit></p>
+      </div>
+      <ul class="by-cuenta" data-cuenta set:html={cuenta(estado, lectura)} />
+      <p class="by-nota" data-nota set:html={conExponentes(nota(estado, lectura))} />
+      <div class="by-vecinos" data-vecinos set:html={vecinos(estado)} />
+    </figure>
+  </ed-bytes>
+)}
+
+<script>
+  import './cliente/bytes.ts';
+</script>

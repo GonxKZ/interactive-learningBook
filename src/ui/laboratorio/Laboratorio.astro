@@ -5,7 +5,6 @@
  */
 import { buscarEscena } from '#aplicacion/laboratorio/registro.ts';
 import { esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
-import EnObras from '#ui/texto/EnObras.astro';
 import Mesa from './Mesa.astro';
 import { registroSinDefectos } from './registro.ts';
 
@@ -17,14 +16,7 @@ const { id, escena } = Astro.props;
 const laboratorio = esIdLaboratorio(id) ? registroSinDefectos().laboratorios.get(id) : undefined;
 const encontrada = laboratorio === undefined ? null : buscarEscena(laboratorio, escena);
 if (encontrada !== null && 'error' in encontrada) throw new Error(encontrada.error);
+const suya = encontrada !== null && 'mesa' in encontrada ? encontrada : null;
 ---
 
-{encontrada !== null && 'mesa' in encontrada ? (
-  <Mesa mesa={encontrada.mesa} escena={encontrada.escena} />
-) : (
-  <EnObras
-    frase="Aquí irá un laboratorio que todavía se está construyendo."
-    data-laboratorio={id}
-    data-escena={escena}
-  />
-)}
+<Mesa mesa={suya?.mesa ?? null} escena={suya?.escena ?? escena} laboratorio={id} />

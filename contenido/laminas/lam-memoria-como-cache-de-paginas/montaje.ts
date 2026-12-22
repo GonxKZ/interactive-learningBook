@@ -83,7 +83,7 @@ export function marcosDe({ recorrido, paso }: Estado): readonly Marco[] {
 
 const SUELO = 0.6;
 const CARRIL = 0.12;
-const PASO_ENTRE_MARCOS = 3.3;
+const PASO_ENTRE_MARCOS = 3.05;
 const LADO = 2.6;
 const GRUESO_DEL_MARCO = 0.18;
 const Z_DE: Readonly<Record<Lista, number>> = { activas: -3.6, inactivas: 0, libres: 3.6 };
@@ -102,11 +102,11 @@ const sitioDe = ({ lista, lugar }: Pick<Marco, 'lista' | 'lugar'>): V3 => [
 ];
 
 const ARCHIVOS: V3 = [-9, 0, -13];
-const ZSWAP: V3 = [4, 0, -11];
-const INTERCAMBIO: V3 = [14, 0, -14];
+const ZSWAP: V3 = [7.6, 0, -11];
+const INTERCAMBIO: V3 = [17, 0, -14];
 const ALTO_DEL_DISCO = 1.4;
-const KSWAPD: V3 = [21.5, 0, 0];
-const ASESINO: V3 = [21.5, 0, 8];
+const KSWAPD: V3 = [20.5, 0, 0];
+const ASESINO: V3 = [20.5, 0, 6.5];
 
 const hilo = (id: string, pieza: string, en: V3, hasta: V3, arco: number, turno: number): Solido => ({
   id,
@@ -128,23 +128,30 @@ const tarjeta = (id: string, pieza: string, en: V3, texto: string, turno: number
   mide: [6, 0.2, 2.2],
   material: 'papel',
   tono: 0.3,
-  aparte: [2.5, 1.5, 0],
   turno,
   impresos: [{ texto, en: [0, 0], cuerpo: 0.9, letra: 'codigo' }],
 });
 
-const EXTREMO_VIEJO = sitioDe({ lista: 'inactivas', lugar: 0 });
+/**
+ * Los hilos se cogen a los extremos de la lista y no a un marco: lo que sale es lo que esté el último, sea lo que sea,
+ * y las hojas se pueden levantar sin dejar un hilo suelto.
+ */
+const alExtremo = (lista: Lista, donde: 'viejo' | 'nuevo', enZ = 0): V3 => [
+  donde === 'viejo' ? 14.2 : -11.4,
+  SUELO + CARRIL,
+  Z_DE[lista] + enZ,
+];
 
 const QUIETOS: readonly Solido[] = [
   {
     id: 'placa',
     pieza: 'ram',
     forma: 'caja',
-    en: [0, 0, 0],
-    mide: [31, SUELO, 12],
+    en: [0, 0, 0.5],
+    mide: [31, SUELO, 13],
     material: 'silicio',
     turno: 0,
-    impresos: [{ texto: 'memoria física', en: [-11, 5.5], cuerpo: 0.7, tinta: 'claro' }],
+    impresos: [{ texto: 'memoria física', en: [-11.6, 5.6], cuerpo: 0.7, tinta: 'claro' }],
   },
   ...LISTAS.map((lista, orden): Solido => ({
     id: `carril-${lista}`,
@@ -155,11 +162,25 @@ const QUIETOS: readonly Solido[] = [
     material: 'carton',
     tono: -0.3,
     turno: 0.1 + orden * 0.1,
-    impresos: [{ texto: ROTULOS[lista], en: [-13.4, 1.2], cuerpo: 0.55 }],
+    impresos: [{ texto: ROTULOS[lista], en: [-12.9, 1.1], cuerpo: 0.7 }],
   })),
   tarjeta('tarjeta-de-kswapd', 'kswapd', KSWAPD, 'kswapd', 0.45),
-  hilo('hilo-de-kswapd-a-la-lista', 'kswapd', [18.6, 0.2, 0], EXTREMO_VIEJO, 1.5, 0.45),
-  hilo('hilo-de-kswapd-a-los-vacios', 'kswapd', [18.6, 0.2, 0.8], [14.6, SUELO + CARRIL, 3.6], 1.2, 0.45),
+  hilo(
+    'hilo-de-kswapd-a-la-lista',
+    'kswapd',
+    [17.7, 0.2, -0.2],
+    alExtremo('inactivas', 'viejo', 0.4),
+    1.2,
+    0.45,
+  ),
+  hilo(
+    'hilo-de-kswapd-a-los-vacios',
+    'kswapd',
+    [17.7, 0.2, 0.7],
+    alExtremo('libres', 'viejo', -0.8),
+    1.2,
+    0.45,
+  ),
   {
     id: 'disco-de-archivos',
     pieza: 'archivos',
@@ -170,7 +191,14 @@ const QUIETOS: readonly Solido[] = [
     turno: 0.6,
     impresos: [{ texto: 'archivos', en: [0, 0], cuerpo: 1.1 }],
   },
-  hilo('hilo-de-los-archivos', 'archivos', [-9, ALTO_DEL_DISCO, -11], [-12, SUELO + CARRIL, 0], 3, 0.6),
+  hilo(
+    'hilo-de-los-archivos',
+    'archivos',
+    [-10.6, ALTO_DEL_DISCO, -10.7],
+    alExtremo('inactivas', 'nuevo', -0.6),
+    3,
+    0.6,
+  ),
   {
     // Está en la propia memoria, y por eso es de silicio.
     id: 'zona-de-zswap',
@@ -183,8 +211,8 @@ const QUIETOS: readonly Solido[] = [
     turno: 0.7,
     impresos: [{ texto: 'zswap', en: [0, 0], cuerpo: 1, tinta: 'claro', letra: 'codigo' }],
   },
-  hilo('hilo-hasta-zswap', 'zswap', EXTREMO_VIEJO, [4, SUELO, -9.5], 3, 0.7),
-  hilo('hilo-de-zswap-al-disco', 'zswap', [7, SUELO, -11], [9, ALTO_DEL_DISCO, -13], 1, 0.7),
+  hilo('hilo-hasta-zswap', 'zswap', alExtremo('inactivas', 'viejo', -0.4), [10.2, SUELO, -9.4], 3, 0.7),
+  hilo('hilo-de-zswap-al-disco', 'zswap', [10.2, SUELO, -11.5], [12.2, ALTO_DEL_DISCO, -13], 1, 0.7),
   {
     id: 'disco-de-intercambio',
     pieza: 'intercambio',
@@ -196,9 +224,16 @@ const QUIETOS: readonly Solido[] = [
     turno: 0.8,
     impresos: [{ texto: 'intercambio', en: [0, 1.7], cuerpo: 0.9 }],
   },
-  hilo('hilo-hasta-el-intercambio', 'intercambio', EXTREMO_VIEJO, [14, ALTO_DEL_DISCO, -11.7], 4, 0.8),
+  hilo(
+    'hilo-hasta-el-intercambio',
+    'intercambio',
+    alExtremo('inactivas', 'viejo', -1.1),
+    [21.3, ALTO_DEL_DISCO, -11.8],
+    3,
+    0.8,
+  ),
   tarjeta('tarjeta-del-asesino', 'asesino', ASESINO, 'OOM killer', 0.95),
-  hilo('hilo-del-asesino', 'asesino', [18.6, 0.2, 8], [12, SUELO + CARRIL, 4.6], 1.5, 0.95),
+  hilo('hilo-del-asesino', 'asesino', [17.7, 0.2, 6.5], alExtremo('libres', 'viejo', 0.9), 1.2, 0.95),
 ];
 
 const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, tenida: boolean): Solido => ({
@@ -211,7 +246,7 @@ const hoja = (numero: number, guarda: Pagina, pieza: string, en: V3, tenida: boo
   tono: tenida ? -0.8 : guarda === 'archivo' ? 0.3 : -0.2,
   aparte: [0, 1.6, 0],
   turno: 0.35,
-  impresos: [{ texto: guarda === 'archivo' ? 'archivo' : 'anónima', en: [0, 0], cuerpo: 0.45 }],
+  impresos: [{ texto: guarda === 'archivo' ? 'archivo' : 'anónima', en: [0, 0], cuerpo: 0.5 }],
 });
 
 function solidosDe(estado: Estado): readonly Solido[] {
@@ -238,7 +273,13 @@ function solidosDe(estado: Estado): readonly Solido[] {
   return yaEstaEnElDisco
     ? [
         ...enLaMemoria,
-        hoja(EL_ANONIMO, 'anonima', 'intercambio', [14, ALTO_DEL_DISCO, INTERCAMBIO[2] - 0.6], false),
+        hoja(
+          EL_ANONIMO,
+          'anonima',
+          'intercambio',
+          [INTERCAMBIO[0], ALTO_DEL_DISCO, INTERCAMBIO[2] - 0.6],
+          false,
+        ),
       ]
     : enLaMemoria;
 }
@@ -258,7 +299,7 @@ export function montaje(estado: Estado): Montaje {
   };
   return {
     metros: 0.01,
-    pose: { mira: [3, 1, -3], distancia: 66, grados: -16, altura: 44 },
+    pose: { mira: [4.8, 1, -4], distancia: 76, grados: -14, altura: 46 },
     solidos: [...QUIETOS, ...solidosDe(estado)].map(conLuz),
   };
 }

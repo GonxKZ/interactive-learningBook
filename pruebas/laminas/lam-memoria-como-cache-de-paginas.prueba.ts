@@ -9,6 +9,7 @@ import {
   montaje,
 } from '#contenido/laminas/lam-memoria-como-cache-de-paginas/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-memoria-como-cache-de-paginas/montaje.ts';
+import { hilosSueltos, letrerosQueNoCaben, seSalen } from './sobre-la-hoja.ts';
 
 const RECORRIDOS: readonly Estado['recorrido'][] = ['falta-un-marco', 'no-queda-nada'];
 const pasosDe = (recorrido: string) => lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
@@ -38,6 +39,13 @@ describe('el montaje de la memoria', () => {
     expect(new Set(marcos.map(({ lista, lugar }) => `${lista} ${String(lugar)}`)).size).toBe(MARCOS);
     expect(marcos.filter(({ lista, guarda }) => lista === 'libres' && guarda !== null)).toEqual([]);
     expect(marcos.filter(({ lugar }) => lugar > 7)).toEqual([]);
+  });
+
+  it.each(ESTADOS)('cabe en su hoja, sin hilos sueltos ni letreros cortados: %o', (estado) => {
+    const dibujo = montaje(estado);
+    expect(seSalen(dibujo)).toEqual([]);
+    expect(hilosSueltos(dibujo)).toEqual([]);
+    expect(letrerosQueNoCaben(dibujo)).toEqual([]);
   });
 
   it('en reposo se ven todas las piezas, y ninguna lleva luz', () => {

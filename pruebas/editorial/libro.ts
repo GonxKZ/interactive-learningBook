@@ -19,6 +19,7 @@ import { planificar } from '#dominio/curriculo/capitulo.ts';
 import type { BorradorDeCapitulo, PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Hito } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { Termino } from '#dominio/ontologia/termino.ts';
+import { JLS, mitoDePrueba } from './mito.ts';
 import { OBRAS } from './obras.ts';
 
 const C23 = '07-spec-2024-wg14-c23-n3220';
@@ -209,21 +210,22 @@ const elementos = (): readonly Elemento[] => [
   ...PLAN.flatMap(({ capitulos }) => capitulos.map(({ id }): Elemento => `capitulo:${id}`)),
   ...[...SECCIONES.values()].flat().map(({ id }): Elemento => `seccion:${id}`),
   ...TERMINOS.map(({ id }): Elemento => `termino:${id}`),
-  ...OBRAS.map(({ id }): Elemento => `recurso:${id}`),
+  ...[...OBRAS, JLS].map(({ id }): Elemento => `recurso:${id}`),
   ...HITOS.map(({ id }): Elemento => `hito:${id}`),
+  `mito:${mitoDePrueba.id}`,
 ];
 
 export function crearLibroDePrueba(modo: Biblioteca['modo'] = 'completa'): Libro {
   const biblioteca: Biblioteca = {
     modo,
-    recursos: new Map(OBRAS.map((obra) => [obra.id, obra])),
+    recursos: new Map([...OBRAS, JLS].map((obra) => [obra.id, obra])),
     hipergrafo: { hitos: HITOS, aristas: [], hiperaristas: [], rutas: [], carpetas: [] },
   };
   const contenido: Contenido = {
     plan: PLAN,
     secciones: SECCIONES,
     terminos: new Map(TERMINOS.map((termino) => [termino.id, termino])),
-    mitos: new Map(),
+    mitos: new Map([[mitoDePrueba.id, mitoDePrueba]]),
     laminas: new Map(),
     disecciones: new Map(),
     ecuaciones: new Map(),

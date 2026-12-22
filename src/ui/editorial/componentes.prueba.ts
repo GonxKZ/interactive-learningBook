@@ -7,6 +7,7 @@ import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco, Dibujo } from '../../../pruebas/editorial/banco.ts';
 import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { crearLibroDePrueba, libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { evidenciaDelRepositorio } from '../../../pruebas/editorial/mito.ts';
 import type { DatosDeEditorial } from './alcance.ts';
 
 let banco: Banco;
@@ -284,6 +285,56 @@ describe('<Ejercicio>', () => {
     const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
     await plantear(locals, props, [['Pista', 'Falta una.']]);
     expect(alcance.informe()).toContain('<Ejercicio id="cuenta">: no tiene <Solucion>.');
+  });
+});
+
+describe('<Mito>', () => {
+  const dibujarMito = (locals: object, n = 10) => dibujar('Mito', { locals, props: { n } });
+
+  it('pone la creencia, el programa, las opciones y lo que pasó, en ese orden', async () => {
+    const { locals, alcance } = await pagina({
+      capitulo: 'ambito-y-vida',
+      evidencia: evidenciaDelRepositorio,
+    });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).toContain('<ed-mito data-mito="10">');
+    expect(html).toContain('id="mito-10" data-elemento="mito:10"');
+    expect(html).toContain('<a href="/mitos/10/">Mito 10</a>');
+    const orden = [
+      'En Java los objetos se pasan por referencia',
+      'Le das un objeto a un método',
+      'Paso.java',
+      '¿Qué imprime',
+      'Lo que hace el programa',
+      'Terminó con el código 0',
+      'el valor de saludo se copia',
+      'Java copia siempre el valor',
+      'Cambiar el objeto y cambiar la variable',
+      '§8.4.1',
+    ].map((trozo) => leido(html).indexOf(trozo));
+    expect(orden).not.toContain(-1);
+    expect(orden).toEqual(orden.toSorted((a, b) => a - b));
+    expect([...html.matchAll(/data-acierta="(\w+)"/gu)].map(([, acierta]) => acierta)).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+    expect(leido(html)).not.toMatch(/ [.,;:]/u);
+  });
+
+  it('sin resultados no marca ninguna opción ni enseña salidas', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).not.toContain('data-acierta');
+    expect(html).not.toContain('<figure');
+  });
+
+  it('un número que no existe llega al informe y deja el sitio con su ancla', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    expect(await dibujarMito(locals, 7)).toContain('id="mito-7"');
+    expect(alcance.informe()).toContain('<Mito n="7">: no hay ningún mito 7.');
   });
 });
 

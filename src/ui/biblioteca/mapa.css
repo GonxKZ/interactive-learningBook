@@ -62,7 +62,7 @@
   overflow: visible;
 }
 
-.mapa__clave path {
+.mapa__clave :is(path, circle) {
   fill: none;
   stroke: var(--tinta-secundaria);
   stroke-width: 1.25;
@@ -266,6 +266,24 @@
   stroke-opacity: 0.4;
   stroke-dasharray: 0 4;
   stroke-linecap: round;
+}
+
+/* Un aro: un punto de tinta y, encima, otro menor del color del papel. No se deforman con el dibujo. */
+.mapa__sueltos path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--tinta) 55%, var(--papel));
+  stroke-width: 6px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mapa__sueltos path + path {
+  stroke: var(--papel);
+  stroke-width: 3.5px;
+}
+
+.mapa[data-apagado] .mapa__sueltos path:first-child {
+  stroke: color-mix(in oklab, var(--tinta) 16%, var(--papel));
 }
 
 .mapa[data-apagado] .mapa__curvas path,
@@ -823,6 +841,7 @@
   }
 
   .mapa__sucesiones,
+  .mapa__sueltos,
   .mapa__curvas {
     animation: mapa-aparecer 0.6s 1.2s ease-out backwards;
   }
@@ -877,6 +896,7 @@
   }
 
   .mapa__sucesiones path,
+  .mapa__sueltos path:first-child,
   .mapa__curvas path {
     stroke: GrayText;
   }
@@ -898,6 +918,7 @@
 
   .mapa__hojas,
   .mapa__sucesiones,
+  .mapa__sueltos,
   .mapa__curvas,
   .mapa__hilo,
   .mapa__marcas {

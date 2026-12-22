@@ -112,6 +112,14 @@ export class MapaDeLaBiblioteca extends HTMLElement {
       lienzo.addEventListener('pointerdown', this.#alPosarElDedo, { signal });
       lienzo.addEventListener('pointercancel', this.#alSoltarElDedo, { signal });
       lienzo.addEventListener('touchend', this.#alLevantarElDedo, { signal });
+      // La nota que dejó el dedo se va al tocar cualquier otra cosa.
+      document.addEventListener(
+        'pointerdown',
+        ({ pointerType, target }) => {
+          if (pointerType === 'touch' && !(target instanceof Node && lienzo.contains(target))) this.#senalar(null);
+        },
+        { signal },
+      );
       lienzo.addEventListener('click', this.#alPulsar, { signal });
       lienzo.addEventListener('keydown', this.#alTeclear, { signal });
       this.#escucharArrastre(lienzo, signal, (evento) => evento.pointerType === 'mouse');
@@ -487,7 +495,8 @@ export class MapaDeLaBiblioteca extends HTMLElement {
     this.#dedo = null;
     if (dedo === null) return;
     evento.preventDefault();
-    this.querySelector<HTMLElement>('.mapa__lienzo')?.focus({ preventScroll: true });
+    // Sin el clic, el navegador no quita el foco del buscador, y con él se quedaría abierto el teclado.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     this.#elegirEn(dedo, true);
   };
 

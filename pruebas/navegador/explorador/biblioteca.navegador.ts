@@ -536,6 +536,10 @@ test.describe('con el dedo, en un teléfono', () => {
     await expect(nota).toBeVisible();
     await expect(nota).toContainText('1945');
     await expect(nota).toContainText('First Draft of a Report on the EDVAC');
+    // El marco del foco es para el teclado.
+    expect(await page.locator('.mapa__lienzo').evaluate((lienzo) => lienzo.matches(':focus-visible'))).toBe(
+      false,
+    );
     await expect(page.locator('.marca[data-elegida]')).toHaveCount(1);
     await expect(page.locator('[data-ficha] h3')).toContainText('First Draft of a Report on the EDVAC');
     await expect(page.locator('.mapa__guias path')).toHaveCount(0);

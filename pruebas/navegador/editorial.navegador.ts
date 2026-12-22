@@ -430,6 +430,28 @@ test.describe('una tabla que se toca', () => {
     await expect(primera).toHaveAttribute('data-vecina', '');
   });
 
+  test('la primera columna, que no se mueve, no tapa la celda que se abre', async ({ page }) => {
+    await abrirPractica(page, 320);
+    const tabla = tocable(page);
+    const marco = tabla.locator('.ed-comparativa-marco');
+    const [fija, celda] = [tabla.locator('tbody th').first(), tabla.locator('tbody td').first()];
+    await celda.evaluate((suya) => (suya.style.minWidth = '40rem'));
+    const tapado = async () => {
+      const [una, otra] = [await fija.boundingBox(), await celda.boundingBox()];
+      if (una === null || otra === null) throw new Error('No se ven las celdas');
+      return una.x + una.width - otra.x;
+    };
+    for (const abrir of ['click', 'focus'] as const) {
+      await marco.evaluate((suyo) => (suyo.scrollLeft = 90));
+      expect(await tapado(), abrir).toBeGreaterThan(80);
+      await celda.locator('.ed-toca').evaluate((boton, como) => {
+        if (boton instanceof HTMLElement) boton[como]();
+      }, abrir);
+      expect(await tapado(), abrir).toBeLessThanOrEqual(1);
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test('impresa, los papeles salen debajo de la tabla y en orden', async ({ page }) => {
     await abrirPractica(page);
     await page.emulateMedia({ media: 'print' });

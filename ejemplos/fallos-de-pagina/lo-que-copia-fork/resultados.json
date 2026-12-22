@@ -1,0 +1,36 @@
+{
+  "id": "fallos-de-pagina/lo-que-copia-fork",
+  "huella": "eb5b464d28080370ed3fe9ae6933a22d4d6325ddf2d78783b74d0cd715418217",
+  "huellas": {
+    "manifiesto": "868b9fc66daac3e4b449dcdcb2cc393308b680875d25c2caac76e7df1f86e82d",
+    "archivos": [
+      {
+        "nombre": "tablas.c",
+        "huella": "5cd00e743e1cb11eb23c603adcbc0f0c6fbec8a59ea7294db6f8d91061fe3f1d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T12:04:04.719Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 65.79
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 tablas.c -o tablas && ./tablas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                 tablas       tablas   el hijo lee\nel padre, con 1 GiB           del padre     del hijo   mil páginas\nlo pide y no lo toca             48 KiB       48 KiB     1000 fallos\nlo lee entero                  2104 KiB       48 KiB     1000 fallos\nescribe en una, lee todas      2104 KiB     2104 KiB        0 fallos\nescribe en todas               2104 KiB     2104 KiB        0 fallos\n",
+      "errores": ""
+    }
+  ]
+}

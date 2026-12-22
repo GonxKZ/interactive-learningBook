@@ -38,7 +38,7 @@ En <C id="traducir-direcciones">Traducir una dirección a mano</C> bajaste por l
 4. Coge un <T id="marco-de-pagina">marco de página</T> libre, lo llena de ceros y escribe su número en la entrada que estaba vacía, con permiso para leer y escribir.
 5. Vuelve. El procesador repite la misma instrucción desde el principio, y esta vez la traducción existe.
 
-A la <T id="excepcion-del-procesador">excepción</T> del segundo paso se la llama <Define id="fallo-de-pagina">fallo de página</Define>. El nombre viene de que el circuito no ha podido hacer su trabajo, y no dice nada de si el programa ha hecho algo mal. En este caso no ha hecho nada mal. Tampoco se ha enterado, porque para él `p[0] = 1` es una instrucción que ha tardado un poco más que las otras.
+A la <T id="excepcion-del-procesador">excepción</T> del segundo paso se la llama <Define id="fallo-de-pagina">fallo de página</Define>. El nombre suena a error del programa, y aquí el programa no ha hecho nada mal. Tampoco se ha enterado, porque para él `p[0] = 1` es una instrucción que ha tardado un poco más que las otras.
 
 <Lamina id="lam-viaje-de-un-fallo-de-pagina" />
 
@@ -63,13 +63,13 @@ De ahí salen también los dos números del principio. `VmSize` suma lo que mide
 | No hay región en esa dirección | Nada | Envía `SIGSEGV`, con el motivo `SEGV_MAPERR` |
 | La hay, y no permite ese acceso | Cualquier cosa | Envía `SIGSEGV`, con el motivo `SEGV_ACCERR` |
 | Lo permite, y no hay archivo detrás | Nada | Pone un marco lleno de ceros |
-| Lo permite, y es parte de un archivo | Nada | Pone el marco del archivo, y si no está en la RAM lo lee antes |
+| Lo permite, y es parte de un archivo | Nada | Pone el marco del archivo, y si no está en la RAM lo lee antes. Si el archivo no llega hasta ahí, envía `SIGBUS` |
 | Lo permite | En qué sitio del disco se guardó | Trae la página del <T id="espacio-de-intercambio" adelanto="el espacio del disco donde se guardan páginas que no caben en la RAM">espacio de intercambio</T> |
 | Permite escribir | Un marco, pero de solo lectura | Hace una copia para este proceso, o le devuelve el permiso |
 
 </Comparativa>
 
-Solo las dos primeras filas son errores del programa. Con ellas acaba en la <T id="senal">señal</T> que ya conoces, y el resto del capítulo son las otras cuatro.
+Las dos primeras filas son casi siempre errores del programa. Con ellas acaba en la <T id="senal">señal</T> que ya conoces, y el resto del capítulo son las otras cuatro. El `SIGBUS` es para quien lee más allá del final de un archivo, y sale en <C id="archivos-en-memoria">Archivos en la memoria</C>.
 
 La primera fila tiene una excepción que usas todos los días. La pila empieza pequeña y crece cuando una función necesita más sitio, sin que nadie llame a `mmap`. Esta función necesita 1 MiB para su array, y la región de la pila mide 132 KiB cuando empieza el programa.
 
@@ -115,7 +115,7 @@ Hay tres cosas nuevas que leer.
 
 `getrusage` pregunta al núcleo cuánto ha gastado el proceso hasta ahora. Contesta rellenando una estructura, y `ru_minflt` es el campo que cuenta los fallos que se han resuelto sin leer del disco <F id="03-especificacion-2025-man-man2_getrusage" en="ru_minflt" />. Se pregunta antes y después de cada vuelta y se resta.
 
-`madvise` con `MADV_NOHUGEPAGE` pide que no se usen páginas de 2 MiB, que cambiarían la cuenta y tienen su capítulo, <C id="paginas-enormes">Páginas enormes</C>.
+`madvise` con `MADV_NOHUGEPAGE` pide que no se usen páginas de 2 MiB, que cambiarían la cuenta y tienen su capítulo, <C id="paginas-enormes">Páginas enormes</C>. El programa del principio no lo pedía. <Epi c="observacion">En esta máquina solo se usan si alguien las pide</Epi>, y en un Linux que las ponga siempre habrían salido otros números.
 
 La primera vuelta lee un byte de cada página y provoca mil fallos. La segunda vuelve a leerlos y no provoca ninguno, porque las traducciones ya están puestas. La tercera escribe.
 
@@ -165,7 +165,7 @@ Un programa que pide un array enorme y usa cuatro posiciones paga por cuatro pá
 
 <Desarrolla tema="menor-y-mayor" />
 
-Todos los fallos que hemos contado se resuelven con cosas que están en la RAM, un marco libre o la página de ceros. A esos se los llama *fallos menores*. Si para resolverlo hay que esperar a que algo llegue del disco, el fallo es *mayor*, y `getrusage` lo cuenta en otro campo, `ru_majflt` <F id="03-especificacion-2025-man-man2_getrusage" en="ru_majflt" />.
+Todos los fallos que hemos contado se resuelven con cosas que están en la RAM, un marco libre o la página de ceros. A esos se los llama *fallos menores*. Si la página no está en la RAM y hay que pedirla al disco, el fallo es *mayor*, y `getrusage` lo cuenta en otro campo, `ru_majflt` <F id="03-especificacion-2025-man-man2_getrusage" en="ru_majflt" />.
 
 Para contarlos no hace falta escribir un programa. `/usr/bin/time` ejecuta el que le digas y, con las letras `%R` y `%F`, escribe los fallos menores y los mayores que ha tenido. Se lo pedimos con el programa más corto que hay en C.
 
@@ -191,6 +191,8 @@ Setenta y cuatro, antes de haber hecho nada. Al repetirlo cuarenta veces han sal
 
 Arrancar un programa también es paginación por demanda. El núcleo no copia el ejecutable a la memoria. Añade las regiones del archivo y salta a la primera instrucción, que falla porque su página no está puesta. Detrás vienen la pila, los datos y, sobre todo, el enlazador dinámico y la biblioteca de C, que se cargan antes de llegar a `main` y van estrenando páginas por el camino. Ninguno es mayor porque esos archivos ya estaban en la RAM. El ejecutable lo acababa de escribir el compilador, y la biblioteca de C la usa casi todo lo que está en marcha.
 
+Unos diez de los 74 son de antes. Para lanzar el programa, `time` hace `fork`, y su hijo tiene unos cuantos fallos mientras todavía es una copia de `time`. El contador no vuelve a cero con `exec`.
+
 «Menor» habla del disco y engaña sobre el precio. Escribir por primera vez en cada página de 100 MiB costó 2,03 microsegundos por página, y volver a escribir en ellas, 0,02. Es cien veces más. Entrar en el núcleo, buscar la región, conseguir un marco y borrar 4096 bytes no sale gratis, y un programa que pide y suelta memoria sin parar puede pasarse el rato en eso.
 
 ## Copiar solo cuando alguien escribe
@@ -199,9 +201,9 @@ Arrancar un programa también es paginación por demanda. El núcleo no copia el
 
 Ya puedes entender `fork`. En <C id="procesos">Un programa en marcha</C> viste que crea un proceso igual al que la llama, con las mismas variables y los mismos valores, y que desde ese momento cada uno cambia las suyas sin que el otro lo note. Con un proceso de 100 MiB, la manera evidente de conseguirlo es copiar los 100 MiB.
 
-La mayoría de las veces sería tirar el trabajo. Un intérprete de órdenes hace `fork` para lanzar un programa, y lo primero que hace el hijo es `exec`, que cambia toda su memoria por la del programa nuevo. Copiar todo para borrarlo un momento después era lo que hacía lentos los primeros `fork`.
+La mayoría de las veces sería tirar el trabajo. Un intérprete de órdenes hace `fork` para lanzar un programa, y lo primero que hace el hijo es `exec`, que cambia toda su memoria por la del programa nuevo. Se copiarían 100 MiB para borrarlos un momento después.
 
-El núcleo puede prometer la copia y no hacerla, con un truco que ya has visto. Al leer 100 MiB recién pedidos, todas las entradas llevaban al mismo marco de ceros, sin permiso para escribir, y la primera escritura en cada página era la señal para ponerle uno propio. Con `fork` hace lo mismo, y en el sitio del marco de ceros están los del padre. Las tablas nuevas del hijo llevan los mismos números de marco, y en las dos, en las suyas y en las del padre, se borra el permiso de escribir <F id="03-guia_curso-2024-mit-6.1810-cow" en="«The solution»" />. La región sigue diciendo que se puede escribir. Esa contradicción la ha puesto el núcleo a propósito, y cuando salta un fallo y se la encuentra, sabe que ahí debe una copia. La hace de esa página y de ninguna más, se la da con permiso al que ha escrito y la instrucción se repite. A esto se le llama <Define id="copia-en-escritura">copia en escritura</Define>, o copia al escribir, en inglés *copy-on-write* <F id="03-libro-2025-xv6-riscv-rev5" en="§5.3" />.
+El núcleo puede prometer la copia y no hacerla, con un truco que ya has visto. Al leer 100 MiB recién pedidos, todas las entradas llevaban al mismo marco de ceros, sin permiso para escribir, y la primera escritura en cada página era la señal para ponerle uno propio. Con `fork` hace lo mismo, y en el sitio del marco de ceros están los del padre. Las tablas nuevas del hijo llevan los mismos números de marco, y en las dos, en las suyas y en las del padre, se borra el permiso de escribir. (En una práctica del MIT hay que añadírselo así a xv6, que no lo trae <F id="03-guia_curso-2024-mit-6.1810-cow" en="«The solution»" />.) La región sigue diciendo que se puede escribir. Esa contradicción la ha puesto el núcleo a propósito, y cuando salta un fallo y se la encuentra, sabe que ahí debe una copia. La hace de esa página y de ninguna más, se la da con permiso al que ha escrito y la instrucción se repite. A esto se le llama <Define id="copia-en-escritura">copia en escritura</Define>, o copia al escribir, en inglés *copy-on-write* <F id="03-libro-2025-xv6-riscv-rev5" en="§5.3" />.
 
 <Secuencia id="sec-fork-y-la-primera-escritura" />
 
@@ -215,7 +217,7 @@ El padre escribe en todas y después se divide.
 
 <Codigo ejemplo="fallos-de-pagina/copiar-al-escribir" archivo="copia.c" region="fork" />
 
-El hijo lee las 25 600 páginas con 3 fallos, los de alguna variable suya. Los datos del padre los tiene delante sin haber copiado nada. Luego escribe y tiene 25 600, a 3,05 microsegundos cada uno, porque ahora sí hay que copiar los 4096 bytes. Después termina, y sus marcos quedan libres. Solo entonces empieza a escribir el padre, que está otra vez solo.
+El hijo lee las 25 600 páginas del padre sin copiar nada y sin fallar en ellas. Los 3 fallos que salen son de mirar la hora. Si la mira una vez antes de empezar a contar, no queda ninguno, y más adelante verás por qué. Luego escribe y tiene 25 600, a 3,05 microsegundos cada uno, porque ahora sí hay que copiar los 4096 bytes. Después termina, y sus marcos quedan libres. Solo entonces empieza a escribir el padre, que está otra vez solo.
 
 <Predice
   id="el-padre-despues"
@@ -257,33 +259,39 @@ Es como están puestos los datos de cualquier programa. Los valores iniciales de
 
 <Desarrolla tema="fork-barato" />
 
-Con la copia en escritura, `fork` no copia los datos, pero tiene que copiar las tablas <F id="03-especificacion-2025-man-man2_fork" en="NOTES" />. El hijo necesita las suyas, y en las del padre hay que quitar un permiso en cada entrada. Ese trabajo crece con las páginas que tenga puestas el padre. Este programa escribe en unos cuantos MiB, hace `fork` once veces y se queda con la mediana de lo que ha tardado la llamada. El hijo termina sin hacer nada.
+Con la copia en escritura, `fork` no copia los datos, pero tiene que copiar las tablas <F id="03-especificacion-2025-man-man2_fork" en="NOTES" />. En <C id="procesos">Un programa en marcha</C> viste lo que cuesta. Con un padre que había escrito en 1 GiB, `fork` tardaba 34 milisegundos, unos 130 nanosegundos por página, y todo para un hijo que no iba a usar ninguna.
 
-<Codigo ejemplo="fallos-de-pagina/fork-segun-tamano" archivo="fork.c" resalta="36,38" />
+<Ecuacion id="ec-lo-que-tarda-fork" />
+
+Copiar además los datos, a los 3,05 microsegundos por página que ha pagado antes el hijo, habría llevado 0,8 segundos.
+
+Ahora que sabes qué hay en esas tablas, se puede preguntar algo más fino. Leer también las llena. Si el padre lee un gibibyte recién pedido y no escribe en él, acaba con 262 144 entradas puestas, todas a la página de ceros. Este programa mira cuánto ocupan sus tablas, hace `fork` y mira cuánto ocupan las del hijo antes de que toque nada. Luego el hijo lee mil páginas y cuenta sus fallos.
+
+<Codigo ejemplo="fallos-de-pagina/lo-que-copia-fork" archivo="tablas.c" region="caso" />
 
 <Predice
-  id="fork-de-un-gibibyte"
-  pregunta="Con el padre recién empezado, `fork` tarda 80 µs. ¿Cuánto tarda si antes ha escrito en 1 GiB?"
-  ejemplo="fallos-de-pagina/fork-segun-tamano"
+  id="fork-de-lo-leido"
+  pregunta="El padre ha leído el gibibyte entero sin escribir nada, y sus tablas ocupan 2104 KiB. ¿Cuánto ocupan las del hijo al nacer?"
+  ejemplo="fallos-de-pagina/lo-que-copia-fork"
   paso="ejecutar"
 >
-  <Opcion salida="        1024 MiB              80 µs">Los mismos 80 µs, porque no se copia nada</Opcion>
-  <Opcion salida="        1024 MiB             300 µs">Unos 300 µs</Opcion>
-  <Opcion salida="        1024 MiB           30686 µs">Unos 30 milisegundos, casi cuatrocientas veces más</Opcion>
+  <Opcion salida="lo lee entero                  2104 KiB     2104 KiB        0 fallos">Lo mismo, 2104 KiB, porque se copian enteras</Opcion>
+  <Opcion salida="lo lee entero                  2104 KiB     1052 KiB      500 fallos">La mitad, porque solo se copia lo que se usa</Opcion>
+  <Opcion salida="lo lee entero                  2104 KiB       48 KiB     1000 fallos">48 KiB, como si el padre no hubiera leído nada</Opcion>
   <Respuesta>
 
-Treinta milisegundos para crear un proceso que no va a hacer nada.
+De lo que ha leído el padre, el hijo no recibe ni una entrada.
 
-<Salida ejemplo="fallos-de-pagina/fork-segun-tamano" paso="ejecutar" />
+<Salida ejemplo="fallos-de-pagina/lo-que-copia-fork" paso="ejecutar" />
 
   </Respuesta>
 </Predice>
 
-Copiar además los datos, al precio que pagaba antes el hijo, habría llevado 0,8 segundos. Pero treinta milisegundos son mucho tiempo para un programa que tiene que contestar a alguien. La última fila menos la primera, repartida entre las 262 144 páginas, sale a unos 0,12 microsegundos por página.
+Esas entradas llevaban todas a la página de ceros, y el hijo puede conseguirlas otra vez fallando. Linux se ahorra copiarlas, y a cambio el hijo tiene un fallo en cada página que lee. Con el código del programa pasa lo mismo, porque viene de un archivo y se puede volver a buscar. De ahí salían los 3 fallos de antes. Eran del hijo al ejecutar por primera vez la parte que mira la hora.
 
-<Ecuacion id="ec-lo-que-tarda-fork" />
+La tercera fila enseña dónde está el límite. El padre ha escrito en una sola página de la región, y con eso se han copiado las entradas de todas. El hijo lee entonces sin fallar. Linux lo decide para la región entera y no página a página.
 
-En 2019, cuatro investigadores contaron que Chrome sufría retrasos de hasta 100 milisegundos en `fork`, y que había aplicaciones de Node.js que se quedaban paradas segundos enteros antes de poder lanzar otro programa <F id="03-paper-2019-baumann-fork-2019" en="§4, p. 3" />. Para lanzar programas existe `posix_spawn`, que crea el proceso y le pone el programa de una vez, sin pasar por la copia. En sus medidas tardaba siempre alrededor de medio milisegundo, tuviera el tamaño que tuviera el padre.
+Con la memoria escrita no hay atajo, y en un programa grande se nota. En 2019, cuatro investigadores contaron que Chrome sufría retrasos de hasta 100 milisegundos en `fork`, y que había aplicaciones de Node.js que se quedaban paradas segundos enteros antes de poder lanzar otro programa <F id="03-paper-2019-baumann-fork-2019" en="§4, p. 3" />.
 
 El otro caso en que `fork` deja de ser barato es el que has visto con el hijo. Si después los dos siguen vivos y uno escribe en todo, acaban copiadas todas las páginas, y además se ha pagado un fallo por cada una.
 
@@ -323,7 +331,9 @@ Uno, y todo el recorrido tarda seis veces menos.
   </Respuesta>
 </Predice>
 
-Después del primer fallo, el núcleo supone que vas a seguir leyendo hacia delante y pide al disco bastante más de lo que ha hecho falta. Cuando el programa llega a esas páginas ya están en la RAM, y el fallo es menor. A eso se le llama *lectura adelantada*, y la verás en <C id="archivos-en-memoria">Archivos en la memoria</C>.
+Después del primer fallo, el núcleo supone que vas a seguir leyendo hacia delante y pide al disco bastante más de lo que ha hecho falta. A eso se le llama *lectura adelantada*, y la verás en <C id="archivos-en-memoria">Archivos en la memoria</C>. Cuando el programa llega a esas páginas, ya están en la RAM o vienen de camino. No hace falta pedirlas, y Linux apunta un fallo menor.
+
+Pero mira los tiempos. Con todo el archivo en la RAM, el recorrido costaba 0,64 milisegundos. Ahora cuesta 9,06 y solo hay un fallo mayor. Casi todo lo demás se ha ido en fallos menores que han tenido que esperar a una página ya pedida. El contador de mayores dice en cuántos fallos estaba la página sin pedir, y no cuánto se esperó.
 
 La fila del medio esconde otro atajo. Con el archivo ya en la RAM no hay 2560 fallos menores. Hay 160, uno cada dieciséis páginas. Ya que ha entrado, el núcleo rellena también las entradas de las páginas de alrededor que tenga a mano.
 
@@ -351,7 +361,7 @@ Después pide dos regiones, `a` y `b`, y va anotando las tres cantidades en cada
 
 <Salida ejemplo="fallos-de-pagina/tres-cuentas" paso="ejecutar" />
 
-Cada columna se mueve por un motivo distinto. La primera cambia con `mmap` y `munmap`. La segunda, con los permisos, y por eso sube 512 MiB en un `mprotect` que no ha pedido ni una dirección nueva. La tercera, al tocar las páginas y al decir que ya no hacen falta.
+Cada columna se mueve por un motivo distinto. La primera cambia con `mmap` y `munmap`. La segunda, al dar permiso de escribir, y por eso sube 512 MiB en un `mprotect` que no ha pedido ni una dirección nueva. (Quitar el permiso no la baja.) La tercera, al tocar las páginas y al decir que ya no hacen falta.
 
 La penúltima fila es la que más confunde. `MADV_DONTNEED` ha soltado los 100 MiB de marcos y no ha cambiado la promesa. El programa puede volver a escribir ahí cuando quiera, y recibirá páginas llenas de ceros <F id="03-especificacion-2025-man-man2_madvise" en="MADV_DONTNEED" />.
 
@@ -383,7 +393,7 @@ Donde más se usa es debajo de las pilas. La del primer hilo crece sola, pero la
 
 <Salida ejemplo="fallos-de-pagina/pagina-de-guarda" paso="pila-de-un-hilo" />
 
-Pide 8 392 704 bytes, que son 8 MiB y una página más. Esa página es la de abajo del todo, y en ella pone la guarda. <Epi c="implementacion">La glibc de esta máquina, la 2.43, usa una orden reciente, `MADV_GUARD_INSTALL`</Epi>, que está en Linux desde la versión 6.13 y sale más barata que `mprotect`, porque no hay que partir la región en dos <F id="03-especificacion-2025-man-man2_madvise" en="MADV_GUARD_INSTALL" />.
+Pide 8 392 704 bytes, que son 8 MiB y una página más. Esa página es la de abajo del todo, y en ella pone la guarda. <Epi c="implementacion">La glibc de esta máquina, la 2.43, usa una orden reciente, `MADV_GUARD_INSTALL`</Epi>, que está en Linux desde la versión 6.13 y sale más barata que `mprotect`, porque no hay que partir la región en dos. La región sigue diciendo que ahí se puede escribir, y la prohibición se apunta en las tablas <F id="03-especificacion-2025-man-man2_madvise" en="MADV_GUARD_INSTALL" />. Con ella, un acceso que la región permite acaba también en `SIGSEGV`.
 
 Una función con un array local muy grande puede saltarse la guarda de un paso. Si baja el puntero de pila 100 000 bytes de golpe y escribe al fondo, no toca la página prohibida y cae más allá. Los compiladores saben evitarlo tocando la pila página a página al entrar en la función. En GCC es la opción `-fstack-clash-protection`, y <Epi c="implementacion">en el GCC de Ubuntu viene puesta</Epi>.
 
@@ -461,11 +471,11 @@ Cuando la promesa no se puede cumplir, el programa se entera en el peor sitio. H
 
 La pregunta del fallo es siempre la misma, dónde está el contenido de esta página. Cada sistema la contesta con una organización distinta.
 
-Linux mira la región, y si es de un archivo busca la página en la caché de páginas, donde están en común los trozos de archivo que hay en la RAM. Las páginas sin archivo se apuntan directamente en las tablas del proceso. Cuando `fork` promete una copia, lo único que queda escrito son las entradas sin permiso y la cuenta de cuántos usan cada marco.
+Linux mira la región, y si es de un archivo busca la página en la caché de páginas, donde están en común los trozos de archivo que hay en la RAM. Las páginas sin archivo se apuntan directamente en las tablas del proceso. Cuando `fork` promete una copia, la deuda queda escrita en las entradas sin permiso y en la cuenta de cuántos usan cada marco.
 
 FreeBSD pone un *objeto* detrás de cada región, y es el objeto quien sabe qué páginas tiene y de dónde salen las que faltan <F id="03-especificacion-2025-freebsd-arch-vm" en="§7.2 y §7.4" />. Para ver la diferencia, lleva allí el programa de los 100 MiB. Las 25 600 páginas que escribe el padre están en un objeto. Al hacer `fork` no se toca, y delante de él se colocan dos vacíos, uno para el padre y otro para el hijo. Cuando el hijo lee, su objeto no tiene nada y se mira en el de detrás. Cuando escribe, la copia se queda en el suyo <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />.
 
-Ahora supón que el hijo sigue vivo y que el padre también escribe en todo. Las 25 600 páginas del objeto de detrás tienen ya dos copias delante y no las puede leer nadie. En 4.4BSD, el sistema del que viene esa organización, las páginas así podían acabar llenando el espacio de intercambio, aunque el sistema buscaba objetos que sobraran <F id="03-paper-1999-cranor-uvm-1999" en="§1, p. 2" />. FreeBSD conserva los objetos y esa búsqueda. Si las copias de uno de los dos tapan todo lo que hay detrás, ese deja de mirar allí. Al de detrás le queda un solo usuario, se juntan los dos y las páginas repetidas se borran. Cada `fork` de más pone otro objeto en la fila, y con esto las filas no suelen pasar mucho de cuatro <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />.
+Ahora supón que el hijo sigue vivo y que el padre también escribe en todo. Las 25 600 páginas del objeto de detrás tienen ya dos copias delante y no las puede leer nadie. En 4.4BSD, el sistema del que viene esa organización, las páginas así podían acabar llenando el espacio de intercambio, aunque el sistema buscaba objetos que sobraran <F id="03-paper-1999-cranor-uvm-1999" en="§1, p. 2" />. FreeBSD conserva los objetos y esa búsqueda. Si las copias de uno de los dos tapan todo lo que hay detrás, ese deja de mirar allí. Al de detrás le queda un solo usuario, se juntan los dos y las páginas repetidas se borran. Si cada uno hubiera escrito solo en la primera mitad, no se podría, porque los dos siguen necesitando la otra. Esas 12 800 páginas tapadas seguirían ocupando 50 MiB. Cada `fork` de más pone otro objeto en la fila, y con esto las filas no suelen pasar mucho de cuatro <F id="03-especificacion-2025-freebsd-vm-design" en="§2" />. (Lo cuenta un documento de FreeBSD que avisa de que está anticuado.)
 
 UVM, el sistema que Charles Cranor y Gurudatta Parulkar escribieron para NetBSD, quitó las filas. Cada región tiene como mucho dos pisos. El de abajo es el archivo, y el de arriba, un mapa de las páginas cambiadas, en el que cada una lleva la cuenta de cuántos la usan. Cuando la cuenta de una página baja a cero se libera en el momento, y no queda nada tapado <F id="03-paper-1999-cranor-uvm-1999" en="§5.2" />. En ese detalle, el de contar usuarios página a página, se parece a Linux.
 

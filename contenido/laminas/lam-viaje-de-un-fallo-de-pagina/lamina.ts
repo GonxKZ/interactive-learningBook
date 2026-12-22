@@ -294,7 +294,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Lo que se ha leído del disco y todavía cabe en la memoria.',
       porQue:
-        'Si la página ya está aquí, el fallo es menor: basta con apuntar su marco. Si no está, hay que esperar al disco.',
+        'Si la página ya está aquí, basta con apuntar su marco y el fallo es menor. Si no está, hay que pedirla al disco, y es mayor.',
       termino: 'cache-de-paginas',
       capitulo: 'archivos-en-memoria',
     },

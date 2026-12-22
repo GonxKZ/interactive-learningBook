@@ -5,19 +5,20 @@ const ecuacion: Ecuacion = {
   titulo: 'Lo que tarda `fork` según la memoria del padre',
   tex: 't = t_0 + \\frac{M}{P} \\cdot c',
   seLee:
-    'El tiempo es lo que cuesta crear un proceso vacío más las páginas que tiene puestas el padre, multiplicadas por lo que cuesta cada una.',
+    'El tiempo es lo que cuesta crear un proceso vacío más las páginas que ha escrito el padre, multiplicadas por lo que cuesta cada una.',
   simbolos: [
     {
       id: 't0',
       tex: 't_0',
       nombre: 'coste fijo',
       seLee: 'te cero',
-      queEs: 'Lo que tarda con un padre que no tiene casi nada. Aquí se midieron 80 microsegundos.',
+      queEs:
+        'Lo que tarda con un padre que no tiene casi nada. En «Un programa en marcha» se midieron 110 microsegundos.',
       unidad: 'µs',
       minimo: 0,
       maximo: 200,
       paso: 10,
-      inicial: 80,
+      inicial: 110,
       escala: 'lineal',
     },
     {
@@ -25,7 +26,8 @@ const ecuacion: Ecuacion = {
       tex: 'M',
       nombre: 'memoria escrita por el padre',
       seLee: 'eme',
-      queEs: 'La que tiene marcos puestos, y no la que ha pedido. Las páginas sin estrenar no se copian.',
+      queEs:
+        'La que ha escrito, y no la que ha pedido. Las páginas sin estrenar no tienen entrada que copiar.',
       unidad: 'MiB',
       minimo: 1,
       maximo: 16_384,
@@ -52,12 +54,12 @@ const ecuacion: Ecuacion = {
       nombre: 'coste por página',
       seLee: 'ce',
       queEs:
-        'Copiar la entrada, quitarle el permiso de escribir y apuntar que el marco tiene un dueño más. Sale de restar la primera fila de la medida a la última.',
+        'Copiar la entrada, quitarle el permiso de escribir y apuntar que el marco tiene un dueño más. Sale de restar la primera fila de aquella medida a la última.',
       unidad: 'µs',
       minimo: 0.05,
       maximo: 0.3,
       paso: 0.01,
-      inicial: 0.12,
+      inicial: 0.13,
       escala: 'lineal',
     },
   ],
@@ -70,15 +72,15 @@ const ecuacion: Ecuacion = {
   },
   calcular: ({ t0 = 0, M = 0, P = 4, c = 0 }) => t0 + ((M * 1024) / P) * c,
   ejemplo: {
-    valores: { t0: 80, M: 1024, P: 4, c: 0.12 },
+    valores: { t0: 110, M: 1024, P: 4, c: 0.13 },
     desarrollo: [
       '1024 MiB son 1\u202F048\u202F576 KiB. Entre 4 dan 262\u202F144 páginas.',
-      'Por 0,12 microsegundos son 31\u202F457.',
-      'Con los 80 del principio, 31\u202F537 microsegundos, algo más de 31 milisegundos. Se midieron 30\u202F686.',
+      'Por 0,13 microsegundos son 34\u202F079.',
+      'Con los 110 del principio, 34\u202F189 microsegundos, algo más de 34 milisegundos. Se midieron 34\u202F122.',
     ],
   },
   limites:
-    'Es una recta ajustada a una medida en una máquina. Con 16 MiB sale algo menos por página y con 64, algo más. Si se quitan los permisos en páginas que otros núcleos tienen en la TLB, hay que sumar los avisos. Con páginas de 2 MiB no se ha medido.',
+    'Es una recta ajustada a una medida en una máquina. Con 64 y con 256 MiB salieron unos 0,16 microsegundos por página. Los `fork` se hicieron seguidos y sin escribir entre medias, así que el permiso solo hubo que quitarlo la primera vez. Quitarlo en todas añade algo más de una décima parte. Si se quitan los permisos en páginas que otros núcleos tienen en la TLB, hay que sumar los avisos. Con páginas de 2 MiB no se ha medido.',
   cita: { recurso: '03-especificacion-2025-man-man2_fork', lugar: 'NOTES' },
 };
 

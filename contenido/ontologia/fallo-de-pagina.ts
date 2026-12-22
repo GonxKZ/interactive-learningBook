@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     '[[excepcion-del-procesador|Excepción del procesador]] que salta cuando la [[mmu|MMU]] no encuentra traducción para una dirección o la encuentra y no permite ese acceso. El procesador deja la instrucción sin hacer, apunta la dirección y el motivo y salta al [[nucleo-del-sistema-operativo|núcleo del sistema operativo]], que arregla la tabla para que la instrucción se repita o envía una señal al programa.',
   frontera:
-    'No dice si el programa ha hecho algo mal. Casi todos los fallos de página se resuelven sin que el programa se entere. Es *menor* si se resuelve con lo que ya hay en la RAM, y *mayor* si hay que esperar al disco.',
+    'No dice si el programa ha hecho algo mal. Casi todos los fallos de página se resuelven sin que el programa se entere. Es *mayor* si para resolverlo hay que pedir la página al disco, y *menor* en los demás casos.',
   falsosAmigos: [
     {
       palabra: 'segmentation fault',

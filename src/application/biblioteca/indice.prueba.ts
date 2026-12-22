@@ -87,7 +87,7 @@ describe('índice del explorador', () => {
       anios: { desde: 0, hasta: 0 },
       opciones: { carpeta: [], tipo: [], nivel: [], acceso: [], licencia: [], tema: [], ruta: [] },
       miembros: { carpeta: [], tipo: [], nivel: [], acceso: [], licencia: [], tema: [], ruta: [] },
-      obras: { ids: [], titulos: [], autores: [], anios: [], aniosOriginales: [] },
+      obras: { ids: [], carpetas: [], titulos: [], autores: [], anios: [], aniosOriginales: [] },
     });
     expect(vacio.tamano).toBe(0);
     expect(posicionesDe(entreAnios(vacio, { desde: 0, hasta: 0 }))).toEqual([]);

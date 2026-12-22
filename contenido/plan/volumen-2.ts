@@ -147,6 +147,11 @@ const nucleoYPrivilegios = planificar({
     '03-libro-2025-xv6-riscv-rev5',
     '03-especificacion-2021-riscv-priv',
     'intel-2026-sdm-vol3a',
+    '03-especificacion-2019-arm-mmu-guide-2020',
+    '03-especificacion-2025-kdoc-x86_64_mm_memory_map',
+    '03-libro-2018-xv6-x86-rev11',
+    '16_pap_1968_dijkstra_the_multiprogramming_system_ewd196',
+    '03-paper-1974-ritchie-unix-1974',
     '03-guia_curso-2024-mit-61810-l-os',
     '03-guia_curso-2024-mit-61810-l-org',
     '03-paper-1995-engler-exokernel-1995',
@@ -155,7 +160,6 @@ const nucleoYPrivilegios = planificar({
   ],
   lecturas: [
     '03-ref-1995-liedtke-ukernel-construction',
-    '03-libro-2018-xv6-x86-rev11',
     '03-ref-2018-silberschatz-os-concepts-10e',
     '03-libro-2023-ostep-00-toc',
     '03-libro-2023-ostep-00-preface',
@@ -470,6 +474,7 @@ const llamadasAlSistema = planificar({
     '03-libro-2023-ostep-36-file-devices',
     '03-especificacion-2025-man-man2_syscall',
     '03-especificacion-2025-man-man7_vdso',
+    'system-v-2025-amd64-psabi',
     'intel-2026-sdm-vol3a',
     '03-paper-2010-soares-flexsc-2010',
     '03-paper-2017-gruss-kaiser-2017',
@@ -3753,6 +3758,7 @@ export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonl
     'dis-particula-en-typescript',
     'dis-particula-en-bash',
   ],
+  'llamadas-al-sistema': ['dis-write-en-registros'],
   'ambito-y-vida': ['dis-static'],
 };
 
@@ -3761,7 +3767,10 @@ export const diseccionesDelVolumen2: Readonly<Partial<Record<IdCapitulo, readonl
  * los cursos de 2025 lo relata `rutas-y-especialidades` (volumen 3), según el reparto.
  */
 export const hitosQueSoloMencionaElVolumen2: Readonly<Partial<Record<IdCapitulo, readonly IdHito[]>>> = {
-  'nucleo-y-privilegios': ['ms-2025-mit-stanford-cmu-parallel-systems-courses'],
+  'nucleo-y-privilegios': [
+    'ms-1968-dijkstra-the-layered-os',
+    'ms-2025-mit-stanford-cmu-parallel-systems-courses',
+  ],
   hilos: ['ms-2011-futexes-tricky'],
   'llamadas-al-sistema': ['ms-2018-meltdown-spectre'],
   tlb: ['ms-2007-drepper-memory'],

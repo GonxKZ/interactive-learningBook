@@ -1,0 +1,65 @@
+Cuando una función empieza, necesita sitio para sus variables. Cuando termina, ese sitio ya no le sirve a nadie. Entre una cosa y otra pueden pasar unos nanosegundos o la vida entera del programa, y el compilador tiene que decidir dónde poner cada variable sin saber cuál de los dos casos le tocará.
+
+La respuesta habitual es una pila: una zona de memoria que crece al entrar en una función y vuelve a encogerse al salir. Reservar es restar un número a un registro. Liberar es sumárselo. No hay nada más barato.
+
+## Dónde vive una variable local
+
+Escribe una función pequeña y pide al compilador el ensamblador que genera:
+
+```c
+#include <stdio.h>
+
+static int cuadrado(int x) {
+    int resultado = x * x;   /* vive en el marco de cuadrado */
+    return resultado;
+}
+
+int main(void) {
+    printf("%d\n", cuadrado(12));
+    return 0;
+}
+```
+
+Con la optimización desactivada, `resultado` tiene una dirección fija respecto al registro que marca el marco de la función. Con `-O2` desaparece: el valor nunca sale de un registro, y preguntar por su dirección es lo único que obligaría a darle una.
+
+<aside data-hueco="margen">
+  En x86-64, el registro que apunta a la cima de la pila es `rsp`. Crece hacia direcciones más bajas.
+</aside>
+
+Eso dice algo incómodo sobre las variables locales: el lenguaje promete cuánto duran, no dónde están. Mientras el programa se comporte igual, el compilador puede guardarlas donde quiera, o en ninguna parte.
+
+### El marco de cada llamada
+
+Cada llamada reserva su propio marco. Por eso una función recursiva puede tener a la vez cien copias de la misma variable, cada una con su valor:
+
+- El marco guarda las variables locales que no caben en registros.
+- Guarda también la dirección a la que hay que volver.
+- Y, según la convención de llamada, parte de los argumentos.
+
+### Cuánto ocupa cada tipo
+
+En Linux sobre x86-64 los tipos básicos de C tienen estos tamaños:
+
+| Tipo     | Bytes |
+| -------- | ----: |
+| `char`   |     1 |
+| `short`  |     2 |
+| `int`    |     4 |
+| `long`   |     8 |
+| `void *` |     8 |
+
+Un puntero de 8 bytes podría distinguir $2^{64}$ direcciones, pero los procesadores actuales solo traducen las 48 de abajo:
+
+$$
+2^{48}\ \text{bytes} = 256\ \text{TiB}
+$$
+
+## Cuando el sitio ya no existe
+
+Devolver la dirección de una variable local compila, y a veces hasta parece funcionar. El marco se ha liberado al volver, pero sus bytes siguen ahí hasta que la siguiente llamada los pise. Desreferenciarlo después es leer memoria que ya pertenece a otra función, y el compilador, que sabe que eso no puede pasar en un programa correcto, se siente libre de suponer cualquier cosa.
+
+```ansi
+[1mmarco.c:4:12:[0m [1;35mwarning:[0m function returns address of local variable [-Wreturn-local-addr]
+```
+
+GCC avisa en los casos sencillos. En los demás, la única pista es un valor que cambia sin que nadie lo toque.

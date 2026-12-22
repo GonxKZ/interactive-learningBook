@@ -1,0 +1,22 @@
+{
+  "id": "llamadas-al-sistema/registros-perdidos",
+  "titulo": "Dos registros que no sobreviven a la llamada",
+  "archivos": [
+    "perdidos.c",
+    "llamar.s"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 perdidos.c llamar.s -o perdidos && ./perdidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rcx valía 7 y es la dirección"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

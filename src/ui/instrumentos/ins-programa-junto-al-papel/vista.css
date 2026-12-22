@@ -501,18 +501,18 @@
 
   /* — En papel no hay nada que correr —————————————————————————————————————— */
 
-  .junto[data-medio='papel'] {
+  .junto[data-en-papel] {
     grid-template-rows: auto;
     block-size: auto;
   }
 
-  [data-medio='papel'] .junto__memoria,
-  [data-medio='papel'] .junto__ventana,
-  [data-medio='papel'] .junto__filas {
+  [data-en-papel] .junto__memoria,
+  [data-en-papel] .junto__ventana,
+  [data-en-papel] .junto__filas {
     overflow: visible;
   }
 
-  [data-medio='papel'] .junto__visto {
+  [data-en-papel] .junto__visto {
     display: none;
   }
 

@@ -529,7 +529,7 @@ function Memoria(props: Props) {
 
 function Vista(props: Props) {
   return (
-    <div className="junto" data-medio={props.medio}>
+    <div className="junto" data-en-papel={props.medio === 'papel' ? '' : undefined}>
       <Listado {...props} />
       <Hoja {...props} />
       <Memoria {...props} />

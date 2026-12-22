@@ -56,7 +56,7 @@ El doble de $u$ es la distancia que hay entre el 1 y el número siguiente, y se 
 
 <Salida ejemplo="error-numerico/epsilon" paso="ejecutar" />
 
-Ten cuidado con la palabra, porque hay dos costumbres. <Epi c="norma">En C, el épsilon es la distancia del 1 al siguiente</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3" />. David Goldberg, en el artículo de 1991 del que sale buena parte de lo que sigue, llama épsilon de máquina a la mitad, nuestra $u$ <F id="goldberg-1991-floating-point" en="p. 177" />. Si dos libros no coinciden en un factor 2, casi siempre es por esto.
+Ten cuidado con la palabra, porque hay dos costumbres. <Epi c="norma">En C, el épsilon es la distancia del 1 al siguiente</Epi> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.3" />. David Goldberg, en el artículo de 1991 del que sale buena parte de lo que sigue, llama épsilon de máquina a la mitad, nuestra $u$ <F id="goldberg-1991-floating-point" en="p. 177" />. Si dos libros no coinciden en un factor 2, mira cuál de las dos usa cada uno.
 
 Con $u$, todo lo que promete IEEE 754 sobre una suma cabe en una línea. Si llamamos $\delta$ al error relativo de esa suma en concreto,
 
@@ -78,7 +78,7 @@ Si cada suma se equivoca en seis cienmillonésimas como mucho, ¿de dónde salen
 
 Mira la columna de la derecha. Cuando el total está entre 262 144 y 524 288, los `float` van de 0,03125 en 0,03125. Al sumarle 0,1, el resultado exacto cae entre 3 y 4 de esos pasos, el más cercano es el tercero, y en realidad se han sumado 0,09375. Pasa lo mismo una vez, y otra, y otra, y siempre se pierde por el mismo lado.
 
-En la ventana siguiente los pasos son de 0,0625. Lo más cercano a 0,1 son dos pasos, 0,125, y cada suma añade una cuarta parte de más. Ahí se fabrica casi todo el exceso.
+En la ventana siguiente los pasos son de 0,0625. Lo más cercano a 0,1 son dos pasos, 0,125, y cada suma añade una cuarta parte de más. Desde que pasa de medio millón, el total coge unas 112 700 unidades que no le tocan. Lo que había perdido antes no llega a la cuarta parte de eso.
 
 Los errores de redondeo se compensan cuando van unas veces hacia arriba y otras hacia abajo. Sumando siempre lo mismo, van todos hacia el mismo lado. Un reloj que cuenta segundos sumando décimas hace justo esto.
 
@@ -90,7 +90,7 @@ En el laboratorio, el total ya es grande y tú le vas sumando números pequeños
 
 <Desarrolla tema="cota-de-una-suma" />
 
-En los diez millones de décimos sabíamos el resultado exacto, y por eso hemos visto el error. Casi nunca se sabe. Si dos versiones de un programa dan 24,2386074 y 24,2386055, alguien tiene que decidir si esa diferencia es redondeo o si una de las dos está mal.
+En los diez millones de décimos sabíamos el resultado exacto, y por eso hemos visto el error. Lo corriente es no saberlo, porque para saberlo se hace la cuenta. Si dos versiones de un programa dan 24,2386074 y 24,2386055, alguien tiene que decidir si esa diferencia es redondeo o si una de las dos está mal.
 
 Para eso hace falta poder decir, antes de sumar y sin conocer el resultado, «esto no se equivoca en más de tanto». Se consigue juntando los topes de cada redondeo. Lo haremos con tres sumandos, después con los que haga falta y por último con números. Las cuentas son de multiplicar y dividir, y con ellas compararemos en el volumen 6 las versiones de la simulación de partículas.
 
@@ -142,7 +142,7 @@ $$
 |\text{error}| \le \gamma_{n-1}\,\bigl(|x_1| + |x_2| + \dots + |x_n|\bigr)
 $$
 
-Eso es una <Define id="cota-de-error">cota de error</Define>. La parte de la derecha se calcula sin saber el resultado exacto. Fíjate en que lleva los valores absolutos, así que un 1000 y un −1000 cuentan como 2000 aunque su suma sea 0. Mucha gente escribe $\gamma_n$ para no andar restando uno. Sale una cota un poco mayor, que sigue siendo cierta.
+Eso es una <Define id="cota-de-error">cota de error</Define>. La parte de la derecha se calcula sin saber el resultado exacto. Fíjate en que lleva los valores absolutos, así que un 1000 y un −1000 cuentan como 2000 aunque su suma sea 0. También se puede poner $\gamma_n$ y no andar restando uno. Sale una cota un poco mayor, que sigue siendo cierta.
 
 ### Con números
 
@@ -326,7 +326,7 @@ La primera línea acierta cinco cifras y la segunda, todas las que se ven. Al re
 
 <Lamina id="lam-un-redondeo-o-dos" recorrido="con-y-sin-fma" />
 
-Mejor casi siempre, distinto siempre que se redondee algo. Kahan la llamaba «a Mixed Blessing», una bendición a medias <F id="kahan-1997-ieee754-status" en="p. 5" />. Uno de los motivos se ve calculando un número menos él mismo:
+En esa operación, la FMA da siempre el `float` más cercano al resultado exacto, así que nunca queda peor que con dos redondeos. Aun así, Kahan la llamaba «a Mixed Blessing», una bendición a medias <F id="kahan-1997-ieee754-status" en="p. 5" />. Uno de los motivos se ve calculando un número menos él mismo:
 
 <Codigo ejemplo="error-numerico/resta-de-cuadrados" archivo="resta.c" />
 
@@ -336,7 +336,7 @@ Mejor casi siempre, distinto siempre que se redondee algo. Kahan la llamaba «a 
 
 <Salida ejemplo="error-numerico/resta-de-cuadrados" paso="clang" />
 
-Clang ha calculado `y * y` redondeado y después `x * x - (eso)` con una FMA. Queda justo el error del redondeo de `y * y`, un número negativo muy pequeño, y su raíz cuadrada es un <T id="nan">`NaN`</T>. Un programa que calcula distancias con $x^2 - y^2$ y luego hace la raíz funciona durante años y un día, con otro compilador, deja de funcionar.
+Clang ha calculado `y * y` redondeado y después `x * x - (eso)` con una FMA. Queda justo el error del redondeo de `y * y`, un número negativo muy pequeño, y su raíz cuadrada es un <T id="nan">`NaN`</T>. Un programa que haga la raíz de $x^2 - y^2$ puede funcionar durante años y dejar de hacerlo el día que se compile con otro compilador.
 
 ## El compilador sabe álgebra
 
@@ -346,11 +346,11 @@ Nadie le ha pedido a Clang que use una FMA. Lo ha decidido él. <Epi c="norma">L
 
 <Salida ejemplo="error-numerico/fma" paso="gnu23" />
 
-Ahora `x * x - 1` da lo mismo que `fmaf`. Una opción que casi nadie mira ha cambiado los bits. Para fijarlos se usa `-ffp-contract=off`, en los dos compiladores.
+Ahora `x * x - 1` da lo mismo que `fmaf`. Una opción que parecía hablar solo de la versión del lenguaje ha cambiado los bits. Para fijarlos se usa `-ffp-contract=off`, en los dos compiladores.
 
 ### Permiso para reordenar
 
-La FMA mejora el resultado. Con `-ffast-math`, en cambio, le dices al compilador que trate los números de coma flotante como si fueran los del papel. Puede cambiar el orden de las sumas, sustituir una división por una multiplicación y dar por hecho que nunca aparecerán infinitos ni `NaN`. El manual de GCC avisa de que puede estropear los programas que dependan de las reglas de IEEE 754 <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-ffast-math`, p. 257 del PDF" />.
+Al juntar dos operaciones en una FMA se redondea menos. Con `-ffast-math`, en cambio, le dices al compilador que trate los números de coma flotante como si fueran los del papel. Puede cambiar el orden de las sumas, sustituir una división por una multiplicación y dar por hecho que nunca aparecerán infinitos ni `NaN`. El manual de GCC avisa de que puede estropear los programas que dependan de las reglas de IEEE 754 <F id="06-2026-gcc-using-gnu-compiler-collection" en="`-ffast-math`, p. 257 del PDF" />.
 
 <Predice
   id="kahan-con-fast-math"
@@ -480,9 +480,9 @@ Mira qué les pasa a los valores pequeños cuando un solo grupo tiene que llegar
 
 <Desarrolla tema="medir-algo-mas-que-velocidad" />
 
-Casi todos los cambios de este capítulo hacen el programa más rápido, y ninguno avisa de lo que cuesta. En 1997, Kahan se quejaba de que el hardware y los compiladores se juzgaban solo con pruebas de velocidad, «because speed is so much easier to measure than other qualities», porque es mucho más fácil de medir que las demás cualidades <F id="kahan-1997-ieee754-status" en="p. 20" />.
+Se usan `-ffast-math`, varios hilos o formatos de 16 bits para ir más deprisa, y nada de eso avisa de lo que cuesta. En 1997, Kahan se quejaba de que el hardware y los compiladores se juzgaban solo con pruebas de velocidad, «because speed is so much easier to measure than other qualities», porque es mucho más fácil de medir que las demás cualidades <F id="kahan-1997-ieee754-status" en="p. 20" />.
 
-Las demás también se pueden medir. Al comparar dos versiones de un cálculo, junto al tiempo hay que poner el error frente a una referencia más precisa, que casi siempre es la misma cuenta en `double`. Hay que mirar el peor caso además de la media, porque una media buena esconde bien un `NaN`. Y conviene probar con datos difíciles, con números casi iguales, con uno enorme entre muchos pequeños y con ceros. Una tabla que diga «el doble de rápido» y calle el error no permite elegir.
+Las demás también se pueden medir. Al comparar dos versiones de un cálculo, junto al tiempo hay que poner el error frente a una referencia más precisa, por ejemplo la misma cuenta en `double`. Hay que mirar el peor caso además de la media, porque una media buena esconde bien un `NaN`. Y conviene probar con datos difíciles, con números casi iguales, con uno enorme entre muchos pequeños y con ceros. Una tabla que diga «el doble de rápido» y calle el error no permite elegir.
 
 ## Dos cajas de partículas que no coinciden
 
@@ -555,7 +555,7 @@ Empezando por los últimos, −52,4 + 0,136 es −52,264, que se guarda como −
 
 La cota es $\gamma_2 = 0{,}01/0{,}99 \approx 0{,}0101$ por 105,236, o sea 1,06. Vale para los dos órdenes y no distingue entre ellos, porque solo mira cuántas sumas hay y cómo de grandes son los números. Es también mayor que el propio resultado, y ahí está el aviso: el condicionamiento es 105,236 / 0,436, unas 240 veces. Con esos datos y tres cifras no se puede prometer nada, aunque en el primer orden hayas tenido suerte.
 
-El error más corriente es sumar los valores sin quitarles el signo y encontrar una cota de 0,004, que es menor que el error cometido.
+Un error fácil de cometer es sumar los valores sin quitarles el signo. Se encuentra entonces una cota de 0,004, que es menor que el error cometido.
 
 </Solucion>
 
@@ -597,7 +597,7 @@ El compilador puede simplificar `(t - s) - y` porque ve de dónde sale cada vari
 
 <Solucion>
 
-Lo primero que se le ocurre a cualquiera es ponerle `volatile` a `t`. No basta. Este programa prueba esa versión y otra con dos:
+Lo primero que se ocurre es ponerle `volatile` a `t`, y no basta. Este programa prueba esa versión y otra con dos:
 
 <Codigo ejemplo="error-numerico/kahan-que-resiste" archivo="kahan.c" />
 
@@ -605,7 +605,7 @@ Lo primero que se le ocurre a cualquiera es ponerle `volatile` a `t`. No basta. 
 
 Con `t` protegida, el compilador ya no sabe que vale `s + y`, pero sigue sabiendo que `y` es `x - c`. Con eso cambia `(t - s) - y` por `(t - x) + (c - s)`, que en el papel es igual. Aquí cada paréntesis redondea por su cuenta y lo que se quería recuperar se pierde. Hay que protegerle también el resultado de `t - s`, que es la resta que tiene que hacerse sin nada en medio.
 
-Funciona, y es un remiendo. Cada vuelta pasa dos veces por la memoria y las demás cuentas del programa siguen con las reglas cambiadas. Lo que se hace de verdad es compilar ese archivo sin `-ffast-math`, o no usarla en ninguno y pedir solo las opciones sueltas que hagan falta.
+Funciona, y es un remiendo. Cada vuelta pasa dos veces por la memoria y las demás cuentas del programa siguen con las reglas cambiadas. Lo que conviene es compilar ese archivo sin `-ffast-math`, o no usarla en ninguno y pedir solo las opciones sueltas que hagan falta.
 
 </Solucion>
 
@@ -635,7 +635,7 @@ Cuarto, muchos pasos y solo lo que se conserva: el número de partículas, que t
 
 Si falla el primero, hay un error en el código. Si pasan los dos primeros y falla el tercero, la cota está mal calculada o algún sumando cancela. Si solo falla el cuarto, habrá que mirar el paso de tiempo antes que la GPU.
 
-El error más corriente es empezar por el cuarto, o poner una tolerancia fija de una milésima y subirla hasta que la prueba pase.
+Lo que no hay que hacer es empezar por el cuarto, ni poner una tolerancia fija de una milésima y subirla hasta que la prueba pase.
 
 </Solucion>
 

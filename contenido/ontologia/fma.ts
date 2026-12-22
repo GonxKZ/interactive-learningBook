@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Operación que calcula x · y + z con un solo [[redondeo]] al final. El producto se guarda con todas sus cifras hasta que se le suma z.',
   frontera:
-    'Es más exacta que las dos operaciones por separado casi siempre, y da otros bits. Un programa que cuenta con que x · x − y · y sea 0 cuando x e y son iguales puede encontrarse un número negativo muy pequeño. En un procesador sin esa instrucción la imita la biblioteca, y es mucho más lenta.',
+    'Su resultado nunca está más lejos del exacto que el de las dos operaciones por separado, y a menudo tiene otros bits. Un programa que cuenta con que x · x − y · y sea 0 cuando x e y son iguales puede encontrarse un número negativo muy pequeño. En un procesador sin esa instrucción la imita la biblioteca, y es mucho más lenta.',
   falsosAmigos: [
     {
       palabra: 'MAC',

@@ -1,0 +1,14 @@
+{
+  "id": "tipo-efectivo-y-aliasing/arena",
+  "titulo": "Un int dentro de un array de unsigned char",
+  "archivos": ["arena.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con los dos compiladores, a -O2",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -O2 arena.c -o arena && echo \"$c\" && ./arena; done",
+      "espera": { "clase": "exito", "salida": { "contiene": "como int: 7" } }
+    }
+  ],
+  "determinista": true
+}

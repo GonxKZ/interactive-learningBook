@@ -7,7 +7,7 @@ import { motorDeGuion, numeroDe, pieza, type MotorDeGuion } from '../guion.ts';
 import { numeroEscrito } from '../../texto/numeros.ts';
 import { examinarError, idsDeErrores } from '../piezas-de-error.ts';
 import { ejecutarIr } from './ejecutar-ir.ts';
-import { type FuncionIr, type Operacion, type ProgramaIr } from './ir.ts';
+import { escribirFuncionIr, type FuncionIr, type Operacion, type ProgramaIr } from './ir.ts';
 import { enSsa, loQueCambia, optimizar, type NombreDePase } from './pases.ts';
 import {
   elegirFuncion,
@@ -265,6 +265,27 @@ function examinar(vista: VistaDeOptimizador, id: IdPieza): PiezaViva | null {
 
 const INVARIANTES: readonly Invariante<VistaDeOptimizador>[] = [
   { nombre: 'ningún pase cambia lo que hace el programa', seCumple: ({ igual }) => igual },
+  {
+    nombre: 'cada etapa cuenta las instrucciones que tiene su función',
+    seCumple: ({ etapas }) => etapas.every(({ funcion, escritas }) => escritas === cuantasEscritas(funcion)),
+  },
+  {
+    nombre: 'lo que un pase quita o mueve estaba antes de empezarlo',
+    seCumple: ({ etapas, enMarcha }) => {
+      const ultima = etapas.at(-1);
+      if (enMarcha === null || ultima === undefined) return true;
+      const antes = new Set(
+        escribirFuncionIr(ultima.funcion)
+          .split('\n')
+          .map((linea) => linea.trim()),
+      );
+      const { quita, mueve } = enMarcha;
+      return (
+        quita.every((texto) => antes.has(texto)) &&
+        mueve.every(({ texto, de, a }) => antes.has(texto) && de !== a)
+      );
+    },
+  },
 ];
 
 export const motorDeOptimizador: MotorDeGuion<

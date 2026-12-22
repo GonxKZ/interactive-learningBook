@@ -17,7 +17,7 @@ static long fallos(void) {
 }
 
 int main(void) {
-    size_t bytes = 1ul << 30;
+    size_t bytes = 512ul << 20;
     char *origen = malloc(bytes), *destino = malloc(bytes);
     if (origen == NULL || destino == NULL) return 1;
     // region: medir

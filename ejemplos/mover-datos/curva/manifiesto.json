@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^ 1048576 KiB "
+          "patron": "^  262144 KiB "
         }
       }
     }

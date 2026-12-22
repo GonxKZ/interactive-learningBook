@@ -139,9 +139,9 @@ Medir una copia parece fácil. Reservas dos bloques, llenas el primero, lo copia
   </Respuesta>
 </Predice>
 
-El origen no estaba en la caché en ninguna de las tres, porque ocupa 64 veces más que la última. Lo que delata a la primera es la otra columna que escribe el programa.
+El origen no estaba en la caché en ninguna de las tres, porque ocupa 32 veces más que la última. Lo que delata a la primera es la otra columna que escribe el programa.
 
-Un gibibyte son 262 144 páginas de 4096 bytes, y la primera copia ha tenido ese mismo número de fallos de página, con dos de propina. `malloc` no había dado memoria. Había dado direcciones. El sistema operativo entrega cada página la primera vez que alguien la toca y, antes de entregarla, la llena de ceros, para que no puedas leer lo que dejó otro programa. Así que la primera copia ha parado un cuarto de millón de veces y ha escrito dos veces cada página. Verás cómo funciona en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>.
+Medio gibibyte son 131 072 páginas de 4096 bytes, y la primera copia ha tenido ese mismo número de fallos de página, con alguno de propina. `malloc` no había dado memoria. Había dado direcciones. El sistema operativo entrega cada página la primera vez que alguien la toca y, antes de entregarla, la llena de ceros, para que no puedas leer lo que dejó otro programa. Así que la primera copia ha parado más de cien mil veces, y cada página se ha escrito dos. Verás cómo funciona en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>.
 
 Para medir una copia hay que tocar antes el destino. Y para que un programa no tartamudee, también. Un juego que reserva su memoria al arrancar y no la toca paga esas paradas en mitad de la partida.
 
@@ -167,7 +167,7 @@ Los tramos son la media entre todas las parejas posibles, yendo por el camino m�
 
 El dibujo no lo es todo. El mismo anillo que da un viaje corto tiene que llevar también lo que piden los demás, y cuando se llena hay que esperar turno. Por eso ocho hilos que se pasan datos sin parar pueden ir más despacio que uno solo que lo hace todo. Pruébalo con dos contadores que no tienen nada que ver y comparten línea.
 
-<Laboratorio id="lab02" escena="dos-contadores-una-linea" />
+<Laboratorio id="lab02" escena="coherencia/dos-contadores-una-linea" />
 
 ## Memoria cerca y memoria lejos
 
@@ -478,7 +478,7 @@ La última columna es una trampa. Con 64 lotes el cable no para casi nunca y se 
 
 <Ejercicio id="curva-de-memcpy" titulo="La curva de `memcpy`" tipo="codigo">
 
-Escribe un programa que copie bloques de 4 KiB, 16 KiB, 64 KiB y así hasta 1 GiB, y que diga a cuántos GB/s va cada uno. Repite cada copia hasta que dure unos milisegundos, o el reloj no dará para más. Antes de ejecutarlo, dibuja la curva que esperas.
+Escribe un programa que copie bloques de 4 KiB, 16 KiB, 64 KiB y así hasta 256 MiB, y que diga a cuántos GB/s va cada uno. Repite cada copia hasta que dure unos milisegundos, o el reloj no dará para más. Antes de ejecutarlo, dibuja la curva que esperas.
 
 <Pista>
 

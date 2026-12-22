@@ -27,7 +27,7 @@ static double velocidad(char *destino, const char *origen, size_t bytes) {
 // endregion
 
 int main(void) {
-    size_t tope = 1ul << 30;
+    size_t tope = 256ul << 20;
     char *origen = malloc(tope), *destino = malloc(tope);
     if (origen == NULL || destino == NULL) return 1;
     memset(origen, 7, tope);

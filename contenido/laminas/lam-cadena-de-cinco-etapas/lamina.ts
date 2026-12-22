@@ -10,6 +10,7 @@ const lamina: Lamina = {
     'Es un modelo para aprender. Los procesadores de ahora tienen más etapas y meten varias instrucciones a la vez en cada una.',
     'Las memorias contestan siempre en un ciclo. En una máquina de verdad eso solo pasa cuando acierta la caché.',
     'El salto se decide en EX, como en el texto. En el libro de Lee y Seshia, del que sale el esquema, se decide un ciclo más tarde y se pierde una instrucción más.',
+    'La dirección a la que se salta la calcula otro sumador, que no se dibuja. La ALU está ocupada comparando.',
     'No están las señales de control ni el circuito que extiende el inmediato.',
   ],
   fuentes: [lee('§8.2.2, págs. 221 a 223, fig. 8.2')],
@@ -53,7 +54,7 @@ const lamina: Lamina = {
       ingles: 'pipeline register',
       categoria: 'ilustracion',
       queEs: 'Guarda los 32 bits de la instrucción que se acaba de traer.',
-      porQue: 'IF ya está con la siguiente, y ID todavía necesita esta.',
+      porQue: 'IF ya está con la siguiente, e ID todavía necesita esta.',
       sinElla: 'La instrucción cambiaría en mitad de la decodificación.',
       termino: 'registro',
       cita: lee('§8.2.2, pág. 221'),
@@ -246,7 +247,7 @@ const lamina: Lamina = {
       ingles: 'clock',
       categoria: 'implementacion',
       queEs:
-        'Una señal que sube y baja a ritmo fijo. En cada subida, los cuatro registros y el contador de programa guardan lo que tienen delante.',
+        'Una señal que sube y baja a ritmo fijo. En cada subida, los cuatro registros y el contador de programa guardan lo que tienen delante, salvo los que el detector ha mandado esperar.',
       porQue: 'Hace que todas las instrucciones avancen a la vez.',
       sinElla: 'Una etapa rápida le quitaría el sitio a la que todavía está trabajando.',
       cita: lee('§8.2.2, pág. 221'),
@@ -313,6 +314,18 @@ const lamina: Lamina = {
     {
       tipo: 'controla',
       desde: 'detector',
+      hacia: 'if-id',
+      explicacion: 'Cuando hay que esperar, le impide guardar otra instrucción, y la que hay en ID se queda.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'detector',
+      hacia: 'selectores',
+      explicacion: 'Si el número que se quiere va todavía por el cauce, elige el atajo por el que llega.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'detector',
       hacia: 'burbuja',
       explicacion: 'Mete una en EX por cada ciclo de espera.',
     },
@@ -352,7 +365,7 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'mem-wb',
       hacia: 'atajo-mem',
-      explicacion: 'El resultado de la que va dos por delante.',
+      explicacion: 'El resultado de la que pasó por EX hace dos ciclos.',
     },
     {
       tipo: 'alimenta',
@@ -392,9 +405,16 @@ const lamina: Lamina = {
     },
     {
       tipo: 'controla',
+      desde: 'camino-del-salto',
+      hacia: 'burbuja',
+      explicacion: 'Tira las dos instrucciones que van detrás del salto y deja dos burbujas en su sitio.',
+    },
+    {
+      tipo: 'controla',
       desde: 'reloj',
       hacia: 'if-id',
-      explicacion: 'En cada subida guarda la instrucción que tiene delante.',
+      explicacion:
+        'En cada subida guarda la instrucción que tiene delante, si el detector no le manda esperar.',
     },
     {
       tipo: 'controla',
@@ -418,7 +438,7 @@ const lamina: Lamina = {
       tipo: 'controla',
       desde: 'reloj',
       hacia: 'pc',
-      explicacion: 'En cada subida pasa a la dirección siguiente.',
+      explicacion: 'En cada subida pasa a la dirección siguiente, si el detector no le manda esperar.',
     },
     {
       tipo: 'necesita',
@@ -491,7 +511,11 @@ const lamina: Lamina = {
           texto: 'Ciclo 3. La suma quiere `t0`, y la que lo va a traer es una carga que está en EX.',
         },
         { pieza: 'alu', texto: 'La ALU solo está calculando la dirección. El dato sigue en la memoria.' },
-        { pieza: 'burbuja', texto: 'Ciclo 4. La suma se queda en ID, y en EX entra una burbuja.' },
+        {
+          pieza: 'burbuja',
+          texto:
+            'Ciclo 4. El registro IF/ID no cambia, así que la suma se queda en ID, y en EX entra una burbuja.',
+        },
         {
           pieza: 'pc',
           texto:
@@ -520,7 +544,7 @@ const lamina: Lamina = {
         {
           pieza: 'pc',
           texto:
-            'Ciclo 2. El salto está en ID. Nadie sabe todavía si se toma, y IF sigue por la instrucción de debajo.',
+            'Ciclo 2. El salto está en ID. Nadie sabe todavía si se toma, e IF sigue por la instrucción de debajo.',
         },
         {
           pieza: 'alu',

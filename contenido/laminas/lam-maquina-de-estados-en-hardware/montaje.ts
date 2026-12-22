@@ -268,7 +268,7 @@ export function montaje(estado: Estado): Montaje {
   const deLaBarrera = { pieza: 'barrera', aparte: [0, 2.5, 1], turno: 1 } as const;
   return {
     metros: 0.004,
-    pose: { mira: [0, 1, 0], distancia: 72, grados: -22, altura: 46 },
+    pose: { mira: [0, 0, 2], distancia: 82, grados: -22, altura: 46 },
     solidos: [
       ...FIJOS,
       ...camara('sube', -5, ahora.sube),

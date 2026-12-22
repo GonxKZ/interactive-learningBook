@@ -137,7 +137,7 @@ export function montaje(estado: Estado): Montaje {
   const [arriba, abajo] = [patas(ARRIBA), patas(ABAJO)];
   return {
     metros: 0.004,
-    pose: { mira: [0, 0, 0], distancia: 62, grados: -24, altura: 48 },
+    pose: { mira: [0, 0, 1.5], distancia: 68, grados: -24, altura: 48 },
     solidos: [
       CARTULINA,
       ...mando('poner', 'S̄', arriba.arriba[1], estado.pone, arriba.arriba),

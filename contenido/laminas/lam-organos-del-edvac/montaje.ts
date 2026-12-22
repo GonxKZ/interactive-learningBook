@@ -222,7 +222,7 @@ export function montaje(estado: Estado): Montaje {
   const { cargada, por } = estado;
   return {
     metros: 0.05,
-    pose: { mira: [-4, 0, 0], distancia: 78, grados: -20, altura: 44 },
+    pose: { mira: [-4, 0, 1.5], distancia: 90, grados: -20, altura: 44 },
     solidos: [
       {
         id: 'mesa',

@@ -22,7 +22,7 @@ describe('las escenas', () => {
     // El objeto de la lista, el arreglo y 873 cajas nuevas.
     expect(porque).toContain(`Java pide ${escribirNumero(24 + 4016 + 873 * 16)}`);
     expect(porque).toContain('Son 873 cajas');
-    expect(porque).toContain('C es quien más pide, 40\u202F016 bytes');
+    expect(porque).toContain('es la que más pide, 40\u202F016 bytes');
   });
 
   it('sin cajas se ahorra memoria y también líneas', () => {

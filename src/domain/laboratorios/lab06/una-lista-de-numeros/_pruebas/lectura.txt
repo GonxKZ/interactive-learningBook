@@ -6,9 +6,10 @@ La misma lista de enteros en C, C++, Java y Rust, byte a byte. Se ve dónde cae 
 + Los `Option` de Rust, con marca o sin ella, y el valor con el que se escribe `None`.
 + Las líneas de caché de 64 bytes que hay que traer para leer los números en el orden de la lista.
 - Las direcciones son de ejemplo. El sistema las cambia en cada ejecución.
-- Las listas piden de una vez todo el sitio que van a necesitar. Si crecieran poco a poco, dejarían por el camino arreglos más pequeños.
+- Las listas piden de una vez todo el sitio que van a necesitar. Si crecieran poco a poco, dejarían por el camino arrays más pequeños.
 - Se cuentan las líneas que hay que traer y no cuánto se tarda. El procesador adivina los recorridos seguidos y los pide antes de tiempo, y eso favorece todavía más a los números que van en orden.
 - El recolector de Java mueve los objetos cuando limpia, y las cajas pueden acabar en otro orden que el de su creación.
+- La JVM puede tener hechas más cajas si se le pide con `-XX:AutoBoxCacheMax`. Por debajo de 127 no se puede bajar.
 - Las referencias de Java ocupan cuatro bytes con el montón de 8 GB de estas medidas. Con uno de 40 GB ocupan ocho.
 - La JVM puede ahorrarse una caja si demuestra que nadie más la va a ver. A las de una lista las ve quien vea la lista, así que tendría que ahorrarse las dos cosas.
 - El valor con el que Rust escribe `None` solo está prometido para unos cuantos tipos, como las referencias. En los demás es una decisión de esta versión de `rustc`.
@@ -21,14 +22,14 @@ Los números del 1 al 1000 en cuatro listas. Mira cuánto sitio ocupa cada una y
   ( ) El doble
   (x) Más de cuatro veces la de C++
   ( ) Diez veces la de C++
-C++ pide 4016 bytes y Rust, 4016: cuatro por número y poco más. Java pide 18 008. Su arreglo mide lo mismo, pero guarda referencias, y cada número va en una caja de 16 bytes. Son 873 cajas y no mil, porque las de los números hasta el 127 ya estaban hechas. C es quien más pide, 40 016 bytes: ocho por dirección y un trozo de 32 por número. Para sumarlos, C++ trae 64 líneas; Java, 313, y C, 626.
+C++ pide 4016 bytes y Rust, 4016: cuatro por número y poco más. Java pide 18 008. Su array mide lo mismo, pero guarda referencias, y cada número va en una caja de 16 bytes. Son 873 cajas y no mil, porque las de los números hasta el 127 ya estaban hechas. La de C, que guarda direcciones `void *` para servir con cualquier tipo, es la que más pide, 40 016 bytes: ocho por dirección y un trozo de 32 por número. Para sumarlos, C++ trae 63 líneas; Java, 313, y C, 626.
 
 1. Se suman los números de `lista[0]` a `lista[249]`
-   Se leen 250 números, de `lista[0]` a `lista[249]`. Hay que traer 16 líneas de 64 bytes en Rust; 17, en C++; 80, en Java; 158, en C. La suma va por 31 375.
+   Se leen 250 números, de `lista[0]` a `lista[249]`. Hay que traer 16 líneas de 64 bytes en C++ y Rust; 80, en Java; 158, en C. La suma va por 31 375.
 2. Se suman los números de `lista[250]` a `lista[499]`
-   Se leen 250 números, de `lista[250]` a `lista[499]`. Hay que traer 15 líneas de 64 bytes en C++; 16, en Rust; 78, en Java; 156, en C. La suma va por 125 250.
+   Se leen 250 números, de `lista[250]` a `lista[499]`. Hay que traer 16 líneas de 64 bytes en C++ y Rust; 78, en Java; 156, en C. La suma va por 125 250.
 3. Se suman los números de `lista[500]` a `lista[749]`
-   Se leen 250 números, de `lista[500]` a `lista[749]`. Hay que traer 15 líneas de 64 bytes en Rust; 16, en C++; 79, en Java; 156, en C. La suma va por 281 625.
+   Se leen 250 números, de `lista[500]` a `lista[749]`. Hay que traer 15 líneas de 64 bytes en C++ y Rust; 79, en Java; 156, en C. La suma va por 281 625.
 4. Se suman los números de `lista[750]` a `lista[999]`
    Se leen 250 números, de `lista[750]` a `lista[999]`. Hay que traer 16 líneas de 64 bytes en C++ y Rust; 76, en Java; 156, en C. La suma acaba en 500 500.
 
@@ -39,8 +40,8 @@ Los mismos mil números en Java, primero en un `ArrayList<Integer>` y después e
   (x) Memoria, y también líneas que traer
   ( ) Solo memoria
   ( ) Solo líneas que traer
-  ( ) Nada: el arreglo mide lo mismo
-El arreglo ocupa lo mismo en los dos casos, porque una referencia y un `int` miden cuatro bytes. Lo que desaparece son las cajas: de 18 008 bytes se pasa a 4016, y de 313 líneas, a 64. Con el `ArrayList`, además, cada número se comprueba al sacarlo: el código compilado mira en la caja si es un `Integer` antes de leerlo, porque en la lista solo consta que es un objeto.
+  ( ) Nada: el array mide lo mismo
+El array ocupa lo mismo en los dos casos, porque una referencia y un `int` miden cuatro bytes. Lo que desaparece son las cajas: de 18 008 bytes se pasa a 4016, y de 313 líneas, a 64. Con el `ArrayList`, además, cada número se comprueba al sacarlo: el código compilado mira en la caja si es un `Integer` antes de leerlo, porque en la lista solo consta que es un objeto.
 
 [`ArrayList<Integer>`]
 1. Se suman los números de `lista[0]` a `lista[249]`
@@ -175,7 +176,7 @@ Cambia los números, elige qué guarda cada lista y compara los dos puestos que 
 4. Se suma `lista[3]`
    Se lee `lista[3]`, que vale −128. Hay que traer 1 línea de 64 bytes en C y Java. En C++ y Rust ya estaba. La suma va por 134.
 5. Se suma `lista[4]`
-   Se lee `lista[4]`, que vale −129. Hay que traer 1 línea de 64 bytes en C++ y Java. En C y Rust ya estaba. La suma va por 5.
+   Se lee `lista[4]`, que vale −129. Hay que traer 1 línea de 64 bytes en Java. En C, C++ y Rust ya estaba. La suma va por 5.
 6. Se suma `lista[5]`
    Se lee `lista[5]`, que vale 7. Hay que traer 1 línea de 64 bytes en C. En C++, Java y Rust ya estaba. La suma va por 12.
 7. Se suma `lista[6]`

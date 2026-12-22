@@ -1,0 +1,29 @@
+{
+  "id": "bytes-y-texto/sustitutos",
+  "huella": "48cb94e80e09579121c17648970bb1b2cfce0fd63d803dbd5a8d63723a8fed07",
+  "huellas": {
+    "manifiesto": "49f0aa0931e80d29ae4a159dfe72e4d4a11bce44310fc901d4bcea6e133cad94",
+    "archivos": [
+      {
+        "nombre": "sustitutos.py",
+        "huella": "fde99123d1be14449885d1e938f948422a3a8edc9fe6be64dee014aa21b7bf31"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:19:01.260Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 sustitutos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "little-endian: 6100 3dd8 00de\nbig-endian:    0061 d83d de00\ncon marca:     fffe 6100 3dd8 00de\n",
+      "errores": ""
+    }
+  ]
+}

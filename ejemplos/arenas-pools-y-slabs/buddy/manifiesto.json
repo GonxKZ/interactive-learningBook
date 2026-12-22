@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/buddy",
+  "titulo": "Un sistema buddy de 64 KiB",
+  "archivos": [
+    "buddy.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Partir y juntar",
+      "orden": "gcc -std=c23 -Wall -Wextra buddy.c -o buddy && ./buddy",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pedir 32 KiB: no hay"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

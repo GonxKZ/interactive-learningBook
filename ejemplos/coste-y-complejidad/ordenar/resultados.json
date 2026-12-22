@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/ordenar",
+  "huella": "7ff3e31069384cace477dd454b2a79361081e188d036b44afc3d282e995700e1",
+  "huellas": {
+    "manifiesto": "330f9f1a83f90b21698791ab7caddb2fb908815114fa54b9922e1e05a85b2893",
+    "archivos": [
+      {
+        "nombre": "ordenar.c",
+        "huella": "4ff38c5db3a0f47cd3c91868d80a672364d4fee4219bb3a7506533a17c407264"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:10:45.743Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 ordenar.c -o ordenar && ./ordenar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     n           por insercion               por mezcla\n        ordenada    al azar    al reves       al azar\n  1000       999     245294      499500          8737\n  2000      1999    1013129     1999000         19456\n  4000      3999    4021737     7998000         42863\n  8000      7999   16221289    31996000         93689\n 16000     15999   64433582   127992000        203273\n 32000     31999  256586339   511984000        438433\n",
+      "errores": ""
+    }
+  ]
+}

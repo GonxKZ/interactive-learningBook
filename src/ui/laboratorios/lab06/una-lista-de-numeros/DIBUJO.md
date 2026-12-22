@@ -12,7 +12,7 @@ Lo que tiene que quedarse en la cabeza: **la tinta es la misma en las cuatro; lo
 
 | Pieza del motor | Papel |
 |---|---|
-| `F/lista` | Un marbete de tres renglones con un hilo cosido a la primera casilla del arreglo. En Java está pegado a la plancha; en C++ y Rust va fuera, sobre la mesa, porque suele estar en la pila |
+| `F/lista` | Un marbete de tres renglones con un hilo cosido a la primera casilla del array. En Java está pegado a la plancha; en C++ y Rust va fuera, sobre la mesa, porque suele estar en la pila |
 | `F/arreglo` | La plancha de papel milimetrado, perforada cada 64 cuadritos |
 | `F/arreglo/L`, `F/sueltos/L`, `F/hechas/L` | Una tira de 64 cuadritos entre dos perforaciones. Es lo que se arranca de una vez |
 | `F/elemento/N` | Las casillas del elemento. Con tinta si es un número, con un ojal si es una dirección |
@@ -50,13 +50,13 @@ Lo que tiene que quedarse en la cabeza: **la tinta es la misma en las cuatro; lo
 - La lista de C no cabe en una pantalla, y eso se aprovecha: se pasa la hoja y sigue. Un índice de 44 px al pie enseña las cuatro planchas en miniatura, a escala, con la hoja actual marcada.
 - Un cuadrito no se toca. Se toca una franja de once tiras, de 44 px, que se abre en una lupa con sus números a 28 × 30 px por byte.
 
-**Comparación.** A 1440 px, una historia en cada página. A 320 px, una encima de la otra en papel vegetal, alineadas por la primera casilla del arreglo.
+**Comparación.** A 1440 px, una historia en cada página. A 320 px, una encima de la otra en papel vegetal, alineadas por la primera casilla del array.
 
 ## Sin color y sin pantalla
 
 - Con tinta, un cuadrito lleno; cabecera, rayado; margen de `malloc`, vacío con el borde punteado; byte que no significa nada, puntos.
 - En papel se imprimen los pasos 0, 1 y 4. La superficie es la comparación, así que en papel funciona igual.
-- El orden de lectura es lista, arreglo, números sueltos, cajas ya hechas y cuentas, el de `partes`.
+- El orden de lectura es lista, array, números sueltos, cajas ya hechas y cuentas, el de `partes`.
 
 ## Cuántas piezas
 

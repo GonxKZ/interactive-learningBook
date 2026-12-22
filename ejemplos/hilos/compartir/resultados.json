@@ -1,0 +1,29 @@
+{
+  "id": "hilos/compartir",
+  "huella": "bf098711dcee084b326b6a4b68a6375e9f3a1f3b1f2d5a63e5e91e2b47556b9a",
+  "huellas": {
+    "manifiesto": "aac383ce748ac41c46c2ee42fc6d1d99b2f62ed4efd3062ab758f691941bd1a8",
+    "archivos": [
+      {
+        "nombre": "compartir.c",
+        "huella": "f00299aa745dd6ae30596a6c71bb6d02d6fbdbf21fd24bdd2c58ac782fe9abcb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:45:20.207Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra compartir.c -o compartir && ./compartir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el otro hilo: x vale 2, mia vale 2, soy el 3\nmain:         x vale 2, mia vale 1, soy el 3\nmain está en /tmp\n",
+      "errores": ""
+    }
+  ]
+}

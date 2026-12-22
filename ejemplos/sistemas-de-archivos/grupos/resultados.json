@@ -1,0 +1,29 @@
+{
+  "id": "sistemas-de-archivos/grupos",
+  "huella": "8123161f5faa90e776c77ed39a048aa150e6edbe5c3dbbf080afc0abfd911c01",
+  "huellas": {
+    "manifiesto": "e9e2b866c8670a22d7c19e53da1a86c4f7e37b28dc3b4df8d4d08bfa296efbc8",
+    "archivos": [
+      {
+        "nombre": "grupos.sh",
+        "huella": "d6b2b5c1f56eddeccd33b51dc128ffa68692be8ea10b1b194004268371c66139"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:20:16.050Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "bash grupos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Group 0: (Blocks 1-8192)\n  Primary superblock at 1, Group descriptors at 2-2\n  Inode table at 132-643 (+131)\nGroup 1: (Blocks 8193-16384)\n  Backup superblock at 8193, Group descriptors at 8194-8194\n  Inode table at 8324-8835 (+131)\nGroup 2: (Blocks 16385-24576)\n  Inode table at 16387-16898 (+2)\nGroup 3: (Blocks 24577-32767)\n  Backup superblock at 24577, Group descriptors at 24578-24578\n  Inode table at 24708-25219 (+131)\n",
+      "errores": ""
+    }
+  ]
+}

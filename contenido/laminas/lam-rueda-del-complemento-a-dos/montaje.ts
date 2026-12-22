@@ -49,9 +49,9 @@ const repetido = <T>(uno: T, veces: number): readonly T[] => Array.from({ length
 
 const MESA = 0.25;
 const ARO = { grosor: 0.05 } as const;
-const FUERA = { de: 5.35, a: 6.45, letra: 5.9 } as const;
+const FUERA = { de: 5.42, a: 6.54, letra: 5.98 } as const;
 const MEDIO = { de: 3.95, a: 5.25, letra: 4.6 } as const;
-const DENTRO = { de: 2.75, a: 3.85, letra: 3.3 } as const;
+const DENTRO = { de: 2.73, a: 3.83, letra: 3.28 } as const;
 /** Como una tarta: lo de dentro sube más y nada tapa a lo que tiene detrás. */
 const TURNOS = { aguja: 0, dentro: 0.33, patrones: 0.66, fuera: 1 } as const;
 /** Cuántos lados tiene un aro. Muchos, para que se vea redondo. */
@@ -185,11 +185,11 @@ const cruza = (desde: number, suma: number, marca: number): boolean =>
  */
 const DOBLADA = {
   /** Dónde cae el patrón de cada pareja, de la del 1 a la del 7. */
-  parejas: [2.35, 3.3, 4.2, 4.55, 4.2, 3.3, 2.35],
+  parejas: [2.65, 3.45, 4.25, 4.55, 4.25, 3.45, 2.65],
   entreParejas: 1.6,
-  entreRenglones: 0.68,
+  entreRenglones: 0.74,
   /** Del patrón a cada uno de sus dos números. */
-  alNumero: 1.13,
+  alNumero: 1.32,
   /** Al separar las piezas, el renglón sube entero, por encima de los aros. */
   aparte: 1.25,
 } as const;
@@ -228,53 +228,54 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
   const luz = senalada ? 1 : 0.1;
   const numero = {
     forma: 'caja',
-    mide: [0.68, 0.09, 0.5],
     material: 'papel',
     tono: 0.35,
     luz: senalada ? 1 : 0,
   } as const;
   const negativo = marca >= MARCAS / 2;
   return [
-    { ...suya, id: `tira-${bits}`, en: [x, y, z], mide: [1.42, 0.06, 0.66], tono: -0.2 },
+    { ...suya, id: `tira-${bits}`, en: [x, y, z], mide: [1.56, 0.06, 0.72], tono: -0.2 },
     {
       ...suya,
       id: `signo-${bits}`,
       pieza: 'bit-del-signo',
-      en: [x - 0.46, y + 0.06, z],
-      mide: [0.36, 0.1, 0.52],
+      en: [x - 0.53, y + 0.06, z],
+      mide: [0.4, 0.1, 0.62],
       tono: negativo ? 0.6 : 0.1,
       luz: negativo ? luz : 0,
       aparte: [-0.06, sube(0.5) + 0.35, 0],
-      impresos: [{ texto: bits.slice(0, 1), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
+      impresos: [{ texto: bits.slice(0, 1), en: [0, 0], cuerpo: 0.51, letra: 'codigo' }],
     },
     {
       ...suya,
       id: `resto-${bits}`,
       pieza: 'los-otros-bits',
-      en: [x + 0.2, y + 0.06, z],
-      mide: [0.86, 0.06, 0.52],
+      en: [x + 0.23, y + 0.06, z],
+      mide: [1, 0.06, 0.62],
       tono: 0.2,
       luz,
       aparte: [0, sube(0.5) + 0.18, 0],
-      impresos: [{ texto: bits.slice(1), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
+      impresos: [{ texto: bits.slice(1), en: [0, 0], cuerpo: 0.51, letra: 'codigo' }],
     },
     {
       ...numero,
       id: `vale-${bits}`,
       pieza: 'con-signo',
       en: sitioDe(marca, 'con-signo', doblada),
+      mide: [0.84, 0.09, 0.66],
       aparte: [0, sube(1.15), 0],
       turno: TURNOS.dentro,
-      impresos: [{ texto: conMenos(conSigno(marca)), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
+      impresos: [{ texto: conMenos(conSigno(marca)), en: [0, 0], cuerpo: 0.55, letra: 'codigo' }],
     },
     {
       ...numero,
       id: `cuenta-${bits}`,
       pieza: 'sin-signo',
       en: sitioDe(marca, 'sin-signo', doblada),
+      mide: [0.94, 0.09, 0.72],
       aparte: [0, sube(0.35), 0],
       turno: TURNOS.fuera,
-      impresos: [{ texto: String(marca), en: [0, 0], cuerpo: 0.42, letra: 'codigo' }],
+      impresos: [{ texto: String(marca), en: [0, 0], cuerpo: 0.62, letra: 'codigo' }],
     },
   ];
 }

@@ -1,0 +1,12 @@
+---
+/** Las escenas del texto y sus bytes, cada una como sale en el capítulo. */
+import { mesaDeTexto } from '#dominio/laboratorios/lab01/texto/mesa.ts';
+import Mesa from '../../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-texto">
+  <h2 id="muestra-texto">De la letra al byte</h2>
+  {mesaDeTexto.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDeTexto.ficha.id} escena={id} />
+  ))}
+</section>

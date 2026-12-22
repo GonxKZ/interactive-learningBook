@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { avisoDeFuturo, hastaElHorizonte, noEsEsa, resultadoDeApuesta, rotuloDePaso } from './textos.ts';
+import {
+  avisoDeFuturo,
+  elRotuloMasLargo,
+  hastaElHorizonte,
+  noEsEsa,
+  resultadoDeApuesta,
+  rotuloDePaso,
+} from './textos.ts';
 
 describe('las frases del banco', () => {
   it('sitúan el paso, con su momento si el motor tiene reloj', () => {
     expect(rotuloDePaso(3, 12, null)).toBe('Paso 3 de 12');
     expect(rotuloDePaso(3, 12, 'ciclo 40')).toBe('Paso 3 de 12 · ciclo 40');
+  });
+
+  it('guardan sitio para una historia del lector más larga que la del libro', () => {
+    expect(elRotuloMasLargo(12, null)).toBe('Paso 999 de 999');
+    expect(elRotuloMasLargo(12, 'ciclo 40')).toBe('Paso 999 de 999 · ciclo 4000');
+    expect(elRotuloMasLargo(1200, null)).toBe('Paso 1200 de 1200');
   });
 
   it('dicen qué se pierde al cambiar el futuro', () => {

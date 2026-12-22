@@ -1,0 +1,46 @@
+{
+  "id": "leer-ensamblador/direcciones",
+  "huella": "e55c406126c1f1c14810d4ed988fce0aba9b3ba4c53f0fa9890565103248ae45",
+  "huellas": {
+    "manifiesto": "7da2fd976a4b572b009ab306644e100aafabfea8255f1c483cabb5d869bbb3ce",
+    "archivos": [
+      {
+        "nombre": "producto.c",
+        "huella": "917bf021e02dd9bf44d064a1baf44ea096f0e9c41f560ae35d730133c3f8e214"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:38:53.740Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "x86-64",
+      "orden": "clang -std=c23 -O2 -c producto.c -o x86.o && llvm-objdump -d --no-show-raw-insn x86.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nx86.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <precio>:\n       0:      \tleaq\t(%rsi,%rsi,2), %rax\n       4:      \tmovq\t0x8(%rdi,%rax,8), %rax\n       9:      \tretq\n       a:      \tnopw\t(%rax,%rax)\n\n0000000000000010 <estante>:\n      10:      \tmovsbq\t0x6(%rdi), %rax\n      15:      \tretq\n      16:      \tnopw\t%cs:(%rax,%rax)\n\n0000000000000020 <elemento>:\n      20:      \tmovslq\t0x8(%rdi,%rsi,4), %rax\n      25:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "aarch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O2 -c producto.c -o arm.o && llvm-objdump -d --no-show-raw-insn arm.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\narm.o:\tfile format elf64-littleaarch64\n\nDisassembly of section .text:\n\n0000000000000000 <precio>:\n       0:      \tmov\tw8, #0x18               // =24\n       4:      \tmadd\tx8, x1, x8, x0\n       8:      \tldr\tx0, [x8, #0x8]\n       c:      \tret\n\n0000000000000010 <estante>:\n      10:      \tldrb\tw0, [x0, #0x6]\n      14:      \tret\n\n0000000000000018 <elemento>:\n      18:      \tadd\tx8, x0, x1, lsl #2\n      1c:      \tldrsw\tx0, [x8, #0x8]\n      20:      \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "riscv",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O2 -c producto.c -o riscv.o && llvm-objdump -d --no-show-raw-insn riscv.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nriscv.o:\tfile format elf64-littleriscv\n\nDisassembly of section .text:\n\n0000000000000000 <precio>:\n       0:      \tslli\ta2, a1, 0x3\n       4:      \tslli\ta1, a1, 0x5\n       6:      \tsub\ta1, a1, a2\n       8:      \tadd\ta0, a0, a1\n       a:      \tld\ta0, 0x8(a0)\n       c:      \tret\n\n000000000000000e <estante>:\n       e:      \tlbu\ta0, 0x6(a0)\n      12:      \tret\n\n0000000000000014 <elemento>:\n      14:      \tslli\ta1, a1, 0x2\n      16:      \tadd\ta0, a0, a1\n      18:      \tlw\ta0, 0x8(a0)\n      1a:      \tret\n",
+      "errores": ""
+    }
+  ]
+}

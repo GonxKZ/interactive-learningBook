@@ -1,0 +1,32 @@
+{
+  "id": "leer-ensamblador/nombres-de-mentira",
+  "titulo": "Lo que hay detrás de las pseudoinstrucciones",
+  "archivos": [
+    "nombres.s"
+  ],
+  "pasos": [
+    {
+      "id": "con-nombres",
+      "titulo": "Como las escribe el desensamblador",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64g -c nombres.s -o nombres.o && llvm-objdump -d --no-show-raw-insn nombres.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "li"
+        }
+      }
+    },
+    {
+      "id": "de-verdad",
+      "titulo": "Las instrucciones que son",
+      "orden": "llvm-objdump -d --no-show-raw-insn -M no-aliases nombres.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jalr"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -17,8 +17,11 @@ export interface Vecindario {
   readonly celda: number;
   /** Las celdas que mira, en el orden del modelo. Vacía si no hay rejilla. */
   readonly celdas: readonly number[];
-  /** Cuántas hay en su celda, ella incluida. Con SIMD son las que se calculan a la vez. */
+  /** Cuántas hay en su celda, ella incluida. */
   readonly enSuCelda: number;
+  /** El sitio de la primera de su celda y el suyo, cuando el paso siguiente las ordene. */
+  readonly primerSitio: number;
+  readonly sitioAlOrdenar: number;
   /** Todas a las que mira, ella incluida, en el orden en que suma sus empujes. */
   readonly vecinas: readonly Vecina[];
   /** La suma de los empujes, sin la gravedad. */
@@ -38,10 +41,16 @@ export function vecindarioDe(bufer: Bufer, sitio: number, conRejilla: boolean): 
 
   const vecinas: (Vecina & { readonly turno: number })[] = [];
   let enSuCelda = 0;
+  let primerSitio = 0;
+  let delante = 0;
   for (let j = 0; j < cuantas; j += 1) {
     const otra = leerParticula(bufer, j);
     const suya = celdaDe(otra.x, otra.y, celdasPorLado);
-    if (suya === celda) enSuCelda += 1;
+    if (suya < celda) primerSitio += 1;
+    if (suya === celda) {
+      enSuCelda += 1;
+      if (j < sitio) delante += 1;
+    }
     const turno = conRejilla ? turnos.get(suya) : 0;
     if (turno === undefined) continue;
     vecinas.push({ ...otra, sitio: j, turno, empuje: j === sitio ? null : empujar(yo, otra) });
@@ -53,7 +62,16 @@ export function vecindarioDe(bufer: Bufer, sitio: number, conRejilla: boolean): 
       empuje === null ? suma : { fx: f32(suma.fx + empuje.fx), fy: f32(suma.fy + empuje.fy) },
     { fx: 0, fy: 0 },
   );
-  return { centro: { ...yo, sitio, empuje: null }, celda, celdas, enSuCelda, vecinas, total };
+  return {
+    centro: { ...yo, sitio, empuje: null },
+    celda,
+    celdas,
+    enSuCelda,
+    primerSitio,
+    sitioAlOrdenar: primerSitio + delante,
+    vecinas,
+    total,
+  };
 }
 
 /** Cuántas parejas se comparan en un paso. Con rejilla, cada partícula mira a las de sus nueve celdas. */

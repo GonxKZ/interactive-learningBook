@@ -5,6 +5,12 @@ import { comparar } from './contagio.ts';
 import { crearEstadoInicial } from './modelo.ts';
 
 const caja = () => crearBufer(crearEstadoInicial(64, 2026));
+/** El número de al lado: solo cambia el último bit. */
+const elDeAlLado = (valor: number): number => {
+  const nuevo = cambiarBit(valor, 0);
+  if (typeof nuevo === 'string') throw new Error(`${valor} se queda en ${nuevo}`);
+  return nuevo;
+};
 
 describe('comparar dos cajas', () => {
   it('una copia no tiene nada distinto', () => {
@@ -17,7 +23,7 @@ describe('comparar dos cajas', () => {
   it.each(['x', 'y', 'vx', 'vy'] as const)('ve el último bit de %s de una sola partícula', (campo) => {
     const tocada = caja();
     const antes = leerParticula(tocada, 20);
-    escribirParticula(tocada, 20, { ...antes, [campo]: cambiarBit(antes[campo], 0) });
+    escribirParticula(tocada, 20, { ...antes, [campo]: elDeAlLado(antes[campo]) });
     const { distinta, cuantas } = comparar(tocada, caja());
     expect(cuantas).toBe(1);
     expect(distinta[20]).toBe(1);
@@ -49,7 +55,7 @@ describe('comparar dos cajas', () => {
     const [tocada, sinTocar] = [caja(), caja()];
     const sitio = sitioDe(tocada, 37);
     const antes = leerParticula(tocada, sitio);
-    escribirParticula(tocada, sitio, { ...antes, x: cambiarBit(antes.x, 0) });
+    escribirParticula(tocada, sitio, { ...antes, x: elDeAlLado(antes.x) });
     const cuantas = [0, 1, 2, 3].map(() => {
       const ahora = comparar(tocada, sinTocar).cuantas;
       avanzarBufer(tocada);

@@ -252,7 +252,7 @@ function examinarCaptura(vista: VistaDeNombres, id: IdPieza, numero: number): Pi
   return pieza({
     id,
     nombre: `Captura ${lugar} de ${decirFuncion(funcion)}`,
-    valor: captura.nombre,
+    valor: codigo(captura.nombre),
     explicacion: captura.esLocal
       ? 'La toma del marco de la función que la rodea.'
       : 'La función que la rodea también la había capturado, y se la pasa.',

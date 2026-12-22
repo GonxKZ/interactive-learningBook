@@ -169,7 +169,7 @@ function examinarNodo(vista: VistaDeLectura, id: IdPieza, numero: number): Pieza
     id,
     padre: padre === undefined ? null : `nodo-${padre.id}`,
     nombre: NOMBRE_DE_NODO[nodo.clase],
-    valor: nodo.rotulo,
+    valor: codigo(nodo.rotulo),
     explicacion:
       papel === undefined
         ? 'Todavía no cuelga de ningún otro nodo.'

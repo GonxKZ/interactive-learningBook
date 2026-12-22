@@ -111,10 +111,10 @@ ambito-5: Ámbito de una función sin nombre = mirado en la última búsqueda
 busqueda: Búsqueda de `zz` = no está
   Empieza por el ámbito de más adentro y sale de uno en uno hasta dar con el nombre.
   [ámbitos mirados: 5]
-captura-0: Captura 0 de la función sin nombre = n
+captura-0: Captura 0 de la función sin nombre = `n`
   La toma del marco de la función que la rodea.
   apunta -> simbolo-9: Las dos funciones comparten la variable.
-captura-1: Captura 0 de la función sin nombre = n
+captura-1: Captura 0 de la función sin nombre = `n`
   La función que la rodea también la había capturado, y se la pasa.
   apunta -> simbolo-9: Las dos funciones comparten la variable.
 
@@ -175,10 +175,10 @@ ambito-1: Ámbito de lo que ya viene con L = cerrado
     simbolo-7: Nombre `ent` = no cambia
       Es una función que ya viene con L.
       [global: 6]
-captura-0: Captura 0 de la función sin nombre = n
+captura-0: Captura 0 de la función sin nombre = `n`
   La toma del marco de la función que la rodea.
   apunta -> simbolo-9: Las dos funciones comparten la variable.
-captura-1: Captura 0 de la función sin nombre = n
+captura-1: Captura 0 de la función sin nombre = `n`
   La función que la rodea también la había capturado, y se la pasa.
   apunta -> simbolo-9: Las dos funciones comparten la variable.
 error-0: Error en la línea 3, columna 48 = `zz` no está declarado aquí.

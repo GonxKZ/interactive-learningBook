@@ -160,13 +160,13 @@ ficha-17: Ficha 18 = `c`
   Queda por leer.
 ficha-18: Ficha 19 = el final del programa
   Queda por leer.
-nodo-3: Operación de un operando = -
+nodo-3: Operación de un operando = `-`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 1]
-    nodo-2: Lectura de un campo = .b
+    nodo-2: Lectura de un campo = `.b`
       En el nodo que lo contiene hace de «operando».
       [empieza en: línea 1, columna 2]
-        nodo-1: Nombre = a
+        nodo-1: Nombre = `a`
           En el nodo que lo contiene hace de «estructura».
           [empieza en: línea 1, columna 2]
 
@@ -217,45 +217,45 @@ ficha-17: Ficha 18 = `c`
   transforma -> nodo-12: La hoja del árbol que sale de ella.
 ficha-18: Ficha 19 = el final del programa
   Es la que está mirando.
-nodo-14: Operación = y
+nodo-14: Operación = `y`
   Todavía no cuelga de ningún otro nodo.
   [empieza en: línea 1, columna 1]
-    nodo-11: Operación = <
+    nodo-11: Operación = `<`
       En el nodo que lo contiene hace de «izquierdo».
       [empieza en: línea 1, columna 1]
-        nodo-7: Operación = *
+        nodo-7: Operación = `*`
           En el nodo que lo contiene hace de «izquierdo».
           [empieza en: línea 1, columna 1]
-            nodo-3: Operación de un operando = -
+            nodo-3: Operación de un operando = `-`
               En el nodo que lo contiene hace de «izquierdo».
               [empieza en: línea 1, columna 1]
-                nodo-2: Lectura de un campo = .b
+                nodo-2: Lectura de un campo = `.b`
                   En el nodo que lo contiene hace de «operando».
                   [empieza en: línea 1, columna 2]
-                    nodo-1: Nombre = a
+                    nodo-1: Nombre = `a`
                       En el nodo que lo contiene hace de «estructura».
                       [empieza en: línea 1, columna 2]
-            nodo-6: Operación = +
+            nodo-6: Operación = `+`
               En el nodo que lo contiene hace de «derecho».
               [empieza en: línea 1, columna 9]
-                nodo-4: Entero = 2
+                nodo-4: Entero = `2`
                   En el nodo que lo contiene hace de «izquierdo».
                   [empieza en: línea 1, columna 9]
-                nodo-5: Entero = 3
+                nodo-5: Entero = `3`
                   En el nodo que lo contiene hace de «derecho».
                   [empieza en: línea 1, columna 13]
-        nodo-10: Llamada = ( )
+        nodo-10: Llamada = `( )`
           En el nodo que lo contiene hace de «derecho».
           [empieza en: línea 1, columna 18]
-            nodo-8: Nombre = f
+            nodo-8: Nombre = `f`
               En el nodo que lo contiene hace de «función».
               [empieza en: línea 1, columna 18]
-            nodo-9: Entero = 1
+            nodo-9: Entero = `1`
               En el nodo que lo contiene hace de «argumento».
               [empieza en: línea 1, columna 20]
-    nodo-13: Operación de un operando = no
+    nodo-13: Operación de un operando = `no`
       En el nodo que lo contiene hace de «derecho».
       [empieza en: línea 1, columna 25]
-        nodo-12: Nombre = c
+        nodo-12: Nombre = `c`
           En el nodo que lo contiene hace de «operando».
           [empieza en: línea 1, columna 28]

@@ -1,0 +1,125 @@
+mm.............. ................
+— La compactación mueve una página
+  La compactación copia la página del marco 0 al marco 31 y corrige la entrada que apuntaba a ella. (memoria, bloque-0, bloque-1, marco-0, marco-31, otro-1)
+— El sistema junta la región A en una página enorme
+  En la región A no hay páginas pequeñas sueltas que juntar. ()
+— Se cierran los otros procesos
+  Los otros procesos terminan y dejan libres 2 marcos, cada uno donde estaba. (memoria, bloque-0, bloque-1, marco-1, marco-31, otro-2, otro-1)
+— Se cierran los otros procesos
+  No hay ningún otro proceso abierto. ()
+— El proceso escribe en la página 3 de la región A
+  Fallo de página. El sistema entrega el bloque 0 entero, 16 marcos, a la región A. (proceso, memoria, region-0, bloque-0, marco-0, marco-1, marco-2, marco-3, marco-4, marco-5, marco-6, marco-7, marco-8, marco-9, marco-10, marco-11, marco-12, marco-13, marco-14, marco-15, tuya-0-0, tuya-0-1, tuya-0-2, tuya-0-3, tuya-0-4, tuya-0-5, tuya-0-6, tuya-0-7, tuya-0-8, tuya-0-9, tuya-0-10, tuya-0-11, tuya-0-12, tuya-0-13, tuya-0-14, tuya-0-15)
+— El proceso escribe en la página 3 de la región A
+  La página 3 de la región A ya tiene marco, así que no hay fallo. ()
+— El proceso suelta la página 3 de la región A
+  El proceso suelta la página 3 de la región A y su marco queda libre. La página enorme se parte, y las otras quince siguen en su sitio, ahora con una entrada cada una. (proceso, memoria, region-0, bloque-0, marco-3, tuya-0-3)
+— El proceso suelta la página 3 de la región A
+  La página 3 de la región A no tiene marco. No hay nada que soltar. ()
+— Otro proceso ocupa el marco 3
+  El marco 3 queda ocupado. (memoria, bloque-0, marco-3, otro-3)
+— El sistema operativo ocupa el marco 17
+  El marco 17 queda ocupado. (memoria, bloque-1, marco-17, sistema-1)
+— Se vacía el marco 3
+  El marco 3 queda libre. (memoria, bloque-0, marco-3, otro-3)
+— Se vacía el marco 3
+  En el marco 3 no había ninguna página. ()
+— El sistema junta la región A en una página enorme
+  El sistema mueve 15 páginas para dejar libre un bloque. Después copia 15 páginas al bloque 0, llena de ceros el resto y deja una sola entrada para la región A. (proceso, memoria, region-0, bloque-0, marco-3, tuya-0-3)
+— Otro proceso ocupa el marco 16
+  El marco 16 queda ocupado. (memoria, bloque-1, marco-16, otro-4)
+— El sistema operativo ocupa el marco 16
+  El marco 16 ya está ocupado, y se queda como está. ()
+— El sistema operativo ocupa el marco 17
+  El marco 17 ya está ocupado, y se queda como está. ()
+— Se vacía el marco 16
+  El marco 16 queda libre. (memoria, bloque-1, marco-16, otro-4)
+— Se vacía el marco 16
+  En el marco 16 no había ninguna página. ()
+— El proceso escribe en la página 0 de la región 9
+  Eso no existe en esta memoria. ()
+— El proceso escribe en la página 0 de la región B
+  Fallo de página. El sistema pone una página pequeña en el marco 16. (proceso, memoria, region-1, bloque-1, marco-16, tuya-1-0)
+— El sistema junta la región B en una página enorme
+  El sistema mueve 1 página y ni así queda libre un bloque entero. La región B sigue con páginas pequeñas, y una de ellas ha cambiado de marco. (memoria, marco-16, marco-31, tuya-1-0)
+— Desde ahora el sistema da siempre páginas pequeñas
+  En los próximos fallos el sistema da siempre páginas pequeñas. ()
+— Desde ahora el sistema da siempre páginas pequeñas
+  El sistema ya atendía así los fallos. ()
+— Desde ahora el sistema reserva un bloque y promueve cuando se llena y compacta si le falta un bloque
+  En los próximos fallos el sistema reserva un bloque y promueve cuando se llena. Si no encuentra un bloque entero, compacta con el proceso esperando. ()
+tttttttttttttttt .f.............t
+
+[proceso] El proceso que miramos · 17 marcos, 1 página usada · Va escribiendo en sus páginas. Los marcos que tiene son su memoria residente, los haya usado o no. · Marcos que tiene: 17; Páginas que ha tocado: 1; Fallos de página: 2
+  [region-0] Región A · una página enorme, 0 de 16 usadas · Una sola entrada en la tabla y una sola traducción en la TLB para todas.
+    → apunta bloque-0: Con una sola entrada.
+    → posee tuya-0-0: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-1: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-2: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-3: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-4: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-5: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-6: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-7: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-8: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-9: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-10: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-11: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-12: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-13: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-14: Es una de las páginas que ocupan memoria.
+    → posee tuya-0-15: Es una de las páginas que ocupan memoria.
+  [region-1] Región B · 1 página pequeña · Cada página tiene su marco, su entrada en la tabla y su traducción en la TLB.
+    → posee tuya-1-0: Es una de las páginas que ocupan memoria.
+[memoria] La memoria física · 14 marcos libres, 0 bloques enteros · Una fila de marcos. Para una página pequeña vale cualquiera que esté libre. Para una enorme hace falta un bloque entero. · Marcos libres: 14; Bloques libres enteros: 0; Páginas copiadas: 32
+  [bloque-0] Bloque 0 · una página enorme de la región A · Lo ocupa una sola página.
+    [marco-0] Marco 0 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-0] Página 0 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-1] Marco 1 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-1] Página 1 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-2] Marco 2 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-2] Página 2 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-3] Marco 3 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-3] Página 3 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-4] Marco 4 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-4] Página 4 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-5] Marco 5 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-5] Página 5 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-6] Marco 6 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-6] Página 6 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-7] Marco 7 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-7] Página 7 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-8] Marco 8 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-8] Página 8 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-9] Marco 9 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-9] Página 9 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-10] Marco 10 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-10] Página 10 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-11] Marco 11 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-11] Página 11 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-12] Marco 12 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-12] Página 12 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-13] Marco 13 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-13] Página 13 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-14] Marco 14 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-14] Página 14 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+    [marco-15] Marco 15 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-0-15] Página 15 de la región A · entregada sin usar · El proceso no la ha tocado nunca. Está aquí porque venía en el bloque.
+  [bloque-1] Bloque 1 · 14 libres de 16 · Tiene memoria del sistema operativo, que no se puede mover. Ni compactando servirá para una página enorme.
+    [marco-16] Marco 16 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-17] Marco 17 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [sistema-1] Página 1 del sistema operativo · no se puede mover · El sistema operativo la usa por su dirección física. Si la cambiara de sitio, sus punteros dejarían de valer.
+    [marco-18] Marco 18 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-19] Marco 19 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-20] Marco 20 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-21] Marco 21 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-22] Marco 22 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-23] Marco 23 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-24] Marco 24 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-25] Marco 25 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-26] Marco 26 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-27] Marco 27 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-28] Marco 28 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-29] Marco 29 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-30] Marco 30 · libre · Un trozo de memoria física que no usa nadie.
+    [marco-31] Marco 31 · ocupado · Un trozo de memoria física con una página dentro. Si se lleva a otro marco, este queda libre.
+      [tuya-1-0] Página 0 de la región B · usada · El proceso ha escrito en ella.

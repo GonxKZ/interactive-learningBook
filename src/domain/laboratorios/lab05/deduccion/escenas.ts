@@ -165,7 +165,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       correcta: ([una, otra]) =>
         cual(['const int& const int&', 'int int&', 'int const int&'], `${elPrimero(una)} ${elPrimero(otra)}`),
       explicacion: ([una, otra]) =>
-        `${codigo(elPrimero(una))} y ${codigo(elPrimero(otra))}. La copia es una variable nueva: puede cambiar aunque el original no, y el \`const\` sobra. Con \`&\` no hay copia. Si \`auto\` tirara el \`const\`, por \`a\` se podría cambiar \`limite\`, y por eso se lo queda.`,
+        `${codigo(elPrimero(una))} y ${codigo(elPrimero(otra))}. \`limite\` es una referencia, y al usarla se habla de lo que hay detrás, un \`const int\`: el \`&\` se queda fuera en las dos líneas. La copia es una variable nueva, que puede cambiar aunque el original no, y el \`const\` sobra. Con \`&\` no hay copia. Si \`auto\` tirara el \`const\`, por \`a\` se podría cambiar \`limite\`, y por eso se lo queda.`,
     },
     fotogramas: [0, 1, 2, 3],
   },
@@ -232,7 +232,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
           ? 3
           : cual(['int int', 'int& int', 'int& int&&'], `${enElHueco(una, 'T')} ${enElHueco(otra, 'T')}`),
       explicacion: ([una, otra]) =>
-        `${codigo(`T = ${enElHueco(una, 'T')}`)} y ${codigo(`T = ${enElHueco(otra, 'T')}`)}. Cuando \`&&\` va pegado a un hueco y llega un lvalue, el hueco se queda con una referencia. Al ponerla delante de \`&&\` quedan dos seguidas, y dos referencias seguidas se quedan en \`&\`. El parámetro acaba siendo ${codigo(elPrimero(una))}, que sí se liga a \`i\`.`,
+        `${codigo(`T = ${enElHueco(una, 'T')}`)} y ${codigo(`T = ${enElHueco(otra, 'T')}`)}. Cuando \`&&\` va pegado a un hueco y llega un lvalue, el hueco se queda con una referencia. Al ponerla delante de \`&&\` quedan dos seguidas, y si una de las dos es \`&\`, se quedan en \`&\`. El parámetro acaba siendo ${codigo(elPrimero(una))}, que sí se liga a \`i\`.`,
     },
     fotogramas: [0, 1, 2, 3, 4],
   },
@@ -326,7 +326,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
           [una, otra].map((final) => (porQueFalla(final) === 'nada' ? 'sí' : 'no')).join(' '),
         ),
       explicacion: ([una]) =>
-        `Solo la primera, con ${codigo(`T = ${enElHueco(una, 'T')}`)}. Desde fuera no se puede saber de qué \`T\` ha salido un alias, así que de ahí no se deduce nada. Decide el primer argumento y el segundo se convierte. Sirve para elegir qué argumento manda.`,
+        `Solo la primera, con ${codigo(`T = ${enElHueco(una, 'T')}`)}. Por dentro, \`std::type_identity_t<T>\` es \`std::type_identity<T>::type\`, y el compilador no va hacia atrás para buscar qué \`T\` da ese tipo. De ahí no se deduce nada. Decide el primer argumento y el segundo se convierte. Sirve para elegir qué argumento manda.`,
     },
     fotogramas: [0, 1, 2, 4],
   },
@@ -381,7 +381,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
         );
       },
       explicacion: ([final]) =>
-        `No se cumple ${lasQueFallan(final).map(codigo).join(' ni ')}: \`Pila\` guarda \`double\`, y un \`double\` no es un entero. Fíjate en el \`requires\` de delante. Sin él, solo se pediría que la pregunta se pueda hacer, y eso se cumple siempre. Con él se pide que la respuesta sea sí.`,
+        `No se cumple ${lasQueFallan(final).map(codigo).join(' ni ')}: \`Pila\` guarda \`double\`, y un \`double\` no es un entero. Fíjate en el \`requires\` de delante. Sin él, solo se pediría que la pregunta se pueda hacer, y para eso basta con que \`T::elemento\` exista. Con él se pide que la respuesta sea sí.`,
     },
     fotogramas: [0, 3, 6, 9],
   },

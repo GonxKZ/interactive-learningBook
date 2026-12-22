@@ -19,8 +19,8 @@ La segunda actividad es una tabla de nueve ventanas con tapa. Detrás de cada ta
 | `hueco-C-H` | Una caja pequeña con la letra grabada en el frente. Dentro van los recortes que asomaron por sus agujeros |
 | `condicion-C-K` | Una plantilla de comprobación, como las de medir tornillos: el tipo pasa por la ranura o no pasa. Se abren unas dentro de otras |
 | `funcion-C` | La declaración limpia, recién impresa, con los huecos rellenos y sin cartón |
-| `llegada-C-I` | Una flecha del argumento a su parámetro ya escrito |
-| `eleccion` | El sello que cae en la bandeja que se queda con la llamada |
+| `llegada-C-I` | Una flecha del argumento a su parámetro ya escrito. Hasta que le toca, lleva el parámetro como está en la plantilla: con el tipo puesto daría la respuesta |
+| `eleccion` | El sello que cae en la bandeja que se queda con la llamada. Si luego la función no se puede usar, porque está borrada o recibe por valor algo que no se copia, el sello se queda puesto y la bandeja se cierra con un precinto |
 | `construccion` | En una clase, la caja montada. Sale de la bandeja elegida cuando ya se sabe su nombre |
 | `tabla`, `casilla-F-C` | Un marco con nueve ventanas de tapa abatible |
 
@@ -32,6 +32,7 @@ La segunda actividad es una tabla de nueve ventanas con tapa. Detrás de cada ta
 ## Qué se toca
 
 - Una pareja: envía `elegir` con su `pareja-C-P`, y baja su siguiente pestaña. Se puede empezar por la segunda, y eso es parte de lo que se enseña: ninguna mira a las demás.
+- Los hilos: `habla` va de una pareja a los huecos que nombra y se ve al tocarla antes de bajar nada; `dice` va de una pestaña al recorte que sale de ella; `necesita`, de una condición a los huecos por los que pregunta; `compite`, de una bandeja a las otras.
 - Una caja de `T`: se abre y se ven los recortes, cada uno con el hilo que vuelve a la pestaña de la que salió.
 - Una condición: se abre por dentro. La que falla se queda con el tipo atascado en la ranura.
 - La cabecera y la línea se escriben, en `libre` y en cualquier escena. Mientras se escribe no se mueve nada; al salir del campo, las bandejas se montan otra vez.

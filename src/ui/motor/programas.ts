@@ -21,13 +21,18 @@ const RECETAS: ReadonlyMap<string, Receta> = new Map([
   ['revelar', [PANTALLA, sombreadores.REVELAR]],
   ['letra', [sombreadores.LETRA_VERTICES, sombreadores.LETRA]],
   ['identidad', [VERTICES, IDENTIDAD]],
+  // Solo lo usan las retículas de miles de copias, donde su superficie se desvanece.
+  ['fondo', [VERTICES, sombreadores.FONDO, 'CORTE']],
   // Calculan la sección píxel a píxel: solo se usan con lo que un corte parte.
   ['solidoCorte', [VERTICES, SOLIDO, 'CORTE']],
   ['sombraCorte', [VERTICES, SOMBRA, 'CORTE']],
   ['papelCorte', [VERTICES, SILUETA, 'PAPEL', 'CORTE']],
   ['identidadCorte', [VERTICES, IDENTIDAD, 'CORTE']],
 ]);
-const esDelCorte = (nombre: string): boolean => nombre.endsWith('Corte');
+/** Lo que no hace falta en todas las láminas. */
+export type Aparte = 'corte' | 'fondo';
+const haceFalta = (nombre: string, tambien: readonly Aparte[]): boolean =>
+  nombre.endsWith('Corte') ? tambien.includes('corte') : nombre !== 'fondo' || tambien.includes('fondo');
 export const NOMBRES: readonly string[] = [...RECETAS.keys()];
 
 export class Programas {
@@ -41,17 +46,17 @@ export class Programas {
     this.gl = gl;
   }
 
-  /** Si ya están todos o, sin `conCorte`, todos menos los del corte. */
-  estan(conCorte: boolean): boolean {
+  /** Si ya están los que usan todas las láminas, y los de aparte que se pidan. */
+  estan(tambien: readonly Aparte[] = []): boolean {
     const faltan = this.enMarcha === null ? this.quedan : [this.enMarcha.nombre, ...this.quedan];
-    return faltan.every((nombre) => !conCorte && esDelCorte(nombre));
+    return !faltan.some((nombre) => haceFalta(nombre, tambien));
   }
 
   /**
-   * Si el último ya está, empieza el siguiente; los del corte, solo si se piden. Se llama en cada fotograma y no espera a
+   * Si el último ya está, empieza el siguiente; los de aparte, solo si se piden. Se llama en cada fotograma y no espera a
    * nadie.
    */
-  avanzar(conCorte: boolean): void {
+  avanzar(tambien: readonly Aparte[] = []): void {
     if (this.enMarcha !== null) {
       const { programa } = this.enMarcha;
       if (!programa.listo()) return;
@@ -59,7 +64,7 @@ export class Programas {
       // La primera vez que se le pide un nombre se espera a la tarjeta: mejor ahora, que no tiene nada encargado.
       programa.u('u_vp');
     }
-    const nombre = this.quedan.find((uno) => conCorte || !esDelCorte(uno));
+    const nombre = this.quedan.find((uno) => haceFalta(uno, tambien));
     if (nombre !== undefined) this.enMarcha = { nombre, programa: this.crear(nombre) };
   }
 

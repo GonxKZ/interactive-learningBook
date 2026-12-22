@@ -95,7 +95,34 @@ function cajaBiselada(): Malla {
   return t.acabar();
 }
 
-function cilindroBiselado(lados: number): Malla {
+/**
+ * La forma sin cantos, que en una sombra no se notan. Cada vértice lleva por normal su esquina: así el canto, que es de
+ * cada sólido, no la encoge.
+ */
+function paraLaSombra(esquinas: readonly (readonly [x: number, z: number])[]): Malla {
+  const t = new Taller();
+  const anillo = (y: number): number[] => esquinas.map(([x, z]) => t.vertice(x, y, z, 0, x, y, z));
+  const [abajo, arriba] = [anillo(-1), anillo(1)];
+  const lados = esquinas.length;
+  for (let i = 0; i < lados; i += 1) {
+    const j = (i + 1) % lados;
+    t.cuadro(abajo[i] ?? 0, abajo[j] ?? 0, arriba[j] ?? 0, arriba[i] ?? 0);
+    if (i === 0 || j === 0) continue;
+    for (const tapa of [abajo, arriba]) t.triangulo(tapa[0] ?? 0, tapa[i] ?? 0, tapa[j] ?? 0);
+  }
+  return t.acabar();
+}
+
+const enRedondo = (lados: number): readonly (readonly [x: number, z: number])[] =>
+  Array.from({ length: lados }, (_, i) => [Math.cos((i / lados) * VUELTA), Math.sin((i / lados) * VUELTA)]);
+
+/** Lo que se dibuja de un cilindro: entero, o sin las partes que no se ven desde donde se usa. */
+interface Partes {
+  readonly pared: boolean;
+  readonly base: boolean;
+}
+
+function cilindroBiselado(lados: number, { pared, base }: Partes = { pared: true, base: true }): Malla {
   const t = new Taller();
   const anillo = (y: number, axial: boolean): number[] =>
     Array.from({ length: lados }, (_, i) => {
@@ -113,17 +140,17 @@ function cilindroBiselado(lados: number): Malla {
       t.cuadro(a[i] ?? 0, a[j] ?? 0, b[j] ?? 0, b[i] ?? 0);
     }
   };
-  banda(tapaAbajo, abajo);
-  banda(abajo, arriba);
+  if (base) banda(tapaAbajo, abajo);
+  if (pared) banda(abajo, arriba);
   banda(arriba, tapaArriba);
   for (let i = 1; i < lados - 1; i += 1) {
     t.triangulo(tapaArriba[0] ?? 0, tapaArriba[i] ?? 0, tapaArriba[i + 1] ?? 0);
-    t.triangulo(tapaAbajo[0] ?? 0, tapaAbajo[i] ?? 0, tapaAbajo[i + 1] ?? 0);
+    if (base) t.triangulo(tapaAbajo[0] ?? 0, tapaAbajo[i] ?? 0, tapaAbajo[i + 1] ?? 0);
   }
   return t.acabar();
 }
 
-function vasoHueco(lados: number): Malla {
+function vasoHueco(lados: number, conBase = true): Malla {
   const t = new Taller();
   const anillo = (y: number, dentro: number, nr: number, ny: number): number[] =>
     Array.from({ length: lados }, (_, i) => {
@@ -144,7 +171,7 @@ function vasoHueco(lados: number): Malla {
   const base = anillo(-1, 0, 0, -1);
   for (let i = 1; i < lados - 1; i += 1) {
     t.triangulo(fondo[0] ?? 0, fondo[i] ?? 0, fondo[i + 1] ?? 0);
-    t.triangulo(base[0] ?? 0, base[i] ?? 0, base[i + 1] ?? 0);
+    if (conBase) t.triangulo(base[0] ?? 0, base[i] ?? 0, base[i + 1] ?? 0);
   }
   return t.acabar();
 }
@@ -192,15 +219,29 @@ function tubo(tramos: number, lados: number): Malla {
 
 export const crearMallas = (): Readonly<Record<string, Malla>> => ({
   caja: cajaBiselada(),
+  cajaSombra: paraLaSombra([
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+    [1, -1],
+  ]),
   cilindro: cilindroBiselado(30),
   cilindroMedio: cilindroBiselado(14),
   cilindroLejos: cilindroBiselado(9),
+  cilindroMinimo: cilindroBiselado(5, { pared: true, base: false }),
+  cilindroSombra: paraLaSombra(enRedondo(9)),
   esfera: bola(18, 10),
   esferaMedio: bola(10, 6),
   esferaLejos: bola(6, 4),
   vaso: vasoHueco(26),
   vasoMedio: vasoHueco(14),
   vasoLejos: vasoHueco(9),
+  vasoMinimo: vasoHueco(6, false),
+  // De lo que llena un vaso entero solo se ve la superficie. Lleva los mismos lados que su vaso, para no dejar rendijas.
+  superficie: cilindroBiselado(26, { pared: false, base: false }),
+  superficieMedio: cilindroBiselado(14, { pared: false, base: false }),
+  superficieLejos: cilindroBiselado(9, { pared: false, base: false }),
+  superficieMinimo: cilindroBiselado(6, { pared: false, base: false }),
   hilo: tubo(16, 8),
   hiloLejos: tubo(8, 4),
 });

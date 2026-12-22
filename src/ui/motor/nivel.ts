@@ -86,9 +86,11 @@ export interface MallaArmada {
 interface Propio {
   vao: WebGLVertexArrayObject;
   cuantos: number;
-  /** La misma forma con menos lados, para las copias que se ven más pequeñas. */
+  /** La misma forma con menos lados, para las copias que se ven más pequeñas. A la mínima, además, le falta la base. */
   readonly medio: MallaArmada | null;
   readonly lejos: MallaArmada | null;
+  readonly minimo: MallaArmada | null;
+  readonly sombra: MallaArmada | null;
   luces: WebGLTexture | null;
   /** La última que se ha subido. `null` si no se ha subido ninguna. */
   edicion: number | null;
@@ -487,8 +489,8 @@ export class NivelVivo {
     };
   }
 
-  /** Esquinas de lo que ocupa un sólido, en unidades del montaje. */
-  esquinas(vivo: Vivo, despiece: number): V3[] {
+  /** Lo que ocupa un sólido, en unidades del montaje: una esquina y los tres lados que salen de ella. */
+  ocupa(vivo: Vivo, despiece: number): readonly [esquina: V3, ancho: V3, alto: V3, fondo: V3] {
     const n = vivo.ahora;
     const v = (i: number): number => n[i] ?? 0;
     const { solido } = vivo;
@@ -510,24 +512,46 @@ export class NivelVivo {
       [desde, hasta] = vivo.propio?.ocupa ?? NADA;
     }
     const { copias } = solido;
-    // Cada copia gira en su sitio, y la retícula no gira con ella.
     const resto = (k: 0 | 1 | 2): number =>
       copias === undefined ? 0 : (copias.cuantas[k] - 1) * copias.paso[k];
-    const q = cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
-    const una = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
-      girar([(i & 1 ? hasta : desde)[0], (i & 2 ? hasta : desde)[1], (i & 4 ? hasta : desde)[2]], q),
-    );
-    if (copias === undefined) return una.map((p) => suma(en, p));
-    const lados = ([0, 1, 2] as const).map((k) => {
-      const suyos = una.map((p) => p[k]);
-      return [
-        Math.min(...suyos) + Math.min(0, resto(k)),
-        Math.max(...suyos) + Math.max(0, resto(k)),
-      ] as const;
-    });
-    const [x = [0, 0], y = [0, 0], z = [0, 0]] = lados;
+    // Casi nada gira, y girar cuesta más que todo lo demás.
+    if (v(GIRO) !== 0 || v(GIRO + 1) !== 0 || v(GIRO + 2) !== 0) {
+      const q = cuaternion([v(GIRO), v(GIRO + 1), v(GIRO + 2)]);
+      const [a, b] = [desde, hasta];
+      if (copias === undefined) {
+        const [ancho, alto, fondo] = resta(b, a);
+        return [
+          suma(en, girar(a, q)),
+          girar([ancho, 0, 0], q),
+          girar([0, alto, 0], q),
+          girar([0, 0, fondo], q),
+        ];
+      }
+      // Cada copia gira en su sitio, y la retícula no gira con ella: lo que ocupa es la caja recta que las contiene.
+      const una = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+        girar([(i & 1 ? b : a)[0], (i & 2 ? b : a)[1], (i & 4 ? b : a)[2]], q),
+      );
+      const lado = (cual: 'min' | 'max'): V3 => {
+        const [x, y, z] = ([0, 1, 2] as const).map((k) => Math[cual](...una.map((p) => p[k])));
+        return [x ?? 0, y ?? 0, z ?? 0];
+      };
+      [desde, hasta] = [lado('min'), lado('max')];
+    }
+    const primera: V3 = [Math.min(0, resto(0)), Math.min(0, resto(1)), Math.min(0, resto(2))];
+    const [ancho, alto, fondo] = resta(hasta, desde);
+    return [
+      suma(en, suma(desde, primera)),
+      [ancho + Math.abs(resto(0)), 0, 0],
+      [0, alto + Math.abs(resto(1)), 0],
+      [0, 0, fondo + Math.abs(resto(2))],
+    ];
+  }
+
+  /** Las ocho esquinas de lo que ocupa. La primera es la de `ocupa`, y en las demás se le suma cada lado. */
+  esquinas(vivo: Vivo, despiece: number): V3[] {
+    const [esquina, ...lados] = this.ocupa(vivo, despiece);
     return [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
-      suma(en, [x[i & 1 ? 1 : 0], y[i & 2 ? 1 : 0], z[i & 4 ? 1 : 0]]),
+      lados.reduce((p, lado, k) => (i & (1 << k) ? suma(p, lado) : p), esquina),
     );
   }
 
@@ -660,6 +684,8 @@ export class NivelVivo {
     const vacio = {
       medio: null,
       lejos: null,
+      minimo: null,
+      sombra: null,
       luces: null,
       edicion: null,
       puntos: null,
@@ -683,7 +709,7 @@ export class NivelVivo {
     const malla = mallas.get(nombre);
     if (malla === undefined) throw new Error(`No hay malla para «${nombre}»`);
     const puntos = solido.forma === 'nube' ? gl.createBuffer() : null;
-    const conMenosLados = (cual: 'Medio' | 'Lejos'): MallaArmada | null => {
+    const conMenosLados = (cual: 'Medio' | 'Lejos' | 'Minimo' | 'Sombra'): MallaArmada | null => {
       const otra = mallas.get(`${solido.forma}${cual}`);
       return otra === undefined ? null : { vao: armar(gl, otra, null), cuantos: otra.cuantos };
     };
@@ -693,6 +719,8 @@ export class NivelVivo {
       cuantos: malla.cuantos,
       medio: conMenosLados('Medio'),
       lejos: conMenosLados('Lejos'),
+      minimo: conMenosLados('Minimo'),
+      sombra: conMenosLados('Sombra'),
       puntos,
       luces: solido.copias?.luces === undefined ? null : crearTextura(gl),
     };
@@ -790,10 +818,9 @@ export class NivelVivo {
     if (this.vivos.get(vivo.solido.id) === vivo) this.vivos.delete(vivo.solido.id);
     if (vivo.propio !== null) {
       this.propios.splice(this.propios.indexOf(vivo), 1);
-      const { vao, medio, lejos, luces, puntos, mallaPropia } = vivo.propio;
-      gl.deleteVertexArray(vao);
-      gl.deleteVertexArray(medio?.vao ?? null);
-      gl.deleteVertexArray(lejos?.vao ?? null);
+      const { vao, medio, lejos, minimo, sombra, luces, puntos, mallaPropia } = vivo.propio;
+      for (const suyo of [vao, medio?.vao, lejos?.vao, minimo?.vao, sombra?.vao])
+        gl.deleteVertexArray(suyo ?? null);
       gl.deleteTexture(luces);
       gl.deleteBuffer(puntos);
       if (mallaPropia !== null) {

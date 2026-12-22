@@ -1,0 +1,43 @@
+{
+  "id": "medir-la-memoria/nodos-y-zonas",
+  "titulo": "Los nodos y las zonas de esta máquina",
+  "archivos": [
+    "zonas.sh"
+  ],
+  "pasos": [
+    {
+      "id": "nodos",
+      "titulo": "Preguntar por los nodos",
+      "orden": "numactl -H",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "node distances"
+        }
+      }
+    },
+    {
+      "id": "zonas",
+      "titulo": "Sumar las páginas de cada zona",
+      "orden": "sh zonas.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "Normal"
+        }
+      }
+    },
+    {
+      "id": "huecos",
+      "titulo": "Mirar los bloques libres",
+      "orden": "cat /proc/buddyinfo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "zone +Normal"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

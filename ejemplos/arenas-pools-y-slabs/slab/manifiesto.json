@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/slab",
+  "titulo": "Una caché de conexiones ya construidas",
+  "archivos": [
+    "slab.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cien mil conexiones",
+      "orden": "gcc -std=c23 -Wall -Wextra slab.c -o slab && ./slab",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "66 construcciones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

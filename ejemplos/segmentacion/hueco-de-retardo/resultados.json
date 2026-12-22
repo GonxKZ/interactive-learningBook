@@ -1,0 +1,30 @@
+{
+  "id": "segmentacion/hueco-de-retardo",
+  "huella": "92ba180006f0810d0af6906bbd5fe73d9b2dd5a7eada5bcb76613b6e796b5ea5",
+  "huellas": {
+    "manifiesto": "33e3f44cbd26a1e442aed547d5a18e6f7456eb5eb0c4c86a321b5912d5573f58",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "4a394682a567a2f50c7109375e61b5cf7e39287907d17d38a397c2693b3f52cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:39.275Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "clang --target=mips -O1 -fomit-frame-pointer -c suma.c -o suma.o && llvm-objdump -d --no-show-raw-insn suma.o | sed -n '/^0/,$p' | sed 's/ <[a-z+0-9x]*>$//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000 <suma>:\n       0:      \tblez\t$5, 0x2c\n       4:      \tnop\n       8:      \tsll\t$1, $5, 0x2\n       c:      \taddu\t$3, $4, $1\n      10:      \taddiu\t$2, $zero, 0x0\n      14:      \tlw\t$1, 0x0($4)\n      18:      \taddiu\t$4, $4, 0x4\n      1c:      \tbne\t$4, $3, 0x14\n      20:      \taddu\t$2, $1, $2\n      24:      \tjr\t$ra\n      28:      \tnop\n      2c:      \tjr\t$ra\n      30:      \taddiu\t$2, $zero, 0x0\n\n00000034 <siguiente>:\n      34:      \tjr\t$ra\n      38:      \taddiu\t$2, $4, 0x1\n",
+      "errores": ""
+    }
+  ]
+}

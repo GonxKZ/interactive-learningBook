@@ -104,22 +104,78 @@ function sinSangria(linea: LineaColoreada, n: number): LineaColoreada {
   return resultado;
 }
 
+export interface TrozoPedido {
+  readonly ejemplo: IdEjemplo;
+  readonly nuevo: Fragmento;
+  /** El mismo trozo en el otro archivo, si se comparan dos. */
+  readonly viejo: Fragmento | null;
+  readonly resaltadas: ReadonlySet<number>;
+  readonly llamadas: readonly number[];
+}
+
+/**
+ * Encuentra lo que pide un `<Codigo>`, o lanza un error que dice qué está mal escrito. Va aparte de los
+ * colores porque también lo usa `pnpm contenido:comprobar`: así avisa de lo mismo que detiene la página.
+ */
+export function elegirTrozo(
+  { manifiesto, fuentes }: EjemploComprobado,
+  peticion: PeticionDeCodigo,
+): TrozoPedido {
+  const ejemplo = idDeEjemplo(peticion.ejemplo);
+  const { archivo, region, compara, resalta, llamadas } = peticion;
+  const recortarDe = (nombre: string): Fragmento => {
+    const fuente = fuentes.get(nombre);
+    if (fuente === undefined) {
+      throw new Error(`${ejemplo} no tiene «${nombre}». Sus archivos son: ${manifiesto.archivos.join(', ')}`);
+    }
+    return enArchivo(nombre, () => recortar(fuente, region));
+  };
+  if (compara !== undefined) {
+    if (compara === archivo) throw new Error(`«${archivo}» no se puede comparar consigo mismo`);
+    if (resalta !== undefined || llamadas !== undefined) {
+      throw new Error('compara no se combina con resalta ni con llamadas: lo que cambia ya se resalta solo');
+    }
+  }
+  const nuevo = recortarDe(archivo);
+  return {
+    ejemplo,
+    nuevo,
+    viejo: compara === undefined ? null : recortarDe(compara),
+    resaltadas:
+      resalta === undefined
+        ? new Set()
+        : enArchivo(archivo, () => lineasResaltadas(resalta, nuevo.lineas.length)),
+    llamadas: llamadas === undefined ? [] : enArchivo(archivo, () => anclarLlamadas(llamadas, nuevo)),
+  };
+}
+
+/** La lista que hay dentro de un `<Codigo>` explica sus llamadas, una por una. `null` si no hay lista. */
+export function comprobarLeyenda(
+  { ejemplo, archivo, llamadas = [] }: PeticionDeCodigo,
+  leyenda: string | null,
+): void {
+  const explicadas = leyenda?.match(/<li[\s>]/gu)?.length ?? 0;
+  if (llamadas.length !== explicadas) {
+    throw new Error(
+      `El código de ${archivo} en ${ejemplo} tiene ${llamadas.length} llamadas y su lista explica ${explicadas}`,
+    );
+  }
+}
+
 interface Version {
   readonly fragmento: Fragmento;
   readonly colores: readonly LineaColoreada[];
 }
 
-async function leerVersion(
+/** Se colorea el archivo entero: una línea suelta puede estar dentro de un comentario que empezó antes. */
+const colorearVersion = async (
   fuentes: ReadonlyMap<string, string>,
   archivo: string,
-  region: string | undefined,
-  lenguaje: Lenguaje,
-): Promise<Version> {
-  const fuente = fuentes.get(archivo) ?? '';
-  const fragmento = enArchivo(archivo, () => recortar(fuente, region));
-  // Se colorea el archivo entero: una línea suelta puede estar dentro de un comentario que empezó antes.
-  return { fragmento, colores: await colorear(fuente, lenguaje) };
-}
+  fragmento: Fragmento,
+): Promise<Version> => ({
+  fragmento,
+  colores: await colorear(fuentes.get(archivo) ?? '', lenguajeDe(archivo)),
+});
 
 function coloresDe(version: Version, linea: LineaDeFuente, sangria: number): LineaColoreada {
   return sinSangria(version.colores[linea.numero - 1] ?? [{ texto: linea.texto, clase: null }], sangria);
@@ -172,37 +228,13 @@ export async function prepararCodigo(
   evidencia: Evidencia,
   peticion: PeticionDeCodigo,
 ): Promise<CodigoPreparado> {
-  const ejemplo = idDeEjemplo(peticion.ejemplo);
-  const comprobado = await evidencia.ejemplo(ejemplo);
+  const comprobado = await evidencia.ejemplo(idDeEjemplo(peticion.ejemplo));
   const { manifiesto, resultado, fuentes } = comprobado;
   const { archivo, region, compara, callando } = peticion;
-  const comprobarArchivo = (nombre: string): void => {
-    if (!fuentes.has(nombre)) {
-      throw new Error(`${ejemplo} no tiene «${nombre}». Sus archivos son: ${manifiesto.archivos.join(', ')}`);
-    }
-  };
-  comprobarArchivo(archivo);
-  if (compara !== undefined) {
-    comprobarArchivo(compara);
-    if (compara === archivo) throw new Error(`«${archivo}» no se puede comparar consigo mismo`);
-    if (peticion.resalta !== undefined || peticion.llamadas !== undefined) {
-      throw new Error('compara no se combina con resalta ni con llamadas: lo que cambia ya se resalta solo');
-    }
-  }
-
-  const lenguaje = lenguajeDe(archivo);
-  const nueva = await leerVersion(fuentes, archivo, region, lenguaje);
+  const { ejemplo, nuevo, viejo, resaltadas, llamadas } = elegirTrozo(comprobado, peticion);
+  const nueva = await colorearVersion(fuentes, archivo, nuevo);
   const vieja =
-    compara === undefined ? null : await leerVersion(fuentes, compara, region, lenguajeDe(compara));
-  const total = nueva.fragmento.lineas.length;
-  const resaltadas =
-    peticion.resalta === undefined
-      ? new Set<number>()
-      : enArchivo(archivo, () => lineasResaltadas(peticion.resalta ?? '', total));
-  const llamadas =
-    peticion.llamadas === undefined
-      ? []
-      : enArchivo(archivo, () => anclarLlamadas(peticion.llamadas ?? [], nueva.fragmento));
+    viejo === null || compara === undefined ? null : await colorearVersion(fuentes, compara, viejo);
   const delatoras =
     callando === undefined ? new Set<number>() : lineasDelatoras(comprobado, archivo, callando);
   const sangria = Math.min(
@@ -250,7 +282,7 @@ export async function prepararCodigo(
     archivo,
     region: region ?? null,
     compara: compara ?? null,
-    lenguaje,
+    lenguaje: lenguajeDe(archivo),
     lineas,
     digitos: String(Math.max(...lineas.map(({ numero }) => numero))).length,
     columnas: Math.max(...todas.map(columnasDe)),

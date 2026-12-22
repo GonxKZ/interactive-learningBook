@@ -1,0 +1,18 @@
+[maquina] La máquina · 684 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 584 MiB; Disponible (MemAvailable): 684 MiB
+— Se cierra la copia 4
+  La copia 4 termina y quedan disponibles 4 MiB más. Su memoria única decía 4 MiB, la proporcional 29 MiB y la residente 104 MiB. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, proceso-4, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10)
+— Se cierra la copia 3
+  La copia 3 termina y quedan disponibles 4 MiB más. Su memoria única decía 4 MiB, la proporcional 37,3 MiB y la residente 104 MiB. (maquina, grupo, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, proceso-3, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10)
+— Se cierra la copia 2
+  La copia 2 termina y quedan disponibles 4 MiB más. Su memoria única decía 4 MiB, la proporcional 54 MiB y la residente 104 MiB. (maquina, grupo, pregunta-cerrar, pregunta-entre-todas, pregunta-cuantas-caben, proceso-1, proceso-2, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10)
+— Se cierra la copia 1
+  La copia 1 termina y quedan disponibles 104 MiB más. Su memoria única decía 104 MiB, la proporcional 104 MiB y la residente 104 MiB. (maquina, grupo, pregunta-cerrar, pregunta-entre-todas, pregunta-otra-mas, pregunta-cuantas-caben, proceso-1, trozo-1, trozo-2, trozo-3, trozo-4, trozo-5, trozo-6, trozo-7, trozo-8, trozo-9, trozo-10)
+
+[maquina] La máquina · 800 MiB disponibles · La memoria libre es la que no usa nadie. La disponible suma además la de los archivos ya leídos, que se puede recuperar en cuanto haga falta. · Total: 1024 MiB; Libre (MemFree): 700 MiB; Disponible (MemAvailable): 800 MiB
+  [grupo] El grupo de control · 100 MiB, sin máximo · Suma lo que gastan sus procesos, cada trozo una sola vez, y los archivos que han leído. Es lo que se compara con el máximo. · Programas (anon): 0 MiB; Archivos (file): 100 MiB
+    [archivos] Archivos leídos · 100 MiB · La caché de páginas. Se apunta al grupo que la trajo, aunque el proceso que leyó el archivo ya no exista. Es lo primero que el sistema suelta cuando falta sitio.
+[preguntas] Qué quieres saber · cuatro preguntas · Cada pregunta tiene su cifra. La de al lado contesta a otra cosa.
+  [pregunta-cerrar] ¿Cuánto recupero si cierro una? · ninguna abierta · La memoria única de la copia que vayas a cerrar, la suma de sus campos Private. Aquí, la de la última que se abrió.
+  [pregunta-entre-todas] ¿Cuánto gastan entre todas? · 0 MiB · La suma de las proporcionales, porque así cada trozo compartido se cuenta una vez. Sumar residentes lo cuenta tantas veces como copias haya.
+  [pregunta-otra-mas] ¿Cuánto costaría otra copia? · 104 MiB · Lo que será solo suyo. Si ya hay dos o más abiertas, es la memoria única de una que no haya escrito en la tabla. La primera paga además la tabla.
+  [pregunta-cuantas-caben] ¿Cuántas copias más caben? · 175 · Lo que queda hasta el máximo del grupo o hasta agotar la memoria disponible, dividido entre lo que cuesta cada copia nueva. Los archivos leídos no quitan sitio.

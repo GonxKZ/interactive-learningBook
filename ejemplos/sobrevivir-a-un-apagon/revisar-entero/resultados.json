@@ -1,0 +1,36 @@
+{
+  "id": "sobrevivir-a-un-apagon/revisar-entero",
+  "huella": "1557b26a4d26f1e349820e96a95799ce12d6ad80a1ee2bf0174f345b9b1e46e2",
+  "huellas": {
+    "manifiesto": "5be8d94d09c9954879010b9079c29529cda5e6a02761b2bd74f1a160ebba42ef",
+    "archivos": [
+      {
+        "nombre": "medir.sh",
+        "huella": "0cddb5d90836f3191c086bd9d0fc3ba7db11dbd99f0a623ede2a07822b46ec65"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:52:49.786Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "source medir.sh; for mebibytes in 32 64 128 256; do medir ext2 $mebibytes; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2 de 32 MiB con 8192 inodos: 1 error, 2094 KiB leídos\next2 de 64 MiB con 16384 inodos: 1 error, 4150 KiB leídos\next2 de 128 MiB con 32768 inodos: 1 error, 8266 KiB leídos\next2 de 256 MiB con 65536 inodos: 1 error, 16482 KiB leídos\n",
+      "errores": ""
+    },
+    {
+      "id": "inodos",
+      "orden": "source medir.sh; medir ext2 256 8192; medir ext4 256",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ext2 de 256 MiB con 8192 inodos: 1 error, 2146 KiB leídos\next4 de 256 MiB con 65536 inodos: 1 error, 342 KiB leídos\n",
+      "errores": ""
+    }
+  ]
+}

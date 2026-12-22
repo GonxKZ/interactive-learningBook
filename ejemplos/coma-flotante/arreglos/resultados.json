@@ -1,0 +1,29 @@
+{
+  "id": "coma-flotante/arreglos",
+  "huella": "c590da23a0f510e8b6d06ead41a2767f0095b9721465fe57326658f8b82ceb9c",
+  "huellas": {
+    "manifiesto": "4d35aa284663238c70fec0cb3773493f1a41a5cd45090d04a946297b95ac714a",
+    "archivos": [
+      {
+        "nombre": "arreglos.c",
+        "huella": "3b1be85184034a38818032230a6ac5872f335039a9a8e90ecad31ae00268e657"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:07:53.226Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arreglos.c -o arreglos && ./arreglos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "celda y resto: 10005 m y 0.000126 m\ndouble: 10005.000000005 m\ncoma fija: 10005.078125 m, avanzando 26 pasos cada vez\n",
+      "errores": ""
+    }
+  ]
+}

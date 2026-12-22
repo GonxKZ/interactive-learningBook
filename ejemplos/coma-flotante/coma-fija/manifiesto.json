@@ -1,0 +1,21 @@
+{
+  "id": "coma-flotante/coma-fija",
+  "titulo": "Un entero de 32 bits que cuenta pasos de 1/65536",
+  "archivos": [
+    "fija.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 fija.c -o fija && ./fija",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0,00001 son 0 pasos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

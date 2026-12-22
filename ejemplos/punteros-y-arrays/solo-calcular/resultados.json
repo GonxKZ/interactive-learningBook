@@ -1,0 +1,53 @@
+{
+  "id": "punteros-y-arrays/solo-calcular",
+  "huella": "98b9dc6d83a0798b793d439fad3d3d01728fcdbd783430ba45745883f891ee7c",
+  "huellas": {
+    "manifiesto": "144f796a17746d1d56094b499c90ab8905d5bdee5a4d8382932b3aa2af809657",
+    "archivos": [
+      {
+        "nombre": "da-la-vuelta.c",
+        "huella": "4ae0aba3bb51bce047e1028013a5add8a1c6cc328c42897586d4e809d28f18cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:52:54.225Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "clang -std=c23 -O0 da-la-vuelta.c -o da-la-vuelta 2> avisos.txt; ./da-la-vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "da la vuelta: 1\ncabe: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "clang -std=c23 -O2 da-la-vuelta.c -o da-la-vuelta 2> avisos.txt; ./da-la-vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "da la vuelta: 0\ncabe: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "cat avisos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "da-la-vuelta.c:8:16: warning: pointer comparison always evaluates to false [-Wtautological-compare]\n    8 |   return p + n < p;\n      |                ^\n1 warning generated.\n",
+      "errores": ""
+    },
+    {
+      "id": "detectar",
+      "orden": "clang -std=c23 -g -fsanitize=undefined -Wno-tautological-compare da-la-vuelta.c -o da-la-vuelta && ./da-la-vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "da la vuelta: 1\ncabe: 0\n",
+      "errores": "da-la-vuelta.c:8:12: runtime error: addition of unsigned offset to ‹A› overflowed to ‹A-0x65›\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior da-la-vuelta.c:8:12 \n"
+    }
+  ]
+}

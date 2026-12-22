@@ -1,0 +1,14 @@
+{
+  "id": "programa-almacenado/permisos",
+  "titulo": "Qué se puede hacer con cada trozo de memoria de un programa",
+  "archivos": ["permisos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Le pregunta a Linux por tres direcciones",
+      "orden": "gcc -std=c23 -Wall -Wextra permisos.c -o permisos && ./permisos",
+      "espera": { "clase": "exito", "salida": { "contiene": "doble    r-xp\ncuenta   rw-p\nlocal    rw-p" } }
+    }
+  ],
+  "determinista": true
+}

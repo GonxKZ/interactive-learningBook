@@ -1,0 +1,19 @@
+{
+  "id": "llamadas-y-pila/estructuras",
+  "titulo": "Pasar y devolver una struct de 16 y de 24 bytes",
+  "archivos": ["estructuras.c"],
+  "pasos": [
+    {
+      "id": "ensamblador",
+      "titulo": "Las tres funciones",
+      "orden": "gcc -std=c23 -O1 -fcf-protection=none -c estructuras.c -o estructuras.o && llvm-objdump -d --no-show-raw-insn estructuras.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movq\t%rsi, (%rdi)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

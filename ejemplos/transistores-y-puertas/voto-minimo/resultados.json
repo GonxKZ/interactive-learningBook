@@ -1,0 +1,29 @@
+{
+  "id": "transistores-y-puertas/voto-minimo",
+  "huella": "a9d24b88b3e7a565003c3242082aba60403530b6eaac2d9affb9e4b8d7438615",
+  "huellas": {
+    "manifiesto": "6cb2f42722d0a2fdde7140d58d5eb4976746a625e4c49bcb3ef0837cc7f98716",
+    "archivos": [
+      {
+        "nombre": "minimo.c",
+        "huella": "1d18f00bb12451aab2219b09051c74e57a5ae79ab575f723f9e95d4a5c1ccfe4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:25:28.851Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra minimo.c -o minimo && ./minimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 1 NAND:        6 circuitos,   0 cuentan bien el voto\ncon 2 NAND:       60 circuitos,   0 cuentan bien el voto\ncon 3 NAND:      900 circuitos,   0 cuentan bien el voto\ncon 4 NAND:    18900 circuitos,   0 cuentan bien el voto\ncon 5 NAND:   529200 circuitos,   0 cuentan bien el voto\ncon 6 NAND: 19051200 circuitos, 318 cuentan bien el voto\n",
+      "errores": ""
+    }
+  ]
+}

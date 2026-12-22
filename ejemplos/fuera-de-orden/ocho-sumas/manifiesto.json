@@ -1,0 +1,22 @@
+{
+  "id": "fuera-de-orden/ocho-sumas",
+  "titulo": "Las mismas ocho sumas repartidas en una, dos, cuatro y ocho cadenas",
+  "archivos": [
+    "sumas.s",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ensamblar, compilar y medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 medir.c sumas.s -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^una cadena .* 1\\.00 sumas por ciclo\\ndos cadenas .* (1\\.9\\d|2\\.0\\d) sumas por ciclo\\ncuatro cadenas .* 3\\.[4-6]\\d sumas por ciclo\\nocho cadenas .* 3\\.[4-6]\\d sumas por ciclo\\nocho cadenas, 48 sumas .* 3\\.[89]\\d sumas por ciclo$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

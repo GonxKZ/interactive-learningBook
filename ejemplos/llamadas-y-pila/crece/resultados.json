@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-y-pila/crece",
+  "huella": "9f8d1be76f6b0c9bceb6a9ed71fe3afd8c1ccedc46d22fda41680c187cd7f5fe",
+  "huellas": {
+    "manifiesto": "7e77d938b6382ced128d9728a92a91ca44fb0ecb504e752b63125fad02cd6db1",
+    "archivos": [
+      {
+        "nombre": "crece.c",
+        "huella": "ce528f479eefab4345e7c04a95ef4ffee2cfd5aaf5ec2c7eee53291114687bd4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:06:33.115Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 crece.c -o crece && ./crece",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nivel 1: 0 bytes\nnivel 2: -32 bytes\nnivel 3: -64 bytes\nnivel 4: -96 bytes\nde vuelta en el nivel 4\nde vuelta en el nivel 3\nde vuelta en el nivel 2\nde vuelta en el nivel 1\n",
+      "errores": ""
+    }
+  ]
+}

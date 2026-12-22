@@ -1,0 +1,21 @@
+{
+  "id": "arenas-pools-y-slabs/pool",
+  "titulo": "Un pool de cuatro casillas",
+  "archivos": [
+    "pool.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pedir, liberar y volver a pedir",
+      "orden": "gcc -std=c23 -Wall -Wextra pool.c -o pool && ./pool",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d cae en la casilla 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

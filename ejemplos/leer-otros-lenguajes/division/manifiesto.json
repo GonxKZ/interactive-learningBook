@@ -1,0 +1,20 @@
+{
+  "id": "leer-otros-lenguajes/division",
+  "titulo": "Una división entre enteros que se guarda en un double",
+  "archivos": ["enteros.cpp", "negativas.cpp"],
+  "pasos": [
+    {
+      "id": "enteros",
+      "titulo": "18 entre 4, con todos los avisos pedidos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -Wsign-conversion enteros.cpp -o enteros && ./enteros",
+      "espera": {"clase": "exito", "salida": {"contiene": "media 4\n"}}
+    },
+    {
+      "id": "negativas",
+      "titulo": "-18 entre el tamaño de un vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra negativas.cpp -o negativas && ./negativas",
+      "espera": {"clase": "exito", "salida": {"contiene": "media 4611686018427387904"}}
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,582 @@
+Este programa rellena un array de 67 108 864 enteros, que son 256 MiB, y mide cuánto tarda en sumarlos.
+
+<Codigo ejemplo="tlb/la-cuenta" archivo="suma.c" resalta="18" />
+
+`clock_gettime` da la hora con precisión de nanosegundos, y `segundos` la convierte en un número con decimales. Lo que se cronometra es la línea 18.
+
+En <C id="traducir-direcciones">Traducir una dirección a mano</C> hiciste la cuenta de lo que cuesta llegar a un dato. Antes de leer `v[i]` hay que leer cuatro entradas de las <T id="tabla-de-paginas">tablas de páginas</T>, y en fila, porque cada una dice dónde está la siguiente. Pongamos el mejor de los casos, que las cuatro estén siempre en la L1 y que cada lectura tarde 1 ns. Con 67 108 864 enteros, solo la traducción se llevaría más de un cuarto de segundo.
+
+<Predice
+  id="cuanto-tarda-la-suma"
+  pregunta="A ese cuarto de segundo hay que añadirle leer los enteros y sumarlos. ¿Cuánto mide el programa?"
+  ejemplo="tlb/la-cuenta"
+  paso="ejecutar"
+>
+  <Opcion salida="0.300 segundos">Unas tres décimas de segundo</Opcion>
+  <Opcion salida="8.000 segundos">Varios segundos, porque 256 MiB no caben en ninguna caché</Opcion>
+  <Opcion salida="0.014 segundos">Menos de dos centésimas de segundo</Opcion>
+  <Respuesta>
+
+La suma entera tarda casi veinte veces menos que lo que acabamos de calcular solo para traducir.
+
+<Salida ejemplo="tlb/la-cuenta" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Cada entero sale a una fracción de nanosegundo, menos de un <T id="ciclo-de-reloj">ciclo de reloj</T>, porque el procesador los trae y los suma de varios en varios. En ese tiempo no cabe ni una de las cuatro lecturas. Alguien se las está ahorrando.
+
+Mira las direcciones que salen de ese bucle. Un entero ocupa 4 bytes y una <T id="pagina">página</T>, 4096, así que en cada página caben 1024 enteros. Los 1024 comparten el número de página y solo se diferencian en el desplazamiento, que no se traduce. Las cuatro lecturas que harían falta para `v[1]` pasan por las mismas entradas que las de `v[0]` y acaban en el mismo <T id="marco-de-pagina">marco</T>. Quien guarde el resultado de la primera no tiene que volver a hacerlas.
+
+La idea tiene dueño. John Couleur la pensó en 1964, cuando trabajaba en General Electric, y en la patente, que es de 1968, está también la firma de Edward Glaser <F id="03-libro-2023-ostep-19-vm-tlbs" en="referencias, p. 14" />. Hoy la lleva casi cualquier procesador con <T id="mmu">MMU</T>.
+
+## Guardar la traducción en vez de repetirla
+
+<Desarrolla tema="que-guarda-la-tlb" />
+
+La <Define id="tlb">TLB</Define> es una caché de traducciones. Cada <T id="nucleo-de-procesador">núcleo</T> tiene la suya, y es lo primero que mira la MMU cuando le llega una dirección. Si ya conoces las cachés de datos de <C id="cache">El muro de memoria</C>, conoces casi todo su funcionamiento. Hay una etiqueta con la que comparar, hay aciertos y fallos, y hay que echar a alguien cuando se llena. Cambia lo que contiene. Una línea de la L1 guarda 64 bytes de datos, y una entrada de la TLB guarda el resultado de haber recorrido las tablas una vez, la cuenta ya hecha y sin los pasos intermedios <F id="drepper-2007-memory" en="§4.3" />.
+
+<Comparativa titulo="Lo que hay en una entrada de la TLB">
+
+| Campo | De dónde sale | Para qué se usa |
+|---|---|---|
+| Número de página | De la dirección virtual | Es la etiqueta. Dice si esta entrada es la que se busca |
+| Identificador del espacio | Del registro que dice dónde están las tablas | Distingue la página 7 de un proceso de la página 7 de otro |
+| Número de marco | De la entrada del último nivel | Se junta con el desplazamiento y da la dirección física |
+| Permisos | De los cuatro niveles a la vez | Dice si se puede leer, escribir o ejecutar sin volver a mirar las tablas |
+| Página global | De la entrada del último nivel | Dice que vale para todos los procesos |
+
+</Comparativa>
+
+El segundo campo y el último tienen su apartado más abajo. El de los permisos lleva ya la conclusión sacada. En x86-64 se puede escribir en una página si lo permiten las entradas de todos los niveles por los que se pasa, y la TLB guarda el resultado de juntarlas <F id="intel-2026-sdm-vol3a" en="§5.10.2.2" />. Comprobar el permiso tampoco obliga a volver a la tabla.
+
+<Lamina id="lam-tlb-junto-a-la-mmu" />
+
+Repasa lo que no hay. No está el dato. Tampoco hay entradas que digan «esa página no existe», al menos en los procesadores de Intel, que solo guardan traducciones de páginas presentes <F id="intel-2026-sdm-vol3a" en="§5.10.2.3" />. En RISC-V la norma deja guardar también las que no valen <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. Al hablar de invalidar verás a qué obliga eso.
+
+TLB son las siglas de *translation lookaside buffer*. Si *lookaside buffer* no te suena a nada es porque ya casi nadie lo usa. En el Atlas llamaban así a una caché <F id="03-libro-2023-ostep-19-vm-tlbs" en="referencias, p. 14" />, de modo que el nombre entero dice «caché de traducciones».
+
+La TLB acierta casi siempre por el mismo motivo que una caché, la <T id="localidad">localidad</T>. Un programa vuelve enseguida a la memoria que acaba de usar y a la de al lado. Aquí, además, «al lado» llega más lejos, porque una línea reúne 64 bytes y una entrada de la TLB cubre 4096.
+
+## Un acceso que falla y otro que acierta
+
+<Desarrolla tema="acierto-y-fallo" />
+
+Sigue las dos primeras lecturas del bucle, la de `v[0]` y la de `v[1]`. Los números de página y de marco son inventados. Toca cualquier flecha para saber qué lleva y por qué.
+
+<Secuencia id="sec-acierto-y-fallo-de-tlb" />
+
+La primera ha costado cinco lecturas de memoria, cuatro de las tablas y una del dato. A eso se le llama *fallo de TLB*. La segunda es un acierto y ha costado una. Todas las que quedan en esa página, otras 1022, van a ser como la segunda. La media es
+
+$$
+\frac{5 + 1023 \cdot 1}{1024} \approx 1{,}004
+$$
+
+lecturas por entero, y esa es la respuesta a la pregunta con la que empezaste. El array ocupa unas 65 536 páginas, así que para los sesenta y siete millones de enteros las tablas se recorren unas 65 536 veces.
+
+En x86-64 y en AArch64 todo esto lo hace un circuito. El programa no lo ve, y el <T id="nucleo-del-sistema-operativo">núcleo del sistema operativo</T> tampoco. Desde fuera, un fallo de TLB se nota solo en el tiempo.
+
+<Instrumento id="ins-tlb-y-recorrido" escena="seguido" />
+
+El instrumento lleva la cuenta por ti. Déjalo correr con los enteros uno detrás de otro y después cambia el paso para que lea uno de cada 1024. El bucle hace muchas menos lecturas y cada una estrena página, así que la media sube a cinco. Un recorrido así sale en cuanto se lee el mismo campo de muchas filas anchas.
+
+## Cuántas caben se puede medir desde fuera
+
+<Desarrolla tema="medir-el-tamano-de-la-tlb" />
+
+El fabricante publica cuántas entradas tiene cada TLB, pero se puede averiguar con un cronómetro. Hace falta un programa que use muy pocos datos repartidos por muchas páginas, para que las cachés de datos no se quejen y la TLB sí. Este toca una línea de 64 bytes en cada página y va saltando de una a otra en un orden revuelto, siempre el mismo, hasta volver a la primera.
+
+<Codigo ejemplo="tlb/cuantas-paginas" archivo="salta.c" region="circuito" />
+
+Es una <T id="persecucion-de-punteros">persecución de punteros</T> como la que usaste en <C id="jerarquia-de-caches">Cachés de verdad</C>. En cada línea está escrita la dirección de la línea siguiente. Un `void **` es la dirección de un sitio donde hay guardada otra dirección, así que `p = *p` lee la dirección que hay en `p` y se la queda. El procesador no sabe adónde ir hasta que llega la respuesta, y no puede adelantar el salto siguiente. La cuenta `region + otra * 4096L + linea[otra] * 64` da el principio de la página `otra` y avanza hasta una de sus 64 líneas. El `__asm__` del final no contiene ninguna instrucción. Le dice al compilador que alguien va a usar `p`, porque si no borraría el bucle entero. De las cuarenta tandas que se cronometran se guarda la más rápida, para que no cuenten los ratos en que el sistema le quita el núcleo al programa.
+
+Con 48 páginas, cada salto tarda 1,0 ns, lo que tarda una lectura de la L1. Con 80 páginas, el programa usa 80 líneas, que son 5 KiB, y en la L1 caben 32.
+
+<Predice
+  id="ochenta-paginas"
+  pregunta="¿Cuánto tarda cada salto con 80 páginas?"
+  ejemplo="tlb/cuantas-paginas"
+  paso="ejecutar"
+>
+  <Opcion salida="80    320 KiB     1.0 ns">1,0 ns, igual que antes, porque los datos siguen cabiendo en la L1</Opcion>
+  <Opcion salida="80    320 KiB     2.9 ns">2,9 ns, casi el triple</Opcion>
+  <Opcion salida="80    320 KiB   100.0 ns">Unos 100 ns, porque ya hay que ir a la RAM</Opcion>
+  <Respuesta>
+
+Casi el triple, con los datos en la L1 y sin haber cambiado ni una instrucción.
+
+<Salida ejemplo="tlb/cuantas-paginas" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Lee la columna de 4 KiB de arriba abajo. Hasta 64 páginas casi no se mueve. Con 72 empieza a subir y con 80 ya ha dado el salto. Lo que ha dejado de caber son las traducciones. AMD dice en su guía de optimización que la TLB de datos de primer nivel de Zen 4 tiene 72 entradas <F id="amd-2023-sog-zen4-57647" en="§2.7.1" />, y el cronómetro lo ve desde fuera.
+
+La misma guía cuenta que esas 72 entradas son *totalmente asociativas*. Cualquier página puede estar en cualquiera de ellas, y se compara con las 72 a la vez. Hace falta un comparador por entrada, y la respuesta tiene que estar a tiempo para dar por bueno lo que sale de la L1 unos ciclos después. Por eso son tan pocas.
+
+La columna de la derecha es la misma prueba con la memoria pedida de otra manera.
+
+<Codigo ejemplo="tlb/cuantas-paginas" archivo="salta.c" region="pedir" />
+
+`madvise` le da un consejo al núcleo del sistema operativo sobre una región de la memoria. El de la segunda región, `MADV_HUGEPAGE`, es que use páginas de 2 MiB, 512 veces mayores que las normales. El programa da los mismos saltos por las mismas líneas y con 80 no nota nada, porque las 80 caen dentro de una sola página de 2 MiB y les basta una traducción. Así que la columna de la derecha dice lo que cuestan los datos, y la resta de las dos, lo que cuesta traducir. Con 80 páginas son 1,9 ns, y con 6144, casi 9.
+
+De dónde salen esas páginas y qué se paga por ellas se cuenta en <C id="paginas-enormes">Páginas enormes</C>.
+
+<Nota titulo="Dos trampas en las que cae esta medida">
+
+La primera versión del programa usaba en la página `i` la línea `i % 64`. Con páginas de 4 KiB los resultados parecían buenos, y con las de 2 MiB salían 17 ns donde ahora salen 4. Eran <T id="fallo-de-conflicto">fallos de conflicto</T> en la L2, porque las líneas caían a distancias fijas y se peleaban por los mismos conjuntos. Elegir la línea al azar lo arregla.
+
+La otra es de Zen 4. Si cuatro páginas de 4 KiB van seguidas y alineadas, y sus marcos también, el procesador puede guardarlas en una sola entrada <F id="amd-2023-sog-zen4-57647" en="§2.7.1" />, y entonces la TLB parece mayor. El programa estrena las páginas en orden revuelto para que los marcos no salgan seguidos.
+
+</Nota>
+
+## Cuánta memoria cubren
+
+<Desarrolla tema="alcance" />
+
+Saber que hay 72 entradas no dice si a tu programa le van a bastar. Para eso hay que multiplicar por lo que cubre cada una. El resultado es el <Define id="alcance-de-la-tlb">alcance de la TLB</Define>, la memoria que se puede usar sin que falte ninguna traducción.
+
+<Ecuacion id="ec-alcance-de-la-tlb" />
+
+Con 72 entradas y páginas de 4 KiB son 288 KiB, y en la tabla de antes el salto está entre los 288 y los 320. Más abajo hay otra cuesta, que empieza hacia los 12 288 KiB. Zen 4 tiene una segunda TLB de datos, mayor y más lenta, con 3072 entradas <F id="amd-2023-sog-zen4-57647" en="§2.7.2" />, y 3072 × 4 KiB son 12 288 KiB, o sea, 12 MiB.
+
+Doce megabytes suenan a mucho para un programa pequeño. Este tiene una línea.
+
+<Codigo ejemplo="tlb/memoria-de-un-compilador" archivo="hola.c" />
+
+Lo que nos interesa es el programa que lo compila. `/usr/bin/time` ejecuta una orden y después dice, entre otras cosas, cuánta memoria ha llegado a ocupar.
+
+<Salida ejemplo="tlb/memoria-de-un-compilador" paso="ejecutar" />
+
+Son casi 24 MiB para compilar un `hola`, el doble de lo que cubren las dos TLB. GCC no los usa todos a la vez ni todo el rato, y por eso no va mal. Pero ya puedes ver el problema. La memoria de un ordenador corriente se mide en decenas de gigabytes, y sus traducciones a mano, en unos pocos megabytes.
+
+Hay otro número que comparar. <Epi c="observacion">La caché L3 de esta máquina mide 16 MiB</Epi>, más que el alcance. Un dato puede estar en la L3, a unos nanosegundos, y no tener su traducción en ninguna TLB. Hay que ir a leer las tablas para llegar a algo que ya estaba cerca.
+
+<Laboratorio id="lab03" escena="traduccion/la-chuleta" />
+
+## Cuatro TLB y otra caché para las tablas
+
+<Desarrolla tema="varias-tlb" />
+
+En un mismo ciclo, el procesador puede estar trayendo la instrucción siguiente y leyendo dos o tres datos, y cada una de esas direcciones hay que traducirla. Una sola TLB tendría que contestar a todos a la vez, y además las instrucciones y los datos se echarían unos a otros. Por eso hay una para cada cosa. Y como una TLB que conteste a tiempo tiene que ser pequeña, detrás de cada una hay otra más grande y más lenta, igual que detrás de la L1 está la L2. Estas son las de un núcleo de Zen 4 <F id="amd-2023-sog-zen4-57647" en="§2.7.1 y §2.7.2" />:
+
+<Comparativa titulo="Las cuatro TLB de un núcleo de Zen 4">
+
+| | Entradas | Vías | Alcance con 4 KiB |
+|---|---|---|---|
+| Instrucciones, primer nivel | 64 | todas | 256 KiB |
+| Datos, primer nivel | 72 | todas | 288 KiB |
+| Instrucciones, segundo nivel | 512 | 8 | 2 MiB |
+| Datos, segundo nivel | 3072 | 24 | 12 MiB |
+
+</Comparativa>
+
+Si le preguntas a Linux, contesta con un número que no está en la tabla.
+
+<Salida ejemplo="tlb/esta-maquina" paso="ejecutar" />
+
+Sale de sumar las dos de segundo nivel, 3072 y 512. Quien calcule el alcance de los datos con ese 3584 se pasará en dos megabytes. (Las otras tres líneas las usaremos después.)
+
+Queda el caso en el que la traducción no está en ninguna de las dos. Hay que recorrer las tablas, y según lo que hemos contado son cuatro lecturas en fila. Vuelve a la medida. Con 4096 páginas, cada salto tarda unos 6 ns más con páginas pequeñas que con grandes, muy poco para cuatro lecturas en fila. Es que casi nunca se hacen las cuatro.
+
+El motivo es otra caché, que guarda los niveles de en medio. Dos páginas vecinas comparten casi todo el camino. Las 512 páginas que caen en los mismos 2 MiB pasan por las mismas entradas en las tres primeras tablas y solo se separan en la última. Los procesadores de Intel y de AMD guardan esas entradas aparte, cada uno a su manera <F id="03-paper-2010-barr-pwc-2010" en="introducción" />. En Zen 4 están en la propia TLB de segundo nivel y en una caché de 64 entradas, y si la entrada de la tercera tabla está allí, el circuito se salta tres lecturas y hace una <F id="amd-2023-sog-zen4-57647" en="§2.7.3" />.
+
+Y esa última lectura suele tener suerte. Una entrada ocupa 8 bytes, así que en una línea de caché vienen ocho, las de ocho páginas seguidas. Las tablas son memoria corriente y pasan por la L1, la L2 y la L3 como cualquier dato, y le quitan sitio a los tuyos.
+
+## Tres fallos con nombres parecidos
+
+<Desarrolla tema="tres-fallos-distintos" />
+
+Ya han salido el fallo de caché y el de TLB, y en el capítulo siguiente se cuenta el de página. Los nombres se confunden porque los tres dicen «esto no lo tengo», pero lo que falta es distinto, lo arregla alguien distinto y cuesta muy distinto.
+
+<Comparativa titulo="Qué falta, quién lo trae y cuánto se tarda aquí">
+
+| | Qué falta | Quién lo resuelve | Cuánto añade en esta máquina |
+|---|---|---|---|
+| Fallo de TLB, y está en la de segundo nivel | La traducción, cerca | El procesador | Unos 2 ns |
+| Fallo de TLB en las dos | La traducción, que está en las tablas | El procesador recorre las tablas. En MIPS, el sistema operativo | Unos 6 ns |
+| Fallo de caché hasta la RAM | El dato, que está en la memoria | El procesador | Unos 100 ns |
+| <T id="fallo-de-pagina" adelanto="la excepción del procesador que salta cuando la tabla no tiene traducción para una dirección o no permite ese acceso">Fallo de página</T> | La traducción, que no está ni en las tablas | El sistema operativo, tras una excepción del procesador | Unos 2400 ns, y muchos más si hay que leer el disco |
+
+</Comparativa>
+
+Las cifras salen del programa de los saltos, restando filas y columnas. La última es de su última línea, lo que tarda en estrenar cada página. La máquina estaba ocupada con otros programas que también usaban la L3, y por eso el viaje a la RAM sale algo largo. Interesan las proporciones. Entre el primero y el último hay tres ceros.
+
+Los dos primeros y el tercero no dependen uno del otro. El programa de los saltos, con 4096 páginas, falla en la TLB y encuentra el dato en la caché. Un programa que da vueltas por 200 MiB con páginas de 2 MiB hace lo contrario, tiene todas las traducciones a mano y va a la RAM por cada dato. También pueden coincidir los dos, y entonces se suman.
+
+El fallo de página es otra cosa. En x86, para que falte la página en la tabla hay que haberla buscado, o sea, haber fallado antes en la TLB. Pero también hay fallos de página por un permiso, y esos saltan aunque la traducción esté en la TLB. Es lo que ocurre al escribir en una página de solo lectura que acabas de leer.
+
+## Quién la rellena y a quién echa
+
+<Desarrolla tema="quien-rellena-la-tlb" />
+
+En x86-64 y en AArch64, cuando falta una traducción, un circuito lee las tablas y la apunta. Para que eso funcione, el circuito tiene que saber cómo están hechas las tablas. Su formato lo decide el fabricante y el sistema operativo lo cumple.
+
+Ese acuerdo ata las manos a los dos. Linux no puede cambiar la forma de sus tablas en x86-64, aunque se le ocurra otra mejor, porque el circuito solo sabe leer las del manual. En un MIPS sí podría. El procesador no lee tablas de ninguna clase. Cuando le falta una traducción avisa al sistema operativo, y es un trozo del núcleo el que la busca, donde la tenga guardada, y la escribe en la TLB <F id="03-libro-2023-ostep-19-vm-tlbs" en="§19.3 y §19.7" />.
+
+Esa libertad se paga en cada fallo, y la medida de los saltos sirve para comparar. Aquí, con 4096 páginas, un fallo de la segunda TLB añade unos 6 ns. Una excepción obliga al procesador a dejar lo que estaba haciendo, pasar al núcleo, ejecutar unas cuantas instrucciones y volver. Además, ese trozo del núcleo es un programa y también está en la memoria. Su propia traducción no puede faltar nunca, porque no habría nadie que la fuera a buscar, así que hay que dejarla fija o no necesitarla.
+
+Con cualquiera de los dos repartos, cuando la TLB está llena, para apuntar una traducción hay que borrar otra. La elección parece fácil. Se echa la que lleve más tiempo sin usarse, que es lo que hacen muchas cachés. Vamos a probarlo con una TLB simulada de 72 entradas y un programa que da vueltas a sus páginas siempre en el mismo orden.
+
+<Codigo ejemplo="tlb/una-pagina-de-mas" archivo="turnos.c" region="simular" />
+
+En `pagina[h]` está qué página ocupa el hueco `h`, y en `usada[h]`, cuándo se usó por última vez. El bucle de dentro busca la página y, de paso, el hueco más antiguo. Si la página no estaba, `al_azar ? rand() % HUECOS : vieja` elige a quién echar, un hueco cualquiera si `al_azar` vale 1 y el más antiguo si vale 0.
+
+Con 72 páginas, todas caben y se acierta el 99,9 % de las veces. Falla solo la primera vuelta.
+
+<Predice
+  id="una-pagina-de-mas"
+  pregunta="Añadimos una página, la 73, y se echa siempre a la que lleva más tiempo sin usarse. ¿Cuántos aciertos quedan?"
+  ejemplo="tlb/una-pagina-de-mas"
+  paso="ejecutar"
+>
+  <Opcion salida="73          98.6 %">Un 98,6 %, porque sobra una página de 73</Opcion>
+  <Opcion salida="73          50.0 %">Cerca de la mitad</Opcion>
+  <Opcion salida="73           0.0 %">Ninguno</Opcion>
+  <Respuesta>
+
+Ninguno, en mil vueltas. Y si se echa una al azar, casi todos.
+
+<Salida ejemplo="tlb/una-pagina-de-mas" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Haz los primeros pasos a mano y se ve enseguida. Llega la página 72 (la número 73, contando desde el 0), no hay hueco y se echa la que lleva más tiempo sin usarse, que es la 0. Pero después de la 72 viene otra vez la 0. Para meterla se echa la 1, que es la que se va a pedir a continuación. Cada vez se echa la que hace falta en el paso siguiente.
+
+La política es buena cuando lo usado hace poco se va a usar pronto, y dar vueltas en orden es lo contrario. Elegir al azar no sabe nada del programa y tampoco se puede equivocar siempre <F id="03-libro-2023-ostep-19-vm-tlbs" en="§19.6" />.
+
+La máquina de verdad también se puede interrogar. Mira otra vez la fila de 80 páginas de la medida. Tarda lo mismo que la de 128, así que con ocho páginas de más ya no acierta casi ninguna. Echando al azar habría acertado cuatro de cada cinco. <Epi c="observacion">En este recorrido, la TLB de primer nivel de Zen 4 se comporta como si echara a la más antigua</Epi>. La guía de AMD dice solo que la TLB guarda las traducciones usadas más recientemente <F id="amd-2023-sog-zen4-57647" en="§2.7" />. Es lo corriente en las TLB pequeñas totalmente asociativas <F id="drepper-2007-memory" en="§4.3" />.
+
+<Laboratorio id="lab03" escena="traduccion/una-pagina-de-mas" />
+
+## Por filas o por columnas, otra vez
+
+<Desarrolla tema="orden-de-recorrido" />
+
+En <C id="cache">El muro de memoria</C> recorriste una matriz por filas y por columnas, y por columnas era más lento. En C, las filas de `int a[FILAS][COLUMNAS]` están una detrás de otra en la memoria, así que `a[i][j + 1]` es el entero de al lado de `a[i][j]`, y `a[i + 1][j]` está una fila entera más allá. Entonces echamos la culpa a las líneas de caché. Ahora hay un segundo sospechoso.
+
+<Codigo ejemplo="tlb/filas-y-columnas" archivo="matriz.c" region="recorridos" />
+
+La matriz tiene 2048 filas de 4112 enteros. Cada fila mide 16 448 bytes, cuatro páginas y un poco. Al bajar por una columna, cada paso cae en otra página, y para ver un entero de cada fila hay que pasar por 2048 páginas distintas antes de volver a la primera.
+
+También cada paso cae en otra línea de caché. Pero son 2048 líneas, 128 KiB, y <Epi c="observacion">la L2 de este núcleo mide 1 MiB</Epi>. Cuando se empieza la columna siguiente, sus enteros están en las mismas líneas, y esas líneas siguen allí. Con las páginas pasa algo parecido. Las 2048 no caben en las 72 entradas del primer nivel y sí en las 3072 del segundo.
+
+El programa mide los dos recorridos con páginas de 4 KiB y con páginas de 2 MiB. Con las grandes, la matriz entera ocupa diecisiete y la TLB deja de ser un problema. Por filas salen 0,17 ns por entero en los dos casos.
+
+<Predice
+  id="culpa-de-las-columnas"
+  pregunta="Por columnas con páginas de 4 KiB salen 0,71 ns. ¿Cuánto sale por columnas con páginas de 2 MiB?"
+  ejemplo="tlb/filas-y-columnas"
+  paso="ejecutar"
+>
+  <Opcion salida="páginas de 2 MiB    0.17 ns       0.65 ns">Unos 0,65 ns, porque la culpa es casi toda de las líneas de caché</Opcion>
+  <Opcion salida="páginas de 2 MiB    0.17 ns       0.45 ns">Unos 0,45 ns, mitad y mitad</Opcion>
+  <Opcion salida="páginas de 2 MiB    0.17 ns       0.24 ns">Unos 0,24 ns, porque la culpa es casi toda de la TLB</Opcion>
+  <Respuesta>
+
+En esta matriz, casi nueve décimas partes de lo que cuesta de más ir por columnas es traducir.
+
+<Salida ejemplo="tlb/filas-y-columnas" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Por filas se cambia de página una vez cada 1024 enteros y por columnas en cada uno. Son mil veces más viajes a la TLB de segundo nivel, y aunque cada uno cueste un par de nanosegundos y el procesador haga varios a la vez, se notan. El reparto depende del tamaño. Con una matriz mucho más alta, las líneas dejarían de caber en la L2 y la caché volvería a tener su parte.
+
+<Instrumento id="ins-tlb-y-recorrido" escena="filas-y-columnas" />
+
+<Nota titulo="Por qué 4112 columnas y no 4096">
+
+Con 4096, cada fila mediría 16 KiB justos y el mismo entero de todas las filas caería en unos pocos conjuntos de la caché. Los fallos de conflicto taparían lo que queremos ver. Con 16 columnas más, las filas se desplazan una línea cada vez y se reparten.
+
+</Nota>
+
+## La misma página en dos procesos
+
+<Desarrolla tema="al-cambiar-de-proceso" />
+
+Todo lo anterior supone un solo programa. En <C id="memoria-virtual">Un espacio de direcciones para cada uno</C> había dos <T id="proceso">procesos</T>, un padre con un 1 en su `x` y un hijo con un 2 en la suya, y las dos estaban en `0x555555558010`. Ponlos a turnarse en el mismo núcleo. El padre lee su `x`, y la TLB apunta la página `0x555555558` con el marco del padre. Hay un <T id="cambio-de-contexto">cambio de contexto</T> y el hijo lee la suya. Pide la misma página, la etiqueta coincide y la TLB contesta con el marco del padre <F id="03-libro-2023-ostep-19-vm-tlbs" en="§19.5" />.
+
+El hijo encontraría un 1 donde escribió un 2, y nadie se enteraría, porque para el procesador es un acierto. Todo el aislamiento de aquel capítulo depende de que esto no ocurra.
+
+Para que no ocurra, la entrada tiene que decir de quién es. Es el campo que habíamos dejado pendiente en la tabla, el identificador del espacio. Arm lo llama ASID, e Intel, PCID. Con él puede haber dos entradas para la página `0x555555558`, la del padre y la del hijo, y cada uno acierta en la suya. Arm deja elegir entre identificadores de 8 y de 16 bits <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§11" /> e Intel usa 12 <F id="intel-2026-sdm-vol3a" en="§5.10.1" />. Son pocos. Con 8 bits hay 256, y en un ordenador encendido suele haber más procesos, así que el sistema operativo los presta, y cuando uno cambia de dueño invalida antes lo que quede del anterior.
+
+Sin identificadores solo queda borrar. En x86-64 es lo que pasa si no se pide otra cosa. Al escribir en CR3 la dirección de las tablas del proceso que llega, el procesador invalida las entradas del que se va <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />.
+
+Es el caso de esta máquina. En la salida de `/proc/cpuinfo` de más arriba estaba la línea `pcid: no`, así que al cambiar de proceso se borra. Vamos a medir qué cuesta volver después de haber cedido el turno. El programa usa 512 páginas y le cede el turno a otro que solo recibe un byte y lo devuelve.
+
+<Codigo ejemplo="tlb/volver-del-otro" archivo="volver.c" region="otro" />
+
+`ida` y `vuelta` son dos tuberías como las que usa el intérprete de órdenes para unir `ls | wc`. Se escribe por un extremo y se lee por el otro, y quien lee se queda dormido hasta que hay algo. Los dos van fijados al mismo núcleo, así que para que corra uno tiene que parar el otro.
+
+<Codigo ejemplo="tlb/volver-del-otro" archivo="volver.c" region="medir" />
+
+`p = *p` da una vuelta por las 512 páginas, como en el programa de los saltos. La primera vuelta deja sus traducciones en la TLB. La segunda, la que se cronometra, ocurre después de que haya corrido el otro. Ejecutamos el programa dos veces. En la primera, el otro es un <T id="hilo">hilo</T> del mismo proceso, y en la segunda, un proceso creado con `fork`.
+
+<Predice
+  id="volver-del-otro"
+  pregunta="El otro toca poquísima memoria en los dos casos. ¿Qué tarda más, volver de un hilo o volver de un proceso?"
+  ejemplo="tlb/volver-del-otro"
+  paso="ejecutar"
+>
+  <Opcion salida="el otro es un proceso  mediana 6.1 ns por página">Lo mismo, porque el otro hace lo mismo en los dos casos</Opcion>
+  <Opcion salida="el otro es un proceso  mediana 10.4 ns por página">Volver de un proceso, casi el doble por página</Opcion>
+  <Opcion salida="el otro es un hilo     mediana 10.4 ns por página">Volver de un hilo, porque comparte la memoria y estorba más</Opcion>
+  <Respuesta>
+
+El hilo tiene las mismas tablas, así que CR3 no cambia y las traducciones siguen donde estaban. Con el proceso, como no hay identificadores, cada cambio vacía la TLB, y hay que ir a buscar las 512 otra vez.
+
+<Salida ejemplo="tlb/volver-del-otro" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Son 4,3 ns más por página, algo más de dos microsegundos en cada vuelta para un programa que solo usa 512. Ese tiempo no sale en ninguna cuenta del cambio de contexto, porque se paga después, repartido entre las primeras lecturas del que vuelve. Es una parte del coste escondido que se anunciaba en <C id="hilos">Hilos y cambios de contexto</C>.
+
+## Las páginas que valen para todos
+
+<Desarrolla tema="paginas-globales" />
+
+Vaciar la TLB entera es exagerado, porque no todo cambia de un proceso a otro. El núcleo del sistema operativo ocupa la misma parte del espacio en todas las tablas, con los mismos marcos. Sus traducciones valen antes y después del cambio, y tirarlas obliga a buscarlas otra vez en la primera <T id="llamada-al-sistema">llamada al sistema</T>.
+
+Para eso está el bit G de la entrada, el de *página global*. Una entrada marcada así vale para cualquier espacio, y escribir en CR3 no la borra <F id="intel-2026-sdm-vol3a" en="§5.10.2.4" />. Arm lo hace al revés, con un bit nG que marca las que son de un solo proceso <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§11" />. En la máquina del libro existe, y por eso salía `pge: sí`.
+
+Durante años fue una mejora gratis. Dependía de que las páginas del núcleo pudieran estar en las tablas de todos los procesos, protegidas por un permiso, y en 2018 <C id="especulacion-y-spectre">Meltdown</C> enseñó que en muchos procesadores el permiso se comprobaba demasiado tarde. Linux respondió con dos juegos de tablas por proceso. En el que se usa en modo usuario solo queda, de todo el núcleo, lo justo para entrar en él. Con eso, las páginas globales dejaron de tener sentido para todo lo demás. Una traducción del núcleo que sobreviviera en la TLB al volver al modo usuario sería el agujero que se quería cerrar.
+
+La documentación de Linux calcula lo que se perdió al quitarlas, y dice que nunca pasa del 1 % <F id="03-especificacion-2025-kdoc-x86_pti" en="«Runtime Cost»" />. Cuesta más lo otro. Hay que cambiar CR3 al entrar y al salir del núcleo, alrededor de cien ciclos cada vez, y en un procesador sin PCID cada uno de esos cambios vacía la TLB. <Epi c="observacion">El de esta máquina no tiene el defecto</Epi>, así que Linux no separa las tablas y las páginas globales siguen en uso.
+
+## Una copia que se queda vieja
+
+<Desarrolla tema="invalidar-una-entrada" />
+
+Una caché de datos se mantiene al día sin ayuda. Si un núcleo escribe en una línea, el protocolo de <T id="coherencia-de-cache">coherencia</T> avisa a los demás. Con la TLB no pasa. Las tablas están en la memoria, el sistema operativo escribe en ellas con instrucciones corrientes, y nadie avisa a la TLB de que eso que ha cambiado era una tabla.
+
+<Codigo ejemplo="tlb/leer-tras-soltar" archivo="soltar.c" />
+
+El programa pide una página, escribe una `A`, la lee y la devuelve con `munmap`, que quita la región del espacio de direcciones. Después la vuelve a leer. Acaba de usarla dos veces, así que la traducción está en la TLB.
+
+<Predice id="leer-tras-soltar" pregunta="¿Qué hace la última lectura?">
+  <Opcion>Escribe otra `A`, porque la TLB aún tiene la traducción</Opcion>
+  <Opcion>Escribe lo que haya puesto en ese marco su nuevo dueño</Opcion>
+  <Opcion correcta>Mata al programa con `SIGSEGV`</Opcion>
+  <Respuesta>
+
+Muere, porque Linux no volvió de `munmap` hasta haber borrado también la copia.
+
+<Salida ejemplo="tlb/leer-tras-soltar" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Las dos primeras respuestas describen lo que pasaría si a Linux se le olvidara. La primera sería una curiosidad. La segunda, un desastre, porque el marco puede ser ya de otro proceso, con sus contraseñas dentro, y este programa las leería con aciertos de TLB. Por eso hay una regla que el sistema operativo no se puede saltar. No se le da un marco a nadie hasta que no quede ninguna traducción antigua que lleve a él <F id="intel-2026-sdm-vol3a" en="§5.10.4.4" />.
+
+Borrar una copia es una <Define id="invalidacion-de-tlb">invalidación de TLB</Define>, y cada arquitectura tiene su instrucción.
+
+<Comparativa titulo="Cómo se invalida en cada arquitectura">
+
+| | Instrucción | Qué se le dice | A quién alcanza |
+|---|---|---|---|
+| x86-64 | `INVLPG` | Una dirección. Borra también la entrada si es global | A la TLB del núcleo que la ejecuta |
+| RISC-V | `SFENCE.VMA` | Una dirección, un ASID, las dos cosas o nada, que es todo | Al núcleo que la ejecuta |
+| AArch64 | `TLBI` | Lo que diga su nombre: una dirección, un ASID, todo | Sin sufijo, al núcleo que la ejecuta. Con el sufijo `IS`, a todos los núcleos del mismo grupo (*Inner Shareable*), que suelen ser los que comparten el sistema operativo |
+
+</Comparativa>
+
+En RISC-V, un `SFENCE.VMA` sin operandos es además la orden que hace que las escrituras anteriores en las tablas cuenten para las traducciones que vengan <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. En x86 escribir en CR3 sirve para vaciar casi todo de una vez <F id="intel-2026-sdm-vol3a" en="§5.10.4.1" />. Con muchas páginas es de esperar que salga mejor que ir una por una, porque es una sola instrucción. A cambio, hay un fallo de TLB por cada página que se vuelva a usar.
+
+No todos los cambios de una tabla obligan a invalidar. Importa hacia dónde se cambie. Si se quita la página o se quita un permiso, la copia vieja deja hacer lo que ya no se puede, y hay que borrarla. Si se da un permiso, la copia vieja prohíbe algo que ya está permitido. El programa tropezará con un fallo de página que no tenía motivo, y en x86 el propio fallo borra las entradas de esa dirección, así que al repetir la instrucción todo va bien. Intel lo cuenta entre los casos en los que se puede no invalidar <F id="intel-2026-sdm-vol3a" en="§5.10.4.3" />. Y para poner una página donde no había nada, en x86 tampoco hace falta, porque de lo que no existe no se guarda copia.
+
+En RISC-V sí puede haberla. El sistema operativo puede dejar de invalidar en estos dos casos, pero si después salta un fallo de página sin motivo, es él quien tiene que ejecutar `SFENCE.VMA` <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />.
+
+<RayosX id="rx-munmap-y-derribos-de-tlb" />
+
+En esos rayos X se ve lo poco que hay en el programa. La escritura en la página es una instrucción, y `munmap`, un salto a una función de la biblioteca. No hay ningún `INVLPG`, porque solo se puede ejecutar en <T id="modo-privilegiado">modo privilegiado</T>. Está dentro del núcleo del sistema operativo.
+
+## Avisar a los demás núcleos
+
+<Desarrolla tema="derribo-entre-nucleos" />
+
+`INVLPG` borra la copia del núcleo que la ejecuta. Pero los hilos de un proceso comparten las tablas y pueden estar corriendo en varios núcleos, cada uno con su TLB. Si uno llama a `munmap`, la traducción puede seguir en las otras. Ninguna instrucción de x86-64 de las que ya has visto llega hasta allí. Lo que sí puede hacer un núcleo es mandar una <T id="interrupcion">interrupción</T> a otro, y lo que hace es pedirle que invalide él y esperar a que conteste. A eso se le llama *derribo de TLB*, *TLB shootdown* <F id="intel-2026-sdm-vol3a" en="§5.10.5" />.
+
+Linux lleva la cuenta de esas interrupciones en `/proc/interrupts`, en una línea que empieza por `TLB:`. Tiene dieciséis números porque, para Linux, cada uno de los ocho núcleos cuenta por dos. El programa que viene la lee antes y después de hacer esto diez mil veces:
+
+<Codigo ejemplo="tlb/derribos" archivo="derribos.c" region="bucle" />
+
+Es pedir una página, escribir en ella y devolverla. El hilo que lo hace está fijado al núcleo 1. Con él puede haber otros, fijados a los núcleos 2, 3 y 4, que ejecutan una de estas dos funciones:
+
+<Codigo ejemplo="tlb/derribos" archivo="derribos.c" region="otros" />
+
+`fijar(*(int *)cpu)` lee el número de núcleo que le han pasado al hilo y lo ata a él. Después, `girar` da vueltas sin hacer nada y `dormir` se duerme. El `volatile` le dice al compilador que lea la variable en cada vuelta. Ninguna de las dos usa la página que se está pidiendo y devolviendo. Ni siquiera saben su dirección.
+
+Primero, el proceso solo, sin más hilos. Las cifras de `más` son lo que ha subido la cuenta en cada núcleo.
+
+<Salida ejemplo="tlb/derribos" paso="solo" />
+
+Hay unas pocas interrupciones sueltas, que son de los demás programas de la máquina. Nuestras diez mil no han causado ninguna, porque basta con el `INVLPG` del propio núcleo 1. Ahora ponemos tres hilos a girar.
+
+<Predice
+  id="tres-hilos-que-giran"
+  pregunta="Los otros tres hilos no han tocado nunca esa página. ¿Cuántas interrupciones provoca cada `munmap`?"
+  ejemplo="tlb/derribos"
+  paso="con-tres"
+>
+  <Opcion salida="interrupciones por cada munmap: 0.0">Ninguna, porque ninguna otra TLB puede tener esa traducción</Opcion>
+  <Opcion salida="interrupciones por cada munmap: 1.0">Una, para avisar a todos de una vez</Opcion>
+  <Opcion salida="interrupciones por cada munmap: 2.7">Casi tres, una por cada hilo que gira</Opcion>
+  <Respuesta>
+
+Casi tres. Los hilos que no tenían nada que ver pagan igual.
+
+<Salida ejemplo="tlb/derribos" paso="con-tres" />
+
+  </Respuesta>
+</Predice>
+
+Mira en qué columnas están. En las de los núcleos 2, 3 y 4, los tres en los que giran los hilos. No llegan a tres por `munmap`. De que falten más cuanto más ocupada está la máquina se deduce que son los ratos en que el sistema había puesto otro programa en alguno de esos núcleos.
+
+El motivo por el que se les interrumpe está en el hardware. El procesador rellena la TLB por su cuenta y no le dice a nadie lo que hay dentro. Linux sabe qué núcleos están usando las tablas de este proceso, y no sabe cuáles tienen esta página. Podría estar en los tres. Podría haberla leído uno de ellos por <T id="ejecucion-especulativa">especulación</T>, sin que el programa la pidiera. Como equivocarse sería dejar leer memoria ajena, se avisa a todos. Los autores de RadixVM lo escribieron así en 2013, hablando de los sistemas operativos de x86: la mayoría manda interrupciones a todos los núcleos que ejecutan la aplicación, por prudencia <F id="03-paper-2013-clements-radixvm-2013" en="§2" />.
+
+<Secuencia id="sec-derribo-de-tlb" />
+
+A un hilo que duerme no hace falta avisarle.
+
+<Salida ejemplo="tlb/derribos" paso="dormidos" />
+
+Su núcleo está con otra cosa, y antes de volver a él el sistema tiene ocasión de vaciar lo que haga falta. Por eso el coste depende de cuántos hilos están corriendo en ese momento, y un programa puede ir bien en un portátil y mal en un servidor con las mismas líneas de código.
+
+Cada una de esas interrupciones saca a un núcleo de lo que estaba haciendo, y el que la envía espera a que contesten todas. En una máquina de 80 núcleos se midió casi un milisegundo entre mandar el aviso a los otros 79 y tener todas las respuestas <F id="03-paper-2013-clements-radixvm-2013" en="§5.3" />.
+
+En las otras dos arquitecturas la cosa cambia. En RISC-V tampoco hay más remedio que interrumpir a los demás, y la norma explica los pasos <F id="03-especificacion-2021-riscv-priv" en="§4.2.1" />. En AArch64, un `TLBI` con el sufijo `IS` llega a todos los núcleos por el hardware <F id="03-especificacion-2019-arm-mmu-guide-2020" en="§10" />. AMD tiene ya en algunos modelos una instrucción parecida, `INVLPGB` <F id="amd-2023-sog-zen4-57647" en="§2.1" />. En esta máquina no está, y era la última línea de aquella salida, `invlpgb: no`.
+
+<Laboratorio id="lab03" escena="traduccion/avisar-a-los-demas" />
+
+## Avisar a menos gente
+
+<Desarrolla tema="evitar-derribos" />
+
+El remedio más barato lo tiene quien escribe el programa. Las mismas diez mil páginas, pedidas y devueltas de cien en cien:
+
+<Salida ejemplo="tlb/derribos" paso="de-cien-en-cien" />
+
+Cada `munmap` hace su ronda de avisos una vez, quite una página o cien. (Si son decenas de miles, Linux va por tandas.) Con cien veces menos llamadas hay casi cien veces menos interrupciones. Los asignadores de memoria lo saben. Cuando un programa llama a `free`, los bloques pequeños casi nunca los devuelven al sistema en el momento. Los guardan para la petición siguiente, como verás en <C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>.
+
+Los sistemas operativos tienen otros dos. Uno habría dejado en paz a nuestros tres hilos, que no leyeron nunca la página que se quitaba. RadixVM, un sistema experimental del MIT, da a cada núcleo su propio juego de tablas aunque el proceso sea el mismo. Así, la primera visita de cada núcleo a una página es un fallo, y el sistema se entera de quién la tiene. A los tres hilos no los habría apuntado, y el `munmap` no les habría mandado nada <F id="03-paper-2013-clements-radixvm-2013" en="§3.3" />. Si la hubieran leído los tres, en cambio, habría hecho falta un fallo por hilo en vez de uno para todos, y además hay que guardar un juego de tablas por núcleo.
+
+El otro lleva en Linux desde 1999. Piensa en un programa que se duerme esperando una tecla en un ordenador en el que no hay nada más que hacer. El núcleo de procesador lo ocupa mientras tanto un hilo del propio sistema, que no usa la memoria de ningún proceso. Lo único que necesita es la parte del núcleo del sistema operativo, y esa está en las tablas de todos, también en las del que se ha dormido. Así que Linux no toca CR3. Cuando llega la tecla, el programa encuentra la TLB como la dejó <F id="03-especificacion-2025-kdoc-mm_active_mm" en="correo de Linus Torvalds del 30 de julio de 1999" />. Se le llama *TLB perezosa*.
+
+## Doce megabytes
+
+El segundo nivel de la TLB de Zen 4 cubre 12 MiB. Una base de datos que tiene 12 GiB en la memoria y salta por ellos sin orden usa mil veces más, y casi cada lectura suya pasa por las tablas. Poner más entradas no lo arregla, porque una TLB que tiene que contestar antes que la L1 no puede ser grande. El otro número de la multiplicación, el tamaño de página, sí se puede cambiar. De eso trata <C id="paginas-enormes">Páginas enormes</C>.
+
+Y hay una pregunta anterior. Todo este capítulo da por hecho que el recorrido encuentra lo que busca. Si llega al último nivel y la entrada está vacía, no hay nada que guardar en la TLB ni dato al que ir. Al programa del principio le pasó unas 65 536 veces, mientras rellenaba el array, y no se murió. Lo que ocurrió en cada una está en <C id="fallos-de-pagina">Fallos que no son errores</C>.
+
+## Ejercicios
+
+<Ejercicio id="cabe-o-no-cabe" titulo="Dos vueltas a un megabyte" tipo="lapiz">
+
+Una TLB tiene 64 entradas, páginas de 4 KiB y echa a la que lleva más tiempo sin usarse. Está vacía al empezar.
+
+1. ¿Cuál es su alcance? En un libro excelente sobre rendimiento se lee que, con 64 entradas y páginas de 4 KiB, son 512 KiB <F id="slotin-2022-alg-04_paging_tlb" en="«Memory Paging»" />. ¿Tiene razón?
+2. Un programa recorre entero un array de 1 MiB, de principio a fin, dos veces. ¿Cuántos fallos de TLB hay en la primera vuelta? ¿Y en la segunda?
+3. Cambia el programa para que recorra dos veces los primeros 256 KiB, después dos veces los 256 KiB siguientes, y así hasta el final. Hace las mismas lecturas. ¿Cuántos fallos hay ahora?
+
+<Pista>
+
+1 MiB son 256 páginas. Para la segunda pregunta, piensa en qué hay en la TLB cuando acaba la primera vuelta y qué página se pide a continuación.
+
+</Pista>
+
+<Solucion>
+
+1. 64 × 4 KiB son 256 KiB. El libro se ha equivocado en una multiplicación, y se puede comprobar con la suya de unas líneas después, 2048 × 4 KiB = 8 MiB, que está bien. Merece la pena rehacer las cuentas que uno lee, también las de aquí.
+2. En la primera vuelta, 256, uno por página. En la segunda, otros 256. Al acabar la primera están las páginas de la 192 a la 255, y lo que se pide es la 0. Pasa lo mismo que con la página 73. En total, 512.
+3. Cada trozo son 64 páginas, que caben justas. Falla la primera pasada y acierta la segunda. Son 64 fallos por trozo y cuatro trozos, 256 en total. La mitad, con las mismas lecturas en otro orden.
+
+El error habitual en la segunda es contestar que la mitad de las páginas siguen dentro, o una cuarta parte. Seguirían si el programa empezara por ellas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="esconder-el-segundo-nivel" titulo="Un recorrido que acierta siempre y otro que no acierta nunca" tipo="instrumento">
+
+En el instrumento de la TLB elige la escena «Libre» y deja 8 entradas.
+
+1. Con reemplazo por antigüedad, busca un recorrido que falle en todas las lecturas después de la primera vuelta usando el menor número posible de páginas.
+2. Sin cambiar el número de páginas, consigue que acierte en más de la mitad. Hay dos maneras.
+3. Pon la matriz y cambia solo el número de filas. ¿Con cuántas empieza a dar igual ir por filas que por columnas?
+
+<Instrumento id="ins-tlb-y-recorrido" escena="libre" />
+
+<Pista>
+
+Para la primera, recuerda qué pasaba al añadir una sola página. Para la segunda, una de las maneras cambia quién se va y la otra cambia el orden en que se visitan las páginas.
+
+</Pista>
+
+<Solucion>
+
+1. Nueve páginas, visitadas en orden y en bucle. Con ocho acierta siempre a partir de la segunda vuelta.
+2. Elegir al azar a quién echar, o visitar cada página varias veces seguidas antes de pasar a la siguiente. Lo segundo es la misma idea que el tercer apartado del ejercicio anterior. En el instrumento se consigue bajando el paso. Con 256 se leen cuatro enteros de cada página y aciertan tres.
+3. Cuando las filas que se recorren caen en páginas que caben todas a la vez en la TLB. Con 8 entradas y filas de una página o más, son 8 filas. A partir de la novena, por columnas se falla en cada paso.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-avisa" titulo="Cinco maneras de cambiar una página" tipo="codigo">
+
+El programa tiene 2000 páginas y tres hilos girando en otros núcleos. A cada página, de una en una, le hace estas cinco cosas en este orden. `mprotect` cambia los permisos de una región, y `PROT_NONE` significa ninguno.
+
+<Codigo ejemplo="tlb/quien-avisa" archivo="avisa.c" region="operaciones" />
+
+Antes de mirar la solución, apuesta para cada una si obliga a interrumpir a los otros tres núcleos. Después escribe tú el programa a partir de `derribos.c` y compruébalo. ¿Hay alguna que Linux haga de más?
+
+<Pista>
+
+Pregúntate qué puede decir la copia vieja en cada caso. ¿Deja hacer algo que ya no se puede? ¿Prohíbe algo que ya se puede? ¿Puede existir siquiera?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="tlb/quien-avisa" paso="ejecutar" />
+
+Quitar un permiso, quitarlos todos y `munmap` obligan a avisar, porque la copia vieja deja hacer lo que ya está prohibido. Devolver todos los permisos no avisa a nadie. Mientras no había ninguno, la entrada de la tabla estaba marcada como no presente, y de esas x86 no guarda copia.
+
+La que sobra es la segunda. Al devolver el permiso de escribir, la copia vieja solo podría prohibir algo que ya se puede, e Intel dice que en ese caso se puede no invalidar. <Epi c="implementacion">Linux 7.0 lo hace de todas formas en x86-64</Epi>. Se ahorra así el fallo de página sin motivo que vendría después, a cambio de tres interrupciones ahora. Lo dice un comentario de su código, en la función que lo decide, `pte_flags_need_flush`: solo se libran de avisar los cambios que no puedan acabar en un fallo de esos.
+
+Los números no llegan a tres porque los tres hilos no están corriendo todo el rato. En una máquina desocupada se acercan más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="servidor-que-devuelve" titulo="Un servidor que devuelve la memoria enseguida" tipo="diseno">
+
+Un servidor atiende peticiones con 64 hilos en una máquina de 64 núcleos. Cada petición necesita un búfer de 1 MiB, y el hilo lo pide con `mmap` al empezar y lo devuelve con `munmap` al acabar, «para no gastar memoria de más». Atiende 20 000 peticiones por segundo. En la máquina de pruebas, de 4 núcleos, iba perfecto.
+
+Calcula cuántas interrupciones por segundo recibe cada núcleo. Después compara tres cambios: que cada hilo se quede con su búfer y lo use una y otra vez, que haya 64 procesos en lugar de 64 hilos, y que un hilo aparte devuelva los búferes de cien en cien. ¿Qué gana y qué pierde cada uno?
+
+<Pista>
+
+Cada `munmap` interrumpe a los demás núcleos en los que haya hilos del proceso corriendo. Cuenta también los fallos de página que provoca estrenar 1 MiB en cada petición.
+
+</Pista>
+
+<Solucion>
+
+Hay 20 000 `munmap` por segundo, y cada uno avisa a los otros 63 núcleos si están todos ocupados. Cada núcleo recibe casi 20 000 interrupciones por segundo, y entre todos, 1,26 millones. Además, el hilo que llama a `munmap` espera a que contesten los 63. Con 4 núcleos eran 3 por petición, y no se notaba. Hay que sumar 256 fallos de página por petición, uno por cada página estrenada.
+
+Si cada hilo se queda con su búfer, desaparecen las interrupciones y los fallos de página. Cuesta 64 MiB fijos, que en un servidor así no son nada. Es la primera opción que probaría. Si alguna petición necesita un búfer mucho mayor, ese se devuelve aparte.
+
+Con 64 procesos, cada uno tiene sus tablas y corre en un núcleo, así que `munmap` no avisa a nadie. Siguen los fallos de página, y a cambio se pierde lo que compartían los hilos. Las cachés de datos que tuviera el servidor habría que compartirlas de forma explícita. No se hace solo por esto.
+
+Si un hilo aparte los devuelve de cien en cien, las rondas de avisos bajan a 200 por segundo si las regiones van seguidas y se quitan con una sola llamada. Los fallos de página siguen. Y la memoria ocupada sube, porque hay búferes esperando su turno. Vale cuando no se puede reutilizar el búfer.
+
+Si solo miras la memoria ocupada, el diseño del principio parece el mejor de los cuatro. Hay que medir también `/proc/interrupts`.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,29 @@
+{
+  "id": "punteros-y-arrays/uno-de-mas",
+  "huella": "1f0423f38f6b3d660e2594ea0345d9e3a1152ad9be86ad348a0282b92d90bacb",
+  "huellas": {
+    "manifiesto": "00377d1d9d117951ac6d4078d8d0803893f99404c4046fd4bcb4869004543171",
+    "archivos": [
+      {
+        "nombre": "uno-de-mas.c",
+        "huella": "1560361b725c01a7813147ab3cebcfbccc6774862670b0fe0c3d3bf340f21374"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:04:41.958Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 uno-de-mas.c -o uno-de-mas && ./uno-de-mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casilla 4: ocupada\ncasilla 5: vacia\n",
+      "errores": ""
+    }
+  ]
+}

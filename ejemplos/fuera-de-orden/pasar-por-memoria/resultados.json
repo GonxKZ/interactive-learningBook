@@ -1,0 +1,33 @@
+{
+  "id": "fuera-de-orden/pasar-por-memoria",
+  "huella": "9704810bd68d8ab577c9668adbc7b10b928c3e8b51a0424ae4a48f9dc3181f61",
+  "huellas": {
+    "manifiesto": "e4954b83a07932c020669757000eeed4ec686e99e97ac7b06d232772369c154e",
+    "archivos": [
+      {
+        "nombre": "memoria.s",
+        "huella": "bbe35fbbf14c77ceec32c5a29563d4476ddbd08b8ca8908be249ff0a1d5cb2ae"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "828a02a865396a142f849128d3d6b34df1a9cb6ed3a7083741c5690c978730c4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:17:22.348Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 medir.c memoria.s -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin salir de rax:         1.0 ciclos por suma\nguarda 8 y lee 8:         1.0 ciclos por suma\nguarda 4 y 4, lee 8:     20.0 ciclos por suma\n",
+      "errores": ""
+    }
+  ]
+}

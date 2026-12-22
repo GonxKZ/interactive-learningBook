@@ -1,0 +1,37 @@
+{
+  "id": "procesos/cuantas-lineas",
+  "huella": "aceea5e833de53e13cdf090e856d4cef3248e896105a71f1c16b1906d06f68b5",
+  "huellas": {
+    "manifiesto": "c76030627643a2596b9a3f4162224992836bf7805e1a1291821f1e993ded23db",
+    "archivos": [
+      {
+        "nombre": "cuantas.c",
+        "huella": "92c63b11a07d536fee4f71385cbdd282187864e7c0e6232db6a9454f02934bb2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:37.803Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "archivo",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuantas.c -o cuantas && ./cuantas > salida.txt; cat salida.txt; wc -l salida.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ab\nc\nab\nc\nab\nc\nab\nc\n8 salida.txt\n",
+      "errores": ""
+    },
+    {
+      "id": "terminal",
+      "orden": "script -qec ./cuantas /dev/null | tr -d '\\r' > pantalla.txt; sort pantalla.txt; wc -l pantalla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ab\nab\nc\nc\nc\nc\n6 pantalla.txt\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "pedir-y-devolver-memoria/ignorar",
+  "huella": "ff365035366bef8a940f1b489c8bbd283c88bb3ea2734284d518d7f56dfa9cd7",
+  "huellas": {
+    "manifiesto": "b8189924241cc273bad74244da158d2e74cd381437c960f8033bb14101147a88",
+    "archivos": [
+      {
+        "nombre": "ignorar.c",
+        "huella": "31e02e65c11e2503a3f0e4d03ec1861bcc2a8346dc581ec91bd975e943605f56"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:16:37.023Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -c ignorar.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "ignorar.c: In function ‘main’:\nignorar.c:17:3: warning: ignoring return value of ‘nacer’, declared with attribute ‘nodiscard’: \"nadie la va a liberar\" [-Wunused-result]\n   17 |   nacer(3, 1);\n      |   ^~~~~~~~~~~\nignorar.c:13:19: note: declared here\n   13 | struct particula *nacer(int x, int v);\n      |                   ^~~~~\n"
+    }
+  ]
+}

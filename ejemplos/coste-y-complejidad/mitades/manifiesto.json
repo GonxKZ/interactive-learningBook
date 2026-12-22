@@ -1,0 +1,21 @@
+{
+  "id": "coste-y-complejidad/mitades",
+  "titulo": "Buscar partiendo por la mitad una lista ordenada",
+  "archivos": [
+    "mitades.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Compilar y contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 mitades.c -o mitades && ./mitades",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1048576 numeros: 21 preguntas como mucho"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

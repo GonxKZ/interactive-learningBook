@@ -1,0 +1,29 @@
+{
+  "id": "tlb/filas-y-columnas",
+  "huella": "e3b62edffec25e4d388b05fb2550cc5aad79611494bf5283e749f1b8c6674af5",
+  "huellas": {
+    "manifiesto": "5f0af0f7eb19b87749617c5553e00d4f0ca9daf66dc111d5556782ad4895081a",
+    "archivos": [
+      {
+        "nombre": "matriz.c",
+        "huella": "4d54419296b70884ae506b6a069bb1e91f489dc62d87a831919ac89e76fa881b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:18:27.744Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O2 matriz.c -o matriz && taskset -c 7 ./matriz",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                   por filas   por columnas\npáginas de 4 KiB    0.17 ns       0.71 ns\npáginas de 2 MiB    0.17 ns       0.24 ns\n",
+      "errores": ""
+    }
+  ]
+}

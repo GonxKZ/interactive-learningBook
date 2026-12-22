@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/con-registro",
+  "huella": "172c9911046d812fa44c9aaa120bc5fe76e38c134dd986a6c508680f0e951155",
+  "huellas": {
+    "manifiesto": "02f5777bd96c26f40217a1ceb32f127c666ca01f6c0084e8aee97ec0791e80c5",
+    "archivos": [
+      {
+        "nombre": "con-registro.c",
+        "huella": "1e71e83d8b010c6a3077488762cce259bab119858b311439fa8bec61151a2021"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:17:31.064Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra con-registro.c -o con-registro && ./con-registro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada 4 pasos: 5 8 9 13 15\ncada 3 pasos: 5 0 1 5 7\n",
+      "errores": ""
+    }
+  ]
+}

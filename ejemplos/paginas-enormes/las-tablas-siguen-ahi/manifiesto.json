@@ -1,0 +1,21 @@
+{
+  "id": "paginas-enormes/las-tablas-siguen-ahi",
+  "titulo": "Las tablas de páginas de 1 GiB con páginas pequeñas y enormes",
+  "archivos": [
+    "tablas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra tablas.c -o tablas && ./tablas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^MADV_HUGEPAGE .* 2052 kB$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

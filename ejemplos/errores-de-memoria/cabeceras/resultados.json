@@ -1,0 +1,29 @@
+{
+  "id": "errores-de-memoria/cabeceras",
+  "huella": "bc1de8e7e16749b10a0c2cf5a757e681d9a4e14571b1938ede6fa440d0d99c84",
+  "huellas": {
+    "manifiesto": "dab2f4eaa7e71c5a2de1e0df4e5c3412f7d35220f12f9d769969596357363e0c",
+    "archivos": [
+      {
+        "nombre": "cabeceras.c",
+        "huella": "ae448ac53a1df23dbbea7fb83477f85d4dab348f2640f5aef9096735c407a1ef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:53:26.937Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall cabeceras.c -o cabeceras && ./cabeceras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "24 bytes                   0x21\n200 000 bytes           0x30ff2\n24 bytes, otro hilo        0x25\n",
+      "errores": ""
+    }
+  ]
+}

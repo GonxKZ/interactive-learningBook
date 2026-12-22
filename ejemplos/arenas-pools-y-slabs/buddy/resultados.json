@@ -1,0 +1,29 @@
+{
+  "id": "arenas-pools-y-slabs/buddy",
+  "huella": "ecaa0aaa7c9b6092964330cd9c5f646853df0ff3a5980aafaa208929725dfe67",
+  "huellas": {
+    "manifiesto": "64e55d6f859a6c02b69436e0ff83011a5d4ed2ad375be939c36bba397a43bf2a",
+    "archivos": [
+      {
+        "nombre": "buddy.c",
+        "huella": "4031f19e2d1a9740417a55232c0a9e26258a848e0892998dc01e1bdac9ed8f74"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:49.489Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra buddy.c -o buddy && ./buddy",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar             [64 KiB en 0]\nun bloque de 8 KiB     [8 KiB en 8] [16 KiB en 16] [32 KiB en 32]\nliberado               [64 KiB en 0]\ncuatro de 16 KiB      \nlibres los del medio   [16 KiB en 16] [16 KiB en 32]\npedir 32 KiB: no hay\nlibre también el último [16 KiB en 16] [32 KiB en 32]\n",
+      "errores": ""
+    }
+  ]
+}

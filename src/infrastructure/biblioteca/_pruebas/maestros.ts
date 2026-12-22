@@ -10,7 +10,7 @@ import {
   NIVELES_DEL_CATALOGO,
 } from '#dominio/catalogo/original.ts';
 import { CARPETAS } from '#dominio/compartido/identificadores.ts';
-import { TIPOS_DE_ARISTA } from '#dominio/hipergrafo/hipergrafo.ts';
+import { TIPOS_DEL_ORIGINAL } from '#dominio/hipergrafo/hipergrafo.ts';
 import type { DatosOriginales } from '#dominio/hipergrafo/original.ts';
 
 const ceros = (claves: readonly string[]): Readonly<Record<string, number>> =>
@@ -96,7 +96,7 @@ export const GRAFO_VACIO = {
     folder_nodes: 0,
     causal_milestones: 0,
     directed_edges: 0,
-    edges_by_type: ceros(TIPOS_DE_ARISTA),
+    edges_by_type: ceros(TIPOS_DEL_ORIGINAL),
     transversal_hyperedges: 0,
     reading_tracks: 0,
     year_span: [2026, 2026],

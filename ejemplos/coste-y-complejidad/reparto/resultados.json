@@ -1,0 +1,29 @@
+{
+  "id": "coste-y-complejidad/reparto",
+  "huella": "ae8996b3b36eb6632176a27e6192f45f7c48f82eebda389cc7b35cb07a526a71",
+  "huellas": {
+    "manifiesto": "6bce8e7f238e60bc3c47a4e09f6aed54ef0cd982f5fc0f09343f3d539fa59626",
+    "archivos": [
+      {
+        "nombre": "reparto.c",
+        "huella": "67f4fc894f5979a16fbf36a616c4f8848b6ec9179269b0843b81c6552ea2c022"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:11:16.727Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 reparto.c -o reparto && ./reparto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 cajas: no, tras probar      1024 repartos\n13 cajas: no, tras probar      8192 repartos\n16 cajas: no, tras probar     65536 repartos\n19 cajas: no, tras probar    524288 repartos\n22 cajas: no, tras probar   4194304 repartos\n25 cajas: no, tras probar  33554432 repartos\n28 cajas: no, tras probar 268435456 repartos\n",
+      "errores": ""
+    }
+  ]
+}

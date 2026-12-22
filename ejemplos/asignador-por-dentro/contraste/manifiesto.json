@@ -20,6 +20,14 @@
       "espera": {
         "clase": "exito"
       }
+    },
+    {
+      "id": "cache-llena",
+      "titulo": "Dos repartos que liberan más de dieciséis bloques iguales, y nueve por tandas",
+      "orden": "letras='a b c d e f g h i j k l m n o p' && echo '# diecisiete' >&2 && ./monton $(printf '%s=24 ' $letras q r s) t=5000 u=24 $(printf -- '-%s ' $letras q s) $(printf '%s=24 ' $letras q) -t v=5020 && echo '# dieciséis' >&2 && ./monton $(printf '%s=24 ' $letras q r s) t=5000 u=24 $(printf -- '-%s ' $letras) -t v=1000 -q -r w=40 && for semilla in $(seq 1 9); do echo '# olas' >&2; ./monton olas $semilla; done",
+      "espera": {
+        "clase": "exito"
+      }
     }
   ],
   "determinista": true

@@ -11,6 +11,7 @@
 //   -a       los libera
 //   trim     llama a malloc_trim(0)
 //   azar 7   hace cuarenta cosas al azar, con la semilla 7
+//   olas 7   pide y libera por tandas, para que la caché se llene
 // Nada de lo que hay aquí pide memoria por su cuenta. Todo se cuenta desde el principio del montón.
 
 static char *base;
@@ -48,8 +49,30 @@ static void hacer(const char *que) {
 // Los tamaños que se piden al azar: dos que pasan por la caché y tres que no.
 static const long TAMANOS[] = {24, 1000, 5000, 60000, 200000};
 
+// Cuatro tandas de 26. Las impares piden y las pares liberan, menos una de cada ocho veces. Tres de cada cuatro
+// peticiones son del mismo tamaño, y así se liberan más de los dieciséis bloques que caben en la caché.
+static void olas(unsigned semilla) {
+    static const long REPETIDOS[] = {24, 1000, 1032}, OTROS[] = {40, 24, 1000, 1500, 5000, 60000};
+    srandom(semilla);
+    for (int i = 0; i < 104; i++) {
+        bool pide = (i / 26 % 2 == 0) != (random() % 8 == 0);
+        int letra = (int)(random() % 26), miradas = 0;
+        while (miradas < 26 && (bloques[letra] == nullptr) != pide) letra = (letra + 1) % 26, miradas++;
+        if (miradas == 26) continue;
+        long bytes = random() % 4 == 0 ? OTROS[random() % 6] : REPETIDOS[semilla % 3];
+        char que[16];
+        if (pide) snprintf(que, sizeof que, "%c=%ld", 'a' + letra, bytes);
+        else snprintf(que, sizeof que, "-%c", 'a' + letra);
+        hacer(que);
+    }
+}
+
 int main(int argc, char **argv) {
     base = sbrk(0);
+    if (argc == 3 && strcmp(argv[1], "olas") == 0) {
+        olas((unsigned)atoi(argv[2]));
+        return 0;
+    }
     if (argc == 3 && strcmp(argv[1], "azar") == 0) {
         srandom((unsigned)atoi(argv[2]));
         for (int i = 0; i < 40; i++) {

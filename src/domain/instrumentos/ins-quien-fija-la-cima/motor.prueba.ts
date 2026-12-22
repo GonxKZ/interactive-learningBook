@@ -64,6 +64,7 @@ describe('hace lo mismo que el malloc de glibc', () => {
   it.each([
     ['escenas', 6],
     ['al-azar', 20],
+    ['cache-llena', 11],
   ])('en cada línea del paso «%s»', (paso, cuantas) => {
     const todas = trazas(paso);
     expect(todas).toHaveLength(cuantas);
@@ -86,7 +87,7 @@ describe('la caché del hilo', () => {
     expect(estado.trozos.at(-1)).toMatchObject({ en: 64, mide: 768 });
   });
 
-  it('también las crea malloc si aprovecha entero un hueco que acaba de quedar libre', () => {
+  it('también las crea malloc si da un hueco que mide justo y nadie había clasificado', () => {
     const estado = con('b=5000 h=24 -b g=5000');
     expect(estado.trozos.map(({ uso, mide }) => [uso.tipo, mide])).toEqual([
       ['vivo', 5008],
@@ -131,6 +132,35 @@ describe('la caché del hilo', () => {
   });
 });
 
+describe('cuando la caché se llena', () => {
+  const letras = Array.from('abcdefghijklmnopq');
+  const pedidas = letras.map((letra) => `${letra}=24`).join(' ');
+  const liberadas = letras.map((letra) => `-${letra}`).join(' ');
+
+  it('un hueco pequeño va directo a su contenedor, y uno grande espera', () => {
+    const estado = con(`${pedidas} r=5000 s=24 ${liberadas} -r`);
+    // `q` y `r` son vecinos: se juntan en un solo hueco, que ya no es pequeño.
+    expect([estado.sinOrdenar, estado.ordenados]).toEqual([[16 * 32], []]);
+    const separados = con(`${pedidas} s=24 r=5000 t=24 ${liberadas} -r`);
+    expect([separados.sinOrdenar, separados.ordenados]).toEqual([[18 * 32], [16 * 32]]);
+  });
+
+  it('al servir uno de su contenedor, guarda los otros que miden igual', () => {
+    // Se liberan primero los dieciséis que llenan la caché, y después `o` y `q`, que tienen `p` en medio.
+    const antes = `${pedidas} r=24 s=24 -a -b -c -d -e -f -g -h -i -j -k -l -m -n -p -r -o -q`;
+    const sueltos = con(antes);
+    expect(sueltos.ordenados).toHaveLength(2);
+    const dentro = Array.from('abcdefghijklmnpr');
+    const vacia = `${dentro.map((letra) => `${letra}=24`).join(' ')} o=24`;
+    const estado = con(vacia, sueltos);
+    expect(estado.ordenados).toEqual([]);
+    expect(estado.cache).toHaveLength(1);
+    expect(relato(`${antes} ${dentro.map((letra) => `${letra}=24`).join(' ')}`, 'o=24')[0]).toContain(
+      'guarda en la caché el otro hueco de ese tamaño',
+    );
+  });
+});
+
 describe('los umbrales', () => {
   it.each([
     [131_047, 0],
@@ -155,10 +185,15 @@ describe('los umbrales', () => {
   });
 });
 
-describe('lo que hace el lector', () => {
-  const cuenta = (estado: Estado, accion: Accion): string =>
-    motor.narrar(motor.reducir(estado, accion).sucesos[0]).texto;
+/** Lo primero que cuenta un paso. Un motor que da un paso y se calla está roto, y la prueba lo dice. */
+function cuenta(estado: Estado, accion: Accion): string {
+  const [suceso] = motor.reducir(estado, accion).sucesos;
+  if (suceso === undefined)
+    throw new Error(`El motor no ha contado nada al hacer «${motor.describir(accion, estado)}»`);
+  return motor.narrar(suceso).texto;
+}
 
+describe('lo que hace el lector', () => {
   it('pide con la primera letra libre, esté donde esté el bloque', () => {
     const estado = con('a=200000 b=24');
     const { estado: despues } = motor.reducir(estado, { tipo: 'pedir', bytes: 5 });
@@ -201,9 +236,8 @@ function relato(antes: string, escrito: string): readonly string[] {
   let estado: Estado = { ...(antes === '' ? VACIO : con(antes)), programa: programa(escrito) };
   const leido: string[] = [];
   for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
-    const paso = motor.reducir(estado, accion);
-    leido.push(`${motor.describir(accion, estado)}. ${motor.narrar(paso.sucesos[0]).texto}`);
-    estado = paso.estado;
+    leido.push(`${motor.describir(accion, estado)}. ${cuenta(estado, accion)}`);
+    ({ estado } = motor.reducir(estado, accion));
   }
   return leido.map((texto) => texto.replaceAll('\u202F', '_'));
 }

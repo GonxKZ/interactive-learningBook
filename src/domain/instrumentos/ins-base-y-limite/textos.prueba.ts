@@ -190,6 +190,12 @@ describe('lo que contesta a quien se equivoca o toca los bordes', () => {
     );
   });
 
+  it.each([Number.NaN, Infinity, 1e300, -1, 0.5, 65536])('de %s no escribe un número imposible', (raro) => {
+    expect(motor.describir(pide(raro), motor.iniciar(base))).toBe(
+      'El editor pide una dirección que no existe',
+    );
+  });
+
   it('explica los segmentos con los bits de la dirección', () => {
     expect(cargado('segmentos', pide(16484), seguir)).toBe(
       'Los dos bits altos de 16 484 son `01`, que es el montón, y el resto dice que hay que entrar 100 bytes.',

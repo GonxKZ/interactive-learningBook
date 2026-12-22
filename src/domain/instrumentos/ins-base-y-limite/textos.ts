@@ -1,6 +1,6 @@
 /** Todo lo que dice el instrumento: qué va a pasar, qué ha pasado y cómo se nombra cada cosa. */
 import type { Accion, Estado, Motivo, Orden, Suceso } from './estado.ts';
-import { KIB, LINEAS, PAGINA, TRAMO, TRAMOS } from './reparto.ts';
+import { KIB, LINEAS, PAGINA, TRAMO, TRAMOS, esDireccion } from './reparto.ts';
 import type { NombreDeTramo, Operacion, Zona } from './reparto.ts';
 
 const ESPACIO_FINO = '\u202F';
@@ -66,7 +66,9 @@ function describirOrden(orden: Orden): string {
     case 'descargar':
       return `El ${orden.programa} termina`;
     case 'acceder':
-      return `El ${orden.programa} pide ${quiere(orden.operacion, orden.direccion)}`;
+      return esDireccion(orden.direccion)
+        ? `El ${orden.programa} pide ${quiere(orden.operacion, orden.direccion)}`
+        : `El ${orden.programa} pide una dirección que no existe`;
     case 'mudar':
       return `El sistema operativo muda el ${orden.programa} a otro hueco`;
     case 'compactar':

@@ -43,6 +43,30 @@ function cargar(cuanto: number): number {
 }
 const limite = (v: number): number => Math.min(1, Math.max(0, v));
 
+/** Ancho de la línea de palabra en el dibujo de las celdas, en metros. */
+const ANCHO_REAL = 19e-9;
+
+/**
+ * La banda que marca la fila en el banco. Allí tiene un ancho mínimo pensado para verlo entero; al bajar a las celdas
+ * sería una viga delante de la cámara, así que se estrecha con la distancia y desaparece cuando se ve la de verdad.
+ */
+function estrechar(montaje: Montaje, grosor: number): Montaje {
+  const { dentro } = montaje;
+  const solidos = montaje.solidos.flatMap((solido): readonly Solido[] => {
+    if (solido.id !== 'fila-abierta' || solido.forma !== 'caja') return [solido];
+    if (grosor < ANCHO_REAL * 1.2) return [];
+    const ancho = grosor / montaje.metros;
+    return [
+      { ...solido, mide: [solido.mide[0], Math.min(solido.mide[1], ancho), ancho], canto: ancho * 0.1 },
+    ];
+  });
+  return {
+    ...montaje,
+    solidos,
+    ...(dentro !== undefined && { dentro: { ...dentro, montaje: estrechar(dentro.montaje, grosor) } }),
+  };
+}
+
 /** Pone lo más hondo dentro del último nivel. */
 function alFondo(montaje: Montaje, fondo: NonNullable<Montaje['dentro']>): Montaje {
   const { dentro } = montaje;
@@ -53,15 +77,18 @@ function alFondo(montaje: Montaje, fondo: NonNullable<Montaje['dentro']>): Monta
 
 export function bajada(estado: EstadoDeLaBajada): Montaje {
   const { tapa, letras, chips } = estado;
-  const montaje = dram({
-    fila: LETRA.fila,
-    abre: Math.max(estado.fila, estado.palabra),
-    carga: viva,
-    edicion: cargar(estado.carga),
-    bit: estado.bit,
-    chips,
-    grosorDeFila: estado.grosor,
-  });
+  const montaje = estrechar(
+    dram({
+      fila: LETRA.fila,
+      abre: Math.max(estado.fila, estado.palabra),
+      carga: viva,
+      edicion: cargar(estado.carga),
+      bit: estado.bit,
+      chips,
+      grosorDeFila: estado.grosor,
+    }),
+    estado.grosor,
+  );
   const solidos = montaje.solidos.map((solido): Solido => {
     const [, cual] = /^capsula-(\d)$/u.exec(solido.id) ?? [];
     if (cual === undefined) return solido;

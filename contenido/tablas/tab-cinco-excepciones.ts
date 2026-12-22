@@ -39,7 +39,7 @@ const tabla: TablaExplicada = {
             'El programa seguiría con un número inventado. Es lo que hace RISC-V, que devuelve un −1 y no avisa. Sus autores no quisieron que esta fuera la única operación con números capaz de saltar al núcleo.',
           casos: [
             {
-              cuando: 'Divide el entero más pequeño, −2 147 483 648, entre −1',
+              cuando: 'Divide el entero más pequeño, −2 147 483 648, entre −1',
               pasa: 'El resultado sería uno más que el mayor que cabe en 32 bits. Es la misma excepción, aunque no haya ningún 0.',
               visto: vuelta('INT_MIN / -1: SIGFPE, código 1, vuelta a +0'),
             },

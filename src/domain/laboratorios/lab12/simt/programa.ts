@@ -17,6 +17,11 @@ export type Operacion =
       readonly sino: number;
       /** Donde se vuelven a juntar los que se separen aquí; `null` si los de un lado se van todos. */
       readonly cita: number | null;
+      /**
+       * Con pila, el grupo que va delante se queda aquí hasta que los demás llegan o se van con un `return`:
+       * hasta entonces no les toca. Es `cita`, también cuando los de un lado se van todos.
+       */
+      readonly relevo: number | null;
     }
   | { readonly tipo: 'romper' }
   | { readonly tipo: 'continuar' }
@@ -70,7 +75,7 @@ function escribirBorrador(cuerpo: readonly Sentencia[]): readonly Borrador[] {
     pasos.push({ tipo: 'instruccion', operacion, destino, lugar });
   };
   const saltar = (condicion: Condicion, sino: number): void => {
-    instruccion({ tipo: 'salto', condicion, sino, cita: null }, condicion.lugar);
+    instruccion({ tipo: 'salto', condicion, sino, cita: null, relevo: null }, condicion.lugar);
   };
   const lista = (sentencias: readonly Sentencia[], salidas: Salidas, rango: number): void => {
     const corte = sentencias.findIndex(noDejaSeguir);
@@ -225,13 +230,13 @@ function ponerCitas(programa: Programa): Programa {
     const { operacion } = instruccion;
     if (operacion.tipo !== 'salto') return instruccion;
     // El más cercano es el que tiene más pasos obligados por delante.
-    const [cita = null] = [...(obligados[numero] ?? [])]
+    const [relevo = null] = [...(obligados[numero] ?? [])]
       .filter((paso) => paso !== numero)
       .sort((uno, otro) => (obligados[otro]?.size ?? 0) - (obligados[uno]?.size ?? 0));
-    // Si por un lado no se llega, no hay a quién esperar: los de ese lado se van con un `return`.
-    const hayCita =
-      cita !== null && destinosDe(instruccion).every((destino) => seLlega(programa, destino, cita));
-    return { ...instruccion, operacion: { ...operacion, cita: hayCita ? cita : null } };
+    // Si por un lado no se llega, no hay con quién juntarse: los de ese lado se van con un `return`.
+    const seJuntan =
+      relevo !== null && destinosDe(instruccion).every((destino) => seLlega(programa, destino, relevo));
+    return { ...instruccion, operacion: { ...operacion, relevo, cita: seJuntan ? relevo : null } };
   });
 }
 

@@ -85,7 +85,7 @@ export interface Cuenta {
 export type Parada =
   | { readonly tipo: 'bloqueo'; readonly warp: number }
   | { readonly tipo: 'averia'; readonly warp: number; readonly carril: number; readonly que: string }
-  /** Llega a la barrera solo una parte del warp. CUDA no dice qué pasa entonces, y aquí tampoco se inventa. */
+  /** Nadie puede avanzar, y en una barrera falta parte del warp. CUDA no dice qué pasa, y aquí no se inventa. */
   | {
       readonly tipo: 'barrera-a-medias';
       readonly warp: number;
@@ -287,7 +287,10 @@ const pararse = (ejecucion: Ejecucion, parada: Parada): Avance => ({
 function abrirBarrera(ejecucion: Ejecucion, bloque: number): Avance {
   const suyos = ejecucion.warps.filter((warp) => warp.bloque === bloque);
   const grupos = suyos.flatMap((warp) => warp.grupos);
-  if (grupos.length === 0 || grupos.some(({ enBarrera }) => !enBarrera)) return { ejecucion, ocurrido: [] };
+  const enCamino = suyos.some(({ citas }) => citas.some(({ esperan }) => esperan !== NINGUNO));
+  if (grupos.length === 0 || enCamino || grupos.some(({ enBarrera }) => !enBarrera)) {
+    return { ejecucion, ocurrido: [] };
+  }
   const instrucciones = [...new Set(grupos.map(({ instruccion }) => instruccion))];
   if (instrucciones.length > 1) {
     return pararse(ejecucion, { tipo: 'barreras-distintas', bloque, instrucciones });
@@ -564,7 +567,7 @@ function repartir(
   const no = quitar(grupo.mascara, si);
   if (operacion.tipo !== 'salto' || no === NINGUNO) return llevar(warp, grupo, sigue);
   if (si === NINGUNO) return llevar(warp, grupo, operacion.sino);
-  const separado = separar(warp, grupo, operacion.cita);
+  const separado = separar(warp, grupo, planificacion === 'pila' ? operacion.relevo : operacion.cita);
   ocurrido.push({
     tipo: 'separados',
     warp: numero,
@@ -595,11 +598,34 @@ function relevar(ejecucion: Ejecucion, bloque: number): Avance {
   };
 }
 
+/** Si un grupo está en una barrera a la que no han llegado los demás carriles vivos de su warp. */
+const faltaAlguien = ({ warps }: Ejecucion, numero: number, { enBarrera, mascara }: Grupo): boolean => {
+  const warp = warps[numero];
+  return enBarrera && warp !== undefined && mascara !== vivos(warp);
+};
+
 /** Si ya nadie puede avanzar, el kernel no va a acabar. */
 function mirarSiSeBloquea(ejecucion: Ejecucion): Avance {
   if (haAcabado(ejecucion) || hayQuienAvance(ejecucion)) return { ejecucion, ocurrido: [] };
-  const warp = ejecucion.warps.findIndex((otro) => vivos(otro) !== NINGUNO && smDe(ejecucion, otro) !== null);
-  return pararse(ejecucion, { tipo: 'bloqueo', warp });
+  const deDentro = ejecucion.warps.map((warp) => (smDe(ejecucion, warp) === null ? [] : warp.grupos));
+  const aMedias = deDentro.findIndex((grupos, warp) =>
+    grupos.some((grupo) => faltaAlguien(ejecucion, warp, grupo)),
+  );
+  const [parado] = (deDentro[aMedias] ?? []).filter(({ enBarrera }) => enBarrera);
+  const warp = ejecucion.warps[aMedias];
+  if (parado !== undefined && warp !== undefined) {
+    const { instruccion, mascara } = parado;
+    return pararse(ejecucion, {
+      tipo: 'barrera-a-medias',
+      warp: aMedias,
+      instruccion,
+      llegan: mascara,
+      vivos: vivos(warp),
+    });
+  }
+  // Si no es por una barrera, es que alguien da vueltas en vano.
+  const queGira = deDentro.findIndex((grupos) => grupos.some((grupo) => giraEnVano(ejecucion, grupo)));
+  return pararse(ejecucion, { tipo: 'bloqueo', warp: queGira });
 }
 
 const encadenar = (avance: Avance, ...pasos: ((ejecucion: Ejecucion) => Avance)[]): Avance =>
@@ -619,15 +645,6 @@ export function lanzar(ejecucion: Ejecucion, numero: number): Avance | null {
   const instruccion = ejecucion.programa[grupo?.instruccion ?? -1];
   if (grupo === undefined || sm === null || suSm === undefined || instruccion === undefined) return null;
 
-  if (instruccion.operacion.tipo === 'barrera' && grupo.mascara !== vivos(warp)) {
-    return pararse(ejecucion, {
-      tipo: 'barrera-a-medias',
-      warp: numero,
-      instruccion: grupo.instruccion,
-      llegan: grupo.mascara,
-      vivos: vivos(warp),
-    });
-  }
   const memoria = new Memoria(ejecucion, warp.bloque);
   let hecho: Hecho;
   try {

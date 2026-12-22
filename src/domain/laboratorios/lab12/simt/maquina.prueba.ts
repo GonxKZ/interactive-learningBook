@@ -207,6 +207,26 @@ describe('la barrera', () => {
     expect((final.global[1] ?? []).slice(3, 7)).toEqual([0, 0, 1, 1]);
   });
 
+  it('espera a los que van a salir por un `return`, y sigue cuando se han ido', () => {
+    const alReves = hastaElFinal(lista('if (i >= 5) { __syncthreads(); return; } return;'));
+    expect(alReves.final.parada).toBeNull();
+    const conBucle =
+      'if (i < 12) { for (int k = 0; k < 3; k++) b[i] += k; return; } __syncthreads(); b[i] = 9;';
+    const { final } = hastaElFinal(lista(conBucle));
+    expect(final.parada).toBeNull();
+    expect((final.global[1] ?? []).slice(10, 14)).toEqual([3, 3, 9, 9]);
+  });
+
+  it('con pila, el primer grupo se para antes de la barrera para que los demás puedan irse', () => {
+    for (const cuerpo of ['if (i >= 5) b[i] = 3; else return;', 'if (i < 5) return;']) {
+      const { final } = hastaElFinal(
+        lista(`${cuerpo} __syncthreads(); b[i] = 9;`, { planificacion: 'pila' }),
+      );
+      expect(final.parada).toBeNull();
+      expect((final.global[1] ?? []).slice(3, 7)).toEqual([0, 0, 9, 9]);
+    }
+  });
+
   it('no espera a los warps que ya han acabado', () => {
     const { final } = hastaElFinal(
       lista('if (i / 32 == 0) __syncthreads(); b[i] = 1;', { hilosPorBloque: 64 }),
@@ -229,15 +249,24 @@ describe('la barrera', () => {
       };
       expect(final.parada).toEqual(parada);
       expect(ocurrido.at(-1)).toEqual({ tipo: 'parada', parada });
-      expect(final.cuentas[2]).toEqual({ lanzadas: 0, ocupadas: 0 });
     }
   });
 
-  it('para el kernel si unos warps esperan en una barrera y otros en otra', () => {
+  it('para el kernel si unos esperan en una barrera y otros en otra, sean o no del mismo warp', () => {
+    for (const condicion of ['i / 32 == 0', 'i & 1']) {
+      const { final } = hastaElFinal(
+        lista(`if (${condicion}) __syncthreads(); else __syncthreads();`, { hilosPorBloque: 64 }),
+      );
+      expect(final.parada).toMatchObject({ tipo: 'barreras-distintas', bloque: 0 });
+      expect(final.parada).toHaveProperty('instrucciones', expect.arrayContaining([2, 3]));
+    }
+  });
+
+  it('si un warp entero espera en la barrera a otro que da vueltas, el que no acaba es el que da vueltas', () => {
     const { final } = hastaElFinal(
-      lista('if (i / 32 == 0) __syncthreads(); else __syncthreads();', { hilosPorBloque: 64 }),
+      lista('if (i / 32 == 0) __syncthreads(); else while (b[0] == 0) { }', { hilosPorBloque: 64 }),
     );
-    expect(final.parada).toEqual({ tipo: 'barreras-distintas', bloque: 0, instrucciones: [2, 3] });
+    expect(final.parada).toEqual({ tipo: 'bloqueo', warp: 1 });
   });
 });
 

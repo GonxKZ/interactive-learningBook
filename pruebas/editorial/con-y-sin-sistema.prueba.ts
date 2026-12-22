@@ -37,4 +37,15 @@ describe('el montaje', () => {
       expect([pieza, ...luces({ ordenador: null, chip: pieza })]).toEqual([pieza, 'va-por-el-chip']);
     }
   });
+
+  it('al despiezar, la luz sube con su tarjeta', () => {
+    const { solidos } = montaje({ ordenador: 'ordenador/linux', chip: 'chip/main' });
+    const de = (cual: string) => {
+      const { aparte, turno } = solidos.find(({ id }) => id === cual) ?? {};
+      return [aparte, turno];
+    };
+    expect(de('va-por-el-ordenador')).toEqual(de('tarjeta-ordenador/linux'));
+    expect(de('va-por-el-chip')).toEqual(de('tarjeta-chip/main'));
+    expect(de('va-por-el-chip')[0]).toEqual([0, 12, 0]);
+  });
 });

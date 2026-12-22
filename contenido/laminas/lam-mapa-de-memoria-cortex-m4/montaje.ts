@@ -196,6 +196,25 @@ const FIJOS: readonly Solido[] = [
 
 const PROCESADOR: V3 = [18, 0, 0];
 
+/** Menos que el aire entre dos hojas y más que lo que sobresale un trozo de la suya. */
+const PEGADO = 0.05;
+
+/** Lo de más arriba que hay debajo de un punto. Al despiezar, la luz va con ello. */
+function apoyadaEn([x, y, z]: V3): Pick<Solido, 'aparte' | 'turno'> {
+  const debajo = FIJOS.findLast((solido) => {
+    if (solido.forma !== 'caja') return false;
+    const { en, mide, copias } = solido;
+    const alto = mide[1] + ((copias?.cuantas[1] ?? 1) - 1) * PASO;
+    return (
+      Math.abs(x - en[0]) <= mide[0] / 2 &&
+      Math.abs(z - en[2]) <= mide[2] / 2 &&
+      en[1] <= y + PEGADO &&
+      y <= en[1] + alto + PEGADO
+    );
+  });
+  return debajo === undefined ? {} : { aparte: debajo.aparte ?? [0, 0, 0], turno: debajo.turno ?? 0 };
+}
+
 /** Las direcciones que enciende un acceso: la suya y, si es el alias de un bit, la de la palabra de ese bit. */
 export function encendidas({ direccion }: EstadoDelMapa): readonly number[] {
   if (direccion === null) return [];
@@ -240,6 +259,7 @@ export const montaje = (estado: EstadoDelMapa): Montaje => {
         mide: [0.5, 0.5, 0.5],
         material: 'dato',
         luz: hay,
+        ...apoyadaEn([x, y + GROSOR, z]),
       },
       {
         id: 'bit-del-alias',
@@ -248,6 +268,7 @@ export const montaje = (estado: EstadoDelMapa): Montaje => {
         mide: [0.5, 0.5, 0.5],
         material: 'dato',
         luz: segunda === primera ? 0 : 1,
+        ...apoyadaEn([otraX, otraY + GROSOR, otraZ]),
       },
     ],
   };

@@ -87,6 +87,8 @@ const BASES: readonly Solido[] = [
   },
 ];
 
+const turnoDe = (i: number): number => 1 - i / TARJETAS.length;
+
 const tarjeta = ({ pieza, rotulo, en, sube }: Tarjeta, encendida: boolean, i: number): Solido => ({
   id: `tarjeta-${pieza}`,
   pieza,
@@ -97,14 +99,18 @@ const tarjeta = ({ pieza, rotulo, en, sube }: Tarjeta, encendida: boolean, i: nu
   tono: i % 2 === 0 ? 0 : -0.35,
   luz: encendida ? 1 : 0,
   aparte: [0, sube, 0],
-  turno: 1 - i / TARJETAS.length,
+  turno: turnoDe(i),
   impresos: [{ texto: rotulo, en: [0, 0], cuerpo: 0.8 }],
 });
 
-/** Dónde está la luz de una máquina: encima de la pieza por la que va, o apagada en su base. */
-function donde(pieza: string | null, base: V3): { readonly en: V3; readonly luz: number } {
-  const suya = TARJETAS.find((una) => una.pieza === pieza);
-  if (suya !== undefined) return { en: [suya.en[0] + 2.4, suya.en[1] + 0.3, suya.en[2] + 1.8], luz: 1 };
+/** Dónde está la luz de una máquina: encima de la pieza por la que va, o apagada en su base. Sube con su tarjeta. */
+function donde(pieza: string | null, base: V3): Pick<Solido, 'en' | 'luz' | 'aparte' | 'turno'> {
+  const i = TARJETAS.findIndex((una) => una.pieza === pieza);
+  const suya = TARJETAS[i];
+  if (suya !== undefined) {
+    const { en, sube } = suya;
+    return { en: [en[0] + 2.4, en[1] + 0.3, en[2] + 1.8], luz: 1, aparte: [0, sube, 0], turno: turnoDe(i) };
+  }
   const monton = MONTONES.find((uno) => uno.pieza === pieza);
   if (monton === undefined) return { en: base, luz: 0 };
   const [x, y, z] = monton.en;
@@ -123,13 +129,12 @@ export const montaje = ({ ordenador, chip }: EstadoDeLasDos): Montaje => ({
         ['va-por-el-ordenador', donde(ordenador, [-7, 0.5, 7])],
         ['va-por-el-chip', donde(chip, [21, 0.5, 7])],
       ] as const
-    ).map(([id, { en, luz }]): Solido => ({
+    ).map(([id, sitio]): Solido => ({
       id,
       forma: 'esfera',
-      en,
       mide: [0.6, 0.6, 0.6],
       material: 'dato',
-      luz,
+      ...sitio,
     })),
   ],
 });

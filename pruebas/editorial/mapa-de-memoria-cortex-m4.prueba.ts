@@ -52,4 +52,27 @@ describe('el montaje', () => {
     for (const direccion of Object.values(RECORRIDOS).flat())
       expect(montaje({ direccion }).solidos.map(({ id }) => id)).toEqual(nombres);
   });
+
+  it.each([
+    [0x08000100, 'flash'],
+    [0x20000000, 'memoria'],
+    [0x20080000, 'bits'],
+    [0x22000000, 'alias-sram'],
+    [0x43ffffff, 'alias-perifericos'],
+    [0x50000000, 'hojas-perifericos'],
+    [0xe000ed08, 'vtor'],
+    [0xe0050000, 'bus-privado'],
+    [0xe0100000, 'hoja-compartida'],
+    [0xffffffff, 'hojas-fabricante'],
+  ])('al despiezar, la luz de 0x%x se va con %s', (direccion, id) => {
+    const montados = montaje({ direccion }).solidos;
+    const [luz, suyo] = ['acceso', id].map((cual) => montados.find((solido) => solido.id === cual));
+    expect(luz?.aparte).toEqual(suyo?.aparte);
+    expect(luz?.turno).toBe(suyo?.turno);
+  });
+
+  it('al despiezar, la luz de la palabra del bit se va con el puerto y no con el alias', () => {
+    const luz = montaje({ direccion: 0x42400294 }).solidos.find(({ id }) => id === 'bit-del-alias');
+    expect(luz?.aparte).toEqual(solidos.find(({ id }) => id === 'puerto-a')?.aparte);
+  });
 });

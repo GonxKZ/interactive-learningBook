@@ -1,0 +1,29 @@
+{
+  "id": "nucleo-y-privilegios/modulos",
+  "huella": "0b3e416213a4e8c334f8b64944670c4f906ea03e1a3c94b38d5f02b6fe3b1fc8",
+  "huellas": {
+    "manifiesto": "d2947e310db85efe24dfe0b0c35e23663f8d9cdfbb6dd2a67c5d1ce7f44cf22d",
+    "archivos": [
+      {
+        "nombre": "contar.sh",
+        "huella": "49d6a315758e9ec1f6e0fe03100d08552d1c3765db6acd2209f812b89e16b131"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:55:01.482Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "187 módulos, 56 MiB\n",
+      "errores": ""
+    }
+  ]
+}

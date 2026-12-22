@@ -599,7 +599,7 @@ El `malloc` de glibc se ha arreglado con nueve páginas, menos que ninguno. Al s
 
 En el laboratorio la lista la escribes tú. Empieza con la que viene puesta y ve quitando liberaciones. La arena se queda como está y los demás van creciendo hacia ella. Después busca una lista con la que el pool no pierda nada.
 
-<Laboratorio id="lab04" escena="la-misma-lista-para-los-cinco" />
+<Laboratorio id="lab04" escena="asignadores/la-misma-lista-para-los-cinco" />
 
 Los programas de este capítulo tienen algo en común que no hemos dicho, y es que en ellos trabaja un solo hilo. Vuelve a mirar el `pedir` de la arena, `p = zona + avance` y luego `avance += n`. Si dos hilos lo llaman a la vez, los dos pueden leer el mismo `avance` y llevarse la misma dirección. Se arregla con un cerrojo, y entonces los ocho núcleos de la máquina hacen cola para sumar un número. Lo corriente es dar a cada hilo su propia arena. Con un `malloc`, que tiene que dejar que un hilo libere lo que pidió otro, no es tan fácil, y de eso trata el capítulo siguiente (<C id="asignadores-multinucleo">Asignadores para muchos núcleos</C>).
 

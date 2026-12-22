@@ -246,7 +246,7 @@ test.describe('con el dedo', () => {
     await expect(lugar(page)).toHaveText(/^Página 3 de/u);
   });
 
-  test('ampliar con dos dedos y arrastrar hacia arriba no pasan la hoja', async ({ page }) => {
+  test('dos dedos amplían y no pasan la hoja; ampliada, un dedo mueve la página', async ({ page }) => {
     await abrir(page, EN_TELEFONO);
     const dedos = await ponerDedos(page);
     const [uno, otro] = [
@@ -261,7 +261,18 @@ test.describe('con el dedo', () => {
     await expect(hojaEnElAire(page)).toHaveCount(0);
     await expect(lugar(page)).toHaveText(/^Página 2 de/u);
 
-    // El segundo dedo llega con la hoja ya en el aire: vuelve a su sitio.
+    expect(await page.evaluate(() => window.visualViewport?.scale)).toBeGreaterThan(1.2);
+    await dedos.arrastrar(EN_MEDIO, { x: 80, y: 430 });
+    await dedos.levantar();
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await expect(lugar(page)).toHaveText(/^Página 2 de/u);
+  });
+
+  test('si el segundo dedo llega tarde, la hoja vuelve; y arrastrar hacia arriba no la coge', async ({
+    page,
+  }) => {
+    await abrir(page, EN_TELEFONO);
+    const dedos = await ponerDedos(page);
     await dedos.arrastrar(EN_MEDIO, { x: 80, y: 430 });
     await expect(hojaEnElAire(page)).toBeVisible();
     await dedos.posar({ x: 80, y: 430 }, { x: 200, y: 300 });

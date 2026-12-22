@@ -19,7 +19,7 @@ const COMPONENTES_ENLACE = new Set<string | null>(['T', 'C', 'F', 'Define']);
 
 /** El texto de un `<code>` corto, o `null` si es otra cosa. Las fórmulas llegan aquí como código. */
 function codigoCorto(nodo: ElementContent | undefined): Element | null {
-  if (nodo?.type !== 'element' || nodo.tagName !== 'code' || nodo.properties['className'] !== undefined)
+  if (nodo?.type !== 'element' || nodo.tagName !== 'code' || nodo.properties.className !== undefined)
     return null;
   const [dentro, mas] = nodo.children;
   return dentro?.type === 'text' && mas === undefined && vaEntero(dentro.value) ? nodo : null;

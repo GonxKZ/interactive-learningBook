@@ -4,11 +4,18 @@
  */
 import type { Paso } from '#aplicacion/lectura/paginas.ts';
 
+/** Dónde ha caído el dedo, en la ventana. */
+interface Posado {
+  readonly x: number;
+  readonly y: number;
+  readonly cuando: number;
+}
+
 export interface QueHacer {
-  /** Por dónde se coge, en la ventana. Devuelve `false` si por ese lado no queda hoja que coger. */
-  readonly coger: (paso: Paso, por: { readonly x: number; readonly y: number }) => boolean;
+  /** Por dónde y cuándo se posó el dedo. Devuelve `false` si por ese lado no queda hoja que coger. */
+  readonly coger: (paso: Paso, desde: Posado) => boolean;
   readonly llevar: (x: number, cuando: number) => void;
-  readonly soltar: () => void;
+  readonly soltar: (cuando: number) => void;
   /** El gesto resulta ser de otro, como ampliar con dos dedos: la hoja vuelve a su sitio. */
   readonly dejar: () => void;
 }
@@ -30,18 +37,21 @@ export function seguirElPuntero(
   { umbral, paso, ajeno = () => false }: Zona,
   { coger, llevar, soltar, dejar }: QueHacer,
 ): void {
-  let puesto: {
-    readonly x: number;
-    readonly y: number;
-    readonly id: number;
-    readonly elegido: string;
-  } | null = null;
+  let puesto: (Posado & { readonly id: number; readonly elegido: string }) | null = null;
   let llevando = false;
 
   donde.addEventListener('pointerdown', (evento) => {
     if (evento.button !== 0 || !evento.isPrimary || evento.defaultPrevented || ajeno(evento)) return;
-    puesto = { x: evento.clientX, y: evento.clientY, id: evento.pointerId, elegido: elegido() };
+    puesto = {
+      x: evento.clientX,
+      y: evento.clientY,
+      cuando: evento.timeStamp,
+      id: evento.pointerId,
+      elegido: elegido(),
+    };
     llevando = false;
+    // Un tirón rápido de la esquina sale de ella antes del primer aviso: que lleguen aquí todos.
+    if (paso !== undefined) donde.setPointerCapture(evento.pointerId);
   });
 
   donde.addEventListener('pointermove', (evento) => {
@@ -62,10 +72,10 @@ export function seguirElPuntero(
   });
 
   const acabar =
-    (como: () => void) =>
-    ({ pointerId }: PointerEvent): void => {
+    (como: (cuando: number) => void) =>
+    ({ pointerId, timeStamp }: PointerEvent): void => {
       if (puesto?.id !== pointerId) return;
-      if (llevando) como();
+      if (llevando) como(timeStamp);
       puesto = null;
     };
   donde.addEventListener('pointerup', acabar(soltar));

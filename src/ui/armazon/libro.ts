@@ -31,6 +31,8 @@ import { atenderMandos } from './mandos.ts';
 const ESPERA = 300;
 /** Lo que se mueve el dedo hasta que el borde de la hoja lo alcanza, en anchos de página. */
 const ALCANZA = 0.3;
+/** Lo que tiene que estar quieto el dedo, en milisegundos, para que la hoja se suelte sin impulso. */
+const PARADA = 90;
 /** Lo que se mueve con el dedo por su cuenta. Un enlace no: deslizar desde él también pasa la página. */
 const AJENOS = '[data-pieza], .tira, input, select, textarea, [role="slider"], [popover], [contenteditable]';
 
@@ -350,7 +352,7 @@ export function abrirLibro(libro: HTMLElement): void {
     return (right - x) / (hojas === 2 ? width : 1.15 * width);
   };
   const conElDedo: QueHacer = {
-    coger: (paso, { x, y }) => {
+    coger: (paso, { x, y, cuando }) => {
       const destino = moverse(paso, { pagina, total, hojas });
       if (typeof destino === 'string') return false;
       vuelo?.acabar(cumplida(vuelo));
@@ -361,7 +363,8 @@ export function abrirLibro(libro: HTMLElement): void {
       }
       vuelo = levantar(destino, (y - hojasDelLibro.getBoundingClientRect().top) / alto);
       vuelo.cogida = true;
-      movida = 0;
+      // Un golpe muy rápido puede llegar en un solo aviso: su velocidad se cuenta desde que se posó el dedo.
+      movida = cuando;
       cogidaEn = x;
       return true;
     },
@@ -372,7 +375,7 @@ export function abrirLibro(libro: HTMLElement): void {
       const falta = Math.max(0, 1 - Math.abs(x - cogidaEn) / (ALCANZA * ancho));
       const avance = Math.min(1, Math.max(0, hastaElDedo(x) - lejos * falta));
       const dt = (cuando - movida) / 1000;
-      const ahora = movida === 0 || dt <= 0 ? 0 : (avance - vuelo.caida.avance) / dt;
+      const ahora = dt <= 0 ? vuelo.caida.velocidad : (avance - vuelo.caida.avance) / dt;
       movida = cuando;
       vuelo.caida = { avance, velocidad: 0.6 * vuelo.caida.velocidad + 0.4 * ahora };
       vuelo.hoja.poner(avance);
@@ -383,9 +386,11 @@ export function abrirLibro(libro: HTMLElement): void {
       vuelo.meta = vuelo.adelante ? 0 : 1;
       dejarCaer();
     },
-    soltar: () => {
+    soltar: (cuando) => {
       if (vuelo === null) return;
-      const { avance, velocidad } = vuelo.caida;
+      const { avance } = vuelo.caida;
+      // Si el dedo se ha parado antes de levantarse, no hay impulso.
+      const velocidad = cuando - movida > PARADA ? 0 : vuelo.caida.velocidad;
       vuelo.cogida = false;
       vuelo.meta = alSoltar(avance, velocidad) ? 1 : 0;
       vuelo.caida = { avance, velocidad: Math.min(6, Math.max(-6, velocidad)) };
@@ -395,6 +400,10 @@ export function abrirLibro(libro: HTMLElement): void {
   for (const agarre of agarres) {
     const paso = agarre.dataset['paso'] === 'siguiente' ? 'siguiente' : 'anterior';
     seguirElPuntero(agarre, { umbral: 4, paso }, conElDedo);
+    // Tirar de la esquina con el ratón no va eligiendo el texto por el que pasa.
+    agarre.addEventListener('mousedown', (evento) => {
+      evento.preventDefault();
+    });
     // Al tocar cerca, Chrome lleva el clic al botón más próximo: solo cuenta si el dedo se posó en él.
     let posado = false;
     document.addEventListener(

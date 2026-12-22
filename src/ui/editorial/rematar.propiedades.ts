@@ -19,7 +19,7 @@ describe('pegar las llamadas', () => {
         const html = piezas.map(({ texto }) => texto).join('');
         const pegado = pegarLlamadas(html);
         // Cambia el orden dentro de cada grupo; el texto y las llamadas son los mismos.
-        const letras = (texto: string): string => [...texto].toSorted().join('');
+        const letras = (texto: string): string => Array.from(texto).toSorted().join('');
         expect(letras(sinComas(pegado))).toBe(letras(sinEspaciosAntes(html)));
         const numeros = [
           ...pegado.matchAll(

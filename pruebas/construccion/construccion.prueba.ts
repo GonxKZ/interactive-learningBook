@@ -61,7 +61,7 @@ describe('un libro correcto', () => {
     expect(html).toContain('<code>$HOME</code>');
     expect(html).toContain('Cuesta 5 $.');
     expect(html).toContain('<code>cut -d| -f1</code>');
-    expect(html).toMatch(/<td>\s*\$PATH\s*<\/td>/u);
+    expect(html).toMatch(/<td[^>]*>\s*\$PATH\s*<\/td>/u);
     expect(html.match(/class="katex"/gu)).toHaveLength(3);
   });
 

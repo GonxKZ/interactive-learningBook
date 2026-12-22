@@ -1,0 +1,268 @@
+---
+/**
+ * La caja de partículas del libro y, enfrente, dónde está cada byte suyo. Cada capítulo la abre como le
+ * conviene. Ver docs/guias/componentes/particulas.md
+ */
+import { cifra } from '#aplicacion/biblioteca/nombres.ts';
+import { bitsDeFloat } from '#dominio/particulas/binario32.ts';
+import { camposDe } from '#dominio/particulas/memoria.ts';
+import { esVersion, VERSIONES, type IdVersion } from '#dominio/particulas/versiones.ts';
+import { RAYADO, sitioDelRotulo } from './geometria.ts';
+import { PASOS_POR_VUELTA, Sesion, ULTIMO_PASO } from './sesion.ts';
+import { svgDeLaCaja, svgDeLaMemoria } from './svg.ts';
+import {
+  bytesDe,
+  corto,
+  filasDeEmpujes,
+  MAXIMO_DE_FILAS,
+  NOMBRES_DE_CAMPO,
+  relatoDeLaHuella,
+  relatoDeLaMemoria,
+  relatoDelEmpuje,
+} from './textos.ts';
+import './caja-de-particulas.css';
+
+interface Props {
+  /** Qué se ve, en una frase. Es el pie de la lámina y el nombre que oye quien no la ve. */
+  titulo: string;
+  version?: IdVersion;
+  cuantas?: number;
+  semilla?: number;
+  /** Pasos que ya se han dado cuando llega el lector. */
+  pasos?: number;
+  /** La partícula que se sigue al abrir. Si no se dice, no se sigue a ninguna. */
+  seguida?: number;
+  /** Las hojas transparentes que están puestas al abrir. */
+  capas?: readonly ('vecinas' | 'orden')[];
+  /** Con `false`, la caja sola: para los capítulos en los que todavía no se ha hablado de la memoria. */
+  memoria?: boolean;
+  /** Con `false`, sin las tiras de bits. */
+  bits?: boolean;
+  /** Las versiones que tienen lengüeta. Con una sola no hay lengüetas. */
+  versiones?: readonly IdVersion[];
+  /** Las cantidades de partículas que se pueden elegir. Con una lista vacía no se elige. */
+  cantidades?: readonly number[];
+}
+
+const {
+  titulo,
+  version = 'P1',
+  cuantas = 64,
+  semilla = 2026,
+  pasos = 0,
+  seguida,
+  capas = ['vecinas'],
+  memoria = true,
+  bits = memoria,
+  versiones = memoria ? Object.keys(VERSIONES).filter(esVersion) : [version],
+  cantidades = [1, 4, 16, 64, 256, 1024, 4096, 10_000],
+} = Astro.props;
+
+const CAMPOS = ['x', 'y', 'vx', 'vy'] as const;
+const CAMPOS_DE_LA_MEMORIA = ['puntero', 'id', 'x', 'y', 'vx', 'vy', 'dibujo'] as const;
+const HOJAS = [
+  ['vecinas', 'quién la empuja'],
+  ['orden', 'el orden en la memoria'],
+] as const;
+
+const puestas = { vecinas: capas.includes('vecinas'), orden: capas.includes('orden') };
+const sesion = new Sesion({ version, cuantas, semilla, pasos, seguida: seguida ?? null });
+const examen = sesion.examinar();
+const empujes = examen === null ? [] : filasDeEmpujes(examen);
+const { lado } = sesion.bufer;
+const rotulo = examen === null ? null : sitioDelRotulo(examen.particula.x, examen.particula.y, lado);
+
+const parteDelBit = (bit: number): string => (bit === 31 ? 'signo' : bit >= 23 ? 'exponente' : 'fraccion');
+const nombreDelBit = (bit: number): string =>
+  bit === 31 ? 'el del signo' : bit >= 23 ? `el ${bit - 23} del exponente` : `el ${bit} de la fracción`;
+const bytesDeUn = (campo: (typeof CAMPOS)[number]) => (examen === null ? [] : bytesDe(examen, campo));
+const bytesDeLa = { x: bytesDeUn('x'), y: bytesDeUn('y'), vx: bytesDeUn('vx'), vy: bytesDeUn('vy') };
+const encendido = (campo: (typeof CAMPOS)[number], bit: number): boolean =>
+  examen !== null && ((bitsDeFloat(examen.particula[campo]) >>> bit) & 1) === 1;
+---
+
+<caja-de-particulas
+  data-version={version}
+  data-cuantas={cuantas}
+  data-semilla={semilla}
+  data-pasos={pasos}
+  data-seguida={seguida}
+  style={`--giro: ${sesion.bufer.paso / PASOS_POR_VUELTA}turn`}
+>
+  <figure>
+    <figcaption>{titulo}</figcaption>
+    <div class="escena">
+      <div class="lado-de-la-caja">
+        <div class="hojas" role="group" aria-label="Hojas transparentes">
+          {HOJAS.filter(([capa]) => memoria || capa === 'vecinas').map(([capa, texto]) => (
+            <label>
+              <input type="checkbox" name="capa" value={capa} checked={puestas[capa]} />
+              <span>{texto}</span>
+            </label>
+          ))}
+        </div>
+        <div
+          class="caja"
+          role="application"
+          tabindex="0"
+          aria-label={`Caja con ${cifra(cuantas)} ${cuantas === 1 ? 'partícula' : 'partículas'}`}
+          aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Space . ,"
+        >
+          <div class="estampa" set:html={svgDeLaCaja(sesion, examen, puestas)} />
+          <span
+            class="rotulo"
+            hidden={examen === null}
+            data-a-la-izquierda={rotulo?.aLaIzquierda === true ? '' : undefined}
+            data-debajo={rotulo?.debajo === true ? '' : undefined}
+            style={
+              examen === null
+                ? undefined
+                : `--x: ${examen.particula.x / lado}; --y: ${examen.particula.y / lado}`
+            }
+          >
+            la <span class="cual">{examen === null ? '' : cifra(examen.particula.id)}</span>
+          </span>
+        </div>
+        <div class="al-pie">
+          <button type="button" class="manivela" aria-pressed="false" aria-label="Manivela que mueve la caja">
+            <svg viewBox="-32 -32 64 64" aria-hidden="true">
+              <circle class="plato" r="29"></circle>
+              <circle class="marcas" r="27"></circle>
+              <g class="brazo">
+                <path d="M-4.5 0a4.5 4.5 0 0 0 9 0L3 -18h-6z"></path>
+                <circle cy="-19" r="6.5"></circle>
+              </g>
+              <circle class="eje" r="1.75"></circle>
+            </svg>
+          </button>
+          <p class="paso">
+            paso <output>{cifra(sesion.bufer.paso)}</output> <span>de {cifra(ULTIMO_PASO)}</span>
+          </p>
+          {cantidades.length > 1 && (
+            <fieldset class="cantidades">
+              <legend>partículas</legend>
+              {[...new Set([...cantidades, cuantas])]
+                .sort((a, b) => a - b)
+                .map((n) => (
+                  <label>
+                    <input type="radio" name="cuantas" value={n} checked={n === cuantas} />
+                    <span>{cifra(n)}</span>
+                  </label>
+                ))}
+            </fieldset>
+          )}
+        </div>
+        <div class="causas" hidden={examen === null}>
+          <p class="empuje">{examen === null ? '' : relatoDelEmpuje(examen)}</p>
+          <ul class="quienes">
+            {Array.from({ length: MAXIMO_DE_FILAS }, (_, k) => empujes[k]).map((fila) => (
+              <li hidden={fila === undefined}>
+                <button type="button" value={fila?.id}>
+                  la {fila === undefined ? '' : cifra(fila.id)}
+                </button>
+                <span>{fila?.texto}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="contagio" hidden></p>
+        <button type="button" class="borrar" hidden>
+          dejarla como si no la hubieras tocado
+        </button>
+        {memoria && (
+          <p class="huella">
+            <code>{sesion.huella()}</code>
+            <span>{relatoDeLaHuella(sesion)}</span>
+          </p>
+        )}
+      </div>
+
+      {memoria && (
+        <div class="lado-de-la-memoria">
+          {versiones.length > 1 && (
+            <fieldset class="lenguetas">
+              <legend>Versión del programa</legend>
+              {versiones.map((id) => (
+                <label>
+                  <input type="radio" name="version" value={id} checked={id === version} />
+                  <span>{VERSIONES[id].nombre.split(' ')[0]}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
+          <div class="hoja">
+            <p class="cambio">
+              <em>{VERSIONES[version].nombre}</em>
+              <span>{VERSIONES[version].cambio}</span>
+            </p>
+            <div class="plano">
+              <div class="estampa-de-la-memoria" set:html={svgDeLaMemoria(sesion, examen, puestas)} />
+              <span class="rotulo" hidden></span>
+            </div>
+            <p class="campos">
+              {CAMPOS_DE_LA_MEMORIA.map((campo) => (
+                <span
+                  data-campo={campo}
+                  hidden={!camposDe(VERSIONES[version].disposicion).includes(campo)}
+                  style={`--raya: ${RAYADO[campo][0]}; --hueco: ${RAYADO[campo][1]}`}
+                >
+                  {campo}
+                </span>
+              ))}
+            </p>
+          </div>
+          <p class="lectura">{relatoDeLaMemoria(sesion, examen)}</p>
+          {bits && (
+            <div class="numeros" hidden={examen === null}>
+              {CAMPOS.map((campo) => (
+                <div class="numero" data-campo={campo}>
+                  <label class="nombre">
+                    <input type="radio" name="campo" value={campo} checked={campo === 'x'} />
+                    <span>
+                      <i>{campo}</i> <output>{examen === null ? '' : corto(examen.particula[campo])}</output>
+                    </span>
+                  </label>
+                  <div class="tira" role="toolbar" aria-label={`Los 32 bits de ${NOMBRES_DE_CAMPO[campo]}`}>
+                    {[3, 2, 1, 0].map((byte, k) => (
+                      <div class="byte">
+                        <div class="ocho">
+                          {[7, 6, 5, 4, 3, 2, 1, 0]
+                            .map((b) => 8 * byte + b)
+                            .map((bit) => (
+                              <button
+                                type="button"
+                                value={bit}
+                                class={parteDelBit(bit)}
+                                tabindex={bit === 0 ? 0 : -1}
+                                aria-label={`Bit ${bit}, ${nombreDelBit(bit)}`}
+                                aria-pressed={encendido(campo, bit) ? 'true' : 'false'}
+                              />
+                            ))}
+                        </div>
+                        <span class="donde">
+                          <code>{bytesDeLa[campo][k]?.hexadecimal}</code>{' '}
+                          <span>{bytesDeLa[campo][k] && cifra(bytesDeLa[campo][k].direccion)}</span>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <p class="leyenda">
+                Cada agujero es un 1. El primero es el signo, los ocho siguientes el exponente y los demás la
+                fracción. Debajo, cada byte y su dirección.
+              </p>
+            </div>
+          )}
+          <p class="rechazo" role="status"></p>
+        </div>
+      )}
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <p class="anuncio" role="status"></p>
+  </figure>
+</caja-de-particulas>
+
+<script>
+  import './elemento.ts';
+</script>

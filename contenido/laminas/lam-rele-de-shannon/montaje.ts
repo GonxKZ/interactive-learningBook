@@ -35,6 +35,7 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
     { cerrado: true, corriente: true, iman: true, bajada: 1 },
   ],
   soltar: [
+    { cerrado: true, corriente: true, iman: true, bajada: 1 },
     { cerrado: false, corriente: false, iman: true, bajada: 1 },
     { cerrado: false, corriente: false, iman: false, bajada: 1 },
     { cerrado: false, corriente: false, iman: false, bajada: POR_EL_AIRE },
@@ -212,7 +213,7 @@ const electroiman = ({ corriente, iman }: Estado): readonly Solido[] => [
     en: [0, BASE, 0],
     mide: [5, CIMA - BASE, 5],
     material: 'tungsteno',
-    luz: iman ? 0.5 : 0,
+    luz: iman ? 1 : 0,
   },
 ];
 

@@ -149,6 +149,22 @@ describe('el inversor', () => {
     },
   );
 
+  it('cuando se cuenta lo que hace un canal, el mando y el óxido que lo tapan están levantados', () => {
+    const alto = (montaje: Montaje, id: string): number => solido(montaje, id).en[1];
+    const enReposo = inversor.montaje(inversor.REPOSO);
+    const delCanal = laminaInversor.recorridos.flatMap(({ id, pasos }) =>
+      pasos.flatMap(({ pieza }, paso) =>
+        pieza.endsWith('/canal')
+          ? [{ de: pieza.replace('/canal', ''), montaje: inversor.montaje(inversor.estadoDelPaso(id, paso)) }]
+          : [],
+      ),
+    );
+    expect(delCanal.map(({ de }) => de)).toEqual(['pmos', 'nmos', 'nmos', 'pmos']);
+    for (const { de, montaje } of delCanal)
+      for (const encima of [`${de}-oxido`, `${de}-mando`])
+        expect(alto(montaje, encima)).toBeGreaterThan(alto(enReposo, encima) + 5);
+  });
+
   it('nunca hay dos canales a la vez con un nivel entero en la entrada', () => {
     for (const { canalP, canalN } of Object.values(inversor.PASOS).flat())
       expect(canalP + canalN).toBeLessThan(2);

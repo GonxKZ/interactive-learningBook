@@ -18,6 +18,8 @@ export interface Estado {
   readonly canalN: Bit;
   /** Cuánta carga tiene la salida, de 0 a 1. */
   readonly salida: number;
+  /** El transistor al que se le ha levantado lo de encima para que se le vea el canal. */
+  readonly destapado?: 'pmos' | 'nmos';
 }
 
 const CON_UN_CERO: Estado = { entrada: 0, canalP: 1, canalN: 0, salida: 1 };
@@ -29,15 +31,16 @@ export const REPOSO = CON_UN_CERO;
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'entra-un-uno': [
     { ...CON_UN_CERO, entrada: 1 },
-    { entrada: 1, canalP: 0, canalN: 0, salida: 1 },
-    { entrada: 1, canalP: 0, canalN: 1, salida: 1 },
+    { entrada: 1, canalP: 0, canalN: 0, salida: 1, destapado: 'pmos' },
+    { entrada: 1, canalP: 0, canalN: 1, salida: 1, destapado: 'nmos' },
     { entrada: 1, canalP: 0, canalN: 1, salida: 0.4 },
     CON_UN_UNO,
   ],
   'entra-un-cero': [
+    CON_UN_UNO,
     { ...CON_UN_UNO, entrada: 0 },
-    { entrada: 0, canalP: 0, canalN: 0, salida: 0 },
-    { entrada: 0, canalP: 1, canalN: 0, salida: 0 },
+    { entrada: 0, canalP: 0, canalN: 0, salida: 0, destapado: 'nmos' },
+    { entrada: 0, canalP: 1, canalN: 0, salida: 0, destapado: 'pmos' },
     { entrada: 0, canalP: 1, canalN: 0, salida: 0.6 },
     CON_UN_CERO,
   ],
@@ -175,6 +178,10 @@ function transistor({ id, z, mando, canal, fuente, drenador }: Transistor): read
   ];
 }
 
+/** El color solo no basta para saber si hay un 0 o un 1. Mientras cambia no es ni lo uno ni lo otro. */
+const conSuValor = (nombre: string, vale: number): string =>
+  Number.isInteger(vale) ? `${nombre} ${String(vale)}` : nombre;
+
 function metales({ entrada, salida }: Estado): readonly Solido[] {
   const zona = SUPERFICIE + 0.1;
   return [
@@ -185,10 +192,10 @@ function metales({ entrada, salida }: Estado): readonly Solido[] {
     pista('baja-a-la-fuente-n', 'tierra', [-EXTREMO, 11.75], [4, 9.5], 0),
     taco('taco-de-la-fuente-n', 'tierra', [-EXTREMO, zona, FONDO], 0),
     pista('une-los-drenadores', 'salida', [EXTREMO, 0], [4, 22], salida),
-    pista('se-va-la-salida', 'salida', [16, 0], [10, 4], salida, 'salida'),
+    pista('se-va-la-salida', 'salida', [16, 0], [10, 4], salida, conSuValor('salida', salida)),
     taco('taco-del-drenador-p', 'salida', [EXTREMO, zona, -FONDO], salida),
     taco('taco-del-drenador-n', 'salida', [EXTREMO, zona, FONDO], salida),
-    pista('llega-la-entrada', 'entrada', [-9.4, 0], [23, 4], entrada, 'entrada'),
+    pista('llega-la-entrada', 'entrada', [-9.4, 0], [23, 4], entrada, conSuValor('entrada', entrada)),
     taco('taco-de-los-mandos', 'entrada', [0, SUPERFICIE + 3.9, 0], entrada),
     {
       ...MANDOS,
@@ -203,30 +210,47 @@ function metales({ entrada, salida }: Estado): readonly Solido[] {
   ];
 }
 
+/** Lo que hay que levantar para ver cada canal. La entrada pasa por delante del pMOS, y la tierra, por delante del nMOS. */
+const PARA_VER_EL_CANAL: Readonly<Record<'pmos' | 'nmos', Readonly<Record<string, number>>>> = {
+  pmos: { 'pmos/oxido': 9, 'pmos/mando': 11, entrada: 11 },
+  nmos: { 'nmos/oxido': 9, 'nmos/mando': 11, tierra: 13 },
+};
+
+const destapar = (solidos: readonly Solido[], cual: Estado['destapado']): readonly Solido[] =>
+  cual === undefined
+    ? solidos
+    : solidos.map((solido) => {
+        const [x, y, z] = solido.en;
+        return { ...solido, en: [x, y + (PARA_VER_EL_CANAL[cual][solido.pieza ?? ''] ?? 0), z] };
+      });
+
 export function montaje(estado: Estado): Montaje {
-  const { entrada, canalP, canalN, salida } = estado;
+  const { entrada, canalP, canalN, salida, destapado } = estado;
   return {
     metros: 1e-8,
     pose: { mira: [1.8, 8.5, -0.4], distancia: 138, grados: -28, altura: 42 },
-    solidos: [
-      OBLEA,
-      ...transistor({
-        id: 'pmos',
-        z: -FONDO,
-        mando: entrada,
-        canal: canalP,
-        fuente: 1,
-        drenador: salida,
-      }),
-      ...transistor({
-        id: 'nmos',
-        z: FONDO,
-        mando: entrada,
-        canal: canalN,
-        fuente: 0,
-        drenador: salida,
-      }),
-      ...metales(estado),
-    ],
+    solidos: destapar(
+      [
+        OBLEA,
+        ...transistor({
+          id: 'pmos',
+          z: -FONDO,
+          mando: entrada,
+          canal: canalP,
+          fuente: 1,
+          drenador: salida,
+        }),
+        ...transistor({
+          id: 'nmos',
+          z: FONDO,
+          mando: entrada,
+          canal: canalN,
+          fuente: 0,
+          drenador: salida,
+        }),
+        ...metales(estado),
+      ],
+      destapado,
+    ),
   };
 }
